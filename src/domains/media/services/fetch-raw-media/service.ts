@@ -7,6 +7,7 @@
 import { ErrorCodes } from '@shared/errors/codes'
 import { DomainError } from '@shared/errors/app-error'
 import { mediaServiceConfig } from '@media/config'
+import { isAllowedRawMime } from './allowed-mime'
 import { fetchMediaStream } from '@media/services/media-fetch'
 import { resolveMedia } from '@media/services/resolve-media'
 import { mediaCache } from '@media/cache/media-cache'
@@ -75,11 +76,7 @@ export const fetchRawMedia = async (
     range: overrides?.range,
   })
 
-  const allowedRawMime =
-    fetched.mimeType === 'application/octet-stream' ||
-    fetched.mimeType.startsWith('image/') ||
-    fetched.mimeType.startsWith('video/') ||
-    fetched.mimeType.startsWith('audio/')
+  const allowedRawMime = isAllowedRawMime(fetched.mimeType)
   if (!allowedRawMime) {
     fetched.stream.cancel().catch(() => {})
     throw new DomainError(

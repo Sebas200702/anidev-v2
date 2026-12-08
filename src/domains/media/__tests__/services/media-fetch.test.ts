@@ -13,8 +13,19 @@ import { ErrorCodes } from '@shared/errors/codes'
 import { fetchMediaAsset, fetchMediaStream } from '@media/services/media-fetch'
 
 const fetchMock = vi.fn()
+const lookupMock = vi.hoisted(() => vi.fn())
+vi.mock('node:dns/promises', () => ({ lookup: lookupMock }))
+
+const bodyOf = (bytes: number) =>
+  new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new Uint8Array(bytes))
+      controller.close()
+    },
+  })
 
 beforeEach(() => {
+  lookupMock.mockResolvedValue([{ address: '93.184.216.34', family: 4 }])
   vi.stubGlobal('fetch', fetchMock)
 })
 
@@ -28,7 +39,7 @@ describe('fetchMediaAsset', () => {
     fetchMock.mockResolvedValue({
       ok: true,
       headers: new Headers({ 'content-type': 'image/webp; charset=utf-8' }),
-      arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer,
+      body: bodyOf(3),
     })
 
     const result = await fetchMediaAsset('https://cdn/x.webp')
@@ -42,7 +53,7 @@ describe('fetchMediaAsset', () => {
     fetchMock.mockResolvedValue({
       ok: true,
       headers: new Headers(),
-      arrayBuffer: async () => new ArrayBuffer(0),
+      body: bodyOf(0),
     })
 
     const result = await fetchMediaAsset('https://cdn/x')
@@ -55,7 +66,7 @@ describe('fetchMediaAsset', () => {
       status: 404,
       statusText: 'Not Found',
       headers: new Headers(),
-      arrayBuffer: async () => new ArrayBuffer(0),
+      body: bodyOf(0),
     })
 
     await expect(fetchMediaAsset('https://cdn/missing')).rejects.toBeInstanceOf(
@@ -81,12 +92,39 @@ describe('fetchMediaAsset', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  it('revalidates redirect targets and rejects unsafe final URLs', async () => {
+  it('requests with redirect: manual', async () => {
     fetchMock.mockResolvedValue({
       ok: true,
-      url: 'http://169.254.169.254/latest/meta-data',
+      status: 200,
       headers: new Headers({ 'content-type': 'image/webp' }),
-      arrayBuffer: async () => new ArrayBuffer(0),
+      body: bodyOf(1),
+    })
+
+    await fetchMediaAsset('https://cdn.example/x.webp')
+
+    expect(fetchMock.mock.calls[0][1].redirect).toBe('manual')
+  })
+
+  it('blocks a redirect hop to the metadata endpoint before requesting it', async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: false,
+      status: 302,
+      headers: new Headers({ location: 'https://169.254.169.254/latest' }),
+      body: null,
+    })
+
+    await expect(
+      fetchMediaAsset('https://cdn.example/x.webp')
+    ).rejects.toBeInstanceOf(DomainError)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('blocks a redirect to an IPv4-mapped IPv6 loopback', async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: false,
+      status: 301,
+      headers: new Headers({ location: 'https://[::ffff:127.0.0.1]/x' }),
+      body: null,
     })
 
     await expect(
@@ -94,12 +132,59 @@ describe('fetchMediaAsset', () => {
     ).rejects.toBeInstanceOf(DomainError)
   })
 
-  it('aborts oversized payloads with EXTERNAL_API_ERROR', async () => {
+  it('follows a relative redirect to a safe host', async () => {
+    fetchMock
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 302,
+        headers: new Headers({ location: '/final.webp' }),
+        body: null,
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        headers: new Headers({ 'content-type': 'image/webp' }),
+        body: bodyOf(2),
+      })
+
+    const result = await fetchMediaAsset('https://cdn.example/x.webp')
+
+    expect(fetchMock.mock.calls[1][0]).toBe('https://cdn.example/final.webp')
+    expect(result.buffer).toHaveLength(2)
+  })
+
+  it('gives up after more than 3 redirects', async () => {
+    fetchMock.mockImplementation(async () => ({
+      ok: false,
+      status: 302,
+      headers: new Headers({ location: 'https://cdn.example/loop' }),
+      body: null,
+    }))
+
+    await expect(
+      fetchMediaAsset('https://cdn.example/x.webp')
+    ).rejects.toMatchObject({ code: ErrorCodes.EXTERNAL_API_ERROR })
+    expect(fetchMock).toHaveBeenCalledTimes(4)
+  })
+
+  it('rejects hosts that resolve to a private address', async () => {
+    lookupMock.mockResolvedValue([{ address: '10.0.0.7', family: 4 }])
+
+    await expect(
+      fetchMediaAsset('https://rebind.example/x.webp')
+    ).rejects.toBeInstanceOf(DomainError)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('rejects a declared over-budget content-length without reading', async () => {
     fetchMock.mockResolvedValue({
       ok: true,
-      url: 'https://cdn.example/x.webp',
-      headers: new Headers({ 'content-type': 'image/webp' }),
-      arrayBuffer: async () => new ArrayBuffer(26 * 1024 * 1024),
+      status: 200,
+      headers: new Headers({
+        'content-type': 'image/webp',
+        'content-length': String(26 * 1024 * 1024),
+      }),
+      body: bodyOf(1),
     })
 
     await expect(
@@ -107,12 +192,36 @@ describe('fetchMediaAsset', () => {
     ).rejects.toMatchObject({ code: ErrorCodes.EXTERNAL_API_ERROR })
   })
 
+  it('aborts reading an unknown-length body once it exceeds the budget', async () => {
+    const cancel = vi.fn()
+    let pulled = 0
+    const endless = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1
+        controller.enqueue(new Uint8Array(8 * 1024 * 1024))
+      },
+      cancel,
+    })
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Headers({ 'content-type': 'image/webp' }),
+      body: endless,
+    })
+
+    await expect(
+      fetchMediaAsset('https://cdn.example/x.webp')
+    ).rejects.toMatchObject({ code: ErrorCodes.EXTERNAL_API_ERROR })
+    expect(cancel).toHaveBeenCalled()
+    expect(pulled).toBeLessThan(10)
+  })
+
   it('uses an 8s timeout by default', async () => {
     fetchMock.mockResolvedValue({
       ok: true,
       url: 'https://cdn.example/x.webp',
       headers: new Headers({ 'content-type': 'image/webp' }),
-      arrayBuffer: async () => new ArrayBuffer(0),
+      body: bodyOf(0),
     })
 
     await fetchMediaAsset('https://cdn.example/x.webp')
@@ -172,16 +281,16 @@ describe('fetchMediaStream', () => {
 
   it('rejects unsafe redirect targets as DomainError', async () => {
     fetchMock.mockResolvedValue({
-      ok: true,
-      status: 200,
-      url: 'http://169.254.169.254/x',
-      headers: new Headers({ 'content-type': 'image/webp' }),
-      body: streamOf([1]),
+      ok: false,
+      status: 302,
+      headers: new Headers({ location: 'http://169.254.169.254/x' }),
+      body: null,
     })
 
     await expect(
       fetchMediaStream('https://cdn.example/x.webp')
     ).rejects.toBeInstanceOf(DomainError)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
   it('fails when the upstream response has no body', async () => {
