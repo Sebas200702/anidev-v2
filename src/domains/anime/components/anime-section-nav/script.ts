@@ -22,6 +22,7 @@ import {
   matchAnimeTabHref,
 } from '@anime/utils/anime-detail-tab'
 import { bindTabIndicator } from './indicator'
+import { slidePanel } from './slide'
 import { bindTabTraversal } from './traversal'
 
 const panelCache = new Map<string, string>()
@@ -85,6 +86,7 @@ const bindTabs = (nav: HTMLElement, panel: HTMLElement) => {
   const applyPanel = (tab: AnimeDetailTab, html: string) => {
     panel.innerHTML = html
     panel.dataset.tab = tab
+    slidePanel(nav, panel, current, tab)
     current = tab
     markActive(tab)
     focusHeading()
