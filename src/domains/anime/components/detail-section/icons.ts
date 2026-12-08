@@ -1,10 +1,7 @@
 /**
- * Icon per detail-page section, shared by section headings and tabs.
+ * Icon per detail-page tab.
  *
  * @module domains/anime/components/detail-section/icons
- * @remarks
- * Section ids match the tab ids, so one map keeps a tab and its heading on
- * the same glyph.
  */
 import type { AnimeDetailTab } from '@anime/utils/anime-detail-tab'
 import {
@@ -17,7 +14,7 @@ import {
   type TablerIcon,
 } from '@tabler/icons-react'
 
-/** Glyph shown next to each section heading and tab label. */
+/** Glyph shown before each tab label. */
 export const DETAIL_SECTION_ICONS: Record<AnimeDetailTab, TablerIcon> = {
   overview: IconNotebook,
   characters: IconUsersGroup,
