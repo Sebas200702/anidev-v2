@@ -32,6 +32,13 @@ export const parseAnimeDetailTab = (
 ): AnimeDetailTab | undefined => ANIME_DETAIL_TABS.find((tab) => tab === raw)
 
 /**
+ * Detail base path; the slug is percent-encoded so titles with symbols such
+ * as `Gintama°` produce a valid ASCII `Location` header and link.
+ */
+const buildAnimeBasePath = ({ malId, slug }: AnimeTabTarget): string =>
+  `/anime/${malId}/${encodeURIComponent(slug)}`
+
+/**
  * Canonical URL of a tab; overview maps to the bare detail URL.
  *
  * @example
@@ -45,7 +52,7 @@ export const buildAnimeTabHref = ({
   slug,
   tab,
 }: AnimeTabTarget & { tab: AnimeDetailTab }): string => {
-  const base = `/anime/${malId}/${slug}`
+  const base = buildAnimeBasePath({ malId, slug })
   return tab === DEFAULT_ANIME_DETAIL_TAB ? base : `${base}/${tab}`
 }
 
@@ -55,7 +62,7 @@ export const buildAnimeTabPartialHref = ({
   slug,
   tab,
 }: AnimeTabTarget & { tab: AnimeDetailTab }): string =>
-  `${ANIME_TAB_PARTIAL_PREFIX}/${malId}/${slug}/${tab}`
+  `${ANIME_TAB_PARTIAL_PREFIX}/${malId}/${encodeURIComponent(slug)}/${tab}`
 
 /**
  * Which tab of `target` a pathname points at.
@@ -68,7 +75,7 @@ export const matchAnimeTabHref = (
   pathname: string,
   target: AnimeTabTarget
 ): AnimeDetailTab | undefined => {
-  const base = `/anime/${target.malId}/${target.slug}`
+  const base = buildAnimeBasePath(target)
   const path = pathname.replace(/\/+$/, '')
   if (path === base) return DEFAULT_ANIME_DETAIL_TAB
   if (!path.startsWith(`${base}/`)) return undefined
