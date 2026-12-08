@@ -1,0 +1,63 @@
+---
+/**
+ * ImageViewerDemo — sample triggers plus one {@link ImageViewer}, for `/showcase`.
+ *
+ * @module shared/components/image-viewer/showcase-demo
+ * @remarks
+ * The viewer has no UI of its own until an anchor opens it, so the playground
+ * renders a strip of sample thumbnails in the same group. `hasBrokenImage`
+ * appends an anchor whose URL 404s, to show the error state.
+ */
+import ImageViewer from './image-viewer.astro'
+
+interface Props {
+  group: string
+  label?: string
+  imageUrl: string
+  count: number
+  hasBrokenImage?: boolean
+}
+
+const { group, label, imageUrl, count, hasBrokenImage } = Astro.props as Props
+const samples = Array.from(
+  { length: Math.max(1, Math.min(12, Math.trunc(count) || 1)) },
+  (_, index) => ({
+    href: imageUrl,
+    title: `Sample image ${index + 1}`,
+    thumbnail: imageUrl,
+  })
+)
+if (hasBrokenImage) {
+  samples.push({
+    href: '/missing-image.webp',
+    title: 'Broken image',
+    thumbnail: imageUrl,
+  })
+}
+---
+
+<ul class="grid grid-cols-3 gap-3 sm:grid-cols-4" role="list">
+  {
+    samples.map((sample) => (
+      <li>
+        <a
+          href={sample.href}
+          data-viewer-group={group}
+          data-viewer-title={sample.title}
+          aria-label={`Open ${sample.title}`}
+          class="border-border hover:border-border-strong focus-visible:outline-focus rounded-editorial block aspect-[427/600] overflow-hidden border focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          <img
+            src={sample.thumbnail}
+            alt=""
+            width="427"
+            height="600"
+            loading="lazy"
+            class="size-full object-cover"
+          />
+        </a>
+      </li>
+    ))
+  }
+</ul>
+<ImageViewer group={group} label={label} />

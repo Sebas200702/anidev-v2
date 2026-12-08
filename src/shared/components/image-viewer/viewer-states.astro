@@ -1,0 +1,40 @@
+---
+/**
+ * ViewerStates — loading and error overlays of the {@link ImageViewer} stage.
+ *
+ * @module shared/components/image-viewer/viewer-states
+ * @remarks
+ * Pure CSS switching: the frame's `data-state` (`loading` | `ready` |
+ * `error`) shows one or neither through `group-data-*` variants. The error
+ * panel sits outside the gesture stage so its link stays clickable; it is
+ * refreshed with the current image URL by the controller.
+ */
+import { IconLoader2, IconPhotoOff } from '@tabler/icons-react'
+import { VIEWER_MESSAGES } from './constants'
+---
+
+<p
+  class="font-label text-on-surface-muted pointer-events-none absolute inset-0 hidden items-center justify-center gap-2 text-xs tracking-[0.18em] uppercase group-data-[state=loading]:flex"
+>
+  <IconLoader2
+    className="size-5 animate-spin motion-reduce:animate-none"
+    aria-hidden="true"
+  />
+  {VIEWER_MESSAGES.loading}
+</p>
+<div
+  class="border-border-strong bg-surface-raised rounded-editorial shadow-hard-sm absolute top-1/2 left-1/2 hidden w-[min(22rem,calc(100%-2rem))] -translate-1/2 flex-col items-center gap-4 border-2 p-6 text-center group-data-[state=error]:flex"
+>
+  <IconPhotoOff
+    className="text-on-surface-muted size-8"
+    aria-hidden="true"
+  />
+  <p class="text-sm">{VIEWER_MESSAGES.error}</p>
+  <a
+    data-viewer-fallback
+    href="#"
+    target="_blank"
+    rel="noopener"
+    class="button-rule">{VIEWER_MESSAGES.openOriginal}</a
+  >
+</div>

@@ -3,12 +3,13 @@
  *
  * @module shared/components/showcase/entries-media
  */
+import ImageViewerDemo from '../image-viewer/showcase-demo.astro'
 import Overlay from '../overlay/overlay.astro'
 import Picture from '../picture/picture.astro'
 import { SHOWCASE_SAMPLE_IMAGE } from './constants'
 import type { ShowcaseEntry } from './types'
 
-/** The gradient scrim and the blur-up image. */
+/** The gradient scrim, the image viewer and the blur-up image. */
 export const mediaShowcaseEntries: readonly ShowcaseEntry[] = [
   {
     slug: 'overlay',
@@ -67,6 +68,37 @@ export const mediaShowcaseEntries: readonly ShowcaseEntry[] = [
     ],
     stageClass:
       "relative aspect-video overflow-hidden rounded-md bg-cover bg-center bg-[url('/placeholder.webp')]",
+  },
+  {
+    slug: 'image-viewer',
+    title: 'ImageViewer',
+    owner: 'shared',
+    summary:
+      'Full-screen dialog for a group of image links: zoom, pan, rotate, ' +
+      'prev/next, download. Click a sample to open it.',
+    component: ImageViewerDemo,
+    fixture: {
+      group: 'showcase-viewer',
+      label: 'Image viewer',
+      imageUrl: SHOWCASE_SAMPLE_IMAGE,
+      count: 4,
+      hasBrokenImage: false,
+    },
+    controls: [
+      { name: 'label', label: 'Dialog label', kind: 'text' },
+      { name: 'count', label: 'Images', kind: 'number', placeholder: '4' },
+      { name: 'imageUrl', label: 'Image URL', kind: 'text' },
+      {
+        name: 'hasBrokenImage',
+        label: 'Append a broken image',
+        kind: 'boolean',
+      },
+    ],
+    presets: [
+      { label: 'single', values: { count: '1' } },
+      { label: 'error state', values: { count: '2', hasBrokenImage: 'true' } },
+    ],
+    stageClass: 'max-w-xl',
   },
   {
     slug: 'picture',
