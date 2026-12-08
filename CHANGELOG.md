@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.20.5](https://github.com/Sebas200702/anidev-v2/compare/v0.20.4...v0.20.5) (2026-12-08)
+
+### Bug Fixes
+
+- **user:** harden user lists and watch-progress writes ([a388971](https://github.com/Sebas200702/anidev-v2/commit/a3889717ccfb05fc1be4c3b00d71dc130f8bd10b)), closes [#152](https://github.com/Sebas200702/anidev-v2/issues/152) [#166](https://github.com/Sebas200702/anidev-v2/issues/166)
+
 ## [0.20.4](https://github.com/Sebas200702/anidev-v2/compare/v0.20.3...v0.20.4) (2026-12-08)
 
 ### Bug Fixes
