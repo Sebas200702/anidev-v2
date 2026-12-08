@@ -58,7 +58,7 @@ export const PATCH: (context: APIContext) => Promise<Response> =
         })
         const { userId: targetId } = validated.params
         if (targetId !== sessionId) {
-          throw authForbidden({ targetId, sessionId })
+          throw authForbidden({ targetId })
         }
 
         const profile = await userPreferencesService.updatePreferences({

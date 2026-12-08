@@ -62,6 +62,31 @@ describe('GET /api/user/[userId]', () => {
       userId: 'anonymous',
       targetId: 'bob',
     })
+    expect(res.headers.get('Cache-Control') ?? '').not.toContain('no-store')
+  })
+
+  it('marks the owner view private and uncacheable', async () => {
+    getUserProfile.mockResolvedValue({ id: 'bob', name: 'Bob' })
+
+    const res = await (GET as RouteFn)({
+      request: new Request('http://localhost:4321/api/user/bob'),
+      params: { userId: 'bob' },
+      locals: { user: { id: 'bob' } },
+    })
+
+    expect(res.headers.get('Cache-Control')).toBe('private, no-store')
+  })
+
+  it('does not mark another user\'s public view as no-store', async () => {
+    getUserProfile.mockResolvedValue({ id: 'bob', name: 'Bob' })
+
+    const res = await (GET as RouteFn)({
+      request: new Request('http://localhost:4321/api/user/bob'),
+      params: { userId: 'bob' },
+      locals: { user: { id: 'alice' } },
+    })
+
+    expect(res.headers.get('Cache-Control')).not.toBe('private, no-store')
   })
 })
 
@@ -94,7 +119,9 @@ describe('PATCH /api/user/[userId]', () => {
 
     const res = await patch('alice', { user: { id: 'bob' } })
 
+    const body = await res.json()
     expect(res.status).toBe(403)
+    expect(JSON.stringify(body)).not.toContain('sessionId')
     expect(updateUserProfile).not.toHaveBeenCalled()
   })
 })

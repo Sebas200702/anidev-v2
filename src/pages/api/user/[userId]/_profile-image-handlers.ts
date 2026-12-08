@@ -23,7 +23,7 @@ import type { ProfileImageKind } from '@user/utils/profile-image'
 export const requireOwner = ({ locals, params }: APIContext) => {
   const sessionId = requireAuthSession({ user: locals.user as User | null })
   const targetId = String(params.userId)
-  if (targetId !== sessionId) throw authForbidden({ targetId, sessionId })
+  if (targetId !== sessionId) throw authForbidden({ targetId })
   return { userId: sessionId, targetId }
 }
 

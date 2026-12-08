@@ -45,7 +45,12 @@ export const readUserProfile = async (
     userId: user?.id ?? 'anonymous',
     targetId,
   })
-  return { data: userProfile, status: 200, meta: {} }
+  // The owner's view carries private fields: keep it out of shared caches.
+  const headers =
+    user?.id === targetId
+      ? new Headers({ 'Cache-Control': 'private, no-store' })
+      : undefined
+  return { data: userProfile, status: 200, meta: {}, headers }
 }
 
 /**
@@ -63,7 +68,7 @@ export const writeUserProfile = async (
   const sessionId = requireAuthSession({ user })
   const { userId: targetId } = validated.params
   if (targetId !== sessionId) {
-    throw authForbidden({ targetId, sessionId })
+    throw authForbidden({ targetId })
   }
 
   const profile = await userService.updateUserProfile({
