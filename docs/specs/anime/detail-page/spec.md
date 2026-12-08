@@ -108,8 +108,9 @@ The page SHALL render a hero (banner, poster, title, Japanese title, a
 `TYPE · SEASON YEAR · STATUS` line, score and rank), the tab bar and the
 active tab panel (Synopsis, Characters & cast, Staff, Openings & endings,
 Media gallery, Related), next to an Information aside (type, episodes and
-duration, status, aired window, season, studios, source, rating), genre and
-theme chips, and Track progress. From `lg` the aside is sticky; the content
+duration, status, aired window, season, studios, source, rating) and a
+Genres panel: genres and themes as two-column tiles, each with its own glyph
+(a tag when the name has none), linking to the genre search. From `lg` the aside is sticky; the content
 container is capped at 100rem so large screens are used.
 
 #### Scenario: Unknown values are omitted
@@ -150,12 +151,6 @@ a later phase (404 until it ships).
 - **WHEN** there is no session
 - **THEN** activating Add to list reveals "Sign in to add this anime to your
   lists." without navigating (no login page exists yet)
-
-#### Scenario: Track progress
-
-- **WHEN** the anime is in one of the visitor's lists
-- **THEN** Track progress shows completed episodes over the total; otherwise
-  it shows an empty bar and "Add it to a list to start tracking episodes."
 
 ### Requirement: Full details carry coverage fields
 
