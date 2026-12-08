@@ -8,6 +8,10 @@
  * 1-based index per (type, size, source) group over the whole anime, never per page.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { expectStaleCacheWiring } from '@shared/__tests__/helpers/stale-cache'
+import { asStaleCacheMock } from '@shared/__tests__/helpers/cache-mock'
+import * as cacheModule from '@lib/cache'
+import { CacheTtl } from '@lib/cache/config'
 import { ErrorCodes } from '@shared/errors/codes'
 
 vi.mock('@config/env', () => ({
@@ -18,6 +22,7 @@ vi.mock('@lib/cache', () =>
     m.computeOnlyStaleCacheModule()
   )
 )
+const cache = asStaleCacheMock(cacheModule)
 
 const { getMedia, getAnime } = vi.hoisted(() => ({
   getMedia: vi.fn(),
@@ -174,6 +179,20 @@ describe('animeMediaService.getMediaItem', () => {
 
     await expect(animeMediaService.getMediaItem(999, 1)).rejects.toMatchObject({
       code: ErrorCodes.ANIME_NOT_FOUND,
+    })
+  })
+})
+
+describe('animeMediaService cache wiring', () => {
+  it('caches the media list under the anime key with the long TTL', async () => {
+    getMedia.mockResolvedValue(rows)
+
+    await animeMediaService.getMediaPage({ malId: 1, page: 1, limit: 24 })
+
+    await expectStaleCacheWiring(cache.withStaleCache, cache, {
+      key: 'anime:media:1',
+      ttlSeconds: CacheTtl.Long,
+      staleTtlSeconds: CacheTtl.Stale,
     })
   })
 })

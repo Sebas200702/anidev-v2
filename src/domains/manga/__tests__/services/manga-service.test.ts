@@ -40,15 +40,41 @@ describe('mangaListService', () => {
 
     const { value } = await mangaListService.getMangaList({} as any)
 
-    expect(getList).toHaveBeenCalled()
-    expect(getCount).toHaveBeenCalled()
+    expect(getList).toHaveBeenCalledWith(
+      expect.objectContaining({ parentalVariant: 'safe' })
+    )
+    expect(getCount).toHaveBeenCalledWith(
+      expect.objectContaining({ parentalVariant: 'safe' })
+    )
     expect(value).toEqual({ list: [{ malId: 1, card: true }], total: 1 })
   })
 
   it('splits comma-separated filters', async () => {
     getList.mockResolvedValue([])
     getCount.mockResolvedValue(0)
-    await mangaListService.getMangaList({ type: 'manga,novel' } as any)
-    expect(getList).toHaveBeenCalled()
+    await mangaListService.getMangaList({
+      type: 'manga, novel',
+      genre: 'Drama,,Horror',
+      status: 'Finished',
+    } as any)
+
+    const expected = expect.objectContaining({
+      type: ['manga', 'novel'],
+      genre: ['Drama', 'Horror'],
+      status: ['Finished'],
+      parentalVariant: 'safe',
+    })
+    expect(getList).toHaveBeenCalledWith(expected)
+    expect(getCount).toHaveBeenCalledWith(expected)
+  })
+
+  it('keeps the safe variant when the scope adds a producer', async () => {
+    getList.mockResolvedValue([])
+    getCount.mockResolvedValue(0)
+    await mangaListService.getMangaList({} as any, { producerId: 9 })
+
+    expect(getList).toHaveBeenCalledWith(
+      expect.objectContaining({ producerId: 9, parentalVariant: 'safe' })
+    )
   })
 })

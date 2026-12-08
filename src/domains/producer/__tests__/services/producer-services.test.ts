@@ -1,4 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { expectStaleCacheWiring } from '@shared/__tests__/helpers/stale-cache'
+import { asStaleCacheMock } from '@shared/__tests__/helpers/cache-mock'
+import * as cacheModule from '@lib/cache'
+import { CacheTtl } from '@lib/cache/config'
 
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
@@ -8,6 +12,7 @@ vi.mock('@lib/cache', () =>
     m.computeOnlyStaleCacheModule()
   )
 )
+const cache = asStaleCacheMock(cacheModule)
 
 const m = vi.hoisted(() => ({
   getProducers: vi.fn(),
@@ -111,5 +116,31 @@ describe('producerWorksService', () => {
       producerWorksService.getAnime(9, { page: 1, limit: 20 })
     ).rejects.toMatchObject({ code: 'PRODUCER_NOT_FOUND' })
     expect(m.getAnimeList).not.toHaveBeenCalled()
+  })
+})
+
+describe('producer services cache wiring', () => {
+  it('caches the list under a stable query key', async () => {
+    m.getProducers.mockResolvedValue([])
+    m.countProducers.mockResolvedValue(0)
+    await producerListService.getProducers({
+      page: 1,
+      limit: 20,
+      sort: 'works',
+    })
+    await expectStaleCacheWiring(cache.withStaleCache, cache, {
+      key: 'producer:list:{"limit":20,"page":1,"sort":"works"}',
+      ttlSeconds: CacheTtl.Long,
+      staleTtlSeconds: CacheTtl.Stale,
+    })
+  })
+
+  it('caches the details under producer:details:<id>', async () => {
+    await producerDetailsService.getProducerDetails(4)
+    await expectStaleCacheWiring(cache.withStaleCache, cache, {
+      key: 'producer:details:4',
+      ttlSeconds: CacheTtl.Long,
+      staleTtlSeconds: CacheTtl.Stale,
+    })
   })
 })

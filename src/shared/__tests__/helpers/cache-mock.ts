@@ -15,7 +15,7 @@
  *
  * Not a test file (no `.test` suffix).
  */
-import { vi } from 'vitest'
+import { type Mock, vi } from 'vitest'
 
 /** Options shape the fake `withStaleCache` reads (subset of the real one). */
 export interface StaleCacheOptions {
@@ -68,7 +68,11 @@ export const staleCacheModule = (
   withStaleCache: (
     opts: StaleCacheOptions
   ) => Promise<unknown> = runStaleCacheLifecycle
-) => ({ cacheGet: vi.fn(), cacheSet: vi.fn(), withStaleCache })
+) => ({
+  cacheGet: vi.fn(),
+  cacheSet: vi.fn(),
+  withStaleCache: vi.fn(withStaleCache),
+})
 
 /** Builds a `@lib/cache` module fake whose `withStaleCache` only runs `compute`. */
 export const computeOnlyStaleCacheModule = () =>
@@ -76,3 +80,23 @@ export const computeOnlyStaleCacheModule = () =>
 
 /** Builds a `@lib/cache` module fake around {@link runCacheLifecycle}. */
 export const cacheModule = () => ({ withCache: runCacheLifecycle })
+
+/** The spies of a `@lib/cache` module mocked with {@link staleCacheModule}. */
+export interface StaleCacheModuleMock {
+  cacheGet: Mock
+  cacheSet: Mock
+  withStaleCache: Mock
+}
+
+/**
+ * Views the mocked `@lib/cache` namespace as its spies.
+ *
+ * @example
+ * ```ts
+ * import * as cacheModule from '@lib/cache'
+ * const cache = asStaleCacheMock(cacheModule)
+ * expect(cache.withStaleCache).toHaveBeenCalled()
+ * ```
+ */
+export const asStaleCacheMock = (cacheModule: unknown) =>
+  cacheModule as StaleCacheModuleMock

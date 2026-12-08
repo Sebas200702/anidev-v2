@@ -3,22 +3,15 @@
  *
  * @module pages/api/user/__tests__/user-route
  * @remarks
- * Drives the real validation + error-handling wrappers with a mocked service and permissive response
+ * Drives the real validation + error-handling wrappers with a mocked service and the real response
  * schema. Covers the anonymous GET, the authenticated PATCH, and the cross-user forbidden branch.
  * Follows the repo TDD/unit-test layout.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { z } from 'zod'
+import { userProfileFixture } from '@user/__tests__/fixtures/user-profile-response-fixtures'
 
-vi.mock('@config/env', () => ({
-  env: {
-    NODE_ENV: 'test',
-    DATABASE_URL: 'postgres://test:test@localhost:5432/test',
-    REDIS_URL: 'redis://localhost:6379',
-    APP_BASE_URL: 'http://localhost:4321',
-    BETTER_AUTH_SECRET: 'test-secret-test-secret-test-secret-test-secret',
-    LOG_LEVEL: 'silent',
-  },
+vi.mock('@config/env', async () => ({
+  env: (await import('@shared/__tests__/helpers/test-env')).TEST_ENV,
 }))
 
 const { getUserProfile, updateUserProfile, requireAuthSession } = vi.hoisted(
@@ -32,10 +25,6 @@ vi.mock('@user/services/user', () => ({
   userService: { getUserProfile, updateUserProfile },
 }))
 vi.mock('@auth/utils', () => ({ requireAuthSession }))
-vi.mock('@user/schemas', async (orig) => ({
-  ...(await orig<typeof import('@user/schemas')>()),
-  userProfileResponseSchema: z.any(),
-}))
 
 const { GET, PATCH } = await import('../[userId]')
 
@@ -47,7 +36,7 @@ beforeEach(() => {
 
 describe('GET /api/user/[userId]', () => {
   it('returns a profile for an anonymous caller', async () => {
-    getUserProfile.mockResolvedValue({ id: 'bob', name: 'Bob' })
+    getUserProfile.mockResolvedValue(userProfileFixture)
 
     const res = await (GET as RouteFn)({
       request: new Request('http://localhost:4321/api/user/bob'),
@@ -57,7 +46,7 @@ describe('GET /api/user/[userId]', () => {
     const body = await res.json()
 
     expect(res.status).toBe(200)
-    expect(body.data).toEqual({ id: 'bob', name: 'Bob' })
+    expect(body.data).toEqual(userProfileFixture)
     expect(getUserProfile).toHaveBeenCalledWith({
       userId: 'anonymous',
       targetId: 'bob',
@@ -66,7 +55,7 @@ describe('GET /api/user/[userId]', () => {
   })
 
   it('marks the owner view private and uncacheable', async () => {
-    getUserProfile.mockResolvedValue({ id: 'bob', name: 'Bob' })
+    getUserProfile.mockResolvedValue(userProfileFixture)
 
     const res = await (GET as RouteFn)({
       request: new Request('http://localhost:4321/api/user/bob'),
@@ -78,7 +67,7 @@ describe('GET /api/user/[userId]', () => {
   })
 
   it("does not mark another user's public view as no-store", async () => {
-    getUserProfile.mockResolvedValue({ id: 'bob', name: 'Bob' })
+    getUserProfile.mockResolvedValue(userProfileFixture)
 
     const res = await (GET as RouteFn)({
       request: new Request('http://localhost:4321/api/user/bob'),
@@ -104,7 +93,7 @@ describe('PATCH /api/user/[userId]', () => {
 
   it('updates the profile for the owner', async () => {
     requireAuthSession.mockReturnValue('bob')
-    updateUserProfile.mockResolvedValue({ id: 'bob', name: 'New' })
+    updateUserProfile.mockResolvedValue({ ...userProfileFixture, name: 'New' })
 
     const res = await patch('bob', { user: { id: 'bob' } })
 

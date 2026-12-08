@@ -4,6 +4,10 @@
  * @module domains/manga/__tests__/services/manga-detail-services
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { expectStaleCacheWiring } from '@shared/__tests__/helpers/stale-cache'
+import { asStaleCacheMock } from '@shared/__tests__/helpers/cache-mock'
+import * as cacheModule from '@lib/cache'
+import { CacheTtl } from '@lib/cache/config'
 
 vi.mock('@config/env', () => ({
   env: {
@@ -17,6 +21,7 @@ vi.mock('@lib/cache', () =>
     m.computeOnlyStaleCacheModule()
   )
 )
+const cache = asStaleCacheMock(cacheModule)
 vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Medium: 2 } }))
 
 const repo = vi.hoisted(() => ({
@@ -109,5 +114,33 @@ describe('mangaDetailsService / mangaFullService', () => {
     const { value } = await mangaFullService.getMangaFullByMalId(2)
     expect(value.titles).toEqual([{ title: 'Berserk', type: 'main' }])
     expect(value.relations).toEqual([])
+  })
+})
+
+describe('manga detail cache wiring', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    repo.empty.mockResolvedValue([])
+    repo.getManga.mockResolvedValue(work)
+    repo.getCharacters.mockResolvedValue([])
+    repo.getVoiceActors.mockResolvedValue([])
+  })
+
+  it('caches the detail under manga:detail:<id>', async () => {
+    await mangaDetailsService.getMangaDetails(2)
+    await expectStaleCacheWiring(cache.withStaleCache, cache, {
+      key: 'manga:detail:2',
+      ttlSeconds: CacheTtl.Medium,
+      staleTtlSeconds: CacheTtl.Stale,
+    })
+  })
+
+  it('caches the full payload under manga:full:<id>', async () => {
+    await mangaFullService.getMangaFullByMalId(2)
+    await expectStaleCacheWiring(cache.withStaleCache, cache, {
+      key: 'manga:full:2',
+      ttlSeconds: CacheTtl.Medium,
+      staleTtlSeconds: CacheTtl.Stale,
+    })
   })
 })
