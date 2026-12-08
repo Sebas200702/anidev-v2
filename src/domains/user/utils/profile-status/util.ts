@@ -15,7 +15,7 @@ export type ProfileStatus = 'missing' | 'incomplete' | 'complete'
  *   empty (e.g. right after Google sign-in); `complete` otherwise
  */
 export const resolveProfileStatus = (
-  profile: { gender: string | null; birthday: string | null } | undefined
+  profile: { gender?: string | null; birthday?: string | null } | undefined
 ): ProfileStatus => {
   if (!profile) return 'missing'
   return profile.gender && profile.birthday ? 'complete' : 'incomplete'
