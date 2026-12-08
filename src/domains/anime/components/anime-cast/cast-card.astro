@@ -1,14 +1,15 @@
 ---
 /**
- * CastCard — one character with their voice actor, portraits at both ends.
+ * CastCard — a character poster with their voice actor pinned to a corner.
  *
  * @module domains/anime/components/anime-cast/cast-card
  * @remarks
- * Renders, per dub language in `languages`, the voice's name (under the
- * character) and portrait (right edge), both tagged `data-cast-voice`;
- * only `active` is visible and the language picker (`script.ts`) flips
- * the rest. A character
- * without a voice in a language shows an empty plate instead.
+ * The 3:4 character poster carries role and name over a bottom fade; the
+ * voice actor's round portrait overlaps its lower-right corner, with name
+ * and language beside it. One voice block per dub language in `languages`
+ * (`data-cast-voice`); only `active` is visible and the language picker
+ * (`script.ts`) flips the rest. A missing voice shows "Unknown" and a
+ * silhouette placeholder.
  */
 import { formatPersonName } from '@anime/utils/person-name'
 import type { AnimeCharacter } from '@anime/types'
@@ -28,47 +29,48 @@ const { name, role, imageUrl, voiceActors } = character
 const characterName = name ? formatPersonName(name) : 'Unknown character'
 const voices = languages.map((language) => {
   const actor = pickVoiceActor(voiceActors, language.id)
-  return { ...language, actorName: actor && formatPersonName(actor.name), actor }
+  return { ...language, actor, actorName: actor && formatPersonName(actor.name) }
 })
 ---
 
-<li
-  class="group/cast border-border bg-surface-raised hover:border-border-strong flex min-h-28 overflow-hidden rounded-lg border transition-colors duration-200 md:min-h-32"
->
-  <CastPortrait name={characterName} imageUrl={imageUrl} />
-  <div class="flex min-w-0 flex-1 flex-col justify-between gap-2 p-3">
-    <div class="flex min-w-0 flex-col gap-1">
-      <p class="font-heading text-on-surface truncate text-sm font-bold md:text-base">
+<li class="group/cast flex min-w-0 flex-col">
+  <div
+    class="border-border group-hover/cast:border-border-strong relative aspect-3/4 overflow-hidden rounded-lg border transition-colors duration-200"
+  >
+    <CastPortrait imageUrl={imageUrl} width={240} height={320} />
+    <div
+      aria-hidden="true"
+      class="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-black/90 to-transparent"
+    >
+    </div>
+    <div class="absolute right-16 bottom-3 left-3 flex flex-col gap-1">
+      {role && <p class="plate-label text-editorial-ink">{role}</p>}
+      <p class="font-heading line-clamp-2 text-sm font-bold text-white md:text-base">
         {characterName}
       </p>
-      {role && <p class="plate-label text-editorial-ink">{role}</p>}
     </div>
-    {
-      voices.map(({ id, label, actorName }) => (
-        <div
-          data-cast-voice={id}
-          hidden={id !== active}
-          class="flex min-w-0 flex-col items-end gap-1 text-right"
-        >
-          <p class="text-on-surface max-w-full truncate text-sm">
-            {actorName ?? 'Not dubbed'}
-          </p>
-          <p class="plate-label">{label}</p>
-        </div>
-      ))
-    }
   </div>
   {
-    voices.map(({ id, actor, actorName }) => (
-      <div data-cast-voice={id} hidden={id !== active} class="flex shrink-0">
-        {actor ? (
-          <CastPortrait name={actorName ?? ''} imageUrl={actor.imageUrl} />
-        ) : (
-          <span
-            aria-hidden="true"
-            class="border-border-strong bg-surface aspect-3/4 w-20 border-l border-dashed md:w-24"
-          />
-        )}
+    voices.map(({ id, label, actor, actorName }) => (
+      <div
+        data-cast-voice={id}
+        hidden={id !== active}
+        class="relative -mt-7 flex items-start justify-end gap-2.5 px-2.5"
+      >
+        <div class="flex min-w-0 flex-col items-end gap-0.5 pt-8 text-right">
+          <p class="plate-label">{label}</p>
+          <p
+            class:list={[
+              'line-clamp-2 text-sm',
+              actor ? 'text-on-surface' : 'text-on-surface-muted',
+            ]}
+          >
+            {actorName ?? 'Unknown'}
+          </p>
+        </div>
+        <span class="border-editorial-accent ring-surface relative size-14 shrink-0 overflow-hidden rounded-full border-[3px] ring-[3px]">
+          <CastPortrait imageUrl={actor?.imageUrl} width={56} height={56} />
+        </span>
       </div>
     ))
   }

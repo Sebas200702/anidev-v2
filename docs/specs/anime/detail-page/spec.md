@@ -34,7 +34,7 @@ Related. Overview is `/anime/{malId}/{slug}`; every other tab is
 #### Scenario: Overview is a summary
 
 - **WHEN** Overview renders
-- **THEN** it shows the synopsis (Read more clamp), the first 6 characters,
+- **THEN** it shows the synopsis (Read more clamp), the first 8 characters,
   6 staff, 4 openings/endings, up to 9 media items (trimmed to whole bento
   rows, without filter chips) and 4 related works, each
   section with a "View all N" link to its tab when items were cut
@@ -48,12 +48,14 @@ Related. Overview is `/anime/{malId}/{slug}`; every other tab is
 #### Scenario: Character cards and dub languages
 
 - **WHEN** a character card renders
-- **THEN** it shows the character's portrait and role on the left and the
-  voice actor's name and portrait on the right, Japanese by default
+- **THEN** it shows the character as a poster (role and name over the image)
+  with the voice actor's round portrait, name and language pinned to its
+  lower-right corner, Japanese by default
+- **AND** a missing voice actor reads "Unknown" over a silhouette placeholder
 - **WHEN** the Characters tab renders a cast voiced in more than one language
 - **THEN** it offers one chip per dub language (Japanese first, then by
   characters voiced, each with its count); choosing one swaps every card to
-  that language's voice actor, or "Not dubbed" when the character has none
+  that language's voice actor, or "Unknown" when the character has none
 - **AND** Overview shows the Japanese voices only, without the chips
 
 #### Scenario: Full media gallery

@@ -4,8 +4,8 @@
  *
  * @module domains/anime/components/anime-cast
  * @remarks
- * Card grid ({@link CastCard}): character portrait and role on the left,
- * the voice actor and their portrait on the right. Overview passes `limit`
+ * Poster grid ({@link CastCard}): each character's portrait with their
+ * voice actor pinned to a corner. Overview passes `limit`
  * + `viewAllHref` (a Japanese-only summary linking to the Characters tab);
  * the tab omits `limit`, shows every character, and adds a dub-language
  * picker (`script.ts`) that swaps every card's voice actor.
@@ -80,8 +80,8 @@ const chipClass =
     }
     <ul
       class:list={[
-        'grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2',
-        isFull && '2xl:grid-cols-3',
+        'grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4',
+        isFull && '2xl:grid-cols-5',
       ]}
     >
       {

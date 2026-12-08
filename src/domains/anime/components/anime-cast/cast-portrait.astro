@@ -1,44 +1,45 @@
 ---
 /**
- * CastPortrait — full-bleed 3:4 portrait at either end of a cast card.
+ * CastPortrait — an image of the cast card, or a placeholder without one.
  *
  * @module domains/anime/components/anime-cast/cast-portrait
  * @remarks
- * Shows the name's initial until (or instead of) the image. Zooms slightly
+ * Fills its positioned parent (the parent owns size and shape). Without an
+ * image it draws a person silhouette on a hatched plate, so a missing
+ * character or voice actor still reads as "someone unknown". Zooms slightly
  * when its card is hovered (`group/cast`); reduced motion keeps it still.
  */
 import Picture from '@components/picture/picture.astro'
+import { IconUser } from '@tabler/icons-react'
 
 interface Props {
-  name: string
   imageUrl: string | null | undefined
+  /** Rendered pixel size, for the image request. */
+  width: number
+  height: number
 }
 
-const { name, imageUrl } = Astro.props as Props
-const initial = name.trim().charAt(0).toUpperCase() || '?'
+const { imageUrl, width, height } = Astro.props as Props
 ---
 
-<span
-  class="bg-surface relative flex aspect-3/4 w-20 shrink-0 items-center justify-center overflow-hidden md:w-24"
->
-  <span
-    aria-hidden="true"
-    class="font-heading text-on-surface-subtle text-2xl font-bold"
-  >
-    {initial}
-  </span>
-  {
-    imageUrl && (
-      <span class="absolute inset-0 transition-transform duration-500 ease-out group-hover/cast:scale-105 motion-reduce:transition-none">
-        <Picture
-          imageUrl={imageUrl}
-          smallImageUrl={imageUrl}
-          imageStyles="size-full object-cover object-top"
-          width={96}
-          height={128}
-          alt=""
-        />
-      </span>
-    )
-  }
-</span>
+{
+  imageUrl ? (
+    <span class="absolute inset-0 transition-transform duration-500 ease-out group-hover/cast:scale-105 motion-reduce:transition-none">
+      <Picture
+        imageUrl={imageUrl}
+        smallImageUrl={imageUrl}
+        imageStyles="size-full object-cover object-top"
+        width={width}
+        height={height}
+        alt=""
+      />
+    </span>
+  ) : (
+    <span
+      aria-hidden="true"
+      class="bg-surface absolute inset-0 grid place-items-center bg-[repeating-linear-gradient(-45deg,var(--color-surface)_0_6px,var(--color-surface-raised)_6px_12px)]"
+    >
+      <IconUser className="text-on-surface-subtle size-1/2" strokeWidth={1.5} />
+    </span>
+  )
+}

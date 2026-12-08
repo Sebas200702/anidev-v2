@@ -29,7 +29,7 @@ export const ANIME_DETAIL_TAB_LABELS = {
 
 /** Items each section shows on the Overview summary. */
 export const OVERVIEW_SUMMARY_LIMITS = {
-  characters: 6,
+  characters: 8,
   staff: 6,
   music: 4,
   media: 9,
