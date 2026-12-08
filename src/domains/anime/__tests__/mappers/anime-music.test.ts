@@ -75,6 +75,17 @@ describe('mapMusicListToAnimeMusic', () => {
     expect(result[0].title).toBe('Unknown Title')
   })
 
+  it('falls back to Unknown Title for an empty or blank title', () => {
+    const result = mapMusicListToAnimeMusic([
+      music({ title: '' }),
+      music({ title: '   ' }),
+    ])
+    expect(result.map(({ title }) => title)).toEqual([
+      'Unknown Title',
+      'Unknown Title',
+    ])
+  })
+
   it('returns an empty array for an empty list', () => {
     expect(mapMusicListToAnimeMusic([])).toEqual([])
   })

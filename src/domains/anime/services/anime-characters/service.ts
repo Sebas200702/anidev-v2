@@ -14,6 +14,7 @@ import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import { CacheTtl } from '@lib/cache/config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import type { AnimeCharacter } from '@anime/types'
+import { assertAnimeExists } from '../anime-episodes/helpers'
 
 /**
  * Coordinates repository access, mapping, and caching for anime characters.
@@ -56,6 +57,8 @@ export const animeCharacterService = {
       setStaleCache: (key, value) =>
         cacheSet(key, value, { ttlSeconds: CacheTtl.Stale }),
       compute: async () => {
+        await assertAnimeExists(animeId)
+
         const allRefs =
           await animeCharacterRepository.getCharacterRefsByAnimeId(animeId)
 

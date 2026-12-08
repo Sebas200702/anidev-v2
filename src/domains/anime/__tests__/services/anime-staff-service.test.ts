@@ -50,6 +50,11 @@ vi.mock('@anime/repositories/staff', () => ({
 }))
 vi.mock('@anime/mappers/anime-staff', () => ({ mapAnimeStaff: mapStaff }))
 
+const { assertExists } = vi.hoisted(() => ({ assertExists: vi.fn() }))
+vi.mock('../../services/anime-episodes/helpers', () => ({
+  assertAnimeExists: assertExists,
+}))
+
 import { animeStaffService } from '@anime/services/anime-staff'
 
 describe('animeStaffService.getAnimeStaff', () => {
@@ -81,5 +86,20 @@ describe('animeStaffService.getAnimeStaff', () => {
 
     expect(getStaff).toHaveBeenCalledWith([])
     expect(value).toEqual([])
+  })
+})
+
+describe('animeStaffService — missing or adult anime', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('rejects before reading any repository, so [] is never cached', async () => {
+    assertExists.mockRejectedValue(new Error('ANIME_NOT_FOUND'))
+
+    await expect(animeStaffService.getAnimeStaff(9)).rejects.toThrow(
+      'ANIME_NOT_FOUND'
+    )
+
+    expect(assertExists).toHaveBeenCalledWith(9)
+    expect(getAnimeStaffRefs).not.toHaveBeenCalled()
   })
 })

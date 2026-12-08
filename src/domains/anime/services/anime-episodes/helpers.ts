@@ -7,11 +7,11 @@ import { animeNotFound } from '@anime/errors'
 import { animeRepository } from '@anime/repositories/anime'
 
 /**
- * Throws `ANIME_NOT_FOUND` when no anime row exists for `malId`.
+ * Throws `ANIME_NOT_FOUND` when no visible anime row exists for `malId`.
  *
  * @remarks
- * Called only on the empty paths (zero total, missing episode) so normal reads
- * pay no extra query (design D-E3).
+ * Also the parental `safe` floor: an adult anime is treated as missing. Called
+ * inside cache-miss `compute` paths only, so cached reads pay no extra query.
  *
  * @throws {AnimeNotFoundError} When the anime row is missing
  * @throws {InfraError} On database failure

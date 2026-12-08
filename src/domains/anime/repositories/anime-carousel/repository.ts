@@ -5,11 +5,10 @@
  */
 import { db } from '@db/client'
 import { anime } from '@db/schemas/anime'
-import { animeMedia } from '@db/schemas/anime-media'
 import type { AnimeDB } from '@anime/types'
 import { dbError } from '@shared/errors/db-errors'
-import { asc, countDistinct, eq, inArray } from 'drizzle-orm'
-import { CAROUSEL_REQUIRED_MEDIA_TYPES } from '@anime/constants'
+import { asc } from 'drizzle-orm'
+import { buildCarouselFilters } from './filters'
 
 /**
  * Reads the anime eligible for the home carousel.
@@ -17,7 +16,8 @@ import { CAROUSEL_REQUIRED_MEDIA_TYPES } from '@anime/constants'
  * @remarks
  * A slide needs **both** a banner and a clear logo, so eligibility is decided
  * set-based in a single query (`GROUP BY` + `HAVING COUNT(DISTINCT)`) over the
- * indexed `(anime_id, media_type)` columns, ordered by popularity.
+ * indexed `(anime_id, media_type)` columns, ordered by popularity. Adult
+ * ratings and unranked (`0`) rows are excluded, see {@link buildCarouselFilters}.
  *
  * @see {@link animeCarouselService}
  */
@@ -37,24 +37,10 @@ export const animeCarouselRepository = {
    */
   async getTopPopularWithMedia(limit: number): Promise<AnimeDB[]> {
     try {
-      const eligibleIds = db
-        .select({ animeId: animeMedia.animeId })
-        .from(animeMedia)
-        .where(
-          inArray(animeMedia.mediaType, [...CAROUSEL_REQUIRED_MEDIA_TYPES])
-        )
-        .groupBy(animeMedia.animeId)
-        .having(
-          eq(
-            countDistinct(animeMedia.mediaType),
-            CAROUSEL_REQUIRED_MEDIA_TYPES.length
-          )
-        )
-
       return await db
         .select()
         .from(anime)
-        .where(inArray(anime.malId, eligibleIds))
+        .where(buildCarouselFilters())
         .orderBy(asc(anime.popularityRank))
         .limit(limit)
     } catch (error) {

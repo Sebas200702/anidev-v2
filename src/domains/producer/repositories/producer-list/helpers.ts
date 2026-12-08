@@ -7,14 +7,9 @@
  */
 import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
 import type { ProducerListQuery, ProducerRole } from '@producer/types'
+import { escapeLike } from '@shared/utils/string'
 import { sql, type SQL } from 'drizzle-orm'
-
-/** Credits of every producer across anime and manga, optionally one role. */
-const creditsSql = (role?: ProducerRole) => {
-  const byRole = role ? sql`WHERE role = ${role}` : sql``
-  return sql`SELECT producer_id FROM anime_producer ${byRole}
-    UNION ALL SELECT producer_id FROM manga_producer ${byRole}`
-}
+import { safeCreditsSql } from '@producer/repositories/producer-credits'
 
 /** Display name per producer: the `Default` title, else the first by name. */
 const namesSql = sql`SELECT DISTINCT ON (producer_id) producer_id, title
@@ -32,7 +27,7 @@ export const producerListFromSql = ({
   query,
 }: Pick<ProducerListQuery, 'role' | 'query'>): SQL => {
   const byRole = role ? sql`AND COALESCE(w.works, 0) > 0` : sql``
-  const pattern = `%${query}%`
+  const pattern = `%${escapeLike(query ?? '')}%`
   const byQuery = query
     ? sql`AND EXISTS (SELECT 1 FROM producer_title t
         WHERE t.producer_id = p.mal_id AND t.title ILIKE ${pattern})`
@@ -40,7 +35,7 @@ export const producerListFromSql = ({
   return sql`FROM producer p
     LEFT JOIN (${namesSql}) n ON n.producer_id = p.mal_id
     LEFT JOIN (SELECT producer_id, count(*)::int AS works
-      FROM (${creditsSql(role)}) c GROUP BY producer_id) w
+      FROM (${safeCreditsSql({ role })}) c GROUP BY producer_id) w
       ON w.producer_id = p.mal_id
     WHERE TRUE ${byRole} ${byQuery}`
 }

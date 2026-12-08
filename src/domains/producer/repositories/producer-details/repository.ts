@@ -8,6 +8,7 @@ import { producer, producerTitle } from '@db/schemas/producer'
 import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
 import { dbError } from '@shared/errors/db-errors'
 import { asc, eq, sql } from 'drizzle-orm'
+import { safeCreditsSql } from '@producer/repositories/producer-credits'
 import type {
   ProducerCreditCountRow,
   ProducerRow,
@@ -63,7 +64,8 @@ export const producerDetailsRepository = {
   },
 
   /**
-   * Counts the credited works per role across anime and manga.
+   * Counts the visible (parental `safe`) credited works per role across anime
+   * and manga, matching what the `/anime` and `/manga` sub-routes list.
    *
    * @param malId - MyAnimeList producer id
    * @returns One row per role with at least one credit
@@ -72,11 +74,8 @@ export const producerDetailsRepository = {
   async getCreditCounts(malId: number): Promise<ProducerCreditCountRow[]> {
     try {
       const result = await db.execute<ProducerCreditCountRow>(sql`
-        SELECT role, count(*)::int AS works FROM (
-          SELECT role FROM anime_producer WHERE producer_id = ${malId}
-          UNION ALL
-          SELECT role FROM manga_producer WHERE producer_id = ${malId}
-        ) c GROUP BY role`)
+        SELECT role, count(*)::int AS works
+        FROM (${safeCreditsSql({ producerId: malId })}) c GROUP BY role`)
       return result.rows
     } catch (error) {
       throw dbError('[GET_PRODUCER_CREDITS]', { malId }, error)
