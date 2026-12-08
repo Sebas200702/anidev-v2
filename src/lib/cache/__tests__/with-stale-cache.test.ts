@@ -45,6 +45,7 @@ const makeOptions = (
   setStaleCache: overrides.setStaleCache ?? (vi.fn() as Mock<SetCache>),
   compute: overrides.compute ?? (vi.fn() as Mock<Compute>),
   shouldCache: overrides.shouldCache,
+  schema: overrides.schema,
 })
 
 describe('withStaleCache', () => {
@@ -137,5 +138,42 @@ describe('withStaleCache', () => {
     expect(result).toEqual({ value: FRESH, isStale: false })
     expect(options.setCache).not.toHaveBeenCalled()
     expect(options.setStaleCache).not.toHaveBeenCalled()
+  })
+
+  it('skips both writes when computed payload fails schema validation', async () => {
+    const schema = {
+      safeParse: (v: unknown) => ({
+        success:
+          typeof v === 'object' && v !== null && 'title' in v && v.title !== '',
+      }),
+    }
+    const invalid = { malId: 1, title: '' }
+    const options = makeOptions({ schema })
+    options.getCache.mockResolvedValueOnce(null)
+    const compute = vi.fn(async () => invalid)
+
+    const result = await withStaleCache({ ...options, compute })
+
+    expect(result).toEqual({ value: invalid, isStale: false })
+    expect(options.setCache).not.toHaveBeenCalled()
+    expect(options.setStaleCache).not.toHaveBeenCalled()
+  })
+
+  it('treats an invalid cached entry as a miss and recomputes', async () => {
+    const schema = {
+      safeParse: (v: unknown) => ({
+        success:
+          typeof v === 'object' && v !== null && 'title' in v && v.title !== '',
+      }),
+    }
+    const options = makeOptions({ schema })
+    options.getCache.mockResolvedValueOnce({ malId: 1, title: '' })
+    const compute = vi.fn(async () => FRESH)
+
+    const result = await withStaleCache({ ...options, compute })
+
+    expect(result).toEqual({ value: FRESH, isStale: false })
+    expect(compute).toHaveBeenCalledTimes(1)
+    expect(options.setCache).toHaveBeenCalledWith(options.key, FRESH)
   })
 })

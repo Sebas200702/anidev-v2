@@ -34,12 +34,18 @@ export interface StaleResult<T> {
  * @property shouldCache - Optional predicate; when returns `false`, result is
  * returned but not stored (default: always cache)
  */
+export interface CacheValidationSchema {
+  safeParse: (value: unknown) => { success: boolean }
+}
+
 export interface WithCacheOptions<T> {
   key: string
   getCache: (key: string) => Promise<T | null>
   setCache: (key: string, value: T) => Promise<void>
   compute: () => Promise<T>
   shouldCache?: (result: T) => boolean
+  /** Optional runtime schema; invalid cached entries miss and invalid computes are not stored. */
+  schema?: CacheValidationSchema
 }
 
 /**
@@ -65,4 +71,6 @@ export interface WithStaleCacheOptions<T> {
   setStaleCache: (key: string, value: T) => Promise<void>
   compute: () => Promise<T>
   shouldCache?: (result: T) => boolean
+  /** Optional runtime schema; invalid cached/stale entries are rejected and invalid computes are not stored. */
+  schema?: CacheValidationSchema
 }
