@@ -8,6 +8,7 @@ import { animeCharacter } from '@db/schemas/anime-entity-relations'
 import { character } from '@db/schemas/character'
 import { safeAnimeIdsByTitle } from '@anime/repositories/anime-title-match'
 import { dbError } from '@shared/errors/db-errors'
+import { safeCharacterSql } from '@people/repositories/shared/safe-character'
 import {
   containsPattern,
   PROVISIONAL_NAME_PATTERN,
@@ -40,7 +41,8 @@ const matchingCharacterIds = (query: string) => sql`(
 const searchWhere = (query: string) =>
   and(
     sql`${character.malId} IN ${matchingCharacterIds(query)}`,
-    notLike(character.name, PROVISIONAL_NAME_PATTERN)
+    notLike(character.name, PROVISIONAL_NAME_PATTERN),
+    safeCharacterSql()
   )
 
 /**

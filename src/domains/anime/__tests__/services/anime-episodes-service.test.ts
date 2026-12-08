@@ -57,10 +57,11 @@ const input = { malId: 1, page: 1, limit: 24 }
 
 beforeEach(() => {
   vi.clearAllMocks()
+  getAnime.mockResolvedValue({ malId: 1 })
 })
 
 describe('animeEpisodesService.getEpisodes', () => {
-  it('maps the page and returns the total without an anime lookup', async () => {
+  it('maps the page and returns the total after the anime floor check', async () => {
     getPage.mockResolvedValue([row])
     countEpisodes.mockResolvedValue(26)
 
@@ -71,7 +72,7 @@ describe('animeEpisodesService.getEpisodes', () => {
     expect(value.list).toEqual([
       expect.objectContaining({ id: 10, number: 1, title: 'Asteroid Blues' }),
     ])
-    expect(getAnime).not.toHaveBeenCalled()
+    expect(getAnime).toHaveBeenCalledWith(1)
   })
 
   it('returns an empty page for an existing anime with no episodes', async () => {
@@ -103,7 +104,7 @@ describe('animeEpisodesService.getEpisode', () => {
 
     expect(getEpisode).toHaveBeenCalledWith(1, 1)
     expect(value.synopsis).toBe('Tijuana.')
-    expect(getAnime).not.toHaveBeenCalled()
+    expect(getAnime).toHaveBeenCalledWith(1)
   })
 
   it('throws EPISODE_NOT_FOUND when the anime exists', async () => {
@@ -120,6 +121,27 @@ describe('animeEpisodesService.getEpisode', () => {
     getAnime.mockResolvedValue(undefined)
 
     await expect(animeEpisodesService.getEpisode(2, 1)).rejects.toMatchObject({
+      code: ErrorCodes.ANIME_NOT_FOUND,
+    })
+  })
+})
+
+describe('animeEpisodesService — parental floor', () => {
+  it('hides the episodes of an adult anime even when rows exist', async () => {
+    getPage.mockResolvedValue([row])
+    countEpisodes.mockResolvedValue(26)
+    getAnime.mockResolvedValue(undefined)
+
+    await expect(
+      animeEpisodesService.getEpisodes({ malId: 1, page: 1, limit: 24 })
+    ).rejects.toMatchObject({ code: ErrorCodes.ANIME_NOT_FOUND })
+  })
+
+  it('hides one episode of an adult anime', async () => {
+    getEpisode.mockResolvedValue(row)
+    getAnime.mockResolvedValue(undefined)
+
+    await expect(animeEpisodesService.getEpisode(1, 1)).rejects.toMatchObject({
       code: ErrorCodes.ANIME_NOT_FOUND,
     })
   })

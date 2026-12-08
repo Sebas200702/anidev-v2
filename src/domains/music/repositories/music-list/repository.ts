@@ -7,6 +7,7 @@ import { db } from '@db/client'
 import { animeMusic } from '@db/schemas/anime-entity-relations'
 import { music } from '@db/schemas/music'
 import { safeAnimeIdsByTitle } from '@anime/repositories/anime-title-match'
+import { safeMusicFilter } from '@music/repositories/safe-music'
 import { musicArtist } from '@db/schemas/music-relations'
 import { dbError } from '@shared/errors/db-errors'
 import { normalizeString } from '@utils/string/normalize-string-util'
@@ -26,6 +27,7 @@ import { and, count, eq, inArray, sql, type SQL } from 'drizzle-orm'
  * | `type` | `music.type` | equality (`OP`, `ED`, `UNK`) |
  * | `query` | `music.title` | normalized `LIKE` (spaces stripped, lowercased) |
  * | `artistIds` | `music_artist.artist_id` | `IN` subquery; `[]` matches nothing |
+ * | parental floor | `anime_music` → `anime.rating` | always on: excludes themes whose anime are all adult |
  *
  * @see {@link mapMusicListFilters}
  * @see {@link musicListRepository.getMusicList}
@@ -35,7 +37,8 @@ export const buildMusicListFilters = ({
   query,
   artistIds,
 }: MusicListFilterParams): SQL[] => {
-  const filters: SQL[] = []
+  // Parental floor: themes exclusive to adult anime are never listed.
+  const filters: SQL[] = [safeMusicFilter()]
 
   if (artistIds) {
     filters.push(

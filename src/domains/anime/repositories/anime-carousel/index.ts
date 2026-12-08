@@ -7,3 +7,4 @@
  */
 
 export { animeCarouselRepository } from './repository'
+export { buildCarouselFilters } from './filters'

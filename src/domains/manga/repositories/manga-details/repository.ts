@@ -14,6 +14,7 @@ import {
 import { staff } from '@db/schemas/staff'
 import { producerTitle } from '@db/schemas/producer'
 import { dbError } from '@shared/errors/db-errors'
+import { buildMangaDetailFilter, buildRelatedFilter } from './filters'
 import { and, asc, eq } from 'drizzle-orm'
 import type {
   MangaDB,
@@ -36,7 +37,7 @@ export const mangaDetailsRepository = {
    * Loads the work row.
    *
    * @param mangaId - MyAnimeList id of the work
-   * @returns The work or `null` when it does not exist
+   * @returns The work or `null` when it does not exist or is adult (`safe` floor)
    * @throws {InfraError} On database failure
    */
   async getManga(mangaId: number): Promise<MangaDB | null> {
@@ -44,7 +45,7 @@ export const mangaDetailsRepository = {
       const rows = await db
         .select({ manga })
         .from(manga)
-        .where(eq(manga.malId, mangaId))
+        .where(buildMangaDetailFilter(mangaId))
         .limit(1)
       return rows[0]?.manga ?? null
     } catch (error) {
@@ -116,7 +117,7 @@ export const mangaDetailsRepository = {
         })
         .from(mangaRelation)
         .innerJoin(manga, eq(manga.malId, mangaRelation.relatedMangaId))
-        .where(eq(mangaRelation.mangaId, mangaId))
+        .where(buildRelatedFilter(mangaId))
     } catch (error) {
       throw dbError('[GET_MANGA_RELATED]', { mangaId }, error)
     }

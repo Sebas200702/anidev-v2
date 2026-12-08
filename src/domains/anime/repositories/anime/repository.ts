@@ -5,7 +5,8 @@
  */
 import { db } from '@db/client'
 import { anime } from '@db/schemas/anime'
-import { eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray } from 'drizzle-orm'
+import { safeRating } from '@anime/repositories/anime-title-match'
 import { dbError } from '@shared/errors/db-errors'
 import type { AnimeDB } from '@anime/types'
 
@@ -50,7 +51,7 @@ export const animeRepository = {
       const [result] = await db
         .select()
         .from(anime)
-        .where(eq(anime.malId, malId))
+        .where(and(eq(anime.malId, malId), safeRating()))
       return result
     } catch (error) {
       throw dbError('[GET_ANIME_BY_MAL_ID]', { malId }, error)

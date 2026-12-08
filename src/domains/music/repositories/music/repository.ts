@@ -6,7 +6,8 @@ import { db } from '@db/client'
 import { music } from '@db/schemas/music'
 import type { MusicDB } from '@music/types/music-db-types'
 import { dbError } from '@shared/errors/db-errors'
-import { eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray } from 'drizzle-orm'
+import { safeMusicFilter } from '@music/repositories/safe-music'
 
 /**
  * Reads music rows from the music table.
@@ -24,7 +25,7 @@ export const musicRepository = {
   /**
    * Loads a music row by internal ID.
    *
-   * @remarks Returns `undefined` when no row matches; callers must handle missing records.
+   * @remarks Returns `undefined` when no row matches or the theme belongs only to adult anime (parental `safe` floor); callers must handle missing records.
    * @param id - Internal music identifier
    * @returns Matching {@link MusicDB} row, or `undefined` when not found
    * @throws {DbError} When the database query fails
@@ -37,7 +38,10 @@ export const musicRepository = {
    */
   async getMusicById(id: number): Promise<MusicDB> {
     try {
-      const [result] = await db.select().from(music).where(eq(music.id, id))
+      const [result] = await db
+        .select()
+        .from(music)
+        .where(and(eq(music.id, id), safeMusicFilter()))
       return result
     } catch (error) {
       throw dbError('getMusicById', { id }, error)
