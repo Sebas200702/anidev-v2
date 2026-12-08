@@ -231,9 +231,10 @@ export const streamingService = {
     )
     if (!row) throw streamSourceNotFound({ sourceId: parts.sourceId })
 
+    const strategy = resolveProviderStrategy(row.provider, row.src)
     const upstreamUrl = parts.blob
       ? resolveSealedUrl(parts.blob)
-      : resolveProviderStrategy(row.provider, row.src).resolveSourceUrl(row.src)
+      : strategy.resolveSourceUrl(row.src)
     const headers = mergeRowHeaders(
       assertUpstreamHostAllowed(new URL(upstreamUrl).hostname),
       row.headers
@@ -245,6 +246,7 @@ export const streamingService = {
       kind,
       headers,
       range: request.headers.get('range') ?? undefined,
+      ...(strategy.usesKeeplyProxy ? {} : { direct: true }),
     })
 
     return shapeResponse(response, kind, upstreamUrl, parts)

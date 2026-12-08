@@ -27,21 +27,29 @@ describe('streaming provider strategy map', () => {
     ]) {
       const strategy = resolveProviderStrategy(provider, sealed)
       expect(strategy.name).toBe('miruro-sealed')
+      expect(strategy.usesKeeplyProxy).toBe(true)
       expect(strategy.resolveSourceUrl(sealed)).toBe(
         'https://echomeadow.glowmoon.top/hls/index.m3u8'
       )
     }
   })
 
-  it('routes direct provider and unknown http(s) providers to direct-url', () => {
+  it('routes jkanime, direct provider, and unknown http(s) providers to direct-url without keeply', () => {
     const directUrl = 'https://cdn.example.com/ep1/master.m3u8'
-    expect(resolveProviderStrategy('direct', directUrl).name).toBe('direct-url')
-    expect(
-      resolveProviderStrategy('direct', directUrl).resolveSourceUrl(directUrl)
-    ).toBe(directUrl)
+    const directStrategy = resolveProviderStrategy('direct', directUrl)
+    expect(directStrategy.name).toBe('direct-url')
+    expect(directStrategy.usesKeeplyProxy).toBe(false)
+    expect(directStrategy.resolveSourceUrl(directUrl)).toBe(directUrl)
+
+    const jkanimeUrl = 'https://nika.playmudos.com/stream/ep1/master.m3u8'
+    const jkanimeStrategy = resolveProviderStrategy('jkanime', jkanimeUrl)
+    expect(jkanimeStrategy.name).toBe('direct-url')
+    expect(jkanimeStrategy.usesKeeplyProxy).toBe(false)
+    expect(jkanimeStrategy.resolveSourceUrl(jkanimeUrl)).toBe(jkanimeUrl)
 
     const futureProvider = resolveProviderStrategy('aniwatch', directUrl)
     expect(futureProvider.name).toBe('direct-url')
+    expect(futureProvider.usesKeeplyProxy).toBe(false)
     expect(futureProvider.resolveSourceUrl(directUrl)).toBe(directUrl)
   })
 

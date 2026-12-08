@@ -64,6 +64,10 @@ describe('getUpstreamHeaders (allow-list)', () => {
     expect(getUpstreamHeaders('s9.keeply.top')).toEqual({
       Referer: 'https://strm.cx/',
     })
+    expect(getUpstreamHeaders('nika.playmudos.com')).toEqual({
+      Referer: 'https://jkanime.net/',
+      Origin: 'https://jkanime.net',
+    })
   })
 
   it('rejects miruro.tv — the source site is never fetched', () => {
@@ -74,6 +78,8 @@ describe('getUpstreamHeaders (allow-list)', () => {
     expect(getUpstreamHeaders('evil.example')).toBeUndefined()
     expect(getUpstreamHeaders('evilglowmoon.top')).toBeUndefined()
     expect(getUpstreamHeaders('evilnexabloom.top')).toBeUndefined()
+    expect(getUpstreamHeaders('evilplaymudos.com')).toBeUndefined()
+    expect(getUpstreamHeaders('playmudos.com')).toBeUndefined()
     expect(getUpstreamHeaders('glowmoon.top')).toBeUndefined()
     expect(getUpstreamHeaders('.glowmoon.top')).toBeUndefined()
     expect(getUpstreamHeaders('bad..glowmoon.top')).toBeUndefined()
@@ -98,6 +104,7 @@ describe('isUpstreamHostAllowed', () => {
     expect(isUpstreamHostAllowed('fetch1.nexabloom.top')).toBe(true)
     expect(isUpstreamHostAllowed('hls.krussdomi.com')).toBe(true)
     expect(isUpstreamHostAllowed('edge3.glowmoon.top')).toBe(true)
+    expect(isUpstreamHostAllowed('nika.playmudos.com')).toBe(true)
   })
 
   it('returns false for disallowed, lookalike, or internal hosts', () => {
@@ -105,6 +112,7 @@ describe('isUpstreamHostAllowed', () => {
     expect(isUpstreamHostAllowed('localhost')).toBe(false)
     expect(isUpstreamHostAllowed('127.0.0.1')).toBe(false)
     expect(isUpstreamHostAllowed('evilglowmoon.top')).toBe(false)
+    expect(isUpstreamHostAllowed('evilplaymudos.com')).toBe(false)
     expect(isUpstreamHostAllowed('dead.knob-cdn.invalid')).toBe(false)
   })
 })

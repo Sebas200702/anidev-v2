@@ -19,6 +19,8 @@ import { streamSourceInvalid } from '../errors'
 export interface StreamProviderStrategy {
   /** Strategy identifier for diagnostics and testing. */
   readonly name: string
+  /** Whether upstream HLS fetches must route through the keeply proxy (`s1`/`s2`). */
+  readonly usesKeeplyProxy: boolean
   /** Resolves `episode_source.src` into an absolute `http(s):` upstream URL. */
   resolveSourceUrl(rawSrc: string): string
 }
@@ -61,11 +63,13 @@ export const resolveDirectUrl = (rawUrl: string): string =>
 
 const miruroSealedStrategy: StreamProviderStrategy = {
   name: 'miruro-sealed',
+  usesKeeplyProxy: true,
   resolveSourceUrl: resolveSealedUrl,
 }
 
 const directUrlStrategy: StreamProviderStrategy = {
   name: 'direct-url',
+  usesKeeplyProxy: false,
   resolveSourceUrl: resolveDirectUrl,
 }
 
@@ -80,6 +84,7 @@ const PROVIDER_STRATEGIES: Readonly<Record<string, StreamProviderStrategy>> = {
   knob: miruroSealedStrategy,
   miruro: miruroSealedStrategy,
   direct: directUrlStrategy,
+  jkanime: directUrlStrategy,
 }
 
 /**

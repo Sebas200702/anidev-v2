@@ -194,6 +194,35 @@ describe('fetchUpstreamStream — already-proxied targets', () => {
   })
 })
 
+describe('fetchUpstreamStream — direct HLS transport', () => {
+  it('fetches the target URL directly with headers when direct is true and never calls keeply', async () => {
+    const playmudosUrl = 'https://nika.playmudos.com/stream/ep1/master.m3u8'
+    const playmudosHeaders = {
+      Referer: 'https://jkanime.net/',
+      Origin: 'https://jkanime.net',
+    }
+    await fetchUpstreamStream({
+      url: playmudosUrl,
+      kind: 'pl',
+      headers: playmudosHeaders,
+      range: 'bytes=0-1023',
+      direct: true,
+    })
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const [fetchedUrl, init] = fetchMock.mock.calls[0]
+    expect(String(fetchedUrl)).toBe(playmudosUrl)
+    expect(String(fetchedUrl)).not.toContain('keeply')
+    expect(init.headers).toEqual(
+      expect.objectContaining({
+        Referer: 'https://jkanime.net/',
+        Origin: 'https://jkanime.net',
+        Range: 'bytes=0-1023',
+      })
+    )
+  })
+})
+
 describe('fetchUpstreamStream — allow-list guard', () => {
   it('rejects hosts outside the per-host map before any network call', async () => {
     await expect(

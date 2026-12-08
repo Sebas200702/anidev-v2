@@ -53,6 +53,8 @@ export interface UpstreamTarget {
   headers: UpstreamHeaders
   /** Client `Range` header passed through for byte-range serving. */
   range?: string
+  /** When true, fetches the upstream URL directly instead of routing via keeply. */
+  direct?: boolean
 }
 
 /** Signed playback source emitted by the episode detail API (S-C). */

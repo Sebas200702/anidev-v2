@@ -149,7 +149,7 @@ export const fetchUpstreamStream = async (
         getUpstreamHeaders(host) ?? {},
         target.range
       )
-    : target.kind === 'vtt'
+    : target.direct === true || target.kind === 'vtt'
       ? await directFetch(target.url, target.headers, target.range)
       : await fetchViaKeeply(target)
 
