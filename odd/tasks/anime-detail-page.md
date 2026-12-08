@@ -45,3 +45,5 @@ Implements the full `/anime/[malId]/[slug]` page from the approved canvas mockup
 - 2026-12-08 — User: "no me convence, algo mejor" → 5 heading compositions mocked live (A kanji label, B ghost kanji, C registration marks, D hard-shadow block, E diagonal stripe); user: "la b". Section headings now draw the section name in Japanese (`DETAIL_SECTION_JAPANESE`, `getDetailSectionJapanese`, tested) large and faint behind the accent bar + title; aria-hidden, lang=ja. Verified 1440 + 390 (no horizontal overflow).
 
 - 2026-12-08 — User: "has el kangi un poquito mas pequeño". Ghost kanji text-5xl/md:text-6xl → text-4xl/md:text-5xl (60→48px on desktop).
+
+- 2026-12-08 — User: "el icono de el boton add to list esta demaciado pequeño" → "+" text replaced by IconPlus (IconPencil when already in list), label "Add to list" (0a8f3b4). User: "si salen maximo 4 que ocupen todo el ancho" → Related uses 4 equal columns for <=4 titles (`getRelatedGridColumns`, tested) and lifts AnimeCard max-w-60 inside that grid; verified 4×232px filling 976px at 1440.
