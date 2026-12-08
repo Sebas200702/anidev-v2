@@ -68,6 +68,7 @@ describe('buildThemeRows', () => {
           type: 'opening',
           episodes: null,
           url: 'https://anidev.app/music/9',
+          artists: [],
         },
       ],
       endings: [],
@@ -75,5 +76,29 @@ describe('buildThemeRows', () => {
     expect(row).toMatchObject({ label: 'OP 3', song: 'Tank!' })
     expect(row.artist).toBeUndefined()
     expect(row.episodes).toBeUndefined()
+  })
+
+  it('prefers linked artists over the title and keeps the first portrait', () => {
+    const [row] = buildThemeRows({
+      openings: [
+        {
+          order: 1,
+          title: 'again',
+          type: 'opening',
+          episodes: null,
+          url: 'https://anidev.app/music/3434',
+          artists: [
+            { name: 'SID', imageUrl: null },
+            { name: 'Yui', imageUrl: '/media/staff/5287/poster/small' },
+          ],
+        },
+      ],
+      endings: [],
+    })
+    expect(row).toMatchObject({
+      song: 'again',
+      artist: 'SID, Yui',
+      artistImageUrl: '/media/staff/5287/poster/small',
+    })
   })
 })

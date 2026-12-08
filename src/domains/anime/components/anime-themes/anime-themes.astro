@@ -4,8 +4,8 @@
  *
  * @module domains/anime/components/anime-themes
  * @remarks
- * One row per theme: `OP n`/`ED n` label in accent ink, song, artist (split
- * from MAL's `"Song" by Artist` title) and the episode range. Overview passes
+ * Playlist of themes: track number, vinyl sleeve, `OP n`/`ED n` badge, song,
+ * artist (split from MAL's `"Song" by Artist` title) and the episode range. Overview passes
  * `limit` + `viewAllHref`: the first rows plus a "View all N" link to the
  * Music tab, which omits `limit` and lists every theme. No play button until
  * a player exists.
@@ -48,6 +48,6 @@ const { shown, total, hasMore } = summarizeItems(buildThemeRows(music), limit)
     )
   }
   <ol class="divide-border flex flex-col divide-y">
-    {shown.map((row) => <ThemeRowItem {...row} />)}
+    {shown.map((row, index) => <ThemeRowItem {...row} position={index + 1} />)}
   </ol>
 </DetailSection>
