@@ -114,9 +114,9 @@ describe('mapMusicListToAnimeMusic', () => {
     expect(mapMusicListToAnimeMusic([music({})])[0].streams).toEqual([])
   })
 
-  it('points the cover at the media route, sized for a 2x 56px square', () => {
+  it('points the cover at the media route, sized for a 2x 80px square', () => {
     expect(mapMusicListToAnimeMusic([music({ id: 3434 })])[0].coverUrl).toBe(
-      '/media/music/3434/cover?w=112'
+      '/media/music/3434/cover?w=160'
     )
   })
 

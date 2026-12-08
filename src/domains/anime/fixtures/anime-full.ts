@@ -87,7 +87,7 @@ export const animeFullFixture: AnimeFullDetails = {
         artists: [],
         streams: [],
         audioUrl: '/media/music/1/audio',
-        coverUrl: '/media/music/1/cover?w=112',
+        coverUrl: '/media/music/1/cover?w=160',
       },
     ],
     endings: [
@@ -100,7 +100,7 @@ export const animeFullFixture: AnimeFullDetails = {
         artists: [],
         streams: [],
         audioUrl: '/media/music/2/audio',
-        coverUrl: '/media/music/2/cover?w=112',
+        coverUrl: '/media/music/2/cover?w=160',
       },
       {
         order: 2,
@@ -111,7 +111,7 @@ export const animeFullFixture: AnimeFullDetails = {
         artists: [],
         streams: [],
         audioUrl: '/media/music/3/audio',
-        coverUrl: '/media/music/3/cover?w=112',
+        coverUrl: '/media/music/3/cover?w=160',
       },
     ],
   },

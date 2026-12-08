@@ -36,7 +36,7 @@ const stores = streams.flatMap(({ provider, url }) => {
 ---
 
 <li
-  class="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-4 px-2 py-3 sm:grid-cols-[1.75rem_3.5rem_minmax(0,1fr)_auto]"
+  class="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-5 px-2 py-3.5 sm:grid-cols-[1.75rem_5rem_minmax(0,1fr)_auto]"
 >
   <span
     class="font-label text-on-surface-subtle hidden text-right text-sm tabular-nums sm:block"
@@ -45,7 +45,7 @@ const stores = streams.flatMap(({ provider, url }) => {
   </span>
   <span
     aria-hidden="true"
-    class="border-border-strong bg-surface relative block size-14 overflow-hidden rounded-md border"
+    class="border-border-strong bg-surface relative block size-18 overflow-hidden sm:size-20 rounded-md border"
   >
     {
       coverUrl && (
@@ -53,8 +53,8 @@ const stores = streams.flatMap(({ provider, url }) => {
           imageUrl={coverUrl}
           smallImageUrl={coverUrl}
           imageStyles="size-full"
-          width={56}
-          height={56}
+          width={80}
+          height={80}
           alt=""
         />
       )
@@ -67,13 +67,13 @@ const stores = streams.flatMap(({ provider, url }) => {
       >
         {label}
       </span>
-      <span class="font-heading text-on-surface truncate text-[15px] font-bold">
+      <span class="font-heading text-on-surface truncate text-base font-bold md:text-lg">
         {song}
       </span>
     </p>
     {
       artist && (
-        <p class="text-on-surface-muted truncate text-[13px]">{artist}</p>
+        <p class="text-on-surface-muted truncate text-sm">{artist}</p>
       )
     }
   </div>
