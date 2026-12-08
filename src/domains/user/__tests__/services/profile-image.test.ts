@@ -24,8 +24,8 @@ vi.mock('@user/repositories/user', () => ({
 vi.mock('@user/repositories/profile-gallery', () => ({
   profileGalleryRepository: { hasSafeAnimeBanner: m.hasSafeAnimeBanner },
 }))
-vi.mock('@people/repositories/character-profile', () => ({
-  characterProfileRepository: { getCharacter: m.getCharacter },
+vi.mock('@people/services/character', () => ({
+  characterService: { exists: m.getCharacter },
 }))
 vi.mock('@user/cache', () => ({
   userProfileCache: { invalidate: m.invalidate },

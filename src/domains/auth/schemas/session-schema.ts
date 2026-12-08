@@ -40,29 +40,31 @@ import { z } from 'zod'
  * const validated = sessionResponseSchema.parse(sessionData.data)
  * ```
  */
-export const sessionResponseSchema = z.object({
-  user: z
-    .object({
-      /** Better Auth user identifier. */
-      id: z.string(),
-      /** User email address. */
-      email: z.string(),
-      /** User display name. */
-      name: z.string(),
-    })
-    .nullable(),
-  session: z
-    .object({
-      /** Better Auth session identifier. */
-      id: z.string(),
-      /** ID of the user this session belongs to. */
-      userId: z.string(),
-      /** Session expiration timestamp (coerced to Date). */
-      expiresAt: z.coerce.date(),
-      /** Session creation timestamp (coerced to Date). */
-      createdAt: z.coerce.date().optional(),
-      /** Last session update timestamp (coerced to Date). */
-      updatedAt: z.coerce.date().optional(),
-    })
-    .nullable(),
-})
+export const sessionResponseSchema = z
+  .object({
+    user: z
+      .object({
+        /** Better Auth user identifier. */
+        id: z.string(),
+        /** User email address. */
+        email: z.string(),
+        /** User display name. */
+        name: z.string(),
+      })
+      .nullable(),
+    session: z
+      .object({
+        /** Better Auth session identifier. */
+        id: z.string(),
+        /** ID of the user this session belongs to. */
+        userId: z.string(),
+        /** Session expiration timestamp (coerced to Date). */
+        expiresAt: z.coerce.date(),
+        /** Session creation timestamp (coerced to Date). */
+        createdAt: z.coerce.date().optional(),
+        /** Last session update timestamp (coerced to Date). */
+        updatedAt: z.coerce.date().optional(),
+      })
+      .nullable(),
+  })
+  .nullable()

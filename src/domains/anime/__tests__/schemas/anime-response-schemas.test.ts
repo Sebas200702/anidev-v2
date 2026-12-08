@@ -61,9 +61,17 @@ describe('animeFullDetailsResponseSchema', () => {
     ).toBe(false)
   })
 
-  it('accepts a null data envelope', () => {
+  it('rejects a 200 null data envelope and accepts a 4xx null error envelope', () => {
     expect(
       animeFullDetailsResponseSchema.safeParse(envelope(null)).success
+    ).toBe(false)
+    expect(
+      animeFullDetailsResponseSchema.safeParse({
+        data: null,
+        status: 404,
+        error: 'Not found',
+        code: 'ANIME_NOT_FOUND',
+      }).success
     ).toBe(true)
   })
 })

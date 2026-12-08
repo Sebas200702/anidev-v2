@@ -9,7 +9,7 @@
  * deletes the new object, so no orphan is left behind.
  */
 import { buildMediaUrl } from '@media/mappers/media-url'
-import { characterProfileRepository } from '@people/repositories/character-profile'
+import { characterService } from '@people/services/character'
 import { isStorageEnabled, publicUrl, putObject } from '@lib/storage'
 import { userProfileCache } from '@user/cache'
 import { PROFILE_IMAGE_CONTENT_TYPE } from '@user/constants'
@@ -117,7 +117,7 @@ export const profileImageService = {
     characterId,
     ...actor
   }: ProfileImageActor & { characterId: number }) {
-    const found = await characterProfileRepository.getCharacter(characterId)
+    const found = await characterService.exists(characterId)
     if (!found) throw invalidPick('Unknown character', { characterId })
     const url = buildMediaUrl({
       entity: 'character',

@@ -27,11 +27,11 @@ const { login, register, getSession, logout } = vi.hoisted(() => ({
   logout: vi.fn(),
 }))
 
-const { getUserProfileById } = vi.hoisted(() => ({
-  getUserProfileById: vi.fn(),
+const { getProfileStatus } = vi.hoisted(() => ({
+  getProfileStatus: vi.fn(),
 }))
-vi.mock('@user/repositories/user', () => ({
-  userRepository: { getUserProfileById },
+vi.mock('@user/services/user', () => ({
+  userService: { getProfileStatus },
 }))
 
 vi.mock('@auth/services', () => ({
@@ -43,6 +43,7 @@ const { POST: loginRoute } = await import('../login')
 const { POST: registerRoute } = await import('../register')
 const { GET: sessionRoute } = await import('../session')
 const { POST: logoutRoute } = await import('../logout')
+const { sessionResponseSchema } = await import('@auth/schemas/session-schema')
 
 type RouteFn = (ctx: unknown) => Promise<Response>
 
@@ -112,12 +113,12 @@ describe('GET /api/auth/session', () => {
   }
   const getSessionBody = async () => (await getSessionResponse()).json()
 
-  it('returns the session with the onboarding status', async () => {
+  it('returns the session with the onboarding status via userService', async () => {
     getSession.mockResolvedValue({
       headers: new Headers(),
       data: { user: { id: 'u1' }, session: null },
     })
-    getUserProfileById.mockResolvedValue({ gender: 'female', birthday: null })
+    getProfileStatus.mockResolvedValue('incomplete')
 
     const body = await getSessionBody()
     expect(body.data).toEqual({
@@ -125,7 +126,7 @@ describe('GET /api/auth/session', () => {
       session: null,
       profileStatus: 'incomplete',
     })
-    expect(getUserProfileById).toHaveBeenCalledWith('u1')
+    expect(getProfileStatus).toHaveBeenCalledWith('u1')
   })
 
   it('strips token, ipAddress and userAgent and sends no-store', async () => {
@@ -145,7 +146,7 @@ describe('GET /api/auth/session', () => {
         },
       },
     })
-    getUserProfileById.mockResolvedValue(undefined)
+    getProfileStatus.mockResolvedValue('missing')
 
     const res = await getSessionResponse()
     const raw = await res.clone().text()
@@ -168,21 +169,43 @@ describe('GET /api/auth/session', () => {
       headers: new Headers(),
       data: { user: { id: 'u1' }, session: null },
     })
-    getUserProfileById.mockResolvedValue(undefined)
+    getProfileStatus.mockResolvedValue('missing')
     expect((await getSessionBody()).data.profileStatus).toBe('missing')
   })
 
-  it('returns null data without a session', async () => {
+  it('returns null data without a session matching sessionResponseSchema', async () => {
     getSession.mockResolvedValue({ headers: new Headers(), data: null })
     const res = await getSessionResponse()
-    expect((await res.json()).data).toBeNull()
+    const body = await res.json()
+    expect(body.data).toBeNull()
+    expect(sessionResponseSchema.safeParse(body.data).success).toBe(true)
     expect(res.headers.get('cache-control')).toBe('private, no-store')
-    expect(getUserProfileById).not.toHaveBeenCalled()
+    expect(getProfileStatus).not.toHaveBeenCalled()
   })
 })
 
 describe('POST /api/auth/logout', () => {
-  it('returns 200 and forwards cleared cookie headers', async () => {
+  it('returns 401 AUTH_REQUIRED when called without an active session', async () => {
+    getSession.mockResolvedValue({ headers: new Headers(), data: null })
+
+    const res = await (logoutRoute as RouteFn)({
+      request: new Request('http://localhost:4321/api/auth/logout', {
+        method: 'POST',
+      }),
+      params: {},
+    })
+    const body = await res.json()
+
+    expect(res.status).toBe(401)
+    expect(body.code).toBe('AUTH_REQUIRED')
+    expect(logout).not.toHaveBeenCalled()
+  })
+
+  it('returns 200 and forwards cleared cookie headers when authenticated', async () => {
+    getSession.mockResolvedValue({
+      headers: new Headers(),
+      data: { user: { id: 'u1' }, session: { id: 's1' } },
+    })
     logout.mockResolvedValue({
       data: { ok: true },
       headers: new Headers({ 'set-cookie': 'session=;Max-Age=0' }),

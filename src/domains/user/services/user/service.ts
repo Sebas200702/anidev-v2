@@ -35,6 +35,12 @@ import { withCache } from '@lib/cache'
 import { userProfileCache } from '@user/cache'
 import { deleteQuietly } from '@user/services/profile-image/helpers'
 import {
+  type ProfileStatus,
+  resolveProfileStatus,
+} from '@user/utils/profile-status'
+import { DomainError } from '@shared/errors/app-error'
+import { ErrorCodes } from '@shared/errors/codes'
+import {
   userNotFound,
   userProfileConflict,
   userUnauthorized,
@@ -73,17 +79,9 @@ export const userService = {
     // variant per actor blindly — that would multiply cache keys and leak.
     const cachedProfile = await withCache({
       key: userProfileCache.key(targetId),
-      getCache: async () => {
-        const cached = await userProfileCache.get(targetId)
-        // Never serve a cached payload that fails the public contract:
-        // a previously cached invalid result (e.g. stale shape) must not
-        // survive the next read once the DB row is fixed.
-        if (cached == null) return null
-        return userProfileSchema.safeParse(cached).success ? cached : null
-      },
+      getCache: () => userProfileCache.get(targetId),
       setCache: (_, userProfile) => userProfileCache.set(targetId, userProfile),
-      shouldCache: (userProfile) =>
-        userProfileSchema.safeParse(userProfile).success,
+      schema: userProfileSchema,
       compute: async () => {
         if (!userPolicies.canViewUserProfile({ userId, targetId })) {
           throw userUnauthorized(targetId)
@@ -182,5 +180,31 @@ export const userService = {
     await userProfileCache.invalidate(targetId)
     await deleteQuietly(replaced?.previousKey ?? null)
     return mapUserProfile({ userProfile: updated })
+  },
+
+  /**
+   * Resolves the onboarding status for a user's own profile through the cached
+   * read path, returning `'missing'` when no profile row exists.
+   *
+   * @param userId - Authenticated user id
+   * @returns `'missing' | 'incomplete' | 'complete'`
+   * @throws {InfraError} When the underlying cache/DB read fails
+   */
+  async getProfileStatus(userId: string): Promise<ProfileStatus> {
+    try {
+      const profile = await userService.getUserProfile({
+        userId,
+        targetId: userId,
+      })
+      return resolveProfileStatus(profile)
+    } catch (error) {
+      if (
+        error instanceof DomainError &&
+        error.code === ErrorCodes.USER_NOT_FOUND
+      ) {
+        return 'missing'
+      }
+      throw error
+    }
   },
 }

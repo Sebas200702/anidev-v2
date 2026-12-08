@@ -19,6 +19,8 @@
 import type { APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { sessionService } from '@auth/services'
+import { AuthError } from '@shared/errors/app-error'
+import { ErrorCodes } from '@shared/errors/codes'
 
 /**
  * Ends the current authenticated session and clears session cookies.
@@ -68,6 +70,11 @@ import { sessionService } from '@auth/services'
  * ```
  */
 export const POST: APIRoute = withErrorHandling(async ({ request }) => {
+  const { data: session } = await sessionService.getSession(request.headers)
+  if (!session) {
+    throw new AuthError(ErrorCodes.AUTH_REQUIRED, 'Authentication required')
+  }
+
   const result = await sessionService.logout(request.headers)
 
   return {

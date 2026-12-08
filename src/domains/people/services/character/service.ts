@@ -50,6 +50,17 @@ export const characterService = {
   },
 
   /**
+   * Checks whether a non-provisional character exists in the catalog.
+   *
+   * @param malId - MyAnimeList character id
+   * @returns `true` when the character exists and is eligible for public use
+   */
+  async exists(malId: number): Promise<boolean> {
+    const row = await characterProfileRepository.getCharacter(malId)
+    return Boolean(row)
+  },
+
+  /**
    * Loads a character profile with its voice actors.
    *
    * @param malId - MyAnimeList character id

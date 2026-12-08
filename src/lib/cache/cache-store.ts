@@ -47,19 +47,25 @@ import { InfraError } from '@shared/errors/app-error'
  *
  * @see {@link cacheGet} and {@link cacheSet} for primitive operations
  */
+const isSchemaValid = (
+  value: unknown,
+  schema?: { safeParse: (v: unknown) => { success: boolean } }
+): boolean => !schema || schema.safeParse(value).success
+
 export const withCache = async <T>({
   key,
   getCache,
   setCache,
   compute,
   shouldCache = () => true,
+  schema,
 }: WithCacheOptions<T>): Promise<T> => {
   const cached = await getCache(key)
-  if (cached !== null) return cached
+  if (cached !== null && isSchemaValid(cached, schema)) return cached
 
   const result = await compute()
 
-  if (shouldCache(result)) {
+  if (shouldCache(result) && isSchemaValid(result, schema)) {
     await setCache(key, result)
   }
 
@@ -110,14 +116,17 @@ export const withStaleCache = async <T>({
   setStaleCache,
   compute,
   shouldCache = () => true,
+  schema,
 }: WithStaleCacheOptions<T>): Promise<StaleResult<T>> => {
   const cached = await getCache(key)
-  if (cached !== null) return { value: cached, isStale: false }
+  if (cached !== null && isSchemaValid(cached, schema)) {
+    return { value: cached, isStale: false }
+  }
 
   try {
     const result = await compute()
 
-    if (shouldCache(result)) {
+    if (shouldCache(result) && isSchemaValid(result, schema)) {
       await setCache(key, result)
       await setStaleCache(staleKey, result)
     }
@@ -126,7 +135,9 @@ export const withStaleCache = async <T>({
   } catch (error) {
     if (error instanceof InfraError) {
       const stale = await getStaleCache(staleKey)
-      if (stale !== null) return { value: stale, isStale: true }
+      if (stale !== null && isSchemaValid(stale, schema)) {
+        return { value: stale, isStale: true }
+      }
     }
     throw error
   }

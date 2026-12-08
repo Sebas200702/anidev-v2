@@ -72,19 +72,37 @@ type InferableZodSchema = z.ZodType<
  */
 export const createApiResponseSchema = <T extends z.ZodTypeAny>(
   dataSchema: T
-) =>
-  z.object({
-    /** Response payload; `null` when the request failed. */
-    data: dataSchema.nullable(),
-    /** HTTP status code duplicated in the JSON body for client-side routing. */
-    status: z.number().int(),
-    /** Human-readable error message; omitted on successful responses. */
-    error: z.string().optional(),
-    /** Stable error code (e.g. `DB_ERROR`); expected on error responses. */
-    code: z.string().optional(),
-    /** Optional metadata (pagination, validation issues, etc.). */
-    meta: z.record(z.any(), z.any()).optional(),
-  })
+) => {
+  const acceptsNull = dataSchema.safeParse(null).success
+  return z
+    .object({
+      /** Response payload; `null` when the request failed. */
+      data: dataSchema.nullable(),
+      /** HTTP status code duplicated in the JSON body for client-side routing. */
+      status: z.number().int(),
+      /** Human-readable error message; omitted on successful responses. */
+      error: z.string().optional(),
+      /** Stable error code (e.g. `DB_ERROR`); expected on error responses. */
+      code: z.string().optional(),
+      /** Optional metadata (pagination, validation issues, etc.). */
+      meta: z.record(z.any(), z.any()).optional(),
+    })
+    .superRefine((value, ctx) => {
+      const payload = value as { status: number; data: unknown }
+      if (
+        !acceptsNull &&
+        payload.status >= 200 &&
+        payload.status < 300 &&
+        payload.data === null
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['data'],
+          message: 'Successful responses cannot have null data',
+        })
+      }
+    })
+}
 
 /**
  * Inferred TypeScript type for an API envelope wrapping a given data schema.

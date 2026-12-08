@@ -20,8 +20,7 @@ import type { APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { sessionService } from '@auth/services'
 import { toPublicSession } from '@auth/utils/public-session'
-import { userRepository } from '@user/repositories/user'
-import { resolveProfileStatus } from '@user/utils/profile-status'
+import { userService } from '@user/services/user'
 
 const PRIVATE_NO_STORE = 'private, no-store'
 
@@ -92,12 +91,12 @@ export const GET: APIRoute = withErrorHandling(async ({ request }) => {
     return { data: null, status: 200, meta: {}, headers: responseHeaders }
   }
 
-  const profile = await userRepository.getUserProfileById(session.user.id)
+  const profileStatus = await userService.getProfileStatus(session.user.id)
   return {
     data: {
       ...session,
       session: session.session ? toPublicSession(session.session) : null,
-      profileStatus: resolveProfileStatus(profile),
+      profileStatus,
     },
     status: 200,
     meta: {},
