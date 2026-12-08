@@ -39,3 +39,14 @@ describe('mediaRequestSchema version/resolution limits', () => {
     expect(parse({ resolution: 'b'.repeat(33) }).success).toBe(false)
   })
 })
+
+describe('mediaRequestSchema — source', () => {
+  it('accepts every upstream source the media URLs carry, tmdb included', () => {
+    for (const source of ['myanimelist', 'anilist', 'kitsu', 'thetvdb', 'tmdb'])
+      expect(parse({ source }).success).toBe(true)
+  })
+
+  it('rejects an unknown source', () => {
+    expect(parse({ source: 'imgur' }).success).toBe(false)
+  })
+})

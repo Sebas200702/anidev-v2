@@ -35,7 +35,8 @@ Related. Overview is `/anime/{malId}/{slug}`; every other tab is
 
 - **WHEN** Overview renders
 - **THEN** it shows the synopsis (Read more clamp), the first 6 characters,
-  6 staff, 4 openings/endings, 7 media items and 4 related works, each
+  6 staff, 4 openings/endings, up to 9 media items (trimmed to whole bento
+  rows, without filter chips) and 4 related works, each
   section with a "View all N" link to its tab when items were cut
 
 #### Scenario: Full tabs
@@ -43,6 +44,15 @@ Related. Overview is `/anime/{malId}/{slug}`; every other tab is
 - **WHEN** another tab renders
 - **THEN** it shows that section complete (every character, staff member,
   theme, media item and related work); hero and aside stay on every tab
+
+#### Scenario: Full media gallery
+
+- **WHEN** the Media tab renders
+- **THEN** every asset of the anime is rendered, revealed about 24 at a time
+  by a "Show more (N)" button (each page ends on a whole bento row; hidden
+  tiles download nothing), with filter chips "All · Posters · Backgrounds ·
+  Banners · Art & logos · Videos" (only types present, each with its count);
+  clear art, logos and icons are shown whole (`object-contain`), not cropped
 
 ### Requirement: Lazy tabs
 
@@ -86,8 +96,9 @@ same way.
 
 ### Requirement: List actions
 
-The hero SHALL show Add to list and an icon-only Share button. "Watch now" is
-not rendered until a player route exists.
+The hero SHALL show Watch Now, Add to list and an icon-only Share button, in
+that order. Watch Now links to `/anime/:malId/:slug/watch`, the player route of
+a later phase (404 until it ships).
 
 #### Scenario: Signed-in visitor
 

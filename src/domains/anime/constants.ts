@@ -121,8 +121,12 @@ export const EPISODE_MAX_PAGE = 10_000
  * An anime holds a few dozen assets at most, so the page is sliced in memory
  * from the cached full list; the bounds only cap the request.
  */
-/** Media tiles loaded for the detail page gallery (first page only). */
-export const ANIME_DETAIL_MEDIA_LIMIT = 12
+/**
+ * Media items loaded for the detail page: the whole gallery. The Media tab
+ * shows every asset and the Overview summary picks from all of them; the
+ * largest anime holds 263 assets, so this only guards against runaway data.
+ */
+export const ANIME_DETAIL_MEDIA_LIMIT = 1_000
 export const ANIME_MEDIA_PAGE_DEFAULT_LIMIT = 24
 export const ANIME_MEDIA_PAGE_MAX_LIMIT = 100
 export const ANIME_MEDIA_MAX_PAGE = 1_000

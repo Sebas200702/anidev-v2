@@ -50,7 +50,7 @@ import type { APIRoute } from 'astro'
  * | Params | `path` | `string` | Yes | Catch-all route segments (e.g. `anime/123/poster/large`) |
  * | Query | `w` | `number` | No | Output width in pixels (positive integer) |
  * | Query | `q` | `number` | No | Output quality 1–100 |
- * | Query | `source` | `'myanimelist' \| 'anilist' \| 'kitsu' \| 'thetvdb' \| 'custom' \| 'youtube'` | No | Upstream source filter |
+ * | Query | `source` | `'myanimelist' \| 'anilist' \| 'kitsu' \| 'thetvdb' \| 'tmdb' \| 'custom' \| 'youtube'` | No | Upstream source filter |
  *
  * **Success response — `200 OK`**
  *

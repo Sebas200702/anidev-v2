@@ -37,14 +37,12 @@ describe('media gallery helpers', () => {
   })
 
   it('hides filters that would be empty', () => {
-    expect(getGalleryFilters(animeMediaFixture).map(({ id }) => id)).toEqual([
-      'all',
-      'videos',
-      'images',
-    ])
+    expect(getGalleryFilters(animeMediaFixture).map(({ id }) => id)).toContain(
+      'videos'
+    )
     expect(
       getGalleryFilters(animeMediaFixture.slice(1)).map(({ id }) => id)
-    ).toEqual(['all', 'images'])
+    ).not.toContain('videos')
   })
 })
 

@@ -34,6 +34,10 @@ test.describe('anime detail page', () => {
     ])
     await expect(page.locator('#information-heading')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Share' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Watch Now' })).toHaveAttribute(
+      'href',
+      new RegExp(`/anime/${SEED_ANIME_MAL_ID}/[^/]+/watch$`)
+    )
 
     const addToList = page.getByRole('button', { name: /add to list/i })
     await addToList.click()

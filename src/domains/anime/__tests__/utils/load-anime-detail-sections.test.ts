@@ -8,6 +8,7 @@
  * whose failure only hides their section (`null`).
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ANIME_DETAIL_MEDIA_LIMIT } from '@anime/constants'
 import { InfraError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 
@@ -98,7 +99,7 @@ describe('loadAnimeDetailSections', () => {
     expect(mocks.getMediaPage).toHaveBeenCalledWith({
       malId: 1,
       page: 1,
-      limit: 12,
+      limit: ANIME_DETAIL_MEDIA_LIMIT,
     })
   })
 

@@ -7,7 +7,7 @@ import {
   formatSeasonYear,
   isKnownValue,
 } from '@anime/components/anime-details/format'
-import type { AnimeFullDetails, AnimeTitle } from '@anime/types'
+import type { AnimeDetails, AnimeFullDetails, AnimeTitle } from '@anime/types'
 
 /**
  * Picks the Japanese title variant.
@@ -50,3 +50,22 @@ export const buildHeroMeta = ({
  */
 export const formatScore = (score: number): string | undefined =>
   score > 0 ? score.toFixed(2) : undefined
+
+/**
+ * URL of the future player page for an anime.
+ *
+ * @remarks
+ * The watch route ships in a later phase; until then the link resolves to the
+ * detail route's 404 for unknown tabs.
+ *
+ * @example
+ * ```typescript
+ * buildWatchHref({ malId: 1, slug: 'cowboy-bebop' })
+ * // → '/anime/1/cowboy-bebop/watch'
+ * ```
+ */
+export const buildWatchHref = ({
+  malId,
+  slug,
+}: Pick<AnimeDetails, 'malId' | 'slug'>): string =>
+  `/anime/${malId}/${slug}/watch`
