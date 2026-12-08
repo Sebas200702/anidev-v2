@@ -17,14 +17,17 @@ Implements the full `/anime/[malId]/[slug]` page from the approved canvas mockup
 
 ## Tasks
 
-- [ ] **T1** (S5) — Extend anime-full schema/mapper with `airedFrom`, `airedTo`, `duration`, `source`, `rank`, `producers[].malId`. TDD on mapper/schema. Route: inline.
-- [ ] **T2** (S1, S4) — Page loader util `loadAnimeDetailPage` (Promise.allSettled over full/characters/staff/media/music + session-scoped list entry & progress) with tests; wire `[slug].astro`. Route: inline.
-- [ ] **T3** (S1, S2) — Presentational components (hero, section nav, synopsis, cast, staff, themes, media gallery, related, info aside) + fixtures + `/showcase` entries + JSDoc; each file ≤150 lines. Route: delegated (writer reason: context backstop, ~800 lines independent of T4).
-- [ ] **T4** (S2, S3) — Add to list control (status select, PUT/DELETE `/api/user/lists`, plain script, no framework), Share icon button (Web Share → clipboard fallback), Track progress. Route: delegated in parallel with T3 (disjoint surfaces).
-- [ ] **T5** — Verification gate + e2e smoke of the detail route, docs (`docs/specs/`), roadmap checkbox. Route: inline.
+- [x] **T1** (S5) — Extend anime-full schema/mapper with `airedFrom`, `airedTo`, `duration`, `source`, `rank`, `producers[].malId`; cache key bumped to `anime:full:v2`. TDD on mapper/schema. Route: inline. Commit: `18d7d19`.
+- [x] **T2** (S1, S4) — `loadAnimeDetailSections` (allSettled over full/characters/staff/media; music comes inside full) + `getAnimeListState` (user domain) with tests; `[slug].astro` wiring. Route: inline. Commits: `9dec960`, `1d884c8`.
+- [ ] **T3** (S1, S2) — Presentational components (hero, section nav, synopsis, cast, staff, themes, media gallery, related, info aside) + fixtures + `/showcase` entries + JSDoc; each file ≤150 lines. Route: delegated (writer reason: context backstop, ~800 lines independent of T4). Commit: `66ad073`.
+- [ ] **T4** (S2, S3) — Add to list control (status select, PUT/DELETE `/api/user/lists`, plain script, no framework), Share icon button (Web Share → clipboard fallback), Track progress. Route: delegated in parallel with T3 (disjoint surfaces). Commit: `282b415`.
+- [ ] **T5** — Verification gate + e2e smoke of the detail route, docs (`docs/specs/`), roadmap checkbox. Route: inline. Gate/docs done; e2e pending (see L6).
 
 ## Log
 
 - **L1 (2026-12-08):** User request: "implementa la pantalla de detail" (after approving the mockup canvas and its comments).
 - **L2:** Map: `AnimeDetails` component is a stub (banner + poster + h1). `resolveAnimePage` only calls `animeService.getAnimeDetails`. anime-full has titles/score/popularityRank/producers(no id)/relations/music/media/type/episodes/season/rating; aired/duration/source/rank exist only as DB columns. No login page exists in `src/pages` (only `/api/auth/login`). `user_anime_list.anime_id` = `anime.mal_id`.
 - **L3 (decision):** "Watch now" is not rendered until a player route exists (no target). Anonymous "Add to list": no login page exists yet, so the control renders a "Sign in to add" state instead of a broken redirect; revisit when a login page lands.
+- **L4:** T1 RED (3 failing mapper tests) → GREEN; full unit suite 1445 passed. T3 + T4 launched as parallel bounded writers (disjoint surfaces: anime components/fixtures/showcase vs user components + shared share-button + showcase composition). Episodes tab omitted: no episodes section or page exists yet.
+- **L5:** T3/T4 writers returned; parent fixed one test type error (InfraError arg order) and added the `user` showcase owner. Full aggregate failure also degrades to 503 (it carries the page metadata) — S4 reading: "primary" = details + full. Sticky aside uses `lg:top-32` because the site header is sticky (~100px).
+- **L6:** Gate: `format` ok, `check` 0 errors, `check:types` ok, `test` 1509 passed / 68 skipped, `build` complete. E2E (`e2e/ui/anime-detail.spec.ts` added) NOT run: the worktree has no `.env`, so `db:migrate` and the Playwright webServer fail env validation (ZodError). Needs a run where `.env` exists (CI `e2e` job or main checkout).

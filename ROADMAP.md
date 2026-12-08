@@ -107,7 +107,7 @@ El corazón del producto. Convierte la v2 en un catálogo explorable de verdad.
       (por temporada, por género) quedan pendientes.
       _(Change archivado: `home-shell-and-featured-carousel`; elegibilidad set-based
   y fan-out por lotes en `platform-audit-and-stabilization`.)_
-- [ ] **Ficha de anime completa** — sinopsis, géneros, personajes, relacionados, banners (servicios sobre tablas relacionales existentes).
+- [x] **Ficha de anime completa** — sinopsis, géneros, personajes, staff, OP/ED, galería de media, relacionados, banners, aside sticky, Add to list y progreso. _(Feature `anime-detail-page`; spec en `docs/specs/anime/detail-page/`.)_
 - [ ] **Taxonomía** — por género ✅ (`/search?genre=`, change archivado `taxonomy-and-discover`); por estudio/productora: API ✅ (`/api/producers`, filtro `producer` en `/api/anime`); **faltan las páginas**.
 - [x] **Control parental** — exclusión de ratings adultos embebida en las queries del catálogo (default seguro, fail-closed; variante `full` requiere opt-in, change pendiente).
 - [x] **Historial de búsqueda** — persistido por usuario autenticado (read/clear en `/api/search-history`).
