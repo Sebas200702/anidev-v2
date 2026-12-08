@@ -1,0 +1,17 @@
+import { describe, expect, it } from 'vitest'
+import { getDetailSectionJapanese } from '@anime/components/detail-section/helpers'
+
+describe('getDetailSectionJapanese', () => {
+  it('returns the japanese name of each tab section', () => {
+    expect(getDetailSectionJapanese('overview')).toBe('あらすじ')
+    expect(getDetailSectionJapanese('characters')).toBe('キャラクター')
+    expect(getDetailSectionJapanese('staff')).toBe('スタッフ')
+    expect(getDetailSectionJapanese('music')).toBe('音楽')
+    expect(getDetailSectionJapanese('media')).toBe('メディア')
+    expect(getDetailSectionJapanese('related')).toBe('関連作品')
+  })
+
+  it('returns undefined for an id that is not a tab', () => {
+    expect(getDetailSectionJapanese('information')).toBeUndefined()
+  })
+})

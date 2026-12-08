@@ -6,6 +6,7 @@
  * @remarks
  * Works as plain markup without JS; `script.ts` intercepts the submit.
  */
+import { IconPencil, IconPlus } from '@tabler/icons-react'
 import { DEFAULT_LIST_STATUS, LIST_STATUS_OPTIONS } from './constants'
 import { getSubmitLabel } from './helpers'
 import type { AddToListEntry } from './types'
@@ -45,8 +46,23 @@ const selectId = `list-status-${malId}`
         }
       </select>
     </div>
-    <button type="submit" class="button-secondary min-h-11.5" data-list-submit>
-      {getSubmitLabel(hasEntry)}
+    <button
+      type="submit"
+      class="group/submit button-secondary min-h-11.5"
+      data-list-submit
+      data-in-list={hasEntry ? '' : undefined}
+    >
+      <IconPlus
+        aria-hidden="true"
+        className="size-4 shrink-0 group-data-in-list/submit:hidden"
+        strokeWidth={2.5}
+      />
+      <IconPencil
+        aria-hidden="true"
+        className="hidden size-4 shrink-0 group-data-in-list/submit:block"
+        strokeWidth={2}
+      />
+      <span data-list-submit-label>{getSubmitLabel(hasEntry)}</span>
     </button>
     <button
       type="button"

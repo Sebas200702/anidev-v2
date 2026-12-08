@@ -21,6 +21,8 @@ import {
   buildAnimeTabPartialHref,
   matchAnimeTabHref,
 } from '@anime/utils/anime-detail-tab'
+import { bindTabIndicator } from './indicator'
+import { slidePanel } from './slide'
 import { bindTabTraversal } from './traversal'
 
 const panelCache = new Map<string, string>()
@@ -55,6 +57,7 @@ const bindTabs = (nav: HTMLElement, panel: HTMLElement) => {
   }
   let current = panel.dataset.tab as AnimeDetailTab
   let request = 0
+  const indicator = bindTabIndicator(nav)
   panelCache.set(
     buildAnimeTabPartialHref({ ...target, tab: current }),
     panel.innerHTML
@@ -66,6 +69,7 @@ const bindTabs = (nav: HTMLElement, panel: HTMLElement) => {
         link.setAttribute('aria-current', 'page')
       else link.removeAttribute('aria-current')
     }
+    indicator.update()
   }
 
   const focusHeading = () => {
@@ -82,6 +86,7 @@ const bindTabs = (nav: HTMLElement, panel: HTMLElement) => {
   const applyPanel = (tab: AnimeDetailTab, html: string) => {
     panel.innerHTML = html
     panel.dataset.tab = tab
+    slidePanel(nav, panel, current, tab)
     current = tab
     markActive(tab)
     focusHeading()
@@ -130,6 +135,7 @@ const bindTabs = (nav: HTMLElement, panel: HTMLElement) => {
     request++
     document.removeEventListener('click', onClick, { capture: true })
     disposeTraversal()
+    indicator.dispose()
   }
 }
 

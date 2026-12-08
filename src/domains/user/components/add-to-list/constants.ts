@@ -26,7 +26,7 @@ export const LIST_STATUS_OPTIONS: readonly ListStatusOption[] = [
 
 /** Submit button copy, keyed by whether an entry exists. */
 export const SUBMIT_LABELS = {
-  add: '+ Add to list',
+  add: 'Add to list',
   update: 'Update list',
 } as const
 

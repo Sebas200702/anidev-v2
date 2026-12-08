@@ -6,7 +6,9 @@
  * @remarks
  * Keeps the measure near 72ch and preserves paragraph breaks. Long synopses
  * clamp to five lines behind a "Read more" toggle — a visually hidden
- * checkbox, so it works without JavaScript. MAL's trailing `[Written by …]`
+ * checkbox, so it works without JavaScript. The clamp is a `5lh` height
+ * faded at the bottom, so `interpolate-size` can animate it open and shut
+ * (browsers without it just snap; reduced motion never animates). MAL's trailing `[Written by …]`
  * credit renders apart from the prose.
  *
  * @example
@@ -15,6 +17,7 @@
  * ```
  */
 import { DetailSection } from '@anime/components/detail-section'
+import { IconQuote } from '@tabler/icons-react'
 import { splitSynopsis } from './helpers'
 
 interface Props {
@@ -26,7 +29,14 @@ const { body, credit, isLong } = splitSynopsis(synopsis)
 ---
 
 <DetailSection id="overview" title="Synopsis">
-  <div class="group flex max-w-[72ch] flex-col items-start gap-3">
+  <div
+    class="group relative isolate flex max-w-[72ch] flex-col items-start gap-3"
+  >
+    <IconQuote
+      aria-hidden="true"
+      className="text-editorial-accent pointer-events-none absolute -top-4 -left-3 -z-10 size-20 opacity-10"
+      strokeWidth={1}
+    />
     {
       isLong && (
         <input
@@ -41,7 +51,8 @@ const { body, credit, isLong } = splitSynopsis(synopsis)
       id="synopsis-body"
       class:list={[
         'font-body text-on-surface-muted text-base leading-relaxed whitespace-pre-line',
-        isLong && 'line-clamp-5 group-has-checked:line-clamp-none',
+        isLong &&
+          'h-[5lh] overflow-hidden mask-b-from-40% [interpolate-size:allow-keywords] group-has-checked:h-auto group-has-checked:mask-none motion-safe:transition-[height] motion-safe:duration-500 motion-safe:ease-in-out',
       ]}
     >
       {body}

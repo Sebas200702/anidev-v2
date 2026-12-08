@@ -26,7 +26,9 @@ const bindForm = (root: HTMLElement): (() => void) | undefined => {
   let hasEntry = root.dataset.hasEntry === 'true'
 
   const render = (isInList: boolean) => {
-    submit.textContent = getSubmitLabel(isInList)
+    submit.toggleAttribute('data-in-list', isInList)
+    const label = submit.querySelector('[data-list-submit-label]') ?? submit
+    label.textContent = getSubmitLabel(isInList)
     // Never hide the focused control: hand focus to the primary button first.
     if (!isInList && document.activeElement === remove) submit.focus()
     remove.hidden = !isInList
