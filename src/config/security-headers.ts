@@ -1,0 +1,97 @@
+/**
+ * Content Security Policy definitions shared between middleware and layouts.
+ *
+ * @module config/security-headers
+ * @remarks
+ * Lives under `@config` so `@shared` layouts (such as `base-layout.astro`) can
+ * emit `<meta http-equiv="Content-Security-Policy">` without importing from
+ * `@middleware` (avoiding a `@shared -> @middleware` layer inversion).
+ */
+import { env } from '@config/env'
+
+/** Every directive except `img-src`, which is built with the storage origin. */
+export const CSP_DIRECTIVES = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "connect-src 'self' data: blob: https://a.animethemes.moe https://v.animethemes.moe https://i.ytimg.com",
+  "script-src 'self' 'unsafe-inline' https://www.gstatic.com",
+  "frame-src 'self' https://www.youtube.com/ https://www.youtube-nocookie.com/",
+  "style-src 'self' 'unsafe-inline'",
+  "media-src 'self' blob: https://a.animethemes.moe https://v.animethemes.moe",
+  "font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
+  "worker-src 'self' blob:",
+  "frame-ancestors 'none'",
+] as const
+
+/** Static `img-src` sources. */
+export const CSP_IMG_SOURCES = [
+  "'self'",
+  'data:',
+  'blob:',
+  'https://i.ytimg.com',
+  'https://coffee-advanced-tern-335.mypinata.cloud',
+  'https://pub-92474f7785774e91a790e086dfa6b2ef.r2.dev',
+  'https://lh3.googleusercontent.com/',
+  'https://anidev.app',
+  'https://www.anidev.app',
+  'https://www.youtube.com/',
+] as const
+
+/** Directive browsers ignore in `<meta http-equiv>` (header only). */
+export const META_IGNORED_DIRECTIVE = 'frame-ancestors'
+
+/** Policy for non-HTML responses (JSON, binaries, media): nothing may load. */
+export const API_CONTENT_SECURITY_POLICY =
+  "default-src 'none'; frame-ancestors 'none'"
+
+/**
+ * Extracts the ingest origin from a Sentry DSN.
+ *
+ * @param dsn - `SENTRY_DSN` / `PUBLIC_SENTRY_DSN`
+ * @returns The DSN origin, or `undefined` when unset or unparseable
+ */
+export const getSentryOrigin = (dsn?: string) => {
+  if (!dsn) return undefined
+  try {
+    return new URL(dsn).origin
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * Builds the policy, allowing the storage origin for images and the Sentry
+ * origins for `connect-src` when given.
+ *
+ * @param storagePublicUrl - `S3_PUBLIC_URL`; only its origin is allowed
+ * @param sentryDsns - DSNs whose origins may receive browser events
+ * @returns The `;`-joined policy
+ */
+export const buildContentSecurityPolicy = (
+  storagePublicUrl?: string,
+  sentryDsns: Array<string | undefined> = []
+) => {
+  const imgSources = storagePublicUrl
+    ? [...CSP_IMG_SOURCES, new URL(storagePublicUrl).origin]
+    : CSP_IMG_SOURCES
+  const sentryOrigins = [
+    ...new Set(sentryDsns.map(getSentryOrigin).filter(Boolean)),
+  ]
+  const directives = CSP_DIRECTIVES.map((directive) =>
+    directive.startsWith('connect-src') && sentryOrigins.length > 0
+      ? `${directive} ${sentryOrigins.join(' ')}`
+      : directive
+  )
+  return [...directives, `img-src ${imgSources.join(' ')}`].join('; ')
+}
+
+/** Header policy for HTML responses. */
+export const CONTENT_SECURITY_POLICY = buildContentSecurityPolicy(
+  env.S3_PUBLIC_URL,
+  [env.SENTRY_DSN, import.meta.env?.PUBLIC_SENTRY_DSN as string | undefined]
+)
+
+/** Same policy for `<meta http-equiv>`, which ignores `frame-ancestors`. */
+export const META_CONTENT_SECURITY_POLICY = CONTENT_SECURITY_POLICY.split('; ')
+  .filter((directive) => !directive.startsWith(META_IGNORED_DIRECTIVE))
+  .join('; ')

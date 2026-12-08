@@ -10,7 +10,7 @@ import type { AnimeMediaItem } from '@anime/types'
 import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { CacheTtl } from '@lib/cache/config'
-import { animeMediaRepository } from '@media/repositories/anime-media'
+import { getAnimeMedia } from '@media/services/get-anime-media'
 import { assertAnimeExists } from '../anime-episodes/helpers'
 import type { AnimeMediaPage, AnimeMediaPageInput } from './types'
 
@@ -37,7 +37,7 @@ const getAllMedia = (malId: number): Promise<StaleResult<AnimeMediaItem[]>> => {
       cacheSet(staleKey, value, { ttlSeconds: CacheTtl.Stale }),
     compute: async () => {
       await assertAnimeExists(malId)
-      const assets = await animeMediaRepository.getMediaByAnimeId(malId)
+      const assets = await getAnimeMedia(malId)
       return mapAnimeMediaItems(malId, assets)
     },
   })

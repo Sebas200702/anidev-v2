@@ -46,6 +46,8 @@
                       "@/domains/*",
                       "@/lib/*",
                       "@domains/*",
+                      "@middleware/*",
+                      "@middleware",
                       "@anime/*",
                       "@auth/*",
                       "@media/*",

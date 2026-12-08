@@ -28,8 +28,8 @@ const { getMedia, getAnime } = vi.hoisted(() => ({
   getMedia: vi.fn(),
   getAnime: vi.fn(),
 }))
-vi.mock('@media/repositories/anime-media', () => ({
-  animeMediaRepository: { getMediaByAnimeId: getMedia },
+vi.mock('@media/services/get-anime-media', () => ({
+  getAnimeMedia: getMedia,
 }))
 vi.mock('@anime/repositories/anime', () => ({
   animeRepository: { getAnimeByMalId: getAnime },
