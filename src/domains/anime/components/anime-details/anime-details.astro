@@ -28,7 +28,7 @@
  *
  * @see {@link AnimeDetailsProps}
  */
-import { AnimeHero, pickHeroLogoUrl } from '@anime/components/anime-hero'
+import { AnimeHero } from '@anime/components/anime-hero'
 import { AnimeInfoAside } from '@anime/components/anime-info-aside'
 import { AnimeSectionNav } from '@anime/components/anime-section-nav'
 import { getDetailSections } from './helpers'
@@ -50,7 +50,7 @@ const sections = getDetailSections({ full, characters, staff, media, related })
 ---
 
 <article class="pb-20">
-  <AnimeHero details={details} full={full} logoUrl={pickHeroLogoUrl(media)}>
+  <AnimeHero details={details} full={full}>
     <slot name="actions" slot="actions" />
   </AnimeHero>
   <div
