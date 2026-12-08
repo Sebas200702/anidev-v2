@@ -3,6 +3,15 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.20.4](https://github.com/Sebas200702/anidev-v2/compare/v0.20.3...v0.20.4) (2026-12-08)
+
+### Bug Fixes
+
+- **media:** stop SSRF via redirects/IPv6/DNS, bound fetch size, drop inline SVG ([1cedeaa](https://github.com/Sebas200702/anidev-v2/commit/1cedeaa41877e3f8630760cf1f147cd8d34d7db2)), closes [#161](https://github.com/Sebas200702/anidev-v2/issues/161)
+- **middleware:** harden rate-limit, CSP, readiness and OAuth link CSRF ([83158e5](https://github.com/Sebas200702/anidev-v2/commit/83158e5da74ca9578e4a353bb585e0a9298233ba)), closes [#154](https://github.com/Sebas200702/anidev-v2/issues/154) [#162](https://github.com/Sebas200702/anidev-v2/issues/162)
+- **observability:** scrub PII in Sentry and logs, stop health Sentry spam ([c225487](https://github.com/Sebas200702/anidev-v2/commit/c22548718712c58c6de33acbbd219ee244ff529b)), closes [#163](https://github.com/Sebas200702/anidev-v2/issues/163)
+- **showcase:** block javascript: URIs, CSS injection and malformed JSON controls ([87436f7](https://github.com/Sebas200702/anidev-v2/commit/87436f70d435f7dbf28f0c785083cf177951355d)), closes [#160](https://github.com/Sebas200702/anidev-v2/issues/160)
+
 ## [0.20.3](https://github.com/Sebas200702/anidev-v2/compare/v0.20.2...v0.20.3) (2026-12-08)
 
 ### Bug Fixes
