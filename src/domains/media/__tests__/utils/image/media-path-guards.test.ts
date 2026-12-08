@@ -59,6 +59,10 @@ describe('isStreamedMedia', () => {
     expect(isStreamedMedia('episode', 'thumbnail')).toBe(false)
   })
 
+  it('serves music covers through the image pipeline', () => {
+    expect(isStreamedMedia('music', 'cover')).toBe(false)
+  })
+
   it('never streams image entities', () => {
     expect(isStreamedMedia('anime', 'poster')).toBe(false)
   })
@@ -114,9 +118,10 @@ describe('isValidMediaType', () => {
     expect(isValidMediaType('video', 'episode')).toBe(true)
   })
 
-  it('accepts only audio and video for the music entity', () => {
+  it('accepts only audio, video and cover for the music entity', () => {
     expect(isValidMediaType('audio', 'music')).toBe(true)
     expect(isValidMediaType('video', 'music')).toBe(true)
+    expect(isValidMediaType('cover', 'music')).toBe(true)
     expect(isValidMediaType('foo', 'music')).toBe(false)
     expect(isValidMediaType('opening', 'music')).toBe(false)
   })

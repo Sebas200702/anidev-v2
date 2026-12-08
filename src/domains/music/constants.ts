@@ -23,3 +23,15 @@ export const MUSIC_TYPE_CODE_BY_LABEL: Record<string, MusicTypeCode> = {
   ed: 'ED',
   unk: 'UNK',
 }
+
+/** Edge in px of the song covers read from the iTunes artwork CDN. */
+export const ITUNES_ARTWORK_SIZE = 600
+
+/** Store country used when a theme's store link carries none. */
+export const ITUNES_DEFAULT_COUNTRY = 'us'
+
+/** Store country searched by title and artist (anime themes are Japanese). */
+export const ITUNES_SEARCH_COUNTRY = 'jp'
+
+/** Timeout in ms of one cover lookup (iTunes or Spotify oEmbed). */
+export const COVER_LOOKUP_TIMEOUT_MS = 4000

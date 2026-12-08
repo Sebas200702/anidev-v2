@@ -11,6 +11,8 @@ import { characterMediaRepository } from '@media/repositories/character-media'
 import { staffMediaRepository } from '@media/repositories/staff-media'
 import { episodeMediaRepository } from '@media/repositories/episode-media'
 import { musicMediaRepository } from '@media/repositories/music-media'
+import { MUSIC_COVER_MEDIA_TYPE } from '@media/constants'
+import { musicCoverService } from '@music/services/music-cover'
 import type { MediaAsset, SemanticMediaPath } from '@media/types/media-types'
 
 /**
@@ -20,6 +22,15 @@ import type { MediaAsset, SemanticMediaPath } from '@media/types/media-types'
  * @returns Media assets from the appropriate domain repository
  * @throws {DomainError} When `params.entityType` is unsupported — code `INVALID_IMAGE_PATH`, maps to HTTP 400
  */
+/** One `cover` asset from the song cover service; none when it has no art. */
+const resolveMusicCover = async (musicId: number): Promise<MediaAsset[]> => {
+  const src = await musicCoverService.resolveCoverUrl(musicId)
+  if (!src) return []
+  return [
+    { id: musicId, mediaType: MUSIC_COVER_MEDIA_TYPE, src, size: 'default' },
+  ]
+}
+
 export const resolveMediaAssets = async (
   params: SemanticMediaPath
 ): Promise<MediaAsset[]> => {
@@ -56,6 +67,13 @@ export const resolveMediaAssets = async (
       mediaType: params.mediaType,
       episodeId: params.entityId,
     })
+  }
+
+  if (
+    params.entityType === 'music' &&
+    params.mediaType === MUSIC_COVER_MEDIA_TYPE
+  ) {
+    return await resolveMusicCover(params.entityId)
   }
 
   if (params.entityType === 'music') {
