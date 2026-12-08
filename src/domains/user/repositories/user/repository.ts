@@ -15,6 +15,12 @@ import { dbError } from '@shared/errors/db-errors'
 import type { NewUserProfileDB, UserProfileDB } from '@user/types/user-db-types'
 import { eq } from 'drizzle-orm'
 
+/** Updated profile row plus the storage key it replaced (`null` if none). */
+export interface ReplacedProfileImage {
+  profile: UserProfileDB
+  previousKey: string | null
+}
+
 /**
  * Reads and writes user profile records.
  *
@@ -128,6 +134,46 @@ export const userRepository = {
       return row
     } catch (error) {
       throw dbError('[UPDATE_USER_PROFILE]', { userId }, error)
+    }
+  },
+
+  /**
+   * Updates a profile and returns the storage key the update replaced.
+   *
+   * @param userId - Target user identifier (matches `profile.id`)
+   * @param patch - Columns to write (the image URL and its key column)
+   * @param keyColumn - Storage key column that `patch` overwrites
+   * @returns The updated row and the key it held before, or `undefined` when absent
+   * @throws {InfraError} On database failure (`[REPLACE_PROFILE_IMAGE]`)
+   * @remarks
+   * The old key is read under `FOR UPDATE` in the same transaction as the
+   * write, so concurrent uploads each delete the object they really replaced
+   * and none is orphaned in object storage.
+   */
+  async replaceProfileImage(
+    userId: string,
+    patch: Partial<NewUserProfileDB>,
+    keyColumn: 'avatarKey' | 'bannerKey'
+  ): Promise<ReplacedProfileImage | undefined> {
+    try {
+      return await db.transaction(async (tx) => {
+        const [current] = await tx
+          .select({ previousKey: profile[keyColumn] })
+          .from(profile)
+          .where(eq(profile.id, userId))
+          .for('update')
+        if (!current) return undefined
+        const [row] = await tx
+          .update(profile)
+          .set(patch)
+          .where(eq(profile.id, userId))
+          .returning()
+        return row
+          ? { profile: row, previousKey: current.previousKey }
+          : undefined
+      })
+    } catch (error) {
+      throw dbError('[REPLACE_PROFILE_IMAGE]', { userId }, error)
     }
   },
 }

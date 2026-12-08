@@ -22,21 +22,36 @@ vi.mock('@config/env', () => ({
   },
 }))
 
-const { invalidateMock, getByIdMock, createMock, updateMock, canEditMock } =
-  vi.hoisted(() => ({
-    invalidateMock: vi.fn(),
-    getByIdMock: vi.fn(),
-    createMock: vi.fn(),
-    updateMock: vi.fn(),
-    canEditMock: vi.fn(),
-  }))
+const {
+  invalidateMock,
+  getByIdMock,
+  createMock,
+  updateMock,
+  replaceImageMock,
+  deleteObjectMock,
+  canEditMock,
+} = vi.hoisted(() => ({
+  invalidateMock: vi.fn(),
+  getByIdMock: vi.fn(),
+  createMock: vi.fn(),
+  updateMock: vi.fn(),
+  replaceImageMock: vi.fn(),
+  deleteObjectMock: vi.fn(),
+  canEditMock: vi.fn(),
+}))
 
 vi.mock('@user/repositories/user', () => ({
   userRepository: {
     getUserProfileById: getByIdMock,
     createProfile: createMock,
     updateProfile: updateMock,
+    replaceProfileImage: replaceImageMock,
   },
+}))
+
+vi.mock('@lib/storage', () => ({
+  isStorageEnabled: () => true,
+  deleteObject: deleteObjectMock,
 }))
 
 vi.mock('@user/cache', () => ({
@@ -82,6 +97,8 @@ const reset = () => {
   getByIdMock.mockReset()
   createMock.mockReset()
   updateMock.mockReset()
+  replaceImageMock.mockReset()
+  deleteObjectMock.mockReset()
   canEditMock.mockReset()
   canEditMock.mockReturnValue(true)
 }
@@ -159,5 +176,49 @@ describe('userService.updateUserProfile', () => {
     expect(updateMock).toHaveBeenCalledWith(sessionId, { name: 'Grace' })
     expect(invalidateMock).toHaveBeenCalledWith(sessionId)
     expect(result.name).toBe('Grace')
+  })
+
+  it('clears avatarKey and deletes the replaced upload when avatar is patched', async () => {
+    const url = 'https://cdn.example.com/a.png'
+    replaceImageMock.mockResolvedValueOnce({
+      profile: { ...persistedRow, avatar: url },
+      previousKey: 'users/user-1/avatar/old.webp',
+    })
+
+    const result = await userService.updateUserProfile({
+      userId: sessionId,
+      targetId: sessionId,
+      input: {
+        body: { name: 'Grace', avatar: url },
+        params: { userId: sessionId },
+        query: {},
+      },
+    })
+
+    expect(replaceImageMock).toHaveBeenCalledWith(
+      sessionId,
+      { name: 'Grace', avatar: url, avatarKey: null },
+      'avatarKey'
+    )
+    expect(updateMock).not.toHaveBeenCalled()
+    expect(deleteObjectMock).toHaveBeenCalledWith(
+      'users/user-1/avatar/old.webp'
+    )
+    expect(result.avatar).toBe(url)
+  })
+
+  it('throws USER_NOT_FOUND when the avatar patch matches no row', async () => {
+    replaceImageMock.mockResolvedValueOnce(undefined)
+    await expect(
+      userService.updateUserProfile({
+        userId: sessionId,
+        targetId: sessionId,
+        input: {
+          body: { avatar: null as never },
+          params: { userId: sessionId },
+          query: {},
+        },
+      })
+    ).rejects.toMatchObject({ code: ErrorCodes.USER_NOT_FOUND })
   })
 })
