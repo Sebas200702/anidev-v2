@@ -87,3 +87,32 @@ describe('animeListRequestSchema — page bound', () => {
     expect(query({ page: '10000' }).success).toBe(true)
   })
 })
+
+describe('animeListRequestSchema — query coercion (#149)', () => {
+  const parse = (query: Record<string, unknown>) =>
+    animeListRequestSchema.safeParse({ query })
+
+  it('treats blank numeric params as missing, not 0', () => {
+    const result = parse({ scoreMin: '', scoreMax: ' ', year: '', page: '' })
+    expect(result.success).toBe(true)
+    if (!result.success) return
+    expect(result.data.query.scoreMin).toBeUndefined()
+    expect(result.data.query.scoreMax).toBeUndefined()
+    expect(result.data.query.year).toBeUndefined()
+    expect(result.data.query.page).toBe(1)
+  })
+
+  it('accepts repeated facet keys as arrays', () => {
+    const result = parse({ genre: ['Action', 'Comedy'] })
+    expect(result.success && result.data.query.genre).toEqual([
+      'Action',
+      'Comedy',
+    ])
+  })
+
+  it('rejects producer ids above int32', () => {
+    expect(parse({ producer: '9999999999' }).success).toBe(false)
+    expect(parse({ producer: '14,2147483647' }).success).toBe(true)
+    expect(parse({ producer: '14,2147483648' }).success).toBe(false)
+  })
+})

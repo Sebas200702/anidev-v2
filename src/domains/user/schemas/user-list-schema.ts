@@ -5,6 +5,7 @@
  */
 import { z } from 'zod'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
+import { queryBoolean } from '@shared/schemas/query-schema'
 
 export const userListStatusSchema = z.enum([
   'watching',
@@ -38,7 +39,7 @@ export const getUserListRequestSchema = z.object({
   query: z
     .object({
       status: userListStatusSchema.optional(),
-      isFavorite: z.coerce.boolean().optional(),
+      isFavorite: queryBoolean(),
     })
     .optional()
     .default({}),

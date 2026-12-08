@@ -101,3 +101,25 @@ describe('episode payload schemas', () => {
     ).toBe(true)
   })
 })
+
+describe('episode schemas — int32 bounds (#150)', () => {
+  it('treats blank page/limit as defaults', () => {
+    const parsed = list({ page: '', limit: '' })
+    expect(parsed.success && parsed.data.query).toEqual({ page: 1, limit: 24 })
+  })
+
+  it.each(['0', '2147483648', '9999999999'])('rejects malId %s', (malId) => {
+    expect(
+      getAnimeEpisodesSchema.safeParse({ params: { malId } }).success
+    ).toBe(false)
+  })
+
+  it('bounds the episode number to int32 but keeps sentinels', () => {
+    const detail = (number: string) =>
+      getAnimeEpisodeSchema.safeParse({ params: { malId: '1', number } })
+    expect(detail('-1').success).toBe(true)
+    expect(detail('2147483647').success).toBe(true)
+    expect(detail('2147483648').success).toBe(false)
+    expect(detail('-2147483649').success).toBe(false)
+  })
+})

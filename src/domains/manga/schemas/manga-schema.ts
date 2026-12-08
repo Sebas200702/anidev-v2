@@ -4,6 +4,7 @@
  * @module domains/manga/schemas
  */
 import { z } from 'zod'
+import { queryNumber } from '@shared/schemas/query-schema'
 import { mediaUrlSchema } from '@media/schemas'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 
@@ -58,22 +59,19 @@ export const mangaCardSchema = z.object({
 const scoreBoundSchema = z.coerce.number().min(0).max(10)
 
 export const mangaFiltersParamsSchema = z.object({
-  page: z.coerce.number().int().min(1).max(10_000).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(10),
+  page: queryNumber(z.coerce.number().int().min(1).max(10_000).default(1)),
+  limit: queryNumber(z.coerce.number().int().min(1).max(100).default(10)),
   type: z.string().optional(),
   genre: z.string().optional(),
   theme: z.string().optional(),
   demographic: z.string().optional(),
   status: z.string().optional(),
-  year: z.coerce
-    .number()
-    .int()
-    .min(1900)
-    .max(new Date().getFullYear())
-    .optional(),
+  year: queryNumber(
+    z.coerce.number().int().min(1900).max(new Date().getFullYear()).optional()
+  ),
   query: z.string().optional(),
-  scoreMin: scoreBoundSchema.optional(),
-  scoreMax: scoreBoundSchema.optional(),
+  scoreMin: queryNumber(scoreBoundSchema.optional()),
+  scoreMax: queryNumber(scoreBoundSchema.optional()),
   sort: z.enum(mangaSortFields).optional(),
   order: z.enum(['asc', 'desc']).optional(),
 })
