@@ -55,3 +55,5 @@ Implements the full `/anime/[malId]/[slug]` page from the approved canvas mockup
 - 2026-12-08 — User: "lo unico que no me gusta es que el texto se siente que esta volando ahi". Cast card is now one raised plate (border + surface-raised): poster on top, a footer holding the voice language + name left-aligned, the round VA portrait bridging poster and footer at the right (ring matches the plate).
 
 - 2026-12-08 — User: "el rol del personage no se aprecia bien de ese color revisalo visual mente yo colocaria a la imagen del personage un degradado mas pronunciado y el role de el brand color". Root cause: `plate-label` forced on-surface-subtle (#888) over `text-editorial-ink`. Role is now a solid brand badge (bg editorial-accent #1858cf, neutral-50 text, ~5.8:1); poster fade taller and darker (h-3/4, black → black/75 at 35%).
+
+- 2026-12-08 — User: "el de staff me gusta solo me gustaria que fuera un poquito mas grande y tuviera el detalle del borde gruse en la imagen de brand color". PersonAvatar 56 → 72px with a 3px editorial-accent border; staff names md:text-base, a little more spacing.
