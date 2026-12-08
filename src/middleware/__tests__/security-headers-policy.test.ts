@@ -18,6 +18,40 @@ import {
 const imgSrc = (policy: string) =>
   policy.split('; ').find((directive) => directive.startsWith('img-src'))
 
+const connectSrc = (policy: string) =>
+  policy.split('; ').find((directive) => directive.startsWith('connect-src'))
+
+describe('static policy hardening', () => {
+  it('drops legacy script hosts and the hardcoded Sentry host, adds base-uri', () => {
+    const policy = buildContentSecurityPolicy()
+    expect(policy).not.toContain('cdn.jsdelivr.net')
+    expect(policy).not.toContain('http://www.gstatic.com')
+    expect(policy).not.toContain('sentry.io')
+    expect(policy).toContain("base-uri 'self'")
+  })
+})
+
+describe('Sentry origin in connect-src', () => {
+  it('derives the origin from the DSNs, deduplicated', () => {
+    const directive = connectSrc(
+      buildContentSecurityPolicy(undefined, [
+        'https://key@rustrak.example.com/1',
+        'https://other@rustrak.example.com/2',
+        undefined,
+      ])
+    )
+    expect(directive?.match(/rustrak\.example\.com/g)).toHaveLength(1)
+    expect(directive).toContain('https://rustrak.example.com')
+    expect(directive).not.toContain('key@')
+  })
+
+  it('ignores unset or invalid DSNs', () => {
+    expect(connectSrc(buildContentSecurityPolicy(undefined, ['nope']))).toBe(
+      connectSrc(buildContentSecurityPolicy())
+    )
+  })
+})
+
 describe('buildContentSecurityPolicy', () => {
   it('keeps the static img-src when storage is not configured', () => {
     const directive = imgSrc(buildContentSecurityPolicy())

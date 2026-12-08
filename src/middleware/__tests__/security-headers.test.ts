@@ -31,7 +31,7 @@ describe('applySecurityHeaders', () => {
     )
   })
 
-  it('emits CSP as a real header for documents only', () => {
+  it('emits the full CSP for documents and a locked-down one for everything else', () => {
     const document = applySecurityHeaders(htmlResponse(), 'req-2')
     expect(document.headers.get('content-security-policy')).toBe(
       CONTENT_SECURITY_POLICY
@@ -44,7 +44,9 @@ describe('applySecurityHeaders', () => {
       }),
       'req-3'
     )
-    expect(api.headers.get('content-security-policy')).toBeNull()
+    expect(api.headers.get('content-security-policy')).toBe(
+      "default-src 'none'; frame-ancestors 'none'"
+    )
   })
 
   it('passes through non-response values', () => {

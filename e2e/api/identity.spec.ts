@@ -43,7 +43,7 @@ test.describe('Google sign-in without credentials', () => {
   })
 
   test('linking requires a session', async ({ request }) => {
-    const res = await request.get('/api/auth/link/google', { maxRedirects: 0 })
+    const res = await request.post('/api/auth/link/google', { maxRedirects: 0 })
     expect(res.status()).toBe(401)
   })
 })

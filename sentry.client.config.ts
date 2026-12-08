@@ -20,6 +20,11 @@
  */
 import * as Sentry from '@sentry/astro'
 
+const SENSITIVE_QUERY_PARAMS = /([?&])(token|code|state|key|email)=[^&#]*/gi
+
+const stripSensitiveQuery = (value: string) =>
+  value.replace(SENSITIVE_QUERY_PARAMS, '$1$2=[redacted]')
+
 const dsn = import.meta.env.PUBLIC_SENTRY_DSN as string | undefined
 
 if (dsn) {
@@ -27,5 +32,24 @@ if (dsn) {
     dsn,
     environment: import.meta.env.MODE,
     tracesSampleRate: 0,
+    sendDefaultPii: false,
+    beforeBreadcrumb: (breadcrumb) => {
+      if (breadcrumb.data) breadcrumb.data = {}
+      if (breadcrumb.message)
+        breadcrumb.message = stripSensitiveQuery(breadcrumb.message)
+      return breadcrumb
+    },
+    beforeSend: (event) => {
+      const { request } = event
+      if (request) {
+        if (request.url) request.url = request.url.split(/[?#]/, 1)[0]
+        delete request.query_string
+        delete request.cookies
+        delete request.data
+      }
+      if (event.user) delete event.user.email
+      if (event.user) delete event.user.ip_address
+      return event
+    },
   })
 }

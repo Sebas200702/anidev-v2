@@ -49,7 +49,7 @@ with `error=ACCOUNT_EXISTS_USE_PASSWORD`.
 ### Requirement: Explicit linking
 
 An authenticated user SHALL be able to link Google with
-`GET /api/auth/link/google`. Later Google sign-ins SHALL then open that
+`POST /api/auth/link/google`. Later Google sign-ins SHALL then open that
 account. Unauthenticated calls SHALL answer `401 AUTH_REQUIRED`.
 
 #### Scenario: Link from settings

@@ -37,6 +37,12 @@ import { logger } from '@utils/logger-util'
 // never wire the pino bridge. No-op when SENTRY_DSN is unset.
 initAstroSentry()
 
+/** Accepted inbound `x-request-id`; anything else is replaced (log injection). */
+const REQUEST_ID_PATTERN = /^[A-Za-z0-9._-]{1,64}$/
+
+/** Paths that never need a session, so no auth lookup is spent on them. */
+const SESSION_FREE_PREFIXES = ['/media/', '/api/health', '/showcase']
+
 /**
  * Populates `locals.user` and `locals.session` from auth cookies when present.
  *
@@ -67,8 +73,11 @@ initAstroSentry()
  */
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url
+  const incomingRequestId = context.request.headers.get('x-request-id')
   const requestId =
-    context.request.headers.get('x-request-id') ?? crypto.randomUUID()
+    incomingRequestId && REQUEST_ID_PATTERN.test(incomingRequestId)
+      ? incomingRequestId
+      : crypto.randomUUID()
   context.locals.requestId = requestId
   const startedAt = Date.now()
 
@@ -125,7 +134,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return finish(await next())
   }
 
-  if (!hasAuthCookie(context.request.headers.get('cookie'))) {
+  const isSessionFree = SESSION_FREE_PREFIXES.some((prefix) =>
+    pathname.startsWith(prefix)
+  )
+  if (isSessionFree || !hasAuthCookie(context.request.headers.get('cookie'))) {
     clearSession(context.locals)
     return finish(await next())
   }
