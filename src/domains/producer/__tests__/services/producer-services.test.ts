@@ -3,14 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache', () => ({
-  cacheGet: vi.fn(),
-  cacheSet: vi.fn(),
-  withStaleCache: async (opts: { compute: () => Promise<unknown> }) => ({
-    value: await opts.compute(),
-    isStale: false,
-  }),
-}))
+vi.mock('@lib/cache', () =>
+  import('@shared/__tests__/helpers/cache-mock').then((m) =>
+    m.computeOnlyStaleCacheModule()
+  )
+)
 
 const m = vi.hoisted(() => ({
   getProducers: vi.fn(),

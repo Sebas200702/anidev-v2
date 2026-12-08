@@ -3,23 +3,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache', () => ({
-  cacheGet: vi.fn(),
-  cacheSet: vi.fn(),
-  withStaleCache: async (opts: { compute: () => Promise<unknown> }) => ({
-    value: await opts.compute(),
-    isStale: false,
-  }),
-}))
-vi.mock('@media/mappers/media-url', () => ({
-  buildMediaUrl: ({
-    entity,
-    entity_id,
-  }: {
-    entity: string
-    entity_id: number
-  }) => `https://cdn.test/${entity}/${entity_id}`,
-}))
+vi.mock('@lib/cache', () =>
+  import('@shared/__tests__/helpers/cache-mock').then((m) =>
+    m.computeOnlyStaleCacheModule()
+  )
+)
+vi.mock('@media/mappers/media-url', () =>
+  import('@shared/__tests__/helpers/media-url-mock').then((m) =>
+    m.mediaUrlModule()
+  )
+)
 
 const m = vi.hoisted(() => ({
   search: vi.fn(),

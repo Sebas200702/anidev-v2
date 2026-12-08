@@ -13,19 +13,9 @@ vi.mock('@media/config', () => ({
     defaultPlaceholderUrl: 'http://localhost/placeholder.webp',
   },
 }))
-vi.mock('@lib/cache', () => ({
-  withCache: async (opts: {
-    key: string
-    getCache: () => Promise<unknown>
-    setCache: (k: string, v: unknown) => Promise<unknown>
-    compute: () => Promise<unknown>
-  }) => {
-    await opts.getCache()
-    const value = await opts.compute()
-    await opts.setCache(opts.key, value)
-    return value
-  },
-}))
+vi.mock('@lib/cache', () =>
+  import('@shared/__tests__/helpers/cache-mock').then((m) => m.cacheModule())
+)
 vi.mock('@media/utils/image/optimize-util', () => ({
   normalizeOptimizeOptions: (o: unknown) => o,
 }))

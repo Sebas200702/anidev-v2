@@ -12,19 +12,9 @@ import { UserNotFoundError } from '@user/errors'
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache', () => ({
-  withCache: async (opts: {
-    key: string
-    getCache: () => Promise<unknown>
-    setCache: (k: string, v: unknown) => Promise<unknown>
-    compute: () => Promise<unknown>
-  }) => {
-    await opts.getCache()
-    const value = await opts.compute()
-    await opts.setCache(opts.key, value)
-    return value
-  },
-}))
+vi.mock('@lib/cache', () =>
+  import('@shared/__tests__/helpers/cache-mock').then((m) => m.cacheModule())
+)
 vi.mock('@user/cache', () => ({
   userProfileCache: { key: () => 'k', get: vi.fn(), set: vi.fn() },
 }))
