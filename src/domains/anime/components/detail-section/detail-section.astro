@@ -19,7 +19,7 @@
  * ```
  */
 import { IconArrowRight } from '@tabler/icons-react'
-import { getDetailSectionNumber } from './helpers'
+import { getDetailSectionJapanese } from './helpers'
 
 interface Props {
   /** Section id, also used to derive the heading id. */
@@ -34,7 +34,7 @@ interface Props {
 const { id, title, viewAllHref, viewAllLabel = 'View all' } =
   Astro.props as Props
 const headingId = `${id}-heading`
-const sectionNumber = getDetailSectionNumber(id)
+const japaneseName = getDetailSectionJapanese(id)
 ---
 
 <section
@@ -43,20 +43,20 @@ const sectionNumber = getDetailSectionNumber(id)
   class="flex scroll-mt-36 flex-col gap-5"
 >
   <div
-    class="border-border flex flex-wrap items-end justify-between gap-3 border-b pb-3"
+    class="border-border flex flex-wrap items-end justify-between gap-3 border-b pt-4 pb-3"
   >
     <h2
       id={headingId}
-      class="font-heading text-on-surface flex items-center gap-3 text-lg font-bold tracking-[0.12em] uppercase md:text-xl"
+      class="font-heading text-on-surface relative isolate flex items-center gap-3 text-lg font-bold tracking-[0.12em] uppercase md:text-xl"
     >
       {
-        sectionNumber && (
+        japaneseName && (
           <span
             aria-hidden="true"
-            class="font-label flex items-baseline gap-1 tracking-normal"
+            lang="ja"
+            class="text-editorial-accent pointer-events-none absolute top-1/2 -left-1 -z-10 -translate-y-[58%] text-5xl font-black tracking-normal whitespace-nowrap opacity-[0.14] select-none md:text-6xl"
           >
-            <span class="text-on-surface-subtle text-[10px]">Nº</span>
-            <span class="text-editorial-ink text-sm">{sectionNumber}</span>
+            {japaneseName}
           </span>
         )
       }
