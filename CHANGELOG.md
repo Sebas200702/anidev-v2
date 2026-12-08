@@ -3,6 +3,32 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.22.0](https://github.com/Sebas200702/anidev-v2/compare/v0.21.3...v0.22.0) (2026-12-08)
+
+### Features
+
+- **anime:** compose full detail page with list actions and progress ([1d884c8](https://github.com/Sebas200702/anidev-v2/commit/1d884c8aad73e0e536df7dc90bb94a9177cc78f3))
+- **anime:** compose the detail page with related works and layout polish ([#184](https://github.com/Sebas200702/anidev-v2/issues/184)) ([20a6f76](https://github.com/Sebas200702/anidev-v2/commit/20a6f7623f6dc7bdbffb71224dc49a52f99aaeb8))
+- **anime:** detail page components, fixtures and showcase entries ([66ad073](https://github.com/Sebas200702/anidev-v2/commit/66ad073df68a9b74fecd5f911a9b2b85e24fd26d))
+- **anime:** detail page components, fixtures and showcase entries ([#183](https://github.com/Sebas200702/anidev-v2/issues/183)) ([924f4f8](https://github.com/Sebas200702/anidev-v2/commit/924f4f88f7c41b6a91f88c3f760da13b73ca78fe))
+- **anime:** detail page data and per-user list state ([#181](https://github.com/Sebas200702/anidev-v2/issues/181)) ([3ec7a8d](https://github.com/Sebas200702/anidev-v2/commit/3ec7a8df05c6aaed99736870bef7d8ded8eb3125))
+- **anime:** expose aired, duration, source, rank and producer id in full details ([18d7d19](https://github.com/Sebas200702/anidev-v2/commit/18d7d194d18bc462a8cc1a8aa832cc47ab656ae9))
+- **anime:** load detail page sections and per-user list state ([9dec960](https://github.com/Sebas200702/anidev-v2/commit/9dec960022c8b4eb6067b58fa8c42a7a78efb50b))
+- **anime:** render related works as anime cards ([e1cdc00](https://github.com/Sebas200702/anidev-v2/commit/e1cdc009d731a0b5ece5947fc09182f41b78f34e))
+- **user:** add-to-list, track-progress and share button components ([282b415](https://github.com/Sebas200702/anidev-v2/commit/282b41579221a2c9cc7e38cba5ee44ee464e03d8))
+- **user:** add-to-list, track-progress and share components ([#182](https://github.com/Sebas200702/anidev-v2/issues/182)) ([7832e6c](https://github.com/Sebas200702/anidev-v2/commit/7832e6cc0881692d5f3c317031bd3532d0e33600))
+
+### Bug Fixes
+
+- **anime:** feed the detail page the new AnimeDetails props ([079a4e2](https://github.com/Sebas200702/anidev-v2/commit/079a4e28f0577dc82a49124b8eeccb487dbaefec))
+- **anime:** pass InfraError code before message in detail sections test ([533bb1e](https://github.com/Sebas200702/anidev-v2/commit/533bb1e3dcd7f290d0798390a24036aa837e17fd))
+- **anime:** polish detail page layout and section density ([af595c1](https://github.com/Sebas200702/anidev-v2/commit/af595c19ca0c1d3210e1893b9fc9eb68c872cdb2))
+
+### Documentation
+
+- **anime:** detail page spec, roadmap and feature log ([e8cbb11](https://github.com/Sebas200702/anidev-v2/commit/e8cbb11039e28147b9c7e19dccb843c1f3354206))
+- **anime:** log detail page visual audit fixes ([b3b7893](https://github.com/Sebas200702/anidev-v2/commit/b3b7893508e34501646f81b11a68d123b175bec4))
+
 ## [0.21.3](https://github.com/Sebas200702/anidev-v2/compare/v0.21.2...v0.21.3) (2026-12-08)
 
 ### Bug Fixes
