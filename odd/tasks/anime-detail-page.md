@@ -64,3 +64,5 @@ Implements the full `/anime/[malId]/[slug]` page from the approved canvas mockup
 
 - 2026-12-08 — Store icons: official Simple Icons tried, user: "deja los de tables icons" → bare Tabler icons 30px. User: "ahora si como va lo de los atworks de las musicas?". Done: `musicCoverService.resolveCoverUrl` (iTunes lookup by Apple externalId → Spotify oEmbed → iTunes search title+artist; Redis `music:cover:{id}` 7d hit / 1d miss; SSRF-safe fetch, 4s timeout); `/media/music/{id}/cover` resolves through it (image pipeline, placeholder fallback); `AnimeMusic.coverUrl` (`?w=112`); row shows the 56px square cover and a 24px artist avatar by the name. FMA:B: 13/13 covers (11 iTunes id, 1 Spotify, 1 search).
 
+- 2026-12-08 — User: "quita la imagen del artista, es imperseptible y has que los logos de las plataformas sean un boton gost o terceario el que se vea mejor". Compared both live: dashed ghost got lost, tertiary (light fill + hard shadow) reads clearly → store links are `button-tertiary` 40px icon buttons; artist avatar and `ThemeRow.artistImageUrl` removed (API keeps `artists[].imageUrl`).
+

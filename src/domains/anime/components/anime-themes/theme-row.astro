@@ -6,13 +6,12 @@
  * @remarks
  * Playlist layout: track number, the song cover (iTunes/Spotify art through
  * `/media`, the placeholder when none is found), the `OP n`/`ED n` badge with
- * the song and the artist below with a small portrait, then the store links
+ * the song and the artist below, then the store links (tertiary buttons)
  * and a play button that previews the theme's audio (`script.ts`). Store
  * links hide below `sm`.
  */
 import { IconPlayerPauseFilled, IconPlayerPlayFilled } from '@tabler/icons-react'
 import Picture from '@components/picture/picture.astro'
-import ArtistAvatar from './artist-avatar.astro'
 import { THEME_STORES } from './constants'
 import type { ThemeRow } from './types'
 
@@ -25,7 +24,6 @@ const {
   label,
   song,
   artist,
-  artistImageUrl,
   streams,
   audioUrl,
   coverUrl,
@@ -75,16 +73,11 @@ const stores = streams.flatMap(({ provider, url }) => {
     </p>
     {
       artist && (
-        <div class="flex min-w-0 items-center gap-2">
-          <ArtistAvatar name={artist} imageUrl={artistImageUrl} />
-          <span class="text-on-surface-muted truncate text-[13px]">
-            {artist}
-          </span>
-        </div>
+        <p class="text-on-surface-muted truncate text-[13px]">{artist}</p>
       )
     }
   </div>
-  <div class="flex items-center gap-0.5">
+  <div class="flex items-center gap-2">
     {
       stores.map(({ icon: StoreIcon, name, url }) => (
         <a
@@ -93,9 +86,9 @@ const stores = streams.flatMap(({ provider, url }) => {
           rel="noopener noreferrer"
           aria-label={`${song} on ${name}`}
           title={name}
-          class="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus hidden size-10 place-items-center rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:grid"
+          class="button-tertiary hidden! size-10 p-0! sm:flex!"
         >
-          <StoreIcon aria-hidden="true" className="size-[28px]" strokeWidth={1.5} />
+          <StoreIcon aria-hidden="true" className="size-5.5" strokeWidth={1.75} />
         </a>
       ))
     }

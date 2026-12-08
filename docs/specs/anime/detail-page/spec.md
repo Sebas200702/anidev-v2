@@ -62,9 +62,8 @@ Related. Overview is `/anime/{malId}/{slug}`; every other tab is
 
 - **WHEN** the openings & endings list renders
 - **THEN** each theme is a numbered playlist row: the song cover, the
-  `OP n`/`ED n` badge with the song, its credited artists with the first
-  linked artist's small portrait (brand border; initial when none is
-  linked), one link per store
+  `OP n`/`ED n` badge with the song, its credited artists, one tertiary icon
+  button per store
   (Spotify, Apple Music, Amazon Music; from `sm`) and a play button
 - **WHEN** a play button is pressed
 - **THEN** the theme's audio preview plays and the button shows pause;

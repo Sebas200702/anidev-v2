@@ -11,8 +11,6 @@ export interface ThemeRow {
   song: string
   /** Linked artist names joined with `, `, or the artist from the title */
   artist?: string
-  /** Portrait of the first linked artist that has one */
-  artistImageUrl?: string
   /** `Eps 1-25`, omitted when the range is unknown */
   episodes?: string
   url: string

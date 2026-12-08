@@ -84,7 +84,7 @@ describe('buildThemeRows', () => {
     expect(row.episodes).toBeUndefined()
   })
 
-  it('prefers linked artists over the title and keeps the first portrait', () => {
+  it('prefers linked artists over the title', () => {
     const [row] = buildThemeRows({
       openings: [
         {
@@ -104,11 +104,7 @@ describe('buildThemeRows', () => {
       ],
       endings: [],
     })
-    expect(row).toMatchObject({
-      song: 'again',
-      artist: 'SID, Yui',
-      artistImageUrl: '/media/staff/5287/poster/small',
-    })
+    expect(row).toMatchObject({ song: 'again', artist: 'SID, Yui' })
   })
 
   it('carries the store links and the audio preview', () => {
