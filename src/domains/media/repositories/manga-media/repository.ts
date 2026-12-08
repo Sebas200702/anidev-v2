@@ -6,7 +6,7 @@ import { db } from '@db/client'
 import { mangaMedia } from '@db/schemas/manga-media'
 import { dbError } from '@shared/errors/db-errors'
 import type { MediaAsset } from '@media/types/media-types'
-import { asc, eq } from 'drizzle-orm'
+import { and, asc, eq } from 'drizzle-orm'
 
 /**
  * Reads media assets linked to printed-media (manga) records.
@@ -55,9 +55,13 @@ export const mangaMediaRepository = {
       return await db
         .select()
         .from(mangaMedia)
-        .where(eq(mangaMedia.mangaId, mangaId))
+        .where(
+          and(
+            eq(mangaMedia.mangaId, mangaId),
+            eq(mangaMedia.mediaType, mediaType)
+          )
+        )
         .orderBy(asc(mangaMedia.priority), asc(mangaMedia.id))
-        .then((rows) => rows.filter((row) => row.mediaType === mediaType))
     } catch (error) {
       throw dbError('[GET_MANGA_MEDIA_BY_TYPE]', { mangaId, mediaType }, error)
     }

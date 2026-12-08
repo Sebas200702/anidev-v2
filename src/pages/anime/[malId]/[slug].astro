@@ -1,43 +1,33 @@
 ---
-import { animeService } from '@anime/services/anime'
-import { InfraError } from '@shared/errors/app-error'
 import AnimeDetails from '@anime/components/anime-details/anime-details.astro'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import Base from '@layouts/base-layout.astro'
+import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
 
-const { malId } = Astro.params
+const resolution = await resolveAnimePage({
+  malId: Astro.params.malId,
+  slug: Astro.params.slug,
+})
 
-if (!malId || isNaN(Number(malId))) {
-  return Astro.redirect('/404')
+if (resolution.kind === 'not-found') {
+  return Astro.rewrite('/404')
 }
-
-let degraded = false
-let animeDetails = null
-
-try {
-  const result = await animeService.getAnimeDetails(Number(malId))
-  animeDetails = result.value
-} catch (error) {
-  if (error instanceof InfraError) {
-    degraded = true
-    Astro.response.status = 503
-  } else {
-    return Astro.redirect('/404')
-  }
+if (resolution.kind === 'redirect') {
+  return Astro.redirect(resolution.location, 301)
 }
-
-if (!degraded && !animeDetails) {
-  return Astro.redirect('/404')
+if (resolution.kind === 'degraded') {
+  Astro.response.status = 503
 }
 ---
 
 {
-  degraded ? (
+  resolution.kind === 'degraded' ? (
     <Base
       title="Service unavailable - AniDev"
       description="AniDev is temporarily unavailable. Please retry shortly."
       imageUrl=""
       url={Astro.url.pathname}
+      noIndex
     >
       <ServiceUnavailable
         title="We could not load this anime right now"
@@ -45,14 +35,14 @@ if (!degraded && !animeDetails) {
         retryHref={Astro.url.pathname}
       />
     </Base>
-  ) : animeDetails ? (
+  ) : (
     <Base
-      title={`${animeDetails.title} - AniDev`}
-      description={animeDetails.synopsis}
-      imageUrl={animeDetails.imageUrl}
-      url={animeDetails.url}
+      title={`${resolution.anime.title} - AniDev`}
+      description={resolution.anime.synopsis}
+      imageUrl={resolution.anime.imageUrl}
+      url={resolution.anime.url}
     >
-      <AnimeDetails animeDetails={animeDetails} />
+      <AnimeDetails animeDetails={resolution.anime} />
     </Base>
-  ) : null
+  )
 }

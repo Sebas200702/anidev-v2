@@ -53,7 +53,7 @@ const imageHeight = height ?? (isBanner ? 1080 : undefined)
         alt={alt}
         aria-hidden="true"
         decoding="async"
-        fetch-priority="low"
+        fetchpriority="low"
         loading="eager"
       />
     )
@@ -68,7 +68,7 @@ const imageHeight = height ?? (isBanner ? 1080 : undefined)
     width={imageWidth}
     height={imageHeight}
     loading={isBanner ? 'eager' : 'lazy'}
-    fetch-priority={isBanner ? 'high' : 'low'}
+    fetchpriority={isBanner ? 'high' : 'low'}
     decoding="async"
     onload="var p = this.previousElementSibling; if (p && p.classList.contains('js-placeholder')) p.classList.add('opacity-0');"
   />

@@ -39,7 +39,7 @@ const slug = params.get('component')
 const entry = slug ? entries.find((item) => item.slug === slug) : undefined
 
 if (slug && !entry) {
-  return Astro.redirect('/404')
+  return Astro.rewrite('/404')
 }
 
 const recordIdParam = Number(params.getAll('id').at(-1))

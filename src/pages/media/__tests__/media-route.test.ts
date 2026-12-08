@@ -139,10 +139,32 @@ describe('GET /media/[...path]', () => {
 
     expect(response.status).toBe(200)
     expect(response.headers.get('Content-Type')).toBe('image/webp')
+    expect(response.headers.get('Cache-Control')).toBe(
+      'public, max-age=31536000, immutable'
+    )
     expect(mediaServiceMock.optimizeMedia).toHaveBeenCalledWith(
       expect.objectContaining({ entityId: 5114 }),
       expect.any(Object)
     )
+  })
+
+  it('serves placeholders with a short, non-immutable Cache-Control', async () => {
+    mediaServiceMock.parsePath.mockReturnValue({
+      entityType: 'anime',
+      entityId: 1,
+      mediaType: 'poster',
+      mediaSize: 'large',
+    })
+    mediaServiceMock.optimizeMedia.mockResolvedValue({
+      buffer: new Uint8Array([1]),
+      mimeType: 'image/webp',
+      isPlaceholder: true,
+    })
+
+    const response = await GET(createContext('anime/1/poster/large'))
+
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=300')
+    expect(response.headers.get('Cache-Control')).not.toContain('immutable')
   })
 
   it('serves episode thumbnails through the image pipeline, not the stream proxy', async () => {

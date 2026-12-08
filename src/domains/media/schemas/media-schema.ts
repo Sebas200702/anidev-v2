@@ -4,6 +4,7 @@
  * params and optional image transform query parameters.
  */
 import { z } from 'zod'
+import { MEDIA_LABEL_MAX_LENGTH } from '@media/constants'
 
 /**
  * Validates an image URL served by the media proxy: either an absolute URL
@@ -68,8 +69,8 @@ export const mediaRequestSchema = z.object({
           'youtube',
         ])
         .optional(),
-      version: z.string().optional(),
-      resolution: z.string().optional(),
+      version: z.string().max(MEDIA_LABEL_MAX_LENGTH).optional(),
+      resolution: z.string().max(MEDIA_LABEL_MAX_LENGTH).optional(),
     })
     .optional()
     .default({}),

@@ -37,7 +37,8 @@ const {
 <button
   id={id}
   type={type}
-  disabled={disabled}
+  disabled={disabled || isLoading}
+  aria-busy={isLoading ? 'true' : undefined}
   title={ariaLabel}
   aria-label={ariaLabel}
   class:list={[

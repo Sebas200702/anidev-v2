@@ -4,7 +4,7 @@
  * @module shared/components/toolbar/script
  * @remarks
  * Vanilla replacement for the former React island: toggles the action stack,
- * closes on outside press, and scrolls the shell container to top. No
+ * closes on outside press or `Escape`, and scrolls the shell container to top. No
  * framework ships for this — markup renders server-side in
  * `toolbar.astro`.
  */
@@ -78,6 +78,13 @@ export const initToolbar = (): ToolbarControls | undefined => {
     }
   }
 
+  const onKeydown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || !open) return
+    open = false
+    render()
+    toggle.focus()
+  }
+
   const onTop = () => {
     const app = document.getElementById('app')
     const target = app ?? globalThis
@@ -89,6 +96,7 @@ export const initToolbar = (): ToolbarControls | undefined => {
 
   toggle.addEventListener('click', onToggle)
   document.addEventListener('mousedown', onOutside)
+  document.addEventListener('keydown', onKeydown)
   top.addEventListener('click', onTop)
   render()
 
@@ -96,6 +104,7 @@ export const initToolbar = (): ToolbarControls | undefined => {
     destroy: () => {
       toggle.removeEventListener('click', onToggle)
       document.removeEventListener('mousedown', onOutside)
+      document.removeEventListener('keydown', onKeydown)
       top.removeEventListener('click', onTop)
     },
   }

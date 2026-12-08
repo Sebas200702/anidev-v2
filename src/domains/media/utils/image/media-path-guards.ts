@@ -3,12 +3,16 @@
  *
  * @module domains/media/utils/image/media-path-guards
  * @remarks Validates entity, media-type, and size segments against
- * {@link mediaServiceConfig}. For `episode` and `music` entities the media type is free-text.
+ * {@link mediaServiceConfig}. `episode` media types are free-text; `music` accepts only
+ * {@link MUSIC_MEDIA_TYPES}.
  * @see {@link parseMediaPath}
  */
 
 import { mediaServiceConfig } from '@media/config'
-import { STREAMED_ENTITY_IMAGE_TYPES } from '@media/constants'
+import {
+  MUSIC_MEDIA_TYPES,
+  STREAMED_ENTITY_IMAGE_TYPES,
+} from '@media/constants'
 import type {
   MediaEntity,
   MediaSize,
@@ -55,8 +59,8 @@ export const isSupportedMediaSize = (size: string): size is MediaSize => {
 /**
  * Determines if a media type string is acceptable for the given entity.
  *
- * @remarks For `episode` and `music` entities the media type is free-text, so any
- * non-empty string is accepted. For all other entities it must be in
+ * @remarks `episode` media types are free-text (any non-empty string); `music` must be in
+ * {@link MUSIC_MEDIA_TYPES}. For all other entities it must be in
  * {@link mediaServiceConfig.supportedMediaTypes}.
  * @internal
  */
@@ -65,7 +69,8 @@ export const isValidMediaType = (
   entity: string
 ): type is string => {
   if (!type) return false
-  if (entity === 'episode' || entity === 'music') return true
+  if (entity === 'music') return MUSIC_MEDIA_TYPES.has(type)
+  if (entity === 'episode') return true
   return isSupportedMediaType(type)
 }
 

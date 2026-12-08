@@ -1,0 +1,47 @@
+---
+/**
+ * Not-found page — rendered for unmatched routes and via `Astro.rewrite('/404')`.
+ *
+ * @module pages/404
+ * @remarks
+ * Container route with no data reads. It sets the `404` status itself so a
+ * rewrite from a page (invalid or unknown anime id) answers with a real
+ * `404` instead of a redirect chain, and stays `noindex`.
+ */
+import { config } from '@config/index'
+import Base from '@layouts/base-layout.astro'
+
+Astro.response.status = 404
+
+const metadata = {
+  title: 'Page not found - AniDev',
+  description: 'The page you are looking for does not exist.',
+  imageUrl: config.baseImage,
+  url: Astro.url.pathname,
+}
+---
+
+<Base {...metadata} noIndex>
+  <section
+    class="grid min-h-[60dvh] place-items-center px-6 py-24"
+    aria-labelledby="not-found-title"
+  >
+    <div class="flex flex-col items-center gap-6 text-center">
+      <p class="text-4xl font-bold text-brand-500 md:text-5xl" aria-hidden="true">
+        404
+      </p>
+      <h1
+        id="not-found-title"
+        class="max-w-[24ch] text-balance text-2xl font-bold text-neutral-50 md:text-3xl"
+      >
+        This page does not exist
+      </h1>
+      <p
+        class="max-w-[42ch] text-pretty text-base leading-relaxed text-neutral-300"
+      >
+        The link may be broken or the anime may have been removed.
+      </p>
+      <a href="/" class="button-primary">Back to home</a>
+    </div>
+  </section>
+</Base>
