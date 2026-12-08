@@ -31,8 +31,13 @@ import {
 } from '@components/showcase'
 import type { ShowcaseProps } from '@components/showcase'
 import Base from '@layouts/base-layout.astro'
+import { userShowcaseEntries } from '@user/showcase'
 
-const entries = [...sharedShowcaseEntries, ...animeShowcaseEntries]
+const entries = [
+  ...sharedShowcaseEntries,
+  ...animeShowcaseEntries,
+  ...userShowcaseEntries,
+]
 
 const params = Astro.url.searchParams
 const slug = params.get('component')
