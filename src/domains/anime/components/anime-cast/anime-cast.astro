@@ -4,10 +4,11 @@
  *
  * @module domains/anime/components/anime-cast
  * @remarks
- * Card grid: character portrait, name and role on the left, the Japanese
- * voice actor right-aligned. Overview passes `limit` + `viewAllHref` (a
- * summary linking to the Characters tab); the tab omits `limit` and shows
- * every character, three columns from `xl`.
+ * Poster grid ({@link CastCard}): each character's portrait with their
+ * voice actor pinned to a corner. Overview passes `limit`
+ * + `viewAllHref` (a Japanese-only summary linking to the Characters tab);
+ * the tab omits `limit`, shows every character, and adds a dub-language
+ * picker (`script.ts`) that swaps every card's voice actor.
  *
  * @example
  * ```astro
@@ -15,12 +16,12 @@
  *   viewAllHref="/anime/1/cowboy-bebop/characters" />
  * ```
  */
-import { formatPersonName } from '@anime/utils/person-name'
 import { summarizeItems } from '@anime/utils/anime-detail-tab'
 import { DetailSection } from '@anime/components/detail-section'
-import { PersonAvatar } from '@anime/components/person-avatar'
 import type { AnimeCharacter } from '@anime/types'
-import { pickJapaneseVoiceActor } from './helpers'
+import CastCard from './cast-card.astro'
+import { JAPANESE_LANGUAGE_ID } from './constants'
+import { getCastLanguages } from './helpers'
 
 interface Props {
   characters: AnimeCharacter[]
@@ -33,7 +34,24 @@ interface Props {
 const { characters, limit, viewAllHref } = Astro.props as Props
 const { shown, total, hasMore } = summarizeItems(characters, limit)
 const isFull = limit === undefined
+const allLanguages = getCastLanguages(characters)
+const languages = isFull
+  ? allLanguages
+  : allLanguages.filter(({ id }) => id === JAPANESE_LANGUAGE_ID)
+const active = languages[0]?.id ?? JAPANESE_LANGUAGE_ID
+const chipClass =
+  'font-label border-border-strong text-on-surface-muted hover:text-on-surface aria-pressed:bg-editorial-accent aria-pressed:text-on-surface aria-pressed:border-editorial-accent rounded-editorial focus-visible:outline-focus min-h-11 cursor-pointer border-2 px-4 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2'
 ---
+
+<script>
+  import { initCastLanguages } from './script'
+
+  let dispose = initCastLanguages()
+  document.addEventListener('astro:page-load', () => {
+    dispose()
+    dispose = initCastLanguages()
+  })
+</script>
 
 <DetailSection
   id="characters"
@@ -42,34 +60,35 @@ const isFull = limit === undefined
   viewAllLabel={`View all ${total}`}
 >
   {isFull && <p slot="meta" class="plate-label">{total} characters</p>}
-  <ul
-    class:list={[
-      'grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2',
-      isFull && 'xl:grid-cols-3',
-    ]}
-  >
+  <div data-cast class="flex flex-col gap-5">
     {
-      shown.map(({ name, role, imageUrl, voiceActors }) => {
-        const actor = pickJapaneseVoiceActor(voiceActors)
-        const characterName = name ? formatPersonName(name) : 'Unknown character'
-        return (
-          <li class="border-border bg-surface-raised flex items-center gap-3 rounded-lg border p-3">
-            <PersonAvatar name={characterName} imageUrl={imageUrl} />
-            <div class="flex min-w-0 flex-1 flex-col gap-1">
-              <p class="font-heading text-on-surface truncate text-sm font-bold">
-                {characterName}
-              </p>
-              {role && <p class="plate-label">{role}</p>}
-            </div>
-            {actor && (
-              <div class="flex min-w-0 flex-1 flex-col items-end gap-1 text-right">
-                <p class="text-on-surface truncate text-sm">{formatPersonName(actor.name)}</p>
-                <p class="plate-label">Japanese</p>
-              </div>
-            )}
-          </li>
-        )
-      })
+      isFull && languages.length > 1 && (
+        <div role="group" aria-label="Voice language" class="flex flex-wrap gap-2">
+          {languages.map(({ id, label, count }) => (
+            <button
+              type="button"
+              data-cast-language={id}
+              aria-pressed={id === active ? 'true' : 'false'}
+              class={chipClass}
+            >
+              {label}
+              <span class="text-on-surface-subtle ml-1 font-normal">{count}</span>
+            </button>
+          ))}
+        </div>
+      )
     }
-  </ul>
+    <ul
+      class:list={[
+        'grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4',
+        isFull && '2xl:grid-cols-5',
+      ]}
+    >
+      {
+        shown.map((character) => (
+          <CastCard character={character} languages={languages} active={active} />
+        ))
+      }
+    </ul>
+  </div>
 </DetailSection>

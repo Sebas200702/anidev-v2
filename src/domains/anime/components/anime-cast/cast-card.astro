@@ -1,0 +1,85 @@
+---
+/**
+ * CastCard — a character poster with their voice actor pinned to a corner.
+ *
+ * @module domains/anime/components/anime-cast/cast-card
+ * @remarks
+ * One raised plate: the 3:4 character poster (role and name over a bottom
+ * fade) on top, a footer with the voice actor's language and name below,
+ * and their round portrait bridging the two at the right. One voice block per dub language in `languages`
+ * (`data-cast-voice`); only `active` is visible and the language picker
+ * (`script.ts`) flips the rest. A missing voice shows "Unknown" and a
+ * silhouette placeholder.
+ */
+import { formatPersonName } from '@anime/utils/person-name'
+import type { AnimeCharacter } from '@anime/types'
+import CastPortrait from './cast-portrait.astro'
+import { pickVoiceActor } from './helpers'
+import type { CastLanguage } from './types'
+
+interface Props {
+  character: AnimeCharacter
+  languages: CastLanguage[]
+  /** Language id visible on first render. */
+  active: string
+}
+
+const { character, languages, active } = Astro.props as Props
+const { name, role, imageUrl, voiceActors } = character
+const characterName = name ? formatPersonName(name) : 'Unknown character'
+const voices = languages.map((language) => {
+  const actor = pickVoiceActor(voiceActors, language.id)
+  return { ...language, actor, actorName: actor && formatPersonName(actor.name) }
+})
+---
+
+<li
+  class="group/cast border-border bg-surface-raised hover:border-border-strong flex min-w-0 flex-col rounded-lg border transition-colors duration-200"
+>
+  <div
+    class="relative aspect-3/4 overflow-hidden rounded-t-[calc(var(--radius-lg)-1px)]"
+  >
+    <CastPortrait imageUrl={imageUrl} width={240} height={320} />
+    <div
+      aria-hidden="true"
+      class="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-black via-black/75 via-35% to-transparent"
+    >
+    </div>
+    <div class="absolute right-16 bottom-3 left-3 flex flex-col gap-1.5">
+      {
+        role && (
+          <p class="font-label bg-editorial-accent self-start rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-neutral-50 uppercase">
+            {role}
+          </p>
+        )
+      }
+      <p class="font-heading line-clamp-2 text-sm font-bold text-white md:text-base">
+        {characterName}
+      </p>
+    </div>
+  </div>
+  {
+    voices.map(({ id, label, actor, actorName }) => (
+      <div
+        data-cast-voice={id}
+        hidden={id !== active}
+        class="relative flex items-start gap-3 px-3 pb-3"
+      >
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5 pt-2.5">
+          <p class="plate-label">{label}</p>
+          <p
+            class:list={[
+              'line-clamp-2 text-sm',
+              actor ? 'text-on-surface' : 'text-on-surface-muted',
+            ]}
+          >
+            {actorName ?? 'Unknown'}
+          </p>
+        </div>
+        <span class="border-editorial-accent ring-surface-raised relative -mt-7 size-14 shrink-0 overflow-hidden rounded-full border-[3px] ring-[3px]">
+          <CastPortrait imageUrl={actor?.imageUrl} width={56} height={56} />
+        </span>
+      </div>
+    ))
+  }
+</li>

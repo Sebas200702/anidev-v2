@@ -1,0 +1,45 @@
+---
+/**
+ * CastPortrait — an image of the cast card, or a placeholder without one.
+ *
+ * @module domains/anime/components/anime-cast/cast-portrait
+ * @remarks
+ * Fills its positioned parent (the parent owns size and shape). Without an
+ * image it draws a person silhouette on a hatched plate, so a missing
+ * character or voice actor still reads as "someone unknown". Zooms slightly
+ * when its card is hovered (`group/cast`); reduced motion keeps it still.
+ */
+import Picture from '@components/picture/picture.astro'
+import { IconUser } from '@tabler/icons-react'
+
+interface Props {
+  imageUrl: string | null | undefined
+  /** Rendered pixel size, for the image request. */
+  width: number
+  height: number
+}
+
+const { imageUrl, width, height } = Astro.props as Props
+---
+
+{
+  imageUrl ? (
+    <span class="absolute inset-0 transition-transform duration-500 ease-out group-hover/cast:scale-105 motion-reduce:transition-none">
+      <Picture
+        imageUrl={imageUrl}
+        smallImageUrl={imageUrl}
+        imageStyles="size-full object-cover object-top"
+        width={width}
+        height={height}
+        alt=""
+      />
+    </span>
+  ) : (
+    <span
+      aria-hidden="true"
+      class="bg-surface absolute inset-0 grid place-items-center bg-[repeating-linear-gradient(-45deg,var(--color-surface)_0_6px,var(--color-surface-raised)_6px_12px)]"
+    >
+      <IconUser className="text-on-surface-subtle size-1/2" strokeWidth={1.5} />
+    </span>
+  )
+}

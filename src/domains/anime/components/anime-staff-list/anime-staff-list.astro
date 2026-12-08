@@ -42,16 +42,16 @@ const isFull = limit === undefined
   {isFull && <p slot="meta" class="plate-label">{total} people</p>}
   <ul
     class:list={[
-      'grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-4 md:grid-cols-2',
+      'grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-5 md:grid-cols-2',
       isFull && 'xl:grid-cols-3',
     ]}
   >
     {
       shown.map(({ person, positions }) => (
-        <li class="flex min-w-0 items-center gap-3">
+        <li class="flex min-w-0 items-center gap-4">
           <PersonAvatar name={formatPersonName(person.name)} imageUrl={person.imageUrl} />
           <div class="flex min-w-0 flex-col gap-1">
-            <p class="font-heading text-on-surface truncate text-sm font-bold">
+            <p class="font-heading text-on-surface truncate text-sm font-bold md:text-base">
               {formatPersonName(person.name)}
             </p>
             <p class="text-on-surface-muted text-sm">{positions.join(', ')}</p>

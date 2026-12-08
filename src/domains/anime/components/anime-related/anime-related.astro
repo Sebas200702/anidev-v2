@@ -21,6 +21,7 @@ import AnimeCard from '@anime/components/anime-card/anime-card.astro'
 import { summarizeItems } from '@anime/utils/anime-detail-tab'
 import { DetailSection } from '@anime/components/detail-section'
 import type { AnimeRelatedCard } from '@anime/types'
+import { getRelatedGridColumns } from './helpers'
 
 interface Props {
   related: AnimeRelatedCard[]
@@ -45,14 +46,12 @@ const isFull = limit === undefined
   <ul
     class:list={[
       '-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:gap-y-8 sm:overflow-visible sm:px-0 sm:pb-0',
-      isFull
-        ? 'sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]'
-        : 'sm:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))]',
+      getRelatedGridColumns(shown.length, isFull),
     ]}
   >
     {
       shown.map(({ relation, anime }) => (
-        <li class="flex w-56 shrink-0 snap-start flex-col gap-2 sm:w-auto sm:min-w-0">
+        <li class="flex w-56 shrink-0 snap-start flex-col gap-2 sm:w-auto sm:min-w-0 sm:[&>.anime-card]:max-w-none">
           <span class="plate-label text-editorial-ink">{relation}</span>
           <AnimeCard anime={anime} />
         </li>
