@@ -148,4 +148,47 @@ describe('mapAnimeToFullDetails', () => {
       { id: 'naruto', source: 'animeThemes' },
     ])
   })
+
+  it('exposes aired dates, duration, source and rank', () => {
+    const result = mapAnimeToFullDetails(
+      baseInput({
+        anime: anime({
+          airedFrom: new Date('1998-04-03T00:00:00.000Z'),
+          airedTo: new Date('1999-04-24T00:00:00.000Z'),
+          duration: '24 min per ep',
+          source: 'Original',
+          rank: 46,
+        }),
+      })
+    )
+    expect(result).toMatchObject({
+      airedFrom: '1998-04-03T00:00:00.000Z',
+      airedTo: '1999-04-24T00:00:00.000Z',
+      duration: '24 min per ep',
+      source: 'Original',
+      rank: 46,
+    })
+  })
+
+  it('defaults missing coverage fields to null', () => {
+    const result = mapAnimeToFullDetails(baseInput())
+    expect(result).toMatchObject({
+      airedFrom: null,
+      airedTo: null,
+      duration: null,
+      source: null,
+      rank: null,
+    })
+  })
+
+  it('keeps the producer malId', () => {
+    const result = mapAnimeToFullDetails(
+      baseInput({
+        producers: [{ name: 'Sunrise', role: 'studio', malId: 14 }],
+      })
+    )
+    expect(result.producers).toEqual([
+      { name: 'Sunrise', role: 'studio', malId: 14 },
+    ])
+  })
 })
