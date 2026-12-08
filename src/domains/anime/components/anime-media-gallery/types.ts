@@ -5,13 +5,23 @@
  */
 import type { AnimeMediaItem } from '@anime/types'
 
-/** Gallery filter id; also the `data-media-kind` a tile is matched against. */
-export type GalleryFilterId = 'all' | 'videos' | 'images'
+/** Gallery category of an asset; also the `data-media-kind` of its tile. */
+export type MediaCategory =
+  | 'posters'
+  | 'backgrounds'
+  | 'banners'
+  | 'art'
+  | 'videos'
+
+/** Gallery filter id: every category, plus `all`. */
+export type GalleryFilterId = 'all' | MediaCategory
 
 /** One filter chip. */
 export interface GalleryFilter {
   id: GalleryFilterId
   label: string
+  /** Tiles the chip matches. */
+  count: number
 }
 
 /**

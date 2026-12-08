@@ -7,15 +7,17 @@
  * Bento grid (2 → 4 columns, fixed row height, `grid-flow-dense`): the
  * featured item is 2×2, posters tall, banners/videos wide — shapes come from
  * {@link buildBentoTiles}. Image tiles open the shared image viewer; videos
- * open the trailer externally. Filter chips (All / Videos / Images) only
- * appear for kinds that have visible items; with JS off every tile shows.
+ * open the trailer externally. Filter chips (All, Posters, Backgrounds,
+ * Banners, Art & logos, Videos) only appear for types that have items.
  * `limit` trims the grid (Overview summary) and `viewAllHref` links to the
- * full gallery.
+ * full gallery. Without `limit` every tile is rendered but revealed in pages
+ * of {@link MEDIA_PAGE_SIZE} (hidden tiles fetch no image) behind a
+ * "Show more" button.
  *
  * @example
  * ```astro
  * <AnimeMediaGallery media={media} title={details.title}
- *   backdropUrl={details.bannerImageUrl} limit={7} viewAllHref="./media" />
+ *   backdropUrl={details.bannerImageUrl} limit={9} viewAllHref="./media" />
  * ```
  */
 import ImageViewer from '@components/image-viewer/image-viewer.astro'
@@ -24,7 +26,8 @@ import type { AnimeMediaItem } from '@anime/types'
 import { buildBentoTiles } from './bento'
 import { getGalleryFilters } from './helpers'
 import MediaTile from './media-tile.astro'
-import { VIEWER_GROUP } from './constants'
+import { MEDIA_PAGE_SIZE, VIEWER_GROUP } from './constants'
+import { assignPages } from './pages'
 
 interface Props {
   media: AnimeMediaItem[]
@@ -41,6 +44,13 @@ interface Props {
 const { media, title, backdropUrl, limit, viewAllHref } = Astro.props as Props
 const tiles = buildBentoTiles(media, limit)
 const filters = getGalleryFilters(tiles.map(({ item }) => item))
+const pages = limit
+  ? tiles.map(() => 1)
+  : assignPages(
+      tiles.map(({ shape }) => shape),
+      MEDIA_PAGE_SIZE
+    )
+const hiddenCount = pages.filter((page) => page > 1).length
 ---
 
 <script>
@@ -53,13 +63,13 @@ const filters = getGalleryFilters(tiles.map(({ item }) => item))
   })
 </script>
 
-<div data-media-gallery>
+<div data-media-gallery data-page-size={MEDIA_PAGE_SIZE}>
   <DetailSection id="media" title="Media gallery">
     <div slot="meta" class="flex flex-wrap items-center gap-2">
       {
         filters.length > 1 && (
-          <div role="group" aria-label="Filter media" class="flex gap-2">
-            {filters.map(({ id, label }) => (
+          <div role="group" aria-label="Filter media" class="flex flex-wrap gap-2">
+            {filters.map(({ id, label, count }) => (
               <button
                 type="button"
                 data-media-filter={id}
@@ -67,6 +77,9 @@ const filters = getGalleryFilters(tiles.map(({ item }) => item))
                 class="font-label border-border-strong text-on-surface-muted hover:text-on-surface aria-pressed:bg-editorial-accent aria-pressed:text-on-surface aria-pressed:border-editorial-accent rounded-editorial focus-visible:outline-focus min-h-11 cursor-pointer border-2 px-4 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 {label}
+                <span class="text-on-surface-subtle ml-1 font-normal">
+                  {count}
+                </span>
               </button>
             ))}
           </div>
@@ -87,16 +100,25 @@ const filters = getGalleryFilters(tiles.map(({ item }) => item))
       class="grid auto-rows-[7.5rem] grid-flow-dense grid-cols-2 gap-3 md:auto-rows-[8.5rem] md:grid-cols-4 2xl:auto-rows-[10rem]"
     >
       {
-        tiles.map(({ item, shape }) => (
+        tiles.map(({ item, shape }, index) => (
           <MediaTile
             item={item}
             shape={shape}
             title={title}
             backdropUrl={backdropUrl}
+            page={pages[index]}
           />
         ))
       }
     </ul>
+    <button
+      type="button"
+      data-media-more
+      hidden={hiddenCount === 0}
+      class="button-secondary mx-auto mt-6 flex min-h-11.5"
+    >
+      Show more <span data-media-remaining>({hiddenCount})</span>
+    </button>
   </DetailSection>
   <ImageViewer group={VIEWER_GROUP} />
 </div>

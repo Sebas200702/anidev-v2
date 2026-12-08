@@ -11,8 +11,7 @@
  */
 import type { AnimeMediaItem } from '@anime/types'
 import { isVideoMedia } from './helpers'
-import { GRID_COLUMNS } from './constants'
-import { countGridHoles } from './packing'
+import { hasWholeRows } from './pages'
 import type { BentoTile, TileShape } from './types'
 
 const kindOf = ({ mediaType }: AnimeMediaItem): string =>
@@ -78,20 +77,11 @@ const orderInBands = (tiles: BentoTile[]): BentoTile[] => {
   ]
 }
 
-const hasNoHoles = (tiles: BentoTile[]) =>
-  GRID_COLUMNS.every(
-    (columns) =>
-      countGridHoles(
-        tiles.map(({ shape }) => shape),
-        columns
-      ) === 0
-  )
-
 /** Longest prefix of at most `limit` tiles that leaves no grid holes. */
 const trimToWholeRows = (tiles: BentoTile[], limit: number): BentoTile[] => {
   for (let count = Math.min(limit, tiles.length); count > 0; count -= 1) {
     const prefix = tiles.slice(0, count)
-    if (hasNoHoles(prefix)) return prefix
+    if (hasWholeRows(prefix.map(({ shape }) => shape))) return prefix
   }
   return tiles.slice(0, limit)
 }
