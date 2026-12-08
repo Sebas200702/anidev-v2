@@ -30,7 +30,7 @@ Branch: `feat/anime-detail-page` · Delivery: ask-on-risk · Runner: Vitest (`bu
 - [x] T5 — S7 — bento aspect-aware shapes + interleave + whole-row trimming · route: inline · commit: 29ce369
 - [x] T6 — S8 — capture-phase click (done), back/forward without router swap · route: inline · commit: 05d5219
 - [x] T7 — S9 — rate-limit only cache misses (Risk: item 2 security guard → independent verifier) · route: delegated writer D · commit: 0862325
-- [x] T8 — S10 — full media list, type chips, paged reveal, contained art · route: inline · commit: (see L15)
+- [x] T8 — S10 — full media list, type chips, paged reveal, contained art · route: inline · commit: ba18a89
 - [x] T4 — S1–S4 — parent seam check: full gate + DevTools visual pass (1440, 390) · route: inline · commit: — (verification only)
 
 ## Log
