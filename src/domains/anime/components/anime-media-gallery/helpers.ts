@@ -17,19 +17,6 @@ export const isVideoMedia = ({ mediaType }: AnimeMediaItem): boolean =>
   VIDEO_MEDIA_TYPES.has(mediaType.toLowerCase())
 
 /**
- * Splits the gallery into the featured trailer and the remaining tiles.
- *
- * @param items - Media items in source order
- * @returns The first video as `featured` (if any) and every other item
- */
-export const splitGalleryMedia = (
-  items: AnimeMediaItem[]
-): { featured: AnimeMediaItem | undefined; rest: AnimeMediaItem[] } => {
-  const featured = items.find(isVideoMedia)
-  return { featured, rest: items.filter((item) => item !== featured) }
-}
-
-/**
  * Lists the filter chips worth showing.
  *
  * @param items - Media items
