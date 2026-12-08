@@ -3,6 +3,13 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.20.2](https://github.com/Sebas200702/anidev-v2/compare/v0.20.1...v0.20.2) (2026-12-08)
+
+### Bug Fixes
+
+- **http:** keep repeated query keys and reject malformed JSON bodies ([f9da3b3](https://github.com/Sebas200702/anidev-v2/commit/f9da3b30b07e4d2d45ee67a0b25a7d08ef38fd74))
+- **validation:** coerce query params safely and cap ids at int32 ([70e0ecc](https://github.com/Sebas200702/anidev-v2/commit/70e0ecc37f6e006c5c2a7285129ed071e205049f))
+
 ## [0.20.1](https://github.com/Sebas200702/anidev-v2/compare/v0.20.0...v0.20.1) (2026-12-08)
 
 ### Bug Fixes
