@@ -23,7 +23,7 @@ const malIdParams = z.object({ malId: z.coerce.number().int().positive() })
  * |-------|------------|
  * | `page` / `limit` | 1–10000 / 1–100 (default 20) |
  * | `query` | trimmed, 1–100 chars, matched against every title |
- * | `role` | `studio \| producer \| licensor \| serialization` |
+ * | `role` | `studio \| producer \| licensor \| serialization \| publisher \| imprint` |
  * | `sort` | `works` (default, desc) \| `name` (asc) |
  */
 export const producerListQuerySchema = z.object({
@@ -83,6 +83,9 @@ export const producerDetailsSchema = z.object({
     producer: z.number(),
     licensor: z.number(),
     serialization: z.number(),
+    // Default keeps payloads cached before these roles existed valid.
+    publisher: z.number().default(0),
+    imprint: z.number().default(0),
   }),
 })
 
