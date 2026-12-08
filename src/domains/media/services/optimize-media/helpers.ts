@@ -11,7 +11,7 @@ import type { MediaAsset } from '@media/types/media-types'
  * Tells whether a fetch failure means the upstream asset no longer exists.
  *
  * @param error - Anything thrown by the fetch stage
- * @returns `true` for an {@link InfraError} carrying a 404/410 upstream status
+ * @returns `true` for an {@link InfraError} carrying a 403/404/410 upstream status
  */
 export const isMissingUpstreamMedia = (error: unknown): boolean => {
   if (!(error instanceof InfraError)) return false
@@ -24,7 +24,7 @@ export const isMissingUpstreamMedia = (error: unknown): boolean => {
 /**
  * Fetches the first candidate whose upstream still exists.
  *
- * @remarks A 404/410 moves on to the next candidate; any other failure (an
+ * @remarks A 403/404/410 moves on to the next candidate; any other failure (an
  * outage, a timeout) is rethrown so the route keeps answering 503.
  * @param candidates - Assets in preference order
  * @param fetchBuffer - Fetch stage, injected for the pipeline

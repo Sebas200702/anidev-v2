@@ -122,22 +122,25 @@ describe('optimizeMedia', () => {
     expect(result.isPlaceholder).toBe(true)
   })
 
-  it('skips an upstream that answers 404 and serves the next candidate', async () => {
-    resolveMediaCandidates.mockResolvedValue([
-      { src: 'https://cdn/gone.jpg' },
-      { src: 'https://cdn/alive.jpg' },
-    ])
-    fetchImageBuffer
-      .mockRejectedValueOnce(upstreamError(404))
-      .mockResolvedValueOnce(Buffer.from('bytes'))
-    optimize.mockReturnValue({ buffer: Buffer.from('opt'), mimeType: 'x' })
+  it.each([403, 404, 410])(
+    'skips an upstream that answers %i and serves the next candidate',
+    async (status) => {
+      resolveMediaCandidates.mockResolvedValue([
+        { src: 'https://cdn/gone.jpg' },
+        { src: 'https://cdn/alive.jpg' },
+      ])
+      fetchImageBuffer
+        .mockRejectedValueOnce(upstreamError(status))
+        .mockResolvedValueOnce(Buffer.from('bytes'))
+      optimize.mockReturnValue({ buffer: Buffer.from('opt'), mimeType: 'x' })
 
-    const result = await optimizeMedia(path)
+      const result = await optimizeMedia(path)
 
-    expect(fetchImageBuffer).toHaveBeenLastCalledWith('https://cdn/alive.jpg')
-    expect(shouldCacheSpy).toHaveBeenCalledWith(true)
-    expect(result.isPlaceholder).toBeUndefined()
-  })
+      expect(fetchImageBuffer).toHaveBeenLastCalledWith('https://cdn/alive.jpg')
+      expect(shouldCacheSpy).toHaveBeenCalledWith(true)
+      expect(result.isPlaceholder).toBeUndefined()
+    }
+  )
 
   it('serves the placeholder, uncached, when every upstream is gone', async () => {
     resolveMediaCandidates.mockResolvedValue([{ src: 'https://cdn/gone.jpg' }])

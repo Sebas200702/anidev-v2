@@ -2,7 +2,7 @@
  * @module domains/media/services/optimize-media/service
  * @remarks Resolves and optimizes media for a semantic path with read-through caching.
  * Full pipeline: resolve candidates → fetch the first live one → optimize → cache.
- * An upstream that answers 404/410 falls through to the next candidate, then to
+ * An upstream that answers 403/404/410 falls through to the next candidate, then to
  * the placeholder (never cached).
  */
 import { withCache } from '@lib/cache'
