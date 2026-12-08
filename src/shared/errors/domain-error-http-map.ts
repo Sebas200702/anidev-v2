@@ -37,6 +37,23 @@ const NOT_FOUND_DOMAIN_CODES = new Set<ErrorCode>([
   ErrorCodes.USER_NOT_FOUND,
   ErrorCodes.MEDIA_NOT_FOUND,
   ErrorCodes.STORAGE_NOT_CONFIGURED,
+  ErrorCodes.STREAM_NOT_CONFIGURED,
+  ErrorCodes.STREAM_SOURCE_NOT_FOUND,
+])
+
+/**
+ * Domain error codes that map to **401 Unauthorized**.
+ *
+ * @remarks
+ * Streaming signatures ride in the URL instead of a session, so a missing,
+ * tampered, or expired `/api/stream` signature is an authorization failure
+ * raised as a {@link DomainError}. Any other {@link DomainError} code maps to
+ * **400 Bad Request**.
+ *
+ * @internal
+ */
+const UNAUTHORIZED_DOMAIN_CODES = new Set<ErrorCode>([
+  ErrorCodes.SIGNATURE_INVALID,
 ])
 
 /**
@@ -80,13 +97,14 @@ const RANGE_NOT_SATISFIABLE_DOMAIN_CODES = new Set<ErrorCode>([
 ])
 
 /**
- * Maps {@link DomainError} instances to 404, 409, 413, 415, 416 or 400 responses.
+ * Maps {@link DomainError} instances to 404, 401, 409, 413, 415, 416 or 400 responses.
  *
  * @param error - Business-rule violation from domain logic
- * @returns **404** when `error.code` is in {@link NOT_FOUND_DOMAIN_CODES}; otherwise **400**
+ * @returns **404** when `error.code` is in {@link NOT_FOUND_DOMAIN_CODES};
+ * **401** when it is in {@link UNAUTHORIZED_DOMAIN_CODES}; otherwise **400**
  *
  * @remarks
- * Not-found codes are logged at `warn`; other domain errors at `error`. Neither path reports
+ * Not-found and unauthorized codes are logged at `warn`; other domain errors at `error`. Neither path reports
  * to Sentry here — capture happens once in the top-level mapper.
  *
  * @internal
@@ -96,6 +114,14 @@ export const mapDomainErrorToHttp = (error: DomainError): HttpErrorResponse => {
     logger.warn({ err: toLoggableError(error) }, 'Domain error - not found')
     return {
       status: 404,
+      body: buildAppErrorBody(error),
+    }
+  }
+
+  if (UNAUTHORIZED_DOMAIN_CODES.has(error.code)) {
+    logger.warn({ err: toLoggableError(error) }, 'Domain error - unauthorized')
+    return {
+      status: 401,
       body: buildAppErrorBody(error),
     }
   }

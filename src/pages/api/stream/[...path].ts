@@ -1,0 +1,83 @@
+/**
+ * Signed HLS playback proxy endpoint.
+ *
+ * @module pages/api/stream/[...path]
+ *
+ * **Route:** `GET /api/stream/{sourceId}/{expiry}/{hmac}` — the manifest
+ * request minted by the episode API — plus the rewritten sub-request shape
+ * `GET /api/stream/{sourceId}/{expiry}/{hmac}/{kind}/{sealedBlob}` the
+ * rewritten playlists emit (`kind`: `pl` playlist, `seg` segment/key, `vtt`
+ * subtitle track).
+ *
+ * **Authentication:** Public route with a signed URL. The HMAC over
+ * `sourceId|expiry` (`STREAM_SIGNING_SECRET`, optional all-or-none) authorizes
+ * the `episode_source` lookup; the per-host allow-list is the SSRF boundary.
+ * When the secret is unset the deployment serves `404 STREAM_NOT_CONFIGURED`
+ * instead of crashing.
+ *
+ * The service resolves the row's SEALED token to the upstream URL, fetches it
+ * through the keeply proxy (s1 → s2 serve-time fallback) or directly for
+ * subtitles, rewrites every playlist URI into signed proxy URLs inheriting
+ * this request's expiry/signature, streams segments/keys with Range
+ * passthrough, and normalizes the disguised `.jpeg` subtitles to `text/vtt`.
+ * Headers and resolved upstream URLs stay server-side.
+ *
+ * @see {@link module:domains/streaming/services/streaming} — orchestration
+ * @see {@link module:domains/streaming/schemas/stream-request} — request schema
+ * @see {@link mapErrorToHttp} — error-to-HTTP mapping
+ */
+import { withZodValidation } from '@http/with-validation'
+import { createErrorResponse } from '@shared/http/create-api-response-util'
+import { jsonResponse } from '@shared/http/api-response-serialize-util'
+import { streamRequestSchema } from '../../../domains/streaming/schemas/stream-request'
+import { streamingService } from '../../../domains/streaming/services/streaming'
+import type { APIRoute } from 'astro'
+
+/**
+ * Proxies one signed streaming request for the player.
+ *
+ * @remarks
+ * **Request**
+ *
+ * | Source | Field | Type | Required | Description |
+ * |--------|-------|------|----------|-------------|
+ * | Params | `path` | `string` | Yes | Catch-all segments (see shapes above) |
+ * | Header | `Range` | `string` | No | Forwarded upstream for byte-range serving |
+ *
+ * **Success response** — NOT a JSON envelope: a raw media response
+ * (`200`/`206` for streams with `Content-Range`/`Content-Length`,
+ * `application/vnd.apple.mpegurl` for rewritten playlists, `text/vtt` for
+ * subtitle tracks).
+ *
+ * **Error responses** (JSON envelope: `{ data: null, status, error, code, meta }`)
+ *
+ * | Status | Code | When |
+ * |--------|------|------|
+ * | 400 | `VALIDATION_ERROR` | Malformed path shape (bad id/expiry/hmac/kind/blob) or malformed `Range` |
+ * | 400 | `STREAM_SOURCE_INVALID` | A sealed payload did not unseal to an absolute http(s) URL |
+ * | 400 | `STREAM_HOST_NOT_ALLOWED` | Upstream host outside the per-host allow-list (SSRF guard) |
+ * | 401 | `SIGNATURE_INVALID` | HMAC mismatch, foreign source, or expired URL |
+ * | 404 | `STREAM_NOT_CONFIGURED` | `STREAM_SIGNING_SECRET` is not configured |
+ * | 404 | `STREAM_SOURCE_NOT_FOUND` | No `episode_source` row for the signed id |
+ * | 500 | `DB_ERROR` | Database lookup failed |
+ * | 503 | `STREAM_UPSTREAM_ERROR` | Upstream fetch failed after the s1→s2 fallback |
+ *
+ * @example
+ * ```bash
+ * curl -H 'Range: bytes=0-999' \
+ *   "http://localhost:4321/api/stream/42/1700086400/<hmac>/seg/<blob>"
+ * ```
+ */
+export const GET: APIRoute = withZodValidation(streamRequestSchema)(
+  async ({ request, validated }) => {
+    try {
+      return await streamingService.handleStreamRequest(
+        request,
+        validated.params.path
+      )
+    } catch (error) {
+      const { payload, headers } = createErrorResponse(error)
+      return jsonResponse(payload, headers, payload.status)
+    }
+  }
+)

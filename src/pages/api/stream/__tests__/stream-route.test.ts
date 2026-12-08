@@ -1,0 +1,127 @@
+/**
+ * Route tests for `GET /api/stream/[...path]`.
+ *
+ * @module pages/api/stream/__tests__/stream-route
+ * @remarks
+ * Drives the real validation + error-envelope wrappers with a mocked service.
+ * Asserts the route contract: validation errors, the spec'd status mapping for
+ * the streaming codes (404 STREAM_NOT_CONFIGURED, 401 SIGNATURE_INVALID,
+ * 503 STREAM_UPSTREAM_ERROR with Retry-After) and the raw-stream passthrough
+ * for the happy path.
+ */
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('@config/env', () => ({
+  env: {
+    NODE_ENV: 'test',
+    DATABASE_URL: 'postgres://test:test@localhost:5432/test',
+    REDIS_URL: 'redis://localhost:6379',
+    APP_BASE_URL: 'http://localhost:4321',
+    BETTER_AUTH_SECRET: 'test-secret-test-secret-test-secret-test-secret',
+    LOG_LEVEL: 'silent',
+    STREAM_SIGNING_SECRET: 'test-stream-signing-secret-0123456789abcdef',
+    MIRURO_SEAL_KEY: 'a54d389c18527d9fd3e7f0643e27edbe',
+  },
+}))
+
+const { handleStreamRequest } = vi.hoisted(() => ({
+  handleStreamRequest: vi.fn(),
+}))
+vi.mock('../../../../domains/streaming/services/streaming', () => ({
+  streamingService: { handleStreamRequest },
+}))
+
+const { GET: streamRoute } = await import('../[...path]')
+
+type RouteFn = (ctx: unknown) => Promise<Response>
+
+const callRoute = (path = `42/1700086400/${'a'.repeat(64)}`) =>
+  (streamRoute as RouteFn)({
+    request: new Request(`http://localhost:4321/api/stream/${path}`),
+    params: { path },
+  })
+
+beforeEach(() => {
+  vi.clearAllMocks()
+})
+
+describe('GET /api/stream/[...path]', () => {
+  it('returns the raw stream response from the service', async () => {
+    const stream = new Response('segment', { status: 206 })
+    handleStreamRequest.mockResolvedValue(stream)
+
+    const res = await callRoute()
+
+    expect(res.status).toBe(206)
+    expect(handleStreamRequest).toHaveBeenCalledWith(
+      expect.any(Request),
+      `42/1700086400/${'a'.repeat(64)}`
+    )
+  })
+
+  it('returns 400 VALIDATION_ERROR for a malformed path', async () => {
+    const res = await callRoute('')
+    const body = await res.json()
+
+    expect(res.status).toBe(400)
+    expect(body.code).toBe('VALIDATION_ERROR')
+    expect(handleStreamRequest).not.toHaveBeenCalled()
+  })
+
+  it('answers 404 STREAM_NOT_CONFIGURED when streaming is not configured', async () => {
+    const { streamNotConfigured } = await import(
+      '../../../../domains/streaming/errors'
+    )
+    handleStreamRequest.mockRejectedValue(streamNotConfigured())
+
+    const res = await callRoute()
+    const body = await res.json()
+
+    expect(res.status).toBe(404)
+    expect(body.code).toBe('STREAM_NOT_CONFIGURED')
+  })
+
+  it('answers 401 SIGNATURE_INVALID for a bad or expired signature', async () => {
+    const { streamSignatureInvalid } = await import(
+      '../../../../domains/streaming/errors'
+    )
+    handleStreamRequest.mockRejectedValue(
+      streamSignatureInvalid({ sourceId: '42' })
+    )
+
+    const res = await callRoute()
+    const body = await res.json()
+
+    expect(res.status).toBe(401)
+    expect(body.code).toBe('SIGNATURE_INVALID')
+  })
+
+  it('answers 503 STREAM_UPSTREAM_ERROR with Retry-After when the upstream fails', async () => {
+    const { streamUpstreamError } = await import(
+      '../../../../domains/streaming/errors'
+    )
+    handleStreamRequest.mockRejectedValue(streamUpstreamError())
+
+    const res = await callRoute()
+    const body = await res.json()
+
+    expect(res.status).toBe(503)
+    expect(body.code).toBe('STREAM_UPSTREAM_ERROR')
+    expect(res.headers.get('retry-after')).toBe('30')
+  })
+
+  it('answers 400 for the SSRF allow-list guard', async () => {
+    const { streamHostNotAllowed } = await import(
+      '../../../../domains/streaming/errors'
+    )
+    handleStreamRequest.mockRejectedValue(
+      streamHostNotAllowed({ host: 'miruro.tv' })
+    )
+
+    const res = await callRoute()
+    const body = await res.json()
+
+    expect(res.status).toBe(400)
+    expect(body.code).toBe('STREAM_HOST_NOT_ALLOWED')
+  })
+})

@@ -1,0 +1,107 @@
+/**
+ * Streaming domain constants — the miruro playback proxy configuration.
+ *
+ * @module domains/streaming/constants
+ *
+ * **Runbook — upstream rotation (owner decision #5, approved plan L1)**
+ *
+ * The scraper runs a daily canary against miruro (bundle hash, SSR seal key,
+ * identity version — `miruroCanary.ts` in the scraper repo). When upstream
+ * rotates its material, the canary alerts the maintainer BEFORE playback
+ * breaks, and the maintainer updates this deployment:
+ *
+ * 1. Rotated seal key (`PUBLIC_PROXY_OBF_KEY`) → set `MIRURO_SEAL_KEY` in the
+ *    anidev env to the new 32-hex key (no code change; it defaults to the key
+ *    captured from the SSR bundle on 2026-12-08). Deploy + confirm the canary
+ *    passes.
+ * 2. Rotated provider hosts (the CDN behind `echomeadow`, `ultracloud`, …) →
+ *    add the new hostname to {@linkcode UPSTREAM_HOST_HEADERS} below (code
+ *    change + deploy). A host missing from the map is rejected by the SSRF
+ *    allow-list with `400 STREAM_HOST_NOT_ALLOWED`.
+ * 3. keeply proxies (`s1`/`s2.keeply.top`) replaced → update
+ *    {@linkcode PROXY_A_URL}/{@linkcode PROXY_B_URL} below.
+ *
+ * What breaks when nobody acts, and what users see:
+ * - Rotated seal key: every `episode_source.src` token unseals to garbage →
+ *   every stream request answers `400 STREAM_SOURCE_INVALID`; the player
+ *   shows a source error and nothing plays.
+ * - Rotated provider hosts: `400 STREAM_HOST_NOT_ALLOWED` per request.
+ * - Replaced keeply proxies: upstream fetches fail →
+ *   `503 STREAM_UPSTREAM_ERROR` (the player retries and falls back).
+ *
+ * Seal-key values are NOT secrets in the cryptographic sense — miruro serves
+ * the key publicly in its SSR (`PUBLIC_PROXY_OBF_KEY`) — but they stay
+ * server-side here: nothing proxy-related enters `PUBLIC_*` env vars
+ * (ROADMAP.md:177).
+ */
+import type { StreamProxyKind, UpstreamHeaders } from './types/streaming-types'
+
+/** `PUBLIC_PROXY_A` verbatim from the miruro watch SSR bootstrap env. */
+export const PROXY_A_URL = 'https://s1.keeply.top/'
+
+/** `PUBLIC_PROXY_B` verbatim; the serve-time fallback mirror of {@linkcode PROXY_A_URL}. */
+export const PROXY_B_URL = 'https://s2.keeply.top/'
+
+/** Bare hostnames anidev may talk to directly (already proxy-routed URLs). */
+export const PROXY_HOSTNAMES = ['s1.keeply.top', 's2.keeply.top']
+
+/** Proxy kinds accepted in rewritten sub-request paths (zod + parse). */
+export const STREAM_KINDS = ['pl', 'seg', 'vtt'] as const
+
+/**
+ * Bundle suffix map (`tr` at offset 25981 of the unseal chunk), keyed by the
+ * anidev proxy kind vocabulary.
+ */
+export const PROXY_SUFFIXES: Record<StreamProxyKind, string> = {
+  pl: '/pl.m3u8',
+  seg: '/seg.jpg',
+  vtt: '/sub.vtt',
+}
+
+/**
+ * Per-host referer/origin map — doubles as the SSRF allow-list.
+ *
+ * @remarks
+ * A host without an entry is rejected BEFORE any network call
+ * (`400 STREAM_HOST_NOT_ALLOWED`). Values are the referers the live keeply
+ * proxy accepted on 2026-12-08 (`https://strm.cx/`, `https://ultracloud.cc/`);
+ * `https://miruro.tv/` is NEVER sent — the live proxy answers 500 to it and
+ * fetching the source site is out of scope. Rows may override per-request
+ * through the `episode_source.headers` jsonb (see {@linkcode SAFE_ROW_HEADER_NAMES}).
+ */
+export const UPSTREAM_HOST_HEADERS: Record<string, UpstreamHeaders> = {
+  'echomeadow.glowmoon.top': {
+    Referer: 'https://strm.cx/',
+    Origin: 'https://strm.cx/',
+  },
+  's1.keeply.top': { Referer: 'https://strm.cx/' },
+  's2.keeply.top': { Referer: 'https://strm.cx/' },
+  'ultracloud.cc': { Referer: 'https://strm.cx/' },
+}
+
+/**
+ * Header names the row `headers` jsonb may set (case-insensitive): the
+ * provider-supplied per-server headers measured in the SSR `sourcesData`.
+ * Everything else (Cookie, Host, Connection, …) is dropped before merging.
+ */
+export const SAFE_ROW_HEADER_NAMES = [
+  'Referer',
+  'Origin',
+  'User-Agent',
+] as const
+
+/** Default signed-URL lifetime: long enough to cover one full playback. */
+export const STREAM_URL_TTL_SECONDS = 86_400
+
+/** Cap for buffering an upstream manifest for rewriting (playlists are KBs). */
+export const STREAM_MAX_MANIFEST_BYTES = 8 * 1024 * 1024
+
+/** Handshake timeout: aborts the wait for upstream headers, not the body. */
+export const STREAM_UPSTREAM_HANDSHAKE_TIMEOUT_MS = 8000
+
+/** Browser-like UA for CDN compatibility (same string the media proxy sends). */
+export const STREAM_USER_AGENT =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+
+/** Compression negotiation forwarded upstream, mirroring the media proxy. */
+export const STREAM_ACCEPT_ENCODING = 'gzip, deflate, br'

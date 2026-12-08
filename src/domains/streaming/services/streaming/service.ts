@@ -1,0 +1,266 @@
+/**
+ * Streaming orchestration — the route-facing service for `/api/stream`.
+ *
+ * @module domains/streaming/services/streaming/service
+ * @remarks
+ * Per request (route → service → upstream fetch):
+ *
+ * 1. **Configuration gate** — without `STREAM_SIGNING_SECRET` the request
+ *    answers the typed `STREAM_NOT_CONFIGURED` error (owner decision #2:
+ *    optional all-or-none, the deployment never crashes at import).
+ * 2. **Path parse** — the catch-all segments must be the manifest shape
+ *    (`{sourceId}/{expiry}/{hmac}`) or a rewritten sub-request
+ *    (`…/{kind}/{sealedBlob}` with `kind` `pl`/`seg`/`vtt`).
+ * 3. **Signature gate** — HMAC-SHA256 over `sourceId|expiry`, constant-time
+ *    compared, with expiry enforcement; failures are `401 SIGNATURE_INVALID`.
+ * 4. **DB lookup** — the signature authorizes the `episode_source` row by its
+ *    serial `id`; the row must still exist, and its `headers` jsonb overrides
+ *    the per-host defaults. For the manifest request the row's `src` holds the
+ *    SEALED token (opaque string); for rewritten sub-requests the target comes
+ *    from the path blob, sealed by this same proxy. A client-provided URL is
+ *    never fetched — SSRF collapses to the DB row plus the per-host allow-list.
+ * 5. **Unseal + allow-list** — the sealed payload unseals to the absolute
+ *    upstream URL and its host must be in the per-host map before any network
+ *    call.
+ * 6. **Fetch + shape** — HLS rides the keeply proxy (s1 → s2 serve-time
+ *    fallback), subtitles go direct; playlists are rewritten with signed URIs
+ *    inheriting this request's signature, segments/keys stream through with
+ *    Range passthrough, and VTT tracks are normalized to `text/vtt`.
+ *
+ * Headers and resolved upstream URLs stay server-side: error details never
+ * carry them, and no response echoes them (see `errors/index.ts`).
+ */
+import { env } from '@config/env'
+import { ValidationError } from '@shared/errors/app-error'
+import { ErrorCodes } from '@shared/errors/codes'
+import { unseal } from '../../crypto'
+import { STREAM_KINDS } from '../../constants'
+import { assertUpstreamHostAllowed, mergeRowHeaders } from '../../hosts'
+import { classifyStreamKind, rewritePlaylist } from '../../playlist'
+import { episodeSourceRepository } from '../../repositories/episode-source'
+import { verifyStreamSignature } from '../../signing'
+import {
+  streamNotConfigured,
+  streamSourceInvalid,
+  streamSourceNotFound,
+  streamUpstreamError,
+} from '../../errors'
+import type {
+  StreamPathParts,
+  StreamProxyKind,
+} from '../../types/streaming-types'
+import { fetchUpstreamStream } from '../upstream-fetch'
+import { STREAM_MAX_MANIFEST_BYTES } from '../../constants'
+
+const MANIFEST_SEGMENTS = 3
+const SUB_REQUEST_SEGMENTS = 5
+const SOURCE_ID_PATTERN = /^\d+$/
+const EXPIRY_PATTERN = /^\d+$/
+const HMAC_PATTERN = /^[0-9a-f]{64}$/
+const SEALED_BLOB_PATTERN = /^[A-Za-z0-9_-]+$/
+
+/** Playlist MIME types (case-insensitive match on the upstream header). */
+const PLAYLIST_MIME = /mpegurl/i
+
+const invalidPath = () =>
+  new ValidationError(ErrorCodes.VALIDATION_ERROR, 'Invalid stream path')
+
+const mimeTypeOf = (response: Response): string =>
+  response.headers.get('content-type')?.split(';')[0]?.trim() ||
+  'application/octet-stream'
+
+/**
+ * Parses the catch-all path into its typed parts.
+ *
+ * @param path - The `[...path]` param (segment-separated)
+ * @returns The typed parts; `kind`/`blob` are `null` for the manifest shape
+ * @throws {ValidationError} For any shape violation — wrong depth,
+ * non-numeric id/expiry, non-64-hex hmac, unknown kind, or non-base64url blob
+ */
+export const parseStreamPath = (path: string): StreamPathParts => {
+  const parts = path.split('/')
+  const isManifest = parts.length === MANIFEST_SEGMENTS
+  const isSubRequest = parts.length === SUB_REQUEST_SEGMENTS
+  if (!isManifest && !isSubRequest) throw invalidPath()
+
+  const [sourceId = '', expiry = '', hmac = ''] = parts
+  if (
+    !SOURCE_ID_PATTERN.test(sourceId) ||
+    !EXPIRY_PATTERN.test(expiry) ||
+    !HMAC_PATTERN.test(hmac)
+  ) {
+    throw invalidPath()
+  }
+  if (isManifest) {
+    return { sourceId, expiry, hmac, kind: null, blob: null }
+  }
+
+  const [kindText = '', blob = ''] = parts.slice(3)
+  if (
+    !STREAM_KINDS.includes(kindText as StreamProxyKind) ||
+    !SEALED_BLOB_PATTERN.test(blob)
+  ) {
+    throw invalidPath()
+  }
+  return { sourceId, expiry, hmac, kind: kindText as StreamProxyKind, blob }
+}
+
+/**
+ * Unseals the row's sealed token into an absolute http(s) upstream URL.
+ *
+ * @param src - The opaque `episode_source.src` payload
+ * @throws {DomainError} `STREAM_SOURCE_INVALID` for an unsealable token or a
+ * non-http(s) target (client-safe details, no URL echo)
+ */
+const resolveSealedSource = (src: string): string => {
+  let candidate: string
+  try {
+    candidate = unseal(src)
+  } catch {
+    throw streamSourceInvalid({ reason: 'unsealable-source-token' })
+  }
+  let parsed: URL
+  try {
+    parsed = new URL(candidate)
+  } catch {
+    throw streamSourceInvalid({ reason: 'unsealable-source-token' })
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    throw streamSourceInvalid({ reason: 'unsealable-source-token' })
+  }
+  return candidate
+}
+
+/**
+ * Buffers an upstream manifest under the byte budget for rewriting.
+ *
+ * @param response - Upstream playlist response
+ * @throws {InfraError} `STREAM_UPSTREAM_ERROR` when the body is missing or
+ * exceeds {@linkcode STREAM_MAX_MANIFEST_BYTES}
+ */
+const readManifestText = async (response: Response): Promise<string> => {
+  if (!response.body) {
+    throw streamUpstreamError({ reason: 'manifest-without-body' })
+  }
+  const declared = Number(response.headers.get('content-length'))
+  if (Number.isFinite(declared) && declared > STREAM_MAX_MANIFEST_BYTES) {
+    throw streamUpstreamError({ reason: 'manifest-over-budget' })
+  }
+  const chunks: Uint8Array[] = []
+  let seen = 0
+  for await (const chunk of response.body) {
+    seen += chunk.byteLength
+    if (seen > STREAM_MAX_MANIFEST_BYTES) {
+      throw streamUpstreamError({ reason: 'manifest-over-budget' })
+    }
+    chunks.push(chunk)
+  }
+  const total = chunks.reduce((sum, chunk) => sum + chunk.byteLength, 0)
+  const merged = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    merged.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return new TextDecoder().decode(merged)
+}
+
+/**
+ * Shapes the upstream response for the player.
+ *
+ * @remarks Playlists are read (budgeted), rewritten with signed URIs
+ * inheriting the manifest's signature, and served `no-store` (the signed URLs
+ * expire). Subtitle tracks are normalized to `text/vtt` — upstream serves the
+ * WEBVTT payload as `.jpeg`. Everything else streams through with the Range
+ * metadata mirrored from upstream (`206`, `Content-Range`, `Content-Length`).
+ */
+const shapeResponse = async (
+  response: Response,
+  kind: StreamProxyKind,
+  upstreamUrl: string,
+  parts: StreamPathParts
+): Promise<Response> => {
+  const mimeType = mimeTypeOf(response)
+
+  if (PLAYLIST_MIME.test(mimeType)) {
+    const text = await readManifestText(response)
+    const rewritten = rewritePlaylist(text, upstreamUrl, {
+      sourceId: parts.sourceId,
+      expiry: parts.expiry,
+      hmac: parts.hmac,
+    })
+    return new Response(rewritten, {
+      status: response.status,
+      headers: {
+        'Content-Type': 'application/vnd.apple.mpegurl',
+        'Cache-Control': 'no-store',
+      },
+    })
+  }
+
+  if (kind === 'vtt') {
+    return new Response(response.body, {
+      status: response.status,
+      headers: { 'Content-Type': 'text/vtt' },
+    })
+  }
+
+  const contentRange = response.headers.get('content-range')
+  const contentLength = response.headers.get('content-length')
+  return new Response(response.body, {
+    status: response.status,
+    headers: {
+      'Content-Type': mimeType,
+      'Accept-Ranges': 'bytes',
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Disposition': 'inline',
+      ...(contentRange ? { 'Content-Range': contentRange } : {}),
+      ...(contentLength ? { 'Content-Length': contentLength } : {}),
+    },
+  })
+}
+
+/**
+ * Public streaming operations consumed by the API route.
+ */
+export const streamingService = {
+  /**
+   * Handles one `/api/stream` request end to end.
+   *
+   * @param request - Incoming request (the `Range` header is passed through)
+   * @param path - The catch-all path param
+   * @returns The player-facing response (raw stream, rewritten playlist, or
+   * normalized VTT)
+   * @throws {DomainError} `STREAM_NOT_CONFIGURED`, `SIGNATURE_INVALID`,
+   * `STREAM_SOURCE_NOT_FOUND`, `STREAM_SOURCE_INVALID`,
+   * `STREAM_HOST_NOT_ALLOWED`
+   * @throws {InfraError} `STREAM_UPSTREAM_ERROR`, `DB_ERROR`
+   */
+  async handleStreamRequest(request: Request, path: string): Promise<Response> {
+    if (!env.STREAM_SIGNING_SECRET) throw streamNotConfigured()
+
+    const parts = parseStreamPath(path)
+    verifyStreamSignature(parts.sourceId, parts.expiry, parts.hmac)
+
+    const row = await episodeSourceRepository.getEpisodeSourceById(
+      Number(parts.sourceId)
+    )
+    if (!row) throw streamSourceNotFound({ sourceId: parts.sourceId })
+
+    const upstreamUrl = resolveSealedSource(parts.blob ?? row.src)
+    const headers = mergeRowHeaders(
+      assertUpstreamHostAllowed(new URL(upstreamUrl).hostname),
+      row.headers
+    )
+    const kind = parts.kind ?? classifyStreamKind(upstreamUrl)
+
+    const response = await fetchUpstreamStream({
+      url: upstreamUrl,
+      kind,
+      headers,
+      range: request.headers.get('range') ?? undefined,
+    })
+
+    return shapeResponse(response, kind, upstreamUrl, parts)
+  },
+}
