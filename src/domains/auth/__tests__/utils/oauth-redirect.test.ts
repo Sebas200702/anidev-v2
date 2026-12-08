@@ -4,6 +4,8 @@ vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
 
+import { AuthError, InfraError } from '@shared/errors/app-error'
+
 const {
   mapCallbackRedirect,
   providerNotConfigured,
@@ -33,6 +35,32 @@ describe('toRedirect', () => {
   it('falls back when the url is empty (already linked)', async () => {
     const res = await toRedirect(jsonWithCookie({ url: '' }), 'https://app/x')
     expect(res.headers.get('location')).toBe('https://app/x')
+  })
+
+  it('throws an upstream InfraError on a 500 instead of redirecting', async () => {
+    const response = new Response(JSON.stringify({ message: 'boom' }), {
+      status: 500,
+    })
+    await expect(toRedirect(response, 'https://app/x')).rejects.toBeInstanceOf(
+      InfraError
+    )
+  })
+
+  it('throws a mapped auth error on a 400 instead of redirecting', async () => {
+    const response = new Response(
+      JSON.stringify({ code: 'INVALID_TOKEN', message: 'bad' }),
+      { status: 400 }
+    )
+    await expect(toRedirect(response, 'https://app/x')).rejects.toBeInstanceOf(
+      AuthError
+    )
+  })
+
+  it('still throws when the error body is not JSON', async () => {
+    const response = new Response('<html>', { status: 502 })
+    await expect(toRedirect(response, 'https://app/x')).rejects.toBeInstanceOf(
+      InfraError
+    )
   })
 })
 

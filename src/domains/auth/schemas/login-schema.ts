@@ -43,8 +43,8 @@ export const loginSchema = z.object({
   body: z.object({
     /** User email address; validated as RFC-style email string. */
     email: z.email(),
-    /** Plain-text password; minimum 8 characters. */
-    password: z.string().min(8),
+    /** Plain-text password; 8–128 characters (Better Auth's limits). */
+    password: z.string().min(8).max(128),
   }),
 })
 
@@ -74,8 +74,8 @@ export const registerSchema = z.object({
   body: z.object({
     /** Account email address; validated as RFC-style email string. */
     email: z.email(),
-    /** Account password; minimum 8 characters. */
-    password: z.string().min(8),
+    /** Account password; 8–128 characters (Better Auth's limits). */
+    password: z.string().min(8).max(128),
     /** Display name; required, at least one character. */
     name: z.string().min(1),
   }),

@@ -5,7 +5,7 @@
  * @remarks
  * Thrown by {@link userService.getUserProfile} and {@link userService.createUserProfile}
  * / {@link userService.updateUserProfile} when {@link userPolicies.canEditUserProfile}
- * returns `false`. Surfaces as HTTP **400** when thrown as a domain error, but write
+ * returns `false`. Surfaces as HTTP **403** via {@link mapErrorToHttp}; write
  * routes use {@link requireAuthSession} for session presence (401) and the
  * cross-user path mismatch emits a dedicated forbidden response.
  *
@@ -20,8 +20,8 @@ import { ErrorCodes } from '@shared/errors/codes'
  * @remarks
  * - **Code:** `USER_UNAUTHORIZED`
  * - **Details:** `{ userId: string }`
- * - **HTTP:** 400 (DomainError) — callers preferring 401/403 should use
- *   {@link authRequired} / {@link authForbidden} from `@shared/errors/auth-errors`.
+ * - **HTTP:** 403 (AuthError with a forbidden code); use {@link authRequired}
+ *   from `@shared/errors/auth-errors` for a missing session (401).
  *
  * @example
  * ```typescript
