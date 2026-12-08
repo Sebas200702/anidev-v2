@@ -4,13 +4,15 @@
  * @module pages/api/manga/__tests__/manga-routes
  * @remarks
  * Drives the real request-validation + error-handling wrappers with mocked
- * services. The response schemas are replaced with a permissive schema (their
- * strictness is covered by the schema-level tests) so these focus on wiring:
+ * services. The real response schemas validate realistic fixtures, so these cover wiring:
  * query coercion → service call → success envelope, and the 404 for a work
  * that does not exist.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { z } from 'zod'
+import {
+  mangaCardFixture as card,
+  mangaDetailsFixture,
+} from '@manga/__tests__/fixtures/manga-response-fixtures'
 
 vi.mock('@config/env', () => ({
   env: {
@@ -36,30 +38,8 @@ vi.mock('@manga/services/manga-detail', () => ({
   mangaDetailsService: { getMangaDetails: getDetails },
 }))
 
-vi.mock('@manga/schemas/manga-schema', async (orig) => ({
-  ...(await orig<typeof import('@manga/schemas/manga-schema')>()),
-  mangaListResponseSchema: z.any(),
-}))
-vi.mock('@manga/schemas/manga-details-schema', async (orig) => ({
-  ...(await orig<typeof import('@manga/schemas/manga-details-schema')>()),
-  mangaDetailsResponseSchema: z.any(),
-}))
-
 const { GET: listRoute } = await import('../index')
 const { GET: detailRoute } = await import('../[malId]/index')
-
-const card = {
-  malId: 1,
-  title: 'Monster',
-  type: 'manga',
-  year: 1997,
-  status: 'Finished',
-  score: 9,
-  chapters: 162,
-  imageUrl: 'http://localhost:4321/media/manga/1/cover/large',
-  smallImageUrl: 'http://localhost:4321/media/manga/1/cover/small',
-  altImageText: 'Monster',
-}
 
 describe('GET /api/manga', () => {
   beforeEach(() => {
@@ -105,7 +85,7 @@ describe('GET /api/manga/:malId', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     getDetails.mockResolvedValue({
-      value: { ...card, genres: ['Drama'], synopsis: 'Un的作品' },
+      value: mangaDetailsFixture,
       isStale: false,
     })
   })

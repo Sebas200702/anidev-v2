@@ -3,13 +3,17 @@
  *
  * @module pages/api/anime/__tests__/anime-detail-routes
  * @remarks
- * Drives the real request-validation + error-handling wrappers with mocked services. The response
- * schemas are replaced with a permissive schema (their strictness is already covered by the
- * schema-level and list-route tests) so these focus on wiring: param coercion → service call →
+ * Drives the real request-validation + error-handling wrappers with mocked services. The real response
+ * schemas validate realistic fixtures, so these cover wiring: param coercion → service call →
  * success envelope, plus the 400 for a non-numeric `malId`. Follows the repo TDD/unit-test layout.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { z } from 'zod'
+import {
+  animeCharacterFixture,
+  animeDetailsFixture,
+  animeFullFixture,
+  animeStaffFixture,
+} from '@anime/__tests__/fixtures/anime-response-fixtures'
 
 vi.mock('@config/env', () => ({
   env: {
@@ -42,23 +46,6 @@ vi.mock('@anime/services/anime-staff', () => ({
   animeStaffService: { getAnimeStaff: getStaff },
 }))
 
-vi.mock('@anime/schemas/anime-full-schema', async (orig) => ({
-  ...(await orig<typeof import('@anime/schemas/anime-full-schema')>()),
-  animeFullDetailsResponseSchema: z.any(),
-}))
-vi.mock('@anime/schemas/anime-details-schema', async (orig) => ({
-  ...(await orig<typeof import('@anime/schemas/anime-details-schema')>()),
-  animeDetailsResponseSchema: z.any(),
-}))
-vi.mock('@anime/schemas/anime-character-schema', async (orig) => ({
-  ...(await orig<typeof import('@anime/schemas/anime-character-schema')>()),
-  animeCharacterResponseSchema: z.any(),
-}))
-vi.mock('@anime/schemas/anime-staff-schema', async (orig) => ({
-  ...(await orig<typeof import('@anime/schemas/anime-staff-schema')>()),
-  animeStaffResponseSchema: z.any(),
-}))
-
 const { GET: getFullRoute } = await import('../[malId]/full')
 const { GET: getIndexRoute } = await import('../[malId]/index')
 const { GET: getCharsRoute } = await import('../[malId]/characters')
@@ -78,13 +65,13 @@ beforeEach(() => {
 
 describe('GET /api/anime/[malId]/full', () => {
   it('returns a 200 envelope with the stale flag', async () => {
-    getFull.mockResolvedValue({ value: { malId: 5114 }, isStale: true })
+    getFull.mockResolvedValue({ value: animeFullFixture, isStale: true })
 
     const res = await call(getFullRoute, '5114')
     const body = await res.json()
 
     expect(res.status).toBe(200)
-    expect(body.data).toEqual({ malId: 5114 })
+    expect(body.data).toEqual(animeFullFixture)
     expect(body.meta.stale).toBe(true)
     expect(getFull).toHaveBeenCalledWith(5114)
   })
@@ -98,37 +85,44 @@ describe('GET /api/anime/[malId]/full', () => {
 
 describe('GET /api/anime/[malId]', () => {
   it('returns the detail envelope', async () => {
-    getDetails.mockResolvedValue({ value: { malId: 5114 }, isStale: false })
+    getDetails.mockResolvedValue({ value: animeDetailsFixture, isStale: false })
 
     const res = await call(getIndexRoute, '5114')
     const body = await res.json()
 
     expect(res.status).toBe(200)
-    expect(body.data).toEqual({ malId: 5114 })
+    expect(body.data).toEqual(animeDetailsFixture)
     expect(getDetails).toHaveBeenCalledWith(5114)
   })
 })
 
 describe('GET /api/anime/[malId]/characters', () => {
   it('returns the character list envelope', async () => {
-    getChars.mockResolvedValue({ value: [{ malId: 1 }], isStale: false })
+    getChars.mockResolvedValue({
+      value: [animeCharacterFixture],
+      isStale: false,
+    })
 
     const res = await call(getCharsRoute, '5114')
     const body = await res.json()
 
     expect(res.status).toBe(200)
-    expect(body.data).toEqual([{ malId: 1 }])
+    expect(body.data).toEqual([animeCharacterFixture])
     expect(getChars).toHaveBeenCalledWith(5114)
   })
 })
 
 describe('GET /api/anime/[malId]/staff', () => {
   it('returns the staff list envelope', async () => {
-    getStaff.mockResolvedValue({ value: [{ malId: 1 }], isStale: false })
+    getStaff.mockResolvedValue({
+      value: [animeStaffFixture],
+      isStale: false,
+    })
 
     const res = await call(getStaffRoute, '5114')
 
     expect(res.status).toBe(200)
+    expect((await res.json()).data).toEqual([animeStaffFixture])
     expect(getStaff).toHaveBeenCalledWith(5114)
   })
 })
