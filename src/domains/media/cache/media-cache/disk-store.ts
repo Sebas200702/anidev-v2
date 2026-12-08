@@ -2,17 +2,21 @@
  * @module domains/media/cache/media-cache/disk-store
  * @remarks Bounded local-disk LRU for optimized image bytes. Entries are raw
  * bytes plus a JSON sidecar (`<sha256>.meta` with `{ mimeType }`); when the
- * directory exceeds {@link OPTIMIZED_DISK_BUDGET_BYTES} the least recently
- * modified entries are evicted first. All operations are best-effort: disk
- * failures degrade to cache misses (logged) and never break responses.
+ * directory (bytes + sidecars) exceeds {@link OPTIMIZED_DISK_BUDGET_BYTES} the
+ * least recently used entries are evicted first (reads refresh `mtime`).
+ * Writes are atomic (temp file + `rename`, sidecar first) so a concurrent
+ * reader never sees bytes without metadata. All operations are best-effort:
+ * disk failures degrade to cache misses (logged) and never break responses.
  */
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import {
   mkdir,
   readdir,
   readFile,
+  rename,
   stat,
   unlink,
+  utimes,
   writeFile,
 } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -23,11 +27,38 @@ import type { OptimizedMedia } from '@media/types/media-types'
 /** Maximum optimized-image disk usage in bytes (512 MiB). */
 export const OPTIMIZED_DISK_BUDGET_BYTES = 512 * 1024 * 1024
 
+const META_SUFFIX = '.meta'
+const TEMP_SUFFIX = '.tmp'
+
 /** Directory holding cached optimized images. */
 export const optimizedDiskDir = (): string => join(tmpdir(), 'anidev-optimized')
 
 const fileFor = (dir: string, cacheKey: string): string =>
   join(dir, createHash('sha256').update(cacheKey).digest('hex'))
+
+/** Marks an entry as recently used so eviction is LRU, not FIFO. */
+const touch = async (file: string): Promise<void> => {
+  const now = new Date()
+  await Promise.all([
+    utimes(file, now, now).catch(() => {}),
+    utimes(`${file}${META_SUFFIX}`, now, now).catch(() => {}),
+  ])
+}
+
+/** Writes via a unique temp name then `rename`, so readers see all or nothing. */
+const writeAtomic = async (
+  target: string,
+  data: Buffer | string
+): Promise<void> => {
+  const temp = `${target}.${randomUUID()}${TEMP_SUFFIX}`
+  try {
+    await writeFile(temp, data)
+    await rename(temp, target)
+  } catch (error) {
+    await unlink(temp).catch(() => {})
+    throw error
+  }
+}
 
 /**
  * Reads an optimized image from disk.
@@ -48,15 +79,16 @@ export const readOptimizedDisk = async (
     return null
   }
   try {
-    const metaRaw = await readFile(`${file}.meta`, 'utf-8')
+    const metaRaw = await readFile(`${file}${META_SUFFIX}`, 'utf-8')
     const meta = JSON.parse(metaRaw) as { mimeType?: unknown }
     if (typeof meta.mimeType !== 'string' || meta.mimeType === '') {
       throw new Error('invalid metadata')
     }
+    await touch(file)
     return { buffer, mimeType: meta.mimeType }
   } catch {
     await unlink(file).catch(() => {})
-    await unlink(`${file}.meta`).catch(() => {})
+    await unlink(`${file}${META_SUFFIX}`).catch(() => {})
     return null
   }
 }
@@ -76,12 +108,16 @@ export const enforceDiskBudget = async (
     const entries: Array<{ name: string; size: number; mtimeMs: number }> = []
     let total = 0
     for (const name of names) {
-      if (!name.endsWith('.meta')) {
+      if (!name.endsWith(META_SUFFIX) && !name.endsWith(TEMP_SUFFIX)) {
         try {
           const info = await stat(join(dir, name))
           if (info.isFile()) {
-            total += info.size
-            entries.push({ name, size: info.size, mtimeMs: info.mtimeMs })
+            const metaInfo = await stat(
+              join(dir, `${name}${META_SUFFIX}`)
+            ).catch(() => undefined)
+            const size = info.size + (metaInfo?.size ?? 0)
+            total += size
+            entries.push({ name, size, mtimeMs: info.mtimeMs })
           }
         } catch {
           // Skip unreadable entries; eviction is best-effort.
@@ -92,7 +128,7 @@ export const enforceDiskBudget = async (
     for (const entry of entries) {
       if (total <= budgetBytes) break
       await unlink(join(dir, entry.name)).catch(() => {})
-      await unlink(join(dir, `${entry.name}.meta`)).catch(() => {})
+      await unlink(join(dir, `${entry.name}${META_SUFFIX}`)).catch(() => {})
       total -= entry.size
     }
   } catch (error) {
@@ -115,12 +151,12 @@ export const writeOptimizedDisk = async (
   try {
     await mkdir(dir, { recursive: true })
     const file = fileFor(dir, cacheKey)
-    await writeFile(file, image.buffer)
-    await writeFile(
-      `${file}.meta`,
-      JSON.stringify({ mimeType: image.mimeType }),
-      'utf-8'
+    // Sidecar first: a reader that finds the bytes is guaranteed its metadata.
+    await writeAtomic(
+      `${file}${META_SUFFIX}`,
+      JSON.stringify({ mimeType: image.mimeType })
     )
+    await writeAtomic(file, image.buffer)
     await enforceDiskBudget(dir)
   } catch (error) {
     logger.warn({ err: error }, 'Optimized disk cache write skipped')

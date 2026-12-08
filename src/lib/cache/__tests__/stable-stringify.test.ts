@@ -29,6 +29,18 @@ describe('stableStringify', () => {
     )
   })
 
+  it('serializes Dates by value, not as an empty object', () => {
+    const a = stableStringify({ from: new Date('2024-01-01T00:00:00.000Z') })
+    const b = stableStringify({ from: new Date('2025-06-01T00:00:00.000Z') })
+
+    expect(a).toBe('{"from":"2024-01-01T00:00:00.000Z"}')
+    expect(a).not.toBe(b)
+  })
+
+  it('serializes an invalid Date as null', () => {
+    expect(stableStringify({ at: new Date('nope') })).toBe('{"at":null}')
+  })
+
   it('matches JSON.stringify for already-sorted input', () => {
     const filters = { limit: 10, page: 1 }
     expect(stableStringify(filters)).toBe(JSON.stringify(filters))

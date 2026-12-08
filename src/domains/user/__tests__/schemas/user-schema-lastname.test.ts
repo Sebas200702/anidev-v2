@@ -69,16 +69,16 @@ describe('profileIdentitySchema', () => {
   it.each(['/api/user/u1', '//evil.example/media/x', '/media/../api/x'])(
     'rejects relative avatar %s outside /media',
     (avatar) => {
-      expect(
-        profileIdentitySchema.safeParse({ ...base, avatar }).success
-      ).toBe(false)
+      expect(profileIdentitySchema.safeParse({ ...base, avatar }).success).toBe(
+        false
+      )
     }
   )
 
   it.each(['2000-01-31', '1906-12-09'])('accepts birthday %s', (birthday) => {
-    expect(
-      profileIdentitySchema.safeParse({ ...base, birthday }).success
-    ).toBe(true)
+    expect(profileIdentitySchema.safeParse({ ...base, birthday }).success).toBe(
+      true
+    )
   })
 
   it.each(['not-a-date', '2000-13-45', '31/01/2000'])(

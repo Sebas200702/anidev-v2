@@ -77,7 +77,7 @@ describe('GET /api/user/[userId]', () => {
     expect(res.headers.get('Cache-Control')).toBe('private, no-store')
   })
 
-  it('does not mark another user\'s public view as no-store', async () => {
+  it("does not mark another user's public view as no-store", async () => {
     getUserProfile.mockResolvedValue({ id: 'bob', name: 'Bob' })
 
     const res = await (GET as RouteFn)({
