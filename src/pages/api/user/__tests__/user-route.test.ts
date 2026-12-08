@@ -10,15 +10,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { userProfileFixture } from '@user/__tests__/fixtures/user-profile-response-fixtures'
 
-vi.mock('@config/env', () => ({
-  env: {
-    NODE_ENV: 'test',
-    DATABASE_URL: 'postgres://test:test@localhost:5432/test',
-    REDIS_URL: 'redis://localhost:6379',
-    APP_BASE_URL: 'http://localhost:4321',
-    BETTER_AUTH_SECRET: 'test-secret-test-secret-test-secret-test-secret',
-    LOG_LEVEL: 'silent',
-  },
+vi.mock('@config/env', async () => ({
+  env: (await import('@shared/__tests__/helpers/test-env')).TEST_ENV,
 }))
 
 const { getUserProfile, updateUserProfile, requireAuthSession } = vi.hoisted(

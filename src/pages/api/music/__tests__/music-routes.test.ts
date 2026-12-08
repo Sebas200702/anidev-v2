@@ -13,15 +13,8 @@ import {
   musicDetailsFixture,
 } from '@music/__tests__/fixtures/music-response-fixtures'
 
-vi.mock('@config/env', () => ({
-  env: {
-    NODE_ENV: 'test',
-    DATABASE_URL: 'postgres://test:test@localhost:5432/test',
-    REDIS_URL: 'redis://localhost:6379',
-    APP_BASE_URL: 'http://localhost:4321',
-    BETTER_AUTH_SECRET: 'test-secret-test-secret-test-secret-test-secret',
-    LOG_LEVEL: 'silent',
-  },
+vi.mock('@config/env', async () => ({
+  env: (await import('@shared/__tests__/helpers/test-env')).TEST_ENV,
 }))
 
 const { getDetails, getList } = vi.hoisted(() => ({
