@@ -7,6 +7,7 @@
  * Kept separate so it can become a link to the login page once one exists
  * (decision L3) without touching the authenticated form.
  */
+import { IconPlus } from '@tabler/icons-react'
 import { SUBMIT_LABELS } from './constants'
 
 interface Props {
@@ -25,6 +26,7 @@ const noteId = `list-sign-in-${malId}`
     aria-controls={noteId}
     data-sign-in-trigger
   >
+    <IconPlus aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.5} />
     {SUBMIT_LABELS.add}
   </button>
   <p

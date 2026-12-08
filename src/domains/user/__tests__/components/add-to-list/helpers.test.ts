@@ -22,7 +22,7 @@ describe('LIST_STATUS_OPTIONS', () => {
 
 describe('getSubmitLabel', () => {
   it('offers to add when the anime is not in a list', () => {
-    expect(getSubmitLabel(false)).toBe('+ Add to list')
+    expect(getSubmitLabel(false)).toBe('Add to list')
   })
 
   it('offers to update when an entry exists', () => {
