@@ -53,6 +53,7 @@ const opening1 = {
   artists: [],
   streams: [],
   audioUrl: '/media/music/10/audio',
+  coverUrl: '/media/music/10/cover?w=112',
 }
 
 const resolve = (value: unknown[]) =>
@@ -88,6 +89,7 @@ describe('animeMusicService.getMusicPage', () => {
         artists: [],
         streams: [],
         audioUrl: '/media/music/20/audio',
+        coverUrl: '/media/music/20/cover?w=112',
       },
       expect.objectContaining({ id: 11, order: 2, type: 'opening' }),
       expect.objectContaining({

@@ -22,6 +22,7 @@ const toRow = ({
   artists = [],
   streams = [],
   audioUrl,
+  coverUrl,
 }: AnimeMusic): ThemeRow => {
   const separatorIndex = title.indexOf(ARTIST_SEPARATOR)
   const hasTitleArtist = separatorIndex > 0
@@ -42,6 +43,7 @@ const toRow = ({
     url,
     streams,
     audioUrl,
+    coverUrl,
   }
 }
 

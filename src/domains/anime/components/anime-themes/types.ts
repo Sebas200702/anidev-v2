@@ -20,4 +20,6 @@ export interface ThemeRow {
   streams: Array<{ provider: string; url: string }>
   /** Audio preview played by the row's play button */
   audioUrl?: string
+  /** Song cover art; the artist portrait stands in without it */
+  coverUrl?: string
 }

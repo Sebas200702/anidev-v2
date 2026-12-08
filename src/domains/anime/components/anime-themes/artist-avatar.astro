@@ -1,0 +1,41 @@
+---
+/**
+ * ArtistAvatar — small round portrait of a theme's artist.
+ *
+ * @module domains/anime/components/anime-themes/artist-avatar
+ * @remarks Brand-bordered circle; shows the artist's initial when no
+ * portrait is linked (or while it loads).
+ */
+import Picture from '@components/picture/picture.astro'
+
+interface Props {
+  name: string
+  imageUrl?: string
+}
+
+const { name, imageUrl } = Astro.props as Props
+const initial = name.trim().charAt(0).toUpperCase() || '?'
+---
+
+<span
+  aria-hidden="true"
+  class="border-editorial-accent bg-surface relative flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full border-2"
+>
+  <span class="font-heading text-on-surface-subtle text-[10px] font-bold">
+    {initial}
+  </span>
+  {
+    imageUrl && (
+      <span class="absolute inset-0">
+        <Picture
+          imageUrl={imageUrl}
+          smallImageUrl={imageUrl}
+          imageStyles="size-full object-top"
+          width={24}
+          height={24}
+          alt=""
+        />
+      </span>
+    )
+  }
+</span>

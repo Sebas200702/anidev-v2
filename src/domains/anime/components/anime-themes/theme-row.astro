@@ -4,13 +4,15 @@
  *
  * @module domains/anime/components/anime-themes/theme-row
  * @remarks
- * Playlist layout: track number, the artist's round brand-bordered portrait
- * (initial when none is linked), the `OP n`/`ED n` badge with the song and
- * the artist below, then the store links and a play button that previews
- * the theme's audio (`script.ts`). Store links hide below `sm`.
+ * Playlist layout: track number, the song cover (iTunes/Spotify art through
+ * `/media`, the placeholder when none is found), the `OP n`/`ED n` badge with
+ * the song and the artist below with a small portrait, then the store links
+ * and a play button that previews the theme's audio (`script.ts`). Store
+ * links hide below `sm`.
  */
 import { IconPlayerPauseFilled, IconPlayerPlayFilled } from '@tabler/icons-react'
 import Picture from '@components/picture/picture.astro'
+import ArtistAvatar from './artist-avatar.astro'
 import { THEME_STORES } from './constants'
 import type { ThemeRow } from './types'
 
@@ -19,9 +21,16 @@ interface Props extends ThemeRow {
   position: number
 }
 
-const { label, song, artist, artistImageUrl, streams, audioUrl, position } =
-  Astro.props as Props
-const artistInitial = artist?.trim().charAt(0).toUpperCase() || '?'
+const {
+  label,
+  song,
+  artist,
+  artistImageUrl,
+  streams,
+  audioUrl,
+  coverUrl,
+  position,
+} = Astro.props as Props
 const stores = streams.flatMap(({ provider, url }) => {
   const store = THEME_STORES[provider]
   return store ? [{ ...store, url }] : []
@@ -38,23 +47,18 @@ const stores = streams.flatMap(({ provider, url }) => {
   </span>
   <span
     aria-hidden="true"
-    class="border-editorial-accent bg-surface relative flex size-14 items-center justify-center overflow-hidden rounded-full border-[3px]"
+    class="border-border-strong bg-surface relative block size-14 overflow-hidden rounded-md border"
   >
-    <span class="font-heading text-on-surface-subtle text-lg font-bold">
-      {artistInitial}
-    </span>
     {
-      artistImageUrl && (
-        <span class="absolute inset-0">
-          <Picture
-            imageUrl={artistImageUrl}
-            smallImageUrl={artistImageUrl}
-            imageStyles="size-full object-top"
-            width={56}
-            height={56}
-            alt=""
-          />
-        </span>
+      coverUrl && (
+        <Picture
+          imageUrl={coverUrl}
+          smallImageUrl={coverUrl}
+          imageStyles="size-full"
+          width={56}
+          height={56}
+          alt=""
+        />
       )
     }
   </span>
@@ -71,7 +75,12 @@ const stores = streams.flatMap(({ provider, url }) => {
     </p>
     {
       artist && (
-        <p class="text-on-surface-muted truncate text-[13px]">{artist}</p>
+        <div class="flex min-w-0 items-center gap-2">
+          <ArtistAvatar name={artist} imageUrl={artistImageUrl} />
+          <span class="text-on-surface-muted truncate text-[13px]">
+            {artist}
+          </span>
+        </div>
       )
     }
   </div>
@@ -86,7 +95,7 @@ const stores = streams.flatMap(({ provider, url }) => {
           title={name}
           class="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus hidden size-10 place-items-center rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:grid"
         >
-          <StoreIcon aria-hidden="true" className="size-[30px]" strokeWidth={1.5} />
+          <StoreIcon aria-hidden="true" className="size-[28px]" strokeWidth={1.5} />
         </a>
       ))
     }

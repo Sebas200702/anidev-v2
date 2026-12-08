@@ -64,6 +64,8 @@ export const animeMusicSchema = z.object({
   streams: z.array(z.object({ provider: z.string(), url: z.url() })),
   /** `/media/music/{id}/audio` preview of the theme. */
   audioUrl: z.string(),
+  /** `/media/music/{id}/cover` song art (placeholder when none is found). */
+  coverUrl: z.string(),
 })
 
 /**

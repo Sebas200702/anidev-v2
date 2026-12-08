@@ -57,6 +57,7 @@ describe('buildThemeRows', () => {
       url: 'https://anidev.app/music/1',
       streams: [],
       audioUrl: '/media/music/1/audio',
+      coverUrl: '/media/music/1/cover?w=112',
     })
     expect(rows.map(({ label }) => label)).toEqual(['OP 1', 'ED 1', 'ED 2'])
   })
@@ -73,6 +74,7 @@ describe('buildThemeRows', () => {
           artists: [],
           streams: [],
           audioUrl: '/media/music/9/audio',
+          coverUrl: '/media/music/9/cover?w=112',
         },
       ],
       endings: [],
@@ -97,6 +99,7 @@ describe('buildThemeRows', () => {
           ],
           streams: [],
           audioUrl: '/media/music/3434/audio',
+          coverUrl: '/media/music/3434/cover?w=112',
         },
       ],
       endings: [],
@@ -121,10 +124,15 @@ describe('buildThemeRows', () => {
           artists: [],
           streams,
           audioUrl: '/media/music/3434/audio',
+          coverUrl: '/media/music/3434/cover?w=112',
         },
       ],
       endings: [],
     })
-    expect(row).toMatchObject({ streams, audioUrl: '/media/music/3434/audio' })
+    expect(row).toMatchObject({
+      streams,
+      audioUrl: '/media/music/3434/audio',
+      coverUrl: '/media/music/3434/cover?w=112',
+    })
   })
 })

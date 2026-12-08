@@ -60,6 +60,7 @@ const item = {
   artists: [{ name: 'Joe Inoue', imageUrl: null }],
   streams: [],
   audioUrl: '/media/music/10/audio',
+  coverUrl: '/media/music/10/cover?w=112',
 }
 
 beforeEach(() => {

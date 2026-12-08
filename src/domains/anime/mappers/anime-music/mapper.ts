@@ -13,6 +13,9 @@ import { buildMediaUrl } from '@media/mappers/media-url'
 import { config } from '@/config'
 import { normalizeString } from '@utils/string/normalize-string-util'
 
+/** Cover width in px: the 56px playlist square at 2x density. */
+const COVER_WIDTH = 112
+
 const toThemeArtist = ({ name, malId }: AnimeThemeArtist) => ({
   name,
   imageUrl:
@@ -41,7 +44,8 @@ const toThemeArtist = ({ name, malId }: AnimeThemeArtist) => ({
  *   MAL) when present; only falls back to the array index for rows without it.
  *
  * - `artists`/`streams` may be absent on rows cached before they were
- *   joined → `[]`. `audioUrl` is the `/media/music/{id}/audio` preview.
+ *   joined → `[]`. `audioUrl` is the `/media/music/{id}/audio` preview and
+ *   `coverUrl` the song art (`/media/music/{id}/cover`, 2x a 56px square).
  *   An artist with a MAL id gets its staff portrait (`/media/staff/{id}`).
  *
  * @see {@link mapAnimeToFullDetails}
@@ -76,6 +80,12 @@ export const mapMusicListToAnimeMusic = (
         entity: 'music',
         type: 'audio',
         entity_id: m.id,
+      }),
+      coverUrl: buildMediaUrl({
+        entity: 'music',
+        type: 'cover',
+        entity_id: m.id,
+        width: COVER_WIDTH,
       }),
     }
   })
