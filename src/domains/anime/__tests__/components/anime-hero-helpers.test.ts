@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildHeroMeta,
+  buildWatchHref,
   formatScore,
   pickJapaneseTitle,
 } from '@anime/components/anime-hero/helpers'
@@ -61,5 +62,13 @@ describe('formatScore', () => {
 
   it('returns undefined for an unscored anime', () => {
     expect(formatScore(0)).toBeUndefined()
+  })
+})
+
+describe('buildWatchHref', () => {
+  it('points at the watch route under the canonical detail URL', () => {
+    expect(buildWatchHref({ malId: 1, slug: 'cowboy-bebop' })).toBe(
+      '/anime/1/cowboy-bebop/watch'
+    )
   })
 })

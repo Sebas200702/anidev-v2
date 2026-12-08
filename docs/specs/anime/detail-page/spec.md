@@ -86,8 +86,9 @@ same way.
 
 ### Requirement: List actions
 
-The hero SHALL show Add to list and an icon-only Share button. "Watch now" is
-not rendered until a player route exists.
+The hero SHALL show Watch Now, Add to list and an icon-only Share button, in
+that order. Watch Now links to `/anime/:malId/:slug/watch`, the player route of
+a later phase (404 until it ships).
 
 #### Scenario: Signed-in visitor
 
