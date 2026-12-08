@@ -9,4 +9,3 @@
  */
 
 export { addToListFixture } from './add-to-list'
-export { trackProgressFixture } from './track-progress'

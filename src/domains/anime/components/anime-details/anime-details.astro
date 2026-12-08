@@ -15,14 +15,13 @@
  * The container widens to 100rem so large screens are used; the aside is
  * sticky from `lg`, and stacks below the panel on narrow screens.
  *
- * Slots: `actions` (hero action row) and `aside-extra` (end of the aside).
+ * Slot: `actions` (hero action row).
  *
  * @example
  * ```astro
  * <AnimeDetails tab="staff" details={details} full={full}
  *   characters={cast} staff={staff} media={media} related={related}>
  *   <AddToList slot="actions" … />
- *   <TrackProgress slot="aside-extra" … />
  * </AnimeDetails>
  * ```
  *
@@ -87,7 +86,6 @@ const sections = getDetailSections({ full, characters, staff, media, related })
         class="flex min-w-0 flex-col gap-6 lg:sticky lg:top-32 lg:self-start"
       >
         <AnimeInfoAside full={full} />
-        <slot name="aside-extra" />
       </aside>
     </div>
   </div>

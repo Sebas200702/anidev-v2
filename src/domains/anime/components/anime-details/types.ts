@@ -19,7 +19,7 @@ import type { AnimeDetailTab } from '@anime/utils/anime-detail-tab'
  * @remarks
  * Secondary sources are `null` when their service failed; the composer then
  * hides that section (and its nav link) instead of failing the page.
- * Named slots: `actions` (hero action row) and `aside-extra` (end of aside).
+ * Named slot: `actions` (hero action row).
  */
 export interface AnimeDetailsProps {
   /** Banner/poster URLs, title, alt text and slug. */
