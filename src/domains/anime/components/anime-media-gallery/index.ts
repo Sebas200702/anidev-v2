@@ -5,10 +5,13 @@
  */
 
 export { default as AnimeMediaGallery } from './anime-media-gallery.astro'
-export {
-  getGalleryFilters,
-  isVideoMedia,
-  splitGalleryMedia,
-} from './helpers'
+export { buildBentoTiles, getDownloadName, getTileShape } from './bento'
+export { TILE_SPAN_CLASSES, VIEWER_GROUP } from './constants'
+export { getGalleryFilters, isVideoMedia } from './helpers'
 export { initMediaGallery } from './script'
-export type { GalleryFilter, GalleryFilterId } from './types'
+export type {
+  BentoTile,
+  GalleryFilter,
+  GalleryFilterId,
+  TileShape,
+} from './types'

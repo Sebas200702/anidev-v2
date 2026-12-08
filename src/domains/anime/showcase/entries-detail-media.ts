@@ -50,7 +50,7 @@ export const detailMediaEntries: readonly ShowcaseEntry[] = [
     title: 'AnimeMediaGallery',
     owner: 'anime',
     summary:
-      'Trailer featured 2×2; chips filter videos/images with a tiny script.',
+      'Bento grid: featured 2×2, posters tall, banners wide; image tiles open the viewer; chips filter videos/images.',
     component: AnimeMediaGallery,
     fixture: {
       media: animeMediaFixture,
@@ -70,11 +70,17 @@ export const detailMediaEntries: readonly ShowcaseEntry[] = [
         schema: mediaSchema,
       },
       { name: 'backdropUrl', label: 'Video backdrop URL', kind: 'text' },
+      { name: 'limit', label: 'Limit (tiles)', kind: 'number' },
+      { name: 'viewAllHref', label: 'View all href', kind: 'text' },
     ],
     presets: [
       {
         label: 'images only',
         values: { media: JSON.stringify(animeMediaFixture.slice(1)) },
+      },
+      {
+        label: 'overview (limit 9)',
+        values: { limit: '9', viewAllHref: '#media' },
       },
     ],
   },

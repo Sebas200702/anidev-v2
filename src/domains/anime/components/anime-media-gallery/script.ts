@@ -25,10 +25,25 @@ const applyFilter = (gallery: Element, filter: GalleryFilterId) => {
   })
 }
 
+let disposeCurrent: (() => void) | undefined
+
+const onClick = (event: MouseEvent) => {
+  if (!(event.target instanceof Element)) return
+  const chip = event.target.closest<HTMLElement>(FILTER_SELECTOR)
+  const gallery = chip?.closest(GALLERY_SELECTOR)
+  const filter = chip?.dataset.mediaFilter as GalleryFilterId | undefined
+  if (gallery && filter) applyFilter(gallery, filter)
+}
+
 /**
- * Wires every media gallery currently in the DOM.
+ * Installs one delegated listener for every media gallery, present or
+ * swapped in later (lazy detail tabs inject galleries without scripts).
  *
- * @returns A disposer that removes the listeners
+ * @remarks
+ * Idempotent: a second call replaces the first listener, so the component
+ * script and the detail page can both call it.
+ *
+ * @returns A disposer that removes the listener
  *
  * @example
  * ```typescript
@@ -40,21 +55,9 @@ const applyFilter = (gallery: Element, filter: GalleryFilterId) => {
  * ```
  */
 export const initMediaGallery = (): (() => void) => {
-  const controller = new AbortController()
-
-  document.querySelectorAll(GALLERY_SELECTOR).forEach((gallery) => {
-    gallery.addEventListener(
-      'click',
-      (event) => {
-        const chip = (event.target as Element).closest<HTMLElement>(
-          FILTER_SELECTOR
-        )
-        const filter = chip?.dataset.mediaFilter as GalleryFilterId | undefined
-        if (filter) applyFilter(gallery, filter)
-      },
-      { signal: controller.signal }
-    )
-  })
-
-  return () => controller.abort()
+  disposeCurrent?.()
+  document.addEventListener('click', onClick)
+  const dispose = () => document.removeEventListener('click', onClick)
+  disposeCurrent = dispose
+  return dispose
 }

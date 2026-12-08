@@ -4,20 +4,27 @@
  *
  * @module domains/anime/components/anime-media-gallery
  * @remarks
- * Four-column grid with the first trailer featured 2×2. Filter chips
- * (All / Videos / Images) only appear for kinds that have items; filtering
- * is a small plain script, and with JS off the gallery simply shows All.
+ * Bento grid (2 → 4 columns, fixed row height, `grid-flow-dense`): the
+ * featured item is 2×2, posters tall, banners/videos wide — shapes come from
+ * {@link buildBentoTiles}. Image tiles open the shared image viewer; videos
+ * open the trailer externally. Filter chips (All / Videos / Images) only
+ * appear for kinds that have visible items; with JS off every tile shows.
+ * `limit` trims the grid (Overview summary) and `viewAllHref` links to the
+ * full gallery.
  *
  * @example
  * ```astro
  * <AnimeMediaGallery media={media} title={details.title}
- *   backdropUrl={details.bannerImageUrl} />
+ *   backdropUrl={details.bannerImageUrl} limit={7} viewAllHref="./media" />
  * ```
  */
+import ImageViewer from '@components/image-viewer/image-viewer.astro'
 import { DetailSection } from '@anime/components/detail-section'
 import type { AnimeMediaItem } from '@anime/types'
-import { getGalleryFilters, splitGalleryMedia } from './helpers'
+import { buildBentoTiles } from './bento'
+import { getGalleryFilters } from './helpers'
 import MediaTile from './media-tile.astro'
+import { VIEWER_GROUP } from './constants'
 
 interface Props {
   media: AnimeMediaItem[]
@@ -25,11 +32,15 @@ interface Props {
   title: string
   /** Image shown behind video tiles (they carry no thumbnail). */
   backdropUrl: string
+  /** Render only the first `limit` tiles in bento order. */
+  limit?: number
+  /** When set, a "View all N" link to the full gallery is shown. */
+  viewAllHref?: string
 }
 
-const { media, title, backdropUrl } = Astro.props as Props
-const { featured, rest } = splitGalleryMedia(media)
-const filters = getGalleryFilters(media)
+const { media, title, backdropUrl, limit, viewAllHref } = Astro.props as Props
+const tiles = buildBentoTiles(media, limit)
+const filters = getGalleryFilters(tiles.map(({ item }) => item))
 ---
 
 <script>
@@ -44,38 +55,48 @@ const filters = getGalleryFilters(media)
 
 <div data-media-gallery>
   <DetailSection id="media" title="Media gallery">
-    {
-      filters.length > 1 && (
-        <div slot="meta" role="group" aria-label="Filter media" class="flex gap-2">
-          {filters.map(({ id, label }) => (
-            <button
-              type="button"
-              data-media-filter={id}
-              aria-pressed={id === 'all' ? 'true' : 'false'}
-              class="font-label border-border-strong text-on-surface-muted hover:text-on-surface aria-pressed:bg-editorial-accent aria-pressed:text-on-surface aria-pressed:border-editorial-accent rounded-editorial focus-visible:outline-focus min-h-11 cursor-pointer border-2 px-4 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )
-    }
-    <ul class="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <div slot="meta" class="flex flex-wrap items-center gap-2">
       {
-        featured && (
-          <MediaTile
-            item={featured}
-            title={title}
-            backdropUrl={backdropUrl}
-            isFeatured
-          />
+        filters.length > 1 && (
+          <div role="group" aria-label="Filter media" class="flex gap-2">
+            {filters.map(({ id, label }) => (
+              <button
+                type="button"
+                data-media-filter={id}
+                aria-pressed={id === 'all' ? 'true' : 'false'}
+                class="font-label border-border-strong text-on-surface-muted hover:text-on-surface aria-pressed:bg-editorial-accent aria-pressed:text-on-surface aria-pressed:border-editorial-accent rounded-editorial focus-visible:outline-focus min-h-11 cursor-pointer border-2 px-4 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         )
       }
       {
-        rest.map((item) => (
-          <MediaTile item={item} title={title} backdropUrl={backdropUrl} />
+        viewAllHref && (
+          <a
+            href={viewAllHref}
+            class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus inline-flex min-h-11 items-center px-2 text-xs font-bold tracking-[0.18em] uppercase underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            View all {media.length}
+          </a>
+        )
+      }
+    </div>
+    <ul
+      class="grid auto-rows-[7.5rem] grid-flow-dense grid-cols-2 gap-3 md:auto-rows-[8.5rem] md:grid-cols-4 2xl:auto-rows-[10rem]"
+    >
+      {
+        tiles.map(({ item, shape }) => (
+          <MediaTile
+            item={item}
+            shape={shape}
+            title={title}
+            backdropUrl={backdropUrl}
+          />
         ))
       }
     </ul>
   </DetailSection>
+  <ImageViewer group={VIEWER_GROUP} />
 </div>
