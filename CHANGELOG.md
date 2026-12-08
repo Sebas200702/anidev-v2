@@ -3,6 +3,25 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.23.0](https://github.com/Sebas200702/anidev-v2/compare/v0.22.0...v0.23.0) (2026-12-08)
+
+### Features
+
+- **anime:** media gallery as a hole-free bento grid ([#186](https://github.com/Sebas200702/anidev-v2/issues/186)) ([bdd0410](https://github.com/Sebas200702/anidev-v2/commit/bdd04104f7b87053533e904d9af928e82a311c17))
+- **anime:** render media gallery as hole-free bento grid ([29ce369](https://github.com/Sebas200702/anidev-v2/commit/29ce369d349221833c9948aaa472778f5502014d))
+- **shared:** add image viewer dialog with zoom, rotate and download ([bb79e96](https://github.com/Sebas200702/anidev-v2/commit/bb79e96acd6ebf9d85c9b67273f2cd19182151bc))
+- **shared:** image viewer dialog with zoom, rotate and download ([#185](https://github.com/Sebas200702/anidev-v2/issues/185)) ([969f177](https://github.com/Sebas200702/anidev-v2/commit/969f177436b44f919e77d38a7322089edd883fa8))
+
+### Bug Fixes
+
+- **media:** charge strict rate limit only on cache misses ([0862325](https://github.com/Sebas200702/anidev-v2/commit/0862325050efe6c7b0a51b945715404e0c33f81a))
+- **media:** charge the strict rate limit only on cache misses ([#187](https://github.com/Sebas200702/anidev-v2/issues/187)) ([5ed5724](https://github.com/Sebas200702/anidev-v2/commit/5ed5724205de06df1b4d578e67f9f1efce3bc9b3))
+
+### Tests
+
+- **anime:** drop specs for the removed splitGalleryMedia helper ([2fccbf0](https://github.com/Sebas200702/anidev-v2/commit/2fccbf0ba8a5ff8e0d96b016f2d0b2e6e146c1bc))
+- **shared:** cover the image viewer gestures and download ([bc051bc](https://github.com/Sebas200702/anidev-v2/commit/bc051bcb8ac54640d2a823f7ab558eec243a9c56))
+
 ## [0.22.0](https://github.com/Sebas200702/anidev-v2/compare/v0.21.3...v0.22.0) (2026-12-08)
 
 ### Features
