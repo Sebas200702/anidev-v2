@@ -52,3 +52,8 @@ export const MEDIA_FETCH_HANDSHAKE_TIMEOUT_MS = 8000
 
 /** Maximum length of the `version` / `resolution` query params. */
 export const MEDIA_LABEL_MAX_LENGTH = 32
+
+/** Upstream statuses meaning the asset is gone for good, not temporarily down. */
+export const MISSING_UPSTREAM_STATUSES: ReadonlySet<number> = new Set([
+  404, 410,
+])
