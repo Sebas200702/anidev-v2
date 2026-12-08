@@ -85,6 +85,8 @@ export const animeFullFixture: AnimeFullDetails = {
         episodes: '1-25',
         url: themeUrl(1),
         artists: [],
+        streams: [],
+        audioUrl: '/media/music/1/audio',
       },
     ],
     endings: [
@@ -95,6 +97,8 @@ export const animeFullFixture: AnimeFullDetails = {
         episodes: '1-12, 14-25',
         url: themeUrl(2),
         artists: [],
+        streams: [],
+        audioUrl: '/media/music/2/audio',
       },
       {
         order: 2,
@@ -103,6 +107,8 @@ export const animeFullFixture: AnimeFullDetails = {
         episodes: '26',
         url: themeUrl(3),
         artists: [],
+        streams: [],
+        audioUrl: '/media/music/3/audio',
       },
     ],
   },

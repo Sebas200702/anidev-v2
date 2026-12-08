@@ -6,6 +6,7 @@
 import type {
   AnimeThemeArtist,
   AnimeThemeDB,
+  AnimeThemeStream,
 } from '@music/types/music-db-types'
 import type { AnimeMusic } from '@anime/types'
 import { buildMediaUrl } from '@media/mappers/media-url'
@@ -39,14 +40,20 @@ const toThemeArtist = ({ name, malId }: AnimeThemeArtist) => ({
  * - `order` uses the real theme number (`anime_music.sequence`, published by
  *   MAL) when present; only falls back to the array index for rows without it.
  *
- * - `artists` may be absent on rows cached before artists were joined → `[]`.
+ * - `artists`/`streams` may be absent on rows cached before they were
+ *   joined → `[]`. `audioUrl` is the `/media/music/{id}/audio` preview.
  *   An artist with a MAL id gets its staff portrait (`/media/staff/{id}`).
  *
  * @see {@link mapAnimeToFullDetails}
  * @see {@link animeMusicSchema}
  */
 export const mapMusicListToAnimeMusic = (
-  musicList: Array<AnimeThemeDB & { artists?: AnimeThemeArtist[] }>
+  musicList: Array<
+    AnimeThemeDB & {
+      artists?: AnimeThemeArtist[]
+      streams?: AnimeThemeStream[]
+    }
+  >
 ): AnimeMusic[] => {
   return musicList.map((m, index) => {
     const type: AnimeMusic['type'] = m.type === 'ED' ? 'ending' : 'opening'
@@ -64,6 +71,12 @@ export const mapMusicListToAnimeMusic = (
       episodes: m.episodes,
       url,
       artists: (m.artists ?? []).map(toThemeArtist),
+      streams: m.streams ?? [],
+      audioUrl: buildMediaUrl({
+        entity: 'music',
+        type: 'audio',
+        entity_id: m.id,
+      }),
     }
   })
 }

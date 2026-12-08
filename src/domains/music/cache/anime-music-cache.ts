@@ -15,7 +15,7 @@
  * @see {@link getMusicByAnimeId} for the read-through consumer
  * @see {@link CacheKeyPrefix.MusicByAnime} for the key prefix constant
  */
-import type { AnimeThemeWithArtists } from '@music/types/music-db-types'
+import type { AnimeThemeWithCredits } from '@music/types/music-db-types'
 import { cacheGet, cacheSet } from '@lib/cache'
 import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
 
@@ -40,20 +40,20 @@ export const animeMusicCache = {
    * Retrieves cached music tracks for an anime.
    *
    * @param animeId - Internal anime identifier
-   * @returns {@link AnimeThemeWithArtists}[] on hit, `null` on miss
+   * @returns {@link AnimeThemeWithCredits}[] on hit, `null` on miss
    */
-  async get(animeId: number): Promise<AnimeThemeWithArtists[] | null> {
-    return cacheGet<AnimeThemeWithArtists[]>(animeMusicCache.key(animeId))
+  async get(animeId: number): Promise<AnimeThemeWithCredits[] | null> {
+    return cacheGet<AnimeThemeWithCredits[]>(animeMusicCache.key(animeId))
   },
 
   /**
    * Stores an anime's music list in Redis.
    *
    * @param animeId - Internal anime identifier
-   * @param tracks - {@link AnimeThemeWithArtists} rows linked to the anime
+   * @param tracks - {@link AnimeThemeWithCredits} rows linked to the anime
    */
-  async set(animeId: number, tracks: AnimeThemeWithArtists[]): Promise<void> {
-    return cacheSet<AnimeThemeWithArtists[]>(
+  async set(animeId: number, tracks: AnimeThemeWithCredits[]): Promise<void> {
+    return cacheSet<AnimeThemeWithCredits[]>(
       animeMusicCache.key(animeId),
       tracks,
       {

@@ -56,6 +56,16 @@ vi.mock('@music/repositories/music-relation', () => ({
   },
 }))
 
+const { findStreamsByMusicIdsMock } = vi.hoisted(() => ({
+  findStreamsByMusicIdsMock: vi.fn(),
+}))
+
+vi.mock('@music/repositories/music-stream', () => ({
+  musicStreamRepository: {
+    findStreamsByMusicIds: findStreamsByMusicIdsMock,
+  },
+}))
+
 import { getMusicByAnimeId } from '@music/services/anime-music'
 import { CacheTtl } from '@lib/cache/config'
 
@@ -65,28 +75,48 @@ const TRACKS = [
 ]
 
 /** What a compute stores: each track with its (here empty) artists. */
-const COMPUTED = TRACKS.map((track) => ({ ...track, artists: [] }))
+const COMPUTED = TRACKS.map((track) => ({
+  ...track,
+  artists: [],
+  streams: [],
+}))
 
 describe('getMusicByAnimeId stale-serve degradation', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     findMusicByAnimeIdMock.mockResolvedValue(TRACKS)
     findArtistsByMusicIdsMock.mockResolvedValue([])
+    findStreamsByMusicIdsMock.mockResolvedValue([])
     setMock.mockResolvedValue('OK')
   })
 
-  it('computes each theme with its artists on a cache miss', async () => {
+  it('computes each theme with its artists and store links on a miss', async () => {
     getMock.mockResolvedValue(null)
     findArtistsByMusicIdsMock.mockResolvedValueOnce([
       { id: 9, name: 'The Seatbelts', malId: 42, musicId: 1 },
+    ])
+    findStreamsByMusicIdsMock.mockResolvedValueOnce([
+      {
+        id: 3,
+        musicId: 2,
+        provider: 'spotify',
+        url: 'https://open.spotify.com/track/x',
+        externalId: 'x',
+        country: null,
+      },
     ])
 
     const result = await getMusicByAnimeId(1)
 
     expect(findArtistsByMusicIdsMock).toHaveBeenCalledWith([1, 2])
+    expect(findStreamsByMusicIdsMock).toHaveBeenCalledWith([1, 2])
     expect(result.value.map(({ artists }) => artists)).toEqual([
       [{ name: 'The Seatbelts', malId: 42 }],
       [],
+    ])
+    expect(result.value.map(({ streams }) => streams)).toEqual([
+      [],
+      [{ provider: 'spotify', url: 'https://open.spotify.com/track/x' }],
     ])
   })
 

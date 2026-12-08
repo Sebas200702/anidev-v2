@@ -6,8 +6,9 @@
 import type {
   AnimeThemeArtist,
   AnimeThemeDB,
-  AnimeThemeWithArtists,
+  AnimeThemeStream,
   MusicArtistDB,
+  MusicStreamDB,
 } from '@music/types/music-db-types'
 
 type ArtistRow = Pick<MusicArtistDB, 'name' | 'malId'> & { musicId: number }
@@ -58,7 +59,7 @@ const dedupeCredits = (credits: AnimeThemeArtist[]) => {
 export const attachArtists = (
   themes: AnimeThemeDB[],
   artists: ArtistRow[]
-): AnimeThemeWithArtists[] => {
+): Array<AnimeThemeDB & { artists: AnimeThemeArtist[] }> => {
   const byMusic = new Map<number, AnimeThemeArtist[]>()
   for (const { musicId, name, malId } of artists) {
     const list = byMusic.get(musicId) ?? []
@@ -68,5 +69,41 @@ export const attachArtists = (
   return themes.map((theme) => ({
     ...theme,
     artists: dedupeCredits(byMusic.get(theme.id) ?? []),
+  }))
+}
+
+/** Store order of the theme row: Spotify, Apple Music, Amazon Music. */
+const STORE_ORDER = ['spotify', 'apple', 'amazon']
+
+const storeRank = (provider: string) => {
+  const rank = STORE_ORDER.indexOf(provider)
+  return rank === -1 ? STORE_ORDER.length : rank
+}
+
+/**
+ * Attaches one store link per provider to each theme.
+ *
+ * @remarks MAL lists a store once per country (`apple` jp and us); the first
+ * row of each provider wins, and providers follow {@link STORE_ORDER}.
+ *
+ * @param themes - Themes (already carrying their artists)
+ * @param streams - Rows from `findStreamsByMusicIds` for those themes
+ * @returns Each theme with `streams` (empty when it has no store link)
+ */
+export const attachStreams = <Theme extends AnimeThemeDB>(
+  themes: Theme[],
+  streams: MusicStreamDB[]
+): Array<Theme & { streams: AnimeThemeStream[] }> => {
+  const byMusic = new Map<number, Map<string, string>>()
+  for (const { musicId, provider, url } of streams) {
+    const links = byMusic.get(musicId) ?? new Map<string, string>()
+    if (!links.has(provider)) links.set(provider, url)
+    byMusic.set(musicId, links)
+  }
+  return themes.map((theme) => ({
+    ...theme,
+    streams: [...(byMusic.get(theme.id) ?? [])]
+      .map(([provider, url]) => ({ provider, url }))
+      .sort((a, b) => storeRank(a.provider) - storeRank(b.provider)),
   }))
 }

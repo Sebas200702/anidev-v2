@@ -106,6 +106,20 @@ describe('mapMusicListToAnimeMusic', () => {
     expect(mapMusicListToAnimeMusic([music({})])[0].artists).toEqual([])
   })
 
+  it('passes the store links through and defaults them to empty', () => {
+    const streams = [{ provider: 'spotify', url: 'https://open.spotify.com/x' }]
+    expect(
+      mapMusicListToAnimeMusic([{ ...music({}), streams }])[0].streams
+    ).toEqual(streams)
+    expect(mapMusicListToAnimeMusic([music({})])[0].streams).toEqual([])
+  })
+
+  it('points the audio preview at the media route', () => {
+    expect(mapMusicListToAnimeMusic([music({ id: 3434 })])[0].audioUrl).toBe(
+      '/media/music/3434/audio'
+    )
+  })
+
   it('returns an empty array for an empty list', () => {
     expect(mapMusicListToAnimeMusic([])).toEqual([])
   })

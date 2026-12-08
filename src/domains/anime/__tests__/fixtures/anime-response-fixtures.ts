@@ -57,6 +57,8 @@ export const animeFullFixture = {
         episodes: '1-25',
         url: 'https://example.com/op1',
         artists: [{ name: 'The Seatbelts', imageUrl: null }],
+        streams: [{ provider: 'spotify', url: 'https://open.spotify.com/x' }],
+        audioUrl: '/media/music/1/audio',
       },
     ],
     endings: [],

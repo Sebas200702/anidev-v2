@@ -102,13 +102,21 @@ export type AnimeThemeArtist = {
   malId: number | null
 }
 
+/** Store link of an anime theme (one per provider). */
+export type AnimeThemeStream = {
+  provider: string
+  url: string
+}
+
 /**
- * {@link AnimeThemeDB} with its credited artists (`music_artist` → `artist`).
+ * {@link AnimeThemeDB} with its credited artists (`music_artist` → `artist`)
+ * and its store links (`music_stream`).
  *
  * @see {@link getMusicByAnimeId}
  */
-export type AnimeThemeWithArtists = AnimeThemeDB & {
+export type AnimeThemeWithCredits = AnimeThemeDB & {
   artists: AnimeThemeArtist[]
+  streams: AnimeThemeStream[]
 }
 
 /**

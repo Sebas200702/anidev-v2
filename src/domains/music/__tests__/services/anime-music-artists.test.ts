@@ -4,7 +4,10 @@
  * @module domains/music/__tests__/services/anime-music-artists
  */
 import { describe, expect, it } from 'vitest'
-import { attachArtists } from '@music/services/anime-music/helpers'
+import {
+  attachArtists,
+  attachStreams,
+} from '@music/services/anime-music/helpers'
 
 const THEMES = [
   { id: 1, title: 'again', type: 'OP', sequence: 1, episodes: null },
@@ -58,5 +61,32 @@ describe('attachArtists', () => {
       { name: 'Shouko Nakagawa', malId: 5110 },
       { name: 'Guest Band', malId: null },
     ])
+  })
+})
+
+const link = (musicId: number, provider: string, country: string | null) => ({
+  id: 1,
+  musicId,
+  provider,
+  url: `https://${provider}.test/${musicId}/${country}`,
+  externalId: null,
+  country,
+})
+
+describe('attachStreams', () => {
+  it('keeps one link per store, ordered Spotify, Apple, Amazon', () => {
+    const [first, second] = attachStreams(THEMES, [
+      link(1, 'amazon', 'jp'),
+      link(1, 'apple', 'jp'),
+      link(1, 'apple', 'us'),
+      link(1, 'spotify', null),
+    ])
+
+    expect(first.streams).toEqual([
+      { provider: 'spotify', url: 'https://spotify.test/1/null' },
+      { provider: 'apple', url: 'https://apple.test/1/jp' },
+      { provider: 'amazon', url: 'https://amazon.test/1/jp' },
+    ])
+    expect(second.streams).toEqual([])
   })
 })

@@ -51,6 +51,8 @@ const opening1 = {
   episodes: '1-12',
   url: 'https://anidev.test/music/10/Blue-Bird',
   artists: [],
+  streams: [],
+  audioUrl: '/media/music/10/audio',
 }
 
 const resolve = (value: unknown[]) =>
@@ -84,6 +86,8 @@ describe('animeMusicService.getMusicPage', () => {
         episodes: '1-12',
         url: 'https://anidev.test/music/20/Long-Kiss',
         artists: [],
+        streams: [],
+        audioUrl: '/media/music/20/audio',
       },
       expect.objectContaining({ id: 11, order: 2, type: 'opening' }),
       expect.objectContaining({

@@ -8,21 +8,24 @@
  */
 import { animeMusicRepository } from '@music/repositories/anime-music'
 import { musicRelationRepository } from '@music/repositories/music-relation'
-import type { AnimeThemeWithArtists } from '@music/types/music-db-types'
+import { musicStreamRepository } from '@music/repositories/music-stream'
+import type { AnimeThemeWithCredits } from '@music/types/music-db-types'
 import { animeMusicCache } from '@music/cache/anime-music-cache'
 import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import { CacheTtl } from '@lib/cache/config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { attachArtists } from './helpers'
+import { attachArtists, attachStreams } from './helpers'
 
 const findThemesWithArtists = async (
   animeId: number
-): Promise<AnimeThemeWithArtists[]> => {
+): Promise<AnimeThemeWithCredits[]> => {
   const themes = await animeMusicRepository.findMusicByAnimeId(animeId)
-  const artists = await musicRelationRepository.findArtistsByMusicIds(
-    themes.map(({ id }) => id)
-  )
-  return attachArtists(themes, artists)
+  const ids = themes.map(({ id }) => id)
+  const [artists, streams] = await Promise.all([
+    musicRelationRepository.findArtistsByMusicIds(ids),
+    musicStreamRepository.findStreamsByMusicIds(ids),
+  ])
+  return attachStreams(attachArtists(themes, artists), streams)
 }
 
 /**
@@ -40,12 +43,12 @@ const findThemesWithArtists = async (
  */
 export const getMusicByAnimeId = async (
   animeId: number
-): Promise<StaleResult<AnimeThemeWithArtists[]>> =>
+): Promise<StaleResult<AnimeThemeWithCredits[]>> =>
   withStaleCache({
     key: animeMusicCache.key(animeId),
     staleKey: `${animeMusicCache.key(animeId)}:stale`,
     getCache: () => animeMusicCache.get(animeId),
-    getStaleCache: (key) => cacheGet<AnimeThemeWithArtists[]>(key),
+    getStaleCache: (key) => cacheGet<AnimeThemeWithCredits[]>(key),
     setCache: (_, value) => animeMusicCache.set(animeId, value),
     setStaleCache: (key, value) =>
       cacheSet(key, value, { ttlSeconds: CacheTtl.Stale }),
