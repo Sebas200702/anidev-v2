@@ -5,12 +5,16 @@
  * @module domains/anime/components/anime-themes/theme-row
  * @remarks
  * Playlist layout: track number, the song cover (iTunes/Spotify art through
- * `/media`, the placeholder when none is found), the `OP n`/`ED n` badge with
- * the song and the artist below, then the store links (ghost buttons)
- * and a play button that previews the theme's audio (`script.ts`). Store
- * links hide below `sm`.
+ * `/media`, over a vinyl glyph that shows while it loads or if it fails),
+ * the `OP n`/`ED n` badge with the song and the artist below, then the store
+ * links (ghost buttons) and a play button that previews the theme's audio
+ * (`script.ts`). Store links hide below `sm`.
  */
-import { IconPlayerPauseFilled, IconPlayerPlayFilled } from '@tabler/icons-react'
+import {
+  IconPlayerPauseFilled,
+  IconPlayerPlayFilled,
+  IconVinyl,
+} from '@tabler/icons-react'
 import Picture from '@components/picture/picture.astro'
 import { THEME_STORES } from './constants'
 import type { ThemeRow } from './types'
@@ -45,18 +49,24 @@ const stores = streams.flatMap(({ provider, url }) => {
   </span>
   <span
     aria-hidden="true"
-    class="border-border-strong bg-surface relative block size-18 overflow-hidden sm:size-20 rounded-md border"
+    class="border-border-strong bg-surface relative grid size-18 place-items-center overflow-hidden rounded-md border sm:size-20"
   >
+    <IconVinyl
+      className="text-on-surface-subtle size-8 opacity-60"
+      strokeWidth={1.25}
+    />
     {
       coverUrl && (
-        <Picture
-          imageUrl={coverUrl}
-          smallImageUrl={coverUrl}
-          imageStyles="size-full"
-          width={80}
-          height={80}
-          alt=""
-        />
+        <span class="absolute inset-0">
+          <Picture
+            imageUrl={coverUrl}
+            smallImageUrl={coverUrl}
+            imageStyles="size-full"
+            width={80}
+            height={80}
+            alt=""
+          />
+        </span>
       )
     }
   </span>

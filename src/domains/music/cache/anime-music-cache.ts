@@ -28,13 +28,15 @@ export const animeMusicCache = {
    *
    * @param animeId - Internal anime identifier (MAL ID in this schema)
    * @returns Deterministic cache key string
+   * @remarks `v2` rows carry the credited artists and store links; the
+   * version keeps rows cached before them from being served.
    *
    * @example
    * ```typescript
-   * animeMusicCache.key(5114) // 'music:anime:5114'
+   * animeMusicCache.key(5114) // 'music:anime:v2:5114'
    * ```
    */
-  key: (animeId: number) => `${CacheKeyPrefix.MusicByAnime}:${animeId}`,
+  key: (animeId: number) => `${CacheKeyPrefix.MusicByAnime}:v2:${animeId}`,
 
   /**
    * Retrieves cached music tracks for an anime.
