@@ -4,6 +4,10 @@
  * @module domains/anime/utils
  */
 export { hasSearchIntent } from './search-intent'
+export {
+  type AnimeDetailSections,
+  loadAnimeDetailSections,
+} from './load-anime-detail-sections'
 export { MAX_MAL_ID, parseMalId } from './parse-mal-id'
 export {
   type AnimePageResolution,
