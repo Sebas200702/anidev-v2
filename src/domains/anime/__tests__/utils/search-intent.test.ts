@@ -4,7 +4,7 @@
  * @module domains/anime/__tests__/utils/search-intent
  */
 import { describe, expect, it } from 'vitest'
-import { hasSearchIntent } from '@anime/utils'
+import { hasSearchIntent } from '@anime/utils/search-intent'
 import type { AnimeFiltersParams } from '@anime/types'
 
 const base: AnimeFiltersParams = { page: 1, limit: 10 }

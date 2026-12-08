@@ -1,0 +1,43 @@
+/**
+ * Realistic payloads that satisfy the music response schemas.
+ *
+ * @module domains/music/__tests__/fixtures/music-response-fixtures
+ */
+
+export const musicDetailsFixture = {
+  title: 'Tank!',
+  type: 'opening',
+  typeCode: 'OP',
+  versions: [
+    {
+      musicId: 7,
+      version: 1,
+      versionId: 70,
+      resolutions: [
+        {
+          resolution: '720p',
+          audioUrl: 'https://cdn.example.com/a.mp3',
+          videoUrl: 'https://cdn.example.com/v.webm',
+          songId: 700,
+        },
+      ],
+    },
+  ],
+  artist: [{ name: 'The Seatbelts', malId: 11 }],
+  streams: [
+    {
+      provider: 'spotify',
+      url: 'https://open.spotify.com/track/1',
+      externalId: '1',
+      country: null,
+    },
+  ],
+}
+
+export const musicCardFixture = {
+  id: 7,
+  title: 'Tank!',
+  type: 'opening',
+  typeCode: 'OP',
+  artists: [{ name: 'The Seatbelts', malId: 11 }],
+}
