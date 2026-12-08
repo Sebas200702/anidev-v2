@@ -18,7 +18,7 @@
  * ```
  */
 import Picture from '@components/picture/picture.astro'
-import { IconPlayerPlay } from '@tabler/icons-react'
+import { IconPlayerPlay, IconStarFilled } from '@tabler/icons-react'
 import type { AnimeDetails, AnimeFullDetails } from '@anime/types'
 import {
   buildHeroMeta,
@@ -91,7 +91,11 @@ const score = formatScore(full.score)
       score && (
         <div class="border-border-strong bg-surface-raised shadow-hard-sm rounded-editorial flex shrink-0 flex-col items-start gap-1 self-start border-2 px-5 py-3 md:items-end md:self-end">
           <p class="plate-label">Score</p>
-          <p class="font-heading text-on-surface text-4xl leading-none font-bold">
+          <p class="font-heading text-on-surface flex items-center gap-2 text-4xl leading-none font-bold">
+            <IconStarFilled
+              aria-hidden="true"
+              className="text-warning size-7 shrink-0"
+            />
             {score}
           </p>
           {full.rank != null && full.rank > 0 && (
