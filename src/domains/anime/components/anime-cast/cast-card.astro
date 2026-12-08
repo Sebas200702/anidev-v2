@@ -4,9 +4,9 @@
  *
  * @module domains/anime/components/anime-cast/cast-card
  * @remarks
- * The 3:4 character poster carries role and name over a bottom fade; the
- * voice actor's round portrait overlaps its lower-right corner, with name
- * and language beside it. One voice block per dub language in `languages`
+ * One raised plate: the 3:4 character poster (role and name over a bottom
+ * fade) on top, a footer with the voice actor's language and name below,
+ * and their round portrait bridging the two at the right. One voice block per dub language in `languages`
  * (`data-cast-voice`); only `active` is visible and the language picker
  * (`script.ts`) flips the rest. A missing voice shows "Unknown" and a
  * silhouette placeholder.
@@ -33,9 +33,11 @@ const voices = languages.map((language) => {
 })
 ---
 
-<li class="group/cast flex min-w-0 flex-col">
+<li
+  class="group/cast border-border bg-surface-raised hover:border-border-strong flex min-w-0 flex-col rounded-lg border transition-colors duration-200"
+>
   <div
-    class="border-border group-hover/cast:border-border-strong relative aspect-3/4 overflow-hidden rounded-lg border transition-colors duration-200"
+    class="relative aspect-3/4 overflow-hidden rounded-t-[calc(var(--radius-lg)-1px)]"
   >
     <CastPortrait imageUrl={imageUrl} width={240} height={320} />
     <div
@@ -55,9 +57,9 @@ const voices = languages.map((language) => {
       <div
         data-cast-voice={id}
         hidden={id !== active}
-        class="relative -mt-7 flex items-start justify-end gap-2.5 px-2.5"
+        class="relative flex items-start gap-3 px-3 pb-3"
       >
-        <div class="flex min-w-0 flex-col items-end gap-0.5 pt-8 text-right">
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5 pt-2.5">
           <p class="plate-label">{label}</p>
           <p
             class:list={[
@@ -68,7 +70,7 @@ const voices = languages.map((language) => {
             {actorName ?? 'Unknown'}
           </p>
         </div>
-        <span class="border-editorial-accent ring-surface relative size-14 shrink-0 overflow-hidden rounded-full border-[3px] ring-[3px]">
+        <span class="border-editorial-accent ring-surface-raised relative -mt-7 size-14 shrink-0 overflow-hidden rounded-full border-[3px] ring-[3px]">
           <CastPortrait imageUrl={actor?.imageUrl} width={56} height={56} />
         </span>
       </div>
