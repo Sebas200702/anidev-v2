@@ -4,12 +4,14 @@
  *
  * @module domains/anime/components/anime-themes/theme-row
  * @remarks
- * Playlist layout: track number, a sleeve with a CSS vinyl disc (stand-in
- * until song cover art is resolved), the `OP n`/`ED n` badge with the song,
- * and the artist below with a small brand-bordered portrait (initial when
- * the artist has no linked photo).
+ * Playlist layout: track number, the artist's round brand-bordered portrait
+ * (initial when none is linked), the `OP n`/`ED n` badge with the song and
+ * the artist below, then the store links and a play button that previews
+ * the theme's audio (`script.ts`). Store links hide below `sm`.
  */
+import { IconPlayerPauseFilled, IconPlayerPlayFilled } from '@tabler/icons-react'
 import Picture from '@components/picture/picture.astro'
+import { THEME_STORES } from './constants'
 import type { ThemeRow } from './types'
 
 interface Props extends ThemeRow {
@@ -17,12 +19,17 @@ interface Props extends ThemeRow {
   position: number
 }
 
-const { label, song, artist, artistImageUrl, position } = Astro.props as Props
+const { label, song, artist, artistImageUrl, streams, audioUrl, position } =
+  Astro.props as Props
 const artistInitial = artist?.trim().charAt(0).toUpperCase() || '?'
+const stores = streams.flatMap(({ provider, url }) => {
+  const store = THEME_STORES[provider]
+  return store ? [{ ...store, url }] : []
+})
 ---
 
 <li
-  class="group/theme hover:bg-surface-raised/60 grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-4 rounded-md px-2 py-3 sm:grid-cols-[1.75rem_3.5rem_minmax(0,1fr)]"
+  class="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-4 px-2 py-3 sm:grid-cols-[1.75rem_3.5rem_minmax(0,1fr)_auto]"
 >
   <span
     class="font-label text-on-surface-subtle hidden text-right text-sm tabular-nums sm:block"
@@ -31,17 +38,27 @@ const artistInitial = artist?.trim().charAt(0).toUpperCase() || '?'
   </span>
   <span
     aria-hidden="true"
-    class="border-border-strong bg-surface relative block size-14 overflow-hidden rounded-md border"
+    class="border-editorial-accent bg-surface relative flex size-14 items-center justify-center overflow-hidden rounded-full border-[3px]"
   >
-    <span
-      class="absolute inset-1 rounded-full bg-[repeating-radial-gradient(circle,var(--color-neutral-950)_0_2px,var(--color-neutral-900)_2px_3px)] shadow-[0_4px_12px_rgb(0_0_0/0.5)] motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover/theme:rotate-180"
-    >
-      <span
-        class="bg-editorial-accent absolute inset-[34%] rounded-full after:absolute after:inset-[38%] after:rounded-full after:bg-neutral-950"
-      ></span>
+    <span class="font-heading text-on-surface-subtle text-lg font-bold">
+      {artistInitial}
     </span>
+    {
+      artistImageUrl && (
+        <span class="absolute inset-0">
+          <Picture
+            imageUrl={artistImageUrl}
+            smallImageUrl={artistImageUrl}
+            imageStyles="size-full object-top"
+            width={56}
+            height={56}
+            alt=""
+          />
+        </span>
+      )
+    }
   </span>
-  <div class="flex min-w-0 flex-col gap-1.5">
+  <div class="flex min-w-0 flex-col gap-1">
     <p class="flex min-w-0 items-center gap-2">
       <span
         class="font-label bg-editorial-accent shrink-0 rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-neutral-50 uppercase"
@@ -54,31 +71,42 @@ const artistInitial = artist?.trim().charAt(0).toUpperCase() || '?'
     </p>
     {
       artist && (
-        <div class="flex min-w-0 items-center gap-2">
-          <span
+        <p class="text-on-surface-muted truncate text-[13px]">{artist}</p>
+      )
+    }
+  </div>
+  <div class="flex items-center gap-1.5">
+    {
+      stores.map(({ icon: StoreIcon, name, url }) => (
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${song} on ${name}`}
+          class="border-border-strong text-on-surface-muted hover:text-on-surface hover:border-on-surface-subtle focus-visible:outline-focus hidden size-8 place-items-center rounded-md border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:grid"
+        >
+          <StoreIcon aria-hidden="true" className="size-4" strokeWidth={1.75} />
+        </a>
+      ))
+    }
+    {
+      audioUrl && (
+        <button
+          type="button"
+          data-theme-play={audioUrl}
+          aria-pressed="false"
+          aria-label={`Play ${song}`}
+          class="group/play bg-editorial-accent hover:bg-brand-600 focus-visible:outline-focus ml-1 grid size-9 cursor-pointer place-items-center rounded-full text-neutral-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <IconPlayerPlayFilled
             aria-hidden="true"
-            class="border-editorial-accent bg-surface relative flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full border-2"
-          >
-            <span class="font-heading text-on-surface-subtle text-[11px] font-bold">
-              {artistInitial}
-            </span>
-            {artistImageUrl && (
-              <span class="absolute inset-0">
-                <Picture
-                  imageUrl={artistImageUrl}
-                  smallImageUrl={artistImageUrl}
-                  imageStyles="size-full object-top"
-                  width={28}
-                  height={28}
-                  alt=""
-                />
-              </span>
-            )}
-          </span>
-          <span class="text-on-surface-muted truncate text-[13px]">
-            {artist}
-          </span>
-        </div>
+            className="size-4 group-aria-pressed/play:hidden"
+          />
+          <IconPlayerPauseFilled
+            aria-hidden="true"
+            className="hidden size-4 group-aria-pressed/play:block"
+          />
+        </button>
       )
     }
   </div>

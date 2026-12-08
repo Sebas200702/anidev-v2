@@ -16,4 +16,8 @@ export interface ThemeRow {
   /** `Eps 1-25`, omitted when the range is unknown */
   episodes?: string
   url: string
+  /** One store link per provider, Spotify first */
+  streams: Array<{ provider: string; url: string }>
+  /** Audio preview played by the row's play button */
+  audioUrl?: string
 }

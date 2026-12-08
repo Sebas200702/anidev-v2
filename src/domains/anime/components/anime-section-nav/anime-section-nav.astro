@@ -40,6 +40,7 @@ const tabs = sections.map((section) => ({
 <script>
   import { initCastLanguages } from '@anime/components/anime-cast/script'
   import { initMediaGallery } from '@anime/components/anime-media-gallery/script'
+  import { initThemePlayer } from '@anime/components/anime-themes/script'
   import { initImageViewers } from '@components/image-viewer/script'
   import { initAnimeTabs } from './script'
 
@@ -51,6 +52,7 @@ const tabs = sections.map((section) => ({
       initMediaGallery(),
       initImageViewers(),
       initCastLanguages(),
+      initThemePlayer(),
     ]
     return () => disposers.forEach((dispose) => dispose())
   }

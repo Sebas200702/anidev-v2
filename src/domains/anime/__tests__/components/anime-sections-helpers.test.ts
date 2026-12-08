@@ -55,6 +55,8 @@ describe('buildThemeRows', () => {
       artist: 'The Seatbelts',
       episodes: 'Eps 1-25',
       url: 'https://anidev.app/music/1',
+      streams: [],
+      audioUrl: '/media/music/1/audio',
     })
     expect(rows.map(({ label }) => label)).toEqual(['OP 1', 'ED 1', 'ED 2'])
   })
@@ -69,6 +71,8 @@ describe('buildThemeRows', () => {
           episodes: null,
           url: 'https://anidev.app/music/9',
           artists: [],
+          streams: [],
+          audioUrl: '/media/music/9/audio',
         },
       ],
       endings: [],
@@ -91,6 +95,8 @@ describe('buildThemeRows', () => {
             { name: 'SID', imageUrl: null },
             { name: 'Yui', imageUrl: '/media/staff/5287/poster/small' },
           ],
+          streams: [],
+          audioUrl: '/media/music/3434/audio',
         },
       ],
       endings: [],
@@ -100,5 +106,25 @@ describe('buildThemeRows', () => {
       artist: 'SID, Yui',
       artistImageUrl: '/media/staff/5287/poster/small',
     })
+  })
+
+  it('carries the store links and the audio preview', () => {
+    const streams = [{ provider: 'spotify', url: 'https://open.spotify.com/x' }]
+    const [row] = buildThemeRows({
+      openings: [
+        {
+          order: 1,
+          title: 'again',
+          type: 'opening',
+          episodes: null,
+          url: 'https://anidev.app/music/3434',
+          artists: [],
+          streams,
+          audioUrl: '/media/music/3434/audio',
+        },
+      ],
+      endings: [],
+    })
+    expect(row).toMatchObject({ streams, audioUrl: '/media/music/3434/audio' })
   })
 })

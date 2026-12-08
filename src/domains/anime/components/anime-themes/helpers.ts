@@ -20,6 +20,8 @@ const toRow = ({
   episodes,
   url,
   artists = [],
+  streams = [],
+  audioUrl,
 }: AnimeMusic): ThemeRow => {
   const separatorIndex = title.indexOf(ARTIST_SEPARATOR)
   const hasTitleArtist = separatorIndex > 0
@@ -38,6 +40,8 @@ const toRow = ({
       artists.find(({ imageUrl }) => imageUrl)?.imageUrl ?? undefined,
     episodes: range ? `Eps ${range}` : undefined,
     url,
+    streams,
+    audioUrl,
   }
 }
 

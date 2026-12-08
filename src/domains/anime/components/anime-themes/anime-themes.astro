@@ -4,11 +4,10 @@
  *
  * @module domains/anime/components/anime-themes
  * @remarks
- * Playlist of themes: track number, vinyl sleeve, `OP n`/`ED n` badge, song,
- * artist (split from MAL's `"Song" by Artist` title) and the episode range. Overview passes
+ * Playlist of themes: track number, artist portrait, `OP n`/`ED n` badge,
+ * song, artist, store links and an audio preview button. Overview passes
  * `limit` + `viewAllHref`: the first rows plus a "View all N" link to the
- * Music tab, which omits `limit` and lists every theme. No play button until
- * a player exists.
+ * Music tab, which omits `limit` and lists every theme.
  *
  * @example
  * ```astro
@@ -33,6 +32,16 @@ interface Props {
 const { music, limit, viewAllHref } = Astro.props as Props
 const { shown, total, hasMore } = summarizeItems(buildThemeRows(music), limit)
 ---
+
+<script>
+  import { initThemePlayer } from './script'
+
+  let dispose = initThemePlayer()
+  document.addEventListener('astro:page-load', () => {
+    dispose()
+    dispose = initThemePlayer()
+  })
+</script>
 
 <DetailSection
   id="music"
