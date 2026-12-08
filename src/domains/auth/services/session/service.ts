@@ -45,14 +45,15 @@ export const sessionService = {
    * Resolves the current session from request cookies/headers via Better Auth `getSession`.
    *
    * @param requestHeaders - Incoming request headers containing session cookies
-   * @returns Session and user objects from Better Auth, or `null` when unauthenticated
+   * @returns `{ data, headers }` — `data` is the Better Auth session/user payload, or `null`
+   *   when unauthenticated; `headers` carries any refresh `Set-Cookie`
    *
    * @throws {SessionExpiredError} When Better Auth reports an expired session (mapped from
    *   messages containing `"session"` and `"expired"`)
    * @throws {AuthError} When Better Auth returns an unmapped failure via {@link mapBetterAuthError}
    *
    * @remarks
-   * Calls `auth.api.getSession({ headers })`. A `null` return indicates no active session
+   * Calls `auth.api.getSession({ headers, returnHeaders: true })`. A `null` `data` indicates no active session
    * without an error — distinct from {@link SessionExpiredError}, which signals an invalid
    * or expired token that should trigger re-authentication.
    *
@@ -63,18 +64,19 @@ export const sessionService = {
    * @example
    * ```typescript
    * const sessionData = await sessionService.getSession(request.headers)
-   * if (sessionData?.user) {
-   *   console.log(sessionData.user.email)
+   * if (sessionData.data?.user) {
+   *   console.log(sessionData.data.user.email)
    * }
    * ```
    */
   async getSession(requestHeaders: Headers) {
     try {
-      const session = await auth.api.getSession({
+      const result = await auth.api.getSession({
         headers: requestHeaders,
+        returnHeaders: true,
       })
 
-      return session
+      return { data: result.response, headers: result.headers }
     } catch (error) {
       throw mapBetterAuthError(error)
     }
