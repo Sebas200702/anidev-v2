@@ -1,0 +1,81 @@
+---
+/**
+ * AnimeMediaGallery — "Media gallery" section of the detail page.
+ *
+ * @module domains/anime/components/anime-media-gallery
+ * @remarks
+ * Four-column grid with the first trailer featured 2×2. Filter chips
+ * (All / Videos / Images) only appear for kinds that have items; filtering
+ * is a small plain script, and with JS off the gallery simply shows All.
+ *
+ * @example
+ * ```astro
+ * <AnimeMediaGallery media={media} title={details.title}
+ *   backdropUrl={details.bannerImageUrl} />
+ * ```
+ */
+import { DetailSection } from '@anime/components/detail-section'
+import type { AnimeMediaItem } from '@anime/types'
+import { getGalleryFilters, splitGalleryMedia } from './helpers'
+import MediaTile from './media-tile.astro'
+
+interface Props {
+  media: AnimeMediaItem[]
+  /** Anime title, for tile labels. */
+  title: string
+  /** Image shown behind video tiles (they carry no thumbnail). */
+  backdropUrl: string
+}
+
+const { media, title, backdropUrl } = Astro.props as Props
+const { featured, rest } = splitGalleryMedia(media)
+const filters = getGalleryFilters(media)
+---
+
+<script>
+  import { initMediaGallery } from './script'
+
+  let dispose = initMediaGallery()
+  document.addEventListener('astro:page-load', () => {
+    dispose()
+    dispose = initMediaGallery()
+  })
+</script>
+
+<div data-media-gallery>
+  <DetailSection id="media" title="Media gallery">
+    {
+      filters.length > 1 && (
+        <div slot="meta" role="group" aria-label="Filter media" class="flex gap-2">
+          {filters.map(({ id, label }) => (
+            <button
+              type="button"
+              data-media-filter={id}
+              aria-pressed={id === 'all' ? 'true' : 'false'}
+              class="font-label border-border-strong text-on-surface-muted hover:text-on-surface aria-pressed:bg-editorial-accent aria-pressed:text-on-surface aria-pressed:border-editorial-accent rounded-editorial focus-visible:outline-focus min-h-11 cursor-pointer border-2 px-4 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )
+    }
+    <ul class="grid grid-cols-2 gap-3 md:grid-cols-4">
+      {
+        featured && (
+          <MediaTile
+            item={featured}
+            title={title}
+            backdropUrl={backdropUrl}
+            isFeatured
+          />
+        )
+      }
+      {
+        rest.map((item) => (
+          <MediaTile item={item} title={title} backdropUrl={backdropUrl} />
+        ))
+      }
+    </ul>
+  </DetailSection>
+</div>

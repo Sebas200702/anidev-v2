@@ -1,0 +1,64 @@
+---
+/**
+ * AnimeCast — "Characters & cast" section of the detail page.
+ *
+ * @module domains/anime/components/anime-cast
+ * @remarks
+ * Two-column card grid on desktop: character portrait, name and role on the
+ * left, the Japanese voice actor right-aligned. Shows the first `limit`
+ * characters (there is no full-cast page to link yet).
+ *
+ * @example
+ * ```astro
+ * <AnimeCast characters={characters} />
+ * ```
+ */
+import { DetailSection } from '@anime/components/detail-section'
+import { PersonAvatar } from '@anime/components/person-avatar'
+import type { AnimeCharacter } from '@anime/types'
+import { pickJapaneseVoiceActor } from './helpers'
+
+interface Props {
+  characters: AnimeCharacter[]
+  /** Cards to show; defaults to 8. */
+  limit?: number
+}
+
+const { characters, limit = 8 } = Astro.props as Props
+const shown = characters.slice(0, limit)
+---
+
+<DetailSection id="characters" title="Characters & cast">
+  {
+    characters.length > shown.length && (
+      <p slot="meta" class="plate-label">
+        {shown.length} of {characters.length}
+      </p>
+    )
+  }
+  <ul class="grid gap-3 md:grid-cols-2">
+    {
+      shown.map(({ name, role, imageUrl, voiceActors }) => {
+        const actor = pickJapaneseVoiceActor(voiceActors)
+        const characterName = name ?? 'Unknown character'
+        return (
+          <li class="border-border bg-surface-raised flex items-center gap-3 rounded-lg border p-3">
+            <PersonAvatar name={characterName} imageUrl={imageUrl} />
+            <div class="flex min-w-0 flex-1 flex-col gap-1">
+              <p class="font-heading text-on-surface truncate text-sm font-bold">
+                {characterName}
+              </p>
+              {role && <p class="plate-label">{role}</p>}
+            </div>
+            {actor && (
+              <div class="flex min-w-0 flex-1 flex-col items-end gap-1 text-right">
+                <p class="text-on-surface truncate text-sm">{actor.name}</p>
+                <p class="plate-label">Japanese</p>
+              </div>
+            )}
+          </li>
+        )
+      })
+    }
+  </ul>
+</DetailSection>

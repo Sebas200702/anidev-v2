@@ -3,6 +3,11 @@
  *
  * @module domains/anime/showcase/schemas
  */
+import {
+  animeCharacterSchema,
+  animeMediaItemSchema,
+  animeStaffSchema,
+} from '@anime/schemas'
 import { z } from 'zod'
 import { isNavigableUrl } from '@utils/navigable-url'
 
@@ -14,3 +19,12 @@ export const genresSchema = z.array(
     url: z.string().refine(isNavigableUrl),
   })
 )
+
+/** `characters` JSON control: a cast list, or `null` for a failed source. */
+export const charactersSchema = z.array(animeCharacterSchema).nullable()
+
+/** `staff` JSON control: a staff list, or `null` for a failed source. */
+export const staffSchema = z.array(animeStaffSchema).nullable()
+
+/** `media` JSON control: media items, or `null` for a failed source. */
+export const mediaSchema = z.array(animeMediaItemSchema).nullable()

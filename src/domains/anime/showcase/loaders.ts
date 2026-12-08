@@ -7,8 +7,6 @@
  * that falls back to the entry's fixture. Returning `undefined` means "no usable
  * record", which the route reports as a fixture render.
  */
-import { animeDetailsFixture } from '@anime/fixtures'
-import { animeService } from '@anime/services/anime'
 import { animeCarouselService } from '@anime/services/anime-carousel'
 import { animeListService } from '@anime/services/anime-list'
 import { SHOWCASE_CARD_SEARCH_LIMIT } from '@anime/constants'
@@ -38,13 +36,4 @@ export const loadCarousel = async ({ recordId }: ShowcaseLoadOptions) => {
     : undefined
 
   return { items, item: match ?? items[0] }
-}
-
-/** One anime detail record. */
-export const loadDetails = async ({ recordId }: ShowcaseLoadOptions) => {
-  const { value } = await animeService.getAnimeDetails(
-    recordId ?? animeDetailsFixture.malId
-  )
-
-  return value ? { animeDetails: value } : undefined
 }

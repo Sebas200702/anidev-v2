@@ -1,0 +1,84 @@
+---
+/**
+ * AnimeInfoAside — "Information" and "Genres" panels of the detail aside.
+ *
+ * @module domains/anime/components/anime-info-aside
+ * @remarks
+ * Renders only rows with a known value (no `Unknown`, `0` or blanks). Studios
+ * link to the producer search, genres and themes to the genre search. The
+ * sticky positioning belongs to the composer's `<aside>`, not to this panel.
+ *
+ * @example
+ * ```astro
+ * <AnimeInfoAside full={full} />
+ * ```
+ */
+import type { AnimeFullDetails } from '@anime/types'
+import { buildInfoRows, getGenreLinks } from './helpers'
+
+interface Props {
+  full: AnimeFullDetails
+}
+
+const { full } = Astro.props as Props
+const rows = buildInfoRows(full)
+const genres = getGenreLinks(full)
+const linkClass =
+  'text-on-surface hover:text-editorial-ink focus-visible:outline-focus underline decoration-border-strong underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2'
+---
+
+{
+  rows.length > 0 && (
+    <section
+      aria-labelledby="information-heading"
+      class="border-border bg-surface-raised rounded-lg border p-5"
+    >
+      <h2 id="information-heading" class="kicker">
+        Information
+      </h2>
+      <dl class="divide-border mt-3 flex flex-col divide-y">
+        {rows.map(({ label, value, links }) => (
+          <div class="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-3 py-2.5">
+            <dt class="plate-label pt-0.5">{label}</dt>
+            <dd class="text-on-surface text-sm">
+              {links
+                ? links.map(({ name, href }, index) => (
+                    <>
+                      {index > 0 && ', '}
+                      <a href={href} class={linkClass}>
+                        {name}
+                      </a>
+                    </>
+                  ))
+                : value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+{
+  genres.length > 0 && (
+    <section
+      aria-labelledby="genres-heading"
+      class="border-border bg-surface-raised rounded-lg border p-5"
+    >
+      <h2 id="genres-heading" class="kicker">
+        Genres
+      </h2>
+      <ul class="mt-4 flex flex-wrap gap-2">
+        {genres.map(({ name, href }) => (
+          <li>
+            <a
+              href={href}
+              class="font-label border-border-strong text-on-surface-muted hover:text-on-surface hover:border-on-surface-muted rounded-editorial focus-visible:outline-focus inline-flex min-h-11 items-center border px-3 text-xs tracking-[0.12em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              {name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

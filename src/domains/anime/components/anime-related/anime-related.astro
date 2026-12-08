@@ -1,0 +1,48 @@
+---
+/**
+ * AnimeRelated — "Related" section of the detail page.
+ *
+ * @module domains/anime/components/anime-related
+ * @remarks
+ * Typographic cards (the relation DTO carries no artwork): relation label in
+ * accent ink, then the title. Each links to `/anime/{id}`, which redirects to
+ * the canonical slug URL.
+ *
+ * @example
+ * ```astro
+ * <AnimeRelated relations={full.relations} />
+ * ```
+ */
+import { DetailSection } from '@anime/components/detail-section'
+import type { AnimeFullDetails } from '@anime/types'
+import { flattenRelations } from './helpers'
+
+interface Props {
+  relations: AnimeFullDetails['relations']
+}
+
+const { relations } = Astro.props as Props
+const cards = flattenRelations(relations)
+---
+
+<DetailSection id="related" title="Related">
+  <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    {
+      cards.map(({ relation, title, href }) => (
+        <li>
+          <a
+            href={href}
+            class="border-border bg-surface-raised hover:border-border-strong hover:shadow-hard-sm focus-visible:outline-focus flex h-full min-h-24 flex-col justify-between gap-3 rounded-lg border p-4 transition-shadow duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
+          >
+            <span class="font-label text-editorial-ink text-[11px] font-bold tracking-[0.2em] uppercase">
+              {relation}
+            </span>
+            <span class="font-heading text-on-surface text-sm font-bold text-balance">
+              {title}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</DetailSection>

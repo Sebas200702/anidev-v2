@@ -1,0 +1,40 @@
+---
+/**
+ * DetailSection — titled, anchor-addressable block of the anime detail page.
+ *
+ * @module domains/anime/components/detail-section
+ * @remarks
+ * Gives every section the same heading rhythm and an `id` the section nav
+ * links to. `scroll-mt-*` keeps the heading clear of the sticky site header.
+ * The optional `meta` slot sits right of the heading (counts, filters).
+ *
+ * @example
+ * ```astro
+ * <DetailSection id="staff" title="Staff">…</DetailSection>
+ * ```
+ */
+interface Props {
+  /** Anchor id, also used to derive the heading id. */
+  id: string
+  title: string
+}
+
+const { id, title } = Astro.props as Props
+const headingId = `${id}-heading`
+---
+
+<section id={id} aria-labelledby={headingId} class="flex scroll-mt-36 flex-col gap-5">
+  <div
+    class="border-border flex flex-wrap items-end justify-between gap-3 border-b pb-3"
+  >
+    <h2
+      id={headingId}
+      class="font-heading text-on-surface flex items-center gap-3 text-lg font-bold tracking-[0.12em] uppercase md:text-xl"
+    >
+      <span aria-hidden="true" class="bg-editorial-accent block h-4 w-1"></span>
+      {title}
+    </h2>
+    <slot name="meta" />
+  </div>
+  <slot />
+</section>
