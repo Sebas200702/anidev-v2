@@ -7,13 +7,16 @@
  * @remarks
  * Episode numbers are unique per anime (`episode_anime_number_unique`). Sources
  * and subtitles cascade-delete when an episode row is removed. Duration and
- * aired fields are stored as text to preserve upstream formatting.
+ * aired fields are stored as text to preserve upstream formatting. Sources are
+ * unique per `(episode, provider, audio)` so scraper refreshes upsert in
+ * place; `src` stores the mutable (possibly sealed) stream payload.
  *
  * @see {@link module:lib/db/schemas/anime} for parent series
  * @see {@link module:lib/db/schemas/episode-media} for episode thumbnails
  */
 import {
   integer,
+  jsonb,
   pgTable,
   serial,
   text,
@@ -48,11 +51,32 @@ export const episode = pgTable(
 )
 
 /**
- * Streaming or download source URL (`episode_source` table) for an episode.
+ * Streaming source for an episode (`episode_source` table): one row per
+ * `(episode, provider, audio)` combination, unique via
+ * `episode_source_episode_provider_audio_unique`.
  *
  * **Key columns:**
  * - `episodeId` — FK to {@link episode.id}; cascade on delete.
- * - `src` — Stream or file URL; unique per `(episodeId, src)`.
+ * - `provider` — Upstream provider key (`sun`, `bee`, `hop`, `kiwi`, `knob`,
+ *   `bun`, `cog`, `miruro`). Part of the unique key: the scraper upserts on
+ *   it, so a token refresh rewrites the row instead of appending a duplicate.
+ * - `src` — Opaque stream payload. For `miruro` rows this is the SEALED token
+ *   the playback proxy unseals; it is mutable and refreshed by the scraper.
+ *   The stable signed reference is {@link episodeSource.id}, never `src`.
+ * - `serverName` — Optional upstream server label.
+ * - `format` — Container format: `hls`, `mp4` or `webm`.
+ * - `quality` — Optional resolution/quality label.
+ * - `audio` — Audio track variant: `sub` (original audio + subtitles) or
+ *   `dub`.
+ * - `headers` — Flat key→value JSON merged on top of the playback proxy's
+ *   per-host defaults. Server-side only, never exposed to the client.
+ * - `priority` — Preference order within an episode/audio group (lower
+ *   first); mirrors {@link module:lib/db/schemas/episode-media} `priority`.
+ *
+ * @remarks
+ * Constrained value sets (`format`, `audio`) are plain `text` columns like the
+ * rest of the schemas — the repo documents the allowed values here instead of
+ * declaring `pgEnum`/`CHECK` constraints.
  */
 export const episodeSource = pgTable(
   'episode_source',
@@ -62,8 +86,21 @@ export const episodeSource = pgTable(
       .notNull()
       .references(() => episode.id, { onDelete: 'cascade' }),
     src: text('src').notNull(),
+    provider: text('provider').notNull(),
+    serverName: text('server_name'),
+    format: text('format').notNull(),
+    quality: text('quality'),
+    audio: text('audio').notNull(),
+    headers: jsonb('headers'),
+    priority: integer('priority').notNull().default(100),
   },
-  (t) => [uniqueIndex('episode_source_unique').on(t.episodeId, t.src)]
+  (t) => [
+    uniqueIndex('episode_source_episode_provider_audio_unique').on(
+      t.episodeId,
+      t.provider,
+      t.audio
+    ),
+  ]
 )
 
 /**
