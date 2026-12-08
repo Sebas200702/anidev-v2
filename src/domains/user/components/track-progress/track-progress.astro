@@ -23,8 +23,11 @@ const percent = getProgressPercent(watched, totalEpisodes)
 const label = formatProgressLabel(watched, totalEpisodes)
 ---
 
-<section class="flex flex-col gap-3">
-  <h2 class="plate-label">Track progress</h2>
+<section
+  aria-labelledby="track-progress-heading"
+  class="border-border bg-surface-raised flex flex-col gap-3 rounded-lg border p-5"
+>
+  <h2 id="track-progress-heading" class="kicker">Track progress</h2>
   <div
     class="rounded-editorial border-border bg-surface-overlay h-2 w-full overflow-hidden border"
     role="progressbar"

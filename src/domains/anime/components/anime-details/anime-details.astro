@@ -40,8 +40,15 @@ import type { AnimeDetailsProps } from './types'
 
 type Props = AnimeDetailsProps
 
-const { details, full, characters, staff, media } = Astro.props as Props
-const sections = getDetailSections({ full, characters, staff, media })
+const { details, full, characters, staff, media, related } =
+  Astro.props as Props
+const sections = getDetailSections({
+  full,
+  characters,
+  staff,
+  media,
+  related,
+})
 const visible = new Set(sections.map(({ id }) => id))
 ---
 
@@ -52,7 +59,7 @@ const visible = new Set(sections.map(({ id }) => id))
   <div class="mx-auto mt-10 flex max-w-7xl flex-col gap-10 px-4 md:px-8">
     <AnimeSectionNav sections={sections} />
     <div
-      class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]"
+      class="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]"
     >
       <div class="flex min-w-0 flex-col gap-16">
         {visible.has('overview') && <AnimeSynopsis synopsis={full.synopsis} />}
@@ -72,11 +79,15 @@ const visible = new Set(sections.map(({ id }) => id))
             />
           )
         }
-        {visible.has('related') && <AnimeRelated relations={full.relations} />}
+        {
+          visible.has('related') && related && (
+            <AnimeRelated related={related} />
+          )
+        }
       </div>
       <aside
         aria-label="Anime information"
-        class="flex flex-col gap-6 lg:sticky lg:top-32 lg:self-start"
+        class="flex min-w-0 flex-col gap-6 lg:sticky lg:top-32 lg:self-start"
       >
         <AnimeInfoAside full={full} />
         <slot name="aside-extra" />

@@ -1,5 +1,5 @@
 /**
- * Showcase entries for the detail page's information aside and media gallery.
+ * Showcase entries for the detail page's aside, media gallery and related.
  *
  * @module domains/anime/showcase/entries-detail-media
  * @remarks
@@ -10,16 +10,18 @@
  */
 import AnimeInfoAside from '@anime/components/anime-info-aside/anime-info-aside.astro'
 import AnimeMediaGallery from '@anime/components/anime-media-gallery/anime-media-gallery.astro'
+import AnimeRelated from '@anime/components/anime-related/anime-related.astro'
 import {
   animeDetailsFixture,
   animeFullFixture,
   animeMediaFixture,
+  animeRelatedFixture,
 } from '@anime/fixtures'
 import type { ShowcaseEntry } from '@components/showcase'
 import { loadFromDetailPage } from './loaders-details'
 import { mediaSchema } from './schemas'
 
-/** Information aside and media gallery. */
+/** Information aside, media gallery and related works. */
 export const detailMediaEntries: readonly ShowcaseEntry[] = [
   {
     slug: 'anime-info-aside',
@@ -75,5 +77,17 @@ export const detailMediaEntries: readonly ShowcaseEntry[] = [
         values: { media: JSON.stringify(animeMediaFixture.slice(1)) },
       },
     ],
+  },
+  {
+    slug: 'anime-related',
+    title: 'AnimeRelated',
+    owner: 'anime',
+    summary: 'Anime cards for related works, each tagged with its relation.',
+    component: AnimeRelated,
+    fixture: { related: animeRelatedFixture },
+    load: loadFromDetailPage(({ related }) =>
+      related ? { related } : undefined
+    ),
+    controls: [{ name: 'related', label: 'Related (JSON)', kind: 'json' }],
   },
 ]

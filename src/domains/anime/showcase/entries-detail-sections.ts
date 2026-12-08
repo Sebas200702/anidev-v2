@@ -3,13 +3,12 @@
  *
  * @module domains/anime/showcase/entries-detail-sections
  * @remarks
- * Section nav, synopsis, cast, staff, themes and related. Each loads from the
+ * Section nav, synopsis, cast, staff and themes. Each loads from the
  * detail-page services and falls back to the Cowboy Bebop fixtures.
  *
  * @see {@link module:domains/anime/showcase/entries-details}
  */
 import AnimeCast from '@anime/components/anime-cast/anime-cast.astro'
-import AnimeRelated from '@anime/components/anime-related/anime-related.astro'
 import AnimeSectionNav from '@anime/components/anime-section-nav/anime-section-nav.astro'
 import AnimeStaffList from '@anime/components/anime-staff-list/anime-staff-list.astro'
 import AnimeSynopsis from '@anime/components/anime-synopsis/anime-synopsis.astro'
@@ -19,6 +18,7 @@ import {
   animeCharactersFixture,
   animeFullFixture,
   animeMediaFixture,
+  animeRelatedFixture,
   animeStaffFixture,
 } from '@anime/fixtures'
 import type { ShowcaseEntry } from '@components/showcase'
@@ -30,6 +30,7 @@ const fixtureSections = getDetailSections({
   characters: animeCharactersFixture,
   staff: animeStaffFixture,
   media: animeMediaFixture,
+  related: animeRelatedFixture,
 })
 
 /** The detail page's content sections, in page order. */
@@ -134,15 +135,5 @@ export const detailSectionEntries: readonly ShowcaseEntry[] = [
         },
       },
     ],
-  },
-  {
-    slug: 'anime-related',
-    title: 'AnimeRelated',
-    owner: 'anime',
-    summary: 'Typographic cards linking related anime.',
-    component: AnimeRelated,
-    fixture: { relations: animeFullFixture.relations },
-    load: loadFromDetailPage(({ full }) => ({ relations: full.relations })),
-    controls: [{ name: 'relations', label: 'Relations (JSON)', kind: 'json' }],
   },
 ]

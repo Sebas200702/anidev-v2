@@ -13,3 +13,4 @@ export {
   type AnimePageResolution,
   resolveAnimePage,
 } from './resolve-anime-page'
+export { formatPersonName } from './person-name'

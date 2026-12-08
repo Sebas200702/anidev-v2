@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => ({
   getAnimeCharacters: vi.fn(),
   getAnimeStaff: vi.fn(),
   getMediaPage: vi.fn(),
+  getRelatedCards: vi.fn(),
 }))
 vi.mock('@anime/services/anime-full', () => ({
   animeFullService: { getAnimeFullByMalId: mocks.getAnimeFullByMalId },
@@ -33,12 +34,33 @@ vi.mock('@anime/services/anime-staff', () => ({
 vi.mock('@anime/services/anime-media', () => ({
   animeMediaService: { getMediaPage: mocks.getMediaPage },
 }))
+vi.mock('@anime/services/anime-related', () => ({
+  animeRelatedService: { getRelatedCards: mocks.getRelatedCards },
+}))
 
 const { loadAnimeDetailSections } = await import(
   '@anime/utils/load-anime-detail-sections'
 )
 
-const full = { malId: 1, title: 'Cowboy Bebop' }
+const full = {
+  malId: 1,
+  title: 'Cowboy Bebop',
+  relations: [
+    {
+      relation: 'Side story',
+      entry: [
+        { relatedId: 5, title: 'Tengoku no Tobira', url: '' },
+        { relatedId: 17205, title: 'Ein no Natsuyasumi', url: '' },
+      ],
+    },
+    {
+      relation: 'side story',
+      entry: [{ relatedId: 5, title: 'Tengoku no Tobira', url: '' }],
+    },
+    { relation: 'other', entry: [{ relatedId: 404, title: 'Gone', url: '' }] },
+  ],
+}
+const card = (malId: number) => ({ malId, title: `Anime ${malId}` })
 const characters = [{ malId: 1, name: 'Spike Spiegel' }]
 const staff = [{ person: { malId: 2, name: 'Shinichirou Watanabe' } }]
 const media = [{ id: 1, mediaType: 'trailer', url: '/media/x' }]
@@ -56,6 +78,7 @@ beforeEach(() => {
     value: { list: media, total: 1 },
     isStale: false,
   })
+  mocks.getRelatedCards.mockResolvedValue([card(5), card(17205)])
 })
 
 describe('loadAnimeDetailSections', () => {
@@ -65,7 +88,13 @@ describe('loadAnimeDetailSections', () => {
       characters,
       staff,
       media,
+      related: [
+        { relation: 'Side story', anime: card(5) },
+        { relation: 'Side story', anime: card(17205) },
+      ],
     })
+    // Duplicate relation groups collapse to one id each.
+    expect(mocks.getRelatedCards).toHaveBeenCalledWith([5, 17205, 404])
     expect(mocks.getMediaPage).toHaveBeenCalledWith({
       malId: 1,
       page: 1,
@@ -81,12 +110,14 @@ describe('loadAnimeDetailSections', () => {
   it('hides only the secondary sections that fail', async () => {
     mocks.getAnimeCharacters.mockRejectedValue(infraError())
     mocks.getMediaPage.mockRejectedValue(new Error('boom'))
+    mocks.getRelatedCards.mockRejectedValue(infraError())
 
     expect(await loadAnimeDetailSections(1)).toEqual({
       full,
       characters: null,
       staff,
       media: null,
+      related: null,
     })
   })
 })

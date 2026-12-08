@@ -82,6 +82,17 @@ describe('getStudioLinks', () => {
 })
 
 describe('getGenreLinks', () => {
+  it('drops themes that repeat a genre', () => {
+    const space = { malId: 29, name: 'Space' }
+    const adultCast = { malId: 50, name: 'Adult Cast' }
+    expect(
+      getGenreLinks({ genres: [space, adultCast], themes: [adultCast, space] })
+    ).toEqual([
+      { name: 'Space', href: '/search?genre=29' },
+      { name: 'Adult Cast', href: '/search?genre=50' },
+    ])
+  })
+
   it('merges genres and themes into search links', () => {
     expect(getGenreLinks(animeFullFixture)).toEqual([
       { name: 'Action', href: '/search?genre=1' },

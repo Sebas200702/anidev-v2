@@ -4,7 +4,10 @@
  *
  * @module domains/anime/components/anime-synopsis
  * @remarks
- * Keeps the measure near 72ch and preserves the source's paragraph breaks.
+ * Keeps the measure near 72ch and preserves paragraph breaks. Long synopses
+ * clamp to five lines behind a "Read more" toggle — a visually hidden
+ * checkbox, so it works without JavaScript. MAL's trailing `[Written by …]`
+ * credit renders apart from the prose.
  *
  * @example
  * ```astro
@@ -12,18 +15,48 @@
  * ```
  */
 import { DetailSection } from '@anime/components/detail-section'
+import { splitSynopsis } from './helpers'
 
 interface Props {
   synopsis: string
 }
 
 const { synopsis } = Astro.props as Props
+const { body, credit, isLong } = splitSynopsis(synopsis)
 ---
 
 <DetailSection id="overview" title="Synopsis">
-  <p
-    class="font-body text-on-surface-muted max-w-[72ch] text-base leading-relaxed whitespace-pre-line"
-  >
-    {synopsis}
-  </p>
+  <div class="group flex max-w-[72ch] flex-col items-start gap-3">
+    {
+      isLong && (
+        <input
+          id="synopsis-toggle"
+          type="checkbox"
+          class="peer sr-only"
+          aria-controls="synopsis-body"
+        />
+      )
+    }
+    <p
+      id="synopsis-body"
+      class:list={[
+        'font-body text-on-surface-muted text-base leading-relaxed whitespace-pre-line',
+        isLong && 'line-clamp-5 group-has-checked:line-clamp-none',
+      ]}
+    >
+      {body}
+    </p>
+    {
+      isLong && (
+        <label
+          for="synopsis-toggle"
+          class="font-label text-editorial-ink peer-focus-visible:outline-focus cursor-pointer text-xs font-bold tracking-[0.18em] uppercase peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4"
+        >
+          <span class="group-has-checked:hidden">Read more</span>
+          <span class="hidden group-has-checked:inline">Read less</span>
+        </label>
+      )
+    }
+    {credit && <p class="plate-label">{credit}</p>}
+  </div>
 </DetailSection>

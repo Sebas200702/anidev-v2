@@ -8,6 +8,7 @@ import type {
   AnimeDetails,
   AnimeFullDetails,
   AnimeMediaItem,
+  AnimeRelatedCard,
   AnimeStaff,
 } from '@anime/types'
 
@@ -27,10 +28,11 @@ export interface AnimeDetailsProps {
   characters: AnimeCharacter[] | null
   staff: AnimeStaff[] | null
   media: AnimeMediaItem[] | null
+  related: AnimeRelatedCard[] | null
 }
 
 /** Inputs that decide which sections render. */
 export type DetailSectionInput = Pick<
   AnimeDetailsProps,
-  'full' | 'characters' | 'staff' | 'media'
+  'full' | 'characters' | 'staff' | 'media' | 'related'
 >

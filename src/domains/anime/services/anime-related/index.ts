@@ -1,0 +1,1 @@
+export { animeRelatedService } from './service'

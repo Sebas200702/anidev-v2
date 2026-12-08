@@ -17,6 +17,7 @@ import {
   animeDetailsFixture,
   animeFullFixture,
   animeMediaFixture,
+  animeRelatedFixture,
   animeStaffFixture,
 } from '@anime/fixtures'
 import { ANIME_STATUSES } from '@anime/constants'
@@ -32,6 +33,7 @@ const pageFixture = {
   characters: animeCharactersFixture,
   staff: animeStaffFixture,
   media: animeMediaFixture,
+  related: animeRelatedFixture,
 }
 
 /** Detail-page composer, its hero, then every section's own entry. */

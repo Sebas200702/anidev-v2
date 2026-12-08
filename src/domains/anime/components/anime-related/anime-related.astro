@@ -1,46 +1,39 @@
 ---
 /**
- * AnimeRelated — "Related" section of the detail page.
+ * AnimeRelated — related works as catalog poster cards.
  *
  * @module domains/anime/components/anime-related
  * @remarks
- * Typographic cards (the relation DTO carries no artwork): relation label in
- * accent ink, then the title. Each links to `/anime/{id}`, which redirects to
- * the canonical slug URL.
+ * Reuses {@link AnimeCard} so related titles look exactly like the catalog
+ * grid, with the relation label (`Side story`, `Sequel`, …) filed above each
+ * card. The page route resolves and deduplicates the cards; titles missing
+ * from the catalog or under the parental floor never reach this component.
  *
  * @example
  * ```astro
- * <AnimeRelated relations={full.relations} />
+ * <AnimeRelated related={sections.related} />
  * ```
  */
+import AnimeCard from '@anime/components/anime-card/anime-card.astro'
 import { DetailSection } from '@anime/components/detail-section'
-import type { AnimeFullDetails } from '@anime/types'
-import { flattenRelations } from './helpers'
+import type { AnimeRelatedCard } from '@anime/types'
 
 interface Props {
-  relations: AnimeFullDetails['relations']
+  related: AnimeRelatedCard[]
 }
 
-const { relations } = Astro.props as Props
-const cards = flattenRelations(relations)
+const { related } = Astro.props as Props
 ---
 
 <DetailSection id="related" title="Related">
-  <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+  <ul
+    class="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] sm:gap-y-8 sm:overflow-visible sm:px-0 sm:pb-0"
+  >
     {
-      cards.map(({ relation, title, href }) => (
-        <li>
-          <a
-            href={href}
-            class="border-border bg-surface-raised hover:border-border-strong hover:shadow-hard-sm focus-visible:outline-focus flex h-full min-h-24 flex-col justify-between gap-3 rounded-lg border p-4 transition-shadow duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
-          >
-            <span class="font-label text-editorial-ink text-[11px] font-bold tracking-[0.2em] uppercase">
-              {relation}
-            </span>
-            <span class="font-heading text-on-surface text-sm font-bold text-balance">
-              {title}
-            </span>
-          </a>
+      related.map(({ relation, anime }) => (
+        <li class="flex w-56 shrink-0 snap-start flex-col gap-2 sm:w-auto sm:min-w-0">
+          <span class="plate-label text-editorial-ink">{relation}</span>
+          <AnimeCard anime={anime} />
         </li>
       ))
     }
