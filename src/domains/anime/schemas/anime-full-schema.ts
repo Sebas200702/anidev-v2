@@ -86,8 +86,19 @@ export const animeFullDetailsSchema = z.object({
     z.object({
       name: z.string(),
       role: z.string(),
+      malId: z.number(),
     })
   ),
+  /** ISO-8601 start of airing; `null` until the catalog pipeline fills it. */
+  airedFrom: z.string().nullable(),
+  /** ISO-8601 end of airing; `null` while airing or unknown. */
+  airedTo: z.string().nullable(),
+  /** Episode duration as published by the source (e.g. `24 min per ep`). */
+  duration: z.string().nullable(),
+  /** Adaptation source (e.g. `Original`, `Manga`). */
+  source: z.string().nullable(),
+  /** Global score rank (MAL). */
+  rank: z.number().nullable(),
   rating: z.string(),
   season: z.string(),
   background: z.string(),
