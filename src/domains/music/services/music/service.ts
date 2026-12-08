@@ -81,28 +81,19 @@ export const musicService = {
           throw musicNotFound(id)
         }
 
-        let resolutionsByVersionId: Record<number, MusicResolutionDB[]> = {}
-
-        if (versions.length > 0) {
-          const resolutionLists = await Promise.all(
-            versions.map((v: MusicVersionDB) =>
-              musicVersionRepository.findResolutionsByVersionId(v.versionId)
-            )
-          )
-
-          resolutionsByVersionId = versions.reduce<
-            Record<number, MusicResolutionDB[]>
-          >(
-            (
-              acc: Record<number, MusicResolutionDB[]>,
-              v: MusicVersionDB,
-              index: number
-            ): Record<number, MusicResolutionDB[]> => {
-              acc[v.versionId] = resolutionLists[index]
-              return acc
-            },
-            {}
-          )
+        const resolutionRows =
+          versions.length > 0
+            ? await musicVersionRepository.findResolutionsByVersionIds(
+                versions.map((version: MusicVersionDB) => version.versionId)
+              )
+            : []
+        const resolutionsByVersionId: Record<number, MusicResolutionDB[]> = {}
+        for (const resolution of resolutionRows) {
+          const { musicVersionId } = resolution
+          if (musicVersionId == null) continue
+          const group = resolutionsByVersionId[musicVersionId] ?? []
+          group.push(resolution)
+          resolutionsByVersionId[musicVersionId] = group
         }
 
         const details = mapMusicDetail({

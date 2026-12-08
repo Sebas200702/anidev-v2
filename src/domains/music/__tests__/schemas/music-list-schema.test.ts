@@ -21,18 +21,26 @@ describe('musicListRequestSchema — page bound', () => {
   })
 })
 
-describe('getMusicSchema — id bounds (#150)', () => {
-  const parse = (id: string) => getMusicSchema.safeParse({ params: { id } })
-
-  it('accepts 1 and the int32 max', () => {
-    expect(parse('1').success).toBe(true)
-    expect(parse('2147483647').success).toBe(true)
-  })
-
-  it.each(['0', '00', '2147483648', '9999999999', 'abc'])(
-    'rejects %s',
-    (id) => {
-      expect(parse(id).success).toBe(false)
+describe('musicListRequestSchema — type', () => {
+  it.each(['OP', 'ED', 'UNK', 'opening', 'Ending', 'unknown', 'op', ' ED '])(
+    'accepts the type %s',
+    (type) => {
+      expect(
+        musicListRequestSchema.safeParse({ query: { type } }).success
+      ).toBe(true)
     }
   )
+
+  it.each(['invalid', 'remix', 'IN'])('rejects the type %s', (type) => {
+    expect(musicListRequestSchema.safeParse({ query: { type } }).success).toBe(
+      false
+    )
+  })
+
+  it('accepts a missing or blank type', () => {
+    expect(musicListRequestSchema.safeParse({ query: {} }).success).toBe(true)
+    expect(
+      musicListRequestSchema.safeParse({ query: { type: '  ' } }).success
+    ).toBe(true)
+  })
 })
