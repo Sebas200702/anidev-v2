@@ -1,0 +1,37 @@
+---
+/**
+ * The anonymous state of {@link AddToList}.
+ *
+ * @module domains/user/components/add-to-list/sign-in-prompt
+ * @remarks
+ * Kept separate so it can become a link to the login page once one exists
+ * (decision L3) without touching the authenticated form.
+ */
+import { SUBMIT_LABELS } from './constants'
+
+interface Props {
+  malId: number
+}
+
+const { malId } = Astro.props
+const noteId = `list-sign-in-${malId}`
+---
+
+<div class="flex flex-col gap-2" data-add-to-list="anonymous">
+  <button
+    type="button"
+    class="button-primary min-h-11.5 self-start opacity-70"
+    aria-expanded="false"
+    aria-controls={noteId}
+    data-sign-in-trigger
+  >
+    {SUBMIT_LABELS.add}
+  </button>
+  <p
+    id={noteId}
+    class="text-on-surface-muted min-h-5 text-sm"
+    aria-live="polite"
+    data-sign-in-note
+  >
+  </p>
+</div>

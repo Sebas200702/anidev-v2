@@ -1,0 +1,47 @@
+/**
+ * Types for the {@link AddToList} control.
+ *
+ * @module domains/user/components/add-to-list/types
+ */
+import type { UserListStatus } from '@user/schemas/user-list-schema'
+
+/** The viewer's current list entry for one anime. */
+export interface AddToListEntry {
+  status: UserListStatus
+  isFavorite: boolean
+  score: number | null
+}
+
+/** Props accepted by {@link AddToList}. */
+export interface AddToListProps {
+  /** MyAnimeList id of the anime; sent as `animeId`. */
+  malId: number
+  /** Whether a session exists; anonymous viewers get the sign-in note. */
+  isAuthenticated: boolean
+  /** Current entry, or `null` when the anime is not in any list. */
+  entry: AddToListEntry | null
+}
+
+/** One `<option>` of the status select. */
+export interface ListStatusOption {
+  value: UserListStatus
+  label: string
+}
+
+/** Mutation the control can send. */
+export type ListAction = 'save' | 'remove'
+
+/** A ready-to-send `fetch` call. */
+export interface ListRequest {
+  url: string
+  init: RequestInit
+}
+
+/** What the UI needs to know after a mutation settles. */
+export interface ListResult {
+  ok: boolean
+  message: string
+}
+
+/** Minimal `fetch` signature, injectable for tests. */
+export type ListFetcher = (url: string, init: RequestInit) => Promise<Response>

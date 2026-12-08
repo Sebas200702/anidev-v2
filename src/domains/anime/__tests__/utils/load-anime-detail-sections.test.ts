@@ -42,7 +42,7 @@ const full = { malId: 1, title: 'Cowboy Bebop' }
 const characters = [{ malId: 1, name: 'Spike Spiegel' }]
 const staff = [{ person: { malId: 2, name: 'Shinichirou Watanabe' } }]
 const media = [{ id: 1, mediaType: 'trailer', url: '/media/x' }]
-const infraError = () => new InfraError('db down', ErrorCodes.DB_ERROR)
+const infraError = () => new InfraError(ErrorCodes.DB_ERROR, 'db down')
 
 beforeEach(() => {
   vi.clearAllMocks()
