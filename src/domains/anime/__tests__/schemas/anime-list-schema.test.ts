@@ -87,3 +87,18 @@ describe('animeListRequestSchema — page bound', () => {
     expect(query({ page: '10000' }).success).toBe(true)
   })
 })
+
+describe('animeListRequestSchema — upcoming years', () => {
+  const nextYear = new Date().getFullYear() + 1
+
+  it('accepts announced future seasons', () => {
+    expect(query({ year: String(nextYear) }).success).toBe(true)
+    expect(query({ year: String(nextYear + 3) }).success).toBe(true)
+  })
+
+  it('rejects years beyond the upcoming window', () => {
+    expect(query({ year: String(new Date().getFullYear() + 6) }).success).toBe(
+      false
+    )
+  })
+})

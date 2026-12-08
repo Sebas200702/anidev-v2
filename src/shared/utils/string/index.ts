@@ -13,3 +13,4 @@ export {
   normalizeString,
 } from './normalize-string-util'
 export { stripTrailingSlashes } from './trailing-slash-util'
+export { escapeLike } from './escape-like-util'

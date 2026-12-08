@@ -8,6 +8,7 @@ import { animeCardSchema } from '@anime/schemas/anime-card-schema'
 import {
   ANIME_PRODUCER_ROLES,
   animeSortFields,
+  MAX_UPCOMING_YEARS,
   PRODUCER_IDS_PATTERN,
 } from '@anime/constants'
 import { z } from 'zod'
@@ -23,7 +24,7 @@ import { z } from 'zod'
  * | `genre` | optional string (comma-separated at route; normalized to array in mapper) |
  * | `status` | optional string |
  * | `rating` | optional string |
- * | `year` | `z.coerce.number().int().min(1900).max(current year).optional()` |
+ * | `year` | `z.coerce.number().int().min(1900).max(current year + 5).optional()` |
  * | `type` | optional string |
  * | `query` | optional search string |
  * | `season` | optional string |
@@ -53,7 +54,7 @@ export const animeFiltersParamsSchema = z.object({
     .number()
     .int()
     .min(1900)
-    .max(new Date().getFullYear())
+    .max(new Date().getFullYear() + MAX_UPCOMING_YEARS)
     .optional(),
   type: z.string().optional(),
   query: z.string().optional(),

@@ -57,6 +57,7 @@ const resolve = (value: unknown[]) =>
 
 beforeEach(() => {
   vi.clearAllMocks()
+  getAnime.mockResolvedValue({ malId: 1 })
 })
 
 describe('animeMusicService.getMusicPage', () => {
@@ -90,7 +91,7 @@ describe('animeMusicService.getMusicPage', () => {
         type: 'ending',
       }),
     ])
-    expect(getAnime).not.toHaveBeenCalled()
+    expect(getAnime).toHaveBeenCalledWith(1)
   })
 
   it('filters by type and paginates, counting the filter', async () => {
@@ -170,6 +171,28 @@ describe('animeMusicService.getMusicItem', () => {
     getAnime.mockResolvedValue(undefined)
 
     await expect(animeMusicService.getMusicItem(999, 1)).rejects.toMatchObject({
+      code: ErrorCodes.ANIME_NOT_FOUND,
+    })
+  })
+})
+
+describe('animeMusicService — parental floor', () => {
+  it('checks the anime before reading (and caching) its music', async () => {
+    getAnime.mockResolvedValue(undefined)
+    resolve([])
+
+    await expect(
+      animeMusicService.getMusicPage({ malId: 1, page: 1, limit: 24 })
+    ).rejects.toMatchObject({ code: ErrorCodes.ANIME_NOT_FOUND })
+
+    expect(getMusic).not.toHaveBeenCalled()
+  })
+
+  it('hides the themes of an adult anime even when rows exist', async () => {
+    getAnime.mockResolvedValue(undefined)
+    resolve(rows)
+
+    await expect(animeMusicService.getMusicItem(1, 10)).rejects.toMatchObject({
       code: ErrorCodes.ANIME_NOT_FOUND,
     })
   })

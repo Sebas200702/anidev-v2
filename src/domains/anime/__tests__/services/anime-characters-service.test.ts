@@ -62,6 +62,11 @@ vi.mock('@anime/mappers/anime-character', () => ({
   mapAnimeCharacters: mapCharacters,
 }))
 
+const { assertExists } = vi.hoisted(() => ({ assertExists: vi.fn() }))
+vi.mock('../../services/anime-episodes/helpers', () => ({
+  assertAnimeExists: assertExists,
+}))
+
 import { animeCharacterService } from '@anime/services/anime-characters'
 
 describe('animeCharacterService.getAnimeCharacters', () => {
@@ -111,5 +116,20 @@ describe('animeCharacterService.getAnimeCharacters', () => {
         characters: [{ malId: 100, name: 'Spike' }],
       })
     )
+  })
+})
+
+describe('animeCharacterService — missing or adult anime', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('rejects before reading any repository, so [] is never cached', async () => {
+    assertExists.mockRejectedValue(new Error('ANIME_NOT_FOUND'))
+
+    await expect(animeCharacterService.getAnimeCharacters(9)).rejects.toThrow(
+      'ANIME_NOT_FOUND'
+    )
+
+    expect(assertExists).toHaveBeenCalledWith(9)
+    expect(getCharacterRefs).not.toHaveBeenCalled()
   })
 })

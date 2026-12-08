@@ -28,6 +28,11 @@ describe('hasSearchIntent', () => {
     expect(hasSearchIntent({ ...base, query: 'bebop' })).toBe(true)
   })
 
+  it('is true for the producer filters', () => {
+    expect(hasSearchIntent({ ...base, producer: '14' })).toBe(true)
+    expect(hasSearchIntent({ ...base, producerRole: 'studio' })).toBe(true)
+  })
+
   it('is true for a discovery filter', () => {
     expect(hasSearchIntent({ ...base, genre: 'Action' })).toBe(true)
     expect(hasSearchIntent({ ...base, scoreMin: 8 })).toBe(true)

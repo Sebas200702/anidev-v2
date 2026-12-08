@@ -55,6 +55,29 @@ describe('mapAnimeStaff', () => {
     expect(entry.positions).toEqual(['Unknown'])
   })
 
+  it('merges every join row of the same person', () => {
+    const [entry] = mapAnimeStaff({
+      staff: [staff({ malId: 1 })],
+      animeStaff: [
+        relation({ staffId: 1, role: 'Director' }),
+        relation({ staffId: 1, role: 'Script, Music' }),
+      ],
+    })
+    expect(entry.positions).toEqual(['Director', 'Script', 'Music'])
+  })
+
+  it('drops empty roles and falls back to Unknown when none remain', () => {
+    const [first, second] = mapAnimeStaff({
+      staff: [staff({ malId: 1 }), staff({ malId: 2 })],
+      animeStaff: [
+        relation({ staffId: 1, role: 'Director,, ' }),
+        relation({ staffId: 2, role: ' , ' }),
+      ],
+    })
+    expect(first.positions).toEqual(['Director'])
+    expect(second.positions).toEqual(['Unknown'])
+  })
+
   it('returns an empty array for no staff', () => {
     expect(mapAnimeStaff({ staff: [], animeStaff: [] })).toEqual([])
   })

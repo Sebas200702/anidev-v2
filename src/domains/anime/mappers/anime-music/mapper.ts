@@ -31,7 +31,7 @@ export const mapMusicListToAnimeMusic = (
   return musicList.map((m, index) => {
     const type: AnimeMusic['type'] = m.type === 'ED' ? 'ending' : 'opening'
     const slug = normalizeString({
-      string: m.title || `Unknown Title`,
+      string: m.title?.trim() || 'Unknown Title',
       separator: '-',
     })
 
@@ -39,7 +39,7 @@ export const mapMusicListToAnimeMusic = (
 
     return {
       order: m.sequence ?? index + 1,
-      title: m.title ?? 'Unknown Title',
+      title: m.title?.trim() || 'Unknown Title',
       type,
       episodes: m.episodes,
       url,
