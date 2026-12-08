@@ -27,18 +27,17 @@ vi.mock('@media/utils/image/optimize-util', () => ({
   normalizeOptimizeOptions: (o: unknown) => o,
 }))
 
-const { cacheGet, resolveMedia, fetchImageBuffer, optimize } = vi.hoisted(
-  () => ({
+const { cacheGet, resolveMediaCandidates, fetchImageBuffer, optimize } =
+  vi.hoisted(() => ({
     cacheGet: vi.fn(),
-    resolveMedia: vi.fn(),
+    resolveMediaCandidates: vi.fn(),
     fetchImageBuffer: vi.fn(),
     optimize: vi.fn(),
-  })
-)
+  }))
 vi.mock('@media/cache/media-cache', () => ({
   mediaCache: { key: () => 'k', get: cacheGet, set: vi.fn() },
 }))
-vi.mock('@media/services/resolve-media', () => ({ resolveMedia }))
+vi.mock('@media/services/resolve-media', () => ({ resolveMediaCandidates }))
 vi.mock('@media/services/fetch-image-buffer', () => ({ fetchImageBuffer }))
 vi.mock('@media/services/image-optimizer', () => ({
   optimizeMediaImageBuffer: optimize,
@@ -66,7 +65,7 @@ describe('optimizeMedia onCacheMiss', () => {
 
     await expect(optimizeMedia(path, {}, { onCacheMiss })).resolves.toBe(cached)
     expect(onCacheMiss).not.toHaveBeenCalled()
-    expect(resolveMedia).not.toHaveBeenCalled()
+    expect(resolveMediaCandidates).not.toHaveBeenCalled()
   })
 
   it('charges the miss budget before reaching the origin on a miss', async () => {
@@ -75,9 +74,9 @@ describe('optimizeMedia onCacheMiss', () => {
     const onCacheMiss = vi.fn(async () => {
       order.push('charge')
     })
-    resolveMedia.mockImplementation(async () => {
+    resolveMediaCandidates.mockImplementation(async () => {
       order.push('resolve')
-      return { src: 'https://cdn/a.jpg' }
+      return [{ src: 'https://cdn/a.jpg' }]
     })
     fetchImageBuffer.mockResolvedValue(Buffer.from([1]))
     optimize.mockResolvedValue(cached)
@@ -93,7 +92,7 @@ describe('optimizeMedia onCacheMiss', () => {
     await expect(
       optimizeMedia(path, {}, { onCacheMiss })
     ).rejects.toBeInstanceOf(RateLimitedError)
-    expect(resolveMedia).not.toHaveBeenCalled()
+    expect(resolveMediaCandidates).not.toHaveBeenCalled()
     expect(fetchImageBuffer).not.toHaveBeenCalled()
     expect(optimize).not.toHaveBeenCalled()
   })

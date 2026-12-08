@@ -8,7 +8,7 @@
  * disables caching. Follows the repo TDD/unit-test layout.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { DomainError } from '@shared/errors/app-error'
+import { DomainError, InfraError } from '@shared/errors/app-error'
 import { MediaEntity, MediaSize, MediaType } from '@media/types'
 
 vi.mock('@media/config', () => ({
@@ -41,13 +41,15 @@ vi.mock('@media/cache/media-cache', () => ({
   mediaCache: { key: () => 'k', get: vi.fn(), set: vi.fn() },
 }))
 
-const { resolveMedia, fetchImageBuffer, optimize } = vi.hoisted(() => ({
-  resolveMedia: vi.fn(),
-  fetchImageBuffer: vi.fn(),
-  optimize: vi.fn(),
-}))
+const { resolveMediaCandidates, fetchImageBuffer, optimize } = vi.hoisted(
+  () => ({
+    resolveMediaCandidates: vi.fn(),
+    fetchImageBuffer: vi.fn(),
+    optimize: vi.fn(),
+  })
+)
 
-vi.mock('@media/services/resolve-media', () => ({ resolveMedia }))
+vi.mock('@media/services/resolve-media', () => ({ resolveMediaCandidates }))
 vi.mock('@media/services/fetch-image-buffer', () => ({
   fetchImageBuffer,
 }))
@@ -67,8 +69,14 @@ const path: SemanticMediaPath = {
 }
 
 beforeEach(() => {
-  vi.clearAllMocks()
+  vi.resetAllMocks()
 })
+
+const upstreamError = (status: number) =>
+  new InfraError('EXTERNAL_API_ERROR', 'Failed to fetch media', {
+    status,
+    url: 'https://cdn/x.jpg',
+  })
 
 describe('optimizeMedia', () => {
   it('throws a DomainError (400) for a null path', async () => {
@@ -79,7 +87,7 @@ describe('optimizeMedia', () => {
   })
 
   it('resolves, fetches, and optimizes for a real asset (cacheable)', async () => {
-    resolveMedia.mockResolvedValue({ src: 'https://cdn/real.jpg' })
+    resolveMediaCandidates.mockResolvedValue([{ src: 'https://cdn/real.jpg' }])
     fetchImageBuffer.mockResolvedValue(Buffer.from('bytes'))
     optimize.mockReturnValue({
       buffer: Buffer.from('opt'),
@@ -88,7 +96,7 @@ describe('optimizeMedia', () => {
 
     const result = await optimizeMedia(path)
 
-    expect(resolveMedia).toHaveBeenCalled()
+    expect(resolveMediaCandidates).toHaveBeenCalled()
     expect(fetchImageBuffer).toHaveBeenCalledWith('https://cdn/real.jpg')
     expect(result).toEqual({
       buffer: Buffer.from('opt'),
@@ -99,7 +107,9 @@ describe('optimizeMedia', () => {
   })
 
   it('does not cache when the resolved asset is the placeholder', async () => {
-    resolveMedia.mockResolvedValue({ src: 'http://localhost/placeholder.webp' })
+    resolveMediaCandidates.mockResolvedValue([
+      { src: 'http://localhost/placeholder.webp' },
+    ])
     fetchImageBuffer.mockResolvedValue(Buffer.from('bytes'))
     optimize.mockReturnValue({
       buffer: Buffer.from('opt'),
@@ -110,5 +120,54 @@ describe('optimizeMedia', () => {
 
     expect(shouldCacheSpy).toHaveBeenCalledWith(false)
     expect(result.isPlaceholder).toBe(true)
+  })
+
+  it.each([403, 404, 410])(
+    'skips an upstream that answers %i and serves the next candidate',
+    async (status) => {
+      resolveMediaCandidates.mockResolvedValue([
+        { src: 'https://cdn/gone.jpg' },
+        { src: 'https://cdn/alive.jpg' },
+      ])
+      fetchImageBuffer
+        .mockRejectedValueOnce(upstreamError(status))
+        .mockResolvedValueOnce(Buffer.from('bytes'))
+      optimize.mockReturnValue({ buffer: Buffer.from('opt'), mimeType: 'x' })
+
+      const result = await optimizeMedia(path)
+
+      expect(fetchImageBuffer).toHaveBeenLastCalledWith('https://cdn/alive.jpg')
+      expect(shouldCacheSpy).toHaveBeenCalledWith(true)
+      expect(result.isPlaceholder).toBeUndefined()
+    }
+  )
+
+  it('serves the placeholder, uncached, when every upstream is gone', async () => {
+    resolveMediaCandidates.mockResolvedValue([{ src: 'https://cdn/gone.jpg' }])
+    fetchImageBuffer
+      .mockRejectedValueOnce(upstreamError(410))
+      .mockResolvedValueOnce(Buffer.from('placeholder'))
+    optimize.mockReturnValue({ buffer: Buffer.from('opt'), mimeType: 'x' })
+
+    const result = await optimizeMedia(path)
+
+    expect(fetchImageBuffer).toHaveBeenLastCalledWith(
+      'http://localhost/placeholder.webp'
+    )
+    expect(shouldCacheSpy).toHaveBeenCalledWith(false)
+    expect(result.isPlaceholder).toBe(true)
+  })
+
+  it('still fails on an upstream outage (5xx)', async () => {
+    resolveMediaCandidates.mockResolvedValue([
+      { src: 'https://cdn/down.jpg' },
+      { src: 'https://cdn/alive.jpg' },
+    ])
+    fetchImageBuffer.mockRejectedValueOnce(upstreamError(502))
+
+    await expect(optimizeMedia(path)).rejects.toMatchObject({
+      code: 'EXTERNAL_API_ERROR',
+    })
+    expect(fetchImageBuffer).toHaveBeenCalledTimes(1)
   })
 })

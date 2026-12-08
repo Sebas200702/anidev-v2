@@ -19,11 +19,52 @@ import {
 } from '@media/mappers/media-assets'
 import type { MediaAsset, SemanticMediaPath } from '@media/types/media-types'
 
+const toPlaceholderAsset = (params: SemanticMediaPath): MediaAsset => ({
+  id: 0,
+  mediaType: params.mediaType,
+  src: mediaServiceConfig.defaultPlaceholderUrl,
+  size: params.mediaSize,
+})
+
+/**
+ * Lists every usable asset for a semantic path, best first.
+ *
+ * @remarks The indexed asset leads; the remaining filtered assets follow in
+ * priority order, one per `src`, so a caller can fall back when an upstream URL
+ * is gone. Holds only the placeholder when nothing matches.
+ * @param params - Parsed media path segments
+ * @param source - Optional upstream source filter
+ * @returns Candidates, never empty
+ * @example
+ * ```typescript
+ * const [best, ...fallbacks] = await resolveMediaCandidates(parsedPath)
+ * ```
+ */
+export const resolveMediaCandidates = async (
+  params: SemanticMediaPath,
+  source?: OptimizeOptions['source']
+): Promise<MediaAsset[]> => {
+  const assets = await resolveMediaAssets(params)
+  const filtered = mapFilteredMediaAssets({
+    assets,
+    mediaSize: params.mediaSize,
+    source,
+  })
+  const picked = mapIndexedMediaAsset(filtered, params.mediaId)
+  if (!picked) return [toPlaceholderAsset(params)]
+
+  const seen = new Set<string>()
+  return [picked, ...filtered].filter(({ src }) => {
+    if (seen.has(src)) return false
+    seen.add(src)
+    return true
+  })
+}
+
 /**
  * Resolves the best matching media asset for a semantic path.
  *
- * @remarks Loads assets via {@link resolveMediaAssets}, filters by size and optional source,
- * then selects by index. Returns a placeholder asset when no match is found.
+ * @remarks First entry of {@link resolveMediaCandidates}.
  * @param params - Parsed media path segments
  * @param source - Optional upstream source filter applied before index selection
  * @returns Selected {@link MediaAsset} or a placeholder when none match
@@ -32,29 +73,12 @@ import type { MediaAsset, SemanticMediaPath } from '@media/types/media-types'
  * @example
  * ```typescript
  * const asset = await resolveMedia(parsedPath, 'myanimelist')
- * console.log(asset.src)
  * ```
  */
 export const resolveMedia = async (
   params: SemanticMediaPath,
   source?: OptimizeOptions['source']
 ): Promise<MediaAsset> => {
-  const assets = await resolveMediaAssets(params)
-  const sourceFilteredAssets = mapFilteredMediaAssets({
-    assets,
-    mediaSize: params.mediaSize,
-    source,
-  })
-  const asset = mapIndexedMediaAsset(sourceFilteredAssets, params.mediaId)
-
-  if (!asset) {
-    return {
-      id: 0,
-      mediaType: params.mediaType,
-      src: mediaServiceConfig.defaultPlaceholderUrl,
-      size: params.mediaSize,
-    }
-  }
-
-  return asset
+  const [best] = await resolveMediaCandidates(params, source)
+  return best ?? toPlaceholderAsset(params)
 }

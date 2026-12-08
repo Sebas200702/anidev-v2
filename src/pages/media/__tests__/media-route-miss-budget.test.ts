@@ -21,7 +21,7 @@ const mocks = vi.hoisted(() => ({
   counts: new Map<string, number>(),
   isRedisDown: { value: false },
   store: new Map<string, unknown>(),
-  resolveMedia: vi.fn(),
+  resolveMediaCandidates: vi.fn(),
   fetchImageBuffer: vi.fn(),
   optimize: vi.fn(),
 }))
@@ -44,7 +44,8 @@ vi.mock('@media/cache/media-cache/store', () => ({
   writeRawMeta: async () => {},
 }))
 vi.mock('@media/services/resolve-media', () => ({
-  resolveMedia: mocks.resolveMedia,
+  resolveMedia: vi.fn(),
+  resolveMediaCandidates: mocks.resolveMediaCandidates,
 }))
 vi.mock('@media/services/fetch-image-buffer', () => ({
   fetchImageBuffer: mocks.fetchImageBuffer,
@@ -79,7 +80,9 @@ beforeEach(() => {
   mocks.store.clear()
   mocks.isRedisDown.value = false
   vi.clearAllMocks()
-  mocks.resolveMedia.mockResolvedValue({ src: 'https://cdn.example/a.jpg' })
+  mocks.resolveMediaCandidates.mockResolvedValue([
+    { src: 'https://cdn.example/a.jpg' },
+  ])
   mocks.fetchImageBuffer.mockResolvedValue(Buffer.from([1, 2]))
   mocks.optimize.mockResolvedValue({
     buffer: Buffer.from([9]),
@@ -93,7 +96,7 @@ describe('/media miss budget (real cache keys)', () => {
     expect((await requestMedia('anime/20/poster/large')).status).toBe(200)
 
     expect(mocks.counts.get(MISS_KEY)).toBe(1)
-    expect(mocks.resolveMedia).toHaveBeenCalledTimes(1)
+    expect(mocks.resolveMediaCandidates).toHaveBeenCalledTimes(1)
   })
 
   it('answers 429 over budget without touching the origin', async () => {
@@ -104,7 +107,7 @@ describe('/media miss budget (real cache keys)', () => {
     expect(response.status).toBe(429)
     expect(response.headers.get('Retry-After')).toBe('41')
     expect(await response.text()).toBe(RATE_LIMITED_BODY)
-    expect(mocks.resolveMedia).not.toHaveBeenCalled()
+    expect(mocks.resolveMediaCandidates).not.toHaveBeenCalled()
     expect(mocks.fetchImageBuffer).not.toHaveBeenCalled()
   })
 
@@ -132,6 +135,6 @@ describe('/media miss budget (real cache keys)', () => {
     mocks.isRedisDown.value = true
 
     expect((await requestMedia('anime/24/poster/large')).status).toBe(200)
-    expect(mocks.resolveMedia).toHaveBeenCalledTimes(1)
+    expect(mocks.resolveMediaCandidates).toHaveBeenCalledTimes(1)
   })
 })
