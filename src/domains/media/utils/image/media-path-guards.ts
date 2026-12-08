@@ -10,6 +10,7 @@
 
 import { mediaServiceConfig } from '@media/config'
 import {
+  MUSIC_COVER_MEDIA_TYPE,
   MUSIC_MEDIA_TYPES,
   STREAMED_ENTITY_IMAGE_TYPES,
 } from '@media/constants'
@@ -60,7 +61,7 @@ export const isSupportedMediaSize = (size: string): size is MediaSize => {
  * Determines if a media type string is acceptable for the given entity.
  *
  * @remarks `episode` media types are free-text (any non-empty string); `music` must be in
- * {@link MUSIC_MEDIA_TYPES}. For all other entities it must be in
+ * {@link MUSIC_MEDIA_TYPES} or {@link MUSIC_COVER_MEDIA_TYPE}. For all other entities it must be in
  * {@link mediaServiceConfig.supportedMediaTypes}.
  * @internal
  */
@@ -69,7 +70,9 @@ export const isValidMediaType = (
   entity: string
 ): type is string => {
   if (!type) return false
-  if (entity === 'music') return MUSIC_MEDIA_TYPES.has(type)
+  if (entity === 'music') {
+    return MUSIC_MEDIA_TYPES.has(type) || type === MUSIC_COVER_MEDIA_TYPE
+  }
   if (entity === 'episode') return true
   return isSupportedMediaType(type)
 }

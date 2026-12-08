@@ -57,6 +57,7 @@ describe('buildThemeRows', () => {
       url: 'https://anidev.app/music/1',
       streams: [],
       audioUrl: '/media/music/1/audio',
+      coverUrl: '/media/music/1/cover?w=160',
     })
     expect(rows.map(({ label }) => label)).toEqual(['OP 1', 'ED 1', 'ED 2'])
   })
@@ -73,6 +74,7 @@ describe('buildThemeRows', () => {
           artists: [],
           streams: [],
           audioUrl: '/media/music/9/audio',
+          coverUrl: '/media/music/9/cover?w=160',
         },
       ],
       endings: [],
@@ -82,7 +84,7 @@ describe('buildThemeRows', () => {
     expect(row.episodes).toBeUndefined()
   })
 
-  it('prefers linked artists over the title and keeps the first portrait', () => {
+  it('prefers linked artists over the title', () => {
     const [row] = buildThemeRows({
       openings: [
         {
@@ -97,15 +99,12 @@ describe('buildThemeRows', () => {
           ],
           streams: [],
           audioUrl: '/media/music/3434/audio',
+          coverUrl: '/media/music/3434/cover?w=160',
         },
       ],
       endings: [],
     })
-    expect(row).toMatchObject({
-      song: 'again',
-      artist: 'SID, Yui',
-      artistImageUrl: '/media/staff/5287/poster/small',
-    })
+    expect(row).toMatchObject({ song: 'again', artist: 'SID, Yui' })
   })
 
   it('carries the store links and the audio preview', () => {
@@ -121,10 +120,15 @@ describe('buildThemeRows', () => {
           artists: [],
           streams,
           audioUrl: '/media/music/3434/audio',
+          coverUrl: '/media/music/3434/cover?w=160',
         },
       ],
       endings: [],
     })
-    expect(row).toMatchObject({ streams, audioUrl: '/media/music/3434/audio' })
+    expect(row).toMatchObject({
+      streams,
+      audioUrl: '/media/music/3434/audio',
+      coverUrl: '/media/music/3434/cover?w=160',
+    })
   })
 })

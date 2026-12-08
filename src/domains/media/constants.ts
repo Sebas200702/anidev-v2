@@ -17,9 +17,16 @@
  */
 export const EPISODE_THUMBNAIL_MEDIA_TYPE = 'thumbnail'
 
+/**
+ * Music media type resolved on demand by the song cover service (iTunes /
+ * Spotify art), not stored in `music_media`.
+ */
+export const MUSIC_COVER_MEDIA_TYPE = 'cover'
+
 /** Media types of streamed entities that are still served as images. */
 export const STREAMED_ENTITY_IMAGE_TYPES = new Set<string>([
   EPISODE_THUMBNAIL_MEDIA_TYPE,
+  MUSIC_COVER_MEDIA_TYPE,
 ])
 
 /** Media types served by the raw music proxy (`audioUrl` / `videoUrl`). */

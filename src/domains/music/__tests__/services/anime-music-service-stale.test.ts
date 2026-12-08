@@ -142,11 +142,11 @@ describe('getMusicByAnimeId stale-serve degradation', () => {
     expect(result).toEqual({ value: TRACKS, isStale: true })
     expect(getMock).toHaveBeenNthCalledWith(
       1,
-      'music:anime:5114|http://localhost:4321'
+      'music:anime:v2:5114|http://localhost:4321'
     )
     expect(getMock).toHaveBeenNthCalledWith(
       2,
-      'music:anime:5114:stale|http://localhost:4321'
+      'music:anime:v2:5114:stale|http://localhost:4321'
     )
   })
 
@@ -169,7 +169,7 @@ describe('getMusicByAnimeId stale-serve degradation', () => {
     expect(result).toEqual({ value: COMPUTED, isStale: false })
     expect(findMusicByAnimeIdMock).toHaveBeenCalledWith(5114)
     expect(setMock).toHaveBeenCalledWith(
-      'music:anime:5114|http://localhost:4321',
+      'music:anime:v2:5114|http://localhost:4321',
       JSON.stringify(COMPUTED),
       'EX',
       CacheTtl.Medium
@@ -182,7 +182,7 @@ describe('getMusicByAnimeId stale-serve degradation', () => {
     await getMusicByAnimeId(5114)
 
     expect(setMock).toHaveBeenCalledWith(
-      'music:anime:5114:stale|http://localhost:4321',
+      'music:anime:v2:5114:stale|http://localhost:4321',
       JSON.stringify(COMPUTED),
       'EX',
       CacheTtl.Stale

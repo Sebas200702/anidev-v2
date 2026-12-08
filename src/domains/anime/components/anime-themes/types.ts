@@ -11,8 +11,6 @@ export interface ThemeRow {
   song: string
   /** Linked artist names joined with `, `, or the artist from the title */
   artist?: string
-  /** Portrait of the first linked artist that has one */
-  artistImageUrl?: string
   /** `Eps 1-25`, omitted when the range is unknown */
   episodes?: string
   url: string
@@ -20,4 +18,6 @@ export interface ThemeRow {
   streams: Array<{ provider: string; url: string }>
   /** Audio preview played by the row's play button */
   audioUrl?: string
+  /** Song cover art; the artist portrait stands in without it */
+  coverUrl?: string
 }

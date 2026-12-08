@@ -4,12 +4,17 @@
  *
  * @module domains/anime/components/anime-themes/theme-row
  * @remarks
- * Playlist layout: track number, the artist's round brand-bordered portrait
- * (initial when none is linked), the `OP n`/`ED n` badge with the song and
- * the artist below, then the store links and a play button that previews
- * the theme's audio (`script.ts`). Store links hide below `sm`.
+ * Playlist layout: track number, the song cover (iTunes/Spotify art through
+ * `/media`, over a vinyl glyph that shows while it loads or if it fails),
+ * the `OP n`/`ED n` badge with the song and the artist below, then the store
+ * links (ghost buttons) and a play button that previews the theme's audio
+ * (`script.ts`). Store links hide below `sm`.
  */
-import { IconPlayerPauseFilled, IconPlayerPlayFilled } from '@tabler/icons-react'
+import {
+  IconPlayerPauseFilled,
+  IconPlayerPlayFilled,
+  IconVinyl,
+} from '@tabler/icons-react'
 import Picture from '@components/picture/picture.astro'
 import { THEME_STORES } from './constants'
 import type { ThemeRow } from './types'
@@ -19,9 +24,15 @@ interface Props extends ThemeRow {
   position: number
 }
 
-const { label, song, artist, artistImageUrl, streams, audioUrl, position } =
-  Astro.props as Props
-const artistInitial = artist?.trim().charAt(0).toUpperCase() || '?'
+const {
+  label,
+  song,
+  artist,
+  streams,
+  audioUrl,
+  coverUrl,
+  position,
+} = Astro.props as Props
 const stores = streams.flatMap(({ provider, url }) => {
   const store = THEME_STORES[provider]
   return store ? [{ ...store, url }] : []
@@ -29,7 +40,7 @@ const stores = streams.flatMap(({ provider, url }) => {
 ---
 
 <li
-  class="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-4 px-2 py-3 sm:grid-cols-[1.75rem_3.5rem_minmax(0,1fr)_auto]"
+  class="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-5 px-2 py-3.5 sm:grid-cols-[1.75rem_5rem_minmax(0,1fr)_auto]"
 >
   <span
     class="font-label text-on-surface-subtle hidden text-right text-sm tabular-nums sm:block"
@@ -38,20 +49,21 @@ const stores = streams.flatMap(({ provider, url }) => {
   </span>
   <span
     aria-hidden="true"
-    class="border-editorial-accent bg-surface relative flex size-14 items-center justify-center overflow-hidden rounded-full border-[3px]"
+    class="border-border-strong bg-surface relative grid size-18 place-items-center overflow-hidden rounded-md border sm:size-20"
   >
-    <span class="font-heading text-on-surface-subtle text-lg font-bold">
-      {artistInitial}
-    </span>
+    <IconVinyl
+      className="text-on-surface-subtle size-8 opacity-60"
+      strokeWidth={1.25}
+    />
     {
-      artistImageUrl && (
+      coverUrl && (
         <span class="absolute inset-0">
           <Picture
-            imageUrl={artistImageUrl}
-            smallImageUrl={artistImageUrl}
-            imageStyles="size-full object-top"
-            width={56}
-            height={56}
+            imageUrl={coverUrl}
+            smallImageUrl={coverUrl}
+            imageStyles="size-full"
+            width={80}
+            height={80}
             alt=""
           />
         </span>
@@ -65,17 +77,17 @@ const stores = streams.flatMap(({ provider, url }) => {
       >
         {label}
       </span>
-      <span class="font-heading text-on-surface truncate text-[15px] font-bold">
+      <span class="font-heading text-on-surface truncate text-base font-bold md:text-lg">
         {song}
       </span>
     </p>
     {
       artist && (
-        <p class="text-on-surface-muted truncate text-[13px]">{artist}</p>
+        <p class="text-on-surface-muted truncate text-sm">{artist}</p>
       )
     }
   </div>
-  <div class="flex items-center gap-0.5">
+  <div class="flex items-center gap-2">
     {
       stores.map(({ icon: StoreIcon, name, url }) => (
         <a
@@ -84,9 +96,9 @@ const stores = streams.flatMap(({ provider, url }) => {
           rel="noopener noreferrer"
           aria-label={`${song} on ${name}`}
           title={name}
-          class="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus hidden size-10 place-items-center rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:grid"
+          class="button-ghost hidden! size-10 p-0! sm:flex!"
         >
-          <StoreIcon aria-hidden="true" className="size-[30px]" strokeWidth={1.5} />
+          <StoreIcon aria-hidden="true" className="size-5.5" strokeWidth={1.75} />
         </a>
       ))
     }

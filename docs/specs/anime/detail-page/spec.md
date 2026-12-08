@@ -61,14 +61,19 @@ Related. Overview is `/anime/{malId}/{slug}`; every other tab is
 #### Scenario: Openings and endings playlist
 
 - **WHEN** the openings & endings list renders
-- **THEN** each theme is a numbered playlist row: the first linked artist's
-  round portrait (brand border; initial when none is linked), the
-  `OP n`/`ED n` badge with the song, its credited artists, one link per store
+- **THEN** each theme is a numbered playlist row: the song cover, the
+  `OP n`/`ED n` badge with the song, its credited artists, one ghost icon
+  button per store
   (Spotify, Apple Music, Amazon Music; from `sm`) and a play button
 - **WHEN** a play button is pressed
 - **THEN** the theme's audio preview plays and the button shows pause;
   pressing it again, or another row, stops it; an unavailable preview
   disables its button
+- **WHEN** a song cover is requested (`/media/music/{id}/cover`)
+- **THEN** it is the iTunes art of the theme's Apple Music track, else the
+  Spotify oEmbed art of its Spotify track, else the first iTunes search hit
+  for title and artist, else the media placeholder; found covers are cached
+  7 days and misses 1 day
 - **AND** alias credits of one artist (same MAL id, or an unlinked spelling of
   a linked artist) are shown once
 
