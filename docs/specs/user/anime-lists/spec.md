@@ -18,7 +18,17 @@ The system MUST allow an authenticated user to add, update, or remove an anime e
 #### Scenario: Remove an anime from the user's list
 
 - **WHEN** an authenticated user sends `DELETE /api/user/lists` with `{ animeId: 5114 }`
-- **THEN** the system deletes only that user's `(user_id, 5114)` entry and returns the previous entry snapshot so the client can offer an undo action
+- **THEN** the system deletes only that user's `(user_id, 5114)` entry and returns `200` with `{ removed, entry }` where `entry` is the previous snapshot (so the client can offer an undo action) or `null` with `removed: false` when no row existed
+
+#### Scenario: Partial update keeps omitted fields
+
+- **WHEN** an authenticated user sends `PUT /api/user/lists` with `{ animeId: 5114, score: 8 }` for an existing entry
+- **THEN** only `score` changes; stored `status` and `isFavorite` are preserved (defaults `plan_to_watch` / `false` apply only when the row is created)
+
+#### Scenario: Unknown anime is a 404, not an infra error
+
+- **WHEN** the `animeId` does not exist in `anime`
+- **THEN** the system responds `404 ANIME_NOT_FOUND`
 
 #### Scenario: Unauthenticated list mutation is rejected
 
