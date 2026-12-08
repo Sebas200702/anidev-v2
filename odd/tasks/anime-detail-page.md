@@ -43,3 +43,5 @@ Implements the full `/anime/[malId]/[slug]` page from the approved canvas mockup
 - 2026-12-08 — User: "en estas seccione prefiero un elemento o una composicion a un incono". Section headings: icon tile replaced by an editorial plate number + accent bar ("Nº 01 ▌ SYNOPSIS"), numbered by tab order (`getDetailSectionNumber`, tested); decorative and aria-hidden. Tabs keep their icons. Score badge got a filled star (e3479b3).
 
 - 2026-12-08 — User: "no me convence, algo mejor" → 5 heading compositions mocked live (A kanji label, B ghost kanji, C registration marks, D hard-shadow block, E diagonal stripe); user: "la b". Section headings now draw the section name in Japanese (`DETAIL_SECTION_JAPANESE`, `getDetailSectionJapanese`, tested) large and faint behind the accent bar + title; aria-hidden, lang=ja. Verified 1440 + 390 (no horizontal overflow).
+
+- 2026-12-08 — User: "has el kangi un poquito mas pequeño". Ghost kanji text-5xl/md:text-6xl → text-4xl/md:text-5xl (60→48px on desktop).
