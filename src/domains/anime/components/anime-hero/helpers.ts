@@ -7,7 +7,12 @@ import {
   formatSeasonYear,
   isKnownValue,
 } from '@anime/components/anime-details/format'
-import type { AnimeDetails, AnimeFullDetails, AnimeTitle } from '@anime/types'
+import type {
+  AnimeDetails,
+  AnimeFullDetails,
+  AnimeMediaItem,
+  AnimeTitle,
+} from '@anime/types'
 
 /**
  * Picks the Japanese title variant.
@@ -69,3 +74,16 @@ export const buildWatchHref = ({
   slug,
 }: Pick<AnimeDetails, 'malId' | 'slug'>): string =>
   `/anime/${malId}/${slug}/watch`
+
+/**
+ * Picks the transparent title logo the hero shows in place of a display
+ * title.
+ *
+ * @param media - The anime's media gallery, or `null` when it failed to load
+ * @returns The proxy URL of the first `clearlogo`, or `undefined` (the hero
+ * then renders the title as its display heading)
+ */
+export const pickHeroLogoUrl = (
+  media: AnimeMediaItem[] | null | undefined
+): string | undefined =>
+  media?.find(({ mediaType }) => mediaType.toLowerCase() === 'clearlogo')?.url

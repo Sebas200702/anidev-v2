@@ -5,4 +5,9 @@
  */
 
 export { default as AnimeHero } from './anime-hero.astro'
-export { buildHeroMeta, formatScore, pickJapaneseTitle } from './helpers'
+export {
+  buildHeroMeta,
+  formatScore,
+  pickHeroLogoUrl,
+  pickJapaneseTitle,
+} from './helpers'

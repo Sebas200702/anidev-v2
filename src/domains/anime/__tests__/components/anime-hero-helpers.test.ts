@@ -3,6 +3,7 @@ import {
   buildHeroMeta,
   buildWatchHref,
   formatScore,
+  pickHeroLogoUrl,
   pickJapaneseTitle,
 } from '@anime/components/anime-hero/helpers'
 import { animeFullFixture } from '@anime/fixtures'
@@ -70,5 +71,30 @@ describe('buildWatchHref', () => {
     expect(buildWatchHref({ malId: 1, slug: 'cowboy-bebop' })).toBe(
       '/anime/1/cowboy-bebop/watch'
     )
+  })
+})
+
+describe('pickHeroLogoUrl', () => {
+  const item = (id: number, mediaType: string) => ({
+    id,
+    mediaType,
+    size: 'default' as const,
+    source: 'thetvdb',
+    url: `/media/anime/1/${mediaType}/default/${id}?source=thetvdb`,
+  })
+
+  it('returns the first clear logo of the gallery', () => {
+    expect(
+      pickHeroLogoUrl([
+        item(1, 'poster'),
+        item(2, 'clearlogo'),
+        item(3, 'ClearLogo'),
+      ])
+    ).toBe('/media/anime/1/clearlogo/default/2?source=thetvdb')
+  })
+
+  it('returns undefined without a logo or without media', () => {
+    expect(pickHeroLogoUrl([item(1, 'clearart')])).toBeUndefined()
+    expect(pickHeroLogoUrl(null)).toBeUndefined()
   })
 })

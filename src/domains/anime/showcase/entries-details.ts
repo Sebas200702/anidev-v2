@@ -12,6 +12,7 @@
  */
 import AnimeDetails from '@anime/components/anime-details/anime-details.astro'
 import AnimeHero from '@anime/components/anime-hero/anime-hero.astro'
+import { pickHeroLogoUrl } from '@anime/components/anime-hero/helpers'
 import {
   animeCharactersFixture,
   animeDetailsFixture,
@@ -89,10 +90,15 @@ export const animeDetailEntries: readonly ShowcaseEntry[] = [
     slug: 'anime-hero',
     title: 'AnimeHero',
     owner: 'anime',
-    summary: 'Banner, overlapping poster, title block and score box.',
+    summary:
+      'Banner, overlapping poster, logo or display title, actions and score box.',
     component: AnimeHero,
     fixture: { details: animeDetailsFixture, full: animeFullFixture },
-    load: loadFromDetailPage(({ details, full }) => ({ details, full })),
+    load: loadFromDetailPage(({ details, full, media }) => ({
+      details,
+      full,
+      logoUrl: pickHeroLogoUrl(media),
+    })),
     controls: [
       { name: 'details.title', label: 'Title', kind: 'text' },
       { name: 'full.type', label: 'Type', kind: 'text' },
@@ -106,8 +112,11 @@ export const animeDetailEntries: readonly ShowcaseEntry[] = [
       { name: 'full.score', label: 'Score', kind: 'number' },
       { name: 'full.rank', label: 'Rank', kind: 'number' },
       { name: 'details.bannerImageUrl', label: 'Banner URL', kind: 'text' },
+      { name: 'logoUrl', label: 'Logo URL (empty = no logo)', kind: 'text' },
     ],
     presets: [
+      { label: 'without logo', values: { logoUrl: '' } },
+      { label: 'broken logo', values: { logoUrl: '/media/broken-logo.png' } },
       { label: 'unscored', values: { 'full.score': '0' } },
       { label: 'unknown season', values: { 'full.season': 'Unknown' } },
       {

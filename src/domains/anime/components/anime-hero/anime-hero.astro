@@ -5,14 +5,17 @@
  * @module domains/anime/components/anime-hero
  * @remarks
  * Pure presentational. The content row overlaps the banner upward; the banner
- * is the LCP image (`isBanner` → eager, high priority) and decorative (`alt=""`),
- * since the title is the page's only `h1`. The score box hides for unscored
- * anime. Watch Now always leads the actions row and links to the future
- * player route; the `actions` slot is filled by the page (Add to list, Share).
+ * is the LCP image (`isBanner` → eager, high priority) and decorative
+ * (`alt=""`). With a `logoUrl` the transparent logo is the display element and
+ * the `h1` sits under it as a subtitle; without one (or when the logo fails to
+ * load, see {@link initHeroLogo}) the `h1` is the display title. Both states
+ * hang off `data-has-logo` on the title block. The logo is decorative: the
+ * `h1` always carries the title. The score box hides for unscored anime.
+ * Watch Now leads the actions row; the `actions` slot is filled by the page.
  *
  * @example
  * ```astro
- * <AnimeHero details={details} full={full}>
+ * <AnimeHero details={details} full={full} logoUrl={pickHeroLogoUrl(media)}>
  *   <AddToList slot="actions" … />
  * </AnimeHero>
  * ```
@@ -30,16 +33,25 @@ import {
 interface Props {
   details: AnimeDetails
   full: AnimeFullDetails
+  /** Transparent title logo; omit to render the title as the display. */
+  logoUrl?: string
 }
 
-const { details, full } = Astro.props as Props
+const { details, full, logoUrl } = Astro.props as Props
 const meta = buildHeroMeta(full)
 const japaneseTitle = pickJapaneseTitle(full.titles)
 const score = formatScore(full.score)
 ---
 
+<script>
+  import { initHeroLogo } from './logo'
+
+  initHeroLogo()
+  document.addEventListener('astro:page-load', initHeroLogo)
+</script>
+
 <header class="relative">
-  <div class="relative h-56 w-full overflow-hidden md:h-[340px]">
+  <div class="relative h-56 w-full overflow-hidden md:h-[380px]">
     <Picture
       imageUrl={details.bannerImageUrl}
       smallImageUrl={details.bannerImageUrl}
@@ -54,32 +66,49 @@ const score = formatScore(full.score)
     </div>
   </div>
   <div
-    class="relative mx-auto -mt-32 flex max-w-[100rem] flex-col gap-6 px-4 md:-mt-40 md:flex-row md:items-end md:px-8"
+    class="relative mx-auto -mt-32 flex max-w-[100rem] flex-col gap-5 px-4 md:-mt-44 md:flex-row md:items-end md:gap-7 md:px-8"
   >
     <Picture
       imageUrl={details.imageUrl}
       smallImageUrl={details.smallImageUrl}
-      imageStyles="w-36 shrink-0 rounded-lg border-2 border-border-strong bg-surface-raised shadow-hard md:w-[210px]"
+      imageStyles="w-32 shrink-0 rounded-md border border-border-strong bg-surface-raised shadow-hard-sm md:w-[170px]"
       aspectRatio="2 / 3"
-      width={210}
-      height={315}
+      width={170}
+      height={255}
       alt={details.altImageText}
     />
-    <div class="flex min-w-0 flex-1 flex-col gap-3">
+    <div
+      data-hero-title
+      data-has-logo={logoUrl ? 'true' : 'false'}
+      class="group flex min-w-0 flex-1 flex-col gap-2"
+    >
       {meta.length > 0 && <p class="kicker">{meta.join(' · ')}</p>}
+      {
+        logoUrl && (
+          <img
+            data-hero-logo
+            src={logoUrl}
+            alt=""
+            width="400"
+            height="155"
+            decoding="async"
+            class="h-16 w-auto max-w-full self-start object-contain object-left drop-shadow-lg group-data-[has-logo=false]:hidden md:h-26"
+          />
+        )
+      }
       <h1
-        class="font-heading text-on-surface text-3xl leading-[1.05] font-bold text-balance uppercase md:text-5xl xl:text-[56px]"
+        class="font-heading text-on-surface line-clamp-2 font-bold text-balance uppercase group-data-[has-logo=false]:text-3xl group-data-[has-logo=false]:leading-[1.05] group-data-[has-logo=true]:text-base group-data-[has-logo=true]:leading-tight group-data-[has-logo=true]:tracking-[0.08em] md:group-data-[has-logo=false]:text-[40px] md:group-data-[has-logo=true]:text-lg"
       >
         {details.title}
       </h1>
       {
         japaneseTitle && (
-          <p lang="ja" class="text-on-surface-muted text-base md:text-lg">
+          <p lang="ja" class="text-on-surface-subtle text-sm md:text-base">
             {japaneseTitle}
           </p>
         )
       }
-      <div class="mt-3 flex flex-wrap items-start gap-3">
+      <div class="mt-2 flex flex-wrap items-start gap-3">
         <a href={buildWatchHref(details)} class="button-primary">
           <IconPlayerPlay className="size-5" strokeWidth={2} aria-hidden="true" />
           <span class="text-sm font-medium">Watch Now</span>
@@ -89,9 +118,9 @@ const score = formatScore(full.score)
     </div>
     {
       score && (
-        <div class="border-border-strong bg-surface-raised shadow-hard-sm rounded-editorial flex shrink-0 flex-col items-start gap-1 self-start border-2 px-5 py-3 md:items-end md:self-end">
+        <div class="border-border-strong bg-surface-raised rounded-editorial flex shrink-0 flex-col items-start gap-1 self-start border px-4 py-2.5 md:items-end md:self-end">
           <p class="plate-label">Score</p>
-          <p class="font-heading text-on-surface text-4xl leading-none font-bold">
+          <p class="font-heading text-on-surface text-[28px] leading-none font-bold">
             {score}
           </p>
           {full.rank != null && full.rank > 0 && (

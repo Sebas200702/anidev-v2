@@ -86,6 +86,24 @@ container is capped at 100rem so large screens are used.
 - **WHEN** the aside lists a studio or a genre
 - **THEN** it links to `/search?producer={malId}` or `/search?genre={malId}`
 
+### Requirement: Hero logo
+
+When the anime's gallery has a `clearlogo`, the hero SHALL show it as the
+display element, with the title as the page's only `h1` under it at subtitle
+size. Without a logo, or when the logo fails to load, the `h1` SHALL be the
+display title (uppercase, at most 2 lines). The logo is decorative (`alt=""`);
+the hero row keeps its height in both states, so the tabs do not move.
+
+#### Scenario: Anime with a logo
+
+- **WHEN** the gallery has a `clearlogo`
+- **THEN** the first one is shown above a subtitle-sized `h1`
+
+#### Scenario: Anime without a logo, or a broken one
+
+- **WHEN** there is no `clearlogo`, or its image fails to load
+- **THEN** the `h1` is the display title and no broken image shows
+
 ### Requirement: Degradation
 
 The anime details and the full aggregate are required: when either is
