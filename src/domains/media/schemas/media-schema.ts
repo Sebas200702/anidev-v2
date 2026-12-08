@@ -65,6 +65,7 @@ export const mediaRequestSchema = z.object({
           'anilist',
           'kitsu',
           'thetvdb',
+          'tmdb',
           'custom',
           'youtube',
         ])
