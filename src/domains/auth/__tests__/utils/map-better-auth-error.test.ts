@@ -14,7 +14,7 @@ import {
   RegistrationFailedError,
   SessionExpiredError,
 } from '@auth/errors'
-import { AuthError } from '@shared/errors/app-error'
+import { AuthError, ValidationError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 
 describe('mapBetterAuthError', () => {
@@ -53,5 +53,40 @@ describe('mapBetterAuthError', () => {
     const result = mapBetterAuthError('boom')
     expect(result).toBeInstanceOf(AuthError)
     expect((result as AuthError).code).toBe(ErrorCodes.AUTH_REQUIRED)
+  })
+
+  describe('realistic Better Auth APIError shapes', () => {
+    const apiError = (status: string, message: string, code: string): Error =>
+      Object.assign(new Error(message), {
+        status,
+        statusCode: status === 'UNAUTHORIZED' ? 401 : 400,
+        body: { code, message },
+      })
+
+    it('maps a bad password (status UNAUTHORIZED) to InvalidCredentialsError', () => {
+      const result = mapBetterAuthError(
+        apiError(
+          'UNAUTHORIZED',
+          'Invalid email or password',
+          'INVALID_EMAIL_OR_PASSWORD'
+        )
+      )
+      expect(result).toBeInstanceOf(InvalidCredentialsError)
+    })
+
+    it('maps INVALID_EMAIL_OR_PASSWORD from body.code even when the message differs', () => {
+      const result = mapBetterAuthError(
+        apiError('UNAUTHORIZED', 'Nope', 'INVALID_EMAIL_OR_PASSWORD')
+      )
+      expect(result).toBeInstanceOf(InvalidCredentialsError)
+    })
+
+    it('maps PASSWORD_TOO_LONG (status BAD_REQUEST) to a ValidationError', () => {
+      const result = mapBetterAuthError(
+        apiError('BAD_REQUEST', 'Password too long', 'PASSWORD_TOO_LONG')
+      )
+      expect(result).toBeInstanceOf(ValidationError)
+      expect((result as ValidationError).code).toBe(ErrorCodes.VALIDATION_ERROR)
+    })
   })
 })

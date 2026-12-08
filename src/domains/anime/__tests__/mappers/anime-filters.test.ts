@@ -43,3 +43,22 @@ describe('mapAnimeFilters — advanced filters', () => {
     expect(filters.limit).toBe(10)
   })
 })
+
+describe('mapAnimeFilters — facet splitting (#149)', () => {
+  it('splits comma-separated values and trims entries', () => {
+    const filters = mapAnimeFilters(params({ genre: 'Action, Comedy ,,' }))
+    expect(filters.genre).toEqual(['Action', 'Comedy'])
+  })
+
+  it('flattens repeated keys and splits commas inside them', () => {
+    const filters = mapAnimeFilters(
+      params({ genre: ['Action', 'Comedy,Drama'], status: ['Airing'] })
+    )
+    expect(filters.genre).toEqual(['Action', 'Comedy', 'Drama'])
+    expect(filters.status).toEqual(['Airing'])
+  })
+
+  it('yields undefined when nothing remains after trimming', () => {
+    expect(mapAnimeFilters(params({ genre: ' , ' })).genre).toBeUndefined()
+  })
+})

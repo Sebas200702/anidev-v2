@@ -42,3 +42,9 @@ export {
   storageNotConfigured,
   unsupportedMediaType,
 } from './profile-image-errors'
+export {
+  ReferencedAnimeNotFoundError,
+  ReferencedEpisodeNotFoundError,
+  referencedAnimeNotFound,
+  referencedEpisodeNotFound,
+} from './catalog-reference-errors'

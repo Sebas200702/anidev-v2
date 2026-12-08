@@ -30,11 +30,26 @@ name: Deploy & Release
 # trigger this workflow) and `chore` never bumps, so it cannot loop.
 
 on:
-  push:
+  # Runs only after the CI workflow (gate + e2e) finished on master, and the
+  # jobs below require it green, so a red commit never publishes `:latest` or a
+  # Release.
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
     branches: ["master"]
+
+env:
+  # The commit CI validated. In a `workflow_run`, GITHUB_SHA is the newest
+  # commit of the default branch, which may be a later, untested one.
+  BUILD_SHA: ${{ github.event.workflow_run.head_sha }}
 
 jobs:
   build-and-push:
+    # Only green CI runs of a push to this repository's master (never a fork).
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     concurrency:
       group: build-master
@@ -47,6 +62,16 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+
+      - name: Require the checked-out commit to be the CI-validated one
+        # No explicit `ref:` is checked out from the triggering run (it is
+        # data from another workflow); instead the default-branch checkout must
+        # match the commit CI validated. A newer master commit has its own run.
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$BUILD_SHA" ]; then
+            echo "::error::master moved past the CI-validated commit $BUILD_SHA; the newer commit deploys from its own CI run"
+            exit 1
+          fi
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
@@ -65,7 +90,7 @@ jobs:
           push: true
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/anidev-v2:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/anidev-v2:${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/anidev-v2:${{ env.BUILD_SHA }}
           platforms: linux/amd64
 
   release:
@@ -88,11 +113,22 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Require the checked-out commit to be the CI-validated one
+        # No explicit `ref:` is checked out from the triggering run (it is
+        # data from another workflow); instead the default-branch checkout must
+        # match the commit CI validated. A newer master commit has its own run.
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$BUILD_SHA" ]; then
+            echo "::error::master moved past the CI-validated commit $BUILD_SHA; the newer commit deploys from its own CI run"
+            exit 1
+          fi
+
       - name: Compute next version from Conventional Commits
         id: version
         uses: mathieudutour/github-tag-action@af99e60ce8132224b8e6ebab5023449fe256ed46 # v7
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          commit_sha: ${{ env.BUILD_SHA }}
           # No feat/fix/perf/breaking commit since the last tag → no release.
           default_bump: false
           release_branches: ^master$
@@ -109,7 +145,7 @@ jobs:
           tag="$NEW_TAG"
           if [ -z "$tag" ]; then
             # Re-run of a half-done release: the tag already points here.
-            tag="$(git tag --points-at "$GITHUB_SHA" --list 'v*' | sort -V | tail -n 1)"
+            tag="$(git tag --points-at "$BUILD_SHA" --list 'v*' | sort -V | tail -n 1)"
           fi
           if [ -z "$tag" ]; then
             echo "No releasable commit since the last tag — nothing to release"
@@ -130,13 +166,13 @@ jobs:
           # Local refs from the full-history checkout: empty when the tag does
           # not exist yet (the normal case for a new version).
           tag_sha="$(git rev-parse -q --verify "refs/tags/$TAG^{commit}" || true)"
-          if [ -n "$tag_sha" ] && [ "$tag_sha" != "$GITHUB_SHA" ]; then
-            echo "::error::Tag $TAG points at $tag_sha, not at the built commit $GITHUB_SHA"
+          if [ -n "$tag_sha" ] && [ "$tag_sha" != "$BUILD_SHA" ]; then
+            echo "::error::Tag $TAG points at $tag_sha, not at the built commit $BUILD_SHA"
             exit 1
           fi
 
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists on $GITHUB_SHA — skipping"
+            echo "Release $TAG already exists on $BUILD_SHA — skipping"
             exit 0
           fi
 
@@ -145,10 +181,10 @@ jobs:
 
           # --target creates the tag on the built commit.
           if grep -q '[^[:space:]]' "$notes_file"; then
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" \
+            gh release create "$TAG" --target "$BUILD_SHA" --title "$TAG" \
               --notes-file "$notes_file"
           else
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" \
+            gh release create "$TAG" --target "$BUILD_SHA" --title "$TAG" \
               --generate-notes
           fi
 
@@ -172,7 +208,7 @@ jobs:
           set -euo pipefail
           # Points :vX.Y.Z at the :<sha> manifest pushed by build-and-push;
           # no rebuild, safe to repeat.
-          docker buildx imagetools create -t "$IMAGE:$TAG" "$IMAGE:$GITHUB_SHA"
+          docker buildx imagetools create -t "$IMAGE:$TAG" "$IMAGE:$BUILD_SHA"
 
       - name: Sync with the latest master
         if: steps.resolve.outputs.tag != ''

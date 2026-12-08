@@ -3,38 +3,22 @@
  *
  * @module domains/music/mappers/music-filters/mapper
  */
+import { MUSIC_TYPE_CODE_BY_LABEL } from '@music/constants'
 import type { MusicListFilters, MusicListFiltersParams } from '@music/types'
-
-const TYPE_CODE_BY_LABEL: Record<string, MusicListFilters['type']> = {
-  opening: 'OP',
-  ending: 'ED',
-  unknown: 'UNK',
-  op: 'OP',
-  ed: 'ED',
-  unk: 'UNK',
-  OP: 'OP',
-  ED: 'ED',
-  UNK: 'UNK',
-}
 
 /**
  * Coerces a raw type query value to a database type code.
  *
+ * @remarks Unknown values yield `undefined`; the request schema rejects them
+ * with `400` before they get here.
+ *
  * @internal
  */
 const normalizeType = (raw?: string): MusicListFilters['type'] | undefined => {
-  const trimmed = raw?.trim()
+  const trimmed = raw?.trim().toLowerCase()
   if (!trimmed) return undefined
 
-  const fromMap =
-    TYPE_CODE_BY_LABEL[trimmed] ?? TYPE_CODE_BY_LABEL[trimmed.toLowerCase()]
-  if (fromMap) return fromMap
-
-  if (trimmed === 'OP' || trimmed === 'ED' || trimmed === 'UNK') {
-    return trimmed
-  }
-
-  return undefined
+  return MUSIC_TYPE_CODE_BY_LABEL[trimmed]
 }
 
 /**

@@ -9,15 +9,8 @@ vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
 
-const { incr, expire, ttl, get } = vi.hoisted(() => ({
-  incr: vi.fn(),
-  expire: vi.fn(),
-  ttl: vi.fn(),
-  get: vi.fn(),
-}))
-vi.mock('@lib/cache/client', () => ({
-  redis: { incr, expire, ttl, get },
-}))
+const { evalMock } = vi.hoisted(() => ({ evalMock: vi.fn() }))
+vi.mock('@lib/cache/client', () => ({ redis: { eval: evalMock } }))
 
 const { enforceRateLimit, MEDIA_RATE_LIMIT, getClientIp, resolveRateLimit } =
   await import('@middleware/rate-limit')
@@ -30,34 +23,34 @@ beforeEach(() => {
 })
 
 describe('enforceRateLimit', () => {
-  it('allows requests under threshold and sets expiry on first hit', async () => {
-    incr.mockResolvedValue(1)
-    get.mockResolvedValue('1')
+  it('allows requests under threshold using one atomic eval per key', async () => {
+    evalMock.mockResolvedValue([1, 60])
     const result = await enforceRateLimit(['rl:gen:1.2.3.4'], 60)
-    expect(result.allowed).toBe(true)
-    expect(expire).toHaveBeenCalled()
+    expect(result).toEqual({ allowed: true, retryAfter: 0 })
+    expect(evalMock).toHaveBeenCalledTimes(1)
+    expect(evalMock.mock.calls[0][0]).toContain('EXPIRE')
   })
 
-  it('blocks after threshold with Retry-After from TTL', async () => {
-    incr.mockResolvedValue(61)
-    ttl.mockResolvedValue(120)
-    get.mockResolvedValue('61')
+  it('blocks after threshold with Retry-After from the real TTL', async () => {
+    evalMock.mockResolvedValue([61, 12])
     const result = await enforceRateLimit(['rl:gen:1.2.3.4'], 60)
-    expect(result.allowed).toBe(false)
-    expect(result.retryAfter).toBe(120)
+    expect(result).toEqual({ allowed: false, retryAfter: 12 })
   })
 
-  it('falls back to window seconds when TTL is missing', async () => {
-    incr.mockResolvedValue(61)
-    ttl.mockResolvedValue(-2)
-    get.mockResolvedValue('61')
+  it('never reports a Retry-After below 1 when blocked', async () => {
+    evalMock.mockResolvedValue([61, -1])
     const result = await enforceRateLimit(['rl:gen:1.2.3.4'], 60)
-    expect(result.allowed).toBe(false)
-    expect(result.retryAfter).toBe(60)
+    expect(result).toEqual({ allowed: false, retryAfter: 1 })
+  })
+
+  it('uses the longest TTL across blocked keys', async () => {
+    evalMock.mockResolvedValueOnce([61, 5]).mockResolvedValueOnce([99, 40])
+    const result = await enforceRateLimit(['a', 'b'], 60)
+    expect(result).toEqual({ allowed: false, retryAfter: 40 })
   })
 
   it('fails open when cache is down', async () => {
-    incr.mockRejectedValue(new Error('down'))
+    evalMock.mockRejectedValue(new Error('down'))
     const result = await enforceRateLimit(['rl:gen:1.2.3.4'], 60)
     expect(result.allowed).toBe(true)
   })
@@ -67,6 +60,8 @@ describe('resolveRateLimit', () => {
   it('returns null for non-limited paths', () => {
     expect(resolveRateLimit('/', '1.2.3.4')).toBeNull()
     expect(resolveRateLimit('/dashboard', '1.2.3.4')).toBeNull()
+    expect(resolveRateLimit('/api/health', '1.2.3.4')).toBeNull()
+    expect(resolveRateLimit('/api/health/readiness', '1.2.3.4')).toBeNull()
   })
 
   it('resolves api, media, and auth limits', () => {

@@ -18,8 +18,8 @@
  * ```typescript
  * {
  *   params: APIContext['params'],  // Astro dynamic route segments, e.g. { id: '42' }
- *   query: Record<string, string>, // URL search params as plain key/value strings
- *   body: unknown,                 // JSON body for non-GET; null for GET or parse failures
+ *   query: Record<string, string | string[]>, // repeated keys become string[]
+ *   body: unknown,                 // JSON body for non-GET; null for GET or an empty body
  * }
  * ```
  *
@@ -38,7 +38,12 @@
 
 import { ErrorCodes } from '@shared/errors/codes'
 import { ValidationError } from '@shared/errors/app-error'
+import {
+  RequestTooLargeError,
+  requestTooLarge,
+} from '@shared/errors/request-errors'
 import { createErrorResponse } from '@shared/http/create-api-response-util'
+import { searchParamsToObject } from '@shared/http/search-params-util'
 import { jsonResponse } from '@shared/http/api-response-serialize-util'
 import { readBoundedBytes } from '@shared/http/read-bounded-bytes'
 import type { APIContext } from 'astro'
@@ -50,18 +55,23 @@ import type {
 
 const MAX_REQUEST_BODY_BYTES = 1024 * 1024
 
-const tooLargeResponse = () =>
-  new Response(
-    JSON.stringify({
-      data: null,
-      status: 413,
-      error: 'Request too large',
-      code: ErrorCodes.REQUEST_TOO_LARGE,
-      meta: {},
-    }),
-    { status: 413, headers: { 'Content-Type': 'application/json' } }
-  )
+const errorResponse = (error: unknown) => {
+  const { payload, headers } = createErrorResponse(error)
+  return jsonResponse(payload, headers, payload.status)
+}
 
+const invalidJsonError = () =>
+  new ValidationError(ErrorCodes.VALIDATION_ERROR, 'Invalid request', {
+    issues: [
+      {
+        code: 'custom',
+        path: ['body'],
+        message: 'Request body is not valid JSON',
+      },
+    ],
+  })
+
+/** Empty body → `null`; malformed non-empty JSON → {@link ValidationError}. */
 const readBoundedBody = async (request: Request): Promise<unknown> => {
   const bytes = await readBoundedBytes(request, MAX_REQUEST_BODY_BYTES)
   const text = new TextDecoder().decode(bytes)
@@ -69,7 +79,7 @@ const readBoundedBody = async (request: Request): Promise<unknown> => {
   try {
     return JSON.parse(text) as unknown
   } catch {
-    return null
+    throw invalidJsonError()
   }
 }
 
@@ -83,7 +93,9 @@ const readBoundedBody = async (request: Request): Promise<unknown> => {
  * @remarks
  * **Body parsing edge cases**
  * - `GET` / `HEAD`: `body` is `null` without reading the request stream.
- * - Non-GET with invalid JSON: `body` becomes `null`; whether that fails validation depends on the schema.
+ * - Non-GET with an empty body: `body` is `null`; the schema decides whether that is valid.
+ * - Non-GET with malformed non-empty JSON: **400** `VALIDATION_ERROR` (never silently `null`).
+ * - Body over the cap: **413** `REQUEST_TOO_LARGE`; any other read failure is rethrown.
  *
  * @example
  * ```typescript
@@ -125,7 +137,7 @@ export const withZodValidation = <T>(schema: ZodType<T>) => {
             Number.isFinite(declaredSize) &&
             declaredSize > MAX_REQUEST_BODY_BYTES
           ) {
-            return tooLargeResponse()
+            return errorResponse(requestTooLarge(MAX_REQUEST_BODY_BYTES))
           }
         }
       }
@@ -134,14 +146,20 @@ export const withZodValidation = <T>(schema: ZodType<T>) => {
       if (!isReadMethod) {
         try {
           body = await readBoundedBody(context.request)
-        } catch {
-          return tooLargeResponse()
+        } catch (error) {
+          if (
+            error instanceof RequestTooLargeError ||
+            error instanceof ValidationError
+          ) {
+            return errorResponse(error)
+          }
+          throw error
         }
       }
 
       const data: ValidationRequestData = {
         params: context.params,
-        query: Object.fromEntries(url.searchParams.entries()),
+        query: searchParamsToObject(url.searchParams),
         body,
       }
 
@@ -154,8 +172,7 @@ export const withZodValidation = <T>(schema: ZodType<T>) => {
           { issues: result.error.issues }
         )
 
-        const { payload, headers } = createErrorResponse(error)
-        return jsonResponse(payload, headers, payload.status)
+        return errorResponse(error)
       }
 
       // Attach `validated` without copying the context. Spreading the context

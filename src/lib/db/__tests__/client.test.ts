@@ -48,6 +48,7 @@ vi.mock('pg', () => ({
 
 import { logger } from '@utils/logger-util'
 import { poolOptions } from '@db/client'
+import { dbConfig } from '@db/config'
 
 describe('postgres pool idle error handling', () => {
   beforeEach(() => {
@@ -59,14 +60,19 @@ describe('postgres pool idle error handling', () => {
   })
 
   it('configures explicit pool limits and timeouts', () => {
-    expect(poolOptions.max).toBe(20)
+    expect(poolOptions.max).toBe(dbConfig.maxConnections)
     expect(poolOptions.idleTimeoutMillis).toBe(30_000)
-    expect(poolOptions.connectionTimeoutMillis).toBe(5_000)
+    expect(poolOptions.connectionTimeoutMillis).toBe(dbConfig.connectionTimeout)
     expect(poolCtorArgs[0]).toMatchObject({
-      max: 20,
+      max: dbConfig.maxConnections,
       idleTimeoutMillis: 30_000,
-      connectionTimeoutMillis: 5_000,
+      connectionTimeoutMillis: dbConfig.connectionTimeout,
     })
+  })
+
+  it('bounds statement duration at 10s', () => {
+    expect(poolOptions.statement_timeout).toBe(10_000)
+    expect(poolCtorArgs[0]).toMatchObject({ statement_timeout: 10_000 })
   })
 
   it('logs an idle-client error instead of propagating (does not throw)', () => {

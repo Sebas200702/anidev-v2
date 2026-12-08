@@ -92,6 +92,48 @@ describe('monitoring log capture', () => {
     expect(scrubbed.request.headers['content-type']).toBe('json')
   })
 
+  it('redacts object cookies, body, query, breadcrumbs, extra and user IP', async () => {
+    const { scrubEvent } = await loadSentry()
+
+    const scrubbed = scrubEvent({
+      request: {
+        url: 'https://anidev.app/x?token=abc',
+        cookies: { 'better-auth.session_token': 'abc' },
+        data: { password: 'hunter2' },
+        query_string: 'token=abc',
+      },
+      breadcrumbs: [{ message: 'GET /x?token=abc', data: { url: '/x?t=1' } }],
+      extra: { email: 'user@example.com' },
+      user: { id: '1', ip_address: '1.2.3.4' },
+    })
+
+    const output = JSON.stringify(scrubbed)
+    for (const leaked of ['abc', 'hunter2', 'user@example.com', '1.2.3.4'])
+      expect(output).not.toContain(leaked)
+    expect(scrubbed.user).toEqual({ id: '1' })
+    expect(scrubbed.request.url).toBe('https://anidev.app/x')
+  })
+
+  it('scrubs sensitive log attributes and wires beforeSendLog', async () => {
+    mockEnv.SENTRY_DSN = 'http://key@localhost:8080/1'
+    const { initServerSentry, scrubLog } = await loadSentry()
+
+    initServerSentry()
+
+    expect(sentryNodeInit).toHaveBeenCalledWith(
+      expect.objectContaining({ beforeSendLog: expect.any(Function) })
+    )
+    const log = scrubLog({
+      message: 'x',
+      attributes: { email: 'a@b.c', Authorization: 'Bearer t', route: '/x' },
+    })
+    expect(log.attributes).toEqual({
+      email: '[redacted]',
+      Authorization: '[redacted]',
+      route: '/x',
+    })
+  })
+
   it('enables pino log capture in the Node SDK when a DSN is set', async () => {
     mockEnv.SENTRY_DSN = 'http://key@localhost:8080/1'
     const { initServerSentry } = await loadSentry()

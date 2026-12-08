@@ -5,6 +5,7 @@
  */
 import { z } from 'zod'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
+import { queryBoolean } from '@shared/schemas/query-schema'
 
 export const userListStatusSchema = z.enum([
   'watching',
@@ -16,8 +17,10 @@ export const userListStatusSchema = z.enum([
 
 export const userListEntrySchema = z.object({
   animeId: z.number().int().positive(),
-  status: userListStatusSchema.default('plan_to_watch'),
-  isFavorite: z.boolean().default(false),
+  // No defaults here: omitted fields must not overwrite an existing row on
+  // update. Defaults for a brand-new row are applied by the repository insert.
+  status: userListStatusSchema.optional(),
+  isFavorite: z.boolean().optional(),
   score: z.number().min(1).max(10).nullable().optional(),
 })
 
@@ -38,7 +41,7 @@ export const getUserListRequestSchema = z.object({
   query: z
     .object({
       status: userListStatusSchema.optional(),
-      isFavorite: z.coerce.boolean().optional(),
+      isFavorite: queryBoolean(),
     })
     .optional()
     .default({}),
@@ -72,7 +75,20 @@ export const userListMutationResponseSchema = createApiResponseSchema(
 )
 
 export const userListDeleteResponseSchema = createApiResponseSchema(
-  z.object({ removed: z.boolean() })
+  z.object({
+    removed: z.boolean(),
+    // Previous row so clients can offer undo; null when nothing was stored.
+    entry: z
+      .object({
+        animeId: z.number(),
+        status: userListStatusSchema,
+        isFavorite: z.boolean(),
+        score: z.number().nullable(),
+        addedAt: z.string(),
+        updatedAt: z.string(),
+      })
+      .nullable(),
+  })
 )
 
 export type UserListEntry = z.infer<typeof userListEntrySchema>

@@ -7,7 +7,11 @@ import { db } from '@db/client'
 import { userAnimeList } from '@db/schemas/user-media'
 import { and, desc, eq } from 'drizzle-orm'
 import { dbError } from '@shared/errors/db-errors'
+import { referencedAnimeNotFound } from '@user/errors'
+import { getForeignKeyTarget } from '@user/utils/foreign-key-violation'
 import type { UserListEntry } from '@user/schemas/user-list-schema'
+
+const DEFAULT_LIST_STATUS = 'plan_to_watch'
 
 export interface UserListRow {
   userId: string
@@ -51,22 +55,27 @@ export const userListRepository = {
         .values({
           userId,
           animeId: entry.animeId,
-          status: entry.status,
-          isFavorite: entry.isFavorite,
+          status: entry.status ?? DEFAULT_LIST_STATUS,
+          isFavorite: entry.isFavorite ?? false,
           score: entry.score ?? null,
         })
         .onConflictDoUpdate({
           target: [userAnimeList.userId, userAnimeList.animeId],
+          // Only fields the caller sent: an omitted field keeps its stored value.
           set: {
-            status: entry.status,
-            isFavorite: entry.isFavorite,
-            score: entry.score ?? null,
+            ...(entry.status !== undefined && { status: entry.status }),
+            ...(entry.isFavorite !== undefined && {
+              isFavorite: entry.isFavorite,
+            }),
+            ...(entry.score !== undefined && { score: entry.score }),
             updatedAt: new Date(),
           },
         })
         .returning()
       return rows[0] as UserListRow
     } catch (error) {
+      if (getForeignKeyTarget(error) === 'anime')
+        throw referencedAnimeNotFound(entry.animeId, error)
       throw dbError(
         '[UPSERT_USER_LIST]',
         { userId, animeId: entry.animeId },

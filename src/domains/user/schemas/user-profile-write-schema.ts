@@ -13,7 +13,7 @@
  * @see {@link userService.updateUserProfile}
  */
 import { z } from 'zod'
-import { isAllowedAvatarUrl } from '@user/utils/avatar-url'
+import { isAllowedAvatarUrl, resolveAvatarUrl } from '@user/utils/avatar-url'
 
 /**
  * Identity-only profile fields that callers may write through the API.
@@ -28,15 +28,20 @@ import { isAllowedAvatarUrl } from '@user/utils/avatar-url'
  * @see {@link updateUserProfileSchema}
  */
 export const profileIdentitySchema = z.strictObject({
-  name: z.string().min(1),
-  lastName: z.string().min(1),
+  name: z.string().trim().min(1),
+  // `''` is allowed: one-word Google names are stored with an empty family name
+  // and clients must be able to resend the profile they read.
+  lastName: z.string().trim(),
   avatar: z
-    .url()
-    .refine(isAllowedAvatarUrl, {
-      message: 'Avatar must be app media, an upload or a Google picture',
-    })
+    .string()
+    .transform(resolveAvatarUrl)
+    .pipe(
+      z.url().refine(isAllowedAvatarUrl, {
+        message: 'Avatar must be app media, an upload or a Google picture',
+      })
+    )
     .optional(),
-  birthday: z.string().optional(),
+  birthday: z.iso.date().optional(),
   gender: z.enum(['male', 'female', 'other']),
 })
 

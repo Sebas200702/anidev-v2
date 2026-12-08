@@ -24,6 +24,10 @@ import { z } from 'zod'
  *   - `id` — `string`, session identifier
  *   - `userId` — `string`, owning user id
  *   - `expiresAt` — `Date`, coerced from ISO string via `z.coerce.date()`
+ *   - `createdAt` / `updatedAt` — `Date`, optional (public timestamps)
+ *
+ * The bearer `token`, `ipAddress` and `userAgent` are deliberately absent: `.object()`
+ * strips them on parse, matching the `GET /api/auth/session` allow-list.
  *
  * Both `user` and `session` are `null` when the request is unauthenticated.
  *
@@ -33,7 +37,7 @@ import { z } from 'zod'
  * @example
  * ```typescript
  * const sessionData = await sessionService.getSession(request.headers)
- * const validated = sessionResponseSchema.parse(sessionData)
+ * const validated = sessionResponseSchema.parse(sessionData.data)
  * ```
  */
 export const sessionResponseSchema = z.object({
@@ -55,6 +59,10 @@ export const sessionResponseSchema = z.object({
       userId: z.string(),
       /** Session expiration timestamp (coerced to Date). */
       expiresAt: z.coerce.date(),
+      /** Session creation timestamp (coerced to Date). */
+      createdAt: z.coerce.date().optional(),
+      /** Last session update timestamp (coerced to Date). */
+      updatedAt: z.coerce.date().optional(),
     })
     .nullable(),
 })

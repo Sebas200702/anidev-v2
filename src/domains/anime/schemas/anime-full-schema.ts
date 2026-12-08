@@ -3,6 +3,7 @@
  *
  * @module domains/anime/schemas/anime-full-schema
  */
+import { int32IdSchema } from '@shared/schemas/query-schema'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 import { z } from 'zod'
 
@@ -123,7 +124,7 @@ export const animeFullDetailsResponseSchema = createApiResponseSchema(
  */
 export const getAnimeFullSchema = z.object({
   params: z.object({
-    malId: z.coerce.number().int().positive(),
+    malId: int32IdSchema,
   }),
   query: z.object({}).optional().default({}),
   body: z.unknown().optional(),

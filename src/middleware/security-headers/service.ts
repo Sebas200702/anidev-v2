@@ -3,6 +3,7 @@
  *
  * @module middleware/security-headers/service
  */
+import { API_CONTENT_SECURITY_POLICY } from './constants'
 import { CONTENT_SECURITY_POLICY } from './policy'
 
 export const applySecurityHeaders = <T>(response: T, requestId: string): T => {
@@ -12,9 +13,12 @@ export const applySecurityHeaders = <T>(response: T, requestId: string): T => {
   response.headers.set('x-frame-options', 'DENY')
   response.headers.set('referrer-policy', 'strict-origin-when-cross-origin')
   const contentType = response.headers.get('content-type') ?? ''
-  if (contentType.includes('text/html')) {
-    response.headers.set('content-security-policy', CONTENT_SECURITY_POLICY)
-  }
+  response.headers.set(
+    'content-security-policy',
+    contentType.includes('text/html')
+      ? CONTENT_SECURITY_POLICY
+      : API_CONTENT_SECURITY_POLICY
+  )
   if (process.env.NODE_ENV === 'production') {
     response.headers.set(
       'strict-transport-security',

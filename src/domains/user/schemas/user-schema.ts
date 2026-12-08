@@ -14,7 +14,7 @@
  * | `id` | `string` | yes | Unique profile identifier |
  * | `avatar` | `string` | no | Absolute URL or origin-relative path (`/...`) |
  * | `name` | `string` (min 1) | yes | Given name |
- * | `lastName` | `string` (min 1) | yes | Family name |
+ * | `lastName` | `string` | yes | Family name (may be `''` for one-word names) |
  * | `birthday` | `string` | no | ISO or display date string |
  * | `gender` | `'male' \| 'female' \| 'other'` | yes | Gender identity |
  * | `preferences` | {@link preferencesSchema} | no | Anime taste and engagement prefs |
@@ -69,7 +69,8 @@ export const userProfileSchema = z.object({
   avatar: imageUrlSchema.optional(),
   banner: imageUrlSchema.nullable().optional(),
   name: z.string().min(1),
-  lastName: z.string().min(1),
+  // `''` is valid: single-word Google names yield an empty family name.
+  lastName: z.string(),
   birthday: z.string().optional(),
   gender: z.enum(['male', 'female', 'other']).optional(),
   preferences: preferencesSchema.optional(),

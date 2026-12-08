@@ -58,14 +58,18 @@ describe('SEO routes', () => {
     expect(getPage).toHaveBeenCalledWith('anime', 2)
   })
 
-  it.each(['anime.xml', 'anime-1.json', '../x-1.xml', 'anime-0001234567.xml'])(
-    'answers 404 for the malformed file %s',
-    async (file) => {
-      const res = await call(pageRoute, { file })
-      expect(res.status).toBe(404)
-      expect(getPage).not.toHaveBeenCalled()
-    }
-  )
+  it.each([
+    'anime.xml',
+    'anime-1.json',
+    '../x-1.xml',
+    'anime-0001234567.xml',
+    'anime-01.xml',
+    'anime-0.xml',
+  ])('answers 404 for the malformed file %s', async (file) => {
+    const res = await call(pageRoute, { file })
+    expect(res.status).toBe(404)
+    expect(getPage).not.toHaveBeenCalled()
+  })
 
   it('answers 404 when the service rejects the page', async () => {
     getPage.mockRejectedValue(sitemapNotFound('anime-9'))

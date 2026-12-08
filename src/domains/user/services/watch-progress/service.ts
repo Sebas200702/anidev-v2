@@ -8,7 +8,7 @@ import {
   mapWatchProgress,
   mapWatchProgressEntry,
 } from '@user/mappers/watch-progress'
-import { isNewerOrBetter } from '@user/utils/is-newer-or-better'
+import { referencedEpisodeNotFound } from '@user/errors'
 import type { WatchProgressEntry } from '@user/schemas/watch-progress-schema'
 
 const completionThreshold = 0.9
@@ -34,31 +34,26 @@ export const watchProgressService = {
     return mapWatchProgress([...byAnime.values()])
   },
 
+  /**
+   * Persists progress for an episode that belongs to `entry.animeId`.
+   *
+   * @throws ReferencedEpisodeNotFoundError (404) when the episode does not exist
+   * or belongs to another anime.
+   * @remarks The newest-or-better decision is made atomically by the
+   * repository, not by a read-then-write here (TOCTOU).
+   */
   async upsert(userId: string, entry: WatchProgressEntry) {
-    const existingRows = await watchProgressRepository.getWatchProgress(userId)
-    const existing =
-      existingRows.find((r) => r.episodeId === entry.episodeId) ?? null
+    const episodeNumber = await watchProgressRepository.findEpisodeNumber(
+      entry.animeId,
+      entry.episodeId
+    )
+    if (episodeNumber === undefined)
+      throw referencedEpisodeNotFound(entry.animeId, entry.episodeId)
 
-    const incoming = {
-      progressSeconds: entry.progressSeconds,
-      updatedAt: new Date(),
-    }
-    const existingSnapshot = existing
-      ? {
-          progressSeconds: existing.progressSeconds,
-          updatedAt: existing.updatedAt,
-        }
-      : null
-
-    if (!isNewerOrBetter(incoming, existingSnapshot)) {
-      return existing ? mapWatchProgressEntry(existing) : null
-    }
-
-    const completed = computeCompleted(entry) || (existing?.completed ?? false)
     const row = await watchProgressRepository.upsertWatchProgress(
       userId,
-      entry,
-      completed
+      { ...entry, episodeNumber: entry.episodeNumber ?? episodeNumber },
+      computeCompleted(entry)
     )
     return mapWatchProgressEntry(row)
   },

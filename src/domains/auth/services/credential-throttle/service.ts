@@ -16,11 +16,7 @@ const failKey = (kind: 'ip' | 'email', value: string) =>
 const lockKey = (kind: 'ip' | 'email', value: string) =>
   `auth:lock:${kind}:${value}`
 
-export const getClientIpFromHeaders = (headers: Headers): string =>
-  (headers.get('x-forwarded-for') ?? '').split(',')[0].trim() ||
-  headers.get('cf-connecting-ip') ||
-  headers.get('x-real-ip') ||
-  '127.0.0.1'
+export { getClientIpFromHeaders } from '@http/client-ip'
 
 export const checkCredentialLockout = async (
   ip: string,

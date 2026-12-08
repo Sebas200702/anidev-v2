@@ -3,6 +3,7 @@
  *
  * @module domains/people/schemas/people-common-schema
  */
+import { int32IdSchema } from '@shared/schemas/query-schema'
 import { z } from 'zod'
 import { PEOPLE_SEARCH_MIN_LENGTH } from '@people/constants'
 
@@ -20,7 +21,7 @@ export const peopleSearchQuerySchema = z.object({
 
 /** `:malId` path parameter. */
 export const malIdParamsSchema = z.object({
-  malId: z.coerce.number().int().positive(),
+  malId: int32IdSchema,
 })
 
 /** Builds a `{ params, query, body }` request schema. */

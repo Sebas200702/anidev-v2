@@ -3,6 +3,7 @@
  *
  * @module domains/producer/schemas/producer-schema
  */
+import { int32IdSchema } from '@shared/schemas/query-schema'
 import { z } from 'zod'
 import { ANIME_PRODUCER_ROLES } from '@anime/constants'
 import { PRODUCER_ROLES, producerSortFields } from '@producer/constants'
@@ -13,7 +14,7 @@ const pagination = {
   limit: z.coerce.number().int().min(1).max(100).default(20),
 }
 
-const malIdParams = z.object({ malId: z.coerce.number().int().positive() })
+const malIdParams = z.object({ malId: int32IdSchema })
 
 /**
  * **Request query** — `GET /api/producers`.

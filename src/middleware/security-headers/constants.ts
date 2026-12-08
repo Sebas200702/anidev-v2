@@ -7,8 +7,9 @@
 /** Every directive except `img-src`, which is built with the storage origin. */
 export const CSP_DIRECTIVES = [
   "default-src 'self'",
-  "connect-src 'self' data: blob: https://a.animethemes.moe https://v.animethemes.moe https://i.ytimg.com https://o4510429009674240.ingest.us.sentry.io",
-  "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.gstatic.com http://www.gstatic.com",
+  "base-uri 'self'",
+  "connect-src 'self' data: blob: https://a.animethemes.moe https://v.animethemes.moe https://i.ytimg.com",
+  "script-src 'self' 'unsafe-inline' https://www.gstatic.com",
   "frame-src 'self' https://www.youtube.com/ https://www.youtube-nocookie.com/",
   "style-src 'self' 'unsafe-inline'",
   "media-src 'self' blob: https://a.animethemes.moe https://v.animethemes.moe",
@@ -33,3 +34,7 @@ export const CSP_IMG_SOURCES = [
 
 /** Directive browsers ignore in `<meta http-equiv>` (header only). */
 export const META_IGNORED_DIRECTIVE = 'frame-ancestors'
+
+/** Policy for non-HTML responses (JSON, binaries, media): nothing may load. */
+export const API_CONTENT_SECURITY_POLICY =
+  "default-src 'none'; frame-ancestors 'none'"

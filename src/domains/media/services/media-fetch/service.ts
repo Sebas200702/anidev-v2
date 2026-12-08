@@ -5,8 +5,8 @@
  */
 import { ErrorCodes } from '@shared/errors/codes'
 import { DomainError, InfraError } from '@shared/errors/app-error'
-import { assertSafeExternalUrl } from '@shared/utils/safe-external-url'
 import { MEDIA_FETCH_HANDSHAKE_TIMEOUT_MS } from '@media/constants'
+import { fetchFollowingSafeRedirects } from './redirects'
 import type {
   FetchMediaOptions,
   FetchedMediaAsset,
@@ -59,7 +59,7 @@ const fetchWithHandshakeTimeout = async (
   init: RequestInit,
   signal?: AbortSignal
 ): Promise<Response> => {
-  if (signal) return fetch(mediaUrl, { ...init, signal })
+  if (signal) return fetchFollowingSafeRedirects(mediaUrl, { ...init, signal })
 
   const controller = new AbortController()
   const timer = setTimeout(
@@ -67,7 +67,10 @@ const fetchWithHandshakeTimeout = async (
     MEDIA_FETCH_HANDSHAKE_TIMEOUT_MS
   )
   try {
-    return await fetch(mediaUrl, { ...init, signal: controller.signal })
+    return await fetchFollowingSafeRedirects(mediaUrl, {
+      ...init,
+      signal: controller.signal,
+    })
   } finally {
     clearTimeout(timer)
   }
@@ -108,6 +111,51 @@ const withByteBudget = (
 }
 
 /**
+ * Reads a response body into a buffer without ever holding more than the budget.
+ *
+ * @param response - Upstream response
+ * @param maxBytes - Budget in bytes
+ * @param mediaUrl - Source URL for error context
+ * @returns The full body
+ * @throws {InfraError} When `Content-Length` or the bytes read exceed the budget
+ */
+const readBoundedBody = async (
+  response: Response,
+  maxBytes: number,
+  mediaUrl: string
+): Promise<Buffer> => {
+  const overBudget = (size: number) =>
+    new InfraError(
+      ErrorCodes.EXTERNAL_API_ERROR,
+      'Media payload exceeds byte budget',
+      { url: mediaUrl, size }
+    )
+
+  const declared = Number(response.headers.get('content-length'))
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    await response.body?.cancel().catch(() => {})
+    throw overBudget(declared)
+  }
+
+  if (!response.body) return Buffer.alloc(0)
+
+  const reader = response.body.getReader()
+  const chunks: Uint8Array[] = []
+  let seen = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    seen += value.byteLength
+    if (seen > maxBytes) {
+      await reader.cancel().catch(() => {})
+      throw overBudget(seen)
+    }
+    chunks.push(value)
+  }
+  return Buffer.concat(chunks)
+}
+
+/**
  * Downloads a remote media resource and returns its bytes and MIME type.
  *
  * @remarks Sends a Chrome user agent, gzip/br accept-encoding, and a MyAnimeList referer to
@@ -130,9 +178,8 @@ export const fetchMediaAsset = async (
   { signal, accept = '*/*' }: FetchMediaOptions = {}
 ): Promise<FetchedMediaAsset> => {
   const MAX_BYTES = MAX_RAW_MEDIA_BYTES
-  assertSafeExternalUrl(mediaUrl)
   try {
-    const response = await fetch(mediaUrl, {
+    const response = await fetchFollowingSafeRedirects(mediaUrl, {
       signal: signal ?? AbortSignal.timeout(8000),
       headers: {
         'User-Agent':
@@ -151,22 +198,13 @@ export const fetchMediaAsset = async (
       )
     }
 
-    assertSafeExternalUrl(response.url || mediaUrl)
-
-    const arrayBuffer = await response.arrayBuffer()
-    if (arrayBuffer.byteLength > MAX_BYTES) {
-      throw new InfraError(
-        ErrorCodes.EXTERNAL_API_ERROR,
-        'Media payload exceeds byte budget',
-        { url: mediaUrl, size: arrayBuffer.byteLength }
-      )
-    }
+    const buffer = await readBoundedBody(response, MAX_BYTES, mediaUrl)
 
     const contentType =
       response.headers.get('content-type') ?? 'application/octet-stream'
 
     return {
-      buffer: Buffer.from(arrayBuffer),
+      buffer,
       mimeType: contentType.split(';')[0]?.trim() || 'application/octet-stream',
     }
   } catch (error) {
@@ -209,7 +247,6 @@ export const fetchMediaStream = async (
   mediaUrl: string,
   { signal, accept = '*/*', range }: FetchMediaOptions = {}
 ): Promise<FetchedMediaStream> => {
-  assertSafeExternalUrl(mediaUrl)
   if (range) assertValidRangeHeader(range)
   try {
     const response = await fetchWithHandshakeTimeout(
@@ -242,8 +279,6 @@ export const fetchMediaStream = async (
         { status: response.status, url: mediaUrl }
       )
     }
-
-    assertSafeExternalUrl(response.url || mediaUrl)
 
     const declaredLength = response.headers.get('content-length')
     if (

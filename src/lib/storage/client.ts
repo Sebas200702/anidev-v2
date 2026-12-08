@@ -10,6 +10,10 @@
 import { S3Client } from '@aws-sdk/client-s3'
 import { env } from '@config/env'
 
+const CONNECTION_TIMEOUT_MS = 3_000
+const REQUEST_TIMEOUT_MS = 15_000
+const MAX_ATTEMPTS = 2
+
 let client: S3Client | undefined
 
 /**
@@ -26,6 +30,12 @@ export const getStorageClient = (): S3Client => {
       accessKeyId: env.S3_ACCESS_KEY_ID ?? '',
       secretAccessKey: env.S3_SECRET_ACCESS_KEY ?? '',
     },
+    // Bound every call so a hung bucket cannot hold a request open forever.
+    requestHandler: {
+      connectionTimeout: CONNECTION_TIMEOUT_MS,
+      requestTimeout: REQUEST_TIMEOUT_MS,
+    },
+    maxAttempts: MAX_ATTEMPTS,
     requestChecksumCalculation: 'WHEN_REQUIRED',
     responseChecksumValidation: 'WHEN_REQUIRED',
   })

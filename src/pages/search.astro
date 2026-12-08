@@ -17,12 +17,13 @@ import { animeListRequestSchema } from '@anime/schemas/anime-list-schema'
 import { animeListService } from '@anime/services/anime-list'
 import { ServiceUnavailable } from '@shared/components/service-unavailable'
 import { InfraError } from '@shared/errors/app-error'
+import { searchParamsToObject } from '@http/search-params-util'
 import Base from '@layouts/base-layout.astro'
 
 const PAGE_SIZE = 12
 
 const parsed = animeListRequestSchema.safeParse({
-  query: Object.fromEntries(Astro.url.searchParams.entries()),
+  query: searchParamsToObject(Astro.url.searchParams),
 })
 
 if (!parsed.success) {
