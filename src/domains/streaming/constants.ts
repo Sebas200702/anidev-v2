@@ -94,6 +94,10 @@ export const UPSTREAM_HOST_SUFFIX_HEADERS: Record<string, UpstreamHeaders> = {
     Referer: 'https://strm.cx/',
     Origin: 'https://strm.cx/',
   },
+  '.fernecho.top': {
+    Referer: 'https://strm.cx/',
+    Origin: 'https://strm.cx/',
+  },
   '.nexabloom.top': { Referer: 'https://megaplay.buzz/' },
   '.krussdomi.com': { Referer: 'https://krussdomi.com/' },
   '.keeply.top': { Referer: 'https://strm.cx/' },

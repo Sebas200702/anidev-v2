@@ -60,7 +60,11 @@ export const WatchEpisodePlayer = ({
           key={source.id}
           src={source.url}
           title={title}
-          subtitles={audio === 'sub' ? toPlayerSubtitles(subtitles) : []}
+          subtitles={
+            audio === 'sub' && source.subtitleType !== 'hardsub'
+              ? toPlayerSubtitles(subtitles)
+              : []
+          }
           chaptersSrc={PLACEHOLDER_CHAPTERS_SRC}
           nextEpisodeHref={nextEpisodeHref}
         >

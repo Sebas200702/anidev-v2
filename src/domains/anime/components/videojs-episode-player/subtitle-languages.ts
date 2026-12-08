@@ -21,10 +21,10 @@ const LANGUAGE_LABELS: Readonly<Record<string, string>> = {
   ar: 'العربية',
 }
 
-const PREFERRED_LANGUAGES = ['sp', 'es'] as const
+const PREFERRED_LANGUAGES = ['es', 'es-419', 'sp'] as const
 
-const labelFor = (language: string): string =>
-  LANGUAGE_LABELS[language] ?? language
+const labelFor = (track: EpisodeSubtitleTrack): string =>
+  track.label?.trim() || LANGUAGE_LABELS[track.language] || track.language
 
 /**
  * Converts provider subtitle tracks into player tracks: one per language
@@ -36,7 +36,7 @@ export const toPlayerSubtitles = (
 ): EpisodePlayerSubtitle[] => {
   const seen = new Set<string>()
   const unique = tracks.filter((track) => {
-    const label = labelFor(track.language)
+    const label = labelFor(track)
     if (seen.has(label)) return false
     seen.add(label)
     return true
@@ -50,7 +50,7 @@ export const toPlayerSubtitles = (
   return unique.map((track) => ({
     src: track.url,
     srcLang: track.language,
-    label: labelFor(track.language),
+    label: labelFor(track),
     default: track === preferred,
   }))
 }
