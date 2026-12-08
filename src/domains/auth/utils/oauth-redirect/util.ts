@@ -9,7 +9,8 @@
  * rewrite Better Auth's callback error codes into ours.
  */
 import { ErrorCodes } from '@shared/errors/codes'
-import { DomainError } from '@shared/errors/app-error'
+import { DomainError, InfraError } from '@shared/errors/app-error'
+import { mapBetterAuthError } from '@auth/utils/map-better-auth-error'
 import { createErrorResponse } from '@shared/http/create-api-response-util'
 import { jsonResponse } from '@shared/http/api-response-serialize-util'
 
@@ -23,17 +24,42 @@ const forwardCookies = (from: Response, headers: Headers) => {
   }
 }
 
+/** Reads a JSON error body, tolerating empty or non-JSON payloads. */
+const readErrorBody = async (response: Response): Promise<unknown> => {
+  try {
+    return await response.json()
+  } catch {
+    return undefined
+  }
+}
+
 /**
  * Converts a Better Auth `{ url }` JSON response into a `302`.
  *
  * @param response - `auth.api.*({ asResponse: true })` result
  * @param fallback - Destination when `url` is empty (already linked)
  * @returns A redirect carrying the original cookies
+ * @throws {InfraError} When Better Auth answers 5xx
+ * @throws {AuthError} When Better Auth answers 4xx (mapped via
+ *   {@link mapBetterAuthError}); never masked as a `302`
  */
 export const toRedirect = async (
   response: Response,
   fallback: string
 ): Promise<Response> => {
+  if (!response.ok) {
+    const body = await readErrorBody(response)
+    if (response.status >= 500) {
+      throw new InfraError(
+        ErrorCodes.EXTERNAL_API_ERROR,
+        'Sign-in provider is unavailable',
+        { status: response.status },
+        body
+      )
+    }
+    throw mapBetterAuthError({ status: response.status, body })
+  }
+
   const { url } = (await response.json()) as { url?: string }
   const headers = new Headers({ Location: url || fallback })
   forwardCookies(response, headers)

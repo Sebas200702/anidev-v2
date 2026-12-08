@@ -102,36 +102,81 @@ describe('POST /api/auth/register', () => {
 })
 
 describe('GET /api/auth/session', () => {
-  const getSessionBody = async () => {
+  const getSessionResponse = async () => {
     const res = await (sessionRoute as RouteFn)({
       request: new Request('http://localhost:4321/api/auth/session'),
       params: {},
     })
     expect(res.status).toBe(200)
-    return res.json()
+    return res
   }
+  const getSessionBody = async () => (await getSessionResponse()).json()
 
   it('returns the session with the onboarding status', async () => {
-    getSession.mockResolvedValue({ user: { id: 'u1' } })
+    getSession.mockResolvedValue({
+      headers: new Headers(),
+      data: { user: { id: 'u1' }, session: null },
+    })
     getUserProfileById.mockResolvedValue({ gender: 'female', birthday: null })
 
     const body = await getSessionBody()
     expect(body.data).toEqual({
       user: { id: 'u1' },
+      session: null,
       profileStatus: 'incomplete',
     })
     expect(getUserProfileById).toHaveBeenCalledWith('u1')
   })
 
+  it('strips token, ipAddress and userAgent and sends no-store', async () => {
+    getSession.mockResolvedValue({
+      headers: new Headers({ 'set-cookie': 'session_data=1' }),
+      data: {
+        user: { id: 'u1', email: 'a@b.c' },
+        session: {
+          id: 's1',
+          userId: 'u1',
+          token: 'secret-token',
+          ipAddress: '1.2.3.4',
+          userAgent: 'jest',
+          expiresAt: '2030-01-01T00:00:00.000Z',
+          createdAt: '2029-01-01T00:00:00.000Z',
+          updatedAt: '2029-01-01T00:00:00.000Z',
+        },
+      },
+    })
+    getUserProfileById.mockResolvedValue(undefined)
+
+    const res = await getSessionResponse()
+    const raw = await res.clone().text()
+    expect(raw).not.toContain('secret-token')
+    expect(raw).not.toContain('1.2.3.4')
+    expect(raw).not.toContain('jest')
+    expect((await res.json()).data.session).toEqual({
+      id: 's1',
+      userId: 'u1',
+      expiresAt: '2030-01-01T00:00:00.000Z',
+      createdAt: '2029-01-01T00:00:00.000Z',
+      updatedAt: '2029-01-01T00:00:00.000Z',
+    })
+    expect(res.headers.get('cache-control')).toBe('private, no-store')
+    expect(res.headers.get('set-cookie')).toBe('session_data=1')
+  })
+
   it('reports missing when there is no profile row', async () => {
-    getSession.mockResolvedValue({ user: { id: 'u1' } })
+    getSession.mockResolvedValue({
+      headers: new Headers(),
+      data: { user: { id: 'u1' }, session: null },
+    })
     getUserProfileById.mockResolvedValue(undefined)
     expect((await getSessionBody()).data.profileStatus).toBe('missing')
   })
 
   it('returns null data without a session', async () => {
-    getSession.mockResolvedValue(null)
-    expect((await getSessionBody()).data).toBeNull()
+    getSession.mockResolvedValue({ headers: new Headers(), data: null })
+    const res = await getSessionResponse()
+    expect((await res.json()).data).toBeNull()
+    expect(res.headers.get('cache-control')).toBe('private, no-store')
     expect(getUserProfileById).not.toHaveBeenCalled()
   })
 })

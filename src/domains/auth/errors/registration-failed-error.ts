@@ -10,8 +10,7 @@
  * **HTTP mapping via {@link mapErrorToHttp}**
  * - Error code: `VALIDATION_ERROR`
  * - Intended semantic: **400 Bad Request** (validation / duplicate account)
- * - Extends {@link AuthError}; unrecognized auth codes fall through the auth mapper — callers
- *   should handle this error explicitly or ensure API wrappers map it appropriately
+ * - Extends {@link AuthError}; {@link mapErrorToHttp} maps its `VALIDATION_ERROR` code to 400
  *
  * @see {@link credentialsService.register} — primary caller via Better Auth `signUpEmail`
  * @see {@link mapBetterAuthError} — maps "already exists" and "duplicate" message patterns
