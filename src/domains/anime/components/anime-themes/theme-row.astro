@@ -1,33 +1,114 @@
 ---
 /**
- * ThemeRow — one opening/ending line of the themes list.
+ * ThemeRow — one opening/ending track of the themes playlist.
  *
  * @module domains/anime/components/anime-themes/theme-row
+ * @remarks
+ * Playlist layout: track number, the artist's round brand-bordered portrait
+ * (initial when none is linked), the `OP n`/`ED n` badge with the song and
+ * the artist below, then the store links and a play button that previews
+ * the theme's audio (`script.ts`). Store links hide below `sm`.
  */
-import { IconVinyl } from '@tabler/icons-react'
+import { IconPlayerPauseFilled, IconPlayerPlayFilled } from '@tabler/icons-react'
+import Picture from '@components/picture/picture.astro'
+import { THEME_STORES } from './constants'
 import type { ThemeRow } from './types'
 
-type Props = ThemeRow
+interface Props extends ThemeRow {
+  /** 1-based position in the list, shown as `01`. */
+  position: number
+}
 
-const { label, song, artist, episodes } = Astro.props as Props
+const { label, song, artist, artistImageUrl, streams, audioUrl, position } =
+  Astro.props as Props
+const artistInitial = artist?.trim().charAt(0).toUpperCase() || '?'
+const stores = streams.flatMap(({ provider, url }) => {
+  const store = THEME_STORES[provider]
+  return store ? [{ ...store, url }] : []
+})
 ---
 
 <li
-  class="grid grid-cols-[4.75rem_minmax(0,1fr)] items-baseline gap-x-4 gap-y-1 py-3 md:grid-cols-[5.25rem_minmax(0,1fr)_auto]"
+  class="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-4 px-2 py-3 sm:grid-cols-[1.75rem_3.5rem_minmax(0,1fr)_auto]"
 >
   <span
-    class="font-label text-editorial-ink inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.18em]"
+    class="font-label text-on-surface-subtle hidden text-right text-sm tabular-nums sm:block"
   >
-    <IconVinyl aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2} />
-    {label}
+    {String(position).padStart(2, '0')}
   </span>
-  <p class="min-w-0 truncate">
-    <span class="text-on-surface text-sm font-semibold">{song}</span>
-    {artist && <span class="text-on-surface-muted text-sm"> · {artist}</span>}
-  </p>
-  {
-    episodes && (
-      <span class="plate-label col-start-2 md:col-start-auto">{episodes}</span>
-    )
-  }
+  <span
+    aria-hidden="true"
+    class="border-editorial-accent bg-surface relative flex size-14 items-center justify-center overflow-hidden rounded-full border-[3px]"
+  >
+    <span class="font-heading text-on-surface-subtle text-lg font-bold">
+      {artistInitial}
+    </span>
+    {
+      artistImageUrl && (
+        <span class="absolute inset-0">
+          <Picture
+            imageUrl={artistImageUrl}
+            smallImageUrl={artistImageUrl}
+            imageStyles="size-full object-top"
+            width={56}
+            height={56}
+            alt=""
+          />
+        </span>
+      )
+    }
+  </span>
+  <div class="flex min-w-0 flex-col gap-1">
+    <p class="flex min-w-0 items-center gap-2">
+      <span
+        class="font-label bg-editorial-accent shrink-0 rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-neutral-50 uppercase"
+      >
+        {label}
+      </span>
+      <span class="font-heading text-on-surface truncate text-[15px] font-bold">
+        {song}
+      </span>
+    </p>
+    {
+      artist && (
+        <p class="text-on-surface-muted truncate text-[13px]">{artist}</p>
+      )
+    }
+  </div>
+  <div class="flex items-center gap-0.5">
+    {
+      stores.map(({ icon: StoreIcon, name, url }) => (
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${song} on ${name}`}
+          title={name}
+          class="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus hidden size-10 place-items-center rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:grid"
+        >
+          <StoreIcon aria-hidden="true" className="size-[30px]" strokeWidth={1.5} />
+        </a>
+      ))
+    }
+    {
+      audioUrl && (
+        <button
+          type="button"
+          data-theme-play={audioUrl}
+          aria-pressed="false"
+          aria-label={`Play ${song}`}
+          class="group/play bg-editorial-accent hover:bg-brand-600 focus-visible:outline-focus ml-1 grid size-9 cursor-pointer place-items-center rounded-full text-neutral-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <IconPlayerPlayFilled
+            aria-hidden="true"
+            className="size-4 group-aria-pressed/play:hidden"
+          />
+          <IconPlayerPauseFilled
+            aria-hidden="true"
+            className="hidden size-4 group-aria-pressed/play:block"
+          />
+        </button>
+      )
+    }
+  </div>
 </li>

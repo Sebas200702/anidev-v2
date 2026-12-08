@@ -13,18 +13,35 @@ const THEME_PREFIX: Record<AnimeMusic['type'], string> = {
   ending: 'ED',
 }
 
-const toRow = ({ order, title, type, episodes, url }: AnimeMusic): ThemeRow => {
+const toRow = ({
+  order,
+  title,
+  type,
+  episodes,
+  url,
+  artists = [],
+  streams = [],
+  audioUrl,
+}: AnimeMusic): ThemeRow => {
   const separatorIndex = title.indexOf(ARTIST_SEPARATOR)
-  const hasArtist = separatorIndex > 0
+  const hasTitleArtist = separatorIndex > 0
+  const titleArtist = hasTitleArtist
+    ? title.slice(separatorIndex + ARTIST_SEPARATOR.length)
+    : undefined
   const range = episodes?.trim()
   return {
     label: `${THEME_PREFIX[type]} ${order}`,
-    song: hasArtist ? title.slice(0, separatorIndex) : title,
-    artist: hasArtist
-      ? title.slice(separatorIndex + ARTIST_SEPARATOR.length)
-      : undefined,
+    song: hasTitleArtist ? title.slice(0, separatorIndex) : title,
+    artist:
+      artists.length > 0
+        ? artists.map(({ name }) => name).join(', ')
+        : titleArtist,
+    artistImageUrl:
+      artists.find(({ imageUrl }) => imageUrl)?.imageUrl ?? undefined,
     episodes: range ? `Eps ${range}` : undefined,
     url,
+    streams,
+    audioUrl,
   }
 }
 
@@ -32,7 +49,8 @@ const toRow = ({ order, title, type, episodes, url }: AnimeMusic): ThemeRow => {
  * Builds the display rows for openings then endings.
  *
  * @param music - `{ openings, endings }` from the full DTO
- * @returns Rows labelled `OP n` / `ED n`; MAL's `"Song" by Artist` titles are
+ * @returns Rows labelled `OP n` / `ED n`; linked artists name the row and
+ * give the first available portrait, else MAL's `"Song" by Artist` title is
  * split into song and artist
  */
 export const buildThemeRows = ({

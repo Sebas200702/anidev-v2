@@ -4,11 +4,10 @@
  *
  * @module domains/anime/components/anime-themes
  * @remarks
- * One row per theme: `OP n`/`ED n` label in accent ink, song, artist (split
- * from MAL's `"Song" by Artist` title) and the episode range. Overview passes
+ * Playlist of themes: track number, artist portrait, `OP n`/`ED n` badge,
+ * song, artist, store links and an audio preview button. Overview passes
  * `limit` + `viewAllHref`: the first rows plus a "View all N" link to the
- * Music tab, which omits `limit` and lists every theme. No play button until
- * a player exists.
+ * Music tab, which omits `limit` and lists every theme.
  *
  * @example
  * ```astro
@@ -34,6 +33,16 @@ const { music, limit, viewAllHref } = Astro.props as Props
 const { shown, total, hasMore } = summarizeItems(buildThemeRows(music), limit)
 ---
 
+<script>
+  import { initThemePlayer } from './script'
+
+  let dispose = initThemePlayer()
+  document.addEventListener('astro:page-load', () => {
+    dispose()
+    dispose = initThemePlayer()
+  })
+</script>
+
 <DetailSection
   id="music"
   title="Openings & endings"
@@ -48,6 +57,6 @@ const { shown, total, hasMore } = summarizeItems(buildThemeRows(music), limit)
     )
   }
   <ol class="divide-border flex flex-col divide-y">
-    {shown.map((row) => <ThemeRowItem {...row} />)}
+    {shown.map((row, index) => <ThemeRowItem {...row} position={index + 1} />)}
   </ol>
 </DetailSection>
