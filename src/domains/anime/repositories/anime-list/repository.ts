@@ -13,16 +13,23 @@ import { RELEVANCE_RANK_ALIAS } from '@anime/constants'
 import { buildAnimeListFilters, type AnimeListFilterParams } from './filters'
 import { buildAnimeListSort, relevanceRankExpr } from './sort'
 import { and, countDistinct, eq, sql } from 'drizzle-orm'
+import type { PgSelect } from 'drizzle-orm/pg-core'
 
 // buildAnimeListFilters and AnimeListFilterParams are re-exported via the barrel
 // at `@anime/repositories`. Import them from there or from
 // `@anime/repositories/anime-list-filters` directly.
 
+/** Adds the `anime_genre` → `genre` joins that the genre filter needs. */
+const withGenreJoins = <T extends PgSelect>(query: T) =>
+  query
+    .leftJoin(animeGenre, eq(animeGenre.animeId, anime.malId))
+    .leftJoin(genreTable, eq(genreTable.malId, animeGenre.genreId))
+
 /**
  * Repository for querying filtered and paginated anime lists.
  *
  * @remarks
- * **Tables:** `anime` LEFT JOIN `anime_genre` LEFT JOIN `genre`
+ * **Tables:** `anime`; LEFT JOIN `anime_genre` / `genre` only with a genre filter
  *
  * **SQL:** `SELECT DISTINCT anime.*` with `LIMIT` / `OFFSET`; count uses
  * `countDistinct(anime.mal_id)`.
@@ -69,11 +76,14 @@ export const animeListRepository = {
             : sql`null`.as(RELEVANCE_RANK_ALIAS),
       }
 
-      const result = await db
-        .selectDistinct(selection)
-        .from(anime)
-        .leftJoin(animeGenre, eq(animeGenre.animeId, anime.malId))
-        .leftJoin(genreTable, eq(genreTable.malId, animeGenre.genreId))
+      // Genre rows multiply anime rows, so the joins (and the DISTINCT that
+      // collapses them) only run when a genre filter needs them.
+      const hasGenreFilter = !!filterParams.genre?.length
+      const base = hasGenreFilter
+        ? db.selectDistinct(selection)
+        : db.select(selection)
+      const joined = base.from(anime).$dynamic()
+      const result = await (hasGenreFilter ? withGenreJoins(joined) : joined)
         .where(whereConditions.length > 0 ? and(...whereConditions) : undefined)
         .orderBy(...buildAnimeListSort(filterParams))
         .limit(limit)
@@ -99,12 +109,14 @@ export const animeListRepository = {
     try {
       const whereConditions = buildAnimeListFilters(filterParams)
 
-      const result = await db
-        .selectDistinct({ count: countDistinct(anime.malId) })
+      const counting = db
+        .select({ count: countDistinct(anime.malId) })
         .from(anime)
-        .leftJoin(animeGenre, eq(animeGenre.animeId, anime.malId))
-        .leftJoin(genreTable, eq(genreTable.malId, animeGenre.genreId))
-        .where(whereConditions.length > 0 ? and(...whereConditions) : undefined)
+        .$dynamic()
+      const result = await (filterParams.genre?.length
+        ? withGenreJoins(counting)
+        : counting
+      ).where(whereConditions.length > 0 ? and(...whereConditions) : undefined)
 
       return result[0]?.count ?? 0
     } catch (error) {
