@@ -58,10 +58,9 @@ describe('GET /api/health', () => {
     expect(infoSpy.mock.calls[0][0]).toEqual({ route: '/api/health' })
   })
 
-  it('emits an explicit Sentry event on each request', async () => {
+  it('never sends a Sentry event (probes would spam the backend)', async () => {
     await GET(createContext())
 
-    expect(sentryMock.captureMessage).toHaveBeenCalledTimes(1)
-    expect(sentryMock.captureMessage).toHaveBeenCalledWith('Health check')
+    expect(sentryMock.captureMessage).not.toHaveBeenCalled()
   })
 })

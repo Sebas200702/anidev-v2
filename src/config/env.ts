@@ -60,7 +60,7 @@ const envSchema = z
     DATABASE_URL: z.url({ protocol: /^(postgres|postgresql)$/ }),
     REDIS_URL: z.url({ protocol: /^(redis|rediss)$/ }),
 
-    SENTRY_DSN: z.string().optional(),
+    SENTRY_DSN: optionalUrl,
 
     APP_BASE_URL: z.url(),
     BETTER_AUTH_SECRET: z.string().min(32),

@@ -35,6 +35,18 @@ const isDev = env.NODE_ENV !== 'production'
  * @remarks Applied to every log line; assertion target for redaction tests.
  */
 export const LOG_REDACT_PATHS = [
+  'email',
+  '*.email',
+  'Authorization',
+  'Cookie',
+  'Set-Cookie',
+  '*.Authorization',
+  '*.Cookie',
+  '*.Set-Cookie',
+  'req.headers.cookie',
+  'req.headers.authorization',
+  'headers.cookie',
+  'headers.authorization',
   '*.password',
   '*.token',
   '*.cookie',
