@@ -12,7 +12,11 @@
  * inject auth or hop-by-hop headers. Headers are consumed server-side only —
  * they are never serialized to the client.
  */
-import { SAFE_ROW_HEADER_NAMES, UPSTREAM_HOST_HEADERS } from '../constants'
+import {
+  SAFE_ROW_HEADER_NAMES,
+  UPSTREAM_HOST_HEADERS,
+  UPSTREAM_HOST_SUFFIX_HEADERS,
+} from '../constants'
 import { streamHostNotAllowed } from '../errors'
 import type { UpstreamHeaders } from '../types/streaming-types'
 
@@ -20,14 +24,56 @@ import type { UpstreamHeaders } from '../types/streaming-types'
 const canonicalHost = (host: string): string =>
   host.trim().toLowerCase().replace(/:\d+$/, '')
 
+/** Rejects bare IPv4/IPv6 literals, localhost, and miruro.tv. */
+const IPV4_PATTERN = /^\d{1,3}(?:\.\d{1,3}){3}$/
+const SUBDOMAIN_LABEL_PATTERN =
+  /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$/
+
+const isExplicitlyBlockedHost = (host: string): boolean => {
+  if (!host || host === 'localhost' || host === 'miruro.tv') return true
+  if (host.includes(':') || host.startsWith('[') || host.endsWith(']')) {
+    return true
+  }
+  return IPV4_PATTERN.test(host)
+}
+
 /**
  * Returns the per-host default headers, or `undefined` when the host is not
  * allowed (allow-list miss).
  *
  * @param host - Hostname (with optional port) from an upstream URL
  */
-export const getUpstreamHeaders = (host: string): UpstreamHeaders | undefined =>
-  UPSTREAM_HOST_HEADERS[canonicalHost(host)]
+export const getUpstreamHeaders = (
+  host: string
+): UpstreamHeaders | undefined => {
+  const normalized = canonicalHost(host)
+  if (isExplicitlyBlockedHost(normalized)) return undefined
+
+  if (Object.hasOwn(UPSTREAM_HOST_HEADERS, normalized)) {
+    return UPSTREAM_HOST_HEADERS[normalized]
+  }
+
+  for (const [suffix, headers] of Object.entries(
+    UPSTREAM_HOST_SUFFIX_HEADERS
+  )) {
+    if (normalized.length > suffix.length && normalized.endsWith(suffix)) {
+      const subdomain = normalized.slice(0, normalized.length - suffix.length)
+      if (SUBDOMAIN_LABEL_PATTERN.test(subdomain)) {
+        return headers
+      }
+    }
+  }
+
+  return undefined
+}
+
+/**
+ * Returns `true` when the upstream host passes the SSRF allow-list.
+ *
+ * @param host - Hostname (with optional port) from an upstream URL
+ */
+export const isUpstreamHostAllowed = (host: string): boolean =>
+  getUpstreamHeaders(host) !== undefined
 
 /**
  * Guards an upstream host against the allow-list.

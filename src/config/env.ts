@@ -57,6 +57,10 @@ import {
  *   to unseal `episode_source.src` tokens; defaults to the key captured from
  *   the miruro SSR bundle on 2026-12-08 (streaming runbook in
  *   `src/domains/streaming/constants.ts`).
+ * @property PROVIDER_SERVICE_URL - Optional on-demand provider resolve service
+ *   base URL; unset disables lazy-refresh without failing the deploy.
+ * @property PROVIDER_SERVICE_SECRET - Optional Bearer secret sent to
+ *   `PROVIDER_SERVICE_URL` when resolving episode sources.
  */
 /**
  * Miruro `PUBLIC_PROXY_OBF_KEY` verbatim from the watch SSR bootstrap env,
@@ -102,6 +106,8 @@ const envSchema = z
         .regex(/^[0-9a-fA-F]{32}$/, 'Must be 32 hex chars (16 bytes)')
         .default(DEFAULT_MIRURO_SEAL_KEY)
     ),
+    PROVIDER_SERVICE_URL: optionalUrl,
+    PROVIDER_SERVICE_SECRET: optionalSecret,
   })
   .refine(
     ({ GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET }) =>
@@ -160,4 +166,6 @@ export const env = envSchema.parse({
   S3_FORCE_PATH_STYLE: process.env.S3_FORCE_PATH_STYLE,
   STREAM_SIGNING_SECRET: process.env.STREAM_SIGNING_SECRET,
   MIRURO_SEAL_KEY: process.env.MIRURO_SEAL_KEY,
+  PROVIDER_SERVICE_URL: process.env.PROVIDER_SERVICE_URL,
+  PROVIDER_SERVICE_SECRET: process.env.PROVIDER_SERVICE_SECRET,
 })

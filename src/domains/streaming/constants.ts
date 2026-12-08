@@ -74,9 +74,29 @@ export const UPSTREAM_HOST_HEADERS: Record<string, UpstreamHeaders> = {
     Referer: 'https://strm.cx/',
     Origin: 'https://strm.cx/',
   },
+  'fetch1.nexabloom.top': { Referer: 'https://megaplay.buzz/' },
+  'hls.krussdomi.com': { Referer: 'https://krussdomi.com/' },
   's1.keeply.top': { Referer: 'https://strm.cx/' },
   's2.keeply.top': { Referer: 'https://strm.cx/' },
   'ultracloud.cc': { Referer: 'https://strm.cx/' },
+}
+
+/**
+ * Suffix allow-list for known rotating CDN base domains.
+ *
+ * @remarks
+ * Every key MUST start with a leading dot (`.domain.tld`) so lookalike domains
+ * such as `evilglowmoon.top` and bare root domains never match. Exact matches
+ * in {@linkcode UPSTREAM_HOST_HEADERS} take precedence.
+ */
+export const UPSTREAM_HOST_SUFFIX_HEADERS: Record<string, UpstreamHeaders> = {
+  '.glowmoon.top': {
+    Referer: 'https://strm.cx/',
+    Origin: 'https://strm.cx/',
+  },
+  '.nexabloom.top': { Referer: 'https://megaplay.buzz/' },
+  '.krussdomi.com': { Referer: 'https://krussdomi.com/' },
+  '.keeply.top': { Referer: 'https://strm.cx/' },
 }
 
 /**

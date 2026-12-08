@@ -82,7 +82,8 @@ export const episodeSourceRepository = {
    * `priority ASC, id ASC`.
    *
    * @param episodeId - Surrogate `episode.id`
-   * @returns Narrow playback metadata rows (omits `src` and `headers`)
+   * @returns Narrow playback metadata rows including `src` for server-side
+   * playability filtering (omits `headers`; `src` is never exposed to clients)
    * @throws {InfraError} When the database query fails
    */
   async getEpisodeSourcesByEpisodeId(
@@ -98,6 +99,7 @@ export const episodeSourceRepository = {
           quality: episodeSource.quality,
           audio: episodeSource.audio,
           priority: episodeSource.priority,
+          src: episodeSource.src,
         })
         .from(episodeSource)
         .where(eq(episodeSource.episodeId, episodeId))

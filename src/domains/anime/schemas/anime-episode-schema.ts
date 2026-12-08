@@ -115,6 +115,11 @@ export const getAnimeEpisodesSchema = z.object({
   body: z.unknown().optional(),
 })
 
+const refreshQuerySchema = z
+  .enum(['1', 'true', '0', 'false'])
+  .optional()
+  .transform((value) => value === '1' || value === 'true')
+
 /**
  * **Request schema** for `GET /api/anime/:malId/episodes/:number`.
  */
@@ -124,7 +129,12 @@ export const getAnimeEpisodeSchema = z.object({
     // Source data holds sentinel numbers (e.g. -1); every stored row stays addressable.
     number: z.coerce.number().int().min(INT32_MIN).max(INT32_MAX),
   }),
-  query: z.object({}).optional().default({}),
+  query: z
+    .object({
+      refresh: refreshQuerySchema,
+    })
+    .optional()
+    .default({ refresh: false }),
   body: z.unknown().optional(),
 })
 

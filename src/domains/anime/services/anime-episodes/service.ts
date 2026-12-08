@@ -20,6 +20,7 @@ import type { AnimeEpisodeDetail } from '@anime/types'
 import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { CacheTtl } from '@lib/cache/config'
+import { providerClient } from '../../../streaming/services/provider-client'
 import { streamingService } from '../../../streaming/services/streaming'
 import { assertAnimeExists } from './helpers'
 
@@ -94,7 +95,8 @@ export const animeEpisodesService = {
    */
   async getEpisode(
     malId: number,
-    number: number
+    number: number,
+    options?: { refresh?: boolean }
   ): Promise<StaleResult<AnimeEpisodeDetail>> {
     const key = animeEpisodesCache.episodeKey(malId, number)
     const { value: episode, isStale } = await withStaleCache({
@@ -116,7 +118,23 @@ export const animeEpisodesService = {
       },
     })
 
-    const playback = await streamingService.getEpisodePlayback(episode.id)
+    let playback = await streamingService.getEpisodePlayback(episode.id)
+    const shouldRefresh =
+      Boolean(options?.refresh) ||
+      (playback.sub.length === 0 && playback.dub.length === 0)
+
+    if (shouldRefresh) {
+      const resolved = await providerClient.requestEpisodeResolve({
+        malId,
+        episodeNumber: number,
+        episodeId: episode.id,
+        forceRefresh: Boolean(options?.refresh),
+      })
+      if (resolved) {
+        playback = await streamingService.getEpisodePlayback(episode.id)
+      }
+    }
+
     return {
       value: { ...episode, playback },
       isStale,

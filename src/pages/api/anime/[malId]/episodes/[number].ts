@@ -25,7 +25,10 @@ import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
 
 type EpisodeContext = APIContext & {
-  validated: { params: { malId: number; number: number } }
+  validated: {
+    params: { malId: number; number: number }
+    query?: { refresh?: boolean }
+  }
 }
 
 /**
@@ -54,7 +57,8 @@ export const GET: APIRoute = withZodValidation(getAnimeEpisodeSchema)(
       const { malId, number } = validated.params
       const { value: episode, isStale } = await animeEpisodesService.getEpisode(
         malId,
-        number
+        number,
+        { refresh: validated.query?.refresh }
       )
 
       return { data: episode, status: 200, meta: { stale: isStale } }

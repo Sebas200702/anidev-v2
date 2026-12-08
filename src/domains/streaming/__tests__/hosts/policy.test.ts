@@ -11,8 +11,12 @@
 import { describe, expect, it } from 'vitest'
 import { DomainError } from '@shared/errors/app-error'
 
-const { getUpstreamHeaders, assertUpstreamHostAllowed, mergeRowHeaders } =
-  await import('../../hosts')
+const {
+  getUpstreamHeaders,
+  assertUpstreamHostAllowed,
+  isUpstreamHostAllowed,
+  mergeRowHeaders,
+} = await import('../../hosts')
 
 describe('getUpstreamHeaders (allow-list)', () => {
   it('maps the measured provider stream host to strm.cx referer and origin', () => {
@@ -37,19 +41,71 @@ describe('getUpstreamHeaders (allow-list)', () => {
     })
   })
 
+  it('maps verified Miruro bee/hop CDN hosts (nexabloom, krussdomi)', () => {
+    expect(getUpstreamHeaders('fetch1.nexabloom.top')).toEqual({
+      Referer: 'https://megaplay.buzz/',
+    })
+    expect(getUpstreamHeaders('hls.krussdomi.com')).toEqual({
+      Referer: 'https://krussdomi.com/',
+    })
+  })
+
+  it('matches rotating subdomains via suffix allow-list', () => {
+    expect(getUpstreamHeaders('node42.glowmoon.top')).toEqual({
+      Referer: 'https://strm.cx/',
+      Origin: 'https://strm.cx/',
+    })
+    expect(getUpstreamHeaders('edge9.nexabloom.top')).toEqual({
+      Referer: 'https://megaplay.buzz/',
+    })
+    expect(getUpstreamHeaders('cdn2.krussdomi.com')).toEqual({
+      Referer: 'https://krussdomi.com/',
+    })
+    expect(getUpstreamHeaders('s9.keeply.top')).toEqual({
+      Referer: 'https://strm.cx/',
+    })
+  })
+
   it('rejects miruro.tv — the source site is never fetched', () => {
     expect(getUpstreamHeaders('miruro.tv')).toBeUndefined()
   })
 
-  it('rejects unknown hosts and internal addresses', () => {
+  it('rejects unknown hosts, lookalike domains, bare root suffixes, and internal addresses', () => {
     expect(getUpstreamHeaders('evil.example')).toBeUndefined()
+    expect(getUpstreamHeaders('evilglowmoon.top')).toBeUndefined()
+    expect(getUpstreamHeaders('evilnexabloom.top')).toBeUndefined()
+    expect(getUpstreamHeaders('glowmoon.top')).toBeUndefined()
+    expect(getUpstreamHeaders('.glowmoon.top')).toBeUndefined()
+    expect(getUpstreamHeaders('bad..glowmoon.top')).toBeUndefined()
     expect(getUpstreamHeaders('169.254.169.254')).toBeUndefined()
+    expect(getUpstreamHeaders('127.0.0.1')).toBeUndefined()
+    expect(getUpstreamHeaders('[::1]')).toBeUndefined()
     expect(getUpstreamHeaders('localhost')).toBeUndefined()
   })
 
   it('matches hosts case-insensitively and ignores the port', () => {
     expect(getUpstreamHeaders('ECHOMEADOW.GLOWMOON.TOP')).toBeDefined()
     expect(getUpstreamHeaders('s1.keeply.top:443')).toBeDefined()
+    expect(getUpstreamHeaders('CDN9.NEXABLOOM.TOP:8443')).toEqual({
+      Referer: 'https://megaplay.buzz/',
+    })
+  })
+})
+
+describe('isUpstreamHostAllowed', () => {
+  it('returns true for exact and suffix-matched CDN hosts', () => {
+    expect(isUpstreamHostAllowed('echomeadow.glowmoon.top')).toBe(true)
+    expect(isUpstreamHostAllowed('fetch1.nexabloom.top')).toBe(true)
+    expect(isUpstreamHostAllowed('hls.krussdomi.com')).toBe(true)
+    expect(isUpstreamHostAllowed('edge3.glowmoon.top')).toBe(true)
+  })
+
+  it('returns false for disallowed, lookalike, or internal hosts', () => {
+    expect(isUpstreamHostAllowed('miruro.tv')).toBe(false)
+    expect(isUpstreamHostAllowed('localhost')).toBe(false)
+    expect(isUpstreamHostAllowed('127.0.0.1')).toBe(false)
+    expect(isUpstreamHostAllowed('evilglowmoon.top')).toBe(false)
+    expect(isUpstreamHostAllowed('dead.knob-cdn.invalid')).toBe(false)
   })
 })
 

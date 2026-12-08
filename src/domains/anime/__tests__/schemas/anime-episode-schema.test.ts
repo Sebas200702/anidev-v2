@@ -47,11 +47,47 @@ describe('getAnimeEpisodesSchema', () => {
 })
 
 describe('getAnimeEpisodeSchema', () => {
-  it('coerces malId and episode number', () => {
+  it('coerces malId and episode number and defaults refresh to false', () => {
     const parsed = getAnimeEpisodeSchema.parse({
       params: { malId: '1', number: '12' },
     })
     expect(parsed.params).toEqual({ malId: 1, number: 12 })
+    expect(parsed.query).toEqual({ refresh: false })
+  })
+
+  it('parses refresh query values into booleans', () => {
+    expect(
+      getAnimeEpisodeSchema.parse({
+        params: { malId: '1', number: '12' },
+        query: { refresh: '1' },
+      }).query.refresh
+    ).toBe(true)
+    expect(
+      getAnimeEpisodeSchema.parse({
+        params: { malId: '1', number: '12' },
+        query: { refresh: 'true' },
+      }).query.refresh
+    ).toBe(true)
+    expect(
+      getAnimeEpisodeSchema.parse({
+        params: { malId: '1', number: '12' },
+        query: { refresh: '0' },
+      }).query.refresh
+    ).toBe(false)
+    expect(
+      getAnimeEpisodeSchema.parse({
+        params: { malId: '1', number: '12' },
+        query: { refresh: 'false' },
+      }).query.refresh
+    ).toBe(false)
+  })
+
+  it('rejects an invalid refresh query value', () => {
+    const parsed = getAnimeEpisodeSchema.safeParse({
+      params: { malId: '1', number: '12' },
+      query: { refresh: 'yes' },
+    })
+    expect(parsed.success).toBe(false)
   })
 
   it('rejects a non-integer episode number', () => {

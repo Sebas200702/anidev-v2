@@ -28,8 +28,9 @@ export interface EpisodeSourceRow {
 /**
  * Metadata projection of an `episode_source` row for episode playback listing.
  *
- * @remarks Deliberately omits `src` (sealed token) and `headers` (server-side
- * overrides) so neither ever crosses into the episode API response.
+ * @remarks `src` is included optionally for server-side playability filtering
+ * (allow-list validation) and MUST NEVER be serialized into
+ * `EpisodePlaybackSource` responses returned to clients. `headers` is omitted.
  */
 export interface EpisodePlaybackSourceRow {
   /** Serial id — the stable signed reference minted into `/api/stream` URLs. */
@@ -46,6 +47,8 @@ export interface EpisodePlaybackSourceRow {
   audio: string
   /** Preference order within an audio group (lower first). */
   priority: number
+  /** Server-side opaque SEALED token or direct URL used only for playability filtering. */
+  src?: string
 }
 
 /**

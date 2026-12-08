@@ -19,14 +19,21 @@ vi.mock('@lib/cache', () =>
   )
 )
 
-const { getPage, countEpisodes, getEpisode, getAnime, getEpisodePlayback } =
-  vi.hoisted(() => ({
-    getPage: vi.fn(),
-    countEpisodes: vi.fn(),
-    getEpisode: vi.fn(),
-    getAnime: vi.fn(),
-    getEpisodePlayback: vi.fn(),
-  }))
+const {
+  getPage,
+  countEpisodes,
+  getEpisode,
+  getAnime,
+  getEpisodePlayback,
+  requestEpisodeResolve,
+} = vi.hoisted(() => ({
+  getPage: vi.fn(),
+  countEpisodes: vi.fn(),
+  getEpisode: vi.fn(),
+  getAnime: vi.fn(),
+  getEpisodePlayback: vi.fn(),
+  requestEpisodeResolve: vi.fn(),
+}))
 vi.mock('@anime/repositories/anime-episodes', () => ({
   animeEpisodesRepository: {
     getEpisodesPage: getPage,
@@ -42,6 +49,9 @@ vi.mock('@anime/repositories/anime', () => ({
 }))
 vi.mock('../../../streaming/services/streaming', () => ({
   streamingService: { getEpisodePlayback },
+}))
+vi.mock('../../../streaming/services/provider-client', () => ({
+  providerClient: { requestEpisodeResolve },
 }))
 
 const { animeEpisodesService } = await import('@anime/services/anime-episodes')
@@ -61,6 +71,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   getAnime.mockResolvedValue({ malId: 1 })
   getEpisodePlayback.mockResolvedValue({ sub: [], dub: [], subtitles: [] })
+  requestEpisodeResolve.mockResolvedValue(false)
 })
 
 describe('animeEpisodesService.getEpisodes', () => {
@@ -126,6 +137,92 @@ describe('animeEpisodesService.getEpisode', () => {
     expect(value.playback).toEqual(playback)
     expect(getAnime).toHaveBeenCalledWith(1)
     expect(getEpisodePlayback).toHaveBeenCalledWith(10)
+    expect(requestEpisodeResolve).not.toHaveBeenCalled()
+  })
+
+  it('triggers lazy-refresh when playback has no sub or dub sources and re-fetches on resolve', async () => {
+    const refreshedPlayback = {
+      sub: [
+        {
+          id: 99,
+          provider: 'bee',
+          serverName: 'MegaPlay',
+          format: 'hls',
+          quality: '1080p',
+          priority: 1,
+          url: `/api/stream/99/1700086400/${'b'.repeat(64)}`,
+        },
+      ],
+      dub: [],
+      subtitles: [],
+    }
+    getEpisode.mockResolvedValue(row)
+    getEpisodePlayback
+      .mockResolvedValueOnce({ sub: [], dub: [], subtitles: [] })
+      .mockResolvedValueOnce(refreshedPlayback)
+    requestEpisodeResolve.mockResolvedValue(true)
+
+    const { value } = await animeEpisodesService.getEpisode(1, 1)
+
+    expect(requestEpisodeResolve).toHaveBeenCalledWith({
+      malId: 1,
+      episodeNumber: 1,
+      episodeId: 10,
+      forceRefresh: false,
+    })
+    expect(getEpisodePlayback).toHaveBeenCalledTimes(2)
+    expect(value.playback).toEqual(refreshedPlayback)
+  })
+
+  it('forces provider refresh when options.refresh is true even if sources already exist', async () => {
+    const existingPlayback = {
+      sub: [
+        {
+          id: 42,
+          provider: 'sun',
+          serverName: 'VidSrc',
+          format: 'hls',
+          quality: '1080p',
+          priority: 10,
+          url: `/api/stream/42/1700086400/${'a'.repeat(64)}`,
+        },
+      ],
+      dub: [],
+      subtitles: [],
+    }
+    const refreshedPlayback = {
+      sub: [
+        {
+          id: 43,
+          provider: 'bee',
+          serverName: 'MegaPlay',
+          format: 'hls',
+          quality: '1080p',
+          priority: 1,
+          url: `/api/stream/43/1700086400/${'c'.repeat(64)}`,
+        },
+      ],
+      dub: [],
+      subtitles: [],
+    }
+    getEpisode.mockResolvedValue(row)
+    getEpisodePlayback
+      .mockResolvedValueOnce(existingPlayback)
+      .mockResolvedValueOnce(refreshedPlayback)
+    requestEpisodeResolve.mockResolvedValue(true)
+
+    const { value } = await animeEpisodesService.getEpisode(1, 1, {
+      refresh: true,
+    })
+
+    expect(requestEpisodeResolve).toHaveBeenCalledWith({
+      malId: 1,
+      episodeNumber: 1,
+      episodeId: 10,
+      forceRefresh: true,
+    })
+    expect(getEpisodePlayback).toHaveBeenCalledTimes(2)
+    expect(value.playback).toEqual(refreshedPlayback)
   })
 
   it('throws EPISODE_NOT_FOUND when the anime exists without minting playback', async () => {

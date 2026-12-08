@@ -34,7 +34,11 @@ import { env } from '@config/env'
 import { DomainError, ValidationError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import { STREAM_KINDS } from '../../constants'
-import { assertUpstreamHostAllowed, mergeRowHeaders } from '../../hosts'
+import {
+  assertUpstreamHostAllowed,
+  isUpstreamHostAllowed,
+  mergeRowHeaders,
+} from '../../hosts'
 import { classifyStreamKind, rewritePlaylist } from '../../playlist'
 import { resolveProviderStrategy, resolveSealedUrl } from '../../providers'
 import { episodeSourceRepository } from '../../repositories/episode-source'
@@ -278,6 +282,19 @@ export const streamingService = {
 
       for (const row of sourceRows) {
         if (row.audio !== 'sub' && row.audio !== 'dub') continue
+        if (row.src !== undefined) {
+          let playable = false
+          try {
+            const resolvedUrl = resolveProviderStrategy(
+              row.provider,
+              row.src
+            ).resolveSourceUrl(row.src)
+            playable = isUpstreamHostAllowed(new URL(resolvedUrl).hostname)
+          } catch {
+            playable = false
+          }
+          if (!playable) continue
+        }
         const source: EpisodePlaybackSource = {
           id: row.id,
           provider: row.provider,

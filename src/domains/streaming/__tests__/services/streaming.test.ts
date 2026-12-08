@@ -468,4 +468,64 @@ describe('streamingService.getEpisodePlayback', () => {
 
     expect(playback).toEqual({ sub: [], dub: [], subtitles: [] })
   })
+
+  it('filters out sources whose resolved host is not allow-listed or invalid, without leaking src', async () => {
+    getEpisodeSourcesByEpisodeId.mockResolvedValue([
+      {
+        id: 201,
+        provider: 'knob',
+        serverName: 'DeadKnob',
+        format: 'hls',
+        quality: '1080p',
+        audio: 'sub',
+        priority: 1,
+        src: seal('https://dead.knob-cdn.invalid/m/broken.m3u8'),
+      },
+      {
+        id: 202,
+        provider: 'sun',
+        serverName: 'Corrupt',
+        format: 'hls',
+        quality: '1080p',
+        audio: 'sub',
+        priority: 2,
+        src: 'not-a-valid-sealed-token',
+      },
+      {
+        id: 203,
+        provider: 'bee',
+        serverName: 'MegaPlay',
+        format: 'hls',
+        quality: '1080p',
+        audio: 'sub',
+        priority: 3,
+        src: seal('https://fetch1.nexabloom.top/m/live.m3u8'),
+      },
+      {
+        id: 204,
+        provider: 'hop',
+        serverName: 'Kruss',
+        format: 'hls',
+        quality: '720p',
+        audio: 'dub',
+        priority: 4,
+        src: seal('https://hls.krussdomi.com/m/live.m3u8'),
+      },
+    ])
+    getEpisodeSubtitlesByEpisodeId.mockResolvedValue([
+      { id: 1, language: 'English', src: SUBS_URL },
+    ])
+
+    const playback = await streamingService.getEpisodePlayback(10)
+
+    expect(playback.sub.map((s) => s.id)).toEqual([203])
+    expect(playback.dub.map((s) => s.id)).toEqual([204])
+    expect(playback.sub[0]).not.toHaveProperty('src')
+    expect(playback.dub[0]).not.toHaveProperty('src')
+    expect(playback.subtitles).toHaveLength(1)
+    const parsedSub = parseStreamPath(
+      playback.subtitles[0].url.replace('/api/stream/', '')
+    )
+    expect(parsedSub.sourceId).toBe('203')
+  })
 })
