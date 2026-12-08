@@ -83,13 +83,13 @@ const metadata = {
 }
 ---
 
-<Base {...metadata}>
+<Base {...metadata} noIndex>
   {
     infraError ? (
       <ServiceUnavailable
         title="We could not search right now"
         message="Something went wrong on our side. Please retry in a moment."
-        retryHref={Astro.url.pathname}
+        retryHref={`${Astro.url.pathname}${Astro.url.search}`}
       />
     ) : !parsed.success ? (
       <>
@@ -100,7 +100,14 @@ const metadata = {
       <>
         <h1>{heading}</h1>
         {list.length === 0 ? (
-          <p>No results found. Try another keyword or genre.</p>
+          page > 1 ? (
+            <p>
+              This page is past the last result.{' '}
+              <a href={pageHref(1)}>Back to the first page</a>
+            </p>
+          ) : (
+            <p>No results found. Try another keyword or genre.</p>
+          )
         ) : (
           <>
             <section

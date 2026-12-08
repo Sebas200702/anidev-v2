@@ -79,6 +79,7 @@ describe('SEO routes', () => {
     const body = await res.text()
     expect(body).toContain('Disallow: /api/')
     expect(body).toContain('Disallow: /showcase')
+    expect(body).toContain('Disallow: /design-system')
     expect(body).toContain('Sitemap: https://anidev.example/sitemap.xml')
   })
 })

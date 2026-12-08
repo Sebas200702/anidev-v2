@@ -1,33 +1,39 @@
 ---
 import { animeService } from '@anime/services/anime'
+import { parseMalId } from '@anime/utils/parse-mal-id'
 import { InfraError } from '@shared/errors/app-error'
 import AnimeDetails from '@anime/components/anime-details/anime-details.astro'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import Base from '@layouts/base-layout.astro'
 
-const { malId } = Astro.params
+const malId = parseMalId(Astro.params.malId)
 
-if (!malId || isNaN(Number(malId))) {
-  return Astro.redirect('/404')
+if (malId === undefined) {
+  return Astro.rewrite('/404')
 }
 
 let degraded = false
 let animeDetails = null
 
 try {
-  const result = await animeService.getAnimeDetails(Number(malId))
+  const result = await animeService.getAnimeDetails(malId)
   animeDetails = result.value
 } catch (error) {
   if (error instanceof InfraError) {
     degraded = true
     Astro.response.status = 503
   } else {
-    return Astro.redirect('/404')
+    return Astro.rewrite('/404')
   }
 }
 
 if (!degraded && !animeDetails) {
-  return Astro.redirect('/404')
+  return Astro.rewrite('/404')
+}
+
+// One canonical URL per anime: a stale or wrong slug redirects permanently.
+if (animeDetails && Astro.params.slug !== animeDetails.slug) {
+  return Astro.redirect(`/anime/${animeDetails.malId}/${animeDetails.slug}`, 301)
 }
 ---
 
@@ -38,6 +44,7 @@ if (!degraded && !animeDetails) {
       description="AniDev is temporarily unavailable. Please retry shortly."
       imageUrl=""
       url={Astro.url.pathname}
+      noIndex
     >
       <ServiceUnavailable
         title="We could not load this anime right now"

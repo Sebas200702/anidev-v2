@@ -1,32 +1,33 @@
 ---
 import { animeService } from '@anime/services/anime'
+import { parseMalId } from '@anime/utils/parse-mal-id'
 import { InfraError } from '@shared/errors/app-error'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import Base from '@layouts/base-layout.astro'
 
-const { malId } = Astro.params
+const malId = parseMalId(Astro.params.malId)
 
-if (!malId || isNaN(Number(malId))) {
-  return Astro.redirect('/404')
+if (malId === undefined) {
+  return Astro.rewrite('/404')
 }
 
 let degraded = false
 
 try {
-  const result = await animeService.getAnimeDetails(Number(malId))
+  const result = await animeService.getAnimeDetails(malId)
   const anime = result.value
 
   if (!anime?.slug) {
-    return Astro.redirect('/404')
+    return Astro.rewrite('/404')
   }
 
-  return Astro.redirect(`/anime/${malId}/${anime.slug}`, 301)
+  return Astro.redirect(`/anime/${anime.malId}/${anime.slug}`, 301)
 } catch (error) {
   if (error instanceof InfraError) {
     degraded = true
     Astro.response.status = 503
   } else {
-    return Astro.redirect('/404')
+    return Astro.rewrite('/404')
   }
 }
 ---
@@ -38,6 +39,7 @@ try {
       description="AniDev is temporarily unavailable. Please retry shortly."
       imageUrl=""
       url={Astro.url.pathname}
+      noIndex
     >
       <ServiceUnavailable
         title="We could not load this anime right now"
