@@ -34,10 +34,14 @@ Related. Overview is `/anime/{malId}/{slug}`; every other tab is
 #### Scenario: Overview is a summary
 
 - **WHEN** Overview renders
-- **THEN** it shows the synopsis (Read more clamp), the first 8 characters,
-  6 staff, 4 openings/endings, up to 9 media items (trimmed to whole bento
-  rows, without filter chips) and 4 related works, each
-  section with a "View all N" link to its tab when items were cut
+- **THEN** it shows the synopsis (Read more clamp), the first characters
+  (6 under 4 columns, 8 at 4 so no row is left short), 6 staff, 4
+  openings/endings, up to 9 media items (trimmed to whole bento rows,
+  without filter chips) and 6 related works, each section with a
+  "View all N" link to its tab when items were cut
+- **AND** Characters and Related are grids sized by their container, never
+  a horizontal scroller: related posters take 2, 3 or 6 columns and
+  characters 2, 3 or 4; their full tabs auto-fill columns
 
 #### Scenario: Full tabs
 

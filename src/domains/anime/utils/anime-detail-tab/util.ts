@@ -13,6 +13,7 @@ import {
   ANIME_DETAIL_TABS,
   ANIME_TAB_PARTIAL_PREFIX,
   DEFAULT_ANIME_DETAIL_TAB,
+  DETAIL_CARD_GRID,
 } from './constants'
 import type {
   AnimeDetailTab,
@@ -129,3 +130,14 @@ export const summarizeItems = <T>(
   const shown = limit === undefined ? items : items.slice(0, limit)
   return { shown, total: items.length, hasMore: items.length > shown.length }
 }
+
+/**
+ * Grid column classes for a card section; needs an `@container` ancestor.
+ *
+ * @param kind - `poster` (anime cards) or `cast` (character cards)
+ * @param isFull - Whether the section renders its full tab
+ */
+export const getDetailCardGrid = (
+  kind: keyof typeof DETAIL_CARD_GRID,
+  isFull: boolean
+): string => DETAIL_CARD_GRID[kind][isFull ? 'full' : 'summary']
