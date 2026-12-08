@@ -6,12 +6,13 @@
 import { getClientIpFromHeaders } from '@http/client-ip'
 import { redis } from '@lib/cache/client'
 import { logger } from '@utils/logger-util'
-
-export const REQUEST_LIMIT_WINDOW_SECONDS = 60
-export const GENERAL_RATE_LIMIT = 60
-export const AUTH_RATE_LIMIT = 10
-export const MEDIA_RATE_LIMIT = 300
-export const UPLOAD_RATE_LIMIT = 10
+import {
+  AUTH_RATE_LIMIT,
+  GENERAL_RATE_LIMIT,
+  MEDIA_CACHE_HIT_RATE_LIMIT,
+  REQUEST_LIMIT_WINDOW_SECONDS,
+  UPLOAD_RATE_LIMIT,
+} from './constants'
 
 /** Profile image uploads: `PUT /api/user/:userId/avatar|banner`. */
 const UPLOAD_PATH = /^\/api\/user\/[^/]+\/(avatar|banner)\/?$/
@@ -67,6 +68,9 @@ export const enforceRateLimit = async (
  * @param pathname - Request path
  * @param ip - Client IP
  * @param method - HTTP method; only `PUT` uploads use the upload bucket
+ * @remarks `/media` only gets the loose request ceiling here; the strict miss
+ * budget is charged by the route ({@link chargeMediaMiss}), where a cache hit
+ * can be told apart from origin work.
  * @returns Keys and limit, or `null` for paths that are not limited
  */
 export const resolveRateLimit = (
@@ -79,7 +83,10 @@ export const resolveRateLimit = (
     return null
   }
   if (pathname.startsWith('/media/')) {
-    return { keys: [`rl:media:${ip}`], limit: MEDIA_RATE_LIMIT }
+    return {
+      keys: [`rl:media-hit:${ip}`],
+      limit: MEDIA_CACHE_HIT_RATE_LIMIT,
+    }
   }
   if (
     pathname.startsWith('/api/auth/login') ||

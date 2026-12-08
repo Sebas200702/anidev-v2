@@ -1,0 +1,20 @@
+/**
+ * Rate-limit windows and per-bucket ceilings.
+ *
+ * @module middleware/rate-limit/constants
+ */
+
+export const REQUEST_LIMIT_WINDOW_SECONDS = 60
+export const GENERAL_RATE_LIMIT = 60
+export const AUTH_RATE_LIMIT = 10
+/**
+ * Strict `/media` budget (`rl:media:<ip>`): spent only by work that reaches
+ * the origin/optimizer (cache misses, streamed media) or is rejected (`400`).
+ */
+export const MEDIA_RATE_LIMIT = 300
+/**
+ * Loose `/media` ceiling (`rl:media-hit:<ip>`) enforced by the middleware on
+ * every media request, so a flood of cheap cache hits stays bounded.
+ */
+export const MEDIA_CACHE_HIT_RATE_LIMIT = 3000
+export const UPLOAD_RATE_LIMIT = 10

@@ -48,3 +48,17 @@ The Astro image endpoint (`/_image`) MUST NOT transform remote sources unless an
 
 - **WHEN** a client requests `/_image?href=https://evil.example/avif` with no remote allowlist configured
 - **THEN** the endpoint refuses the request with `403` and no remote fetch occurs
+
+### Requirement: Only expensive media work spends the strict rate-limit budget
+
+The middleware MUST apply only a loose per-IP ceiling (`rl:media-hit:<ip>`, 3000/min) to every `/media` request. The strict per-IP budget (`rl:media:<ip>`, 300/min) MUST be charged only for cache misses before any origin fetch or optimization, for every streamed (audio/video) request before the upstream stream opens, and for every rejected (`400`) request. Either bucket answers `429 RATE_LIMITED` with `Retry-After` when exhausted; a cache backend failure fails open, as every other bucket does.
+
+#### Scenario: Cached images keep loading on a dense page
+
+- **WHEN** a visitor requests 400 already-cached `/media` images within one minute
+- **THEN** every response is `200` and the strict `rl:media:<ip>` budget is not spent
+
+#### Scenario: Over-budget miss never reaches the origin
+
+- **WHEN** a request misses the media cache after its IP exhausted the strict budget
+- **THEN** the route answers `429` with `Retry-After` and no upstream fetch or `sharp` work runs
