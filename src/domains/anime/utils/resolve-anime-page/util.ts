@@ -1,13 +1,14 @@
 /**
  * Shared SSR loader and canonical-URL resolver for `/anime/[malId]` pages.
  *
- * @module pages/anime/[malId]/_resolve-anime-page
+ * @module domains/anime/utils/resolve-anime-page/util
  */
 import { animeService } from '@anime/services/anime'
 import type { AnimeDetails } from '@anime/types'
 import { parseMalId } from '@anime/utils/parse-mal-id'
 import { InfraError } from '@shared/errors/app-error'
 
+/** Discriminated SSR outcome for `/anime/[malId]` and `/anime/[malId]/[slug]`. */
 export type AnimePageResolution =
   | { kind: 'ok'; anime: AnimeDetails }
   | { kind: 'redirect'; location: string }

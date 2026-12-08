@@ -2,7 +2,7 @@
 import AnimeDetails from '@anime/components/anime-details/anime-details.astro'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import Base from '@layouts/base-layout.astro'
-import { resolveAnimePage } from './_resolve-anime-page'
+import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
 
 const resolution = await resolveAnimePage({
   malId: Astro.params.malId,

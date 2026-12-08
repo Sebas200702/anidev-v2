@@ -11,7 +11,7 @@ vi.mock('@anime/services/anime', () => ({
   animeService: { getAnimeDetails },
 }))
 
-const { resolveAnimePage } = await import('../[malId]/_resolve-anime-page')
+const { resolveAnimePage } = await import('@anime/utils/resolve-anime-page')
 
 const anime = { malId: 1, slug: 'cowboy-bebop', title: 'Cowboy Bebop' }
 

@@ -5,3 +5,7 @@
  */
 export { hasSearchIntent } from './search-intent'
 export { MAX_MAL_ID, parseMalId } from './parse-mal-id'
+export {
+  type AnimePageResolution,
+  resolveAnimePage,
+} from './resolve-anime-page'
