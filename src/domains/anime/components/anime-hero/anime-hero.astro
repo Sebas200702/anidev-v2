@@ -7,7 +7,8 @@
  * Pure presentational. The content row overlaps the banner upward; the banner
  * is the LCP image (`isBanner` → eager, high priority) and decorative (`alt=""`),
  * since the title is the page's only `h1`. The score box hides for unscored
- * anime. Watch Now always leads the actions row and links to the future
+ * anime; on mobile it sits beside the poster's bottom-right corner and the
+ * actions take the full width (Watch Now on its own row). Watch Now always leads the actions row and links to the future
  * player route; the `actions` slot is filled by the page (Add to list, Share).
  *
  * @example
@@ -79,8 +80,13 @@ const score = formatScore(full.score)
           </p>
         )
       }
-      <div class="mt-3 flex flex-wrap items-start gap-3">
-        <a href={buildWatchHref(details)} class="button-primary">
+      <div
+        class="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-3 md:flex md:flex-wrap md:items-start"
+      >
+        <a
+          href={buildWatchHref(details)}
+          class="button-primary col-span-full justify-center"
+        >
           <IconPlayerPlay className="size-5" strokeWidth={2} aria-hidden="true" />
           <span class="text-sm font-medium">Watch Now</span>
         </a>
@@ -89,9 +95,9 @@ const score = formatScore(full.score)
     </div>
     {
       score && (
-        <div class="border-border-strong bg-surface-raised shadow-hard-sm rounded-editorial flex shrink-0 flex-col items-start gap-1 self-start border-2 px-5 py-3 md:items-end md:self-end">
+        <div class="border-border-strong bg-surface-raised shadow-hard-sm rounded-editorial flex shrink-0 flex-col items-end gap-1 border-2 px-4 py-2.5 max-md:absolute max-md:top-54 max-md:right-4 max-md:-translate-y-full md:self-end md:px-5 md:py-3">
           <p class="plate-label">Score</p>
-          <p class="font-heading text-on-surface flex items-center gap-2 text-4xl leading-none font-bold">
+          <p class="font-heading text-on-surface flex items-center gap-2 text-3xl leading-none md:text-4xl font-bold">
             <IconStarFilled
               aria-hidden="true"
               className="text-warning size-7 shrink-0"
