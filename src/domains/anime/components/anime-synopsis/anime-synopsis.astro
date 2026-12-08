@@ -17,6 +17,7 @@
  * ```
  */
 import { DetailSection } from '@anime/components/detail-section'
+import { IconQuote } from '@tabler/icons-react'
 import { splitSynopsis } from './helpers'
 
 interface Props {
@@ -28,7 +29,14 @@ const { body, credit, isLong } = splitSynopsis(synopsis)
 ---
 
 <DetailSection id="overview" title="Synopsis">
-  <div class="group flex max-w-[72ch] flex-col items-start gap-3">
+  <div
+    class="group relative isolate flex max-w-[72ch] flex-col items-start gap-3"
+  >
+    <IconQuote
+      aria-hidden="true"
+      className="text-editorial-accent pointer-events-none absolute -top-4 -left-3 -z-10 size-20 opacity-10"
+      strokeWidth={1}
+    />
     {
       isLong && (
         <input

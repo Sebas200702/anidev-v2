@@ -37,3 +37,5 @@ Implements the full `/anime/[malId]/[slug]` page from the approved canvas mockup
 - **L10 (2026-12-08, user):** "no me gusta dejalo cxomo estaba" → the hero logo (fbfc154, proposal A) was reverted; the hero is back to the title-only layout. The mockups stay in the canvas for reference.
 
 - 2026-12-08 — User: "transicion al darle read more". Synopsis clamp moved from `line-clamp-5` to a `5lh` height with a bottom fade (`mask-b-from-40%`) that animates to `auto` via `interpolate-size` (motion-safe, 500ms; no-JS checkbox kept). Verified in Chrome on FMA:B: 130→285→416px open, 416→261→130px close.
+
+- 2026-12-08 — User: "podrias aumentar el uso de iconos e ilustaciones de esta pagina para ver como queda". Tabler icons: one map per section/tab (`detail-section/icons.ts`) used by tab links and section headings (icon tile replaces the accent bar), arrow icon on View all, icon per Information row (`anime-info-aside/constants.ts`), kicker icons and faint oversized watermark illustrations on Information/Genres, faint quote mark behind the synopsis, vinyl icon on OP/ED rows. Exploratory: one commit so it can be reverted whole. Gate green (biome, types, 1603 tests, build).

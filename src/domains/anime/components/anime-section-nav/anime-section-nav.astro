@@ -18,6 +18,7 @@
  *   slug="cowboy-bebop" />
  * ```
  */
+import { getDetailSectionIcon } from '@anime/components/detail-section/icons'
 import { buildAnimeTabHref } from '@anime/utils/anime-detail-tab'
 import type { DetailSection, DetailSectionId } from './types'
 
@@ -30,6 +31,10 @@ interface Props {
 }
 
 const { sections, activeTab, malId, slug } = Astro.props as Props
+const tabs = sections.map((section) => ({
+  ...section,
+  TabIcon: getDetailSectionIcon(section.id),
+}))
 ---
 
 <script>
@@ -61,15 +66,22 @@ const { sections, activeTab, malId, slug } = Astro.props as Props
       class="group/tabs border-border border-b"
     >
       <ul class="relative -mb-px flex gap-1 overflow-x-auto">
-        {sections.map(({ id, label }) => (
+        {tabs.map(({ id, label, TabIcon }) => (
           <li class="shrink-0">
             <a
               href={buildAnimeTabHref({ malId, slug, tab: id })}
               data-anime-tab={id}
               aria-current={id === activeTab ? 'page' : undefined}
               aria-controls="anime-tab-panel"
-              class="font-label text-on-surface-muted not-aria-[current=page]:hover:text-on-surface not-aria-[current=page]:hover:border-border-strong not-aria-[current=page]:hover:bg-surface-raised/60 aria-[current=page]:text-on-surface aria-[current=page]:border-editorial-accent focus-visible:outline-focus inline-flex min-h-11 items-center border-b-2 border-transparent px-3 text-xs font-bold tracking-[0.18em] uppercase transition-[color,background-color,border-color] duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 group-data-indicator/tabs:aria-[current=page]:border-transparent"
+              class="font-label text-on-surface-muted not-aria-[current=page]:hover:text-on-surface not-aria-[current=page]:hover:border-border-strong not-aria-[current=page]:hover:bg-surface-raised/60 aria-[current=page]:text-on-surface aria-[current=page]:border-editorial-accent focus-visible:outline-focus inline-flex min-h-11 items-center gap-2 border-b-2 border-transparent px-3 text-xs font-bold tracking-[0.18em] uppercase transition-[color,background-color,border-color] duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 group-data-indicator/tabs:aria-[current=page]:border-transparent"
             >
+              {TabIcon && (
+                <TabIcon
+                  aria-hidden="true"
+                  className="size-4 shrink-0"
+                  strokeWidth={2}
+                />
+              )}
               {label}
             </a>
           </li>

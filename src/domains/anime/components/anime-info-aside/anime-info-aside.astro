@@ -14,6 +14,8 @@
  * ```
  */
 import type { AnimeFullDetails } from '@anime/types'
+import { IconInfoCircle, IconTag } from '@tabler/icons-react'
+import { INFO_ROW_ICONS } from './constants'
 import { buildInfoRows, getGenreLinks } from './helpers'
 
 interface Props {
@@ -21,7 +23,10 @@ interface Props {
 }
 
 const { full } = Astro.props as Props
-const rows = buildInfoRows(full)
+const rows = buildInfoRows(full).map((row) => ({
+  ...row,
+  RowIcon: INFO_ROW_ICONS[row.label],
+}))
 const genres = getGenreLinks(full)
 const linkClass =
   'text-on-surface hover:text-editorial-ink focus-visible:outline-focus underline decoration-border-strong underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2'
@@ -31,15 +36,30 @@ const linkClass =
   rows.length > 0 && (
     <section
       aria-labelledby="information-heading"
-      class="border-border bg-surface-raised rounded-lg border p-5"
+      class="border-border bg-surface-raised relative isolate overflow-hidden rounded-lg border p-5"
     >
+      <IconInfoCircle
+        aria-hidden="true"
+        className="text-editorial-accent pointer-events-none absolute -z-10 -top-6 -right-6 size-32 opacity-[0.07]"
+        strokeWidth={1}
+      />
       <h2 id="information-heading" class="kicker">
+        <IconInfoCircle aria-hidden="true" className="size-4" strokeWidth={2} />
         Information
       </h2>
       <dl class="divide-border mt-3 flex flex-col divide-y">
-        {rows.map(({ label, value, links }) => (
-          <div class="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-3 py-2.5">
-            <dt class="plate-label pt-0.5">{label}</dt>
+        {rows.map(({ label, value, links, RowIcon }) => (
+          <div class="grid grid-cols-[6.75rem_minmax(0,1fr)] gap-3 py-2.5">
+            <dt class="plate-label flex items-start gap-2 pt-0.5">
+              {RowIcon && (
+                <RowIcon
+                  aria-hidden="true"
+                  className="text-on-surface-muted size-3.5 shrink-0"
+                  strokeWidth={2}
+                />
+              )}
+              {label}
+            </dt>
             <dd class="text-on-surface text-sm">
               {links
                 ? links.map(({ name, href }, index) => (
@@ -62,9 +82,15 @@ const linkClass =
   genres.length > 0 && (
     <section
       aria-labelledby="genres-heading"
-      class="border-border bg-surface-raised rounded-lg border p-5"
+      class="border-border bg-surface-raised relative isolate overflow-hidden rounded-lg border p-5"
     >
+      <IconTag
+        aria-hidden="true"
+        className="text-editorial-accent pointer-events-none absolute -z-10 -right-5 -bottom-6 size-28 opacity-[0.07]"
+        strokeWidth={1}
+      />
       <h2 id="genres-heading" class="kicker">
+        <IconTag aria-hidden="true" className="size-4" strokeWidth={2} />
         Genres
       </h2>
       <ul class="mt-4 flex flex-wrap gap-2">
