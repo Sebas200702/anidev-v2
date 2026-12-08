@@ -2,12 +2,27 @@
 import AnimeDetails from '@anime/components/anime-details/anime-details.astro'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import Base from '@layouts/base-layout.astro'
+import { loadAnimeDetailSections } from '@anime/utils/load-anime-detail-sections'
 import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
+import { ShareButton } from '@shared/components'
+import { AddToList, TrackProgress } from '@user/components'
+import { getAnimeListState } from '@user/utils/anime-list-state'
 
-const resolution = await resolveAnimePage({
+const resolved = await resolveAnimePage({
   malId: Astro.params.malId,
   slug: Astro.params.slug,
 })
+const userId = Astro.locals.user?.id
+const [sections, listState] =
+  resolved.kind === 'ok'
+    ? await Promise.all([
+        loadAnimeDetailSections(resolved.anime.malId),
+        getAnimeListState(userId, resolved.anime.malId),
+      ])
+    : [null, null]
+// The full aggregate carries the page metadata: without it, degrade to 503.
+const resolution =
+  resolved.kind === 'ok' && !sections ? { kind: 'degraded' as const } : resolved
 
 if (resolution.kind === 'not-found') {
   return Astro.rewrite('/404')
@@ -17,6 +32,10 @@ if (resolution.kind === 'redirect') {
 }
 if (resolution.kind === 'degraded') {
   Astro.response.status = 503
+}
+if (userId) {
+  // Personalized list state: never let a shared cache store this HTML.
+  Astro.response.headers.set('Cache-Control', 'private, no-store')
 }
 ---
 
@@ -42,7 +61,34 @@ if (resolution.kind === 'degraded') {
       imageUrl={resolution.anime.imageUrl}
       url={resolution.anime.url}
     >
-      <AnimeDetails animeDetails={resolution.anime} />
+      {sections && listState && (
+        <AnimeDetails
+          details={resolution.anime}
+          full={sections.full}
+          characters={sections.characters}
+          staff={sections.staff}
+          media={sections.media}
+        >
+          <Fragment slot="actions">
+            <AddToList
+              malId={resolution.anime.malId}
+              isAuthenticated={listState.isAuthenticated}
+              entry={listState.entry}
+            />
+            <ShareButton
+              url={resolution.anime.url}
+              title={resolution.anime.title}
+              text={resolution.anime.shareText}
+            />
+          </Fragment>
+          <TrackProgress
+            slot="aside-extra"
+            watchedEpisodes={listState.watchedEpisodes}
+            totalEpisodes={sections.full.episodes}
+            isInList={listState.entry !== null}
+          />
+        </AnimeDetails>
+      )}
     </Base>
   )
 }
