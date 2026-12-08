@@ -20,7 +20,7 @@ const unsafeUrl = (value: string): DomainError =>
     url: value,
   })
 
-const BLOCKED_HOSTNAMES = ['localhost', 'metadata.google.internal']
+const BLOCKED_HOSTNAMES = new Set(['localhost', 'metadata.google.internal'])
 
 /**
  * Parses `value` and returns its bare hostname, throwing when unsafe.
@@ -44,7 +44,7 @@ const parseSafeHostname = (value: string): string => {
       ? rawHostname.slice(1, -1)
       : rawHostname
 
-  if (BLOCKED_HOSTNAMES.includes(hostname) || hostname.endsWith('.localhost')) {
+  if (BLOCKED_HOSTNAMES.has(hostname) || hostname.endsWith('.localhost')) {
     throw unsafeUrl(value)
   }
 

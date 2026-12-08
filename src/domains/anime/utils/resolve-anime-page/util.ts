@@ -28,7 +28,7 @@ export const resolveAnimePage = async ({
   slug,
 }: {
   malId: string | undefined
-  slug?: string | undefined
+  slug?: string
 }): Promise<AnimePageResolution> => {
   const malId = parseMalId(rawMalId)
   if (malId === undefined) return { kind: 'not-found' }

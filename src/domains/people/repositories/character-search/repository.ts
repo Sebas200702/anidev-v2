@@ -9,10 +9,8 @@ import { character } from '@db/schemas/character'
 import { safeAnimeIdsByTitle } from '@anime/repositories/anime-title-match'
 import { dbError } from '@shared/errors/db-errors'
 import { safeCharacterSql } from '@people/repositories/shared/safe-character'
-import {
-  containsPattern,
-  PROVISIONAL_NAME_PATTERN,
-} from '@people/repositories/shared/sql'
+import { PROVISIONAL_NAME_PATTERN } from '@people/repositories/shared/sql'
+import { containsLike } from '@shared/utils/string'
 import type { CharacterCardRow, PeopleSearchQuery } from '@people/types'
 import { and, asc, count, desc, ilike, notLike, or, sql } from 'drizzle-orm'
 
@@ -27,8 +25,8 @@ const matchingCharacterIds = (query: string) => sql`(
     .from(character)
     .where(
       or(
-        ilike(character.name, containsPattern(query)),
-        ilike(character.nameKanji, containsPattern(query))
+        ilike(character.name, containsLike(query)),
+        ilike(character.nameKanji, containsLike(query))
       )
     )}
   UNION

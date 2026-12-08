@@ -22,8 +22,12 @@ export interface SafeCreditsFilter {
   role?: ProducerRole
 }
 
+const AND_SEPARATOR = sql.raw(' AND ')
+
 const whereOf = (conditions: SQL[]): SQL =>
-  conditions.length > 0 ? sql`AND ${sql.join(conditions, sql` AND `)}` : sql``
+  conditions.length > 0
+    ? sql`AND ${sql.join(conditions, AND_SEPARATOR)}`
+    : sql``
 
 /**
  * `producer_id, role` rows of every visible credit (anime + manga).

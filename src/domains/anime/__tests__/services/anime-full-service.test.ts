@@ -18,27 +18,17 @@ const { runCompute, cachedValue, isDegraded } = vi.hoisted(() => ({
   cachedValue: vi.fn(() => ({ malId: 5114 })),
   isDegraded: vi.fn(async () => false),
 }))
-vi.mock('@lib/cache', () => ({
-  cacheGet: vi.fn(),
-  cacheSet: vi.fn(),
-  withStaleCache: async (opts: {
-    key: string
-    staleKey: string
-    getCache: () => Promise<unknown>
-    getStaleCache: (k: string) => Promise<unknown>
-    setCache: (k: string, v: unknown) => Promise<unknown>
-    setStaleCache: (k: string, v: unknown) => Promise<unknown>
-    compute: () => Promise<unknown>
-  }) => {
+vi.mock('@lib/cache', async () => {
+  const { runStaleCacheLifecycle, staleCacheModule } = await import(
+    '@shared/__tests__/helpers/cache-mock'
+  )
+  return staleCacheModule(async (opts) => {
+    if (runCompute()) return runStaleCacheLifecycle(opts)
     await opts.getCache()
     await opts.getStaleCache(opts.staleKey)
-    if (!runCompute()) return { value: cachedValue(), isStale: false }
-    const value = await opts.compute()
-    await opts.setCache(opts.key, value)
-    await opts.setStaleCache(opts.staleKey, value)
-    return { value, isStale: false }
-  },
-}))
+    return { value: cachedValue(), isStale: false }
+  })
+})
 vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Medium: 2 } }))
 const { markDegraded, clearDegraded } = vi.hoisted(() => ({
   markDegraded: vi.fn(),

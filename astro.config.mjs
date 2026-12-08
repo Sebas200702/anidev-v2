@@ -8,6 +8,13 @@ import tailwindcss from '@tailwindcss/vite'
 
 import sentryAstro from '@sentry/astro'
 
+/**
+ * Absolute path of a folder under `src/` (Vite alias target).
+ *
+ * @param {string} folder - Path relative to `src/`
+ */
+const srcPath = (folder) =>
+  fileURLToPath(new URL(`./src/${folder}`, import.meta.url))
 const src = fileURLToPath(new URL('./src', import.meta.url))
 const loadedEnv = loadEnv(
   process.env.NODE_ENV ?? 'development',
@@ -70,50 +77,28 @@ export default defineConfig({
     resolve: {
       alias: {
         '@': src,
-        '@styles': fileURLToPath(new URL('./src/styles', import.meta.url)),
-        '@anime': fileURLToPath(
-          new URL('./src/domains/anime', import.meta.url)
-        ),
-        '@manga': fileURLToPath(
-          new URL('./src/domains/manga', import.meta.url)
-        ),
-        '@auth': fileURLToPath(new URL('./src/domains/auth', import.meta.url)),
-        '@media': fileURLToPath(
-          new URL('./src/domains/media', import.meta.url)
-        ),
-        '@music': fileURLToPath(
-          new URL('./src/domains/music', import.meta.url)
-        ),
-        '@user': fileURLToPath(new URL('./src/domains/user', import.meta.url)),
-        '@search': fileURLToPath(
-          new URL('./src/domains/search', import.meta.url)
-        ),
-        '@producer': fileURLToPath(
-          new URL('./src/domains/producer', import.meta.url)
-        ),
-        '@seo': fileURLToPath(new URL('./src/domains/seo', import.meta.url)),
-        '@people': fileURLToPath(
-          new URL('./src/domains/people', import.meta.url)
-        ),
-        '@shared': fileURLToPath(new URL('./src/shared', import.meta.url)),
-        '@lib': fileURLToPath(new URL('./src/lib', import.meta.url)),
-        '@config': fileURLToPath(new URL('./src/config', import.meta.url)),
-        '@middleware': fileURLToPath(
-          new URL('./src/middleware', import.meta.url)
-        ),
-        '@layouts': fileURLToPath(
-          new URL('./src/shared/layouts', import.meta.url)
-        ),
-        '@http': fileURLToPath(new URL('./src/shared/http', import.meta.url)),
-        '@components': fileURLToPath(
-          new URL('./src/shared/components', import.meta.url)
-        ),
-        '@hooks': fileURLToPath(new URL('./src/shared/hooks', import.meta.url)),
-        '@stores': fileURLToPath(
-          new URL('./src/shared/stores', import.meta.url)
-        ),
-        '@utils': fileURLToPath(new URL('./src/shared/utils', import.meta.url)),
-        '@db': fileURLToPath(new URL('./src/lib/db', import.meta.url)),
+        '@styles': srcPath('styles'),
+        '@anime': srcPath('domains/anime'),
+        '@manga': srcPath('domains/manga'),
+        '@auth': srcPath('domains/auth'),
+        '@media': srcPath('domains/media'),
+        '@music': srcPath('domains/music'),
+        '@user': srcPath('domains/user'),
+        '@search': srcPath('domains/search'),
+        '@producer': srcPath('domains/producer'),
+        '@seo': srcPath('domains/seo'),
+        '@people': srcPath('domains/people'),
+        '@shared': srcPath('shared'),
+        '@lib': srcPath('lib'),
+        '@config': srcPath('config'),
+        '@middleware': srcPath('middleware'),
+        '@layouts': srcPath('shared/layouts'),
+        '@http': srcPath('shared/http'),
+        '@components': srcPath('shared/components'),
+        '@hooks': srcPath('shared/hooks'),
+        '@stores': srcPath('shared/stores'),
+        '@utils': srcPath('shared/utils'),
+        '@db': srcPath('lib/db'),
       },
     },
   },

@@ -49,28 +49,38 @@ export const recordCredentialFailure = async (
   ]
   if (normalizedEmail) targets.push({ kind: 'email', value: normalizedEmail })
 
-  for (const { kind, value } of targets) {
-    try {
-      const count = await redis.incr(failKey(kind, value))
-      if (count === 1)
-        await redis.expire(failKey(kind, value), CREDENTIAL_WINDOW_SECONDS)
-      if (count >= CREDENTIAL_MAX_FAILURES) {
-        await redis.set(
-          lockKey(kind, value),
-          '1',
-          'EX',
-          CREDENTIAL_LOCKOUT_SECONDS
-        )
-        logger.warn(
-          { kind, value: kind === 'email' ? '[redacted]' : value, count },
-          'Auth lockout engaged'
-        )
-      } else {
-        logger.warn({ kind, count }, 'Auth credential failure')
-      }
-    } catch (error) {
-      logger.warn({ err: error }, 'Credential throttle degraded (fail-open)')
+  // Each target is an independent counter, so they are recorded concurrently.
+  await Promise.all(targets.map(recordTargetFailure))
+}
+
+/** Bumps one failure counter, engaging its lockout at the threshold (fail-open). */
+const recordTargetFailure = async ({
+  kind,
+  value,
+}: {
+  kind: 'ip' | 'email'
+  value: string
+}): Promise<void> => {
+  try {
+    const count = await redis.incr(failKey(kind, value))
+    if (count === 1)
+      await redis.expire(failKey(kind, value), CREDENTIAL_WINDOW_SECONDS)
+    if (count >= CREDENTIAL_MAX_FAILURES) {
+      await redis.set(
+        lockKey(kind, value),
+        '1',
+        'EX',
+        CREDENTIAL_LOCKOUT_SECONDS
+      )
+      logger.warn(
+        { kind, value: kind === 'email' ? '[redacted]' : value, count },
+        'Auth lockout engaged'
+      )
+    } else {
+      logger.warn({ kind, count }, 'Auth credential failure')
     }
+  } catch (error) {
+    logger.warn({ err: error }, 'Credential throttle degraded (fail-open)')
   }
 }
 

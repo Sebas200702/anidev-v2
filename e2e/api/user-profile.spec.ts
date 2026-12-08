@@ -28,17 +28,23 @@ test.beforeAll(async () => {
   }
 })
 
+/**
+ * Skips the current test on a drifted local DB.
+ *
+ * @remarks Runtime-conditional, never unconditional: CI always migrates fresh,
+ * so the suite still runs there.
+ */
+const skipOnProfileDrift = () =>
+  test.skip(
+    profileDrift, // NOSONAR:S1607 — conditional on DB drift, not ignored
+    'profile.user_id has drifted from text — run against a freshly migrated DB'
+  )
+
 test.describe('user profile lifecycle', () => {
   test('create, read, and update the caller profile', async ({
     authedRequest,
   }) => {
-    // Skip is runtime-conditional (drifted local DB), never unconditional: CI
-    // always migrates fresh, so the suite still runs there.
-    test.skip(
-      // NOSONAR:S1607
-      profileDrift,
-      'profile.user_id has drifted from text — run against a freshly migrated DB'
-    )
+    skipOnProfileDrift()
     const session = await authedRequest.get('/api/auth/session')
     expect(session.status()).toBe(200)
     const userId = (await session.json()).data.user.id
@@ -72,10 +78,7 @@ test.describe('user profile lifecycle', () => {
     baseURL,
     request,
   }) => {
-    test.skip(
-      profileDrift,
-      'profile.user_id has drifted from text — run against a freshly migrated DB'
-    )
+    skipOnProfileDrift()
     const session = await authedRequest.get('/api/auth/session')
     const userId = (await session.json()).data.user.id
 
@@ -109,12 +112,7 @@ test.describe('user profile lifecycle', () => {
   })
 
   test('reading a non-existent profile is 404', async ({ request }) => {
-    // See the create/read/update test: conditional on DB drift, not ignored.
-    test.skip(
-      // NOSONAR:S1607
-      profileDrift,
-      'profile.user_id has drifted from text — run against a freshly migrated DB'
-    )
+    skipOnProfileDrift()
     const res = await request.get(`/api/user/e2e-missing-${Date.now()}`)
     expect(res.status()).toBe(404)
     expect((await res.json()).code).toBe('USER_NOT_FOUND')

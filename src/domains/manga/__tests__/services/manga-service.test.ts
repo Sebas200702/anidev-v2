@@ -3,18 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache', () => ({
-  cacheGet: vi.fn(),
-  cacheSet: vi.fn(),
-  withStaleCache: async (opts: any) => {
-    await opts.getCache()
-    await opts.getStaleCache(opts.staleKey)
-    const value = await opts.compute()
-    await opts.setCache(opts.key, value)
-    await opts.setStaleCache(opts.staleKey, value)
-    return { value, isStale: false }
-  },
-}))
+vi.mock('@lib/cache', () =>
+  import('@shared/__tests__/helpers/cache-mock').then((m) =>
+    m.staleCacheModule()
+  )
+)
 vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Medium: 2 } }))
 vi.mock('@manga/cache/manga-list/cache', () => ({
   mangaListCache: { key: () => 'k', get: vi.fn(), set: vi.fn() },

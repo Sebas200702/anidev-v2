@@ -10,7 +10,7 @@ import { safeAnimeIdsByTitle } from '@anime/repositories/anime-title-match'
 import { safeMusicFilter } from '@music/repositories/safe-music'
 import { musicArtist } from '@db/schemas/music-relations'
 import { dbError } from '@shared/errors/db-errors'
-import { escapeLikePattern } from '@utils/string/escape-like-pattern'
+import { containsLike } from '@shared/utils/string'
 import { normalizeString } from '@utils/string/normalize-string-util'
 import type { MusicDB, MusicListFilters } from '@music/types'
 import type { MusicListFilterParams } from './types'
@@ -74,7 +74,7 @@ export const buildMusicListFilters = ({
       return filters
     }
 
-    const queryPattern = `%${escapeLikePattern(normalizedQuery)}%`
+    const queryPattern = containsLike(normalizedQuery)
     const normalizedTitle = sql`REPLACE(LOWER(COALESCE(${music.title}, '')), ' ', '')`
 
     // A theme also matches by the title of any (non-adult) anime it belongs to.

@@ -13,13 +13,13 @@ const DIRECTION_MAP = {
   right: 'to right',
 } as const
 
-const CSS_COLOR_KEYWORDS = [
+const CSS_COLOR_KEYWORDS = new Set([
   'transparent',
   'black',
   'white',
   'inherit',
   'current',
-]
+])
 
 const CSS_COLOR_PREFIXES = ['#', 'rgb', 'hsl']
 
@@ -35,7 +35,7 @@ const resolveColor = (colorName: string): string => {
 
   if (
     CSS_COLOR_PREFIXES.some((prefix) => colorName.startsWith(prefix)) ||
-    CSS_COLOR_KEYWORDS.includes(colorName)
+    CSS_COLOR_KEYWORDS.has(colorName)
   ) {
     return colorName
   }

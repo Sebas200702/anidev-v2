@@ -41,7 +41,7 @@ import { withErrorHandling } from '@http/with-error-handling'
  * # {"data":{"status":"ok"},"status":200,"meta":{}}
  * ```
  */
-export const GET = withErrorHandling(async () => {
+export const GET = withErrorHandling(() => {
   logger.info({ route: '/api/health' }, 'Health check requested')
 
   return { data: { status: 'ok' }, status: 200 }

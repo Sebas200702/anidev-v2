@@ -5,6 +5,8 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { expectStaleCacheWiring } from '@shared/__tests__/helpers/stale-cache'
+import { asStaleCacheMock } from '@shared/__tests__/helpers/cache-mock'
+import * as cacheModule from '@lib/cache'
 import { CacheTtl } from '@lib/cache/config'
 
 vi.mock('@config/env', () => ({
@@ -14,15 +16,12 @@ vi.mock('@config/env', () => ({
     APP_BASE_URL: 'http://localhost:4321',
   },
 }))
-const cache = vi.hoisted(() => ({
-  cacheGet: vi.fn(),
-  cacheSet: vi.fn(),
-  withStaleCache: vi.fn(async (opts: { compute: () => Promise<unknown> }) => ({
-    value: await opts.compute(),
-    isStale: false,
-  })),
-}))
-vi.mock('@lib/cache', () => cache)
+vi.mock('@lib/cache', () =>
+  import('@shared/__tests__/helpers/cache-mock').then((m) =>
+    m.computeOnlyStaleCacheModule()
+  )
+)
+const cache = asStaleCacheMock(cacheModule)
 vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Medium: 2 } }))
 
 const repo = vi.hoisted(() => ({

@@ -32,19 +32,13 @@ export const readBoundedBytes = async (
 ): Promise<Uint8Array<ArrayBuffer>> => {
   if (!request.body) return new Uint8Array(0)
 
-  const reader = request.body.getReader()
   const chunks: Uint8Array[] = []
   let total = 0
-  for (;;) {
-    // Sequential by nature: each read depends on the previous chunk.
-    const { done, value } = await reader.read() // NOSONAR
-    if (done) break
-    total += value.byteLength
-    if (total > maxBytes) {
-      await reader.cancel()
-      throw requestTooLarge(maxBytes)
-    }
-    chunks.push(value)
+  // Leaving the loop early (the throw) cancels the stream via its iterator.
+  for await (const chunk of request.body) {
+    total += chunk.byteLength
+    if (total > maxBytes) throw requestTooLarge(maxBytes)
+    chunks.push(chunk)
   }
   return concat(chunks, total)
 }

@@ -1,14 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@media/mappers/media-url', () => ({
-  buildMediaUrl: ({
-    entity,
-    entity_id,
-  }: {
-    entity: string
-    entity_id: number
-  }) => `https://cdn.test/${entity}/${entity_id}`,
-}))
+vi.mock('@media/mappers/media-url', () =>
+  import('@shared/__tests__/helpers/media-url-mock').then((m) =>
+    m.mediaUrlModule()
+  )
+)
 
 const {
   mapCharacterAppearance,

@@ -10,7 +10,7 @@
 import { isIP } from 'node:net'
 
 const isPrivateIPv4 = (ip: string): boolean => {
-  const parts = ip.split('.').map((part) => Number(part))
+  const parts = ip.split('.').map(Number)
   if (parts.length !== 4 || parts.some((part) => Number.isNaN(part)))
     return true
 

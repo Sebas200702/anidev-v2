@@ -9,6 +9,8 @@
    Note: the base anchors by luminance, so #1d6cff lands on stop 600.
    ──────────────────────────────────────────────────────────────────────── */
 :root {
+  color-scheme: dark;
+
   --brand-50: #f2f6ff;
   --brand-100: #e2ecff;
   --brand-200: #c6daff;
@@ -100,10 +102,6 @@
   --shadow-hard-danger: 4px 4px 0 0 var(--color-danger-deep);
 
   --radius-editorial: 2px;
-}
-
-:root {
-  color-scheme: dark;
 }
 
 /* Scroll containers — declared before `.light` so its themed override wins

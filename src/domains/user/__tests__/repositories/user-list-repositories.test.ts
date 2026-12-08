@@ -232,9 +232,9 @@ describe('watchProgressRepository', () => {
     ).toMatchObject({ episodeId: 5 })
     expect(await watchProgressRepository.findEpisodeNumber(1, 5)).toBe(3)
     select.mockReturnValue(chainResolving([]))
-    expect(await watchProgressRepository.findEpisodeNumber(1, 9)).toBe(
-      undefined
-    )
+    expect(
+      await watchProgressRepository.findEpisodeNumber(1, 9)
+    ).toBeUndefined()
   })
 
   it('maps FK violations to 404 domain errors', async () => {

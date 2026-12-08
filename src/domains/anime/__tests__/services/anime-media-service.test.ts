@@ -9,21 +9,20 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { expectStaleCacheWiring } from '@shared/__tests__/helpers/stale-cache'
+import { asStaleCacheMock } from '@shared/__tests__/helpers/cache-mock'
+import * as cacheModule from '@lib/cache'
 import { CacheTtl } from '@lib/cache/config'
 import { ErrorCodes } from '@shared/errors/codes'
 
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-const cache = vi.hoisted(() => ({
-  cacheGet: vi.fn(),
-  cacheSet: vi.fn(),
-  withStaleCache: vi.fn(async (opts: { compute: () => Promise<unknown> }) => ({
-    value: await opts.compute(),
-    isStale: false,
-  })),
-}))
-vi.mock('@lib/cache', () => cache)
+vi.mock('@lib/cache', () =>
+  import('@shared/__tests__/helpers/cache-mock').then((m) =>
+    m.computeOnlyStaleCacheModule()
+  )
+)
+const cache = asStaleCacheMock(cacheModule)
 
 const { getMedia, getAnime } = vi.hoisted(() => ({
   getMedia: vi.fn(),

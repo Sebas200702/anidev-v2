@@ -43,13 +43,13 @@ export const enforceRateLimit = async (
   let isBlocked = false
   let maxRetryAfter = 0
   try {
-    for (const key of keys) {
-      const [count, ttl] = (await redis.eval(
-        INCREMENT_SCRIPT,
-        1,
-        key,
-        REQUEST_LIMIT_WINDOW_SECONDS
-      )) as [number, number]
+    // Buckets are independent counters, so they are incremented concurrently.
+    const counters = (await Promise.all(
+      keys.map((key) =>
+        redis.eval(INCREMENT_SCRIPT, 1, key, REQUEST_LIMIT_WINDOW_SECONDS)
+      )
+    )) as Array<[number, number]>
+    for (const [count, ttl] of counters) {
       if (count <= limit) continue
       isBlocked = true
       maxRetryAfter = Math.max(maxRetryAfter, ttl > 0 ? ttl : 1)

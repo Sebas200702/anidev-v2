@@ -10,5 +10,5 @@ export type MediaSource = NonNullable<OptimizeOptions['source']>
 export interface MapAssetsInput {
   assets: MediaAsset[]
   mediaSize: MediaSize
-  source?: OptimizeOptions['source']
+  source?: MediaSource
 }

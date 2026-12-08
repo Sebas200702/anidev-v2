@@ -16,11 +16,11 @@ import type {
 /** Maximum proxied raw payload in bytes (25 MiB). */
 export const MAX_RAW_MEDIA_BYTES = 25 * 1024 * 1024
 
-const RANGE_SPEC = '(?:\\d+-\\d*|-\\d+)'
+const RANGE_SPEC = String.raw`(?:\d+-\d*|-\d+)`
 
 /** Single or multi byte-range header (`bytes=0-99`, `bytes=-500`, `bytes=10-`). */
 const RANGE_HEADER_PATTERN = new RegExp(
-  `^bytes=${RANGE_SPEC}(?:,\\s*${RANGE_SPEC})*$`
+  String.raw`^bytes=${RANGE_SPEC}(?:,\s*${RANGE_SPEC})*$`
 )
 
 /**
@@ -139,18 +139,13 @@ const readBoundedBody = async (
 
   if (!response.body) return Buffer.alloc(0)
 
-  const reader = response.body.getReader()
   const chunks: Uint8Array[] = []
   let seen = 0
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    seen += value.byteLength
-    if (seen > maxBytes) {
-      await reader.cancel().catch(() => {})
-      throw overBudget(seen)
-    }
-    chunks.push(value)
+  // Leaving the loop early (the throw) cancels the stream via its iterator.
+  for await (const chunk of response.body) {
+    seen += chunk.byteLength
+    if (seen > maxBytes) throw overBudget(seen)
+    chunks.push(chunk)
   }
   return Buffer.concat(chunks)
 }

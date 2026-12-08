@@ -6,7 +6,7 @@
 import { db } from '@db/client'
 import { staff } from '@db/schemas/staff'
 import { dbError } from '@shared/errors/db-errors'
-import { containsPattern } from '@people/repositories/shared/sql'
+import { containsLike } from '@shared/utils/string'
 import type { PeopleSearchQuery, PersonCardRow } from '@people/types'
 import { asc, count, desc, ilike, sql } from 'drizzle-orm'
 
@@ -32,7 +32,7 @@ export const personSearchRepository = {
           favorites: staff.favorites,
         })
         .from(staff)
-        .where(ilike(staff.name, containsPattern(query)))
+        .where(ilike(staff.name, containsLike(query)))
         .orderBy(sql`${desc(staff.favorites)} NULLS LAST`, asc(staff.malId))
         .limit(limit)
         .offset((page - 1) * limit)
@@ -53,7 +53,7 @@ export const personSearchRepository = {
       const rows = await db
         .select({ value: count() })
         .from(staff)
-        .where(ilike(staff.name, containsPattern(query)))
+        .where(ilike(staff.name, containsLike(query)))
       return rows[0]?.value ?? 0
     } catch (error) {
       throw dbError('[COUNT_PEOPLE]', {}, error)

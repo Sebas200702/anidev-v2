@@ -42,26 +42,28 @@ export async function seedE2eDatabase(): Promise<void> {
 
   const pool = new Pool({ connectionString })
   try {
-    for (const anime of SEED_ANIME) {
-      await pool.query(
-        `INSERT INTO anime (mal_id, title, type, status, score, year, season, rating)
+    await Promise.all(
+      SEED_ANIME.map((anime) =>
+        pool.query(
+          `INSERT INTO anime (mal_id, title, type, status, score, year, season, rating)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          ON CONFLICT (mal_id) DO UPDATE SET
            title = EXCLUDED.title, type = EXCLUDED.type, status = EXCLUDED.status,
            score = EXCLUDED.score, year = EXCLUDED.year, season = EXCLUDED.season,
            rating = EXCLUDED.rating`,
-        [
-          anime.malId,
-          anime.title,
-          anime.type,
-          anime.status,
-          anime.score,
-          anime.year,
-          anime.season,
-          anime.rating,
-        ]
+          [
+            anime.malId,
+            anime.title,
+            anime.type,
+            anime.status,
+            anime.score,
+            anime.year,
+            anime.season,
+            anime.rating,
+          ]
+        )
       )
-    }
+    )
 
     await pool.query(
       `INSERT INTO genre (mal_id, name) VALUES ($1, $2)
@@ -126,14 +128,16 @@ export async function seedE2eDatabase(): Promise<void> {
       [SEED_MANGA_MAL_ID, SEED_PRODUCER_MAL_ID]
     )
 
-    for (const music of SEED_MUSIC) {
-      await pool.query(
-        `INSERT INTO music (id, title, type)
-         VALUES ($1, $2, $3)
-         ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, type = EXCLUDED.type`,
-        [music.id, music.title, music.type]
+    await Promise.all(
+      SEED_MUSIC.map((music) =>
+        pool.query(
+          `INSERT INTO music (id, title, type)
+           VALUES ($1, $2, $3)
+           ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, type = EXCLUDED.type`,
+          [music.id, music.title, music.type]
+        )
       )
-    }
+    )
 
     await seedPeople(pool)
     await seedProfileImages(pool)

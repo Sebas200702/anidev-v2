@@ -56,17 +56,20 @@ const FORBIDDEN_AUTH_CODES = new Set<ErrorCode>([
  *
  * @internal
  */
-export const toLoggableError = (error: unknown) =>
-  error instanceof BaseError
-    ? {
-        name: error.name,
-        code: error.code,
-        message: error.message,
-        stack: error.stack,
-      }
-    : error instanceof Error
-      ? { name: error.name, message: error.message, stack: error.stack }
-      : { message: String(error) }
+export const toLoggableError = (error: unknown) => {
+  if (error instanceof BaseError) {
+    return {
+      name: error.name,
+      code: error.code,
+      message: error.message,
+      stack: error.stack,
+    }
+  }
+  if (error instanceof Error) {
+    return { name: error.name, message: error.message, stack: error.stack }
+  }
+  return { message: String(error) }
+}
 
 /**
  * Builds the standard HTTP error body from a {@link BaseError} instance.

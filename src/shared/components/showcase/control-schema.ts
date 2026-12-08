@@ -56,7 +56,7 @@ export const controlValueSchema = (control: ShowcaseControl) => {
     return z
       .string()
       .refine((value) => value.trim() !== '')
-      .transform((value) => Number(value))
+      .transform(Number)
       .refine(Number.isFinite)
   }
   if (control.kind === 'select') {

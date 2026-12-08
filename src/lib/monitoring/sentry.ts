@@ -58,22 +58,21 @@ let hasInitialized = false
  *
  * @see {@link initAstroSentry} for Astro-specific SDK
  */
-const SENSITIVE_KEYS = [
+const SENSITIVE_KEYS = new Set([
   'email',
   'password',
   'token',
   'cookie',
   'authorization',
   'set-cookie',
-]
+])
 
 const REDACTED = '[redacted]'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const isSensitiveKey = (key: string) =>
-  SENSITIVE_KEYS.includes(key.toLowerCase())
+const isSensitiveKey = (key: string) => SENSITIVE_KEYS.has(key.toLowerCase())
 
 /** Redacts sensitive keys of a flat record, keeping the rest. */
 const redactSensitiveKeys = (record: Record<string, unknown>) =>
