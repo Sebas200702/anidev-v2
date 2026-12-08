@@ -5,7 +5,6 @@ import {
   isVideoMedia,
   splitGalleryMedia,
 } from '@anime/components/anime-media-gallery/helpers'
-import { flattenRelations } from '@anime/components/anime-related/helpers'
 import { buildThemeRows } from '@anime/components/anime-themes/helpers'
 import {
   animeCharactersFixture,
@@ -93,28 +92,5 @@ describe('buildThemeRows', () => {
     expect(row).toMatchObject({ label: 'OP 3', song: 'Tank!' })
     expect(row.artist).toBeUndefined()
     expect(row.episodes).toBeUndefined()
-  })
-})
-
-describe('flattenRelations', () => {
-  it('flattens groups into linked cards', () => {
-    expect(flattenRelations(animeFullFixture.relations)[0]).toEqual({
-      relation: 'Side Story',
-      title: 'Cowboy Bebop: Tengoku no Tobira',
-      href: '/anime/5',
-    })
-  })
-
-  it('skips entries without a title', () => {
-    expect(
-      flattenRelations([
-        {
-          relation: 'Sequel',
-          entry: [
-            { relatedId: 9, title: '', url: 'https://anidev.app/anime/9' },
-          ],
-        },
-      ])
-    ).toEqual([])
   })
 })

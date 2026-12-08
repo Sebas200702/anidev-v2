@@ -4,6 +4,7 @@ import {
   animeCharactersFixture,
   animeFullFixture,
   animeMediaFixture,
+  animeRelatedFixture,
   animeStaffFixture,
 } from '@anime/fixtures'
 
@@ -12,6 +13,7 @@ const fullInput = {
   characters: animeCharactersFixture,
   staff: animeStaffFixture,
   media: animeMediaFixture,
+  related: animeRelatedFixture,
 }
 
 const ids = (input: Parameters<typeof getDetailSections>[0]) =>
@@ -31,32 +33,24 @@ describe('getDetailSections', () => {
 
   it('drops sections whose source failed (null)', () => {
     expect(
-      ids({ ...fullInput, characters: null, staff: null, media: null })
-    ).toEqual(['overview', 'music', 'related'])
+      ids({
+        ...fullInput,
+        characters: null,
+        staff: null,
+        media: null,
+        related: null,
+      })
+    ).toEqual(['overview', 'music'])
   })
 
   it('drops sections whose data is empty', () => {
     const full = {
       ...animeFullFixture,
       synopsis: '  ',
-      relations: [{ relation: 'Sequel', entry: [] }],
       music: { openings: [], endings: [] },
     }
-    expect(ids({ full, characters: [], staff: [], media: [] })).toEqual([])
-  })
-
-  it('drops related when every entry lacks a title', () => {
-    const full = {
-      ...animeFullFixture,
-      relations: [
-        {
-          relation: 'Sequel',
-          entry: [
-            { relatedId: 9, title: '', url: 'https://anidev.app/anime/9' },
-          ],
-        },
-      ],
-    }
-    expect(ids({ ...fullInput, full })).not.toContain('related')
+    expect(
+      ids({ full, characters: [], staff: [], media: [], related: [] })
+    ).toEqual([])
   })
 })

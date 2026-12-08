@@ -5,5 +5,3 @@
  */
 
 export { default as AnimeRelated } from './anime-related.astro'
-export { flattenRelations } from './helpers'
-export type { RelatedCard } from './types'

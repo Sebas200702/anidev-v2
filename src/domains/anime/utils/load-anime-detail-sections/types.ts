@@ -7,6 +7,7 @@ import type {
   AnimeCharacter,
   AnimeFullDetails,
   AnimeMediaItem,
+  AnimeRelatedCard,
   AnimeStaff,
 } from '@anime/types'
 
@@ -16,4 +17,5 @@ export interface AnimeDetailSections {
   characters: AnimeCharacter[] | null
   staff: AnimeStaff[] | null
   media: AnimeMediaItem[] | null
+  related: AnimeRelatedCard[] | null
 }

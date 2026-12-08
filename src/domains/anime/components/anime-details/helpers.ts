@@ -7,7 +7,6 @@
  * links to it, so the nav never points at a missing anchor (S4: a failed or
  * empty source hides its section).
  */
-import { flattenRelations } from '@anime/components/anime-related/helpers'
 import type { DetailSection } from '@anime/components/anime-section-nav/types'
 import type { DetailSectionInput } from './types'
 
@@ -28,6 +27,7 @@ export const getDetailSections = ({
   characters,
   staff,
   media,
+  related,
 }: DetailSectionInput): DetailSection[] => {
   const { openings, endings } = full.music
   const candidates: [DetailSection, boolean][] = [
@@ -36,10 +36,7 @@ export const getDetailSections = ({
     [{ id: 'staff', label: 'Staff' }, Boolean(staff?.length)],
     [{ id: 'music', label: 'Music' }, openings.length + endings.length > 0],
     [{ id: 'media', label: 'Media' }, Boolean(media?.length)],
-    [
-      { id: 'related', label: 'Related' },
-      flattenRelations(full.relations).length > 0,
-    ],
+    [{ id: 'related', label: 'Related' }, Boolean(related?.length)],
   ]
   return candidates
     .filter(([, isVisible]) => isVisible)

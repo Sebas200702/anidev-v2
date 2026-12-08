@@ -7,8 +7,10 @@ import { ANIME_DETAIL_MEDIA_LIMIT } from '@anime/constants'
 import { animeCharacterService } from '@anime/services/anime-characters'
 import { animeFullService } from '@anime/services/anime-full'
 import { animeMediaService } from '@anime/services/anime-media'
+import { animeRelatedService } from '@anime/services/anime-related'
 import { animeStaffService } from '@anime/services/anime-staff'
 import { logger } from '@utils/logger-util'
+import { collectRelatedIds, pairRelatedCards } from './related'
 import type { AnimeDetailSections } from './types'
 
 const settle = <T>(result: PromiseSettledResult<T>, section: string) => {
@@ -21,7 +23,8 @@ const settle = <T>(result: PromiseSettledResult<T>, section: string) => {
 }
 
 /**
- * Loads the full aggregate plus characters, staff and media in parallel.
+ * Loads the full aggregate plus characters, staff and media in parallel, then
+ * the related-work cards (their ids come from the aggregate).
  *
  * @param malId - Validated MyAnimeList identifier
  * @returns The sections, or `null` when the full aggregate is unavailable
@@ -29,7 +32,8 @@ const settle = <T>(result: PromiseSettledResult<T>, section: string) => {
  * @remarks
  * The full aggregate is required: without it the page has no metadata to
  * render, so the caller degrades to 503. Characters, staff and media are
- * secondary: a failure is logged and the section comes back `null`, which
+ * secondary, and so are related cards: a failure is logged and the section
+ * comes back `null`, which
  * hides it instead of failing the page.
  */
 export const loadAnimeDetailSections = async (
@@ -49,10 +53,17 @@ export const loadAnimeDetailSections = async (
   const fullValue = settle(full, 'full')
   if (!fullValue) return null
 
+  const labels = collectRelatedIds(fullValue.value.relations)
+  const [cards] = await Promise.allSettled([
+    animeRelatedService.getRelatedCards([...labels.keys()]),
+  ])
+  const relatedCards = settle(cards, 'related')
+
   return {
     full: fullValue.value,
     characters: settle(characters, 'characters')?.value ?? null,
     staff: settle(staff, 'staff')?.value ?? null,
     media: settle(media, 'media')?.value.list ?? null,
+    related: relatedCards ? pairRelatedCards(labels, relatedCards) : null,
   }
 }
