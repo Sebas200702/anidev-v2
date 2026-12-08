@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { SUBMIT_LABELS } from '@user/components/add-to-list/constants'
 import { initAddToList } from '@user/components/add-to-list/script'
 
 type Listener = (event?: unknown) => unknown
@@ -13,6 +14,9 @@ const createControl = () => {
     value: '',
     attributes: {} as Record<string, string>,
     focus: vi.fn(),
+    // The submit label may live in a child; none here, so the button itself.
+    querySelector: () => null,
+    toggleAttribute: vi.fn(),
     setAttribute(name: string, value: string) {
       this.attributes[name] = value
     },
@@ -115,7 +119,7 @@ describe('initAddToList (authenticated form)', () => {
     expect(ui.submit.disabled).toBe(false)
     expect(ui.root.attributes['aria-busy']).toBe('false')
     expect(ui.root.dataset).toMatchObject({ hasEntry: 'true' })
-    expect(ui.submit.textContent).toBe('Update list')
+    expect(ui.submit.textContent).toBe(SUBMIT_LABELS.update)
     expect(ui.remove.hidden).toBe(false)
     expect(ui.status.textContent).toBe('Saved to your list.')
   })
@@ -149,7 +153,7 @@ describe('initAddToList (authenticated form)', () => {
     await flush()
 
     expect(ui.root.dataset).toMatchObject({ hasEntry: 'false' })
-    expect(ui.submit.textContent).toBe('+ Add to list')
+    expect(ui.submit.textContent).toBe(SUBMIT_LABELS.add)
     expect(ui.remove.hidden).toBe(true)
     expect(ui.status.textContent).toBe('Bad status')
     expect(ui.submit.disabled).toBe(false)
@@ -166,7 +170,7 @@ describe('initAddToList (authenticated form)', () => {
 
     expect(ui.status.textContent).toBe('Your session expired. Sign in again.')
     expect(ui.root.dataset).toMatchObject({ hasEntry: 'true' })
-    expect(ui.submit.textContent).toBe('Update list')
+    expect(ui.submit.textContent).toBe(SUBMIT_LABELS.update)
   })
 
   it('DELETEs with only the id and hands focus to submit when removing', async () => {
@@ -185,7 +189,7 @@ describe('initAddToList (authenticated form)', () => {
     expect(JSON.parse(init.body)).toEqual({ animeId: 21 })
     expect(ui.root.dataset).toMatchObject({ hasEntry: 'false' })
     expect(ui.remove.hidden).toBe(true)
-    expect(ui.submit.textContent).toBe('+ Add to list')
+    expect(ui.submit.textContent).toBe(SUBMIT_LABELS.add)
     expect(ui.status.textContent).toBe('Removed from your list.')
   })
 
