@@ -66,7 +66,12 @@ const hiddenCount = pages.filter((page) => page > 1).length
 </script>
 
 <div data-media-gallery data-page-size={MEDIA_PAGE_SIZE}>
-  <DetailSection id="media" title="Media gallery">
+  <DetailSection
+    id="media"
+    title="Media gallery"
+    viewAllHref={viewAllHref}
+    viewAllLabel={`View all ${media.length}`}
+  >
     <div slot="meta" class="flex flex-wrap items-center gap-2">
       {
         filters.length > 1 && (
@@ -85,16 +90,6 @@ const hiddenCount = pages.filter((page) => page > 1).length
               </button>
             ))}
           </div>
-        )
-      }
-      {
-        viewAllHref && (
-          <a
-            href={viewAllHref}
-            class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus inline-flex min-h-11 items-center px-2 text-xs font-bold tracking-[0.18em] uppercase underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            View all {media.length}
-          </a>
         )
       }
     </div>
