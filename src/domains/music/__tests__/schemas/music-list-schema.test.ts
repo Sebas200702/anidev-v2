@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { musicListRequestSchema } from '@music/schemas/music-list-schema'
+import { getMusicSchema } from '@music/schemas/api-schema'
 
 describe('musicListRequestSchema — page bound', () => {
   it('rejects page over 10000', () => {
@@ -18,4 +19,20 @@ describe('musicListRequestSchema — page bound', () => {
       musicListRequestSchema.safeParse({ query: { page: '10000' } }).success
     ).toBe(true)
   })
+})
+
+describe('getMusicSchema — id bounds (#150)', () => {
+  const parse = (id: string) => getMusicSchema.safeParse({ params: { id } })
+
+  it('accepts 1 and the int32 max', () => {
+    expect(parse('1').success).toBe(true)
+    expect(parse('2147483647').success).toBe(true)
+  })
+
+  it.each(['0', '00', '2147483648', '9999999999', 'abc'])(
+    'rejects %s',
+    (id) => {
+      expect(parse(id).success).toBe(false)
+    }
+  )
 })

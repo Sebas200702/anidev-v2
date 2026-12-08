@@ -8,6 +8,7 @@
  *
  * @see {@link animeMusicService}
  */
+import { int32IdSchema } from '@shared/schemas/query-schema'
 import { z } from 'zod'
 import {
   ANIME_MUSIC_MAX_PAGE,
@@ -18,7 +19,7 @@ import {
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 import { animeMusicSchema } from './anime-full-schema'
 
-const malIdSchema = z.coerce.number().int().positive()
+const malIdSchema = int32IdSchema
 
 /**
  * Validates one opening or ending of an anime.
@@ -68,7 +69,7 @@ export const getAnimeMusicListSchema = z.object({
 export const getAnimeMusicItemSchema = z.object({
   params: z.object({
     malId: malIdSchema,
-    musicId: z.coerce.number().int().positive(),
+    musicId: int32IdSchema,
   }),
   query: z.object({}).optional().default({}),
   body: z.unknown().optional(),
