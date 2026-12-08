@@ -3,6 +3,21 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.21.3](https://github.com/Sebas200702/anidev-v2/compare/v0.21.2...v0.21.3) (2026-12-08)
+
+### Bug Fixes
+
+- **auth:** route session profile via userService and require session on logout ([7f0c8e3](https://github.com/Sebas200702/anidev-v2/commit/7f0c8e3b161fc5fb7d0cfdef31b9df726b9b55f7))
+- **cache:** validate payloads with schema and reject 2xx null data ([8024702](https://github.com/Sebas200702/anidev-v2/commit/8024702de5ac4e10bc2986bdbe987160572e4e2e))
+
+### Documentation
+
+- **odd:** record completed tasks for remaining audit issues ([98b7da0](https://github.com/Sebas200702/anidev-v2/commit/98b7da0a09aeb35c6235dcd05f508489f97d9a33))
+
+### Code Refactoring
+
+- **arch:** remove cross-domain repo imports and shared-to-middleware CSP inversion ([13502b9](https://github.com/Sebas200702/anidev-v2/commit/13502b9bf4d1edae1119f7da5e0f50c26f5c919e))
+
 ## [0.21.2](https://github.com/Sebas200702/anidev-v2/compare/v0.21.1...v0.21.2) (2026-12-08)
 
 ### Bug Fixes
