@@ -24,6 +24,11 @@
  * @returns The value with every object's keys in ascending order
  */
 const canonicalize = (value: unknown): unknown => {
+  if (value instanceof Date) {
+    // Dates have no own keys: without this they collapse to `{}` and every
+    // date-bearing filter would share one cache key.
+    return Number.isNaN(value.getTime()) ? null : value.toISOString()
+  }
   if (Array.isArray(value)) return value.map(canonicalize)
   if (value !== null && typeof value === 'object') {
     const record = value as Record<string, unknown>
