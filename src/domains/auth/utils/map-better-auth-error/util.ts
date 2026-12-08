@@ -12,10 +12,14 @@
  * | Pattern | Domain error | Error code | HTTP via {@link mapErrorToHttp} |
  * |---------|--------------|------------|----------------------------------|
  * | contains `"invalid"` **and** `"credential"` | {@link InvalidCredentialsError} | `AUTH_INVALID_TOKEN` | **401** Unauthorized |
+ * | `PASSWORD_TOO_LONG` code | {@link ValidationError} | `VALIDATION_ERROR` | **400** Bad Request |
  * | contains `"session"` **and** `"expired"` | {@link SessionExpiredError} | `AUTH_SESSION_EXPIRED` | **401** Unauthorized |
  * | contains `"already exists"` **or** `"duplicate"` | {@link RegistrationFailedError} | `VALIDATION_ERROR` | validation semantic |
  * | contains `"unauthorized"` **or** `"forbidden"` | {@link AuthError} | `AUTH_FORBIDDEN` | **403** Forbidden |
  * | non-`Error` value or unmatched `Error` | {@link AuthError} | `AUTH_REQUIRED` | **401** Unauthorized |
+ *
+ * The Better Auth code is read from `error.code`, then `error.body.code`, and only
+ * then the generic HTTP `error.status` label, so the specific code is never shadowed.
  *
  * Original Better Auth errors are preserved in `details` on domain error instances
  * for server-side logging without exposing raw messages to clients.
@@ -24,7 +28,7 @@
  * @see {@link sessionService} — session lookup/logout error consumer
  * @see {@link mapErrorToHttp} — HTTP status mapping for returned errors
  */
-import { AuthError } from '@shared/errors/app-error'
+import { AuthError, ValidationError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import {
   InvalidCredentialsError,
@@ -82,12 +86,17 @@ import {
 const getBetterAuthCode = (error: unknown): string => {
   if (!error || typeof error !== 'object') return ''
   const record = error as Record<string, unknown>
-  const candidates = [record.code, record.status]
+  // `status` is a generic HTTP label ('UNAUTHORIZED', 'BAD_REQUEST') that would
+  // shadow the specific `body.code`, so it is consulted last.
   const body = record.body
-  if (body && typeof body === 'object') {
-    candidates.push((body as Record<string, unknown>).code)
-    candidates.push((body as Record<string, unknown>).message)
-  }
+  const bodyRecord =
+    body && typeof body === 'object' ? (body as Record<string, unknown>) : {}
+  const candidates = [
+    record.code,
+    bodyRecord.code,
+    record.status,
+    bodyRecord.message,
+  ]
   for (const candidate of candidates) {
     if (typeof candidate === 'string' && candidate.trim() !== '') {
       return candidate
@@ -109,6 +118,15 @@ export const mapBetterAuthError = (error: unknown): Error => {
     (message.includes('invalid') && message.includes('credential'))
   ) {
     return new InvalidCredentialsError(undefined, error)
+  }
+
+  if (betterAuthCode.includes('PASSWORD_TOO_LONG')) {
+    return new ValidationError(
+      ErrorCodes.VALIDATION_ERROR,
+      'Password is too long',
+      undefined,
+      error
+    )
   }
 
   if (

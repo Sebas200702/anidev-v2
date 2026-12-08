@@ -36,3 +36,21 @@ export const isAllowedAvatarUrl = (value: string): boolean => {
   }
   return allowedPrefixes().some((prefix) => href.startsWith(prefix))
 }
+
+/**
+ * Resolves an origin-relative avatar path against the app origin.
+ *
+ * @param value - Absolute URL or path starting with a single `/`
+ * @returns An absolute URL for relative paths; any other value unchanged
+ * @remarks
+ * Reads return `/media/...` paths as stored; resolving them lets a client
+ * resend its current avatar unchanged without a 400.
+ */
+export const resolveAvatarUrl = (value: string): string => {
+  if (!/^\/(?!\/)/.test(value)) return value
+  try {
+    return new URL(value, env.APP_BASE_URL).href
+  } catch {
+    return value
+  }
+}

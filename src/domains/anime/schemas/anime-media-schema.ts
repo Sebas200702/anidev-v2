@@ -8,6 +8,7 @@
  *
  * @see {@link animeMediaService}
  */
+import { int32IdSchema } from '@shared/schemas/query-schema'
 import { z } from 'zod'
 import {
   ANIME_MEDIA_MAX_PAGE,
@@ -17,7 +18,7 @@ import {
 } from '@anime/constants'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 
-const malIdSchema = z.coerce.number().int().positive()
+const malIdSchema = int32IdSchema
 
 /**
  * Validates one media asset of an anime.
@@ -72,7 +73,7 @@ export const getAnimeMediaListSchema = z.object({
 export const getAnimeMediaItemSchema = z.object({
   params: z.object({
     malId: malIdSchema,
-    mediaId: z.coerce.number().int().positive(),
+    mediaId: int32IdSchema,
   }),
   query: z.object({}).optional().default({}),
   body: z.unknown().optional(),

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { z } from 'zod'
+import { isNavigableUrl } from '@shared/utils/navigable-url'
 import { parseControlValues } from '@components/showcase/control-schema'
 import type { ShowcaseControl } from '@components/showcase/types'
 
@@ -67,5 +69,50 @@ describe('parseControlValues', () => {
       title: 'Frieren',
       isBanner: true,
     })
+  })
+})
+
+describe('parseControlValues — hardening', () => {
+  const hardened: ShowcaseControl[] = [
+    {
+      name: 'genres',
+      label: 'Genres',
+      kind: 'json',
+      schema: z.array(
+        z.object({
+          name: z.string(),
+          url: z.string().refine(isNavigableUrl),
+        })
+      ),
+    },
+    { name: 'aspectRatio', label: 'Ratio', kind: 'text' },
+    { name: 'fromColor', label: 'From', kind: 'text' },
+    { name: 'viaInterval', label: 'Stop', kind: 'text' },
+  ]
+  const run = (query: string) =>
+    parseControlValues(hardened, new URLSearchParams(query))
+
+  it('drops JSON genres whose url is a javascript: URI', () => {
+    const json = JSON.stringify([{ name: 'x', url: 'javascript:alert(1)' }])
+    expect(run(`genres=${encodeURIComponent(json)}`)).toEqual({})
+  })
+
+  it('drops JSON with an unexpected shape', () => {
+    expect(run('genres=123')).toEqual({})
+    expect(run('genres=null')).toEqual({})
+  })
+
+  it('keeps well-formed JSON', () => {
+    const json = JSON.stringify([{ name: 'A', url: '/search?genre=A' }])
+    expect(run(`genres=${encodeURIComponent(json)}`)).toEqual({
+      genres: [{ name: 'A', url: '/search?genre=A' }],
+    })
+  })
+
+  it('drops CSS injection in aspectRatio, colors and intervals', () => {
+    expect(run('aspectRatio=' + encodeURIComponent('1/1;x:y'))).toEqual({})
+    expect(run('fromColor=' + encodeURIComponent('red;x:y'))).toEqual({})
+    expect(run('viaInterval=' + encodeURIComponent('1%;x:y'))).toEqual({})
+    expect(run('aspectRatio=16/9')).toEqual({ aspectRatio: '16/9' })
   })
 })

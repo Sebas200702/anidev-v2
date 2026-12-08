@@ -95,11 +95,17 @@ describe('sessionService.logout errors', () => {
 
 describe('sessionService.getSession', () => {
   it('returns the session on success', async () => {
-    getSession.mockResolvedValue({ user: { id: 1 } })
+    const outHeaders = new Headers({ 'set-cookie': 'session_data=1' })
+    getSession.mockResolvedValue({
+      response: { user: { id: 1 } },
+      headers: outHeaders,
+    })
 
     await expect(sessionService.getSession(headers)).resolves.toEqual({
-      user: { id: 1 },
+      data: { user: { id: 1 } },
+      headers: outHeaders,
     })
+    expect(getSession).toHaveBeenCalledWith({ headers, returnHeaders: true })
   })
 
   it('maps expired-session failures', async () => {

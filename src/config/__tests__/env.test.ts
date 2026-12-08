@@ -37,6 +37,24 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
+describe('env SENTRY_DSN', () => {
+  it('treats an empty value as unset', async () => {
+    const { env } = await loadEnv({ SENTRY_DSN: undefined })
+
+    expect(env.SENTRY_DSN).toBeUndefined()
+  })
+
+  it('accepts a valid DSN URL', async () => {
+    const { env } = await loadEnv({ SENTRY_DSN: 'http://key@localhost:8080/1' })
+
+    expect(env.SENTRY_DSN).toBe('http://key@localhost:8080/1')
+  })
+
+  it('fails fast when the DSN is not a URL', async () => {
+    await expect(loadEnv({ SENTRY_DSN: 'not-a-dsn' })).rejects.toThrow()
+  })
+})
+
 describe('env DATABASE_URL / REDIS_URL', () => {
   it('parses valid PostgreSQL and Redis URLs', async () => {
     const { env } = await loadEnv()

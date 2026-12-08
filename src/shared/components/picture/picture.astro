@@ -16,6 +16,7 @@
  *
  * @see {@link PictureProps}
  */
+import { isSafeAspectRatio } from '@utils/css-safe'
 import type { PictureProps as Props } from './types'
 
 const {
@@ -38,7 +39,11 @@ const imageHeight = height ?? (isBanner ? 1080 : undefined)
 
 <figure
   class={`${imageStyles ?? ''} overflow-hidden relative`}
-  style={aspectRatio ? `aspect-ratio: ${aspectRatio}` : undefined}
+  style={
+    aspectRatio && isSafeAspectRatio(aspectRatio)
+      ? `aspect-ratio: ${aspectRatio}`
+      : undefined
+  }
 >
   {
     hasPlaceholder && (

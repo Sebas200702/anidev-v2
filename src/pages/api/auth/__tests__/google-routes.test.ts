@@ -22,7 +22,7 @@ vi.mock('@auth/services/google-sign-in', () => ({ googleSignInService: m }))
 
 const { GET: startRoute } = await import('../sign-in/google')
 const { GET: callbackRoute } = await import('../callback/google')
-const { GET: linkRoute } = await import('../link/google')
+const { POST: linkRoute, ...linkModule } = await import('../link/google')
 
 const redirect = new Response(null, {
   status: 302,
@@ -42,6 +42,10 @@ beforeEach(() => {
 })
 
 describe('Google auth routes', () => {
+  it('exposes link only as POST (CSRF-protected by checkOrigin)', () => {
+    expect('GET' in linkModule).toBe(false)
+  })
+
   it('passes the start and callback redirects through', async () => {
     expect((await startRoute(ctx())).status).toBe(302)
     expect((await callbackRoute(ctx())).status).toBe(302)

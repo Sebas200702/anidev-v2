@@ -37,6 +37,16 @@ const UNAUTHORIZED_AUTH_CODES = new Set<ErrorCode>([
 ])
 
 /**
+ * Auth error codes that map to **403 Forbidden**.
+ *
+ * @internal
+ */
+const FORBIDDEN_AUTH_CODES = new Set<ErrorCode>([
+  ErrorCodes.AUTH_FORBIDDEN,
+  ErrorCodes.USER_UNAUTHORIZED,
+])
+
+/**
  * Extracts the log-safe shape of an application error.
  *
  * @param error - Application error which may carry PII in `details`/`cause`
@@ -82,7 +92,8 @@ export const buildAppErrorBody = (error: BaseError): HttpErrorBody => {
  *
  * @remarks
  * - **401**: `AUTH_REQUIRED`, `AUTH_INVALID_TOKEN`, `AUTH_SESSION_EXPIRED` — logged at `warn`.
- * - **403**: `AUTH_FORBIDDEN` — logged at `warn`.
+ * - **400**: `VALIDATION_ERROR` (e.g. {@link RegistrationFailedError}) — logged at `warn`.
+ * - **403**: `AUTH_FORBIDDEN`, `USER_UNAUTHORIZED` — logged at `warn`.
  * - Unrecognized {@link AuthError} codes return `undefined` so {@link mapErrorToHttp} can fall through
  *   to generic unknown-error handling.
  *
@@ -91,6 +102,14 @@ export const buildAppErrorBody = (error: BaseError): HttpErrorBody => {
 export const mapAuthErrorToHttp = (
   error: AuthError
 ): HttpErrorResponse | undefined => {
+  if (error.code === ErrorCodes.VALIDATION_ERROR) {
+    logger.warn({ err: toLoggableError(error) }, 'Auth error - validation')
+    return {
+      status: 400,
+      body: buildAppErrorBody(error),
+    }
+  }
+
   if (UNAUTHORIZED_AUTH_CODES.has(error.code)) {
     logger.warn({ err: toLoggableError(error) }, 'Auth error - unauthorized')
     return {
@@ -99,7 +118,7 @@ export const mapAuthErrorToHttp = (
     }
   }
 
-  if (error.code === ErrorCodes.AUTH_FORBIDDEN) {
+  if (FORBIDDEN_AUTH_CODES.has(error.code)) {
     logger.warn({ err: toLoggableError(error) }, 'Auth error - forbidden')
     return {
       status: 403,

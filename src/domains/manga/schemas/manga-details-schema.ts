@@ -3,6 +3,7 @@
  *
  * @module domains/manga/schemas/manga-details-schema
  */
+import { int32IdSchema } from '@shared/schemas/query-schema'
 import { z } from 'zod'
 import { mediaUrlSchema } from '@media/schemas'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
@@ -100,7 +101,7 @@ export const mangaDetailsSchema = z.object({
  */
 export const getMangaDetailsSchema = z.object({
   params: z.object({
-    malId: z.coerce.number().int().positive(),
+    malId: int32IdSchema,
   }),
   query: z.object({}).optional().default({}),
   body: z.unknown().optional(),

@@ -92,4 +92,21 @@ describe('storage', () => {
       'http://localhost:9000/anidev-media/users/u1/avatar/a.webp'
     )
   })
+
+  it('bounds HTTP connect/request time and retries', async () => {
+    m.clientConfig.mockClear()
+    vi.resetModules()
+    const { getStorageClient } = await import('@lib/storage/client')
+    getStorageClient()
+
+    expect(m.clientConfig).toHaveBeenCalledWith(
+      expect.objectContaining({
+        requestHandler: expect.objectContaining({
+          connectionTimeout: expect.any(Number),
+          requestTimeout: expect.any(Number),
+        }),
+        maxAttempts: expect.any(Number),
+      })
+    )
+  })
 })

@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { musicListRequestSchema } from '@music/schemas/music-list-schema'
+import { getMusicSchema } from '@music/schemas/api-schema'
 
 describe('musicListRequestSchema — page bound', () => {
   it('rejects page over 10000', () => {

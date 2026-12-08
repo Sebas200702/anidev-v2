@@ -24,30 +24,23 @@ export const putWatchProgressRequestSchema = z.object({
   body: watchProgressEntrySchema,
 })
 
+const watchProgressApiEntrySchema = z.object({
+  animeId: z.number(),
+  episodeId: z.number(),
+  episodeNumber: z.number(),
+  progressSeconds: z.number(),
+  durationSeconds: z.number().nullable(),
+  completed: z.boolean(),
+  watchedAt: z.string(),
+  updatedAt: z.string(),
+})
+
 export const watchProgressResponseSchema = createApiResponseSchema(
-  z.array(
-    z.object({
-      animeId: z.number(),
-      episodeId: z.number().nullable(),
-      progressSeconds: z.number(),
-      durationSeconds: z.number().nullable(),
-      completed: z.boolean(),
-      updatedAt: z.string(),
-    })
-  )
+  z.array(watchProgressApiEntrySchema)
 )
 
 export const watchProgressMutationResponseSchema = createApiResponseSchema(
-  z.object({
-    animeId: z.number(),
-    episodeId: z.number().nullable(),
-    episodeNumber: z.number().nullable().optional(),
-    progressSeconds: z.number(),
-    durationSeconds: z.number().nullable(),
-    completed: z.boolean(),
-    watchedAt: z.string().optional(),
-    updatedAt: z.string(),
-  })
+  watchProgressApiEntrySchema
 )
 
 export type WatchProgressEntry = z.infer<typeof watchProgressEntrySchema>

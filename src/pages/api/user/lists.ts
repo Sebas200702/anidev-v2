@@ -10,6 +10,7 @@ import {
   userListMutationResponseSchema,
   userListDeleteResponseSchema,
 } from '@user/schemas'
+import type { UserListEntry } from '@user/schemas/user-list-schema'
 import { userListService } from '@user/services'
 
 export const GET: APIRoute = withZodValidation(getUserListRequestSchema)(
@@ -38,7 +39,7 @@ export const PUT: APIRoute = withZodValidation(userListRequestSchema)(
     async ({
       locals,
       validated,
-    }: APIContext & { validated: { body: any } }) => {
+    }: APIContext & { validated: { body: UserListEntry } }) => {
       const userId = requireAuthSession(locals)
       const entry = await userListService.upsert(userId, validated.body)
       return {
@@ -59,17 +60,17 @@ export const DELETE: APIRoute = withZodValidation(userListDeleteRequestSchema)(
       validated,
     }: APIContext & { validated: { body: { animeId: number } } }) => {
       const userId = requireAuthSession(locals)
-      const snapshot = await userListService.remove(
+      const result = await userListService.remove(
         userId,
         validated.body.animeId
       )
       return {
-        data: snapshot,
+        data: result,
         status: 200,
         meta: {},
         headers: new Headers({ 'Cache-Control': 'private, no-store' }),
       }
     },
-    { responseSchema: userListMutationResponseSchema }
+    { responseSchema: userListDeleteResponseSchema }
   )
 )
