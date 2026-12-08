@@ -17,8 +17,10 @@ import type { UpstreamHeaders } from '../../types/streaming-types'
 export interface EpisodeSourceRow {
   /** Serial id — the stable signed reference minted into `/api/stream` URLs. */
   id: number
-  /** Opaque SEALED token written by the scraper; unsealed at serve time. */
+  /** Opaque SEALED token or direct URL written by the provider; resolved via strategy map. */
   src: string
+  /** Optional provider key used to select the upstream URL resolver strategy. */
+  provider?: string
   /** Optional header overrides merged over the per-host defaults (jsonb). */
   headers: UpstreamHeaders | null
 }

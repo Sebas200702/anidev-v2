@@ -33,10 +33,10 @@
 import { env } from '@config/env'
 import { DomainError, ValidationError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
-import { unseal } from '../../crypto'
 import { STREAM_KINDS } from '../../constants'
 import { assertUpstreamHostAllowed, mergeRowHeaders } from '../../hosts'
 import { classifyStreamKind, rewritePlaylist } from '../../playlist'
+import { resolveProviderStrategy, resolveSealedUrl } from '../../providers'
 import { episodeSourceRepository } from '../../repositories/episode-source'
 import {
   mintStreamUrl,
@@ -45,7 +45,6 @@ import {
 } from '../../signing'
 import {
   streamNotConfigured,
-  streamSourceInvalid,
   streamSourceNotFound,
   streamUpstreamError,
 } from '../../errors'
@@ -110,32 +109,6 @@ export const parseStreamPath = (path: string): StreamPathParts => {
     throw invalidPath()
   }
   return { sourceId, expiry, hmac, kind: kindText as StreamProxyKind, blob }
-}
-
-/**
- * Unseals the row's sealed token into an absolute http(s) upstream URL.
- *
- * @param src - The opaque `episode_source.src` payload
- * @throws {DomainError} `STREAM_SOURCE_INVALID` for an unsealable token or a
- * non-http(s) target (client-safe details, no URL echo)
- */
-const resolveSealedSource = (src: string): string => {
-  let candidate: string
-  try {
-    candidate = unseal(src)
-  } catch {
-    throw streamSourceInvalid({ reason: 'unsealable-source-token' })
-  }
-  let parsed: URL
-  try {
-    parsed = new URL(candidate)
-  } catch {
-    throw streamSourceInvalid({ reason: 'unsealable-source-token' })
-  }
-  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-    throw streamSourceInvalid({ reason: 'unsealable-source-token' })
-  }
-  return candidate
 }
 
 /**
@@ -254,7 +227,9 @@ export const streamingService = {
     )
     if (!row) throw streamSourceNotFound({ sourceId: parts.sourceId })
 
-    const upstreamUrl = resolveSealedSource(parts.blob ?? row.src)
+    const upstreamUrl = parts.blob
+      ? resolveSealedUrl(parts.blob)
+      : resolveProviderStrategy(row.provider, row.src).resolveSourceUrl(row.src)
     const headers = mergeRowHeaders(
       assertUpstreamHostAllowed(new URL(upstreamUrl).hostname),
       row.headers

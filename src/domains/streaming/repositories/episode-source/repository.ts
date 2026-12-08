@@ -53,6 +53,7 @@ export const episodeSourceRepository = {
         .select({
           id: episodeSource.id,
           src: episodeSource.src,
+          provider: episodeSource.provider,
           headers: episodeSource.headers,
         })
         .from(episodeSource)
@@ -64,6 +65,7 @@ export const episodeSourceRepository = {
       return {
         id: row.id,
         src: row.src,
+        ...(row.provider ? { provider: row.provider } : {}),
         headers: normalizeRowHeaders(row.headers),
       }
     } catch (error) {
