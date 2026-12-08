@@ -11,7 +11,7 @@ import type {
 } from '@producer/schemas/producer-schema'
 import type { PRODUCER_ROLES } from '@producer/constants'
 
-/** A credit role (`studio`, `producer`, `licensor`, `serialization`). */
+/** A credit role (`studio`, `producer`, `licensor`, `serialization`, `publisher`, `imprint`). */
 export type ProducerRole = (typeof PRODUCER_ROLES)[number]
 
 /** Validated `GET /api/producers` query. */

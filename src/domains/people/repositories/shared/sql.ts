@@ -14,8 +14,15 @@ import { sql, type SQL } from 'drizzle-orm'
 /** `LIKE` pattern of provisional character names (`Personaje <id>`). */
 export const PROVISIONAL_NAME_PATTERN = `${PROVISIONAL_CHARACTER_NAME_PREFIX}%`
 
-/** `ILIKE` substring pattern of a search term. */
-export const containsPattern = (query: string) => `%${query}%`
+/**
+ * `ILIKE` substring pattern of a search term.
+ *
+ * @remarks
+ * `\`, `%` and `_` are escaped (backslash first) so user input matches
+ * literally instead of acting as wildcards.
+ */
+export const containsPattern = (query: string) =>
+  `%${query.replace(/[\\%_]/g, (char) => `\\${char}`)}%`
 
 /** Bound list of a constant array (`$1, $2, …`) for `IN (…)`. */
 const boundList = (values: readonly string[]): SQL =>

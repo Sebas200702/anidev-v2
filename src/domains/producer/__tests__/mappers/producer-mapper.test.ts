@@ -31,6 +31,25 @@ describe('mapProducerDetails', () => {
       producer: 0,
       licensor: 0,
       serialization: 0,
+      publisher: 0,
+      imprint: 0,
+    })
+  })
+
+  it('counts manga publisher and imprint credits', () => {
+    const { counts } = mapProducerDetails({
+      producer: { malId: 1, established: null, about: null },
+      titles: [{ title: 'Shueisha', type: 'Default' }],
+      credits: [
+        { role: 'publisher', works: 40 },
+        { role: 'imprint', works: 5 },
+        { role: 'serialization', works: 2 },
+      ],
+    })
+    expect(counts).toMatchObject({
+      publisher: 40,
+      imprint: 5,
+      serialization: 2,
     })
   })
 

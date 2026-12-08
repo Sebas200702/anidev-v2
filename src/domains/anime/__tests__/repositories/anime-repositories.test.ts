@@ -115,8 +115,8 @@ describe('animeExternalRepository', () => {
 })
 
 describe('animeListRepository', () => {
-  it('maps distinct rows to anime for getAnimeList', async () => {
-    selectDistinct.mockReturnValue(
+  it('maps rows to anime for getAnimeList', async () => {
+    select.mockReturnValue(
       chainResolving([{ anime: { malId: 1 } }, { anime: { malId: 2 } }])
     )
     const rows = await animeListRepository.getAnimeList({
@@ -127,7 +127,7 @@ describe('animeListRepository', () => {
   })
 
   it('uses the relevance ranking branch when sorting by relevance with a query', async () => {
-    selectDistinct.mockReturnValue(chainResolving([{ anime: { malId: 3 } }]))
+    select.mockReturnValue(chainResolving([{ anime: { malId: 3 } }]))
     const rows = await animeListRepository.getAnimeList({
       page: 1,
       limit: 10,
@@ -138,15 +138,15 @@ describe('animeListRepository', () => {
   })
 
   it('returns the count with a zero fallback', async () => {
-    selectDistinct.mockReturnValue(chainResolving([{ count: 7 }]))
+    select.mockReturnValue(chainResolving([{ count: 7 }]))
     expect(await animeListRepository.getAnimeListCount({} as never)).toBe(7)
 
-    selectDistinct.mockReturnValue(chainResolving([]))
+    select.mockReturnValue(chainResolving([]))
     expect(await animeListRepository.getAnimeListCount({} as never)).toBe(0)
   })
 
   it('wraps errors for list and count', async () => {
-    selectDistinct.mockImplementation(throwOnQuery)
+    select.mockImplementation(throwOnQuery)
     await expect(
       animeListRepository.getAnimeList({ page: 1, limit: 10 } as never)
     ).rejects.toBeInstanceOf(InfraError)

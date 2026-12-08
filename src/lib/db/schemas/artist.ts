@@ -37,7 +37,9 @@ export const artist = pgTable(
 
     name: text('name').notNull(),
 
-    malId: integer('mal_id').references(() => staff.malId),
+    malId: integer('mal_id').references(() => staff.malId, {
+      onDelete: 'set null',
+    }),
   },
   (t) => [
     uniqueIndex('artist_name_unique').on(t.name),

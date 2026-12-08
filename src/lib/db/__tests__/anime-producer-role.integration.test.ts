@@ -79,7 +79,7 @@ describe.skipIf(!enabled)('anime_producer role (integration)', () => {
     ).rejects.toMatchObject({ code: '23505' })
   })
 
-  it('serves a role-filtered lookup from anime_producer_role_idx', async () => {
+  it('serves a role-filtered lookup via a composite index scan', async () => {
     const client = await pool.connect()
     try {
       // Seq scans are cheaper on a tiny table; disable them so the planner shows whether the
@@ -90,7 +90,9 @@ describe.skipIf(!enabled)('anime_producer role (integration)', () => {
         [PRODUCER]
       )
       const plan = rows.map((row) => row['QUERY PLAN']).join('\n')
-      expect(plan).toContain('anime_producer_role_idx')
+      expect(plan).toMatch(
+        /Index(?: Only)? Scan using anime_producer_(?:role|producer_id)_idx/
+      )
     } finally {
       await client.query('RESET enable_seqscan')
       client.release()

@@ -3,8 +3,9 @@
  *
  * @module domains/user/services/profile-image/service
  * @remarks
- * Write order for uploads: store the new object, update the row, invalidate
- * the cached profile, then delete the previous object. A failed row update
+ * Write order for uploads: store the new object, update the row (which also
+ * returns the key it replaced), invalidate the cached profile, then delete that
+ * previous object. A failed row update
  * deletes the new object, so no orphan is left behind.
  */
 import { buildMediaUrl } from '@media/mappers/media-url'
@@ -42,30 +43,36 @@ const setImage = async (
   kind: ProfileImageKind,
   url: string | null
 ) => {
-  const current = await loadOwnProfile(actor)
-  const updated = await userRepository.updateProfile(
+  await loadOwnProfile(actor)
+  const replaced = await userRepository.replaceProfileImage(
     actor.targetId,
-    imagePatch(kind, url, null)
+    imagePatch(kind, url, null),
+    KEY_COLUMN[kind]
   )
-  if (!updated) throw userNotFound(actor.targetId)
+  if (!replaced) throw userNotFound(actor.targetId)
   await userProfileCache.invalidate(actor.targetId)
-  await deleteQuietly(current[KEY_COLUMN[kind]])
-  return mapUserProfile({ userProfile: updated })
+  await deleteQuietly(replaced.previousKey)
+  return mapUserProfile({ userProfile: replaced.profile })
 }
 
-/** Updates the row to the new object, removing that object if it fails. */
+/**
+ * Updates the row to the new object, removing that object if it fails.
+ *
+ * @returns The updated row and the key the update replaced
+ */
 const commitUpload = async (
   targetId: string,
   kind: ProfileImageKind,
   key: string
 ) => {
   try {
-    const updated = await userRepository.updateProfile(
+    const replaced = await userRepository.replaceProfileImage(
       targetId,
-      imagePatch(kind, publicUrl(key), key)
+      imagePatch(kind, publicUrl(key), key),
+      KEY_COLUMN[kind]
     )
-    if (!updated) throw userNotFound(targetId)
-    return updated
+    if (!replaced) throw userNotFound(targetId)
+    return replaced
   } catch (error) {
     await deleteQuietly(key)
     throw error
@@ -85,15 +92,19 @@ export const profileImageService = {
    */
   async upload({ kind, upload, ...actor }: UploadProfileImageInput) {
     if (!isStorageEnabled()) throw storageNotConfigured()
-    const current = await loadOwnProfile(actor)
+    await loadOwnProfile(actor)
     const bytes = await processProfileImage({ ...upload, kind })
     const key = buildObjectKey(actor.targetId, kind)
     await putObject(key, bytes, PROFILE_IMAGE_CONTENT_TYPE)
 
-    const updated = await commitUpload(actor.targetId, kind, key)
+    const { profile, previousKey } = await commitUpload(
+      actor.targetId,
+      kind,
+      key
+    )
     await userProfileCache.invalidate(actor.targetId)
-    await deleteQuietly(current[KEY_COLUMN[kind]])
-    return mapUserProfile({ userProfile: updated })
+    await deleteQuietly(previousKey)
+    return mapUserProfile({ userProfile: profile })
   },
 
   /**

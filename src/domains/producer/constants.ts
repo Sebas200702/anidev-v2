@@ -6,13 +6,15 @@
 
 /**
  * Credit roles across media: anime (`anime_producer.role`) plus manga
- * magazines (`manga_producer.role = 'serialization'`).
+ * (`manga_producer.role`: `publisher`, `imprint`, `serialization` magazines).
  */
 export const PRODUCER_ROLES = [
   'studio',
   'producer',
   'licensor',
   'serialization',
+  'publisher',
+  'imprint',
 ] as const
 
 /** Whitelisted sort fields for the producer list. */

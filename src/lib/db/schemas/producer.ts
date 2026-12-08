@@ -14,6 +14,7 @@
  * @see {@link module:lib/db/schemas/anime-relations.animeProducer} for anime credits
  */
 import {
+  index,
   integer,
   pgTable,
   serial,
@@ -57,5 +58,9 @@ export const producerTitle = pgTable(
   },
   (table) => [
     uniqueIndex('producer_title_unique').on(table.producerId, table.title),
+    index('producer_title_title_trgm_idx').using(
+      'gin',
+      table.title.op('gin_trgm_ops')
+    ),
   ]
 )

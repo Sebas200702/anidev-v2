@@ -54,7 +54,18 @@
                       "@search/*",
                       "@producer/*",
                       "@seo/*",
-                      "@people/*"
+                      "@people/*",
+                      "@manga/*",
+                      "@anime",
+                      "@auth",
+                      "@manga",
+                      "@media",
+                      "@music",
+                      "@people",
+                      "@producer",
+                      "@search",
+                      "@seo",
+                      "@user"
                     ]
                   }
                 ]

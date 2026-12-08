@@ -63,7 +63,10 @@ export const animeMusic = pgTable(
     sequence: integer('sequence'),
     episodes: text('episodes'),
   },
-  (t) => [primaryKey({ columns: [t.animeId, t.musicId] })]
+  (t) => [
+    primaryKey({ columns: [t.animeId, t.musicId] }),
+    index('anime_music_music_id_idx').on(t.musicId),
+  ]
 )
 
 /**
@@ -110,6 +113,7 @@ export const animeRelatedAnime = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.animeId, t.relatedAnimeId, t.relationType] }),
+    index('anime_relation_related_anime_id_idx').on(t.relatedAnimeId),
   ]
 )
 
@@ -135,5 +139,6 @@ export const animeProducer = pgTable(
   (t) => [
     primaryKey({ columns: [t.animeId, t.producerId, t.role] }),
     index('anime_producer_role_idx').on(t.role, t.producerId),
+    index('anime_producer_producer_id_idx').on(t.producerId, t.role),
   ]
 )

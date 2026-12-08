@@ -10,7 +10,7 @@
 import { anime } from '@db/schemas/anime'
 import { genre, demographic, theme } from '@db/schemas/anime-taxonomy'
 
-import { integer, primaryKey, pgTable } from 'drizzle-orm/pg-core'
+import { index, integer, primaryKey, pgTable } from 'drizzle-orm/pg-core'
 
 /**
  * Anime-to-genre association (`anime_genre` table).
@@ -27,7 +27,10 @@ export const animeGenre = pgTable(
       .notNull()
       .references(() => genre.malId, { onDelete: 'cascade' }),
   },
-  (t) => [primaryKey({ columns: [t.animeId, t.genreId] })]
+  (t) => [
+    primaryKey({ columns: [t.animeId, t.genreId] }),
+    index('anime_genre_genre_id_idx').on(t.genreId),
+  ]
 )
 
 /**
@@ -45,7 +48,10 @@ export const animeTheme = pgTable(
       .notNull()
       .references(() => theme.malId, { onDelete: 'cascade' }),
   },
-  (t) => [primaryKey({ columns: [t.animeId, t.themeId] })]
+  (t) => [
+    primaryKey({ columns: [t.animeId, t.themeId] }),
+    index('anime_theme_theme_id_idx').on(t.themeId),
+  ]
 )
 
 /**
@@ -63,5 +69,8 @@ export const animeDemographic = pgTable(
       .notNull()
       .references(() => demographic.malId, { onDelete: 'cascade' }),
   },
-  (t) => [primaryKey({ columns: [t.animeId, t.demographicId] })]
+  (t) => [
+    primaryKey({ columns: [t.animeId, t.demographicId] }),
+    index('anime_demographic_demographic_id_idx').on(t.demographicId),
+  ]
 )
