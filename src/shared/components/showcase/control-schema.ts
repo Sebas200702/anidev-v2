@@ -11,6 +11,11 @@
  * @see {@link ShowcaseControl}
  */
 import { z } from 'zod'
+import {
+  isSafeAspectRatio,
+  isSafeCssColor,
+  isSafeCssInterval,
+} from '@utils/css-safe'
 import { isNavigableUrl } from '@shared/utils/navigable-url'
 import type { ShowcaseControl, ShowcaseProps } from './types'
 
@@ -22,6 +27,13 @@ const jsonSchema = z.string().transform((value, ctx) => {
     return z.NEVER
   }
 })
+
+/** Controls whose value is interpolated into inline CSS, by name. */
+const CSS_RULES = [
+  { pattern: /aspectRatio$/i, isSafe: isSafeAspectRatio },
+  { pattern: /color$/i, isSafe: isSafeCssColor },
+  { pattern: /interval$/i, isSafe: isSafeCssInterval },
+]
 
 /**
  * Builds the schema that validates one control's raw string value.
@@ -56,7 +68,16 @@ export const controlValueSchema = (control: ShowcaseControl) => {
       .refine(isNavigableUrl, { message: 'Unsafe navigation target' })
   }
   if (control.kind === 'json') {
-    return jsonSchema
+    return control.schema
+      ? jsonSchema.pipe(control.schema as z.ZodType<unknown>)
+      : jsonSchema
+  }
+  const cssRule =
+    control.kind === 'color'
+      ? { isSafe: isSafeCssColor }
+      : CSS_RULES.find(({ pattern }) => pattern.test(control.name))
+  if (cssRule) {
+    return z.string().refine(cssRule.isSafe, { message: 'Unsafe CSS value' })
   }
   return z.string()
 }

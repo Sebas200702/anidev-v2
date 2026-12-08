@@ -3,6 +3,7 @@
  *
  * @module shared/components/overlay/gradient
  */
+import { isSafeCssColor, isSafeCssInterval } from '@utils/css-safe'
 import type { OverlayProps } from './types'
 
 const DIRECTION_MAP = {
@@ -30,6 +31,8 @@ const CSS_COLOR_PREFIXES = ['#', 'rgb', 'hsl']
  * alpha; literal colors and CSS keywords pass through untouched.
  */
 const resolveColor = (colorName: string): string => {
+  if (!isSafeCssColor(colorName)) return 'transparent'
+
   if (
     CSS_COLOR_PREFIXES.some((prefix) => colorName.startsWith(prefix)) ||
     CSS_COLOR_KEYWORDS.includes(colorName)
@@ -72,6 +75,7 @@ export const resolveOverlayGradient = ({
   }
 
   const viaValue = resolveColor(viaColor)
-  const interval = viaInterval ? ` ${viaInterval}` : ''
+  const interval =
+    viaInterval && isSafeCssInterval(viaInterval) ? ` ${viaInterval}` : ''
   return `linear-gradient(${cssDirection}, ${fromValue}, ${viaValue}${interval}, ${toValue})`
 }

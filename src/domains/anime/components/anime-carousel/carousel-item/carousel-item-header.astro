@@ -9,6 +9,7 @@
  */
 import Picture from '@components/picture/picture.astro'
 import { IconStar } from '@tabler/icons-react'
+import { toNavigableUrl } from '@utils/navigable-url'
 import type { CarouselItemProps as Props } from './types'
 
 const { item } = Astro.props as Props
@@ -35,11 +36,11 @@ const { item } = Astro.props as Props
     aria-label="Anime genres"
   >
     {
-      item.genres.map((genre) => (
+      (Array.isArray(item.genres) ? item.genres : []).map((genre) => (
         <li class="group relative cursor-pointer">
           <span class="border-border absolute right-0 size-1 border-b border-l" />
           <a
-            href={genre.url}
+            href={toNavigableUrl(genre.url ?? '')}
             class="text-on-surface-muted hover:text-focus p-2 transition-colors"
           >
             #{genre.name}
