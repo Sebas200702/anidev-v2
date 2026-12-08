@@ -11,6 +11,7 @@
  * @see {@link module:shared/components/showcase/control-schema}
  * @see {@link module:shared/components/showcase/resolve-props}
  */
+import type { z } from 'zod'
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
 
 /** Props passed to a demoed component. */
@@ -35,7 +36,14 @@ export type ShowcaseControl =
     }
   | { name: string; label: string; kind: 'boolean' }
   | { name: string; label: string; kind: 'select'; options: readonly string[] }
-  | { name: string; label: string; kind: 'json'; placeholder?: string }
+  | {
+      name: string
+      label: string
+      kind: 'json'
+      placeholder?: string
+      /** Shape the parsed JSON must satisfy; otherwise the default survives. */
+      schema?: z.ZodType
+    }
 
 /** A named prop combination, rendered as a link to the URL it represents. */
 export interface ShowcasePreset {

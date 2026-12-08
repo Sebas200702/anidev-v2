@@ -23,6 +23,7 @@ import {
 import { ANIME_STATUSES } from '@anime/constants'
 import type { ShowcaseEntry } from '@components/showcase'
 import { loadCard, loadCarousel, loadDetails } from './loaders'
+import { genresSchema } from './schemas'
 
 /** Every anime component, in index order. */
 export const animeShowcaseEntries: readonly ShowcaseEntry[] = [
@@ -80,6 +81,7 @@ export const animeShowcaseEntries: readonly ShowcaseEntry[] = [
         name: 'item.genres',
         label: 'Genres (JSON)',
         kind: 'json',
+        schema: genresSchema,
         placeholder:
           '[{"malId":1,"name":"Action","url":"/search?genre=Action"}]',
       },
