@@ -3,6 +3,23 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.20.1](https://github.com/Sebas200702/anidev-v2/compare/v0.20.0...v0.20.1) (2026-12-08)
+
+### Bug Fixes
+
+- **auth:** map Better Auth codes before status and surface OAuth/auth errors ([92c33d3](https://github.com/Sebas200702/anidev-v2/commit/92c33d3dce6e5d37f3eb10fd1d8ebdce62ef7668))
+- **auth:** stop leaking session token and cache GET /api/auth/session ([9239f65](https://github.com/Sebas200702/anidev-v2/commit/9239f65cea3015fc0c64ab5fa059df645ce7fab9))
+
+### Styles
+
+- **changelog:** format v0.20.0 release notes for Biome 2.6 ([e7e8088](https://github.com/Sebas200702/anidev-v2/commit/e7e8088d0be9ed22e2f00707b70d0f792000a42e))
+
+### Continuous Integration
+
+- **release:** format CHANGELOG.md with Biome before the release commit ([8517077](https://github.com/Sebas200702/anidev-v2/commit/8517077bf4666e06bf4f19161e4e28377f0506af))
+- re-run checks after merging master ([dcfe762](https://github.com/Sebas200702/anidev-v2/commit/dcfe762b94349332d3d2a32a9b17adeb2a840bd2))
+- **release:** run the lockfile's Biome binary instead of bunx ([1ec4d64](https://github.com/Sebas200702/anidev-v2/commit/1ec4d643459ad0add24d572cac214342af9d03f0))
+
 ## [0.20.0](https://github.com/Sebas200702/anidev-v2/compare/v0.19.2...v0.20.0) (2026-11-22)
 
 ### Features
