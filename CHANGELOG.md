@@ -3,6 +3,17 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.20.6](https://github.com/Sebas200702/anidev-v2/compare/v0.20.5...v0.20.6) (2026-12-08)
+
+### Bug Fixes
+
+- **catalogs:** harden manga, music and sitemap queries ([ddf0a7e](https://github.com/Sebas200702/anidev-v2/commit/ddf0a7ee1c493c9ac8cfcfce0380ccc764880607))
+- **infra:** harden docker, CI gating and prod-clone script ([9833412](https://github.com/Sebas200702/anidev-v2/commit/983341256079a3d15b5838b7a0f9b6c08bc353a3))
+
+### Continuous Integration
+
+- **deploy:** stop checking out the workflow_run ref ([9ebd173](https://github.com/Sebas200702/anidev-v2/commit/9ebd173c98c9df32a186c41bfc79348bede9ee6a))
+
 ## [0.20.5](https://github.com/Sebas200702/anidev-v2/compare/v0.20.4...v0.20.5) (2026-12-08)
 
 ### Bug Fixes
