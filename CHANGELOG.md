@@ -3,6 +3,17 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.20.3](https://github.com/Sebas200702/anidev-v2/compare/v0.20.2...v0.20.3) (2026-12-08)
+
+### Bug Fixes
+
+- **cache:** resilient redis, db timeouts, atomic LRU disk store ([8367e8c](https://github.com/Sebas200702/anidev-v2/commit/8367e8cf347badd1cc61b282c214e42cda22d98f))
+- **user:** accept one-word names, private owner cache, resendable avatar ([ecb12dc](https://github.com/Sebas200702/anidev-v2/commit/ecb12dc6ab5c44f70f5c094e4a6b3cf313a1a10b))
+
+### Code Refactoring
+
+- **media:** parallelize stat and unlink in disk-store eviction ([c7240a8](https://github.com/Sebas200702/anidev-v2/commit/c7240a84faf2b86ebd2513b2211b220f455730c3))
+
 ## [0.20.2](https://github.com/Sebas200702/anidev-v2/compare/v0.20.1...v0.20.2) (2026-12-08)
 
 ### Bug Fixes
