@@ -79,7 +79,7 @@ export const buildProxyUrl = (
 export const parseProxyPath = (url: string): string => {
   const prefix = PROXY_BASES.find((base) => url.startsWith(base))
   if (!prefix) return url
-  const segment = url.slice(prefix.length).match(/^[^~/]+/)?.[0]
+  const segment = /^[^~/]+/.exec(url.slice(prefix.length))?.[0]
   if (!segment) return url
   if (/^https?%3a%2f%2f/i.test(segment)) {
     try {

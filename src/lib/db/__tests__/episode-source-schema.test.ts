@@ -92,13 +92,13 @@ describe('episode_source playback schema', () => {
     )
     expect(
       unique.config.columns.flatMap((column) =>
-        typeof column === 'string' ? [column] : 'name' in column ? [column.name] : []
+        typeof column === 'string'
+          ? [column]
+          : 'name' in column
+            ? [column.name]
+            : []
       )
-    ).toEqual([
-      'episode_id',
-      'provider',
-      'audio',
-    ])
+    ).toEqual(['episode_id', 'provider', 'audio'])
   })
 
   it('drops the legacy (episode_id, src) unique index', () => {

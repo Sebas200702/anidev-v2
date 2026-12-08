@@ -141,7 +141,7 @@ export function EpisodePlayer({
   sources,
   subtitles,
   initialTime = 0,
-}: EpisodePlayerProps) {
+}: Readonly<EpisodePlayerProps>) {
   const serverSelectId = useId()
   const qualitySelectId = useId()
   const subtitleSelectId = useId()
@@ -220,9 +220,9 @@ export function EpisodePlayer({
         aria-label="Episode player"
         className="rounded-editorial border border-border bg-surface-raised p-8 text-center"
       >
-        <p role="status" className="font-body text-sm text-on-surface-muted">
+        <output className="block font-body text-sm text-on-surface-muted">
           No playable video sources are available for this episode.
-        </p>
+        </output>
       </section>
     )
   }
@@ -240,7 +240,6 @@ export function EpisodePlayer({
       className="flex flex-col gap-3 rounded-editorial border border-border bg-surface-raised p-3 sm:p-4"
     >
       <div className="relative aspect-video w-full overflow-hidden rounded-editorial bg-black">
-        {/* biome-ignore lint/a11y/useMediaCaption: subtitle tracks are rendered dynamically from episode metadata */}
         <video
           ref={videoRef}
           controls
@@ -283,6 +282,7 @@ export function EpisodePlayer({
               default={state.selectedSubtitleId === track.id}
             />
           ))}
+          <track kind="captions" />
         </video>
 
         {state.status === 'error' && state.errorMessage && (

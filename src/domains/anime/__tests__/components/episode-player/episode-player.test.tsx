@@ -75,7 +75,7 @@ describe('EpisodePlayer rendering', () => {
       })
     )
 
-    expect(html).toContain('role="status"')
+    expect(html).toContain('<output')
     expect(html).toContain('No playable video sources are available')
     expect(html).not.toContain('<video')
   })

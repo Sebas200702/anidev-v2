@@ -121,8 +121,7 @@ export function applySubtitleSelection(
       ? null
       : (subtitles.find((track) => track.id === selectedSubtitleId) ?? null)
 
-  for (let i = 0; i < textTracks.length; i++) {
-    const track = textTracks[i]
+  for (const track of Array.from(textTracks)) {
     if (!track) continue
     const matches =
       selected !== null &&

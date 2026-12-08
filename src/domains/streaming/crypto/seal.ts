@@ -71,7 +71,7 @@ const xorWithSealKey = (data: Uint8Array): Uint8Array => {
 export const seal = (text: string): string => {
   const sealed = xorWithSealKey(new TextEncoder().encode(text))
   let binary = ''
-  for (const byte of sealed) binary += String.fromCharCode(byte)
+  for (const byte of sealed) binary += String.fromCodePoint(byte)
   return btoa(binary)
     .replaceAll('+', '-')
     .replaceAll('/', '_')
@@ -106,7 +106,7 @@ export const unseal = (blob: string): string => {
   try {
     const standard = blob.replaceAll('-', '+').replaceAll('_', '/')
     const padded = standard + '='.repeat((4 - (blob.length % 4)) % 4)
-    bytes = Uint8Array.from(atob(padded), (char) => char.charCodeAt(0))
+    bytes = Uint8Array.from(atob(padded), (char) => char.codePointAt(0) ?? 0)
   } catch {
     throw new UnsealError(`invalid base64url blob: ${blob.slice(0, 8)}…`)
   }
