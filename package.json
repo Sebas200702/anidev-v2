@@ -39,6 +39,8 @@
     "@sentry/react": "10.43.0",
     "@tabler/icons-react": "^3.46.0",
     "@tailwindcss/vite": "4.2.1",
+    "@videojs/hlsjs-video": "10.8.0",
+    "@videojs/react": "10.8.0",
     "astro": "7.4.13",
     "astro-font": "1.1.0",
     "better-auth": "1.7.14",

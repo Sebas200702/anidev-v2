@@ -1,0 +1,115 @@
+---
+/**
+ * Watch-page sidebar: "Up next" card and a window of nearby episodes.
+ *
+ * @module anime/components/episode-watch-aside
+ */
+import type { AnimeEpisodeItem } from '@anime/types'
+
+interface Props {
+  malId: number
+  currentNumber: number
+  episodes: readonly AnimeEpisodeItem[]
+  total: number
+}
+
+const { malId, currentNumber, episodes, total } = Astro.props
+
+const hrefFor = (number: number) => `/anime/${malId}/episode/${number}`
+const titleFor = (episode: AnimeEpisodeItem) =>
+  episode.title || `Episode ${episode.number}`
+const next = episodes.find((episode) => episode.number === currentNumber + 1)
+const first = episodes[0]?.number
+const last = episodes.at(-1)?.number
+---
+
+<aside class="flex w-full flex-col gap-6 lg:w-[340px] lg:flex-none">
+  {
+    next && (
+      <div class="flex flex-col gap-3">
+        <span class="font-label text-[10px] uppercase tracking-[0.2em] text-neutral-400">
+          Up next
+        </span>
+        <a href={hrefFor(next.number)} class="group flex flex-col gap-2.5">
+          <div class="relative aspect-video w-full overflow-hidden rounded-[2px] bg-neutral-900">
+            <img
+              src={next.imageUrl}
+              alt=""
+              loading="lazy"
+              class="size-full object-cover transition-opacity group-hover:opacity-80"
+            />
+            {next.duration && (
+              <span class="absolute bottom-2.5 left-2.5 bg-black/75 px-1.5 py-0.5 font-label text-[11px] text-neutral-50">
+                {next.duration}
+              </span>
+            )}
+          </div>
+          <span class="font-label text-[11px] tracking-[0.18em] text-brand-300">
+            EP {next.number}
+          </span>
+          <span class="text-[15px] font-semibold leading-snug text-neutral-50 group-hover:text-brand-300">
+            {titleFor(next)}
+          </span>
+        </a>
+      </div>
+    )
+  }
+
+  <div class="flex flex-col gap-2">
+    <div class="flex items-baseline justify-between border-b border-neutral-900 pb-2">
+      <h2 class="font-heading text-sm tracking-[0.18em] text-neutral-50">
+        EPISODES
+      </h2>
+      {
+        first !== undefined && last !== undefined && (
+          <span class="font-label text-[10px] uppercase tracking-[0.2em] text-neutral-400">
+            {first}–{last} of {total}
+          </span>
+        )
+      }
+    </div>
+    <ol class="flex flex-col gap-1">
+      {
+        episodes.map((episode) => {
+          const current = episode.number === currentNumber
+          return (
+            <li>
+              <a
+                href={hrefFor(episode.number)}
+                aria-current={current ? 'page' : undefined}
+                class:list={[
+                  'flex items-center gap-3 rounded-[2px] border p-2 transition-colors',
+                  current
+                    ? 'border-neutral-700 bg-white/5'
+                    : 'border-transparent hover:bg-white/5',
+                ]}
+              >
+                <div class="h-[54px] w-24 flex-none overflow-hidden rounded-[2px] bg-neutral-900">
+                  <img
+                    src={episode.imageUrl}
+                    alt=""
+                    loading="lazy"
+                    class="size-full object-cover"
+                  />
+                </div>
+                <div class="flex min-w-0 flex-1 flex-col gap-1">
+                  <span
+                    class:list={[
+                      'font-label text-[11px] tracking-[0.16em]',
+                      current ? 'text-brand-300' : 'text-neutral-400',
+                    ]}
+                  >
+                    EP {episode.number}
+                  </span>
+                  <span class="truncate text-sm text-neutral-200">
+                    {titleFor(episode)}
+                  </span>
+                </div>
+              </a>
+            </li>
+          )
+        })
+      }
+    </ol>
+  </div>
+</aside>
