@@ -77,15 +77,23 @@ const stores = streams.flatMap(({ provider, url }) => {
   </div>
   <div class="flex items-center gap-1.5">
     {
-      stores.map(({ icon: StoreIcon, name, url }) => (
+      stores.map(({ path, name, url }) => (
         <a
           href={url}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`${song} on ${name}`}
+          title={name}
           class="border-border-strong text-on-surface-muted hover:text-on-surface hover:border-on-surface-subtle focus-visible:outline-focus hidden size-8 place-items-center rounded-md border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:grid"
         >
-          <StoreIcon aria-hidden="true" className="size-4" strokeWidth={1.75} />
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            class="size-[18px]"
+          >
+            <path d={path} />
+          </svg>
         </a>
       ))
     }
