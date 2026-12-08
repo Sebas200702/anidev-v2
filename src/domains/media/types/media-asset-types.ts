@@ -27,6 +27,8 @@ export interface OptimizedMedia {
   buffer: Buffer
   /** MIME type of the optimized output (e.g. `image/webp`). */
   mimeType: string
+  /** `true` when the default placeholder was served instead of a real asset. */
+  isPlaceholder?: boolean
 }
 
 /**

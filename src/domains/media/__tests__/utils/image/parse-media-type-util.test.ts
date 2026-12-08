@@ -101,15 +101,35 @@ describe('parseMediaPath', () => {
   })
 
   it('parses a raw entity (music) with version and resolution', () => {
-    expect(parseMediaPath('music/123/opening/v2/1080p')).toEqual({
+    expect(parseMediaPath('music/123/audio/v2/1080p')).toEqual({
       entityId: 123,
       entityType: 'music',
-      mediaType: 'opening',
+      mediaType: 'audio',
       mediaSize: MediaSize.DEFAULT,
       mediaId: 1,
       version: 'v2',
       resolution: '1080p',
     })
+  })
+
+  it('rejects invalid sizes, indexes, extra segments and music types', () => {
+    expect(() => parseMediaPath('anime/1/poster/invalidsize')).toThrow(
+      DomainError
+    )
+    expect(() => parseMediaPath('anime/1/poster/large/invalididx')).toThrow(
+      DomainError
+    )
+    expect(() => parseMediaPath('anime/1/poster/large/0')).toThrow(DomainError)
+    expect(() => parseMediaPath('anime/1/poster/large/2/extra')).toThrow(
+      DomainError
+    )
+    expect(() => parseMediaPath('music/1/foo')).toThrow(DomainError)
+    expect(() => parseMediaPath('music/1/audio/v1/720p/extra')).toThrow(
+      DomainError
+    )
+    expect(() => parseMediaPath('episode/1/thumbnail/a/b/extra')).toThrow(
+      DomainError
+    )
   })
 
   it('accepts free-text media types for raw entities', () => {

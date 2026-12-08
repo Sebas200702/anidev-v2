@@ -68,21 +68,39 @@ describe('parseTypeFirstPattern', () => {
     })
   })
 
-  it('falls back to index 1 for non-positive or non-integer index', () => {
-    expect(parseTypeFirstPattern('poster', 'small', '0', 'anime')).toEqual({
-      type: 'poster',
-      size: MediaSize.SMALL,
-      index: 1,
-    })
-    expect(parseTypeFirstPattern('poster', 'small', 'x', 'anime')).toEqual({
-      type: 'poster',
-      size: MediaSize.SMALL,
-      index: 1,
-    })
+  it('returns null for non-positive or non-integer index', () => {
+    expect(parseTypeFirstPattern('poster', 'small', '0', 'anime')).toBeNull()
+    expect(
+      parseTypeFirstPattern('poster', 'small', 'invalididx', 'anime')
+    ).toBeNull()
+    expect(parseTypeFirstPattern('poster', 'small', '1.5', 'anime')).toBeNull()
+    expect(parseTypeFirstPattern('poster', 'small', '01', 'anime')).toBeNull()
+  })
+
+  it('returns null for an unknown size instead of falling back', () => {
+    expect(
+      parseTypeFirstPattern('poster', 'invalidsize', undefined, 'anime')
+    ).toBeNull()
+  })
+
+  it('returns null for a segment after the index or an index-only form', () => {
+    expect(parseTypeFirstPattern('poster', '2', 'extra', 'anime')).toBeNull()
+    expect(
+      parseTypeFirstPattern('poster', 'small', '2', 'anime', 'extra')
+    ).toBeNull()
   })
 })
 
 describe('parseSlugThenTypePattern', () => {
+  it('returns null for invalid size or index', () => {
+    expect(
+      parseSlugThenTypePattern('naruto', 'banner', 'invalidsize')
+    ).toBeNull()
+    expect(
+      parseSlugThenTypePattern('naruto', 'banner', 'small', 'invalididx')
+    ).toBeNull()
+  })
+
   it('returns null when the slug segment is missing', () => {
     expect(
       parseSlugThenTypePattern(
@@ -124,13 +142,26 @@ describe('parseRawEntityPattern', () => {
     expect(parseRawEntityPattern(undefined, undefined, undefined)).toBeNull()
   })
 
-  it('parses free-text type with version and resolution', () => {
-    expect(parseRawEntityPattern('opening', 'v2', '1080p')).toEqual({
-      type: 'opening',
+  it('parses a music type with version and resolution', () => {
+    expect(parseRawEntityPattern('audio', 'v2', '1080p')).toEqual({
+      type: 'audio',
       size: MediaSize.DEFAULT,
       index: 1,
       version: 'v2',
       resolution: '1080p',
     })
+  })
+
+  it('rejects unknown music types and trailing segments', () => {
+    expect(parseRawEntityPattern('foo', undefined, undefined)).toBeNull()
+    expect(
+      parseRawEntityPattern('audio', 'v2', '1080p', 'music', 'extra')
+    ).toBeNull()
+  })
+
+  it('keeps free-text types for the episode entity', () => {
+    expect(
+      parseRawEntityPattern('thumbnail', undefined, undefined, 'episode')
+    ).toMatchObject({ type: 'thumbnail' })
   })
 })

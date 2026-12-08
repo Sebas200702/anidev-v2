@@ -18,6 +18,13 @@ describe('mapErrorToHttp storage domain codes', () => {
     expect(mapErrorToHttp(error).status).toBe(404)
   })
 
+  it('maps RANGE_NOT_SATISFIABLE to 416 with its code', () => {
+    const error = new DomainError(ErrorCodes.RANGE_NOT_SATISFIABLE, 'x')
+    const response = mapErrorToHttp(error)
+    expect(response.status).toBe(416)
+    expect(response.body.code).toBe('RANGE_NOT_SATISFIABLE')
+  })
+
   it('maps UNSUPPORTED_MEDIA_TYPE to 415 with its code', () => {
     const error = new DomainError(ErrorCodes.UNSUPPORTED_MEDIA_TYPE, 'x')
     const response = mapErrorToHttp(error)

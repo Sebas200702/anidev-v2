@@ -71,7 +71,16 @@ const UNSUPPORTED_MEDIA_DOMAIN_CODES = new Set<ErrorCode>([
 ])
 
 /**
- * Maps {@link DomainError} instances to 404, 409, 413, 415 or 400 responses.
+ * Domain error codes that map to **416 Range Not Satisfiable**.
+ *
+ * @internal
+ */
+const RANGE_NOT_SATISFIABLE_DOMAIN_CODES = new Set<ErrorCode>([
+  ErrorCodes.RANGE_NOT_SATISFIABLE,
+])
+
+/**
+ * Maps {@link DomainError} instances to 404, 409, 413, 415, 416 or 400 responses.
  *
  * @param error - Business-rule violation from domain logic
  * @returns **404** when `error.code` is in {@link NOT_FOUND_DOMAIN_CODES}; otherwise **400**
@@ -111,6 +120,14 @@ export const mapDomainErrorToHttp = (error: DomainError): HttpErrorResponse => {
     logger.warn({ err: toLoggableError(error) }, 'Domain error - media type')
     return {
       status: 415,
+      body: buildAppErrorBody(error),
+    }
+  }
+
+  if (RANGE_NOT_SATISFIABLE_DOMAIN_CODES.has(error.code)) {
+    logger.warn({ err: toLoggableError(error) }, 'Domain error - range')
+    return {
+      status: 416,
       body: buildAppErrorBody(error),
     }
   }

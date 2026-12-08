@@ -1,5 +1,6 @@
 import { db } from '@db/client'
 import { musicResolution, musicVersion } from '@db/schemas/music'
+import { MUSIC_MEDIA_TYPES } from '@media/constants'
 import type { MediaAsset } from '@media/types/media-types'
 import { dbError } from '@shared/errors/db-errors'
 import { asc, eq } from 'drizzle-orm'
@@ -12,6 +13,8 @@ export const musicMediaRepository = {
     version,
     resolution,
   }: GetMusicMediaByTypeParams): Promise<MediaAsset[]> {
+    if (!MUSIC_MEDIA_TYPES.has(mediaType)) return []
+
     try {
       const rows = await db
         .select({

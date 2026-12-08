@@ -78,7 +78,7 @@ export const parseMediaPath = (rawPath: string): SemanticMediaPath | null => {
   }
 
   if (RAW_ENTITIES.has(entity)) {
-    const parsed = parseRawEntityPattern(third, fourth, fifth)
+    const parsed = parseRawEntityPattern(third, fourth, fifth, entity, sixth)
     if (!parsed) {
       throw new DomainError(
         ErrorCodes.INVALID_IMAGE_PATH,
@@ -98,7 +98,7 @@ export const parseMediaPath = (rawPath: string): SemanticMediaPath | null => {
   }
 
   const parsed =
-    parseTypeFirstPattern(third, fourth, fifth, entity) ??
+    parseTypeFirstPattern(third, fourth, fifth, entity, sixth) ??
     parseSlugThenTypePattern(third, fourth, fifth, sixth, entity)
 
   if (!parsed) {

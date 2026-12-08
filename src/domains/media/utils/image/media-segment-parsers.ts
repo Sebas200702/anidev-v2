@@ -20,16 +20,20 @@ import type {
 
 export type { ParsedMediaSegments } from './media-segment-parsers-types'
 
+/** Canonical positive integer: no sign, no leading zero, no decimals. */
+const POSITIVE_INTEGER_PATTERN = /^[1-9]\d{0,8}$/
+
 /**
- * Parses a path segment into a positive integer media index, defaulting to 1.
+ * Parses a path segment into a positive integer media index.
  *
  * @param segment - Optional index segment from the URL
- * @returns Positive integer index, or `1` when missing or invalid
+ * @returns `1` when the segment is missing, the index when valid, or `null`
+ * when the segment is present but not a positive integer
  * @internal
  */
-const parseMediaIndex = (segment?: string): number => {
-  const parsedIndex = Number(segment)
-  return Number.isInteger(parsedIndex) && parsedIndex > 0 ? parsedIndex : 1
+const parseMediaIndex = (segment?: string): number | null => {
+  if (segment === undefined) return 1
+  return POSITIVE_INTEGER_PATTERN.test(segment) ? Number(segment) : null
 }
 
 /**
@@ -37,24 +41,22 @@ const parseMediaIndex = (segment?: string): number => {
  *
  * @param sizeOrIndexSegment - Either a size keyword or the index when size is omitted
  * @param indexSegment - Index when the previous segment was a size
- * @returns Resolved {@link SizeAndIndex}
+ * @returns Resolved {@link SizeAndIndex}, or `null` when a segment is invalid
+ * (unknown size, bad index, or a trailing segment after the index)
  * @internal
  */
 const parseSizeAndIndex = (
   sizeOrIndexSegment?: string,
   indexSegment?: string
-): SizeAndIndex => {
+): SizeAndIndex | null => {
   if (sizeOrIndexSegment && isSupportedMediaSize(sizeOrIndexSegment)) {
-    return {
-      size: sizeOrIndexSegment,
-      index: parseMediaIndex(indexSegment),
-    }
+    const index = parseMediaIndex(indexSegment)
+    return index === null ? null : { size: sizeOrIndexSegment, index }
   }
 
-  return {
-    size: MediaSizeEnum.DEFAULT,
-    index: parseMediaIndex(sizeOrIndexSegment),
-  }
+  if (indexSegment !== undefined) return null
+  const index = parseMediaIndex(sizeOrIndexSegment)
+  return index === null ? null : { size: MediaSizeEnum.DEFAULT, index }
 }
 
 /**
@@ -66,14 +68,16 @@ export const parseTypeFirstPattern = (
   third?: string,
   fourth?: string,
   fifth?: string,
-  entity?: string
+  entity?: string,
+  extra?: string
 ): ParsedMediaSegments | null => {
-  if (!isValidMediaType(third, entity ?? '')) {
+  if (extra !== undefined || !isValidMediaType(third, entity ?? '')) {
     return null
   }
 
-  const { size, index } = parseSizeAndIndex(fourth, fifth)
-  return { type: third as MediaType, size, index }
+  const sizeAndIndex = parseSizeAndIndex(fourth, fifth)
+  if (!sizeAndIndex) return null
+  return { type: third as MediaType, ...sizeAndIndex }
 }
 
 /**
@@ -92,8 +96,9 @@ export const parseSlugThenTypePattern = (
     return null
   }
 
-  const { size, index } = parseSizeAndIndex(fifth, sixth)
-  return { type: fourth as MediaType, size, index, slug: third }
+  const sizeAndIndex = parseSizeAndIndex(fifth, sixth)
+  if (!sizeAndIndex) return null
+  return { type: fourth as MediaType, ...sizeAndIndex, slug: third }
 }
 
 /**
@@ -104,9 +109,11 @@ export const parseSlugThenTypePattern = (
 export const parseRawEntityPattern = (
   third?: string,
   fourth?: string,
-  fifth?: string
+  fifth?: string,
+  entity = 'music',
+  extra?: string
 ): ParsedMediaSegments | null => {
-  if (!isValidMediaType(third, 'music')) {
+  if (extra !== undefined || !isValidMediaType(third, entity)) {
     return null
   }
 

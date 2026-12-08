@@ -163,6 +163,102 @@ describe('fetchMediaStream', () => {
     expect(chunks).toHaveLength(1)
   })
 
+  it.each(['bytes=abc', 'items=0-1', 'bytes=', 'bytes=9-1', 'bytes=0-1;x'])(
+    'rejects malformed Range %s with VALIDATION_ERROR without fetching',
+    async (range) => {
+      await expect(
+        fetchMediaStream('https://cdn.example/song.mp3', { range })
+      ).rejects.toMatchObject({ code: ErrorCodes.VALIDATION_ERROR })
+      expect(fetchMock).not.toHaveBeenCalled()
+    }
+  )
+
+  it.each(['bytes=0-99', 'bytes=100-', 'bytes=-500', 'bytes=0-9,20-29'])(
+    'forwards valid Range %s',
+    async (range) => {
+      fetchMock.mockResolvedValue({
+        ok: true,
+        status: 206,
+        url: 'https://cdn.example/song.mp3',
+        headers: new Headers({ 'content-type': 'audio/mpeg' }),
+        body: streamOf([1]),
+      })
+      await fetchMediaStream('https://cdn.example/song.mp3', { range })
+      expect(fetchMock.mock.calls[0][1].headers.Range).toBe(range)
+    }
+  )
+
+  it('propagates an upstream 416 as RANGE_NOT_SATISFIABLE', async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 416,
+      statusText: 'Range Not Satisfiable',
+      url: 'https://cdn.example/song.mp3',
+      headers: new Headers(),
+      body: null,
+    })
+
+    await expect(
+      fetchMediaStream('https://cdn.example/song.mp3', {
+        range: 'bytes=9999-',
+      })
+    ).rejects.toMatchObject({
+      code: ErrorCodes.RANGE_NOT_SATISFIABLE,
+    })
+    await expect(
+      fetchMediaStream('https://cdn.example/song.mp3', {
+        range: 'bytes=9999-',
+      })
+    ).rejects.toBeInstanceOf(DomainError)
+  })
+
+  it('applies the timeout only to the handshake, not the body stream', async () => {
+    vi.useFakeTimers()
+    try {
+      let capturedSignal: AbortSignal | undefined
+      fetchMock.mockImplementation(async (_url, init) => {
+        capturedSignal = init.signal
+        return {
+          ok: true,
+          status: 200,
+          url: 'https://cdn.example/song.mp3',
+          headers: new Headers({ 'content-type': 'audio/mpeg' }),
+          body: streamOf([1]),
+        }
+      })
+
+      await fetchMediaStream('https://cdn.example/song.mp3')
+      await vi.advanceTimersByTimeAsync(20_000)
+
+      expect(capturedSignal?.aborted).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('aborts when the upstream handshake exceeds 8s', async () => {
+    vi.useFakeTimers()
+    try {
+      fetchMock.mockImplementation(
+        (_url, init) =>
+          new Promise((_resolve, reject) => {
+            init.signal.addEventListener('abort', () =>
+              reject(new Error('aborted'))
+            )
+          })
+      )
+
+      const pending = fetchMediaStream('https://cdn.example/song.mp3')
+      const assertion = expect(pending).rejects.toMatchObject({
+        code: ErrorCodes.EXTERNAL_API_ERROR,
+      })
+      await vi.advanceTimersByTimeAsync(8_001)
+      await assertion
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('rejects unsafe URLs as DomainError without calling fetch', async () => {
     await expect(
       fetchMediaStream('https://127.0.0.1/song.mp3')

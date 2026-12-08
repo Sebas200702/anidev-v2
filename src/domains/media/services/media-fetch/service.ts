@@ -6,6 +6,7 @@
 import { ErrorCodes } from '@shared/errors/codes'
 import { DomainError, InfraError } from '@shared/errors/app-error'
 import { assertSafeExternalUrl } from '@shared/utils/safe-external-url'
+import { MEDIA_FETCH_HANDSHAKE_TIMEOUT_MS } from '@media/constants'
 import type {
   FetchMediaOptions,
   FetchedMediaAsset,
@@ -14,6 +15,63 @@ import type {
 
 /** Maximum proxied raw payload in bytes (25 MiB). */
 export const MAX_RAW_MEDIA_BYTES = 25 * 1024 * 1024
+
+const RANGE_SPEC = '(?:\\d+-\\d*|-\\d+)'
+
+/** Single or multi byte-range header (`bytes=0-99`, `bytes=-500`, `bytes=10-`). */
+const RANGE_HEADER_PATTERN = new RegExp(
+  `^bytes=${RANGE_SPEC}(?:,\\s*${RANGE_SPEC})*$`
+)
+
+/**
+ * Checks that a `Range` header is syntactically valid before forwarding it.
+ *
+ * @param range - Raw client `Range` header value
+ * @throws {DomainError} `VALIDATION_ERROR` (HTTP 400) for malformed or inverted ranges
+ * @internal
+ */
+export const assertValidRangeHeader = (range: string): void => {
+  const isInverted = range
+    .slice('bytes='.length)
+    .split(',')
+    .some((spec) => {
+      const [start, end] = spec.trim().split('-')
+      return Boolean(start) && Boolean(end) && Number(start) > Number(end)
+    })
+
+  if (!RANGE_HEADER_PATTERN.test(range) || isInverted) {
+    throw new DomainError(ErrorCodes.VALIDATION_ERROR, 'Invalid Range header', {
+      range,
+    })
+  }
+}
+
+/**
+ * Fetches with the timeout applied only to the response handshake.
+ *
+ * @remarks `AbortSignal.timeout` would also cut a long body stream. Here the
+ * timer is cleared once headers arrive, so slow-but-healthy streams finish.
+ * A caller-provided signal is used as-is.
+ * @internal
+ */
+const fetchWithHandshakeTimeout = async (
+  mediaUrl: string,
+  init: RequestInit,
+  signal?: AbortSignal
+): Promise<Response> => {
+  if (signal) return fetch(mediaUrl, { ...init, signal })
+
+  const controller = new AbortController()
+  const timer = setTimeout(
+    () => controller.abort(),
+    MEDIA_FETCH_HANDSHAKE_TIMEOUT_MS
+  )
+  try {
+    return await fetch(mediaUrl, { ...init, signal: controller.signal })
+  } finally {
+    clearTimeout(timer)
+  }
+}
 
 /**
  * Wraps an upstream byte stream with a budget guard.
@@ -152,18 +210,30 @@ export const fetchMediaStream = async (
   { signal, accept = '*/*', range }: FetchMediaOptions = {}
 ): Promise<FetchedMediaStream> => {
   assertSafeExternalUrl(mediaUrl)
+  if (range) assertValidRangeHeader(range)
   try {
-    const response = await fetch(mediaUrl, {
-      signal: signal ?? AbortSignal.timeout(8000),
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        Accept: accept,
-        'Accept-Encoding': 'gzip, deflate, br',
-        Referer: 'https://myanimelist.net/',
-        ...(range ? { Range: range } : {}),
+    const response = await fetchWithHandshakeTimeout(
+      mediaUrl,
+      {
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+          Accept: accept,
+          'Accept-Encoding': 'gzip, deflate, br',
+          Referer: 'https://myanimelist.net/',
+          ...(range ? { Range: range } : {}),
+        },
       },
-    })
+      signal
+    )
+
+    if (response.status === 416) {
+      throw new DomainError(
+        ErrorCodes.RANGE_NOT_SATISFIABLE,
+        'Requested range not satisfiable',
+        { url: mediaUrl, range }
+      )
+    }
 
     if (!response.ok) {
       throw new InfraError(

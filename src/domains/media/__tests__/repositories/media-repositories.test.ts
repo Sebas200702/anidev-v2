@@ -29,6 +29,7 @@ const { episodeMediaRepository } = await import(
   '@media/repositories/episode-media'
 )
 const { musicMediaRepository } = await import('@media/repositories/music-media')
+const { mangaMediaRepository } = await import('@media/repositories/manga-media')
 const { staffMediaRepository } = await import('@media/repositories/staff-media')
 
 beforeEach(() => {
@@ -125,6 +126,17 @@ describe('episodeMediaRepository', () => {
     ).toEqual([{ id: 3, mediaType: 'video', src: 'ep.mp4', size: null }])
   })
 
+  it('does not fall back to episode_source for non-video types', async () => {
+    select.mockReturnValueOnce(chainResolving([]))
+    expect(
+      await episodeMediaRepository.getMediaByEntityAndType({
+        mediaType: 'foo',
+        episodeId: 1,
+      })
+    ).toEqual([])
+    expect(select).toHaveBeenCalledTimes(1)
+  })
+
   it('wraps errors', async () => {
     select.mockImplementation(throwOnQuery)
     await expect(
@@ -176,6 +188,16 @@ describe('musicMediaRepository', () => {
     ])
   })
 
+  it('returns no assets (and no query) for unsupported music types', async () => {
+    expect(
+      await musicMediaRepository.getMediaByEntityAndType({
+        mediaType: 'foo',
+        musicId: 1,
+      })
+    ).toEqual([])
+    expect(select).not.toHaveBeenCalled()
+  })
+
   it('wraps errors', async () => {
     select.mockImplementation(throwOnQuery)
     await expect(
@@ -210,5 +232,17 @@ describe('staffMediaRepository', () => {
         staffId: 1,
       })
     ).rejects.toBeInstanceOf(InfraError)
+  })
+})
+
+describe('mangaMediaRepository', () => {
+  it('filters by media type in SQL instead of in memory', async () => {
+    select.mockReturnValue(chainResolving([{ id: 1, mediaType: 'cover' }]))
+    expect(
+      await mangaMediaRepository.getMediaByEntityAndType({
+        mangaId: 1,
+        mediaType: 'cover',
+      })
+    ).toEqual([{ id: 1, mediaType: 'cover' }])
   })
 })
