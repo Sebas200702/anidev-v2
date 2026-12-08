@@ -3,6 +3,55 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.24.0](https://github.com/Sebas200702/anidev-v2/compare/v0.23.0...v0.24.0) (2026-12-08)
+
+### Features
+
+- **anime:** add section icons and decorative illustrations to the detail page ([be3d0b3](https://github.com/Sebas200702/anidev-v2/commit/be3d0b3c2978496a9a835e8d35bf3055918b0e57))
+- **anime:** add Watch Now hero action and demote Add to list to secondary ([e59b1a8](https://github.com/Sebas200702/anidev-v2/commit/e59b1a8ae50cf7d975b1ac22340b337c51cfccb9))
+- **anime:** animate the synopsis Read more toggle ([99e37c2](https://github.com/Sebas200702/anidev-v2/commit/99e37c22b9e095e56f04c165bae4d389ddec04f6))
+- **anime:** cast cards with voice actors and dub-language picker ([#191](https://github.com/Sebas200702/anidev-v2/issues/191)) ([136ebfb](https://github.com/Sebas200702/anidev-v2/commit/136ebfb340bab5c37144529de9562465901d9032))
+- **anime:** draw japanese section names behind detail headings ([304f392](https://github.com/Sebas200702/anidev-v2/commit/304f392c919562cfed7f342b2c12b8072a423c1e))
+- **anime:** number detail section headings instead of icon tiles ([242c046](https://github.com/Sebas200702/anidev-v2/commit/242c0464904f548db266e753321bba7d20d81fe7))
+- **anime:** redesign cast cards as character posters with a pinned voice actor ([4118378](https://github.com/Sebas200702/anidev-v2/commit/41183780b7132030cec551701dc52c1f37ddb70f))
+- **anime:** show a star next to the hero score ([e3479b3](https://github.com/Sebas200702/anidev-v2/commit/e3479b35194d261f70bba8484a6ec96b402f2d08))
+- **anime:** show every media asset with type filters and paged reveal ([ba18a89](https://github.com/Sebas200702/anidev-v2/commit/ba18a896f064e2b69c8fbb8ff5af9ab527c71b63))
+- **anime:** show voice actor portraits and a dub-language picker in the cast ([cdf6d6f](https://github.com/Sebas200702/anidev-v2/commit/cdf6d6f078d0c4537dedb86c241f60b10bdf40a3))
+- **anime:** slide tab panels in from the direction of the selected tab ([4771907](https://github.com/Sebas200702/anidev-v2/commit/477190758a5accb4c05ac1a0fbde7eb108a9063a))
+- **anime:** slide the tab underline to the selected tab ([7e74631](https://github.com/Sebas200702/anidev-v2/commit/7e7463124f726567e55b9ad3aa58dd38d00b4c19))
+- **anime:** split detail page into lazy-loaded tabs ([05d5219](https://github.com/Sebas200702/anidev-v2/commit/05d52191fa61b9d5c0314aac07b1bb43818d6632))
+- **anime:** split the detail page into lazy-loaded tabs ([#188](https://github.com/Sebas200702/anidev-v2/issues/188)) ([4da595d](https://github.com/Sebas200702/anidev-v2/commit/4da595d3f3d0de8691da82b84e04f81a329ab413))
+- **anime:** stretch up to four related titles across the row ([06327d2](https://github.com/Sebas200702/anidev-v2/commit/06327d21aa6627298efa967c5decc4d6ca05b8af))
+- **anime:** tab motion, section headings and hero details ([#190](https://github.com/Sebas200702/anidev-v2/issues/190)) ([019d029](https://github.com/Sebas200702/anidev-v2/commit/019d029bd0aa8dc2bcdd806e37a9b29487d42629))
+- **anime:** Watch Now action, full media gallery with filters and tmdb source ([#189](https://github.com/Sebas200702/anidev-v2/issues/189)) ([2b3e282](https://github.com/Sebas200702/anidev-v2/commit/2b3e2824c358bd54c2f7253ee615d47f4ad25c0f))
+
+### Bug Fixes
+
+- **anime:** show media filter chips only in the full gallery ([e7bb026](https://github.com/Sebas200702/anidev-v2/commit/e7bb02663eb3ce3af0d9ba422483e1c6c7fa5c78))
+- **anime:** use the shared View all link in the media gallery ([7618af4](https://github.com/Sebas200702/anidev-v2/commit/7618af48f4ccc9af74a4c656fc48b74424cb0c0b))
+- **media:** accept tmdb as a media source ([e82ee99](https://github.com/Sebas200702/anidev-v2/commit/e82ee99ec8018f53ccfc32f491651f214972609d))
+- **user:** use a real plus icon on the Add to list button ([0a8f3b4](https://github.com/Sebas200702/anidev-v2/commit/0a8f3b4931ddb2de26454e18a5f79a990f78f959))
+
+### Tests
+
+- **e2e:** match the anime detail spec to the seeded characters and staff ([79b85a4](https://github.com/Sebas200702/anidev-v2/commit/79b85a478feb5d4711367bf462537fd438800fcd))
+- **shared:** cover the SSRF address guard and the image viewer view state ([ce200fe](https://github.com/Sebas200702/anidev-v2/commit/ce200fe92c29b0aacf7fbf42765d2a5590275c4a))
+- cover client scripts for the viewer, list, share, carousel, toolbar and showcase ([0f5ebfc](https://github.com/Sebas200702/anidev-v2/commit/0f5ebfcb03987854493e37ea7b09f73e8481a394))
+- **user:** keep the add-to-list script spec independent of the submit label markup ([327240f](https://github.com/Sebas200702/anidev-v2/commit/327240f5046c4f00a060a2a755e795af652ad11e))
+
+### Styles
+
+- **anime:** anchor the voice actor in a cast card footer ([1877235](https://github.com/Sebas200702/anidev-v2/commit/1877235515ddca12173ff61854b49849e6e705ed))
+- **anime:** brand role badge and a deeper fade on cast posters ([ab47c4e](https://github.com/Sebas200702/anidev-v2/commit/ab47c4e2e160244e72e2bcd095ff6e968cc4af27))
+- **anime:** larger staff portraits with a brand border ([2d8148d](https://github.com/Sebas200702/anidev-v2/commit/2d8148daf09c7d56633f187b054927f91b4d06d0))
+- **anime:** shrink the japanese heading backdrop ([ee02cef](https://github.com/Sebas200702/anidev-v2/commit/ee02cefdc8daa1c1979cba8eed9e61acaf1856aa))
+
+### Documentation
+
+- **anime:** log detail tabs and gallery feature ([12ddbea](https://github.com/Sebas200702/anidev-v2/commit/12ddbeafa02742a4f6a676e1064ddc720b49df97))
+- **anime:** log hero logo revert ([8b48617](https://github.com/Sebas200702/anidev-v2/commit/8b4861707ae931820a9e8553294117ce16145a50))
+- **anime:** record media gallery commit ([a84d9bb](https://github.com/Sebas200702/anidev-v2/commit/a84d9bb35b119cdb3be8e202bf19141fe51dcaa6))
+
 ## [0.23.0](https://github.com/Sebas200702/anidev-v2/compare/v0.22.0...v0.23.0) (2026-12-08)
 
 ### Features
