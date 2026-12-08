@@ -6,6 +6,7 @@
  * Shared constant values for anime catalog search. Defined here (not inline in
  * logic files) and imported where used.
  */
+import { INT32_MAX } from '@shared/schemas/constants'
 
 /**
  * MAL age ratings excluded by the `safe` parental variant.
@@ -31,6 +32,13 @@ export const PRODUCER_IDS_PATTERN = /^[1-9]\d{0,9}(,[1-9]\d{0,9})*$/
 
 /** Years past the current one still accepted by the `year` filter (announced seasons). */
 export const MAX_UPCOMING_YEARS = 5
+
+/** Largest producer id the `integer` column accepts. */
+export const PRODUCER_ID_MAX = INT32_MAX
+
+/** True when every id in a comma list (`14,43`) fits the int32 cap. */
+export const isProducerIdsInRange = (value: string): boolean =>
+  value.split(',').every((id) => Number(id) <= PRODUCER_ID_MAX)
 
 /** Whitelisted sort fields for the anime list/search query. */
 export const animeSortFields = ['score', 'year', 'title', 'relevance'] as const

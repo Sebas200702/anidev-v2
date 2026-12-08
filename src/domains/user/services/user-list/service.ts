@@ -23,6 +23,9 @@ export const userListService = {
 
   async remove(userId: string, animeId: number) {
     const snapshot = await userListRepository.deleteUserList(userId, animeId)
-    return snapshot ? mapUserListEntry(snapshot) : null
+    return {
+      removed: snapshot !== null,
+      entry: snapshot ? mapUserListEntry(snapshot) : null,
+    }
   },
 }

@@ -3,6 +3,67 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.20.6](https://github.com/Sebas200702/anidev-v2/compare/v0.20.5...v0.20.6) (2026-12-08)
+
+### Bug Fixes
+
+- **catalogs:** harden manga, music and sitemap queries ([ddf0a7e](https://github.com/Sebas200702/anidev-v2/commit/ddf0a7ee1c493c9ac8cfcfce0380ccc764880607))
+- **infra:** harden docker, CI gating and prod-clone script ([9833412](https://github.com/Sebas200702/anidev-v2/commit/983341256079a3d15b5838b7a0f9b6c08bc353a3))
+
+### Continuous Integration
+
+- **deploy:** stop checking out the workflow_run ref ([9ebd173](https://github.com/Sebas200702/anidev-v2/commit/9ebd173c98c9df32a186c41bfc79348bede9ee6a))
+
+## [0.20.5](https://github.com/Sebas200702/anidev-v2/compare/v0.20.4...v0.20.5) (2026-12-08)
+
+### Bug Fixes
+
+- **user:** harden user lists and watch-progress writes ([a388971](https://github.com/Sebas200702/anidev-v2/commit/a3889717ccfb05fc1be4c3b00d71dc130f8bd10b)), closes [#152](https://github.com/Sebas200702/anidev-v2/issues/152) [#166](https://github.com/Sebas200702/anidev-v2/issues/166)
+
+## [0.20.4](https://github.com/Sebas200702/anidev-v2/compare/v0.20.3...v0.20.4) (2026-12-08)
+
+### Bug Fixes
+
+- **media:** stop SSRF via redirects/IPv6/DNS, bound fetch size, drop inline SVG ([1cedeaa](https://github.com/Sebas200702/anidev-v2/commit/1cedeaa41877e3f8630760cf1f147cd8d34d7db2)), closes [#161](https://github.com/Sebas200702/anidev-v2/issues/161)
+- **middleware:** harden rate-limit, CSP, readiness and OAuth link CSRF ([83158e5](https://github.com/Sebas200702/anidev-v2/commit/83158e5da74ca9578e4a353bb585e0a9298233ba)), closes [#154](https://github.com/Sebas200702/anidev-v2/issues/154) [#162](https://github.com/Sebas200702/anidev-v2/issues/162)
+- **observability:** scrub PII in Sentry and logs, stop health Sentry spam ([c225487](https://github.com/Sebas200702/anidev-v2/commit/c22548718712c58c6de33acbbd219ee244ff529b)), closes [#163](https://github.com/Sebas200702/anidev-v2/issues/163)
+- **showcase:** block javascript: URIs, CSS injection and malformed JSON controls ([87436f7](https://github.com/Sebas200702/anidev-v2/commit/87436f70d435f7dbf28f0c785083cf177951355d)), closes [#160](https://github.com/Sebas200702/anidev-v2/issues/160)
+
+## [0.20.3](https://github.com/Sebas200702/anidev-v2/compare/v0.20.2...v0.20.3) (2026-12-08)
+
+### Bug Fixes
+
+- **cache:** resilient redis, db timeouts, atomic LRU disk store ([8367e8c](https://github.com/Sebas200702/anidev-v2/commit/8367e8cf347badd1cc61b282c214e42cda22d98f))
+- **user:** accept one-word names, private owner cache, resendable avatar ([ecb12dc](https://github.com/Sebas200702/anidev-v2/commit/ecb12dc6ab5c44f70f5c094e4a6b3cf313a1a10b))
+
+### Code Refactoring
+
+- **media:** parallelize stat and unlink in disk-store eviction ([c7240a8](https://github.com/Sebas200702/anidev-v2/commit/c7240a84faf2b86ebd2513b2211b220f455730c3))
+
+## [0.20.2](https://github.com/Sebas200702/anidev-v2/compare/v0.20.1...v0.20.2) (2026-12-08)
+
+### Bug Fixes
+
+- **http:** keep repeated query keys and reject malformed JSON bodies ([f9da3b3](https://github.com/Sebas200702/anidev-v2/commit/f9da3b30b07e4d2d45ee67a0b25a7d08ef38fd74))
+- **validation:** coerce query params safely and cap ids at int32 ([70e0ecc](https://github.com/Sebas200702/anidev-v2/commit/70e0ecc37f6e006c5c2a7285129ed071e205049f))
+
+## [0.20.1](https://github.com/Sebas200702/anidev-v2/compare/v0.20.0...v0.20.1) (2026-12-08)
+
+### Bug Fixes
+
+- **auth:** map Better Auth codes before status and surface OAuth/auth errors ([92c33d3](https://github.com/Sebas200702/anidev-v2/commit/92c33d3dce6e5d37f3eb10fd1d8ebdce62ef7668))
+- **auth:** stop leaking session token and cache GET /api/auth/session ([9239f65](https://github.com/Sebas200702/anidev-v2/commit/9239f65cea3015fc0c64ab5fa059df645ce7fab9))
+
+### Styles
+
+- **changelog:** format v0.20.0 release notes for Biome 2.6 ([e7e8088](https://github.com/Sebas200702/anidev-v2/commit/e7e8088d0be9ed22e2f00707b70d0f792000a42e))
+
+### Continuous Integration
+
+- **release:** format CHANGELOG.md with Biome before the release commit ([8517077](https://github.com/Sebas200702/anidev-v2/commit/8517077bf4666e06bf4f19161e4e28377f0506af))
+- re-run checks after merging master ([dcfe762](https://github.com/Sebas200702/anidev-v2/commit/dcfe762b94349332d3d2a32a9b17adeb2a840bd2))
+- **release:** run the lockfile's Biome binary instead of bunx ([1ec4d64](https://github.com/Sebas200702/anidev-v2/commit/1ec4d643459ad0add24d572cac214342af9d03f0))
+
 ## [0.20.0](https://github.com/Sebas200702/anidev-v2/compare/v0.19.2...v0.20.0) (2026-11-22)
 
 ### Features

@@ -8,6 +8,7 @@ import {
   watchProgressResponseSchema,
   watchProgressMutationResponseSchema,
 } from '@user/schemas'
+import type { WatchProgressEntry } from '@user/schemas/watch-progress-schema'
 import { watchProgressService } from '@user/services'
 
 export const GET: APIRoute = withZodValidation(getWatchProgressRequestSchema)(
@@ -34,12 +35,13 @@ export const GET: APIRoute = withZodValidation(getWatchProgressRequestSchema)(
   )
 )
 
+/** `PUT` is the canonical verb; `POST` serves `navigator.sendBeacon`. */
 export const PUT: APIRoute = withZodValidation(putWatchProgressRequestSchema)(
   withErrorHandling(
     async ({
       locals,
       validated,
-    }: APIContext & { validated: { body: any } }) => {
+    }: APIContext & { validated: { body: WatchProgressEntry } }) => {
       const userId = requireAuthSession(locals)
       const entry = await watchProgressService.upsert(userId, validated.body)
       return {
@@ -52,3 +54,5 @@ export const PUT: APIRoute = withZodValidation(putWatchProgressRequestSchema)(
     { responseSchema: watchProgressMutationResponseSchema }
   )
 )
+
+export const POST: APIRoute = PUT

@@ -9,9 +9,11 @@ import {
   ANIME_PRODUCER_ROLES,
   animeSortFields,
   MAX_UPCOMING_YEARS,
+  isProducerIdsInRange,
   PRODUCER_IDS_PATTERN,
 } from '@anime/constants'
 import { z } from 'zod'
+import { queryNumber } from '@shared/schemas/query-schema'
 
 /**
  * **Request query schema** — raw query parameters for anime list requests.
@@ -34,6 +36,9 @@ import { z } from 'zod'
  */
 const scoreBoundSchema = z.coerce.number().min(0).max(10)
 
+/** Facet value: one string, a comma list, or a repeated query key. */
+const facetParamSchema = z.union([z.string(), z.array(z.string())])
+
 /** Whitelisted sort field union derived from {@link animeSortFields}. */
 export type AnimeSortField = (typeof animeSortFields)[number]
 
@@ -45,23 +50,29 @@ export type AnimeSortField = (typeof animeSortFields)[number]
 export type ParentalVariant = 'safe' | 'full'
 
 export const animeFiltersParamsSchema = z.object({
-  page: z.coerce.number().int().min(1).max(10_000).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(10),
-  genre: z.string().optional(),
-  status: z.string().optional(),
-  rating: z.string().optional(),
-  year: z.coerce
-    .number()
-    .int()
-    .min(1900)
-    .max(new Date().getFullYear() + MAX_UPCOMING_YEARS)
-    .optional(),
-  type: z.string().optional(),
+  page: queryNumber(z.coerce.number().int().min(1).max(10_000).default(1)),
+  limit: queryNumber(z.coerce.number().int().min(1).max(100).default(10)),
+  genre: facetParamSchema.optional(),
+  status: facetParamSchema.optional(),
+  rating: facetParamSchema.optional(),
+  year: queryNumber(
+    z.coerce
+      .number()
+      .int()
+      .min(1900)
+      .max(new Date().getFullYear() + MAX_UPCOMING_YEARS)
+      .optional()
+  ),
+  type: facetParamSchema.optional(),
   query: z.string().optional(),
   season: z.string().optional(),
-  scoreMin: scoreBoundSchema.optional(),
-  scoreMax: scoreBoundSchema.optional(),
-  producer: z.string().regex(PRODUCER_IDS_PATTERN).optional(),
+  scoreMin: queryNumber(scoreBoundSchema.optional()),
+  scoreMax: queryNumber(scoreBoundSchema.optional()),
+  producer: z
+    .string()
+    .regex(PRODUCER_IDS_PATTERN)
+    .refine(isProducerIdsInRange, 'producer id exceeds the int32 range')
+    .optional(),
   producerRole: z.enum(ANIME_PRODUCER_ROLES).optional(),
   sort: z.enum(animeSortFields).optional(),
   order: z.enum(['asc', 'desc']).optional(),

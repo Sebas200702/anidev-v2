@@ -20,6 +20,9 @@
  * throttling from PostgreSQL; lowering reduces parallelism.
  * @property connectionTimeout - Milliseconds to wait before failing a connect
  * or handshake attempt (default `5000`). Does not cap individual query duration.
+ * @property statementTimeout - Milliseconds PostgreSQL lets one statement run
+ * before cancelling it (default `10000`), so a stuck query cannot pin a pooled
+ * connection forever.
  * @property chunkSize - Maximum rows per batched insert/update statement
  * (default `500`). Larger chunks reduce round trips but may hit statement size limits.
  *
@@ -36,5 +39,6 @@
 export const dbConfig = {
   maxConnections: 10,
   connectionTimeout: 5000,
+  statementTimeout: 10_000,
   chunkSize: 500,
 }

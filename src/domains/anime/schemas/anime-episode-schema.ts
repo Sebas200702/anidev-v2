@@ -16,8 +16,10 @@ import {
 } from '@anime/constants'
 import { mediaUrlSchema } from '@media/schemas'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
+import { INT32_MAX, INT32_MIN } from '@shared/schemas/constants'
+import { int32IdSchema, queryNumber } from '@shared/schemas/query-schema'
 
-const malIdSchema = z.coerce.number().int().positive()
+const malIdSchema = int32IdSchema
 
 /**
  * Validates one episode in a list page.
@@ -53,13 +55,17 @@ export const getAnimeEpisodesSchema = z.object({
   params: z.object({ malId: malIdSchema }),
   query: z
     .object({
-      page: z.coerce.number().int().min(1).max(EPISODE_MAX_PAGE).default(1),
-      limit: z.coerce
-        .number()
-        .int()
-        .min(1)
-        .max(EPISODE_PAGE_MAX_LIMIT)
-        .default(EPISODE_PAGE_DEFAULT_LIMIT),
+      page: queryNumber(
+        z.coerce.number().int().min(1).max(EPISODE_MAX_PAGE).default(1)
+      ),
+      limit: queryNumber(
+        z.coerce
+          .number()
+          .int()
+          .min(1)
+          .max(EPISODE_PAGE_MAX_LIMIT)
+          .default(EPISODE_PAGE_DEFAULT_LIMIT)
+      ),
     })
     .optional()
     .default({ page: 1, limit: EPISODE_PAGE_DEFAULT_LIMIT }),
@@ -73,7 +79,7 @@ export const getAnimeEpisodeSchema = z.object({
   params: z.object({
     malId: malIdSchema,
     // Source data holds sentinel numbers (e.g. -1); every stored row stays addressable.
-    number: z.coerce.number().int(),
+    number: z.coerce.number().int().min(INT32_MIN).max(INT32_MAX),
   }),
   query: z.object({}).optional().default({}),
   body: z.unknown().optional(),

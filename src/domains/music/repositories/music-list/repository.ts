@@ -10,10 +10,11 @@ import { safeAnimeIdsByTitle } from '@anime/repositories/anime-title-match'
 import { safeMusicFilter } from '@music/repositories/safe-music'
 import { musicArtist } from '@db/schemas/music-relations'
 import { dbError } from '@shared/errors/db-errors'
+import { escapeLikePattern } from '@utils/string/escape-like-pattern'
 import { normalizeString } from '@utils/string/normalize-string-util'
 import type { MusicDB, MusicListFilters } from '@music/types'
 import type { MusicListFilterParams } from './types'
-import { and, count, eq, inArray, sql, type SQL } from 'drizzle-orm'
+import { and, asc, count, eq, inArray, sql, type SQL } from 'drizzle-orm'
 
 /**
  * Builds SQL filter clauses for music list queries.
@@ -25,7 +26,7 @@ import { and, count, eq, inArray, sql, type SQL } from 'drizzle-orm'
  * | Filter | Column | Behavior |
  * |--------|--------|----------|
  * | `type` | `music.type` | equality (`OP`, `ED`, `UNK`) |
- * | `query` | `music.title` | normalized `LIKE` (spaces stripped, lowercased) |
+ * | `query` | `music.title` | normalized `LIKE` (spaces stripped, lowercased, wildcards escaped); a term with nothing searchable left matches nothing |
  * | `artistIds` | `music_artist.artist_id` | `IN` subquery; `[]` matches nothing |
  * | parental floor | `anime_music` → `anime.rating` | always on: excludes themes whose anime are all adult |
  *
@@ -66,14 +67,21 @@ export const buildMusicListFilters = ({
       toLowerCase: true,
     })
 
-    const queryPattern = `%${normalizedQuery}%`
+    // Nothing searchable is left (e.g. `!!!`): match nothing instead of the
+    // `%%` pattern that would match every row.
+    if (!normalizedQuery) {
+      filters.push(sql`false`)
+      return filters
+    }
+
+    const queryPattern = `%${escapeLikePattern(normalizedQuery)}%`
     const normalizedTitle = sql`REPLACE(LOWER(COALESCE(${music.title}, '')), ' ', '')`
 
     // A theme also matches by the title of any (non-adult) anime it belongs to.
     const themesOfMatchingAnime = db
       .select({ id: animeMusic.musicId })
       .from(animeMusic)
-      .where(sql`${animeMusic.animeId} IN ${safeAnimeIdsByTitle(query)}`)
+      .where(sql`${animeMusic.animeId} IN ${safeAnimeIdsByTitle(query.trim())}`)
 
     filters.push(
       sql`(${normalizedTitle} LIKE ${queryPattern} OR ${inArray(music.id, themesOfMatchingAnime)})`
@@ -122,6 +130,8 @@ export const musicListRepository = {
         .select()
         .from(music)
         .where(whereConditions.length > 0 ? and(...whereConditions) : undefined)
+        // Unique key: LIMIT/OFFSET pages must not shuffle between requests.
+        .orderBy(asc(music.id))
         .limit(limit)
         .offset((page - 1) * limit)
     } catch (error) {

@@ -9,8 +9,11 @@ vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
 
-const { select } = vi.hoisted(() => ({ select: vi.fn() }))
-vi.mock('@db/client', () => ({ db: { select } }))
+const { select, selectDistinct } = vi.hoisted(() => ({
+  select: vi.fn(),
+  selectDistinct: vi.fn(),
+}))
+vi.mock('@db/client', () => ({ db: { select, selectDistinct } }))
 
 const { sitemapRepository } = await import('@seo/repositories/sitemap')
 
@@ -36,13 +39,16 @@ describe('sitemapRepository', () => {
     ])
   })
 
-  it('maps genre rows to names', async () => {
-    select.mockReturnValue(chainResolving([{ name: 'Action' }]))
+  it('maps genre rows to names with a DISTINCT select', async () => {
+    selectDistinct.mockReturnValue(chainResolving([{ name: 'Action' }]))
     expect(await sitemapRepository.getGenreNames()).toEqual(['Action'])
+    expect(selectDistinct).toHaveBeenCalledTimes(1)
+    expect(select).not.toHaveBeenCalled()
   })
 
   it('wraps database errors', async () => {
     select.mockImplementation(throwOnQuery)
+    selectDistinct.mockImplementation(throwOnQuery)
     await expect(sitemapRepository.countAnime()).rejects.toBeInstanceOf(
       InfraError
     )

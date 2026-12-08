@@ -7,7 +7,7 @@
  *
  * **Authentication:** Session optional — resolves the active session from cookies when
  * present. Not listed in {@link publicRoutes}; unauthenticated callers receive
- * `{ user: null, session: null }` rather than a 401.
+ * `data: null` (status `200`) rather than a 401.
  *
  * Returns the current Better Auth session and user object for client-side auth state.
  *
@@ -19,8 +19,11 @@
 import type { APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { sessionService } from '@auth/services'
+import { toPublicSession } from '@auth/utils/public-session'
 import { userRepository } from '@user/repositories/user'
 import { resolveProfileStatus } from '@user/utils/profile-status'
+
+const PRIVATE_NO_STORE = 'private, no-store'
 
 /**
  * Returns the active session and user from request cookies or headers.
@@ -35,16 +38,22 @@ import { resolveProfileStatus } from '@user/utils/profile-status'
  * ```typescript
  * {
  *   data: {
- *     user: { id: string; email: string; name: string } | null
- *     session: { id: string; userId: string; expiresAt: Date } | null
- *   }
+ *     user: { id: string; email: string; name: string; ... }
+ *     session: { id: string; userId: string; expiresAt: string;
+ *                createdAt: string; updatedAt: string }
+ *     profileStatus: 'missing' | 'incomplete' | 'complete'
+ *   } | null
  *   status: 200
  *   meta: {}
  * }
  * ```
  *
- * When no session cookies are present or the user is unauthenticated, both `user` and
- * `session` are `null` with status `200`.
+ * `session.token`, `session.ipAddress` and `session.userAgent` are never exposed (see
+ * {@link toPublicSession}). When no session cookies are present or the user is
+ * unauthenticated, `data` is `null` with status `200`.
+ *
+ * **Headers**: always `Cache-Control: private, no-store`; Better Auth's refresh
+ * `Set-Cookie` headers are forwarded when present.
  *
  * **Error responses** (JSON envelope: `{ data: null, status, error, meta }`)
  *
@@ -66,18 +75,32 @@ import { resolveProfileStatus } from '@user/utils/profile-status'
  * ```typescript
  * const res = await fetch('/api/auth/session', { credentials: 'include' })
  * const { data } = await res.json()
- * // data.user: User | null, data.session: Session | null
+ * // data: null when signed out; otherwise data.user / data.session
  * // data.profileStatus: 'missing' | 'incomplete' | 'complete' (onboarding)
  * ```
  */
 export const GET: APIRoute = withErrorHandling(async ({ request }) => {
-  const session = await sessionService.getSession(request.headers)
-  if (!session) return { data: null, status: 200, meta: {} }
+  const { data: session, headers } = await sessionService.getSession(
+    request.headers
+  )
+  // Forward Better Auth's refresh `Set-Cookie` and forbid shared caches: the
+  // body is per-user.
+  const responseHeaders = new Headers(headers)
+  responseHeaders.set('Cache-Control', PRIVATE_NO_STORE)
+
+  if (!session) {
+    return { data: null, status: 200, meta: {}, headers: responseHeaders }
+  }
 
   const profile = await userRepository.getUserProfileById(session.user.id)
   return {
-    data: { ...session, profileStatus: resolveProfileStatus(profile) },
+    data: {
+      ...session,
+      session: session.session ? toPublicSession(session.session) : null,
+      profileStatus: resolveProfileStatus(profile),
+    },
     status: 200,
     meta: {},
+    headers: responseHeaders,
   }
 })

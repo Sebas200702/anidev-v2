@@ -19,6 +19,7 @@
 
 import { ErrorCodes } from '@shared/errors/codes'
 import { DomainError } from '@shared/errors/app-error'
+import { INT32_MAX } from '@shared/schemas/constants'
 import type { SemanticMediaPath } from '@media/types/media-types'
 import {
   RAW_ENTITIES,
@@ -65,7 +66,7 @@ export const parseMediaPath = (rawPath: string): SemanticMediaPath | null => {
 
   const [entity, idSegment, third, fourth, fifth, sixth] = segments
   const id = Number(idSegment)
-  if (!Number.isInteger(id) || id <= 0) {
+  if (!Number.isInteger(id) || id <= 0 || id > INT32_MAX) {
     return null
   }
 

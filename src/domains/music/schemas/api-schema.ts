@@ -3,6 +3,7 @@
  * @remarks Zod schemas for music API route validation and standardized response envelopes.
  */
 import { z } from 'zod'
+import { INT32_MAX } from '@shared/schemas/constants'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 import { musicDetailsSchema } from '@music/schemas/music-details-schema'
 
@@ -23,7 +24,13 @@ export const getMusicSchema = z.object({
   params: z.object({
     // Keep the raw string (the route calls `Number(id)`), but reject non-numeric ids
     // so they fail as a 400 instead of reaching the repository as `NaN` (a 500 from Postgres).
-    id: z.string().regex(/^\d+$/, 'id must be a positive integer'),
+    id: z
+      .string()
+      .regex(/^\d+$/, 'id must be a positive integer')
+      .refine(
+        (value) => Number(value) >= 1 && Number(value) <= INT32_MAX,
+        `id must be between 1 and ${INT32_MAX}`
+      ),
   }),
 })
 
