@@ -27,26 +27,13 @@ Object.assign(process.env, loadedEnv)
 // either Node or Bun; this is the single self-host runtime for dev, CI, Docker.
 const adapter = node({ mode: 'standalone' })
 
-/** @type {import('astro').AstroIntegration} */
-const sessionMiddlewareIntegration = {
-  name: 'session-middleware',
-  hooks: {
-    'astro:config:setup': ({ addMiddleware }) => {
-      addMiddleware({
-        entrypoint: new URL(
-          './src/middleware/auth-middleware.ts',
-          import.meta.url
-        ),
-        order: 'pre',
-      })
-    },
-  },
-}
+// Session middleware loads by convention from src/middleware/index.ts;
+// registering it again through addMiddleware ran it twice per request and
+// halved every rate-limit bucket.
 
 // https://astro.build/config
 export default defineConfig({
   integrations: [
-    sessionMiddlewareIntegration,
     react(),
     // Sentry/Rustrak: discovers sentry.server.config.ts and sentry.client.config.ts
     // at the project root. The server config is injected at SSR startup (init

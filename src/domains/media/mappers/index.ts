@@ -16,3 +16,4 @@ export {
   mapIndexedMediaAsset,
 } from './media-assets'
 export { buildMediaUrl } from './media-url'
+export { toRawMediaResponse } from './raw-media-response'

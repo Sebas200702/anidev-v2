@@ -10,13 +10,15 @@
  * Resolves semantic media paths (entity type, ID, size), fetches the upstream asset,
  * optionally resizes/recompresses it, and returns raw image bytes. Validation failures
  * and service errors are returned as JSON envelopes consistent with other API routes.
+ * Cache misses, streamed media and `400`s spend the strict miss budget
+ * ({@link chargeMediaMiss}); cache hits only count toward the middleware ceiling.
  *
  * @see {@link mediaRequestSchema} — request validation schema
  * @see {@link mediaService.optimizeMedia} — fetch and optimization pipeline
  * @see {@link mapErrorToHttp} — error-to-HTTP mapping
  */
 
-import { DomainError } from '@shared/errors/app-error'
+import { DomainError, RateLimitedError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import { withZodValidation } from '@http/with-validation'
 import { createErrorResponse } from '@shared/http/create-api-response-util'
@@ -28,6 +30,13 @@ import {
   PLACEHOLDER_CACHE_CONTROL,
 } from '@media/constants'
 import { isStreamedMedia } from '@media/utils/image/media-path-guards'
+import { toRawMediaResponse } from '@media/mappers/raw-media-response'
+import {
+  chargeMediaMiss,
+  createRateLimitedResponse,
+  getClientIp,
+  withMediaMissBudget,
+} from '@middleware/rate-limit'
 import type { APIRoute } from 'astro'
 
 /**
@@ -56,6 +65,7 @@ import type { APIRoute } from 'astro'
  * | 400 | `INVALID_IMAGE_PATH` | Semantic path cannot be parsed or is invalid |
  * | 400 | `VALIDATION_ERROR` | Malformed `Range` header on a streamed asset |
  * | 416 | `RANGE_NOT_SATISFIABLE` | Upstream rejected the requested byte range |
+ * | 429 | `RATE_LIMITED` | Miss budget (`rl:media:<ip>`) exhausted; has `Retry-After` |
  * | 500 | `EXTERNAL_API_ERROR` | Upstream media fetch failed |
  * | 500 | `DB_ERROR` | Database lookup for media metadata failed |
  * | 500 | `CACHE_ERROR` | Cache read/write failure |
@@ -78,8 +88,9 @@ import type { APIRoute } from 'astro'
  * }
  * ```
  */
-export const GET: APIRoute = withZodValidation(mediaRequestSchema)(
-  async ({ request, validated }) => {
+export const GET: APIRoute = withMediaMissBudget(
+  withZodValidation(mediaRequestSchema)(async ({ request, validated }) => {
+    const chargeMiss = () => chargeMediaMiss(getClientIp(request))
     try {
       const parsed = mediaService.parsePath(validated.params.path)
 
@@ -92,38 +103,22 @@ export const GET: APIRoute = withZodValidation(mediaRequestSchema)(
       }
 
       if (isStreamedMedia(parsed.entityType, parsed.mediaType)) {
+        await chargeMiss()
         const rawMedia = await mediaService.fetchRawMedia(parsed, {
           version: validated.query.version,
           resolution: validated.query.resolution,
           range: request.headers.get('range') ?? undefined,
         })
 
-        return new Response(rawMedia.stream, {
-          status: rawMedia.status === 206 ? 206 : 200,
-          headers: {
-            'Content-Type': rawMedia.mimeType,
-            'Cache-Control': 'public, max-age=86400',
-            'X-Content-Type-Options': 'nosniff',
-            'Content-Disposition': 'inline',
-            'Accept-Ranges': 'bytes',
-            ...(rawMedia.contentRange
-              ? { 'Content-Range': rawMedia.contentRange }
-              : {}),
-            ...(rawMedia.contentLength
-              ? { 'Content-Length': rawMedia.contentLength }
-              : {}),
-          },
-        })
+        return toRawMediaResponse(rawMedia)
       }
 
-      const width = validated.query.w
-      const quality = validated.query.q
-      const source = validated.query.source
-      const optimizedImage = await mediaService.optimizeMedia(parsed, {
-        width,
-        quality,
-        source,
-      })
+      const { w: width, q: quality, source } = validated.query
+      const optimizedImage = await mediaService.optimizeMedia(
+        parsed,
+        { width, quality, source },
+        { onCacheMiss: chargeMiss }
+      )
 
       return new Response(new Uint8Array(optimizedImage.buffer), {
         headers: {
@@ -135,8 +130,11 @@ export const GET: APIRoute = withZodValidation(mediaRequestSchema)(
         },
       })
     } catch (error) {
+      if (error instanceof RateLimitedError) {
+        return createRateLimitedResponse(error.retryAfterSeconds)
+      }
       const { payload, headers } = createErrorResponse(error)
       return jsonResponse(payload, headers, payload.status)
     }
-  }
+  })
 )

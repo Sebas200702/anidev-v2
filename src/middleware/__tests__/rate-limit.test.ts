@@ -12,8 +12,12 @@ vi.mock('@config/env', () => ({
 const { evalMock } = vi.hoisted(() => ({ evalMock: vi.fn() }))
 vi.mock('@lib/cache/client', () => ({ redis: { eval: evalMock } }))
 
-const { enforceRateLimit, MEDIA_RATE_LIMIT, getClientIp, resolveRateLimit } =
-  await import('@middleware/rate-limit')
+const {
+  enforceRateLimit,
+  MEDIA_CACHE_HIT_RATE_LIMIT,
+  getClientIp,
+  resolveRateLimit,
+} = await import('@middleware/rate-limit')
 
 const requestWithHeaders = (headers: Record<string, string>): Request =>
   new Request('https://anidev.app/media/x', { headers })
@@ -64,13 +68,31 @@ describe('resolveRateLimit', () => {
     expect(resolveRateLimit('/api/health/readiness', '1.2.3.4')).toBeNull()
   })
 
-  it('resolves api, media, and auth limits', () => {
-    expect(resolveRateLimit('/api/anime', '1.2.3.4')?.limit).toBe(60)
-    expect(resolveRateLimit('/media/x', '1.2.3.4')?.limit).toBe(
-      MEDIA_RATE_LIMIT
-    )
-    expect(MEDIA_RATE_LIMIT).toBe(300)
-    expect(resolveRateLimit('/api/auth/login', '1.2.3.4')?.limit).toBe(10)
+  it('gives /media only the high request ceiling, never the miss budget', () => {
+    expect(resolveRateLimit('/media/x', '1.2.3.4')).toEqual({
+      keys: ['rl:media-hit:1.2.3.4'],
+      limit: MEDIA_CACHE_HIT_RATE_LIMIT,
+    })
+    expect(MEDIA_CACHE_HIT_RATE_LIMIT).toBe(3000)
+  })
+
+  it('keeps the general, auth and upload buckets unchanged', () => {
+    expect(resolveRateLimit('/api/anime', '1.2.3.4')).toEqual({
+      keys: ['rl:gen:1.2.3.4'],
+      limit: 60,
+    })
+    expect(resolveRateLimit('/api/auth/login', '1.2.3.4')).toEqual({
+      keys: ['rl:auth:ip:1.2.3.4'],
+      limit: 10,
+    })
+    expect(resolveRateLimit('/api/auth/register', '1.2.3.4')).toEqual({
+      keys: ['rl:auth:ip:1.2.3.4'],
+      limit: 10,
+    })
+    expect(resolveRateLimit('/api/user/u1/avatar', '1.2.3.4', 'PUT')).toEqual({
+      keys: ['rl:upload:1.2.3.4'],
+      limit: 10,
+    })
   })
 })
 
