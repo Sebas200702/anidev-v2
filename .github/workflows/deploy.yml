@@ -45,7 +45,11 @@ env:
 
 jobs:
   build-and-push:
-    if: github.event.workflow_run.conclusion == 'success'
+    # Only green CI runs of a push to this repository's master (never a fork).
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     concurrency:
       group: build-master
@@ -57,8 +61,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ env.BUILD_SHA }}
           persist-credentials: false
+
+      - name: Require the checked-out commit to be the CI-validated one
+        # No explicit `ref:` is checked out from the triggering run (it is
+        # data from another workflow); instead the default-branch checkout must
+        # match the commit CI validated. A newer master commit has its own run.
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$BUILD_SHA" ]; then
+            echo "::error::master moved past the CI-validated commit $BUILD_SHA; the newer commit deploys from its own CI run"
+            exit 1
+          fi
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
@@ -97,9 +110,18 @@ jobs:
           # repository is public (fetch works anonymously) and the deploy key
           # is loaded only in the final push step, out of reach of the
           # third-party action below.
-          ref: ${{ env.BUILD_SHA }}
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Require the checked-out commit to be the CI-validated one
+        # No explicit `ref:` is checked out from the triggering run (it is
+        # data from another workflow); instead the default-branch checkout must
+        # match the commit CI validated. A newer master commit has its own run.
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$BUILD_SHA" ]; then
+            echo "::error::master moved past the CI-validated commit $BUILD_SHA; the newer commit deploys from its own CI run"
+            exit 1
+          fi
 
       - name: Compute next version from Conventional Commits
         id: version
