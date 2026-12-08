@@ -42,11 +42,17 @@ const voices = languages.map((language) => {
     <CastPortrait imageUrl={imageUrl} width={240} height={320} />
     <div
       aria-hidden="true"
-      class="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-black/90 to-transparent"
+      class="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-black via-black/75 via-35% to-transparent"
     >
     </div>
-    <div class="absolute right-16 bottom-3 left-3 flex flex-col gap-1">
-      {role && <p class="plate-label text-editorial-ink">{role}</p>}
+    <div class="absolute right-16 bottom-3 left-3 flex flex-col gap-1.5">
+      {
+        role && (
+          <p class="font-label bg-editorial-accent self-start rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-neutral-50 uppercase">
+            {role}
+          </p>
+        )
+      }
       <p class="font-heading line-clamp-2 text-sm font-bold text-white md:text-base">
         {characterName}
       </p>
