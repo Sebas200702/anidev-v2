@@ -17,4 +17,17 @@
  * ```
  */
 export const escapeLike = (value: string): string =>
-  value.replace(/[\\%_]/g, (character) => `\\${character}`)
+  value.replaceAll(/[\\%_]/g, String.raw`\$&`)
+
+/**
+ * Substring `LIKE`/`ILIKE` pattern of a search term: `%<escaped term>%`.
+ *
+ * @param value - Raw user text (the caller trims it when needed)
+ * @returns The pattern matching `value` literally anywhere in the column
+ *
+ * @example
+ * ```typescript
+ * containsLike('100%') // '%100\\%%'
+ * ```
+ */
+export const containsLike = (value: string): string => `%${escapeLike(value)}%`

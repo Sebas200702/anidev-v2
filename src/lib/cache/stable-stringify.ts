@@ -23,6 +23,12 @@
  * @param value - Any JSON-compatible value
  * @returns The value with every object's keys in ascending order
  */
+/** Codepoint order, not locale order: deterministic on every machine. */
+const compareCodepoints = (a: string, b: string): number => {
+  if (a === b) return 0
+  return a < b ? -1 : 1
+}
+
 const canonicalize = (value: unknown): unknown => {
   if (value instanceof Date) {
     // Dates have no own keys: without this they collapse to `{}` and every
@@ -34,8 +40,7 @@ const canonicalize = (value: unknown): unknown => {
     const record = value as Record<string, unknown>
     return Object.fromEntries(
       Object.keys(record)
-        // Codepoint order, not locale order: deterministic on every machine.
-        .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+        .sort(compareCodepoints)
         .map((key) => [key, canonicalize(record[key])])
     )
   }

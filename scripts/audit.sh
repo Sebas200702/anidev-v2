@@ -8,7 +8,7 @@ while IFS= read -r line; do
   # Strip comments and blank lines; first token is the GHSA id.
   clean="${line%%#*}"
   id="$(echo "$clean" | tr -d '[:space:]')"
-  if [ -n "$id" ]; then
+  if [[ -n "$id" ]]; then
     ignores+=("--ignore=$id")
   fi
 done < audit-allowlist.txt

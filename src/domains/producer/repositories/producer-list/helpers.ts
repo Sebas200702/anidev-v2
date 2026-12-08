@@ -6,8 +6,8 @@
  * Every value is a bound parameter (`sql` template); no input is interpolated.
  */
 import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
-import type { ProducerListQuery, ProducerRole } from '@producer/types'
-import { escapeLike } from '@shared/utils/string'
+import type { ProducerListQuery } from '@producer/types'
+import { containsLike } from '@shared/utils/string'
 import { sql, type SQL } from 'drizzle-orm'
 import { safeCreditsSql } from '@producer/repositories/producer-credits'
 
@@ -27,7 +27,7 @@ export const producerListFromSql = ({
   query,
 }: Pick<ProducerListQuery, 'role' | 'query'>): SQL => {
   const byRole = role ? sql`AND COALESCE(w.works, 0) > 0` : sql``
-  const pattern = `%${escapeLike(query ?? '')}%`
+  const pattern = containsLike(query ?? '')
   const byQuery = query
     ? sql`AND EXISTS (SELECT 1 FROM producer_title t
         WHERE t.producer_id = p.mal_id AND t.title ILIKE ${pattern})`

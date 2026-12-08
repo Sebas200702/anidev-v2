@@ -17,7 +17,7 @@ import {
   theme as themeTable,
 } from '@db/schemas/anime-taxonomy'
 import { ADULT_MANGA_GENRES } from '@manga/constants'
-import { escapeLikePattern } from '@utils/string/escape-like-pattern'
+import { containsLike } from '@shared/utils/string'
 import { eq, ilike, inArray, notInArray, or, sql, type SQL } from 'drizzle-orm'
 import type { MangaFilters } from '@manga/types'
 
@@ -118,7 +118,7 @@ export const buildMangaListConditions = (
     )
   }
   if (filters.query?.trim()) {
-    const term = `%${escapeLikePattern(filters.query.trim())}%`
+    const term = containsLike(filters.query.trim())
     conditions.push(
       or(
         ilike(manga.title, term),

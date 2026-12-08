@@ -5,7 +5,7 @@
  */
 import { anime, animeTitleSynonym } from '@db/schemas/anime'
 import { ADULT_RATINGS } from '@anime/constants'
-import { escapeLike } from '@shared/utils/string'
+import { containsLike } from '@shared/utils/string'
 import { inArray, sql, type SQL } from 'drizzle-orm'
 
 /**
@@ -21,7 +21,7 @@ import { inArray, sql, type SQL } from 'drizzle-orm'
  * @param query - Search term (trimmed here)
  */
 export const animeTitleMatch = (query: string): SQL => {
-  const pattern = `%${escapeLike(query.trim())}%`
+  const pattern = containsLike(query.trim())
 
   return sql`(
     ${anime.title} ILIKE ${pattern}
@@ -54,7 +54,7 @@ export const safeRating = (): SQL =>
  * @returns `(SELECT mal_id …) UNION (SELECT anime_id …)`, for `IN (…)`
  */
 export const safeAnimeIdsByTitle = (query: string): SQL => {
-  const pattern = `%${escapeLike(query.trim())}%`
+  const pattern = containsLike(query.trim())
 
   return sql`(
     SELECT ${anime.malId} FROM ${anime}

@@ -14,15 +14,14 @@ import { config } from '../src/config/index'
 const isFlush = process.argv.includes('--flush')
 const redis = new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379')
 
-const cursorAll = async () => {
-  const keys: string[] = []
-  let cursor = '0'
-  do {
-    const [next, batch] = await redis.scan(cursor, 'COUNT', 500)
-    cursor = next
-    keys.push(...batch)
-  } while (cursor !== '0')
-  return keys
+/** Walks the SCAN cursor; each page needs the previous cursor, so it recurses. */
+const cursorAll = async (
+  cursor = '0',
+  keys: string[] = []
+): Promise<string[]> => {
+  const [next, batch] = await redis.scan(cursor, 'COUNT', 500)
+  keys.push(...batch)
+  return next === '0' ? keys : cursorAll(next, keys)
 }
 
 const keys = await cursorAll()

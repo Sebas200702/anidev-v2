@@ -23,40 +23,57 @@ export const MAX_REDIRECTS = 3
  * @throws {DomainError} When any hop is unsafe
  * @throws {InfraError} When redirects exceed the cap or lack a `Location`
  */
-export const fetchFollowingSafeRedirects = async (
+export const fetchFollowingSafeRedirects = (
   mediaUrl: string,
   init: RequestInit
-): Promise<Response> => {
-  let currentUrl = mediaUrl
+): Promise<Response> => fetchHop(mediaUrl, init, mediaUrl, 0)
 
-  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    await assertSafeExternalUrlResolved(currentUrl)
-    const response = await fetch(currentUrl, { ...init, redirect: 'manual' })
-
-    const isRedirect = response.status >= 300 && response.status < 400
-    if (!isRedirect) return response
-
-    const location = response.headers.get('location')
-    await response.body?.cancel().catch(() => {})
-    if (!location) {
-      throw new InfraError(
-        ErrorCodes.EXTERNAL_API_ERROR,
-        'Redirect without Location',
-        { url: currentUrl, status: response.status }
-      )
-    }
-    try {
-      currentUrl = new URL(location, currentUrl).toString()
-    } catch {
-      throw new InfraError(
-        ErrorCodes.EXTERNAL_API_ERROR,
-        'Invalid redirect Location',
-        { url: currentUrl, location }
-      )
-    }
+/** Resolves a `Location` header against the URL that answered with it. */
+const resolveLocation = (response: Response, currentUrl: string): string => {
+  const location = response.headers.get('location')
+  if (!location) {
+    throw new InfraError(
+      ErrorCodes.EXTERNAL_API_ERROR,
+      'Redirect without Location',
+      { url: currentUrl, status: response.status }
+    )
   }
+  try {
+    return new URL(location, currentUrl).toString()
+  } catch {
+    throw new InfraError(
+      ErrorCodes.EXTERNAL_API_ERROR,
+      'Invalid redirect Location',
+      { url: currentUrl, location }
+    )
+  }
+}
 
-  throw new InfraError(ErrorCodes.EXTERNAL_API_ERROR, 'Too many redirects', {
-    url: mediaUrl,
-  })
+/**
+ * Validates and requests one hop, recursing into the next `Location`.
+ *
+ * @remarks
+ * Hops are sequential by nature — each URL comes from the previous response —
+ * so this recurses instead of awaiting inside a loop.
+ */
+const fetchHop = async (
+  currentUrl: string,
+  init: RequestInit,
+  mediaUrl: string,
+  hop: number
+): Promise<Response> => {
+  if (hop > MAX_REDIRECTS) {
+    throw new InfraError(ErrorCodes.EXTERNAL_API_ERROR, 'Too many redirects', {
+      url: mediaUrl,
+    })
+  }
+  await assertSafeExternalUrlResolved(currentUrl)
+  const response = await fetch(currentUrl, { ...init, redirect: 'manual' })
+
+  const isRedirect = response.status >= 300 && response.status < 400
+  if (!isRedirect) return response
+
+  await response.body?.cancel().catch(() => {})
+  const nextUrl = resolveLocation(response, currentUrl)
+  return fetchHop(nextUrl, init, mediaUrl, hop + 1)
 }

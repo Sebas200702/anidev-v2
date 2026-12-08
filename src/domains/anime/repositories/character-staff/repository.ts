@@ -43,20 +43,22 @@ export const characterStaffRepository = {
     try {
       if (!characterIds.length) return []
 
-      const results: CharacterVoiceActorDB[] = []
-
+      const chunks: number[][] = []
       for (let i = 0; i < characterIds.length; i += dbConfig.chunkSize) {
-        const chunk = characterIds.slice(i, i + dbConfig.chunkSize)
-
-        const rows = await db
-          .select()
-          .from(characterVoiceActor)
-          .where(inArray(characterVoiceActor.characterId, chunk))
-
-        results.push(...rows)
+        chunks.push(characterIds.slice(i, i + dbConfig.chunkSize))
       }
 
-      return results
+      // Chunking only bounds the `IN (…)` size; the chunks are independent.
+      const rowsPerChunk = await Promise.all(
+        chunks.map((chunk) =>
+          db
+            .select()
+            .from(characterVoiceActor)
+            .where(inArray(characterVoiceActor.characterId, chunk))
+        )
+      )
+
+      return rowsPerChunk.flat()
     } catch (error) {
       throw dbError('[GET_VOICES_BY_CHARACTER_IDS]', { characterIds }, error)
     }

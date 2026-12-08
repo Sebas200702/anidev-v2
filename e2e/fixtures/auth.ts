@@ -52,7 +52,8 @@ export const test = base.extend<AuthFixtures>({
     // (10/min) trips on the suite itself. Production behavior is unchanged.
     const unique = `${testInfo.workerIndex}-${Date.now()}-${crypto.randomUUID()}`
     let hash = 0
-    for (const char of unique) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
+    for (const char of unique)
+      hash = (hash * 31 + (char.codePointAt(0) ?? 0)) >>> 0
     const forwardedFor = `10.${(hash >>> 16) & 255}.${(hash >>> 8) & 255}.${hash & 255}`
     const context = await playwright.request.newContext({
       baseURL,
