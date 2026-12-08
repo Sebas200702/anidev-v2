@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { InfraError } from '@shared/errors/app-error'
 import {
+  chainRecording,
   chainResolving,
   throwOnQuery,
 } from '@shared/__tests__/helpers/drizzle-mock'
@@ -29,24 +30,6 @@ const { userListRepository } = await import('@user/repositories/user-list')
 const { watchProgressRepository } = await import(
   '@user/repositories/watch-progress'
 )
-
-/** Chain that records the arguments of every call and resolves to `value`. */
-const recordingChain = <T>(value: T) => {
-  const calls: Record<string, unknown[]> = {}
-  const chain: unknown = new Proxy(() => {}, {
-    get(_target, prop: string) {
-      if (prop === 'then') {
-        return (resolve: (v: T) => void, reject: (e: unknown) => void) =>
-          Promise.resolve(value).then(resolve, reject)
-      }
-      return (...args: unknown[]) => {
-        calls[prop] = args
-        return chain
-      }
-    },
-  })
-  return { chain, calls }
-}
 
 const listRow = {
   userId: 'u1',
@@ -82,7 +65,7 @@ describe('userListRepository', () => {
     status?: string
     isFavorite?: boolean
   }) => {
-    const { chain, calls } = recordingChain([listRow])
+    const { chain, calls } = chainRecording([listRow])
     select.mockReturnValue(chain)
     const rows = await userListRepository.getUserList('u1', filters)
     expect(rows).toEqual([listRow])
@@ -118,7 +101,7 @@ describe('userListRepository', () => {
   })
 
   it('upserts entry with a null score by default', async () => {
-    const { chain, calls } = recordingChain([listRow])
+    const { chain, calls } = chainRecording([listRow])
     insert.mockReturnValue(chain)
     const row = await userListRepository.upsertUserList('u1', {
       animeId: 1,
@@ -165,7 +148,7 @@ describe('userListRepository', () => {
 
 describe('watchProgressRepository', () => {
   it('returns the user progress rows with dates intact', async () => {
-    const { chain, calls } = recordingChain([progressRow])
+    const { chain, calls } = chainRecording([progressRow])
     select.mockReturnValue(chain)
     const rows = await watchProgressRepository.getWatchProgress('u1')
     expect(rows).toEqual([progressRow])
@@ -174,7 +157,7 @@ describe('watchProgressRepository', () => {
   })
 
   it('upserts progress writing the numeric episodeId', async () => {
-    const { chain, calls } = recordingChain([progressRow])
+    const { chain, calls } = chainRecording([progressRow])
     insert.mockReturnValue(chain)
     const row = await watchProgressRepository.upsertWatchProgress(
       'u1',
@@ -196,13 +179,11 @@ describe('watchProgressRepository', () => {
       durationSeconds: null,
       completed: false,
     })
-    expect((calls.values?.[0] as { watchedAt: Date }).watchedAt).toBeInstanceOf(
-      Date
-    )
+    expect(calls.values?.[0]).toMatchObject({ watchedAt: expect.any(Date) })
   })
 
   it('defaults episodeNumber to 1 and keeps the duration', async () => {
-    const { chain, calls } = recordingChain([progressRow])
+    const { chain, calls } = chainRecording([progressRow])
     insert.mockReturnValue(chain)
     await watchProgressRepository.upsertWatchProgress(
       'u1',
@@ -214,10 +195,9 @@ describe('watchProgressRepository', () => {
       durationSeconds: 100,
       completed: true,
     })
-    const { set } = calls.onConflictDoUpdate?.[0] as {
-      set: Record<string, unknown>
-    }
-    expect(set).toMatchObject({ episodeNumber: 1, completed: true })
+    expect(calls.onConflictDoUpdate?.[0]).toMatchObject({
+      set: { episodeNumber: 1, completed: true },
+    })
   })
 
   it('wraps errors', async () => {

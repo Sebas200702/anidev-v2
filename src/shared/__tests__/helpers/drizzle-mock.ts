@@ -40,3 +40,27 @@ export const chainResolving = <T>(value: T): T => {
 export const throwOnQuery = () => {
   throw new Error('db connection failed')
 }
+
+/**
+ * Like {@link chainResolving}, but records the arguments of the last call to
+ * each chained method so a test can assert on `where`, `values`, `orderBy`…
+ *
+ * @param value - What awaiting the chain resolves to
+ * @returns The chain plus the recorded `calls` (method name → last arguments)
+ */
+export const chainRecording = <T>(value: T) => {
+  const calls: Record<string, unknown[]> = {}
+  const chain: unknown = new Proxy(() => {}, {
+    get(_target, prop: string) {
+      if (prop === 'then') {
+        return (resolve: (v: T) => void, reject: (e: unknown) => void) =>
+          Promise.resolve(value).then(resolve, reject)
+      }
+      return (...args: unknown[]) => {
+        calls[prop] = args
+        return chain
+      }
+    },
+  })
+  return { chain: chain as never, calls }
+}
