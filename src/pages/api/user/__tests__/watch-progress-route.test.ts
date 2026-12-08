@@ -7,6 +7,7 @@
  * watch-progress service is mocked.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createUserRouteCaller } from './route-caller'
 
 vi.mock('@config/env', async () => ({
   env: (await import('@shared/__tests__/helpers/test-env')).TEST_ENV,
@@ -18,8 +19,7 @@ vi.mock('@user/services', () => ({
 }))
 
 const { GET, PUT } = await import('../watch-progress')
-
-type RouteFn = (ctx: unknown) => Promise<Response>
+const call = createUserRouteCaller('/api/user/watch-progress')
 
 const entry = {
   animeId: 1,
@@ -31,67 +31,34 @@ const entry = {
   watchedAt: '2026-03-01T10:00:00.000Z',
   updatedAt: '2026-03-01T10:00:00.000Z',
 }
-const signedIn = { user: { id: 'u1' } }
-
-const call = (
-  route: unknown,
-  { method = 'GET', query = '', body, locals = signedIn } = {} as {
-    method?: string
-    query?: string
-    body?: unknown
-    locals?: Record<string, unknown>
-  }
-) =>
-  (route as RouteFn)({
-    request: new Request(
-      `http://localhost:4321/api/user/watch-progress${query}`,
-      {
-        method,
-        headers: { 'content-type': 'application/json' },
-        body: body === undefined ? undefined : JSON.stringify(body),
-      }
-    ),
-    params: {},
-    locals,
-  })
 
 beforeEach(() => {
   vi.clearAllMocks()
 })
 
 describe('GET /api/user/watch-progress', () => {
-  it('lists the progress rows with a count and no-store caching', async () => {
-    list.mockResolvedValue([entry])
+  it('returns private no-store progress rows and coerces optional animeId', async () => {
+    list.mockResolvedValueOnce([entry]).mockResolvedValueOnce([])
 
-    const res = await call(GET)
-    const body = await res.json()
-
-    expect(res.status).toBe(200)
-    expect(body.data).toEqual([entry])
-    expect(body.meta.count).toBe(1)
-    expect(res.headers.get('Cache-Control')).toBe('private, no-store')
-    expect(list).toHaveBeenCalledWith('u1', undefined)
-  })
-
-  it('coerces the animeId filter to a number', async () => {
-    list.mockResolvedValue([])
+    const unfiltered = await call(GET)
+    expect(unfiltered.status).toBe(200)
+    expect(unfiltered.headers.get('Cache-Control')).toBe('private, no-store')
+    expect(await unfiltered.json()).toMatchObject({
+      data: [entry],
+      meta: { count: 1 },
+    })
+    expect(list).toHaveBeenNthCalledWith(1, 'u1', undefined)
 
     await call(GET, { query: '?animeId=7' })
-
-    expect(list).toHaveBeenCalledWith('u1', 7)
+    expect(list).toHaveBeenNthCalledWith(2, 'u1', 7)
   })
 
-  it('rejects a non-numeric animeId with 400', async () => {
-    const res = await call(GET, { query: '?animeId=abc' })
+  it('rejects non-numeric animeId (400) and unauthenticated callers (401)', async () => {
+    const badQuery = await call(GET, { query: '?animeId=abc' })
+    const noSession = await call(GET, { locals: {} })
 
-    expect(res.status).toBe(400)
-    expect(list).not.toHaveBeenCalled()
-  })
-
-  it('answers 401 without a session', async () => {
-    const res = await call(GET, { locals: {} })
-
-    expect(res.status).toBe(401)
+    expect(badQuery.status).toBe(400)
+    expect(noSession.status).toBe(401)
     expect(list).not.toHaveBeenCalled()
   })
 })

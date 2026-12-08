@@ -7,6 +7,7 @@
  * list service is mocked.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createUserRouteCaller } from './route-caller'
 
 vi.mock('@config/env', async () => ({
   env: (await import('@shared/__tests__/helpers/test-env')).TEST_ENV,
@@ -22,8 +23,7 @@ vi.mock('@user/services', () => ({
 }))
 
 const { GET, PUT, DELETE } = await import('../lists')
-
-type RouteFn = (ctx: unknown) => Promise<Response>
+const call = createUserRouteCaller('/api/user/lists')
 
 const entry = {
   animeId: 1,
@@ -33,26 +33,6 @@ const entry = {
   addedAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-02T00:00:00.000Z',
 }
-const signedIn = { user: { id: 'u1' } }
-
-const call = (
-  route: unknown,
-  { method = 'GET', query = '', body, locals = signedIn } = {} as {
-    method?: string
-    query?: string
-    body?: unknown
-    locals?: Record<string, unknown>
-  }
-) =>
-  (route as RouteFn)({
-    request: new Request(`http://localhost:4321/api/user/lists${query}`, {
-      method,
-      headers: { 'content-type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    }),
-    params: {},
-    locals,
-  })
 
 beforeEach(() => {
   vi.clearAllMocks()
