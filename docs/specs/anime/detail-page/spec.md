@@ -34,10 +34,14 @@ Related. Overview is `/anime/{malId}/{slug}`; every other tab is
 #### Scenario: Overview is a summary
 
 - **WHEN** Overview renders
-- **THEN** it shows the synopsis (Read more clamp), the first 8 characters,
-  6 staff, 4 openings/endings, up to 9 media items (trimmed to whole bento
-  rows, without filter chips) and 4 related works, each
-  section with a "View all N" link to its tab when items were cut
+- **THEN** it shows the synopsis (Read more clamp), the first characters
+  (6 under 4 columns, 8 at 4 so no row is left short), 6 staff, 4
+  openings/endings, up to 9 media items (trimmed to whole bento rows,
+  without filter chips) and 6 related works, each section with a
+  "View all N" link to its tab when items were cut
+- **AND** Characters and Related are grids sized by their container, never
+  a horizontal scroller: related posters take 2, 3 or 6 columns and
+  characters 2, 3 or 4; their full tabs auto-fill columns
 
 #### Scenario: Full tabs
 
@@ -104,8 +108,9 @@ The page SHALL render a hero (banner, poster, title, Japanese title, a
 `TYPE · SEASON YEAR · STATUS` line, score and rank), the tab bar and the
 active tab panel (Synopsis, Characters & cast, Staff, Openings & endings,
 Media gallery, Related), next to an Information aside (type, episodes and
-duration, status, aired window, season, studios, source, rating), genre and
-theme chips, and Track progress. From `lg` the aside is sticky; the content
+duration, status, aired window, season, studios, source, rating) and a
+Genres panel: genres and themes as two-column tiles, each with its own glyph
+(a tag when the name has none), linking to the genre search. From `lg` the aside is sticky; the content
 container is capped at 100rem so large screens are used.
 
 #### Scenario: Unknown values are omitted
@@ -146,12 +151,6 @@ a later phase (404 until it ships).
 - **WHEN** there is no session
 - **THEN** activating Add to list reveals "Sign in to add this anime to your
   lists." without navigating (no login page exists yet)
-
-#### Scenario: Track progress
-
-- **WHEN** the anime is in one of the visitor's lists
-- **THEN** Track progress shows completed episodes over the total; otherwise
-  it shows an empty bar and "Add it to a list to start tracking episodes."
 
 ### Requirement: Full details carry coverage fields
 

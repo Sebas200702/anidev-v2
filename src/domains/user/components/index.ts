@@ -9,5 +9,3 @@
 
 export { AddToList } from './add-to-list'
 export type { AddToListEntry, AddToListProps } from './add-to-list'
-export { TrackProgress } from './track-progress'
-export type { TrackProgressProps } from './track-progress'

@@ -10,6 +10,8 @@ import {
   isKnownValue,
 } from '@anime/components/anime-details/format'
 import type { AnimeFullDetails } from '@anime/types'
+import { IconTag, type TablerIcon } from '@tabler/icons-react'
+import { GENRE_ICONS } from './constants'
 import type { InfoLink, InfoRow } from './types'
 
 const MONTHS = [
@@ -123,3 +125,12 @@ export const buildInfoRows = (full: AnimeFullDetails): InfoRow[] => {
   ]
   return rows.filter(({ value }) => isKnownValue(value))
 }
+
+/**
+ * Glyph for a genre or theme chip.
+ *
+ * @param name - MAL genre or theme name
+ * @returns Its icon from {@link GENRE_ICONS}, or a tag
+ */
+export const getGenreIcon = (name: string): TablerIcon =>
+  GENRE_ICONS[name] ?? IconTag

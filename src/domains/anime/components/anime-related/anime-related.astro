@@ -6,10 +6,12 @@
  * @remarks
  * Reuses {@link AnimeCard} so related titles look exactly like the catalog
  * grid, with the relation label (`Side story`, `Sequel`, …) filed above each
- * card. The page route resolves and deduplicates the cards; titles missing
+ * card. Each item is a two-row subgrid, so a label that wraps (`Alternative
+ * setting`) grows its whole row's label track and every poster stays level.
+ * The page route resolves and deduplicates the cards; titles missing
  * from the catalog or under the parental floor never reach this component.
  * Overview passes `limit` + `viewAllHref`; the Related tab omits `limit` and
- * packs narrower cards so wide screens fit more columns.
+ * auto-fills columns ({@link getDetailCardGrid}).
  *
  * @example
  * ```astro
@@ -18,10 +20,12 @@
  * ```
  */
 import AnimeCard from '@anime/components/anime-card/anime-card.astro'
-import { summarizeItems } from '@anime/utils/anime-detail-tab'
+import {
+  getDetailCardGrid,
+  summarizeItems,
+} from '@anime/utils/anime-detail-tab'
 import { DetailSection } from '@anime/components/detail-section'
 import type { AnimeRelatedCard } from '@anime/types'
-import { getRelatedGridColumns } from './helpers'
 
 interface Props {
   related: AnimeRelatedCard[]
@@ -43,19 +47,16 @@ const isFull = limit === undefined
   viewAllLabel={`View all ${total}`}
 >
   {isFull && <p slot="meta" class="plate-label">{total} titles</p>}
-  <ul
-    class:list={[
-      '-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:gap-y-8 sm:overflow-visible sm:px-0 sm:pb-0',
-      getRelatedGridColumns(shown.length, isFull),
-    ]}
-  >
-    {
-      shown.map(({ relation, anime }) => (
-        <li class="flex w-56 shrink-0 snap-start flex-col gap-2 sm:w-auto sm:min-w-0 sm:[&>.anime-card]:max-w-none">
-          <span class="plate-label text-editorial-ink">{relation}</span>
-          <AnimeCard anime={anime} />
-        </li>
-      ))
-    }
-  </ul>
+  <div class="@container">
+    <ul class:list={['grid gap-x-4 gap-y-8', getDetailCardGrid('poster', isFull)]}>
+      {
+        shown.map(({ relation, anime }) => (
+          <li class="row-span-2 grid min-w-0 grid-rows-subgrid gap-y-2 [&>.anime-card]:max-w-none">
+            <span class="plate-label text-editorial-ink self-end">{relation}</span>
+            <AnimeCard anime={anime} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
 </DetailSection>

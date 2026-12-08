@@ -33,7 +33,25 @@ export const OVERVIEW_SUMMARY_LIMITS = {
   staff: 6,
   music: 4,
   media: 9,
-  related: 4,
+  related: 6,
+} as const
+
+/**
+ * Card grid columns of the Related (`poster`) and Characters (`cast`)
+ * sections, read against the section's container width. Summaries never
+ * leave a short row: 6 posters fill 2, 3 or 6 columns; the cast shows 6
+ * cards under 4 columns and all 8 at 4. Full tabs auto-fill.
+ */
+export const DETAIL_CARD_GRID = {
+  poster: {
+    summary: 'grid-cols-2 @lg:grid-cols-3 @4xl:grid-cols-6',
+    full: 'grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]',
+  },
+  cast: {
+    summary:
+      'grid-cols-2 @lg:grid-cols-3 @4xl:grid-cols-4 @max-4xl:[&>li:nth-child(n+7)]:hidden',
+    full: 'grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]',
+  },
 } as const
 
 /** Path prefix of the tab-panel partial route. */

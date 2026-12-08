@@ -21,7 +21,7 @@ import {
 import { loadAnimeDetailSections } from '@anime/utils/load-anime-detail-sections'
 import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
 import { ShareButton } from '@shared/components'
-import { AddToList, TrackProgress } from '@user/components'
+import { AddToList } from '@user/components'
 import { getAnimeListState } from '@user/utils/anime-list-state'
 
 const resolved = await resolveAnimePage({
@@ -108,12 +108,6 @@ if (userId) {
               text={resolution.anime.shareText}
             />
           </Fragment>
-          <TrackProgress
-            slot="aside-extra"
-            watchedEpisodes={listState.watchedEpisodes}
-            totalEpisodes={sections.full.episodes}
-            isInList={listState.entry !== null}
-          />
         </AnimeDetails>
       )}
     </Base>

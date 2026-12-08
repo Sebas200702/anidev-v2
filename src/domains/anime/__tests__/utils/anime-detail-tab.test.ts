@@ -62,6 +62,25 @@ describe('buildAnimeTabHref', () => {
   })
 })
 
+describe('non-ASCII slugs', () => {
+  const target = { malId: 28977, slug: 'gintama°' }
+
+  it('percent-encodes the slug as UTF-8 in tab and partial URLs', () => {
+    expect(buildAnimeTabHref({ ...target, tab: 'overview' })).toBe(
+      '/anime/28977/gintama%C2%B0'
+    )
+    expect(buildAnimeTabPartialHref({ ...target, tab: 'music' })).toMatch(
+      /\/28977\/gintama%C2%B0\/music$/
+    )
+  })
+
+  it('matches the encoded pathname the browser reports', () => {
+    expect(matchAnimeTabHref('/anime/28977/gintama%C2%B0/music', target)).toBe(
+      'music'
+    )
+  })
+})
+
 describe('buildAnimeTabPartialHref', () => {
   it('points at the partial route, overview included', () => {
     expect(buildAnimeTabPartialHref({ ...anime, tab: 'overview' })).toBe(
