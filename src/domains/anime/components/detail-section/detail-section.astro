@@ -1,29 +1,43 @@
 ---
 /**
- * DetailSection — titled, anchor-addressable block of the anime detail page.
+ * DetailSection — titled block of the anime detail page.
  *
  * @module domains/anime/components/detail-section
  * @remarks
- * Gives every section the same heading rhythm and an `id` the section nav
- * links to. `scroll-mt-*` keeps the heading clear of the sticky site header.
- * The optional `meta` slot sits right of the heading (counts, filters).
+ * Gives every section the same heading rhythm. The header's right side holds
+ * the optional `meta` slot (counts, filters) and, on Overview summaries, a
+ * "View all" link to the section's tab (`viewAllHref`); the tab bar script
+ * swaps that tab in without a page load. `scroll-mt-*` keeps the heading
+ * clear of the sticky site header.
  *
  * @example
  * ```astro
- * <DetailSection id="staff" title="Staff">…</DetailSection>
+ * <DetailSection id="staff" title="Staff"
+ *   viewAllHref="/anime/1/cowboy-bebop/staff" viewAllLabel="View all 42">
+ *   …
+ * </DetailSection>
  * ```
  */
 interface Props {
-  /** Anchor id, also used to derive the heading id. */
+  /** Section id, also used to derive the heading id. */
   id: string
   title: string
+  /** Tab URL with the complete content; renders the "View all" link. */
+  viewAllHref?: string
+  /** Link text; defaults to `View all`. */
+  viewAllLabel?: string
 }
 
-const { id, title } = Astro.props as Props
+const { id, title, viewAllHref, viewAllLabel = 'View all' } =
+  Astro.props as Props
 const headingId = `${id}-heading`
 ---
 
-<section id={id} aria-labelledby={headingId} class="flex scroll-mt-36 flex-col gap-5">
+<section
+  id={id}
+  aria-labelledby={headingId}
+  class="flex scroll-mt-36 flex-col gap-5"
+>
   <div
     class="border-border flex flex-wrap items-end justify-between gap-3 border-b pb-3"
   >
@@ -34,7 +48,21 @@ const headingId = `${id}-heading`
       <span aria-hidden="true" class="bg-editorial-accent block h-4 w-1"></span>
       {title}
     </h2>
-    <slot name="meta" />
+    <div class="flex flex-wrap items-center gap-3">
+      <slot name="meta" />
+      {
+        viewAllHref && (
+          <a
+            href={viewAllHref}
+            aria-label={`${viewAllLabel}: ${title}`}
+            class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus inline-flex min-h-11 items-center gap-2 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            {viewAllLabel}
+            <span aria-hidden="true">→</span>
+          </a>
+        )
+      }
+    </div>
   </div>
   <slot />
 </section>

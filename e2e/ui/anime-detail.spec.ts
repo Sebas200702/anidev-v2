@@ -1,12 +1,13 @@
 /**
- * E2E (browser): anime detail page — canonical redirect, composed sections and
- * the anonymous list action.
+ * E2E (browser): anime detail page — canonical redirect, composed sections,
+ * tab URLs and the anonymous list action.
  *
  * @module e2e/ui/anime-detail
  * @remarks
- * Runs against the seeded anime (no characters, staff or media rows): the
- * secondary sections must disappear without breaking the page (S4), while the
- * hero, info aside and actions still render.
+ * Runs against the seeded anime (one character and one staff member, no
+ * music, media or relations): the tab bar offers Overview, Characters and
+ * Staff, the other tab URLs fall back to Overview, and the hero, info aside
+ * and actions render.
  */
 import { expect, test } from '@playwright/test'
 import { SEED_ANIME_MAL_ID } from '../fixtures/seed-data'
@@ -24,9 +25,13 @@ test.describe('anime detail page', () => {
 
     await expect(page.locator('h1')).toHaveCount(1)
     await expect(page.locator('h1')).toContainText(/E2E Seed Anime Alpha/i)
-    await expect(
-      page.getByRole('navigation', { name: 'Anime sections' })
-    ).toBeVisible()
+    // Only the sections with data get a tab.
+    const tabs = page.getByRole('navigation', { name: 'Anime sections' })
+    await expect(tabs.getByRole('link')).toHaveText([
+      'Overview',
+      'Characters',
+      'Staff',
+    ])
     await expect(page.locator('#information-heading')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Share' })).toBeVisible()
 
@@ -37,5 +42,36 @@ test.describe('anime detail page', () => {
     ).toBeVisible()
 
     expect(errors, `page errors:\n${errors.join('\n')}`).toEqual([])
+  })
+
+  test('resolves tab URLs: canonical slug, overview, unknown and empty tabs', async ({
+    page,
+  }) => {
+    const base = `/anime/${SEED_ANIME_MAL_ID}`
+    await page.goto(base)
+    const canonical = new URL(page.url()).pathname
+    const fetchRaw = (path: string) =>
+      page.request.get(path, { maxRedirects: 0 })
+
+    const stale = await fetchRaw(`${base}/stale-slug/staff`)
+    expect(stale.status()).toBe(301)
+    expect(stale.headers().location).toBe(`${canonical}/staff`)
+
+    const overview = await fetchRaw(`${canonical}/overview`)
+    expect(overview.status()).toBe(301)
+    expect(overview.headers().location).toBe(canonical)
+
+    expect((await fetchRaw(`${canonical}/bogus`)).status()).toBe(404)
+
+    expect((await fetchRaw(`${canonical}/characters`)).status()).toBe(200)
+
+    // The seed has no music: the tab falls back to Overview.
+    const empty = await fetchRaw(`${canonical}/music`)
+    expect(empty.status()).toBe(302)
+    expect(empty.headers().location).toBe(canonical)
+
+    const partial = await fetchRaw(`/partials${canonical}/overview`)
+    expect(partial.status()).toBe(200)
+    expect(await partial.text()).not.toContain('<html')
   })
 })

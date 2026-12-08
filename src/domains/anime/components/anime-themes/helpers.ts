@@ -3,7 +3,6 @@
  *
  * @module domains/anime/components/anime-themes/helpers
  */
-import { THEMES_VISIBLE_LIMIT } from './constants'
 import type { AnimeFullDetails, AnimeMusic } from '@anime/types'
 import type { ThemeRow } from './types'
 
@@ -43,14 +42,3 @@ export const buildThemeRows = ({
   ...openings.map(toRow),
   ...endings.map(toRow),
 ]
-
-/**
- * Splits the rows into the always-visible head and the collapsed rest.
- *
- * @param rows - Display rows from {@link buildThemeRows}
- * @returns `visible` (first {@link THEMES_VISIBLE_LIMIT}) and `hidden`
- */
-export const partitionThemeRows = (rows: ThemeRow[]) => ({
-  visible: rows.slice(0, THEMES_VISIBLE_LIMIT),
-  hidden: rows.slice(THEMES_VISIBLE_LIMIT),
-})

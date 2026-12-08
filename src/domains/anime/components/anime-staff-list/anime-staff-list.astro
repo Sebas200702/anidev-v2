@@ -4,41 +4,51 @@
  *
  * @module domains/anime/components/anime-staff-list
  * @remarks
- * Person rows (portrait, name, credited positions) in a two-column grid on
- * desktop; shows the first `limit` people.
+ * Person rows (portrait, name, credited positions). Overview passes `limit`
+ * + `viewAllHref` (summary linking to the Staff tab); the tab omits `limit`
+ * and lists everyone, three columns from `xl`.
  *
  * @example
  * ```astro
- * <AnimeStaffList staff={staff} />
+ * <AnimeStaffList staff={staff} limit={6}
+ *   viewAllHref="/anime/1/cowboy-bebop/staff" />
  * ```
  */
 import { formatPersonName } from '@anime/utils/person-name'
+import { summarizeItems } from '@anime/utils/anime-detail-tab'
 import { DetailSection } from '@anime/components/detail-section'
 import { PersonAvatar } from '@anime/components/person-avatar'
 import type { AnimeStaff } from '@anime/types'
 
 interface Props {
   staff: AnimeStaff[]
-  /** Rows to show; defaults to 6. */
+  /** Rows to show; omit to list everyone (the full tab). */
   limit?: number
+  /** Staff tab URL; shown as "View all N" when rows are cut. */
+  viewAllHref?: string
 }
 
-const { staff, limit = 6 } = Astro.props as Props
-const shown = staff.slice(0, limit)
+const { staff, limit, viewAllHref } = Astro.props as Props
+const { shown, total, hasMore } = summarizeItems(staff, limit)
+const isFull = limit === undefined
 ---
 
-<DetailSection id="staff" title="Staff">
-  {
-    staff.length > shown.length && (
-      <p slot="meta" class="plate-label">
-        {shown.length} of {staff.length}
-      </p>
-    )
-  }
-  <ul class="grid gap-x-6 gap-y-4 md:grid-cols-2">
+<DetailSection
+  id="staff"
+  title="Staff"
+  viewAllHref={hasMore ? viewAllHref : undefined}
+  viewAllLabel={`View all ${total}`}
+>
+  {isFull && <p slot="meta" class="plate-label">{total} people</p>}
+  <ul
+    class:list={[
+      'grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-4 md:grid-cols-2',
+      isFull && 'xl:grid-cols-3',
+    ]}
+  >
     {
       shown.map(({ person, positions }) => (
-        <li class="flex items-center gap-3">
+        <li class="flex min-w-0 items-center gap-3">
           <PersonAvatar name={formatPersonName(person.name)} imageUrl={person.imageUrl} />
           <div class="flex min-w-0 flex-col gap-1">
             <p class="font-heading text-on-surface truncate text-sm font-bold">

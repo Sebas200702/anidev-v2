@@ -1,20 +1,15 @@
 /**
- * Types for the detail-page section nav.
+ * Types for the detail-page tab bar.
  *
  * @module domains/anime/components/anime-section-nav/types
  */
+import type {
+  AnimeDetailTab,
+  AnimeDetailTabLink,
+} from '@anime/utils/anime-detail-tab'
 
-/** Anchor ids of the detail-page sections, in page order. */
-export type DetailSectionId =
-  | 'overview'
-  | 'characters'
-  | 'staff'
-  | 'music'
-  | 'media'
-  | 'related'
+/** Tab ids of the detail page, in nav order. */
+export type DetailSectionId = AnimeDetailTab
 
-/** One nav entry: the section's anchor id and its visible label. */
-export interface DetailSection {
-  id: DetailSectionId
-  label: string
-}
+/** One tab bar entry: the tab id and its visible label. */
+export type DetailSection = AnimeDetailTabLink

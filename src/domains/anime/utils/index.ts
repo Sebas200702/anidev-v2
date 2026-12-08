@@ -14,3 +14,16 @@ export {
   resolveAnimePage,
 } from './resolve-anime-page'
 export { formatPersonName } from './person-name'
+export {
+  ANIME_DETAIL_TABS,
+  ANIME_TAB_SWAPPED_EVENT,
+  type AnimeDetailTab,
+  type AnimeDetailTabLink,
+  buildAnimeTabHref,
+  buildAnimeTabPartialHref,
+  getAvailableTabs,
+  isAnimeTabAvailable,
+  matchAnimeTabHref,
+  parseAnimeDetailTab,
+  summarizeItems,
+} from './anime-detail-tab'
