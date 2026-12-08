@@ -5,7 +5,8 @@
  *
  * **Route:** `GET /sitemaps/<segment>-<n>.xml` — public.
  *
- * Any other file name, an unknown segment or an out-of-range page is `404`.
+ * Any other file name, an unknown segment, an out-of-range page or a page
+ * number with leading zeros (`anime-01.xml`) is `404`.
  *
  * @see {@link sitemapService.getPage}
  */
@@ -14,7 +15,7 @@ import { sitemapNotFound } from '@seo/errors'
 import { sitemapService } from '@seo/services/sitemap'
 import { seoErrorResponse, seoResponse } from '@seo/utils/seo-response'
 
-const SITEMAP_FILE_PATTERN = /^([a-z]+)-(\d{1,6})\.xml$/
+const SITEMAP_FILE_PATTERN = /^([a-z]+)-([1-9]\d{0,5})\.xml$/
 
 /** Returns one sitemap URL set. */
 export const GET: APIRoute = async ({ params }) => {

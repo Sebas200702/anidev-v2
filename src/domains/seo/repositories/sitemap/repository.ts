@@ -73,8 +73,9 @@ export const sitemapRepository = {
    */
   async getGenreNames(): Promise<string[]> {
     try {
+      // DISTINCT: the same genre name can be stored under several ids.
       const rows = await db
-        .select({ name: genre.name })
+        .selectDistinct({ name: genre.name })
         .from(genre)
         .where(notInArray(genre.name, [...ADULT_MANGA_GENRES]))
         .orderBy(asc(genre.name))

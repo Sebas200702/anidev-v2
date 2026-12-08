@@ -57,6 +57,20 @@ describe('buildMangaListConditions', () => {
     expect(sql).toContain('manga_title_synonym')
   })
 
+  it('escapes LIKE wildcards in the free-text term', () => {
+    const conditions = buildMangaListConditions({
+      query: '100%_a\\b',
+      parentalVariant: 'full',
+    } as any)
+    const { params } = db
+      .select()
+      .from(manga)
+      .where(and(...conditions))
+      .toSQL()
+    expect(params).toContain('%100\\%\\_a\\\\b%')
+    expect(params).not.toContain('%100%_a\\b%')
+  })
+
   it('safe parental variant excludes adult genres', () => {
     const conditions = buildMangaListConditions({
       parentalVariant: 'safe',

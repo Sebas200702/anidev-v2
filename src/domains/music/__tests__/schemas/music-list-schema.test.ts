@@ -19,3 +19,27 @@ describe('musicListRequestSchema — page bound', () => {
     ).toBe(true)
   })
 })
+
+describe('musicListRequestSchema — type', () => {
+  it.each(['OP', 'ED', 'UNK', 'opening', 'Ending', 'unknown', 'op', ' ED '])(
+    'accepts the type %s',
+    (type) => {
+      expect(
+        musicListRequestSchema.safeParse({ query: { type } }).success
+      ).toBe(true)
+    }
+  )
+
+  it.each(['invalid', 'remix', 'IN'])('rejects the type %s', (type) => {
+    expect(musicListRequestSchema.safeParse({ query: { type } }).success).toBe(
+      false
+    )
+  })
+
+  it('accepts a missing or blank type', () => {
+    expect(musicListRequestSchema.safeParse({ query: {} }).success).toBe(true)
+    expect(
+      musicListRequestSchema.safeParse({ query: { type: '  ' } }).success
+    ).toBe(true)
+  })
+})

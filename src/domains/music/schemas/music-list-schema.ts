@@ -5,6 +5,7 @@
  */
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 import { musicCardSchema } from '@music/schemas/music-card-schema'
+import { MUSIC_TYPE_CODE_BY_LABEL, MUSIC_TYPE_CODES } from '@music/constants'
 import { z } from 'zod'
 
 /**
@@ -15,13 +16,21 @@ import { z } from 'zod'
  * |-------|------------|
  * | `page` | `z.coerce.number().int().min(1).default(1)` |
  * | `limit` | `z.coerce.number().int().min(1).max(100).default(10)` |
- * | `type` | optional string — `OP`, `ED`, `UNK`, or labels `opening` / `ending` (normalized in mapper) |
+ * | `type` | optional — `OP`, `ED`, `UNK`, or labels `opening` / `ending` / `unknown` (case-insensitive; any other value is a `400`; normalized in mapper) |
  * | `query` | optional search string (theme title or title of its anime) |
  */
 export const musicListFiltersParamsSchema = z.object({
   page: z.coerce.number().int().min(1).max(10_000).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(10),
-  type: z.string().optional(),
+  type: z
+    .string()
+    .refine(
+      (value) =>
+        value.trim() === '' ||
+        value.trim().toLowerCase() in MUSIC_TYPE_CODE_BY_LABEL,
+      { message: 'type must be OP, ED, UNK, opening, ending or unknown' }
+    )
+    .optional(),
   query: z.string().optional(),
 })
 
@@ -29,7 +38,7 @@ export const musicListFiltersParamsSchema = z.object({
  * **Normalized filters** — after {@link mapMusicListFilters}; used by repos and cache keys.
  */
 export const musicListFiltersSchema = musicListFiltersParamsSchema.extend({
-  type: z.enum(['OP', 'ED', 'UNK']).optional(),
+  type: z.enum(MUSIC_TYPE_CODES).optional(),
   /** Server-derived artist scope (`/api/people/:id/music`; never a client param). */
   artistIds: z.array(z.number().int().positive()).optional(),
 })

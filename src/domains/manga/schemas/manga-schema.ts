@@ -52,7 +52,7 @@ export const mangaCardSchema = z.object({
  * | `year` | `z.coerce.number().int().min(1900).max(current year).optional()` |
  * | `query` | optional free-text search term |
  * | `scoreMin` / `scoreMax` | `z.coerce.number().min(0).max(10).optional()` |
- * | `sort` | optional enum `score \| year \| title \| relevance` |
+ * | `sort` | optional enum `score \| year \| title` |
  * | `order` | optional enum `asc \| desc` |
  */
 const scoreBoundSchema = z.coerce.number().min(0).max(10)
@@ -79,6 +79,30 @@ export const mangaFiltersParamsSchema = z.object({
 })
 
 /**
+ * Boundary refinement applied to the raw query at the request edge:
+ * `scoreMin` MUST be ≤ `scoreMax` when both are present.
+ *
+ * @remarks
+ * Kept off {@link mangaFiltersParamsSchema} so that schema stays a plain
+ * `ZodObject` extendable by {@link mangaFiltersSchema}.
+ */
+const refinedFiltersQuerySchema = mangaFiltersParamsSchema.superRefine(
+  (value, ctx) => {
+    if (
+      value.scoreMin !== undefined &&
+      value.scoreMax !== undefined &&
+      value.scoreMin > value.scoreMax
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['scoreMin'],
+        message: 'scoreMin must be less than or equal to scoreMax',
+      })
+    }
+  }
+)
+
+/**
  * **Normalized filters** — after mapping; used by repositories and cache keys.
  */
 export const mangaFiltersSchema = mangaFiltersParamsSchema.extend({
@@ -101,7 +125,7 @@ export const mangaFiltersSchema = mangaFiltersParamsSchema.extend({
  */
 export const mangaListRequestSchema = z.object({
   params: z.object({}).optional().default({}),
-  query: mangaFiltersParamsSchema,
+  query: refinedFiltersQuerySchema,
   body: z.unknown().optional(),
 })
 
