@@ -19,12 +19,14 @@ vi.mock('@lib/cache', () =>
   )
 )
 
-const { getPage, countEpisodes, getEpisode, getAnime } = vi.hoisted(() => ({
-  getPage: vi.fn(),
-  countEpisodes: vi.fn(),
-  getEpisode: vi.fn(),
-  getAnime: vi.fn(),
-}))
+const { getPage, countEpisodes, getEpisode, getAnime, getEpisodePlayback } =
+  vi.hoisted(() => ({
+    getPage: vi.fn(),
+    countEpisodes: vi.fn(),
+    getEpisode: vi.fn(),
+    getAnime: vi.fn(),
+    getEpisodePlayback: vi.fn(),
+  }))
 vi.mock('@anime/repositories/anime-episodes', () => ({
   animeEpisodesRepository: {
     getEpisodesPage: getPage,
@@ -37,6 +39,9 @@ vi.mock('@media/mappers/media-url', () => ({
 }))
 vi.mock('@anime/repositories/anime', () => ({
   animeRepository: { getAnimeByMalId: getAnime },
+}))
+vi.mock('../../../streaming/services/streaming', () => ({
+  streamingService: { getEpisodePlayback },
 }))
 
 const { animeEpisodesService } = await import('@anime/services/anime-episodes')
@@ -55,6 +60,7 @@ const input = { malId: 1, page: 1, limit: 24 }
 beforeEach(() => {
   vi.clearAllMocks()
   getAnime.mockResolvedValue({ malId: 1 })
+  getEpisodePlayback.mockResolvedValue({ sub: [], dub: [], subtitles: [] })
 })
 
 describe('animeEpisodesService.getEpisodes', () => {
@@ -94,32 +100,52 @@ describe('animeEpisodesService.getEpisodes', () => {
 })
 
 describe('animeEpisodesService.getEpisode', () => {
-  it('maps the episode with its synopsis', async () => {
+  it('maps the episode with its synopsis and attaches fresh per-request playback', async () => {
+    const playback = {
+      sub: [
+        {
+          id: 42,
+          provider: 'sun',
+          serverName: 'VidSrc',
+          format: 'hls',
+          quality: '1080p',
+          priority: 10,
+          url: `/api/stream/42/1700086400/${'a'.repeat(64)}`,
+        },
+      ],
+      dub: [],
+      subtitles: [],
+    }
     getEpisode.mockResolvedValue(row)
+    getEpisodePlayback.mockResolvedValue(playback)
 
     const { value } = await animeEpisodesService.getEpisode(1, 1)
 
     expect(getEpisode).toHaveBeenCalledWith(1, 1)
     expect(value.synopsis).toBe('Tijuana.')
+    expect(value.playback).toEqual(playback)
     expect(getAnime).toHaveBeenCalledWith(1)
+    expect(getEpisodePlayback).toHaveBeenCalledWith(10)
   })
 
-  it('throws EPISODE_NOT_FOUND when the anime exists', async () => {
+  it('throws EPISODE_NOT_FOUND when the anime exists without minting playback', async () => {
     getEpisode.mockResolvedValue(undefined)
     getAnime.mockResolvedValue({ malId: 1 })
 
     await expect(animeEpisodesService.getEpisode(1, 99)).rejects.toMatchObject({
       code: ErrorCodes.EPISODE_NOT_FOUND,
     })
+    expect(getEpisodePlayback).not.toHaveBeenCalled()
   })
 
-  it('throws ANIME_NOT_FOUND when the anime is missing', async () => {
+  it('throws ANIME_NOT_FOUND when the anime is missing without minting playback', async () => {
     getEpisode.mockResolvedValue(undefined)
     getAnime.mockResolvedValue(undefined)
 
     await expect(animeEpisodesService.getEpisode(2, 1)).rejects.toMatchObject({
       code: ErrorCodes.ANIME_NOT_FOUND,
     })
+    expect(getEpisodePlayback).not.toHaveBeenCalled()
   })
 })
 

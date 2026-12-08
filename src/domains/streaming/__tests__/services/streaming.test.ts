@@ -22,8 +22,14 @@ const envMock = vi.hoisted(() => ({
 vi.mock('@config/env', () => ({ env: envMock.env }))
 
 const getEpisodeSourceById = vi.fn()
+const getEpisodeSourcesByEpisodeId = vi.fn()
+const getEpisodeSubtitlesByEpisodeId = vi.fn()
 vi.mock('../../repositories/episode-source', () => ({
-  episodeSourceRepository: { getEpisodeSourceById },
+  episodeSourceRepository: {
+    getEpisodeSourceById,
+    getEpisodeSourcesByEpisodeId,
+    getEpisodeSubtitlesByEpisodeId,
+  },
 }))
 
 const fetchUpstreamStream = vi.fn()
@@ -61,7 +67,11 @@ beforeEach(() => {
     'test-stream-signing-secret-0123456789abcdef'
   envMock.env.MIRURO_SEAL_KEY = 'a54d389c18527d9fd3e7f0643e27edbe'
   getEpisodeSourceById.mockReset()
+  getEpisodeSourcesByEpisodeId.mockReset()
+  getEpisodeSubtitlesByEpisodeId.mockReset()
   fetchUpstreamStream.mockReset()
+  getEpisodeSourcesByEpisodeId.mockResolvedValue([])
+  getEpisodeSubtitlesByEpisodeId.mockResolvedValue([])
   getEpisodeSourceById.mockResolvedValue({
     id: 42,
     src: seal(MASTER_URL),
@@ -362,5 +372,100 @@ describe('streamingService.handleStreamRequest — response shaping', () => {
     expect(fetchUpstreamStream).toHaveBeenCalledWith(
       expect.objectContaining({ kind: 'seg' })
     )
+  })
+})
+
+describe('streamingService.getEpisodePlayback', () => {
+  it('groups signed sources by sub/dub in repository order and mints signed subtitles', async () => {
+    getEpisodeSourcesByEpisodeId.mockResolvedValue([
+      {
+        id: 101,
+        provider: 'sun',
+        serverName: 'VidSrc',
+        format: 'hls',
+        quality: '1080p',
+        audio: 'sub',
+        priority: 10,
+      },
+      {
+        id: 102,
+        provider: 'bee',
+        serverName: null,
+        format: 'hls',
+        quality: '720p',
+        audio: 'sub',
+        priority: 20,
+      },
+      {
+        id: 103,
+        provider: 'sun',
+        serverName: 'VidSrc',
+        format: 'hls',
+        quality: '1080p',
+        audio: 'dub',
+        priority: 15,
+      },
+    ])
+    getEpisodeSubtitlesByEpisodeId.mockResolvedValue([
+      { id: 1, language: 'English', src: SUBS_URL },
+      {
+        id: 2,
+        language: 'Spanish',
+        src: 'https://echomeadow.glowmoon.top/a/es.jpeg',
+      },
+    ])
+
+    const playback = await streamingService.getEpisodePlayback(10)
+
+    expect(getEpisodeSourcesByEpisodeId).toHaveBeenCalledWith(10)
+    expect(getEpisodeSubtitlesByEpisodeId).toHaveBeenCalledWith(10)
+    expect(playback.sub).toHaveLength(2)
+    expect(playback.sub.map((s) => s.id)).toEqual([101, 102])
+    expect(playback.sub[0]).toMatchObject({
+      id: 101,
+      provider: 'sun',
+      serverName: 'VidSrc',
+      format: 'hls',
+      quality: '1080p',
+      priority: 10,
+    })
+    expect(playback.sub[0].url).toMatch(
+      /^\/api\/stream\/101\/\d+\/[0-9a-f]{64}$/
+    )
+
+    expect(playback.dub).toHaveLength(1)
+    expect(playback.dub[0].id).toBe(103)
+    expect(playback.dub[0].url).toMatch(
+      /^\/api\/stream\/103\/\d+\/[0-9a-f]{64}$/
+    )
+
+    expect(playback.subtitles).toHaveLength(2)
+    expect(playback.subtitles[0].language).toBe('English')
+    const subPath = playback.subtitles[0].url.replace('/api/stream/', '')
+    const parsedSub = parseStreamPath(subPath)
+    expect(parsedSub.sourceId).toBe('101')
+    expect(parsedSub.kind).toBe('vtt')
+    expect(parsedSub.blob).toBe(seal(SUBS_URL))
+  })
+
+  it('returns empty playback without querying DB when STREAM_SIGNING_SECRET is unset', async () => {
+    envMock.env.STREAM_SIGNING_SECRET = undefined
+
+    const playback = await streamingService.getEpisodePlayback(10)
+
+    expect(playback).toEqual({ sub: [], dub: [], subtitles: [] })
+    expect(getEpisodeSourcesByEpisodeId).not.toHaveBeenCalled()
+    expect(getEpisodeSubtitlesByEpisodeId).not.toHaveBeenCalled()
+  })
+
+  it('returns empty subtitles when episode has subtitles but no video sources', async () => {
+    getEpisodeSourcesByEpisodeId.mockResolvedValue([])
+    getEpisodeSubtitlesByEpisodeId.mockResolvedValue([
+      { id: 1, language: 'English', src: SUBS_URL },
+    ])
+
+    const playback = await streamingService.getEpisodePlayback(10)
+
+    expect(playback).toEqual({ sub: [], dub: [], subtitles: [] })
   })
 })

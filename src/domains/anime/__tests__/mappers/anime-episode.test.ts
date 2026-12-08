@@ -60,11 +60,32 @@ describe('mapAnimeEpisodeItems', () => {
 })
 
 describe('mapAnimeEpisodeDetail', () => {
-  it('keeps the synopsis and drops animeId', () => {
+  it('keeps the synopsis, drops animeId, and defaults playback to empty', () => {
     const detail = mapAnimeEpisodeDetail(row())
     expect(detail.synopsis).toBe('Spike and Jet head to Tijuana.')
     expect(detail).not.toHaveProperty('animeId')
     expect(detail.imageUrl).toBe('/media/episode/10/thumbnail')
     expect(detail.altImageText).toBe('Image for Episode 1: Asteroid Blues')
+    expect(detail.playback).toEqual({ sub: [], dub: [], subtitles: [] })
+  })
+
+  it('attaches provided playback payload when passed', () => {
+    const playback = {
+      sub: [
+        {
+          id: 42,
+          provider: 'sun',
+          serverName: null,
+          format: 'hls',
+          quality: '1080p',
+          priority: 10,
+          url: `/api/stream/42/1700086400/${'a'.repeat(64)}`,
+        },
+      ],
+      dub: [],
+      subtitles: [],
+    }
+    const detail = mapAnimeEpisodeDetail(row(), playback)
+    expect(detail.playback).toEqual(playback)
   })
 })

@@ -116,9 +116,31 @@ describe('GET /api/anime/[malId]/episodes', () => {
 })
 
 describe('GET /api/anime/[malId]/episodes/[number]', () => {
-  it('returns the episode detail', async () => {
+  it('returns the episode detail with signed playback sources and subtitles', async () => {
+    const hmac = 'a'.repeat(64)
+    const playback = {
+      sub: [
+        {
+          id: 42,
+          provider: 'sun',
+          serverName: 'VidSrc',
+          format: 'hls',
+          quality: '1080p',
+          priority: 10,
+          url: `/api/stream/42/1700086400/${hmac}`,
+        },
+      ],
+      dub: [],
+      subtitles: [
+        {
+          id: 7,
+          language: 'English',
+          url: `/api/stream/42/1700086400/${hmac}/vtt/zTlM7GtoUrCgk4IJEESVkQ`,
+        },
+      ],
+    }
     getEpisode.mockResolvedValue({
-      value: { ...item, synopsis: 'Tijuana.' },
+      value: { ...item, synopsis: 'Tijuana.', playback },
       isStale: true,
     })
 
@@ -128,7 +150,25 @@ describe('GET /api/anime/[malId]/episodes/[number]', () => {
     expect(res.status).toBe(200)
     expect(getEpisode).toHaveBeenCalledWith(1, 1)
     expect(body.data.synopsis).toBe('Tijuana.')
+    expect(body.data.playback).toEqual(playback)
     expect(body.meta.stale).toBe(true)
+  })
+
+  it('returns the episode detail with empty playback when signing is unconfigured', async () => {
+    getEpisode.mockResolvedValue({
+      value: {
+        ...item,
+        synopsis: 'Tijuana.',
+        playback: { sub: [], dub: [], subtitles: [] },
+      },
+      isStale: false,
+    })
+
+    const res = await callDetail('1', '1')
+    const body = await res.json()
+
+    expect(res.status).toBe(200)
+    expect(body.data.playback).toEqual({ sub: [], dub: [], subtitles: [] })
   })
 
   it('rejects a non-integer episode number with 400', async () => {

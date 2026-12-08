@@ -14,6 +14,7 @@ import { DomainError } from '@shared/errors/app-error'
 const envMock = vi.hoisted(() => ({
   env: {
     NODE_ENV: 'test',
+    MIRURO_SEAL_KEY: 'a54d389c18527d9fd3e7f0643e27edbe',
     STREAM_SIGNING_SECRET: 'test-stream-signing-secret-0123456789abcdef' as
       | string
       | undefined,
@@ -21,9 +22,13 @@ const envMock = vi.hoisted(() => ({
 }))
 vi.mock('@config/env', () => ({ env: envMock.env }))
 
-const { signStreamSource, verifyStreamSignature, mintStreamUrl } = await import(
-  '../../signing'
-)
+const {
+  signStreamSource,
+  verifyStreamSignature,
+  mintStreamUrl,
+  mintSubtitleUrl,
+} = await import('../../signing')
+const { unseal } = await import('../../crypto')
 
 /** Catches a sync throw and returns its stable error code ('DID_NOT_THROW' when none). */
 const thrownCode = (fn: () => void): string => {
@@ -100,6 +105,29 @@ describe('mintStreamUrl (S-C consumer contract)', () => {
     expect(() =>
       verifyStreamSignature(sourceId, expiry, hmac, NOW)
     ).not.toThrow()
+  })
+
+  it('mints a signed vtt subtitle path whose blob unseals to the upstream URL', () => {
+    const subtitleSrc = 'https://echomeadow.glowmoon.top/a/track-en.jpeg'
+    const url = mintSubtitleUrl(42, subtitleSrc, 3_600)
+    const [sourceId, expiry, hmac, kind, blob] = url
+      .split('/api/stream/')[1]
+      .split('/')
+    expect(sourceId).toBe('42')
+    expect(kind).toBe('vtt')
+    expect(unseal(blob)).toBe(subtitleSrc)
+    expect(() =>
+      verifyStreamSignature(sourceId, expiry, hmac, NOW)
+    ).not.toThrow()
+  })
+
+  it('refuses to mint a subtitle path when the secret is unset', () => {
+    envMock.env.STREAM_SIGNING_SECRET = undefined
+    expect(
+      thrownCode(() =>
+        mintSubtitleUrl(42, 'https://echomeadow.glowmoon.top/a/track-en.jpeg')
+      )
+    ).toBe('STREAM_NOT_CONFIGURED')
   })
 })
 

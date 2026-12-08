@@ -83,3 +83,70 @@ describe('episodeSourceRepository.getEpisodeSourceById', () => {
     expect(calls.where).toBeDefined()
   })
 })
+
+describe('episodeSourceRepository.getEpisodeSourcesByEpisodeId', () => {
+  it('returns ordered playback sources for an episode', async () => {
+    const rows = [
+      {
+        id: 11,
+        provider: 'sun',
+        serverName: 'VidSrc',
+        format: 'hls',
+        quality: '1080p',
+        audio: 'sub',
+        priority: 10,
+      },
+      {
+        id: 12,
+        provider: 'bee',
+        serverName: null,
+        format: 'hls',
+        quality: null,
+        audio: 'dub',
+        priority: 20,
+      },
+    ]
+    const { chain, calls } = chainRecording(rows)
+    select.mockReturnValue(chain)
+
+    const result =
+      await episodeSourceRepository.getEpisodeSourcesByEpisodeId(10)
+    expect(result).toEqual(rows)
+    expect(calls.where).toBeDefined()
+    expect(calls.orderBy).toBeDefined()
+  })
+
+  it('wraps database failures in InfraError', async () => {
+    select.mockImplementation(throwOnQuery)
+    await expect(
+      episodeSourceRepository.getEpisodeSourcesByEpisodeId(10)
+    ).rejects.toBeInstanceOf(InfraError)
+  })
+})
+
+describe('episodeSourceRepository.getEpisodeSubtitlesByEpisodeId', () => {
+  it('returns ordered subtitles for an episode', async () => {
+    const rows = [
+      {
+        id: 1,
+        language: 'English',
+        src: 'https://echomeadow.glowmoon.top/a/en.jpeg',
+      },
+    ]
+    const { chain, calls } = chainRecording(rows)
+    select.mockReturnValue(chain)
+
+    const result =
+      await episodeSourceRepository.getEpisodeSubtitlesByEpisodeId(10)
+    expect(result).toEqual(rows)
+    expect(calls.where).toBeDefined()
+    expect(calls.orderBy).toBeDefined()
+  })
+
+  it('wraps database failures in InfraError', async () => {
+    select.mockImplementation(throwOnQuery)
+    await expect(
+      episodeSourceRepository.getEpisodeSubtitlesByEpisodeId(10)
+    ).rejects.toBeInstanceOf(InfraError)
+  })
+})

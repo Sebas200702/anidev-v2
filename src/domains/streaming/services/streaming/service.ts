@@ -31,14 +31,18 @@
  * carry them, and no response echoes them (see `errors/index.ts`).
  */
 import { env } from '@config/env'
-import { ValidationError } from '@shared/errors/app-error'
+import { DomainError, ValidationError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import { unseal } from '../../crypto'
 import { STREAM_KINDS } from '../../constants'
 import { assertUpstreamHostAllowed, mergeRowHeaders } from '../../hosts'
 import { classifyStreamKind, rewritePlaylist } from '../../playlist'
 import { episodeSourceRepository } from '../../repositories/episode-source'
-import { verifyStreamSignature } from '../../signing'
+import {
+  mintStreamUrl,
+  mintSubtitleUrl,
+  verifyStreamSignature,
+} from '../../signing'
 import {
   streamNotConfigured,
   streamSourceInvalid,
@@ -46,6 +50,9 @@ import {
   streamUpstreamError,
 } from '../../errors'
 import type {
+  EpisodePlayback,
+  EpisodePlaybackSource,
+  EpisodePlaybackSubtitle,
   StreamPathParts,
   StreamProxyKind,
 } from '../../types/streaming-types'
@@ -262,5 +269,75 @@ export const streamingService = {
     })
 
     return shapeResponse(response, kind, upstreamUrl, parts)
+  },
+
+  /**
+   * Mints fresh per-request signed playback sources (`sub`/`dub`) and subtitle
+   * URLs for an episode.
+   *
+   * @remarks
+   * Never cached: signatures embed a TTL and must be minted per request.
+   * Honors the optional all-or-none `STREAM_SIGNING_SECRET` invariant: when
+   * the secret is unset (or minting throws `STREAM_NOT_CONFIGURED`), returns
+   * empty arrays without querying the database or failing the episode detail
+   * endpoint.
+   *
+   * @param episodeId - Surrogate `episode.id`
+   * @returns Signed playback sources grouped by `sub`/`dub` (ordered by
+   * `priority ASC, id ASC`) and signed VTT subtitle tracks
+   * @throws {InfraError} `DB_ERROR` when the database query fails
+   */
+  async getEpisodePlayback(episodeId: number): Promise<EpisodePlayback> {
+    const empty: EpisodePlayback = { sub: [], dub: [], subtitles: [] }
+    if (!env.STREAM_SIGNING_SECRET) return empty
+
+    const [sourceRows, subtitleRows] = await Promise.all([
+      episodeSourceRepository.getEpisodeSourcesByEpisodeId(episodeId),
+      episodeSourceRepository.getEpisodeSubtitlesByEpisodeId(episodeId),
+    ])
+
+    try {
+      const sub: EpisodePlaybackSource[] = []
+      const dub: EpisodePlaybackSource[] = []
+      let primarySourceId: number | undefined
+
+      for (const row of sourceRows) {
+        if (row.audio !== 'sub' && row.audio !== 'dub') continue
+        const source: EpisodePlaybackSource = {
+          id: row.id,
+          provider: row.provider,
+          serverName: row.serverName,
+          format: row.format,
+          quality: row.quality,
+          priority: row.priority,
+          url: mintStreamUrl(row.id),
+        }
+        if (primarySourceId === undefined) primarySourceId = row.id
+        if (row.audio === 'sub') {
+          sub.push(source)
+        } else {
+          dub.push(source)
+        }
+      }
+
+      const subtitles: EpisodePlaybackSubtitle[] =
+        primarySourceId === undefined
+          ? []
+          : subtitleRows.map((row) => ({
+              id: row.id,
+              language: row.language,
+              url: mintSubtitleUrl(primarySourceId, row.src),
+            }))
+
+      return { sub, dub, subtitles }
+    } catch (error) {
+      if (
+        error instanceof DomainError &&
+        error.code === ErrorCodes.STREAM_NOT_CONFIGURED
+      ) {
+        return empty
+      }
+      throw error
+    }
   },
 }

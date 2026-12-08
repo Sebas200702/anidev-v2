@@ -73,6 +73,30 @@ describe('episode payload schemas', () => {
     altImageText: 'Image for Episode 1: Asteroid Blues',
   }
 
+  const emptyPlayback = { sub: [], dub: [], subtitles: [] }
+  const validHmac = 'a'.repeat(64)
+  const validPlayback = {
+    sub: [
+      {
+        id: 42,
+        provider: 'sun',
+        serverName: 'VidSrc',
+        format: 'hls',
+        quality: '1080p',
+        priority: 10,
+        url: `/api/stream/42/1700086400/${validHmac}`,
+      },
+    ],
+    dub: [],
+    subtitles: [
+      {
+        id: 7,
+        language: 'English',
+        url: `/api/stream/42/1700086400/${validHmac}/vtt/zTlM7GtoUrCgk4IJEESVkQ`,
+      },
+    ],
+  }
+
   it('requires the image URL and its alt text', () => {
     const { imageUrl: _image, ...withoutImage } = base
     const { altImageText: _alt, ...withoutAlt } = base
@@ -94,11 +118,60 @@ describe('episode payload schemas', () => {
     expect(parsed).not.toHaveProperty('synopsis')
   })
 
-  it('requires the synopsis key on the detail payload', () => {
+  it('requires the synopsis and playback keys on the detail payload', () => {
     expect(animeEpisodeDetailSchema.safeParse(base).success).toBe(false)
     expect(
       animeEpisodeDetailSchema.safeParse({ ...base, synopsis: null }).success
+    ).toBe(false)
+    expect(
+      animeEpisodeDetailSchema.safeParse({
+        ...base,
+        synopsis: null,
+        playback: emptyPlayback,
+      }).success
     ).toBe(true)
+    expect(
+      animeEpisodeDetailSchema.safeParse({
+        ...base,
+        synopsis: 'Tijuana.',
+        playback: validPlayback,
+      }).success
+    ).toBe(true)
+  })
+
+  it('rejects raw upstream URLs in playback sources and subtitles', () => {
+    expect(
+      animeEpisodeDetailSchema.safeParse({
+        ...base,
+        synopsis: null,
+        playback: {
+          ...emptyPlayback,
+          sub: [
+            {
+              ...validPlayback.sub[0],
+              url: 'https://echomeadow.glowmoon.top/master.m3u8',
+            },
+          ],
+        },
+      }).success
+    ).toBe(false)
+
+    expect(
+      animeEpisodeDetailSchema.safeParse({
+        ...base,
+        synopsis: null,
+        playback: {
+          ...emptyPlayback,
+          subtitles: [
+            {
+              id: 7,
+              language: 'English',
+              url: 'https://echomeadow.glowmoon.top/en.jpeg',
+            },
+          ],
+        },
+      }).success
+    ).toBe(false)
   })
 })
 

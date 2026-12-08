@@ -9,11 +9,15 @@
  * noise. Failures wrap in the shared `dbError` factory (500 `DB_ERROR`).
  */
 import { db } from '@db/client'
-import { episodeSource } from '@db/schemas/episode'
+import { episodeSource, episodeSubtitle } from '@db/schemas/episode'
 import { dbError } from '@shared/errors/db-errors'
 import type { UpstreamHeaders } from '../../types/streaming-types'
-import type { EpisodeSourceRow } from './types'
-import { eq } from 'drizzle-orm'
+import type {
+  EpisodePlaybackSourceRow,
+  EpisodeSourceRow,
+  EpisodeSubtitleRow,
+} from './types'
+import { asc, eq } from 'drizzle-orm'
 
 /**
  * Keeps only string-valued keys from the raw jsonb; `null` when absent.
@@ -66,6 +70,69 @@ export const episodeSourceRepository = {
       throw dbError(
         'getEpisodeSourceById',
         { table: 'episode_source', id },
+        error
+      )
+    }
+  },
+
+  /**
+   * Loads all playback source metadata rows for one episode, ordered by
+   * `priority ASC, id ASC`.
+   *
+   * @param episodeId - Surrogate `episode.id`
+   * @returns Narrow playback metadata rows (omits `src` and `headers`)
+   * @throws {InfraError} When the database query fails
+   */
+  async getEpisodeSourcesByEpisodeId(
+    episodeId: number
+  ): Promise<EpisodePlaybackSourceRow[]> {
+    try {
+      return await db
+        .select({
+          id: episodeSource.id,
+          provider: episodeSource.provider,
+          serverName: episodeSource.serverName,
+          format: episodeSource.format,
+          quality: episodeSource.quality,
+          audio: episodeSource.audio,
+          priority: episodeSource.priority,
+        })
+        .from(episodeSource)
+        .where(eq(episodeSource.episodeId, episodeId))
+        .orderBy(asc(episodeSource.priority), asc(episodeSource.id))
+    } catch (error) {
+      throw dbError(
+        'getEpisodeSourcesByEpisodeId',
+        { table: 'episode_source', episodeId },
+        error
+      )
+    }
+  },
+
+  /**
+   * Loads all subtitle tracks for one episode, ordered by `id ASC`.
+   *
+   * @param episodeId - Surrogate `episode.id`
+   * @returns Subtitle rows whose `src` will be sealed into signed VTT paths
+   * @throws {InfraError} When the database query fails
+   */
+  async getEpisodeSubtitlesByEpisodeId(
+    episodeId: number
+  ): Promise<EpisodeSubtitleRow[]> {
+    try {
+      return await db
+        .select({
+          id: episodeSubtitle.id,
+          language: episodeSubtitle.language,
+          src: episodeSubtitle.src,
+        })
+        .from(episodeSubtitle)
+        .where(eq(episodeSubtitle.episodeId, episodeId))
+        .orderBy(asc(episodeSubtitle.id))
+    } catch (error) {
+      throw dbError(
+        'getEpisodeSubtitlesByEpisodeId',
+        { table: 'episode_subtitle', episodeId },
         error
       )
     }

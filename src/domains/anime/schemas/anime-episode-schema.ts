@@ -39,11 +39,54 @@ export const animeEpisodeItemSchema = z.object({
   altImageText: z.string(),
 })
 
+const signedManifestUrlSchema = z
+  .string()
+  .regex(/^\/api\/stream\/\d+\/\d+\/[0-9a-f]{64}$/, 'Invalid signed stream URL')
+
+const signedSubtitleUrlSchema = z
+  .string()
+  .regex(
+    /^\/api\/stream\/\d+\/\d+\/[0-9a-f]{64}\/vtt\/[A-Za-z0-9_-]+$/,
+    'Invalid signed subtitle URL'
+  )
+
 /**
- * Validates a single episode with its synopsis.
+ * Validates one signed playback source in an episode detail payload.
+ */
+export const animeEpisodePlaybackSourceSchema = z.object({
+  id: z.number().int().positive(),
+  provider: z.string().min(1),
+  serverName: z.string().nullable(),
+  format: z.string().min(1),
+  quality: z.string().nullable(),
+  priority: z.number().int(),
+  url: signedManifestUrlSchema,
+})
+
+/**
+ * Validates one signed subtitle track in an episode detail payload.
+ */
+export const animeEpisodeSubtitleSchema = z.object({
+  id: z.number().int().positive(),
+  language: z.string().min(1),
+  url: signedSubtitleUrlSchema,
+})
+
+/**
+ * Validates the per-request signed playback payload attached to episode detail.
+ */
+export const animeEpisodePlaybackSchema = z.object({
+  sub: z.array(animeEpisodePlaybackSourceSchema),
+  dub: z.array(animeEpisodePlaybackSourceSchema),
+  subtitles: z.array(animeEpisodeSubtitleSchema),
+})
+
+/**
+ * Validates a single episode with its synopsis and per-request signed playback.
  */
 export const animeEpisodeDetailSchema = animeEpisodeItemSchema.extend({
   synopsis: z.string().nullable(),
+  playback: animeEpisodePlaybackSchema,
 })
 
 /**

@@ -54,3 +54,41 @@ export interface UpstreamTarget {
   /** Client `Range` header passed through for byte-range serving. */
   range?: string
 }
+
+/** Signed playback source emitted by the episode detail API (S-C). */
+export interface EpisodePlaybackSource {
+  /** Serial `episode_source.id`. */
+  id: number
+  /** Upstream provider key (`sun`, `bee`, `miruro`, …). */
+  provider: string
+  /** Optional upstream server label. */
+  serverName: string | null
+  /** Container format (`hls`, `mp4`, `webm`). */
+  format: string
+  /** Optional resolution/quality label. */
+  quality: string | null
+  /** Preference order within an audio group (lower first). */
+  priority: number
+  /** Per-request signed manifest path `/api/stream/{sourceId}/{expiry}/{hmac}`. */
+  url: string
+}
+
+/** Signed subtitle track emitted by the episode detail API (S-C). */
+export interface EpisodePlaybackSubtitle {
+  /** Serial `episode_subtitle.id`. */
+  id: number
+  /** Subtitle language code or label. */
+  language: string
+  /** Per-request signed VTT path `/api/stream/{sourceId}/{expiry}/{hmac}/vtt/{blob}`. */
+  url: string
+}
+
+/** Per-request signed playback payload attached to episode details. */
+export interface EpisodePlayback {
+  /** Subtitled sources ordered by `priority ASC, id ASC`. */
+  sub: EpisodePlaybackSource[]
+  /** Dubbed sources ordered by `priority ASC, id ASC`. */
+  dub: EpisodePlaybackSource[]
+  /** Subtitle tracks ordered by `id ASC`. */
+  subtitles: EpisodePlaybackSubtitle[]
+}

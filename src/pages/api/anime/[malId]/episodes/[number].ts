@@ -7,7 +7,9 @@
  *
  * **Authentication:** Public — nested under the `/api/anime` public prefix.
  *
- * Returns one episode, including its synopsis.
+ * Returns one episode, including its synopsis and per-request signed playback
+ * sources (`sub`/`dub`) and subtitles. When `STREAM_SIGNING_SECRET` is unset,
+ * `playback` returns empty arrays instead of failing the request.
  *
  * @see {@link getAnimeEpisodeSchema} — request validation schema
  * @see {@link animeEpisodeResponseSchema} — response validation schema

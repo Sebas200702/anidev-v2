@@ -18,6 +18,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { env } from '@config/env'
 import { STREAM_URL_TTL_SECONDS } from '../constants'
+import { parseProxyPath, seal } from '../crypto'
 import { streamNotConfigured, streamSignatureInvalid } from '../errors'
 
 /** Computes the hex HMAC over `sourceId|expiry` with the configured secret. */
@@ -88,4 +89,32 @@ export const mintStreamUrl = (
     sourceIdText,
     expiryText
   )}`
+}
+
+/**
+ * Mints a signed VTT subtitle proxy path anchored to an `episode_source` row.
+ *
+ * @remarks Reuses the `/api/stream/{sourceId}/{expiry}/{hmac}/vtt/{sealedBlob}`
+ * contract handled by {@linkcode streamingService.handleStreamRequest} so
+ * upstream `.jpeg`-disguised subtitle tracks are fetched with per-host headers
+ * and normalized to `text/vtt`.
+ *
+ * @param sourceId - Serial `episode_source.id` authorizing the proxy lookup
+ * @param subtitleSrc - Upstream subtitle URL from `episode_subtitle.src`
+ * @param ttlSeconds - Lifetime of the minted URL; defaults to
+ * {@linkcode STREAM_URL_TTL_SECONDS}
+ * @returns Origin-relative signed VTT path
+ * @throws {DomainError} `STREAM_NOT_CONFIGURED` when the secret is unset
+ */
+export const mintSubtitleUrl = (
+  sourceId: number,
+  subtitleSrc: string,
+  ttlSeconds = STREAM_URL_TTL_SECONDS
+): string => {
+  const expiry = Math.floor(Date.now() / 1000) + ttlSeconds
+  const sourceIdText = String(sourceId)
+  const expiryText = String(expiry)
+  const hmac = signStreamSource(sourceIdText, expiryText)
+  const upstream = parseProxyPath(subtitleSrc)
+  return `/api/stream/${sourceIdText}/${expiryText}/${hmac}/vtt/${seal(upstream)}`
 }
