@@ -75,7 +75,7 @@ const stores = streams.flatMap(({ provider, url }) => {
       )
     }
   </div>
-  <div class="flex items-center gap-1">
+  <div class="flex items-center gap-0.5">
     {
       stores.map(({ icon: StoreIcon, name, url }) => (
         <a
@@ -86,7 +86,7 @@ const stores = streams.flatMap(({ provider, url }) => {
           title={name}
           class="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus hidden size-10 place-items-center rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:grid"
         >
-          <StoreIcon aria-hidden="true" className="size-6" strokeWidth={1.75} />
+          <StoreIcon aria-hidden="true" className="size-9" strokeWidth={1.5} />
         </a>
       ))
     }
