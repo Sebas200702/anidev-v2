@@ -86,6 +86,26 @@ describe('mapMusicListToAnimeMusic', () => {
     ])
   })
 
+  it('maps artists with a staff portrait when they have a MAL id', () => {
+    const [theme] = mapMusicListToAnimeMusic([
+      {
+        ...music({}),
+        artists: [
+          { name: 'Yui', malId: 5287 },
+          { name: 'SID', malId: null },
+        ],
+      },
+    ])
+    expect(theme.artists).toEqual([
+      { name: 'Yui', imageUrl: '/media/staff/5287/poster/small' },
+      { name: 'SID', imageUrl: null },
+    ])
+  })
+
+  it('maps a theme without artist data to an empty artist list', () => {
+    expect(mapMusicListToAnimeMusic([music({})])[0].artists).toEqual([])
+  })
+
   it('returns an empty array for an empty list', () => {
     expect(mapMusicListToAnimeMusic([])).toEqual([])
   })

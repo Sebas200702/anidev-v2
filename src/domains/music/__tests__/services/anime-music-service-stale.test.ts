@@ -46,6 +46,16 @@ vi.mock('@music/repositories/anime-music', () => ({
   },
 }))
 
+const { findArtistsByMusicIdsMock } = vi.hoisted(() => ({
+  findArtistsByMusicIdsMock: vi.fn(),
+}))
+
+vi.mock('@music/repositories/music-relation', () => ({
+  musicRelationRepository: {
+    findArtistsByMusicIds: findArtistsByMusicIdsMock,
+  },
+}))
+
 import { getMusicByAnimeId } from '@music/services/anime-music'
 import { CacheTtl } from '@lib/cache/config'
 
@@ -54,11 +64,30 @@ const TRACKS = [
   { id: 2, title: 'The Real Folk Blues', type: 'ED' },
 ]
 
+/** What a compute stores: each track with its (here empty) artists. */
+const COMPUTED = TRACKS.map((track) => ({ ...track, artists: [] }))
+
 describe('getMusicByAnimeId stale-serve degradation', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     findMusicByAnimeIdMock.mockResolvedValue(TRACKS)
+    findArtistsByMusicIdsMock.mockResolvedValue([])
     setMock.mockResolvedValue('OK')
+  })
+
+  it('computes each theme with its artists on a cache miss', async () => {
+    getMock.mockResolvedValue(null)
+    findArtistsByMusicIdsMock.mockResolvedValueOnce([
+      { id: 9, name: 'The Seatbelts', malId: 42, musicId: 1 },
+    ])
+
+    const result = await getMusicByAnimeId(1)
+
+    expect(findArtistsByMusicIdsMock).toHaveBeenCalledWith([1, 2])
+    expect(result.value.map(({ artists }) => artists)).toEqual([
+      [{ name: 'The Seatbelts', malId: 42 }],
+      [],
+    ])
   })
 
   it('serves a cache hit with isStale: false without touching the repository', async () => {
@@ -107,11 +136,11 @@ describe('getMusicByAnimeId stale-serve degradation', () => {
 
     const result = await getMusicByAnimeId(5114)
 
-    expect(result).toEqual({ value: TRACKS, isStale: false })
+    expect(result).toEqual({ value: COMPUTED, isStale: false })
     expect(findMusicByAnimeIdMock).toHaveBeenCalledWith(5114)
     expect(setMock).toHaveBeenCalledWith(
       'music:anime:5114|http://localhost:4321',
-      JSON.stringify(TRACKS),
+      JSON.stringify(COMPUTED),
       'EX',
       CacheTtl.Medium
     )
@@ -124,7 +153,7 @@ describe('getMusicByAnimeId stale-serve degradation', () => {
 
     expect(setMock).toHaveBeenCalledWith(
       'music:anime:5114:stale|http://localhost:4321',
-      JSON.stringify(TRACKS),
+      JSON.stringify(COMPUTED),
       'EX',
       CacheTtl.Stale
     )

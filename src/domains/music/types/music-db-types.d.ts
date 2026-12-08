@@ -96,6 +96,21 @@ export type AnimeThemeDB = {
   episodes: string | null
 }
 
+/** Artist credited on an anime theme; `malId` links to the staff portrait. */
+export type AnimeThemeArtist = {
+  name: string
+  malId: number | null
+}
+
+/**
+ * {@link AnimeThemeDB} with its credited artists (`music_artist` → `artist`).
+ *
+ * @see {@link getMusicByAnimeId}
+ */
+export type AnimeThemeWithArtists = AnimeThemeDB & {
+  artists: AnimeThemeArtist[]
+}
+
 /**
  * Store link row of a music track (`music_stream` projection).
  *

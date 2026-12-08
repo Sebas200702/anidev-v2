@@ -84,6 +84,7 @@ export const animeFullFixture: AnimeFullDetails = {
         type: 'opening',
         episodes: '1-25',
         url: themeUrl(1),
+        artists: [],
       },
     ],
     endings: [
@@ -93,6 +94,7 @@ export const animeFullFixture: AnimeFullDetails = {
         type: 'ending',
         episodes: '1-12, 14-25',
         url: themeUrl(2),
+        artists: [],
       },
       {
         order: 2,
@@ -100,6 +102,7 @@ export const animeFullFixture: AnimeFullDetails = {
         type: 'ending',
         episodes: '26',
         url: themeUrl(3),
+        artists: [],
       },
     ],
   },

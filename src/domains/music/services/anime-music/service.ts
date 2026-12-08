@@ -7,11 +7,23 @@
  * tagged stale instead of throwing.
  */
 import { animeMusicRepository } from '@music/repositories/anime-music'
-import type { AnimeThemeDB } from '@music/types/music-db-types'
+import { musicRelationRepository } from '@music/repositories/music-relation'
+import type { AnimeThemeWithArtists } from '@music/types/music-db-types'
 import { animeMusicCache } from '@music/cache/anime-music-cache'
 import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import { CacheTtl } from '@lib/cache/config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
+import { attachArtists } from './helpers'
+
+const findThemesWithArtists = async (
+  animeId: number
+): Promise<AnimeThemeWithArtists[]> => {
+  const themes = await animeMusicRepository.findMusicByAnimeId(animeId)
+  const artists = await musicRelationRepository.findArtistsByMusicIds(
+    themes.map(({ id }) => id)
+  )
+  return attachArtists(themes, artists)
+}
 
 /**
  * Loads the music entries linked to an anime.
@@ -28,14 +40,14 @@ import type { StaleResult } from '@lib/cache/cache-store-types'
  */
 export const getMusicByAnimeId = async (
   animeId: number
-): Promise<StaleResult<AnimeThemeDB[]>> =>
+): Promise<StaleResult<AnimeThemeWithArtists[]>> =>
   withStaleCache({
     key: animeMusicCache.key(animeId),
     staleKey: `${animeMusicCache.key(animeId)}:stale`,
     getCache: () => animeMusicCache.get(animeId),
-    getStaleCache: (key) => cacheGet<AnimeThemeDB[]>(key),
+    getStaleCache: (key) => cacheGet<AnimeThemeWithArtists[]>(key),
     setCache: (_, value) => animeMusicCache.set(animeId, value),
     setStaleCache: (key, value) =>
       cacheSet(key, value, { ttlSeconds: CacheTtl.Stale }),
-    compute: () => animeMusicRepository.findMusicByAnimeId(animeId),
+    compute: () => findThemesWithArtists(animeId),
   })

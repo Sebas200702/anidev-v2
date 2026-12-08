@@ -56,6 +56,7 @@ export const animeFullFixture = {
         type: 'opening',
         episodes: '1-25',
         url: 'https://example.com/op1',
+        artists: [{ name: 'The Seatbelts', imageUrl: null }],
       },
     ],
     endings: [],
