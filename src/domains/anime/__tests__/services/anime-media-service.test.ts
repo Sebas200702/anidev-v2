@@ -195,6 +195,9 @@ describe('animeMediaService cache wiring', () => {
       ttlSeconds: CacheTtl.Long,
       staleTtlSeconds: CacheTtl.Stale,
     })
+  })
+})
+
 describe('animeMediaService — parental floor', () => {
   it('hides the media of an adult anime even when assets exist', async () => {
     getMedia.mockResolvedValue(rows)
