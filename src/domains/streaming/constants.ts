@@ -105,6 +105,7 @@ export const UPSTREAM_HOST_SUFFIX_HEADERS: Record<string, UpstreamHeaders> = {
     Referer: 'https://jkanime.net/',
     Origin: 'https://jkanime.net',
   },
+  '.strem.io': {},
 }
 
 /**

@@ -121,13 +121,18 @@ describe('episode payload schemas', () => {
         quality: '1080p',
         priority: 10,
         url: `/api/stream/42/1700086400/${validHmac}`,
+        audioLanguage: 'ja',
+        subtitleType: 'softsub',
+        hardsubLanguage: null,
+        hasSubtitles: true,
       },
     ],
     dub: [],
     subtitles: [
       {
         id: 7,
-        language: 'English',
+        language: 'en',
+        label: 'English',
         url: `/api/stream/42/1700086400/${validHmac}/vtt/zTlM7GtoUrCgk4IJEESVkQ`,
       },
     ],
@@ -201,7 +206,8 @@ describe('episode payload schemas', () => {
           subtitles: [
             {
               id: 7,
-              language: 'English',
+              language: 'en',
+              label: 'English',
               url: 'https://echomeadow.glowmoon.top/en.jpeg',
             },
           ],

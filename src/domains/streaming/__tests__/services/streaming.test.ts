@@ -347,9 +347,30 @@ describe('streamingService.handleStreamRequest — response shaping', () => {
       manifestRequest(manifest),
       manifest
     )
-    expect(response.headers.get('content-type')).toBe('text/vtt')
+    expect(response.headers.get('content-type')).toBe('text/vtt; charset=utf-8')
     const body = await response.text()
     expect(body).toBe('WEBVTT\n')
+  })
+
+  it('converts SRT subtitle responses to WEBVTT with text/vtt; charset=utf-8', async () => {
+    const srtUrl = 'https://subs5.strem.io/en/download/subencoding-utf8/12345'
+    fetchUpstreamStream.mockResolvedValue(
+      new Response('1\r\n00:00:01,876 --> 00:00:05,422\r\nHello, Spike!\r\n', {
+        status: 200,
+        headers: { 'Content-Type': 'text/plain' },
+      })
+    )
+    const { manifest } = signedPath()
+    const path = `${manifest}/vtt/${seal(srtUrl)}`
+    const response = await streamingService.handleStreamRequest(
+      manifestRequest(path),
+      path
+    )
+    expect(response.headers.get('content-type')).toBe('text/vtt; charset=utf-8')
+    const body = await response.text()
+    expect(body).toBe(
+      'WEBVTT\n\n1\n00:00:01.876 --> 00:00:05.422\nHello, Spike!\n'
+    )
   })
 
   it('serves progressive sources (mp4/webm) as byte streams via the segment kind', async () => {
@@ -428,24 +449,101 @@ describe('streamingService.getEpisodePlayback', () => {
       format: 'hls',
       quality: '1080p',
       priority: 10,
+      audioLanguage: 'ja',
+      subtitleType: 'softsub',
+      hardsubLanguage: null,
+      hasSubtitles: true,
     })
     expect(playback.sub[0].url).toMatch(
       /^\/api\/stream\/101\/\d+\/[0-9a-f]{64}$/
     )
 
     expect(playback.dub).toHaveLength(1)
-    expect(playback.dub[0].id).toBe(103)
+    expect(playback.dub[0]).toMatchObject({
+      id: 103,
+      audioLanguage: 'en',
+      subtitleType: 'softsub',
+      hardsubLanguage: null,
+      hasSubtitles: true,
+    })
     expect(playback.dub[0].url).toMatch(
       /^\/api\/stream\/103\/\d+\/[0-9a-f]{64}$/
     )
 
     expect(playback.subtitles).toHaveLength(2)
-    expect(playback.subtitles[0].language).toBe('English')
+    expect(playback.subtitles[0]).toMatchObject({
+      id: 1,
+      language: 'en',
+      label: 'English',
+    })
+    expect(playback.subtitles[1]).toMatchObject({
+      id: 2,
+      language: 'es',
+      label: 'Español',
+    })
     const subPath = playback.subtitles[0].url.replace('/api/stream/', '')
     const parsedSub = parseStreamPath(subPath)
     expect(parsedSub.sourceId).toBe('101')
     expect(parsedSub.kind).toBe('vtt')
     expect(parsedSub.blob).toBe(seal(SUBS_URL))
+  })
+
+  it('deduplicates subtitles by normalized BCP-47 language and emits jkanime hardsub metadata', async () => {
+    getEpisodeSourcesByEpisodeId.mockResolvedValue([
+      {
+        id: 301,
+        provider: 'jkanime',
+        serverName: 'Stream',
+        format: 'hls',
+        quality: '1080p',
+        audio: 'sub',
+        priority: 1,
+      },
+      {
+        id: 302,
+        provider: 'sun',
+        serverName: 'VidSrc',
+        format: 'hls',
+        quality: '1080p',
+        audio: 'sub',
+        priority: 2,
+      },
+    ])
+    getEpisodeSubtitlesByEpisodeId.mockResolvedValue([
+      { id: 10, language: 'spa', src: 'https://subs5.strem.io/es-1.srt' },
+      { id: 11, language: 'Spanish', src: 'https://subs5.strem.io/es-2.srt' },
+      { id: 12, language: 'pob', src: 'https://subs5.strem.io/pt-br.srt' },
+    ])
+
+    const playback = await streamingService.getEpisodePlayback(10)
+
+    expect(playback.sub[0]).toMatchObject({
+      id: 301,
+      provider: 'jkanime',
+      audioLanguage: 'ja',
+      subtitleType: 'hardsub',
+      hardsubLanguage: 'es',
+      hasSubtitles: true,
+    })
+    expect(playback.sub[1]).toMatchObject({
+      id: 302,
+      provider: 'sun',
+      audioLanguage: 'ja',
+      subtitleType: 'softsub',
+      hardsubLanguage: null,
+      hasSubtitles: true,
+    })
+    expect(playback.subtitles).toHaveLength(2)
+    expect(
+      playback.subtitles.map((s) => ({
+        id: s.id,
+        language: s.language,
+        label: s.label,
+      }))
+    ).toEqual([
+      { id: 10, language: 'es', label: 'Español' },
+      { id: 12, language: 'pt-BR', label: 'Português (Brasil)' },
+    ])
   })
 
   it('returns empty playback without querying DB when STREAM_SIGNING_SECRET is unset', async () => {

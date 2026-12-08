@@ -39,7 +39,15 @@ import {
   isUpstreamHostAllowed,
   mergeRowHeaders,
 } from '../../hosts'
-import { classifyStreamKind, rewritePlaylist } from '../../playlist'
+import {
+  normalizeSubtitleLanguage,
+  resolveSourceLanguageMetadata,
+} from '../../languages'
+import {
+  classifyStreamKind,
+  normalizeToWebVtt,
+  rewritePlaylist,
+} from '../../playlist'
 import { resolveProviderStrategy, resolveSealedUrl } from '../../providers'
 import { episodeSourceRepository } from '../../repositories/episode-source'
 import {
@@ -182,9 +190,11 @@ const shapeResponse = async (
   }
 
   if (kind === 'vtt') {
-    return new Response(response.body, {
+    const text = await readManifestText(response)
+    const vtt = normalizeToWebVtt(text)
+    return new Response(vtt, {
       status: response.status,
-      headers: { 'Content-Type': 'text/vtt' },
+      headers: { 'Content-Type': 'text/vtt; charset=utf-8' },
     })
   }
 
@@ -219,7 +229,8 @@ const isPlayableSource = (row: { provider: string; src?: string }): boolean => {
 const collectPlayableSources = (
   sourceRows: Awaited<
     ReturnType<typeof episodeSourceRepository.getEpisodeSourcesByEpisodeId>
-  >
+  >,
+  hasExternalSubtitles: boolean
 ): {
   sub: EpisodePlaybackSource[]
   dub: EpisodePlaybackSource[]
@@ -232,6 +243,11 @@ const collectPlayableSources = (
   for (const row of sourceRows) {
     if (row.audio !== 'sub' && row.audio !== 'dub') continue
     if (!isPlayableSource(row)) continue
+    const languageMeta = resolveSourceLanguageMetadata(
+      row.provider,
+      row.audio,
+      hasExternalSubtitles
+    )
     const source: EpisodePlaybackSource = {
       id: row.id,
       provider: row.provider,
@@ -240,6 +256,7 @@ const collectPlayableSources = (
       quality: row.quality,
       priority: row.priority,
       url: mintStreamUrl(row.id),
+      ...languageMeta,
     }
     primarySourceId ??= row.id
     if (row.audio === 'sub') {
@@ -259,11 +276,22 @@ const mintEpisodeSubtitles = (
   >
 ): EpisodePlaybackSubtitle[] => {
   if (primarySourceId === undefined) return []
-  return subtitleRows.map((row) => ({
-    id: row.id,
-    language: row.language,
-    url: mintSubtitleUrl(primarySourceId, row.src),
-  }))
+  const seen = new Set<string>()
+  const subtitles: EpisodePlaybackSubtitle[] = []
+
+  for (const row of subtitleRows) {
+    const { code, label } = normalizeSubtitleLanguage(row.language)
+    if (seen.has(code)) continue
+    seen.add(code)
+    subtitles.push({
+      id: row.id,
+      language: code,
+      label,
+      url: mintSubtitleUrl(primarySourceId, row.src),
+    })
+  }
+
+  return subtitles
 }
 
 /**
@@ -340,7 +368,10 @@ export const streamingService = {
     ])
 
     try {
-      const { sub, dub, primarySourceId } = collectPlayableSources(sourceRows)
+      const { sub, dub, primarySourceId } = collectPlayableSources(
+        sourceRows,
+        subtitleRows.length > 0
+      )
       const subtitles = mintEpisodeSubtitles(primarySourceId, subtitleRows)
       return { sub, dub, subtitles }
     } catch (error) {

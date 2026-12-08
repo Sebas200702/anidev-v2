@@ -4,3 +4,4 @@
  * @module domains/streaming/playlist
  */
 export * from './rewriter'
+export * from './vtt'
