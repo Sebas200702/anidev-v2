@@ -38,6 +38,7 @@ const tabs = sections.map((section) => ({
 ---
 
 <script>
+  import { initCastLanguages } from '@anime/components/anime-cast/script'
   import { initMediaGallery } from '@anime/components/anime-media-gallery/script'
   import { initImageViewers } from '@components/image-viewer/script'
   import { initAnimeTabs } from './script'
@@ -45,7 +46,12 @@ const tabs = sections.map((section) => ({
   // Swapped-in panels arrive without their own scripts (Astro strips them
   // from partials), so the tab bar boots the delegated panel behaviours too.
   const init = () => {
-    const disposers = [initAnimeTabs(), initMediaGallery(), initImageViewers()]
+    const disposers = [
+      initAnimeTabs(),
+      initMediaGallery(),
+      initImageViewers(),
+      initCastLanguages(),
+    ]
     return () => disposers.forEach((dispose) => dispose())
   }
 

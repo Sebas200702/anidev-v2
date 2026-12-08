@@ -45,6 +45,17 @@ Related. Overview is `/anime/{malId}/{slug}`; every other tab is
 - **THEN** it shows that section complete (every character, staff member,
   theme, media item and related work); hero and aside stay on every tab
 
+#### Scenario: Character cards and dub languages
+
+- **WHEN** a character card renders
+- **THEN** it shows the character's portrait and role on the left and the
+  voice actor's name and portrait on the right, Japanese by default
+- **WHEN** the Characters tab renders a cast voiced in more than one language
+- **THEN** it offers one chip per dub language (Japanese first, then by
+  characters voiced, each with its count); choosing one swaps every card to
+  that language's voice actor, or "Not dubbed" when the character has none
+- **AND** Overview shows the Japanese voices only, without the chips
+
 #### Scenario: Full media gallery
 
 - **WHEN** the Media tab renders

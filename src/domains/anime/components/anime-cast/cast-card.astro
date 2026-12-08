@@ -1,0 +1,75 @@
+---
+/**
+ * CastCard — one character with their voice actor, portraits at both ends.
+ *
+ * @module domains/anime/components/anime-cast/cast-card
+ * @remarks
+ * Renders, per dub language in `languages`, the voice's name (under the
+ * character) and portrait (right edge), both tagged `data-cast-voice`;
+ * only `active` is visible and the language picker (`script.ts`) flips
+ * the rest. A character
+ * without a voice in a language shows an empty plate instead.
+ */
+import { formatPersonName } from '@anime/utils/person-name'
+import type { AnimeCharacter } from '@anime/types'
+import CastPortrait from './cast-portrait.astro'
+import { pickVoiceActor } from './helpers'
+import type { CastLanguage } from './types'
+
+interface Props {
+  character: AnimeCharacter
+  languages: CastLanguage[]
+  /** Language id visible on first render. */
+  active: string
+}
+
+const { character, languages, active } = Astro.props as Props
+const { name, role, imageUrl, voiceActors } = character
+const characterName = name ? formatPersonName(name) : 'Unknown character'
+const voices = languages.map((language) => {
+  const actor = pickVoiceActor(voiceActors, language.id)
+  return { ...language, actorName: actor && formatPersonName(actor.name), actor }
+})
+---
+
+<li
+  class="group/cast border-border bg-surface-raised hover:border-border-strong flex min-h-28 overflow-hidden rounded-lg border transition-colors duration-200 md:min-h-32"
+>
+  <CastPortrait name={characterName} imageUrl={imageUrl} />
+  <div class="flex min-w-0 flex-1 flex-col justify-between gap-2 p-3">
+    <div class="flex min-w-0 flex-col gap-1">
+      <p class="font-heading text-on-surface truncate text-sm font-bold md:text-base">
+        {characterName}
+      </p>
+      {role && <p class="plate-label text-editorial-ink">{role}</p>}
+    </div>
+    {
+      voices.map(({ id, label, actorName }) => (
+        <div
+          data-cast-voice={id}
+          hidden={id !== active}
+          class="flex min-w-0 flex-col items-end gap-1 text-right"
+        >
+          <p class="text-on-surface max-w-full truncate text-sm">
+            {actorName ?? 'Not dubbed'}
+          </p>
+          <p class="plate-label">{label}</p>
+        </div>
+      ))
+    }
+  </div>
+  {
+    voices.map(({ id, actor, actorName }) => (
+      <div data-cast-voice={id} hidden={id !== active} class="flex shrink-0">
+        {actor ? (
+          <CastPortrait name={actorName ?? ''} imageUrl={actor.imageUrl} />
+        ) : (
+          <span
+            aria-hidden="true"
+            class="border-border-strong bg-surface aspect-3/4 w-20 border-l border-dashed md:w-24"
+          />
+        )}
+      </div>
+    ))
+  }
+</li>

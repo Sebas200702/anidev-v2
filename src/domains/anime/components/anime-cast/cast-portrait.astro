@@ -1,0 +1,44 @@
+---
+/**
+ * CastPortrait — full-bleed 3:4 portrait at either end of a cast card.
+ *
+ * @module domains/anime/components/anime-cast/cast-portrait
+ * @remarks
+ * Shows the name's initial until (or instead of) the image. Zooms slightly
+ * when its card is hovered (`group/cast`); reduced motion keeps it still.
+ */
+import Picture from '@components/picture/picture.astro'
+
+interface Props {
+  name: string
+  imageUrl: string | null | undefined
+}
+
+const { name, imageUrl } = Astro.props as Props
+const initial = name.trim().charAt(0).toUpperCase() || '?'
+---
+
+<span
+  class="bg-surface relative flex aspect-3/4 w-20 shrink-0 items-center justify-center overflow-hidden md:w-24"
+>
+  <span
+    aria-hidden="true"
+    class="font-heading text-on-surface-subtle text-2xl font-bold"
+  >
+    {initial}
+  </span>
+  {
+    imageUrl && (
+      <span class="absolute inset-0 transition-transform duration-500 ease-out group-hover/cast:scale-105 motion-reduce:transition-none">
+        <Picture
+          imageUrl={imageUrl}
+          smallImageUrl={imageUrl}
+          imageStyles="size-full object-cover object-top"
+          width={96}
+          height={128}
+          alt=""
+        />
+      </span>
+    )
+  }
+</span>

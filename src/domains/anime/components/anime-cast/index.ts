@@ -5,4 +5,10 @@
  */
 
 export { default as AnimeCast } from './anime-cast.astro'
-export { pickJapaneseVoiceActor } from './helpers'
+export {
+  getCastLanguages,
+  pickJapaneseVoiceActor,
+  pickVoiceActor,
+  toCastLanguageId,
+} from './helpers'
+export type { CastLanguage } from './types'
