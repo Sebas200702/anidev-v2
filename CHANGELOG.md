@@ -3,6 +3,23 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.21.1](https://github.com/Sebas200702/anidev-v2/compare/v0.21.0...v0.21.1) (2026-12-08)
+
+### Bug Fixes
+
+- **test:** close anime-media-service describe block and isolate search-intent import ([e00af06](https://github.com/Sebas200702/anidev-v2/commit/e00af06384f5e3619421c60da2eef1c93c303bce))
+
+### Code Refactoring
+
+- **test:** share createUserRouteCaller helper to clear SonarCloud duplication ([f63eae5](https://github.com/Sebas200702/anidev-v2/commit/f63eae57775e23be45085d2923b980ec70984b91))
+- **test:** share TEST_ENV helper to eliminate duplicated env mocks ([dbb40ac](https://github.com/Sebas200702/anidev-v2/commit/dbb40ac91d3bf74693b84e95147aed903bb1e070))
+
+### Tests
+
+- **coverage:** add carousel/lists/watch-progress routes and repository tests ([3880613](https://github.com/Sebas200702/anidev-v2/commit/3880613016fc7d3559e9295a6333ad13ccbb0d77))
+- **schemas:** cover 9 response schemas and stop mocking them as z.any() ([45eea88](https://github.com/Sebas200702/anidev-v2/commit/45eea880c29301d4b8c3c382f6122de08dae54f6))
+- **services:** assert filters, realistic rows and withStaleCache wiring ([80c5fa9](https://github.com/Sebas200702/anidev-v2/commit/80c5fa9e08e6711a29c2cd4929b9a467f2178ec0))
+
 ## [0.21.0](https://github.com/Sebas200702/anidev-v2/compare/v0.20.6...v0.21.0) (2026-12-08)
 
 ### Features
