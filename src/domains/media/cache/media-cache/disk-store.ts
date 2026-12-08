@@ -105,31 +105,46 @@ export const enforceDiskBudget = async (
 ): Promise<void> => {
   try {
     const names = await readdir(dir)
-    const entries: Array<{ name: string; size: number; mtimeMs: number }> = []
-    let total = 0
-    for (const name of names) {
-      if (!name.endsWith(META_SUFFIX) && !name.endsWith(TEMP_SUFFIX)) {
+    const candidates = names.filter(
+      (name) => !name.endsWith(META_SUFFIX) && !name.endsWith(TEMP_SUFFIX)
+    )
+    const settled = await Promise.all(
+      candidates.map(async (name) => {
         try {
-          const info = await stat(join(dir, name))
-          if (info.isFile()) {
-            const metaInfo = await stat(
-              join(dir, `${name}${META_SUFFIX}`)
-            ).catch(() => undefined)
-            const size = info.size + (metaInfo?.size ?? 0)
-            total += size
-            entries.push({ name, size, mtimeMs: info.mtimeMs })
+          const [info, metaInfo] = await Promise.all([
+            stat(join(dir, name)),
+            stat(join(dir, `${name}${META_SUFFIX}`)).catch(() => undefined),
+          ])
+          if (!info.isFile()) return null
+          return {
+            name,
+            size: info.size + (metaInfo?.size ?? 0),
+            mtimeMs: info.mtimeMs,
           }
         } catch {
           // Skip unreadable entries; eviction is best-effort.
+          return null
         }
-      }
-    }
+      })
+    )
+    const entries = settled.filter(
+      (entry): entry is NonNullable<typeof entry> => entry !== null
+    )
+    let total = entries.reduce((sum, entry) => sum + entry.size, 0)
     entries.sort((a, b) => a.mtimeMs - b.mtimeMs)
+    const toEvict: typeof entries = []
     for (const entry of entries) {
       if (total <= budgetBytes) break
-      await unlink(join(dir, entry.name)).catch(() => {})
-      await unlink(join(dir, `${entry.name}${META_SUFFIX}`)).catch(() => {})
+      toEvict.push(entry)
       total -= entry.size
+    }
+    if (toEvict.length > 0) {
+      await Promise.all(
+        toEvict.flatMap((entry) => [
+          unlink(join(dir, entry.name)).catch(() => {}),
+          unlink(join(dir, `${entry.name}${META_SUFFIX}`)).catch(() => {}),
+        ])
+      )
     }
   } catch (error) {
     logger.warn({ err: error, dir }, 'Optimized disk cache eviction failed')
