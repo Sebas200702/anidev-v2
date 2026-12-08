@@ -4,6 +4,8 @@
  * @module domains/manga/__tests__/services/manga-detail-services
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { expectStaleCacheWiring } from '@shared/__tests__/helpers/stale-cache'
+import { CacheTtl } from '@lib/cache/config'
 
 vi.mock('@config/env', () => ({
   env: {
@@ -12,14 +14,15 @@ vi.mock('@config/env', () => ({
     APP_BASE_URL: 'http://localhost:4321',
   },
 }))
-vi.mock('@lib/cache', () => ({
+const cache = vi.hoisted(() => ({
   cacheGet: vi.fn(),
   cacheSet: vi.fn(),
-  withStaleCache: async (opts: { compute: () => Promise<unknown> }) => ({
+  withStaleCache: vi.fn(async (opts: { compute: () => Promise<unknown> }) => ({
     value: await opts.compute(),
     isStale: false,
-  }),
+  })),
 }))
+vi.mock('@lib/cache', () => cache)
 vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Medium: 2 } }))
 
 const repo = vi.hoisted(() => ({
@@ -112,5 +115,33 @@ describe('mangaDetailsService / mangaFullService', () => {
     const { value } = await mangaFullService.getMangaFullByMalId(2)
     expect(value.titles).toEqual([{ title: 'Berserk', type: 'main' }])
     expect(value.relations).toEqual([])
+  })
+})
+
+describe('manga detail cache wiring', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    repo.empty.mockResolvedValue([])
+    repo.getManga.mockResolvedValue(work)
+    repo.getCharacters.mockResolvedValue([])
+    repo.getVoiceActors.mockResolvedValue([])
+  })
+
+  it('caches the detail under manga:detail:<id>', async () => {
+    await mangaDetailsService.getMangaDetails(2)
+    await expectStaleCacheWiring(cache.withStaleCache, cache, {
+      key: 'manga:detail:2',
+      ttlSeconds: CacheTtl.Medium,
+      staleTtlSeconds: CacheTtl.Stale,
+    })
+  })
+
+  it('caches the full payload under manga:full:<id>', async () => {
+    await mangaFullService.getMangaFullByMalId(2)
+    await expectStaleCacheWiring(cache.withStaleCache, cache, {
+      key: 'manga:full:2',
+      ttlSeconds: CacheTtl.Medium,
+      staleTtlSeconds: CacheTtl.Stale,
+    })
   })
 })

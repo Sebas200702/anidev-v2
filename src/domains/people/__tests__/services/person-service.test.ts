@@ -1,16 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { expectStaleCacheWiring } from '@shared/__tests__/helpers/stale-cache'
+import { CacheTtl } from '@lib/cache/config'
 
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache', () => ({
+const cache = vi.hoisted(() => ({
   cacheGet: vi.fn(),
   cacheSet: vi.fn(),
-  withStaleCache: async (opts: { compute: () => Promise<unknown> }) => ({
+  withStaleCache: vi.fn(async (opts: { compute: () => Promise<unknown> }) => ({
     value: await opts.compute(),
     isStale: false,
-  }),
+  })),
 }))
+vi.mock('@lib/cache', () => cache)
 vi.mock('@media/mappers/media-url', () => ({
   buildMediaUrl: ({
     entity,
@@ -121,5 +124,34 @@ describe('personService', () => {
     })
     await personService.getMusic(5, page)
     expect(m.getMusicList).toHaveBeenCalledWith(page, { artistIds: [3] })
+  })
+})
+
+describe('personService cache wiring', () => {
+  it('caches the profile for a day under the person id', async () => {
+    await personService.getProfile(5)
+    await expectStaleCacheWiring(cache.withStaleCache, cache, {
+      key: 'people:person:profile:5',
+      ttlSeconds: CacheTtl.Long,
+      staleTtlSeconds: CacheTtl.Stale,
+    })
+  })
+
+  it('caches voices under a view key carrying the person and filters', async () => {
+    m.getVoices.mockResolvedValue([])
+    m.countVoices.mockResolvedValue(0)
+    await personService.getVoices(5, { ...page, language: 'English' })
+    // The profile existence check runs first; the voices page is the last call.
+    const last = cache.withStaleCache.mock.calls.length - 1
+    await expectStaleCacheWiring(
+      cache.withStaleCache,
+      cache,
+      {
+        key: 'people:person:voices:{"language":"English","limit":20,"malId":5,"page":1}',
+        ttlSeconds: CacheTtl.Medium,
+        staleTtlSeconds: CacheTtl.Stale,
+      },
+      last
+    )
   })
 })
