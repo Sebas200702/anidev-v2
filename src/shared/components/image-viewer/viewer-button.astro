@@ -1,0 +1,37 @@
+---
+/**
+ * ViewerButton — one icon-only control of the {@link ImageViewer}.
+ *
+ * @module shared/components/image-viewer/viewer-button
+ * @remarks
+ * The accessible name and the keyboard shortcut come from the action, so the
+ * markup and the controller agree on one table. The icon is the slot.
+ */
+import { VIEWER_LABELS, VIEWER_SHORTCUTS } from './constants'
+import type { ViewerAction } from './types'
+
+interface Props {
+  action: ViewerAction
+  /** Extra classes (e.g. a solid backdrop for the side arrows). */
+  class?: string
+  isAutofocus?: boolean
+}
+
+const { action, class: className, isAutofocus } = Astro.props as Props
+const label = VIEWER_LABELS[action]
+---
+
+<button
+  type="button"
+  class:list={[
+    'button-ghost size-11.5 shrink-0 p-0! aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+    className,
+  ]}
+  aria-label={label}
+  aria-keyshortcuts={VIEWER_SHORTCUTS[action]}
+  title={label}
+  data-viewer-action={action}
+  autofocus={isAutofocus}
+>
+  <slot />
+</button>

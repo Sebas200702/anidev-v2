@@ -1,0 +1,132 @@
+---
+/**
+ * ImageViewer — full-screen viewer for a group of image links.
+ *
+ * @module shared/components/image-viewer
+ * @remarks
+ * Renders one native `<dialog>` for `group`. Every
+ * `<a data-viewer-group={group} href={fullSizeUrl}>` on the page opens it at
+ * that image; the list is the group's anchors that are currently rendered, in
+ * DOM order (filtered-out tiles are skipped). Optional `data-viewer-title` and
+ * `data-viewer-download-name` set the heading and the saved file name.
+ *
+ * Zoom (buttons, wheel, pinch, double click/tap), drag pan, rotate, reset,
+ * prev/next, download and the shortcuts `← → + - 0 r R Esc` live in a
+ * controller imported on the first open; the page only ships a delegated
+ * click listener, and no full-size image loads before a click. Without JS the
+ * links simply open the image.
+ *
+ * @example
+ * ```astro
+ * <a href={image.url} data-viewer-group="anime-media" data-viewer-title="Key art">
+ *   <Picture … />
+ * </a>
+ * <ImageViewer group="anime-media" />
+ * ```
+ *
+ * @see {@link openViewer}
+ */
+import {
+  IconChevronLeft,
+  IconChevronRight,
+  IconDownload,
+  IconRotate,
+  IconRotateClockwise,
+  IconX,
+  IconZoomIn,
+  IconZoomOut,
+  IconZoomReset,
+} from '@tabler/icons-react'
+import { DEFAULT_VIEWER_LABEL } from './constants'
+import type { ImageViewerProps as Props } from './types'
+import ViewerButton from './viewer-button.astro'
+import ViewerStates from './viewer-states.astro'
+
+const { group, label = DEFAULT_VIEWER_LABEL } = Astro.props as Props
+const idBase = `image-viewer-${group.replace(/[^\w-]/g, '-')}`
+const icon = { className: 'size-5', strokeWidth: 2, 'aria-hidden': true }
+const sideButton = 'bg-surface/80 border-solid backdrop-blur-sm'
+---
+
+<script>
+  import { initImageViewers } from './script'
+
+  let dispose = initImageViewers()
+  document.addEventListener('astro:page-load', () => {
+    dispose()
+    dispose = initImageViewers()
+  })
+</script>
+
+<dialog
+  data-image-viewer={group}
+  aria-labelledby={`${idBase}-label ${idBase}-title`}
+  class="bg-surface/95 text-on-surface backdrop:bg-surface/80 m-0 h-dvh max-h-none w-full max-w-none flex-col overscroll-contain border-0 p-0 open:flex"
+>
+  <header
+    class="border-border flex items-center gap-2 border-b px-3 py-2 sm:gap-3 sm:px-5"
+  >
+    <div class="min-w-0 flex-1">
+      <p id={`${idBase}-label`} class="plate-label">{label}</p>
+      <h2
+        id={`${idBase}-title`}
+        data-viewer-heading
+        class="font-heading truncate text-sm font-bold sm:text-base"
+      >
+      </h2>
+    </div>
+    <p
+      data-viewer-counter
+      class="font-label text-on-surface-muted text-xs tracking-[0.18em] tabular-nums"
+    >
+    </p>
+    <ViewerButton action="download"><IconDownload {...icon} /></ViewerButton>
+    <ViewerButton action="close" isAutofocus><IconX {...icon} /></ViewerButton>
+  </header>
+
+  <div data-viewer-frame data-state="loading" class="group relative min-h-0 flex-1">
+    <div
+      data-viewer-stage
+      class="absolute inset-0 flex touch-none items-center justify-center overflow-hidden p-4 select-none sm:p-12"
+    >
+      <img
+        data-viewer-image
+        alt=""
+        decoding="async"
+        draggable="false"
+        class="max-h-full max-w-full object-contain transition-[transform,opacity] duration-200 ease-out group-data-[state=error]:hidden group-data-[state=loading]:opacity-0 motion-reduce:transition-none data-dragging:cursor-grabbing data-dragging:transition-none data-zoomed:cursor-grab"
+      />
+    </div>
+    <ViewerStates />
+    <div data-viewer-navigation class="absolute top-1/2 left-2 -translate-y-1/2 sm:left-4">
+      <ViewerButton action="prev" class={sideButton}>
+        <IconChevronLeft {...icon} />
+      </ViewerButton>
+    </div>
+    <div data-viewer-navigation class="absolute top-1/2 right-2 -translate-y-1/2 sm:right-4">
+      <ViewerButton action="next" class={sideButton}>
+        <IconChevronRight {...icon} />
+      </ViewerButton>
+    </div>
+  </div>
+
+  <footer
+    class="border-border flex flex-wrap items-center justify-center gap-2 border-t px-3 py-2"
+  >
+    <ViewerButton action="zoomOut"><IconZoomOut {...icon} /></ViewerButton>
+    <span
+      data-viewer-zoom
+      class="font-label text-on-surface-muted min-w-14 text-center text-xs tracking-[0.18em] tabular-nums"
+      >100%</span
+    >
+    <ViewerButton action="zoomIn"><IconZoomIn {...icon} /></ViewerButton>
+    <span class="bg-border mx-1 h-6 w-px" aria-hidden="true"></span>
+    <ViewerButton action="rotateLeft"><IconRotate {...icon} /></ViewerButton>
+    <ViewerButton action="rotateRight">
+      <IconRotateClockwise {...icon} />
+    </ViewerButton>
+    <ViewerButton action="reset"><IconZoomReset {...icon} /></ViewerButton>
+  </footer>
+
+  <p class="sr-only" role="status" aria-live="polite" data-viewer-status></p>
+</dialog>
