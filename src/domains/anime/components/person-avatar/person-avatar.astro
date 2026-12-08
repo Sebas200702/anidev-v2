@@ -4,8 +4,9 @@
  *
  * @module domains/anime/components/person-avatar
  * @remarks
- * Falls back to the name's initial on a raised disc when the catalog has no
- * photo, so rows keep their rhythm. The image is decorative next to the
+ * The name's initial sits under the photo, so it shows when the catalog has
+ * no photo or the image fails to load (an empty-`alt` broken image paints
+ * nothing) and rows keep their rhythm. The image is decorative next to the
  * visible name (`alt=""`).
  *
  * @example
@@ -24,22 +25,27 @@ const { name, imageUrl } = Astro.props as Props
 const initial = name.trim().charAt(0).toUpperCase() || '?'
 ---
 
-{
-  imageUrl ? (
-    <Picture
-      imageUrl={imageUrl}
-      smallImageUrl={imageUrl}
-      imageStyles="size-14 shrink-0 rounded-full border border-border-strong bg-surface"
-      width={56}
-      height={56}
-      alt=""
-    />
-  ) : (
-    <span
-      aria-hidden="true"
-      class="border-border-strong bg-surface font-heading text-on-surface-subtle flex size-14 shrink-0 items-center justify-center rounded-full border text-lg font-bold"
-    >
-      {initial}
-    </span>
-  )
-}
+<span
+  class="border-border-strong bg-surface relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full border"
+>
+  <span
+    aria-hidden="true"
+    class="font-heading text-on-surface-subtle text-lg font-bold"
+  >
+    {initial}
+  </span>
+  {
+    imageUrl && (
+      <span class="absolute inset-0">
+        <Picture
+          imageUrl={imageUrl}
+          smallImageUrl={imageUrl}
+          imageStyles="size-full"
+          width={56}
+          height={56}
+          alt=""
+        />
+      </span>
+    )
+  }
+</span>

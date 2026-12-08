@@ -29,9 +29,9 @@ const noteId = `list-sign-in-${malId}`
   </button>
   <p
     id={noteId}
-    class="text-on-surface-muted min-h-5 text-sm"
+    class="text-on-surface-muted text-sm empty:sr-only"
     aria-live="polite"
     data-sign-in-note
-  >
-  </p>
+    set:text=""
+  />
 </div>

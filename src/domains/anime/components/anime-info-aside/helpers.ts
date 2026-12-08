@@ -80,16 +80,19 @@ export const getStudioLinks = (
  * Links genres and themes to their genre search.
  *
  * @param full - Full DTO
- * @returns Genres then themes, as `/search?genre={malId}` links
+ * @returns Genres then themes, as `/search?genre={malId}` links; a theme
+ * that repeats a genre (same `malId`) appears once
  */
 export const getGenreLinks = ({
   genres,
   themes,
-}: Pick<AnimeFullDetails, 'genres' | 'themes'>): InfoLink[] =>
-  [...genres, ...themes].map(({ name, malId }) => ({
+}: Pick<AnimeFullDetails, 'genres' | 'themes'>): InfoLink[] => {
+  const unique = new Map([...genres, ...themes].map((tag) => [tag.malId, tag]))
+  return [...unique.values()].map(({ name, malId }) => ({
     name,
     href: `/search?genre=${malId}`,
   }))
+}
 
 /**
  * Builds the information rows in display order.

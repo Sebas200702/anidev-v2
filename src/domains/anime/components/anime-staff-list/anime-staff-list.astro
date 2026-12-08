@@ -12,6 +12,7 @@
  * <AnimeStaffList staff={staff} />
  * ```
  */
+import { formatPersonName } from '@anime/utils/person-name'
 import { DetailSection } from '@anime/components/detail-section'
 import { PersonAvatar } from '@anime/components/person-avatar'
 import type { AnimeStaff } from '@anime/types'
@@ -38,10 +39,10 @@ const shown = staff.slice(0, limit)
     {
       shown.map(({ person, positions }) => (
         <li class="flex items-center gap-3">
-          <PersonAvatar name={person.name} imageUrl={person.imageUrl} />
+          <PersonAvatar name={formatPersonName(person.name)} imageUrl={person.imageUrl} />
           <div class="flex min-w-0 flex-col gap-1">
             <p class="font-heading text-on-surface truncate text-sm font-bold">
-              {person.name}
+              {formatPersonName(person.name)}
             </p>
             <p class="text-on-surface-muted text-sm">{positions.join(', ')}</p>
           </div>
