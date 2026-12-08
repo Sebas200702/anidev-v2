@@ -30,12 +30,12 @@ export type ValidatedHandler<T> = (
 export interface ValidationRequestData {
   /** Astro route dynamic parameters (e.g. `[id]` → `{ id: string }`). */
   params: APIContext['params']
-  /** Query string parameters from `URL.searchParams`, coerced to string values. */
-  query: Record<string, string>
+  /** Query params; keys repeated in the URL are `string[]`, the rest `string`. */
+  query: Record<string, string | string[]>
   /**
    * Parsed JSON request body for non-`GET` methods.
    * - `GET` requests always receive `null` (body is not read).
-   * - Invalid or empty JSON body yields `null` (not a validation error until the schema rejects it).
+   * - An empty body yields `null`; malformed non-empty JSON is rejected with 400 before the schema runs.
    */
   body: unknown
 }
