@@ -1,0 +1,29 @@
+---
+/**
+ * AnimeSynopsis — the overview section of the detail page.
+ *
+ * @module domains/anime/components/anime-synopsis
+ * @remarks
+ * Keeps the measure near 72ch and preserves the source's paragraph breaks.
+ *
+ * @example
+ * ```astro
+ * <AnimeSynopsis synopsis={full.synopsis} />
+ * ```
+ */
+import { DetailSection } from '@anime/components/detail-section'
+
+interface Props {
+  synopsis: string
+}
+
+const { synopsis } = Astro.props as Props
+---
+
+<DetailSection id="overview" title="Synopsis">
+  <p
+    class="font-body text-on-surface-muted max-w-[72ch] text-base leading-relaxed whitespace-pre-line"
+  >
+    {synopsis}
+  </p>
+</DetailSection>

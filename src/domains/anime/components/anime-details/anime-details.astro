@@ -1,47 +1,86 @@
 ---
-import type { AnimeDetails } from '@anime/types'
-import Picture from '@components/picture/picture.astro'
-interface Props {
-  animeDetails: AnimeDetails
-}
-const { animeDetails } = Astro.props
+/**
+ * AnimeDetails — presentational composer of the full anime detail page.
+ *
+ * @module domains/anime/components/anime-details
+ * @remarks
+ * Receives every source from the page route and fetches nothing. Secondary
+ * sources (`characters`, `staff`, `media`) are `null` when their service
+ * failed: the section and its nav link disappear instead of failing the page.
+ * Empty data hides a section the same way (see `getDetailSections`).
+ *
+ * Layout: hero → section nav → two columns (sections | aside). The aside is
+ * sticky from `lg` so it never leaves an empty column while scrolling; on
+ * narrow screens it stacks below.
+ *
+ * Slots: `actions` (hero action row) and `aside-extra` (end of the aside).
+ *
+ * @example
+ * ```astro
+ * <AnimeDetails details={details} full={full} characters={cast}
+ *   staff={staff} media={media}>
+ *   <AddToList slot="actions" … />
+ *   <TrackProgress slot="aside-extra" … />
+ * </AnimeDetails>
+ * ```
+ *
+ * @see {@link AnimeDetailsProps}
+ */
+import { AnimeCast } from '@anime/components/anime-cast'
+import { AnimeHero } from '@anime/components/anime-hero'
+import { AnimeInfoAside } from '@anime/components/anime-info-aside'
+import { AnimeMediaGallery } from '@anime/components/anime-media-gallery'
+import { AnimeRelated } from '@anime/components/anime-related'
+import { AnimeSectionNav } from '@anime/components/anime-section-nav'
+import { AnimeStaffList } from '@anime/components/anime-staff-list'
+import { AnimeSynopsis } from '@anime/components/anime-synopsis'
+import { AnimeThemes } from '@anime/components/anime-themes'
+import { getDetailSections } from './helpers'
+import type { AnimeDetailsProps } from './types'
+
+type Props = AnimeDetailsProps
+
+const { details, full, characters, staff, media } = Astro.props as Props
+const sections = getDetailSections({ full, characters, staff, media })
+const visible = new Set(sections.map(({ id }) => id))
 ---
 
-<>
-  <div class="group">
-    <div class="fixed h-[40vh] w-full overflow-hidden md:h-[60vh]">
-      <Picture
-        imageUrl={animeDetails.bannerImageUrl}
-        smallImageUrl={animeDetails.bannerImageUrl}
-        imageStyles=" w-full h-full object-cover object-center "
-        alt={`banner image of ${animeDetails.title}`}
-        isBanner
-      />
+<article class="pb-20">
+  <AnimeHero details={details} full={full}>
+    <slot name="actions" slot="actions" />
+  </AnimeHero>
+  <div class="mx-auto mt-10 flex max-w-7xl flex-col gap-10 px-4 md:px-8">
+    <AnimeSectionNav sections={sections} />
+    <div
+      class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]"
+    >
+      <div class="flex min-w-0 flex-col gap-16">
+        {visible.has('overview') && <AnimeSynopsis synopsis={full.synopsis} />}
+        {
+          visible.has('characters') && characters && (
+            <AnimeCast characters={characters} />
+          )
+        }
+        {visible.has('staff') && staff && <AnimeStaffList staff={staff} />}
+        {visible.has('music') && <AnimeThemes music={full.music} />}
+        {
+          visible.has('media') && media && (
+            <AnimeMediaGallery
+              media={media}
+              title={details.title}
+              backdropUrl={details.bannerImageUrl}
+            />
+          )
+        }
+        {visible.has('related') && <AnimeRelated relations={full.relations} />}
+      </div>
+      <aside
+        aria-label="Anime information"
+        class="flex flex-col gap-6 lg:sticky lg:top-32 lg:self-start"
+      >
+        <AnimeInfoAside full={full} />
+        <slot name="aside-extra" />
+      </aside>
     </div>
   </div>
-  <article
-    class="z-10 grid grid-cols-1 pt-26 md:mb-20 md:grid-cols-3 md:gap-6 md:px-20 md:pt-[35dvh] xl:grid-cols-5"
-  >
-    <aside
-      class="anime-aside top-28 z-50 flex h-min w-full flex-col gap-8 px-20 md:row-span-2 md:items-start md:px-0 xl:sticky"
-    >
-      <Picture
-        imageUrl={animeDetails.imageUrl}
-        smallImageUrl={animeDetails.smallImageUrl}
-        imageStyles="aspect-[225/330] w-full rounded-lg object-cover object-center transition-all ease-in-out overflow-hidden"
-        alt={`cover image of ${animeDetails.title}`}
-      />
-    </aside>
-    <header
-      class="anime-header relative z-10 my-4 flex w-full flex-col justify-center gap-6 px-4 md:col-span-2 md:gap-8 md:px-0 xl:col-span-4 xl:mt-0"
-    >
-      <h1
-        class="title mx-auto max-w-[30ch] text-center text-pretty md:mx-0 md:text-left md:text-wrap"
-      >
-        {animeDetails.title}
-      </h1>
-    </header>
-    <div class="col-span-1 flex flex-col gap-6 md:col-span-2 xl:col-span-3">
-    </div>
-  </article>
-</>
+</article>

@@ -1,0 +1,42 @@
+---
+/**
+ * AnimeSectionNav — in-page anchor links to the detail-page sections.
+ *
+ * @module domains/anime/components/anime-section-nav
+ * @remarks
+ * Lists only sections that actually render (see `getDetailSections`), so no
+ * link points at a missing anchor. Renders nothing for an empty list.
+ * Scrolls horizontally on narrow screens; every link is a ≥44px target.
+ *
+ * @example
+ * ```astro
+ * <AnimeSectionNav sections={[{ id: 'overview', label: 'Overview' }]} />
+ * ```
+ */
+import type { DetailSection } from './types'
+
+interface Props {
+  sections: DetailSection[]
+}
+
+const { sections } = Astro.props as Props
+---
+
+{
+  sections.length > 0 && (
+    <nav aria-label="Anime sections" class="border-border border-b">
+      <ul class="-mb-px flex gap-1 overflow-x-auto">
+        {sections.map(({ id, label }) => (
+          <li class="shrink-0">
+            <a
+              href={`#${id}`}
+              class="font-label text-on-surface-muted hover:text-on-surface hover:border-editorial-accent focus-visible:outline-focus inline-flex min-h-11 items-center border-b-2 border-transparent px-3 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2"
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}

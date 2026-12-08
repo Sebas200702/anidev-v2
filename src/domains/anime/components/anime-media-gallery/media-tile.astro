@@ -1,0 +1,60 @@
+---
+/**
+ * MediaTile — one gallery tile (trailer or image) linking to its media item.
+ *
+ * @module domains/anime/components/anime-media-gallery/media-tile
+ * @remarks
+ * Videos have no thumbnail of their own, so they reuse the anime banner as a
+ * backdrop under a play glyph. `isFeatured` spans the tile 2×2.
+ */
+import Picture from '@components/picture/picture.astro'
+import type { AnimeMediaItem } from '@anime/types'
+import { IconPlayerPlay } from '@tabler/icons-react'
+import { isVideoMedia } from './helpers'
+
+interface Props {
+  item: AnimeMediaItem
+  title: string
+  backdropUrl: string
+  isFeatured?: boolean
+}
+
+const { item, title, backdropUrl, isFeatured } = Astro.props as Props
+const isVideo = isVideoMedia(item)
+const kindLabel = isVideo ? 'Trailer' : item.mediaType
+---
+
+<li
+  data-media-kind={isVideo ? 'videos' : 'images'}
+  class:list={['min-w-0', { 'col-span-2 row-span-2': isFeatured }]}
+>
+  <a
+    href={item.url}
+    target="_blank"
+    rel="noopener"
+    aria-label={`${kindLabel} of ${title} (opens in a new tab)`}
+    class="group border-border hover:border-border-strong focus-visible:outline-focus relative block h-full overflow-hidden rounded-lg border focus-visible:outline-2 focus-visible:outline-offset-2"
+  >
+    <Picture
+      imageUrl={isVideo ? backdropUrl : item.url}
+      smallImageUrl={isVideo ? backdropUrl : item.url}
+      imageStyles="h-full w-full bg-surface-raised"
+      aspectRatio="16 / 9"
+      alt=""
+    />
+    <span
+      aria-hidden="true"
+      class="from-surface/90 absolute inset-0 bg-linear-to-t to-transparent"
+    ></span>
+    {
+      isVideo && (
+        <span class="bg-editorial-accent text-on-surface rounded-editorial shadow-hard-sm absolute top-1/2 left-1/2 flex size-12 -translate-1/2 items-center justify-center transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none">
+          <IconPlayerPlay className="size-5" strokeWidth={2} aria-hidden="true" />
+        </span>
+      )
+    }
+    <span class="plate-label text-on-surface absolute bottom-2 left-3">
+      {kindLabel}
+    </span>
+  </a>
+</li>

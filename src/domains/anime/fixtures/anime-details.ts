@@ -2,27 +2,30 @@
  * Bootstrap fixture for the {@link AnimeDetails} component.
  *
  * @module domains/anime/fixtures/anime-details
+ * @remarks
+ * Same record as {@link animeFullFixture} (Cowboy Bebop, malId 1), so the
+ * detail-page composer renders a coherent page from fixtures alone.
  */
 import type { AnimeDetails } from '@anime/types'
 
 /** A detail payload with every field populated. */
 export const animeDetailsFixture: AnimeDetails = {
-  malId: 1575,
-  title: 'Code Geass: Hangyaku no Lelouch',
-  year: 2006,
+  malId: 1,
+  title: 'Cowboy Bebop',
+  year: 1998,
   status: 'Finished Airing',
-  genres: ['Action', 'Drama', 'Sci-Fi'],
-  themes: ['Mecha', 'Military'],
+  genres: ['Action', 'Award Winning', 'Sci-Fi'],
+  themes: ['Adult Cast', 'Space'],
   synopsis:
-    'In an alternate timeline, an exiled prince gains the power to command absolute obedience and turns it against the empire that discarded him.',
-  demographics: ['Shounen'],
-  trailerUrl: 'https://www.youtube.com/watch?v=xa2vhARhbjs',
+    'Crime is timeless. By the year 2071, humanity has expanded across the galaxy, and a ragtag crew of bounty hunters chases the system’s most wanted aboard the Bebop.',
+  demographics: [],
+  trailerUrl: 'https://www.youtube.com/watch?v=qig4KOK2R2g',
   imageUrl: '/placeholder.webp',
   smallImageUrl: '/placeholder.webp',
   bannerImageUrl: '/placeholder.webp',
-  url: '/anime/1575/code-geass-hangyaku-no-lelouch',
-  slug: 'code-geass-hangyaku-no-lelouch',
-  shareText: 'Code Geass: Hangyaku no Lelouch on AniDev',
-  watchUrl: '/watch/code-geass-hangyaku-no-lelouch',
-  altImageText: 'Poster for Code Geass: Hangyaku no Lelouch',
+  url: 'https://anidev.app/anime/1/cowboy-bebop',
+  slug: 'cowboy-bebop',
+  shareText: 'Cowboy Bebop on AniDev',
+  watchUrl: '/watch/cowboy-bebop',
+  altImageText: 'Poster for Cowboy Bebop',
 }

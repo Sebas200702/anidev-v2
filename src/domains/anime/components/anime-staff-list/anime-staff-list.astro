@@ -1,0 +1,52 @@
+---
+/**
+ * AnimeStaffList — "Staff" section of the detail page.
+ *
+ * @module domains/anime/components/anime-staff-list
+ * @remarks
+ * Person rows (portrait, name, credited positions) in a two-column grid on
+ * desktop; shows the first `limit` people.
+ *
+ * @example
+ * ```astro
+ * <AnimeStaffList staff={staff} />
+ * ```
+ */
+import { DetailSection } from '@anime/components/detail-section'
+import { PersonAvatar } from '@anime/components/person-avatar'
+import type { AnimeStaff } from '@anime/types'
+
+interface Props {
+  staff: AnimeStaff[]
+  /** Rows to show; defaults to 6. */
+  limit?: number
+}
+
+const { staff, limit = 6 } = Astro.props as Props
+const shown = staff.slice(0, limit)
+---
+
+<DetailSection id="staff" title="Staff">
+  {
+    staff.length > shown.length && (
+      <p slot="meta" class="plate-label">
+        {shown.length} of {staff.length}
+      </p>
+    )
+  }
+  <ul class="grid gap-x-6 gap-y-4 md:grid-cols-2">
+    {
+      shown.map(({ person, positions }) => (
+        <li class="flex items-center gap-3">
+          <PersonAvatar name={person.name} imageUrl={person.imageUrl} />
+          <div class="flex min-w-0 flex-col gap-1">
+            <p class="font-heading text-on-surface truncate text-sm font-bold">
+              {person.name}
+            </p>
+            <p class="text-on-surface-muted text-sm">{positions.join(', ')}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</DetailSection>

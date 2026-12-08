@@ -14,15 +14,11 @@
 import AnimeCard from '@anime/components/anime-card/anime-card.astro'
 import AnimeCarousel from '@anime/components/anime-carousel/anime-carousel.astro'
 import CarouselItem from '@anime/components/anime-carousel/carousel-item/carousel-item.astro'
-import AnimeDetails from '@anime/components/anime-details/anime-details.astro'
-import {
-  animeCardFixture,
-  animeDetailsFixture,
-  carouselItemFixture,
-} from '@anime/fixtures'
+import { animeCardFixture, carouselItemFixture } from '@anime/fixtures'
 import { ANIME_STATUSES } from '@anime/constants'
 import type { ShowcaseEntry } from '@components/showcase'
-import { loadCard, loadCarousel, loadDetails } from './loaders'
+import { animeDetailEntries } from './entries-details'
+import { loadCard, loadCarousel } from './loaders'
 import { genresSchema } from './schemas'
 
 /** Every anime component, in index order. */
@@ -110,23 +106,5 @@ export const animeShowcaseEntries: readonly ShowcaseEntry[] = [
     ],
     presets: [{ label: 'single slide', values: {} }],
   },
-  {
-    slug: 'anime-details',
-    title: 'AnimeDetails',
-    owner: 'anime',
-    summary: 'Detail page body — still the stub pending its own change.',
-    component: AnimeDetails,
-    fixture: { animeDetails: animeDetailsFixture },
-    load: loadDetails,
-    controls: [
-      { name: 'animeDetails.title', label: 'Title', kind: 'text' },
-      { name: 'animeDetails.synopsis', label: 'Synopsis', kind: 'text' },
-      { name: 'animeDetails.year', label: 'Year', kind: 'number' },
-      {
-        name: 'animeDetails.bannerImageUrl',
-        label: 'Banner URL',
-        kind: 'text',
-      },
-    ],
-  },
+  ...animeDetailEntries,
 ]
