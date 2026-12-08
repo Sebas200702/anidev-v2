@@ -8,7 +8,8 @@
  * featured item is 2×2, posters tall, banners/videos wide — shapes come from
  * {@link buildBentoTiles}. Image tiles open the shared image viewer; videos
  * open the trailer externally. Filter chips (All, Posters, Backgrounds,
- * Banners, Art & logos, Videos) only appear for types that have items.
+ * Banners, Art & logos, Videos) only appear in the full gallery (no `limit`)
+ * and only for types that have items.
  * `limit` trims the grid (Overview summary) and `viewAllHref` links to the
  * full gallery. Without `limit` every tile is rendered but revealed in pages
  * of {@link MEDIA_PAGE_SIZE} (hidden tiles fetch no image) behind a
@@ -43,7 +44,8 @@ interface Props {
 
 const { media, title, backdropUrl, limit, viewAllHref } = Astro.props as Props
 const tiles = buildBentoTiles(media, limit)
-const filters = getGalleryFilters(tiles.map(({ item }) => item))
+// A summary (`limit`) is too short to filter: chips belong to the full gallery.
+const filters = limit ? [] : getGalleryFilters(tiles.map(({ item }) => item))
 const pages = limit
   ? tiles.map(() => 1)
   : assignPages(

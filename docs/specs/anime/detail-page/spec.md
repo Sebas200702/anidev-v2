@@ -36,7 +36,7 @@ Related. Overview is `/anime/{malId}/{slug}`; every other tab is
 - **WHEN** Overview renders
 - **THEN** it shows the synopsis (Read more clamp), the first 6 characters,
   6 staff, 4 openings/endings, up to 9 media items (trimmed to whole bento
-  rows) and 4 related works, each
+  rows, without filter chips) and 4 related works, each
   section with a "View all N" link to its tab when items were cut
 
 #### Scenario: Full tabs
