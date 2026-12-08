@@ -41,14 +41,14 @@ vi.mock('@music/cache/music', () => ({
 const {
   getMusicById,
   findVersionsByMusicId,
-  findResolutionsByVersionId,
+  findResolutionsByVersionIds,
   findArtistsByMusicId,
   findStreamsByMusicId,
   mapDetail,
 } = vi.hoisted(() => ({
   getMusicById: vi.fn(),
   findVersionsByMusicId: vi.fn(),
-  findResolutionsByVersionId: vi.fn(),
+  findResolutionsByVersionIds: vi.fn(),
   findArtistsByMusicId: vi.fn(),
   findStreamsByMusicId: vi.fn(),
   mapDetail: vi.fn(),
@@ -60,7 +60,7 @@ vi.mock('@music/repositories/music', () => ({
 vi.mock('@music/repositories/music-version', () => ({
   musicVersionRepository: {
     findVersionsByMusicId,
-    findResolutionsByVersionId,
+    findResolutionsByVersionIds,
   },
 }))
 vi.mock('@music/repositories/music-relation', () => ({
@@ -98,7 +98,7 @@ describe('musicService.getMusicDetailsById', () => {
 
     const { value } = await musicService.getMusicDetailsById(42)
 
-    expect(findResolutionsByVersionId).not.toHaveBeenCalled()
+    expect(findResolutionsByVersionIds).not.toHaveBeenCalled()
     expect(mapDetail).toHaveBeenCalledWith({
       music: { id: 42 },
       artists: [{ malId: 1 }],
@@ -117,17 +117,22 @@ describe('musicService.getMusicDetailsById', () => {
     ])
     findArtistsByMusicId.mockResolvedValue([])
     findStreamsByMusicId.mockResolvedValue([])
-    findResolutionsByVersionId
-      .mockResolvedValueOnce([{ id: 1 }])
-      .mockResolvedValueOnce([{ id: 2 }])
+    findResolutionsByVersionIds.mockResolvedValue([
+      { id: 1, musicVersionId: 100 },
+      { id: 2, musicVersionId: 200 },
+    ])
     mapDetail.mockReturnValue({ title: 'X' })
 
     await musicService.getMusicDetailsById(42)
 
-    expect(findResolutionsByVersionId).toHaveBeenCalledTimes(2)
+    expect(findResolutionsByVersionIds).toHaveBeenCalledTimes(1)
+    expect(findResolutionsByVersionIds).toHaveBeenCalledWith([100, 200])
     expect(mapDetail).toHaveBeenCalledWith(
       expect.objectContaining({
-        resolutionsByVersionId: { 100: [{ id: 1 }], 200: [{ id: 2 }] },
+        resolutionsByVersionId: {
+          100: [{ id: 1, musicVersionId: 100 }],
+          200: [{ id: 2, musicVersionId: 200 }],
+        },
       })
     )
   })

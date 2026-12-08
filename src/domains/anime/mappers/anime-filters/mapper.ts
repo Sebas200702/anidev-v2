@@ -6,15 +6,22 @@
 import type { AnimeFilters, AnimeFiltersParams } from '@anime/types'
 
 /**
- * Coerces a scalar or array query value into an array for SQL `IN` filters.
+ * Coerces a scalar, comma list (`Action,Comedy`) or repeated key into a
+ * trimmed, non-empty array for SQL `IN` filters.
  *
  * @internal
  */
-const toArray = <T>(value: T | T[] | undefined): T[] | undefined => {
+const toArray = (
+  value: string | string[] | undefined
+): string[] | undefined => {
   if (!value) {
     return undefined
   }
-  return Array.isArray(value) ? value : [value]
+  const values = (Array.isArray(value) ? value : [value])
+    .flatMap((entry) => entry.split(','))
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+  return values.length > 0 ? values : undefined
 }
 
 /**

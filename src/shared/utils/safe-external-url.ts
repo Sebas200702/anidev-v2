@@ -5,67 +5,38 @@
  * @remarks
  * Only HTTPS absolute URLs are allowed, without embedded credentials, and never
  * pointing at loopback, private, link-local or metadata addresses.
+ * {@link assertSafeExternalUrl} checks the literal; the async
+ * {@link assertSafeExternalUrlResolved} additionally resolves the hostname so a
+ * public name that points at a private address (DNS rebinding) is refused.
  */
+import { lookup } from 'node:dns/promises'
 import { isIP } from 'node:net'
 import { DomainError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
+import { isPrivateAddress } from './ip-range'
 
-const isPrivateIPv4 = (ip: string): boolean => {
-  const parts = ip.split('.').map((part) => Number(part))
-  if (parts.length !== 4 || parts.some((part) => Number.isNaN(part)))
-    return true
+const unsafeUrl = (value: string): DomainError =>
+  new DomainError(ErrorCodes.INVALID_IMAGE_PATH, 'Unsafe external URL', {
+    url: value,
+  })
 
-  const [a, b] = parts
+const BLOCKED_HOSTNAMES = ['localhost', 'metadata.google.internal']
 
-  if (a === 0 || a === 10 || a === 127) return true
-  if (a === 169 && b === 254) return true
-  if (a === 172 && b >= 16 && b <= 31) return true
-  if (a === 192 && b === 168) return true
-  if (a === 100 && b >= 64 && b <= 127) return true
-  if (a >= 224) return true
-  return false
-}
-
-const isPrivateIPv6 = (ip: string): boolean => {
-  const normalized = ip.toLowerCase()
-  if (normalized === '::' || normalized === '::1') return true
-  if (
-    normalized.startsWith('fe80:') ||
-    normalized.startsWith('fc') ||
-    normalized.startsWith('fd')
-  )
-    return true
-  if (normalized.startsWith('ff')) return true
-  return false
-}
-
-export const assertSafeExternalUrl = (value: string): void => {
+/**
+ * Parses `value` and returns its bare hostname, throwing when unsafe.
+ *
+ * @throws {DomainError} `INVALID_IMAGE_PATH` for any unsafe literal
+ */
+const parseSafeHostname = (value: string): string => {
   let url: URL
   try {
     url = new URL(value)
   } catch {
-    throw new DomainError(
-      ErrorCodes.INVALID_IMAGE_PATH,
-      'Unsafe external URL',
-      { url: value }
-    )
+    throw unsafeUrl(value)
   }
 
-  if (url.protocol !== 'https:') {
-    throw new DomainError(
-      ErrorCodes.INVALID_IMAGE_PATH,
-      'Unsafe external URL',
-      { url: value }
-    )
-  }
-
-  if (url.username !== '' || url.password !== '') {
-    throw new DomainError(
-      ErrorCodes.INVALID_IMAGE_PATH,
-      'Unsafe external URL',
-      { url: value }
-    )
-  }
+  if (url.protocol !== 'https:') throw unsafeUrl(value)
+  if (url.username !== '' || url.password !== '') throw unsafeUrl(value)
 
   const rawHostname = url.hostname.toLowerCase()
   const hostname =
@@ -73,40 +44,53 @@ export const assertSafeExternalUrl = (value: string): void => {
       ? rawHostname.slice(1, -1)
       : rawHostname
 
+  if (BLOCKED_HOSTNAMES.includes(hostname) || hostname.endsWith('.localhost')) {
+    throw unsafeUrl(value)
+  }
+
+  if (isIP(hostname) !== 0 && isPrivateAddress(hostname)) {
+    throw unsafeUrl(value)
+  }
+
+  return hostname
+}
+
+/**
+ * Synchronously rejects URLs that are unsafe by their literal form.
+ *
+ * @param value - Absolute URL to check
+ * @throws {DomainError} `INVALID_IMAGE_PATH` when unsafe
+ */
+export const assertSafeExternalUrl = (value: string): void => {
+  parseSafeHostname(value)
+}
+
+/**
+ * Literal check plus DNS resolution: every resolved address must be public.
+ *
+ * @param value - Absolute URL to check
+ * @throws {DomainError} `INVALID_IMAGE_PATH` when unsafe or unresolvable
+ * @remarks Run before every network hop, redirects included. A TOCTOU window
+ * remains between this lookup and the socket connect; closing it needs a
+ * connect-time pinned agent.
+ */
+export const assertSafeExternalUrlResolved = async (
+  value: string
+): Promise<void> => {
+  const hostname = parseSafeHostname(value)
+  if (isIP(hostname) !== 0) return
+
+  let addresses: { address: string }[]
+  try {
+    addresses = await lookup(hostname, { all: true })
+  } catch {
+    throw unsafeUrl(value)
+  }
+
   if (
-    hostname === 'localhost' ||
-    hostname.endsWith('.localhost') ||
-    hostname === 'metadata.google.internal'
+    addresses.length === 0 ||
+    addresses.some(({ address }) => isPrivateAddress(address))
   ) {
-    throw new DomainError(
-      ErrorCodes.INVALID_IMAGE_PATH,
-      'Unsafe external URL',
-      { url: value }
-    )
-  }
-
-  const ipVersion = isIP(hostname)
-
-  if (ipVersion === 4 && isPrivateIPv4(hostname)) {
-    throw new DomainError(
-      ErrorCodes.INVALID_IMAGE_PATH,
-      'Unsafe external URL',
-      { url: value }
-    )
-  }
-  if (ipVersion === 6 && isPrivateIPv6(hostname)) {
-    throw new DomainError(
-      ErrorCodes.INVALID_IMAGE_PATH,
-      'Unsafe external URL',
-      { url: value }
-    )
-  }
-
-  if (hostname === '169.254.169.254') {
-    throw new DomainError(
-      ErrorCodes.INVALID_IMAGE_PATH,
-      'Unsafe external URL',
-      { url: value }
-    )
+    throw unsafeUrl(value)
   }
 }

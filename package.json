@@ -1,15 +1,15 @@
 {
   "name": "anidev-v2",
   "type": "module",
-  "version": "0.20.0",
+  "version": "0.20.6",
   "engines": {
     "node": ">=22.12.0"
   },
   "scripts": {
     "astro": "astro",
     "audit": "bash scripts/audit.sh",
-    "auth:generate": "bunx @better-auth/cli@latest generate --config src/lib/auth/server.ts",
-    "auth:migrate": "bunx @better-auth/cli@latest migrate --config src/lib/auth/server.ts",
+    "auth:generate": "bunx @better-auth/cli@1.4.21 generate --config src/lib/auth/server.ts",
+    "auth:migrate": "bunx @better-auth/cli@1.4.21 migrate --config src/lib/auth/server.ts",
     "build": "astro build",
     "check": "biome check .",
     "check:types": "astro sync && tsc --noEmit --runExternalCode",
@@ -39,7 +39,6 @@
     "@sentry/react": "10.43.0",
     "@tabler/icons-react": "^3.46.0",
     "@tailwindcss/vite": "4.2.1",
-    "@types/react": "19.2.14",
     "astro": "7.4.13",
     "astro-font": "1.1.0",
     "better-auth": "1.7.14",
@@ -60,6 +59,7 @@
     "@playwright/test": "^1.62.1",
     "@types/pg": "^8.11.10",
     "@types/pino": "7.0.5",
+    "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitest/coverage-v8": "4.1.12",
     "dotenv": "17.3.1",

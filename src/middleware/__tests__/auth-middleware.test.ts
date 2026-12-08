@@ -86,6 +86,38 @@ describe('onRequest', () => {
     expect(resolveAuthActor).not.toHaveBeenCalled()
   })
 
+  it.each([
+    '/media/a.png',
+    '/api/health',
+    '/api/health/readiness',
+    '/showcase',
+  ])('skips session resolution on %s', async (pathname) => {
+    const context = ctx(pathname, 'session_token=abc')
+
+    await (onRequest as Middleware)(context, next)
+
+    expect(resolveAuthActor).not.toHaveBeenCalled()
+    expect(context.locals.user).toBeNull()
+  })
+
+  it('does not treat lookalike cookies as a session', async () => {
+    const context = ctx('/dashboard', 'x_session_token=abc; a=session_token=b')
+
+    await (onRequest as Middleware)(context, next)
+
+    expect(resolveAuthActor).not.toHaveBeenCalled()
+  })
+
+  it('resolves the session for the real Better Auth cookie name', async () => {
+    resolveAuthActor.mockResolvedValue({ user: null, session: null })
+    isPublicRoute.mockReturnValue(true)
+    const context = ctx('/dashboard', 'a=1; better-auth.session_token=abc')
+
+    await (onRequest as Middleware)(context, next)
+
+    expect(resolveAuthActor).toHaveBeenCalled()
+  })
+
   it('populates locals from the resolved actor', async () => {
     resolveAuthActor.mockResolvedValue({
       user: { id: 1 },
@@ -109,6 +141,31 @@ describe('onRequest', () => {
     expect(isPublicRoute).toHaveBeenCalledWith('/dashboard')
     expect(context.locals.user).toBeNull()
   })
+})
+
+describe('onRequest x-request-id', () => {
+  const run = async (id: string) => {
+    const context = ctx('/api/anime', null)
+    const headers = new Headers({ 'x-request-id': id })
+    context.request = new Request('http://localhost:4321/api/anime', {
+      headers,
+    })
+    await (onRequest as Middleware)(context, next)
+    return context.locals.requestId
+  }
+
+  it('keeps a well-formed inbound id', async () => {
+    await expect(run('abc-123_X.y')).resolves.toBe('abc-123_X.y')
+  })
+
+  it.each(['bad id with spaces', 'a'.repeat(65), 'evil;<script>'])(
+    'replaces the malformed id %s',
+    async (id) => {
+      const result = await run(id)
+      expect(result).not.toBe(id)
+      expect(result).toMatch(/^[0-9a-f-]{36}$/)
+    }
+  )
 })
 
 describe('onRequest access logging', () => {

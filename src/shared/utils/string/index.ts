@@ -12,4 +12,5 @@ export {
   type NormalizeStringOptions,
   normalizeString,
 } from './normalize-string-util'
+export { escapeLikePattern } from './escape-like-pattern'
 export { stripTrailingSlashes } from './trailing-slash-util'

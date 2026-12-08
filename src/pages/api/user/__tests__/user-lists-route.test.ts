@@ -76,17 +76,13 @@ describe('GET /api/user/lists', () => {
 })
 
 describe('PUT /api/user/lists', () => {
-  it('upserts the entry applying the schema defaults', async () => {
+  it('upserts the entry forwarding only the provided fields', async () => {
     upsert.mockResolvedValue({ ...entry, status: 'plan_to_watch' })
 
     const res = await call(PUT, { method: 'PUT', body: { animeId: 1 } })
 
     expect(res.status).toBe(200)
-    expect(upsert).toHaveBeenCalledWith('u1', {
-      animeId: 1,
-      status: 'plan_to_watch',
-      isFavorite: false,
-    })
+    expect(upsert).toHaveBeenCalledWith('u1', { animeId: 1 })
   })
 
   it('rejects a score outside 1-10', async () => {
@@ -112,13 +108,13 @@ describe('PUT /api/user/lists', () => {
 })
 
 describe('DELETE /api/user/lists', () => {
-  it('removes the entry and returns the snapshot', async () => {
-    remove.mockResolvedValue(entry)
+  it('removes the entry and returns the delete envelope', async () => {
+    remove.mockResolvedValue({ removed: true, entry })
 
     const res = await call(DELETE, { method: 'DELETE', body: { animeId: 1 } })
 
     expect(res.status).toBe(200)
-    expect((await res.json()).data).toEqual(entry)
+    expect((await res.json()).data).toEqual({ removed: true, entry })
     expect(remove).toHaveBeenCalledWith('u1', 1)
   })
 

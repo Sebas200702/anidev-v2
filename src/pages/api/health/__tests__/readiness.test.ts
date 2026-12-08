@@ -85,6 +85,36 @@ describe('readiness probes', () => {
   })
 })
 
+describe('readiness probe hardening', () => {
+  it('uses an unguessable random key for the cache probe', async () => {
+    setMock.mockResolvedValue(undefined)
+    getMock.mockResolvedValue('pong')
+    delMock.mockResolvedValue(undefined)
+
+    await probeCache()
+
+    expect(setMock.mock.calls[0][0]).toMatch(/^health:readiness:[0-9a-f-]{36}$/)
+  })
+
+  it('reports down when a probe hangs past the timeout', async () => {
+    vi.useFakeTimers()
+    try {
+      executeMock.mockReturnValue(new Promise(() => undefined))
+      const result = probeDatabase()
+      await vi.advanceTimersByTimeAsync(3000)
+      await expect(result).resolves.toBe(false)
+
+      setMock.mockReturnValue(new Promise(() => undefined))
+      delMock.mockResolvedValue(undefined)
+      const cache = probeCache()
+      await vi.advanceTimersByTimeAsync(3000)
+      await expect(cache).resolves.toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
 describe('GET /api/health/readiness', () => {
   it('responds 200 with both dependencies healthy', async () => {
     executeMock.mockResolvedValue([])

@@ -124,3 +124,10 @@ describe('parseMediaPath', () => {
     })
   })
 })
+
+describe('parseMediaPath — int32 id cap (#150)', () => {
+  it('returns null for ids above 2_147_483_647', () => {
+    expect(parseMediaPath('anime/2147483648/poster/0')).toBeNull()
+    expect(parseMediaPath('anime/9999999999/poster/0')).toBeNull()
+  })
+})

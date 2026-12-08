@@ -47,4 +47,36 @@ describe('log redaction', () => {
     expect(output).not.toContain('hunter2')
     expect(output).toContain('[redacted]')
   })
+
+  it('censors emails, capitalized headers and nested request headers', () => {
+    const { chunks, log } = capture()
+    log.info(
+      {
+        email: 'top@example.com',
+        user: { email: 'nested@example.com' },
+        Authorization: 'Bearer abc123',
+        headers: {
+          Cookie: 'sid=cookie-one',
+          'Set-Cookie': 'sid=cookie-two',
+          cookie: 'sid=cookie-three',
+          authorization: 'Bearer def456',
+        },
+        req: { headers: { cookie: 'sid=cookie-four', authorization: 'x789' } },
+      },
+      'probe'
+    )
+
+    const output = chunks.join('')
+    for (const leaked of [
+      'example.com',
+      'abc123',
+      'cookie-one',
+      'cookie-two',
+      'cookie-three',
+      'def456',
+      'cookie-four',
+      'x789',
+    ])
+      expect(output).not.toContain(leaked)
+  })
 })

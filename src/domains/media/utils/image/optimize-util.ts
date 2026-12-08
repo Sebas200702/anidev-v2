@@ -23,7 +23,7 @@ export type {
 /** Maximum input buffer size (10 MiB) before {@link ImageTooLargeError} is thrown. */
 const MAX_SIZE_BYTES = 10 * 1024 * 1024
 /** Maximum input pixel count passed to Sharp `limitInputPixels`. */
-const MAX_PIXELS = 268402689
+const MAX_PIXELS = 40_000_000
 
 /**
  * Thrown when an input image exceeds the configured byte-size limit.

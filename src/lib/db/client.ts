@@ -20,13 +20,15 @@
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
 import { env } from '@config/env'
+import { dbConfig } from '@db/config'
 import { logger } from '@utils/logger-util'
 
 export const poolOptions = {
   connectionString: env.DATABASE_URL,
-  max: 20,
+  max: dbConfig.maxConnections,
   idleTimeoutMillis: 30_000,
-  connectionTimeoutMillis: 5_000,
+  connectionTimeoutMillis: dbConfig.connectionTimeout,
+  statement_timeout: dbConfig.statementTimeout,
 }
 
 /** Internal PostgreSQL connection pool; prefer {@link db} for queries. */

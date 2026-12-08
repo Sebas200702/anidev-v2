@@ -3,6 +3,7 @@
  *
  * @module middleware/rate-limit/service
  */
+import { getClientIpFromHeaders } from '@http/client-ip'
 import { redis } from '@lib/cache/client'
 import { logger } from '@utils/logger-util'
 
@@ -15,57 +16,49 @@ export const UPLOAD_RATE_LIMIT = 10
 /** Profile image uploads: `PUT /api/user/:userId/avatar|banner`. */
 const UPLOAD_PATH = /^\/api\/user\/[^/]+\/(avatar|banner)\/?$/
 
-/**
- * Resolves the visitor IP. `cf-connecting-ip` wins: behind Cloudflare,
- * `x-forwarded-for` carries edge-server IPs that rotate per connection
- * and are shared across unrelated visitors — not the end client.
- */
+/** Resolves the visitor IP from a request; see {@link getClientIpFromHeaders}. */
 export const getClientIp = (request: Request): string =>
-  request.headers.get('cf-connecting-ip') ||
-  (request.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() ||
-  request.headers.get('x-real-ip') ||
-  '127.0.0.1'
+  getClientIpFromHeaders(request.headers)
 
 export interface RateLimitResult {
   allowed: boolean
   retryAfter: number
 }
 
+/** Atomic `INCR` + first-hit `EXPIRE`; returns `{ count, ttl }`. */
+const INCREMENT_SCRIPT = `
+local count = redis.call('INCR', KEYS[1])
+local ttl = redis.call('TTL', KEYS[1])
+if count == 1 or ttl < 0 then
+  redis.call('EXPIRE', KEYS[1], ARGV[1])
+  ttl = tonumber(ARGV[1])
+end
+return { count, ttl }
+`
+
 export const enforceRateLimit = async (
   keys: string[],
   limit: number
 ): Promise<RateLimitResult> => {
-  let maxRetryAfter = REQUEST_LIMIT_WINDOW_SECONDS
-  for (const key of keys) {
-    try {
-      const count = await redis.incr(key)
-      if (count === 1) {
-        await redis.expire(key, REQUEST_LIMIT_WINDOW_SECONDS)
-      }
-      if (count > limit) {
-        const ttl = await redis.ttl(key)
-        maxRetryAfter = Math.max(
-          maxRetryAfter,
-          ttl > 0 ? ttl : REQUEST_LIMIT_WINDOW_SECONDS
-        )
-      }
-    } catch (error) {
-      logger.warn({ err: error }, 'Rate limiter degraded (fail-open)')
-      return { allowed: true, retryAfter: 0 }
+  let isBlocked = false
+  let maxRetryAfter = 0
+  try {
+    for (const key of keys) {
+      const [count, ttl] = (await redis.eval(
+        INCREMENT_SCRIPT,
+        1,
+        key,
+        REQUEST_LIMIT_WINDOW_SECONDS
+      )) as [number, number]
+      if (count <= limit) continue
+      isBlocked = true
+      maxRetryAfter = Math.max(maxRetryAfter, ttl > 0 ? ttl : 1)
     }
+  } catch (error) {
+    logger.warn({ err: error }, 'Rate limiter degraded (fail-open)')
+    return { allowed: true, retryAfter: 0 }
   }
-  for (const key of keys) {
-    try {
-      const count = await redis.get(key)
-      if (count !== null && Number(count) > limit) {
-        return { allowed: false, retryAfter: maxRetryAfter }
-      }
-    } catch (error) {
-      logger.warn({ err: error }, 'Rate limiter degraded (fail-open)')
-      return { allowed: true, retryAfter: 0 }
-    }
-  }
-  return { allowed: true, retryAfter: 0 }
+  return { allowed: !isBlocked, retryAfter: maxRetryAfter }
 }
 
 /**
@@ -81,6 +74,7 @@ export const resolveRateLimit = (
   ip: string,
   method = 'GET'
 ): { keys: string[]; limit: number } | null => {
+  if (pathname.startsWith('/api/health')) return null
   if (!(pathname.startsWith('/api/') || pathname.startsWith('/media/'))) {
     return null
   }

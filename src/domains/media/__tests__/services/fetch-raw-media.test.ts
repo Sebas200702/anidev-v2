@@ -110,6 +110,30 @@ describe('fetchRawMedia', () => {
     expect(result.mimeType).toBe('audio/mpeg')
   })
 
+  it.each(['image/svg+xml', 'image/svg+xml; charset=utf-8'])(
+    'rejects %s as DomainError',
+    async (mimeType) => {
+      getRawMeta.mockResolvedValue(null)
+      resolveMedia.mockResolvedValue({ src: 'https://cdn/x.svg' })
+      fetchMediaStream.mockResolvedValue(
+        streamResult(mimeType.split(';')[0] as string)
+      )
+
+      await expect(fetchRawMedia(path)).rejects.toBeInstanceOf(DomainError)
+    }
+  )
+
+  it.each(['image/png', 'image/jpeg', 'image/webp', 'image/avif'])(
+    'allows raster %s',
+    async (mimeType) => {
+      getRawMeta.mockResolvedValue(null)
+      resolveMedia.mockResolvedValue({ src: 'https://cdn/x.img' })
+      fetchMediaStream.mockResolvedValue(streamResult(mimeType))
+
+      await expect(fetchRawMedia(path)).resolves.toMatchObject({ mimeType })
+    }
+  )
+
   it('reuses the cached src without re-resolving', async () => {
     getRawMeta.mockResolvedValue({ src: 'https://cdn/cached.mp3' })
     fetchMediaStream.mockResolvedValue(streamResult('audio/mpeg'))

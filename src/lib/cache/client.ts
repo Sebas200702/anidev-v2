@@ -23,33 +23,28 @@ import { Redis } from 'ioredis'
 import { env } from '@config/env'
 import { logger } from '@utils/logger-util'
 
-const MAX_RECONNECT_ATTEMPTS = 5
+const ERROR_LOG_WINDOW = 5
 const INITIAL_RETRY_DELAY_MS = 250
-const MAX_RETRY_DELAY_MS = 5_000
+const MAX_RETRY_DELAY_MS = 30_000
+const COMMAND_TIMEOUT_MS = 3_000
 
 /**
- * Bounded reconnection policy for the Redis client.
+ * Reconnection policy for the Redis client: exponential backoff, never gives up.
  *
  * @remarks
- * ioredis reconnects automatically after a lost connection. Without a bound the
- * client retries forever, hammering a down Dragonfly instance and amplifying
- * error logging. This strategy applies exponential backoff and gives up after
- * `MAX_RECONNECT_ATTEMPTS`, returning `null` so ioredis stops reconnecting and
- * the cache degrades gracefully instead of retrying indefinitely.
+ * Returning `null` would make ioredis stop reconnecting for the life of the
+ * process, so a Dragonfly restart would leave the cache permanently degraded.
+ * The delay is capped at `MAX_RETRY_DELAY_MS` so a down backend is probed at
+ * a gentle, bounded rate and recovery is automatic.
  *
- * @param attempt - Zero-indexed reconnection attempt counter from ioredis.
- * @returns Delay in milliseconds before the next attempt, or `null` to give up.
+ * @param attempt - One-indexed reconnection attempt counter from ioredis.
+ * @returns Delay in milliseconds before the next attempt.
  */
-export const retryStrategy = (attempt: number): number | null => {
-  if (attempt > MAX_RECONNECT_ATTEMPTS) {
-    logger.warn({ attempt }, 'Redis/Dragonfly reconnect limit reached')
-    return null
-  }
-  return Math.min(
-    INITIAL_RETRY_DELAY_MS * 2 ** (attempt - 1),
+export const retryStrategy = (attempt: number): number =>
+  Math.min(
+    INITIAL_RETRY_DELAY_MS * 2 ** Math.max(attempt - 1, 0),
     MAX_RETRY_DELAY_MS
   )
-}
 
 /**
  * Shared Dragonfly/Redis client for cache read/write operations.
@@ -72,6 +67,7 @@ export const redis = new Redis(env.REDIS_URL, {
   lazyConnect: true,
   enableOfflineQueue: false,
   retryStrategy,
+  commandTimeout: COMMAND_TIMEOUT_MS,
 })
 
 // Track consecutive errors so a down backend logs once instead of per event.
@@ -83,7 +79,7 @@ redis.on('error', (err) => {
   } else {
     logger.warn({ err, errorCount }, 'Redis/Dragonfly cache client errors')
   }
-  if (errorCount > MAX_RECONNECT_ATTEMPTS) errorCount = 0
+  if (errorCount > ERROR_LOG_WINDOW) errorCount = 0
 })
 
 // Connect eagerly so the socket reaches `ready` before the first cache

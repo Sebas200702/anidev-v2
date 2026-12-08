@@ -77,7 +77,13 @@ describe('redis client bootstrap', () => {
     expect(second as number).toBeGreaterThan(first as number)
   })
 
-  it('gives up (returns null) after MAX_RECONNECT_ATTEMPTS', () => {
-    expect(retryStrategy(6)).toBeNull()
+  it('never gives up: keeps a bounded delay far past the old 5-attempt limit', () => {
+    for (const attempt of [8, 20, 1_000]) {
+      expect(retryStrategy(attempt)).toBe(30_000)
+    }
+  })
+
+  it('sets a command timeout so a hung backend cannot stall requests', () => {
+    expect(options.constructorOpts.commandTimeout).toBe(3_000)
   })
 })
