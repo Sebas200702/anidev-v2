@@ -18,10 +18,11 @@ import type { AnimeMediaPage, AnimeMediaPageInput } from './types'
  * Loads and caches the full mapped media list of an anime.
  *
  * @remarks
- * The existence check runs only on an empty list, so normal reads pay no extra
- * query. A missing anime throws inside `compute` and is never cached.
+ * The existence check (which also applies the parental `safe` floor) runs on
+ * a cache miss only. A missing or adult anime throws inside `compute` and is
+ * never cached.
  *
- * @throws {AnimeNotFoundError} When the list is empty and the anime is missing
+ * @throws {AnimeNotFoundError} When the anime is missing or adult
  * @throws {InfraError} On database/cache failure with no stale copy
  */
 const getAllMedia = (malId: number): Promise<StaleResult<AnimeMediaItem[]>> => {
@@ -35,8 +36,8 @@ const getAllMedia = (malId: number): Promise<StaleResult<AnimeMediaItem[]>> => {
     setStaleCache: (staleKey, value) =>
       cacheSet(staleKey, value, { ttlSeconds: CacheTtl.Stale }),
     compute: async () => {
+      await assertAnimeExists(malId)
       const assets = await animeMediaRepository.getMediaByAnimeId(malId)
-      if (assets.length === 0) await assertAnimeExists(malId)
       return mapAnimeMediaItems(malId, assets)
     },
   })

@@ -8,6 +8,7 @@ import { animeCardSchema } from '@anime/schemas/anime-card-schema'
 import {
   ANIME_PRODUCER_ROLES,
   animeSortFields,
+  MAX_UPCOMING_YEARS,
   isProducerIdsInRange,
   PRODUCER_IDS_PATTERN,
 } from '@anime/constants'
@@ -25,7 +26,7 @@ import { queryNumber } from '@shared/schemas/query-schema'
  * | `genre` | optional string (comma-separated at route; normalized to array in mapper) |
  * | `status` | optional string |
  * | `rating` | optional string |
- * | `year` | `z.coerce.number().int().min(1900).max(current year).optional()` |
+ * | `year` | `z.coerce.number().int().min(1900).max(current year + 5).optional()` |
  * | `type` | optional string |
  * | `query` | optional search string |
  * | `season` | optional string |
@@ -55,7 +56,12 @@ export const animeFiltersParamsSchema = z.object({
   status: facetParamSchema.optional(),
   rating: facetParamSchema.optional(),
   year: queryNumber(
-    z.coerce.number().int().min(1900).max(new Date().getFullYear()).optional()
+    z.coerce
+      .number()
+      .int()
+      .min(1900)
+      .max(new Date().getFullYear() + MAX_UPCOMING_YEARS)
+      .optional()
   ),
   type: facetParamSchema.optional(),
   query: z.string().optional(),

@@ -2,6 +2,7 @@ import { db } from '@db/client'
 import { episodeSource } from '@db/schemas/episode'
 import { episodeMedia } from '@db/schemas/episode-media'
 import { dbError } from '@shared/errors/db-errors'
+import { EPISODE_STREAM_MEDIA_TYPE } from '@media/constants'
 import type { MediaAsset } from '@media/types/media-types'
 import { and, asc, eq } from 'drizzle-orm'
 import type { GetEpisodeMediaByTypeParams } from './types'
@@ -48,6 +49,8 @@ export const episodeMediaRepository = {
           size: row.size,
         }))
       }
+
+      if (mediaType !== EPISODE_STREAM_MEDIA_TYPE) return []
 
       // Fallback: fuentes en streaming (vídeo/subtítulos) viven en episode_source.
       const sources = await db

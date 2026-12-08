@@ -3,6 +3,35 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.21.0](https://github.com/Sebas200702/anidev-v2/compare/v0.20.6...v0.21.0) (2026-12-08)
+
+### Features
+
+- **producer:** count manga publisher and imprint roles in details ([28e1d0e](https://github.com/Sebas200702/anidev-v2/commit/28e1d0e14639f0479f72d35e56e056067e2782f5)), closes [#166](https://github.com/Sebas200702/anidev-v2/issues/166)
+
+### Bug Fixes
+
+- **anime:** correct staff/music mappers, future years, search intent and LIKE escaping ([7583e7e](https://github.com/Sebas200702/anidev-v2/commit/7583e7ea15dda65bc545ae5b5a0d6f719e69a23e)), closes [#155](https://github.com/Sebas200702/anidev-v2/issues/155)
+- **db:** add missing FK onDelete rules and junction/trigram indexes ([68c2ac4](https://github.com/Sebas200702/anidev-v2/commit/68c2ac4418a4d97c6c982e184b08d13a7dc92812)), closes [#166](https://github.com/Sebas200702/anidev-v2/issues/166)
+- **media:** validate Range, strict path parsing and placeholder caching ([88f572a](https://github.com/Sebas200702/anidev-v2/commit/88f572a0a77a68ba2464a73597ccf134ac3b840b)), closes [#158](https://github.com/Sebas200702/anidev-v2/issues/158)
+- **parental:** enforce the safe floor on anime, manga, music, characters and producers ([9e7d218](https://github.com/Sebas200702/anidev-v2/commit/9e7d2186893239d498f4a971b2cc33b62db0857b)), closes [#148](https://github.com/Sebas200702/anidev-v2/issues/148)
+- **people:** escape LIKE wildcards in containsPattern ([f56c8e1](https://github.com/Sebas200702/anidev-v2/commit/f56c8e13dc50057cc1486e2d38199326b83605c8)), closes [#166](https://github.com/Sebas200702/anidev-v2/issues/166)
+- **user:** delete the S3 object actually replaced and clear avatarKey on PATCH ([36fd88b](https://github.com/Sebas200702/anidev-v2/commit/36fd88b9a9067aca43252eee7fae8786fce20297)), closes [#166](https://github.com/Sebas200702/anidev-v2/issues/166)
+- **web:** validate anime ids, add 404 page, a11y and SEO metadata fixes ([6349f50](https://github.com/Sebas200702/anidev-v2/commit/6349f50f832d90a05bebc9fe83cdef1d3a49fdc0)), closes [#165](https://github.com/Sebas200702/anidev-v2/issues/165)
+
+### Performance Improvements
+
+- **anime:** join genre tables only when filtering by genre ([814c6f8](https://github.com/Sebas200702/anidev-v2/commit/814c6f88f2e3dddfe05d6236e7abf634ab3096f8)), closes [#166](https://github.com/Sebas200702/anidev-v2/issues/166)
+
+### Code Refactoring
+
+- **anime:** move resolveAnimePage into domains/anime/utils barrel ([08a1ab9](https://github.com/Sebas200702/anidev-v2/commit/08a1ab99f770e5cdc88a3ff412d6b888d6ae040b))
+- **ssr:** extract shared resolveAnimePage helper for anime detail routes ([d34cdf6](https://github.com/Sebas200702/anidev-v2/commit/d34cdf63cb353b9690783c1f7fcb42c07a58ef27))
+
+### Tests
+
+- **db:** accept anime_producer_producer_id_idx in planner assertion ([8155e28](https://github.com/Sebas200702/anidev-v2/commit/8155e283be76ed7e2f5c679446aaefaf4e483590))
+
 ## [0.20.6](https://github.com/Sebas200702/anidev-v2/compare/v0.20.5...v0.20.6) (2026-12-08)
 
 ### Bug Fixes

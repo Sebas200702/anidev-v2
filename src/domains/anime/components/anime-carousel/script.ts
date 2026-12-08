@@ -59,6 +59,7 @@ export const initCarousel = (): CarouselControls | undefined => {
       slide.style.zIndex = isActive ? '10' : '0'
       slide.style.pointerEvents = isActive ? 'auto' : 'none'
       slide.setAttribute('aria-hidden', String(!isActive))
+      slide.toggleAttribute('inert', !isActive)
     })
     dots.forEach((dot, i) => {
       const isActive = i === index

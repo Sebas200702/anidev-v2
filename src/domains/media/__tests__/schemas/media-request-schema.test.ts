@@ -23,3 +23,19 @@ describe('mediaRequestSchema — width bound', () => {
     expect(parse({}).success).toBe(true)
   })
 })
+
+describe('mediaRequestSchema version/resolution limits', () => {
+  const parse = (query: Record<string, string>) =>
+    mediaRequestSchema.safeParse({ params: { path: 'music/1/audio' }, query })
+
+  it('accepts labels up to 32 characters', () => {
+    expect(
+      parse({ version: 'a'.repeat(32), resolution: 'b'.repeat(32) }).success
+    ).toBe(true)
+  })
+
+  it('rejects labels longer than 32 characters', () => {
+    expect(parse({ version: 'a'.repeat(33) }).success).toBe(false)
+    expect(parse({ resolution: 'b'.repeat(33) }).success).toBe(false)
+  })
+})

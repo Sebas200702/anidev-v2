@@ -11,6 +11,7 @@ import { CacheTtl } from '@lib/cache/config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { mapAnimeStaff } from '@anime/mappers/anime-staff'
 import { animeStaffRepository } from '@anime/repositories/anime-staff'
+import { assertAnimeExists } from '../anime-episodes/helpers'
 
 /**
  * Coordinates repository access, mapping, and caching for anime staff lists.
@@ -51,6 +52,8 @@ export const animeStaffService = {
       setStaleCache: (key, value) =>
         cacheSet(key, value, { ttlSeconds: CacheTtl.Stale }),
       compute: async () => {
+        await assertAnimeExists(malId)
+
         const staffRefs =
           await animeStaffRepository.getAnimeStaffByAnimeMalId(malId)
 

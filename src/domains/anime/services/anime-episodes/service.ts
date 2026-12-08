@@ -41,7 +41,7 @@ export const animeEpisodesService = {
    * @param input - `{ malId, page, limit }`
    * @returns `{ value: { list, total }, isStale }`
    *
-   * @throws {AnimeNotFoundError} When the total is zero and the anime is missing
+   * @throws {AnimeNotFoundError} When the anime is missing or adult
    * @throws {InfraError} On database/cache failure with no stale copy
    *
    * @example
@@ -64,11 +64,11 @@ export const animeEpisodesService = {
         animeEpisodesCache.setPage(malId, page, limit, value),
       setStaleCache: setStale,
       compute: async () => {
+        await assertAnimeExists(malId)
         const [rows, total] = await Promise.all([
           animeEpisodesRepository.getEpisodesPage(input),
           animeEpisodesRepository.countEpisodes(malId),
         ])
-        if (total === 0) await assertAnimeExists(malId)
         return { list: mapAnimeEpisodeItems(rows), total }
       },
     })
@@ -99,12 +99,12 @@ export const animeEpisodesService = {
         animeEpisodesCache.setEpisode(malId, number, value),
       setStaleCache: setStale,
       compute: async () => {
+        await assertAnimeExists(malId)
         const row = await animeEpisodesRepository.getEpisodeByNumber(
           malId,
           number
         )
         if (row) return mapAnimeEpisodeDetail(row)
-        await assertAnimeExists(malId)
         throw episodeNotFound(malId, number)
       },
     })

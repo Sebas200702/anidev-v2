@@ -6,7 +6,7 @@ vi.mock('@config/env', () => ({
 
 const m = vi.hoisted(() => ({
   getUserProfileById: vi.fn(),
-  updateProfile: vi.fn(),
+  replaceProfileImage: vi.fn(),
   invalidate: vi.fn(),
   putObject: vi.fn(),
   deleteObject: vi.fn(),
@@ -18,7 +18,7 @@ const m = vi.hoisted(() => ({
 vi.mock('@user/repositories/user', () => ({
   userRepository: {
     getUserProfileById: m.getUserProfileById,
-    updateProfile: m.updateProfile,
+    replaceProfileImage: m.replaceProfileImage,
   },
 }))
 vi.mock('@user/repositories/profile-gallery', () => ({
@@ -76,7 +76,10 @@ beforeEach(() => {
       avatarKey: 'users/u1/avatar/old.webp',
     })
   )
-  m.updateProfile.mockImplementation(async (_id, patch) => row(patch))
+  m.replaceProfileImage.mockImplementation(async (_id, patch, keyColumn) => ({
+    profile: row(patch),
+    previousKey: keyColumn === 'avatarKey' ? 'users/u1/avatar/old.webp' : null,
+  }))
   m.processProfileImage.mockResolvedValue(webp)
   m.putObject.mockResolvedValue(undefined)
   m.deleteObject.mockResolvedValue(undefined)
@@ -94,10 +97,14 @@ describe('profileImageService.upload', () => {
     expect(key).toMatch(/^users\/u1\/avatar\/[0-9a-f-]{36}\.webp$/)
     expect(bytes).toBe(webp)
     expect(type).toBe('image/webp')
-    expect(m.updateProfile).toHaveBeenCalledWith('u1', {
-      avatar: `http://s3.test/bucket/${key}`,
-      avatarKey: key,
-    })
+    expect(m.replaceProfileImage).toHaveBeenCalledWith(
+      'u1',
+      {
+        avatar: `http://s3.test/bucket/${key}`,
+        avatarKey: key,
+      },
+      'avatarKey'
+    )
     expect(m.invalidate).toHaveBeenCalledWith('u1')
     expect(m.deleteObject).toHaveBeenCalledWith('users/u1/avatar/old.webp')
     expect(profile.avatar).toBe(`http://s3.test/bucket/${key}`)
@@ -106,20 +113,34 @@ describe('profileImageService.upload', () => {
   it('writes banner columns for a banner upload', async () => {
     await profileImageService.upload({ ...owner, kind: 'banner', upload })
     const [key] = m.putObject.mock.calls[0]
-    expect(m.updateProfile).toHaveBeenCalledWith('u1', {
-      banner: `http://s3.test/bucket/${key}`,
-      bannerKey: key,
-    })
+    expect(m.replaceProfileImage).toHaveBeenCalledWith(
+      'u1',
+      {
+        banner: `http://s3.test/bucket/${key}`,
+        bannerKey: key,
+      },
+      'bannerKey'
+    )
     expect(m.deleteObject).not.toHaveBeenCalled()
   })
 
   it('deletes the just-uploaded object when the update fails', async () => {
-    m.updateProfile.mockRejectedValue(new Error('db down'))
+    m.replaceProfileImage.mockRejectedValue(new Error('db down'))
     await expect(
       profileImageService.upload({ ...owner, kind: 'avatar', upload })
     ).rejects.toThrow('db down')
     const [key] = m.putObject.mock.calls[0]
     expect(m.deleteObject).toHaveBeenCalledWith(key)
+    expect(m.deleteObject).not.toHaveBeenCalledWith('users/u1/avatar/old.webp')
+  })
+
+  it('deletes the key the update actually replaced, not the stale read', async () => {
+    m.replaceProfileImage.mockImplementation(async (_id, patch) => ({
+      profile: row(patch),
+      previousKey: 'users/u1/avatar/raced.webp',
+    }))
+    await profileImageService.upload({ ...owner, kind: 'avatar', upload })
+    expect(m.deleteObject).toHaveBeenCalledWith('users/u1/avatar/raced.webp')
     expect(m.deleteObject).not.toHaveBeenCalledWith('users/u1/avatar/old.webp')
   })
 
@@ -169,10 +190,14 @@ describe('profileImageService gallery picks', () => {
       ...owner,
       characterId: 417,
     })
-    expect(m.updateProfile).toHaveBeenCalledWith('u1', {
-      avatar: '/media/character/417/poster/large',
-      avatarKey: null,
-    })
+    expect(m.replaceProfileImage).toHaveBeenCalledWith(
+      'u1',
+      {
+        avatar: '/media/character/417/poster/large',
+        avatarKey: null,
+      },
+      'avatarKey'
+    )
     expect(m.deleteObject).toHaveBeenCalledWith('users/u1/avatar/old.webp')
     expect(profile.avatar).toBe('/media/character/417/poster/large')
   })
@@ -182,16 +207,20 @@ describe('profileImageService gallery picks', () => {
     await expect(
       profileImageService.pickCharacterAvatar({ ...owner, characterId: 1 })
     ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' })
-    expect(m.updateProfile).not.toHaveBeenCalled()
+    expect(m.replaceProfileImage).not.toHaveBeenCalled()
   })
 
   it('sets a safe anime banner', async () => {
     m.hasSafeAnimeBanner.mockResolvedValue(true)
     await profileImageService.pickAnimeBanner({ ...owner, animeId: 1 })
-    expect(m.updateProfile).toHaveBeenCalledWith('u1', {
-      banner: '/media/anime/1/banner',
-      bannerKey: null,
-    })
+    expect(m.replaceProfileImage).toHaveBeenCalledWith(
+      'u1',
+      {
+        banner: '/media/anime/1/banner',
+        bannerKey: null,
+      },
+      'bannerKey'
+    )
   })
 
   it('rejects an adult anime or one without banner with 400', async () => {
@@ -212,20 +241,22 @@ describe('profileImageService gallery picks', () => {
 
 describe('profileImageService.reset', () => {
   it('clears the image and deletes the uploaded object', async () => {
-    m.getUserProfileById.mockResolvedValue(
-      row({
-        banner: 'http://s3.test/bucket/b',
-        bannerKey: 'users/u1/banner/b.webp',
-      })
-    )
+    m.replaceProfileImage.mockResolvedValue({
+      profile: row({ banner: null, bannerKey: null }),
+      previousKey: 'users/u1/banner/b.webp',
+    })
     const profile = await profileImageService.reset({
       ...owner,
       kind: 'banner',
     })
-    expect(m.updateProfile).toHaveBeenCalledWith('u1', {
-      banner: null,
-      bannerKey: null,
-    })
+    expect(m.replaceProfileImage).toHaveBeenCalledWith(
+      'u1',
+      {
+        banner: null,
+        bannerKey: null,
+      },
+      'bannerKey'
+    )
     expect(m.deleteObject).toHaveBeenCalledWith('users/u1/banner/b.webp')
     expect(profile.banner).toBeNull()
   })

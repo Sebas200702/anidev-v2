@@ -15,10 +15,11 @@ import type { MapAnimeStaffInput } from './types'
  * @returns One entry per staff person with split position strings
  *
  * @remarks
- * **Role splitting:** `anime_staff.role` is split on `','` into `positions`.
+ * **Role splitting:** every `anime_staff` row of a person is split on `','`,
+ * trimmed, stripped of empty strings and merged into `positions`.
  *
- * **Edge case:** When no join row matches a staff ID, `positions` defaults to
- * `['Unknown']` (should not occur if repos stay in sync).
+ * **Edge case:** When no non-empty role remains for a staff ID, `positions`
+ * defaults to `['Unknown']` (should not occur if repos stay in sync).
  *
  * **URLs:** Person profile at `/people/{malId}`; images via {@link buildMediaUrl}.
  *
@@ -29,6 +30,19 @@ export const mapAnimeStaff = ({
   staff,
   animeStaff,
 }: MapAnimeStaffInput): AnimeStaff[] => {
+  const rolesByStaff = new Map<number, string[]>()
+  for (const { staffId, role } of animeStaff) {
+    const roles = role
+      .split(',')
+      .map((position) => position.trim())
+      .filter(Boolean)
+    rolesByStaff.set(staffId, [...(rolesByStaff.get(staffId) ?? []), ...roles])
+  }
+  const positionsOf = (staffId: number): string[] => {
+    const positions = rolesByStaff.get(staffId) ?? []
+    return positions.length > 0 ? positions : ['Unknown']
+  }
+
   return staff.map((s) => ({
     person: {
       malId: s.malId,
@@ -42,8 +56,6 @@ export const mapAnimeStaff = ({
       }),
       url: `${config.baseUrl}/people/${s.malId}`,
     },
-    positions: animeStaff
-      .find((as) => as.staffId === s.malId)
-      ?.role.split(',') || ['Unknown'],
+    positions: positionsOf(s.malId),
   }))
 }

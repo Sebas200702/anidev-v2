@@ -5,7 +5,7 @@
  */
 import { withCache } from '@lib/cache'
 import { ErrorCodes } from '@shared/errors/codes'
-import { InfraError } from '@shared/errors/app-error'
+import { DomainError } from '@shared/errors/app-error'
 import {
   normalizeOptimizeOptions,
   type OptimizeOptions,
@@ -27,8 +27,9 @@ import type {
  * {@link withCache} with {@link mediaCache.key} for read-through caching.
  * @param params - Parsed media path segments, or `null` when invalid
  * @param options - Optimization options (width, quality, format, source)
- * @returns Optimized image buffer and MIME type
- * @throws {InfraError} When the path is invalid or fetching/optimization fails
+ * @returns Optimized image buffer and MIME type; `isPlaceholder` is `true` when the
+ * default placeholder was served (never cached)
+ * @throws {DomainError} With `INVALID_IMAGE_PATH` (HTTP 400) when the path is invalid
  * @see {@link mediaCache} for cache key format and TTL
  * @example
  * ```typescript
@@ -45,7 +46,7 @@ export const optimizeMedia = async (
   options: OptimizeOptions = {}
 ): Promise<OptimizedMedia> => {
   if (!params) {
-    throw new InfraError(ErrorCodes.INVALID_IMAGE_PATH, 'Invalid media path', {
+    throw new DomainError(ErrorCodes.INVALID_IMAGE_PATH, 'Invalid media path', {
       params,
     })
   }
@@ -54,7 +55,7 @@ export const optimizeMedia = async (
   const resolvedParams = params
   let isPlaceholder = false
 
-  return withCache({
+  const optimized = await withCache({
     key: mediaCache.key(resolvedParams, normalizedOptions),
     getCache: () => mediaCache.get(resolvedParams, normalizedOptions),
     setCache: (_, value) =>
@@ -67,4 +68,6 @@ export const optimizeMedia = async (
     },
     shouldCache: () => !isPlaceholder,
   })
+
+  return isPlaceholder ? { ...optimized, isPlaceholder } : optimized
 }

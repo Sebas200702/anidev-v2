@@ -58,6 +58,7 @@ const { items } = Astro.props as Props
             'opacity-0 z-0 pointer-events-none': index !== 0,
           }}
           aria-hidden={index !== 0}
+          inert={index !== 0}
           data-carousel-slide
           data-index={index}
         >

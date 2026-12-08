@@ -30,6 +30,9 @@ export const ANIME_PRODUCER_ROLES = ['studio', 'producer', 'licensor'] as const
 /** Comma-separated list of positive MAL ids (`producer=14,43`). */
 export const PRODUCER_IDS_PATTERN = /^[1-9]\d{0,9}(,[1-9]\d{0,9})*$/
 
+/** Years past the current one still accepted by the `year` filter (announced seasons). */
+export const MAX_UPCOMING_YEARS = 5
+
 /** Largest producer id the `integer` column accepts. */
 export const PRODUCER_ID_MAX = INT32_MAX
 
@@ -58,6 +61,8 @@ export const ANIME_SEARCH_INTENT_KEYS = [
   'season',
   'scoreMin',
   'scoreMax',
+  'producer',
+  'producerRole',
 ] as const
 
 /**

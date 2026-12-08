@@ -8,7 +8,7 @@
  * disables caching. Follows the repo TDD/unit-test layout.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { InfraError } from '@shared/errors/app-error'
+import { DomainError } from '@shared/errors/app-error'
 import { MediaEntity, MediaSize, MediaType } from '@media/types'
 
 vi.mock('@media/config', () => ({
@@ -71,8 +71,11 @@ beforeEach(() => {
 })
 
 describe('optimizeMedia', () => {
-  it('throws an InfraError for a null path', async () => {
-    await expect(optimizeMedia(null)).rejects.toBeInstanceOf(InfraError)
+  it('throws a DomainError (400) for a null path', async () => {
+    await expect(optimizeMedia(null)).rejects.toMatchObject({
+      code: 'INVALID_IMAGE_PATH',
+    })
+    await expect(optimizeMedia(null)).rejects.toBeInstanceOf(DomainError)
   })
 
   it('resolves, fetches, and optimizes for a real asset (cacheable)', async () => {
@@ -92,6 +95,7 @@ describe('optimizeMedia', () => {
       mimeType: 'image/webp',
     })
     expect(shouldCacheSpy).toHaveBeenCalledWith(true)
+    expect(result.isPlaceholder).toBeUndefined()
   })
 
   it('does not cache when the resolved asset is the placeholder', async () => {
@@ -102,8 +106,9 @@ describe('optimizeMedia', () => {
       mimeType: 'image/webp',
     })
 
-    await optimizeMedia(path)
+    const result = await optimizeMedia(path)
 
     expect(shouldCacheSpy).toHaveBeenCalledWith(false)
+    expect(result.isPlaceholder).toBe(true)
   })
 })

@@ -23,6 +23,10 @@ import { createErrorResponse } from '@shared/http/create-api-response-util'
 import { jsonResponse } from '@shared/http/api-response-serialize-util'
 import { mediaRequestSchema } from '@media/schemas/media-schema'
 import { mediaService } from '@media/services/media'
+import {
+  OPTIMIZED_IMAGE_CACHE_CONTROL,
+  PLACEHOLDER_CACHE_CONTROL,
+} from '@media/constants'
 import { isStreamedMedia } from '@media/utils/image/media-path-guards'
 import type { APIRoute } from 'astro'
 
@@ -50,6 +54,8 @@ import type { APIRoute } from 'astro'
  * |--------|------|------|
  * | 400 | `VALIDATION_ERROR` | Params or query fail {@link mediaRequestSchema} validation |
  * | 400 | `INVALID_IMAGE_PATH` | Semantic path cannot be parsed or is invalid |
+ * | 400 | `VALIDATION_ERROR` | Malformed `Range` header on a streamed asset |
+ * | 416 | `RANGE_NOT_SATISFIABLE` | Upstream rejected the requested byte range |
  * | 500 | `EXTERNAL_API_ERROR` | Upstream media fetch failed |
  * | 500 | `DB_ERROR` | Database lookup for media metadata failed |
  * | 500 | `CACHE_ERROR` | Cache read/write failure |
@@ -122,7 +128,9 @@ export const GET: APIRoute = withZodValidation(mediaRequestSchema)(
       return new Response(new Uint8Array(optimizedImage.buffer), {
         headers: {
           'Content-Type': optimizedImage.mimeType,
-          'Cache-Control': 'public, max-age=31536000, immutable',
+          'Cache-Control': optimizedImage.isPlaceholder
+            ? PLACEHOLDER_CACHE_CONTROL
+            : OPTIMIZED_IMAGE_CACHE_CONTROL,
           'X-Content-Type-Options': 'nosniff',
         },
       })

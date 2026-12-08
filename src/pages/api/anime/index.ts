@@ -131,6 +131,7 @@ export const GET: APIRoute = withZodValidation(animeListRequestSchema)(
         meta: {
           stale: isStale,
           page: query.page,
+          limit: query.limit,
           total,
           hasNext: query.page * query.limit < total,
         },

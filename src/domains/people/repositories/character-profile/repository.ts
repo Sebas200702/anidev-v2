@@ -8,6 +8,7 @@ import { character } from '@db/schemas/character'
 import { characterVoiceActor } from '@db/schemas/character-relations'
 import { staff } from '@db/schemas/staff'
 import { dbError } from '@shared/errors/db-errors'
+import { safeCharacterSql } from '@people/repositories/shared/safe-character'
 import { PROVISIONAL_NAME_PATTERN } from '@people/repositories/shared/sql'
 import type { CharacterProfileRow, VoiceActorRow } from '@people/types'
 import { and, asc, eq, notLike, sql } from 'drizzle-orm'
@@ -15,7 +16,8 @@ import { and, asc, eq, notLike, sql } from 'drizzle-orm'
 /** Repository for one character and its voice credits. */
 export const characterProfileRepository = {
   /**
-   * Loads the character, unless it still has a provisional name.
+   * Loads the character, unless it still has a provisional name or only
+   * appears in adult anime (parental `safe` floor).
    *
    * @param malId - MyAnimeList character id
    * @returns The row, or `undefined`
@@ -41,7 +43,8 @@ export const characterProfileRepository = {
         .where(
           and(
             eq(character.malId, malId),
-            notLike(character.name, PROVISIONAL_NAME_PATTERN)
+            notLike(character.name, PROVISIONAL_NAME_PATTERN),
+            safeCharacterSql()
           )
         )
         .limit(1)

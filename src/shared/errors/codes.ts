@@ -60,6 +60,8 @@ export const ErrorCodes = {
 
   /** Zod or manual request validation failed — HTTP 400. */
   VALIDATION_ERROR: 'VALIDATION_ERROR',
+  /** Requested byte range cannot be served — HTTP 416. */
+  RANGE_NOT_SATISFIABLE: 'RANGE_NOT_SATISFIABLE',
   /** Uploaded file is not an accepted image format — HTTP 415. */
   UNSUPPORTED_MEDIA_TYPE: 'UNSUPPORTED_MEDIA_TYPE',
   /** Object storage is not configured on this deployment — HTTP 404. */

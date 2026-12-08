@@ -90,9 +90,14 @@ const footerLinks = [
             <a
               href={action.href}
               title={action.name}
+              aria-label={action.name}
               class="text-on-surface-muted hover:text-focus inline-flex items-center transition-colors duration-200"
             >
-              <action.icon className="size-5" strokeWidth={1.5} />
+              <action.icon
+                className="size-5"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
             </a>
           </li>
         ))

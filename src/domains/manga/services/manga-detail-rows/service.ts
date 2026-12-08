@@ -20,7 +20,8 @@ import { mangaTitlesRepository } from '@manga/repositories/manga-titles'
  * @param mangaId - MyAnimeList id of the work
  * @returns The rows for {@link mapMangaToFullDetails} (a superset of the
  *   detail mapper input)
- * @throws {DomainError} `MANGA_NOT_FOUND` when the work does not exist
+ * @throws {DomainError} `MANGA_NOT_FOUND` when the work does not exist or is
+ *   adult (parental `safe` floor, enforced by the repository)
  * @throws {InfraError} On database failure
  */
 export const loadMangaDetailRows = async (

@@ -16,17 +16,17 @@ import type { AnimeMusicPage, AnimeMusicPageInput } from './types'
  *
  * @remarks
  * Rows come cached (with stale fallback) from {@link getMusicByAnimeId}. The
- * existence check runs only on an empty list, so normal reads pay no extra
- * query.
+ * existence check (which also applies the parental `safe` floor) runs
+ * **before** that read, so a missing anime never gets an empty list cached.
  *
- * @throws {AnimeNotFoundError} When the list is empty and the anime is missing
+ * @throws {AnimeNotFoundError} When the anime is missing or adult
  * @throws {InfraError} On database/cache failure with no stale copy
  */
 const getAllMusic = async (
   malId: number
 ): Promise<StaleResult<AnimeMusicItem[]>> => {
+  await assertAnimeExists(malId)
   const { value: rows, isStale } = await getMusicByAnimeId(malId)
-  if (rows.length === 0) await assertAnimeExists(malId)
   return { value: mapAnimeMusicItems(rows), isStale }
 }
 

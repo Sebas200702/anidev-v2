@@ -11,7 +11,11 @@ export const SITEMAP_PAGE_SIZE = 10_000
 export const SITEMAP_CACHE_PREFIX = 'seo:sitemap'
 
 /** Paths crawlers must skip (`Disallow:` lines of `robots.txt`). */
-export const ROBOTS_DISALLOWED_PATHS = ['/api/', '/showcase'] as const
+export const ROBOTS_DISALLOWED_PATHS = [
+  '/api/',
+  '/showcase',
+  '/design-system',
+] as const
 
 /** `Cache-Control` of the sitemap and robots responses. */
 export const SEO_CACHE_CONTROL = 'public, max-age=3600'

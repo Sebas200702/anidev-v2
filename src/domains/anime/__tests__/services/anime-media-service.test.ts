@@ -58,6 +58,7 @@ const rows = [
 
 beforeEach(() => {
   vi.clearAllMocks()
+  getAnime.mockResolvedValue({ malId: 1 })
 })
 
 describe('animeMediaService.getMediaPage', () => {
@@ -102,7 +103,7 @@ describe('animeMediaService.getMediaPage', () => {
         url: '/media/anime/1/poster/default/1?source=myanimelist',
       },
     ])
-    expect(getAnime).not.toHaveBeenCalled()
+    expect(getAnime).toHaveBeenCalledWith(1)
   })
 
   it('filters by type and paginates without changing proxy indices', async () => {
@@ -194,5 +195,13 @@ describe('animeMediaService cache wiring', () => {
       ttlSeconds: CacheTtl.Long,
       staleTtlSeconds: CacheTtl.Stale,
     })
+describe('animeMediaService — parental floor', () => {
+  it('hides the media of an adult anime even when assets exist', async () => {
+    getMedia.mockResolvedValue(rows)
+    getAnime.mockResolvedValue(undefined)
+
+    await expect(
+      animeMediaService.getMediaPage({ malId: 1, page: 1, limit: 24 })
+    ).rejects.toMatchObject({ code: ErrorCodes.ANIME_NOT_FOUND })
   })
 })

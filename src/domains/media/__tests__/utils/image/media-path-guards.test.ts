@@ -109,9 +109,16 @@ describe('isValidMediaType', () => {
     expect(isValidMediaType('', 'anime')).toBe(false)
   })
 
-  it('accepts any non-empty type for episode and music entities', () => {
-    expect(isValidMediaType('opening', 'music')).toBe(true)
+  it('accepts any non-empty type for the episode entity', () => {
     expect(isValidMediaType('thumbnail', 'episode')).toBe(true)
+    expect(isValidMediaType('video', 'episode')).toBe(true)
+  })
+
+  it('accepts only audio and video for the music entity', () => {
+    expect(isValidMediaType('audio', 'music')).toBe(true)
+    expect(isValidMediaType('video', 'music')).toBe(true)
+    expect(isValidMediaType('foo', 'music')).toBe(false)
+    expect(isValidMediaType('opening', 'music')).toBe(false)
   })
 
   it('requires a supported type for non raw entities', () => {
