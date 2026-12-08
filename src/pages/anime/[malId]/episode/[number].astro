@@ -1,5 +1,7 @@
 ---
-import { EpisodePlayer } from '@anime/components/episode-player'
+import EpisodeWatchAside from '@anime/components/episode-watch-aside.astro'
+import { WatchEpisodePlayer } from '@anime/components/videojs-episode-player'
+import { animeService } from '@anime/services/anime'
 import { animeEpisodesService } from '@anime/services/anime-episodes'
 import Base from '@layouts/base-layout.astro'
 
@@ -25,6 +27,51 @@ try {
   return Astro.rewrite('/404')
 }
 
+const EPISODE_PAGE_SIZE = 10
+const EPISODES_BEFORE = 3
+const EPISODES_AFTER = 6
+
+/** Loads the episodes around the current one (a few before, more after), so
+ * the current episode sits near the top of the list and "Up next" exists. */
+const loadEpisodeWindow = async () => {
+  const firstPage = Math.max(
+    1,
+    Math.floor((episodeNumber - EPISODES_BEFORE - 1) / EPISODE_PAGE_SIZE) + 1
+  )
+  const lastPage =
+    Math.floor((episodeNumber + EPISODES_AFTER - 1) / EPISODE_PAGE_SIZE) + 1
+  const pages = await Promise.all(
+    Array.from({ length: lastPage - firstPage + 1 }, (_, index) =>
+      animeEpisodesService.getEpisodes({
+        malId,
+        page: firstPage + index,
+        limit: EPISODE_PAGE_SIZE,
+      })
+    )
+  )
+  const list = pages
+    .flatMap(({ value }) => value.list)
+    .filter(
+      ({ number }) =>
+        number >= episodeNumber - EPISODES_BEFORE &&
+        number <= episodeNumber + EPISODES_AFTER
+    )
+  return { list, total: pages[0]?.value.total ?? list.length }
+}
+
+const [{ value: anime }, episodeWindow] = await Promise.all([
+  animeService.getAnimeDetails(malId),
+  loadEpisodeWindow(),
+])
+
+const episodeHref = (number: number) => `/anime/${malId}/episode/${number}`
+const previousEpisodeHref =
+  episodeNumber > 1 ? episodeHref(episodeNumber - 1) : undefined
+const nextEpisodeHref =
+  episodeNumber < episodeWindow.total
+    ? episodeHref(episodeNumber + 1)
+    : undefined
+
 const pageTitle = episode.title
   ? `Episode ${episode.number}: ${episode.title} - AniDev`
   : `Episode ${episode.number} - AniDev`
@@ -36,48 +83,45 @@ const pageTitle = episode.title
   imageUrl=""
   url={Astro.url.pathname}
 >
-  <main class="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8">
-    <header class="flex flex-col gap-1">
-      <a
-        href={`/anime/${malId}`}
-        class="text-sm text-zinc-400 transition hover:text-white"
-      >
-        ← Back to anime
-      </a>
-      <h1 class="text-2xl font-bold text-white">
-        Episode {episode.number}{episode.title ? ` — ${episode.title}` : ''}
-      </h1>
+  <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 py-7 md:px-8 lg:flex-row">
+    <div class="flex min-w-0 flex-1 flex-col gap-6">
+      <WatchEpisodePlayer
+        client:only="react"
+        malId={malId}
+        episodeId={episode.id}
+        episodeNumber={episode.number}
+        episodeTitle={episode.title}
+        animeTitle={anime.title}
+        duration={episode.duration}
+        aired={episode.aired}
+        previousEpisodeHref={previousEpisodeHref}
+        nextEpisodeHref={nextEpisodeHref}
+        sources={{
+          sub: episode.playback.sub,
+          dub: episode.playback.dub,
+        }}
+        subtitles={episode.playback.subtitles}
+      />
+
       {
-        episode.aired && (
-          <p class="text-xs text-zinc-400">Aired: {episode.aired}</p>
+        episode.synopsis && (
+          <section class="flex flex-col gap-2">
+            <h2 class="font-label text-[10px] uppercase tracking-[0.2em] text-neutral-400">
+              Synopsis
+            </h2>
+            <p class="max-w-3xl text-sm leading-relaxed text-neutral-300">
+              {episode.synopsis}
+            </p>
+          </section>
         )
       }
-    </header>
+    </div>
 
-    <EpisodePlayer
-      client:load
+    <EpisodeWatchAside
       malId={malId}
-      episodeId={episode.id}
-      episodeNumber={episode.number}
-      episodeTitle={episode.title || `Episode ${episode.number}`}
-      sources={{
-        sub: episode.playback.sub,
-        dub: episode.playback.dub,
-      }}
-      subtitles={episode.playback.subtitles}
+      currentNumber={episode.number}
+      episodes={episodeWindow.list}
+      total={episodeWindow.total}
     />
-
-    {
-      episode.synopsis && (
-        <section class="rounded-lg border border-zinc-800 bg-zinc-900/50 p-4">
-          <h2 class="mb-2 text-sm font-semibold uppercase tracking-wide text-zinc-300">
-            Synopsis
-          </h2>
-          <p class="text-sm leading-relaxed text-zinc-300">
-            {episode.synopsis}
-          </p>
-        </section>
-      )
-    }
-  </main>
+  </div>
 </Base>

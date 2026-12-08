@@ -1,0 +1,68 @@
+/**
+ * Episode player island built on Video.js 10 with a custom AniDev UI.
+ *
+ * @module anime/components/videojs-episode-player
+ * @remarks
+ * Render with `client:only="react"`: playback needs the browser, and nothing
+ * useful renders on the server. Engine: hls.js (`HlsJsVideo`).
+ *
+ * @see {@link module:anime/components/videojs-episode-player/types}
+ */
+import { Container } from '@videojs/react'
+import { HlsJsVideo } from '@videojs/react/media/hlsjs-video'
+import { EpisodePlayerControls } from './episode-player-controls'
+import { Player } from './episode-player-store'
+import type { EpisodePlayerProps } from './episode-player-types'
+import { SkipSegmentButton } from './skip-segment-button'
+
+const DEFAULT_SKIPPABLE = ['Opening', 'Ending'] as const
+
+export const EpisodePlayer = ({
+  src,
+  title,
+  subtitles = [],
+  chaptersSrc,
+  thumbnailsSrc,
+  skippableChapters = DEFAULT_SKIPPABLE,
+  nextEpisodeHref,
+  children,
+}: EpisodePlayerProps) => (
+  <Player>
+    <Container
+      aria-label={title}
+      className="group relative aspect-video w-full overflow-hidden rounded-[2px] bg-black"
+    >
+      <HlsJsVideo
+        src={src}
+        playsInline
+        crossOrigin="anonymous"
+        className="size-full"
+      >
+        {chaptersSrc && (
+          <track kind="chapters" src={chaptersSrc} srcLang="en" default />
+        )}
+        {thumbnailsSrc && (
+          <track
+            kind="metadata"
+            label="thumbnails"
+            src={thumbnailsSrc}
+            default
+          />
+        )}
+        {subtitles.map((track) => (
+          <track
+            key={track.src}
+            kind="subtitles"
+            src={track.src}
+            srcLang={track.srcLang}
+            label={track.label}
+            default={track.default}
+          />
+        ))}
+      </HlsJsVideo>
+      <SkipSegmentButton skippable={skippableChapters} />
+      <EpisodePlayerControls nextEpisodeHref={nextEpisodeHref} />
+      {children}
+    </Container>
+  </Player>
+)
