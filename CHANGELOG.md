@@ -3,6 +3,16 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.21.2](https://github.com/Sebas200702/anidev-v2/compare/v0.21.1...v0.21.2) (2026-12-08)
+
+### Bug Fixes
+
+- resolve open SonarQube code smells ([d83f85a](https://github.com/Sebas200702/anidev-v2/commit/d83f85afadc2b9b828548719c4221c157faec3f1))
+
+### Code Refactoring
+
+- **test:** share cache and media-url mocks, dedupe astro aliases ([6136df3](https://github.com/Sebas200702/anidev-v2/commit/6136df3e60b359db626450070fca436578cc942f))
+
 ## [0.21.1](https://github.com/Sebas200702/anidev-v2/compare/v0.21.0...v0.21.1) (2026-12-08)
 
 ### Bug Fixes
