@@ -1,7 +1,23 @@
 ---
-import AnimeDetails from '@anime/components/anime-details/anime-details.astro'
+/**
+ * Anime detail page and its tabs.
+ *
+ * @module pages/anime/[malId]/[slug]/[...tab]
+ * @remarks
+ * `/anime/:malId/:slug` is Overview; `/anime/:malId/:slug/:tab` the other
+ * tabs (characters, staff, music, media, related). One rest route serves both
+ * so the container logic lives once. A stale slug 301s to the canonical slug
+ * keeping the tab, `/overview` 301s to the bare URL, an unknown tab is a 404,
+ * and a known tab with no data 302s to Overview (the data may come back).
+ */
+import { AnimeDetails } from '@anime/components/anime-details'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import Base from '@layouts/base-layout.astro'
+import {
+  buildAnimeTabHref,
+  getAvailableTabs,
+  isAnimeTabAvailable,
+} from '@anime/utils/anime-detail-tab'
 import { loadAnimeDetailSections } from '@anime/utils/load-anime-detail-sections'
 import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
 import { ShareButton } from '@shared/components'
@@ -11,6 +27,7 @@ import { getAnimeListState } from '@user/utils/anime-list-state'
 const resolved = await resolveAnimePage({
   malId: Astro.params.malId,
   slug: Astro.params.slug,
+  tab: Astro.params.tab,
 })
 const userId = Astro.locals.user?.id
 const [sections, listState] =
@@ -32,6 +49,14 @@ if (resolution.kind === 'redirect') {
 }
 if (resolution.kind === 'degraded') {
   Astro.response.status = 503
+}
+if (
+  resolution.kind === 'ok' &&
+  sections &&
+  !isAnimeTabAvailable(resolution.tab, getAvailableTabs(sections))
+) {
+  const { malId, slug } = resolution.anime
+  return Astro.redirect(buildAnimeTabHref({ malId, slug, tab: 'overview' }), 302)
 }
 if (userId) {
   // Personalized list state: never let a shared cache store this HTML.
@@ -63,6 +88,7 @@ if (userId) {
     >
       {sections && listState && (
         <AnimeDetails
+          tab={resolution.tab}
           details={resolution.anime}
           full={sections.full}
           characters={sections.characters}

@@ -1,24 +1,26 @@
 ---
 /**
- * AnimeDetails — presentational composer of the full anime detail page.
+ * AnimeDetails — presentational composer of the anime detail page.
  *
  * @module domains/anime/components/anime-details
  * @remarks
- * Receives every source from the page route and fetches nothing. Secondary
- * sources (`characters`, `staff`, `media`) are `null` when their service
- * failed: the section and its nav link disappear instead of failing the page.
- * Empty data hides a section the same way (see `getDetailSections`).
+ * Receives every source from the page route and fetches nothing. Layout:
+ * hero → tab bar → two columns (active tab panel | aside). Hero and aside
+ * stay on every tab; only the panel changes. Overview (the default `tab`) is
+ * a summary of every section; the other tabs render one section complete
+ * (see {@link AnimeDetailPanel}). Secondary sources are `null` when their
+ * service failed: the section and its tab disappear instead of failing the
+ * page (see `getDetailSections`).
  *
- * Layout: hero → section nav → two columns (sections | aside). The aside is
- * sticky from `lg` so it never leaves an empty column while scrolling; on
- * narrow screens it stacks below.
+ * The container widens to 100rem so large screens are used; the aside is
+ * sticky from `lg`, and stacks below the panel on narrow screens.
  *
  * Slots: `actions` (hero action row) and `aside-extra` (end of the aside).
  *
  * @example
  * ```astro
- * <AnimeDetails details={details} full={full} characters={cast}
- *   staff={staff} media={media}>
+ * <AnimeDetails tab="staff" details={details} full={full}
+ *   characters={cast} staff={staff} media={media} related={related}>
  *   <AddToList slot="actions" … />
  *   <TrackProgress slot="aside-extra" … />
  * </AnimeDetails>
@@ -26,64 +28,59 @@
  *
  * @see {@link AnimeDetailsProps}
  */
-import { AnimeCast } from '@anime/components/anime-cast'
 import { AnimeHero } from '@anime/components/anime-hero'
 import { AnimeInfoAside } from '@anime/components/anime-info-aside'
-import { AnimeMediaGallery } from '@anime/components/anime-media-gallery'
-import { AnimeRelated } from '@anime/components/anime-related'
 import { AnimeSectionNav } from '@anime/components/anime-section-nav'
-import { AnimeStaffList } from '@anime/components/anime-staff-list'
-import { AnimeSynopsis } from '@anime/components/anime-synopsis'
-import { AnimeThemes } from '@anime/components/anime-themes'
 import { getDetailSections } from './helpers'
+import AnimeDetailPanel from './panel.astro'
 import type { AnimeDetailsProps } from './types'
 
 type Props = AnimeDetailsProps
 
-const { details, full, characters, staff, media, related } =
-  Astro.props as Props
-const sections = getDetailSections({
+const {
+  tab = 'overview',
+  details,
   full,
   characters,
   staff,
   media,
   related,
-})
-const visible = new Set(sections.map(({ id }) => id))
+} = Astro.props as Props
+const sections = getDetailSections({ full, characters, staff, media, related })
 ---
 
 <article class="pb-20">
   <AnimeHero details={details} full={full}>
     <slot name="actions" slot="actions" />
   </AnimeHero>
-  <div class="mx-auto mt-10 flex max-w-7xl flex-col gap-10 px-4 md:px-8">
-    <AnimeSectionNav sections={sections} />
+  <div
+    class="mx-auto mt-10 flex max-w-[100rem] flex-col gap-10 px-4 md:px-8"
+  >
+    <AnimeSectionNav
+      sections={sections}
+      activeTab={tab}
+      malId={details.malId}
+      slug={details.slug}
+    />
     <div
-      class="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]"
+      class="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]"
     >
-      <div class="flex min-w-0 flex-col gap-16">
-        {visible.has('overview') && <AnimeSynopsis synopsis={full.synopsis} />}
-        {
-          visible.has('characters') && characters && (
-            <AnimeCast characters={characters} />
-          )
-        }
-        {visible.has('staff') && staff && <AnimeStaffList staff={staff} />}
-        {visible.has('music') && <AnimeThemes music={full.music} />}
-        {
-          visible.has('media') && media && (
-            <AnimeMediaGallery
-              media={media}
-              title={details.title}
-              backdropUrl={details.bannerImageUrl}
-            />
-          )
-        }
-        {
-          visible.has('related') && related && (
-            <AnimeRelated related={related} />
-          )
-        }
+      <div
+        id="anime-tab-panel"
+        data-anime-tab-panel
+        data-tab={tab}
+        tabindex="-1"
+        class="min-w-0 transition-opacity duration-200 outline-none aria-busy:opacity-50 motion-reduce:transition-none"
+      >
+        <AnimeDetailPanel
+          tab={tab}
+          details={details}
+          full={full}
+          characters={characters}
+          staff={staff}
+          media={media}
+          related={related}
+        />
       </div>
       <aside
         aria-label="Anime information"

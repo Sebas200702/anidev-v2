@@ -3,42 +3,25 @@
  *
  * @module domains/anime/components/anime-details/helpers
  * @remarks
- * One rule decides both whether a section renders and whether the section nav
- * links to it, so the nav never points at a missing anchor (S4: a failed or
- * empty source hides its section).
+ * One rule decides both whether a tab exists and whether the tab bar links to
+ * it, so the bar never points at an empty tab (a failed or empty source hides
+ * its tab). Overview always exists: it is the bare detail URL.
  */
+import { getAvailableTabs } from '@anime/utils/anime-detail-tab'
 import type { DetailSection } from '@anime/components/anime-section-nav/types'
 import type { DetailSectionInput } from './types'
 
 /**
- * Lists the sections the detail page renders, in page order.
+ * Lists the tabs the detail page offers, in nav order.
  *
  * @param input - Full details plus the secondary sources (`null` = failed)
- * @returns `{ id, label }` per visible section; ids double as anchor targets
+ * @returns `{ id, label }` per available tab
  *
  * @example
  * ```typescript
- * getDetailSections({ full, characters: null, staff, media })
+ * getDetailSections({ full, characters: null, staff, media, related })
  * // → [{ id: 'overview', … }, { id: 'staff', … }, …]
  * ```
  */
-export const getDetailSections = ({
-  full,
-  characters,
-  staff,
-  media,
-  related,
-}: DetailSectionInput): DetailSection[] => {
-  const { openings, endings } = full.music
-  const candidates: [DetailSection, boolean][] = [
-    [{ id: 'overview', label: 'Overview' }, full.synopsis.trim() !== ''],
-    [{ id: 'characters', label: 'Characters' }, Boolean(characters?.length)],
-    [{ id: 'staff', label: 'Staff' }, Boolean(staff?.length)],
-    [{ id: 'music', label: 'Music' }, openings.length + endings.length > 0],
-    [{ id: 'media', label: 'Media' }, Boolean(media?.length)],
-    [{ id: 'related', label: 'Related' }, Boolean(related?.length)],
-  ]
-  return candidates
-    .filter(([, isVisible]) => isVisible)
-    .map(([section]) => section)
-}
+export const getDetailSections = (input: DetailSectionInput): DetailSection[] =>
+  getAvailableTabs(input)

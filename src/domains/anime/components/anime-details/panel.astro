@@ -1,0 +1,87 @@
+---
+/**
+ * AnimeDetailPanel — the content of one detail-page tab.
+ *
+ * @module domains/anime/components/anime-details/panel
+ * @remarks
+ * Rendered inside {@link AnimeDetails} on a full page load and, alone, by the
+ * `/partials/anime/:malId/:slug/:tab` partial the tab bar fetches. Overview is
+ * a summary: synopsis plus the head of every section with a "View all" link
+ * to its tab ({@link OVERVIEW_SUMMARY_LIMITS}). Every other tab renders its
+ * section complete. A section whose source is `null`/empty renders nothing.
+ *
+ * @example
+ * ```astro
+ * <AnimeDetailPanel tab="staff" details={details} full={full} … />
+ * ```
+ */
+import { AnimeCast } from '@anime/components/anime-cast'
+import { AnimeMediaGallery } from '@anime/components/anime-media-gallery'
+import { AnimeRelated } from '@anime/components/anime-related'
+import { AnimeStaffList } from '@anime/components/anime-staff-list'
+import { AnimeSynopsis } from '@anime/components/anime-synopsis'
+import { AnimeThemes } from '@anime/components/anime-themes'
+import {
+  type AnimeDetailTab,
+  buildAnimeTabHref,
+  OVERVIEW_SUMMARY_LIMITS,
+} from '@anime/utils/anime-detail-tab'
+import type { AnimeDetailPanelProps } from './types'
+
+type Props = AnimeDetailPanelProps
+
+const { tab, details, full, characters, staff, media, related } =
+  Astro.props as Props
+const isOverview = tab === 'overview'
+const shows = (section: AnimeDetailTab) => isOverview || tab === section
+const limitOf = (section: keyof typeof OVERVIEW_SUMMARY_LIMITS) =>
+  isOverview ? OVERVIEW_SUMMARY_LIMITS[section] : undefined
+const hrefOf = (section: AnimeDetailTab) =>
+  isOverview
+    ? buildAnimeTabHref({ malId: details.malId, slug: details.slug, tab: section })
+    : undefined
+const hasMusic = full.music.openings.length + full.music.endings.length > 0
+---
+
+<div class="flex min-w-0 flex-col gap-16">
+  {isOverview && full.synopsis.trim() !== '' && (
+    <AnimeSynopsis synopsis={full.synopsis} />
+  )}
+  {shows('characters') && characters?.length ? (
+    <AnimeCast
+      characters={characters}
+      limit={limitOf('characters')}
+      viewAllHref={hrefOf('characters')}
+    />
+  ) : null}
+  {shows('staff') && staff?.length ? (
+    <AnimeStaffList
+      staff={staff}
+      limit={limitOf('staff')}
+      viewAllHref={hrefOf('staff')}
+    />
+  ) : null}
+  {shows('music') && hasMusic && (
+    <AnimeThemes
+      music={full.music}
+      limit={limitOf('music')}
+      viewAllHref={hrefOf('music')}
+    />
+  )}
+  {shows('media') && media?.length ? (
+    <AnimeMediaGallery
+      media={media}
+      title={details.title}
+      backdropUrl={details.bannerImageUrl}
+      limit={limitOf('media')}
+      viewAllHref={hrefOf('media')}
+    />
+  ) : null}
+  {shows('related') && related?.length ? (
+    <AnimeRelated
+      related={related}
+      limit={limitOf('related')}
+      viewAllHref={hrefOf('related')}
+    />
+  ) : null}
+</div>

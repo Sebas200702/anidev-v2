@@ -21,6 +21,7 @@ import {
   animeStaffFixture,
 } from '@anime/fixtures'
 import { ANIME_STATUSES } from '@anime/constants'
+import { ANIME_DETAIL_TABS } from '@anime/utils/anime-detail-tab'
 import type { ShowcaseEntry } from '@components/showcase'
 import { detailMediaEntries } from './entries-detail-media'
 import { detailSectionEntries } from './entries-detail-sections'
@@ -43,11 +44,12 @@ export const animeDetailEntries: readonly ShowcaseEntry[] = [
     title: 'AnimeDetails',
     owner: 'anime',
     summary:
-      'Full detail page: hero, section nav, sections and sticky aside; failed sources hide their section.',
+      'Full detail page: hero, tab bar, active tab panel (Overview summary or one full section) and sticky aside; failed sources hide their tab.',
     component: AnimeDetails,
     fixture: pageFixture,
     load: loadDetailPage,
     controls: [
+      { name: 'tab', label: 'Tab', kind: 'select', options: ANIME_DETAIL_TABS },
       { name: 'details.title', label: 'Title', kind: 'text' },
       { name: 'full.score', label: 'Score', kind: 'number' },
       { name: 'full.synopsis', label: 'Synopsis', kind: 'text' },
@@ -74,6 +76,7 @@ export const animeDetailEntries: readonly ShowcaseEntry[] = [
       },
     ],
     presets: [
+      { label: 'characters tab', values: { tab: 'characters' } },
       {
         label: 'secondary sources failed',
         values: { characters: 'null', staff: 'null', media: 'null' },

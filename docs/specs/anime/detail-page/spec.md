@@ -2,26 +2,69 @@
 
 ## Purpose
 
-Define the `/anime/[malId]/[slug]` page: the sections it composes from the
-anime services, how it degrades when a source fails, and the per-user list
-actions it exposes.
+Define the `/anime/[malId]/[slug]` page and its tabs: the sections it
+composes from the anime services, how it degrades when a source fails, and the
+per-user list actions it exposes.
 
 ## Requirements
 
 ### Requirement: Canonical URL
 
 The page SHALL resolve the anime by `malId` and permanently redirect (301) any
-request whose slug is missing or stale to `/anime/{malId}/{slug}`; an unknown
+request whose slug is missing or stale to `/anime/{malId}/{slug}`, keeping the
+tab segment (`/anime/1/old/staff` → `/anime/1/cowboy-bebop/staff`); an unknown
 or invalid `malId` renders the 404 page.
+
+### Requirement: Tabs as routes
+
+The page SHALL offer the tabs Overview, Characters, Staff, Music, Media and
+Related. Overview is `/anime/{malId}/{slug}`; every other tab is
+`/anime/{malId}/{slug}/{tab}` and server-renders on a direct hit.
+
+#### Scenario: Tab segments
+
+- **WHEN** the segment is `overview` **THEN** the page redirects (301) to the
+  bare URL
+- **WHEN** the segment is unknown (or has extra segments) **THEN** the 404
+  page renders
+- **WHEN** the tab is known but its section has no data (failed or empty
+  source) **THEN** the page redirects (302, the data may come back) to
+  Overview
+
+#### Scenario: Overview is a summary
+
+- **WHEN** Overview renders
+- **THEN** it shows the synopsis (Read more clamp), the first 6 characters,
+  6 staff, 4 openings/endings, 7 media items and 4 related works, each
+  section with a "View all N" link to its tab when items were cut
+
+#### Scenario: Full tabs
+
+- **WHEN** another tab renders
+- **THEN** it shows that section complete (every character, staff member,
+  theme, media item and related work); hero and aside stay on every tab
+
+### Requirement: Lazy tabs
+
+The tab bar SHALL link to the tab URLs with `aria-current="page"` on the
+active tab, list only tabs with data, and render nothing when only Overview
+exists. With JavaScript, a plain click on a tab or "View all" link fetches
+`/partials/anime/{malId}/{slug}/{tab}` (an Astro partial with only the panel
+markup; `overview` is valid there; anything not renderable answers an empty
+404/503), swaps the panel, caches it per tab, pushes the tab URL, handles
+back/forward, focuses the panel heading and dispatches `anime:tab-swapped`
+(`detail: { tab, panel }`) on `document`. A failed fetch falls back to a
+normal navigation.
 
 ### Requirement: Composed sections
 
 The page SHALL render a hero (banner, poster, title, Japanese title, a
-`TYPE · SEASON YEAR · STATUS` line, score and rank), an anchor section nav,
-and the sections Synopsis, Characters & cast, Staff, Openings & endings, Media
-gallery and Related, next to an Information aside (type, episodes and
+`TYPE · SEASON YEAR · STATUS` line, score and rank), the tab bar and the
+active tab panel (Synopsis, Characters & cast, Staff, Openings & endings,
+Media gallery, Related), next to an Information aside (type, episodes and
 duration, status, aired window, season, studios, source, rating), genre and
-theme chips, and Track progress. From `lg` the aside is sticky.
+theme chips, and Track progress. From `lg` the aside is sticky; the content
+container is capped at 100rem so large screens are used.
 
 #### Scenario: Unknown values are omitted
 
@@ -37,8 +80,8 @@ theme chips, and Track progress. From `lg` the aside is sticky.
 
 The anime details and the full aggregate are required: when either is
 unavailable the page answers 503 with the `ServiceUnavailable` view.
-Characters, staff and media are secondary: a failure is logged and only that
-section (and its nav link) disappears. An empty source hides its section the
+Characters, staff, media and related are secondary: a failure is logged and
+only that section (and its tab) disappears. An empty source hides its section the
 same way.
 
 ### Requirement: List actions

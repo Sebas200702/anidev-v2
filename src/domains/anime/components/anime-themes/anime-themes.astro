@@ -5,47 +5,49 @@
  * @module domains/anime/components/anime-themes
  * @remarks
  * One row per theme: `OP n`/`ED n` label in accent ink, song, artist (split
- * from MAL's `"Song" by Artist` title) and the episode range. The first rows
- * stay visible; the rest sit behind a native `<details>` "View all" toggle, so
- * expanding needs no JavaScript. No play button until a player exists.
+ * from MAL's `"Song" by Artist` title) and the episode range. Overview passes
+ * `limit` + `viewAllHref`: the first rows plus a "View all N" link to the
+ * Music tab, which omits `limit` and lists every theme. No play button until
+ * a player exists.
  *
  * @example
  * ```astro
- * <AnimeThemes music={full.music} />
+ * <AnimeThemes music={full.music} limit={4}
+ *   viewAllHref="/anime/1/cowboy-bebop/music" />
  * ```
  */
+import { summarizeItems } from '@anime/utils/anime-detail-tab'
 import { DetailSection } from '@anime/components/detail-section'
 import type { AnimeFullDetails } from '@anime/types'
-import { buildThemeRows, partitionThemeRows } from './helpers'
+import { buildThemeRows } from './helpers'
 import ThemeRowItem from './theme-row.astro'
 
 interface Props {
   music: AnimeFullDetails['music']
+  /** Rows to show; omit to list every theme (the full tab). */
+  limit?: number
+  /** Music tab URL; shown as "View all N" when rows are cut. */
+  viewAllHref?: string
 }
 
-const { music } = Astro.props as Props
-const rows = buildThemeRows(music)
-const { visible, hidden } = partitionThemeRows(rows)
-const listClass = 'divide-border flex flex-col divide-y'
+const { music, limit, viewAllHref } = Astro.props as Props
+const { shown, total, hasMore } = summarizeItems(buildThemeRows(music), limit)
 ---
 
-<DetailSection id="music" title="Openings & endings">
-  <div>
-  <ol class={listClass}>
-    {visible.map((row) => <ThemeRowItem {...row} />)}
-  </ol>
+<DetailSection
+  id="music"
+  title="Openings & endings"
+  viewAllHref={hasMore ? viewAllHref : undefined}
+  viewAllLabel={`View all ${total}`}
+>
   {
-    hidden.length > 0 && (
-      <details class="group border-border border-t">
-        <summary class="font-label text-editorial-ink focus-visible:outline-focus flex cursor-pointer list-none items-center gap-2 py-3 text-xs font-bold tracking-[0.18em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
-          <span class="group-open:hidden">View all {rows.length}</span>
-          <span class="hidden group-open:inline">Show less</span>
-        </summary>
-        <ol class:list={[listClass, 'border-border border-t']}>
-          {hidden.map((row) => <ThemeRowItem {...row} />)}
-        </ol>
-      </details>
+    limit === undefined && (
+      <p slot="meta" class="plate-label">
+        {music.openings.length} OP · {music.endings.length} ED
+      </p>
     )
   }
-  </div>
+  <ol class="divide-border flex flex-col divide-y">
+    {shown.map((row) => <ThemeRowItem {...row} />)}
+  </ol>
 </DetailSection>

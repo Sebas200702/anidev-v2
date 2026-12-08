@@ -3,7 +3,6 @@ import { pickJapaneseVoiceActor } from '@anime/components/anime-cast/helpers'
 import {
   getGalleryFilters,
   isVideoMedia,
-  splitGalleryMedia,
 } from '@anime/components/anime-media-gallery/helpers'
 import { buildThemeRows } from '@anime/components/anime-themes/helpers'
 import {
@@ -35,20 +34,6 @@ describe('media gallery helpers', () => {
   it('treats trailers as videos', () => {
     expect(isVideoMedia(animeMediaFixture[0])).toBe(true)
     expect(isVideoMedia(animeMediaFixture[1])).toBe(false)
-  })
-
-  it('features the first trailer and keeps the rest in order', () => {
-    const { featured, rest } = splitGalleryMedia(animeMediaFixture)
-    expect(featured?.id).toBe(1)
-    expect(rest.map(({ id }) => id)).toEqual([2, 3, 4, 5, 6])
-  })
-
-  it('has no featured tile without a trailer', () => {
-    const images = animeMediaFixture.slice(1)
-    expect(splitGalleryMedia(images)).toEqual({
-      featured: undefined,
-      rest: images,
-    })
   })
 
   it('hides filters that would be empty', () => {

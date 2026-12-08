@@ -11,6 +11,7 @@ import type {
   AnimeRelatedCard,
   AnimeStaff,
 } from '@anime/types'
+import type { AnimeDetailTab } from '@anime/utils/anime-detail-tab'
 
 /**
  * Everything the detail page renders.
@@ -29,6 +30,13 @@ export interface AnimeDetailsProps {
   staff: AnimeStaff[] | null
   media: AnimeMediaItem[] | null
   related: AnimeRelatedCard[] | null
+  /** Active tab; defaults to `overview` (the summary). */
+  tab?: AnimeDetailTab
+}
+
+/** What one tab panel renders: the page data minus the shell slots. */
+export type AnimeDetailPanelProps = Omit<AnimeDetailsProps, 'tab'> & {
+  tab: AnimeDetailTab
 }
 
 /** Inputs that decide which sections render. */

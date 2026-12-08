@@ -8,29 +8,50 @@
  * grid, with the relation label (`Side story`, `Sequel`, …) filed above each
  * card. The page route resolves and deduplicates the cards; titles missing
  * from the catalog or under the parental floor never reach this component.
+ * Overview passes `limit` + `viewAllHref`; the Related tab omits `limit` and
+ * packs narrower cards so wide screens fit more columns.
  *
  * @example
  * ```astro
- * <AnimeRelated related={sections.related} />
+ * <AnimeRelated related={sections.related} limit={4}
+ *   viewAllHref="/anime/1/cowboy-bebop/related" />
  * ```
  */
 import AnimeCard from '@anime/components/anime-card/anime-card.astro'
+import { summarizeItems } from '@anime/utils/anime-detail-tab'
 import { DetailSection } from '@anime/components/detail-section'
 import type { AnimeRelatedCard } from '@anime/types'
 
 interface Props {
   related: AnimeRelatedCard[]
+  /** Cards to show; omit to show every related work (the full tab). */
+  limit?: number
+  /** Related tab URL; shown as "View all N" when cards are cut. */
+  viewAllHref?: string
 }
 
-const { related } = Astro.props as Props
+const { related, limit, viewAllHref } = Astro.props as Props
+const { shown, total, hasMore } = summarizeItems(related, limit)
+const isFull = limit === undefined
 ---
 
-<DetailSection id="related" title="Related">
+<DetailSection
+  id="related"
+  title="Related"
+  viewAllHref={hasMore ? viewAllHref : undefined}
+  viewAllLabel={`View all ${total}`}
+>
+  {isFull && <p slot="meta" class="plate-label">{total} titles</p>}
   <ul
-    class="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] sm:gap-y-8 sm:overflow-visible sm:px-0 sm:pb-0"
+    class:list={[
+      '-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:gap-y-8 sm:overflow-visible sm:px-0 sm:pb-0',
+      isFull
+        ? 'sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]'
+        : 'sm:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))]',
+    ]}
   >
     {
-      related.map(({ relation, anime }) => (
+      shown.map(({ relation, anime }) => (
         <li class="flex w-56 shrink-0 snap-start flex-col gap-2 sm:w-auto sm:min-w-0">
           <span class="plate-label text-editorial-ink">{relation}</span>
           <AnimeCard anime={anime} />

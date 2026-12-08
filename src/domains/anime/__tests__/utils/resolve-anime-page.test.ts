@@ -48,7 +48,42 @@ describe('resolveAnimePage', () => {
 
     expect(
       await resolveAnimePage({ malId: '1', slug: 'cowboy-bebop' })
-    ).toEqual({ kind: 'ok', anime })
+    ).toEqual({ kind: 'ok', anime, tab: 'overview' })
+  })
+
+  it('returns not-found without querying for an unknown tab', async () => {
+    expect(
+      await resolveAnimePage({ malId: '1', slug: 'cowboy-bebop', tab: 'bogus' })
+    ).toEqual({ kind: 'not-found' })
+    expect(getAnimeDetails).not.toHaveBeenCalled()
+  })
+
+  it('returns ok with the requested tab', async () => {
+    getAnimeDetails.mockResolvedValue({ value: anime, isStale: false })
+
+    expect(
+      await resolveAnimePage({ malId: '1', slug: 'cowboy-bebop', tab: 'staff' })
+    ).toEqual({ kind: 'ok', anime, tab: 'staff' })
+  })
+
+  it('keeps the tab when redirecting a stale slug', async () => {
+    getAnimeDetails.mockResolvedValue({ value: anime, isStale: false })
+
+    expect(
+      await resolveAnimePage({ malId: '1', slug: 'wrong-slug', tab: 'staff' })
+    ).toEqual({ kind: 'redirect', location: '/anime/1/cowboy-bebop/staff' })
+  })
+
+  it('redirects an explicit overview segment to the bare URL', async () => {
+    getAnimeDetails.mockResolvedValue({ value: anime, isStale: false })
+
+    expect(
+      await resolveAnimePage({
+        malId: '1',
+        slug: 'cowboy-bebop',
+        tab: 'overview',
+      })
+    ).toEqual({ kind: 'redirect', location: '/anime/1/cowboy-bebop' })
   })
 
   it('returns degraded on InfraError and not-found on domain errors', async () => {

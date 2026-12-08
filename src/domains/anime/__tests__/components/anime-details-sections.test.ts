@@ -43,7 +43,7 @@ describe('getDetailSections', () => {
     ).toEqual(['overview', 'music'])
   })
 
-  it('drops sections whose data is empty', () => {
+  it('keeps only overview when every source is empty', () => {
     const full = {
       ...animeFullFixture,
       synopsis: '  ',
@@ -51,6 +51,6 @@ describe('getDetailSections', () => {
     }
     expect(
       ids({ full, characters: [], staff: [], media: [], related: [] })
-    ).toEqual([])
+    ).toEqual(['overview'])
   })
 })

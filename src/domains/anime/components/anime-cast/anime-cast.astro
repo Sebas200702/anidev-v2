@@ -4,16 +4,19 @@
  *
  * @module domains/anime/components/anime-cast
  * @remarks
- * Two-column card grid on desktop: character portrait, name and role on the
- * left, the Japanese voice actor right-aligned. Shows the first `limit`
- * characters (there is no full-cast page to link yet).
+ * Card grid: character portrait, name and role on the left, the Japanese
+ * voice actor right-aligned. Overview passes `limit` + `viewAllHref` (a
+ * summary linking to the Characters tab); the tab omits `limit` and shows
+ * every character, three columns from `xl`.
  *
  * @example
  * ```astro
- * <AnimeCast characters={characters} />
+ * <AnimeCast characters={characters} limit={6}
+ *   viewAllHref="/anime/1/cowboy-bebop/characters" />
  * ```
  */
 import { formatPersonName } from '@anime/utils/person-name'
+import { summarizeItems } from '@anime/utils/anime-detail-tab'
 import { DetailSection } from '@anime/components/detail-section'
 import { PersonAvatar } from '@anime/components/person-avatar'
 import type { AnimeCharacter } from '@anime/types'
@@ -21,23 +24,30 @@ import { pickJapaneseVoiceActor } from './helpers'
 
 interface Props {
   characters: AnimeCharacter[]
-  /** Cards to show; defaults to 8. */
+  /** Cards to show; omit to show every character (the full tab). */
   limit?: number
+  /** Characters tab URL; shown as "View all N" when cards are cut. */
+  viewAllHref?: string
 }
 
-const { characters, limit = 8 } = Astro.props as Props
-const shown = characters.slice(0, limit)
+const { characters, limit, viewAllHref } = Astro.props as Props
+const { shown, total, hasMore } = summarizeItems(characters, limit)
+const isFull = limit === undefined
 ---
 
-<DetailSection id="characters" title="Characters & cast">
-  {
-    characters.length > shown.length && (
-      <p slot="meta" class="plate-label">
-        {shown.length} of {characters.length}
-      </p>
-    )
-  }
-  <ul class="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
+<DetailSection
+  id="characters"
+  title="Characters & cast"
+  viewAllHref={hasMore ? viewAllHref : undefined}
+  viewAllLabel={`View all ${total}`}
+>
+  {isFull && <p slot="meta" class="plate-label">{total} characters</p>}
+  <ul
+    class:list={[
+      'grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2',
+      isFull && 'xl:grid-cols-3',
+    ]}
+  >
     {
       shown.map(({ name, role, imageUrl, voiceActors }) => {
         const actor = pickJapaneseVoiceActor(voiceActors)
