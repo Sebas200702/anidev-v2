@@ -3,6 +3,17 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.25.1](https://github.com/Sebas200702/anidev-v2/compare/v0.25.0...v0.25.1) (2026-12-09)
+
+### Bug Fixes
+
+- **sonar:** clear remaining issues and code duplication ([017bbb9](https://github.com/Sebas200702/anidev-v2/commit/017bbb964c3afe5bb693c677d19c70c5e81adf6d))
+- **sonar:** resolve S2871, S7781 and S8786 reliability issues ([44de5b8](https://github.com/Sebas200702/anidev-v2/commit/44de5b84e12ced6e59ac89d62400af55ec656d8a))
+
+### Tests
+
+- **music:** reorder mocks to drop duplicated block with manga suite ([01f89d4](https://github.com/Sebas200702/anidev-v2/commit/01f89d4e8fddba99b8c8a6da9e4cc8d32f47bf28))
+
 ## [0.25.0](https://github.com/Sebas200702/anidev-v2/compare/v0.24.0...v0.25.0) (2026-12-09)
 
 ### Features
