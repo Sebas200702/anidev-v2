@@ -20,11 +20,11 @@ Assumptions (agent, not user-stated):
 
 ## Tasks
 
-| ID  | Specs      | Route                                                     | Status      | Commit    |
-| --- | ---------- | --------------------------------------------------------- | ----------- | --------- |
-| T1  | S3         | inline (before model-routing rule)                        | done        | `d2ff9f5` |
-| T2  | S1, S5     | delegated (sonnet writer)                                 | done        | `ad3dcf0` |
-| T3  | S1, S2, S4 | delegated (sonnet writer, parallel to T2, `types.ts` API) | done        | `80b809b` |
+| ID  | Specs      | Route                                                     | Status | Commit    |
+| --- | ---------- | --------------------------------------------------------- | ------ | --------- |
+| T1  | S3         | inline (before model-routing rule)                        | done   | `d2ff9f5` |
+| T2  | S1, S5     | delegated (sonnet writer)                                 | done   | `ad3dcf0` |
+| T3  | S1, S2, S4 | delegated (sonnet writer, parallel to T2, `types.ts` API) | done   | `80b809b` |
 
 Risk: T1 item 1 (additive migration) → own commit. T3 item 3 adds an endpoint only (not a break).
 
