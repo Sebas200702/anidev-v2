@@ -10,18 +10,19 @@
  */
 import { Container } from '@videojs/react'
 import { HlsJsVideo } from '@videojs/react/media/hlsjs-video'
+import { EpisodeChaptersTrack } from './episode-chapters-track'
 import { EpisodePlayerControls } from './episode-player-controls'
 import { Player } from './episode-player-store'
 import type { EpisodePlayerProps } from './episode-player-types'
 import { SkipSegmentButton } from './skip-segment-button'
 
-const DEFAULT_SKIPPABLE = ['Opening', 'Ending'] as const
+const DEFAULT_SKIPPABLE = ['Opening', 'Ending', 'Recap'] as const
 
 export const EpisodePlayer = ({
   src,
   title,
   subtitles = [],
-  chaptersSrc,
+  loadChapters,
   thumbnailsSrc,
   skippableChapters = DEFAULT_SKIPPABLE,
   nextEpisodeHref,
@@ -38,9 +39,7 @@ export const EpisodePlayer = ({
         crossOrigin="anonymous"
         className="size-full"
       >
-        {chaptersSrc && (
-          <track kind="chapters" src={chaptersSrc} srcLang="en" default />
-        )}
+        <EpisodeChaptersTrack loadSegments={loadChapters} />
         {thumbnailsSrc && (
           <track
             kind="metadata"
@@ -60,7 +59,10 @@ export const EpisodePlayer = ({
           />
         ))}
       </HlsJsVideo>
-      <SkipSegmentButton skippable={skippableChapters} />
+      <SkipSegmentButton
+        skippable={skippableChapters}
+        nextEpisodeHref={nextEpisodeHref}
+      />
       <EpisodePlayerControls nextEpisodeHref={nextEpisodeHref} />
       {children}
     </Container>

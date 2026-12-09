@@ -48,6 +48,9 @@ export enum CacheKeyPrefix {
   /** Single episode detail for an anime. Value: `'anime:episode'`. */
   AnimeEpisode = 'anime:episode',
 
+  /** AniSkip segments for one episode and video length. Value: `'skip-times'`. */
+  SkipTimes = 'skip-times',
+
   /** Full media asset list for an anime. Value: `'anime:media'`. */
   AnimeMedia = 'anime:media',
 
