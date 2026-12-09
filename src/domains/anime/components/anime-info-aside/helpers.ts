@@ -12,7 +12,7 @@ import {
 import type { AnimeFullDetails } from '@anime/types'
 import { IconTag, type TablerIcon } from '@tabler/icons-react'
 import { GENRE_ICONS } from './constants'
-import type { InfoLink, InfoRow } from './types'
+import type { GenreChip, InfoLink, InfoRow } from './types'
 
 const MONTHS = [
   'Jan',
@@ -79,21 +79,29 @@ export const getStudioLinks = (
     .map(({ name, malId }) => ({ name, href: `/search?producer=${malId}` }))
 
 /**
- * Links genres and themes to their genre search.
+ * Builds the genre and theme chips.
+ *
+ * @remarks
+ * `/search?genre=` filters by genre name, so only genres link there; themes
+ * have no search filter and render as plain chips.
  *
  * @param full - Full DTO
- * @returns Genres then themes, as `/search?genre={malId}` links; a theme
- * that repeats a genre (same `malId`) appears once
+ * @returns Genres (linked as `/search?genre={name}`) then themes (no `href`);
+ * a theme that repeats a genre name appears once, as the genre
  */
 export const getGenreLinks = ({
   genres,
   themes,
-}: Pick<AnimeFullDetails, 'genres' | 'themes'>): InfoLink[] => {
-  const unique = new Map([...genres, ...themes].map((tag) => [tag.malId, tag]))
-  return [...unique.values()].map(({ name, malId }) => ({
+}: Pick<AnimeFullDetails, 'genres' | 'themes'>): GenreChip[] => {
+  const genreChips = genres.map(({ name }) => ({
     name,
-    href: `/search?genre=${malId}`,
+    href: `/search?genre=${encodeURIComponent(name)}`,
   }))
+  const genreNames = new Set(genres.map(({ name }) => name))
+  const themeChips = themes
+    .filter(({ name }) => !genreNames.has(name))
+    .map(({ name }) => ({ name }))
+  return [...genreChips, ...themeChips]
 }
 
 /**

@@ -10,6 +10,12 @@ export interface InfoLink {
   href: string
 }
 
+/** A genre chip: linked when it maps to a search filter, plain otherwise. */
+export interface GenreChip {
+  name: string
+  href?: string
+}
+
 /** One `dt`/`dd` pair of the information list. */
 export interface InfoRow {
   label: string

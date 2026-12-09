@@ -101,16 +101,22 @@ SELECT domain, finding, count FROM (
     SELECT 1 FROM manga_title_synonym GROUP BY manga_id, title HAVING count(*) > 1) t
 
   -- ===== taxonomy: themes/demographics stored as genres =====
+  -- Boys Love / Girls Love are also MAL demographics but intentionally stay
+  -- genres (MAL lists them as genres; `/search?genre=Boys Love` must keep
+  -- working), so they are excluded from the demographic findings below.
   UNION ALL SELECT 'taxonomy', 'genre_rows_named_as_theme', count(*)
     FROM genre g WHERE lower(g.name) IN (SELECT lower(name) FROM theme)
   UNION ALL SELECT 'taxonomy', 'genre_rows_named_as_demographic', count(*)
     FROM genre g WHERE lower(g.name) IN (SELECT lower(name) FROM demographic)
+      AND g.name NOT IN ('Boys Love', 'Girls Love')
   UNION ALL SELECT 'taxonomy', 'anime_genre_links_misplaced', count(*)
     FROM anime_genre ag JOIN genre g ON g.mal_id = ag.genre_id
     WHERE lower(g.name) IN (SELECT lower(name) FROM theme UNION SELECT lower(name) FROM demographic)
+      AND g.name NOT IN ('Boys Love', 'Girls Love')
   UNION ALL SELECT 'taxonomy', 'manga_genre_links_misplaced', count(*)
     FROM manga_genre mg JOIN genre g ON g.mal_id = mg.genre_id
     WHERE lower(g.name) IN (SELECT lower(name) FROM theme UNION SELECT lower(name) FROM demographic)
+      AND g.name NOT IN ('Boys Love', 'Girls Love')
   UNION ALL SELECT 'taxonomy', 'genre_name_dupes', count(*) FROM (
     SELECT 1 FROM genre GROUP BY lower(name) HAVING count(*) > 1) t
   UNION ALL SELECT 'taxonomy', 'genre_non_genre_junk_rows', count(*) FROM genre WHERE name ILIKE 'Eligible Titles%'

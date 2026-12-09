@@ -11,4 +11,4 @@ export {
   getGenreLinks,
   getStudioLinks,
 } from './helpers'
-export type { InfoLink, InfoRow } from './types'
+export type { GenreChip, InfoLink, InfoRow } from './types'

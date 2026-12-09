@@ -84,24 +84,24 @@ describe('getStudioLinks', () => {
 })
 
 describe('getGenreLinks', () => {
-  it('drops themes that repeat a genre', () => {
+  it('drops themes that repeat a genre and keeps the genre link', () => {
     const space = { malId: 29, name: 'Space' }
     const adultCast = { malId: 50, name: 'Adult Cast' }
     expect(
       getGenreLinks({ genres: [space, adultCast], themes: [adultCast, space] })
     ).toEqual([
-      { name: 'Space', href: '/search?genre=29' },
-      { name: 'Adult Cast', href: '/search?genre=50' },
+      { name: 'Space', href: '/search?genre=Space' },
+      { name: 'Adult Cast', href: '/search?genre=Adult%20Cast' },
     ])
   })
 
-  it('merges genres and themes into search links', () => {
+  it('links genres by name and leaves themes as plain chips', () => {
     expect(getGenreLinks(animeFullFixture)).toEqual([
-      { name: 'Action', href: '/search?genre=1' },
-      { name: 'Award Winning', href: '/search?genre=46' },
-      { name: 'Sci-Fi', href: '/search?genre=24' },
-      { name: 'Adult Cast', href: '/search?genre=50' },
-      { name: 'Space', href: '/search?genre=29' },
+      { name: 'Action', href: '/search?genre=Action' },
+      { name: 'Award Winning', href: '/search?genre=Award%20Winning' },
+      { name: 'Sci-Fi', href: '/search?genre=Sci-Fi' },
+      { name: 'Adult Cast' },
+      { name: 'Space' },
     ])
   })
 })
