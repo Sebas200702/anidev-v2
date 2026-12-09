@@ -44,6 +44,25 @@ describe('searchQueryStatsService.record', () => {
   })
 })
 
+describe('searchQueryStatsService.getRuns', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('reads without incrementing', async () => {
+    getRuns.mockResolvedValueOnce(4)
+    await expect(
+      searchQueryStatsService.getRuns('/search/anime/q-berserk')
+    ).resolves.toBe(4)
+    expect(increment).not.toHaveBeenCalled()
+  })
+
+  it('reports 0 when the read fails', async () => {
+    getRuns.mockRejectedValueOnce(new Error('db down'))
+    await expect(
+      searchQueryStatsService.getRuns('/search/anime/q-berserk')
+    ).resolves.toBe(0)
+  })
+})
+
 describe('searchQueryStatsService.isEstablished', () => {
   it.each([
     [0, false],

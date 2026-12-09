@@ -33,6 +33,24 @@ export const searchQueryStatsService = {
     }
   },
 
+  /**
+   * Reads the run count without counting an execution.
+   *
+   * @returns Runs so far; `0` when unknown or on failure
+   */
+  async getRuns(path: string): Promise<number> {
+    if (path.length > SEARCH_STATS_PATH_MAX_LENGTH) return 0
+    try {
+      return await searchQueryStatsRepository.getRuns(path)
+    } catch (error) {
+      logger.warn(
+        { err: error, path },
+        'search query stats read failed (best-effort)'
+      )
+      return 0
+    }
+  },
+
   /** Whether a run count is enough for a free-text search to be indexed. */
   isEstablished(runs: number): boolean {
     return runs >= SEARCH_QUERY_MIN_RUNS

@@ -14,8 +14,22 @@ interface Props {
   url: string
   /** Keep the page out of search results (documentation surfaces). */
   noIndex?: boolean
+  /** With `noIndex`: still let crawlers follow links (`noindex, follow`). */
+  followLinks?: boolean
+  /** Previous / next page of a paginated listing (`rel=prev` / `rel=next`). */
+  prevUrl?: string
+  nextUrl?: string
 }
-const { title, imageUrl, description, url, noIndex = false } = Astro.props
+const {
+  title,
+  imageUrl,
+  description,
+  url,
+  noIndex = false,
+  followLinks = false,
+  prevUrl,
+  nextUrl,
+} = Astro.props
 
 // Canonical/og:url must be absolute even when a page passes a pathname.
 const canonicalUrl = new URL(url, `${config.baseUrl}/`).toString()
@@ -35,7 +49,16 @@ const canonicalUrl = new URL(url, `${config.baseUrl}/`).toString()
       content="MMmywKMxZRfBscGxXQPHrZB_8q2Gre3c8Lb4VglQ3Lw"
     />
 
-    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+    {
+      noIndex && (
+        <meta
+          name="robots"
+          content={followLinks ? 'noindex, follow' : 'noindex, nofollow'}
+        />
+      )
+    }
+    {prevUrl && <link rel="prev" href={new URL(prevUrl, `${config.baseUrl}/`).toString()} />}
+    {nextUrl && <link rel="next" href={new URL(nextUrl, `${config.baseUrl}/`).toString()} />}
     <meta name="description" content={description} />
     {imageUrl && <meta property="og:image" content={imageUrl} />}
     <meta property="og:url" content={canonicalUrl} />
