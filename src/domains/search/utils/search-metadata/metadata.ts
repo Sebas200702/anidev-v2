@@ -1,0 +1,63 @@
+/**
+ * Builds heading, title and description of a composed search page.
+ *
+ * @module domains/search/utils/search-metadata/metadata
+ */
+import type { SearchUrlState } from '@search/utils/search-url'
+
+/** Human labels of the facets, resolved from the catalog vocabulary. */
+export interface SearchFacetLabels {
+  genre?: string[]
+  status?: string[]
+  format?: string[]
+}
+
+/** Texts a search page needs for its `<h1>` and `<head>`. */
+export interface SearchMetadata {
+  heading: string
+  title: string
+  description: string
+}
+
+const TYPE_LABELS = {
+  anime: 'Anime',
+  manga: 'Manga',
+  music: 'Music',
+  characters: 'Characters',
+} as const
+
+/**
+ * Composes metadata from the state: keyword and facets in the heading, the
+ * page number in the title after page 1.
+ */
+export const buildSearchMetadata = (
+  state: SearchUrlState,
+  labels: SearchFacetLabels,
+  total: number
+): SearchMetadata => {
+  const catalog = TYPE_LABELS[state.type]
+  const facets = [
+    ...(labels.genre ?? []),
+    ...(labels.status ?? []),
+    ...(labels.format ?? []),
+    ...(state.year ? [String(state.year)] : []),
+    ...(state.season ? [state.season] : []),
+    ...(state.scoreMin !== undefined ? [`score ${state.scoreMin}+`] : []),
+  ]
+
+  const heading = state.q
+    ? `${catalog} results for “${state.q}”`
+    : facets.length
+      ? `${catalog}: ${facets.join(', ')}`
+      : `Browse ${catalog.toLowerCase()}`
+  const pageSuffix = state.page > 1 ? ` - Page ${state.page}` : ''
+  const scope = facets.length && state.q ? ` (${facets.join(', ')})` : ''
+
+  return {
+    heading,
+    title: `${heading}${pageSuffix} - AniDev`,
+    description: `${total} ${catalog.toLowerCase()} matches${
+      state.q ? ` for “${state.q}”` : ''
+    }${scope}. Browse and filter the AniDev catalog.`,
+  }
+}

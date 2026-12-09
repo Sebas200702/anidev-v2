@@ -12,3 +12,4 @@ export type {
   SearchType,
   SearchUrlState,
 } from './types'
+export { normalizeFacet, slugify } from './slug'
