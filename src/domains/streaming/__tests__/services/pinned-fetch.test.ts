@@ -69,7 +69,7 @@ describe('createPinnedFetch', () => {
     await expect(
       pinned(`http://mixed.invalid:${port}/ok`)
     ).rejects.toMatchObject({ code: 'EUNSAFEADDR' })
-    expect(seen.length).toBe(before)
+    expect(seen).toHaveLength(before)
   })
 
   it('refuses a loopback answer with the default private-range check', async () => {
@@ -79,7 +79,7 @@ describe('createPinnedFetch', () => {
     await expect(
       pinned(`http://loop.invalid:${port}/ok`)
     ).rejects.toMatchObject({ code: 'EUNSAFEADDR' })
-    expect(seen.length).toBe(before)
+    expect(seen).toHaveLength(before)
   })
 
   it('surfaces resolver failures and empty answers as errors', async () => {

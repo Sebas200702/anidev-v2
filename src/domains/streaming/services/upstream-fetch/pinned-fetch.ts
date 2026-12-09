@@ -73,6 +73,11 @@ const toRequestHeaders = (init: RequestInit): Record<string, string> => {
   return headers
 }
 
+const requestUrlOf = (input: string | URL | Request): string => {
+  if (typeof input === 'string') return input
+  return input instanceof URL ? input.href : input.url
+}
+
 /**
  * Builds a `fetch`-shaped function whose sockets only reach validated public
  * addresses. Redirects are never followed (the caller validates each hop).
@@ -108,7 +113,7 @@ export const createPinnedFetch = (
 
   return ((input: string | URL | Request, init: RequestInit = {}) =>
     new Promise<Response>((resolvePromise, reject) => {
-      const url = new URL(typeof input === 'string' ? input : String(input))
+      const url = new URL(requestUrlOf(input))
       const client = url.protocol === 'http:' ? http : https
       const request = client.request(
         url,
