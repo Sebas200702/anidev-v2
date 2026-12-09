@@ -178,7 +178,8 @@ describe('canonicalSearchPath', () => {
 
   it('is idempotent', () => {
     const once = canonicalSearchPath(['anime', 'q-a-b', 'genre-x+y'])
-    const twice = canonicalSearchPath(once!.split('/').slice(2))
+    expect(once).not.toBeNull()
+    const twice = canonicalSearchPath((once ?? '').split('/').slice(2))
     expect(twice).toBe(once)
   })
 })
