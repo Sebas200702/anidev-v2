@@ -111,7 +111,13 @@ export const EpisodePlayerControls = ({
           type="button"
           className={iconButton}
           aria-label={paused ? 'Play' : 'Pause'}
-          onClick={() => void (paused ? store.play() : store.pause())}
+          onClick={() => {
+            if (paused) {
+              store.play().catch(() => undefined)
+            } else {
+              store.pause()
+            }
+          }}
         >
           <Icon d={paused ? 'M7 5l12 7-12 7z' : 'M8 5v14M16 5v14'} />
         </button>
@@ -155,7 +161,9 @@ export const EpisodePlayerControls = ({
           className={iconButton}
           aria-label="Picture in picture"
           disabled={pipAvailability !== 'available'}
-          onClick={() => void store.requestPictureInPicture()}
+          onClick={() => {
+            store.requestPictureInPicture().catch(() => undefined)
+          }}
         >
           <Icon d="M3 5h18v14H3zM12 11h7v6h-7z" />
         </button>
@@ -163,11 +171,13 @@ export const EpisodePlayerControls = ({
           type="button"
           className={iconButton}
           aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-          onClick={() =>
-            void (isFullscreen
-              ? store.exitFullscreen()
-              : store.requestFullscreen())
-          }
+          onClick={() => {
+            if (isFullscreen) {
+              store.exitFullscreen().catch(() => undefined)
+            } else {
+              store.requestFullscreen().catch(() => undefined)
+            }
+          }}
         >
           <Icon d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
         </button>
