@@ -50,6 +50,38 @@ describe('getUpstreamHeaders (allow-list)', () => {
     })
   })
 
+  it('maps the rotated hop and bee CDN hosts seen in production', () => {
+    expect(getUpstreamHeaders('bl1.advancedairesearchlab.xyz')).toEqual({
+      Referer: 'https://krussdomi.com/',
+      Origin: 'https://krussdomi.com',
+    })
+    expect(getUpstreamHeaders('st1.advancedairesearchlab.xyz')).toEqual({
+      Referer: 'https://krussdomi.com/',
+      Origin: 'https://krussdomi.com',
+    })
+    for (const host of [
+      'media.anix.re',
+      'media.hianimetv.ch',
+      'media2.hianimetv.ch',
+    ]) {
+      expect(getUpstreamHeaders(host)).toEqual({
+        Referer: 'https://megaplay.buzz/',
+      })
+    }
+  })
+
+  it('rejects lookalikes and bare roots of the newly allowed CDN domains', () => {
+    for (const host of [
+      'advancedairesearchlab.xyz',
+      'evilanix.re',
+      'anix.re.evil.test',
+      'hianimetv.ch',
+      'xhianimetv.ch',
+    ]) {
+      expect(isUpstreamHostAllowed(host)).toBe(false)
+    }
+  })
+
   it('matches rotating subdomains via suffix allow-list', () => {
     expect(getUpstreamHeaders('node42.glowmoon.top')).toEqual({
       Referer: 'https://strm.cx/',

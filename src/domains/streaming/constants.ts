@@ -101,6 +101,14 @@ export const UPSTREAM_HOST_SUFFIX_HEADERS: Record<string, UpstreamHeaders> = {
   '.nexabloom.top': { Referer: 'https://megaplay.buzz/' },
   '.krussdomi.com': { Referer: 'https://krussdomi.com/' },
   '.keeply.top': { Referer: 'https://strm.cx/' },
+  // `hop` HLS (Cat/Vid): the CDN answers 403 unless Origin accompanies Referer.
+  '.advancedairesearchlab.xyz': {
+    Referer: 'https://krussdomi.com/',
+    Origin: 'https://krussdomi.com',
+  },
+  // `bee` HLS (Vidstream-1) behind megaplay.
+  '.anix.re': { Referer: 'https://megaplay.buzz/' },
+  '.hianimetv.ch': { Referer: 'https://megaplay.buzz/' },
   '.playmudos.com': {
     Referer: 'https://jkanime.net/',
     Origin: 'https://jkanime.net',

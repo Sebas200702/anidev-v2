@@ -112,6 +112,9 @@ export function createProgressTracker(
 
   let lastSavedAt = Number.NEGATIVE_INFINITY
   let lastSavedSeconds = -1
+  // Anonymous viewers get 401/403 once; stop sending so the browser console
+  // and the network are not flooded with a failing request every interval.
+  let rejected = false
 
   async function persist(
     currentTime: number,
@@ -125,7 +128,7 @@ export function createProgressTracker(
       currentTime,
       duration,
     })
-    if (!payload) return
+    if (!payload || rejected) return
 
     const timestamp = now()
     if (!force) {
@@ -135,7 +138,8 @@ export function createProgressTracker(
 
     lastSavedAt = timestamp
     lastSavedSeconds = payload.progressSeconds
-    await saveWatchProgress(payload, fetchImpl)
+    const result = await saveWatchProgress(payload, fetchImpl)
+    if (result.ignored && result.status !== null) rejected = true
   }
 
   return {

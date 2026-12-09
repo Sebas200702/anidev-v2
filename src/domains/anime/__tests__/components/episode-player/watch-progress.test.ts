@@ -166,4 +166,44 @@ describe('createProgressTracker', () => {
     await tracker.onEnded(1440, 1440)
     expect(fetchMock).toHaveBeenCalledTimes(4)
   })
+
+  it('stops sending after the first 401/403 so anonymous viewers do not spam the endpoint', async () => {
+    let clock = 0
+    const fetch401 = vi.fn(async () => new Response('', { status: 401 }))
+    const tracker = createProgressTracker({
+      malId: 16498,
+      episodeId: 42,
+      episodeNumber: 5,
+      now: () => clock,
+      fetchImpl: fetch401,
+    })
+
+    await tracker.onTimeUpdate(10, 1440)
+    clock = 16_000
+    await tracker.onTimeUpdate(26, 1440)
+    await tracker.onPause(28, 1440)
+    await tracker.onEnded(1440, 1440)
+
+    expect(fetch401).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps retrying after a network failure (offline is not a rejection)', async () => {
+    let clock = 0
+    const fetchFail = vi.fn(async () => {
+      throw new Error('offline')
+    })
+    const tracker = createProgressTracker({
+      malId: 16498,
+      episodeId: 42,
+      episodeNumber: 5,
+      now: () => clock,
+      fetchImpl: fetchFail,
+    })
+
+    await tracker.onTimeUpdate(10, 1440)
+    clock = 16_000
+    await tracker.onTimeUpdate(26, 1440)
+
+    expect(fetchFail).toHaveBeenCalledTimes(2)
+  })
 })
