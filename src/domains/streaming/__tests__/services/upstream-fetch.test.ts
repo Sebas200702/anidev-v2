@@ -223,8 +223,8 @@ describe('fetchUpstreamStream — direct HLS transport', () => {
   })
 })
 
-describe('fetchUpstreamStream — allow-list guard', () => {
-  it('rejects hosts outside the per-host map before any network call', async () => {
+describe('fetchUpstreamStream — host guard', () => {
+  it('rejects blocked hosts (miruro.tv, IP literals) before any network call', async () => {
     await expect(
       fetchUpstreamStream({
         url: 'https://miruro.tv/m/x.m3u8',
@@ -236,5 +236,111 @@ describe('fetchUpstreamStream — allow-list guard', () => {
       code: 'STREAM_HOST_NOT_ALLOWED',
     })
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('rejects an IP literal and an internal name before any network call', async () => {
+    for (const url of [
+      'http://169.254.169.254/latest/meta-data',
+      'https://127.0.0.1/a.vtt',
+      'https://db.internal/a.vtt',
+    ]) {
+      await expect(
+        fetchUpstreamStream({ url, kind: 'vtt', headers: {} })
+      ).rejects.toMatchObject({ code: 'STREAM_HOST_NOT_ALLOWED' })
+    }
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('fetchUpstreamStream — rotated hosts without a tuned entry', () => {
+  const ROTATED_VTT = 'https://cobaltocean48.newcdn.top/a/sub.jpeg'
+
+  it('serves a new host on the first try when the row headers are accepted', async () => {
+    await fetchUpstreamStream({
+      url: ROTATED_VTT,
+      kind: 'vtt',
+      headers: { Referer: 'https://megaplay.buzz/' },
+    })
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const [, init] = fetchMock.mock.calls[0]
+    expect(init.headers.Referer).toBe('https://megaplay.buzz/')
+    expect(init.headers.Origin).toBe('https://megaplay.buzz')
+  })
+
+  it('recovers from a 403 by trying the trusted referers and remembers the winner', async () => {
+    const host = 'rotated-learn.newcdn.top'
+    const url = `https://${host}/a/sub.jpeg`
+    fetchMock.mockImplementation(async (_u: string, init: RequestInit) => {
+      const referer = (init.headers as Record<string, string>).Referer
+      return referer === 'https://megaplay.buzz/'
+        ? jsonResponse('vtt')
+        : jsonResponse('', { status: 403 })
+    })
+
+    const first = await fetchUpstreamStream({
+      url,
+      kind: 'vtt',
+      headers: { Referer: 'https://krussdomi.com/' },
+    })
+    expect(first.status).toBe(200)
+    const attempts = fetchMock.mock.calls.map(
+      ([, init]) => (init.headers as Record<string, string>).Referer
+    )
+    expect(attempts).toEqual([
+      'https://krussdomi.com/',
+      'https://strm.cx/',
+      'https://megaplay.buzz/',
+    ])
+
+    fetchMock.mockClear()
+    await fetchUpstreamStream({
+      url,
+      kind: 'vtt',
+      headers: { Referer: 'https://krussdomi.com/' },
+    })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock.mock.calls[0][1].headers.Referer).toBe(
+      'https://megaplay.buzz/'
+    )
+  })
+
+  it('gives up with the typed upstream error when every referer is rejected', async () => {
+    fetchMock.mockImplementation(async () => jsonResponse('', { status: 403 }))
+
+    await expect(
+      fetchUpstreamStream({
+        url: 'https://rotated-denied.newcdn.top/a/sub.jpeg',
+        kind: 'vtt',
+        headers: {},
+      })
+    ).rejects.toMatchObject({ code: 'STREAM_UPSTREAM_ERROR' })
+    expect(fetchMock).toHaveBeenCalledTimes(4)
+  })
+
+  it('does not retry on non-403 failures', async () => {
+    fetchMock.mockImplementation(async () => jsonResponse('', { status: 404 }))
+
+    await expect(
+      fetchUpstreamStream({
+        url: 'https://rotated-404.newcdn.top/a/sub.jpeg',
+        kind: 'vtt',
+        headers: {},
+      })
+    ).rejects.toMatchObject({ code: 'STREAM_UPSTREAM_ERROR' })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('never retries a tuned host: its measured headers stay authoritative', async () => {
+    fetchMock.mockImplementation(async () => jsonResponse('', { status: 403 }))
+
+    await expect(
+      fetchUpstreamStream({
+        url: ECHOMEADOW_SUBS,
+        kind: 'vtt',
+        headers: ECHOMEADOW_HEADERS,
+      })
+    ).rejects.toMatchObject({ code: 'STREAM_UPSTREAM_ERROR' })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })

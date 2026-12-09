@@ -170,5 +170,22 @@ export const STREAM_UPSTREAM_HANDSHAKE_TIMEOUT_MS = 8000
 export const STREAM_USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
 
+/**
+ * Referer origins the providers' CDNs trust, tried in order when an unmeasured
+ * host answers 403 to a direct fetch. These change far less often than the CDN
+ * hostnames themselves; the winner is remembered per host.
+ */
+export const UPSTREAM_REFERER_CANDIDATES = [
+  'https://strm.cx',
+  'https://megaplay.buzz',
+  'https://krussdomi.com',
+] as const
+
+/** How long a learned referer profile is reused for a host. */
+export const UPSTREAM_LEARNED_PROFILE_TTL_MS = 6 * 60 * 60 * 1000
+
+/** Maximum learned host profiles kept in memory (oldest evicted first). */
+export const UPSTREAM_LEARNED_PROFILE_MAX = 500
+
 /** Compression negotiation forwarded upstream, mirroring the media proxy. */
 export const STREAM_ACCEPT_ENCODING = 'gzip, deflate, br'

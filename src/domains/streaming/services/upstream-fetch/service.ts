@@ -17,9 +17,9 @@
  * - An already-proxy-routed URL (keeply host) is fetched directly with the
  *   keeply host's own map headers.
  *
- * The per-host allow-list is asserted before any network call; every hop is
- * validated by {@linkcode fetchFollowingSafeRedirects} (literal + DNS), and
- * the client `Range` header is syntax-checked and passed through for byte
+ * Hosts are not allow-listed by name (CDNs rotate): a syntactic public-host
+ * guard runs before any network call, every hop is validated by
+ * {@linkcode fetchFollowingSafeRedirects} (literal + DNS), and the client `Range` header is syntax-checked and passed through for byte
  * serving. Non-OK responses surface as the typed `STREAM_UPSTREAM_ERROR`
  * (503 envelope); 416 keeps the meaningful `RANGE_NOT_SATISFIABLE`.
  */
@@ -34,6 +34,9 @@ import {
   STREAM_ACCEPT_ENCODING,
   STREAM_UPSTREAM_HANDSHAKE_TIMEOUT_MS,
   STREAM_USER_AGENT,
+  UPSTREAM_LEARNED_PROFILE_MAX,
+  UPSTREAM_LEARNED_PROFILE_TTL_MS,
+  UPSTREAM_REFERER_CANDIDATES,
 } from '../../constants'
 import { assertUpstreamHostAllowed, getUpstreamHeaders } from '../../hosts'
 import { streamUpstreamError } from '../../errors'
@@ -143,6 +146,79 @@ const fetchViaKeeply = async (target: UpstreamTarget): Promise<Response> => {
   )
 }
 
+/** Referer/Origin pair a host accepted, remembered after a 403 recovery. */
+const learnedProfiles = new Map<
+  string,
+  { headers: UpstreamHeaders; learnedAt: number }
+>()
+
+const learnedProfileFor = (host: string): UpstreamHeaders | undefined => {
+  const entry = learnedProfiles.get(host)
+  if (!entry) return undefined
+  if (Date.now() - entry.learnedAt > UPSTREAM_LEARNED_PROFILE_TTL_MS) {
+    learnedProfiles.delete(host)
+    return undefined
+  }
+  return entry.headers
+}
+
+const rememberProfile = (host: string, headers: UpstreamHeaders): void => {
+  learnedProfiles.delete(host)
+  learnedProfiles.set(host, { headers, learnedAt: Date.now() })
+  while (learnedProfiles.size > UPSTREAM_LEARNED_PROFILE_MAX) {
+    const oldest = learnedProfiles.keys().next().value
+    if (oldest === undefined) break
+    learnedProfiles.delete(oldest)
+  }
+}
+
+/** Adds the `Origin` a browser would send for the given `Referer`. */
+const withDerivedOrigin = (headers: UpstreamHeaders): UpstreamHeaders => {
+  if (!headers.Referer || headers.Origin) return headers
+  try {
+    return { ...headers, Origin: new URL(headers.Referer).origin }
+  } catch {
+    return headers
+  }
+}
+
+const profileFromOrigin = (origin: string): UpstreamHeaders => ({
+  Referer: `${origin}/`,
+  Origin: origin,
+})
+
+/**
+ * Direct fetch for a host without a measured entry.
+ *
+ * @remarks
+ * CDN hostnames rotate, so no entry can exist ahead of time. Start with the
+ * learned profile (or the row headers plus the derived `Origin`); on a 403 try
+ * each trusted referer origin once and remember the one that is accepted. Any
+ * other status is returned untouched, and a host that rejects every profile
+ * surfaces the last 403 as the typed upstream error.
+ */
+const adaptiveDirectFetch = async (
+  host: string,
+  target: UpstreamTarget
+): Promise<Response> => {
+  const initial = learnedProfileFor(host) ?? withDerivedOrigin(target.headers)
+  let response = await directFetch(target.url, initial, target.range)
+  if (response.status !== 403) return response
+
+  for (const origin of UPSTREAM_REFERER_CANDIDATES) {
+    const profile = profileFromOrigin(origin)
+    if (profile.Referer === initial.Referer) continue
+    await response.body?.cancel().catch(() => {})
+    response = await directFetch(target.url, profile, target.range)
+    if (response.status !== 403) {
+      if (response.ok) rememberProfile(host, profile)
+      return response
+    }
+  }
+  learnedProfiles.delete(host)
+  return response
+}
+
 const dispatchUpstreamFetch = (
   host: string,
   target: UpstreamTarget
@@ -151,7 +227,9 @@ const dispatchUpstreamFetch = (
     return directFetch(target.url, getUpstreamHeaders(host) ?? {}, target.range)
   }
   if (target.direct === true || target.kind === 'vtt') {
-    return directFetch(target.url, target.headers, target.range)
+    return getUpstreamHeaders(host) === undefined
+      ? adaptiveDirectFetch(host, target)
+      : directFetch(target.url, target.headers, target.range)
   }
   return fetchViaKeeply(target)
 }

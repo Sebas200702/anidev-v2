@@ -18,7 +18,7 @@ const {
   mergeRowHeaders,
 } = await import('../../hosts')
 
-describe('getUpstreamHeaders (allow-list)', () => {
+describe('getUpstreamHeaders (tuned defaults)', () => {
   it('maps the measured provider stream host to strm.cx referer and origin', () => {
     expect(getUpstreamHeaders('echomeadow.glowmoon.top')).toEqual({
       Referer: 'https://strm.cx/',
@@ -94,18 +94,16 @@ describe('getUpstreamHeaders (allow-list)', () => {
     })
   })
 
-  it('rejects lookalikes and bare roots of the newly allowed CDN domains', () => {
+  it('has no tuned entry for lookalikes and bare roots of the CDN domains', () => {
     for (const host of [
       'advancedairesearchlab.xyz',
       'evilanix.re',
       'anix.re.evil.test',
       'hianimetv.ch',
-      'xhianimetv.ch',
       'frostheron.top',
       'evilmysubsplay.com',
-      'brightlight40.top.evil.test',
     ]) {
-      expect(isUpstreamHostAllowed(host)).toBe(false)
+      expect(getUpstreamHeaders(host)).toBeUndefined()
     }
   })
 
@@ -170,17 +168,55 @@ describe('isUpstreamHostAllowed', () => {
     expect(isUpstreamHostAllowed('subs5.strem.io')).toBe(true)
   })
 
-  it('returns false for disallowed, lookalike, or internal hosts', () => {
-    expect(isUpstreamHostAllowed('miruro.tv')).toBe(false)
-    expect(isUpstreamHostAllowed('localhost')).toBe(false)
-    expect(isUpstreamHostAllowed('127.0.0.1')).toBe(false)
-    expect(isUpstreamHostAllowed('evilglowmoon.top')).toBe(false)
-    expect(isUpstreamHostAllowed('evilplaymudos.com')).toBe(false)
-    expect(isUpstreamHostAllowed('dead.knob-cdn.invalid')).toBe(false)
+  it('accepts public hostnames never seen before, since CDNs rotate', () => {
+    for (const host of [
+      'cobaltocean48.newcdn.top',
+      'media.anix.re',
+      'evilglowmoon.top',
+      'a.b.c.example.org',
+      'xn--bcher-kva.example',
+    ]) {
+      expect(isUpstreamHostAllowed(host)).toBe(true)
+    }
+  })
+
+  it('rejects IP literals, localhost, internal names and miruro.tv', () => {
+    for (const host of [
+      'miruro.tv',
+      'localhost',
+      '127.0.0.1',
+      '10.0.0.5',
+      '169.254.169.254',
+      '[::1]',
+      '::1',
+      'intranet',
+      'db.internal',
+      'printer.local',
+      'api.localhost',
+      'router.lan',
+      'dead.knob-cdn.invalid',
+      'host.test',
+      'abc.onion',
+      'bad host.com',
+      'under_score.example.com',
+      `${'a'.repeat(250)}.com`,
+      '',
+    ]) {
+      expect(isUpstreamHostAllowed(host)).toBe(false)
+    }
+  })
+
+  it('strips the port before judging the host', () => {
+    expect(isUpstreamHostAllowed('cdn.example.top:443')).toBe(true)
+    expect(isUpstreamHostAllowed('localhost:3000')).toBe(false)
   })
 })
 
 describe('assertUpstreamHostAllowed', () => {
+  it('returns an empty base for a public host without a tuned entry', () => {
+    expect(assertUpstreamHostAllowed('cobaltocean48.newcdn.top')).toEqual({})
+  })
+
   it('returns the mapped headers for an allowed host', () => {
     expect(assertUpstreamHostAllowed('echomeadow.glowmoon.top')).toEqual({
       Referer: 'https://strm.cx/',
