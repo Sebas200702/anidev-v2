@@ -13,8 +13,8 @@ import { env } from '@config/env'
 export const CSP_DIRECTIVES = [
   "default-src 'self'",
   "base-uri 'self'",
-  "connect-src 'self' data: blob: https://a.animethemes.moe https://v.animethemes.moe https://i.ytimg.com",
-  "script-src 'self' 'unsafe-inline' https://www.gstatic.com",
+  "connect-src 'self' data: blob: https://a.animethemes.moe https://v.animethemes.moe https://i.ytimg.com https://cloudflareinsights.com",
+  "script-src 'self' 'unsafe-inline' https://www.gstatic.com https://static.cloudflareinsights.com",
   "frame-src 'self' https://www.youtube.com/ https://www.youtube-nocookie.com/",
   "style-src 'self' 'unsafe-inline'",
   "media-src 'self' blob: https://a.animethemes.moe https://v.animethemes.moe",
