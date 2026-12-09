@@ -77,6 +77,17 @@ export const searchFacetsService = {
     return { ok: true, filters }
   },
 
+  /**
+   * Genre names for the filter sidebar, sorted A–Z and de-duplicated.
+   *
+   * @throws {InfraError} When the genre vocabulary cannot be read
+   */
+  async listGenres(): Promise<string[]> {
+    return [...(await getGenreVocabulary()).values()].sort((a, b) =>
+      a.localeCompare(b)
+    )
+  },
+
   /** Drops the memoized genre vocabulary (tests). */
   resetVocabulary(): void {
     genreVocabulary = null

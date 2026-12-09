@@ -63,6 +63,19 @@ describe('getSearchIndexing', () => {
     ).toBe(true)
   })
 
+  it('counts producer as a facet', () => {
+    const state = {
+      ...base,
+      genre: ['action'],
+      status: ['finished-airing'],
+      producer: [14],
+      year: 2004,
+    }
+    expect(getSearchIndexing({ state, total: 3, runs: 0 }).reason).toBe(
+      'too-many-facets'
+    )
+  })
+
   it('counts a facet segment once however many values it joins', () => {
     const state = { ...base, genre: ['action', 'comedy', 'drama'] }
     expect(getSearchIndexing({ state, total: 3, runs: 0 }).index).toBe(true)

@@ -17,7 +17,7 @@ Mockups (approved): https://claude.ai/artifact/GUMRzMJhv1Va6XwomwuY6r
 - [x] T1 S3 inline — composed-URL codec: parse/build/canonicalize + tests (pure, `@search/utils/search-url`) · 086a2ca
 - [x] T2 S5 inline — query counter: schema + local migration + repo/service, record on execution (RISK item 1: new table, local migration only)
 - [x] T3 S3,S4 inline — `/search/[...slug]` route, legacy 301s, robots/canonical/prev-next policy · 795b41a + next commit
-- [ ] T4 S2 inline — results page UI components (+ showcase entries)
+- [x] T4 S2 inline — results page UI components (+ showcase entries) · producer facet added to the codec (legacy ?producer= links)
 - [ ] T5 S1,S6 inline — quick-search modal (`<dialog>` + plain script) wired to header button, mobile, empty state
 - [ ] T6 S4 inline — sitemap segment for facet pages
 - [ ] T7 all — gate, integration/e2e smoke, doubt pass

@@ -1,0 +1,54 @@
+---
+/**
+ * SearchTabs — one link per catalog, keeping the keyword.
+ *
+ * @module domains/search/components/search-tabs
+ * @remarks
+ * Real `<a href>`s to the composed URL of each catalog, so crawlers and
+ * "open in new tab" both work. Counts are intentionally absent: the API
+ * returns a total only for the catalog it searched.
+ */
+import { CATALOG_SEARCH_TYPES } from '@search/constants'
+import { switchSearchCatalog } from '@search/utils/search-links'
+import {
+  buildSearchPath,
+  type SearchUrlState,
+} from '@search/utils/search-url'
+
+interface Props {
+  /** Current search state; its `type` marks the active tab. */
+  state: SearchUrlState
+}
+
+const { state } = Astro.props as Props
+
+const labels = {
+  anime: 'Anime',
+  manga: 'Manga',
+  music: 'Music',
+  characters: 'Characters',
+} as const
+---
+
+<nav aria-label="Catalog" class="border-border border-b">
+  <ul class="font-heading flex gap-1 overflow-x-auto text-sm font-semibold">
+    {
+      CATALOG_SEARCH_TYPES.map((type) => (
+        <li>
+          <a
+            href={buildSearchPath(switchSearchCatalog(state, type))}
+            aria-current={type === state.type ? 'page' : undefined}
+            class:list={[
+              '-mb-px block border-b-2 px-4 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-focus',
+              type === state.type
+                ? 'border-brand-500 text-editorial-ink'
+                : 'text-on-surface-muted hover:text-on-surface border-transparent',
+            ]}
+          >
+            {labels[type]}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

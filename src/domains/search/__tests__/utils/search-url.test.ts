@@ -43,6 +43,19 @@ describe('parseSearchPath', () => {
     expect(result.ok && result.state.genre).toEqual(['action', 'comedy'])
   })
 
+  it('parses producer ids, sorted and deduped', () => {
+    const result = parse('/search/anime/producer-14+2+14')
+    expect(result.ok && result.state.producer).toEqual([2, 14])
+  })
+
+  it.each([
+    ['non-numeric producer', '/search/anime/producer-sunrise'],
+    ['producer id out of int32 range', '/search/anime/producer-99999999999'],
+    ['producer on a non-anime catalog', '/search/manga/q-a/producer-1'],
+  ])('rejects %s', (_label, path) => {
+    expect(parse(path)).toEqual({ ok: false })
+  })
+
   it('accepts segments in any order', () => {
     const a = parse('/search/anime/genre-action/q-berserk')
     const b = parse('/search/anime/q-berserk/genre-action')
@@ -94,6 +107,19 @@ describe('buildSearchPath', () => {
     expect(path).toBe(
       '/search/anime/q-cowboy-bebop/genre-action+comedy/status-finished-airing/score-7/page-2'
     )
+  })
+
+  it('places producer after format and before year', () => {
+    const path = buildSearchPath({
+      type: 'anime',
+      genre: [],
+      status: [],
+      format: ['tv'],
+      producer: [14, 2],
+      year: 2004,
+      page: 1,
+    })
+    expect(path).toBe('/search/anime/format-tv/producer-2+14/year-2004')
   })
 
   it('omits defaults (page 1, relevance with a query)', () => {
@@ -172,6 +198,23 @@ describe('legacyQueryToSearchState', () => {
       scoreMin: 7,
       page: 2,
     })
+  })
+
+  it('reads the format facet from ?format= without confusing the catalog', () => {
+    const state = legacyQueryToSearchState(
+      new URLSearchParams('q=a&type=anime&format=TV&format=Movie')
+    )
+    expect(state).toMatchObject({ type: 'anime', format: ['movie', 'tv'] })
+  })
+
+  it('maps the old ?producer= link', () => {
+    const state = legacyQueryToSearchState(new URLSearchParams('producer=14,2'))
+    expect(state.producer).toEqual([2, 14])
+  })
+
+  it('drops a malformed ?producer=', () => {
+    const state = legacyQueryToSearchState(new URLSearchParams('producer=abc'))
+    expect(state.producer).toBeUndefined()
   })
 
   it('accepts q and type from the new query contract', () => {

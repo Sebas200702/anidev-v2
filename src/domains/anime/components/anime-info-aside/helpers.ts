@@ -11,6 +11,7 @@ import {
 } from '@anime/components/anime-details/format'
 import type { AnimeFullDetails } from '@anime/types'
 import { IconTag, type TablerIcon } from '@tabler/icons-react'
+import { slugify } from '@utils/string'
 import { GENRE_ICONS } from './constants'
 import type { InfoLink, InfoRow } from './types'
 
@@ -69,20 +70,23 @@ const formatEpisodes = ({
  * Links every animation studio to its producer search.
  *
  * @param producers - Companies with their role
- * @returns Studios only, as `/search?producer={malId}` links
+ * @returns Studios only, as `/search/anime/producer-{malId}` links
  */
 export const getStudioLinks = (
   producers: AnimeFullDetails['producers']
 ): InfoLink[] =>
   producers
     .filter(({ role }) => role === 'studio')
-    .map(({ name, malId }) => ({ name, href: `/search?producer=${malId}` }))
+    .map(({ name, malId }) => ({
+      name,
+      href: `/search/anime/producer-${malId}`,
+    }))
 
 /**
  * Links genres and themes to their genre search.
  *
  * @param full - Full DTO
- * @returns Genres then themes, as `/search?genre={malId}` links; a theme
+ * @returns Genres then themes, as `/search/anime/genre-{slug}` links; a theme
  * that repeats a genre (same `malId`) appears once
  */
 export const getGenreLinks = ({
@@ -92,7 +96,7 @@ export const getGenreLinks = ({
   const unique = new Map([...genres, ...themes].map((tag) => [tag.malId, tag]))
   return [...unique.values()].map(({ name, malId }) => ({
     name,
-    href: `/search?genre=${malId}`,
+    href: `/search/anime/genre-${slugify(name)}`,
   }))
 }
 

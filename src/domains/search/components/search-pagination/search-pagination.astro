@@ -1,0 +1,57 @@
+---
+/**
+ * SearchPagination — numbered, server-rendered page links.
+ *
+ * @module domains/search/components/search-pagination
+ * @remarks
+ * Every page is a real `<a href>` to its composed URL (crawlable); the
+ * current page is `aria-current`. `rel=prev/next` live in the document head.
+ */
+import { getPaginationItems } from '@search/utils/search-links'
+import {
+  buildSearchPath,
+  type SearchUrlState,
+} from '@search/utils/search-url'
+
+interface Props {
+  state: SearchUrlState
+  pageCount: number
+}
+
+const { state, pageCount } = Astro.props as Props
+const hrefFor = (page: number) => buildSearchPath({ ...state, page })
+const items = getPaginationItems(state.page, pageCount)
+const linkClass =
+  'font-heading rounded-editorial border border-border-strong px-3.5 py-2 text-sm font-semibold transition-colors hover:border-focus focus-visible:outline-2 focus-visible:outline-focus'
+---
+
+{
+  pageCount > 1 && (
+    <nav aria-label="Search pages" class="mt-4 flex flex-wrap items-center justify-center gap-2">
+      {state.page > 1 && (
+        <a href={hrefFor(state.page - 1)} rel="prev" class={linkClass}>
+          ← Previous
+        </a>
+      )}
+      {items.map((item) =>
+        item === 'gap' ? (
+          <span aria-hidden="true" class="text-on-surface-subtle px-1">…</span>
+        ) : (
+          <a
+            href={hrefFor(item)}
+            aria-current={item === state.page ? 'page' : undefined}
+            aria-label={`Page ${item}`}
+            class:list={[linkClass, item === state.page && 'border-brand-500 text-editorial-ink shadow-hard-sm']}
+          >
+            {item}
+          </a>
+        )
+      )}
+      {state.page < pageCount && (
+        <a href={hrefFor(state.page + 1)} rel="next" class={linkClass}>
+          Next →
+        </a>
+      )}
+    </nav>
+  )
+}

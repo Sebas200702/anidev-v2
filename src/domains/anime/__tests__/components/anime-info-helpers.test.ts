@@ -46,7 +46,7 @@ describe('buildInfoRows', () => {
       {
         label: 'Studio',
         value: 'Sunrise',
-        links: [{ name: 'Sunrise', href: '/search?producer=14' }],
+        links: [{ name: 'Sunrise', href: '/search/anime/producer-14' }],
       },
       { label: 'Source', value: 'Original' },
       { label: 'Rating', value: 'R - 17+ (violence & profanity)' },
@@ -78,7 +78,7 @@ describe('buildInfoRows', () => {
 describe('getStudioLinks', () => {
   it('keeps only studios and links them to the producer search', () => {
     expect(getStudioLinks(animeFullFixture.producers)).toEqual([
-      { name: 'Sunrise', href: '/search?producer=14' },
+      { name: 'Sunrise', href: '/search/anime/producer-14' },
     ])
   })
 })
@@ -90,18 +90,18 @@ describe('getGenreLinks', () => {
     expect(
       getGenreLinks({ genres: [space, adultCast], themes: [adultCast, space] })
     ).toEqual([
-      { name: 'Space', href: '/search?genre=29' },
-      { name: 'Adult Cast', href: '/search?genre=50' },
+      { name: 'Space', href: '/search/anime/genre-space' },
+      { name: 'Adult Cast', href: '/search/anime/genre-adult-cast' },
     ])
   })
 
   it('merges genres and themes into search links', () => {
     expect(getGenreLinks(animeFullFixture)).toEqual([
-      { name: 'Action', href: '/search?genre=1' },
-      { name: 'Award Winning', href: '/search?genre=46' },
-      { name: 'Sci-Fi', href: '/search?genre=24' },
-      { name: 'Adult Cast', href: '/search?genre=50' },
-      { name: 'Space', href: '/search?genre=29' },
+      { name: 'Action', href: '/search/anime/genre-action' },
+      { name: 'Award Winning', href: '/search/anime/genre-award-winning' },
+      { name: 'Sci-Fi', href: '/search/anime/genre-sci-fi' },
+      { name: 'Adult Cast', href: '/search/anime/genre-adult-cast' },
+      { name: 'Space', href: '/search/anime/genre-space' },
     ])
   })
 })

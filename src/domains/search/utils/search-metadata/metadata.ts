@@ -40,6 +40,7 @@ export const buildSearchMetadata = (
     ...(labels.genre ?? []),
     ...(labels.status ?? []),
     ...(labels.format ?? []),
+    ...(state.producer ?? []).map((id) => `Studio #${id}`),
     ...(state.year ? [String(state.year)] : []),
     ...(state.season ? [state.season] : []),
     ...(state.scoreMin !== undefined ? [`score ${state.scoreMin}+`] : []),

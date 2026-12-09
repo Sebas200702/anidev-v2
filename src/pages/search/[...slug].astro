@@ -14,8 +14,16 @@
  * @see {@link searchQueryStatsService}
  */
 import { config } from '@config/index'
-import { AnimeCard } from '@anime/components'
 import { animeListService } from '@anime/services/anime-list'
+import {
+  SearchBar,
+  SearchChips,
+  SearchFilters,
+  SearchPagination,
+  SearchResults,
+  SearchTabs,
+} from '@search/components'
+import { mapSearchResultRows } from '@search/mappers/search-result-row'
 import { catalogSearchService } from '@search/services/catalog-search'
 import { searchFacetsService } from '@search/services/search-facets'
 import { searchHistoryService } from '@search/services/search-history'
@@ -58,15 +66,19 @@ let list: Awaited<
 let total = 0
 let infraError = false
 let labels: { genre?: string[]; status?: string[]; type?: string[] } = {}
+let rows: ReturnType<typeof mapSearchResultRows> = []
+let genres: string[] = []
 
 try {
   if (state.type === 'anime') {
     const facets = await searchFacetsService.resolveAnime(state)
     if (!facets.ok) return Astro.rewrite('/404')
     labels = facets.filters
+    genres = await searchFacetsService.listGenres()
     const result = await animeListService.getAnimeList({
       ...facets.filters,
       query: state.q,
+      producer: state.producer?.join(','),
       year: state.year,
       season: state.season,
       scoreMin: state.scoreMin,
@@ -84,6 +96,7 @@ try {
       limit: PAGE_SIZE,
     })
     total = result.value.total
+    rows = mapSearchResultRows(result.value)
   }
 } catch (error) {
   if (!(error instanceof InfraError)) throw error
@@ -149,41 +162,64 @@ const metadata = {
         retryHref={canonicalPath}
       />
     ) : (
-      <>
-        <h1>{heading}</h1>
-        {total === 0 ? (
-          state.page > 1 ? (
-            <p>
-              This page is past the last result.{' '}
-              <a href={buildSearchPath({ ...state, page: 1 })}>
-                Back to the first page
-              </a>
-            </p>
-          ) : (
-            <p>No results found. Try another keyword or genre.</p>
-          )
-        ) : state.type === 'anime' ? (
-          <>
-            <section
-              class="grid grid-cols-2 gap-x-4 gap-y-8 px-4 py-12 md:grid-cols-3 md:gap-x-6 md:px-40 md:py-16 lg:grid-cols-6"
-              aria-label={heading}
-            >
-              {list.map((anime) => (
-                <AnimeCard anime={anime} />
-              ))}
-            </section>
-            <nav aria-label="Search pages">
-              {prevUrl && <a href={prevUrl}>Previous</a>}
-              <span>
-                Page {state.page} of {pageCount} ({total} results)
-              </span>
-              {nextUrl && <a href={nextUrl}>Next</a>}
-            </nav>
-          </>
-        ) : (
-          <p>{total} results</p>
-        )}
-      </>
+      <div class="mx-auto flex w-full max-w-7xl flex-col gap-7 px-4 py-10 md:px-10">
+        <header class="flex flex-col gap-2">
+          <p class="font-label text-on-surface-subtle text-xs tracking-[0.14em] uppercase">
+            Search
+          </p>
+          <h1 class="font-display text-on-surface text-3xl font-bold md:text-4xl">
+            {heading}
+          </h1>
+          <p class="text-on-surface-muted text-sm">
+            {total > 0
+              ? `${total} results · page ${state.page} of ${pageCount}`
+              : 'No results'}
+          </p>
+        </header>
+
+        <SearchBar formId="search-form" type={state.type} q={state.q} />
+        <SearchTabs state={state} />
+
+        <div class="flex flex-col gap-8 md:flex-row md:items-start">
+          {state.type === 'anime' && (
+            <SearchFilters state={state} genres={genres} formId="search-form" />
+          )}
+          <section aria-label="Results" class="flex min-w-0 flex-1 flex-col gap-5">
+            <SearchChips
+              state={state}
+              labels={{
+                genre: labels.genre ?? [],
+                status: labels.status ?? [],
+                format: labels.type ?? [],
+              }}
+            />
+            {total === 0 ? (
+              <p class="text-on-surface-muted py-8">
+                {state.page > 1 ? (
+                  <>
+                    This page is past the last result.{' '}
+                    <a
+                      class="text-editorial-ink underline"
+                      href={buildSearchPath({ ...state, page: 1 })}
+                    >
+                      Back to the first page
+                    </a>
+                  </>
+                ) : state.type !== 'anime' && !state.q ? (
+                  'Type a keyword to search this catalog.'
+                ) : (
+                  'No results found. Try another keyword or remove a filter.'
+                )}
+              </p>
+            ) : (
+              <>
+                <SearchResults heading={heading} anime={list} rows={rows} />
+                <SearchPagination state={state} pageCount={pageCount} />
+              </>
+            )}
+          </section>
+        </div>
+      </div>
     )
   }
 </Base>

@@ -27,6 +27,11 @@ export const buildSearchPath = (state: SearchUrlState): string => {
     ...facetSegment('genre', state.genre),
     ...facetSegment('status', state.status),
     ...facetSegment('format', state.format),
+    ...(state.producer?.length
+      ? [
+          `producer-${[...new Set(state.producer)].sort((a, b) => a - b).join('+')}`,
+        ]
+      : []),
     ...(state.year ? [`year-${state.year}`] : []),
     ...(state.season ? [`season-${state.season}`] : []),
     ...(state.scoreMin !== undefined ? [`score-${state.scoreMin}`] : []),

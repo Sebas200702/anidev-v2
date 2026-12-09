@@ -1,0 +1,66 @@
+---
+/**
+ * SearchResults — the hits of one page.
+ *
+ * @module domains/search/components/search-results
+ * @remarks
+ * Anime render as the shared `AnimeCard` grid; the other catalogs have no
+ * detail pages yet, so their hits render as plain, non-link rows.
+ */
+import AnimeCard from '@anime/components/anime-card/anime-card.astro'
+import Picture from '@components/picture/picture.astro'
+import type { AnimeCard as AnimeCardData } from '@anime/types'
+import type { SearchResultRow } from '@search/mappers/search-result-row'
+
+interface Props {
+  /** Accessible name of the list. */
+  heading: string
+  anime?: AnimeCardData[]
+  rows?: SearchResultRow[]
+}
+
+const { heading, anime = [], rows = [] } = Astro.props as Props
+---
+
+{
+  anime.length > 0 && (
+    <ul
+      aria-label={heading}
+      class="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 xl:grid-cols-4"
+    >
+      {anime.map((card) => (
+        <li class="flex min-w-0">
+          <AnimeCard anime={card} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+{
+  rows.length > 0 && (
+    <ul aria-label={heading} class="divide-border divide-y">
+      {rows.map((row) => (
+        <li class="flex items-center gap-4 py-3">
+          {row.imageUrl && (
+            <div class="border-border h-16 w-12 shrink-0 overflow-hidden rounded-editorial border">
+              <Picture
+                imageUrl={row.imageUrl}
+                smallImageUrl={row.imageUrl}
+                alt=""
+                imageStyles="h-full w-full"
+              />
+            </div>
+          )}
+          <div class="flex min-w-0 flex-col gap-1">
+            <p class="font-heading text-on-surface truncate text-sm font-semibold">
+              {row.title}
+            </p>
+            {row.meta && (
+              <p class="text-on-surface-muted truncate text-xs">{row.meta}</p>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}

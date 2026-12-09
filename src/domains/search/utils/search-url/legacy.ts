@@ -3,7 +3,12 @@
  *
  * @module domains/search/utils/search-url/legacy
  */
-import { animeSortFields, MAX_UPCOMING_YEARS } from '@anime/constants'
+import {
+  animeSortFields,
+  isProducerIdsInRange,
+  MAX_UPCOMING_YEARS,
+  PRODUCER_IDS_PATTERN,
+} from '@anime/constants'
 import {
   CATALOG_SEARCH_TYPES,
   SEARCH_MAX_FACET_VALUES,
@@ -27,6 +32,15 @@ const numberIn = (value: string | null, min: number, max: number) => {
     : undefined
 }
 
+const producersFrom = (value: string | null): number[] | undefined => {
+  if (!value || !PRODUCER_IDS_PATTERN.test(value)) return undefined
+  if (!isProducerIdsInRange(value)) return undefined
+  const ids = [...new Set(value.split(',').map(Number))]
+  return ids.length <= SEARCH_MAX_FACET_VALUES
+    ? ids.sort((a, b) => a - b)
+    : undefined
+}
+
 const facetFrom = (params: URLSearchParams, key: string, skip?: string) =>
   normalizeFacet(
     params
@@ -41,7 +55,8 @@ const facetFrom = (params: URLSearchParams, key: string, skip?: string) =>
  *
  * @remarks
  * `type` is ambiguous: a catalog name picks the catalog, anything else is the
- * old anime *format* filter (`?type=TV`).
+ * old anime *format* filter (`?type=TV`). `format` is the unambiguous spelling
+ * the search form uses.
  */
 export const legacyQueryToSearchState = (
   params: URLSearchParams
@@ -79,9 +94,13 @@ export const legacyQueryToSearchState = (
     ...state,
     genre: facetFrom(params, 'genre'),
     status: facetFrom(params, 'status'),
-    format: isOneOf(CATALOG_SEARCH_TYPES, rawType)
-      ? []
-      : facetFrom(params, 'type'),
+    format: normalizeFacet([
+      ...facetFrom(params, 'format'),
+      ...(isOneOf(CATALOG_SEARCH_TYPES, rawType)
+        ? []
+        : facetFrom(params, 'type')),
+    ]).slice(0, SEARCH_MAX_FACET_VALUES),
+    producer: producersFrom(params.get('producer')),
     year: year === undefined ? undefined : Math.trunc(year),
     season: isOneOf(SEARCH_SEASONS, season) ? season : undefined,
     scoreMin: numberIn(params.get('scoreMin'), 0, 10),

@@ -3,7 +3,11 @@
  *
  * @module domains/search/utils/search-url/parse
  */
-import { animeSortFields, MAX_UPCOMING_YEARS } from '@anime/constants'
+import {
+  animeSortFields,
+  MAX_UPCOMING_YEARS,
+  PRODUCER_ID_MAX,
+} from '@anime/constants'
 import {
   CATALOG_SEARCH_TYPES,
   SEARCH_MAX_FACET_VALUES,
@@ -37,6 +41,17 @@ const parseFacet = (value: string): string[] | null => {
   return parts
 }
 
+const parseProducers = (value: string): number[] | null => {
+  const ids = [...new Set(value.split('+'))]
+  if (!ids.length || ids.length > SEARCH_MAX_FACET_VALUES) return null
+  const numbers = ids.map((id) =>
+    /^[1-9]\d{0,9}$/.test(id) ? Number(id) : Number.NaN
+  )
+  return numbers.every((id) => id <= PRODUCER_ID_MAX)
+    ? numbers.sort((a, b) => a - b)
+    : null
+}
+
 const parseInteger = (value: string, min: number, max: number) => {
   if (!/^\d{1,5}$/.test(value)) return null
   const number = Number(value)
@@ -53,6 +68,12 @@ const applySegment = (
     const facet = parseFacet(value)
     if (!facet) return false
     state[key] = facet
+    return true
+  }
+  if (key === 'producer') {
+    const producer = parseProducers(value)
+    if (!producer) return false
+    state.producer = producer
     return true
   }
   if (key === 'q') {

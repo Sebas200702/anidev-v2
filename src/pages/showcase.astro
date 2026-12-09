@@ -31,11 +31,13 @@ import {
 } from '@components/showcase'
 import type { ShowcaseProps } from '@components/showcase'
 import Base from '@layouts/base-layout.astro'
+import { searchShowcaseEntries } from '@search/showcase'
 import { userShowcaseEntries } from '@user/showcase'
 
 const entries = [
   ...sharedShowcaseEntries,
   ...animeShowcaseEntries,
+  ...searchShowcaseEntries,
   ...userShowcaseEntries,
 ]
 

@@ -35,6 +35,7 @@ export const SEARCH_URL_KEYS = [
   'genre',
   'status',
   'format',
+  'producer',
   'year',
   'season',
   'score',

@@ -81,3 +81,19 @@ describe('searchFacetsService.resolveAnime', () => {
     expect(listGenreNames).not.toHaveBeenCalled()
   })
 })
+
+describe('searchFacetsService.listGenres', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    searchFacetsService.resetVocabulary()
+  })
+
+  it('returns unique names sorted A–Z', async () => {
+    listGenreNames.mockResolvedValue(['Sci-Fi', 'Action', 'Josei', 'Josei'])
+    expect(await searchFacetsService.listGenres()).toEqual([
+      'Action',
+      'Josei',
+      'Sci-Fi',
+    ])
+  })
+})

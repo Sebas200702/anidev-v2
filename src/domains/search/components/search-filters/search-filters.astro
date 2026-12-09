@@ -1,0 +1,164 @@
+---
+/**
+ * SearchFilters — facet sidebar of the anime search.
+ *
+ * @module domains/search/components/search-filters
+ * @remarks
+ * Plain form controls joined to the search form through `form="…"`: no
+ * JavaScript, "Apply filters" submits and the route redirects to the
+ * canonical composed URL. Checked state comes from the URL state, matching
+ * option names to slugs, so the sidebar always mirrors the address bar.
+ * Long genre lists fold into a `<details>` that opens when a folded genre is
+ * already applied.
+ */
+import { ANIME_STATUSES } from '@anime/constants'
+import { SEARCH_ANIME_FORMATS, SEARCH_SEASONS } from '@search/constants'
+import {
+  buildSearchPath,
+  slugify,
+  type SearchUrlState,
+} from '@search/utils/search-url'
+
+interface Props {
+  state: SearchUrlState
+  /** Every genre name, sorted. */
+  genres: readonly string[]
+  /** `id` of the {@link SearchBar} form these controls belong to. */
+  formId: string
+}
+
+const { state, genres, formId } = Astro.props as Props
+
+const VISIBLE_GENRES = 8
+const clearHref = buildSearchPath({
+  type: 'anime',
+  q: state.q,
+  genre: [],
+  status: [],
+  format: [],
+  page: 1,
+})
+
+const group = (
+  name: string,
+  options: readonly string[],
+  selected: readonly string[]
+) =>
+  options.map((label) => ({
+    name,
+    label,
+    checked: selected.includes(slugify(label)),
+  }))
+
+const genreOptions = group('genre', genres, state.genre)
+const shownGenres = genreOptions.slice(0, VISIBLE_GENRES)
+const foldedGenres = genreOptions.slice(VISIBLE_GENRES)
+const groups = [
+  { legend: 'Status', options: group('status', ANIME_STATUSES, state.status) },
+  {
+    legend: 'Format',
+    options: group('format', SEARCH_ANIME_FORMATS, state.format),
+  },
+]
+
+const legendClass =
+  'font-label text-on-surface-subtle mb-2 text-[11px] tracking-[0.14em] uppercase'
+const fieldClass =
+  'border-border-strong bg-surface-raised text-on-surface font-heading focus-visible:outline-focus w-full rounded-editorial border px-3 py-2.5 text-sm focus-visible:outline-2'
+---
+
+<aside aria-label="Filters" class="flex w-full flex-col gap-6 text-sm md:w-60">
+  <div class="flex items-center justify-between">
+    <h2 class="font-heading text-sm font-bold">Filters</h2>
+    <a href={clearHref} class="font-heading text-editorial-ink text-xs underline-offset-4 hover:underline">
+      Clear all
+    </a>
+  </div>
+
+  {
+    state.producer?.length && (
+      <input type="hidden" name="producer" value={state.producer.join(',')} form={formId} />
+    )
+  }
+
+  <fieldset class="flex flex-col gap-2">
+    <legend class={legendClass}>Sort by</legend>
+    <select name="sort" form={formId} aria-label="Sort by" class={fieldClass}>
+      {state.q && <option value="relevance" selected={state.sort === 'relevance' || !state.sort}>Relevance</option>}
+      {
+        ['score', 'year', 'title'].map((value) => (
+          <option value={value} selected={state.sort === value}>
+            {value[0].toUpperCase() + value.slice(1)}
+          </option>
+        ))
+      }
+    </select>
+  </fieldset>
+
+  <fieldset class="flex flex-col gap-2">
+    <legend class={legendClass}>Genre</legend>
+    {
+      shownGenres.map((option) => (
+        <label class="flex items-center gap-2.5">
+          <input type="checkbox" name="genre" value={option.label} checked={option.checked} form={formId} class="accent-brand-500 size-4" />
+          {option.label}
+        </label>
+      ))
+    }
+    {
+      foldedGenres.length > 0 && (
+        <details open={foldedGenres.some((option) => option.checked)} class="flex flex-col gap-2">
+          <summary class="font-heading text-editorial-ink cursor-pointer text-xs">
+            All {genres.length} genres
+          </summary>
+          <div class="mt-2 flex flex-col gap-2">
+            {foldedGenres.map((option) => (
+              <label class="flex items-center gap-2.5">
+                <input type="checkbox" name="genre" value={option.label} checked={option.checked} form={formId} class="accent-brand-500 size-4" />
+                {option.label}
+              </label>
+            ))}
+          </div>
+        </details>
+      )
+    }
+  </fieldset>
+
+  {
+    groups.map(({ legend, options }) => (
+      <fieldset class="flex flex-col gap-2">
+        <legend class={legendClass}>{legend}</legend>
+        {options.map((option) => (
+          <label class="flex items-center gap-2.5">
+            <input type="checkbox" name={option.name} value={option.label} checked={option.checked} form={formId} class="accent-brand-500 size-4" />
+            {option.label}
+          </label>
+        ))}
+      </fieldset>
+    ))
+  }
+
+  <fieldset class="flex flex-col gap-2">
+    <legend class={legendClass}>Min score</legend>
+    <input type="number" name="scoreMin" min="0" max="10" step="0.5" value={state.scoreMin} form={formId} aria-label="Minimum score" class={fieldClass} />
+  </fieldset>
+
+  <fieldset class="flex flex-col gap-2">
+    <legend class={legendClass}>Year / season</legend>
+    <div class="flex gap-2">
+      <input type="number" name="year" min="1900" value={state.year} form={formId} aria-label="Year" placeholder="Year" class={fieldClass} />
+      <select name="season" form={formId} aria-label="Season" class={fieldClass}>
+        <option value="">Any</option>
+        {
+          SEARCH_SEASONS.map((season) => (
+            <option value={season} selected={state.season === season}>
+              {season[0].toUpperCase() + season.slice(1)}
+            </option>
+          ))
+        }
+      </select>
+    </div>
+  </fieldset>
+
+  <button type="submit" form={formId} class="button-primary w-full">Apply filters</button>
+</aside>

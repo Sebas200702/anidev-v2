@@ -23,6 +23,8 @@ export interface SearchUrlState {
   genre: string[]
   status: string[]
   format: string[]
+  /** MAL producer ids (studios), sorted. */
+  producer?: number[]
   year?: number
   season?: SearchSeason
   scoreMin?: number

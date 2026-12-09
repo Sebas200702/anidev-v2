@@ -1,0 +1,57 @@
+---
+/**
+ * SearchBar — the query box of the search page.
+ *
+ * @module domains/search/components/search-bar
+ * @remarks
+ * A plain GET form to `/search`: the route turns the submitted fields into
+ * the canonical composed URL (301), so it works with JavaScript disabled.
+ * Filter controls elsewhere on the page join this form through its `id`
+ * (`form` attribute), so one submit carries the keyword and every facet.
+ *
+ * @example
+ * ```astro
+ * <SearchBar formId="search-form" type="anime" q="samurai" />
+ * ```
+ */
+import { IconSearch } from '@tabler/icons-react'
+import type { SearchType } from '@search/utils/search-url'
+
+interface Props {
+  /** `id` other controls reference with `form="…"`. */
+  formId: string
+  /** Catalog being searched. */
+  type: SearchType
+  /** Current keyword, if any. */
+  q?: string
+}
+
+const { formId, type, q = '' } = Astro.props as Props
+---
+
+<form
+  id={formId}
+  action="/search"
+  method="get"
+  role="search"
+  class="flex flex-wrap gap-3"
+>
+  <input type="hidden" name="type" value={type} />
+  <label for={`${formId}-q`} class="sr-only">Search {type}</label>
+  <div
+    class="border-border-strong bg-surface-raised focus-within:border-focus flex h-13 min-w-0 flex-1 basis-80 items-center gap-3 rounded-editorial border px-4"
+  >
+    <IconSearch className="text-focus size-5 shrink-0" aria-hidden="true" />
+    <input
+      id={`${formId}-q`}
+      name="q"
+      type="search"
+      value={q}
+      maxlength="100"
+      autocomplete="off"
+      placeholder="Search anime, manga, music, characters…"
+      class="font-heading text-on-surface placeholder:text-on-surface-muted min-w-0 flex-1 bg-transparent text-base font-semibold outline-none"
+    />
+  </div>
+  <button type="submit" class="button-primary h-13 px-6">Search</button>
+</form>

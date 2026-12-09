@@ -1,0 +1,71 @@
+---
+/**
+ * SearchChips — the applied filters, each a link that removes it.
+ *
+ * @module domains/search/components/search-chips
+ */
+import {
+  removeSearchFacet,
+  type SearchListFacet,
+  type SearchScalarFacet,
+} from '@search/utils/search-links'
+import {
+  buildSearchPath,
+  type SearchUrlState,
+} from '@search/utils/search-url'
+
+interface Props {
+  state: SearchUrlState
+  /** Display names for the slugs of each list facet (same order). */
+  labels: Record<SearchListFacet, string[]>
+}
+
+const { state, labels } = Astro.props as Props
+
+type Chip = { label: string; href: string }
+const listKeys: SearchListFacet[] = ['genre', 'status', 'format']
+
+const chips: Chip[] = [
+  ...listKeys.flatMap((key) =>
+    state[key].map((slug, index) => ({
+      label: labels[key][index] ?? slug,
+      href: buildSearchPath(removeSearchFacet(state, key, slug)),
+    }))
+  ),
+  ...(state.producer ?? []).map((id) => ({
+    label: `Studio #${id}`,
+    href: buildSearchPath(removeSearchFacet(state, 'producer', String(id))),
+  })),
+  ...(
+    [
+      ['year', state.year, `${state.year}`],
+      ['season', state.season, `${state.season}`],
+      ['scoreMin', state.scoreMin, `Score ≥ ${state.scoreMin}`],
+    ] as [SearchScalarFacet, unknown, string][]
+  )
+    .filter(([, value]) => value !== undefined)
+    .map(([key, , label]) => ({
+      label,
+      href: buildSearchPath(removeSearchFacet(state, key)),
+    })),
+]
+---
+
+{
+  chips.length > 0 && (
+    <ul class="font-heading flex flex-wrap items-center gap-2 text-xs font-semibold">
+      {chips.map((chip) => (
+        <li>
+          <a
+            href={chip.href}
+            aria-label={`Remove filter ${chip.label}`}
+            class="border-brand-500 text-editorial-ink hover:bg-brand-500/10 inline-flex items-center gap-2 rounded-editorial border px-2.5 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-focus"
+          >
+            {chip.label}
+            <span aria-hidden="true">✕</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

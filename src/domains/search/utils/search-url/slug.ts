@@ -3,17 +3,9 @@
  *
  * @module domains/search/utils/search-url/slug
  */
+import { slugify } from '@utils/string'
 
-/**
- * Lowercases and collapses everything that is not a letter, digit or dot
- * into single hyphens. Unicode letters survive, so `進撃の巨人` stays intact.
- */
-export const slugify = (text: string): string =>
-  text
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}.]+/gu, '-')
-    .replace(/^-+|-+$/g, '')
+export { slugify }
 
 /** Slugs, deduped and sorted so a facet set has one spelling. */
 export const normalizeFacet = (values: readonly string[]): string[] =>

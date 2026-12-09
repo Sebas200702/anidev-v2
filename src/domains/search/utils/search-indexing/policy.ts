@@ -35,11 +35,14 @@ const countFacets = ({
   genre,
   status,
   format,
+  producer,
   year,
   season,
   scoreMin,
 }: SearchUrlState): number =>
-  [genre.length, status.length, format.length].filter(Boolean).length +
+  [genre.length, status.length, format.length, producer?.length ?? 0].filter(
+    Boolean
+  ).length +
   [year, season, scoreMin].filter((value) => value !== undefined).length
 
 /** `{ index, reason }` for one executed search page. */

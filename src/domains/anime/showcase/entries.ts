@@ -74,7 +74,7 @@ export const animeShowcaseEntries: readonly ShowcaseEntry[] = [
         kind: 'json',
         schema: genresSchema,
         placeholder:
-          '[{"malId":1,"name":"Action","url":"/search?genre=Action"}]',
+          '[{"malId":1,"name":"Action","url":"/search/anime/genre-action"}]',
       },
       { name: 'item.bannerImage', label: 'Banner URL', kind: 'text' },
       { name: 'item.clearLogo', label: 'Clear logo URL', kind: 'text' },
