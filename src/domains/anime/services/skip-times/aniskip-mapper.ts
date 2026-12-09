@@ -47,7 +47,7 @@ export const mapAniSkipSegments = (
 
     const startSeconds = Math.max(0, result.interval.startTime)
     const endSeconds = Math.min(durationSeconds, result.interval.endTime)
-    if (!(endSeconds > startSeconds)) continue
+    if (endSeconds <= startSeconds) continue
 
     const current = best.get(kind)
     if (!current || diff < current.diff) {

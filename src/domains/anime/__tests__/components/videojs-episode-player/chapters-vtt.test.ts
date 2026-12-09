@@ -61,3 +61,16 @@ describe('buildChaptersVtt', () => {
     ).toBe('')
   })
 })
+
+describe('buildChaptersVtt: unusable durations', () => {
+  const segments = [
+    { kind: 'Opening' as const, startSeconds: 3, endSeconds: 93 },
+  ]
+
+  it.each([0, -5, Number.NaN, Number.POSITIVE_INFINITY])(
+    'returns an empty string for duration %s',
+    (duration) => {
+      expect(buildChaptersVtt(segments, duration)).toBe('')
+    }
+  )
+})

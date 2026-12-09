@@ -34,7 +34,7 @@ interface Cue {
 }
 
 const partTitle = (index: number): string =>
-  `Part ${String.fromCharCode(65 + (index % 26))}`
+  `Part ${String.fromCodePoint(65 + (index % 26))}`
 
 /**
  * Returns a WebVTT chapters document covering `[0, durationSeconds]`, or an
@@ -49,7 +49,13 @@ export const buildChaptersVtt = (
       (s) => s.endSeconds > s.startSeconds && s.startSeconds < durationSeconds
     )
     .sort((a, b) => a.startSeconds - b.startSeconds)
-  if (ordered.length === 0 || !(durationSeconds > 0)) return ''
+  if (
+    ordered.length === 0 ||
+    !Number.isFinite(durationSeconds) ||
+    durationSeconds <= 0
+  ) {
+    return ''
+  }
 
   const cues: Cue[] = []
   let cursor = 0
@@ -70,7 +76,7 @@ export const buildChaptersVtt = (
 
   const remaining = durationSeconds - cursor
   if (remaining > 0) {
-    const last = cues[cues.length - 1]
+    const last = cues.at(-1)
     if (remaining < EDGE_GAP_SECONDS && last) {
       cues[cues.length - 1] = { ...last, end: durationSeconds }
     } else {

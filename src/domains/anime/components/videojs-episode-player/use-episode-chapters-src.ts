@@ -24,7 +24,7 @@ export const useEpisodeChaptersSrc = (
   const [src, setSrc] = useState<string>()
 
   useEffect(() => {
-    if (!loadSegments || !(duration > 0)) return
+    if (!loadSegments || !Number.isFinite(duration) || duration <= 0) return
     const controller = new AbortController()
     let objectUrl: string | undefined
 
