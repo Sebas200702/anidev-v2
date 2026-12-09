@@ -5,9 +5,10 @@
  * @remarks
  * Keeps `/api/stream` decoupled from any single upstream scraper. Miruro
  * providers (`sun`, `bee`, `hop`, `knob`, `miruro*`) store XOR-sealed tokens in
- * `episode_source.src` and ride the keeply proxy (`s1` -> `s2`). Future
- * providers that store direct `https://` HLS/MP4 URLs plug in by registering a
- * strategy here without touching the Episode API or the React player.
+ * `episode_source.src` and ride the keeply proxy (`s1` -> `s2`). Providers
+ * that store direct `https://` HLS/MP4 URLs (`direct`, `jkanime`, and the
+ * Toko-backed `tatakai`) register `directUrlStrategy` here without touching
+ * the Episode API or the React player.
  *
  * Rewritten sub-requests (`parts.blob`) are ALWAYS sealed by this proxy itself
  * and therefore always unseal via {@linkcode resolveSealedUrl}, regardless of
@@ -85,6 +86,7 @@ const PROVIDER_STRATEGIES: Readonly<Record<string, StreamProviderStrategy>> = {
   miruro: miruroSealedStrategy,
   direct: directUrlStrategy,
   jkanime: directUrlStrategy,
+  tatakai: directUrlStrategy,
 }
 
 /**

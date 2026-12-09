@@ -67,3 +67,37 @@ describe('streaming provider strategy map', () => {
     expect(() => resolveDirectUrl('not-a-url')).toThrow(DomainError)
   })
 })
+
+describe('tatakai provider strategy', () => {
+  it('registers tatakai as direct-url even for a non-http(s) src token (exact registration, not the http fallback)', () => {
+    const strategy = resolveProviderStrategy('tatakai', 'opaque-non-http-token')
+    expect(strategy.name).toBe('direct-url')
+    expect(strategy.usesKeeplyProxy).toBe(false)
+  })
+
+  it('passes tatakai http(s) src through unchanged', () => {
+    const src = 'https://cdn.tatakai.me/hls/ep1/index.m3u8'
+    const strategy = resolveProviderStrategy('tatakai', src)
+    expect(strategy.name).toBe('direct-url')
+    expect(strategy.usesKeeplyProxy).toBe(false)
+    expect(strategy.resolveSourceUrl(src)).toBe(src)
+  })
+
+  it('normalizes tatakai provider casing and whitespace like existing providers', () => {
+    const src = 'https://cdn.example.com/hls/ep1/master.m3u8'
+    const strategy = resolveProviderStrategy('  Tatakai  ', src)
+    expect(strategy.name).toBe('direct-url')
+    expect(strategy.resolveSourceUrl(src)).toBe(src)
+  })
+
+  it('rejects non-http(s) tatakai src with STREAM_SOURCE_INVALID', () => {
+    const strategy = resolveProviderStrategy('tatakai', 'file:///etc/passwd')
+    try {
+      strategy.resolveSourceUrl('javascript:alert(1)')
+      expect.unreachable('resolveSourceUrl should have thrown')
+    } catch (error) {
+      expect(error).toBeInstanceOf(DomainError)
+      expect((error as DomainError).code).toBe('STREAM_SOURCE_INVALID')
+    }
+  })
+})
