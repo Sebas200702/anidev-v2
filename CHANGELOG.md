@@ -3,6 +3,16 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.28.0](https://github.com/Sebas200702/anidev-v2/compare/v0.27.0...v0.28.0) (2026-12-09)
+
+### Features
+
+- **user:** import MyAnimeList and AniList lists ([#202](https://github.com/Sebas200702/anidev-v2/issues/202)) ([4b8096a](https://github.com/Sebas200702/anidev-v2/commit/4b8096a7ccf088498bacc4f4f485793f982849c3))
+
+### Code Refactoring
+
+- **security:** express reserved IPv4 blocks as octets ([#201](https://github.com/Sebas200702/anidev-v2/issues/201)) ([579321d](https://github.com/Sebas200702/anidev-v2/commit/579321d1d527bee0aa979953a049d71014bc0c67))
+
 ## [0.27.0](https://github.com/Sebas200702/anidev-v2/compare/v0.26.1...v0.27.0) (2026-12-09)
 
 ### Features
