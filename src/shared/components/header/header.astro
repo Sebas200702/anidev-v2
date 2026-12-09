@@ -13,6 +13,7 @@
  */
 import { Button } from '@components/button'
 import { Isotipo } from '@components/logos'
+import { QuickSearch } from '@components/quick-search'
 import { IconLogin, IconSearch, IconUser } from '@tabler/icons-react'
 
 // `MM/YYYY` in Spanish locale (replaces the single @formkit/tempo use).
@@ -122,12 +123,16 @@ const version = 'V2.3.0'
     </nav>
 
     <div class="flex items-center gap-3">
-      <Button
-        variant="button-tertiary"
-        ariaLabel="Search"
-        Icon={IconSearch}
-        className="p-2!"
-      />
+      <button
+        type="button"
+        data-quick-search-open
+        aria-label="Search"
+        aria-haspopup="dialog"
+        title="Search (/)"
+        class="button-tertiary p-2!"
+      >
+        <IconSearch className="size-4" aria-hidden="true" />
+      </button>
       <div class="bg-border h-6 w-px"></div>
 
       <Button
@@ -145,3 +150,5 @@ const version = 'V2.3.0'
     </div>
   </div>
 </header>
+
+<QuickSearch />

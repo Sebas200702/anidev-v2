@@ -94,7 +94,7 @@ export const getGenreLinks = ({
   themes,
 }: Pick<AnimeFullDetails, 'genres' | 'themes'>): InfoLink[] => {
   const unique = new Map([...genres, ...themes].map((tag) => [tag.malId, tag]))
-  return [...unique.values()].map(({ name, malId }) => ({
+  return [...unique.values()].map(({ name }) => ({
     name,
     href: `/search/anime/genre-${slugify(name)}`,
   }))

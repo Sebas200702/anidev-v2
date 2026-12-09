@@ -1,0 +1,122 @@
+---
+/**
+ * QuickSearch — modal for fast, few-result searches.
+ *
+ * @module shared/components/quick-search
+ * @remarks
+ * A native `<dialog>` (focus trap, Esc, backdrop for free) driven by one
+ * small client script. Server markup is the static shell; hits are fetched
+ * from `GET /api/search` while typing and rendered by the script. The modal
+ * needs JavaScript; the full search page (header "Discover" link) does not.
+ * "See all results & filters" hands the query to that page, which owns
+ * filters and the indexable URLs.
+ *
+ * Open it from any element carrying `data-quick-search-open`, or with `/` /
+ * `Ctrl+K` / `⌘K`.
+ *
+ * @see {@link module:shared/components/quick-search/script}
+ */
+import { IconSearch, IconX } from '@tabler/icons-react'
+import { QUICK_SEARCH_GENRES, QUICK_SEARCH_TABS } from './constants'
+
+const rowClass = 'font-heading'
+---
+
+<dialog
+  id="quick-search"
+  aria-label="Quick search"
+  class="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-black/70 sm:inset-x-0 sm:top-24 sm:mx-auto sm:h-auto sm:max-w-175"
+>
+  <div
+    class="bg-surface-raised border-border-strong shadow-hard flex h-full flex-col sm:h-auto sm:max-h-[80dvh] sm:rounded-editorial sm:border"
+  >
+    <div class="border-border flex items-center gap-3 border-b px-4 py-3.5">
+      <IconSearch className="text-focus size-5 shrink-0" aria-hidden="true" />
+      <label for="quick-search-input" class="sr-only">Search</label>
+      <input
+        id="quick-search-input"
+        data-qs-input
+        type="search"
+        role="combobox"
+        aria-expanded="false"
+        aria-controls="quick-search-results"
+        aria-autocomplete="list"
+        autocomplete="off"
+        maxlength="100"
+        placeholder="Search anime, manga, music, characters…"
+        class:list={[rowClass, '[&::-webkit-search-cancel-button]:hidden text-on-surface placeholder:text-on-surface-muted min-w-0 flex-1 bg-transparent text-lg font-semibold outline-none']}
+      />
+      <kbd
+        class="font-label text-on-surface-muted border-border-strong hidden rounded-editorial border px-1.5 py-0.5 text-[11px] sm:block"
+      >ESC</kbd>
+      <button
+        type="button"
+        data-qs-close
+        aria-label="Close search"
+        class="text-on-surface-muted hover:text-on-surface -mr-1 p-2 sm:hidden"
+      >
+        <IconX className="size-5" aria-hidden="true" />
+      </button>
+    </div>
+
+    <div role="tablist" aria-label="Catalog" class="border-border font-heading flex gap-1 overflow-x-auto border-b px-3 pt-2 text-[13px] font-semibold">
+      {
+        QUICK_SEARCH_TABS.map(({ type, label }, index) => (
+          <button
+            type="button"
+            role="tab"
+            data-qs-tab={type}
+            aria-selected={index === 0 ? 'true' : 'false'}
+            class="text-on-surface-muted hover:text-on-surface aria-selected:border-brand-500 aria-selected:text-editorial-ink -mb-px border-b-2 border-transparent px-3 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-focus"
+          >
+            {label}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="min-h-0 flex-1 overflow-y-auto">
+      <section data-qs-empty class="flex flex-col gap-5 px-4 py-4">
+        <div data-qs-history hidden class="flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <h2 class="font-label text-on-surface-subtle text-[11px] tracking-[0.14em] uppercase">Recent</h2>
+            <button type="button" data-qs-clear class="font-heading text-editorial-ink text-xs underline-offset-4 hover:underline">Clear history</button>
+          </div>
+          <ul data-qs-history-list class="flex flex-col"></ul>
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <h2 class="font-label text-on-surface-subtle text-[11px] tracking-[0.14em] uppercase">Browse by genre</h2>
+          <ul class="font-heading flex flex-wrap gap-2 text-[13px] font-semibold">
+            {
+              QUICK_SEARCH_GENRES.map(([label, href]) => (
+                <li>
+                  <a href={href} class="border-border-strong hover:border-focus rounded-editorial inline-block border px-2.5 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-focus">
+                    #{label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <ul id="quick-search-results" role="listbox" aria-label="Results" data-qs-results hidden class="flex flex-col gap-0.5 p-2"></ul>
+      <p data-qs-status role="status" aria-live="polite" class="text-on-surface-muted px-4 py-6 text-sm" hidden></p>
+    </div>
+
+    <div class="border-border bg-surface-overlay flex items-center justify-between gap-4 border-t px-4 py-3 sm:rounded-b-editorial">
+      <p class="font-heading text-on-surface-muted hidden gap-4 text-xs sm:flex">
+        <span>↑↓ navigate</span><span>↵ open</span><span>⇧↵ all results</span>
+      </p>
+      <a data-qs-all href="/search/anime" class="font-heading text-editorial-ink ml-auto text-[13px] font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-focus">
+        Advanced search →
+      </a>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { initQuickSearch } from './script'
+
+  initQuickSearch()
+</script>
