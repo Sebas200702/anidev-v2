@@ -31,6 +31,19 @@ describe('static policy hardening', () => {
   })
 })
 
+describe('Cloudflare Web Analytics', () => {
+  it('allows only the beacon script and its reporting endpoint', () => {
+    const policy = buildContentSecurityPolicy()
+    const scriptSrc = policy
+      .split('; ')
+      .find((directive) => directive.startsWith('script-src'))
+    expect(scriptSrc).toContain('https://static.cloudflareinsights.com')
+    expect(connectSrc(policy)).toContain('https://cloudflareinsights.com')
+    expect(scriptSrc).not.toContain('https://*')
+    expect(scriptSrc).not.toContain(' https: ')
+  })
+})
+
 describe('Sentry origin in connect-src', () => {
   it('derives the origin from the DSNs, deduplicated', () => {
     const directive = connectSrc(

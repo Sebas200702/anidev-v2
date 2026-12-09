@@ -79,6 +79,11 @@ export const UPSTREAM_HOST_HEADERS: Record<string, UpstreamHeaders> = {
   's1.keeply.top': { Referer: 'https://strm.cx/' },
   's2.keeply.top': { Referer: 'https://strm.cx/' },
   'ultracloud.cc': { Referer: 'https://strm.cx/' },
+  // Apex host of the krussdomi subtitle CDN (the suffix entry needs a subdomain).
+  'krussdomi.com': {
+    Referer: 'https://krussdomi.com/',
+    Origin: 'https://krussdomi.com',
+  },
 }
 
 /**
@@ -107,6 +112,27 @@ export const UPSTREAM_HOST_SUFFIX_HEADERS: Record<string, UpstreamHeaders> = {
     Origin: 'https://krussdomi.com',
   },
   // `bee` HLS (Vidstream-1) behind megaplay.
+  // Subtitle (VTT) CDNs: each answers 403 unless the matching Referer/Origin is sent.
+  '.frostheron.top': {
+    Referer: 'https://strm.cx/',
+    Origin: 'https://strm.cx',
+  },
+  '.velvethollowmeadow.top': {
+    Referer: 'https://strm.cx/',
+    Origin: 'https://strm.cx',
+  },
+  '.sailorbitglade.top': {
+    Referer: 'https://strm.cx/',
+    Origin: 'https://strm.cx',
+  },
+  '.brightlight40.top': {
+    Referer: 'https://strm.cx/',
+    Origin: 'https://strm.cx',
+  },
+  '.mysubsplay.com': {
+    Referer: 'https://megaplay.buzz/',
+    Origin: 'https://megaplay.buzz',
+  },
   '.anix.re': { Referer: 'https://megaplay.buzz/' },
   '.hianimetv.ch': { Referer: 'https://megaplay.buzz/' },
   '.playmudos.com': {

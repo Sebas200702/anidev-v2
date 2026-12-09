@@ -70,6 +70,30 @@ describe('getUpstreamHeaders (allow-list)', () => {
     }
   })
 
+  it('maps the subtitle CDN hosts with the referer each one requires', () => {
+    for (const host of [
+      'lime.frostheron.top',
+      'frostwrenorbit.velvethollowmeadow.top',
+      'sailsearaven.sailorbitglade.top',
+      'lunar.brightlight40.top',
+    ]) {
+      expect(getUpstreamHeaders(host)).toEqual({
+        Referer: 'https://strm.cx/',
+        Origin: 'https://strm.cx',
+      })
+    }
+    for (const host of ['mjmff.mysubsplay.com', 'ow13u.mysubsplay.com']) {
+      expect(getUpstreamHeaders(host)).toEqual({
+        Referer: 'https://megaplay.buzz/',
+        Origin: 'https://megaplay.buzz',
+      })
+    }
+    expect(getUpstreamHeaders('krussdomi.com')).toEqual({
+      Referer: 'https://krussdomi.com/',
+      Origin: 'https://krussdomi.com',
+    })
+  })
+
   it('rejects lookalikes and bare roots of the newly allowed CDN domains', () => {
     for (const host of [
       'advancedairesearchlab.xyz',
@@ -77,6 +101,9 @@ describe('getUpstreamHeaders (allow-list)', () => {
       'anix.re.evil.test',
       'hianimetv.ch',
       'xhianimetv.ch',
+      'frostheron.top',
+      'evilmysubsplay.com',
+      'brightlight40.top.evil.test',
     ]) {
       expect(isUpstreamHostAllowed(host)).toBe(false)
     }
