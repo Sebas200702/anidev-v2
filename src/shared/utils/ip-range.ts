@@ -9,35 +9,37 @@
  */
 import { isIP } from 'node:net'
 
-/** Reserved IPv4 blocks, as `[network, prefix length]`. */
-const RESERVED_IPV4_CIDRS: ReadonlyArray<readonly [string, number]> = [
-  ['0.0.0.0', 8], // "this" network
-  ['10.0.0.0', 8],
-  ['100.64.0.0', 10], // CGNAT
-  ['127.0.0.0', 8],
-  ['169.254.0.0', 16], // link-local + cloud metadata
-  ['172.16.0.0', 12],
-  ['192.0.0.0', 24], // IETF protocol assignments
-  ['192.0.2.0', 24], // TEST-NET-1
-  ['192.168.0.0', 16],
-  ['198.18.0.0', 15], // benchmarking
-  ['198.51.100.0', 24], // TEST-NET-2
-  ['203.0.113.0', 24], // TEST-NET-3
-  ['224.0.0.0', 3], // multicast + reserved + broadcast
+/** Reserved IPv4 blocks, as `[first octet, 2nd, 3rd, 4th, prefix length]`. */
+const RESERVED_IPV4_BLOCKS: ReadonlyArray<readonly number[]> = [
+  [0, 0, 0, 0, 8], // "this" network
+  [10, 0, 0, 0, 8],
+  [100, 64, 0, 0, 10], // CGNAT
+  [127, 0, 0, 0, 8],
+  [169, 254, 0, 0, 16], // link-local + cloud metadata
+  [172, 16, 0, 0, 12],
+  [192, 0, 0, 0, 24], // IETF protocol assignments
+  [192, 0, 2, 0, 24], // TEST-NET-1
+  [192, 168, 0, 0, 16],
+  [198, 18, 0, 0, 15], // benchmarking
+  [198, 51, 100, 0, 24], // TEST-NET-2
+  [203, 0, 113, 0, 24], // TEST-NET-3
+  [224, 0, 0, 0, 3], // multicast + reserved + broadcast
 ]
+
+const octetsToInt = ([a, b, c, d]: readonly number[]): number =>
+  ((a << 24) | (b << 16) | (c << 8) | d) >>> 0
 
 const ipv4ToInt = (ip: string): number | null => {
   const parts = ip.split('.').map(Number)
   if (parts.length !== 4 || parts.some((part) => Number.isNaN(part))) {
     return null
   }
-  const [a, b, c, d] = parts
-  return ((a << 24) | (b << 16) | (c << 8) | d) >>> 0
+  return octetsToInt(parts)
 }
 
-const RESERVED_IPV4_RANGES = RESERVED_IPV4_CIDRS.map(([network, prefix]) => {
-  const mask = (0xffffffff << (32 - prefix)) >>> 0
-  return { mask, network: ((ipv4ToInt(network) as number) & mask) >>> 0 }
+const RESERVED_IPV4_RANGES = RESERVED_IPV4_BLOCKS.map((block) => {
+  const mask = (0xffffffff << (32 - block[4])) >>> 0
+  return { mask, network: (octetsToInt(block) & mask) >>> 0 }
 })
 
 const isPrivateIPv4 = (ip: string): boolean => {
