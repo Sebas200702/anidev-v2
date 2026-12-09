@@ -3,6 +3,16 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.26.0](https://github.com/Sebas200702/anidev-v2/compare/v0.25.1...v0.26.0) (2026-12-09)
+
+### Features
+
+- **anime:** sync skip opening/ending with AniSkip using the real video length ([#198](https://github.com/Sebas200702/anidev-v2/issues/198)) ([862e069](https://github.com/Sebas200702/anidev-v2/commit/862e069799a8addd7eab0a70e2033b47016d9c44))
+
+### Continuous Integration
+
+- **deploy:** trigger a Dokploy deploy after the image is pushed ([#197](https://github.com/Sebas200702/anidev-v2/issues/197)) ([2813b1f](https://github.com/Sebas200702/anidev-v2/commit/2813b1f9eb3302f5b8d0777a0b47f1441dfea73b))
+
 ## [0.25.1](https://github.com/Sebas200702/anidev-v2/compare/v0.25.0...v0.25.1) (2026-12-09)
 
 ### Bug Fixes
