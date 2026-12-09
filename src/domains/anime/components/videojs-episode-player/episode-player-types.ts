@@ -4,6 +4,7 @@
  * @module anime/components/videojs-episode-player/types
  */
 import type { ReactNode } from 'react'
+import type { ChaptersLoader } from './use-episode-chapters-src'
 import type { EpisodePlayerProps as EpisodeSourcesProps } from '../episode-player/types'
 
 /** One WebVTT subtitle track offered to the viewer. */
@@ -26,8 +27,11 @@ export interface EpisodePlayerProps {
   title: string
   /** Subtitle tracks, WebVTT only. */
   subtitles?: readonly EpisodePlayerSubtitle[]
-  /** WebVTT chapters file (cold open, opening, part A, ...). */
-  chaptersSrc?: string
+  /**
+   * Loads skip segments (opening, ending, ...) for the real video duration;
+   * they become the chapters track and drive the skip button.
+   */
+  loadChapters?: ChaptersLoader
   /** WebVTT storyboard used for scrub thumbnails. */
   thumbnailsSrc?: string
   /** Chapter titles that get a "skip" button while they play. */

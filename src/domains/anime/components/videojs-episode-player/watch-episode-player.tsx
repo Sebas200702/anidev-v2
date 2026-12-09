@@ -8,7 +8,7 @@
  * episode header data. Changing audio or source remounts the player on the
  * new URL.
  */
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import {
   resolveInitialAudio,
   sortSourcesByPriority,
@@ -16,12 +16,10 @@ import {
 import type { AudioTrackGroup } from '../episode-player/types'
 import { EpisodePlayer } from './episode-player'
 import type { WatchEpisodePlayerProps } from './episode-player-types'
+import { fetchSkipSegments } from './skip-times-client'
 import { SourcePicker } from './source-picker'
 import { toPlayerSubtitles } from './subtitle-languages'
 import { WatchProgressSync } from './watch-progress-sync'
-
-/** Placeholder chapter layout until AniSkip timestamps come from the API. */
-const PLACEHOLDER_CHAPTERS_SRC = '/episode/placeholder-chapters.vtt'
 
 const navButton =
   'flex h-11 items-center rounded-[2px] border-2 px-4 font-label text-xs uppercase tracking-[0.18em] transition-colors'
@@ -45,6 +43,12 @@ export const WatchEpisodePlayer = ({
   )
   const [sourceId, setSourceId] = useState<number | null>(null)
 
+  const loadChapters = useCallback(
+    (durationSeconds: number, signal: AbortSignal) =>
+      fetchSkipSegments(malId, episodeNumber, durationSeconds, signal),
+    [malId, episodeNumber]
+  )
+
   const available = audio ? sortSourcesByPriority(sources[audio]) : []
   const source =
     available.find((candidate) => candidate.id === sourceId) ?? available[0]
@@ -65,7 +69,7 @@ export const WatchEpisodePlayer = ({
               ? toPlayerSubtitles(subtitles)
               : []
           }
-          chaptersSrc={PLACEHOLDER_CHAPTERS_SRC}
+          loadChapters={loadChapters}
           nextEpisodeHref={nextEpisodeHref}
         >
           <WatchProgressSync

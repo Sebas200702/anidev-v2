@@ -70,3 +70,4 @@ export {
   animeMusicListResponseSchema,
   animeMusicItemResponseSchema,
 } from './anime-music-schema'
+export * from './skip-times-schema'
