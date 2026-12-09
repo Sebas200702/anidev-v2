@@ -21,8 +21,10 @@ export interface EpisodePlayerSubtitle {
 
 /** Props accepted by {@link EpisodePlayer}. */
 export interface EpisodePlayerProps {
-  /** HLS manifest URL. */
+  /** Media source URL (HLS manifest or direct video file). */
   src: string
+  /** Stream format (e.g. `'hls'`, `'mp4'`). Defaults to `'hls'`. */
+  format?: string
   /** Episode title, used as the player's accessible label. */
   title: string
   /** Subtitle tracks, WebVTT only. */
