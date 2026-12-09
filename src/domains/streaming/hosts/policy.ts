@@ -1,16 +1,22 @@
 /**
- * Per-host referer/origin map and allow-list — the streaming SSRF guard.
+ * Upstream host policy — the streaming SSRF guard.
  *
  * @module domains/streaming/hosts/policy
  * @remarks
- * The map in `constants.ts` is the allow-list: a host without an entry is
- * rejected with the typed `400 STREAM_HOST_NOT_ALLOWED` BEFORE any network
- * call, so a tampered sealed blob can never point the proxy at an internal
- * address or an unrelated site (`miruro.tv` itself is deliberately absent).
- * The `episode_source.headers` jsonb merges ON TOP of the per-host defaults,
- * constrained to {@linkcode SAFE_ROW_HEADER_NAMES} so a poisoned row cannot
- * inject auth or hop-by-hop headers. Headers are consumed server-side only —
- * they are never serialized to the client.
+ * Provider CDNs rotate their hostnames constantly, so hosts are NOT allow-listed
+ * by name. A host is accepted when it is a syntactically public DNS name (no
+ * IP literal, `localhost`, single-label or internal suffix, and never
+ * `miruro.tv` itself); the network-level guard then runs on every hop in
+ * `fetchFollowingSafeRedirects` (`assertSafeExternalUrlResolved`: literal + DNS
+ * resolution against private, loopback and link-local ranges). URLs are signed
+ * and bound to a stored source, so a client cannot choose a host.
+ *
+ * The map in `constants.ts` is only a set of TUNED referer/origin defaults for
+ * hosts measured so far; an unknown host starts with the row headers and the
+ * fetch layer learns what it needs. The `episode_source.headers` jsonb merges
+ * ON TOP of the defaults, constrained to {@linkcode SAFE_ROW_HEADER_NAMES} so a
+ * poisoned row cannot inject auth or hop-by-hop headers. Headers are consumed
+ * server-side only — they are never serialized to the client.
  */
 import {
   SAFE_ROW_HEADER_NAMES,
@@ -20,14 +26,30 @@ import {
 import { streamHostNotAllowed } from '../errors'
 import type { UpstreamHeaders } from '../types/streaming-types'
 
-/** Lowercases and strips the port so `s1.keeply.top:443` matches the map. */
+/**
+ * Lowercases and strips the port and one trailing root dot, so
+ * `s1.keeply.top:443` matches the map and `localhost.` is judged as `localhost`.
+ */
 const canonicalHost = (host: string): string =>
-  host.trim().toLowerCase().replace(/:\d+$/, '')
+  host.trim().toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '')
 
 /** Rejects bare IPv4/IPv6 literals, localhost, and miruro.tv. */
 const IPV4_PATTERN = /^\d{1,3}(?:\.\d{1,3}){3}$/
 const SUBDOMAIN_LABEL_PATTERN =
   /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$/
+
+const INTERNAL_SUFFIXES = [
+  '.local',
+  '.localhost',
+  '.internal',
+  '.lan',
+  '.home.arpa',
+  '.test',
+  '.invalid',
+  '.onion',
+] as const
+
+const MAX_HOSTNAME_LENGTH = 253
 
 const isExplicitlyBlockedHost = (host: string): boolean => {
   if (!host || host === 'localhost' || host === 'miruro.tv') return true
@@ -38,8 +60,25 @@ const isExplicitlyBlockedHost = (host: string): boolean => {
 }
 
 /**
- * Returns the per-host default headers, or `undefined` when the host is not
- * allowed (allow-list miss).
+ * Whether `host` is a syntactically public DNS name the proxy may contact.
+ *
+ * @remarks Syntax only: resolution against private ranges happens per hop in
+ * the fetch layer, so this never trusts a name that merely looks public.
+ */
+export const isSafePublicHostname = (host: string): boolean => {
+  const normalized = canonicalHost(host)
+  if (isExplicitlyBlockedHost(normalized)) return false
+  if (normalized.length > MAX_HOSTNAME_LENGTH) return false
+  if (!normalized.includes('.')) return false
+  if (INTERNAL_SUFFIXES.some((suffix) => normalized.endsWith(suffix))) {
+    return false
+  }
+  return SUBDOMAIN_LABEL_PATTERN.test(normalized)
+}
+
+/**
+ * Returns the TUNED per-host default headers, or `undefined` when the host has
+ * no measured entry (it may still be allowed: see {@linkcode isUpstreamHostAllowed}).
  *
  * @param host - Hostname (with optional port) from an upstream URL
  */
@@ -68,24 +107,26 @@ export const getUpstreamHeaders = (
 }
 
 /**
- * Returns `true` when the upstream host passes the SSRF allow-list.
+ * Returns `true` when the upstream host may be contacted (public DNS name).
  *
  * @param host - Hostname (with optional port) from an upstream URL
  */
 export const isUpstreamHostAllowed = (host: string): boolean =>
-  getUpstreamHeaders(host) !== undefined
+  isSafePublicHostname(host)
 
 /**
- * Guards an upstream host against the allow-list.
+ * Guards an upstream host and returns its base headers.
  *
  * @param host - Hostname (with optional port) from an upstream URL
- * @returns The per-host default headers to send upstream
- * @throws {DomainError} `STREAM_HOST_NOT_ALLOWED` before any network call
+ * @returns The tuned default headers, or `{}` for an unmeasured public host
+ * @throws {DomainError} `STREAM_HOST_NOT_ALLOWED` before any network call when
+ * the host is an IP literal, `localhost`, an internal name or `miruro.tv`
  */
 export const assertUpstreamHostAllowed = (host: string): UpstreamHeaders => {
-  const headers = getUpstreamHeaders(host)
-  if (!headers) throw streamHostNotAllowed({ host: canonicalHost(host) })
-  return headers
+  if (!isSafePublicHostname(host)) {
+    throw streamHostNotAllowed({ host: canonicalHost(host) })
+  }
+  return getUpstreamHeaders(host) ?? {}
 }
 
 /**

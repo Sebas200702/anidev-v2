@@ -9,20 +9,43 @@
  */
 import { isIP } from 'node:net'
 
-const isPrivateIPv4 = (ip: string): boolean => {
+/** Reserved IPv4 blocks, as `[network, prefix length]`. */
+const RESERVED_IPV4_CIDRS: ReadonlyArray<readonly [string, number]> = [
+  ['0.0.0.0', 8], // "this" network
+  ['10.0.0.0', 8],
+  ['100.64.0.0', 10], // CGNAT
+  ['127.0.0.0', 8],
+  ['169.254.0.0', 16], // link-local + cloud metadata
+  ['172.16.0.0', 12],
+  ['192.0.0.0', 24], // IETF protocol assignments
+  ['192.0.2.0', 24], // TEST-NET-1
+  ['192.168.0.0', 16],
+  ['198.18.0.0', 15], // benchmarking
+  ['198.51.100.0', 24], // TEST-NET-2
+  ['203.0.113.0', 24], // TEST-NET-3
+  ['224.0.0.0', 3], // multicast + reserved + broadcast
+]
+
+const ipv4ToInt = (ip: string): number | null => {
   const parts = ip.split('.').map(Number)
-  if (parts.length !== 4 || parts.some((part) => Number.isNaN(part)))
-    return true
+  if (parts.length !== 4 || parts.some((part) => Number.isNaN(part))) {
+    return null
+  }
+  const [a, b, c, d] = parts
+  return ((a << 24) | (b << 16) | (c << 8) | d) >>> 0
+}
 
-  const [a, b] = parts
+const RESERVED_IPV4_RANGES = RESERVED_IPV4_CIDRS.map(([network, prefix]) => {
+  const mask = (0xffffffff << (32 - prefix)) >>> 0
+  return { mask, network: ((ipv4ToInt(network) as number) & mask) >>> 0 }
+})
 
-  if (a === 0 || a === 10 || a === 127) return true
-  if (a === 169 && b === 254) return true
-  if (a === 172 && b >= 16 && b <= 31) return true
-  if (a === 192 && b === 168) return true
-  if (a === 100 && b >= 64 && b <= 127) return true
-  if (a >= 224) return true
-  return false
+const isPrivateIPv4 = (ip: string): boolean => {
+  const value = ipv4ToInt(ip)
+  if (value === null) return true
+  return RESERVED_IPV4_RANGES.some(
+    ({ mask, network }) => (value & mask) >>> 0 === network
+  )
 }
 
 const parseGroups = (part: string): number[] | null => {
@@ -57,28 +80,44 @@ const toGroups = (ip: string): number[] | null => {
 const embeddedIPv4 = (high: number, low: number): string =>
   `${high >> 8}.${high & 255}.${low >> 8}.${low & 255}`
 
+const allZero = (groups: number[], count: number): boolean =>
+  groups.slice(0, count).every((group) => group === 0)
+
+/** The IPv4 address an IPv6 literal embeds (mapped, SIIT or 6to4), if any. */
+const embeddedIPv4Of = (g: number[]): string | null => {
+  // ::ffff:0:0/96 — IPv4-mapped
+  if (allZero(g, 5) && g[5] === 0xffff) return embeddedIPv4(g[6], g[7])
+  // ::ffff:0:a.b.c.d — IPv4-translated (SIIT)
+  if (allZero(g, 4) && g[4] === 0xffff && g[5] === 0) {
+    return embeddedIPv4(g[6], g[7])
+  }
+  // 2002::/16 — 6to4 carries an IPv4 address
+  if (g[0] === 0x2002) return embeddedIPv4(g[1], g[2])
+  return null
+}
+
+/** IPv6 ranges that are private or reserved on their own. */
+const RESERVED_IPV6_RULES: ReadonlyArray<(g: number[]) => boolean> = [
+  // ::, ::1 and the deprecated IPv4-compatible ::/96
+  (g) => allZero(g, 6),
+  // 64:ff9b::/96 — NAT64 can reach internal IPv4 hosts
+  (g) => g[0] === 0x64 && g[1] === 0xff9b && allZero(g.slice(2), 3),
+  // 64:ff9b:1::/48 — local-use NAT64
+  (g) => g[0] === 0x64 && g[1] === 0xff9b && g[2] === 1,
+  // 2001::/32 Teredo and 2001:db8::/32 documentation
+  (g) => g[0] === 0x2001 && (g[1] === 0 || g[1] === 0xdb8),
+  (g) => (g[0] & 0xffc0) === 0xfe80, // fe80::/10 link-local
+  (g) => (g[0] & 0xffc0) === 0xfec0, // fec0::/10 deprecated site-local
+  (g) => (g[0] & 0xfe00) === 0xfc00, // fc00::/7 unique local
+  (g) => (g[0] & 0xff00) === 0xff00, // ff00::/8 multicast
+]
+
 const isPrivateIPv6 = (ip: string): boolean => {
   const groups = toGroups(ip.toLowerCase())
   if (!groups) return true
-  const [g0, g1, g2, g3, g4, g5, g6, g7] = groups
-
-  const leadingZeros = g0 === 0 && g1 === 0 && g2 === 0 && g3 === 0 && g4 === 0
-  // ::, ::1 and the deprecated IPv4-compatible ::/96
-  if (leadingZeros && g5 === 0) return true
-  // ::ffff:0:0/96 — IPv4-mapped
-  if (leadingZeros && g5 === 0xffff) {
-    return isPrivateIPv4(embeddedIPv4(g6, g7))
-  }
-  // 64:ff9b::/96 — NAT64 can reach internal IPv4 hosts
-  if (g0 === 0x64 && g1 === 0xff9b && g2 === 0 && g3 === 0 && g4 === 0) {
-    return true
-  }
-  // 2002::/16 — 6to4 carries an IPv4 address
-  if (g0 === 0x2002) return isPrivateIPv4(embeddedIPv4(g1, g2))
-  if ((g0 & 0xffc0) === 0xfe80) return true // fe80::/10 link-local
-  if ((g0 & 0xfe00) === 0xfc00) return true // fc00::/7 unique local
-  if ((g0 & 0xff00) === 0xff00) return true // ff00::/8 multicast
-  return false
+  const embedded = embeddedIPv4Of(groups)
+  if (embedded !== null) return isPrivateIPv4(embedded)
+  return RESERVED_IPV6_RULES.some((rule) => rule(groups))
 }
 
 /**
