@@ -65,6 +65,13 @@ export const buildAnimeTabPartialHref = ({
 }: AnimeTabTarget & { tab: AnimeDetailTab }): string =>
   `${ANIME_TAB_PARTIAL_PREFIX}/${malId}/${encodeURIComponent(slug)}/${tab}`
 
+/** Linear-time trailing-slash strip (a `/\/+$/` regex backtracks). */
+const trimTrailingSlashes = (pathname: string) => {
+  let end = pathname.length
+  while (end > 0 && pathname[end - 1] === '/') end--
+  return pathname.slice(0, end)
+}
+
 /**
  * Which tab of `target` a pathname points at.
  *
@@ -77,7 +84,7 @@ export const matchAnimeTabHref = (
   target: AnimeTabTarget
 ): AnimeDetailTab | undefined => {
   const base = buildAnimeBasePath(target)
-  const path = pathname.replace(/\/+$/, '')
+  const path = trimTrailingSlashes(pathname)
   if (path === base) return DEFAULT_ANIME_DETAIL_TAB
   if (!path.startsWith(`${base}/`)) return undefined
   const tab = parseAnimeDetailTab(path.slice(base.length + 1))

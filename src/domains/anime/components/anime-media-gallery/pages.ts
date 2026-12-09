@@ -52,7 +52,9 @@ export const assignPages = (
   pageSize: number
 ): number[] => {
   const pages: number[] = []
-  for (let page = 1, start = 0; start < shapes.length; page += 1) {
+  let start = 0
+  let page = 1
+  while (start < shapes.length) {
     const end = foldShortTail(
       findPageEnd(shapes, start, pageSize),
       shapes.length,
@@ -60,6 +62,7 @@ export const assignPages = (
     )
     pages.push(...Array.from({ length: end - start }, () => page))
     start = end
+    page += 1
   }
   return pages
 }

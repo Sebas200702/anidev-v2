@@ -16,13 +16,12 @@ vi.mock('@config/env', () => ({
 
 const { select } = vi.hoisted(() => ({ select: vi.fn() }))
 vi.mock('@db/client', () => ({ db: { select } }))
-vi.mock('drizzle-orm', async (orig) => ({
-  ...(await orig<typeof import('drizzle-orm')>()),
-  eq: (column: { name: string }, value: unknown) => ({
-    eq: [column.name, value],
-  }),
-  asc: (column: { name: string }) => ({ asc: column.name }),
-}))
+vi.mock('drizzle-orm', async (orig) =>
+  (await import('@shared/__tests__/helpers/drizzle-mock')).withColumnOperators(
+    await orig<typeof import('drizzle-orm')>(),
+    ['eq', 'asc']
+  )
+)
 
 const { mangaTitlesRepository } = await import(
   '@manga/repositories/manga-titles'

@@ -34,12 +34,12 @@ export const fetchFirstAvailable = async (
   candidates: MediaAsset[],
   fetchBuffer: (src: string) => Promise<Buffer>
 ): Promise<{ asset: MediaAsset; buffer: Buffer } | undefined> => {
-  for (const asset of candidates) {
-    try {
-      return { asset, buffer: await fetchBuffer(asset.src) }
-    } catch (error) {
-      if (!isMissingUpstreamMedia(error)) throw error
-    }
+  const [asset, ...rest] = candidates
+  if (!asset) return undefined
+  try {
+    return { asset, buffer: await fetchBuffer(asset.src) }
+  } catch (error) {
+    if (!isMissingUpstreamMedia(error)) throw error
+    return fetchFirstAvailable(rest, fetchBuffer)
   }
-  return undefined
 }

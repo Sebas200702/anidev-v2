@@ -20,10 +20,10 @@ type ArtistRow = Pick<MusicArtistDB, 'name' | 'malId'> & { musicId: number }
 const toNameKey = (name: string) =>
   name
     .toLowerCase()
-    .replace(/ou/g, 'o')
+    .replaceAll('ou', 'o')
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean)
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .join(' ')
 
 /** Unlinked credits that only repeat a linked artist under another spelling. */

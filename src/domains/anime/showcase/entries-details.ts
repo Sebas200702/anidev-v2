@@ -20,7 +20,7 @@ import {
   animeRelatedFixture,
   animeStaffFixture,
 } from '@anime/fixtures'
-import { ANIME_STATUSES } from '@anime/constants'
+import { animeScoreControl, animeStatusControl } from './controls'
 import { ANIME_DETAIL_TABS } from '@anime/utils/anime-detail-tab'
 import type { ShowcaseEntry } from '@components/showcase'
 import { detailMediaEntries } from './entries-detail-media'
@@ -51,7 +51,7 @@ export const animeDetailEntries: readonly ShowcaseEntry[] = [
     controls: [
       { name: 'tab', label: 'Tab', kind: 'select', options: ANIME_DETAIL_TABS },
       { name: 'details.title', label: 'Title', kind: 'text' },
-      { name: 'full.score', label: 'Score', kind: 'number' },
+      animeScoreControl('full.score'),
       { name: 'full.synopsis', label: 'Synopsis', kind: 'text' },
       {
         name: 'characters',
@@ -97,13 +97,8 @@ export const animeDetailEntries: readonly ShowcaseEntry[] = [
       { name: 'details.title', label: 'Title', kind: 'text' },
       { name: 'full.type', label: 'Type', kind: 'text' },
       { name: 'full.season', label: 'Season', kind: 'text' },
-      {
-        name: 'full.status',
-        label: 'Status',
-        kind: 'select',
-        options: ANIME_STATUSES,
-      },
-      { name: 'full.score', label: 'Score', kind: 'number' },
+      animeStatusControl('full.status'),
+      animeScoreControl('full.score'),
       { name: 'full.rank', label: 'Rank', kind: 'number' },
       { name: 'details.bannerImageUrl', label: 'Banner URL', kind: 'text' },
     ],

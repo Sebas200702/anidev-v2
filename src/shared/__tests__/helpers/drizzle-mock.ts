@@ -64,3 +64,32 @@ export const chainRecording = <T>(value: T) => {
   })
   return { chain: chain as never, calls }
 }
+
+/** Column-level operator stubs that expose their arguments as plain data. */
+const columnOperatorStubs = {
+  eq: (column: { name: string }, value: unknown) => ({
+    eq: [column.name, value],
+  }),
+  asc: (column: { name: string }) => ({ asc: column.name }),
+  inArray: (column: { name: string }, values: unknown[]) => ({
+    inArray: [column.name, values],
+  }),
+}
+
+/**
+ * Builds a `drizzle-orm` mock module: the real exports with the named
+ * operators swapped for data-returning stubs, so `where`/`orderBy` arguments
+ * are assertable. Use inside `vi.mock('drizzle-orm', ...)`.
+ *
+ * @param actual - The real `drizzle-orm` module
+ * @param operators - Operators to stub
+ */
+export const withColumnOperators = <T extends object>(
+  actual: T,
+  operators: (keyof typeof columnOperatorStubs)[]
+) => ({
+  ...actual,
+  ...Object.fromEntries(
+    operators.map((name) => [name, columnOperatorStubs[name]])
+  ),
+})

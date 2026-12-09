@@ -102,15 +102,15 @@ describe('matchAnimeTabHref', () => {
   })
 
   it('ignores other anime, unknown tabs and unrelated paths', () => {
-    expect(matchAnimeTabHref('/anime/2/cowboy-bebop/staff', anime)).toBe(
-      undefined
-    )
-    expect(matchAnimeTabHref('/anime/1/cowboy-bebop/bogus', anime)).toBe(
-      undefined
-    )
-    expect(matchAnimeTabHref('/anime/1/cowboy-bebop/overview', anime)).toBe(
-      undefined
-    )
+    expect(
+      matchAnimeTabHref('/anime/2/cowboy-bebop/staff', anime)
+    ).toBeUndefined()
+    expect(
+      matchAnimeTabHref('/anime/1/cowboy-bebop/bogus', anime)
+    ).toBeUndefined()
+    expect(
+      matchAnimeTabHref('/anime/1/cowboy-bebop/overview', anime)
+    ).toBeUndefined()
     expect(matchAnimeTabHref('/search', anime)).toBeUndefined()
   })
 })

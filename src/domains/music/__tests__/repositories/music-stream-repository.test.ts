@@ -10,20 +10,18 @@ import {
   throwOnQuery,
 } from '@shared/__tests__/helpers/drizzle-mock'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
-}))
+vi.mock('drizzle-orm', async (orig) =>
+  (await import('@shared/__tests__/helpers/drizzle-mock')).withColumnOperators(
+    await orig<typeof import('drizzle-orm')>(),
+    ['eq', 'inArray']
+  )
+)
 
 const { select } = vi.hoisted(() => ({ select: vi.fn() }))
 vi.mock('@db/client', () => ({ db: { select } }))
-vi.mock('drizzle-orm', async (orig) => ({
-  ...(await orig<typeof import('drizzle-orm')>()),
-  eq: (column: { name: string }, value: unknown) => ({
-    eq: [column.name, value],
-  }),
-  inArray: (column: { name: string }, values: unknown[]) => ({
-    inArray: [column.name, values],
-  }),
+
+vi.mock('@config/env', () => ({
+  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
 
 const { musicStreamRepository } = await import(

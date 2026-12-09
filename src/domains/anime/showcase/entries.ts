@@ -15,7 +15,7 @@ import AnimeCard from '@anime/components/anime-card/anime-card.astro'
 import AnimeCarousel from '@anime/components/anime-carousel/anime-carousel.astro'
 import CarouselItem from '@anime/components/anime-carousel/carousel-item/carousel-item.astro'
 import { animeCardFixture, carouselItemFixture } from '@anime/fixtures'
-import { ANIME_STATUSES } from '@anime/constants'
+import { animeScoreControl, animeStatusControl } from './controls'
 import type { ShowcaseEntry } from '@components/showcase'
 import { animeDetailEntries } from './entries-details'
 import { loadCard, loadCarousel } from './loaders'
@@ -33,13 +33,8 @@ export const animeShowcaseEntries: readonly ShowcaseEntry[] = [
     load: loadCard,
     controls: [
       { name: 'anime.title', label: 'Title', kind: 'text' },
-      {
-        name: 'anime.status',
-        label: 'Status',
-        kind: 'select',
-        options: ANIME_STATUSES,
-      },
-      { name: 'anime.score', label: 'Score', kind: 'number' },
+      animeStatusControl('anime.status'),
+      animeScoreControl('anime.score'),
       { name: 'anime.year', label: 'Year', kind: 'number' },
       { name: 'anime.type', label: 'Type', kind: 'text' },
       { name: 'anime.imageUrl', label: 'Poster URL', kind: 'text' },
@@ -70,7 +65,7 @@ export const animeShowcaseEntries: readonly ShowcaseEntry[] = [
     controls: [
       { name: 'item.title', label: 'Title', kind: 'text' },
       { name: 'item.description', label: 'Synopsis', kind: 'text' },
-      { name: 'item.score', label: 'Score', kind: 'number' },
+      animeScoreControl('item.score'),
       { name: 'item.year', label: 'Year', kind: 'number' },
       { name: 'item.season', label: 'Season', kind: 'text' },
       {
