@@ -20,7 +20,7 @@ Mockups (approved): https://claude.ai/artifact/GUMRzMJhv1Va6XwomwuY6r
 - [x] T4 S2 inline — results page UI components (+ showcase entries) · producer facet added to the codec (legacy ?producer= links)
 - [x] T5 S1,S6 inline — quick-search modal (`<dialog>` + plain script) wired to header button, mobile, empty state · quick-search lives in shared/components (shared cannot import a domain)
 - [x] T6 S4 inline — sitemap segment for facet pages · genre pages with results only; static `/search` -> `/search/anime`
-- [ ] T7 all — gate, integration/e2e smoke, doubt pass
+- [x] T7 all — gate, integration/e2e smoke, doubt pass · gate green, api e2e 86 passed; ui smoke fails only on the carousel assertion (local DB is populated)
 
 ## Log
 

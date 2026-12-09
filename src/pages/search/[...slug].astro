@@ -107,7 +107,9 @@ try {
 // the user's history. Both are best-effort and never fail the page.
 const searchPath = buildSearchPath({ ...state, page: 1 })
 let runs = 0
-if (state.q && !infraError) {
+// Only searches with results are counted: a no-result query can never be
+// indexed, and skipping it bounds the table against junk-query spam.
+if (state.q && !infraError && total > 0) {
   runs =
     state.page === 1
       ? await searchQueryStatsService.record(searchPath)
