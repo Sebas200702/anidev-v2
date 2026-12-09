@@ -4,9 +4,9 @@
  * @module domains/anime/repositories/anime-title-match/util
  */
 import { anime, animeTitleSynonym } from '@db/schemas/anime'
-import { ADULT_RATINGS } from '@anime/constants'
+import { safeAnimeFloor } from '@anime/repositories/parental-floor'
 import { containsLike } from '@shared/utils/string'
-import { inArray, sql, type SQL } from 'drizzle-orm'
+import { sql, type SQL } from 'drizzle-orm'
 
 /**
  * Substring match of `query` against the canonical, English and Japanese
@@ -35,9 +35,8 @@ export const animeTitleMatch = (query: string): SQL => {
   )`
 }
 
-/** Fail-closed parental floor: unknown (null) or non-adult rating. */
-export const safeRating = (): SQL =>
-  sql`(${anime.rating} IS NULL OR NOT ${inArray(anime.rating, [...ADULT_RATINGS])})`
+/** Fail-closed parental floor of the `anime` table in scope (see {@link safeAnimeFloor}). */
+export const safeRating = (): SQL => safeAnimeFloor(anime.malId, anime.rating)
 
 /**
  * Subquery of the ids of non-adult anime whose title, English or Japanese

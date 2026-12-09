@@ -68,10 +68,14 @@ export const animeRepository = {
    *
    * @remarks
    * Does not preserve input order; callers should index by `malId` if needed.
+   * Applies the `safe` parental floor (adult rating or genre rows are omitted).
    */
   async getManyAnimeByMalIds(malIds: number[]): Promise<AnimeDB[]> {
     try {
-      return await db.select().from(anime).where(inArray(anime.malId, malIds))
+      return await db
+        .select()
+        .from(anime)
+        .where(and(inArray(anime.malId, malIds), safeRating()))
     } catch (error) {
       throw dbError('[GET_MANY_ANIME_BY_MAL_IDS]', { malIds }, error)
     }

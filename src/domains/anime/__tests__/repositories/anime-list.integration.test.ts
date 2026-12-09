@@ -13,6 +13,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import type { Pool as PgPool } from 'pg'
 
 const PROBE_ID = 999_005_101
+const GENRE_PROBE_ID = 999_005_102
 const PROBE_TERM = 'Zqxw Unique Synonym'
 
 const enabled = !!process.env.RUN_DB_TESTS
@@ -141,5 +142,42 @@ describe.skipIf(!enabled)('animeListRepository (integration)', () => {
     })
 
     expect(rows.every((r) => r.rating !== 'Rx - Hentai')).toBe(true)
+  })
+
+  it('safe hides a Hentai-genre row with a non-adult rating; full keeps it', async () => {
+    const { Pool } = await import('pg')
+    const pool: PgPool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+    })
+    try {
+      await pool.query(
+        `INSERT INTO anime (mal_id, title, type, status, rating)
+         VALUES ($1,'Genre Floor Probe','OVA','Finished Airing','R - 17+ (violence & profanity)')
+         ON CONFLICT (mal_id) DO NOTHING`,
+        [GENRE_PROBE_ID]
+      )
+      await pool.query(
+        `INSERT INTO genre (mal_id, name) VALUES (12, 'Hentai')
+         ON CONFLICT (mal_id) DO NOTHING`
+      )
+      await pool.query(
+        `INSERT INTO anime_genre (anime_id, genre_id) VALUES ($1, 12)
+         ON CONFLICT DO NOTHING`,
+        [GENRE_PROBE_ID]
+      )
+      const base = { page: 1, limit: 10, query: 'Genre Floor Probe' } as const
+
+      const safe = await getAnimeList({ ...base, parentalVariant: 'safe' })
+      const full = await getAnimeList({ ...base, parentalVariant: 'full' })
+
+      expect(safe.some((r) => r.malId === GENRE_PROBE_ID)).toBe(false)
+      expect(full.some((r) => r.malId === GENRE_PROBE_ID)).toBe(true)
+    } finally {
+      await pool.query(`DELETE FROM anime_genre WHERE anime_id = $1`, [
+        GENRE_PROBE_ID,
+      ])
+      await pool.query(`DELETE FROM anime WHERE mal_id = $1`, [GENRE_PROBE_ID])
+      await pool.end()
+    }
   })
 })

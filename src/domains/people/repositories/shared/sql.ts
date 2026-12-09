@@ -4,10 +4,8 @@
  * @module domains/people/repositories/shared/sql
  * @remarks Every value is a bound parameter; nothing is interpolated.
  */
-import {
-  ADULT_RATINGS,
-  PROVISIONAL_CHARACTER_NAME_PREFIX,
-} from '@anime/constants'
+import { PROVISIONAL_CHARACTER_NAME_PREFIX } from '@anime/constants'
+import { safeAnimeFloor } from '@anime/repositories/parental-floor'
 import { ADULT_MANGA_GENRES } from '@manga/constants'
 import { sql, type SQL } from 'drizzle-orm'
 
@@ -21,15 +19,14 @@ const boundList = (values: readonly string[]): SQL =>
     sql.raw(', ')
   )
 
-const adultRatings = boundList(ADULT_RATINGS)
 const adultGenres = boundList(ADULT_MANGA_GENRES)
 
 /** Table alias for raw SQL (`a`, `m`, …); a fixed identifier, never input. */
 export const alias = (name: string): SQL => sql.raw(name)
 
-/** `safe` floor for an anime alias: unknown or non-adult rating. */
+/** `safe` floor for an anime alias: non-adult rating and no adult genre. */
 export const safeAnimeSql = (table: SQL): SQL =>
-  sql`(${table}.rating IS NULL OR ${table}.rating NOT IN (${adultRatings}))`
+  safeAnimeFloor(sql`${table}.mal_id`, sql`${table}.rating`)
 
 /** `safe` floor for a manga alias: no adult genre. */
 export const safeMangaSql = (table: SQL): SQL =>
