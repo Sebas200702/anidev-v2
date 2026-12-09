@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.27.0](https://github.com/Sebas200702/anidev-v2/compare/v0.26.1...v0.27.0) (2026-12-09)
+
+### Features
+
+- **streaming:** validate upstream hosts by network properties instead of a fixed list ([#200](https://github.com/Sebas200702/anidev-v2/issues/200)) ([dacaa00](https://github.com/Sebas200702/anidev-v2/commit/dacaa0002c770988574d37d941e08e487760ecee))
+
 ## [0.26.1](https://github.com/Sebas200702/anidev-v2/compare/v0.26.0...v0.26.1) (2026-12-09)
 
 ### Bug Fixes
