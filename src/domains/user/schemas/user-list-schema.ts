@@ -22,6 +22,17 @@ export const userListEntrySchema = z.object({
   status: userListStatusSchema.optional(),
   isFavorite: z.boolean().optional(),
   score: z.number().min(1).max(10).nullable().optional(),
+  episodesWatched: z.number().int().min(0).nullable().optional(),
+})
+
+const userListApiEntrySchema = z.object({
+  animeId: z.number(),
+  status: userListStatusSchema,
+  isFavorite: z.boolean(),
+  score: z.number().nullable(),
+  episodesWatched: z.number().nullable(),
+  addedAt: z.string(),
+  updatedAt: z.string(),
 })
 
 export const userListRequestSchema = z.object({
@@ -49,45 +60,20 @@ export const getUserListRequestSchema = z.object({
 })
 
 export const userListResponseSchema = z.object({
-  data: z.array(
-    z.object({
-      animeId: z.number(),
-      status: userListStatusSchema,
-      isFavorite: z.boolean(),
-      score: z.number().nullable(),
-      addedAt: z.string(),
-      updatedAt: z.string(),
-    })
-  ),
+  data: z.array(userListApiEntrySchema),
   status: z.number(),
   meta: z.object({ count: z.number() }).optional(),
 })
 
 export const userListMutationResponseSchema = createApiResponseSchema(
-  z.object({
-    animeId: z.number(),
-    status: userListStatusSchema,
-    isFavorite: z.boolean(),
-    score: z.number().nullable(),
-    addedAt: z.string(),
-    updatedAt: z.string(),
-  })
+  userListApiEntrySchema
 )
 
 export const userListDeleteResponseSchema = createApiResponseSchema(
   z.object({
     removed: z.boolean(),
     // Previous row so clients can offer undo; null when nothing was stored.
-    entry: z
-      .object({
-        animeId: z.number(),
-        status: userListStatusSchema,
-        isFavorite: z.boolean(),
-        score: z.number().nullable(),
-        addedAt: z.string(),
-        updatedAt: z.string(),
-      })
-      .nullable(),
+    entry: userListApiEntrySchema.nullable(),
   })
 )
 

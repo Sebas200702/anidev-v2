@@ -1,0 +1,1 @@
+ALTER TABLE "user_anime_list" ADD COLUMN "episodes_watched" integer;
