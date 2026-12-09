@@ -20,11 +20,11 @@ Assumptions (agent, not user-stated):
 
 ## Tasks
 
-| ID  | Specs      | Route  | Status  | Commit |
-| --- | ---------- | ------ | ------- | ------ |
-| T1  | S3         | inline | pending | —      |
-| T2  | S1, S5     | inline | pending | —      |
-| T3  | S1, S2, S4 | inline | pending | —      |
+| ID  | Specs      | Route                                                     | Status      | Commit    |
+| --- | ---------- | --------------------------------------------------------- | ----------- | --------- |
+| T1  | S3         | inline (before model-routing rule)                        | done        | `d2ff9f5` |
+| T2  | S1, S5     | delegated (sonnet writer)                                 | done        | `ad3dcf0` |
+| T3  | S1, S2, S4 | delegated (sonnet writer, parallel to T2, `types.ts` API) | done        | see Log   |
 
 Risk: T1 item 1 (additive migration) → own commit. T3 item 3 adds an endpoint only (not a break).
 
@@ -32,3 +32,7 @@ Risk: T1 item 1 (additive migration) → own commit. T3 item 3 adds an endpoint 
 
 - L1 (2026-12-09, user): "Listo vamos a continuar con el backend de la app para completar el roadmap que es lo siguiente a construir"
 - L2 (2026-12-09): next roadmap backend item = Fase 2 change 3/3 (MAL/AniList import). User answered conflicts = newest wins, episodes = new column, execution = synchronous with cap.
+- L3 (2026-12-09, user): "continua pero tene en cuenta las nuevas reglas y metodologia de trabajo" — applies `~/.claude/CLAUDE.md` Model routing: the orchestrator writes no code; T2/T3 go to parallel `sonnet` writers; reviewers afterwards (change > 50 lines, high-risk items 1/3). No `todo` tool in this runtime: `## Tasks` is the projection. Releases are automatic on merge (no manual bump).
+- L4 (2026-12-09): T1 doubt pass — omitted `episodesWatched` keeps the stored value (repository `set` test), GET/PUT/DELETE envelopes carry it, migration 0019 is additive only. T2 groundwork on disk before the rule (uncommitted): `IMPORT_USER_NOT_FOUND` code + 404 mapping, `src/domains/user/errors/list-import-errors.ts`, constants in `src/domains/user/constants.ts`, `src/domains/user/services/list-import/{types,helpers}.ts`, RED client tests.
+- L5 (2026-12-09): T2/T3 writers done (T2 spot check 23/23). Gate: check (only doc table, fixed), check:types, test 2220 passed, build OK; integration skipped (no local Postgres). Reviews: 1 blocker (trailing-slash bypass of `rl:import`), advisories accepted — per-user bucket (S4 quotes "rate limit por usuario"), summary fields sum to `fetched`, `addedAt` = import time, invalid dates → 503, untrusted MAL `paging.next` throws + `redirect: 'error'`, 25 s overall deadline, AniList dedupe keeps newest, constants out of logic files, test gaps. Rejected: MAL 403 split (private list is 403), repository-level dedupe guard, auth-before-validation order (matches existing routes). One correction batch delegated.
+- L6 (2026-12-09): correction batch done; parent spot check 83/83 list-import/route/rate-limit tests, `bun run check` clean. User chose delivery "Un solo PR" (commits per unit on `feat/list-import`). T2 committed `ad3dcf0`; T3 is the following commit on the branch. Open: integration spec `list-import.integration.test.ts` not run (no local Postgres); three test files exceed 150 lines (`rate-limit.test.ts` 171, `user-lists-route.test.ts` 164, `list-import-route.test.ts` 156); UI pending.

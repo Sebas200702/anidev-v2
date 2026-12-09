@@ -143,3 +143,29 @@ describe('resolveRateLimit uploads', () => {
     ])
   })
 })
+
+describe('resolveRateLimit list import', () => {
+  it('puts POST /api/user/lists/import in the import bucket (5/min)', () => {
+    expect(
+      resolveRateLimit('/api/user/lists/import', '1.2.3.4', 'POST')
+    ).toEqual({ keys: ['rl:import:1.2.3.4'], limit: 5 })
+  })
+
+  it('also limits the trailing-slash form of the import path', () => {
+    expect(
+      resolveRateLimit('/api/user/lists/import/', '1.2.3.4', 'POST')
+    ).toEqual({ keys: ['rl:import:1.2.3.4'], limit: 5 })
+  })
+
+  it.each([
+    ['/api/user/lists/import', 'GET'],
+    ['/api/user/lists', 'POST'],
+    ['/api/user/lists', 'PUT'],
+    ['/api/user/lists/import/extra', 'POST'],
+  ])('keeps %s %s in the general bucket', (pathname, method) => {
+    expect(resolveRateLimit(pathname, '1.2.3.4', method)).toEqual({
+      keys: ['rl:gen:1.2.3.4'],
+      limit: 60,
+    })
+  })
+})

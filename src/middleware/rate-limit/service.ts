@@ -9,8 +9,11 @@ import { logger } from '@utils/logger-util'
 import {
   AUTH_RATE_LIMIT,
   GENERAL_RATE_LIMIT,
+  IMPORT_PATH,
+  IMPORT_RATE_LIMIT,
   MEDIA_CACHE_HIT_RATE_LIMIT,
   REQUEST_LIMIT_WINDOW_SECONDS,
+  UPLOAD_PATH,
   UPLOAD_RATE_LIMIT,
 } from './constants'
 
@@ -20,9 +23,6 @@ import {
  */
 export const STREAM_MANIFEST_RATE_LIMIT = 60
 export const STREAM_SEGMENT_RATE_LIMIT = 600
-
-/** Profile image uploads: `PUT /api/user/:userId/avatar|banner`. */
-const UPLOAD_PATH = /^\/api\/user\/[^/]+\/(avatar|banner)\/?$/
 
 /** Resolves the visitor IP from a request; see {@link getClientIpFromHeaders}. */
 export const getClientIp = (request: Request): string =>
@@ -74,7 +74,7 @@ export const enforceRateLimit = async (
  *
  * @param pathname - Request path
  * @param ip - Client IP
- * @param method - HTTP method; only `PUT` uploads use the upload bucket
+ * @param method - HTTP method; only `PUT` uploads and `POST` imports get their own bucket
  * @remarks `/media` only gets the loose request ceiling here; the strict miss
  * budget is charged by the route ({@link chargeMediaMiss}), where a cache hit
  * can be told apart from origin work.
@@ -103,6 +103,9 @@ export const resolveRateLimit = (
   }
   if (method === 'PUT' && UPLOAD_PATH.test(pathname)) {
     return { keys: [`rl:upload:${ip}`], limit: UPLOAD_RATE_LIMIT }
+  }
+  if (method === 'POST' && IMPORT_PATH.test(pathname)) {
+    return { keys: [`rl:import:${ip}`], limit: IMPORT_RATE_LIMIT }
   }
   if (pathname.startsWith('/api/stream')) {
     const depth = pathname.split('/').filter(Boolean).length

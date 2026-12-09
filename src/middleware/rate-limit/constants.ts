@@ -18,3 +18,12 @@ export const MEDIA_RATE_LIMIT = 300
  */
 export const MEDIA_CACHE_HIT_RATE_LIMIT = 3000
 export const UPLOAD_RATE_LIMIT = 10
+/**
+ * List imports (`rl:import:<ip>` in the middleware, `rl:import:user:<id>` in
+ * the route): each one fans out to a third-party API.
+ */
+export const IMPORT_RATE_LIMIT = 5
+/** Profile image uploads: `PUT /api/user/:userId/avatar|banner`. */
+export const UPLOAD_PATH = /^\/api\/user\/[^/]+\/(avatar|banner)\/?$/
+/** List import: `POST /api/user/lists/import` (with or without trailing slash). */
+export const IMPORT_PATH = /^\/api\/user\/lists\/import\/?$/
