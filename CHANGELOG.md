@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.26.1](https://github.com/Sebas200702/anidev-v2/compare/v0.26.0...v0.26.1) (2026-12-09)
+
+### Bug Fixes
+
+- **streaming:** allow rotated hop/bee CDN hosts and stop anonymous progress spam ([#199](https://github.com/Sebas200702/anidev-v2/issues/199)) ([eae359a](https://github.com/Sebas200702/anidev-v2/commit/eae359a3f7c79bec433ad11e590d20aa59edb65e))
+
 ## [0.26.0](https://github.com/Sebas200702/anidev-v2/compare/v0.25.1...v0.26.0) (2026-12-09)
 
 ### Features
