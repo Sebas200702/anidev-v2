@@ -14,7 +14,14 @@ changes 0 rows. E2E fixture rows (ids `999000000..999999999`) are never touched.
    (by `anilist_id`), music (fuzzy, high-confidence only), artists, title
    synonyms. Producers are only reported.
 
-Later scripts (taxonomy) are added in numeric order; run them in that order.
+3. `03-taxonomy.sql` — themes/demographics stored as genres move to their own
+   link tables (by name, plus the anime-only 41/42 id correction); junk and
+   same-name genres are collapsed.
+
+4. `04-music.sql` — real-vs-real duplicate songs: the same anime scraped the
+   same song twice (see below).
+
+Later scripts are added in numeric order; run them in that order.
 
 ## Run
 
@@ -27,6 +34,8 @@ RUN="docker exec -i anidev-v2-postgres-30k psql -U anidev -d $DB"
 $RUN -At -F, -f - < scripts/db/audit/audit.sql > audit-before.csv
 $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/01-vocabulary.sql 2>&1 | tee run-01.log
 $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/02-entities.sql 2>&1 | tee run-02.log
+$RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/03-taxonomy.sql 2>&1 | tee run-03.log
+$RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/04-music.sql 2>&1 | tee run-04.log
 $RUN -At -F, -f - < scripts/db/audit/audit.sql > audit-after.csv
 diff audit-before.csv audit-after.csv
 ```
@@ -38,6 +47,8 @@ pg_dump -Fc "$DATABASE_URL" -f anidev-pre-reconcile.dump   # backup first
 psql "$DATABASE_URL" -At -F, -f scripts/db/audit/audit.sql > audit-prod-before.csv
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/01-vocabulary.sql 2>&1 | tee run-01.log
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/02-entities.sql 2>&1 | tee run-02.log
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/03-taxonomy.sql 2>&1 | tee run-03.log
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/04-music.sql 2>&1 | tee run-04.log
 psql "$DATABASE_URL" -At -F, -f scripts/db/audit/audit.sql > audit-prod-after.csv
 diff audit-prod-before.csv audit-prod-after.csv
 ```
@@ -84,3 +95,27 @@ Expected diff: `character_synthetic_with_mal_twin` drops to the skipped
 multi-twin groups, `artist_*_dupes` and `anime_synonym_equals_title` go to 0,
 `music_synthetic_with_mal_twin` stays 0 and `music_same_title_type_in_anime`
 is unchanged (its groups are real-vs-real MAL duplicates, not twins).
+
+## 04-music.sql
+
+MAL songs are per-anime entries (each is linked to one anime), so two songs of
+the same anime with the same `lower(trim(title))` and type are usually one
+song scraped twice, the second pass holding the data the first lacks (e.g.
+One Piece: ids 950-985 vs 994-1009). Rows merge only when provably compatible:
+equal-or-missing sequence, episode sets where one contains the other (`eps 1-13`
+= `1-13`), artist sets where one contains the other, and no two different
+album/duration/release_date/lyrics. Only a whole clique merges (every member
+compatible with every other and with no outsider); a row compatible with two
+incompatible rows, cover versions with different artists, and reuse at a
+different sequence or episode range are left alone. Songs linked to several
+anime and fixtures are skipped. Sequences are never renumbered; NULL
+sequence/episodes/columns of the survivor are filled. The survivor is the row
+with the most data (artists, streams, media, versions, filled columns), lowest
+id on ties. Streams/media/artists copy over (unique conflicts mean the same
+row), versions move with `version` renumbered after the survivor's.
+`music_resolution.song_id` is not `music.id` and is not touched.
+
+Expected diff: `music_same_title_type_in_anime` 198 -> 96 and
+`anime_music_sequence_collisions` 2,615 -> 2,550. The rest are legit: NULL
+sequence groups (1,981, different songs of one anime), synthetic AniList songs
+without a MAL twin, cover versions and reuse.
