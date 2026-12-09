@@ -61,10 +61,20 @@ SELECT domain, finding, count FROM (
     SELECT 1 FROM anime_relation GROUP BY anime_id, related_anime_id, lower(relation_type) HAVING count(*) > 1) t
   UNION ALL SELECT 'duplicates', 'manga_relation_case_dupes', count(*) FROM (
     SELECT 1 FROM manga_relation GROUP BY manga_id, related_manga_id, lower(relation_type) HAVING count(*) > 1) t
+  -- Contradictory pairs only: Prequel and Sequel on the same direction of one
+  -- pair, with no 'Other' (same class as manual-cases/06-relation-combos.sql).
+  -- Other multi-type pairs are legitimate (MAL lists one entry under several
+  -- relation groups) and 'Other' next to a specific type is handled by 05.
   UNION ALL SELECT 'duplicates', 'anime_relation_conflicting_types', count(*) FROM (
-    SELECT 1 FROM anime_relation GROUP BY anime_id, related_anime_id HAVING count(DISTINCT lower(relation_type)) > 1) t
+    SELECT 1 FROM anime_relation GROUP BY anime_id, related_anime_id
+    HAVING count(DISTINCT lower(relation_type)) > 1
+      AND bool_or(relation_type = 'Prequel') AND bool_or(relation_type = 'Sequel')
+      AND NOT bool_or(relation_type = 'Other')) t
   UNION ALL SELECT 'duplicates', 'manga_relation_conflicting_types', count(*) FROM (
-    SELECT 1 FROM manga_relation GROUP BY manga_id, related_manga_id HAVING count(DISTINCT lower(relation_type)) > 1) t
+    SELECT 1 FROM manga_relation GROUP BY manga_id, related_manga_id
+    HAVING count(DISTINCT lower(relation_type)) > 1
+      AND bool_or(relation_type = 'Prequel') AND bool_or(relation_type = 'Sequel')
+      AND NOT bool_or(relation_type = 'Other')) t
   UNION ALL SELECT 'duplicates', 'anime_self_relations', count(*) FROM anime_relation WHERE anime_id = related_anime_id
   UNION ALL SELECT 'duplicates', 'manga_self_relations', count(*) FROM manga_relation WHERE manga_id = related_manga_id
   UNION ALL SELECT 'duplicates', 'character_synthetic_with_mal_twin', count(*)
@@ -82,16 +92,27 @@ SELECT domain, finding, count FROM (
   UNION ALL SELECT 'duplicates', 'music_same_title_type_in_anime', count(*) FROM (
     SELECT 1 FROM anime_music am JOIN music m ON m.id = am.music_id
     GROUP BY am.anime_id, lower(trim(m.title)), m.type HAVING count(DISTINCT m.id) > 1) t
+  -- A NULL sequence is "unnumbered", not a collision; a shared number is also
+  -- legitimate when every song has a distinct non-empty `episodes` text (the
+  -- songs play in different episode ranges; same rule as manual-cases/07).
   UNION ALL SELECT 'duplicates', 'anime_music_sequence_collisions', count(*) FROM (
     SELECT 1 FROM anime_music am JOIN music m ON m.id = am.music_id
-    GROUP BY am.anime_id, m.type, am.sequence HAVING count(*) > 1) t
+    WHERE am.sequence IS NOT NULL
+    GROUP BY am.anime_id, m.type, am.sequence
+    HAVING count(*) > 1
+      AND NOT (count(DISTINCT nullif(trim(am.episodes), '')) = count(*)
+               AND count(*) FILTER (WHERE nullif(trim(am.episodes), '') IS NULL) = 0)) t
   UNION ALL SELECT 'duplicates', 'artist_name_dupes', count(*) FROM (
     SELECT 1 FROM artist GROUP BY lower(trim(name)) HAVING count(*) > 1) t
   UNION ALL SELECT 'duplicates', 'artist_mal_id_dupes', count(*) FROM (
     SELECT 1 FROM artist WHERE mal_id IS NOT NULL GROUP BY mal_id HAVING count(*) > 1) t
+  -- Primary title = the producer's first stored title (lowest id); later rows
+  -- are aliases appended by other sources and may legitimately coincide.
   UNION ALL SELECT 'duplicates', 'producer_default_title_dupes', count(*) FROM (
-    SELECT 1 FROM producer_title WHERE type = 'Default'
-    GROUP BY lower(trim(title)) HAVING count(DISTINCT producer_id) > 1) t
+    SELECT 1 FROM (SELECT DISTINCT ON (producer_id) producer_id, title
+                   FROM producer_title WHERE type = 'Default'
+                   ORDER BY producer_id, id) p
+    GROUP BY lower(trim(title)) HAVING count(*) > 1) t
   UNION ALL SELECT 'duplicates', 'anime_synonym_dupes', count(*) FROM (
     SELECT 1 FROM anime_title_synonym GROUP BY anime_id, title HAVING count(*) > 1) t
   UNION ALL SELECT 'duplicates', 'anime_synonym_equals_title', count(*)
@@ -122,10 +143,9 @@ SELECT domain, finding, count FROM (
   UNION ALL SELECT 'taxonomy', 'genre_non_genre_junk_rows', count(*) FROM genre WHERE name ILIKE 'Eligible Titles%'
 
   -- ===== external_ids: report only, not auto-fixed =====
+  -- tvdb_id is not reported: it is a series-level id shared by seasons.
   UNION ALL SELECT 'external_ids', 'anilist_id_dupe_groups', count(*) FROM (
     SELECT 1 FROM anime_external_ids WHERE anilist_id IS NOT NULL GROUP BY anilist_id HAVING count(*) > 1) t
-  UNION ALL SELECT 'external_ids', 'tvdb_id_dupe_groups', count(*) FROM (
-    SELECT 1 FROM anime_external_ids WHERE tvdb_id IS NOT NULL GROUP BY tvdb_id HAVING count(*) > 1) t
   UNION ALL SELECT 'external_ids', 'ann_id_dupe_groups', count(*) FROM (
     SELECT 1 FROM anime_external_ids WHERE ann_id IS NOT NULL GROUP BY ann_id HAVING count(*) > 1) t
 

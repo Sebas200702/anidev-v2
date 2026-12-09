@@ -1,7 +1,7 @@
 -- Read-only summary of the residual findings the reconcile scripts did not
 -- auto-fix (spec S10, task T9). One row per (category, subclass) with the
 -- number of cases and rows. The per-case evidence lives in manual-cases/*.sql
--- (one CSV each, see README.md); the classes below are the same ones.
+-- (one CSV each, see README.md; 8 = real MAL character pairs); the classes below are the same ones.
 -- Totals match the audit findings after 01..04 ran. SELECT-only inside a
 -- READ ONLY transaction that is rolled back; local or production.
 --
@@ -70,6 +70,17 @@ WITH chars AS (  -- 1: synthetic characters with several real twins
       AND (SELECT count(DISTINCT x.rid) FROM cand x WHERE x.sid = c.sid AND x.sim >= 0.85) = 1
       AND (SELECT count(DISTINCT x.sid) FROM cand x WHERE x.rid = c.rid AND x.sim >= 0.85) = 1)
   SELECT sid, count(*) AS n FROM elig GROUP BY sid HAVING count(*) > 1
+), mchar AS (  -- 8: real-real character pairs (same anilist_id + same name tokens)
+  SELECT a.mal_id AS ia, b.mal_id AS ib FROM
+   (SELECT c.mal_id, c.anilist_id, (SELECT string_agg(t, ' ' ORDER BY t) FROM unnest(
+      string_to_array(lower(regexp_replace(c.name, '[,.]', ' ', 'g')), ' ')) t WHERE t <> '') AS ntok
+    FROM character c WHERE anilist_id IS NOT NULL AND mal_id < 1000000000
+      AND mal_id NOT BETWEEN 999000000 AND 999999999) a
+  JOIN (SELECT c.mal_id, c.anilist_id, (SELECT string_agg(t, ' ' ORDER BY t) FROM unnest(
+      string_to_array(lower(regexp_replace(c.name, '[,.]', ' ', 'g')), ' ')) t WHERE t <> '') AS ntok
+    FROM character c WHERE anilist_id IS NOT NULL AND mal_id < 1000000000
+      AND mal_id NOT BETWEEN 999000000 AND 999999999) b
+    ON b.anilist_id = a.anilist_id AND b.ntok = a.ntok AND b.mal_id > a.mal_id
 ), coll AS (  -- 7: sequence collisions
   SELECT CASE WHEN am.sequence IS NULL AND bool_or(m.id >= 1000000000) THEN 'null_sequence_synthetic'
          WHEN am.sequence IS NULL THEN 'null_sequence_real'
@@ -102,6 +113,7 @@ SELECT category, subclass, cases, rows FROM (
          WHEN 'Prequel' = ANY (types) AND 'Sequel' = ANY (types) THEN 'contradictory'
          ELSE 'plausible_multi_type' END, count(*), count(*) FROM rels GROUP BY media, 2
   UNION ALL SELECT '7_anime_music_sequence_collisions', class, count(*), sum(n) FROM coll GROUP BY class
+  UNION ALL SELECT '8_character_mal_pairs', 'same_anilist_id_same_name', count(*), count(*) FROM mchar
 ) s ORDER BY category, subclass;
 
 ROLLBACK;
