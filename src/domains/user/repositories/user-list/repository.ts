@@ -19,6 +19,7 @@ export interface UserListRow {
   status: string
   isFavorite: boolean
   score: number | null
+  episodesWatched: number | null
   addedAt: Date
   updatedAt: Date
 }
@@ -58,6 +59,7 @@ export const userListRepository = {
           status: entry.status ?? DEFAULT_LIST_STATUS,
           isFavorite: entry.isFavorite ?? false,
           score: entry.score ?? null,
+          episodesWatched: entry.episodesWatched ?? null,
         })
         .onConflictDoUpdate({
           target: [userAnimeList.userId, userAnimeList.animeId],
@@ -68,6 +70,9 @@ export const userListRepository = {
               isFavorite: entry.isFavorite,
             }),
             ...(entry.score !== undefined && { score: entry.score }),
+            ...(entry.episodesWatched !== undefined && {
+              episodesWatched: entry.episodesWatched,
+            }),
             updatedAt: new Date(),
           },
         })

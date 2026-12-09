@@ -36,6 +36,7 @@ import { episode } from '@db/schemas/episode'
  * - `status` — `watching`, `completed`, `plan_to_watch`, `on_hold`, `dropped`.
  * - `isFavorite` — Whether the title is favorited.
  * - `score` — User score (1–10), nullable.
+ * - `episodesWatched` — Episodes the user has watched, nullable (unknown).
  * - `addedAt` / `updatedAt` — Audit timestamps.
  */
 export const userAnimeList = pgTable(
@@ -50,6 +51,7 @@ export const userAnimeList = pgTable(
     status: text('status').notNull().default('plan_to_watch'),
     isFavorite: boolean('is_favorite').notNull().default(false),
     score: real('score'),
+    episodesWatched: integer('episodes_watched'),
     addedAt: timestamp('added_at', { withTimezone: true })
       .notNull()
       .defaultNow(),

@@ -3,6 +3,7 @@
  *
  * @module domains/user/constants
  */
+import type { UserListStatus } from '@user/schemas/user-list-schema'
 
 /** Self-declared engagement level (onboarding step 3). */
 export const FANATIC_LEVELS = ['low', 'medium', 'high'] as const
@@ -67,3 +68,56 @@ export const PROFILE_BANNER_MEDIA_TYPE = 'banner'
 
 /** Google profile pictures (`profile.avatar` from Google sign-in). */
 export const GOOGLE_AVATAR_URL_PREFIX = 'https://lh3.googleusercontent.com/'
+
+/** External list providers a user can import from (by public username). */
+export const LIST_IMPORT_PROVIDERS = ['anilist', 'mal'] as const
+
+/** Most recently updated entries one import accepts; older ones are dropped. */
+export const MAX_IMPORT_ENTRIES = 5000
+
+/** Per-request timeout for list provider calls, in milliseconds. */
+export const LIST_IMPORT_TIMEOUT_MS = 10_000
+
+/** AniList GraphQL endpoint (no credentials needed for public lists). */
+export const ANILIST_GRAPHQL_URL = 'https://graphql.anilist.co'
+
+/** MyAnimeList API v2 base URL; requires a client id. */
+export const MAL_API_BASE_URL = 'https://api.myanimelist.net/v2'
+
+/** Entries per MAL animelist page (the API maximum). */
+export const MAL_PAGE_SIZE = 1000
+
+/** Overall budget for one import across all provider requests, in milliseconds. */
+export const LIST_IMPORT_DEADLINE_MS = 25_000
+
+/** Rows per `INSERT` of the import upsert, well under the Postgres bind-parameter limit. */
+export const IMPORT_CHUNK_SIZE = 1000
+
+/** Provider statuses meaning "no such public list". */
+export const NOT_FOUND_STATUSES = new Set([403, 404])
+
+/** AniList media list status → AniDev list status; unknown statuses are dropped. */
+export const ANILIST_STATUS_MAP: Record<string, UserListStatus> = {
+  CURRENT: 'watching',
+  REPEATING: 'watching',
+  COMPLETED: 'completed',
+  PLANNING: 'plan_to_watch',
+  PAUSED: 'on_hold',
+  DROPPED: 'dropped',
+}
+
+/** AniList query reading every anime list (custom lists included) of a user. */
+export const ANILIST_LIST_QUERY = `query ($userName: String) {
+  MediaListCollection(userName: $userName, type: ANIME) {
+    lists {
+      entries {
+        mediaId
+        status
+        score(format: POINT_10_DECIMAL)
+        progress
+        updatedAt
+        media { idMal }
+      }
+    }
+  }
+}`

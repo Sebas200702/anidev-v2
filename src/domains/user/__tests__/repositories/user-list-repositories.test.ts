@@ -115,7 +115,25 @@ describe('userListRepository', () => {
       status: 'watching',
       isFavorite: false,
       score: null,
+      episodesWatched: null,
     })
+  })
+
+  it('sets episodesWatched only when the caller sends it', async () => {
+    const onConflictDoUpdate = vi.fn().mockReturnValue(chainResolving([{}]))
+    const values = vi.fn().mockReturnValue({ onConflictDoUpdate })
+    insert.mockReturnValue({ values })
+    await userListRepository.upsertUserList('u1', {
+      animeId: 1,
+      episodesWatched: 12,
+    })
+    expect(values).toHaveBeenCalledWith(
+      expect.objectContaining({ episodesWatched: 12 })
+    )
+    expect(onConflictDoUpdate.mock.calls[0][0].set).toHaveProperty(
+      'episodesWatched',
+      12
+    )
   })
 
   it('partial upsert only sets the provided fields', async () => {
@@ -130,6 +148,7 @@ describe('userListRepository', () => {
     expect(set).toHaveProperty('score', 8)
     expect(set).not.toHaveProperty('status')
     expect(set).not.toHaveProperty('isFavorite')
+    expect(set).not.toHaveProperty('episodesWatched')
   })
 
   it('deletes and returns snapshot or null', async () => {

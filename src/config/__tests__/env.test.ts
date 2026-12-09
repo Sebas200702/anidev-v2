@@ -139,3 +139,20 @@ describe('env GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET', () => {
     await expect(loadEnv(google)).rejects.toThrow()
   })
 })
+
+describe('env MAL_CLIENT_ID', () => {
+  it('is undefined when unset or empty', async () => {
+    const { env } = await loadEnv({ MAL_CLIENT_ID: undefined })
+    expect(env.MAL_CLIENT_ID).toBeUndefined()
+  })
+
+  it('treats an empty string as unset', async () => {
+    const { env } = await loadEnv({ MAL_CLIENT_ID: '' })
+    expect(env.MAL_CLIENT_ID).toBeUndefined()
+  })
+
+  it('exposes the value when set', async () => {
+    const { env } = await loadEnv({ MAL_CLIENT_ID: 'mal-client' })
+    expect(env.MAL_CLIENT_ID).toBe('mal-client')
+  })
+})

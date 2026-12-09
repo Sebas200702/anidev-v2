@@ -10,6 +10,7 @@ export interface UserListApiEntry {
   status: string
   isFavorite: boolean
   score: number | null
+  episodesWatched: number | null
   addedAt: string
   updatedAt: string
 }
@@ -19,6 +20,7 @@ export const mapUserListEntry = (row: UserListRow): UserListApiEntry => ({
   status: row.status,
   isFavorite: row.isFavorite,
   score: row.score,
+  episodesWatched: row.episodesWatched,
   addedAt: row.addedAt.toISOString(),
   updatedAt: row.updatedAt.toISOString(),
 })

@@ -45,6 +45,8 @@ import {
  * @property GOOGLE_CLIENT_ID - Optional Google OAuth client id; set together
  *   with `GOOGLE_CLIENT_SECRET` to enable Google sign-in.
  * @property GOOGLE_CLIENT_SECRET - Optional Google OAuth client secret.
+ * @property MAL_CLIENT_ID - Optional MyAnimeList API client id; without it
+ *   MAL list import answers `404 PROVIDER_NOT_CONFIGURED`.
  * @property S3_ENDPOINT - Optional S3-compatible endpoint (R2, MinIO); the
  *   `S3_*` storage set is all-or-none and enables profile image uploads.
  * @property S3_REGION - Storage region; defaults to `'auto'`.
@@ -89,6 +91,8 @@ const envSchema = z
 
     GOOGLE_CLIENT_ID: optionalSecret,
     GOOGLE_CLIENT_SECRET: optionalSecret,
+
+    MAL_CLIENT_ID: optionalSecret,
 
     S3_ENDPOINT: optionalUrl,
     S3_REGION: withDefault('auto'),
@@ -157,6 +161,7 @@ export const env = envSchema.parse({
   LOG_LEVEL: process.env.LOG_LEVEL,
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+  MAL_CLIENT_ID: process.env.MAL_CLIENT_ID,
   S3_ENDPOINT: process.env.S3_ENDPOINT,
   S3_REGION: process.env.S3_REGION,
   S3_BUCKET: process.env.S3_BUCKET,
