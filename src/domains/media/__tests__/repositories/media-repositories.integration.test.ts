@@ -79,7 +79,7 @@ describe.skipIf(!enabled)('media repositories (integration)', () => {
       [EPISODE, ANIME]
     )
     await pool.query(
-      `INSERT INTO episode_source (episode_id, src) VALUES ($1,'http://cdn/ep.mp4') ON CONFLICT DO NOTHING`,
+      `INSERT INTO episode_source (episode_id, src, provider, format, audio) VALUES ($1,'http://cdn/ep.mp4','test','mp4','sub') ON CONFLICT DO NOTHING`,
       [EPISODE]
     )
 

@@ -6,6 +6,9 @@
 import type {
   animeEpisodeDetailSchema,
   animeEpisodeItemSchema,
+  animeEpisodePlaybackSchema,
+  animeEpisodePlaybackSourceSchema,
+  animeEpisodeSubtitleSchema,
 } from '@anime/schemas/anime-episode-schema'
 import type { z } from 'zod'
 
@@ -17,7 +20,24 @@ import type { z } from 'zod'
 export type AnimeEpisodeItem = z.infer<typeof animeEpisodeItemSchema>
 
 /**
- * One episode with its synopsis.
+ * One signed playback source on an episode detail payload.
+ */
+export type AnimeEpisodePlaybackSource = z.infer<
+  typeof animeEpisodePlaybackSourceSchema
+>
+
+/**
+ * One signed subtitle track on an episode detail payload.
+ */
+export type AnimeEpisodeSubtitle = z.infer<typeof animeEpisodeSubtitleSchema>
+
+/**
+ * Per-request signed playback sources (`sub`/`dub`) and subtitles.
+ */
+export type AnimeEpisodePlayback = z.infer<typeof animeEpisodePlaybackSchema>
+
+/**
+ * One episode with its synopsis and per-request signed playback.
  *
  * @see {@link animeEpisodesService.getEpisode}
  */

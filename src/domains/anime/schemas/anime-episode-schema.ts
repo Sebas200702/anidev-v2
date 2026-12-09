@@ -39,11 +39,59 @@ export const animeEpisodeItemSchema = z.object({
   altImageText: z.string(),
 })
 
+const signedManifestUrlSchema = z
+  .string()
+  .regex(/^\/api\/stream\/\d+\/\d+\/[0-9a-f]{64}$/, 'Invalid signed stream URL')
+
+const signedSubtitleUrlSchema = z
+  .string()
+  .regex(
+    /^\/api\/stream\/\d+\/\d+\/[0-9a-f]{64}\/vtt\/[A-Za-z0-9_-]+$/,
+    'Invalid signed subtitle URL'
+  )
+
 /**
- * Validates a single episode with its synopsis.
+ * Validates one signed playback source in an episode detail payload.
+ */
+export const animeEpisodePlaybackSourceSchema = z.object({
+  id: z.number().int().positive(),
+  provider: z.string().min(1),
+  serverName: z.string().nullable(),
+  format: z.string().min(1),
+  quality: z.string().nullable(),
+  priority: z.number().int(),
+  url: signedManifestUrlSchema,
+  audioLanguage: z.string().min(1),
+  subtitleType: z.enum(['softsub', 'hardsub', 'none']),
+  hardsubLanguage: z.string().min(1).nullable(),
+  hasSubtitles: z.boolean(),
+})
+
+/**
+ * Validates one signed subtitle track in an episode detail payload.
+ */
+export const animeEpisodeSubtitleSchema = z.object({
+  id: z.number().int().positive(),
+  language: z.string().min(1),
+  label: z.string().min(1),
+  url: signedSubtitleUrlSchema,
+})
+
+/**
+ * Validates the per-request signed playback payload attached to episode detail.
+ */
+export const animeEpisodePlaybackSchema = z.object({
+  sub: z.array(animeEpisodePlaybackSourceSchema),
+  dub: z.array(animeEpisodePlaybackSourceSchema),
+  subtitles: z.array(animeEpisodeSubtitleSchema),
+})
+
+/**
+ * Validates a single episode with its synopsis and per-request signed playback.
  */
 export const animeEpisodeDetailSchema = animeEpisodeItemSchema.extend({
   synopsis: z.string().nullable(),
+  playback: animeEpisodePlaybackSchema,
 })
 
 /**
@@ -72,6 +120,11 @@ export const getAnimeEpisodesSchema = z.object({
   body: z.unknown().optional(),
 })
 
+const refreshQuerySchema = z
+  .enum(['1', 'true', '0', 'false'])
+  .optional()
+  .transform((value) => value === '1' || value === 'true')
+
 /**
  * **Request schema** for `GET /api/anime/:malId/episodes/:number`.
  */
@@ -81,7 +134,12 @@ export const getAnimeEpisodeSchema = z.object({
     // Source data holds sentinel numbers (e.g. -1); every stored row stays addressable.
     number: z.coerce.number().int().min(INT32_MIN).max(INT32_MAX),
   }),
-  query: z.object({}).optional().default({}),
+  query: z
+    .object({
+      refresh: refreshQuerySchema,
+    })
+    .optional()
+    .default({ refresh: false }),
   body: z.unknown().optional(),
 })
 

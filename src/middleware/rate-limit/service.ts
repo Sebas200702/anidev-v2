@@ -14,6 +14,13 @@ import {
   UPLOAD_RATE_LIMIT,
 } from './constants'
 
+/**
+ * Streaming budgets (owner decision #3): split buckets so hls.js's hundreds
+ * of segment fetches per playback never exhaust the manifest budget.
+ */
+export const STREAM_MANIFEST_RATE_LIMIT = 60
+export const STREAM_SEGMENT_RATE_LIMIT = 600
+
 /** Profile image uploads: `PUT /api/user/:userId/avatar|banner`. */
 const UPLOAD_PATH = /^\/api\/user\/[^/]+\/(avatar|banner)\/?$/
 
@@ -96,6 +103,18 @@ export const resolveRateLimit = (
   }
   if (method === 'PUT' && UPLOAD_PATH.test(pathname)) {
     return { keys: [`rl:upload:${ip}`], limit: UPLOAD_RATE_LIMIT }
+  }
+  if (pathname.startsWith('/api/stream')) {
+    const depth = pathname.split('/').filter(Boolean).length
+    return depth <= 5
+      ? {
+          keys: [`rl:stream-manifest:${ip}`],
+          limit: STREAM_MANIFEST_RATE_LIMIT,
+        }
+      : {
+          keys: [`rl:stream-segment:${ip}`],
+          limit: STREAM_SEGMENT_RATE_LIMIT,
+        }
   }
   return { keys: [`rl:gen:${ip}`], limit: GENERAL_RATE_LIMIT }
 }

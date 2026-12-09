@@ -50,7 +50,26 @@ import {
  * @property S3_REGION - Storage region; defaults to `'auto'`.
  * @property S3_FORCE_PATH_STYLE - Path-style requests; `true` (MinIO) unless
  *   set to `'false'` (R2).
+ * @property STREAM_SIGNING_SECRET - Optional HMAC secret for signed
+ *   `/api/stream` URLs; unset leaves streaming disabled (the route answers
+ *   `404 STREAM_NOT_CONFIGURED`, the deploy never crashes).
+ * @property MIRURO_SEAL_KEY - Miruro seal key (32 hex chars = 16 bytes) used
+ *   to unseal `episode_source.src` tokens; defaults to the key captured from
+ *   the miruro SSR bundle on 2026-12-08 (streaming runbook in
+ *   `src/domains/streaming/constants.ts`).
+ * @property PROVIDER_SERVICE_URL - Optional on-demand provider resolve service
+ *   base URL; unset disables lazy-refresh without failing the deploy.
+ * @property PROVIDER_SERVICE_SECRET - Optional Bearer secret sent to
+ *   `PROVIDER_SERVICE_URL` when resolving episode sources.
  */
+/**
+ * Miruro `PUBLIC_PROXY_OBF_KEY` verbatim from the watch SSR bootstrap env,
+ * captured 2026-12-08 (`sidecar/app/unseal.py` in the scraper repo). Public
+ * obfuscation material, not a secret — overridable through `MIRURO_SEAL_KEY`
+ * when the scraper canary reports an upstream rotation.
+ */
+const DEFAULT_MIRURO_SEAL_KEY = 'a54d389c18527d9fd3e7f0643e27edbe'
+
 const envSchema = z
   .object({
     NODE_ENV: z
@@ -78,6 +97,17 @@ const envSchema = z
     S3_SECRET_ACCESS_KEY: optionalSecret,
     S3_PUBLIC_URL: optionalUrl,
     S3_FORCE_PATH_STYLE: optionalBoolean(true),
+
+    STREAM_SIGNING_SECRET: optionalSecret,
+    MIRURO_SEAL_KEY: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .string()
+        .regex(/^[0-9a-fA-F]{32}$/, 'Must be 32 hex chars (16 bytes)')
+        .default(DEFAULT_MIRURO_SEAL_KEY)
+    ),
+    PROVIDER_SERVICE_URL: optionalUrl,
+    PROVIDER_SERVICE_SECRET: optionalSecret,
   })
   .refine(
     ({ GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET }) =>
@@ -134,4 +164,8 @@ export const env = envSchema.parse({
   S3_SECRET_ACCESS_KEY: process.env.S3_SECRET_ACCESS_KEY,
   S3_PUBLIC_URL: process.env.S3_PUBLIC_URL,
   S3_FORCE_PATH_STYLE: process.env.S3_FORCE_PATH_STYLE,
+  STREAM_SIGNING_SECRET: process.env.STREAM_SIGNING_SECRET,
+  MIRURO_SEAL_KEY: process.env.MIRURO_SEAL_KEY,
+  PROVIDER_SERVICE_URL: process.env.PROVIDER_SERVICE_URL,
+  PROVIDER_SERVICE_SECRET: process.env.PROVIDER_SERVICE_SECRET,
 })

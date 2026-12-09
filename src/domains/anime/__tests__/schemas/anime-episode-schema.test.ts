@@ -47,11 +47,47 @@ describe('getAnimeEpisodesSchema', () => {
 })
 
 describe('getAnimeEpisodeSchema', () => {
-  it('coerces malId and episode number', () => {
+  it('coerces malId and episode number and defaults refresh to false', () => {
     const parsed = getAnimeEpisodeSchema.parse({
       params: { malId: '1', number: '12' },
     })
     expect(parsed.params).toEqual({ malId: 1, number: 12 })
+    expect(parsed.query).toEqual({ refresh: false })
+  })
+
+  it('parses refresh query values into booleans', () => {
+    expect(
+      getAnimeEpisodeSchema.parse({
+        params: { malId: '1', number: '12' },
+        query: { refresh: '1' },
+      }).query.refresh
+    ).toBe(true)
+    expect(
+      getAnimeEpisodeSchema.parse({
+        params: { malId: '1', number: '12' },
+        query: { refresh: 'true' },
+      }).query.refresh
+    ).toBe(true)
+    expect(
+      getAnimeEpisodeSchema.parse({
+        params: { malId: '1', number: '12' },
+        query: { refresh: '0' },
+      }).query.refresh
+    ).toBe(false)
+    expect(
+      getAnimeEpisodeSchema.parse({
+        params: { malId: '1', number: '12' },
+        query: { refresh: 'false' },
+      }).query.refresh
+    ).toBe(false)
+  })
+
+  it('rejects an invalid refresh query value', () => {
+    const parsed = getAnimeEpisodeSchema.safeParse({
+      params: { malId: '1', number: '12' },
+      query: { refresh: 'yes' },
+    })
+    expect(parsed.success).toBe(false)
   })
 
   it('rejects a non-integer episode number', () => {
@@ -71,6 +107,35 @@ describe('episode payload schemas', () => {
     aired: '1998-10-23',
     imageUrl: 'http://localhost:4321/media/episode/10/thumbnail',
     altImageText: 'Image for Episode 1: Asteroid Blues',
+  }
+
+  const emptyPlayback = { sub: [], dub: [], subtitles: [] }
+  const validHmac = 'a'.repeat(64)
+  const validPlayback = {
+    sub: [
+      {
+        id: 42,
+        provider: 'sun',
+        serverName: 'VidSrc',
+        format: 'hls',
+        quality: '1080p',
+        priority: 10,
+        url: `/api/stream/42/1700086400/${validHmac}`,
+        audioLanguage: 'ja',
+        subtitleType: 'softsub',
+        hardsubLanguage: null,
+        hasSubtitles: true,
+      },
+    ],
+    dub: [],
+    subtitles: [
+      {
+        id: 7,
+        language: 'en',
+        label: 'English',
+        url: `/api/stream/42/1700086400/${validHmac}/vtt/zTlM7GtoUrCgk4IJEESVkQ`,
+      },
+    ],
   }
 
   it('requires the image URL and its alt text', () => {
@@ -94,11 +159,61 @@ describe('episode payload schemas', () => {
     expect(parsed).not.toHaveProperty('synopsis')
   })
 
-  it('requires the synopsis key on the detail payload', () => {
+  it('requires the synopsis and playback keys on the detail payload', () => {
     expect(animeEpisodeDetailSchema.safeParse(base).success).toBe(false)
     expect(
       animeEpisodeDetailSchema.safeParse({ ...base, synopsis: null }).success
+    ).toBe(false)
+    expect(
+      animeEpisodeDetailSchema.safeParse({
+        ...base,
+        synopsis: null,
+        playback: emptyPlayback,
+      }).success
     ).toBe(true)
+    expect(
+      animeEpisodeDetailSchema.safeParse({
+        ...base,
+        synopsis: 'Tijuana.',
+        playback: validPlayback,
+      }).success
+    ).toBe(true)
+  })
+
+  it('rejects raw upstream URLs in playback sources and subtitles', () => {
+    expect(
+      animeEpisodeDetailSchema.safeParse({
+        ...base,
+        synopsis: null,
+        playback: {
+          ...emptyPlayback,
+          sub: [
+            {
+              ...validPlayback.sub[0],
+              url: 'https://echomeadow.glowmoon.top/master.m3u8',
+            },
+          ],
+        },
+      }).success
+    ).toBe(false)
+
+    expect(
+      animeEpisodeDetailSchema.safeParse({
+        ...base,
+        synopsis: null,
+        playback: {
+          ...emptyPlayback,
+          subtitles: [
+            {
+              id: 7,
+              language: 'en',
+              label: 'English',
+              url: 'https://echomeadow.glowmoon.top/en.jpeg',
+            },
+          ],
+        },
+      }).success
+    ).toBe(false)
   })
 })
 

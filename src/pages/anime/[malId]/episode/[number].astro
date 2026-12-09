@@ -1,0 +1,127 @@
+---
+import EpisodeWatchAside from '@anime/components/episode-watch-aside.astro'
+import { WatchEpisodePlayer } from '@anime/components/videojs-episode-player'
+import { animeService } from '@anime/services/anime'
+import { animeEpisodesService } from '@anime/services/anime-episodes'
+import Base from '@layouts/base-layout.astro'
+
+const malIdRaw = Astro.params.malId
+const numberRaw = Astro.params.number
+const malId = Number(malIdRaw)
+const episodeNumber = Number(numberRaw)
+
+if (
+  !Number.isInteger(malId) ||
+  malId <= 0 ||
+  !Number.isInteger(episodeNumber) ||
+  episodeNumber <= 0
+) {
+  return Astro.rewrite('/404')
+}
+
+let episode
+try {
+  const result = await animeEpisodesService.getEpisode(malId, episodeNumber)
+  episode = result.value
+} catch {
+  return Astro.rewrite('/404')
+}
+
+const EPISODE_PAGE_SIZE = 10
+const EPISODES_BEFORE = 3
+const EPISODES_AFTER = 6
+
+/** Loads the episodes around the current one (a few before, more after), so
+ * the current episode sits near the top of the list and "Up next" exists. */
+const loadEpisodeWindow = async () => {
+  const firstPage = Math.max(
+    1,
+    Math.floor((episodeNumber - EPISODES_BEFORE - 1) / EPISODE_PAGE_SIZE) + 1
+  )
+  const lastPage =
+    Math.floor((episodeNumber + EPISODES_AFTER - 1) / EPISODE_PAGE_SIZE) + 1
+  const pages = await Promise.all(
+    Array.from({ length: lastPage - firstPage + 1 }, (_, index) =>
+      animeEpisodesService.getEpisodes({
+        malId,
+        page: firstPage + index,
+        limit: EPISODE_PAGE_SIZE,
+      })
+    )
+  )
+  const list = pages
+    .flatMap(({ value }) => value.list)
+    .filter(
+      ({ number }) =>
+        number >= episodeNumber - EPISODES_BEFORE &&
+        number <= episodeNumber + EPISODES_AFTER
+    )
+  return { list, total: pages[0]?.value.total ?? list.length }
+}
+
+const [{ value: anime }, episodeWindow] = await Promise.all([
+  animeService.getAnimeDetails(malId),
+  loadEpisodeWindow(),
+])
+
+const episodeHref = (number: number) => `/anime/${malId}/episode/${number}`
+const previousEpisodeHref =
+  episodeNumber > 1 ? episodeHref(episodeNumber - 1) : undefined
+const nextEpisodeHref =
+  episodeNumber < episodeWindow.total
+    ? episodeHref(episodeNumber + 1)
+    : undefined
+
+const pageTitle = episode.title
+  ? `Episode ${episode.number}: ${episode.title} - AniDev`
+  : `Episode ${episode.number} - AniDev`
+---
+
+<Base
+  title={pageTitle}
+  description={episode.synopsis ?? `Watch episode ${episode.number} on AniDev.`}
+  imageUrl=""
+  url={Astro.url.pathname}
+>
+  <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 py-7 md:px-8 lg:flex-row">
+    <div class="flex min-w-0 flex-1 flex-col gap-6">
+      <WatchEpisodePlayer
+        client:only="react"
+        malId={malId}
+        episodeId={episode.id}
+        episodeNumber={episode.number}
+        episodeTitle={episode.title}
+        animeTitle={anime.title}
+        duration={episode.duration}
+        aired={episode.aired}
+        previousEpisodeHref={previousEpisodeHref}
+        nextEpisodeHref={nextEpisodeHref}
+        sources={{
+          sub: episode.playback.sub,
+          dub: episode.playback.dub,
+        }}
+        subtitles={episode.playback.subtitles}
+      />
+
+      {
+        episode.synopsis && (
+          <section class="flex flex-col gap-2">
+            <h2 class="font-label text-[10px] uppercase tracking-[0.2em] text-neutral-400">
+              Synopsis
+            </h2>
+            <p class="max-w-3xl text-sm leading-relaxed text-neutral-300">
+              {episode.synopsis}
+            </p>
+          </section>
+        )
+      }
+    </div>
+
+    <EpisodeWatchAside
+      malId={malId}
+      currentNumber={episode.number}
+      episodes={episodeWindow.list}
+      total={episodeWindow.total}
+    />
+  </div>
+</Base>

@@ -19,11 +19,20 @@ vi.mock('@lib/cache', () =>
   )
 )
 
-const { getPage, countEpisodes, getEpisode, getAnime } = vi.hoisted(() => ({
+const {
+  getPage,
+  countEpisodes,
+  getEpisode,
+  getAnime,
+  getEpisodePlayback,
+  requestEpisodeResolve,
+} = vi.hoisted(() => ({
   getPage: vi.fn(),
   countEpisodes: vi.fn(),
   getEpisode: vi.fn(),
   getAnime: vi.fn(),
+  getEpisodePlayback: vi.fn(),
+  requestEpisodeResolve: vi.fn(),
 }))
 vi.mock('@anime/repositories/anime-episodes', () => ({
   animeEpisodesRepository: {
@@ -37,6 +46,12 @@ vi.mock('@media/mappers/media-url', () => ({
 }))
 vi.mock('@anime/repositories/anime', () => ({
   animeRepository: { getAnimeByMalId: getAnime },
+}))
+vi.mock('../../../streaming/services/streaming', () => ({
+  streamingService: { getEpisodePlayback },
+}))
+vi.mock('../../../streaming/services/provider-client', () => ({
+  providerClient: { requestEpisodeResolve },
 }))
 
 const { animeEpisodesService } = await import('@anime/services/anime-episodes')
@@ -55,6 +70,8 @@ const input = { malId: 1, page: 1, limit: 24 }
 beforeEach(() => {
   vi.clearAllMocks()
   getAnime.mockResolvedValue({ malId: 1 })
+  getEpisodePlayback.mockResolvedValue({ sub: [], dub: [], subtitles: [] })
+  requestEpisodeResolve.mockResolvedValue(false)
 })
 
 describe('animeEpisodesService.getEpisodes', () => {
@@ -94,32 +111,154 @@ describe('animeEpisodesService.getEpisodes', () => {
 })
 
 describe('animeEpisodesService.getEpisode', () => {
-  it('maps the episode with its synopsis', async () => {
+  it('maps the episode with its synopsis and attaches fresh per-request playback', async () => {
+    const playback = {
+      sub: [
+        {
+          id: 42,
+          provider: 'sun',
+          serverName: 'VidSrc',
+          format: 'hls',
+          quality: '1080p',
+          priority: 10,
+          url: `/api/stream/42/1700086400/${'a'.repeat(64)}`,
+          audioLanguage: 'ja',
+          subtitleType: 'none',
+          hardsubLanguage: null,
+          hasSubtitles: false,
+        },
+      ],
+      dub: [],
+      subtitles: [],
+    }
     getEpisode.mockResolvedValue(row)
+    getEpisodePlayback.mockResolvedValue(playback)
 
     const { value } = await animeEpisodesService.getEpisode(1, 1)
 
     expect(getEpisode).toHaveBeenCalledWith(1, 1)
     expect(value.synopsis).toBe('Tijuana.')
+    expect(value.playback).toEqual(playback)
     expect(getAnime).toHaveBeenCalledWith(1)
+    expect(getEpisodePlayback).toHaveBeenCalledWith(10)
+    expect(requestEpisodeResolve).not.toHaveBeenCalled()
   })
 
-  it('throws EPISODE_NOT_FOUND when the anime exists', async () => {
+  it('triggers lazy-refresh when playback has no sub or dub sources and re-fetches on resolve', async () => {
+    const refreshedPlayback = {
+      sub: [
+        {
+          id: 99,
+          provider: 'bee',
+          serverName: 'MegaPlay',
+          format: 'hls',
+          quality: '1080p',
+          priority: 1,
+          url: `/api/stream/99/1700086400/${'b'.repeat(64)}`,
+          audioLanguage: 'ja',
+          subtitleType: 'none',
+          hardsubLanguage: null,
+          hasSubtitles: false,
+        },
+      ],
+      dub: [],
+      subtitles: [],
+    }
+    getEpisode.mockResolvedValue(row)
+    getEpisodePlayback
+      .mockResolvedValueOnce({ sub: [], dub: [], subtitles: [] })
+      .mockResolvedValueOnce(refreshedPlayback)
+    requestEpisodeResolve.mockResolvedValue(true)
+
+    const { value } = await animeEpisodesService.getEpisode(1, 1)
+
+    expect(requestEpisodeResolve).toHaveBeenCalledWith({
+      malId: 1,
+      episodeNumber: 1,
+      episodeId: 10,
+      forceRefresh: false,
+    })
+    expect(getEpisodePlayback).toHaveBeenCalledTimes(2)
+    expect(value.playback).toEqual(refreshedPlayback)
+  })
+
+  it('forces provider refresh when options.refresh is true even if sources already exist', async () => {
+    const existingPlayback = {
+      sub: [
+        {
+          id: 42,
+          provider: 'sun',
+          serverName: 'VidSrc',
+          format: 'hls',
+          quality: '1080p',
+          priority: 10,
+          url: `/api/stream/42/1700086400/${'a'.repeat(64)}`,
+          audioLanguage: 'ja',
+          subtitleType: 'none',
+          hardsubLanguage: null,
+          hasSubtitles: false,
+        },
+      ],
+      dub: [],
+      subtitles: [],
+    }
+    const refreshedPlayback = {
+      sub: [
+        {
+          id: 43,
+          provider: 'bee',
+          serverName: 'MegaPlay',
+          format: 'hls',
+          quality: '1080p',
+          priority: 1,
+          url: `/api/stream/43/1700086400/${'c'.repeat(64)}`,
+          audioLanguage: 'ja',
+          subtitleType: 'none',
+          hardsubLanguage: null,
+          hasSubtitles: false,
+        },
+      ],
+      dub: [],
+      subtitles: [],
+    }
+    getEpisode.mockResolvedValue(row)
+    getEpisodePlayback
+      .mockResolvedValueOnce(existingPlayback)
+      .mockResolvedValueOnce(refreshedPlayback)
+    requestEpisodeResolve.mockResolvedValue(true)
+
+    const { value } = await animeEpisodesService.getEpisode(1, 1, {
+      refresh: true,
+    })
+
+    expect(requestEpisodeResolve).toHaveBeenCalledWith({
+      malId: 1,
+      episodeNumber: 1,
+      episodeId: 10,
+      forceRefresh: true,
+    })
+    expect(getEpisodePlayback).toHaveBeenCalledTimes(2)
+    expect(value.playback).toEqual(refreshedPlayback)
+  })
+
+  it('throws EPISODE_NOT_FOUND when the anime exists without minting playback', async () => {
     getEpisode.mockResolvedValue(undefined)
     getAnime.mockResolvedValue({ malId: 1 })
 
     await expect(animeEpisodesService.getEpisode(1, 99)).rejects.toMatchObject({
       code: ErrorCodes.EPISODE_NOT_FOUND,
     })
+    expect(getEpisodePlayback).not.toHaveBeenCalled()
   })
 
-  it('throws ANIME_NOT_FOUND when the anime is missing', async () => {
+  it('throws ANIME_NOT_FOUND when the anime is missing without minting playback', async () => {
     getEpisode.mockResolvedValue(undefined)
     getAnime.mockResolvedValue(undefined)
 
     await expect(animeEpisodesService.getEpisode(2, 1)).rejects.toMatchObject({
       code: ErrorCodes.ANIME_NOT_FOUND,
     })
+    expect(getEpisodePlayback).not.toHaveBeenCalled()
   })
 })
 

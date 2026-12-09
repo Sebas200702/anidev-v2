@@ -59,6 +59,11 @@ services:
       - APP_BASE_URL=${APP_BASE_URL:?set APP_BASE_URL in .env}
       - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in .env}
       - SENTRY_DSN=${SENTRY_DSN:-}
+      # HMAC secret for signed /api/stream playback URLs; when unset the episode
+      # API returns empty playback (STREAM_NOT_CONFIGURED) instead of crashing.
+      - STREAM_SIGNING_SECRET=${STREAM_SIGNING_SECRET:-}
+      - PROVIDER_SERVICE_URL=${PROVIDER_SERVICE_URL:-}
+      - PROVIDER_SERVICE_SECRET=${PROVIDER_SERVICE_SECRET:-}
       # Object storage (optional: all S3_* or none; see `.env.example`).
       # Inside the compose network the endpoint is the service name, so it
       # differs from the host-dev value (http://localhost:9000).

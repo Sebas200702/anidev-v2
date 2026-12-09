@@ -20,6 +20,8 @@ import type { AnimeEpisodeDetail } from '@anime/types'
 import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { CacheTtl } from '@lib/cache/config'
+import { providerClient } from '../../../streaming/services/provider-client'
+import { streamingService } from '../../../streaming/services/streaming'
 import { assertAnimeExists } from './helpers'
 
 const setStale = <T>(key: string, value: T) =>
@@ -75,7 +77,13 @@ export const animeEpisodesService = {
   },
 
   /**
-   * Loads one episode by number, with its synopsis.
+   * Loads one episode by number, with its synopsis and freshly minted playback.
+   *
+   * @remarks
+   * Signed playback URLs are NEVER cached in Redis/Dragonfly: episode metadata
+   * is resolved through {@link withStaleCache} with an empty playback shell,
+   * and signed `playback` sources/subtitles are minted fresh per request via
+   * {@link streamingService.getEpisodePlayback}.
    *
    * @param malId - Parent anime MAL ID
    * @param number - Episode number
@@ -87,10 +95,11 @@ export const animeEpisodesService = {
    */
   async getEpisode(
     malId: number,
-    number: number
+    number: number,
+    options?: { refresh?: boolean }
   ): Promise<StaleResult<AnimeEpisodeDetail>> {
     const key = animeEpisodesCache.episodeKey(malId, number)
-    return withStaleCache({
+    const { value: episode, isStale } = await withStaleCache({
       key,
       staleKey: `${key}:stale`,
       getCache: () => animeEpisodesCache.getEpisode(malId, number),
@@ -108,5 +117,27 @@ export const animeEpisodesService = {
         throw episodeNotFound(malId, number)
       },
     })
+
+    let playback = await streamingService.getEpisodePlayback(episode.id)
+    const shouldRefresh =
+      Boolean(options?.refresh) ||
+      (playback.sub.length === 0 && playback.dub.length === 0)
+
+    if (shouldRefresh) {
+      const resolved = await providerClient.requestEpisodeResolve({
+        malId,
+        episodeNumber: number,
+        episodeId: episode.id,
+        forceRefresh: Boolean(options?.refresh),
+      })
+      if (resolved) {
+        playback = await streamingService.getEpisodePlayback(episode.id)
+      }
+    }
+
+    return {
+      value: { ...episode, playback },
+      isStale,
+    }
   },
 }

@@ -42,10 +42,10 @@ const callList = (malId: string, search = '') =>
     params: { malId },
   })
 
-const callDetail = (malId: string, number: string) =>
+const callDetail = (malId: string, number: string, search = '') =>
   (detailRoute as RouteFn)({
     request: new Request(
-      `http://localhost:4321/api/anime/${malId}/episodes/${number}`
+      `http://localhost:4321/api/anime/${malId}/episodes/${number}${search}`
     ),
     params: { malId, number },
   })
@@ -116,9 +116,36 @@ describe('GET /api/anime/[malId]/episodes', () => {
 })
 
 describe('GET /api/anime/[malId]/episodes/[number]', () => {
-  it('returns the episode detail', async () => {
+  it('returns the episode detail with signed playback sources and subtitles', async () => {
+    const hmac = 'a'.repeat(64)
+    const playback = {
+      sub: [
+        {
+          id: 42,
+          provider: 'sun',
+          serverName: 'VidSrc',
+          format: 'hls',
+          quality: '1080p',
+          priority: 10,
+          url: `/api/stream/42/1700086400/${hmac}`,
+          audioLanguage: 'ja',
+          subtitleType: 'softsub',
+          hardsubLanguage: null,
+          hasSubtitles: true,
+        },
+      ],
+      dub: [],
+      subtitles: [
+        {
+          id: 7,
+          language: 'en',
+          label: 'English',
+          url: `/api/stream/42/1700086400/${hmac}/vtt/zTlM7GtoUrCgk4IJEESVkQ`,
+        },
+      ],
+    }
     getEpisode.mockResolvedValue({
-      value: { ...item, synopsis: 'Tijuana.' },
+      value: { ...item, synopsis: 'Tijuana.', playback },
       isStale: true,
     })
 
@@ -126,9 +153,49 @@ describe('GET /api/anime/[malId]/episodes/[number]', () => {
     const body = await res.json()
 
     expect(res.status).toBe(200)
-    expect(getEpisode).toHaveBeenCalledWith(1, 1)
+    expect(getEpisode).toHaveBeenCalledWith(1, 1, { refresh: false })
     expect(body.data.synopsis).toBe('Tijuana.')
+    expect(body.data.playback).toEqual(playback)
     expect(body.meta.stale).toBe(true)
+  })
+
+  it('passes refresh: true to the service when ?refresh=1 is provided', async () => {
+    getEpisode.mockResolvedValue({
+      value: {
+        ...item,
+        synopsis: 'Tijuana.',
+        playback: { sub: [], dub: [], subtitles: [] },
+      },
+      isStale: false,
+    })
+
+    const res = await callDetail('1', '1', '?refresh=1')
+
+    expect(res.status).toBe(200)
+    expect(getEpisode).toHaveBeenCalledWith(1, 1, { refresh: true })
+  })
+
+  it('rejects an invalid refresh query value with 400', async () => {
+    const res = await callDetail('1', '1', '?refresh=bogus')
+    expect(res.status).toBe(400)
+    expect(getEpisode).not.toHaveBeenCalled()
+  })
+
+  it('returns the episode detail with empty playback when signing is unconfigured', async () => {
+    getEpisode.mockResolvedValue({
+      value: {
+        ...item,
+        synopsis: 'Tijuana.',
+        playback: { sub: [], dub: [], subtitles: [] },
+      },
+      isStale: false,
+    })
+
+    const res = await callDetail('1', '1')
+    const body = await res.json()
+
+    expect(res.status).toBe(200)
+    expect(body.data.playback).toEqual({ sub: [], dub: [], subtitles: [] })
   })
 
   it('rejects a non-integer episode number with 400', async () => {

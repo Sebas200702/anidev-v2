@@ -8,8 +8,16 @@ import type {
   AnimeEpisodeItem,
   EpisodeDB,
 } from '@anime/types'
+import type { AnimeEpisodePlayback } from '@anime/types/anime-episode.d-types'
 import { EPISODE_THUMBNAIL_MEDIA_TYPE } from '@media/constants'
 import { buildMediaUrl } from '@media/mappers/media-url'
+
+/** Empty unsigned playback placeholder stored with cached episode metadata. */
+export const EMPTY_EPISODE_PLAYBACK: AnimeEpisodePlayback = {
+  sub: [],
+  dub: [],
+  subtitles: [],
+}
 
 /**
  * Maps one row to a list item.
@@ -51,14 +59,20 @@ export const mapAnimeEpisodeItems = (rows: EpisodeDB[]): AnimeEpisodeItem[] =>
   rows.map(mapAnimeEpisodeItem)
 
 /**
- * Maps one row to an {@link AnimeEpisodeDetail} with its synopsis.
+ * Maps one row to an {@link AnimeEpisodeDetail} with its synopsis and playback.
  *
  * @param row - The `episode` row
+ * @param playback - Per-request signed playback payload; defaults to empty so
+ * cached episode metadata never stores signed URLs
  * @returns Detail payload; `duration` / `aired` are the unparsed source text
  *
  * @see {@link animeEpisodesService.getEpisode}
  */
-export const mapAnimeEpisodeDetail = (row: EpisodeDB): AnimeEpisodeDetail => ({
+export const mapAnimeEpisodeDetail = (
+  row: EpisodeDB,
+  playback: AnimeEpisodePlayback = EMPTY_EPISODE_PLAYBACK
+): AnimeEpisodeDetail => ({
   ...mapAnimeEpisodeItem(row),
   synopsis: row.synopsis,
+  playback,
 })

@@ -101,6 +101,21 @@ export const ErrorCodes = {
   MEDIA_NOT_FOUND: 'MEDIA_NOT_FOUND',
   /** Semantic media path invalid or unsupported — HTTP 400 / 500 depending on error class. */
   INVALID_IMAGE_PATH: 'INVALID_IMAGE_PATH',
+
+  /** Stream signature missing, tampered, or the signed URL expired — HTTP 401 via {@link DomainError}. */
+  SIGNATURE_INVALID: 'SIGNATURE_INVALID',
+  /** Streaming not configured on this deployment (no signing secret) — HTTP 404. */
+  STREAM_NOT_CONFIGURED: 'STREAM_NOT_CONFIGURED',
+  /** No `episode_source` row for the signed serial id — HTTP 404. */
+  STREAM_SOURCE_NOT_FOUND: 'STREAM_SOURCE_NOT_FOUND',
+  /** Sealed stream payload is corrupt or not an absolute http(s) URL — HTTP 400. */
+  STREAM_SOURCE_INVALID: 'STREAM_SOURCE_INVALID',
+  /** Upstream host is not in the streaming allow-list (SSRF guard) — HTTP 400. */
+  STREAM_HOST_NOT_ALLOWED: 'STREAM_HOST_NOT_ALLOWED',
+  /** Upstream stream fetch failed after the s1→s2 fallback — HTTP 503 via {@link InfraError}. */
+  STREAM_UPSTREAM_ERROR: 'STREAM_UPSTREAM_ERROR',
+  /** `MIRURO_SEAL_KEY` is malformed — HTTP 503 via {@link InfraError} (env validates the shape at import). */
+  STREAM_SEAL_KEY_INVALID: 'STREAM_SEAL_KEY_INVALID',
 } as const
 
 /**
