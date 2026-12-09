@@ -10,7 +10,8 @@ name: Deploy & Release
 #   the middle commit's `:<sha>` image may be skipped (master stays correct).
 #
 # - `deploy` runs after the build and asks Dokploy (API, secrets
-#   `DOKPLOY_URL`, `DOKPLOY_API_KEY`, `DOKPLOY_APPLICATION_ID`) to pull
+#   `DOKPLOY_URL`, `DOKPLOY_API_KEY`, `DOKPLOY_APPLICATION_ID`), reached over
+#   Tailscale (`TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET`, `tag:ci`), to pull
 #   `:latest` and restart the app. It is independent of `release`.
 #
 # - `release` runs after the build and is serialized (`release-master`) so two
@@ -109,6 +110,15 @@ jobs:
     permissions: {}
 
     steps:
+      # Dokploy is only reachable through the tailnet: join it as an
+      # ephemeral `tag:ci` node (OAuth client), gone shortly after the job.
+      - name: Join the tailnet
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
       - name: Trigger Dokploy deploy
         env:
           DOKPLOY_URL: ${{ secrets.DOKPLOY_URL }}
