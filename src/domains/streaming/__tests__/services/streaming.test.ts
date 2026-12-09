@@ -157,7 +157,10 @@ describe('streamingService.handleStreamRequest — configuration gate', () => {
 describe('streamingService.handleStreamRequest — signature gate', () => {
   it('rejects a tampered hmac with the typed 401 error', async () => {
     const { manifest } = signedPath()
-    const tampered = `${manifest.slice(0, -1)}0`
+    // Flip the last hex digit to a different one: a fixed '0' is a no-op when
+    // the HMAC already ends in '0' (1 in 16 signatures), which made this flaky.
+    const flipped = manifest.endsWith('0') ? '1' : '0'
+    const tampered = `${manifest.slice(0, -1)}${flipped}`
     await expect(
       streamingService.handleStreamRequest(manifestRequest(tampered), tampered)
     ).rejects.toMatchObject({ name: 'DomainError', code: 'SIGNATURE_INVALID' })
