@@ -15,7 +15,9 @@
  * @see {@link module:lib/db/schemas/manga-media} for cover and banner assets
  * @see {@link module:lib/db/schemas/anime} for the anime counterpart
  */
+import { sql } from 'drizzle-orm'
 import {
+  check,
   index,
   integer,
   pgTable,
@@ -68,6 +70,10 @@ export const manga = pgTable(
     index('manga_type_idx').on(t.type),
     index('manga_score_idx').on(t.score),
     index('manga_status_idx').on(t.status),
+    check(
+      'manga_status_check',
+      sql`${t.status} IS NULL OR ${t.status} IN ('currently_publishing', 'discontinued', 'finished', 'not_yet_published', 'on_hiatus')`
+    ),
     index('manga_title_trgm_idx').using('gin', t.title.op('gin_trgm_ops')),
     index('manga_title_english_trgm_idx').using(
       'gin',

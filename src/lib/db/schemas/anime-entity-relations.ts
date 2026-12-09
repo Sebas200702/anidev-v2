@@ -15,7 +15,15 @@ import { character } from '@db/schemas/character'
 import { producer } from '@db/schemas/producer'
 import { staff } from '@db/schemas/staff'
 
-import { index, integer, primaryKey, pgTable, text } from 'drizzle-orm/pg-core'
+import {
+  check,
+  index,
+  integer,
+  primaryKey,
+  pgTable,
+  text,
+} from 'drizzle-orm/pg-core'
+import { sql } from 'drizzle-orm'
 
 /**
  * Staff credits (`anime_staff` table) attached to an anime with role metadata.
@@ -90,6 +98,10 @@ export const animeCharacter = pgTable(
   (t) => [
     primaryKey({ columns: [t.animeId, t.characterId, t.role] }),
     index('anime_character_character_id_idx').on(t.characterId),
+    check(
+      'anime_character_role_check',
+      sql`${t.role} IN ('Main', 'Supporting', 'Background')`
+    ),
   ]
 )
 
@@ -114,6 +126,14 @@ export const animeRelatedAnime = pgTable(
   (t) => [
     primaryKey({ columns: [t.animeId, t.relatedAnimeId, t.relationType] }),
     index('anime_relation_related_anime_id_idx').on(t.relatedAnimeId),
+    check(
+      'anime_relation_type_check',
+      sql`${t.relationType} IN ('Sequel', 'Prequel', 'Side Story', 'Alternative Setting', 'Alternative Version', 'Parent Story', 'Full Story', 'Spin-off', 'Summary', 'Character', 'Adaptation', 'Other')`
+    ),
+    check(
+      'anime_relation_no_self_check',
+      sql`${t.animeId} <> ${t.relatedAnimeId}`
+    ),
   ]
 )
 

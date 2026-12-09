@@ -14,7 +14,9 @@
  * @see {@link module:lib/db/schemas/music-relations} for artist credits
  * @see {@link module:lib/db/schemas/anime-relations.animeMusic} for anime links
  */
+import { sql } from 'drizzle-orm'
 import {
+  check,
   date,
   index,
   integer,
@@ -30,23 +32,27 @@ import {
  * **Key columns:**
  * - `id` — Primary key; stable music catalog id from import source.
  * - `title` — Track title (nullable for incomplete imports).
- * - `type` — Track category (OP, ED, Insert, etc.); required.
+ * - `type` — Track category, `OP` or `ED` (CHECK-enforced); required.
  */
-export const music = pgTable('music', {
-  id: integer('id').primaryKey().notNull(),
-  title: text('title'),
-  type: text('type').notNull(),
-  /** Álbum al que pertenece la pista (Spotify/iTunes). */
-  album: text('album'),
-  /** Duración en segundos (Spotify/iTunes). */
-  duration: integer('duration'),
-  /** Fecha de publicación del álbum. */
-  releaseDate: date('release_date'),
-  /** Letra de la canción cuando la fuente la publica. */
-  lyrics: text('lyrics'),
-  /** Fuente que aportó la fila (mal, ann, animethemes, spotify, itunes). */
-  source: text('source'),
-})
+export const music = pgTable(
+  'music',
+  {
+    id: integer('id').primaryKey().notNull(),
+    title: text('title'),
+    type: text('type').notNull(),
+    /** Álbum al que pertenece la pista (Spotify/iTunes). */
+    album: text('album'),
+    /** Duración en segundos (Spotify/iTunes). */
+    duration: integer('duration'),
+    /** Fecha de publicación del álbum. */
+    releaseDate: date('release_date'),
+    /** Letra de la canción cuando la fuente la publica. */
+    lyrics: text('lyrics'),
+    /** Fuente que aportó la fila (mal, ann, animethemes, spotify, itunes). */
+    source: text('source'),
+  },
+  (t) => [check('music_type_check', sql`${t.type} IN ('OP', 'ED')`)]
+)
 
 /**
  * Versioned variant (`music_version` table) of a music track.

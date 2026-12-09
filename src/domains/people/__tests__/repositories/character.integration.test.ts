@@ -54,7 +54,7 @@ describe.skipIf(!enabled)('character repositories (integration)', () => {
     )
     await q(
       `INSERT INTO anime_character (anime_id, character_id, role) VALUES
-       ($1,$3,'MAIN'),($1,$3,'Main'),($2,$3,'Main') ON CONFLICT DO NOTHING`,
+       ($1,$3,'Main'),($2,$3,'Main') ON CONFLICT DO NOTHING`,
       [ANIME_ID, ADULT_ANIME_ID, CHARACTER_ID]
     )
     await q(
@@ -128,7 +128,7 @@ describe.skipIf(!enabled)('character repositories (integration)', () => {
     expect(voices.map((v) => v.language)).toEqual(['Japanese', 'English'])
   })
 
-  it('dedupes role casing, keeps the safe floor and ranks main first', async () => {
+  it('keeps the safe floor and ranks main first', async () => {
     const rows = await appearances.getAppearances(CHARACTER_ID, {
       page: 1,
       limit: 10,

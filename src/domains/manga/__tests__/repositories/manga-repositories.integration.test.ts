@@ -39,8 +39,9 @@ describe.skipIf(!enabled)('manga repositories (integration)', () => {
 
     await pool.query(
       `INSERT INTO manga (mal_id, type, title, status, year, chapters, synopsis)
-       VALUES ($1,'manga','Synonym Probe Manga','Finished',2020,10,'probe')
-       ON CONFLICT (mal_id) DO UPDATE SET title = EXCLUDED.title`,
+       VALUES ($1,'manga','Synonym Probe Manga','finished',2020,10,'probe')
+       ON CONFLICT (mal_id) DO UPDATE SET
+         title = EXCLUDED.title, status = EXCLUDED.status`,
       [PROBE_ID]
     )
     await pool.query(
