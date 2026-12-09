@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.29.0](https://github.com/Sebas200702/anidev-v2/compare/v0.28.0...v0.29.0) (2026-12-09)
+
+### Features
+
+- **streaming:** integrate tatakai provider and native mp4 playback ([#203](https://github.com/Sebas200702/anidev-v2/issues/203)) ([edc3fea](https://github.com/Sebas200702/anidev-v2/commit/edc3fea2be15ccb10d3d9dfb15684f4fe06f60d3))
+
 ## [0.28.0](https://github.com/Sebas200702/anidev-v2/compare/v0.27.0...v0.28.0) (2026-12-09)
 
 ### Features
