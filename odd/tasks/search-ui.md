@@ -14,8 +14,8 @@ Mockups (approved): https://claude.ai/artifact/GUMRzMJhv1Va6XwomwuY6r
 
 ## Tasks
 
-- [x] T1 S3 inline — composed-URL codec: parse/build/canonicalize + tests (pure, `@search/utils/search-url`)
-- [ ] T2 S5 inline — query counter: schema + local migration + repo/service, record on execution (RISK item 1: new table, local migration only)
+- [x] T1 S3 inline — composed-URL codec: parse/build/canonicalize + tests (pure, `@search/utils/search-url`) · 086a2ca
+- [x] T2 S5 inline — query counter: schema + local migration + repo/service, record on execution (RISK item 1: new table, local migration only)
 - [ ] T3 S3,S4 inline — `/search/[...slug]` route, legacy 301s, robots/canonical/prev-next policy
 - [ ] T4 S2 inline — results page UI components (+ showcase entries)
 - [ ] T5 S1,S6 inline — quick-search modal (`<dialog>` + plain script) wired to header button, mobile, empty state

@@ -56,3 +56,12 @@ export const SEARCH_QUERY_MAX_LENGTH = 100
 
 /** Highest page a composed URL may address (mirrors the API schema). */
 export const SEARCH_MAX_PAGE = 10_000
+
+/**
+ * Executions a free-text search needs before its composed URL is indexable.
+ * Keeps one-off queries (typos, spam) out of the index.
+ */
+export const SEARCH_QUERY_MIN_RUNS = 2
+
+/** Longest canonical path the stats counter stores (bounds row size). */
+export const SEARCH_STATS_PATH_MAX_LENGTH = 300
