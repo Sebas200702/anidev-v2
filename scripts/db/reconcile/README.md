@@ -21,6 +21,8 @@ changes 0 rows. E2E fixture rows (ids `999000000..999999999`) are never touched.
 4. `04-music.sql` — real-vs-real duplicate songs: the same anime scraped the
    same song twice (see below).
 
+5. `05-manual.sql` — the manual cases the maintainer decided (see below).
+
 Later scripts are added in numeric order; run them in that order.
 
 ## Run
@@ -36,6 +38,7 @@ $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/01-vocabulary.sql 2>&1 | tee
 $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/02-entities.sql 2>&1 | tee run-02.log
 $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/03-taxonomy.sql 2>&1 | tee run-03.log
 $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/04-music.sql 2>&1 | tee run-04.log
+$RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/05-manual.sql 2>&1 | tee run-05.log
 $RUN -At -F, -f - < scripts/db/audit/audit.sql > audit-after.csv
 diff audit-before.csv audit-after.csv
 ```
@@ -49,6 +52,7 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/01-vocabulary.sq
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/02-entities.sql 2>&1 | tee run-02.log
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/03-taxonomy.sql 2>&1 | tee run-03.log
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/04-music.sql 2>&1 | tee run-04.log
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/05-manual.sql 2>&1 | tee run-05.log
 psql "$DATABASE_URL" -At -F, -f scripts/db/audit/audit.sql > audit-prod-after.csv
 diff audit-prod-before.csv audit-prod-after.csv
 ```
@@ -119,3 +123,29 @@ Expected diff: `music_same_title_type_in_anime` 198 -> 96 and
 `anime_music_sequence_collisions` 2,615 -> 2,550. The rest are legit: NULL
 sequence groups (1,981, different songs of one anime), synthetic AniList songs
 without a MAL twin, cover versions and reuse.
+
+## 05-manual.sql
+
+Applies only the rules approved in `odd/tasks/data-reconciliation.md` (L16);
+the cases it leaves are listed by `scripts/db/audit/manual-cases.sql`. Same
+copy-then-delete mechanics as 02 (children cascade). Prints one `NOTICE` per
+rule step; a second run changes 0 rows.
+
+1. 37 synthetic characters with several real twins merge into the candidate
+   whose `mal_id` = the synthetic `anilist_id`, else the one with most
+   anime+manga links, ties -> lowest id. The MAL-vs-MAL pair is not merged.
+2. Synthetic song 1301485709 merges into 5408 (guarded by ids, type, titles
+   and the shared anime 16005).
+3. Same anime + title + type song groups with at most one sequenced song fold
+   into one survivor (the sequenced song, else most data, lowest id) with the
+   union of artists, streams, media, versions and anime links. The exact-twin
+   groups merge per sequence; their NULL-sequence fragments fold only when the
+   group has a single sequence, else they stay (8 rows). Groups with several
+   distinct sequences are untouched. `music_resolution.song_id` is never
+   touched.
+4. `Other` relation rows are deleted when the pair also holds a specific type
+   (anime and manga).
+5. Pairs holding both Prequel and Sequel in one direction are oriented by
+   date: `(a, b, 'Sequel')` means b is later than a (`aired_from` /
+   `published_from`); the contradicting row is deleted. NULL or equal dates
+   leave the pair untouched.
