@@ -1,9 +1,9 @@
-// Client JS budget check: prints per-chunk gzip sizes, refuses dedicated React
-// runtime chunks (zero-island invariant from F.1), and enforces an absolute
-// gzip ceiling. Totals legitimately vary by build environment (see
-// client-budget.json notes: DSN presence ±45KB, unstable chunk hashes), so the
-// committed baseline is for human comparison only — the gate fails on the two
-// stable invariants, never on exact-total matching.
+// Client JS budget check: prints per-chunk gzip sizes, caps dedicated React
+// runtime chunks (bounded to the single watch-page player island introduced in
+// Fase 5), and enforces an absolute gzip ceiling. Totals legitimately vary by
+// build environment (see client-budget.json notes: DSN presence ±45KB, unstable
+// chunk hashes), so the committed baseline is for human comparison only — the
+// gate fails on the two stable invariants, never on exact-total matching.
 // Usage: `bun scripts/client-budget.mjs` (runs in the CI `gate` job).
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -26,17 +26,18 @@ for (const chunk of chunks) {
 }
 console.log(`total gzip=${total}`)
 
+const budget = existsSync(budgetPath)
+  ? JSON.parse(readFileSync(budgetPath, 'utf-8'))
+  : null
+const maxReactChunks = budget?.maxReactRuntimeChunks ?? 0
 const reactChunks = chunks.filter((chunk) => /react/i.test(chunk.name))
-if (reactChunks.length > 0) {
+if (reactChunks.length > maxReactChunks) {
   console.error(
-    `React runtime chunks shipped: ${reactChunks.map((c) => c.name).join(', ')}`
+    `React runtime chunks shipped (${reactChunks.length} > ${maxReactChunks}): ${reactChunks.map((c) => c.name).join(', ')}`
   )
   process.exit(1)
 }
 
-const budget = existsSync(budgetPath)
-  ? JSON.parse(readFileSync(budgetPath, 'utf-8'))
-  : null
 const ceiling = budget?.maxTotalGzip ?? 150000
 if (budget?.baseline) {
   console.log(
@@ -47,4 +48,6 @@ if (total > ceiling) {
   console.error(`client budget exceeded: gzip total ${total} > ${ceiling}`)
   process.exit(1)
 }
-console.log(`within budget (total ${total} <= ceiling ${ceiling})`)
+console.log(
+  `within budget (total ${total} <= ceiling ${ceiling}, react chunks ${reactChunks.length} <= ${maxReactChunks})`
+)

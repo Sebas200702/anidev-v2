@@ -1,6 +1,7 @@
 {
-  "notes": "Totals vary by build environment: with PUBLIC_SENTRY_DSN set (local .env), the Sentry browser SDK ships in page.* (~+45KB gzip); without it (CI/prod builds) page.* is ~empty. Chunk hashes are unstable across builds. The gate therefore enforces (a) no *react* runtime chunks and (b) total gzip <= maxTotalGzip, and prints the baseline below for human comparison only.",
-  "maxTotalGzip": 150000,
+  "notes": "Totals vary by build environment: with PUBLIC_SENTRY_DSN set (local .env), the Sentry browser SDK ships in page.* (~+45KB gzip); without it (CI/prod builds) page.* is ~empty. Chunk hashes are unstable across builds. Fase 5 introduces the first client:only=\"react\" island (Video.js 10 + hls.js on /anime/[malId]/episode/[number], ~250KB gzip, loaded only on the watch route). The gate therefore enforces (a) at most maxReactRuntimeChunks dedicated *react* runtime chunks and (b) total gzip <= maxTotalGzip, and prints the baseline below for human comparison only.",
+  "maxReactRuntimeChunks": 1,
+  "maxTotalGzip": 420000,
   "baseline": {
     "totalGzip": 111884,
     "chunks": [
