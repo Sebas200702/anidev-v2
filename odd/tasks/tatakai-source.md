@@ -79,9 +79,9 @@ en el worktree del scraper.
   build exit 0; biome limpio; corrección de contrato S2: envelope envuelto;
   Risk: item 5 — live probe pendiente T4). Fix timeout `7a656cc`: cold
   fan-out medido 142 s > default 8 s → `DEFAULT_TOKO_TIMEOUT_MS = 180_000`
-  + env `TOKO_TIMEOUT_MS` wired en server.ts; RED→GREEN 10/10 focused,
-  suite 543 pass/97 skip/0 fail, build exit 0. Spot checks parent: anidev
-  resolver 8/8, scraper tatakai 10/10 re-ejecutados ✅
+  - env `TOKO_TIMEOUT_MS` wired en server.ts; RED→GREEN 10/10 focused,
+    suite 543 pass/97 skip/0 fail, build exit 0. Spot checks parent: anidev
+    resolver 8/8, scraper tatakai 10/10 re-ejecutados ✅
 - **T2** [S6] scraper: `toko-sidecar/` Docker + compose + runbook —
   delegated (writer B, paralelo) — **done** @ `6ef6e98` (Toko pineado
   `toko-v4.5.11`/`bc99281`, docker build OK ~40s, `toko.kai` reproducible
@@ -157,3 +157,26 @@ Forecast de líneas autoradas: ~660 (T1 ~450, T2 ~150, T3 ~60).
   (SESSION_SECRET_KEY ≥50 bytes, SUPERUSER email:password). Nota T4: el seed
   E2E usa IDs sintéticos `999_000_xxx` — el probe live insertará un anime
   real (One Piece, anilistId 21) en la DB local.
+- **L6** (2026-12-09): T4-ext done (HLS rewrite + segmento TS 1.16 MB + VTT
+  normalizado, build exit 0). RDD assess: anidev `medium/under_budget`
+  (201 líneas, review no due — slice pendiente); scraper `high/high_risk`
+  (escalado item 5: sidecar Docker deployable + env wiring; 1175 líneas) →
+  review nativo due tras el verificador independiente. Verificador
+  independiente lanzado (feature completo, ambos repos). Defectos
+  pre-existentes registrados como advisories/follow-ups: mapeo 500-vs-503
+  en handshake timeout, subs ASS sin verificar, episode_subtitle sin
+  columna provider.
+- **L7** (2026-12-09): Review nativo completado (0 CRITICAL, 4 WARNING,
+  5 ADVISORY). `handfish` limpio (S5). En `anime-scraper-v2-tatakai`
+  corregidos los 4 WARNING: (1) validación `http(s):` en `row.url` y
+  subtítulos `src`, (2) whitelist de headers case-insensitive con
+  canonicalización (`Referer`/`Origin`/`User-Agent`) y rechazo de
+  `[\r\n\0]`/vacíos, (3) guard `Number.isFinite(timeoutMs) && timeoutMs > 0`
+  en `TatakaiProvider` y `CONFIG.TOKO_TIMEOUT_MS` + validación de
+  `episodeNumber` entero positivo, (4) `toko-sidecar/docker-compose.yml`
+  bind a `127.0.0.1:8099:8099`. Tests scraper: 16/16 focused, 549/549 unit
+  (97 DB skip, 0 fail); Biome limpio. Tests `handfish`: 2250/2250 unit
+  (78 DB skip, 0 fail), `check:types` OK. DB local conectada al volumen
+  `anidev-v2_postgres_data` (PG 16, 30 565 animes) + migraciones 0018/0019
+  aplicadas + provider server en `:8098` + `PROVIDER_SERVICE_URL` en `.env`
+  - episodios live resueltos para múltiples animes.
