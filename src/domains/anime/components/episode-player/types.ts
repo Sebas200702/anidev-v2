@@ -12,11 +12,16 @@ export interface EpisodePlaybackSource {
   quality: string | null
   priority: number
   url: string
+  audioLanguage?: string
+  subtitleType?: 'softsub' | 'hardsub' | 'none'
+  hardsubLanguage?: string | null
+  hasSubtitles?: boolean
 }
 
 export interface EpisodeSubtitleTrack {
   id: number
   language: string
+  label?: string
   url: string
 }
 

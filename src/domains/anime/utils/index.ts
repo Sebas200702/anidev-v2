@@ -4,8 +4,26 @@
  * @module domains/anime/utils
  */
 export { hasSearchIntent } from './search-intent'
+export {
+  type AnimeDetailSections,
+  loadAnimeDetailSections,
+} from './load-anime-detail-sections'
 export { MAX_MAL_ID, parseMalId } from './parse-mal-id'
 export {
   type AnimePageResolution,
   resolveAnimePage,
 } from './resolve-anime-page'
+export { formatPersonName } from './person-name'
+export {
+  ANIME_DETAIL_TABS,
+  ANIME_TAB_SWAPPED_EVENT,
+  type AnimeDetailTab,
+  type AnimeDetailTabLink,
+  buildAnimeTabHref,
+  buildAnimeTabPartialHref,
+  getAvailableTabs,
+  isAnimeTabAvailable,
+  matchAnimeTabHref,
+  parseAnimeDetailTab,
+  summarizeItems,
+} from './anime-detail-tab'

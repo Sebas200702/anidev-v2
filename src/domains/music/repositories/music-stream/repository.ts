@@ -5,8 +5,17 @@
 import { db } from '@db/client'
 import { musicStream } from '@db/schemas/music-stream'
 import type { MusicStreamDB } from '@music/types/music-db-types'
-import { eq } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 import { dbError } from '@shared/errors/db-errors'
+
+const STREAM_COLUMNS = {
+  id: musicStream.id,
+  musicId: musicStream.musicId,
+  provider: musicStream.provider,
+  url: musicStream.url,
+  externalId: musicStream.externalId,
+  country: musicStream.country,
+}
 
 /**
  * Reads the store links linked to a music record.
@@ -38,20 +47,38 @@ export const musicStreamRepository = {
   async findStreamsByMusicId(musicId: number): Promise<MusicStreamDB[]> {
     try {
       const rows = await db
-        .select({
-          id: musicStream.id,
-          musicId: musicStream.musicId,
-          provider: musicStream.provider,
-          url: musicStream.url,
-          externalId: musicStream.externalId,
-          country: musicStream.country,
-        })
+        .select(STREAM_COLUMNS)
         .from(musicStream)
         .where(eq(musicStream.musicId, musicId))
 
       return rows
     } catch (error) {
       throw dbError('[STREAMS_BY_MUSIC_ID]', { musicId }, error)
+    }
+  },
+
+  /**
+   * Loads the store links of several music records in one query.
+   *
+   * @param musicIds - Internal music identifiers
+   * @returns {@link MusicStreamDB} rows for those records (any order)
+   * @remarks Short-circuits to an empty array when `musicIds` is empty.
+   * @throws {InfraError} On database failure (`[STREAMS_BY_MUSIC_IDS]`)
+   * @example
+   * ```typescript
+   * const streams = await musicStreamRepository.findStreamsByMusicIds([1, 2])
+   * ```
+   */
+  async findStreamsByMusicIds(musicIds: number[]): Promise<MusicStreamDB[]> {
+    if (musicIds.length === 0) return []
+
+    try {
+      return await db
+        .select(STREAM_COLUMNS)
+        .from(musicStream)
+        .where(inArray(musicStream.musicId, musicIds))
+    } catch (error) {
+      throw dbError('[STREAMS_BY_MUSIC_IDS]', { musicIds }, error)
     }
   },
 }

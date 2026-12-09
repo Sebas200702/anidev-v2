@@ -1,0 +1,89 @@
+---
+/**
+ * MediaTile — one bento tile (trailer or image) of the media gallery.
+ *
+ * @module domains/anime/components/anime-media-gallery/media-tile
+ * @remarks
+ * `shape` sets the grid span ({@link TILE_SPAN_CLASSES}); the image fills the
+ * cell with `object-cover` (transparent clear art, logos and icons use
+ * `object-contain` with padding so they are not cropped). Tiles past the first
+ * `page` render `hidden`; the gallery script reveals them. Images are viewer items (`data-viewer-group`) whose `href` is the
+ * full-size file, so without JS the link still opens it. Videos have no
+ * thumbnail, so they reuse the anime banner under a play glyph and open the
+ * trailer in a new tab.
+ */
+import Picture from '@components/picture/picture.astro'
+import type { AnimeMediaItem } from '@anime/types'
+import { IconPlayerPlay } from '@tabler/icons-react'
+import { getDownloadName } from './bento'
+import { MEDIA_TYPE_LABELS, TILE_SPAN_CLASSES, VIEWER_GROUP } from './constants'
+import { getMediaCategory, isTransparentArt, isVideoMedia } from './helpers'
+import type { TileShape } from './types'
+
+interface Props {
+  item: AnimeMediaItem
+  shape: TileShape
+  title: string
+  backdropUrl: string
+  /** 1-based reveal page; tiles past page 1 start hidden. */
+  page: number
+}
+
+const { item, shape, title, backdropUrl, page } = Astro.props as Props
+const isVideo = isVideoMedia(item)
+const kindLabel = isVideo
+  ? 'Trailer'
+  : (MEDIA_TYPE_LABELS[item.mediaType.toLowerCase()] ??
+    `${item.mediaType.charAt(0).toUpperCase()}${item.mediaType.slice(1)}`)
+const isArt = isTransparentArt(item)
+const imageUrl = isVideo ? backdropUrl : item.url
+const linkProps = isVideo
+  ? {
+      target: '_blank',
+      rel: 'noopener',
+      'aria-label': `${kindLabel} of ${title} (opens in a new tab)`,
+    }
+  : {
+      'aria-label': `View ${kindLabel} of ${title}`,
+      'data-viewer-group': VIEWER_GROUP,
+      'data-viewer-title': `${kindLabel} — ${title}`,
+      'data-viewer-download-name': getDownloadName(item, title),
+    }
+---
+
+<li
+  data-media-kind={getMediaCategory(item)}
+  data-media-page={page}
+  data-tile-shape={shape}
+  hidden={page > 1}
+  class:list={['min-w-0', TILE_SPAN_CLASSES[shape]]}
+>
+  <a
+    href={item.url}
+    {...linkProps}
+    class="group border-border hover:border-border-strong focus-visible:outline-focus bg-surface-raised relative block h-full overflow-hidden rounded-lg border focus-visible:outline-2 focus-visible:outline-offset-2"
+  >
+    <Picture
+      imageUrl={imageUrl}
+      smallImageUrl={imageUrl}
+      imageStyles={`h-full w-full transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none ${isArt ? '*:object-contain! *:p-4' : ''}`}
+      alt=""
+    />
+    <span
+      aria-hidden="true"
+      class="from-surface/70 absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t to-transparent"
+    ></span>
+    {
+      isVideo && (
+        <span class="bg-editorial-accent text-on-surface rounded-editorial shadow-hard-sm absolute top-1/2 left-1/2 flex size-12 -translate-1/2 items-center justify-center transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none">
+          <IconPlayerPlay className="size-5" strokeWidth={2} aria-hidden="true" />
+        </span>
+      )
+    }
+    <span
+      class="plate-label text-on-surface bg-surface/85 rounded-editorial absolute bottom-2 left-2 px-2 py-1 before:hidden"
+    >
+      {kindLabel}
+    </span>
+  </a>
+</li>

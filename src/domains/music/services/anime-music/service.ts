@@ -7,11 +7,26 @@
  * tagged stale instead of throwing.
  */
 import { animeMusicRepository } from '@music/repositories/anime-music'
-import type { AnimeThemeDB } from '@music/types/music-db-types'
+import { musicRelationRepository } from '@music/repositories/music-relation'
+import { musicStreamRepository } from '@music/repositories/music-stream'
+import type { AnimeThemeWithCredits } from '@music/types/music-db-types'
 import { animeMusicCache } from '@music/cache/anime-music-cache'
 import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import { CacheTtl } from '@lib/cache/config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
+import { attachArtists, attachStreams } from './helpers'
+
+const findThemesWithArtists = async (
+  animeId: number
+): Promise<AnimeThemeWithCredits[]> => {
+  const themes = await animeMusicRepository.findMusicByAnimeId(animeId)
+  const ids = themes.map(({ id }) => id)
+  const [artists, streams] = await Promise.all([
+    musicRelationRepository.findArtistsByMusicIds(ids),
+    musicStreamRepository.findStreamsByMusicIds(ids),
+  ])
+  return attachStreams(attachArtists(themes, artists), streams)
+}
 
 /**
  * Loads the music entries linked to an anime.
@@ -28,14 +43,14 @@ import type { StaleResult } from '@lib/cache/cache-store-types'
  */
 export const getMusicByAnimeId = async (
   animeId: number
-): Promise<StaleResult<AnimeThemeDB[]>> =>
+): Promise<StaleResult<AnimeThemeWithCredits[]>> =>
   withStaleCache({
     key: animeMusicCache.key(animeId),
     staleKey: `${animeMusicCache.key(animeId)}:stale`,
     getCache: () => animeMusicCache.get(animeId),
-    getStaleCache: (key) => cacheGet<AnimeThemeDB[]>(key),
+    getStaleCache: (key) => cacheGet<AnimeThemeWithCredits[]>(key),
     setCache: (_, value) => animeMusicCache.set(animeId, value),
     setStaleCache: (key, value) =>
       cacheSet(key, value, { ttlSeconds: CacheTtl.Stale }),
-    compute: () => animeMusicRepository.findMusicByAnimeId(animeId),
+    compute: () => findThemesWithArtists(animeId),
   })

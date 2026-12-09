@@ -1,0 +1,73 @@
+---
+/**
+ * AnimeSynopsis — the overview section of the detail page.
+ *
+ * @module domains/anime/components/anime-synopsis
+ * @remarks
+ * Keeps the measure near 72ch and preserves paragraph breaks. Long synopses
+ * clamp to five lines behind a "Read more" toggle — a visually hidden
+ * checkbox, so it works without JavaScript. The clamp is a `5lh` height
+ * faded at the bottom, so `interpolate-size` can animate it open and shut
+ * (browsers without it just snap; reduced motion never animates). MAL's trailing `[Written by …]`
+ * credit renders apart from the prose.
+ *
+ * @example
+ * ```astro
+ * <AnimeSynopsis synopsis={full.synopsis} />
+ * ```
+ */
+import { DetailSection } from '@anime/components/detail-section'
+import { IconQuote } from '@tabler/icons-react'
+import { splitSynopsis } from './helpers'
+
+interface Props {
+  synopsis: string
+}
+
+const { synopsis } = Astro.props as Props
+const { body, credit, isLong } = splitSynopsis(synopsis)
+---
+
+<DetailSection id="overview" title="Synopsis">
+  <div
+    class="group relative isolate flex max-w-[72ch] flex-col items-start gap-3"
+  >
+    <IconQuote
+      aria-hidden="true"
+      className="text-editorial-accent pointer-events-none absolute -top-4 -left-3 -z-10 size-20 opacity-10"
+      strokeWidth={1}
+    />
+    {
+      isLong && (
+        <input
+          id="synopsis-toggle"
+          type="checkbox"
+          class="peer sr-only"
+          aria-controls="synopsis-body"
+        />
+      )
+    }
+    <p
+      id="synopsis-body"
+      class:list={[
+        'font-body text-on-surface-muted text-base leading-relaxed whitespace-pre-line',
+        isLong &&
+          'h-[5lh] overflow-hidden mask-b-from-40% [interpolate-size:allow-keywords] group-has-checked:h-auto group-has-checked:mask-none motion-safe:transition-[height] motion-safe:duration-500 motion-safe:ease-in-out',
+      ]}
+    >
+      {body}
+    </p>
+    {
+      isLong && (
+        <label
+          for="synopsis-toggle"
+          class="font-label text-editorial-ink peer-focus-visible:outline-focus cursor-pointer text-xs font-bold tracking-[0.18em] uppercase peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4"
+        >
+          <span class="group-has-checked:hidden">Read more</span>
+          <span class="hidden group-has-checked:inline">Read less</span>
+        </label>
+      )
+    }
+    {credit && <p class="plate-label">{credit}</p>}
+  </div>
+</DetailSection>

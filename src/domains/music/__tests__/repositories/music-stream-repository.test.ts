@@ -1,5 +1,5 @@
 /**
- * Unit tests for `musicStreamRepository.findStreamsByMusicId`.
+ * Unit tests for `musicStreamRepository.findStreamsByMusicId(s)`.
  *
  * @module domains/music/__tests__/repositories/music-stream-repository
  */
@@ -10,17 +10,18 @@ import {
   throwOnQuery,
 } from '@shared/__tests__/helpers/drizzle-mock'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
-}))
+vi.mock('drizzle-orm', async (orig) =>
+  (await import('@shared/__tests__/helpers/drizzle-mock')).withColumnOperators(
+    await orig<typeof import('drizzle-orm')>(),
+    ['eq', 'inArray']
+  )
+)
 
 const { select } = vi.hoisted(() => ({ select: vi.fn() }))
 vi.mock('@db/client', () => ({ db: { select } }))
-vi.mock('drizzle-orm', async (orig) => ({
-  ...(await orig<typeof import('drizzle-orm')>()),
-  eq: (column: { name: string }, value: unknown) => ({
-    eq: [column.name, value],
-  }),
+
+vi.mock('@config/env', () => ({
+  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
 
 const { musicStreamRepository } = await import(
@@ -76,6 +77,30 @@ describe('musicStreamRepository.findStreamsByMusicId', () => {
     select.mockImplementation(throwOnQuery)
     await expect(
       musicStreamRepository.findStreamsByMusicId(42)
+    ).rejects.toBeInstanceOf(InfraError)
+  })
+})
+
+describe('musicStreamRepository.findStreamsByMusicIds', () => {
+  it('loads the store links of every music id in one query', async () => {
+    const { chain, calls } = chainRecording([stream])
+    select.mockReturnValue(chain)
+
+    const rows = await musicStreamRepository.findStreamsByMusicIds([42, 7])
+
+    expect(rows).toEqual([stream])
+    expect(calls.where?.[0]).toEqual({ inArray: ['music_id', [42, 7]] })
+  })
+
+  it('skips the query for an empty id list', async () => {
+    expect(await musicStreamRepository.findStreamsByMusicIds([])).toEqual([])
+    expect(select).not.toHaveBeenCalled()
+  })
+
+  it('wraps database failures in an InfraError', async () => {
+    select.mockImplementation(throwOnQuery)
+    await expect(
+      musicStreamRepository.findStreamsByMusicIds([42])
     ).rejects.toBeInstanceOf(InfraError)
   })
 })

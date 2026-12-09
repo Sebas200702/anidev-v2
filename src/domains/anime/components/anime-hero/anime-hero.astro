@@ -1,0 +1,116 @@
+---
+/**
+ * AnimeHero — banner, poster, title block and score of the detail page.
+ *
+ * @module domains/anime/components/anime-hero
+ * @remarks
+ * Pure presentational. The content row overlaps the banner upward; the banner
+ * is the LCP image (`isBanner` → eager, high priority) and decorative (`alt=""`),
+ * since the title is the page's only `h1`. The score box hides for unscored
+ * anime; on mobile it sits beside the poster's bottom-right corner and the
+ * actions take the full width (Watch Now on its own row). Watch Now always leads the actions row and links to the future
+ * player route; the `actions` slot is filled by the page (Add to list, Share).
+ *
+ * @example
+ * ```astro
+ * <AnimeHero details={details} full={full}>
+ *   <AddToList slot="actions" … />
+ * </AnimeHero>
+ * ```
+ */
+import Picture from '@components/picture/picture.astro'
+import { IconPlayerPlay, IconStarFilled } from '@tabler/icons-react'
+import type { AnimeDetails, AnimeFullDetails } from '@anime/types'
+import {
+  buildHeroMeta,
+  buildWatchHref,
+  formatScore,
+  pickJapaneseTitle,
+} from './helpers'
+
+interface Props {
+  details: AnimeDetails
+  full: AnimeFullDetails
+}
+
+const { details, full } = Astro.props as Props
+const meta = buildHeroMeta(full)
+const japaneseTitle = pickJapaneseTitle(full.titles)
+const score = formatScore(full.score)
+---
+
+<header class="relative">
+  <div class="relative h-56 w-full overflow-hidden md:h-[340px]">
+    <Picture
+      imageUrl={details.bannerImageUrl}
+      smallImageUrl={details.bannerImageUrl}
+      imageStyles="h-full w-full"
+      alt=""
+      isBanner
+    />
+    <div
+      aria-hidden="true"
+      class="from-surface via-surface/70 absolute inset-0 bg-linear-to-t to-transparent"
+    >
+    </div>
+  </div>
+  <div
+    class="relative mx-auto -mt-10 flex max-w-[100rem] flex-col gap-6 px-4 md:-mt-40 md:flex-row md:items-end md:px-8"
+  >
+    <Picture
+      imageUrl={details.imageUrl}
+      smallImageUrl={details.smallImageUrl}
+      imageStyles="w-36 shrink-0 rounded-lg border-2 border-border-strong bg-surface-raised shadow-hard md:w-[210px]"
+      aspectRatio="2 / 3"
+      width={210}
+      height={315}
+      alt={details.altImageText}
+    />
+    <div class="flex min-w-0 flex-1 flex-col gap-3">
+      {meta.length > 0 && <p class="kicker">{meta.join(' · ')}</p>}
+      <h1
+        class="font-heading text-on-surface text-3xl leading-[1.05] font-bold text-balance uppercase md:text-5xl xl:text-[56px]"
+      >
+        {details.title}
+      </h1>
+      {
+        japaneseTitle && (
+          <p lang="ja" class="text-on-surface-muted text-base md:text-lg">
+            {japaneseTitle}
+          </p>
+        )
+      }
+      <div
+        class="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-3 md:flex md:flex-wrap md:items-start"
+      >
+        <a
+          href={buildWatchHref(details)}
+          class="button-primary col-span-full justify-center"
+        >
+          <IconPlayerPlay className="size-5" strokeWidth={2} aria-hidden="true" />
+          <span class="text-sm font-medium">Watch Now</span>
+        </a>
+        <slot name="actions" />
+      </div>
+    </div>
+    {
+      score && (
+        <div class="border-border-strong bg-surface-raised shadow-hard-sm rounded-editorial flex shrink-0 flex-col items-end gap-1 border-2 px-4 py-2.5 max-md:absolute max-md:top-54 max-md:right-4 max-md:-translate-y-full md:self-end md:px-5 md:py-3">
+          <p class="plate-label">Score</p>
+          <p class="font-heading text-on-surface flex items-center gap-2 text-3xl leading-none md:text-4xl font-bold">
+            <IconStarFilled
+              aria-hidden="true"
+              className="text-warning size-7 shrink-0"
+            />
+            {score}
+          </p>
+          {full.rank != null && full.rank > 0 && (
+            <p class="font-label text-editorial-ink text-xs font-bold tracking-[0.2em]">
+              RANK #{full.rank}
+            </p>
+          )}
+        </div>
+      )
+    }
+  </div>
+</header>

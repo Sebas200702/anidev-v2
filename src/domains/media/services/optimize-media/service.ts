@@ -1,7 +1,9 @@
 /**
  * @module domains/media/services/optimize-media/service
  * @remarks Resolves and optimizes media for a semantic path with read-through caching.
- * Full pipeline: resolve asset → fetch buffer → optimize → cache.
+ * Full pipeline: resolve candidates → fetch the first live one → optimize → cache.
+ * An upstream that answers 403/404/410 falls through to the next candidate, then to
+ * the placeholder (never cached).
  */
 import { withCache } from '@lib/cache'
 import { ErrorCodes } from '@shared/errors/codes'
@@ -13,12 +15,14 @@ import {
 import { mediaServiceConfig } from '@media/config'
 import { mediaCache } from '@media/cache/media-cache'
 import { optimizeMediaImageBuffer } from '@media/services/image-optimizer'
-import { resolveMedia } from '@media/services/resolve-media'
+import { resolveMediaCandidates } from '@media/services/resolve-media'
 import { fetchImageBuffer } from '@media/services/fetch-image-buffer'
 import type {
   OptimizedMedia,
   SemanticMediaPath,
 } from '@media/types/media-types'
+import type { OptimizeMediaHooks } from './types'
+import { fetchFirstAvailable } from './helpers'
 
 /**
  * Resolves and optimizes media for a semantic path with caching.
@@ -27,9 +31,12 @@ import type {
  * {@link withCache} with {@link mediaCache.key} for read-through caching.
  * @param params - Parsed media path segments, or `null` when invalid
  * @param options - Optimization options (width, quality, format, source)
+ * @param hooks - Caller callbacks; `onCacheMiss` runs before any origin work
+ * (the route spends its rate-limit miss budget there)
  * @returns Optimized image buffer and MIME type; `isPlaceholder` is `true` when the
  * default placeholder was served (never cached)
  * @throws {DomainError} With `INVALID_IMAGE_PATH` (HTTP 400) when the path is invalid
+ * @throws Whatever `hooks.onCacheMiss` rejects with; nothing is fetched then
  * @see {@link mediaCache} for cache key format and TTL
  * @example
  * ```typescript
@@ -43,7 +50,8 @@ import type {
  */
 export const optimizeMedia = async (
   params: SemanticMediaPath | null,
-  options: OptimizeOptions = {}
+  options: OptimizeOptions = {},
+  hooks: OptimizeMediaHooks = {}
 ): Promise<OptimizedMedia> => {
   if (!params) {
     throw new DomainError(ErrorCodes.INVALID_IMAGE_PATH, 'Invalid media path', {
@@ -61,9 +69,15 @@ export const optimizeMedia = async (
     setCache: (_, value) =>
       mediaCache.set(resolvedParams, normalizedOptions, value),
     compute: async () => {
-      const media = await resolveMedia(resolvedParams, normalizedOptions.source)
-      isPlaceholder = media.src === mediaServiceConfig.defaultPlaceholderUrl
-      const buffer = await fetchImageBuffer(media.src)
+      await hooks.onCacheMiss?.()
+      const candidates = await resolveMediaCandidates(
+        resolvedParams,
+        normalizedOptions.source
+      )
+      const placeholderUrl = mediaServiceConfig.defaultPlaceholderUrl
+      const fetched = await fetchFirstAvailable(candidates, fetchImageBuffer)
+      const buffer = fetched?.buffer ?? (await fetchImageBuffer(placeholderUrl))
+      isPlaceholder = !fetched || fetched.asset.src === placeholderUrl
       return optimizeMediaImageBuffer(buffer, normalizedOptions)
     },
     shouldCache: () => !isPlaceholder,

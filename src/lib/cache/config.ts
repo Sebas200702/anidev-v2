@@ -60,6 +60,9 @@ export enum CacheKeyPrefix {
   /** Music tracks linked to an anime used by anime detail pages. Value: `'music:anime'`. */
   MusicByAnime = 'music:anime',
 
+  /** Resolved song cover URL (or a remembered miss). Value: `'music:cover'`. */
+  MusicCover = 'music:cover',
+
   /** Paginated or filtered music list responses. Value: `'music:list'`. */
   MusicList = 'music:list',
 

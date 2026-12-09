@@ -1,0 +1,46 @@
+/**
+ * Props contract of the anime detail page composer.
+ *
+ * @module domains/anime/components/anime-details/types
+ */
+import type {
+  AnimeCharacter,
+  AnimeDetails,
+  AnimeFullDetails,
+  AnimeMediaItem,
+  AnimeRelatedCard,
+  AnimeStaff,
+} from '@anime/types'
+import type { AnimeDetailTab } from '@anime/utils/anime-detail-tab'
+
+/**
+ * Everything the detail page renders.
+ *
+ * @remarks
+ * Secondary sources are `null` when their service failed; the composer then
+ * hides that section (and its nav link) instead of failing the page.
+ * Named slot: `actions` (hero action row).
+ */
+export interface AnimeDetailsProps {
+  /** Banner/poster URLs, title, alt text and slug. */
+  details: AnimeDetails
+  /** Expanded DTO: titles, score, taxonomy, synopsis, relations, music. */
+  full: AnimeFullDetails
+  characters: AnimeCharacter[] | null
+  staff: AnimeStaff[] | null
+  media: AnimeMediaItem[] | null
+  related: AnimeRelatedCard[] | null
+  /** Active tab; defaults to `overview` (the summary). */
+  tab?: AnimeDetailTab
+}
+
+/** What one tab panel renders: the page data minus the shell slots. */
+export type AnimeDetailPanelProps = Omit<AnimeDetailsProps, 'tab'> & {
+  tab: AnimeDetailTab
+}
+
+/** Inputs that decide which sections render. */
+export type DetailSectionInput = Pick<
+  AnimeDetailsProps,
+  'full' | 'characters' | 'staff' | 'media' | 'related'
+>

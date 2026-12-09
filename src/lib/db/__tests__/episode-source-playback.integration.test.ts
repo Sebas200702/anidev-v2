@@ -93,39 +93,23 @@ describe.skipIf(!enabled)(
         expect(byName.has(name)).toBe(true)
       }
 
-      expect(byName.get('provider')).toMatchObject({
-        data_type: 'text',
-        is_nullable: 'NO',
-      })
-      expect(byName.get('server_name')).toMatchObject({
-        data_type: 'text',
-        is_nullable: 'YES',
-      })
-      expect(byName.get('format')).toMatchObject({
-        data_type: 'text',
-        is_nullable: 'NO',
-      })
-      expect(byName.get('quality')).toMatchObject({
-        data_type: 'text',
-        is_nullable: 'YES',
-      })
-      expect(byName.get('audio')).toMatchObject({
-        data_type: 'text',
-        is_nullable: 'NO',
-      })
-      expect(byName.get('headers')).toMatchObject({
-        data_type: 'jsonb',
-        is_nullable: 'YES',
-      })
-      expect(byName.get('priority')).toMatchObject({
-        data_type: 'integer',
-        is_nullable: 'NO',
-        column_default: '100',
-      })
-      expect(byName.get('src')).toMatchObject({
-        data_type: 'text',
-        is_nullable: 'NO',
-      })
+      const expected: Record<string, Record<string, string>> = {
+        provider: { data_type: 'text', is_nullable: 'NO' },
+        server_name: { data_type: 'text', is_nullable: 'YES' },
+        format: { data_type: 'text', is_nullable: 'NO' },
+        quality: { data_type: 'text', is_nullable: 'YES' },
+        audio: { data_type: 'text', is_nullable: 'NO' },
+        headers: { data_type: 'jsonb', is_nullable: 'YES' },
+        priority: {
+          data_type: 'integer',
+          is_nullable: 'NO',
+          column_default: '100',
+        },
+        src: { data_type: 'text', is_nullable: 'NO' },
+      }
+      for (const [name, shape] of Object.entries(expected)) {
+        expect(byName.get(name)).toMatchObject(shape)
+      }
     })
 
     it('replaces the (episode_id, src) unique index with (episode_id, provider, audio)', async () => {

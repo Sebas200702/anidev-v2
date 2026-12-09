@@ -15,7 +15,7 @@
  * @see {@link getMusicByAnimeId} for the read-through consumer
  * @see {@link CacheKeyPrefix.MusicByAnime} for the key prefix constant
  */
-import type { AnimeThemeDB } from '@music/types/music-db-types'
+import type { AnimeThemeWithCredits } from '@music/types/music-db-types'
 import { cacheGet, cacheSet } from '@lib/cache'
 import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
 
@@ -28,33 +28,39 @@ export const animeMusicCache = {
    *
    * @param animeId - Internal anime identifier (MAL ID in this schema)
    * @returns Deterministic cache key string
+   * @remarks `v2` rows carry the credited artists and store links; the
+   * version keeps rows cached before them from being served.
    *
    * @example
    * ```typescript
-   * animeMusicCache.key(5114) // 'music:anime:5114'
+   * animeMusicCache.key(5114) // 'music:anime:v2:5114'
    * ```
    */
-  key: (animeId: number) => `${CacheKeyPrefix.MusicByAnime}:${animeId}`,
+  key: (animeId: number) => `${CacheKeyPrefix.MusicByAnime}:v2:${animeId}`,
 
   /**
    * Retrieves cached music tracks for an anime.
    *
    * @param animeId - Internal anime identifier
-   * @returns {@link AnimeThemeDB}[] on hit, `null` on miss
+   * @returns {@link AnimeThemeWithCredits}[] on hit, `null` on miss
    */
-  async get(animeId: number): Promise<AnimeThemeDB[] | null> {
-    return cacheGet<AnimeThemeDB[]>(animeMusicCache.key(animeId))
+  async get(animeId: number): Promise<AnimeThemeWithCredits[] | null> {
+    return cacheGet<AnimeThemeWithCredits[]>(animeMusicCache.key(animeId))
   },
 
   /**
    * Stores an anime's music list in Redis.
    *
    * @param animeId - Internal anime identifier
-   * @param tracks - {@link AnimeThemeDB} rows linked to the anime
+   * @param tracks - {@link AnimeThemeWithCredits} rows linked to the anime
    */
-  async set(animeId: number, tracks: AnimeThemeDB[]): Promise<void> {
-    return cacheSet<AnimeThemeDB[]>(animeMusicCache.key(animeId), tracks, {
-      ttlSeconds: CacheTtl.Medium,
-    })
+  async set(animeId: number, tracks: AnimeThemeWithCredits[]): Promise<void> {
+    return cacheSet<AnimeThemeWithCredits[]>(
+      animeMusicCache.key(animeId),
+      tracks,
+      {
+        ttlSeconds: CacheTtl.Medium,
+      }
+    )
   },
 }

@@ -23,6 +23,11 @@ vi.mock('@media/services/media', () => ({
   mediaService: mediaServiceMock,
 }))
 
+// The miss budget runs before the handler: keep it under the limit, offline.
+vi.mock('@lib/cache/client', () => ({
+  redis: { eval: vi.fn().mockResolvedValue([1, 60]) },
+}))
+
 vi.mock('@config/env', () => ({
   env: {
     NODE_ENV: 'production',
@@ -144,7 +149,8 @@ describe('GET /media/[...path]', () => {
     )
     expect(mediaServiceMock.optimizeMedia).toHaveBeenCalledWith(
       expect.objectContaining({ entityId: 5114 }),
-      expect.any(Object)
+      expect.any(Object),
+      expect.objectContaining({ onCacheMiss: expect.any(Function) })
     )
   })
 

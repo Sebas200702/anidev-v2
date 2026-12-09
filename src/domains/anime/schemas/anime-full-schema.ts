@@ -56,6 +56,16 @@ export const animeMusicSchema = z.object({
   /** Rango de episodios que cubre el tema (`1-30`), tal como lo publica MAL. */
   episodes: z.string().nullable(),
   url: z.url(),
+  /** Credited artists; `imageUrl` is their staff portrait when linked. */
+  artists: z.array(
+    z.object({ name: z.string(), imageUrl: z.string().nullable() })
+  ),
+  /** One store link per provider (Spotify, Apple Music, Amazon Music). */
+  streams: z.array(z.object({ provider: z.string(), url: z.url() })),
+  /** `/media/music/{id}/audio` preview of the theme. */
+  audioUrl: z.string(),
+  /** `/media/music/{id}/cover` song art (placeholder when none is found). */
+  coverUrl: z.string(),
 })
 
 /**
@@ -86,8 +96,19 @@ export const animeFullDetailsSchema = z.object({
     z.object({
       name: z.string(),
       role: z.string(),
+      malId: z.number(),
     })
   ),
+  /** ISO-8601 start of airing; `null` until the catalog pipeline fills it. */
+  airedFrom: z.string().nullable(),
+  /** ISO-8601 end of airing; `null` while airing or unknown. */
+  airedTo: z.string().nullable(),
+  /** Episode duration as published by the source (e.g. `24 min per ep`). */
+  duration: z.string().nullable(),
+  /** Adaptation source (e.g. `Original`, `Manga`). */
+  source: z.string().nullable(),
+  /** Global score rank (MAL). */
+  rank: z.number().nullable(),
   rating: z.string(),
   season: z.string(),
   background: z.string(),

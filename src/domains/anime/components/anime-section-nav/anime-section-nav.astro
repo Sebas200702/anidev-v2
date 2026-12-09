@@ -1,0 +1,105 @@
+---
+/**
+ * AnimeSectionNav — the detail-page tab bar.
+ *
+ * @module domains/anime/components/anime-section-nav
+ * @remarks
+ * Each tab is a real link to its URL (`/anime/:malId/:slug[/:tab]`), so
+ * sharing, middle-click and no-JS all work. With JS, `script.ts` swaps the
+ * panel from the tab's partial instead of navigating (lazy tabs) and keeps
+ * `aria-current="page"` on the active tab, sliding one shared underline
+ * under it (`indicator.ts`). Lists only tabs with content (see
+ * `getDetailSections`); renders nothing with a single tab. Scrolls
+ * horizontally on narrow screens; every link is a ≥44px target.
+ *
+ * @example
+ * ```astro
+ * <AnimeSectionNav sections={tabs} activeTab="overview" malId={1}
+ *   slug="cowboy-bebop" />
+ * ```
+ */
+import { getDetailSectionIcon } from '@anime/components/detail-section/icons'
+import { buildAnimeTabHref } from '@anime/utils/anime-detail-tab'
+import type { DetailSection, DetailSectionId } from './types'
+
+interface Props {
+  sections: DetailSection[]
+  /** Tab whose link carries `aria-current="page"`. */
+  activeTab: DetailSectionId
+  malId: number
+  slug: string
+}
+
+const { sections, activeTab, malId, slug } = Astro.props as Props
+const tabs = sections.map((section) => ({
+  ...section,
+  TabIcon: getDetailSectionIcon(section.id),
+}))
+---
+
+<script>
+  import { initCastLanguages } from '@anime/components/anime-cast/script'
+  import { initMediaGallery } from '@anime/components/anime-media-gallery/script'
+  import { initThemePlayer } from '@anime/components/anime-themes/script'
+  import { initImageViewers } from '@components/image-viewer/script'
+  import { initAnimeTabs } from './script'
+
+  // Swapped-in panels arrive without their own scripts (Astro strips them
+  // from partials), so the tab bar boots the delegated panel behaviours too.
+  const init = () => {
+    const disposers = [
+      initAnimeTabs(),
+      initMediaGallery(),
+      initImageViewers(),
+      initCastLanguages(),
+      initThemePlayer(),
+    ]
+    return () => disposers.forEach((dispose) => dispose())
+  }
+
+  let dispose = init()
+  document.addEventListener('astro:page-load', () => {
+    dispose()
+    dispose = init()
+  })
+</script>
+
+{
+  sections.length > 1 && (
+    <nav
+      aria-label="Anime sections"
+      data-anime-tabs
+      data-mal-id={malId}
+      data-slug={slug}
+      class="group/tabs border-border border-b"
+    >
+      <ul class="relative -mb-px flex gap-1 overflow-x-auto">
+        {tabs.map(({ id, label, TabIcon }) => (
+          <li class="shrink-0">
+            <a
+              href={buildAnimeTabHref({ malId, slug, tab: id })}
+              data-anime-tab={id}
+              aria-current={id === activeTab ? 'page' : undefined}
+              aria-controls="anime-tab-panel"
+              class="font-label text-on-surface-muted not-aria-[current=page]:hover:text-on-surface not-aria-[current=page]:hover:border-border-strong not-aria-[current=page]:hover:bg-surface-raised/60 aria-[current=page]:text-on-surface aria-[current=page]:border-editorial-accent focus-visible:outline-focus inline-flex min-h-11 items-center gap-2 border-b-2 border-transparent px-3 text-xs font-bold tracking-[0.18em] uppercase transition-[color,background-color,border-color] duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 group-data-indicator/tabs:aria-[current=page]:border-transparent"
+            >
+              {TabIcon && (
+                <TabIcon
+                  aria-hidden="true"
+                  className="size-4 shrink-0"
+                  strokeWidth={2}
+                />
+              )}
+              {label}
+            </a>
+          </li>
+        ))}
+        <span
+          data-anime-tab-indicator
+          aria-hidden="true"
+          class="bg-editorial-accent pointer-events-none absolute bottom-0 left-0 h-0.5 w-(--tab-w) translate-x-(--tab-x) opacity-0 group-data-indicator/tabs:opacity-100 motion-safe:group-data-[indicator=animated]/tabs:transition-[translate,width] motion-safe:group-data-[indicator=animated]/tabs:duration-300 motion-safe:group-data-[indicator=animated]/tabs:ease-out"
+        ></span>
+      </ul>
+    </nav>
+  )
+}

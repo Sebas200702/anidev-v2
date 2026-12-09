@@ -1,0 +1,92 @@
+---
+/**
+ * AnimeCast — "Characters & cast" section of the detail page.
+ *
+ * @module domains/anime/components/anime-cast
+ * @remarks
+ * Poster grid ({@link CastCard}): each character's portrait with their
+ * voice actor pinned to a corner. Overview passes `limit`
+ * + `viewAllHref` (a Japanese-only summary linking to the Characters tab);
+ * the tab omits `limit`, shows every character, and adds a dub-language
+ * picker (`script.ts`) that swaps every card's voice actor.
+ *
+ * @example
+ * ```astro
+ * <AnimeCast characters={characters} limit={6}
+ *   viewAllHref="/anime/1/cowboy-bebop/characters" />
+ * ```
+ */
+import {
+  getDetailCardGrid,
+  summarizeItems,
+} from '@anime/utils/anime-detail-tab'
+import { DetailSection } from '@anime/components/detail-section'
+import type { AnimeCharacter } from '@anime/types'
+import CastCard from './cast-card.astro'
+import { JAPANESE_LANGUAGE_ID } from './constants'
+import { getCastLanguages } from './helpers'
+
+interface Props {
+  characters: AnimeCharacter[]
+  /** Cards to show; omit to show every character (the full tab). */
+  limit?: number
+  /** Characters tab URL; shown as "View all N" when cards are cut. */
+  viewAllHref?: string
+}
+
+const { characters, limit, viewAllHref } = Astro.props as Props
+const { shown, total, hasMore } = summarizeItems(characters, limit)
+const isFull = limit === undefined
+const allLanguages = getCastLanguages(characters)
+const languages = isFull
+  ? allLanguages
+  : allLanguages.filter(({ id }) => id === JAPANESE_LANGUAGE_ID)
+const active = languages[0]?.id ?? JAPANESE_LANGUAGE_ID
+const chipClass =
+  'font-label border-border-strong text-on-surface-muted hover:text-on-surface aria-pressed:bg-editorial-accent aria-pressed:text-on-surface aria-pressed:border-editorial-accent rounded-editorial focus-visible:outline-focus min-h-11 cursor-pointer border-2 px-4 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2'
+---
+
+<script>
+  import { initCastLanguages } from './script'
+
+  let dispose = initCastLanguages()
+  document.addEventListener('astro:page-load', () => {
+    dispose()
+    dispose = initCastLanguages()
+  })
+</script>
+
+<DetailSection
+  id="characters"
+  title="Characters & cast"
+  viewAllHref={hasMore ? viewAllHref : undefined}
+  viewAllLabel={`View all ${total}`}
+>
+  {isFull && <p slot="meta" class="plate-label">{total} characters</p>}
+  <div data-cast class="@container flex flex-col gap-5">
+    {
+      isFull && languages.length > 1 && (
+        <div role="group" aria-label="Voice language" class="flex flex-wrap gap-2">
+          {languages.map(({ id, label, count }) => (
+            <button
+              type="button"
+              data-cast-language={id}
+              aria-pressed={id === active ? 'true' : 'false'}
+              class={chipClass}
+            >
+              {label}
+              <span class="text-on-surface-subtle ml-1 font-normal">{count}</span>
+            </button>
+          ))}
+        </div>
+      )
+    }
+    <ul class:list={['grid gap-x-4 gap-y-6', getDetailCardGrid('cast', isFull)]}>
+      {
+        shown.map((character) => (
+          <CastCard character={character} languages={languages} active={active} />
+        ))
+      }
+    </ul>
+  </div>
+</DetailSection>

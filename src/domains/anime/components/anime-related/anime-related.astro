@@ -1,0 +1,62 @@
+---
+/**
+ * AnimeRelated — related works as catalog poster cards.
+ *
+ * @module domains/anime/components/anime-related
+ * @remarks
+ * Reuses {@link AnimeCard} so related titles look exactly like the catalog
+ * grid, with the relation label (`Side story`, `Sequel`, …) filed above each
+ * card. Each item is a two-row subgrid, so a label that wraps (`Alternative
+ * setting`) grows its whole row's label track and every poster stays level.
+ * The page route resolves and deduplicates the cards; titles missing
+ * from the catalog or under the parental floor never reach this component.
+ * Overview passes `limit` + `viewAllHref`; the Related tab omits `limit` and
+ * auto-fills columns ({@link getDetailCardGrid}).
+ *
+ * @example
+ * ```astro
+ * <AnimeRelated related={sections.related} limit={4}
+ *   viewAllHref="/anime/1/cowboy-bebop/related" />
+ * ```
+ */
+import AnimeCard from '@anime/components/anime-card/anime-card.astro'
+import {
+  getDetailCardGrid,
+  summarizeItems,
+} from '@anime/utils/anime-detail-tab'
+import { DetailSection } from '@anime/components/detail-section'
+import type { AnimeRelatedCard } from '@anime/types'
+
+interface Props {
+  related: AnimeRelatedCard[]
+  /** Cards to show; omit to show every related work (the full tab). */
+  limit?: number
+  /** Related tab URL; shown as "View all N" when cards are cut. */
+  viewAllHref?: string
+}
+
+const { related, limit, viewAllHref } = Astro.props as Props
+const { shown, total, hasMore } = summarizeItems(related, limit)
+const isFull = limit === undefined
+---
+
+<DetailSection
+  id="related"
+  title="Related"
+  viewAllHref={hasMore ? viewAllHref : undefined}
+  viewAllLabel={`View all ${total}`}
+>
+  {isFull && <p slot="meta" class="plate-label">{total} titles</p>}
+  <div class="@container">
+    <ul class:list={['grid gap-x-4 gap-y-8', getDetailCardGrid('poster', isFull)]}>
+      {
+        shown.map(({ relation, anime }) => (
+          <li class="row-span-2 grid min-w-0 grid-rows-subgrid gap-y-2 [&>.anime-card]:max-w-none">
+            <span class="plate-label text-editorial-ink self-end">{relation}</span>
+            <AnimeCard anime={anime} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</DetailSection>

@@ -3,8 +3,8 @@
  *
  * @module anime/components/videojs-episode-player/types
  */
-import type { ChaptersLoader } from './use-episode-chapters-src'
 import type { ReactNode } from 'react'
+import type { ChaptersLoader } from './use-episode-chapters-src'
 import type { EpisodePlayerProps as EpisodeSourcesProps } from '../episode-player/types'
 
 /** One WebVTT subtitle track offered to the viewer. */

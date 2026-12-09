@@ -61,6 +61,10 @@ export const animeEpisodePlaybackSourceSchema = z.object({
   quality: z.string().nullable(),
   priority: z.number().int(),
   url: signedManifestUrlSchema,
+  audioLanguage: z.string().min(1),
+  subtitleType: z.enum(['softsub', 'hardsub', 'none']),
+  hardsubLanguage: z.string().min(1).nullable(),
+  hasSubtitles: z.boolean(),
 })
 
 /**
@@ -69,6 +73,7 @@ export const animeEpisodePlaybackSourceSchema = z.object({
 export const animeEpisodeSubtitleSchema = z.object({
   id: z.number().int().positive(),
   language: z.string().min(1),
+  label: z.string().min(1),
   url: signedSubtitleUrlSchema,
 })
 

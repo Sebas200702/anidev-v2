@@ -86,6 +86,46 @@ describe('mapMusicListToAnimeMusic', () => {
     ])
   })
 
+  it('maps artists with a staff portrait when they have a MAL id', () => {
+    const [theme] = mapMusicListToAnimeMusic([
+      {
+        ...music({}),
+        artists: [
+          { name: 'Yui', malId: 5287 },
+          { name: 'SID', malId: null },
+        ],
+      },
+    ])
+    expect(theme.artists).toEqual([
+      { name: 'Yui', imageUrl: '/media/staff/5287/poster/small' },
+      { name: 'SID', imageUrl: null },
+    ])
+  })
+
+  it('maps a theme without artist data to an empty artist list', () => {
+    expect(mapMusicListToAnimeMusic([music({})])[0].artists).toEqual([])
+  })
+
+  it('passes the store links through and defaults them to empty', () => {
+    const streams = [{ provider: 'spotify', url: 'https://open.spotify.com/x' }]
+    expect(
+      mapMusicListToAnimeMusic([{ ...music({}), streams }])[0].streams
+    ).toEqual(streams)
+    expect(mapMusicListToAnimeMusic([music({})])[0].streams).toEqual([])
+  })
+
+  it('points the cover at the media route, sized for a 2x 80px square', () => {
+    expect(mapMusicListToAnimeMusic([music({ id: 3434 })])[0].coverUrl).toBe(
+      '/media/music/3434/cover?w=160'
+    )
+  })
+
+  it('points the audio preview at the media route', () => {
+    expect(mapMusicListToAnimeMusic([music({ id: 3434 })])[0].audioUrl).toBe(
+      '/media/music/3434/audio'
+    )
+  })
+
   it('returns an empty array for an empty list', () => {
     expect(mapMusicListToAnimeMusic([])).toEqual([])
   })

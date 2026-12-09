@@ -91,40 +91,69 @@ const directFetch = (
  * the upstream host's merged referer; the request headers to the keeply host
  * itself are the keeply map defaults.
  */
+type KeeplyAttemptResult =
+  | { ok: true; response: Response }
+  | { ok: false; status: number | null; cause?: unknown }
+
+const attemptKeeplyProxy = async (
+  proxy: string,
+  target: UpstreamTarget,
+  keeplyHeaders: UpstreamHeaders
+): Promise<KeeplyAttemptResult> => {
+  const proxyUrl = buildProxyUrl(
+    target.kind,
+    target.url,
+    target.headers.Referer,
+    { proxy }
+  )
+  try {
+    const response = await fetchWithHandshakeTimeout(proxyUrl, {
+      headers: {
+        'User-Agent': STREAM_USER_AGENT,
+        Accept: '*/*',
+        'Accept-Encoding': STREAM_ACCEPT_ENCODING,
+        ...keeplyHeaders,
+        ...(target.range ? { Range: target.range } : {}),
+      },
+    })
+    if (response.status < 500) return { ok: true, response }
+    await response.body?.cancel().catch(() => {})
+    return { ok: false, status: response.status }
+  } catch (error) {
+    return { ok: false, status: null, cause: error }
+  }
+}
+
 const fetchViaKeeply = async (target: UpstreamTarget): Promise<Response> => {
   const keeplyHeaders = getUpstreamHeaders('s1.keeply.top') ?? {}
-  let lastStatus: number | null = null
-  let lastCause: unknown
-  for (const proxy of [PROXY_A_URL, PROXY_B_URL]) {
-    const proxyUrl = buildProxyUrl(
-      target.kind,
-      target.url,
-      target.headers.Referer,
-      { proxy }
-    )
-    try {
-      const response = await fetchWithHandshakeTimeout(proxyUrl, {
-        headers: {
-          'User-Agent': STREAM_USER_AGENT,
-          Accept: '*/*',
-          'Accept-Encoding': STREAM_ACCEPT_ENCODING,
-          ...keeplyHeaders,
-          ...(target.range ? { Range: target.range } : {}),
-        },
-      })
-      if (response.status < 500) return response
-      await response.body?.cancel().catch(() => {})
-      lastStatus = response.status
-    } catch (error) {
-      lastCause = error
-    }
-  }
+
+  const primary = await attemptKeeplyProxy(PROXY_A_URL, target, keeplyHeaders)
+  if (primary.ok) return primary.response
+
+  const fallback = await attemptKeeplyProxy(PROXY_B_URL, target, keeplyHeaders)
+  if (fallback.ok) return fallback.response
+
+  const lastStatus = fallback.status ?? primary.status
+  const lastCause = fallback.cause ?? primary.cause
   throw streamUpstreamError(
     lastStatus === null
       ? { url: target.url }
       : { url: target.url, status: lastStatus },
     lastCause
   )
+}
+
+const dispatchUpstreamFetch = (
+  host: string,
+  target: UpstreamTarget
+): Promise<Response> => {
+  if (isProxyHost(host)) {
+    return directFetch(target.url, getUpstreamHeaders(host) ?? {}, target.range)
+  }
+  if (target.direct === true || target.kind === 'vtt') {
+    return directFetch(target.url, target.headers, target.range)
+  }
+  return fetchViaKeeply(target)
 }
 
 /**
@@ -143,15 +172,7 @@ export const fetchUpstreamStream = async (
   if (target.range) assertValidRangeHeader(target.range)
   const host = new URL(target.url).hostname
   assertUpstreamHostAllowed(host)
-  const response = isProxyHost(host)
-    ? await directFetch(
-        target.url,
-        getUpstreamHeaders(host) ?? {},
-        target.range
-      )
-    : target.direct === true || target.kind === 'vtt'
-      ? await directFetch(target.url, target.headers, target.range)
-      : await fetchViaKeeply(target)
+  const response = await dispatchUpstreamFetch(host, target)
 
   if (response.status === 416) {
     throw new DomainError(

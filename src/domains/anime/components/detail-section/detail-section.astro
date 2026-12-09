@@ -1,0 +1,87 @@
+---
+/**
+ * DetailSection — titled block of the anime detail page.
+ *
+ * @module domains/anime/components/detail-section
+ * @remarks
+ * Gives every section the same heading rhythm. The header's right side holds
+ * the optional `meta` slot (counts, filters) and, on Overview summaries, a
+ * "View all" link to the section's tab (`viewAllHref`); the tab bar script
+ * swaps that tab in without a page load. `scroll-mt-*` keeps the heading
+ * clear of the sticky site header.
+ *
+ * @example
+ * ```astro
+ * <DetailSection id="staff" title="Staff"
+ *   viewAllHref="/anime/1/cowboy-bebop/staff" viewAllLabel="View all 42">
+ *   …
+ * </DetailSection>
+ * ```
+ */
+import { IconArrowRight } from '@tabler/icons-react'
+import { getDetailSectionJapanese } from './helpers'
+
+interface Props {
+  /** Section id, also used to derive the heading id. */
+  id: string
+  title: string
+  /** Tab URL with the complete content; renders the "View all" link. */
+  viewAllHref?: string
+  /** Link text; defaults to `View all`. */
+  viewAllLabel?: string
+}
+
+const { id, title, viewAllHref, viewAllLabel = 'View all' } =
+  Astro.props as Props
+const headingId = `${id}-heading`
+const japaneseName = getDetailSectionJapanese(id)
+---
+
+<section
+  id={id}
+  aria-labelledby={headingId}
+  class="flex scroll-mt-36 flex-col gap-5"
+>
+  <div
+    class="border-border flex flex-wrap items-end justify-between gap-3 border-b pt-4 pb-3"
+  >
+    <h2
+      id={headingId}
+      class="font-heading text-on-surface relative isolate flex items-center gap-3 text-lg font-bold tracking-[0.12em] uppercase md:text-xl"
+    >
+      {
+        japaneseName && (
+          <span
+            aria-hidden="true"
+            lang="ja"
+            class="text-editorial-accent pointer-events-none absolute top-1/2 -left-1 -z-10 -translate-y-[55%] text-4xl font-black tracking-normal whitespace-nowrap opacity-[0.14] select-none md:text-5xl"
+          >
+            {japaneseName}
+          </span>
+        )
+      }
+      <span aria-hidden="true" class="bg-editorial-accent block h-4 w-1" />
+      {title}
+    </h2>
+    <div class="flex flex-wrap items-center gap-3">
+      <slot name="meta" />
+      {
+        viewAllHref && (
+          <a
+            href={viewAllHref}
+            aria-label={`${viewAllLabel}: ${title}`}
+            class="group/view-all font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus inline-flex min-h-11 items-center gap-2 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            {viewAllLabel}
+            <IconArrowRight
+              aria-hidden="true"
+              className="size-4 transition-transform duration-200 group-hover/view-all:translate-x-0.5 motion-reduce:transition-none"
+              strokeWidth={2}
+            />
+          </a>
+        )
+      }
+    </div>
+  </div>
+  <slot />
+</section>

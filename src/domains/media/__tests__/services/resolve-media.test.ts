@@ -30,7 +30,10 @@ vi.mock('@media/mappers/media-assets', () => ({
   mapIndexedMediaAsset: mapIndexed,
 }))
 
-import { resolveMedia } from '@media/services/resolve-media'
+import {
+  resolveMedia,
+  resolveMediaCandidates,
+} from '@media/services/resolve-media'
 
 const path = {
   entityType: MediaEntity.ANIME,
@@ -73,5 +76,33 @@ describe('resolveMedia', () => {
       src: 'http://localhost/placeholder.webp',
       size: MediaSize.LARGE,
     })
+  })
+})
+
+describe('resolveMediaCandidates', () => {
+  it('lists the indexed asset first, then the other filtered assets once per src', async () => {
+    const first = { id: 1, src: 'a.jpg' }
+    const picked = { id: 2, src: 'b.jpg' }
+    const repeated = { id: 3, src: 'b.jpg' }
+    const last = { id: 4, src: 'c.jpg' }
+    resolveAssets.mockResolvedValue([first, picked, repeated, last])
+    mapFiltered.mockReturnValue([first, picked, repeated, last])
+    mapIndexed.mockReturnValue(picked)
+
+    const result = await resolveMediaCandidates(path)
+
+    expect(result).toEqual([picked, first, last])
+  })
+
+  it('returns only the placeholder when nothing matches', async () => {
+    resolveAssets.mockResolvedValue([])
+    mapFiltered.mockReturnValue([])
+    mapIndexed.mockReturnValue(undefined)
+
+    const result = await resolveMediaCandidates(path)
+
+    expect(result).toEqual([
+      expect.objectContaining({ src: 'http://localhost/placeholder.webp' }),
+    ])
   })
 })

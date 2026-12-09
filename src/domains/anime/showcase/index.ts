@@ -5,4 +5,5 @@
  */
 
 export { animeShowcaseEntries } from './entries'
-export { loadCard, loadCarousel, loadDetails } from './loaders'
+export { loadCard, loadCarousel } from './loaders'
+export { loadDetailPage, loadFromDetailPage } from './loaders-details'

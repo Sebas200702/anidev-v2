@@ -9,6 +9,11 @@ name: Deploy & Release
 #   GitHub keeps one pending run per group, so with 3+ merges inside one build
 #   the middle commit's `:<sha>` image may be skipped (master stays correct).
 #
+# - `deploy` runs after the build and asks Dokploy (API, secrets
+#   `DOKPLOY_URL`, `DOKPLOY_API_KEY`, `DOKPLOY_APPLICATION_ID`), reached over
+#   Tailscale (`TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET`, `tag:ci`), to pull
+#   `:latest` and restart the app. It is independent of `release`.
+#
 # - `release` runs after the build and is serialized (`release-master`) so two
 #   quick merges never compute the same version. When the pushed commits
 #   include a releasable Conventional Commit (`feat` → minor, `fix`/`perf` →
@@ -92,6 +97,46 @@ jobs:
             ${{ secrets.DOCKERHUB_USERNAME }}/anidev-v2:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/anidev-v2:${{ env.BUILD_SHA }}
           platforms: linux/amd64
+
+  deploy:
+    # Dokploy runs the Docker Hub image as a `docker` source, so pushing
+    # `:latest` does not update it by itself: ask Dokploy to pull and restart.
+    # Independent of `release`, so a release failure never blocks a deploy.
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-dokploy
+      cancel-in-progress: false
+    permissions: {}
+
+    steps:
+      # Dokploy is only reachable through the tailnet: join it as an
+      # ephemeral `tag:ci` node (OAuth client), gone shortly after the job.
+      - name: Join the tailnet
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Trigger Dokploy deploy
+        env:
+          DOKPLOY_URL: ${{ secrets.DOKPLOY_URL }}
+          DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+          DOKPLOY_APPLICATION_ID: ${{ secrets.DOKPLOY_APPLICATION_ID }}
+        run: |
+          for name in DOKPLOY_URL DOKPLOY_API_KEY DOKPLOY_APPLICATION_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::missing secret $name"
+              exit 1
+            fi
+          done
+          curl --fail-with-body --silent --show-error \
+            --max-time 60 --retry 2 --retry-delay 5 \
+            --request POST "${DOKPLOY_URL%/}/api/application.deploy" \
+            --header "x-api-key: ${DOKPLOY_API_KEY}" \
+            --header "Content-Type: application/json" \
+            --data "{\"applicationId\": \"${DOKPLOY_APPLICATION_ID}\"}"
 
   release:
     needs: build-and-push

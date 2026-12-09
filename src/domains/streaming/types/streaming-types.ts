@@ -8,6 +8,8 @@
  * `/seg.jpg`, `/sub.vtt`) via {@link module:domains/streaming/constants}.
  */
 
+import type { SubtitleType } from '../languages'
+
 /**
  * Proxy URL kind carried in rewritten `/api/stream` paths.
  *
@@ -73,14 +75,24 @@ export interface EpisodePlaybackSource {
   priority: number
   /** Per-request signed manifest path `/api/stream/{sourceId}/{expiry}/{hmac}`. */
   url: string
+  /** Canonical BCP-47 audio language code (`ja`, `en`, …). */
+  audioLanguage: string
+  /** Subtitle delivery mode for this source (`softsub`, `hardsub`, or `none`). */
+  subtitleType: SubtitleType
+  /** Canonical BCP-47 hardsub language code when `subtitleType === 'hardsub'`, otherwise `null`. */
+  hardsubLanguage: string | null
+  /** Whether subtitles are available for this source (softsub or hardsub). */
+  hasSubtitles: boolean
 }
 
 /** Signed subtitle track emitted by the episode detail API (S-C). */
 export interface EpisodePlaybackSubtitle {
   /** Serial `episode_subtitle.id`. */
   id: number
-  /** Subtitle language code or label. */
+  /** Canonical BCP-47 subtitle language code (e.g. `en`, `es`, `pt-BR`). */
   language: string
+  /** Human-readable native subtitle language label (e.g. `English`, `Español`). */
+  label: string
   /** Per-request signed VTT path `/api/stream/{sourceId}/{expiry}/{hmac}/vtt/{blob}`. */
   url: string
 }

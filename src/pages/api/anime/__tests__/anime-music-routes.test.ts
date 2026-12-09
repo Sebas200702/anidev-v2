@@ -57,6 +57,10 @@ const item = {
   type: 'opening',
   episodes: '1-12',
   url: 'http://localhost:4321/music/10/Blue-Bird',
+  artists: [{ name: 'Joe Inoue', imageUrl: null }],
+  streams: [],
+  audioUrl: '/media/music/10/audio',
+  coverUrl: '/media/music/10/cover?w=160',
 }
 
 beforeEach(() => {

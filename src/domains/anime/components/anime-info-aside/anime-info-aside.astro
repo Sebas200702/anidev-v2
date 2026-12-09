@@ -1,0 +1,133 @@
+---
+/**
+ * AnimeInfoAside — "Information" and "Genres" panels of the detail aside.
+ *
+ * @module domains/anime/components/anime-info-aside
+ * @remarks
+ * Renders only rows with a known value (no `Unknown`, `0` or blanks). Studios
+ * link to the producer search; genres and themes render as two-column tiles
+ * with a glyph each ({@link getGenreIcon}) linking to the genre search. The
+ * sticky positioning belongs to the composer's `<aside>`, not to this panel.
+ *
+ * @example
+ * ```astro
+ * <AnimeInfoAside full={full} />
+ * ```
+ */
+import type { AnimeFullDetails } from '@anime/types'
+import {
+  IconArrowUpRight,
+  IconInfoCircle,
+  IconTag,
+} from '@tabler/icons-react'
+import { INFO_ROW_ICONS } from './constants'
+import { buildInfoRows, getGenreIcon, getGenreLinks } from './helpers'
+
+interface Props {
+  full: AnimeFullDetails
+}
+
+const { full } = Astro.props as Props
+const rows = buildInfoRows(full).map((row) => ({
+  ...row,
+  RowIcon: INFO_ROW_ICONS[row.label],
+}))
+const genres = getGenreLinks(full).map((genre) => ({
+  ...genre,
+  Icon: getGenreIcon(genre.name),
+}))
+const linkClass =
+  'text-on-surface hover:text-editorial-ink focus-visible:outline-focus underline decoration-border-strong underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2'
+---
+
+{
+  rows.length > 0 && (
+    <section
+      aria-labelledby="information-heading"
+      class="border-border bg-surface-raised relative isolate overflow-hidden rounded-lg border p-5"
+    >
+      <IconInfoCircle
+        aria-hidden="true"
+        className="text-editorial-accent pointer-events-none absolute -z-10 -top-6 -right-6 size-32 opacity-[0.07]"
+        strokeWidth={1}
+      />
+      <h2 id="information-heading" class="kicker">
+        <IconInfoCircle aria-hidden="true" className="size-4" strokeWidth={2} />
+        Information
+      </h2>
+      <dl class="divide-border mt-3 flex flex-col divide-y">
+        {rows.map(({ label, value, links, RowIcon }) => (
+          <div class="grid grid-cols-[6.75rem_minmax(0,1fr)] gap-3 py-2.5">
+            <dt class="plate-label flex items-start gap-2 pt-0.5">
+              {RowIcon && (
+                <RowIcon
+                  aria-hidden="true"
+                  className="text-on-surface-muted size-3.5 shrink-0"
+                  strokeWidth={2}
+                />
+              )}
+              {label}
+            </dt>
+            <dd class="text-on-surface text-sm">
+              {links
+                ? links.map(({ name, href }, index) => (
+                    <>
+                      {index > 0 && ', '}
+                      <a href={href} class={linkClass}>
+                        {name}
+                      </a>
+                    </>
+                  ))
+                : value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+{
+  genres.length > 0 && (
+    <section
+      aria-labelledby="genres-heading"
+      class="border-border bg-surface-raised relative isolate overflow-hidden rounded-lg border p-5"
+    >
+      <IconTag
+        aria-hidden="true"
+        className="text-editorial-accent pointer-events-none absolute -z-10 -right-5 -bottom-6 size-28 opacity-[0.07]"
+        strokeWidth={1}
+      />
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="genres-heading" class="kicker">
+          <IconTag aria-hidden="true" className="size-4" strokeWidth={2} />
+          Genres
+        </h2>
+        <span class="plate-label">{genres.length}</span>
+      </div>
+      <ul class="mt-4 grid grid-cols-2 gap-2">
+        {genres.map(({ name, href, Icon }) => (
+          <li class="min-w-0">
+            <a
+              href={href}
+              class="group/genre border-border bg-surface rounded-editorial hover:border-focus hover:shadow-hard-sm focus-visible:outline-focus flex min-h-11 items-center gap-2.5 border p-1.5 pr-2 transition-[border-color,box-shadow,translate] duration-200 hover:-translate-x-px hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:hover:translate-0"
+            >
+              <span
+                aria-hidden="true"
+                class="bg-brand-950 border-brand-900 text-editorial-ink group-hover/genre:bg-editorial-accent group-hover/genre:text-on-brand rounded-editorial grid size-8 shrink-0 place-items-center border transition-colors duration-200"
+              >
+                <Icon className="size-4" strokeWidth={1.75} />
+              </span>
+              <span class="font-label text-on-surface line-clamp-2 min-w-0 flex-1 text-[11px] leading-tight tracking-[0.1em] uppercase">
+                {name}
+              </span>
+              <IconArrowUpRight
+                aria-hidden="true"
+                className="text-focus size-3.5 shrink-0 opacity-0 transition-opacity duration-200 group-hover/genre:opacity-100 group-focus-visible/genre:opacity-100"
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

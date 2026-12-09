@@ -22,6 +22,7 @@ import { defineMiddleware } from 'astro:middleware'
 import { isPublicRoute } from '@config/public-routes'
 import { resolveAuthActor } from '@auth/middleware'
 import {
+  createRateLimitedResponse,
   enforceRateLimit,
   getClientIp,
   resolveRateLimit,
@@ -60,7 +61,7 @@ const SESSION_FREE_PREFIXES = ['/media/', '/api/health', '/showcase']
  *
  * @example
  * ```typescript
- * // Registered automatically via src/middleware/index.ts
+ * // Loaded by Astro from src/middleware/index.ts (registered once)
  * // In a page or API route:
  * export const GET = ({ locals }) => {
  *   if (!locals.user) return new Response('Unauthorized', { status: 401 })
@@ -105,24 +106,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (rateLimit) {
     const result = await enforceRateLimit(rateLimit.keys, rateLimit.limit)
     if (!result.allowed) {
-      return finish(
-        new Response(
-          JSON.stringify({
-            data: null,
-            status: 429,
-            error: 'Too many requests',
-            code: 'RATE_LIMITED',
-            meta: {},
-          }),
-          {
-            status: 429,
-            headers: {
-              'Content-Type': 'application/json',
-              'Retry-After': String(result.retryAfter || 1),
-            },
-          }
-        )
-      )
+      return finish(createRateLimitedResponse(result.retryAfter))
     }
   }
 

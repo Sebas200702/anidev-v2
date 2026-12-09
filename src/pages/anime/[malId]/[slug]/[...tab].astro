@@ -1,0 +1,115 @@
+---
+/**
+ * Anime detail page and its tabs.
+ *
+ * @module pages/anime/[malId]/[slug]/[...tab]
+ * @remarks
+ * `/anime/:malId/:slug` is Overview; `/anime/:malId/:slug/:tab` the other
+ * tabs (characters, staff, music, media, related). One rest route serves both
+ * so the container logic lives once. A stale slug 301s to the canonical slug
+ * keeping the tab, `/overview` 301s to the bare URL, an unknown tab is a 404,
+ * and a known tab with no data 302s to Overview (the data may come back).
+ */
+import { AnimeDetails } from '@anime/components/anime-details'
+import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
+import Base from '@layouts/base-layout.astro'
+import {
+  buildAnimeTabHref,
+  getAvailableTabs,
+  isAnimeTabAvailable,
+} from '@anime/utils/anime-detail-tab'
+import { loadAnimeDetailSections } from '@anime/utils/load-anime-detail-sections'
+import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
+import { ShareButton } from '@shared/components'
+import { AddToList } from '@user/components'
+import { getAnimeListState } from '@user/utils/anime-list-state'
+
+const resolved = await resolveAnimePage({
+  malId: Astro.params.malId,
+  slug: Astro.params.slug,
+  tab: Astro.params.tab,
+})
+const userId = Astro.locals.user?.id
+const [sections, listState] =
+  resolved.kind === 'ok'
+    ? await Promise.all([
+        loadAnimeDetailSections(resolved.anime.malId),
+        getAnimeListState(userId, resolved.anime.malId),
+      ])
+    : [null, null]
+// The full aggregate carries the page metadata: without it, degrade to 503.
+const resolution =
+  resolved.kind === 'ok' && !sections ? { kind: 'degraded' as const } : resolved
+
+if (resolution.kind === 'not-found') {
+  return Astro.rewrite('/404')
+}
+if (resolution.kind === 'redirect') {
+  return Astro.redirect(resolution.location, 301)
+}
+if (resolution.kind === 'degraded') {
+  Astro.response.status = 503
+}
+if (
+  resolution.kind === 'ok' &&
+  sections &&
+  !isAnimeTabAvailable(resolution.tab, getAvailableTabs(sections))
+) {
+  const { malId, slug } = resolution.anime
+  return Astro.redirect(buildAnimeTabHref({ malId, slug, tab: 'overview' }), 302)
+}
+if (userId) {
+  // Personalized list state: never let a shared cache store this HTML.
+  Astro.response.headers.set('Cache-Control', 'private, no-store')
+}
+---
+
+{
+  resolution.kind === 'degraded' ? (
+    <Base
+      title="Service unavailable - AniDev"
+      description="AniDev is temporarily unavailable. Please retry shortly."
+      imageUrl=""
+      url={Astro.url.pathname}
+      noIndex
+    >
+      <ServiceUnavailable
+        title="We could not load this anime right now"
+        message="Something went wrong on our side. Please retry in a moment."
+        retryHref={Astro.url.pathname}
+      />
+    </Base>
+  ) : (
+    <Base
+      title={`${resolution.anime.title} - AniDev`}
+      description={resolution.anime.synopsis}
+      imageUrl={resolution.anime.imageUrl}
+      url={resolution.anime.url}
+    >
+      {sections && listState && (
+        <AnimeDetails
+          tab={resolution.tab}
+          details={resolution.anime}
+          full={sections.full}
+          characters={sections.characters}
+          staff={sections.staff}
+          media={sections.media}
+          related={sections.related}
+        >
+          <Fragment slot="actions">
+            <AddToList
+              malId={resolution.anime.malId}
+              isAuthenticated={listState.isAuthenticated}
+              entry={listState.entry}
+            />
+            <ShareButton
+              url={resolution.anime.url}
+              title={resolution.anime.title}
+              text={resolution.anime.shareText}
+            />
+          </Fragment>
+        </AnimeDetails>
+      )}
+    </Base>
+  )
+}

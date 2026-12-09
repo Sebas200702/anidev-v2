@@ -1,0 +1,69 @@
+/**
+ * SSR loader for the secondary data of the `/anime/[malId]/[slug]` page.
+ *
+ * @module domains/anime/utils/load-anime-detail-sections/util
+ */
+import { ANIME_DETAIL_MEDIA_LIMIT } from '@anime/constants'
+import { animeCharacterService } from '@anime/services/anime-characters'
+import { animeFullService } from '@anime/services/anime-full'
+import { animeMediaService } from '@anime/services/anime-media'
+import { animeRelatedService } from '@anime/services/anime-related'
+import { animeStaffService } from '@anime/services/anime-staff'
+import { logger } from '@utils/logger-util'
+import { collectRelatedIds, pairRelatedCards } from './related'
+import type { AnimeDetailSections } from './types'
+
+const settle = <T>(result: PromiseSettledResult<T>, section: string) => {
+  if (result.status === 'fulfilled') return result.value
+  logger.warn(
+    { err: result.reason, section },
+    'anime detail section unavailable'
+  )
+  return null
+}
+
+/**
+ * Loads the full aggregate plus characters, staff and media in parallel, then
+ * the related-work cards (their ids come from the aggregate).
+ *
+ * @param malId - Validated MyAnimeList identifier
+ * @returns The sections, or `null` when the full aggregate is unavailable
+ *
+ * @remarks
+ * The full aggregate is required: without it the page has no metadata to
+ * render, so the caller degrades to 503. Characters, staff and media are
+ * secondary, and so are related cards: a failure is logged and the section
+ * comes back `null`, which
+ * hides it instead of failing the page.
+ */
+export const loadAnimeDetailSections = async (
+  malId: number
+): Promise<AnimeDetailSections | null> => {
+  const [full, characters, staff, media] = await Promise.allSettled([
+    animeFullService.getAnimeFullByMalId(malId),
+    animeCharacterService.getAnimeCharacters(malId),
+    animeStaffService.getAnimeStaff(malId),
+    animeMediaService.getMediaPage({
+      malId,
+      page: 1,
+      limit: ANIME_DETAIL_MEDIA_LIMIT,
+    }),
+  ])
+
+  const fullValue = settle(full, 'full')
+  if (!fullValue) return null
+
+  const labels = collectRelatedIds(fullValue.value.relations)
+  const [cards] = await Promise.allSettled([
+    animeRelatedService.getRelatedCards([...labels.keys()]),
+  ])
+  const relatedCards = settle(cards, 'related')
+
+  return {
+    full: fullValue.value,
+    characters: settle(characters, 'characters')?.value ?? null,
+    staff: settle(staff, 'staff')?.value ?? null,
+    media: settle(media, 'media')?.value.list ?? null,
+    related: relatedCards ? pairRelatedCards(labels, relatedCards) : null,
+  }
+}

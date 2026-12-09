@@ -1,0 +1,51 @@
+---
+/**
+ * PersonAvatar — round portrait for cast and staff rows.
+ *
+ * @module domains/anime/components/person-avatar
+ * @remarks
+ * The name's initial sits under the photo, so it shows when the catalog has
+ * no photo or the image fails to load (an empty-`alt` broken image paints
+ * nothing) and rows keep their rhythm. The image is decorative next to the
+ * visible name (`alt=""`).
+ *
+ * @example
+ * ```astro
+ * <PersonAvatar name="Yoko Kanno" imageUrl={person.imageUrl} />
+ * ```
+ */
+import Picture from '@components/picture/picture.astro'
+
+interface Props {
+  name: string
+  imageUrl: string | null
+}
+
+const { name, imageUrl } = Astro.props as Props
+const initial = name.trim().charAt(0).toUpperCase() || '?'
+---
+
+<span
+  class="border-editorial-accent bg-surface relative flex size-18 shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px]"
+>
+  <span
+    aria-hidden="true"
+    class="font-heading text-on-surface-subtle text-lg font-bold"
+  >
+    {initial}
+  </span>
+  {
+    imageUrl && (
+      <span class="absolute inset-0">
+        <Picture
+          imageUrl={imageUrl}
+          smallImageUrl={imageUrl}
+          imageStyles="size-full"
+          width={72}
+          height={72}
+          alt=""
+        />
+      </span>
+    )
+  }
+</span>

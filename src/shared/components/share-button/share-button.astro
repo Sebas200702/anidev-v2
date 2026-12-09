@@ -1,0 +1,68 @@
+---
+/**
+ * ShareButton — icon-only share control.
+ *
+ * @module shared/components/share-button
+ * @remarks
+ * Opens the native share sheet (`navigator.share`) where available and
+ * otherwise copies the URL, announcing "Link copied" in a visually hidden
+ * live region. A dismissed share sheet (`AbortError`) is silent.
+ *
+ * Without JS the button renders but does nothing; the URL is the page itself.
+ *
+ * @example
+ * ```astro
+ * <ShareButton url={Astro.url.href} title={anime.title} />
+ * ```
+ *
+ * @see {@link shareLink}
+ */
+import { SHARE_LABEL } from './constants'
+import type { ShareButtonProps as Props } from './types'
+
+const { url, title, text } = Astro.props as Props
+---
+
+<script>
+  import { initShareButtons } from './script'
+
+  let dispose = initShareButtons()
+  document.addEventListener('astro:page-load', () => {
+    dispose()
+    dispose = initShareButtons()
+  })
+</script>
+
+<span class="relative inline-flex">
+  <button
+    type="button"
+    class="button-ghost size-11.5 shrink-0 p-0!"
+    aria-label={SHARE_LABEL}
+    title={SHARE_LABEL}
+    data-share-button
+    data-url={url}
+    data-title={title}
+    data-text={text}
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="size-5"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="6" cy="12" r="3"></circle>
+      <circle cx="18" cy="6" r="3"></circle>
+      <circle cx="18" cy="18" r="3"></circle>
+      <path d="M8.7 10.7l6.6 -3.4"></path>
+      <path d="M8.7 13.3l6.6 3.4"></path>
+    </svg>
+  </button>
+  <span class="sr-only" role="status" aria-live="polite" data-share-status
+  ></span>
+</span>

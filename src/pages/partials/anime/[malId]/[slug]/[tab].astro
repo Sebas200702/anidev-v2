@@ -1,0 +1,59 @@
+---
+/**
+ * Partial: one anime detail tab panel, for the client-side lazy tabs.
+ *
+ * @module pages/partials/anime/[malId]/[slug]/[tab]
+ * @remarks
+ * `export const partial = true`: no `<head>`, no hoisted scripts — only the
+ * panel markup `AnimeSectionNav`'s script swaps in. Unlike the page, `overview`
+ * is a valid segment here. Anything but a renderable tab answers an empty
+ * 404 (stale slug, unknown tab, tab without data) or 503, and the client
+ * falls back to a normal navigation, which owns redirects and error pages.
+ * The panel carries no per-user data, so it is safe to cache.
+ */
+import { AnimeDetailPanel } from '@anime/components/anime-details'
+import {
+  getAvailableTabs,
+  isAnimeTabAvailable,
+  parseAnimeDetailTab,
+} from '@anime/utils/anime-detail-tab'
+import { loadAnimeDetailSections } from '@anime/utils/load-anime-detail-sections'
+import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
+
+export const partial = true
+
+const tab = parseAnimeDetailTab(Astro.params.tab)
+const resolution = tab
+  ? await resolveAnimePage({
+      malId: Astro.params.malId,
+      slug: Astro.params.slug,
+      tab: tab === 'overview' ? undefined : tab,
+    })
+  : ({ kind: 'not-found' } as const)
+const sections =
+  resolution.kind === 'ok'
+    ? await loadAnimeDetailSections(resolution.anime.malId)
+    : null
+const panel =
+  resolution.kind === 'ok' &&
+  sections &&
+  isAnimeTabAvailable(resolution.tab, getAvailableTabs(sections))
+    ? { anime: resolution.anime, tab: resolution.tab, sections }
+    : null
+
+if (!panel) {
+  const isDegraded =
+    resolution.kind === 'degraded' || (resolution.kind === 'ok' && !sections)
+  return new Response(null, { status: isDegraded ? 503 : 404 })
+}
+---
+
+<AnimeDetailPanel
+  tab={panel.tab}
+  details={panel.anime}
+  full={panel.sections.full}
+  characters={panel.sections.characters}
+  staff={panel.sections.staff}
+  media={panel.sections.media}
+  related={panel.sections.related}
+/>

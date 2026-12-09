@@ -1,0 +1,83 @@
+---
+/**
+ * The authenticated status form of {@link AddToList}.
+ *
+ * @module domains/user/components/add-to-list/list-form
+ * @remarks
+ * Works as plain markup without JS; `script.ts` intercepts the submit.
+ */
+import { IconPencil, IconPlus } from '@tabler/icons-react'
+import { DEFAULT_LIST_STATUS, LIST_STATUS_OPTIONS } from './constants'
+import { getSubmitLabel } from './helpers'
+import type { AddToListEntry } from './types'
+
+interface Props {
+  malId: number
+  entry: AddToListEntry | null
+}
+
+const { malId, entry } = Astro.props
+const hasEntry = entry != null
+const selected = entry?.status ?? DEFAULT_LIST_STATUS
+const selectId = `list-status-${malId}`
+---
+
+<div
+  class="flex flex-col gap-2"
+  data-add-to-list="authenticated"
+  data-mal-id={malId}
+  data-has-entry={String(hasEntry)}
+>
+  <form class="flex flex-wrap items-end gap-3" data-list-form>
+    <div class="flex flex-col gap-1.5">
+      <label for={selectId} class="sr-only">List status</label>
+      <select
+        id={selectId}
+        name="status"
+        class="font-label rounded-editorial border-border-strong bg-surface-raised text-on-surface focus-visible:outline-focus min-h-11.5 border-2 px-3 text-xs tracking-[0.18em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+        data-list-select
+      >
+        {
+          LIST_STATUS_OPTIONS.map(({ value, label }) => (
+            <option value={value} selected={value === selected}>
+              {label}
+            </option>
+          ))
+        }
+      </select>
+    </div>
+    <button
+      type="submit"
+      class="group/submit button-secondary min-h-11.5"
+      data-list-submit
+      data-in-list={hasEntry ? '' : undefined}
+    >
+      <IconPlus
+        aria-hidden="true"
+        className="size-4 shrink-0 group-data-in-list/submit:hidden"
+        strokeWidth={2.5}
+      />
+      <IconPencil
+        aria-hidden="true"
+        className="hidden size-4 shrink-0 group-data-in-list/submit:block"
+        strokeWidth={2}
+      />
+      <span data-list-submit-label>{getSubmitLabel(hasEntry)}</span>
+    </button>
+    <button
+      type="button"
+      class="button-ghost min-h-11.5"
+      hidden={!hasEntry}
+      data-list-remove
+    >
+      Remove
+    </button>
+  </form>
+  <p
+    class="text-on-surface-muted text-sm empty:sr-only"
+    role="status"
+    aria-live="polite"
+    data-list-message
+    set:text=""
+  />
+</div>
