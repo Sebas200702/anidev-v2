@@ -1,0 +1,14 @@
+/**
+ * Public exports of the composed search-URL codec.
+ *
+ * @module domains/search/utils/search-url
+ */
+export { buildSearchPath, canonicalSearchPath } from './build'
+export { legacyQueryToSearchState } from './legacy'
+export { parseSearchPath } from './parse'
+export type {
+  SearchParseResult,
+  SearchSeason,
+  SearchType,
+  SearchUrlState,
+} from './types'

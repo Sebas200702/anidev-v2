@@ -22,3 +22,37 @@ export const CATALOG_SEARCH_TYPES = [
   'music',
   'characters',
 ] as const
+
+/** Base path of the composed, indexable search URLs. */
+export const SEARCH_PATH_PREFIX = '/search'
+
+/**
+ * Segment keys of a composed search URL, in canonical order. One state maps
+ * to exactly one URL because {@link buildSearchPath} always emits this order.
+ */
+export const SEARCH_URL_KEYS = [
+  'q',
+  'genre',
+  'status',
+  'format',
+  'year',
+  'season',
+  'score',
+  'sort',
+  'page',
+] as const
+
+/** Keys a non-anime catalog accepts (the API only filters anime). */
+export const SEARCH_NON_ANIME_KEYS = ['q', 'page'] as const
+
+/** Seasons accepted in `season-<value>` segments. */
+export const SEARCH_SEASONS = ['winter', 'spring', 'summer', 'fall'] as const
+
+/** Max values joined with `+` inside one facet segment. */
+export const SEARCH_MAX_FACET_VALUES = 5
+
+/** Max length of the free-text query (mirrors the API schema). */
+export const SEARCH_QUERY_MAX_LENGTH = 100
+
+/** Highest page a composed URL may address (mirrors the API schema). */
+export const SEARCH_MAX_PAGE = 10_000
