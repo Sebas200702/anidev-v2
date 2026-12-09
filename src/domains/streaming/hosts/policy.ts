@@ -26,9 +26,12 @@ import {
 import { streamHostNotAllowed } from '../errors'
 import type { UpstreamHeaders } from '../types/streaming-types'
 
-/** Lowercases and strips the port so `s1.keeply.top:443` matches the map. */
+/**
+ * Lowercases and strips the port and one trailing root dot, so
+ * `s1.keeply.top:443` matches the map and `localhost.` is judged as `localhost`.
+ */
 const canonicalHost = (host: string): string =>
-  host.trim().toLowerCase().replace(/:\d+$/, '')
+  host.trim().toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '')
 
 /** Rejects bare IPv4/IPv6 literals, localhost, and miruro.tv. */
 const IPV4_PATTERN = /^\d{1,3}(?:\.\d{1,3}){3}$/

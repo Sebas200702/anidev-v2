@@ -27,6 +27,12 @@ vi.mock('@shared/utils/safe-external-url', () => ({
 const fetchMock = vi.fn()
 vi.stubGlobal('fetch', fetchMock)
 
+// The production transport pins sockets to validated IPs (covered by its own
+// suite); here it delegates to the stubbed global fetch.
+vi.mock('../../services/upstream-fetch/pinned-fetch', () => ({
+  pinnedFetch: (...args: Parameters<typeof fetch>) => fetch(...args),
+}))
+
 const { fetchUpstreamStream } = await import('../../services/upstream-fetch')
 
 const ECHOMEADOW_MASTER =
@@ -340,6 +346,22 @@ describe('fetchUpstreamStream — rotated hosts without a tuned entry', () => {
         kind: 'vtt',
         headers: ECHOMEADOW_HEADERS,
       })
+    ).rejects.toMatchObject({ code: 'STREAM_UPSTREAM_ERROR' })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('skips the ladder for a host that just rejected every profile', async () => {
+    fetchMock.mockImplementation(async () => jsonResponse('', { status: 403 }))
+    const url = 'https://rotated-cooldown.newcdn.top/a/sub.jpeg'
+
+    await expect(
+      fetchUpstreamStream({ url, kind: 'vtt', headers: {} })
+    ).rejects.toMatchObject({ code: 'STREAM_UPSTREAM_ERROR' })
+    expect(fetchMock).toHaveBeenCalledTimes(4)
+
+    fetchMock.mockClear()
+    await expect(
+      fetchUpstreamStream({ url, kind: 'vtt', headers: {} })
     ).rejects.toMatchObject({ code: 'STREAM_UPSTREAM_ERROR' })
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })

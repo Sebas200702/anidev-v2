@@ -19,14 +19,16 @@ export const MAX_REDIRECTS = 3
  *
  * @param mediaUrl - Absolute starting URL
  * @param init - Request init; `redirect` is forced to `'manual'`
+ * @param transport - Fetch implementation; defaults to the global `fetch`
  * @returns The first non-redirect response
  * @throws {DomainError} When any hop is unsafe
  * @throws {InfraError} When redirects exceed the cap or lack a `Location`
  */
 export const fetchFollowingSafeRedirects = (
   mediaUrl: string,
-  init: RequestInit
-): Promise<Response> => fetchHop(mediaUrl, init, mediaUrl, 0)
+  init: RequestInit,
+  transport: typeof fetch = fetch
+): Promise<Response> => fetchHop(mediaUrl, init, mediaUrl, 0, transport)
 
 /** Resolves a `Location` header against the URL that answered with it. */
 const resolveLocation = (response: Response, currentUrl: string): string => {
@@ -60,7 +62,8 @@ const fetchHop = async (
   currentUrl: string,
   init: RequestInit,
   mediaUrl: string,
-  hop: number
+  hop: number,
+  transport: typeof fetch
 ): Promise<Response> => {
   if (hop > MAX_REDIRECTS) {
     throw new InfraError(ErrorCodes.EXTERNAL_API_ERROR, 'Too many redirects', {
@@ -68,12 +71,12 @@ const fetchHop = async (
     })
   }
   await assertSafeExternalUrlResolved(currentUrl)
-  const response = await fetch(currentUrl, { ...init, redirect: 'manual' })
+  const response = await transport(currentUrl, { ...init, redirect: 'manual' })
 
   const isRedirect = response.status >= 300 && response.status < 400
   if (!isRedirect) return response
 
   await response.body?.cancel().catch(() => {})
   const nextUrl = resolveLocation(response, currentUrl)
-  return fetchHop(nextUrl, init, mediaUrl, hop + 1)
+  return fetchHop(nextUrl, init, mediaUrl, hop + 1, transport)
 }

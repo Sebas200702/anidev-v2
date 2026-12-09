@@ -27,6 +27,7 @@ import { DomainError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import { assertValidRangeHeader } from '@media/services/media-fetch'
 import { fetchFollowingSafeRedirects } from '@media/services/media-fetch/redirects'
+import { pinnedFetch } from './pinned-fetch'
 import { buildProxyUrl } from '../../crypto'
 import {
   PROXY_A_URL,
@@ -63,10 +64,11 @@ const fetchWithHandshakeTimeout = (
     () => controller.abort(),
     STREAM_UPSTREAM_HANDSHAKE_TIMEOUT_MS
   )
-  return fetchFollowingSafeRedirects(url, {
-    ...init,
-    signal: controller.signal,
-  }).finally(() => clearTimeout(timer))
+  return fetchFollowingSafeRedirects(
+    url,
+    { ...init, signal: controller.signal },
+    pinnedFetch
+  ).finally(() => clearTimeout(timer))
 }
 
 /** Browser-like base headers (CDN compatibility), extended per host. */
@@ -172,6 +174,28 @@ const rememberProfile = (host: string, headers: UpstreamHeaders): void => {
   }
 }
 
+/** Hosts that rejected every profile, skipped by the ladder for a while. */
+const deniedUntil = new Map<string, number>()
+const DENIED_COOLDOWN_MS = 60_000
+
+const isCoolingDown = (host: string): boolean => {
+  const until = deniedUntil.get(host)
+  if (until === undefined) return false
+  if (Date.now() < until) return true
+  deniedUntil.delete(host)
+  return false
+}
+
+const rememberDenied = (host: string): void => {
+  deniedUntil.delete(host)
+  deniedUntil.set(host, Date.now() + DENIED_COOLDOWN_MS)
+  while (deniedUntil.size > UPSTREAM_LEARNED_PROFILE_MAX) {
+    const oldest = deniedUntil.keys().next().value
+    if (oldest === undefined) break
+    deniedUntil.delete(oldest)
+  }
+}
+
 /** Adds the `Origin` a browser would send for the given `Referer`. */
 const withDerivedOrigin = (headers: UpstreamHeaders): UpstreamHeaders => {
   if (!headers.Referer || headers.Origin) return headers
@@ -203,7 +227,7 @@ const adaptiveDirectFetch = async (
 ): Promise<Response> => {
   const initial = learnedProfileFor(host) ?? withDerivedOrigin(target.headers)
   let response = await directFetch(target.url, initial, target.range)
-  if (response.status !== 403) return response
+  if (response.status !== 403 || isCoolingDown(host)) return response
 
   for (const origin of UPSTREAM_REFERER_CANDIDATES) {
     const profile = profileFromOrigin(origin)
@@ -216,6 +240,7 @@ const adaptiveDirectFetch = async (
     }
   }
   learnedProfiles.delete(host)
+  rememberDenied(host)
   return response
 }
 

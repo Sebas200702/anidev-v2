@@ -14,13 +14,17 @@ const isPrivateIPv4 = (ip: string): boolean => {
   if (parts.length !== 4 || parts.some((part) => Number.isNaN(part)))
     return true
 
-  const [a, b] = parts
+  const [a, b, c] = parts
 
   if (a === 0 || a === 10 || a === 127) return true
   if (a === 169 && b === 254) return true
   if (a === 172 && b >= 16 && b <= 31) return true
   if (a === 192 && b === 168) return true
   if (a === 100 && b >= 64 && b <= 127) return true
+  if (a === 198 && (b === 18 || b === 19)) return true // 198.18.0.0/15 benchmarking
+  if (a === 192 && b === 0 && (c === 0 || c === 2)) return true // IETF + TEST-NET-1
+  if (a === 198 && b === 51 && c === 100) return true // TEST-NET-2
+  if (a === 203 && b === 0 && c === 113) return true // TEST-NET-3
   if (a >= 224) return true
   return false
 }
@@ -73,6 +77,23 @@ const isPrivateIPv6 = (ip: string): boolean => {
   if (g0 === 0x64 && g1 === 0xff9b && g2 === 0 && g3 === 0 && g4 === 0) {
     return true
   }
+  // ::ffff:0:a.b.c.d — IPv4-translated (SIIT)
+  if (
+    g0 === 0 &&
+    g1 === 0 &&
+    g2 === 0 &&
+    g3 === 0 &&
+    g4 === 0xffff &&
+    g5 === 0
+  ) {
+    return isPrivateIPv4(embeddedIPv4(g6, g7))
+  }
+  // 64:ff9b:1::/48 — local-use NAT64
+  if (g0 === 0x64 && g1 === 0xff9b && g2 === 1) return true
+  // 2001::/32 Teredo and 2001:db8::/32 documentation
+  if (g0 === 0x2001 && (g1 === 0 || g1 === 0xdb8)) return true
+  // fec0::/10 — deprecated site-local
+  if ((g0 & 0xffc0) === 0xfec0) return true
   // 2002::/16 — 6to4 carries an IPv4 address
   if (g0 === 0x2002) return isPrivateIPv4(embeddedIPv4(g1, g2))
   if ((g0 & 0xffc0) === 0xfe80) return true // fe80::/10 link-local

@@ -206,6 +206,13 @@ describe('isUpstreamHostAllowed', () => {
     }
   })
 
+  it('judges a rooted (trailing dot) or mixed-case name like its plain form', () => {
+    expect(isUpstreamHostAllowed('localhost.')).toBe(false)
+    expect(isUpstreamHostAllowed('foo.localhost.')).toBe(false)
+    expect(isUpstreamHostAllowed('MIRURO.TV.')).toBe(false)
+    expect(isUpstreamHostAllowed('Cdn.Example.TOP.')).toBe(true)
+  })
+
   it('strips the port before judging the host', () => {
     expect(isUpstreamHostAllowed('cdn.example.top:443')).toBe(true)
     expect(isUpstreamHostAllowed('localhost:3000')).toBe(false)
