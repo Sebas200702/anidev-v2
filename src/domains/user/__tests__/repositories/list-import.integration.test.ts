@@ -2,14 +2,15 @@
  * Integration test for the list import upsert against a real Postgres.
  *
  * @module domains/user/__tests__/repositories/list-import.integration
- * @remarks Opt-in (`RUN_DB_TESTS`); expects `db:seed:e2e` (anime with mal id 1). Manages a throwaway user (cascade-cleans its list).
+ * @remarks Opt-in (`RUN_DB_TESTS`); expects `db:seed:e2e` (anime with mal id `SEED_ANIME_MAL_ID`). Manages a throwaway user (cascade-cleans its list).
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { Pool as PoolType } from 'pg'
+import { SEED_ANIME_MAL_ID } from '../../../../../e2e/fixtures/seed-data'
 
 const enabled = !!process.env.RUN_DB_TESTS
 const TEST_USER = 'test-list-import-user'
-const ANIME_ID = 1
+const ANIME_ID = SEED_ANIME_MAL_ID
 
 const row = (overrides: Record<string, unknown> = {}) => ({
   animeId: ANIME_ID,
