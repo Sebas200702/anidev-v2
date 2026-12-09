@@ -10,8 +10,11 @@ changes 0 rows. E2E fixture rows (ids `999000000..999999999`) are never touched.
 1. `01-vocabulary.sql` — character roles, relation types, `manga.status`,
    `music.type`, case-duplicate collapse, self-relations.
 
-Later scripts (entities, taxonomy) are added in numeric order; run them in that
-order.
+2. `02-entities.sql` — AniList-synthetic twins and duplicates: characters
+   (by `anilist_id`), music (fuzzy, high-confidence only), artists, title
+   synonyms. Producers are only reported.
+
+Later scripts (taxonomy) are added in numeric order; run them in that order.
 
 ## Run
 
@@ -23,6 +26,7 @@ DB=anidev_reconcile   # then: anidev
 RUN="docker exec -i anidev-v2-postgres-30k psql -U anidev -d $DB"
 $RUN -At -F, -f - < scripts/db/audit/audit.sql > audit-before.csv
 $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/01-vocabulary.sql 2>&1 | tee run-01.log
+$RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/02-entities.sql 2>&1 | tee run-02.log
 $RUN -At -F, -f - < scripts/db/audit/audit.sql > audit-after.csv
 diff audit-before.csv audit-after.csv
 ```
@@ -33,6 +37,7 @@ Production (maintainer only, after the local run is accepted):
 pg_dump -Fc "$DATABASE_URL" -f anidev-pre-reconcile.dump   # backup first
 psql "$DATABASE_URL" -At -F, -f scripts/db/audit/audit.sql > audit-prod-before.csv
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/01-vocabulary.sql 2>&1 | tee run-01.log
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/02-entities.sql 2>&1 | tee run-02.log
 psql "$DATABASE_URL" -At -F, -f scripts/db/audit/audit.sql > audit-prod-after.csv
 diff audit-prod-before.csv audit-prod-after.csv
 ```
@@ -43,3 +48,39 @@ Expected diff for `01-vocabulary.sql`: `vocabulary` findings and
 shrinks but stays: a pair may legitimately hold several relation types).
 Relation types outside the canonical map (e.g. AniList `SOURCE`, `COMPILATION`,
 `CONTAINS`) are left untouched and printed by the unmapped-types query.
+
+## 02-entities.sql
+
+Requires the `pg_trgm` extension (already created by the Drizzle migrations).
+Every child table of `character` / `music` / `artist` cascades on delete, so
+each merge copies the rows the survivor lacks first and only then deletes the
+loser. The role of an existing survivor row wins over the synthetic one (S5).
+
+- **Characters**: a synthetic row (`mal_id >= 1e9`) merges into the real row
+  that shares its `anilist_id`. If several real rows share that id the group is
+  skipped and counted (`SKIPPED (several real twins)`); it keeps appearing in
+  the audit finding `character_synthetic_with_mal_twin` until the maintainer
+  resolves it by hand.
+- **Music**: exact (title, type) twins do not exist, so candidates are a
+  synthetic and a real song of the same anime and same `music.type`, matched by
+  `pg_trgm` similarity of the lowercased titles. Only high-confidence pairs
+  merge: same `anime_music.sequence` and similarity >= 0.5, or similarity >=
+  0.85 with exactly one candidate on each side. A synthetic song with several
+  distinct targets is skipped. The script prints the similarity-band
+  distribution of all candidates before merging. Everything else stays.
+  `music_resolution.song_id` is a legacy external id (not `music.id`) and is not
+  touched. `anime_music.sequence` of the survivor is never filled from the
+  synthetic row (it would change the match on a second run).
+- **Artists**: same non-null `mal_id` merge first (lowest id survives); then
+  name-only groups (`lower(trim(name))`) merge when they hold at most one
+  distinct `mal_id` (the row carrying it survives).
+- **Synonyms**: rows equal (case/trim-insensitive) to the title or
+  `title_english`, and per-title duplicates, are deleted for anime and manga.
+- **Producers**: the script ends with a report query (ids, anime counts, other
+  titles of every `Default`-title group). Nothing is merged: the maintainer
+  decides per group.
+
+Expected diff: `character_synthetic_with_mal_twin` drops to the skipped
+multi-twin groups, `artist_*_dupes` and `anime_synonym_equals_title` go to 0,
+`music_synthetic_with_mal_twin` stays 0 and `music_same_title_type_in_anime`
+is unchanged (its groups are real-vs-real MAL duplicates, not twins).
