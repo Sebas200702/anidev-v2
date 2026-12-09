@@ -63,6 +63,7 @@ export const WatchEpisodePlayer = ({
         <EpisodePlayer
           key={source.id}
           src={source.url}
+          format={source.format}
           title={title}
           subtitles={
             audio === 'sub' && source.subtitleType !== 'hardsub'

@@ -10,6 +10,7 @@ const envMock = vi.hoisted(() => ({
     NODE_ENV: 'test',
     PROVIDER_SERVICE_URL: undefined as string | undefined,
     PROVIDER_SERVICE_SECRET: undefined as string | undefined,
+    PROVIDER_SERVICE_TIMEOUT_MS: undefined as number | undefined,
   },
 }))
 vi.mock('@config/env', () => ({ env: envMock.env }))
@@ -23,6 +24,7 @@ const fetchMock = vi.fn()
 beforeEach(() => {
   envMock.env.PROVIDER_SERVICE_URL = undefined
   envMock.env.PROVIDER_SERVICE_SECRET = undefined
+  envMock.env.PROVIDER_SERVICE_TIMEOUT_MS = undefined
   fetchMock.mockReset()
   resetProviderClientInFlight()
   vi.stubGlobal('fetch', fetchMock)
@@ -138,6 +140,28 @@ describe('providerClient.requestEpisodeResolve', () => {
       })
     ).toBe(true)
     expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('uses PROVIDER_SERVICE_TIMEOUT_MS when set instead of default timeout', async () => {
+    envMock.env.PROVIDER_SERVICE_URL = 'https://provider.internal'
+    envMock.env.PROVIDER_SERVICE_TIMEOUT_MS = 180_000
+    const timeoutSpy = vi.spyOn(AbortSignal, 'timeout')
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ resolved: true }), { status: 200 })
+    )
+
+    try {
+      const resolved = await providerClient.requestEpisodeResolve({
+        malId: 1,
+        episodeNumber: 4,
+        episodeId: 14,
+      })
+
+      expect(resolved).toBe(true)
+      expect(timeoutSpy).toHaveBeenCalledWith(180_000)
+    } finally {
+      timeoutSpy.mockRestore()
+    }
   })
 
   it('returns false cleanly on non-2xx responses, resolved=false, or network/timeout errors', async () => {

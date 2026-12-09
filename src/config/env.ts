@@ -63,6 +63,8 @@ import {
  *   base URL; unset disables lazy-refresh without failing the deploy.
  * @property PROVIDER_SERVICE_SECRET - Optional Bearer secret sent to
  *   `PROVIDER_SERVICE_URL` when resolving episode sources.
+ * @property PROVIDER_SERVICE_TIMEOUT_MS - Optional timeout in milliseconds for
+ *   `PROVIDER_SERVICE_URL` resolve requests; defaults to `12_000` in the client.
  */
 /**
  * Miruro `PUBLIC_PROXY_OBF_KEY` verbatim from the watch SSR bootstrap env,
@@ -112,6 +114,10 @@ const envSchema = z
     ),
     PROVIDER_SERVICE_URL: optionalUrl,
     PROVIDER_SERVICE_SECRET: optionalSecret,
+    PROVIDER_SERVICE_TIMEOUT_MS: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.coerce.number().int().positive().optional()
+    ),
   })
   .refine(
     ({ GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET }) =>
@@ -173,4 +179,5 @@ export const env = envSchema.parse({
   MIRURO_SEAL_KEY: process.env.MIRURO_SEAL_KEY,
   PROVIDER_SERVICE_URL: process.env.PROVIDER_SERVICE_URL,
   PROVIDER_SERVICE_SECRET: process.env.PROVIDER_SERVICE_SECRET,
+  PROVIDER_SERVICE_TIMEOUT_MS: process.env.PROVIDER_SERVICE_TIMEOUT_MS,
 })

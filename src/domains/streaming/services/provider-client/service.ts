@@ -19,7 +19,7 @@ export interface ResolveEpisodeRequest {
   forceRefresh?: boolean
 }
 
-const RESOLVE_TIMEOUT_MS = 12_000
+const DEFAULT_RESOLVE_TIMEOUT_MS = 12_000
 
 const inFlight = new Map<string, Promise<boolean>>()
 
@@ -64,7 +64,9 @@ export const providerClient = {
             episodeId: input.episodeId,
             forceRefresh: Boolean(input.forceRefresh),
           }),
-          signal: AbortSignal.timeout(RESOLVE_TIMEOUT_MS),
+          signal: AbortSignal.timeout(
+            env.PROVIDER_SERVICE_TIMEOUT_MS ?? DEFAULT_RESOLVE_TIMEOUT_MS
+          ),
         })
         if (!response.ok) return false
         const payload = (await response.json()) as { resolved?: unknown }

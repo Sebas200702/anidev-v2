@@ -1,0 +1,147 @@
+/**
+ * Unit tests for Video.js EpisodePlayer media element selection by format.
+ *
+ * @module domains/anime/__tests__/components/videojs-episode-player/episode-player
+ */
+import type { ReactNode } from 'react'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it, vi } from 'vitest'
+
+vi.mock('@videojs/react', () => ({
+  Container: ({
+    children,
+    ...props
+  }: { children?: ReactNode } & Record<string, unknown>) =>
+    createElement('div', { 'data-vjs-container': 'true', ...props }, children),
+}))
+
+vi.mock('@videojs/react/video', () => ({
+  Video: ({
+    children,
+    ...props
+  }: { children?: ReactNode } & Record<string, unknown>) =>
+    createElement(
+      'video',
+      { 'data-media-engine': 'native', ...props },
+      children
+    ),
+}))
+
+vi.mock('@videojs/react/media/hlsjs-video', () => ({
+  HlsJsVideo: ({
+    children,
+    ...props
+  }: { children?: ReactNode } & Record<string, unknown>) =>
+    createElement(
+      'video',
+      { 'data-media-engine': 'hlsjs', ...props },
+      children
+    ),
+}))
+
+vi.mock(
+  '@anime/components/videojs-episode-player/episode-player-store',
+  () => ({
+    Player: ({ children }: { children?: ReactNode }) =>
+      createElement('div', { 'data-vjs-player': 'true' }, children),
+  })
+)
+
+vi.mock(
+  '@anime/components/videojs-episode-player/episode-chapters-track',
+  () => ({
+    EpisodeChaptersTrack: () => null,
+  })
+)
+
+vi.mock(
+  '@anime/components/videojs-episode-player/episode-player-controls',
+  () => ({
+    EpisodePlayerControls: () => null,
+  })
+)
+
+vi.mock('@anime/components/videojs-episode-player/skip-segment-button', () => ({
+  SkipSegmentButton: () => null,
+}))
+
+vi.mock('@anime/components/videojs-episode-player/watch-progress-sync', () => ({
+  WatchProgressSync: () => null,
+}))
+
+vi.mock('@anime/components/videojs-episode-player/source-picker', () => ({
+  SourcePicker: () => null,
+}))
+
+import { EpisodePlayer } from '@anime/components/videojs-episode-player/episode-player'
+import { WatchEpisodePlayer } from '@anime/components/videojs-episode-player/watch-episode-player'
+
+describe('EpisodePlayer media engine selection', () => {
+  it('renders native Video for format="mp4" without HlsJsVideo', () => {
+    const html = renderToStaticMarkup(
+      createElement(EpisodePlayer, {
+        src: 'https://cdn.example.com/ep1.mp4',
+        format: 'mp4',
+        title: 'Episode 1',
+      })
+    )
+
+    expect(html).toContain('data-media-engine="native"')
+    expect(html).not.toContain('data-media-engine="hlsjs"')
+    expect(html).toContain('src="https://cdn.example.com/ep1.mp4"')
+  })
+
+  it('renders HlsJsVideo for format="hls"', () => {
+    const html = renderToStaticMarkup(
+      createElement(EpisodePlayer, {
+        src: 'https://cdn.example.com/ep1.m3u8',
+        format: 'hls',
+        title: 'Episode 1',
+      })
+    )
+
+    expect(html).toContain('data-media-engine="hlsjs"')
+    expect(html).not.toContain('data-media-engine="native"')
+  })
+
+  it('defaults to HlsJsVideo when format is omitted', () => {
+    const html = renderToStaticMarkup(
+      createElement(EpisodePlayer, {
+        src: 'https://cdn.example.com/ep1.m3u8',
+        title: 'Episode 1',
+      })
+    )
+
+    expect(html).toContain('data-media-engine="hlsjs"')
+    expect(html).not.toContain('data-media-engine="native"')
+  })
+
+  it('forwards source.format from WatchEpisodePlayer to EpisodePlayer', () => {
+    const mp4Html = renderToStaticMarkup(
+      createElement(WatchEpisodePlayer, {
+        malId: 1,
+        episodeNumber: 1,
+        animeTitle: 'Test Anime',
+        sources: {
+          sub: [
+            {
+              id: 10,
+              provider: 'animepahe',
+              serverName: 'MP4 Server',
+              format: 'mp4',
+              quality: '1080p',
+              priority: 1,
+              url: '/api/stream/10/9999999999/aaa',
+            },
+          ],
+          dub: [],
+        },
+        subtitles: [],
+      })
+    )
+
+    expect(mp4Html).toContain('data-media-engine="native"')
+    expect(mp4Html).not.toContain('data-media-engine="hlsjs"')
+  })
+})
