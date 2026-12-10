@@ -3,8 +3,11 @@
  *
  * @module domains/search/showcase/entries
  * @remarks
- * Fixture-only: the components are pure views of a URL state, so there is no
- * record to load. Control names are dot paths into the single `state` prop.
+ * The components are pure views of a URL state; their `load` resolves what the
+ * route resolves around it (trending keyword, catalog counts, vocabulary,
+ * facet names — {@link module:domains/search/showcase/loaders-form}), with the
+ * fixture as fallback. Control names are dot paths into the single `state`
+ * prop.
  *
  * @see {@link module:pages/showcase}
  */
@@ -24,6 +27,7 @@ import {
 } from '@search/constants'
 import type { ShowcaseControl, ShowcaseEntry } from '@components/showcase'
 import { z } from 'zod'
+import { loadBar, loadChips, loadFilters, loadTabs } from './loaders-form'
 
 const stringList = z.array(z.string())
 const state = { state: searchStateFixture }
@@ -71,6 +75,7 @@ export const searchShowcaseEntries: readonly ShowcaseEntry[] = [
     summary: 'GET form to /search; the route redirects to the composed URL.',
     component: SearchBar,
     fixture: { formId: 'showcase-search', type: 'anime', q: 'samurai' },
+    load: loadBar,
     controls: [
       { name: 'q', label: 'Keyword', kind: 'text' },
       {
@@ -90,6 +95,7 @@ export const searchShowcaseEntries: readonly ShowcaseEntry[] = [
     summary: 'One real link per catalog; switching keeps the keyword.',
     component: SearchTabs,
     fixture: { ...state },
+    load: loadTabs,
     controls: stateControls,
     presets: CATALOG_SEARCH_TYPES.map((type) => ({
       label: type,
@@ -112,6 +118,7 @@ export const searchShowcaseEntries: readonly ShowcaseEntry[] = [
       },
       formId: 'showcase-search',
     },
+    load: loadFilters,
     controls: [...stateControls, ...facetControls],
     presets: [
       {
@@ -132,6 +139,7 @@ export const searchShowcaseEntries: readonly ShowcaseEntry[] = [
     summary: 'Applied filters; each chip links to the URL without it.',
     component: SearchChips,
     fixture: { ...state, labels: searchChipLabelsFixture },
+    load: loadChips,
     controls: facetControls,
     stageClass: 'max-w-3xl',
   },

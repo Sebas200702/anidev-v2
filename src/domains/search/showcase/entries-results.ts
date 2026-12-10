@@ -4,8 +4,10 @@
  *
  * @module domains/search/showcase/entries-results
  * @remarks
- * Fixture-only, like the rest of the search entries. Control names are dot
- * paths into the single `state` prop.
+ * Each `load` builds the props the `/search` route passes for the fixture's
+ * filtered search ({@link module:domains/search/showcase/loaders}); the
+ * fixture is the fallback. Control names are dot paths into the single
+ * `state` prop.
  *
  * @see {@link module:pages/showcase}
  */
@@ -20,6 +22,7 @@ import {
   searchStateFixture,
 } from '@search/fixtures'
 import type { ShowcaseEntry } from '@components/showcase'
+import { loadEmpty, loadHeader, loadPagination, loadResults } from './loaders'
 
 const state = { state: searchStateFixture }
 
@@ -36,6 +39,7 @@ export const searchResultsShowcaseEntries: readonly ShowcaseEntry[] = [
       heading: 'Anime results for “samurai”',
       summary: '240 results · filtered by genre and score',
     },
+    load: loadHeader,
     controls: [
       { name: 'eyebrow', label: 'Eyebrow', kind: 'text' },
       { name: 'heading', label: 'Heading', kind: 'text' },
@@ -67,6 +71,7 @@ export const searchResultsShowcaseEntries: readonly ShowcaseEntry[] = [
       anime: searchAnimeFixture,
       rows: [],
     },
+    load: loadResults,
     controls: [
       { name: 'heading', label: 'Heading', kind: 'text' },
       {
@@ -92,6 +97,7 @@ export const searchResultsShowcaseEntries: readonly ShowcaseEntry[] = [
     summary: 'Numbered links with gaps; the current page is aria-current.',
     component: SearchPagination,
     fixture: { ...state, pageCount: 20 },
+    load: loadPagination,
     controls: [
       { name: 'state.page', label: 'Page', kind: 'number' },
       { name: 'pageCount', label: 'Page count', kind: 'number' },
@@ -110,6 +116,7 @@ export const searchResultsShowcaseEntries: readonly ShowcaseEntry[] = [
     summary: 'Illustrated no-results state with the ways out, links only.',
     component: SearchEmpty,
     fixture: { state: { ...searchStateFixture, page: 1 }, filterCount: 2 },
+    load: loadEmpty,
     controls: [
       { name: 'state.q', label: 'Keyword', kind: 'text' },
       {
