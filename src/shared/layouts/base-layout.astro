@@ -9,8 +9,8 @@
  * Page routes pass the metadata; `noIndex` + `shouldFollowLinks` emit
  * `noindex, follow` for listing pages that should not rank but link deeper.
  */
-import { AstroFont } from 'astro-font'
 import '@styles/global.css'
+import { Font } from 'astro:assets'
 import { ClientRouter } from 'astro:transitions'
 import { Footer, Header } from '@components/index'
 import { NavigationProgress } from '@components/navigation-progress'
@@ -85,30 +85,8 @@ const canonicalUrl = new URL(url, `${config.baseUrl}/`).toString()
       content={META_CONTENT_SECURITY_POLICY}
     />
 
-    <AstroFont
-      config={[
-        {
-          src: [],
-          name: 'Nunito Sans',
-          googleFontsURL:
-            'https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400..800&display=swap&',
-          preload: true,
-          display: 'swap',
-          selector: 'body',
-          fallback: 'sans-serif',
-        },
-        {
-          src: [],
-          name: 'Kode Mono',
-          googleFontsURL:
-            'https://fonts.googleapis.com/css2?family=Kode+Mono:wght@400..700&display=swap&',
-          preload: false,
-          display: 'swap',
-          selector: '.font-heading, .font-display, .font-label',
-          fallback: 'monospace',
-        },
-      ]}
-    />
+    <Font cssVariable="--font-nunito-sans" preload />
+    <Font cssVariable="--font-kode-mono" preload />
     <link rel="canonical" href={canonicalUrl} />
     <title>{title}</title>
     <ClientRouter />
