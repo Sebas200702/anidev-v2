@@ -76,6 +76,20 @@ describe('classifyStreamKind', () => {
     expect(classifyStreamKind('https://h/m/abc.mp4')).toBe('seg')
     expect(classifyStreamKind('https://h/m/opaque-token')).toBe('seg')
   })
+
+  it('reads a playlist extension carried in the query (knob CDN)', () => {
+    expect(
+      classifyStreamKind(
+        'https://hlsxst2.winghoster.site/cdn/092e3d2d?t.m3u8&v.m3u8'
+      )
+    ).toBe('pl')
+    expect(classifyStreamKind('https://h/cdn/abc?v.m3u8')).toBe('pl')
+  })
+
+  it('lets a real file extension in the path win over the query', () => {
+    expect(classifyStreamKind('https://h/seg-1.ts?v.m3u8')).toBe('seg')
+    expect(classifyStreamKind('https://h/cdn/abc?token=1')).toBe('seg')
+  })
 })
 
 describe('rewritePlaylist — master playlist from the keeply proxy', () => {
