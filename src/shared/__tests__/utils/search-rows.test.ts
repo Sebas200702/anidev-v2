@@ -1,14 +1,14 @@
 /**
  * Unit tests for the quick-search row mapping of media catalogs and links.
  *
- * @module shared/__tests__/components/quick-search-rows
+ * @module shared/__tests__/utils/search-rows
  */
 import { describe, expect, it } from 'vitest'
 import {
   buildFullSearchHref,
   getMinQueryLength,
   toQuickRows,
-} from '@components/quick-search/rows'
+} from '@utils/search-rows'
 
 describe('toQuickRows — media catalogs', () => {
   it('maps anime to a poster row with status, facts and score', () => {

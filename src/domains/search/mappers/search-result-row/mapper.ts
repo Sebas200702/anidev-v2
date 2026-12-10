@@ -10,11 +10,11 @@
  */
 import type { AnimeCard } from '@anime/types'
 import type { CatalogSearchResult } from '@search/services/catalog-search'
-import { toQuickRows } from '@shared/components/quick-search/rows'
-import type { QuickSearchRow } from '@shared/components/quick-search/types'
+import { toQuickRows } from '@utils/search-rows'
+import type { QuickSearchRow } from '@utils/search-rows'
 import type { SearchResultRow } from './types'
 
-const resultHref = (row: QuickSearchRow): string | undefined => {
+const getResultHref = (row: QuickSearchRow): string | undefined => {
   if (row.type === 'magazines') {
     return `/search/manga/magazine-${row.id.slice('magazines-'.length)}`
   }
@@ -35,7 +35,7 @@ export const mapSearchResultRows = (
   return toQuickRows(result.type, result.list).map((row) => ({
     ...row,
     key: row.id,
-    href: resultHref(row),
+    href: getResultHref(row),
     isRound: row.thumb === 'round',
   }))
 }

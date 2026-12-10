@@ -13,9 +13,8 @@ import { SEARCH_TYPE_LABELS } from '@search/constants'
 import type { CatalogSearchAllGroup } from '@search/schemas'
 import { buildSearchPath } from '@search/utils/search-url'
 import { IconArrowRight, IconSearch } from '@tabler/icons-react'
-import SearchEmpty from '@search/components/search-empty/search-empty.astro'
-import SearchResults from '@search/components/search-results/search-results.astro'
-import { splitResults } from '@search/components/search-results/split'
+import { SearchEmpty } from '@search/components/search-empty'
+import { SearchResults, splitResults } from '@search/components/search-results'
 
 interface Props {
   q: string
@@ -25,7 +24,7 @@ interface Props {
 const { q, groups } = Astro.props as Props
 const filled = groups.filter(({ list }) => list.length > 0)
 const empty = groups.filter(({ list }) => list.length === 0)
-const pageOf = (type: CatalogSearchAllGroup['type']) =>
+const buildCatalogPath = (type: CatalogSearchAllGroup['type']) =>
   buildSearchPath({ type, q, genre: [], status: [], format: [], page: 1 })
 ---
 
@@ -52,8 +51,8 @@ const pageOf = (type: CatalogSearchAllGroup['type']) =>
             </span>
             <span aria-hidden="true" class="h-px flex-1 bg-neutral-800" />
             <a
-              href={pageOf(group.type)}
-              class="font-label text-brand-300 hover:text-brand-200 focus-visible:outline-focus inline-flex items-center gap-1.5 text-[11px] tracking-[0.16em] whitespace-nowrap uppercase focus-visible:outline-2"
+              href={buildCatalogPath(group.type)}
+              class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus inline-flex items-center gap-1.5 text-[11px] tracking-[0.16em] whitespace-nowrap uppercase focus-visible:outline-2"
             >
               All {group.total.toLocaleString('en-US')} {label.toLowerCase()}
               <IconArrowRight aria-hidden="true" className="size-3.5" />
@@ -66,14 +65,14 @@ const pageOf = (type: CatalogSearchAllGroup['type']) =>
   }
   {
     empty.length > 0 && filled.length > 0 && (
-      <p class="flex items-center gap-3 rounded-[2px] border border-dashed border-neutral-800 px-4 py-3.5 text-[13px] text-neutral-300">
+      <p class="flex items-center gap-3 rounded-editorial border border-dashed border-neutral-800 px-4 py-3.5 text-[13px] text-neutral-300">
         <IconSearch aria-hidden="true" className="size-4 shrink-0 text-neutral-500" />
         <span>
           No matches in{' '}
           {empty.map(({ type }, index) => (
             <>
               {index > 0 && (index === empty.length - 1 ? ' or ' : ', ')}
-              <a href={pageOf(type)} class="text-brand-300 hover:text-brand-200 underline-offset-4 hover:underline">
+              <a href={buildCatalogPath(type)} class="text-editorial-ink focus-visible:outline-focus underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">
                 {SEARCH_TYPE_LABELS[type]}
               </a>
             </>

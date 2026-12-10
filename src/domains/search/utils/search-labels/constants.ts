@@ -1,7 +1,7 @@
 /**
- * Display labels of the filter panel's options.
+ * Display labels of the search sorts and filter options.
  *
- * @module domains/search/components/search-filters/labels
+ * @module domains/search/utils/search-labels/constants
  */
 
 /** Label of each `sort-<field>`. */
@@ -30,10 +30,4 @@ export const OPTION_LABELS: Readonly<Record<string, string>> = {
   'Currently Airing': 'Airing',
   'Finished Airing': 'Finished',
   'Not yet aired': 'Not yet aired',
-}
-
-/** `light_novel` / `voice-actor` → `Light novel` / `Voice actor`. */
-export const humanize = (value: string): string => {
-  const text = value.replaceAll(/[_-]/g, ' ')
-  return text.charAt(0).toUpperCase() + text.slice(1)
 }

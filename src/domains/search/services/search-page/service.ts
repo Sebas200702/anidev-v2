@@ -60,6 +60,11 @@ const listRecents = async (userId?: string): Promise<RecentSearch[]> => {
   return rows.flatMap(({ scope, query }) => (query ? [{ scope, query }] : []))
 }
 
+/**
+ * Data of the landing, the All page and a single-catalog page.
+ *
+ * @see {@link recordSearchExecution} for the execution counter
+ */
 export const searchPageService = {
   /**
    * One filtered catalog page; its top result on page 1.

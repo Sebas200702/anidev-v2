@@ -7,15 +7,13 @@
  * tile; the rest are drawn from text: a monogram plate with the founding
  * year, and a hatched wordmark with the first serialized year.
  */
-import { make } from '../dom'
+import { make, makePicture } from '../dom'
 import { QUICK_SEARCH_PREVIEW_WORDMARK_SIZES } from './constants'
-import { makePicture } from '../dom'
-import { previewOf } from './facts'
-import { findMeta } from './format'
+import { findMeta, getOwnPreview } from '@utils/preview-facts'
 import { makeHeroAccentNote, makeHeroNote } from './hero-overlays'
-import type { QuickSearchPreview } from './types'
+import type { QuickSearchPreview } from '@utils/preview-facts'
 import { makeTag } from '../render'
-import type { QuickSearchRow } from '../types'
+import type { QuickSearchRow } from '@utils/search-rows'
 
 const withTag = (hero: HTMLElement, tag: string) => {
   const corner = make('span', 'absolute top-2 left-2')
@@ -28,13 +26,14 @@ const withTag = (hero: HTMLElement, tag: string) => {
 const makeLogo = (url: string, size: string) =>
   makePicture(
     url,
-    `border-border-strong rounded-editorial border bg-neutral-50 shadow-[3px_3px_0_0_var(--color-editorial-accent)] [&>img]:object-contain ${size}`,
+    `border-border-strong rounded-editorial border bg-neutral-50 [&>img]:object-contain ${size}`,
     320
   )
 
 const makeStudioHero = (row: QuickSearchRow, preview?: QuickSearchPreview) => {
   const established =
-    previewOf('studios', preview)?.established ?? findMeta(row, /^EST\. (.+)$/)
+    getOwnPreview('studios', preview)?.established ??
+    findMeta(row, /^EST\. (.+)$/)
   const year = Number(/\d{4}/.exec(established ?? '')?.[0]) || undefined
   const hero = make(
     'div',
@@ -45,7 +44,7 @@ const makeStudioHero = (row: QuickSearchRow, preview?: QuickSearchPreview) => {
       ? makeLogo(row.imageUrl, 'size-26 shrink-0')
       : make(
           'span',
-          'font-heading text-editorial-ink border-border-strong bg-surface-overlay rounded-editorial grid size-26 shrink-0 place-items-center border text-[44px] leading-none shadow-[3px_3px_0_0_var(--color-editorial-accent)]',
+          'font-heading text-editorial-ink border-border-strong bg-surface-overlay rounded-editorial grid size-26 shrink-0 place-items-center border text-[44px] leading-none',
           row.title.charAt(0)
         )
   )
@@ -88,7 +87,7 @@ const makeMagazineHero = (
       row.title
     )
   )
-  const firstYear = previewOf('magazines', preview)?.firstYear
+  const firstYear = getOwnPreview('magazines', preview)?.firstYear
   if (firstYear) {
     const corner = make('span', 'absolute right-2.75 bottom-2.75')
     corner.append(makeHeroNote(`Since ${firstYear}`))

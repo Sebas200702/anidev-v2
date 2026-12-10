@@ -1,7 +1,7 @@
 /**
  * Decides whether a composed search page may be indexed.
  *
- * @module domains/search/utils/search-indexing/policy
+ * @module domains/search/policies/search-indexing/policy
  * @remarks
  * Every composed URL with results is crawlable, but the space is unbounded, so
  * the tail is `noindex,follow` (links still discovered, page not indexed).
@@ -45,18 +45,24 @@ const countFacets = ({
     Array.isArray(value) ? value.length > 0 : value !== undefined
   ).length
 
-/** `{ index, reason }` for one executed search page. */
+/** `{ shouldIndex, reason }` for one executed search page. */
 export const getSearchIndexing = ({
   state,
   total,
   runs,
-}: SearchIndexingInput): { index: boolean; reason: SearchIndexingReason } => {
-  const deny = (reason: SearchIndexingReason) => ({ index: false, reason })
+}: SearchIndexingInput): {
+  shouldIndex: boolean
+  reason: SearchIndexingReason
+} => {
+  const deny = (reason: SearchIndexingReason) => ({
+    shouldIndex: false,
+    reason,
+  })
   if (total === 0) return deny('no-results')
   if (state.page > SEARCH_MAX_INDEXED_PAGE) return deny('deep-page')
   if (countFacets(state) > SEARCH_MAX_INDEXED_FACETS) {
     return deny('too-many-facets')
   }
   if (state.q && runs < SEARCH_QUERY_MIN_RUNS) return deny('unproven-query')
-  return { index: true, reason: 'indexable' }
+  return { shouldIndex: true, reason: 'indexable' }
 }

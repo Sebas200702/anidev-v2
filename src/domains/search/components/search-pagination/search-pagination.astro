@@ -25,10 +25,10 @@ const { state, pageCount, total = 0, pageSize = 24 } = Astro.props as Props
 const first = (state.page - 1) * pageSize + 1
 const last = Math.min(state.page * pageSize, total)
 const isLastPage = state.page >= pageCount
-const hrefFor = (page: number) => buildSearchPath({ ...state, page })
+const buildPageHref = (page: number) => buildSearchPath({ ...state, page })
 const items = getPaginationItems(state.page, pageCount)
 const linkClass =
-  'font-label rounded-[2px] border border-border-strong px-3 py-1.5 text-xs transition-colors hover:border-focus focus-visible:outline-2 focus-visible:outline-focus'
+  'font-label rounded-editorial border border-border-strong px-3 py-1.5 text-xs transition-colors hover:border-focus focus-visible:outline-2 focus-visible:outline-focus'
 ---
 
 <div class="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-900 pt-4">
@@ -36,7 +36,7 @@ const linkClass =
     total > 0 && (
       <p class="font-label text-xs tracking-[0.1em] text-neutral-300 uppercase">
         Showing {first}–{last} of {total.toLocaleString('en-US')}
-        {isLastPage && <span class="text-neutral-500"> · End of results</span>}
+        {isLastPage && <span class="text-on-surface-subtle"> · End of results</span>}
       </p>
     )
   }
@@ -44,7 +44,7 @@ const linkClass =
   pageCount > 1 && (
     <nav aria-label="Search pages" class="flex flex-wrap items-center gap-2">
       {state.page > 1 && (
-        <a href={hrefFor(state.page - 1)} rel="prev" class={linkClass}>
+        <a href={buildPageHref(state.page - 1)} rel="prev" class={linkClass}>
           ← Previous
         </a>
       )}
@@ -53,7 +53,7 @@ const linkClass =
           <span aria-hidden="true" class="text-on-surface-subtle px-1">…</span>
         ) : (
           <a
-            href={hrefFor(item)}
+            href={buildPageHref(item)}
             aria-current={item === state.page ? 'page' : undefined}
             aria-label={`Page ${item}`}
             class:list={[linkClass, item === state.page && 'border-brand-700 bg-brand-700 text-neutral-50']}
@@ -63,7 +63,7 @@ const linkClass =
         )
       )}
       {state.page < pageCount && (
-        <a href={hrefFor(state.page + 1)} rel="next" class={linkClass}>
+        <a href={buildPageHref(state.page + 1)} rel="next" class={linkClass}>
           Next →
         </a>
       )}

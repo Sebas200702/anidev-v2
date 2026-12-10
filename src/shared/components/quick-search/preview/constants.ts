@@ -16,31 +16,6 @@ export const QUICK_SEARCH_PREVIEW_ENDPOINT = '/api/search/preview'
 /** Genre chips shown before the `+N` overflow chip. */
 export const QUICK_SEARCH_PREVIEW_GENRE_LIMIT = 3
 
-/** Most facts the two-column grid shows. */
-export const QUICK_SEARCH_PREVIEW_FACT_LIMIT = 4
-
-/** Short month names of the preview dates (`Sep ’23`). */
-export const QUICK_SEARCH_PREVIEW_MONTHS = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-] as const
-
-/** Label of a song type code. */
-export const QUICK_SEARCH_PREVIEW_SONG_TYPES: Record<string, string> = {
-  OP: 'Opening',
-  ED: 'Ending',
-}
-
 /** Viewports that show the panel (Tailwind `sm`); others skip the fetch. */
 export const QUICK_SEARCH_PREVIEW_MEDIA = '(min-width: 40rem)'
 
@@ -51,16 +26,6 @@ export const QUICK_SEARCH_PREVIEW_PRIMARY_ACTION =
 /** Classes of the secondary preview actions. */
 export const QUICK_SEARCH_PREVIEW_SECONDARY_ACTION =
   'button-secondary min-w-0 flex-1 whitespace-nowrap'
-
-/** Season meta part of an anime row (`FALL 2023`). */
-export const QUICK_SEARCH_PREVIEW_SEASON =
-  /^(?:WINTER|SPRING|SUMMER|FALL) \d{4}$/
-
-/** Episode-count meta part of an anime row (`28 EP`). */
-export const QUICK_SEARCH_PREVIEW_EPISODES = /^(\d+) EP$/
-
-/** Leading ISO date of an API value (`2023-09-29…`). */
-export const QUICK_SEARCH_PREVIEW_ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})/
 
 /** Magazine wordmark size by the most characters it fits. */
 export const QUICK_SEARCH_PREVIEW_WORDMARK_SIZES = [
@@ -73,18 +38,15 @@ export const QUICK_SEARCH_PREVIEW_WORDMARK_SIZES = [
 export const QUICK_SEARCH_PREVIEW_HERO =
   'border-border bg-surface-raised rounded-editorial relative h-36 shrink-0 [@media(max-height:820px)]:h-30 overflow-hidden border'
 
-/** Offset accent shadow of a hero image. */
-const SHADOW = 'shadow-[3px_3px_0_0_var(--color-editorial-accent)]'
-
 /** Hero image classes per artwork shape. */
 export const QUICK_SEARCH_PREVIEW_HERO_IMAGES: Record<
   'poster' | 'book' | 'disc' | 'cover',
   string
 > = {
-  poster: `border-border-strong bg-surface-overlay rounded-editorial absolute bottom-2.75 left-2.75 h-30.5 w-20.5 border object-cover [@media(max-height:820px)]:h-22.5 [@media(max-height:820px)]:w-15 ${SHADOW}`,
-  book: `border-border-strong bg-surface-overlay rounded-editorial absolute bottom-2.75 left-2.75 h-30.5 w-20.5 border border-l-4 border-l-neutral-600 object-cover [@media(max-height:820px)]:h-22.5 [@media(max-height:820px)]:w-15 ${SHADOW}`,
-  disc: `bg-surface-overlay absolute top-1/2 left-1/2 size-26 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-neutral-600 object-cover [@media(max-height:820px)]:size-20 ${SHADOW}`,
-  cover: `border-border-strong bg-surface-overlay absolute top-2.75 left-2.75 size-30.5 rounded-md border object-cover [@media(max-height:820px)]:size-22.5 ${SHADOW}`,
+  poster: `border-border-strong bg-surface-overlay rounded-lg absolute bottom-2.75 left-2.75 h-30.5 w-20.5 border object-cover [@media(max-height:820px)]:h-22.5 [@media(max-height:820px)]:w-15`,
+  book: `border-border-strong bg-surface-overlay rounded-lg absolute bottom-2.75 left-2.75 h-30.5 w-20.5 border border-l-4 border-l-neutral-600 object-cover [@media(max-height:820px)]:h-22.5 [@media(max-height:820px)]:w-15`,
+  disc: `bg-surface-overlay absolute top-1/2 left-1/2 size-26 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-neutral-600 object-cover [@media(max-height:820px)]:size-20`,
+  cover: `border-border-strong bg-surface-overlay absolute top-2.75 left-2.75 size-30.5 rounded-lg border object-cover [@media(max-height:820px)]:size-22.5`,
 }
 
 /** Genre chip classes. */

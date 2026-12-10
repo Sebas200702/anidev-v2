@@ -22,7 +22,7 @@ import { LoadingBar } from '@components/loading-bar'
 import { Modal } from '@components/modal'
 import QuickSearchFooter from './quick-search-footer.astro'
 import QuickSearchIdle from './quick-search-idle.astro'
-import QuickSearchNoResultsIllustration from './quick-search-no-results-illustration.astro'
+import { NoResultsIllustration } from '@components/no-results-illustration'
 import QuickSearchPreview from './quick-search-preview.astro'
 import QuickSearchTabs from './quick-search-tabs.astro'
 ---
@@ -59,11 +59,11 @@ import QuickSearchTabs from './quick-search-tabs.astro'
         type="button"
         data-modal-close
         aria-label="Close search"
-        class="text-on-surface-muted hover:text-on-surface -mr-1 grid size-11 place-items-center sm:hidden"
+        class="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus -mr-1 grid size-11 place-items-center focus-visible:outline-2 focus-visible:outline-offset-2 sm:hidden"
       >
         <IconX className="size-5" aria-hidden="true" />
       </button>
-      <LoadingBar absolute data-qs-loader />
+      <LoadingBar isAbsolute data-qs-loader />
     </div>
 
     <QuickSearchTabs />
@@ -91,7 +91,7 @@ import QuickSearchTabs from './quick-search-tabs.astro'
         hidden
         class="flex min-h-full flex-col items-center justify-center gap-2 px-4 py-6 text-center transition-opacity duration-150 aria-busy:opacity-50"
       >
-        <QuickSearchNoResultsIllustration />
+        <NoResultsIllustration />
         <p data-qs-status-title class="font-heading text-on-surface max-w-full text-base font-semibold break-words"></p>
         <p data-qs-status-text class="text-on-surface-muted max-w-xs text-sm"></p>
         <a href="/search/anime" data-qs-status-link class="button-terminal mt-2">Advanced search →</a>

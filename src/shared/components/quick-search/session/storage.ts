@@ -14,7 +14,7 @@ import {
   QUICK_SEARCH_SESSION_KEY,
   QUICK_SEARCH_TABS,
 } from '../constants'
-import type { QuickSearchScope } from '../types'
+import type { QuickSearchScope } from '@utils/search-rows'
 
 export interface SearchSession {
   q: string

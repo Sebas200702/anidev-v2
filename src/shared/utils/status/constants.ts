@@ -80,7 +80,7 @@ export const STATUS_CHIP_CLASSES = {
     accent: {
       dot: 'bg-editorial-accent',
       ring: 'border-editorial-accent',
-      cross: 'text-editorial-accent',
+      cross: 'text-editorial-ink',
     },
     warning: {
       dot: 'bg-warning',

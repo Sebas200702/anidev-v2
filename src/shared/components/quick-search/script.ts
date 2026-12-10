@@ -9,18 +9,22 @@
  */
 import { openModal } from '@components/modal/script'
 import { navigate } from 'astro:transitions/client'
-import { toggleAudio, stopAudio } from './render'
+import { setActiveRow, stopAudio, toggleAudio } from './render'
 import { QUICK_SEARCH_DEBOUNCE_MS } from './constants'
 import { getOptions, getParts } from './dom'
 import type { QuickSearchParts } from './dom'
 import { loadHistory } from './idle/history'
 import { loadTrending, runTrend } from './idle/trending'
-import { setActiveRow } from './render'
-import { getMinQueryLength } from './rows'
+import { getMinQueryLength, type QuickSearchScope } from '@utils/search-rows'
 import { search } from './request'
-import { rememberSearch, restoreSearch, selectScope } from './session'
-import { getFullSearchHref, setLoading, state } from './session'
-import type { QuickSearchScope } from './types'
+import {
+  getFullSearchHref,
+  rememberSearch,
+  restoreSearch,
+  selectScope,
+  stopLoading,
+  state,
+} from './session'
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
@@ -45,7 +49,7 @@ const close = (event: Event) => {
   state.request?.abort()
   stopAudio()
   const parts = getParts()
-  if (parts) setLoading(parts, false)
+  if (parts) stopLoading(parts)
 }
 
 const selectTab = (parts: QuickSearchParts, tab: HTMLElement) => {

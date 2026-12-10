@@ -8,10 +8,9 @@
  */
 import { make } from '../dom'
 import { makeImage, makeLink, makePlayIcons } from './parts'
-import type { PreviewSong } from './types'
-import { STORE_ICONS } from '../render'
-import { makeIcon } from '../render'
-import type { QuickSearchStream } from '../types'
+import type { PreviewSong } from '@utils/preview-facts'
+import { makeIcon, STORE_ICONS } from '../render'
+import type { QuickSearchStream } from '@utils/search-rows'
 
 /** Makes `button` a play toggle of `audioUrl`. */
 export const asPlayButton = (
@@ -50,7 +49,7 @@ const makeSongRow = (song: PreviewSong) => {
   row.append(
     makeImage(
       song.coverUrl,
-      'border-border-strong bg-surface-overlay size-9 shrink-0 rounded-md border object-cover',
+      'border-border-strong bg-surface-overlay size-9 shrink-0 rounded-lg border object-cover',
       72
     ),
     text,

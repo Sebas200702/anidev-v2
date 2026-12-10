@@ -10,8 +10,8 @@ import { QUICK_SEARCH_HISTORY_LIMIT, QUICK_SEARCH_LABELS } from '../constants'
 import { make } from '../dom'
 import { HISTORY_CLOCK_PATH } from '../render'
 import type { QuickSearchParts } from '../dom'
-import { buildFullSearchHref } from '../rows'
-import type { QuickSearchType } from '../types'
+import { buildFullSearchHref } from '@utils/search-rows'
+import type { QuickSearchType } from '@utils/search-rows'
 
 interface HistoryEntry {
   label: string

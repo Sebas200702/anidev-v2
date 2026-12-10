@@ -8,7 +8,7 @@
  */
 import { formatRangeReading } from './range-reading'
 
-const sync = (input: HTMLInputElement, reading: Element | null) => {
+const syncRangeReading = (input: HTMLInputElement, reading: Element | null) => {
   const min = Number(input.min)
   const max = Number(input.max)
   const value = Number(input.value)
@@ -23,6 +23,6 @@ export const initFilterRanges = (): void => {
     if (!input || input.dataset.bound) continue
     input.dataset.bound = 'true'
     const reading = root.querySelector('[data-filter-range-reading]')
-    input.addEventListener('input', () => sync(input, reading))
+    input.addEventListener('input', () => syncRangeReading(input, reading))
   }
 }

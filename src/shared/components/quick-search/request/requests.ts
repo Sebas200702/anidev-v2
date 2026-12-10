@@ -9,14 +9,13 @@
  * empties the tab.
  */
 import { QUICK_SEARCH_ALL_TYPES, QUICK_SEARCH_LABELS } from '../constants'
-import { toQuickRows } from '../rows'
-import { rankGroups } from '../rows'
+import { rankGroups, toQuickRows } from '@utils/search-rows'
 import { QuickSearchRequestError } from './errors'
 import type {
   QuickSearchGroup,
   QuickSearchRow,
   QuickSearchType,
-} from '../types'
+} from '@utils/search-rows'
 
 /** One catalog page: mapped rows plus the catalog-wide total. */
 export interface CatalogPage {

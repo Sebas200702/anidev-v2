@@ -8,6 +8,11 @@ import { searchQueryStats } from '@db/schemas/search-query-stats'
 import { dbError } from '@shared/errors/db-errors'
 import { and, desc, eq, gte, like, sql } from 'drizzle-orm'
 
+/**
+ * Upserts and reads the anonymous per-path search execution counter.
+ *
+ * @remarks Every query wraps failures with {@link dbError}.
+ */
 export const searchQueryStatsRepository = {
   /**
    * Counts one execution of `path` (insert or atomic `runs + 1`).

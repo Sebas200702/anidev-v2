@@ -3,11 +3,13 @@
  *
  * @module shared/components/quick-search/preview/subtitle
  */
-import { QUICK_SEARCH_PREVIEW_SONG_TYPES } from './constants'
-import { previewOf } from './facts'
-import { toSentenceCase } from './format'
-import type { QuickSearchPreview } from './types'
-import type { QuickSearchRow } from '../types'
+import {
+  getOwnPreview,
+  QUICK_SEARCH_PREVIEW_SONG_TYPES,
+  toSentenceCase,
+} from '@utils/preview-facts'
+import type { QuickSearchPreview } from '@utils/preview-facts'
+import type { QuickSearchRow } from '@utils/search-rows'
 
 /** Second line under the title. */
 export const getPreviewSubtitle = (
@@ -19,7 +21,7 @@ export const getPreviewSubtitle = (
   const songType = QUICK_SEARCH_PREVIEW_SONG_TYPES[row.badge ?? '']
   switch (row.type) {
     case 'anime':
-      return join(row.subtitle, previewOf('anime', preview)?.titleJapanese)
+      return join(row.subtitle, getOwnPreview('anime', preview)?.titleJapanese)
     case 'music':
       return join(
         row.subtitle,
@@ -32,7 +34,7 @@ export const getPreviewSubtitle = (
     case 'artists':
       return row.subtitle && `Top song: ${row.subtitle}`
     case 'staff':
-      return join(previewOf('staff', preview)?.kanji, row.subtitle)
+      return join(getOwnPreview('staff', preview)?.kanji, row.subtitle)
     case 'magazines':
       return row.subtitle && `Top manga: ${row.subtitle}`
     default:

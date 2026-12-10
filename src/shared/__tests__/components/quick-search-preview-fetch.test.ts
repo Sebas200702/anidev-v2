@@ -9,7 +9,7 @@ import {
   getCachedPreview,
   requestPreview,
 } from '@components/quick-search/preview/fetch'
-import type { QuickSearchRow } from '@components/quick-search/types'
+import type { QuickSearchRow } from '@utils/search-rows'
 
 const row = (type: QuickSearchRow['type'], id: number): QuickSearchRow => ({
   id: `${type}-${id}`,

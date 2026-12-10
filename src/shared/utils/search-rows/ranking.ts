@@ -1,7 +1,7 @@
 /**
  * Relevance ordering of the All tab.
  *
- * @module shared/components/quick-search/rows/ranking
+ * @module shared/utils/search-rows/ranking
  * @remarks
  * Every catalog ranks its own hits, but the All tab used to stack sections in
  * a fixed order, so an exact artist or studio match sat below two loose anime
@@ -9,7 +9,7 @@
  * title reads against the query; ties keep the catalog order, so a query that
  * matches everything equally still reads anime → manga → music…
  */
-import type { QuickSearchGroup, QuickSearchRow } from '../types'
+import type { QuickSearchGroup, QuickSearchRow } from './types'
 
 /** Lower-case, accent-free, punctuation collapsed to single spaces. */
 const normalize = (value: string) =>

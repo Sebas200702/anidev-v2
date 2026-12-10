@@ -3,27 +3,10 @@
  *
  * @module domains/search/components/search-results/split
  */
-import type { AnimeCard } from '@anime/types'
-import {
-  mapSearchResultRows,
-  type SearchResultRow,
-} from '@search/mappers/search-result-row'
-import type {
-  CatalogSearchResult,
-  CharacterSearchCard,
-} from '@search/services/catalog-search'
+import { mapSearchResultRows } from '@search/mappers/search-result-row'
+import type { CatalogSearchResult } from '@search/services/catalog-search'
 import { ROW_LAYOUTS } from './constants'
-
-/** How the non-anime rows are drawn. */
-export type SearchRowLayout = 'books' | 'songs' | 'people' | 'list'
-
-/** The props of {@link SearchResults} for one result page. */
-export interface SplitResults {
-  anime: AnimeCard[]
-  characters: CharacterSearchCard[]
-  rows: SearchResultRow[]
-  layout: SearchRowLayout
-}
+import type { SplitResults } from './types'
 
 /**
  * Anime and characters keep their own cards; the rest become rows drawn as

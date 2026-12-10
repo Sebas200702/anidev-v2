@@ -19,9 +19,9 @@ interface Props {
 const { view } = Astro.props as Props
 const { imageUrl, shape, title } = view
 const frame = {
-  poster: 'aspect-2/3 w-24 @3xl:w-36 rounded-editorial',
-  book: 'aspect-2/3 w-24 @3xl:w-36 rounded-editorial border-l-[5px] border-l-neutral-600',
-  square: 'aspect-square w-24 @3xl:w-44 rounded-md',
+  poster: 'aspect-2/3 w-24 @3xl:w-36 rounded-lg',
+  book: 'aspect-2/3 w-24 @3xl:w-36 rounded-lg border-l-[5px] border-l-neutral-600',
+  square: 'aspect-square w-24 @3xl:w-44 rounded-lg',
   round: 'aspect-square w-24 @3xl:w-40 rounded-full border-[3px]',
   logo: 'aspect-square w-24 @3xl:w-40 rounded-editorial bg-neutral-50',
 }[shape]
@@ -32,7 +32,7 @@ const wordmark = title.length > 8 ? title.slice(0, 8) : title
   imageUrl ? (
     <span
       class:list={[
-        'border-border-strong shadow-hard relative block shrink-0 overflow-hidden border',
+        'border-border-strong relative block shrink-0 overflow-hidden border',
         frame,
       ]}
     >
@@ -46,7 +46,7 @@ const wordmark = title.length > 8 ? title.slice(0, 8) : title
   ) : (
     <span
       aria-hidden="true"
-      class="border-border-strong bg-surface/55 shadow-hard font-heading text-on-surface grid aspect-square w-24 shrink-0 place-items-center border-2 p-2 text-center text-xl font-bold break-all @3xl:w-40 @3xl:text-4xl"
+      class="border-border-strong bg-surface/55 font-heading rounded-editorial text-on-surface grid aspect-square w-24 shrink-0 place-items-center border-2 p-2 text-center text-xl font-bold break-all @3xl:w-40 @3xl:text-4xl"
     >
       {wordmark}
     </span>

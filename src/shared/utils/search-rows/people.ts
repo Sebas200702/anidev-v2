@@ -1,12 +1,12 @@
 /**
  * Row mappers for characters, artists and staff.
  *
- * @module shared/components/quick-search/rows/people
+ * @module shared/utils/search-rows/people
  */
 import { buildFullSearchHref, isRaw, joinMeta, positive, text } from './guards'
-import { UNKNOWN_CHARACTER_ROLE } from '../constants'
+import { UNKNOWN_CHARACTER_ROLE } from './constants'
 import type { Raw } from './guards'
-import type { QuickSearchRow } from '../types'
+import type { QuickSearchRow } from './types'
 
 const count = (value: unknown, unit: string) => {
   const amount = positive(value)
@@ -36,6 +36,11 @@ const voiceCast = (value: unknown) => {
   return names.length ? `CV ${names.join(' · ')}` : undefined
 }
 
+/**
+ * Character row: voice cast (or kanji), cast role and best-known anime.
+ *
+ * @returns `null` when the card has no name or MAL id
+ */
 export const toCharacterRow = (raw: Raw): QuickSearchRow | null => {
   const name = text(raw.name)
   if (!name || typeof raw.malId !== 'number') return null
@@ -57,6 +62,11 @@ export const toCharacterRow = (raw: Raw): QuickSearchRow | null => {
   }
 }
 
+/**
+ * Artist row: top song and song/anime counts.
+ *
+ * @returns `null` when the card has no name or id
+ */
 export const toArtistRow = (raw: Raw): QuickSearchRow | null => {
   const name = text(raw.name)
   if (!name || typeof raw.id !== 'number') return null
@@ -75,6 +85,11 @@ export const toArtistRow = (raw: Raw): QuickSearchRow | null => {
   }
 }
 
+/**
+ * Staff row: kind tag, role or credit count, birthday and favorites.
+ *
+ * @returns `null` when the card has no name or MAL id
+ */
 export const toStaffRow = (raw: Raw): QuickSearchRow | null => {
   const name = text(raw.name)
   if (!name || typeof raw.malId !== 'number') return null

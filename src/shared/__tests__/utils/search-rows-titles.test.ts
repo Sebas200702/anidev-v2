@@ -1,10 +1,10 @@
 /**
  * Unit tests for the enriched anime and manga quick-search rows.
  *
- * @module shared/__tests__/components/quick-search-rows-titles
+ * @module shared/__tests__/utils/search-rows-titles
  */
 import { describe, expect, it } from 'vitest'
-import { toQuickRows } from '@components/quick-search/rows/mapper'
+import { toQuickRows } from '@utils/search-rows'
 
 describe('toQuickRows — enriched titles', () => {
   it('leads with the English title and the full broadcast facts', () => {

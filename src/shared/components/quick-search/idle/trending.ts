@@ -11,9 +11,8 @@ import { QUICK_SEARCH_LABELS, QUICK_SEARCH_TRENDING_LIMIT } from '../constants'
 import { make } from '../dom'
 import type { QuickSearchParts } from '../dom'
 import { search } from '../request'
-import { rememberSearch, selectScope } from '../session'
-import { state } from '../session'
-import type { QuickSearchType } from '../types'
+import { rememberSearch, selectScope, state } from '../session'
+import type { QuickSearchType } from '@utils/search-rows'
 
 /** One chip: the query to run and the tab to run it in. */
 export interface TrendChip {

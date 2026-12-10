@@ -10,13 +10,15 @@
  * floor. While the preview plays the cover dims, the OP/ED chip becomes a
  * live clock and a progress bar runs along the cover's foot.
  */
-import { THEME_CARD_ATTRIBUTE } from '@search/components/search-song-card/constants'
-import { getSongStores } from '@search/components/search-song-card/helpers'
-import SongArt from '@search/components/search-song-card/song-art.astro'
-import SongBadge from '@search/components/search-song-card/song-badge.astro'
-import SongNowPlaying from '@search/components/search-song-card/song-now-playing.astro'
-import SongPlay from '@search/components/search-song-card/song-play.astro'
-import SongStores from '@search/components/search-song-card/song-stores.astro'
+import {
+  getSongStores,
+  SongArt,
+  SongBadge,
+  SongNowPlaying,
+  SongPlay,
+  SongStores,
+  THEME_CARD_ATTRIBUTE,
+} from '@search/components/song-parts'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
 
 interface Props {
@@ -37,7 +39,7 @@ const Title = row.href ? 'a' : 'span'
       <SongArt imageUrl={row.imageUrl} size={240} iconClass="size-12" />
     </span>
     <span aria-hidden="true" class:list={['bg-brand-950/45 absolute inset-0 hidden', 'group-has-[[aria-pressed=true]]/song:block']}></span>
-    {row.badge && <SongBadge badge={row.badge} class:list={['absolute top-2 left-2 shadow-[2px_2px_0_0_var(--color-surface)]', 'group-has-[[aria-pressed=true]]/song:hidden']} />}
+    {row.badge && <SongBadge badge={row.badge} class:list={['absolute top-2 left-2', 'group-has-[[aria-pressed=true]]/song:hidden']} />}
     <SongNowPlaying class="bg-brand-950 border-editorial-accent rounded-editorial absolute top-2 left-2 border px-2 py-1">
       <span data-theme-time="0:00">0:00</span>
     </SongNowPlaying>

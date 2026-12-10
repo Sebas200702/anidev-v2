@@ -49,7 +49,7 @@ const overlayClass =
     class="group focus-visible:outline-focus flex w-full min-w-0 flex-col gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
   >
     <div
-      class="border-border group-hover:border-focus group-hover:shadow-hard group-focus-visible:border-focus group-focus-visible:shadow-hard relative aspect-2/3 overflow-hidden rounded-md border transition-[border-color,box-shadow] duration-300"
+      class="border-border group-hover:border-focus group-hover:shadow-hard group-focus-visible:border-focus group-focus-visible:shadow-hard relative aspect-2/3 overflow-hidden rounded-lg border transition-[border-color,box-shadow] duration-300"
     >
       <Picture
         imageUrl={anime.imageUrl}
@@ -63,7 +63,7 @@ const overlayClass =
       {
         rankLabel && (
           <span
-            class:list={[overlayClass, 'bg-brand-600 text-on-brand top-2 right-2']}
+            class:list={[overlayClass, 'bg-editorial-accent top-2 right-2 text-neutral-50']}
             title="MyAnimeList rank"
           >
             {rankLabel}
@@ -78,7 +78,7 @@ const overlayClass =
               'border-border-strong bg-surface/90 text-on-surface right-2 bottom-2 border',
             ]}
           >
-            <IconStarFilled className="text-brand-300 size-3" aria-hidden="true" />
+            <IconStarFilled className="text-editorial-ink size-3" aria-hidden="true" />
             {anime.score}
           </span>
         )

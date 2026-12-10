@@ -18,7 +18,7 @@ import {
   STORE_MENU_ROOM,
 } from './constants'
 import { makeIcon } from './parts'
-import type { QuickSearchRow, QuickSearchStream } from '../types'
+import type { QuickSearchRow, QuickSearchStream } from '@utils/search-rows'
 
 let menuCount = 0
 
@@ -69,7 +69,7 @@ export const makeStoreMenu = (
 
   const menu = make(
     'div',
-    'border-border-strong bg-surface-raised rounded-editorial m-0 min-w-48 border p-1 shadow-[3px_3px_0_0_var(--color-editorial-accent)]'
+    'border-border-strong bg-surface-raised rounded-editorial m-0 min-w-48 border p-1 shadow-hard'
   )
   menu.id = id
   menu.setAttribute('popover', 'auto')

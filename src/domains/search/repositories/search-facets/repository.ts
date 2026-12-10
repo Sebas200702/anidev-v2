@@ -10,6 +10,12 @@ import { dbError } from '@shared/errors/db-errors'
 import { popularGenresSql, producerNamesSql, titleFacetCountsSql } from './sql'
 import type { TitleFacet, TitleFacetCounts } from './types'
 
+/**
+ * Reads the facet vocabularies (genres, demographics, producer names) and
+ * the per-value title counts shown beside the filter options.
+ *
+ * @remarks Every query wraps failures with {@link dbError}.
+ */
 export const searchFacetsRepository = {
   /**
    * Lists every genre name (a few dozen rows).

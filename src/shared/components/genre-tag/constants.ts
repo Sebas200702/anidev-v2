@@ -39,7 +39,6 @@ import {
   IconStethoscope,
   IconSword,
   IconSwords,
-  IconTag,
   IconTrophy,
   IconWand,
   type TablerIcon,

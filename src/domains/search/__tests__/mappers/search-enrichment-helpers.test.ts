@@ -1,7 +1,7 @@
 /**
  * Tests for the pure catalog search enrichment helpers.
  *
- * @module domains/search/__tests__/services/catalog-search-enrich-helpers
+ * @module domains/search/__tests__/mappers/search-enrichment-helpers
  */
 import { describe, expect, it } from 'vitest'
 import {
@@ -9,7 +9,7 @@ import {
   toCastRoleLabel,
   toIsoBirthday,
   toStaffKind,
-} from '@search/services/catalog-search/enrich/helpers'
+} from '@search/mappers/search-enrichment'
 
 describe('toCastRoleLabel', () => {
   it.each([

@@ -21,7 +21,7 @@ const { group, formId } = Astro.props as Props
 const { name, kind, options } = group
 const isRadio = kind === 'radio'
 const any: Option[] = isRadio
-  ? [{ value: '', label: 'Any', checked: !options.some(({ checked }) => checked) }]
+  ? [{ value: '', label: 'Any', isChecked: !options.some(({ isChecked }) => isChecked) }]
   : []
 const shown = any.concat(group.isLong ? options.slice(0, SHOWN_OPTIONS) : options)
 const folded = group.isLong ? options.slice(SHOWN_OPTIONS) : []
@@ -32,8 +32,8 @@ const folded = group.isLong ? options.slice(SHOWN_OPTIONS) : []
 </div>
 {
   folded.length > 0 && (
-    <details open={folded.some(({ checked }) => checked)} class="group/more">
-      <summary class="font-label text-brand-300 hover:text-brand-200 w-fit cursor-pointer list-none text-[11px] tracking-[0.16em] uppercase [&::-webkit-details-marker]:hidden">
+    <details open={folded.some(({ isChecked }) => isChecked)} class="group/more">
+      <summary class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2 w-fit cursor-pointer list-none text-[11px] tracking-[0.16em] uppercase [&::-webkit-details-marker]:hidden">
         <span class="group-open/more:hidden">+ {folded.length} more</span>
         <span class="hidden group-open/more:inline">− Show less</span>
       </summary>

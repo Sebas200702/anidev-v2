@@ -12,13 +12,13 @@ import {
   QUICK_SEARCH_PREVIEW_HERO,
   QUICK_SEARCH_PREVIEW_HERO_IMAGES,
 } from './constants'
-import { previewOf } from './facts'
+import { getOwnPreview } from '@utils/preview-facts'
 import { getHeroNotes, makeMusicPlay, makeScore } from './hero-overlays'
 import { makePlateHero } from './hero-plate'
 import { makeImage } from './parts'
-import type { QuickSearchPreview } from './types'
+import type { QuickSearchPreview } from '@utils/preview-facts'
 import { makeStatusChip, makeTag } from '../render'
-import type { QuickSearchRow } from '../types'
+import type { QuickSearchRow } from '@utils/search-rows'
 
 const corner = (position: 'tl' | 'tr' | 'br', ...children: Node[]) => {
   const classes = {
@@ -77,7 +77,7 @@ const decorate = (
   preview?: QuickSearchPreview
 ) => {
   const chip = makeStatusChip(row.status)
-  const sequence = previewOf('music', preview)?.sequence
+  const sequence = getOwnPreview('music', preview)?.sequence
   if (chip) hero.append(corner('tr', chip))
   if (row.badge)
     hero.append(

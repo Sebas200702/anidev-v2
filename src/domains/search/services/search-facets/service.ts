@@ -11,7 +11,7 @@
 import { SEARCH_HIDDEN_GENRES } from '@search/constants'
 import type { SearchUrlState } from '@search/utils/search-url'
 import { searchFacetsRepository } from '@search/repositories/search-facets'
-import { nameCompanies } from './company-names'
+import { resolveCompanyNames } from './company-names'
 import {
   ANIME_VOCABULARIES,
   demographicVocabulary,
@@ -51,7 +51,7 @@ const lookup = (
 }
 
 /** Slug facets of `state` that need a vocabulary, per catalog. */
-const requestedFacets = (state: SearchUrlState): Requested[] => {
+const getRequestedFacets = (state: SearchUrlState): Requested[] => {
   if (state.type === 'anime' || state.type === 'manga') {
     const vocabularies =
       state.type === 'anime' ? ANIME_VOCABULARIES : MANGA_VOCABULARIES
@@ -68,6 +68,11 @@ const requestedFacets = (state: SearchUrlState): Requested[] => {
   return []
 }
 
+/**
+ * Facet vocabularies and slug resolution of the search page.
+ *
+ * @see {@link countFilterOptions} for the per-option counts
+ */
 export const searchFacetsService = {
   /**
    * Maps the state's slug facets to stored names for its catalog.
@@ -77,13 +82,13 @@ export const searchFacetsService = {
    */
   async resolve(state: SearchUrlState): Promise<ResolveFacetsResult> {
     const filters: ResolvedFacets = {}
-    for (const [key, slugs, getVocabulary] of requestedFacets(state)) {
+    for (const [key, slugs, getVocabulary] of getRequestedFacets(state)) {
       if (!slugs?.length) continue
       const names = lookup(slugs, await getVocabulary())
       if (!names) return { ok: false }
       filters[key] = names
     }
-    await nameCompanies(state, filters)
+    await resolveCompanyNames(state, filters)
     return { ok: true, filters }
   },
 

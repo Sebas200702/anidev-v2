@@ -42,9 +42,7 @@ vi.mock('@lib/cache', () => ({
   },
 }))
 
-const { mapSearchPreview } = await import(
-  '@search/services/search-preview/mapper'
-)
+const { mapSearchPreview } = await import('@search/mappers/search-preview')
 const { searchPreviewService } = await import('@search/services/search-preview')
 
 const work = { malId: 7, title: 'W' }

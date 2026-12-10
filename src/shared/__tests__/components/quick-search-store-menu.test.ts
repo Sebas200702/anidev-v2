@@ -9,7 +9,7 @@ import {
   makeStoreMenu,
   withStoreMenu,
 } from '@components/quick-search/render/store-menu'
-import type { QuickSearchRow } from '@components/quick-search/types'
+import type { QuickSearchRow } from '@utils/search-rows'
 
 const STREAMS = [
   { provider: 'spotify', url: 'https://spotify.test/x' },

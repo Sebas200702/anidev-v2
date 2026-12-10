@@ -3,10 +3,13 @@
  *
  * @module shared/components/quick-search/session/state
  */
-import { setLoadingBar } from '@components/loading-bar/control'
+import {
+  finishLoadingBar,
+  startLoadingBar,
+} from '@components/loading-bar/control'
 import type { QuickSearchParts } from '../dom'
-import { buildFullSearchHref } from '../rows'
-import type { QuickSearchScope } from '../types'
+import { buildFullSearchHref } from '@utils/search-rows'
+import type { QuickSearchScope } from '@utils/search-rows'
 
 export const state = {
   scope: 'all' as QuickSearchScope,
@@ -38,14 +41,25 @@ export const showStatus = (
   if (title) parts.body.hidden = true
 }
 
+/** Freezes (or thaws) the list and the notice for assistive tech and input. */
+const applyBusyState = (parts: QuickSearchParts, state: 'busy' | 'idle') => {
+  const isBusy = state === 'busy'
+  for (const element of [parts.results, parts.status]) {
+    element.setAttribute('aria-busy', String(isBusy))
+    element.inert = isBusy
+  }
+}
+
 /** Loading bar + frozen list while a request is pending. */
-export const setLoading = (parts: QuickSearchParts, loading: boolean) => {
-  const { loader, results } = parts
-  results.setAttribute('aria-busy', String(loading))
-  results.inert = loading
-  parts.status.setAttribute('aria-busy', String(loading))
-  parts.status.inert = loading
-  if (loader) setLoadingBar(loader, loading)
+export const startLoading = (parts: QuickSearchParts) => {
+  applyBusyState(parts, 'busy')
+  if (parts.loader) startLoadingBar(parts.loader)
+}
+
+/** Completes the loading bar and unfreezes the list. */
+export const stopLoading = (parts: QuickSearchParts) => {
+  applyBusyState(parts, 'idle')
+  if (parts.loader) finishLoadingBar(parts.loader)
 }
 
 export const showView = (

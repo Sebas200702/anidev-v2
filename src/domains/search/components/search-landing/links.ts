@@ -12,20 +12,9 @@ import {
   type SearchUrlState,
 } from '@search/utils/search-url'
 import { COUNT_UNITS } from './constants'
+import type { LandingLink } from './types'
 
-/** A labelled link of the landing. */
-export interface LandingLink {
-  label: string
-  href: string
-  /** Catalog name shown beside the label. */
-  scope?: string
-  /** Formatted count with its unit (`30,561 titles`). */
-  count?: string
-  /** Catalog of the link (tiles pick their glyph from it). */
-  type?: SearchType
-}
-
-const base = (type: SearchType): SearchUrlState => ({
+const buildBaseState = (type: SearchType): SearchUrlState => ({
   type,
   genre: [],
   status: [],
@@ -45,7 +34,7 @@ export const toRecentLinks = (
     return {
       label: query,
       scope: SEARCH_TYPE_LABELS[type],
-      href: buildSearchPath({ ...base(type), q: query }),
+      href: buildSearchPath({ ...buildBaseState(type), q: query }),
     }
   })
 
@@ -56,7 +45,7 @@ export const toCatalogTiles = (
   counts.map(({ type, total }) => ({
     type,
     label: SEARCH_TYPE_LABELS[type],
-    href: buildSearchPath(base(type)),
+    href: buildSearchPath(buildBaseState(type)),
     count:
       total === null
         ? undefined
@@ -70,5 +59,8 @@ export const toGenreLinks = (
   genres.map(({ name, count }) => ({
     label: name,
     count: count.toLocaleString('en-US'),
-    href: buildSearchPath({ ...base('anime'), genre: [slugify(name)] }),
+    href: buildSearchPath({
+      ...buildBaseState('anime'),
+      genre: [slugify(name)],
+    }),
   }))

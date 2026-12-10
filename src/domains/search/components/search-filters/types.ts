@@ -10,7 +10,7 @@ export interface FilterOption {
   /** Submitted value (a stored name or a slug; the route slugifies it). */
   value: string
   label: string
-  checked: boolean
+  isChecked: boolean
   /** Titles in the whole catalog with this value, when known. */
   count?: number
 }

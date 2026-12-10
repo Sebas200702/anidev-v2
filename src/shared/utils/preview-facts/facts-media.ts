@@ -1,7 +1,7 @@
 /**
  * Facts of the media previews: anime, manga and music.
  *
- * @module shared/components/quick-search/preview/facts-media
+ * @module shared/utils/preview-facts/facts-media
  */
 import {
   QUICK_SEARCH_PREVIEW_EPISODES,
@@ -18,7 +18,7 @@ import {
   toSentenceCase,
 } from './format'
 import type { PreviewOf } from './types'
-import type { QuickSearchRow, QuickSearchType } from '../types'
+import type { QuickSearchRow, QuickSearchType } from '@utils/search-rows'
 
 type Fact = [string, string | number | undefined]
 

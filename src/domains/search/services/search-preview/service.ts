@@ -14,7 +14,7 @@ import {
   searchPreviewSchema,
 } from '@search/schemas/search-preview-schema'
 import { DomainError } from '@shared/errors/domain-error'
-import { mapSearchPreview } from './mapper'
+import { mapSearchPreview } from '@search/mappers/search-preview'
 
 const cacheKey = ({ type, id }: SearchPreviewQuery) =>
   `${CacheKeyPrefix.SearchPreview}:${type}:${id}`

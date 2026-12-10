@@ -1,10 +1,10 @@
 /**
  * Unit tests for the quick-search magazine rows.
  *
- * @module shared/__tests__/components/quick-search-rows-magazines
+ * @module shared/__tests__/utils/search-rows-magazines
  */
 import { describe, expect, it } from 'vitest'
-import { toQuickRows } from '@components/quick-search/rows/mapper'
+import { toQuickRows } from '@utils/search-rows'
 
 describe('toQuickRows — magazines', () => {
   it('maps a magazine with its best-known manga and title count', () => {

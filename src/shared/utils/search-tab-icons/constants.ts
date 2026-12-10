@@ -1,7 +1,7 @@
 /**
- * Server-side glyphs of the quick-search modal.
+ * Server-side catalog glyphs of the quick-search modal and the search page.
  *
- * @module shared/components/quick-search/icons
+ * @module shared/utils/search-tab-icons/constants
  * @remarks
  * Imported only by the `.astro` markup, never by the client script, so the
  * icon components stay out of the browser bundle.
@@ -18,7 +18,7 @@ import {
   IconUser,
 } from '@tabler/icons-react'
 import type { TablerIcon } from '@tabler/icons-react'
-import type { QuickSearchScope } from './types'
+import type { QuickSearchScope } from '@utils/search-rows'
 
 /** Tab glyph per scope. */
 export const QUICK_SEARCH_TAB_ICONS: Record<QuickSearchScope, TablerIcon> = {

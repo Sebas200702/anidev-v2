@@ -1,12 +1,13 @@
 /**
- * Payload of `GET /api/search/preview`, as the quick-search panel reads it.
+ * Payload of `GET /api/search/preview`, as the quick-search panel and the
+ * top result card read it.
  *
- * @module shared/components/quick-search/preview/types
+ * @module shared/utils/preview-facts/types
  * @remarks
  * Shared code cannot import a domain, so this mirrors
  * `search-preview-schema` (the route validates every response against it).
  */
-import type { QuickSearchStream } from '../types'
+import type { QuickSearchStream } from '@utils/search-rows'
 
 type Text = string | null
 
@@ -132,9 +133,3 @@ export type PreviewOf<Type extends QuickSearchPreview['type']> = Extract<
   QuickSearchPreview,
   { type: Type }
 >
-
-/** What the panel knows beyond the row: nothing yet, or the payload. */
-export type PreviewExtra = QuickSearchPreview | 'loading' | undefined
-
-/** Shape of a strip thumbnail. */
-export type StripShape = 'poster' | 'book' | 'round'

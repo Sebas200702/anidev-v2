@@ -7,7 +7,7 @@
 import type { QuickSearchParts } from '../dom'
 import { readSearchSession, saveSearchSession } from './storage'
 import { state } from './state'
-import type { QuickSearchScope } from '../types'
+import type { QuickSearchScope } from '@utils/search-rows'
 
 /** Marks `scope`'s tab as selected and makes it the active catalog. */
 export const selectScope = (

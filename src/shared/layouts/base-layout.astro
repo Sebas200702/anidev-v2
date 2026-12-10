@@ -1,4 +1,14 @@
 ---
+/**
+ * BaseLayout — the document shell of every page: head metadata (SEO, Open
+ * Graph, canonical, robots), fonts, header, footer, toolbar and the
+ * navigation progress bar.
+ *
+ * @module shared/layouts/base-layout
+ * @remarks
+ * Page routes pass the metadata; `noIndex` + `shouldFollowLinks` emit
+ * `noindex, follow` for listing pages that should not rank but link deeper.
+ */
 import { AstroFont } from 'astro-font'
 import '@styles/global.css'
 import { ClientRouter } from 'astro:transitions'
@@ -16,7 +26,7 @@ interface Props {
   /** Keep the page out of search results (documentation surfaces). */
   noIndex?: boolean
   /** With `noIndex`: still let crawlers follow links (`noindex, follow`). */
-  followLinks?: boolean
+  shouldFollowLinks?: boolean
   /** Previous / next page of a paginated listing (`rel=prev` / `rel=next`). */
   prevUrl?: string
   nextUrl?: string
@@ -27,7 +37,7 @@ const {
   description,
   url,
   noIndex = false,
-  followLinks = false,
+  shouldFollowLinks = false,
   prevUrl,
   nextUrl,
 } = Astro.props
@@ -54,7 +64,7 @@ const canonicalUrl = new URL(url, `${config.baseUrl}/`).toString()
       noIndex && (
         <meta
           name="robots"
-          content={followLinks ? 'noindex, follow' : 'noindex, nofollow'}
+          content={shouldFollowLinks ? 'noindex, follow' : 'noindex, nofollow'}
         />
       )
     }

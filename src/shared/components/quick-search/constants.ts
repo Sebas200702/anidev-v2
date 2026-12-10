@@ -3,7 +3,7 @@
  *
  * @module shared/components/quick-search/constants
  */
-import type { QuickSearchScope, QuickSearchType } from './types'
+import type { QuickSearchScope, QuickSearchType } from '@utils/search-rows'
 
 /** Tabs, in display order; `all` is the default. */
 export const QUICK_SEARCH_TABS: readonly {
@@ -45,18 +45,6 @@ export const QUICK_SEARCH_ALL_TYPES: readonly QuickSearchType[] = [
   'magazines',
 ]
 
-/** Catalogs the full search page serves (every one since the advanced page). */
-export const QUICK_SEARCH_PAGE_TYPES: readonly QuickSearchType[] = [
-  'anime',
-  'manga',
-  'music',
-  'characters',
-  'artists',
-  'staff',
-  'studios',
-  'magazines',
-]
-
 /** Hits requested per search on a single-catalog tab. */
 export const QUICK_SEARCH_LIMIT = 5
 
@@ -74,9 +62,6 @@ export const QUICK_SEARCH_TRENDING_LIMIT = 8
 
 /** `sessionStorage` key of the query kept across page navigations. */
 export const QUICK_SEARCH_SESSION_KEY = 'anidev:quick-search'
-
-/** Cast role shown when the catalog has none for a character. */
-export const UNKNOWN_CHARACTER_ROLE = 'Unknown'
 
 /** Session restored when nothing (valid) was stored. */
 export const QUICK_SEARCH_EMPTY_SESSION: Readonly<{

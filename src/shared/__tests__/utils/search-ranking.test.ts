@@ -1,17 +1,11 @@
 /**
  * Unit tests for the All-tab ranking of the quick-search modal.
  *
- * @module shared/__tests__/components/quick-search-ranking
+ * @module shared/__tests__/utils/search-ranking
  */
 import { describe, expect, it } from 'vitest'
-import {
-  getMatchScore,
-  rankGroups,
-} from '@components/quick-search/rows/ranking'
-import type {
-  QuickSearchGroup,
-  QuickSearchRow,
-} from '@components/quick-search/types'
+import { getMatchScore, rankGroups } from '@utils/search-rows'
+import type { QuickSearchGroup, QuickSearchRow } from '@utils/search-rows'
 
 const row = (type: QuickSearchRow['type'], title: string, subtitle?: string) =>
   ({

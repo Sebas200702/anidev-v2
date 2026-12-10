@@ -5,14 +5,16 @@
  * @module shared/components/quick-search/preview/hero-overlays
  */
 import { make } from '../dom'
-import { previewOf } from './facts'
-import { formatCompact, getMetaParts } from './format'
+import {
+  formatCompact,
+  getMetaParts,
+  getOwnPreview,
+} from '@utils/preview-facts'
 import { makePlayIcons } from './parts'
 import { asPlayButton } from './songs'
-import type { QuickSearchPreview } from './types'
-import { ICON_PATHS } from '../render'
-import { makeIcon } from '../render'
-import type { QuickSearchRow } from '../types'
+import type { QuickSearchPreview } from '@utils/preview-facts'
+import { ICON_PATHS, makeIcon } from '../render'
+import type { QuickSearchRow } from '@utils/search-rows'
 
 /** Small caption of a hero corner. */
 export const makeHeroNote = (text: string) =>
@@ -32,7 +34,7 @@ export const makeScore = (score: string) => {
     makeIcon(
       ICON_PATHS.star,
       'text-editorial-ink size-5.5 [@media(max-height:820px)]:size-4.5',
-      true
+      'filled'
     )
   )
   big.append(score)
@@ -44,8 +46,8 @@ export const getHeroNotes = (
   row: QuickSearchRow,
   preview?: QuickSearchPreview
 ) => {
-  const anime = previewOf('anime', preview)
-  const manga = previewOf('manga', preview)
+  const anime = getOwnPreview('anime', preview)
+  const manga = getOwnPreview('manga', preview)
   const votes = formatCompact(anime?.scoredBy)
   const members = formatCompact(manga?.members)
   const others = /\+(\d+)$/.exec(row.meta)?.[1]
@@ -68,7 +70,7 @@ export const makeMusicPlay = (row: QuickSearchRow) => {
   const button = asPlayButton(
     make(
       'button',
-      'group/play bg-editorial-accent hover:bg-brand-600 border-border-strong grid size-12 cursor-pointer place-items-center rounded-full border-2 [@media(max-height:820px)]:size-10 text-neutral-50 shadow-[3px_3px_0_0_var(--color-brand-900)] transition-colors'
+      'group/play bg-editorial-accent hover:bg-brand-800 focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2 border-border-strong grid size-12 cursor-pointer place-items-center rounded-full border-2 [@media(max-height:820px)]:size-10 text-neutral-50 shadow-hard-sm transition-colors'
     ),
     row.title,
     row.audioUrl

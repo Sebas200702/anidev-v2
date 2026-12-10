@@ -11,12 +11,12 @@ import {
   QUICK_SEARCH_PREVIEW_PRIMARY_ACTION,
   QUICK_SEARCH_PREVIEW_SECONDARY_ACTION,
 } from './constants'
-import { previewOf } from './facts'
+import { getOwnPreview } from '@utils/preview-facts'
 import { makeLink, makePlayIcons } from './parts'
 import { asPlayButton } from './songs'
-import type { QuickSearchPreview } from './types'
-import { buildFullSearchHref } from '../rows'
-import type { QuickSearchRow } from '../types'
+import type { QuickSearchPreview } from '@utils/preview-facts'
+import { buildFullSearchHref } from '@utils/search-rows'
+import type { QuickSearchRow } from '@utils/search-rows'
 
 const action = (href: string, label: string, className: string) => {
   const link = makeLink(href, className)
@@ -37,7 +37,7 @@ const openAction = (row: QuickSearchRow, label = 'Open') => {
 }
 
 const playTop = (preview?: QuickSearchPreview) => {
-  const song = previewOf('artists', preview)?.topSongs[0]
+  const song = getOwnPreview('artists', preview)?.topSongs[0]
   if (!song) return undefined
   const button = asPlayButton(
     make('button', `group/play ${QUICK_SEARCH_PREVIEW_PRIMARY_ACTION}`),
@@ -55,7 +55,7 @@ export const makeActions = (
 ): HTMLElement[] => {
   switch (row.type) {
     case 'manga': {
-      const anime = previewOf('manga', preview)?.adaptation
+      const anime = getOwnPreview('manga', preview)?.adaptation
       return [
         openAction(row),
         ...(anime
@@ -70,7 +70,8 @@ export const makeActions = (
       ]
     }
     case 'music': {
-      const artist = previewOf('music', preview)?.artist?.name ?? row.subtitle
+      const artist =
+        getOwnPreview('music', preview)?.artist?.name ?? row.subtitle
       return [
         openAction(row, row.href.startsWith('/anime/') ? 'Open anime' : 'Open'),
         ...(artist
@@ -94,11 +95,11 @@ export const makeActions = (
         : [openAction(row)]
     }
     case 'studios': {
-      const works = previewOf('studios', preview)?.studioWorks
+      const works = getOwnPreview('studios', preview)?.studioWorks
       return [openAction(row, works ? `All ${works} titles` : 'Open')]
     }
     case 'magazines': {
-      const works = previewOf('magazines', preview)?.works
+      const works = getOwnPreview('magazines', preview)?.works
       return [openAction(row, works ? `Browse ${works} manga` : 'Open')]
     }
     default:

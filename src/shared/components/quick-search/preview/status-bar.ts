@@ -5,7 +5,7 @@
  */
 import { make } from '../dom'
 import { QUICK_SEARCH_PREVIEW_STATUS_SEGMENTS } from './constants'
-import type { PreviewOf } from './types'
+import type { PreviewOf } from '@utils/preview-facts'
 
 /** Proportional bar of the serialized manga by status, with its legend. */
 export const makeStatusBar = (preview: PreviewOf<'magazines'>) => {

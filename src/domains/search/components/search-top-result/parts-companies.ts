@@ -3,7 +3,8 @@
  *
  * @module domains/search/components/search-top-result/parts-companies
  */
-import { type PartsOf, works, rowRecordId } from './parts-helpers'
+import { mapWorks, getRowRecordId } from './parts-helpers'
+import type { PartsOf } from './types'
 
 /** Top result parts of studios, magazines. */
 export const PARTS_COMPANIES: Pick<PartsOf, 'studios' | 'magazines'> = {
@@ -16,7 +17,10 @@ export const PARTS_COMPANIES: Pick<PartsOf, 'studios' | 'magazines'> = {
         }
       : undefined,
     context: preview?.notableWorks.length
-      ? { label: 'Notable works', items: works(preview.notableWorks, '/anime') }
+      ? {
+          label: 'Notable works',
+          items: mapWorks(preview.notableWorks, '/anime'),
+        }
       : undefined,
     actions: preview
       ? [{ label: `All ${preview.studioWorks} titles`, href: row.href }]
@@ -39,7 +43,7 @@ export const PARTS_COMPANIES: Pick<PartsOf, 'studios' | 'magazines'> = {
     actions: [
       {
         label: preview ? `Browse ${preview.works} manga` : 'Browse manga',
-        href: `/search/manga/magazine-${rowRecordId(row)}`,
+        href: `/search/manga/magazine-${getRowRecordId(row)}`,
       },
     ],
   }),

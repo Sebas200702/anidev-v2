@@ -5,7 +5,8 @@
  */
 export {
   getFullSearchHref,
-  setLoading,
+  startLoading,
+  stopLoading,
   showStatus,
   showView,
   state,

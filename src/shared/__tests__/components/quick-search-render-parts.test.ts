@@ -47,7 +47,7 @@ describe('makePicture', () => {
 
 describe('render parts', () => {
   it('makes filled and outlined icons', () => {
-    const filled = makeIcon(ICON_PATHS.star, 'a', true)
+    const filled = makeIcon(ICON_PATHS.star, 'a', 'filled')
     const outline = makeIcon(ICON_PATHS.chevron, 'b')
     expect(filled.getAttribute('fill')).toBe('currentColor')
     expect(filled.getAttribute('stroke')).toBe('none')

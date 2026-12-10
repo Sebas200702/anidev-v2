@@ -11,9 +11,9 @@ import {
   getCachedPreview,
   requestPreview,
 } from '@components/quick-search/preview/fetch'
-import type { AnimePreview } from '@components/quick-search/preview/types'
+import type { AnimePreview } from '@utils/preview-facts'
 import { renderPreview } from '@components/quick-search/preview/render'
-import type { QuickSearchRow } from '@components/quick-search/types'
+import type { QuickSearchRow } from '@utils/search-rows'
 
 vi.mock('@components/quick-search/preview/fetch', () => ({
   cancelPreview: vi.fn(),

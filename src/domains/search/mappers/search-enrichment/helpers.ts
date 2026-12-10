@@ -1,7 +1,7 @@
 /**
  * Pure value helpers of the catalog search enrichment.
  *
- * @module domains/search/services/catalog-search/enrich/helpers
+ * @module domains/search/mappers/search-enrichment/helpers
  */
 import type { VoiceActorRow } from '@search/repositories/search-enrichment'
 import {

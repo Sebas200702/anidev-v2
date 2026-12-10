@@ -3,7 +3,7 @@
  * SongPlay — the preview button of a music card, driven by the shared
  * anime-themes player through `data-theme-play`.
  *
- * @module domains/search/components/search-song-card/song-play
+ * @module domains/search/components/song-parts/song-play
  * @remarks
  * The player flips `aria-pressed`; the button shows pause and turns white
  * while it plays. Loads the player script, which Astro bundles once per page.
@@ -31,7 +31,7 @@ const { audioUrl, title, class: className, iconClass = 'size-4' } = Astro.props 
   aria-pressed="false"
   aria-label={`Play ${title} preview`}
   class:list={[
-    'group/play bg-editorial-accent hover:bg-brand-600 focus-visible:outline-focus aria-pressed:text-brand-950 grid cursor-pointer place-items-center border-2 border-surface text-neutral-50 shadow-[2px_2px_0_0_var(--color-brand-950)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:bg-neutral-50',
+    'group/play bg-editorial-accent hover:bg-brand-800 focus-visible:outline-focus aria-pressed:text-brand-950 grid cursor-pointer place-items-center border-2 border-surface text-neutral-50 shadow-hard-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:bg-neutral-50',
     className,
   ]}
 >

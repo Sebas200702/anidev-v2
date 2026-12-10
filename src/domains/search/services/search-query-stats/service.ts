@@ -14,6 +14,11 @@ import {
 } from '@search/constants'
 import { searchQueryStatsRepository } from '@search/repositories/search-query-stats'
 
+/**
+ * Records search executions and reads how often a path ran.
+ *
+ * @remarks Failures are logged and read as `0` runs (fail closed).
+ */
 export const searchQueryStatsService = {
   /**
    * Counts one execution of a canonical search path.

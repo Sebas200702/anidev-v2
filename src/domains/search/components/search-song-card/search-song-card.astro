@@ -12,13 +12,16 @@
  * links to the anime the song belongs to.
  */
 import type { SearchResultRow } from '@search/mappers/search-result-row'
-import { THEME_CARD_ATTRIBUTE, WAVEFORM_BARS } from './constants'
-import { getSongStores } from './helpers'
-import SongArt from './song-art.astro'
-import SongBadge from './song-badge.astro'
-import SongNowPlaying from './song-now-playing.astro'
-import SongPlay from './song-play.astro'
-import SongStores from './song-stores.astro'
+import {
+  getSongStores,
+  SongArt,
+  SongBadge,
+  SongNowPlaying,
+  SongPlay,
+  SongStores,
+  THEME_CARD_ATTRIBUTE,
+} from '@search/components/song-parts'
+import { WAVEFORM_BARS } from './constants'
 import SongStoresSheet from './song-stores-sheet.astro'
 import SongWaveform from './song-waveform.astro'
 
@@ -57,7 +60,7 @@ const Title = row.href ? 'a' : 'span'
       row.audioUrl && (
         <span class="flex h-5 items-center gap-2.5 max-sm:hidden max-sm:group-has-[[aria-pressed=true]]/song:flex">
           <SongWaveform seed={row.key} bars={WAVEFORM_BARS} />
-          <span data-theme-time="Preview" class="font-label text-on-surface-subtle group-has-[[aria-pressed=true]]/song:text-brand-300 shrink-0 text-[11px] tabular-nums">
+          <span data-theme-time="Preview" class="font-label text-on-surface-subtle group-has-[[aria-pressed=true]]/song:text-editorial-ink shrink-0 text-[11px] tabular-nums">
             Preview
           </span>
         </span>

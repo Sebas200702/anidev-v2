@@ -12,16 +12,17 @@ import type { QuickSearchParts } from '../dom'
 import { renderPreview } from '../preview'
 import { renderGroups } from '../render'
 import { fetchAllGroups, fetchCatalog } from './requests'
-import { getMinQueryLength } from '../rows'
+import { getMinQueryLength } from '@utils/search-rows'
 import {
   getFullSearchHref,
-  setLoading,
+  startLoading,
+  stopLoading,
   showStatus,
   showView,
   state,
   updateFooter,
 } from '../session'
-import type { QuickSearchGroup } from '../types'
+import type { QuickSearchGroup } from '@utils/search-rows'
 
 const loadGroups = async (q: string, signal: AbortSignal) => {
   if (state.scope === 'all')
@@ -39,7 +40,7 @@ export const search = async (parts: QuickSearchParts) => {
   state.active = -1
   updateFooter(parts, q)
   if (q.length < getMinQueryLength('anime')) {
-    setLoading(parts, false)
+    stopLoading(parts)
     renderGroups(parts, [])
     setTabCounts(parts, {})
     showStatus(parts, '')
@@ -48,7 +49,7 @@ export const search = async (parts: QuickSearchParts) => {
   }
   const controller = new AbortController()
   state.request = controller
-  setLoading(parts, true)
+  startLoading(parts)
   try {
     const { groups, totals } = await loadGroups(q, controller.signal)
     renderGroups(parts, groups)
@@ -79,7 +80,7 @@ export const search = async (parts: QuickSearchParts) => {
     )
   } finally {
     if (state.request === controller && !controller.signal.aborted) {
-      setLoading(parts, false)
+      stopLoading(parts)
     }
   }
 }

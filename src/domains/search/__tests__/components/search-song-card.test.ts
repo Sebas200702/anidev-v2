@@ -4,10 +4,8 @@
  * @module domains/search/__tests__/components/search-song-card
  */
 import { describe, expect, it } from 'vitest'
-import {
-  getSongStores,
-  getWaveformLevels,
-} from '@search/components/search-song-card/helpers'
+import { getWaveformLevels } from '@search/components/search-song-card/helpers'
+import { getSongStores } from '@search/components/song-parts/helpers'
 import { WAVEFORM_LEVELS } from '@search/components/search-song-card/constants'
 
 describe('getSongStores', () => {

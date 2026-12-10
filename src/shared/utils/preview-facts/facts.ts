@@ -1,7 +1,7 @@
 /**
  * Facts grid of the quick-search preview panel.
  *
- * @module shared/components/quick-search/preview/facts
+ * @module shared/utils/preview-facts/facts
  * @remarks
  * Pure: each catalog reads what the row already has, then fills the gaps
  * from the preview extras once they load. A missing fact drops its cell.
@@ -16,7 +16,7 @@ import {
   toSentenceCase,
 } from './format'
 import type { PreviewOf, QuickSearchPreview } from './types'
-import type { QuickSearchRow, QuickSearchType } from '../types'
+import type { QuickSearchRow, QuickSearchType } from '@utils/search-rows'
 
 /** First two dub languages, the rest as a count: `Japanese · English +2`. */
 const formatLanguages = (languages: string[] = []) => {
@@ -26,14 +26,17 @@ const formatLanguages = (languages: string[] = []) => {
   return rest > 0 ? `${shown} +${rest}` : shown
 }
 
-const castOf = (preview: PreviewOf<'characters'> | undefined, lang: string) => {
+const getVoiceActorName = (
+  preview: PreviewOf<'characters'> | undefined,
+  lang: string
+) => {
   const actor = preview?.voiceCast.find(({ language }) => language === lang)
   return actor && flipName(actor.name)
 }
 
 const characterFacts: Facts<'characters'> = (row, preview) => [
-  ['Japanese', castOf(preview, 'Japanese')],
-  ['English', castOf(preview, 'English')],
+  ['Japanese', getVoiceActorName(preview, 'Japanese')],
+  ['English', getVoiceActorName(preview, 'English')],
   ['Role', toSentenceCase(row.tag)],
   [
     'Dubs',
@@ -89,7 +92,7 @@ const factsByType: { [Type in QuickSearchType]: Facts<Type> } = {
 }
 
 /** The extras when they belong to `type`. */
-export const previewOf = <Type extends QuickSearchType>(
+export const getOwnPreview = <Type extends QuickSearchType>(
   type: Type,
   preview?: QuickSearchPreview
 ) => (preview?.type === type ? (preview as PreviewOf<Type>) : undefined)
@@ -101,7 +104,7 @@ export const getPreviewFacts = (
 ): [string, string][] =>
   (factsByType[row.type] as Facts<typeof row.type>)(
     row,
-    previewOf(row.type, preview)
+    getOwnPreview(row.type, preview)
   )
     .filter(
       (fact): fact is [string, string | number] =>

@@ -4,26 +4,29 @@
  * @module shared/__tests__/components/loading-bar-control
  */
 import { describe, expect, it } from 'vitest'
-import { setLoadingBar } from '@components/loading-bar/control'
+import {
+  finishLoadingBar,
+  startLoadingBar,
+} from '@components/loading-bar/control'
 
 const bar = (active: string) =>
   ({ dataset: { active }, offsetWidth: 0 }) as unknown as HTMLElement
 
-describe('setLoadingBar', () => {
+describe('startLoadingBar / finishLoadingBar', () => {
   it('starts the fill from an idle or finished bar', () => {
     for (const from of ['false', 'done']) {
       const el = bar(from)
-      setLoadingBar(el, true)
+      startLoadingBar(el)
       expect(el.dataset.active).toBe('true')
     }
   })
 
   it('completes a running bar and leaves an idle one idle', () => {
     const running = bar('true')
-    setLoadingBar(running, false)
+    finishLoadingBar(running)
     expect(running.dataset.active).toBe('done')
     const idle = bar('false')
-    setLoadingBar(idle, false)
+    finishLoadingBar(idle)
     expect(idle.dataset.active).toBe('false')
   })
 })

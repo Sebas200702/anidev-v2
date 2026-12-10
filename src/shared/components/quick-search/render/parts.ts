@@ -12,17 +12,23 @@ import {
   STATUS_CHIP_CLASSES,
   STATUS_CROSS_GLYPH,
 } from '@utils/status'
-import { make } from '../dom'
-import { makePicture } from '../dom'
-import type { QuickSearchStream, QuickSearchThumb } from '../types'
+import { make, makePicture } from '../dom'
+import type { QuickSearchStream, QuickSearchThumb } from '@utils/search-rows'
 import { ICON_PATHS, ROW_THUMB_CLASSES, STORE_ICONS } from './constants'
 
-const svg = (path: string, className: string, filled = false) =>
-  `<svg aria-hidden="true" viewBox="0 0 24 24" class="${className}" fill="${filled ? 'currentColor' : 'none'}" stroke="${filled ? 'none' : 'currentColor'}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
+/** Drawing of an icon: stroked outline, or solid fill. */
+export type IconStyle = 'outline' | 'filled'
 
-export const makeIcon = (path: string, className: string, filled = false) => {
+const svg = (path: string, className: string, style: IconStyle) =>
+  `<svg aria-hidden="true" viewBox="0 0 24 24" class="${className}" fill="${style === 'filled' ? 'currentColor' : 'none'}" stroke="${style === 'filled' ? 'none' : 'currentColor'}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
+
+export const makeIcon = (
+  path: string,
+  className: string,
+  style: IconStyle = 'outline'
+) => {
   const holder = document.createElement('span')
-  holder.innerHTML = svg(path, className, filled)
+  holder.innerHTML = svg(path, className, style)
   return holder.firstElementChild as SVGElement
 }
 
@@ -78,7 +84,7 @@ export const makeMusicTrail = (
   if (audioUrl) {
     const play = make(
       'button',
-      'group/play bg-editorial-accent hover:bg-brand-600 focus-visible:outline-focus ml-0.5 grid size-8 cursor-pointer place-items-center rounded-full text-neutral-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40'
+      'group/play bg-editorial-accent hover:bg-brand-800 focus-visible:outline-focus ml-0.5 grid size-8 cursor-pointer place-items-center rounded-full text-neutral-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40'
     )
     play.setAttribute('type', 'button')
     play.setAttribute('aria-label', `Play ${title}`)
@@ -88,12 +94,12 @@ export const makeMusicTrail = (
       makeIcon(
         ICON_PATHS.play,
         'size-3.5 group-aria-pressed/play:hidden',
-        true
+        'filled'
       ),
       makeIcon(
         ICON_PATHS.pause,
         'hidden size-3.5 group-aria-pressed/play:block',
-        true
+        'filled'
       )
     )
     trail.append(play)

@@ -1,6 +1,6 @@
 /**
  * Public exports of the search indexing policy.
  *
- * @module domains/search/utils/search-indexing
+ * @module domains/search/policies/search-indexing
  */
 export * from './policy'

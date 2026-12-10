@@ -9,16 +9,21 @@
  * attributes, so the busy state clears itself; `pageshow` covers a page
  * restored from the back/forward cache mid-navigation.
  */
-import { setLoadingBar } from '@components/loading-bar/control'
+import {
+  finishLoadingBar,
+  startLoadingBar,
+} from '@components/loading-bar/control'
+import { NAVIGATION_PROGRESS_SELECTOR } from './constants'
 
-const BAR = '[data-navigation-progress]'
+const getBar = () =>
+  document.querySelector<HTMLElement>(NAVIGATION_PROGRESS_SELECTOR)
 
-const setBar = (isLoading: boolean) => {
-  const bar = document.querySelector<HTMLElement>(BAR)
-  if (bar) setLoadingBar(bar, isLoading)
-}
+/** Navigation phase the page is in. */
+type NavigationPhase = 'navigating' | 'idle'
 
-const setNavigating = (isNavigating: boolean) => {
+/** Dims `<main>` and makes it `inert` while navigating; lifts both after. */
+const applyNavigationPhase = (phase: NavigationPhase) => {
+  const isNavigating = phase === 'navigating'
   document.documentElement.toggleAttribute('data-navigating', isNavigating)
   const main = document.querySelector('main')
   if (main) main.inert = isNavigating
@@ -31,12 +36,13 @@ let transition: { finished: Promise<unknown> } | undefined
  * Completes the bar once the page cross-fade is over: during it the screen
  * shows snapshots, so a fill finished earlier would never be seen.
  */
-const finish = async () => {
-  setNavigating(false)
+const finishNavigation = async () => {
+  applyNavigationPhase('idle')
   const pending = transition
   transition = undefined
   await pending?.finished.catch(() => undefined)
-  setBar(false)
+  const bar = getBar()
+  if (bar) finishLoadingBar(bar)
 }
 
 let isListening = false
@@ -46,12 +52,13 @@ export const initNavigationProgress = (): void => {
   if (isListening) return
   isListening = true
   document.addEventListener('astro:before-preparation', () => {
-    setBar(true)
-    setNavigating(true)
+    const bar = getBar()
+    if (bar) startLoadingBar(bar)
+    applyNavigationPhase('navigating')
   })
   document.addEventListener('astro:before-swap', (event) => {
     transition = event.viewTransition
   })
-  document.addEventListener('astro:page-load', () => void finish())
-  window.addEventListener('pageshow', () => void finish())
+  document.addEventListener('astro:page-load', () => void finishNavigation())
+  window.addEventListener('pageshow', () => void finishNavigation())
 }

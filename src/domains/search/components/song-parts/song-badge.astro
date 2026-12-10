@@ -2,7 +2,7 @@
 /**
  * SongBadge — the `OP` / `ED` chip: openings solid brand, endings outlined.
  *
- * @module domains/search/components/search-song-card/song-badge
+ * @module domains/search/components/song-parts/song-badge
  */
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
 const { badge, class: className } = Astro.props as Props
 const tone =
   badge === 'ED'
-    ? 'bg-brand-950 text-brand-300 border-brand-900'
+    ? 'bg-brand-950 text-editorial-ink border-brand-900'
     : 'bg-editorial-accent border-editorial-accent text-neutral-50'
 ---
 

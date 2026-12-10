@@ -117,11 +117,11 @@ export const makeSkeleton = () => {
 
 /** Play/pause glyph pair driven by the `group/play` `aria-pressed` state. */
 export const makePlayIcons = (size: string) => [
-  makeIcon(ICON_PATHS.play, `${size} group-aria-pressed/play:hidden`, true),
+  makeIcon(ICON_PATHS.play, `${size} group-aria-pressed/play:hidden`, 'filled'),
   makeIcon(
     ICON_PATHS.pause,
     `hidden ${size} group-aria-pressed/play:block`,
-    true
+    'filled'
   ),
 ]
 

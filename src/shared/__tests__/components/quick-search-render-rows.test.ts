@@ -11,7 +11,7 @@ import {
   renderGroups,
   setActiveRow,
 } from '@components/quick-search/render/rows'
-import type { QuickSearchRow } from '@components/quick-search/types'
+import type { QuickSearchRow } from '@utils/search-rows'
 
 vi.mock('@components/quick-search/preview/render', () => ({
   renderPreview: vi.fn(),

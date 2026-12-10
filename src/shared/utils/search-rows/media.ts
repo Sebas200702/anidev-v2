@@ -1,11 +1,11 @@
 /**
  * Row mappers for the media catalogs: anime, manga and music.
  *
- * @module shared/components/quick-search/rows/media
+ * @module shared/utils/search-rows/media
  */
 import { buildFullSearchHref, isRaw, joinMeta, positive, text } from './guards'
 import type { Raw } from './guards'
-import type { QuickSearchRow, QuickSearchStream } from '../types'
+import type { QuickSearchRow, QuickSearchStream } from './types'
 
 const score = (value: unknown) =>
   typeof value === 'number' ? String(value) : undefined

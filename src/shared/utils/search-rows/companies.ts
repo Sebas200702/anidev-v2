@@ -1,14 +1,14 @@
 /**
  * Row mappers for companies: anime studios/producers and manga magazines.
  *
- * @module shared/components/quick-search/rows/companies
+ * @module shared/utils/search-rows/companies
  * @remarks
  * MAL reuses one numeric id for an anime company and a manga magazine, so
  * the API splits them into two catalogs; each row links to its own medium.
  */
 import { buildFullSearchHref, isRaw, joinMeta, positive, text } from './guards'
 import type { Raw } from './guards'
-import type { QuickSearchRow } from '../types'
+import type { QuickSearchRow } from './types'
 
 const count = (value: unknown, unit: string) => {
   const amount = positive(value)
@@ -21,6 +21,12 @@ const upper = (value: unknown) =>
   text(value).replaceAll('_', ' ').replaceAll('-', ' ').toUpperCase() ||
   undefined
 
+/**
+ * Studio row: role tag, founding year and title count; links to the
+ * studio's anime.
+ *
+ * @returns `null` when the card has no name or MAL id
+ */
 export const toStudioRow = (raw: Raw): QuickSearchRow | null => {
   const name = text(raw.name)
   if (!name || typeof raw.malId !== 'number') return null
@@ -40,6 +46,12 @@ export const toStudioRow = (raw: Raw): QuickSearchRow | null => {
   }
 }
 
+/**
+ * Magazine row: top serialized manga and title count; links to a manga
+ * search of its name.
+ *
+ * @returns `null` when the card has no name or MAL id
+ */
 export const toMagazineRow = (raw: Raw): QuickSearchRow | null => {
   const name = text(raw.name)
   if (!name || typeof raw.malId !== 'number') return null

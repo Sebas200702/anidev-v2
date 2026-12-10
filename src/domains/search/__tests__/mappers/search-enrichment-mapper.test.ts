@@ -1,7 +1,7 @@
 /**
  * Tests for the pure catalog search enrichment mappers.
  *
- * @module domains/search/__tests__/services/catalog-search-enrich-mappers
+ * @module domains/search/__tests__/mappers/search-enrichment-mapper
  */
 import { describe, expect, it } from 'vitest'
 import {
@@ -10,7 +10,7 @@ import {
   mergeCharacterCard,
   mergeMangaCard,
   mergeStaffCard,
-} from '@search/services/catalog-search/enrich/mappers'
+} from '@search/mappers/search-enrichment'
 
 describe('merge*Card', () => {
   it('adds anime fields, null when the row is missing', () => {

@@ -5,7 +5,7 @@
  */
 import type { CatalogRequestType } from '@search/mappers/catalog-request'
 import { searchPreviewService } from '@search/services/search-preview'
-import { toQuickRows } from '@shared/components/quick-search/rows'
+import { toQuickRows } from '@utils/search-rows'
 import { logger } from '@utils/logger-util'
 import type { FeaturedResult } from './types'
 

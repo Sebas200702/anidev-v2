@@ -1,10 +1,10 @@
 /**
  * Pure mapping from `GET /api/search` payloads to quick-search rows.
  *
- * @module shared/components/quick-search/rows/mapper
+ * @module shared/utils/search-rows/mapper
  * @remarks
- * One mapper per catalog ({@link module:shared/components/quick-search/rows/media},
- * {@link module:shared/components/quick-search/rows/people}). Malformed
+ * One mapper per catalog ({@link module:shared/utils/search-rows/media},
+ * {@link module:shared/utils/search-rows/people}). Malformed
  * entries are skipped: the modal must never break on one odd hit.
  */
 import { isRaw } from './guards'
@@ -12,7 +12,7 @@ import type { Raw } from './guards'
 import { toMusicRow, toTitleRow } from './media'
 import { toArtistRow, toCharacterRow, toStaffRow } from './people'
 import { toMagazineRow, toStudioRow } from './companies'
-import type { QuickSearchRow, QuickSearchType } from '../types'
+import type { QuickSearchRow, QuickSearchType } from './types'
 
 /** Every catalog needs 3+ characters before a search fires. */
 export const getMinQueryLength = (_type: QuickSearchType): number => 3

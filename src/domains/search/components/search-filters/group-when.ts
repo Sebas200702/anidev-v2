@@ -6,11 +6,11 @@
  */
 import { SEARCH_SEASONS } from '@search/constants'
 import { buildSearchPath, type SearchUrlState } from '@search/utils/search-url'
-import { options } from './group-helpers'
+import { buildOptions } from './group-helpers'
 import type { FilterGroup } from './types'
 
 /** Years from next year back to `from`, newest first. */
-const yearGroup = (state: SearchUrlState, from: number): FilterGroup => {
+const buildYearGroup = (state: SearchUrlState, from: number): FilterGroup => {
   const last = new Date().getFullYear() + 1
   const years = Array.from({ length: last - from + 1 }, (_, index) =>
     String(last - index)
@@ -22,24 +22,36 @@ const yearGroup = (state: SearchUrlState, from: number): FilterGroup => {
     options: years.map((year) => ({
       value: year,
       label: year,
-      checked: Number(year) === state.year,
+      isChecked: Number(year) === state.year,
     })),
   }
 }
 
-/** Season and year side by side (anime), or the year alone (manga). */
-export const whenGroup = (
+/**
+ * The year alone, labelled `Published` (manga).
+ *
+ * @param from - Oldest year offered
+ */
+export const buildPublishedGroup = (
   state: SearchUrlState,
-  hasSeason: boolean,
-  from = hasSeason ? 1917 : 1900
+  from = 1900
+): FilterGroup => ({ ...buildYearGroup(state, from), label: 'Published' })
+
+/**
+ * Season and year side by side (anime), cleared together.
+ *
+ * @param from - Oldest year offered
+ */
+export const buildSeasonYearGroup = (
+  state: SearchUrlState,
+  from = 1917
 ): FilterGroup => {
-  const year = yearGroup(state, from)
-  if (!hasSeason) return { ...year, label: 'Published' }
+  const year = buildYearGroup(state, from)
   const season: FilterGroup = {
     name: 'season',
     label: 'Season',
     kind: 'select',
-    options: options(SEARCH_SEASONS, state.season ? [state.season] : []),
+    options: buildOptions(SEARCH_SEASONS, state.season ? [state.season] : []),
   }
   return {
     name: 'season',

@@ -28,8 +28,8 @@ interface Props {
 const { state, total, pageSize, canToggleView = false } = Astro.props as Props
 const { range, current, sorts } = buildToolbarView(state, total, pageSize)
 const views = [
-  { id: 'search-view-grid', label: 'Grid', icon: IconLayoutGrid, checked: true },
-  { id: 'search-view-list', label: 'List', icon: IconLayoutList, checked: false },
+  { id: 'search-view-grid', label: 'Grid', icon: IconLayoutGrid, isChecked: true },
+  { id: 'search-view-list', label: 'List', icon: IconLayoutList, isChecked: false },
 ]
 ---
 
@@ -65,10 +65,10 @@ const views = [
   </details>
   {
     canToggleView && (
-      <div role="radiogroup" aria-label="View" class="border-border-strong flex overflow-hidden rounded-[2px] border max-md:hidden">
-        {views.map(({ id, label, icon: Icon, checked }) => (
+      <div role="radiogroup" aria-label="View" class="border-border-strong flex overflow-hidden rounded-editorial border max-md:hidden">
+        {views.map(({ id, label, icon: Icon, isChecked }) => (
           <label class="border-border-strong relative border-l first:border-l-0">
-            <input type="radio" name="search-view" id={id} checked={checked} class="peer sr-only" />
+            <input type="radio" name="search-view" id={id} checked={isChecked} class="peer sr-only" />
             <span class="text-on-surface-muted hover:text-on-surface peer-checked:bg-brand-700 peer-checked:text-on-brand peer-focus-visible:outline-focus grid cursor-pointer place-items-center px-2.5 py-2 peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2">
               <Icon aria-hidden="true" className="size-4" />
             </span>

@@ -3,7 +3,7 @@
  * SongArt — a song's cover art, or a vinyl glyph on a dotted field when it
  * has none, so a results grid never shows a hole.
  *
- * @module domains/search/components/search-song-card/song-art
+ * @module domains/search/components/song-parts/song-art
  */
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
@@ -20,7 +20,7 @@ interface Props {
 const { imageUrl, size, iconClass = 'size-7' } = Astro.props as Props
 ---
 
-<span aria-hidden="true" class="bg-surface-raised text-brand-400 relative grid size-full place-items-center overflow-hidden bg-[radial-gradient(color-mix(in_oklab,var(--color-brand-400)_18%,transparent)_1px,transparent_1.6px)] bg-size-[6px_6px]">
+<span aria-hidden="true" class="bg-surface-raised text-editorial-ink relative grid size-full place-items-center overflow-hidden bg-[radial-gradient(color-mix(in_oklab,var(--color-brand-400)_18%,transparent)_1px,transparent_1.6px)] bg-size-[6px_6px]">
   <IconVinyl className={iconClass} strokeWidth={1.25} />
   {
     imageUrl && (

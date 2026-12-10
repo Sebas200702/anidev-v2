@@ -3,5 +3,4 @@
  *
  * @module domains/search/services/search-preview
  */
-export * from './mapper'
 export * from './service'

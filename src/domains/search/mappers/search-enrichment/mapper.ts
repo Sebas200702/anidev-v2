@@ -1,7 +1,7 @@
 /**
  * Pure mappers that merge enrichment rows into search cards.
  *
- * @module domains/search/services/catalog-search/enrich/mappers
+ * @module domains/search/mappers/search-enrichment/mapper
  * @remarks
  * A card without a row (unknown id, or a failed enrichment query) still gets
  * every field, as `null` / `0` / `[]`, so the response shape never varies.
@@ -30,8 +30,6 @@ import {
   toIsoBirthday,
   toStaffKind,
 } from './helpers'
-
-export * from './helpers'
 
 /** Adds English title, season, episodes, rank and studio to an anime card. */
 export const mergeAnimeCard = (

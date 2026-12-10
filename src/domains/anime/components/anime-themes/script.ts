@@ -21,7 +21,7 @@ let activeButton: HTMLButtonElement | undefined
  * Every button playing the same source as `button`: the grid and list views
  * of a search each render one, and both must show the same state.
  */
-const twinsOf = (button: HTMLButtonElement | undefined) => {
+const getTwins = (button: HTMLButtonElement | undefined) => {
   const source = button?.dataset.themePlay
   if (!source) return []
   return [
@@ -32,7 +32,7 @@ const twinsOf = (button: HTMLButtonElement | undefined) => {
 }
 
 const setPressed = (button: HTMLButtonElement | undefined, isOn: boolean) => {
-  for (const twin of twinsOf(button))
+  for (const twin of getTwins(button))
     twin.setAttribute('aria-pressed', String(isOn))
 }
 
@@ -41,7 +41,7 @@ const showProgress = (
   percent: string,
   time?: string
 ) => {
-  for (const twin of twinsOf(button)) {
+  for (const twin of getTwins(button)) {
     const card = twin.closest<HTMLElement>('[data-theme-card]')
     if (!card) continue
     card.style.setProperty('--theme-progress', percent)
@@ -75,7 +75,7 @@ const getAudio = () => {
   audio.addEventListener('timeupdate', reportProgress)
   audio.addEventListener('error', () => {
     if (!activeButton) return
-    for (const twin of twinsOf(activeButton)) {
+    for (const twin of getTwins(activeButton)) {
       twin.disabled = true
       twin.setAttribute('aria-label', 'Preview unavailable')
     }

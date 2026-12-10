@@ -12,9 +12,9 @@ import {
   QUICK_SEARCH_PREVIEW_DEBOUNCE_MS,
   QUICK_SEARCH_PREVIEW_ENDPOINT,
 } from './constants'
-import type { QuickSearchPreview } from './types'
-import { isRaw } from '../rows'
-import type { QuickSearchRow } from '../types'
+import type { QuickSearchPreview } from '@utils/preview-facts'
+import { isRaw } from '@utils/search-rows'
+import type { QuickSearchRow } from '@utils/search-rows'
 
 const cache = new Map<string, QuickSearchPreview>()
 let timer: ReturnType<typeof setTimeout> | undefined

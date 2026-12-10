@@ -8,7 +8,7 @@
  * skipped, so whatever is left moves up.
  */
 import { make } from '../dom'
-import { flipName } from './format'
+import { flipName } from '@utils/preview-facts'
 import {
   makeChevron,
   makeChips,
@@ -20,10 +20,14 @@ import {
   makeStrip,
 } from './parts'
 import { makeSongList, makeStoreGrid } from './songs'
-import type { PreviewOf, PreviewWork, QuickSearchPreview } from './types'
+import type {
+  PreviewOf,
+  PreviewWork,
+  QuickSearchPreview,
+} from '@utils/preview-facts'
 import { makeStatusBar } from './status-bar'
-import { buildFullSearchHref } from '../rows'
-import type { QuickSearchType } from '../types'
+import { buildFullSearchHref } from '@utils/search-rows'
+import type { QuickSearchType } from '@utils/search-rows'
 
 type Block<Type extends QuickSearchType> = (
   preview: PreviewOf<Type>

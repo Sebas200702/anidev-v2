@@ -22,10 +22,9 @@ const { eyebrow, heading, summary, isCentered = false } = Astro.props as Props
 ---
 
 <header class:list={['flex flex-col gap-3.5', isCentered && 'items-center text-center']}>
-  <p class="font-label text-brand-300 flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase">
-    <span aria-hidden="true" class="bg-brand-300 h-px w-6"></span>
+  <p class="kicker">
     {eyebrow}
-    {isCentered && <span aria-hidden="true" class="bg-brand-300 h-px w-6"></span>}
+    {isCentered && <span aria-hidden="true" class="h-px w-6 bg-current"></span>}
   </p>
   <h1 class="font-label text-3xl leading-[1.1] tracking-[-0.01em] text-neutral-50 uppercase md:text-[34px]">
     {heading}

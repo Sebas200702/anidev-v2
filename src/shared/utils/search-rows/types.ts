@@ -1,7 +1,8 @@
 /**
- * Types of the quick-search modal.
+ * Types of the search result rows shared by the quick-search modal and
+ * the search page.
  *
- * @module shared/components/quick-search/types
+ * @module shared/utils/search-rows/types
  */
 
 /** Catalogs the modal can search (mirrors `GET /api/search?type=`). */

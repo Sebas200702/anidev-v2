@@ -1,10 +1,10 @@
 /**
  * Unit tests for the quick-search row mapping of people and studios.
  *
- * @module shared/__tests__/components/quick-search-rows-people
+ * @module shared/__tests__/utils/search-rows-people
  */
 import { describe, expect, it } from 'vitest'
-import { toQuickRows } from '@components/quick-search/rows/mapper'
+import { toQuickRows } from '@utils/search-rows'
 
 describe('toQuickRows — characters', () => {
   it('shows the flipped name, role, voice cast and main anime', () => {

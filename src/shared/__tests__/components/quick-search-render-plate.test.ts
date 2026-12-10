@@ -6,8 +6,8 @@
  */
 import { describe, expect, it } from 'vitest'
 import { makeHero } from '@components/quick-search/preview/hero'
-import type { MagazinePreview } from '@components/quick-search/preview/types'
-import type { QuickSearchRow } from '@components/quick-search/types'
+import type { MagazinePreview } from '@utils/preview-facts'
+import type { QuickSearchRow } from '@utils/search-rows'
 
 const row = (extra: Partial<QuickSearchRow>): QuickSearchRow => ({
   id: 'x-1',

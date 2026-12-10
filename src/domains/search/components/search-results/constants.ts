@@ -4,7 +4,7 @@
  * @module domains/search/components/search-results/constants
  */
 import type { CatalogSearchResult } from '@search/services/catalog-search'
-import type { SearchRowLayout } from './split'
+import type { SearchRowLayout } from './types'
 
 /** Anime posters and manga covers. */
 export const POSTER_GRID =

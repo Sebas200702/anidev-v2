@@ -6,7 +6,7 @@
  * Every Tailwind class is written out in full here so the scanner emits it.
  * SVG paths are constant markup (never API text).
  */
-import type { QuickSearchThumb } from '../types'
+import type { QuickSearchThumb } from '@utils/search-rows'
 
 /** SVG paths of the row and preview icons. */
 export const ICON_PATHS = {
@@ -34,9 +34,9 @@ export const STORE_ICONS: Record<string, { name: string; path: string }> = {
 
 /** Thumbnail classes per row shape. */
 export const ROW_THUMB_CLASSES: Record<QuickSearchThumb, string> = {
-  poster: 'h-14 w-10 rounded-editorial',
-  book: 'h-14 w-10 rounded-editorial border-l-4 border-l-neutral-600',
-  square: 'size-12 rounded-md',
+  poster: 'h-14 w-10 rounded-lg',
+  book: 'h-14 w-10 rounded-lg border-l-4 border-l-neutral-600',
+  square: 'size-12 rounded-lg',
   round: 'size-12 rounded-full',
   logo: 'size-12 rounded-editorial bg-neutral-50 [&_img]:object-contain',
 }

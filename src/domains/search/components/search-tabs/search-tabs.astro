@@ -16,8 +16,8 @@ import {
   type SearchType,
   type SearchUrlState,
 } from '@search/utils/search-url'
-import { QUICK_SEARCH_TAB_ICONS } from '@shared/components/quick-search/icons'
-import { formatTabCount } from './helpers'
+import { QUICK_SEARCH_TAB_ICONS } from '@utils/search-tab-icons'
+import { formatTabCount } from '@search/utils/format-count'
 
 interface Props {
   /** Current search state; its `type` marks the active tab. */
@@ -29,7 +29,7 @@ interface Props {
 const { state, counts = {} } = Astro.props as Props
 
 // `all` groups a query; without one its tab leads to the search landing.
-const hrefFor = (type: SearchType) =>
+const buildTabHref = (type: SearchType) =>
   type === 'all' && !state.q
     ? '/search'
     : buildSearchPath(switchSearchCatalog(state, type))
@@ -45,14 +45,14 @@ const hrefFor = (type: SearchType) =>
         return (
           <li class="flex-1 shrink-0">
             <a
-              href={hrefFor(type)}
+              href={buildTabHref(type)}
               aria-current={isActive ? 'page' : undefined}
               class:list={[
                 '-mb-px flex h-12 items-center justify-center gap-2 border-b-2 px-3.5 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus',
                 isActive
-                  ? 'border-brand-700 text-brand-300'
+                  ? 'border-brand-700 text-editorial-ink'
                   : 'border-transparent hover:text-neutral-50',
-                !isActive && (count === 0 ? 'text-neutral-500' : 'text-neutral-300'),
+                !isActive && (count === 0 ? 'text-on-surface-subtle' : 'text-neutral-300'),
               ]}
             >
               <Icon aria-hidden="true" className="size-4" strokeWidth={1.75} />
@@ -60,8 +60,8 @@ const hrefFor = (type: SearchType) =>
               {count !== undefined && (
                 <span
                   class:list={[
-                    'rounded-[2px] px-1.5 py-px text-[10px] tabular-nums',
-                    isActive ? 'bg-brand-900 text-brand-300' : 'bg-surface-overlay text-neutral-300',
+                    'rounded-editorial px-1.5 py-px text-[10px] tabular-nums',
+                    isActive ? 'bg-brand-900 text-editorial-ink' : 'bg-surface-overlay text-neutral-300',
                   ]}
                 >
                   {formatTabCount(count)}

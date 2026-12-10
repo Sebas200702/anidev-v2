@@ -14,7 +14,7 @@ import type {
 } from '@search/repositories/search-producers'
 
 /** Drops `undefined` fields so the shape is minimal. */
-const compact = <Query extends object>(query: Query): Query =>
+const compactQuery = <Query extends object>(query: Query): Query =>
   Object.fromEntries(
     Object.entries(query).filter(([, value]) => value !== undefined)
   ) as Query
@@ -44,7 +44,7 @@ export const normalizeStudioQuery = (
   query: StudioSearchQuery
 ): StudioSearchQuery => {
   const role = ANIME_PRODUCER_ROLES.filter((name) => query.role?.includes(name))
-  return compact({
+  return compactQuery({
     ...normalizeBase(query),
     role: role.length ? role : undefined,
     decade: query.decade,
@@ -56,7 +56,7 @@ export const normalizeStudioQuery = (
 export const normalizeMagazineQuery = (
   query: MagazineSearchQuery
 ): MagazineSearchQuery =>
-  compact({
+  compactQuery({
     ...normalizeBase(query),
     active: query.active || undefined,
     sort: sortOf(query.sort),

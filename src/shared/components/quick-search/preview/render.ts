@@ -13,12 +13,12 @@ import type { QuickSearchParts } from '../dom'
 import { makeActions } from './actions'
 import { makeBlock } from './blocks'
 import { QUICK_SEARCH_PREVIEW_MEDIA } from './constants'
-import { getPreviewFacts } from './facts'
+import { getPreviewFacts } from '@utils/preview-facts'
 import { cancelPreview, getCachedPreview, requestPreview } from './fetch'
 import { makeHero } from './hero'
 import { getPreviewSubtitle } from './subtitle'
 import type { PreviewExtra } from './types'
-import type { QuickSearchRow } from '../types'
+import type { QuickSearchRow } from '@utils/search-rows'
 
 let activeId: string | undefined
 

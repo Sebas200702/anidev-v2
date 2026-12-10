@@ -3,12 +3,9 @@
  *
  * @module domains/search/components/search-filters/group-clear
  */
+import { SEARCH_REQUIRED_ARRAY_FACETS } from '@search/constants'
 import { buildSearchPath, type SearchUrlState } from '@search/utils/search-url'
-import {
-  CLEAR_STATE_FIELD,
-  NOT_CLEARABLE_KEYS,
-  REQUIRED_ARRAY_KEYS,
-} from './constants'
+import { CLEAR_STATE_FIELD, NOT_CLEARABLE_KEYS } from './constants'
 import type { FilterGroup } from './types'
 
 /**
@@ -26,7 +23,7 @@ export const withClear = (
   const value = state[field]
   const isApplied = Array.isArray(value) ? value.length > 0 : value != null
   if (!isApplied) return group
-  const cleared = REQUIRED_ARRAY_KEYS.has(field) ? [] : undefined
+  const cleared = SEARCH_REQUIRED_ARRAY_FACETS.has(field) ? [] : undefined
   return {
     ...group,
     clearHref: buildSearchPath({ ...state, [field]: cleared, page: 1 }),

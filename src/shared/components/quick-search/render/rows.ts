@@ -7,8 +7,7 @@
  * their store links and play button beside the link so they never trigger
  * navigation. Section labels are `role=presentation`.
  */
-import { getOptions, make } from '../dom'
-import type { QuickSearchParts } from '../dom'
+import { getOptions, make, type QuickSearchParts } from '../dom'
 import {
   makeIcon,
   makeMusicTrail,
@@ -19,7 +18,7 @@ import {
 import { renderPreview } from '../preview'
 import { ICON_PATHS } from './constants'
 import { withStoreMenu } from './store-menu'
-import type { QuickSearchGroup, QuickSearchRow } from '../types'
+import type { QuickSearchGroup, QuickSearchRow } from '@utils/search-rows'
 
 const rowsById = new Map<string, QuickSearchRow>()
 
@@ -39,7 +38,9 @@ const makeTrail = (row: QuickSearchRow) => {
     'span',
     'font-label text-on-surface flex items-center gap-1 text-sm'
   )
-  score.append(makeIcon(ICON_PATHS.star, 'text-editorial-ink size-3.5', true))
+  score.append(
+    makeIcon(ICON_PATHS.star, 'text-editorial-ink size-3.5', 'filled')
+  )
   score.append(row.score)
   trail.append(score)
   if (row.note)
@@ -56,7 +57,7 @@ const makeText = (row: QuickSearchRow) => {
     head.append(
       make(
         'span',
-        'font-label bg-editorial-accent shrink-0 rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-neutral-50',
+        'font-label bg-editorial-accent rounded-editorial shrink-0 px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-neutral-50',
         row.badge
       )
     )

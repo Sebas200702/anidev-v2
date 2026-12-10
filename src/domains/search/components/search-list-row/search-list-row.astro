@@ -26,8 +26,8 @@ const isTall = row.thumb === 'poster' || row.thumb === 'book'
 const thumbSize = row.isRound
   ? 'size-12 rounded-full'
   : isTall
-    ? 'h-16 w-11 rounded-sm'
-    : 'size-12 rounded-sm'
+    ? 'h-16 w-11 rounded-lg'
+    : 'size-12 rounded-lg'
 ---
 
 <Tag
@@ -37,7 +37,7 @@ const thumbSize = row.isRound
   <span
     aria-hidden="true"
     class:list={[
-      'border-border-strong bg-surface-raised font-display text-brand-200 relative grid shrink-0 place-items-center overflow-hidden border text-lg font-bold uppercase',
+      'border-border-strong bg-surface-raised font-display text-editorial-ink relative grid shrink-0 place-items-center overflow-hidden border text-lg font-bold uppercase',
       thumbSize,
     ]}
   >
@@ -73,7 +73,7 @@ const thumbSize = row.isRound
   {
     row.score && (
       <span class="font-label text-on-surface inline-flex shrink-0 items-center gap-1 text-xs">
-        <IconStarFilled aria-hidden="true" className="text-brand-300 size-3" />
+        <IconStarFilled aria-hidden="true" className="text-editorial-ink size-3" />
         {row.score}
       </span>
     )

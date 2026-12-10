@@ -1,14 +1,14 @@
 /**
  * Text formatters of the quick-search preview panel.
  *
- * @module shared/components/quick-search/preview/format
+ * @module shared/utils/preview-facts/format
  * @remarks Pure functions: no DOM, so they are unit-tested in Node.
  */
 import {
   QUICK_SEARCH_PREVIEW_ISO_DATE,
   QUICK_SEARCH_PREVIEW_MONTHS,
 } from './constants'
-import type { QuickSearchRow } from '../types'
+import type { QuickSearchRow } from '@utils/search-rows'
 
 const parseIso = (value?: string | null) => {
   const match = value ? QUICK_SEARCH_PREVIEW_ISO_DATE.exec(value) : null

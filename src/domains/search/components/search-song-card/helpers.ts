@@ -1,30 +1,9 @@
 /**
- * Pure helpers shared by the music list row and grid tile.
+ * Waveform helpers of the music list row.
  *
  * @module domains/search/components/search-song-card/helpers
  */
-import { THEME_STORES } from '@anime/components/anime-themes/constants'
-import type { QuickSearchStream } from '@shared/components/quick-search/types'
-import type { TablerIcon } from '@tabler/icons-react'
 import { WAVEFORM_LEVELS } from './constants'
-
-/** One store link a song card renders. */
-export interface SongStore {
-  icon: TablerIcon
-  name: string
-  url: string
-}
-
-/**
- * The song's stream links that have a store glyph, in the order given.
- */
-export const getSongStores = (
-  streams: readonly QuickSearchStream[] | undefined
-): SongStore[] =>
-  (streams ?? []).flatMap(({ provider, url }) => {
-    const store = THEME_STORES[provider]
-    return store ? [{ icon: store.icon, name: store.name, url }] : []
-  })
 
 const hashSeed = (seed: string): number => {
   let hash = 2166136261

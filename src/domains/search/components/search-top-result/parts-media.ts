@@ -3,24 +3,25 @@
  *
  * @module domains/search/components/search-top-result/parts-media
  */
-import { type PartsOf, works, searchHref, scoreMetric } from './parts-helpers'
+import { mapWorks, buildSearchHref, getScoreMetric } from './parts-helpers'
+import type { PartsOf } from './types'
 
 /** Top result parts of anime, manga, music. */
 export const PARTS_MEDIA: Pick<PartsOf, 'anime' | 'manga' | 'music'> = {
   anime: (row, preview) => ({
     synopsis: preview?.synopsis ?? undefined,
     tags: preview?.genres,
-    metric: scoreMetric(row),
+    metric: getScoreMetric(row),
     actions: [
-      { label: 'Characters', href: searchHref('characters', row.title) },
+      { label: 'Characters', href: buildSearchHref('characters', row.title) },
     ],
   }),
   manga: (row, preview) => ({
     synopsis: preview?.synopsis ?? undefined,
     tags: preview?.genres,
-    metric: scoreMetric(row),
+    metric: getScoreMetric(row),
     context: preview?.adaptation
-      ? { label: 'Adapted as', items: works([preview.adaptation], '/anime') }
+      ? { label: 'Adapted as', items: mapWorks([preview.adaptation], '/anime') }
       : undefined,
     actions: preview?.adaptation
       ? [{ label: 'Watch anime', href: `/anime/${preview.adaptation.malId}` }]
