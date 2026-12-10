@@ -280,3 +280,54 @@ describe('mergeRowHeaders (jsonb over defaults)', () => {
     ).toEqual({ Referer: 'https://ultracloud.cc/', Origin: 'https://strm.cx/' })
   })
 })
+
+describe('Spanish stream sources (scraper embed hosts)', () => {
+  const MP4UPLOAD = { Referer: 'https://www.mp4upload.com/' }
+  const YOURUPLOAD = { Referer: 'https://www.yourupload.com/' }
+  const UQLOAD = { Referer: 'https://uqload.com/' }
+
+  it('tunes the rotating MP4Upload nodes (a3/a4/a6.mp4upload.com:183)', () => {
+    for (const host of [
+      'a3.mp4upload.com',
+      'a4.mp4upload.com:183',
+      'a6.mp4upload.com',
+    ]) {
+      expect(getUpstreamHeaders(host)).toEqual(MP4UPLOAD)
+    }
+  })
+
+  it('tunes the YourUpload CDN, the vidcache.net apex and its sNNN redirect nodes', () => {
+    for (const host of [
+      'vidcache.net:8161',
+      's171.vidcache.net:8166',
+      's211.vidcache.net',
+    ]) {
+      expect(getUpstreamHeaders(host)).toEqual(YOURUPLOAD)
+    }
+  })
+
+  it('tunes the Uqload HLS nodes (strm1.uqload.vc)', () => {
+    expect(getUpstreamHeaders('strm1.uqload.vc')).toEqual(UQLOAD)
+  })
+
+  it('does not tune lookalikes or bare roots of the Spanish CDN domains', () => {
+    for (const host of [
+      'evilmp4upload.com',
+      'mp4upload.com',
+      'a3.mp4upload.com.evil.test',
+      'evilvidcache.net',
+      'vidcache.net.evil.test',
+      'eviluqload.vc',
+      'uqload.vc',
+    ]) {
+      expect(getUpstreamHeaders(host)).toBeUndefined()
+    }
+  })
+
+  it('keeps allowing the hosts and lets the row headers override the defaults', () => {
+    expect(assertUpstreamHostAllowed('a3.mp4upload.com:183')).toEqual(MP4UPLOAD)
+    expect(
+      mergeRowHeaders(MP4UPLOAD, { Referer: 'https://a1.mp4upload.com' })
+    ).toEqual({ Referer: 'https://a1.mp4upload.com' })
+  })
+})
