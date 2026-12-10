@@ -26,6 +26,9 @@ changes 0 rows. E2E fixture rows (ids `999000000..999999999`) are never touched.
 6. `06-kitsu-mapping.sql` — repairs the wrong Kitsu / TVDB ids and drops the
    episodes they brought in (see below). Needs the scraper loader first.
 
+7. `07-integrity-fixes.sql` — deterministic date/year/episode fixes (see below).
+   Runs after 06 and after the episode refill (scraper S6).
+
 Later scripts are added in numeric order; run them in that order.
 
 ## Run
@@ -44,6 +47,8 @@ $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/04-music.sql 2>&1 | tee run-
 $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/05-manual.sql 2>&1 | tee run-05.log
 # 06 needs ingest.anime_mapping_reference (scraper: bun run mapping:load-reference)
 $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/06-kitsu-mapping.sql 2>&1 | tee run-06.log
+# 07 runs after the episode refill (scraper: ani.zip + episodes:fill-from-mal)
+$RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/07-integrity-fixes.sql 2>&1 | tee run-07.log
 $RUN -At -F, -f - < scripts/db/audit/audit.sql > audit-after.csv
 diff audit-before.csv audit-after.csv
 ```
@@ -59,6 +64,7 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/03-taxonomy.sql 
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/04-music.sql 2>&1 | tee run-04.log
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/05-manual.sql 2>&1 | tee run-05.log
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/06-kitsu-mapping.sql 2>&1 | tee run-06.log
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/07-integrity-fixes.sql 2>&1 | tee run-07.log
 psql "$DATABASE_URL" -At -F, -f scripts/db/audit/audit.sql > audit-prod-after.csv
 diff audit-prod-before.csv audit-prod-after.csv
 ```
@@ -193,3 +199,22 @@ empty. It creates `ingest.kitsu_repair_changed` (the change log) if missing.
 Expected audit diff: shared unrelated `kitsu_id` groups -> ~0, `episode.number
 > anime.episodes` and unrelated pairs sharing episode titles drop; remaining
 shared `tvdb_id` only within a franchise.
+
+## 07-integrity-fixes.sql
+
+Deterministic fixes (spec S8). Run it after 06 **and after the episode
+refill**, because it deletes episodes beyond `anime.episodes`.
+
+- **(a) dates**: `aired_to < aired_from` by at most 31 days (month-precision
+  data) -> `aired_to = aired_from`. Larger gaps are only reported.
+- **(b) year**: `year` differing from the year of `aired_from` (UTC) by more
+  than 1 -> `year` is set from `aired_from`.
+- **(c) excess episodes**: `episode.number > anime.episodes` on anime with
+  status `Finished Airing` and `episodes > 0` (movies with `episodes = 1`
+  included) are deleted; `episode_media` cascades. Rows referenced by
+  `watch_progress`, `episode_source` or `episode_subtitle` are skipped and
+  counted (`SKIPPED (referenced)`), never deleted.
+- **Report only**: remaining `aired_to < aired_from` gaps > 31 days, movies
+  still holding more than one episode, excess episodes left by the skip rule.
+
+Prints `NOTICE` counts per step; a second run changes 0 rows.

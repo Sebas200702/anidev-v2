@@ -12,16 +12,22 @@ Objective: replace the unverified Kitsu / TVDB ids (first title-search hit) with
 - **S6 — Refill (scraper, after S5 ran locally).** Re-arm the Kitsu episode tasks for anime with a new non-null `kitsu_id` (existing `rearmEpisodeTasks`), then ani.zip by MAL id (`bun run enrich:episodes:anizip -- --mal-id … --create-missing`) for the changed anime, then `episodes:fill-from-mal` placeholders up to `anime.episodes` for what is still missing. Use the existing scripts; no new scraping logic.
 - **S7 — Proof.** Before/after counts of the S1 audit symptoms (shared kitsu groups, shared tvdb groups, `number > episodes`, movies with >1 episode, unrelated pairs sharing ≥3 titles), `audit.sql` and 01–05 still idempotent, `docs`/`scripts/db/reconcile/README.md` updated with 06 and its prerequisite (run the scraper loader first). Expected: shared unrelated kitsu groups → ~0; remaining shared tvdb only within a franchise.
 
+- **S8 — Deterministic DB fixes (audit step 2).** User: "Aplica todas las correcciones a la base de prueba y luego me das las estadisticas actualizadas". `scripts/db/reconcile/07-integrity-fixes.sql`, same style as 01–06 (one transaction, NOTICE counts, idempotent): (a) `aired_to < aired_from` by ≤ 31 days → `aired_to = aired_from` (month precision); larger gaps only reported; (b) `year` differing from `extract(year from aired_from)` by more than 1 → set from `aired_from`; (c) episodes with `number > anime.episodes` on anime whose status is finished and `episodes` is known (> 0) → delete the excess rows (covers movies with `episodes = 1`), skipping rows referenced by `watch_progress`, `episode_source` or `episode_subtitle` (reported). Runs after the S6 refill.
+
 ## Tasks
 
 - **T1** [S2, S3] Scraper: reference loader + mapping verification + tests — delegated (writer, scraper worktree) — pending
 - **T2** [S4, S5, S7-docs] App: `06-kitsu-mapping.sql` + README, tested on a DB copy — delegated (writer, parallel with T1; table contracts fixed in S2/S4) — pending
 - **T3** [S2] Load the reference locally (run T1 loader) — delegated (worker) — pending
 - **T4** [S4, S5, S7] Run 06 on a copy, review counts, then on local `anidev`; second run = 0 — delegated (worker) + parent review — pending
-- **T5** [S6, S7] Refill episodes, then before/after audit — delegated (worker) — pending
+- **T5** [S6, S7] Refill episodes, then before/after audit — delegated (worker) — pending (first on the copy `anidev_kitsu_t4`)
+- **T6** [S8] `07-integrity-fixes.sql` + README, tested on a copy — delegated (writer) — pending
+- **T7** [S7, S8] On `anidev_kitsu_t4`: refill (T5) → 07 → full stats; then user decides on `anidev` — delegated (worker) — pending
 
 ## Log
 
 - **L1** (2026-12-10, user): "me precupa lo de las inconistencias de datos malos mapeos , personajes en animes incorrecto y demas enfocate en eso" → "si arranca con el paso 1".
 - **L2** (2026-12-10, map): scraper `fixKitsuDuplicates.ts` / `fixTvdbDuplicates.ts` fetch titles live, no dry-run / transaction / tests, not replayable on production → not used. `mappingRepair.ts` (`decideMapping`) is the better rule (MAL-keyed crossmap) but needs missing `.cache/*.json`. Mapping code still takes the first `filter[text]` hit (`mapWithRetry.ts:11-13`, `animeMapping.ts:63-82`) → S3. `episode` has no provenance column; deletes cascade to `episode_media`, `episode_source`, `episode_subtitle`, `watch_progress` (0 rows locally). No Kitsu title stored → winners need an external MAL-keyed reference (S2). AniList ids verified live as reliable (anime ~1 %, characters ≤2 %).
+- **L4** (2026-12-10, progress): T1 `952a12c` (scraper), T2 `af164f0` (native review approved). T3 reference loaded locally: 30,665 rows, kitsu 21,651, tvdb 2,091, anilist 18,858. T4 on copy `anidev_kitsu_t4`: shared kitsu 4,402→3 groups, shared tvdb 694→398, over-limit episodes 18,491→15,159, movies >1 ep 133→101, unrelated title pairs 42→11, episodes 458,906→308,673 (150,233 deleted from 7,250 anime), watch_progress 0; second run 0 changes.
+- **L5** (2026-12-10, user): "Aplica todas las correcciones a la base de prueba y luego me das las estadisticas actualizadas" → S8, T6, T7; `anidev` untouched until the user decides.
 - **L3** (2026-12-10): a coverage backfill drain is running from `~/Projects/anime-scraper-v2-backfill` (malPeople / malCharacterPage); do not edit that worktree. Local backup dump: `anidev-backfill-20261210` (handoff zip).
