@@ -65,6 +65,13 @@ JOIN episode e ON e.anime_id = a.mal_id
 WHERE a.mal_id NOT BETWEEN 999000000 AND 999999999
   AND (a.episodes = 1 OR c.n = 1)
   AND nullif(trim(a.title), '') IS NOT NULL
+  -- a generic anime title (e.g. "#1") would be re-normalised by 08 (a): skip.
+  AND NOT (lower(btrim(a.title)) ~ '^(complete movie|untitled|tba|ova|oad)$'
+    OR btrim(a.title) ~ '^#\s*\d+$'
+    OR lower(btrim(a.title)) ~ '^act\s*\d+$'
+    OR lower(btrim(a.title)) ~ '^(special|chapter|part|volume)\s*\d+$'
+    OR btrim(a.title) ~* '^"\s*episode\s*\d+\s*"$'
+    OR lower(btrim(a.title)) ~ '^di [a-z]+ ji$')
   AND (lower(trim(e.title)) ~ '^episode\s*#?\d+$'
     OR lower(trim(e.title)) = 'complete movie')
   AND e.title IS DISTINCT FROM a.title;
