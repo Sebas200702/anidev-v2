@@ -11,6 +11,7 @@
 import { mediaServiceConfig } from '@media/config'
 import {
   MUSIC_COVER_MEDIA_TYPE,
+  PRODUCER_LOGO_MEDIA_TYPE,
   MUSIC_MEDIA_TYPES,
   STREAMED_ENTITY_IMAGE_TYPES,
 } from '@media/constants'
@@ -74,6 +75,7 @@ export const isValidMediaType = (
     return MUSIC_MEDIA_TYPES.has(type) || type === MUSIC_COVER_MEDIA_TYPE
   }
   if (entity === 'episode') return true
+  if (entity === 'studio') return type === PRODUCER_LOGO_MEDIA_TYPE
   return isSupportedMediaType(type)
 }
 
