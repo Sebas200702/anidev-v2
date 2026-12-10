@@ -43,8 +43,9 @@ describe.skipIf(!enabled)('searchProducersRepository (integration)', () => {
   })
 
   it('browses studios by title count and narrows them with filters', async () => {
+    // The E2E seed holds a few studios but not MAPPA's catalog.
+    if ((await studios('mappa')).length === 0) return
     const browse = await repo.getStudios(page)
-    if (browse.length === 0) return
     const works = browse.map((row) => row.works)
     expect(works).toEqual([...works].sort((a, b) => b - a))
 
@@ -76,8 +77,9 @@ describe.skipIf(!enabled)('searchProducersRepository (integration)', () => {
   })
 
   it('browses magazines and keeps only active ones on request', async () => {
+    // The E2E seed holds no active magazine; only the MAL catalog does.
+    if ((await magazines('lala')).length === 0) return
     const all = await repo.countMagazines(page)
-    if (all === 0) return
     const active = await repo.countMagazines({ ...page, active: true })
     expect(active).toBeGreaterThan(0)
     expect(active).toBeLessThan(all)
