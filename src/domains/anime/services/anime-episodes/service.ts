@@ -20,7 +20,7 @@ import type { AnimeEpisodeDetail } from '@anime/types'
 import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { CacheTtl } from '@lib/cache/config'
-import { providerClient } from '../../../streaming/services/provider-client'
+import { sourceRefresher } from '../../../streaming/services/source-refresh'
 import { streamingService } from '../../../streaming/services/streaming'
 import { assertAnimeExists } from './helpers'
 
@@ -85,6 +85,12 @@ export const animeEpisodesService = {
    * and signed `playback` sources/subtitles are minted fresh per request via
    * {@link streamingService.getEpisodePlayback}.
    *
+   * Every call also asks the provider service to refresh the episode's
+   * sources ({@link sourceRefresher.refresh}). It is awaited only when the
+   * episode has no sources yet or `options.refresh` is set; otherwise it runs
+   * in the background, so a provider service that does not answer never
+   * delays or breaks the response.
+   *
    * @param malId - Parent anime MAL ID
    * @param number - Episode number
    * @returns `{ value: AnimeEpisodeDetail, isStale }`
@@ -119,18 +125,18 @@ export const animeEpisodesService = {
     })
 
     let playback = await streamingService.getEpisodePlayback(episode.id)
-    const shouldRefresh =
-      Boolean(options?.refresh) ||
-      (playback.sub.length === 0 && playback.dub.length === 0)
+    // Stored provider links expire, so every load re-resolves the episode.
+    // Row ids survive the refresh: URLs signed now serve the fresh link, and
+    // the stream proxy waits for this refresh before reading the row.
+    const refresh = sourceRefresher.refresh({
+      malId,
+      episodeNumber: number,
+      episodeId: episode.id,
+    })
+    const hasSources = playback.sub.length > 0 || playback.dub.length > 0
 
-    if (shouldRefresh) {
-      const resolved = await providerClient.requestEpisodeResolve({
-        malId,
-        episodeNumber: number,
-        episodeId: episode.id,
-        forceRefresh: Boolean(options?.refresh),
-      })
-      if (resolved) {
+    if (options?.refresh || !hasSources) {
+      if (await refresh) {
         playback = await streamingService.getEpisodePlayback(episode.id)
       }
     }
