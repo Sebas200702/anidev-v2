@@ -4,7 +4,7 @@
  * @module domains/user/__tests__/repositories/profile-gallery-repository
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ADULT_RATINGS } from '@anime/constants'
+import { renderWhere } from '@shared/__tests__/helpers/drizzle-capture'
 import { InfraError } from '@shared/errors/app-error'
 import {
   chainRecording,
@@ -56,19 +56,27 @@ describe('profileGalleryRepository.hasSafeAnimeBanner', () => {
 
     await profileGalleryRepository.hasSafeAnimeBanner(5114)
 
-    expect(calls.where?.[0]).toEqual({
-      and: [
-        { eq: ['mal_id', 5114] },
-        { eq: ['media_type', PROFILE_BANNER_MEDIA_TYPE] },
-        {
-          or: [
-            { isNull: 'rating' },
-            { notInArray: ['rating', [...ADULT_RATINGS]] },
-          ],
-        },
-      ],
-    })
+    const { and: conditions } = (calls.where ?? [])[0] as { and: unknown[] }
+    expect(conditions.slice(0, 2)).toEqual([
+      { eq: ['mal_id', 5114] },
+      { eq: ['media_type', PROFILE_BANNER_MEDIA_TYPE] },
+    ])
+    const { sql, params } = renderWhere(conditions[2] as never)
+    expect(sql).toContain('IS NULL')
+    expect(params).toContain('Rx - Hentai')
     expect(calls.limit?.[0]).toBe(1)
+  })
+
+  it('also excludes adult genres through the shared floor', async () => {
+    const { chain, calls } = chainRecording([])
+    select.mockReturnValue(chain)
+
+    await profileGalleryRepository.hasSafeAnimeBanner(5114)
+
+    const { and: conditions } = (calls.where ?? [])[0] as { and: unknown[] }
+    const { sql, params } = renderWhere(conditions[2] as never)
+    expect(sql).toContain('anime_genre')
+    expect(params).toEqual(expect.arrayContaining(['Hentai', 'Erotica']))
   })
 
   it('wraps database failures in an InfraError', async () => {

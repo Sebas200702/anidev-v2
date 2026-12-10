@@ -90,6 +90,16 @@ preference or the adult-ratings configuration cannot be read, the system MUST us
 `safe` and MUST NOT select `full`. The parental variant MUST be a coarse
 cache-key dimension (`safe` / `full`) and MUST NOT be keyed by user id.
 
+The `safe` floor MUST hide an anime when ANY of these holds: its rating is
+`Rx - Hentai` (`ADULT_RATINGS`); it has the genre `Hentai` (`ADULT_GENRES`),
+whatever its rating; or its rating is NULL and it has the genre `Erotica`
+(`ADULT_GENRES_WHEN_UNRATED`). A rated title with genre `Erotica` (for example
+`R+`) stays visible. The rule lives in one SQL helper
+(`safeAnimeFloor`, `src/domains/anime/repositories/parental-floor`) reused by
+every enforcement point: anime list/search, title match, related works,
+carousel, anime detail lookup, music, and character/person/producer credits.
+The `full` variant is unchanged.
+
 > Note: no parental opt-in field exists on `profile` yet, so this change ships
 > `safe`-only (fail-closed); enabling `full` requires a prerequisite migration.
 
@@ -97,6 +107,11 @@ cache-key dimension (`safe` / `full`) and MUST NOT be keyed by user id.
 
 - **WHEN** an anonymous client searches the catalog
 - **THEN** adult-rated anime are excluded from results
+
+#### Scenario: Genre-flagged anime is hidden in safe
+
+- **WHEN** an anonymous client lists anime and one has genre `Hentai` with a non-`Rx` rating, or a NULL rating and genre `Erotica`
+- **THEN** that anime is excluded from the `safe` result and included in `full`
 
 #### Scenario: Opted-in authenticated user sees full catalog
 

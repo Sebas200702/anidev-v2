@@ -22,4 +22,10 @@ describe('safeCharacterSql', () => {
     expect(sql).toContain('a.rating IS NULL')
     expect(params).toContain('Rx - Hentai')
   })
+
+  it('also hides anime carrying an adult genre', () => {
+    const { sql, params } = renderWhere(safeCharacterSql())
+    expect(sql).toContain('anime_genre')
+    expect(params).toEqual(expect.arrayContaining(['Hentai', 'Erotica']))
+  })
 })

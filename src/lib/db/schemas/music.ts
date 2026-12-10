@@ -16,6 +16,7 @@
  */
 import { sql } from 'drizzle-orm'
 import {
+  check,
   date,
   index,
   integer,
@@ -31,7 +32,7 @@ import {
  * **Key columns:**
  * - `id` — Primary key; stable music catalog id from import source.
  * - `title` — Track title (nullable for incomplete imports).
- * - `type` — Track category (OP, ED, Insert, etc.); required.
+ * - `type` — Track category, `OP` or `ED` (CHECK-enforced); required.
  */
 export const music = pgTable(
   'music',
@@ -51,6 +52,7 @@ export const music = pgTable(
     source: text('source'),
   },
   (t) => [
+    check('music_type_check', sql`${t.type} IN ('OP', 'ED')`),
     // Backs the music title search, which matches the title lower-cased and
     // without spaces (`musicTitleMatchSql`): the expression must stay equal.
     index('music_title_search_trgm_idx').using(

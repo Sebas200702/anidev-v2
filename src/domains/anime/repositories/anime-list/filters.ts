@@ -14,18 +14,8 @@ import {
 } from '@db/schemas/anime-taxonomy'
 import { animeDemographic } from '@db/schemas/anime-taxonomy-relations'
 import { animeProducer } from '@db/schemas/anime-entity-relations'
-import { ADULT_RATINGS } from '@anime/constants'
-import {
-  eq,
-  gte,
-  inArray,
-  isNull,
-  lte,
-  notInArray,
-  or,
-  sql,
-  type SQL,
-} from 'drizzle-orm'
+import { safeAnimeFloor } from '@anime/repositories/parental-floor'
+import { eq, gte, inArray, lte, sql, type SQL } from 'drizzle-orm'
 import type { AnimeListFilterParams } from './filters.types'
 
 export type { AnimeListFilterParams } from './filters.types'
@@ -66,16 +56,10 @@ export const buildAnimeListFilters = ({
 }: AnimeListFilterParams): SQL[] => {
   const filters: SQL[] = []
 
-  // Parental floor: exclude adult ratings unless explicitly `full`. Fail-closed —
-  // an unset variant is treated as `safe`. Unknown (null) ratings are kept.
+  // Parental floor: exclude adult ratings/genres unless explicitly `full`.
+  // Fail-closed — an unset variant is treated as `safe`.
   if (parentalVariant !== 'full') {
-    const notAdult = or(
-      isNull(anime.rating),
-      notInArray(anime.rating, [...ADULT_RATINGS])
-    )
-    if (notAdult) {
-      filters.push(notAdult)
-    }
+    filters.push(safeAnimeFloor(anime.malId, anime.rating))
   }
 
   if (year) {

@@ -42,7 +42,7 @@ describe.skipIf(!enabled)('manga cast and coverage (integration)', () => {
 
     await run(
       `INSERT INTO manga (mal_id, type, title, status, year, synopsis)
-       VALUES ($1,'manga','Cast Probe Manga','Finished',2020,'A probe synopsis.')
+       VALUES ($1,'manga','Cast Probe Manga','finished',2020,'A probe synopsis.')
        ON CONFLICT (mal_id) DO UPDATE SET synopsis = EXCLUDED.synopsis`,
       [MANGA_ID]
     )

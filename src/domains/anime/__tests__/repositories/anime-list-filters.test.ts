@@ -101,6 +101,31 @@ describe('buildAnimeListFilters — parental floor', () => {
     expect(sql.toLowerCase()).toContain('is null')
   })
 
+  it('safe variant also excludes adult genres via the shared floor', () => {
+    const conditions = buildAnimeListFilters({ parentalVariant: 'safe' })
+    const { sql, params } = db
+      .select()
+      .from(anime)
+      .where(and(...conditions))
+      .toSQL()
+
+    expect(sql.toLowerCase()).toContain('not exists')
+    expect(sql).toContain('anime_genre')
+    expect(params).toEqual(
+      expect.arrayContaining(['Rx - Hentai', 'Hentai', 'Erotica'])
+    )
+  })
+
+  it('full variant emits no genre predicate', () => {
+    const conditions = buildAnimeListFilters({ parentalVariant: 'full' })
+    const { sql } = db
+      .select()
+      .from(anime)
+      .where(and(...conditions))
+      .toSQL()
+    expect(sql).not.toContain('anime_genre')
+  })
+
   it('applies the safe floor when the variant is unset (fail-closed)', () => {
     expect(buildAnimeListFilters({})).toHaveLength(1)
   })

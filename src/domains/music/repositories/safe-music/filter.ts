@@ -7,26 +7,16 @@ import { db } from '@db/client'
 import { anime } from '@db/schemas/anime'
 import { animeMusic } from '@db/schemas/anime-entity-relations'
 import { music } from '@db/schemas/music'
-import { ADULT_RATINGS } from '@anime/constants'
-import {
-  and,
-  eq,
-  exists,
-  inArray,
-  isNull,
-  notExists,
-  notInArray,
-  or,
-  type SQL,
-} from 'drizzle-orm'
+import { safeAnimeFloor } from '@anime/repositories/parental-floor'
+import { and, eq, exists, not, notExists, or, type SQL } from 'drizzle-orm'
 
-/** Anime linked to the theme whose rating satisfies `rating`. */
-const linkedAnime = (rating: SQL) =>
+/** Anime linked to the theme that satisfies `condition`. */
+const linkedAnime = (condition: SQL) =>
   db
     .select({ one: animeMusic.musicId })
     .from(animeMusic)
     .innerJoin(anime, eq(anime.malId, animeMusic.animeId))
-    .where(and(eq(animeMusic.musicId, music.id), rating))
+    .where(and(eq(animeMusic.musicId, music.id), condition))
 
 /**
  * Keeps a theme unless **every** anime it belongs to is adult.
@@ -37,13 +27,6 @@ const linkedAnime = (rating: SQL) =>
  */
 export const safeMusicFilter = (): SQL =>
   or(
-    notExists(linkedAnime(inArray(anime.rating, [...ADULT_RATINGS]))),
-    exists(
-      linkedAnime(
-        or(
-          isNull(anime.rating),
-          notInArray(anime.rating, [...ADULT_RATINGS])
-        ) as SQL
-      )
-    )
+    notExists(linkedAnime(not(safeAnimeFloor(anime.malId, anime.rating)))),
+    exists(linkedAnime(safeAnimeFloor(anime.malId, anime.rating)))
   ) as SQL

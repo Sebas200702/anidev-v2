@@ -56,11 +56,8 @@ describe('animeRelatedService.getRelatedCards', () => {
     })
   })
 
-  it('drops adult-rated titles and ids missing from the catalog', async () => {
-    getManyAnimeByMalIds.mockResolvedValue([
-      row(5, 'Tengoku no Tobira'),
-      row(9, 'Adult title', 'Rx - Hentai'),
-    ])
+  it('skips ids the catalog does not hold (the repository applies the floor)', async () => {
+    getManyAnimeByMalIds.mockResolvedValue([row(5, 'Tengoku no Tobira')])
 
     const cards = await animeRelatedService.getRelatedCards([5, 9, 404])
 

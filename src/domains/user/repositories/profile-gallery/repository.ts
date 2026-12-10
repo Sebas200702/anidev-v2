@@ -6,15 +6,12 @@
 import { db } from '@db/client'
 import { anime } from '@db/schemas/anime'
 import { animeMedia } from '@db/schemas/anime-media'
-import { ADULT_RATINGS } from '@anime/constants'
+import { safeAnimeFloor } from '@anime/repositories/parental-floor'
 import { PROFILE_BANNER_MEDIA_TYPE } from '@user/constants'
 import { dbError } from '@shared/errors/db-errors'
-import { and, eq, isNull, notInArray, or } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 
-const safeAnime = or(
-  isNull(anime.rating),
-  notInArray(anime.rating, [...ADULT_RATINGS])
-)
+const safeAnime = safeAnimeFloor(anime.malId, anime.rating)
 
 /** Repository of the catalog lookups used to validate gallery picks. */
 export const profileGalleryRepository = {

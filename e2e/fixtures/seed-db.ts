@@ -93,8 +93,9 @@ export async function seedE2eDatabase(): Promise<void> {
 
     await pool.query(
       `INSERT INTO manga (mal_id, type, title, status, year, score, synopsis)
-       VALUES ($1, 'manga', $2, 'Finished', 2001, 8.5, 'Seeded printed work.')
-       ON CONFLICT (mal_id) DO UPDATE SET title = EXCLUDED.title`,
+       VALUES ($1, 'manga', $2, 'finished', 2001, 8.5, 'Seeded printed work.')
+       ON CONFLICT (mal_id) DO UPDATE SET
+         title = EXCLUDED.title, status = EXCLUDED.status`,
       [SEED_MANGA_MAL_ID, SEED_MANGA_TITLE]
     )
     await pool.query(

@@ -14,6 +14,15 @@ import { INT32_MAX } from '@shared/schemas/constants'
  */
 export const ADULT_RATINGS = ['Rx - Hentai'] as const
 
+/** Genres that make an anime adult for `safe`, whatever its rating. */
+export const ADULT_GENRES = ['Hentai'] as const
+
+/**
+ * Genres that make an anime adult for `safe` only while its rating is unknown
+ * (NULL); a rated title with these genres (e.g. `R+`) stays visible.
+ */
+export const ADULT_GENRES_WHEN_UNRATED = ['Erotica'] as const
+
 /**
  * Select-list alias for the relevance ranking column. `SELECT DISTINCT` requires
  * ORDER BY expressions to be in the select list, so the repository selects the
