@@ -23,6 +23,9 @@ changes 0 rows. E2E fixture rows (ids `999000000..999999999`) are never touched.
 
 5. `05-manual.sql` — the manual cases the maintainer decided (see below).
 
+6. `06-kitsu-mapping.sql` — repairs the wrong Kitsu / TVDB ids and drops the
+   episodes they brought in (see below). Needs the scraper loader first.
+
 Later scripts are added in numeric order; run them in that order.
 
 ## Run
@@ -39,6 +42,8 @@ $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/02-entities.sql 2>&1 | tee r
 $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/03-taxonomy.sql 2>&1 | tee run-03.log
 $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/04-music.sql 2>&1 | tee run-04.log
 $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/05-manual.sql 2>&1 | tee run-05.log
+# 06 needs ingest.anime_mapping_reference (scraper: bun run mapping:load-reference)
+$RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/06-kitsu-mapping.sql 2>&1 | tee run-06.log
 $RUN -At -F, -f - < scripts/db/audit/audit.sql > audit-after.csv
 diff audit-before.csv audit-after.csv
 ```
@@ -53,6 +58,7 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/02-entities.sql 
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/03-taxonomy.sql 2>&1 | tee run-03.log
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/04-music.sql 2>&1 | tee run-04.log
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/05-manual.sql 2>&1 | tee run-05.log
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/06-kitsu-mapping.sql 2>&1 | tee run-06.log
 psql "$DATABASE_URL" -At -F, -f scripts/db/audit/audit.sql > audit-prod-after.csv
 diff audit-prod-before.csv audit-prod-after.csv
 ```
@@ -149,3 +155,41 @@ rule step; a second run changes 0 rows.
    date: `(a, b, 'Sequel')` means b is later than a (`aired_from` /
    `published_from`); the contradicting row is deleted. NULL or equal dates
    leave the pair untouched.
+
+## 06-kitsu-mapping.sql
+
+The scraper used to store the first title-search hit as `kitsu_id` / `tvdb_id`,
+so unrelated anime share ids and carry each other's episodes. This script
+re-keys the ids from the MAL-keyed staging table
+`ingest.anime_mapping_reference` and drops the episodes the wrong ids brought.
+
+**Prerequisite:** run the scraper loader first
+(`bun run mapping:load-reference` in the scraper repo, against the same
+database). The script aborts with a clear error when the table is missing or
+empty. It creates `ingest.kitsu_repair_changed` (the change log) if missing.
+
+- **kitsu_id**: anime in the reference take the reference value (may be NULL).
+  Anime absent from it keep their id only when no other anime holds the same
+  effective id (reference value for referenced anime, current value for absent
+  ones); otherwise it becomes NULL.
+- **tvdb_id**: the reference value when present; else kept only when the
+  row's `kitsu_id` did not change, else NULL. A `tvdb_id` is never nulled just
+  for being shared (seasons of one franchise share it).
+- **Episodes**: anime whose `kitsu_id` changed away from a non-NULL value lose
+  all `episode` rows (cascades to `episode_media`, `episode_source`,
+  `episode_subtitle`, `watch_progress`); `anime_media` rows with
+  `source = 'tvdb'` go when the `tvdb_id` changed away from a non-NULL value.
+  Only the rows changed in the current run are used, so re-running (or running
+  after the refill) never deletes again. Refill with the scraper (S6).
+- **Watch progress guard**: if any `watch_progress` row would cascade away the
+  script aborts. Accept the loss explicitly with a session setting, e.g.
+  `PGOPTIONS='-c anidev.allow_progress_loss=on' psql ...` (or
+  `docker exec -e PGOPTIONS=... -i ... psql`). Production: leave it unset first
+  and read the count.
+- Prints `NOTICE` counts for ids changed / nulled / replaced and per-table
+  delete counts; a second run reports 0 changes. Every changed anime id is
+  logged in `ingest.kitsu_repair_changed` (first `old_*` values are kept).
+
+Expected audit diff: shared unrelated `kitsu_id` groups -> ~0, `episode.number
+> anime.episodes` and unrelated pairs sharing episode titles drop; remaining
+shared `tvdb_id` only within a franchise.
