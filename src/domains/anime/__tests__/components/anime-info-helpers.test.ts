@@ -46,7 +46,7 @@ describe('buildInfoRows', () => {
       {
         label: 'Studio',
         value: 'Sunrise',
-        links: [{ name: 'Sunrise', href: '/search?producer=14' }],
+        links: [{ name: 'Sunrise', href: '/search/anime/producer-14' }],
       },
       { label: 'Source', value: 'Original' },
       { label: 'Rating', value: 'R - 17+ (violence & profanity)' },
@@ -78,30 +78,30 @@ describe('buildInfoRows', () => {
 describe('getStudioLinks', () => {
   it('keeps only studios and links them to the producer search', () => {
     expect(getStudioLinks(animeFullFixture.producers)).toEqual([
-      { name: 'Sunrise', href: '/search?producer=14' },
+      { name: 'Sunrise', href: '/search/anime/producer-14' },
     ])
   })
 })
 
 describe('getGenreLinks', () => {
-  it('drops themes that repeat a genre and keeps the genre link', () => {
+  it('drops themes that repeat a genre', () => {
     const space = { malId: 29, name: 'Space' }
     const adultCast = { malId: 50, name: 'Adult Cast' }
     expect(
       getGenreLinks({ genres: [space, adultCast], themes: [adultCast, space] })
     ).toEqual([
-      { name: 'Space', href: '/search?genre=Space' },
-      { name: 'Adult Cast', href: '/search?genre=Adult%20Cast' },
+      { name: 'Space', href: '/search/anime/genre-space' },
+      { name: 'Adult Cast', href: '/search/anime/genre-adult-cast' },
     ])
   })
 
-  it('links genres by name and leaves themes as plain chips', () => {
+  it('merges genres and themes into search links', () => {
     expect(getGenreLinks(animeFullFixture)).toEqual([
-      { name: 'Action', href: '/search?genre=Action' },
-      { name: 'Award Winning', href: '/search?genre=Award%20Winning' },
-      { name: 'Sci-Fi', href: '/search?genre=Sci-Fi' },
-      { name: 'Adult Cast' },
-      { name: 'Space' },
+      { name: 'Action', href: '/search/anime/genre-action' },
+      { name: 'Award Winning', href: '/search/anime/genre-award-winning' },
+      { name: 'Sci-Fi', href: '/search/anime/genre-sci-fi' },
+      { name: 'Adult Cast', href: '/search/anime/genre-adult-cast' },
+      { name: 'Space', href: '/search/anime/genre-space' },
     ])
   })
 })

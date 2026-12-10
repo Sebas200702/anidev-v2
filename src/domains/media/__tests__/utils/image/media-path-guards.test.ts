@@ -32,8 +32,8 @@ vi.mock('@media/config', () => ({
   },
 }))
 
+import { RAW_ENTITIES } from '@media/constants'
 import {
-  RAW_ENTITIES,
   isSupportedEntity,
   isSupportedMediaSize,
   isSupportedMediaType,
@@ -116,6 +116,12 @@ describe('isValidMediaType', () => {
   it('accepts any non-empty type for the episode entity', () => {
     expect(isValidMediaType('thumbnail', 'episode')).toBe(true)
     expect(isValidMediaType('video', 'episode')).toBe(true)
+  })
+
+  it('accepts only the logo for the studio entity', () => {
+    expect(isValidMediaType('logo', 'studio')).toBe(true)
+    expect(isValidMediaType('poster', 'studio')).toBe(false)
+    expect(isValidMediaType('logo', 'anime')).toBe(false)
   })
 
   it('accepts only audio, video and cover for the music entity', () => {

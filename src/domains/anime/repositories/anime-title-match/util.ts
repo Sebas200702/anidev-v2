@@ -13,30 +13,45 @@ import { sql, type SQL } from 'drizzle-orm'
  * titles of `anime`, plus its synonyms.
  *
  * @remarks
- * The GIN `pg_trgm` indexes on these columns (and on
- * `anime_title_synonym.title`) back `ILIKE '%q%'`, so it is not a sequential
- * scan. The condition references the `anime` table: use it where that table
- * is in scope.
+ * Built as `mal_id IN (… UNION …)` so each branch is served by its own GIN
+ * `pg_trgm` index (`BitmapOr` over the title columns, the synonym index);
+ * an `OR EXISTS` across both forced a sequential scan of every anime. The
+ * condition references the `anime` table: use it where that table is in
+ * scope.
  *
  * @param query - Search term (trimmed here)
  */
 export const animeTitleMatch = (query: string): SQL => {
   const pattern = containsLike(query.trim())
 
-  return sql`(
-    ${anime.title} ILIKE ${pattern}
-    OR ${anime.titleEnglish} ILIKE ${pattern}
-    OR ${anime.titleJapanese} ILIKE ${pattern}
-    OR EXISTS (
-      SELECT 1 FROM ${animeTitleSynonym}
-      WHERE ${animeTitleSynonym.animeId} = ${anime.malId}
-      AND ${animeTitleSynonym.title} ILIKE ${pattern}
-    )
+  return sql`${anime.malId} IN (
+    SELECT ${anime.malId} FROM ${anime}
+    WHERE ${anime.title} ILIKE ${pattern}
+      OR ${anime.titleEnglish} ILIKE ${pattern}
+      OR ${anime.titleJapanese} ILIKE ${pattern}
+    UNION
+    SELECT ${animeTitleSynonym.animeId} FROM ${animeTitleSynonym}
+    WHERE ${animeTitleSynonym.title} ILIKE ${pattern}
   )`
 }
 
 /** Fail-closed parental floor of the `anime` table in scope (see {@link safeAnimeFloor}). */
 export const safeRating = (): SQL => safeAnimeFloor(anime.malId, anime.rating)
+
+/** Ids of non-adult anime whose title fields or a synonym match `pattern`. */
+const safeAnimeIdsByPattern = (pattern: string): SQL =>
+  sql`(
+    SELECT ${anime.malId} FROM ${anime}
+    WHERE (
+      ${anime.title} ILIKE ${pattern}
+      OR ${anime.titleEnglish} ILIKE ${pattern}
+      OR ${anime.titleJapanese} ILIKE ${pattern}
+    ) AND ${safeRating()}
+    UNION
+    SELECT ${animeTitleSynonym.animeId} FROM ${animeTitleSynonym}
+    INNER JOIN ${anime} ON ${anime.malId} = ${animeTitleSynonym.animeId}
+    WHERE ${animeTitleSynonym.title} ILIKE ${pattern} AND ${safeRating()}
+  )`
 
 /**
  * Subquery of the ids of non-adult anime whose title, English or Japanese
@@ -52,19 +67,5 @@ export const safeRating = (): SQL => safeAnimeFloor(anime.malId, anime.rating)
  * @param query - Search term (trimmed here)
  * @returns `(SELECT mal_id …) UNION (SELECT anime_id …)`, for `IN (…)`
  */
-export const safeAnimeIdsByTitle = (query: string): SQL => {
-  const pattern = containsLike(query.trim())
-
-  return sql`(
-    SELECT ${anime.malId} FROM ${anime}
-    WHERE (
-      ${anime.title} ILIKE ${pattern}
-      OR ${anime.titleEnglish} ILIKE ${pattern}
-      OR ${anime.titleJapanese} ILIKE ${pattern}
-    ) AND ${safeRating()}
-    UNION
-    SELECT ${animeTitleSynonym.animeId} FROM ${animeTitleSynonym}
-    INNER JOIN ${anime} ON ${anime.malId} = ${animeTitleSynonym.animeId}
-    WHERE ${animeTitleSynonym.title} ILIKE ${pattern} AND ${safeRating()}
-  )`
-}
+export const safeAnimeIdsByTitle = (query: string): SQL =>
+  safeAnimeIdsByPattern(containsLike(query.trim()))

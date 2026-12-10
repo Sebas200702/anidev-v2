@@ -3,6 +3,7 @@
  *
  * @module domains/media/constants
  */
+import { MediaSize } from '@media/types/media-types'
 
 /**
  * `episode_media.media_type` for episode thumbnails.
@@ -22,6 +23,12 @@ export const EPISODE_THUMBNAIL_MEDIA_TYPE = 'thumbnail'
  * Spotify art), not stored in `music_media`.
  */
 export const MUSIC_COVER_MEDIA_TYPE = 'cover'
+
+/**
+ * The one media type of the `studio` entity: a producer's logo. Magazines
+ * are producers too, so their logos share the path.
+ */
+export const PRODUCER_LOGO_MEDIA_TYPE = 'logo'
 
 /** Media types of streamed entities that are still served as images. */
 export const STREAMED_ENTITY_IMAGE_TYPES = new Set<string>([
@@ -59,4 +66,14 @@ export const MEDIA_LABEL_MAX_LENGTH = 32
  */
 export const MISSING_UPSTREAM_STATUSES: ReadonlySet<number> = new Set([
   403, 404, 410,
+])
+
+/** Entity types that use free-form version/resolution segments instead of size/index. */
+export const RAW_ENTITIES = new Set(['episode', 'music'])
+
+/** Set of valid {@link MediaSize} enum string values for path parsing. */
+export const MEDIA_SIZES: ReadonlySet<MediaSize> = new Set([
+  MediaSize.DEFAULT,
+  MediaSize.SMALL,
+  MediaSize.LARGE,
 ])

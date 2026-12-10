@@ -1,0 +1,33 @@
+---
+/**
+ * SearchHeader — eyebrow, heading and mono summary of the search page.
+ *
+ * @module domains/search/components/search-header
+ * @remarks
+ * The eyebrow names the catalog (`SEARCH / ANIME`) after a short rule; the
+ * heading is set in the mono display face, uppercase, like the mockup.
+ */
+
+interface Props {
+  /** `Search / Anime` */
+  eyebrow: string
+  heading: string
+  /** `12 results · filtered by studio, format and score` */
+  summary?: string
+  /** Centered, as on the landing. */
+  isCentered?: boolean
+}
+
+const { eyebrow, heading, summary, isCentered = false } = Astro.props as Props
+---
+
+<header class:list={['flex flex-col gap-3.5', isCentered && 'items-center text-center']}>
+  <p class="kicker">
+    {eyebrow}
+    {isCentered && <span aria-hidden="true" class="h-px w-6 bg-current"></span>}
+  </p>
+  <h1 class="font-label text-3xl leading-[1.1] tracking-[-0.01em] text-neutral-50 uppercase md:text-[34px]">
+    {heading}
+  </h1>
+  {summary && <p class="font-label text-xs tracking-[0.1em] text-neutral-300 uppercase">{summary}</p>}
+</header>

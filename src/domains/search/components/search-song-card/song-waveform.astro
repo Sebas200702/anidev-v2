@@ -1,0 +1,36 @@
+---
+/**
+ * SongWaveform — the list row's decorative waveform, which doubles as its
+ * progress bar.
+ *
+ * @module domains/search/components/search-song-card/song-waveform
+ * @remarks
+ * Two copies of the same bars: the grey base, and a brand copy clipped to
+ * `--theme-progress`, which the theme player sets on the `data-theme-card`
+ * ancestor while the preview plays.
+ */
+import { WAVEFORM_HEIGHT_CLASSES } from './constants'
+import { getWaveformLevels } from './helpers'
+
+interface Props {
+  /** Stable per song, so its shape never changes. */
+  seed: string
+  bars: number
+}
+
+const { seed, bars } = Astro.props as Props
+const heights = getWaveformLevels(seed, bars).map(
+  (level) => WAVEFORM_HEIGHT_CLASSES[level]
+)
+const lane = 'flex h-5 items-center gap-0.5'
+const bar = 'w-0.5 shrink-0 rounded-[1px]'
+---
+
+<span aria-hidden="true" class="relative min-w-0 flex-1 overflow-hidden">
+  <span class={lane}>
+    {heights.map((height) => <i class:list={[bar, height, 'bg-border-strong']} />)}
+  </span>
+  <span class:list={[lane, 'absolute inset-0 [clip-path:inset(0_calc(100%-var(--theme-progress,0%))_0_0)]']}>
+    {heights.map((height) => <i class:list={[bar, height, 'bg-brand-400']} />)}
+  </span>
+</span>

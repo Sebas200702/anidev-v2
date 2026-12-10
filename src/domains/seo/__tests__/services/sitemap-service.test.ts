@@ -51,9 +51,19 @@ describe('sitemapService', () => {
     )
   })
 
-  it('encodes genre query values', async () => {
+  it('lists genres as composed search URLs', async () => {
     const { value } = await sitemapService.getPage('genres', 1)
-    expect(value).toContain('/search?genre=Slice%20of%20Life')
+    expect(value).toContain(
+      '<loc>https://anidev.example/search/anime/genre-slice-of-life</loc>'
+    )
+    expect(value).not.toContain('/search?')
+  })
+
+  it('lists each genre slug once', async () => {
+    repo.getGenreNames.mockResolvedValue(['Josei', 'josei', 'Sci-Fi'])
+    const { value } = await sitemapService.getPage('genres', 1)
+    expect(value.match(/genre-josei/g)).toHaveLength(1)
+    expect(value).toContain('/search/anime/genre-sci-fi')
   })
 
   it.each([

@@ -1,0 +1,66 @@
+/**
+ * Top result parts of the people catalogs.
+ *
+ * @module domains/search/components/search-top-result/parts-people
+ */
+import { mapWorks, buildSearchHref, buildCountMetric } from './parts-helpers'
+import type { PartsOf } from './types'
+
+/** Top result parts of characters, artists, staff. */
+export const PARTS_PEOPLE: Pick<PartsOf, 'characters' | 'artists' | 'staff'> = {
+  characters: (_row, preview, card) => {
+    const voice =
+      preview?.voiceCast.find(({ language }) => language === 'Japanese') ??
+      preview?.voiceCast[0]
+    return {
+      metric: buildCountMetric(Number(card.animeCount ?? 0), 'Anime'),
+      context: preview?.appearances.length
+        ? {
+            label: 'Appears in',
+            items: mapWorks(preview.appearances, '/anime'),
+          }
+        : undefined,
+      actions: voice
+        ? [{ label: 'Voice actor', href: buildSearchHref('staff', voice.name) }]
+        : [],
+    }
+  },
+  artists: (row, preview) => ({
+    backdropUrl: preview?.topSongs[0]?.coverUrl,
+    metric: preview
+      ? buildCountMetric(preview.opCount + preview.edCount, 'Songs')
+      : undefined,
+    context: preview?.topSongs.length
+      ? {
+          label: 'Top songs',
+          items: preview.topSongs.map(({ title, coverUrl, animeTitle }) => ({
+            title: animeTitle ? `${title} · ${animeTitle}` : title,
+            imageUrl: coverUrl,
+          })),
+        }
+      : undefined,
+    actions: [
+      { label: 'All songs', href: buildSearchHref('music', row.title) },
+    ],
+  }),
+  staff: (_row, preview) => ({
+    metric: preview
+      ? buildCountMetric(
+          preview.voiceRoles || preview.credits,
+          preview.voiceRoles ? 'Voice roles' : 'Credits'
+        )
+      : undefined,
+    context: preview?.knownFor.length
+      ? {
+          label: 'Known for',
+          items: preview.knownFor.map(
+            ({ character, imageUrl, animeTitle }) => ({
+              title: animeTitle ? `${character} · ${animeTitle}` : character,
+              imageUrl,
+              isRound: true,
+            })
+          ),
+        }
+      : undefined,
+  }),
+}

@@ -10,6 +10,7 @@
  */
 
 export { getMusicSchema, musicDetailsResponseSchema } from './api-schema'
+export { artistCardSchema } from './artist-card-schema'
 export { musicCardArtistSchema, musicCardSchema } from './music-card-schema'
 export {
   musicArtistSchema,

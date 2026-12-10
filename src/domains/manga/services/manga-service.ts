@@ -36,6 +36,7 @@ export const mapMangaFilters = (params: MangaFiltersParams): MangaFilters => {
     query: params.query,
     scoreMin: params.scoreMin,
     scoreMax: params.scoreMax,
+    magazine: params.magazine?.split(',').map(Number),
     sort: params.sort,
     order: params.order,
     // El control parental es fail-closed a `safe` (igual que en anime): la

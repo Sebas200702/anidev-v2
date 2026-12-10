@@ -1,0 +1,59 @@
+---
+/**
+ * SearchSongTile — a music hit as a compact cover-led tile.
+ *
+ * @module domains/search/components/search-song-tile
+ * @remarks
+ * The grid view of the music catalog (the list view is `SearchSongCard`),
+ * on the same poster rhythm as anime and manga. The cover carries the
+ * tile; the play disc straddles its edge; store links are the tile's
+ * floor. While the preview plays the cover dims, the OP/ED chip becomes a
+ * live clock and a progress bar runs along the cover's foot.
+ */
+import {
+  getSongStores,
+  SongArt,
+  SongBadge,
+  SongNowPlaying,
+  SongPlay,
+  SongStores,
+  THEME_CARD_ATTRIBUTE,
+} from '@search/components/song-parts'
+import type { SearchResultRow } from '@search/mappers/search-result-row'
+
+interface Props {
+  row: SearchResultRow
+}
+
+const { row } = Astro.props as Props
+const stores = getSongStores(row.streams)
+const Title = row.href ? 'a' : 'span'
+---
+
+<article
+  {...{ [THEME_CARD_ATTRIBUTE]: '' }}
+  class="group/song border-border bg-surface-raised/40 rounded-editorial hover:border-border-strong hover:shadow-hard focus-within:border-border-strong focus-within:shadow-hard has-[[aria-pressed=true]]:border-editorial-accent has-[[aria-pressed=true]]:bg-editorial-accent/10 has-[[aria-pressed=true]]:shadow-hard flex min-w-0 flex-1 flex-col border transition hover:-translate-x-0.5 hover:-translate-y-0.5 focus-within:-translate-x-0.5 focus-within:-translate-y-0.5 has-[[aria-pressed=true]]:-translate-x-0.5 has-[[aria-pressed=true]]:-translate-y-0.5 motion-reduce:transform-none"
+>
+  <div class="border-border relative aspect-square border-b">
+    <span class="block size-full overflow-hidden">
+      <SongArt imageUrl={row.imageUrl} size={240} iconClass="size-12" />
+    </span>
+    <span aria-hidden="true" class:list={['bg-brand-950/45 absolute inset-0 hidden', 'group-has-[[aria-pressed=true]]/song:block']}></span>
+    {row.badge && <SongBadge badge={row.badge} class:list={['absolute top-2 left-2', 'group-has-[[aria-pressed=true]]/song:hidden']} />}
+    <SongNowPlaying class="bg-brand-950 border-editorial-accent rounded-editorial absolute top-2 left-2 border px-2 py-1">
+      <span data-theme-time="0:00">0:00</span>
+    </SongNowPlaying>
+    <span aria-hidden="true" class:list={['bg-surface/80 absolute inset-x-0 -bottom-px hidden h-1', 'group-has-[[aria-pressed=true]]/song:block']}>
+      <span class="bg-brand-400 block h-full w-[var(--theme-progress,0%)]"></span>
+    </span>
+    {row.audioUrl && <SongPlay audioUrl={row.audioUrl} title={row.title} class="absolute right-2.5 -bottom-5.5 z-1 size-11 rounded-full" iconClass="size-4.5" />}
+  </div>
+  <div class="flex min-h-18.5 flex-col gap-0.5 py-2.5 pr-15 pl-3">
+    <Title href={row.href} class="font-heading text-on-surface hover:text-focus focus-visible:outline-focus line-clamp-2 text-sm leading-snug font-bold focus-visible:outline-2">
+      {row.title}
+    </Title>
+    {row.subtitle && <span class="text-on-surface-muted truncate text-[13px] font-semibold">{row.subtitle}</span>}
+    {row.meta && <span class="font-label text-on-surface-subtle truncate text-[10px] tracking-[0.14em] uppercase">{row.meta}</span>}
+  </div>
+  <SongStores stores={stores} title={row.title} variant="floor" class="mt-auto" />
+</article>

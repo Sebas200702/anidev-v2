@@ -3,9 +3,14 @@
  *
  * @module domains/people/services/character/service
  */
+import { CHARACTER_SEARCH_CACHE_VIEW } from '@people/constants'
 import { CacheTtl } from '@lib/cache/config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { peopleCacheKey, withPeopleCache } from '@people/cache/people-cache'
+import {
+  peopleCacheKey,
+  peopleSearchCacheArgs,
+  withPeopleCache,
+} from '@people/cache/people-cache'
 import { characterNotFound } from '@people/errors'
 import {
   mapCharacterAppearance,
@@ -19,8 +24,8 @@ import type {
   CharacterAppearance,
   CharacterCard,
   CharacterProfile,
+  CharacterSearchQuery,
   PeoplePage,
-  PeopleSearchQuery,
 } from '@people/types'
 
 type Page<T> = { list: T[]; total: number }
@@ -28,21 +33,32 @@ type Page<T> = { list: T[]; total: number }
 /** Coordinates the cached character reads. */
 export const characterService = {
   /**
-   * Searches characters by name or by the title of a non-adult anime they
-   * appear in, most favorited first.
+   * Searches characters by name or by the title of a non-adult anime or
+   * manga they appear in, closest name first, then main roles and the most
+   * popular work. Without a query it browses every character, most
+   * favorited first. `role` (cast role in a non-adult anime) and `language`
+   * (dub language of a voice actor) narrow the list and its total; `sort`
+   * picks `relevance` (default), `favorites` or `name`.
    *
-   * @param query - Validated `{ query, page, limit }`
+   * @param query - Validated `{ query?, role?, language?, sort?, page, limit }`
    * @returns `{ value: { list, total }, isStale }`
    * @throws {InfraError} On database failure with no cached copy
    */
-  search(query: PeopleSearchQuery): Promise<StaleResult<Page<CharacterCard>>> {
+  search(
+    query: CharacterSearchQuery
+  ): Promise<StaleResult<Page<CharacterCard>>> {
+    const { query: text, role, language } = query
     return withPeopleCache(
-      peopleCacheKey('character', 'search', query),
+      peopleCacheKey(
+        'character',
+        CHARACTER_SEARCH_CACHE_VIEW,
+        peopleSearchCacheArgs(query)
+      ),
       CacheTtl.Medium,
       async () => {
         const [rows, total] = await Promise.all([
           characterSearchRepository.search(query),
-          characterSearchRepository.count(query.query),
+          characterSearchRepository.count({ query: text, role, language }),
         ])
         return { list: rows.map(mapCharacterCard), total }
       }

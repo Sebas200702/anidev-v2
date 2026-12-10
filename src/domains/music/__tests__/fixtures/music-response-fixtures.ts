@@ -40,4 +40,8 @@ export const musicCardFixture = {
   type: 'opening',
   typeCode: 'OP',
   artists: [{ name: 'The Seatbelts', malId: 11 }],
+  coverUrl: '/media/music/7/cover?w=160',
+  audioUrl: '/media/music/7/audio',
+  streams: [{ provider: 'spotify', url: 'https://open.spotify.com/track/1' }],
+  anime: { malId: 1, title: 'Cowboy Bebop' },
 }

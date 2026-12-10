@@ -1,0 +1,58 @@
+/**
+ * Builds the top result card's view from a featured search result.
+ *
+ * @module domains/search/components/search-top-result/view
+ * @remarks
+ * Reuses the quick-search modal's row mapper and fact grid, so the card and
+ * the modal preview always agree; {@link PARTS} adds what only the card
+ * shows (context strip, headline number, extra actions).
+ */
+import type { FeaturedResult } from '@search/services/search-page'
+import { getPreviewFacts } from '@utils/preview-facts'
+import type { QuickSearchPreview } from '@utils/preview-facts'
+import { toQuickRows } from '@utils/search-rows'
+import { PARTS } from './parts'
+import type { TopResultView } from './types'
+
+/**
+ * The card view, or `undefined` when the card cannot be read as a row.
+ *
+ * @param featured - First result and its preview extras
+ * @param label - Eyebrow (`Top match`, `#1 result`)
+ * @param why - Why it leads (`Anime · best match`)
+ */
+export const buildTopResultView = (
+  { type, card, preview }: FeaturedResult,
+  label: string,
+  why: string
+): TopResultView | undefined => {
+  const [row] = toQuickRows(type, [card])
+  if (!row) return undefined
+  const extras = preview as QuickSearchPreview | undefined
+  const ownPreview = extras?.type === type ? extras : undefined
+  const parts = (
+    PARTS[type] as (...args: unknown[]) => ReturnType<(typeof PARTS)['anime']>
+  )(row, ownPreview, card as Record<string, unknown>)
+  const previewImage =
+    ownPreview && 'imageUrl' in ownPreview ? ownPreview.imageUrl : undefined
+  const imageUrl = previewImage ?? row.imageUrl
+  return {
+    label,
+    why,
+    title: row.title,
+    subtitle: row.subtitle,
+    href: row.href,
+    imageUrl,
+    shape: row.thumb,
+    backdropUrl: parts.backdropUrl ?? imageUrl,
+    status: row.status,
+    badge: row.badge,
+    tag: row.tag,
+    facts: getPreviewFacts(row, ownPreview),
+    synopsis: parts.synopsis,
+    tags: parts.tags ?? [],
+    context: parts.context,
+    metric: parts.metric,
+    actions: [{ label: 'Open', href: row.href }, ...(parts.actions ?? [])],
+  }
+}

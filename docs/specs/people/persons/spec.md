@@ -10,8 +10,9 @@ browse everything they took part in.
 ### Requirement: Person search
 
 The system SHALL serve `GET /api/people` with a required `query` (trimmed,
-2–100 chars) matched against the person's name. Results SHALL be paginated
-and ordered by favorites (descending), then MAL id.
+2–100 chars) matched against the person's name: every word of the query, in
+any order. Results SHALL be paginated and ordered by match closeness, then
+credits (see `search/relevance`), then MAL id.
 
 #### Scenario: Search by family name
 

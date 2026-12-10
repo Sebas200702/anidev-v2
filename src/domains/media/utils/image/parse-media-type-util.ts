@@ -21,10 +21,8 @@ import { ErrorCodes } from '@shared/errors/codes'
 import { DomainError } from '@shared/errors/app-error'
 import { INT32_MAX } from '@shared/schemas/constants'
 import type { SemanticMediaPath } from '@media/types/media-types'
-import {
-  RAW_ENTITIES,
-  isSupportedEntity,
-} from '@media/utils/image/media-path-guards'
+import { RAW_ENTITIES } from '@media/constants'
+import { isSupportedEntity } from '@media/utils/image/media-path-guards'
 import {
   parseRawEntityPattern,
   parseSlugThenTypePattern,

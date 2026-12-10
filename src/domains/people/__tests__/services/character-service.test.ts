@@ -73,7 +73,7 @@ describe('characterService', () => {
     })
     expect(value.total).toBe(1)
     expect(value.list[0].imageUrl).toBe('https://cdn.test/character/7')
-    expect(m.count).toHaveBeenCalledWith('gu')
+    expect(m.count).toHaveBeenCalledWith({ query: 'gu' })
   })
 
   it('throws CHARACTER_NOT_FOUND', async () => {
@@ -105,12 +105,12 @@ describe('characterService', () => {
 })
 
 describe('characterService cache wiring', () => {
-  it('caches a search under a stable, sorted-key query', async () => {
+  it('caches a search under a versioned, sorted-key query', async () => {
     m.search.mockResolvedValue([])
     m.count.mockResolvedValue(0)
     await characterService.search({ query: 'gu', page: 1, limit: 20 })
     await expectStaleCacheWiring(cache.withStaleCache, cache, {
-      key: 'people:character:search:{"limit":20,"page":1,"query":"gu"}',
+      key: 'people:character:search:v2:{"limit":20,"page":1,"query":"gu"}',
       ttlSeconds: CacheTtl.Medium,
       staleTtlSeconds: CacheTtl.Stale,
     })

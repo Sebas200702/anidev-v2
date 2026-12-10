@@ -51,7 +51,15 @@ export const music = pgTable(
     /** Fuente que aportó la fila (mal, ann, animethemes, spotify, itunes). */
     source: text('source'),
   },
-  (t) => [check('music_type_check', sql`${t.type} IN ('OP', 'ED')`)]
+  (t) => [
+    check('music_type_check', sql`${t.type} IN ('OP', 'ED')`),
+    // Backs the music title search, which matches the title lower-cased and
+    // without spaces (`musicTitleMatchSql`): the expression must stay equal.
+    index('music_title_search_trgm_idx').using(
+      'gin',
+      sql`replace(lower(coalesce(${t.title}, '')), ' ', '') gin_trgm_ops`
+    ),
+  ]
 )
 
 /**

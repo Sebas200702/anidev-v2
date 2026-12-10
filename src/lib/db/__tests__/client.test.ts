@@ -75,6 +75,11 @@ describe('postgres pool idle error handling', () => {
     expect(poolCtorArgs[0]).toMatchObject({ statement_timeout: 10_000 })
   })
 
+  it('starts every connection with JIT off', () => {
+    expect(dbConfig.sessionOptions).toBe('-c jit=off')
+    expect(poolCtorArgs[0]).toMatchObject({ options: '-c jit=off' })
+  })
+
   it('logs an idle-client error instead of propagating (does not throw)', () => {
     const errorSpy = vi
       .spyOn(logger, 'error')

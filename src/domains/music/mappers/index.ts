@@ -9,6 +9,7 @@
  * ```
  */
 
+export { mapArtistCard } from './artist-card'
 export { mapMusicCard, mapMusicListToCards } from './music-card'
 export { mapMusicDetail } from './music-detail'
 export { mapMusicListFilters } from './music-filters'

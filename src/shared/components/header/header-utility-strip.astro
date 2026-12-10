@@ -1,0 +1,66 @@
+---
+/**
+ * HeaderUtilityStrip — the thin top row of the {@link Header} masthead.
+ *
+ * @module shared/components/header/header-utility-strip
+ * @remarks
+ * Issue line (current `MM/YYYY`), tagline, live status with the app version
+ * and the language switch. Zero JS; rendered only by `header.astro`.
+ */
+
+// `MM/YYYY` in Spanish locale (replaces the single @formkit/tempo use).
+const issueDate = new Intl.DateTimeFormat('es', {
+  month: '2-digit',
+  year: 'numeric',
+}).format(new Date())
+
+const langs = ['ES', 'EN', '日本語']
+const version = 'V2.3.0'
+---
+
+<div
+  class="border-border flex items-center justify-between gap-4 border-b px-4 py-2 text-xs font-medium tracking-[0.14em] md:px-40"
+>
+  <p class="text-on-surface whitespace-nowrap">
+    {issueDate}
+    · <span class="text-on-surface-subtle">Summer</span>
+  </p>
+
+  <p class="text-on-surface hidden w-full flex-1 justify-center gap-8 lg:flex">
+    <span>
+      The new way to enjoy
+      <span class="text-brand-500">Anime</span>
+    </span>
+  </p>
+
+  <div class="text-on-surface-muted flex items-center gap-4">
+    <span class="flex items-center gap-1.5">
+      <span class="bg-success relative flex size-1.5 rounded-full">
+        <span
+          class="bg-success absolute inline-flex size-full animate-ping rounded-full opacity-75"
+        ></span>
+      </span>
+      Active · {version}
+    </span>
+    <span class="text-border-strong hidden sm:inline">|</span>
+    <ul class="hidden items-center gap-2 sm:flex">
+      {
+        langs.map((lang, index) => (
+          <li>
+            <button
+              type="button"
+              class:list={[
+                'transition-colors',
+                index === 0
+                  ? 'text-on-surface'
+                  : 'text-on-surface-subtle hover:text-on-surface',
+              ]}
+            >
+              {lang}
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>

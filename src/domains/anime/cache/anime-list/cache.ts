@@ -7,7 +7,7 @@
  * {@link animeListService.getAnimeList}. Key includes the full normalized filter
  * object (pagination + facets) via `JSON.stringify`.
  *
- * **Key format:** `anime:list:{stableStringify(filters)}`
+ * **Key format:** `anime:list:v3:{stableStringify(filters)}`
  *
  * **TTL:** `CacheTtl.Medium` (3600 s) — list pages are filter-sensitive; one hour
  * limits stale pagination totals while avoiding repeated `selectDistinct` joins.
@@ -32,12 +32,12 @@ export const animeListCache = {
    * Builds the Redis cache key for an anime list query.
    *
    * @param filters - Normalized {@link AnimeFilters} (arrays for multi-select facets)
-   * @returns `anime:list:` + stable JSON of filters (property order matters)
+   * @returns `anime:list:v3:` + stable JSON of filters (property order matters)
    *
    * @example
    * ```typescript
    * animeListCache.key({ page: 1, limit: 10, genre: ['Action'] })
-   * // 'anime:list:{"page":1,"limit":10,"genre":["Action"]}'
+   * // 'anime:list:v3:{"page":1,"limit":10,"genre":["Action"]}'
    * ```
    */
   key(filters: AnimeFilters) {

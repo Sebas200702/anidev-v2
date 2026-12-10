@@ -37,6 +37,22 @@ describe.skipIf(!enabled)('sitemap repository (integration)', () => {
     expect(ids).toEqual([...ids].sort((a, b) => a - b))
   })
 
+  it('lists only genres that have at least one safe anime', async () => {
+    const { Pool } = await import('pg')
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL })
+    const names = await repo.getGenreNames()
+    const { rows } = await pool.query(
+      `SELECT DISTINCT g.name FROM genre g
+         JOIN anime_genre ag ON ag.genre_id = g.mal_id
+         JOIN anime a ON a.mal_id = ag.anime_id
+        WHERE a.rating IS NULL OR a.rating <> 'Rx - Hentai'`
+    )
+    await pool.end()
+    const withAnime = new Set(rows.map((row) => row.name))
+    expect(names.length).toBeGreaterThan(0)
+    for (const name of names) expect(withAnime.has(name)).toBe(true)
+  })
+
   it('omits adult genres', async () => {
     const names = await repo.getGenreNames()
     expect(names).not.toContain('Hentai')

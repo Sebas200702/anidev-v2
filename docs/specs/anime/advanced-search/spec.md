@@ -77,7 +77,8 @@ scan. The API contract for `query` MUST remain unchanged so later ranking stages
 #### Scenario: Free-text query returns ranked matches
 
 - **WHEN** a client searches `GET /api/anime?query=cowboy`
-- **THEN** matching anime are returned ranked by text relevance, using the index
+- **THEN** matching anime are returned ranked by match closeness across every
+  title (see `search/relevance`), using the index for the match
 
 ### Requirement: Parental-control floor as a cache variant
 

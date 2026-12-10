@@ -42,11 +42,12 @@ describe('buildAnimeListSort — deterministic ordering', () => {
     expect(sql).toContain('desc')
   })
 
-  it('orders relevance sort by the sim_rank select alias', () => {
+  it('orders relevance by match tier, members, similarity, length, id', () => {
     const sql = toOrderSql({ sort: 'relevance', query: 'cowboy' })
 
-    expect(sql).toContain('sim_rank')
-    expect(sql).toContain('"mal_id"')
+    expect(sql).toMatch(
+      /order by "match_tier" asc, "anime"\."members" desc nulls last, "sim_rank" desc, "title_length" asc, "anime"\."mal_id" asc/
+    )
   })
 })
 
@@ -58,6 +59,21 @@ describe('buildAnimeListSort — null placement', () => {
   it('keeps nulls last when the order is ascending', () => {
     expect(toOrderSql({ sort: 'year', order: 'asc' })).toMatch(
       /"year" asc nulls last/
+    )
+  })
+})
+
+describe('score ties', () => {
+  it('breaks score ties by the MAL rank shown on the cards', () => {
+    const sql = toOrderSql({ sort: 'score' })
+    expect(sql).toMatch(
+      /"score" desc nulls last, "[a-z_]+"\."rank" asc nulls last, "[a-z_]+"\."mal_id" asc/
+    )
+  })
+
+  it('keeps year and title ties on the id only', () => {
+    expect(toOrderSql({ sort: 'year' }).split('order by')[1]).not.toContain(
+      '"rank"'
     )
   })
 })

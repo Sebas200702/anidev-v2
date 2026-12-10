@@ -1,0 +1,54 @@
+---
+/**
+ * SongStoresSheet — on phones, a "⋮" button that opens the song's store
+ * links as a bottom sheet of full-width buttons.
+ *
+ * @module domains/search/components/search-song-card/song-stores-sheet
+ * @remarks
+ * Native Popover API: no script, light dismiss, Escape closes it, and it
+ * sits in the top layer above the results.
+ */
+import { IconArrowUpRight, IconDotsVertical } from '@tabler/icons-react'
+import type { SongStore } from '@search/components/song-parts'
+
+interface Props {
+  /** Unique per card: the popover id. */
+  id: string
+  title: string
+  artist?: string
+  stores: SongStore[]
+}
+
+const { id, title, artist, stores } = Astro.props as Props
+---
+
+{
+  stores.length > 0 && (
+    <>
+      <button type="button" popovertarget={id} aria-label={`Listen to ${title} on…`} class="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus grid size-11 place-items-center focus-visible:outline-2 sm:hidden">
+        <IconDotsVertical aria-hidden="true" className="size-5" />
+      </button>
+      <div id={id} popover aria-label={`Listen to ${title}`} class="bg-surface-raised border-border-strong text-on-surface inset-x-0 top-auto bottom-0 m-0 w-full max-w-none rounded-t-editorial flex-col gap-2 border-t-2 px-4 pt-3 pb-6 backdrop:bg-neutral-950/60 open:flex">
+        <span aria-hidden="true" class="bg-border-strong mx-auto mb-1 h-1 w-10 rounded-full" />
+        <p class="font-heading truncate text-sm font-bold">{title}</p>
+        {artist && <p class="text-on-surface-muted -mt-1 truncate text-xs">{artist}</p>}
+        <p class="font-label text-on-surface-subtle mt-1 text-[11px] tracking-[0.2em] uppercase">Listen on</p>
+        {stores.map(({ icon: StoreIcon, name, url }, index) => (
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class:list={[
+              'h-13 justify-start! gap-3 px-3.5! py-0! text-sm! tracking-wide! normal-case!',
+              index === 0 ? 'button-primary' : 'button-secondary bg-surface!',
+            ]}
+          >
+            <StoreIcon aria-hidden="true" className="size-5" strokeWidth={1.75} />
+            <span class="flex-1">{name}</span>
+            <IconArrowUpRight aria-hidden="true" className="size-4" />
+          </a>
+        ))}
+      </div>
+    </>
+  )
+}

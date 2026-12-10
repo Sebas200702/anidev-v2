@@ -3,6 +3,7 @@
  *
  * @module domains/music/services/anime-music/helpers
  */
+import { MUSIC_STREAM_PROVIDERS } from '@music/constants'
 import type {
   AnimeThemeArtist,
   AnimeThemeDB,
@@ -73,37 +74,55 @@ export const attachArtists = (
 }
 
 /** Store order of the theme row: Spotify, Apple Music, Amazon Music. */
-const STORE_ORDER = ['spotify', 'apple', 'amazon']
+const storeOrder: readonly string[] = MUSIC_STREAM_PROVIDERS
 
 const storeRank = (provider: string) => {
-  const rank = STORE_ORDER.indexOf(provider)
-  return rank === -1 ? STORE_ORDER.length : rank
+  const rank = storeOrder.indexOf(provider)
+  return rank === -1 ? storeOrder.length : rank
 }
 
 /**
- * Attaches one store link per provider to each theme.
+ * Groups store links by music ID, one link per provider.
  *
  * @remarks MAL lists a store once per country (`apple` jp and us); the first
- * row of each provider wins, and providers follow {@link STORE_ORDER}.
+ * row of each provider wins, and providers follow {@link MUSIC_STREAM_PROVIDERS}.
  *
- * @param themes - Themes (already carrying their artists)
- * @param streams - Rows from `findStreamsByMusicIds` for those themes
- * @returns Each theme with `streams` (empty when it has no store link)
+ * @param streams - Rows from `findStreamsByMusicIds`
+ * @returns Store links keyed by music ID (IDs without links are absent)
  */
-export const attachStreams = <Theme extends AnimeThemeDB>(
-  themes: Theme[],
+export const groupStreamsByMusicId = (
   streams: MusicStreamDB[]
-): Array<Theme & { streams: AnimeThemeStream[] }> => {
+): Record<number, AnimeThemeStream[]> => {
   const byMusic = new Map<number, Map<string, string>>()
   for (const { musicId, provider, url } of streams) {
     const links = byMusic.get(musicId) ?? new Map<string, string>()
     if (!links.has(provider)) links.set(provider, url)
     byMusic.set(musicId, links)
   }
+  const grouped: Record<number, AnimeThemeStream[]> = {}
+  for (const [musicId, links] of byMusic) {
+    grouped[musicId] = [...links]
+      .map(([provider, url]) => ({ provider, url }))
+      .sort((a, b) => storeRank(a.provider) - storeRank(b.provider))
+  }
+  return grouped
+}
+
+/**
+ * Attaches one store link per provider to each theme.
+ *
+ * @param themes - Themes (already carrying their artists)
+ * @param streams - Rows from `findStreamsByMusicIds` for those themes
+ * @returns Each theme with `streams` (empty when it has no store link)
+ * @see {@link groupStreamsByMusicId}
+ */
+export const attachStreams = <Theme extends AnimeThemeDB>(
+  themes: Theme[],
+  streams: MusicStreamDB[]
+): Array<Theme & { streams: AnimeThemeStream[] }> => {
+  const byMusic = groupStreamsByMusicId(streams)
   return themes.map((theme) => ({
     ...theme,
-    streams: [...(byMusic.get(theme.id) ?? [])]
-      .map(([provider, url]) => ({ provider, url }))
-      .sort((a, b) => storeRank(a.provider) - storeRank(b.provider)),
+    streams: byMusic[theme.id] ?? [],
   }))
 }

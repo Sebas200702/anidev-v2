@@ -5,10 +5,8 @@
  */
 import { db } from '@db/client'
 import { manga } from '@db/schemas/manga'
-import { mangaGenre } from '@db/schemas/manga-relations'
-import { genre as genreTable } from '@db/schemas/anime-taxonomy'
 import { dbError } from '@shared/errors/db-errors'
-import { and, countDistinct, eq } from 'drizzle-orm'
+import { and, countDistinct } from 'drizzle-orm'
 import type { MangaDB, MangaFilters } from '@manga/types'
 import { buildMangaListConditions } from './filters'
 import { buildMangaListSort } from './sort'
@@ -17,7 +15,8 @@ import { buildMangaListSort } from './sort'
  * Repository for querying filtered and paginated printed-media lists.
  *
  * @remarks
- * **Tables:** `manga` LEFT JOIN `manga_genre` LEFT JOIN `genre`
+ * **Table:** `manga` (taxonomy filters are `IN` subqueries, so rows never
+ * multiply and no `DISTINCT` is needed)
  *
  * The list mirrors the anime list: `LIMIT`/`OFFSET` pagination, a distinct
  * count for the total, and a whitelist of sortable fields. Taxonomy filters
@@ -29,7 +28,7 @@ export const mangaListRepository = {
    * Loads a paginated printed-media list matching the provided filters.
    *
    * @param filters - Normalized {@link MangaFilters} including `page` and `limit`
-   * @returns Distinct {@link MangaDB} rows for the current page
+   * @returns {@link MangaDB} rows for the current page
    * @throws {InfraError} On database failure
    */
   async getMangaList({
@@ -41,10 +40,8 @@ export const mangaListRepository = {
       const conditions = buildMangaListConditions(filters)
 
       const rows = await db
-        .selectDistinct({ manga })
+        .select({ manga })
         .from(manga)
-        .leftJoin(mangaGenre, eq(mangaGenre.mangaId, manga.malId))
-        .leftJoin(genreTable, eq(genreTable.malId, mangaGenre.genreId))
         .where(conditions.length > 0 ? and(...conditions) : undefined)
         .orderBy(...buildMangaListSort(filters))
         .limit(limit)

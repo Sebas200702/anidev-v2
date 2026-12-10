@@ -1,8 +1,19 @@
 ---
+/**
+ * BaseLayout — the document shell of every page: head metadata (SEO, Open
+ * Graph, canonical, robots), fonts, header, footer, toolbar and the
+ * navigation progress bar.
+ *
+ * @module shared/layouts/base-layout
+ * @remarks
+ * Page routes pass the metadata; `noIndex` + `shouldFollowLinks` emit
+ * `noindex, follow` for listing pages that should not rank but link deeper.
+ */
 import { AstroFont } from 'astro-font'
 import '@styles/global.css'
 import { ClientRouter } from 'astro:transitions'
 import { Footer, Header } from '@components/index'
+import { NavigationProgress } from '@components/navigation-progress'
 import { Toolbar } from '@components/toolbar'
 import { config } from '@config/index'
 import { META_CONTENT_SECURITY_POLICY } from '@config/security-headers'
@@ -14,8 +25,22 @@ interface Props {
   url: string
   /** Keep the page out of search results (documentation surfaces). */
   noIndex?: boolean
+  /** With `noIndex`: still let crawlers follow links (`noindex, follow`). */
+  shouldFollowLinks?: boolean
+  /** Previous / next page of a paginated listing (`rel=prev` / `rel=next`). */
+  prevUrl?: string
+  nextUrl?: string
 }
-const { title, imageUrl, description, url, noIndex = false } = Astro.props
+const {
+  title,
+  imageUrl,
+  description,
+  url,
+  noIndex = false,
+  shouldFollowLinks = false,
+  prevUrl,
+  nextUrl,
+} = Astro.props
 
 // Canonical/og:url must be absolute even when a page passes a pathname.
 const canonicalUrl = new URL(url, `${config.baseUrl}/`).toString()
@@ -35,7 +60,16 @@ const canonicalUrl = new URL(url, `${config.baseUrl}/`).toString()
       content="MMmywKMxZRfBscGxXQPHrZB_8q2Gre3c8Lb4VglQ3Lw"
     />
 
-    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+    {
+      noIndex && (
+        <meta
+          name="robots"
+          content={shouldFollowLinks ? 'noindex, follow' : 'noindex, nofollow'}
+        />
+      )
+    }
+    {prevUrl && <link rel="prev" href={new URL(prevUrl, `${config.baseUrl}/`).toString()} />}
+    {nextUrl && <link rel="next" href={new URL(nextUrl, `${config.baseUrl}/`).toString()} />}
     <meta name="description" content={description} />
     {imageUrl && <meta property="og:image" content={imageUrl} />}
     <meta property="og:url" content={canonicalUrl} />
@@ -81,6 +115,7 @@ const canonicalUrl = new URL(url, `${config.baseUrl}/`).toString()
   </head>
   <body>
     <div id="modal-root"></div>
+    <NavigationProgress />
     <div
       id="app"
       class="bg-surface text-on-surface no-scrollbar max-w-dvw overflow-x-hidden overflow-y-scroll"
@@ -89,7 +124,7 @@ const canonicalUrl = new URL(url, `${config.baseUrl}/`).toString()
       <Toolbar />
       <main
         id="layout-player-container"
-        class="relative flex max-w-dvw flex-col [grid-area:main]"
+        class="relative flex max-w-dvw flex-col transition-opacity duration-200 [grid-area:main] in-data-navigating:opacity-50 in-data-navigating:delay-100 motion-reduce:transition-none"
       >
         <slot />
       </main>

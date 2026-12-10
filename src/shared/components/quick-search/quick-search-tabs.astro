@@ -1,0 +1,41 @@
+---
+/**
+ * QuickSearchTabs — catalog tab strip of the quick-search modal.
+ *
+ * @module shared/components/quick-search/quick-search-tabs
+ * @remarks
+ * One `role=tab` per scope with its glyph and a count slot the script fills
+ * once a search lands (`data-qs-count`, empty until then). Scrolls sideways
+ * on narrow screens instead of wrapping.
+ */
+import { QUICK_SEARCH_TABS } from './constants'
+import { QUICK_SEARCH_TAB_ICONS } from '@utils/search-tab-icons'
+---
+
+<div
+  role="tablist"
+  aria-label="Catalog"
+  class="border-border font-label flex gap-1 overflow-x-auto sm:gap-0 overflow-y-hidden border-b px-3 text-[13px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+>
+  {
+    QUICK_SEARCH_TABS.map(({ type, label }, index) => {
+      const Icon = QUICK_SEARCH_TAB_ICONS[type]
+      return (
+        <button
+          type="button"
+          role="tab"
+          data-qs-tab={type}
+          aria-selected={index === 0 ? 'true' : 'false'}
+          class="group/tab text-on-surface-muted hover:text-on-surface aria-selected:border-editorial-accent aria-selected:text-editorial-ink focus-visible:outline-focus -mb-px flex shrink-0 items-center justify-center gap-2 border-b-2 border-transparent px-3 py-3 sm:flex-1 sm:px-2 tracking-[0.04em] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2"
+        >
+          <Icon aria-hidden="true" className="size-4" strokeWidth={1.5} />
+          {label}
+          <span
+            data-qs-count
+            class="bg-surface-overlay text-on-surface-muted group-aria-selected/tab:bg-brand-900 group-aria-selected/tab:text-editorial-ink rounded-editorial px-1.5 text-[10px] empty:hidden"
+          ></span>
+        </button>
+      )
+    })
+  }
+</div>

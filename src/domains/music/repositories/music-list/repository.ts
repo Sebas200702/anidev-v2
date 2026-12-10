@@ -1,95 +1,16 @@
 /**
- * Data access and filter builders for paginated music list queries.
+ * Data access for paginated music list queries.
  *
  * @module domains/music/repositories/music-list/repository
  */
 import { db } from '@db/client'
-import { animeMusic } from '@db/schemas/anime-entity-relations'
 import { music } from '@db/schemas/music'
-import { safeAnimeIdsByTitle } from '@anime/repositories/anime-title-match'
-import { safeMusicFilter } from '@music/repositories/safe-music'
-import { musicArtist } from '@db/schemas/music-relations'
 import { dbError } from '@shared/errors/db-errors'
-import { containsLike } from '@shared/utils/string'
-import { normalizeString } from '@utils/string/normalize-string-util'
 import type { MusicDB, MusicListFilters } from '@music/types'
+import { and, count } from 'drizzle-orm'
+import { buildMusicListFilters } from './filters'
+import { buildMusicListSort } from './sort'
 import type { MusicListFilterParams } from './types'
-import { and, asc, count, eq, inArray, sql, type SQL } from 'drizzle-orm'
-
-/**
- * Builds SQL filter clauses for music list queries.
- *
- * @param filterParams - Normalized filter values excluding `page` / `limit`
- * @returns Array of Drizzle `SQL` fragments combined with `AND`
- *
- * @remarks
- * | Filter | Column | Behavior |
- * |--------|--------|----------|
- * | `type` | `music.type` | equality (`OP`, `ED`, `UNK`) |
- * | `query` | `music.title` | normalized `LIKE` (spaces stripped, lowercased, wildcards escaped); a term with nothing searchable left matches nothing |
- * | `artistIds` | `music_artist.artist_id` | `IN` subquery; `[]` matches nothing |
- * | parental floor | `anime_music` → `anime.rating` | always on: excludes themes whose anime are all adult |
- *
- * @see {@link mapMusicListFilters}
- * @see {@link musicListRepository.getMusicList}
- */
-export const buildMusicListFilters = ({
-  type,
-  query,
-  artistIds,
-}: MusicListFilterParams): SQL[] => {
-  // Parental floor: themes exclusive to adult anime are never listed.
-  const filters: SQL[] = [safeMusicFilter()]
-
-  if (artistIds) {
-    filters.push(
-      artistIds.length
-        ? inArray(
-            music.id,
-            db
-              .select({ id: musicArtist.musicId })
-              .from(musicArtist)
-              .where(inArray(musicArtist.artistId, artistIds))
-          )
-        : sql`false`
-    )
-  }
-
-  if (type) {
-    filters.push(eq(music.type, type))
-  }
-
-  if (query?.trim()) {
-    const normalizedQuery = normalizeString({
-      string: query,
-      removeSpaces: true,
-      separator: '',
-      toLowerCase: true,
-    })
-
-    // Nothing searchable is left (e.g. `!!!`): match nothing instead of the
-    // `%%` pattern that would match every row.
-    if (!normalizedQuery) {
-      filters.push(sql`false`)
-      return filters
-    }
-
-    const queryPattern = containsLike(normalizedQuery)
-    const normalizedTitle = sql`REPLACE(LOWER(COALESCE(${music.title}, '')), ' ', '')`
-
-    // A theme also matches by the title of any (non-adult) anime it belongs to.
-    const themesOfMatchingAnime = db
-      .select({ id: animeMusic.musicId })
-      .from(animeMusic)
-      .where(sql`${animeMusic.animeId} IN ${safeAnimeIdsByTitle(query.trim())}`)
-
-    filters.push(
-      sql`(${normalizedTitle} LIKE ${queryPattern} OR ${inArray(music.id, themesOfMatchingAnime)})`
-    )
-  }
-
-  return filters
-}
 
 /**
  * Repository for querying filtered and paginated music lists.
@@ -97,7 +18,8 @@ export const buildMusicListFilters = ({
  * @remarks
  * **Table:** `music`
  *
- * **SQL:** `SELECT *` with `LIMIT` / `OFFSET`; count uses `count()`.
+ * **SQL:** `SELECT *` with `LIMIT` / `OFFSET`; count uses `count()`. Searches
+ * rank the closest title first ({@link buildMusicListSort}).
  *
  * @see {@link musicListService}
  * @see {@link mapMusicListToCards}
@@ -130,8 +52,8 @@ export const musicListRepository = {
         .select()
         .from(music)
         .where(whereConditions.length > 0 ? and(...whereConditions) : undefined)
-        // Unique key: LIMIT/OFFSET pages must not shuffle between requests.
-        .orderBy(asc(music.id))
+        // Unique `id` last: LIMIT/OFFSET pages must not shuffle.
+        .orderBy(...buildMusicListSort(filterParams))
         .limit(limit)
         .offset((page - 1) * limit)
     } catch (error) {

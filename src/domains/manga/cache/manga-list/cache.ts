@@ -6,7 +6,7 @@
  * Read-through cache for filtered list results. The key includes the full
  * normalized filter object (pagination + facets) via `stableStringify`.
  *
- * **Key format:** `manga:list:{stableStringify(filters)}`
+ * **Key format:** `manga:list:v3:{stableStringify(filters)}`
  */
 import { cacheGet, cacheSet } from '@lib/cache'
 import { stableStringify } from '@lib/cache/stable-stringify'
@@ -29,10 +29,10 @@ export const mangaListCache = {
    * Builds the cache key for a printed-media list query.
    *
    * @param filters - Normalized {@link MangaFilters}
-   * @returns `manga:list:` + stable JSON of filters
+   * @returns `manga:list:v3:` + stable JSON of filters
    */
   key(filters: MangaFilters) {
-    return `manga:list:${stableStringify(filters)}`
+    return `manga:list:v3:${stableStringify(filters)}`
   },
 
   /**

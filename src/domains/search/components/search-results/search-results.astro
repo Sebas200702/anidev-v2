@@ -1,0 +1,133 @@
+---
+/**
+ * SearchResults — the hits of one page.
+ *
+ * @module domains/search/components/search-results
+ * @remarks
+ * Each catalog gets the card the approved mockup gives it: `AnimeCard`
+ * posters, round character portraits, book covers for manga, song cards
+ * tiles with store links and a preview for music, round portraits for
+ * artists and staff, and a list for studios and magazines. Layout comes
+ * from {@link splitResults}. The list view swaps posters and portraits for
+ * compact rows, and song tiles for waveform rows.
+ */
+import { AnimeCard } from '@anime/components/anime-card'
+import type { AnimeCard as AnimeCardData } from '@anime/types'
+import { SearchBookCard } from '@search/components/search-book-card'
+import { SearchCharacterCard } from '@search/components/search-character-card'
+import { SearchListRow } from '@search/components/search-list-row'
+import { SearchPersonCard } from '@search/components/search-person-card'
+import { SearchSongCard } from '@search/components/search-song-card'
+import { SearchSongTile } from '@search/components/search-song-tile'
+import {
+  mapAnimeListRows,
+  mapSearchResultRows,
+  type SearchResultRow,
+} from '@search/mappers/search-result-row'
+import type { CharacterSearchCard } from '@search/services/catalog-search'
+import {
+  LIST_VIEW_CLASSES,
+  PORTRAIT_GRID,
+  POSTER_GRID,
+  ROW_GRIDS,
+} from './constants'
+import type { SearchRowLayout } from './types'
+
+interface Props {
+  /** Accessible name of the list. */
+  heading: string
+  anime?: AnimeCardData[]
+  /** Character results, shown as a round-portrait grid. */
+  characters?: CharacterSearchCard[]
+  rows?: SearchResultRow[]
+  /** How `rows` are drawn. */
+  layout?: SearchRowLayout
+  /**
+   * Also render the poster grids as a list, shown instead of the grid while
+   * the toolbar's `#search-view-list` radio is checked (`:has()` on the
+   * `results` group).
+   */
+  canList?: boolean
+}
+
+const {
+  heading,
+  anime = [],
+  characters = [],
+  rows = [],
+  layout = 'list',
+  canList = false,
+} = Astro.props as Props
+// Posters, books and portraits are big on a phone: they get compact rows.
+const listRows = !canList
+  ? []
+  : anime.length
+    ? mapAnimeListRows(anime)
+    : characters.length
+      ? mapSearchResultRows({ type: 'characters', list: characters, total: characters.length })
+      : layout === 'books' || layout === 'people' || layout === 'songs'
+        ? rows
+        : []
+// Phones get the list (the mockup's compact rows); from md the toolbar's
+// list radio swaps it in.
+const gridToggle = listRows.length
+  ? 'max-md:hidden group-has-[#search-view-list:checked]/results:hidden'
+  : ''
+const ROW_CARDS = {
+  books: SearchBookCard,
+  songs: SearchSongTile,
+  people: SearchPersonCard,
+  list: SearchListRow,
+}
+const RowCard = ROW_CARDS[layout]
+const isSongs = layout === 'songs'
+const ListCard = isSongs ? SearchSongCard : SearchListRow
+---
+
+{
+  anime.length > 0 && (
+    <ul aria-label={heading} class:list={[POSTER_GRID, gridToggle]}>
+      {anime.map((card) => (
+        <li class="flex min-w-0">
+          <AnimeCard anime={card} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+{
+  characters.length > 0 && (
+    <ul aria-label={heading} class:list={[PORTRAIT_GRID, gridToggle]}>
+      {characters.map((card) => (
+        <li class="flex min-w-0 justify-center">
+          <SearchCharacterCard character={card} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+{
+  rows.length > 0 && (
+    <ul aria-label={heading} class:list={[ROW_GRIDS[layout], listRows.length > 0 && gridToggle]}>
+      {rows.map((row) => (
+        <li class="flex min-w-0 flex-col">
+          <RowCard row={row} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+{
+  listRows.length > 0 && (
+    <ul
+      aria-label={heading}
+      class={isSongs ? LIST_VIEW_CLASSES.songs : LIST_VIEW_CLASSES.rows}
+    >
+      {listRows.map((row) => (
+        <li class="flex min-w-0 flex-col">
+          <ListCard row={row} />
+        </li>
+      ))}
+    </ul>
+  )
+}

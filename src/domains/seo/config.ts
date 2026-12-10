@@ -8,6 +8,8 @@
  * up. Only list pages that render: a sitemap URL that 404s hurts crawling.
  */
 import { normalizeString } from '@utils/string/normalize-string-util'
+import { slugify } from '@utils/string'
+import { buildSearchPath } from '@search/utils/search-url'
 import { sitemapRepository } from '@seo/repositories/sitemap'
 import { SITEMAP_PAGE_SIZE } from '@seo/constants'
 import type { SitemapUrl } from '@seo/utils/sitemap-xml'
@@ -22,7 +24,7 @@ export interface SitemapSegment {
   getPage: (page: number) => Promise<SitemapUrl[]>
 }
 
-const STATIC_PATHS = ['/', '/search']
+const STATIC_PATHS = ['/', '/search/anime']
 
 const toAnimePath = ({ malId, title }: { malId: number; title: string }) =>
   `/anime/${malId}/${encodeURIComponent(
@@ -54,9 +56,20 @@ export const SITEMAP_SEGMENTS: SitemapSegment[] = [
   {
     name: 'genres',
     countPages: () => Promise.resolve(1),
-    getPage: async () =>
-      (await sitemapRepository.getGenreNames()).map((name) => ({
-        path: `/search?genre=${encodeURIComponent(name)}`,
-      })),
+    getPage: async () => {
+      // One URL per slug: two genre rows can differ only by case or spacing.
+      const paths = new Set(
+        (await sitemapRepository.getGenreNames()).map((name) =>
+          buildSearchPath({
+            type: 'anime',
+            genre: [slugify(name)],
+            status: [],
+            format: [],
+            page: 1,
+          })
+        )
+      )
+      return [...paths].map((path) => ({ path }))
+    },
   },
 ]

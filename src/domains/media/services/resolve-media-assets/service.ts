@@ -9,6 +9,7 @@ import { animeMediaRepository } from '@media/repositories/anime-media'
 import { mangaMediaRepository } from '@media/repositories/manga-media'
 import { characterMediaRepository } from '@media/repositories/character-media'
 import { staffMediaRepository } from '@media/repositories/staff-media'
+import { producerMediaRepository } from '@media/repositories/producer-media'
 import { episodeMediaRepository } from '@media/repositories/episode-media'
 import { musicMediaRepository } from '@media/repositories/music-media'
 import { MUSIC_COVER_MEDIA_TYPE } from '@media/constants'
@@ -59,6 +60,13 @@ export const resolveMediaAssets = async (
     return await staffMediaRepository.getMediaByEntityAndType({
       mediaType: params.mediaType,
       staffId: params.entityId,
+    })
+  }
+
+  if (params.entityType === 'studio') {
+    return await producerMediaRepository.getMediaByEntityAndType({
+      mediaType: params.mediaType,
+      producerId: params.entityId,
     })
   }
 

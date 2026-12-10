@@ -1,0 +1,81 @@
+---
+/**
+ * SearchToolbar — results count, sort menu and grid/list switch.
+ *
+ * @module domains/search/components/search-toolbar
+ * @remarks
+ * No script: the sort menu is a `<details>` of real links (each order is
+ * its own canonical URL), and the view switch is a pair of radios that
+ * {@link SearchResults} reads through `:has()` on the `results` group.
+ * The switch is local to the page and never reaches the URL.
+ */
+import type { SearchUrlState } from '@search/utils/search-url'
+import {
+  IconChevronDown,
+  IconLayoutGrid,
+  IconLayoutList,
+} from '@tabler/icons-react'
+import { buildToolbarView } from './view'
+
+interface Props {
+  state: SearchUrlState
+  total: number
+  pageSize: number
+  /** Offer the grid/list switch (catalogs with poster grids). */
+  canToggleView?: boolean
+}
+
+const { state, total, pageSize, canToggleView = false } = Astro.props as Props
+const { range, current, sorts } = buildToolbarView(state, total, pageSize)
+const views = [
+  { id: 'search-view-grid', label: 'Grid', icon: IconLayoutGrid, isChecked: true },
+  { id: 'search-view-list', label: 'List', icon: IconLayoutList, isChecked: false },
+]
+---
+
+<div class="border-border flex flex-wrap items-center gap-3 border-b pb-3">
+  <p class="font-label text-on-surface flex-1 text-[11px] tracking-[0.14em] uppercase">
+    {total.toLocaleString('en-US')} results
+    <span class="text-on-surface-subtle">· {range}</span>
+  </p>
+  <details class="group/sort relative">
+    <summary class="border-border-strong hover:border-focus focus-visible:outline-focus rounded-editorial font-heading flex cursor-pointer list-none items-center gap-2 border px-3 py-2 text-xs focus-visible:outline-2 [&::-webkit-details-marker]:hidden">
+      <span class="font-label text-on-surface-subtle text-[10px] tracking-[0.14em] uppercase">Sort</span>
+      <span class="text-on-surface font-semibold">{current}</span>
+      <IconChevronDown aria-hidden="true" className="size-4 transition-transform group-open/sort:rotate-180 motion-reduce:transition-none" />
+    </summary>
+    <ul class="border-border-strong bg-surface rounded-editorial shadow-hard absolute right-0 z-30 mt-1.5 flex min-w-48 flex-col border py-1">
+      {
+        sorts.map((sort) => (
+          <li>
+            <a
+              href={sort.href}
+              aria-current={sort.isCurrent ? 'true' : undefined}
+              class:list={[
+                'hover:bg-surface-raised focus-visible:outline-focus block px-3 py-2 text-sm focus-visible:outline-2 focus-visible:-outline-offset-2',
+                sort.isCurrent ? 'text-editorial-ink font-semibold' : 'text-on-surface-muted',
+              ]}
+            >
+              {sort.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </details>
+  {
+    canToggleView && (
+      <div role="radiogroup" aria-label="View" class="border-border-strong flex overflow-hidden rounded-editorial border max-md:hidden">
+        {views.map(({ id, label, icon: Icon, isChecked }) => (
+          <label class="border-border-strong relative border-l first:border-l-0">
+            <input type="radio" name="search-view" id={id} checked={isChecked} class="peer sr-only" />
+            <span class="text-on-surface-muted hover:text-on-surface peer-checked:bg-brand-700 peer-checked:text-on-brand peer-focus-visible:outline-focus grid cursor-pointer place-items-center px-2.5 py-2 peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2">
+              <Icon aria-hidden="true" className="size-4" />
+            </span>
+            <span class="sr-only">{label}</span>
+          </label>
+        ))}
+      </div>
+    )
+  }
+</div>

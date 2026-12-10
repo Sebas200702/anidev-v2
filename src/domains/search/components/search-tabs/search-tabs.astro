@@ -1,0 +1,76 @@
+---
+/**
+ * SearchTabs — one link per catalog, keeping the keyword.
+ *
+ * @module domains/search/components/search-tabs
+ * @remarks
+ * Real `<a href>`s to the composed URL of each catalog, so crawlers and
+ * "open in new tab" both work. Each tab carries the catalog's glyph (the
+ * same ones as the quick-search modal) and, when the page knows it, its
+ * result count; a catalog known to have no matches is dimmed, still a link.
+ */
+import { SEARCH_PAGE_TYPES, SEARCH_TYPE_LABELS } from '@search/constants'
+import { switchSearchCatalog } from '@search/utils/search-links'
+import {
+  buildSearchPath,
+  type SearchType,
+  type SearchUrlState,
+} from '@search/utils/search-url'
+import { QUICK_SEARCH_TAB_ICONS } from '@utils/search-tab-icons'
+import { formatTabCount } from '@search/utils/format-count'
+
+interface Props {
+  /** Current search state; its `type` marks the active tab. */
+  state: SearchUrlState
+  /** Result count per catalog, when known (the All page knows them all). */
+  counts?: Partial<Record<SearchType, number>>
+}
+
+const { state, counts = {} } = Astro.props as Props
+
+// `all` groups a query; without one its tab leads to the search landing.
+const buildTabHref = (type: SearchType) =>
+  type === 'all' && !state.q
+    ? '/search'
+    : buildSearchPath(switchSearchCatalog(state, type))
+---
+
+<nav aria-label="Catalog" class="border-b border-neutral-800">
+  <ul class="font-label no-scrollbar flex overflow-x-auto overflow-y-hidden text-[13px] tracking-[0.04em] [scrollbar-width:none]">
+    {
+      SEARCH_PAGE_TYPES.map((type) => {
+        const Icon = QUICK_SEARCH_TAB_ICONS[type]
+        const count = counts[type]
+        const isActive = type === state.type
+        return (
+          <li class="flex-1 shrink-0">
+            <a
+              href={buildTabHref(type)}
+              aria-current={isActive ? 'page' : undefined}
+              class:list={[
+                '-mb-px flex h-12 items-center justify-center gap-2 border-b-2 px-3.5 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus',
+                isActive
+                  ? 'border-brand-700 text-editorial-ink'
+                  : 'border-transparent hover:text-neutral-50',
+                !isActive && (count === 0 ? 'text-on-surface-subtle' : 'text-neutral-300'),
+              ]}
+            >
+              <Icon aria-hidden="true" className="size-4" strokeWidth={1.75} />
+              {SEARCH_TYPE_LABELS[type]}
+              {count !== undefined && (
+                <span
+                  class:list={[
+                    'rounded-editorial px-1.5 py-px text-[10px] tabular-nums',
+                    isActive ? 'bg-brand-900 text-editorial-ink' : 'bg-surface-overlay text-neutral-300',
+                  ]}
+                >
+                  {formatTabCount(count)}
+                </span>
+              )}
+            </a>
+          </li>
+        )
+      })
+    }
+  </ul>
+</nav>

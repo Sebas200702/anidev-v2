@@ -11,7 +11,8 @@
  * unreachable. Connections are acquired on demand per query; the pool retains
  * healthy connections and transparently recovers when the database returns.
  * An `error` listener logs idle-client failures instead of letting an unhandled
- * `error` event crash the process during a DB bounce.
+ * `error` event crash the process during a DB bounce. Every connection
+ * starts with {@link dbConfig.sessionOptions} (JIT off).
  *
  * @see {@link module:config/env} for `DATABASE_URL`
  * @see {@link db} for the exported Drizzle instance
@@ -29,6 +30,7 @@ export const poolOptions = {
   idleTimeoutMillis: 30_000,
   connectionTimeoutMillis: dbConfig.connectionTimeout,
   statement_timeout: dbConfig.statementTimeout,
+  options: dbConfig.sessionOptions,
 }
 
 /** Internal PostgreSQL connection pool; prefer {@link db} for queries. */

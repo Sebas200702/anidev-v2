@@ -4,7 +4,13 @@
  * @module domains/people/types
  */
 import type { z } from 'zod'
-import type { CAST_ROLES, PEOPLE_MEDIA } from '@people/constants'
+import type {
+  CAST_ROLES,
+  CHARACTER_SEARCH_ROLES,
+  PEOPLE_MEDIA,
+  PEOPLE_SEARCH_SORTS,
+  PERSON_SEARCH_KINDS,
+} from '@people/constants'
 import type {
   characterAppearanceSchema,
   characterCardSchema,
@@ -17,11 +23,33 @@ import type {
   personVoiceSchema,
 } from '@people/schemas/person-schema'
 import type { peopleSearchQuerySchema } from '@people/schemas/people-common-schema'
+import type {
+  characterSearchQuerySchema,
+  personSearchQuerySchema,
+} from '@people/schemas/people-search-schema'
 
 export type CastRole = (typeof CAST_ROLES)[number]
 export type PeopleMedium = (typeof PEOPLE_MEDIA)[number]
 export type PeopleSearchQuery = z.infer<typeof peopleSearchQuerySchema>
 export type PeoplePage = { page: number; limit: number }
+
+export type PeopleSearchSort = (typeof PEOPLE_SEARCH_SORTS)[number]
+export type CharacterSearchRole = (typeof CHARACTER_SEARCH_ROLES)[number]
+export type PersonSearchKind = (typeof PERSON_SEARCH_KINDS)[number]
+/** Character search: optional `query` (browse) plus filters and sort. */
+export type CharacterSearchQuery = z.infer<typeof characterSearchQuerySchema>
+/** Staff search: optional `query` (browse) plus filters and sort. */
+export type PersonSearchQuery = z.infer<typeof personSearchQuerySchema>
+/** What narrows the character list and its total (no paging, no order). */
+export type CharacterSearchFilters = Pick<
+  CharacterSearchQuery,
+  'query' | 'role' | 'language'
+>
+/** What narrows the staff list and its total (no paging, no order). */
+export type PersonSearchFilters = Pick<
+  PersonSearchQuery,
+  'query' | 'kind' | 'language' | 'decade'
+>
 
 export type CharacterCard = z.infer<typeof characterCardSchema>
 export type CharacterProfile = z.infer<typeof characterProfileSchema>

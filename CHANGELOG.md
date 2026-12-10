@@ -3,6 +3,27 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.31.0](https://github.com/Sebas200702/anidev-v2/compare/v0.30.0...v0.31.0) (2026-12-10)
+
+### Features
+
+- **showcase:** load search entries from the real search services ([3e8c674](https://github.com/Sebas200702/anidev-v2/commit/3e8c674973f5d0f96fa819a62a3157e8b3ce3832))
+
+### Code Refactoring
+
+- **search:** align the search domain with the repo conventions ([b8c5a7c](https://github.com/Sebas200702/anidev-v2/commit/b8c5a7c26457abd35bff55511f476de83033550d))
+- **search:** apply the AGENTS.md and DESIGN.md conventions ([6c25657](https://github.com/Sebas200702/anidev-v2/commit/6c25657f469b9baf59513e3419b1ec68b8f6b357))
+- **search:** split the quick-search component into unit folders ([ec8fa5a](https://github.com/Sebas200702/anidev-v2/commit/ec8fa5a7df54bde6d1ac24cfcda9b2f69b0fddb5))
+- move inline constants and split oversized anime and header files ([ee92a43](https://github.com/Sebas200702/anidev-v2/commit/ee92a43adee43e717b849c0b0b8c0a979f221853))
+
+## [0.30.0](https://github.com/Sebas200702/anidev-v2/releases/tag/v0.30.0) (2026-12-10)
+
+## What's Changed
+
+- feat(search): quick search modal and advanced search page by @S-kun-2007 in https://github.com/Sebas200702/anidev-v2/pull/205
+
+**Full Changelog**: https://github.com/Sebas200702/anidev-v2/compare/v0.29.1...v0.30.0
+
 ## [0.29.1](https://github.com/Sebas200702/anidev-v2/compare/v0.29.0...v0.29.1) (2026-12-09)
 
 ### Bug Fixes

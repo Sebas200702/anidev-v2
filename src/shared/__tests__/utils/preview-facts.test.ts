@@ -1,0 +1,83 @@
+/**
+ * Unit tests for the quick-search preview facts and formatters.
+ *
+ * @module shared/__tests__/utils/preview-facts
+ */
+import { describe, expect, it } from 'vitest'
+import {
+  formatCompact,
+  formatRange,
+  formatSpan,
+  getAge,
+  getPreviewFacts,
+  shortName,
+} from '@utils/preview-facts'
+import { getPreviewSubtitle } from '@components/quick-search/preview/subtitle'
+import type { AnimePreview } from '@utils/preview-facts'
+import type { QuickSearchRow } from '@utils/search-rows'
+
+const base = { thumb: 'poster', href: '/' } as const
+
+const anime: QuickSearchRow = {
+  ...base,
+  id: 'anime-52991',
+  type: 'anime',
+  title: "Frieren: Beyond Journey's End",
+  subtitle: 'Sousou no Frieren',
+  meta: 'TV · FALL 2023 · 28 EP · MADHOUSE',
+}
+
+const animePreview: AnimePreview = {
+  type: 'anime',
+  imageUrl: '/a',
+  synopsis: null,
+  genres: [],
+  titleJapanese: '葬送のフリーレン',
+  duration: '25 min per ep',
+  airedFrom: '2023-09-29',
+  airedTo: '2024-03-22',
+  source: 'Manga',
+  rating: null,
+  scoredBy: 951697,
+}
+
+describe('preview formatters', () => {
+  it('formats dates, counts, names and ages', () => {
+    expect(formatRange('2023-09-29', '2024-03-22')).toBe('Sep ’23 → Mar ’24')
+    expect(formatRange('2024-01-05', null)).toBe('Jan ’24 →')
+    expect(formatSpan('2020-09-01', null)).toBe('Sep ’20')
+    expect(formatCompact(951697)).toBe('952K')
+    expect(formatCompact(7848)).toBe('7.8K')
+    expect(shortName('Yamada, Kanehito')).toBe('K. Yamada')
+    expect(getAge('1990-09-27', new Date(2026, 8, 26))).toBe(35)
+    expect(getAge('1990-09-27', new Date(2026, 8, 27))).toBe(36)
+  })
+})
+
+describe('getPreviewFacts', () => {
+  it('reads anime facts from the row before the extras load', () => {
+    expect(getPreviewFacts(anime, undefined)).toEqual([
+      ['Season', 'Fall 2023'],
+      ['Episodes', '28'],
+      ['Studio', 'MADHOUSE'],
+    ])
+  })
+
+  it('adds runtime and airing dates once the extras load', () => {
+    expect(getPreviewFacts(anime, animePreview)).toEqual([
+      ['Season', 'Fall 2023'],
+      ['Episodes', '28 × 25 min'],
+      ['Studio', 'MADHOUSE'],
+      ['Aired', 'Sep ’23 → Mar ’24'],
+    ])
+  })
+})
+
+describe('getPreviewSubtitle', () => {
+  it('joins the romaji and the native title', () => {
+    expect(getPreviewSubtitle(anime, animePreview)).toBe(
+      'Sousou no Frieren · 葬送のフリーレン'
+    )
+    expect(getPreviewSubtitle(anime, undefined)).toBe('Sousou no Frieren')
+  })
+})

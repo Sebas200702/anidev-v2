@@ -1,0 +1,149 @@
+---
+/**
+ * Search pages — the `/search` landing and composed, indexable search URLs
+ * (`/search/{all|catalog}/{segment}…`).
+ *
+ * @module pages/search/[...slug]
+ * @remarks
+ * Container route. The path *is* the query: segments are parsed into a state
+ * ({@link parseSearchPath}); anything non-canonical (order, case, the GET
+ * filter form, legacy `?query=`) is 301-redirected to {@link buildSearchPath},
+ * and an invalid or unknown-facet path is a real 404 so crawlers cannot mint
+ * junk URLs. Data comes from {@link searchPageService}; executions are
+ * counted and recorded by {@link recordSearchExecution}.
+ */
+import { config } from '@config/index'
+import {
+  SearchAllSections,
+  SearchEmpty,
+  SearchBar,
+  SearchChips,
+  SearchFilters,
+  SearchHeader,
+  SearchLanding,
+  SearchPagination,
+  SearchResults,
+  SearchTabs,
+  SearchToolbar,
+  SearchTopResult,
+} from '@search/components'
+import { splitResults } from '@search/components/search-results'
+import { buildTopResultView } from '@search/components/search-top-result'
+import { SEARCH_PAGE_SIZE, SEARCH_TYPE_LABELS } from '@search/constants'
+import { countFilterOptions, searchFacetsService } from '@search/services/search-facets'
+import type { FilterVocabulary } from '@search/components/search-filters'
+import {
+  recordSearchExecution,
+  searchPageService,
+} from '@search/services/search-page'
+import { getSearchIndexing } from '@search/policies/search-indexing'
+import { buildSearchChips } from '@search/utils/search-links'
+import { buildSearchMetadata, buildSearchSummary } from '@search/utils/search-metadata'
+import {
+  buildSearchPath,
+  legacyQueryToSearchState,
+  parseSearchPath,
+} from '@search/utils/search-url'
+import { ServiceUnavailable } from '@shared/components/service-unavailable'
+import { InfraError } from '@shared/errors/app-error'
+import Base from '@layouts/base-layout.astro'
+
+const segments = Astro.params.slug?.split('/').filter(Boolean) ?? []
+const isLanding = !segments.length && ![...Astro.url.searchParams].length
+
+// The GET filter form and old query-string links land on the canonical path.
+if (!segments.length && !isLanding) {
+  const target = legacyQueryToSearchState(Astro.url.searchParams)
+  return Astro.redirect(target.type === 'all' && !target.q ? '/search' : buildSearchPath(target), 301)
+}
+
+const parsed = isLanding ? null : parseSearchPath(segments)
+if (parsed && !parsed.ok) return Astro.rewrite('/404')
+const state = parsed?.ok ? parsed.state : null
+if (state?.type === 'all' && !state.q) return Astro.redirect('/search', 301)
+const canonicalPath = state ? buildSearchPath(state) : '/search'
+if (state && Astro.url.pathname.replace(/\/+$/, '') !== canonicalPath) {
+  return Astro.redirect(canonicalPath, 301)
+}
+
+const userId = Astro.locals.user?.id
+let hasInfraError = false
+let landing, all, catalog
+let vocabulary: FilterVocabulary = { genres: [], demographics: [] }
+try {
+  if (!state) landing = await searchPageService.loadLanding(userId)
+  else if (state.type === 'all') all = await searchPageService.loadAll(state.q ?? '')
+  else {
+    catalog = await searchPageService.loadCatalog({ ...state, type: state.type })
+    if (!catalog.ok) return Astro.rewrite('/404')
+    if (state.type === 'anime' || state.type === 'manga') {
+      const [genres, demographics, counts] = await Promise.all([searchFacetsService.listGenres(), searchFacetsService.listDemographics(), countFilterOptions(state.type)])
+      vocabulary = { genres, demographics, counts }
+    }
+  }
+} catch (error) {
+  if (!(error instanceof InfraError)) throw error
+  hasInfraError = true
+}
+
+const result = catalog?.ok ? catalog.result : undefined
+const total = result?.total ?? all?.groups.reduce((sum, { total }) => sum + total, 0) ?? 0
+const labels = catalog?.ok ? catalog.labels : {}
+const runs = state && !hasInfraError ? await recordSearchExecution({ state, total, userId }) : 0
+const indexing = !state ? { shouldIndex: true } : hasInfraError ? { shouldIndex: false } : getSearchIndexing({ state, total, runs })
+if (hasInfraError) Astro.response.status = 503
+
+// Phones list anime, manga and music as rows, without the top card
+// (mockup); the toolbar switches them between grid and list.
+const canList = state?.type === 'anime' || state?.type === 'manga' || state?.type === 'music'
+const tabCounts = all
+  ? { all: total, ...Object.fromEntries(all.groups.map(({ type, total }) => [type, total])) }
+  : state && result ? { [state.type]: result.total } : {}
+const chips = state ? buildSearchChips(state, labels) : []
+const meta = state
+  ? buildSearchMetadata(state, { all: chips.map(({ label }) => label) }, total)
+  : { heading: 'Search everything', title: 'Search anime, manga, music and people - AniDev', description: 'Search and filter every AniDev catalog: anime, manga, music, characters, artists, staff, studios and magazines.' }
+const pageCount = Math.max(1, Math.ceil((result?.total ?? 0) / SEARCH_PAGE_SIZE))
+const eyebrow = state && state.type !== 'all' ? `Search / ${SEARCH_TYPE_LABELS[state.type]}` : state ? 'Search / All catalogs' : 'Search'
+const records = landing?.counts.reduce((sum, { total }) => sum + (total ?? 0), 0) ?? 0
+const summary = landing ? `${records.toLocaleString('en-US')} records · ${landing.counts.length} catalogs · type 3 letters to start` : state ? buildSearchSummary({ total, page: state.page, pageCount, chips, catalogs: all ? all.groups.length : undefined }) : undefined
+const buildPagePath = (target: number): string | undefined => (state ? buildSearchPath({ ...state, page: target }) : undefined)
+const prevUrl = state && state.page > 1 ? buildPagePath(state.page - 1) : undefined
+const nextUrl = state && result && state.page < pageCount ? buildPagePath(state.page + 1) : undefined
+const featured = catalog?.ok ? catalog.featured : all?.featured
+const topView = featured && buildTopResultView(featured, state?.type === 'all' ? 'Top match' : state?.q ? '#1 result' : 'Top of this list', `${SEARCH_TYPE_LABELS[featured.type]} · ${state?.q ? 'best match' : 'leads these filters'}`)
+---
+
+<Base title={meta.title} description={meta.description} imageUrl={config.baseImage} url={canonicalPath} noIndex={!indexing.shouldIndex} shouldFollowLinks prevUrl={prevUrl} nextUrl={nextUrl}>
+  {
+    hasInfraError ? (
+      <ServiceUnavailable title="We could not search right now" message="Something went wrong on our side. Please retry in a moment." retryHref={canonicalPath} />
+    ) : (
+      <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pt-10 pb-14 md:px-10">
+        <SearchHeader eyebrow={eyebrow} heading={landing ? 'Find anything in AniDev' : meta.heading} summary={summary} isCentered={!state} />
+        <div class:list={[!state && 'mx-auto w-full max-w-170']}><SearchBar formId="search-form" type={state?.type ?? 'all'} q={state?.q} /></div>
+        {state && <SearchTabs state={state} counts={tabCounts} />}
+        {landing && <SearchLanding view={landing} />}
+        {state && (
+          <div class="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
+            <SearchFilters state={state} vocabulary={vocabulary} labels={labels} formId="search-form" activeCount={chips.length} />
+            <section aria-label="Results" class="group/results flex min-w-0 flex-1 flex-col gap-5">
+              {result && total > 0 && <SearchToolbar state={state} total={total} pageSize={SEARCH_PAGE_SIZE} canToggleView={canList} />}
+              <SearchChips state={state} labels={labels} />
+              {topView && <div class="max-md:hidden"><SearchTopResult view={topView} /></div>}
+              {all && <SearchAllSections q={state.q ?? ''} groups={all.groups} />}
+              {result && (total === 0 ? (
+                <SearchEmpty state={state} filterCount={chips.length} />
+              ) : (
+                <>
+                  <SearchResults heading={meta.heading} {...splitResults(result)} canList />
+                  <SearchPagination state={state} pageCount={pageCount} total={result.total} pageSize={SEARCH_PAGE_SIZE} />
+                </>
+              ))}
+            </section>
+          </div>
+        )}
+      </div>
+    )
+  }
+</Base>

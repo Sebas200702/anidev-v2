@@ -5,8 +5,30 @@
  */
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 import { musicCardSchema } from '@music/schemas/music-card-schema'
-import { MUSIC_TYPE_CODE_BY_LABEL, MUSIC_TYPE_CODES } from '@music/constants'
+import {
+  MUSIC_LIST_SORTS,
+  MUSIC_MAX_RELEASE_YEAR,
+  MUSIC_MIN_RELEASE_YEAR,
+  MUSIC_STREAM_PROVIDERS,
+  MUSIC_TYPE_CODE_BY_LABEL,
+  MUSIC_TYPE_CODES,
+} from '@music/constants'
+import { splitProviderParam } from '@music/mappers/music-filters/helpers'
+import { queryNumber } from '@shared/schemas/query-schema'
 import { z } from 'zod'
+
+const knownProviders: readonly string[] = MUSIC_STREAM_PROVIDERS
+
+/** `?provider=spotify,apple` or repeated `?provider=` params. */
+const providerParamSchema = z
+  .union([z.string(), z.array(z.string())])
+  .refine(
+    (value) =>
+      splitProviderParam(value).every((provider) =>
+        knownProviders.includes(provider)
+      ),
+    { message: `provider must be one of ${MUSIC_STREAM_PROVIDERS.join(', ')}` }
+  )
 
 /**
  * **Request query schema** — raw query parameters for music list requests.
@@ -17,7 +39,10 @@ import { z } from 'zod'
  * | `page` | `z.coerce.number().int().min(1).default(1)` |
  * | `limit` | `z.coerce.number().int().min(1).max(100).default(10)` |
  * | `type` | optional — `OP`, `ED`, `UNK`, or labels `opening` / `ending` / `unknown` (case-insensitive; any other value is a `400`; normalized in mapper) |
- * | `query` | optional search string (theme title or title of its anime) |
+ * | `query` | optional search string (theme title or title of its anime); absent = browse |
+ * | `year` | optional release year (`music.release_date`), blank = missing |
+ * | `provider` | optional csv / repeated store slugs ({@link MUSIC_STREAM_PROVIDERS}) |
+ * | `sort` | optional `relevance` / `year` / `title` |
  */
 export const musicListFiltersParamsSchema = z.object({
   page: z.coerce.number().int().min(1).max(10_000).default(1),
@@ -32,6 +57,16 @@ export const musicListFiltersParamsSchema = z.object({
     )
     .optional(),
   query: z.string().optional(),
+  year: queryNumber(
+    z.coerce
+      .number()
+      .int()
+      .min(MUSIC_MIN_RELEASE_YEAR)
+      .max(MUSIC_MAX_RELEASE_YEAR)
+      .optional()
+  ),
+  provider: providerParamSchema.optional(),
+  sort: z.enum(MUSIC_LIST_SORTS).optional(),
 })
 
 /**
@@ -39,6 +74,8 @@ export const musicListFiltersParamsSchema = z.object({
  */
 export const musicListFiltersSchema = musicListFiltersParamsSchema.extend({
   type: z.enum(MUSIC_TYPE_CODES).optional(),
+  /** Deduplicated, in {@link MUSIC_STREAM_PROVIDERS} order (stable cache keys). */
+  provider: z.array(z.enum(MUSIC_STREAM_PROVIDERS)).optional(),
   /** Server-derived artist scope (`/api/people/:id/music`; never a client param). */
   artistIds: z.array(z.number().int().positive()).optional(),
 })

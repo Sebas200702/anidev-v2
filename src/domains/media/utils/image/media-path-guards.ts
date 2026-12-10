@@ -1,5 +1,5 @@
 /**
- * Type guards and constant sets for semantic media path parsing.
+ * Type guards for semantic media path parsing.
  *
  * @module domains/media/utils/image/media-path-guards
  * @remarks Validates entity, media-type, and size segments against
@@ -10,8 +10,11 @@
 
 import { mediaServiceConfig } from '@media/config'
 import {
+  MEDIA_SIZES,
   MUSIC_COVER_MEDIA_TYPE,
+  PRODUCER_LOGO_MEDIA_TYPE,
   MUSIC_MEDIA_TYPES,
+  RAW_ENTITIES,
   STREAMED_ENTITY_IMAGE_TYPES,
 } from '@media/constants'
 import type {
@@ -19,17 +22,6 @@ import type {
   MediaSize,
   MediaType,
 } from '@media/types/media-types'
-import { MediaSize as MediaSizeEnum } from '@media/types/media-types'
-
-/** Entity types that use free-form version/resolution segments instead of size/index. */
-export const RAW_ENTITIES = new Set(['episode', 'music'])
-
-/** Set of valid {@link MediaSize} enum string values for path parsing. */
-const MEDIA_SIZES: Set<MediaSize> = new Set([
-  MediaSizeEnum.DEFAULT,
-  MediaSizeEnum.SMALL,
-  MediaSizeEnum.LARGE,
-])
 
 /**
  * @param type - Raw third-or-fourth segment candidate
@@ -74,6 +66,7 @@ export const isValidMediaType = (
     return MUSIC_MEDIA_TYPES.has(type) || type === MUSIC_COVER_MEDIA_TYPE
   }
   if (entity === 'episode') return true
+  if (entity === 'studio') return type === PRODUCER_LOGO_MEDIA_TYPE
   return isSupportedMediaType(type)
 }
 

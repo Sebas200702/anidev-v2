@@ -8,17 +8,14 @@
  * pages are deterministic. Never interpolates raw input into SQL.
  */
 import { anime } from '@db/schemas/anime'
-import { RELEVANCE_RANK_ALIAS } from '@anime/constants'
+import {
+  RELEVANCE_LENGTH_ALIAS,
+  RELEVANCE_RANK_ALIAS,
+  RELEVANCE_TIER_ALIAS,
+} from '@anime/constants'
 import type { AnimeSortField } from '@anime/schemas/anime-list-schema'
-import { asc, desc, sql, type SQL } from 'drizzle-orm'
-
-/**
- * Trigram similarity ranking expression for the relevance sort, aliased so it is
- * emitted as `... as "sim_rank"` and can be referenced by ORDER BY under
- * `SELECT DISTINCT`.
- */
-export const relevanceRankExpr = (query: string) =>
-  sql`similarity(${anime.title}, ${query})`.as(RELEVANCE_RANK_ALIAS)
+import { relevanceOrderSql } from '@lib/db/text-rank'
+import { asc, sql, type SQL } from 'drizzle-orm'
 
 /** Primary-sort column per non-relevance whitelisted field. */
 const sortColumn = {
@@ -37,8 +34,10 @@ const sortColumn = {
  * @remarks
  * The primary field is always `NULLS LAST`, so rows missing the sorted value
  * (e.g. unscored anime) trail the list instead of leading it.
- * `relevance` ranks by `pg_trgm` `similarity(title, query)` (always
- * most-similar-first, ignoring `order`) and relies on the GIN trigram index.
+ * `relevance` (always closest-first, ignoring `order`) ranks by the best
+ * match tier across the titles, then `members`, trigram similarity and title
+ * length ({@link relevanceOrderSql}); it orders by the select-list aliases
+ * of `relevanceColumns`, which `SELECT DISTINCT` requires.
  */
 export const buildAnimeListSort = ({
   sort = 'score',
@@ -50,9 +49,13 @@ export const buildAnimeListSort = ({
   query?: string
 }): SQL[] => {
   if (sort === 'relevance' && query?.trim()) {
-    // Order by the select-list alias (required by SELECT DISTINCT), not the raw
-    // expression. The repository selects `relevanceRankExpr` as this alias.
-    return [desc(sql.identifier(RELEVANCE_RANK_ALIAS)), asc(anime.malId)]
+    return relevanceOrderSql({
+      tier: sql`${sql.identifier(RELEVANCE_TIER_ALIAS)}`,
+      popularity: sql`${anime.members}`,
+      similarity: sql`${sql.identifier(RELEVANCE_RANK_ALIAS)}`,
+      length: sql`${sql.identifier(RELEVANCE_LENGTH_ALIAS)}`,
+      id: sql`${anime.malId}`,
+    })
   }
 
   const field = sort === 'relevance' ? 'score' : sort
@@ -64,5 +67,8 @@ export const buildAnimeListSort = ({
       ? sql`${column} asc nulls last`
       : sql`${column} desc nulls last`
 
-  return [primary, asc(anime.malId)]
+  // Equal scores follow the MAL rank the cards show (#5 before #6).
+  const tiebreak = field === 'score' ? [sql`${anime.rank} asc nulls last`] : []
+
+  return [primary, ...tiebreak, asc(anime.malId)]
 }

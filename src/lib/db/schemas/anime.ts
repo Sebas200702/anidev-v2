@@ -13,6 +13,7 @@
  * @see {@link module:lib/db/schemas/anime-media} for poster and image assets
  * @see {@link module:lib/db/schemas/anime-external} for third-party IDs
  */
+import { sql } from 'drizzle-orm'
 import {
   index,
   integer,
@@ -80,6 +81,13 @@ export const anime = pgTable(
     index('anime_type_idx').on(t.type),
     index('anime_rating_idx').on(t.rating),
     index('anime_broadcast_day_idx').on(t.broadcastDay),
+    // Covering lookup for joins that only need the parental floor and the
+    // popularity of an anime (search filters, ranking, enrichment): an
+    // index-only nested loop instead of a hash over the whole (wide) table.
+    index('anime_mal_id_rating_members_idx').on(t.malId, t.rating, t.members),
+    // Case-insensitive title equality (manga preview adaptation lookup).
+    index('anime_title_lower_idx').on(sql`lower(${t.title})`),
+    index('anime_title_english_lower_idx').on(sql`lower(${t.titleEnglish})`),
   ]
 )
 

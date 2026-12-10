@@ -17,13 +17,15 @@ vi.mock('@config/env', () => ({
   },
 }))
 
-const { select, floor } = vi.hoisted(() => ({
+const { select, execute, floor } = vi.hoisted(() => ({
   select: vi.fn(),
-  floor: { sentinel: {} as unknown },
+  execute: vi.fn(),
+  floor: { sentinel: {} as unknown, set: {} as unknown },
 }))
-vi.mock('@db/client', () => ({ db: { select } }))
+vi.mock('@db/client', () => ({ db: { select, execute } }))
 vi.mock('@people/repositories/shared/safe-character', () => ({
   safeCharacterSql: () => floor.sentinel,
+  safeCharacterIdSql: () => floor.set,
 }))
 
 const { characterSearchRepository } = await import(
@@ -46,20 +48,32 @@ describe('character repositories apply the floor', () => {
   })
 
   it('on the search page', async () => {
-    const { chain, wheres } = captureWhere([])
-    select.mockReturnValue(chain)
+    execute.mockResolvedValue({ rows: [] })
 
     await characterSearchRepository.search({ query: 'ab', page: 1, limit: 5 })
 
-    expect(containsChunk(wheres.at(-1), floor.sentinel)).toBe(true)
+    expect(containsChunk(execute.mock.calls.at(-1)?.[0], floor.sentinel)).toBe(
+      true
+    )
   })
 
   it('on the search count', async () => {
-    const { chain, wheres } = captureWhere([{ value: 0 }])
-    select.mockReturnValue(chain)
+    execute.mockResolvedValue({ rows: [{ total: 0 }] })
 
     await characterSearchRepository.count('ab')
 
-    expect(containsChunk(wheres.at(-1), floor.sentinel)).toBe(true)
+    expect(containsChunk(execute.mock.calls.at(-1)?.[0], floor.sentinel)).toBe(
+      true
+    )
+  })
+
+  it('on the browse page and its count (set-based floor)', async () => {
+    execute.mockResolvedValue({ rows: [{ total: 0 }] })
+
+    await characterSearchRepository.search({ page: 1, limit: 5 })
+    expect(containsChunk(execute.mock.calls.at(-1)?.[0], floor.set)).toBe(true)
+
+    await characterSearchRepository.count({ role: ['Main'] })
+    expect(containsChunk(execute.mock.calls.at(-1)?.[0], floor.set)).toBe(true)
   })
 })

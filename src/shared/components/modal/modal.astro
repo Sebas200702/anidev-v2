@@ -1,0 +1,49 @@
+---
+/**
+ * Modal — native `<dialog>` shared by every modal of the app.
+ *
+ * @module shared/components/modal
+ * @remarks
+ * Open it with any element carrying `data-modal-open="<id>"`; close it with
+ * a `[data-modal-close]` inside, a press on the backdrop or Escape, or from
+ * a script with `openModal`. A page swap closes it too, and the page behind
+ * does not scroll while one is open. `placement="bottom"` makes it a sheet that slides up
+ * from the bottom edge (phones). The content fills the box, so a press on
+ * the `<dialog>` itself is a press on the backdrop. Behaviour lives in
+ * `script.ts` (one set of document listeners for all modals).
+ *
+ * @example
+ * ```astro
+ * <button type="button" data-modal-open="filters">Filters</button>
+ * <Modal id="filters" label="Filters" placement="bottom">…</Modal>
+ * ```
+ */
+import type { ModalProps as Props } from './types'
+
+const { id, label, placement = 'center', class: className } = Astro.props as Props
+const PLACEMENTS = {
+  center: 'm-auto max-h-[90dvh] w-[min(92vw,40rem)]',
+  bottom:
+    'mx-0 mt-auto mb-0 max-h-[85dvh] w-full max-w-none translate-y-0 transition-transform duration-200 starting:open:translate-y-full motion-reduce:transition-none',
+  free: '',
+}
+---
+
+<dialog
+  id={id}
+  aria-label={label}
+  data-modal
+  class:list={[
+    'bg-transparent p-0 text-inherit backdrop:bg-neutral-950/70',
+    PLACEMENTS[placement],
+    className,
+  ]}
+>
+  <slot />
+</dialog>
+
+<script>
+  import { initModals } from './script'
+
+  initModals()
+</script>

@@ -34,6 +34,9 @@ const mangaCard = {
   imageUrl: 'http://localhost:4321/media/manga/2/cover/large',
   smallImageUrl: 'http://localhost:4321/media/manga/2/cover/small',
   altImageText: 'Berserk',
+  titleEnglish: 'Berserk',
+  volumes: 42,
+  serialization: 'Young Animal',
 }
 
 const call = (qs: string) =>
@@ -77,6 +80,10 @@ describe('GET /api/search', () => {
   it.each([
     ['music', { type: 'music', list: [] as unknown[], total: 0 }],
     ['characters', { type: 'characters', list: [] as unknown[], total: 0 }],
+    ['artists', { type: 'artists', list: [] as unknown[], total: 0 }],
+    ['staff', { type: 'staff', list: [] as unknown[], total: 0 }],
+    ['studios', { type: 'studios', list: [] as unknown[], total: 0 }],
+    ['magazines', { type: 'magazines', list: [] as unknown[], total: 0 }],
   ])('accepts type=%s', async (type, value) => {
     search.mockResolvedValue({ value, isStale: false })
     const response = await call(`?q=spike&type=${type}`)
@@ -93,6 +100,7 @@ describe('GET /api/search', () => {
     '?q=x&type=novel',
     '?q=x&page=0',
     '?q=x&type=characters',
+    '?q=x&type=staff',
   ])('rejects invalid input %s', async (qs) => {
     const response = await call(qs)
     expect(response.status).toBe(400)

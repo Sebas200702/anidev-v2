@@ -1,0 +1,27 @@
+---
+/**
+ * NavigationProgress — page-wide feedback while a View Transition loads.
+ *
+ * @module shared/components/navigation-progress
+ * @remarks
+ * The quick-search {@link LoadingBar}, pinned to the top of the viewport
+ * and persisted across swaps (`transition:persist`) so it can finish its
+ * fill on the new page. While the next page loads, `script.ts` marks
+ * `<html data-navigating>`: the layout's `<main>` dims and turns `inert`,
+ * so nothing on the leaving page can be clicked twice.
+ */
+import { LoadingBar } from '@components/loading-bar'
+---
+
+<div
+  transition:persist="navigation-progress"
+  class="pointer-events-none fixed inset-x-0 top-0 z-60"
+>
+  <LoadingBar data-navigation-progress />
+</div>
+
+<script>
+  import { initNavigationProgress } from './script'
+
+  initNavigationProgress()
+</script>

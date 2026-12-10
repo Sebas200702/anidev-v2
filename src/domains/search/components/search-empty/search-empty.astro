@@ -1,0 +1,55 @@
+---
+/**
+ * SearchEmpty — illustrated empty state of the search page.
+ *
+ * @module domains/search/components/search-empty
+ * @remarks
+ * Same plate illustration as the quick-search modal's "no results", then
+ * the reason and the ways out from {@link buildEmptyView}: clear the
+ * filters, widen to every catalog, or go back to page 1. Links only.
+ */
+import { NoResultsIllustration } from '@components/no-results-illustration'
+import type { SearchUrlState } from '@search/utils/search-url'
+import { IconArrowRight } from '@tabler/icons-react'
+import { buildEmptyView } from './view'
+
+interface Props {
+  state: SearchUrlState
+  /** Applied filters (the chips on screen). */
+  filterCount: number
+}
+
+const { state, filterCount } = Astro.props as Props
+const { title, text, actions } = buildEmptyView(state, filterCount)
+---
+
+<div
+  role="status"
+  class="rounded-editorial flex flex-col items-center gap-3 border border-dashed border-neutral-800 px-6 py-12 text-center"
+>
+  <NoResultsIllustration patternId="search-empty-hatch" />
+  <h2
+    class="font-display mt-2 max-w-full text-xl tracking-[0.04em] break-words text-neutral-50 uppercase"
+  >
+    {title}
+  </h2>
+  <p class="max-w-sm text-sm text-neutral-400">{text}</p>
+  {
+    actions.length > 0 && (
+      <div class="mt-3 flex flex-wrap justify-center gap-2.5">
+        {actions.map(({ label, href, isPrimary }) => (
+          <a
+            href={href}
+            class:list={[
+              'h-10 px-4! py-0! text-[11px]! tracking-[0.16em]!',
+              isPrimary ? 'button-primary' : 'button-secondary',
+            ]}
+          >
+            {label}
+            <IconArrowRight aria-hidden="true" className="size-3.5" />
+          </a>
+        ))}
+      </div>
+    )
+  }
+</div>

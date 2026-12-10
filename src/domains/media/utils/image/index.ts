@@ -24,7 +24,6 @@ export {
   normalizeOptimizeOptions,
 } from './optimize-util'
 export {
-  RAW_ENTITIES,
   isSupportedMediaType,
   isSupportedEntity,
   isSupportedMediaSize,

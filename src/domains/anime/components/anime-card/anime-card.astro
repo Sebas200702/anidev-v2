@@ -7,13 +7,13 @@
  * Pure presentational Astro component. Receives an {@link AnimeCard}
  * payload from the container page (no data fetching inside).
  *
- * Built to hold at ~160 px (two mobile columns, six desktop columns): type
- * and score ride on the poster as chips (the score chip hides when there is
- * no score), the title wraps to two lines, and one short meta line carries
- * a brand rule, the status dot and the year. The status is the dot alone —
- * its label stays in the link's accessible name and the dot's `title` — and pulses
- * only while a series is airing. Hover and focus share one state: brand
- * border with the hard offset shadow, focus-coloured title, growing rule.
+ * Built to hold at ~160 px (two mobile columns, six desktop columns). The
+ * poster carries three overlays: the shared {@link StatusChip} top-left, a
+ * `#N` rank badge top-right (top {@link ANIME_CARD_RANK_BADGE_MAX} only) and
+ * the score bottom-right (hidden without a score). Below it the title wraps
+ * to two lines over a mono meta line — `TV · Fall 2023 · 28 EP`
+ * ({@link getAnimeCardMeta}). Hover and focus share one state: brand border
+ * with the hard offset shadow and a focus-coloured title.
  *
  * @example
  * ```astro
@@ -24,9 +24,10 @@
  * @see {@link mapAnimeCard}
  */
 import Picture from '@components/picture/picture.astro'
+import { StatusChip } from '@components/status-chip'
 import type { AnimeCard } from '@anime/types'
 import { IconStarFilled } from '@tabler/icons-react'
-import { getStatusDotClass } from '@utils/get-status-color'
+import { getAnimeCardMeta, getAnimeCardRankLabel } from './meta'
 
 interface Props {
   anime: AnimeCard
@@ -35,10 +36,10 @@ interface Props {
 const { anime } = Astro.props as Props
 
 const status = anime.status ?? ''
-const isAiring = status === 'Currently Airing'
-const dotClass = getStatusDotClass(status)
-const chipClass =
-  'bg-surface/85 font-heading text-on-surface absolute top-2 inline-flex items-center gap-1 rounded-editorial px-1.5 py-0.5 text-[11px] font-semibold tracking-wider'
+const meta = getAnimeCardMeta(anime)
+const rankLabel = getAnimeCardRankLabel(anime.rank)
+const overlayClass =
+  'font-label absolute inline-flex items-center gap-1 rounded-editorial px-1.5 py-1 text-[11px] leading-none font-semibold tracking-wider'
 ---
 
 <article class="anime-card relative flex w-full max-w-60 min-w-0">
@@ -48,7 +49,7 @@ const chipClass =
     class="group focus-visible:outline-focus flex w-full min-w-0 flex-col gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
   >
     <div
-      class="border-border group-hover:border-focus group-hover:shadow-hard group-focus-visible:border-focus group-focus-visible:shadow-hard relative aspect-2/3 overflow-hidden rounded-md border transition-[border-color,box-shadow] duration-300"
+      class="border-border group-hover:border-focus group-hover:shadow-hard group-focus-visible:border-focus group-focus-visible:shadow-hard relative aspect-2/3 overflow-hidden rounded-lg border transition-[border-color,box-shadow] duration-300"
     >
       <Picture
         imageUrl={anime.imageUrl}
@@ -56,54 +57,46 @@ const chipClass =
         alt={anime.altImageText}
         imageStyles="w-full h-full"
       />
-      <span class:list={[chipClass, 'left-2 uppercase']}>
-        {anime.type || 'Anime'}
+      <span class="absolute top-2 left-2 max-w-[calc(100%-3.5rem)]">
+        <StatusChip status={status} />
       </span>
       {
+        rankLabel && (
+          <span
+            class:list={[overlayClass, 'bg-editorial-accent top-2 right-2 text-neutral-50']}
+            title="MyAnimeList rank"
+          >
+            {rankLabel}
+          </span>
+        )
+      }
+      {
         anime.score != null && (
-          <span class:list={[chipClass, 'right-2']}>
-            <IconStarFilled
-              className="text-warning size-3"
-              aria-hidden="true"
-            />
+          <span
+            class:list={[
+              overlayClass,
+              'border-border-strong bg-surface/90 text-on-surface right-2 bottom-2 border',
+            ]}
+          >
+            <IconStarFilled className="text-editorial-ink size-3" aria-hidden="true" />
             {anime.score}
           </span>
         )
       }
     </div>
-    <div class="flex min-w-0 flex-col gap-1.5 px-0.5">
+    <div class="flex min-w-0 flex-col gap-1 px-0.5">
       <h3
-        class="font-heading text-on-surface group-hover:text-focus group-focus-visible:text-focus line-clamp-2 text-sm leading-tight font-semibold transition-colors duration-200"
+        class="font-heading text-on-surface group-hover:text-focus group-focus-visible:text-focus line-clamp-2 text-sm leading-tight font-bold transition-colors duration-200"
       >
         {anime.title}
       </h3>
-      <p
-        class="font-heading text-on-surface-muted flex items-center gap-2 text-[11px]"
-      >
-        <span
-          aria-hidden="true"
-          class="bg-editorial-accent block h-px w-4 transition-[width] duration-300 ease-out group-hover:w-8 group-focus-visible:w-8"
-        ></span>
-        {
-          status && (
-            <span class="relative flex size-2" title={status}>
-              <span
-                aria-hidden="true"
-                class:list={[
-                  'absolute inline-flex size-full rounded-full opacity-75',
-                  dotClass,
-                  { 'animate-ping motion-reduce:animate-none': isAiring },
-                ]}
-              />
-              <span
-                aria-hidden="true"
-                class:list={['relative inline-flex size-2 rounded-full', dotClass]}
-              />
-            </span>
-          )
-        }
-        <span>{anime.year || '—'}</span>
-      </p>
+      {
+        meta && (
+          <p class="font-label text-on-surface-muted truncate text-[11px] tracking-wider uppercase">
+            {meta}
+          </p>
+        )
+      }
     </div>
   </a>
 </article>

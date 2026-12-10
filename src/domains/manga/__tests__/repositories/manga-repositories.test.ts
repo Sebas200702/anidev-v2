@@ -32,7 +32,7 @@ beforeEach(() => {
 
 describe('mangaListRepository', () => {
   it('returns rows for getMangaList', async () => {
-    selectDistinct.mockReturnValue(chainResolving([{ manga: { malId: 1 } }]))
+    select.mockReturnValue(chainResolving([{ manga: { malId: 1 } }]))
     const rows = await mangaListRepository.getMangaList({
       page: 1,
       limit: 10,
@@ -52,7 +52,7 @@ describe('mangaListRepository', () => {
   })
 
   it('wraps errors', async () => {
-    selectDistinct.mockImplementation(throwOnQuery)
+    select.mockImplementation(throwOnQuery)
     await expect(
       mangaListRepository.getMangaList({ page: 1, limit: 10 } as any)
     ).rejects.toBeInstanceOf(InfraError)

@@ -10,24 +10,9 @@ import {
   isKnownValue,
 } from '@anime/components/anime-details/format'
 import type { AnimeFullDetails } from '@anime/types'
-import { IconTag, type TablerIcon } from '@tabler/icons-react'
-import { GENRE_ICONS } from './constants'
-import type { GenreChip, InfoLink, InfoRow } from './types'
-
-const MONTHS = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-] as const
+import { slugify } from '@utils/string'
+import { MONTHS } from './constants'
+import type { InfoLink, InfoRow } from './types'
 
 const formatMonthYear = (iso: string): string | undefined => {
   const date = new Date(iso)
@@ -69,39 +54,34 @@ const formatEpisodes = ({
  * Links every animation studio to its producer search.
  *
  * @param producers - Companies with their role
- * @returns Studios only, as `/search?producer={malId}` links
+ * @returns Studios only, as `/search/anime/producer-{malId}` links
  */
 export const getStudioLinks = (
   producers: AnimeFullDetails['producers']
 ): InfoLink[] =>
   producers
     .filter(({ role }) => role === 'studio')
-    .map(({ name, malId }) => ({ name, href: `/search?producer=${malId}` }))
+    .map(({ name, malId }) => ({
+      name,
+      href: `/search/anime/producer-${malId}`,
+    }))
 
 /**
- * Builds the genre and theme chips.
- *
- * @remarks
- * `/search?genre=` filters by genre name, so only genres link there; themes
- * have no search filter and render as plain chips.
+ * Links genres and themes to their genre search.
  *
  * @param full - Full DTO
- * @returns Genres (linked as `/search?genre={name}`) then themes (no `href`);
- * a theme that repeats a genre name appears once, as the genre
+ * @returns Genres then themes, as `/search/anime/genre-{slug}` links; a theme
+ * that repeats a genre (same `malId`) appears once
  */
 export const getGenreLinks = ({
   genres,
   themes,
-}: Pick<AnimeFullDetails, 'genres' | 'themes'>): GenreChip[] => {
-  const genreChips = genres.map(({ name }) => ({
+}: Pick<AnimeFullDetails, 'genres' | 'themes'>): InfoLink[] => {
+  const unique = new Map([...genres, ...themes].map((tag) => [tag.malId, tag]))
+  return [...unique.values()].map(({ name }) => ({
     name,
-    href: `/search?genre=${encodeURIComponent(name)}`,
+    href: `/search/anime/genre-${slugify(name)}`,
   }))
-  const genreNames = new Set(genres.map(({ name }) => name))
-  const themeChips = themes
-    .filter(({ name }) => !genreNames.has(name))
-    .map(({ name }) => ({ name }))
-  return [...genreChips, ...themeChips]
 }
 
 /**
@@ -134,11 +114,4 @@ export const buildInfoRows = (full: AnimeFullDetails): InfoRow[] => {
   return rows.filter(({ value }) => isKnownValue(value))
 }
 
-/**
- * Glyph for a genre or theme chip.
- *
- * @param name - MAL genre or theme name
- * @returns Its icon from {@link GENRE_ICONS}, or a tag
- */
-export const getGenreIcon = (name: string): TablerIcon =>
-  GENRE_ICONS[name] ?? IconTag
+export { getGenreIcon } from '@components/genre-tag/helpers'

@@ -1,0 +1,49 @@
+---
+/**
+ * TopResultContext — the labelled strip of related works, songs or people.
+ *
+ * @module domains/search/components/search-top-result/top-result-context
+ */
+import Picture from '@components/picture/picture.astro'
+import { toLqipUrl } from '@utils/media-variant'
+import type { TopResultView } from './types'
+
+interface Props {
+  context: NonNullable<TopResultView['context']>
+}
+
+const { context } = Astro.props as Props
+---
+
+<div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+  <span class="font-label text-on-surface-subtle text-[10px] tracking-[0.14em] uppercase">
+    {context.label}
+  </span>
+  <ul class="flex min-w-0 flex-wrap gap-3">
+    {
+      context.items.slice(0, 3).map(({ title, imageUrl, href, isRound }) => {
+        const Tag = href ? 'a' : 'span'
+        return (
+          <li class="min-w-0">
+            <Tag
+              href={href}
+              class="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus flex max-w-56 min-w-0 items-center gap-2 text-xs transition-colors focus-visible:outline-2"
+            >
+              {imageUrl && (
+                <span
+                  class:list={[
+                    'border-border-strong block shrink-0 overflow-hidden border',
+                    isRound ? 'size-9 rounded-full' : 'h-11 w-8 rounded-lg',
+                  ]}
+                >
+                  <Picture imageUrl={imageUrl} smallImageUrl={toLqipUrl(imageUrl)} alt="" imageStyles="size-full object-cover" width={36} height={44} />
+                </span>
+              )}
+              <span class="truncate">{title}</span>
+            </Tag>
+          </li>
+        )
+      })
+    }
+  </ul>
+</div>

@@ -1,0 +1,40 @@
+---
+/**
+ * StatusChip — airing/publishing status as a compact editorial chip.
+ *
+ * @module shared/components/status-chip
+ * @remarks
+ * Normalises the raw status with `@utils/status`, so anime and manga share one
+ * vocabulary. The mark (solid dot, hollow ring for a paused title, cross for a
+ * discontinued one) carries the colour; the label always names the status, so
+ * colour is never the only signal. Renders nothing for unknown statuses.
+ * `getStatusChipParts` + `STATUS_CHIP_CLASSES` rebuild the same markup on the
+ * client.
+ *
+ * @example
+ * ```astro
+ * <StatusChip status={anime.status} />
+ * ```
+ */
+import {
+  getStatusChipParts,
+  getStatusMarkClass,
+  STATUS_CHIP_CLASSES,
+  STATUS_CROSS_GLYPH,
+} from '@utils/status'
+import type { StatusChipProps } from './types'
+
+const { status } = Astro.props as StatusChipProps
+const parts = getStatusChipParts(status)
+---
+
+{
+  parts && (
+    <span class={STATUS_CHIP_CLASSES.root} data-status={parts.status}>
+      <span aria-hidden="true" class={getStatusMarkClass(parts)}>
+        {parts.mark === 'cross' ? STATUS_CROSS_GLYPH : null}
+      </span>
+      <span class={STATUS_CHIP_CLASSES.label}>{parts.label}</span>
+    </span>
+  )
+}

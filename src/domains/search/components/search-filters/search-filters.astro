@@ -1,0 +1,120 @@
+---
+/**
+ * SearchFilters — the filter panel of one search catalog.
+ *
+ * @module domains/search/components/search-filters
+ * @remarks
+ * Pure view: {@link buildFilterGroups} decides the groups each catalog
+ * shows; this draws them. Plain controls joined to the search form through
+ * `form="…"`, so filtering works with JavaScript disabled — the GET form
+ * lands on `/search?…` and the route 301s to the canonical path. Id facets
+ * without a control (studio, magazine) ride along as hidden fields.
+ *
+ * Below `md` the panel is a bottom-sheet {@link Modal} opened by the
+ * "Filters" button (backdrop, Escape and the X close it); from `md` the
+ * same dialog is shown closed, as a sticky sidebar.
+ */
+import type { ResolvedFacets } from '@search/services/search-facets'
+import { buildSearchPath, type SearchUrlState } from '@search/utils/search-url'
+import { SEARCH_TYPE_LABELS } from '@search/constants'
+import {
+  IconAdjustmentsHorizontal,
+  IconChevronUp,
+  IconX,
+} from '@tabler/icons-react'
+import { Modal } from '@components/modal'
+import FilterGroup from './filter-group.astro'
+import { buildFilterGroups } from './groups'
+import type { FilterVocabulary } from './types'
+
+interface Props {
+  state: SearchUrlState
+  vocabulary: FilterVocabulary
+  /** `id` of the {@link SearchBar} form these controls belong to. */
+  formId: string
+  /** Names of the applied facets (studio and magazine labels). */
+  labels?: ResolvedFacets
+  /** Active filters, shown on the toggle and the panel heading. */
+  activeCount?: number
+}
+
+const {
+  state,
+  vocabulary,
+  formId,
+  labels = {},
+  activeCount = 0,
+} = Astro.props as Props
+const groups = buildFilterGroups(state, vocabulary, labels)
+const clearHref = buildSearchPath({
+  type: state.type,
+  q: state.q,
+  genre: [],
+  status: [],
+  format: [],
+  page: 1,
+})
+// The sort lives in the results toolbar; applying filters keeps it.
+const hidden = [
+  ['sort', state.sort],
+  ['producer', state.producer?.join(',')],
+  ['magazine', state.magazine?.join(',')],
+] as const
+---
+
+{
+  groups.length > 0 && (
+    <div class="md:sticky md:top-36 md:w-70 md:shrink-0 md:self-start">
+      <button
+        type="button"
+        data-modal-open="search-filters"
+        aria-haspopup="dialog"
+        class="border-border-strong font-heading focus-visible:outline-focus rounded-editorial flex w-full cursor-pointer items-center gap-2.5 border px-4 py-3 text-sm font-semibold focus-visible:outline-2 md:hidden"
+      >
+        <IconAdjustmentsHorizontal aria-hidden="true" className="text-editorial-ink size-4" />
+        <span class="flex-1 text-left">Filters</span>
+        {activeCount > 0 && <span class="font-label bg-brand-900 text-editorial-ink rounded-editorial px-1.5 py-0.5 text-[10px]">{activeCount}</span>}
+        <IconChevronUp aria-hidden="true" className="size-4" />
+      </button>
+      <Modal
+        id="search-filters"
+        label="Filters"
+        placement="bottom"
+        class="md:static md:m-0 md:block md:max-h-none md:w-auto md:translate-y-0 md:overflow-visible md:transition-none"
+      >
+      <aside
+        aria-label="Filters"
+        class="bg-surface-raised border-border flex max-h-[85dvh] flex-col overflow-y-auto rounded-t-editorial border-t text-sm md:max-h-[calc(100dvh-10rem)] md:rounded-editorial md:border"
+      >
+        <span aria-hidden="true" class="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-neutral-700 md:hidden" />
+        <div class="border-border flex items-center gap-2.5 border-b px-4 py-3.5">
+          <IconAdjustmentsHorizontal aria-hidden="true" className="text-editorial-ink size-5.5" />
+          <h2 class="font-display flex-1 text-base tracking-[0.12em] text-neutral-50 uppercase">Filters<span class="md:hidden"> · {SEARCH_TYPE_LABELS[state.type]}</span></h2>
+          {activeCount > 0 && (
+            <>
+              <span class="font-label bg-brand-900 text-editorial-ink rounded-editorial px-1.5 py-px text-[10px]">{activeCount}</span>
+              <a href={clearHref} class="font-label hover:text-on-surface focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2 text-[11px] tracking-[0.16em] text-neutral-300 uppercase">Reset</a>
+            </>
+          )}
+          <button type="button" data-modal-close aria-label="Close filters" class="cursor-pointer text-neutral-300 hover:text-neutral-50 focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2 md:hidden"><IconX aria-hidden="true" className="size-4.5" /></button>
+        </div>
+        {hidden.map(([name, ids]) =>
+          ids ? <input type="hidden" name={name} value={ids} form={formId} /> : null
+        )}
+        {groups.map((group) => <FilterGroup group={group} formId={formId} />)}
+        <div class="bg-surface-raised sticky bottom-0 mt-auto border-t border-neutral-900/70 p-4">
+          <button type="submit" form={formId} class="button-primary w-full"><span class="md:hidden">Show results</span><span class="max-md:hidden">Apply filters</span></button>
+        </div>
+      </aside>
+      </Modal>
+    </div>
+  )
+}
+
+<script>
+  import { initFilterCollapse } from './collapse'
+  import { initFilterSheet } from './sheet'
+
+  initFilterCollapse()
+  initFilterSheet()
+</script>

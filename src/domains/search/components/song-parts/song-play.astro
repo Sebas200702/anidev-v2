@@ -1,0 +1,52 @@
+---
+/**
+ * SongPlay — the preview button of a music card, driven by the shared
+ * anime-themes player through `data-theme-play`.
+ *
+ * @module domains/search/components/song-parts/song-play
+ * @remarks
+ * The player flips `aria-pressed`; the button shows pause and turns white
+ * while it plays. Loads the player script, which Astro bundles once per page.
+ */
+import {
+  IconPlayerPauseFilled,
+  IconPlayerPlayFilled,
+} from '@tabler/icons-react'
+
+interface Props {
+  audioUrl: string
+  title: string
+  /** Shape and position classes (size, radius, offsets). */
+  class: string
+  /** Classes of the glyph (its size). */
+  iconClass?: string
+}
+
+const { audioUrl, title, class: className, iconClass = 'size-4' } = Astro.props as Props
+---
+
+<button
+  type="button"
+  data-theme-play={audioUrl}
+  aria-pressed="false"
+  aria-label={`Play ${title} preview`}
+  class:list={[
+    'group/play bg-editorial-accent hover:bg-brand-800 focus-visible:outline-focus aria-pressed:text-brand-950 grid cursor-pointer place-items-center border-2 border-surface text-neutral-50 shadow-hard-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:bg-neutral-50',
+    className,
+  ]}
+>
+  <IconPlayerPlayFilled aria-hidden="true" className={`${iconClass} group-aria-pressed/play:hidden`} />
+  <IconPlayerPauseFilled aria-hidden="true" className={`${iconClass} hidden group-aria-pressed/play:block`} />
+</button>
+
+<script>
+  // One delegated listener drives every play button on the page (shared
+  // with the anime detail pages), however many cards render.
+  import { initThemePlayer } from '@anime/components/anime-themes/script'
+
+  let dispose = initThemePlayer()
+  document.addEventListener('astro:page-load', () => {
+    dispose()
+    dispose = initThemePlayer()
+  })
+</script>

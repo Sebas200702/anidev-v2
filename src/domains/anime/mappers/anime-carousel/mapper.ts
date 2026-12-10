@@ -3,19 +3,21 @@
  *
  * @module domains/anime/mappers/anime-carousel/mapper
  */
-import { CAROUSEL_SOURCE_PRIORITY } from '@anime/constants'
+import {
+  CAROUSEL_MEDIA_SIZES,
+  CAROUSEL_SOURCE_PRIORITY,
+} from '@anime/constants'
 import type { CarouselItem } from '@anime/types'
 import { detectMediaSource } from '@media/mappers/media-assets'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import type { MediaAsset } from '@media/types'
+import { slugify } from '@utils/string'
 import type { MapCarouselItemInput } from './types'
 
-const MEDIA_SIZES = ['default', 'small', 'large'] as const
-
-type MediaSize = (typeof MEDIA_SIZES)[number]
+type MediaSize = (typeof CAROUSEL_MEDIA_SIZES)[number]
 
 const resolveSize = (size: string | null): MediaSize =>
-  MEDIA_SIZES.find((candidate) => candidate === size) ?? 'default'
+  CAROUSEL_MEDIA_SIZES.find((candidate) => candidate === size) ?? 'default'
 
 /**
  * Picks the best asset of a type, preferring richer upstream sources.
@@ -95,7 +97,7 @@ export const mapCarouselItem = ({
   genres: genres.map((genre) => ({
     malId: genre.malId,
     name: genre.name,
-    url: `/search?genre=${encodeURIComponent(genre.name)}`,
+    url: `/search/anime/genre-${encodeURIComponent(slugify(genre.name))}`,
   })),
   score: anime.score ?? 0,
   year: anime.year ?? 0,

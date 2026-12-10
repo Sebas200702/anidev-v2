@@ -1,5 +1,5 @@
 {
-  "id": "5ad74b45-7feb-4c2f-a592-135cb4e93696",
+  "id": "e849fbd4-444c-401f-aac5-40d918df4e54",
   "prevId": "b3fd0189-e780-4d9d-8c00-abce6479183f",
   "version": "7",
   "dialect": "postgresql",
@@ -399,6 +399,63 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "anime_mal_id_rating_members_idx": {
+          "name": "anime_mal_id_rating_members_idx",
+          "columns": [
+            {
+              "expression": "mal_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "rating",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "members",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "anime_title_lower_idx": {
+          "name": "anime_title_lower_idx",
+          "columns": [
+            {
+              "expression": "lower(\"title\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "anime_title_english_lower_idx": {
+          "name": "anime_title_english_lower_idx",
+          "columns": [
+            {
+              "expression": "lower(\"title_english\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -488,12 +545,7 @@
       },
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "anime_character_role_check": {
-          "name": "anime_character_role_check",
-          "value": "\"anime_character\".\"role\" IN ('Main', 'Supporting', 'Background')"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.anime_demographic": {
@@ -1233,16 +1285,7 @@
       },
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "anime_relation_type_check": {
-          "name": "anime_relation_type_check",
-          "value": "\"anime_relation\".\"relation_type\" IN ('Sequel', 'Prequel', 'Side Story', 'Alternative Setting', 'Alternative Version', 'Parent Story', 'Full Story', 'Spin-off', 'Summary', 'Character', 'Adaptation', 'Other')"
-        },
-        "anime_relation_no_self_check": {
-          "name": "anime_relation_no_self_check",
-          "value": "\"anime_relation\".\"anime_id\" <> \"anime_relation\".\"related_anime_id\""
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.anime_staff": {
@@ -1539,6 +1582,22 @@
           "isUnique": false,
           "concurrently": false,
           "method": "btree",
+          "with": {}
+        },
+        "artist_name_trgm_idx": {
+          "name": "artist_name_trgm_idx",
+          "columns": [
+            {
+              "expression": "name",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last",
+              "opclass": "gin_trgm_ops"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
           "with": {}
         }
       },
@@ -2787,12 +2846,7 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "manga_status_check": {
-          "name": "manga_status_check",
-          "value": "\"manga\".\"status\" IS NULL OR \"manga\".\"status\" IN ('currently_publishing', 'discontinued', 'finished', 'not_yet_published', 'on_hiatus')"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.manga_character": {
@@ -2875,12 +2929,7 @@
       },
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "manga_character_role_check": {
-          "name": "manga_character_role_check",
-          "value": "\"manga_character\".\"role\" IN ('Main', 'Supporting', 'Background')"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.manga_demographic": {
@@ -3520,16 +3569,7 @@
       },
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "manga_relation_type_check": {
-          "name": "manga_relation_type_check",
-          "value": "\"manga_relation\".\"relation_type\" IN ('Sequel', 'Prequel', 'Side Story', 'Alternative Setting', 'Alternative Version', 'Parent Story', 'Full Story', 'Spin-off', 'Summary', 'Character', 'Adaptation', 'Other')"
-        },
-        "manga_relation_no_self_check": {
-          "name": "manga_relation_no_self_check",
-          "value": "\"manga_relation\".\"manga_id\" <> \"manga_relation\".\"related_manga_id\""
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.manga_staff": {
@@ -3827,17 +3867,28 @@
           "notNull": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "music_title_search_trgm_idx": {
+          "name": "music_title_search_trgm_idx",
+          "columns": [
+            {
+              "expression": "replace(lower(coalesce(\"title\", '')), ' ', '') gin_trgm_ops",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
+        }
+      },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "music_type_check": {
-          "name": "music_type_check",
-          "value": "\"music\".\"type\" IN ('OP', 'ED')"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.music_artist": {
@@ -4792,6 +4843,46 @@
           "onUpdate": "no action"
         }
       },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.search_query_stats": {
+      "name": "search_query_stats",
+      "schema": "",
+      "columns": {
+        "path": {
+          "name": "path",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "runs": {
+          "name": "runs",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "first_seen_at": {
+          "name": "first_seen_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "last_seen_at": {
+          "name": "last_seen_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
