@@ -12,9 +12,7 @@ import type { AnimeMusic } from '@anime/types'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { config } from '@/config'
 import { normalizeString } from '@utils/string/normalize-string-util'
-
-/** Cover width in px: the 80px playlist square at 2x density. */
-const COVER_WIDTH = 160
+import { MUSIC_COVER_WIDTH } from '@music/constants'
 
 const toThemeArtist = ({ name, malId }: AnimeThemeArtist) => ({
   name,
@@ -85,7 +83,7 @@ export const mapMusicListToAnimeMusic = (
         entity: 'music',
         type: 'cover',
         entity_id: m.id,
-        width: COVER_WIDTH,
+        width: MUSIC_COVER_WIDTH,
       }),
     }
   })

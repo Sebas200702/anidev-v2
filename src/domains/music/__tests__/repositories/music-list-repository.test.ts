@@ -34,6 +34,16 @@ describe('buildMusicListFilters — query', () => {
     expect(params).toContain('%a\\%b\\_c%')
     expect(params).not.toContain('%a%b_c%')
   })
+
+  it('matches through one id UNION served by the title expression index', () => {
+    const { sql } = toSql(buildMusicListFilters({ query: 'Yuu sha' }))
+    expect(sql).toMatch(/"music"\."id" in \(\s*select/i)
+    expect(sql.toLowerCase()).toContain('union')
+    // Same expression as `music_title_search_trgm_idx`.
+    expect(sql).toContain(
+      `REPLACE(LOWER(COALESCE("music"."title", '')), ' ', '') LIKE`
+    )
+  })
 })
 
 describe('musicListRepository.getMusicList — ordering', () => {
@@ -64,5 +74,31 @@ describe('musicListRepository.getMusicList — ordering', () => {
 
     expect(calls).toContain('orderBy')
     expect(calls.indexOf('orderBy')).toBeLessThan(calls.indexOf('limit'))
+  })
+})
+
+describe('buildMusicListSort', () => {
+  const toOrderSql = async (filters: { query?: string }) => {
+    const { buildMusicListSort } = await import(
+      '@music/repositories/music-list'
+    )
+    return db
+      .select()
+      .from(music)
+      .orderBy(...buildMusicListSort(filters))
+      .toSQL()
+  }
+
+  it('keeps the id order of a plain list', async () => {
+    const { sql } = await toOrderSql({})
+    expect(sql).toMatch(/order by "music"\."id" asc$/)
+  })
+
+  it('ranks a search by title tier (anime-only hits last) then popularity', async () => {
+    const { sql, params } = await toOrderSql({ query: 'Yuusha' })
+    expect(sql).toMatch(/order by \(case when [\s\S]* else 4 end\) asc/i)
+    expect(sql).toMatch(/max\("anime"\."members"\)[\s\S]*desc nulls last/)
+    expect(sql).toMatch(/length\("music"\."title"\) asc, "music"\."id" asc$/)
+    expect(params).toContain('%yuusha%')
   })
 })

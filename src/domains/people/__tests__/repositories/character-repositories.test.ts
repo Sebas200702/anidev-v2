@@ -38,13 +38,14 @@ beforeEach(() => {
 
 describe('characterSearchRepository', () => {
   it('returns rows and counts', async () => {
-    select.mockReturnValue(chainResolving([{ malId: 1 }]))
+    execute.mockResolvedValue({ rows: [{ malId: 1 }] })
     expect(
       await characterSearchRepository.search({ query: 'ab', page: 1, limit: 5 })
     ).toHaveLength(1)
-    select.mockReturnValue(chainResolving([{ value: 4 }]))
+    expect(lastSql().sql).toContain('ORDER BY')
+    execute.mockResolvedValue({ rows: [{ total: 4 }] })
     expect(await characterSearchRepository.count('ab')).toBe(4)
-    select.mockReturnValue(chainResolving([]))
+    execute.mockResolvedValue({ rows: [] })
     expect(await characterSearchRepository.count('ab')).toBe(0)
   })
 })

@@ -5,6 +5,7 @@
  */
 import { MUSIC_TYPE_CODE_BY_LABEL } from '@music/constants'
 import type { MusicListFilters, MusicListFiltersParams } from '@music/types'
+import { normalizeProviders } from './helpers'
 
 /**
  * Coerces a raw type query value to a database type code.
@@ -25,7 +26,8 @@ const normalizeType = (raw?: string): MusicListFilters['type'] | undefined => {
  * Normalizes request query parameters into repository-ready filters.
  *
  * @param params - Raw query from {@link musicListFiltersParamsSchema}
- * @returns {@link MusicListFilters} with DB `type` codes when a type filter is present
+ * @returns {@link MusicListFilters} with DB `type` codes when a type filter is
+ * present and `provider` normalized by {@link normalizeProviders}
  *
  * @remarks
  * Used by {@link musicListService} for repository queries and
@@ -47,5 +49,8 @@ export const mapMusicListFilters = (
     limit: params.limit,
     type: normalizeType(params.type),
     query: params.query?.trim() || undefined,
+    year: params.year,
+    provider: normalizeProviders(params.provider),
+    sort: params.sort,
   }
 }

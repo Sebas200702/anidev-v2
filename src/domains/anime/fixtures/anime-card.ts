@@ -20,4 +20,7 @@ export const animeCardFixture: AnimeCard = {
   imageUrl: '/placeholder.webp',
   smallImageUrl: '/placeholder.webp',
   altImageText: 'Poster for Sousou no Frieren',
+  season: 'fall',
+  episodes: 28,
+  rank: 1,
 }

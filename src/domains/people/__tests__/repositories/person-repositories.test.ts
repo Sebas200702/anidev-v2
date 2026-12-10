@@ -41,11 +41,11 @@ beforeEach(() => {
 
 describe('person repositories', () => {
   it('searches and counts', async () => {
-    select.mockReturnValue(chainResolving([{ malId: 1 }]))
+    execute.mockResolvedValue({ rows: [{ malId: 1 }] })
     expect(
       await personSearchRepository.search({ query: 'ka', page: 1, limit: 5 })
     ).toHaveLength(1)
-    select.mockReturnValue(chainResolving([]))
+    execute.mockResolvedValue({ rows: [] })
     expect(await personSearchRepository.count('ka')).toBe(0)
   })
 

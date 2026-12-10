@@ -9,6 +9,7 @@
  * import type { MusicDetails, MusicDB } from '@music/types'
  * ```
  */
+export * from './artist-card-types'
 export * from './music-card-types'
 export * from './music-db-types'
 export * from './music-details-types'

@@ -22,6 +22,27 @@ export const musicCardArtistSchema = z.object({
 })
 
 /**
+ * Validates one store link of a music card (`music_stream`).
+ *
+ * @remarks `provider` is `spotify`, `apple` or `amazon` (MAL's licensed
+ * stores); kept a plain string so a new store never breaks the payload.
+ */
+export const musicCardStreamSchema = z.object({
+  provider: z.string(),
+  url: z.string(),
+})
+
+/**
+ * Validates the anime a theme belongs to (`anime_music` → `anime`).
+ *
+ * @remarks `title` is the canonical (romaji) title, as on anime cards.
+ */
+export const musicCardAnimeSchema = z.object({
+  malId: z.number(),
+  title: z.string(),
+})
+
+/**
  * Validates a compact music card shown in list views.
  *
  * @remarks
@@ -32,6 +53,10 @@ export const musicCardArtistSchema = z.object({
  * | `type` | `'opening' \| 'ending' \| 'unknown'` |
  * | `typeCode` | `'OP' \| 'ED' \| 'UNK'` |
  * | `artists` | array of {@link musicCardArtistSchema} |
+ * | `coverUrl` | `z.string()` — `/media/music/{id}/cover?w=160` song art |
+ * | `audioUrl` | `z.string()` — `/media/music/{id}/audio` preview |
+ * | `streams` | array of {@link musicCardStreamSchema}, Spotify first |
+ * | `anime` | {@link musicCardAnimeSchema} or `null` when unlinked |
  *
  * @see {@link mapMusicCard}
  */
@@ -41,4 +66,8 @@ export const musicCardSchema = z.object({
   type: z.enum(['opening', 'ending', 'unknown']),
   typeCode: z.enum(['OP', 'ED', 'UNK']),
   artists: z.array(musicCardArtistSchema),
+  coverUrl: z.string(),
+  audioUrl: z.string(),
+  streams: z.array(musicCardStreamSchema),
+  anime: musicCardAnimeSchema.nullable(),
 })

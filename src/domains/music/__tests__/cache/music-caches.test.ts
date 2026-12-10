@@ -70,3 +70,17 @@ describe('musicListCache', () => {
     )
   })
 })
+
+describe('musicListCache — advanced filters', () => {
+  it('varies the key by year, provider and sort', () => {
+    const base = { page: 1, limit: 10 } as MusicListFilters
+    const keys = [
+      base,
+      { ...base, year: 2019 },
+      { ...base, provider: ['spotify'] },
+      { ...base, provider: ['spotify', 'apple'] },
+      { ...base, sort: 'title' },
+    ].map((filters) => musicListCache.key(filters as MusicListFilters))
+    expect(new Set(keys).size).toBe(keys.length)
+  })
+})

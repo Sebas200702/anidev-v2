@@ -43,6 +43,18 @@ describe('mapAnimeCard', () => {
     })
   })
 
+  it('carries season, episode count and rank for the poster meta', () => {
+    const card = mapAnimeCard({
+      anime: anime({ season: 'fall', episodes: 28, rank: 1 }),
+    })
+    expect(card).toMatchObject({ season: 'fall', episodes: 28, rank: 1 })
+  })
+
+  it('maps missing season, episodes and rank to null', () => {
+    const card = mapAnimeCard({ anime: anime({}) })
+    expect(card).toMatchObject({ season: null, episodes: null, rank: null })
+  })
+
   it("defaults missing type and status to 'Unknown'", () => {
     const card = mapAnimeCard({ anime: anime({ type: null, status: null }) })
     expect(card.type).toBe('Unknown')

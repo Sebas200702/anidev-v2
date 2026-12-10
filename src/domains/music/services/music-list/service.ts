@@ -9,39 +9,28 @@ import type { StaleResult } from '@lib/cache/cache-store-types'
 import { musicListCache } from '@music/cache/music-list'
 import { mapMusicListToCards } from '@music/mappers/music-card'
 import { mapMusicListFilters } from '@music/mappers/music-filters'
+import { animeMusicRepository } from '@music/repositories/anime-music'
 import { musicListRepository } from '@music/repositories/music-list'
 import { musicRelationRepository } from '@music/repositories/music-relation'
+import { musicStreamRepository } from '@music/repositories/music-stream'
 import type {
-  MusicArtistDB,
   MusicCard,
   MusicListFilters,
   MusicListFiltersParams,
 } from '@music/types'
-
-/**
- * Groups artist rows by parent music ID for card mapping.
- *
- * @internal
- */
-const groupArtistsByMusicId = (
-  artists: Array<MusicArtistDB & { musicId: number }>
-): Record<number, MusicArtistDB[]> => {
-  return artists.reduce<Record<number, MusicArtistDB[]>>((acc, row) => {
-    const { musicId, ...artist } = row
-    if (!acc[musicId]) {
-      acc[musicId] = []
-    }
-    acc[musicId].push(artist)
-    return acc
-  }, {})
-}
+import {
+  groupAnimeByMusicId,
+  groupArtistsByMusicId,
+  groupStreamsByMusicId,
+} from './helpers'
 
 /**
  * Coordinates repository access, mapping, and caching for music list pages.
  *
  * @remarks
- * **Pipeline:** `mapMusicListFilters(params)` → `music:list:{JSON}` → list + count
- * repos → batch artists → `mapMusicListToCards` → `{ list, total }`
+ * **Pipeline:** `mapMusicListFilters(params)` → `music:list:v3:{JSON}` → list +
+ * count repos → one batch query each for the page's artists, store links and
+ * first anime → `mapMusicListToCards` → `{ list, total }`
  *
  * **Cache TTL:** {@link CacheTtl.Medium} (3600 s)
  *
@@ -94,12 +83,17 @@ export const musicListService = {
         }
 
         const musicIds = musicList.map((m) => m.id)
-        const artists =
-          await musicRelationRepository.findArtistsByMusicIds(musicIds)
+        const [artists, streams, animeRows] = await Promise.all([
+          musicRelationRepository.findArtistsByMusicIds(musicIds),
+          musicStreamRepository.findStreamsByMusicIds(musicIds),
+          animeMusicRepository.findFirstAnimeByMusicIds(musicIds),
+        ])
 
         const list = mapMusicListToCards({
           musicList,
           artistsByMusicId: groupArtistsByMusicId(artists),
+          streamsByMusicId: groupStreamsByMusicId(streams),
+          animeByMusicId: groupAnimeByMusicId(animeRows),
         })
 
         return { list, total }

@@ -41,7 +41,7 @@ describe('buildAnimeListFilters — season and score range', () => {
     expect(params).toContain(9)
   })
 
-  it('matches synonym titles via EXISTS for free-text query', () => {
+  it('matches titles and synonyms through an id UNION (one index per branch)', () => {
     const conditions = buildAnimeListFilters({
       query: 'zqxw',
       parentalVariant: 'full',
@@ -52,7 +52,9 @@ describe('buildAnimeListFilters — season and score range', () => {
       .where(and(...conditions))
       .toSQL()
 
-    expect(sql.toLowerCase()).toContain('exists')
+    expect(sql.toLowerCase()).toMatch(/"anime"\."mal_id" in \(\s*select/)
+    expect(sql.toLowerCase()).toContain('union')
+    expect(sql.toLowerCase()).not.toContain('exists')
     expect(sql).toContain('anime_title_synonym')
   })
 

@@ -10,7 +10,7 @@
  * |--------|------------|-----|---------|
  * | `animeDetailsCache` | `anime:details` | Medium | `animeService` |
  * | `animeFullCache` | `anime:full` | Medium | `animeFullService` |
- * | `animeListCache` | `anime:list` | Medium | `animeListService` |
+ * | `animeListCache` | `anime:list:v3` | Medium | `animeListService` |
  * | `animeCharacterCache` | `anime:characters` | Long | `animeCharacterService` |
  * | `animeStaffCache` | `anime:staff` | Long | `animeStaffService` |
  */

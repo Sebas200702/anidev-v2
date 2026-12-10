@@ -4,3 +4,4 @@
  * @module domains/music/repositories/anime-music
  */
 export * from './repository'
+export * from './types'

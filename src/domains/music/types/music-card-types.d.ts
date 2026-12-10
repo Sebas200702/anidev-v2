@@ -4,7 +4,11 @@
  * @module domains/music/types/music-card
  */
 import { z } from 'zod'
-import { musicCardSchema } from '@music/schemas/music-card-schema'
+import {
+  musicCardAnimeSchema,
+  musicCardSchema,
+  musicCardStreamSchema,
+} from '@music/schemas/music-card-schema'
 
 /**
  * Compact music summary used in list views.
@@ -15,3 +19,9 @@ import { musicCardSchema } from '@music/schemas/music-card-schema'
  * @see {@link MusicListResponse}
  */
 export type MusicCard = z.infer<typeof musicCardSchema>
+
+/** One store link of a {@link MusicCard} (inferred from {@link musicCardStreamSchema}). */
+export type MusicCardStream = z.infer<typeof musicCardStreamSchema>
+
+/** Anime context of a {@link MusicCard} (inferred from {@link musicCardAnimeSchema}). */
+export type MusicCardAnime = z.infer<typeof musicCardAnimeSchema>

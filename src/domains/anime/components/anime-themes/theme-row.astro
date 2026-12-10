@@ -16,6 +16,7 @@ import {
   IconVinyl,
 } from '@tabler/icons-react'
 import Picture from '@components/picture/picture.astro'
+import { toLqipUrl } from '@utils/media-variant'
 import { THEME_STORES } from './constants'
 import type { ThemeRow } from './types'
 
@@ -60,7 +61,7 @@ const stores = streams.flatMap(({ provider, url }) => {
         <span class="absolute inset-0">
           <Picture
             imageUrl={coverUrl}
-            smallImageUrl={coverUrl}
+            smallImageUrl={toLqipUrl(coverUrl)}
             imageStyles="size-full"
             width={80}
             height={80}

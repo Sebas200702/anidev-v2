@@ -7,7 +7,7 @@
  * {@link musicListService.getMusicList}. Key includes the full normalized filter
  * object (pagination + facets) via `JSON.stringify`.
  *
- * **Key format:** `music:list:{stableStringify(filters)}`
+ * **Key format:** `music:list:v3:{stableStringify(filters)}`
  *
  * **TTL:** `CacheTtl.Medium` (3600 s) — list pages are filter-sensitive; one hour
  * limits stale pagination totals while avoiding repeated list queries.
@@ -32,12 +32,12 @@ export const musicListCache = {
    * Builds the Redis cache key for a music list query.
    *
    * @param filters - Normalized {@link MusicListFilters}
-   * @returns `music:list:` + stable JSON of filters (property order matters)
+   * @returns `music:list:v3:` + stable JSON of filters (property order matters)
    *
    * @example
    * ```typescript
    * musicListCache.key({ page: 1, limit: 10, type: 'OP' })
-   * // 'music:list:{"page":1,"limit":10,"type":"OP"}'
+   * // 'music:list:v3:{"page":1,"limit":10,"type":"OP"}'
    * ```
    */
   key(filters: MusicListFilters) {

@@ -26,3 +26,18 @@ describe('mangaListRequestSchema — score range', () => {
     expect(parse({ sort: 'relevance' }).success).toBe(false)
   })
 })
+
+describe('mangaListRequestSchema — magazine', () => {
+  it('accepts comma-separated positive ids', () => {
+    const result = parse({ magazine: '83,1234' })
+    expect(result.success).toBe(true)
+    expect(result.data?.query.magazine).toBe('83,1234')
+  })
+
+  it.each(['0', 'abc', '83,', '83,,1', '-1', '1.5', '2147483648'])(
+    'rejects %s',
+    (magazine) => {
+      expect(parse({ magazine }).success).toBe(false)
+    }
+  )
+})

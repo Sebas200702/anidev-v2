@@ -45,6 +45,7 @@ const toArray = (
 export const mapAnimeFilters = (params: AnimeFiltersParams): AnimeFilters => {
   return {
     genre: toArray(params.genre),
+    demographic: toArray(params.demographic),
     status: toArray(params.status),
     rating: toArray(params.rating),
     type: toArray(params.type),

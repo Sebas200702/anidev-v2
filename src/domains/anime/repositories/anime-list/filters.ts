@@ -8,7 +8,11 @@
  */
 import { anime } from '@db/schemas/anime'
 import { animeTitleMatch } from '@anime/repositories/anime-title-match'
-import { genre as genreTable } from '@db/schemas/anime-taxonomy'
+import {
+  demographic as demographicTable,
+  genre as genreTable,
+} from '@db/schemas/anime-taxonomy'
+import { animeDemographic } from '@db/schemas/anime-taxonomy-relations'
 import { animeProducer } from '@db/schemas/anime-entity-relations'
 import { ADULT_RATINGS } from '@anime/constants'
 import {
@@ -47,6 +51,7 @@ export type { AnimeListFilterParams } from './filters.types'
  */
 export const buildAnimeListFilters = ({
   genre,
+  demographic,
   status,
   rating,
   type,
@@ -103,6 +108,19 @@ export const buildAnimeListFilters = ({
 
   if (genre?.length) {
     filters.push(inArray(genreTable.name, genre))
+  }
+
+  if (demographic?.length) {
+    // EXISTS, not a join: an anime tagged twice must not be listed twice.
+    filters.push(
+      sql`EXISTS (
+        SELECT 1 FROM ${animeDemographic}
+        JOIN ${demographicTable}
+          ON ${demographicTable.malId} = ${animeDemographic.demographicId}
+        WHERE ${animeDemographic.animeId} = ${anime.malId}
+        AND ${inArray(demographicTable.name, demographic)}
+      )`
+    )
   }
 
   if (producer?.length) {

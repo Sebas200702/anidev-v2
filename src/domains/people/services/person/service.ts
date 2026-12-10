@@ -6,7 +6,12 @@
 import { CacheTtl } from '@lib/cache/config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { musicListService } from '@music/services/music-list'
-import { peopleCacheKey, withPeopleCache } from '@people/cache/people-cache'
+import {
+  peopleCacheKey,
+  peopleSearchCacheArgs,
+  withPeopleCache,
+} from '@people/cache/people-cache'
+import { PERSON_SEARCH_CACHE_VIEW } from '@people/constants'
 import { personNotFound } from '@people/errors'
 import {
   mapPersonCard,
@@ -21,10 +26,10 @@ import { personVoicesRepository } from '@people/repositories/person-voices'
 import type {
   PeopleMedium,
   PeoplePage,
-  PeopleSearchQuery,
   PersonCard,
   PersonCredit,
   PersonProfile,
+  PersonSearchQuery,
   PersonVoice,
 } from '@people/types'
 
@@ -44,12 +49,24 @@ const cachedPage = <T>(
 
 /** Coordinates the cached person reads. */
 export const personService = {
-  /** Searches people by name, most favorited first. */
-  search(query: PeopleSearchQuery): Promise<StaleResult<Page<PersonCard>>> {
-    return cachedPage('search', query, async () => {
+  /**
+   * Searches people by name, closest match first; without a query it
+   * browses everyone, most credited first. `kind` (voice actor / staff, as
+   * on the search card), `language` (voiced a character in that dub) and
+   * `decade` (birth year) narrow the list and its total; `sort` picks
+   * `relevance` (default), `favorites` or `name`.
+   *
+   * @param query - Validated `{ query?, kind?, language?, decade?, sort?, page, limit }`
+   * @returns `{ value: { list, total }, isStale }`
+   * @throws {InfraError} On database failure with no cached copy
+   */
+  search(query: PersonSearchQuery): Promise<StaleResult<Page<PersonCard>>> {
+    const { query: text, kind, language, decade } = query
+    const args = peopleSearchCacheArgs(query)
+    return cachedPage(PERSON_SEARCH_CACHE_VIEW, args, async () => {
       const [rows, total] = await Promise.all([
         personSearchRepository.search(query),
-        personSearchRepository.count(query.query),
+        personSearchRepository.count({ query: text, kind, language, decade }),
       ])
       return { list: rows.map(mapPersonCard), total }
     })

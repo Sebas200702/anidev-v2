@@ -11,5 +11,6 @@
  */
 
 export { getMusicByAnimeId } from './anime-music'
+export { artistSearchService } from './artist-search'
 export { musicListService } from './music-list'
 export { musicService } from './music'

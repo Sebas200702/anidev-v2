@@ -24,6 +24,12 @@ export const ADULT_RATINGS = ['Rx - Hentai'] as const
  */
 export const RELEVANCE_RANK_ALIAS = 'sim_rank'
 
+/** Select-list alias of the best match tier across the titles (relevance). */
+export const RELEVANCE_TIER_ALIAS = 'match_tier'
+
+/** Select-list alias of the canonical title length (relevance tie-break). */
+export const RELEVANCE_LENGTH_ALIAS = 'title_length'
+
 /** Roles a producer can be credited with on an anime (`anime_producer.role`). */
 export const ANIME_PRODUCER_ROLES = ['studio', 'producer', 'licensor'] as const
 
@@ -157,3 +163,9 @@ export const ANIME_MUSIC_TYPES = ['opening', 'ending'] as const
  * placeholder never reaches the app.
  */
 export const PROVISIONAL_CHARACTER_NAME_PREFIX = 'Personaje '
+
+/**
+ * Highest MAL rank an AnimeCard shows as a `#N` badge: a top-100 rank is a
+ * signal, a long-tail one (`#8 412`) is noise.
+ */
+export const ANIME_CARD_RANK_BADGE_MAX = 100
