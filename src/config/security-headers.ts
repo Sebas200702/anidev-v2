@@ -18,7 +18,7 @@ export const CSP_DIRECTIVES = [
   "frame-src 'self' https://www.youtube.com/ https://www.youtube-nocookie.com/",
   "style-src 'self' 'unsafe-inline'",
   "media-src 'self' blob: https://a.animethemes.moe https://v.animethemes.moe",
-  "font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
+  "font-src 'self'",
   "worker-src 'self' blob:",
   "frame-ancestors 'none'",
 ] as const

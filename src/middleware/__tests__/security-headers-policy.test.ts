@@ -31,6 +31,15 @@ describe('static policy hardening', () => {
   })
 })
 
+describe('self-hosted fonts', () => {
+  it('serves fonts only from the app origin', () => {
+    const fontSrc = buildContentSecurityPolicy()
+      .split('; ')
+      .find((directive) => directive.startsWith('font-src'))
+    expect(fontSrc).toBe("font-src 'self'")
+  })
+})
+
 describe('Cloudflare Web Analytics', () => {
   it('allows only the beacon script and its reporting endpoint', () => {
     const policy = buildContentSecurityPolicy()
