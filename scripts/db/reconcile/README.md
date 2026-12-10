@@ -34,7 +34,7 @@ changes 0 rows. E2E fixture rows (ids `999000000..999999999`) are never touched.
    and Nintama merges (see below). Runs after 07 and after the ani.zip date
    refresh. **Re-run 01–05 after 08** (the scraper re-writes taxonomy links).
 
-Later scripts are added in numeric order; run them in that order (01 → 08).
+Later scripts are added in numeric order; run them in that order (01 → 09).
 
 ## Run
 
@@ -262,5 +262,37 @@ before the refresh the real dates are not in yet). Re-run 01–05 afterwards.
   1300346536) is left alone.
 - **Report only**: real MAL character duplicate pairs (same AniList id other
   than 36309 + same name token-set) are counted, never merged (manual).
+
+Prints `NOTICE` counts per step; a second run changes 0 rows.
+
+## 09-integrity-fixes-3.sql
+
+Deterministic fixes, third pass (spec S12). Run it after 08 (08's rule (d)
+removes wrong episode dates that would otherwise inflate (f)). Run order is
+01 -> 09.
+
+- **(a) numbered titles**: `Special N`, `Chapter N`, `Part N`, `Volume N`,
+  quoted `"Episode N"` and pinyin ordinals (`Di Yi Ji`) -> `Episode NN`
+  (08's placeholder shape).
+- **(b) single-episode anime**: `anime.episodes = 1` or exactly one episode
+  row, whose only episode title is a placeholder or `Complete Movie` -> the
+  anime title.
+- **(c) copied titles**: unrelated anime (no `anime_relation` either way)
+  sharing >= 3 identical real titles (not generic, > 8 chars) at the same
+  episode number: the later `aired_from` side is reset to `Episode NN`, unless
+  that side has a completed `malEpisodeTitles` task (then the other side is
+  reset). Both completed, or a NULL/equal `aired_from` -> reported only.
+- **(d) AniList id on MAL characters**: for characters sharing an `anilist_id`
+  (not 36309), the row whose `mal_id` equals it keeps it; the other rows get
+  `anilist_id = NULL`. Groups without exactly one such row, or where a
+  non-owner row is confirmed by `character_external`, are reported. Real
+  characters are never merged.
+- **(e) synthetic songs**: ids >= 1e9 whose normalised title (parentheticals
+  and `～…～` removed, macrons folded, `ou`/`oo`/`wo` -> `o`, lowercase, no
+  whitespace) equals exactly one real song of the same anime and type merge
+  into it (same merge block as 04/05/08).
+- **(f) aired_to**: finished anime with `aired_to = aired_from` or on day 1 of
+  a month, while dated episodes run past it by > 31 days ->
+  `aired_to` = latest episode date.
 
 Prints `NOTICE` counts per step; a second run changes 0 rows.

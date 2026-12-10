@@ -156,7 +156,13 @@ SELECT domain, finding, count FROM (
   UNION ALL SELECT 'coverage', 'airing_anime_broadcast_day_null', count(*)
     FROM anime WHERE status = 'Currently Airing' AND broadcast_day IS NULL
   UNION ALL SELECT 'coverage', 'episode_placeholder_title', count(*)
-    FROM episode WHERE title ~ '^Episode\s*#?\d+$'
+    FROM episode
+    WHERE btrim(title) ~* '^("?episode\s*#?\d+"?|complete movie|untitled|tba|ova|oad|#\s*\d+|act\s*\d+)$'
+  -- Currently Airing is excluded: the MAL episode count lags the real one.
+  UNION ALL SELECT 'coverage', 'episode_over_anime_limit', count(*)
+    FROM episode e JOIN anime a ON a.mal_id = e.anime_id
+    WHERE a.episodes > 0 AND e.number > a.episodes
+      AND a.status IS DISTINCT FROM 'Currently Airing'
   UNION ALL SELECT 'coverage', 'episode_aired_outside_anime_range', count(*)
     FROM episode e JOIN anime a ON a.mal_id = e.anime_id
     WHERE e.aired ~ '^\d{4}-\d{2}-\d{2}'
