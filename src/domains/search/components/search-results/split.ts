@@ -12,6 +12,7 @@ import type {
   CatalogSearchResult,
   CharacterSearchCard,
 } from '@search/services/catalog-search'
+import { ROW_LAYOUTS } from './constants'
 
 /** How the non-anime rows are drawn. */
 export type SearchRowLayout = 'books' | 'songs' | 'people' | 'list'
@@ -22,18 +23,6 @@ export interface SplitResults {
   characters: CharacterSearchCard[]
   rows: SearchResultRow[]
   layout: SearchRowLayout
-}
-
-const ROW_LAYOUTS: Record<
-  Exclude<CatalogSearchResult['type'], 'anime' | 'characters'>,
-  SearchRowLayout
-> = {
-  manga: 'books',
-  music: 'songs',
-  artists: 'people',
-  staff: 'people',
-  studios: 'list',
-  magazines: 'list',
 }
 
 /**

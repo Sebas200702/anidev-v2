@@ -6,30 +6,15 @@
 import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
-import {
-  type SearchPreviewType,
-  searchPreviewRepository as repository,
-} from '@search/repositories/search-preview'
+import { SEARCH_PREVIEW_NOT_FOUND_CODES } from '@search/constants'
+import { searchPreviewRepository as repository } from '@search/repositories/search-preview'
 import {
   type SearchPreview,
   type SearchPreviewQuery,
   searchPreviewSchema,
 } from '@search/schemas/search-preview-schema'
-import { type ErrorCode, ErrorCodes } from '@shared/errors/codes'
 import { DomainError } from '@shared/errors/domain-error'
 import { mapSearchPreview } from './mapper'
-
-/** 404 code of a missing record, per catalog. */
-const NOT_FOUND: Record<SearchPreviewType, ErrorCode> = {
-  anime: ErrorCodes.ANIME_NOT_FOUND,
-  manga: ErrorCodes.MANGA_NOT_FOUND,
-  music: ErrorCodes.MUSIC_NOT_FOUND,
-  characters: ErrorCodes.CHARACTER_NOT_FOUND,
-  artists: ErrorCodes.MUSIC_NOT_FOUND,
-  staff: ErrorCodes.PERSON_NOT_FOUND,
-  studios: ErrorCodes.PRODUCER_NOT_FOUND,
-  magazines: ErrorCodes.PRODUCER_NOT_FOUND,
-}
 
 const cacheKey = ({ type, id }: SearchPreviewQuery) =>
   `${CacheKeyPrefix.SearchPreview}:${type}:${id}`
@@ -71,7 +56,11 @@ export const searchPreviewService = {
       },
     })
     if (!value) {
-      throw new DomainError(NOT_FOUND[query.type], 'Preview not found', query)
+      throw new DomainError(
+        SEARCH_PREVIEW_NOT_FOUND_CODES[query.type],
+        'Preview not found',
+        query
+      )
     }
     return { value, isStale }
   },

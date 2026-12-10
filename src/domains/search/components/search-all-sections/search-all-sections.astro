@@ -13,9 +13,9 @@ import { SEARCH_TYPE_LABELS } from '@search/constants'
 import type { CatalogSearchAllGroup } from '@search/schemas'
 import { buildSearchPath } from '@search/utils/search-url'
 import { IconArrowRight, IconSearch } from '@tabler/icons-react'
-import SearchEmpty from '../search-empty/search-empty.astro'
-import SearchResults from '../search-results/search-results.astro'
-import { splitResults } from '../search-results/split'
+import SearchEmpty from '@search/components/search-empty/search-empty.astro'
+import SearchResults from '@search/components/search-results/search-results.astro'
+import { splitResults } from '@search/components/search-results/split'
 
 interface Props {
   q: string

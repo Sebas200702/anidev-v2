@@ -8,7 +8,7 @@
  * catalog's vocabulary makes the whole state unresolvable, and the route
  * answers 404, so crawlers cannot mint junk facet pages.
  */
-import { ADULT_MANGA_GENRES } from '@manga/constants'
+import { SEARCH_HIDDEN_GENRES } from '@search/constants'
 import type { SearchUrlState } from '@search/utils/search-url'
 import { searchFacetsRepository } from '@search/repositories/search-facets'
 import { nameCompanies } from './company-names'
@@ -39,9 +39,6 @@ export interface ResolvedFacets {
 export type ResolveFacetsResult =
   | { ok: true; filters: ResolvedFacets }
   | { ok: false }
-
-/** Adult genres are never offered as browse links or filter options. */
-const ADULT_GENRES: readonly string[] = ADULT_MANGA_GENRES
 
 type Requested = [keyof ResolvedFacets, string[] | undefined, VocabularySource]
 
@@ -103,7 +100,7 @@ export const searchFacetsService = {
    */
   async listGenres(): Promise<string[]> {
     return [...(await genreVocabulary()).values()]
-      .filter((name) => !ADULT_GENRES.includes(name))
+      .filter((name) => !SEARCH_HIDDEN_GENRES.includes(name))
       .sort((a, b) => a.localeCompare(b))
   },
 
@@ -114,7 +111,7 @@ export const searchFacetsService = {
    * @throws {InfraError} When the counts cannot be read
    */
   listPopularGenres(limit: number): Promise<{ name: string; count: number }[]> {
-    return searchFacetsRepository.listPopularGenres(limit, ADULT_GENRES)
+    return searchFacetsRepository.listPopularGenres(limit, SEARCH_HIDDEN_GENRES)
   },
 
   /**

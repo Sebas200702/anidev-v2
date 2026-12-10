@@ -11,6 +11,7 @@ import {
   type SearchType,
   type SearchUrlState,
 } from '@search/utils/search-url'
+import { COUNT_UNITS } from './constants'
 
 /** A labelled link of the landing. */
 export interface LandingLink {
@@ -22,18 +23,6 @@ export interface LandingLink {
   count?: string
   /** Catalog of the link (tiles pick their glyph from it). */
   type?: SearchType
-}
-
-/** What each catalog counts. */
-const COUNT_UNITS: Record<Exclude<SearchType, 'all'>, string> = {
-  anime: 'titles',
-  manga: 'titles',
-  music: 'songs',
-  characters: 'characters',
-  artists: 'artists',
-  staff: 'people',
-  studios: 'studios',
-  magazines: 'magazines',
 }
 
 const base = (type: SearchType): SearchUrlState => ({

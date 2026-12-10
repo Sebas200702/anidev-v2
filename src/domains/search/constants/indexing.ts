@@ -45,3 +45,6 @@ export const SEARCH_ANIME_FORMATS = [
 
 /** How long the genre vocabulary is memoized in-process (ms). */
 export const SEARCH_GENRE_VOCABULARY_TTL_MS = 60 * 60 * 1000
+
+/** Milliseconds in one day (the trending window is counted in days). */
+export const SEARCH_DAY_MS = 86_400_000

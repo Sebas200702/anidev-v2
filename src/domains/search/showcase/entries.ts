@@ -1,5 +1,5 @@
 /**
- * Showcase entries for the search domain's components.
+ * Showcase entries for the search form: bar, tabs, filters and chips.
  *
  * @module domains/search/showcase/entries
  * @remarks
@@ -11,14 +11,10 @@
 import SearchBar from '@search/components/search-bar/search-bar.astro'
 import SearchChips from '@search/components/search-chips/search-chips.astro'
 import SearchFilters from '@search/components/search-filters/search-filters.astro'
-import SearchPagination from '@search/components/search-pagination/search-pagination.astro'
-import SearchResults from '@search/components/search-results/search-results.astro'
 import SearchTabs from '@search/components/search-tabs/search-tabs.astro'
 import {
-  searchAnimeFixture,
   searchChipLabelsFixture,
   searchGenresFixture,
-  searchRowsFixture,
   searchStateFixture,
 } from '@search/fixtures'
 import {
@@ -66,7 +62,7 @@ const facetControls: readonly ShowcaseControl[] = [
   },
 ]
 
-/** Every search component, in page order. */
+/** The search form components, in page order. */
 export const searchShowcaseEntries: readonly ShowcaseEntry[] = [
   {
     slug: 'search-bar',
@@ -137,54 +133,6 @@ export const searchShowcaseEntries: readonly ShowcaseEntry[] = [
     component: SearchChips,
     fixture: { ...state, labels: searchChipLabelsFixture },
     controls: facetControls,
-    stageClass: 'max-w-3xl',
-  },
-  {
-    slug: 'search-results',
-    title: 'SearchResults',
-    owner: 'search',
-    summary:
-      'Hits in each catalog’s card: posters, books, songs, portraits or rows.',
-    component: SearchResults,
-    fixture: {
-      heading: 'Anime results for “samurai”',
-      anime: searchAnimeFixture,
-      rows: [],
-    },
-    controls: [
-      { name: 'heading', label: 'Heading', kind: 'text' },
-      {
-        name: 'layout',
-        label: 'Row layout',
-        kind: 'select',
-        options: ['books', 'songs', 'people', 'list'],
-      },
-      { name: 'canList', label: 'List view markup', kind: 'boolean' },
-    ],
-    presets: [
-      {
-        label: 'rows',
-        values: { anime: '[]', rows: JSON.stringify(searchRowsFixture) },
-      },
-    ],
-    stageClass: 'max-w-4xl',
-  },
-  {
-    slug: 'search-pagination',
-    title: 'SearchPagination',
-    owner: 'search',
-    summary: 'Numbered links with gaps; the current page is aria-current.',
-    component: SearchPagination,
-    fixture: { ...state, pageCount: 20 },
-    controls: [
-      { name: 'state.page', label: 'Page', kind: 'number' },
-      { name: 'pageCount', label: 'Page count', kind: 'number' },
-    ],
-    presets: [
-      { label: 'first', values: { 'state.page': '1' } },
-      { label: 'last', values: { 'state.page': '20' } },
-      { label: 'single page', values: { pageCount: '1' } },
-    ],
     stageClass: 'max-w-3xl',
   },
 ]

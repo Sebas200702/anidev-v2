@@ -8,6 +8,7 @@
  * `+ N more` disclosure that opens on its own when a folded chip is
  * selected. Radio lists start with `Any`.
  */
+import { SHOWN_OPTIONS } from './constants'
 import FilterOption from './filter-option.astro'
 import type { FilterGroup, FilterOption as Option } from './types'
 
@@ -16,15 +17,14 @@ interface Props {
   formId: string
 }
 
-const SHOWN = 7
 const { group, formId } = Astro.props as Props
 const { name, kind, options } = group
 const isRadio = kind === 'radio'
 const any: Option[] = isRadio
   ? [{ value: '', label: 'Any', checked: !options.some(({ checked }) => checked) }]
   : []
-const shown = any.concat(group.isLong ? options.slice(0, SHOWN) : options)
-const folded = group.isLong ? options.slice(SHOWN) : []
+const shown = any.concat(group.isLong ? options.slice(0, SHOWN_OPTIONS) : options)
+const folded = group.isLong ? options.slice(SHOWN_OPTIONS) : []
 ---
 
 <div class="flex flex-wrap gap-1.5">

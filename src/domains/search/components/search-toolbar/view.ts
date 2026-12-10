@@ -5,7 +5,7 @@
  */
 import { SEARCH_SORTS_BY_TYPE } from '@search/constants'
 import { buildSearchPath, type SearchUrlState } from '@search/utils/search-url'
-import { humanize, SORT_LABELS } from '../search-filters/labels'
+import { humanize, SORT_LABELS } from '@search/components/search-filters/labels'
 
 /** One entry of the sort menu. */
 export interface ToolbarSort {

@@ -24,8 +24,8 @@ import {
   companyGroup,
   numberSegment,
   scoreRange,
-  whenGroup,
 } from './group-controls'
+import { whenGroup } from './group-when'
 import { checks, closed, decadeOptions } from './group-helpers'
 import type { FilterGroup, FilterVocabulary } from './types'
 

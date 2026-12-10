@@ -5,7 +5,10 @@
  */
 import { searchEnrichmentRepository as repository } from '@search/repositories/search-enrichment'
 import { logger } from '@utils/logger-util'
-import type { CatalogSearchCardsPage, CatalogSearchResult } from '../types'
+import type {
+  CatalogSearchCardsPage,
+  CatalogSearchResult,
+} from '@search/services/catalog-search/types'
 import {
   mergeAnimeCard,
   mergeArtistCard,

@@ -7,6 +7,7 @@ import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
 import {
+  SEARCH_DAY_MS,
   SEARCH_QUERY_MIN_RUNS,
   TRENDING_SEARCH_SCAN_FACTOR,
   TRENDING_SEARCH_WINDOW_DAYS,
@@ -19,11 +20,9 @@ import {
 import { logger } from '@utils/logger-util'
 import { toTrendingSearch } from './helpers'
 
-const DAY_MS = 86_400_000
-
 const readTrending = async (limit: number): Promise<TrendingSearch[]> => {
   const rows = await searchQueryStatsRepository.listTopSince({
-    since: new Date(Date.now() - TRENDING_SEARCH_WINDOW_DAYS * DAY_MS),
+    since: new Date(Date.now() - TRENDING_SEARCH_WINDOW_DAYS * SEARCH_DAY_MS),
     minRuns: SEARCH_QUERY_MIN_RUNS,
     limit: limit * TRENDING_SEARCH_SCAN_FACTOR,
   })

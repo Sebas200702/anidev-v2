@@ -3,6 +3,8 @@
  *
  * @module domains/search/constants/catalog
  */
+import { ADULT_MANGA_GENRES } from '@manga/constants'
+
 /** Max search-history rows retained per user; older rows are pruned on record. */
 export const SEARCH_HISTORY_PER_USER_CAP = 50
 
@@ -120,3 +122,14 @@ export const SEARCH_ALL_PAGE_LIMIT = 6
 
 /** Trending and recent searches shown on the `/search` landing. */
 export const SEARCH_LANDING_LIST_LIMIT = 8
+
+/** Adult genres: never offered as browse links or filter options. */
+export const SEARCH_HIDDEN_GENRES: readonly string[] = ADULT_MANGA_GENRES
+
+/** Facets of an unfiltered first page (spread under a `type`). */
+export const SEARCH_UNFILTERED_FACETS = {
+  genre: [],
+  status: [],
+  format: [],
+  page: 1,
+}

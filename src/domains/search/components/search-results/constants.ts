@@ -1,8 +1,9 @@
 /**
- * Grid classes of the search results.
+ * Grid classes and row layouts of the search results.
  *
  * @module domains/search/components/search-results/constants
  */
+import type { CatalogSearchResult } from '@search/services/catalog-search'
 import type { SearchRowLayout } from './split'
 
 /** Anime posters and manga covers. */
@@ -28,3 +29,16 @@ export const LIST_VIEW_CLASSES = {
     'hidden gap-2.5 max-md:grid xl:grid-cols-2 group-has-[#search-view-list:checked]/results:grid',
   rows: 'divide-border hidden flex-col divide-y max-md:flex group-has-[#search-view-list:checked]/results:flex',
 } as const
+
+/** How each non-anime, non-character catalog draws its rows. */
+export const ROW_LAYOUTS: Record<
+  Exclude<CatalogSearchResult['type'], 'anime' | 'characters'>,
+  SearchRowLayout
+> = {
+  manga: 'books',
+  music: 'songs',
+  artists: 'people',
+  staff: 'people',
+  studios: 'list',
+  magazines: 'list',
+}

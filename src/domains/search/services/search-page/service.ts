@@ -12,6 +12,7 @@ import {
   SEARCH_ALL_PAGE_LIMIT,
   SEARCH_LANDING_LIST_LIMIT,
   SEARCH_PAGE_SIZE,
+  SEARCH_UNFILTERED_FACETS,
 } from '@search/constants'
 import {
   type CatalogState,
@@ -35,15 +36,13 @@ import type {
   RecentSearch,
 } from './types'
 
-const EMPTY = { genre: [], status: [], format: [], page: 1 }
-
 /** Visible records per catalog: the total of a one-card browse page. */
 const countCatalogs = (): Promise<CatalogCount[]> =>
   Promise.all(
     CATALOG_SEARCH_TYPES.map(async (type) => {
       try {
         const { value } = await fetchCatalogRequest(
-          mapCatalogRequest({ ...EMPTY, type }, {}, 1)
+          mapCatalogRequest({ ...SEARCH_UNFILTERED_FACETS, type }, {}, 1)
         )
         return { type, total: value.total }
       } catch {

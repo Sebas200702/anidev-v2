@@ -23,7 +23,7 @@ import type {
   CharacterSearchCard,
   MangaSearchCard,
   StaffSearchCard,
-} from '../types'
+} from '@search/services/catalog-search/types'
 import {
   pickVoiceActors,
   toCastRoleLabel,
