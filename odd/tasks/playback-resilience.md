@@ -28,15 +28,16 @@ always starts on the highest-priority source and never moves on. Branch
 ## Tasks
 
 - **T1** [S1] Player fallback: pure next-source selection + `usePlayer` error
-  watcher in the Video.js island; exhausted-state message — commit: pending
+  watcher in the Video.js island; exhausted-state message — done @ `d0509c9`
 - **T2** [S2,S3] `sourceRefresher` unit in `@streaming`: per-episode
-  singleflight, `refresh` + `waitForPending`, never throws — commit: pending
+  singleflight, `refresh` + `waitForPending`, never throws — done @ `5dc4bc7`
+  (`waitForPending` returns `boolean` since `4633f95`)
 - **T3** [S3] `animeEpisodesService.getEpisode` always triggers the refresh;
-  awaits only when there are no sources or `?refresh=1` — commit: pending
+  awaits only when there are no sources or `?refresh=1` — done @ `5dc4bc7`
 - **T4** [S4] `streamingService.handleStreamRequest` manifest path: await
-  pending refresh, refresh + retry once on upstream error — commit: pending
-- **T5** [S5] `classifyStreamKind` reads `.m3u8` from the query — commit:
-  pending
+  pending refresh, refresh + retry once on upstream error — done @ `4633f95`
+- **T5** [S5] `classifyStreamKind` reads `.m3u8` from the query — done @
+  `333145a`
 
 ## Log
 
@@ -52,3 +53,10 @@ always starts on the highest-priority source and never moves on. Branch
   `episode_source` ids 113/114 kept, `src` replaced; fresh `sun` link plays
   (200 direct and via keeply s1/s2). `PROVIDER_SERVICE_URL` is unset in the
   local `.env`, so today the refresh never runs locally.
+- **L4** (2026-12-10): verification — gate green (`format`, `check`,
+  `check:types`, `test` 3048 pass / 134 skip, `build`). Live check with the
+  local scraper as `PROVIDER_SERVICE_URL`: loading
+  `/anime/21/episode/1179` refreshed the expired `sun` rows 65/66 in place
+  (same ids, new `src`); the player started on `sun/sub` (66), manifest,
+  variant and segment answered 200 and playback advanced. The fallback path
+  is covered by unit tests only (no source could be forced to fail live).
