@@ -3,6 +3,14 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.30.0](https://github.com/Sebas200702/anidev-v2/releases/tag/v0.30.0) (2026-12-10)
+
+## What's Changed
+
+- feat(search): quick search modal and advanced search page by @S-kun-2007 in https://github.com/Sebas200702/anidev-v2/pull/205
+
+**Full Changelog**: https://github.com/Sebas200702/anidev-v2/compare/v0.29.1...v0.30.0
+
 ## [0.29.1](https://github.com/Sebas200702/anidev-v2/compare/v0.29.0...v0.29.1) (2026-12-09)
 
 ### Bug Fixes
