@@ -19,6 +19,9 @@
  *    SEALED token (opaque string); for rewritten sub-requests the target comes
  *    from the path blob, sealed by this same proxy. A client-provided URL is
  *    never fetched — SSRF collapses to the DB row plus the per-host allow-list.
+ *    Manifest requests first wait for an in-flight refresh of the episode and
+ *    refresh it once more if the upstream refuses the stored link
+ *    (`./source-row.ts`); the row id survives, so the signature stays valid.
  * 5. **Unseal + allow-list** — the sealed payload unseals to the absolute
  *    upstream URL and its host must be in the per-host map before any network
  *    call.
@@ -49,7 +52,10 @@ import {
   rewritePlaylist,
 } from '../../playlist'
 import { resolveProviderStrategy, resolveSealedUrl } from '../../providers'
-import { episodeSourceRepository } from '../../repositories/episode-source'
+import {
+  type EpisodeSourceRow,
+  episodeSourceRepository,
+} from '../../repositories/episode-source'
 import {
   mintStreamUrl,
   mintSubtitleUrl,
@@ -68,6 +74,7 @@ import type {
   StreamProxyKind,
 } from '../../types/streaming-types'
 import { fetchUpstreamStream } from '../upstream-fetch'
+import { loadManifestSourceRow, serveWithSourceRefresh } from './source-row'
 
 const MANIFEST_SEGMENTS = 3
 const SUB_REQUEST_SEGMENTS = 5
@@ -316,30 +323,34 @@ export const streamingService = {
     const parts = parseStreamPath(path)
     verifyStreamSignature(parts.sourceId, parts.expiry, parts.hmac)
 
-    const row = await episodeSourceRepository.getEpisodeSourceById(
-      Number(parts.sourceId)
-    )
+    const sourceId = Number(parts.sourceId)
+    const row = parts.blob
+      ? await episodeSourceRepository.getEpisodeSourceById(sourceId)
+      : await loadManifestSourceRow(sourceId)
     if (!row) throw streamSourceNotFound({ sourceId: parts.sourceId })
 
-    const strategy = resolveProviderStrategy(row.provider, row.src)
-    const upstreamUrl = parts.blob
-      ? resolveSealedUrl(parts.blob)
-      : strategy.resolveSourceUrl(row.src)
-    const headers = mergeRowHeaders(
-      assertUpstreamHostAllowed(new URL(upstreamUrl).hostname),
-      row.headers
-    )
-    const kind = parts.kind ?? classifyStreamKind(upstreamUrl)
+    const serve = async (source: EpisodeSourceRow): Promise<Response> => {
+      const strategy = resolveProviderStrategy(source.provider, source.src)
+      const upstreamUrl = parts.blob
+        ? resolveSealedUrl(parts.blob)
+        : strategy.resolveSourceUrl(source.src)
+      const headers = mergeRowHeaders(
+        assertUpstreamHostAllowed(new URL(upstreamUrl).hostname),
+        source.headers
+      )
+      const kind = parts.kind ?? classifyStreamKind(upstreamUrl)
 
-    const response = await fetchUpstreamStream({
-      url: upstreamUrl,
-      kind,
-      headers,
-      range: request.headers.get('range') ?? undefined,
-      ...(strategy.usesKeeplyProxy ? {} : { direct: true }),
-    })
+      const response = await fetchUpstreamStream({
+        url: upstreamUrl,
+        kind,
+        headers,
+        range: request.headers.get('range') ?? undefined,
+        ...(strategy.usesKeeplyProxy ? {} : { direct: true }),
+      })
+      return shapeResponse(response, kind, upstreamUrl, parts)
+    }
 
-    return shapeResponse(response, kind, upstreamUrl, parts)
+    return parts.blob ? serve(row) : serveWithSourceRefresh(row, serve)
   },
 
   /**

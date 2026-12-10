@@ -46,6 +46,9 @@ describe('episodeSourceRepository.getEpisodeSourceById', () => {
           id: 42,
           src: 'zTlM7GtoUrCgk4IJEESVkQ',
           headers: { Referer: 'https://ultracloud.cc/', junk: 42 },
+          episodeId: 9,
+          malId: 5114,
+          episodeNumber: 7,
         },
       ])
     )
@@ -53,17 +56,32 @@ describe('episodeSourceRepository.getEpisodeSourceById', () => {
       id: 42,
       src: 'zTlM7GtoUrCgk4IJEESVkQ',
       headers: { Referer: 'https://ultracloud.cc/' },
+      episodeId: 9,
+      malId: 5114,
+      episodeNumber: 7,
     })
   })
 
   it('keeps headers null when the jsonb column is null', async () => {
     select.mockReturnValue(
-      chainResolving([{ id: 7, src: 'blob', headers: null }])
+      chainResolving([
+        {
+          id: 7,
+          src: 'blob',
+          headers: null,
+          episodeId: 3,
+          malId: 1,
+          episodeNumber: 1,
+        },
+      ])
     )
     expect(await episodeSourceRepository.getEpisodeSourceById(7)).toEqual({
       id: 7,
       src: 'blob',
       headers: null,
+      episodeId: 3,
+      malId: 1,
+      episodeNumber: 1,
     })
   })
 

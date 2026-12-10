@@ -73,7 +73,7 @@ describe('sourceRefresher.refresh', () => {
 
 describe('sourceRefresher.waitForPending', () => {
   it('resolves at once when nothing is in flight', async () => {
-    await expect(sourceRefresher.waitForPending(42)).resolves.toBeUndefined()
+    await expect(sourceRefresher.waitForPending(42)).resolves.toBe(false)
     expect(requestEpisodeResolve).not.toHaveBeenCalled()
   })
 
@@ -83,8 +83,8 @@ describe('sourceRefresher.waitForPending', () => {
     void sourceRefresher.refresh(target)
 
     let settled = false
-    const waiting = sourceRefresher.waitForPending(42).then(() => {
-      settled = true
+    const waiting = sourceRefresher.waitForPending(42).then((waited) => {
+      settled = waited
     })
     await Promise.resolve()
     expect(settled).toBe(false)
@@ -102,7 +102,7 @@ describe('sourceRefresher.waitForPending', () => {
     const waiting = sourceRefresher.waitForPending(42, 1000)
     await vi.advanceTimersByTimeAsync(1000)
 
-    await expect(waiting).resolves.toBeUndefined()
+    await expect(waiting).resolves.toBe(true)
   })
 })
 

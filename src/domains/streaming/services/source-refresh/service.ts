@@ -15,10 +15,7 @@
  * Never throws: `providerClient` already turns every failure into `false`.
  */
 import { providerClient } from '../provider-client'
-import {
-  SOURCE_REFRESH_COOLDOWN_MS,
-  SOURCE_REFRESH_WAIT_MS,
-} from './constants'
+import { SOURCE_REFRESH_COOLDOWN_MS, SOURCE_REFRESH_WAIT_MS } from './constants'
 import type { SourceRefreshTarget } from './types'
 
 const inFlight = new Map<number, Promise<boolean>>()
@@ -57,19 +54,21 @@ export const sourceRefresher = {
    * @param episodeId - Surrogate `episode.id`
    * @param timeoutMs - Upper bound; past it the caller goes on with the
    * stored row
+   * @returns `true` when a refresh was in flight (the row may have changed)
    */
   async waitForPending(
     episodeId: number,
     timeoutMs = SOURCE_REFRESH_WAIT_MS
-  ): Promise<void> {
+  ): Promise<boolean> {
     const pending = inFlight.get(episodeId)
-    if (!pending) return
+    if (!pending) return false
     let timer: ReturnType<typeof setTimeout> | undefined
     const bound = new Promise<void>((done) => {
       timer = setTimeout(done, timeoutMs)
     })
     await Promise.race([pending.then(() => undefined), bound])
     clearTimeout(timer)
+    return true
   },
 
   /**

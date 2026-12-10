@@ -9,7 +9,7 @@
  * noise. Failures wrap in the shared `dbError` factory (500 `DB_ERROR`).
  */
 import { db } from '@db/client'
-import { episodeSource, episodeSubtitle } from '@db/schemas/episode'
+import { episode, episodeSource, episodeSubtitle } from '@db/schemas/episode'
 import { dbError } from '@shared/errors/db-errors'
 import type { UpstreamHeaders } from '../../types/streaming-types'
 import type {
@@ -41,7 +41,8 @@ const normalizeRowHeaders = (raw: unknown): UpstreamHeaders | null => {
  * Loads the streaming source row the signature authorized.
  *
  * @param id - Serial `episode_source.id` from the signed URL
- * @returns The narrow row, or `undefined` when the id is unknown
+ * @returns The narrow row plus its episode coordinates (for the on-demand
+ * refresh), or `undefined` when the id is unknown
  * @throws {DbError} When the database query fails
  */
 export const episodeSourceRepository = {
@@ -55,18 +56,22 @@ export const episodeSourceRepository = {
           src: episodeSource.src,
           provider: episodeSource.provider,
           headers: episodeSource.headers,
+          episodeId: episodeSource.episodeId,
+          malId: episode.animeId,
+          episodeNumber: episode.number,
         })
         .from(episodeSource)
+        .innerJoin(episode, eq(episode.id, episodeSource.episodeId))
         .where(eq(episodeSource.id, id))
         .limit(1)
 
       const row = rows[0]
       if (!row) return undefined
+      const { provider, headers, ...rest } = row
       return {
-        id: row.id,
-        src: row.src,
-        ...(row.provider ? { provider: row.provider } : {}),
-        headers: normalizeRowHeaders(row.headers),
+        ...rest,
+        ...(provider ? { provider } : {}),
+        headers: normalizeRowHeaders(headers),
       }
     } catch (error) {
       throw dbError(
