@@ -205,9 +205,9 @@ empty. It creates `ingest.kitsu_repair_changed` (the change log) if missing.
   delete counts; a second run reports 0 changes. Every changed anime id is
   logged in `ingest.kitsu_repair_changed` (first `old_*` values are kept).
 
-Expected audit diff: shared unrelated `kitsu_id` groups -> ~0, `episode.number
-> anime.episodes` and unrelated pairs sharing episode titles drop; remaining
-shared `tvdb_id` only within a franchise.
+Expected audit diff: shared unrelated `kitsu_id` groups -> ~0, `episode.number > anime.episodes`
+and unrelated pairs sharing episode titles drop; remaining shared `tvdb_id` only
+within a franchise.
 
 ## 07-integrity-fixes.sql
 
