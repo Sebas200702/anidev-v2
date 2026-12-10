@@ -1,0 +1,73 @@
+---
+/**
+ * SearchPagination — numbered, server-rendered page links.
+ *
+ * @module domains/search/components/search-pagination
+ * @remarks
+ * Every page is a real `<a href>` to its composed URL (crawlable); the
+ * current page is `aria-current`. `rel=prev/next` live in the document head.
+ */
+import { getPaginationItems } from '@search/utils/search-links'
+import {
+  buildSearchPath,
+  type SearchUrlState,
+} from '@search/utils/search-url'
+
+interface Props {
+  state: SearchUrlState
+  pageCount: number
+  /** Results of the whole search, for the "Showing" line. */
+  total?: number
+  pageSize?: number
+}
+
+const { state, pageCount, total = 0, pageSize = 24 } = Astro.props as Props
+const first = (state.page - 1) * pageSize + 1
+const last = Math.min(state.page * pageSize, total)
+const isLastPage = state.page >= pageCount
+const hrefFor = (page: number) => buildSearchPath({ ...state, page })
+const items = getPaginationItems(state.page, pageCount)
+const linkClass =
+  'font-label rounded-[2px] border border-border-strong px-3 py-1.5 text-xs transition-colors hover:border-focus focus-visible:outline-2 focus-visible:outline-focus'
+---
+
+<div class="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-900 pt-4">
+  {
+    total > 0 && (
+      <p class="font-label text-xs tracking-[0.1em] text-neutral-300 uppercase">
+        Showing {first}–{last} of {total.toLocaleString('en-US')}
+        {isLastPage && <span class="text-neutral-500"> · End of results</span>}
+      </p>
+    )
+  }
+{
+  pageCount > 1 && (
+    <nav aria-label="Search pages" class="flex flex-wrap items-center gap-2">
+      {state.page > 1 && (
+        <a href={hrefFor(state.page - 1)} rel="prev" class={linkClass}>
+          ← Previous
+        </a>
+      )}
+      {items.map((item) =>
+        item === 'gap' ? (
+          <span aria-hidden="true" class="text-on-surface-subtle px-1">…</span>
+        ) : (
+          <a
+            href={hrefFor(item)}
+            aria-current={item === state.page ? 'page' : undefined}
+            aria-label={`Page ${item}`}
+            class:list={[linkClass, item === state.page && 'border-brand-700 bg-brand-700 text-neutral-50']}
+          >
+            {item}
+          </a>
+        )
+      )}
+      {state.page < pageCount && (
+        <a href={hrefFor(state.page + 1)} rel="next" class={linkClass}>
+          Next →
+        </a>
+      )}
+    </nav>
+  )
+}
+</div>

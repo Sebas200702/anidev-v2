@@ -141,6 +141,13 @@
       "when": 1796827899673,
       "tag": "0019_moaning_paper_doll",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796919886940,
+      "tag": "0020_gigantic_omega_sentinel",
+      "breakpoints": true
     }
   ]
 }

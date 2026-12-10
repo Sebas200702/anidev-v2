@@ -8,11 +8,12 @@
  */
 import { db } from '@db/client'
 import { anime } from '@db/schemas/anime'
+import { animeGenre } from '@db/schemas/anime-taxonomy-relations'
 import { genre } from '@db/schemas/anime-taxonomy'
 import { ADULT_RATINGS } from '@anime/constants'
 import { ADULT_MANGA_GENRES } from '@manga/constants'
 import { dbError } from '@shared/errors/db-errors'
-import { asc, count, isNull, notInArray, or } from 'drizzle-orm'
+import { and, asc, count, eq, isNull, notInArray, or } from 'drizzle-orm'
 import type { SitemapAnimeRow } from './types'
 
 const safeAnime = or(
@@ -66,18 +67,22 @@ export const sitemapRepository = {
   },
 
   /**
-   * Loads the genre names that can be browsed, without adult genres.
+   * Loads the genre names that can be browsed: no adult genres, and only genres with results.
    *
-   * @returns Genre names in alphabetical order
+   * @returns Names of the genres that have at least one safe anime, A–Z
    * @throws {InfraError} On database failure
    */
   async getGenreNames(): Promise<string[]> {
     try {
       // DISTINCT: the same genre name can be stored under several ids.
+      // Inner joins: a genre page with no (safe) anime would be an empty,
+      // unindexable URL, so only genres with at least one result are listed.
       const rows = await db
         .selectDistinct({ name: genre.name })
         .from(genre)
-        .where(notInArray(genre.name, [...ADULT_MANGA_GENRES]))
+        .innerJoin(animeGenre, eq(animeGenre.genreId, genre.malId))
+        .innerJoin(anime, eq(anime.malId, animeGenre.animeId))
+        .where(and(notInArray(genre.name, [...ADULT_MANGA_GENRES]), safeAnime))
         .orderBy(asc(genre.name))
       return rows.map(({ name }) => name)
     } catch (error) {

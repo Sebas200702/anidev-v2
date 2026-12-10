@@ -16,7 +16,7 @@ import type { AnimeCard, AnimeFilters, AnimeFiltersParams } from '@anime/types'
  * Coordinates repository access, mapping, and caching for anime list pages.
  *
  * @remarks
- * **Pipeline:** `mapAnimeFilters(params)` → `anime:list:{JSON}` → list + count
+ * **Pipeline:** `mapAnimeFilters(params)` → `anime:list:v3:{JSON}` → list + count
  * repos → `mapAnimeListToCards` → `{ list, total }`
  *
  * **Cache TTL:** {@link CacheTtl.Medium} (3600 s)

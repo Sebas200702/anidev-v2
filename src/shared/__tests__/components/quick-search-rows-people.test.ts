@@ -1,0 +1,129 @@
+/**
+ * Unit tests for the quick-search row mapping of people and studios.
+ *
+ * @module shared/__tests__/components/quick-search-rows-people
+ */
+import { describe, expect, it } from 'vitest'
+import { toQuickRows } from '@components/quick-search/rows'
+
+describe('toQuickRows — characters', () => {
+  it('shows the flipped name, role, voice cast and main anime', () => {
+    const [row] = toQuickRows('characters', [
+      {
+        malId: 40,
+        name: 'Monkey D., Luffy',
+        nameKanji: 'モンキー・D・ルフィ',
+        imageUrl: '/c.jpg',
+        role: 'Main',
+        anime: { malId: 21, title: 'One Piece' },
+        animeCount: 31,
+        voiceActors: [
+          { name: 'Tanaka, Mayumi', language: 'Japanese' },
+          { name: 'Schemmel, Colleen', language: 'English' },
+        ],
+      },
+    ])
+    expect(row).toMatchObject({
+      title: 'Luffy Monkey D.',
+      subtitle: 'CV Mayumi Tanaka · Colleen Schemmel (EN)',
+      tag: 'MAIN',
+      meta: 'One Piece +30',
+      thumb: 'round',
+    })
+  })
+
+  it('falls back to the kanji name without a voice cast', () => {
+    const [row] = toQuickRows('characters', [
+      { malId: 9, name: 'Frieren', nameKanji: 'フリーレン', imageUrl: '' },
+    ])
+    expect(row.subtitle).toBe('フリーレン')
+    expect(row.tag).toBe('UNKNOWN')
+  })
+
+  it('drops a kanji name that only repeats the name', () => {
+    const [row] = toQuickRows('characters', [
+      { malId: 1, name: 'Eisen', nameKanji: 'Eisen', imageUrl: '' },
+    ])
+    expect(row.subtitle).toBeUndefined()
+  })
+})
+
+describe('toQuickRows — artists, staff, studios', () => {
+  it('maps artists with their best-known song and counts', () => {
+    const [row] = toQuickRows('artists', [
+      {
+        id: 5088,
+        name: 'YOASOBI',
+        malId: 53823,
+        songs: 20,
+        anime: 11,
+        imageUrl: '/p.jpg',
+        topSong: { title: 'Yuusha', animeTitle: 'Sousou no Frieren' },
+      },
+    ])
+    expect(row).toMatchObject({
+      id: 'artists-5088',
+      thumb: 'round',
+      subtitle: 'Yuusha — Sousou no Frieren',
+      meta: '20 SONGS · 11 ANIME',
+      href: '/search?q=YOASOBI&type=music',
+    })
+  })
+
+  it('tags voice actors with their roles and birthday', () => {
+    const [row] = toQuickRows('staff', [
+      {
+        malId: 17215,
+        name: 'Tanezaki, Atsumi',
+        imageUrl: '/s.jpg',
+        favorites: null,
+        kind: 'voice-actor',
+        voiceRoles: 182,
+        credits: 3,
+        birthday: '1990-09-27',
+      },
+    ])
+    expect(row).toMatchObject({
+      title: 'Atsumi Tanezaki',
+      tag: 'VOICE ACTOR',
+      meta: '182 ROLES · B. 1990-09-27',
+    })
+  })
+
+  it('tags production staff with their credits', () => {
+    const [row] = toQuickRows('staff', [
+      { malId: 1, name: 'Saitou, Keiichirou', kind: 'staff', credits: 8 },
+    ])
+    expect(row).toMatchObject({ tag: 'STAFF', meta: '8 CREDITS' })
+  })
+
+  it('maps studios with founding date and work count', () => {
+    const [row] = toQuickRows('studios', [
+      {
+        malId: 11,
+        name: 'Madhouse',
+        works: 381,
+        established: 'Oct 17, 1972',
+        role: 'studio',
+      },
+    ])
+    expect(row).toMatchObject({
+      thumb: 'logo',
+      tag: 'STUDIO',
+      meta: 'EST. OCT 17, 1972 · 381 TITLES',
+    })
+  })
+
+  it('tags producers and licensors by their main role', () => {
+    const [row] = toQuickRows('studios', [
+      { malId: 17, name: 'Aniplex', works: 900, role: 'producer' },
+    ])
+    expect(row).toMatchObject({ tag: 'PRODUCER', meta: '900 TITLES' })
+  })
+
+  it('skips malformed entries instead of throwing', () => {
+    expect(
+      toQuickRows('studios', [{ malId: 1, name: null, works: 2 }])
+    ).toEqual([])
+  })
+})

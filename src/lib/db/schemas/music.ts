@@ -14,6 +14,7 @@
  * @see {@link module:lib/db/schemas/music-relations} for artist credits
  * @see {@link module:lib/db/schemas/anime-relations.animeMusic} for anime links
  */
+import { sql } from 'drizzle-orm'
 import {
   date,
   index,
@@ -32,21 +33,32 @@ import {
  * - `title` — Track title (nullable for incomplete imports).
  * - `type` — Track category (OP, ED, Insert, etc.); required.
  */
-export const music = pgTable('music', {
-  id: integer('id').primaryKey().notNull(),
-  title: text('title'),
-  type: text('type').notNull(),
-  /** Álbum al que pertenece la pista (Spotify/iTunes). */
-  album: text('album'),
-  /** Duración en segundos (Spotify/iTunes). */
-  duration: integer('duration'),
-  /** Fecha de publicación del álbum. */
-  releaseDate: date('release_date'),
-  /** Letra de la canción cuando la fuente la publica. */
-  lyrics: text('lyrics'),
-  /** Fuente que aportó la fila (mal, ann, animethemes, spotify, itunes). */
-  source: text('source'),
-})
+export const music = pgTable(
+  'music',
+  {
+    id: integer('id').primaryKey().notNull(),
+    title: text('title'),
+    type: text('type').notNull(),
+    /** Álbum al que pertenece la pista (Spotify/iTunes). */
+    album: text('album'),
+    /** Duración en segundos (Spotify/iTunes). */
+    duration: integer('duration'),
+    /** Fecha de publicación del álbum. */
+    releaseDate: date('release_date'),
+    /** Letra de la canción cuando la fuente la publica. */
+    lyrics: text('lyrics'),
+    /** Fuente que aportó la fila (mal, ann, animethemes, spotify, itunes). */
+    source: text('source'),
+  },
+  (t) => [
+    // Backs the music title search, which matches the title lower-cased and
+    // without spaces (`musicTitleMatchSql`): the expression must stay equal.
+    index('music_title_search_trgm_idx').using(
+      'gin',
+      sql`replace(lower(coalesce(${t.title}, '')), ' ', '') gin_trgm_ops`
+    ),
+  ]
+)
 
 /**
  * Versioned variant (`music_version` table) of a music track.

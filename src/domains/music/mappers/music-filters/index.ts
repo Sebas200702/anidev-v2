@@ -3,4 +3,5 @@
  *
  * @module domains/music/mappers/music-filters
  */
+export * from './helpers'
 export * from './mapper'

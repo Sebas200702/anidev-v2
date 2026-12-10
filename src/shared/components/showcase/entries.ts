@@ -8,6 +8,7 @@ import { mediaShowcaseEntries } from './entries-media'
 import { primitiveShowcaseEntries } from './entries-primitives'
 import { shareShowcaseEntries } from './entries-share'
 import { shellShowcaseEntries } from './entries-shell'
+import { statusShowcaseEntries } from './entries-status'
 import type { ShowcaseEntry } from './types'
 
 /**
@@ -24,5 +25,6 @@ export const sharedShowcaseEntries: readonly ShowcaseEntry[] = [
   ...designSystemShowcaseEntries,
   ...mediaShowcaseEntries,
   ...shareShowcaseEntries,
+  ...statusShowcaseEntries,
   ...shellShowcaseEntries,
 ]

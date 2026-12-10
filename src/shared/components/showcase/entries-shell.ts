@@ -36,6 +36,16 @@ export const shellShowcaseEntries: readonly ShowcaseEntry[] = [
     renderedByShell: true,
   },
   {
+    slug: 'quick-search',
+    title: 'QuickSearch',
+    owner: 'shared',
+    summary:
+      'Search modal opened from the header button, / or Ctrl+K — live on this page.',
+    fixture: {},
+    controls: [],
+    renderedByShell: true,
+  },
+  {
     slug: 'toolbar',
     title: 'Toolbar',
     owner: 'shared',

@@ -53,6 +53,7 @@ export const animeFiltersParamsSchema = z.object({
   page: queryNumber(z.coerce.number().int().min(1).max(10_000).default(1)),
   limit: queryNumber(z.coerce.number().int().min(1).max(100).default(10)),
   genre: facetParamSchema.optional(),
+  demographic: facetParamSchema.optional(),
   status: facetParamSchema.optional(),
   rating: facetParamSchema.optional(),
   year: queryNumber(
@@ -86,6 +87,7 @@ export const animeFiltersParamsSchema = z.object({
  */
 export const animeFiltersSchema = animeFiltersParamsSchema.extend({
   genre: z.array(z.string()).optional(),
+  demographic: z.array(z.string()).optional(),
   status: z.array(z.string()).optional(),
   rating: z.array(z.string()).optional(),
   type: z.array(z.string()).optional(),

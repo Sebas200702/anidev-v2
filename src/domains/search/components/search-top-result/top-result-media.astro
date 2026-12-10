@@ -1,0 +1,54 @@
+---
+/**
+ * TopResultMedia — the record's own image in the shape of its catalog.
+ *
+ * @module domains/search/components/search-top-result/top-result-media
+ * @remarks
+ * Poster (anime), book with a spine (manga), square cover (music), round
+ * portrait (people), logo plate (studios); a record with no image (most
+ * magazines) shows its name as a wordmark instead.
+ */
+import Picture from '@components/picture/picture.astro'
+import { toLargeMediaUrl, toLqipUrl } from '@utils/media-variant'
+import type { TopResultView } from './types'
+
+interface Props {
+  view: Pick<TopResultView, 'imageUrl' | 'shape' | 'title'>
+}
+
+const { view } = Astro.props as Props
+const { imageUrl, shape, title } = view
+const frame = {
+  poster: 'aspect-2/3 w-24 @3xl:w-36 rounded-editorial',
+  book: 'aspect-2/3 w-24 @3xl:w-36 rounded-editorial border-l-[5px] border-l-neutral-600',
+  square: 'aspect-square w-24 @3xl:w-44 rounded-md',
+  round: 'aspect-square w-24 @3xl:w-40 rounded-full border-[3px]',
+  logo: 'aspect-square w-24 @3xl:w-40 rounded-editorial bg-neutral-50',
+}[shape]
+const wordmark = title.length > 8 ? title.slice(0, 8) : title
+---
+
+{
+  imageUrl ? (
+    <span
+      class:list={[
+        'border-border-strong shadow-hard relative block shrink-0 overflow-hidden border',
+        frame,
+      ]}
+    >
+      <Picture
+        imageUrl={toLargeMediaUrl(imageUrl)}
+        smallImageUrl={toLqipUrl(imageUrl)}
+        alt=""
+        imageStyles={shape === 'logo' ? 'size-full [&_img]:object-contain' : 'size-full object-cover object-top'}
+      />
+    </span>
+  ) : (
+    <span
+      aria-hidden="true"
+      class="border-border-strong bg-surface/55 shadow-hard font-heading text-on-surface grid aspect-square w-24 shrink-0 place-items-center border-2 p-2 text-center text-xl font-bold break-all @3xl:w-40 @3xl:text-4xl"
+    >
+      {wordmark}
+    </span>
+  )
+}

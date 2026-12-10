@@ -17,6 +17,7 @@ import type { MapAnimeCardInput, MapAnimeListToCardsInput } from './types'
  * - `type` / `status` default to `'Unknown'`
  * - `year` uses `?? 0` (preserves `null` only via `??`, not `||`)
  * - `score` passed through nullable from DB
+ * - `season` / `episodes` / `rank` default to `null` (poster meta and rank badge)
  *
  * @see {@link animeCardSchema}
  */
@@ -47,6 +48,9 @@ export const mapAnimeCard = ({ anime }: MapAnimeCardInput): AnimeCard => {
     status: anime.status || 'Unknown',
     year: anime.year ?? 0,
     altImageText: `Image for ${anime.title}`,
+    season: anime.season ?? null,
+    episodes: anime.episodes ?? null,
+    rank: anime.rank ?? null,
   }
 }
 

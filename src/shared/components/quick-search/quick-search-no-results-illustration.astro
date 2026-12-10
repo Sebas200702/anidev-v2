@@ -1,0 +1,80 @@
+---
+/**
+ * QuickSearchNoResultsIllustration — editorial "plate" for a search with no hits.
+ *
+ * @module shared/components/quick-search/quick-search-no-results-illustration
+ * @remarks
+ * Sibling of {@link QuickSearchIllustration}, same hairline language: the
+ * poster plates are empty and dashed, and the magnifier frames a struck-out
+ * dash. Tokens only, so it follows light/dark themes and the personal
+ * accent. Decorative: hidden from assistive tech. Pass a distinct
+ * `patternId` when it renders twice on a page (the search page's empty
+ * state sits beside the modal's).
+ */
+interface Props {
+  patternId?: string
+}
+
+const { patternId = 'qs-hatch-empty' } = Astro.props as Props
+---
+
+<svg
+  aria-hidden="true"
+  viewBox="0 0 320 168"
+  fill="none"
+  class="h-40 w-auto max-w-full"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <defs>
+    <pattern id={patternId} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" class="stroke-border" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <!-- registration marks -->
+  <g class="stroke-border-strong" stroke-width="1">
+    <path d="M1 11 V1 H11" />
+    <path d="M309 1 H319 V11" />
+    <path d="M1 157 V167 H11" />
+    <path d="M309 167 H319 V157" />
+  </g>
+
+  <!-- micro labels -->
+  <text x="22" y="14" class="font-label fill-on-surface-subtle" font-size="8" letter-spacing="1.6">FIG. 02</text>
+  <text x="298" y="14" text-anchor="end" class="font-label fill-on-surface-subtle" font-size="8" letter-spacing="1.6">0 RESULTS</text>
+
+  <!-- empty plates: hatched, outline only, no content lines -->
+  <g class="stroke-border-strong" stroke-width="1" stroke-dasharray="3 3">
+    <rect x="30" y="34" width="60" height="84" rx="2" fill={`url(#${patternId})`} />
+    <rect x="230" y="34" width="60" height="84" rx="2" fill={`url(#${patternId})`} />
+  </g>
+  <g class="fill-on-surface-subtle" font-size="7" letter-spacing="1.4">
+    <text x="36" y="110" class="font-label">PLATE Nº 00</text>
+    <text x="236" y="110" class="font-label">PLATE Nº 00</text>
+  </g>
+  <g class="stroke-border-strong" stroke-width="1">
+    <path d="M44 66 L76 86 M76 66 L44 86" />
+    <path d="M244 66 L276 86 M276 66 L244 86" />
+  </g>
+
+  <!-- connector hairlines (broken) -->
+  <path d="M90 76 H112 M208 76 H230" class="stroke-border-strong" stroke-width="1" stroke-dasharray="2 4" />
+
+  <!-- magnifier: hard offset, lens, square handle -->
+  <g>
+    <circle cx="164" cy="74" r="36" class="fill-editorial-accent" />
+    <circle cx="160" cy="70" r="36" class="fill-surface-raised stroke-border-strong" stroke-width="2" />
+    <circle cx="160" cy="70" r="30" class="stroke-editorial-accent" stroke-width="1" stroke-dasharray="2 3" />
+    <path d="M146 70 H174" class="stroke-editorial-ink" stroke-width="3" stroke-linecap="square" />
+    <path d="M186 96 L208 118" class="stroke-border-strong" stroke-width="10" stroke-linecap="square" />
+    <path d="M186 96 L208 118" class="stroke-editorial-accent" stroke-width="6" stroke-linecap="square" />
+  </g>
+
+  <!-- ruler baseline -->
+  <path d="M22 154 H298" class="stroke-border" stroke-width="1" />
+  <path
+    d="M22 154 V150 M54 154 V150 M86 154 V150 M118 154 V150 M150 154 V150 M182 154 V150 M214 154 V150 M246 154 V150 M278 154 V150 M298 154 V150"
+    class="stroke-border-strong"
+    stroke-width="1"
+  />
+</svg>

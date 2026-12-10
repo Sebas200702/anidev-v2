@@ -1,0 +1,58 @@
+---
+/**
+ * SearchBar — the query box of the search page.
+ *
+ * @module domains/search/components/search-bar
+ * @remarks
+ * A plain GET form to `/search`: the route turns the submitted fields into
+ * the canonical composed URL (301), so it works with JavaScript disabled.
+ * Filter controls elsewhere on the page join this form through its `id`
+ * (`form` attribute), so one submit carries the keyword and every facet.
+ *
+ * @example
+ * ```astro
+ * <SearchBar formId="search-form" type="anime" q="samurai" />
+ * ```
+ */
+import { IconArrowRight, IconSearch } from '@tabler/icons-react'
+import { SEARCH_TYPE_LABELS } from '@search/constants'
+import type { SearchType } from '@search/utils/search-url'
+
+interface Props {
+  /** `id` other controls reference with `form="…"`. */
+  formId: string
+  /** Catalog being searched. */
+  type: SearchType
+  /** Current keyword, if any. */
+  q?: string
+}
+
+const { formId, type, q = '' } = Astro.props as Props
+const placeholder =
+  type === 'all'
+    ? 'Try “frieren”, “madhouse” or “yoasobi”…'
+    : `Search ${SEARCH_TYPE_LABELS[type].toLowerCase()}…`
+---
+
+<form id={formId} action="/search" method="get" role="search">
+  <input type="hidden" name="type" value={type} />
+  <label for={`${formId}-q`} class="sr-only">Search {type}</label>
+  <div class="bg-surface-raised border-border-strong focus-within:border-brand-700 flex h-14 items-center gap-3.5 rounded-[2px] border-2 pr-2.5 pl-5 shadow-[4px_4px_0_0_var(--color-brand-700)] md:h-16">
+    <IconSearch className="text-brand-300 size-5.5 shrink-0" aria-hidden="true" />
+    <input
+      id={`${formId}-q`}
+      name="q"
+      type="search"
+      value={q}
+      maxlength="100"
+      autocomplete="off"
+      placeholder={placeholder}
+      class="font-label min-w-0 flex-1 bg-transparent text-base text-neutral-50 outline-none placeholder:text-neutral-500 md:text-[22px]"
+    />
+    <kbd class="font-label hidden rounded-[2px] border border-b-2 border-neutral-700 bg-neutral-950 px-1.5 py-0.5 text-[11px] text-neutral-300 md:inline">/</kbd>
+    <button type="submit" class="font-label bg-brand-700 hover:bg-brand-600 focus-visible:outline-focus flex h-11 items-center gap-2 rounded-[2px] border-2 border-neutral-700 px-4 text-xs tracking-[0.18em] text-neutral-50 uppercase shadow-[2px_2px_0_0_var(--color-brand-900)] focus-visible:outline-2 md:px-5">
+      <span class="max-sm:sr-only">Search</span>
+      <IconArrowRight aria-hidden="true" className="size-3.5" />
+    </button>
+  </div>
+</form>

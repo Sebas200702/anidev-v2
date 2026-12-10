@@ -1,0 +1,59 @@
+---
+/**
+ * QuickSearchIdle — empty state of the quick-search modal.
+ *
+ * @module shared/components/quick-search/quick-search-idle
+ * @remarks
+ * The illustration and hint, centered. Below it the script fills the
+ * trending searches (`data-qs-trending-list`, everyone) and, for signed-in
+ * visitors, their recent searches (`data-qs-history-list`).
+ */
+import { IconClockHour4, IconTrendingUp } from '@tabler/icons-react'
+import QuickSearchIllustration from './quick-search-illustration.astro'
+---
+
+<section
+  data-qs-empty
+  class="flex min-h-full flex-col items-center justify-center gap-6 px-5 py-8"
+>
+  <div data-qs-intro class="flex flex-col items-center gap-2 text-center">
+    <QuickSearchIllustration />
+    <p class="font-heading text-on-surface text-base font-semibold">
+      Start your search
+    </p>
+    <p class="text-on-surface-muted max-w-xs text-sm">
+      Type at least 3 letters to begin searching.
+    </p>
+  </div>
+  <div
+    data-qs-trending
+    hidden
+    class="flex w-full max-w-2xl flex-col items-center gap-3"
+  >
+    <h2 class="plate-label flex items-center gap-2">
+      <IconTrendingUp aria-hidden="true" className="size-3.5" strokeWidth={1.5} />
+      Trending searches
+    </h2>
+    <ul data-qs-trending-list class="flex flex-wrap justify-center gap-2"></ul>
+  </div>
+  <div data-qs-history hidden class="flex w-full max-w-md flex-col gap-1.5">
+    <div class="flex items-center justify-between">
+      <h2 class="plate-label flex items-center gap-2">
+        <IconClockHour4
+          aria-hidden="true"
+          className="size-3.5"
+          strokeWidth={1.5}
+        />
+        Recent
+      </h2>
+      <button
+        type="button"
+        data-qs-clear
+        class="font-label text-on-surface-muted hover:text-on-surface focus-visible:outline-focus px-1 py-1 text-[11px] tracking-[0.15em] uppercase focus-visible:outline-2"
+      >
+        Clear
+      </button>
+    </div>
+    <ul data-qs-history-list class="flex flex-col"></ul>
+  </div>
+</section>

@@ -3,8 +3,9 @@
  *
  * @module domains/music/__tests__/mappers/music-card
  * @remarks
- * Covers type-code normalization (OP/ED/UNK), label derivation, title/artist fallbacks, and list
- * mapping with artists grouped by music id. Follows the repo TDD/unit-test layout.
+ * Covers type-code normalization (OP/ED/UNK), label derivation, title/artist fallbacks, the
+ * `/media` cover/audio URLs, store links and anime context, and list mapping with relations
+ * grouped by music id. Follows the repo TDD/unit-test layout.
  */
 import { describe, expect, it } from 'vitest'
 import { mapMusicCard, mapMusicListToCards } from '@music/mappers/music-card'
@@ -38,6 +39,31 @@ describe('mapMusicCard', () => {
     expect(card.type).toBe('unknown')
   })
 
+  it('adds the /media cover and audio URLs of the track', () => {
+    const card = mapMusicCard({ music: music({ id: 12476 }), artists: [] })
+    expect(card.coverUrl).toBe('/media/music/12476/cover?w=160')
+    expect(card.audioUrl).toBe('/media/music/12476/audio')
+  })
+
+  it('defaults streams to [] and anime to null', () => {
+    const card = mapMusicCard({ music: music({}), artists: [] })
+    expect(card.streams).toEqual([])
+    expect(card.anime).toBeNull()
+  })
+
+  it('carries the store links and the anime of the theme', () => {
+    const streams = [{ provider: 'spotify', url: 'https://open.spotify.com/1' }]
+    const anime = { malId: 52991, title: 'Sousou no Frieren' }
+    const card = mapMusicCard({
+      music: music({}),
+      artists: [],
+      streams,
+      anime,
+    })
+    expect(card.streams).toEqual(streams)
+    expect(card.anime).toEqual(anime)
+  })
+
   it('applies title and artist fallbacks', () => {
     const card = mapMusicCard({
       music: music({ title: null as unknown as string }),
@@ -61,6 +87,19 @@ describe('mapMusicListToCards', () => {
     })
     expect(cards[0].artists).toEqual([{ name: 'A', malId: 10 }])
     expect(cards[1].artists).toEqual([])
+  })
+
+  it('attaches the streams and anime grouped by music id', () => {
+    const spotify = { provider: 'spotify', url: 'https://open.spotify.com/1' }
+    const frieren = { malId: 52991, title: 'Sousou no Frieren' }
+    const cards = mapMusicListToCards({
+      musicList: [music({ id: 1 }), music({ id: 2 })],
+      artistsByMusicId: {},
+      streamsByMusicId: { 1: [spotify] },
+      animeByMusicId: { 1: frieren },
+    })
+    expect(cards[0]).toMatchObject({ streams: [spotify], anime: frieren })
+    expect(cards[1]).toMatchObject({ streams: [], anime: null })
   })
 
   it('returns an empty array for an empty list', () => {

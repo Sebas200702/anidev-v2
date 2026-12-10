@@ -26,6 +26,9 @@ vi.mock('@media/repositories/character-media', () => ({
     getMediaByEntityAndType: (args: unknown) => characterGet(args),
   },
 }))
+vi.mock('@media/repositories/producer-media', () => ({
+  producerMediaRepository: { getMediaByEntityAndType: vi.fn() },
+}))
 vi.mock('@media/repositories/staff-media', () => ({
   staffMediaRepository: {
     getMediaByEntityAndType: (args: unknown) => staffGet(args),
@@ -191,7 +194,7 @@ describe('resolveMediaAssets', () => {
     await expect(
       resolveMediaAssets({
         // @ts-expect-error deliberately unsupported entity for the error path
-        entityType: 'studio',
+        entityType: 'people',
         entityId: 1,
         mediaType: MediaType.POSTER,
         mediaSize: MediaSize.DEFAULT,

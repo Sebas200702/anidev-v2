@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { queryNumber } from '@shared/schemas/query-schema'
 import { mediaUrlSchema } from '@media/schemas'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
+import { isMagazineIdsInRange, MAGAZINE_IDS_PATTERN } from '@manga/constants'
 
 /** Whitelisted sort fields for the printed-media list. */
 export const mangaSortFields = ['score', 'year', 'title'] as const
@@ -53,7 +54,8 @@ export const mangaCardSchema = z.object({
  * | `year` | `z.coerce.number().int().min(1900).max(current year).optional()` |
  * | `query` | optional free-text search term |
  * | `scoreMin` / `scoreMax` | `z.coerce.number().min(0).max(10).optional()` |
- * | `sort` | optional enum `score \| year \| title` |
+ * | `magazine` | optional comma list of serialization-magazine MAL ids (`83,1234`) |
+ * | `sort` | optional enum `score \| year \| title` (unset with a `query`: closest title first) |
  * | `order` | optional enum `asc \| desc` |
  */
 const scoreBoundSchema = z.coerce.number().min(0).max(10)
@@ -72,6 +74,11 @@ export const mangaFiltersParamsSchema = z.object({
   query: z.string().optional(),
   scoreMin: queryNumber(scoreBoundSchema.optional()),
   scoreMax: queryNumber(scoreBoundSchema.optional()),
+  magazine: z
+    .string()
+    .regex(MAGAZINE_IDS_PATTERN)
+    .refine(isMagazineIdsInRange, 'magazine id exceeds the int32 range')
+    .optional(),
   sort: z.enum(mangaSortFields).optional(),
   order: z.enum(['asc', 'desc']).optional(),
 })
@@ -109,6 +116,8 @@ export const mangaFiltersSchema = mangaFiltersParamsSchema.extend({
   theme: z.array(z.string()).optional(),
   demographic: z.array(z.string()).optional(),
   status: z.array(z.string()).optional(),
+  /** Serialization magazines (MAL producer ids); a work matches ANY of them. */
+  magazine: z.array(z.number().int().positive()).optional(),
   /** Server-derived producer scope (`/api/producers/:id/manga`; never a client query param). */
   producerId: z.number().int().positive().optional(),
   /** Server-derived parental variant (never a client query param). */

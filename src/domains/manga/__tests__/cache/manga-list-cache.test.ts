@@ -31,3 +31,14 @@ describe('mangaListCache', () => {
     expect(cacheSetMock).toHaveBeenCalled()
   })
 })
+
+describe('mangaListCache — magazine', () => {
+  it('varies the key by magazine ids', () => {
+    const base = { page: 1, limit: 10 } as any
+    const plain = mangaListCache.key(base)
+    const first = mangaListCache.key({ ...base, magazine: [83] })
+    const second = mangaListCache.key({ ...base, magazine: [84] })
+    expect(first).not.toBe(plain)
+    expect(first).not.toBe(second)
+  })
+})

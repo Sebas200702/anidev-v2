@@ -1,0 +1,107 @@
+/**
+ * Row mappers for characters, artists and staff.
+ *
+ * @module shared/components/quick-search/rows-people
+ */
+import {
+  buildFullSearchHref,
+  isRaw,
+  joinMeta,
+  positive,
+  text,
+} from './row-guards'
+import { UNKNOWN_CHARACTER_ROLE } from './constants'
+import type { Raw } from './row-guards'
+import type { QuickSearchRow } from './types'
+
+const count = (value: unknown, unit: string) => {
+  const amount = positive(value)
+  return amount === undefined
+    ? undefined
+    : `${amount.toLocaleString('en-US')} ${unit}`
+}
+
+const upper = (value: unknown) =>
+  text(value).replaceAll('_', ' ').replaceAll('-', ' ').toUpperCase() ||
+  undefined
+
+/** MAL stores people as "Family, Given"; rows read "Given Family". */
+const flipName = (name: string) => {
+  const [family, given] = name.split(', ')
+  return given ? `${given} ${family}` : name
+}
+
+/** `CV Mayumi Tanaka · Colleen Schemmel (EN)`. */
+const voiceCast = (value: unknown) => {
+  const actors = Array.isArray(value) ? value.filter(isRaw) : []
+  const names = actors.flatMap(({ name, language }) => {
+    const display = flipName(text(name))
+    if (!display) return []
+    return text(language) === 'Japanese' ? display : `${display} (EN)`
+  })
+  return names.length ? `CV ${names.join(' · ')}` : undefined
+}
+
+export const toCharacterRow = (raw: Raw): QuickSearchRow | null => {
+  const name = text(raw.name)
+  if (!name || typeof raw.malId !== 'number') return null
+  const kanji = text(raw.nameKanji)
+  const anime = isRaw(raw.anime) ? text(raw.anime.title) : ''
+  const others = (positive(raw.animeCount) ?? 1) - 1
+  return {
+    id: `characters-${raw.malId}`,
+    type: 'characters',
+    title: flipName(name),
+    subtitle:
+      voiceCast(raw.voiceActors) ??
+      (kanji && kanji !== name ? kanji : undefined),
+    tag: upper(raw.role) || upper(UNKNOWN_CHARACTER_ROLE),
+    meta: anime ? `${anime}${others > 0 ? ` +${others}` : ''}` : '',
+    imageUrl: text(raw.imageUrl) || undefined,
+    thumb: 'round',
+    href: buildFullSearchHref(name, 'characters'),
+  }
+}
+
+export const toArtistRow = (raw: Raw): QuickSearchRow | null => {
+  const name = text(raw.name)
+  if (!name || typeof raw.id !== 'number') return null
+  const song = isRaw(raw.topSong) ? raw.topSong : undefined
+  return {
+    id: `artists-${raw.id}`,
+    type: 'artists',
+    title: name,
+    subtitle: song
+      ? [text(song.title), text(song.animeTitle)].filter(Boolean).join(' — ')
+      : undefined,
+    meta: joinMeta([count(raw.songs, 'SONGS'), count(raw.anime, 'ANIME')]),
+    imageUrl: text(raw.imageUrl) || undefined,
+    thumb: 'round',
+    href: buildFullSearchHref(name, 'music'),
+  }
+}
+
+export const toStaffRow = (raw: Raw): QuickSearchRow | null => {
+  const name = text(raw.name)
+  if (!name || typeof raw.malId !== 'number') return null
+  const display = flipName(name)
+  const isVoiceActor = raw.kind === 'voice-actor'
+  const birthday = text(raw.birthday)
+  return {
+    id: `staff-${raw.malId}`,
+    type: 'staff',
+    title: display,
+    subtitle: display === name ? undefined : name,
+    tag: raw.kind ? (isVoiceActor ? 'VOICE ACTOR' : 'STAFF') : undefined,
+    meta: joinMeta([
+      isVoiceActor
+        ? count(raw.voiceRoles, 'ROLES')
+        : count(raw.credits, 'CREDITS'),
+      birthday && `B. ${birthday}`,
+      count(raw.favorites, 'FAVORITES'),
+    ]),
+    imageUrl: text(raw.imageUrl) || undefined,
+    thumb: 'round',
+    href: buildFullSearchHref(name, 'staff'),
+  }
+}

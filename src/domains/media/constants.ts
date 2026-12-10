@@ -23,6 +23,12 @@ export const EPISODE_THUMBNAIL_MEDIA_TYPE = 'thumbnail'
  */
 export const MUSIC_COVER_MEDIA_TYPE = 'cover'
 
+/**
+ * The one media type of the `studio` entity: a producer's logo. Magazines
+ * are producers too, so their logos share the path.
+ */
+export const PRODUCER_LOGO_MEDIA_TYPE = 'logo'
+
 /** Media types of streamed entities that are still served as images. */
 export const STREAMED_ENTITY_IMAGE_TYPES = new Set<string>([
   EPISODE_THUMBNAIL_MEDIA_TYPE,

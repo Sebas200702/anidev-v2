@@ -37,6 +37,9 @@ export const animeShowcaseEntries: readonly ShowcaseEntry[] = [
       animeScoreControl('anime.score'),
       { name: 'anime.year', label: 'Year', kind: 'number' },
       { name: 'anime.type', label: 'Type', kind: 'text' },
+      { name: 'anime.season', label: 'Season', kind: 'text' },
+      { name: 'anime.episodes', label: 'Episodes', kind: 'number' },
+      { name: 'anime.rank', label: 'Rank', kind: 'number' },
       { name: 'anime.imageUrl', label: 'Poster URL', kind: 'text' },
     ],
     presets: [
@@ -74,7 +77,7 @@ export const animeShowcaseEntries: readonly ShowcaseEntry[] = [
         kind: 'json',
         schema: genresSchema,
         placeholder:
-          '[{"malId":1,"name":"Action","url":"/search?genre=Action"}]',
+          '[{"malId":1,"name":"Action","url":"/search/anime/genre-action"}]',
       },
       { name: 'item.bannerImage', label: 'Banner URL', kind: 'text' },
       { name: 'item.clearLogo', label: 'Clear logo URL', kind: 'text' },

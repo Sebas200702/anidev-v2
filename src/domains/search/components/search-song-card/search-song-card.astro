@@ -1,0 +1,71 @@
+---
+/**
+ * SearchSongCard — a music hit as a list row whose waveform is its player.
+ *
+ * @module domains/search/components/search-song-card
+ * @remarks
+ * The list view of the music catalog (the grid view is `SearchSongTile`).
+ * Play sits on the cover's corner as a square stamp; the waveform lane fills
+ * with the preview's progress and the clock counts it. Store links form one
+ * joined icon bar; on phones they fold into a "⋮" bottom sheet. Hover,
+ * focus and playback lift the row onto the hard offset shadow. The title
+ * links to the anime the song belongs to.
+ */
+import type { SearchResultRow } from '@search/mappers/search-result-row'
+import { THEME_CARD_ATTRIBUTE, WAVEFORM_BARS } from './constants'
+import { getSongStores } from './helpers'
+import SongArt from './song-art.astro'
+import SongBadge from './song-badge.astro'
+import SongNowPlaying from './song-now-playing.astro'
+import SongPlay from './song-play.astro'
+import SongStores from './song-stores.astro'
+import SongStoresSheet from './song-stores-sheet.astro'
+import SongWaveform from './song-waveform.astro'
+
+interface Props {
+  row: SearchResultRow
+}
+
+const { row } = Astro.props as Props
+const stores = getSongStores(row.streams)
+const Title = row.href ? 'a' : 'span'
+---
+
+<article
+  {...{ [THEME_CARD_ATTRIBUTE]: '' }}
+  class="group/song border-border bg-surface-raised/40 rounded-editorial hover:border-border-strong hover:bg-surface-raised hover:shadow-hard focus-within:border-border-strong focus-within:shadow-hard has-[[aria-pressed=true]]:border-editorial-accent has-[[aria-pressed=true]]:bg-editorial-accent/10 has-[[aria-pressed=true]]:shadow-hard grid min-w-0 grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-3.5 border p-3 transition hover:-translate-x-0.5 hover:-translate-y-0.5 focus-within:-translate-x-0.5 focus-within:-translate-y-0.5 has-[[aria-pressed=true]]:-translate-x-0.5 has-[[aria-pressed=true]]:-translate-y-0.5 motion-reduce:transform-none sm:grid-cols-[4.75rem_minmax(0,1fr)_auto] sm:gap-4"
+>
+  <span class="relative size-14 sm:size-19">
+    <span class="border-border-strong rounded-editorial block size-full overflow-hidden border">
+      <SongArt imageUrl={row.imageUrl} size={76} iconClass="size-6 sm:size-7" />
+    </span>
+    {row.audioUrl && <SongPlay audioUrl={row.audioUrl} title={row.title} class="rounded-editorial absolute -right-1.5 -bottom-1.5 size-8 sm:-right-2 sm:-bottom-2 sm:size-9" iconClass="size-3.5" />}
+  </span>
+  <div class="flex min-w-0 flex-col gap-1">
+    <p class="flex min-w-0 items-center gap-2">
+      {row.badge && <SongBadge badge={row.badge} />}
+      <Title href={row.href} class="font-heading text-on-surface hover:text-focus focus-visible:outline-focus truncate text-sm font-bold focus-visible:outline-2 sm:text-[15px]">
+        {row.title}
+      </Title>
+      <SongNowPlaying class="ml-auto max-sm:hidden!" />
+    </p>
+    <p class="flex min-w-0 items-baseline gap-2 whitespace-nowrap">
+      {row.subtitle && <span class="text-on-surface-muted truncate text-sm font-semibold">{row.subtitle}</span>}
+      {row.meta && <span class="font-label text-on-surface-subtle truncate text-[11px] tracking-[0.14em] uppercase max-sm:group-has-[[aria-pressed=true]]/song:hidden">{row.meta}</span>}
+    </p>
+    {
+      row.audioUrl && (
+        <span class="flex h-5 items-center gap-2.5 max-sm:hidden max-sm:group-has-[[aria-pressed=true]]/song:flex">
+          <SongWaveform seed={row.key} bars={WAVEFORM_BARS} />
+          <span data-theme-time="Preview" class="font-label text-on-surface-subtle group-has-[[aria-pressed=true]]/song:text-brand-300 shrink-0 text-[11px] tabular-nums">
+            Preview
+          </span>
+        </span>
+      )
+    }
+  </div>
+  <span class="flex items-center">
+    <SongStores stores={stores} title={row.title} variant="bar" class="max-sm:hidden!" />
+    <SongStoresSheet id={`song-stores-${row.key}`} title={row.title} artist={row.subtitle} stores={stores} />
+  </span>
+</article>

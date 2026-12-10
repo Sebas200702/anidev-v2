@@ -1,0 +1,109 @@
+---
+/**
+ * QuickSearch — modal for fast, few-result searches.
+ *
+ * @module shared/components/quick-search
+ * @remarks
+ * A native `<dialog>` (focus trap, Esc, backdrop for free) driven by one
+ * small client script. Server markup is the static shell — search box, tab
+ * strip ({@link QuickSearchTabs}), idle state ({@link QuickSearchIdle}),
+ * results list + preview panel and footer; hits are fetched from
+ * `GET /api/search` while typing and rendered by the script. The All tab
+ * groups every catalog. The full search page owns filters and the
+ * indexable URLs.
+ *
+ * Open it from any element carrying `data-quick-search-open`, or with `/` /
+ * `Ctrl+K` / `⌘K`.
+ *
+ * @see {@link module:shared/components/quick-search/script}
+ */
+import { IconSearch, IconX } from '@tabler/icons-react'
+import LoadingBar from '../loading-bar/loading-bar.astro'
+import Modal from '../modal/modal.astro'
+import QuickSearchFooter from './quick-search-footer.astro'
+import QuickSearchIdle from './quick-search-idle.astro'
+import QuickSearchNoResultsIllustration from './quick-search-no-results-illustration.astro'
+import QuickSearchPreview from './quick-search-preview.astro'
+import QuickSearchTabs from './quick-search-tabs.astro'
+---
+
+<Modal
+  id="quick-search"
+  label="Quick search"
+  placement="free"
+  class="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none sm:inset-x-0 sm:top-[5dvh] sm:mx-auto sm:h-[min(90dvh,58rem)] [@media(max-height:820px)]:sm:top-[3dvh] [@media(max-height:820px)]:sm:h-[94dvh] sm:max-w-[min(92vw,72rem)]"
+>
+  <div
+    class="bg-surface-raised border-border-strong shadow-hard flex h-full flex-col sm:rounded-editorial sm:border-2"
+  >
+    <div class="border-border relative flex items-center gap-3.5 border-b px-5 py-4">
+      <IconSearch className="text-focus size-5.5 shrink-0" aria-hidden="true" strokeWidth={1.5} />
+      <label for="quick-search-input" class="sr-only">Search</label>
+      <input
+        id="quick-search-input"
+        data-qs-input
+        type="search"
+        role="combobox"
+        aria-expanded="false"
+        aria-controls="quick-search-results"
+        aria-autocomplete="list"
+        autocomplete="off"
+        maxlength="100"
+        placeholder="Search anime, manga, music, people, studios…"
+        class="font-label text-on-surface placeholder:text-on-surface-subtle min-w-0 flex-1 bg-transparent text-lg outline-none [&::-webkit-search-cancel-button]:hidden sm:text-xl"
+      />
+      <kbd
+        class="font-label text-on-surface-muted border-border-strong bg-surface-overlay rounded-editorial hidden border border-b-2 px-1.5 py-0.5 text-[11px] sm:block"
+      >ESC</kbd>
+      <button
+        type="button"
+        data-modal-close
+        aria-label="Close search"
+        class="text-on-surface-muted hover:text-on-surface -mr-1 grid size-11 place-items-center sm:hidden"
+      >
+        <IconX className="size-5" aria-hidden="true" />
+      </button>
+      <LoadingBar absolute data-qs-loader />
+    </div>
+
+    <QuickSearchTabs />
+
+    <div class="min-h-0 flex-1 overflow-y-auto">
+      <QuickSearchIdle />
+
+      <div data-qs-body hidden class="grid min-h-full sm:h-full sm:min-h-0 sm:grid-cols-[minmax(0,1fr)_24rem]">
+        <div class="min-w-0 sm:overflow-y-auto">
+          <ul
+            id="quick-search-results"
+            role="listbox"
+            aria-label="Results"
+            data-qs-results
+            class="flex flex-col gap-1.5 px-4 py-3 transition-opacity duration-150 aria-busy:pointer-events-none aria-busy:opacity-50"
+          ></ul>
+        </div>
+        <QuickSearchPreview />
+      </div>
+
+      <section
+        data-qs-status
+        role="status"
+        aria-live="polite"
+        hidden
+        class="flex min-h-full flex-col items-center justify-center gap-2 px-4 py-6 text-center transition-opacity duration-150 aria-busy:opacity-50"
+      >
+        <QuickSearchNoResultsIllustration />
+        <p data-qs-status-title class="font-heading text-on-surface max-w-full text-base font-semibold break-words"></p>
+        <p data-qs-status-text class="text-on-surface-muted max-w-xs text-sm"></p>
+        <a href="/search/anime" data-qs-status-link class="button-terminal mt-2">Advanced search →</a>
+      </section>
+    </div>
+
+    <QuickSearchFooter />
+  </div>
+</Modal>
+
+<script>
+  import { initQuickSearch } from './script'
+
+  initQuickSearch()
+</script>

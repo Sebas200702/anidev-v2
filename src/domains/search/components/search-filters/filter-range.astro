@@ -1,0 +1,53 @@
+---
+/**
+ * FilterRange — the minimum-score slider: track filled from the value up,
+ * ticks under it and the current reading (`8.5 AND UP`).
+ *
+ * @module domains/search/components/search-filters/filter-range
+ * @remarks
+ * A native `<input type="range">`; 0 submits "any score" (the query reader
+ * drops it). `range.ts` keeps the fill and the reading in step while
+ * dragging; without scripts both show the applied value.
+ */
+import { formatRangeReading } from './range-reading'
+import type { FilterGroup } from './types'
+
+interface Props {
+  group: FilterGroup
+  formId: string
+}
+
+const { group, formId } = Astro.props as Props
+const { name, label, min = 0, max = 10, step = 0.5 } = group
+const value = group.value ?? min
+const fill = `${((value - min) / (max - min)) * 100}%`
+const ticks = [0, 2, 4, 6, 8, 10]
+---
+
+<div class="flex flex-col gap-1.5" data-filter-range>
+  <input
+    type="range"
+    name={name}
+    min={min}
+    max={max}
+    step={step}
+    value={value}
+    form={formId}
+    aria-label={`Minimum ${label.toLowerCase()}`}
+    style={`--fill: ${fill}`}
+    class="focus-visible:outline-focus h-1 w-full cursor-pointer appearance-none rounded-[2px] bg-[linear-gradient(to_right,var(--color-neutral-900)_var(--fill),var(--color-brand-700)_var(--fill))] focus-visible:outline-2 focus-visible:outline-offset-4 [&::-moz-range-thumb]:size-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-brand-700 [&::-moz-range-thumb]:bg-neutral-50 [&::-webkit-slider-thumb]:size-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-brand-700 [&::-webkit-slider-thumb]:bg-neutral-50"
+  />
+  <div aria-hidden="true" class="font-label flex justify-between text-[10px] text-neutral-500">
+    {ticks.map((tick) => <span>{tick}</span>)}
+  </div>
+  <output class="font-label text-brand-300 text-[10px] tracking-[0.1em] uppercase" data-filter-range-reading>
+    {formatRangeReading(value)}
+  </output>
+</div>
+
+<script>
+  import { initFilterRanges } from './range'
+
+  initFilterRanges()
+  document.addEventListener('astro:page-load', initFilterRanges)
+</script>

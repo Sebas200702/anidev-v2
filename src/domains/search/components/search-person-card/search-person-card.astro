@@ -1,0 +1,53 @@
+---
+/**
+ * SearchPersonCard — an artist or staff hit as a round portrait.
+ *
+ * @module domains/search/components/search-person-card
+ * @remarks
+ * Same anatomy as {@link SearchCharacterCard}: portrait with the hard
+ * shadow, name, one secondary line and an outlined tag (`VOICE ACTOR`,
+ * `STAFF`). Artists link to their songs; staff have no page yet.
+ */
+import Picture from '@components/picture/picture.astro'
+import { toLqipUrl } from '@utils/media-variant'
+import type { SearchResultRow } from '@search/mappers/search-result-row'
+import { IconUser } from '@tabler/icons-react'
+
+interface Props {
+  row: SearchResultRow
+}
+
+const { row } = Astro.props as Props
+const Tag = row.href ? 'a' : 'div'
+// Staff subtitles repeat the name in MAL order; their facts say more.
+const line = row.type === 'staff' ? row.meta : (row.subtitle ?? row.meta)
+---
+
+<article class="flex min-w-0 justify-center">
+  <Tag
+    href={row.href}
+    class="group focus-visible:outline-focus flex w-full min-w-0 flex-col items-center gap-1.5 rounded-md text-center focus-visible:outline-2 focus-visible:outline-offset-4"
+  >
+    <span class="border-border-strong bg-surface-raised shadow-hard group-hover:border-focus relative mb-1 grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-2 transition-colors duration-200">
+      <IconUser aria-hidden="true" className="text-on-surface-subtle size-9 opacity-60" strokeWidth={1.25} />
+      {
+        row.imageUrl && (
+          <span class="absolute inset-0">
+            <Picture imageUrl={row.imageUrl} smallImageUrl={toLqipUrl(row.imageUrl)} alt="" imageStyles="size-full object-cover object-top" width={96} height={96} />
+          </span>
+        )
+      }
+    </span>
+    <h3 class="font-heading text-on-surface group-hover:text-focus line-clamp-2 max-w-full text-sm leading-tight font-bold transition-colors duration-200">
+      {row.title}
+    </h3>
+    {line && <p class="text-on-surface-muted max-w-full truncate text-[11px]">{line}</p>}
+    {
+      row.tag && (
+        <span class="border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-[10px] leading-none tracking-[0.14em] uppercase">
+          {row.tag}
+        </span>
+      )
+    }
+  </Tag>
+</article>

@@ -77,4 +77,36 @@ describe('mangaListService', () => {
       expect.objectContaining({ producerId: 9, parentalVariant: 'safe' })
     )
   })
+
+  it('normalizes comma-separated magazine ids for list and count', async () => {
+    getList.mockResolvedValue([])
+    getCount.mockResolvedValue(0)
+    await mangaListService.getMangaList({
+      magazine: '83,1234',
+      genre: 'Action',
+    } as any)
+
+    const expected = expect.objectContaining({
+      magazine: [83, 1234],
+      genre: ['Action'],
+      parentalVariant: 'safe',
+    })
+    expect(getList).toHaveBeenCalledWith(expected)
+    expect(getCount).toHaveBeenCalledWith(expected)
+  })
+
+  it('browses without a query: plain filtered list', async () => {
+    getList.mockResolvedValue([{ malId: 2 }])
+    getCount.mockResolvedValue(1)
+    const { value } = await mangaListService.getMangaList({
+      page: 1,
+      limit: 10,
+      magazine: '83',
+    } as any)
+
+    const [filters] = getList.mock.calls[0] ?? []
+    expect(filters.query).toBeUndefined()
+    expect(filters.magazine).toEqual([83])
+    expect(value).toEqual({ list: [{ malId: 2, card: true }], total: 1 })
+  })
 })

@@ -30,8 +30,13 @@ export enum CacheKeyPrefix {
   /** Staff credits for a single anime; invalidated when staff relations change. Value: `'anime:staff'`. */
   AnimeStaff = 'anime:staff',
 
-  /** Paginated or filtered anime list responses. Value: `'anime:list'`. */
-  AnimeList = 'anime:list',
+  /**
+   * Paginated or filtered anime list responses. Value: `'anime:list:v3'`.
+   *
+   * @remarks `v2`: searches rank by match closeness (`@lib/db/text-rank`).
+   * `v3`: score ties follow the MAL rank.
+   */
+  AnimeList = 'anime:list:v3',
 
   /** Featured home carousel slides. Value: `'anime:carousel'`. */
   AnimeCarousel = 'anime:carousel',
@@ -63,8 +68,21 @@ export enum CacheKeyPrefix {
   /** Resolved song cover URL (or a remembered miss). Value: `'music:cover'`. */
   MusicCover = 'music:cover',
 
-  /** Paginated or filtered music list responses. Value: `'music:list'`. */
-  MusicList = 'music:list',
+  /**
+   * Paginated or filtered music list responses. Value: `'music:list:v2'`.
+   *
+   * @remarks `v2`: cards gained `coverUrl`/`audioUrl`/`streams`/`anime`, so
+   * entries cached with the older shape are never read back. `v3`: searches
+   * rank by match closeness (`@lib/db/text-rank`).
+   */
+  MusicList = 'music:list:v3',
+
+  /**
+   * Music artist name searches. Value: `'music:artist-search:v2'`.
+   *
+   * @remarks `v2`: ranked by match closeness (`@lib/db/text-rank`).
+   */
+  MusicArtistSearch = 'music:artist-search:v2',
 
   /** Paginated producer (studio, licensor, magazine) list responses. Value: `'producer:list'`. */
   ProducerList = 'producer:list',
@@ -77,6 +95,24 @@ export enum CacheKeyPrefix {
 
   /** Person profiles, searches and credit pages. Value: `'people:person'`. */
   PeoplePerson = 'people:person',
+
+  /**
+   * Quick-search All tab: the top cards and total of every catalog for one
+   * query. Value: `'search:all:v1'` (bump it when the payload or order changes).
+   */
+  SearchAll = 'search:all:v1',
+
+  /**
+   * Quick-search empty state: the most run text searches of the last days.
+   * Value: `'search:trending:v1'`.
+   */
+  SearchTrending = 'search:trending:v1',
+
+  /**
+   * Quick-search preview extras of one catalog record.
+   * Value: `'search:preview:v2'` (v2: staff dub languages).
+   */
+  SearchPreview = 'search:preview:v2',
 
   /** Extended user profile preferences and display fields. Value: `'user:profile'`. */
   UserProfile = 'user:profile',

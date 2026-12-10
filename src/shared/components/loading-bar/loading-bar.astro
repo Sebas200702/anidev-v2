@@ -1,0 +1,32 @@
+---
+/**
+ * LoadingBar — thin indeterminate progress rule for pending requests.
+ *
+ * @module shared/components/loading-bar
+ * @remarks
+ * A 4px rule whose accent (`--brand-500`) fill grows left to right and holds near the end;
+ * on `data-active="done"` it completes to 100% and fades out. Styled by the
+ * `.loading-bar` rules in `global.css`. It is invisible until
+ * `data-active="true"` is set; scripts drive it without re-rendering
+ * (`"false"` → `"true"` → `"done"`). Place it on the edge of the
+ * element that is loading (the parent needs `relative`); `absolute` pins it
+ * to the bottom edge. Honors `prefers-reduced-motion` with a static fill.
+ *
+ * @example
+ * ```astro
+ * <div class="relative"><LoadingBar absolute data-qs-loader /></div>
+ * ```
+ */
+import type { LoadingBarProps } from './types'
+
+const { absolute = false, class: className, ...rest } = Astro.props as LoadingBarProps
+---
+
+<div
+  aria-hidden="true"
+  data-loading-bar
+  data-active="false"
+  class:list={['loading-bar', absolute && 'loading-bar-absolute', className]}
+  {...rest}
+>
+</div>

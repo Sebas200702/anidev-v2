@@ -55,6 +55,9 @@ describe('buildMangaListConditions', () => {
     expect(sql.toLowerCase()).toContain('ilike')
     expect(params).toContain('%zqxw%')
     expect(sql).toContain('manga_title_synonym')
+    // One id UNION, so each branch keeps its own trigram index.
+    expect(sql.toLowerCase()).toMatch(/"manga"\."mal_id" in \(\s*select/)
+    expect(sql.toLowerCase()).toContain('union')
   })
 
   it('escapes LIKE wildcards in the free-text term', () => {
@@ -80,7 +83,11 @@ describe('buildMangaListConditions', () => {
       .from(manga)
       .where(and(...conditions))
       .toSQL()
-    expect(sql.toLowerCase()).toContain('not in')
+    // Correlated anti-join: a search probes only its few candidate ids.
+    expect(sql.toLowerCase()).toContain('not exists')
+    expect(sql.toLowerCase()).toContain(
+      '"manga_genre"."manga_id" = "manga"."mal_id"'
+    )
   })
 
   it('filters by genre, theme, demographic, status and year', () => {

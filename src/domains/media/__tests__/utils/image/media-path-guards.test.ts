@@ -118,6 +118,12 @@ describe('isValidMediaType', () => {
     expect(isValidMediaType('video', 'episode')).toBe(true)
   })
 
+  it('accepts only the logo for the studio entity', () => {
+    expect(isValidMediaType('logo', 'studio')).toBe(true)
+    expect(isValidMediaType('poster', 'studio')).toBe(false)
+    expect(isValidMediaType('logo', 'anime')).toBe(false)
+  })
+
   it('accepts only audio, video and cover for the music entity', () => {
     expect(isValidMediaType('audio', 'music')).toBe(true)
     expect(isValidMediaType('video', 'music')).toBe(true)
