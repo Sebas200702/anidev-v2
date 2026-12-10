@@ -26,8 +26,9 @@ Placeholders: `<prod-postgres-container>`, `<db>`, `<role>` (the app role),
 
 ## 1. Prerequisites
 
-1. The app branch is merged and deployed, including migration
-   `0020_vocabulary_check_constraints`.
+1. The app branch is merged and deployed. The build must include both
+   `0020_gigantic_omega_sentinel` (search) and
+   `0021_vocabulary_check_constraints` (vocabulary).
 2. The scraper branches are merged and deployed BEFORE the scraper is resumed.
    The old scraper re-creates the Kitsu mapping defect.
 3. The dump is on your workstation and `sha256sum` matches the value above.
@@ -115,27 +116,27 @@ psql -f scripts/db/audit/audit.sql -At -F, (against <db>) > audit-prod.csv
 Migrations:
 
 ```sql
-select count(*) from drizzle.__drizzle_migrations;   -- 21
+select count(*) from drizzle.__drizzle_migrations;   -- 21 (dump ledger ends at the vocabulary row)
 ```
 
 Expected row counts:
 
-| Table | Rows |
-| --- | --- |
-| public.anime | 31330 |
-| public.anime_external_ids | 31323 |
-| public.episode | 439438 |
-| public.character | 284313 |
-| public.manga | 87076 |
-| public.staff | 71567 |
-| public.music | 28305 |
-| public.artist | 14507 |
-| public.producer | 3012 |
-| ingest.anime_mapping_reference | 30665 |
-| ingest.run | 89 |
-| ingest.task | 343221 |
-| drizzle.__drizzle_migrations | 21 |
-| user, session, account, verification, user_anime_list, watch_progress, search_history, profile | 0 |
+| Table                                                                                          | Rows   |
+| ---------------------------------------------------------------------------------------------- | ------ |
+| public.anime                                                                                   | 31330  |
+| public.anime_external_ids                                                                      | 31323  |
+| public.episode                                                                                 | 439438 |
+| public.character                                                                               | 284313 |
+| public.manga                                                                                   | 87076  |
+| public.staff                                                                                   | 71567  |
+| public.music                                                                                   | 28305  |
+| public.artist                                                                                  | 14507  |
+| public.producer                                                                                | 3012   |
+| ingest.anime_mapping_reference                                                                 | 30665  |
+| ingest.run                                                                                     | 89     |
+| ingest.task                                                                                    | 343221 |
+| drizzle.__drizzle_migrations                                                                   | 21     |
+| user, session, account, verification, user_anime_list, watch_progress, search_history, profile | 0      |
 
 Audit lines that are non-zero by design (all others are 0): coverage
 `airing_anime_broadcast_day_null` 265, `anime_score_null` 10691,
@@ -149,42 +150,93 @@ fixtures (e2e rows, ids 999000000-999999999) `anime_e2e_ids` 4,
 rows ride along in the dump; delete them separately if production must not
 show them.
 
-## 7. Re-apply the search migration (feat/search-ui)
+## 7. Reconcile the drizzle ledger (search 0020, vocabulary 0021)
 
-The dump was taken before the search migration existed in it, so the restore
-removes `0021_gigantic_omega_sentinel` (hash prefix `f6e60db63274`) that
-production already had: table `search_query_stats` and indexes
-`anime_mal_id_rating_members_idx`, `anime_title_lower_idx`,
+Production already applied `0020_gigantic_omega_sentinel` (search; hash prefix
+`f6e60db63274`, `created_at` 1796919886940): table `search_query_stats` and
+indexes `anime_mal_id_rating_members_idx`, `anime_title_lower_idx`,
 `anime_title_english_lower_idx`, `artist_name_trgm_idx`,
-`music_title_search_trgm_idx`. The dump's `drizzle.__drizzle_migrations` ends
-at `0020_vocabulary_check_constraints` (hash prefix `1beb6a015396`). Re-apply
-it before starting the app.
+`music_title_search_trgm_idx`. The restore replaced that state with the dump,
+which was taken before the search migration existed in it:
 
-From a `feat/search-ui` checkout, with `<prod-env-file>` a prod env file kept
-outside the repo (its `DATABASE_URL` points at `<db>` as `<role>`):
+- the dump has the search objects absent and no search row in
+  `drizzle.__drizzle_migrations`;
+- the dump's ledger ends with the vocabulary migration, recorded under its old
+  name (hash prefix `1beb6a015396`, `created_at` 1796849534281). Its CHECK
+  constraints already exist in the dump.
+
+Do NOT run a bare `drizzle-kit migrate`: it would apply 0020 and then try to
+apply 0021 again, and fail because the constraints already exist.
+
+In the merged branch the vocabulary migration is `0021` and its journal `when`
+is 1796936898373, greater than the search `when` (1796919886940). The SQL file is
+byte-identical to the old one, so its hash is unchanged (sha256 below); only
+`created_at` has to move, or the migrator would skip it. File hashes (drizzle
+hashes the file contents):
+
+- 0020 `drizzle/0020_gigantic_omega_sentinel.sql`:
+  `f6e60db632745a2d607539efc4e0c745713b44387901fdd2004093fd77fd2736`
+- 0021 `drizzle/0021_vocabulary_check_constraints.sql`:
+  `1beb6a015396a8391ea22eb24d5e35e82806e61ab1c801c527a772b1185c380d`
+
+Check them from the merged checkout before running anything:
+
+```bash
+sha256sum drizzle/0020_gigantic_omega_sentinel.sql \
+  drizzle/0021_vocabulary_check_constraints.sql
+```
+
+Build one script and run it in a single transaction, from a checkout of the
+merged branch (the app build deployed in step 1.1), with `<prod-env-file>` a
+prod env file kept outside the repo (its `DATABASE_URL` points at `<db>` as
+`<role>`):
+
+```bash
+{
+  echo 'BEGIN;'
+  sed 's/--> statement-breakpoint//' drizzle/0020_gigantic_omega_sentinel.sql
+  echo "INSERT INTO drizzle.__drizzle_migrations (hash, created_at) VALUES ('f6e60db632745a2d607539efc4e0c745713b44387901fdd2004093fd77fd2736', 1796919886940);"
+  echo "UPDATE drizzle.__drizzle_migrations SET hash = '1beb6a015396a8391ea22eb24d5e35e82806e61ab1c801c527a772b1185c380d', created_at = 1796936898373 WHERE hash = '1beb6a015396a8391ea22eb24d5e35e82806e61ab1c801c527a772b1185c380d';"
+  echo 'COMMIT;'
+} > reconcile-ledger.sql
+docker cp reconcile-ledger.sql <prod-postgres-container>:/tmp/
+docker exec <prod-postgres-container> psql -U <superuser> -d <db> \
+  -v ON_ERROR_STOP=1 -f /tmp/reconcile-ledger.sql
+```
+
+The script is, in order: BEGIN; the six statements of the 0020 file (create
+`search_query_stats` and the five indexes); the ledger INSERT for 0020; the
+ledger UPDATE for the vocabulary row (matched by its hash, which is the same
+before and after because the bytes are identical, so only `created_at`
+changes); COMMIT. `ON_ERROR_STOP` aborts on the first error and the open
+transaction rolls back, leaving the database as restored. The statements run
+as `<superuser>`; if the app role must own the new table and indexes, re-run
+the step 5 grants afterwards.
+
+To see a failure's real error without committing, replace the final `COMMIT;`
+with `ROLLBACK;` in `reconcile-ledger.sql` and run it once as a dry run.
+
+Then confirm nothing is left to apply. From the same checkout:
 
 ```bash
 ENV_FILE=<prod-env-file> bunx drizzle-kit migrate
 ```
 
+It must exit 0 with nothing to apply.
+
 Warning: `drizzle.config.ts` loads `.env` with `override: true`. An inline
 `DATABASE_URL=... bunx drizzle-kit migrate` is overridden and silently hits
 the local database. Always pass the target through `ENV_FILE`.
 
-If `drizzle-kit migrate` exits 1 with no message, dry-run the migration SQL
-in psql against `<db>` to see the real error:
-
-```sql
-BEGIN;
--- paste the migration SQL, with each `--> statement-breakpoint` replaced by `;`
-ROLLBACK;
-```
+If `drizzle-kit migrate` exits 1 with no message, dry-run the pending SQL in
+psql against `<db>` as described above to see the real error.
 
 Verify:
 
 ```sql
-SELECT id, left(hash, 12) FROM drizzle.__drizzle_migrations ORDER BY id DESC LIMIT 3;
--- expect a row with prefix f6e60db63274
+SELECT id, left(hash, 12), created_at FROM drizzle.__drizzle_migrations
+ORDER BY id DESC LIMIT 3;
+-- expect rows: f6e60db63274 / 1796919886940 and 1beb6a015396 / 1796936898373
 SELECT to_regclass('search_query_stats');   -- search_query_stats
 SELECT count(*) FROM pg_indexes WHERE indexname IN (
   'anime_mal_id_rating_members_idx', 'anime_title_lower_idx',
@@ -193,7 +245,7 @@ SELECT count(*) FROM pg_indexes WHERE indexname IN (
 ```
 
 After this step `drizzle.__drizzle_migrations` holds one more row than the
-step 6 count (22).
+step 6 count: 22 (the step 6 count stays 21).
 
 ## 8. Start and smoke-test
 
@@ -220,8 +272,9 @@ Restore the step 3 backup the same way as step 5 (Option A), using
 `/root/<db>-before-promote.dump`, re-grant, re-check, then restart the app
 and the scraper. Because production has no user data, nothing written
 between restore and rollback needs preserving.
-The step 3 backup already contains the search migration, so a rollback does
-not need step 7.
+The step 3 backup already contains the search migration (0020), so a rollback
+does not need step 7. It predates the vocabulary CHECK constraints: the app
+build's own migration run applies 0021 to it normally.
 
 ## 11. Cleanup
 
