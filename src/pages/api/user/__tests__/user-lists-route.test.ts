@@ -30,6 +30,7 @@ const entry = {
   status: 'watching',
   isFavorite: true,
   score: 9,
+  episodesWatched: 4,
   addedAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-02T00:00:00.000Z',
 }
@@ -83,6 +84,32 @@ describe('PUT /api/user/lists', () => {
 
     expect(res.status).toBe(200)
     expect(upsert).toHaveBeenCalledWith('u1', { animeId: 1 })
+    expect(upsert.mock.calls[0][1].episodesWatched).toBeUndefined()
+  })
+
+  it('forwards episodesWatched when provided', async () => {
+    upsert.mockResolvedValue(entry)
+
+    const res = await call(PUT, {
+      method: 'PUT',
+      body: { animeId: 1, episodesWatched: 3 },
+    })
+
+    expect(res.status).toBe(200)
+    expect(upsert).toHaveBeenCalledWith('u1', {
+      animeId: 1,
+      episodesWatched: 3,
+    })
+  })
+
+  it.each([-1, 1.5])('rejects episodesWatched %s with 400', async (value) => {
+    const res = await call(PUT, {
+      method: 'PUT',
+      body: { animeId: 1, episodesWatched: value },
+    })
+
+    expect(res.status).toBe(400)
+    expect(upsert).not.toHaveBeenCalled()
   })
 
   it('rejects a score outside 1-10', async () => {

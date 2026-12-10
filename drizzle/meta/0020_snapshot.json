@@ -1,6 +1,6 @@
 {
-  "id": "9f8f522b-ac56-449f-9f77-bcbcccd8294b",
-  "prevId": "9d6481a9-f269-4f6c-ac9f-3d970c044196",
+  "id": "e849fbd4-444c-401f-aac5-40d918df4e54",
+  "prevId": "b3fd0189-e780-4d9d-8c00-abce6479183f",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -392,6 +392,63 @@
               "expression": "broadcast_day",
               "isExpression": false,
               "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "anime_mal_id_rating_members_idx": {
+          "name": "anime_mal_id_rating_members_idx",
+          "columns": [
+            {
+              "expression": "mal_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "rating",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "members",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "anime_title_lower_idx": {
+          "name": "anime_title_lower_idx",
+          "columns": [
+            {
+              "expression": "lower(\"title\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "anime_title_english_lower_idx": {
+          "name": "anime_title_english_lower_idx",
+          "columns": [
+            {
+              "expression": "lower(\"title_english\")",
+              "asc": true,
+              "isExpression": true,
               "nulls": "last"
             }
           ],
@@ -5345,6 +5402,12 @@
         "score": {
           "name": "score",
           "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "episodes_watched": {
+          "name": "episodes_watched",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },

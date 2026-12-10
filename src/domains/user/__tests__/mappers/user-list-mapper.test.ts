@@ -9,6 +9,7 @@ describe('mapUserListEntry', () => {
       status: 'watching',
       isFavorite: true,
       score: 8,
+      episodesWatched: 5,
       addedAt: new Date('2020-01-01T00:00:00.000Z'),
       updatedAt: new Date('2020-01-02T00:00:00.000Z'),
     } as any)
@@ -16,6 +17,7 @@ describe('mapUserListEntry', () => {
     expect(entry.status).toBe('watching')
     expect(entry.isFavorite).toBe(true)
     expect(entry.score).toBe(8)
+    expect(entry.episodesWatched).toBe(5)
     expect(entry.addedAt).toBe('2020-01-01T00:00:00.000Z')
   })
 })

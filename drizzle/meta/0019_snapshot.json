@@ -1,5 +1,5 @@
 {
-  "id": "9d6481a9-f269-4f6c-ac9f-3d970c044196",
+  "id": "b3fd0189-e780-4d9d-8c00-abce6479183f",
   "prevId": "65af63ca-874c-408e-bfb1-22a8b14b7337",
   "version": "7",
   "dialect": "postgresql",
@@ -4760,46 +4760,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.search_query_stats": {
-      "name": "search_query_stats",
-      "schema": "",
-      "columns": {
-        "path": {
-          "name": "path",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "runs": {
-          "name": "runs",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
-        "first_seen_at": {
-          "name": "first_seen_at",
-          "type": "timestamp",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "last_seen_at": {
-          "name": "last_seen_at",
-          "type": "timestamp",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.session": {
       "name": "session",
       "schema": "",
@@ -5313,6 +5273,12 @@
         "score": {
           "name": "score",
           "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "episodes_watched": {
+          "name": "episodes_watched",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },

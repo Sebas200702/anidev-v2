@@ -8,7 +8,7 @@
  * `/media`, over a vinyl glyph that shows while it loads or if it fails),
  * the `OP n`/`ED n` badge with the song and the artist below, then the store
  * links (ghost buttons) and a play button that previews the theme's audio
- * (`script.ts`). Store links hide below `sm`.
+ * (`script.ts`). Store links stay visible at every width.
  */
 import {
   IconPlayerPauseFilled,
@@ -41,7 +41,7 @@ const stores = streams.flatMap(({ provider, url }) => {
 ---
 
 <li
-  class="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-5 px-2 py-3.5 sm:grid-cols-[1.75rem_5rem_minmax(0,1fr)_auto]"
+  class="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-4 px-2 py-2.5 sm:grid-cols-[1.75rem_3.5rem_minmax(0,1fr)_auto]"
 >
   <span
     class="font-label text-on-surface-subtle hidden text-right text-sm tabular-nums sm:block"
@@ -50,10 +50,10 @@ const stores = streams.flatMap(({ provider, url }) => {
   </span>
   <span
     aria-hidden="true"
-    class="border-border-strong bg-surface relative grid size-18 place-items-center overflow-hidden rounded-md border sm:size-20"
+    class="border-border-strong bg-surface relative grid size-12 place-items-center overflow-hidden rounded-md border sm:size-14"
   >
     <IconVinyl
-      className="text-on-surface-subtle size-8 opacity-60"
+      className="text-on-surface-subtle size-6 opacity-60"
       strokeWidth={1.25}
     />
     {
@@ -63,8 +63,8 @@ const stores = streams.flatMap(({ provider, url }) => {
             imageUrl={coverUrl}
             smallImageUrl={toLqipUrl(coverUrl)}
             imageStyles="size-full"
-            width={80}
-            height={80}
+            width={56}
+            height={56}
             alt=""
           />
         </span>
@@ -78,17 +78,17 @@ const stores = streams.flatMap(({ provider, url }) => {
       >
         {label}
       </span>
-      <span class="font-heading text-on-surface truncate text-base font-bold md:text-lg">
+      <span class="font-heading text-on-surface truncate text-sm font-bold md:text-base">
         {song}
       </span>
     </p>
     {
       artist && (
-        <p class="text-on-surface-muted truncate text-sm">{artist}</p>
+        <p class="text-on-surface-muted truncate text-xs sm:text-sm">{artist}</p>
       )
     }
   </div>
-  <div class="flex items-center gap-2">
+  <div class="flex items-center gap-1.5 sm:gap-2">
     {
       stores.map(({ icon: StoreIcon, name, url }) => (
         <a
@@ -97,9 +97,9 @@ const stores = streams.flatMap(({ provider, url }) => {
           rel="noopener noreferrer"
           aria-label={`${song} on ${name}`}
           title={name}
-          class="button-ghost hidden! size-10 p-0! sm:flex!"
+          class="button-ghost size-8 p-0!"
         >
-          <StoreIcon aria-hidden="true" className="size-5.5" strokeWidth={1.75} />
+          <StoreIcon aria-hidden="true" className="size-4.5" strokeWidth={1.75} />
         </a>
       ))
     }
@@ -110,15 +110,15 @@ const stores = streams.flatMap(({ provider, url }) => {
           data-theme-play={audioUrl}
           aria-pressed="false"
           aria-label={`Play ${song}`}
-          class="group/play bg-editorial-accent hover:bg-brand-600 focus-visible:outline-focus ml-1 grid size-9 cursor-pointer place-items-center rounded-full text-neutral-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+          class="group/play bg-editorial-accent hover:bg-brand-600 focus-visible:outline-focus ml-1 grid size-8 cursor-pointer place-items-center rounded-full text-neutral-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <IconPlayerPlayFilled
             aria-hidden="true"
-            className="size-4 group-aria-pressed/play:hidden"
+            className="size-3.5 group-aria-pressed/play:hidden"
           />
           <IconPlayerPauseFilled
             aria-hidden="true"
-            className="hidden size-4 group-aria-pressed/play:block"
+            className="hidden size-3.5 group-aria-pressed/play:block"
           />
         </button>
       )

@@ -45,6 +45,8 @@ import {
  * @property GOOGLE_CLIENT_ID - Optional Google OAuth client id; set together
  *   with `GOOGLE_CLIENT_SECRET` to enable Google sign-in.
  * @property GOOGLE_CLIENT_SECRET - Optional Google OAuth client secret.
+ * @property MAL_CLIENT_ID - Optional MyAnimeList API client id; without it
+ *   MAL list import answers `404 PROVIDER_NOT_CONFIGURED`.
  * @property S3_ENDPOINT - Optional S3-compatible endpoint (R2, MinIO); the
  *   `S3_*` storage set is all-or-none and enables profile image uploads.
  * @property S3_REGION - Storage region; defaults to `'auto'`.
@@ -61,6 +63,8 @@ import {
  *   base URL; unset disables lazy-refresh without failing the deploy.
  * @property PROVIDER_SERVICE_SECRET - Optional Bearer secret sent to
  *   `PROVIDER_SERVICE_URL` when resolving episode sources.
+ * @property PROVIDER_SERVICE_TIMEOUT_MS - Optional timeout in milliseconds for
+ *   `PROVIDER_SERVICE_URL` resolve requests; defaults to `12_000` in the client.
  */
 /**
  * Miruro `PUBLIC_PROXY_OBF_KEY` verbatim from the watch SSR bootstrap env,
@@ -90,6 +94,8 @@ const envSchema = z
     GOOGLE_CLIENT_ID: optionalSecret,
     GOOGLE_CLIENT_SECRET: optionalSecret,
 
+    MAL_CLIENT_ID: optionalSecret,
+
     S3_ENDPOINT: optionalUrl,
     S3_REGION: withDefault('auto'),
     S3_BUCKET: optionalSecret,
@@ -108,6 +114,10 @@ const envSchema = z
     ),
     PROVIDER_SERVICE_URL: optionalUrl,
     PROVIDER_SERVICE_SECRET: optionalSecret,
+    PROVIDER_SERVICE_TIMEOUT_MS: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.coerce.number().int().positive().optional()
+    ),
   })
   .refine(
     ({ GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET }) =>
@@ -157,6 +167,7 @@ export const env = envSchema.parse({
   LOG_LEVEL: process.env.LOG_LEVEL,
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+  MAL_CLIENT_ID: process.env.MAL_CLIENT_ID,
   S3_ENDPOINT: process.env.S3_ENDPOINT,
   S3_REGION: process.env.S3_REGION,
   S3_BUCKET: process.env.S3_BUCKET,
@@ -168,4 +179,5 @@ export const env = envSchema.parse({
   MIRURO_SEAL_KEY: process.env.MIRURO_SEAL_KEY,
   PROVIDER_SERVICE_URL: process.env.PROVIDER_SERVICE_URL,
   PROVIDER_SERVICE_SECRET: process.env.PROVIDER_SERVICE_SECRET,
+  PROVIDER_SERVICE_TIMEOUT_MS: process.env.PROVIDER_SERVICE_TIMEOUT_MS,
 })

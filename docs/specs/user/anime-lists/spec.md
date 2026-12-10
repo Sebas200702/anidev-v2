@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Provides authenticated users with relational anime list management (`watching`, `completed`, `plan_to_watch`, `on_hold`, `dropped`, `is_favorite`, `score`) backed by PostgreSQL foreign keys and atomic upserts.
+Provides authenticated users with relational anime list management (`watching`, `completed`, `plan_to_watch`, `on_hold`, `dropped`, `is_favorite`, `score`, `episodes_watched`) backed by PostgreSQL foreign keys and atomic upserts.
 
 ## Requirements
 
 ### Requirement: Authenticated users can upsert and remove anime list entries
 
-The system MUST allow an authenticated user to add, update, or remove an anime entry in their personal list keyed by `(user_id, anime_id)`, validating `status` against the allowed enum and optional `score` between `1` and `10`.
+The system MUST allow an authenticated user to add, update, or remove an anime entry in their personal list keyed by `(user_id, anime_id)`, validating `status` against the allowed enum and optional `score` between `1` and `10`, and optional `episodesWatched` as an integer `>= 0` or `null` (unknown). Every list entry in a response carries `episodesWatched`.
 
 #### Scenario: Add or update an anime in the user's list
 
@@ -23,7 +23,7 @@ The system MUST allow an authenticated user to add, update, or remove an anime e
 #### Scenario: Partial update keeps omitted fields
 
 - **WHEN** an authenticated user sends `PUT /api/user/lists` with `{ animeId: 5114, score: 8 }` for an existing entry
-- **THEN** only `score` changes; stored `status` and `isFavorite` are preserved (defaults `plan_to_watch` / `false` apply only when the row is created)
+- **THEN** only `score` changes; stored `status`, `isFavorite` and `episodesWatched` are preserved (defaults `plan_to_watch` / `false` apply only when the row is created)
 
 #### Scenario: Unknown anime is a 404, not an infra error
 

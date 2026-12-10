@@ -55,6 +55,8 @@ export const ErrorCodes = {
   AUTH_FORBIDDEN: 'AUTH_FORBIDDEN',
   /** Sign-in provider is not configured on this deployment — HTTP 404. */
   PROVIDER_NOT_CONFIGURED: 'PROVIDER_NOT_CONFIGURED',
+  /** List import: the provider user is unknown or their list is private — HTTP 404. */
+  IMPORT_USER_NOT_FOUND: 'IMPORT_USER_NOT_FOUND',
   /** Social sign-in email already has a password account; link instead — HTTP 409. */
   ACCOUNT_EXISTS_USE_PASSWORD: 'ACCOUNT_EXISTS_USE_PASSWORD',
 

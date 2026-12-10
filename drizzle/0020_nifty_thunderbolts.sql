@@ -1,2 +1,0 @@
-CREATE INDEX "artist_name_trgm_idx" ON "artist" USING gin ("name" gin_trgm_ops);--> statement-breakpoint
-CREATE INDEX "music_title_search_trgm_idx" ON "music" USING gin (replace(lower(coalesce("title", '')), ' ', '') gin_trgm_ops);

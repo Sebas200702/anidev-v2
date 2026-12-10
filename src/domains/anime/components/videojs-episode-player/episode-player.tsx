@@ -4,12 +4,14 @@
  * @module anime/components/videojs-episode-player
  * @remarks
  * Render with `client:only="react"`: playback needs the browser, and nothing
- * useful renders on the server. Engine: hls.js (`HlsJsVideo`).
+ * useful renders on the server. Engine: hls.js (`HlsJsVideo`) for HLS sources,
+ * native `<Video>` for `mp4` and other non-HLS formats.
  *
  * @see {@link module:anime/components/videojs-episode-player/types}
  */
 import { Container } from '@videojs/react'
 import { HlsJsVideo } from '@videojs/react/media/hlsjs-video'
+import { Video } from '@videojs/react/video'
 import { EpisodeChaptersTrack } from './episode-chapters-track'
 import { EpisodePlayerControls } from './episode-player-controls'
 import { Player } from './episode-player-store'
@@ -20,6 +22,7 @@ const DEFAULT_SKIPPABLE = ['Opening', 'Ending', 'Recap'] as const
 
 export const EpisodePlayer = ({
   src,
+  format = 'hls',
   title,
   subtitles = [],
   loadChapters,
@@ -27,44 +30,48 @@ export const EpisodePlayer = ({
   skippableChapters = DEFAULT_SKIPPABLE,
   nextEpisodeHref,
   children,
-}: EpisodePlayerProps) => (
-  <Player>
-    <Container
-      aria-label={title}
-      className="group relative aspect-video w-full overflow-hidden rounded-[2px] bg-black"
-    >
-      <HlsJsVideo
-        src={src}
-        playsInline
-        crossOrigin="anonymous"
-        className="size-full"
+}: EpisodePlayerProps) => {
+  const MediaElement = format.toLowerCase() === 'hls' ? HlsJsVideo : Video
+
+  return (
+    <Player>
+      <Container
+        aria-label={title}
+        className="group relative aspect-video w-full overflow-hidden rounded-[2px] bg-black"
       >
-        <EpisodeChaptersTrack loadSegments={loadChapters} />
-        {thumbnailsSrc && (
-          <track
-            kind="metadata"
-            label="thumbnails"
-            src={thumbnailsSrc}
-            default
-          />
-        )}
-        {subtitles.map((track) => (
-          <track
-            key={track.src}
-            kind="subtitles"
-            src={track.src}
-            srcLang={track.srcLang}
-            label={track.label}
-            default={track.default}
-          />
-        ))}
-      </HlsJsVideo>
-      <SkipSegmentButton
-        skippable={skippableChapters}
-        nextEpisodeHref={nextEpisodeHref}
-      />
-      <EpisodePlayerControls nextEpisodeHref={nextEpisodeHref} />
-      {children}
-    </Container>
-  </Player>
-)
+        <MediaElement
+          src={src}
+          playsInline
+          crossOrigin="anonymous"
+          className="size-full"
+        >
+          <EpisodeChaptersTrack loadSegments={loadChapters} />
+          {thumbnailsSrc && (
+            <track
+              kind="metadata"
+              label="thumbnails"
+              src={thumbnailsSrc}
+              default
+            />
+          )}
+          {subtitles.map((track) => (
+            <track
+              key={track.src}
+              kind="subtitles"
+              src={track.src}
+              srcLang={track.srcLang}
+              label={track.label}
+              default={track.default}
+            />
+          ))}
+        </MediaElement>
+        <SkipSegmentButton
+          skippable={skippableChapters}
+          nextEpisodeHref={nextEpisodeHref}
+        />
+        <EpisodePlayerControls nextEpisodeHref={nextEpisodeHref} />
+        {children}
+      </Container>
+    </Player>
+  )
+}
