@@ -6,9 +6,10 @@
  * @remarks
  * Each catalog gets the card the approved mockup gives it: `AnimeCard`
  * posters, round character portraits, book covers for manga, song cards
- * with store links and a preview for music, round portraits for artists
- * and staff, and a list for studios and magazines. Layout comes from
- * {@link splitResults}.
+ * tiles with store links and a preview for music, round portraits for
+ * artists and staff, and a list for studios and magazines. Layout comes
+ * from {@link splitResults}. The list view swaps posters and portraits for
+ * compact rows, and song tiles for waveform rows.
  */
 import AnimeCard from '@anime/components/anime-card/anime-card.astro'
 import type { AnimeCard as AnimeCardData } from '@anime/types'
@@ -17,12 +18,19 @@ import { SearchCharacterCard } from '@search/components/search-character-card'
 import { SearchListRow } from '@search/components/search-list-row'
 import { SearchPersonCard } from '@search/components/search-person-card'
 import { SearchSongCard } from '@search/components/search-song-card'
+import { SearchSongTile } from '@search/components/search-song-tile'
 import {
   mapAnimeListRows,
   mapSearchResultRows,
   type SearchResultRow,
 } from '@search/mappers/search-result-row'
 import type { CharacterSearchCard } from '@search/services/catalog-search'
+import {
+  LIST_VIEW_CLASSES,
+  PORTRAIT_GRID,
+  POSTER_GRID,
+  ROW_GRIDS,
+} from './constants'
 import type { SearchRowLayout } from './split'
 
 interface Props {
@@ -57,7 +65,7 @@ const listRows = !canList
     ? mapAnimeListRows(anime)
     : characters.length
       ? mapSearchResultRows({ type: 'characters', list: characters, total: characters.length })
-      : layout === 'books' || layout === 'people'
+      : layout === 'books' || layout === 'people' || layout === 'songs'
         ? rows
         : []
 // Phones get the list (the mockup's compact rows); from md the toolbar's
@@ -65,28 +73,20 @@ const listRows = !canList
 const gridToggle = listRows.length
   ? 'max-md:hidden group-has-[#search-view-list:checked]/results:hidden'
   : ''
-const posterGrid =
-  'grid grid-cols-2 gap-x-4.5 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6'
-const portraitGrid =
-  'grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-8'
-const ROW_GRIDS: Record<SearchRowLayout, string> = {
-  books: posterGrid,
-  songs: 'grid gap-2.5 xl:grid-cols-2',
-  people: portraitGrid,
-  list: 'divide-border flex flex-col divide-y',
-}
 const ROW_CARDS = {
   books: SearchBookCard,
-  songs: SearchSongCard,
+  songs: SearchSongTile,
   people: SearchPersonCard,
   list: SearchListRow,
 }
 const RowCard = ROW_CARDS[layout]
+const isSongs = layout === 'songs'
+const ListCard = isSongs ? SearchSongCard : SearchListRow
 ---
 
 {
   anime.length > 0 && (
-    <ul aria-label={heading} class:list={[posterGrid, gridToggle]}>
+    <ul aria-label={heading} class:list={[POSTER_GRID, gridToggle]}>
       {anime.map((card) => (
         <li class="flex min-w-0">
           <AnimeCard anime={card} />
@@ -97,7 +97,7 @@ const RowCard = ROW_CARDS[layout]
 }
 {
   characters.length > 0 && (
-    <ul aria-label={heading} class:list={[portraitGrid, gridToggle]}>
+    <ul aria-label={heading} class:list={[PORTRAIT_GRID, gridToggle]}>
       {characters.map((card) => (
         <li class="flex min-w-0 justify-center">
           <SearchCharacterCard character={card} />
@@ -121,11 +121,11 @@ const RowCard = ROW_CARDS[layout]
   listRows.length > 0 && (
     <ul
       aria-label={heading}
-      class:list={[ROW_GRIDS.list, 'hidden max-md:flex group-has-[#search-view-list:checked]/results:flex']}
+      class={isSongs ? LIST_VIEW_CLASSES.songs : LIST_VIEW_CLASSES.rows}
     >
       {listRows.map((row) => (
         <li class="flex min-w-0 flex-col">
-          <SearchListRow row={row} />
+          <ListCard row={row} />
         </li>
       ))}
     </ul>

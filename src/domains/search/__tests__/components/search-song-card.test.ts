@@ -23,9 +23,7 @@ describe('getSongStores', () => {
   })
 
   it('drops providers it has no glyph for and tolerates no streams', () => {
-    expect(getSongStores([{ provider: 'tidal', url: 'https://t' }])).toEqual(
-      []
-    )
+    expect(getSongStores([{ provider: 'tidal', url: 'https://t' }])).toEqual([])
     expect(getSongStores(undefined)).toEqual([])
   })
 })

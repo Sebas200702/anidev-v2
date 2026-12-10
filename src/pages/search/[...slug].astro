@@ -93,8 +93,9 @@ const runs = state && !infraError ? await recordSearchExecution({ state, total, 
 const indexing = !state ? { index: true } : infraError ? { index: false } : getSearchIndexing({ state, total, runs })
 if (infraError) Astro.response.status = 503
 
-// Phones list anime and manga as rows, without the top card (mockup).
-const canList = state?.type === 'anime' || state?.type === 'manga'
+// Phones list anime, manga and music as rows, without the top card
+// (mockup); the toolbar switches them between grid and list.
+const canList = state?.type === 'anime' || state?.type === 'manga' || state?.type === 'music'
 const tabCounts = all
   ? { all: total, ...Object.fromEntries(all.groups.map(({ type, total }) => [type, total])) }
   : state && result ? { [state.type]: result.total } : {}

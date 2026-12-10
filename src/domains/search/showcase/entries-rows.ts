@@ -12,6 +12,7 @@ import SearchBookCard from '@search/components/search-book-card/search-book-card
 import SearchListRow from '@search/components/search-list-row/search-list-row.astro'
 import SearchPersonCard from '@search/components/search-person-card/search-person-card.astro'
 import SearchSongCard from '@search/components/search-song-card/search-song-card.astro'
+import SearchSongTile from '@search/components/search-song-tile/search-song-tile.astro'
 import SearchToolbar from '@search/components/search-toolbar/search-toolbar.astro'
 import { SEARCH_PAGE_SIZE } from '@search/constants'
 import {
@@ -29,6 +30,12 @@ const rowControls: readonly ShowcaseControl[] = [
   { name: 'row.meta', label: 'Facts', kind: 'text' },
   { name: 'row.imageUrl', label: 'Image URL', kind: 'text' },
   { name: 'row.href', label: 'Link', kind: 'text' },
+]
+
+const songControls: readonly ShowcaseControl[] = [
+  { name: 'row.badge', label: 'Badge', kind: 'select', options: ['OP', 'ED'] },
+  { name: 'row.audioUrl', label: 'Audio URL', kind: 'text' },
+  { name: 'row.streams', label: 'Store links', kind: 'json' },
 ]
 
 const card = (
@@ -68,19 +75,20 @@ export const searchRowShowcaseEntries: readonly ShowcaseEntry[] = [
   card(
     'search-song-card',
     'SearchSongCard',
-    'Song hit: OP/ED badge, artists, anime, stores and preview.',
+    'Song list row: cover play stamp, waveform progress, joined store bar.',
     SearchSongCard,
     searchSongRowFixture,
-    [
-      {
-        name: 'row.badge',
-        label: 'Badge',
-        kind: 'select',
-        options: ['OP', 'ED'],
-      },
-      { name: 'row.audioUrl', label: 'Audio URL', kind: 'text' },
-    ],
-    'max-w-xl'
+    songControls,
+    'max-w-2xl'
+  ),
+  card(
+    'search-song-tile',
+    'SearchSongTile',
+    'Song grid tile: cover-led, play disc on its edge, store floor.',
+    SearchSongTile,
+    searchSongRowFixture,
+    songControls,
+    'max-w-60'
   ),
   card(
     'search-person-card',

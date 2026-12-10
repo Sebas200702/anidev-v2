@@ -1,92 +1,71 @@
 ---
 /**
- * SearchSongCard — a music hit: cover, OP/ED badge, artists, anime, store
- * links and an audio preview.
+ * SearchSongCard — a music hit as a list row whose waveform is its player.
  *
  * @module domains/search/components/search-song-card
  * @remarks
- * Store glyphs come from the anime themes list and the play button uses
- * its `data-theme-play` hook; the card loads that same player script,
- * which Astro bundles once per page. The title links to the anime the
- * song belongs to.
+ * The list view of the music catalog (the grid view is `SearchSongTile`).
+ * Play sits on the cover's corner as a square stamp; the waveform lane fills
+ * with the preview's progress and the clock counts it. Store links form one
+ * joined icon bar; on phones they fold into a "⋮" bottom sheet. Hover,
+ * focus and playback lift the row onto the hard offset shadow. The title
+ * links to the anime the song belongs to.
  */
-import { THEME_STORES } from '@anime/components/anime-themes/constants'
-import Picture from '@components/picture/picture.astro'
-import { toLqipUrl } from '@utils/media-variant'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
-import {
-  IconPlayerPauseFilled,
-  IconPlayerPlayFilled,
-  IconVinyl,
-} from '@tabler/icons-react'
+import { THEME_CARD_ATTRIBUTE, WAVEFORM_BARS } from './constants'
+import { getSongStores } from './helpers'
+import SongArt from './song-art.astro'
+import SongBadge from './song-badge.astro'
+import SongNowPlaying from './song-now-playing.astro'
+import SongPlay from './song-play.astro'
+import SongStores from './song-stores.astro'
+import SongStoresSheet from './song-stores-sheet.astro'
+import SongWaveform from './song-waveform.astro'
 
 interface Props {
   row: SearchResultRow
 }
 
 const { row } = Astro.props as Props
-const stores = (row.streams ?? []).flatMap(({ provider, url }) => {
-  const store = THEME_STORES[provider]
-  return store ? [{ ...store, url }] : []
-})
+const stores = getSongStores(row.streams)
 const Title = row.href ? 'a' : 'span'
-const isEnding = row.badge === 'ED'
 ---
 
-<article class="border-border bg-surface-raised/40 hover:border-border-strong rounded-editorial flex min-w-0 items-center gap-4 border p-3 transition-colors">
-  <span aria-hidden="true" class="border-border-strong bg-surface relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-sm border">
-    <IconVinyl className="text-on-surface-subtle size-7 opacity-60" strokeWidth={1.25} />
+<article
+  {...{ [THEME_CARD_ATTRIBUTE]: '' }}
+  class="group/song border-border bg-surface-raised/40 rounded-editorial hover:border-border-strong hover:bg-surface-raised hover:shadow-hard focus-within:border-border-strong focus-within:shadow-hard has-[[aria-pressed=true]]:border-editorial-accent has-[[aria-pressed=true]]:bg-editorial-accent/10 has-[[aria-pressed=true]]:shadow-hard grid min-w-0 grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-3.5 border p-3 transition hover:-translate-x-0.5 hover:-translate-y-0.5 focus-within:-translate-x-0.5 focus-within:-translate-y-0.5 has-[[aria-pressed=true]]:-translate-x-0.5 has-[[aria-pressed=true]]:-translate-y-0.5 motion-reduce:transform-none sm:grid-cols-[4.75rem_minmax(0,1fr)_auto] sm:gap-4"
+>
+  <span class="relative size-14 sm:size-19">
+    <span class="border-border-strong rounded-editorial block size-full overflow-hidden border">
+      <SongArt imageUrl={row.imageUrl} size={76} iconClass="size-6 sm:size-7" />
+    </span>
+    {row.audioUrl && <SongPlay audioUrl={row.audioUrl} title={row.title} class="rounded-editorial absolute -right-1.5 -bottom-1.5 size-8 sm:-right-2 sm:-bottom-2 sm:size-9" iconClass="size-3.5" />}
+  </span>
+  <div class="flex min-w-0 flex-col gap-1">
+    <p class="flex min-w-0 items-center gap-2">
+      {row.badge && <SongBadge badge={row.badge} />}
+      <Title href={row.href} class="font-heading text-on-surface hover:text-focus focus-visible:outline-focus truncate text-sm font-bold focus-visible:outline-2 sm:text-[15px]">
+        {row.title}
+      </Title>
+      <SongNowPlaying class="ml-auto max-sm:hidden!" />
+    </p>
+    <p class="flex min-w-0 items-baseline gap-2 whitespace-nowrap">
+      {row.subtitle && <span class="text-on-surface-muted truncate text-sm font-semibold">{row.subtitle}</span>}
+      {row.meta && <span class="font-label text-on-surface-subtle truncate text-[11px] tracking-[0.14em] uppercase max-sm:group-has-[[aria-pressed=true]]/song:hidden">{row.meta}</span>}
+    </p>
     {
-      row.imageUrl && (
-        <span class="absolute inset-0">
-          <Picture imageUrl={row.imageUrl} smallImageUrl={toLqipUrl(row.imageUrl)} alt="" imageStyles="size-full object-cover" width={64} height={64} />
+      row.audioUrl && (
+        <span class="flex h-5 items-center gap-2.5 max-sm:hidden max-sm:group-has-[[aria-pressed=true]]/song:flex">
+          <SongWaveform seed={row.key} bars={WAVEFORM_BARS} />
+          <span data-theme-time="Preview" class="font-label text-on-surface-subtle group-has-[[aria-pressed=true]]/song:text-brand-300 shrink-0 text-[11px] tabular-nums">
+            Preview
+          </span>
         </span>
       )
     }
+  </div>
+  <span class="flex items-center">
+    <SongStores stores={stores} title={row.title} variant="bar" class="max-sm:hidden!" />
+    <SongStoresSheet id={`song-stores-${row.key}`} title={row.title} artist={row.subtitle} stores={stores} />
   </span>
-  <div class="flex min-w-0 flex-1 flex-col gap-1">
-    <p class="flex min-w-0 items-center gap-2">
-      {
-        row.badge && (
-          <span class:list={['font-label shrink-0 rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-neutral-50 uppercase', isEnding ? 'bg-brand-800' : 'bg-editorial-accent']}>
-            {row.badge}
-          </span>
-        )
-      }
-      <Title href={row.href} class="font-heading text-on-surface hover:text-focus focus-visible:outline-focus truncate text-sm font-bold focus-visible:outline-2">
-        {row.title}
-      </Title>
-    </p>
-    {row.subtitle && <p class="text-on-surface-muted truncate text-sm">{row.subtitle}</p>}
-    {row.meta && <p class="font-label text-on-surface-subtle truncate text-[11px] tracking-wider uppercase">{row.meta}</p>}
-  </div>
-  <div class="flex shrink-0 items-center gap-1">
-    {
-      stores.map(({ icon: StoreIcon, name, url }) => (
-        <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${row.title} on ${name}`} title={name} class="button-ghost hidden! size-9 p-0! sm:flex!">
-          <StoreIcon aria-hidden="true" className="size-5" strokeWidth={1.75} />
-        </a>
-      ))
-    }
-    {
-      row.audioUrl && (
-        <button type="button" data-theme-play={row.audioUrl} aria-pressed="false" aria-label={`Play ${row.title}`} class="group/play bg-editorial-accent hover:bg-brand-600 focus-visible:outline-focus ml-1 grid size-9 cursor-pointer place-items-center rounded-full text-neutral-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40">
-          <IconPlayerPlayFilled aria-hidden="true" className="size-4 group-aria-pressed/play:hidden" />
-          <IconPlayerPauseFilled aria-hidden="true" className="hidden size-4 group-aria-pressed/play:block" />
-        </button>
-      )
-    }
-  </div>
 </article>
-
-<script>
-  // Astro bundles this once per page however many cards render: one
-  // delegated listener drives every play button (shared with anime pages).
-  import { initThemePlayer } from '@anime/components/anime-themes/script'
-
-  let dispose = initThemePlayer()
-  document.addEventListener('astro:page-load', () => {
-    dispose()
-    dispose = initThemePlayer()
-  })
-</script>
