@@ -3,10 +3,10 @@
  *
  * @module domains/search/utils/search-url/slug
  */
-import { slugify } from '@utils/string'
+import { compareCodePoints, slugify } from '@utils/string'
 
 export { slugify }
 
 /** Slugs, deduped and sorted so a facet set has one spelling. */
 export const normalizeFacet = (values: readonly string[]): string[] =>
-  [...new Set(values.map(slugify).filter(Boolean))].sort()
+  [...new Set(values.map(slugify).filter(Boolean))].sort(compareCodePoints)

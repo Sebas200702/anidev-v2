@@ -18,7 +18,7 @@ const resultHref = (row: QuickSearchRow): string | undefined => {
   if (row.type === 'magazines') {
     return `/search/manga/magazine-${row.id.slice('magazines-'.length)}`
   }
-  const url = new URL(row.href, 'http://local')
+  const url = new URL(row.href, 'https://local')
   const isSelfSearch =
     url.pathname === '/search' && url.searchParams.get('type') === row.type
   return isSelfSearch ? undefined : row.href

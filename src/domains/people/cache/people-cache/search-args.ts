@@ -3,6 +3,7 @@
  *
  * @module domains/people/cache/people-cache/search-args
  */
+import { compareCodePoints } from '@utils/string'
 
 type SearchArgs = Record<string, unknown> & { sort?: string }
 
@@ -24,7 +25,9 @@ export const peopleSearchCacheArgs = (
       .filter(([key, value]) => !(key === 'sort' && value === 'relevance'))
       .map(([key, value]) => [
         key,
-        Array.isArray(value) ? [...new Set(value)].sort() : value,
+        Array.isArray(value)
+          ? [...new Set(value)].sort(compareCodePoints)
+          : value,
       ])
       .filter(
         ([, value]) =>

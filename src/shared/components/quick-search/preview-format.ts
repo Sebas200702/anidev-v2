@@ -83,7 +83,7 @@ export const toSentenceCase = (value?: string) =>
 
 /** `25 min per ep` → `25 min`. */
 export const formatDuration = (value?: string | null) =>
-  value?.replace(/\s+per ep\.?$/i, '') || undefined
+  value?.replace(/per ep\.?$/i, '').trimEnd() || undefined
 
 /** The " · " separated facts of the row. */
 export const getMetaParts = (row: QuickSearchRow) =>

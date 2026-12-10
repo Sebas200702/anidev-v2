@@ -15,3 +15,4 @@ export {
 export { stripTrailingSlashes } from './trailing-slash-util'
 export { containsLike, escapeLike } from './escape-like-util'
 export { slugify } from './slugify-util'
+export { compareCodePoints } from './compare-util'
