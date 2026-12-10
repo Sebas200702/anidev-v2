@@ -6,9 +6,12 @@
  * Takes the same playback props as the hls.js `EpisodePlayer` (signed
  * same-origin sources grouped by audio, provider subtitle tracks) plus the
  * episode header data. Changing audio or source remounts the player on the
- * new URL.
+ * new URL. When the active source fails fatally the player falls back to the
+ * next source of the same audio by priority, resuming at the same position
+ * (`useSourceFallback`); once all of them failed it says so and leaves the
+ * picker to retry by hand.
  */
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import {
   resolveInitialAudio,
   sortSourcesByPriority,
@@ -17,12 +20,15 @@ import type { AudioTrackGroup } from '../episode-player/types'
 import { EpisodePlayer } from './episode-player'
 import type { WatchEpisodePlayerProps } from './episode-player-types'
 import { fetchSkipSegments } from './skip-times-client'
+import { SourceErrorWatcher } from './source-error-watcher'
 import { SourcePicker } from './source-picker'
 import { toPlayerSubtitles } from './subtitle-languages'
+import { useSourceFallback } from './use-source-fallback'
+import { WatchEpisodeHeader } from './watch-episode-header'
 import { WatchProgressSync } from './watch-progress-sync'
 
-const navButton =
-  'flex h-11 items-center rounded-[2px] border-2 px-4 font-label text-xs uppercase tracking-[0.18em] transition-colors'
+const emptyStage =
+  'grid aspect-video w-full place-items-center rounded-[2px] bg-black px-6 text-center font-label text-sm text-neutral-300'
 
 export const WatchEpisodePlayer = ({
   malId,
@@ -41,7 +47,6 @@ export const WatchEpisodePlayer = ({
   const [audio, setAudio] = useState<AudioTrackGroup | null>(() =>
     resolveInitialAudio(sources)
   )
-  const [sourceId, setSourceId] = useState<number | null>(null)
 
   const loadChapters = useCallback(
     (durationSeconds: number, signal: AbortSignal) =>
@@ -49,9 +54,12 @@ export const WatchEpisodePlayer = ({
     [malId, episodeNumber]
   )
 
-  const available = audio ? sortSourcesByPriority(sources[audio]) : []
-  const source =
-    available.find((candidate) => candidate.id === sourceId) ?? available[0]
+  const available = useMemo(
+    () => (audio ? sortSourcesByPriority(sources[audio]) : []),
+    [audio, sources]
+  )
+  const fallback = useSourceFallback(available)
+  const { source } = fallback
   const audioGroups = (['sub', 'dub'] as const).filter(
     (group) => sources[group].length > 0
   )
@@ -59,7 +67,7 @@ export const WatchEpisodePlayer = ({
 
   return (
     <section className="flex min-w-0 flex-col gap-5">
-      {audio && source ? (
+      {audio && source && !fallback.isExhausted ? (
         <EpisodePlayer
           key={source.id}
           src={source.url}
@@ -73,54 +81,31 @@ export const WatchEpisodePlayer = ({
           loadChapters={loadChapters}
           nextEpisodeHref={nextEpisodeHref}
         >
+          <SourceErrorWatcher onFatalError={fallback.reportFailure} />
           <WatchProgressSync
             malId={malId}
             episodeId={episodeId}
             episodeNumber={episodeNumber}
-            initialTime={initialTime}
+            initialTime={fallback.resumeTime ?? initialTime}
           />
         </EpisodePlayer>
       ) : (
-        <div className="grid aspect-video w-full place-items-center rounded-[2px] bg-black font-label text-sm text-neutral-300">
-          No playback source available for this episode yet.
+        <div role="status" className={emptyStage}>
+          {fallback.isExhausted
+            ? 'None of the sources for this audio could be played right now. Pick one below to try again.'
+            : 'No playback source available for this episode yet.'}
         </div>
       )}
 
-      <div className="flex flex-wrap items-start justify-between gap-6">
-        <div className="flex min-w-0 flex-col gap-2">
-          <span className="font-label text-[10px] uppercase tracking-[0.2em] text-brand-300">
-            {animeTitle} · Episode {episodeNumber}
-          </span>
-          <h1 className="font-heading text-2xl font-bold leading-tight text-neutral-50">
-            {title}
-          </h1>
-          {(duration || aired) && (
-            <p className="flex gap-2.5 text-[13px] text-neutral-400">
-              {duration && <span>{duration}</span>}
-              {duration && aired && <span aria-hidden="true">·</span>}
-              {aired && <span>{aired}</span>}
-            </p>
-          )}
-        </div>
-        <nav aria-label="Episodes" className="flex flex-none gap-2.5">
-          {previousEpisodeHref && (
-            <a
-              href={previousEpisodeHref}
-              className={`${navButton} border-neutral-400 text-neutral-50 hover:border-neutral-50`}
-            >
-              ‹ Previous
-            </a>
-          )}
-          {nextEpisodeHref && (
-            <a
-              href={nextEpisodeHref}
-              className={`${navButton} border-brand-700 bg-brand-700 text-neutral-50 shadow-[4px_4px_0_var(--color-brand-800)] hover:bg-brand-800`}
-            >
-              Next ›
-            </a>
-          )}
-        </nav>
-      </div>
+      <WatchEpisodeHeader
+        animeTitle={animeTitle}
+        episodeNumber={episodeNumber}
+        title={title}
+        duration={duration}
+        aired={aired}
+        previousEpisodeHref={previousEpisodeHref}
+        nextEpisodeHref={nextEpisodeHref}
+      />
 
       {audio && source && (
         <SourcePicker
@@ -128,11 +113,11 @@ export const WatchEpisodePlayer = ({
           audio={audio}
           onAudioChange={(group) => {
             setAudio(group)
-            setSourceId(null)
+            fallback.reset()
           }}
           sources={available}
           activeSourceId={source.id}
-          onSourceChange={setSourceId}
+          onSourceChange={fallback.selectSource}
         />
       )}
     </section>

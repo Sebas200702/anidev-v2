@@ -74,6 +74,13 @@ vi.mock('@anime/components/videojs-episode-player/source-picker', () => ({
   SourcePicker: () => null,
 }))
 
+vi.mock(
+  '@anime/components/videojs-episode-player/source-error-watcher',
+  () => ({
+    SourceErrorWatcher: () => null,
+  })
+)
+
 import { EpisodePlayer } from '@anime/components/videojs-episode-player/episode-player'
 import { WatchEpisodePlayer } from '@anime/components/videojs-episode-player/watch-episode-player'
 
