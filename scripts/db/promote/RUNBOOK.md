@@ -149,7 +149,53 @@ fixtures (e2e rows, ids 999000000-999999999) `anime_e2e_ids` 4,
 rows ride along in the dump; delete them separately if production must not
 show them.
 
-## 7. Start and smoke-test
+## 7. Re-apply the search migration (feat/search-ui)
+
+The dump was taken before the search migration existed in it, so the restore
+removes `0021_gigantic_omega_sentinel` (hash prefix `f6e60db63274`) that
+production already had: table `search_query_stats` and indexes
+`anime_mal_id_rating_members_idx`, `anime_title_lower_idx`,
+`anime_title_english_lower_idx`, `artist_name_trgm_idx`,
+`music_title_search_trgm_idx`. The dump's `drizzle.__drizzle_migrations` ends
+at `0020_vocabulary_check_constraints` (hash prefix `1beb6a015396`). Re-apply
+it before starting the app.
+
+From a `feat/search-ui` checkout, with `<prod-env-file>` a prod env file kept
+outside the repo (its `DATABASE_URL` points at `<db>` as `<role>`):
+
+```bash
+ENV_FILE=<prod-env-file> bunx drizzle-kit migrate
+```
+
+Warning: `drizzle.config.ts` loads `.env` with `override: true`. An inline
+`DATABASE_URL=... bunx drizzle-kit migrate` is overridden and silently hits
+the local database. Always pass the target through `ENV_FILE`.
+
+If `drizzle-kit migrate` exits 1 with no message, dry-run the migration SQL
+in psql against `<db>` to see the real error:
+
+```sql
+BEGIN;
+-- paste the migration SQL, with each `--> statement-breakpoint` replaced by `;`
+ROLLBACK;
+```
+
+Verify:
+
+```sql
+SELECT id, left(hash, 12) FROM drizzle.__drizzle_migrations ORDER BY id DESC LIMIT 3;
+-- expect a row with prefix f6e60db63274
+SELECT to_regclass('search_query_stats');   -- search_query_stats
+SELECT count(*) FROM pg_indexes WHERE indexname IN (
+  'anime_mal_id_rating_members_idx', 'anime_title_lower_idx',
+  'anime_title_english_lower_idx', 'artist_name_trgm_idx',
+  'music_title_search_trgm_idx');           -- 5
+```
+
+After this step `drizzle.__drizzle_migrations` holds one more row than the
+step 6 count (22).
+
+## 8. Start and smoke-test
 
 Start `<app-service>` (not the scraper yet), then:
 
@@ -161,21 +207,23 @@ curl -fsS <base-url>/api/anime/52991/full | head -c 2000   # corrected data
 Open an episode list (for example `/api/anime/52991/episodes`) and check the
 titles are real, not `Episode NN`, for the aired episodes.
 
-## 8. Resume the scraper
+## 9. Resume the scraper
 
 Only after the scraper branches are deployed (step 1.2). Start
 `<scraper-service>` with `SCRAPER_MODE` set exactly as before the stop.
 Watch its first run for new Kitsu mapping collisions: re-run `audit.sql`
 and compare.
 
-## 9. Rollback
+## 10. Rollback
 
 Restore the step 3 backup the same way as step 5 (Option A), using
 `/root/<db>-before-promote.dump`, re-grant, re-check, then restart the app
 and the scraper. Because production has no user data, nothing written
 between restore and rollback needs preserving.
+The step 3 backup already contains the search migration, so a rollback does
+not need step 7.
 
-## 10. Cleanup
+## 11. Cleanup
 
 Remove `/tmp/anidev-prod-20261210.dump` from the container and the dumps from
 `/root` once the new state is confirmed.
