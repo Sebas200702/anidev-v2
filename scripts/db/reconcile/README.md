@@ -29,7 +29,12 @@ changes 0 rows. E2E fixture rows (ids `999000000..999999999`) are never touched.
 7. `07-integrity-fixes.sql` — deterministic date/year/episode fixes (see below).
    Runs after 06 and after the episode refill (scraper S6).
 
-Later scripts are added in numeric order; run them in that order.
+8. `08-integrity-fixes-2.sql` — second deterministic pass: episode titles and
+   dates, inverse relations, AniList "Narrator" id, Hentai rating, Hobby Japan
+   and Nintama merges (see below). Runs after 07 and after the ani.zip date
+   refresh. **Re-run 01–05 after 08** (the scraper re-writes taxonomy links).
+
+Later scripts are added in numeric order; run them in that order (01 → 08).
 
 ## Run
 
@@ -49,6 +54,8 @@ $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/05-manual.sql 2>&1 | tee run
 $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/06-kitsu-mapping.sql 2>&1 | tee run-06.log
 # 07 runs after the episode refill (scraper: ani.zip + episodes:fill-from-mal)
 $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/07-integrity-fixes.sql 2>&1 | tee run-07.log
+# 08 runs after the ani.zip date refresh; then re-run 01-05 (taxonomy drift)
+$RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/08-integrity-fixes-2.sql 2>&1 | tee run-08.log
 $RUN -At -F, -f - < scripts/db/audit/audit.sql > audit-after.csv
 diff audit-before.csv audit-after.csv
 ```
@@ -65,6 +72,8 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/04-music.sql 2>&
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/05-manual.sql 2>&1 | tee run-05.log
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/06-kitsu-mapping.sql 2>&1 | tee run-06.log
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/07-integrity-fixes.sql 2>&1 | tee run-07.log
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/08-integrity-fixes-2.sql 2>&1 | tee run-08.log
+# then re-run 01-05 (taxonomy drift)
 psql "$DATABASE_URL" -At -F, -f scripts/db/audit/audit.sql > audit-prod-after.csv
 diff audit-prod-before.csv audit-prod-after.csv
 ```
@@ -216,5 +225,42 @@ refill**, because it deletes episodes beyond `anime.episodes`.
   counted (`SKIPPED (referenced)`), never deleted.
 - **Report only**: remaining `aired_to < aired_from` gaps > 31 days, movies
   still holding more than one episode, excess episodes left by the skip rule.
+
+Prints `NOTICE` counts per step; a second run changes 0 rows.
+
+## 08-integrity-fixes-2.sql
+
+Deterministic fixes, second pass (spec S9). Run it after 07 and **after the
+ani.zip date refresh** (rule (d) compares episode dates with the anime range;
+before the refresh the real dates are not in yet). Re-run 01–05 afterwards.
+
+- **(a) titles**: `Complete Movie`, `Untitled`, `TBA`, `OVA`, `OAD`, `#NN`,
+  `Act N` and empty/blank episode titles -> `Episode NN`
+  (`'Episode ' || lpad(number, 2, '0')`, the scraper's placeholder shape).
+- **(c) anime dates**: `aired_to < aired_from` with `aired_to` on Jan 1 (UTC,
+  the year-only artefact) -> `aired_to = aired_from`; any other inversion ->
+  `aired_to = NULL`.
+- **(d) episode dates**: `episode.aired` more than 31 days outside
+  `[aired_from, aired_to]` -> NULL. A NULL bound is skipped; a Jan 1 end date
+  counts as the end of that year; a multi-episode anime with
+  `aired_to = aired_from` has no upper bound (its end is unknown).
+- **(b) empty slots** (runs after (d), which can undate a row): undated rows
+  with a placeholder/empty title numbered above `anime.episodes` (> 0) on
+  non-finished anime are deleted; rows referenced by `watch_progress`,
+  `episode_source` or `episode_subtitle` are skipped and counted.
+- **(e) relations**: the missing inverse is inserted for Sequel/Prequel and
+  Parent Story/Side Story when the target holds no relation at all to the
+  source.
+- **(f) Narrator**: AniList id 36309 (shared by every "Narrator" character) is
+  cleared from `character.anilist_id` and `character_external.anilist_id`.
+- **(g) rating**: anime with the Hentai genre and a rating other than
+  `Rx - Hentai` (NULL included) -> `Rx - Hentai`.
+- **(h) merges**: producer Hobby Japan 928 -> 547 (children copied first); 5
+  Nintama Rantarou (anime 1199) duplicate endings merge into the 1000076xxx
+  song (listed by id, guarded by anime, type and equal episode range; the
+  artist sets are unioned). The "Second Generation" pair (1000076897 /
+  1300346536) is left alone.
+- **Report only**: real MAL character duplicate pairs (same AniList id other
+  than 36309 + same name token-set) are counted, never merged (manual).
 
 Prints `NOTICE` counts per step; a second run changes 0 rows.
