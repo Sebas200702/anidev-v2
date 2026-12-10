@@ -3,6 +3,32 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.32.0](https://github.com/Sebas200702/anidev-v2/compare/v0.31.0...v0.32.0) (2026-12-10)
+
+### Features
+
+- **db:** enforce canonical catalog vocabularies with check constraints ([88bfb68](https://github.com/Sebas200702/anidev-v2/commit/88bfb6892cf8855364d4ff9329661b1a919b1713))
+
+### Bug Fixes
+
+- **anime:** exclude hentai and unrated erotica genres from the safe floor ([386e512](https://github.com/Sebas200702/anidev-v2/commit/386e512e122fc088681dec4eed5f27516bd95a07))
+- **anime:** link genre chips by name and stop linking theme chips ([42207df](https://github.com/Sebas200702/anidev-v2/commit/42207df7d09d1c3a7f39aaaf891fd3b2866d4d39))
+- **db:** keep 09 from titling an episode after a generic anime title ([35c36e5](https://github.com/Sebas200702/anidev-v2/commit/35c36e5163a4220fbb2949ac62153c33da308edc)), closes [#1](https://github.com/Sebas200702/anidev-v2/issues/1)
+
+### Styles
+
+- apply biome formatting to reconcile docs ([616cb90](https://github.com/Sebas200702/anidev-v2/commit/616cb90234edaa3bea8b627d8140d3b4123b96b7))
+
+### Documentation
+
+- **db:** add production restore runbook for the corrected catalog ([598a23e](https://github.com/Sebas200702/anidev-v2/commit/598a23e7d8b189c5b5c408de61c18d72f804ed7b))
+- **db:** re-apply search migration after promote restore ([e1f3c96](https://github.com/Sebas200702/anidev-v2/commit/e1f3c9609f4f4c0c5e29802bc9704383ce915bd9))
+- **db:** reconcile drizzle ledger after promote restore ([05a53e7](https://github.com/Sebas200702/anidev-v2/commit/05a53e7f24d0bc1c7290a209eabb0d489a47889d))
+- **odd:** record anidev swap and Bangumi title fill ([d4d077b](https://github.com/Sebas200702/anidev-v2/commit/d4d077be3d920017ad3af603e7167bf2149b00e8))
+- **odd:** record local reconciliation run and gate evidence ([f397d7e](https://github.com/Sebas200702/anidev-v2/commit/f397d7e4f58c9cca5d15ce6d21920c43601dcfab))
+- **odd:** record per-slice review outcomes ([eb9b9ae](https://github.com/Sebas200702/anidev-v2/commit/eb9b9ae1c744d895b8b90f7431da7fac79c72b86))
+- **odd:** record T9 review outcome ([f36fa8f](https://github.com/Sebas200702/anidev-v2/commit/f36fa8fe36645be504b3ab97a04b2c66ec76e1f6))
+
 ## [0.31.0](https://github.com/Sebas200702/anidev-v2/compare/v0.30.0...v0.31.0) (2026-12-10)
 
 ### Features
