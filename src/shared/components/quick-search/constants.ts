@@ -3,35 +3,77 @@
  *
  * @module shared/components/quick-search/constants
  */
-import type { QuickSearchType } from './types'
+import type { QuickSearchScope, QuickSearchType } from './types'
 
-/** Tabs, in display order. */
+/** Tabs, in display order; `all` is the default. */
 export const QUICK_SEARCH_TABS: readonly {
-  type: QuickSearchType
+  type: QuickSearchScope
   label: string
 }[] = [
+  { type: 'all', label: 'All' },
   { type: 'anime', label: 'Anime' },
   { type: 'manga', label: 'Manga' },
   { type: 'music', label: 'Music' },
   { type: 'characters', label: 'Characters' },
+  { type: 'artists', label: 'Artists' },
+  { type: 'staff', label: 'Staff' },
+  { type: 'studios', label: 'Studios' },
+  { type: 'magazines', label: 'Magazines' },
 ]
 
-/** Hits requested per search. */
+/** Section label per catalog (All tab, history scope). */
+export const QUICK_SEARCH_LABELS: Record<QuickSearchType, string> = {
+  anime: 'Anime',
+  manga: 'Manga',
+  music: 'Music',
+  characters: 'Characters',
+  artists: 'Artists',
+  staff: 'Staff',
+  studios: 'Studios',
+  magazines: 'Magazines',
+}
+
+/** Catalogs searched by the All tab, in section order. */
+export const QUICK_SEARCH_ALL_TYPES: readonly QuickSearchType[] = [
+  'anime',
+  'manga',
+  'music',
+  'characters',
+  'artists',
+  'staff',
+  'studios',
+  'magazines',
+]
+
+/** Catalogs the full search page serves (every one since the advanced page). */
+export const QUICK_SEARCH_PAGE_TYPES: readonly QuickSearchType[] = [
+  'anime',
+  'manga',
+  'music',
+  'characters',
+  'artists',
+  'staff',
+  'studios',
+  'magazines',
+]
+
+/** Hits requested per search on a single-catalog tab. */
 export const QUICK_SEARCH_LIMIT = 5
 
+/** Hits requested per catalog on the All tab. */
+export const QUICK_SEARCH_ALL_LIMIT = 2
+
 /** Debounce between the last keystroke and the request (ms). */
-export const QUICK_SEARCH_DEBOUNCE_MS = 250
+export const QUICK_SEARCH_DEBOUNCE_MS = 400
 
 /** Recent searches shown in the empty state. */
 export const QUICK_SEARCH_HISTORY_LIMIT = 5
 
-/** Genre shortcuts of the empty state: `[label, composed search path]`. */
-export const QUICK_SEARCH_GENRES: readonly (readonly [string, string])[] = [
-  ['Action', '/search/anime/genre-action'],
-  ['Adventure', '/search/anime/genre-adventure'],
-  ['Comedy', '/search/anime/genre-comedy'],
-  ['Drama', '/search/anime/genre-drama'],
-  ['Fantasy', '/search/anime/genre-fantasy'],
-  ['Sci-Fi', '/search/anime/genre-sci-fi'],
-  ['Slice of Life', '/search/anime/genre-slice-of-life'],
-]
+/** Trending searches shown in the empty state. */
+export const QUICK_SEARCH_TRENDING_LIMIT = 8
+
+/** `sessionStorage` key of the query kept across page navigations. */
+export const QUICK_SEARCH_SESSION_KEY = 'anidev:quick-search'
+
+/** Cast role shown when the catalog has none for a character. */
+export const UNKNOWN_CHARACTER_ROLE = 'Unknown'

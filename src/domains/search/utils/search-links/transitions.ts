@@ -1,50 +1,62 @@
 /**
- * Pure state transitions behind the chips and tabs of the search page.
+ * State transitions behind the search page links (chips, tabs).
  *
  * @module domains/search/utils/search-links/transitions
- * @remarks
- * Each returns a new {@link SearchUrlState}; the component turns it into an
- * `href` with `buildSearchPath`, so every control stays a real link.
  */
-import type { SearchType, SearchUrlState } from '@search/utils/search-url'
+import type {
+  SearchSlugFacet,
+  SearchType,
+  SearchUrlState,
+} from '@search/utils/search-url'
 
-/** Facet keys that hold a list of slugs. */
+/** The original anime list facets (kept for existing callers). */
 export type SearchListFacet = 'genre' | 'status' | 'format'
 
-/** Facet key that holds a list of producer ids. */
+/** Facets holding MAL ids. */
+export type SearchIdFacet = 'producer' | 'magazine'
+
+/** @deprecated Use {@link SearchIdFacet}. */
 export type SearchProducerFacet = 'producer'
 
-/** Facet keys that hold one value. */
-export type SearchScalarFacet = 'year' | 'season' | 'scoreMin'
+/** Single-valued facets. */
+export type SearchScalarFacet =
+  | 'year'
+  | 'season'
+  | 'decade'
+  | 'scoreMin'
+  | 'min'
+  | 'sort'
+
+const REQUIRED_ARRAYS: readonly string[] = ['genre', 'status', 'format']
 
 /**
- * State without one facet value (list facets) or without the facet itself
- * (scalar facets). The page resets to 1 because the result set changed.
+ * The state without one facet value (or without a scalar facet), back on
+ * page 1 — the link of an active-filter chip.
  */
 export const removeSearchFacet = (
   state: SearchUrlState,
-  key: SearchListFacet | SearchProducerFacet | SearchScalarFacet,
+  key: SearchSlugFacet | SearchIdFacet | SearchScalarFacet,
   value?: string
 ): SearchUrlState => {
-  if (key === 'genre' || key === 'status' || key === 'format') {
-    return {
-      ...state,
-      [key]: state[key].filter((item) => item !== value),
-      page: 1,
-    }
+  if (key === 'producer' || key === 'magazine') {
+    const ids = state[key]?.filter((id) => String(id) !== value)
+    return { ...state, [key]: ids?.length ? ids : undefined, page: 1 }
   }
-  if (key === 'producer') {
-    const producer = state.producer?.filter((id) => String(id) !== value)
+  const current = state[key]
+  if (Array.isArray(current)) {
+    const list = current.filter((item) => item !== value)
+    // genre/status/format are required arrays; the newer facets are optional.
+    const keepEmpty = REQUIRED_ARRAYS.includes(key)
     return {
       ...state,
-      producer: producer?.length ? producer : undefined,
+      [key]: list.length || keepEmpty ? list : undefined,
       page: 1,
     }
   }
   return { ...state, [key]: undefined, page: 1 }
 }
 
-/** State of another catalog tab: keeps the keyword, drops the anime facets. */
+/** Same query in another catalog, facets cleared (they rarely carry over). */
 export const switchSearchCatalog = (
   state: SearchUrlState,
   type: SearchType

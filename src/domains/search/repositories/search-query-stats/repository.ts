@@ -6,7 +6,7 @@
 import { db } from '@db/client'
 import { searchQueryStats } from '@db/schemas/search-query-stats'
 import { dbError } from '@shared/errors/db-errors'
-import { eq, sql } from 'drizzle-orm'
+import { and, desc, eq, gte, like, sql } from 'drizzle-orm'
 
 export const searchQueryStatsRepository = {
   /**
@@ -50,6 +50,39 @@ export const searchQueryStatsRepository = {
       return row?.runs ?? 0
     } catch (error) {
       throw dbError('[GET_SEARCH_QUERY_RUNS]', { path }, error)
+    }
+  },
+
+  /**
+   * Text searches (paths with a `q-` segment) run at least `minRuns` times
+   * and last run after `since`, most run first.
+   *
+   * @throws {InfraError} On database failure (`[LIST_TRENDING_SEARCHES]`)
+   */
+  async listTopSince({
+    since,
+    minRuns,
+    limit,
+  }: {
+    since: Date
+    minRuns: number
+    limit: number
+  }): Promise<{ path: string; runs: number }[]> {
+    try {
+      return await db
+        .select({ path: searchQueryStats.path, runs: searchQueryStats.runs })
+        .from(searchQueryStats)
+        .where(
+          and(
+            gte(searchQueryStats.lastSeenAt, since),
+            gte(searchQueryStats.runs, minRuns),
+            like(searchQueryStats.path, '/search/%/q-%')
+          )
+        )
+        .orderBy(desc(searchQueryStats.runs), desc(searchQueryStats.lastSeenAt))
+        .limit(limit)
+    } catch (error) {
+      throw dbError('[LIST_TRENDING_SEARCHES]', { since, minRuns }, error)
     }
   },
 }

@@ -5,3 +5,4 @@
  */
 export * from './transitions'
 export * from './pagination'
+export * from './chips'

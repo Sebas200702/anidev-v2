@@ -4,3 +4,4 @@
  * @module domains/search/utils/search-metadata
  */
 export * from './metadata'
+export * from './summary'

@@ -9,7 +9,9 @@ export { parseSearchPath } from './parse'
 export type {
   SearchParseResult,
   SearchSeason,
+  SearchSlugFacet,
   SearchType,
+  SearchUrlKey,
   SearchUrlState,
 } from './types'
 export { normalizeFacet, slugify } from './slug'

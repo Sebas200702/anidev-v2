@@ -1,35 +1,44 @@
 ---
 /**
- * Search page — composed, indexable URLs (`/search/{type}/{segment}…`).
+ * Search pages — the `/search` landing and composed, indexable search URLs
+ * (`/search/{all|catalog}/{segment}…`).
  *
  * @module pages/search/[...slug]
  * @remarks
  * Container route. The path *is* the query: segments are parsed into a state
- * ({@link parseSearchPath}), anything non-canonical (order, case, legacy
- * `?query=&genre=`) is 301-redirected to {@link buildSearchPath}, and an
- * invalid or unknown-facet path is a real 404 so crawlers cannot mint junk
- * URLs. Indexing is decided per page by {@link getSearchIndexing}.
- *
- * @see {@link searchFacetsService}
- * @see {@link searchQueryStatsService}
+ * ({@link parseSearchPath}); anything non-canonical (order, case, the GET
+ * filter form, legacy `?query=`) is 301-redirected to {@link buildSearchPath},
+ * and an invalid or unknown-facet path is a real 404 so crawlers cannot mint
+ * junk URLs. Data comes from {@link searchPageService}; executions are
+ * counted and recorded by {@link recordSearchExecution}.
  */
 import { config } from '@config/index'
-import { animeListService } from '@anime/services/anime-list'
 import {
+  SearchAllSections,
+  SearchEmpty,
   SearchBar,
   SearchChips,
   SearchFilters,
+  SearchHeader,
+  SearchLanding,
   SearchPagination,
   SearchResults,
   SearchTabs,
+  SearchToolbar,
+  SearchTopResult,
 } from '@search/components'
-import { mapSearchResultRows } from '@search/mappers/search-result-row'
-import { catalogSearchService } from '@search/services/catalog-search'
-import { searchFacetsService } from '@search/services/search-facets'
-import { searchHistoryService } from '@search/services/search-history'
-import { searchQueryStatsService } from '@search/services/search-query-stats'
+import { splitResults } from '@search/components/search-results'
+import { buildTopResultView } from '@search/components/search-top-result'
+import { SEARCH_PAGE_SIZE, SEARCH_TYPE_LABELS } from '@search/constants'
+import { countFilterOptions, searchFacetsService } from '@search/services/search-facets'
+import type { FilterVocabulary } from '@search/components/search-filters/types'
+import {
+  recordSearchExecution,
+  searchPageService,
+} from '@search/services/search-page'
 import { getSearchIndexing } from '@search/utils/search-indexing'
-import { buildSearchMetadata } from '@search/utils/search-metadata'
+import { buildSearchChips } from '@search/utils/search-links'
+import { buildSearchMetadata, buildSearchSummary } from '@search/utils/search-metadata'
 import {
   buildSearchPath,
   legacyQueryToSearchState,
@@ -39,188 +48,100 @@ import { ServiceUnavailable } from '@shared/components/service-unavailable'
 import { InfraError } from '@shared/errors/app-error'
 import Base from '@layouts/base-layout.astro'
 
-const PAGE_SIZE = 12
-
 const segments = Astro.params.slug?.split('/').filter(Boolean) ?? []
+const isLanding = !segments.length && ![...Astro.url.searchParams].length
 
-// Bare /search and the old query-string contract land on the canonical path.
-if (!segments.length) {
-  return Astro.redirect(
-    buildSearchPath(legacyQueryToSearchState(Astro.url.searchParams)),
-    301
-  )
+// The GET filter form and old query-string links land on the canonical path.
+if (!segments.length && !isLanding) {
+  const target = legacyQueryToSearchState(Astro.url.searchParams)
+  return Astro.redirect(target.type === 'all' && !target.q ? '/search' : buildSearchPath(target), 301)
 }
 
-const parsed = parseSearchPath(segments)
-if (!parsed.ok) return Astro.rewrite('/404')
-
-const { state } = parsed
-const canonicalPath = buildSearchPath(state)
-if (Astro.url.pathname.replace(/\/+$/, '') !== canonicalPath) {
+const parsed = isLanding ? null : parseSearchPath(segments)
+if (parsed && !parsed.ok) return Astro.rewrite('/404')
+const state = parsed?.ok ? parsed.state : null
+if (state?.type === 'all' && !state.q) return Astro.redirect('/search', 301)
+const canonicalPath = state ? buildSearchPath(state) : '/search'
+if (state && Astro.url.pathname.replace(/\/+$/, '') !== canonicalPath) {
   return Astro.redirect(canonicalPath, 301)
 }
 
-let list: Awaited<
-  ReturnType<typeof animeListService.getAnimeList>
->['value']['list'] = []
-let total = 0
+const userId = Astro.locals.user?.id
 let infraError = false
-let labels: { genre?: string[]; status?: string[]; type?: string[] } = {}
-let rows: ReturnType<typeof mapSearchResultRows> = []
-let genres: string[] = []
-
+let landing, all, catalog
+let vocabulary: FilterVocabulary = { genres: [], demographics: [] }
 try {
-  if (state.type === 'anime') {
-    const facets = await searchFacetsService.resolveAnime(state)
-    if (!facets.ok) return Astro.rewrite('/404')
-    labels = facets.filters
-    genres = await searchFacetsService.listGenres()
-    const result = await animeListService.getAnimeList({
-      ...facets.filters,
-      query: state.q,
-      producer: state.producer?.join(','),
-      year: state.year,
-      season: state.season,
-      scoreMin: state.scoreMin,
-      sort: state.sort ?? (state.q ? 'relevance' : undefined),
-      page: state.page,
-      limit: PAGE_SIZE,
-    })
-    list = result.value.list
-    total = result.value.total
-  } else if (state.q) {
-    const result = await catalogSearchService.search({
-      q: state.q,
-      type: state.type,
-      page: state.page,
-      limit: PAGE_SIZE,
-    })
-    total = result.value.total
-    rows = mapSearchResultRows(result.value)
+  if (!state) landing = await searchPageService.loadLanding(userId)
+  else if (state.type === 'all') all = await searchPageService.loadAll(state.q ?? '')
+  else {
+    catalog = await searchPageService.loadCatalog({ ...state, type: state.type })
+    if (!catalog.ok) return Astro.rewrite('/404')
+    if (state.type === 'anime' || state.type === 'manga') {
+      const [genres, demographics, counts] = await Promise.all([searchFacetsService.listGenres(), searchFacetsService.listDemographics(), countFilterOptions(state.type)])
+      vocabulary = { genres, demographics, counts }
+    }
   }
 } catch (error) {
   if (!(error instanceof InfraError)) throw error
   infraError = true
 }
 
-// Count an execution of the search (all its pages share one counter) and keep
-// the user's history. Both are best-effort and never fail the page.
-const searchPath = buildSearchPath({ ...state, page: 1 })
-let runs = 0
-// Only searches with results are counted: a no-result query can never be
-// indexed, and skipping it bounds the table against junk-query spam.
-if (state.q && !infraError && total > 0) {
-  runs =
-    state.page === 1
-      ? await searchQueryStatsService.record(searchPath)
-      : await searchQueryStatsService.getRuns(searchPath)
-}
-const userId = Astro.locals.user?.id
-if (userId && state.page === 1 && !infraError && (state.q || state.genre.length)) {
-  const { type, q, page: _page, ...filters } = state
-  await searchHistoryService.record({
-    userId,
-    scope: type,
-    query: q ?? null,
-    filters,
-  })
-}
-
-const indexing = infraError
-  ? { index: false }
-  : getSearchIndexing({ state, total, runs })
+const result = catalog?.ok ? catalog.result : undefined
+const total = result?.total ?? all?.groups.reduce((sum, { total }) => sum + total, 0) ?? 0
+const labels = catalog?.ok ? catalog.labels : {}
+const runs = state && !infraError ? await recordSearchExecution({ state, total, userId }) : 0
+const indexing = !state ? { index: true } : infraError ? { index: false } : getSearchIndexing({ state, total, runs })
 if (infraError) Astro.response.status = 503
 
-const { heading, title, description } = buildSearchMetadata(
-  state,
-  { genre: labels.genre, status: labels.status, format: labels.type },
-  total
-)
-const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
-const pagePath = (target: number) => buildSearchPath({ ...state, page: target })
-const prevUrl = state.page > 1 ? pagePath(state.page - 1) : undefined
-const nextUrl = state.page < pageCount ? pagePath(state.page + 1) : undefined
-
-const metadata = {
-  title,
-  description,
-  imageUrl: config.baseImage,
-  url: canonicalPath,
-}
+// Phones list anime and manga as rows, without the top card (mockup).
+const canList = state?.type === 'anime' || state?.type === 'manga'
+const tabCounts = all
+  ? { all: total, ...Object.fromEntries(all.groups.map(({ type, total }) => [type, total])) }
+  : state && result ? { [state.type]: result.total } : {}
+const chips = state ? buildSearchChips(state, labels) : []
+const meta = state
+  ? buildSearchMetadata(state, { all: chips.map(({ label }) => label) }, total)
+  : { heading: 'Search everything', title: 'Search anime, manga, music and people - AniDev', description: 'Search and filter every AniDev catalog: anime, manga, music, characters, artists, staff, studios and magazines.' }
+const pageCount = Math.max(1, Math.ceil((result?.total ?? 0) / SEARCH_PAGE_SIZE))
+const eyebrow = state && state.type !== 'all' ? `Search / ${SEARCH_TYPE_LABELS[state.type]}` : state ? 'Search / All catalogs' : 'Search'
+const records = landing?.counts.reduce((sum, { total }) => sum + (total ?? 0), 0) ?? 0
+const summary = landing ? `${records.toLocaleString('en-US')} records · ${landing.counts.length} catalogs · type 3 letters to start` : state ? buildSearchSummary({ total, page: state.page, pageCount, chips, catalogs: all ? all.groups.length : undefined }) : undefined
+const pagePath = (target: number) => state && buildSearchPath({ ...state, page: target })
+const prevUrl = state && state.page > 1 ? pagePath(state.page - 1) : undefined
+const nextUrl = state && result && state.page < pageCount ? pagePath(state.page + 1) : undefined
+const featured = catalog?.ok ? catalog.featured : all?.featured
+const topView = featured && buildTopResultView(featured, state?.type === 'all' ? 'Top match' : state?.q ? '#1 result' : 'Top of this list', `${SEARCH_TYPE_LABELS[featured.type]} · ${state?.q ? 'best match' : 'leads these filters'}`)
 ---
 
-<Base
-  {...metadata}
-  noIndex={!indexing.index}
-  followLinks
-  prevUrl={prevUrl}
-  nextUrl={nextUrl}
->
+<Base title={meta.title} description={meta.description} imageUrl={config.baseImage} url={canonicalPath} noIndex={!indexing.index} followLinks prevUrl={prevUrl ?? undefined} nextUrl={nextUrl ?? undefined}>
   {
     infraError ? (
-      <ServiceUnavailable
-        title="We could not search right now"
-        message="Something went wrong on our side. Please retry in a moment."
-        retryHref={canonicalPath}
-      />
+      <ServiceUnavailable title="We could not search right now" message="Something went wrong on our side. Please retry in a moment." retryHref={canonicalPath} />
     ) : (
-      <div class="mx-auto flex w-full max-w-7xl flex-col gap-7 px-4 py-10 md:px-10">
-        <header class="flex flex-col gap-2">
-          <p class="font-label text-on-surface-subtle text-xs tracking-[0.14em] uppercase">
-            Search
-          </p>
-          <h1 class="font-display text-on-surface text-3xl font-bold md:text-4xl">
-            {heading}
-          </h1>
-          <p class="text-on-surface-muted text-sm">
-            {total > 0
-              ? `${total} results · page ${state.page} of ${pageCount}`
-              : 'No results'}
-          </p>
-        </header>
-
-        <SearchBar formId="search-form" type={state.type} q={state.q} />
-        <SearchTabs state={state} />
-
-        <div class="flex flex-col gap-8 md:flex-row md:items-start">
-          {state.type === 'anime' && (
-            <SearchFilters state={state} genres={genres} formId="search-form" />
-          )}
-          <section aria-label="Results" class="flex min-w-0 flex-1 flex-col gap-5">
-            <SearchChips
-              state={state}
-              labels={{
-                genre: labels.genre ?? [],
-                status: labels.status ?? [],
-                format: labels.type ?? [],
-              }}
-            />
-            {total === 0 ? (
-              <p class="text-on-surface-muted py-8">
-                {state.page > 1 ? (
-                  <>
-                    This page is past the last result.{' '}
-                    <a
-                      class="text-editorial-ink underline"
-                      href={buildSearchPath({ ...state, page: 1 })}
-                    >
-                      Back to the first page
-                    </a>
-                  </>
-                ) : state.type !== 'anime' && !state.q ? (
-                  'Type a keyword to search this catalog.'
-                ) : (
-                  'No results found. Try another keyword or remove a filter.'
-                )}
-              </p>
-            ) : (
-              <>
-                <SearchResults heading={heading} anime={list} rows={rows} />
-                <SearchPagination state={state} pageCount={pageCount} />
-              </>
-            )}
-          </section>
-        </div>
+      <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pt-10 pb-14 md:px-10">
+        <SearchHeader eyebrow={eyebrow} heading={landing ? 'Find anything in AniDev' : meta.heading} summary={summary} isCentered={!state} />
+        <div class:list={[!state && 'mx-auto w-full max-w-170']}><SearchBar formId="search-form" type={state?.type ?? 'all'} q={state?.q} /></div>
+        {state && <SearchTabs state={state} counts={tabCounts} />}
+        {landing && <SearchLanding view={landing} />}
+        {state && (
+          <div class="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
+            <SearchFilters state={state} vocabulary={vocabulary} labels={labels} formId="search-form" activeCount={chips.length} />
+            <section aria-label="Results" class="group/results flex min-w-0 flex-1 flex-col gap-5">
+              {result && total > 0 && <SearchToolbar state={state} total={total} pageSize={SEARCH_PAGE_SIZE} canToggleView={canList} />}
+              <SearchChips state={state} labels={labels} />
+              {topView && <div class="max-md:hidden"><SearchTopResult view={topView} /></div>}
+              {all && <SearchAllSections q={state.q ?? ''} groups={all.groups} />}
+              {result && (total === 0 ? (
+                <SearchEmpty state={state} filterCount={chips.length} />
+              ) : (
+                <>
+                  <SearchResults heading={meta.heading} {...splitResults(result)} canList />
+                  <SearchPagination state={state} pageCount={pageCount} total={result.total} pageSize={SEARCH_PAGE_SIZE} />
+                </>
+              ))}
+            </section>
+          </div>
+        )}
       </div>
     )
   }

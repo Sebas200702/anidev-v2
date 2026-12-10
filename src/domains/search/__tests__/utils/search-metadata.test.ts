@@ -48,3 +48,21 @@ describe('buildSearchMetadata', () => {
     ).toBe('Manga results for “berserk”')
   })
 })
+
+describe('buildSearchMetadata — every catalog facet', () => {
+  it('names the chip labels of any catalog', () => {
+    const { heading } = buildSearchMetadata(
+      {
+        type: 'staff',
+        genre: [],
+        status: [],
+        format: [],
+        kind: ['voice-actor'],
+        page: 1,
+      },
+      { all: ['Voice actor', 'Japanese'] },
+      120
+    )
+    expect(heading).toBe('Staff: Voice actor, Japanese')
+  })
+})

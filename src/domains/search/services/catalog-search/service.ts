@@ -1,25 +1,24 @@
 /**
- * Catalog search across anime, printed media, music and characters.
+ * Catalog search across anime, printed media, music, characters, artists,
+ * staff and studios.
  *
  * @module domains/search/services/catalog-search/service
  */
-import { animeListService } from '@anime/services/anime-list'
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { mangaListService } from '@manga/services/manga-service'
-import { musicListService } from '@music/services/music-list'
-import { characterService } from '@people/services/character'
+import { enrichCatalogPage } from '@search/services/catalog-search/enrich'
+import type { CatalogPageRequest } from '@search/mappers/catalog-request'
+import { fetchCatalogPage } from './fetch-page'
+import { fetchCatalogRequest } from './fetch-request'
 import type { CatalogSearchQuery, CatalogSearchResult } from './types'
 
 /**
- * Delegates a free-text search to the list service of the requested catalog.
+ * Searches one catalog and enriches its cards with search-only fields.
  *
  * @remarks
- * Both lists match the query against titles **and** synonyms through their
- * `pg_trgm` indexes, keep the fail-closed parental floor and their own cache.
- * Anime results rank by trigram relevance; manga by score. Music matches the
- * theme title and characters their name (most favorited first); both also
- * match the title of their (non-adult) anime, so searching an anime title
- * lists its themes or its cast. Each goes through its own service and cache.
+ * The page comes from the catalog's own cached list service
+ * ({@link fetchCatalogPage}); {@link enrichCatalogPage} then adds the extra
+ * fields of the quick-search rows with one batched query per page, leaving
+ * the shared card schemas of the list pages untouched.
  */
 export const catalogSearchService = {
   /**
@@ -27,47 +26,26 @@ export const catalogSearchService = {
    *
    * @param query - Validated `{ q, type, page, limit }`
    * @returns `{ value, isStale }` — the tagged page of cards and the total
-   * @throws {InfraError} On repository or cache failures
+   * @throws {InfraError} On repository or cache failures of the list itself
    */
-  async search({
-    q,
-    type,
-    page,
-    limit,
-  }: CatalogSearchQuery): Promise<StaleResult<CatalogSearchResult>> {
-    if (type === 'music') {
-      const { value, isStale } = await musicListService.getMusicList({
-        query: q,
-        page,
-        limit,
-      })
-      return { value: { type, ...value }, isStale }
-    }
+  async search(
+    query: CatalogSearchQuery
+  ): Promise<StaleResult<CatalogSearchResult>> {
+    const { value, isStale } = await fetchCatalogPage(query)
+    return { value: await enrichCatalogPage(value), isStale }
+  },
 
-    if (type === 'characters') {
-      const { value, isStale } = await characterService.search({
-        query: q,
-        page,
-        limit,
-      })
-      return { value: { type, ...value }, isStale }
-    }
-
-    if (type === 'manga') {
-      const { value, isStale } = await mangaListService.getMangaList({
-        query: q,
-        page,
-        limit,
-      })
-      return { value: { type, ...value }, isStale }
-    }
-
-    const { value, isStale } = await animeListService.getAnimeList({
-      query: q,
-      sort: 'relevance',
-      page,
-      limit,
-    })
-    return { value: { type, ...value }, isStale }
+  /**
+   * Fetches one page of a fully-filtered catalog request (the search page).
+   *
+   * @param request - From {@link mapCatalogRequest}
+   * @returns `{ value, isStale }` — the tagged, enriched page and the total
+   * @throws {InfraError} On repository or cache failures of the list itself
+   */
+  async searchRequest(
+    request: CatalogPageRequest
+  ): Promise<StaleResult<CatalogSearchResult>> {
+    const { value, isStale } = await fetchCatalogRequest(request)
+    return { value: await enrichCatalogPage(value), isStale }
   },
 }

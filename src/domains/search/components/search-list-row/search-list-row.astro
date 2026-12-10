@@ -1,0 +1,82 @@
+---
+/**
+ * SearchListRow — a studio or magazine hit as one row.
+ *
+ * @module domains/search/components/search-list-row
+ * @remarks
+ * Companies have no artwork worth a card: a monogram tile, the name, its
+ * tag (`STUDIO`, `MAGAZINE`), the second line and the mono facts. Studios
+ * open their anime, magazines the manga they serialize. The list view of
+ * anime and manga reuses it with a poster thumbnail and the score.
+ */
+import Picture from '@components/picture/picture.astro'
+import { toLqipUrl } from '@utils/media-variant'
+import { StatusChip } from '@components/status-chip'
+import type { SearchResultRow } from '@search/mappers/search-result-row'
+import { IconArrowRight, IconStarFilled } from '@tabler/icons-react'
+
+interface Props {
+  row: SearchResultRow
+}
+
+const { row } = Astro.props as Props
+const Tag = row.href ? 'a' : 'div'
+const monogram = row.title.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2)
+const isTall = row.thumb === 'poster' || row.thumb === 'book'
+const thumbSize = row.isRound
+  ? 'size-12 rounded-full'
+  : isTall
+    ? 'h-16 w-11 rounded-sm'
+    : 'size-12 rounded-sm'
+---
+
+<Tag
+  href={row.href}
+  class="group focus-visible:outline-focus hover:bg-surface-raised/60 rounded-editorial flex items-center gap-4 px-2 py-3 focus-visible:outline-2"
+>
+  <span
+    aria-hidden="true"
+    class:list={[
+      'border-border-strong bg-surface-raised font-display text-brand-200 relative grid shrink-0 place-items-center overflow-hidden border text-lg font-bold uppercase',
+      thumbSize,
+    ]}
+  >
+    {monogram}
+    {
+      row.imageUrl && (
+        <span class="absolute inset-0">
+          <Picture
+            imageUrl={row.imageUrl}
+            smallImageUrl={toLqipUrl(row.imageUrl)}
+            alt=""
+            imageStyles={row.thumb === 'logo' ? 'size-full bg-neutral-50 [&_img]:object-contain' : 'size-full'}
+          />
+        </span>
+      )
+    }
+  </span>
+  <div class="flex min-w-0 flex-1 flex-col gap-1">
+    <p class="flex min-w-0 items-center gap-2">
+      <span class="font-heading text-on-surface group-hover:text-focus truncate text-sm font-semibold">{row.title}</span>
+      {
+        row.tag && (
+          <span class="border-border-strong text-on-surface-muted font-label rounded-editorial shrink-0 border px-1.5 py-0.5 text-[10px] leading-none tracking-[0.14em] uppercase">
+            {row.tag}
+          </span>
+        )
+      }
+    </p>
+    {row.subtitle && <p class="text-on-surface-muted truncate text-xs">{row.subtitle}</p>}
+    {row.status && <span class="self-start"><StatusChip status={row.status} /></span>}
+    {row.meta && <p class="font-label text-on-surface-subtle truncate text-[11px] tracking-wider uppercase">{row.meta}</p>}
+  </div>
+  {
+    row.score && (
+      <span class="font-label text-on-surface inline-flex shrink-0 items-center gap-1 text-xs">
+        <IconStarFilled aria-hidden="true" className="text-brand-300 size-3" />
+        {row.score}
+      </span>
+    )
+  }
+  {row.href && <IconArrowRight aria-hidden="true" className="text-on-surface-subtle group-hover:text-focus size-4 shrink-0" />}
+</Tag>

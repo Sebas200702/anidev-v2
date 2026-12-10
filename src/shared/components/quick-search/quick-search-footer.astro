@@ -1,0 +1,29 @@
+---
+/**
+ * QuickSearchFooter — keyboard hints and the full-search hand-off.
+ *
+ * @module shared/components/quick-search/quick-search-footer
+ * @remarks
+ * Hints hide below `sm` (touch). The script rewrites `data-qs-all` with the
+ * current query and total ("See all 24 results").
+ */
+import { IconArrowRight } from '@tabler/icons-react'
+
+const kbd =
+  'font-label text-on-surface-muted border-border-strong bg-surface-overlay rounded-editorial border border-b-2 px-1.5 py-px text-[11px]'
+const hint = 'text-on-surface-muted flex items-center gap-1.5 text-xs'
+---
+
+<div
+  class="border-border bg-surface flex items-center gap-4 border-t px-4 py-3 sm:rounded-b-editorial"
+>
+  <p class="hidden items-center gap-4 sm:flex">
+    <span class={hint}><kbd class={kbd}>↑</kbd><kbd class={kbd}>↓</kbd>navigate</span>
+    <span class={hint}><kbd class={kbd}>↵</kbd>open</span>
+    <span class={hint}><kbd class={kbd}>⇧</kbd><kbd class={kbd}>↵</kbd>all results</span>
+  </p>
+  <a data-qs-all href="/search/anime" class="button-primary ml-auto px-3.5! py-2!">
+    <span data-qs-all-label>Advanced search</span>
+    <IconArrowRight aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+  </a>
+</div>

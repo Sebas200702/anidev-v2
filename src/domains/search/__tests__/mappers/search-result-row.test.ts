@@ -1,44 +1,54 @@
 /**
- * Unit tests for the non-anime search result rows.
+ * Unit tests for the non-anime result rows of the search page.
  *
  * @module domains/search/__tests__/mappers/search-result-row
  */
 import { describe, expect, it } from 'vitest'
-import { mapSearchResultRows } from '@search/mappers/search-result-row'
+import {
+  mapAnimeListRows,
+  mapSearchResultRows,
+} from '@search/mappers/search-result-row'
 import type { CatalogSearchResult } from '@search/services/catalog-search'
 
+const rows = (result: unknown) =>
+  mapSearchResultRows(result as CatalogSearchResult)
+
 describe('mapSearchResultRows', () => {
-  it('maps manga with type, year and score', () => {
-    const result = {
+  it('keeps the quick-search facts of a manga, without a self link', () => {
+    const [row] = rows({
       type: 'manga',
       total: 1,
       list: [
         {
           malId: 2,
           title: 'Berserk',
+          titleEnglish: null,
           type: 'Manga',
           year: 1989,
           status: 'Publishing',
           score: 9.47,
-          chapters: null,
+          chapters: 380,
+          volumes: 42,
+          serialization: null,
           imageUrl: '/media/a.jpg',
           smallImageUrl: '/media/a-s.jpg',
           altImageText: 'Berserk cover',
         },
       ],
-    } as CatalogSearchResult
-    expect(mapSearchResultRows(result)).toEqual([
-      {
-        key: 'manga-2',
-        title: 'Berserk',
-        meta: 'Manga · 1989 · ★ 9.47',
-        imageUrl: '/media/a-s.jpg',
-      },
-    ])
+    })
+    expect(row).toMatchObject({
+      key: 'manga-2',
+      title: 'Berserk',
+      status: 'Publishing',
+      score: '9.47',
+      thumb: 'book',
+      imageUrl: '/media/a-s.jpg',
+    })
+    expect(row.href).toBeUndefined()
   })
 
-  it('maps music with the type code and artists', () => {
-    const result = {
+  it('maps music with its badge, artists, playback and anime link', () => {
+    const [row] = rows({
       type: 'music',
       total: 1,
       list: [
@@ -47,49 +57,102 @@ describe('mapSearchResultRows', () => {
           title: 'Tank!',
           type: 'opening',
           typeCode: 'OP',
-          artists: [
-            { name: 'Seatbelts', malId: 1 },
-            { name: 'Yoko Kanno', malId: 2 },
-          ],
+          artists: [{ name: 'Seatbelts', malId: 1 }],
+          coverUrl: '/c.jpg',
+          audioUrl: '/a.mp3',
+          streams: [{ provider: 'spotify', url: 'https://s/x' }],
+          anime: { malId: 1, title: 'Cowboy Bebop' },
         },
       ],
-    } as CatalogSearchResult
-    expect(mapSearchResultRows(result)).toEqual([
-      {
-        key: 'music-7',
-        title: 'Tank!',
-        meta: 'OP · Seatbelts, Yoko Kanno',
-      },
-    ])
+    })
+    expect(row).toMatchObject({
+      key: 'music-7',
+      badge: 'OP',
+      subtitle: 'Seatbelts',
+      meta: 'Cowboy Bebop',
+      audioUrl: '/a.mp3',
+      href: '/anime/1',
+    })
   })
 
-  it('maps characters with kanji name and favorites', () => {
-    const result = {
-      type: 'characters',
+  it('links studios to their anime and magazines to their manga', () => {
+    const [studio] = rows({
+      type: 'studios',
       total: 1,
       list: [
         {
-          malId: 9,
-          name: 'Spike Spiegel',
-          nameKanji: 'スパイク',
-          imageUrl: '/media/c.jpg',
-          favorites: 1200,
+          malId: 11,
+          name: 'Madhouse',
+          works: 400,
+          established: null,
+          role: 'studio',
         },
       ],
-    } as CatalogSearchResult
-    expect(mapSearchResultRows(result)).toEqual([
-      {
-        key: 'characters-9',
-        title: 'Spike Spiegel',
-        meta: 'スパイク · 1200 favorites',
-        imageUrl: '/media/c.jpg',
-      },
-    ])
+    })
+    expect(studio.href).toBe('/search/anime/producer-11')
+    const [magazine] = rows({
+      type: 'magazines',
+      total: 1,
+      list: [
+        {
+          malId: 83,
+          name: 'Shounen Jump (Weekly)',
+          works: 900,
+          publisher: null,
+          topManga: null,
+        },
+      ],
+    })
+    expect(magazine.href).toBe('/search/manga/magazine-83')
+  })
+
+  it('drops links back into the same catalog and marks people round', () => {
+    const [staff] = rows({
+      type: 'staff',
+      total: 1,
+      list: [
+        {
+          malId: 5,
+          name: 'Tanezaki, Atsumi',
+          imageUrl: '/p.jpg',
+          favorites: 10,
+          voiceRoles: 185,
+          credits: 3,
+          birthday: null,
+          kind: 'voice-actor',
+        },
+      ],
+    })
+    expect(staff).toMatchObject({ tag: 'VOICE ACTOR', isRound: true })
+    expect(staff.href).toBeUndefined()
   })
 
   it('returns no rows for the anime catalog (it renders cards)', () => {
-    expect(mapSearchResultRows({ type: 'anime', total: 0, list: [] })).toEqual(
-      []
-    )
+    expect(rows({ type: 'anime', total: 0, list: [] })).toEqual([])
+  })
+})
+
+describe('mapAnimeListRows', () => {
+  it('turns anime cards into poster rows linking to the anime', () => {
+    const [row] = mapAnimeListRows([
+      {
+        malId: 52991,
+        title: 'Sousou no Frieren',
+        type: 'TV',
+        year: 2023,
+        status: 'Finished Airing',
+        score: 9.24,
+        imageUrl: '/i.jpg',
+        smallImageUrl: '/s.jpg',
+        altImageText: 'Frieren',
+      },
+    ] as never)
+    expect(row).toMatchObject({
+      key: 'anime-52991',
+      title: 'Sousou no Frieren',
+      href: '/anime/52991',
+      thumb: 'poster',
+      score: '9.24',
+    })
   })
 })

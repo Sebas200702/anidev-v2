@@ -1,18 +1,28 @@
 /**
- * Maps manga, music and character cards to uniform result rows.
+ * Maps the non-anime catalog cards to result rows.
  *
  * @module domains/search/mappers/search-result-row/mapper
+ * @remarks
+ * Reuses the quick-search row mappers, so the page and the modal show the
+ * same facts. Their fallback links search the item's name in its own
+ * catalog — useful from the modal, a loop on the results page — so those
+ * are dropped; magazines link to the manga they serialize instead.
  */
+import type { AnimeCard } from '@anime/types'
 import type { CatalogSearchResult } from '@search/services/catalog-search'
+import { toQuickRows } from '@shared/components/quick-search/rows'
+import type { QuickSearchRow } from '@shared/components/quick-search/types'
 import type { SearchResultRow } from './types'
 
-const joinMeta = (parts: (string | number | null | undefined | false)[]) =>
-  parts
-    .filter(
-      (part) =>
-        part !== null && part !== undefined && part !== false && part !== ''
-    )
-    .join(' · ')
+const resultHref = (row: QuickSearchRow): string | undefined => {
+  if (row.type === 'magazines') {
+    return `/search/manga/magazine-${row.id.slice('magazines-'.length)}`
+  }
+  const url = new URL(row.href, 'http://local')
+  const isSelfSearch =
+    url.pathname === '/search' && url.searchParams.get('type') === row.type
+  return isSelfSearch ? undefined : row.href
+}
 
 /**
  * Rows for a catalog result; anime returns `[]` because it renders as
@@ -21,38 +31,21 @@ const joinMeta = (parts: (string | number | null | undefined | false)[]) =>
 export const mapSearchResultRows = (
   result: CatalogSearchResult
 ): SearchResultRow[] => {
-  switch (result.type) {
-    case 'manga':
-      return result.list.map((card) => ({
-        key: `manga-${card.malId}`,
-        title: card.title,
-        meta: joinMeta([
-          card.type,
-          card.year || null,
-          card.score != null && `★ ${card.score}`,
-        ]),
-        imageUrl: card.smallImageUrl,
-      }))
-    case 'music':
-      return result.list.map((card) => ({
-        key: `music-${card.id}`,
-        title: card.title,
-        meta: joinMeta([
-          card.typeCode,
-          card.artists.map((artist) => artist.name).join(', '),
-        ]),
-      }))
-    case 'characters':
-      return result.list.map((card) => ({
-        key: `characters-${card.malId}`,
-        title: card.name,
-        meta: joinMeta([
-          card.nameKanji,
-          card.favorites != null && `${card.favorites} favorites`,
-        ]),
-        imageUrl: card.imageUrl,
-      }))
-    default:
-      return []
-  }
+  if (result.type === 'anime') return []
+  return toQuickRows(result.type, result.list).map((row) => ({
+    ...row,
+    key: row.id,
+    href: resultHref(row),
+    isRound: row.thumb === 'round',
+  }))
 }
+
+/** Anime cards as rows, for the list view of the anime grid. */
+export const mapAnimeListRows = (
+  anime: readonly AnimeCard[]
+): SearchResultRow[] =>
+  toQuickRows('anime', anime).map((row) => ({
+    ...row,
+    key: row.id,
+    isRound: false,
+  }))

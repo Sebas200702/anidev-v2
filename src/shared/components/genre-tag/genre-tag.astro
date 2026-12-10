@@ -1,0 +1,41 @@
+---
+/**
+ * GenreTag — linked tile with a glyph for a genre or theme.
+ *
+ * @module shared/components/genre-tag
+ * @remarks
+ * Shared by the anime detail aside and the quick-search empty state. Wrap
+ * tags in a grid or flex `<ul>`; the tile fills its cell and truncates long
+ * names to two lines.
+ *
+ * @example
+ * ```astro
+ * <GenreTag name="Action" />
+ * ```
+ */
+import { IconArrowUpRight } from '@tabler/icons-react'
+import { getGenreHref, getGenreIcon } from './helpers'
+import type { GenreTagProps } from './types'
+
+const { name, href } = Astro.props as GenreTagProps
+const Icon = getGenreIcon(name)
+---
+
+<a
+  href={href ?? getGenreHref(name)}
+  class="group/genre border-border bg-surface rounded-editorial hover:border-focus hover:shadow-hard-sm focus-visible:outline-focus flex min-h-11 items-center gap-2.5 border p-1.5 pr-2 text-left transition-[border-color,box-shadow,translate] duration-200 hover:-translate-x-px hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:hover:translate-0"
+>
+  <span
+    aria-hidden="true"
+    class="bg-brand-950 border-brand-900 text-editorial-ink group-hover/genre:bg-editorial-accent group-hover/genre:text-on-brand rounded-editorial grid size-8 shrink-0 place-items-center border transition-colors duration-200"
+  >
+    <Icon className="size-4" strokeWidth={1.75} />
+  </span>
+  <span class="font-label text-on-surface line-clamp-2 min-w-0 flex-1 text-[11px] leading-tight tracking-[0.1em] uppercase">
+    {name}
+  </span>
+  <IconArrowUpRight
+    aria-hidden="true"
+    className="text-focus size-3.5 shrink-0 opacity-0 transition-opacity duration-200 group-hover/genre:opacity-100 group-focus-visible/genre:opacity-100"
+  />
+</a>

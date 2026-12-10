@@ -1,0 +1,47 @@
+---
+/**
+ * FilterOption — one choice of a filter list, drawn as a chip.
+ *
+ * @module domains/search/components/search-filters/filter-option
+ * @remarks
+ * A native checkbox/radio (visually hidden, `peer`) under a chip that turns
+ * blue with a check while selected, so keyboard, focus and form submission
+ * stay the browser's.
+ */
+import { formatTabCount } from '@search/components/search-tabs/helpers'
+import { IconCheck } from '@tabler/icons-react'
+import type { FilterOption as Option } from './types'
+
+interface Props {
+  name: string
+  option: Option
+  formId: string
+  isRadio: boolean
+}
+
+const { name, option, formId, isRadio } = Astro.props as Props
+---
+
+<label class="relative inline-flex cursor-pointer">
+  <input
+    type={isRadio ? 'radio' : 'checkbox'}
+    name={name}
+    value={option.value}
+    checked={option.checked}
+    form={formId}
+    class="peer sr-only"
+  />
+  <span
+    class="border-border-strong bg-surface text-neutral-200 hover:border-neutral-500 peer-checked:border-brand-700 peer-checked:bg-brand-950 peer-checked:text-brand-300 peer-focus-visible:outline-focus inline-flex h-7.5 items-center gap-1.5 rounded-[2px] border px-2.5 text-xs whitespace-nowrap transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 [&>svg]:hidden peer-checked:[&>svg]:block"
+  >
+    <IconCheck aria-hidden="true" className="size-3" strokeWidth={2.5} />
+    {option.label}
+    {
+      option.count !== undefined && (
+        <small class="font-label text-[10px] text-neutral-500">
+          {formatTabCount(option.count)}
+        </small>
+      )
+    }
+  </span>
+</label>

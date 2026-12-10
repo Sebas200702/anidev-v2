@@ -1,112 +1,94 @@
 /**
- * Maps the pre-composed query-string contract onto a {@link SearchUrlState}.
+ * Query-string → search state, for the GET filter form and old links.
  *
  * @module domains/search/utils/search-url/legacy
+ * @remarks
+ * The search bar and filter panel submit a plain `GET /search?…` form (so
+ * they work without JavaScript), and older links used `?query=&genre=`. Both
+ * are read here and the route 301s to the canonical path. Each parameter is
+ * turned into a candidate URL segment and validated by the real parser, so
+ * this module adds no rules of its own: a value the path would reject is
+ * dropped on its own, and the rest of the search survives.
  */
-import {
-  animeSortFields,
-  isProducerIdsInRange,
-  MAX_UPCOMING_YEARS,
-  PRODUCER_IDS_PATTERN,
-} from '@anime/constants'
-import {
-  CATALOG_SEARCH_TYPES,
-  SEARCH_MAX_FACET_VALUES,
-  SEARCH_MAX_PAGE,
-  SEARCH_QUERY_MAX_LENGTH,
-  SEARCH_SEASONS,
-} from '@search/constants'
-import { normalizeFacet, slugify } from './slug'
-import type { SearchType, SearchUrlState } from './types'
+import { SEARCH_PAGE_TYPES, SEARCH_URL_KEYS } from '@search/constants'
+import { parseSearchPath } from './parse'
+import { slugify } from './slug'
+import type { SearchType, SearchUrlKey, SearchUrlState } from './types'
+import { isOneOf } from './values'
 
-const isOneOf = <T extends string>(
-  list: readonly T[],
-  value: string | null | undefined
-): value is T => !!value && (list as readonly string[]).includes(value)
-
-const numberIn = (value: string | null, min: number, max: number) => {
-  if (value === null || value.trim() === '') return undefined
-  const number = Number(value)
-  return Number.isFinite(number) && number >= min && number <= max
-    ? number
-    : undefined
+/** Old parameter names and the key they became. */
+const ALIASES: Readonly<Record<string, SearchUrlKey>> = {
+  query: 'q',
+  scoreMin: 'score',
 }
 
-const producersFrom = (value: string | null): number[] | undefined => {
-  if (!value || !PRODUCER_IDS_PATTERN.test(value)) return undefined
-  if (!isProducerIdsInRange(value)) return undefined
-  const ids = [...new Set(value.split(',').map(Number))]
-  return ids.length <= SEARCH_MAX_FACET_VALUES
-    ? ids.sort((a, b) => a - b)
-    : undefined
+/** Keys that take several values, joined with `+` in a segment. */
+const LIST_KEYS: readonly SearchUrlKey[] = [
+  'genre',
+  'status',
+  'format',
+  'demo',
+  'role',
+  'kind',
+  'lang',
+  'listen',
+  'producer',
+  'magazine',
+]
+
+const collect = (params: URLSearchParams, catalogType: boolean) => {
+  const values = new Map<SearchUrlKey, string[]>()
+  const add = (key: SearchUrlKey, raw: string) => {
+    const parts = raw
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean)
+    if (parts.length) values.set(key, [...(values.get(key) ?? []), ...parts])
+  }
+  for (const [rawKey, raw] of params) {
+    // `?type=TV` predates catalogs: a non-catalog type is an anime format.
+    if (rawKey === 'type') {
+      if (!catalogType) add('format', raw)
+      continue
+    }
+    const key = ALIASES[rawKey] ?? rawKey
+    // The score slider submits 0 when left at its start: no minimum.
+    if (key === 'score' && Number(raw) === 0) continue
+    if (isOneOf(SEARCH_URL_KEYS, key)) add(key, raw)
+  }
+  return values
 }
 
-const facetFrom = (params: URLSearchParams, key: string, skip?: string) =>
-  normalizeFacet(
-    params
-      .getAll(key)
-      .flatMap((value) => value.split(','))
-      .filter((value) => value !== skip)
-  ).slice(0, SEARCH_MAX_FACET_VALUES)
+const toSegment = (key: SearchUrlKey, list: readonly string[]) => {
+  if (key === 'q') return `q-${slugify(list.join(' '))}`
+  return LIST_KEYS.includes(key)
+    ? `${key}-${list.join('+')}`
+    : `${key}-${list[0]}`
+}
 
 /**
- * Reads `?query=&genre=&status=…` (old links, the header form) and
- * `?q=&type=` into a valid state. Invalid values are dropped, never thrown.
+ * Reads a search state from query parameters, dropping invalid values.
  *
- * @remarks
- * `type` is ambiguous: a catalog name picks the catalog, anything else is the
- * old anime *format* filter (`?type=TV`). `format` is the unambiguous spelling
- * the search form uses.
+ * @param params - `?type=&q=&genre=…` (repeated or comma-separated values)
+ * @returns A valid state; the anime catalog when `type` is not a page type
  */
 export const legacyQueryToSearchState = (
   params: URLSearchParams
 ): SearchUrlState => {
-  const rawType = params.get('type')?.toLowerCase() ?? null
-  const type: SearchType = isOneOf(CATALOG_SEARCH_TYPES, rawType)
-    ? rawType
-    : 'anime'
-  const rawQuery = (params.get('q') ?? params.get('query') ?? '').trim()
-  const slug = slugify(rawQuery)
-  const q =
-    slug && slug.length <= SEARCH_QUERY_MAX_LENGTH
-      ? slug.replaceAll('-', ' ')
-      : undefined
-  const page = numberIn(params.get('page'), 1, SEARCH_MAX_PAGE)
+  const rawType = params.get('type')?.toLowerCase() ?? ''
+  const isPageType = isOneOf(SEARCH_PAGE_TYPES, rawType)
+  const type: SearchType = isPageType ? rawType : 'anime'
 
-  const state: SearchUrlState = {
-    type,
-    q,
-    genre: [],
-    status: [],
-    format: [],
-    page: page ? Math.trunc(page) : 1,
-  }
-  if (type !== 'anime') return state
-
-  const sort = params.get('sort')
-  const season = params.get('season')?.toLowerCase()
-  const year = numberIn(
-    params.get('year'),
-    1900,
-    new Date().getFullYear() + MAX_UPCOMING_YEARS
+  const segments = [...collect(params, isPageType)].map(([key, list]) =>
+    toSegment(key, list)
   )
-  return {
-    ...state,
-    genre: facetFrom(params, 'genre'),
-    status: facetFrom(params, 'status'),
-    format: normalizeFacet([
-      ...facetFrom(params, 'format'),
-      ...(isOneOf(CATALOG_SEARCH_TYPES, rawType)
-        ? []
-        : facetFrom(params, 'type')),
-    ]).slice(0, SEARCH_MAX_FACET_VALUES),
-    producer: producersFrom(params.get('producer')),
-    year: year === undefined ? undefined : Math.trunc(year),
-    season: isOneOf(SEARCH_SEASONS, season) ? season : undefined,
-    scoreMin: numberIn(params.get('scoreMin'), 0, 10),
-    sort:
-      isOneOf(animeSortFields, sort) && (sort !== 'relevance' || q)
-        ? sort
-        : undefined,
-  }
+  const query = segments.filter(
+    (segment) => segment.startsWith('q-') && parseSearchPath([type, segment]).ok
+  )
+  const valid = segments.filter(
+    (segment) => parseSearchPath([type, ...new Set([...query, segment])]).ok
+  )
+  const result = parseSearchPath([type, ...new Set([...query, ...valid])])
+  if (result.ok) return result.state
+  return { type, genre: [], status: [], format: [], page: 1 }
 }

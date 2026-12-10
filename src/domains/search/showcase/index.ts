@@ -1,6 +1,17 @@
 /**
- * Public exports of the search showcase.
+ * Public exports of the search domain's showcase entries.
  *
  * @module domains/search/showcase
  */
-export { searchShowcaseEntries } from './entries'
+import { searchCardShowcaseEntries } from './entries-cards'
+import { searchShowcaseEntries as searchViewEntries } from './entries'
+import { searchPageShowcaseEntries } from './entries-page'
+import { searchRowShowcaseEntries } from './entries-rows'
+
+/** Every search entry: page views first, then the result cards. */
+export const searchShowcaseEntries = [
+  ...searchViewEntries,
+  ...searchPageShowcaseEntries,
+  ...searchCardShowcaseEntries,
+  ...searchRowShowcaseEntries,
+]

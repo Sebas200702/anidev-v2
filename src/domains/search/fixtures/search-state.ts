@@ -36,7 +36,6 @@ export const searchGenresFixture: readonly string[] = [
 export const searchChipLabelsFixture = {
   genre: ['Action'],
   status: ['Finished Airing'],
-  format: [],
 }
 
 /** Anime hits for the results grid. */
@@ -47,6 +46,22 @@ export const searchAnimeFixture = [1, 2, 3, 4].map((id) => ({
 
 /** Non-anime hits for the results list. */
 export const searchRowsFixture: SearchResultRow[] = [
-  { key: 'manga-1', title: 'Berserk', meta: 'Manga · 1989 · ★ 9.47' },
-  { key: 'manga-2', title: 'Vagabond', meta: 'Manga · 1998 · ★ 9.24' },
+  {
+    key: 'studios-11',
+    id: 'studios-11',
+    type: 'studios',
+    title: 'Madhouse',
+    meta: '384 TITLES',
+    tag: 'STUDIO',
+    thumb: 'square',
+  },
+  {
+    key: 'studios-14',
+    id: 'studios-14',
+    type: 'studios',
+    title: 'Sunrise',
+    meta: '597 TITLES',
+    tag: 'STUDIO',
+    thumb: 'square',
+  },
 ]

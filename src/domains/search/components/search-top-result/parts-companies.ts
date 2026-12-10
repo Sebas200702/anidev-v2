@@ -1,0 +1,46 @@
+/**
+ * Top result parts of studios and magazines.
+ *
+ * @module domains/search/components/search-top-result/parts-companies
+ */
+import { type PartsOf, works, rowRecordId } from './parts-helpers'
+
+/** Top result parts of studios, magazines. */
+export const PARTS_COMPANIES: Pick<PartsOf, 'studios' | 'magazines'> = {
+  studios: (row, preview) => ({
+    backdropUrl: preview?.notableWorks[0]?.imageUrl,
+    metric: preview?.established?.match(/\d{4}/)
+      ? {
+          value: preview.established.match(/\d{4}/)?.[0] ?? '',
+          label: 'Established',
+        }
+      : undefined,
+    context: preview?.notableWorks.length
+      ? { label: 'Notable works', items: works(preview.notableWorks, '/anime') }
+      : undefined,
+    actions: preview
+      ? [{ label: `All ${preview.studioWorks} titles`, href: row.href }]
+      : [],
+  }),
+  magazines: (row, preview) => ({
+    backdropUrl: preview?.topManga[0]?.imageUrl,
+    metric: preview?.firstYear
+      ? { value: String(preview.firstYear), label: 'Since' }
+      : undefined,
+    context: preview?.topManga.length
+      ? {
+          label: 'Top serialized',
+          items: preview.topManga.map(({ title, imageUrl }) => ({
+            title,
+            imageUrl,
+          })),
+        }
+      : undefined,
+    actions: [
+      {
+        label: preview ? `Browse ${preview.works} manga` : 'Browse manga',
+        href: `/search/manga/magazine-${rowRecordId(row)}`,
+      },
+    ],
+  }),
+}

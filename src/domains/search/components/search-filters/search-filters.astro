@@ -1,164 +1,120 @@
 ---
 /**
- * SearchFilters — facet sidebar of the anime search.
+ * SearchFilters — the filter panel of one search catalog.
  *
  * @module domains/search/components/search-filters
  * @remarks
- * Plain form controls joined to the search form through `form="…"`: no
- * JavaScript, "Apply filters" submits and the route redirects to the
- * canonical composed URL. Checked state comes from the URL state, matching
- * option names to slugs, so the sidebar always mirrors the address bar.
- * Long genre lists fold into a `<details>` that opens when a folded genre is
- * already applied.
+ * Pure view: {@link buildFilterGroups} decides the groups each catalog
+ * shows; this draws them. Plain controls joined to the search form through
+ * `form="…"`, so filtering works with JavaScript disabled — the GET form
+ * lands on `/search?…` and the route 301s to the canonical path. Id facets
+ * without a control (studio, magazine) ride along as hidden fields.
+ *
+ * Below `md` the panel is a bottom-sheet {@link Modal} opened by the
+ * "Filters" button (backdrop, Escape and the X close it); from `md` the
+ * same dialog is shown closed, as a sticky sidebar.
  */
-import { ANIME_STATUSES } from '@anime/constants'
-import { SEARCH_ANIME_FORMATS, SEARCH_SEASONS } from '@search/constants'
+import type { ResolvedFacets } from '@search/services/search-facets'
+import { buildSearchPath, type SearchUrlState } from '@search/utils/search-url'
+import { SEARCH_TYPE_LABELS } from '@search/constants'
 import {
-  buildSearchPath,
-  slugify,
-  type SearchUrlState,
-} from '@search/utils/search-url'
+  IconAdjustmentsHorizontal,
+  IconChevronUp,
+  IconX,
+} from '@tabler/icons-react'
+import { Modal } from '@components/modal'
+import FilterGroup from './filter-group.astro'
+import { buildFilterGroups } from './groups'
+import type { FilterVocabulary } from './types'
 
 interface Props {
   state: SearchUrlState
-  /** Every genre name, sorted. */
-  genres: readonly string[]
+  vocabulary: FilterVocabulary
   /** `id` of the {@link SearchBar} form these controls belong to. */
   formId: string
+  /** Names of the applied facets (studio and magazine labels). */
+  labels?: ResolvedFacets
+  /** Active filters, shown on the toggle and the panel heading. */
+  activeCount?: number
 }
 
-const { state, genres, formId } = Astro.props as Props
-
-const VISIBLE_GENRES = 8
+const {
+  state,
+  vocabulary,
+  formId,
+  labels = {},
+  activeCount = 0,
+} = Astro.props as Props
+const groups = buildFilterGroups(state, vocabulary, labels)
 const clearHref = buildSearchPath({
-  type: 'anime',
+  type: state.type,
   q: state.q,
   genre: [],
   status: [],
   format: [],
   page: 1,
 })
-
-const group = (
-  name: string,
-  options: readonly string[],
-  selected: readonly string[]
-) =>
-  options.map((label) => ({
-    name,
-    label,
-    checked: selected.includes(slugify(label)),
-  }))
-
-const genreOptions = group('genre', genres, state.genre)
-const shownGenres = genreOptions.slice(0, VISIBLE_GENRES)
-const foldedGenres = genreOptions.slice(VISIBLE_GENRES)
-const groups = [
-  { legend: 'Status', options: group('status', ANIME_STATUSES, state.status) },
-  {
-    legend: 'Format',
-    options: group('format', SEARCH_ANIME_FORMATS, state.format),
-  },
-]
-
-const legendClass =
-  'font-label text-on-surface-subtle mb-2 text-[11px] tracking-[0.14em] uppercase'
-const fieldClass =
-  'border-border-strong bg-surface-raised text-on-surface font-heading focus-visible:outline-focus w-full rounded-editorial border px-3 py-2.5 text-sm focus-visible:outline-2'
+// The sort lives in the results toolbar; applying filters keeps it.
+const hidden = [
+  ['sort', state.sort],
+  ['producer', state.producer?.join(',')],
+  ['magazine', state.magazine?.join(',')],
+] as const
 ---
 
-<aside aria-label="Filters" class="flex w-full flex-col gap-6 text-sm md:w-60">
-  <div class="flex items-center justify-between">
-    <h2 class="font-heading text-sm font-bold">Filters</h2>
-    <a href={clearHref} class="font-heading text-editorial-ink text-xs underline-offset-4 hover:underline">
-      Clear all
-    </a>
-  </div>
-
-  {
-    state.producer?.length && (
-      <input type="hidden" name="producer" value={state.producer.join(',')} form={formId} />
-    )
-  }
-
-  <fieldset class="flex flex-col gap-2">
-    <legend class={legendClass}>Sort by</legend>
-    <select name="sort" form={formId} aria-label="Sort by" class={fieldClass}>
-      {state.q && <option value="relevance" selected={state.sort === 'relevance' || !state.sort}>Relevance</option>}
-      {
-        ['score', 'year', 'title'].map((value) => (
-          <option value={value} selected={state.sort === value}>
-            {value[0].toUpperCase() + value.slice(1)}
-          </option>
-        ))
-      }
-    </select>
-  </fieldset>
-
-  <fieldset class="flex flex-col gap-2">
-    <legend class={legendClass}>Genre</legend>
-    {
-      shownGenres.map((option) => (
-        <label class="flex items-center gap-2.5">
-          <input type="checkbox" name="genre" value={option.label} checked={option.checked} form={formId} class="accent-brand-500 size-4" />
-          {option.label}
-        </label>
-      ))
-    }
-    {
-      foldedGenres.length > 0 && (
-        <details open={foldedGenres.some((option) => option.checked)} class="flex flex-col gap-2">
-          <summary class="font-heading text-editorial-ink cursor-pointer text-xs">
-            All {genres.length} genres
-          </summary>
-          <div class="mt-2 flex flex-col gap-2">
-            {foldedGenres.map((option) => (
-              <label class="flex items-center gap-2.5">
-                <input type="checkbox" name="genre" value={option.label} checked={option.checked} form={formId} class="accent-brand-500 size-4" />
-                {option.label}
-              </label>
-            ))}
-          </div>
-        </details>
-      )
-    }
-  </fieldset>
-
-  {
-    groups.map(({ legend, options }) => (
-      <fieldset class="flex flex-col gap-2">
-        <legend class={legendClass}>{legend}</legend>
-        {options.map((option) => (
-          <label class="flex items-center gap-2.5">
-            <input type="checkbox" name={option.name} value={option.label} checked={option.checked} form={formId} class="accent-brand-500 size-4" />
-            {option.label}
-          </label>
-        ))}
-      </fieldset>
-    ))
-  }
-
-  <fieldset class="flex flex-col gap-2">
-    <legend class={legendClass}>Min score</legend>
-    <input type="number" name="scoreMin" min="0" max="10" step="0.5" value={state.scoreMin} form={formId} aria-label="Minimum score" class={fieldClass} />
-  </fieldset>
-
-  <fieldset class="flex flex-col gap-2">
-    <legend class={legendClass}>Year / season</legend>
-    <div class="flex gap-2">
-      <input type="number" name="year" min="1900" value={state.year} form={formId} aria-label="Year" placeholder="Year" class={fieldClass} />
-      <select name="season" form={formId} aria-label="Season" class={fieldClass}>
-        <option value="">Any</option>
-        {
-          SEARCH_SEASONS.map((season) => (
-            <option value={season} selected={state.season === season}>
-              {season[0].toUpperCase() + season.slice(1)}
-            </option>
-          ))
-        }
-      </select>
+{
+  groups.length > 0 && (
+    <div class="md:sticky md:top-36 md:w-70 md:shrink-0 md:self-start">
+      <button
+        type="button"
+        data-modal-open="search-filters"
+        aria-haspopup="dialog"
+        class="border-border-strong font-heading focus-visible:outline-focus rounded-editorial flex w-full cursor-pointer items-center gap-2.5 border px-4 py-3 text-sm font-semibold focus-visible:outline-2 md:hidden"
+      >
+        <IconAdjustmentsHorizontal aria-hidden="true" className="text-brand-300 size-4" />
+        <span class="flex-1 text-left">Filters</span>
+        {activeCount > 0 && <span class="font-label bg-brand-900 text-brand-300 rounded-sm px-1.5 py-0.5 text-[10px]">{activeCount}</span>}
+        <IconChevronUp aria-hidden="true" className="size-4" />
+      </button>
+      <Modal
+        id="search-filters"
+        label="Filters"
+        placement="bottom"
+        class="md:static md:m-0 md:block md:max-h-none md:w-auto md:translate-y-0 md:overflow-visible md:transition-none"
+      >
+      <aside
+        aria-label="Filters"
+        class="bg-surface-raised border-border flex max-h-[85dvh] flex-col overflow-y-auto rounded-t-lg border-t text-sm shadow-2xl md:max-h-[calc(100dvh-10rem)] md:rounded-[2px] md:border md:shadow-none"
+      >
+        <span aria-hidden="true" class="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-neutral-700 md:hidden" />
+        <div class="border-border flex items-center gap-2.5 border-b px-4 py-3.5">
+          <IconAdjustmentsHorizontal aria-hidden="true" className="text-brand-300 size-5.5" />
+          <h2 class="font-display flex-1 text-base tracking-[0.12em] text-neutral-50 uppercase">Filters<span class="md:hidden"> · {SEARCH_TYPE_LABELS[state.type]}</span></h2>
+          {activeCount > 0 && (
+            <>
+              <span class="font-label bg-brand-900 text-brand-300 rounded-[2px] px-1.5 py-px text-[10px]">{activeCount}</span>
+              <a href={clearHref} class="font-label hover:text-brand-200 text-[11px] tracking-[0.16em] text-neutral-300 uppercase">Reset</a>
+            </>
+          )}
+          <button type="button" data-modal-close aria-label="Close filters" class="cursor-pointer text-neutral-300 hover:text-neutral-50 md:hidden"><IconX aria-hidden="true" className="size-4.5" /></button>
+        </div>
+        {hidden.map(([name, ids]) =>
+          ids ? <input type="hidden" name={name} value={ids} form={formId} /> : null
+        )}
+        {groups.map((group) => <FilterGroup group={group} formId={formId} />)}
+        <div class="bg-surface-raised sticky bottom-0 mt-auto border-t border-neutral-900/70 p-4">
+          <button type="submit" form={formId} class="button-primary w-full"><span class="md:hidden">Show results</span><span class="max-md:hidden">Apply filters</span></button>
+        </div>
+      </aside>
+      </Modal>
     </div>
-  </fieldset>
+  )
+}
 
-  <button type="submit" form={formId} class="button-primary w-full">Apply filters</button>
-</aside>
+<script>
+  import { initFilterCollapse } from './collapse'
+  import { initFilterSheet } from './sheet'
+
+  initFilterCollapse()
+  initFilterSheet()
+</script>

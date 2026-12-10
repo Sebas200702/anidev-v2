@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const listGenreNames = vi.fn()
 
+vi.mock('@utils/logger-util', () => ({ logger: { warn: vi.fn() } }))
 vi.mock('@search/repositories/search-facets', () => ({
   searchFacetsRepository: { listGenreNames },
 }))

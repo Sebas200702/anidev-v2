@@ -4,30 +4,89 @@
  *
  * @module domains/search/components/search-results
  * @remarks
- * Anime render as the shared `AnimeCard` grid; the other catalogs have no
- * detail pages yet, so their hits render as plain, non-link rows.
+ * Each catalog gets the card the approved mockup gives it: `AnimeCard`
+ * posters, round character portraits, book covers for manga, song cards
+ * with store links and a preview for music, round portraits for artists
+ * and staff, and a list for studios and magazines. Layout comes from
+ * {@link splitResults}.
  */
 import AnimeCard from '@anime/components/anime-card/anime-card.astro'
-import Picture from '@components/picture/picture.astro'
 import type { AnimeCard as AnimeCardData } from '@anime/types'
-import type { SearchResultRow } from '@search/mappers/search-result-row'
+import { SearchBookCard } from '@search/components/search-book-card'
+import { SearchCharacterCard } from '@search/components/search-character-card'
+import { SearchListRow } from '@search/components/search-list-row'
+import { SearchPersonCard } from '@search/components/search-person-card'
+import { SearchSongCard } from '@search/components/search-song-card'
+import {
+  mapAnimeListRows,
+  mapSearchResultRows,
+  type SearchResultRow,
+} from '@search/mappers/search-result-row'
+import type { CharacterSearchCard } from '@search/services/catalog-search'
+import type { SearchRowLayout } from './split'
 
 interface Props {
   /** Accessible name of the list. */
   heading: string
   anime?: AnimeCardData[]
+  /** Character results, shown as a round-portrait grid. */
+  characters?: CharacterSearchCard[]
   rows?: SearchResultRow[]
+  /** How `rows` are drawn. */
+  layout?: SearchRowLayout
+  /**
+   * Also render the poster grids as a list, shown instead of the grid while
+   * the toolbar's `#search-view-list` radio is checked (`:has()` on the
+   * `results` group).
+   */
+  canList?: boolean
 }
 
-const { heading, anime = [], rows = [] } = Astro.props as Props
+const {
+  heading,
+  anime = [],
+  characters = [],
+  rows = [],
+  layout = 'list',
+  canList = false,
+} = Astro.props as Props
+// Posters, books and portraits are big on a phone: they get compact rows.
+const listRows = !canList
+  ? []
+  : anime.length
+    ? mapAnimeListRows(anime)
+    : characters.length
+      ? mapSearchResultRows({ type: 'characters', list: characters, total: characters.length })
+      : layout === 'books' || layout === 'people'
+        ? rows
+        : []
+// Phones get the list (the mockup's compact rows); from md the toolbar's
+// list radio swaps it in.
+const gridToggle = listRows.length
+  ? 'max-md:hidden group-has-[#search-view-list:checked]/results:hidden'
+  : ''
+const posterGrid =
+  'grid grid-cols-2 gap-x-4.5 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6'
+const portraitGrid =
+  'grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-8'
+const ROW_GRIDS: Record<SearchRowLayout, string> = {
+  books: posterGrid,
+  songs: 'grid gap-2.5 xl:grid-cols-2',
+  people: portraitGrid,
+  list: 'divide-border flex flex-col divide-y',
+}
+const ROW_CARDS = {
+  books: SearchBookCard,
+  songs: SearchSongCard,
+  people: SearchPersonCard,
+  list: SearchListRow,
+}
+const RowCard = ROW_CARDS[layout]
 ---
 
 {
   anime.length > 0 && (
-    <ul
-      aria-label={heading}
-      class="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 xl:grid-cols-4"
-    >
+    <ul aria-label={heading} class:list={[posterGrid, gridToggle]}>
       {anime.map((card) => (
         <li class="flex min-w-0">
           <AnimeCard anime={card} />
@@ -37,28 +96,36 @@ const { heading, anime = [], rows = [] } = Astro.props as Props
   )
 }
 {
+  characters.length > 0 && (
+    <ul aria-label={heading} class:list={[portraitGrid, gridToggle]}>
+      {characters.map((card) => (
+        <li class="flex min-w-0 justify-center">
+          <SearchCharacterCard character={card} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+{
   rows.length > 0 && (
-    <ul aria-label={heading} class="divide-border divide-y">
+    <ul aria-label={heading} class:list={[ROW_GRIDS[layout], listRows.length > 0 && gridToggle]}>
       {rows.map((row) => (
-        <li class="flex items-center gap-4 py-3">
-          {row.imageUrl && (
-            <div class="border-border h-16 w-12 shrink-0 overflow-hidden rounded-editorial border">
-              <Picture
-                imageUrl={row.imageUrl}
-                smallImageUrl={row.imageUrl}
-                alt=""
-                imageStyles="h-full w-full"
-              />
-            </div>
-          )}
-          <div class="flex min-w-0 flex-col gap-1">
-            <p class="font-heading text-on-surface truncate text-sm font-semibold">
-              {row.title}
-            </p>
-            {row.meta && (
-              <p class="text-on-surface-muted truncate text-xs">{row.meta}</p>
-            )}
-          </div>
+        <li class="flex min-w-0 flex-col">
+          <RowCard row={row} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+{
+  listRows.length > 0 && (
+    <ul
+      aria-label={heading}
+      class:list={[ROW_GRIDS.list, 'hidden max-md:flex group-has-[#search-view-list:checked]/results:flex']}
+    >
+      {listRows.map((row) => (
+        <li class="flex min-w-0 flex-col">
+          <SearchListRow row={row} />
         </li>
       ))}
     </ul>

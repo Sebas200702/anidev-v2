@@ -1,0 +1,141 @@
+---
+/**
+ * SearchTopResult — horizontal card of a search page's leading result.
+ *
+ * @module domains/search/components/search-top-result
+ * @remarks
+ * Pure presentational: the container builds the {@link TopResultView} with
+ * {@link buildTopResultView}. Shown above the grid; the same record stays in
+ * the grid too. The whole card sits on its art in brand-blue duotone —
+ * blurred, greyscaled, multiplied into blue with a halftone screen and a
+ * left-to-right veil that keeps text at full contrast. Three columns when
+ * its container is at least `3xl` wide (art · facts · number and actions),
+ * stacked below — a container query, so a filter sidebar narrows it too.
+ */
+import Picture from '@components/picture/picture.astro'
+import { getFactIcon } from './fact-icons'
+import { StatusChip } from '@components/status-chip'
+import { toLargeMediaUrl, toLqipUrl } from '@utils/media-variant'
+import { IconArrowRight, IconStarFilled } from '@tabler/icons-react'
+import TopResultContext from './top-result-context.astro'
+import TopResultMedia from './top-result-media.astro'
+import type { TopResultView } from './types'
+
+interface Props {
+  view: TopResultView
+}
+
+const { view } = Astro.props as Props
+const [primary, ...secondary] = view.actions
+const eyebrow = 'font-label text-[10px] tracking-[0.16em] uppercase'
+---
+
+<div class="@container">
+<article
+  aria-label={`${view.label}: ${view.title}`}
+  class="border-border-strong shadow-hard relative isolate grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 overflow-hidden rounded-md border @3xl:grid-cols-[200px_minmax(0,1fr)_220px] @3xl:gap-x-0"
+>
+  {
+    view.backdropUrl && (
+      <div aria-hidden="true" class="absolute inset-0 -z-40 scale-125 blur-md brightness-70 contrast-135 grayscale">
+        <Picture
+          imageUrl={toLargeMediaUrl(view.backdropUrl)}
+          smallImageUrl={toLqipUrl(view.backdropUrl)}
+          alt=""
+          imageStyles="size-full [&_img]:object-[center_25%]"
+        />
+      </div>
+    )
+  }
+  <span aria-hidden="true" class="bg-brand-600 absolute inset-0 -z-30 mix-blend-multiply"></span>
+  <span aria-hidden="true" class="bg-brand-700/45 absolute inset-0 -z-30 mix-blend-color"></span>
+  <span
+    aria-hidden="true"
+    class="absolute inset-0 -z-20 bg-[radial-gradient(var(--color-brand-950)_1px,transparent_1.6px)] bg-size-[5px_5px] opacity-55"
+  ></span>
+  <span
+    aria-hidden="true"
+    class="from-brand-950/40 via-brand-950/85 to-brand-950/95 absolute inset-0 -z-10 bg-linear-to-r via-40%"
+  ></span>
+
+  <div class="flex items-start justify-center p-4 @3xl:items-center @3xl:p-6">
+    <TopResultMedia view={view} />
+  </div>
+
+  <div class="flex min-w-0 flex-col gap-3 py-4 pr-4 @3xl:px-6 @3xl:py-5">
+    <p class="flex flex-wrap items-center gap-2">
+      <span class:list={[eyebrow, 'text-brand-300']}>{view.label}</span>
+      <span class:list={[eyebrow, 'text-on-surface-subtle']}>· {view.why}</span>
+    </p>
+    <div class="flex min-w-0 flex-col gap-1">
+      <h2 class="font-label text-on-surface flex flex-wrap items-center gap-2 text-lg leading-tight uppercase @3xl:text-[22px]">
+        {view.badge && <span class="bg-brand-600 text-on-brand font-label rounded-editorial px-1.5 py-0.5 text-[11px]">{view.badge}</span>}
+        {view.tag && <span class="border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-[10px] tracking-[0.14em] uppercase">{view.tag}</span>}
+        <a href={view.href} class="hover:text-focus focus-visible:outline-focus min-w-0 focus-visible:outline-2">{view.title}</a>
+      </h2>
+      {view.subtitle && <p class="text-on-surface-muted truncate text-sm">{view.subtitle}</p>}
+    </div>
+    {
+      view.facts.length > 0 && (
+        <dl class="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-white/15 pt-3 @3xl:grid-cols-4">
+          {view.facts.map(([label, value]) => {
+            const FactIcon = getFactIcon(label)
+            return (
+            <div class="min-w-0">
+              <dt class:list={[eyebrow, 'text-on-surface-subtle flex items-center gap-1.5']}>
+                {FactIcon && <FactIcon aria-hidden="true" className="text-brand-400 size-3.5 shrink-0" strokeWidth={1.75} />}
+                {label}
+              </dt>
+              <dd class="font-heading text-on-surface truncate text-sm font-semibold">{value}</dd>
+            </div>
+            )
+          })}
+        </dl>
+      )
+    }
+    {view.synopsis && <p class="text-on-surface-muted line-clamp-2 text-sm leading-relaxed @max-3xl:hidden">{view.synopsis}</p>}
+    {view.context && <TopResultContext context={view.context} />}
+    {
+      view.tags.length > 0 && (
+        <ul class="hidden flex-wrap gap-1.5 @3xl:flex">
+          {view.tags.slice(0, 5).map((tag) => (
+            <li class="border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-[10px] tracking-[0.14em] uppercase">{tag}</li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+
+  <div class="col-span-2 flex flex-row items-end justify-between gap-4 border-t border-white/10 p-4 @3xl:col-span-1 @3xl:flex-col @3xl:items-stretch @3xl:border-t-0 @3xl:border-l @3xl:p-5">
+    <div class="flex flex-col items-start gap-1.5 @3xl:items-end @3xl:text-right">
+      {view.status && <StatusChip status={view.status} />}
+      {
+        view.metric && (
+          <>
+            <span class="font-heading text-on-surface flex items-center gap-1.5 text-3xl leading-none font-bold drop-shadow-md @3xl:text-4xl">
+              {view.metric.isScore && <IconStarFilled className="text-brand-300 size-6" aria-hidden="true" />}
+              {view.metric.value}
+            </span>
+            {view.metric.label && <span class:list={[eyebrow, 'text-brand-300']}>{view.metric.label}</span>}
+            {view.metric.note && <span class:list={[eyebrow, 'text-on-surface-muted']}>{view.metric.note}</span>}
+          </>
+        )
+      }
+    </div>
+    <div class="flex flex-col gap-2">
+      {primary && (
+        <a href={primary.href} class="font-label bg-brand-700 hover:bg-brand-600 focus-visible:outline-focus flex h-11 items-center justify-between rounded-[2px] pr-2 pl-4 text-[11px] font-bold tracking-[0.16em] text-neutral-50 uppercase shadow-[3px_3px_0_0_var(--color-brand-950),inset_0_1px_0_rgb(255_255_255/0.18)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">
+          {primary.label}
+          <span aria-hidden="true" class="grid size-7 place-items-center rounded-[2px] bg-neutral-50/18 text-sm">↵</span>
+        </a>
+      )}
+      {secondary.map(({ label, href }) => (
+        <a href={href} class="font-label focus-visible:outline-focus flex h-10 items-center justify-between rounded-[2px] border border-neutral-50/24 bg-neutral-50/6 pr-3.5 pl-4 text-[11px] font-bold tracking-[0.16em] text-neutral-100 uppercase transition-colors hover:border-neutral-50/50 hover:bg-neutral-50/10 focus-visible:outline-2 focus-visible:outline-offset-2">
+          {label}
+          <IconArrowRight aria-hidden="true" className="text-brand-300 size-3.5" />
+        </a>
+      ))}
+    </div>
+  </div>
+</article>
+</div>

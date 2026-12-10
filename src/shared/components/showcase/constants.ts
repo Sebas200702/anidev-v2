@@ -37,3 +37,21 @@ export const BUTTON_VARIANTS = [
   'button-rule',
   'button-manifesto',
 ] as const
+
+/**
+ * Raw statuses the status chip playground offers, as they appear in the
+ * database (MAL anime, MAL + AniList manga), plus one unknown value.
+ */
+export const STATUS_CHIP_RAW_STATUSES = [
+  'Currently Airing',
+  'Finished Airing',
+  'Not yet aired',
+  'finished',
+  'FINISHED',
+  'currently_publishing',
+  'RELEASING',
+  'on_hiatus',
+  'discontinued',
+  'CANCELLED',
+  'Unknown',
+] as const

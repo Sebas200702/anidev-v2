@@ -92,3 +92,24 @@ describe('getSearchIndexing', () => {
     expect(getSearchIndexing({ state, total: 8, runs: 2 }).index).toBe(true)
   })
 })
+
+describe('getSearchIndexing — catalog facets', () => {
+  it('counts the newer facets of every catalog', () => {
+    const result = getSearchIndexing({
+      state: {
+        type: 'staff',
+        genre: [],
+        status: [],
+        format: [],
+        kind: ['voice-actor'],
+        lang: ['japanese'],
+        decade: 1990,
+        min: 3,
+        page: 1,
+      },
+      total: 10,
+      runs: 0,
+    })
+    expect(result).toEqual({ index: false, reason: 'too-many-facets' })
+  })
+})

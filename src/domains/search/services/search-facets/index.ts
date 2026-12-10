@@ -4,3 +4,4 @@
  * @module domains/search/services/search-facets
  */
 export * from './service'
+export * from './option-counts'

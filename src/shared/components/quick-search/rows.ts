@@ -3,75 +3,31 @@
  *
  * @module shared/components/quick-search/rows
  * @remarks
- * Shared code cannot import a domain, so the card shapes are read through
- * small guards instead of the domain types. Malformed entries are skipped:
- * the modal must never break on one odd hit.
+ * One mapper per catalog ({@link module:shared/components/quick-search/rows-media},
+ * {@link module:shared/components/quick-search/rows-people}). Malformed
+ * entries are skipped: the modal must never break on one odd hit.
  */
+import { isRaw } from './row-guards'
+import type { Raw } from './row-guards'
+import { toMusicRow, toTitleRow } from './rows-media'
+import { toArtistRow, toCharacterRow, toStaffRow } from './rows-people'
+import { toMagazineRow, toStudioRow } from './rows-companies'
 import type { QuickSearchRow, QuickSearchType } from './types'
 
-type Raw = Record<string, unknown>
+export { buildFullSearchHref } from './row-guards'
 
-const isRaw = (value: unknown): value is Raw =>
-  typeof value === 'object' && value !== null
+/** Every catalog needs 3+ characters before a search fires. */
+export const getMinQueryLength = (_type: QuickSearchType): number => 3
 
-const text = (value: unknown): string =>
-  typeof value === 'string' ? value : ''
-
-const joinMeta = (parts: (string | number | undefined)[]) =>
-  parts
-    .filter((part) => part !== undefined && part !== '' && part !== 0)
-    .join(' · ')
-
-/** `/search?q=…&type=…` — the route redirects it to the composed URL. */
-export const buildFullSearchHref = (
-  q: string,
-  type: QuickSearchType
-): string => {
-  const params = new URLSearchParams()
-  if (q.trim()) params.set('q', q.trim())
-  params.set('type', type)
-  return `/search?${params.toString()}`
-}
-
-/** Characters need 2+ characters (API rule); everything else 1. */
-export const getMinQueryLength = (type: QuickSearchType): number =>
-  type === 'characters' ? 2 : 1
-
-const toRow = (type: QuickSearchType, raw: Raw): QuickSearchRow | null => {
-  if (type === 'music') {
-    const title = text(raw.title)
-    if (!title || typeof raw.id !== 'number') return null
-    const artists = Array.isArray(raw.artists)
-      ? raw.artists.filter(isRaw).map((artist) => text(artist.name))
-      : []
-    return {
-      id: `music-${raw.id}`,
-      title,
-      meta: joinMeta([text(raw.typeCode), artists.join(', ')]),
-      href: buildFullSearchHref(title, type),
-    }
-  }
-
-  const title = text(type === 'characters' ? raw.name : raw.title)
-  if (!title || typeof raw.malId !== 'number') return null
-  const image = text(type === 'characters' ? raw.imageUrl : raw.smallImageUrl)
-  return {
-    id: `${type}-${raw.malId}`,
-    title,
-    meta:
-      type === 'characters'
-        ? text(raw.nameKanji)
-        : joinMeta([
-            text(raw.type),
-            typeof raw.year === 'number' ? raw.year : 0,
-          ]),
-    score: typeof raw.score === 'number' ? String(raw.score) : undefined,
-    imageUrl: image || undefined,
-    href:
-      type === 'anime'
-        ? `/anime/${raw.malId}`
-        : buildFullSearchHref(title, type),
-  }
+const MAPPERS: Record<QuickSearchType, (raw: Raw) => QuickSearchRow | null> = {
+  anime: (raw) => toTitleRow('anime', raw),
+  manga: (raw) => toTitleRow('manga', raw),
+  music: toMusicRow,
+  characters: toCharacterRow,
+  artists: toArtistRow,
+  staff: toStaffRow,
+  studios: toStudioRow,
+  magazines: toMagazineRow,
 }
 
 /** Rows for one `GET /api/search` page of `type`. */
@@ -81,5 +37,5 @@ export const toQuickRows = (
 ): QuickSearchRow[] =>
   list
     .filter(isRaw)
-    .map((raw) => toRow(type, raw))
+    .map(MAPPERS[type])
     .filter((row): row is QuickSearchRow => row !== null)

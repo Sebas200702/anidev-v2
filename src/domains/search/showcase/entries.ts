@@ -21,7 +21,11 @@ import {
   searchRowsFixture,
   searchStateFixture,
 } from '@search/fixtures'
-import { CATALOG_SEARCH_TYPES, SEARCH_SEASONS } from '@search/constants'
+import {
+  CATALOG_SEARCH_TYPES,
+  SEARCH_PAGE_TYPES,
+  SEARCH_SEASONS,
+} from '@search/constants'
 import type { ShowcaseControl, ShowcaseEntry } from '@components/showcase'
 import { z } from 'zod'
 
@@ -34,7 +38,7 @@ const stateControls: readonly ShowcaseControl[] = [
     name: 'state.type',
     label: 'Catalog',
     kind: 'select',
-    options: CATALOG_SEARCH_TYPES,
+    options: SEARCH_PAGE_TYPES,
   },
   { name: 'state.page', label: 'Page', kind: 'number' },
 ]
@@ -101,14 +105,18 @@ export const searchShowcaseEntries: readonly ShowcaseEntry[] = [
     slug: 'search-filters',
     title: 'SearchFilters',
     owner: 'search',
-    summary: 'Facet sidebar; plain controls joined to the search form.',
+    summary:
+      'Per-catalog filter panel (switch Catalog); a bottom sheet on phones.',
     component: SearchFilters,
     fixture: {
       ...state,
-      genres: searchGenresFixture,
+      vocabulary: {
+        genres: searchGenresFixture,
+        demographics: ['Josei', 'Seinen', 'Shoujo', 'Shounen'],
+      },
       formId: 'showcase-search',
     },
-    controls: [...stateControls.slice(0, 1), ...facetControls],
+    controls: [...stateControls, ...facetControls],
     presets: [
       {
         label: 'no filters',
@@ -135,14 +143,24 @@ export const searchShowcaseEntries: readonly ShowcaseEntry[] = [
     slug: 'search-results',
     title: 'SearchResults',
     owner: 'search',
-    summary: 'AnimeCard grid, or plain rows for catalogs without detail pages.',
+    summary:
+      'Hits in each catalog’s card: posters, books, songs, portraits or rows.',
     component: SearchResults,
     fixture: {
       heading: 'Anime results for “samurai”',
       anime: searchAnimeFixture,
       rows: [],
     },
-    controls: [{ name: 'heading', label: 'Heading', kind: 'text' }],
+    controls: [
+      { name: 'heading', label: 'Heading', kind: 'text' },
+      {
+        name: 'layout',
+        label: 'Row layout',
+        kind: 'select',
+        options: ['books', 'songs', 'people', 'list'],
+      },
+      { name: 'canList', label: 'List view markup', kind: 'boolean' },
+    ],
     presets: [
       {
         label: 'rows',

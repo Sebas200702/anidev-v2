@@ -3,6 +3,7 @@
  *
  * @module domains/search/utils/search-metadata/metadata
  */
+import { SEARCH_TYPE_LABELS } from '@search/constants'
 import type { SearchUrlState } from '@search/utils/search-url'
 
 /** Human labels of the facets, resolved from the catalog vocabulary. */
@@ -10,6 +11,11 @@ export interface SearchFacetLabels {
   genre?: string[]
   status?: string[]
   format?: string[]
+  /**
+   * Labels of every applied facet, any catalog (the page's chips). When
+   * given they replace the anime-only labels above.
+   */
+  all?: string[]
 }
 
 /** Texts a search page needs for its `<h1>` and `<head>`. */
@@ -18,13 +24,6 @@ export interface SearchMetadata {
   title: string
   description: string
 }
-
-const TYPE_LABELS = {
-  anime: 'Anime',
-  manga: 'Manga',
-  music: 'Music',
-  characters: 'Characters',
-} as const
 
 /**
  * Composes metadata from the state: keyword and facets in the heading, the
@@ -35,8 +34,8 @@ export const buildSearchMetadata = (
   labels: SearchFacetLabels,
   total: number
 ): SearchMetadata => {
-  const catalog = TYPE_LABELS[state.type]
-  const facets = [
+  const catalog = SEARCH_TYPE_LABELS[state.type]
+  const facets = labels.all ?? [
     ...(labels.genre ?? []),
     ...(labels.status ?? []),
     ...(labels.format ?? []),

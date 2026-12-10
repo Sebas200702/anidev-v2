@@ -83,7 +83,10 @@ describe('parseSearchPath', () => {
     ['bad score', '/search/anime/score-11'],
     ['bad season', '/search/anime/season-monsoon'],
     ['relevance sort without query', '/search/anime/sort-relevance'],
-    ['facet on a non-anime catalog', '/search/manga/q-a/genre-action'],
+    [
+      'facet a catalog does not filter on',
+      '/search/characters/q-ab/genre-action',
+    ],
   ])('rejects %s', (_label, path) => {
     expect(parse(path)).toEqual({ ok: false })
   })

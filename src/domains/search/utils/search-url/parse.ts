@@ -4,94 +4,86 @@
  * @module domains/search/utils/search-url/parse
  */
 import {
-  animeSortFields,
-  MAX_UPCOMING_YEARS,
-  PRODUCER_ID_MAX,
-} from '@anime/constants'
-import {
-  CATALOG_SEARCH_TYPES,
-  SEARCH_MAX_FACET_VALUES,
-  SEARCH_MAX_PAGE,
-  SEARCH_NON_ANIME_KEYS,
-  SEARCH_QUERY_MAX_LENGTH,
+  SEARCH_CLOSED_FACETS,
+  SEARCH_KEYS_BY_TYPE,
+  SEARCH_PAGE_TYPES,
   SEARCH_SEASONS,
+  SEARCH_SORTS_BY_TYPE,
   SEARCH_URL_KEYS,
 } from '@search/constants'
-import { normalizeFacet, slugify } from './slug'
-import type { SearchParseResult, SearchType, SearchUrlState } from './types'
+import type {
+  SearchParseResult,
+  SearchSlugFacet,
+  SearchType,
+  SearchUrlKey,
+  SearchUrlState,
+} from './types'
+import {
+  isOneOf,
+  parseDecade,
+  parseFacet,
+  parseIds,
+  parseMinCount,
+  parsePage,
+  parseQuery,
+  parseScore,
+  splitSegment,
+  parseYear,
+} from './values'
 
 const INVALID: SearchParseResult = { ok: false }
-const FACET_KEYS = ['genre', 'status', 'format'] as const
 
-const isOneOf = <T extends string>(
-  list: readonly T[],
+const SLUG_FACETS: readonly SearchSlugFacet[] = [
+  'genre',
+  'status',
+  'format',
+  'demo',
+  'role',
+  'kind',
+  'lang',
+  'listen',
+]
+
+/** Number-valued keys and the state field each one fills. */
+const NUMBER_KEYS = {
+  year: ['year', parseYear],
+  decade: ['decade', parseDecade],
+  score: ['scoreMin', parseScore],
+  min: ['min', parseMinCount],
+  page: ['page', parsePage],
+} as const
+
+/** A slug facet, checked against the type's closed vocabulary if any. */
+const applySlugFacet = (
+  state: SearchUrlState,
+  key: SearchSlugFacet,
   value: string
-): value is T => (list as readonly string[]).includes(value)
-
-/** Splits `key-value` on the first hyphen; keys never contain one. */
-const splitSegment = (segment: string): [string, string] | null => {
-  const index = segment.indexOf('-')
-  if (index < 1) return null
-  return [segment.slice(0, index), segment.slice(index + 1)]
-}
-
-const parseFacet = (value: string): string[] | null => {
-  const parts = normalizeFacet(value.split('+'))
-  if (!parts.length || parts.length > SEARCH_MAX_FACET_VALUES) return null
-  return parts
-}
-
-const parseProducers = (value: string): number[] | null => {
-  const ids = [...new Set(value.split('+'))]
-  if (!ids.length || ids.length > SEARCH_MAX_FACET_VALUES) return null
-  const numbers = ids.map((id) =>
-    /^[1-9]\d{0,9}$/.test(id) ? Number(id) : Number.NaN
-  )
-  return numbers.every((id) => id <= PRODUCER_ID_MAX)
-    ? numbers.sort((a, b) => a - b)
-    : null
-}
-
-const parseInteger = (value: string, min: number, max: number) => {
-  if (!/^\d{1,5}$/.test(value)) return null
-  const number = Number(value)
-  return number >= min && number <= max ? number : null
+): boolean => {
+  const facet = parseFacet(value)
+  if (!facet) return false
+  const allowed = SEARCH_CLOSED_FACETS[state.type]?.[key]
+  if (allowed && !facet.every((slug) => allowed.includes(slug))) return false
+  state[key] = facet
+  return true
 }
 
 /** Applies one validated `key-value` pair to `state`; false when invalid. */
 const applySegment = (
   state: SearchUrlState,
-  key: (typeof SEARCH_URL_KEYS)[number],
+  key: SearchUrlKey,
   value: string
 ): boolean => {
-  if (isOneOf(FACET_KEYS, key)) {
-    const facet = parseFacet(value)
-    if (!facet) return false
-    state[key] = facet
-    return true
-  }
-  if (key === 'producer') {
-    const producer = parseProducers(value)
-    if (!producer) return false
-    state.producer = producer
+  if (isOneOf(SLUG_FACETS, key)) return applySlugFacet(state, key, value)
+  if (key === 'producer' || key === 'magazine') {
+    const ids = parseIds(value)
+    if (!ids) return false
+    state[key] = ids
     return true
   }
   if (key === 'q') {
-    const slug = slugify(value)
-    if (!slug) return false
-    const q = slug.replaceAll('-', ' ')
-    if (q.length > SEARCH_QUERY_MAX_LENGTH) return false
+    const q = parseQuery(value)
+    if (q === null) return false
     state.q = q
-    return true
-  }
-  if (key === 'year') {
-    const year = parseInteger(
-      value,
-      1900,
-      new Date().getFullYear() + MAX_UPCOMING_YEARS
-    )
-    if (year === null) return false
-    state.year = year
     return true
   }
   if (key === 'season') {
@@ -99,21 +91,15 @@ const applySegment = (
     state.season = value
     return true
   }
-  if (key === 'score') {
-    if (!/^\d{1,2}(\.\d)?$/.test(value)) return false
-    const score = Number(value)
-    if (score > 10) return false
-    state.scoreMin = score
-    return true
-  }
   if (key === 'sort') {
-    if (!isOneOf(animeSortFields, value)) return false
+    if (!SEARCH_SORTS_BY_TYPE[state.type].includes(value)) return false
     state.sort = value
     return true
   }
-  const page = parseInteger(value, 1, SEARCH_MAX_PAGE)
-  if (page === null) return false
-  state.page = page
+  const [field, parse] = NUMBER_KEYS[key]
+  const number = parse(value)
+  if (number === null) return false
+  state[field] = number
   return true
 }
 
@@ -122,15 +108,18 @@ const applySegment = (
  *
  * @remarks
  * Order-insensitive and lenient about spelling (the caller redirects to the
- * canonical path), strict about meaning: unknown keys, duplicates, empty or
- * out-of-range values, facets on a non-anime catalog and `sort-relevance`
- * without a query are all invalid.
+ * canonical path), strict about meaning: unknown keys, keys the type does
+ * not filter on ({@link SEARCH_KEYS_BY_TYPE}), duplicates, empty or
+ * out-of-range values, values outside a closed vocabulary
+ * ({@link SEARCH_CLOSED_FACETS}), sorts the type lacks and `sort-relevance`
+ * without a query are all invalid. Any catalog may be browsed without a
+ * query; `all` requires one at the route.
  */
 export const parseSearchPath = (
   segments: readonly string[]
 ): SearchParseResult => {
   const [type, ...rest] = segments
-  if (!type || !isOneOf(CATALOG_SEARCH_TYPES, type)) return INVALID
+  if (!type || !isOneOf(SEARCH_PAGE_TYPES, type)) return INVALID
 
   const state: SearchUrlState = {
     type: type as SearchType,
@@ -139,6 +128,7 @@ export const parseSearchPath = (
     format: [],
     page: 1,
   }
+  const allowedKeys = SEARCH_KEYS_BY_TYPE[state.type]
   const seen = new Set<string>()
 
   for (const segment of rest) {
@@ -148,9 +138,7 @@ export const parseSearchPath = (
     if (!isOneOf(SEARCH_URL_KEYS, key) || seen.has(key) || !value) {
       return INVALID
     }
-    if (type !== 'anime' && !isOneOf(SEARCH_NON_ANIME_KEYS, key)) {
-      return INVALID
-    }
+    if (!allowedKeys.includes(key)) return INVALID
     seen.add(key)
     if (!applySegment(state, key, value)) return INVALID
   }
