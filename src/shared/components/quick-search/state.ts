@@ -15,11 +15,14 @@ export const state = {
   request: null as AbortController | null,
 }
 
-/** Full search page for the current query and tab. */
-export const getFullSearchHref = (q: string) =>
-  q
-    ? buildFullSearchHref(q, state.scope === 'all' ? 'anime' : state.scope)
-    : '/search/anime'
+/**
+ * Full search page for the current query and tab: the All tab opens every
+ * catalog, a catalog tab opens that catalog.
+ */
+export const getFullSearchHref = (q: string) => {
+  if (q) return buildFullSearchHref(q, state.scope)
+  return state.scope === 'all' ? '/search' : `/search/${state.scope}`
+}
 
 /** Shows the no-results / error notice, or hides it when `title` is empty. */
 export const showStatus = (

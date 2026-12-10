@@ -7,7 +7,7 @@
  * through these small guards instead of the domain types.
  */
 import { QUICK_SEARCH_PAGE_TYPES } from './constants'
-import type { QuickSearchType } from './types'
+import type { QuickSearchScope, QuickSearchType } from './types'
 
 export type Raw = Record<string, unknown>
 
@@ -26,13 +26,17 @@ export const joinMeta = (parts: (string | number | undefined)[]) =>
     .filter((part) => part !== undefined && part !== '' && part !== 0)
     .join(' · ')
 
-/** `/search?q=…&type=…` — the route redirects it to the composed URL. */
+/**
+ * `/search?q=…&type=…` — the route redirects it to the composed URL. `all`
+ * keeps every catalog; an unknown type falls back to anime.
+ */
 export const buildFullSearchHref = (
   q: string,
-  type: QuickSearchType
+  type: QuickSearchScope
 ): string => {
   const params = new URLSearchParams()
   if (q.trim()) params.set('q', q.trim())
-  params.set('type', QUICK_SEARCH_PAGE_TYPES.includes(type) ? type : 'anime')
+  const isPageType = type === 'all' || QUICK_SEARCH_PAGE_TYPES.includes(type)
+  params.set('type', isPageType ? type : 'anime')
   return `/search?${params.toString()}`
 }
