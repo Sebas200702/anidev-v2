@@ -4,7 +4,7 @@
  * @module shared/__tests__/components/quick-search-rows-people
  */
 import { describe, expect, it } from 'vitest'
-import { toQuickRows } from '@components/quick-search/rows'
+import { toQuickRows } from '@components/quick-search/rows/mapper'
 
 describe('toQuickRows — characters', () => {
   it('shows the flipped name, role, voice cast and main anime', () => {

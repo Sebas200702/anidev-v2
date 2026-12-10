@@ -77,3 +77,9 @@ export const QUICK_SEARCH_SESSION_KEY = 'anidev:quick-search'
 
 /** Cast role shown when the catalog has none for a character. */
 export const UNKNOWN_CHARACTER_ROLE = 'Unknown'
+
+/** Session restored when nothing (valid) was stored. */
+export const QUICK_SEARCH_EMPTY_SESSION: Readonly<{
+  q: string
+  scope: QuickSearchScope
+}> = { q: '', scope: 'all' }

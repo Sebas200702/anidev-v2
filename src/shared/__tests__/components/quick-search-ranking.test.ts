@@ -4,7 +4,10 @@
  * @module shared/__tests__/components/quick-search-ranking
  */
 import { describe, expect, it } from 'vitest'
-import { getMatchScore, rankGroups } from '@components/quick-search/ranking'
+import {
+  getMatchScore,
+  rankGroups,
+} from '@components/quick-search/rows/ranking'
 import type {
   QuickSearchGroup,
   QuickSearchRow,

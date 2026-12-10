@@ -5,7 +5,7 @@
  * @module shared/__tests__/components/quick-search-audio
  */
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { stopAudio, toggleAudio } from '@components/quick-search/audio'
+import { stopAudio, toggleAudio } from '@components/quick-search/render/audio'
 
 const play = vi.fn(() => Promise.resolve())
 const pause = vi.fn()

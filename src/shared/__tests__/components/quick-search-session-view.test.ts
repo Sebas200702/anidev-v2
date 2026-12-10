@@ -5,15 +5,15 @@
  * @module shared/__tests__/components/quick-search-session-view
  */
 import { beforeEach, describe, expect, it } from 'vitest'
-import { getParts } from '@components/quick-search/dom'
-import type { QuickSearchParts } from '@components/quick-search/dom'
-import { readSearchSession } from '@components/quick-search/session'
+import { getParts } from '@components/quick-search/dom/elements'
+import type { QuickSearchParts } from '@components/quick-search/dom/elements'
+import { readSearchSession } from '@components/quick-search/session/storage'
 import {
   rememberSearch,
   restoreSearch,
   selectScope,
-} from '@components/quick-search/session-view'
-import { state } from '@components/quick-search/state'
+} from '@components/quick-search/session/view'
+import { state } from '@components/quick-search/session/state'
 
 const mount = () => {
   document.body.innerHTML = `<dialog id="quick-search">

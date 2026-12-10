@@ -4,16 +4,16 @@
  * @module shared/__tests__/components/quick-search-preview-facts
  */
 import { describe, expect, it } from 'vitest'
-import { getPreviewFacts } from '@components/quick-search/preview-facts'
-import { getPreviewSubtitle } from '@components/quick-search/preview-subtitle'
+import { getPreviewFacts } from '@components/quick-search/preview/facts'
+import { getPreviewSubtitle } from '@components/quick-search/preview/subtitle'
 import {
   formatCompact,
   formatRange,
   formatSpan,
   getAge,
   shortName,
-} from '@components/quick-search/preview-format'
-import type { AnimePreview } from '@components/quick-search/preview-types'
+} from '@components/quick-search/preview/format'
+import type { AnimePreview } from '@components/quick-search/preview/types'
 import type { QuickSearchRow } from '@components/quick-search/types'
 
 const base = { thumb: 'poster', href: '/' } as const

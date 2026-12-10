@@ -7,8 +7,10 @@
  * hit matches the query best comes first (exact › prefix › word › contains).
  * Ties keep the catalog order, and catalogs without matches go last.
  */
-import { getMatchScore } from '@shared/components/quick-search/ranking'
-import { toQuickRows } from '@shared/components/quick-search/rows'
+import {
+  getMatchScore,
+  toQuickRows,
+} from '@shared/components/quick-search/rows'
 import type { CatalogSearchAllGroup } from '@search/schemas'
 
 /** Score of a catalog's first card; `-1` when it has none. */

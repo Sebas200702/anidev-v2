@@ -5,17 +5,17 @@
  * @module shared/__tests__/components/quick-search-render-preview
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { QuickSearchParts } from '@components/quick-search/dom'
+import type { QuickSearchParts } from '@components/quick-search/dom/elements'
 import {
   cancelPreview,
   getCachedPreview,
   requestPreview,
-} from '@components/quick-search/preview-fetch'
-import type { AnimePreview } from '@components/quick-search/preview-types'
-import { renderPreview } from '@components/quick-search/render-preview'
+} from '@components/quick-search/preview/fetch'
+import type { AnimePreview } from '@components/quick-search/preview/types'
+import { renderPreview } from '@components/quick-search/preview/render'
 import type { QuickSearchRow } from '@components/quick-search/types'
 
-vi.mock('@components/quick-search/preview-fetch', () => ({
+vi.mock('@components/quick-search/preview/fetch', () => ({
   cancelPreview: vi.fn(),
   getCachedPreview: vi.fn(),
   requestPreview: vi.fn(),

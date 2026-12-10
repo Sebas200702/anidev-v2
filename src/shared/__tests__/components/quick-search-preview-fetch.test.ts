@@ -8,7 +8,7 @@ import {
   cancelPreview,
   getCachedPreview,
   requestPreview,
-} from '@components/quick-search/preview-fetch'
+} from '@components/quick-search/preview/fetch'
 import type { QuickSearchRow } from '@components/quick-search/types'
 
 const row = (type: QuickSearchRow['type'], id: number): QuickSearchRow => ({

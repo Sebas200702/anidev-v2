@@ -7,7 +7,7 @@ import { buildSearchPath } from '@search/utils/search-url'
 import type {
   PreviewOf,
   QuickSearchPreview,
-} from '@shared/components/quick-search/preview-types'
+} from '@shared/components/quick-search/preview'
 import type { QuickSearchRow } from '@shared/components/quick-search/types'
 import type { TopResultItem, TopResultParts } from './types'
 

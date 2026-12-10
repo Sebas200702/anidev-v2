@@ -5,10 +5,10 @@
  * @module shared/__tests__/components/quick-search-search-flow
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getParts } from '@components/quick-search/dom'
-import type { QuickSearchParts } from '@components/quick-search/dom'
-import { search } from '@components/quick-search/search-flow'
-import { state } from '@components/quick-search/state'
+import { getParts } from '@components/quick-search/dom/elements'
+import type { QuickSearchParts } from '@components/quick-search/dom/elements'
+import { search } from '@components/quick-search/request/search-flow'
+import { state } from '@components/quick-search/session/state'
 
 const mocks = vi.hoisted(() => ({
   fetchAllGroups: vi.fn(),
@@ -16,14 +16,14 @@ const mocks = vi.hoisted(() => ({
   renderGroups: vi.fn(),
   renderPreview: vi.fn(),
 }))
-vi.mock('@components/quick-search/requests', () => ({
+vi.mock('@components/quick-search/request/requests', () => ({
   fetchAllGroups: mocks.fetchAllGroups,
   fetchCatalog: mocks.fetchCatalog,
 }))
-vi.mock('@components/quick-search/render-rows', () => ({
+vi.mock('@components/quick-search/render/rows', () => ({
   renderGroups: mocks.renderGroups,
 }))
-vi.mock('@components/quick-search/render-preview', () => ({
+vi.mock('@components/quick-search/preview/render', () => ({
   renderPreview: mocks.renderPreview,
 }))
 

@@ -10,8 +10,8 @@ import {
   getParts,
   make,
   setTabCounts,
-} from '@components/quick-search/dom'
-import type { QuickSearchParts } from '@components/quick-search/dom'
+} from '@components/quick-search/dom/elements'
+import type { QuickSearchParts } from '@components/quick-search/dom/elements'
 import {
   getFullSearchHref,
   setLoading,
@@ -19,7 +19,7 @@ import {
   showView,
   state,
   updateFooter,
-} from '@components/quick-search/state'
+} from '@components/quick-search/session/state'
 
 const DIALOG = `<dialog id="quick-search">
   <div data-qs-loader></div>

@@ -5,16 +5,16 @@
  * @module shared/__tests__/components/quick-search-render-parts
  */
 import { describe, expect, it } from 'vitest'
-import { makePicture } from '@components/quick-search/picture-dom'
-import { makeStatusBar } from '@components/quick-search/preview-status-bar'
+import { makePicture } from '@components/quick-search/dom/picture'
+import { ICON_PATHS } from '@components/quick-search/render/constants'
+import { makeStatusBar } from '@components/quick-search/preview/status-bar'
 import {
-  ICON_PATHS,
   makeIcon,
   makeMusicTrail,
   makeStatusChip,
   makeTag,
   makeThumb,
-} from '@components/quick-search/render-parts'
+} from '@components/quick-search/render/parts'
 
 describe('makePicture', () => {
   it('adds a blurred placeholder for /media images and sizes the src', () => {

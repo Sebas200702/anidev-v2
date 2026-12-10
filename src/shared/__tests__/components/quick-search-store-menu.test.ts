@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import {
   makeStoreMenu,
   withStoreMenu,
-} from '@components/quick-search/store-menu'
+} from '@components/quick-search/render/store-menu'
 import type { QuickSearchRow } from '@components/quick-search/types'
 
 const STREAMS = [

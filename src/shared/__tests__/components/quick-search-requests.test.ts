@@ -4,7 +4,10 @@
  * @module shared/__tests__/components/quick-search-requests
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchAllGroups, fetchCatalog } from '@components/quick-search/requests'
+import {
+  fetchAllGroups,
+  fetchCatalog,
+} from '@components/quick-search/request/requests'
 
 const reply = (data: unknown[], total = data.length) =>
   new Response(JSON.stringify({ data, meta: { total } }), { status: 200 })

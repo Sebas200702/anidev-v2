@@ -1,5 +1,5 @@
 import { compareCodePoints, slugify } from '@utils/string'
-import { formatDuration } from '@components/quick-search/preview-format'
+import { formatDuration } from '@components/quick-search/preview/format'
 import { describe, expect, it } from 'vitest'
 
 describe('compareCodePoints', () => {

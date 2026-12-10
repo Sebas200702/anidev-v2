@@ -5,12 +5,12 @@
  * @module shared/__tests__/components/quick-search-trending-dom
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { QuickSearchParts } from '@components/quick-search/dom'
-import { loadTrending, runTrend } from '@components/quick-search/trending'
-import { state } from '@components/quick-search/state'
+import type { QuickSearchParts } from '@components/quick-search/dom/elements'
+import { loadTrending, runTrend } from '@components/quick-search/idle/trending'
+import { state } from '@components/quick-search/session/state'
 
 const { search } = vi.hoisted(() => ({ search: vi.fn() }))
-vi.mock('@components/quick-search/search-flow', () => ({ search }))
+vi.mock('@components/quick-search/request/search-flow', () => ({ search }))
 
 const mount = () => {
   document.body.innerHTML = `<dialog id="quick-search">

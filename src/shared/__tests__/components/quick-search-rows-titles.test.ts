@@ -4,7 +4,7 @@
  * @module shared/__tests__/components/quick-search-rows-titles
  */
 import { describe, expect, it } from 'vitest'
-import { toQuickRows } from '@components/quick-search/rows'
+import { toQuickRows } from '@components/quick-search/rows/mapper'
 
 describe('toQuickRows — enriched titles', () => {
   it('leads with the English title and the full broadcast facts', () => {

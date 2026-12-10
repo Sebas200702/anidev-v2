@@ -5,8 +5,8 @@
  * @module shared/__tests__/components/quick-search-history
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { QuickSearchParts } from '@components/quick-search/dom'
-import { loadHistory } from '@components/quick-search/history'
+import type { QuickSearchParts } from '@components/quick-search/dom/elements'
+import { loadHistory } from '@components/quick-search/idle/history'
 
 const mount = () => {
   document.body.innerHTML =

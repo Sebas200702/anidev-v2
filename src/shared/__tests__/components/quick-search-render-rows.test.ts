@@ -5,15 +5,15 @@
  * @module shared/__tests__/components/quick-search-render-rows
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { QuickSearchParts } from '@components/quick-search/dom'
-import { renderPreview } from '@components/quick-search/render-preview'
+import type { QuickSearchParts } from '@components/quick-search/dom/elements'
+import { renderPreview } from '@components/quick-search/preview/render'
 import {
   renderGroups,
   setActiveRow,
-} from '@components/quick-search/render-rows'
+} from '@components/quick-search/render/rows'
 import type { QuickSearchRow } from '@components/quick-search/types'
 
-vi.mock('@components/quick-search/render-preview', () => ({
+vi.mock('@components/quick-search/preview/render', () => ({
   renderPreview: vi.fn(),
 }))
 

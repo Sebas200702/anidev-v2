@@ -8,8 +8,8 @@
  * shows (context strip, headline number, extra actions).
  */
 import type { FeaturedResult } from '@search/services/search-page'
-import { getPreviewFacts } from '@shared/components/quick-search/preview-facts'
-import type { QuickSearchPreview } from '@shared/components/quick-search/preview-types'
+import { getPreviewFacts } from '@shared/components/quick-search/preview'
+import type { QuickSearchPreview } from '@shared/components/quick-search/preview'
 import { toQuickRows } from '@shared/components/quick-search/rows'
 import { PARTS } from './parts'
 import type { TopResultView } from './types'

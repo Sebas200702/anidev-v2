@@ -5,11 +5,11 @@
  * @module shared/__tests__/components/quick-search-render-hero
  */
 import { describe, expect, it } from 'vitest'
-import { makeHero } from '@components/quick-search/preview-hero'
+import { makeHero } from '@components/quick-search/preview/hero'
 import type {
   MangaPreview,
   MusicPreview,
-} from '@components/quick-search/preview-types'
+} from '@components/quick-search/preview/types'
 import type { QuickSearchRow } from '@components/quick-search/types'
 
 const row = (extra: Partial<QuickSearchRow>): QuickSearchRow => ({

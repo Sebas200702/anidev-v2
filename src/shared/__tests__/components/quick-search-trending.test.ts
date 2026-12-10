@@ -4,7 +4,7 @@
  * @module shared/__tests__/components/quick-search-trending
  */
 import { describe, expect, it } from 'vitest'
-import { toTrendChips } from '@shared/components/quick-search/trending'
+import { toTrendChips } from '@shared/components/quick-search/idle/trending'
 
 describe('toTrendChips', () => {
   it('maps each entry to its query, tab and catalog label', () => {
