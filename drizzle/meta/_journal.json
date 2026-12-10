@@ -141,6 +141,20 @@
       "when": 1796786524602,
       "tag": "0019_nostalgic_risque",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796853394302,
+      "tag": "0020_nifty_thunderbolts",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796854585979,
+      "tag": "0021_lyrical_roulette",
+      "breakpoints": true
     }
   ]
 }

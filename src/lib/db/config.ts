@@ -23,6 +23,10 @@
  * @property statementTimeout - Milliseconds PostgreSQL lets one statement run
  * before cancelling it (default `10000`), so a stuck query cannot pin a pooled
  * connection forever.
+ * @property sessionOptions - Startup `options` of every pooled connection
+ * (`-c jit=off`, applied by the server at connect: no extra round trip). The catalog searches are short OLTP queries whose
+ * correlated subqueries inflate the planner cost past `jit_above_cost`; JIT
+ * compilation then added 0.5–1s to queries that execute in 20–50ms.
  * @property chunkSize - Maximum rows per batched insert/update statement
  * (default `500`). Larger chunks reduce round trips but may hit statement size limits.
  *
@@ -40,5 +44,6 @@ export const dbConfig = {
   maxConnections: 10,
   connectionTimeout: 5000,
   statementTimeout: 10_000,
+  sessionOptions: '-c jit=off',
   chunkSize: 500,
 }
