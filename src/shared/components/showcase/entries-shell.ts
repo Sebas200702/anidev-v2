@@ -3,12 +3,12 @@
  *
  * @module shared/components/showcase/entries-shell
  */
-import Footer from '../footer/footer.astro'
-import Header from '../header/header.astro'
+import { Footer } from '@components/footer'
+import { Header } from '@components/header'
 import type { ShowcaseEntry } from './types'
 
 /**
- * Masthead, footer and toolbar.
+ * Masthead, footer, toolbar and the shell's overlays.
  *
  * @remarks
  * All flagged `renderedByShell`: the page already renders them, and a second
@@ -50,6 +50,36 @@ export const shellShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'Toolbar',
     owner: 'shared',
     summary: 'Zero-JS shell actions; already live in the corner of this page.',
+    fixture: {},
+    controls: [],
+    renderedByShell: true,
+  },
+  {
+    slug: 'modal',
+    title: 'Modal',
+    owner: 'shared',
+    summary:
+      'Native <dialog> behind every modal — the QuickSearch dialog on this page is one.',
+    fixture: {},
+    controls: [],
+    renderedByShell: true,
+  },
+  {
+    slug: 'navigation-progress',
+    title: 'NavigationProgress',
+    owner: 'shared',
+    summary:
+      'Top-of-viewport bar while a View Transition loads; follow any link to see it.',
+    fixture: {},
+    controls: [],
+    renderedByShell: true,
+  },
+  {
+    slug: 'loading-bar',
+    title: 'LoadingBar',
+    owner: 'shared',
+    summary:
+      'Indeterminate progress rule driven by scripts — live in NavigationProgress and QuickSearch.',
     fixture: {},
     controls: [],
     renderedByShell: true,

@@ -3,6 +3,7 @@
  *
  * @module domains/music/services/anime-music/helpers
  */
+import { MUSIC_STREAM_PROVIDERS } from '@music/constants'
 import type {
   AnimeThemeArtist,
   AnimeThemeDB,
@@ -73,18 +74,18 @@ export const attachArtists = (
 }
 
 /** Store order of the theme row: Spotify, Apple Music, Amazon Music. */
-const STORE_ORDER = ['spotify', 'apple', 'amazon']
+const storeOrder: readonly string[] = MUSIC_STREAM_PROVIDERS
 
 const storeRank = (provider: string) => {
-  const rank = STORE_ORDER.indexOf(provider)
-  return rank === -1 ? STORE_ORDER.length : rank
+  const rank = storeOrder.indexOf(provider)
+  return rank === -1 ? storeOrder.length : rank
 }
 
 /**
  * Groups store links by music ID, one link per provider.
  *
  * @remarks MAL lists a store once per country (`apple` jp and us); the first
- * row of each provider wins, and providers follow {@link STORE_ORDER}.
+ * row of each provider wins, and providers follow {@link MUSIC_STREAM_PROVIDERS}.
  *
  * @param streams - Rows from `findStreamsByMusicIds`
  * @returns Store links keyed by music ID (IDs without links are absent)

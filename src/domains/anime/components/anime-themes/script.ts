@@ -11,9 +11,8 @@
  * plays, and its `data-theme-time` element counts the position. Buttons
  * sharing a source (grid and list views) all mirror that state.
  */
+import { PLAY_SELECTOR } from './player-constants'
 import { formatPlaybackTime, getProgressPercent } from './progress'
-
-const PLAY_SELECTOR = '[data-theme-play]'
 
 let audio: HTMLAudioElement | undefined
 let activeButton: HTMLButtonElement | undefined

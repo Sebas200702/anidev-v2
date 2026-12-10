@@ -3,7 +3,7 @@
  *
  * @module shared/components/showcase/entries-status
  */
-import StatusChip from '../status-chip/status-chip.astro'
+import { StatusChip } from '@components/status-chip'
 import { STATUS_CHIP_RAW_STATUSES } from './constants'
 import type { ShowcaseEntry } from './types'
 

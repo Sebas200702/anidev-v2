@@ -15,6 +15,7 @@ import { safeCharacterSql } from '@people/repositories/shared/safe-character'
 import { PROVISIONAL_NAME_PATTERN } from '@people/repositories/shared/sql'
 import type { CharacterSearchFilters } from '@people/types'
 import { sql, type SQL } from 'drizzle-orm'
+import { EXACT_TITLE_TIER, TITLE_CAST_TIER } from './constants'
 import { characterFiltersSql } from './filters'
 import {
   characterMatchTierSql,
@@ -29,11 +30,6 @@ import {
   titleIs,
   workScoresSql,
 } from './ranking'
-
-/** Tier of the cast of a title that *is* the query: after whole words. */
-const EXACT_TITLE_TIER = sql`1.5`
-/** Tier of the cast of titles that only contain the query. */
-const TITLE_CAST_TIER = sql`4`
 
 const listableSql = sql`${character.name} NOT LIKE ${PROVISIONAL_NAME_PATTERN}
   AND ${safeCharacterSql()}`

@@ -3,6 +3,7 @@
  *
  * @module domains/media/constants
  */
+import { MediaSize } from '@media/types/media-types'
 
 /**
  * `episode_media.media_type` for episode thumbnails.
@@ -65,4 +66,14 @@ export const MEDIA_LABEL_MAX_LENGTH = 32
  */
 export const MISSING_UPSTREAM_STATUSES: ReadonlySet<number> = new Set([
   403, 404, 410,
+])
+
+/** Entity types that use free-form version/resolution segments instead of size/index. */
+export const RAW_ENTITIES = new Set(['episode', 'music'])
+
+/** Set of valid {@link MediaSize} enum string values for path parsing. */
+export const MEDIA_SIZES: ReadonlySet<MediaSize> = new Set([
+  MediaSize.DEFAULT,
+  MediaSize.SMALL,
+  MediaSize.LARGE,
 ])

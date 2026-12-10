@@ -11,22 +11,8 @@ import {
 } from '@anime/components/anime-details/format'
 import type { AnimeFullDetails } from '@anime/types'
 import { slugify } from '@utils/string'
+import { MONTHS } from './constants'
 import type { InfoLink, InfoRow } from './types'
-
-const MONTHS = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-] as const
 
 const formatMonthYear = (iso: string): string | undefined => {
   const date = new Date(iso)
