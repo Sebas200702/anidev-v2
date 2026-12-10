@@ -1,0 +1,181 @@
+# Production database replacement runbook
+
+Replaces the production catalog database with the corrected one built locally
+(Kitsu mapping repair plus integrity fixes, reconcile scripts 06-09).
+The maintainer runs this; agents never connect to production.
+
+Safe only because production holds 0 users and 0 `watch_progress` rows
+(confirmed by the maintainer). Re-check this in step 3: if any user data
+exists, STOP, this runbook would destroy it.
+
+Placeholders: `<prod-postgres-container>`, `<db>`, `<role>` (the app role),
+`<superuser>`, `<app-service>`, `<scraper-service>`, `<base-url>`.
+
+## Artifact
+
+- File: `anidev-prod-20261210.dump` (`pg_dump -Fc --no-owner --no-privileges`)
+- Size: 113253311 bytes (about 108 MiB)
+- sha256: `33e8986b66de5256267084fa6522f05313de6e012dae90458170047fb6b83262`
+- Excluded helper tables: `ingest.anidb_title_before`,
+  `ingest.bangumi_title_staging`, `ingest.bangumi_title_fill`,
+  `ingest.kitsu_repair_changed` (scratch; 06 recreates the last one).
+- Extensions required: `pg_trgm` (plus `plpgsql`).
+- Verified locally: restored into a scratch DB, row counts equal the source
+  for every table, reconcile 06-09 report 0 fixes, `audit.sql` output
+  identical.
+
+## 1. Prerequisites
+
+1. The app branch is merged and deployed, including migration
+   `0020_vocabulary_check_constraints`.
+2. The scraper branches are merged and deployed BEFORE the scraper is resumed.
+   The old scraper re-creates the Kitsu mapping defect.
+3. The dump is on your workstation and `sha256sum` matches the value above.
+
+## 2. Stop writers
+
+Stop `<scraper-service>` first, then `<app-service>` (Dokploy UI or CLI).
+Confirm no connections remain:
+
+```bash
+docker exec <prod-postgres-container> psql -U <superuser> -d <db> -Atc \
+  "select count(*) from pg_stat_activity where datname = '<db>' and pid <> pg_backend_pid()"
+```
+
+Expected: `0`. If not, terminate them with `pg_terminate_backend`.
+
+## 3. Back up production and copy it off the server
+
+```bash
+docker exec <prod-postgres-container> pg_dump -U <superuser> -d <db> -Fc \
+  --no-owner --no-privileges > /root/<db>-before-promote.dump
+sha256sum /root/<db>-before-promote.dump
+```
+
+Copy it off the server (scp/rsync) and verify the sha256 on the receiving
+side. Confirm there is no user data to lose:
+
+```bash
+docker exec <prod-postgres-container> psql -U <superuser> -d <db> -Atc \
+  'select (select count(*) from "user"), (select count(*) from watch_progress)'
+```
+
+Expected: `0|0`. Anything else: STOP.
+
+## 4. Copy the new dump and verify it
+
+```bash
+scp anidev-prod-20261210.dump <server>:/root/
+sha256sum /root/anidev-prod-20261210.dump   # must equal the value above
+docker cp /root/anidev-prod-20261210.dump <prod-postgres-container>:/tmp/
+```
+
+## 5. Restore
+
+Option A (recreate the database; preferred):
+
+```bash
+docker exec <prod-postgres-container> psql -U <superuser> -d postgres -c \
+  'drop database <db>' -c 'create database <db> owner <role>'
+docker exec <prod-postgres-container> pg_restore -U <superuser> -d <db> \
+  --no-owner --no-privileges --exit-on-error /tmp/anidev-prod-20261210.dump
+```
+
+Option B (in place, keeps the database object):
+
+```bash
+docker exec <prod-postgres-container> pg_restore -U <superuser> -d <db> \
+  --clean --if-exists --no-owner --no-privileges /tmp/anidev-prod-20261210.dump
+```
+
+Objects are then owned by the restoring superuser. Re-grant to the app role:
+
+```sql
+ALTER DATABASE <db> OWNER TO <role>;
+GRANT ALL ON SCHEMA public, drizzle, ingest TO <role>;
+GRANT ALL ON ALL TABLES IN SCHEMA public, drizzle, ingest TO <role>;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public, drizzle, ingest TO <role>;
+-- or ALTER TABLE ... OWNER TO <role> for every table if the app runs DDL
+```
+
+Ensure extensions (needs a superuser; no-op if present):
+
+```sql
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+```
+
+## 6. Post-restore checks
+
+```bash
+psql -f scripts/db/audit/audit.sql -At -F, (against <db>) > audit-prod.csv
+```
+
+`audit.sql` is read-only. It must equal the reference output below.
+
+Migrations:
+
+```sql
+select count(*) from drizzle.__drizzle_migrations;   -- 21
+```
+
+Expected row counts:
+
+| Table | Rows |
+| --- | --- |
+| public.anime | 31330 |
+| public.anime_external_ids | 31323 |
+| public.episode | 439438 |
+| public.character | 284313 |
+| public.manga | 87076 |
+| public.staff | 71567 |
+| public.music | 28305 |
+| public.artist | 14507 |
+| public.producer | 3012 |
+| ingest.anime_mapping_reference | 30665 |
+| ingest.run | 89 |
+| ingest.task | 343221 |
+| drizzle.__drizzle_migrations | 21 |
+| user, session, account, verification, user_anime_list, watch_progress, search_history, profile | 0 |
+
+Audit lines that are non-zero by design (all others are 0): coverage
+`airing_anime_broadcast_day_null` 265, `anime_score_null` 10691,
+`anime_without_studio_role` 12485, `character_without_about` 109360,
+`episode_aired_outside_anime_range` 2357, `episode_over_anime_limit` 20,
+`episode_placeholder_title` 215416, `staff_without_about` 28806; duplicates
+`anime_music_sequence_collisions` 4; parental `null_rating_erotica_genre` 85;
+fixtures (e2e rows, ids 999000000-999999999) `anime_e2e_ids` 4,
+`character_e2e_ids` 1, `genre_e2e_ids` 2, `manga_e2e_ids` 1,
+`music_e2e_ids` 1, `producer_e2e_ids` 1, `staff_e2e_ids` 1. The e2e fixture
+rows ride along in the dump; delete them separately if production must not
+show them.
+
+## 7. Start and smoke-test
+
+Start `<app-service>` (not the scraper yet), then:
+
+```bash
+curl -fsS <base-url>/api/health/readiness           # 200, all components up
+curl -fsS <base-url>/api/anime/52991/full | head -c 2000   # corrected data
+```
+
+Open an episode list (for example `/api/anime/52991/episodes`) and check the
+titles are real, not `Episode NN`, for the aired episodes.
+
+## 8. Resume the scraper
+
+Only after the scraper branches are deployed (step 1.2). Start
+`<scraper-service>` with `SCRAPER_MODE` set exactly as before the stop.
+Watch its first run for new Kitsu mapping collisions: re-run `audit.sql`
+and compare.
+
+## 9. Rollback
+
+Restore the step 3 backup the same way as step 5 (Option A), using
+`/root/<db>-before-promote.dump`, re-grant, re-check, then restart the app
+and the scraper. Because production has no user data, nothing written
+between restore and rollback needs preserving.
+
+## 10. Cleanup
+
+Remove `/tmp/anidev-prod-20261210.dump` from the container and the dumps from
+`/root` once the new state is confirmed.
