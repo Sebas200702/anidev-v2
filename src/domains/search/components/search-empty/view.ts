@@ -4,26 +4,13 @@
  * @module domains/search/components/search-empty/view
  */
 import { buildSearchPath, type SearchUrlState } from '@search/utils/search-url'
+import type { EmptyAction, EmptyView } from './types'
 
-/** A link button of the empty state. */
-export interface EmptyAction {
-  label: string
-  href: string
-  isPrimary?: boolean
-}
-
-/** What the empty state says and offers. */
-export interface EmptyView {
-  title: string
-  text: string
-  actions: EmptyAction[]
-}
-
-const pathOf = (state: SearchUrlState, over: Partial<SearchUrlState>) =>
+const buildPath = (state: SearchUrlState, over: Partial<SearchUrlState>) =>
   buildSearchPath({ ...state, ...over })
 
 /** Bare query on its own catalog (filters and page dropped). */
-const unfiltered = (state: SearchUrlState) =>
+const buildUnfilteredPath = (state: SearchUrlState) =>
   buildSearchPath({
     type: state.type,
     q: state.q,
@@ -34,17 +21,17 @@ const unfiltered = (state: SearchUrlState) =>
   })
 
 /** Widening to every catalog, when there is a query and somewhere to go. */
-const allCatalogs = (state: SearchUrlState): EmptyAction[] =>
+const getAllCatalogsActions = (state: SearchUrlState): EmptyAction[] =>
   state.q && state.type !== 'all'
     ? [
         {
           label: 'Search all catalogs',
-          href: unfiltered({ ...state, type: 'all' }),
+          href: buildUnfilteredPath({ ...state, type: 'all' }),
         },
       ]
     : []
 
-const primaryFirst = (actions: EmptyAction[]) =>
+const markFirstPrimary = (actions: EmptyAction[]) =>
   actions.map((action, index) =>
     index === 0 ? { ...action, isPrimary: true } : action
   )
@@ -63,17 +50,17 @@ export const buildEmptyView = (
     return {
       title: 'This page is past the last result',
       text: 'The results got shorter since this link was made.',
-      actions: primaryFirst([
-        { label: 'Back to page 1', href: pathOf(state, { page: 1 }) },
+      actions: markFirstPrimary([
+        { label: 'Back to page 1', href: buildPath(state, { page: 1 }) },
       ]),
     }
   if (filterCount > 0)
     return {
       title: 'Nothing matches these filters',
       text: 'Remove a filter or two, or widen the search to every catalog.',
-      actions: primaryFirst([
-        { label: 'Clear filters', href: unfiltered(state) },
-        ...allCatalogs(state),
+      actions: markFirstPrimary([
+        { label: 'Clear filters', href: buildUnfilteredPath(state) },
+        ...getAllCatalogsActions(state),
       ]),
     }
   return {
@@ -82,6 +69,6 @@ export const buildEmptyView = (
       state.type === 'all'
         ? 'Nothing in any catalog. Check the spelling or try a shorter term.'
         : 'Check the spelling, try a shorter term or look in other catalogs.',
-    actions: primaryFirst(allCatalogs(state)),
+    actions: markFirstPrimary(getAllCatalogsActions(state)),
   }
 }

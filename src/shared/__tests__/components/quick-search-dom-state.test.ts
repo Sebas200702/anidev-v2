@@ -10,16 +10,17 @@ import {
   getParts,
   make,
   setTabCounts,
-} from '@components/quick-search/dom'
-import type { QuickSearchParts } from '@components/quick-search/dom'
+} from '@components/quick-search/dom/elements'
+import type { QuickSearchParts } from '@components/quick-search/dom/elements'
 import {
   getFullSearchHref,
-  setLoading,
+  startLoading,
+  stopLoading,
   showStatus,
   showView,
   state,
   updateFooter,
-} from '@components/quick-search/state'
+} from '@components/quick-search/session/state'
 
 const DIALOG = `<dialog id="quick-search">
   <div data-qs-loader></div>
@@ -104,11 +105,11 @@ describe('quick-search state', () => {
 
   it('freezes the list while loading, with or without a loader', () => {
     const parts = mount()
-    setLoading(parts, true)
+    startLoading(parts)
     expect(parts.results.inert).toBe(true)
     expect(parts.status.getAttribute('aria-busy')).toBe('true')
     expect(parts.loader?.dataset.active).toBe('true')
-    setLoading({ ...parts, loader: null }, false)
+    stopLoading({ ...parts, loader: null })
     expect(parts.results.getAttribute('aria-busy')).toBe('false')
     expect(parts.loader?.dataset.active).toBe('true')
   })

@@ -13,7 +13,7 @@ import type { ResolvedFacets } from './service'
  * effort: the ids still filter correctly, so a failed lookup only leaves
  * `Studio #id` labels.
  */
-export const nameCompanies = async (
+export const resolveCompanyNames = async (
   state: SearchUrlState,
   filters: ResolvedFacets
 ): Promise<void> => {

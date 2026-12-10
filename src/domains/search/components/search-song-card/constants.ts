@@ -24,6 +24,3 @@ export const WAVEFORM_HEIGHT_CLASSES = [
 
 /** Number of distinct bar heights. */
 export const WAVEFORM_LEVELS = WAVEFORM_HEIGHT_CLASSES.length
-
-/** Marks the element the theme player writes progress onto. */
-export const THEME_CARD_ATTRIBUTE = 'data-theme-card'

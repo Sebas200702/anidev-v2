@@ -21,7 +21,7 @@ interface Props {
 const { group, formId } = Astro.props as Props
 const { name, label, kind, options } = group
 const fieldClass =
-  'border-border-strong bg-surface text-neutral-200 focus-visible:outline-focus h-8.5 w-full rounded-[2px] border px-2.5 text-[13px] focus-visible:outline-2'
+  'border-border-strong bg-surface text-neutral-200 focus-visible:outline-focus h-8.5 w-full rounded-editorial border px-2.5 text-[13px] focus-visible:outline-2'
 const hasRelevance = options.some(({ value }) => value === 'relevance')
 const [toggle] = options
 ---
@@ -32,7 +32,7 @@ const [toggle] = options
       <select name={name} form={formId} aria-label={label} class={`${fieldClass} cursor-pointer appearance-none pr-8`}>
         {!hasRelevance && <option value="">{name === 'sort' ? 'Default' : `Any ${label.toLowerCase()}`}</option>}
         {options.map((option) => (
-          <option value={option.value} selected={option.checked}>{option.label}</option>
+          <option value={option.value} selected={option.isChecked}>{option.label}</option>
         ))}
       </select>
       <IconChevronDown aria-hidden="true" className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-neutral-300" />
@@ -47,10 +47,10 @@ const [toggle] = options
 {kind === 'range' && <FilterRange group={group} formId={formId} />}
 {
   kind === 'segment' && (
-    <div class="border-border-strong grid auto-cols-fr grid-flow-col overflow-hidden rounded-[2px] border">
+    <div class="border-border-strong grid auto-cols-fr grid-flow-col overflow-hidden rounded-editorial border">
       {options.map((option) => (
         <label class="relative border-r border-neutral-900 last:border-r-0">
-          <input type="radio" name={name} value={option.value} checked={option.checked} form={formId} class="peer sr-only" />
+          <input type="radio" name={name} value={option.value} checked={option.isChecked} form={formId} class="peer sr-only" />
           <span class="font-label peer-checked:bg-brand-700 peer-focus-visible:outline-focus flex h-7.5 cursor-pointer items-center justify-center px-1 text-[11px] tracking-[0.06em] whitespace-nowrap text-neutral-300 hover:text-neutral-50 peer-checked:text-neutral-50 peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2">
             {option.label}
           </span>
@@ -63,7 +63,7 @@ const [toggle] = options
   kind === 'toggle' && toggle && (
     <label class="flex cursor-pointer items-center justify-between text-[13px] text-neutral-200">
       <span>{toggle.label}</span>
-      <input type="checkbox" name={name} value={toggle.value} checked={toggle.checked} form={formId} class="peer sr-only" />
+      <input type="checkbox" name={name} value={toggle.value} checked={toggle.isChecked} form={formId} class="peer sr-only" />
       <span aria-hidden="true" class="peer-checked:bg-brand-700 peer-focus-visible:outline-focus relative h-4.5 w-8.5 shrink-0 rounded-full bg-neutral-900 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 after:absolute after:top-0.5 after:left-0.5 after:size-3.5 after:rounded-full after:bg-neutral-400 after:transition-transform peer-checked:after:translate-x-4 peer-checked:after:bg-neutral-50 motion-reduce:after:transition-none" />
     </label>
   )

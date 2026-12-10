@@ -8,10 +8,10 @@
  * catalog's vocabulary makes the whole state unresolvable, and the route
  * answers 404, so crawlers cannot mint junk facet pages.
  */
-import { ADULT_MANGA_GENRES } from '@manga/constants'
+import { SEARCH_HIDDEN_GENRES } from '@search/constants'
 import type { SearchUrlState } from '@search/utils/search-url'
 import { searchFacetsRepository } from '@search/repositories/search-facets'
-import { nameCompanies } from './company-names'
+import { resolveCompanyNames } from './company-names'
 import {
   ANIME_VOCABULARIES,
   demographicVocabulary,
@@ -40,9 +40,6 @@ export type ResolveFacetsResult =
   | { ok: true; filters: ResolvedFacets }
   | { ok: false }
 
-/** Adult genres are never offered as browse links or filter options. */
-const ADULT_GENRES: readonly string[] = ADULT_MANGA_GENRES
-
 type Requested = [keyof ResolvedFacets, string[] | undefined, VocabularySource]
 
 const lookup = (
@@ -54,7 +51,7 @@ const lookup = (
 }
 
 /** Slug facets of `state` that need a vocabulary, per catalog. */
-const requestedFacets = (state: SearchUrlState): Requested[] => {
+const getRequestedFacets = (state: SearchUrlState): Requested[] => {
   if (state.type === 'anime' || state.type === 'manga') {
     const vocabularies =
       state.type === 'anime' ? ANIME_VOCABULARIES : MANGA_VOCABULARIES
@@ -71,6 +68,11 @@ const requestedFacets = (state: SearchUrlState): Requested[] => {
   return []
 }
 
+/**
+ * Facet vocabularies and slug resolution of the search page.
+ *
+ * @see {@link countFilterOptions} for the per-option counts
+ */
 export const searchFacetsService = {
   /**
    * Maps the state's slug facets to stored names for its catalog.
@@ -80,13 +82,13 @@ export const searchFacetsService = {
    */
   async resolve(state: SearchUrlState): Promise<ResolveFacetsResult> {
     const filters: ResolvedFacets = {}
-    for (const [key, slugs, getVocabulary] of requestedFacets(state)) {
+    for (const [key, slugs, getVocabulary] of getRequestedFacets(state)) {
       if (!slugs?.length) continue
       const names = lookup(slugs, await getVocabulary())
       if (!names) return { ok: false }
       filters[key] = names
     }
-    await nameCompanies(state, filters)
+    await resolveCompanyNames(state, filters)
     return { ok: true, filters }
   },
 
@@ -103,7 +105,7 @@ export const searchFacetsService = {
    */
   async listGenres(): Promise<string[]> {
     return [...(await genreVocabulary()).values()]
-      .filter((name) => !ADULT_GENRES.includes(name))
+      .filter((name) => !SEARCH_HIDDEN_GENRES.includes(name))
       .sort((a, b) => a.localeCompare(b))
   },
 
@@ -114,7 +116,7 @@ export const searchFacetsService = {
    * @throws {InfraError} When the counts cannot be read
    */
   listPopularGenres(limit: number): Promise<{ name: string; count: number }[]> {
-    return searchFacetsRepository.listPopularGenres(limit, ADULT_GENRES)
+    return searchFacetsRepository.listPopularGenres(limit, SEARCH_HIDDEN_GENRES)
   },
 
   /**

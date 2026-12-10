@@ -11,28 +11,28 @@ import { z } from 'zod'
 import { CATALOG_SEARCH_API_TYPES } from '@search/constants'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 import {
-  animePreview,
-  artistPreview,
-  characterPreview,
-  magazinePreview,
-  mangaPreview,
-  musicPreview,
+  animePreviewSchema,
+  artistPreviewSchema,
+  characterPreviewSchema,
+  magazinePreviewSchema,
+  mangaPreviewSchema,
+  musicPreviewSchema,
   type songSchema,
-  staffPreview,
-  studioPreview,
+  staffPreviewSchema,
+  studioPreviewSchema,
   type workSchema,
 } from './search-preview-parts-schema'
 
 /** One preview, discriminated by its catalog `type`. */
 export const searchPreviewSchema = z.discriminatedUnion('type', [
-  animePreview,
-  mangaPreview,
-  musicPreview,
-  characterPreview,
-  artistPreview,
-  staffPreview,
-  studioPreview,
-  magazinePreview,
+  animePreviewSchema,
+  mangaPreviewSchema,
+  musicPreviewSchema,
+  characterPreviewSchema,
+  artistPreviewSchema,
+  staffPreviewSchema,
+  studioPreviewSchema,
+  magazinePreviewSchema,
 ])
 
 /**
@@ -55,7 +55,11 @@ export const searchPreviewRequestSchema = z.object({
 export const searchPreviewResponseSchema =
   createApiResponseSchema(searchPreviewSchema)
 
+/** One preview payload, discriminated by catalog `type`. */
 export type SearchPreview = z.infer<typeof searchPreviewSchema>
+/** Validated `?type=&id=` of `GET /api/search/preview`. */
 export type SearchPreviewQuery = z.infer<typeof searchPreviewQuerySchema>
+/** A playable song inside a preview. */
 export type SearchPreviewSong = z.infer<typeof songSchema>
+/** A linked work (poster/cover) inside a preview. */
 export type SearchPreviewWork = z.infer<typeof workSchema>

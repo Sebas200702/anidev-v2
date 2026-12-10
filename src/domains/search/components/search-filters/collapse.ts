@@ -10,8 +10,7 @@
  */
 import { SEARCH_FILTERS_COLLAPSED_KEY } from '@search/constants'
 import { parseCollapsed, withGroupState } from './collapse-state'
-
-const SELECTOR = 'details[data-filter-group]'
+import { FILTER_GROUP_SELECTOR } from './constants'
 
 const read = (): string[] => {
   try {
@@ -32,14 +31,19 @@ const write = (names: string[]) => {
 /** Folds the remembered groups of the current page. */
 const applyCollapsed = () => {
   const folded = new Set(read())
-  for (const group of document.querySelectorAll<HTMLDetailsElement>(SELECTOR)) {
+  for (const group of document.querySelectorAll<HTMLDetailsElement>(
+    FILTER_GROUP_SELECTOR
+  )) {
     if (folded.has(group.dataset.filterGroup ?? '')) group.open = false
   }
 }
 
 const onToggle = (event: Event) => {
   const target = event.target
-  if (!(target instanceof HTMLDetailsElement) || !target.matches(SELECTOR))
+  if (
+    !(target instanceof HTMLDetailsElement) ||
+    !target.matches(FILTER_GROUP_SELECTOR)
+  )
     return
   write(withGroupState(read(), target.dataset.filterGroup ?? '', target.open))
 }

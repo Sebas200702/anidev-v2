@@ -27,7 +27,8 @@ export const songSchema = z.object({
   audioUrl: z.string(),
 })
 
-export const animePreview = z.object({
+/** Anime preview extras: synopsis, genres, airing and source facts. */
+export const animePreviewSchema = z.object({
   type: z.literal('anime'),
   imageUrl: z.string(),
   synopsis: text,
@@ -41,7 +42,8 @@ export const animePreview = z.object({
   scoredBy: z.number().int().nullable(),
 })
 
-export const mangaPreview = z.object({
+/** Manga preview extras: synopsis, genres, authors, run and anime adaptation. */
+export const mangaPreviewSchema = z.object({
   type: z.literal('manga'),
   imageUrl: z.string(),
   synopsis: text,
@@ -54,7 +56,8 @@ export const mangaPreview = z.object({
   adaptation: workSchema.nullable(),
 })
 
-export const musicPreview = z.object({
+/** Song preview extras: anime, sequence, streams and more songs by the artist. */
+export const musicPreviewSchema = z.object({
   type: z.literal('music'),
   imageUrl: z.string(),
   typeCode: z.string(),
@@ -66,7 +69,8 @@ export const musicPreview = z.object({
   moreByArtist: z.array(songSchema),
 })
 
-export const characterPreview = z.object({
+/** Character preview extras: voice cast and anime appearances. */
+export const characterPreviewSchema = z.object({
   type: z.literal('characters'),
   imageUrl: z.string(),
   voiceCast: z.array(
@@ -75,7 +79,8 @@ export const characterPreview = z.object({
   appearances: z.array(workSchema),
 })
 
-export const artistPreview = z.object({
+/** Artist preview extras: OP/ED counts and top songs. */
+export const artistPreviewSchema = z.object({
   type: z.literal('artists'),
   imageUrl: text,
   opCount: count,
@@ -83,7 +88,8 @@ export const artistPreview = z.object({
   topSongs: z.array(songSchema),
 })
 
-export const staffPreview = z.object({
+/** Staff preview extras: kanji name, credit counts, dub languages and known roles. */
+export const staffPreviewSchema = z.object({
   type: z.literal('staff'),
   imageUrl: z.string(),
   kanji: text,
@@ -101,7 +107,8 @@ export const staffPreview = z.object({
   ),
 })
 
-export const studioPreview = z.object({
+/** Studio preview extras: about text, founding and notable works. */
+export const studioPreviewSchema = z.object({
   type: z.literal('studios'),
   about: text,
   established: text,
@@ -109,7 +116,8 @@ export const studioPreview = z.object({
   notableWorks: z.array(workSchema),
 })
 
-export const magazinePreview = z.object({
+/** Magazine preview extras: run counts by status and top serialized manga. */
+export const magazinePreviewSchema = z.object({
   type: z.literal('magazines'),
   works: count,
   publishing: count,

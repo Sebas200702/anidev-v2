@@ -1,4 +1,6 @@
 /**
+ * Data access for producer logos.
+ *
  * @module domains/media/repositories/producer-media
  * @remarks Database access for producer (studio and magazine) logos stored
  * in the `producer_media` table.
@@ -10,6 +12,12 @@ import { and, asc, eq } from 'drizzle-orm'
 import type { MediaAsset } from '@media/types/media-types'
 import type { GetProducerMediaByTypeParams } from './types'
 
+/**
+ * Reads producer (studio / magazine) logos from `producer_media`.
+ *
+ * @remarks Every query wraps failures with {@link dbError}.
+ * @see {@link module:domains/media/mappers/media-url} for the public URLs
+ */
 export const producerMediaRepository = {
   /**
    * Media of one producer and type, preferred variant first (`priority`).

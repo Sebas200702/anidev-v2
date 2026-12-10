@@ -5,8 +5,8 @@
  * @module shared/__tests__/components/quick-search-render-actions
  */
 import { describe, expect, it } from 'vitest'
-import { makeActions } from '@components/quick-search/preview-actions'
-import type { QuickSearchRow } from '@components/quick-search/types'
+import { makeActions } from '@components/quick-search/preview/actions'
+import type { QuickSearchRow } from '@utils/search-rows'
 
 const row = (extra: Partial<QuickSearchRow>): QuickSearchRow => ({
   id: 'x-1',

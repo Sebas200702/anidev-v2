@@ -6,4 +6,4 @@
 
 export { default as LoadingBar } from './loading-bar.astro'
 export type { LoadingBarProps } from './types'
-export { setLoadingBar } from './control'
+export { finishLoadingBar, startLoadingBar } from './control'

@@ -5,22 +5,8 @@
  */
 import { SEARCH_SORTS_BY_TYPE } from '@search/constants'
 import { buildSearchPath, type SearchUrlState } from '@search/utils/search-url'
-import { humanize, SORT_LABELS } from '../search-filters/labels'
-
-/** One entry of the sort menu. */
-export interface ToolbarSort {
-  label: string
-  href: string
-  isCurrent: boolean
-}
-
-export interface ToolbarView {
-  /** `25–48`, or `0` without results. */
-  range: string
-  /** Label of the order in use. */
-  current: string
-  sorts: ToolbarSort[]
-}
+import { humanize, SORT_LABELS } from '@search/utils/search-labels'
+import type { ToolbarSort, ToolbarView } from './types'
 
 /**
  * The page's default order comes first: `Best match` with a query (the
@@ -33,7 +19,7 @@ export const buildToolbarView = (
 ): ToolbarView => {
   const first = (state.page - 1) * pageSize + 1
   const last = Math.min(state.page * pageSize, total)
-  const hrefFor = (sort: string | undefined) =>
+  const buildSortHref = (sort: string | undefined) =>
     buildSearchPath({ ...state, sort, page: 1 })
   const fields = SEARCH_SORTS_BY_TYPE[state.type].filter(
     (sort) => sort !== 'relevance'
@@ -41,12 +27,12 @@ export const buildToolbarView = (
   const sorts: ToolbarSort[] = [
     {
       label: state.q ? SORT_LABELS.relevance : 'Default',
-      href: hrefFor(undefined),
+      href: buildSortHref(undefined),
       isCurrent: !state.sort || state.sort === 'relevance',
     },
     ...fields.map((sort) => ({
       label: SORT_LABELS[sort] ?? humanize(sort),
-      href: hrefFor(sort),
+      href: buildSortHref(sort),
       isCurrent: state.sort === sort,
     })),
   ]

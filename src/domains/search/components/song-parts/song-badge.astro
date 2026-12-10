@@ -1,0 +1,22 @@
+---
+/**
+ * SongBadge — the `OP` / `ED` chip: openings solid brand, endings outlined.
+ *
+ * @module domains/search/components/song-parts/song-badge
+ */
+
+interface Props {
+  badge: string
+  class?: string
+}
+
+const { badge, class: className } = Astro.props as Props
+const tone =
+  badge === 'ED'
+    ? 'bg-brand-950 text-editorial-ink border-brand-900'
+    : 'bg-editorial-accent border-editorial-accent text-neutral-50'
+---
+
+<span class:list={['font-label rounded-editorial shrink-0 border px-1.5 py-0.5 text-[10px] leading-none font-bold tracking-[0.2em] uppercase', tone, className]}>
+  {badge}
+</span>

@@ -42,15 +42,15 @@ describe('buildFilterGroups', () => {
   it('checks the options in the state', () => {
     const [format] = groups(state({ type: 'artists', format: ['op'] }))
     expect(format.options).toEqual([
-      { value: 'op', label: 'Openings', checked: true },
-      { value: 'ed', label: 'Endings', checked: false },
+      { value: 'op', label: 'Openings', isChecked: true },
+      { value: 'ed', label: 'Endings', isChecked: false },
     ])
   })
 
   it('matches stored names to slugs for resolved facets', () => {
     expect(group(state({ genre: ['drama'] }), 'genre')?.options).toEqual([
-      { value: 'Action', label: 'Action', checked: false },
-      { value: 'Drama', label: 'Drama', checked: true },
+      { value: 'Action', label: 'Action', isChecked: false },
+      { value: 'Drama', label: 'Drama', isChecked: true },
     ])
   })
 
@@ -78,7 +78,7 @@ describe('buildFilterGroups', () => {
     expect(when?.kind).toBe('pair')
     expect(when?.children?.map(({ name }) => name)).toEqual(['season', 'year'])
     expect(
-      when?.children?.[1].options.find(({ checked }) => checked)?.value
+      when?.children?.[1].options.find(({ isChecked }) => isChecked)?.value
     ).toBe('2023')
   })
 
@@ -113,7 +113,7 @@ describe('buildFilterGroups — option counts', () => {
     expect(format?.options[0]).toEqual({
       value: 'TV',
       label: 'TV',
-      checked: false,
+      isChecked: false,
       count: 8882,
     })
     expect(format?.options[1].count).toBeUndefined()

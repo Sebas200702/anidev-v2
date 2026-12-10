@@ -11,7 +11,7 @@
  * from {@link splitResults}. The list view swaps posters and portraits for
  * compact rows, and song tiles for waveform rows.
  */
-import AnimeCard from '@anime/components/anime-card/anime-card.astro'
+import { AnimeCard } from '@anime/components/anime-card'
 import type { AnimeCard as AnimeCardData } from '@anime/types'
 import { SearchBookCard } from '@search/components/search-book-card'
 import { SearchCharacterCard } from '@search/components/search-character-card'
@@ -31,7 +31,7 @@ import {
   POSTER_GRID,
   ROW_GRIDS,
 } from './constants'
-import type { SearchRowLayout } from './split'
+import type { SearchRowLayout } from './types'
 
 interface Props {
   /** Accessible name of the list. */

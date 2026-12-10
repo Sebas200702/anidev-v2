@@ -4,3 +4,4 @@
  * @module domains/search/repositories/search-facets
  */
 export * from './repository'
+export type * from './types'

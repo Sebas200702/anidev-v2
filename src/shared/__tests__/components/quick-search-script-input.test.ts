@@ -5,7 +5,7 @@
  */
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { initQuickSearch } from '@components/quick-search/script'
-import { state } from '@components/quick-search/state'
+import { state } from '@components/quick-search/session/state'
 
 // happy-dom's environment transforms for the browser, where the
 // `astro:transitions/client` virtual module cannot resolve; install its
@@ -32,17 +32,17 @@ const mocks = vi.hoisted(() => ({
 }))
 vi.mock('@components/modal/script', () => ({ openModal: mocks.openModal }))
 vi.mock('astro:transitions/client', () => ({ navigate: mocks.navigate }))
-vi.mock('@components/quick-search/search-flow', () => ({
+vi.mock('@components/quick-search/request/search-flow', () => ({
   search: mocks.search,
 }))
-vi.mock('@components/quick-search/history', () => ({
+vi.mock('@components/quick-search/idle/history', () => ({
   loadHistory: mocks.loadHistory,
 }))
-vi.mock('@components/quick-search/trending', () => ({
+vi.mock('@components/quick-search/idle/trending', () => ({
   loadTrending: vi.fn(),
   runTrend: mocks.runTrend,
 }))
-vi.mock('@components/quick-search/audio', () => ({
+vi.mock('@components/quick-search/render/audio', () => ({
   toggleAudio: mocks.toggleAudio,
   stopAudio: mocks.stopAudio,
 }))

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import {
   readSearchSession,
   saveSearchSession,
-} from '@components/quick-search/session'
+} from '@components/quick-search/session/storage'
 
 const memoryStorage = () => {
   const values = new Map<string, string>()

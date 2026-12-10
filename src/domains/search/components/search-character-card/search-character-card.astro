@@ -5,7 +5,7 @@
  * @module domains/search/components/search-character-card
  * @remarks
  * Pure presentational component (the container supplies the enriched
- * {@link CharacterSearchCard}). A round portrait with the brand hard shadow,
+ * {@link CharacterSearchCard}). A round portrait (hard shadow on hover/focus),
  * the name, a `CV <voice actor>` caption ({@link getCharacterVoiceLine}) and
  * the cast role as a tag. It links to the character's best-known anime
  * ({@link getCharacterCardHref}); without one it renders as a plain tile.
@@ -16,7 +16,7 @@
  * <SearchCharacterCard character={card} />
  * ```
  */
-import { UNKNOWN_CHARACTER_ROLE } from '@shared/components/quick-search/constants'
+import { UNKNOWN_CHARACTER_ROLE } from '@utils/search-rows'
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
 import type { CharacterSearchCard } from '@search/services/catalog-search'
@@ -41,7 +41,7 @@ const label = anime ? `${name}, ${role ?? 'character'} in ${anime.title}` : name
     class="group focus-visible:outline-focus flex w-full min-w-0 flex-col items-center gap-1.5 rounded-md text-center focus-visible:outline-2 focus-visible:outline-offset-4"
   >
     <span
-      class="border-border-strong bg-surface-raised shadow-hard group-hover:border-focus group-focus-visible:border-focus mb-1 block size-24 shrink-0 overflow-hidden rounded-full border-2 transition-colors duration-200"
+      class="border-border-strong bg-surface-raised group-hover:border-focus group-hover:shadow-hard group-focus-visible:border-focus group-focus-visible:shadow-hard mb-1 block size-24 shrink-0 overflow-hidden rounded-full border-2 transition-[border-color,box-shadow] duration-200"
     >
       <Picture
         imageUrl={imageUrl}

@@ -3,6 +3,9 @@
  *
  * @module domains/search/constants/cards
  */
+import { type ErrorCode, ErrorCodes } from '@shared/errors/codes'
+import type { CATALOG_SEARCH_API_TYPES } from './catalog'
+
 /** Cast role labels of a character search card, most prominent first. */
 export const SEARCH_CARD_CAST_ROLES = [
   'Main',
@@ -74,3 +77,20 @@ export const SEARCH_ALL_MAX_LIMIT = 10
 
 /** `localStorage` key of the filter groups the visitor folded. */
 export const SEARCH_FILTERS_COLLAPSED_KEY = 'anidev:search-filters:collapsed'
+
+/** A full calendar date (`YYYY-MM-DD`), the only birthday a card shows. */
+export const SEARCH_CARD_ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/
+
+/** 404 code of a missing preview record, per catalog. */
+export const SEARCH_PREVIEW_NOT_FOUND_CODES: Readonly<
+  Record<(typeof CATALOG_SEARCH_API_TYPES)[number], ErrorCode>
+> = {
+  anime: ErrorCodes.ANIME_NOT_FOUND,
+  manga: ErrorCodes.MANGA_NOT_FOUND,
+  music: ErrorCodes.MUSIC_NOT_FOUND,
+  characters: ErrorCodes.CHARACTER_NOT_FOUND,
+  artists: ErrorCodes.MUSIC_NOT_FOUND,
+  staff: ErrorCodes.PERSON_NOT_FOUND,
+  studios: ErrorCodes.PRODUCER_NOT_FOUND,
+  magazines: ErrorCodes.PRODUCER_NOT_FOUND,
+}

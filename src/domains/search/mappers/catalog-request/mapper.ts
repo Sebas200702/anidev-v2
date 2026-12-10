@@ -12,16 +12,16 @@
 import type { ResolvedFacets } from '@search/services/search-facets'
 import {
   capitalize,
-  compact,
-  explicitSort,
+  compactRecord,
+  getExplicitSort,
   joinList,
   listOrUndefined,
-  single,
+  getSingleValue,
 } from './helpers'
 import type { CatalogPageRequest, CatalogState } from './types'
 
 const themeType = (format: readonly string[]) =>
-  single(format)?.toUpperCase() as 'OP' | 'ED' | undefined
+  getSingleValue(format)?.toUpperCase() as 'OP' | 'ED' | undefined
 
 /**
  * Builds the service request for one page of a catalog.
@@ -42,7 +42,7 @@ export const mapCatalogRequest = (
     case 'anime':
       return {
         type: 'anime',
-        params: compact({
+        params: compactRecord({
           query,
           genre: facets.genre,
           status: facets.status,
@@ -59,7 +59,7 @@ export const mapCatalogRequest = (
     case 'manga':
       return {
         type: 'manga',
-        params: compact({
+        params: compactRecord({
           query,
           genre: joinList(facets.genre),
           status: joinList(facets.status),
@@ -68,77 +68,77 @@ export const mapCatalogRequest = (
           magazine: joinList(state.magazine),
           year: state.year,
           scoreMin: state.scoreMin,
-          sort: explicitSort(state.sort),
+          sort: getExplicitSort(state.sort),
           ...paging,
         }) as never,
       }
     case 'music':
       return {
         type: 'music',
-        params: compact({
+        params: compactRecord({
           query,
           type: themeType(state.format),
           provider: joinList(state.listen),
           year: state.year,
-          sort: explicitSort(state.sort),
+          sort: getExplicitSort(state.sort),
           ...paging,
         }) as never,
       }
     case 'artists':
       return {
         type: 'artists',
-        params: compact({
+        params: compactRecord({
           query,
           type: themeType(state.format),
           minSongs: state.min,
           provider: listOrUndefined(state.listen),
-          sort: explicitSort(state.sort),
+          sort: getExplicitSort(state.sort),
           ...paging,
         }),
       }
     case 'characters':
       return {
         type: 'characters',
-        params: compact({
+        params: compactRecord({
           query,
           role: state.role?.map(capitalize) as never,
           language: facets.language,
-          sort: explicitSort(state.sort),
+          sort: getExplicitSort(state.sort),
           ...paging,
         }),
       }
     case 'staff':
       return {
         type: 'staff',
-        params: compact({
+        params: compactRecord({
           query,
-          kind: single(state.kind) as never,
+          kind: getSingleValue(state.kind) as never,
           language: facets.language,
           decade: state.decade,
-          sort: explicitSort(state.sort),
+          sort: getExplicitSort(state.sort),
           ...paging,
         }),
       }
     case 'studios':
       return {
         type: 'studios',
-        params: compact({
+        params: compactRecord({
           query,
           role: listOrUndefined(state.role) as never,
           minTitles: state.min,
           decade: state.decade,
-          sort: explicitSort(state.sort),
+          sort: getExplicitSort(state.sort),
           ...paging,
         }),
       }
     case 'magazines':
       return {
         type: 'magazines',
-        params: compact({
+        params: compactRecord({
           query,
           active: state.status.includes('publishing') || undefined,
           minTitles: state.min,
-          sort: explicitSort(state.sort),
+          sort: getExplicitSort(state.sort),
           ...paging,
         }),
       }

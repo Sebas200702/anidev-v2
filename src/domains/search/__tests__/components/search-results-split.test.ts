@@ -14,9 +14,7 @@ const { splitResults } = await import('@search/components/search-results/split')
 const { ROW_GRIDS, POSTER_GRID } = await import(
   '@search/components/search-results/constants'
 )
-const { formatTabCount } = await import(
-  '@search/components/search-tabs/helpers'
-)
+const { formatTabCount } = await import('@search/utils/format-count')
 
 const result = (type: string) => ({ type, list: [{ id: 1 }] }) as never
 

@@ -10,7 +10,7 @@ import type { SearchSlugFacet, SearchUrlState } from './types'
 
 const encode = (value: string) => encodeURIComponent(value)
 
-const facetSegment = (
+const buildFacetSegment = (
   key: SearchSlugFacet,
   values: readonly string[] | undefined
 ) => {
@@ -18,12 +18,12 @@ const facetSegment = (
   return facet.length ? [`${key}-${facet.map(encode).join('+')}`] : []
 }
 
-const idsSegment = (key: string, ids: readonly number[] | undefined) =>
+const buildIdsSegment = (key: string, ids: readonly number[] | undefined) =>
   ids?.length
     ? [`${key}-${[...new Set(ids)].sort((a, b) => a - b).join('+')}`]
     : []
 
-const numberSegment = (key: string, value: number | undefined) =>
+const buildNumberSegment = (key: string, value: number | undefined) =>
   value !== undefined ? [`${key}-${value}`] : []
 
 /**
@@ -36,21 +36,21 @@ export const buildSearchPath = (state: SearchUrlState): string => {
   const isDefaultSort = !state.sort || (state.sort === 'relevance' && !!q)
   const segments = [
     ...(q ? [`q-${encode(q)}`] : []),
-    ...facetSegment('genre', state.genre),
-    ...facetSegment('status', state.status),
-    ...facetSegment('format', state.format),
-    ...facetSegment('demo', state.demo),
-    ...facetSegment('role', state.role),
-    ...facetSegment('kind', state.kind),
-    ...facetSegment('lang', state.lang),
-    ...facetSegment('listen', state.listen),
-    ...idsSegment('producer', state.producer),
-    ...idsSegment('magazine', state.magazine),
+    ...buildFacetSegment('genre', state.genre),
+    ...buildFacetSegment('status', state.status),
+    ...buildFacetSegment('format', state.format),
+    ...buildFacetSegment('demo', state.demo),
+    ...buildFacetSegment('role', state.role),
+    ...buildFacetSegment('kind', state.kind),
+    ...buildFacetSegment('lang', state.lang),
+    ...buildFacetSegment('listen', state.listen),
+    ...buildIdsSegment('producer', state.producer),
+    ...buildIdsSegment('magazine', state.magazine),
     ...(state.year ? [`year-${state.year}`] : []),
     ...(state.season ? [`season-${state.season}`] : []),
-    ...numberSegment('decade', state.decade),
-    ...numberSegment('score', state.scoreMin),
-    ...numberSegment('min', state.min),
+    ...buildNumberSegment('decade', state.decade),
+    ...buildNumberSegment('score', state.scoreMin),
+    ...buildNumberSegment('min', state.min),
     ...(isDefaultSort ? [] : [`sort-${state.sort}`]),
     ...(state.page > 1 ? [`page-${state.page}`] : []),
   ]

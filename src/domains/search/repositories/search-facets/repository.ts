@@ -5,21 +5,17 @@
  */
 import { db } from '@db/client'
 import { demographic, genre } from '@db/schemas/anime-taxonomy'
-import {
-  animeCompanyTitlesSql,
-  magazineTitlesSql,
-} from '@search/repositories/search-producers/titles'
 import { sql } from 'drizzle-orm'
 import { dbError } from '@shared/errors/db-errors'
+import { popularGenresSql, producerNamesSql, titleFacetCountsSql } from './sql'
+import type { TitleFacet, TitleFacetCounts } from './types'
 
-/** Filter fields that carry catalog-wide option counts. */
-export type TitleFacet = 'format' | 'status' | 'genre' | 'demo'
-
-/** Title count per stored value, per filter field. */
-export type TitleFacetCounts = Partial<
-  Record<TitleFacet, Record<string, number>>
->
-
+/**
+ * Reads the facet vocabularies (genres, demographics, producer names) and
+ * the per-value title counts shown beside the filter options.
+ *
+ * @remarks Every query wraps failures with {@link dbError}.
+ */
 export const searchFacetsRepository = {
   /**
    * Lists every genre name (a few dozen rows).
@@ -66,15 +62,9 @@ export const searchFacetsRepository = {
       ids.map((id) => sql`${id}`),
       sql`, `
     )})`
-    const titles =
-      kind === 'studio'
-        ? animeCompanyTitlesSql(scope)
-        : magazineTitlesSql(scope)
     try {
       const { rows } = await db.execute<{ producer_id: number; title: string }>(
-        sql`SELECT DISTINCT ON (producer_id) producer_id, title
-          FROM (${titles}) names
-          ORDER BY producer_id, (type = 'Default') DESC, id`
+        producerNamesSql(scope, kind)
       )
       return new Map(rows.map((row) => [Number(row.producer_id), row.title]))
     } catch (error) {
@@ -92,18 +82,9 @@ export const searchFacetsRepository = {
     limit: number,
     excluded: readonly string[]
   ): Promise<{ name: string; count: number }[]> {
-    const skip = excluded.length
-      ? sql`WHERE g.name NOT IN (${sql.join(
-          excluded.map((name) => sql`${name}`),
-          sql`, `
-        )})`
-      : sql``
     try {
       const { rows } = await db.execute<{ name: string; count: string }>(
-        sql`SELECT g.name, count(*) AS count
-          FROM anime_genre ag JOIN genre g ON g.mal_id = ag.genre_id
-          ${skip}
-          GROUP BY g.name ORDER BY count(*) DESC, g.name LIMIT ${limit}`
+        popularGenresSql(limit, excluded)
       )
       return rows.map(({ name, count }) => ({ name, count: Number(count) }))
     } catch (error) {
@@ -121,26 +102,12 @@ export const searchFacetsRepository = {
   async countTitleFacets(
     catalog: 'anime' | 'manga'
   ): Promise<TitleFacetCounts> {
-    const table = sql.raw(catalog)
-    const genres = sql.raw(`${catalog}_genre`)
-    const demographics = sql.raw(`${catalog}_demographic`)
-    const id = sql.raw(`${catalog}_id`)
     try {
       const { rows } = await db.execute<{
         f: TitleFacet
         v: string
         n: string
-      }>(
-        sql`SELECT 'format' AS f, type AS v, count(*) AS n FROM ${table}
-            WHERE type IS NOT NULL GROUP BY type
-          UNION ALL SELECT 'status', status, count(*) FROM ${table}
-            WHERE status IS NOT NULL GROUP BY status
-          UNION ALL SELECT 'genre', g.name, count(DISTINCT x.${id})
-            FROM ${genres} x JOIN genre g ON g.mal_id = x.genre_id GROUP BY g.name
-          UNION ALL SELECT 'demo', d.name, count(DISTINCT x.${id})
-            FROM ${demographics} x JOIN demographic d
-            ON d.mal_id = x.demographic_id GROUP BY d.name`
-      )
+      }>(titleFacetCountsSql(catalog))
       const counts: TitleFacetCounts = {}
       for (const { f, v, n } of rows) {
         counts[f] = { ...counts[f], [v]: Number(n) }

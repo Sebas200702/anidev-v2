@@ -5,14 +5,17 @@
  */
 import { searchEnrichmentRepository as repository } from '@search/repositories/search-enrichment'
 import { logger } from '@utils/logger-util'
-import type { CatalogSearchCardsPage, CatalogSearchResult } from '../types'
+import type {
+  CatalogSearchCardsPage,
+  CatalogSearchResult,
+} from '@search/services/catalog-search/types'
 import {
   mergeAnimeCard,
   mergeArtistCard,
   mergeCharacterCard,
   mergeMangaCard,
   mergeStaffCard,
-} from './mappers'
+} from '@search/mappers/search-enrichment'
 
 /** How one catalog loads and merges its enrichment rows. */
 type Enricher<Card, Row, Out> = {
@@ -47,7 +50,7 @@ const enrichList = async <Card, Row, Out>(
   return list.map((card) => merge(card, byId.get(cardId(card))))
 }
 
-const byMalId = ({ malId }: { malId: number }) => malId
+const getMalId = ({ malId }: { malId: number }) => malId
 
 /**
  * Adds the search-only fields to the cards of one page.
@@ -66,8 +69,8 @@ export const enrichCatalogPage = async (
         ...page,
         list: await enrichList(page.list, {
           type,
-          cardId: byMalId,
-          rowId: byMalId,
+          cardId: getMalId,
+          rowId: getMalId,
           load: repository.getAnime,
           merge: mergeAnimeCard,
         }),
@@ -77,8 +80,8 @@ export const enrichCatalogPage = async (
         ...page,
         list: await enrichList(page.list, {
           type,
-          cardId: byMalId,
-          rowId: byMalId,
+          cardId: getMalId,
+          rowId: getMalId,
           load: repository.getManga,
           merge: mergeMangaCard,
         }),
@@ -88,8 +91,8 @@ export const enrichCatalogPage = async (
         ...page,
         list: await enrichList(page.list, {
           type,
-          cardId: byMalId,
-          rowId: byMalId,
+          cardId: getMalId,
+          rowId: getMalId,
           load: repository.getCharacters,
           merge: mergeCharacterCard,
         }),
@@ -99,8 +102,8 @@ export const enrichCatalogPage = async (
         ...page,
         list: await enrichList(page.list, {
           type,
-          cardId: byMalId,
-          rowId: byMalId,
+          cardId: getMalId,
+          rowId: getMalId,
           load: repository.getStaff,
           merge: mergeStaffCard,
         }),

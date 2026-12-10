@@ -28,8 +28,13 @@ type Searched = { group: CatalogSearchAllGroup; isStale: boolean }
 const cacheKey = (query: CatalogSearchAllQuery) =>
   `${CacheKeyPrefix.SearchAll}:${stableStringify(query)}`
 
-const emptyGroup = (type: CatalogType, error: boolean) =>
-  ({ type, list: [], total: 0, error }) as CatalogSearchAllGroup
+/** A catalog that answered with no hits. */
+const buildEmptyGroup = (type: CatalogType) =>
+  ({ type, list: [], total: 0, error: false }) as CatalogSearchAllGroup
+
+/** A catalog whose search failed (the other sections still render). */
+const buildFailedGroup = (type: CatalogType) =>
+  ({ type, list: [], total: 0, error: true }) as CatalogSearchAllGroup
 
 /** People catalogs need a longer query; below it they are simply empty. */
 const isSearchable = (type: CatalogType, q: string) =>
@@ -42,7 +47,7 @@ const searchCatalog = async (
   { q, limit }: CatalogSearchAllQuery
 ): Promise<Searched> => {
   if (!isSearchable(type, q)) {
-    return { group: emptyGroup(type, false), isStale: false }
+    return { group: buildEmptyGroup(type), isStale: false }
   }
   const { value, isStale } = await catalogSearchService.search({
     q,
@@ -69,7 +74,7 @@ const searchEveryCatalog = async (
     if (result.status === 'fulfilled') return result.value
     const type = CATALOG_SEARCH_API_TYPES[index]
     logger.warn({ err: result.reason, type }, 'search all: catalog failed')
-    return { group: emptyGroup(type, true), isStale: false }
+    return { group: buildFailedGroup(type), isStale: false }
   })
 }
 
@@ -98,7 +103,7 @@ export const catalogSearchAllService = {
     query: CatalogSearchAllQuery
   ): Promise<StaleResult<CatalogSearchAllGroup[]>> {
     const key = cacheKey(query)
-    let anyStale = false
+    let isAnyStale = false
     const { value, isStale } = await withStaleCache<CatalogSearchAllGroup[]>({
       key,
       staleKey: `${key}:stale`,
@@ -108,14 +113,15 @@ export const catalogSearchAllService = {
         cacheSet(key, groups, { ttlSeconds: CacheTtl.Medium }),
       setStaleCache: (staleKey, groups) =>
         cacheSet(staleKey, groups, { ttlSeconds: CacheTtl.Stale }),
-      shouldCache: (groups) => !anyStale && groups.every(({ error }) => !error),
+      shouldCache: (groups) =>
+        !isAnyStale && groups.every(({ error }) => !error),
       schema: catalogSearchAllResultSchema,
       compute: async () => {
         const searched = await searchEveryCatalog(query)
-        anyStale = searched.some((entry) => entry.isStale)
+        isAnyStale = searched.some((entry) => entry.isStale)
         return searched.map(({ group }) => group)
       },
     })
-    return { value, isStale: isStale || anyStale }
+    return { value, isStale: isStale || isAnyStale }
   },
 }

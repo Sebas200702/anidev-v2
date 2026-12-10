@@ -3,7 +3,8 @@
  *
  * @module domains/search/components/search-top-result/parts-people
  */
-import { type PartsOf, works, searchHref, count } from './parts-helpers'
+import { mapWorks, buildSearchHref, buildCountMetric } from './parts-helpers'
+import type { PartsOf } from './types'
 
 /** Top result parts of characters, artists, staff. */
 export const PARTS_PEOPLE: Pick<PartsOf, 'characters' | 'artists' | 'staff'> = {
@@ -12,19 +13,22 @@ export const PARTS_PEOPLE: Pick<PartsOf, 'characters' | 'artists' | 'staff'> = {
       preview?.voiceCast.find(({ language }) => language === 'Japanese') ??
       preview?.voiceCast[0]
     return {
-      metric: count(Number(card.animeCount ?? 0), 'Anime'),
+      metric: buildCountMetric(Number(card.animeCount ?? 0), 'Anime'),
       context: preview?.appearances.length
-        ? { label: 'Appears in', items: works(preview.appearances, '/anime') }
+        ? {
+            label: 'Appears in',
+            items: mapWorks(preview.appearances, '/anime'),
+          }
         : undefined,
       actions: voice
-        ? [{ label: 'Voice actor', href: searchHref('staff', voice.name) }]
+        ? [{ label: 'Voice actor', href: buildSearchHref('staff', voice.name) }]
         : [],
     }
   },
   artists: (row, preview) => ({
     backdropUrl: preview?.topSongs[0]?.coverUrl,
     metric: preview
-      ? count(preview.opCount + preview.edCount, 'Songs')
+      ? buildCountMetric(preview.opCount + preview.edCount, 'Songs')
       : undefined,
     context: preview?.topSongs.length
       ? {
@@ -35,11 +39,13 @@ export const PARTS_PEOPLE: Pick<PartsOf, 'characters' | 'artists' | 'staff'> = {
           })),
         }
       : undefined,
-    actions: [{ label: 'All songs', href: searchHref('music', row.title) }],
+    actions: [
+      { label: 'All songs', href: buildSearchHref('music', row.title) },
+    ],
   }),
   staff: (_row, preview) => ({
     metric: preview
-      ? count(
+      ? buildCountMetric(
           preview.voiceRoles || preview.credits,
           preview.voiceRoles ? 'Voice roles' : 'Credits'
         )

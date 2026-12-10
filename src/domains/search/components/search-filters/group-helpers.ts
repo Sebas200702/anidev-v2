@@ -10,10 +10,18 @@ import {
   type SearchUrlKey,
   type SearchUrlState,
 } from '@search/utils/search-url'
-import { humanize, OPTION_LABELS } from './labels'
+import { humanize, OPTION_LABELS } from '@search/utils/search-labels'
 import type { FilterGroup, FilterOption } from './types'
 
-export const options = (
+/**
+ * Options of `values`, checked when their slug is in `selected`.
+ *
+ * @param label - Display label of a value (known labels, else humanized)
+ * @example
+ * buildOptions(['TV', 'Movie'], ['tv'])
+ * // [{ value: 'TV', label: 'TV', isChecked: true }, { value: 'Movie', … }]
+ */
+export const buildOptions = (
   values: readonly string[],
   selected: readonly string[] | undefined,
   label: (value: string) => string = (value) =>
@@ -22,35 +30,50 @@ export const options = (
   values.map((value) => ({
     value,
     label: label(value),
-    checked: !!selected?.includes(slugify(value)),
+    isChecked: !!selected?.includes(slugify(value)),
   }))
 
-export const checks = (
+/** A checkbox group of `values`, checked from the state. */
+export const buildChecksGroup = (
   state: SearchUrlState,
   name: SearchSlugFacet,
   label: string,
-  values: readonly string[],
-  isLong = false
+  values: readonly string[]
 ): FilterGroup => ({
   name,
   label,
   kind: 'checks',
-  options: options(values, state[name]),
-  isLong,
+  options: buildOptions(values, state[name]),
+  isLong: false,
 })
 
-export const closed = (state: SearchUrlState, name: SearchSlugFacet) =>
+/** Like {@link buildChecksGroup}, for long lists the panel folds. */
+export const buildLongChecksGroup = (
+  ...args: Parameters<typeof buildChecksGroup>
+): FilterGroup => ({ ...buildChecksGroup(...args), isLong: true })
+
+/** Closed vocabulary of a slug facet for the state's catalog (`[]` if open). */
+export const getClosedValues = (state: SearchUrlState, name: SearchSlugFacet) =>
   SEARCH_CLOSED_FACETS[state.type]?.[name] ?? []
 
-export const seasonGroup = (state: SearchUrlState): FilterGroup => ({
+/** A checkbox group of the facet's closed vocabulary for the catalog. */
+export const buildClosedChecksGroup = (
+  state: SearchUrlState,
+  name: SearchSlugFacet,
+  label: string
+): FilterGroup =>
+  buildChecksGroup(state, name, label, getClosedValues(state, name))
+
+/** The season select (`winter` … `fall`). */
+export const buildSeasonGroup = (state: SearchUrlState): FilterGroup => ({
   name: 'season',
   label: 'Season',
   kind: 'select',
-  options: options(SEARCH_SEASONS, state.season ? [state.season] : []),
+  options: buildOptions(SEARCH_SEASONS, state.season ? [state.season] : []),
 })
 
 /** A number input group. */
-export const numberGroup = (
+export const buildNumberGroup = (
   name: SearchUrlKey,
   label: string,
   value: number | undefined,
@@ -65,7 +88,7 @@ export const numberGroup = (
 })
 
 /** A decade select from `from` up to the current decade. */
-export const decadeOptions = (
+export const buildDecadeGroup = (
   name: SearchUrlKey,
   label: string,
   selected: number | undefined,
@@ -83,7 +106,7 @@ export const decadeOptions = (
     options: decades.map((decade) => ({
       value: String(decade),
       label: `${decade}s`,
-      checked: decade === selected,
+      isChecked: decade === selected,
     })),
   }
 }

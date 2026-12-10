@@ -3,8 +3,10 @@
  *
  * @module domains/search/showcase/entries-rows
  * @remarks
- * Fixture-only. Every card takes one `row` (a quick-search row), so the
- * controls are dot paths into it.
+ * Every card takes one `row` (a quick-search row), so the controls are dot
+ * paths into it. Each card's `load` reads its catalog's browse page (`?id=`
+ * picks a hit on it); the toolbar's reads the fixture's filtered search. The
+ * fixture is the fallback.
  *
  * @see {@link module:pages/showcase}
  */
@@ -23,6 +25,8 @@ import {
   searchStateFixture,
 } from '@search/fixtures'
 import type { ShowcaseControl, ShowcaseEntry } from '@components/showcase'
+import { loadToolbar } from './loaders'
+import { loadRowCard } from './loaders-cards'
 
 const rowControls: readonly ShowcaseControl[] = [
   { name: 'row.title', label: 'Title', kind: 'text' },
@@ -44,6 +48,7 @@ const card = (
   summary: string,
   component: ShowcaseEntry['component'],
   row: object,
+  load: ShowcaseEntry['load'],
   extra: readonly ShowcaseControl[],
   stageClass: string
 ): ShowcaseEntry => ({
@@ -53,6 +58,7 @@ const card = (
   summary,
   component,
   fixture: { row },
+  load,
   controls: [...rowControls, ...extra],
   presets: [{ label: 'no image', values: { 'row.imageUrl': '' } }],
   stageClass,
@@ -66,6 +72,7 @@ export const searchRowShowcaseEntries: readonly ShowcaseEntry[] = [
     'Manga hit on a book cover: status, score, facts.',
     SearchBookCard,
     searchBookRowFixture,
+    loadRowCard('manga'),
     [
       { name: 'row.status', label: 'Status', kind: 'text' },
       { name: 'row.score', label: 'Score', kind: 'text' },
@@ -78,6 +85,7 @@ export const searchRowShowcaseEntries: readonly ShowcaseEntry[] = [
     'Song list row: cover play stamp, waveform progress, joined store bar.',
     SearchSongCard,
     searchSongRowFixture,
+    loadRowCard('music'),
     songControls,
     'max-w-2xl'
   ),
@@ -87,6 +95,7 @@ export const searchRowShowcaseEntries: readonly ShowcaseEntry[] = [
     'Song grid tile: cover-led, play disc on its edge, store floor.',
     SearchSongTile,
     searchSongRowFixture,
+    loadRowCard('music'),
     songControls,
     'max-w-60'
   ),
@@ -96,6 +105,7 @@ export const searchRowShowcaseEntries: readonly ShowcaseEntry[] = [
     'Artist or staff hit as a round portrait with its tag.',
     SearchPersonCard,
     searchPersonRowFixture,
+    loadRowCard('staff'),
     [{ name: 'row.tag', label: 'Tag', kind: 'text' }],
     'max-w-40'
   ),
@@ -105,6 +115,7 @@ export const searchRowShowcaseEntries: readonly ShowcaseEntry[] = [
     'Studio or magazine row: monogram, tag, facts, link.',
     SearchListRow,
     searchCompanyRowFixture,
+    loadRowCard('studios'),
     [
       { name: 'row.tag', label: 'Tag', kind: 'text' },
       { name: 'row.score', label: 'Score', kind: 'text' },
@@ -123,6 +134,7 @@ export const searchRowShowcaseEntries: readonly ShowcaseEntry[] = [
       pageSize: SEARCH_PAGE_SIZE,
       canToggleView: true,
     },
+    load: loadToolbar,
     controls: [
       { name: 'total', label: 'Total', kind: 'number' },
       { name: 'state.page', label: 'Page', kind: 'number' },

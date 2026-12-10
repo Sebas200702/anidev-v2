@@ -10,33 +10,27 @@
  * this module adds no rules of its own: a value the path would reject is
  * dropped on its own, and the rest of the search survives.
  */
-import { SEARCH_PAGE_TYPES, SEARCH_URL_KEYS } from '@search/constants'
+import {
+  SEARCH_LEGACY_ALIASES,
+  SEARCH_LIST_KEYS,
+  SEARCH_PAGE_TYPES,
+  SEARCH_URL_KEYS,
+} from '@search/constants'
 import { parseSearchPath } from './parse'
 import { slugify } from './slug'
 import type { SearchType, SearchUrlKey, SearchUrlState } from './types'
 import { isOneOf } from './values'
 
-/** Old parameter names and the key they became. */
-const ALIASES: Readonly<Record<string, SearchUrlKey>> = {
-  query: 'q',
-  scoreMin: 'score',
-}
+/**
+ * How `?type=` reads: a catalog (`?type=manga`), or — on links that predate
+ * catalogs — an anime format (`?type=TV`).
+ */
+type TypeParamRole = 'catalog' | 'format'
 
-/** Keys that take several values, joined with `+` in a segment. */
-const LIST_KEYS: readonly SearchUrlKey[] = [
-  'genre',
-  'status',
-  'format',
-  'demo',
-  'role',
-  'kind',
-  'lang',
-  'listen',
-  'producer',
-  'magazine',
-]
-
-const collect = (params: URLSearchParams, catalogType: boolean) => {
+const collectQueryValues = (
+  params: URLSearchParams,
+  typeParamRole: TypeParamRole
+) => {
   const values = new Map<SearchUrlKey, string[]>()
   const add = (key: SearchUrlKey, raw: string) => {
     const parts = raw
@@ -48,10 +42,10 @@ const collect = (params: URLSearchParams, catalogType: boolean) => {
   for (const [rawKey, raw] of params) {
     // `?type=TV` predates catalogs: a non-catalog type is an anime format.
     if (rawKey === 'type') {
-      if (!catalogType) add('format', raw)
+      if (typeParamRole === 'format') add('format', raw)
       continue
     }
-    const key = ALIASES[rawKey] ?? rawKey
+    const key = SEARCH_LEGACY_ALIASES[rawKey] ?? rawKey
     // The score slider submits 0 when left at its start: no minimum.
     if (key === 'score' && Number(raw) === 0) continue
     if (isOneOf(SEARCH_URL_KEYS, key)) add(key, raw)
@@ -59,9 +53,9 @@ const collect = (params: URLSearchParams, catalogType: boolean) => {
   return values
 }
 
-const toSegment = (key: SearchUrlKey, list: readonly string[]) => {
+const buildSegment = (key: SearchUrlKey, list: readonly string[]) => {
   if (key === 'q') return `q-${slugify(list.join(' '))}`
-  return LIST_KEYS.includes(key)
+  return SEARCH_LIST_KEYS.includes(key)
     ? `${key}-${list.join('+')}`
     : `${key}-${list[0]}`
 }
@@ -79,9 +73,9 @@ export const legacyQueryToSearchState = (
   const isPageType = isOneOf(SEARCH_PAGE_TYPES, rawType)
   const type: SearchType = isPageType ? rawType : 'anime'
 
-  const segments = [...collect(params, isPageType)].map(([key, list]) =>
-    toSegment(key, list)
-  )
+  const segments = [
+    ...collectQueryValues(params, isPageType ? 'catalog' : 'format'),
+  ].map(([key, list]) => buildSegment(key, list))
   const query = segments.filter(
     (segment) => segment.startsWith('q-') && parseSearchPath([type, segment]).ok
   )

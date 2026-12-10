@@ -3,7 +3,9 @@
  *
  * @module domains/search/showcase/entries-page
  * @remarks
- * Fixture-only, like the rest of the search entries.
+ * Each `load` asks the search page service for the view the `/search` route
+ * renders ({@link module:domains/search/showcase/loaders-cards}); the fixture
+ * is the fallback.
  *
  * @see {@link module:pages/showcase}
  */
@@ -16,6 +18,7 @@ import {
   searchTopResultFixture,
 } from '@search/fixtures'
 import type { ShowcaseEntry } from '@components/showcase'
+import { loadAllSections, loadLanding, loadTopResult } from './loaders-cards'
 
 const SHAPES = ['poster', 'book', 'square', 'round', 'logo'] as const
 
@@ -29,6 +32,7 @@ export const searchPageShowcaseEntries: readonly ShowcaseEntry[] = [
       'Leading result as a horizontal card on its art in brand-blue duotone.',
     component: SearchTopResult,
     fixture: { view: searchTopResultFixture },
+    load: loadTopResult,
     controls: [
       { name: 'view.label', label: 'Label', kind: 'text' },
       { name: 'view.why', label: 'Why', kind: 'text' },
@@ -59,6 +63,7 @@ export const searchPageShowcaseEntries: readonly ShowcaseEntry[] = [
     summary: 'The /search page before a query: trending, recents, catalogs.',
     component: SearchLanding,
     fixture: { view: searchLandingFixture },
+    load: loadLanding,
     controls: [],
     stageClass: 'max-w-5xl',
   },
@@ -69,6 +74,7 @@ export const searchPageShowcaseEntries: readonly ShowcaseEntry[] = [
     summary: 'Every catalog’s best matches; empty catalogs in one line.',
     component: SearchAllSections,
     fixture: { q: 'frieren', groups: searchAllGroupsFixture },
+    load: loadAllSections,
     controls: [{ name: 'q', label: 'Query', kind: 'text' }],
     stageClass: 'max-w-5xl',
   },

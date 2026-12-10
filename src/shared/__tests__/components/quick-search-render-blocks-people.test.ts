@@ -5,8 +5,8 @@
  * @module shared/__tests__/components/quick-search-render-blocks-people
  */
 import { describe, expect, it } from 'vitest'
-import { makeBlock } from '@components/quick-search/preview-blocks'
-import type { PreviewSong } from '@components/quick-search/preview-types'
+import { makeBlock } from '@components/quick-search/preview/blocks'
+import type { PreviewSong } from '@utils/preview-facts'
 
 const work = { malId: 5, title: 'Bebop', imageUrl: '/media/anime/5' }
 const song: PreviewSong = {

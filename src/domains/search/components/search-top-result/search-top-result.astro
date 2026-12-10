@@ -33,7 +33,7 @@ const eyebrow = 'font-label text-[10px] tracking-[0.16em] uppercase'
 <div class="@container">
 <article
   aria-label={`${view.label}: ${view.title}`}
-  class="border-border-strong shadow-hard relative isolate grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 overflow-hidden rounded-md border @3xl:grid-cols-[200px_minmax(0,1fr)_220px] @3xl:gap-x-0"
+  class="border-border-strong relative isolate grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 overflow-hidden rounded-editorial border @3xl:grid-cols-[200px_minmax(0,1fr)_220px] @3xl:gap-x-0"
 >
   {
     view.backdropUrl && (
@@ -64,12 +64,12 @@ const eyebrow = 'font-label text-[10px] tracking-[0.16em] uppercase'
 
   <div class="flex min-w-0 flex-col gap-3 py-4 pr-4 @3xl:px-6 @3xl:py-5">
     <p class="flex flex-wrap items-center gap-2">
-      <span class:list={[eyebrow, 'text-brand-300']}>{view.label}</span>
+      <span class:list={[eyebrow, 'text-editorial-ink']}>{view.label}</span>
       <span class:list={[eyebrow, 'text-on-surface-subtle']}>· {view.why}</span>
     </p>
     <div class="flex min-w-0 flex-col gap-1">
       <h2 class="font-label text-on-surface flex flex-wrap items-center gap-2 text-lg leading-tight uppercase @3xl:text-[22px]">
-        {view.badge && <span class="bg-brand-600 text-on-brand font-label rounded-editorial px-1.5 py-0.5 text-[11px]">{view.badge}</span>}
+        {view.badge && <span class="bg-editorial-accent font-label rounded-editorial text-neutral-50 px-1.5 py-0.5 text-[11px]">{view.badge}</span>}
         {view.tag && <span class="border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-[10px] tracking-[0.14em] uppercase">{view.tag}</span>}
         <a href={view.href} class="hover:text-focus focus-visible:outline-focus min-w-0 focus-visible:outline-2">{view.title}</a>
       </h2>
@@ -77,13 +77,13 @@ const eyebrow = 'font-label text-[10px] tracking-[0.16em] uppercase'
     </div>
     {
       view.facts.length > 0 && (
-        <dl class="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-white/15 pt-3 @3xl:grid-cols-4">
+        <dl class="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-neutral-50/15 pt-3 @3xl:grid-cols-4">
           {view.facts.map(([label, value]) => {
             const FactIcon = getFactIcon(label)
             return (
             <div class="min-w-0">
               <dt class:list={[eyebrow, 'text-on-surface-subtle flex items-center gap-1.5']}>
-                {FactIcon && <FactIcon aria-hidden="true" className="text-brand-400 size-3.5 shrink-0" strokeWidth={1.75} />}
+                {FactIcon && <FactIcon aria-hidden="true" className="text-editorial-ink size-3.5 shrink-0" strokeWidth={1.75} />}
                 {label}
               </dt>
               <dd class="font-heading text-on-surface truncate text-sm font-semibold">{value}</dd>
@@ -106,17 +106,17 @@ const eyebrow = 'font-label text-[10px] tracking-[0.16em] uppercase'
     }
   </div>
 
-  <div class="col-span-2 flex flex-row items-end justify-between gap-4 border-t border-white/10 p-4 @3xl:col-span-1 @3xl:flex-col @3xl:items-stretch @3xl:border-t-0 @3xl:border-l @3xl:p-5">
+  <div class="col-span-2 flex flex-row items-end justify-between gap-4 border-t border-neutral-50/10 p-4 @3xl:col-span-1 @3xl:flex-col @3xl:items-stretch @3xl:border-t-0 @3xl:border-l @3xl:p-5">
     <div class="flex flex-col items-start gap-1.5 @3xl:items-end @3xl:text-right">
       {view.status && <StatusChip status={view.status} />}
       {
         view.metric && (
           <>
             <span class="font-heading text-on-surface flex items-center gap-1.5 text-3xl leading-none font-bold drop-shadow-md @3xl:text-4xl">
-              {view.metric.isScore && <IconStarFilled className="text-brand-300 size-6" aria-hidden="true" />}
+              {view.metric.isScore && <IconStarFilled className="text-editorial-ink size-6" aria-hidden="true" />}
               {view.metric.value}
             </span>
-            {view.metric.label && <span class:list={[eyebrow, 'text-brand-300']}>{view.metric.label}</span>}
+            {view.metric.label && <span class:list={[eyebrow, 'text-editorial-ink']}>{view.metric.label}</span>}
             {view.metric.note && <span class:list={[eyebrow, 'text-on-surface-muted']}>{view.metric.note}</span>}
           </>
         )
@@ -124,15 +124,15 @@ const eyebrow = 'font-label text-[10px] tracking-[0.16em] uppercase'
     </div>
     <div class="flex flex-col gap-2">
       {primary && (
-        <a href={primary.href} class="font-label bg-brand-700 hover:bg-brand-600 focus-visible:outline-focus flex h-11 items-center justify-between rounded-[2px] pr-2 pl-4 text-[11px] font-bold tracking-[0.16em] text-neutral-50 uppercase shadow-[3px_3px_0_0_var(--color-brand-950),inset_0_1px_0_rgb(255_255_255/0.18)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">
+        <a href={primary.href} class="button-primary h-11 justify-between! py-0! pr-2! pl-4! text-[11px]! font-bold tracking-[0.16em]!">
           {primary.label}
-          <span aria-hidden="true" class="grid size-7 place-items-center rounded-[2px] bg-neutral-50/18 text-sm">↵</span>
+          <span aria-hidden="true" class="rounded-editorial grid size-7 place-items-center bg-neutral-50/18 text-sm">↵</span>
         </a>
       )}
       {secondary.map(({ label, href }) => (
-        <a href={href} class="font-label focus-visible:outline-focus flex h-10 items-center justify-between rounded-[2px] border border-neutral-50/24 bg-neutral-50/6 pr-3.5 pl-4 text-[11px] font-bold tracking-[0.16em] text-neutral-100 uppercase transition-colors hover:border-neutral-50/50 hover:bg-neutral-50/10 focus-visible:outline-2 focus-visible:outline-offset-2">
+        <a href={href} class="button-secondary h-10 justify-between! py-0! pr-3.5! pl-4! text-[11px]! font-bold tracking-[0.16em]!">
           {label}
-          <IconArrowRight aria-hidden="true" className="text-brand-300 size-3.5" />
+          <IconArrowRight aria-hidden="true" className="text-editorial-ink size-3.5" />
         </a>
       ))}
     </div>

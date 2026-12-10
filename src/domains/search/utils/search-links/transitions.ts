@@ -3,6 +3,7 @@
  *
  * @module domains/search/utils/search-links/transitions
  */
+import { SEARCH_REQUIRED_ARRAY_FACETS } from '@search/constants'
 import type {
   SearchSlugFacet,
   SearchType,
@@ -27,8 +28,6 @@ export type SearchScalarFacet =
   | 'min'
   | 'sort'
 
-const REQUIRED_ARRAYS: readonly string[] = ['genre', 'status', 'format']
-
 /**
  * The state without one facet value (or without a scalar facet), back on
  * page 1 — the link of an active-filter chip.
@@ -45,8 +44,7 @@ export const removeSearchFacet = (
   const current = state[key]
   if (Array.isArray(current)) {
     const list = current.filter((item) => item !== value)
-    // genre/status/format are required arrays; the newer facets are optional.
-    const keepEmpty = REQUIRED_ARRAYS.includes(key)
+    const keepEmpty = SEARCH_REQUIRED_ARRAY_FACETS.has(key)
     return {
       ...state,
       [key]: list.length || keepEmpty ? list : undefined,

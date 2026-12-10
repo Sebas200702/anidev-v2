@@ -27,7 +27,7 @@ const Tag = row.href ? 'a' : 'div'
     href={row.href}
     class="group focus-visible:outline-focus flex w-full min-w-0 flex-col gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
   >
-    <div class="border-border bg-surface-raised group-hover:border-focus group-hover:shadow-hard relative grid aspect-2/3 place-items-center overflow-hidden rounded-sm border transition-[border-color,box-shadow] duration-300">
+    <div class="border-border bg-surface-raised group-hover:border-focus group-hover:shadow-hard relative grid aspect-2/3 place-items-center overflow-hidden rounded-lg border transition-[border-color,box-shadow] duration-300">
       <IconBook aria-hidden="true" className="text-on-surface-subtle size-10 opacity-50" strokeWidth={1.25} />
       {
         row.imageUrl && (
@@ -47,7 +47,7 @@ const Tag = row.href ? 'a' : 'div'
       {
         row.score && (
           <span class="font-label border-border-strong bg-surface/90 text-on-surface rounded-editorial absolute right-2 bottom-2 inline-flex items-center gap-1 border px-1.5 py-1 text-[11px] leading-none font-semibold tracking-wider">
-            <IconStarFilled aria-hidden="true" className="text-brand-300 size-3" />
+            <IconStarFilled aria-hidden="true" className="text-editorial-ink size-3" />
             {row.score}
           </span>
         )

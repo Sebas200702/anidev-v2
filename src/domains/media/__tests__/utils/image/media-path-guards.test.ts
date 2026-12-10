@@ -32,8 +32,8 @@ vi.mock('@media/config', () => ({
   },
 }))
 
+import { RAW_ENTITIES } from '@media/constants'
 import {
-  RAW_ENTITIES,
   isSupportedEntity,
   isSupportedMediaSize,
   isSupportedMediaType,

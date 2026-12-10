@@ -4,8 +4,8 @@
  *
  * @module domains/search/components/search-person-card
  * @remarks
- * Same anatomy as {@link SearchCharacterCard}: portrait with the hard
- * shadow, name, one secondary line and an outlined tag (`VOICE ACTOR`,
+ * Same anatomy as {@link SearchCharacterCard}: portrait (hard shadow on
+ * hover/focus), name, one secondary line and an outlined tag (`VOICE ACTOR`,
  * `STAFF`). Artists link to their songs; staff have no page yet.
  */
 import Picture from '@components/picture/picture.astro'
@@ -28,7 +28,7 @@ const line = row.type === 'staff' ? row.meta : (row.subtitle ?? row.meta)
     href={row.href}
     class="group focus-visible:outline-focus flex w-full min-w-0 flex-col items-center gap-1.5 rounded-md text-center focus-visible:outline-2 focus-visible:outline-offset-4"
   >
-    <span class="border-border-strong bg-surface-raised shadow-hard group-hover:border-focus relative mb-1 grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-2 transition-colors duration-200">
+    <span class="border-border-strong bg-surface-raised group-hover:border-focus group-hover:shadow-hard group-focus-visible:border-focus group-focus-visible:shadow-hard relative mb-1 grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-2 transition-[border-color,box-shadow] duration-200">
       <IconUser aria-hidden="true" className="text-on-surface-subtle size-9 opacity-60" strokeWidth={1.25} />
       {
         row.imageUrl && (

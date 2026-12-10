@@ -5,7 +5,7 @@
  */
 
 /** Copy of `record` without its `undefined` fields (stable cache keys). */
-export const compact = <T extends object>(record: T): T =>
+export const compactRecord = <T extends object>(record: T): T =>
   Object.fromEntries(
     Object.entries(record).filter(([, value]) => value !== undefined)
   ) as T
@@ -21,11 +21,12 @@ export const listOrUndefined = <T>(
 ): T[] | undefined => (values?.length ? [...values] : undefined)
 
 /** The only value of a one-element list; `undefined` for none or several. */
-export const single = <T>(values: readonly T[] | undefined): T | undefined =>
-  values?.length === 1 ? values[0] : undefined
+export const getSingleValue = <T>(
+  values: readonly T[] | undefined
+): T | undefined => (values?.length === 1 ? values[0] : undefined)
 
 /** `undefined` for the default `relevance` sort, the field otherwise. */
-export const explicitSort = <T extends string>(
+export const getExplicitSort = <T extends string>(
   sort: string | undefined
 ): T | undefined => (sort && sort !== 'relevance' ? (sort as T) : undefined)
 

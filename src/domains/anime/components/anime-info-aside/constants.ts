@@ -1,5 +1,5 @@
 /**
- * Glyphs for the detail aside information rows.
+ * Glyphs and labels for the detail aside information rows.
  *
  * @module domains/anime/components/anime-info-aside/constants
  */
@@ -26,3 +26,19 @@ export const INFO_ROW_ICONS: Readonly<Record<string, TablerIcon>> = {
   Source: IconBook,
   Rating: IconShieldCheck,
 }
+
+/** English month abbreviations for the `Aired` range, by UTC month index. */
+export const MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const

@@ -3,8 +3,9 @@
  *
  * @module domains/search/showcase/entries-cards
  * @remarks
- * Fixture-only, like the rest of the search entries. Control names are dot
- * paths into the single `character` prop.
+ * `load` reads the characters browse page (`?id=` picks a hit on it), with the
+ * fixture as fallback. Control names are dot paths into the single
+ * `character` prop.
  *
  * @see {@link module:pages/showcase}
  */
@@ -14,6 +15,7 @@ import { SEARCH_CARD_CAST_ROLES } from '@search/constants'
 import type { ShowcaseEntry } from '@components/showcase'
 import { searchVoiceActorSchema } from '@search/schemas/catalog-search-card-schema'
 import { z } from 'zod'
+import { loadCharacterCard } from './loaders-cards'
 
 const animeSchema = z
   .object({ malId: z.number(), title: z.string() })
@@ -29,6 +31,7 @@ export const searchCardShowcaseEntries: readonly ShowcaseEntry[] = [
       'Round-portrait character tile: name, Japanese voice actor, cast role.',
     component: SearchCharacterCard,
     fixture: { character: searchCharacterCardFixture },
+    load: loadCharacterCard,
     controls: [
       { name: 'character.name', label: 'Name', kind: 'text' },
       {

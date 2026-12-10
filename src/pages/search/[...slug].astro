@@ -31,12 +31,12 @@ import { splitResults } from '@search/components/search-results'
 import { buildTopResultView } from '@search/components/search-top-result'
 import { SEARCH_PAGE_SIZE, SEARCH_TYPE_LABELS } from '@search/constants'
 import { countFilterOptions, searchFacetsService } from '@search/services/search-facets'
-import type { FilterVocabulary } from '@search/components/search-filters/types'
+import type { FilterVocabulary } from '@search/components/search-filters'
 import {
   recordSearchExecution,
   searchPageService,
 } from '@search/services/search-page'
-import { getSearchIndexing } from '@search/utils/search-indexing'
+import { getSearchIndexing } from '@search/policies/search-indexing'
 import { buildSearchChips } from '@search/utils/search-links'
 import { buildSearchMetadata, buildSearchSummary } from '@search/utils/search-metadata'
 import {
@@ -67,7 +67,7 @@ if (state && Astro.url.pathname.replace(/\/+$/, '') !== canonicalPath) {
 }
 
 const userId = Astro.locals.user?.id
-let infraError = false
+let hasInfraError = false
 let landing, all, catalog
 let vocabulary: FilterVocabulary = { genres: [], demographics: [] }
 try {
@@ -83,15 +83,15 @@ try {
   }
 } catch (error) {
   if (!(error instanceof InfraError)) throw error
-  infraError = true
+  hasInfraError = true
 }
 
 const result = catalog?.ok ? catalog.result : undefined
 const total = result?.total ?? all?.groups.reduce((sum, { total }) => sum + total, 0) ?? 0
 const labels = catalog?.ok ? catalog.labels : {}
-const runs = state && !infraError ? await recordSearchExecution({ state, total, userId }) : 0
-const indexing = !state ? { index: true } : infraError ? { index: false } : getSearchIndexing({ state, total, runs })
-if (infraError) Astro.response.status = 503
+const runs = state && !hasInfraError ? await recordSearchExecution({ state, total, userId }) : 0
+const indexing = !state ? { shouldIndex: true } : hasInfraError ? { shouldIndex: false } : getSearchIndexing({ state, total, runs })
+if (hasInfraError) Astro.response.status = 503
 
 // Phones list anime, manga and music as rows, without the top card
 // (mockup); the toolbar switches them between grid and list.
@@ -107,16 +107,16 @@ const pageCount = Math.max(1, Math.ceil((result?.total ?? 0) / SEARCH_PAGE_SIZE)
 const eyebrow = state && state.type !== 'all' ? `Search / ${SEARCH_TYPE_LABELS[state.type]}` : state ? 'Search / All catalogs' : 'Search'
 const records = landing?.counts.reduce((sum, { total }) => sum + (total ?? 0), 0) ?? 0
 const summary = landing ? `${records.toLocaleString('en-US')} records · ${landing.counts.length} catalogs · type 3 letters to start` : state ? buildSearchSummary({ total, page: state.page, pageCount, chips, catalogs: all ? all.groups.length : undefined }) : undefined
-const pagePath = (target: number) => state && buildSearchPath({ ...state, page: target })
-const prevUrl = state && state.page > 1 ? pagePath(state.page - 1) : undefined
-const nextUrl = state && result && state.page < pageCount ? pagePath(state.page + 1) : undefined
+const buildPagePath = (target: number): string | undefined => (state ? buildSearchPath({ ...state, page: target }) : undefined)
+const prevUrl = state && state.page > 1 ? buildPagePath(state.page - 1) : undefined
+const nextUrl = state && result && state.page < pageCount ? buildPagePath(state.page + 1) : undefined
 const featured = catalog?.ok ? catalog.featured : all?.featured
 const topView = featured && buildTopResultView(featured, state?.type === 'all' ? 'Top match' : state?.q ? '#1 result' : 'Top of this list', `${SEARCH_TYPE_LABELS[featured.type]} · ${state?.q ? 'best match' : 'leads these filters'}`)
 ---
 
-<Base title={meta.title} description={meta.description} imageUrl={config.baseImage} url={canonicalPath} noIndex={!indexing.index} followLinks prevUrl={prevUrl ?? undefined} nextUrl={nextUrl ?? undefined}>
+<Base title={meta.title} description={meta.description} imageUrl={config.baseImage} url={canonicalPath} noIndex={!indexing.shouldIndex} shouldFollowLinks prevUrl={prevUrl} nextUrl={nextUrl}>
   {
-    infraError ? (
+    hasInfraError ? (
       <ServiceUnavailable title="We could not search right now" message="Something went wrong on our side. Please retry in a moment." retryHref={canonicalPath} />
     ) : (
       <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pt-10 pb-14 md:px-10">

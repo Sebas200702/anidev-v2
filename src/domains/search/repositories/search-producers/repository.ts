@@ -8,6 +8,7 @@ import { dbError } from '@shared/errors/db-errors'
 import { sql, type SQL } from 'drizzle-orm'
 import { magazineOrderSql, studioOrderSql } from './filters'
 import { magazinesQuerySql } from './magazines-sql'
+import { HAS_LOGO_COLUMN_SQL, TOTAL_COLUMN_SQL } from './sql'
 import { studiosQuerySql } from './studios-sql'
 import type {
   MagazineSearchQuery,
@@ -28,8 +29,6 @@ const rowsOf = async <Row extends Record<string, unknown>>(
   }
 }
 
-const TOTAL = sql`count(*)::int AS total`
-
 const countOf = async (tag: string, query: SQL): Promise<number> => {
   const [row] = await rowsOf<{ total: number }>(tag, query)
   return row?.total ?? 0
@@ -39,10 +38,6 @@ const countOf = async (tag: string, query: SQL): Promise<number> => {
 const pageOf = ({ page, limit }: ProducerSearchQuery, order: SQL): SQL =>
   sql`ORDER BY ${order}
     LIMIT ${limit} OFFSET ${(page - 1) * limit}`
-
-/** Whether the producer has a logo `/media/studio/:id/logo` can serve. */
-const HAS_LOGO = sql`EXISTS (SELECT 1 FROM producer_media pm
-  WHERE pm.producer_id = p.mal_id AND pm.media_type = 'logo') AS "hasLogo"`
 
 /**
  * Repository of the producer searches.
@@ -62,14 +57,14 @@ export const searchProducersRepository = {
       studiosQuerySql(
         query,
         sql`p.mal_id AS "malId", n.title AS name, w.works, p.established,
-          r.role, ${HAS_LOGO}`,
+          r.role, ${HAS_LOGO_COLUMN_SQL}`,
         pageOf(query, studioOrderSql(query))
       )
     ),
 
   /** @throws {InfraError} On database failure (`[COUNT_SEARCH_STUDIOS]`) */
   countStudios: (query: StudioSearchQuery) =>
-    countOf('[COUNT_SEARCH_STUDIOS]', studiosQuerySql(query, TOTAL)),
+    countOf('[COUNT_SEARCH_STUDIOS]', studiosQuerySql(query, TOTAL_COLUMN_SQL)),
 
   /** @throws {InfraError} On database failure (`[SEARCH_MAGAZINES]`) */
   getMagazines: (query: MagazineSearchQuery) =>
@@ -78,12 +73,15 @@ export const searchProducersRepository = {
       magazinesQuerySql(
         query,
         sql`p.mal_id AS "malId", n.title AS name, w.works,
-          tm.mal_id AS "topMangaId", tm.title AS "topMangaTitle", ${HAS_LOGO}`,
+          tm.mal_id AS "topMangaId", tm.title AS "topMangaTitle", ${HAS_LOGO_COLUMN_SQL}`,
         pageOf(query, magazineOrderSql(query))
       )
     ),
 
   /** @throws {InfraError} On database failure (`[COUNT_SEARCH_MAGAZINES]`) */
   countMagazines: (query: MagazineSearchQuery) =>
-    countOf('[COUNT_SEARCH_MAGAZINES]', magazinesQuerySql(query, TOTAL)),
+    countOf(
+      '[COUNT_SEARCH_MAGAZINES]',
+      magazinesQuerySql(query, TOTAL_COLUMN_SQL)
+    ),
 }

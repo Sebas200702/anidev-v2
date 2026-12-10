@@ -3,7 +3,8 @@
  *
  * @module domains/search/components/search-top-result/types
  */
-import type { QuickSearchThumb } from '@shared/components/quick-search/types'
+import type { PreviewOf, QuickSearchPreview } from '@utils/preview-facts'
+import type { QuickSearchRow, QuickSearchThumb } from '@utils/search-rows'
 
 /** A small linked work, song or person in the context strip. */
 export interface TopResultItem {
@@ -55,3 +56,23 @@ export type TopResultParts = Pick<
   TopResultView,
   'synopsis' | 'context' | 'metric' | 'backdropUrl'
 > & { tags?: string[]; actions?: TopResultAction[] }
+
+/** A linked work of a preview (`notableWorks`, `appearances`, …). */
+export interface TopResultWork {
+  malId: number
+  title: string
+  imageUrl: string
+}
+
+/**
+ * Builder of the catalog-specific parts, one per preview type.
+ *
+ * @remarks `card` is the raw search card, for counts the row drops.
+ */
+export type PartsOf = {
+  [Type in QuickSearchPreview['type']]: (
+    row: QuickSearchRow,
+    preview: PreviewOf<Type> | undefined,
+    card: Record<string, unknown>
+  ) => TopResultParts
+}

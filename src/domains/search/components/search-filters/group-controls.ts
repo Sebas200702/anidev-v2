@@ -1,26 +1,24 @@
 /**
- * Builders of the compact filter controls: segments, switches, the
- * season · year pair and the applied-company links.
+ * Builders of the compact filter controls: segments, switches, the score
+ * slider and the applied-company links (the season · year pair lives in
+ * `group-when.ts`).
  *
  * @module domains/search/components/search-filters/group-controls
  */
-import { SEARCH_SEASONS } from '@search/constants'
 import { removeSearchFacet } from '@search/utils/search-links/transitions'
 import {
   buildSearchPath,
   type SearchUrlKey,
   type SearchUrlState,
 } from '@search/utils/search-url'
-import { options } from './group-helpers'
-import type { FilterGroup, FilterOption } from './types'
-
-const ANY: FilterOption = { value: '', label: 'Any', checked: false }
+import { ANY_OPTION } from './constants'
+import type { FilterGroup } from './types'
 
 /**
  * A single numeric choice as a segment: `Any` plus each step as `N+`, the
  * current value added when it is not a step (a hand-written URL).
  */
-export const numberSegment = (
+export const buildNumberSegment = (
   name: SearchUrlKey,
   label: string,
   current: number | undefined,
@@ -32,20 +30,20 @@ export const numberSegment = (
     label,
     kind: 'segment',
     options: [
-      { ...ANY, checked: current == null },
+      { ...ANY_OPTION, isChecked: current == null },
       ...values
         .sort((a, b) => a - b)
         .map((value) => ({
           value: String(value),
           label: `${value}+`,
-          checked: value === current,
+          isChecked: value === current,
         })),
     ],
   }
 }
 
 /** Minimum score as a 0–10 slider in half steps (0 = any score). */
-export const scoreRange = (state: SearchUrlState): FilterGroup => ({
+export const buildScoreRange = (state: SearchUrlState): FilterGroup => ({
   name: 'score',
   label: 'Score',
   kind: 'range',
@@ -57,82 +55,36 @@ export const scoreRange = (state: SearchUrlState): FilterGroup => ({
 })
 
 /** Turns a checks group into a single-choice segment with `Any` first. */
-export const asSegment = (
+export const toSegmentGroup = (
   group: FilterGroup,
   anyLabel = 'Any'
 ): FilterGroup => {
-  const checked = group.options.filter((option) => option.checked)
+  const checkedOptions = group.options.filter((option) => option.isChecked)
   return {
     ...group,
     kind: 'segment',
     options: [
-      { ...ANY, label: anyLabel, checked: checked.length !== 1 },
+      {
+        ...ANY_OPTION,
+        label: anyLabel,
+        isChecked: checkedOptions.length !== 1,
+      },
       ...group.options.map((option) => ({
         ...option,
-        checked: checked.length === 1 && option.checked,
+        isChecked: checkedOptions.length === 1 && option.isChecked,
       })),
     ],
   }
 }
 
 /** Turns a one-option checks group into a switch. */
-export const asToggle = (group: FilterGroup): FilterGroup => ({
+export const toToggleGroup = (group: FilterGroup): FilterGroup => ({
   ...group,
   kind: 'toggle',
 })
 
-/** Years from next year back to `from`, newest first. */
-const yearGroup = (state: SearchUrlState, from: number): FilterGroup => {
-  const last = new Date().getFullYear() + 1
-  const years = Array.from({ length: last - from + 1 }, (_, index) =>
-    String(last - index)
-  )
-  return {
-    name: 'year',
-    label: 'Year',
-    kind: 'select',
-    options: years.map((year) => ({
-      value: year,
-      label: year,
-      checked: Number(year) === state.year,
-    })),
-  }
-}
-
-/** Season and year side by side (anime), or the year alone (manga). */
-export const whenGroup = (
-  state: SearchUrlState,
-  hasSeason: boolean,
-  from = hasSeason ? 1917 : 1900
-): FilterGroup => {
-  const year = yearGroup(state, from)
-  if (!hasSeason) return { ...year, label: 'Published' }
-  const season: FilterGroup = {
-    name: 'season',
-    label: 'Season',
-    kind: 'select',
-    options: options(SEARCH_SEASONS, state.season ? [state.season] : []),
-  }
-  return {
-    name: 'season',
-    label: 'Season · year',
-    kind: 'pair',
-    options: [],
-    children: [season, year],
-    clearHref:
-      state.season || state.year
-        ? buildSearchPath({
-            ...state,
-            season: undefined,
-            year: undefined,
-            page: 1,
-          })
-        : undefined,
-  }
-}
-
 /** Applied studios or magazines as remove links; `undefined` when none. */
-export const companyGroup = (
+export const buildCompanyGroup = (
   state: SearchUrlState,
   key: 'producer' | 'magazine',
   names: readonly string[] | undefined

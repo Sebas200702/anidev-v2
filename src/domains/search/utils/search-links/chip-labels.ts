@@ -3,19 +3,14 @@
  *
  * @module domains/search/utils/search-links/chip-labels
  */
+import { SEARCH_PROVIDER_LABELS } from '@search/constants'
 import type { SearchType } from '@search/utils/search-url'
-
-const PROVIDERS: Readonly<Record<string, string>> = {
-  spotify: 'Spotify',
-  apple: 'Apple Music',
-  amazon: 'Amazon Music',
-}
 
 const capitalize = (value: string) =>
   value.charAt(0).toUpperCase() + value.slice(1).replaceAll('-', ' ')
 
 /** Label of a closed slug (`op`, `voice-actor`, `publishing`, …). */
-export const closedLabel = (
+export const getClosedLabel = (
   type: SearchType,
   key: string,
   slug: string
@@ -27,15 +22,16 @@ export const closedLabel = (
     // Title formats: short codes are acronyms (TV, OVA, ONA).
     return slug.length <= 3 ? code : capitalize(slug.replaceAll('_', '-'))
   }
-  if (key === 'listen') return `On ${PROVIDERS[slug] ?? capitalize(slug)}`
+  if (key === 'listen')
+    return `On ${SEARCH_PROVIDER_LABELS[slug] ?? capitalize(slug)}`
   if (key === 'status' && slug === 'publishing') return 'Publishing now'
   return capitalize(slug)
 }
 
 /** Label of a `decade-<year>` value for the catalog it filters. */
-export const decadeLabel = (type: SearchType, decade: number): string =>
+export const getDecadeLabel = (type: SearchType, decade: number): string =>
   type === 'staff' ? `Born in the ${decade}s` : `Founded in the ${decade}s`
 
 /** Label of a `min-<n>` value for the catalog it filters. */
-export const minLabel = (type: SearchType, min: number): string =>
+export const getMinLabel = (type: SearchType, min: number): string =>
   type === 'artists' ? `${min}+ songs` : `${min}+ titles`

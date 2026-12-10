@@ -3,8 +3,7 @@
  *
  * @module domains/anime/components/anime-themes/progress
  */
-
-const SECONDS_PER_MINUTE = 60
+import { SECONDS_PER_MINUTE } from './player-constants'
 
 /**
  * Formats a playback position as `m:ss`.

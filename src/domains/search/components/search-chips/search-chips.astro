@@ -39,17 +39,17 @@ import { IconX } from '@tabler/icons-react'
           <a
             href={chip.href}
             aria-label={`Remove filter ${chip.label}`}
-            class="border-brand-700 bg-brand-950 hover:border-brand-300 focus-visible:outline-focus inline-flex h-7.5 items-center gap-2 rounded-[2px] border pr-1.5 pl-2.5 text-xs text-neutral-200 transition-colors focus-visible:outline-2"
+            class="border-brand-700 bg-brand-950 hover:border-brand-300 focus-visible:outline-focus inline-flex h-7.5 items-center gap-2 rounded-editorial border pr-1.5 pl-2.5 text-xs text-neutral-200 transition-colors focus-visible:outline-2"
           >
-            <em class="font-label text-brand-400 text-[10px] tracking-[0.14em] not-italic uppercase">{chip.facet}</em>
+            <em class="font-label text-editorial-ink text-[10px] tracking-[0.14em] not-italic uppercase">{chip.facet}</em>
             {chip.value}
-            <IconX aria-hidden="true" className="text-brand-300 size-3" />
+            <IconX aria-hidden="true" className="text-editorial-ink size-3" />
           </a>
         </li>
       ))}
       {chips.length > 1 && (
         <li>
-          <a href={clearHref} class="font-label hover:text-brand-200 focus-visible:outline-focus ml-1 text-[11px] tracking-[0.16em] text-neutral-300 uppercase focus-visible:outline-2">
+          <a href={clearHref} class="font-label hover:text-on-surface focus-visible:outline-focus ml-1 text-[11px] tracking-[0.16em] text-neutral-300 uppercase focus-visible:outline-2">
             Clear all
           </a>
         </li>

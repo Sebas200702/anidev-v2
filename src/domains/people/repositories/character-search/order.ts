@@ -21,7 +21,8 @@ const relevanceSql = sql`candidates.tier,
   COALESCE(best.members, matched.members) DESC NULLS LAST,
   ${character.malId}`
 
-const ORDERS: Record<PeopleSearchSort, SQL> = {
+/** ORDER BY body per sort; built from schema columns, so it lives here. */
+const orderBySort: Record<PeopleSearchSort, SQL> = {
   relevance: relevanceSql,
   favorites: sql`${character.favorites} DESC NULLS LAST, ${relevanceSql}`,
   name: sql`${character.name}, ${character.malId}`,
@@ -29,7 +30,7 @@ const ORDERS: Record<PeopleSearchSort, SQL> = {
 
 /** ORDER BY body of a text search (`relevance` when unset). */
 export const characterSearchOrderSql = (sort?: PeopleSearchSort): SQL =>
-  ORDERS[sort ?? 'relevance']
+  orderBySort[sort ?? 'relevance']
 
 /**
  * Candidate window of a page: `relevance` only scores the tiers the page

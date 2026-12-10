@@ -11,7 +11,7 @@
  */
 import { SEARCH_TYPE_LABELS } from '@search/constants'
 import type { LandingView } from '@search/services/search-page'
-import { QUICK_SEARCH_TAB_ICONS } from '@shared/components/quick-search/icons'
+import { QUICK_SEARCH_TAB_ICONS } from '@utils/search-tab-icons'
 import {
   IconArrowRight,
   IconChevronRight,
@@ -40,17 +40,17 @@ const hasLists = view.trending.length > 0 || recents.length > 0
         {view.trending.length > 0 && (
           <section aria-labelledby="search-trending" class="flex flex-col gap-3">
             <div class="flex items-center gap-3">
-              <IconTrendingUp aria-hidden="true" className="text-brand-300 size-4" />
+              <IconTrendingUp aria-hidden="true" className="text-editorial-ink size-4" />
               <h2 id="search-trending" class={label}>Trending this week</h2>
               <span aria-hidden="true" class={rule} />
             </div>
             <ol class="flex flex-wrap gap-2">
               {view.trending.map(({ query, type, href }, index) => (
                 <li>
-                  <a href={href} class="border-border bg-surface-raised hover:border-brand-700 focus-visible:outline-focus inline-flex h-8.5 items-center gap-2.5 rounded-[2px] border px-3 text-[13px] text-neutral-50 transition-colors focus-visible:outline-2">
-                    <span class="font-label text-brand-400 text-[11px]">{String(index + 1).padStart(2, '0')}</span>
+                  <a href={href} class="border-border bg-surface-raised hover:border-brand-700 focus-visible:outline-focus inline-flex h-8.5 items-center gap-2.5 rounded-editorial border px-3 text-[13px] text-neutral-50 transition-colors focus-visible:outline-2">
+                    <span class="font-label text-editorial-ink text-[11px]">{String(index + 1).padStart(2, '0')}</span>
                     {query}
-                    <span class="font-label text-[10px] tracking-[0.14em] text-neutral-500 uppercase">{SEARCH_TYPE_LABELS[type]}</span>
+                    <span class="font-label text-[10px] tracking-[0.14em] text-on-surface-subtle uppercase">{SEARCH_TYPE_LABELS[type]}</span>
                   </a>
                 </li>
               ))}
@@ -60,17 +60,17 @@ const hasLists = view.trending.length > 0 || recents.length > 0
         {recents.length > 0 && (
           <section aria-labelledby="search-recents" class="flex flex-col gap-1">
             <div class="flex items-center gap-3 pb-2">
-              <IconClockHour4 aria-hidden="true" className="text-brand-300 size-4" />
+              <IconClockHour4 aria-hidden="true" className="text-editorial-ink size-4" />
               <h2 id="search-recents" class={label}>Your recent searches</h2>
               <span aria-hidden="true" class={rule} />
             </div>
             <ul class="flex flex-col">
               {recents.map(({ label: query, href, scope }) => (
                 <li class="border-b border-neutral-900 last:border-b-0">
-                  <a href={href} class="hover:text-brand-300 focus-visible:outline-focus flex items-center gap-3 py-2.5 text-[13px] text-neutral-50 focus-visible:outline-2">
+                  <a href={href} class="hover:text-editorial-ink focus-visible:outline-focus flex items-center gap-3 py-2.5 text-[13px] text-neutral-50 focus-visible:outline-2">
                     <IconClockHour4 aria-hidden="true" className="size-4 text-neutral-500" />
                     <span class="flex-1 truncate">{query}</span>
-                    <span class="font-label text-[10px] tracking-[0.14em] text-neutral-500 uppercase">{scope}</span>
+                    <span class="font-label text-[10px] tracking-[0.14em] text-on-surface-subtle uppercase">{scope}</span>
                   </a>
                 </li>
               ))}
@@ -91,10 +91,10 @@ const hasLists = view.trending.length > 0 || recents.length > 0
           const Icon = type ? QUICK_SEARCH_TAB_ICONS[type] : IconArrowRight
           return (
             <li>
-              <a href={href} class="group border-border bg-surface-raised hover:border-brand-700 hover:shadow-hard focus-visible:outline-focus flex h-full flex-col gap-2 rounded-[2px] border p-4 transition-[border-color,box-shadow] focus-visible:outline-2">
+              <a href={href} class="group border-border bg-surface-raised hover:border-brand-700 hover:shadow-hard focus-visible:outline-focus flex h-full flex-col gap-2 rounded-editorial border p-4 transition-[border-color,box-shadow] focus-visible:outline-2">
                 <span class="flex items-center justify-between">
-                  <Icon aria-hidden="true" className="text-brand-300 size-5" strokeWidth={1.75} />
-                  <IconChevronRight aria-hidden="true" className="group-hover:text-brand-300 size-4 text-neutral-500" />
+                  <Icon aria-hidden="true" className="text-editorial-ink size-5" strokeWidth={1.75} />
+                  <IconChevronRight aria-hidden="true" className="group-hover:text-editorial-ink size-4 text-neutral-500" />
                 </span>
                 <span class="font-label mt-3 text-base tracking-[0.04em] text-neutral-50 uppercase">{name}</span>
                 <span class="font-label text-[11px] tracking-[0.06em] text-neutral-400">{count ?? 'Browse'}</span>
@@ -111,7 +111,7 @@ const hasLists = view.trending.length > 0 || recents.length > 0
         <div class="flex items-center gap-3">
           <h2 id="search-genres" class={label}>Popular anime genres</h2>
           <span aria-hidden="true" class={rule} />
-          <a href="/search/anime" class="font-label text-brand-300 hover:text-brand-200 inline-flex items-center gap-1.5 text-[11px] tracking-[0.16em] uppercase">
+          <a href="/search/anime" class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus inline-flex items-center gap-1.5 text-[11px] tracking-[0.16em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2">
             All genres
             <IconChevronRight aria-hidden="true" className="size-3.5" />
           </a>
@@ -119,9 +119,9 @@ const hasLists = view.trending.length > 0 || recents.length > 0
         <ul class="grid grid-cols-2 gap-3 md:grid-cols-4">
           {genres.map(({ label: name, href, count }) => (
             <li>
-              <a href={href} class="border-border bg-surface-raised hover:border-brand-700 focus-visible:outline-focus flex h-11 items-center justify-between rounded-[2px] border px-3.5 transition-colors focus-visible:outline-2">
+              <a href={href} class="border-border bg-surface-raised hover:border-brand-700 focus-visible:outline-focus flex h-11 items-center justify-between rounded-editorial border px-3.5 transition-colors focus-visible:outline-2">
                 <span class="font-label text-sm text-neutral-50">#{name}</span>
-                <span class="font-label text-[10px] text-neutral-500">{count}</span>
+                <span class="font-label text-on-surface-subtle text-[10px]">{count}</span>
               </a>
             </li>
           ))}

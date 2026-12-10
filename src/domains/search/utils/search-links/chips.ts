@@ -4,13 +4,14 @@
  *
  * @module domains/search/utils/search-links/chips
  */
-import type { ResolvedFacets } from '@search/services/search-facets'
 import {
-  buildSearchPath,
-  type SearchSlugFacet,
-  type SearchUrlState,
-} from '@search/utils/search-url'
-import { closedLabel, decadeLabel, minLabel } from './chip-labels'
+  SEARCH_FACET_NAMES,
+  SEARCH_RESOLVED_FACET_FIELDS,
+  SEARCH_SLUG_FACETS,
+} from '@search/constants'
+import type { ResolvedFacets } from '@search/services/search-facets'
+import { buildSearchPath, type SearchUrlState } from '@search/utils/search-url'
+import { getClosedLabel, getDecadeLabel, getMinLabel } from './chip-labels'
 import { removeSearchFacet, type SearchScalarFacet } from './transitions'
 
 /** One applied filter and the link that removes it. */
@@ -24,46 +25,7 @@ export interface SearchChip {
   value: string
 }
 
-/** Prefix of each facet's chips. */
-const FACET_NAMES: Readonly<Record<string, string>> = {
-  genre: 'Genre',
-  status: 'Status',
-  format: 'Format',
-  demo: 'Demographic',
-  role: 'Role',
-  kind: 'Kind',
-  lang: 'Language',
-  listen: 'Listen on',
-  producer: 'Studio',
-  magazine: 'Magazine',
-  year: 'Year',
-  season: 'Season',
-  decade: 'Decade',
-  scoreMin: 'Score',
-  min: 'Minimum',
-}
-
-/** Resolved field holding the stored names of each slug facet. */
-const RESOLVED: Partial<Record<SearchSlugFacet, keyof ResolvedFacets>> = {
-  genre: 'genre',
-  status: 'status',
-  format: 'type',
-  demo: 'demographic',
-  lang: 'language',
-}
-
-const SLUG_KEYS: readonly SearchSlugFacet[] = [
-  'genre',
-  'status',
-  'format',
-  'demo',
-  'role',
-  'kind',
-  'lang',
-  'listen',
-]
-
-const without = (
+const buildPathWithout = (
   state: SearchUrlState,
   key: Parameters<typeof removeSearchFacet>[1],
   value?: string
@@ -80,15 +42,15 @@ export const buildSearchChips = (
   labels: ResolvedFacets
 ): SearchChip[] => {
   const { type } = state
-  const slugChips = SLUG_KEYS.flatMap((key) =>
+  const slugChips = SEARCH_SLUG_FACETS.flatMap((key) =>
     (state[key] ?? []).map((slug, index) => {
-      const field = RESOLVED[key]
+      const field = SEARCH_RESOLVED_FACET_FIELDS[key]
       const resolved = field ? labels[field]?.[index] : undefined
-      const label = resolved ?? closedLabel(type, key, slug)
+      const label = resolved ?? getClosedLabel(type, key, slug)
       return {
         label,
-        href: without(state, key, slug),
-        facet: FACET_NAMES[key],
+        href: buildPathWithout(state, key, slug),
+        facet: SEARCH_FACET_NAMES[key],
         value: label,
       }
     })
@@ -100,8 +62,8 @@ export const buildSearchChips = (
         `${key === 'producer' ? 'Studio' : 'Magazine'} #${id}`
       return {
         label,
-        href: without(state, key, String(id)),
-        facet: FACET_NAMES[key],
+        href: buildPathWithout(state, key, String(id)),
+        facet: SEARCH_FACET_NAMES[key],
         value: label,
       }
     })
@@ -111,18 +73,18 @@ export const buildSearchChips = (
     [
       'season',
       state.season,
-      () => closedLabel(type, 'season', `${state.season}`),
+      () => getClosedLabel(type, 'season', `${state.season}`),
     ],
-    ['decade', state.decade, () => decadeLabel(type, state.decade ?? 0)],
+    ['decade', state.decade, () => getDecadeLabel(type, state.decade ?? 0)],
     ['scoreMin', state.scoreMin, () => `Score ≥ ${state.scoreMin}`],
-    ['min', state.min, () => minLabel(type, state.min ?? 0)],
+    ['min', state.min, () => getMinLabel(type, state.min ?? 0)],
   ]
   const scalarChips = scalars
     .filter(([, value]) => value !== undefined)
     .map(([key, , label]) => ({
       label: label(),
-      href: without(state, key),
-      facet: FACET_NAMES[key],
+      href: buildPathWithout(state, key),
+      facet: SEARCH_FACET_NAMES[key],
       value: key === 'scoreMin' ? `${state.scoreMin}+` : label(),
     }))
   // Companies lead, as in the approved mockup: they narrow the most.

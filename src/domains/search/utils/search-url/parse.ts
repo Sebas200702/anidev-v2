@@ -8,9 +8,11 @@ import {
   SEARCH_KEYS_BY_TYPE,
   SEARCH_PAGE_TYPES,
   SEARCH_SEASONS,
+  SEARCH_SLUG_FACETS,
   SEARCH_SORTS_BY_TYPE,
   SEARCH_URL_KEYS,
 } from '@search/constants'
+import { INVALID_SEARCH_PATH, SEARCH_NUMBER_KEYS } from './constants'
 import type {
   SearchParseResult,
   SearchSlugFacet,
@@ -20,38 +22,11 @@ import type {
 } from './types'
 import {
   isOneOf,
-  parseDecade,
   parseFacet,
   parseIds,
-  parseMinCount,
-  parsePage,
   parseQuery,
-  parseScore,
   splitSegment,
-  parseYear,
 } from './values'
-
-const INVALID: SearchParseResult = { ok: false }
-
-const SLUG_FACETS: readonly SearchSlugFacet[] = [
-  'genre',
-  'status',
-  'format',
-  'demo',
-  'role',
-  'kind',
-  'lang',
-  'listen',
-]
-
-/** Number-valued keys and the state field each one fills. */
-const NUMBER_KEYS = {
-  year: ['year', parseYear],
-  decade: ['decade', parseDecade],
-  score: ['scoreMin', parseScore],
-  min: ['min', parseMinCount],
-  page: ['page', parsePage],
-} as const
 
 /** A slug facet, checked against the type's closed vocabulary if any. */
 const applySlugFacet = (
@@ -73,7 +48,7 @@ const applySegment = (
   key: SearchUrlKey,
   value: string
 ): boolean => {
-  if (isOneOf(SLUG_FACETS, key)) return applySlugFacet(state, key, value)
+  if (isOneOf(SEARCH_SLUG_FACETS, key)) return applySlugFacet(state, key, value)
   if (key === 'producer' || key === 'magazine') {
     const ids = parseIds(value)
     if (!ids) return false
@@ -96,7 +71,7 @@ const applySegment = (
     state.sort = value
     return true
   }
-  const [field, parse] = NUMBER_KEYS[key]
+  const [field, parse] = SEARCH_NUMBER_KEYS[key]
   const number = parse(value)
   if (number === null) return false
   state[field] = number
@@ -119,7 +94,7 @@ export const parseSearchPath = (
   segments: readonly string[]
 ): SearchParseResult => {
   const [type, ...rest] = segments
-  if (!type || !isOneOf(SEARCH_PAGE_TYPES, type)) return INVALID
+  if (!type || !isOneOf(SEARCH_PAGE_TYPES, type)) return INVALID_SEARCH_PATH
 
   const state: SearchUrlState = {
     type: type as SearchType,
@@ -133,16 +108,16 @@ export const parseSearchPath = (
 
   for (const segment of rest) {
     const pair = splitSegment(segment)
-    if (!pair) return INVALID
+    if (!pair) return INVALID_SEARCH_PATH
     const [key, value] = pair
     if (!isOneOf(SEARCH_URL_KEYS, key) || seen.has(key) || !value) {
-      return INVALID
+      return INVALID_SEARCH_PATH
     }
-    if (!allowedKeys.includes(key)) return INVALID
+    if (!allowedKeys.includes(key)) return INVALID_SEARCH_PATH
     seen.add(key)
-    if (!applySegment(state, key, value)) return INVALID
+    if (!applySegment(state, key, value)) return INVALID_SEARCH_PATH
   }
 
-  if (state.sort === 'relevance' && !state.q) return INVALID
+  if (state.sort === 'relevance' && !state.q) return INVALID_SEARCH_PATH
   return { ok: true, state }
 }
