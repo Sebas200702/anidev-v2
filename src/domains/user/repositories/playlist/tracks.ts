@@ -71,25 +71,31 @@ export const playlistTracksRepository = {
     }
   },
 
-  /** Removes one track; `false` when it was not in the playlist. */
+  /** Removes one track under the playlist lock; `false` when absent. */
   async removeTrack(playlistId: number, musicId: number): Promise<boolean> {
     try {
-      const removed = await db
-        .delete(playlistTrack)
-        .where(
-          and(
-            eq(playlistTrack.playlistId, playlistId),
-            eq(playlistTrack.musicId, musicId)
+      return await db.transaction(async (tx) => {
+        await tx
+          .select({ id: playlist.id })
+          .from(playlist)
+          .where(eq(playlist.id, playlistId))
+          .for('update')
+        const removed = await tx
+          .delete(playlistTrack)
+          .where(
+            and(
+              eq(playlistTrack.playlistId, playlistId),
+              eq(playlistTrack.musicId, musicId)
+            )
           )
-        )
-        .returning({ musicId: playlistTrack.musicId })
-      if (removed.length > 0) {
-        await db
+          .returning({ musicId: playlistTrack.musicId })
+        if (removed.length === 0) return false
+        await tx
           .update(playlist)
           .set({ updatedAt: new Date() })
           .where(eq(playlist.id, playlistId))
-      }
-      return removed.length > 0
+        return true
+      })
     } catch (error) {
       throw dbError('[REMOVE_PLAYLIST_TRACK]', { playlistId, musicId }, error)
     }

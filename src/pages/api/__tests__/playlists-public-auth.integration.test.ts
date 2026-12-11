@@ -144,6 +144,27 @@ describe.skipIf(!enabled)('public playlist API (real database)', () => {
     expect((await put(2_000_000_000, viewer)).status).toBe(404)
   })
 
+  it('unlike on a private playlist never reveals it to a stranger', async () => {
+    const del = (id: number, userId: string) =>
+      call(like.DELETE, {
+        method: 'DELETE',
+        params: { playlistId: String(id) },
+        userId,
+      })
+    expect((await del(ids.private, viewer)).status).toBe(404)
+    expect((await del(ids.private, owner)).status).toBe(200)
+
+    const { playlistRepository } = await import('@user/repositories/playlist')
+    const row = await playlistRepository.create(owner, `${tag} flip`)
+    await playlistRepository.update(row.id, { visibility: 'published' })
+    await playlistRepository.like(row.id, viewer)
+    await playlistRepository.update(row.id, { visibility: 'private' })
+    const removed = await del(row.id, viewer)
+    expect(removed.status).toBe(200)
+    expect((await removed.json()).data.liked).toBe(false)
+    expect((await del(row.id, viewer)).status).toBe(404)
+  })
+
   it('search lists published only and treats % and _ literally', async () => {
     const search = async (q: string) => {
       const res = await call(collection.GET, {
