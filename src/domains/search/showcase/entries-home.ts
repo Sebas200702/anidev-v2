@@ -7,6 +7,10 @@ import { animeCardFixture } from '@anime/fixtures'
 import { HomeDossier } from '@search/components/home-dossier'
 import { HomeSearchCta } from '@search/components/home-search-cta'
 import { HomeShelf } from '@search/components/home-shelf'
+import {
+  homeShelfMangaItemsFixture,
+  homeShelfMusicItemsFixture,
+} from '@search/fixtures'
 import { homeShelvesService } from '@search/services/home-shelves'
 import { homeTrendingService } from '@search/services/home-trending'
 import { pickHomePosterWall } from '@search/utils/home-poster-wall'
@@ -61,8 +65,31 @@ export const searchHomeShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'shelf.kanji', label: 'Kanji', kind: 'text' },
       { name: 'shelf.detail', label: 'Era chip', kind: 'text' },
       { name: 'shelf.viewAllHref', label: 'View all link', kind: 'text' },
+      {
+        name: 'shelf.kind',
+        label: 'Catalog',
+        kind: 'select',
+        options: ['anime', 'manga', 'music'],
+      },
+      { name: 'shelf.items', label: 'Cards (JSON)', kind: 'json' },
     ],
-    presets: [{ label: 'no era', values: { 'shelf.detail': '' } }],
+    presets: [
+      { label: 'no era', values: { 'shelf.detail': '' } },
+      {
+        label: 'manga shelf',
+        values: {
+          'shelf.kind': 'manga',
+          'shelf.items': JSON.stringify(homeShelfMangaItemsFixture),
+        },
+      },
+      {
+        label: 'music shelf',
+        values: {
+          'shelf.kind': 'music',
+          'shelf.items': JSON.stringify(homeShelfMusicItemsFixture),
+        },
+      },
+    ],
   },
   {
     slug: 'home-dossier',

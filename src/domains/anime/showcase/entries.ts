@@ -91,6 +91,7 @@ export const animeShowcaseEntries: readonly ShowcaseEntry[] = [
       },
       { name: 'item.bannerImage', label: 'Banner URL', kind: 'text' },
       { name: 'item.clearLogo', label: 'Clear logo URL', kind: 'text' },
+      { name: 'priority', label: 'LCP slide (high priority)', kind: 'boolean' },
     ],
     presets: [
       { label: 'no theme', values: { theme: '{}' } },
@@ -112,8 +113,17 @@ export const animeShowcaseEntries: readonly ShowcaseEntry[] = [
     controls: [
       { name: 'items.0.title', label: 'First slide title', kind: 'text' },
       { name: 'items', label: 'Slides (JSON)', kind: 'json' },
+      {
+        name: 'theme',
+        label: 'Theme (JSON)',
+        kind: 'json',
+        placeholder: '{"genre":"Romance","years":{"from":2020}}',
+      },
     ],
-    presets: [{ label: 'single slide', values: {} }],
+    presets: [
+      { label: 'single slide', values: {} },
+      { label: 'no theme', values: { theme: '{}' } },
+    ],
   },
   ...animeFeatureEntries,
   ...animeDetailEntries,
