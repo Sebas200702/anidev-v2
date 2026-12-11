@@ -198,6 +198,8 @@ describe('episode payload schemas', () => {
     }
 
     expect(parse([valid])).toBe(true)
+    expect(parse([{ ...valid, kind: 'hardsub' }])).toBe(true)
+    expect(parse([{ ...valid, kind: 'sub' }])).toBe(true)
     expect(parse([{ ...valid, kind: 'raw' }])).toBe(false)
     expect(parse([{ ...valid, sources: [0] }])).toBe(false)
     expect(parse([{ ...valid, label: '' }])).toBe(false)

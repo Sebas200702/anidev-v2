@@ -7,6 +7,8 @@ import { describe, expect, it } from 'vitest'
 import {
   chooseInitialLanguage,
   languageKey,
+  nextKindOptions,
+  optionLabel,
   preferredLanguages,
   resolveOptionSources,
 } from '@anime/components/videojs-episode-player/language-options'
@@ -17,7 +19,7 @@ import {
 } from '@anime/components/videojs-episode-player/source-fallback'
 
 const option = (
-  kind: 'sub' | 'dub',
+  kind: 'sub' | 'hardsub' | 'dub',
   language: string,
   sources: number[] = [1]
 ): PlaybackLanguageOption => ({ kind, language, label: language, sources })
@@ -92,6 +94,37 @@ describe('chooseInitialLanguage', () => {
     expect(keyOf(chooseInitialLanguage(languages, []))).toBe('sub:es-419')
   })
 
+  it('opens on a hardsub when the browser language has no separate-track sub', () => {
+    const onlyHardsub = [option('hardsub', 'es'), option('dub', 'es-419')]
+    expect(keyOf(chooseInitialLanguage(onlyHardsub, ['es-MX']))).toBe(
+      'hardsub:es'
+    )
+  })
+
+  it('prefers the sub over the hardsub of the same language', () => {
+    const both = [option('hardsub', 'es'), option('sub', 'es')]
+    expect(keyOf(chooseInitialLanguage(both, ['es']))).toBe('sub:es')
+  })
+
+  it('prefers a hardsub of the first tag over a sub of a later tag', () => {
+    const mixed = [option('sub', 'en'), option('hardsub', 'es')]
+    expect(keyOf(chooseInitialLanguage(mixed, ['es', 'en']))).toBe('hardsub:es')
+  })
+
+  it('uses a dub only when no sub or hardsub matches', () => {
+    const frDubOnly = [
+      option('sub', 'en'),
+      option('hardsub', 'es'),
+      option('dub', 'fr'),
+    ]
+    expect(keyOf(chooseInitialLanguage(frDubOnly, ['fr']))).toBe('dub:fr')
+  })
+
+  it('falls back to the first hardsub before the first dub', () => {
+    const list = [option('dub', 'en'), option('hardsub', 'es')]
+    expect(keyOf(chooseInitialLanguage(list, ['de']))).toBe('hardsub:es')
+  })
+
   it('falls back to the first option when there are no sub options', () => {
     expect(keyOf(chooseInitialLanguage([option('dub', 'en')], ['de']))).toBe(
       'dub:en'
@@ -151,5 +184,65 @@ describe('fallback inside the chosen language', () => {
     })
     expect(exhausted.isExhausted).toBe(true)
     expect(ids).not.toContain(1)
+  })
+})
+
+describe('optionLabel', () => {
+  it('marks hardsub options as built-in subtitles', () => {
+    expect(optionLabel({ ...option('hardsub', 'es'), label: 'Español' })).toBe(
+      'Español · integrados'
+    )
+  })
+
+  it('leaves sub and dub labels untouched', () => {
+    expect(optionLabel({ ...option('sub', 'es'), label: 'Español' })).toBe(
+      'Español'
+    )
+    expect(optionLabel({ ...option('dub', 'es'), label: 'Español' })).toBe(
+      'Español'
+    )
+  })
+})
+
+describe('nextKindOptions', () => {
+  const all = [
+    option('sub', 'es'),
+    option('hardsub', 'es'),
+    option('dub', 'es'),
+    option('dub', 'en'),
+  ]
+
+  it('offers the same language in the next kind first (sub → hardsub)', () => {
+    const [first] = nextKindOptions(all, all[0] as PlaybackLanguageOption)
+    expect(keyOf(first)).toBe('hardsub:es')
+  })
+
+  it('moves hardsub → dub for the same language', () => {
+    const [first] = nextKindOptions(all, all[1] as PlaybackLanguageOption)
+    expect(keyOf(first)).toBe('dub:es')
+  })
+
+  it('skips a kind that does not exist for the language', () => {
+    const list = [option('sub', 'es'), option('dub', 'es')]
+    const [first] = nextKindOptions(list, list[0] as PlaybackLanguageOption)
+    expect(keyOf(first)).toBe('dub:es')
+  })
+
+  it('falls through to another language of the next kind when the language has none', () => {
+    const list = [option('sub', 'es'), option('dub', 'en')]
+    const [first] = nextKindOptions(list, list[0] as PlaybackLanguageOption)
+    expect(keyOf(first)).toBe('dub:en')
+  })
+
+  it('never lists the exhausted option and keeps the rest', () => {
+    const keys = nextKindOptions(all, all[0] as PlaybackLanguageOption).map(
+      keyOf
+    )
+    expect(keys).not.toContain('sub:es')
+    expect(keys).toEqual(['hardsub:es', 'dub:es', 'dub:en'])
+  })
+
+  it('lists every option when nothing is selected', () => {
+    expect(nextKindOptions(all, undefined)).toHaveLength(4)
   })
 })

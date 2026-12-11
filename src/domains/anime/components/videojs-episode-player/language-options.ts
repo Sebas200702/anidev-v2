@@ -8,14 +8,11 @@
  */
 import type { PlaybackLanguageOption } from '@anime/types/anime-episode.d-types'
 
+import { languageKey, nextKindOptions, optionLabel } from './language-kinds'
+
 export type { PlaybackLanguageOption }
 
-/** Stable identity of an option (`sub:es`, `dub:es-419`). */
-export const languageKey = ({
-  kind,
-  language,
-}: Pick<PlaybackLanguageOption, 'kind' | 'language'>): string =>
-  `${kind}:${language}`
+export { languageKey, nextKindOptions, optionLabel }
 
 const SPAIN_REGION = 'es'
 
@@ -58,27 +55,33 @@ const findForLanguage = (
  *
  * @param languages - Options sent by the server
  * @param preferred - Preferred BCP-47 tags, most wanted first
- * @returns Original audio with subtitles by default: first, a sub option for
- * the first preferred tag that has one (exact, then base language: `es-MX` →
- * `es-419` or `es`, `es-ES` → `es` or `es-419`, `en-US` → `en`). Only when no
- * preferred tag has a sub, a dub for the first tag that has one (same
- * matching). Then the first sub option, then the first option; `undefined`
- * when there are none
+ * @returns Original audio with subtitles by default: for each preferred tag,
+ * in order, a `sub` option (exact, then base language: `es-MX` → `es-419` or
+ * `es`, `es-ES` → `es` or `es-419`, `en-US` → `en`), then a `hardsub` one.
+ * Only when no tag has either, a dub for the first tag that has one. Then the
+ * first sub, the first hardsub, the first option; `undefined` when none
  */
 export const chooseInitialLanguage = (
   languages: readonly PlaybackLanguageOption[],
   preferred: readonly string[]
 ): PlaybackLanguageOption | undefined => {
-  const dubs = languages.filter(({ kind }) => kind === 'dub')
-  const subs = languages.filter(({ kind }) => kind === 'sub')
+  const ofKind = (wanted: PlaybackLanguageOption['kind']) =>
+    languages.filter(({ kind }) => kind === wanted)
+  const [subs, hardsubs, dubs] = [
+    ofKind('sub'),
+    ofKind('hardsub'),
+    ofKind('dub'),
+  ]
   const tags = preferred.filter(Boolean)
-  for (const pool of [subs, dubs]) {
-    for (const tag of tags) {
-      const match = findForLanguage(pool, tag)
-      if (match) return match
-    }
+  for (const tag of tags) {
+    const match = findForLanguage(subs, tag) ?? findForLanguage(hardsubs, tag)
+    if (match) return match
   }
-  return subs[0] ?? languages[0]
+  for (const tag of tags) {
+    const match = findForLanguage(dubs, tag)
+    if (match) return match
+  }
+  return subs[0] ?? hardsubs[0] ?? languages[0]
 }
 
 /**

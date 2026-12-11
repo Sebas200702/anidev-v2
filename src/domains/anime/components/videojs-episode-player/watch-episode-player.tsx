@@ -8,8 +8,8 @@
  * derived for the episode. The viewer chooses a language, not a server: the
  * initial option comes from `chooseInitialLanguage`, and when its active
  * source fails fatally the player falls back to the next candidate of the
- * same option, resuming at the same position (`useSourceFallback`). Once all
- * of them failed it says so and lets the viewer retry or switch language.
+ * same option (it never crosses kind), resuming at the same position (`useSourceFallback`). Once all
+ * of them failed it says so and offers the next available kind and lets the viewer retry or switch.
  * Servers live under "Avanzado" in the player's Idioma menu.
  */
 import { useCallback, useMemo } from 'react'
@@ -74,11 +74,11 @@ export const WatchEpisodePlayer = ({
     onServerSelect: fallback.selectSource,
   }
 
-  const showsTracks =
-    selected?.kind === 'sub' && source?.subtitleType !== 'hardsub'
-  const playerSubtitles = showsTracks
-    ? toPlayerSubtitles(subtitles, selected?.language)
-    : []
+  // Tracks only over a `sub` option; hardsub and dub never get one.
+  const playerSubtitles =
+    selected?.kind === 'sub'
+      ? toPlayerSubtitles(subtitles, selected?.language)
+      : []
   const activeTrack = playerSubtitles.find(
     ({ default: isDefault }) => isDefault
   )

@@ -204,7 +204,7 @@ describe('EpisodePlayer media engine selection', () => {
           ],
           languages: [
             { kind: 'sub', language: 'en', label: 'English', sources: [1] },
-            { kind: 'sub', language: 'es', label: 'Español', sources: [2] },
+            { kind: 'hardsub', language: 'es', label: 'Español', sources: [2] },
             ...(withDub
               ? [
                   {
@@ -237,6 +237,12 @@ describe('EpisodePlayer media engine selection', () => {
       expect(html).not.toContain('aria-pressed')
       expect(html).not.toContain('>SUB<')
       expect(html).not.toContain('>DUB<')
+    })
+
+    it('loads no text track over the hardsub option even when tracks exist', () => {
+      const html = render('es')
+      expect(html).toContain(`/api/stream/2/9999999999/${hmac}`)
+      expect(html).not.toContain('kind="subtitles"')
     })
 
     it('uses the hardsub source of a hardsub language without text tracks', () => {

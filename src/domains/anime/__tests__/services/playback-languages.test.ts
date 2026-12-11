@@ -49,7 +49,7 @@ describe('buildPlaybackLanguages', () => {
     ])
   })
 
-  it('adds the hardsub language of hardsub sources (jkanime, Spanish providers)', () => {
+  it('creates one hardsub option per hardsubLanguage, carried only by hardsub sources', () => {
     const languages = buildPlaybackLanguages({
       sub: [
         source({
@@ -58,24 +58,23 @@ describe('buildPlaybackLanguages', () => {
           subtitleType: 'hardsub',
           hardsubLanguage: 'es',
         }),
+        source({ id: 6, subtitleType: 'hardsub', hardsubLanguage: 'en' }),
+        source({ id: 7, subtitleType: 'hardsub', hardsubLanguage: 'es' }),
       ],
       dub: [],
       subtitles: [],
     })
 
     expect(languages).toEqual([
-      { kind: 'sub', language: 'es', label: 'Español', sources: [5] },
+      { kind: 'hardsub', language: 'es', label: 'Español', sources: [5, 7] },
+      { kind: 'hardsub', language: 'en', label: 'English', sources: [6] },
     ])
   })
 
-  it('puts softsub sources before hardsub ones inside the same language, keeping their order', () => {
+  it('keeps hardsub sources out of the sub option of the same language', () => {
     const languages = buildPlaybackLanguages({
       sub: [
-        source({
-          id: 1,
-          subtitleType: 'hardsub',
-          hardsubLanguage: 'es',
-        }),
+        source({ id: 1, subtitleType: 'hardsub', hardsubLanguage: 'es' }),
         source({ id: 2 }),
         source({ id: 3 }),
       ],
@@ -84,8 +83,22 @@ describe('buildPlaybackLanguages', () => {
     })
 
     expect(languages).toEqual([
-      { kind: 'sub', language: 'es', label: 'Español', sources: [2, 3, 1] },
+      { kind: 'sub', language: 'es', label: 'Español', sources: [2, 3] },
+      { kind: 'hardsub', language: 'es', label: 'Español', sources: [1] },
     ])
+  })
+
+  it('lists every sub option before hardsub and dub options', () => {
+    const languages = buildPlaybackLanguages({
+      sub: [
+        source({ id: 1, subtitleType: 'hardsub', hardsubLanguage: 'fr' }),
+        source({ id: 2 }),
+      ],
+      dub: [source({ id: 3, audioLanguage: 'en', subtitleType: 'none' })],
+      subtitles: [track(1, 'en', 'English')],
+    })
+
+    expect(languages.map(({ kind }) => kind)).toEqual(['sub', 'hardsub', 'dub'])
   })
 
   it('creates one dub option per distinct audio language, es-419 and es separate', () => {
@@ -110,7 +123,7 @@ describe('buildPlaybackLanguages', () => {
     expect(languages[0]?.label).toMatch(/^Español/)
   })
 
-  it('keeps an unreachable sub source (no subtitles) playable under its audio language', () => {
+  it('keeps a track-less, hardsub-less sub source playable under its audio language', () => {
     const languages = buildPlaybackLanguages({
       sub: [source({ id: 4, subtitleType: 'none', hasSubtitles: false })],
       dub: [],
@@ -120,5 +133,15 @@ describe('buildPlaybackLanguages', () => {
     expect(languages).toEqual([
       { kind: 'sub', language: 'ja', label: '日本語', sources: [4] },
     ])
+  })
+
+  it('drops a hardsub source whose hardsub language is unknown', () => {
+    expect(
+      buildPlaybackLanguages({
+        sub: [source({ id: 4, subtitleType: 'hardsub' })],
+        dub: [],
+        subtitles: [],
+      })
+    ).toEqual([])
   })
 })

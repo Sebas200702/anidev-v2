@@ -1,5 +1,5 @@
 /**
- * "Idioma" menu: one selector for subtitles, dubs and, under "Avanzado", the
+ * "Idioma" menu: one selector for subtitles (separate tracks and built-in ones), dubs and, under "Avanzado", the
  * server.
  *
  * @module anime/components/videojs-episode-player/language-menu
@@ -8,7 +8,11 @@
  * the group titles are UI copy. The server list shows names only.
  */
 import { Menu } from '@videojs/react'
-import { languageKey, type PlaybackLanguageOption } from './language-options'
+import {
+  languageKey,
+  optionLabel,
+  type PlaybackLanguageOption,
+} from './language-options'
 import { OptionsMenuShell, menuItemClass } from './options-menu'
 import type { LanguageMenuModel } from './episode-player-types'
 
@@ -31,7 +35,7 @@ const LanguageGroup = ({ title, options }: LanguageGroupProps) => {
           value={languageKey(option)}
           className={menuItemClass}
         >
-          {option.label}
+          {optionLabel(option)}
         </Menu.RadioItem>
       ))}
     </Menu.Group>
@@ -50,11 +54,15 @@ export const LanguageMenu = ({
   const selected = languages.find(
     (option) => languageKey(option) === selectedKey
   )
-  const subs = languages.filter(({ kind }) => kind === 'sub')
+  // Burned-in subtitles are still "Subtitulado"; their label tells them apart.
+  const subs = languages.filter(({ kind }) => kind !== 'dub')
   const dubs = languages.filter(({ kind }) => kind === 'dub')
 
   return (
-    <OptionsMenuShell label="Idioma" selectedLabel={selected?.label ?? '—'}>
+    <OptionsMenuShell
+      label="Idioma"
+      selectedLabel={selected ? optionLabel(selected) : '—'}
+    >
       <Menu.RadioGroup
         value={selectedKey ?? ''}
         onValueChange={onSelect}
