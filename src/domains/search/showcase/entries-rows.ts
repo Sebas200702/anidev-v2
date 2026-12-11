@@ -42,16 +42,27 @@ const songControls: readonly ShowcaseControl[] = [
   { name: 'row.streams', label: 'Store links', kind: 'json' },
 ]
 
-const card = (
-  slug: string,
-  title: string,
-  summary: string,
-  component: ShowcaseEntry['component'],
-  row: object,
-  load: ShowcaseEntry['load'],
-  extra: readonly ShowcaseControl[],
+interface CardOptions {
+  slug: string
+  title: string
+  summary: string
+  component: ShowcaseEntry['component']
+  row: object
+  load: ShowcaseEntry['load']
+  extra: readonly ShowcaseControl[]
   stageClass: string
-): ShowcaseEntry => ({
+}
+
+const card = ({
+  slug,
+  title,
+  summary,
+  component,
+  row,
+  load,
+  extra,
+  stageClass,
+}: CardOptions): ShowcaseEntry => ({
   slug,
   title,
   owner: 'search',
@@ -66,62 +77,67 @@ const card = (
 
 /** Result cards of the catalogs without their own detail card. */
 export const searchRowShowcaseEntries: readonly ShowcaseEntry[] = [
-  card(
-    'search-book-card',
-    'SearchBookCard',
-    'Manga hit on a book cover: status, score, facts.',
-    SearchBookCard,
-    searchBookRowFixture,
-    loadRowCard('manga'),
-    [
+  card({
+    slug: 'search-book-card',
+    title: 'SearchBookCard',
+    summary: 'Manga hit on a book cover: status, score, facts.',
+    component: SearchBookCard,
+    row: searchBookRowFixture,
+    load: loadRowCard('manga'),
+    extra: [
       { name: 'row.status', label: 'Status', kind: 'text' },
       { name: 'row.score', label: 'Score', kind: 'text' },
     ],
-    'max-w-48'
-  ),
-  card(
-    'search-song-card',
-    'SearchSongCard',
-    'Song list row: cover play stamp, waveform progress, joined store bar.',
-    SearchSongCard,
-    searchSongRowFixture,
-    loadRowCard('music'),
-    songControls,
-    'max-w-2xl'
-  ),
-  card(
-    'search-song-tile',
-    'SearchSongTile',
-    'Song tile: title over the cover, outlined shelf rank, play, equalizer and ⋮ store menu.',
-    SearchSongTile,
-    searchSongRowFixture,
-    loadRowCard('music'),
-    [...songControls, { name: 'rank', label: 'Shelf rank', kind: 'number' }],
-    'max-w-60'
-  ),
-  card(
-    'search-person-card',
-    'SearchPersonCard',
-    'Artist or staff hit as a round portrait with its tag.',
-    SearchPersonCard,
-    searchPersonRowFixture,
-    loadRowCard('staff'),
-    [{ name: 'row.tag', label: 'Tag', kind: 'text' }],
-    'max-w-40'
-  ),
-  card(
-    'search-list-row',
-    'SearchListRow',
-    'Studio or magazine row: monogram, tag, facts, link.',
-    SearchListRow,
-    searchCompanyRowFixture,
-    loadRowCard('studios'),
-    [
+    stageClass: 'max-w-48',
+  }),
+  card({
+    slug: 'search-song-card',
+    title: 'SearchSongCard',
+    summary:
+      'Song list row: cover play stamp, waveform progress, joined store bar.',
+    component: SearchSongCard,
+    row: searchSongRowFixture,
+    load: loadRowCard('music'),
+    extra: songControls,
+    stageClass: 'max-w-2xl',
+  }),
+  card({
+    slug: 'search-song-tile',
+    title: 'SearchSongTile',
+    summary:
+      'Song tile: title over the cover, outlined shelf rank, play, equalizer and ⋮ store menu.',
+    component: SearchSongTile,
+    row: searchSongRowFixture,
+    load: loadRowCard('music'),
+    extra: [
+      ...songControls,
+      { name: 'rank', label: 'Shelf rank', kind: 'number' },
+    ],
+    stageClass: 'max-w-60',
+  }),
+  card({
+    slug: 'search-person-card',
+    title: 'SearchPersonCard',
+    summary: 'Artist or staff hit as a round portrait with its tag.',
+    component: SearchPersonCard,
+    row: searchPersonRowFixture,
+    load: loadRowCard('staff'),
+    extra: [{ name: 'row.tag', label: 'Tag', kind: 'text' }],
+    stageClass: 'max-w-40',
+  }),
+  card({
+    slug: 'search-list-row',
+    title: 'SearchListRow',
+    summary: 'Studio or magazine row: monogram, tag, facts, link.',
+    component: SearchListRow,
+    row: searchCompanyRowFixture,
+    load: loadRowCard('studios'),
+    extra: [
       { name: 'row.tag', label: 'Tag', kind: 'text' },
       { name: 'row.score', label: 'Score', kind: 'text' },
     ],
-    'max-w-2xl'
-  ),
+    stageClass: 'max-w-2xl',
+  }),
   {
     slug: 'search-toolbar',
     title: 'SearchToolbar',

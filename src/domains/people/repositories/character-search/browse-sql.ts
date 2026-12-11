@@ -18,10 +18,14 @@ import { characterFiltersSql } from './filters'
 
 type BrowseFilters = Pick<CharacterSearchQuery, 'role' | 'language'>
 
-const browseWhereSql = (filters: BrowseFilters): SQL =>
-  sql`${character.name} NOT LIKE ${PROVISIONAL_NAME_PATTERN}
-    AND ${safeCharacterIdSql(sql`${character.malId}`)}
-    AND ${characterFiltersSql(sql`${character.malId}`, filters)}`
+const browseWhereSql = (filters: BrowseFilters): SQL => {
+  const malId = sql`${character.malId}`
+  const safeId = safeCharacterIdSql(malId)
+  const characterFilters = characterFiltersSql(malId, filters)
+  return sql`${character.name} NOT LIKE ${PROVISIONAL_NAME_PATTERN}
+    AND ${safeId}
+    AND ${characterFilters}`
+}
 
 /** Most favorited first; `name` sorts alphabetically. Id breaks ties. */
 const browseOrderSql = (sort: CharacterSearchQuery['sort']): SQL =>

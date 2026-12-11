@@ -51,7 +51,7 @@ export const ExhaustedStage = ({
   const [next, ...others] = nextKindOptions(languages, exhausted)
   const rest = others.slice(0, MAX_OTHER_OPTIONS)
   return (
-    <div role="status" className={stage}>
+    <output className={stage}>
       <div className="my-auto flex flex-col items-center gap-3">
         <p>Ninguna fuente de esta opción se pudo reproducir ahora mismo.</p>
         <div className="flex flex-wrap justify-center gap-2">
@@ -85,6 +85,6 @@ export const ExhaustedStage = ({
           </p>
         )}
       </div>
-    </div>
+    </output>
   )
 }

@@ -15,6 +15,9 @@ export type TrendingKind =
   | 'magazine'
   | 'staff'
 
+/** Raw value of a spec field, before empty ones are dropped. */
+export type TrendingFieldValue = string | number | null | undefined
+
 /**
  * Field of the dossier's spec list. `key` doubles as the label and picks
  * the icon (`Type`, `Episodes`, `Studio`, …).

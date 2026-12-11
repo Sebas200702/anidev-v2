@@ -97,9 +97,13 @@ export const WatchEpisodePlayer = ({
   )
   const title = episodeTitle || `Episode ${episodeNumber}`
 
-  return (
-    <section className="flex min-w-0 flex-col gap-5">
-      {selected && source && !fallback.isExhausted ? (
+  const emptyMessage = isHydrating
+    ? 'Cargando más fuentes…'
+    : 'Todavía no hay una fuente de reproducción disponible para este episodio.'
+
+  const renderStage = () => {
+    if (selected && source && !fallback.isExhausted)
+      return (
         <EpisodePlayer
           key={source.id}
           src={source.url}
@@ -119,20 +123,26 @@ export const WatchEpisodePlayer = ({
             initialTime={fallback.resumeTime ?? initialTime}
           />
         </EpisodePlayer>
-      ) : fallback.isExhausted ? (
+      )
+    if (fallback.isExhausted)
+      return (
         <ExhaustedStage
           languages={languages}
           selectedKey={selectedKey}
           onSelect={select}
           onRetry={fallback.reset}
         />
-      ) : (
-        <div role="status" aria-live="polite" className={emptyStage}>
-          {isHydrating
-            ? 'Cargando más fuentes…'
-            : 'Todavía no hay una fuente de reproducción disponible para este episodio.'}
-        </div>
-      )}
+      )
+    return (
+      <output aria-live="polite" className={emptyStage}>
+        {emptyMessage}
+      </output>
+    )
+  }
+
+  return (
+    <section className="flex min-w-0 flex-col gap-5">
+      {renderStage()}
 
       <WatchEpisodeHeader
         animeTitle={animeTitle}

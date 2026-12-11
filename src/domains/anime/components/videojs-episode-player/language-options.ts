@@ -8,11 +8,9 @@
  */
 import type { PlaybackLanguageOption } from '@anime/types/anime-episode.d-types'
 
-import { languageKey, nextKindOptions, optionLabel } from './language-kinds'
-
 export type { PlaybackLanguageOption }
 
-export { languageKey, nextKindOptions, optionLabel }
+export { languageKey, nextKindOptions, optionLabel } from './language-kinds'
 
 const SPAIN_REGION = 'es'
 

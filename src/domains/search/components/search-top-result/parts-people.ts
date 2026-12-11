@@ -6,6 +6,13 @@
 import { mapWorks, buildSearchHref, buildCountMetric } from './parts-helpers'
 import type { PartsOf } from './types'
 
+const buildStaffMetric = (preview: { voiceRoles: number; credits: number }) => {
+  if (preview.voiceRoles) {
+    return buildCountMetric(preview.voiceRoles, 'Voice roles')
+  }
+  return buildCountMetric(preview.credits, 'Credits')
+}
+
 /** Top result parts of characters, artists, staff. */
 export const PARTS_PEOPLE: Pick<PartsOf, 'characters' | 'artists' | 'staff'> = {
   characters: (_row, preview, card) => {
@@ -44,12 +51,7 @@ export const PARTS_PEOPLE: Pick<PartsOf, 'characters' | 'artists' | 'staff'> = {
     ],
   }),
   staff: (_row, preview) => ({
-    metric: preview
-      ? buildCountMetric(
-          preview.voiceRoles || preview.credits,
-          preview.voiceRoles ? 'Voice roles' : 'Credits'
-        )
-      : undefined,
+    metric: preview ? buildStaffMetric(preview) : undefined,
     context: preview?.knownFor.length
       ? {
           label: 'Known for',

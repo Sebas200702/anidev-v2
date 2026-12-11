@@ -21,6 +21,45 @@ import type { AnimeListFilterParams } from './filters.types'
 export type { AnimeListFilterParams } from './filters.types'
 
 /**
+ * EXISTS filters on the demographic and producer link tables.
+ *
+ * @remarks
+ * EXISTS, not a join: an anime tagged twice must not be listed twice.
+ */
+const buildRelationFilters = (
+  demographic: AnimeListFilterParams['demographic'],
+  producer: AnimeListFilterParams['producer'],
+  producerRole: AnimeListFilterParams['producerRole']
+): SQL[] => {
+  const filters: SQL[] = []
+
+  if (demographic?.length) {
+    filters.push(
+      sql`EXISTS (
+        SELECT 1 FROM ${animeDemographic}
+        JOIN ${demographicTable}
+          ON ${demographicTable.malId} = ${animeDemographic.demographicId}
+        WHERE ${animeDemographic.animeId} = ${anime.malId}
+        AND ${inArray(demographicTable.name, demographic)}
+      )`
+    )
+  }
+
+  if (producer?.length) {
+    filters.push(
+      sql`EXISTS (
+        SELECT 1 FROM ${animeProducer}
+        WHERE ${animeProducer.animeId} = ${anime.malId}
+        AND ${inArray(animeProducer.producerId, producer)}
+        ${producerRole ? sql`AND ${animeProducer.role} = ${producerRole}` : sql``}
+      )`
+    )
+  }
+
+  return filters
+}
+
+/**
  * Builds SQL filter clauses for anime list queries.
  *
  * @param filterParams - Normalized filter values excluding `page` / `limit`
@@ -100,29 +139,7 @@ export const buildAnimeListFilters = ({
     filters.push(inArray(genreTable.name, genre))
   }
 
-  if (demographic?.length) {
-    // EXISTS, not a join: an anime tagged twice must not be listed twice.
-    filters.push(
-      sql`EXISTS (
-        SELECT 1 FROM ${animeDemographic}
-        JOIN ${demographicTable}
-          ON ${demographicTable.malId} = ${animeDemographic.demographicId}
-        WHERE ${animeDemographic.animeId} = ${anime.malId}
-        AND ${inArray(demographicTable.name, demographic)}
-      )`
-    )
-  }
-
-  if (producer?.length) {
-    filters.push(
-      sql`EXISTS (
-        SELECT 1 FROM ${animeProducer}
-        WHERE ${animeProducer.animeId} = ${anime.malId}
-        AND ${inArray(animeProducer.producerId, producer)}
-        ${producerRole ? sql`AND ${animeProducer.role} = ${producerRole}` : sql``}
-      )`
-    )
-  }
+  filters.push(...buildRelationFilters(demographic, producer, producerRole))
 
   if (query?.trim()) {
     // Ranking by similarity happens in the sort builder (relevance sort).

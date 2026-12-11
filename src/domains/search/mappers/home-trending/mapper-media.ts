@@ -115,6 +115,8 @@ export const mapMangaEntry = (row: TrendingMangaRow): TrendingEntry => {
 /** The music pick: the anime pick's first opening. */
 export const mapMusicEntry = (row: TrendingMusicRow): TrendingEntry => {
   const title = row.title ?? row.anime
+  const sequenceSuffix = row.sequence ? ` ${row.sequence}` : ''
+  const openingKind = `Opening${sequenceSuffix}`
   const year = row.releaseYear ?? row.animeYear
   return {
     kind: 'music',
@@ -126,10 +128,7 @@ export const mapMusicEntry = (row: TrendingMusicRow): TrendingEntry => {
     metric: buildMembersMetric(row.members),
     fields: [
       ...createField('Artist', row.artists.join(', ')),
-      ...createField(
-        'Kind',
-        `Opening${row.sequence ? ` ${row.sequence}` : ''}`
-      ),
+      ...createField('Kind', openingKind),
       ...createField('Anime', row.anime),
       ...createField(
         'Episodes',

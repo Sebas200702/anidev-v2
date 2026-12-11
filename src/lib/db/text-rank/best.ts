@@ -26,9 +26,8 @@ export const bestMatchTierSql = (
 ): SQL => {
   const tiers = texts.map((text) => textMatchTierSql(text, query))
   if (related) {
-    tiers.push(
-      overRelated(related, sql`min(${textMatchTierSql(related.text, query)})`)
-    )
+    const relatedTier = sql`min(${textMatchTierSql(related.text, query)})`
+    tiers.push(overRelated(related, relatedTier))
   }
   return sql`LEAST(${sql.join(tiers, sql`, `)})`
 }

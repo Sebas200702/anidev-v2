@@ -18,7 +18,6 @@ import {
   IconDeviceTv,
   IconDisc,
   IconFlame,
-  IconHash,
   IconHeadphones,
   IconHeartFilled,
   IconMask,
@@ -67,7 +66,7 @@ export const DOSSIER_TOP_SEARCH: Readonly<
   staff: { type: 'staff', sort: 'favorites' },
 }
 
-/** Glyph per spec field / metric label; unknown keys use {@link IconHash}. */
+/** Glyph per spec field / metric label; unknown keys use {@link DOSSIER_FALLBACK_ICON}. */
 export const DOSSIER_FIELD_ICONS: Readonly<Record<string, TablerIcon>> = {
   Type: IconDeviceTv,
   Episodes: IconMovie,
@@ -109,7 +108,7 @@ export const DOSSIER_FIELD_ICONS: Readonly<Record<string, TablerIcon>> = {
 }
 
 /** Glyph of a field without its own. */
-export const DOSSIER_FALLBACK_ICON = IconHash
+export { IconHash as DOSSIER_FALLBACK_ICON } from '@tabler/icons-react'
 
 /** Spec rows shown per entry. */
 export const DOSSIER_MAX_FIELDS = 8

@@ -14,12 +14,12 @@ import {
   HOME_TRENDING_PARAGRAPH_BREAK,
   HOME_TRENDING_SYNOPSIS_MAX,
 } from './constants'
-import type { TrendingField } from './types'
+import type { TrendingField, TrendingFieldValue } from './types'
 
 const numberFormat = new Intl.NumberFormat('en-US')
 
 /** `value` as display text, or `undefined` when it is empty or zero. */
-const toFieldText = (value: string | number | null | undefined) => {
+const toFieldText = (value: TrendingFieldValue) => {
   if (value === null || value === undefined || value === '' || value === 0)
     return undefined
   return typeof value === 'number' ? numberFormat.format(value) : value
@@ -28,7 +28,7 @@ const toFieldText = (value: string | number | null | undefined) => {
 /** `[{ key, value }]` when `value` is present, else `[]` (for `flatMap`). */
 export const createField = (
   key: string,
-  value: string | number | null | undefined
+  value: TrendingFieldValue
 ): TrendingField[] => {
   const text = toFieldText(value)
   return text === undefined ? [] : [{ key, value: text }]
@@ -37,7 +37,7 @@ export const createField = (
 /** Like {@link createField}, flagged to render in the score colour. */
 export const createScoreField = (
   key: string,
-  value: string | number | null | undefined
+  value: TrendingFieldValue
 ): TrendingField[] => {
   const text = toFieldText(value)
   return text === undefined ? [] : [{ key, value: text, isScore: true }]

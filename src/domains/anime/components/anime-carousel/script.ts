@@ -57,7 +57,9 @@ export const initCarousel = (): CarouselControls | undefined => {
   const autoplay = createAutoplay(
     () => goToSlide(current + 1),
     AUTOPLAY_INTERVAL_MS,
-    (isPaused) => root.setAttribute('data-paused', String(isPaused))
+    (isPaused) => {
+      root.dataset.paused = String(isPaused)
+    }
   )
 
   const render = () => {
@@ -130,7 +132,7 @@ export const initCarousel = (): CarouselControls | undefined => {
   for (const [index, tab] of tabs.entries()) {
     tab.addEventListener('click', tabHandlers[index])
   }
-  root.setAttribute('data-autoplay', canAutoplay ? 'on' : 'off')
+  root.dataset.autoplay = canAutoplay ? 'on' : 'off'
   goToSlide(0)
   const destroy = () => {
     autoplay.stop()

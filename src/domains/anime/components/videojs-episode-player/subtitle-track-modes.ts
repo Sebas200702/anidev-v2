@@ -26,8 +26,7 @@ export const enforceSingleSubtitleTrack = (
   tracks: ArrayLike<SubtitleTrackLike>,
   label: string | null
 ): void => {
-  for (let index = 0; index < tracks.length; index += 1) {
-    const track = tracks[index]
+  for (const track of Array.from(tracks)) {
     if (!track || !isSubtitleKind(track.kind)) continue
     const mode =
       label !== null && track.label === label ? 'showing' : 'disabled'

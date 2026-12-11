@@ -36,6 +36,13 @@ const voiceCast = (value: unknown) => {
   return names.length ? `CV ${names.join(' · ')}` : undefined
 }
 
+const getOthersSuffix = (others: number) => (others > 0 ? ` +${others}` : '')
+
+const getStaffTag = (kind: unknown, isVoiceActor: boolean) => {
+  if (!kind) return undefined
+  return isVoiceActor ? 'VOICE ACTOR' : 'STAFF'
+}
+
 /**
  * Character row: voice cast (or kanji), cast role and best-known anime.
  *
@@ -55,7 +62,7 @@ export const toCharacterRow = (raw: Raw): QuickSearchRow | null => {
       voiceCast(raw.voiceActors) ??
       (kanji && kanji !== name ? kanji : undefined),
     tag: upper(raw.role) || upper(UNKNOWN_CHARACTER_ROLE),
-    meta: anime ? `${anime}${others > 0 ? ` +${others}` : ''}` : '',
+    meta: anime ? `${anime}${getOthersSuffix(others)}` : '',
     imageUrl: text(raw.imageUrl) || undefined,
     thumb: 'round',
     href: buildFullSearchHref(name, 'characters'),
@@ -101,7 +108,7 @@ export const toStaffRow = (raw: Raw): QuickSearchRow | null => {
     type: 'staff',
     title: display,
     subtitle: display === name ? undefined : name,
-    tag: raw.kind ? (isVoiceActor ? 'VOICE ACTOR' : 'STAFF') : undefined,
+    tag: getStaffTag(raw.kind, isVoiceActor),
     meta: joinMeta([
       isVoiceActor
         ? count(raw.voiceRoles, 'ROLES')

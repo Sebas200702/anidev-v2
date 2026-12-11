@@ -3,7 +3,10 @@
  *
  * @module domains/anime/__tests__/utils/anime-feature-view
  */
-import { buildAnimeFeatureView } from '@anime/utils/anime-feature-view'
+import {
+  buildAnimeFeatureView,
+  SYNOPSIS_CREDIT_PATTERN,
+} from '@anime/utils/anime-feature-view'
 import type { AnimeFeature } from '@anime/types'
 import { describe, expect, it } from 'vitest'
 
@@ -44,5 +47,29 @@ describe('buildAnimeFeatureView', () => {
       formatLabel: undefined,
       membersLabel: undefined,
     })
+  })
+})
+
+describe('SYNOPSIS_CREDIT_PATTERN', () => {
+  const strip = (text: string) => text.replace(SYNOPSIS_CREDIT_PATTERN, '')
+
+  it('drops MAL credit lines with their leading whitespace', () => {
+    expect(strip('Body.\n\n[Written by MAL Rewrite]')).toBe('Body.')
+    expect(strip('Body. (Source: ANN) More.')).toBe('Body. More.')
+    expect(strip('[Written by MAL Rewrite]')).toBe('')
+    expect(strip('a (Source: x) b [Written by MAL Rewrite]')).toBe('a b')
+  })
+
+  it('leaves text without credits untouched', () => {
+    expect(strip('Plain  text (not a source).')).toBe(
+      'Plain  text (not a source).'
+    )
+  })
+
+  it('stays fast on a long whitespace run that never matches', () => {
+    const input = `${' '.repeat(100_000)}x`
+    const start = performance.now()
+    expect(strip(input)).toBe(input)
+    expect(performance.now() - start).toBeLessThan(500)
   })
 })

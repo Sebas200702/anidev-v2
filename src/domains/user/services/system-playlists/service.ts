@@ -6,6 +6,7 @@
  * skipped, never written. Keys that stop being generated (an artist that left
  * the top list) are left untouched, not deleted.
  */
+import { mapSequentially } from '@utils/sequential'
 import { playlistRepository } from '@user/repositories/playlist'
 import { generateArtistPlaylists } from './artist'
 import {
@@ -32,22 +33,23 @@ export const systemPlaylistService = {
    * @throws {InfraError} On database failure
    */
   async generateAll(): Promise<GenerationResult> {
-    const result: GenerationResult = { upserted: 0, skipped: 0 }
     // Generators only read; run them together, keep their order.
     const batches = await Promise.all(GENERATORS.map((generate) => generate()))
-    for (const generated of batches.flat()) {
-      const input = {
-        ...generated,
-        musicIds: generated.musicIds.slice(0, SYSTEM_PLAYLIST_TRACK_LIMIT),
-      }
-      if (input.musicIds.length < MIN_SYSTEM_PLAYLIST_TRACKS) {
-        result.skipped += 1
-        continue
-      }
-      // Sequential on purpose: each upsert is its own transaction, so
-      // parallel writes would grab one pool connection per playlist.
-      await playlistRepository.upsertSystemPlaylist(input)
-      result.upserted += 1
+    const inputs = batches.flat().map((generated) => ({
+      ...generated,
+      musicIds: generated.musicIds.slice(0, SYSTEM_PLAYLIST_TRACK_LIMIT),
+    }))
+    const eligible = inputs.filter(
+      ({ musicIds }) => musicIds.length >= MIN_SYSTEM_PLAYLIST_TRACKS
+    )
+    // Sequential on purpose: each upsert is its own transaction, so
+    // parallel writes would grab one pool connection per playlist.
+    await mapSequentially(eligible, (input) =>
+      playlistRepository.upsertSystemPlaylist(input)
+    )
+    const result: GenerationResult = {
+      upserted: eligible.length,
+      skipped: inputs.length - eligible.length,
     }
     return result
   },

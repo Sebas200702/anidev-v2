@@ -150,7 +150,7 @@ describe('initCarousel', () => {
     initCarousel()
     vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS - 1000)
     root.emit('pointerenter', { pointerType: 'mouse' })
-    expect(root.attrs.get('data-paused')).toBe('true')
+    expect(root.dataset.paused).toBe('true')
     vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 3)
     expect(activeIndex(slides)).toBe(0)
     root.emit('pointerleave', { pointerType: 'mouse' })
@@ -206,7 +206,7 @@ describe('initCarousel', () => {
   it('does not autoplay under prefers-reduced-motion', () => {
     const { root, slides, next } = mount({ reduced: true })
     initCarousel()
-    expect(root.attrs.get('data-autoplay')).toBe('off')
+    expect(root.dataset.autoplay).toBe('off')
     vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 3)
     expect(activeIndex(slides)).toBe(0)
     next.click()

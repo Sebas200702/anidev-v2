@@ -27,8 +27,10 @@ const a = alias('a')
 const m = alias('m')
 
 /** `count(*)` of the credited manga whose lowercased status is in `values`. */
-const statusCountSql = (values: readonly string[]): SQL =>
-  sql`(count(*) FILTER (WHERE ${inArray(sql`lower(status)`, [...values])}))::int`
+const statusCountSql = (values: readonly string[]): SQL => {
+  const statusIn = inArray(sql`lower(status)`, [...values])
+  return sql`(count(*) FILTER (WHERE ${statusIn}))::int`
+}
 
 /**
  * About text, founding date and the non-adult anime a company animated

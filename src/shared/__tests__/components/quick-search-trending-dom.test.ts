@@ -89,7 +89,7 @@ describe('runTrend', () => {
     expect(parts.input.value).toBe('berserk')
     expect(search).toHaveBeenCalledWith(parts)
     expect(focus).toHaveBeenCalled()
-    expect(window.sessionStorage.length).toBe(1)
+    expect(window.sessionStorage).toHaveLength(1)
   })
 
   it('clears the input for a chip without a query', () => {
