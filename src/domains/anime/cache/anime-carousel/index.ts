@@ -6,4 +6,4 @@
  * @see {@link animeCarouselCache}
  */
 
-export { animeCarouselCache } from './cache'
+export { animeCarouselCache, carouselThemeSegment } from './cache'

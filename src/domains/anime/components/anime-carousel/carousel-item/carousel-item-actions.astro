@@ -1,34 +1,43 @@
 ---
 /**
- * Carousel slide actions: watch-now link and more-info button (siblings — a
- * button is never nested inside the link).
+ * Carousel slide actions: watch the first episode, or open the anime page.
  *
  * @module domains/anime/components/anime-carousel/carousel-item-actions
  * @remarks
  * Extracted from {@link CarouselItem} so the slide shell stays under the
- * file-size rule. Presentational only.
+ * file-size rule. Presentational only. Both are real links (siblings, never
+ * nested): Watch Now opens the episode player on episode 1
+ * (`/anime/:malId/episode/1`) and More info the anime page (`/anime/:malId`,
+ * which redirects to its canonical slug). On mobile they split the width;
+ * labels never break, so in a narrow box (the feature banner) the second
+ * one wraps to its own row.
  */
-import { Button } from '@components/button'
 import { IconListDetails, IconPlayerPlay } from '@tabler/icons-react'
 import type { CarouselItemProps as Props } from './types'
 
 const { item } = Astro.props as Props
 ---
 
-<ul class="mt-2 flex flex-wrap items-center gap-3" aria-label="Actions">
-  <li>
-    <a href={`/anime/${item.malId}`} class="button-primary">
+<ul
+  class="mt-1 flex w-full flex-wrap items-center gap-3 sm:w-auto"
+  aria-label="Actions"
+>
+  <li class="flex flex-auto sm:flex-none">
+    <a
+      href={`/anime/${item.malId}/episode/1`}
+      class="button-primary flex-1 whitespace-nowrap sm:flex-none"
+    >
       <IconPlayerPlay className="size-5" strokeWidth={2} aria-hidden="true" />
-      <span class="text-sm font-medium">Watch Now</span>
+      <span>Watch Now</span>
     </a>
   </li>
-  <li>
-    <Button
-      variant="button-secondary"
-      title="More Info"
-      ariaLabel="More Info"
-      Icon={IconListDetails}
-      className="js-carousel-more-info"
-    />
+  <li class="flex flex-auto sm:flex-none">
+    <a
+      href={`/anime/${item.malId}`}
+      class="button-secondary flex-1 whitespace-nowrap sm:flex-none"
+    >
+      <IconListDetails className="size-5" strokeWidth={2} aria-hidden="true" />
+      <span>More info</span>
+    </a>
   </li>
 </ul>

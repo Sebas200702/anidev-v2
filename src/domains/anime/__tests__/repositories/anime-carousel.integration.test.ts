@@ -75,10 +75,15 @@ describe.skipIf(!enabled)('anime carousel (integration)', () => {
   })
 
   it('returns only anime having every required media type', async () => {
-    const rows = await carousel.getTopPopularWithMedia(6)
+    const rows = await carousel.getPopularWithMedia(6)
     const ids = rows.map((row) => row.malId)
     expect(ids).toContain(A)
     expect(ids).not.toContain(B)
+  })
+
+  it('narrows the eligible set to a genre', async () => {
+    const rows = await carousel.getPopularWithMedia(6, { genreId: GENRE })
+    expect(rows.map((row) => row.malId)).toEqual([A])
   })
 
   it('batches genres for several anime in one call', async () => {

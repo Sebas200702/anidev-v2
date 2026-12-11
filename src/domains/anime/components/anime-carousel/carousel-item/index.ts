@@ -7,4 +7,5 @@
  */
 
 export { default as CarouselItem } from './carousel-item.astro'
+export { default as CarouselItemActions } from './carousel-item-actions.astro'
 export type { CarouselItemProps } from './types'

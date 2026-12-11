@@ -1,5 +1,5 @@
 /**
- * DOM ids, dot classes and element getters for the anime carousel.
+ * DOM ids, data hooks, element getters and timing for the anime carousel.
  *
  * @module domains/anime/components/anime-carousel/consts
  * @remarks
@@ -10,25 +10,30 @@
 export const CAROUSEL_ID = 'shared-carousel'
 export const PREV_ID = `${CAROUSEL_ID}-prev`
 export const NEXT_ID = `${CAROUSEL_ID}-next`
+export const PAUSE_ID = `${CAROUSEL_ID}-pause`
 
-export const DOT_ACTIVE_CLASS =
-  'size-2.5 rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-focus bg-editorial-accent w-6'
-export const DOT_INACTIVE_CLASS =
-  'size-2.5 rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-focus bg-white/50 hover:bg-white/70'
+export const getRoot = () => document.getElementById(CAROUSEL_ID)
 
-export const getDots = () =>
-  document.querySelectorAll<HTMLElement>('[data-carousel-dot]')
+export const getTabs = () =>
+  document.querySelectorAll<HTMLElement>('[data-carousel-tab]')
 
 export const getSlides = () =>
   document.querySelectorAll<HTMLElement>('[data-carousel-slide]')
 
-export const getTotal = () =>
-  Number(document.getElementById(CAROUSEL_ID)?.dataset.total)
+export const getCounter = () =>
+  document.querySelector<HTMLElement>('[data-carousel-count]')
 
 export const getPrevButton = () => document.getElementById(PREV_ID)
 
 export const getNextButton = () => document.getElementById(NEXT_ID)
 
-/** Autoplay cadence: first rotation and the reset after manual navigation. */
-export const AUTOPLAY_INTERVAL_MS = 5000
-export const AUTOPLAY_RESET_MS = 8000
+export const getPauseButton = () => document.getElementById(PAUSE_ID)
+
+/**
+ * Time each slide stays up. The tab progress bar reads the same value through
+ * the `--carousel-interval` custom property, so bar and timer stay in step.
+ */
+export const AUTOPLAY_INTERVAL_MS = 6000
+
+/** Horizontal travel (px) a touch must cover to count as a swipe. */
+export const SWIPE_THRESHOLD_PX = 40

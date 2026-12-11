@@ -13,9 +13,9 @@ vi.mock('@config/env', async () => ({
   env: (await import('@shared/__tests__/helpers/test-env')).TEST_ENV,
 }))
 
-const { getCarouselItems } = vi.hoisted(() => ({ getCarouselItems: vi.fn() }))
+const { getCarousel } = vi.hoisted(() => ({ getCarousel: vi.fn() }))
 vi.mock('@anime/services/anime-carousel', () => ({
-  animeCarouselService: { getCarouselItems },
+  animeCarouselService: { getCarousel },
 }))
 
 const { GET } = await import('../carousel')
@@ -34,6 +34,8 @@ const item = {
   season: 'spring',
 }
 
+const theme = { genre: 'Action', years: { from: 2013, to: 2019 } }
+
 const call = () =>
   (GET as RouteFn)({
     request: new Request('http://localhost:4321/api/anime/carousel'),
@@ -45,19 +47,20 @@ beforeEach(() => {
 })
 
 describe('GET /api/anime/carousel', () => {
-  it('returns the carousel items in a 200 envelope', async () => {
-    getCarouselItems.mockResolvedValue([item])
+  it('returns the slides with their theme in a 200 envelope', async () => {
+    getCarousel.mockResolvedValue({ theme, items: [item] })
 
     const res = await call()
     const body = await res.json()
 
     expect(res.status).toBe(200)
     expect(body.data).toEqual([item])
-    expect(getCarouselItems).toHaveBeenCalledTimes(1)
+    expect(body.meta).toEqual({ theme })
+    expect(getCarousel).toHaveBeenCalledTimes(1)
   })
 
   it('returns an empty list when nothing is featured', async () => {
-    getCarouselItems.mockResolvedValue([])
+    getCarousel.mockResolvedValue({ theme, items: [] })
 
     const res = await call()
 
@@ -66,7 +69,10 @@ describe('GET /api/anime/carousel', () => {
   })
 
   it('answers 500 when the service returns an item that breaks the contract', async () => {
-    getCarouselItems.mockResolvedValue([{ ...item, score: 'high' }])
+    getCarousel.mockResolvedValue({
+      theme,
+      items: [{ ...item, score: 'high' }],
+    })
 
     const res = await call()
 
@@ -74,7 +80,7 @@ describe('GET /api/anime/carousel', () => {
   })
 
   it('maps a service failure to an error envelope', async () => {
-    getCarouselItems.mockRejectedValue(new Error('boom'))
+    getCarousel.mockRejectedValue(new Error('boom'))
 
     const res = await call()
     const body = await res.json()

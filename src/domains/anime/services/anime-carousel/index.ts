@@ -6,4 +6,5 @@
  * @see {@link animeCarouselService}
  */
 
+export { loadAnimeArtwork } from './artwork'
 export { animeCarouselService } from './service'

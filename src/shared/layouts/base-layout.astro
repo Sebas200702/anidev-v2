@@ -111,6 +111,7 @@ const canonicalUrl = new URL(url, `${config.baseUrl}/`).toString()
     />
     <link rel="canonical" href={canonicalUrl} />
     <title>{title}</title>
+    <slot name="head" />
     <ClientRouter />
   </head>
   <body>
