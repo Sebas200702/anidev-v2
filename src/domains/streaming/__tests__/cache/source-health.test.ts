@@ -1,0 +1,72 @@
+/**
+ * Unit tests for the cross-user source failure memory.
+ *
+ * @module domains/streaming/__tests__/cache/source-health
+ */
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('@config/env', () => ({
+  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
+}))
+
+const { incr, expire, exec, mget } = vi.hoisted(() => {
+  const incr = vi.fn()
+  const expire = vi.fn()
+  const exec = vi.fn()
+  return { incr, expire, exec, mget: vi.fn() }
+})
+vi.mock('@lib/cache/client', () => {
+  const pipeline = { incr, expire, exec }
+  incr.mockReturnValue(pipeline)
+  expire.mockReturnValue(pipeline)
+  return { redis: { pipeline: () => pipeline, mget } }
+})
+
+const store = await import('../../cache/source-health')
+
+beforeEach(() => {
+  vi.clearAllMocks()
+})
+
+describe('markSourceFailed', () => {
+  it('INCRs src-fail:<episode>:<source> and sets a 1800s TTL', async () => {
+    exec.mockResolvedValue([])
+    await store.markSourceFailed(9, 113)
+    expect(incr).toHaveBeenCalledWith('src-fail:9:113')
+    expect(expire).toHaveBeenCalledWith('src-fail:9:113', 1800)
+    expect(exec).toHaveBeenCalledOnce()
+  })
+
+  it('never throws when Dragonfly fails', async () => {
+    exec.mockRejectedValue(new Error('down'))
+    await expect(store.markSourceFailed(9, 113)).resolves.toBeUndefined()
+  })
+})
+
+describe('getFailureCounts', () => {
+  it('reads all keys with one MGET and keeps only failing sources', async () => {
+    mget.mockResolvedValue(['2', null, '1'])
+    const counts = await store.getFailureCounts(9, [1, 2, 3])
+    expect(mget).toHaveBeenCalledWith([
+      'src-fail:9:1',
+      'src-fail:9:2',
+      'src-fail:9:3',
+    ])
+    expect(counts).toEqual(
+      new Map([
+        [1, 2],
+        [3, 1],
+      ])
+    )
+  })
+
+  it('returns empty counts without a query for no sources', async () => {
+    expect((await store.getFailureCounts(9, [])).size).toBe(0)
+    expect(mget).not.toHaveBeenCalled()
+  })
+
+  it('fails open with empty counts when Dragonfly fails', async () => {
+    mget.mockRejectedValue(new Error('down'))
+    expect((await store.getFailureCounts(9, [1])).size).toBe(0)
+  })
+})
