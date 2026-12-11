@@ -49,6 +49,8 @@ export const animeMedia = pgTable(
      * (menor = primero). AniList es la fuente primaria de banners ⇒ 10.
      */
     priority: integer('priority').notNull().default(100),
+    /** ISO 639-2 code from the upstream source, e.g. eng, jpn; null when unknown. */
+    language: text('language'),
   },
   (t) => [
     index('anime_media_anime_id_type_priority_idx').on(
