@@ -20,3 +20,33 @@ export const assertAnimeExists = async (malId: number): Promise<void> => {
   const anime = await animeRepository.getAnimeByMalId(malId)
   if (!anime) throw animeNotFound(malId)
 }
+
+/** Outcome of {@link waitWithin}. */
+export type BoundedWait<T> = { timedOut: true } | { timedOut: false; value: T }
+
+/**
+ * Awaits `promise` for at most `timeoutMs`.
+ *
+ * @remarks
+ * The promise itself is never cancelled: on timeout it keeps running (the
+ * refresh keeps hydrating sources) and its eventual rejection is swallowed by
+ * the race, so the caller must pass a promise that never rejects.
+ *
+ * @param promise - Work to wait for
+ * @param timeoutMs - Upper bound in milliseconds
+ */
+export const waitWithin = async <T>(
+  promise: Promise<T>,
+  timeoutMs: number
+): Promise<BoundedWait<T>> => {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timeout = new Promise<{ timedOut: true }>((resolve) => {
+    timer = setTimeout(() => resolve({ timedOut: true }), timeoutMs)
+  })
+  const outcome = await Promise.race([
+    promise.then((value) => ({ timedOut: false as const, value })),
+    timeout,
+  ])
+  clearTimeout(timer)
+  return outcome
+}

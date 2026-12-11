@@ -76,4 +76,5 @@ export const mapAnimeEpisodeDetail = (
   ...mapAnimeEpisodeItem(row),
   synopsis: row.synopsis,
   playback,
+  playbackPending: false,
 })

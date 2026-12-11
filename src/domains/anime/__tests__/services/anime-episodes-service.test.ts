@@ -26,6 +26,8 @@ const {
   getAnime,
   getEpisodePlayback,
   refreshSources,
+  refreshInBackground,
+  isPlaybackPending,
 } = vi.hoisted(() => ({
   getPage: vi.fn(),
   countEpisodes: vi.fn(),
@@ -33,6 +35,8 @@ const {
   getAnime: vi.fn(),
   getEpisodePlayback: vi.fn(),
   refreshSources: vi.fn(),
+  refreshInBackground: vi.fn(),
+  isPlaybackPending: vi.fn(),
 }))
 vi.mock('@anime/repositories/anime-episodes', () => ({
   animeEpisodesRepository: {
@@ -51,7 +55,8 @@ vi.mock('../../../streaming/services/streaming', () => ({
   streamingService: { getEpisodePlayback },
 }))
 vi.mock('../../../streaming/services/source-refresh', () => ({
-  sourceRefresher: { refresh: refreshSources },
+  sourceRefresher: { refresh: refreshSources, refreshInBackground },
+  isPlaybackPending,
 }))
 
 const { animeEpisodesService } = await import('@anime/services/anime-episodes')
@@ -72,6 +77,8 @@ beforeEach(() => {
   getAnime.mockResolvedValue({ malId: 1 })
   getEpisodePlayback.mockResolvedValue({ sub: [], dub: [], subtitles: [] })
   refreshSources.mockResolvedValue(false)
+  refreshInBackground.mockResolvedValue(false)
+  isPlaybackPending.mockResolvedValue(false)
 })
 
 describe('animeEpisodesService.getEpisodes', () => {
@@ -146,7 +153,7 @@ describe('animeEpisodesService.getEpisode', () => {
     })
     expect(getAnime).toHaveBeenCalledWith(1)
     expect(getEpisodePlayback).toHaveBeenCalledWith(10)
-    expect(refreshSources).toHaveBeenCalledWith({
+    expect(refreshInBackground).toHaveBeenCalledWith({
       malId: 1,
       episodeNumber: 1,
       episodeId: 10,
@@ -161,12 +168,13 @@ describe('animeEpisodesService.getEpisode', () => {
       dub: [],
       subtitles: [],
     })
-    refreshSources.mockReturnValue(new Promise(() => {}))
+    refreshInBackground.mockReturnValue(new Promise(() => {}))
 
     const { value } = await animeEpisodesService.getEpisode(1, 1)
 
     expect(value.playback.sub).toHaveLength(1)
-    expect(refreshSources).toHaveBeenCalledTimes(1)
+    expect(refreshInBackground).toHaveBeenCalledTimes(1)
+    expect(refreshSources).not.toHaveBeenCalled()
   })
 
   it('triggers lazy-refresh when playback has no sub or dub sources and re-fetches on resolve', async () => {
@@ -264,6 +272,60 @@ describe('animeEpisodesService.getEpisode', () => {
     expect(value.playback).toMatchObject(refreshedPlayback)
   })
 
+  it('stops waiting for the lazy refresh after 6s and flags playback pending', async () => {
+    vi.useFakeTimers()
+    getEpisode.mockResolvedValue(row)
+    refreshSources.mockReturnValue(new Promise(() => {}))
+
+    const result = animeEpisodesService.getEpisode(1, 1)
+    await vi.advanceTimersByTimeAsync(5999)
+    let settled = false
+    void result.then(() => {
+      settled = true
+    })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(settled).toBe(false)
+    await vi.advanceTimersByTimeAsync(1)
+
+    const { value } = await result
+    expect(value.playbackPending).toBe(true)
+    expect(getEpisodePlayback).toHaveBeenCalledTimes(1)
+    vi.useRealTimers()
+  })
+
+  it('reports playbackPending when the refresher flags an incomplete resolve', async () => {
+    getEpisode.mockResolvedValue(row)
+    getEpisodePlayback
+      .mockResolvedValueOnce({ sub: [], dub: [], subtitles: [] })
+      .mockResolvedValueOnce({ sub: [{ id: 5 }], dub: [], subtitles: [] })
+    refreshSources.mockResolvedValue(true)
+    isPlaybackPending.mockResolvedValue(true)
+
+    const { value } = await animeEpisodesService.getEpisode(1, 1)
+
+    expect(value.playbackPending).toBe(true)
+    expect(isPlaybackPending).toHaveBeenCalledWith(10)
+    expect(getEpisodePlayback).toHaveBeenCalledTimes(2)
+  })
+
+  it('is not pending after a complete refresh', async () => {
+    getEpisode.mockResolvedValue(row)
+    refreshSources.mockResolvedValue(true)
+
+    const { value } = await animeEpisodesService.getEpisode(1, 1)
+
+    expect(value.playbackPending).toBe(false)
+  })
+
+  it('does not re-query playback when the refresh resolved nothing', async () => {
+    getEpisode.mockResolvedValue(row)
+    refreshSources.mockResolvedValue(false)
+
+    await animeEpisodesService.getEpisode(1, 1)
+
+    expect(getEpisodePlayback).toHaveBeenCalledTimes(1)
+  })
+
   it('throws EPISODE_NOT_FOUND when the anime exists without minting playback', async () => {
     getEpisode.mockResolvedValue(undefined)
     getAnime.mockResolvedValue({ malId: 1 })
@@ -282,6 +344,46 @@ describe('animeEpisodesService.getEpisode', () => {
       code: ErrorCodes.ANIME_NOT_FOUND,
     })
     expect(getEpisodePlayback).not.toHaveBeenCalled()
+  })
+})
+
+describe('animeEpisodesService.getEpisodePlayback', () => {
+  it('returns fresh playback and the pending flag without refreshing', async () => {
+    getEpisode.mockResolvedValue(row)
+    getEpisodePlayback.mockResolvedValue({
+      sub: [],
+      dub: [],
+      subtitles: [],
+    })
+    isPlaybackPending.mockResolvedValue(true)
+
+    const result = await animeEpisodesService.getEpisodePlayback(1, 1)
+
+    expect(result).toEqual({
+      playback: { sub: [], dub: [], subtitles: [], languages: [] },
+      pending: true,
+    })
+    expect(getEpisode).toHaveBeenCalledWith(1, 1)
+    expect(getEpisodePlayback).toHaveBeenCalledWith(10)
+    expect(refreshSources).not.toHaveBeenCalled()
+    expect(refreshInBackground).not.toHaveBeenCalled()
+  })
+
+  it('throws EPISODE_NOT_FOUND when the anime exists without the episode', async () => {
+    getEpisode.mockResolvedValue(undefined)
+
+    await expect(
+      animeEpisodesService.getEpisodePlayback(1, 99)
+    ).rejects.toMatchObject({ code: ErrorCodes.EPISODE_NOT_FOUND })
+  })
+
+  it('throws ANIME_NOT_FOUND when the anime is missing', async () => {
+    getEpisode.mockResolvedValue(undefined)
+    getAnime.mockResolvedValue(undefined)
+
+    await expect(
+      animeEpisodesService.getEpisodePlayback(2, 1)
+    ).rejects.toMatchObject({ code: ErrorCodes.ANIME_NOT_FOUND })
   })
 })
 

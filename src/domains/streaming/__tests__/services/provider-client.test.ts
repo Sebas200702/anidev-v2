@@ -42,7 +42,7 @@ describe('providerClient.requestEpisodeResolve', () => {
       episodeId: 10,
     })
 
-    expect(resolved).toBe(false)
+    expect(resolved).toEqual({ resolved: false, complete: true })
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
@@ -63,7 +63,7 @@ describe('providerClient.requestEpisodeResolve', () => {
       forceRefresh: true,
     })
 
-    expect(resolved).toBe(true)
+    expect(resolved).toEqual({ resolved: true, complete: true })
     expect(fetchMock).toHaveBeenCalledTimes(1)
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
     expect(url).toBe('https://provider.internal/v1/resolve')
@@ -77,6 +77,7 @@ describe('providerClient.requestEpisodeResolve', () => {
       episodeNumber: 5,
       episodeId: 505,
       forceRefresh: true,
+      mode: 'first',
     })
     expect(init.signal).toBeInstanceOf(AbortSignal)
   })
@@ -125,8 +126,8 @@ describe('providerClient.requestEpisodeResolve', () => {
     )
 
     const [res1, res2] = await Promise.all([req1, req2])
-    expect(res1).toBe(true)
-    expect(res2).toBe(true)
+    expect(res1).toEqual({ resolved: true, complete: true })
+    expect(res2).toEqual({ resolved: true, complete: true })
 
     // Subsequent call after completion triggers a fresh request
     fetchMock.mockResolvedValueOnce(
@@ -138,7 +139,7 @@ describe('providerClient.requestEpisodeResolve', () => {
         episodeNumber: 3,
         episodeId: 13,
       })
-    ).toBe(true)
+    ).toEqual({ resolved: true, complete: true })
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
@@ -157,7 +158,7 @@ describe('providerClient.requestEpisodeResolve', () => {
         episodeId: 14,
       })
 
-      expect(resolved).toBe(true)
+      expect(resolved).toEqual({ resolved: true, complete: true })
       expect(timeoutSpy).toHaveBeenCalledWith(180_000)
     } finally {
       timeoutSpy.mockRestore()
@@ -174,7 +175,7 @@ describe('providerClient.requestEpisodeResolve', () => {
         episodeNumber: 1,
         episodeId: 10,
       })
-    ).toBe(false)
+    ).toEqual({ resolved: false, complete: true })
 
     fetchMock.mockResolvedValueOnce(
       new Response(JSON.stringify({ resolved: false }), { status: 200 })
@@ -185,7 +186,7 @@ describe('providerClient.requestEpisodeResolve', () => {
         episodeNumber: 1,
         episodeId: 10,
       })
-    ).toBe(false)
+    ).toEqual({ resolved: false, complete: true })
 
     fetchMock.mockRejectedValueOnce(new DOMException('Timeout', 'TimeoutError'))
     expect(
@@ -194,6 +195,38 @@ describe('providerClient.requestEpisodeResolve', () => {
         episodeNumber: 1,
         episodeId: 10,
       })
-    ).toBe(false)
+    ).toEqual({ resolved: false, complete: true })
+  })
+
+  it('parses complete=false from a first-mode answer', async () => {
+    envMock.env.PROVIDER_SERVICE_URL = 'https://provider.internal'
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ resolved: true, complete: false }), {
+        status: 200,
+      })
+    )
+
+    const result = await providerClient.requestEpisodeResolve({
+      malId: 1,
+      episodeNumber: 9,
+      episodeId: 19,
+    })
+
+    expect(result).toEqual({ resolved: true, complete: false })
+  })
+
+  it('treats a missing complete flag (old scraper) as complete', async () => {
+    envMock.env.PROVIDER_SERVICE_URL = 'https://provider.internal'
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ resolved: true }), { status: 200 })
+    )
+
+    const result = await providerClient.requestEpisodeResolve({
+      malId: 1,
+      episodeNumber: 10,
+      episodeId: 20,
+    })
+
+    expect(result).toEqual({ resolved: true, complete: true })
   })
 })

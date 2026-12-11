@@ -79,4 +79,8 @@ export interface WatchEpisodePlayerProps extends EpisodeSourcesProps {
   aired?: string | null
   previousEpisodeHref?: string
   nextEpisodeHref?: string
+  /** `true` while providers are still resolving; enables polling. */
+  pending?: boolean
+  /** Playback endpoint polled while `pending` (same-origin, `no-store`). */
+  playbackUrl?: string
 }

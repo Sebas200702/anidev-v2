@@ -8,7 +8,7 @@
  * refresh (`?refresh=1`). Concurrent requests for the same episode coalesce
  * via an in-flight singleflight map keyed by `${malId}:${episodeNumber}`.
  * Never throws: disabled config, network failures, non-2xx responses, and
- * timeouts return `false` cleanly so episode detail responses never crash.
+ * timeouts return `{ resolved: false, complete: true }` cleanly so episode detail responses never crash.
  */
 import { env } from '@config/env'
 
@@ -19,9 +19,19 @@ export interface ResolveEpisodeRequest {
   forceRefresh?: boolean
 }
 
+/** Outcome of one resolve request; never an error. */
+export interface ResolveEpisodeResult {
+  /** The service promoted at least one source. */
+  resolved: boolean
+  /** `false` while slower providers still run in the background. */
+  complete: boolean
+}
+
 const DEFAULT_RESOLVE_TIMEOUT_MS = 12_000
 
-const inFlight = new Map<string, Promise<boolean>>()
+const FAILED_RESOLVE: ResolveEpisodeResult = { resolved: false, complete: true }
+
+const inFlight = new Map<string, Promise<ResolveEpisodeResult>>()
 
 /**
  * Clears the in-flight singleflight map (intended for unit tests).
@@ -35,11 +45,16 @@ export const providerClient = {
    * Requests an on-demand source resolution for one episode.
    *
    * @param input - Episode coordinates and optional `forceRefresh` flag
-   * @returns `true` only when the remote service answered 2xx with `{ resolved: true }`
+   * @returns `resolved: true` only when the remote service answered 2xx with
+   * `{ resolved: true }`. The request asks for `mode: 'first'`, so
+   * `complete: false` means other providers are still resolving; a missing
+   * `complete` (older scraper) counts as `true`.
    */
-  async requestEpisodeResolve(input: ResolveEpisodeRequest): Promise<boolean> {
+  async requestEpisodeResolve(
+    input: ResolveEpisodeRequest
+  ): Promise<ResolveEpisodeResult> {
     const baseUrl = env.PROVIDER_SERVICE_URL
-    if (!baseUrl) return false
+    if (!baseUrl) return FAILED_RESOLVE
 
     const key = `${input.malId}:${input.episodeNumber}`
     const existing = inFlight.get(key)
@@ -53,7 +68,7 @@ export const providerClient = {
       headers.Authorization = `Bearer ${env.PROVIDER_SERVICE_SECRET}`
     }
 
-    const requestPromise = (async (): Promise<boolean> => {
+    const requestPromise = (async (): Promise<ResolveEpisodeResult> => {
       try {
         const response = await fetch(url, {
           method: 'POST',
@@ -63,16 +78,23 @@ export const providerClient = {
             episodeNumber: input.episodeNumber,
             episodeId: input.episodeId,
             forceRefresh: Boolean(input.forceRefresh),
+            mode: 'first',
           }),
           signal: AbortSignal.timeout(
             env.PROVIDER_SERVICE_TIMEOUT_MS ?? DEFAULT_RESOLVE_TIMEOUT_MS
           ),
         })
-        if (!response.ok) return false
-        const payload = (await response.json()) as { resolved?: unknown }
-        return payload?.resolved === true
+        if (!response.ok) return FAILED_RESOLVE
+        const payload = (await response.json()) as {
+          resolved?: unknown
+          complete?: unknown
+        }
+        return {
+          resolved: payload?.resolved === true,
+          complete: payload?.complete !== false,
+        }
       } catch {
-        return false
+        return FAILED_RESOLVE
       }
     })().finally(() => {
       inFlight.delete(key)

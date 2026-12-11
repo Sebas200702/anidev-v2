@@ -6,9 +6,11 @@
  * Owns the chosen language option and the source fallback over that option's
  * candidates only, so a failing source never lands the viewer in another
  * language. Switching language keeps the playing source when the new option
- * also lists it (a softsub track switch does not reload the video).
+ * also lists it (a softsub track switch does not reload the video). While
+ * playback hydrates, a selection is made once when the first option arrives
+ * and never changed automatically afterwards.
  */
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { EpisodePlaybackSource } from '../episode-player/types'
 import {
   chooseInitialLanguage,
@@ -33,18 +35,31 @@ export interface LanguageSelection {
   select: (key: string) => void
 }
 
+const initialKey = (
+  languages: readonly PlaybackLanguageOption[],
+  preferredLanguage?: string
+): string | null => {
+  const initial = chooseInitialLanguage(
+    languages,
+    preferredLanguages(preferredLanguage)
+  )
+  return initial ? languageKey(initial) : null
+}
+
 export const useLanguageSelection = ({
   languages,
   sources,
   preferredLanguage,
 }: Params): LanguageSelection => {
-  const [selectedKey, setSelectedKey] = useState(() => {
-    const initial = chooseInitialLanguage(
-      languages,
-      preferredLanguages(preferredLanguage)
-    )
-    return initial ? languageKey(initial) : null
-  })
+  const [selectedKey, setSelectedKey] = useState(() =>
+    initialKey(languages, preferredLanguage)
+  )
+  // Options that arrive after mount (pending playback) pick once, never again.
+  useEffect(() => {
+    if (selectedKey !== null) return
+    const key = initialKey(languages, preferredLanguage)
+    if (key !== null) setSelectedKey(key)
+  }, [selectedKey, languages, preferredLanguage])
   const selected = languages.find(
     (option) => languageKey(option) === selectedKey
   )

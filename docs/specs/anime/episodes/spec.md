@@ -50,6 +50,51 @@ episode with `id`, `number`, `title`, `synopsis`, `duration`, `aired`,
 - **WHEN** the anime exists but has no episode with that number
 - **THEN** the response is `404 EPISODE_NOT_FOUND`
 
+### Requirement: Primary-first source hydration
+
+The episode detail SHALL carry `playbackPending`. When the episode has no
+stored sources the server SHALL wait for the provider service's primary
+source (`mode: 'first'`) for at most 6000 ms; past that it SHALL answer with
+the playback it has and `playbackPending: true`. `playbackPending` SHALL also
+be `true` while the provider service reports an incomplete resolve (Redis
+flag `src-pending:{episodeId}`, set when a refresh starts, TTL 30 s, cleared when the scraper settles complete). When stored sources exist, the
+background re-resolve on page load SHALL run at most once per 300 s per
+episode across instances (Redis `src-refresh-cd:{episodeId}`, `SET NX`);
+the lazy refresh (no sources) and `?refresh=1` SHALL NOT be gated.
+
+#### Scenario: Slow primary source
+
+- **WHEN** an episode has no sources and the provider service takes longer
+  than 6000 ms
+- **THEN** the episode detail is `200` with empty playback and
+  `playbackPending: true`
+
+#### Scenario: Repeated page loads
+
+- **WHEN** an episode with stored sources is loaded twice within 300 s
+- **THEN** the provider service is asked to re-resolve it only once
+
+### Requirement: Episode playback polling endpoint
+
+The system SHALL serve `GET /api/anime/:malId/episodes/:number/playback`
+returning `{ playback, pending }` — the freshly signed `sub`/`dub` sources,
+subtitles and languages plus whether slower providers still hydrate. It SHALL
+use no metadata cache, SHALL NOT trigger a provider refresh and SHALL send
+`Cache-Control: no-store`.
+
+#### Scenario: Hydrating episode
+
+- **WHEN** a client requests the playback of an episode whose resolve is
+  incomplete
+- **THEN** the response is `200` with `data.pending` true and the sources
+  stored so far
+
+#### Scenario: Unknown episode
+
+- **WHEN** the anime or the episode does not exist
+- **THEN** the response is `404 ANIME_NOT_FOUND` or `404 EPISODE_NOT_FOUND`;
+  invalid params answer `400 VALIDATION_ERROR`
+
 ### Requirement: Every episode links an image with alt text
 
 Each episode payload SHALL carry `imageUrl` pointing at

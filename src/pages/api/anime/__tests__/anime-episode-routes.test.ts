@@ -20,16 +20,20 @@ vi.mock('@config/env', () => ({
   },
 }))
 
-const { getEpisodes, getEpisode } = vi.hoisted(() => ({
+const { getEpisodes, getEpisode, getEpisodePlayback } = vi.hoisted(() => ({
   getEpisodes: vi.fn(),
   getEpisode: vi.fn(),
+  getEpisodePlayback: vi.fn(),
 }))
 vi.mock('@anime/services/anime-episodes', () => ({
-  animeEpisodesService: { getEpisodes, getEpisode },
+  animeEpisodesService: { getEpisodes, getEpisode, getEpisodePlayback },
 }))
 
 const { GET: listRoute } = await import('../[malId]/episodes/index')
 const { GET: detailRoute } = await import('../[malId]/episodes/[number]')
+const { GET: playbackRoute } = await import(
+  '../[malId]/episodes/[number]/playback'
+)
 const { animeNotFound, episodeNotFound } = await import('@anime/errors')
 
 type RouteFn = (ctx: unknown) => Promise<Response>
@@ -46,6 +50,14 @@ const callDetail = (malId: string, number: string, search = '') =>
   (detailRoute as RouteFn)({
     request: new Request(
       `http://localhost:4321/api/anime/${malId}/episodes/${number}${search}`
+    ),
+    params: { malId, number },
+  })
+
+const callPlayback = (malId: string, number: string) =>
+  (playbackRoute as RouteFn)({
+    request: new Request(
+      `http://localhost:4321/api/anime/${malId}/episodes/${number}/playback`
     ),
     params: { malId, number },
   })
@@ -220,5 +232,55 @@ describe('GET /api/anime/[malId]/episodes/[number]', () => {
 
     expect(res.status).toBe(404)
     expect(body.code).toBe('EPISODE_NOT_FOUND')
+  })
+})
+
+describe('GET /api/anime/[malId]/episodes/[number]/playback', () => {
+  const state = {
+    playback: { sub: [], dub: [], subtitles: [], languages: [] },
+    pending: true,
+  }
+
+  it('returns playback and the pending flag with Cache-Control: no-store', async () => {
+    getEpisodePlayback.mockResolvedValue(state)
+
+    const res = await callPlayback('1', '2')
+    const body = await res.json()
+
+    expect(res.status).toBe(200)
+    expect(getEpisodePlayback).toHaveBeenCalledWith(1, 2)
+    expect(body.data).toEqual(state)
+    expect(body.status).toBe(200)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
+  })
+
+  it('rejects a non-integer episode number with 400', async () => {
+    const res = await callPlayback('1', 'abc')
+    expect(res.status).toBe(400)
+    expect(getEpisodePlayback).not.toHaveBeenCalled()
+  })
+
+  it('rejects an invalid malId with 400', async () => {
+    const res = await callPlayback('abc', '1')
+    expect(res.status).toBe(400)
+    expect(getEpisodePlayback).not.toHaveBeenCalled()
+  })
+
+  it('maps a missing episode to 404 EPISODE_NOT_FOUND', async () => {
+    getEpisodePlayback.mockRejectedValue(episodeNotFound(1, 99))
+
+    const res = await callPlayback('1', '99')
+    const body = await res.json()
+
+    expect(res.status).toBe(404)
+    expect(body.code).toBe('EPISODE_NOT_FOUND')
+  })
+
+  it('maps a missing anime to 404 ANIME_NOT_FOUND', async () => {
+    getEpisodePlayback.mockRejectedValue(animeNotFound(999))
+
+    const res = await callPlayback('999', '1')
+    expect((await res.json()).code).toBe('ANIME_NOT_FOUND')
+    expect(res.status).toBe(404)
   })
 })
