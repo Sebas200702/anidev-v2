@@ -87,6 +87,8 @@ export const LANGUAGE_CODE_MAP: Readonly<Record<string, string>> = {
   nld: 'nl',
   dut: 'nl',
   dutch: 'nl',
+  gr: 'el',
+  cz: 'cs',
 }
 
 /** Label hints that disambiguate a truncated Miruro code. */

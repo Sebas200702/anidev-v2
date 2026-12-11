@@ -2,7 +2,9 @@
 -- (mirror of src/domains/streaming/languages/constants.ts). Idempotent.
 -- Ambiguous Miruro truncations carry no label here, so the documented
 -- majority meaning applies: po -> pt, sp -> es, ch -> zh-Hans.
--- Unknown values are left untouched (the API drops them at read time).
+-- Any other real ISO 639 / BCP-47 tag keeps its value or gets the entries
+-- below (identical to the TS generic fallback); strings that are not a
+-- recognised language are left untouched (the API drops them at read time).
 CREATE TEMP TABLE "_lang_map" ("raw" text PRIMARY KEY, "code" text NOT NULL);--> statement-breakpoint
 INSERT INTO "_lang_map" ("raw", "code") VALUES
   ('es','es'),('sp','es'),('spa','es'),('spanish','es'),('español','es'),('es-es','es'),
@@ -25,7 +27,14 @@ INSERT INTO "_lang_map" ("raw", "code") VALUES
   ('vi','vi'),('vie','vi'),('vietnamese','vi'),
   ('pl','pl'),('pol','pl'),('polish','pl'),
   ('th','th'),('tha','th'),('thai','th'),
-  ('nl','nl'),('du','nl'),('nld','nl'),('dut','nl'),('dutch','nl');--> statement-breakpoint
+  ('nl','nl'),('du','nl'),('nld','nl'),('dut','nl'),('dutch','nl'),
+  ('gr','el'),('cz','cs'),
+  ('hun','hu'),('dan','da'),('bul','bg'),('srp','sr'),('ces','cs'),('cze','cs'),
+  ('swe','sv'),('may','ms'),('msa','ms'),('tam','ta'),('ukr','uk'),('sqi','sq'),
+  ('alb','sq'),('mal','ml'),('tel','te'),('sin','si'),('slv','sl'),('kat','ka'),
+  ('geo','ka'),('heb','he'),('glg','gl'),('fin','fi'),('nor','no'),('swa','sw'),
+  ('ron','ro'),('rum','ro'),('hrv','hr'),('ell','el'),('gre','el'),('fas','fa'),
+  ('per','fa'),('hin','hi'),('ben','bn'),('cat','ca'),('iw','he');--> statement-breakpoint
 DELETE FROM "episode_subtitle" WHERE "id" IN (
   SELECT "id" FROM (
     SELECT s."id", ROW_NUMBER() OVER (
