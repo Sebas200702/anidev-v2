@@ -1,0 +1,110 @@
+/**
+ * Tests for the title-logo and placeholder branches of {@link optimizeMedia}.
+ *
+ * @module domains/media/__tests__/services/optimize-media-logo
+ * @remarks
+ * The preferred title logo goes through the readable-logo pick; any other
+ * index or type keeps the plain first-available fetch. Entity placeholders
+ * (`/placeholders/*.svg`) are served but never cached.
+ */
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { MediaEntity, MediaSize, MediaType } from '@media/types'
+import type { SemanticMediaPath } from '@media/types'
+
+vi.mock('@media/config', () => ({
+  mediaServiceConfig: {
+    defaultPlaceholderUrl: 'http://localhost/placeholder.webp',
+  },
+}))
+
+const { shouldCacheSpy, resolveMediaCandidates, fetchImageBuffer, readable } =
+  vi.hoisted(() => ({
+    shouldCacheSpy: vi.fn(),
+    resolveMediaCandidates: vi.fn(),
+    fetchImageBuffer: vi.fn(),
+    readable: vi.fn(),
+  }))
+
+vi.mock('@lib/cache', () => ({
+  withCache: async (opts: {
+    compute: () => Promise<unknown>
+    shouldCache?: (key: unknown, value: unknown) => boolean
+  }) => {
+    const value = await opts.compute()
+    shouldCacheSpy(opts.shouldCache?.('k', value))
+    return value
+  },
+}))
+vi.mock('@media/utils/image/optimize-util', () => ({
+  normalizeOptimizeOptions: (o: unknown) => o,
+}))
+vi.mock('@media/cache/media-cache', () => ({
+  mediaCache: { key: () => 'k', get: vi.fn(), set: vi.fn() },
+}))
+vi.mock('@media/services/resolve-media', () => ({ resolveMediaCandidates }))
+vi.mock('@media/services/fetch-image-buffer', () => ({ fetchImageBuffer }))
+vi.mock('@media/services/readable-logo', () => ({
+  fetchReadableLogo: readable,
+}))
+vi.mock('@media/services/image-optimizer', () => ({
+  optimizeMediaImageBuffer: () => ({
+    buffer: Buffer.from('opt'),
+    mimeType: 'x',
+  }),
+}))
+
+const { optimizeMedia } = await import('@media/services/optimize-media')
+
+const logoPath = (mediaId?: number): SemanticMediaPath => ({
+  entityType: MediaEntity.ANIME,
+  entityId: 1,
+  mediaType: MediaType.CLEARLOGO,
+  mediaSize: MediaSize.DEFAULT,
+  mediaId,
+})
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  fetchImageBuffer.mockResolvedValue(Buffer.from('bytes'))
+})
+
+describe('optimizeMedia title logo', () => {
+  it.each([undefined, 1])(
+    'picks the readable logo for the preferred one (mediaId %s)',
+    async (mediaId) => {
+      const light = { src: 'https://cdn/light.png' }
+      resolveMediaCandidates.mockResolvedValue([
+        { src: 'https://cdn/dark.png' },
+      ])
+      readable.mockResolvedValue({ asset: light, buffer: Buffer.from('l') })
+
+      const result = await optimizeMedia(logoPath(mediaId))
+
+      expect(readable).toHaveBeenCalledOnce()
+      expect(shouldCacheSpy).toHaveBeenCalledWith(true)
+      expect(result.isPlaceholder).toBeUndefined()
+    }
+  )
+
+  it('fetches an explicit logo index as-is', async () => {
+    resolveMediaCandidates.mockResolvedValue([{ src: 'https://cdn/2.png' }])
+
+    await optimizeMedia(logoPath(2))
+
+    expect(readable).not.toHaveBeenCalled()
+    expect(fetchImageBuffer).toHaveBeenCalledWith('https://cdn/2.png')
+  })
+})
+
+describe('optimizeMedia entity placeholder', () => {
+  it('serves a /placeholders asset without caching it', async () => {
+    resolveMediaCandidates.mockResolvedValue([
+      { src: '/placeholders/anime-logo.svg' },
+    ])
+
+    const result = await optimizeMedia(logoPath(2))
+
+    expect(shouldCacheSpy).toHaveBeenCalledWith(false)
+    expect(result.isPlaceholder).toBe(true)
+  })
+})

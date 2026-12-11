@@ -127,6 +127,13 @@ describe('mapMangaListRows', () => {
       key: 'manga-2',
       title: 'Berserk',
       href: undefined,
+      thumb: 'book',
+      isRound: false,
+      imageUrl: '/media/manga/2/image/small/1',
     })
+  })
+
+  it('returns no rows for an empty shelf', () => {
+    expect(mapMangaListRows([])).toEqual([])
   })
 })

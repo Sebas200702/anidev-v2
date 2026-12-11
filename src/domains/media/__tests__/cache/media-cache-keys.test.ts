@@ -45,6 +45,13 @@ describe('buildKey', () => {
       'optimized:anime:5114:poster:large:2:w300:qauto:fwebp:s'
     )
   })
+
+  it('tags title-logo keys so pre-pick logos are recomputed', () => {
+    const logo = { ...path, mediaType: MediaType.CLEARLOGO }
+    expect(buildKey(logo, { width: 300 })).toBe(
+      'optimized:anime:5114:clearlogo:large:2:w300:qauto:fwebp:s:readable1'
+    )
+  })
 })
 
 describe('buildRawKey / buildRawMetaKey', () => {
