@@ -344,7 +344,8 @@ flujo completo está en la skill `frontend`; aquí están las reglas vinculantes
   directorios de reserva aún, crearlos con la primera feature que los use).
 - **Estilos**: Tailwind v4, sin `<style>` inline en componentes; `@apply` solo
   está permitido para utility classes globales compartidas en
-  `src/styles/global.css`, mientras que los estilos de componentes componen
+  `src/styles/global.css` y las hojas que importa (`src/styles/*.css`),
+  mientras que los estilos de componentes componen
   utilities directamente y evitan `@apply`. Color solo desde tokens `@theme`
   (`brand`/`neutral`), nunca hex en crudo. La propuesta es diseño solo-dark
   (`color-scheme: dark`).
@@ -445,7 +446,7 @@ Validated eagerly at import via Zod in `src/config/env.ts` — missing required 
 | **Zod**                         | `safeParse()` for user input; `z.infer` for type inference; `z.unknown()` not `z.any()`; validate at boundary; `strict()` for incoming data                                                                                                                                                   |
 | **Drizzle ORM**                 | Schema-first with `$inferSelect`/`$inferInsert`; drizzle-kit for migrations; relations for joins                                                                                                                                                                                              |
 | **Better Auth**                 | Config: `src/lib/auth/server.ts`; client: `authClient` from `src/lib/auth/client.ts`; email/password + optional Google (no implicit account linking — email is unverified; link only from a session via `/api/auth/link/google`). No Better Auth catch-all route: expose endpoints one by one |
-| **tailwind-css-patterns**       | Mobile-first; component styles compose utilities directly; `@apply` is reserved for shared global utility classes in `global.css`; extract repeating patterns as components; CSS variables for themes                                                                                         |
+| **tailwind-css-patterns**       | Mobile-first; component styles compose utilities directly; `@apply` is reserved for shared global utility classes in `src/styles/global.css` and the stylesheets it imports (`src/styles/*.css`); extract repeating patterns as components; CSS variables for themes                          |
 | **TypeScript**                  | `z.infer` over manual types; branded types for IDs; discriminated unions for states; `unknown` over `any`                                                                                                                                                                                     |
 | **JSDoc**                       | Follow the installed `jsdoc-typescript-docs` skill and the existing style (`@module`, `@remarks`, `@see`, `@example`, `@throws`) — codebase is heavily documented; keep it single-quote/no-semicolon                                                                                          |
 | **Frontend Design**             | Avoid generic AI aesthetics (no Inter/Roboto, no purple gradients); distinctive typography, asymmetric layouts, CSS variables                                                                                                                                                                 |
