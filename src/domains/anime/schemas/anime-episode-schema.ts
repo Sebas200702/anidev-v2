@@ -108,6 +108,16 @@ export const animeEpisodePlaybackSchema = z.object({
 export const animeEpisodeDetailSchema = animeEpisodeItemSchema.extend({
   synopsis: z.string().nullable(),
   playback: animeEpisodePlaybackSchema,
+  /** `true` while slower providers still hydrate sources; the player polls. */
+  playbackPending: z.boolean().default(false),
+})
+
+/**
+ * Validates the playback-only payload of the polling endpoint.
+ */
+export const animeEpisodePlaybackStateSchema = z.object({
+  playback: animeEpisodePlaybackSchema,
+  pending: z.boolean(),
 })
 
 /**
@@ -141,15 +151,25 @@ const refreshQuerySchema = z
   .optional()
   .transform((value) => value === '1' || value === 'true')
 
+const episodeParamsSchema = z.object({
+  malId: malIdSchema,
+  // Source data holds sentinel numbers (e.g. -1); every stored row stays addressable.
+  number: z.coerce.number().int().min(INT32_MIN).max(INT32_MAX),
+})
+
+/**
+ * **Request schema** for `GET /api/anime/:malId/episodes/:number/playback`.
+ */
+export const getAnimeEpisodePlaybackSchema = z.object({
+  params: episodeParamsSchema,
+  body: z.unknown().optional(),
+})
+
 /**
  * **Request schema** for `GET /api/anime/:malId/episodes/:number`.
  */
 export const getAnimeEpisodeSchema = z.object({
-  params: z.object({
-    malId: malIdSchema,
-    // Source data holds sentinel numbers (e.g. -1); every stored row stays addressable.
-    number: z.coerce.number().int().min(INT32_MIN).max(INT32_MAX),
-  }),
+  params: episodeParamsSchema,
   query: z
     .object({
       refresh: refreshQuerySchema,
@@ -164,6 +184,13 @@ export const getAnimeEpisodeSchema = z.object({
  */
 export const animeEpisodesResponseSchema = createApiResponseSchema(
   z.array(animeEpisodeItemSchema)
+)
+
+/**
+ * **Response schema** — playback state of one episode in the API envelope.
+ */
+export const animeEpisodePlaybackResponseSchema = createApiResponseSchema(
+  animeEpisodePlaybackStateSchema
 )
 
 /**

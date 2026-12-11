@@ -7,6 +7,7 @@ import type {
   animeEpisodeDetailSchema,
   animeEpisodeItemSchema,
   animeEpisodePlaybackSchema,
+  animeEpisodePlaybackStateSchema,
   animeEpisodePlaybackSourceSchema,
   animeEpisodeSubtitleSchema,
   playbackLanguageOptionSchema,
@@ -50,3 +51,12 @@ export type AnimeEpisodePlayback = z.infer<typeof animeEpisodePlaybackSchema>
  * @see {@link animeEpisodesService.getEpisode}
  */
 export type AnimeEpisodeDetail = z.infer<typeof animeEpisodeDetailSchema>
+
+/**
+ * Playback-only state served by the polling endpoint.
+ *
+ * @see {@link animeEpisodesService.getEpisodePlayback}
+ */
+export type AnimeEpisodePlaybackState = z.infer<
+  typeof animeEpisodePlaybackStateSchema
+>

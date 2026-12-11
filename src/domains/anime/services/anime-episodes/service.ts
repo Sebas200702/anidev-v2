@@ -3,6 +3,7 @@
  *
  * @module domains/anime/services/anime-episodes/service
  */
+import { PRIMARY_SOURCE_WAIT_MS } from '@anime/constants'
 import { episodeNotFound } from '@anime/errors'
 import {
   type AnimeEpisodesPage,
@@ -17,12 +18,16 @@ import {
   animeEpisodesRepository,
 } from '@anime/repositories/anime-episodes'
 import type { AnimeEpisodeDetail } from '@anime/types'
+import type { AnimeEpisodePlaybackState } from '@anime/types/anime-episode.d-types'
 import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { CacheTtl } from '@lib/cache/config'
-import { sourceRefresher } from '../../../streaming/services/source-refresh'
+import {
+  isPlaybackPending,
+  sourceRefresher,
+} from '../../../streaming/services/source-refresh'
 import { streamingService } from '../../../streaming/services/streaming'
-import { assertAnimeExists } from './helpers'
+import { assertAnimeExists, waitWithin } from './helpers'
 import { buildPlaybackLanguages } from './playback-languages'
 
 const setStale = <T>(key: string, value: T) =>
@@ -86,10 +91,12 @@ export const animeEpisodesService = {
    * and signed `playback` sources/subtitles are minted fresh per request via
    * {@link streamingService.getEpisodePlayback}.
    *
-   * Every call also asks the provider service to refresh the episode's
-   * sources ({@link sourceRefresher.refresh}). It is awaited only when the
-   * episode has no sources yet or `options.refresh` is set; otherwise it runs
-   * in the background, so a provider service that does not answer never
+   * The provider service refreshes the episode's sources
+   * ({@link sourceRefresher}). The refresh is awaited only when the episode
+   * has no sources yet or `options.refresh` is set, and then for at most
+   * {@link PRIMARY_SOURCE_WAIT_MS}: past it the response carries what exists
+   * with `playbackPending: true`. Otherwise it runs in the background behind
+   * a shared cooldown, so a provider service that does not answer never
    * delays or breaks the response.
    *
    * @param malId - Parent anime MAL ID
@@ -126,28 +133,73 @@ export const animeEpisodesService = {
     })
 
     let playback = await streamingService.getEpisodePlayback(episode.id)
-    // Stored provider links expire, so every load re-resolves the episode.
-    // Row ids survive the refresh: URLs signed now serve the fresh link, and
-    // the stream proxy waits for this refresh before reading the row.
-    const refresh = sourceRefresher.refresh({
-      malId,
-      episodeNumber: number,
-      episodeId: episode.id,
-    })
     const hasSources = playback.sub.length > 0 || playback.dub.length > 0
+    const target = { malId, episodeNumber: number, episodeId: episode.id }
+    let hasTimedOut = false
 
     if (options?.refresh || !hasSources) {
-      if (await refresh) {
+      // Row ids survive the refresh: URLs signed now serve the fresh link, and
+      // the stream proxy waits for this refresh before reading the row. The
+      // wait is bounded; the refresh itself keeps running past it.
+      const outcome = await waitWithin(
+        sourceRefresher.refresh(target),
+        PRIMARY_SOURCE_WAIT_MS
+      )
+      if (outcome.timedOut) hasTimedOut = true
+      else if (outcome.value) {
         playback = await streamingService.getEpisodePlayback(episode.id)
       }
+    } else {
+      // Stored provider links expire, so loads re-resolve the episode, at most
+      // once per cooldown window across instances.
+      void sourceRefresher.refreshInBackground(target)
     }
+
+    const playbackPending = hasTimedOut || (await isPlaybackPending(episode.id))
 
     return {
       value: {
         ...episode,
         playback: { ...playback, languages: buildPlaybackLanguages(playback) },
+        playbackPending,
       },
       isStale,
+    }
+  },
+
+  /**
+   * Loads only the playback of one episode, for the player's polling.
+   *
+   * @remarks
+   * Cheap on purpose: no metadata cache and never triggers a provider
+   * refresh. Signed URLs are minted fresh, so callers must not cache it.
+   *
+   * @param malId - Parent anime MAL ID
+   * @param number - Episode number
+   * @returns Fresh playback plus whether slower providers still hydrate
+   *
+   * @throws {AnimeNotFoundError} When the anime is missing
+   * @throws {EpisodeNotFoundError} When the anime exists but the episode does not
+   * @throws {InfraError} On database failure
+   */
+  async getEpisodePlayback(
+    malId: number,
+    number: number
+  ): Promise<AnimeEpisodePlaybackState> {
+    const row = await animeEpisodesRepository.getEpisodeByNumber(malId, number)
+    if (!row) {
+      await assertAnimeExists(malId)
+      throw episodeNotFound(malId, number)
+    }
+    // The anime floor (adult = missing) still applies to existing rows.
+    const [, playback, pending] = await Promise.all([
+      assertAnimeExists(malId),
+      streamingService.getEpisodePlayback(row.id),
+      isPlaybackPending(row.id),
+    ])
+    return {
+      playback: { ...playback, languages: buildPlaybackLanguages(playback) },
+      pending,
     }
   },
 }

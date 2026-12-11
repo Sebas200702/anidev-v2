@@ -14,6 +14,11 @@
  * proxy can wait for the one in flight (bounded) before reading the row.
  * Never throws: `providerClient` already turns every failure into `false`.
  */
+import {
+  claimRefreshCooldown,
+  isPlaybackPending,
+  markPlaybackPending,
+} from '../../cache/source-refresh-state'
 import { providerClient } from '../provider-client'
 import { SOURCE_REFRESH_COOLDOWN_MS, SOURCE_REFRESH_WAIT_MS } from './constants'
 import type { SourceRefreshTarget } from './types'
@@ -27,11 +32,17 @@ export const resetSourceRefresher = (): void => {
   lastAttemptAt.clear()
 }
 
+export { isPlaybackPending }
+
 const startRefresh = (target: SourceRefreshTarget): Promise<boolean> => {
   const { episodeId } = target
   lastAttemptAt.set(episodeId, Date.now())
   const request = providerClient
     .requestEpisodeResolve({ ...target, forceRefresh: true })
+    .then(async ({ resolved, complete }) => {
+      if (!complete) await markPlaybackPending(episodeId)
+      return resolved
+    })
     .finally(() => inFlight.delete(episodeId))
   inFlight.set(episodeId, request)
   return request
@@ -42,10 +53,30 @@ export const sourceRefresher = {
    * Re-resolves one episode's sources through the provider service.
    *
    * @param target - Episode coordinates
-   * @returns `true` when the service promoted fresh sources
+   * @returns `true` when the service promoted fresh sources. Not gated by
+   * the cooldown (lazy and forced refreshes always run).
    */
   refresh(target: SourceRefreshTarget): Promise<boolean> {
     return inFlight.get(target.episodeId) ?? startRefresh(target)
+  },
+
+  /**
+   * Page-load refresh when sources already exist, gated by the shared
+   * cooldown so concurrent visitors and instances do not each re-scrape.
+   *
+   * @remarks
+   * An in-flight refresh is joined without touching the cooldown. A Dragonfly
+   * outage allows the refresh (fail-open); in-process dedupe still applies.
+   *
+   * @param target - Episode coordinates
+   * @returns `true` when sources were promoted; `false` when skipped by the
+   * cooldown or the service failed
+   */
+  async refreshInBackground(target: SourceRefreshTarget): Promise<boolean> {
+    const running = inFlight.get(target.episodeId)
+    if (running) return running
+    if (!(await claimRefreshCooldown(target.episodeId))) return false
+    return this.refresh(target)
   },
 
   /**

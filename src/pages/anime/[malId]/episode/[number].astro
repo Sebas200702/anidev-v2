@@ -19,14 +19,6 @@ if (
   return Astro.rewrite('/404')
 }
 
-let episode
-try {
-  const result = await animeEpisodesService.getEpisode(malId, episodeNumber)
-  episode = result.value
-} catch {
-  return Astro.rewrite('/404')
-}
-
 const EPISODE_PAGE_SIZE = 10
 const EPISODES_BEFORE = 3
 const EPISODES_AFTER = 6
@@ -59,10 +51,16 @@ const loadEpisodeWindow = async () => {
   return { list, total: pages[0]?.value.total ?? list.length }
 }
 
-const [{ value: anime }, episodeWindow] = await Promise.all([
+// Episode, details and window run concurrently; only an episode failure
+// means "not found" (a details failure keeps surfacing as an error).
+const [episodeResult, { value: anime }, episodeWindow] = await Promise.all([
+  animeEpisodesService.getEpisode(malId, episodeNumber).catch(() => undefined),
   animeService.getAnimeDetails(malId),
   loadEpisodeWindow(),
 ])
+
+if (!episodeResult) return Astro.rewrite('/404')
+const episode = episodeResult.value
 
 const episodeHref = (number: number) => `/anime/${malId}/episode/${number}`
 const previousEpisodeHref =
@@ -102,6 +100,8 @@ const pageTitle = episode.title
         }}
         subtitles={episode.playback.subtitles}
         languages={episode.playback.languages}
+        pending={episode.playbackPending}
+        playbackUrl={`/api/anime/${malId}/episodes/${episodeNumber}/playback`}
       />
 
       {
