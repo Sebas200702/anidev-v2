@@ -1,68 +1,96 @@
 ---
 /**
- * Header — editorial masthead, themed with AniDev tokens.
+ * Header — editorial masthead with a full and a condensed state.
  *
  * @module shared/components/header
  * @remarks
- * Two rows: a thin utility strip (issue line · tagline · status + langs) and
- * the main bar (logo + studio line · nav with counters · actions). Zero JS —
- * colors come from semantic tokens, so it re-themes with the accent.
+ * Full at the top of the page: utility strip (date · season progress ·
+ * status + langs) above the main bar (logo · catalog nav · search · access).
+ * Once `#app` scrolls, {@link initHeader} sets `data-state="condensed"`: the
+ * strip folds away, the mark shrinks and the access button keeps only its
+ * icon. Every visual change is a `group-data-[state=condensed]/header`
+ * variant; the bar is translucent with a backdrop blur so content reads
+ * through it while scrolling.
  *
  * @see {@link Button}
  * @see {@link Isotipo}
  * @see {@link HeaderUtilityStrip}
  */
-import { Button } from '@components/button'
 import { Isotipo } from '@components/logos'
 import { QuickSearch } from '@components/quick-search'
-import { IconLogin, IconSearch, IconUser } from '@tabler/icons-react'
+import { IconChevronDown, IconLogin2, IconSearch } from '@tabler/icons-react'
 import HeaderUtilityStrip from './header-utility-strip.astro'
 
 const nav = [
-  { label: 'Discover', href: '/search', count: '1.2K' },
-  { label: 'Music', href: '/music', count: '840' },
-  { label: 'Collections', href: '/collections', count: '12' },
-  { label: 'Season', href: '/season', count: '05' },
-  { label: 'News', href: '/news' },
+  { label: 'Anime', href: '/search/anime' },
+  { label: 'Manga', href: '/search/manga' },
+  { label: 'Music', href: '/search/music' },
+  { label: 'Characters', href: '/search/characters' },
 ]
+const { pathname } = Astro.url
+const user = Astro.locals.user
+const initials = user?.name
+  ?.split(/\s+/)
+  .slice(0, 2)
+  .map((part) => part.charAt(0).toUpperCase())
+  .join('')
 ---
 
+<script>
+  import { initHeader } from './script'
+
+  let controls = initHeader()
+  document.addEventListener('astro:page-load', () => {
+    controls?.destroy()
+    controls = initHeader()
+  })
+</script>
+
 <header
-  class="bg-surface font-heading sticky top-0 z-20 flex w-full flex-col [grid-area:header]"
+  data-header
+  data-state="full"
+  class="group/header bg-surface/70 font-heading sticky top-0 z-20 flex w-full flex-col border-b border-transparent backdrop-blur-md backdrop-saturate-150 transition-colors duration-300 [grid-area:header] data-[state=condensed]:border-border"
 >
-  <HeaderUtilityStrip />
+  <div
+    data-header-collapsible
+    class:list={[
+      'grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-300 ease-out',
+      'group-data-[state=condensed]/header:grid-rows-[0fr] group-data-[state=condensed]/header:opacity-0',
+    ]}
+  >
+    <div class="min-h-0 overflow-hidden">
+      <HeaderUtilityStrip />
+    </div>
+  </div>
 
-  <!-- ── Main bar ──────────────────────────────────────────────────── -->
-  <div class="flex items-center justify-between gap-6 px-4 py-4 md:px-40">
-    <a href="/" class="group flex items-center gap-3" aria-label="AniDev — home">
-      <Isotipo className="w-12" />
-      <span class="flex items-center gap-4 leading-none">
-        <span class="text-2xl font-bold tracking-tight">AniDev</span>
-        <div class="bg-border h-8 w-px"></div>
-
-        <span
-          class="text-on-surface-muted mt-0.5 text-sm font-light tracking-[0.18em]"
-        >
-          Animanga Web Streaming
-        </span>
+  <div
+    class:list={[
+      'flex items-center justify-between gap-6 px-4 py-3.5 transition-[padding] duration-300 md:px-12 xl:px-40',
+      'group-data-[state=condensed]/header:py-2',
+    ]}
+  >
+    <a href="/" class="flex items-center gap-3" aria-label="AniDev — home">
+      <Isotipo
+        className="h-9 w-auto transition-[height] duration-300 group-data-[state=condensed]/header:h-6"
+      />
+      <span
+        class="text-[22px] leading-none font-bold tracking-tight transition-[font-size] duration-300 group-data-[state=condensed]/header:text-lg"
+      >
+        AniDev
       </span>
     </a>
 
     <nav class="hidden md:block" aria-label="Main">
-      <ul class="flex items-center gap-7 text-[15px] font-semibold">
+      <ul class="flex items-center gap-5 text-sm font-semibold lg:gap-7">
         {
           nav.map((item) => (
             <li>
               <a
                 href={item.href}
-                class="text-on-surface hover:text-focus inline-flex items-start gap-0.5 transition-colors"
+                aria-current={pathname.startsWith(item.href) ? 'page' : undefined}
+                class="text-on-surface hover:text-focus aria-[current=page]:text-editorial-ink transition-colors"
               >
                 {item.label}
-                {item.count && (
-                  <sup class="text-on-surface-subtle text-[10px] font-medium">
-                    {item.count}
-                  </sup>
-                )}
               </a>
             </li>
           ))
@@ -81,20 +109,32 @@ const nav = [
       >
         <IconSearch className="size-4" aria-hidden="true" />
       </button>
-      <div class="bg-border h-6 w-px"></div>
-
-      <Button
-        title="Login"
-        ariaLabel="Login"
-        variant="button-secondary"
-        Icon={IconLogin}
-      />
-      <Button
-        title="Sign Up"
-        ariaLabel="Sign Up"
-        variant="button-primary"
-        Icon={IconUser}
-      />
+      <div class="bg-border hidden h-6 w-px md:block"></div>
+      {
+        user ? (
+          <button
+            type="button"
+            aria-label={`Account — ${user.name}`}
+            class="border-border-strong text-on-surface-muted hover:border-on-surface hover:text-on-surface rounded-editorial flex items-center gap-2 border-2 p-0.5 pr-2 transition-colors hover:cursor-pointer"
+          >
+            <span
+              class="bg-editorial-accent grid size-7.5 place-items-center rounded-full text-xs font-bold text-neutral-50 transition-[width,height] duration-300 group-data-[state=condensed]/header:size-6"
+            >
+              {initials}
+            </span>
+            <IconChevronDown className="size-3.5" aria-hidden="true" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            aria-label="Sign in"
+            class="button-primary transition-[padding] max-lg:p-2! group-data-[state=condensed]/header:p-2!"
+          >
+            <IconLogin2 className="size-4" aria-hidden="true" />
+            <span class="max-lg:hidden group-data-[state=condensed]/header:hidden">Sign in</span>
+          </button>
+        )
+      }
     </div>
   </div>
 </header>

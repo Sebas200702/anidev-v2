@@ -1,0 +1,27 @@
+/**
+ * Constants for the site header: scroll thresholds and the anime season
+ * calendar shown in the utility strip.
+ *
+ * @module shared/components/header/constants
+ */
+
+/** Scroll offset (px) past which a full header condenses. */
+export const HEADER_CONDENSE_AT = 64
+
+/**
+ * Scroll offset (px) under which a condensed header expands again. Lower than
+ * {@link HEADER_CONDENSE_AT} so the height change cannot make it oscillate.
+ */
+export const HEADER_EXPAND_AT = 16
+
+/**
+ * Minimum scrollable distance (px) for the header to condense at all. Shorter
+ * pages would lose their scroll room when the header shrinks and bounce back.
+ */
+export const HEADER_MIN_SCROLL_RANGE = 160
+
+/** Weeks in one broadcast season (a cour). */
+export const COUR_WEEKS = 13
+
+/** Broadcast seasons in calendar-quarter order (Jan–Mar is Winter). */
+export const ANIME_SEASONS = ['Winter', 'Spring', 'Summer', 'Fall'] as const
