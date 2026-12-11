@@ -15,8 +15,13 @@ import {
   type PlaybackLanguageOption,
 } from './language-options'
 
+/** Alternatives listed next to the highlighted one; the rest live in the menu. */
+const MAX_OTHER_OPTIONS = 3
+
+// `my-auto` on the content centers it when it fits and lets it scroll from
+// the top (never clipping the heading) when it does not.
 const stage =
-  'flex aspect-video w-full flex-col items-center justify-center gap-4 rounded-[2px] bg-black px-6 text-center font-label text-sm text-neutral-300'
+  'flex aspect-video w-full flex-col overflow-y-auto rounded-[2px] bg-black px-4 py-4 text-center font-label text-sm text-neutral-300 sm:px-6'
 
 const actionButton =
   'h-9.5 rounded-[2px] border-2 border-neutral-700 px-3.5 font-label text-xs uppercase tracking-[0.14em] text-neutral-300 transition-colors hover:border-neutral-400 hover:text-white focus-visible:outline-2 focus-visible:outline-brand-300 aria-pressed:border-brand-700 aria-pressed:text-white'
@@ -43,34 +48,42 @@ export const ExhaustedStage = ({
   const exhausted = languages.find(
     (option) => languageKey(option) === selectedKey
   )
-  const [next, ...rest] = nextKindOptions(languages, exhausted)
+  const [next, ...others] = nextKindOptions(languages, exhausted)
+  const rest = others.slice(0, MAX_OTHER_OPTIONS)
   return (
     <div role="status" className={stage}>
-      <p>None of the sources for this option could be played right now.</p>
-      <div className="flex flex-wrap justify-center gap-2">
-        <button type="button" className={actionButton} onClick={onRetry}>
-          Reintentar
-        </button>
-        {next && (
-          <button
-            type="button"
-            data-next-kind
-            className={primaryButton}
-            onClick={() => onSelect(languageKey(next))}
-          >
-            Probar {kindTitle(next)} · {optionLabel(next)}
+      <div className="my-auto flex flex-col items-center gap-3">
+        <p>Ninguna fuente de esta opción se pudo reproducir ahora mismo.</p>
+        <div className="flex flex-wrap justify-center gap-2">
+          <button type="button" className={actionButton} onClick={onRetry}>
+            Reintentar
           </button>
+          {next && (
+            <button
+              type="button"
+              data-next-kind
+              className={primaryButton}
+              onClick={() => onSelect(languageKey(next))}
+            >
+              Probar {kindTitle(next)} · {optionLabel(next)}
+            </button>
+          )}
+          {rest.map((option) => (
+            <button
+              key={languageKey(option)}
+              type="button"
+              className={actionButton}
+              onClick={() => onSelect(languageKey(option))}
+            >
+              {kindTitle(option)} · {optionLabel(option)}
+            </button>
+          ))}
+        </div>
+        {others.length > rest.length && (
+          <p className="text-xs text-neutral-500">
+            Reintenta y elige otro idioma en el menú Idioma del reproductor.
+          </p>
         )}
-        {rest.map((option) => (
-          <button
-            key={languageKey(option)}
-            type="button"
-            className={actionButton}
-            onClick={() => onSelect(languageKey(option))}
-          >
-            {kindTitle(option)} · {optionLabel(option)}
-          </button>
-        ))}
       </div>
     </div>
   )

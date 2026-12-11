@@ -8,6 +8,7 @@
  */
 import { useCaptionsOptions } from '@videojs/react'
 import { useEffect, useRef } from 'react'
+import { enforceSingleSubtitleTrack } from './subtitle-track-modes'
 
 interface Props {
   /** Label of the track to show, or `null` to hide subtitles. */
@@ -19,6 +20,7 @@ const CAPTIONS_OFF = 'off'
 export const SubtitleTrackSync = ({ trackLabel }: Props) => {
   const captions = useCaptionsOptions()
   const latest = useRef(captions)
+  const anchor = useRef<HTMLSpanElement>(null)
   latest.current = captions
   // Option identity changes every render; the content decides when to sync.
   const signature = captions?.options
@@ -33,7 +35,18 @@ export const SubtitleTrackSync = ({ trackLabel }: Props) => {
       ? current.options.find(({ label }) => label === trackLabel)
       : undefined
     current.setValue(target?.value ?? CAPTIONS_OFF)
+    const textTracks =
+      anchor.current?.parentElement?.querySelector('video')?.textTracks
+    if (!textTracks) return
+    const enforce = () => enforceSingleSubtitleTrack(textTracks, trackLabel)
+    enforce()
+    textTracks.addEventListener('addtrack', enforce)
+    textTracks.addEventListener('change', enforce)
+    return () => {
+      textTracks.removeEventListener('addtrack', enforce)
+      textTracks.removeEventListener('change', enforce)
+    }
   }, [trackLabel, signature])
 
-  return null
+  return <span ref={anchor} hidden />
 }

@@ -62,7 +62,6 @@ export const EpisodePlayer = ({
               src={track.src}
               srcLang={track.srcLang}
               label={track.label}
-              default={track.default}
             />
           ))}
         </MediaElement>

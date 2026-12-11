@@ -15,10 +15,10 @@ const languages: PlaybackLanguageOption[] = [
   { kind: 'dub', language: 'es-419', label: 'Español (LA)', sources: [3] },
 ]
 
-const render = (selectedKey: string) =>
+const render = (selectedKey: string, options = languages) =>
   renderToStaticMarkup(
     createElement(ExhaustedStage, {
-      languages,
+      languages: options,
       selectedKey,
       onSelect: () => {},
       onRetry: () => {},
@@ -40,5 +40,32 @@ describe('ExhaustedStage', () => {
 
   it('never offers the exhausted option itself', () => {
     expect(render('sub:es')).not.toMatch(/>Subtitulado · Español</)
+  })
+
+  it('speaks Spanish', () => {
+    const html = render('sub:es')
+    expect(html).toContain('Ninguna fuente de esta opción se pudo reproducir')
+    expect(html).not.toContain('None of the sources')
+  })
+
+  it('caps the alternatives and points to the Idioma menu for the rest', () => {
+    const many: PlaybackLanguageOption[] = [
+      { kind: 'sub', language: 'es', label: 'Español', sources: [1] },
+      ...Array.from({ length: 28 }, (_, index) => ({
+        kind: 'sub' as const,
+        language: `x${index}`,
+        label: `Idioma ${index}`,
+        sources: [index + 10],
+      })),
+    ]
+    const html = render('sub:es', many)
+    // Reintentar + next + at most 3 others.
+    expect(html.match(/<button/g)?.length).toBeLessThanOrEqual(5)
+    expect(html).toContain('Idioma')
+    expect(html).toMatch(/menú Idioma/)
+  })
+
+  it('scrolls inside the stage instead of clipping the heading', () => {
+    expect(render('sub:es')).toMatch(/overflow-y-auto/)
   })
 })

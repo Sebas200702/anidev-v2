@@ -115,7 +115,8 @@ export const WatchEpisodePlayer = ({
         />
       ) : (
         <div role="status" className={emptyStage}>
-          No playback source available for this episode yet.
+          Todavía no hay una fuente de reproducción disponible para este
+          episodio.
         </div>
       )}
 
