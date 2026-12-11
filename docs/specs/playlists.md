@@ -45,6 +45,19 @@ routes live under `/api/playlists*` (see "Public endpoints").
   tracks (positions `0..n-1`, duplicates dropped, capped at 1000) in one
   transaction; the same input twice yields the same state. `findPublished`
   includes them; `ownerKind` optionally filters.
+- Generator (`src/domains/user/services/system-playlists/`, runner
+  `bun scripts/generate-system-playlists.ts`, no package.json script; idempotent,
+  schedule it with cron/Dokploy; targets `DATABASE_URL`). One unit per kind, each
+  upserting through `upsertSystemPlaylist` with a stable key: `season:<year>-<season>`
+  (4 latest seasons with playable tracks), `genre:<slug>` (12 genres with most
+  tracks), `artist:<id>` (20 artists with >= 8 tracks), `popular:global`. Tracks
+  come from `systemPlaylistTracksRepository` (`@music/repositories/system-playlist-tracks`):
+  only playable (has a `music_resolution` row) and non-adult tracks, at most 50 per
+  playlist, ordered by best anime score (popular: anime `members`) then `music.id`,
+  so reruns do not churn. A playlist with fewer than 5 tracks is skipped, not written;
+  keys that stop being generated are left as they are. "Para ti" is not a stored
+  system playlist (T6d). Popular ranking lives in `findPopularTracks`: swap its signal
+  for play counts in T6d without touching the generator.
 - Duplicate: allowed when the source is published or unlisted (user or system) or owned by
   the caller; otherwise 404. Creates a private playlist owned by the caller
   (name defaults to the source name cut to 100 chars; description copied),
