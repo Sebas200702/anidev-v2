@@ -3,6 +3,16 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.34.0](https://github.com/Sebas200702/anidev-v2/compare/v0.33.0...v0.34.0) (2026-12-11)
+
+### Features
+
+- **media:** prefer English anime artwork by storing media language ([974b261](https://github.com/Sebas200702/anidev-v2/commit/974b261ad292951a781f17915c11c02d3862b158))
+
+### Documentation
+
+- **db:** rewrite the production restore runbook for the 2026-12-11 dump ([bcf1929](https://github.com/Sebas200702/anidev-v2/commit/bcf1929f775f5675aa3d0456a5d1eb9c813cce43))
+
 ## [0.33.0](https://github.com/Sebas200702/anidev-v2/compare/v0.32.1...v0.33.0) (2026-12-11)
 
 ### Features
