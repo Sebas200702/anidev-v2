@@ -68,6 +68,7 @@ export type {
   NewMusicLyricCutRow,
 } from './music-lyrics'
 export { musicMedia } from './music-media'
+export { musicPlay } from './music-play'
 export { musicArtist } from './music-relations'
 export { musicStream } from './music-stream'
 export { producer, producerTitle } from './producer'

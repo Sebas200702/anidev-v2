@@ -24,3 +24,4 @@ export {
   musicListRequestSchema,
   musicListResponseSchema,
 } from './music-list-schema'
+export { recordMusicPlaySchema } from './music-play-schema'
