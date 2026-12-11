@@ -3,27 +3,28 @@
  *
  * @module anime/components/videojs-episode-player/watch-episode-player
  * @remarks
- * Takes the same playback props as the hls.js `EpisodePlayer` (signed
- * same-origin sources grouped by audio, provider subtitle tracks) plus the
- * episode header data. Changing audio or source remounts the player on the
- * new URL. When the active source fails fatally the player falls back to the
- * next source of the same audio by priority, resuming at the same position
- * (`useSourceFallback`); once all of them failed it says so and leaves the
- * picker to retry by hand.
+ * Takes the playback props of the hls.js `EpisodePlayer` (signed same-origin
+ * sources, provider subtitle tracks) plus the language options the server
+ * derived for the episode. The viewer chooses a language, not a server: the
+ * initial option comes from `chooseInitialLanguage`, and when its active
+ * source fails fatally the player falls back to the next candidate of the
+ * same option, resuming at the same position (`useSourceFallback`). Once all
+ * of them failed it says so and lets the viewer retry or switch language.
+ * Servers live under "Avanzado" in the player's Idioma menu.
  */
-import { useCallback, useMemo, useState } from 'react'
-import {
-  resolveInitialAudio,
-  sortSourcesByPriority,
-} from '../episode-player/playback-controller'
-import type { AudioTrackGroup } from '../episode-player/types'
+import { useCallback, useMemo } from 'react'
 import { EpisodePlayer } from './episode-player'
-import type { WatchEpisodePlayerProps } from './episode-player-types'
+import type {
+  LanguageMenuModel,
+  WatchEpisodePlayerProps,
+} from './episode-player-types'
+import { ExhaustedStage } from './exhausted-stage'
+import { languageKey } from './language-options'
 import { fetchSkipSegments } from './skip-times-client'
 import { SourceErrorWatcher } from './source-error-watcher'
-import { SourcePicker } from './source-picker'
+import { SubtitleTrackSync } from './subtitle-track-sync'
 import { toPlayerSubtitles } from './subtitle-languages'
-import { useSourceFallback } from './use-source-fallback'
+import { useLanguageSelection } from './use-language-selection'
 import { WatchEpisodeHeader } from './watch-episode-header'
 import { WatchProgressSync } from './watch-progress-sync'
 
@@ -37,6 +38,8 @@ export const WatchEpisodePlayer = ({
   episodeTitle,
   sources,
   subtitles,
+  languages,
+  preferredLanguage,
   initialTime,
   animeTitle,
   duration,
@@ -44,9 +47,14 @@ export const WatchEpisodePlayer = ({
   previousEpisodeHref,
   nextEpisodeHref,
 }: WatchEpisodePlayerProps) => {
-  const [audio, setAudio] = useState<AudioTrackGroup | null>(() =>
-    resolveInitialAudio(sources)
-  )
+  const everySource = useMemo(() => [...sources.sub, ...sources.dub], [sources])
+  const { selected, candidates, fallback, select } = useLanguageSelection({
+    languages,
+    sources: everySource,
+    preferredLanguage,
+  })
+  const { source } = fallback
+  const selectedKey = selected ? languageKey(selected) : null
 
   const loadChapters = useCallback(
     (durationSeconds: number, signal: AbortSignal) =>
@@ -54,34 +62,43 @@ export const WatchEpisodePlayer = ({
     [malId, episodeNumber]
   )
 
-  const available = useMemo(
-    () => (audio ? sortSourcesByPriority(sources[audio]) : []),
-    [audio, sources]
-  )
-  const fallback = useSourceFallback(available)
-  const { source } = fallback
-  const audioGroups = (['sub', 'dub'] as const).filter(
-    (group) => sources[group].length > 0
+  const languageMenu: LanguageMenuModel = {
+    languages,
+    selectedKey,
+    onSelect: select,
+    servers: candidates.map(({ id, serverName }, index) => ({
+      id,
+      name: serverName ?? `Servidor ${index + 1}`,
+    })),
+    activeServerId: source?.id ?? null,
+    onServerSelect: fallback.selectSource,
+  }
+
+  const showsTracks =
+    selected?.kind === 'sub' && source?.subtitleType !== 'hardsub'
+  const playerSubtitles = showsTracks
+    ? toPlayerSubtitles(subtitles, selected?.language)
+    : []
+  const activeTrack = playerSubtitles.find(
+    ({ default: isDefault }) => isDefault
   )
   const title = episodeTitle || `Episode ${episodeNumber}`
 
   return (
     <section className="flex min-w-0 flex-col gap-5">
-      {audio && source && !fallback.isExhausted ? (
+      {selected && source && !fallback.isExhausted ? (
         <EpisodePlayer
           key={source.id}
           src={source.url}
           format={source.format}
           title={title}
-          subtitles={
-            audio === 'sub' && source.subtitleType !== 'hardsub'
-              ? toPlayerSubtitles(subtitles)
-              : []
-          }
+          subtitles={playerSubtitles}
+          languageMenu={languageMenu}
           loadChapters={loadChapters}
           nextEpisodeHref={nextEpisodeHref}
         >
           <SourceErrorWatcher onFatalError={fallback.reportFailure} />
+          <SubtitleTrackSync trackLabel={activeTrack?.label ?? null} />
           <WatchProgressSync
             malId={malId}
             episodeId={episodeId}
@@ -89,11 +106,16 @@ export const WatchEpisodePlayer = ({
             initialTime={fallback.resumeTime ?? initialTime}
           />
         </EpisodePlayer>
+      ) : fallback.isExhausted ? (
+        <ExhaustedStage
+          languages={languages}
+          selectedKey={selectedKey}
+          onSelect={select}
+          onRetry={fallback.reset}
+        />
       ) : (
         <div role="status" className={emptyStage}>
-          {fallback.isExhausted
-            ? 'None of the sources for this audio could be played right now. Pick one below to try again.'
-            : 'No playback source available for this episode yet.'}
+          No playback source available for this episode yet.
         </div>
       )}
 
@@ -106,20 +128,6 @@ export const WatchEpisodePlayer = ({
         previousEpisodeHref={previousEpisodeHref}
         nextEpisodeHref={nextEpisodeHref}
       />
-
-      {audio && source && (
-        <SourcePicker
-          audioGroups={audioGroups}
-          audio={audio}
-          onAudioChange={(group) => {
-            setAudio(group)
-            fallback.reset()
-          }}
-          sources={available}
-          activeSourceId={source.id}
-          onSourceChange={fallback.selectSource}
-        />
-      )}
     </section>
   )
 }

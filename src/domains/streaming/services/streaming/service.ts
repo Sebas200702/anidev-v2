@@ -73,7 +73,9 @@ import type {
   StreamPathParts,
   StreamProxyKind,
 } from '../../types/streaming-types'
+import { getFailureCounts } from '../../cache/source-health'
 import { fetchUpstreamStream } from '../upstream-fetch'
+import { rankSourcesByHealth } from '../source-health'
 import { loadManifestSourceRow, serveWithSourceRefresh } from './source-row'
 
 const MANIFEST_SEGMENTS = 3
@@ -233,16 +235,17 @@ const isPlayableSource = (row: { provider: string; src?: string }): boolean => {
   }
 }
 
-const collectPlayableSources = (
+const collectPlayableSources = async (
+  episodeId: number,
   sourceRows: Awaited<
     ReturnType<typeof episodeSourceRepository.getEpisodeSourcesByEpisodeId>
   >,
   hasExternalSubtitles: boolean
-): {
+): Promise<{
   sub: EpisodePlaybackSource[]
   dub: EpisodePlaybackSource[]
   primarySourceId: number | undefined
-} => {
+}> => {
   const sub: EpisodePlaybackSource[] = []
   const dub: EpisodePlaybackSource[] = []
   let primarySourceId: number | undefined
@@ -274,7 +277,16 @@ const collectPlayableSources = (
     }
   }
 
-  return { sub, dub, primarySourceId }
+  // Fail-open: counts are empty when the failure store is down.
+  const failureCounts = await getFailureCounts(
+    episodeId,
+    [...sub, ...dub].map(({ id }) => id)
+  )
+  return {
+    sub: rankSourcesByHealth(sub, failureCounts),
+    dub: rankSourcesByHealth(dub, failureCounts),
+    primarySourceId,
+  }
 }
 
 const mintEpisodeSubtitles = (
@@ -368,8 +380,8 @@ export const streamingService = {
    * endpoint.
    *
    * @param episodeId - Surrogate `episode.id`
-   * @returns Signed playback sources grouped by `sub`/`dub` (ordered by
-   * `priority ASC, id ASC`) and signed VTT subtitle tracks
+   * @returns Signed playback sources grouped by `sub`/`dub` (failing sources
+   * last, then `priority ASC, id ASC`) and signed VTT subtitle tracks
    * @throws {InfraError} `DB_ERROR` when the database query fails
    */
   async getEpisodePlayback(episodeId: number): Promise<EpisodePlayback> {
@@ -382,7 +394,8 @@ export const streamingService = {
     ])
 
     try {
-      const { sub, dub, primarySourceId } = collectPlayableSources(
+      const { sub, dub, primarySourceId } = await collectPlayableSources(
+        episodeId,
         sourceRows,
         subtitleRows.length > 0
       )

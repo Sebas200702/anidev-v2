@@ -109,7 +109,7 @@ describe('episode payload schemas', () => {
     altImageText: 'Image for Episode 1: Asteroid Blues',
   }
 
-  const emptyPlayback = { sub: [], dub: [], subtitles: [] }
+  const emptyPlayback = { sub: [], dub: [], subtitles: [], languages: [] }
   const validHmac = 'a'.repeat(64)
   const validPlayback = {
     sub: [
@@ -135,6 +135,9 @@ describe('episode payload schemas', () => {
         label: 'English',
         url: `/api/stream/42/1700086400/${validHmac}/vtt/zTlM7GtoUrCgk4IJEESVkQ`,
       },
+    ],
+    languages: [
+      { kind: 'sub', language: 'en', label: 'English', sources: [42] },
     ],
   }
 
@@ -178,6 +181,26 @@ describe('episode payload schemas', () => {
         playback: validPlayback,
       }).success
     ).toBe(true)
+  })
+
+  it('validates playback language options (kind, label, candidate ids)', () => {
+    const parse = (languages: unknown) =>
+      animeEpisodeDetailSchema.safeParse({
+        ...base,
+        synopsis: null,
+        playback: { ...emptyPlayback, languages },
+      }).success
+    const valid = {
+      kind: 'dub',
+      language: 'es-419',
+      label: 'Español',
+      sources: [1],
+    }
+
+    expect(parse([valid])).toBe(true)
+    expect(parse([{ ...valid, kind: 'raw' }])).toBe(false)
+    expect(parse([{ ...valid, sources: [0] }])).toBe(false)
+    expect(parse([{ ...valid, label: '' }])).toBe(false)
   })
 
   it('rejects raw upstream URLs in playback sources and subtitles', () => {

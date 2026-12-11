@@ -4,12 +4,15 @@
  * @module anime/components/videojs-episode-player/controls
  * @remarks
  * Presentational: reads player state through the typed `usePlayer` and
- * dispatches its actions. Menus use Video.js `Menu` primitives so focus,
- * keyboard and popover placement stay accessible.
+ * dispatches its actions. The Idioma menu replaces the old subtitles menu;
+ * menus use Video.js `Menu` primitives (see `options-menu.tsx`).
  */
-import { Menu, useCaptionsOptions, useQualityOptions } from '@videojs/react'
+import { useQualityOptions } from '@videojs/react'
 import { ChapterTimeSlider } from './chapter-time-slider'
 import { usePlayer } from './episode-player-store'
+import type { LanguageMenuModel } from './episode-player-types'
+import { LanguageMenu } from './language-menu'
+import { OptionsMenu, iconButton } from './options-menu'
 import { useActiveChapter } from './use-active-chapter'
 
 const formatTime = (seconds: number): string => {
@@ -18,9 +21,6 @@ const formatTime = (seconds: number): string => {
   const s = safe % 60
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
-
-const iconButton =
-  'flex size-11 items-center justify-center rounded-[2px] text-neutral-50 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-brand-300 disabled:opacity-40'
 
 const Icon = ({ d }: { d: string }) => (
   <svg
@@ -36,58 +36,16 @@ const Icon = ({ d }: { d: string }) => (
   </svg>
 )
 
-interface OptionsMenuProps {
-  label: string
-  options: ReturnType<typeof useQualityOptions>
-}
-
-const OptionsMenu = ({ label, options }: OptionsMenuProps) => {
-  if (!options || options.hidden) return null
-  return (
-    <Menu.Root side="top" align="end">
-      <Menu.Trigger
-        render={
-          <button
-            type="button"
-            className={`${iconButton} w-auto gap-2 px-3 font-label text-[11px] uppercase tracking-[0.14em]`}
-          />
-        }
-        disabled={options.disabled}
-      >
-        <span className="text-neutral-400">{label}</span>
-        {options.selectedLabel}
-      </Menu.Trigger>
-      <Menu.Popup className="min-w-44 rounded-[2px] border border-neutral-700 bg-neutral-950/95 py-2 text-sm">
-        <Menu.Content>
-          <Menu.RadioGroup
-            value={options.value}
-            onValueChange={options.setValue}
-            aria-label={label}
-          >
-            {options.options.map((option) => (
-              <Menu.RadioItem
-                key={option.value}
-                value={option.value}
-                disabled={option.disabled}
-                className="flex cursor-pointer items-center px-4 py-2 text-neutral-300 data-[checked]:text-neutral-50 data-[highlighted]:bg-white/10"
-              >
-                {option.label}
-              </Menu.RadioItem>
-            ))}
-          </Menu.RadioGroup>
-        </Menu.Content>
-      </Menu.Popup>
-    </Menu.Root>
-  )
-}
-
 interface EpisodePlayerControlsProps {
   /** Link to the next episode; hides the button when absent. */
   nextEpisodeHref?: string
+  /** Model of the "Idioma" menu; the menu is hidden when absent. */
+  languageMenu?: LanguageMenuModel
 }
 
 export const EpisodePlayerControls = ({
   nextEpisodeHref,
+  languageMenu,
 }: EpisodePlayerControlsProps) => {
   const store = usePlayer()
   const paused = usePlayer((s) => s.paused)
@@ -96,7 +54,6 @@ export const EpisodePlayerControls = ({
   const muted = usePlayer((s) => s.muted)
   const isFullscreen = usePlayer((s) => s.isFullscreen)
   const pipAvailability = usePlayer((s) => s.pictureInPictureAvailability)
-  const captions = useCaptionsOptions()
   const quality = useQualityOptions()
   const chapter = useActiveChapter()
 
@@ -154,7 +111,7 @@ export const EpisodePlayerControls = ({
           </span>
         )}
         <span className="flex-1" />
-        <OptionsMenu label="Subtitles" options={captions} />
+        {languageMenu && <LanguageMenu {...languageMenu} />}
         <OptionsMenu label="Quality" options={quality} />
         <button
           type="button"

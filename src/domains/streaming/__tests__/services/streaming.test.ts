@@ -32,6 +32,12 @@ vi.mock('../../repositories/episode-source', () => ({
   },
 }))
 
+const getFailureCounts = vi.fn()
+vi.mock('../../cache/source-health', () => ({
+  getFailureCounts,
+  markSourceFailed: vi.fn(),
+}))
+
 const fetchUpstreamStream = vi.fn()
 vi.mock('../../services/upstream-fetch', () => ({ fetchUpstreamStream }))
 
@@ -70,6 +76,8 @@ beforeEach(() => {
   getEpisodeSourcesByEpisodeId.mockReset()
   getEpisodeSubtitlesByEpisodeId.mockReset()
   fetchUpstreamStream.mockReset()
+  getFailureCounts.mockReset()
+  getFailureCounts.mockResolvedValue(new Map())
   getEpisodeSourcesByEpisodeId.mockResolvedValue([])
   getEpisodeSubtitlesByEpisodeId.mockResolvedValue([])
   getEpisodeSourceById.mockResolvedValue({
@@ -669,5 +677,54 @@ describe('streamingService.getEpisodePlayback', () => {
       playback.subtitles[0].url.replace('/api/stream/', '')
     )
     expect(parsedSub.sourceId).toBe('203')
+  })
+})
+
+describe('streamingService.getEpisodePlayback — source health ordering', () => {
+  const rows = [
+    { id: 201, provider: 'sun', format: 'hls', audio: 'sub', priority: 10 },
+    { id: 202, provider: 'bee', format: 'hls', audio: 'sub', priority: 20 },
+    { id: 203, provider: 'sun', format: 'hls', audio: 'dub', priority: 10 },
+    { id: 204, provider: 'bee', format: 'hls', audio: 'dub', priority: 20 },
+  ].map((row) => ({ ...row, serverName: null, quality: null }))
+
+  it('moves recently failed sources last inside each audio group, never dropping them', async () => {
+    getEpisodeSourcesByEpisodeId.mockResolvedValue(rows)
+    getFailureCounts.mockResolvedValue(
+      new Map([
+        [201, 3],
+        [204, 1],
+      ])
+    )
+
+    const playback = await streamingService.getEpisodePlayback(10)
+
+    expect(getFailureCounts).toHaveBeenCalledWith(10, [201, 202, 203, 204])
+    expect(playback.sub.map((s) => s.id)).toEqual([202, 201])
+    expect(playback.dub.map((s) => s.id)).toEqual([203, 204])
+  })
+
+  it('keeps the order unchanged when every source of a group failed', async () => {
+    getEpisodeSourcesByEpisodeId.mockResolvedValue(rows)
+    getFailureCounts.mockResolvedValue(
+      new Map([
+        [201, 1],
+        [202, 5],
+      ])
+    )
+
+    const playback = await streamingService.getEpisodePlayback(10)
+
+    expect(playback.sub.map((s) => s.id)).toEqual([201, 202])
+  })
+
+  it('keeps the repository order when the failure store is down (empty counts)', async () => {
+    getEpisodeSourcesByEpisodeId.mockResolvedValue(rows)
+    getFailureCounts.mockResolvedValue(new Map())
+
+    const playback = await streamingService.getEpisodePlayback(10)
+
+    expect(playback.sub.map((s) => s.id)).toEqual([201, 202])
+    expect(playback.dub.map((s) => s.id)).toEqual([203, 204])
   })
 })
