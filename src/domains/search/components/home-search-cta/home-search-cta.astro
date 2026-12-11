@@ -1,0 +1,74 @@
+---
+/**
+ * HomeSearchCta — "Search the whole catalog": the home page's closer.
+ *
+ * @module domains/search/components/home-search-cta
+ * @remarks
+ * Presentational. Left: kicker, two-line title, a terminal-style prompt that
+ * opens the quick search (`data-quick-search-open`, the same hook as the
+ * header button; Ctrl K and / also work), quick filter chips and two
+ * browse links. Right (desktop only): a tilted wall of the posters the
+ * page's shelves already show, every other one dropped a step; empty slots
+ * show the anime poster placeholder. Static: no blinking, no bounce.
+ *
+ * @see {@link pickHomePosterWall}
+ */
+import { MediaPlaceholder } from '@components/media-placeholder'
+import Picture from '@components/picture/picture.astro'
+import { toLqipUrl, toSizedMediaUrl } from '@utils/media-variant'
+import { IconArrowRight } from '@tabler/icons-react'
+import {
+  HOME_SEARCH_CTA_ACTIONS,
+  HOME_SEARCH_CTA_CHIPS,
+  HOME_SEARCH_CTA_POSTERS,
+  HOME_SEARCH_CTA_POSTER_WIDTH,
+} from './constants'
+import type { HomeSearchCtaProps as Props } from './types'
+
+const { headingId, posters } = Astro.props as Props
+const slots = Array.from({ length: HOME_SEARCH_CTA_POSTERS }, (_, index) => posters[index])
+const { primary, secondary } = HOME_SEARCH_CTA_ACTIONS
+---
+
+<section aria-labelledby={headingId} class="grid items-center gap-10 overflow-x-clip py-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
+  <div class="flex min-w-0 flex-col gap-4.5">
+    <p class="kicker">Didn't find it above?</p>
+    <h2 id={headingId} class="font-heading text-on-surface text-[clamp(28px,3.4vw,44px)] leading-[1.08] font-bold">
+      Search the whole catalog.
+      <span class="text-editorial-ink block">Anime, manga, music, people.</span>
+    </h2>
+    <button
+      type="button"
+      data-quick-search-open
+      aria-haspopup="dialog"
+      class="border-border-strong bg-surface-raised text-on-surface-muted hover:border-on-surface-muted focus-visible:outline-focus rounded-editorial font-label mt-1.5 flex min-h-14 w-full cursor-pointer items-center gap-3 border-2 px-4 py-3.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 md:text-[15px]"
+    >
+      <span aria-hidden="true" class="text-editorial-ink">&gt;</span>
+      <span class="truncate">Try "frieren", "yoko kanno", "opening 1"</span>
+      <span aria-hidden="true" class="bg-brand-500 h-4.5 w-2.25 shrink-0"></span>
+      <kbd class="border-border-strong text-on-surface-subtle rounded-editorial ml-auto hidden shrink-0 border px-1.75 py-1.25 text-[10px] sm:block">Ctrl K</kbd>
+    </button>
+    <ul aria-label="Quick filters" class="flex flex-wrap gap-2">
+      {HOME_SEARCH_CTA_CHIPS.map(({ label, href }) => (
+        <li>
+          <a href={href} class="font-label border-border-strong text-on-surface-muted hover:border-on-surface-muted hover:text-on-surface rounded-editorial inline-block border px-2.75 py-2.25 text-[11px] tracking-[0.16em] uppercase transition-colors">{label}</a>
+        </li>
+      ))}
+    </ul>
+    <div class="mt-1.5 flex flex-wrap gap-3.5">
+      <a href={primary.href} class="button-primary">{primary.label}<IconArrowRight aria-hidden="true" className="size-4.5" /></a>
+      <a href={secondary.href} class="button-secondary">{secondary.label}</a>
+    </div>
+  </div>
+  <div aria-hidden="true" class="hidden -rotate-4 grid-cols-4 gap-3 lg:grid">
+    {slots.map((poster, index) => (
+      <div class:list={['border-border relative aspect-2/3 overflow-hidden rounded-lg border', index % 2 === 1 && 'translate-y-6']}>
+        {poster ? (
+          <Picture imageUrl={toSizedMediaUrl(poster.imageUrl, HOME_SEARCH_CTA_POSTER_WIDTH)} smallImageUrl={toLqipUrl(poster.imageUrl)} alt="" imageStyles="size-full" />
+        ) : (
+          <MediaPlaceholder kind="anime-poster" />
+        )}
+      </div>
+    ))}
+  </div>
+</section>
