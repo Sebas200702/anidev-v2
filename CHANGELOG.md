@@ -3,6 +3,42 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.36.0](https://github.com/Sebas200702/anidev-v2/compare/v0.35.0...v0.36.0) (2026-12-11)
+
+### Features
+
+- **carousel:** themed slides and room for the home to overlap ([85e624a](https://github.com/Sebas200702/anidev-v2/commit/85e624a4d0be1a76a5b01f8cb59bf10791844581))
+- **header:** redesign the app header and brand mark ([0e47b0f](https://github.com/Sebas200702/anidev-v2/commit/0e47b0f9df17c23311b9824a7c97448758634641))
+- **home:** random category shelves for anime, manga and music ([58b3ebb](https://github.com/Sebas200702/anidev-v2/commit/58b3ebbd25a342de9ab7b3e95bab2d40f7f671f1))
+- **home:** search CTA closer and colophon footer ([715c422](https://github.com/Sebas200702/anidev-v2/commit/715c42216112e24b15ed08a0a5acfab9a20603c9))
+- **home:** spotlight, feature banner and trending dossier ([9be17f6](https://github.com/Sebas200702/anidev-v2/commit/9be17f6d05ee3f97e27d2a61d3722fe7bf25c34d)), closes [#1](https://github.com/Sebas200702/anidev-v2/issues/1)
+- **lists:** add popularity sort and year range to list services ([1cc0ca6](https://github.com/Sebas200702/anidev-v2/commit/1cc0ca65ba3068f10f3c3a36b914c479131f0c08))
+- **media:** hatch placeholder family and readable title logos ([fe3cb54](https://github.com/Sebas200702/anidev-v2/commit/fe3cb54aef178b5731b283e21b562f9f22f0fcb7))
+- **media:** rank anime artwork by language ([7e43128](https://github.com/Sebas200702/anidev-v2/commit/7e4312876e91c7aad66570364070a877458f5173))
+
+### Tests
+
+- **media:** cover placeholder, readable logo and lightness branches ([372d5a8](https://github.com/Sebas200702/anidev-v2/commit/372d5a83618200a134afbbf1f9bf9b7a1733e104))
+
+### Styles
+
+- **home:** token paper colors and dossier remarks ([ba4d74a](https://github.com/Sebas200702/anidev-v2/commit/ba4d74a67e4f93f3f0bb0120fc14f0c7ed1b5a71))
+- **ui:** replace raw colors with theme tokens and add focus rings ([6fdf80d](https://github.com/Sebas200702/anidev-v2/commit/6fdf80df9610de47a4243d58313403f8a104ea20))
+
+### Code Refactoring
+
+- **media:** name placeholder tiers instead of boolean flags ([8efe518](https://github.com/Sebas200702/anidev-v2/commit/8efe518917183e64f5a6196612e857d67c79c6d6))
+- **search:** move home trending mappers and complete layer barrels ([ff399c9](https://github.com/Sebas200702/anidev-v2/commit/ff399c957983e21eaef37f34225bd627eed9c729))
+- **search:** verb-first names and destructuring in home units ([59a6634](https://github.com/Sebas200702/anidev-v2/commit/59a6634c15a94cd0cbfe36772c9804403398e712))
+- **shared:** move inline constants to constants modules ([04a8b87](https://github.com/Sebas200702/anidev-v2/commit/04a8b87f67e75e444f2e83a8a23d4d778a99bbf4))
+- **styles:** split global.css by responsibility ([4050792](https://github.com/Sebas200702/anidev-v2/commit/4050792521f8718599e179a38d0ade0c86623e32))
+
+### Documentation
+
+- **agents:** point style rules at the split stylesheets ([d6b63cf](https://github.com/Sebas200702/anidev-v2/commit/d6b63cf529d2b4c84579696b630ccf1634004043))
+- **home:** record tasks and update specs for the home redesign ([49edd1d](https://github.com/Sebas200702/anidev-v2/commit/49edd1d6013c979ede06f8d7a434479724fae143))
+- **showcase:** add shelf rail entry and missing picture and carousel controls ([5be5446](https://github.com/Sebas200702/anidev-v2/commit/5be5446b5c466b16710f0498d7b2c1617f772a6e))
+
 ## [0.35.0](https://github.com/Sebas200702/anidev-v2/compare/v0.34.0...v0.35.0) (2026-12-11)
 
 ### Features
