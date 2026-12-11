@@ -59,6 +59,14 @@ export { characterVoiceActor } from './character-relations'
 export { episode, episodeSource, episodeSubtitle } from './episode'
 export { episodeMedia } from './episode-media'
 export { music, musicVersion, musicResolution } from './music'
+export { musicLyrics, musicLyricCut } from './music-lyrics'
+export type {
+  LyricCutLine,
+  MusicLyricsRow,
+  NewMusicLyricsRow,
+  MusicLyricCutRow,
+  NewMusicLyricCutRow,
+} from './music-lyrics'
 export { musicMedia } from './music-media'
 export { musicArtist } from './music-relations'
 export { musicStream } from './music-stream'
