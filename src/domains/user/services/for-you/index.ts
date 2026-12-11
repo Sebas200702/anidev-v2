@@ -4,4 +4,4 @@
  * @module domains/user/services/for-you
  */
 export { forYouService } from './service'
-export type { ForYou } from './types'
+export type { MixDetail, MixKind, MixListItem, MixSeed } from './types'

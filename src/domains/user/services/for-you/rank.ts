@@ -3,10 +3,8 @@
  *
  * @module domains/user/services/for-you/rank
  */
-import {
-  findTracksByAnime,
-  findTasteProfile,
-} from '@music/repositories/for-you'
+import type { TasteProfile } from '@music/repositories/for-you'
+import { findTracksByAnime } from '@music/repositories/for-you'
 import { systemPlaylistTracksRepository as catalog } from '@music/repositories/system-playlist-tracks'
 import {
   FOR_YOU_ANIME_WEIGHT,
@@ -17,7 +15,7 @@ import {
 } from './constants'
 
 /**
- * Tracks matching the top artists, anime and genres of `seedIds`, best first.
+ * Tracks matching the top artists, anime and genres of `profile`, best first.
  *
  * @remarks A track scores the weight of every facet it matches; ties keep the
  * order they were discovered in (artists, then anime, then genres, each list
@@ -25,21 +23,21 @@ import {
  * Tracks in `excluded` are dropped.
  */
 export const rankByTaste = async (
-  seedIds: number[],
+  profile: TasteProfile,
   excluded: Set<number>
 ): Promise<number[]> => {
-  const profile = await findTasteProfile(seedIds, FOR_YOU_TOP_PER_FACET)
   const cap = FOR_YOU_CANDIDATES_PER_FACET
+  const top = (ids: number[]) => ids.slice(0, FOR_YOU_TOP_PER_FACET)
   const facets = await Promise.all([
-    ...profile.artistIds.map(async (id) => ({
+    ...top(profile.artistIds).map(async (id) => ({
       weight: FOR_YOU_ARTIST_WEIGHT,
       ids: await catalog.findTracksByArtist(id, cap),
     })),
-    ...profile.animeIds.map(async (id) => ({
+    ...top(profile.animeIds).map(async (id) => ({
       weight: FOR_YOU_ANIME_WEIGHT,
       ids: await findTracksByAnime(id, cap),
     })),
-    ...profile.genreIds.map(async (id) => ({
+    ...top(profile.genreIds).map(async (id) => ({
       weight: FOR_YOU_GENRE_WEIGHT,
       ids: await catalog.findTracksByGenre(id, cap),
     })),

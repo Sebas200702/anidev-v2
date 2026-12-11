@@ -11,3 +11,13 @@ export interface NewMusicPlay {
   userId: string | null
   source: MusicPlaySource
 }
+
+/** What one user's plays of one track add up to. */
+export interface PlayStat {
+  id: number
+  /** All-time plays. */
+  total: number
+  /** Plays since the cut-off the query was given. */
+  recent: number
+  lastPlayedAt: Date
+}

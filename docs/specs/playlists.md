@@ -127,22 +127,49 @@ section (the service's `search` still returns catalogs only).
 
 ## For you
 
-`GET /api/user/playlists/for-you` (session required, `401` otherwise;
-`Cache-Control: private, no-store`). Per-user and private, so it is computed on
-request and never stored as a playlist. Response `{ data: { source, tracks }, status,
-meta: { count } }`: `source` is `personalized` or `popular`, `tracks` are music
-cards in rank order (up to 30), the same shape as playlist detail tracks.
+Per-user, private mixes computed on request and never stored as playlists (system
+playlists have no user). All routes need a session (`401` otherwise) and answer
+`Cache-Control: private, no-store`.
 
-- Seeds: the user's distinct tracks played in the last 90 days (up to 100) plus the
-  tracks of playlists they own and of shared (non-private) playlists they liked
-  (up to 100 each).
-- Profile: the top 3 artists, anime and genres across the seeds.
-- Candidates: playable, non-adult tracks of those artists (weight 3), anime (2) and
-  genres (1); a track scores the sum of its matches. Order: score desc, ties by
-  discovery order (artists, anime, genres; each already best-anime-score first), so
-  a given state always yields the same list.
-- Excluded: anything the user played in the last 14 days.
-- Empty history, or no candidates left: `source: popular` with the popular list
-  minus recent plays.
-- Cached per user in Redis (`for-you:<userId>`, 300 s); a play made meanwhile
-  shows up after the TTL.
+- `GET /api/user/playlists/for-you` -> `{ data: { mixes }, meta: { count } }`. Each
+  mix: `{ key, kind, seed?, trackCount, previewTracks }`; `previewTracks` are the
+  first 4 tracks as music cards (same shape as playlist detail tracks).
+- `GET /api/user/playlists/for-you/:mixKey` -> `{ data: { mix, tracks } }` with
+  `mix = { key, kind, seed?, trackCount }` and all tracks (up to 30) as music
+  cards. `404 PLAYLIST_NOT_FOUND` when the key is not in the caller's current set.
+- `POST /api/user/playlists/for-you/:mixKey/save` (optional body `{ name }`, same
+  validation as playlist create) -> `201` with the playlist summary: a snapshot of
+  the mix's current tracks, in order, as a new **private** playlist the caller owns
+  and can edit (`sourcePlaylistId` stays `null`). Built on the playlist service's
+  cap-safe create and atomic track append. `404` unknown key, `409
+  PLAYLIST_LIMIT_EXCEEDED` at the per-user cap. Saving twice makes two playlists.
+  The default name is an English plain string: `On Repeat`, `Discovery`,
+  `Rediscover`, `Popular`, or `Mix: <seed name>`.
+
+`seed` is `{ type: 'artist' | 'genre' | 'anime', id, name }`; the UI localizes the
+title from `kind` + `seed`. Only playable, non-adult tracks are ever listed.
+
+| `kind`            | `key`                                    | Tracks                                                                         |
+| ----------------- | ---------------------------------------- | ------------------------------------------------------------------------------ |
+| `taste` (1-6)     | `taste:artist:<id>` / `taste:genre:<id>` | The seed's tracks, the user's own played ones first.                           |
+| `on-repeat`       | `on-repeat`                              | Played at least 2 times in the last 28 days, most played first.                |
+| `discovery`       | `discovery`                              | Never-played tracks of the user's top artists/anime/genres, ranked by match.   |
+| `rediscover`      | `rediscover`                             | Played at least 3 times in total, none in the last 30 days, most played first. |
+| `anime` (up to 3) | `anime:<animeId>`                        | The top anime's OP/ED, then tracks of anime sharing its genres.                |
+| `popular`         | `popular`                                | Fallback only (see below): the popular list minus the last 14 days of plays.   |
+
+- Taste profile: seeds are the user's distinct tracks played in the last 90 days (up
+  to 100) plus the tracks of playlists they own and of shared (non-private)
+  playlists they liked (up to 100 each); the top artists, anime and genres across
+  them. Discovery expands the top 3 of each (weights artist 3, anime 2, genre 1; ties
+  keep discovery order, best anime score first).
+- Taste clusters are picked greedily from the ranked artists and genres
+  (interleaved, 6 of each considered): a seed sharing more than half of its tracks
+  with the mixes already picked is skipped, and a kept mix drops the tracks an
+  earlier one covers, so mixes stay distinct.
+- A mix with fewer than 5 tracks is omitted. With no history, or when nothing
+  reaches 5 tracks, `mixes` holds the single `popular` mix.
+- Deterministic: every ordering ends in `music.id`, so one state yields one result.
+- The computed set (ids only) is one Redis entry per user (`for-you-mixes:<userId>`,
+  300 s) shared by the list, detail and save routes; a play made meanwhile shows up
+  after the TTL, and a key from the list resolves to the same tracks until then.

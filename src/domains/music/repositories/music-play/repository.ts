@@ -6,9 +6,12 @@ import { db } from '@db/client'
 import { musicPlay } from '@db/schemas/music-play'
 import { and, desc, eq, gte, sql } from 'drizzle-orm'
 import { dbError } from '@shared/errors/db-errors'
+import { findPlayStatsByUser } from './stats'
 import type { NewMusicPlay } from './types'
 
 export const musicPlayRepository = {
+  findPlayStatsByUser,
+
   /** Appends one play. @throws {InfraError} On database failure. */
   async recordPlay(play: NewMusicPlay): Promise<void> {
     try {

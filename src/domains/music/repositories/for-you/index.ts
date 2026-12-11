@@ -3,5 +3,6 @@
  *
  * @module domains/music/repositories/for-you
  */
+export * from './similar'
 export * from './taste'
 export * from './types'

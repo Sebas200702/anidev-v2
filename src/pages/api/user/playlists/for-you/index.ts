@@ -1,8 +1,8 @@
 /**
- * `GET /api/user/playlists/for-you` — the caller's personalized tracks,
- * computed on request (never stored) from their plays and playlists; the
- * popular list when they have no history. Session required (`401`);
- * `private, no-store`.
+ * `GET /api/user/playlists/for-you` — the caller's personalized mixes
+ * (`{ mixes }`: key, kind, seed, trackCount, first 4 tracks), computed on
+ * request and never stored; one popular mix when there is no history. Session
+ * required (`401`); `private, no-store`.
  *
  * @module pages/api/user/playlists/for-you
  */
@@ -17,11 +17,11 @@ export const GET: APIRoute = withZodValidation(forYouRequestSchema)(
   withErrorHandling(
     async ({ locals }: APIContext) => {
       const userId = requireAuthSession(locals)
-      const result = await forYouService.get(userId)
+      const result = await forYouService.list(userId)
       return {
         data: result,
         status: 200,
-        meta: { count: result.tracks.length },
+        meta: { count: result.mixes.length },
         headers: new Headers({ 'Cache-Control': 'private, no-store' }),
       }
     },

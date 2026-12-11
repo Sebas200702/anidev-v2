@@ -128,4 +128,21 @@ export const playlistService = {
       throw playlistLimitExceeded('playlists', MAX_PLAYLISTS_PER_USER)
     return mapPlaylist(await requireOwned(userId, result.id))
   },
+
+  /** Private snapshot playlist of `musicIds` (cap-safe); 409 at the cap. */
+  async createWithTracks(userId: string, name: string, musicIds: number[]) {
+    const created = await playlistService.create(userId, name)
+    try {
+      for (const musicId of musicIds.slice(0, MAX_TRACKS_PER_PLAYLIST))
+        await playlistRepository.addTrack(
+          created.id,
+          musicId,
+          MAX_TRACKS_PER_PLAYLIST
+        )
+    } catch (error) {
+      await playlistRepository.remove(created.id)
+      throw error
+    }
+    return mapPlaylist(await requireOwned(userId, created.id))
+  },
 }
