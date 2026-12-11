@@ -3,6 +3,23 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.37.0](https://github.com/Sebas200702/anidev-v2/compare/v0.36.0...v0.37.0) (2026-12-11)
+
+### Features
+
+- **player:** hydrate pending episode sources by polling ([c208f52](https://github.com/Sebas200702/anidev-v2/commit/c208f524d4d44e0cad8ab68ca69bdbb4ce6e6119))
+- **streaming:** serve episode page on primary source and add playback endpoint ([b5fb88b](https://github.com/Sebas200702/anidev-v2/commit/b5fb88b1674876bcef509fe53aabfc8ab91d52f6))
+
+### Bug Fixes
+
+- **sonar:** clear SonarCloud reliability and maintainability issues ([72dc8f2](https://github.com/Sebas200702/anidev-v2/commit/72dc8f2d40f7c2913b7482ed11da73c137ca4b11))
+- **sonar:** re-export isPlaybackPending with export-from ([7c7e9ee](https://github.com/Sebas200702/anidev-v2/commit/7c7e9ee0dc556bc53108db4bbb6e19945367b6bf))
+- **streaming:** mark playback pending at refresh start and keep episode 404 ([eab2133](https://github.com/Sebas200702/anidev-v2/commit/eab2133ffc5a36e53a2f48460227e382b8344f80))
+
+### Documentation
+
+- **odd:** record review outcome for primary-first sources ([8c3779f](https://github.com/Sebas200702/anidev-v2/commit/8c3779f9361fd433019e12a2e633f25d7219c614))
+
 ## [0.36.0](https://github.com/Sebas200702/anidev-v2/compare/v0.35.0...v0.36.0) (2026-12-11)
 
 ### Features
