@@ -15,6 +15,7 @@ import {
 } from '@music/constants'
 import { splitProviderParam } from '@music/mappers/music-filters/helpers'
 import { queryNumber } from '@shared/schemas/query-schema'
+import { refineRange } from '@shared/schemas/range-refinement'
 import { z } from 'zod'
 
 const knownProviders: readonly string[] = MUSIC_STREAM_PROVIDERS
@@ -30,6 +31,13 @@ const providerParamSchema = z
     { message: `provider must be one of ${MUSIC_STREAM_PROVIDERS.join(', ')}` }
   )
 
+/** Release year accepted by `year`, `yearFrom` and `yearTo`. */
+const releaseYearSchema = z.coerce
+  .number()
+  .int()
+  .min(MUSIC_MIN_RELEASE_YEAR)
+  .max(MUSIC_MAX_RELEASE_YEAR)
+
 /**
  * **Request query schema** — raw query parameters for music list requests.
  *
@@ -41,8 +49,9 @@ const providerParamSchema = z
  * | `type` | optional — `OP`, `ED`, `UNK`, or labels `opening` / `ending` / `unknown` (case-insensitive; any other value is a `400`; normalized in mapper) |
  * | `query` | optional search string (theme title or title of its anime); absent = browse |
  * | `year` | optional release year (`music.release_date`), blank = missing |
+ * | `yearFrom` / `yearTo` | optional inclusive era range; `yearFrom` ≤ `yearTo` (request edge) |
  * | `provider` | optional csv / repeated store slugs ({@link MUSIC_STREAM_PROVIDERS}) |
- * | `sort` | optional `relevance` / `year` / `title` |
+ * | `sort` | optional `relevance` / `year` / `title` / `popularity` |
  */
 export const musicListFiltersParamsSchema = z.object({
   page: z.coerce.number().int().min(1).max(10_000).default(1),
@@ -57,14 +66,9 @@ export const musicListFiltersParamsSchema = z.object({
     )
     .optional(),
   query: z.string().optional(),
-  year: queryNumber(
-    z.coerce
-      .number()
-      .int()
-      .min(MUSIC_MIN_RELEASE_YEAR)
-      .max(MUSIC_MAX_RELEASE_YEAR)
-      .optional()
-  ),
+  year: queryNumber(releaseYearSchema.optional()),
+  yearFrom: queryNumber(releaseYearSchema.optional()),
+  yearTo: queryNumber(releaseYearSchema.optional()),
   provider: providerParamSchema.optional(),
   sort: z.enum(MUSIC_LIST_SORTS).optional(),
 })
@@ -85,7 +89,9 @@ export const musicListFiltersSchema = musicListFiltersParamsSchema.extend({
  */
 export const musicListRequestSchema = z.object({
   params: z.object({}).optional().default({}),
-  query: musicListFiltersParamsSchema,
+  query: musicListFiltersParamsSchema.superRefine((value, ctx) =>
+    refineRange(value, ctx, 'yearFrom', 'yearTo')
+  ),
   body: z.unknown().optional(),
 })
 

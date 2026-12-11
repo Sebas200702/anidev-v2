@@ -33,6 +33,8 @@ export const mapMangaFilters = (params: MangaFiltersParams): MangaFilters => {
     demographic: split(params.demographic),
     status: split(params.status),
     year: params.year,
+    yearFrom: params.yearFrom,
+    yearTo: params.yearTo,
     query: params.query,
     scoreMin: params.scoreMin,
     scoreMax: params.scoreMax,

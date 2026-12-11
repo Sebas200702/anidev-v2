@@ -5,12 +5,13 @@
  */
 import { z } from 'zod'
 import { queryNumber } from '@shared/schemas/query-schema'
+import { refineRange } from '@shared/schemas/range-refinement'
 import { mediaUrlSchema } from '@media/schemas'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 import { isMagazineIdsInRange, MAGAZINE_IDS_PATTERN } from '@manga/constants'
 
 /** Whitelisted sort fields for the printed-media list. */
-export const mangaSortFields = ['score', 'year', 'title'] as const
+export const mangaSortFields = ['score', 'year', 'title', 'popularity'] as const
 
 /**
  * Validates a compact printed-media card shown in list and grid views.
@@ -52,13 +53,21 @@ export const mangaCardSchema = z.object({
  * | `genre` / `theme` / `demographic` | optional string |
  * | `status` | optional string |
  * | `year` | `z.coerce.number().int().min(1900).max(current year).optional()` |
+ * | `yearFrom` / `yearTo` | same bounds as `year`; inclusive era range, `yearFrom` ≤ `yearTo` |
  * | `query` | optional free-text search term |
  * | `scoreMin` / `scoreMax` | `z.coerce.number().min(0).max(10).optional()` |
  * | `magazine` | optional comma list of serialization-magazine MAL ids (`83,1234`) |
- * | `sort` | optional enum `score \| year \| title` (unset with a `query`: closest title first) |
+ * | `sort` | optional enum `score \| year \| title \| popularity` (unset with a `query`: closest title first) |
  * | `order` | optional enum `asc \| desc` |
  */
 const scoreBoundSchema = z.coerce.number().min(0).max(10)
+
+/** Publication year accepted by `year`, `yearFrom` and `yearTo`. */
+const yearSchema = z.coerce
+  .number()
+  .int()
+  .min(1900)
+  .max(new Date().getFullYear())
 
 export const mangaFiltersParamsSchema = z.object({
   page: queryNumber(z.coerce.number().int().min(1).max(10_000).default(1)),
@@ -68,9 +77,9 @@ export const mangaFiltersParamsSchema = z.object({
   theme: z.string().optional(),
   demographic: z.string().optional(),
   status: z.string().optional(),
-  year: queryNumber(
-    z.coerce.number().int().min(1900).max(new Date().getFullYear()).optional()
-  ),
+  year: queryNumber(yearSchema.optional()),
+  yearFrom: queryNumber(yearSchema.optional()),
+  yearTo: queryNumber(yearSchema.optional()),
   query: z.string().optional(),
   scoreMin: queryNumber(scoreBoundSchema.optional()),
   scoreMax: queryNumber(scoreBoundSchema.optional()),
@@ -85,7 +94,8 @@ export const mangaFiltersParamsSchema = z.object({
 
 /**
  * Boundary refinement applied to the raw query at the request edge:
- * `scoreMin` MUST be ≤ `scoreMax` when both are present.
+ * `scoreMin` MUST be ≤ `scoreMax` and `yearFrom` ≤ `yearTo` when both are
+ * present.
  *
  * @remarks
  * Kept off {@link mangaFiltersParamsSchema} so that schema stays a plain
@@ -93,17 +103,8 @@ export const mangaFiltersParamsSchema = z.object({
  */
 const refinedFiltersQuerySchema = mangaFiltersParamsSchema.superRefine(
   (value, ctx) => {
-    if (
-      value.scoreMin !== undefined &&
-      value.scoreMax !== undefined &&
-      value.scoreMin > value.scoreMax
-    ) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['scoreMin'],
-        message: 'scoreMin must be less than or equal to scoreMax',
-      })
-    }
+    refineRange(value, ctx, 'scoreMin', 'scoreMax')
+    refineRange(value, ctx, 'yearFrom', 'yearTo')
   }
 )
 

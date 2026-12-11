@@ -40,6 +40,7 @@ export type { AnimeListFilterParams } from './filters.types'
  * | Filter | Column(s) | Behavior |
  * |--------|-----------|----------|
  * | `year` | `anime.year` | equality |
+ * | `yearFrom` / `yearTo` | `anime.year` | inclusive range |
  * | `status` | `anime.status` | `IN` |
  * | `rating` | `anime.rating` | `IN` |
  * | `type` | `anime.type` | `IN` |
@@ -56,6 +57,8 @@ export const buildAnimeListFilters = ({
   rating,
   type,
   year,
+  yearFrom,
+  yearTo,
   query,
   season,
   scoreMin,
@@ -81,6 +84,9 @@ export const buildAnimeListFilters = ({
   if (year) {
     filters.push(eq(anime.year, year))
   }
+
+  if (yearFrom) filters.push(gte(anime.year, yearFrom))
+  if (yearTo) filters.push(lte(anime.year, yearTo))
 
   if (season) {
     filters.push(eq(anime.season, season))

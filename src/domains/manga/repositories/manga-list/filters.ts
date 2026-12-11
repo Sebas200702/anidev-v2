@@ -17,7 +17,16 @@ import {
 } from '@db/schemas/anime-taxonomy'
 import { ADULT_MANGA_GENRES } from '@manga/constants'
 import { containsLike } from '@shared/utils/string'
-import { and, eq, inArray, notExists, sql, type SQL } from 'drizzle-orm'
+import {
+  and,
+  eq,
+  gte,
+  inArray,
+  lte,
+  notExists,
+  sql,
+  type SQL,
+} from 'drizzle-orm'
 import type { MangaFilters } from '@manga/types'
 import { buildMangaProducerConditions } from './producer-scope'
 
@@ -103,6 +112,8 @@ export const buildMangaListConditions = (
   if (filters.year !== undefined) {
     conditions.push(eq(manga.year, filters.year))
   }
+  if (filters.yearFrom) conditions.push(gte(manga.year, filters.yearFrom))
+  if (filters.yearTo) conditions.push(lte(manga.year, filters.yearTo))
   if (filters.scoreMin !== undefined) {
     conditions.push(
       sql`${manga.score} IS NOT NULL AND ${manga.score} >= ${filters.scoreMin}`

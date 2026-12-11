@@ -60,7 +60,12 @@ export type MusicStreamProvider = (typeof MUSIC_STREAM_PROVIDERS)[number]
  * Sorts of the music list: `relevance` (search ranking; id order without a
  * query), `year` (newest release first) and `title` (alphabetical).
  */
-export const MUSIC_LIST_SORTS = ['relevance', 'year', 'title'] as const
+export const MUSIC_LIST_SORTS = [
+  'relevance',
+  'year',
+  'title',
+  'popularity',
+] as const
 
 /** Sorts of the artist search: `relevance`, `songs` (most first) and `name`. */
 export const ARTIST_SEARCH_SORTS = ['relevance', 'songs', 'name'] as const
