@@ -62,6 +62,7 @@ export const playlistPublishedRepository = {
     try {
       const fragment = query?.toLowerCase().replace(/\s+/g, '')
       const escaped = fragment?.replace(/[\\%_]/g, (char) => `\\${char}`)
+      const likePattern = escaped ? `%${escaped}%` : undefined
       return await db
         .select(summaryColumns)
         .from(playlist)
@@ -70,7 +71,7 @@ export const playlistPublishedRepository = {
             eq(playlist.visibility, 'published'),
             ownerKind ? eq(playlist.ownerKind, ownerKind) : undefined,
             escaped
-              ? sql`replace(lower(${playlist.name}), ' ', '') like ${`%${escaped}%`}`
+              ? sql`replace(lower(${playlist.name}), ' ', '') like ${likePattern}`
               : undefined
           )
         )
