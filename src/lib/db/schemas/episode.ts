@@ -72,6 +72,11 @@ export const episode = pgTable(
  *   per-host defaults. Server-side only, never exposed to the client.
  * - `priority` — Preference order within an episode/audio group (lower
  *   first); mirrors {@link module:lib/db/schemas/episode-media} `priority`.
+ * - `audioLanguage` — Nullable canonical BCP-47 spoken language (`ja`, `en`,
+ *   `es-419`); written by the scraper. `null` on legacy rows: the API falls
+ *   back to a guess from `audio`.
+ * - `hardsubLanguage` — Nullable canonical BCP-47 language of burned-in
+ *   subtitles; `null` when the source has no hardsub.
  *
  * @remarks
  * Constrained value sets (`format`, `audio`) are plain `text` columns like the
@@ -93,6 +98,8 @@ export const episodeSource = pgTable(
     audio: text('audio').notNull(),
     headers: jsonb('headers'),
     priority: integer('priority').notNull().default(100),
+    audioLanguage: text('audio_language'),
+    hardsubLanguage: text('hardsub_language'),
   },
   (t) => [
     uniqueIndex('episode_source_episode_provider_audio_unique').on(

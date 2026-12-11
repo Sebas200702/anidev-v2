@@ -105,6 +105,8 @@ export const episodeSourceRepository = {
           audio: episodeSource.audio,
           priority: episodeSource.priority,
           src: episodeSource.src,
+          audioLanguage: episodeSource.audioLanguage,
+          hardsubLanguage: episodeSource.hardsubLanguage,
         })
         .from(episodeSource)
         .where(eq(episodeSource.episodeId, episodeId))

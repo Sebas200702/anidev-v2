@@ -138,7 +138,12 @@ describe('animeEpisodesService.getEpisode', () => {
 
     expect(getEpisode).toHaveBeenCalledWith(1, 1)
     expect(value.synopsis).toBe('Tijuana.')
-    expect(value.playback).toEqual(playback)
+    expect(value.playback).toEqual({
+      ...playback,
+      languages: [
+        { kind: 'sub', language: 'ja', label: '日本語', sources: [42] },
+      ],
+    })
     expect(getAnime).toHaveBeenCalledWith(1)
     expect(getEpisodePlayback).toHaveBeenCalledWith(10)
     expect(refreshSources).toHaveBeenCalledWith({
@@ -198,7 +203,7 @@ describe('animeEpisodesService.getEpisode', () => {
       episodeId: 10,
     })
     expect(getEpisodePlayback).toHaveBeenCalledTimes(2)
-    expect(value.playback).toEqual(refreshedPlayback)
+    expect(value.playback).toMatchObject(refreshedPlayback)
   })
 
   it('forces provider refresh when options.refresh is true even if sources already exist', async () => {
@@ -256,7 +261,7 @@ describe('animeEpisodesService.getEpisode', () => {
       episodeId: 10,
     })
     expect(getEpisodePlayback).toHaveBeenCalledTimes(2)
-    expect(value.playback).toEqual(refreshedPlayback)
+    expect(value.playback).toMatchObject(refreshedPlayback)
   })
 
   it('throws EPISODE_NOT_FOUND when the anime exists without minting playback', async () => {

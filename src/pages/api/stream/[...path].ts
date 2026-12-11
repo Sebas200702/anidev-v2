@@ -29,9 +29,30 @@
 import { withZodValidation } from '@http/with-validation'
 import { createErrorResponse } from '@shared/http/create-api-response-util'
 import { jsonResponse } from '@shared/http/api-response-serialize-util'
+import { InfraError } from '@shared/errors/app-error'
+import { ErrorCodes } from '@shared/errors/codes'
+import { logger } from '@utils/logger-util'
+import { recordSourceFailure } from '../../../domains/streaming/services/source-health'
 import { streamRequestSchema } from '../../../domains/streaming/schemas/stream-request'
 import { streamingService } from '../../../domains/streaming/services/streaming'
 import type { APIRoute } from 'astro'
+
+const MANIFEST_SEGMENTS = 3
+
+/**
+ * Remembers, for every user, a manifest the upstream refused even after the
+ * service's refresh-and-retry. Fire-and-forget and fail-open.
+ */
+const markManifestFailure = (error: unknown, path: string): void => {
+  const segments = path.split('/')
+  const isUpstreamFailure =
+    error instanceof InfraError &&
+    error.code === ErrorCodes.STREAM_UPSTREAM_ERROR
+  if (!isUpstreamFailure || segments.length !== MANIFEST_SEGMENTS) return
+  recordSourceFailure(Number(segments[0])).catch((markError: unknown) => {
+    logger.warn({ err: markError }, 'Source failure mark skipped')
+  })
+}
 
 /**
  * Proxies one signed streaming request for the player.
@@ -76,6 +97,7 @@ export const GET: APIRoute = withZodValidation(streamRequestSchema)(
         validated.params.path
       )
     } catch (error) {
+      markManifestFailure(error, validated.params.path)
       const { payload, headers } = createErrorResponse(error)
       return jsonResponse(payload, headers, payload.status)
     }

@@ -23,6 +23,7 @@ import { CacheTtl } from '@lib/cache/config'
 import { sourceRefresher } from '../../../streaming/services/source-refresh'
 import { streamingService } from '../../../streaming/services/streaming'
 import { assertAnimeExists } from './helpers'
+import { buildPlaybackLanguages } from './playback-languages'
 
 const setStale = <T>(key: string, value: T) =>
   cacheSet(key, value, { ttlSeconds: CacheTtl.Stale })
@@ -142,7 +143,10 @@ export const animeEpisodesService = {
     }
 
     return {
-      value: { ...episode, playback },
+      value: {
+        ...episode,
+        playback: { ...playback, languages: buildPlaybackLanguages(playback) },
+      },
       isStale,
     }
   },

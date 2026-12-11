@@ -3,14 +3,15 @@
  *
  * @module anime/components/videojs-episode-player/use-source-fallback
  * @remarks
- * Owns which source of the active audio group plays, which ones failed, and
+ * Owns which source of the chosen language option plays, which ones failed, and
  * the playback position to resume from after a fallback (a source can die
  * mid-episode; the next one picks up where the viewer was).
  *
  * @see {@link module:anime/components/videojs-episode-player/source-fallback}
  */
-import { useCallback, useMemo, useReducer, useState } from 'react'
+import { useCallback, useMemo, useReducer, useRef, useState } from 'react'
 import type { EpisodePlaybackSource } from '../episode-player/types'
+import { createFailureReporter } from './failure-reporter'
 import {
   INITIAL_SOURCE_FALLBACK_STATE,
   resolveActiveSourceId,
@@ -18,22 +19,22 @@ import {
 } from './source-fallback'
 
 export interface SourceFallback {
-  /** Source to load, or `undefined` when the group is empty. */
+  /** Source to load, or `undefined` when there are no candidates. */
   source: EpisodePlaybackSource | undefined
-  /** `true` once every source of the group failed. */
+  /** `true` once every candidate failed. */
   isExhausted: boolean
   /** Position (seconds) the next source resumes from after a fallback. */
   resumeTime: number | undefined
-  /** Manual pick from the source picker. */
+  /** Manual pick from the "Avanzado · Servidor" group. */
   selectSource: (id: number) => void
   /** Reports a fatal error on the active source at `currentTime`. */
   reportFailure: (currentTime: number) => void
-  /** Clears failures and selection (audio switch). */
+  /** Clears failures and selection (language switch). */
   reset: () => void
 }
 
 /**
- * @param available - Sources of the active audio group, priority order
+ * @param available - Candidate sources of the chosen language, in order
  */
 export const useSourceFallback = (
   available: readonly EpisodePlaybackSource[]
@@ -46,14 +47,17 @@ export const useSourceFallback = (
   const ids = useMemo(() => available.map(({ id }) => id), [available])
   const activeId = resolveActiveSourceId(state, ids)
   const source = available.find(({ id }) => id === activeId)
+  const reportToServer = useRef(createFailureReporter())
 
   const reportFailure = useCallback(
     (currentTime: number) => {
       if (activeId === null) return
       if (currentTime > 0) setResumeTime(currentTime)
+      // Gives up on this source: every user learns about it, once per page.
+      if (source) reportToServer.current(source)
       dispatch({ type: 'fail', failedId: activeId, available: ids })
     },
-    [activeId, ids]
+    [activeId, ids, source]
   )
   const selectSource = useCallback(
     (id: number) => dispatch({ type: 'select', id }),

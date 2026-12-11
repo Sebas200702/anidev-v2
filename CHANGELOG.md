@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.32.1](https://github.com/Sebas200702/anidev-v2/compare/v0.32.0...v0.32.1) (2026-12-10)
+
+### Bug Fixes
+
+- **ui:** self-host fonts with the Astro Fonts API ([a05db28](https://github.com/Sebas200702/anidev-v2/commit/a05db28f1f6fb2407931542371d95f0895f983ad))
+
 ## [0.32.0](https://github.com/Sebas200702/anidev-v2/compare/v0.31.0...v0.32.0) (2026-12-10)
 
 ### Features

@@ -70,8 +70,8 @@ vi.mock('@anime/components/videojs-episode-player/watch-progress-sync', () => ({
   WatchProgressSync: () => null,
 }))
 
-vi.mock('@anime/components/videojs-episode-player/source-picker', () => ({
-  SourcePicker: () => null,
+vi.mock('@anime/components/videojs-episode-player/subtitle-track-sync', () => ({
+  SubtitleTrackSync: () => null,
 }))
 
 vi.mock(
@@ -81,6 +81,7 @@ vi.mock(
   })
 )
 
+import type { EpisodePlaybackSource } from '@anime/components/episode-player/types'
 import { EpisodePlayer } from '@anime/components/videojs-episode-player/episode-player'
 import { WatchEpisodePlayer } from '@anime/components/videojs-episode-player/watch-episode-player'
 
@@ -145,10 +146,109 @@ describe('EpisodePlayer media engine selection', () => {
           dub: [],
         },
         subtitles: [],
+        languages: [
+          { kind: 'sub', language: 'ja', label: '日本語', sources: [10] },
+        ],
       })
     )
 
     expect(mp4Html).toContain('data-media-engine="native"')
     expect(mp4Html).not.toContain('data-media-engine="hlsjs"')
+  })
+
+  describe('language options', () => {
+    const hmac = 'a'.repeat(64)
+    const make = (
+      id: number,
+      extra: Partial<EpisodePlaybackSource> = {}
+    ): EpisodePlaybackSource => ({
+      id,
+      provider: 'sun',
+      serverName: null,
+      format: 'hls',
+      quality: null,
+      priority: id,
+      url: `/api/stream/${id}/9999999999/${hmac}`,
+      audioLanguage: 'ja',
+      subtitleType: 'softsub' as const,
+      hardsubLanguage: null,
+      hasSubtitles: true,
+      ...extra,
+    })
+    const render = (preferredLanguage: string, withDub = true) =>
+      renderToStaticMarkup(
+        createElement(WatchEpisodePlayer, {
+          malId: 1,
+          episodeNumber: 1,
+          animeTitle: 'Test Anime',
+          preferredLanguage,
+          sources: {
+            sub: [
+              make(1),
+              make(2, {
+                subtitleType: 'hardsub',
+                hardsubLanguage: 'es',
+              }),
+            ],
+            dub: withDub
+              ? [make(3, { audioLanguage: 'es-419', subtitleType: 'none' })]
+              : [],
+          },
+          subtitles: [
+            {
+              id: 1,
+              language: 'en',
+              label: 'English',
+              url: `/api/stream/1/9999999999/${hmac}/vtt/blob`,
+            },
+          ],
+          languages: [
+            { kind: 'sub', language: 'en', label: 'English', sources: [1] },
+            { kind: 'hardsub', language: 'es', label: 'Español', sources: [2] },
+            ...(withDub
+              ? [
+                  {
+                    kind: 'dub' as const,
+                    language: 'es-419',
+                    label: 'Español (Latinoamérica)',
+                    sources: [3],
+                  },
+                ]
+              : []),
+          ],
+        })
+      )
+
+    it('starts on the subtitles in the preferred language, not on the dub', () => {
+      const html = render('es-MX')
+      expect(html).toContain(`/api/stream/2/9999999999/${hmac}`)
+      expect(html).not.toContain(`/api/stream/3/9999999999/${hmac}`)
+    })
+
+    it('starts on the softsub option with its text track selected', () => {
+      const html = render('en-US')
+      expect(html).toContain(`/api/stream/1/9999999999/${hmac}`)
+      expect(html).toContain('kind="subtitles"')
+      expect(html).toContain('label="English"')
+    })
+
+    it('shows no SUB/DUB toggle nor source list outside the player menu', () => {
+      const html = render('en')
+      expect(html).not.toContain('aria-pressed')
+      expect(html).not.toContain('>SUB<')
+      expect(html).not.toContain('>DUB<')
+    })
+
+    it('loads no text track over the hardsub option even when tracks exist', () => {
+      const html = render('es')
+      expect(html).toContain(`/api/stream/2/9999999999/${hmac}`)
+      expect(html).not.toContain('kind="subtitles"')
+    })
+
+    it('uses the hardsub source of a hardsub language without text tracks', () => {
+      const html = render('es-ES', false)
+      expect(html).toContain(`/api/stream/2/9999999999/${hmac}`)
+      expect(html).not.toContain('kind="subtitles"')
+    })
   })
 })

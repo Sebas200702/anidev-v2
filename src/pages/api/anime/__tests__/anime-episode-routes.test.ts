@@ -143,6 +143,9 @@ describe('GET /api/anime/[malId]/episodes/[number]', () => {
           url: `/api/stream/42/1700086400/${hmac}/vtt/zTlM7GtoUrCgk4IJEESVkQ`,
         },
       ],
+      languages: [
+        { kind: 'sub', language: 'en', label: 'English', sources: [42] },
+      ],
     }
     getEpisode.mockResolvedValue({
       value: { ...item, synopsis: 'Tijuana.', playback },
@@ -164,7 +167,7 @@ describe('GET /api/anime/[malId]/episodes/[number]', () => {
       value: {
         ...item,
         synopsis: 'Tijuana.',
-        playback: { sub: [], dub: [], subtitles: [] },
+        playback: { sub: [], dub: [], subtitles: [], languages: [] },
       },
       isStale: false,
     })
@@ -186,7 +189,7 @@ describe('GET /api/anime/[malId]/episodes/[number]', () => {
       value: {
         ...item,
         synopsis: 'Tijuana.',
-        playback: { sub: [], dub: [], subtitles: [] },
+        playback: { sub: [], dub: [], subtitles: [], languages: [] },
       },
       isStale: false,
     })
@@ -195,7 +198,12 @@ describe('GET /api/anime/[malId]/episodes/[number]', () => {
     const body = await res.json()
 
     expect(res.status).toBe(200)
-    expect(body.data.playback).toEqual({ sub: [], dub: [], subtitles: [] })
+    expect(body.data.playback).toEqual({
+      sub: [],
+      dub: [],
+      subtitles: [],
+      languages: [],
+    })
   })
 
   it('rejects a non-integer episode number with 400', async () => {
