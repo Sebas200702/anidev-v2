@@ -3,10 +3,7 @@
  *
  * @module domains/search/components/home-dossier/helpers
  */
-import type {
-  TrendingEntry,
-  TrendingKind,
-} from '@search/services/home-trending'
+import type { TrendingEntry, TrendingKind } from '@search/mappers/home-trending'
 import { buildSearchPath } from '@search/utils/search-url'
 import type { TablerIcon } from '@tabler/icons-react'
 import {

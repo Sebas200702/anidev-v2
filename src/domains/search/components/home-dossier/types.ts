@@ -3,7 +3,7 @@
  *
  * @module domains/search/components/home-dossier/types
  */
-import type { TrendingEntry } from '@search/services/home-trending'
+import type { TrendingEntry } from '@search/mappers/home-trending'
 
 /** Props of `HomeDossier`. */
 export interface HomeDossierProps {

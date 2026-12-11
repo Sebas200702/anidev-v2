@@ -1,7 +1,7 @@
 /**
  * Maps the people picks (character, artist, staff) to dossier entries.
  *
- * @module domains/search/services/home-trending/mapper-people
+ * @module domains/search/mappers/home-trending/mapper-people
  */
 import type {
   TrendingArtistRow,
@@ -11,7 +11,7 @@ import type {
 import {
   buildAnimePosterUrl,
   buildPortraitUrl,
-} from '@search/mappers/search-preview/helpers'
+} from '@search/mappers/search-preview'
 import { flipName, formatCompact } from '@utils/preview-facts'
 import {
   HOME_TRENDING_STAFF_METRIC_LABEL,

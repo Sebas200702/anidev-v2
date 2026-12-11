@@ -5,7 +5,7 @@
  */
 import type { AnimeFeature } from '@anime/types'
 import type { AnyHomeShelf } from '@search/services/home-shelves'
-import type { TrendingEntry } from '@search/services/home-trending'
+import type { TrendingEntry } from '@search/mappers/home-trending'
 
 /** One section below the home hero, discriminated by `group`. */
 export type HomeSection =

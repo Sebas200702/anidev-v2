@@ -3,7 +3,7 @@
  *
  * @module domains/search/components/home-dossier/constants
  */
-import type { TrendingKind } from '@search/services/home-trending'
+import type { TrendingKind } from '@search/mappers/home-trending'
 import type { SearchType } from '@search/utils/search-url'
 import {
   IconAward,

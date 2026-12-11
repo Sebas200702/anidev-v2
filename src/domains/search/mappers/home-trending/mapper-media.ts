@@ -1,7 +1,7 @@
 /**
  * Maps the media picks (anime, manga, music) to dossier entries.
  *
- * @module domains/search/services/home-trending/mapper-media
+ * @module domains/search/mappers/home-trending/mapper-media
  */
 import {
   buildAnimeAssetUrl,
@@ -17,7 +17,7 @@ import {
   buildAnimePosterUrl,
   buildMangaCoverUrl,
   buildSongCoverUrl,
-} from '@search/mappers/search-preview/helpers'
+} from '@search/mappers/search-preview'
 import { flipName, formatCompact } from '@utils/preview-facts'
 import {
   HOME_TRENDING_EPISODES_PREFIX,
@@ -28,6 +28,7 @@ import {
   field,
   formatScore,
   humanize,
+  scoreField,
   searchHref,
 } from './helpers'
 import type { TrendingEntry } from './types'
@@ -73,7 +74,7 @@ export const mapAnimeEntry = (
     ),
     ...field('Studio', row.studio),
     ...field('Source', row.source),
-    ...field('Score', formatScore(row.score), true),
+    ...scoreField('Score', formatScore(row.score)),
     ...field('Status', row.status),
   ],
 })
@@ -98,7 +99,7 @@ export const mapMangaEntry = (row: TrendingMangaRow): TrendingEntry => ({
     ...field('Since', row.year ? String(row.year) : null),
     ...field('Chapters', row.chapters),
     ...field('Volumes', row.volumes),
-    ...field('Score', formatScore(row.score), true),
+    ...scoreField('Score', formatScore(row.score)),
     ...field('Status', humanize(row.status)),
   ],
 })

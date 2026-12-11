@@ -4,6 +4,7 @@
  * @module domains/media/services/readable-logo/service
  */
 import { READABLE_LOGO } from '@media/constants'
+// Deep import on purpose: the optimize-media barrel imports this unit back.
 import {
   fetchFirstAvailable,
   isMissingUpstreamMedia,

@@ -3,19 +3,18 @@
  *
  * @module domains/search/__tests__/mappers/home-trending-mapper-people
  * @remarks
- * One test per catalog: only what that catalog maps distinctly. Imports the
- * mapper leaf (not the unit barrel) so the service's DB and cache imports
- * stay out.
+ * One test per catalog: only what that catalog maps distinctly. The mapper
+ * unit keeps the service's DB and cache imports out.
  */
 import {
   buildAnimePosterUrl,
   buildPortraitUrl,
-} from '@search/mappers/search-preview/helpers'
+} from '@search/mappers/search-preview'
 import {
   mapArtistEntry,
   mapCharacterEntry,
   mapStaffEntry,
-} from '@search/services/home-trending/mapper-people'
+} from '@search/mappers/home-trending'
 import { describe, expect, it } from 'vitest'
 
 const works = [

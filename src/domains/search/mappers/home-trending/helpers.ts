@@ -1,9 +1,9 @@
 /**
  * Formatting helpers shared by the home trending dossier mappers.
  *
- * @module domains/search/services/home-trending/helpers
+ * @module domains/search/mappers/home-trending/helpers
  */
-import { SYNOPSIS_CREDIT_PATTERN } from '@anime/utils/anime-feature-view/constants'
+import { SYNOPSIS_CREDIT_PATTERN } from '@anime/utils/anime-feature-view'
 import {
   buildSearchPath,
   type SearchType,
@@ -18,16 +18,29 @@ import type { TrendingField } from './types'
 
 const numberFormat = new Intl.NumberFormat('en-US')
 
+/** `value` as display text, or `undefined` when it is empty or zero. */
+const toFieldText = (value: string | number | null | undefined) => {
+  if (value === null || value === undefined || value === '' || value === 0)
+    return undefined
+  return typeof value === 'number' ? numberFormat.format(value) : value
+}
+
 /** `[{ key, value }]` when `value` is present, else `[]` (for `flatMap`). */
 export const field = (
   key: string,
-  value: string | number | null | undefined,
-  isScore?: boolean
+  value: string | number | null | undefined
 ): TrendingField[] => {
-  if (value === null || value === undefined || value === '' || value === 0)
-    return []
-  const text = typeof value === 'number' ? numberFormat.format(value) : value
-  return [isScore ? { key, value: text, isScore } : { key, value: text }]
+  const text = toFieldText(value)
+  return text === undefined ? [] : [{ key, value: text }]
+}
+
+/** Like {@link field}, flagged to render in the score colour. */
+export const scoreField = (
+  key: string,
+  value: string | number | null | undefined
+): TrendingField[] => {
+  const text = toFieldText(value)
+  return text === undefined ? [] : [{ key, value: text, isScore: true }]
 }
 
 /** Score with two decimals (`8.50`), or `undefined` without one. */

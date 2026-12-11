@@ -1,7 +1,7 @@
 /**
  * Types of the home trending dossier.
  *
- * @module domains/search/services/home-trending/types
+ * @module domains/search/mappers/home-trending/types
  */
 
 /** Catalogs the dossier ranks, in switcher order. */

@@ -6,6 +6,18 @@
 import { cacheGet, cacheSet, withCache } from '@lib/cache'
 import { getAnimeMediaByIds } from '@media/services/get-anime-media'
 import type { MediaAsset } from '@media/types'
+import {
+  mapAnimeEntry,
+  mapArtistEntry,
+  mapCharacterEntry,
+  mapMagazineEntry,
+  mapMangaEntry,
+  mapMusicEntry,
+  mapStaffEntry,
+  mapStudioEntry,
+  type TrendingEntry,
+  type TrendingKind,
+} from '@search/mappers/home-trending'
 import { homeTrendingRepository as repo } from '@search/repositories/home-trending'
 import { logger } from '@utils/logger-util'
 import {
@@ -13,14 +25,6 @@ import {
   HOME_TRENDING_CACHE_TTL,
   HOME_TRENDING_KINDS,
 } from './constants'
-import { mapMagazineEntry, mapStudioEntry } from './mapper-companies'
-import { mapAnimeEntry, mapMangaEntry, mapMusicEntry } from './mapper-media'
-import {
-  mapArtistEntry,
-  mapCharacterEntry,
-  mapStaffEntry,
-} from './mapper-people'
-import type { TrendingEntry, TrendingKind } from './types'
 
 type Loader = () => Promise<TrendingEntry | undefined>
 

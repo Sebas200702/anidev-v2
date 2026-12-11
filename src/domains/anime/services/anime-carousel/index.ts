@@ -7,4 +7,5 @@
  */
 
 export { loadAnimeArtwork } from './artwork'
+export { pickCarouselCriteria, relaxCarouselCriteria } from './selection'
 export { animeCarouselService } from './service'

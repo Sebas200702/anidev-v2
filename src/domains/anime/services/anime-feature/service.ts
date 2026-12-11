@@ -20,10 +20,10 @@ import {
 import { mapAnimeFeature } from '@anime/mappers/anime-feature'
 import { animeCarouselRepository } from '@anime/repositories/anime-carousel'
 import {
+  loadAnimeArtwork,
   pickCarouselCriteria,
   relaxCarouselCriteria,
-} from '@anime/services/anime-carousel/selection'
-import { loadAnimeArtwork } from '@anime/services/anime-carousel/artwork'
+} from '@anime/services/anime-carousel'
 import type {
   AnimeDB,
   AnimeFeature,

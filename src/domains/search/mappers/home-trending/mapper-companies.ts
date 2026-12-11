@@ -1,7 +1,7 @@
 /**
  * Maps the company picks (studio, magazine) to dossier entries.
  *
- * @module domains/search/services/home-trending/mapper-companies
+ * @module domains/search/mappers/home-trending/mapper-companies
  */
 import type {
   TrendingMagazineRow,
@@ -10,7 +10,7 @@ import type {
 import {
   buildAnimePosterUrl,
   buildMangaCoverUrl,
-} from '@search/mappers/search-preview/helpers'
+} from '@search/mappers/search-preview'
 import { toProducerLogoUrl } from '@search/mappers/studio-card'
 import {
   HOME_TRENDING_IN_TOP_LABEL,
