@@ -5,11 +5,20 @@
  * @remarks
  * Owns which source of the chosen language option plays, which ones failed, and
  * the playback position to resume from after a fallback (a source can die
- * mid-episode; the next one picks up where the viewer was).
+ * mid-episode; the next one picks up where the viewer was). The playing source
+ * is pinned as the selection, so a list that gains higher-priority entries
+ * while hydrating (pending playback) never interrupts it.
  *
  * @see {@link module:anime/components/videojs-episode-player/source-fallback}
  */
-import { useCallback, useMemo, useReducer, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from 'react'
 import type { EpisodePlaybackSource } from '../episode-player/types'
 import { createFailureReporter } from './failure-reporter'
 import {
@@ -48,6 +57,13 @@ export const useSourceFallback = (
   const activeId = resolveActiveSourceId(state, ids)
   const source = available.find(({ id }) => id === activeId)
   const reportToServer = useRef(createFailureReporter())
+
+  useEffect(() => {
+    if (activeId === null || state.selectedId !== null || state.isExhausted) {
+      return
+    }
+    dispatch({ type: 'select', id: activeId })
+  }, [activeId, state.selectedId, state.isExhausted])
 
   const reportFailure = useCallback(
     (currentTime: number) => {

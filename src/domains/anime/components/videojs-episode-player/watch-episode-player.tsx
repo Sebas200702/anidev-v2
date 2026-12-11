@@ -25,6 +25,7 @@ import { SourceErrorWatcher } from './source-error-watcher'
 import { SubtitleTrackSync } from './subtitle-track-sync'
 import { toPlayerSubtitles } from './subtitle-languages'
 import { useLanguageSelection } from './use-language-selection'
+import { usePlaybackHydration } from './use-playback-hydration'
 import { WatchEpisodeHeader } from './watch-episode-header'
 import { WatchProgressSync } from './watch-progress-sync'
 
@@ -36,9 +37,11 @@ export const WatchEpisodePlayer = ({
   episodeId,
   episodeNumber,
   episodeTitle,
-  sources,
-  subtitles,
-  languages,
+  sources: initialSources,
+  subtitles: initialSubtitles,
+  languages: initialLanguages,
+  pending = false,
+  playbackUrl,
   preferredLanguage,
   initialTime,
   animeTitle,
@@ -47,6 +50,16 @@ export const WatchEpisodePlayer = ({
   previousEpisodeHref,
   nextEpisodeHref,
 }: WatchEpisodePlayerProps) => {
+  const initial = {
+    sources: initialSources,
+    subtitles: initialSubtitles,
+    languages: initialLanguages,
+  }
+  const { sources, subtitles, languages, isHydrating } = usePlaybackHydration({
+    initial,
+    pending,
+    playbackUrl,
+  })
   const everySource = useMemo(() => [...sources.sub, ...sources.dub], [sources])
   const { selected, candidates, fallback, select } = useLanguageSelection({
     languages,
@@ -114,9 +127,10 @@ export const WatchEpisodePlayer = ({
           onRetry={fallback.reset}
         />
       ) : (
-        <div role="status" className={emptyStage}>
-          Todavía no hay una fuente de reproducción disponible para este
-          episodio.
+        <div role="status" aria-live="polite" className={emptyStage}>
+          {isHydrating
+            ? 'Cargando más fuentes…'
+            : 'Todavía no hay una fuente de reproducción disponible para este episodio.'}
         </div>
       )}
 
