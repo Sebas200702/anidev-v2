@@ -5,6 +5,7 @@
  */
 import { z } from 'zod'
 import { musicCardSchema } from '@music/schemas/music-card-schema'
+import { playlistApiSchema } from '@user/schemas/playlist-schema'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 import {
   SEARCH_ALL_DEFAULT_LIMIT,
@@ -73,13 +74,24 @@ export const catalogSearchAllGroupSchema = z.discriminatedUnion('type', [
 /** The groups of every catalog, in catalog order. */
 export const catalogSearchAllResultSchema = z.array(catalogSearchAllGroupSchema)
 
+/** The published-playlists section (`type: 'playlists'`). */
+export const playlistsSearchGroupSchema = groupOf(
+  'playlists',
+  playlistApiSchema
+)
+
+/** The catalog groups plus the trailing playlists section. */
+export const catalogSearchAllWithPlaylistsResultSchema = z.array(
+  z.union([catalogSearchAllGroupSchema, playlistsSearchGroupSchema])
+)
+
 /**
- * **Response schema** — the catalog groups.
+ * **Response schema** — the catalog groups plus the playlists section.
  *
- * @see {@link catalogSearchAllGroupSchema}
+ * @see {@link catalogSearchAllWithPlaylistsResultSchema}
  */
 export const catalogSearchAllResponseSchema = createApiResponseSchema(
-  catalogSearchAllResultSchema
+  catalogSearchAllWithPlaylistsResultSchema
 )
 
 /** Validated all-catalogs search parameters. */
@@ -87,3 +99,9 @@ export type CatalogSearchAllQuery = z.infer<typeof catalogSearchAllQuerySchema>
 
 /** One catalog group of the all-catalogs search. */
 export type CatalogSearchAllGroup = z.infer<typeof catalogSearchAllGroupSchema>
+
+/** The published-playlists section of the all-catalogs search. */
+export type PlaylistsSearchGroup = z.infer<typeof playlistsSearchGroupSchema>
+
+/** A catalog group or the playlists section. */
+export type CatalogSearchAllEntry = CatalogSearchAllGroup | PlaylistsSearchGroup

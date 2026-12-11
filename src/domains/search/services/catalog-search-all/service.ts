@@ -14,6 +14,7 @@ import {
   SEARCH_ALL_CONCURRENCY,
 } from '@search/constants'
 import {
+  type CatalogSearchAllEntry,
   type CatalogSearchAllGroup,
   type CatalogSearchAllQuery,
   catalogSearchAllResultSchema,
@@ -21,6 +22,7 @@ import {
 import { catalogSearchService } from '@search/services/catalog-search'
 import { logger } from '@utils/logger-util'
 import { settleWithConcurrency } from './helpers'
+import { searchPlaylistsGroup } from './playlists'
 
 type CatalogType = (typeof CATALOG_SEARCH_API_TYPES)[number]
 type Searched = { group: CatalogSearchAllGroup; isStale: boolean }
@@ -123,5 +125,23 @@ export const catalogSearchAllService = {
       },
     })
     return { value, isStale: isStale || isAnyStale }
+  },
+  /**
+   * {@link catalogSearchAllService.search} plus a trailing `playlists`
+   * section of published playlists (`GET /api/search/all`).
+   *
+   * @remarks
+   * Additive: the catalog groups are exactly what `search` returns. The
+   * playlists section is read live (not cached, see {@link searchPlaylistsGroup})
+   * and its failure is flagged `error` without failing the answer.
+   */
+  async searchWithPlaylists(
+    query: CatalogSearchAllQuery
+  ): Promise<StaleResult<CatalogSearchAllEntry[]>> {
+    const [{ value, isStale }, playlists] = await Promise.all([
+      this.search(query),
+      searchPlaylistsGroup(query.q, query.limit),
+    ])
+    return { value: [...value, playlists], isStale }
   },
 }

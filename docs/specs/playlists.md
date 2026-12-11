@@ -37,7 +37,7 @@ routes live under `/api/playlists*` (see "Public endpoints").
 - Likes (repository): `like`/`unlike` insert/delete the row and adjust
   `like_count` in the same transaction under a row lock; both idempotent;
   `like` only for published or unlisted playlists (otherwise `unavailable`);
-  `unlike` works at any visibility (a user can always remove their own like).
+  `unlike` works at any visibility (a user can always remove their own like), except that on a private playlist a caller who is neither the owner nor a previous liker gets `unavailable` (404), so existence and counts never leak. `removeTrack` runs under the playlist row lock in one transaction (no position compaction).
 - System playlists: `owner_kind = 'system'` <=> `user_id IS NULL` <=
   `generator_key IS NOT NULL` (DB CHECKs); always `published`. They are created
   and refreshed only by `upsertSystemPlaylist({generatorKey, name,
@@ -85,7 +85,7 @@ id and `private` ones only by their owner. A playlist payload is the one above.
 | `GET /api/playlists?q=&page=`    | `q` optional name fragment (max 100), `page` 1-1000 (default 1); 20 per page, most liked then most recent | 200 playlists + `meta {count, page, pageSize}`, `Cache-Control: public, max-age=30`        | 400                                          |
 | `GET /api/playlists/:id`         | published/unlisted: anyone; private: owner only (session optional)                                        | 200 playlist + ordered `tracks`; `public, max-age=30`, or `private, no-store` when private | 400, 404 (private of someone else / missing) |
 | `PUT /api/playlists/:id/like`    | session required; idempotent; published or unlisted only                                                  | 200 `{playlistId, liked: true, likeCount}`, `private, no-store`                            | 400, 401, 404 (private / missing)            |
-| `DELETE /api/playlists/:id/like` | session required; idempotent; allowed at any visibility                                                   | 200 `{playlistId, liked: false, likeCount}`                                                | 400, 401, 404 (missing)                      |
+| `DELETE /api/playlists/:id/like` | session required; idempotent; allowed at any visibility; private: owner or previous liker only            | 200 `{playlistId, liked: false, likeCount}`                                                | 400, 401, 404 (missing / private stranger)   |
 
 Error responses of the owner `DELETE` routes (204 wrapper) are `private,
 no-store` too, including the unauthenticated 401. The duplicate body is
@@ -93,6 +93,13 @@ optional: empty, `{}` and JSON `null` all mean "default name"; anything else
 that is not `{name}` (arrays, strings, blank or null name, unknown keys,
 malformed JSON) is a 400.
 
-Not done here: the global catalog search (`/api/search/all`) has a fixed list
-of eight catalogs with no registry, so playlists are searched through
-`/api/playlists` only.
+Global search: `GET /api/search/all` appends a trailing section
+`{ type: 'playlists', list: Playlist[], total, error }` after the eight
+catalog groups. It reads published playlists only (never unlisted/private),
+fetches the 30 most liked matching the name fragment, re-ranks them by name
+match (exact, prefix, word, contains; ties keep likes order) and cuts to
+`limit`. `total` is the matches within that 30-row window. Not cached, so an
+unpublished playlist disappears at once; a failure yields
+`{ list: [], total: 0, error: true }` without failing the response. The
+catalog groups are unchanged, and the SSR search page does not receive the
+section (the service's `search` still returns catalogs only).

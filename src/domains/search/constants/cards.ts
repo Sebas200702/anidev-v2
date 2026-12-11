@@ -94,3 +94,10 @@ export const SEARCH_PREVIEW_NOT_FOUND_CODES: Readonly<
   studios: ErrorCodes.PRODUCER_NOT_FOUND,
   magazines: ErrorCodes.PRODUCER_NOT_FOUND,
 }
+
+/**
+ * Published playlists fetched before the name-relevance re-rank of the
+ * playlists section of `GET /api/search/all` (the section's `total` is capped
+ * at this window).
+ */
+export const SEARCH_ALL_PLAYLISTS_WINDOW = 30
