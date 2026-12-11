@@ -53,15 +53,22 @@ const findMostFollowedTracks = async (limit: number): Promise<number[]> => {
  * @remarks Ranked by plays over the last {@link POPULAR_PLAYS_WINDOW_DAYS}
  * days. When fewer than {@link POPULAR_MIN_PLAYED_TRACKS} playable tracks
  * were played in that window (or `limit`, if smaller) the signal is too thin,
- * so it falls back to the MAL `members` ranking.
+ * so it falls back to the MAL `members` ranking. A play ranking shorter than
+ * `limit` (but past the threshold) is topped up from that same ranking,
+ * play-ranked tracks first, so the list never shrinks.
  */
 export const findPopularTracks = async (limit: number): Promise<number[]> => {
   try {
     const played = await findMostPlayedTracks(limit)
-    if (played.length >= Math.min(POPULAR_MIN_PLAYED_TRACKS, limit)) {
-      return played
+    if (played.length < Math.min(POPULAR_MIN_PLAYED_TRACKS, limit)) {
+      return await findMostFollowedTracks(limit)
     }
-    return await findMostFollowedTracks(limit)
+    if (played.length >= limit) return played
+    // Over-fetch by the played count so skipping them still fills the limit.
+    const alreadyIncluded = new Set(played)
+    const followed = await findMostFollowedTracks(limit + played.length)
+    const topUp = followed.filter((id) => !alreadyIncluded.has(id))
+    return [...played, ...topUp].slice(0, limit)
   } catch (error) {
     throw dbError('[FIND_POPULAR_TRACKS]', { limit }, error)
   }

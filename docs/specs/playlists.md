@@ -62,6 +62,9 @@ routes live under `/api/playlists*` (see "Public endpoints").
   ties by lower `music.id`. If fewer than 20 distinct tracks were played in that window
   (`POPULAR_MIN_PLAYED_TRACKS`, or the requested limit when smaller) the signal is too
   thin and it falls back to the MAL `members` ranking of the anime the track belongs to.
+  If the play ranking has fewer tracks than the limit (but passes the threshold), the
+  remainder is topped up from that members ranking, skipping tracks already included,
+  play-ranked tracks first.
   The generator is unchanged.
 - Duplicate: allowed when the source is published or unlisted (user or system) or owned by
   the caller; otherwise 404. Creates a private playlist owned by the caller

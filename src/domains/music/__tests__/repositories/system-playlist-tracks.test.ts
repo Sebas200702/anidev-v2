@@ -60,9 +60,31 @@ describe('system-playlist-tracks repository', () => {
     select.mockReset()
     select.mockImplementation(awaitedQueue(results))
     await expect(
-      systemPlaylistTracksRepository.findPopularTracks(50)
+      systemPlaylistTracksRepository.findPopularTracks(
+        POPULAR_MIN_PLAYED_TRACKS
+      )
     ).resolves.toEqual(rowsOf(POPULAR_MIN_PLAYED_TRACKS).map((r) => r.id))
     expect(results).toHaveLength(1) // the members ranking was never awaited
+  })
+
+  it('tops up a short play ranking from members, skipping played tracks', async () => {
+    const played = rowsOf(POPULAR_MIN_PLAYED_TRACKS)
+    const results = [
+      played,
+      [3, 100, 5, 101, 102, 103, 104, 105, 106].map((id) => ({ id })),
+    ]
+    select.mockReset()
+    select.mockImplementation(awaitedQueue(results))
+    const popular = await systemPlaylistTracksRepository.findPopularTracks(25)
+    expect(popular).toEqual([
+      ...played.map((row) => row.id),
+      100,
+      101,
+      102,
+      103,
+      104,
+    ])
+    expect(results).toHaveLength(0)
   })
 
   it('falls back to the MAL members ranking when plays are too few', async () => {

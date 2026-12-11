@@ -37,5 +37,7 @@ Abuse guards:
 ## Consumers
 
 - Popular: plays per track over the last 30 days, fallback to MAL `members` under 20
-  distinct played tracks.
+  distinct played tracks; a play ranking shorter than the requested limit is topped up
+  from the `members` ranking (played tracks first, no duplicates). `music_play (played_at)`
+  is indexed for the 30-day aggregate.
 - For you: the user's recent plays seed their taste and the last 14 days are excluded.
