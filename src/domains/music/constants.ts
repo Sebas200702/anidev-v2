@@ -100,3 +100,12 @@ export const MUSIC_BLOCKED_SOURCE_HOSTS = [
 
 /** Provider label of sources read from `music_resolution`. */
 export const MUSIC_STORED_SOURCE_PROVIDER = 'stored'
+
+/** Scraper endpoint that resolves the raw lyrics of one music track. */
+export const MUSIC_LYRICS_PATH = '/v1/resolve-lyrics'
+
+/** Key prefix of the short-lived marker left when a lyrics resolve fails. */
+export const MUSIC_LYRICS_FAILURE_KEY_PREFIX = 'music-lyrics-fail'
+
+/** Accepted `cut` query values: `version:<int>` or `episode:<int>:<int>:<int>`. */
+export const MUSIC_LYRIC_CUT_KEY_PATTERN = /^(version:\d+|episode:\d+:\d+:\d+)$/
