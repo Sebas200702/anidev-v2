@@ -28,12 +28,27 @@ const source = (id: number) => ({
   url: `/s/${id}`,
 })
 const empty = { sources: { sub: [], dub: [] }, subtitles: [], languages: [] }
-const body = (ids: number[], pending: boolean) => ({
+const subtitle = (id: number, url = `/t/${id}`) => ({
+  id,
+  language: 'es',
+  label: 'ES',
+  url,
+})
+const body = (
+  ids: number[],
+  pending: boolean,
+  options: { sign?: string; subtitleIds?: number[] } = {}
+) => ({
   data: {
     playback: {
-      sub: ids.map(source),
+      sub: ids.map((id) => ({
+        ...source(id),
+        url: `/s/${id}${options.sign ?? ''}`,
+      })),
       dub: [],
-      subtitles: [],
+      subtitles: (options.subtitleIds ?? []).map((id) =>
+        subtitle(id, `/t/${id}${options.sign ?? ''}`)
+      ),
       languages: [{ kind: 'sub', language: 'es', label: 'Sub', sources: ids }],
     },
     pending,
@@ -155,5 +170,56 @@ describe('usePlaybackHydration', () => {
     await advance(60_000)
     expect(fetchMock).not.toHaveBeenCalled()
     root = createRoot(document.createElement('div'))
+  })
+
+  it('keeps the held source object when a poll only re-signs its url', async () => {
+    fetchMock
+      .mockResolvedValueOnce(ok(body([1], true)))
+      .mockResolvedValueOnce(ok(body([1], true, { sign: '?sig=2' })))
+    await mount({ pending: true, url: '/p' })
+    await advance(1000)
+    const held = latest.sources.sub[0]
+    expect(held.url).toBe('/s/1')
+    await advance(2000)
+    expect(latest.sources.sub[0]).toBe(held)
+    expect(latest.sources.sub[0].url).toBe('/s/1')
+  })
+
+  it('appends new ids in server order and keeps held ones', async () => {
+    fetchMock
+      .mockResolvedValueOnce(ok(body([1], true)))
+      .mockResolvedValueOnce(ok(body([2, 1], true, { sign: '?sig=2' })))
+    await mount({ pending: true, url: '/p' })
+    await advance(1000)
+    const held = latest.sources.sub[0]
+    await advance(2000)
+    expect(latest.sources.sub.map(({ id }) => id)).toEqual([2, 1])
+    expect(latest.sources.sub[1]).toBe(held)
+    expect(latest.sources.sub[0].url).toBe('/s/2?sig=2')
+  })
+
+  it('keeps held subtitles by id and adds new ones', async () => {
+    fetchMock
+      .mockResolvedValueOnce(ok(body([1], true, { subtitleIds: [7] })))
+      .mockResolvedValueOnce(
+        ok(body([1], true, { sign: '?sig=2', subtitleIds: [7, 8] }))
+      )
+    await mount({ pending: true, url: '/p' })
+    await advance(1000)
+    const held = latest.subtitles[0]
+    await advance(2000)
+    expect(latest.subtitles.map(({ id }) => id)).toEqual([7, 8])
+    expect(latest.subtitles[0]).toBe(held)
+    expect(latest.subtitles[0].url).toBe('/t/7')
+    expect(latest.subtitles[1].url).toBe('/t/8?sig=2')
+  })
+
+  it('does not re-render when a poll brings nothing new', async () => {
+    fetchMock.mockResolvedValue(ok(body([1], true)))
+    await mount({ pending: true, url: '/p' })
+    await advance(1000)
+    const before = latest.sources
+    await advance(2000)
+    expect(latest.sources).toBe(before)
   })
 })
