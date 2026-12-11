@@ -108,3 +108,14 @@ export const READABLE_LOGO = {
   /** Cache key tag, so logos cached before the pick are recomputed. */
   cacheTag: 'readable1',
 } as const
+
+/**
+ * Public folders holding the placeholder assets, in lookup order.
+ *
+ * @remarks `public/` serves development; `dist/client/` is the standalone
+ * build output served in production.
+ */
+export const PLACEHOLDER_ROOTS = ['public', 'dist/client'] as const
+
+/** Public path of the generic placeholder (its configured URL may be absolute). */
+export const GENERIC_PLACEHOLDER_PATH = '/placeholder.webp'

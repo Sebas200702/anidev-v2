@@ -12,16 +12,9 @@
  *
  * @see {@link getAnimeSeason}
  */
-import {
-  IconCalendar,
-  IconFlower,
-  IconLanguage,
-  IconLeaf,
-  IconSnowflake,
-  IconSun,
-  IconTag,
-} from '@tabler/icons-react'
+import { IconCalendar, IconLanguage, IconTag } from '@tabler/icons-react'
 import { version } from '../../../../package.json'
+import { HEADER_LANGUAGES, SEASON_ICONS } from './constants'
 import { getAnimeSeason } from './season'
 
 const now = new Date()
@@ -30,14 +23,8 @@ const issueDate = new Intl.DateTimeFormat('en', {
   year: 'numeric',
 }).format(now)
 const season = getAnimeSeason(now)
-const SeasonIcon = {
-  Winter: IconSnowflake,
-  Spring: IconFlower,
-  Summer: IconSun,
-  Fall: IconLeaf,
-}[season.name]
+const SeasonIcon = SEASON_ICONS[season.name]
 const weeks = Array.from({ length: season.totalWeeks }, (_, index) => index + 1)
-const langs = ['ES', 'EN', '日本語']
 const ICON = 'text-on-surface-subtle size-3.5'
 ---
 
@@ -103,7 +90,7 @@ const ICON = 'text-on-surface-subtle size-3.5'
       <span class="sr-only">Language</span>
       <ul class="flex items-center gap-0.5">
         {
-          langs.map((lang, index) => (
+          HEADER_LANGUAGES.map((lang, index) => (
             <li
               class:list={[
                 'rounded-editorial px-1 py-px tracking-[0.12em]',

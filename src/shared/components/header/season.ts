@@ -3,7 +3,7 @@
  *
  * @module shared/components/header/season
  */
-import { ANIME_SEASONS, COUR_WEEKS } from './constants'
+import { ANIME_SEASONS, COUR_WEEKS, MS_PER_WEEK } from './constants'
 
 export type AnimeSeasonName = (typeof ANIME_SEASONS)[number]
 
@@ -14,8 +14,6 @@ export interface AnimeSeason {
   week: number
   totalWeeks: number
 }
-
-const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000
 
 /**
  * Resolves the broadcast season and the current week of its cour.

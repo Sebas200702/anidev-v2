@@ -11,17 +11,7 @@ import { mediaServiceConfig } from '@media/config'
 import { normalizeImageUrl } from '@media/utils/image/normalize-image-url-util'
 import { fetchMediaAsset } from '@media/services/media-fetch'
 import { isMediaPlaceholderUrl } from '@utils/media-placeholder'
-
-/**
- * Public folders holding the placeholder assets, in lookup order.
- *
- * @remarks `public/` serves development; `dist/client/` is the standalone
- * build output served in production.
- */
-const PLACEHOLDER_ROOTS = ['public', 'dist/client']
-
-/** Public path of the generic placeholder (its configured URL may be absolute). */
-const GENERIC_PLACEHOLDER_PATH = '/placeholder.webp'
+import { GENERIC_PLACEHOLDER_PATH, PLACEHOLDER_ROOTS } from '@media/constants'
 
 /**
  * Reads a placeholder image from local disk instead of self-fetching it.

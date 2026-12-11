@@ -6,6 +6,7 @@
 import {
   MEDIA_PLACEHOLDER_BY_ENTITY,
   MEDIA_PLACEHOLDER_DIR,
+  MEDIA_PLACEHOLDER_PATH,
   MEDIA_PLACEHOLDER_SMALL_SLOT,
   MEDIA_PLACEHOLDER_SMALL_WIDTH,
   MEDIA_PLACEHOLDER_TIER_SUFFIX,
@@ -99,9 +100,6 @@ export const getMediaPlaceholderUrl = (
   return kind && toMediaPlaceholderTierUrl(kind, tier)
 }
 
-/** `/placeholders/{name}.svg`: no other folder, no `..`. */
-const PLACEHOLDER_PATH = /^\/placeholders\/[a-z-]+\.svg$/
-
 /**
  * Tells whether a URL is one of the local placeholder files.
  *
@@ -109,4 +107,4 @@ const PLACEHOLDER_PATH = /^\/placeholders\/[a-z-]+\.svg$/
  * @param url - Any URL or path
  */
 export const isMediaPlaceholderUrl = (url: string): boolean =>
-  PLACEHOLDER_PATH.test(url)
+  MEDIA_PLACEHOLDER_PATH.test(url)

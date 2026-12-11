@@ -74,3 +74,6 @@ export const MEDIA_PLACEHOLDER_BY_ENTITY: Readonly<
   episode: { fallback: 'episode-thumbnail' },
   music: { fallback: 'music-cover' },
 }
+
+/** `/placeholders/{name}.svg`: no other folder, no `..`. */
+export const MEDIA_PLACEHOLDER_PATH = /^\/placeholders\/[a-z-]+\.svg$/
