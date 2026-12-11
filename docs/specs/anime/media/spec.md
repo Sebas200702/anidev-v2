@@ -39,7 +39,7 @@ the asset host) and `url`; the response meta SHALL include `page`, `limit`,
 
 Each `anime_media` row SHALL carry an optional `language` (ISO 639-2 code from
 the upstream source, e.g. `eng`, `jpn`; `null` when unknown; column added by
-migration `0021`). Every anime media read (this API, the `/media` proxy
+migration `0024`). Every anime media read (this API, the `/media` proxy
 resolution and the carousel/home artwork loaders) SHALL order assets by
 `priority`, then by language preference — `eng` first, then `jpn`, then any
 other or unknown language — then by `id`. The language is not exposed in the API

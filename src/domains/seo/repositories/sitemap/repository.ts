@@ -10,16 +10,13 @@ import { db } from '@db/client'
 import { anime } from '@db/schemas/anime'
 import { animeGenre } from '@db/schemas/anime-taxonomy-relations'
 import { genre } from '@db/schemas/anime-taxonomy'
-import { ADULT_RATINGS } from '@anime/constants'
+import { safeAnimeFloor } from '@anime/repositories/parental-floor'
 import { ADULT_MANGA_GENRES } from '@manga/constants'
 import { dbError } from '@shared/errors/db-errors'
-import { and, asc, count, eq, isNull, notInArray, or } from 'drizzle-orm'
+import { and, asc, count, eq, notInArray } from 'drizzle-orm'
 import type { SitemapAnimeRow } from './types'
 
-const safeAnime = or(
-  isNull(anime.rating),
-  notInArray(anime.rating, [...ADULT_RATINGS])
-)
+const safeAnime = safeAnimeFloor(anime.malId, anime.rating)
 
 /** Repository of the rows behind each sitemap segment. */
 export const sitemapRepository = {

@@ -19,6 +19,9 @@
  *    SEALED token (opaque string); for rewritten sub-requests the target comes
  *    from the path blob, sealed by this same proxy. A client-provided URL is
  *    never fetched — SSRF collapses to the DB row plus the per-host allow-list.
+ *    Manifest requests first wait for an in-flight refresh of the episode and
+ *    refresh it once more if the upstream refuses the stored link
+ *    (`./source-row.ts`); the row id survives, so the signature stays valid.
  * 5. **Unseal + allow-list** — the sealed payload unseals to the absolute
  *    upstream URL and its host must be in the per-host map before any network
  *    call.
@@ -49,7 +52,10 @@ import {
   rewritePlaylist,
 } from '../../playlist'
 import { resolveProviderStrategy, resolveSealedUrl } from '../../providers'
-import { episodeSourceRepository } from '../../repositories/episode-source'
+import {
+  type EpisodeSourceRow,
+  episodeSourceRepository,
+} from '../../repositories/episode-source'
 import {
   mintStreamUrl,
   mintSubtitleUrl,
@@ -67,7 +73,10 @@ import type {
   StreamPathParts,
   StreamProxyKind,
 } from '../../types/streaming-types'
+import { getFailureCounts } from '../../cache/source-health'
 import { fetchUpstreamStream } from '../upstream-fetch'
+import { rankSourcesByHealth } from '../source-health'
+import { loadManifestSourceRow, serveWithSourceRefresh } from './source-row'
 
 const MANIFEST_SEGMENTS = 3
 const SUB_REQUEST_SEGMENTS = 5
@@ -226,16 +235,17 @@ const isPlayableSource = (row: { provider: string; src?: string }): boolean => {
   }
 }
 
-const collectPlayableSources = (
+const collectPlayableSources = async (
+  episodeId: number,
   sourceRows: Awaited<
     ReturnType<typeof episodeSourceRepository.getEpisodeSourcesByEpisodeId>
   >,
   hasExternalSubtitles: boolean
-): {
+): Promise<{
   sub: EpisodePlaybackSource[]
   dub: EpisodePlaybackSource[]
   primarySourceId: number | undefined
-} => {
+}> => {
   const sub: EpisodePlaybackSource[] = []
   const dub: EpisodePlaybackSource[] = []
   let primarySourceId: number | undefined
@@ -246,7 +256,8 @@ const collectPlayableSources = (
     const languageMeta = resolveSourceLanguageMetadata(
       row.provider,
       row.audio,
-      hasExternalSubtitles
+      hasExternalSubtitles,
+      row
     )
     const source: EpisodePlaybackSource = {
       id: row.id,
@@ -266,7 +277,16 @@ const collectPlayableSources = (
     }
   }
 
-  return { sub, dub, primarySourceId }
+  // Fail-open: counts are empty when the failure store is down.
+  const failureCounts = await getFailureCounts(
+    episodeId,
+    [...sub, ...dub].map(({ id }) => id)
+  )
+  return {
+    sub: rankSourcesByHealth(sub, failureCounts),
+    dub: rankSourcesByHealth(dub, failureCounts),
+    primarySourceId,
+  }
 }
 
 const mintEpisodeSubtitles = (
@@ -280,7 +300,9 @@ const mintEpisodeSubtitles = (
   const subtitles: EpisodePlaybackSubtitle[] = []
 
   for (const row of subtitleRows) {
-    const { code, label } = normalizeSubtitleLanguage(row.language)
+    const normalized = normalizeSubtitleLanguage(row.language)
+    if (!normalized) continue
+    const { code, label } = normalized
     if (seen.has(code)) continue
     seen.add(code)
     subtitles.push({
@@ -316,30 +338,34 @@ export const streamingService = {
     const parts = parseStreamPath(path)
     verifyStreamSignature(parts.sourceId, parts.expiry, parts.hmac)
 
-    const row = await episodeSourceRepository.getEpisodeSourceById(
-      Number(parts.sourceId)
-    )
+    const sourceId = Number(parts.sourceId)
+    const row = parts.blob
+      ? await episodeSourceRepository.getEpisodeSourceById(sourceId)
+      : await loadManifestSourceRow(sourceId)
     if (!row) throw streamSourceNotFound({ sourceId: parts.sourceId })
 
-    const strategy = resolveProviderStrategy(row.provider, row.src)
-    const upstreamUrl = parts.blob
-      ? resolveSealedUrl(parts.blob)
-      : strategy.resolveSourceUrl(row.src)
-    const headers = mergeRowHeaders(
-      assertUpstreamHostAllowed(new URL(upstreamUrl).hostname),
-      row.headers
-    )
-    const kind = parts.kind ?? classifyStreamKind(upstreamUrl)
+    const serve = async (source: EpisodeSourceRow): Promise<Response> => {
+      const strategy = resolveProviderStrategy(source.provider, source.src)
+      const upstreamUrl = parts.blob
+        ? resolveSealedUrl(parts.blob)
+        : strategy.resolveSourceUrl(source.src)
+      const headers = mergeRowHeaders(
+        assertUpstreamHostAllowed(new URL(upstreamUrl).hostname),
+        source.headers
+      )
+      const kind = parts.kind ?? classifyStreamKind(upstreamUrl)
 
-    const response = await fetchUpstreamStream({
-      url: upstreamUrl,
-      kind,
-      headers,
-      range: request.headers.get('range') ?? undefined,
-      ...(strategy.usesKeeplyProxy ? {} : { direct: true }),
-    })
+      const response = await fetchUpstreamStream({
+        url: upstreamUrl,
+        kind,
+        headers,
+        range: request.headers.get('range') ?? undefined,
+        ...(strategy.usesKeeplyProxy ? {} : { direct: true }),
+      })
+      return shapeResponse(response, kind, upstreamUrl, parts)
+    }
 
-    return shapeResponse(response, kind, upstreamUrl, parts)
+    return parts.blob ? serve(row) : serveWithSourceRefresh(row, serve)
   },
 
   /**
@@ -354,8 +380,8 @@ export const streamingService = {
    * endpoint.
    *
    * @param episodeId - Surrogate `episode.id`
-   * @returns Signed playback sources grouped by `sub`/`dub` (ordered by
-   * `priority ASC, id ASC`) and signed VTT subtitle tracks
+   * @returns Signed playback sources grouped by `sub`/`dub` (failing sources
+   * last, then `priority ASC, id ASC`) and signed VTT subtitle tracks
    * @throws {InfraError} `DB_ERROR` when the database query fails
    */
   async getEpisodePlayback(episodeId: number): Promise<EpisodePlayback> {
@@ -368,7 +394,8 @@ export const streamingService = {
     ])
 
     try {
-      const { sub, dub, primarySourceId } = collectPlayableSources(
+      const { sub, dub, primarySourceId } = await collectPlayableSources(
+        episodeId,
         sourceRows,
         subtitleRows.length > 0
       )

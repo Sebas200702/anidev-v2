@@ -3,6 +3,130 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.35.0](https://github.com/Sebas200702/anidev-v2/compare/v0.34.0...v0.35.0) (2026-12-11)
+
+### Features
+
+- **api:** add owner playlist routes under /api/user/playlists ([24edd88](https://github.com/Sebas200702/anidev-v2/commit/24edd88584cf40191c61881230c988a5bc55a63b))
+- **api:** add public playlist read, likes and published listing ([bfd8083](https://github.com/Sebas200702/anidev-v2/commit/bfd8083880349a9ec362159f6b4ca64752446534))
+- **db:** add music_lyrics and music_lyric_cut tables ([c8dd44e](https://github.com/Sebas200702/anidev-v2/commit/c8dd44ece724b7590f7340a13592ad9a6ed3ceca))
+- **db:** add music_play table ([2e3981d](https://github.com/Sebas200702/anidev-v2/commit/2e3981d5bed3ddb79dfd4d8e7d384fc5b46e4441))
+- **db:** add playlist, playlist_track and playlist_like tables ([72832ba](https://github.com/Sebas200702/anidev-v2/commit/72832ba48d2d8a76bef35f2ce830d5ef9afdd07e))
+- **music:** add 30 s preview API and cache empty source results ([72cb4c0](https://github.com/Sebas200702/anidev-v2/commit/72cb4c0bf07a208a622b6342c1c60f3e9aeb916a))
+- **music:** add lyrics API with per-cut alignment queue ([f55add4](https://github.com/Sebas200702/anidev-v2/commit/f55add439f5bbde166dc7f25ee5e77a68b91ab6e))
+- **music:** add on-demand music sources API ([43ff036](https://github.com/Sebas200702/anidev-v2/commit/43ff03664158dba3dec1d3ccdb02d204c6c2ce33))
+- **music:** record plays, rank popular by plays and add for-you ([b2c56de](https://github.com/Sebas200702/anidev-v2/commit/b2c56de95e744b9a2b12e8c4ad370e4bd12124ef))
+- **playlists:** generate season, genre, artist and popular system playlists ([8e95302](https://github.com/Sebas200702/anidev-v2/commit/8e95302781dee2e2c729315c2ac2f42513da548c))
+- **playlists:** personalized for-you mixes with save ([6639127](https://github.com/Sebas200702/anidev-v2/commit/6639127b2c0505d734d41cdfb001d1c789b3022c))
+- **search:** include published playlists in /api/search/all ([ecdb9cd](https://github.com/Sebas200702/anidev-v2/commit/ecdb9cd2f65a944838de7b72651c85d42844912f))
+- **user:** add playlist repository and service ([2506ba2](https://github.com/Sebas200702/anidev-v2/commit/2506ba27564ae66d808c0a0b97e15435ce9ef630))
+
+### Bug Fixes
+
+- **music:** top up popular tracks from the MAL ranking ([57c194d](https://github.com/Sebas200702/anidev-v2/commit/57c194d7d33405036d9081347f2bab7c3cd71b40))
+- **playlists:** avoid nested template literal in published search ([451822a](https://github.com/Sebas200702/anidev-v2/commit/451822a3fc475082c7e9a70ba5e4168f0231bdd3))
+- **playlists:** avoid nested template literal in the playlist lock key ([fcd35ac](https://github.com/Sebas200702/anidev-v2/commit/fcd35ac290e6fef1cb5b4ebd56318e72d301439a))
+- **playlists:** hide private playlists from unlike and lock removeTrack ([0e309d9](https://github.com/Sebas200702/anidev-v2/commit/0e309d93e35e7d87412ce8d8332d02785b746594))
+- **playlists:** linear slug trim, parallel generators and test skips ([91692f8](https://github.com/Sebas200702/anidev-v2/commit/91692f8a208458991b5a1d231a4bad548798a112))
+- **playlists:** save for-you mixes atomically and skip stale tracks ([8971344](https://github.com/Sebas200702/anidev-v2/commit/897134410a595873e11caf9ec7b5e09d86935fe7))
+
+### Tests
+
+- **playlists:** pin for-you mix selection and save on a real DB ([2827c73](https://github.com/Sebas200702/anidev-v2/commit/2827c734cd65abf8265b7e44632472bbf2bbf8e1))
+- **playlists:** pin public auth matrix and cap/reorder concurrency ([ba3795d](https://github.com/Sebas200702/anidev-v2/commit/ba3795dfadf4a81810a621ca2b5ebfe9f190b9cb))
+- **playlists:** pin system playlist and popular/for-you SQL on a real DB ([3c855b7](https://github.com/Sebas200702/anidev-v2/commit/3c855b765961b00e4ae41f231d514098c5696653))
+
+### Documentation
+
+- **odd:** add music-player feature document ([5b13c94](https://github.com/Sebas200702/anidev-v2/commit/5b13c946a496067e08e9b8a7151d6589e585cab8))
+- **odd:** close music-player backend ([0943b87](https://github.com/Sebas200702/anidev-v2/commit/0943b878a36b4926949190474d7181d830da1fa5))
+- **odd:** note playlist migration renumbered to 0025 ([58c3969](https://github.com/Sebas200702/anidev-v2/commit/58c3969d2707bfaa0221e64d216d4b2ab6c3e79d))
+- **odd:** record backend status and frontend hand-off ([686a3f7](https://github.com/Sebas200702/anidev-v2/commit/686a3f74be3e603cf530cba8dc2693e94dd24714))
+- **odd:** record chain strategy and T2 source order ([116d96b](https://github.com/Sebas200702/anidev-v2/commit/116d96ba2b527fe529869a4af31bfb32a0806ffb))
+- **odd:** record migration verifier and T4 ([ec56a78](https://github.com/Sebas200702/anidev-v2/commit/ec56a7879984437ce63a2de5516a1f80ae281892))
+- **odd:** record T2 scraper result ([4ae6461](https://github.com/Sebas200702/anidev-v2/commit/4ae64617c60acb08a432309cd6028be187ed395a))
+- **odd:** record T2c, T5 and T4 design ([6848878](https://github.com/Sebas200702/anidev-v2/commit/6848878feec767fb1a79dd4abf805388b263a896))
+- **odd:** record T3 and lyrics migration plan ([1ccc207](https://github.com/Sebas200702/anidev-v2/commit/1ccc20705caf78d9f253d7f5bfd34f78df8a8697))
+- **odd:** record T6 review outcome and coverage probe ([734aa35](https://github.com/Sebas200702/anidev-v2/commit/734aa354ddefe649d461545a0b4fea165033f191))
+- **odd:** record T6 verification and review slicing ([dab6ca8](https://github.com/Sebas200702/anidev-v2/commit/dab6ca8957b839a135beec49d79b5c544b2b98f7))
+- **odd:** record T6e mixes and save request ([fcac014](https://github.com/Sebas200702/anidev-v2/commit/fcac0148e6b403f11d0912a8ff45316565e37518))
+
+## [0.34.0](https://github.com/Sebas200702/anidev-v2/compare/v0.33.0...v0.34.0) (2026-12-11)
+
+### Features
+
+- **media:** prefer English anime artwork by storing media language ([974b261](https://github.com/Sebas200702/anidev-v2/commit/974b261ad292951a781f17915c11c02d3862b158))
+
+### Documentation
+
+- **db:** rewrite the production restore runbook for the 2026-12-11 dump ([bcf1929](https://github.com/Sebas200702/anidev-v2/commit/bcf1929f775f5675aa3d0456a5d1eb9c813cce43))
+
+## [0.33.0](https://github.com/Sebas200702/anidev-v2/compare/v0.32.1...v0.33.0) (2026-12-11)
+
+### Features
+
+- **player:** fall back to the next source when playback fails ([d0509c9](https://github.com/Sebas200702/anidev-v2/commit/d0509c908299868e514ed88096319a9e2973c73e))
+- **player:** pick playback by language instead of by source ([6727090](https://github.com/Sebas200702/anidev-v2/commit/6727090cf86393a7eae9d7a4444476c4f0015282))
+- **player:** separate subtitle, hardsub and dub language options ([67ff981](https://github.com/Sebas200702/anidev-v2/commit/67ff98185d987b81c209c3fcc1be2c7b39c412aa))
+- **streaming:** refresh episode sources on every episode load ([5dc4bc7](https://github.com/Sebas200702/anidev-v2/commit/5dc4bc7e9ce875f96cae8876897e7c94f55ef2d5))
+- **streaming:** remember failing sources across users ([6fd8a5c](https://github.com/Sebas200702/anidev-v2/commit/6fd8a5cf23bac7b7761ba6feca090d19b1ddb70c))
+- **streaming:** serve refreshed links from the stream proxy ([4633f95](https://github.com/Sebas200702/anidev-v2/commit/4633f95f22db956219f6f80f7435e84c4a45d665))
+- **streaming:** store canonical source languages and normalize subtitles ([969c19e](https://github.com/Sebas200702/anidev-v2/commit/969c19e66d88ead35d37f56aecfd3841b6343a32))
+- **streaming:** tune upstream headers for Spanish source CDNs ([74ea135](https://github.com/Sebas200702/anidev-v2/commit/74ea13564f2fa7e7cee2bca99974513b58297ced))
+
+### Bug Fixes
+
+- **player:** open on subtitles in the browser language before dubs ([d1418fa](https://github.com/Sebas200702/anidev-v2/commit/d1418faca26989e3615e474f37d6ced408f8847f))
+- **player:** show one subtitle track and fall back on network failures ([f05a890](https://github.com/Sebas200702/anidev-v2/commit/f05a890b4f543a73d0deb2d9d10ee5945fb2a759))
+- **streaming:** classify query-carried m3u8 manifests as playlists ([333145a](https://github.com/Sebas200702/anidev-v2/commit/333145a1d98b5cec8b90150ab69c312ddffcab9e))
+- **streaming:** keep every recognised subtitle language ([cede40b](https://github.com/Sebas200702/anidev-v2/commit/cede40bf3e148b485b4cfaceca6e8c138a59a457))
+- **streaming:** resolve Miruro name-prefix subtitle codes by label ([0a99d6a](https://github.com/Sebas200702/anidev-v2/commit/0a99d6a088e4bfbc2c8692aef6623778942c1c97))
+- **streaming:** stop failure reports from re-arming source demotion ([79489b1](https://github.com/Sebas200702/anidev-v2/commit/79489b1bf38f3268e420f1d4d4b08c7566e0c492))
+
+### Styles
+
+- **docs:** apply biome formatting to silent playback docs ([0b6a2be](https://github.com/Sebas200702/anidev-v2/commit/0b6a2be93b37076fc04ee77e4505513b97db9974))
+
+### Documentation
+
+- **odd:** plan silent playback and source audit ([4121618](https://github.com/Sebas200702/anidev-v2/commit/4121618b177df054380837740690488dde734aeb))
+- **odd:** record merge coordination and PR decision ([0a0ed4b](https://github.com/Sebas200702/anidev-v2/commit/0a0ed4b1334df82b00acd9dfed388fa7f2ecd501))
+- **odd:** record playback resilience verification ([d0d3bec](https://github.com/Sebas200702/anidev-v2/commit/d0d3bec18dfef178f2771a89aad99be894b1ed4e))
+- **odd:** record silent playback progress and verification ([e5f93c2](https://github.com/Sebas200702/anidev-v2/commit/e5f93c295bf32a2ef52272d2550ce7f91d802763))
+- **streaming:** add live playback sources audit ([31d2aab](https://github.com/Sebas200702/anidev-v2/commit/31d2aab2cb92f1dfe0a559d487e6c3c5f96c332e))
+
+## [0.32.1](https://github.com/Sebas200702/anidev-v2/compare/v0.32.0...v0.32.1) (2026-12-10)
+
+### Bug Fixes
+
+- **ui:** self-host fonts with the Astro Fonts API ([a05db28](https://github.com/Sebas200702/anidev-v2/commit/a05db28f1f6fb2407931542371d95f0895f983ad))
+
+## [0.32.0](https://github.com/Sebas200702/anidev-v2/compare/v0.31.0...v0.32.0) (2026-12-10)
+
+### Features
+
+- **db:** enforce canonical catalog vocabularies with check constraints ([88bfb68](https://github.com/Sebas200702/anidev-v2/commit/88bfb6892cf8855364d4ff9329661b1a919b1713))
+
+### Bug Fixes
+
+- **anime:** exclude hentai and unrated erotica genres from the safe floor ([386e512](https://github.com/Sebas200702/anidev-v2/commit/386e512e122fc088681dec4eed5f27516bd95a07))
+- **anime:** link genre chips by name and stop linking theme chips ([42207df](https://github.com/Sebas200702/anidev-v2/commit/42207df7d09d1c3a7f39aaaf891fd3b2866d4d39))
+- **db:** keep 09 from titling an episode after a generic anime title ([35c36e5](https://github.com/Sebas200702/anidev-v2/commit/35c36e5163a4220fbb2949ac62153c33da308edc)), closes [#1](https://github.com/Sebas200702/anidev-v2/issues/1)
+
+### Styles
+
+- apply biome formatting to reconcile docs ([616cb90](https://github.com/Sebas200702/anidev-v2/commit/616cb90234edaa3bea8b627d8140d3b4123b96b7))
+
+### Documentation
+
+- **db:** add production restore runbook for the corrected catalog ([598a23e](https://github.com/Sebas200702/anidev-v2/commit/598a23e7d8b189c5b5c408de61c18d72f804ed7b))
+- **db:** re-apply search migration after promote restore ([e1f3c96](https://github.com/Sebas200702/anidev-v2/commit/e1f3c9609f4f4c0c5e29802bc9704383ce915bd9))
+- **db:** reconcile drizzle ledger after promote restore ([05a53e7](https://github.com/Sebas200702/anidev-v2/commit/05a53e7f24d0bc1c7290a209eabb0d489a47889d))
+- **odd:** record anidev swap and Bangumi title fill ([d4d077b](https://github.com/Sebas200702/anidev-v2/commit/d4d077be3d920017ad3af603e7167bf2149b00e8))
+- **odd:** record local reconciliation run and gate evidence ([f397d7e](https://github.com/Sebas200702/anidev-v2/commit/f397d7e4f58c9cca5d15ce6d21920c43601dcfab))
+- **odd:** record per-slice review outcomes ([eb9b9ae](https://github.com/Sebas200702/anidev-v2/commit/eb9b9ae1c744d895b8b90f7431da7fac79c72b86))
+- **odd:** record T9 review outcome ([f36fa8f](https://github.com/Sebas200702/anidev-v2/commit/f36fa8fe36645be504b3ab97a04b2c66ec76e1f6))
+
 ## [0.31.0](https://github.com/Sebas200702/anidev-v2/compare/v0.30.0...v0.31.0) (2026-12-10)
 
 ### Features

@@ -32,8 +32,19 @@ describe('safeMusicFilter', () => {
 
     expect(sql).toContain('not exists')
     expect(sql).toContain('"anime_music"')
-    expect(sql).toContain('"rating" is null')
+    expect(sql.toLowerCase()).toContain('rating" is null')
     expect(params).toContain('Rx - Hentai')
+  })
+
+  it('treats a genre-flagged anime as adult too', () => {
+    const { sql, params } = db
+      .select()
+      .from(music)
+      .where(safeMusicFilter())
+      .toSQL()
+
+    expect(sql).toContain('anime_genre')
+    expect(params).toEqual(expect.arrayContaining(['Hentai', 'Erotica']))
   })
 })
 

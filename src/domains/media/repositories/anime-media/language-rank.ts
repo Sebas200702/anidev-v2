@@ -1,25 +1,32 @@
 /**
  * @module domains/media/repositories/anime-media/language-rank
- * @remarks SQL helper that ranks anime media rows by artwork language.
+ * @remarks Builds the SQL ordering that prefers English artwork.
  */
 import { animeMedia } from '@db/schemas/anime-media'
 import { MEDIA_LANGUAGE_PREFERENCE } from '@media/constants'
-import { sql, type SQL } from 'drizzle-orm'
+import { asc, sql } from 'drizzle-orm'
 
 /**
- * Builds a `CASE` expression ranking `anime_media.language` by
- * {@link MEDIA_LANGUAGE_PREFERENCE}: preferred languages get their list index,
- * anything else (including `NULL`) gets the list length.
+ * SQL rank of `anime_media.language`: index in
+ * {@link MEDIA_LANGUAGE_PREFERENCE}, otherwise (or NULL) its length.
  *
- * @returns SQL expression usable inside `orderBy(asc(...))`
- * @example
- * ```typescript
- * db.select().from(animeMedia).orderBy(asc(animeMedia.priority), asc(languageRank()))
- * ```
+ * @returns A `CASE ... END` expression, lower = preferred
  */
-export const languageRank = (): SQL => {
+export const buildLanguageRank = () => {
   const branches = MEDIA_LANGUAGE_PREFERENCE.map(
-    (code, index) => sql`when ${animeMedia.language} = ${code} then ${index}`
+    (code, rank) =>
+      sql`when ${animeMedia.language} = ${sql.raw(`'${code}'`)} then ${sql.raw(String(rank))}`
   )
-  return sql`(case ${sql.join(branches, sql` `)} else ${MEDIA_LANGUAGE_PREFERENCE.length} end)`
+  return sql`case ${sql.join(branches, sql` `)} else ${sql.raw(String(MEDIA_LANGUAGE_PREFERENCE.length))} end`
 }
+
+/**
+ * ORDER BY for anime media: `priority`, then language rank, then `id`.
+ *
+ * @returns Order-by expressions for `.orderBy(...)`
+ */
+export const animeMediaOrder = () => [
+  asc(animeMedia.priority),
+  asc(buildLanguageRank()),
+  asc(animeMedia.id),
+]

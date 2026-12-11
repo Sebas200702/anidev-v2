@@ -28,6 +28,9 @@ import type {
 /** `URI="…"` attribute on HLS tags (double quotes per the HLS spec). */
 const URI_ATTRIBUTE = /URI="([^"]+)"/g
 
+/** A `.m3u8` extension ending one query parameter (`?t.m3u8&v.m3u8`). */
+const QUERY_PLAYLIST = /\.m3u8(?:&|$)/
+
 /**
  * Classifies an absolute URL into the proxy kind used to serve it.
  *
@@ -36,15 +39,20 @@ const URI_ATTRIBUTE = /URI="([^"]+)"/g
  * extension — `.m3u8` is a playlist, `.vtt` and the `.jpeg`-disguised
  * subtitle/thumbnail tracks are VTT, everything else (opaque tokens, fMP4
  * init/segments, `.mp4`/`.webm` progressive files) streams through the
- * segment path with Range.
+ * segment path with Range. Some CDNs (`knob`) serve the manifest from an
+ * extensionless path and put the extension in the query
+ * (`/cdn/<hash>?t.m3u8&v.m3u8`); that counts as a playlist only when the
+ * path itself has no extension.
  */
 export const classifyStreamKind = (url: string): StreamProxyKind => {
   for (const [kind, suffix] of Object.entries(PROXY_SUFFIXES)) {
     if (url.endsWith(suffix)) return kind as StreamProxyKind
   }
-  const path = url.split(/[?#]/)[0]
+  const [path = '', query = ''] = url.split('#')[0].split('?')
   if (path.endsWith('.m3u8')) return 'pl'
   if (path.endsWith('.vtt') || path.endsWith('.jpeg')) return 'vtt'
+  const lastSegment = path.slice(path.lastIndexOf('/') + 1)
+  if (!lastSegment.includes('.') && QUERY_PLAYLIST.test(query)) return 'pl'
   return 'seg'
 }
 

@@ -78,12 +78,28 @@ export const animeEpisodeSubtitleSchema = z.object({
 })
 
 /**
+ * Validates one selectable language of an episode.
+ *
+ * @remarks `sources` are the ordered candidate `episode_source` ids that play
+ * this option; fallback never leaves it (nor its kind). `sub` is a separate
+ * subtitle track over non-hardsub sources, `hardsub` burned-in subtitles of
+ * that language (no track is ever loaded over them), `dub` an audio language.
+ */
+export const playbackLanguageOptionSchema = z.object({
+  kind: z.enum(['sub', 'hardsub', 'dub']),
+  language: z.string().min(1),
+  label: z.string().min(1),
+  sources: z.array(z.number().int().positive()),
+})
+
+/**
  * Validates the per-request signed playback payload attached to episode detail.
  */
 export const animeEpisodePlaybackSchema = z.object({
   sub: z.array(animeEpisodePlaybackSourceSchema),
   dub: z.array(animeEpisodePlaybackSourceSchema),
   subtitles: z.array(animeEpisodeSubtitleSchema),
+  languages: z.array(playbackLanguageOptionSchema),
 })
 
 /**

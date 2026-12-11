@@ -89,7 +89,7 @@ export interface SeedMusic {
 }
 
 export const SEED_MUSIC: SeedMusic[] = [
-  { id: 999_000_001, title: 'E2E Seed Song', type: 'opening' },
+  { id: 999_000_001, title: 'E2E Seed Song', type: 'OP' },
 ]
 
 /** A minimal episode row for the episode catalog API specs. */

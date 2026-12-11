@@ -32,6 +32,12 @@ vi.mock('../../repositories/episode-source', () => ({
   },
 }))
 
+const getFailureCounts = vi.fn()
+vi.mock('../../cache/source-health', () => ({
+  getFailureCounts,
+  markSourceFailed: vi.fn(),
+}))
+
 const fetchUpstreamStream = vi.fn()
 vi.mock('../../services/upstream-fetch', () => ({ fetchUpstreamStream }))
 
@@ -70,6 +76,8 @@ beforeEach(() => {
   getEpisodeSourcesByEpisodeId.mockReset()
   getEpisodeSubtitlesByEpisodeId.mockReset()
   fetchUpstreamStream.mockReset()
+  getFailureCounts.mockReset()
+  getFailureCounts.mockResolvedValue(new Map())
   getEpisodeSourcesByEpisodeId.mockResolvedValue([])
   getEpisodeSubtitlesByEpisodeId.mockResolvedValue([])
   getEpisodeSourceById.mockResolvedValue({
@@ -549,6 +557,47 @@ describe('streamingService.getEpisodePlayback', () => {
     ])
   })
 
+  it('uses row audio/hardsub languages and drops unknown subtitle codes', async () => {
+    getEpisodeSourcesByEpisodeId.mockResolvedValue([
+      {
+        id: 401,
+        provider: 'sun',
+        serverName: 'VidSrc',
+        format: 'hls',
+        quality: '1080p',
+        audio: 'dub',
+        priority: 1,
+        audioLanguage: 'es-419',
+        hardsubLanguage: null,
+      },
+      {
+        id: 402,
+        provider: 'sun',
+        serverName: 'VidSrc',
+        format: 'hls',
+        quality: '1080p',
+        audio: 'sub',
+        priority: 2,
+        audioLanguage: 'ja',
+        hardsubLanguage: 'es',
+      },
+    ])
+    getEpisodeSubtitlesByEpisodeId.mockResolvedValue([
+      { id: 20, language: 'Klingon', src: 'https://subs5.strem.io/k.srt' },
+      { id: 21, language: 'tu', src: 'https://subs5.strem.io/tr.srt' },
+    ])
+
+    const playback = await streamingService.getEpisodePlayback(10)
+
+    expect(playback.dub[0]).toMatchObject({ id: 401, audioLanguage: 'es-419' })
+    expect(playback.sub[0]).toMatchObject({
+      id: 402,
+      subtitleType: 'hardsub',
+      hardsubLanguage: 'es',
+    })
+    expect(playback.subtitles.map((t) => t.language)).toEqual(['tr'])
+  })
+
   it('returns empty playback without querying DB when STREAM_SIGNING_SECRET is unset', async () => {
     envMock.env.STREAM_SIGNING_SECRET = undefined
 
@@ -628,5 +677,54 @@ describe('streamingService.getEpisodePlayback', () => {
       playback.subtitles[0].url.replace('/api/stream/', '')
     )
     expect(parsedSub.sourceId).toBe('203')
+  })
+})
+
+describe('streamingService.getEpisodePlayback — source health ordering', () => {
+  const rows = [
+    { id: 201, provider: 'sun', format: 'hls', audio: 'sub', priority: 10 },
+    { id: 202, provider: 'bee', format: 'hls', audio: 'sub', priority: 20 },
+    { id: 203, provider: 'sun', format: 'hls', audio: 'dub', priority: 10 },
+    { id: 204, provider: 'bee', format: 'hls', audio: 'dub', priority: 20 },
+  ].map((row) => ({ ...row, serverName: null, quality: null }))
+
+  it('moves recently failed sources last inside each audio group, never dropping them', async () => {
+    getEpisodeSourcesByEpisodeId.mockResolvedValue(rows)
+    getFailureCounts.mockResolvedValue(
+      new Map([
+        [201, 3],
+        [204, 1],
+      ])
+    )
+
+    const playback = await streamingService.getEpisodePlayback(10)
+
+    expect(getFailureCounts).toHaveBeenCalledWith(10, [201, 202, 203, 204])
+    expect(playback.sub.map((s) => s.id)).toEqual([202, 201])
+    expect(playback.dub.map((s) => s.id)).toEqual([203, 204])
+  })
+
+  it('keeps the order unchanged when every source of a group failed', async () => {
+    getEpisodeSourcesByEpisodeId.mockResolvedValue(rows)
+    getFailureCounts.mockResolvedValue(
+      new Map([
+        [201, 1],
+        [202, 5],
+      ])
+    )
+
+    const playback = await streamingService.getEpisodePlayback(10)
+
+    expect(playback.sub.map((s) => s.id)).toEqual([201, 202])
+  })
+
+  it('keeps the repository order when the failure store is down (empty counts)', async () => {
+    getEpisodeSourcesByEpisodeId.mockResolvedValue(rows)
+    getFailureCounts.mockResolvedValue(new Map())
+
+    const playback = await streamingService.getEpisodePlayback(10)
+
+    expect(playback.sub.map((s) => s.id)).toEqual([201, 202])
+    expect(playback.dub.map((s) => s.id)).toEqual([203, 204])
   })
 })

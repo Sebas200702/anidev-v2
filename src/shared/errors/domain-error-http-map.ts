@@ -40,6 +40,8 @@ const NOT_FOUND_DOMAIN_CODES = new Set<ErrorCode>([
   ErrorCodes.STORAGE_NOT_CONFIGURED,
   ErrorCodes.STREAM_NOT_CONFIGURED,
   ErrorCodes.STREAM_SOURCE_NOT_FOUND,
+  ErrorCodes.PLAYLIST_NOT_FOUND,
+  ErrorCodes.PLAYLIST_TRACK_NOT_FOUND,
 ])
 
 /**
@@ -68,6 +70,8 @@ const UNAUTHORIZED_DOMAIN_CODES = new Set<ErrorCode>([
 const CONFLICT_DOMAIN_CODES = new Set<ErrorCode>([
   ErrorCodes.USER_PROFILE_CONFLICT,
   ErrorCodes.ACCOUNT_EXISTS_USE_PASSWORD,
+  ErrorCodes.PLAYLIST_LIMIT_EXCEEDED,
+  ErrorCodes.PLAYLIST_TRACK_DUPLICATE,
 ])
 
 /**

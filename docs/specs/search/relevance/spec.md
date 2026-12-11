@@ -72,6 +72,15 @@ are empty (not errors) below their 2-character minimum. The answer is cached
 under `search:all:v1` for the catalog-search TTL. The quick-search All tab
 makes this one request instead of one per catalog.
 
+The answer SHALL end with one additive section `{ type: "playlists", list,
+total, error }` of **published** playlists only (never unlisted or private):
+the `limit` best name matches, re-ranked exact › prefix › word › contains over
+the 30 most-liked matches (`total` is capped at that window). It is read live
+(not cached, so an unpublished playlist vanishes at once) and, if it fails,
+comes back as `{ list: [], total: 0, error: true }` without failing the
+response. The eight catalog groups are unchanged; consumers that ignore an
+unknown `type` keep working.
+
 #### Scenario: One catalog down
 
 - **WHEN** the music search fails during `GET /api/search/all?q=frieren`

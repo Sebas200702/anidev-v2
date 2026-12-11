@@ -79,10 +79,10 @@ export const MEDIA_SIZES: ReadonlySet<MediaSize> = new Set([
 ])
 
 /**
- * Artwork language preference (ISO 639-2), most preferred first.
+ * Preferred artwork languages (ISO 639-2) for anime media, best first.
+ * A language's index is its rank; any other language or NULL ranks last.
  *
- * @remarks Ranks rows sharing the same `priority`: `eng` first, then `jpn`;
- * any other or unknown language sorts last.
+ * @see {@link buildLanguageRank}
  */
 export const MEDIA_LANGUAGE_PREFERENCE = ['eng', 'jpn'] as const
 

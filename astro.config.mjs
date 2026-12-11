@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config'
+import { defineConfig, fontProviders } from 'astro/config'
 import { fileURLToPath } from 'node:url'
 import { loadEnv } from 'vite'
 import react from '@astrojs/react'
@@ -33,6 +33,29 @@ const adapter = node({ mode: 'standalone' })
 
 // https://astro.build/config
 export default defineConfig({
+  // Fonts are downloaded from Google once at build/dev start and served from
+  // the app origin, so rendering never depends on Google answering.
+  // `optional` keeps text from shifting when a font arrives late (CLS).
+  fonts: [
+    {
+      provider: fontProviders.google(),
+      name: 'Nunito Sans',
+      cssVariable: '--font-nunito-sans',
+      weights: ['400 800'],
+      styles: ['normal'],
+      display: 'optional',
+      fallbacks: ['sans-serif'],
+    },
+    {
+      provider: fontProviders.google(),
+      name: 'Kode Mono',
+      cssVariable: '--font-kode-mono',
+      weights: ['400 700'],
+      styles: ['normal'],
+      display: 'optional',
+      fallbacks: ['ui-monospace', 'monospace'],
+    },
+  ],
   integrations: [
     react(),
     // Sentry/Rustrak: discovers sentry.server.config.ts and sentry.client.config.ts

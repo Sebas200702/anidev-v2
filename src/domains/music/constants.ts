@@ -75,3 +75,42 @@ export const MUSIC_MIN_RELEASE_YEAR = 1900
 
 /** Latest release year accepted by the music list `year` filter. */
 export const MUSIC_MAX_RELEASE_YEAR = 2100
+
+/** Scraper endpoint that resolves the playable sources of one music track. */
+export const MUSIC_RESOLVE_PATH = '/v1/resolve-music'
+
+/** Scraper endpoint that resolves 30 s previews of one music track. */
+export const MUSIC_PREVIEW_PATH = '/v1/resolve-preview'
+
+/** Key prefix of the cached preview list of a track (never persisted). */
+export const MUSIC_PREVIEW_KEY_PREFIX = 'music-preview'
+
+/** Key prefix of the short-lived marker left when a source resolve fails. */
+export const MUSIC_SOURCE_FAILURE_KEY_PREFIX = 'music-src-fail'
+
+/**
+ * Providers whose media can never be a player source (S2).
+ *
+ * @remarks Their terms only allow playback inside their own players.
+ */
+export const MUSIC_BLOCKED_SOURCE_PROVIDERS = ['youtube', 'spotify'] as const
+
+/** Hosts (and their subdomains) that never count as a playable file. */
+export const MUSIC_BLOCKED_SOURCE_HOSTS = [
+  'youtube.com',
+  'youtu.be',
+  'spotify.com',
+  'scdn.co',
+] as const
+
+/** Provider label of sources read from `music_resolution`. */
+export const MUSIC_STORED_SOURCE_PROVIDER = 'stored'
+
+/** Scraper endpoint that resolves the raw lyrics of one music track. */
+export const MUSIC_LYRICS_PATH = '/v1/resolve-lyrics'
+
+/** Key prefix of the short-lived marker left when a lyrics resolve fails. */
+export const MUSIC_LYRICS_FAILURE_KEY_PREFIX = 'music-lyrics-fail'
+
+/** Accepted `cut` query values: `version:<int>` or `episode:<int>:<int>:<int>`. */
+export const MUSIC_LYRIC_CUT_KEY_PATTERN = /^(version:\d+|episode:\d+:\d+:\d+)$/

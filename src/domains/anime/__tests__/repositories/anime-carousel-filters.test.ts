@@ -96,3 +96,16 @@ describe('buildCarouselFilters popularity cap', () => {
     expect(params).toContain(CAROUSEL_POPULARITY_CAP)
   })
 })
+
+describe('buildCarouselFilters adult floor', () => {
+  it('also applies the adult-genre floor', () => {
+    const { sql, params } = db
+      .select()
+      .from(anime)
+      .where(buildCarouselFilters())
+      .toSQL()
+
+    expect(sql).toContain('anime_genre')
+    expect(params).toEqual(expect.arrayContaining(['Hentai', 'Erotica']))
+  })
+})

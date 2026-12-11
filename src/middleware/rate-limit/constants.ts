@@ -27,3 +27,7 @@ export const IMPORT_RATE_LIMIT = 5
 export const UPLOAD_PATH = /^\/api\/user\/[^/]+\/(avatar|banner)\/?$/
 /** List import: `POST /api/user/lists/import` (with or without trailing slash). */
 export const IMPORT_PATH = /^\/api\/user\/lists\/import\/?$/
+/** Playback failure reports (`rl:stream-fail:<ip>`): one `INCR` per call. */
+export const STREAM_FAILURE_RATE_LIMIT = 20
+/** Failure report: `POST /api/stream/failures` (with or without trailing slash). */
+export const STREAM_FAILURE_PATH = /^\/api\/stream\/failures\/?$/

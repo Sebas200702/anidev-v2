@@ -1,5 +1,5 @@
 {
-  "id": "a0771663-1551-4039-9e11-e97ba1ca6450",
+  "id": "9bb6ba55-0a51-4c58-b4b8-0f9ecf76e567",
   "prevId": "e849fbd4-444c-401f-aac5-40d918df4e54",
   "version": "7",
   "dialect": "postgresql",
@@ -545,7 +545,12 @@
       },
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "anime_character_role_check": {
+          "name": "anime_character_role_check",
+          "value": "\"anime_character\".\"role\" IN ('Main', 'Supporting', 'Background')"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.anime_demographic": {
@@ -927,12 +932,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": 100
-        },
-        "language": {
-          "name": "language",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -1291,7 +1290,16 @@
       },
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "anime_relation_type_check": {
+          "name": "anime_relation_type_check",
+          "value": "\"anime_relation\".\"relation_type\" IN ('Sequel', 'Prequel', 'Side Story', 'Alternative Setting', 'Alternative Version', 'Parent Story', 'Full Story', 'Spin-off', 'Summary', 'Character', 'Adaptation', 'Other')"
+        },
+        "anime_relation_no_self_check": {
+          "name": "anime_relation_no_self_check",
+          "value": "\"anime_relation\".\"anime_id\" <> \"anime_relation\".\"related_anime_id\""
+        }
+      },
       "isRLSEnabled": false
     },
     "public.anime_staff": {
@@ -2852,7 +2860,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "manga_status_check": {
+          "name": "manga_status_check",
+          "value": "\"manga\".\"status\" IS NULL OR \"manga\".\"status\" IN ('currently_publishing', 'discontinued', 'finished', 'not_yet_published', 'on_hiatus')"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.manga_character": {
@@ -2935,7 +2948,12 @@
       },
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "manga_character_role_check": {
+          "name": "manga_character_role_check",
+          "value": "\"manga_character\".\"role\" IN ('Main', 'Supporting', 'Background')"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.manga_demographic": {
@@ -3575,7 +3593,16 @@
       },
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "manga_relation_type_check": {
+          "name": "manga_relation_type_check",
+          "value": "\"manga_relation\".\"relation_type\" IN ('Sequel', 'Prequel', 'Side Story', 'Alternative Setting', 'Alternative Version', 'Parent Story', 'Full Story', 'Spin-off', 'Summary', 'Character', 'Adaptation', 'Other')"
+        },
+        "manga_relation_no_self_check": {
+          "name": "manga_relation_no_self_check",
+          "value": "\"manga_relation\".\"manga_id\" <> \"manga_relation\".\"related_manga_id\""
+        }
+      },
       "isRLSEnabled": false
     },
     "public.manga_staff": {
@@ -3894,7 +3921,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "music_type_check": {
+          "name": "music_type_check",
+          "value": "\"music\".\"type\" IN ('OP', 'ED')"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.music_artist": {

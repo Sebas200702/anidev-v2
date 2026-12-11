@@ -17,6 +17,7 @@ export const EMPTY_EPISODE_PLAYBACK: AnimeEpisodePlayback = {
   sub: [],
   dub: [],
   subtitles: [],
+  languages: [],
 }
 
 /**

@@ -59,11 +59,24 @@ export { characterVoiceActor } from './character-relations'
 export { episode, episodeSource, episodeSubtitle } from './episode'
 export { episodeMedia } from './episode-media'
 export { music, musicVersion, musicResolution } from './music'
+export { musicLyrics, musicLyricCut } from './music-lyrics'
+export type {
+  LyricCutLine,
+  MusicLyricsRow,
+  NewMusicLyricsRow,
+  MusicLyricCutRow,
+  NewMusicLyricCutRow,
+} from './music-lyrics'
 export { musicMedia } from './music-media'
+export { musicPlay } from './music-play'
 export { musicArtist } from './music-relations'
 export { musicStream } from './music-stream'
 export { producer, producerTitle } from './producer'
 export { producerMedia } from './producer-media'
+export { playlist } from './playlist'
+export { playlistTrack } from './playlist-track'
+export { playlistLike } from './playlist-like'
+export { playlistRelations, playlistTrackRelations } from './playlist-relations'
 export { profile } from './profile'
 export { searchHistory } from './search-history'
 export { searchQueryStats } from './search-query-stats'

@@ -8,11 +8,11 @@ import type { UpstreamHeaders } from '../../types/streaming-types'
 /**
  * Narrow projection of an `episode_source` row for the playback proxy.
  *
- * @remarks Deliberately excludes `episodeId`, `provider`, `format`, … — the
- * proxy consumes the SEALED token (`src`), the per-request header overrides
- * (`headers`) and the serial id (the stable signed key). The resolved
- * upstream URL is never stored here: it exists only transiently at serve
- * time, unsealed from `src`.
+ * @remarks Deliberately excludes `format`, `priority`, … — the proxy consumes
+ * the SEALED token (`src`), the per-request header overrides (`headers`), the
+ * serial id (the stable signed key) and the episode coordinates it needs to
+ * refresh an expired link on demand. The resolved upstream URL is never
+ * stored here: it exists only transiently at serve time, unsealed from `src`.
  */
 export interface EpisodeSourceRow {
   /** Serial id — the stable signed reference minted into `/api/stream` URLs. */
@@ -23,6 +23,12 @@ export interface EpisodeSourceRow {
   provider?: string
   /** Optional header overrides merged over the per-host defaults (jsonb). */
   headers: UpstreamHeaders | null
+  /** Surrogate `episode.id` the source belongs to. */
+  episodeId: number
+  /** Parent anime MAL id (`episode.anime_id`). */
+  malId: number
+  /** Episode number within the anime. */
+  episodeNumber: number
 }
 
 /**
@@ -47,6 +53,10 @@ export interface EpisodePlaybackSourceRow {
   audio: string
   /** Preference order within an audio group (lower first). */
   priority: number
+  /** Canonical BCP-47 audio language written by the scraper; `null` on legacy rows. */
+  audioLanguage: string | null
+  /** Canonical BCP-47 hardsub language; `null` when none or legacy row. */
+  hardsubLanguage: string | null
   /** Server-side opaque SEALED token or direct URL used only for playability filtering. */
   src?: string
 }

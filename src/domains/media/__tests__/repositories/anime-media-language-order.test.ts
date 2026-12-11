@@ -1,7 +1,8 @@
 /**
- * SQL-generation tests for the anime media language ordering.
+ * SQL-generation tests for the anime media ORDER BY.
  *
  * @module domains/media/__tests__/repositories/anime-media-language-order
+ * @remarks Compiles the ordering with the real Drizzle builder (no DB connection).
  */
 import { describe, expect, it, vi } from 'vitest'
 
@@ -11,31 +12,34 @@ vi.mock('@config/env', () => ({
 
 const { db } = await import('@db/client')
 const { animeMedia } = await import('@db/schemas/anime-media')
-const { asc } = await import('drizzle-orm')
-const { languageRank } = await import(
+const { animeMediaOrder } = await import(
   '@media/repositories/anime-media/language-rank'
 )
 
-describe('languageRank', () => {
-  const compiled = db
+const orderSql = () =>
+  db
     .select()
     .from(animeMedia)
-    .orderBy(asc(animeMedia.priority), asc(languageRank()), asc(animeMedia.id))
-    .toSQL()
+    .orderBy(...animeMediaOrder())
+    .toSQL().sql
 
-  it('ranks eng before jpn before anything else', () => {
-    expect(compiled.sql).toContain('"language" = $1 then $2')
-    expect(compiled.sql).toContain('"language" = $3 then $4')
-    expect(compiled.params.slice(0, 5)).toEqual(['eng', 0, 'jpn', 1, 2])
+describe('animeMediaOrder', () => {
+  it('sorts by priority, then language rank, then id', () => {
+    const sql = orderSql()
+    const priority = sql.indexOf('"anime_media"."priority"')
+    const rank = sql.indexOf('case')
+    const id = sql.lastIndexOf('"anime_media"."id"')
+
+    expect(priority).toBeGreaterThan(-1)
+    expect(rank).toBeGreaterThan(priority)
+    expect(id).toBeGreaterThan(rank)
   })
 
-  it('sits between priority and id in the ORDER BY', () => {
-    const order = compiled.sql.slice(compiled.sql.indexOf('order by'))
-    const priority = order.indexOf('"priority"')
-    const language = order.indexOf('"language"')
-    const id = order.lastIndexOf('"id"')
-    expect(priority).toBeGreaterThan(-1)
-    expect(language).toBeGreaterThan(priority)
-    expect(id).toBeGreaterThan(language)
+  it('ranks eng=0, jpn=1, anything else or NULL=2', () => {
+    const sql = orderSql()
+
+    expect(sql).toMatch(/when "anime_media"."language" = 'eng' then 0/i)
+    expect(sql).toMatch(/when "anime_media"."language" = 'jpn' then 1/i)
+    expect(sql).toMatch(/else 2 end/i)
   })
 })

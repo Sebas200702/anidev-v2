@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { InfraError } from '@shared/errors/app-error'
 import {
+  captureWhere,
+  renderWhere,
+} from '@shared/__tests__/helpers/drizzle-capture'
+import {
   chainResolving,
   throwOnQuery,
 } from '@shared/__tests__/helpers/drizzle-mock'
@@ -25,6 +29,30 @@ describe('sitemapRepository', () => {
   it('counts eligible anime', async () => {
     select.mockReturnValue(chainResolving([{ value: 42 }]))
     expect(await sitemapRepository.countAnime()).toBe(42)
+  })
+
+  it('applies the rating and adult-genre floor to the anime count', async () => {
+    const { chain, wheres } = captureWhere([{ value: 1 }])
+    select.mockReturnValue(chain)
+
+    await sitemapRepository.countAnime()
+
+    const { sql, params } = renderWhere(wheres[0] as never)
+    expect(sql).toContain('anime_genre')
+    expect(params).toEqual(
+      expect.arrayContaining(['Rx - Hentai', 'Hentai', 'Erotica'])
+    )
+  })
+
+  it('applies the same floor to the anime page', async () => {
+    const { chain, wheres } = captureWhere([])
+    select.mockReturnValue(chain)
+
+    await sitemapRepository.getAnimePage(0, 10)
+
+    const { sql, params } = renderWhere(wheres[0] as never)
+    expect(sql).toContain('anime_genre')
+    expect(params).toContain('Rx - Hentai')
   })
 
   it('returns 0 when the count has no row', async () => {

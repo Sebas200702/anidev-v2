@@ -13,6 +13,8 @@ import {
   IMPORT_RATE_LIMIT,
   MEDIA_CACHE_HIT_RATE_LIMIT,
   REQUEST_LIMIT_WINDOW_SECONDS,
+  STREAM_FAILURE_PATH,
+  STREAM_FAILURE_RATE_LIMIT,
   UPLOAD_PATH,
   UPLOAD_RATE_LIMIT,
 } from './constants'
@@ -106,6 +108,12 @@ export const resolveRateLimit = (
   }
   if (method === 'POST' && IMPORT_PATH.test(pathname)) {
     return { keys: [`rl:import:${ip}`], limit: IMPORT_RATE_LIMIT }
+  }
+  if (method === 'POST' && STREAM_FAILURE_PATH.test(pathname)) {
+    return {
+      keys: [`rl:stream-fail:${ip}`],
+      limit: STREAM_FAILURE_RATE_LIMIT,
+    }
   }
   if (pathname.startsWith('/api/stream')) {
     const depth = pathname.split('/').filter(Boolean).length

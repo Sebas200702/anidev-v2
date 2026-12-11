@@ -1,0 +1,8 @@
+ALTER TABLE "anime_character" ADD CONSTRAINT "anime_character_role_check" CHECK ("anime_character"."role" IN ('Main', 'Supporting', 'Background'));--> statement-breakpoint
+ALTER TABLE "anime_relation" ADD CONSTRAINT "anime_relation_type_check" CHECK ("anime_relation"."relation_type" IN ('Sequel', 'Prequel', 'Side Story', 'Alternative Setting', 'Alternative Version', 'Parent Story', 'Full Story', 'Spin-off', 'Summary', 'Character', 'Adaptation', 'Other'));--> statement-breakpoint
+ALTER TABLE "anime_relation" ADD CONSTRAINT "anime_relation_no_self_check" CHECK ("anime_relation"."anime_id" <> "anime_relation"."related_anime_id");--> statement-breakpoint
+ALTER TABLE "manga" ADD CONSTRAINT "manga_status_check" CHECK ("manga"."status" IS NULL OR "manga"."status" IN ('currently_publishing', 'discontinued', 'finished', 'not_yet_published', 'on_hiatus'));--> statement-breakpoint
+ALTER TABLE "manga_character" ADD CONSTRAINT "manga_character_role_check" CHECK ("manga_character"."role" IN ('Main', 'Supporting', 'Background'));--> statement-breakpoint
+ALTER TABLE "manga_relation" ADD CONSTRAINT "manga_relation_type_check" CHECK ("manga_relation"."relation_type" IN ('Sequel', 'Prequel', 'Side Story', 'Alternative Setting', 'Alternative Version', 'Parent Story', 'Full Story', 'Spin-off', 'Summary', 'Character', 'Adaptation', 'Other'));--> statement-breakpoint
+ALTER TABLE "manga_relation" ADD CONSTRAINT "manga_relation_no_self_check" CHECK ("manga_relation"."manga_id" <> "manga_relation"."related_manga_id");--> statement-breakpoint
+ALTER TABLE "music" ADD CONSTRAINT "music_type_check" CHECK ("music"."type" IN ('OP', 'ED'));

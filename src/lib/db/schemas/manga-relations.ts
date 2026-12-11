@@ -14,7 +14,15 @@
  * @see {@link module:lib/db/schemas/manga} for the printed-media root
  * @see {@link module:lib/db/schemas/anime-entity-relations} for the anime side
  */
-import { index, integer, primaryKey, pgTable, text } from 'drizzle-orm/pg-core'
+import {
+  check,
+  index,
+  integer,
+  primaryKey,
+  pgTable,
+  text,
+} from 'drizzle-orm/pg-core'
+import { sql } from 'drizzle-orm'
 
 import { character } from '@db/schemas/character'
 import { demographic, genre, theme } from '@db/schemas/anime-taxonomy'
@@ -117,6 +125,10 @@ export const mangaCharacter = pgTable(
   (t) => [
     primaryKey({ columns: [t.mangaId, t.characterId, t.role] }),
     index('manga_character_character_id_idx').on(t.characterId),
+    check(
+      'manga_character_role_check',
+      sql`${t.role} IN ('Main', 'Supporting', 'Background')`
+    ),
   ]
 )
 
@@ -166,5 +178,13 @@ export const mangaRelation = pgTable(
   (t) => [
     primaryKey({ columns: [t.mangaId, t.relatedMangaId, t.relationType] }),
     index('manga_relation_related_manga_id_idx').on(t.relatedMangaId),
+    check(
+      'manga_relation_type_check',
+      sql`${t.relationType} IN ('Sequel', 'Prequel', 'Side Story', 'Alternative Setting', 'Alternative Version', 'Parent Story', 'Full Story', 'Spin-off', 'Summary', 'Character', 'Adaptation', 'Other')`
+    ),
+    check(
+      'manga_relation_no_self_check',
+      sql`${t.mangaId} <> ${t.relatedMangaId}`
+    ),
   ]
 )
