@@ -3,6 +3,16 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.37.1](https://github.com/Sebas200702/anidev-v2/compare/v0.37.0...v0.37.1) (2026-12-11)
+
+### Bug Fixes
+
+- **player:** keep held sources when hydration polls re-sign urls ([167a3c1](https://github.com/Sebas200702/anidev-v2/commit/167a3c1c016ffbf561c3f523ceb6f2618228d786))
+
+### Tests
+
+- **integration:** run db specs serially and drop count race in sitemap spec ([bfbd0bf](https://github.com/Sebas200702/anidev-v2/commit/bfbd0bf5774a5d6a5c2cc11bf73f4cafd9ce5ff9))
+
 ## [0.37.0](https://github.com/Sebas200702/anidev-v2/compare/v0.36.0...v0.37.0) (2026-12-11)
 
 ### Features
