@@ -84,6 +84,9 @@ export const UPSTREAM_HOST_HEADERS: Record<string, UpstreamHeaders> = {
     Referer: 'https://krussdomi.com/',
     Origin: 'https://krussdomi.com',
   },
+  // YourUpload apex: answers 302 to a rotating `sNNN.vidcache.net` node (the
+  // suffix entry below needs a subdomain).
+  'vidcache.net': { Referer: 'https://www.yourupload.com/' },
 }
 
 /**
@@ -144,6 +147,14 @@ export const UPSTREAM_HOST_SUFFIX_HEADERS: Record<string, UpstreamHeaders> = {
     Origin: 'https://jkanime.net',
   },
   '.strem.io': {},
+  // Spanish scraper sources (animeav1, tioanime, latanime, animegratis):
+  // embed CDNs measured 2026-12-10; a wrong Referer answers 403/500.
+  // MP4Upload `aN.mp4upload.com:183` (mp4).
+  '.mp4upload.com': { Referer: 'https://www.mp4upload.com/' },
+  // YourUpload `sNNN.vidcache.net:81xx` (mp4, reached via the apex redirect).
+  '.vidcache.net': { Referer: 'https://www.yourupload.com/' },
+  // Uqload `strmN.uqload.vc` (HLS master, variants and segments).
+  '.uqload.vc': { Referer: 'https://uqload.com/' },
 }
 
 /**

@@ -29,6 +29,7 @@ export const EpisodePlayer = ({
   thumbnailsSrc,
   skippableChapters = DEFAULT_SKIPPABLE,
   nextEpisodeHref,
+  languageMenu,
   children,
 }: EpisodePlayerProps) => {
   const MediaElement = format.toLowerCase() === 'hls' ? HlsJsVideo : Video
@@ -61,7 +62,6 @@ export const EpisodePlayer = ({
               src={track.src}
               srcLang={track.srcLang}
               label={track.label}
-              default={track.default}
             />
           ))}
         </MediaElement>
@@ -69,7 +69,10 @@ export const EpisodePlayer = ({
           skippable={skippableChapters}
           nextEpisodeHref={nextEpisodeHref}
         />
-        <EpisodePlayerControls nextEpisodeHref={nextEpisodeHref} />
+        <EpisodePlayerControls
+          nextEpisodeHref={nextEpisodeHref}
+          languageMenu={languageMenu}
+        />
         {children}
       </Container>
     </Player>

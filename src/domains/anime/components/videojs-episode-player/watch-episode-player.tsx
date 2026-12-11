@@ -3,26 +3,33 @@
  *
  * @module anime/components/videojs-episode-player/watch-episode-player
  * @remarks
- * Takes the same playback props as the hls.js `EpisodePlayer` (signed
- * same-origin sources grouped by audio, provider subtitle tracks) plus the
- * episode header data. Changing audio or source remounts the player on the
- * new URL.
+ * Takes the playback props of the hls.js `EpisodePlayer` (signed same-origin
+ * sources, provider subtitle tracks) plus the language options the server
+ * derived for the episode. The viewer chooses a language, not a server: the
+ * initial option comes from `chooseInitialLanguage`, and when its active
+ * source fails fatally the player falls back to the next candidate of the
+ * same option (it never crosses kind), resuming at the same position (`useSourceFallback`). Once all
+ * of them failed it says so and offers the next available kind and lets the viewer retry or switch.
+ * Servers live under "Avanzado" in the player's Idioma menu.
  */
-import { useCallback, useState } from 'react'
-import {
-  resolveInitialAudio,
-  sortSourcesByPriority,
-} from '../episode-player/playback-controller'
-import type { AudioTrackGroup } from '../episode-player/types'
+import { useCallback, useMemo } from 'react'
 import { EpisodePlayer } from './episode-player'
-import type { WatchEpisodePlayerProps } from './episode-player-types'
+import type {
+  LanguageMenuModel,
+  WatchEpisodePlayerProps,
+} from './episode-player-types'
+import { ExhaustedStage } from './exhausted-stage'
+import { languageKey } from './language-options'
 import { fetchSkipSegments } from './skip-times-client'
-import { SourcePicker } from './source-picker'
+import { SourceErrorWatcher } from './source-error-watcher'
+import { SubtitleTrackSync } from './subtitle-track-sync'
 import { toPlayerSubtitles } from './subtitle-languages'
+import { useLanguageSelection } from './use-language-selection'
+import { WatchEpisodeHeader } from './watch-episode-header'
 import { WatchProgressSync } from './watch-progress-sync'
 
-const navButton =
-  'flex h-11 items-center rounded-[2px] border-2 px-4 font-label text-xs uppercase tracking-[0.18em] transition-colors'
+const emptyStage =
+  'grid aspect-video w-full place-items-center rounded-[2px] bg-black px-6 text-center font-label text-sm text-neutral-300'
 
 export const WatchEpisodePlayer = ({
   malId,
@@ -31,6 +38,8 @@ export const WatchEpisodePlayer = ({
   episodeTitle,
   sources,
   subtitles,
+  languages,
+  preferredLanguage,
   initialTime,
   animeTitle,
   duration,
@@ -38,10 +47,14 @@ export const WatchEpisodePlayer = ({
   previousEpisodeHref,
   nextEpisodeHref,
 }: WatchEpisodePlayerProps) => {
-  const [audio, setAudio] = useState<AudioTrackGroup | null>(() =>
-    resolveInitialAudio(sources)
-  )
-  const [sourceId, setSourceId] = useState<number | null>(null)
+  const everySource = useMemo(() => [...sources.sub, ...sources.dub], [sources])
+  const { selected, candidates, fallback, select } = useLanguageSelection({
+    languages,
+    sources: everySource,
+    preferredLanguage,
+  })
+  const { source } = fallback
+  const selectedKey = selected ? languageKey(selected) : null
 
   const loadChapters = useCallback(
     (durationSeconds: number, signal: AbortSignal) =>
@@ -49,92 +62,73 @@ export const WatchEpisodePlayer = ({
     [malId, episodeNumber]
   )
 
-  const available = audio ? sortSourcesByPriority(sources[audio]) : []
-  const source =
-    available.find((candidate) => candidate.id === sourceId) ?? available[0]
-  const audioGroups = (['sub', 'dub'] as const).filter(
-    (group) => sources[group].length > 0
+  const languageMenu: LanguageMenuModel = {
+    languages,
+    selectedKey,
+    onSelect: select,
+    servers: candidates.map(({ id, serverName }, index) => ({
+      id,
+      name: serverName ?? `Servidor ${index + 1}`,
+    })),
+    activeServerId: source?.id ?? null,
+    onServerSelect: fallback.selectSource,
+  }
+
+  // Tracks only over a `sub` option; hardsub and dub never get one.
+  const playerSubtitles =
+    selected?.kind === 'sub'
+      ? toPlayerSubtitles(subtitles, selected?.language)
+      : []
+  const activeTrack = playerSubtitles.find(
+    ({ default: isDefault }) => isDefault
   )
   const title = episodeTitle || `Episode ${episodeNumber}`
 
   return (
     <section className="flex min-w-0 flex-col gap-5">
-      {audio && source ? (
+      {selected && source && !fallback.isExhausted ? (
         <EpisodePlayer
           key={source.id}
           src={source.url}
           format={source.format}
           title={title}
-          subtitles={
-            audio === 'sub' && source.subtitleType !== 'hardsub'
-              ? toPlayerSubtitles(subtitles)
-              : []
-          }
+          subtitles={playerSubtitles}
+          languageMenu={languageMenu}
           loadChapters={loadChapters}
           nextEpisodeHref={nextEpisodeHref}
         >
+          <SourceErrorWatcher onFatalError={fallback.reportFailure} />
+          <SubtitleTrackSync trackLabel={activeTrack?.label ?? null} />
           <WatchProgressSync
             malId={malId}
             episodeId={episodeId}
             episodeNumber={episodeNumber}
-            initialTime={initialTime}
+            initialTime={fallback.resumeTime ?? initialTime}
           />
         </EpisodePlayer>
-      ) : (
-        <div className="grid aspect-video w-full place-items-center rounded-[2px] bg-black font-label text-sm text-neutral-300">
-          No playback source available for this episode yet.
-        </div>
-      )}
-
-      <div className="flex flex-wrap items-start justify-between gap-6">
-        <div className="flex min-w-0 flex-col gap-2">
-          <span className="font-label text-[10px] uppercase tracking-[0.2em] text-brand-300">
-            {animeTitle} · Episode {episodeNumber}
-          </span>
-          <h1 className="font-heading text-2xl font-bold leading-tight text-neutral-50">
-            {title}
-          </h1>
-          {(duration || aired) && (
-            <p className="flex gap-2.5 text-[13px] text-neutral-400">
-              {duration && <span>{duration}</span>}
-              {duration && aired && <span aria-hidden="true">·</span>}
-              {aired && <span>{aired}</span>}
-            </p>
-          )}
-        </div>
-        <nav aria-label="Episodes" className="flex flex-none gap-2.5">
-          {previousEpisodeHref && (
-            <a
-              href={previousEpisodeHref}
-              className={`${navButton} border-neutral-400 text-neutral-50 hover:border-neutral-50`}
-            >
-              ‹ Previous
-            </a>
-          )}
-          {nextEpisodeHref && (
-            <a
-              href={nextEpisodeHref}
-              className={`${navButton} border-brand-700 bg-brand-700 text-neutral-50 shadow-[4px_4px_0_var(--color-brand-800)] hover:bg-brand-800`}
-            >
-              Next ›
-            </a>
-          )}
-        </nav>
-      </div>
-
-      {audio && source && (
-        <SourcePicker
-          audioGroups={audioGroups}
-          audio={audio}
-          onAudioChange={(group) => {
-            setAudio(group)
-            setSourceId(null)
-          }}
-          sources={available}
-          activeSourceId={source.id}
-          onSourceChange={setSourceId}
+      ) : fallback.isExhausted ? (
+        <ExhaustedStage
+          languages={languages}
+          selectedKey={selectedKey}
+          onSelect={select}
+          onRetry={fallback.reset}
         />
+      ) : (
+        <div role="status" className={emptyStage}>
+          Todavía no hay una fuente de reproducción disponible para este
+          episodio.
+        </div>
       )}
+
+      <WatchEpisodeHeader
+        animeTitle={animeTitle}
+        episodeNumber={episodeNumber}
+        title={title}
+        duration={duration}
+        aired={aired}
+        previousEpisodeHref={previousEpisodeHref}
+        nextEpisodeHref={nextEpisodeHref}
+      />
     </section>
   )
 }

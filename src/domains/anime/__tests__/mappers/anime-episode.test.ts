@@ -66,7 +66,12 @@ describe('mapAnimeEpisodeDetail', () => {
     expect(detail).not.toHaveProperty('animeId')
     expect(detail.imageUrl).toBe('/media/episode/10/thumbnail')
     expect(detail.altImageText).toBe('Image for Episode 1: Asteroid Blues')
-    expect(detail.playback).toEqual({ sub: [], dub: [], subtitles: [] })
+    expect(detail.playback).toEqual({
+      sub: [],
+      dub: [],
+      subtitles: [],
+      languages: [],
+    })
   })
 
   it('attaches provided playback payload when passed', () => {
@@ -88,6 +93,7 @@ describe('mapAnimeEpisodeDetail', () => {
       ],
       dub: [],
       subtitles: [],
+      languages: [],
     }
     const detail = mapAnimeEpisodeDetail(row(), playback)
     expect(detail.playback).toEqual(playback)
