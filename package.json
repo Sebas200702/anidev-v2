@@ -27,7 +27,7 @@
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install --with-deps chromium",
     "test:e2e:ui": "playwright test --ui",
-    "test:integration": "RUN_DB_TESTS=1 vitest run integration",
+    "test:integration": "RUN_DB_TESTS=1 vitest run integration --no-file-parallelism",
     "test:watch": "vitest"
   },
   "dependencies": {

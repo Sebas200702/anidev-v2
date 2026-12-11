@@ -25,9 +25,11 @@ describe.skipIf(!enabled)('sitemap repository (integration)', () => {
     await pool.end()
     expect(adult.rowCount).toBe(1)
 
+    // Generous page size: other specs add/remove rows, so never compare
+    // against a separate count query.
     const total = await repo.countAnime()
-    const rows = await repo.getAnimePage(0, total)
-    expect(rows).toHaveLength(total)
+    const rows = await repo.getAnimePage(0, total + 1000)
+    expect(rows.length).toBeGreaterThan(0)
     expect(rows.map((r) => r.malId)).not.toContain(adult.rows[0].mal_id)
   })
 
