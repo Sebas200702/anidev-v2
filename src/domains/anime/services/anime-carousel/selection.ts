@@ -16,13 +16,7 @@ import {
   CAROUSEL_YEAR_WINDOWS,
 } from '@anime/constants'
 import type { CarouselCriteria, CarouselTheme } from '@anime/types'
-
-/** Source of uniform numbers in `[0, 1)`, like `Math.random`. */
-export type RandomSource = () => number
-
-/** Picks one element of a non-empty list. */
-const pickOne = <T>(list: readonly T[], random: RandomSource): T =>
-  list[Math.min(Math.floor(random() * list.length), list.length - 1)]
+import { pickOne, type RandomSource } from '@utils/random'
 
 /**
  * Draws the theme of one carousel render.
@@ -54,31 +48,6 @@ export const relaxCarouselCriteria = (
   if (criteria.years) chain.push({ genreId: criteria.genreId })
   if (criteria.genreId !== undefined) chain.push({})
   return chain
-}
-
-/**
- * Takes `count` distinct items at random, keeping the pool's order.
- *
- * @remarks
- * Partial Fisher–Yates over the indexes, then sorted back, so the slides
- * still read most popular first. Never mutates `pool`.
- */
-export const sampleCarouselItems = <T>(
-  pool: readonly T[],
-  count: number,
-  random: RandomSource = Math.random
-): T[] => {
-  if (pool.length <= count) return [...pool]
-
-  const indexes = pool.map((_, index) => index)
-  for (let i = 0; i < count; i++) {
-    const j = i + Math.floor(random() * (indexes.length - i))
-    ;[indexes[i], indexes[j]] = [indexes[j], indexes[i]]
-  }
-  return indexes
-    .slice(0, count)
-    .sort((a, b) => a - b)
-    .map((index) => pool[index])
 }
 
 /**

@@ -9,7 +9,6 @@ import { CAROUSEL_GENRE_POOL, CAROUSEL_YEAR_WINDOWS } from '@anime/constants'
 import {
   pickCarouselCriteria,
   relaxCarouselCriteria,
-  sampleCarouselItems,
   toCarouselTheme,
 } from '@anime/services/anime-carousel/selection'
 import { describe, expect, it } from 'vitest'
@@ -57,36 +56,6 @@ describe('relaxCarouselCriteria', () => {
   it('skips steps that would repeat a query', () => {
     expect(relaxCarouselCriteria({ genreId: 1 })).toEqual([{ genreId: 1 }, {}])
     expect(relaxCarouselCriteria({})).toEqual([{}])
-  })
-})
-
-describe('sampleCarouselItems', () => {
-  const pool = ['a', 'b', 'c', 'd', 'e']
-
-  it('returns `count` distinct items in pool order', () => {
-    const sample = sampleCarouselItems(pool, 3, sequence(0.9, 0.1, 0.5, 0.3))
-
-    expect(sample).toHaveLength(3)
-    expect(new Set(sample).size).toBe(3)
-    expect(sample).toEqual([...sample].sort())
-  })
-
-  it('varies with the random source', () => {
-    const first = sampleCarouselItems(pool, 2, sequence(0))
-    const second = sampleCarouselItems(pool, 2, sequence(0.99))
-
-    expect(first).not.toEqual(second)
-  })
-
-  it('returns the whole pool when it is not larger than `count`', () => {
-    expect(sampleCarouselItems(pool, 9, Math.random)).toEqual(pool)
-  })
-
-  it('does not mutate the pool', () => {
-    const copy = [...pool]
-    sampleCarouselItems(pool, 2, Math.random)
-
-    expect(pool).toEqual(copy)
   })
 })
 

@@ -15,11 +15,10 @@ import type {
 } from '@anime/types'
 import type { MediaAsset } from '@media/types'
 import { withCache } from '@lib/cache'
+import { type RandomSource, sampleInOrder } from '@utils/random'
 import {
   pickCarouselCriteria,
-  type RandomSource,
   relaxCarouselCriteria,
-  sampleCarouselItems,
   toCarouselTheme,
 } from './selection'
 import { loadAnimeArtwork } from './artwork'
@@ -112,7 +111,7 @@ export const animeCarouselService = {
     })
     return {
       theme: toCarouselTheme(pool.criteria),
-      items: sampleCarouselItems(pool.items, CAROUSEL_SLIDE_LIMIT, random),
+      items: sampleInOrder(pool.items, CAROUSEL_SLIDE_LIMIT, random),
     }
   },
 }

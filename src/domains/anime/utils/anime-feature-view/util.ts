@@ -11,7 +11,7 @@ import type { AnimeFeatureView } from './types'
 const capitalize = (value: string) =>
   value.charAt(0).toUpperCase() + value.slice(1)
 
-const seasonLabel = ({ season, year }: AnimeFeature) => {
+const formatSeasonLabel = ({ season, year }: AnimeFeature) => {
   const name = season && season !== 'Unknown' ? capitalize(season) : ''
   return [name, year || ''].filter(Boolean).join(' ') || undefined
 }
@@ -34,7 +34,7 @@ const formatLabel = ({ type, episodes }: AnimeFeature) =>
 export const buildAnimeFeatureView = (
   feature: AnimeFeature
 ): AnimeFeatureView => ({
-  seasonLabel: seasonLabel(feature),
+  seasonLabel: formatSeasonLabel(feature),
   formatLabel: formatLabel(feature),
   membersLabel: formatCompact(feature.members),
   synopsis: feature.description.replace(SYNOPSIS_CREDIT_PATTERN, '').trim(),

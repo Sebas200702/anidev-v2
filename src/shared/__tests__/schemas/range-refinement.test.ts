@@ -9,7 +9,9 @@ import { refineRange } from '@shared/schemas/range-refinement'
 
 const schema = z
   .object({ yearFrom: z.number().optional(), yearTo: z.number().optional() })
-  .superRefine((value, ctx) => refineRange(value, ctx, 'yearFrom', 'yearTo'))
+  .superRefine((value, context) =>
+    refineRange(value, context, 'yearFrom', 'yearTo')
+  )
 
 describe('refineRange', () => {
   it('accepts an ordered, equal or open range', () => {

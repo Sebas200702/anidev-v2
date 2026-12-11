@@ -112,8 +112,9 @@ export const buildMangaListConditions = (
   if (filters.year !== undefined) {
     conditions.push(eq(manga.year, filters.year))
   }
-  if (filters.yearFrom) conditions.push(gte(manga.year, filters.yearFrom))
-  if (filters.yearTo) conditions.push(lte(manga.year, filters.yearTo))
+  const { yearFrom, yearTo } = filters
+  if (yearFrom) conditions.push(gte(manga.year, yearFrom))
+  if (yearTo) conditions.push(lte(manga.year, yearTo))
   if (filters.scoreMin !== undefined) {
     conditions.push(
       sql`${manga.score} IS NOT NULL AND ${manga.score} >= ${filters.scoreMin}`

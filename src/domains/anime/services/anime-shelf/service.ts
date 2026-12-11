@@ -24,7 +24,7 @@ import type { RandomSource } from '@utils/random'
 import { runRandomQuery } from '@utils/random-query'
 
 /** Single genre name of the drawn params (shelves never draw lists). */
-const singleGenre = (genre: AnimeFiltersParams['genre']) =>
+const getSingleGenre = (genre: AnimeFiltersParams['genre']) =>
   typeof genre === 'string' ? genre : undefined
 
 export const animeShelfService = {
@@ -55,7 +55,7 @@ export const animeShelfService = {
       },
       random
     )
-    const genre = singleGenre(drawn.genre)
+    const genre = getSingleGenre(drawn.genre)
     const { yearFrom, yearTo } = drawn
 
     return {

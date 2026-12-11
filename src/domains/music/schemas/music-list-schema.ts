@@ -89,8 +89,8 @@ export const musicListFiltersSchema = musicListFiltersParamsSchema.extend({
  */
 export const musicListRequestSchema = z.object({
   params: z.object({}).optional().default({}),
-  query: musicListFiltersParamsSchema.superRefine((value, ctx) =>
-    refineRange(value, ctx, 'yearFrom', 'yearTo')
+  query: musicListFiltersParamsSchema.superRefine((value, context) =>
+    refineRange(value, context, 'yearFrom', 'yearTo')
   ),
   body: z.unknown().optional(),
 })

@@ -25,25 +25,27 @@ import {
 } from './constants'
 import {
   cleanSynopsis,
-  field,
+  createField,
   formatScore,
   humanize,
-  scoreField,
-  searchHref,
+  createScoreField,
+  buildSearchHref,
 } from './helpers'
 import type { TrendingEntry } from './types'
 
-const membersMetric = (members: number | null | undefined) => ({
+const buildMembersMetric = (members: number | null | undefined) => ({
   label: 'Members',
   value: formatCompact(members) ?? '0',
 })
 
 /** English title when it differs from the romaji one. */
-const englishAltTitle = (title: string, english: string | null | undefined) =>
-  english && english !== title ? english : undefined
+const getEnglishAltTitle = (
+  title: string,
+  english: string | null | undefined
+) => (english && english !== title ? english : undefined)
 
 /** `undefined` instead of the `''` an absent asset yields. */
-const assetUrl = (malId: number, type: string, media: MediaAsset[]) =>
+const buildAssetUrl = (malId: number, type: string, media: MediaAsset[]) =>
   buildAnimeAssetUrl(malId, type, pickBestAsset(media, type)) || undefined
 
 /**
@@ -54,55 +56,61 @@ const assetUrl = (malId: number, type: string, media: MediaAsset[]) =>
 export const mapAnimeEntry = (
   row: TrendingAnimeRow,
   media: MediaAsset[]
-): TrendingEntry => ({
-  kind: 'anime',
-  title: row.title,
-  altTitle: englishAltTitle(row.title, row.titleEnglish),
-  href: `/anime/${row.malId}`,
-  imageUrl: buildAnimePosterUrl(row.malId, 'large'),
-  logoUrl: assetUrl(row.malId, 'clearlogo', media),
-  backdropUrl: assetUrl(row.malId, 'banner', media),
-  workUrls: [],
-  synopsis: cleanSynopsis(row.synopsis),
-  metric: membersMetric(row.members),
-  fields: [
-    ...field('Type', row.type),
-    ...field('Episodes', row.episodes),
-    ...field(
-      'Season',
-      row.season && row.year ? `${humanize(row.season)} ${row.year}` : null
-    ),
-    ...field('Studio', row.studio),
-    ...field('Source', row.source),
-    ...scoreField('Score', formatScore(row.score)),
-    ...field('Status', row.status),
-  ],
-})
+): TrendingEntry => {
+  const { malId, title, titleEnglish } = row
+  return {
+    kind: 'anime',
+    title,
+    altTitle: getEnglishAltTitle(title, titleEnglish),
+    href: `/anime/${malId}`,
+    imageUrl: buildAnimePosterUrl(malId, 'large'),
+    logoUrl: buildAssetUrl(malId, 'clearlogo', media),
+    backdropUrl: buildAssetUrl(malId, 'banner', media),
+    workUrls: [],
+    synopsis: cleanSynopsis(row.synopsis),
+    metric: buildMembersMetric(row.members),
+    fields: [
+      ...createField('Type', row.type),
+      ...createField('Episodes', row.episodes),
+      ...createField(
+        'Season',
+        row.season && row.year ? `${humanize(row.season)} ${row.year}` : null
+      ),
+      ...createField('Studio', row.studio),
+      ...createField('Source', row.source),
+      ...createScoreField('Score', formatScore(row.score)),
+      ...createField('Status', row.status),
+    ],
+  }
+}
 
 /** The manga pick; manga have no detail page, so it links a search. */
-export const mapMangaEntry = (row: TrendingMangaRow): TrendingEntry => ({
-  kind: 'manga',
-  title: row.title,
-  altTitle: englishAltTitle(row.title, row.titleEnglish),
-  href: searchHref('manga', { q: row.title }),
-  imageUrl: buildMangaCoverUrl(row.malId, 'large'),
-  workUrls: [],
-  synopsis: cleanSynopsis(row.synopsis),
-  metric: membersMetric(row.members),
-  fields: [
-    ...field('Type', humanize(row.type)),
-    ...field(
-      'Author',
-      row.authors.map(flipName).join(HOME_TRENDING_NAMES_SEPARATOR)
-    ),
-    ...field('Serialized', row.serialization),
-    ...field('Since', row.year ? String(row.year) : null),
-    ...field('Chapters', row.chapters),
-    ...field('Volumes', row.volumes),
-    ...scoreField('Score', formatScore(row.score)),
-    ...field('Status', humanize(row.status)),
-  ],
-})
+export const mapMangaEntry = (row: TrendingMangaRow): TrendingEntry => {
+  const { malId, title, titleEnglish } = row
+  return {
+    kind: 'manga',
+    title,
+    altTitle: getEnglishAltTitle(title, titleEnglish),
+    href: buildSearchHref('manga', { q: title }),
+    imageUrl: buildMangaCoverUrl(malId, 'large'),
+    workUrls: [],
+    synopsis: cleanSynopsis(row.synopsis),
+    metric: buildMembersMetric(row.members),
+    fields: [
+      ...createField('Type', humanize(row.type)),
+      ...createField(
+        'Author',
+        row.authors.map(flipName).join(HOME_TRENDING_NAMES_SEPARATOR)
+      ),
+      ...createField('Serialized', row.serialization),
+      ...createField('Since', row.year ? String(row.year) : null),
+      ...createField('Chapters', row.chapters),
+      ...createField('Volumes', row.volumes),
+      ...createScoreField('Score', formatScore(row.score)),
+      ...createField('Status', humanize(row.status)),
+    ],
+  }
+}
 
 /** The music pick: the anime pick's first opening. */
 export const mapMusicEntry = (row: TrendingMusicRow): TrendingEntry => {
@@ -112,19 +120,22 @@ export const mapMusicEntry = (row: TrendingMusicRow): TrendingEntry => {
     kind: 'music',
     title,
     altTitle: row.artists.join(', ') || undefined,
-    href: searchHref('music', { q: title }),
+    href: buildSearchHref('music', { q: title }),
     imageUrl: buildSongCoverUrl(row.id),
     workUrls: [],
-    metric: membersMetric(row.members),
+    metric: buildMembersMetric(row.members),
     fields: [
-      ...field('Artist', row.artists.join(', ')),
-      ...field('Kind', `Opening${row.sequence ? ` ${row.sequence}` : ''}`),
-      ...field('Anime', row.anime),
-      ...field(
+      ...createField('Artist', row.artists.join(', ')),
+      ...createField(
+        'Kind',
+        `Opening${row.sequence ? ` ${row.sequence}` : ''}`
+      ),
+      ...createField('Anime', row.anime),
+      ...createField(
         'Episodes',
         row.episodes?.replace(HOME_TRENDING_EPISODES_PREFIX, '')
       ),
-      ...field('Year', year ? String(year) : null),
+      ...createField('Year', year ? String(year) : null),
     ],
   }
 }

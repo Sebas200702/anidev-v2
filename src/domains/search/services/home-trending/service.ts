@@ -18,7 +18,7 @@ import {
   type TrendingEntry,
   type TrendingKind,
 } from '@search/mappers/home-trending'
-import { homeTrendingRepository as repo } from '@search/repositories/home-trending'
+import { homeTrendingRepository } from '@search/repositories/home-trending'
 import { logger } from '@utils/logger-util'
 import {
   HOME_TRENDING_CACHE_KEY,
@@ -33,7 +33,7 @@ type Loader = () => Promise<TrendingEntry | undefined>
  * so both share one anime query.
  */
 const buildLoaders = (): Record<TrendingKind, Loader> => {
-  const anime = repo.getAnime()
+  const anime = homeTrendingRepository.getAnime()
   return {
     anime: async () => {
       const row = await anime
@@ -44,18 +44,31 @@ const buildLoaders = (): Record<TrendingKind, Loader> => {
       )
       return mapAnimeEntry(row, media[row.malId] ?? [])
     },
-    manga: async () => mapOptional(await repo.getManga(), mapMangaEntry),
+    manga: async () =>
+      mapOptional(await homeTrendingRepository.getManga(), mapMangaEntry),
     character: async () =>
-      mapOptional(await repo.getCharacter(), mapCharacterEntry),
+      mapOptional(
+        await homeTrendingRepository.getCharacter(),
+        mapCharacterEntry
+      ),
     music: async () => {
       const row = await anime
-      return row && mapOptional(await repo.getMusic(row.malId), mapMusicEntry)
+      return (
+        row &&
+        mapOptional(
+          await homeTrendingRepository.getMusic(row.malId),
+          mapMusicEntry
+        )
+      )
     },
-    artist: async () => mapOptional(await repo.getArtist(), mapArtistEntry),
-    studio: async () => mapOptional(await repo.getStudio(), mapStudioEntry),
+    artist: async () =>
+      mapOptional(await homeTrendingRepository.getArtist(), mapArtistEntry),
+    studio: async () =>
+      mapOptional(await homeTrendingRepository.getStudio(), mapStudioEntry),
     magazine: async () =>
-      mapOptional(await repo.getMagazine(), mapMagazineEntry),
-    staff: async () => mapOptional(await repo.getStaff(), mapStaffEntry),
+      mapOptional(await homeTrendingRepository.getMagazine(), mapMagazineEntry),
+    staff: async () =>
+      mapOptional(await homeTrendingRepository.getStaff(), mapStaffEntry),
   }
 }
 

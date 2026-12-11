@@ -17,16 +17,16 @@ import {
   HOME_TRENDING_STAFF_METRIC_LABEL,
   HOME_TRENDING_TITLES_SEPARATOR,
 } from './constants'
-import { field, firstParagraph, searchHref } from './helpers'
+import { createField, getFirstParagraph, buildSearchHref } from './helpers'
 import type { TrendingEntry } from './types'
 
-const posters = (ids: number[]) =>
+const buildPosterUrls = (ids: number[]) =>
   ids.map((malId) => buildAnimePosterUrl(malId, 'small'))
 
 const joinTitles = (titles: string[]) =>
   titles.join(HOME_TRENDING_TITLES_SEPARATOR) || undefined
 
-const voiceIn = (row: TrendingCharacterRow, language: string) => {
+const findVoiceName = (row: TrendingCharacterRow, language: string) => {
   const voice = row.voices.find((entry) => entry.language === language)
   return voice ? flipName(voice.name) : null
 }
@@ -40,17 +40,17 @@ export const mapCharacterEntry = (row: TrendingCharacterRow): TrendingEntry => {
     title,
     altTitle: lead?.title,
     nativeName: row.nameKanji ?? undefined,
-    href: searchHref('characters', { q: title }),
+    href: buildSearchHref('characters', { q: title }),
     imageUrl: buildPortraitUrl('character', row.malId, 'large'),
     workUrls: [],
-    synopsis: firstParagraph(row.about),
+    synopsis: getFirstParagraph(row.about),
     metric: { label: 'Favorites', value: formatCompact(row.favorites) ?? '0' },
     fields: [
-      ...field('Series', lead?.title),
-      ...field('Role', lead?.role),
-      ...field('Voice (JP)', voiceIn(row, 'Japanese')),
-      ...field('Voice (EN)', voiceIn(row, 'English')),
-      ...field(
+      ...createField('Series', lead?.title),
+      ...createField('Role', lead?.role),
+      ...createField('Voice (JP)', findVoiceName(row, 'Japanese')),
+      ...createField('Voice (EN)', findVoiceName(row, 'English')),
+      ...createField(
         'Appears in',
         row.appearances ? `${row.appearances} anime` : null
       ),
@@ -65,18 +65,18 @@ export const mapArtistEntry = (row: TrendingArtistRow): TrendingEntry => {
     kind: 'artist',
     title: row.name,
     altTitle: joinTitles(row.topSongs.map((song) => song.anime)),
-    href: searchHref('artists', { q: row.name }),
+    href: buildSearchHref('artists', { q: row.name }),
     imageUrl:
       row.hasPortrait && row.staffId
         ? buildPortraitUrl('staff', row.staffId, 'large')
         : undefined,
-    workUrls: posters(row.topSongs.map((song) => song.animeId)),
+    workUrls: buildPosterUrls(row.topSongs.map((song) => song.animeId)),
     metric: { label: 'Theme songs', value: String(row.songs) },
     fields: [
-      ...field('Top song', top?.title),
-      ...field('From', top?.anime),
-      ...field('Songs', row.songs),
-      ...field('Anime', row.animes),
+      ...createField('Top song', top?.title),
+      ...createField('From', top?.anime),
+      ...createField('Songs', row.songs),
+      ...createField('Anime', row.animes),
     ],
   }
 }
@@ -88,17 +88,17 @@ export const mapStaffEntry = (row: TrendingStaffRow): TrendingEntry => {
     kind: 'staff',
     title,
     altTitle: joinTitles(row.works.map((work) => work.title)),
-    href: searchHref('staff', { q: title }),
+    href: buildSearchHref('staff', { q: title }),
     imageUrl: buildPortraitUrl('staff', row.malId, 'large'),
-    workUrls: posters(row.works.map((work) => work.malId)),
+    workUrls: buildPosterUrls(row.works.map((work) => work.malId)),
     metric: {
       label: HOME_TRENDING_STAFF_METRIC_LABEL,
       value: String(row.credits),
     },
     fields: [
-      ...field('Roles', row.roles),
-      ...field('Credits', row.credits),
-      ...field('Best known', row.works[0]?.title),
+      ...createField('Roles', row.roles),
+      ...createField('Credits', row.credits),
+      ...createField('Best known', row.works[0]?.title),
     ],
   }
 }

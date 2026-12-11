@@ -31,7 +31,7 @@ vi.mock('@utils/logger-util', () => ({
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
 }))
 
-const repo = vi.hoisted(() => ({
+const repository = vi.hoisted(() => ({
   getAnime: vi.fn(),
   getManga: vi.fn(),
   getCharacter: vi.fn(),
@@ -42,7 +42,7 @@ const repo = vi.hoisted(() => ({
   getStaff: vi.fn(),
 }))
 vi.mock('@search/repositories/home-trending', () => ({
-  homeTrendingRepository: repo,
+  homeTrendingRepository: repository,
 }))
 vi.mock('@media/services/get-anime-media', () => ({
   getAnimeMediaByIds: vi.fn().mockResolvedValue({}),
@@ -54,20 +54,32 @@ const { homeTrendingService } = await import('@search/services/home-trending')
 const work = { malId: 1, title: 'Work' }
 
 const stubAllPicks = () => {
-  repo.getAnime.mockResolvedValue({ malId: 21, title: 'One Piece' })
-  repo.getManga.mockResolvedValue({ malId: 2, title: 'Berserk', authors: [] })
-  repo.getCharacter.mockResolvedValue({
+  repository.getAnime.mockResolvedValue({ malId: 21, title: 'One Piece' })
+  repository.getManga.mockResolvedValue({
+    malId: 2,
+    title: 'Berserk',
+    authors: [],
+  })
+  repository.getCharacter.mockResolvedValue({
     malId: 3,
     name: 'Gojou, Satoru',
     series: [],
     voices: [],
     appearances: 1,
   })
-  repo.getMusic.mockResolvedValue({ id: 4, title: 'Believe', artists: [] })
-  repo.getArtist.mockResolvedValue({ id: 5, name: 'LiSA', topSongs: [] })
-  repo.getStudio.mockResolvedValue({ malId: 6, title: 'MAPPA', works: [work] })
-  repo.getMagazine.mockResolvedValue({ title: 'Jump', works: [work] })
-  repo.getStaff.mockResolvedValue({ malId: 8, name: 'X', works: [work] })
+  repository.getMusic.mockResolvedValue({
+    id: 4,
+    title: 'Believe',
+    artists: [],
+  })
+  repository.getArtist.mockResolvedValue({ id: 5, name: 'LiSA', topSongs: [] })
+  repository.getStudio.mockResolvedValue({
+    malId: 6,
+    title: 'MAPPA',
+    works: [work],
+  })
+  repository.getMagazine.mockResolvedValue({ title: 'Jump', works: [work] })
+  repository.getStaff.mockResolvedValue({ malId: 8, name: 'X', works: [work] })
 }
 
 describe('homeTrendingService.getDossier', () => {
@@ -93,12 +105,12 @@ describe('homeTrendingService.getDossier', () => {
 
   it('reads the music pick from the anime pick', async () => {
     await homeTrendingService.getDossier()
-    expect(repo.getMusic).toHaveBeenCalledWith(21)
+    expect(repository.getMusic).toHaveBeenCalledWith(21)
   })
 
   it('omits a pick that fails or finds nothing, without caching', async () => {
-    repo.getManga.mockRejectedValueOnce(new Error('db down'))
-    repo.getStaff.mockResolvedValueOnce(undefined)
+    repository.getManga.mockRejectedValueOnce(new Error('db down'))
+    repository.getStaff.mockResolvedValueOnce(undefined)
 
     const entries = await homeTrendingService.getDossier()
 

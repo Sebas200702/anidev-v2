@@ -15,7 +15,7 @@ import type { MediaAsset } from '@media/types/media-types'
 type Fetched = { asset: MediaAsset; buffer: Buffer }
 
 /** Lightness of a fetched logo; an unreadable image counts as dark. */
-const scoreOf = (fetched: Fetched) =>
+const getLightnessScore = (fetched: Fetched) =>
   measureLogoLightness(fetched.buffer).catch(() => 0)
 
 /**
@@ -50,11 +50,11 @@ export const fetchReadableLogo = async (
     return fetchFirstAvailable(candidates.slice(head.length), fetchBuffer)
   }
 
-  const scores = await Promise.all(live.map(scoreOf))
+  const scores = await Promise.all(live.map(getLightnessScore))
   const [preferred] = scores
   if (preferred >= READABLE_LOGO.minLightness) return live[0]
-  const best = scores.indexOf(Math.max(...scores))
-  return scores[best] - preferred >= READABLE_LOGO.minGain
-    ? live[best]
+  const bestIndex = scores.indexOf(Math.max(...scores))
+  return scores[bestIndex] - preferred >= READABLE_LOGO.minGain
+    ? live[bestIndex]
     : live[0]
 }

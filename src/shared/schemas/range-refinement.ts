@@ -12,20 +12,20 @@ import type { z } from 'zod'
  * Adds a custom issue on `minKey` when both bounds are set and out of order.
  *
  * @param value - Parsed object holding both bounds
- * @param ctx - The `superRefine` context
+ * @param context - The `superRefine` context
  * @param minKey - Lower-bound key (receives the issue)
  * @param maxKey - Upper-bound key
  *
  * @example
  * ```typescript
- * schema.superRefine((value, ctx) =>
- *   refineRange(value, ctx, 'yearFrom', 'yearTo')
+ * schema.superRefine((value, context) =>
+ *   refineRange(value, context, 'yearFrom', 'yearTo')
  * )
  * ```
  */
 export const refineRange = <K extends string>(
   value: Partial<Record<K, number | undefined>>,
-  ctx: z.RefinementCtx,
+  context: z.RefinementCtx,
   minKey: K,
   maxKey: K
 ): void => {
@@ -33,7 +33,7 @@ export const refineRange = <K extends string>(
   const max = value[maxKey]
   if (min === undefined || max === undefined || min <= max) return
 
-  ctx.addIssue({
+  context.addIssue({
     code: 'custom',
     path: [minKey],
     message: `${minKey} must be less than or equal to ${maxKey}`,

@@ -38,11 +38,11 @@ export const homeShelvesService = {
     random: RandomSource = Math.random
   ): Promise<AnyHomeShelf[]> {
     const used = new Map<HomeShelfKind, Set<string>>()
-    const usedFor = (kind: HomeShelfKind) =>
+    const getUsedSet = (kind: HomeShelfKind) =>
       used.get(kind) ?? used.set(kind, new Set()).get(kind) ?? new Set()
 
     const results = await Promise.allSettled(
-      HOME_SHELF_LAYOUT.map((kind) => loaders[kind](random, usedFor(kind)))
+      HOME_SHELF_LAYOUT.map((kind) => loaders[kind](random, getUsedSet(kind)))
     )
     return results.flatMap((result) =>
       result.status === 'fulfilled' && result.value.items.length !== 0

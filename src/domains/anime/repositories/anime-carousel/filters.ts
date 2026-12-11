@@ -25,7 +25,7 @@ import {
 } from 'drizzle-orm'
 
 /** Ids of anime that have every media type a slide needs. */
-const withRequiredMedia = (mediaTypes: readonly string[]) =>
+const selectAnimeWithRequiredMedia = (mediaTypes: readonly string[]) =>
   db
     .select({ animeId: animeMedia.animeId })
     .from(animeMedia)
@@ -56,7 +56,7 @@ export const buildCarouselFilters = (
   const { genreId, years } = criteria
 
   return and(
-    inArray(anime.malId, withRequiredMedia(requiredMedia)),
+    inArray(anime.malId, selectAnimeWithRequiredMedia(requiredMedia)),
     safeRating(),
     gt(anime.popularityRank, 0),
     lte(anime.popularityRank, CAROUSEL_POPULARITY_CAP),

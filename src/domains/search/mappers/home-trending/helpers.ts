@@ -26,7 +26,7 @@ const toFieldText = (value: string | number | null | undefined) => {
 }
 
 /** `[{ key, value }]` when `value` is present, else `[]` (for `flatMap`). */
-export const field = (
+export const createField = (
   key: string,
   value: string | number | null | undefined
 ): TrendingField[] => {
@@ -34,8 +34,8 @@ export const field = (
   return text === undefined ? [] : [{ key, value: text }]
 }
 
-/** Like {@link field}, flagged to render in the score colour. */
-export const scoreField = (
+/** Like {@link createField}, flagged to render in the score colour. */
+export const createScoreField = (
   key: string,
   value: string | number | null | undefined
 ): TrendingField[] => {
@@ -60,13 +60,13 @@ export const humanize = (value: string | null | undefined) => {
 export const cleanSynopsis = (text: string | null | undefined) =>
   text?.replace(SYNOPSIS_CREDIT_PATTERN, '').trim() || undefined
 
-/** `text` cut at a word to at most `max` characters, `…` included. */
+/** `text` cut at a word to at most `maxLength` characters, `…` included. */
 export const truncateAtWord = (
   text: string,
-  max = HOME_TRENDING_SYNOPSIS_MAX
+  maxLength = HOME_TRENDING_SYNOPSIS_MAX
 ) => {
-  if (text.length <= max) return text
-  const cut = text.slice(0, max - 1)
+  if (text.length <= maxLength) return text
+  const cut = text.slice(0, maxLength - 1)
   const space = cut.lastIndexOf(' ')
   return `${(space > 0 ? cut.slice(0, space) : cut).trimEnd()}…`
 }
@@ -78,7 +78,7 @@ const isFactBlock = (paragraph: string) =>
  * First prose paragraph of a profile (`Label: value` blocks skipped),
  * without credits and cut at a word.
  */
-export const firstParagraph = (text: string | null | undefined) => {
+export const getFirstParagraph = (text: string | null | undefined) => {
   const prose = cleanSynopsis(text)
     ?.split(HOME_TRENDING_PARAGRAPH_BREAK)
     .map((paragraph) => paragraph.trim())
@@ -90,7 +90,7 @@ export const firstParagraph = (text: string | null | undefined) => {
  * Search of one catalog (for catalogs without detail pages): a text query
  * (`{ q }`) or a facet (`{ producer: [56] }`).
  */
-export const searchHref = (
+export const buildSearchHref = (
   type: SearchType,
   facets: Partial<Omit<SearchUrlState, 'type'>>
 ) =>
