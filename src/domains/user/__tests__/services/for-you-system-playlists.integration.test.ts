@@ -171,23 +171,37 @@ describe.skipIf(!enabled)('system playlists + for you (integration)', () => {
     expect(rows[0]).toEqual({ like_count: 1, likes: 1 })
   })
 
-  it('for you: personalized from history, excludes recent plays, only playable non-adult tracks, deterministic', async () => {
-    const userId = await newUser('history')
-    await play(T1, userId, 1) // recent: seeds the taste and is excluded
-    await play(T2, userId, 20) // older than 14 days: seeds, may come back
+  const mixIds = async (userId: string) => {
+    const { mixes } = await forYouService.list(userId)
+    return Object.fromEntries(
+      await Promise.all(
+        mixes.map(async (mix) => [
+          mix.key,
+          (await forYouService.getMix(userId, mix.key)).tracks.map(
+            (card) => card.id
+          ),
+        ])
+      )
+    ) as Record<string, number[]>
+  }
 
-    const result = await forYouService.get(userId)
-    expect(result.source).toBe('personalized')
-    // Every candidate shares artist + anime + genre, so ties keep the
-    // best-anime-score, then lowest-id discovery order.
-    expect(result.tracks.map((card) => card.id)).toEqual([T2, T3, T4, T5])
+  it('for you: taste and anime mixes from history, only playable non-adult tracks, deterministic', async () => {
+    const userId = await newUser('history')
+    await play(T1, userId, 1)
+    await play(T2, userId, 20)
+
+    const mixes = await mixIds(userId)
+    // The user's own tracks first, then the rest by best anime score, then id.
+    expect(mixes[`taste:artist:${artistId}`]).toEqual([T1, T2, T3, T4, T5])
+    expect(mixes[`anime:${B1}`]).toEqual([T1, T2, T3, T4, T5])
+    // Discovery would only have T3-T5 (< 5 tracks): omitted.
+    expect(mixes.discovery).toBeUndefined()
+    expect(mixes.popular).toBeUndefined()
 
     const second = await newUser('history-again')
     await play(T1, second, 1)
     await play(T2, second, 20)
-    expect(
-      (await forYouService.get(second)).tracks.map((card) => card.id)
-    ).toEqual(result.tracks.map((card) => card.id))
+    expect(await mixIds(second)).toEqual(mixes)
   })
 
   it('for you: plays of other users and anonymous plays do not seed the taste', async () => {
@@ -195,20 +209,38 @@ describe.skipIf(!enabled)('system playlists + for you (integration)', () => {
     const viewer = await newUser('other-viewer')
     await play(T1, owner, 1)
     await play(T2, null, 1)
-    const result = await forYouService.get(viewer)
-    expect(result.source).toBe('popular')
+    expect(Object.keys(await mixIds(viewer))).toEqual(['popular'])
   })
 
-  it('for you: no history falls back to popular, and a seed without candidates does too', async () => {
+  it('for you: no history falls back to one popular mix, and a seed without candidates does too', async () => {
     const empty = await newUser('empty')
-    const emptyResult = await forYouService.get(empty)
-    expect(emptyResult.source).toBe('popular')
-    expect(emptyResult.tracks.length).toBeLessThanOrEqual(30)
+    const { mixes } = await forYouService.list(empty)
+    expect(mixes.map((mix) => mix.key)).toEqual(['popular'])
+    expect(mixes[0]?.trackCount).toBeLessThanOrEqual(30)
 
     const lonely = await newUser('lonely')
     await play(T8, lonely, 1) // no artist, anime or genre: nothing to rank
-    const lonelyResult = await forYouService.get(lonely)
-    expect(lonelyResult.source).toBe('popular')
-    expect(lonelyResult.tracks.map((card) => card.id)).not.toContain(T8)
+    const lonelyMixes = await mixIds(lonely)
+    expect(Object.keys(lonelyMixes)).toEqual(['popular'])
+    expect(lonelyMixes.popular).not.toContain(T8)
+  })
+
+  it('for you: a mix saved as a playlist is a private snapshot in order', async () => {
+    const userId = await newUser('saver')
+    await play(T1, userId, 1)
+    await play(T2, userId, 20)
+    const saved = await forYouService.saveMix(userId, `anime:${B1}`)
+    expect(saved).toMatchObject({
+      name: 'Mix: T6d B1',
+      visibility: 'private',
+      sourcePlaylistId: null,
+      trackCount: 5,
+    })
+    const { rows } = await pool.query(
+      'SELECT music_id FROM playlist_track WHERE playlist_id = $1 ORDER BY position',
+      [saved.id]
+    )
+    expect(rows.map((row) => row.music_id)).toEqual([T1, T2, T3, T4, T5])
+    await pool.query('DELETE FROM playlist WHERE id = $1', [saved.id])
   })
 })

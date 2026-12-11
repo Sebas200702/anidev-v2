@@ -21,7 +21,7 @@ const idParam = z.coerce.number().int().positive().max(INT32_MAX)
 const playlistIdParams = z.object({ playlistId: idParam })
 const noBody = z.unknown().optional()
 
-const playlistName = z
+export const playlistName = z
   .string()
   .trim()
   .min(PLAYLIST_NAME_MIN_LENGTH)

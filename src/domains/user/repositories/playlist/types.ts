@@ -59,6 +59,15 @@ export type CreateResult =
   | { status: 'created'; row: PlaylistRow }
   | { status: 'limit' }
 
+/** Input of `createWithTracks`. */
+export interface CreateWithTracksParams {
+  userId: string
+  name: string
+  musicIds: number[]
+  maxPlaylists: number
+  maxTracks: number
+}
+
 /** `invalid` leaves the playlist untouched. */
 export type ReorderResult = 'ok' | 'invalid'
 

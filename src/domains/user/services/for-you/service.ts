@@ -1,81 +1,98 @@
 /**
- * "For you": a per-user recommendation computed on request.
+ * "For you": per-user mixes computed on request.
  *
  * @module domains/user/services/for-you/service
  * @remarks
- * Never stored (system playlists have no user). Taste seeds are the user's
- * recent plays plus the tracks of the playlists they own or liked; the top
- * artists, anime and genres of those seeds are expanded into candidates,
- * minus what they played in the last {@link FOR_YOU_RECENT_PLAY_DAYS} days.
- * No history (or no candidates) falls back to the popular list. The result is
- * cached per user for {@link FOR_YOU_CACHE_TTL_SECONDS}.
+ * Never stored (system playlists have no user). The computed set of mixes is
+ * cached per user for {@link FOR_YOU_CACHE_TTL_SECONDS} as ids only; the list,
+ * the detail and the save routes all read that one entry, so a mix key shown
+ * in the list resolves to the same tracks until the TTL ends.
  */
+import { filterPublicTracks } from '@music/repositories/for-you'
 import { cacheGet, cacheSet } from '@lib/cache'
-import { musicPlayRepository } from '@music/repositories/music-play'
-import { systemPlaylistTracksRepository as catalog } from '@music/repositories/system-playlist-tracks'
-import { playlistTasteRepository } from '@user/repositories/playlist'
+import { DomainError } from '@shared/errors/app-error'
+import { ErrorCodes } from '@shared/errors/codes'
+import { playlistService } from '../playlist'
 import { loadTrackCards } from '../playlist/helpers'
+import { computeMixes } from './compute'
 import {
   FOR_YOU_CACHE_PREFIX,
   FOR_YOU_CACHE_TTL_SECONDS,
-  FOR_YOU_RECENT_PLAY_DAYS,
-  FOR_YOU_RECENT_PLAY_LIMIT,
-  FOR_YOU_SEED_PLAY_LIMIT,
-  FOR_YOU_SEED_PLAYLIST_LIMIT,
-  FOR_YOU_SEED_WINDOW_DAYS,
-  FOR_YOU_TRACK_LIMIT,
+  MIX_DEFAULT_NAMES,
+  MIX_PREVIEW_TRACKS,
 } from './constants'
-import { rankByTaste } from './rank'
-import type { ForYou } from './types'
+import type { MixDetail, MixListItem, StoredMix, StoredMixSet } from './types'
 
-const DAY_MS = 24 * 60 * 60 * 1000
-const daysAgo = (days: number) => new Date(Date.now() - days * DAY_MS)
+const summarize = ({ trackIds, ...mix }: StoredMix) => ({
+  ...mix,
+  trackCount: trackIds.length,
+})
 
-const compute = async (userId: string): Promise<ForYou> => {
-  const [played, recent, playlistTracks] = await Promise.all([
-    musicPlayRepository.findPlayedByUser(
-      userId,
-      daysAgo(FOR_YOU_SEED_WINDOW_DAYS),
-      FOR_YOU_SEED_PLAY_LIMIT
-    ),
-    musicPlayRepository.findPlayedByUser(
-      userId,
-      daysAgo(FOR_YOU_RECENT_PLAY_DAYS),
-      FOR_YOU_RECENT_PLAY_LIMIT
-    ),
-    playlistTasteRepository.findTasteTrackIds(
-      userId,
-      FOR_YOU_SEED_PLAYLIST_LIMIT
-    ),
-  ])
-  const excluded = new Set(recent)
-  const seeds = [...new Set([...played, ...playlistTracks])]
-  const ranked = seeds.length ? await rankByTaste(seeds, excluded) : []
-  if (ranked.length > 0) {
-    const ids = ranked.slice(0, FOR_YOU_TRACK_LIMIT)
-    return { source: 'personalized', tracks: await loadTrackCards(ids) }
-  }
-  const popular = await catalog.findPopularTracks(
-    FOR_YOU_TRACK_LIMIT + excluded.size
-  )
-  const ids = popular
-    .filter((id) => !excluded.has(id))
-    .slice(0, FOR_YOU_TRACK_LIMIT)
-  return { source: 'popular', tracks: await loadTrackCards(ids) }
+const loadSet = async (userId: string): Promise<StoredMixSet> => {
+  const key = `${FOR_YOU_CACHE_PREFIX}:${userId}`
+  const cached = await cacheGet<StoredMixSet>(key)
+  if (cached) return cached
+  const set = await computeMixes(userId)
+  await cacheSet(key, set, { ttlSeconds: FOR_YOU_CACHE_TTL_SECONDS })
+  return set
 }
 
+const mixNotFound = (mixKey: string) =>
+  new DomainError(ErrorCodes.PLAYLIST_NOT_FOUND, 'Mix not found', { mixKey })
+
+const requireMix = async (userId: string, mixKey: string) => {
+  const mix = (await loadSet(userId)).mixes.find((m) => m.key === mixKey)
+  if (!mix) throw mixNotFound(mixKey)
+  return mix
+}
+
+/** English default name of a saved mix. */
+const defaultName = (mix: StoredMix) =>
+  mix.seed
+    ? `Mix: ${mix.seed.name || mix.key}`
+    : (MIX_DEFAULT_NAMES[mix.kind as keyof typeof MIX_DEFAULT_NAMES] ?? 'Mix')
+
 export const forYouService = {
+  /** The mixes of `userId` with their first tracks as music cards. */
+  async list(userId: string): Promise<{ mixes: MixListItem[] }> {
+    const { mixes } = await loadSet(userId)
+    return {
+      mixes: await Promise.all(
+        mixes.map(async (mix) => ({
+          ...summarize(mix),
+          previewTracks: await loadTrackCards(
+            mix.trackIds.slice(0, MIX_PREVIEW_TRACKS)
+          ),
+        }))
+      ),
+    }
+  },
+
+  /** @throws 404 `PLAYLIST_NOT_FOUND` when `mixKey` is not in the current set. */
+  async getMix(userId: string, mixKey: string): Promise<MixDetail> {
+    const mix = await requireMix(userId, mixKey)
+    return {
+      mix: summarize(mix),
+      tracks: await loadTrackCards(mix.trackIds),
+    }
+  },
+
   /**
-   * Recommended tracks for `userId`, as music cards in rank order.
+   * Snapshots a mix into a new private playlist of the user (no dedupe: saving
+   * twice makes two), through the playlist service's cap-safe paths.
    *
-   * @throws {InfraError} On database failure
+   * Tracks deleted or no longer public since the mix was cached are skipped.
+   *
+   * @throws 404 unknown mix or no saveable track left, 409 `PLAYLIST_LIMIT_EXCEEDED` at the cap
    */
-  async get(userId: string): Promise<ForYou> {
-    const key = `${FOR_YOU_CACHE_PREFIX}:${userId}`
-    const cached = await cacheGet<ForYou>(key)
-    if (cached) return cached
-    const result = await compute(userId)
-    await cacheSet(key, result, { ttlSeconds: FOR_YOU_CACHE_TTL_SECONDS })
-    return result
+  async saveMix(userId: string, mixKey: string, name?: string) {
+    const mix = await requireMix(userId, mixKey)
+    const trackIds = await filterPublicTracks(mix.trackIds)
+    if (trackIds.length === 0) throw mixNotFound(mixKey)
+    return playlistService.createWithTracks(
+      userId,
+      name ?? defaultName(mix),
+      trackIds
+    )
   },
 }
