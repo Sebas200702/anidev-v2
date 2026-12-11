@@ -6,7 +6,7 @@
  * Mirrors the scraper's canonical table (`canonicalizeLanguage`) as a defense
  * for rows written before it existed. Keys are lowercase. Miruro truncations
  * without a label resolve to their majority meaning: `po` → `pt`,
- * `sp` → `es`; the label-aware overrides live in `LABEL_OVERRIDES`.
+ * `sp` → `es`, `ma` → `ms`; the label-aware overrides live in `LABEL_OVERRIDES`.
  */
 
 /** Lowercase raw value → canonical BCP-47 code. */
@@ -89,6 +89,8 @@ export const LANGUAGE_CODE_MAP: Readonly<Record<string, string>> = {
   dutch: 'nl',
   gr: 'el',
   cz: 'cs',
+  // Miruro `sun` prefix of "Malay"; there is no ISO 639-1 `ma` to clash with.
+  ma: 'ms',
 }
 
 /** Label hints that disambiguate a truncated Miruro code. */
@@ -102,6 +104,14 @@ export const LABEL_OVERRIDES: ReadonlyArray<{
   { raw: 'po', hint: /por/i, code: 'pt' },
   { raw: 'sp', hint: /latin|latam|419/i, code: 'es-419' },
   { raw: 'sp', hint: /europ|castil|spain|espa/i, code: 'es' },
+  {
+    raw: 'ch',
+    hint: /tradition|hant|taiwan|cantonese|hong ?kong|繁/i,
+    code: 'zh-Hant',
+  },
+  { raw: 'ma', hint: /malay|melayu/i, code: 'ms' },
+  { raw: 'mi', hint: /english/i, code: 'en' },
+  { raw: 'pi', hint: /pilipino|filipino|tagalog/i, code: 'fil' },
 ]
 
 /** Fixed native labels used when `Intl.DisplayNames` cannot resolve a code. */

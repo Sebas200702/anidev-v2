@@ -127,12 +127,40 @@ describe('generic language fallback', () => {
     expect(code('po')).toBe('pt')
   })
 
-  it.each(['xx', 'Klingon', '', '  ', 'spl', 'ma', 'und', 'root', '12'])(
+  it.each(['xx', 'Klingon', '', '  ', 'spl', 'und', 'root', '12'])(
     'returns null for unrecognised %j',
     (raw) => {
       expect(normalizeSubtitleLanguage(raw)).toBeNull()
     }
   )
+
+  // Mirrors tests/canonicalLanguage.test.ts in the scraper (audit labels).
+  it.each([
+    ['ch', 'Chinese (中文（简体） Netflix)', 'zh-Hans'],
+    ['ch', 'Chinese (中文（繁體）| 繁化姬 Netflix)', 'zh-Hant'],
+    ['ch', 'Chinese (Traditional)', 'zh-Hant'],
+    ['ma', 'Malay (Bahasa Melayu Malay, Netflix)', 'ms'],
+    ['ta', 'Tamil', 'ta'],
+    ['te', 'Telugu', 'te'],
+    ['mi', 'Middle English (English Honorific, MTBB)', 'en'],
+    ['pi', 'Pilipino (Filipino) [Netflix', 'fil'],
+    ['ar', 'Arabic (العربية Saudi Arabia, Crunchyroll)', 'ar'],
+    ['hi', 'Hindi (हिंदी Hindi, Crunchyroll)', 'hi'],
+    ['po', 'Polish (Polski Polish Fansub Frixy Subs)', 'pl'],
+    ['po', 'Portuguese (Brazil, Crunchyroll)', 'pt-BR'],
+    ['po', 'Portuguese (Português Brasil, Crunchyroll)', 'pt-BR'],
+    ['sp', 'Spanish (Español Latin America, Crunchyroll)', 'es-419'],
+    ['sp', 'Spanish (Español Spanish, Crunchyroll)', 'es'],
+    ['sp', 'Spanish (Laos, LA, Crunchyroll)', 'es'],
+    ['gr', undefined, 'el'],
+    ['cz', undefined, 'cs'],
+  ])('resolves %s + %s to %s like the scraper', (raw, label, expected) => {
+    expect(code(raw, label)).toBe(expected)
+  })
+
+  it('maps a labelless ma to Malay (the only Miruro meaning of ma)', () => {
+    expect(code('ma')).toBe('ms')
+  })
 
   it('labels generic codes natively', () => {
     expect(normalizeSubtitleLanguage('hun')?.label).toBe('Magyar')

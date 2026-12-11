@@ -1,7 +1,8 @@
 -- Rewrites raw episode_subtitle.language values to canonical BCP-47 codes
 -- (mirror of src/domains/streaming/languages/constants.ts). Idempotent.
 -- Ambiguous Miruro truncations carry no label here, so the documented
--- majority meaning applies: po -> pt, sp -> es, ch -> zh-Hans.
+-- majority meaning applies: po -> pt, sp -> es, ch -> zh-Hans, ma -> ms
+-- (Miruro's "Malay"; confirmed by the local rows' sources).
 -- Any other real ISO 639 / BCP-47 tag keeps its value or gets the entries
 -- below (identical to the TS generic fallback); strings that are not a
 -- recognised language are left untouched (the API drops them at read time).
@@ -28,7 +29,7 @@ INSERT INTO "_lang_map" ("raw", "code") VALUES
   ('pl','pl'),('pol','pl'),('polish','pl'),
   ('th','th'),('tha','th'),('thai','th'),
   ('nl','nl'),('du','nl'),('nld','nl'),('dut','nl'),('dutch','nl'),
-  ('gr','el'),('cz','cs'),
+  ('gr','el'),('cz','cs'),('ma','ms'),
   ('hun','hu'),('dan','da'),('bul','bg'),('srp','sr'),('ces','cs'),('cze','cs'),
   ('swe','sv'),('may','ms'),('msa','ms'),('tam','ta'),('ukr','uk'),('sqi','sq'),
   ('alb','sq'),('mal','ml'),('tel','te'),('sin','si'),('slv','sl'),('kat','ka'),
