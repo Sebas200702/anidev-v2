@@ -12,6 +12,7 @@
  */
 import Picture from '@components/picture/picture.astro'
 import { MediaPlaceholder } from '@components/media-placeholder'
+import { getMediaPlaceholderSlotTier } from '@utils/media-placeholder'
 import type { MediaPlaceholderKind } from '@utils/media-placeholder'
 
 interface Props {
@@ -39,6 +40,6 @@ const { imageUrl, width, height, placeholder = 'character-portrait' } = Astro.pr
       />
     </span>
   ) : (
-    <MediaPlaceholder kind={placeholder} small={Math.min(width, height) < 80} />
+    <MediaPlaceholder kind={placeholder} tier={getMediaPlaceholderSlotTier(Math.min(width, height))} />
   )
 }

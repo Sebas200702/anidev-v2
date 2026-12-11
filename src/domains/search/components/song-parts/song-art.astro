@@ -8,6 +8,7 @@
  */
 import Picture from '@components/picture/picture.astro'
 import { MediaPlaceholder } from '@components/media-placeholder'
+import { getMediaPlaceholderSlotTier } from '@utils/media-placeholder'
 import { toLqipUrl } from '@utils/media-variant'
 
 interface Props {
@@ -26,7 +27,7 @@ const { imageUrl, size } = Astro.props as Props
         <Picture imageUrl={imageUrl} smallImageUrl={toLqipUrl(imageUrl)} alt="" imageStyles="size-full object-cover" width={size} height={size} />
       </span>
     ) : (
-      <MediaPlaceholder kind="music-cover" small={size < 80} />
+      <MediaPlaceholder kind="music-cover" tier={getMediaPlaceholderSlotTier(size)} />
     )
   }
 </span>

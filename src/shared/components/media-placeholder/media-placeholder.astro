@@ -18,8 +18,8 @@
 import { toMediaPlaceholderTierUrl } from '@utils/media-placeholder'
 import type { MediaPlaceholderProps as Props } from './types'
 
-const { kind, small = false, class: className = 'absolute inset-0' } = Astro.props as Props
-const url = toMediaPlaceholderTierUrl(kind, small)
+const { kind, tier = 'card', class: className = 'absolute inset-0' } = Astro.props as Props
+const url = toMediaPlaceholderTierUrl(kind, tier)
 ---
 
 <span

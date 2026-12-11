@@ -42,10 +42,10 @@ export const createAutoplay = (
     timer = setTimeout(onElapsed, remaining)
   }
 
-  const setReason = (reason: PauseReason, isHeld: boolean) => {
+  /** Applies a change to the reasons; freezes or resumes the timer on a flip. */
+  const updateReasons = (change: () => void) => {
     const wasPaused = reasons.size > 0
-    if (isHeld) reasons.add(reason)
-    else reasons.delete(reason)
+    change()
     const isPaused = reasons.size > 0
     if (wasPaused === isPaused) return
     if (isPaused) {
@@ -57,13 +57,19 @@ export const createAutoplay = (
     onPauseChange(isPaused)
   }
 
+  const addPauseReason = (reason: PauseReason) =>
+    updateReasons(() => reasons.add(reason))
+
+  const removePauseReason = (reason: PauseReason) =>
+    updateReasons(() => reasons.delete(reason))
+
   return {
     restart: () => {
       remaining = intervalMs
       if (reasons.size === 0) schedule()
     },
-    hold: (reason) => setReason(reason, true),
-    release: (reason) => setReason(reason, false),
+    hold: addPauseReason,
+    release: removePauseReason,
     isPaused: () => reasons.size > 0,
     stop: () => clearTimeout(timer),
   }

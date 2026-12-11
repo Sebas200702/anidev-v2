@@ -6,9 +6,11 @@
 import {
   MEDIA_PLACEHOLDER_BY_ENTITY,
   MEDIA_PLACEHOLDER_DIR,
+  MEDIA_PLACEHOLDER_SMALL_SLOT,
   MEDIA_PLACEHOLDER_SMALL_WIDTH,
+  MEDIA_PLACEHOLDER_TIER_SUFFIX,
 } from './constants'
-import type { MediaPlaceholderKind } from './types'
+import type { MediaPlaceholderKind, MediaPlaceholderTier } from './types'
 
 /**
  * Placeholder kind of an entity and media type.
@@ -30,16 +32,32 @@ export const getMediaPlaceholderKind = (
 }
 
 /**
+ * Tier that fits a rendered slot.
+ *
+ * @param slot - Short side of the slot in px; unknown keeps the card tier
+ * @returns `small` under 80px, else `card`
+ * @example
+ * ```typescript
+ * getMediaPlaceholderSlotTier(48) // 'small'
+ * ```
+ */
+export const getMediaPlaceholderSlotTier = (
+  slot?: number
+): MediaPlaceholderTier =>
+  slot != null && slot < MEDIA_PLACEHOLDER_SMALL_SLOT ? 'small' : 'card'
+
+/**
  * Public URL of a placeholder file in a tier.
  *
  * @param kind - Placeholder kind
- * @param small - `true` for the small tier (slots under 80px)
+ * @param tier - `card` plate or `small` twin (slots under 80px)
  * @returns `/placeholders/{kind}.svg` or `/placeholders/{kind}-small.svg`
  */
 export const toMediaPlaceholderTierUrl = (
   kind: MediaPlaceholderKind,
-  small: boolean
-): string => `${MEDIA_PLACEHOLDER_DIR}/${kind}${small ? '-small' : ''}.svg`
+  tier: MediaPlaceholderTier
+): string =>
+  `${MEDIA_PLACEHOLDER_DIR}/${kind}${MEDIA_PLACEHOLDER_TIER_SUFFIX[tier]}.svg`
 
 /**
  * Public URL of a placeholder file for a requested width.
@@ -55,13 +73,15 @@ export const toMediaPlaceholderUrl = (
   toMediaPlaceholderTierUrl(
     kind,
     width != null && width > 0 && width < MEDIA_PLACEHOLDER_SMALL_WIDTH
+      ? 'small'
+      : 'card'
   )
 
 /**
  * Placeholder URL of a `/media` image URL.
  *
  * @param imageUrl - Any image URL
- * @param small - `true` for the small tier (slots under 80px)
+ * @param tier - `card` plate (default) or `small` twin (slots under 80px)
  * @returns The placeholder of its entity and type, or `undefined` for URLs
  * outside `/media`
  * @example
@@ -71,12 +91,12 @@ export const toMediaPlaceholderUrl = (
  */
 export const getMediaPlaceholderUrl = (
   imageUrl: string,
-  small = false
+  tier: MediaPlaceholderTier = 'card'
 ): string | undefined => {
   const [, root, entity, , mediaType = ''] = imageUrl.split('?')[0].split('/')
   if (root !== 'media' || !entity) return undefined
   const kind = getMediaPlaceholderKind(entity, mediaType)
-  return kind && toMediaPlaceholderTierUrl(kind, small)
+  return kind && toMediaPlaceholderTierUrl(kind, tier)
 }
 
 /** `/placeholders/{name}.svg`: no other folder, no `..`. */

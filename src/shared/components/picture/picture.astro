@@ -22,6 +22,7 @@
  */
 import { isSafeAspectRatio } from '@utils/css-safe'
 import {
+  getMediaPlaceholderSlotTier,
   getMediaPlaceholderUrl,
   isMediaPlaceholderUrl,
 } from '@utils/media-placeholder'
@@ -49,7 +50,7 @@ const plateUrl =
     ? isMediaPlaceholderUrl(placeholder) ? placeholder : undefined
     : placeholder === false
       ? undefined
-      : getMediaPlaceholderUrl(imageUrl, width != null && width < 80)
+      : getMediaPlaceholderUrl(imageUrl, getMediaPlaceholderSlotTier(width))
 const styles = [
   aspectRatio && isSafeAspectRatio(aspectRatio) && `aspect-ratio: ${aspectRatio}`,
   plateUrl && `--plate: url('${plateUrl}')`,

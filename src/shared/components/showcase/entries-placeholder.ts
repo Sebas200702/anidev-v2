@@ -4,7 +4,10 @@
  * @module shared/components/showcase/entries-placeholder
  */
 import { MediaPlaceholder } from '../media-placeholder'
-import { MEDIA_PLACEHOLDER_KINDS } from '@utils/media-placeholder'
+import {
+  MEDIA_PLACEHOLDER_KINDS,
+  MEDIA_PLACEHOLDER_TIERS,
+} from '@utils/media-placeholder'
 import type { ShowcaseEntry } from './types'
 
 /** The hatch plate shown where an entity has no image. */
@@ -17,7 +20,7 @@ export const placeholderShowcaseEntries: readonly ShowcaseEntry[] = [
       'Hatch plate with the entity glyph and the AniDev mark, shown where a ' +
       'card has no image. The same file /media serves and Picture shows while loading.',
     component: MediaPlaceholder,
-    fixture: { kind: 'anime-poster', small: false, class: 'block size-full' },
+    fixture: { kind: 'anime-poster', tier: 'card', class: 'block size-full' },
     controls: [
       {
         name: 'kind',
@@ -25,7 +28,12 @@ export const placeholderShowcaseEntries: readonly ShowcaseEntry[] = [
         kind: 'select',
         options: MEDIA_PLACEHOLDER_KINDS,
       },
-      { name: 'small', label: 'Small tier', kind: 'boolean' },
+      {
+        name: 'tier',
+        label: 'Tier',
+        kind: 'select',
+        options: MEDIA_PLACEHOLDER_TIERS,
+      },
     ],
     presets: [
       { label: 'poster', values: { kind: 'anime-poster' } },

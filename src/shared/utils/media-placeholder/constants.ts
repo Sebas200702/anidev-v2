@@ -25,8 +25,23 @@ export const MEDIA_PLACEHOLDER_KINDS = [
   'studio-logo',
 ] as const
 
+/**
+ * Tiers of each placeholder: `card` is the hatch plate, `small` its flat
+ * twin with a bigger glyph for slots under 80px.
+ */
+export const MEDIA_PLACEHOLDER_TIERS = ['card', 'small'] as const
+
+/** File name suffix of each tier. */
+export const MEDIA_PLACEHOLDER_TIER_SUFFIX = {
+  card: '',
+  small: '-small',
+} as const
+
 /** Requested width (px) under which the small tier is served. */
 export const MEDIA_PLACEHOLDER_SMALL_WIDTH = 160
+
+/** Rendered slot size (px, short side) under which the small tier is drawn. */
+export const MEDIA_PLACEHOLDER_SMALL_SLOT = 80
 
 /**
  * Placeholder kind per `/media` entity: `byType` overrides the entity's
