@@ -62,3 +62,69 @@ The middleware MUST apply only a loose per-IP ceiling (`rl:media-hit:<ip>`, 3000
 
 - **WHEN** a request misses the media cache after its IP exhausted the strict budget
 - **THEN** the route answers `429` with `Retry-After` and no upstream fetch or `sharp` work runs
+
+### Requirement: Missing images resolve to entity-specific placeholders
+
+When no real asset matches a `/media` request, the proxy MUST serve the
+placeholder of that entity and media type from the static family in
+`/placeholders/*.svg` (`anime-poster`, `anime-banner` — also for `background`
+and `clearart` —, `anime-logo` for `clearlogo`, `episode-thumbnail`,
+`character-portrait`, `staff-photo`, `manga-cover`, `music-cover`,
+`studio-logo`), rasterized by the normal optimization pipeline. A requested
+width (`w`) under 160px MUST use the small tier (`{kind}-small.svg`); an entity
+without a placeholder kind falls back to the generic placeholder image.
+Placeholder files MUST be read from local disk (`public`, then `dist/client`),
+only for strict `/placeholders/{name}.svg` paths, never self-fetched over the
+network. A response built from any placeholder MUST NOT be cached, so a real
+image added later is served on the next request.
+
+On the client, `Picture` MUST show the same placeholder plate (derived from the
+`/media` URL, small tier for slots under 80px) while the image loads and keep it
+when the image fails, and card fallbacks MUST use the shared `MediaPlaceholder`
+instead of ad-hoc icons.
+
+#### Scenario: Character without a portrait
+
+- **WHEN** a client requests `/media/character/9/image?w=96` and the character
+  has no image
+- **THEN** the response is the rasterized `character-portrait-small.svg` and
+  nothing is written to the media cache
+
+### Requirement: Provider "no image" art is never served as real art
+
+Stored URLs that are a provider's own "no image" art MUST be skipped when
+resolving an asset, so the entity placeholder is used instead. The rule matches
+the file name on the provider's hosts (host or subdomain): MyAnimeList
+`questionmark_23.gif`, `qm_50.gif`, `na.gif`, `na_series.gif` and
+`apple-touch-icon-256.png`, and AniList `default.jpg`.
+
+#### Scenario: Staff stored with MAL's question mark
+
+- **WHEN** a person's only stored photo is
+  `https://cdn.myanimelist.net/images/questionmark_23.gif`
+- **THEN** `/media` serves the `staff-photo` placeholder, not the question mark
+
+### Requirement: The preferred title logo stays readable on dark surfaces
+
+For the preferred clear logo of an entity (`clearlogo`, index 1), the proxy MUST
+fetch up to four candidate variants at once and measure each one's lightness
+(mean Rec. 709 luminance of its visible pixels, on a 64px-wide sample). It MUST
+keep the first live candidate unless its lightness is under `0.35` and another
+variant is at least `0.15` lighter, in which case the lightest one is served.
+When none of those candidates is live it MUST fall back to the remaining ones in
+order, and an upstream outage (anything but `403`/`404`/`410`) MUST propagate as
+it does for other assets. Optimized clear-logo cache keys MUST carry the tag
+`readable1` (`READABLE_LOGO` in `src/domains/media/constants.ts`), so logos
+cached before this selection are recomputed. Where a logo is drawn on a dark
+surface, the `.logo-outline` style MAY add a thin light contour to the image.
+
+#### Scenario: Dark preferred logo with a light variant
+
+- **WHEN** an anime's first clear logo is black (lightness under `0.35`) and one
+  of its next three variants is white
+- **THEN** `/media/anime/{malId}/clearlogo` serves the white variant
+
+#### Scenario: Readable preferred logo
+
+- **WHEN** the first clear logo's lightness is `0.35` or more
+- **THEN** it is served unchanged, whatever the other variants measure

@@ -30,7 +30,8 @@ artist by visible songs; a person by voice + anime staff credits; a studio or
 magazine by works), then `pg_trgm` similarity of the title columns, then
 shorter text, then id. Filters and totals are unchanged by the ordering,
 except that a person's name matches every query word in any order. An
-explicit non-relevance sort (`score`, `year`, `title`) still wins.
+explicit non-relevance sort (`score`, `year`, `title`, `popularity`) still
+wins.
 
 #### Scenario: Exact title first
 

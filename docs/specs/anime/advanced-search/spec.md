@@ -12,10 +12,12 @@ Postgres, with the query layer swappable for later BM25/vector stages.
 ### Requirement: Extended, data-backed catalog filters
 
 The system MUST let `GET /api/anime` filter by `season` (equality on the anime
-season) and by a score range (`scoreMin` / `scoreMax`, each 0–10). Existing
-filters (`genre`, `status`, `rating`, `type`, `year`, `query`, `page`, `limit`)
-MUST keep working unchanged. Invalid values (e.g. `scoreMin > scoreMax`) MUST be
-rejected at the request boundary.
+season), by a score range (`scoreMin` / `scoreMax`, each 0–10) and by an
+inclusive release-year range (`yearFrom` / `yearTo`, same bounds as `year`,
+either end optional). Existing filters (`genre`, `status`, `rating`, `type`,
+`year`, `query`, `page`, `limit`) MUST keep working unchanged. Invalid values
+(e.g. `scoreMin > scoreMax` or `yearFrom > yearTo`) MUST be rejected at the
+request boundary.
 
 #### Scenario: Filter by season and score range
 
@@ -26,6 +28,17 @@ rejected at the request boundary.
 #### Scenario: Invalid score range
 
 - **WHEN** a client requests a score range where `scoreMin > scoreMax`
+- **THEN** the system responds `400 VALIDATION_ERROR` and does not run a query
+
+#### Scenario: Filter by an era
+
+- **WHEN** a client requests `GET /api/anime?yearFrom=2013&yearTo=2019`
+- **THEN** the response contains only anime whose `year` is within
+  `[2013, 2019]`; with only `yearFrom=2020` every anime from 2020 on matches
+
+#### Scenario: Invalid year range
+
+- **WHEN** a client requests `yearFrom` greater than `yearTo`
 - **THEN** the system responds `400 VALIDATION_ERROR` and does not run a query
 
 #### Scenario: Backward compatibility
@@ -39,17 +52,24 @@ rejected at the request boundary.
 ### Requirement: Configurable sort over a whitelist
 
 The system MUST accept `sort` from the exact whitelist `{ score, year, title,
-relevance }` (default `score`) and `order` from `{ asc, desc }` (default `desc`).
+popularity, relevance }` (default `score`) and `order` from `{ asc, desc }` (default `desc`).
 `order` supplied without `sort` MUST use the default sort. Values outside either
 whitelist MUST be rejected. `relevance` MUST be valid only when `query` is present
 and **non-empty after trimming whitespace**. Every sort MUST append a unique
 secondary key (`malId`) so paginated results are deterministic across adjacent
-pages. Raw sort input MUST NOT be interpolated into SQL.
+pages. Raw sort input MUST NOT be interpolated into SQL. `popularity` orders by
+the anime's MyAnimeList `members` count (honouring `order`, unknown last).
 
 #### Scenario: Sort by score descending
 
 - **WHEN** a client requests `GET /api/anime?sort=score&order=desc`
 - **THEN** results are ordered by score, highest first
+
+#### Scenario: Sort by popularity
+
+- **WHEN** a client requests `GET /api/anime?sort=popularity`
+- **THEN** results are ordered by `members`, most popular first, ties broken by
+  `malId`
 
 #### Scenario: Relevance sort without a usable query
 

@@ -11,7 +11,8 @@ directly.
 ### Requirement: Paginated media list per anime
 
 The system SHALL serve `GET /api/anime/:malId/media` returning the anime's
-media assets in preference order (`priority`, then `id`), optionally filtered
+media assets in preference order (`priority`, then artwork language, then
+`id`; see below), optionally filtered
 by a case-insensitive `type` (1–32 chars) and paginated by `page` (1–1 000,
 default 1) and `limit` (1–100, default 24). Each item SHALL include `id`,
 `mediaType`, `size` (`small` | `large` | `default`), `source` (detected from
@@ -33,6 +34,28 @@ the asset host) and `url`; the response meta SHALL include `page`, `limit`,
 
 - **WHEN** `type` is empty or too long, or `page` / `limit` is out of range
 - **THEN** the response is `400 VALIDATION_ERROR`
+
+### Requirement: Artwork language preference
+
+Each `anime_media` row SHALL carry an optional `language` (ISO 639-2 code from
+the upstream source, e.g. `eng`, `jpn`; `null` when unknown; column added by
+migration `0021`). Every anime media read (this API, the `/media` proxy
+resolution and the carousel/home artwork loaders) SHALL order assets by
+`priority`, then by language preference — `eng` first, then `jpn`, then any
+other or unknown language — then by `id`. The language is not exposed in the API
+items; it only decides which asset comes first.
+
+#### Scenario: Several clear logos of the same priority
+
+- **WHEN** an anime has clear logos in Japanese, English and Spanish with the
+  same `priority` and source
+- **THEN** the English logo is listed first and is the one `/media` serves at
+  index 1, followed by the Japanese one and then the rest
+
+#### Scenario: Language unknown
+
+- **WHEN** no asset of a group has a known `language`
+- **THEN** the order falls back to `priority`, then `id`, as before
 
 ### Requirement: Media detail
 
