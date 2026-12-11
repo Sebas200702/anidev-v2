@@ -263,7 +263,7 @@ describe('duplicate', () => {
       name: 'x'.repeat(100),
       description: 'd',
     })
-    expect(tx.execute).toHaveBeenCalledTimes(1)
+    expect(tx.execute).toHaveBeenCalledTimes(2)
   })
 
   it('uses the given name and never touches likes', async () => {

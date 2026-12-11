@@ -2,9 +2,8 @@
 
 User playlists, published (shareable) playlists, system playlists and likes.
 Schema: `src/lib/db/schemas/playlist.ts` (migration `drizzle/0024_*.sql`).
-Owner routes live under `/api/user/playlists*`; public read/search/like
-endpoints are a separate task (T6b). The repository already supports them
-(`findPublished`, `findPublishedById`, `like`, `unlike`).
+Owner routes live under `/api/user/playlists*`; public read, search and like
+routes live under `/api/playlists*` (see "Public endpoints").
 
 ## Model
 
@@ -21,7 +20,8 @@ endpoints are a separate task (T6b). The repository already supports them
 
 ## Rules
 
-- Known limitation: the 200-playlists cap is checked without a lock, so concurrent creates can exceed it by one.
+- The 200-playlists cap is atomic: `createWithinCap` and `duplicate` take a per-user advisory lock (`pg_advisory_xact_lock`) before counting, so concurrent creates cannot exceed it.
+- Reorder is validated under the playlist row lock inside the same transaction (`reorder` answers `ok` or `invalid`), so a concurrent add/remove cannot make a permutation stale.
 - Caps: 200 playlists per user, 1000 tracks per playlist (user and system) ->
   `409 PLAYLIST_LIMIT_EXCEEDED`. A track appears once per playlist ->
   `409 PLAYLIST_TRACK_DUPLICATE`.
@@ -72,3 +72,27 @@ publishedAt, trackCount, createdAt, updatedAt}`.
 
 Request bodies are `.strict()`; unknown keys are a 400. CSRF/origin checks are
 Astro's `checkOrigin`, unchanged.
+
+## Public endpoints
+
+`/api/playlists` is a public prefix (`src/config/public-routes.ts`), so reads
+need no session; the like handlers enforce one with `requireAuthSession`.
+Search lists only `published` playlists; `unlisted` ones are reachable only by
+id and `private` ones only by their owner. A playlist payload is the one above.
+
+| Method and path                  | Notes                                                                                                     | Success                                                                                    | Errors                                       |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| `GET /api/playlists?q=&page=`    | `q` optional name fragment (max 100), `page` 1-1000 (default 1); 20 per page, most liked then most recent | 200 playlists + `meta {count, page, pageSize}`, `Cache-Control: public, max-age=30`        | 400                                          |
+| `GET /api/playlists/:id`         | published/unlisted: anyone; private: owner only (session optional)                                        | 200 playlist + ordered `tracks`; `public, max-age=30`, or `private, no-store` when private | 400, 404 (private of someone else / missing) |
+| `PUT /api/playlists/:id/like`    | session required; idempotent; published or unlisted only                                                  | 200 `{playlistId, liked: true, likeCount}`, `private, no-store`                            | 400, 401, 404 (private / missing)            |
+| `DELETE /api/playlists/:id/like` | session required; idempotent; allowed at any visibility                                                   | 200 `{playlistId, liked: false, likeCount}`                                                | 400, 401, 404 (missing)                      |
+
+Error responses of the owner `DELETE` routes (204 wrapper) are `private,
+no-store` too, including the unauthenticated 401. The duplicate body is
+optional: empty, `{}` and JSON `null` all mean "default name"; anything else
+that is not `{name}` (arrays, strings, blank or null name, unknown keys,
+malformed JSON) is a 400.
+
+Not done here: the global catalog search (`/api/search/all`) has a fixed list
+of eight catalogs with no registry, so playlists are searched through
+`/api/playlists` only.

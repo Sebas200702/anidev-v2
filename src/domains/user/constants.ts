@@ -145,5 +145,8 @@ export const PLAYLIST_VISIBILITIES = [
 /** Longest accepted playlist description. */
 export const PLAYLIST_DESCRIPTION_MAX_LENGTH = 500
 
+/** Published playlists a search page returns by default. */
+export const PUBLISHED_PAGE_SIZE = 20
+
 /** Published playlists one search page returns at most. */
 export const MAX_PUBLISHED_PAGE_SIZE = 50

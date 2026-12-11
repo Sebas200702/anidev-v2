@@ -42,6 +42,7 @@ export const publicRoutes = [
   '/api/producers',
   '/api/characters',
   '/api/people',
+  '/api/playlists',
   '/api/health',
   '/api/stream',
   '/media',

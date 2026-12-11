@@ -8,7 +8,7 @@ import { playlist } from '@db/schemas/playlist'
 import { and, eq, inArray, or, sql } from 'drizzle-orm'
 import { PLAYLIST_NAME_MAX_LENGTH } from '@user/constants'
 import { dbError } from '@shared/errors/db-errors'
-import { SHARED_VISIBILITIES } from './helpers'
+import { lockUserPlaylists, SHARED_VISIBILITIES } from './helpers'
 import type { DuplicateParams, DuplicateResult } from './types'
 
 export const playlistDuplicateRepository = {
@@ -29,6 +29,7 @@ export const playlistDuplicateRepository = {
   }: DuplicateParams): Promise<DuplicateResult> {
     try {
       return await db.transaction(async (tx) => {
+        await lockUserPlaylists(tx, userId)
         const [source] = await tx
           .select({
             name: playlist.name,

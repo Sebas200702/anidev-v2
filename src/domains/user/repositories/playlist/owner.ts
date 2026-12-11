@@ -7,8 +7,13 @@ import { db } from '@db/client'
 import { playlist } from '@db/schemas/playlist'
 import { and, desc, eq, sql } from 'drizzle-orm'
 import { dbError } from '@shared/errors/db-errors'
-import { summaryColumns } from './helpers'
-import type { PlaylistPatch, PlaylistRow, PlaylistSummaryRow } from './types'
+import { lockUserPlaylists, summaryColumns } from './helpers'
+import type {
+  CreateResult,
+  PlaylistPatch,
+  PlaylistRow,
+  PlaylistSummaryRow,
+} from './types'
 
 export const playlistOwnerRepository = {
   /** Playlists of one user, most recently updated first. */
@@ -60,6 +65,34 @@ export const playlistOwnerRepository = {
         .values({ userId, name })
         .returning()
       return rows[0] as PlaylistRow
+    } catch (error) {
+      throw dbError('[CREATE_PLAYLIST]', { userId }, error)
+    }
+  },
+
+  /**
+   * Creates a playlist unless the user already owns `maxPlaylists`; the
+   * per-user lock makes the count and the insert atomic.
+   */
+  async createWithinCap(
+    userId: string,
+    name: string,
+    maxPlaylists: number
+  ): Promise<CreateResult> {
+    try {
+      return await db.transaction(async (tx) => {
+        await lockUserPlaylists(tx, userId)
+        const [owned] = await tx
+          .select({ total: sql<number>`count(*)::int` })
+          .from(playlist)
+          .where(eq(playlist.userId, userId))
+        if ((owned?.total ?? 0) >= maxPlaylists) return { status: 'limit' }
+        const rows = await tx
+          .insert(playlist)
+          .values({ userId, name })
+          .returning()
+        return { status: 'created', row: rows[0] as PlaylistRow }
+      })
     } catch (error) {
       throw dbError('[CREATE_PLAYLIST]', { userId }, error)
     }

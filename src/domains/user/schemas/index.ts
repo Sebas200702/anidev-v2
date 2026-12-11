@@ -71,4 +71,10 @@ export {
   playlistTrackAddedResponseSchema,
   playlistReorderResponseSchema,
 } from './playlist-schema'
+export {
+  publishedPlaylistsRequestSchema,
+  publishedPlaylistsResponseSchema,
+  playlistLikeResponseSchema,
+} from './playlist-public-schema'
+export type { PublishedPlaylistsQuery } from './playlist-public-schema'
 export type { PlaylistApi } from './playlist-schema'
