@@ -9,17 +9,17 @@ vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
 
-const { incr, expire, exec, mget } = vi.hoisted(() => {
+const { incr, expire, exec, mget, set } = vi.hoisted(() => {
   const incr = vi.fn()
   const expire = vi.fn()
   const exec = vi.fn()
-  return { incr, expire, exec, mget: vi.fn() }
+  return { incr, expire, exec, mget: vi.fn(), set: vi.fn() }
 })
 vi.mock('@lib/cache/client', () => {
   const pipeline = { incr, expire, exec }
   incr.mockReturnValue(pipeline)
   expire.mockReturnValue(pipeline)
-  return { redis: { pipeline: () => pipeline, mget } }
+  return { redis: { pipeline: () => pipeline, mget, set } }
 })
 
 const store = await import('../../cache/source-health')
@@ -29,17 +29,41 @@ beforeEach(() => {
 })
 
 describe('markSourceFailed', () => {
-  it('INCRs src-fail:<episode>:<source> and sets a 1800s TTL', async () => {
+  it('INCRs src-fail:<episode>:<source> and sets the 1800s TTL only when new', async () => {
     exec.mockResolvedValue([])
     await store.markSourceFailed(9, 113)
     expect(incr).toHaveBeenCalledWith('src-fail:9:113')
-    expect(expire).toHaveBeenCalledWith('src-fail:9:113', 1800)
+    expect(expire).toHaveBeenCalledWith('src-fail:9:113', 1800, 'NX')
     expect(exec).toHaveBeenCalledOnce()
   })
 
   it('never throws when Dragonfly fails', async () => {
     exec.mockRejectedValue(new Error('down'))
     await expect(store.markSourceFailed(9, 113)).resolves.toBeUndefined()
+  })
+})
+
+describe('claimFailureReport', () => {
+  it('claims rl:stream-fail-seen:<ip>:<source> with SET EX 1800 NX', async () => {
+    set.mockResolvedValue('OK')
+    expect(await store.claimFailureReport('1.2.3.4', 113)).toBe(true)
+    expect(set).toHaveBeenCalledWith(
+      'rl:stream-fail-seen:1.2.3.4:113',
+      '1',
+      'EX',
+      1800,
+      'NX'
+    )
+  })
+
+  it('returns false when the same ip already reported the source', async () => {
+    set.mockResolvedValue(null)
+    expect(await store.claimFailureReport('1.2.3.4', 113)).toBe(false)
+  })
+
+  it('fails open (true) when Dragonfly fails', async () => {
+    set.mockRejectedValue(new Error('down'))
+    expect(await store.claimFailureReport('1.2.3.4', 113)).toBe(true)
   })
 })
 

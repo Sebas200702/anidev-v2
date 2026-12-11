@@ -16,12 +16,15 @@ vi.mock('@config/env', () => ({
   },
 }))
 
-const { recordSourceFailure, handleStreamRequest } = vi.hoisted(() => ({
-  recordSourceFailure: vi.fn(),
-  handleStreamRequest: vi.fn(),
-}))
+const { recordSourceFailure, recordReportedFailure, handleStreamRequest } =
+  vi.hoisted(() => ({
+    recordSourceFailure: vi.fn(),
+    recordReportedFailure: vi.fn(),
+    handleStreamRequest: vi.fn(),
+  }))
 vi.mock('../../../../domains/streaming/services/source-health', () => ({
   recordSourceFailure,
+  recordReportedFailure,
 }))
 vi.mock('../../../../domains/streaming/services/streaming', () => ({
   streamingService: { handleStreamRequest },
@@ -38,11 +41,11 @@ type RouteFn = (ctx: unknown) => Promise<Response>
 
 const nowSeconds = () => Math.floor(Date.now() / 1000)
 
-const report = (body: unknown) =>
+const report = (body: unknown, ip = '1.2.3.4') =>
   (POST as RouteFn)({
     request: new Request('http://localhost:4321/api/stream/failures', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-real-ip': ip },
       body: typeof body === 'string' ? body : JSON.stringify(body),
     }),
     params: {},
@@ -57,31 +60,36 @@ const signed = (expiry = nowSeconds() + 3600) => ({
 beforeEach(() => {
   vi.clearAllMocks()
   recordSourceFailure.mockResolvedValue(undefined)
+  recordReportedFailure.mockResolvedValue(undefined)
 })
 
 describe('POST /api/stream/failures', () => {
   it('records the failure and answers 204 for a valid signature', async () => {
     const res = await report(signed())
     expect(res.status).toBe(204)
-    expect(recordSourceFailure).toHaveBeenCalledExactlyOnceWith(113)
+    expect(recordReportedFailure).toHaveBeenCalledExactlyOnceWith(
+      113,
+      '1.2.3.4'
+    )
   })
 
-  it('answers 403 for a tampered hmac', async () => {
+  it('answers 403 for a tampered hmac, body status included', async () => {
     const res = await report({ ...signed(), hmac: 'b'.repeat(64) })
     expect(res.status).toBe(403)
-    expect(recordSourceFailure).not.toHaveBeenCalled()
+    expect((await res.json()).status).toBe(403)
+    expect(recordReportedFailure).not.toHaveBeenCalled()
   })
 
   it('answers 403 for a signature minted for another source', async () => {
     const res = await report({ ...signed(), sourceId: '114' })
     expect(res.status).toBe(403)
-    expect(recordSourceFailure).not.toHaveBeenCalled()
+    expect(recordReportedFailure).not.toHaveBeenCalled()
   })
 
   it('answers 403 for an expired signature', async () => {
     const res = await report(signed(nowSeconds() - 10))
     expect(res.status).toBe(403)
-    expect(recordSourceFailure).not.toHaveBeenCalled()
+    expect(recordReportedFailure).not.toHaveBeenCalled()
   })
 
   it.each([
@@ -92,7 +100,7 @@ describe('POST /api/stream/failures', () => {
   ])('answers 400 for %s', async (_name, body) => {
     const res = await report(body)
     expect(res.status).toBe(400)
-    expect(recordSourceFailure).not.toHaveBeenCalled()
+    expect(recordReportedFailure).not.toHaveBeenCalled()
   })
 })
 

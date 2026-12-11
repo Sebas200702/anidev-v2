@@ -7,18 +7,22 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@config/env', () => ({ env: { NODE_ENV: 'test' } }))
 
-const { markSourceFailed, getEpisodeSourceById } = vi.hoisted(() => ({
-  markSourceFailed: vi.fn(),
-  getEpisodeSourceById: vi.fn(),
+const { markSourceFailed, claimFailureReport, getEpisodeSourceById } =
+  vi.hoisted(() => ({
+    markSourceFailed: vi.fn(),
+    claimFailureReport: vi.fn(),
+    getEpisodeSourceById: vi.fn(),
+  }))
+vi.mock('../../cache/source-health', () => ({
+  markSourceFailed,
+  claimFailureReport,
 }))
-vi.mock('../../cache/source-health', () => ({ markSourceFailed }))
 vi.mock('../../repositories/episode-source', () => ({
   episodeSourceRepository: { getEpisodeSourceById },
 }))
 
-const { rankSourcesByHealth, recordSourceFailure } = await import(
-  '../../services/source-health'
-)
+const { rankSourcesByHealth, recordSourceFailure, recordReportedFailure } =
+  await import('../../services/source-health')
 
 const src = (id: number, priority: number) => ({ id, priority })
 
@@ -75,6 +79,25 @@ describe('recordSourceFailure', () => {
     await expect(recordSourceFailure(113)).rejects.toMatchObject({
       code: 'STREAM_SOURCE_NOT_FOUND',
     })
+    expect(markSourceFailed).not.toHaveBeenCalled()
+  })
+})
+
+describe('recordReportedFailure', () => {
+  beforeEach(() => {
+    getEpisodeSourceById.mockResolvedValue({ id: 113, episodeId: 9 })
+  })
+
+  it('marks when the ip has not reported this source yet', async () => {
+    claimFailureReport.mockResolvedValue(true)
+    await recordReportedFailure(113, '1.2.3.4')
+    expect(claimFailureReport).toHaveBeenCalledWith('1.2.3.4', 113)
+    expect(markSourceFailed).toHaveBeenCalledExactlyOnceWith(9, 113)
+  })
+
+  it('skips the mark for a repeated report from the same ip', async () => {
+    claimFailureReport.mockResolvedValue(false)
+    await recordReportedFailure(113, '1.2.3.4')
     expect(markSourceFailed).not.toHaveBeenCalled()
   })
 })

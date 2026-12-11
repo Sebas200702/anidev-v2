@@ -9,7 +9,8 @@
  *
  * **Authentication:** public, but only a source the server emitted can be
  * reported: the HMAC over `sourceId|expiry` must verify and not be expired.
- * One call performs one `INCR`; the `rl:stream-fail:<ip>` bucket bounds it.
+ * One call performs at most one `INCR`, and only the first report per
+ * IP and source in a 30 min window counts; the `rl:stream-fail:<ip>` bucket bounds it.
  *
  * | Status | When |
  * |--------|------|
@@ -19,13 +20,14 @@
  * | 404 | `STREAM_NOT_CONFIGURED` / source row gone |
  * | 429 | Rate limited (middleware) |
  */
+import { getClientIpFromHeaders } from '@http/client-ip'
 import { withZodValidation } from '@http/with-validation'
 import { ErrorCodes } from '@shared/errors/codes'
 import { DomainError } from '@shared/errors/app-error'
 import { createErrorResponse } from '@shared/http/create-api-response-util'
 import { jsonResponse } from '@shared/http/api-response-serialize-util'
 import { verifyStreamSignature } from '../../../domains/streaming/signing'
-import { recordSourceFailure } from '../../../domains/streaming/services/source-health'
+import { recordReportedFailure } from '../../../domains/streaming/services/source-health'
 import { z } from 'zod'
 import type { APIRoute } from 'astro'
 
@@ -42,11 +44,14 @@ const failureReportSchema = z.object({
 })
 
 export const POST: APIRoute = withZodValidation(failureReportSchema)(
-  async ({ validated }) => {
+  async ({ validated, request }) => {
     const { sourceId, expiry, hmac } = validated.body
     try {
       verifyStreamSignature(sourceId, expiry, hmac)
-      await recordSourceFailure(Number(sourceId))
+      await recordReportedFailure(
+        Number(sourceId),
+        getClientIpFromHeaders(request.headers)
+      )
       return new Response(null, { status: 204 })
     } catch (error) {
       const { payload, headers } = createErrorResponse(error)
@@ -54,9 +59,8 @@ export const POST: APIRoute = withZodValidation(failureReportSchema)(
         error instanceof DomainError &&
         error.code === ErrorCodes.SIGNATURE_INVALID
       return jsonResponse(
-        payload,
-        headers,
-        isBadSignature ? 403 : payload.status
+        isBadSignature ? { ...payload, status: 403 } : payload,
+        headers
       )
     }
   }
