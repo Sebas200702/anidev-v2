@@ -1,0 +1,148 @@
+/* Design tokens: the swappable brand scale, the @theme tokens every
+   utility resolves through, and the light theme overrides. Motion tokens
+   live in motion.css. Imported by global.css. */
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Brand palette — single source of truth
+   These 11 stops are the DEFAULT scale for the personal accent. To re-theme at
+   runtime, override these vars on :root; every semantic token below resolves
+   through them, so the whole UI follows the chosen accent.
+   Note: the base anchors by luminance, so #1d6cff lands on stop 600.
+   ──────────────────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: dark;
+
+  --brand-50: #f2f6ff;
+  --brand-100: #e2ecff;
+  --brand-200: #c6daff;
+  --brand-300: #a1c2ff;
+  --brand-400: #7ba9ff;
+  --brand-500: #4a89ff;
+  --brand-600: #1d6cff;
+  --brand-700: #1858cf;
+  --brand-800: #103c8d;
+  --brand-900: #0b2960;
+  --brand-950: #05132d;
+
+  /* Text/icons drawn on top of a solid brand fill. */
+  --on-brand: #ffffff;
+}
+
+/* `static` forces every token to be emitted to :root (not just the ones a
+   utility class references), so tokens stay available for inline styles,
+   dynamic class names and the swappable brand. */
+@theme static {
+  /* Neutral scale (dark-first) */
+  --color-neutral-950: #121212;
+  --color-neutral-900: #3d3d3d;
+  --color-neutral-800: #454545;
+  --color-neutral-700: #4f4f4f;
+  --color-neutral-600: #5d5d5d;
+  --color-neutral-500: #6d6d6d;
+  --color-neutral-400: #888888;
+  --color-neutral-300: #b0b0b0;
+  --color-neutral-200: #d1d1d1;
+  --color-neutral-100: #e7e7e7;
+  --color-neutral-50: #f6f6f6;
+  --color-complementary: #1c1c1c;
+
+  /* Brand scale → resolves to the swappable --brand-* vars above */
+  --color-brand-950: var(--brand-950);
+  --color-brand-900: var(--brand-900);
+  --color-brand-800: var(--brand-800);
+  --color-brand-700: var(--brand-700);
+  --color-brand-600: var(--brand-600);
+  --color-brand-500: var(--brand-500);
+  --color-brand-400: var(--brand-400);
+  --color-brand-300: var(--brand-300);
+  --color-brand-200: var(--brand-200);
+  --color-brand-100: var(--brand-100);
+  --color-brand-50: var(--brand-50);
+  --color-on-brand: var(--on-brand);
+
+  /* Semantic surface tokens — use these instead of raw neutrals in UI */
+  --color-surface: var(--color-neutral-950);
+  --color-surface-raised: var(--color-complementary);
+  --color-surface-overlay: #242424;
+  --color-on-surface: var(--color-neutral-50);
+  --color-on-surface-muted: var(--color-neutral-300);
+  --color-on-surface-subtle: var(--color-neutral-400);
+  --color-border: var(--color-neutral-800);
+  --color-border-strong: var(--color-neutral-700);
+  --color-focus: var(--brand-400);
+
+  /* Feedback accents — readable as text/border/soft-fill on dark surfaces */
+  --color-success: #7fb069;
+  --color-warning: #f4d35e;
+  --color-danger: #cd4631;
+  --color-on-danger: #ffffff;
+  --color-danger-deep: #7f1d1d;
+
+  /* Editorial roles — intent aliases (NOT new colors). They map to brand/neutral
+     so the system "knows" when it speaks editorially vs operationally. */
+  --color-editorial-accent: var(--color-brand-700);
+  --color-editorial-muted: var(--color-brand-600);
+  --color-editorial-surface: var(--color-surface-raised);
+  --color-editorial-border: var(--color-border);
+  /* Editorial ink — accent TEXT (kickers, display accent line, rule links).
+     brand-700 as text on #121212 is 2.98:1; brand-300 is 10.42:1. Fills and
+     hairlines keep using editorial-accent. */
+  --color-editorial-ink: var(--color-brand-300);
+
+  /* Editorial — landing: misma paleta, lenguaje de las refs (type, rules,
+     hard offset). Sin colores nuevos: display en neutral-50, acento serif
+     en brand-300 (10.42:1 sobre #121212), micro-labels en neutral-400. */
+  --font-body: "Nunito Sans", sans-serif;
+  --font-heading: "Kode Mono", ui-monospace, monospace;
+  --font-display: "Kode Mono", ui-monospace, monospace;
+  --font-label: "Kode Mono", ui-monospace, monospace;
+
+  --shadow-hard-sm: 2px 2px 0 0 var(--color-brand-700);
+  --shadow-hard: 4px 4px 0 0 var(--color-brand-700);
+  --shadow-hard-danger-sm: 2px 2px 0 0 var(--color-danger-deep);
+  --shadow-hard-danger: 4px 4px 0 0 var(--color-danger-deep);
+
+  /* Soft depth for art lifted off the surface (posters, the vinyl record,
+     clear art and title logos). Black at fixed opacities. */
+  --shadow-lift: 0 10px 24px rgb(0 0 0 / 0.5);
+  --shadow-lift-lg: 0 10px 30px rgb(0 0 0 / 0.6);
+  --drop-shadow-logo: 0 6px 18px rgb(0 0 0 / 0.6);
+  --drop-shadow-logo-strong: 0 4px 12px rgb(0 0 0 / 0.8);
+  --drop-shadow-art: 0 28px 44px rgb(0 0 0 / 0.7);
+
+  /* Vinyl record (trending dossier): body and groove, darker than the
+     neutral scale so the record reads as an object on the surface. */
+  --color-vinyl: #0c0c0c;
+  --color-vinyl-groove: #151515;
+
+  --radius-editorial: 2px;
+}
+
+.light {
+  color-scheme: light;
+
+  /* Semantic surface tokens — light theme overrides */
+  --color-surface: var(--color-neutral-100);
+  --color-surface-raised: var(--color-complementary);
+  --color-surface-overlay: var(--color-neutral-200);
+  --color-on-surface: var(--color-neutral-950);
+  --color-on-surface-muted: var(--color-neutral-600);
+  --color-on-surface-subtle: var(--color-neutral-500);
+  --color-border: var(--color-neutral-300);
+  --color-border-strong: var(--color-neutral-300);
+  --color-focus: var(--brand-700);
+  --color-complementary: #ffffff;
+
+  /* Feedback accents — readable on light surfaces */
+  --color-success: #2e7d32;
+  --color-warning: #f57f17;
+  --color-danger: #c62828;
+
+  /* Editorial roles — brand-400 under neutral-50 text is 2.17:1 and as text on
+     #e7e7e7 is 1.90:1; brand-700 gives 5.83:1 and 5.09:1. */
+  --color-editorial-accent: var(--color-brand-700);
+  --color-editorial-ink: var(--color-brand-700);
+  --color-editorial-muted: var(--color-brand-500);
+  --color-editorial-surface: var(--color-surface-raised);
+  --color-editorial-border: var(--color-border);
+}

@@ -1,0 +1,34 @@
+/* Media: the readable logo outline and the hatch placeholder plate shown
+   under a Picture while it loads. Imported by global.css. */
+
+/* logo-outline: a thin light contour around a transparent title logo (on a
+   Picture), so dark logos still read on the dark surfaces. Four 1px offset
+   shadows draw it; only the image gets it, never the loading plate. */
+.logo-outline img {
+  --logo-outline: color-mix(in oklab, var(--color-neutral-50) 70%, transparent);
+  filter: drop-shadow(1px 0 0 var(--logo-outline))
+    drop-shadow(-1px 0 0 var(--logo-outline))
+    drop-shadow(0 1px 0 var(--logo-outline))
+    drop-shadow(0 -1px 0 var(--logo-outline));
+}
+
+/* media-plate: the entity's hatch placeholder under a Picture (variant B).
+   Wipes in diagonally while the image loads, fades once it has loaded, and
+   stays when it fails. Its glyph pencils itself in (inside the SVG). */
+.media-plate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--plate) center / cover no-repeat;
+  mask: linear-gradient(135deg, black 50%, transparent 50%) 0 0 / 300% 300%;
+  animation: plate-reveal 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  transition: opacity 0.3s;
+}
+.media-plate.is-loaded::before {
+  opacity: 0;
+}
+@keyframes plate-reveal {
+  from {
+    mask-position: 100% 100%;
+  }
+}

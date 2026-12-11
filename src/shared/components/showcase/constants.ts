@@ -26,7 +26,7 @@ export const SHOWCASE_DEBOUNCE_MS = 350
 /** Image used by the media playgrounds so a scrim or a crop is visible. */
 export const SHOWCASE_SAMPLE_IMAGE = '/placeholder.webp'
 
-/** The button variants declared in `global.css`, in presentation order. */
+/** The button variants declared in `styles/utilities.css`, in presentation order. */
 export const BUTTON_VARIANTS = [
   'button-primary',
   'button-secondary',

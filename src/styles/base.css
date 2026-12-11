@@ -1,0 +1,73 @@
+/* Base: scrollbars, scroll helpers, icon stroke and the app shell grid.
+   Imported by global.css. */
+
+/* Scrollbars — editorial hairline language, tokens only (so `.light` themes
+   them for free). Every scroll container gets it: a 10px rail with a 1px rule
+   on its leading edge and a square-ish thumb inset 2px from it; the thumb
+   lights up in the editorial accent on hover/drag. Chromium/Safari read the
+   ::-webkit-scrollbar rules; Firefox only understands the standard
+   properties, which would also switch Chromium's custom bars off, so they sit
+   behind a Firefox-only @supports. */
+@layer base {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+    border-left: 1px solid var(--color-border);
+  }
+  ::-webkit-scrollbar-track:horizontal {
+    border-left: 0;
+    border-top: 1px solid var(--color-border);
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-border-strong);
+    background-clip: padding-box;
+    border: 2px solid transparent;
+    border-radius: var(--radius-editorial);
+    min-height: 32px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-editorial-accent);
+  }
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--color-brand-600);
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  @supports (-moz-appearance: none) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-border-strong) transparent;
+    }
+  }
+}
+
+/* Scroll containers — the bar itself comes from the base layer above. */
+.custom-scrollbar {
+  @apply overflow-x-hidden overflow-y-auto scroll-smooth;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.tabler-icon {
+  stroke-width: 1.5;
+}
+
+/* ── App shell grid ─────────────────────────────────────────────────────── */
+#app {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "header"
+    "main"
+    "footer";
+  height: 100dvh;
+  max-width: 100dvw;
+  font-family: var(--font-body);
+  scroll-timeline: --scrollApp;
+}
