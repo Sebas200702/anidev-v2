@@ -3,6 +3,40 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.33.0](https://github.com/Sebas200702/anidev-v2/compare/v0.32.1...v0.33.0) (2026-12-11)
+
+### Features
+
+- **player:** fall back to the next source when playback fails ([d0509c9](https://github.com/Sebas200702/anidev-v2/commit/d0509c908299868e514ed88096319a9e2973c73e))
+- **player:** pick playback by language instead of by source ([6727090](https://github.com/Sebas200702/anidev-v2/commit/6727090cf86393a7eae9d7a4444476c4f0015282))
+- **player:** separate subtitle, hardsub and dub language options ([67ff981](https://github.com/Sebas200702/anidev-v2/commit/67ff98185d987b81c209c3fcc1be2c7b39c412aa))
+- **streaming:** refresh episode sources on every episode load ([5dc4bc7](https://github.com/Sebas200702/anidev-v2/commit/5dc4bc7e9ce875f96cae8876897e7c94f55ef2d5))
+- **streaming:** remember failing sources across users ([6fd8a5c](https://github.com/Sebas200702/anidev-v2/commit/6fd8a5cf23bac7b7761ba6feca090d19b1ddb70c))
+- **streaming:** serve refreshed links from the stream proxy ([4633f95](https://github.com/Sebas200702/anidev-v2/commit/4633f95f22db956219f6f80f7435e84c4a45d665))
+- **streaming:** store canonical source languages and normalize subtitles ([969c19e](https://github.com/Sebas200702/anidev-v2/commit/969c19e66d88ead35d37f56aecfd3841b6343a32))
+- **streaming:** tune upstream headers for Spanish source CDNs ([74ea135](https://github.com/Sebas200702/anidev-v2/commit/74ea13564f2fa7e7cee2bca99974513b58297ced))
+
+### Bug Fixes
+
+- **player:** open on subtitles in the browser language before dubs ([d1418fa](https://github.com/Sebas200702/anidev-v2/commit/d1418faca26989e3615e474f37d6ced408f8847f))
+- **player:** show one subtitle track and fall back on network failures ([f05a890](https://github.com/Sebas200702/anidev-v2/commit/f05a890b4f543a73d0deb2d9d10ee5945fb2a759))
+- **streaming:** classify query-carried m3u8 manifests as playlists ([333145a](https://github.com/Sebas200702/anidev-v2/commit/333145a1d98b5cec8b90150ab69c312ddffcab9e))
+- **streaming:** keep every recognised subtitle language ([cede40b](https://github.com/Sebas200702/anidev-v2/commit/cede40bf3e148b485b4cfaceca6e8c138a59a457))
+- **streaming:** resolve Miruro name-prefix subtitle codes by label ([0a99d6a](https://github.com/Sebas200702/anidev-v2/commit/0a99d6a088e4bfbc2c8692aef6623778942c1c97))
+- **streaming:** stop failure reports from re-arming source demotion ([79489b1](https://github.com/Sebas200702/anidev-v2/commit/79489b1bf38f3268e420f1d4d4b08c7566e0c492))
+
+### Styles
+
+- **docs:** apply biome formatting to silent playback docs ([0b6a2be](https://github.com/Sebas200702/anidev-v2/commit/0b6a2be93b37076fc04ee77e4505513b97db9974))
+
+### Documentation
+
+- **odd:** plan silent playback and source audit ([4121618](https://github.com/Sebas200702/anidev-v2/commit/4121618b177df054380837740690488dde734aeb))
+- **odd:** record merge coordination and PR decision ([0a0ed4b](https://github.com/Sebas200702/anidev-v2/commit/0a0ed4b1334df82b00acd9dfed388fa7f2ecd501))
+- **odd:** record playback resilience verification ([d0d3bec](https://github.com/Sebas200702/anidev-v2/commit/d0d3bec18dfef178f2771a89aad99be894b1ed4e))
+- **odd:** record silent playback progress and verification ([e5f93c2](https://github.com/Sebas200702/anidev-v2/commit/e5f93c295bf32a2ef52272d2550ce7f91d802763))
+- **streaming:** add live playback sources audit ([31d2aab](https://github.com/Sebas200702/anidev-v2/commit/31d2aab2cb92f1dfe0a559d487e6c3c5f96c332e))
+
 ## [0.32.1](https://github.com/Sebas200702/anidev-v2/compare/v0.32.0...v0.32.1) (2026-12-10)
 
 ### Bug Fixes
