@@ -8,6 +8,7 @@
  * the detail and the save routes all read that one entry, so a mix key shown
  * in the list resolves to the same tracks until the TTL ends.
  */
+import { filterPublicTracks } from '@music/repositories/for-you'
 import { cacheGet, cacheSet } from '@lib/cache'
 import { DomainError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
@@ -36,12 +37,12 @@ const loadSet = async (userId: string): Promise<StoredMixSet> => {
   return set
 }
 
+const mixNotFound = (mixKey: string) =>
+  new DomainError(ErrorCodes.PLAYLIST_NOT_FOUND, 'Mix not found', { mixKey })
+
 const requireMix = async (userId: string, mixKey: string) => {
   const mix = (await loadSet(userId)).mixes.find((m) => m.key === mixKey)
-  if (!mix)
-    throw new DomainError(ErrorCodes.PLAYLIST_NOT_FOUND, 'Mix not found', {
-      mixKey,
-    })
+  if (!mix) throw mixNotFound(mixKey)
   return mix
 }
 
@@ -80,14 +81,18 @@ export const forYouService = {
    * Snapshots a mix into a new private playlist of the user (no dedupe: saving
    * twice makes two), through the playlist service's cap-safe paths.
    *
-   * @throws 404 unknown mix, 409 `PLAYLIST_LIMIT_EXCEEDED` at the cap
+   * Tracks deleted or no longer public since the mix was cached are skipped.
+   *
+   * @throws 404 unknown mix or no saveable track left, 409 `PLAYLIST_LIMIT_EXCEEDED` at the cap
    */
   async saveMix(userId: string, mixKey: string, name?: string) {
     const mix = await requireMix(userId, mixKey)
+    const trackIds = await filterPublicTracks(mix.trackIds)
+    if (trackIds.length === 0) throw mixNotFound(mixKey)
     return playlistService.createWithTracks(
       userId,
       name ?? defaultName(mix),
-      mix.trackIds
+      trackIds
     )
   },
 }

@@ -140,8 +140,10 @@ playlists have no user). All routes need a session (`401` otherwise) and answer
 - `POST /api/user/playlists/for-you/:mixKey/save` (optional body `{ name }`, same
   validation as playlist create) -> `201` with the playlist summary: a snapshot of
   the mix's current tracks, in order, as a new **private** playlist the caller owns
-  and can edit (`sourcePlaylistId` stays `null`). Built on the playlist service's
-  cap-safe create and atomic track append. `404` unknown key, `409
+  and can edit (`sourcePlaylistId` stays `null`). Created in one repository
+  transaction under the per-user lock (cap check, playlist and all tracks; never
+  visible half-built). Ids deleted or no longer playable/public since the mix was
+  cached are skipped. `404` unknown key or no saveable track left, `409
   PLAYLIST_LIMIT_EXCEEDED` at the per-user cap. Saving twice makes two playlists.
   The default name is an English plain string: `On Repeat`, `Discovery`,
   `Rediscover`, `Popular`, or `Mix: <seed name>`.

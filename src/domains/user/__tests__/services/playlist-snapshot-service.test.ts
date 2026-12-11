@@ -1,6 +1,5 @@
 /**
- * Tests for {@link playlistService.createWithTracks}: cap-safe creation, ordered
- * appends and rollback. Repositories mocked.
+ * Tests for {@link playlistService.createWithTracks}: atomic cap-safe creation. Repositories mocked.
  *
  * @module domains/user/__tests__/services/playlist-snapshot-service
  */
@@ -10,10 +9,8 @@ vi.mock('@config/env', async () => ({
   env: (await import('@shared/__tests__/helpers/test-env')).TEST_ENV,
 }))
 const repo = vi.hoisted(() => ({
-  createWithinCap: vi.fn(),
+  createWithTracks: vi.fn(),
   findOwned: vi.fn(),
-  addTrack: vi.fn(),
-  remove: vi.fn(),
 }))
 vi.mock('@user/repositories/playlist', () => ({ playlistRepository: repo }))
 vi.mock('@music/repositories/music', () => ({ musicRepository: {} }))
@@ -38,19 +35,24 @@ const row = {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  repo.createWithinCap.mockResolvedValue({ status: 'created', row })
+  repo.createWithTracks.mockResolvedValue({ status: 'created', row })
   repo.findOwned.mockResolvedValue({ ...row, trackCount: 3 })
-  repo.addTrack.mockResolvedValue({ status: 'added', position: 0 })
 })
 
 describe('playlistService.createWithTracks', () => {
-  it('creates a private playlist and appends the tracks in order', async () => {
+  it('creates the playlist and tracks in one repository call', async () => {
     const created = await playlistService.createWithTracks(
       'u1',
       'Mix',
       [3, 1, 2]
     )
-    expect(repo.addTrack.mock.calls.map((call) => call[1])).toEqual([3, 1, 2])
+    expect(repo.createWithTracks).toHaveBeenCalledWith({
+      userId: 'u1',
+      name: 'Mix',
+      musicIds: [3, 1, 2],
+      maxPlaylists: 200,
+      maxTracks: expect.any(Number),
+    })
     expect(created).toMatchObject({
       id: 9,
       visibility: 'private',
@@ -58,19 +60,11 @@ describe('playlistService.createWithTracks', () => {
     })
   })
 
-  it('answers 409 at the playlist cap without adding tracks', async () => {
-    repo.createWithinCap.mockResolvedValue({ status: 'limit' })
+  it('answers 409 at the playlist cap', async () => {
+    repo.createWithTracks.mockResolvedValue({ status: 'limit' })
     await expect(
       playlistService.createWithTracks('u1', 'Mix', [1])
     ).rejects.toMatchObject({ code: 'PLAYLIST_LIMIT_EXCEEDED' })
-    expect(repo.addTrack).not.toHaveBeenCalled()
-  })
-
-  it('removes the playlist when a track cannot be added', async () => {
-    repo.addTrack.mockRejectedValue(new Error('boom'))
-    await expect(
-      playlistService.createWithTracks('u1', 'Mix', [1])
-    ).rejects.toThrow('boom')
-    expect(repo.remove).toHaveBeenCalledWith(9)
+    expect(repo.findOwned).not.toHaveBeenCalled()
   })
 })

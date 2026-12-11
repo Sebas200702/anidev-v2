@@ -15,6 +15,10 @@ const m = vi.hoisted(() => ({
   computeMixes: vi.fn(),
   loadTrackCards: vi.fn(),
   createWithTracks: vi.fn(),
+  filterPublicTracks: vi.fn(),
+}))
+vi.mock('@music/repositories/for-you', () => ({
+  filterPublicTracks: m.filterPublicTracks,
 }))
 vi.mock('@lib/cache', () => ({
   cacheGet: m.cacheGet,
@@ -53,6 +57,7 @@ beforeEach(() => {
     ids.map((id) => ({ id }))
   )
   m.createWithTracks.mockResolvedValue({ id: 5 })
+  m.filterPublicTracks.mockImplementation(async (ids: number[]) => ids)
 })
 
 describe('forYouService', () => {
@@ -121,5 +126,23 @@ describe('forYouService', () => {
       'My loop',
       expect.any(Array)
     )
+  })
+
+  it('skips stale ids, keeping order', async () => {
+    m.filterPublicTracks.mockResolvedValue([3, 2, 6])
+    await forYouService.saveMix('u1', 'on-repeat')
+    expect(m.createWithTracks).toHaveBeenCalledWith(
+      'u1',
+      'On Repeat',
+      [3, 2, 6]
+    )
+  })
+
+  it('answers 404 when no saveable track is left', async () => {
+    m.filterPublicTracks.mockResolvedValue([])
+    await expect(
+      forYouService.saveMix('u1', 'on-repeat')
+    ).rejects.toMatchObject({ code: 'PLAYLIST_NOT_FOUND' })
+    expect(m.createWithTracks).not.toHaveBeenCalled()
   })
 })

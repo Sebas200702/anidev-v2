@@ -1,6 +1,6 @@
 /**
  * Integration tests for saving a "For you" mix as a playlist: cap safety under
- * parallel saves and cleanup of a half-built playlist, against a real Postgres.
+ * parallel saves and atomicity (no half-built playlist observable), against a real Postgres.
  *
  * @module domains/user/__tests__/services/for-you-save.integration
  * @remarks
@@ -29,7 +29,6 @@ describe.skipIf(!enabled)('saving a for you mix (integration)', () => {
   let lock: PoolClient | undefined
   let artists: FixtureArtists | undefined
   let forYouService: typeof import('@user/services/for-you')['forYouService']
-  let playlistRepository: typeof import('@user/repositories/playlist')['playlistRepository']
   const users: string[] = []
 
   const newUser = async (label: string) => {
@@ -58,8 +57,6 @@ describe.skipIf(!enabled)('saving a for you mix (integration)', () => {
     lock = await pool.connect()
     await lock.query('SELECT pg_advisory_lock($1)', [FIXTURE_LOCK])
     forYouService = (await import('@user/services/for-you')).forYouService
-    playlistRepository = (await import('@user/repositories/playlist'))
-      .playlistRepository
     artists = await seedFixture(pool)
   })
 
@@ -119,27 +116,26 @@ describe.skipIf(!enabled)('saving a for you mix (integration)', () => {
     expect(rows[0].total).toBe(0)
   })
 
-  it('leaves no playlist behind when appending a track fails', async () => {
-    const userId = await newUser('failure')
-    const original = playlistRepository.addTrack
-    let calls = 0
-    playlistRepository.addTrack = async (...args) => {
-      if (++calls === 3) throw new Error('injected failure')
-      return original(...args)
-    }
-    try {
-      await expect(forYouService.saveMix(userId, 'on-repeat')).rejects.toThrow(
-        'injected failure'
-      )
-    } finally {
-      playlistRepository.addTrack = original
-    }
-    expect(await countPlaylists(userId)).toBe(0)
-    const { rows } = await pool.query(
-      `SELECT count(*)::int AS total FROM playlist_track t
-       WHERE NOT EXISTS (SELECT 1 FROM playlist p WHERE p.id = t.playlist_id)`
-    )
-    expect(rows[0].total).toBe(0)
+  it('never exposes a playlist without its tracks to a concurrent reader', async () => {
+    const userId = await newUser('atomic')
+    let stop = false
+    let partial = 0
+    const reader = (async () => {
+      while (!stop) {
+        const { rows } = await pool.query(
+          `SELECT count(t.*)::int AS tracks FROM playlist p
+           LEFT JOIN playlist_track t ON t.playlist_id = p.id
+           WHERE p.user_id = $1 GROUP BY p.id`,
+          [userId]
+        )
+        partial += rows.filter((row) => row.tracks === 0).length
+      }
+    })()
+    for (let i = 0; i < 5; i++) await forYouService.saveMix(userId, 'on-repeat')
+    stop = true
+    await reader
+    expect(partial).toBe(0)
+    expect(await countPlaylists(userId)).toBe(5)
   })
 
   it('answers PLAYLIST_NOT_FOUND for a key outside the current set', async () => {
