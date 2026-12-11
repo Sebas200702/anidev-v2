@@ -173,8 +173,10 @@ describe.skipIf(!enabled)('system playlist tracks (integration)', () => {
     ])
   })
 
-  it('popular: ranks by plays in the window, ties by lower id, skips unplayable, adult-only and old plays', async () => {
-    if (await hasThirdPartyPlays()) return
+  it('popular: ranks by plays in the window, ties by lower id, skips unplayable, adult-only and old plays', async ({
+    skip,
+  }) => {
+    if (await hasThirdPartyPlays()) skip()
     await insertPlays(M1, 3)
     await insertPlays(M2, 2)
     await insertPlays(M5, 2)
@@ -187,8 +189,10 @@ describe.skipIf(!enabled)('system playlist tracks (integration)', () => {
     expect(await repo.findPopularTracks(4)).toEqual([M1, M2, M5, M6])
   })
 
-  it('popular: falls back to MAL members when too few tracks were played', async () => {
-    if (await hasThirdPartyPlays()) return
+  it('popular: falls back to MAL members when too few tracks were played', async ({
+    skip,
+  }) => {
+    if (await hasThirdPartyPlays()) skip()
     await insertPlays(M1, 5)
     await insertPlays(M2, 5)
 
@@ -198,8 +202,10 @@ describe.skipIf(!enabled)('system playlist tracks (integration)', () => {
     expect(await repo.findPopularTracks(4)).toEqual([M1, M2, M5, M6])
   })
 
-  it('popular: switches to the play ranking once the threshold is met', async () => {
-    if (await hasThirdPartyPlays()) return
+  it('popular: switches to the play ranking once the threshold is met', async ({
+    skip,
+  }) => {
+    if (await hasThirdPartyPlays()) skip()
     await insertPlays(M6, 4)
     await insertPlays(M5, 3)
     await insertPlays(M2, 2)

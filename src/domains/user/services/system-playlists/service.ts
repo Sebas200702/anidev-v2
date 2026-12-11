@@ -33,19 +33,21 @@ export const systemPlaylistService = {
    */
   async generateAll(): Promise<GenerationResult> {
     const result: GenerationResult = { upserted: 0, skipped: 0 }
-    for (const generate of GENERATORS) {
-      for (const generated of await generate()) {
-        const input = {
-          ...generated,
-          musicIds: generated.musicIds.slice(0, SYSTEM_PLAYLIST_TRACK_LIMIT),
-        }
-        if (input.musicIds.length < MIN_SYSTEM_PLAYLIST_TRACKS) {
-          result.skipped += 1
-          continue
-        }
-        await playlistRepository.upsertSystemPlaylist(input)
-        result.upserted += 1
+    // Generators only read; run them together, keep their order.
+    const batches = await Promise.all(GENERATORS.map((generate) => generate()))
+    for (const generated of batches.flat()) {
+      const input = {
+        ...generated,
+        musicIds: generated.musicIds.slice(0, SYSTEM_PLAYLIST_TRACK_LIMIT),
       }
+      if (input.musicIds.length < MIN_SYSTEM_PLAYLIST_TRACKS) {
+        result.skipped += 1
+        continue
+      }
+      // Sequential on purpose: each upsert is its own transaction, so
+      // parallel writes would grab one pool connection per playlist.
+      await playlistRepository.upsertSystemPlaylist(input)
+      result.upserted += 1
     }
     return result
   },
