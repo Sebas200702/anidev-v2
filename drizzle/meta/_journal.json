@@ -176,6 +176,13 @@
       "when": 1797004636263,
       "tag": "0024_hesitant_spencer_smythe",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797014284998,
+      "tag": "0025_lethal_omega_sentinel",
+      "breakpoints": true
     }
   ]
 }

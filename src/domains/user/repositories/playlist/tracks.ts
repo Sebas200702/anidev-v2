@@ -1,0 +1,123 @@
+/**
+ * Track membership and ordering of a playlist.
+ *
+ * @module domains/user/repositories/playlist/tracks
+ */
+import { db } from '@db/client'
+import { playlist } from '@db/schemas/playlist'
+import { playlistTrack } from '@db/schemas/playlist-track'
+import { and, asc, eq, max, sql } from 'drizzle-orm'
+import { dbError } from '@shared/errors/db-errors'
+import type { AddTrackResult, PlaylistTrackRow } from './types'
+
+export const playlistTracksRepository = {
+  /** Tracks in playback order. */
+  async listTracks(playlistId: number): Promise<PlaylistTrackRow[]> {
+    try {
+      return await db
+        .select({
+          musicId: playlistTrack.musicId,
+          position: playlistTrack.position,
+        })
+        .from(playlistTrack)
+        .where(eq(playlistTrack.playlistId, playlistId))
+        .orderBy(asc(playlistTrack.position), asc(playlistTrack.musicId))
+    } catch (error) {
+      throw dbError('[LIST_PLAYLIST_TRACKS]', { playlistId }, error)
+    }
+  },
+
+  /**
+   * Appends a track at the end unless it is already there or the cap is hit.
+   *
+   * @param maxTracks - Tracks the playlist may hold
+   */
+  async addTrack(
+    playlistId: number,
+    musicId: number,
+    maxTracks: number
+  ): Promise<AddTrackResult> {
+    try {
+      return await db.transaction(async (tx) => {
+        await tx
+          .select({ id: playlist.id })
+          .from(playlist)
+          .where(eq(playlist.id, playlistId))
+          .for('update')
+        const [stats] = await tx
+          .select({
+            total: sql<number>`count(*)::int`,
+            last: max(playlistTrack.position),
+          })
+          .from(playlistTrack)
+          .where(eq(playlistTrack.playlistId, playlistId))
+        if ((stats?.total ?? 0) >= maxTracks) return { status: 'full' }
+        const position = (stats?.last ?? -1) + 1
+        const inserted = await tx
+          .insert(playlistTrack)
+          .values({ playlistId, musicId, position })
+          .onConflictDoNothing()
+          .returning({ position: playlistTrack.position })
+        if (!inserted[0]) return { status: 'duplicate' }
+        await tx
+          .update(playlist)
+          .set({ updatedAt: new Date() })
+          .where(eq(playlist.id, playlistId))
+        return { status: 'added', position }
+      })
+    } catch (error) {
+      throw dbError('[ADD_PLAYLIST_TRACK]', { playlistId, musicId }, error)
+    }
+  },
+
+  /** Removes one track; `false` when it was not in the playlist. */
+  async removeTrack(playlistId: number, musicId: number): Promise<boolean> {
+    try {
+      const removed = await db
+        .delete(playlistTrack)
+        .where(
+          and(
+            eq(playlistTrack.playlistId, playlistId),
+            eq(playlistTrack.musicId, musicId)
+          )
+        )
+        .returning({ musicId: playlistTrack.musicId })
+      if (removed.length > 0) {
+        await db
+          .update(playlist)
+          .set({ updatedAt: new Date() })
+          .where(eq(playlist.id, playlistId))
+      }
+      return removed.length > 0
+    } catch (error) {
+      throw dbError('[REMOVE_PLAYLIST_TRACK]', { playlistId, musicId }, error)
+    }
+  },
+
+  /** Rewrites positions to `0..n-1` following `musicIds` in one statement. */
+  async reorder(playlistId: number, musicIds: number[]): Promise<void> {
+    if (musicIds.length === 0) return
+    try {
+      const values = sql.join(
+        musicIds.map((id, index) => sql`(${id}::int, ${index}::int)`),
+        sql`, `
+      )
+      await db.transaction(async (tx) => {
+        await tx
+          .select({ id: playlist.id })
+          .from(playlist)
+          .where(eq(playlist.id, playlistId))
+          .for('update')
+        await tx.execute(
+          sql`UPDATE playlist_track AS t SET position = v.pos FROM (VALUES ${values}) AS v(music_id, pos) WHERE t.playlist_id = ${playlistId} AND t.music_id = v.music_id`
+        )
+        await tx
+          .update(playlist)
+          .set({ updatedAt: new Date() })
+          .where(eq(playlist.id, playlistId))
+      })
+    } catch (error) {
+      throw dbError('[REORDER_PLAYLIST_TRACKS]', { playlistId }, error)
+    }
+  },
+}
