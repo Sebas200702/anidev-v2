@@ -6,7 +6,8 @@ import { db } from '@db/client'
 import { animeMedia } from '@db/schemas/anime-media'
 import { dbError } from '@shared/errors/db-errors'
 import type { MediaAsset } from '@media/types/media-types'
-import { and, asc, eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray } from 'drizzle-orm'
+import { animeMediaOrder } from './language-rank'
 import type { GetAnimeMediaByTypeParams } from './types'
 
 /**
@@ -42,9 +43,8 @@ export const animeMediaRepository = {
         .select()
         .from(animeMedia)
         .where(eq(animeMedia.animeId, animeId))
-        // `priority` manda: el asset preferido (p. ej. el banner de AniList,
-        // priority 10) queda primero frente a otras variantes (TVDB, 30).
-        .orderBy(asc(animeMedia.priority), asc(animeMedia.id))
+        // `priority` manda (AniList 10 antes que TVDB 30); luego inglés > japonés.
+        .orderBy(...animeMediaOrder())
     } catch (error) {
       throw dbError('[GET_MEDIA_BY_ANIME_ID]', { animeId }, error)
     }
@@ -70,10 +70,7 @@ export const animeMediaRepository = {
         .select()
         .from(animeMedia)
         .where(inArray(animeMedia.animeId, animeIds))
-        .orderBy(
-          asc(animeMedia.priority),
-          asc(animeMedia.id)
-        )) as (MediaAsset & {
+        .orderBy(...animeMediaOrder())) as (MediaAsset & {
         animeId: number
       })[]
     } catch (error) {
@@ -84,7 +81,7 @@ export const animeMediaRepository = {
   /**
    * Loads media assets for an anime filtered by media type.
    *
-   * @remarks Results are ordered by `priority` ascending and then by `id`, so
+   * @remarks Results are ordered by `priority`, then English-first language rank, then `id`, so
    * the preferred variant (AniList banners = 10 before TVDB = 30) is selected
    * first and {@link mapIndexedMediaAsset} stays deterministic by 1-based index.
    * @param params - Anime ID and media type filter
@@ -107,7 +104,7 @@ export const animeMediaRepository = {
       return await db
         .select()
         .from(animeMedia)
-        .orderBy(asc(animeMedia.priority), asc(animeMedia.id))
+        .orderBy(...animeMediaOrder())
         .where(
           and(
             eq(animeMedia.animeId, animeId),

@@ -1,36 +1,62 @@
 # Production database replacement runbook
 
-Replaces the production catalog database with the corrected one built locally
-(Kitsu mapping repair plus integrity fixes, reconcile scripts 06-09).
-The maintainer runs this; agents never connect to production.
+Replaces the production catalog database with the corrected, image-complete one
+built locally. The maintainer runs this; agents never connect to production.
 
 Safe only because production holds 0 users and 0 `watch_progress` rows
 (confirmed by the maintainer). Re-check this in step 3: if any user data
 exists, STOP, this runbook would destroy it.
 
 Placeholders: `<prod-postgres-container>`, `<db>`, `<role>` (the app role),
-`<superuser>`, `<app-service>`, `<scraper-service>`, `<base-url>`.
+`<superuser>`, `<app-service>`, `<scraper-service>`, `<redis-container>`,
+`<base-url>`.
 
 ## Artifact
 
-- File: `anidev-prod-20261210.dump` (`pg_dump -Fc --no-owner --no-privileges`)
-- Size: 113253311 bytes (about 108 MiB)
-- sha256: `33e8986b66de5256267084fa6522f05313de6e012dae90458170047fb6b83262`
-- Excluded helper tables: `ingest.anidb_title_before`,
-  `ingest.bangumi_title_staging`, `ingest.bangumi_title_fill`,
-  `ingest.kitsu_repair_changed` (scratch; 06 recreates the last one).
+- File: `anidev-prod-20261211.dump` (`pg_dump -Fc --no-owner --no-privileges`)
+- Size: 124921618 bytes (about 119 MiB)
+- sha256: `d954c1686b87866bf28b0bbeb526c5b397641746eae2d5d82fd4badd104620c1`
+- Excluded helper tables (scratch snapshots, not needed by the app):
+  `ingest.anidb_title_before`, `ingest.bangumi_title_staging`,
+  `ingest.bangumi_title_fill`, `ingest.kitsu_repair_changed`,
+  `ingest.placeholder_media_before`, `ingest.music_dedupe_before`.
+  `ingest.anime_mapping_reference`, `ingest.run`, `ingest.task` and
+  `ingest.task_policy` ride along (the scraper resumes from them).
 - Extensions required: `pg_trgm` (plus `plpgsql`).
+- Migration ledger: `drizzle.__drizzle_migrations` holds all 25 journal entries
+  (0000-0024) with the exact sha256 of each SQL file and the journal `when`
+  value as `created_at`, so no migration is re-run after the restore.
 - Verified locally: restored into a scratch DB, row counts equal the source
-  for every table, reconcile 06-09 report 0 fixes, `audit.sql` output
-  identical.
+  for every table.
+
+### What changed in this dump
+
+- Kitsu mapping repair and integrity reconcile (scripts 06-09).
+- Bangumi episode titles (the previous production dump lacked them).
+- Placeholder cleanup: provider "no image" art deleted (MAL `questionmark_23`
+  and site logo, AniList `default.jpg`); the scraper now blocks them on write.
+- New images: AniList, Kitsu, AniDB cache, MAL galleries, MangaDex, ani.zip,
+  Wikidata and Deezer.
+- English logos first: `anime_media.language` (migration 0024) stores the
+  upstream language, the app orders by priority, then eng, jpn, others.
+- Staff `anilist_id`, manga `kitsu_id`, character `anidb_id` filled.
+- Music duplicate merge: 1,720 duplicate tracks merged into survivors
+  (28,305 to 26,585 tracks, 26,584 after the e2e song was removed).
+- Search objects of migration 0020 (`search_query_stats`, five indexes) and the
+  playback columns of 0022/0023 are part of the dump.
+- Local e2e fixture rows (ids 999000001-999999999, `source = 'e2e'`) and the
+  orphan `TestGenre` genre (990001) removed.
 
 ## 1. Prerequisites
 
-1. The app branch is merged and deployed. The build must include both
-   `0020_gigantic_omega_sentinel` (search) and
-   `0021_vocabulary_check_constraints` (vocabulary).
-2. The scraper branches are merged and deployed BEFORE the scraper is resumed.
-   The old scraper re-creates the Kitsu mapping defect.
+1. The app branch `feat/image-coverage` is merged and deployed (migrations
+   through `0024_hesitant_spencer_smythe`). Production already has 0022 and
+   0023 applied by hand; the restore replaces that state, and the dump ledger
+   already records them.
+2. The scraper branches PR #21 `feat/kitsu-mapping-repair` and
+   `feat/image-coverage` are merged and deployed BEFORE the scraper is
+   resumed. The old scraper re-creates the Kitsu mapping defect and re-adds
+   provider placeholders.
 3. The dump is on your workstation and `sha256sum` matches the value above.
 
 ## 2. Stop writers
@@ -66,9 +92,9 @@ Expected: `0|0`. Anything else: STOP.
 ## 4. Copy the new dump and verify it
 
 ```bash
-scp anidev-prod-20261210.dump <server>:/root/
-sha256sum /root/anidev-prod-20261210.dump   # must equal the value above
-docker cp /root/anidev-prod-20261210.dump <prod-postgres-container>:/tmp/
+scp anidev-prod-20261211.dump <server>:/root/
+sha256sum /root/anidev-prod-20261211.dump   # must equal the value above
+docker cp /root/anidev-prod-20261211.dump <prod-postgres-container>:/tmp/
 ```
 
 ## 5. Restore
@@ -79,14 +105,7 @@ Option A (recreate the database; preferred):
 docker exec <prod-postgres-container> psql -U <superuser> -d postgres -c \
   'drop database <db>' -c 'create database <db> owner <role>'
 docker exec <prod-postgres-container> pg_restore -U <superuser> -d <db> \
-  --no-owner --no-privileges --exit-on-error /tmp/anidev-prod-20261210.dump
-```
-
-Option B (in place, keeps the database object):
-
-```bash
-docker exec <prod-postgres-container> pg_restore -U <superuser> -d <db> \
-  --clean --if-exists --no-owner --no-privileges /tmp/anidev-prod-20261210.dump
+  --no-owner --no-privileges --exit-on-error /tmp/anidev-prod-20261211.dump
 ```
 
 Objects are then owned by the restoring superuser. Re-grant to the app role:
@@ -105,147 +124,188 @@ Ensure extensions (needs a superuser; no-op if present):
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 ```
 
+Refresh planner statistics (a restore carries none):
+
+```bash
+docker exec <prod-postgres-container> psql -U <superuser> -d <db> -c 'ANALYZE'
+```
+
 ## 6. Post-restore checks
 
 ```bash
 psql -f scripts/db/audit/audit.sql -At -F, (against <db>) > audit-prod.csv
 ```
 
-`audit.sql` is read-only. It must equal the reference output below.
+`audit.sql` is read-only. Every line must be 0 except the by-design ones below.
 
-Migrations:
+Migrations (the ledger already has every migration; nothing is left to apply):
 
 ```sql
-select count(*) from drizzle.__drizzle_migrations;   -- 21 (dump ledger ends at the vocabulary row)
+select count(*) from drizzle.__drizzle_migrations;   -- 25
+select id, left(hash, 12), created_at from drizzle.__drizzle_migrations
+order by id desc limit 5;
+-- 0024 ba202062350e / 1797004636263
+-- 0023 b15bbd4f146c / 1796999197635
+-- 0022 abd6658f63f3 / 1796999194849
+-- 0021 1beb6a015396 / 1796936898373
+-- 0020 f6e60db63274 / 1796919886940
+```
+
+(ids are not contiguous: the sequence skips 26-31; ignore them.) Optionally
+confirm from the merged checkout that nothing is pending, passing the target
+through `ENV_FILE` (`drizzle.config.ts` loads `.env` with `override: true`, so
+an inline `DATABASE_URL=` silently hits the local database):
+
+```bash
+ENV_FILE=<prod-env-file> bunx drizzle-kit migrate   # exit 0, nothing to apply
 ```
 
 Expected row counts:
 
 | Table                                                                                          | Rows   |
 | ---------------------------------------------------------------------------------------------- | ------ |
-| public.anime                                                                                   | 31330  |
+| public.anime                                                                                   | 31326  |
 | public.anime_external_ids                                                                      | 31323  |
-| public.episode                                                                                 | 439438 |
-| public.character                                                                               | 284313 |
-| public.manga                                                                                   | 87076  |
-| public.staff                                                                                   | 71567  |
-| public.music                                                                                   | 28305  |
-| public.artist                                                                                  | 14507  |
-| public.producer                                                                                | 3012   |
+| public.anime_media                                                                             | 219117 |
+| public.episode                                                                                 | 439435 |
+| public.character                                                                               | 284312 |
+| public.character_external                                                                      | 284312 |
+| public.character_media                                                                         | 617876 |
+| public.staff                                                                                   | 71566  |
+| public.staff_media                                                                             | 78660  |
+| public.manga                                                                                   | 87075  |
+| public.manga_media                                                                             | 415382 |
+| public.producer                                                                                | 3011   |
+| public.producer_media                                                                          | 1767   |
+| public.music                                                                                   | 26584  |
+| public.music_media                                                                             | 17189  |
+| public.music_stream                                                                            | 22929  |
+| public.music_resolution                                                                        | 19845  |
+| public.artist                                                                                  | 14506  |
+| public.search_query_stats                                                                      | 0      |
 | ingest.anime_mapping_reference                                                                 | 30665  |
-| ingest.run                                                                                     | 89     |
-| ingest.task                                                                                    | 343221 |
-| drizzle.__drizzle_migrations                                                                   | 21     |
+| ingest.run                                                                                     | 90     |
+| ingest.task                                                                                    | 345179 |
+| drizzle.__drizzle_migrations                                                                   | 25     |
 | user, session, account, verification, user_anime_list, watch_progress, search_history, profile | 0      |
+
+Every table in the dump (all must match):
+
+| Table                          | Rows   |
+| ------------------------------ | ------ |
+| drizzle.__drizzle_migrations   | 25     |
+| ingest.anime_mapping_reference | 30665  |
+| ingest.run                     | 90     |
+| ingest.task                    | 345179 |
+| ingest.task_policy             | 0      |
+| public.account                 | 0      |
+| public.anime                   | 31326  |
+| public.anime_character         | 307807 |
+| public.anime_demographic       | 11795  |
+| public.anime_external_ids      | 31323  |
+| public.anime_external_link     | 28060  |
+| public.anime_genre             | 44239  |
+| public.anime_media             | 219117 |
+| public.anime_music             | 28252  |
+| public.anime_producer          | 61304  |
+| public.anime_relation          | 27691  |
+| public.anime_staff             | 82953  |
+| public.anime_theme             | 28535  |
+| public.anime_title_synonym     | 194858 |
+| public.artist                  | 14506  |
+| public.character               | 284312 |
+| public.character_external      | 284312 |
+| public.character_media         | 617876 |
+| public.character_nickname      | 5263   |
+| public.character_voice_actor   | 380748 |
+| public.demographic             | 7      |
+| public.episode                 | 439435 |
+| public.episode_media           | 122004 |
+| public.episode_source          | 315    |
+| public.episode_subtitle        | 2276   |
+| public.genre                   | 22     |
+| public.manga                   | 87075  |
+| public.manga_character         | 235533 |
+| public.manga_demographic       | 31912  |
+| public.manga_external_ids      | 87075  |
+| public.manga_external_link     | 67332  |
+| public.manga_genre             | 157562 |
+| public.manga_media             | 415382 |
+| public.manga_producer          | 60916  |
+| public.manga_relation          | 32490  |
+| public.manga_staff             | 213418 |
+| public.manga_theme             | 47072  |
+| public.manga_title_synonym     | 196371 |
+| public.miruro_episode          | 0      |
+| public.miruro_episode_subtitle | 0      |
+| public.miruro_title            | 22     |
+| public.music                   | 26584  |
+| public.music_artist            | 34071  |
+| public.music_media             | 17189  |
+| public.music_resolution        | 19845  |
+| public.music_stream            | 22929  |
+| public.music_version           | 17064  |
+| public.producer                | 3011   |
+| public.producer_media          | 1767   |
+| public.producer_title          | 4278   |
+| public.profile                 | 0      |
+| public.search_history          | 0      |
+| public.search_query_stats      | 0      |
+| public.session                 | 0      |
+| public.staff                   | 71566  |
+| public.staff_alternative_name  | 21561  |
+| public.staff_media             | 78660  |
+| public.theme                   | 52     |
+| public.user                    | 0      |
+| public.user_anime_list         | 0      |
+| public.verification            | 0      |
+| public.watch_progress          | 0      |
+
+Media checks:
+
+```sql
+-- clearlogo by language
+select coalesce(language, 'NULL'), count(*) from anime_media
+where media_type = 'clearlogo' group by 1 order by 2 desc limit 3;
+-- NULL 3453, eng 3046, jpn 1212
+select count(distinct anime_id) from anime_media
+where media_type = 'clearlogo' and language = 'eng';        -- 1688
+select count(*) from character_media
+where src ilike '%questionmark_23%' or src ilike '%/default.jpg%'; -- 0
+select count(*) from staff where anilist_id is not null;            -- 23677
+select count(*) from manga_external_ids where kitsu_id is not null; -- 53166
+select count(*) from character_external where anidb_id is not null; -- 4949
+select count(*) from anime_media where source = 'e2e';              -- 0
+```
+
+Tracks: `select count(*) from music` = 26584 (the merge removed 1,720 duplicates
+from 28,305); `anime_music` = 28252; "LOST IN PARADISE" (Jujutsu Kaisen) is a
+single row, id 1000070462.
 
 Audit lines that are non-zero by design (all others are 0): coverage
 `airing_anime_broadcast_day_null` 265, `anime_score_null` 10691,
-`anime_without_studio_role` 12485, `character_without_about` 109360,
+`anime_without_studio_role` 12482, `character_without_about` 109359,
 `episode_aired_outside_anime_range` 2357, `episode_over_anime_limit` 20,
-`episode_placeholder_title` 215416, `staff_without_about` 28806; duplicates
+`episode_placeholder_title` 215416, `staff_without_about` 28805; duplicates
 `anime_music_sequence_collisions` 4; parental `null_rating_erotica_genre` 85;
-fixtures (e2e rows, ids 999000000-999999999) `anime_e2e_ids` 4,
-`character_e2e_ids` 1, `genre_e2e_ids` 2, `manga_e2e_ids` 1,
-`music_e2e_ids` 1, `producer_e2e_ids` 1, `staff_e2e_ids` 1. The e2e fixture
-rows ride along in the dump; delete them separately if production must not
-show them.
+fixtures: none (the e2e rows and the orphan `TestGenre` genre were removed,
+so every `*_e2e_ids` line is 0).
 
-## 7. Reconcile the drizzle ledger (search 0020, vocabulary 0021)
+## 7. Redis cleanup
 
-Production already applied `0020_gigantic_omega_sentinel` (search; hash prefix
-`f6e60db63274`, `created_at` 1796919886940): table `search_query_stats` and
-indexes `anime_mal_id_rating_members_idx`, `anime_title_lower_idx`,
-`anime_title_english_lower_idx`, `artist_name_trgm_idx`,
-`music_title_search_trgm_idx`. The restore replaced that state with the dump,
-which was taken before the search migration existed in it:
-
-- the dump has the search objects absent and no search row in
-  `drizzle.__drizzle_migrations`;
-- the dump's ledger ends with the vocabulary migration, recorded under its old
-  name (hash prefix `1beb6a015396`, `created_at` 1796849534281). Its CHECK
-  constraints already exist in the dump.
-
-Do NOT run a bare `drizzle-kit migrate`: it would apply 0020 and then try to
-apply 0021 again, and fail because the constraints already exist.
-
-In the merged branch the vocabulary migration is `0021` and its journal `when`
-is 1796936898373, greater than the search `when` (1796919886940). The SQL file is
-byte-identical to the old one, so its hash is unchanged (sha256 below); only
-`created_at` has to move, or the migrator would skip it. File hashes (drizzle
-hashes the file contents):
-
-- 0020 `drizzle/0020_gigantic_omega_sentinel.sql`:
-  `f6e60db632745a2d607539efc4e0c745713b44387901fdd2004093fd77fd2736`
-- 0021 `drizzle/0021_vocabulary_check_constraints.sql`:
-  `1beb6a015396a8391ea22eb24d5e35e82806e61ab1c801c527a772b1185c380d`
-
-Check them from the merged checkout before running anything:
+Cached media and carousels still describe the old catalog. Delete only these
+key families with SCAN (never `FLUSHALL`, never `KEYS`). Keep `src-fail:*`
+(source failure memory) and `rl:*` (rate limits):
 
 ```bash
-sha256sum drizzle/0020_gigantic_omega_sentinel.sql \
-  drizzle/0021_vocabulary_check_constraints.sql
+for pattern in 'anime:carousel:*' 'optimized:*' 'raw:*' 'meta:*'; do
+  docker exec <redis-container> redis-cli --scan --pattern "$pattern" \
+    | xargs -r -n 500 docker exec -i <redis-container> redis-cli del
+done
 ```
 
-Build one script and run it in a single transaction, from a checkout of the
-merged branch (the app build deployed in step 1.1), with `<prod-env-file>` a
-prod env file kept outside the repo (its `DATABASE_URL` points at `<db>` as
-`<role>`):
-
-```bash
-{
-  echo 'BEGIN;'
-  sed 's/--> statement-breakpoint//' drizzle/0020_gigantic_omega_sentinel.sql
-  echo "INSERT INTO drizzle.__drizzle_migrations (hash, created_at) VALUES ('f6e60db632745a2d607539efc4e0c745713b44387901fdd2004093fd77fd2736', 1796919886940);"
-  echo "UPDATE drizzle.__drizzle_migrations SET hash = '1beb6a015396a8391ea22eb24d5e35e82806e61ab1c801c527a772b1185c380d', created_at = 1796936898373 WHERE hash = '1beb6a015396a8391ea22eb24d5e35e82806e61ab1c801c527a772b1185c380d';"
-  echo 'COMMIT;'
-} > reconcile-ledger.sql
-docker cp reconcile-ledger.sql <prod-postgres-container>:/tmp/
-docker exec <prod-postgres-container> psql -U <superuser> -d <db> \
-  -v ON_ERROR_STOP=1 -f /tmp/reconcile-ledger.sql
-```
-
-The script is, in order: BEGIN; the six statements of the 0020 file (create
-`search_query_stats` and the five indexes); the ledger INSERT for 0020; the
-ledger UPDATE for the vocabulary row (matched by its hash, which is the same
-before and after because the bytes are identical, so only `created_at`
-changes); COMMIT. `ON_ERROR_STOP` aborts on the first error and the open
-transaction rolls back, leaving the database as restored. The statements run
-as `<superuser>`; if the app role must own the new table and indexes, re-run
-the step 5 grants afterwards.
-
-To see a failure's real error without committing, replace the final `COMMIT;`
-with `ROLLBACK;` in `reconcile-ledger.sql` and run it once as a dry run.
-
-Then confirm nothing is left to apply. From the same checkout:
-
-```bash
-ENV_FILE=<prod-env-file> bunx drizzle-kit migrate
-```
-
-It must exit 0 with nothing to apply.
-
-Warning: `drizzle.config.ts` loads `.env` with `override: true`. An inline
-`DATABASE_URL=... bunx drizzle-kit migrate` is overridden and silently hits
-the local database. Always pass the target through `ENV_FILE`.
-
-If `drizzle-kit migrate` exits 1 with no message, dry-run the pending SQL in
-psql against `<db>` as described above to see the real error.
-
-Verify:
-
-```sql
-SELECT id, left(hash, 12), created_at FROM drizzle.__drizzle_migrations
-ORDER BY id DESC LIMIT 3;
--- expect rows: f6e60db63274 / 1796919886940 and 1beb6a015396 / 1796936898373
-SELECT to_regclass('search_query_stats');   -- search_query_stats
-SELECT count(*) FROM pg_indexes WHERE indexname IN (
-  'anime_mal_id_rating_members_idx', 'anime_title_lower_idx',
-  'anime_title_english_lower_idx', 'artist_name_trgm_idx',
-  'music_title_search_trgm_idx');           -- 5
-```
-
-After this step `drizzle.__drizzle_migrations` holds one more row than the
-step 6 count: 22 (the step 6 count stays 21).
+If `redis-cli` needs auth, add `-a "$REDIS_PASSWORD"` to both calls (do not
+paste the password into shared logs). Dragonfly accepts the same commands.
 
 ## 8. Start and smoke-test
 
@@ -257,26 +317,44 @@ curl -fsS <base-url>/api/anime/52991/full | head -c 2000   # corrected data
 ```
 
 Open an episode list (for example `/api/anime/52991/episodes`) and check the
-titles are real, not `Episode NN`, for the aired episodes.
+titles are real, not `Episode NN`, for the aired episodes. Open a character
+and a staff page and confirm images load and no `questionmark` art appears; open
+an anime with an English clearlogo (for example mal_id 1535) and confirm the
+logo is the English one.
 
 ## 9. Resume the scraper
 
 Only after the scraper branches are deployed (step 1.2). Start
 `<scraper-service>` with `SCRAPER_MODE` set exactly as before the stop.
-Watch its first run for new Kitsu mapping collisions: re-run `audit.sql`
-and compare.
+Watch its first run for new Kitsu mapping collisions and new placeholder
+rows: re-run `audit.sql` and the placeholder check from step 6 and compare.
 
-## 10. Rollback
+## 10. Optional: AniDB image complement
+
+The last image source was not run locally because AniDB allows about one
+request per 2.5 seconds with no proxies (about 8 hours). Run it on production
+once the scraper is stable:
+
+```bash
+ANIDB_CLIENT=<client> ANIDB_CLIENTVER=<version> bun run images:anidb
+```
+
+Needs `ANIDB_CLIENT` / `ANIDB_CLIENTVER` (registered AniDB client). The run is
+resumable (cached XML), so it may be stopped and restarted. Check that the
+`images:*` script lines exist in `package.json` first: the parent adds them and
+they must be reviewed before use.
+
+## 11. Rollback
 
 Restore the step 3 backup the same way as step 5 (Option A), using
 `/root/<db>-before-promote.dump`, re-grant, re-check, then restart the app
 and the scraper. Because production has no user data, nothing written
-between restore and rollback needs preserving.
-The step 3 backup already contains the search migration (0020), so a rollback
-does not need step 7. It predates the vocabulary CHECK constraints: the app
-build's own migration run applies 0021 to it normally.
+between restore and rollback needs preserving. The backup predates this dump
+(no `anime_media.language` column, ledger possibly lacking 0020-0024):
+reconcile its ledger by hand as in the previous runbook before starting the
+new app build, then redo step 7.
 
-## 11. Cleanup
+## 12. Cleanup
 
-Remove `/tmp/anidev-prod-20261210.dump` from the container and the dumps from
+Remove `/tmp/anidev-prod-20261211.dump` from the container and the dumps from
 `/root` once the new state is confirmed.
