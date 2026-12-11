@@ -129,10 +129,10 @@ describe('musicSourceService.getSources', () => {
     expect(m.post).not.toHaveBeenCalled()
   })
 
-  it('answers empty without marking when the scraper has no sources', async () => {
+  it('marks the failure key when the scraper has no sources', async () => {
     m.post.mockResolvedValue({ status: 'ok', data: { sources: [] } })
     expect(await musicSourceService.getSources(42)).toEqual([])
-    expect(m.mark).not.toHaveBeenCalled()
+    expect(m.mark).toHaveBeenCalledWith(42)
   })
 
   it('throws not found on a scraper 404', async () => {

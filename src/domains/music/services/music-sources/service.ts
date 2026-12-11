@@ -3,7 +3,7 @@
  *
  * @module domains/music/services/music-sources/service
  * @remarks
- * A failed resolve leaves a short-lived `music-src-fail:<id>` marker so
+ * A failed or empty resolve leaves a short-lived `music-src-fail:<id>` marker so
  * repeated requests do not hammer the scraper. A scraper 404 means the music
  * row is missing. YouTube/Spotify media is never returned (S2).
  */
@@ -54,6 +54,8 @@ export const musicSourceService = {
       return []
     }
     if (result.status === 'disabled') return []
-    return keepPlayableSources(result.data.sources ?? [])
+    const sources = keepPlayableSources(result.data.sources ?? [])
+    if (sources.length === 0) await musicSourceFailureCache.mark(musicId)
+    return sources
   },
 }

@@ -74,6 +74,12 @@ export const MUSIC_MAX_RELEASE_YEAR = 2100
 /** Scraper endpoint that resolves the playable sources of one music track. */
 export const MUSIC_RESOLVE_PATH = '/v1/resolve-music'
 
+/** Scraper endpoint that resolves 30 s previews of one music track. */
+export const MUSIC_PREVIEW_PATH = '/v1/resolve-preview'
+
+/** Key prefix of the cached preview list of a track (never persisted). */
+export const MUSIC_PREVIEW_KEY_PREFIX = 'music-preview'
+
 /** Key prefix of the short-lived marker left when a source resolve fails. */
 export const MUSIC_SOURCE_FAILURE_KEY_PREFIX = 'music-src-fail'
 
