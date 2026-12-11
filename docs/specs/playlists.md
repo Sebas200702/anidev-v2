@@ -53,11 +53,16 @@ routes live under `/api/playlists*` (see "Public endpoints").
   tracks), `artist:<id>` (20 artists with >= 8 tracks), `popular:global`. Tracks
   come from `systemPlaylistTracksRepository` (`@music/repositories/system-playlist-tracks`):
   only playable (has a `music_resolution` row) and non-adult tracks, at most 50 per
-  playlist, ordered by best anime score (popular: anime `members`) then `music.id`,
+  playlist, ordered by best anime score (popular: play counts, see below) then `music.id`,
   so reruns do not churn. A playlist with fewer than 5 tracks is skipped, not written;
   keys that stop being generated are left as they are. "Para ti" is not a stored
-  system playlist (T6d). Popular ranking lives in `findPopularTracks`: swap its signal
-  for play counts in T6d without touching the generator.
+  system playlist (see "For you" below).
+- Popular: `findPopularTracks` ranks playable, non-adult tracks by number of plays
+  (`music_play`, see `music-plays.md`) over the last 30 days (`POPULAR_PLAYS_WINDOW_DAYS`),
+  ties by lower `music.id`. If fewer than 20 distinct tracks were played in that window
+  (`POPULAR_MIN_PLAYED_TRACKS`, or the requested limit when smaller) the signal is too
+  thin and it falls back to the MAL `members` ranking of the anime the track belongs to.
+  The generator is unchanged.
 - Duplicate: allowed when the source is published or unlisted (user or system) or owned by
   the caller; otherwise 404. Creates a private playlist owned by the caller
   (name defaults to the source name cut to 100 chars; description copied),
@@ -116,3 +121,25 @@ unpublished playlist disappears at once; a failure yields
 `{ list: [], total: 0, error: true }` without failing the response. The
 catalog groups are unchanged, and the SSR search page does not receive the
 section (the service's `search` still returns catalogs only).
+
+## For you
+
+`GET /api/user/playlists/for-you` (session required, `401` otherwise;
+`Cache-Control: private, no-store`). Per-user and private, so it is computed on
+request and never stored as a playlist. Response `{ data: { source, tracks }, status,
+meta: { count } }`: `source` is `personalized` or `popular`, `tracks` are music
+cards in rank order (up to 30), the same shape as playlist detail tracks.
+
+- Seeds: the user's distinct tracks played in the last 90 days (up to 100) plus the
+  tracks of playlists they own and of shared (non-private) playlists they liked
+  (up to 100 each).
+- Profile: the top 3 artists, anime and genres across the seeds.
+- Candidates: playable, non-adult tracks of those artists (weight 3), anime (2) and
+  genres (1); a track scores the sum of its matches. Order: score desc, ties by
+  discovery order (artists, anime, genres; each already best-anime-score first), so
+  a given state always yields the same list.
+- Excluded: anything the user played in the last 14 days.
+- Empty history, or no candidates left: `source: popular` with the popular list
+  minus recent plays.
+- Cached per user in Redis (`for-you:<userId>`, 300 s); a play made meanwhile
+  shows up after the TTL.

@@ -19,6 +19,20 @@ vi.mock('@config/env', () => ({
 const { select } = vi.hoisted(() => ({ select: vi.fn() }))
 vi.mock('@db/client', () => ({ db: { select } }))
 
+const rowsOf = (count: number) =>
+  Array.from({ length: count }, (_, index) => ({ id: index + 1 }))
+/** Chains that resolve to the queued results, one per awaited query. */
+const awaitedQueue = (results: unknown[]) => () => {
+  const chain: unknown = new Proxy(() => {}, {
+    get: (_target, prop) =>
+      prop === 'then'
+        ? (resolve: (value: unknown) => void) => resolve(results.shift())
+        : () => chain,
+    apply: () => chain,
+  })
+  return chain
+}
+const { POPULAR_MIN_PLAYED_TRACKS } = await import('@music/play-constants')
 const { musicResolution } = await import('@db/schemas/music')
 const { systemPlaylistTracksRepository, playableTrackFilter } = await import(
   '@music/repositories/system-playlist-tracks'
@@ -34,10 +48,31 @@ describe('system-playlist-tracks repository', () => {
   })
 
   it('maps rows to ordered music ids', async () => {
-    select.mockReturnValue(chainResolving([{ id: 9 }, { id: 3 }]))
+    select.mockReset()
+    select.mockReturnValue(chainResolving(rowsOf(25)))
+    await expect(
+      systemPlaylistTracksRepository.findPopularTracks(50)
+    ).resolves.toEqual(rowsOf(25).map((row) => row.id))
+  })
+
+  it('ranks popular by plays when enough tracks were played', async () => {
+    const results = [rowsOf(POPULAR_MIN_PLAYED_TRACKS), [{ id: 999 }]]
+    select.mockReset()
+    select.mockImplementation(awaitedQueue(results))
+    await expect(
+      systemPlaylistTracksRepository.findPopularTracks(50)
+    ).resolves.toEqual(rowsOf(POPULAR_MIN_PLAYED_TRACKS).map((r) => r.id))
+    expect(results).toHaveLength(1) // the members ranking was never awaited
+  })
+
+  it('falls back to the MAL members ranking when plays are too few', async () => {
+    const results = [rowsOf(2), [{ id: 9 }, { id: 3 }]]
+    select.mockReset()
+    select.mockImplementation(awaitedQueue(results))
     await expect(
       systemPlaylistTracksRepository.findPopularTracks(50)
     ).resolves.toEqual([9, 3])
+    expect(results).toHaveLength(0)
   })
 
   it('wraps database failures in InfraError', async () => {
