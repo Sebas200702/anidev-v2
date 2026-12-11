@@ -5,7 +5,9 @@
  * @remarks
  * The page may render before every provider settled (`pending`). While it is
  * pending the hook polls `playbackUrl` with {@link PLAYBACK_POLL_DELAYS_MS}
- * and swaps in each response (the server ranks the sources). It stops when the
+ * and merges each response in (the server ranks the sources; sources already
+ * held keep their object and signed `url`, so re-signed URLs never reload the
+ * media). It stops when the
  * server reports `pending: false`, on unmount, or when the delays run out.
  * Network, status and shape errors only skip to the next delay. Without
  * `pending` it never fetches.
@@ -16,6 +18,7 @@ import type {
   EpisodeSubtitleTrack,
 } from '../episode-player/types'
 import type { PlaybackLanguageOption } from './language-options'
+import { mergePlayback } from './merge-playback'
 
 /** Wait before each poll; the poll count is the array length. */
 export const PLAYBACK_POLL_DELAYS_MS = [
@@ -117,7 +120,7 @@ export const usePlaybackHydration = ({
         const result = await fetchPlayback(playbackUrl, controller.signal)
         if (controller.signal.aborted) return
         if (result) {
-          setData(result.data)
+          setData((previous) => mergePlayback(previous, result.data))
           if (!result.pending) {
             setIsHydrating(false)
             return
