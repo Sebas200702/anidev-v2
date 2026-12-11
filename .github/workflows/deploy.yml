@@ -3,7 +3,7 @@ name: Deploy & Release
 # Two independent concerns, one per job:
 #
 # - `build-and-push` runs on every push to master and only builds and pushes
-#   the Docker image as `:latest` + `:<sha>`. It never depends on version
+#   the Docker image as `:latest` + `:<sha>` on GHCR. It never depends on version
 #   computation, so a release failure cannot block a deploy. It is serialized
 #   (`build-master`, non-cancelling) so `:latest` only ever moves forward;
 #   GitHub keeps one pending run per group, so with 3+ merges inside one build
@@ -11,8 +11,9 @@ name: Deploy & Release
 #
 # - `deploy` runs after the build and asks Dokploy (API, secrets
 #   `DOKPLOY_URL`, `DOKPLOY_API_KEY`, `DOKPLOY_APPLICATION_ID`), reached over
-#   Tailscale (`TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET`, `tag:ci`), to pull
-#   `:latest` and restart the app. It is independent of `release`.
+#   Tailscale (`TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET`, `tag:ci`), to pin the
+#   app's image to `ghcr.io/<owner>/anidev-v2:<sha>` and redeploy. It is
+#   independent of `release`.
 #
 # - `release` runs after the build and is serialized (`release-master`) so two
 #   quick merges never compute the same version. When the pushed commits
@@ -61,6 +62,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: read
+      packages: write
 
     steps:
       - name: Checkout repository
@@ -80,12 +82,22 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
+        with:
+          # Pull BuildKit from Google's Docker Hub mirror: Docker Hub auth outages
+          # must not block builds (same digest as moby/buildkit:buildx-stable-1).
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
 
-      - name: Log in to Docker Hub
+      - name: Log in to GHCR
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image name
+        id: image
+        # Registry names must be lowercase; the owner may not be.
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/anidev-v2" >> "$GITHUB_OUTPUT"
 
       - name: Build and push Docker image
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8
@@ -94,13 +106,13 @@ jobs:
           file: ./Dockerfile
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/anidev-v2:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/anidev-v2:${{ env.BUILD_SHA }}
+            ${{ steps.image.outputs.name }}:latest
+            ${{ steps.image.outputs.name }}:${{ env.BUILD_SHA }}
           platforms: linux/amd64
 
   deploy:
-    # Dokploy runs the Docker Hub image as a `docker` source, so pushing
-    # `:latest` does not update it by itself: ask Dokploy to pull and restart.
+    # Dokploy runs the GHCR image as a `docker` source: pin it to the exact
+    # `:<sha>` just built (so the running version is known), then redeploy.
     # Independent of `release`, so a release failure never blocks a deploy.
     needs: build-and-push
     runs-on: ubuntu-latest
@@ -131,12 +143,20 @@ jobs:
               exit 1
             fi
           done
-          curl --fail-with-body --silent --show-error \
-            --max-time 60 --retry 2 --retry-delay 5 \
-            --request POST "${DOKPLOY_URL%/}/api/application.deploy" \
-            --header "x-api-key: ${DOKPLOY_API_KEY}" \
-            --header "Content-Type: application/json" \
-            --data "{\"applicationId\": \"${DOKPLOY_APPLICATION_ID}\"}"
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/anidev-v2:${BUILD_SHA}"
+          api() {
+            curl --fail-with-body --silent --show-error \
+              --max-time 60 --retry 2 --retry-delay 5 \
+              --request POST "${DOKPLOY_URL%/}/api/$1" \
+              --header "x-api-key: ${DOKPLOY_API_KEY}" \
+              --header "Content-Type: application/json" \
+              --data "$2"
+          }
+          # application.update only changes dockerImage (registry credentials
+          # saved in Dokploy are untouched); then deploy that exact tag.
+          echo "Deploying ${image}"
+          api application.update "{\"applicationId\": \"${DOKPLOY_APPLICATION_ID}\", \"dockerImage\": \"${image}\"}"
+          api application.deploy "{\"applicationId\": \"${DOKPLOY_APPLICATION_ID}\", \"title\": \"Deploy ${BUILD_SHA:0:9}\"}"
 
   release:
     needs: build-and-push
@@ -146,6 +166,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write
+      packages: write
 
     steps:
       - name: Checkout repository (full history and tags)
@@ -236,21 +257,26 @@ jobs:
       - name: Set up Docker Buildx
         if: steps.resolve.outputs.tag != ''
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
+        with:
+          # Pull BuildKit from Google's Docker Hub mirror: Docker Hub auth outages
+          # must not block builds (same digest as moby/buildkit:buildx-stable-1).
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
 
-      - name: Log in to Docker Hub
+      - name: Log in to GHCR
         if: steps.resolve.outputs.tag != ''
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Tag the built image with the version
         if: steps.resolve.outputs.tag != ''
         env:
-          IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/anidev-v2
           TAG: ${{ steps.resolve.outputs.tag }}
         run: |
           set -euo pipefail
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/anidev-v2"
           # Points :vX.Y.Z at the :<sha> manifest pushed by build-and-push;
           # no rebuild, safe to repeat.
           docker buildx imagetools create -t "$IMAGE:$TAG" "$IMAGE:$BUILD_SHA"
