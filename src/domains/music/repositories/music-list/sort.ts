@@ -49,6 +49,7 @@ const relevanceSql = (term: string): SQL[] | undefined => {
  * |--------|-------|
  * | `year` | newest `release_date` first, undated themes last |
  * | `title` | alphabetical title, blank or untitled themes last |
+ * | `popularity` | members of the theme's most popular anime, unknown last |
  * | `relevance` / absent | search ranking with a query, else stable `id` |
  *
  * The search ranking puts themes whose title matches by their tier
@@ -63,6 +64,9 @@ export const buildMusicListSort = ({
 }: Pick<MusicListFilters, 'query' | 'sort'>): SQL[] => {
   if (sort === 'year') {
     return [sql`${music.releaseDate} desc nulls last`, asc(music.id)]
+  }
+  if (sort === 'popularity') {
+    return [sql`${themePopularitySql()} desc nulls last`, asc(music.id)]
   }
   if (sort === 'title') {
     // Blank titles sort with the untitled ones, after every real title.

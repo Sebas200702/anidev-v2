@@ -14,7 +14,13 @@ export type { AnimeCard } from './anime-card.d-types'
 export type {
   CarouselItem,
   CarouselGenre,
+  CarouselCriteria,
+  CarouselYearWindow,
+  CarouselTheme,
+  Carousel,
+  CarouselPool,
 } from './anime-carousel.d-types'
+export type { AnimeFeature, AnimeFeaturePool } from './anime-feature.d-types'
 export type {
   VoiceActor,
   AnimeCharacter,

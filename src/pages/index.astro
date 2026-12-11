@@ -1,20 +1,37 @@
 ---
 /**
- * Home page — featured carousel plus the top-rated grid.
+ * Home page — featured carousel plus the dynamic discovery sections.
  *
  * @module pages/index
  * @remarks
  * Container route: it loads both payloads from domain services and passes them
- * down as props. The carousel is skipped entirely when no anime has the
- * artwork a slide needs.
+ * down as props. The carousel draws a new genre/year theme on every request,
+ * so each reload shows different slides; it is skipped entirely when no anime
+ * has the artwork a slide needs. The slides arrive server-rendered with the
+ * HTML, and the first slide's banner and logo are preloaded from `<head>`
+ * so the hero paints complete on first load. Below the hero, the category
+ * shelves and feature blocks draw their own content per request (skipping
+ * the carousel's anime) and come in a shuffled order.
  *
  * @see {@link animeCarouselService}
- * @see {@link animeListService}
+ * @see {@link homeSectionsService}
  */
 import { config } from '@config/index'
-import { AnimeCard, AnimeCarousel } from '@anime/components'
+import { AnimeCarousel } from '@anime/components'
 import { animeCarouselService } from '@anime/services/anime-carousel'
-import { animeListService } from '@anime/services/anime-list'
+import { AnimeFeatureBanner } from '@anime/components/anime-feature-banner'
+import { AnimeSpotlight } from '@anime/components/anime-spotlight'
+import { HomeDossier } from '@search/components/home-dossier'
+import {
+  HOME_SEARCH_CTA_POSTERS,
+  HomeSearchCta,
+} from '@search/components/home-search-cta'
+import { pickHomePosterWall } from '@search/utils/home-poster-wall'
+import { HomeShelf } from '@search/components/home-shelf'
+import {
+  homeSectionsService,
+  type HomeSection,
+} from '@search/services/home-sections'
 import { ServiceUnavailable } from '@shared/components/service-unavailable'
 import { InfraError } from '@shared/errors/app-error'
 import Base from '@layouts/base-layout.astro'
@@ -26,19 +43,18 @@ const metadata = {
   url: config.baseUrl,
 }
 
-let carouselItems: Awaited<
-  ReturnType<typeof animeCarouselService.getCarouselItems>
-> = []
-let list: Awaited<ReturnType<typeof animeListService.getAnimeList>>['value']['list'] = []
+let carousel: Awaited<ReturnType<typeof animeCarouselService.getCarousel>> = {
+  theme: {},
+  items: [],
+}
+let sections: HomeSection[] = []
 
 let infraError = false
 try {
-  const [items, animeListResult] = await Promise.all([
-    animeCarouselService.getCarouselItems(),
-    animeListService.getAnimeList({ page: 1, limit: 6 }),
-  ])
-  carouselItems = items
-  list = animeListResult.value.list
+  carousel = await animeCarouselService.getCarousel()
+  sections = await homeSectionsService.getSections(
+    carousel.items.map(({ malId }) => malId)
+  )
 } catch (error) {
   if (error instanceof InfraError) {
     infraError = true
@@ -50,9 +66,30 @@ try {
 if (infraError) {
   Astro.response.status = 503
 }
+
+const heroSlide = carousel.items[0]
+const posterWall = pickHomePosterWall(sections, HOME_SEARCH_CTA_POSTERS)
 ---
 
 <Base {...metadata}>
+  {
+    heroSlide && (
+      <Fragment slot="head">
+        <link
+          rel="preload"
+          as="image"
+          href={heroSlide.bannerImage}
+          fetchpriority="high"
+        />
+        <link
+          rel="preload"
+          as="image"
+          href={heroSlide.clearLogo}
+          fetchpriority="high"
+        />
+      </Fragment>
+    )
+  }
   {
     infraError ? (
       <ServiceUnavailable
@@ -62,16 +99,20 @@ if (infraError) {
       />
     ) : (
       <>
-        {carouselItems.length > 0 && <AnimeCarousel items={carouselItems} />}
-        <h1 class="sr-only">Top rated anime</h1>
-        <section
-          class="grid grid-cols-2 gap-x-4 gap-y-8 px-4 py-12 md:grid-cols-3 md:gap-x-6 md:px-40 md:py-16 lg:grid-cols-6"
-          aria-label="Top rated anime"
-        >
-          {list.map((anime) => (
-            <AnimeCard anime={anime} />
-          ))}
-        </section>
+        {carousel.items.length > 0 && (
+          <AnimeCarousel items={carousel.items} theme={carousel.theme} />
+        )}
+        <h1 class="sr-only">Discover anime, manga and music</h1>
+        <div class="relative z-10 flex flex-col gap-14 px-4 py-12 md:-mt-48 md:gap-16 md:px-12 md:pt-0 md:pb-16 xl:px-40">
+          {sections.map((section, index) => {
+            const headingId = `home-section-${index}-heading`
+            if (section.group === 'shelf') return <HomeShelf shelf={section.shelf} index={index} />
+            if (section.group === 'dossier') return <HomeDossier entries={section.entries} headingId={headingId} />
+            if (section.group === 'spotlight') return <AnimeSpotlight feature={section.feature} headingId={headingId} />
+            return <AnimeFeatureBanner feature={section.feature} headingId={headingId} />
+          })}
+          <HomeSearchCta headingId="home-search-cta-heading" posters={posterWall} />
+        </div>
       </>
     )
   }

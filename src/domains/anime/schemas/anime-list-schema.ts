@@ -14,6 +14,7 @@ import {
 } from '@anime/constants'
 import { z } from 'zod'
 import { queryNumber } from '@shared/schemas/query-schema'
+import { refineRange } from '@shared/schemas/range-refinement'
 
 /**
  * **Request query schema** — raw query parameters for anime list requests.
@@ -27,14 +28,22 @@ import { queryNumber } from '@shared/schemas/query-schema'
  * | `status` | optional string |
  * | `rating` | optional string |
  * | `year` | `z.coerce.number().int().min(1900).max(current year + 5).optional()` |
+ * | `yearFrom` / `yearTo` | same bounds as `year`; inclusive era range, `yearFrom` ≤ `yearTo` |
  * | `type` | optional string |
  * | `query` | optional search string |
  * | `season` | optional string |
  * | `scoreMin` / `scoreMax` | `z.coerce.number().min(0).max(10).optional()` |
- * | `sort` | optional enum `score \| year \| title \| relevance` |
+ * | `sort` | optional enum `score \| year \| title \| popularity \| relevance` |
  * | `order` | optional enum `asc \| desc` |
  */
 const scoreBoundSchema = z.coerce.number().min(0).max(10)
+
+/** Release year accepted by `year`, `yearFrom` and `yearTo`. */
+const yearSchema = z.coerce
+  .number()
+  .int()
+  .min(1900)
+  .max(new Date().getFullYear() + MAX_UPCOMING_YEARS)
 
 /** Facet value: one string, a comma list, or a repeated query key. */
 const facetParamSchema = z.union([z.string(), z.array(z.string())])
@@ -56,14 +65,9 @@ export const animeFiltersParamsSchema = z.object({
   demographic: facetParamSchema.optional(),
   status: facetParamSchema.optional(),
   rating: facetParamSchema.optional(),
-  year: queryNumber(
-    z.coerce
-      .number()
-      .int()
-      .min(1900)
-      .max(new Date().getFullYear() + MAX_UPCOMING_YEARS)
-      .optional()
-  ),
+  year: queryNumber(yearSchema.optional()),
+  yearFrom: queryNumber(yearSchema.optional()),
+  yearTo: queryNumber(yearSchema.optional()),
   type: facetParamSchema.optional(),
   query: z.string().optional(),
   season: z.string().optional(),
@@ -100,6 +104,7 @@ export const animeFiltersSchema = animeFiltersParamsSchema.extend({
 /**
  * Boundary refinements applied to the raw query at the request edge:
  * - `scoreMin` MUST be ≤ `scoreMax` when both are present.
+ * - `yearFrom` MUST be ≤ `yearTo` when both are present.
  * - `relevance` sort requires a non-empty (post-trim) `query`.
  *
  * @remarks
@@ -108,17 +113,8 @@ export const animeFiltersSchema = animeFiltersParamsSchema.extend({
  */
 const refinedFiltersQuerySchema = animeFiltersParamsSchema.superRefine(
   (value, ctx) => {
-    if (
-      value.scoreMin !== undefined &&
-      value.scoreMax !== undefined &&
-      value.scoreMin > value.scoreMax
-    ) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['scoreMin'],
-        message: 'scoreMin must be less than or equal to scoreMax',
-      })
-    }
+    refineRange(value, ctx, 'scoreMin', 'scoreMax')
+    refineRange(value, ctx, 'yearFrom', 'yearTo')
     if (value.sort === 'relevance' && !value.query?.trim()) {
       ctx.addIssue({
         code: 'custom',

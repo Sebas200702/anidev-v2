@@ -1,0 +1,67 @@
+---
+/**
+ * SongStoresMenu — a song's store links behind a ⋮ button.
+ *
+ * @module domains/search/components/song-parts/song-stores-menu
+ * @remarks
+ * A native `<details>` disclosure (no client script): the summary is the ⋮
+ * button and the panel opens upward over the card. With no store links the
+ * button renders disabled-looking and does not open.
+ */
+import { IconArrowUpRight, IconDotsVertical } from '@tabler/icons-react'
+import type { SongStore } from './types'
+
+interface Props {
+  stores: SongStore[]
+  /** Song title, for the accessible names. */
+  title: string
+  class?: string
+}
+
+const { stores, title, class: className } = Astro.props as Props
+const hasStores = stores.length > 0
+const button =
+  'rounded-editorial text-on-surface-muted grid size-8 place-items-center border border-transparent transition-colors'
+---
+
+{
+  hasStores ? (
+    <details class:list={['group/menu relative', className]}>
+      <summary
+        aria-label={`Listen to ${title} on…`}
+        class:list={[
+          button,
+          'hover:border-border-strong hover:text-on-surface focus-visible:outline-focus group-open/menu:border-border-strong group-open/menu:bg-surface cursor-pointer list-none focus-visible:outline-2 [&::-webkit-details-marker]:hidden',
+        ]}
+      >
+        <IconDotsVertical aria-hidden="true" className="size-4.5" />
+      </summary>
+      <div class="border-border-strong bg-surface rounded-editorial shadow-hard absolute right-0 bottom-full z-20 mb-2 flex w-48 flex-col border py-1">
+        <span class="font-label text-on-surface-subtle px-3 py-1.5 text-[10px] tracking-[0.18em] uppercase">
+          Listen on
+        </span>
+        {stores.map(({ icon: StoreIcon, name, url }) => (
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${title} on ${name} (opens in a new tab)`}
+            class="text-on-surface-muted hover:bg-brand-950 hover:text-editorial-ink focus-visible:outline-focus flex min-h-11 items-center gap-2.5 px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2"
+          >
+            <StoreIcon aria-hidden="true" className="size-4.5" strokeWidth={1.75} />
+            <span class="flex-1">{name}</span>
+            <IconArrowUpRight aria-hidden="true" className="size-3.5" />
+          </a>
+        ))}
+      </div>
+    </details>
+  ) : (
+    <span
+      aria-label="No store links"
+      role="img"
+      class:list={[button, 'opacity-40', className]}
+    >
+      <IconDotsVertical aria-hidden="true" className="size-4.5" />
+    </span>
+  )
+}

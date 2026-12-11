@@ -109,3 +109,25 @@ API SHALL accept a media-type filter.
 
 - **WHEN** a client filters by `type=manga`
 - **THEN** only printed media are returned
+
+## ADDED Requirements
+
+### Requirement: Popularity sort and year range on the manga list
+
+`GET /api/manga` SHALL accept `sort=popularity` next to `score`, `year` and
+`title` (ordering by MyAnimeList `members`, honouring `order`, unknown last,
+ties broken by `malId`) and an inclusive publication-year range `yearFrom` /
+`yearTo` (same bounds as `year`, either end optional). `yearFrom` greater than
+`yearTo` SHALL be rejected with `400 VALIDATION_ERROR`. Requests without these
+parameters SHALL behave exactly as before.
+
+#### Scenario: Most popular manga of an era
+
+- **WHEN** a client requests `GET /api/manga?sort=popularity&yearFrom=2013&yearTo=2019`
+- **THEN** only works whose `year` is within `[2013, 2019]` are returned, most
+  `members` first
+
+#### Scenario: Inverted year range
+
+- **WHEN** a client requests `GET /api/manga?yearFrom=2020&yearTo=2010`
+- **THEN** the response is `400 VALIDATION_ERROR` and no query runs

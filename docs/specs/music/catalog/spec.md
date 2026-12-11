@@ -36,3 +36,24 @@ Documents the shipped music catalog read surface (public list and detail endpoin
 
 - **WHEN** a client requests `GET /api/music/abc`
 - **THEN** the request fails parameter validation with `400` and no database query runs
+
+### Requirement: Popularity sort and release-era range on the music list
+
+`GET /api/music` SHALL accept `sort=popularity` next to `relevance`, `year` and
+`title`, ordering themes by the `members` of their most popular anime (unknown
+last, ties broken by `id`), and an inclusive release-year range `yearFrom` /
+`yearTo` applied to `release_date` as `[yearFrom-01-01, (yearTo + 1)-01-01)`,
+either end optional. `yearFrom` greater than `yearTo` SHALL be rejected with
+`400 VALIDATION_ERROR`. Requests without these parameters SHALL behave exactly
+as before.
+
+#### Scenario: Most popular openings of an era
+
+- **WHEN** a client requests `GET /api/music?type=OP&sort=popularity&yearFrom=2020`
+- **THEN** only openings released from 2020 on are returned, those of the most
+  popular anime first
+
+#### Scenario: Inverted year range
+
+- **WHEN** a client requests `GET /api/music?yearFrom=2020&yearTo=2010`
+- **THEN** the response is `400 VALIDATION_ERROR` and no query runs

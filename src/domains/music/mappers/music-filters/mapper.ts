@@ -50,6 +50,8 @@ export const mapMusicListFilters = (
     type: normalizeType(params.type),
     query: params.query?.trim() || undefined,
     year: params.year,
+    yearFrom: params.yearFrom,
+    yearTo: params.yearTo,
     provider: normalizeProviders(params.provider),
     sort: params.sort,
   }

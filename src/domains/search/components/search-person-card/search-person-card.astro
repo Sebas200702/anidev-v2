@@ -8,10 +8,10 @@
  * hover/focus), name, one secondary line and an outlined tag (`VOICE ACTOR`,
  * `STAFF`). Artists link to their songs; staff have no page yet.
  */
+import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
-import { IconUser } from '@tabler/icons-react'
 
 interface Props {
   row: SearchResultRow
@@ -29,12 +29,13 @@ const line = row.type === 'staff' ? row.meta : (row.subtitle ?? row.meta)
     class="group focus-visible:outline-focus flex w-full min-w-0 flex-col items-center gap-1.5 rounded-md text-center focus-visible:outline-2 focus-visible:outline-offset-4"
   >
     <span class="border-border-strong bg-surface-raised group-hover:border-focus group-hover:shadow-hard group-focus-visible:border-focus group-focus-visible:shadow-hard relative mb-1 grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-2 transition-[border-color,box-shadow] duration-200">
-      <IconUser aria-hidden="true" className="text-on-surface-subtle size-9 opacity-60" strokeWidth={1.25} />
       {
-        row.imageUrl && (
+        row.imageUrl ? (
           <span class="absolute inset-0">
             <Picture imageUrl={row.imageUrl} smallImageUrl={toLqipUrl(row.imageUrl)} alt="" imageStyles="size-full object-cover object-top" width={96} height={96} />
           </span>
+        ) : (
+          <MediaPlaceholder kind="staff-photo" />
         )
       }
     </span>

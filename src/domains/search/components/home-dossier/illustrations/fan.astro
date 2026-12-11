@@ -1,0 +1,72 @@
+---
+/**
+ * DossierFan — illustration of the #1 artist, studio, magazine or staff.
+ *
+ * @module domains/search/components/home-dossier/illustrations/fan
+ * @remarks
+ * Their three best-known works fanned out over slow orbits (magazines spread
+ * like issues on a table), crowned by the entry's badge: a round portrait
+ * (artist, staff), the real company logo on a white tile (studio) or the
+ * magazine name as a wordmark (magazine logos are not stored). Up to two
+ * tags print a fact of the entry.
+ */
+import Picture from '@components/picture/picture.astro'
+import { toLqipUrl } from '@utils/media-variant'
+import { IconBooks, IconBrush, IconBuilding, IconCalendarEvent, IconMicrophone2, IconMusic, IconTrophy } from '@tabler/icons-react'
+import { getDossierField } from '../helpers'
+import type { DossierEntryProps as Props } from '../types'
+import DossierOrbits from './orbits.astro'
+
+const { entry } = Astro.props as Props
+const { kind } = entry
+const isMagazine = kind === 'magazine'
+const works = entry.workUrls.slice(0, 3)
+const positions = isMagazine
+  ? ['-translate-x-[95%] -translate-y-2.5 -rotate-8', '-translate-x-1/2 translate-y-2.5 rotate-2 z-2', '-translate-x-[5%] -translate-y-1 rotate-9']
+  : ['-translate-x-1/2 -rotate-16 origin-[50%_120%]', '-translate-x-1/2 z-2 shadow-hard origin-[50%_120%]', '-translate-x-1/2 rotate-16 origin-[50%_120%]']
+const founded = getDossierField(entry, 'Founded')
+const tags = [
+  kind === 'artist' && { icon: IconMusic, text: getDossierField(entry, 'Top song') },
+  kind === 'studio' && { icon: IconCalendarEvent, text: founded && `Since ${founded}` },
+  kind === 'staff' && { icon: IconBrush, text: getDossierField(entry, 'Roles') },
+  isMagazine && { icon: IconBooks, text: getDossierField(entry, 'Series') && `${getDossierField(entry, 'Series')} series` },
+  (kind === 'studio' || isMagazine) && { icon: IconTrophy, text: `${entry.metric.value} ${entry.metric.label.toLowerCase()}` },
+].filter((tag) => tag && tag.text) as { icon: typeof IconMusic; text: string }[]
+const tagPlace = ['bottom-10 left-1', 'top-30 right-1']
+const BadgeIcon = kind === 'studio' ? IconBuilding : kind === 'staff' ? IconBrush : IconMicrophone2
+---
+
+<div class="relative grid h-105 place-items-center">
+  <DossierOrbits />
+  <div class="relative h-90 w-75">
+    {works.map((url, index) => (
+      <div class:list={['border-border-strong absolute bottom-5 left-1/2 aspect-2/3 w-37.5 overflow-hidden rounded border-2 shadow-lift', positions[index]]}>
+        <Picture imageUrl={url} smallImageUrl={toLqipUrl(url)} alt="" imageStyles="size-full" />
+      </div>
+    ))}
+    {isMagazine ? (
+      <span class="font-heading absolute -top-1.5 left-4 z-5 w-67 -rotate-4 text-4xl leading-none font-black text-neutral-50 uppercase drop-shadow-[3px_3px_0_var(--color-brand-700)]">
+        {entry.title}
+      </span>
+    ) : kind === 'studio' && entry.logoUrl ? (
+      <span class="border-border-strong shadow-hard-sm absolute -top-4.5 left-1/2 z-4 grid size-33 -translate-x-1/2 place-items-center rounded-lg border-2 bg-neutral-50 p-2.5">
+        <Picture imageUrl={entry.logoUrl} smallImageUrl={toLqipUrl(entry.logoUrl)} alt={`${entry.title} logo`} imageStyles="size-full" fit="object-contain object-center" />
+      </span>
+    ) : (
+      <span class="border-border-strong bg-surface text-brand-300 shadow-hard-sm absolute top-0 left-1/2 z-4 grid size-21 -translate-x-1/2 place-items-center overflow-hidden rounded-full border-2">
+        <BadgeIcon aria-hidden="true" className="size-9" />
+        {entry.imageUrl && (
+          <span class="absolute inset-0">
+            <Picture imageUrl={entry.imageUrl} smallImageUrl={toLqipUrl(entry.imageUrl)} alt="" imageStyles="size-full" fit="object-cover object-top" />
+          </span>
+        )}
+      </span>
+    )}
+  </div>
+  {tags.slice(0, 2).map(({ icon: Icon, text }, index) => (
+    <span class:list={['font-label border-border-strong bg-surface rounded-editorial shadow-hard-sm absolute z-5 inline-flex max-w-[70%] items-center gap-1.5 border px-2.5 py-1.5 text-[11px] tracking-[0.14em] uppercase', tagPlace[index]]}>
+      <Icon aria-hidden="true" className="text-brand-300 size-4 shrink-0" />
+      <span class="truncate">{text}</span>
+    </span>
+  ))}
+</div>

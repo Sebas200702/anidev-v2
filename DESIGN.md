@@ -188,7 +188,7 @@ La landing copia el lenguaje de las refs sin importar sus colores: fondo
   sombra dura `4px 4px 0 brand-700`; pills solo para CTAs.
 - **Bloque manifiesto:** panel sólido `brand-700` con display
   `neutral-50` (5.83:1); grano sutil sobre artwork, nunca sobre texto.
-- **Motivos (utilidades globales en `global.css`):** `.plate-label` (micro-label
+- **Motivos (utilidades globales en `src/styles/utilities.css`):** `.plate-label` (micro-label
   mono), `.kicker` (hairline + `editorial-ink`), `.corner-ticks` (marcas de
   esquina inferiores) y `.rail-vertical` (texto vertical en rieles). Estructura
   que informa; nunca decora el arte del catálogo.

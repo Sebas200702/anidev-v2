@@ -5,21 +5,26 @@
  * @module domains/anime/components/anime-cast/cast-portrait
  * @remarks
  * Fills its positioned parent (the parent owns size and shape). Without an
- * image it draws a person silhouette on a hatched plate, so a missing
- * character or voice actor still reads as "someone unknown". Zooms slightly
+ * image it draws the entity's {@link MediaPlaceholder} (character portrait,
+ * or the staff photo for a voice actor), so a missing person still reads as
+ * "someone unknown"; under 80px it uses the small tier. Zooms slightly
  * when its card is hovered (`group/cast`); reduced motion keeps it still.
  */
 import Picture from '@components/picture/picture.astro'
-import { IconUser } from '@tabler/icons-react'
+import { MediaPlaceholder } from '@components/media-placeholder'
+import { getMediaPlaceholderSlotTier } from '@utils/media-placeholder'
+import type { MediaPlaceholderKind } from '@utils/media-placeholder'
 
 interface Props {
   imageUrl: string | null | undefined
   /** Rendered pixel size, for the image request. */
   width: number
   height: number
+  /** Plate drawn without an image (default: a character portrait). */
+  placeholder?: MediaPlaceholderKind
 }
 
-const { imageUrl, width, height } = Astro.props as Props
+const { imageUrl, width, height, placeholder = 'character-portrait' } = Astro.props as Props
 ---
 
 {
@@ -35,11 +40,6 @@ const { imageUrl, width, height } = Astro.props as Props
       />
     </span>
   ) : (
-    <span
-      aria-hidden="true"
-      class="bg-surface absolute inset-0 grid place-items-center bg-[repeating-linear-gradient(-45deg,var(--color-surface)_0_6px,var(--color-surface-raised)_6px_12px)]"
-    >
-      <IconUser className="text-on-surface-subtle size-1/2" strokeWidth={1.5} />
-    </span>
+    <MediaPlaceholder kind={placeholder} tier={getMediaPlaceholderSlotTier(Math.min(width, height))} />
   )
 }

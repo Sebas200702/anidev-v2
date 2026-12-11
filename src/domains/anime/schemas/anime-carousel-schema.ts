@@ -4,7 +4,7 @@
  * @module domains/anime/schemas/anime-carousel-schema
  * @remarks
  * **Response schema** — validates the slides produced by
- * {@link animeCarouselService.getCarouselItems}.
+ * {@link animeCarouselService.getCarousel}.
  */
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 import { z } from 'zod'

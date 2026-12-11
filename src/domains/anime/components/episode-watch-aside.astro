@@ -3,8 +3,14 @@
  * Watch-page sidebar: "Up next" card and a window of nearby episodes.
  *
  * @module anime/components/episode-watch-aside
+ * @remarks
+ * Thumbnails go through `Picture`, so the episode placeholder plate (small
+ * tier in the list) shows while they load or when they fail; `/media`
+ * serves the same plate for an episode with no thumbnail.
  */
 import type { AnimeEpisodeItem } from '@anime/types'
+import Picture from '@components/picture/picture.astro'
+import { toLqipUrl } from '@utils/media-variant'
 
 interface Props {
   malId: number
@@ -32,11 +38,11 @@ const last = episodes.at(-1)?.number
         </span>
         <a href={hrefFor(next.number)} class="group flex flex-col gap-2.5">
           <div class="relative aspect-video w-full overflow-hidden rounded-[2px] bg-neutral-900">
-            <img
-              src={next.imageUrl}
+            <Picture
+              imageUrl={next.imageUrl}
+              smallImageUrl={toLqipUrl(next.imageUrl)}
               alt=""
-              loading="lazy"
-              class="size-full object-cover transition-opacity group-hover:opacity-80"
+              imageStyles="size-full transition-opacity group-hover:opacity-80"
             />
             {next.duration && (
               <span class="absolute bottom-2.5 left-2.5 bg-black/75 px-1.5 py-0.5 font-label text-[11px] text-neutral-50">
@@ -84,12 +90,13 @@ const last = episodes.at(-1)?.number
                     : 'border-transparent hover:bg-white/5',
                 ]}
               >
-                <div class="h-[54px] w-24 flex-none overflow-hidden rounded-[2px] bg-neutral-900">
-                  <img
-                    src={episode.imageUrl}
+                <div class="relative h-[54px] w-24 flex-none overflow-hidden rounded-[2px] bg-neutral-900">
+                  <Picture
+                    imageUrl={episode.imageUrl}
+                    smallImageUrl={episode.imageUrl}
                     alt=""
-                    loading="lazy"
-                    class="size-full object-cover"
+                    imageStyles="size-full"
+                    placeholder="/placeholders/episode-thumbnail-small.svg"
                   />
                 </div>
                 <div class="flex min-w-0 flex-1 flex-col gap-1">

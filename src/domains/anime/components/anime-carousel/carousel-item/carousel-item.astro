@@ -6,7 +6,11 @@
  * @remarks
  * Presentational shell: the banner sits behind three token-driven
  * {@link Overlay} scrims (top, bottom and a wide right-to-left wash) so the
- * copy stays readable over any artwork. Copy blocks live in
+ * copy stays readable over any artwork. On mobile the banner is a 16:10
+ * block on top, masked so it dissolves into the page with no visible edge
+ * (banners are wide, so a full-height crop would hide most of them); the
+ * copy follows below, overlapping the fade. From `md` the banner fills the
+ * slide and the copy is centred on the left. Copy blocks live in
  * `carousel-item-header.astro` and `carousel-item-actions.astro`.
  *
  * @see {@link CarouselItemProps}
@@ -14,66 +18,63 @@
  */
 import { Overlay } from '@components/overlay'
 import Picture from '@components/picture/picture.astro'
+import { toLqipUrl } from '@utils/media-variant'
 import type { CarouselItemProps as Props } from './types'
 import CarouselItemActions from './carousel-item-actions.astro'
 import CarouselItemHeader from './carousel-item-header.astro'
 
-const { item } = Astro.props as Props
-
-const season = item.season.charAt(0).toUpperCase() + item.season.slice(1)
+const { item, theme = {}, priority = true } = Astro.props as Props
 ---
 
-<section class="relative flex h-full w-full items-center overflow-hidden">
-  <Overlay
-    direction="up"
-    viaColor="transparent"
-    viaInterval="60%"
-    fromColor="surface"
-  />
-  <Overlay
-    direction="down"
-    viaColor="transparent"
-    viaInterval="60%"
-    fromColor="surface"
-  />
-  <Overlay
-    direction="right"
-    viaColor="surface"
-    viaInterval="35%"
-    fromColor="surface"
-  />
-
-  <div class="pointer-events-none absolute inset-0 z-0 select-none">
-    <Picture
-      imageUrl={item.bannerImage}
-      smallImageUrl={item.bannerImage}
-      alt={`Banner image of ${item.title}`}
-      imageStyles="w-full h-full object-cover object-center"
-      isBanner
+<section
+  class="relative flex h-full w-full flex-col overflow-hidden md:flex-row md:items-center"
+>
+  <div
+    class="relative aspect-[16/10] w-full shrink-0 mask-t-from-85% mask-b-from-45% md:absolute md:inset-0 md:aspect-auto md:mask-none"
+  >
+    <Overlay
+      direction="up"
+      viaColor="transparent"
+      viaInterval="60%"
+      fromColor="surface"
     />
+    <Overlay
+      direction="down"
+      viaColor="transparent"
+      viaInterval="60%"
+      fromColor="surface"
+    />
+    <Overlay
+      direction="right"
+      viaColor="surface"
+      viaInterval="35%"
+      fromColor="surface"
+      className="hidden md:block"
+    />
+
+    <div class="pointer-events-none absolute inset-0 z-0 select-none">
+      <Picture
+        imageUrl={item.bannerImage}
+        smallImageUrl={toLqipUrl(item.bannerImage)}
+        alt={`Banner image of ${item.title}`}
+        imageStyles="w-full h-full object-cover object-center"
+        isBanner
+        fetchPriority={priority ? 'high' : 'low'}
+      />
+    </div>
   </div>
 
   <article
-    class="relative z-10 flex h-full w-full flex-col justify-center px-4 py-8 md:px-40"
+    class="relative z-10 -mt-10 flex w-full flex-col px-4 pb-6 md:mt-0 md:h-full md:justify-center md:px-12 md:pt-8 md:pb-76 xl:px-40"
   >
-    <div class="flex max-w-xl flex-col items-start gap-4 text-left">
-      <CarouselItemHeader item={item} />
+    <div class="flex max-w-xl flex-col items-start gap-3 text-left md:gap-4">
+      <CarouselItemHeader item={item} theme={theme} priority={priority} />
 
       <p
-        class="text-on-surface-muted font-body line-clamp-3 text-sm leading-relaxed font-light text-pretty"
+        class="text-on-surface-muted font-body line-clamp-2 text-sm leading-relaxed font-light text-pretty md:line-clamp-3"
       >
         {item.description}
       </p>
-      <div
-        class="text-on-surface-muted relative z-0 flex w-full justify-between px-4 py-2 text-[10px]"
-      >
-        <span>ID - {item.malId}</span>
-        <span>Season - {season}</span>
-        <span class="border-border absolute right-0 bottom-0 size-3 border-r border-b"
-        ></span>
-        <span class="border-border absolute bottom-0 left-0 size-3 border-b border-l"
-        ></span>
-      </div>
 
       <CarouselItemActions item={item} />
     </div>

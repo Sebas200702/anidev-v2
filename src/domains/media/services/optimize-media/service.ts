@@ -3,7 +3,8 @@
  * @remarks Resolves and optimizes media for a semantic path with read-through caching.
  * Full pipeline: resolve candidates → fetch the first live one → optimize → cache.
  * An upstream that answers 403/404/410 falls through to the next candidate, then to
- * the placeholder (never cached).
+ * the entity's own placeholder (never cached). The preferred title logo is
+ * swapped for a lighter variant when it would vanish on a dark surface.
  */
 import { withCache } from '@lib/cache'
 import { ErrorCodes } from '@shared/errors/codes'
@@ -17,12 +18,15 @@ import { mediaCache } from '@media/cache/media-cache'
 import { optimizeMediaImageBuffer } from '@media/services/image-optimizer'
 import { resolveMediaCandidates } from '@media/services/resolve-media'
 import { fetchImageBuffer } from '@media/services/fetch-image-buffer'
+import { isMediaPlaceholderUrl } from '@utils/media-placeholder'
 import type {
   OptimizedMedia,
   SemanticMediaPath,
 } from '@media/types/media-types'
 import type { OptimizeMediaHooks } from './types'
 import { fetchFirstAvailable } from './helpers'
+import { fetchReadableLogo } from '@media/services/readable-logo'
+import { READABLE_LOGO } from '@media/constants'
 
 /**
  * Resolves and optimizes media for a semantic path with caching.
@@ -72,12 +76,21 @@ export const optimizeMedia = async (
       await hooks.onCacheMiss?.()
       const candidates = await resolveMediaCandidates(
         resolvedParams,
-        normalizedOptions.source
+        normalizedOptions.source,
+        normalizedOptions.width
       )
       const placeholderUrl = mediaServiceConfig.defaultPlaceholderUrl
-      const fetched = await fetchFirstAvailable(candidates, fetchImageBuffer)
+      const isPreferredLogo =
+        resolvedParams.mediaType === READABLE_LOGO.mediaType &&
+        (resolvedParams.mediaId ?? 1) <= 1
+      const fetched = await (isPreferredLogo
+        ? fetchReadableLogo
+        : fetchFirstAvailable)(candidates, fetchImageBuffer)
       const buffer = fetched?.buffer ?? (await fetchImageBuffer(placeholderUrl))
-      isPlaceholder = !fetched || fetched.asset.src === placeholderUrl
+      isPlaceholder =
+        !fetched ||
+        fetched.asset.src === placeholderUrl ||
+        isMediaPlaceholderUrl(fetched.asset.src)
       return optimizeMediaImageBuffer(buffer, normalizedOptions)
     },
     shouldCache: () => !isPlaceholder,

@@ -1,0 +1,44 @@
+---
+/**
+ * ShelfRailDemo — a {@link ShelfRail} filled with sample tiles, for `/showcase`.
+ *
+ * @module shared/components/shelf-rail/showcase-demo
+ * @remarks
+ * The rail takes its cards as slot children, which the playground cannot
+ * pass, so this wrapper renders `count` placeholder plates in the shape the
+ * rail is set to (posters or square covers).
+ */
+import { MediaPlaceholder } from '@components/media-placeholder'
+import ShelfRail from './shelf-rail.astro'
+import type { ShelfRailProps } from './types'
+
+interface Props extends ShelfRailProps {
+  /** Sample tiles in the rail. */
+  count: number
+}
+
+const { count, ...rail } = Astro.props as Props
+const isSquare = rail.shape === 'square'
+const tiles = Array.from(
+  { length: Math.max(1, Math.min(24, Math.trunc(count) || 1)) },
+  (_, index) => index
+)
+---
+
+<ShelfRail {...rail}>
+  {
+    tiles.map((index) => (
+      <li class="snap-start">
+        <span
+          class:list={[
+            'border-border rounded-editorial relative block overflow-hidden border',
+            isSquare ? 'aspect-square' : 'aspect-[2/3]',
+          ]}
+        >
+          <MediaPlaceholder kind={isSquare ? 'music-cover' : 'anime-poster'} />
+          <span class="sr-only">Sample card {index + 1}</span>
+        </span>
+      </li>
+    ))
+  }
+</ShelfRail>

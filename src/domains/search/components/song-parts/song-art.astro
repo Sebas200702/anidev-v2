@@ -1,32 +1,33 @@
 ---
 /**
- * SongArt — a song's cover art, or a vinyl glyph on a dotted field when it
- * has none, so a results grid never shows a hole.
+ * SongArt — a song's cover art, or the music cover {@link MediaPlaceholder}
+ * when it has none (small tier under 80px), so a results grid never shows a
+ * hole.
  *
  * @module domains/search/components/song-parts/song-art
  */
 import Picture from '@components/picture/picture.astro'
+import { MediaPlaceholder } from '@components/media-placeholder'
+import { getMediaPlaceholderSlotTier } from '@utils/media-placeholder'
 import { toLqipUrl } from '@utils/media-variant'
-import { IconVinyl } from '@tabler/icons-react'
 
 interface Props {
   imageUrl?: string
   /** Intrinsic size of the square image, in px. */
   size: number
-  /** Classes of the vinyl glyph (its size). */
-  iconClass?: string
 }
 
-const { imageUrl, size, iconClass = 'size-7' } = Astro.props as Props
+const { imageUrl, size } = Astro.props as Props
 ---
 
-<span aria-hidden="true" class="bg-surface-raised text-editorial-ink relative grid size-full place-items-center overflow-hidden bg-[radial-gradient(color-mix(in_oklab,var(--color-brand-400)_18%,transparent)_1px,transparent_1.6px)] bg-size-[6px_6px]">
-  <IconVinyl className={iconClass} strokeWidth={1.25} />
+<span aria-hidden="true" class="relative block size-full overflow-hidden">
   {
-    imageUrl && (
+    imageUrl ? (
       <span class="absolute inset-0">
         <Picture imageUrl={imageUrl} smallImageUrl={toLqipUrl(imageUrl)} alt="" imageStyles="size-full object-cover" width={size} height={size} />
       </span>
+    ) : (
+      <MediaPlaceholder kind="music-cover" tier={getMediaPlaceholderSlotTier(size)} />
     )
   }
 </span>

@@ -4,63 +4,108 @@
  *
  * @module shared/components/header/header-utility-strip
  * @remarks
- * Issue line (current `MM/YYYY`), tagline, live status with the app version
- * and the language switch. Zero JS; rendered only by `header.astro`.
+ * Issue date, the broadcast-season progress (current cour week out of 13),
+ * live status with the app version and the available languages (a static
+ * list with the current one marked; there is no switching yet). Zero JS; the
+ * header collapses this row when it condenses. Lower-priority items drop
+ * below `md` so the row never crowds.
+ *
+ * @see {@link getAnimeSeason}
  */
+import { IconCalendar, IconLanguage, IconTag } from '@tabler/icons-react'
+import { version } from '../../../../package.json'
+import { HEADER_LANGUAGES } from './constants'
+import { SEASON_ICONS } from './season-icons'
+import { getAnimeSeason } from './season'
 
-// `MM/YYYY` in Spanish locale (replaces the single @formkit/tempo use).
-const issueDate = new Intl.DateTimeFormat('es', {
+const now = new Date()
+const issueDate = new Intl.DateTimeFormat('en', {
   month: '2-digit',
   year: 'numeric',
-}).format(new Date())
-
-const langs = ['ES', 'EN', '日本語']
-const version = 'V2.3.0'
+}).format(now)
+const season = getAnimeSeason(now)
+const SeasonIcon = SEASON_ICONS[season.name]
+const weeks = Array.from({ length: season.totalWeeks }, (_, index) => index + 1)
+const ICON = 'text-on-surface-subtle size-3.5'
 ---
 
 <div
-  class="border-border flex items-center justify-between gap-4 border-b px-4 py-2 text-xs font-medium tracking-[0.14em] md:px-40"
+  class="border-border text-on-surface-muted grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b px-4 py-2 text-[11px] tracking-[0.12em] whitespace-nowrap md:px-12 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] xl:px-40"
 >
-  <p class="text-on-surface whitespace-nowrap">
-    {issueDate}
-    · <span class="text-on-surface-subtle">Summer</span>
-  </p>
-
-  <p class="text-on-surface hidden w-full flex-1 justify-center gap-8 lg:flex">
-    <span>
-      The new way to enjoy
-      <span class="text-brand-500">Anime</span>
+  <p class="flex min-w-0 items-center gap-3.5 overflow-hidden">
+    <span class="text-on-surface inline-flex items-center gap-1.5">
+      <IconCalendar className={ICON} aria-hidden="true" />
+      {issueDate}
+    </span>
+    <span class="inline-flex items-center gap-1.5 lg:hidden">
+      <SeasonIcon className={ICON} aria-hidden="true" />
+      {season.name}
     </span>
   </p>
 
-  <div class="text-on-surface-muted flex items-center gap-4">
-    <span class="flex items-center gap-1.5">
+  <p
+    class="hidden items-center gap-3 uppercase before:h-px before:w-5 before:bg-border-strong after:h-px after:w-5 after:bg-border-strong lg:flex"
+  >
+    <span class="text-on-surface inline-flex items-center gap-1.5">
+      <SeasonIcon className={ICON} aria-hidden="true" />
+      {season.name}
+      {season.year}
+    </span>
+    <span class="inline-flex gap-0.5" aria-hidden="true">
+      {
+        weeks.map((week) => (
+          <i
+            class:list={[
+              'h-2.5 w-1.5 rounded-[1px]',
+              week < season.week && 'bg-editorial-accent',
+              week === season.week && 'bg-editorial-ink',
+              week > season.week && 'bg-border-strong',
+            ]}
+          />
+        ))
+      }
+    </span>
+    <span>
+      Week <span class="text-editorial-ink tabular-nums">
+        {String(season.week).padStart(2, '0')}
+      </span><span class="text-on-surface-subtle"> / </span>{season.totalWeeks}
+    </span>
+  </p>
+
+  <div class="flex items-center justify-end gap-3.5">
+    <span class="text-on-surface flex items-center gap-1.5">
       <span class="bg-success relative flex size-1.5 rounded-full">
         <span
           class="bg-success absolute inline-flex size-full animate-ping rounded-full opacity-75"
         ></span>
       </span>
-      Active · {version}
+      Active
     </span>
-    <span class="text-border-strong hidden sm:inline">|</span>
-    <ul class="hidden items-center gap-2 sm:flex">
-      {
-        langs.map((lang, index) => (
-          <li>
-            <button
-              type="button"
+    <span class="hidden items-center gap-1.5 md:inline-flex">
+      <IconTag className={ICON} aria-hidden="true" />
+      V{version}
+    </span>
+    <span class="bg-border hidden h-3 w-px md:block"></span>
+    <span class="hidden items-center gap-1.5 md:inline-flex">
+      <IconLanguage className={ICON} aria-hidden="true" />
+      <span class="sr-only">Language</span>
+      <ul class="flex items-center gap-0.5">
+        {
+          HEADER_LANGUAGES.map((lang, index) => (
+            <li
               class:list={[
-                'transition-colors',
+                'rounded-editorial px-1 py-px tracking-[0.12em]',
                 index === 0
-                  ? 'text-on-surface'
-                  : 'text-on-surface-subtle hover:text-on-surface',
+                  ? 'bg-on-surface text-surface'
+                  : 'text-on-surface-subtle',
               ]}
             >
               {lang}
-            </button>
-          </li>
-        ))
-      }
-    </ul>
+              {index === 0 && <span class="sr-only">(current)</span>}
+            </li>
+          ))
+        }
+      </ul>
+    </span>
   </div>
 </div>

@@ -3,33 +3,32 @@
  *
  * @module domains/anime/components/anime-carousel/script
  * @remarks
- * The only client JS on the home page. Slides are all rendered server-side;
- * this just swaps opacity/z-index, keeps the dots in sync, and autoplays
- * (never under `prefers-reduced-motion`).
+ * Slides are all rendered server-side; this swaps their visibility, keeps the
+ * rail (tabs, done marks, counter) in sync, autoplays with a pausable timer
+ * (hover, focus or the pause button hold it; never under
+ * `prefers-reduced-motion`) and turns touch swipes into prev/next.
  */
+import { createAutoplay } from './autoplay'
 import {
   AUTOPLAY_INTERVAL_MS,
-  AUTOPLAY_RESET_MS,
-  DOT_ACTIVE_CLASS,
-  DOT_INACTIVE_CLASS,
-  getDots,
+  getCounter,
   getNextButton,
+  getPauseButton,
   getPrevButton,
+  getRoot,
   getSlides,
-  getTotal,
+  getTabs,
+  SWIPE_THRESHOLD_PX,
 } from './consts'
 import type { CarouselControls } from './types'
+
+const pad = (value: number) => String(value).padStart(2, '0')
 
 /**
  * Wires the carousel currently in the DOM.
  *
  * @returns Controls to drive or dispose it, or `undefined` when no carousel is
  * mounted on the page
- *
- * @remarks
- * Call {@link CarouselControls.destroy} before re-initialising (e.g. on
- * `astro:page-load`) so the timer and listeners of the previous page are
- * released.
  *
  * @example
  * ```typescript
@@ -41,79 +40,109 @@ import type { CarouselControls } from './types'
  * ```
  */
 export const initCarousel = (): CarouselControls | undefined => {
-  const dots = getDots()
+  const root = getRoot()
   const slides = getSlides()
-  const total = getTotal()
-  const prevButton = getPrevButton()
-  const nextButton = getNextButton()
+  const total = Number(root?.dataset.total)
+  if (!root || !total || slides.length === 0) return
 
-  if (!total || slides.length === 0) return
-
+  const tabs = getTabs()
+  const counter = getCounter()
+  const pauseButton = getPauseButton()
+  const canAutoplay =
+    total > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   let current = 0
-  let interval: ReturnType<typeof setInterval> | undefined
+  let isUserPaused = false
+  let touchStartX: number | undefined
 
-  const updateSlide = (index: number) => {
-    slides.forEach((slide, i) => {
-      const isActive = i === index
+  const autoplay = createAutoplay(
+    () => goToSlide(current + 1),
+    AUTOPLAY_INTERVAL_MS,
+    (isPaused) => root.setAttribute('data-paused', String(isPaused))
+  )
+
+  const render = () => {
+    slides.forEach((slide, index) => {
+      const isActive = index === current
       slide.style.opacity = isActive ? '1' : '0'
       slide.style.zIndex = isActive ? '10' : '0'
       slide.style.pointerEvents = isActive ? 'auto' : 'none'
       slide.setAttribute('aria-hidden', String(!isActive))
       slide.toggleAttribute('inert', !isActive)
     })
-    dots.forEach((dot, i) => {
-      const isActive = i === index
-      dot.className = isActive ? DOT_ACTIVE_CLASS : DOT_INACTIVE_CLASS
-      dot.setAttribute('aria-selected', String(isActive))
+    tabs.forEach((tab, index) => {
+      tab.setAttribute('aria-selected', String(index === current))
+      tab.toggleAttribute('data-done', index < current)
     })
+    if (counter) counter.textContent = `${pad(current + 1)} / ${pad(total)}`
   }
 
-  const prefersReducedMotion = window.matchMedia(
-    '(prefers-reduced-motion: reduce)'
-  ).matches
-  const canAutoplay = total > 1 && !prefersReducedMotion
-
-  const resetInterval = () => {
-    clearInterval(interval)
-    if (canAutoplay) {
-      interval = setInterval(nextSlide, AUTOPLAY_RESET_MS)
-    }
-  }
-
-  const goToSlide = (index: number) => {
+  function goToSlide(index: number) {
     current = ((index % total) + total) % total
-    updateSlide(current)
-    resetInterval()
+    render()
+    if (canAutoplay) autoplay.restart()
   }
 
-  function nextSlide() {
-    goToSlide(current + 1)
+  const nextSlide = () => goToSlide(current + 1)
+  const prevSlide = () => goToSlide(current - 1)
+  const tabHandlers = Array.from(tabs).map((_, index) => () => goToSlide(index))
+
+  const onPause = () => {
+    isUserPaused = !isUserPaused
+    pauseButton?.setAttribute('aria-pressed', String(isUserPaused))
+    if (isUserPaused) autoplay.hold('user')
+    else autoplay.release('user')
+  }
+  const onEnter = (event: PointerEvent) => {
+    if (event.pointerType === 'mouse') autoplay.hold('hover')
+  }
+  const onLeave = (event: PointerEvent) => {
+    if (event.pointerType === 'mouse') autoplay.release('hover')
+  }
+  const onFocusIn = () => autoplay.hold('focus')
+  const onFocusOut = () => autoplay.release('focus')
+  const onPointerDown = (event: PointerEvent) => {
+    touchStartX = event.pointerType === 'mouse' ? undefined : event.clientX
+  }
+  const onPointerUp = (event: PointerEvent) => {
+    if (touchStartX === undefined) return
+    const travel = event.clientX - touchStartX
+    touchStartX = undefined
+    if (Math.abs(travel) <= SWIPE_THRESHOLD_PX) return
+    if (travel < 0) nextSlide()
+    else prevSlide()
   }
 
-  const prevSlide = () => {
-    goToSlide(current - 1)
+  const rootListeners = [
+    ['pointerenter', onEnter],
+    ['pointerleave', onLeave],
+    ['focusin', onFocusIn],
+    ['focusout', onFocusOut],
+    ['pointerdown', onPointerDown],
+    ['pointerup', onPointerUp],
+  ] as const
+
+  for (const [type, handler] of rootListeners) {
+    root.addEventListener(type, handler as EventListener)
   }
-
-  const dotHandlers = Array.from(dots).map((_, index) => () => goToSlide(index))
-
-  nextButton?.addEventListener('click', nextSlide)
-  prevButton?.addEventListener('click', prevSlide)
-  dots.forEach((dot, index) => {
-    dot.addEventListener('click', dotHandlers[index])
-  })
-
+  getNextButton()?.addEventListener('click', nextSlide)
+  getPrevButton()?.addEventListener('click', prevSlide)
+  pauseButton?.addEventListener('click', onPause)
+  for (const [index, tab] of tabs.entries()) {
+    tab.addEventListener('click', tabHandlers[index])
+  }
+  root.setAttribute('data-autoplay', canAutoplay ? 'on' : 'off')
+  goToSlide(0)
   const destroy = () => {
-    clearInterval(interval)
-    nextButton?.removeEventListener('click', nextSlide)
-    prevButton?.removeEventListener('click', prevSlide)
-    dots.forEach((dot, index) => {
-      dot.removeEventListener('click', dotHandlers[index])
-    })
-  }
-
-  updateSlide(0)
-  if (canAutoplay) {
-    interval = setInterval(nextSlide, AUTOPLAY_INTERVAL_MS)
+    autoplay.stop()
+    for (const [type, handler] of rootListeners) {
+      root.removeEventListener(type, handler as EventListener)
+    }
+    getNextButton()?.removeEventListener('click', nextSlide)
+    getPrevButton()?.removeEventListener('click', prevSlide)
+    pauseButton?.removeEventListener('click', onPause)
+    for (const [index, tab] of tabs.entries()) {
+      tab.removeEventListener('click', tabHandlers[index])
+    }
   }
 
   return { goToSlide, nextSlide, prevSlide, destroy }

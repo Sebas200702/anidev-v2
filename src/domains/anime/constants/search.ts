@@ -53,7 +53,13 @@ export const isProducerIdsInRange = (value: string): boolean =>
   value.split(',').every((id) => Number(id) <= PRODUCER_ID_MAX)
 
 /** Whitelisted sort fields for the anime list/search query. */
-export const animeSortFields = ['score', 'year', 'title', 'relevance'] as const
+export const animeSortFields = [
+  'score',
+  'year',
+  'title',
+  'popularity',
+  'relevance',
+] as const
 
 /**
  * Query fields that mark a request as a real *search* (vs. plain pagination).

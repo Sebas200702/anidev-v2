@@ -1,118 +1,73 @@
 ---
 /**
- * Footer — brand line, section links and social actions.
+ * Footer — the colophon: brand, link columns, credits and version.
  *
  * @module shared/components/footer
  * @remarks
- * Zero JS. The corner bracket on each link (a hairline that fades in on
- * hover) is the editorial cue reused across cards and meta strips.
+ * Zero JS. Top: the brand with its one-line pitch and the social actions,
+ * then one column per group under a mono label (Browse, Project, Legal).
+ * Bottom bar: copyright with the data sources, the authors, the hosting
+ * disclaimer and the running version. The top rule runs the full width;
+ * the inner divider keeps the page gutter. On phones the brand takes a row
+ * and the link columns sit two or three across.
  *
  * @see {@link Isotipo}
  */
 import { Isotipo } from '@components/logos'
+import { version } from '../../../../package.json'
 import {
-  IconBrandDiscord,
-  IconBrandGithub,
-  IconBrandX,
-  IconBrandYoutube,
-  IconMail,
-} from '@tabler/icons-react'
+  FOOTER_COLUMNS,
+  FOOTER_DATA_SOURCES,
+  FOOTER_SOCIAL_LINKS,
+} from './constants'
 
-const socialLinks = [
-  {
-    name: 'GitHub',
-    href: 'https://github.com/Sebas200702/anidev-v2',
-    icon: IconBrandGithub,
-  },
-  { name: 'X', href: 'https://x.com/anidev', icon: IconBrandX },
-  { name: 'Discord', href: 'https://discord.gg/anidev', icon: IconBrandDiscord },
-  {
-    name: 'YouTube',
-    href: 'https://youtube.com/@anidev',
-    icon: IconBrandYoutube,
-  },
-  { name: 'Email', href: 'mailto:contact@anidev.app', icon: IconMail },
-]
-
-const footerLinks = [
-  { label: 'About', href: '/about' },
-  { label: 'FAQ', href: '/faq' },
-  { label: 'Docs', href: '/docs' },
-  { label: 'Contact', href: '/contact' },
-  { label: 'Privacy', href: '/privacy' },
-  { label: 'Terms', href: '/terms' },
-]
+const year = new Date().getFullYear()
 ---
 
 <footer class="flex w-full flex-col [grid-area:footer]">
-  <div
-    class="relative flex w-full flex-wrap items-center justify-between gap-x-8 gap-y-4 px-4 py-6 md:px-40"
-  >
-    <a
-      href="/"
-      class="text-on-surface hover:text-on-surface-muted flex shrink-0 items-center gap-3"
-    >
-      <Isotipo className="w-10" />
-      <div class="flex flex-col">
-        <span class="font-heading text-xl font-bold tracking-tight">AniDev</span>
-        <span
-          class="text-on-surface-muted text-[11px] font-light tracking-[0.18em]"
-        >
-          Animanga Web Streaming
+  <div class="border-border grid grid-cols-2 gap-x-6 gap-y-10 border-t px-4 pt-11 pb-9 sm:grid-cols-3 md:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] md:gap-8 md:px-12 xl:px-40">
+    <div class="col-span-full flex flex-col gap-4 md:col-span-1">
+      <a href="/" class="text-on-surface hover:text-on-surface-muted focus-visible:outline-focus flex items-center gap-3 self-start focus-visible:outline-2 focus-visible:outline-offset-4">
+        <Isotipo className="h-8 w-auto" />
+        <span class="flex flex-col">
+          <span class="font-heading text-xl font-bold tracking-tight">AniDev</span>
+          <span class="text-on-surface-muted text-[11px] font-light tracking-[0.18em]">Animanga Web Streaming</span>
         </span>
-      </div>
-    </a>
-
-    <nav aria-label="Footer" class="absolute left-1/2 -translate-x-1/2 transform">
-      <ul class="flex flex-wrap items-center gap-4 text-sm">
-        {
-          footerLinks.map((link) => (
-            <li class="group relative">
-              <a
-                href={link.href}
-                class="text-on-surface hover:text-focus px-2 py-1 font-medium transition-colors duration-200"
-              >
-                {link.label}
-              </a>
-              <span
-                class="border-editorial-accent absolute right-0 bottom-0 size-1.5 border-r border-b opacity-0 transition-all duration-200 group-hover:opacity-100"
-              />
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
-
-    <ul class="flex items-center gap-4">
-      {
-        socialLinks.map((action) => (
+      </a>
+      <p class="text-on-surface-muted max-w-75 text-sm leading-relaxed">
+        An open catalog to discover anime, manga and the music around them.
+      </p>
+      <ul aria-label="Social" class="flex flex-wrap gap-2">
+        {FOOTER_SOCIAL_LINKS.map(({ name, href, icon: Icon }) => (
           <li>
-            <a
-              href={action.href}
-              title={action.name}
-              aria-label={action.name}
-              class="text-on-surface-muted hover:text-focus inline-flex items-center transition-colors duration-200"
-            >
-              <action.icon
-                className="size-5"
-                strokeWidth={1.5}
-                aria-hidden="true"
-              />
+            <a href={href} aria-label={name} title={name} class="border-border-strong text-on-surface-muted hover:border-focus hover:text-on-surface focus-visible:outline-focus rounded-editorial grid size-11 place-items-center border transition-colors focus-visible:outline-2">
+              <Icon className="size-4.5" strokeWidth={1.75} aria-hidden="true" />
             </a>
           </li>
-        ))
-      }
-    </ul>
+        ))}
+      </ul>
+    </div>
+    {FOOTER_COLUMNS.map(({ title, links }) => (
+      <nav aria-label={title} class="flex flex-col gap-3.5">
+        <h2 class="plate-label text-[10px]!">{title}</h2>
+        <ul class="flex flex-col gap-2.5 text-[15px]">
+          {links.map(({ label, href }) => (
+            <li>
+              <a href={href} class="text-on-surface hover:text-editorial-ink focus-visible:outline-focus transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">{label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    ))}
   </div>
-
-  <div
-    class="border-border text-on-surface-subtle flex w-full flex-wrap items-center justify-between gap-x-2 border-t px-30 py-3 text-[10px]"
-  >
-    <span class="text-on-surface-muted">Made By Santy and Sebas</span>
-    <span class="text-border-strong">&middot;</span>
-    <span>
-      This website does not retain any files on its server. Rather, it solely
-      provides links to media content hosted by third-party services.
-    </span>
+  <div class="px-4 md:px-12 xl:px-40">
+  <div class="border-border font-label text-on-surface-subtle flex flex-col gap-2 border-t py-4 text-[11px] tracking-[0.14em] uppercase lg:flex-row lg:items-start lg:justify-between lg:gap-6">
+    <p>© {year} AniDev · Data from {FOOTER_DATA_SOURCES}</p>
+    <p class="lg:text-right">Made by Santy and Sebas · v{version}</p>
   </div>
+  </div>
+  <p class="text-on-surface-subtle px-4 pb-5 text-[11px] leading-relaxed md:px-12 xl:px-40">
+    This website does not retain any files on its server. Rather, it solely
+    provides links to media content hosted by third-party services.
+  </p>
 </footer>

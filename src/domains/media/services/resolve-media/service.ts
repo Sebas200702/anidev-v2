@@ -2,7 +2,8 @@
  * @module domains/media/services/resolve-media/service
  * @remarks Resolves the best matching {@link MediaAsset} for a parsed semantic media path.
  * Loads candidate assets from entity repositories, filters by size and optional source host,
- * then selects a single asset by 1-based index. Falls back to a placeholder when none match.
+ * then selects a single asset by 1-based index. Provider "no image" art (MAL's "?", AniList's
+ * default cover) is never picked. Falls back to the entity's own placeholder when none match.
  *
  * Size filtering uses the fallback rules documented in
  * {@link module:domains/media/mappers/media-assets/mapper}: when no asset matches the requested
@@ -18,13 +19,27 @@ import {
   mapIndexedMediaAsset,
 } from '@media/mappers/media-assets'
 import type { MediaAsset, SemanticMediaPath } from '@media/types/media-types'
+import { isProviderPlaceholderUrl } from '@media/utils/provider-placeholder'
+import {
+  getMediaPlaceholderKind,
+  toMediaPlaceholderUrl,
+} from '@utils/media-placeholder'
 
-const toPlaceholderAsset = (params: SemanticMediaPath): MediaAsset => ({
-  id: 0,
-  mediaType: params.mediaType,
-  src: mediaServiceConfig.defaultPlaceholderUrl,
-  size: params.mediaSize,
-})
+/** The entity's placeholder (small tier under 160px), else the generic one. */
+const toPlaceholderAsset = (
+  params: SemanticMediaPath,
+  width?: number
+): MediaAsset => {
+  const kind = getMediaPlaceholderKind(params.entityType, params.mediaType)
+  return {
+    id: 0,
+    mediaType: params.mediaType,
+    src: kind
+      ? toMediaPlaceholderUrl(kind, width)
+      : mediaServiceConfig.defaultPlaceholderUrl,
+    size: params.mediaSize,
+  }
+}
 
 /**
  * Lists every usable asset for a semantic path, best first.
@@ -34,6 +49,7 @@ const toPlaceholderAsset = (params: SemanticMediaPath): MediaAsset => ({
  * is gone. Holds only the placeholder when nothing matches.
  * @param params - Parsed media path segments
  * @param source - Optional upstream source filter
+ * @param width - Requested width; picks the placeholder tier
  * @returns Candidates, never empty
  * @example
  * ```typescript
@@ -42,16 +58,17 @@ const toPlaceholderAsset = (params: SemanticMediaPath): MediaAsset => ({
  */
 export const resolveMediaCandidates = async (
   params: SemanticMediaPath,
-  source?: OptimizeOptions['source']
+  source?: OptimizeOptions['source'],
+  width?: number
 ): Promise<MediaAsset[]> => {
   const assets = await resolveMediaAssets(params)
   const filtered = mapFilteredMediaAssets({
-    assets,
+    assets: assets.filter(({ src }) => !isProviderPlaceholderUrl(src)),
     mediaSize: params.mediaSize,
     source,
   })
   const picked = mapIndexedMediaAsset(filtered, params.mediaId)
-  if (!picked) return [toPlaceholderAsset(params)]
+  if (!picked) return [toPlaceholderAsset(params, width)]
 
   const seen = new Set<string>()
   return [picked, ...filtered].filter(({ src }) => {

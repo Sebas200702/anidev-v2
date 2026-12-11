@@ -26,9 +26,13 @@ region only; pages MUST NOT render their own masthead or footer.
 
 ### Requirement: Masthead carries brand, navigation, and session actions
 
-The masthead SHALL present the brand identity linking to the home page, the
-primary navigation, and the session actions (search, sign in, sign up). It SHALL
-remain reachable while the content scrolls.
+The masthead SHALL present the brand identity (the animated Isotipo mark plus
+the "AniDev" wordmark) linking to the home page, the primary navigation (Anime,
+Manga, Music, Characters, each to its search route, the current one marked with
+`aria-current="page"`), and the session actions: a search button that opens the
+quick search, and a single access button ("Sign in", or the signed-in user's
+initials). It SHALL remain reachable while the content scrolls, as a translucent
+bar with a backdrop blur.
 
 #### Scenario: Scrolling a long page
 
@@ -41,6 +45,22 @@ remain reachable while the content scrolls.
 - **THEN** the masthead drops the wide-only rows and keeps the brand and the
   session actions, and every remaining control keeps a touch-sized hit target
 
+#### Scenario: Full at the top, condensed on scroll
+
+- **WHEN** the shell's scroll container (`#app`) scrolls past 64px
+- **THEN** the masthead switches to its condensed state: the utility strip folds
+  away (and becomes `inert`), the mark and the wordmark shrink and the access
+  button keeps only its icon; it returns to the full state under 16px
+  (hysteresis), and pages with less than 160px of scroll room always stay full
+
+#### Scenario: Utility strip
+
+- **WHEN** the masthead is in its full state
+- **THEN** a thin top row shows the issue date, the current broadcast season
+  with its cour progress (week N of 13, seasons following the calendar
+  quarters), the live status with the app version and the language switch,
+  dropping lower-priority items below `md`
+
 #### Scenario: Navigation is real links
 
 - **WHEN** a user activates a navigation entry, with or without client JavaScript
@@ -48,8 +68,16 @@ remain reachable while the content scrolls.
 
 ### Requirement: Footer carries secondary links and attribution
 
-The footer SHALL present the brand line, the secondary section links, the social
-destinations, and the service attribution/disclaimer, all as real links.
+The footer SHALL be a zero-JS colophon: the brand (mark, name and tagline) with a
+one-line pitch and the social/contact actions (GitHub, X, Discord, YouTube,
+Email), then one link column per group under a mono label (Browse: Anime,
+Manga, Music, Characters; Project: About, FAQ, Docs, Contact; Legal: Privacy,
+Terms), then a bottom bar with the copyright and the data sources (MyAnimeList,
+AniList, TheTVDB and fanart.tv), the authors and the running version, and the
+hosting disclaimer. All destinations SHALL be real links. The top rule SHALL
+run the full viewport width while the inner divider of the bottom bar keeps the
+page gutter. On phones the brand SHALL take its own row and the link columns
+sit two or three across.
 
 #### Scenario: Secondary navigation
 

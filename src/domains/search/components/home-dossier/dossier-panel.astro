@@ -1,0 +1,76 @@
+---
+/**
+ * DossierPanel — one entry of the trending dossier.
+ *
+ * @module domains/search/components/home-dossier/dossier-panel
+ * @remarks
+ * Over a blurred, darkened backdrop of the entry's own art: its animated
+ * illustration, then the `#1 Kind` badge, title, alternate title, headline
+ * metric, synopsis, an icon-led spec list and two actions (the entry, and
+ * the catalog's top list).
+ */
+import Picture from '@components/picture/picture.astro'
+import { toLqipUrl } from '@utils/media-variant'
+import { IconLanguage, IconListDetails, IconTrophy } from '@tabler/icons-react'
+import { DOSSIER_KINDS, DOSSIER_MAX_FIELDS } from './constants'
+import DossierIllustration from './dossier-illustration.astro'
+import { getDossierFieldIcon, getDossierTopHref } from './helpers'
+import type { DossierEntryProps as Props } from './types'
+
+const { entry } = Astro.props as Props
+const { label, icon: KindIcon } = DOSSIER_KINDS[entry.kind]
+const MetricIcon = getDossierFieldIcon(entry.metric.label)
+const backdrop = entry.backdropUrl ?? entry.imageUrl ?? entry.workUrls[0]
+---
+
+<div class="relative isolate h-full overflow-hidden">
+  {backdrop && (
+    <div aria-hidden="true" class="absolute -inset-10 -z-2 opacity-50 blur-[30px] saturate-125">
+      <Picture imageUrl={toLqipUrl(backdrop)} smallImageUrl={toLqipUrl(backdrop)} alt="" imageStyles="size-full" />
+    </div>
+  )}
+  <span aria-hidden="true" class="absolute inset-0 -z-1 bg-linear-to-r from-neutral-950/80 via-neutral-950/65 via-55% to-neutral-950/95"></span>
+  <div class="grid items-center gap-3 p-5 md:grid-cols-[300px_minmax(0,1fr)] md:gap-9 md:p-9">
+    <DossierIllustration entry={entry} />
+    <div class="grid min-w-0 gap-3.5">
+      <span class="font-label bg-brand-700 rounded-editorial shadow-hard-sm inline-flex items-center gap-2 justify-self-start px-2.5 py-1 text-[11px] tracking-[0.2em] text-neutral-50 uppercase">
+        <KindIcon aria-hidden="true" className="size-4" />#1 {label}
+      </span>
+      <h3 class="font-heading text-on-surface text-[clamp(26px,3.2vw,40px)] leading-[1.05] font-bold">
+        <a href={entry.href} class="hover:text-brand-300 focus-visible:outline-focus transition-colors focus-visible:outline-2">{entry.title}</a>
+      </h3>
+      {entry.altTitle && (
+        <p class="text-on-surface-muted -mt-2 inline-flex items-center gap-1.5 text-sm">
+          <IconLanguage aria-hidden="true" className="text-on-surface-subtle size-4" />{entry.altTitle}
+        </p>
+      )}
+      <div class="flex items-center gap-3.5">
+        <span aria-hidden="true" class="border-border-strong text-brand-300 rounded-editorial grid size-13 place-items-center border-2 bg-neutral-950/60">
+          <MetricIcon className="size-6.5" />
+        </span>
+        <span>
+          <b class="font-label text-on-surface block text-4xl leading-none tabular-nums">{entry.metric.value}</b>
+          <span class="font-label text-on-surface-subtle text-[11px] tracking-[0.2em] uppercase">{entry.metric.label}</span>
+        </span>
+      </div>
+      {entry.synopsis && <p class="text-on-surface-muted font-body line-clamp-3 max-w-[62ch] text-sm leading-relaxed">{entry.synopsis}</p>}
+      <dl class="grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-4.5 gap-y-2.5 text-sm lg:grid-cols-[max-content_minmax(0,1fr)_max-content_minmax(0,1fr)]">
+        {entry.fields.slice(0, DOSSIER_MAX_FIELDS).map(({ key, value, isScore }) => {
+          const FieldIcon = getDossierFieldIcon(key)
+          return (
+            <>
+              <dt class="font-label text-on-surface-subtle inline-flex items-center gap-2 text-[11px] tracking-[0.16em] uppercase">
+                <FieldIcon aria-hidden="true" className="text-brand-300 size-4" />{key}
+              </dt>
+              <dd class:list={['truncate', isScore ? 'text-warning font-bold' : 'text-on-surface']}>{value}</dd>
+            </>
+          )
+        })}
+      </dl>
+      <ul class="mt-1 flex flex-wrap gap-3" aria-label="Actions">
+        <li><a href={entry.href} class="button-primary"><IconListDetails aria-hidden="true" className="size-5" />View details</a></li>
+        <li><a href={getDossierTopHref(entry.kind)} class="button-secondary"><IconTrophy aria-hidden="true" className="size-5" />Top {label.toLowerCase()}</a></li>
+      </ul>
+    </div>
+  </div>
+</div>

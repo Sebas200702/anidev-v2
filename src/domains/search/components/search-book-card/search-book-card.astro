@@ -8,11 +8,12 @@
  * title, mono facts) on a book-shaped cover. Manga has no detail page yet,
  * so the card links only when the row carries a destination.
  */
+import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
 import { toLargeMediaUrl, toLqipUrl } from '@utils/media-variant'
 import { StatusChip } from '@components/status-chip'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
-import { IconBook, IconStarFilled } from '@tabler/icons-react'
+import { IconStarFilled } from '@tabler/icons-react'
 
 interface Props {
   row: SearchResultRow
@@ -28,12 +29,13 @@ const Tag = row.href ? 'a' : 'div'
     class="group focus-visible:outline-focus flex w-full min-w-0 flex-col gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
   >
     <div class="border-border bg-surface-raised group-hover:border-focus group-hover:shadow-hard relative grid aspect-2/3 place-items-center overflow-hidden rounded-lg border transition-[border-color,box-shadow] duration-300">
-      <IconBook aria-hidden="true" className="text-on-surface-subtle size-10 opacity-50" strokeWidth={1.25} />
       {
-        row.imageUrl && (
+        row.imageUrl ? (
           <span class="absolute inset-0">
             <Picture imageUrl={toLargeMediaUrl(row.imageUrl)} smallImageUrl={toLqipUrl(row.imageUrl)} alt="" imageStyles="size-full object-cover" />
           </span>
+        ) : (
+          <MediaPlaceholder kind="manga-cover" />
         )
       }
       <span aria-hidden="true" class="absolute inset-y-0 left-0 w-1.5 bg-linear-to-r from-neutral-950/50 to-transparent" />

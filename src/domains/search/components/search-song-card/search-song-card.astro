@@ -40,7 +40,7 @@ const Title = row.href ? 'a' : 'span'
 >
   <span class="relative size-14 sm:size-19">
     <span class="border-border-strong rounded-editorial block size-full overflow-hidden border">
-      <SongArt imageUrl={row.imageUrl} size={76} iconClass="size-6 sm:size-7" />
+      <SongArt imageUrl={row.imageUrl} size={76} />
     </span>
     {row.audioUrl && <SongPlay audioUrl={row.audioUrl} title={row.title} class="rounded-editorial absolute -right-1.5 -bottom-1.5 size-8 sm:-right-2 sm:-bottom-2 sm:size-9" iconClass="size-3.5" />}
   </span>
@@ -68,7 +68,7 @@ const Title = row.href ? 'a' : 'span'
     }
   </div>
   <span class="flex items-center">
-    <SongStores stores={stores} title={row.title} variant="bar" class="max-sm:hidden!" />
+    <SongStores stores={stores} title={row.title} class="max-sm:hidden!" />
     <SongStoresSheet id={`song-stores-${row.key}`} title={row.title} artist={row.subtitle} stores={stores} />
   </span>
 </article>

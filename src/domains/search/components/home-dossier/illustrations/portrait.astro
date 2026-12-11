@@ -1,0 +1,38 @@
+---
+/**
+ * DossierPortrait — illustration of the #1 character.
+ *
+ * @module domains/search/components/home-dossier/illustrations/portrait
+ * @remarks
+ * A round portrait with a hard offset shadow inside a slowly spinning
+ * dashed ring, the native name written vertically behind it and a heart
+ * badge for the favourites it is ranked by.
+ */
+import Picture from '@components/picture/picture.astro'
+import { toLqipUrl } from '@utils/media-variant'
+import { IconHeartFilled, IconUserStar } from '@tabler/icons-react'
+import type { DossierEntryProps as Props } from '../types'
+
+const { entry } = Astro.props as Props
+---
+
+<div class="relative grid h-105 place-items-center">
+  <span aria-hidden="true" class="border-border absolute size-82 rounded-full border"></span>
+  <span aria-hidden="true" class="border-brand-700 absolute size-72 rounded-full border-2 border-dashed motion-safe:animate-orbit"></span>
+  {entry.nativeName && (
+    <span aria-hidden="true" lang="ja" class="text-brand-700 absolute top-0 -right-2.5 z-1 text-6xl leading-none font-black opacity-30 [writing-mode:vertical-rl]">
+      {entry.nativeName}
+    </span>
+  )}
+  <div class="border-border-strong bg-surface-raised text-on-surface-subtle relative z-2 grid size-60 place-items-center overflow-hidden rounded-full border-3 shadow-[6px_6px_0_0_var(--color-brand-700)]">
+    <IconUserStar aria-hidden="true" className="size-16" strokeWidth={1.25} />
+    {entry.imageUrl && (
+      <span class="absolute inset-0">
+        <Picture imageUrl={entry.imageUrl} smallImageUrl={toLqipUrl(entry.imageUrl)} alt={entry.title} imageStyles="size-full" fit="object-cover object-top" />
+      </span>
+    )}
+  </div>
+  <span aria-hidden="true" class="bg-danger border-surface absolute bottom-12.5 left-5 z-3 grid size-14 place-items-center rounded-full border-2 text-neutral-50">
+    <IconHeartFilled className="size-6.5" />
+  </span>
+</div>

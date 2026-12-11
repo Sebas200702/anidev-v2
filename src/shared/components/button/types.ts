@@ -5,7 +5,7 @@
  */
 import type { ComponentType } from 'react'
 
-/** The global button variants declared in `src/styles/global.css`. */
+/** The global button variants declared in `src/styles/utilities.css`. */
 export type ButtonVariant =
   | 'button-primary'
   | 'button-secondary'

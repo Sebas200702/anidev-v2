@@ -11,7 +11,7 @@
  * The slide is built from a banner plus the title's clear logo, so an anime
  * missing either one is not eligible.
  *
- * @see {@link animeCarouselRepository.getTopPopularWithMedia}
+ * @see {@link animeCarouselRepository.getPopularWithMedia}
  */
 export const CAROUSEL_REQUIRED_MEDIA_TYPES = ['banner', 'clearlogo'] as const
 
@@ -26,3 +26,61 @@ export const CAROUSEL_SOURCE_PRIORITY = ['anilist', 'kitsu', 'thetvdb'] as const
 
 /** Asset sizes a carousel slide accepts; anything else falls back to `default`. */
 export const CAROUSEL_MEDIA_SIZES = ['default', 'small', 'large'] as const
+
+/**
+ * Genres the carousel draws its theme from on each request.
+ *
+ * @remarks
+ * MyAnimeList genres (id + display name) of the broad, popular genres, so every draw has a
+ * deep pool of anime with banner + clear logo. Niche genres (Avant Garde,
+ * Boys/Girls Love…) are left out on purpose. Sports and Slice of Life have
+ * fewer well-known titles; when their year window is thin the draw relaxes
+ * to the genre alone.
+ */
+export const CAROUSEL_GENRE_POOL = [
+  { id: 1, name: 'Action' },
+  { id: 2, name: 'Adventure' },
+  { id: 4, name: 'Comedy' },
+  { id: 7, name: 'Mystery' },
+  { id: 8, name: 'Drama' },
+  { id: 10, name: 'Fantasy' },
+  { id: 22, name: 'Romance' },
+  { id: 24, name: 'Sci-Fi' },
+  { id: 30, name: 'Sports' },
+  { id: 36, name: 'Slice of Life' },
+  { id: 37, name: 'Supernatural' },
+  { id: 41, name: 'Suspense' },
+] as const
+
+/**
+ * Broadcast-year windows a draw may narrow the genre to.
+ *
+ * @remarks
+ * `to` is inclusive; a window without `to` is open-ended (up to today).
+ */
+export const CAROUSEL_YEAR_WINDOWS = [
+  { from: 2000, to: 2012 },
+  { from: 2013, to: 2019 },
+  { from: 2020 },
+] as const
+
+/** Probability (0–1) that a draw also applies a year window. */
+export const CAROUSEL_YEAR_FILTER_CHANCE = 0.5
+
+/**
+ * How many of the most popular matches form the pool a draw samples from.
+ *
+ * @remarks
+ * Large enough to vary between reloads, small enough to keep slides to
+ * well-known titles.
+ */
+export const CAROUSEL_CANDIDATE_POOL = 24
+
+/**
+ * Worst MyAnimeList popularity rank a carousel slide may have.
+ *
+ * @remarks
+ * Keeps the random draws to titles people actually know: the top 1000 still
+ * leaves 50–200 eligible anime per pooled genre.
+ */
+export const CAROUSEL_POPULARITY_CAP = 1000

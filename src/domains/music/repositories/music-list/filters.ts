@@ -50,9 +50,15 @@ export const musicIdsOnProvidersSql = (providers: readonly string[]) =>
  * Themes released in `year`, as a half-open `release_date` range rather than
  * `EXTRACT(year …)`, so the predicate stays sargable.
  */
-const releaseYearSql = (year: number): SQL[] => [
-  gte(music.releaseDate, `${year}-01-01`),
-  lt(music.releaseDate, `${year + 1}-01-01`),
+const releaseYearSql = (year: number): SQL[] => releaseEraSql(year, year)
+
+/**
+ * Themes released between `from` and `to` (inclusive years, either open), as
+ * a half-open `release_date` range.
+ */
+const releaseEraSql = (from?: number, to?: number): SQL[] => [
+  ...(from ? [gte(music.releaseDate, `${from}-01-01`)] : []),
+  ...(to ? [lt(music.releaseDate, `${to + 1}-01-01`)] : []),
 ]
 
 /**
@@ -68,6 +74,7 @@ const releaseYearSql = (year: number): SQL[] => [
  * | `query` | `music.title` | normalized `LIKE` (spaces stripped, lowercased, wildcards escaped), or the title of a (non-adult) anime of the theme; a term with nothing searchable left matches nothing |
  * | `artistIds` | `music_artist.artist_id` | `IN` subquery; `[]` matches nothing |
  * | `year` | `music.release_date` | `[year-01-01, year+1-01-01)` range; undated themes never match |
+ * | `yearFrom` / `yearTo` | `music.release_date` | `[from-01-01, to+1-01-01)` era range, either end open |
  * | `provider` | `music_stream.provider` | `IN` subquery: a link on **any** given store; `[]` is ignored |
  * | parental floor | `anime_music` → `anime.rating` | always on: excludes themes whose anime are all adult |
  *
@@ -79,6 +86,8 @@ export const buildMusicListFilters = ({
   query,
   artistIds,
   year,
+  yearFrom,
+  yearTo,
   provider,
 }: MusicListFilterParams): SQL[] => {
   // Parental floor: themes exclusive to adult anime are never listed.
@@ -105,6 +114,8 @@ export const buildMusicListFilters = ({
   if (year != null) {
     filters.push(...releaseYearSql(year))
   }
+
+  filters.push(...releaseEraSql(yearFrom, yearTo))
 
   if (provider?.length) {
     filters.push(inArray(music.id, musicIdsOnProvidersSql(provider)))

@@ -7,6 +7,7 @@
  * by topic, re-exported as one module.
  */
 export * from './carousel'
+export * from './feature'
 export * from './display'
 export * from './pagination'
 export * from './search'

@@ -73,9 +73,9 @@ export const SEARCH_CLOSED_FACETS: Partial<
 /** `sort-<field>` values each catalog accepts (`relevance` needs a query). */
 export const SEARCH_SORTS_BY_TYPE: Record<SearchPageType, readonly string[]> = {
   all: [],
-  anime: ['relevance', 'score', 'year', 'title'],
-  manga: ['relevance', 'score', 'year', 'title'],
-  music: ['relevance', 'year', 'title'],
+  anime: ['relevance', 'score', 'popularity', 'year', 'title'],
+  manga: ['relevance', 'score', 'popularity', 'year', 'title'],
+  music: ['relevance', 'popularity', 'year', 'title'],
   characters: ['relevance', 'favorites', 'name'],
   artists: ['relevance', 'songs', 'name'],
   staff: ['relevance', 'favorites', 'name'],

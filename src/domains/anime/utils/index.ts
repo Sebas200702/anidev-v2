@@ -3,6 +3,10 @@
  *
  * @module domains/anime/utils
  */
+export {
+  buildAnimeFeatureView,
+  type AnimeFeatureView,
+} from './anime-feature-view'
 export { hasSearchIntent } from './search-intent'
 export {
   type AnimeDetailSections,

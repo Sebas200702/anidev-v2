@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   mapAnimeListRows,
+  mapMangaListRows,
   mapSearchResultRows,
 } from '@search/mappers/search-result-row'
 import type { CatalogSearchResult } from '@search/services/catalog-search'
@@ -102,5 +103,37 @@ describe('mapAnimeListRows', () => {
       thumb: 'poster',
       score: '9.24',
     })
+  })
+})
+
+describe('mapMangaListRows', () => {
+  it('turns manga list cards into book rows without a self link', () => {
+    const [row] = mapMangaListRows([
+      {
+        malId: 2,
+        title: 'Berserk',
+        type: 'Manga',
+        year: 1989,
+        status: 'Publishing',
+        score: 9.47,
+        chapters: null,
+        imageUrl: '/media/manga/2/image/default/1',
+        smallImageUrl: '/media/manga/2/image/small/1',
+        altImageText: 'Berserk',
+      },
+    ])
+
+    expect(row).toMatchObject({
+      key: 'manga-2',
+      title: 'Berserk',
+      href: undefined,
+      thumb: 'book',
+      isRound: false,
+      imageUrl: '/media/manga/2/image/small/1',
+    })
+  })
+
+  it('returns no rows for an empty shelf', () => {
+    expect(mapMangaListRows([])).toEqual([])
   })
 })

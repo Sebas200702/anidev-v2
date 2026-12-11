@@ -4,3 +4,5 @@
  * @module domains/media/utils
  */
 export * from './image'
+export * from './logo-lightness'
+export * from './provider-placeholder'

@@ -92,11 +92,11 @@ export const searchRowShowcaseEntries: readonly ShowcaseEntry[] = [
   card(
     'search-song-tile',
     'SearchSongTile',
-    'Song grid tile: cover-led, play disc on its edge, store floor.',
+    'Song tile: title over the cover, outlined shelf rank, play, equalizer and ⋮ store menu.',
     SearchSongTile,
     searchSongRowFixture,
     loadRowCard('music'),
-    songControls,
+    [...songControls, { name: 'rank', label: 'Shelf rank', kind: 'number' }],
     'max-w-60'
   ),
   card(

@@ -50,6 +50,8 @@ export const mapAnimeFilters = (params: AnimeFiltersParams): AnimeFilters => {
     rating: toArray(params.rating),
     type: toArray(params.type),
     year: params.year,
+    yearFrom: params.yearFrom,
+    yearTo: params.yearTo,
     query: params.query,
     season: params.season,
     scoreMin: params.scoreMin,

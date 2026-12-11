@@ -45,7 +45,14 @@ export const pickBestAsset = (
   return matches[0]
 }
 
-const buildAssetUrl = (
+/**
+ * Proxied `/media` URL of an anime artwork asset, or `''` without one.
+ *
+ * @param malId - Anime id
+ * @param type - Media type (`banner`, `clearlogo`, `clearart`)
+ * @param asset - Asset chosen by {@link pickBestAsset}
+ */
+export const buildAnimeAssetUrl = (
   malId: number,
   type: string,
   asset: MediaAsset | undefined
@@ -83,12 +90,12 @@ export const mapCarouselItem = ({
 }: MapCarouselItemInput): CarouselItem => ({
   malId: anime.malId,
   title: anime.title,
-  clearLogo: buildAssetUrl(
+  clearLogo: buildAnimeAssetUrl(
     anime.malId,
     'clearlogo',
     pickBestAsset(media, 'clearlogo')
   ),
-  bannerImage: buildAssetUrl(
+  bannerImage: buildAnimeAssetUrl(
     anime.malId,
     'banner',
     pickBestAsset(media, 'banner')

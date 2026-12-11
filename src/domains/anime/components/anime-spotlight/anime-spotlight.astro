@@ -1,0 +1,87 @@
+---
+/**
+ * AnimeSpotlight — home block built around one anime's clear art.
+ *
+ * @module domains/anime/components/anime-spotlight
+ * @remarks
+ * Presentational. Left (the wider column): the clear art (a `Picture` with
+ * `fit="object-contain"`: the art is a transparent cut-out, so it must not
+ * be cropped; no blurred LQIP, which would be an opaque block: the hatch
+ * placeholder plate shows while it loads),
+ * oversized (static) over a strong accent halo and a floor glow (no
+ * banner, no repeated title behind it). Right, compact: season kicker,
+ * title (two lines max), English title, a three-line synopsis,
+ * a spec list with icons and the Watch / More info actions shared with the
+ * carousel. Stacks on mobile with a shorter figure.
+ *
+ * @see {@link animeFeatureService}
+ */
+import { CarouselItemActions } from '@anime/components/anime-carousel/carousel-item'
+import { buildAnimeFeatureView } from '@anime/utils/anime-feature-view'
+import { SectionHeading } from '@components/section-heading'
+import Picture from '@components/picture/picture.astro'
+import { IconCategory, IconDeviceTv, IconStarFilled } from '@tabler/icons-react'
+import { SPOTLIGHT_HEADING } from './constants'
+import type { AnimeSpotlightProps as Props } from './types'
+
+const { feature, headingId } = Astro.props as Props
+const view = buildAnimeFeatureView(feature)
+const term = 'font-label text-on-surface-subtle inline-flex items-center gap-2 text-[11px] tracking-[0.16em] uppercase'
+const termIcon = 'text-brand-300 size-4'
+---
+
+<section aria-labelledby={headingId} class="flex flex-col gap-5">
+  <SectionHeading headingId={headingId} {...SPOTLIGHT_HEADING} />
+  <div class="grid items-center gap-6 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-8">
+    <div class="relative flex h-72 items-end justify-center overflow-x-clip md:h-104">
+      <span aria-hidden="true" class="absolute inset-x-0 bottom-0 h-[85%] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-brand-500)_55%,transparent),transparent)]"></span>
+      <span aria-hidden="true" class="bg-brand-500/30 absolute inset-x-[15%] bottom-0 h-6 rounded-[50%] blur-xl"></span>
+      <Picture
+        imageUrl={feature.clearArt}
+        smallImageUrl={feature.clearArt}
+        alt={`${feature.title} clear art`}
+        imageStyles="z-1 h-[108%] w-full shrink-0 drop-shadow-art"
+        fit="object-contain object-bottom"
+      />
+      <span aria-hidden="true" class="bg-border absolute inset-x-0 bottom-0 z-2 h-px"></span>
+    </div>
+    <div class="relative z-2 grid gap-3">
+      {view.seasonLabel && (
+        <p class="font-label text-brand-300 flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase before:h-px before:w-6 before:bg-current">
+          {view.seasonLabel}
+        </p>
+      )}
+      <div class="grid gap-1">
+        <h3 class="font-heading text-on-surface line-clamp-2 text-[clamp(22px,2.2vw,30px)] leading-[1.1] font-bold">
+          <a href={feature.href} class="hover:text-brand-300 focus-visible:outline-focus transition-colors focus-visible:outline-2">{feature.title}</a>
+        </h3>
+        {feature.altTitle && <p class="text-on-surface-subtle text-sm">{feature.altTitle}</p>}
+      </div>
+      <p class="text-on-surface-muted font-body line-clamp-3 max-w-[60ch] text-sm leading-relaxed">{view.synopsis}</p>
+      <dl class="grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-5 gap-y-2 text-sm">
+        {view.formatLabel && (
+          <>
+            <dt class={term}><IconDeviceTv aria-hidden="true" className={termIcon} />Type</dt>
+            <dd class="text-on-surface">{view.formatLabel}</dd>
+          </>
+        )}
+        <dt class={term}><IconStarFilled aria-hidden="true" className={termIcon} />Score</dt>
+        <dd class="text-on-surface">
+          <span class="font-bold">{feature.score || '—'}</span>
+          {view.membersLabel && <span class="text-on-surface-subtle"> · {view.membersLabel} members</span>}
+        </dd>
+        {feature.genres.length > 0 && (
+          <>
+            <dt class={term}><IconCategory aria-hidden="true" className={termIcon} />Genres</dt>
+            <dd class="flex flex-wrap gap-1.5">
+              {feature.genres.map((genre) => (
+                <a href={genre.url} class="font-label border-border text-on-surface-muted hover:border-brand-400 hover:text-on-surface focus-visible:outline-focus rounded-editorial border px-2 py-0.5 text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">#{genre.name}</a>
+              ))}
+            </dd>
+          </>
+        )}
+      </dl>
+      <CarouselItemActions item={feature} />
+    </div>
+  </div>
+</section>
