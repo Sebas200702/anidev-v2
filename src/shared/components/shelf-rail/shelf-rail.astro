@@ -1,0 +1,77 @@
+---
+/**
+ * ShelfRail — a titled horizontal rail of cards with prev/next controls.
+ *
+ * @module shared/components/shelf-rail
+ * @remarks
+ * Presentational: the page passes the cards as `<li>` children and the
+ * heading copy. The track is a grid of equal columns sized so a whole
+ * number of cards fills its width at every breakpoint (`shape` picks the
+ * count), so the last visible card is never cut. It scrolls natively with
+ * snap points; the buttons (one delegated script for every rail) move it a
+ * page at a time. The era chip, when present, sits beside them.
+ *
+ * @example
+ * ```astro
+ * <ShelfRail headingId="shelf-0-heading" title="Popular Romance anime"
+ *   kanji="恋愛" detail="2013–2019" viewAllHref="/search/anime/genre-romance">
+ *   {cards.map((card) => <li class="snap-start"><AnimeCard anime={card} /></li>)}
+ * </ShelfRail>
+ * ```
+ */
+import { SectionHeading } from '@components/section-heading'
+import {
+  IconCalendar,
+  IconChevronLeft,
+  IconChevronRight,
+} from '@tabler/icons-react'
+import { SHELF_RAIL_COLUMNS } from './constants'
+import type { ShelfRailProps as Props } from './types'
+
+const { headingId, title, kanji, detail, viewAllHref, shape = 'poster' } =
+  Astro.props as Props
+const control =
+  'border-border-strong bg-surface text-on-surface-muted hover:text-on-surface hover:border-brand-400 focus-visible:outline-focus rounded-editorial grid size-9 cursor-pointer place-items-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
+---
+
+<section aria-labelledby={headingId} data-shelf-rail class="flex flex-col gap-5">
+  <SectionHeading headingId={headingId} title={title} kanji={kanji} viewAllHref={viewAllHref}>
+    <Fragment slot="meta">
+      {
+        detail && (
+          <span class="font-label border-border text-on-surface-muted rounded-editorial inline-flex items-center gap-1.5 border px-2 py-1 text-[11px] tracking-[0.12em] uppercase">
+            <IconCalendar aria-hidden="true" className="size-3.5" />
+            {detail}
+          </span>
+        )
+      }
+      <span class="hidden gap-1.5 md:flex">
+        <button type="button" data-rail-scroll="prev" aria-label={`Previous: ${title}`} class={control}>
+          <IconChevronLeft aria-hidden="true" className="size-4.5" />
+        </button>
+        <button type="button" data-rail-scroll="next" aria-label={`Next: ${title}`} class={control}>
+          <IconChevronRight aria-hidden="true" className="size-4.5" />
+        </button>
+      </span>
+    </Fragment>
+  </SectionHeading>
+  <ul
+    data-rail-track
+    class:list={[
+      'grid snap-x snap-mandatory auto-cols-[calc((100%-(var(--rail-cols)-1)*var(--rail-gap))/var(--rail-cols))] grid-flow-col gap-(--rail-gap) -mx-1 overflow-x-auto overscroll-x-contain scroll-px-1 px-1 pt-1 pb-3 [--rail-gap:--spacing(4)] [scrollbar-width:none] md:[--rail-gap:--spacing(5)]',
+      SHELF_RAIL_COLUMNS[shape],
+    ]}
+  >
+    <slot />
+  </ul>
+</section>
+
+<script>
+  import { initShelfRails } from './script'
+
+  let dispose = initShelfRails()
+  document.addEventListener('astro:page-load', () => {
+    dispose()
+    dispose = initShelfRails()
+  })
+</script>

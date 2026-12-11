@@ -4,35 +4,31 @@
  *
  * @module domains/search/components/song-parts/song-stores
  * @remarks
- * `bar` is the list row's bar (44px cells, offset shadow, store name as a
- * tooltip); `floor` spans the tile's foot, and a lone store gets its name
- * and an arrow so the cell does not look empty.
+ * The list row's bar: 44px cells, offset shadow, store name as a tooltip.
+ * The grid tile uses `SongStoresMenu` instead.
  */
-import { IconArrowUpRight } from '@tabler/icons-react'
 import type { SongStore } from './types'
 
 interface Props {
   stores: SongStore[]
   /** Song title, for the links' accessible names. */
   title: string
-  variant: 'bar' | 'floor'
   class?: string
 }
 
-const { stores, title, variant, class: className } = Astro.props as Props
-const isFloor = variant === 'floor'
-const isSolo = stores.length === 1
-const group = isFloor
-  ? 'grid auto-cols-fr grid-flow-col border-t border-border bg-surface group-has-[[aria-pressed=true]]/song:border-editorial-accent'
-  : 'shadow-hard-sm border-border-strong bg-surface rounded-editorial inline-flex border'
-const cell = isFloor
-  ? 'h-11 gap-2 border-r border-border last:border-r-0 hover:shadow-[inset_0_-3px_0_0_var(--color-brand-700)]'
-  : 'size-11 border-r border-border last:border-r-0'
+const { stores, title, class: className } = Astro.props as Props
 ---
 
 {
   stores.length > 0 && (
-    <span role="group" aria-label="Listen on" class:list={[group, className]}>
+    <span
+      role="group"
+      aria-label="Listen on"
+      class:list={[
+        'shadow-hard-sm border-border-strong bg-surface rounded-editorial inline-flex border',
+        className,
+      ]}
+    >
       {stores.map(({ icon: StoreIcon, name, url }) => (
         <a
           href={url}
@@ -40,18 +36,9 @@ const cell = isFloor
           rel="noopener noreferrer"
           title={name}
           aria-label={`${title} on ${name} (opens in a new tab)`}
-          class:list={[
-            'text-on-surface-muted hover:bg-brand-950 hover:text-editorial-ink focus-visible:outline-focus active:bg-brand-900 flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2',
-            cell,
-          ]}
+          class="text-on-surface-muted hover:bg-brand-950 hover:text-editorial-ink focus-visible:outline-focus active:bg-brand-900 border-border flex size-11 items-center justify-center border-r transition-colors last:border-r-0 focus-visible:outline-2 focus-visible:-outline-offset-2"
         >
           <StoreIcon aria-hidden="true" className="size-5" strokeWidth={1.75} />
-          {isFloor && isSolo && (
-            <span class="font-label flex items-center gap-1 text-[10px] tracking-[0.14em] uppercase">
-              {name}
-              <IconArrowUpRight aria-hidden="true" className="size-3" />
-            </span>
-          )}
         </a>
       ))}
     </span>

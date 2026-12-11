@@ -1,0 +1,45 @@
+---
+/**
+ * HomeShelf — one category shelf of the home page.
+ *
+ * @module domains/search/components/home-shelf
+ * @remarks
+ * Renders a drawn `AnyHomeShelf` as a {@link ShelfRail} with the
+ * catalog's real card: `AnimeCard`, `SearchBookCard` for manga and
+ * `SearchSongTile` (ranked) for anime themes — the same cards the search
+ * results use. Manga and music cards become result rows first, as on the
+ * search page.
+ *
+ * @see {@link animeShelfService}
+ */
+import { AnimeCard } from '@anime/components/anime-card'
+import { ShelfRail } from '@components/shelf-rail'
+import { SearchBookCard } from '@search/components/search-book-card'
+import { SearchSongTile } from '@search/components/search-song-tile'
+import {
+  mapMangaListRows,
+  mapSearchResultRows,
+} from '@search/mappers/search-result-row'
+import type { HomeShelfProps as Props } from './types'
+
+const { shelf, index } = Astro.props as Props
+const rows =
+  shelf.kind === 'manga'
+    ? mapMangaListRows(shelf.items)
+    : shelf.kind === 'music'
+      ? mapSearchResultRows({ type: 'music', list: shelf.items, total: shelf.items.length })
+      : []
+---
+
+<ShelfRail
+  headingId={`home-shelf-${index}-heading`}
+  title={shelf.title}
+  kanji={shelf.kanji}
+  detail={shelf.detail}
+  viewAllHref={shelf.viewAllHref}
+  shape={shelf.kind === 'music' ? 'square' : 'poster'}
+>
+  {shelf.kind === 'anime' && shelf.items.map((anime) => <li class="flex min-w-0 snap-start"><AnimeCard anime={anime} /></li>)}
+  {shelf.kind === 'manga' && rows.map((row) => <li class="flex min-w-0 snap-start"><SearchBookCard row={row} /></li>)}
+  {shelf.kind === 'music' && rows.map((row, rank) => <li class="flex min-w-0 snap-start"><SearchSongTile row={row} rank={rank + 1} /></li>)}
+</ShelfRail>

@@ -1,14 +1,15 @@
 ---
 /**
- * SearchSongTile — a music hit as a compact cover-led tile.
+ * SearchSongTile — a music hit as a liner-notes tile.
  *
  * @module domains/search/components/search-song-tile
  * @remarks
- * The grid view of the music catalog (the list view is `SearchSongCard`),
- * on the same poster rhythm as anime and manga. The cover carries the
- * tile; the play disc straddles its edge; store links are the tile's
- * floor. While the preview plays the cover dims, the OP/ED chip becomes a
- * live clock and a progress bar runs along the cover's foot.
+ * The grid view of the music catalog and the card of the home music shelves
+ * (the list view is `SearchSongCard`). The square cover carries the title and
+ * artist over a dark gradient, the OP/ED chip and, on shelves, an outlined
+ * rank. The foot holds the preview button, the anime, an equalizer that
+ * bounces on hover and the ⋮ store menu. While the preview plays the OP/ED
+ * chip becomes a live clock and a progress bar runs along the cover's foot.
  */
 import {
   getSongStores,
@@ -16,44 +17,59 @@ import {
   SongBadge,
   SongNowPlaying,
   SongPlay,
-  SongStores,
+  SongStoresMenu,
   THEME_CARD_ATTRIBUTE,
 } from '@search/components/song-parts'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
+import { IconMicrophone } from '@tabler/icons-react'
 
 interface Props {
   row: SearchResultRow
+  /** 1-based position on a ranked shelf; drawn outlined on the cover. */
+  rank?: number
 }
 
-const { row } = Astro.props as Props
+const { row, rank } = Astro.props as Props
 const stores = getSongStores(row.streams)
 const Title = row.href ? 'a' : 'span'
+const bars = ['h-2/5', 'h-[90%] [animation-delay:150ms]', 'h-3/5 [animation-delay:300ms]', 'h-3/4 [animation-delay:450ms]']
 ---
 
 <article
   {...{ [THEME_CARD_ATTRIBUTE]: '' }}
-  class="group/song border-border bg-surface-raised/40 rounded-editorial hover:border-border-strong hover:shadow-hard focus-within:border-border-strong focus-within:shadow-hard has-[[aria-pressed=true]]:border-editorial-accent has-[[aria-pressed=true]]:bg-editorial-accent/10 has-[[aria-pressed=true]]:shadow-hard flex min-w-0 flex-1 flex-col border transition hover:-translate-x-0.5 hover:-translate-y-0.5 focus-within:-translate-x-0.5 focus-within:-translate-y-0.5 has-[[aria-pressed=true]]:-translate-x-0.5 has-[[aria-pressed=true]]:-translate-y-0.5 motion-reduce:transform-none"
+  class="group/song border-border bg-surface-raised rounded-editorial hover:border-brand-400 hover:shadow-hard focus-within:border-brand-400 focus-within:shadow-hard has-[[aria-pressed=true]]:border-editorial-accent has-[[aria-pressed=true]]:shadow-hard flex min-w-0 flex-1 flex-col border transition hover:-translate-x-0.5 hover:-translate-y-0.5 focus-within:-translate-x-0.5 focus-within:-translate-y-0.5 motion-reduce:transform-none"
 >
-  <div class="border-border relative aspect-square border-b">
-    <span class="block size-full overflow-hidden">
-      <SongArt imageUrl={row.imageUrl} size={240} iconClass="size-12" />
+  <div class="relative aspect-square overflow-hidden">
+    <span class="block size-full transition-transform duration-300 group-hover/song:scale-[1.04] motion-reduce:transform-none">
+      <SongArt imageUrl={row.imageUrl} size={240} />
     </span>
-    <span aria-hidden="true" class:list={['bg-brand-950/45 absolute inset-0 hidden', 'group-has-[[aria-pressed=true]]/song:block']}></span>
+    <span aria-hidden="true" class="absolute inset-0 bg-linear-to-t from-neutral-950/95 via-neutral-950/40 via-40% to-transparent to-60%"></span>
     {row.badge && <SongBadge badge={row.badge} class:list={['absolute top-2 left-2', 'group-has-[[aria-pressed=true]]/song:hidden']} />}
     <SongNowPlaying class="bg-brand-950 border-editorial-accent rounded-editorial absolute top-2 left-2 border px-2 py-1">
       <span data-theme-time="0:00">0:00</span>
     </SongNowPlaying>
-    <span aria-hidden="true" class:list={['bg-surface/80 absolute inset-x-0 -bottom-px hidden h-1', 'group-has-[[aria-pressed=true]]/song:block']}>
+    {rank && <span aria-hidden="true" class="font-label absolute top-1.5 right-2.5 text-3xl leading-none font-bold text-transparent [-webkit-text-stroke:1px_rgb(246_246_246/0.7)]">{String(rank).padStart(2, '0')}</span>}
+    <div class="absolute inset-x-3 bottom-2.5 grid gap-0.5">
+      <Title href={row.href} class="font-heading text-on-surface group-hover/song:text-brand-400 focus-visible:outline-focus line-clamp-2 text-[15px] leading-snug font-bold transition-colors focus-visible:outline-2">
+        {row.title}
+      </Title>
+      {row.subtitle && (
+        <span class="text-on-surface-muted flex items-center gap-1.5 truncate text-[13px] font-semibold">
+          <IconMicrophone aria-hidden="true" className="text-on-surface-subtle size-3.5 shrink-0" />
+          <span class="truncate">{row.subtitle}</span>
+        </span>
+      )}
+    </div>
+    <span aria-hidden="true" class:list={['bg-surface/80 absolute inset-x-0 bottom-0 hidden h-1', 'group-has-[[aria-pressed=true]]/song:block']}>
       <span class="bg-brand-400 block h-full w-[var(--theme-progress,0%)]"></span>
     </span>
-    {row.audioUrl && <SongPlay audioUrl={row.audioUrl} title={row.title} class="absolute right-2.5 -bottom-5.5 z-1 size-11 rounded-full" iconClass="size-4.5" />}
   </div>
-  <div class="flex min-h-18.5 flex-col gap-0.5 py-2.5 pr-15 pl-3">
-    <Title href={row.href} class="font-heading text-on-surface hover:text-focus focus-visible:outline-focus line-clamp-2 text-sm leading-snug font-bold focus-visible:outline-2">
-      {row.title}
-    </Title>
-    {row.subtitle && <span class="text-on-surface-muted truncate text-[13px] font-semibold">{row.subtitle}</span>}
-    {row.meta && <span class="font-label text-on-surface-subtle truncate text-[10px] tracking-[0.14em] uppercase">{row.meta}</span>}
+  <div class="border-border grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-2.5 border-t px-3 py-2.5">
+    {row.audioUrl ? <SongPlay audioUrl={row.audioUrl} title={row.title} class="rounded-editorial relative z-1 size-8" iconClass="size-3.5" /> : <span class="size-8" />}
+    <p class="font-label text-on-surface-subtle truncate text-[11px] tracking-[0.08em] uppercase">{row.meta}</p>
+    <span aria-hidden="true" class="flex h-4 items-end gap-0.5">
+      {bars.map((height) => <i class:list={['bg-border-strong group-hover/song:bg-brand-400 block w-0.75 origin-bottom group-hover/song:motion-safe:animate-equalizer', height]} />)}
+    </span>
+    <SongStoresMenu stores={stores} title={row.title} class="relative z-1" />
   </div>
-  <SongStores stores={stores} title={row.title} variant="floor" class="mt-auto" />
 </article>
