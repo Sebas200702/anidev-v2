@@ -96,7 +96,7 @@ export const reorderPlaylistTracksRequestSchema = z.object({
     .strict(),
 })
 
-const playlistApiSchema = z.object({
+export const playlistApiSchema = z.object({
   id: z.number(),
   name: z.string(),
   description: z.string().nullable(),

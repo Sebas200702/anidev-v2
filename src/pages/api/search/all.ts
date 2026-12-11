@@ -8,7 +8,7 @@
  * **Authentication:** Public — no session required (`/api/search` prefix).
  *
  * Runs the catalog search of every type (anime, manga, music, characters,
- * artists, staff, studios, magazines) server-side and answers with the top
+ * artists, staff, studios, magazines) plus published playlists server-side and answers with the top
  * `limit` cards of each plus its total — the same card shapes
  * `GET /api/search` returns per type — so the All tab makes one request
  * instead of eight. Results list the closest match first in every catalog.
@@ -48,7 +48,10 @@ import { catalogSearchAllService } from '@search/services/catalog-search-all'
  * }
  * ```
  *
- * One group per catalog, in catalog order. A catalog that failed comes back
+ * One group per catalog, in catalog order, then a trailing
+ * `{ type: 'playlists', list: Playlist[], total, error }` section of
+ * published playlists (never unlisted/private; `total` is capped at the
+ * ranking window). A catalog that failed comes back
  * as `{ list: [], total: 0, error: true }` instead of failing the response;
  * `characters` and `staff` are empty (not errors) for a 1-character `q`.
  *
@@ -65,9 +68,8 @@ export const GET: APIRoute = withZodValidation(catalogSearchAllRequestSchema)(
     async ({
       validated,
     }: APIContext & { validated: { query: CatalogSearchAllQuery } }) => {
-      const { value, isStale } = await catalogSearchAllService.search(
-        validated.query
-      )
+      const { value, isStale } =
+        await catalogSearchAllService.searchWithPlaylists(validated.query)
       return { data: value, status: 200, meta: { stale: isStale } }
     },
     { responseSchema: catalogSearchAllResponseSchema }

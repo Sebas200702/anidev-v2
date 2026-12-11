@@ -251,6 +251,17 @@ describe('/api/user/playlists/:playlistId', () => {
     expect(svc.remove).toHaveBeenCalledWith('u1', 7)
   })
 
+  it('DELETE errors are never cacheable, even for anonymous callers', async () => {
+    const anon = await call(item.DELETE, {
+      method: 'DELETE',
+      params,
+      locals: {},
+    })
+
+    expect(anon.status).toBe(401)
+    expect(anon.headers.get('Cache-Control')).toBe('private, no-store')
+  })
+
   it('DELETE answers 404 for a foreign playlist and 401 when unauthenticated', async () => {
     svc.remove.mockRejectedValue(playlistNotFound(7))
 
@@ -371,6 +382,16 @@ describe('DELETE /api/user/playlists/:playlistId/tracks/:musicId', () => {
 describe('POST /api/user/playlists/:playlistId/duplicate', () => {
   const params = { playlistId: '3' }
   const copy = { ...summary, id: 8, sourcePlaylistId: 3 }
+  const duplicateRaw = (raw: string) =>
+    (duplicate.POST as Route)({
+      request: new Request('http://localhost:4321/api/user/playlists/3', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: raw,
+      }),
+      params,
+      locals: { user: { id: 'u1' } },
+    })
 
   it('saves a copy and answers 201 (name optional)', async () => {
     svc.duplicate.mockResolvedValue(copy)
@@ -387,6 +408,33 @@ describe('POST /api/user/playlists/:playlistId/duplicate', () => {
     expect(svc.duplicate).toHaveBeenNthCalledWith(1, 'u1', 3, undefined)
     expect(named.status).toBe(201)
     expect(svc.duplicate).toHaveBeenNthCalledWith(2, 'u1', 3, 'Mine')
+  })
+
+  it.each([
+    ['an empty object', '{}', undefined],
+    ['a JSON null', 'null', undefined],
+    ['a name', '{"name":"Mine"}', 'Mine'],
+  ])('accepts %s as the body', async (_, raw, name) => {
+    svc.duplicate.mockResolvedValue(copy)
+
+    const res = await duplicateRaw(raw)
+
+    expect(res.status).toBe(201)
+    expect(svc.duplicate).toHaveBeenCalledWith('u1', 3, name)
+  })
+
+  it.each([
+    ['an array', '[]'],
+    ['a string', '"Mine"'],
+    ['a blank name', '{"name":"   "}'],
+    ['a null name', '{"name":null}'],
+    ['an unknown key', '{"name":"a","x":1}'],
+    ['malformed JSON', '{"name"'],
+  ])('rejects %s with 400 and never copies', async (_, raw) => {
+    const res = await duplicateRaw(raw)
+
+    expect(res.status).toBe(400)
+    expect(svc.duplicate).not.toHaveBeenCalled()
   })
 
   it('answers 404 for a foreign private source and 409 at the cap', async () => {

@@ -8,7 +8,8 @@ import { playlist } from '@db/schemas/playlist'
 import { playlistTrack } from '@db/schemas/playlist-track'
 import { and, asc, eq, max, sql } from 'drizzle-orm'
 import { dbError } from '@shared/errors/db-errors'
-import type { AddTrackResult, PlaylistTrackRow } from './types'
+import { isPermutation } from './helpers'
+import type { AddTrackResult, PlaylistTrackRow, ReorderResult } from './types'
 
 export const playlistTracksRepository = {
   /** Tracks in playback order. */
@@ -70,44 +71,68 @@ export const playlistTracksRepository = {
     }
   },
 
-  /** Removes one track; `false` when it was not in the playlist. */
+  /** Removes one track under the playlist lock; `false` when absent. */
   async removeTrack(playlistId: number, musicId: number): Promise<boolean> {
     try {
-      const removed = await db
-        .delete(playlistTrack)
-        .where(
-          and(
-            eq(playlistTrack.playlistId, playlistId),
-            eq(playlistTrack.musicId, musicId)
-          )
-        )
-        .returning({ musicId: playlistTrack.musicId })
-      if (removed.length > 0) {
-        await db
-          .update(playlist)
-          .set({ updatedAt: new Date() })
-          .where(eq(playlist.id, playlistId))
-      }
-      return removed.length > 0
-    } catch (error) {
-      throw dbError('[REMOVE_PLAYLIST_TRACK]', { playlistId, musicId }, error)
-    }
-  },
-
-  /** Rewrites positions to `0..n-1` following `musicIds` in one statement. */
-  async reorder(playlistId: number, musicIds: number[]): Promise<void> {
-    if (musicIds.length === 0) return
-    try {
-      const values = sql.join(
-        musicIds.map((id, index) => sql`(${id}::int, ${index}::int)`),
-        sql`, `
-      )
-      await db.transaction(async (tx) => {
+      return await db.transaction(async (tx) => {
         await tx
           .select({ id: playlist.id })
           .from(playlist)
           .where(eq(playlist.id, playlistId))
           .for('update')
+        const removed = await tx
+          .delete(playlistTrack)
+          .where(
+            and(
+              eq(playlistTrack.playlistId, playlistId),
+              eq(playlistTrack.musicId, musicId)
+            )
+          )
+          .returning({ musicId: playlistTrack.musicId })
+        if (removed.length === 0) return false
+        await tx
+          .update(playlist)
+          .set({ updatedAt: new Date() })
+          .where(eq(playlist.id, playlistId))
+        return true
+      })
+    } catch (error) {
+      throw dbError('[REMOVE_PLAYLIST_TRACK]', { playlistId, musicId }, error)
+    }
+  },
+
+  /**
+   * Rewrites positions to `0..n-1` following `musicIds` in one transaction.
+   *
+   * @remarks The track set is read under the playlist lock, so a concurrent
+   * add or remove cannot make a validated permutation stale; a
+   * non-permutation answers `invalid` and writes nothing.
+   */
+  async reorder(
+    playlistId: number,
+    musicIds: number[]
+  ): Promise<ReorderResult> {
+    try {
+      return await db.transaction(async (tx) => {
+        await tx
+          .select({ id: playlist.id })
+          .from(playlist)
+          .where(eq(playlist.id, playlistId))
+          .for('update')
+        const current = await tx
+          .select({ musicId: playlistTrack.musicId })
+          .from(playlistTrack)
+          .where(eq(playlistTrack.playlistId, playlistId))
+        const isValid = isPermutation(
+          current.map((track) => track.musicId),
+          musicIds
+        )
+        if (!isValid) return 'invalid'
+        if (musicIds.length === 0) return 'ok'
+        const values = sql.join(
+          musicIds.map((id, index) => sql`(${id}::int, ${index}::int)`),
+          sql`, `
+        )
         await tx.execute(
           sql`UPDATE playlist_track AS t SET position = v.pos FROM (VALUES ${values}) AS v(music_id, pos) WHERE t.playlist_id = ${playlistId} AND t.music_id = v.music_id`
         )
@@ -115,6 +140,7 @@ export const playlistTracksRepository = {
           .update(playlist)
           .set({ updatedAt: new Date() })
           .where(eq(playlist.id, playlistId))
+        return 'ok'
       })
     } catch (error) {
       throw dbError('[REORDER_PLAYLIST_TRACKS]', { playlistId }, error)

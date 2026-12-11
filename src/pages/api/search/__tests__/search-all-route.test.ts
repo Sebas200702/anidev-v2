@@ -18,7 +18,7 @@ vi.mock('@config/env', () => ({
 
 const { search } = vi.hoisted(() => ({ search: vi.fn() }))
 vi.mock('@search/services/catalog-search-all', () => ({
-  catalogSearchAllService: { search },
+  catalogSearchAllService: { searchWithPlaylists: search },
 }))
 
 const { GET } = await import('../all')
@@ -46,6 +46,7 @@ describe('GET /api/search/all', () => {
       value: [
         { type: 'anime', list: [], total: 0, error: true },
         { type: 'studios', list: [studio], total: 3, error: false },
+        { type: 'playlists', list: [], total: 0, error: false },
       ],
       isStale: false,
     })
@@ -59,6 +60,7 @@ describe('GET /api/search/all', () => {
     expect(body.data).toEqual([
       { type: 'anime', list: [], total: 0, error: true },
       { type: 'studios', list: [studio], total: 3, error: false },
+      { type: 'playlists', list: [], total: 0, error: false },
     ])
     expect(body.meta).toEqual({ stale: false })
     expect(search).toHaveBeenCalledWith({ q: 'madhouse', limit: 2 })

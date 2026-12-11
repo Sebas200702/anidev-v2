@@ -40,13 +40,3 @@ export const loadTrackCards = async (
     animeByMusicId: groupAnimeByMusicId(animeRows),
   })
 }
-
-/** True when `proposed` holds exactly the ids of `current`, each once. */
-export const isPermutation = (current: number[], proposed: number[]) => {
-  if (current.length !== proposed.length) return false
-  const expected = new Set(current)
-  return (
-    new Set(proposed).size === proposed.length &&
-    proposed.every((id) => expected.has(id))
-  )
-}

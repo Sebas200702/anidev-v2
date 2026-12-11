@@ -52,6 +52,9 @@ export const playlistLikesRepository = {
   /**
    * Removes a like and decrements `like_count` in one transaction. Allowed at
    * any visibility (a user can always remove their own like); idempotent.
+   *
+   * @remarks On a private playlist a caller who is neither its owner nor a
+   * previous liker gets `unavailable`, so existence and counts never leak.
    */
   async unlike(playlistId: number, userId: string): Promise<LikeResult> {
     try {
@@ -60,6 +63,7 @@ export const playlistLikesRepository = {
           .select({
             visibility: playlist.visibility,
             likeCount: playlist.likeCount,
+            ownerId: playlist.userId,
           })
           .from(playlist)
           .where(eq(playlist.id, playlistId))
@@ -74,8 +78,12 @@ export const playlistLikesRepository = {
             )
           )
           .returning({ userId: playlistLike.userId })
-        if (!removed[0])
+        if (!removed[0]) {
+          const isHidden =
+            target.visibility === 'private' && target.ownerId !== userId
+          if (isHidden) return { status: 'unavailable' }
           return { status: 'unchanged', likeCount: target.likeCount }
+        }
         const [updated] = await tx
           .update(playlist)
           .set({ likeCount: sql`greatest(${playlist.likeCount} - 1, 0)` })

@@ -54,6 +54,14 @@ export type LikeResult =
   /** Playlist missing or not published. */
   | { status: 'unavailable' }
 
+/** Outcome of creating a playlist under the per-user cap. */
+export type CreateResult =
+  | { status: 'created'; row: PlaylistRow }
+  | { status: 'limit' }
+
+/** `invalid` leaves the playlist untouched. */
+export type ReorderResult = 'ok' | 'invalid'
+
 export interface FindPublishedParams {
   /** Restrict to user or system playlists (default: both). */
   ownerKind?: PlaylistOwnerKind

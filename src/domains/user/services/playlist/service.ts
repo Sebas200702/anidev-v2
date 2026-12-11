@@ -24,7 +24,8 @@ import {
   playlistRepository,
   type PlaylistPatch,
 } from '@user/repositories/playlist'
-import { isPermutation, loadTrackCards } from './helpers'
+import { withTracks } from './detail'
+import { playlistSharedService } from './shared'
 
 const requireOwned = async (userId: string, playlistId: number) => {
   const found = await playlistRepository.findOwned(userId, playlistId)
@@ -33,6 +34,8 @@ const requireOwned = async (userId: string, playlistId: number) => {
 }
 
 export const playlistService = {
+  ...playlistSharedService,
+
   async list(userId: string) {
     const rows = await playlistRepository.listByUser(userId)
     return rows.map(mapPlaylist)
@@ -40,19 +43,19 @@ export const playlistService = {
 
   /** @throws 409 `PLAYLIST_LIMIT_EXCEEDED` past {@link MAX_PLAYLISTS_PER_USER}. */
   async create(userId: string, name: string) {
-    const owned = await playlistRepository.countByUser(userId)
-    if (owned >= MAX_PLAYLISTS_PER_USER)
+    const result = await playlistRepository.createWithinCap(
+      userId,
+      name,
+      MAX_PLAYLISTS_PER_USER
+    )
+    if (result.status === 'limit')
       throw playlistLimitExceeded('playlists', MAX_PLAYLISTS_PER_USER)
-    const row = await playlistRepository.create(userId, name)
-    return mapPlaylist({ ...row, trackCount: 0 })
+    return mapPlaylist({ ...result.row, trackCount: 0 })
   },
 
   /** Playlist with its tracks as music cards, in order. */
   async getDetail(userId: string, playlistId: number) {
-    const found = await requireOwned(userId, playlistId)
-    const tracks = await playlistRepository.listTracks(playlistId)
-    const cards = await loadTrackCards(tracks.map((track) => track.musicId))
-    return { ...mapPlaylist(found), tracks: cards }
+    return withTracks(await requireOwned(userId, playlistId))
   },
 
   /**
@@ -101,15 +104,8 @@ export const playlistService = {
   /** @throws 400 `PLAYLIST_REORDER_INVALID` unless `musicIds` is a permutation. */
   async reorder(userId: string, playlistId: number, musicIds: number[]) {
     await requireOwned(userId, playlistId)
-    const current = await playlistRepository.listTracks(playlistId)
-    if (
-      !isPermutation(
-        current.map((track) => track.musicId),
-        musicIds
-      )
-    )
-      throw playlistReorderInvalid(playlistId)
-    await playlistRepository.reorder(playlistId, musicIds)
+    const result = await playlistRepository.reorder(playlistId, musicIds)
+    if (result === 'invalid') throw playlistReorderInvalid(playlistId)
     return { playlistId, musicIds }
   },
 

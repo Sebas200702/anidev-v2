@@ -63,4 +63,11 @@ describe('isPublicRoute', () => {
     expect(isPublicRoute('/api/search-history')).toBe(false)
     expect(isPublicRoute('/profile')).toBe(false)
   })
+
+  it('exposes playlist reads but keeps the owner API behind a session', () => {
+    expect(isPublicRoute('/api/playlists')).toBe(true)
+    expect(isPublicRoute('/api/playlists/7')).toBe(true)
+    expect(isPublicRoute('/api/user/playlists')).toBe(false)
+    expect(isPublicRoute('/api/user/playlists/7/tracks')).toBe(false)
+  })
 })

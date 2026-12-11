@@ -2,9 +2,8 @@
 
 User playlists, published (shareable) playlists, system playlists and likes.
 Schema: `src/lib/db/schemas/playlist.ts` (migration `drizzle/0024_*.sql`).
-Owner routes live under `/api/user/playlists*`; public read/search/like
-endpoints are a separate task (T6b). The repository already supports them
-(`findPublished`, `findPublishedById`, `like`, `unlike`).
+Owner routes live under `/api/user/playlists*`; public read, search and like
+routes live under `/api/playlists*` (see "Public endpoints").
 
 ## Model
 
@@ -21,7 +20,8 @@ endpoints are a separate task (T6b). The repository already supports them
 
 ## Rules
 
-- Known limitation: the 200-playlists cap is checked without a lock, so concurrent creates can exceed it by one.
+- The 200-playlists cap is atomic: `createWithinCap` and `duplicate` take a per-user advisory lock (`pg_advisory_xact_lock`) before counting, so concurrent creates cannot exceed it.
+- Reorder is validated under the playlist row lock inside the same transaction (`reorder` answers `ok` or `invalid`), so a concurrent add/remove cannot make a permutation stale.
 - Caps: 200 playlists per user, 1000 tracks per playlist (user and system) ->
   `409 PLAYLIST_LIMIT_EXCEEDED`. A track appears once per playlist ->
   `409 PLAYLIST_TRACK_DUPLICATE`.
@@ -37,7 +37,7 @@ endpoints are a separate task (T6b). The repository already supports them
 - Likes (repository): `like`/`unlike` insert/delete the row and adjust
   `like_count` in the same transaction under a row lock; both idempotent;
   `like` only for published or unlisted playlists (otherwise `unavailable`);
-  `unlike` works at any visibility (a user can always remove their own like).
+  `unlike` works at any visibility (a user can always remove their own like), except that on a private playlist a caller who is neither the owner nor a previous liker gets `unavailable` (404), so existence and counts never leak. `removeTrack` runs under the playlist row lock in one transaction (no position compaction).
 - System playlists: `owner_kind = 'system'` <=> `user_id IS NULL` <=
   `generator_key IS NOT NULL` (DB CHECKs); always `published`. They are created
   and refreshed only by `upsertSystemPlaylist({generatorKey, name,
@@ -72,3 +72,34 @@ publishedAt, trackCount, createdAt, updatedAt}`.
 
 Request bodies are `.strict()`; unknown keys are a 400. CSRF/origin checks are
 Astro's `checkOrigin`, unchanged.
+
+## Public endpoints
+
+`/api/playlists` is a public prefix (`src/config/public-routes.ts`), so reads
+need no session; the like handlers enforce one with `requireAuthSession`.
+Search lists only `published` playlists; `unlisted` ones are reachable only by
+id and `private` ones only by their owner. A playlist payload is the one above.
+
+| Method and path                  | Notes                                                                                                     | Success                                                                                    | Errors                                       |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| `GET /api/playlists?q=&page=`    | `q` optional name fragment (max 100), `page` 1-1000 (default 1); 20 per page, most liked then most recent | 200 playlists + `meta {count, page, pageSize}`, `Cache-Control: public, max-age=30`        | 400                                          |
+| `GET /api/playlists/:id`         | published/unlisted: anyone; private: owner only (session optional)                                        | 200 playlist + ordered `tracks`; `public, max-age=30`, or `private, no-store` when private | 400, 404 (private of someone else / missing) |
+| `PUT /api/playlists/:id/like`    | session required; idempotent; published or unlisted only                                                  | 200 `{playlistId, liked: true, likeCount}`, `private, no-store`                            | 400, 401, 404 (private / missing)            |
+| `DELETE /api/playlists/:id/like` | session required; idempotent; allowed at any visibility; private: owner or previous liker only            | 200 `{playlistId, liked: false, likeCount}`                                                | 400, 401, 404 (missing / private stranger)   |
+
+Error responses of the owner `DELETE` routes (204 wrapper) are `private,
+no-store` too, including the unauthenticated 401. The duplicate body is
+optional: empty, `{}` and JSON `null` all mean "default name"; anything else
+that is not `{name}` (arrays, strings, blank or null name, unknown keys,
+malformed JSON) is a 400.
+
+Global search: `GET /api/search/all` appends a trailing section
+`{ type: 'playlists', list: Playlist[], total, error }` after the eight
+catalog groups. It reads published playlists only (never unlisted/private),
+fetches the 30 most liked matching the name fragment, re-ranks them by name
+match (exact, prefix, word, contains; ties keep likes order) and cuts to
+`limit`. `total` is the matches within that 30-row window. Not cached, so an
+unpublished playlist disappears at once; a failure yields
+`{ list: [], total: 0, error: true }` without failing the response. The
+catalog groups are unchanged, and the SSR search page does not receive the
+section (the service's `search` still returns catalogs only).

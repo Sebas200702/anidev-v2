@@ -13,7 +13,7 @@ vi.mock('@config/env', async () => ({
 
 const repo = vi.hoisted(() => ({
   listByUser: vi.fn(),
-  countByUser: vi.fn(),
+  createWithinCap: vi.fn(),
   findOwned: vi.fn(),
   create: vi.fn(),
   remove: vi.fn(),
@@ -90,12 +90,18 @@ describe('owner-only access', () => {
 
 describe('create', () => {
   it('creates a playlist with zero tracks and ISO dates', async () => {
-    repo.countByUser.mockResolvedValue(0)
-    repo.create.mockResolvedValue({ ...owned, trackCount: undefined })
+    repo.createWithinCap.mockResolvedValue({
+      status: 'created',
+      row: { ...owned, trackCount: undefined },
+    })
 
     const created = await playlistService.create('u1', 'Openings')
 
-    expect(repo.create).toHaveBeenCalledWith('u1', 'Openings')
+    expect(repo.createWithinCap).toHaveBeenCalledWith(
+      'u1',
+      'Openings',
+      MAX_PLAYLISTS_PER_USER
+    )
     expect(created).toEqual({
       id: 7,
       name: 'Openings',
@@ -111,13 +117,12 @@ describe('create', () => {
     })
   })
 
-  it('rejects the playlist past the per-user cap with 409 code and no insert', async () => {
-    repo.countByUser.mockResolvedValue(MAX_PLAYLISTS_PER_USER)
+  it('maps the atomic cap result to 409 PLAYLIST_LIMIT_EXCEEDED', async () => {
+    repo.createWithinCap.mockResolvedValue({ status: 'limit' })
 
     expect(await codeOf(playlistService.create('u1', 'x'))).toBe(
       'PLAYLIST_LIMIT_EXCEEDED'
     )
-    expect(repo.create).not.toHaveBeenCalled()
   })
 })
 
@@ -191,35 +196,23 @@ describe('removeTrack', () => {
 })
 
 describe('reorder', () => {
-  beforeEach(() =>
-    repo.listTracks.mockResolvedValue([
-      { musicId: 1, position: 0 },
-      { musicId: 2, position: 1 },
-      { musicId: 3, position: 2 },
-    ])
-  )
+  it('applies the permutation validated inside the repository transaction', async () => {
+    repo.reorder.mockResolvedValue('ok')
 
-  it('applies a permutation of the current tracks', async () => {
     const result = await playlistService.reorder('u1', 7, [3, 1, 2])
 
     expect(repo.reorder).toHaveBeenCalledWith(7, [3, 1, 2])
+    expect(repo.listTracks).not.toHaveBeenCalled()
     expect(result).toEqual({ playlistId: 7, musicIds: [3, 1, 2] })
   })
 
-  it.each([
-    ['a missing id', [1, 2]],
-    ['an unknown id', [1, 2, 9]],
-    ['a repeated id', [1, 1, 2]],
-    ['an extra id', [1, 2, 3, 4]],
-  ])(
-    'rejects %s with PLAYLIST_REORDER_INVALID and writes nothing',
-    async (_, ids) => {
-      expect(await codeOf(playlistService.reorder('u1', 7, ids))).toBe(
-        'PLAYLIST_REORDER_INVALID'
-      )
-      expect(repo.reorder).not.toHaveBeenCalled()
-    }
-  )
+  it('maps an invalid permutation to PLAYLIST_REORDER_INVALID', async () => {
+    repo.reorder.mockResolvedValue('invalid')
+
+    expect(await codeOf(playlistService.reorder('u1', 7, [1]))).toBe(
+      'PLAYLIST_REORDER_INVALID'
+    )
+  })
 })
 
 describe('update', () => {

@@ -24,6 +24,10 @@ export const withNoContent =
       })
     } catch (error) {
       const { payload, headers } = createErrorResponse(error)
-      return jsonResponse(payload, headers, payload.status)
+      return jsonResponse(
+        payload,
+        { ...headers, 'Cache-Control': 'private, no-store' },
+        payload.status
+      )
     }
   }
