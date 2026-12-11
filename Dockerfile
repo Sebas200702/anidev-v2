@@ -1,4 +1,5 @@
-FROM oven/bun:1.4.5 AS base
+# Docker Hub mirror: Hub auth outages must not block builds (same digest).
+FROM mirror.gcr.io/oven/bun:1.4.5 AS base
 WORKDIR /app
 
 FROM base AS install
