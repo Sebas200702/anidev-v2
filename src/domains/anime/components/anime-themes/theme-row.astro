@@ -5,7 +5,8 @@
  * @module domains/anime/components/anime-themes/theme-row
  * @remarks
  * Playlist layout: track number, the song cover (iTunes/Spotify art through
- * `/media`, over a vinyl glyph that shows while it loads or if it fails),
+ * `/media`, over the music cover placeholder plate while it loads or if it
+ * fails; the small-tier plate when there is no cover),
  * the `OP n`/`ED n` badge with the song and the artist below, then the store
  * links (ghost buttons) and a play button that previews the theme's audio
  * (`script.ts`). Store links stay visible at every width.
@@ -13,8 +14,8 @@
 import {
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,
-  IconVinyl,
 } from '@tabler/icons-react'
+import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
 import { THEME_STORES } from './constants'
@@ -52,12 +53,8 @@ const stores = streams.flatMap(({ provider, url }) => {
     aria-hidden="true"
     class="border-border-strong bg-surface relative grid size-12 place-items-center overflow-hidden rounded-md border sm:size-14"
   >
-    <IconVinyl
-      className="text-on-surface-subtle size-6 opacity-60"
-      strokeWidth={1.25}
-    />
     {
-      coverUrl && (
+      coverUrl ? (
         <span class="absolute inset-0">
           <Picture
             imageUrl={coverUrl}
@@ -68,6 +65,8 @@ const stores = streams.flatMap(({ provider, url }) => {
             alt=""
           />
         </span>
+      ) : (
+        <MediaPlaceholder kind="music-cover" small />
       )
     }
   </span>

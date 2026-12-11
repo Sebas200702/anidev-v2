@@ -3,6 +3,7 @@
  * @remarks Builds deterministic cache keys from semantic media paths or normalized source URLs
  * combined with optimization options, so distinct transform requests never collide.
  */
+import { READABLE_LOGO } from '@media/constants'
 import type { OptimizeOptions } from '@media/utils/image/optimize-util'
 import type { SemanticMediaPath } from '@media/types/media-types'
 
@@ -33,7 +34,11 @@ export const buildKey = (
     return `optimized:url:${params}:w${options.width ?? 'auto'}:q${options.quality ?? 'auto'}:f${options.format ?? 'webp'}:s${options.source ?? ''}`
   }
 
-  return `optimized:${params.entityType}:${params.entityId}:${params.mediaType}:${params.mediaSize}:${params.mediaId ?? 1}:w${options.width ?? 'auto'}:q${options.quality ?? 'auto'}:f${options.format ?? 'webp'}:s${options.source ?? ''}`
+  const tag =
+    params.mediaType === READABLE_LOGO.mediaType
+      ? `:${READABLE_LOGO.cacheTag}`
+      : ''
+  return `optimized:${params.entityType}:${params.entityId}:${params.mediaType}:${params.mediaSize}:${params.mediaId ?? 1}:w${options.width ?? 'auto'}:q${options.quality ?? 'auto'}:f${options.format ?? 'webp'}:s${options.source ?? ''}${tag}`
 }
 
 /**

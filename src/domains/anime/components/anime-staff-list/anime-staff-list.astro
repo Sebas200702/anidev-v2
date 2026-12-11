@@ -49,7 +49,7 @@ const isFull = limit === undefined
     {
       shown.map(({ person, positions }) => (
         <li class="flex min-w-0 items-center gap-4">
-          <PersonAvatar name={formatPersonName(person.name)} imageUrl={person.imageUrl} />
+          <PersonAvatar imageUrl={person.imageUrl} />
           <div class="flex min-w-0 flex-col gap-1">
             <p class="font-heading text-on-surface truncate text-sm font-bold md:text-base">
               {formatPersonName(person.name)}

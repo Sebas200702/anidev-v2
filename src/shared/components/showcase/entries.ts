@@ -5,8 +5,10 @@
  */
 import { designSystemShowcaseEntries } from './entries-design-system'
 import { genreShowcaseEntries } from './entries-genre'
+import { headingShowcaseEntries } from './entries-heading'
 import { illustrationShowcaseEntries } from './entries-illustration'
 import { mediaShowcaseEntries } from './entries-media'
+import { placeholderShowcaseEntries } from './entries-placeholder'
 import { primitiveShowcaseEntries } from './entries-primitives'
 import { shareShowcaseEntries } from './entries-share'
 import { shellShowcaseEntries } from './entries-shell'
@@ -26,9 +28,11 @@ export const sharedShowcaseEntries: readonly ShowcaseEntry[] = [
   ...primitiveShowcaseEntries,
   ...designSystemShowcaseEntries,
   ...mediaShowcaseEntries,
+  ...placeholderShowcaseEntries,
   ...shareShowcaseEntries,
   ...statusShowcaseEntries,
   ...genreShowcaseEntries,
+  ...headingShowcaseEntries,
   ...illustrationShowcaseEntries,
   ...shellShowcaseEntries,
 ]

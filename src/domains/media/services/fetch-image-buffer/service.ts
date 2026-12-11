@@ -10,35 +10,41 @@ import { InfraError } from '@shared/errors/app-error'
 import { mediaServiceConfig } from '@media/config'
 import { normalizeImageUrl } from '@media/utils/image/normalize-image-url-util'
 import { fetchMediaAsset } from '@media/services/media-fetch'
+import { isMediaPlaceholderUrl } from '@utils/media-placeholder'
 
 /**
- * Local candidates for the placeholder asset, in lookup order.
+ * Public folders holding the placeholder assets, in lookup order.
  *
  * @remarks `public/` serves development; `dist/client/` is the standalone
  * build output served in production.
  */
-const PLACEHOLDER_CANDIDATES = [
-  'public/placeholder.webp',
-  'dist/client/placeholder.webp',
-]
+const PLACEHOLDER_ROOTS = ['public', 'dist/client']
+
+/** Public path of the generic placeholder (its configured URL may be absolute). */
+const GENERIC_PLACEHOLDER_PATH = '/placeholder.webp'
 
 /**
- * Reads the placeholder image from local disk instead of self-fetching it.
+ * Reads a placeholder image from local disk instead of self-fetching it.
  *
- * @remarks The placeholder URL is same-origin (`${APP_BASE_URL}/placeholder.webp`)
- * and network self-fetch would trip the SSRF guard on `http` dev origins.
+ * @remarks Placeholders are same-origin (`/placeholder.webp`,
+ * `/placeholders/*.svg`) and a network self-fetch would trip the SSRF guard
+ * on `http` dev origins.
+ * @param publicPath - Public path of the asset (default: the generic one)
  * @returns Placeholder bytes
  * @throws {InfraError} When no local copy exists
  */
-export const readPlaceholderBuffer = async (): Promise<Buffer> => {
-  for (const candidate of PLACEHOLDER_CANDIDATES) {
+export const readPlaceholderBuffer = async (
+  publicPath: string = GENERIC_PLACEHOLDER_PATH
+): Promise<Buffer> => {
+  const candidates = PLACEHOLDER_ROOTS.map((root) => join(root, publicPath))
+  for (const candidate of candidates) {
     const hit = await readFile(join(process.cwd(), candidate)).catch(() => null)
     if (hit) return hit
   }
   throw new InfraError(
     ErrorCodes.EXTERNAL_API_ERROR,
     'Placeholder asset missing from disk',
-    { candidates: PLACEHOLDER_CANDIDATES }
+    { candidates }
   )
 }
 
@@ -59,6 +65,9 @@ export const readPlaceholderBuffer = async (): Promise<Buffer> => {
  */
 export const fetchImageBuffer = async (imageUrl: string): Promise<Buffer> => {
   const normalizedImageUrl = normalizeImageUrl(imageUrl)
+  if (isMediaPlaceholderUrl(normalizedImageUrl)) {
+    return readPlaceholderBuffer(normalizedImageUrl)
+  }
   if (normalizedImageUrl === mediaServiceConfig.defaultPlaceholderUrl) {
     return readPlaceholderBuffer()
   }
