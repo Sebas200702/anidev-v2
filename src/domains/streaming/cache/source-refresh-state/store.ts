@@ -34,6 +34,22 @@ export const markPlaybackPending = async (episodeId: number): Promise<void> => {
 }
 
 /**
+ * Clears the pending flag so polling stops once the resolve settled.
+ * Fail-open: a Dragonfly error only means the flag expires on its own TTL.
+ *
+ * @param episodeId - Internal episode id.
+ */
+export const clearPlaybackPending = async (
+  episodeId: number
+): Promise<void> => {
+  try {
+    await redis.del(buildPlaybackPendingKey(episodeId))
+  } catch (error) {
+    logger.warn({ err: error }, 'Playback pending clear degraded (fail-open)')
+  }
+}
+
+/**
  * @param episodeId - Surrogate `episode.id`
  * @returns `true` while slower providers still resolve; `false` on any error
  */

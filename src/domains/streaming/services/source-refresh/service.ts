@@ -16,6 +16,7 @@
  */
 import {
   claimRefreshCooldown,
+  clearPlaybackPending,
   isPlaybackPending,
   markPlaybackPending,
 } from '../../cache/source-refresh-state'
@@ -34,15 +35,30 @@ export const resetSourceRefresher = (): void => {
 
 export { isPlaybackPending }
 
+/**
+ * Runs one forced refresh. The pending flag is set when it STARTS (so the
+ * polling endpoint sees it while the scraper works) and cleared when the
+ * scraper settles, unless it reports unfinished providers.
+ */
 const startRefresh = (target: SourceRefreshTarget): Promise<boolean> => {
   const { episodeId } = target
   lastAttemptAt.set(episodeId, Date.now())
+  const marked = markPlaybackPending(episodeId)
   const request = providerClient
     .requestEpisodeResolve({ ...target, forceRefresh: true })
-    .then(async ({ resolved, complete }) => {
-      if (!complete) await markPlaybackPending(episodeId)
-      return resolved
-    })
+    .then(
+      async ({ resolved, complete }) => {
+        await marked
+        if (complete) await clearPlaybackPending(episodeId)
+        else await markPlaybackPending(episodeId)
+        return resolved
+      },
+      async () => {
+        await marked
+        await clearPlaybackPending(episodeId)
+        return false
+      }
+    )
     .finally(() => inFlight.delete(episodeId))
   inFlight.set(episodeId, request)
   return request

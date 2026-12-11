@@ -57,7 +57,7 @@ stored sources the server SHALL wait for the provider service's primary
 source (`mode: 'first'`) for at most 6000 ms; past that it SHALL answer with
 the playback it has and `playbackPending: true`. `playbackPending` SHALL also
 be `true` while the provider service reports an incomplete resolve (Redis
-flag `src-pending:{episodeId}`, 20 s). When stored sources exist, the
+flag `src-pending:{episodeId}`, set when a refresh starts, TTL 30 s, cleared when the scraper settles complete). When stored sources exist, the
 background re-resolve on page load SHALL run at most once per 300 s per
 episode across instances (Redis `src-refresh-cd:{episodeId}`, `SET NX`);
 the lazy refresh (no sources) and `?refresh=1` SHALL NOT be gated.

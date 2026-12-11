@@ -5,17 +5,23 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { requestEpisodeResolve, markPlaybackPending, claimRefreshCooldown } =
-  vi.hoisted(() => ({
-    requestEpisodeResolve: vi.fn(),
-    markPlaybackPending: vi.fn(),
-    claimRefreshCooldown: vi.fn(),
-  }))
+const {
+  requestEpisodeResolve,
+  markPlaybackPending,
+  clearPlaybackPending,
+  claimRefreshCooldown,
+} = vi.hoisted(() => ({
+  requestEpisodeResolve: vi.fn(),
+  markPlaybackPending: vi.fn(),
+  clearPlaybackPending: vi.fn(),
+  claimRefreshCooldown: vi.fn(),
+}))
 vi.mock('../../services/provider-client', () => ({
   providerClient: { requestEpisodeResolve },
 }))
 vi.mock('../../cache/source-refresh-state', () => ({
   markPlaybackPending,
+  clearPlaybackPending,
   claimRefreshCooldown,
   isPlaybackPending: vi.fn(),
 }))
@@ -42,6 +48,7 @@ const deferred = () => {
 beforeEach(() => {
   requestEpisodeResolve.mockReset()
   markPlaybackPending.mockReset()
+  clearPlaybackPending.mockReset()
   claimRefreshCooldown.mockReset()
   claimRefreshCooldown.mockResolvedValue(done(true))
   resetSourceRefresher()
@@ -90,18 +97,50 @@ describe('sourceRefresher.refresh', () => {
 })
 
 describe('sourceRefresher pending flag', () => {
-  it('marks playback pending when the resolve is incomplete', async () => {
+  it('marks pending when the refresh starts, before the scraper answers', async () => {
+    const pending = deferred()
+    requestEpisodeResolve.mockReturnValue(pending.promise)
+
+    const refresh = sourceRefresher.refresh(target)
+    await Promise.resolve()
+    expect(markPlaybackPending).toHaveBeenCalledWith(42)
+    expect(clearPlaybackPending).not.toHaveBeenCalled()
+
+    pending.resolve(done(true))
+    await refresh
+  })
+
+  it('clears the flag once the resolve completes', async () => {
+    const pending = deferred()
+    requestEpisodeResolve.mockReturnValue(pending.promise)
+
+    const refresh = sourceRefresher.refresh(target)
+    pending.resolve(done(true))
+    await expect(refresh).resolves.toBe(true)
+
+    expect(clearPlaybackPending).toHaveBeenCalledWith(42)
+  })
+
+  it('keeps the flag (re-marks) when the resolve is incomplete', async () => {
     requestEpisodeResolve.mockResolvedValue(done(true, false))
 
     await expect(sourceRefresher.refresh(target)).resolves.toBe(true)
-    expect(markPlaybackPending).toHaveBeenCalledWith(42)
+    expect(markPlaybackPending).toHaveBeenCalledTimes(2)
+    expect(clearPlaybackPending).not.toHaveBeenCalled()
   })
 
-  it('does not mark pending when the resolve is complete', async () => {
-    requestEpisodeResolve.mockResolvedValue(done(true))
+  it('clears the flag when nothing resolved but the resolve completed', async () => {
+    requestEpisodeResolve.mockResolvedValue(done(false))
 
     await sourceRefresher.refresh(target)
-    expect(markPlaybackPending).not.toHaveBeenCalled()
+    expect(clearPlaybackPending).toHaveBeenCalledWith(42)
+  })
+
+  it('clears the flag and resolves false when the request rejects', async () => {
+    requestEpisodeResolve.mockRejectedValue(new Error('boom'))
+
+    await expect(sourceRefresher.refresh(target)).resolves.toBe(false)
+    expect(clearPlaybackPending).toHaveBeenCalledWith(42)
   })
 
   it('re-exports isPlaybackPending from the cache unit', () => {
