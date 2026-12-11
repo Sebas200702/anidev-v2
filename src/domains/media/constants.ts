@@ -77,3 +77,34 @@ export const MEDIA_SIZES: ReadonlySet<MediaSize> = new Set([
   MediaSize.SMALL,
   MediaSize.LARGE,
 ])
+
+/**
+ * Artwork language preference (ISO 639-2), most preferred first.
+ *
+ * @remarks Ranks rows sharing the same `priority`: `eng` first, then `jpn`;
+ * any other or unknown language sorts last.
+ */
+export const MEDIA_LANGUAGE_PREFERENCE = ['eng', 'jpn'] as const
+
+/**
+ * Readable title logos on dark surfaces.
+ *
+ * @remarks
+ * Most anime store several clear logos (fanart.tv / TVDB variants), some
+ * drawn for light backgrounds. `/media` measures the lightness of the first
+ * few and serves a light one when the preferred one is too dark.
+ */
+export const READABLE_LOGO = {
+  /** Media type the pick applies to. */
+  mediaType: 'clearlogo',
+  /** Variants fetched and measured at most. */
+  maxCandidates: 4,
+  /** Lightness (0–1) under which the preferred logo counts as dark. */
+  minLightness: 0.35,
+  /** Lightness gain a variant needs to replace the preferred one. */
+  minGain: 0.15,
+  /** Width the logo is shrunk to before measuring. */
+  sampleWidth: 64,
+  /** Cache key tag, so logos cached before the pick are recomputed. */
+  cacheTag: 'readable1',
+} as const

@@ -7,6 +7,7 @@ import { animeMedia } from '@db/schemas/anime-media'
 import { dbError } from '@shared/errors/db-errors'
 import type { MediaAsset } from '@media/types/media-types'
 import { and, asc, eq, inArray } from 'drizzle-orm'
+import { languageRank } from './language-rank'
 import type { GetAnimeMediaByTypeParams } from './types'
 
 /**
@@ -44,7 +45,11 @@ export const animeMediaRepository = {
         .where(eq(animeMedia.animeId, animeId))
         // `priority` manda: el asset preferido (p. ej. el banner de AniList,
         // priority 10) queda primero frente a otras variantes (TVDB, 30).
-        .orderBy(asc(animeMedia.priority), asc(animeMedia.id))
+        .orderBy(
+          asc(animeMedia.priority),
+          asc(languageRank()),
+          asc(animeMedia.id)
+        )
     } catch (error) {
       throw dbError('[GET_MEDIA_BY_ANIME_ID]', { animeId }, error)
     }
@@ -72,6 +77,7 @@ export const animeMediaRepository = {
         .where(inArray(animeMedia.animeId, animeIds))
         .orderBy(
           asc(animeMedia.priority),
+          asc(languageRank()),
           asc(animeMedia.id)
         )) as (MediaAsset & {
         animeId: number
@@ -84,7 +90,7 @@ export const animeMediaRepository = {
   /**
    * Loads media assets for an anime filtered by media type.
    *
-   * @remarks Results are ordered by `priority` ascending and then by `id`, so
+   * @remarks Results are ordered by `priority` ascending, then language preference (`eng`, `jpn`, others), then `id`, so
    * the preferred variant (AniList banners = 10 before TVDB = 30) is selected
    * first and {@link mapIndexedMediaAsset} stays deterministic by 1-based index.
    * @param params - Anime ID and media type filter
@@ -107,7 +113,11 @@ export const animeMediaRepository = {
       return await db
         .select()
         .from(animeMedia)
-        .orderBy(asc(animeMedia.priority), asc(animeMedia.id))
+        .orderBy(
+          asc(animeMedia.priority),
+          asc(languageRank()),
+          asc(animeMedia.id)
+        )
         .where(
           and(
             eq(animeMedia.animeId, animeId),

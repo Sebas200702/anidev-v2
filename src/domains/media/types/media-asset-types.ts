@@ -94,4 +94,6 @@ export interface MediaAsset {
   src: string
   /** Size label stored in the database, normalized during filtering. */
   size: string | null
+  /** ISO 639-2 language of the artwork (e.g. `eng`), `null` when unknown. */
+  language?: string | null
 }
