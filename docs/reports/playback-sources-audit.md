@@ -47,23 +47,23 @@ toco ninguna base de datos ni se corrio el servidor HTTP del scraper.
 Latencia = tiempo de `resolveEpisode` (mediana de los 7 lookups). "Reproduce" =
 fuentes que pasan el sondeo con la politica AniDev / total. `row` = solo headers de la fila.
 
-| Provider (id scraper) | Devuelve | Eps con resultado | Mediana resolve | Reproduce (anidev / row / bare) | Estado |
-|---|---|---|---|---|---|
-| miruro `sun` (icarus-*) | hls, sub+dub (ja/en) | 7/7 | 1.8 s (los 4 sub-providers juntos) | 14/14 / 14/14 / 0 | OK (necesita Referer; bare 403) |
-| miruro `bee` (Vidstream-1) | hls, sub+dub | 7/7 | idem | 14/14 / 14/14 / 0 | OK (megaplay; bare 403) |
-| miruro `hop` (Vid/Cat) | hls, sub+dub | 7/7 | idem | 12/12 / 0/12 / 0 | OK solo por AniDev: directo 403 en segmento sin `Origin` |
-| miruro `knob` (Vidplay) | hls, sub+dub | 5/7 | idem | 1/7 / 0/7 / 0 | CAIDO en la practica (ver 3.3) |
-| `jkanime` (Desu, hardsub ES) | hls, solo sub | 5/7 (faltan JJK3, DBZ1) | 0.86 s | 5/5 / 5/5 / 5/5 | OK |
-| `tatakai` (Toko) | 2 filas/episodio: mp4 `nebula-animegg` o hls `nebula-megaplay` | 7/7 | **79.5 s** (70.8-85.3) | 6/14 / 6/14 / 0 | animegg mp4 0/8; megaplay hls 6/6 |
-| `opensubtitles` (subs) | solo VTT/SRT | 6/7 (0 en Naruto ep1) | 0.14-1.95 s | n/a (no se sondeo) | OK |
-| `animeav1` | mp4 SUB ES + LAT | 7/7 (15/15 con 2a tanda) | 1.5 s | 26/26 / 26/26 / 19 | OK |
-| `tioanime` | mp4 SUB ES | 3/7 (5/15) | 0.9 s | 4/5 / 4/5 / 0 | OK pero poca cobertura, 1 timeout |
-| `latanime` | mp4/hls LAT | 3/7 (10/15) | 0.8 s | 10/10 / 10/10 / 10 | OK |
-| `latanime-es` | mp4/hls CAST | 2/7 (7/15) | 0.7 s | 7/7 / 7/7 / 7 | OK |
-| `henaojara` | mp4 SUB ES (nunca LAT) | 3/7 (9/15) | 1.7 s | 9/9 / 9/9 / 9 | OK |
-| `henaojara-es` | (CAST) | **0/7 (0/15)** | 0.5 s | n/a | Sin resultados en ninguna prueba |
-| `animegratis` | mp4 SUB ES + LAT | 7/7 (15/15) | 1.5 s (max 7.3 s) | 28/28 / 28/28 / 18 | OK |
-| `animegratis-es` | mp4/hls CAST | 3/7 (7/15) | 0.65 s | 7/7 / 7/7 / 6 | OK |
+| Provider (id scraper)        | Devuelve                                                       | Eps con resultado        | Mediana resolve                    | Reproduce (anidev / row / bare) | Estado                                                   |
+| ---------------------------- | -------------------------------------------------------------- | ------------------------ | ---------------------------------- | ------------------------------- | -------------------------------------------------------- |
+| miruro `sun` (icarus-*)      | hls, sub+dub (ja/en)                                           | 7/7                      | 1.8 s (los 4 sub-providers juntos) | 14/14 / 14/14 / 0               | OK (necesita Referer; bare 403)                          |
+| miruro `bee` (Vidstream-1)   | hls, sub+dub                                                   | 7/7                      | idem                               | 14/14 / 14/14 / 0               | OK (megaplay; bare 403)                                  |
+| miruro `hop` (Vid/Cat)       | hls, sub+dub                                                   | 7/7                      | idem                               | 12/12 / 0/12 / 0                | OK solo por AniDev: directo 403 en segmento sin `Origin` |
+| miruro `knob` (Vidplay)      | hls, sub+dub                                                   | 5/7                      | idem                               | 1/7 / 0/7 / 0                   | CAIDO en la practica (ver 3.3)                           |
+| `jkanime` (Desu, hardsub ES) | hls, solo sub                                                  | 5/7 (faltan JJK3, DBZ1)  | 0.86 s                             | 5/5 / 5/5 / 5/5                 | OK                                                       |
+| `tatakai` (Toko)             | 2 filas/episodio: mp4 `nebula-animegg` o hls `nebula-megaplay` | 7/7                      | **79.5 s** (70.8-85.3)             | 6/14 / 6/14 / 0                 | animegg mp4 0/8; megaplay hls 6/6                        |
+| `opensubtitles` (subs)       | solo VTT/SRT                                                   | 6/7 (0 en Naruto ep1)    | 0.14-1.95 s                        | n/a (no se sondeo)              | OK                                                       |
+| `animeav1`                   | mp4 SUB ES + LAT                                               | 7/7 (15/15 con 2a tanda) | 1.5 s                              | 26/26 / 26/26 / 19              | OK                                                       |
+| `tioanime`                   | mp4 SUB ES                                                     | 3/7 (5/15)               | 0.9 s                              | 4/5 / 4/5 / 0                   | OK pero poca cobertura, 1 timeout                        |
+| `latanime`                   | mp4/hls LAT                                                    | 3/7 (10/15)              | 0.8 s                              | 10/10 / 10/10 / 10              | OK                                                       |
+| `latanime-es`                | mp4/hls CAST                                                   | 2/7 (7/15)               | 0.7 s                              | 7/7 / 7/7 / 7                   | OK                                                       |
+| `henaojara`                  | mp4 SUB ES (nunca LAT)                                         | 3/7 (9/15)               | 1.7 s                              | 9/9 / 9/9 / 9                   | OK                                                       |
+| `henaojara-es`               | (CAST)                                                         | **0/7 (0/15)**           | 0.5 s                              | n/a                             | Sin resultados en ninguna prueba                         |
+| `animegratis`                | mp4 SUB ES + LAT                                               | 7/7 (15/15)              | 1.5 s (max 7.3 s)                  | 28/28 / 28/28 / 18              | OK                                                       |
+| `animegratis-es`             | mp4/hls CAST                                                   | 3/7 (7/15)               | 0.65 s                             | 7/7 / 7/7 / 6                   | OK                                                       |
 
 Hallazgos globales:
 
@@ -87,19 +87,19 @@ Todas las fuentes espanolas son `mp4` o `hls`; **ninguna trae pistas de subtitul
 
 ### 2.1 Reproduce / total por provider x idioma (15 lookups, 92 fuentes)
 
-| Provider | Idioma | Total | AniDev | row (directo) | bare (sin headers) | Host(s) |
-|---|---|---|---|---|---|---|
-| animeav1 | sub (SUB ES) | 13 | 13 | 13 | 9 | `aN.mp4upload.com:183`, `vidcache.net:8161` |
-| animeav1 | lat (LAT) | 13 | 13 | 13 | 10 | idem |
-| animegratis | sub | 14 | 14 | 14 | 7 | idem |
-| animegratis | lat | 14 | 14 | 14 | 11 | idem |
-| animegratis-es | cast (CAST) | 7 | 7 | 7 | 6 | idem + `strmN.uqload.vc` (hls) |
-| latanime | lat | 10 | 10 | 10 | 10 | `aN.mp4upload.com`, `strmN.uqload.vc` (hls) |
-| latanime-es | cast | 7 | 7 | 7 | 7 | idem |
-| henaojara | sub | 9 | 9 | 9 | 9 | `aN.mp4upload.com` |
-| henaojara-es | cast | 0 | - | - | - | sin resultados |
-| tioanime | sub | 5 | 4 | 4 | 0 | `vidcache.net:8161` |
-| **Total** | | **92** | **91** | **91** | **69** | mp4upload 59, vidcache 23, uqload.vc 10 |
+| Provider       | Idioma       | Total  | AniDev | row (directo) | bare (sin headers) | Host(s)                                     |
+| -------------- | ------------ | ------ | ------ | ------------- | ------------------ | ------------------------------------------- |
+| animeav1       | sub (SUB ES) | 13     | 13     | 13            | 9                  | `aN.mp4upload.com:183`, `vidcache.net:8161` |
+| animeav1       | lat (LAT)    | 13     | 13     | 13            | 10                 | idem                                        |
+| animegratis    | sub          | 14     | 14     | 14            | 7                  | idem                                        |
+| animegratis    | lat          | 14     | 14     | 14            | 11                 | idem                                        |
+| animegratis-es | cast (CAST)  | 7      | 7      | 7             | 6                  | idem + `strmN.uqload.vc` (hls)              |
+| latanime       | lat          | 10     | 10     | 10            | 10                 | `aN.mp4upload.com`, `strmN.uqload.vc` (hls) |
+| latanime-es    | cast         | 7      | 7      | 7             | 7                  | idem                                        |
+| henaojara      | sub          | 9      | 9      | 9             | 9                  | `aN.mp4upload.com`                          |
+| henaojara-es   | cast         | 0      | -      | -             | -                  | sin resultados                              |
+| tioanime       | sub          | 5      | 4      | 4             | 0                  | `vidcache.net:8161`                         |
+| **Total**      |              | **92** | **91** | **91**        | **69**             | mp4upload 59, vidcache 23, uqload.vc 10     |
 
 Cobertura de idioma (fuentes encontradas): SUB ES 41 (+5 jkanime), LAT 37, CAST 14.
 Por lookup (15): animeav1 y animegratis dan resultado siempre; latanime 10/15, latanime-es 7/15,
@@ -145,6 +145,7 @@ latanime NO lo encontro; JJK ep3 -> los 7 providers activos dieron resultado.
 ## 3. Recomendaciones (cada una con su evidencia)
 
 ### 3.1 Miruro
+
 1. **Pedir sub y dub en paralelo** (`Promise.all` sobre `audios` en
    `miruro-provider.ts:resolveEpisode`, hoy `for ... await`): evidencia 0.61-0.91 s por
    fetch, total 1.5-1.8 s en serie -> ~0.9 s.
@@ -163,6 +164,7 @@ latanime NO lo encontro; JJK ep3 -> los 7 providers activos dieron resultado.
    Con 14/14, 12/12 y 14/14 respectivamente, el orden esta bien; solo `knob` debe bajar.
 
 ### 3.2 Tatakai / Toko
+
 5. **Descartar `nebula-animegg-*` (mp4)**: 8/8 timeouts a 20 s (con Referer/Origin de la fila
    `https://www.animegg.org/` el socket no responde; sin Referer responde 302 tras 23 s).
    Sigue roto, como en el reporte previo.
@@ -182,12 +184,13 @@ latanime NO lo encontro; JJK ep3 -> los 7 providers activos dieron resultado.
    mapear `audioLanguage` real de Toko (`es-419`, `fr`, `hi`, `ja`, `en`, `kn`, `ta`, `te`).
 
 ### 3.3 Espanoles
+
 10. **No hay hosts nuevos que agregar** al mapa de `constants.ts`: los 3 observados
     (`vidcache.net`, `aN.mp4upload.com`, `strmN.uqload.vc`) ya estan, y funcionan:
     - `vidcache.net` / `.vidcache.net`: `Referer: https://www.yourupload.com/` (sin Referer = 500).
     - `.mp4upload.com`: `Referer: https://www.mp4upload.com/` (opcional hoy).
     - `.uqload.vc`: `Referer: https://uqload.com/` (opcional hoy; la fila usa `uqload.io` a veces).
-    No se probo Origin; no hizo falta.
+      No se probo Origin; no hizo falta.
 11. **Prioridades**: no cambiar el orden relativo (todos >=99 % de reproduccion). Para el
     modelo por idioma conviene: LAT -> animeav1 (20) < latanime (24) < animegratis (28);
     CAST -> latanime-es (25) < animegratis-es (29); SUB ES -> animeav1 (20) < tioanime (22)
@@ -251,6 +254,7 @@ Ambiguedades que el util canonico debe resolver con la etiqueta: `po` (pl / pt-B
 `ge`, `in`, `ma`, `pi`, `tu`/`du` (no observados aqui pero estaban en el spec).
 
 ### 3.5 Comparacion con el reporte previo
+
 - `knob` origen 521: **confirmado** (`st2.roburnt10.store` -> 521 directo, 500 via keeply).
 - `nebula-animegg` mp4: **sigue roto** (timeouts de 20+ s).
 - `hop`: directo falla en el segmento (403 sin Origin); por AniDev OK (12/12).

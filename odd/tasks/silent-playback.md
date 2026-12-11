@@ -22,16 +22,16 @@ Branches: app `feat/silent-playback` (stacked on `feat/playback-resilience` / PR
 
 ## Tasks
 
-| ID | Specs | Repo | Route | Status | Commit |
-|---|---|---|---|---|---|
-| T0 | S1 | both (read-only) + app report | delegated (long live run) | done | 31d2aab |
-| T5 | S3, S4 (post-audit) | both | delegated writer | done | scraper db7261d, ffc36e5; app 0a99d6a |
-| T7 | S8 (rewritten, L10), S9 | app | delegated writer | done | 67ff981 |
-| T6 | S1–S10 live check | app + scraper running | delegated verifier (browser) | done; fixes scraper 94137a4, app f05a890 | |
-| T1 | S2, S3, S4, S5-mirror | scraper | delegated writer (parallel unit) | S2-S4 done, mirror running | scraper 4913a35 |
-| T2 | S5, S6, S7 | app | delegated writer (parallel unit) | done, verifier running | 969c19e |
-| T3 | S10 (minus wiring → T4) | app | delegated writer (parallel unit) | done, verifier running | 6fd8a5c |
-| T4 | S8, S9, S6-client, S10-wiring | app | delegated writer (after T2) | done (sub-first fix d1418fa) | 6727090, d1418fa |
+| ID  | Specs                         | Repo                          | Route                            | Status                                   | Commit                                |
+| --- | ----------------------------- | ----------------------------- | -------------------------------- | ---------------------------------------- | ------------------------------------- |
+| T0  | S1                            | both (read-only) + app report | delegated (long live run)        | done                                     | 31d2aab                               |
+| T5  | S3, S4 (post-audit)           | both                          | delegated writer                 | done                                     | scraper db7261d, ffc36e5; app 0a99d6a |
+| T7  | S8 (rewritten, L10), S9       | app                           | delegated writer                 | done                                     | 67ff981                               |
+| T6  | S1–S10 live check             | app + scraper running         | delegated verifier (browser)     | done; fixes scraper 94137a4, app f05a890 |                                       |
+| T1  | S2, S3, S4, S5-mirror         | scraper                       | delegated writer (parallel unit) | S2-S4 done, mirror running               | scraper 4913a35                       |
+| T2  | S5, S6, S7                    | app                           | delegated writer (parallel unit) | done, verifier running                   | 969c19e                               |
+| T3  | S10 (minus wiring → T4)       | app                           | delegated writer (parallel unit) | done, verifier running                   | 6fd8a5c                               |
+| T4  | S8, S9, S6-client, S10-wiring | app                           | delegated writer (after T2)      | done (sub-first fix d1418fa)             | 6727090, d1418fa                      |
 
 Route evidence: T1/T2/T3 are independent units with disjoint edit surfaces, each several files / 100+ lines → Writer trigger (a). T4 depends on T2's `audioLanguage`/`hardsubLanguage`. Column contract fixed here so T1 and T2 run in parallel: `episode_source.audio_language text NULL`, `episode_source.hardsub_language text NULL`, values canonical BCP-47.
 Risk: T2 item 1 (cleanup migration rewrites stored data — local only); T3 item 2 (public unauthenticated route + HMAC reuse); T1/T2 item 3 (schema contract shared app↔scraper).
