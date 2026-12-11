@@ -120,7 +120,7 @@ export const makeBlock = (
   extra: QuickSearchPreview | 'loading' | undefined
 ): Node[] => {
   if (extra === 'loading') return [makeSkeleton()]
-  if (!extra || extra.type !== type) return []
+  if (extra?.type !== type) return []
   return (blocksByType[type] as Block<typeof type>)(extra as never).filter(
     (node): node is Node => node instanceof Node
   )

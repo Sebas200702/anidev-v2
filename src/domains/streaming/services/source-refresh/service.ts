@@ -17,7 +17,6 @@
 import {
   claimRefreshCooldown,
   clearPlaybackPending,
-  isPlaybackPending,
   markPlaybackPending,
 } from '../../cache/source-refresh-state'
 import { providerClient } from '../provider-client'
@@ -33,7 +32,7 @@ export const resetSourceRefresher = (): void => {
   lastAttemptAt.clear()
 }
 
-export { isPlaybackPending }
+export { isPlaybackPending } from '../../cache/source-refresh-state'
 
 /**
  * Runs one forced refresh. The pending flag is set when it STARTS (so the

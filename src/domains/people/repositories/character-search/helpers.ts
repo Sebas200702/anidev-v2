@@ -40,33 +40,35 @@ export const isShortQuery = (query: string) =>
   splitNameTokens(query).every((word) => word.length < 3)
 
 const escapeRegex = (value: string) =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  value.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 
 /** Every query word starts a word of the name (regex, case-insensitive). */
 export const characterWordStartSql = (query: string): SQL => {
-  const words = splitNameTokens(query).map(
-    (word) =>
-      sql`${character.name} ~* ${`(^|[[:space:],.])${escapeRegex(word)}`}`
-  )
+  const words = splitNameTokens(query).map((word) => {
+    const pattern = `(^|[[:space:],.])${escapeRegex(word)}`
+    return sql`${character.name} ~* ${pattern}`
+  })
   return words.length ? sql.join(words, sql` AND `) : sql`FALSE`
 }
 
 const nameWordsSql = sql`array_remove(regexp_split_to_array(lower(${character.name}), '[[:space:],.]+'), '')`
 
-const tokenArraySql = (tokens: string[]) =>
-  sql`ARRAY[${sql.join(
+const tokenArraySql = (tokens: string[]) => {
+  const items = sql.join(
     tokens.map((token) => sql`${token}`),
     sql`, `
-  )}]::text[]`
+  )
+  return sql`ARRAY[${items}]::text[]`
+}
 
 /** Every query word starts some word of the name. */
 const everyWordPrefixSql = (tokens: string[]) =>
   sql.join(
-    tokens.map(
-      (token) =>
-        sql`EXISTS (SELECT 1 FROM unnest(${nameWordsSql}) AS w(word)
-          WHERE w.word LIKE ${`${escapeLike(token)}%`})`
-    ),
+    tokens.map((token) => {
+      const prefix = `${escapeLike(token)}%`
+      return sql`EXISTS (SELECT 1 FROM unnest(${nameWordsSql}) AS w(word)
+          WHERE w.word LIKE ${prefix})`
+    }),
     sql` AND `
   )
 

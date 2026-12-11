@@ -110,13 +110,19 @@ export const characterCountSql = (
   query: string,
   filters: Filters = {}
 ): SQL => {
-  const titleCast = isShortQuery(query)
-    ? sql``
-    : sql`UNION SELECT ${character.malId} FROM ${character}
-        JOIN (${castIdsSql(titleContains(query))}) cast_ids
+  const castIds = isShortQuery(query)
+    ? undefined
+    : castIdsSql(titleContains(query))
+  const titleCast = castIds
+    ? sql`UNION SELECT ${character.malId} FROM ${character}
+        JOIN (${castIds}) cast_ids
           ON cast_ids.id = ${character.malId}
         WHERE ${listableSql}`
+    : sql``
+  const hitsId = sql`hits.id`
+  const nameHits = nameHitsSql(query, sql``)
+  const hitFilters = characterFiltersSql(hitsId, filters)
   return sql`SELECT count(*)::int AS total FROM (
-    ${nameHitsSql(query, sql``)} ${titleCast}
-  ) hits WHERE ${characterFiltersSql(sql`hits.id`, filters)}`
+    ${nameHits} ${titleCast}
+  ) hits WHERE ${hitFilters}`
 }

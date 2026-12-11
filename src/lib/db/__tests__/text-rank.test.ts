@@ -43,7 +43,7 @@ describe('splitSearchWords', () => {
   })
 
   it('caps the number of words', () => {
-    expect(splitSearchWords('a b c d e f g h i j k l').length).toBe(8)
+    expect(splitSearchWords('a b c d e f g h i j k l')).toHaveLength(8)
   })
 })
 

@@ -22,7 +22,9 @@ import { inArray, sql, type SQL } from 'drizzle-orm'
  * appearance over the non-adult anime of each character, plus its most
  * favorited Japanese and English voice actor.
  */
-export const characterEnrichmentSql = (ids: number[]): SQL => sql`
+export const characterEnrichmentSql = (ids: number[]): SQL => {
+  const characterIds = inArray(sql`c.mal_id`, ids)
+  return sql`
   WITH ac AS (
     SELECT ac.character_id, ac.role, a.mal_id, a.title, a.members
     FROM anime_character ac JOIN anime a ON a.mal_id = ac.anime_id
@@ -52,13 +54,16 @@ export const characterEnrichmentSql = (ids: number[]): SQL => sql`
   FROM character c
   LEFT JOIN roles r ON r.character_id = c.mal_id
   LEFT JOIN top t ON t.character_id = c.mal_id
-  WHERE ${inArray(sql`c.mal_id`, ids)}`
+  WHERE ${characterIds}`
+}
 
 /**
  * Birthday (`date_of_birth` as `YYYY-MM-DD`, else the raw `birthday` text),
  * distinct voiced characters and distinct anime staff credits of each person.
  */
-export const staffEnrichmentSql = (ids: number[]): SQL => sql`
+export const staffEnrichmentSql = (ids: number[]): SQL => {
+  const staffIds = inArray(sql`s.mal_id`, ids)
+  return sql`
   SELECT s.mal_id AS "malId",
     COALESCE(to_char(s.date_of_birth AT TIME ZONE 'UTC', 'YYYY-MM-DD'),
       s.birthday) AS birthday,
@@ -67,7 +72,8 @@ export const staffEnrichmentSql = (ids: number[]): SQL => sql`
     (SELECT count(DISTINCT ast.anime_id)::int FROM anime_staff ast
       WHERE ast.staff_id = s.mal_id) AS credits
   FROM staff s
-  WHERE ${inArray(sql`s.mal_id`, ids)}`
+  WHERE ${staffIds}`
+}
 
 /**
  * The song of each artist attached to its most popular (highest `members`)

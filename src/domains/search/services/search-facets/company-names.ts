@@ -21,14 +21,20 @@ export const resolveCompanyNames = async (
     ['producer', state.producer, 'studio', 'Studio'],
     ['magazine', state.magazine, 'magazine', 'Magazine'],
   ] as const
-  for (const [key, ids, kind, noun] of requested) {
-    if (!ids?.length) continue
-    let names = new Map<number, string>()
-    try {
-      names = await searchFacetsRepository.listProducerNames(ids, kind)
-    } catch (error) {
-      logger.warn({ error, ids }, '[SEARCH_FACETS] company names unavailable')
-    }
-    filters[key] = ids.map((id) => names.get(id) ?? `${noun} #${id}`)
+  // The two lookups are independent reads, so they run together.
+  const labelled = await Promise.all(
+    requested.map(async ([key, ids, kind, noun]) => {
+      if (!ids?.length) return undefined
+      let names = new Map<number, string>()
+      try {
+        names = await searchFacetsRepository.listProducerNames(ids, kind)
+      } catch (error) {
+        logger.warn({ error, ids }, '[SEARCH_FACETS] company names unavailable')
+      }
+      return [key, ids.map((id) => names.get(id) ?? `${noun} #${id}`)] as const
+    })
+  )
+  for (const entry of labelled) {
+    if (entry) filters[entry[0]] = entry[1]
   }
 }

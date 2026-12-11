@@ -4,6 +4,9 @@
  * @module shared/components/loading-bar/control
  */
 
+/** Reading `offsetWidth` forces a reflow, so the fill transition restarts. */
+const forceReflow = (element: HTMLElement): number => element.offsetWidth
+
 /**
  * Restarts the fill from zero, unless the bar is already running.
  *
@@ -14,7 +17,7 @@
 export const startLoadingBar = (bar: HTMLElement): void => {
   if (bar.dataset.active === 'true') return
   bar.dataset.active = 'false'
-  void bar.offsetWidth // reflow, so the fill transition starts over
+  forceReflow(bar)
   bar.dataset.active = 'true'
 }
 

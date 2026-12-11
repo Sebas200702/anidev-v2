@@ -32,7 +32,7 @@ export const buildNumberSegment = (
     options: [
       { ...ANY_OPTION, isChecked: current == null },
       ...values
-        .sort((a, b) => a - b)
+        .toSorted((a, b) => a - b)
         .map((value) => ({
           value: String(value),
           label: `${value}+`,

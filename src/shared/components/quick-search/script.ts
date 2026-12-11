@@ -127,7 +127,7 @@ const onClick = (event: MouseEvent) => {
 
 const onInput = (event: Event) => {
   const parts = getParts()
-  if (!parts || event.target !== parts.input) return
+  if (parts?.input !== event.target) return
   rememberSearch(parts)
   // Every keystroke cancels the pending search; it fires once typing pauses.
   window.clearTimeout(state.timer)

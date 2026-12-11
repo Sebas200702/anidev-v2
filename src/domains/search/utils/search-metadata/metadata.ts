@@ -45,11 +45,9 @@ export const buildSearchMetadata = (
     ...(state.scoreMin !== undefined ? [`score ${state.scoreMin}+`] : []),
   ]
 
-  const heading = state.q
-    ? `${catalog} results for “${state.q}”`
-    : facets.length
-      ? `${catalog}: ${facets.join(', ')}`
-      : `Browse ${catalog.toLowerCase()}`
+  let heading = `Browse ${catalog.toLowerCase()}`
+  if (state.q) heading = `${catalog} results for “${state.q}”`
+  else if (facets.length) heading = `${catalog}: ${facets.join(', ')}`
   const pageSuffix = state.page > 1 ? ` - Page ${state.page}` : ''
   const scope = facets.length && state.q ? ` (${facets.join(', ')})` : ''
 

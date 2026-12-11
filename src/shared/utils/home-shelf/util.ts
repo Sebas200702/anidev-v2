@@ -40,8 +40,9 @@ export const describeShelfTheme = (
   const { genre, format } = theme
   const noun = format ? HOME_SHELF_FORMAT_NOUN[format] : HOME_SHELF_NOUN[kind]
   const key = genre ?? format
+  const genrePrefix = genre ? `${genre} ` : ''
   return {
-    title: `Popular ${genre ? `${genre} ` : ''}${noun}`,
+    title: `Popular ${genrePrefix}${noun}`,
     detail: formatEra(theme),
     kanji: (key && HOME_SHELF_KANJI[key]) || HOME_SHELF_FALLBACK_KANJI,
   }

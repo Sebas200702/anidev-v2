@@ -23,8 +23,8 @@ export const isBackdropClick = (dialog: Element, target: EventTarget | null) =>
 
 /** The action a click on `target` asks for, if any. */
 export const getModalAction = (target: Element): ModalAction => {
-  const opener = target.closest('[data-modal-open]')
-  const id = opener?.getAttribute('data-modal-open')
+  const opener = target.closest<HTMLElement>('[data-modal-open]')
+  const id = opener?.dataset.modalOpen
   if (id) return { type: 'open', id }
   const dialog = target.closest(MODAL_SELECTOR)
   if (!dialog) return null

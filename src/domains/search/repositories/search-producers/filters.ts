@@ -53,8 +53,9 @@ export const studioWhereSql = (query: StudioSearchQuery): SQL => {
   const { decade } = query
   const conditions = minTitlesSql(query)
   if (decade != null) {
+    const decadeEnd = decade + SEARCH_PRODUCER_DECADE_SPAN - 1
     conditions.push(
-      sql`${establishedYearSql()} BETWEEN ${decade} AND ${decade + SEARCH_PRODUCER_DECADE_SPAN - 1}`
+      sql`${establishedYearSql()} BETWEEN ${decade} AND ${decadeEnd}`
     )
   }
   return whereOf(conditions)
