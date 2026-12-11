@@ -113,6 +113,8 @@ describe('episodeSourceRepository.getEpisodeSourcesByEpisodeId', () => {
         quality: '1080p',
         audio: 'sub',
         priority: 10,
+        audioLanguage: 'ja',
+        hardsubLanguage: 'es',
       },
       {
         id: 12,
@@ -122,6 +124,8 @@ describe('episodeSourceRepository.getEpisodeSourcesByEpisodeId', () => {
         quality: null,
         audio: 'dub',
         priority: 20,
+        audioLanguage: null,
+        hardsubLanguage: null,
       },
     ]
     const { chain, calls } = chainRecording(rows)
@@ -132,6 +136,15 @@ describe('episodeSourceRepository.getEpisodeSourcesByEpisodeId', () => {
     expect(result).toEqual(rows)
     expect(calls.where).toBeDefined()
     expect(calls.orderBy).toBeDefined()
+  })
+
+  it('projects the audio and hardsub language columns', async () => {
+    select.mockReturnValue(chainResolving([]))
+    await episodeSourceRepository.getEpisodeSourcesByEpisodeId(10)
+    const projection = select.mock.calls[0]?.[0] as Record<string, unknown>
+    expect(Object.keys(projection)).toEqual(
+      expect.arrayContaining(['audioLanguage', 'hardsubLanguage'])
+    )
   })
 
   it('wraps database failures in InfraError', async () => {

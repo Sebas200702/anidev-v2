@@ -53,6 +53,10 @@ export interface EpisodePlaybackSourceRow {
   audio: string
   /** Preference order within an audio group (lower first). */
   priority: number
+  /** Canonical BCP-47 audio language written by the scraper; `null` on legacy rows. */
+  audioLanguage: string | null
+  /** Canonical BCP-47 hardsub language; `null` when none or legacy row. */
+  hardsubLanguage: string | null
   /** Server-side opaque SEALED token or direct URL used only for playability filtering. */
   src?: string
 }

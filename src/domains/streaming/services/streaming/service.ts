@@ -253,7 +253,8 @@ const collectPlayableSources = (
     const languageMeta = resolveSourceLanguageMetadata(
       row.provider,
       row.audio,
-      hasExternalSubtitles
+      hasExternalSubtitles,
+      row
     )
     const source: EpisodePlaybackSource = {
       id: row.id,
@@ -287,7 +288,9 @@ const mintEpisodeSubtitles = (
   const subtitles: EpisodePlaybackSubtitle[] = []
 
   for (const row of subtitleRows) {
-    const { code, label } = normalizeSubtitleLanguage(row.language)
+    const normalized = normalizeSubtitleLanguage(row.language)
+    if (!normalized) continue
+    const { code, label } = normalized
     if (seen.has(code)) continue
     seen.add(code)
     subtitles.push({

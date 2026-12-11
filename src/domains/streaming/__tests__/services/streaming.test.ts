@@ -549,6 +549,47 @@ describe('streamingService.getEpisodePlayback', () => {
     ])
   })
 
+  it('uses row audio/hardsub languages and drops unknown subtitle codes', async () => {
+    getEpisodeSourcesByEpisodeId.mockResolvedValue([
+      {
+        id: 401,
+        provider: 'sun',
+        serverName: 'VidSrc',
+        format: 'hls',
+        quality: '1080p',
+        audio: 'dub',
+        priority: 1,
+        audioLanguage: 'es-419',
+        hardsubLanguage: null,
+      },
+      {
+        id: 402,
+        provider: 'sun',
+        serverName: 'VidSrc',
+        format: 'hls',
+        quality: '1080p',
+        audio: 'sub',
+        priority: 2,
+        audioLanguage: 'ja',
+        hardsubLanguage: 'es',
+      },
+    ])
+    getEpisodeSubtitlesByEpisodeId.mockResolvedValue([
+      { id: 20, language: 'Klingon', src: 'https://subs5.strem.io/k.srt' },
+      { id: 21, language: 'tu', src: 'https://subs5.strem.io/tr.srt' },
+    ])
+
+    const playback = await streamingService.getEpisodePlayback(10)
+
+    expect(playback.dub[0]).toMatchObject({ id: 401, audioLanguage: 'es-419' })
+    expect(playback.sub[0]).toMatchObject({
+      id: 402,
+      subtitleType: 'hardsub',
+      hardsubLanguage: 'es',
+    })
+    expect(playback.subtitles.map((t) => t.language)).toEqual(['tr'])
+  })
+
   it('returns empty playback without querying DB when STREAM_SIGNING_SECRET is unset', async () => {
     envMock.env.STREAM_SIGNING_SECRET = undefined
 

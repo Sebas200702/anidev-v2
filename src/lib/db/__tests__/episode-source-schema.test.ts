@@ -34,6 +34,8 @@ describe('episode_source playback schema', () => {
       'audio',
       'headers',
       'priority',
+      'audioLanguage',
+      'hardsubLanguage',
     ])
   })
 
