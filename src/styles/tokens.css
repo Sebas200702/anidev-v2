@@ -115,6 +115,11 @@
   --color-vinyl: #0c0c0c;
   --color-vinyl-groove: #151515;
 
+  /* Manga page edges (trending dossier): warm paper and its ruled edge,
+     warmer than the neutral scale so the stack reads as printed pages. */
+  --color-paper: #e9e6df;
+  --color-paper-edge: #d6d2c8;
+
   --radius-editorial: 2px;
 }
 
