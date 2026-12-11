@@ -16,8 +16,9 @@ type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
  * (advisory lock), so a count-then-insert cap check cannot race.
  */
 export const lockUserPlaylists = async (tx: Tx, userId: string) => {
+  const lockKey = `playlist-owner:${userId}`
   await tx.execute(
-    sql`select pg_advisory_xact_lock(hashtextextended(${`playlist-owner:${userId}`}, 0))`
+    sql`select pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`
   )
 }
 
