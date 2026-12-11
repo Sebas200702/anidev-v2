@@ -1,0 +1,62 @@
+---
+/**
+ * AnimeFeatureBanner — home "ticket strip" for one recommended anime.
+ *
+ * @module domains/anime/components/anime-feature-banner
+ * @remarks
+ * Presentational. Left: the banner under a left-to-right gradient with the
+ * English clear logo at its foot (the logo is the title and links to the
+ * anime). Right: a perforated edge like a cinema
+ * ticket, a plate with the genres, facts with icons, the synopsis and the
+ * Watch / More info actions shared with the carousel. Stacks on mobile
+ * (perforation hidden).
+ *
+ * @see {@link animeFeatureService}
+ */
+import { CarouselItemActions } from '@anime/components/anime-carousel/carousel-item'
+import { buildAnimeFeatureView } from '@anime/utils/anime-feature-view'
+import { SectionHeading } from '@components/section-heading'
+import Picture from '@components/picture/picture.astro'
+import { toLqipUrl } from '@utils/media-variant'
+import { IconBookmark, IconCalendar, IconDeviceTv, IconStarFilled, IconUsers } from '@tabler/icons-react'
+import { FEATURE_BANNER_HEADING } from './constants'
+import type { AnimeFeatureBannerProps as Props } from './types'
+
+const { feature, headingId } = Astro.props as Props
+const view = buildAnimeFeatureView(feature)
+const facts = [
+  { icon: IconStarFilled, label: feature.score ? String(feature.score) : undefined, tone: 'text-warning' },
+  { icon: IconCalendar, label: view.seasonLabel, tone: 'text-brand-300' },
+  { icon: IconDeviceTv, label: view.formatLabel, tone: 'text-brand-300' },
+  { icon: IconUsers, label: view.membersLabel, tone: 'text-brand-300' },
+].filter(({ label }) => label)
+---
+
+<section aria-labelledby={headingId} class="flex flex-col gap-5">
+  <SectionHeading headingId={headingId} {...FEATURE_BANNER_HEADING} />
+  <div class="border-border rounded-editorial relative grid overflow-hidden border md:min-h-65 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+    <div class="relative h-50 overflow-hidden md:h-auto">
+      <div class="absolute inset-0">
+        <Picture imageUrl={feature.bannerImage} smallImageUrl={toLqipUrl(feature.bannerImage)} alt="" imageStyles="size-full" />
+      </div>
+      <span aria-hidden="true" class="to-surface absolute inset-0 bg-linear-to-r from-neutral-950/25 via-neutral-950/55 via-60%"></span>
+      <a href={feature.href} class="focus-visible:outline-focus absolute bottom-6 left-7 z-1 block h-[55%] w-[75%] focus-visible:outline-2">
+        <Picture imageUrl={feature.clearLogo} smallImageUrl={feature.clearLogo} alt={feature.title} imageStyles="logo-outline size-full drop-shadow-[0_6px_18px_rgb(0_0_0/0.6)]" fit="object-contain object-left-bottom" />
+      </a>
+    </div>
+    <div class="relative grid content-center gap-3 p-5 md:py-7 md:pr-8 md:pl-3">
+      <span aria-hidden="true" class="absolute inset-y-0 -left-2.25 hidden w-4.5 bg-[radial-gradient(circle_at_9px_9px,var(--color-surface)_5px,transparent_5.5px)] bg-size-[18px_18px] bg-repeat-y md:block"></span>
+      <span class="font-label border-border text-on-surface-muted rounded-editorial inline-flex w-fit items-center gap-2 border px-2.5 py-1 text-[11px] tracking-[0.14em] uppercase">
+        <IconBookmark aria-hidden="true" className="text-brand-300 size-4" />
+        <span>Recommended{view.genreLabel && ` · ${view.genreLabel}`}</span>
+      </span>
+      <ul class="font-label text-on-surface-muted flex flex-wrap gap-x-4.5 gap-y-2 text-xs tracking-[0.12em] uppercase" aria-label="Facts">
+        {facts.map(({ icon: Icon, label, tone }) => (
+          <li class="inline-flex items-center gap-1.5"><Icon aria-hidden="true" className={`size-4 ${tone}`} />{label}</li>
+        ))}
+      </ul>
+      <p class="text-on-surface-muted font-body line-clamp-4 text-sm leading-relaxed">{view.synopsis}</p>
+      <CarouselItemActions item={feature} />
+    </div>
+  </div>
+</section>

@@ -114,6 +114,9 @@ export enum CacheKeyPrefix {
    */
   SearchPreview = 'search:preview:v2',
 
+  /** Home trending dossier (one entry, same for everyone). */
+  HomeTrending = 'search:home-trending:v1',
+
   /** Extended user profile preferences and display fields. Value: `'user:profile'`. */
   UserProfile = 'user:profile',
 }

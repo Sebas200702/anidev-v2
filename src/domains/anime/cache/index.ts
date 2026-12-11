@@ -17,6 +17,7 @@
 
 export { animeDetailsCache } from './anime'
 export { animeCarouselCache } from './anime-carousel'
+export { animeFeatureCache } from './anime-feature'
 export { animeCharacterCache } from './anime-character'
 export { animeEpisodesCache } from './anime-episodes'
 export { animeMediaCache } from './anime-media'

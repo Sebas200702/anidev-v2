@@ -18,6 +18,7 @@ import { animeCardFixture, carouselItemFixture } from '@anime/fixtures'
 import { animeScoreControl, animeStatusControl } from './controls'
 import type { ShowcaseEntry } from '@components/showcase'
 import { animeDetailEntries } from './entries-details'
+import { animeFeatureEntries } from './entries-feature'
 import { loadCard, loadCarousel } from './loaders'
 import { genresSchema } from './schemas'
 
@@ -63,9 +64,18 @@ export const animeShowcaseEntries: readonly ShowcaseEntry[] = [
     owner: 'anime',
     summary: 'One featured slide: banner, scrims, clear logo and actions.',
     component: CarouselItem,
-    fixture: { item: carouselItemFixture },
+    fixture: {
+      item: carouselItemFixture,
+      theme: { genre: 'Action', years: { from: 2013, to: 2019 } },
+    },
     load: loadCarousel,
     controls: [
+      {
+        name: 'theme',
+        label: 'Theme (JSON)',
+        kind: 'json',
+        placeholder: '{"genre":"Romance","years":{"from":2020}}',
+      },
       { name: 'item.title', label: 'Title', kind: 'text' },
       { name: 'item.description', label: 'Synopsis', kind: 'text' },
       animeScoreControl('item.score'),
@@ -83,6 +93,7 @@ export const animeShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'item.clearLogo', label: 'Clear logo URL', kind: 'text' },
     ],
     presets: [
+      { label: 'no theme', values: { theme: '{}' } },
       { label: 'no synopsis', values: { 'item.description': '' } },
       { label: 'no genres', values: { 'item.genres': '[]' } },
       { label: 'no artwork', values: { 'item.clearLogo': '' } },
@@ -96,7 +107,7 @@ export const animeShowcaseEntries: readonly ShowcaseEntry[] = [
     summary:
       'The hero: every slide server-rendered, autoplay opt-out on motion.',
     component: AnimeCarousel,
-    fixture: { items: [carouselItemFixture] },
+    fixture: { items: [carouselItemFixture], theme: { genre: 'Action' } },
     load: loadCarousel,
     controls: [
       { name: 'items.0.title', label: 'First slide title', kind: 'text' },
@@ -104,5 +115,6 @@ export const animeShowcaseEntries: readonly ShowcaseEntry[] = [
     ],
     presets: [{ label: 'single slide', values: {} }],
   },
+  ...animeFeatureEntries,
   ...animeDetailEntries,
 ]
