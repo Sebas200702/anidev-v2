@@ -219,10 +219,10 @@ describe('EpisodePlayer media engine selection', () => {
         })
       )
 
-    it('starts on the dub matching the preferred language', () => {
+    it('starts on the subtitles in the preferred language, not on the dub', () => {
       const html = render('es-MX')
-      expect(html).toContain(`/api/stream/3/9999999999/${hmac}`)
-      expect(html).not.toContain('<track kind="subtitles"')
+      expect(html).toContain(`/api/stream/2/9999999999/${hmac}`)
+      expect(html).not.toContain(`/api/stream/3/9999999999/${hmac}`)
     })
 
     it('starts on the softsub option with its text track selected', () => {

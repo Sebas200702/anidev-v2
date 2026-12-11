@@ -27,58 +27,73 @@ const keyOf = (value: PlaybackLanguageOption | undefined) =>
 
 describe('chooseInitialLanguage', () => {
   const languages = [
-    option('sub', 'en'),
+    option('sub', 'es-419'),
     option('sub', 'es'),
+    option('sub', 'en'),
     option('dub', 'es-419'),
     option('dub', 'en'),
   ]
 
-  it('prefers the exact match', () => {
-    expect(keyOf(chooseInitialLanguage(languages, ['en']))).toBe('dub:en')
+  it('opens on the exact subtitle match, never on a dub', () => {
+    expect(keyOf(chooseInitialLanguage(languages, ['en']))).toBe('sub:en')
     expect(keyOf(chooseInitialLanguage(languages, ['es-419']))).toBe(
-      'dub:es-419'
+      'sub:es-419'
     )
   })
 
-  it('maps a Latin-American region to es-419, then es', () => {
+  it('maps a Latin-American region to the es-419 subtitle first', () => {
+    expect(keyOf(chooseInitialLanguage(languages, ['es-CO']))).toBe(
+      'sub:es-419'
+    )
     expect(keyOf(chooseInitialLanguage(languages, ['es-MX']))).toBe(
-      'dub:es-419'
-    )
-    const onlyCastilian = [option('sub', 'en'), option('dub', 'es')]
-    expect(keyOf(chooseInitialLanguage(onlyCastilian, ['es-MX']))).toBe(
-      'dub:es'
+      'sub:es-419'
     )
   })
 
-  it('maps es-ES to es before es-419', () => {
-    const both = [option('dub', 'es-419'), option('dub', 'es')]
-    expect(keyOf(chooseInitialLanguage(both, ['es-ES']))).toBe('dub:es')
+  it('maps es-ES to the es subtitle before es-419', () => {
+    expect(keyOf(chooseInitialLanguage(languages, ['es-ES']))).toBe('sub:es')
   })
 
-  it('maps a regional tag to its base language', () => {
-    expect(keyOf(chooseInitialLanguage(languages, ['en-US']))).toBe('dub:en')
+  it('maps a bare es to a sub es-419 when that is all there is', () => {
+    const onlyLatin = [option('sub', 'es-419'), option('sub', 'en')]
+    expect(keyOf(chooseInitialLanguage(onlyLatin, ['es']))).toBe('sub:es-419')
   })
 
-  it('falls back to Japanese audio with subtitles in the preferred language', () => {
-    const subsOnly = [option('sub', 'en'), option('sub', 'es-419')]
-    expect(keyOf(chooseInitialLanguage(subsOnly, ['es-MX']))).toBe('sub:es-419')
-    expect(keyOf(chooseInitialLanguage(subsOnly, ['en-GB']))).toBe('sub:en')
+  it('maps a regional tag to its base-language subtitle', () => {
+    expect(keyOf(chooseInitialLanguage(languages, ['en-US']))).toBe('sub:en')
+  })
+
+  it('uses a dub only when no subtitle matches any preferred tag', () => {
+    const withFrenchDub = [option('sub', 'en'), option('dub', 'fr')]
+    expect(keyOf(chooseInitialLanguage(withFrenchDub, ['fr-FR']))).toBe(
+      'dub:fr'
+    )
+  })
+
+  it('prefers a later tag subtitle over an earlier tag dub', () => {
+    const mixed = [option('sub', 'en'), option('dub', 'fr')]
+    expect(keyOf(chooseInitialLanguage(mixed, ['fr', 'en']))).toBe('sub:en')
   })
 
   it('honours the order of the preferred languages', () => {
-    expect(keyOf(chooseInitialLanguage(languages, ['fr', 'en']))).toBe('dub:en')
+    expect(keyOf(chooseInitialLanguage(languages, ['fr', 'en']))).toBe('sub:en')
+  })
+
+  it('lets the explicit preference override the browser', () => {
+    const tags = preferredLanguages('en', ['es-CO'])
+    expect(keyOf(chooseInitialLanguage(languages, tags))).toBe('sub:en')
   })
 
   it('falls back to the first sub option when nothing matches', () => {
-    expect(keyOf(chooseInitialLanguage(languages, ['fr']))).toBe('sub:en')
+    expect(keyOf(chooseInitialLanguage(languages, ['de']))).toBe('sub:es-419')
   })
 
   it('uses the first sub option when no language is preferred', () => {
-    expect(keyOf(chooseInitialLanguage(languages, []))).toBe('sub:en')
+    expect(keyOf(chooseInitialLanguage(languages, []))).toBe('sub:es-419')
   })
 
   it('falls back to the first option when there are no sub options', () => {
-    expect(keyOf(chooseInitialLanguage([option('dub', 'en')], ['fr']))).toBe(
+    expect(keyOf(chooseInitialLanguage([option('dub', 'en')], ['de']))).toBe(
       'dub:en'
     )
   })

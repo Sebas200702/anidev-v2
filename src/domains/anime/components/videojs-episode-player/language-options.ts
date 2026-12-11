@@ -58,10 +58,12 @@ const findForLanguage = (
  *
  * @param languages - Options sent by the server
  * @param preferred - Preferred BCP-47 tags, most wanted first
- * @returns For each preferred tag: a dub in that language (exact, then base
- * language: `es-MX` → `es-419` or `es`, `es-ES` → `es`, `en-US` → `en`), else
- * Japanese audio with subtitles in it (same matching). Without a match, the
- * first sub option, then the first option; `undefined` when there are none
+ * @returns Original audio with subtitles by default: first, a sub option for
+ * the first preferred tag that has one (exact, then base language: `es-MX` →
+ * `es-419` or `es`, `es-ES` → `es` or `es-419`, `en-US` → `en`). Only when no
+ * preferred tag has a sub, a dub for the first tag that has one (same
+ * matching). Then the first sub option, then the first option; `undefined`
+ * when there are none
  */
 export const chooseInitialLanguage = (
   languages: readonly PlaybackLanguageOption[],
@@ -69,10 +71,12 @@ export const chooseInitialLanguage = (
 ): PlaybackLanguageOption | undefined => {
   const dubs = languages.filter(({ kind }) => kind === 'dub')
   const subs = languages.filter(({ kind }) => kind === 'sub')
-  for (const tag of preferred) {
-    if (!tag) continue
-    const match = findForLanguage(dubs, tag) ?? findForLanguage(subs, tag)
-    if (match) return match
+  const tags = preferred.filter(Boolean)
+  for (const pool of [subs, dubs]) {
+    for (const tag of tags) {
+      const match = findForLanguage(pool, tag)
+      if (match) return match
+    }
   }
   return subs[0] ?? languages[0]
 }
