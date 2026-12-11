@@ -27,7 +27,7 @@ const year = new Date().getFullYear()
 <footer class="flex w-full flex-col [grid-area:footer]">
   <div class="border-border grid grid-cols-2 gap-x-6 gap-y-10 border-t px-4 pt-11 pb-9 sm:grid-cols-3 md:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] md:gap-8 md:px-12 xl:px-40">
     <div class="col-span-full flex flex-col gap-4 md:col-span-1">
-      <a href="/" class="text-on-surface hover:text-on-surface-muted flex items-center gap-3 self-start">
+      <a href="/" class="text-on-surface hover:text-on-surface-muted focus-visible:outline-focus flex items-center gap-3 self-start focus-visible:outline-2 focus-visible:outline-offset-4">
         <Isotipo className="h-8 w-auto" />
         <span class="flex flex-col">
           <span class="font-heading text-xl font-bold tracking-tight">AniDev</span>
@@ -53,7 +53,7 @@ const year = new Date().getFullYear()
         <ul class="flex flex-col gap-2.5 text-[15px]">
           {links.map(({ label, href }) => (
             <li>
-              <a href={href} class="text-on-surface hover:text-editorial-ink transition-colors">{label}</a>
+              <a href={href} class="text-on-surface hover:text-editorial-ink focus-visible:outline-focus transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">{label}</a>
             </li>
           ))}
         </ul>

@@ -1,6 +1,6 @@
 /**
- * Constants for the site header: scroll thresholds and the anime season
- * calendar shown in the utility strip.
+ * Constants for the site header: catalog nav, focus ring, scroll thresholds
+ * and the anime season calendar shown in the utility strip.
  *
  * @module shared/components/header/constants
  */
@@ -19,6 +19,18 @@ export const HEADER_EXPAND_AT = 16
  * pages would lose their scroll room when the header shrinks and bounce back.
  */
 export const HEADER_MIN_SCROLL_RANGE = 160
+
+/** Catalog links in the main bar, in display order. */
+export const HEADER_NAV = [
+  { label: 'Anime', href: '/search/anime' },
+  { label: 'Manga', href: '/search/manga' },
+  { label: 'Music', href: '/search/music' },
+  { label: 'Characters', href: '/search/characters' },
+] as const
+
+/** Keyboard focus ring shared by the header's links and account button. */
+export const HEADER_FOCUS_RING =
+  'focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-4'
 
 /** Weeks in one broadcast season (a cour). */
 export const COUR_WEEKS = 13

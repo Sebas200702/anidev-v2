@@ -19,14 +19,9 @@
 import { Isotipo } from '@components/logos'
 import { QuickSearch } from '@components/quick-search'
 import { IconChevronDown, IconLogin2, IconSearch } from '@tabler/icons-react'
+import { HEADER_FOCUS_RING, HEADER_NAV } from './constants'
 import HeaderUtilityStrip from './header-utility-strip.astro'
 
-const nav = [
-  { label: 'Anime', href: '/search/anime' },
-  { label: 'Manga', href: '/search/manga' },
-  { label: 'Music', href: '/search/music' },
-  { label: 'Characters', href: '/search/characters' },
-]
 const { pathname } = Astro.url
 const user = Astro.locals.user
 const initials = user?.name
@@ -69,7 +64,11 @@ const initials = user?.name
       'group-data-[state=condensed]/header:py-2',
     ]}
   >
-    <a href="/" class="flex items-center gap-3" aria-label="AniDev — home">
+    <a
+      href="/"
+      class:list={['flex items-center gap-3', HEADER_FOCUS_RING]}
+      aria-label="AniDev — home"
+    >
       <Isotipo
         className="h-9 w-auto transition-[height] duration-300 group-data-[state=condensed]/header:h-6"
       />
@@ -83,12 +82,15 @@ const initials = user?.name
     <nav class="hidden md:block" aria-label="Main">
       <ul class="flex items-center gap-5 text-sm font-semibold lg:gap-7">
         {
-          nav.map((item) => (
+          HEADER_NAV.map((item) => (
             <li>
               <a
                 href={item.href}
                 aria-current={pathname.startsWith(item.href) ? 'page' : undefined}
-                class="text-on-surface hover:text-focus aria-[current=page]:text-editorial-ink transition-colors"
+                class:list={[
+                  'text-on-surface hover:text-focus aria-[current=page]:text-editorial-ink transition-colors',
+                  HEADER_FOCUS_RING,
+                ]}
               >
                 {item.label}
               </a>
@@ -115,7 +117,10 @@ const initials = user?.name
           <button
             type="button"
             aria-label={`Account — ${user.name}`}
-            class="border-border-strong text-on-surface-muted hover:border-on-surface hover:text-on-surface rounded-editorial flex items-center gap-2 border-2 p-0.5 pr-2 transition-colors hover:cursor-pointer"
+            class:list={[
+              'border-border-strong text-on-surface-muted hover:border-on-surface hover:text-on-surface rounded-editorial flex items-center gap-2 border-2 p-0.5 pr-2 transition-colors hover:cursor-pointer',
+              HEADER_FOCUS_RING,
+            ]}
           >
             <span
               class="bg-editorial-accent grid size-7.5 place-items-center rounded-full text-xs font-bold text-neutral-50 transition-[width,height] duration-300 group-data-[state=condensed]/header:size-6"

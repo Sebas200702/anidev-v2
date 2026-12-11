@@ -17,8 +17,8 @@ const bars = ['h-2/5', 'h-[90%] [animation-delay:200ms]', 'h-3/5 [animation-dela
 ---
 
 <div class="relative mx-auto grid h-105 w-full max-w-80 place-items-center">
-  <div aria-hidden="true" class="absolute right-0 grid size-67 place-items-center rounded-full bg-[radial-gradient(circle,transparent_0_22%,#0c0c0c_22.5%_100%),repeating-radial-gradient(circle,#151515_0_2px,#0b0b0b_2px_4px)] shadow-[0_10px_30px_rgb(0_0_0/0.6)] motion-safe:animate-vinyl">
-    <span class="size-[46%] overflow-hidden rounded-full border-3 border-[#0c0c0c]">
+  <div aria-hidden="true" class="absolute right-0 grid size-67 place-items-center rounded-full bg-[radial-gradient(circle,transparent_0_22%,var(--color-vinyl)_22.5%_100%),repeating-radial-gradient(circle,var(--color-vinyl-groove)_0_2px,var(--color-vinyl)_2px_4px)] shadow-lift-lg motion-safe:animate-vinyl">
+    <span class="border-vinyl size-[46%] overflow-hidden rounded-full border-3">
       {entry.imageUrl && <Picture imageUrl={entry.imageUrl} smallImageUrl={toLqipUrl(entry.imageUrl)} alt="" imageStyles="size-full" />}
     </span>
     <span class="bg-surface absolute size-2.5 rounded-full"></span>
@@ -26,7 +26,7 @@ const bars = ['h-2/5', 'h-[90%] [animation-delay:200ms]', 'h-3/5 [animation-dela
   <div class="border-border-strong shadow-hard bg-surface-raised text-on-surface-subtle absolute left-0 z-2 grid aspect-square w-57 place-items-center overflow-hidden rounded-editorial border-2">
     {entry.imageUrl ? (
       <span class="absolute inset-0">
-        <Picture imageUrl={entry.imageUrl} smallImageUrl={toLqipUrl(entry.imageUrl)} alt={entry.title} imageStyles="size-full" />
+        <Picture imageUrl={entry.imageUrl} smallImageUrl={toLqipUrl(entry.imageUrl)} alt="" imageStyles="size-full" />
       </span>
     ) : (
       <MediaPlaceholder kind="music-cover" />

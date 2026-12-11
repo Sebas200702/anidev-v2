@@ -40,7 +40,7 @@ const termIcon = 'text-brand-300 size-4'
         imageUrl={feature.clearArt}
         smallImageUrl={feature.clearArt}
         alt={`${feature.title} clear art`}
-        imageStyles="z-1 h-[108%] w-full shrink-0 drop-shadow-[0_28px_44px_rgb(0_0_0/0.7)]"
+        imageStyles="z-1 h-[108%] w-full shrink-0 drop-shadow-art"
         fit="object-contain object-bottom"
       />
       <span aria-hidden="true" class="bg-border absolute inset-x-0 bottom-0 z-2 h-px"></span>
@@ -75,7 +75,7 @@ const termIcon = 'text-brand-300 size-4'
             <dt class={term}><IconCategory aria-hidden="true" className={termIcon} />Genres</dt>
             <dd class="flex flex-wrap gap-1.5">
               {feature.genres.map((genre) => (
-                <a href={genre.url} class="font-label border-border text-on-surface-muted hover:border-brand-400 hover:text-on-surface rounded-editorial border px-2 py-0.5 text-[11px] transition-colors">#{genre.name}</a>
+                <a href={genre.url} class="font-label border-border text-on-surface-muted hover:border-brand-400 hover:text-on-surface focus-visible:outline-focus rounded-editorial border px-2 py-0.5 text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">#{genre.name}</a>
               ))}
             </dd>
           </>

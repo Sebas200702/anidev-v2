@@ -48,7 +48,7 @@ const bars = ['h-2/5', 'h-[90%] [animation-delay:150ms]', 'h-3/5 [animation-dela
     <SongNowPlaying class="bg-brand-950 border-editorial-accent rounded-editorial absolute top-2 left-2 border px-2 py-1">
       <span data-theme-time="0:00">0:00</span>
     </SongNowPlaying>
-    {rank && <span aria-hidden="true" class="font-label absolute top-1.5 right-2.5 text-3xl leading-none font-bold text-transparent [-webkit-text-stroke:1px_rgb(246_246_246/0.7)]">{String(rank).padStart(2, '0')}</span>}
+    {rank && <span aria-hidden="true" class="font-label absolute top-1.5 right-2.5 text-3xl leading-none font-bold text-transparent [-webkit-text-stroke:1px_color-mix(in_oklab,var(--color-neutral-50)_70%,transparent)]">{String(rank).padStart(2, '0')}</span>}
     <div class="absolute inset-x-3 bottom-2.5 grid gap-0.5">
       <Title href={row.href} class="font-heading text-on-surface group-hover/song:text-brand-400 focus-visible:outline-focus line-clamp-2 text-[15px] leading-snug font-bold transition-colors focus-visible:outline-2">
         {row.title}

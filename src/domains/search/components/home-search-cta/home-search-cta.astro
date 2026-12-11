@@ -51,7 +51,7 @@ const { primary, secondary } = HOME_SEARCH_CTA_ACTIONS
     <ul aria-label="Quick filters" class="flex flex-wrap gap-2">
       {HOME_SEARCH_CTA_CHIPS.map(({ label, href }) => (
         <li>
-          <a href={href} class="font-label border-border-strong text-on-surface-muted hover:border-on-surface-muted hover:text-on-surface rounded-editorial inline-block border px-2.75 py-2.25 text-[11px] tracking-[0.16em] uppercase transition-colors">{label}</a>
+          <a href={href} class="font-label border-border-strong text-on-surface-muted hover:border-on-surface-muted hover:text-on-surface focus-visible:outline-focus rounded-editorial inline-block border px-2.75 py-2.25 text-[11px] tracking-[0.16em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">{label}</a>
         </li>
       ))}
     </ul>

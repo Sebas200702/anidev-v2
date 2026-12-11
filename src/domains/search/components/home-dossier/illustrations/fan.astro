@@ -40,7 +40,7 @@ const BadgeIcon = kind === 'studio' ? IconBuilding : kind === 'staff' ? IconBrus
   <DossierOrbits />
   <div class="relative h-90 w-75">
     {works.map((url, index) => (
-      <div class:list={['border-border-strong absolute bottom-5 left-1/2 aspect-2/3 w-37.5 overflow-hidden rounded border-2 shadow-[0_10px_24px_rgb(0_0_0/0.5)]', positions[index]]}>
+      <div class:list={['border-border-strong absolute bottom-5 left-1/2 aspect-2/3 w-37.5 overflow-hidden rounded border-2 shadow-lift', positions[index]]}>
         <Picture imageUrl={url} smallImageUrl={toLqipUrl(url)} alt="" imageStyles="size-full" />
       </div>
     ))}
@@ -49,7 +49,7 @@ const BadgeIcon = kind === 'studio' ? IconBuilding : kind === 'staff' ? IconBrus
         {entry.title}
       </span>
     ) : kind === 'studio' && entry.logoUrl ? (
-      <span class="border-border-strong shadow-hard-sm absolute -top-4.5 left-1/2 z-4 grid size-33 -translate-x-1/2 place-items-center rounded-lg border-2 bg-white p-2.5">
+      <span class="border-border-strong shadow-hard-sm absolute -top-4.5 left-1/2 z-4 grid size-33 -translate-x-1/2 place-items-center rounded-lg border-2 bg-neutral-50 p-2.5">
         <Picture imageUrl={entry.logoUrl} smallImageUrl={toLqipUrl(entry.logoUrl)} alt={`${entry.title} logo`} imageStyles="size-full" fit="object-contain object-center" />
       </span>
     ) : (
@@ -57,7 +57,7 @@ const BadgeIcon = kind === 'studio' ? IconBuilding : kind === 'staff' ? IconBrus
         <BadgeIcon aria-hidden="true" className="size-9" />
         {entry.imageUrl && (
           <span class="absolute inset-0">
-            <Picture imageUrl={entry.imageUrl} smallImageUrl={toLqipUrl(entry.imageUrl)} alt={entry.title} imageStyles="size-full" fit="object-cover object-top" />
+            <Picture imageUrl={entry.imageUrl} smallImageUrl={toLqipUrl(entry.imageUrl)} alt="" imageStyles="size-full" fit="object-cover object-top" />
           </span>
         )}
       </span>

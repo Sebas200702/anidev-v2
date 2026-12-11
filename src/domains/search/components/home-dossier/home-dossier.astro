@@ -23,7 +23,7 @@ const { entries, headingId } = Astro.props as Props
 const thumbOf = (entry: Props['entries'][number]) =>
   entry.kind === 'studio' && entry.logoUrl ? entry.logoUrl : (entry.imageUrl ?? entry.workUrls[0])
 const thumbShape = (kind: string) =>
-  kind === 'studio' ? 'bg-white p-0.5' : ['character', 'artist', 'staff'].includes(kind) ? 'rounded-full' : ''
+  kind === 'studio' ? 'bg-neutral-50 p-0.5' : ['character', 'artist', 'staff'].includes(kind) ? 'rounded-full' : ''
 ---
 
 <section aria-labelledby={headingId} class="flex flex-col gap-5">

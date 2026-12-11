@@ -5,7 +5,8 @@
  * @module shared/components/header/header-utility-strip
  * @remarks
  * Issue date, the broadcast-season progress (current cour week out of 13),
- * live status with the app version and the language switch. Zero JS; the
+ * live status with the app version and the available languages (a static
+ * list with the current one marked; there is no switching yet). Zero JS; the
  * header collapses this row when it condenses. Lower-priority items drop
  * below `md` so the row never crowds.
  *
@@ -98,23 +99,21 @@ const ICON = 'text-on-surface-subtle size-3.5'
     </span>
     <span class="bg-border hidden h-3 w-px md:block"></span>
     <span class="hidden items-center gap-1.5 md:inline-flex">
-      <IconLanguage className={ICON} aria-label="Language" />
+      <IconLanguage className={ICON} aria-hidden="true" />
+      <span class="sr-only">Language</span>
       <ul class="flex items-center gap-0.5">
         {
           langs.map((lang, index) => (
-            <li>
-              <button
-                type="button"
-                aria-current={index === 0 ? 'true' : undefined}
-                class:list={[
-                  'rounded-editorial px-1 py-px tracking-[0.12em] transition-colors hover:cursor-pointer',
-                  index === 0
-                    ? 'bg-on-surface text-surface'
-                    : 'text-on-surface-subtle hover:text-on-surface',
-                ]}
-              >
-                {lang}
-              </button>
+            <li
+              class:list={[
+                'rounded-editorial px-1 py-px tracking-[0.12em]',
+                index === 0
+                  ? 'bg-on-surface text-surface'
+                  : 'text-on-surface-subtle',
+              ]}
+            >
+              {lang}
+              {index === 0 && <span class="sr-only">(current)</span>}
             </li>
           ))
         }

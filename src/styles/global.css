@@ -101,6 +101,19 @@
   --shadow-hard-danger-sm: 2px 2px 0 0 var(--color-danger-deep);
   --shadow-hard-danger: 4px 4px 0 0 var(--color-danger-deep);
 
+  /* Soft depth for art lifted off the surface (posters, the vinyl record,
+     clear art and title logos). Black at fixed opacities. */
+  --shadow-lift: 0 10px 24px rgb(0 0 0 / 0.5);
+  --shadow-lift-lg: 0 10px 30px rgb(0 0 0 / 0.6);
+  --drop-shadow-logo: 0 6px 18px rgb(0 0 0 / 0.6);
+  --drop-shadow-logo-strong: 0 4px 12px rgb(0 0 0 / 0.8);
+  --drop-shadow-art: 0 28px 44px rgb(0 0 0 / 0.7);
+
+  /* Vinyl record (trending dossier): body and groove, darker than the
+     neutral scale so the record reads as an object on the surface. */
+  --color-vinyl: #0c0c0c;
+  --color-vinyl-groove: #151515;
+
   --radius-editorial: 2px;
 
   /* Isotipo motion: the prompt slides out of the A on load, nudges on hover,
@@ -275,10 +288,11 @@
    Picture), so dark logos still read on the dark surfaces. Four 1px offset
    shadows draw it; only the image gets it, never the loading plate. */
 .logo-outline img {
-  filter: drop-shadow(1px 0 0 rgb(246 246 246 / 0.7))
-    drop-shadow(-1px 0 0 rgb(246 246 246 / 0.7))
-    drop-shadow(0 1px 0 rgb(246 246 246 / 0.7))
-    drop-shadow(0 -1px 0 rgb(246 246 246 / 0.7));
+  --logo-outline: color-mix(in oklab, var(--color-neutral-50) 70%, transparent);
+  filter: drop-shadow(1px 0 0 var(--logo-outline))
+    drop-shadow(-1px 0 0 var(--logo-outline))
+    drop-shadow(0 1px 0 var(--logo-outline))
+    drop-shadow(0 -1px 0 var(--logo-outline));
 }
 
 /* media-plate: the entity's hatch placeholder under a Picture (variant B).
@@ -289,7 +303,7 @@
   position: absolute;
   inset: 0;
   background: var(--plate) center / cover no-repeat;
-  mask: linear-gradient(135deg, #000 50%, transparent 50%) 0 0 / 300% 300%;
+  mask: linear-gradient(135deg, black 50%, transparent 50%) 0 0 / 300% 300%;
   animation: plate-reveal 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) both;
   transition: opacity 0.3s;
 }
