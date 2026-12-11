@@ -1,15 +1,10 @@
 /**
  * Constants for the site header: catalog nav, focus ring, scroll thresholds
- * and the anime season calendar shown in the utility strip.
+ * and the anime season calendar shown in the utility strip. Kept free of
+ * component imports: the client header script reads it.
  *
  * @module shared/components/header/constants
  */
-import {
-  IconFlower,
-  IconLeaf,
-  IconSnowflake,
-  IconSun,
-} from '@tabler/icons-react'
 
 /** Scroll offset (px) past which a full header condenses. */
 export const HEADER_CONDENSE_AT = 64
@@ -46,14 +41,6 @@ export const ANIME_SEASONS = ['Winter', 'Spring', 'Summer', 'Fall'] as const
 
 /** Milliseconds in one week. */
 export const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000
-
-/** Icon of each broadcast season in the utility strip. */
-export const SEASON_ICONS = {
-  Winter: IconSnowflake,
-  Spring: IconFlower,
-  Summer: IconSun,
-  Fall: IconLeaf,
-} as const satisfies Record<(typeof ANIME_SEASONS)[number], unknown>
 
 /** Languages listed in the utility strip (static; no switching yet). */
 export const HEADER_LANGUAGES = ['ES', 'EN', '日本語'] as const
