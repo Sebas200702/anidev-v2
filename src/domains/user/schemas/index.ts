@@ -56,3 +56,19 @@ export {
   listImportSummarySchema,
   listImportResponseSchema,
 } from './list-import-schema'
+export {
+  listPlaylistsRequestSchema,
+  createPlaylistRequestSchema,
+  playlistRequestSchema,
+  updatePlaylistRequestSchema,
+  duplicatePlaylistRequestSchema,
+  addPlaylistTrackRequestSchema,
+  removePlaylistTrackRequestSchema,
+  reorderPlaylistTracksRequestSchema,
+  playlistListResponseSchema,
+  playlistResponseSchema,
+  playlistDetailResponseSchema,
+  playlistTrackAddedResponseSchema,
+  playlistReorderResponseSchema,
+} from './playlist-schema'
+export type { PlaylistApi } from './playlist-schema'

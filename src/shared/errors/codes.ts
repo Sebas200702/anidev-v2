@@ -94,6 +94,17 @@ export const ErrorCodes = {
   /** User profile already exists for the actor — HTTP 409. */
   USER_PROFILE_CONFLICT: 'USER_PROFILE_CONFLICT',
 
+  /** Playlist missing or owned by another user — HTTP 404 (existence is never leaked). */
+  PLAYLIST_NOT_FOUND: 'PLAYLIST_NOT_FOUND',
+  /** Track is not in the playlist — HTTP 404. */
+  PLAYLIST_TRACK_NOT_FOUND: 'PLAYLIST_TRACK_NOT_FOUND',
+  /** Playlist cap (per user) or track cap (per playlist) reached — HTTP 409. */
+  PLAYLIST_LIMIT_EXCEEDED: 'PLAYLIST_LIMIT_EXCEEDED',
+  /** Track already in the playlist — HTTP 409. */
+  PLAYLIST_TRACK_DUPLICATE: 'PLAYLIST_TRACK_DUPLICATE',
+  /** Reorder ids are not a permutation of the playlist tracks — HTTP 400. */
+  PLAYLIST_REORDER_INVALID: 'PLAYLIST_REORDER_INVALID',
+
   /** Character referenced by anime join table does not exist — HTTP 400. */
   ANIME_CHARACTER_NOT_FOUND: 'ANIME_CHARACTER_NOT_FOUND',
 
