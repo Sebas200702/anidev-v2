@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.37.2](https://github.com/Sebas200702/anidev-v2/compare/v0.37.1...v0.37.2) (2026-12-12)
+
+### Performance Improvements
+
+- **home:** responsive images and lighter rendering on the home page ([545b3ad](https://github.com/Sebas200702/anidev-v2/commit/545b3ad9e371f2ad5f701c20e89b609df723d1e8))
+
 ## [0.37.1](https://github.com/Sebas200702/anidev-v2/compare/v0.37.0...v0.37.1) (2026-12-11)
 
 ### Bug Fixes
