@@ -1,0 +1,59 @@
+/**
+ * Folds YouTube `info` payloads into engine snapshots.
+ *
+ * @module domains/player/engines/youtube/snapshot
+ */
+import type { EngineEvent, EngineSnapshot, TrailerItem } from '@player/types'
+import { toStatus } from './protocol'
+import type { YouTubeInfo } from './types'
+
+/** Snapshot of an engine with nothing loaded. */
+export const EMPTY_SNAPSHOT: EngineSnapshot = {
+  position: 0,
+  duration: 0,
+  buffered: 0,
+  status: 'idle',
+}
+
+/**
+ * Applies `info` to `previous`.
+ *
+ * @returns The next snapshot and the events the change implies.
+ */
+export const applyInfo = (
+  previous: EngineSnapshot,
+  info: YouTubeInfo
+): { snapshot: EngineSnapshot; events: EngineEvent[] } => {
+  const { currentTime, duration, playerState, videoLoadedFraction } = info
+  const nextDuration = duration && duration > 0 ? duration : previous.duration
+  const status = playerState === undefined ? undefined : toStatus(playerState)
+  const snapshot: EngineSnapshot = {
+    ...previous,
+    position: currentTime ?? previous.position,
+    duration: nextDuration,
+    buffered:
+      videoLoadedFraction === undefined
+        ? previous.buffered
+        : videoLoadedFraction * nextDuration,
+    ...(status && { status }),
+  }
+  const events: EngineEvent[] = []
+  if (currentTime !== undefined && currentTime !== previous.position) {
+    events.push({ type: 'timeupdate' })
+  }
+  if (status === 'ended' && previous.status !== 'ended') {
+    events.push({ type: 'ended' })
+  }
+  return { snapshot, events }
+}
+
+/** Snapshot of a trailer that is loaded but whose iframe does not exist yet. */
+export const createLoadedSnapshot = (
+  item: TrailerItem,
+  startAt: number
+): EngineSnapshot => ({
+  ...EMPTY_SNAPSHOT,
+  position: startAt,
+  duration: item.durationSeconds ?? 0,
+  status: 'ready',
+})
