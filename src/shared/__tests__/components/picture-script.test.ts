@@ -51,6 +51,15 @@ describe('Picture script', () => {
     expect(figure.classList.contains('is-loaded')).toBe(false)
   })
 
+  it('collapses a hide-on-error figure when its image fails', () => {
+    const { figure, image } = render()
+    figure.setAttribute('data-hide-on-error', '')
+
+    fire(image, 'error')
+
+    expect(figure.hidden).toBe(true)
+  })
+
   it('hides the plate once the blur layer has loaded', () => {
     const { figure, blur } = render()
 

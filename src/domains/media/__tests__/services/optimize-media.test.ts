@@ -158,16 +158,37 @@ describe('optimizeMedia', () => {
     expect(result.isPlaceholder).toBe(true)
   })
 
-  it('still fails on an upstream outage (5xx)', async () => {
+  it.each([429, 502])(
+    'moves past an upstream outage (%i) to the next candidate',
+    async (status) => {
+      resolveMediaCandidates.mockResolvedValue([
+        { src: 'https://cdn/down.jpg' },
+        { src: 'https://cdn/alive.jpg' },
+      ])
+      fetchImageBuffer
+        .mockRejectedValueOnce(upstreamError(status))
+        .mockResolvedValueOnce(Buffer.from('bytes'))
+      optimize.mockReturnValue({ buffer: Buffer.from('opt'), mimeType: 'x' })
+
+      const result = await optimizeMedia(path)
+
+      expect(fetchImageBuffer).toHaveBeenLastCalledWith('https://cdn/alive.jpg')
+      expect(result.isPlaceholder).toBeUndefined()
+    }
+  )
+
+  it('fails on an outage when no candidate loads, caching nothing', async () => {
     resolveMediaCandidates.mockResolvedValue([
       { src: 'https://cdn/down.jpg' },
-      { src: 'https://cdn/alive.jpg' },
+      { src: 'https://cdn/gone.jpg' },
     ])
-    fetchImageBuffer.mockRejectedValueOnce(upstreamError(502))
+    fetchImageBuffer
+      .mockRejectedValueOnce(upstreamError(502))
+      .mockRejectedValueOnce(upstreamError(404))
 
     await expect(optimizeMedia(path)).rejects.toMatchObject({
       code: 'EXTERNAL_API_ERROR',
     })
-    expect(fetchImageBuffer).toHaveBeenCalledTimes(1)
+    expect(fetchImageBuffer).toHaveBeenCalledTimes(2)
   })
 })

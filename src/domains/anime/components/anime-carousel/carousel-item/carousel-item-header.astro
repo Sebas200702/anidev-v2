@@ -9,7 +9,8 @@
  * slides share ({@link formatThemeKicker}: `Popular Romance · 2013–2019`),
  * and the facts row only prints data the item carries (score, year,
  * season). The clear logo loads eagerly; `priority` lifts the first slide's
- * logo to high fetch priority.
+ * logo to high fetch priority. A logo that fails collapses, leaving the
+ * title below it.
  */
 import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
@@ -65,6 +66,7 @@ const genres = Array.isArray(item.genres) ? item.genres : []
     widths={CAROUSEL_LOGO_WIDTHS}
     loading="eager"
     fetchPriority={priority ? 'high' : 'low'}
+    hideOnError
   />
   <h4 class="font-heading text-base font-bold md:text-lg">{item.title}</h4>
   <div

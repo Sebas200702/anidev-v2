@@ -72,24 +72,33 @@ export const fetchCandidateHead = async (
 }
 
 /**
- * Fetches the first candidate whose upstream still exists.
+ * Fetches the first candidate that loads.
  *
- * @remarks A 403/404/410 moves on to the next candidate; any other failure (an
- * outage, a timeout) is rethrown so the route keeps answering 503.
+ * @remarks Any failure moves on to the next candidate. When none loads, the
+ * first outage (anything but 403/404/410: a 429, a 5xx, a timeout) is
+ * rethrown so the route answers 503 and nothing is cached; when they are
+ * all gone for good the caller serves the placeholder.
  * @param candidates - Assets in preference order
  * @param fetchBuffer - Fetch stage, injected for the pipeline
+ * @param outage - Outage already met by an earlier stage, rethrown the same way
  * @returns The fetched asset and its bytes, or `undefined` when all are gone
+ * @throws The first outage when no candidate loads
  */
 export const fetchFirstAvailable = async (
   candidates: MediaAsset[],
-  fetchBuffer: (src: string) => Promise<Buffer>
+  fetchBuffer: (src: string) => Promise<Buffer>,
+  outage?: unknown
 ): Promise<FetchedMedia | undefined> => {
   const [asset, ...rest] = candidates
-  if (!asset) return undefined
+  if (!asset) {
+    if (outage !== undefined) throw outage
+    return undefined
+  }
   try {
     return { asset, buffer: await fetchBuffer(asset.src) }
   } catch (error) {
-    if (!isMissingUpstreamMedia(error)) throw error
-    return fetchFirstAvailable(rest, fetchBuffer)
+    const firstOutage =
+      outage ?? (isMissingUpstreamMedia(error) ? undefined : error)
+    return fetchFirstAvailable(rest, fetchBuffer, firstOutage)
   }
 }
