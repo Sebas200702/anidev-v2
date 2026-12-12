@@ -35,20 +35,36 @@ describe('resolveSettings', () => {
     expect(resolved.deband).toBe('strong')
   })
 
-  it('downgrades an unavailable upscaler to the best available one', () => {
+  it('uses Anime4K Quality for the max preset', () => {
     const resolved = resolveSettings(
       { ...DEFAULT_FILTER_SETTINGS, enabled: true, preset: 'max' },
       caps
     )
+    expect(resolved.upscaler).toBe('anime4k-quality')
+  })
+
+  it('downgrades to FSR 1.0 when Anime4K is unavailable', () => {
+    const noAnime4k = {
+      ...caps,
+      upscalers: {
+        ...caps.upscalers,
+        'anime4k-light': { available: false, reason: 'remote-playback' },
+        'anime4k-quality': { available: false, reason: 'remote-playback' },
+      },
+    } as typeof caps
+    const resolved = resolveSettings(
+      { ...DEFAULT_FILTER_SETTINGS, enabled: true, preset: 'max' },
+      noAnime4k
+    )
     expect(resolved.upscaler).toBe('fsr1')
   })
 
-  it('never keeps the experimental upscaler', () => {
+  it('never keeps the experimental upscaler, falling to the best implemented one', () => {
     const resolved = resolveSettings(
       { ...DEFAULT_FILTER_SETTINGS, enabled: true, upscaler: 'real-cugan' },
       caps
     )
-    expect(resolved.upscaler).toBe('fsr1')
+    expect(resolved.upscaler).toBe('anime4k-quality')
   })
 
   it('turns everything off when the device is unsupported', () => {

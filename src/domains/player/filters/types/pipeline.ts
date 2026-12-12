@@ -11,11 +11,13 @@ export type PassId =
   | 'denoise'
   | 'temporal-denoise'
   | 'anime4k-restore'
+  | 'anime4k-restore-quality'
   | 'deband'
   | 'cas'
   | 'easu'
   | 'rcas'
   | 'anime4k-upscale'
+  | 'anime4k-upscale-quality'
   | 'sharpen'
 
 /** Resolution a pass renders at. */

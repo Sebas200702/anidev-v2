@@ -40,8 +40,9 @@ export function buildPasses(settings: FilterSettings): Pass[] {
     add('easu', 1, 'output')
     add('rcas', sharp || LEVEL_STRENGTH.soft, 'output')
   } else if (restores) {
-    add('anime4k-restore', 1, 'source')
-    add('anime4k-upscale', 1, 'output')
+    const quality = upscaler === 'anime4k-quality'
+    add(quality ? 'anime4k-restore-quality' : 'anime4k-restore', 1, 'source')
+    add(quality ? 'anime4k-upscale-quality' : 'anime4k-upscale', 1, 'output')
     if (sharp) add('sharpen', sharp, 'output')
   } else if (sharp) {
     add('sharpen', sharp, 'output')

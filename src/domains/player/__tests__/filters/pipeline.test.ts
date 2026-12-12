@@ -62,7 +62,26 @@ describe('buildPasses', () => {
   it('disables the own denoise when Anime4K Restore runs', () => {
     expect(
       ids(on({ upscaler: 'anime4k-quality', deblock: 'soft', denoise: 'soft' }))
-    ).toEqual(['anime4k-restore', 'anime4k-upscale'])
+    ).toEqual(['anime4k-restore-quality', 'anime4k-upscale-quality'])
+  })
+
+  it('runs Light restore at source scale and its upscale at output scale', () => {
+    const passes = buildPasses(
+      on({ upscaler: 'anime4k-light', sharpen: 'soft' })
+    )
+    expect(passes.map((pass) => [pass.id, pass.scale])).toEqual([
+      ['anime4k-restore', 'source'],
+      ['anime4k-upscale', 'output'],
+      ['sharpen', 'output'],
+    ])
+  })
+
+  it('puts deband before the Quality restore', () => {
+    expect(ids(on({ upscaler: 'anime4k-quality', deband: 'soft' }))).toEqual([
+      'deband',
+      'anime4k-restore-quality',
+      'anime4k-upscale-quality',
+    ])
   })
 
   it('renders cleanup at source scale and the upscaler at output scale', () => {

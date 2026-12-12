@@ -35,11 +35,13 @@ export const LEVEL_STRENGTH: Record<FilterLevel, number> = {
   strong: 1,
 }
 
-/** Upscalers with shaders today; Anime4K lands as a follow-up. */
+/** Upscalers with shaders on both backends; the rest stay declared only. */
 export const IMPLEMENTED_UPSCALERS: readonly UpscalerId[] = [
   'off',
   'cas',
   'fsr1',
+  'anime4k-light',
+  'anime4k-quality',
 ]
 
 /** Upscalers that bring their own restore (denoise) stage. */

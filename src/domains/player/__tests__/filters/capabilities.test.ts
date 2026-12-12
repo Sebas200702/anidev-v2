@@ -29,18 +29,32 @@ describe('detectCapabilities', () => {
     })
   })
 
-  it('keeps off available and marks unfinished upscalers', () => {
+  it('enables Anime4K and keeps the unfinished upscalers declared', () => {
     const { upscalers } = detectCapabilities({ webgpu: false, webgl2: true })
     expect(upscalers.off.available).toBe(true)
     expect(upscalers.fsr1.available).toBe(true)
-    expect(upscalers['anime4k-quality']).toEqual({
-      available: false,
-      reason: 'coming-soon',
-    })
+    expect(upscalers['anime4k-light']).toEqual({ available: true })
+    expect(upscalers['anime4k-quality']).toEqual({ available: true })
     expect(upscalers['real-cugan']).toEqual({
       available: false,
       reason: 'experimental',
     })
+  })
+})
+
+describe('declared but disabled options', () => {
+  it('keeps temporal denoise and Real-CUGAN disabled on a capable device', () => {
+    const caps = detectCapabilities({ webgpu: true, webgl2: true })
+    expect(caps.temporalDenoise).toEqual({
+      available: false,
+      reason: 'coming-soon',
+    })
+    expect(caps.upscalers['real-cugan'].available).toBe(false)
+  })
+
+  it('disables Anime4K with a reason without any GPU API', () => {
+    const caps = detectCapabilities({ webgpu: false, webgl2: false })
+    expect(caps.upscalers['anime4k-quality'].reason).toBe('unsupported-device')
   })
 })
 
@@ -52,6 +66,7 @@ describe('applyRemotePlayback', () => {
     )
     expect(caps.cleanup.reason).toBe('remote-playback')
     expect(caps.upscalers.fsr1.reason).toBe('remote-playback')
+    expect(caps.upscalers['anime4k-quality'].reason).toBe('remote-playback')
   })
 
   it('returns the capabilities untouched when not casting', () => {
