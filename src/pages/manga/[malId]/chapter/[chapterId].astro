@@ -68,7 +68,7 @@ const navClass = 'button-primary justify-center text-sm'
           This chapter is not available right now. Please try again in a moment.
         </p>
       ) : (
-        <ol class="flex flex-col">
+        <ol class="flex flex-col" data-manga-strip>
           {result.pages.map((page) => (
             <li>
               <img
@@ -89,3 +89,13 @@ const navClass = 'button-primary justify-center text-sm'
     </nav>
   </main>
 </Base>
+
+<script>
+  import { initImageRetry } from '@manga/components/manga-reader'
+
+  const start = (): void => {
+    const strip = document.querySelector('[data-manga-strip]')
+    if (strip) initImageRetry(strip)
+  }
+  document.addEventListener('astro:page-load', start)
+</script>

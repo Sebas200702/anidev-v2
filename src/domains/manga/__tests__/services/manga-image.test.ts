@@ -79,4 +79,46 @@ describe('mangaImageService.fetchImage', () => {
     })
     expect(upstream.fetchUpstreamStream).not.toHaveBeenCalled()
   })
+
+  it('retries a transient network failure and then serves the image', async () => {
+    const reset = Object.assign(new AggregateError([], 'connect'), {
+      code: 'ETIMEDOUT',
+    })
+    upstream.fetchUpstreamStream
+      .mockRejectedValueOnce(reset)
+      .mockResolvedValueOnce(imageResponse())
+    const token = mintMangaImageToken({
+      url: 'https://img.example.com/p/1.webp',
+    })
+    const response = await mangaImageService.fetchImage(token)
+    expect(response.status).toBe(200)
+    expect(upstream.fetchUpstreamStream).toHaveBeenCalledTimes(2)
+  })
+
+  it('turns a persistent network failure into a typed 503, never an unknown 500', async () => {
+    upstream.fetchUpstreamStream.mockRejectedValue(
+      new TypeError('fetch failed')
+    )
+    const token = mintMangaImageToken({
+      url: 'https://img.example.com/p/1.webp',
+    })
+    await expect(mangaImageService.fetchImage(token)).rejects.toMatchObject({
+      code: 'STREAM_UPSTREAM_ERROR',
+    })
+    expect(upstream.fetchUpstreamStream).toHaveBeenCalledTimes(3)
+  })
+
+  it('does not retry a typed upstream verdict such as a CDN 429', async () => {
+    const { streamUpstreamError } = await import('../../../streaming/errors')
+    upstream.fetchUpstreamStream.mockRejectedValue(
+      streamUpstreamError({ status: 429 })
+    )
+    const token = mintMangaImageToken({
+      url: 'https://img.example.com/p/1.webp',
+    })
+    await expect(mangaImageService.fetchImage(token)).rejects.toMatchObject({
+      code: 'STREAM_UPSTREAM_ERROR',
+    })
+    expect(upstream.fetchUpstreamStream).toHaveBeenCalledTimes(1)
+  })
 })

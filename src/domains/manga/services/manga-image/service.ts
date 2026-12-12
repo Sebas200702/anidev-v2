@@ -15,7 +15,9 @@ import {
 } from '../../../streaming/hosts'
 import { streamUpstreamError } from '../../../streaming/errors'
 import { fetchUpstreamStream } from '../../../streaming/services/upstream-fetch'
+import { BaseError } from '@shared/errors/base-error'
 import { verifyMangaImageToken } from '../manga-image-token'
+import { MANGA_IMAGE_FETCH_ATTEMPTS } from './constants'
 
 const EXTENSION_TYPES: Record<string, string> = {
   png: 'image/png',
@@ -27,6 +29,34 @@ const EXTENSION_TYPES: Record<string, string> = {
 const guessImageType = (url: string): string => {
   const extension = new URL(url).pathname.split('.').pop()?.toLowerCase() ?? ''
   return EXTENSION_TYPES[extension] ?? 'image/jpeg'
+}
+
+/**
+ * Fetches an upstream image, retrying transient network failures.
+ *
+ * @remarks
+ * CDNs behind several addresses regularly time out on the first connection of
+ * a cold host (`AggregateError [ETIMEDOUT]`); the next attempt succeeds. Typed
+ * errors (host refused, upstream status such as a CDN 429) are already
+ * classified and bubble up untouched, without a retry; a raw network error
+ * that survives every attempt becomes a retryable `STREAM_UPSTREAM_ERROR`
+ * instead of an unknown 500.
+ */
+const fetchWithRetry = async (
+  target: Parameters<typeof fetchUpstreamStream>[0]
+): Promise<Response> => {
+  let lastError: unknown
+  for (let attempt = 1; attempt <= MANGA_IMAGE_FETCH_ATTEMPTS; attempt += 1) {
+    try {
+      return await fetchUpstreamStream(target)
+    } catch (error) {
+      // A typed error is an upstream verdict (status, host refused): asking
+      // again would only feed a 429. Only raw network failures are retried.
+      if (error instanceof BaseError) throw error
+      lastError = error
+    }
+  }
+  throw streamUpstreamError({ url: target.url }, lastError)
 }
 
 export const mangaImageService = {
@@ -42,7 +72,7 @@ export const mangaImageService = {
   async fetchImage(token: string): Promise<Response> {
     const { url, headers } = verifyMangaImageToken(token)
     const base = assertUpstreamHostAllowed(new URL(url).hostname)
-    const upstream = await fetchUpstreamStream({
+    const upstream = await fetchWithRetry({
       url,
       kind: 'seg',
       direct: true,
