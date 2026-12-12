@@ -19,6 +19,7 @@
       "@auth/*": ["./src/domains/auth/*"],
       "@media/*": ["./src/domains/media/*"],
       "@music/*": ["./src/domains/music/*"],
+      "@player/*": ["./src/domains/player/*"],
       "@user/*": ["./src/domains/user/*"],
       "@search/*": ["./src/domains/search/*"],
       "@producer/*": ["./src/domains/producer/*"],
