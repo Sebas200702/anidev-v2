@@ -34,6 +34,7 @@ import {
 import type { DockLinks } from '@player/utils/dock-links'
 import { formatClock } from '@player/utils/format-time'
 import type { EpisodeDockBarViewProps } from './EpisodeDockBarView'
+import { renderEpisodePreview } from './EpisodePreview'
 
 /** Links the page's dock provides. */
 export type EpisodeDockLinks = DockLinks
@@ -87,6 +88,7 @@ export const useBarModel = (
     sections: bar.sections,
     skippable: bar.skippable,
     activeSection: bar.activeSection,
+    renderPreview: renderEpisodePreview,
     tickets: {
       languageValue: languageTicket(selected),
       qualityValue: qualityTicket(session.quality),

@@ -4,6 +4,7 @@
  * @module domains/player/components/EpisodeDockBar/view-types
  */
 import type { PlaybackStatus } from '@player/types'
+import type { ReactNode } from 'react'
 import type { EpisodeTicketsProps } from './EpisodeTickets'
 
 /** Props of {@link EpisodeDockBarView}. */
@@ -20,6 +21,8 @@ export interface EpisodeDockBarViewProps {
   skippable: readonly number[]
   activeSection?: number
   tickets: EpisodeTicketsProps
+  /** Hover preview bubble of the timeline. */
+  renderPreview?: (seconds: number) => ReactNode
   isMuted: boolean
   canPrevious: boolean
   canNext: boolean

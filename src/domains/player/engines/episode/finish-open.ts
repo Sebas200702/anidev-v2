@@ -36,4 +36,5 @@ export const finishOpen = async (
     ctx.createTrack
   )
   ctx.watchCues?.()
+  ctx.refreshPreview?.()
 }

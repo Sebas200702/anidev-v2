@@ -9,7 +9,13 @@
  * arrow keys (±5 s, Home/End) both seek.
  */
 import { formatClock } from '@player/utils/format-time'
-import { type KeyboardEvent, type PointerEvent, useRef } from 'react'
+import {
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  useRef,
+  useState,
+} from 'react'
 
 const KEY_STEP_SECONDS = 5
 
@@ -24,6 +30,8 @@ export interface TimelineProps {
   /** Index of the section that holds the playhead (accent fill). */
   activeSection?: number
   label?: string
+  /** Bubble content for the position under the pointer (E10). */
+  renderPreview?: (seconds: number) => ReactNode
   onSeek: (seconds: number) => void
 }
 
@@ -41,9 +49,11 @@ export function Timeline({
   skippable = [],
   activeSection,
   label = 'Progreso',
+  renderPreview,
   onSeek,
 }: TimelineProps) {
   const trackRef = useRef<HTMLDivElement>(null)
+  const [hover, setHover] = useState<number | null>(null)
   const ratio = duration > 0 ? clamp(position / duration) : 0
   const isSeekable = duration > 0
 
@@ -57,6 +67,9 @@ export function Timeline({
     seekTo(event.clientX)
   }
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const rect = trackRef.current?.getBoundingClientRect()
+    if (renderPreview && rect && rect.width > 0 && isSeekable)
+      setHover(clamp((event.clientX - rect.left) / rect.width))
     if (event.buttons === 1) seekTo(event.clientX)
   }
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -84,6 +97,7 @@ export function Timeline({
       aria-disabled={!isSeekable}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
+      onPointerLeave={() => setHover(null)}
       onKeyDown={onKeyDown}
       className="group/timeline focus-visible:outline-focus relative flex h-8 min-w-0 flex-1 cursor-pointer touch-none items-center focus-visible:outline-2 focus-visible:outline-offset-2"
     >
@@ -112,6 +126,15 @@ export function Timeline({
           )
         })}
       </div>
+      {renderPreview && hover !== null ? (
+        <div
+          aria-hidden="true"
+          style={{ '--hover': `${hover * 100}%` } as never}
+          className="pointer-events-none absolute bottom-full left-[clamp(5.5rem,var(--hover),calc(100%-5.5rem))] z-20 mb-1 -translate-x-1/2"
+        >
+          {renderPreview(hover * duration)}
+        </div>
+      ) : null}
       <i
         aria-hidden="true"
         style={{ '--ratio': `${ratio * 100}%` } as never}

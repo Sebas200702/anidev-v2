@@ -9,6 +9,7 @@
 import EpisodeDockBarShowcase from '@player/components/EpisodeDockBar/EpisodeDockBarShowcase.astro'
 import EpisodeFullscreenBarShowcase from '@player/components/EpisodeFullscreenBar/EpisodeFullscreenBarShowcase.astro'
 import EpisodeOverlayShowcase from '@player/components/EpisodeOverlay/EpisodeOverlayShowcase.astro'
+import PreviewBubbleShowcase from '@player/components/EpisodeDockBar/PreviewBubbleShowcase.astro'
 import SubtitleStylePanelShowcase from '@player/components/SubtitleStylePanel/SubtitleStylePanelShowcase.astro'
 import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
 import type { ShowcaseEntry } from '@components/showcase'
@@ -144,5 +145,27 @@ export const episodeShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'style.position', label: 'Position', kind: 'number' },
     ],
     stageClass: 'max-w-4xl',
+  },
+  {
+    slug: 'timeline-preview',
+    title: 'Timeline preview',
+    owner: 'player',
+    summary:
+      'Bubble over the episode timeline while hovering or scrubbing: a 160 px storyboard frame (here a rectangle of the artwork), the time and the chapter title. Without a storyboard it falls back to a hidden low-quality video, and without that to the time alone.',
+    component: PreviewBubbleShowcase,
+    fixture: {
+      seconds: 96,
+      chapterTitle: 'Opening',
+      spriteUrl: episodeItemFixture.artworkUrl,
+      x: 0,
+      y: 0,
+      width: 320,
+      height: 180,
+    },
+    controls: [
+      { name: 'seconds', label: 'Time (s)', kind: 'number' },
+      { name: 'chapterTitle', label: 'Chapter', kind: 'text' },
+    ],
+    stageClass: 'max-w-md',
   },
 ]
