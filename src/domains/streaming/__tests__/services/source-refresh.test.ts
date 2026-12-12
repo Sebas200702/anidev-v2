@@ -297,3 +297,64 @@ describe('refresh stores the resolved playback', () => {
     await expect(sourceRefresher.refresh(target)).resolves.toBe(true)
   })
 })
+
+describe('poll (follow a resolve the scraper is still running)', () => {
+  it('asks the scraper without forcing a refresh and caches the answer', async () => {
+    requestEpisodeResolve.mockResolvedValue({
+      ...done(true, false),
+      sources: [
+        {
+          provider: 'bee',
+          serverName: null,
+          audio: 'sub',
+          format: 'hls',
+          quality: null,
+          src: 'sealed',
+          headers: null,
+          priority: 20,
+          audioLanguage: 'ja',
+          hardsubLanguage: null,
+        },
+      ],
+    })
+    await sourceRefresher.poll(target)
+    expect(requestEpisodeResolve).toHaveBeenCalledWith({
+      ...target,
+      forceRefresh: false,
+    })
+    expect(setEpisodePlayback).toHaveBeenCalledTimes(1)
+    expect(setEpisodePlayback.mock.calls[0]?.[0]).toMatchObject({
+      episodeId: 42,
+      complete: false,
+    })
+  })
+
+  it('clears the pending flag once the scraper reports completion', async () => {
+    requestEpisodeResolve.mockResolvedValue(done(true, true))
+    await sourceRefresher.poll(target)
+    expect(clearPlaybackPending).toHaveBeenCalledWith(42)
+  })
+
+  it('keeps the pending flag while providers are still running', async () => {
+    requestEpisodeResolve.mockResolvedValue(done(true, false))
+    await sourceRefresher.poll(target)
+    expect(clearPlaybackPending).not.toHaveBeenCalled()
+    expect(markPlaybackPending).toHaveBeenCalledWith(42)
+  })
+
+  it('joins a refresh already in flight instead of asking twice', async () => {
+    const running = deferred()
+    requestEpisodeResolve.mockReturnValue(running.promise)
+    const refreshing = sourceRefresher.refresh(target)
+    const polling = sourceRefresher.poll(target)
+    running.resolve(done(true))
+    await Promise.all([refreshing, polling])
+    expect(requestEpisodeResolve).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not touch the page-load cooldown', async () => {
+    requestEpisodeResolve.mockResolvedValue(done(true))
+    await sourceRefresher.poll(target)
+    expect(claimRefreshCooldown).not.toHaveBeenCalled()
+  })
+})

@@ -33,6 +33,11 @@ vi.mock('../../repositories/episode-source', () => ({
 }))
 
 const getFailureCounts = vi.fn()
+vi.mock('../../repositories/episode-coordinates', () => ({
+  episodeCoordinatesRepository: {
+    getByEpisodeId: vi.fn().mockResolvedValue(undefined),
+  },
+}))
 vi.mock('../../cache/source-health', () => ({
   getFailureCounts,
   markSourceFailed: vi.fn(),

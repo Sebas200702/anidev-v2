@@ -53,12 +53,15 @@ const storePlayback = async (
  * polling endpoint sees it while the scraper works) and cleared when the
  * scraper settles, unless it reports unfinished providers.
  */
-const startRefresh = (target: SourceRefreshTarget): Promise<boolean> => {
+const startRefresh = (
+  target: SourceRefreshTarget,
+  forceRefresh = true
+): Promise<boolean> => {
   const { episodeId } = target
   lastAttemptAt.set(episodeId, Date.now())
   const marked = markPlaybackPending(episodeId)
   const request = providerClient
-    .requestEpisodeResolve({ ...target, forceRefresh: true })
+    .requestEpisodeResolve({ ...target, forceRefresh })
     .then(
       async ({ resolved, complete, sources, subtitles }) => {
         await marked
@@ -88,6 +91,21 @@ export const sourceRefresher = {
    */
   refresh(target: SourceRefreshTarget): Promise<boolean> {
     return inFlight.get(target.episodeId) ?? startRefresh(target)
+  },
+
+  /**
+   * Follows a resolve the scraper is still running, without forcing a new one.
+   *
+   * @remarks
+   * The scraper keeps late providers in its live snapshot and no longer
+   * persists them, so the player's polling asks again until `complete`. A
+   * refresh already in flight is joined. Not gated by the page-load cooldown.
+   *
+   * @param target - Episode coordinates
+   * @returns `true` when the answer carried sources
+   */
+  poll(target: SourceRefreshTarget): Promise<boolean> {
+    return inFlight.get(target.episodeId) ?? startRefresh(target, false)
   },
 
   /**

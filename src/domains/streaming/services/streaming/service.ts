@@ -77,7 +77,11 @@ import type {
 import { getFailureCounts } from '../../cache/source-health'
 import { fetchUpstreamStream } from '../upstream-fetch'
 import { rankSourcesByHealth } from '../source-health'
-import { loadManifestSourceRow, serveWithSourceRefresh } from './source-row'
+import {
+  loadManifestSourceRow,
+  loadSubRequestSourceRow,
+  serveWithSourceRefresh,
+} from './source-row'
 
 const MANIFEST_SEGMENTS = 3
 const SUB_REQUEST_SEGMENTS = 5
@@ -340,7 +344,7 @@ export const streamingService = {
 
     const { sourceId } = parts
     const row = parts.blob
-      ? await episodeSourceRepository.getEpisodeSourceById(sourceId)
+      ? await loadSubRequestSourceRow(sourceId)
       : await loadManifestSourceRow(sourceId)
     if (!row) throw streamSourceNotFound({ sourceId: parts.sourceId })
 

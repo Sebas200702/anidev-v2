@@ -9,12 +9,13 @@ vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
 
-const { set, get, del } = vi.hoisted(() => ({
+const { set, get, del, pttl } = vi.hoisted(() => ({
   set: vi.fn(),
   get: vi.fn(),
   del: vi.fn(),
+  pttl: vi.fn(),
 }))
-vi.mock('@lib/cache/client', () => ({ redis: { set, get, del } }))
+vi.mock('@lib/cache/client', () => ({ redis: { set, get, del, pttl } }))
 
 const store = await import('../../cache/episode-playback')
 
@@ -145,6 +146,80 @@ describe('in-process fallback when Dragonfly is down', () => {
     get.mockRejectedValue(new Error('down'))
     await store.setEpisodePlayback(playback(true))
     await store.deleteEpisodePlayback(9)
+    expect(await store.getCachedEpisodePlayback(9)).toBeUndefined()
+  })
+})
+
+describe('a partial write never shrinks a complete entry', () => {
+  const sourceOf = (provider: string, src: string) => ({
+    ...playback(true).sources[0],
+    ref: `9.${provider}.sub`,
+    provider,
+    src,
+  })
+
+  it('unions by ref, lets the new link win and stays complete', async () => {
+    const existing = {
+      ...playback(true),
+      sources: [sourceOf('sun', 'old-sun'), sourceOf('bee', 'old-bee')],
+    }
+    get.mockResolvedValue(JSON.stringify(existing))
+    pttl.mockResolvedValue(40_000)
+    set.mockResolvedValue('OK')
+
+    await store.setEpisodePlayback({
+      ...playback(false),
+      sources: [sourceOf('sun', 'new-sun')],
+    })
+
+    const [key, payload, mode, ttl] = set.mock.calls[0] ?? []
+    expect(key).toBe('episode-playback:9')
+    expect(mode).toBe('PX')
+    expect(ttl).toBe(40_000)
+    const stored = JSON.parse(payload as string)
+    expect(stored.complete).toBe(true)
+    expect(stored.storedAt).toBe(existing.storedAt)
+    expect(
+      stored.sources.map((s: { ref: string; src: string }) => [s.ref, s.src])
+    ).toEqual([
+      ['9.bee.sub', 'old-bee'],
+      ['9.sun.sub', 'new-sun'],
+    ])
+  })
+
+  it('falls back to a short life when the remaining TTL is unknown', async () => {
+    get.mockResolvedValue(JSON.stringify(playback(true)))
+    pttl.mockResolvedValue(-2)
+    set.mockResolvedValue('OK')
+    await store.setEpisodePlayback(playback(false))
+    expect(set.mock.calls[0]?.[2]).toBe('EX')
+    expect(set.mock.calls[0]?.[3]).toBe(60)
+  })
+
+  it('a complete write replaces whatever was there', async () => {
+    get.mockResolvedValue(JSON.stringify(playback(false)))
+    set.mockResolvedValue('OK')
+    await store.setEpisodePlayback(playback(true))
+    expect(get).not.toHaveBeenCalled()
+    expect(set.mock.calls[0]?.[3]).toBe(86_400)
+  })
+
+  it('a partial write over a partial entry just replaces it', async () => {
+    get.mockResolvedValue(JSON.stringify(playback(false)))
+    set.mockResolvedValue('OK')
+    await store.setEpisodePlayback(playback(false))
+    expect(set.mock.calls[0]?.[3]).toBe(60)
+  })
+})
+
+describe('reading a value of the wrong shape', () => {
+  it.each([
+    '{"foo":1}',
+    '[]',
+    '"text"',
+    '{"episodeId":9,"sources":"x","subtitles":[]}',
+  ])('treats %s as a miss', async (raw) => {
+    get.mockResolvedValue(raw)
     expect(await store.getCachedEpisodePlayback(9)).toBeUndefined()
   })
 })
