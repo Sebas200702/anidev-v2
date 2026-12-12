@@ -9,6 +9,7 @@
  * time. State lives on the gallery element (`data-filter`,
  * `data-pages-shown`), so a re-rendered gallery starts fresh.
  */
+import { playTrailer } from '@player/commands'
 import type { GalleryFilterId } from './types'
 
 const GALLERY_SELECTOR = '[data-media-gallery]'
@@ -16,6 +17,7 @@ const FILTER_SELECTOR = '[data-media-filter]'
 const TILE_SELECTOR = '[data-media-kind]'
 const MORE_SELECTOR = '[data-media-more]'
 const REMAINING_SELECTOR = '[data-media-remaining]'
+const TRAILER_SELECTOR = '[data-trailer-launch]'
 
 const isTileShown = (
   tile: HTMLElement,
@@ -58,6 +60,19 @@ const onClick = (event: MouseEvent) => {
   if (!(event.target instanceof Element)) return
   const gallery = event.target.closest<HTMLElement>(GALLERY_SELECTOR)
   if (!gallery) return
+  const launcher = event.target.closest<HTMLElement>(TRAILER_SELECTOR)
+  if (launcher) {
+    playTrailer(
+      {
+        youtubeId: launcher.dataset.trailerLaunch ?? '',
+        title: launcher.dataset.trailerTitle,
+        subtitle: launcher.dataset.trailerSubtitle,
+        artworkUrl: launcher.dataset.trailerCover,
+      },
+      { isEnqueue: event.shiftKey }
+    )
+    return
+  }
   const chip = event.target.closest<HTMLElement>(FILTER_SELECTOR)
   const filter = chip?.dataset.mediaFilter as GalleryFilterId | undefined
   if (filter) {

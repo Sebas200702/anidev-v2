@@ -9,12 +9,16 @@
  * `object-contain` with padding so they are not cropped). Tiles past the first
  * `page` render `hidden`; the gallery script reveals them. Images are viewer items (`data-viewer-group`) whose `href` is the
  * full-size file, so without JS the link still opens it. Videos have no
- * thumbnail, so they reuse the anime banner under a play glyph and open the
- * trailer in a new tab.
+ * thumbnail, so they reuse the anime banner under a play glyph. A YouTube
+ * trailer is a launcher: the click plays it in the persistent player (Shift
+ * queues it, `data-trailer-*` carry what the player needs) and "Abrir en
+ * YouTube" stays beside it as a secondary link. Anything else keeps the plain
+ * link that opens in a new tab.
  */
 import Picture from '@components/picture/picture.astro'
 import type { AnimeMediaItem } from '@anime/types'
-import { IconPlayerPlay } from '@tabler/icons-react'
+import { parseYouTubeRef } from '@player/utils/youtube-ref'
+import { IconExternalLink, IconPlayerPlay } from '@tabler/icons-react'
 import { getDownloadName } from './bento'
 import { MEDIA_TYPE_LABELS, TILE_SPAN_CLASSES, VIEWER_GROUP } from './constants'
 import { getMediaCategory, isTransparentArt, isVideoMedia } from './helpers'
@@ -37,7 +41,18 @@ const kindLabel = isVideo
     `${item.mediaType.charAt(0).toUpperCase()}${item.mediaType.slice(1)}`)
 const isArt = isTransparentArt(item)
 const imageUrl = isVideo ? backdropUrl : item.url
-const linkProps = isVideo
+const trailerRef = isVideo ? parseYouTubeRef(item.url) : undefined
+const Tag = trailerRef ? 'button' : 'a'
+const linkProps = trailerRef
+  ? {
+      type: 'button' as const,
+      'aria-label': `Play ${kindLabel} of ${title}`,
+      'data-trailer-launch': trailerRef.id,
+      'data-trailer-title': `${title} · ${kindLabel}`,
+      'data-trailer-subtitle': title,
+      'data-trailer-cover': backdropUrl,
+    }
+  : isVideo
   ? {
       target: '_blank',
       rel: 'noopener',
@@ -56,12 +71,12 @@ const linkProps = isVideo
   data-media-page={page}
   data-tile-shape={shape}
   hidden={page > 1}
-  class:list={['min-w-0', TILE_SPAN_CLASSES[shape]]}
+  class:list={['relative min-w-0', TILE_SPAN_CLASSES[shape]]}
 >
-  <a
-    href={item.url}
+  <Tag
+    href={trailerRef ? undefined : item.url}
     {...linkProps}
-    class="group border-border hover:border-border-strong focus-visible:outline-focus bg-surface-raised relative block h-full overflow-hidden rounded-lg border focus-visible:outline-2 focus-visible:outline-offset-2"
+    class="group border-border hover:border-border-strong focus-visible:outline-focus bg-surface-raised relative block h-full w-full cursor-pointer overflow-hidden rounded-lg border text-left focus-visible:outline-2 focus-visible:outline-offset-2"
   >
     <Picture
       imageUrl={imageUrl}
@@ -85,5 +100,19 @@ const linkProps = isVideo
     >
       {kindLabel}
     </span>
-  </a>
+  </Tag>
+  {
+    trailerRef && (
+      <a
+        href={item.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Abrir en YouTube: ${kindLabel} of ${title} (opens in a new tab)`}
+        title="Abrir en YouTube"
+        class="bg-surface/85 text-on-surface hover:bg-surface focus-visible:outline-focus rounded-editorial absolute top-2 right-2 grid size-8 place-items-center focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
+        <IconExternalLink className="size-4" strokeWidth={2} aria-hidden="true" />
+      </a>
+    )
+  }
 </li>
