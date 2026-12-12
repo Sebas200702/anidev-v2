@@ -8,6 +8,7 @@
 export const SHOWCASE_OWNERS = [
   { id: 'shared', label: 'Shared' },
   { id: 'anime', label: 'Anime' },
+  { id: 'player', label: 'Player' },
   { id: 'user', label: 'User' },
 ] as const
 

@@ -1,0 +1,15 @@
+---
+/**
+ * QueueColumnShowcase — static render of the queue column for `/showcase`.
+ *
+ * @module domains/player/components/QueueColumn/QueueColumnShowcase
+ */
+import { QueueColumnView } from './QueueColumnView'
+import type { QueueColumnViewProps } from './QueueColumnView'
+
+type Props = Omit<QueueColumnViewProps, 'onSelect'>
+
+const props = Astro.props as Props
+---
+
+<QueueColumnView {...props} onSelect={() => {}} />

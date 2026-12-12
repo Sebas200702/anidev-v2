@@ -38,8 +38,8 @@ const scanDock = (): DockRefs => {
   }
 }
 
-/** Applies the layer mode and the dock's `data-state`. */
-const applyMode = (dock: DockRefs, allowLoad: boolean) => {
+/** Applies the layer mode and the dock's `data-state`, loading an idle dock's item (paused). */
+export const applyDockMode = (dock: DockRefs, allowLoad: boolean): void => {
   const current = selectCurrentItem(playerStore.getState())
   const { layerMode, dockState } = resolveDockMode(current, dock.item)
   if (allowLoad && dockState === 'idle' && dock.item) {
@@ -47,6 +47,7 @@ const applyMode = (dock: DockRefs, allowLoad: boolean) => {
     playerStore.setState((state) => ({
       playback: { ...state.playback, status: 'paused' },
     }))
+    return applyDockMode(dock, false)
   }
   if (dock.element) dock.element.dataset.state = dockState
   playerStore.setState((state) =>
@@ -65,7 +66,7 @@ export const useDock = (): DockRefs => {
     const scan = () => {
       current = scanDock()
       setDock(current)
-      applyMode(current, true)
+      applyDockMode(current, true)
       unfreezeLayer()
     }
     const onBeforeSwap = () => {
@@ -88,7 +89,7 @@ export const useDock = (): DockRefs => {
         state.queue.cursor === previous.queue.cursor
       )
         return
-      applyMode(current.element ? current : scanDock(), false)
+      applyDockMode(current.element ? current : scanDock(), false)
     })
 
     scan()
