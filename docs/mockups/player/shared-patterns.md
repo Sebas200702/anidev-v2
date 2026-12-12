@@ -9,9 +9,17 @@ Sources: `DESIGN.md`, `src/styles/{tokens,utilities,motion}.css`, the current
 redesign. Nothing here introduces a new colour: only `@theme` tokens. Mockups copy the real
 token values into a `:root` block; use the token names below, never raw hex.
 
-Status: **v5** (SHELL, 2026-12-12). Items marked **(verify)** are assumptions to confirm in code review.
+Status: **v6** (SHELL, 2026-12-12). Items marked **(verify)** are assumptions to confirm in code review.
 
 Changelog
+- v6 (round 4, misread corrected): the "controls outside the video" request was about the
+  **docked video player on the page**, never the floating mini-player. New §15.6 defines the
+  **docked bar below the video** and its fullscreen overlay variant. Menus from the docked bar
+  open downward.
+- v6 (round 4b): the floating mini is kept **exactly as in round 3** (clean video, controls in
+  two rows below inside the card), which the user approved. A brief round-1 restoration was
+  reverted; §15.1 and FIG. 05–08 describe the round-3 mini again. §15.6 and FIG. 22–24 are
+  unchanged.
 - v5 (round 3 correction): "real" means real images and data from the database, not captured
   pages. Mockups are hand-built artboards in the real design language (tokens, Kode Mono +
   Nunito Sans, button/chip/row styles rebuilt by hand); no iframes, no captured DOM, no site
@@ -400,6 +408,10 @@ sits over media is a pill-action; `.button-*` only inside panels/drawers.
 
 ### 15.1 MiniPlayer anatomy — video kinds (episode, trailer, music in video mode)
 
+Approved by the user as drawn in round 3 ("el del mini player estaba bien"). It is **not**
+affected by the docked-bar rule of §15.6; the round-1 variant (controls overlaid on the
+video) is withdrawn.
+
 The video stays **clean**: no scrim, no buttons, no handles drawn on top of it. Everything
 is in two rows under the video, inside the same card (`shell.html` FIG. 05).
 
@@ -517,3 +529,43 @@ Journey's End", EP 2 "It Didn't Have to Be Magic...", OP "Yuusha" (YOASOBI), ED 
 Anywhere" (milet), OP "Haru" (Yorushika), theme "bliss" (S1, no streams/artists = the real
 unplayable example), Berserk and JoJo covers for manga. Desktop artboards are drawn at 1440
 and mobile at 390, scaled down in the canvas.
+
+### 15.6 Docked video player: clean frame + control bar below (episode, trailer, music video)
+
+User rule: **when the video is docked on the page (not fullscreen) the frame is clean and the
+control bar sits outside and below it** (`shell.html` FIG. 10, 22, 24). Does not apply to the
+floating mini, to audio mode, or to manga.
+
+- **Over the video** only transient overlays: loading spinner, subtitles, "Omitir apertura"
+  pill (`pill-action`), next-episode countdown card, resume card, error stage (FIG. 24). No
+  control bar, no scrim-bottom, no title row over the picture while docked.
+- **Bar** (`dbar`): attached under the frame inside the **player column** (never under the
+  queue column), `surface-raised` fill, 1px `border`, radius `0 0 2px 2px`, padding 6/12/8.
+  Height ≈ 76px = timeline row 16px + button row 44px + padding. Desktop total width = the
+  player column.
+- **Row 1 – timeline**: full width, same slider vocabulary (§6) re-coloured for a panel:
+  track `neutral-700`, buffered `neutral-500`, played `brand-700`, skippable chapters
+  `brand-300/35`, 14px thumb, hover preview above the thumb.
+- **Row 2 – buttons**, left → right in three groups:
+  1. *Playback*: play/pause, previous, next, mute + 84px volume slider, time `04:02 / 24:00`,
+     current chapter label (`brand-300`, 10px).
+  2. *Language & stream*: label menus **Idioma** (`ES · SUB`), **Calidad** (`Auto`), **Velocidad**
+     (`1×`) — 44px tall, label `neutral-400` + value `neutral-50`.
+  3. *Tools* after a 24px divider: cast, PiP, queue, settings, fullscreen (always last).
+  Kind differences: trailer drops Idioma/Calidad/Cast/PiP, keeps subtitles icon and "Abrir en
+  YouTube"; music video shows Audio|Video segmented, version, resolution.
+- **Menus** open **downward** from the bar (they cover page text rather than the picture, so
+  the user keeps seeing subtitle/quality changes); flip upward only if there is no room
+  below. Menu style stays §5; the Idioma menu has the `SUB | HARDSUB | DUB` underline
+  segmented row, Audio and Subtítulos groups and, only under "Avanzado", the explicit manual
+  "Servidor" row (§15.4).
+- **Mobile 390**: the bar sits under the video, edge to edge (`margin 0 -16px`), 40px buttons;
+  visible: play, next, time, language (cc), queue, "⋯" (quality, speed, cast, PiP, settings,
+  volume as bottom sheet), fullscreen. No volume slider (hardware).
+- **Fullscreen / landscape** (FIG. 23): the same bar **overlays** the picture again: the shell
+  container goes fullscreen, `scrim-bottom` 160px, track `white/30` + buffered `white/45` +
+  `brand-700` fill (§6 media colours), title row with `scrim-top` at the top-left, auto-hide
+  after 3s of inactivity (always visible when paused or focused), menus open **upward**.
+  Exiting fullscreen returns the bar below the video.
+- Queue column stays beside the player (§15.2); the bar belongs to the player column only.
+- Reduced motion: no fade on auto-hide, bar and overlays toggle instantly.
