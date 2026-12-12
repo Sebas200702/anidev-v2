@@ -10,20 +10,37 @@
  * Targets whatever `DATABASE_URL` points to, so run it against the local
  * database unless you mean to update the deployed one.
  */
-import { and, asc, gt, inArray, isNull, eq } from 'drizzle-orm'
+import { readFileSync } from 'node:fs'
+import { and, asc, eq, gt, inArray, isNull } from 'drizzle-orm'
 import sharp from 'sharp'
 import { db } from '../src/lib/db/client'
 import { animeMedia } from '../src/lib/db/schemas/anime-media'
 
 const DEFAULT_TYPES = ['banner', 'background', 'clearart']
-const BATCH_SIZE = 200
-const CONCURRENCY = 32
+const BATCH_SIZE = 2_000
+const CONCURRENCY = Number(process.env.CONCURRENCY ?? 200)
 const FETCH_TIMEOUT_MS = 15_000
+const ATTEMPTS = 3
+/** Bytes fetched first: image headers sit at the start of the file. */
+const HEAD_BYTES = 65_535
 
 const types = process.argv.length > 2 ? process.argv.slice(2) : DEFAULT_TYPES
 
-/** Bytes fetched first: image headers sit at the start of the file. */
-const HEAD_BYTES = 65_535
+/**
+ * Optional `user:pass@host:port` lines (one proxy each), from the file named
+ * by `PROXY_FILE`. Kept out of the repo: it holds credentials. Requests are
+ * spread over them round-robin; with none, requests go direct.
+ */
+const proxies = process.env.PROXY_FILE
+  ? readFileSync(process.env.PROXY_FILE, 'utf8')
+      .split(/\s+/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => `http://${line}`)
+  : []
+let nextProxy = 0
+const takeProxy = (): string | undefined =>
+  proxies.length ? proxies[nextProxy++ % proxies.length] : undefined
 
 /** Dimensions read from `bytes`, `undefined` when they are not enough. */
 const readSize = async (bytes: ArrayBuffer) => {
@@ -35,31 +52,64 @@ const readSize = async (bytes: ArrayBuffer) => {
   }
 }
 
+type Outcome = { size?: { width: number; height: number }; retry?: boolean }
+
+/** One attempt through one proxy; `retry` marks a transport failure. */
+const attempt = async (src: string): Promise<Outcome> => {
+  const proxy = takeProxy()
+  const get = (headers?: Record<string, string>) =>
+    fetch(src, {
+      headers,
+      proxy,
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    } as RequestInit)
+  try {
+    const head = await get({ Range: `bytes=0-${HEAD_BYTES}` })
+    if (head.status === 404 || head.status === 410) return {}
+    if (!head.ok) return { retry: true }
+    const partial = await readSize(await head.arrayBuffer())
+    if (partial || head.status === 200) return { size: partial }
+    const full = await get()
+    return full.ok
+      ? { size: await readSize(await full.arrayBuffer()) }
+      : { retry: true }
+  } catch {
+    return { retry: true }
+  }
+}
+
 /**
  * Pixel size of the image at `src`, `undefined` when it cannot be read.
  *
- * @remarks Tries the first {@link HEAD_BYTES} only (a ranged request; a server
- * that ignores `Range` answers 200 with the whole body, which also works) and
- * falls back to the complete file when the header was not enough.
+ * @remarks Reads only the first {@link HEAD_BYTES} (a server ignoring `Range`
+ * answers 200 with the whole body, which also works), falling back to the full
+ * file. Transport failures (dead proxy, timeout, 429/5xx) retry through the
+ * next proxy up to {@link ATTEMPTS} times; 404/410 are final.
  */
 const measure = async (src: string) => {
-  const get = (headers?: Record<string, string>) =>
-    fetch(src, { headers, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) })
-  try {
-    const head = await get({ Range: `bytes=0-${HEAD_BYTES}` })
-    if (!head.ok) return undefined
-    const partial = await readSize(await head.arrayBuffer())
-    if (partial || head.status === 200) return partial
-    const full = await get()
-    return full.ok ? await readSize(await full.arrayBuffer()) : undefined
-  } catch {
-    return undefined
+  for (let i = 0; i < ATTEMPTS; i++) {
+    const outcome = await attempt(src)
+    if (!outcome.retry) return outcome.size
   }
+  return undefined
 }
 
 let cursor = 0
 let measured = 0
 let failed = 0
+
+/** Runs `task` over `items` keeping `CONCURRENCY` in flight at all times. */
+const pool = async <T>(items: T[], task: (item: T) => Promise<void>) => {
+  let index = 0
+  const worker = async () => {
+    while (index < items.length) await task(items[index++])
+  }
+  await Promise.all(Array.from({ length: CONCURRENCY }, worker))
+}
+
+console.log(
+  `backfill: ${types} | concurrency ${CONCURRENCY} | ${proxies.length} proxies`
+)
 
 for (;;) {
   const rows = await db
@@ -77,19 +127,15 @@ for (;;) {
   if (rows.length === 0) break
   cursor = rows[rows.length - 1].id
 
-  for (let i = 0; i < rows.length; i += CONCURRENCY) {
-    await Promise.all(
-      rows.slice(i, i + CONCURRENCY).map(async ({ id, src }) => {
-        const size = await measure(src)
-        if (!size) {
-          failed++
-          return
-        }
-        await db.update(animeMedia).set(size).where(eq(animeMedia.id, id))
-        measured++
-      })
-    )
-  }
+  await pool(rows, async ({ id, src }) => {
+    const size = await measure(src)
+    if (!size) {
+      failed++
+      return
+    }
+    await db.update(animeMedia).set(size).where(eq(animeMedia.id, id))
+    measured++
+  })
   console.log(`media dimensions: ${measured} measured, ${failed} failed`)
 }
 
