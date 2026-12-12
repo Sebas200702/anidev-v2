@@ -3,6 +3,27 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.40.0](https://github.com/Sebas200702/anidev-v2/compare/v0.39.0...v0.40.0) (2026-12-12)
+
+### Features
+
+- **db:** add party_room and party_member tables ([172b4e8](https://github.com/Sebas200702/anidev-v2/commit/172b4e8161eff360676bc4bc1b0cf1698a745944))
+- **party:** add command sequencer with revision CAS and idempotency ([96e8e0e](https://github.com/Sebas200702/anidev-v2/commit/96e8e0e5e1d5582ca065b21b783aff3f8599869e))
+- **party:** add event publisher, pub/sub hub and SSE stream ([67f818d](https://github.com/Sebas200702/anidev-v2/commit/67f818d09a8eeda82cd770fa006789b56ce2b7ee))
+- **party:** add member repository, request schemas and room service ([22b226e](https://github.com/Sebas200702/anidev-v2/commit/22b226ec710cce6d1a950d488292790bb9f7a7e8))
+- **party:** add room repository, role policy and password helpers ([f5ff285](https://github.com/Sebas200702/anidev-v2/commit/f5ff285b02f26f80902caf7e9ac7db155ad2cd9d))
+- **party:** add room REST routes and SSE endpoint ([6533de5](https://github.com/Sebas200702/anidev-v2/commit/6533de5c979311b771402fd6e7c3b7fecb1dd8da))
+- **party:** add server-authoritative room queue with per-room command lock ([9351b42](https://github.com/Sebas200702/anidev-v2/commit/9351b428ebd7c429d9d111dc50d3173f86bc73b3))
+- **party:** close idle rooms with a lazy in-process sweeper ([0841450](https://github.com/Sebas200702/anidev-v2/commit/0841450b02ced700f26019641e583a0576d26987))
+- **party:** store live playback state in Dragonfly ([98d289a](https://github.com/Sebas200702/anidev-v2/commit/98d289ac5b3adbe912fa896087b260a28c4c5569))
+
+### Documentation
+
+- **party:** add spec, player contract and party rate-limit bucket ([cb12639](https://github.com/Sebas200702/anidev-v2/commit/cb12639a8062edd27bd7b54766826a3ccb22cf82))
+- **party:** document the server-owned room queue and refresh README and AGENTS ([3e74c05](https://github.com/Sebas200702/anidev-v2/commit/3e74c054a920e17ada9c70be40a16c044efd95f3))
+- **roadmap:** rewrite with real state and add AniParty ([997234e](https://github.com/Sebas200702/anidev-v2/commit/997234e46fcde24c4ef2a2f3c1d6d58ab2910b2f))
+- apply Biome markdown formatting ([f755a55](https://github.com/Sebas200702/anidev-v2/commit/f755a553aa14c3db829da44a56237090ee2f3999))
+
 ## [0.39.0](https://github.com/Sebas200702/anidev-v2/compare/v0.38.1...v0.39.0) (2026-12-12)
 
 ### Features
