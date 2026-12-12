@@ -17,10 +17,11 @@ export type ResumePref = 'auto' | 'start' | 'ask'
 /** Mini-player snapping behaviour. */
 export type MiniSnap = 'corners' | 'edges' | 'free'
 
-/** Mini-player placement, as viewport percentages (0-100). */
+/** Mini-player placement (viewport percentages, 0-100) and card width. */
 export interface MiniPrefs {
   x: number
   y: number
+  /** Card width in px, between the mini minimum and maximum. */
   width: number
   snap: MiniSnap
 }
@@ -38,6 +39,8 @@ export interface PlayerPrefs {
   isMuted: boolean
   /** Music crossfade, 0-12 seconds. */
   crossfadeSeconds: number
+  /** Float the media into the mini-player when its dock scrolls out of view. */
+  floatOnScroll: boolean
   video: VideoPrefs
   mini: MiniPrefs
 }

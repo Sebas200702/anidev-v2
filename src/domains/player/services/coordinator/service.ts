@@ -6,8 +6,10 @@
  * - **Activation**: when the current uid changes (or the item must restart)
  *   it resolves the engine, loads from the saved position and plays unless the
  *   restored state is paused.
- * - **Transitions**: hard cut. Crossfade arrives with the queue phase; the
- *   coordinator only preloads the next item when little time remains.
+ * - **Transitions**: hard cut, except music to music with a crossfade
+ *   preference: a second engine starts the next track at zero gain and both
+ *   gains ramp (see `crossfade.ts`). The next item is warmed when
+ *   `remaining < max(crossfade + 10 s, 20 s)`.
  * - **Errors**: a fatal engine error marks the item and skips it; after every
  *   item of the queue failed in a row it stops, so `repeat: all` cannot loop.
  * The store is the source of truth for play/pause: surfaces write the status
@@ -27,8 +29,14 @@ import type {
 import { getPositionAt } from '@player/utils/playback-position'
 import type { EngineRegistry } from '../engine-registry'
 import type { PlaybackControls } from './controls'
+import { createCrossfader, type Incoming } from './crossfade'
 import { pickDetails } from './details'
-import { getNextUid, shouldPreload } from './preload'
+import {
+  getCrossfadeSeconds,
+  getNextUid,
+  shouldCrossfade,
+  shouldPreload,
+} from './preload'
 
 /** Collaborators of {@link createCoordinator}; defaults are the singletons. */
 export interface CoordinatorDeps {
@@ -68,6 +76,13 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
   let errorStreak = 0
   let isSettling = false
   let hasStarted = false
+  let crossfadeUid: string | undefined
+  let incoming: Incoming | undefined
+  const crossfader = createCrossfader({
+    registry,
+    getSurface,
+    getVolume: () => effectiveVolume(),
+  })
 
   const patch = (change: Partial<PlaybackState>) =>
     store.setState((state) => ({ playback: { ...state.playback, ...change } }))
@@ -120,8 +135,12 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
     const upcoming = nextUid === undefined ? undefined : queue.items[nextUid]
     if (!upcoming || nextUid === preloadedUid) return
     const { position, duration } = engine.getSnapshot()
-    if (!shouldPreload(position, duration, item.transition.crossfadeSeconds))
-      return
+    const seconds = getCrossfadeSeconds(
+      store.getState().prefs.crossfadeSeconds,
+      item,
+      upcoming
+    )
+    if (!shouldPreload(position, duration, seconds)) return
     preloadedUid = nextUid
     registry
       .get(upcoming.kind)
@@ -129,11 +148,39 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
       .catch(() => {})
   }
 
+  const maybeCrossfade = (item: MediaItem) => {
+    if (!engine || crossfader.isBusy || !abort) return
+    const { queue, prefs, playback } = store.getState()
+    const nextUid = getNextUid(queue)
+    const upcoming = nextUid === undefined ? undefined : queue.items[nextUid]
+    if (!upcoming || nextUid === crossfadeUid || playback.status !== 'playing')
+      return
+    const seconds = getCrossfadeSeconds(prefs.crossfadeSeconds, item, upcoming)
+    const { position, duration } = engine.getSnapshot()
+    if (!shouldCrossfade(position, duration, seconds)) return
+    crossfadeUid = nextUid
+    const mine = abort
+    void crossfader
+      .begin(upcoming, engine, seconds, mine.signal)
+      .then((started) => {
+        if (!started) return
+        if (abort !== mine || activeUid !== item.uid)
+          return started.engine.destroy()
+        incoming = started
+        send({ type: 'next', reason: 'ended' })
+        if (incoming) {
+          incoming = undefined
+          started.engine.destroy()
+        }
+      })
+  }
+
   const onEvent = (event: EngineEvent, item: MediaItem) => {
     if (event.type === 'timeupdate') {
       errorStreak = 0
       syncPosition()
       maybePreload(item)
+      maybeCrossfade(item)
     } else if (event.type === 'infochange' && engine)
       patch({ details: pickDetails(engine.getSnapshot()) })
     else if (event.type === 'ended') handleEnded(item)
@@ -157,6 +204,7 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
     activeUid = uid
     activeNonce = state.queue.restartNonce
     preloadedUid = undefined
+    crossfadeUid = undefined
     hasStarted = false
     isSettling = true
     patch({ details: undefined })
@@ -193,6 +241,28 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
     }
   }
 
+  /** Takes over the engine the crossfade already started. */
+  const adopt = (taken: Incoming, uid: string) => {
+    const item = store.getState().queue.items[uid]
+    const outgoing = engine
+    abort?.abort()
+    abort = undefined
+    stopEngine()
+    activeUid = uid
+    activeNonce = store.getState().queue.restartNonce
+    preloadedUid = undefined
+    hasStarted = false
+    patch({ details: undefined })
+    if (outgoing)
+      crossfader.retire(outgoing, store.getState().prefs.crossfadeSeconds)
+    registry.adopt(taken.engine.kind, taken.engine)
+    engine = taken.engine
+    stopEngine = engine.subscribe((event) => onEvent(event, item))
+    syncPosition()
+    setStatus('playing')
+    markStarted(item)
+  }
+
   const applyStatus = (status: PlaybackStatus) => {
     if (!engine || isSettling) return
     const engineStatus = engine.getSnapshot().status
@@ -212,8 +282,13 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
         engine?.pause()
         activeUid = undefined
       }
-    } else if (uid !== activeUid) void activate(uid, false)
-    else if (state.queue.restartNonce !== activeNonce) void activate(uid, true)
+    } else if (uid !== activeUid) {
+      const taken = incoming?.uid === uid ? incoming : undefined
+      incoming = undefined
+      if (taken) adopt(taken, uid)
+      else void activate(uid, false)
+    } else if (state.queue.restartNonce !== activeNonce)
+      void activate(uid, true)
     if (!previous) return
     if (state.playback.status !== previous.playback.status)
       applyStatus(state.playback.status)
@@ -259,6 +334,7 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
         unsubscribe()
         abort?.abort()
         stopEngine()
+        crossfader.dispose()
         void registry.destroyAll()
         engine = undefined
         activeUid = undefined

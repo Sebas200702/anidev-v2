@@ -63,4 +63,8 @@ export const queueRowsFixture = {
     },
   ],
   summary: '4 ítems · 12:40',
+  isShuffle: false,
+  repeat: 'off' as const,
+  crossfadeSeconds: 4,
+  canCrossfade: true,
 }

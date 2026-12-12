@@ -7,6 +7,7 @@
  * - dock for another item while something is current: the item keeps playing
  *   in the mini-player and the dock offers "play here";
  * - dock and nothing current: the shell loads the dock's item, paused;
+ * - dock for the current item scrolled out of view (`isFloating`): mini;
  * - no dock: mini while something is current, hidden otherwise.
  */
 import type { LayerMode, MediaItem } from '@player/types'
@@ -25,15 +26,17 @@ export interface DockMode {
  *
  * @param current - Item at the queue cursor, if any
  * @param dock - Item the page's dock shows, if the page has a dock
+ * @param isFloating - The dock is out of view and the user floats on scroll
  */
 export const resolveDockMode = (
   current: MediaItem | undefined,
-  dock: MediaItem | null
+  dock: MediaItem | null,
+  isFloating = false
 ): DockMode => {
   if (!dock)
     return { layerMode: current ? 'mini' : 'hidden', dockState: 'none' }
   if (!current) return { layerMode: 'docked', dockState: 'idle' }
   if (current.resourceId === dock.resourceId)
-    return { layerMode: 'docked', dockState: 'active' }
+    return { layerMode: isFloating ? 'mini' : 'docked', dockState: 'active' }
   return { layerMode: 'mini', dockState: 'other' }
 }

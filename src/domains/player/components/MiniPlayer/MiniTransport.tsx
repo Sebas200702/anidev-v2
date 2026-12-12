@@ -24,7 +24,7 @@ export interface MiniTransportProps {
   onToggle: () => void
   onPrevious: () => void
   onNext: () => void
-  onQueue?: () => void
+  onQueue: () => void
 }
 
 /** Previous, play/pause, next, time and the optional queue button. */
@@ -66,16 +66,14 @@ export function MiniTransport(props: MiniTransportProps) {
         <span className="text-neutral-400"> / {props.durationLabel}</span>
       </span>
       <span className="flex-1" />
-      {props.onQueue ? (
-        <button
-          type="button"
-          aria-label="Ver la cola"
-          className={BUTTON}
-          onClick={props.onQueue}
-        >
-          <IconPlaylist aria-hidden="true" className="size-5" strokeWidth={2} />
-        </button>
-      ) : null}
+      <button
+        type="button"
+        aria-label="Ver la cola"
+        className={BUTTON}
+        onClick={props.onQueue}
+      >
+        <IconPlaylist aria-hidden="true" className="size-5" strokeWidth={2} />
+      </button>
     </div>
   )
 }

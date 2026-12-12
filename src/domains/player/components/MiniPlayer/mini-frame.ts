@@ -40,6 +40,15 @@ export const savePosition = ({ x, y }: PercentPosition) =>
     prefs: { ...state.prefs, mini: { ...state.prefs.mini, x, y } },
   }))
 
+/** Stores the card width (px) in the prefs. */
+export const saveWidth = (width: number) =>
+  playerStore.setState((state) => ({
+    prefs: { ...state.prefs, mini: { ...state.prefs.mini, width } },
+  }))
+
+/** Width saved in the prefs, in px. */
+export const savedWidth = (): number => playerStore.getState().prefs.mini.width
+
 /** Position saved in the prefs. */
 export const savedPosition = (): PercentPosition => {
   const { x, y } = playerStore.getState().prefs.mini

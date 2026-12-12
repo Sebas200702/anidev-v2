@@ -8,8 +8,11 @@ import { MiniPlayerView } from '@player/components/MiniPlayer'
 import { getQueueRows, QueueColumnView } from '@player/components/QueueColumn'
 import { Timeline } from '@player/components/Timeline'
 import { createQueueState } from '@player/services/queue'
+import { MobileBarView } from '@player/components/MobileBar/MobileBarView'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+
+vi.mock('astro:transitions/client', () => ({ navigate: vi.fn() }))
 import { queueOf } from '../helpers/queue'
 
 const noop = vi.fn()
@@ -26,25 +29,67 @@ describe('MiniPlayerView', () => {
     onPrevious: noop,
     onNext: noop,
     onClose: noop,
+    onQueue: noop,
   }
 
-  it('shows the item, a pause button while playing and no queue button', () => {
+  it('shows the item, a pause button while playing and the queue button', () => {
     const html = renderToStaticMarkup(
       <MiniPlayerView {...base} status="playing" />
     )
     expect(html).toContain('Yuusha')
     expect(html).toContain('YOASOBI')
     expect(html).toContain('aria-label="Pausar"')
-    expect(html).not.toContain('Ver la cola')
+    expect(html).toContain('Ver la cola')
     expect(html).toContain('data-mini-media')
+    expect(html).not.toContain('Cambiar el tamaño')
+    expect(html).not.toContain('Abrir en su página')
   })
 
-  it('offers play when paused and the queue when the page has a column', () => {
+  it('offers play when paused, the expand button and the resize corner', () => {
     const html = renderToStaticMarkup(
-      <MiniPlayerView {...base} status="paused" onQueue={noop} />
+      <MiniPlayerView
+        {...base}
+        status="paused"
+        width={420}
+        onExpand={noop}
+        onResizeDown={noop}
+      />
     )
     expect(html).toContain('aria-label="Reproducir"')
+    expect(html).toContain('Abrir en su página')
+    expect(html).toContain('Cambiar el tamaño')
+    expect(html).toContain('--mini-w:420px')
+  })
+})
+
+describe('MobileBarView', () => {
+  const props = {
+    title: 'Yuusha',
+    subtitle: 'YOASOBI',
+    thumb: 'square' as const,
+    progress: 0.5,
+    onToggle: noop,
+    onNext: noop,
+    onQueue: noop,
+    onClose: noop,
+  }
+
+  it('renders the controls and hides itself from md', () => {
+    const html = renderToStaticMarkup(
+      <MobileBarView {...props} status="playing" />
+    )
+    expect(html).toContain('md:hidden')
+    expect(html).toContain('aria-label="Pausar"')
     expect(html).toContain('Ver la cola')
+    expect(html).toContain('Cerrar reproductor')
+    expect(html).not.toContain('Abrir Yuusha')
+  })
+
+  it('makes the title open the item page when there is one', () => {
+    const html = renderToStaticMarkup(
+      <MobileBarView {...props} status="paused" onExpand={noop} />
+    )
+    expect(html).toContain('Abrir Yuusha')
   })
 })
 
@@ -98,30 +143,55 @@ describe('Timeline', () => {
 })
 
 describe('queue column', () => {
+  const actions = {
+    onSelect: noop,
+    onRemove: noop,
+    onPlayNext: noop,
+    onMove: noop,
+    onKeyMove: noop,
+    onClear: noop,
+    onClearHistory: noop,
+    onShuffle: noop,
+    onRepeat: noop,
+    onCrossfade: noop,
+  }
+  const render = (queue: ReturnType<typeof queueOf>) =>
+    renderToStaticMarkup(
+      <QueueColumnView
+        {...getQueueRows(queue)}
+        crossfadeSeconds={4}
+        actions={actions}
+      />
+    )
+
   it('groups current, upcoming and history rows', () => {
     const queue = queueOf('a', 'b', 'c')
-    const rows = getQueueRows({
-      ...queue,
-      cursor: 1,
-      history: ['a'],
-    })
+    const rows = getQueueRows({ ...queue, cursor: 1, history: ['a'] })
     expect(rows.current?.uid).toBe('b')
     expect(rows.upcoming.map((row) => row.uid)).toEqual(['c'])
     expect(rows.history.map((row) => row.uid)).toEqual(['a'])
     expect(rows.summary).toBe('3 ítems')
-    const html = renderToStaticMarkup(
-      <QueueColumnView {...rows} onSelect={noop} />
-    )
+    const html = render({ ...queue, cursor: 1, history: ['a'] })
     expect(html).toContain('Reproduciendo')
     expect(html).toContain('A continuación · 1')
     expect(html).toContain('Historial · 1')
   })
 
+  it('gives upcoming rows a grip, remove and, past the first, play next', () => {
+    const html = render(queueOf('a', 'b', 'c'))
+    expect(html).toContain('Reordenar b')
+    expect(html).toContain('Quitar c de la cola')
+    expect(html).toContain('Reproducir c a continuación')
+    expect(html).not.toContain('Reproducir b a continuación')
+    expect(html).not.toContain('Reordenar a')
+  })
+
+  it('shows the crossfade slider only when music is queued', () => {
+    expect(render(queueOf('a'))).toContain('Fundido')
+    expect(render(createQueueState())).not.toContain('Fundido')
+  })
+
   it('shows the empty state for an empty queue', () => {
-    const rows = getQueueRows(createQueueState())
-    const html = renderToStaticMarkup(
-      <QueueColumnView {...rows} onSelect={noop} />
-    )
-    expect(html).toContain('La cola está vacía')
+    expect(render(createQueueState())).toContain('La cola está vacía')
   })
 })

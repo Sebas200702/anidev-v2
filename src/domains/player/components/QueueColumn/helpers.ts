@@ -28,7 +28,17 @@ const toRow = (
   ...flags,
 })
 
-/** Groups of rows plus the heading summary for `queue`. */
+/**
+ * Index in `playOrder` for the `upcomingIndex`-th row after the current one.
+ *
+ * @remarks
+ * The `move` command works on play order (linear queues: the user order), and
+ * the upcoming rows start right after the cursor.
+ */
+export const toQueueIndex = (queue: QueueState, upcomingIndex: number) =>
+  queue.cursor + 1 + upcomingIndex
+
+/** Groups of rows plus the heading summary and mode flags for `queue`. */
 export const getQueueRows = (queue: QueueState) => {
   const currentUid = getCurrentUid(queue)
   const pick = (uids: readonly string[]) =>
@@ -47,5 +57,9 @@ export const getQueueRows = (queue: QueueState) => {
     upcoming: upcoming.map((item) => toRow(item)),
     history: history.map((item) => toRow(item, { isHistory: true })),
     summary: seconds > 0 ? `${count} · ${formatClock(seconds)}` : count,
+    isShuffle: queue.shuffle.enabled,
+    repeat: queue.repeat,
+    /** Crossfade only applies to music, so it is offered when some is queued. */
+    canCrossfade: queued.some((item) => item.kind === 'music'),
   }
 }

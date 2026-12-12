@@ -45,6 +45,7 @@ export class FakeEngine {
   setRate = vi.fn()
   setCaptions = vi.fn()
   preload = vi.fn(async () => {})
+  fadeTo = vi.fn()
   attach = vi.fn()
   destroy = vi.fn()
   getSnapshot = () => this.snapshot

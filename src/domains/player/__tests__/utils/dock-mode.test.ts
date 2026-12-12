@@ -45,6 +45,20 @@ describe('resolveDockMode', () => {
   })
 })
 
+describe('resolveDockMode floating', () => {
+  it('floats the current item while its dock is out of view', () => {
+    expect(resolveDockMode(playing, { ...playing, uid: 'new' }, true)).toEqual({
+      layerMode: 'mini',
+      dockState: 'active',
+    })
+  })
+
+  it('ignores the flag when the dock does not show the current item', () => {
+    expect(resolveDockMode(playing, other, true).layerMode).toBe('mini')
+    expect(resolveDockMode(undefined, other, true).layerMode).toBe('docked')
+  })
+})
+
 describe('formatClock', () => {
   it.each([
     [0, '00:00'],

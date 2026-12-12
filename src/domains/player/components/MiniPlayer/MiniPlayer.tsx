@@ -4,9 +4,12 @@
  * @module domains/player/components/MiniPlayer/MiniPlayer
  * @remarks
  * Visible only while the media layer is in `mini` mode, that is, while the
- * current item's dock is not on the page. Draggable (see `useMiniDrag`).
+ * current item's dock is not on the page. Draggable (see `useMiniDrag`),
+ * resizable from its corner (see `useMiniResize`); from `md` down the bottom
+ * bar replaces it.
  */
 import { dispatch } from '@player/commands'
+import { openQueue } from '@player/components/QueueDrawer'
 import { playbackControls } from '@player/services/coordinator'
 import {
   useCurrentItem,
@@ -16,17 +19,14 @@ import {
   usePlayerStore,
 } from '@player/stores/use-player-store'
 import { playerStore } from '@player/stores/use-player-store/store'
+import { getItemRoute } from '@player/utils/item-route'
 import { getPositionAt } from '@player/utils/playback-position'
 import { formatClock } from '@player/utils/format-time'
 import { useRef } from 'react'
+import { goToRoute } from '../MobileBar/go-to-route'
 import { MiniPlayerView } from './MiniPlayerView'
 import { useMiniDrag } from './use-mini-drag'
-
-const focusQueue = () => {
-  const column = document.querySelector<HTMLElement>('[data-player-queue]')
-  column?.scrollIntoView({ block: 'center' })
-  column?.focus({ preventScroll: true })
-}
+import { useMiniResize } from './use-mini-resize'
 
 /** Floating card with the current item's controls. */
 export function MiniPlayer() {
@@ -35,18 +35,21 @@ export function MiniPlayer() {
   const status = usePlaybackStatus()
   const position = usePlaybackPosition()
   const duration = usePlaybackDuration()
+  const width = usePlayerStore((state) => state.prefs.mini.width)
   const cardRef = useRef<HTMLDivElement>(null)
   const isVisible = mode === 'mini' && item !== undefined
   const { onKeyDown, announcement } = useMiniDrag(cardRef, isVisible)
+  const resize = useMiniResize(cardRef)
   if (!isVisible || !item) return null
 
-  const hasQueueColumn = document.querySelector('[data-player-queue]') !== null
+  const route = getItemRoute(item)
   return (
     <MiniPlayerView
       cardRef={cardRef}
       title={item.title}
       subtitle={item.subtitle}
       artworkUrl={item.artworkUrl}
+      width={width}
       status={status}
       progress={duration > 0 ? Math.min(position / duration, 1) : 0}
       positionLabel={formatClock(position)}
@@ -65,7 +68,11 @@ export function MiniPlayer() {
       }
       onNext={() => dispatch({ type: 'next', reason: 'user' })}
       onClose={() => dispatch({ type: 'clear' })}
-      onQueue={hasQueueColumn ? focusQueue : undefined}
+      onQueue={openQueue}
+      onExpand={route ? () => void goToRoute(route) : undefined}
+      onToggleSize={resize.onToggleSize}
+      onResizeDown={resize.onResizeDown}
+      onResizeKeyDown={resize.onResizeKeyDown}
     />
   )
 }

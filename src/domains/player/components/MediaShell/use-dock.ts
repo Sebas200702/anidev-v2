@@ -5,7 +5,9 @@
  * @remarks
  * Runs on mount (the island hydrates after the first page load) and on every
  * `astro:page-load`. `astro:before-swap` freezes the layer's rect and drops
- * the portal targets before the old page's DOM is replaced.
+ * the portal targets before the old page's DOM is replaced. With the
+ * `floatOnScroll` preference an IntersectionObserver on the dock sends the
+ * media to the mini-player while the dock is out of view.
  */
 import { dispatch } from '@player/commands'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -39,15 +41,23 @@ const scanDock = (): DockRefs => {
 }
 
 /** Applies the layer mode and the dock's `data-state`, loading an idle dock's item (paused). */
-export const applyDockMode = (dock: DockRefs, allowLoad: boolean): void => {
+export const applyDockMode = (
+  dock: DockRefs,
+  allowLoad: boolean,
+  isFloating = false
+): void => {
   const current = selectCurrentItem(playerStore.getState())
-  const { layerMode, dockState } = resolveDockMode(current, dock.item)
+  const { layerMode, dockState } = resolveDockMode(
+    current,
+    dock.item,
+    isFloating
+  )
   if (allowLoad && dockState === 'idle' && dock.item) {
     dispatch({ type: 'playNow', item: dock.item })
     playerStore.setState((state) => ({
       playback: { ...state.playback, status: 'paused' },
     }))
-    applyDockMode(dock, false)
+    applyDockMode(dock, false, isFloating)
     return
   }
   if (dock.element) dock.element.dataset.state = dockState
@@ -64,15 +74,37 @@ export const useDock = (): DockRefs => {
 
   useEffect(() => {
     let current = EMPTY
+    let isOffscreen = false
+    let observer: IntersectionObserver | undefined
+    const isFloating = () =>
+      isOffscreen && playerStore.getState().prefs.floatOnScroll
+    const apply = (allowLoad: boolean) =>
+      applyDockMode(
+        current.element ? current : scanDock(),
+        allowLoad,
+        isFloating()
+      )
+    const watch = (element: HTMLElement | null) => {
+      observer?.disconnect()
+      isOffscreen = false
+      if (!element || typeof IntersectionObserver === 'undefined') return
+      observer = new IntersectionObserver(([entry]) => {
+        isOffscreen = !entry.isIntersecting
+        apply(false)
+      })
+      observer.observe(element)
+    }
     const scan = () => {
       current = scanDock()
       setDock(current)
-      applyDockMode(current, true)
+      watch(current.element)
+      apply(true)
       unfreezeLayer()
     }
     const onBeforeSwap = () => {
       freezeLayer()
       current = EMPTY
+      watch(null)
       setDock(EMPTY)
     }
     const onPlayHere = (event: Event) => {
@@ -87,10 +119,11 @@ export const useDock = (): DockRefs => {
     const unsubscribe = playerStore.subscribe((state, previous) => {
       if (
         state.queue.playOrder === previous.queue.playOrder &&
-        state.queue.cursor === previous.queue.cursor
+        state.queue.cursor === previous.queue.cursor &&
+        state.prefs.floatOnScroll === previous.prefs.floatOnScroll
       )
         return
-      applyDockMode(current.element ? current : scanDock(), false)
+      apply(false)
     })
 
     scan()
@@ -99,6 +132,7 @@ export const useDock = (): DockRefs => {
     document.addEventListener('click', onPlayHere)
     return () => {
       unsubscribe()
+      observer?.disconnect()
       document.removeEventListener('astro:page-load', scan)
       document.removeEventListener('astro:before-swap', onBeforeSwap)
       document.removeEventListener('click', onPlayHere)

@@ -14,6 +14,7 @@ import QueueColumnShowcase from '@player/components/QueueColumn/QueueColumnShowc
 import type { ShowcaseEntry } from '@components/showcase'
 import { musicItemFixture, queueRowsFixture } from '../fixtures'
 import { trailerShowcaseEntries } from './trailer-entries'
+import { surfaceShowcaseEntries } from './surface-entries'
 
 const statusControl = {
   name: 'status',
@@ -46,7 +47,7 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'MiniPlayer',
     owner: 'player',
     summary:
-      'Floating card: clean artwork, title row and transport row. The live card is draggable and snaps per preference.',
+      'Floating card: clean artwork, title row and transport row. The live card is draggable, resizable from its corner (double click on the media toggles small / large) and snaps per preference.',
     component: MiniPlayerShowcase,
     fixture: {
       title: musicItemFixture.title,
@@ -54,6 +55,7 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
       artworkUrl: musicItemFixture.artworkUrl,
       status: 'playing',
       progress: 0.25,
+      width: 320,
       positionLabel: '00:55',
       durationLabel: '03:42',
     },
@@ -62,8 +64,9 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'subtitle', label: 'Artist', kind: 'text' },
       statusControl,
       { name: 'progress', label: 'Progress (0-1)', kind: 'number' },
+      { name: 'width', label: 'Width (px, 240-560)', kind: 'number' },
     ],
-    stageClass: 'max-w-xs',
+    stageClass: 'max-w-xl',
   },
   {
     slug: 'audio-dock-bar',
@@ -98,11 +101,23 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'QueueColumn',
     owner: 'player',
     summary:
-      'Read-only side queue: the current item, what is next and the history, with generic rows.',
+      'Editable side queue: shuffle, repeat and crossfade controls, the current item, what is next (drag grip, play next, remove) and the history, with generic rows. The live column in the shell reorders by drag and Alt+Up / Alt+Down.',
     component: QueueColumnShowcase,
     fixture: queueRowsFixture,
-    controls: [{ name: 'summary', label: 'Summary', kind: 'text' }],
+    controls: [
+      { name: 'summary', label: 'Summary', kind: 'text' },
+      { name: 'isShuffle', label: 'Shuffle', kind: 'boolean' },
+      {
+        name: 'repeat',
+        label: 'Repeat',
+        kind: 'select',
+        options: ['off', 'all', 'one'],
+      },
+      { name: 'crossfadeSeconds', label: 'Crossfade (s)', kind: 'number' },
+      { name: 'canCrossfade', label: 'Has music', kind: 'boolean' },
+    ],
     stageClass: 'max-w-sm',
   },
   ...trailerShowcaseEntries,
+  ...surfaceShowcaseEntries,
 ]

@@ -8,6 +8,13 @@ export {
   setActiveControls,
 } from './controls'
 export type { PlaybackControls } from './controls'
-export { getNextUid, shouldPreload } from './preload'
+export {
+  getCrossfadeSeconds,
+  getNextUid,
+  shouldCrossfade,
+  shouldPreload,
+} from './preload'
+export { createCrossfader } from './crossfade'
+export type { Crossfader, Incoming } from './crossfade'
 export { createCoordinator } from './service'
 export type { Coordinator, CoordinatorDeps } from './service'
