@@ -66,8 +66,9 @@ export const mangaChaptersService = {
 
     const chosen = languages.some((entry) => entry.language === language)
       ? (language as string)
-      : languages.reduce((best, entry) =>
-          entry.count > best.count ? entry : best
+      : languages.reduce(
+          (best, entry) => (entry.count > best.count ? entry : best),
+          languages[0]
         ).language
     const rows = await mangaChapterRepository.getChapters(malId, chosen)
     return { chapters: groupChapters(rows), languages, pending }
