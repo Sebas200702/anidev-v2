@@ -20,7 +20,7 @@ import type {
 } from '@player/types'
 import { loadChapters } from './after-load'
 import { createCueWatcher } from './captions'
-import { isDataSaverOn, loadPreviewSource } from './previews'
+import { createPreviewRefresh } from './previews'
 import { CAPABILITIES } from './capabilities'
 import { fetchSkipSegments } from './chapters'
 import type { EpisodeContext } from './context'
@@ -81,15 +81,7 @@ export const createEpisodeEngine = (
   })
   const cueWatcher = createCueWatcher(video, (cues) => patchSession({ cues }))
   ctx.watchCues = cueWatcher.watch
-  ctx.refreshPreview = () => {
-    const { signal } = ctx.controller
-    void loadPreviewSource(ctx.playing, signal, {
-      fetchImpl: deps.fetchImpl,
-      isDataSaver: isDataSaverOn(),
-    }).then((preview) => {
-      if (!signal.aborted) patchSession({ preview })
-    })
-  }
+  ctx.refreshPreview = createPreviewRefresh(ctx, deps.fetchImpl)
   const controls = createEpisodeControls(ctx, store)
   const unbind = bindVideoEvents(ctx, emit, store)
   setEpisodeControls(controls.public)
