@@ -13,6 +13,7 @@ import {
   MINI_MIN_WIDTH_PX,
 } from '@player/constants'
 import type { PlayerPrefs } from '@player/types'
+import { sanitizeEnhance } from './enhance-prefs'
 
 type Raw = Record<string, unknown>
 
@@ -88,5 +89,6 @@ export const sanitizePrefs = (input: unknown): PlayerPrefs => {
         defaults.mini.snap
       ),
     },
+    enhance: sanitizeEnhance(raw.enhance),
   }
 }

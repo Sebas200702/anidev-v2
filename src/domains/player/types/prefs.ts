@@ -3,6 +3,7 @@
  *
  * @module domains/player/types/prefs
  */
+import type { FilterSettings } from '@player/filters/types'
 
 /**
  * Preferred video quality: automatic ABR, the highest one available, or a
@@ -46,4 +47,6 @@ export interface PlayerPrefs {
   floatOnScroll: boolean
   video: VideoPrefs
   mini: MiniPrefs
+  /** Image enhancement (MEJORA); everything is off by default. */
+  enhance: FilterSettings
 }
