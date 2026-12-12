@@ -28,10 +28,10 @@ import type { MangaEngineDeps } from './types'
 export class MangaEngine implements MediaEngine<MangaItem> {
   readonly kind = 'manga'
   readonly capabilities = MANGA_CAPABILITIES
-  private readonly events = new EngineEmitter()
+  protected readonly events = new EngineEmitter()
   private readonly preloader: PagePreloader
-  private ref: ChapterRef | null = null
-  private pages: MangaPage[] = []
+  protected ref: ChapterRef | null = null
+  protected pages: MangaPage[] = []
   private position = 0
   private status: EngineStatus = 'idle'
   readonly reading: ReadingSettings
