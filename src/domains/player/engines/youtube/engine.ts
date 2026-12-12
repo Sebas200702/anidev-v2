@@ -21,7 +21,7 @@ import { FrameChannel } from './channel'
 import { buildEmbedUrl } from './embed'
 import { applyInfo, createLoadedSnapshot, EMPTY_SNAPSHOT } from './snapshot'
 import { VolumeControl } from './volume'
-import type { YouTubeEnvironment, YouTubeInfo, YouTubeMessage } from './types'
+import type { YouTubeEnvironment, YouTubeMessage } from './types'
 
 /** {@link MediaEngine} for YouTube trailers. */
 export class YouTubeEngine implements MediaEngine<TrailerItem> {
@@ -125,17 +125,13 @@ export class YouTubeEngine implements MediaEngine<TrailerItem> {
       return
     }
     if (message.type === 'info') {
-      this.applyInfo(message.info)
+      const { snapshot, events } = applyInfo(this.snapshot, message.info)
+      this.snapshot = snapshot
+      for (const event of events) this.events.emit(event)
       return
     }
     this.update({ status: 'error', error: TRAILER_ERROR_EVENT.message })
     this.events.emit(TRAILER_ERROR_EVENT)
-  }
-
-  private applyInfo(info: YouTubeInfo): void {
-    const { snapshot, events } = applyInfo(this.snapshot, info)
-    this.snapshot = snapshot
-    for (const event of events) this.events.emit(event)
   }
 
   private update(patch: Partial<EngineSnapshot>): void {

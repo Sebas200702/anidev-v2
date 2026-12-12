@@ -6,9 +6,8 @@
  * Plays `/media/music/{id}/audio`. The element is created once and attached
  * once; it is never re-parented. Output goes through the single
  * `AudioContext` + `GainNode` graph, created on the first `play()` so it
- * always follows a user gesture. Crossfade stays for a later phase: the
- * coordinator hard-cuts between items and only uses `preload` to warm the
- * HTTP cache of the next track.
+ * always follows a user gesture. The coordinator warms the next track with
+ * `preload` and crossfades by ramping two instances with `fadeTo`.
  */
 import type {
   EngineCapabilities,
@@ -25,6 +24,7 @@ import {
   getElementStatus,
   toSeconds,
 } from './helpers'
+import { waitUntilReady } from './ready'
 
 /** Injection points, replaced by fakes in tests. */
 export interface AudioEngineDeps {
@@ -43,8 +43,6 @@ const CAPABILITIES: EngineCapabilities = {
   crossfade: true,
   temporal: true,
 }
-
-const abortError = () => new DOMException('Load aborted', 'AbortError')
 
 /** Creates a music engine; nothing is allocated until `load`/`play`. */
 export const createAudioEngine = (
@@ -70,32 +68,13 @@ export const createAudioEngine = (
     emit({ type: 'error', message: 'audio-error', fatal: true })
   )
 
-  const waitUntilReady = (signal: AbortSignal) =>
-    new Promise<void>((resolve, reject) => {
-      const done = (callback: () => void) => {
-        for (const type of ['canplay', 'error'])
-          audio.removeEventListener(type, onEvent)
-        signal.removeEventListener('abort', onAbort)
-        callback()
-      }
-      const onEvent = (event: Event) =>
-        done(() =>
-          event.type === 'error' ? reject(new Error('audio-error')) : resolve()
-        )
-      const onAbort = () => done(() => reject(abortError()))
-      if (signal.aborted) return reject(abortError())
-      audio.addEventListener('canplay', onEvent)
-      audio.addEventListener('error', onEvent)
-      signal.addEventListener('abort', onAbort)
-    })
-
   return {
     kind: 'music',
     capabilities: CAPABILITIES,
     async load(item: MusicItem, { startAt, signal }: EngineLoadOptions) {
       isLoading = true
       audio.src = getAudioSourceUrl(item.payload.musicId)
-      const ready = waitUntilReady(signal)
+      const ready = waitUntilReady(audio, signal)
       audio.load()
       try {
         await ready

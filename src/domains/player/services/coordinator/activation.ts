@@ -1,0 +1,91 @@
+/**
+ * Item activation: load an engine for the current item, or adopt the one a
+ * crossfade already started.
+ *
+ * @module domains/player/services/coordinator/activation
+ */
+import { getPositionAt } from '@player/utils/playback-position'
+import type { CoordinatorContext } from './context'
+import type { Incoming } from './crossfade'
+import { fail, onEvent } from './events'
+
+const isAbort = (error: unknown) =>
+  error instanceof DOMException && error.name === 'AbortError'
+
+/** Loads `uid` on its engine from the saved position and plays it. */
+export const activate = async (
+  ctx: CoordinatorContext,
+  uid: string,
+  isRestart: boolean
+) => {
+  const state = ctx.store.getState()
+  const item = state.queue.items[uid]
+  if (!item) return
+  ctx.abort?.abort()
+  const mine = new AbortController()
+  ctx.abort = mine
+  ctx.activeUid = uid
+  ctx.activeNonce = state.queue.restartNonce
+  ctx.preloadedUid = undefined
+  ctx.crossfadeUid = undefined
+  ctx.hasStarted = false
+  ctx.isSettling = true
+  ctx.patch({ details: undefined })
+  const startAt = isRestart ? 0 : getPositionAt(state.playback, ctx.now())
+  try {
+    const target = await ctx.registry.get(item.kind)
+    if (mine.signal.aborted) return
+    ctx.stopEngine()
+    if (ctx.engine && ctx.engine !== target) ctx.engine.pause()
+    ctx.engine = target
+    const surface = ctx.getSurface()
+    if (surface) target.attach(surface)
+    target.setVolume(ctx.effectiveVolume())
+    if (state.playback.rate !== 1) target.setRate(state.playback.rate)
+    await target.load(item, { startAt, signal: mine.signal })
+    if (mine.signal.aborted) return
+    ctx.stopEngine = target.subscribe((event) => onEvent(ctx, event, item))
+    ctx.syncPosition()
+    ctx.isSettling = false
+    if (ctx.store.getState().playback.status === 'paused') return
+    await target.play().then(
+      () => {
+        ctx.setStatus('playing')
+        ctx.markStarted(item)
+      },
+      () => ctx.setStatus('paused')
+    )
+  } catch (error) {
+    if (mine.signal.aborted || isAbort(error)) return
+    ctx.isSettling = false
+    fail(ctx)
+  } finally {
+    if (ctx.abort === mine) ctx.isSettling = false
+  }
+}
+
+/** Takes over the engine the crossfade already started. */
+export const adopt = (
+  ctx: CoordinatorContext,
+  taken: Incoming,
+  uid: string
+) => {
+  const item = ctx.store.getState().queue.items[uid]
+  const outgoing = ctx.engine
+  ctx.abort?.abort()
+  ctx.abort = undefined
+  ctx.stopEngine()
+  ctx.activeUid = uid
+  ctx.activeNonce = ctx.store.getState().queue.restartNonce
+  ctx.preloadedUid = undefined
+  ctx.hasStarted = false
+  ctx.patch({ details: undefined })
+  if (outgoing)
+    ctx.crossfader.retire(outgoing, ctx.store.getState().prefs.crossfadeSeconds)
+  ctx.registry.adopt(taken.engine.kind, taken.engine)
+  ctx.engine = taken.engine
+  ctx.stopEngine = ctx.engine.subscribe((event) => onEvent(ctx, event, item))
+  ctx.syncPosition()
+  ctx.setStatus('playing')
+  ctx.markStarted(item)
+}
