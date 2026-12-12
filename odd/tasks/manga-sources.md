@@ -22,8 +22,8 @@ Insumo: `docs/reports/manga-sources-audit.md` (ranking, estadisticas, cadena por
 | ID  | Specs   | Ruta                               | Estado    | Commit / evidencia |
 | --- | ------- | ---------------------------------- | --------- | ------------------ |
 | T1  | S8      | inline (anidev)                    | pendiente | —                  |
-| T2  | S9, S3  | por decidir (scraper, repo aparte) | pendiente | —                  |
-| T3  | S7, S9  | por decidir (scraper)              | pendiente | —                  |
+| T2  | S9, S3  | por decidir (scraper, repo aparte) | hecho (scraper bun test 1448 ok) | `ef4c951` |
+| T3  | S7, S9  | por decidir (scraper)              | hecho (3 proveedores live) | `5d31912` |
 | T4  | S4, S10 | inline (anidev)                    | pendiente | —                  |
 | T5  | S5, S6  | inline (anidev)                    | hecho             | `09cf8f09`          |
 | T6  | S4, S5  | inline (anidev)                    | hecho (minimo)    | `09cf8f09`          |
@@ -48,4 +48,5 @@ Insumo: `docs/reports/manga-sources-audit.md` (ranking, estadisticas, cadena por
 - **L7** — T1 commiteado (`ed8c376f`, docs `7592f3f0`). Worktree scraper `/home/sebas2007/Projects/anime-scraper-v2-manga` (base `origin/main@8550f8f`). Route declaration: T2+T3 delegados porque son una unidad grande en otro repo con superficie disjunta (Writer trigger a: paralelismo); T4-T6 inline.
 - **L8** — T4 hecho en dos commits. Contrato anidev→scraper implementado: `POST /v1/resolve-manga` (`{malId,title?,synonyms?,languages?,forceRefresh?,mode:'first'}` → `{resolved,complete}`) y `POST /v1/resolve-manga-pages` (`{provider,ref,language?}` → `{resolved,pages:[{url}],headers?}`). Hallazgo: el limite general del API es 60/min/IP; un capitulo son decenas de imagenes, asi que `/api/manga/image/*` tiene bucket propio `rl:manga-img` (600/min), con test que fija que el resto de `/api/manga/*` sigue en el general. Token de imagen propio (HMAC con `STREAM_SIGNING_SECRET`, TTL 6 h) porque el sellado de crypto/ es especifico de Miruro. Tests de rutas escritos despues del codigo (no RED-primero).
 - **L9** — T5/T6 hechos en `09cf8f09`: detalle `/manga/:malId/:slug` (hero + sinopsis de anime reutilizada + lista de capitulos con hidratacion silenciosa + aside) y lector minimo `/manga/:malId/chapter/:chapterId`. Gate: check 34 warnings (baseline), types limpio, build ok; unit suite con 5 fallas PREEXISTENTES en search/filter-collapse-script (verificado contra stash del baseline).
-- **Next** — T5 (detalle de manga con layout de anime) mientras el writer termina T2/T3.
+- **L10** — Scraper T2/T3 terminados en `feat/manga-providers` (`ef4c951`, `5d31912`; spot check `bun test tests/mangaRoutes.test.ts` 29/29). Contrato real: `/v1/resolve-manga` y `/v1/resolve-manga-pages` como en L8. Desviaciones a decidir: (1) el mirror de schema arrastro drift ajeno (anime, animeRelations, artist, episode, music, manga) por regenerar los 27; (2) WeebCentral espacia 2 s en vez de los 10 s de robots Crawl-delay; (3) sin probar contra Postgres real ni egress WARP/proxy.
+- **Next** — T7 integracion real. T5 (detalle de manga con layout de anime) mientras el writer termina T2/T3.
