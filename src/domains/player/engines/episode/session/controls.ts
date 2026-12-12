@@ -20,6 +20,8 @@ export interface EpisodeControls {
   /** Seeks back to 0 and drops the resume prompt. */
   restartFromStart(): void
   dismissResume(): void
+  /** Enters or leaves native picture in picture. */
+  togglePip(): void
 }
 
 let active: EpisodeControls | undefined
@@ -38,4 +40,5 @@ export const episodeControls: EpisodeControls = {
   setRate: (rate) => active?.setRate(rate),
   restartFromStart: () => active?.restartFromStart(),
   dismissResume: () => active?.dismissResume(),
+  togglePip: () => active?.togglePip(),
 }

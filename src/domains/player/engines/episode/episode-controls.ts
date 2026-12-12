@@ -104,6 +104,13 @@ export const createEpisodeControls = (
       dismissResume() {
         patchSession({ resume: { prompt: 'none', savedAt: 0 } })
       },
+      togglePip() {
+        const isActive = document.pictureInPictureElement === video
+        const action = isActive
+          ? document.exitPictureInPicture()
+          : video.requestPictureInPicture()
+        action.catch(() => undefined)
+      },
     },
   }
 }

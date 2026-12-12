@@ -6,3 +6,4 @@
 export * from './client'
 export * from './skip-action'
 export * from './vtt'
+export * from './skip-visibility'
