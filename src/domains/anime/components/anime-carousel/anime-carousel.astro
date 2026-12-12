@@ -43,6 +43,11 @@ const { items, theme = {} } = Astro.props as Props
 
   let controls = initCarousel()
   document.addEventListener('astro:page-load', () => {
+    // Astro also fires this on the first window `load`, seconds in on a slow
+    // network: restarting then sent the carousel back to slide 1 and reset
+    // its timer while the progress bar kept running. Only a swapped-in page
+    // (a new carousel) needs a fresh controller.
+    if (controls?.isMounted()) return
     controls?.destroy()
     controls = initCarousel()
   })

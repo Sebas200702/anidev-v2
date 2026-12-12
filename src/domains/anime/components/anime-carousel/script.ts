@@ -5,10 +5,11 @@
  * @remarks
  * Slides are all rendered server-side; this swaps their visibility, keeps the
  * rail (tabs, done marks, counter) in sync, autoplays with a pausable timer
- * (hover, focus or the pause button hold it; never under
+ * (the pause button and {@link bindPauseSources} hold it; never under
  * `prefers-reduced-motion`) and turns touch swipes into prev/next.
  */
 import { createAutoplay } from './autoplay'
+import { bindPauseSources } from './pause-sources'
 import {
   AUTOPLAY_INTERVAL_MS,
   getCounter,
@@ -94,14 +95,6 @@ export const initCarousel = (): CarouselControls | undefined => {
     if (isUserPaused) autoplay.hold('user')
     else autoplay.release('user')
   }
-  const onEnter = (event: PointerEvent) => {
-    if (event.pointerType === 'mouse') autoplay.hold('hover')
-  }
-  const onLeave = (event: PointerEvent) => {
-    if (event.pointerType === 'mouse') autoplay.release('hover')
-  }
-  const onFocusIn = () => autoplay.hold('focus')
-  const onFocusOut = () => autoplay.release('focus')
   const onPointerDown = (event: PointerEvent) => {
     touchStartX = event.pointerType === 'mouse' ? undefined : event.clientX
   }
@@ -115,10 +108,6 @@ export const initCarousel = (): CarouselControls | undefined => {
   }
 
   const rootListeners = [
-    ['pointerenter', onEnter],
-    ['pointerleave', onLeave],
-    ['focusin', onFocusIn],
-    ['focusout', onFocusOut],
     ['pointerdown', onPointerDown],
     ['pointerup', onPointerUp],
   ] as const
@@ -132,10 +121,12 @@ export const initCarousel = (): CarouselControls | undefined => {
   for (const [index, tab] of tabs.entries()) {
     tab.addEventListener('click', tabHandlers[index])
   }
+  const unbindPauseSources = bindPauseSources(root, autoplay)
   root.dataset.autoplay = canAutoplay ? 'on' : 'off'
   goToSlide(0)
   const destroy = () => {
     autoplay.stop()
+    unbindPauseSources()
     for (const [type, handler] of rootListeners) {
       root.removeEventListener(type, handler as EventListener)
     }
@@ -147,5 +138,6 @@ export const initCarousel = (): CarouselControls | undefined => {
     }
   }
 
-  return { goToSlide, nextSlide, prevSlide, destroy }
+  const isMounted = () => root.isConnected
+  return { goToSlide, nextSlide, prevSlide, destroy, isMounted }
 }

@@ -15,6 +15,19 @@
  */
 export const CAROUSEL_REQUIRED_MEDIA_TYPES = ['banner', 'clearlogo'] as const
 
+/**
+ * Artwork a slide paints behind its copy, best first.
+ *
+ * @remarks
+ * The slide is roughly 16:9 (1440×784 on desktop, 16:10 on mobile). TVDB
+ * backgrounds are 1920×1080 and fill it at ~1×; AniList banners are
+ * 1900×400 strips that `object-cover` blew up 2–4× (visibly pixelated), so
+ * they are only the fallback. Eligibility still requires a banner
+ * ({@link CAROUSEL_REQUIRED_MEDIA_TYPES}); 99% of those anime also have a
+ * background.
+ */
+export const CAROUSEL_BACKDROP_TYPES = ['background', 'banner'] as const
+
 /** How many slides the home carousel shows. */
 export const CAROUSEL_SLIDE_LIMIT = 6
 

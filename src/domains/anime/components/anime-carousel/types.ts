@@ -10,4 +10,6 @@ export interface CarouselControls {
   nextSlide: () => void
   prevSlide: () => void
   destroy: () => void
+  /** Whether its carousel is still in the page (not swapped out). */
+  isMounted: () => boolean
 }
