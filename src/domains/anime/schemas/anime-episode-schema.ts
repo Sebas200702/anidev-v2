@@ -65,6 +65,14 @@ export const animeEpisodePlaybackSourceSchema = z.object({
   subtitleType: z.enum(['softsub', 'hardsub', 'none']),
   hardsubLanguage: z.string().min(1).nullable(),
   hasSubtitles: z.boolean(),
+  alternativeQualities: z
+    .array(
+      z.object({
+        id: z.number().int().positive(),
+        height: z.number().int().positive(),
+      })
+    )
+    .optional(),
 })
 
 /**

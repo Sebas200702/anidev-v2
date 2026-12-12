@@ -78,6 +78,7 @@ import { getFailureCounts } from '../../cache/source-health'
 import { createHeadFetch, normalizePlaylistQuality } from '../variant-probe'
 import { fetchUpstreamStream } from '../upstream-fetch'
 import { rankSourcesByHealth } from '../source-health'
+import { withAlternativeQualities } from './alternatives'
 import { loadManifestSourceRow, serveWithSourceRefresh } from './source-row'
 
 const MANIFEST_SEGMENTS = 3
@@ -296,8 +297,8 @@ const collectPlayableSources = async (
     [...sub, ...dub].map(({ id }) => id)
   )
   return {
-    sub: rankSourcesByHealth(sub, failureCounts),
-    dub: rankSourcesByHealth(dub, failureCounts),
+    sub: withAlternativeQualities(rankSourcesByHealth(sub, failureCounts)),
+    dub: withAlternativeQualities(rankSourcesByHealth(dub, failureCounts)),
     primarySourceId,
   }
 }

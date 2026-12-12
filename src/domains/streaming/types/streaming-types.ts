@@ -83,6 +83,11 @@ export interface EpisodePlaybackSource {
   hardsubLanguage: string | null
   /** Whether subtitles are available for this source (softsub or hardsub). */
   hasSubtitles: boolean
+  /**
+   * Other sources of the same audio and subtitle mode at a different height
+   * (case D). Present only when at least one exists; never names a server.
+   */
+  alternativeQualities?: Array<{ id: number; height: number }>
 }
 
 /** Signed subtitle track emitted by the episode detail API (S-C). */
