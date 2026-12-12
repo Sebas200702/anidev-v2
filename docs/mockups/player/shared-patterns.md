@@ -9,9 +9,20 @@ Sources: `DESIGN.md`, `src/styles/{tokens,utilities,motion}.css`, the current
 redesign. Nothing here introduces a new colour: only `@theme` tokens. Mockups copy the real
 token values into a `:root` block; use the token names below, never raw hex.
 
-Status: **v3** (SHELL, 2026-12-12). Items marked **(verify)** are assumptions to confirm in code review.
+Status: **v5** (SHELL, 2026-12-12). Items marked **(verify)** are assumptions to confirm in code review.
 
 Changelog
+- v5 (round 3 correction): "real" means real images and data from the database, not captured
+  pages. Mockups are hand-built artboards in the real design language (tokens, Kode Mono +
+  Nunito Sans, button/chip/row styles rebuilt by hand); no iframes, no captured DOM, no site
+  chrome. §15.5 rewritten; no visual pattern changed.
+- v4 (round 2, user feedback): **video mini-player has its controls outside the video**
+  (new anatomy in §15.1); **the queue is a right-hand column beside the player on every
+  docked player** (QueueColumn, §15.2) and the drawer/sheet become secondary containers of
+  the same QueueList; real-layout facts (no side nav, no bottom nav, floating Toolbar) fix
+  mini positions (§15.3); **no server names anywhere** except the explicit manual
+  "Servidor" option inside the episode player settings (§15.4). `shell.html` rebuilt on the
+  real compiled CSS with real Sousou no Frieren data; figure map in §13 updated.
 - v3: confirmed VIDEO additions with three adjustments: `pill fade` is 40% (matches the
   disabled rule §4, was 35%); the upscale badge is interactive so its hit area is 44px tall
   (22px is visual only); floating cards over media get a named overlay `card-float` in §7.
@@ -242,8 +253,8 @@ drag inertia disabled, equalizer bars frozen at 60%.
   **Float-on-scroll** — FIG. 04.
 - **MiniPlayer** (desktop card video/audio/manga/error, mobile bar, gestures) —
   `shell.html` FIG. 05–09. Card 320px wide (min 240, max 560), bar 56px.
-- **QueuePanel** (drawer 400px, reorder, empty/unplayable, mobile sheet) —
-  `shell.html` FIG. 10–13. Other mockups show it as a closed trigger or reference it.
+- **QueueColumn / QueueList** (side column 340px, reorder, empty/unplayable, mobile stack and
+  sheet, drawer FIG. 21) — `shell.html` FIG. 10–13, 21. Other mockups show it as a closed trigger or reference it.
 - **PlayerPrefs** (Reproducción 14, Subtítulos 15, Imagen 16–17, Atajos 18, Lector 19,
   mobile 20). The "Lector" and "Subtítulos" sections own fields requested by MANGA / VIDEO.
 - Shared UI atoms defined in `shell.html` CSS and reusable by copy: `.pb` icon button,
@@ -359,7 +370,7 @@ sits over media is a pill-action; `.button-*` only inside panels/drawers.
 - **Idioma menu** keeps the existing look and adds: a `Modo` segmented row (SUB / HARDSUB /
   DUB), then `Audio` and `Subtítulos` radio groups, then the existing `Avanzado · Servidor`
   group. Disabled combination = 40% opacity + 12px Nunito reason under the label.
-- **Menu row with server tag**: right-aligned mono 10px label, `brand-300` for virtual
+- **Menu row with server tag** (DROPPED in v4, see §15.4; keep only for an explicit manual Servidor choice): right-aligned mono 10px label, `brand-300` for virtual
   qualities from another server (quality menu, case D).
 - **Trailer bar** = episode bar minus Idioma/Calidad menus/Cast/PiP/chapters/thumbnail
   previews; adds Subtítulos icon, read-only quality chip, and `Abrir en YouTube` (external-link
@@ -381,3 +392,128 @@ sits over media is a pill-action; `.button-*` only inside panels/drawers.
 - Trailer bar composition and `Abrir en YouTube` in the PiP slot: accepted; Fullscreen
   remains last where present.
 - Floating cards: accepted, formalised as `card-float` in §7.
+
+
+---
+
+## 15. Round 2 decisions (SHELL, v4)
+
+### 15.1 MiniPlayer anatomy — video kinds (episode, trailer, music in video mode)
+
+The video stays **clean**: no scrim, no buttons, no handles drawn on top of it. Everything
+is in two rows under the video, inside the same card (`shell.html` FIG. 05).
+
+```
+┌─ card 320px (min 240 · max 560), 2px border-strong, radius 2px, shadow-lift ─┐
+│  video 16:9 (clean; cursor: grab; double click = small/large)               │
+├──────────────────────────────────────────────────────────────────────────────┤ progress 3px
+│ ⠿  Title (Kode Mono 13px bold)                         [expand] [close]     │ row A (36px)
+│    Subtitle (Nunito 12px neutral-300)                                        │
+│ [prev] [play/pause] [next]   04:02 / 24:00                     [queue]  ◢   │ row B (36px buttons)
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+- Total height ≈ 269px at 320px width (180 video + 3 progress + 42 row A + 40 row B + borders).
+- Buttons: `pm-bt` 36×36 desktop (44×44 on mobile bar), 20px icons, stroke 2, hover `white/10`.
+- **Drag**: from the grip (24px, `grip-v`, `neutral-500`, `neutral-200` on hover) and from
+  the video area; never from buttons. **Resize**: bottom-right corner handle (16px,
+  `nwse-resize`, `neutral-500`, brighter on hover), keeps 16:9 of the video.
+- **Progress**: 3px flush under the video; on hover 5px with a 12px thumb and a 12px hit
+  area; interactive on desktop.
+- **Hover**: grip and resize handle brighten, progress thickens; the video does not change.
+- **Focus**: `focus-visible` ring on the focused button (inside, double ring) plus a 2px
+  outline around the card; Alt+arrows move 16px, Alt+Shift+arrows jump to corner; `aria-live`
+  announces the position.
+- **Error**: a `veil` over the video only ("No se pudo reproducir" + "Reintentar" pill); the
+  subtitle line reads "Cambiando de fuente…"; the controls below stay active. Never name a
+  server.
+- Music in video mode: same card; subtitle = artist · version. Switching back to audio
+  morphs to the compact card.
+
+**Audio-only and manga minis keep the compact one-row card** (FIG. 07): there is no video
+to keep clean, so controls already sit beside the artwork. Consistency rules shared by all
+mini variants: 320px width, 2px `border-strong`, grip strip (20px vertical `grip-v`, left),
+3px progress line flush at the bottom, 36px buttons, close always last, expand = "Abrir en su
+página" / "Continuar leyendo". Manga: cover 52×74 = current page, prev/next page. Audio: 64px
+cover, pause, next, close. The manga mini wraps title above its four buttons.
+
+Mobile bar (all kinds): full width, 56px, `bottom: 0 + safe-area-inset-bottom`, z-30, progress
+3px on its top edge, thumbnail (video 64×36 · audio 40×40 · manga 32×44), title/subtitle,
+buttons 44px. Gestures: swipe up = expand, drag to the bottom edge = close; both also exist as
+buttons.
+
+### 15.2 QueueColumn (side queue) — canonical, owned by SHELL
+
+User decision: **on every page with a dock the queue is a right-hand column beside the
+player**, exactly like `episode-watch-aside` today. Applies to episode, trailer, music (audio
+and video) and the manga reader.
+
+- Container: the real aside: `flex w-full flex-col gap-6 lg:w-[340px] lg:flex-none`; under
+  `lg` it stacks below the player (same markup). Player column is `min-w-0 flex-1`.
+- Order inside the column: (1) **"A continuación" card** (label `font-label` 10px uppercase
+  `0.2em` neutral-400, 16:9 thumbnail with duration chip, `EP n` / `OP n` / `TRÁILER` label
+  `font-label` 11px `0.18em` brand-300, title 15px semibold); (2) **COLA block**: heading row
+  (`font-heading text-sm tracking-[0.18em]` + right label `9 ítems · 52 min`, bottom border
+  `neutral-900`), controls row (shuffle, repeat — 36px, `aria-pressed` = brand-300 — then a
+  "Fundido" plate label, a 4px slider and its value), context chip "Reproduciendo desde ·
+  <context>", then three groups: **Reproduciendo**, **A continuación · n** (ghost "Vaciar"),
+  **Historial · n** (ghost "Limpiar"), in that order; (3) footer: "Guardar como playlist"
+  (secondary) and "Vaciar" (destructive), small.
+- **Row** (`QueueRow`): same as the real episode row: `li > div.flex.items-center.gap-3.
+  rounded-[2px].border.p-2`; grip 16px (visible on hover/focus/drag); thumbnail
+  `h-[54px] w-24` (episode, trailer) or 54×54 (music, manga) with an 18px kind badge at the
+  bottom-right; label `font-label text-[11px] tracking-[0.16em]` uppercase truncated
+  (`EP 2 · 24 MIN`, `OP 1 · YOASOBI`, `TRÁILER · 01:32`, `MANGA · 24 PÁGINAS`); title
+  `text-sm text-neutral-200` truncated. Current row: `border-neutral-700 bg-white/5`, label
+  brand-300, 3px `brand-700` progress at the bottom of the thumbnail, equalizer at the right.
+  Hover/focus: three 36px icon buttons (play next, add to playlist, remove) overlay the right
+  edge on a `surface-raised` backing. History rows: 70% opacity with a replay button.
+- States: empty (ring icon + CTA), unplayable (grayscale thumb, strikethrough title, `danger`
+  chip, skipped automatically, "Reintentar"/"Quitar"), drag (elevated row with `brand-400`
+  border + dashed placeholder + auto-scroll), keyboard (Alt+↑/↓, ring, `aria-live`). See FIG.
+  10–13.
+- **One component, three containers**: `QueueList` is the list; containers are the side
+  column (pages with a dock), the right **drawer** 400px non-modal z-40 (pages without a dock,
+  opened from the mini; FIG. 21) and the mobile **bottom sheet** (opened from the mini bar).
+  On pages with a dock the mini's queue button scrolls/focuses the column instead of opening
+  the drawer.
+- Manga reader: if the two-page spread needs the width, the column collapses to the same
+  drawer container (opened by the control-bar queue button) and the column returns when the
+  reader width ≥ page area + 340px. MANGA decides the exact breakpoint and records it.
+- Copy: product UI is Spanish ("A continuación", "COLA", "Historial"); the real aside still
+  has English strings ("Up next", "EPISODES") that should be translated when implemented.
+
+### 15.3 Positions measured against the real layout
+
+The real site has **no 80px side nav and no bottom nav**: only the sticky header (z-20), the
+main area, the footer and the floating **Toolbar** (`absolute right-4 bottom-20 z-100`).
+- Desktop mini default: bottom-right, `right: 16px; bottom: 16px`; clamp `top` to the sticky
+  header height + 8px. Snap corners inset 16px; edges centred.
+- Toolbar conflict: while the mini occupies the bottom-right corner the Toolbar lifts to
+  `bottom: calc(16px + var(--player-mini-height) + 16px)` (CSS var set by the shell). Mobile:
+  Toolbar `bottom: 56px + safe-area + 24px`. Toolbar's `z-100` must be re-assigned in code so
+  modals (z-50) and toasts stay above or consistent (**verify**).
+- Docked layer z-10, header z-20, mini z-30, drawers z-40, modal-root z-50, toasts z-70.
+
+### 15.4 Server names are never shown
+
+The audience never sees server names unless they open the **manual server choice
+themselves**. Therefore: no server label in Preferences, QueueColumn rows, the mini
+(including error states), menus (quality menu "server tag" from the VIDEO section is
+dropped), toasts or aria text. Failover is silent ("Cambiando de fuente…" only). If a manual
+choice exists it lives **only inside the episode player's settings** as an explicit
+"Servidor" row (VIDEO owns it); Preferences has no such option.
+
+### 15.5 Real-data conventions for mockups
+
+"Real" = real **images and data** from the local database, **not** captured site pages.
+Mockups are clean hand-built artboards: own CSS with the tokens from `tokens.css`, Kode Mono
++ Nunito Sans (embedded as data URIs), and the look of the real components (buttons, chips,
+section headings, the episode aside rows) rebuilt by hand. A short hand-drawn hint of the
+host page is allowed (breadcrumb, heading, anime hero, the queue column); no real header,
+footer, ticker or toolbar. Images are small variants from `/media/...` embedded as base64
+(episode thumbnails `?w=320`, banner `?w=800`, poster small, music covers `?w=160`, manga
+covers small); keep each file under ~3 MB. Data: Sousou no Frieren (`malId 52991`): EP 1 "The
+Journey's End", EP 2 "It Didn't Have to Be Magic...", OP "Yuusha" (YOASOBI), ED "Anytime
+Anywhere" (milet), OP "Haru" (Yorushika), theme "bliss" (S1, no streams/artists = the real
+unplayable example), Berserk and JoJo covers for manga. Desktop artboards are drawn at 1440
+and mobile at 390, scaled down in the canvas.
