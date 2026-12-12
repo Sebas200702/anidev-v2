@@ -11,6 +11,7 @@
  * bounces on hover and the ⋮ store menu. While the preview plays the OP/ED
  * chip becomes a live clock and a progress bar runs along the cover's foot.
  */
+import { Icon } from '@components/icon'
 import {
   getSongStores,
   SongArt,
@@ -27,9 +28,11 @@ interface Props {
   row: SearchResultRow
   /** 1-based position on a ranked shelf; drawn outlined on the cover. */
   rank?: number
+  /** Rendered cover width (`<img sizes>`); makes the cover responsive. */
+  sizes?: string
 }
 
-const { row, rank } = Astro.props as Props
+const { row, rank, sizes } = Astro.props as Props
 const stores = getSongStores(row.streams)
 const Title = row.href ? 'a' : 'span'
 const bars = ['h-2/5', 'h-[90%] [animation-delay:150ms]', 'h-3/5 [animation-delay:300ms]', 'h-3/4 [animation-delay:450ms]']
@@ -41,7 +44,7 @@ const bars = ['h-2/5', 'h-[90%] [animation-delay:150ms]', 'h-3/5 [animation-dela
 >
   <div class="relative aspect-square overflow-hidden">
     <span class="block size-full transition-transform duration-300 group-hover/song:scale-[1.04] motion-reduce:transform-none">
-      <SongArt imageUrl={row.imageUrl} size={240} />
+      <SongArt imageUrl={row.imageUrl} size={240} sizes={sizes} />
     </span>
     <span aria-hidden="true" class="absolute inset-0 bg-linear-to-t from-neutral-950/95 via-neutral-950/40 via-40% to-transparent to-60%"></span>
     {row.badge && <SongBadge badge={row.badge} class:list={['absolute top-2 left-2', 'group-has-[[aria-pressed=true]]/song:hidden']} />}
@@ -55,7 +58,7 @@ const bars = ['h-2/5', 'h-[90%] [animation-delay:150ms]', 'h-3/5 [animation-dela
       </Title>
       {row.subtitle && (
         <span class="text-on-surface-muted flex items-center gap-1.5 truncate text-[13px] font-semibold">
-          <IconMicrophone aria-hidden="true" className="text-on-surface-subtle size-3.5 shrink-0" />
+          <Icon icon={IconMicrophone} aria-hidden="true" class="text-on-surface-subtle size-3.5 shrink-0" />
           <span class="truncate">{row.subtitle}</span>
         </span>
       )}

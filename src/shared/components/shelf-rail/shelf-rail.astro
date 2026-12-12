@@ -19,6 +19,7 @@
  * </ShelfRail>
  * ```
  */
+import { Icon } from '@components/icon'
 import { SectionHeading } from '@components/section-heading'
 import {
   IconCalendar,
@@ -40,17 +41,17 @@ const control =
       {
         detail && (
           <span class="font-label border-border text-on-surface-muted rounded-editorial inline-flex items-center gap-1.5 border px-2 py-1 text-[11px] tracking-[0.12em] uppercase">
-            <IconCalendar aria-hidden="true" className="size-3.5" />
+            <Icon icon={IconCalendar} aria-hidden="true" class="size-3.5" />
             {detail}
           </span>
         )
       }
       <span class="hidden gap-1.5 md:flex">
         <button type="button" data-rail-scroll="prev" aria-label={`Previous: ${title}`} class={control}>
-          <IconChevronLeft aria-hidden="true" className="size-4.5" />
+          <Icon icon={IconChevronLeft} aria-hidden="true" class="size-4.5" />
         </button>
         <button type="button" data-rail-scroll="next" aria-label={`Next: ${title}`} class={control}>
-          <IconChevronRight aria-hidden="true" className="size-4.5" />
+          <Icon icon={IconChevronRight} aria-hidden="true" class="size-4.5" />
         </button>
       </span>
     </Fragment>

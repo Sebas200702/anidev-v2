@@ -11,6 +11,7 @@
  * is a side column on desktop and a grid of tiles below on smaller screens;
  * studios show their logo, people a round portrait.
  */
+import { Icon } from '@components/icon'
 import { SectionHeading } from '@components/section-heading'
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
@@ -53,15 +54,15 @@ const thumbShape = (kind: string) =>
             class="group border-border text-on-surface-muted hover:text-on-surface aria-selected:text-on-surface aria-selected:border-t-brand-500 lg:aria-selected:border-l-brand-500 focus-visible:outline-focus grid cursor-pointer grid-cols-[40px_minmax(0,1fr)] items-center gap-3 border-t-3 border-b border-t-transparent px-3.5 py-2.5 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 aria-selected:bg-neutral-800/75 lg:grid-cols-[40px_minmax(0,1fr)_auto] lg:border-t-0 lg:border-l-3 lg:border-l-transparent lg:last:border-b-0"
           >
             <span class:list={['border-border size-10 overflow-hidden rounded-[3px] border', thumbShape(entry.kind)]}>
-              {thumb && <Picture imageUrl={thumb} smallImageUrl={toLqipUrl(thumb)} alt="" imageStyles="size-full" fit={entry.kind === 'studio' ? 'object-contain object-center' : 'object-cover object-top'} />}
+              {thumb && <Picture imageUrl={thumb} smallImageUrl={toLqipUrl(thumb)} alt="" imageStyles="size-full" fit={entry.kind === 'studio' ? 'object-contain object-center' : 'object-cover object-top'} sizes="40px" widths={[96]} />}
             </span>
             <span class="min-w-0">
               <small class="font-label text-on-surface-subtle flex items-center gap-1.5 text-[10px] tracking-[0.18em] uppercase">
-                <KindIcon aria-hidden="true" className="size-3.5" />{label}
+                <Icon icon={KindIcon} aria-hidden="true" class="size-3.5" />{label}
               </small>
               <span class="font-label block truncate text-[13px] leading-tight">{entry.title}</span>
             </span>
-            <IconChevronRight aria-hidden="true" className="text-on-surface-subtle group-aria-selected:text-brand-300 hidden size-4.5 lg:block" />
+            <Icon icon={IconChevronRight} aria-hidden="true" class="text-on-surface-subtle group-aria-selected:text-brand-300 hidden size-4.5 lg:block" />
           </button>
         )
       })}

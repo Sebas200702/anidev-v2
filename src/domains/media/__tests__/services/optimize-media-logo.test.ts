@@ -44,7 +44,7 @@ vi.mock('@media/cache/media-cache', () => ({
 vi.mock('@media/services/resolve-media', () => ({ resolveMediaCandidates }))
 vi.mock('@media/services/fetch-image-buffer', () => ({ fetchImageBuffer }))
 vi.mock('@media/services/readable-logo', () => ({
-  fetchReadableLogo: readable,
+  fetchReadableLogoCached: readable,
 }))
 vi.mock('@media/services/image-optimizer', () => ({
   optimizeMediaImageBuffer: () => ({
@@ -81,6 +81,9 @@ describe('optimizeMedia title logo', () => {
       const result = await optimizeMedia(logoPath(mediaId))
 
       expect(readable).toHaveBeenCalledOnce()
+      expect(readable.mock.calls[0][0]).toBe(
+        'media:logo-pick:readable1:anime:1:'
+      )
       expect(shouldCacheSpy).toHaveBeenCalledWith(true)
       expect(result.isPlaceholder).toBeUndefined()
     }

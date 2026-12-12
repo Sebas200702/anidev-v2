@@ -8,9 +8,28 @@
  * variants and come back unchanged — `Picture` then skips the blur.
  */
 
-/** Width and quality of the blurred placeholder. */
-const LQIP_WIDTH = 24
-const LQIP_QUALITY = 30
+/**
+ * Width and quality of the blurred placeholder: the smallest `/media`
+ * accepts (`w` ≥ 16, `q` ≥ 1). It is drawn under a heavy blur, so detail
+ * is wasted bytes; only the average colours matter.
+ */
+const LQIP_WIDTH = 16
+const LQIP_QUALITY = 1
+
+/**
+ * Candidate widths of a responsive `/media` image. The browser picks the
+ * smallest one covering the slot (`sizes` × device pixel ratio).
+ */
+export const MEDIA_SRCSET_WIDTHS = [
+  96, 160, 240, 320, 480, 640, 960, 1280, 1920,
+] as const
+
+/** Candidates up to `max` px: skips copies the source cannot fill. */
+export const mediaWidthsUpTo = (max: number): number[] =>
+  MEDIA_SRCSET_WIDTHS.filter((width) => width <= max)
+
+/** WebP quality of the responsive candidates (service default is 75). */
+const SRCSET_QUALITY = 70
 
 const isMediaUrl = (url: string) => url.startsWith('/media/')
 
@@ -24,7 +43,7 @@ const withParams = (url: string, values: Record<string, number>): string => {
   return `${path}?${params.toString()}`
 }
 
-/** `/media/character/9/image` → `/media/character/9/image?w=24&q=30`. */
+/** `/media/character/9/image` → `/media/character/9/image?w=16&q=1`. */
 export const toLqipUrl = (url: string): string => {
   if (!isMediaUrl(url)) return url
   return withParams(url, { w: LQIP_WIDTH, q: LQIP_QUALITY })
@@ -38,4 +57,24 @@ export const toLargeMediaUrl = (url: string): string =>
 export const toSizedMediaUrl = (url: string, width: number): string => {
   if (!isMediaUrl(url)) return url
   return withParams(url, { w: width })
+}
+
+/**
+ * `srcset` of a `/media` image: one resized copy per candidate width.
+ *
+ * @returns The `srcset` value, or `undefined` for other hosts (no variants)
+ * @example
+ * ```typescript
+ * toMediaSrcSet('/media/music/1/cover', [160, 320])
+ * // '/media/music/1/cover?w=160&q=70 160w, /media/music/1/cover?w=320&q=70 320w'
+ * ```
+ */
+export const toMediaSrcSet = (
+  url: string,
+  widths: readonly number[] = MEDIA_SRCSET_WIDTHS
+): string | undefined => {
+  if (!isMediaUrl(url)) return undefined
+  return widths
+    .map((w) => `${withParams(url, { w, q: SRCSET_QUALITY })} ${w}w`)
+    .join(', ')
 }

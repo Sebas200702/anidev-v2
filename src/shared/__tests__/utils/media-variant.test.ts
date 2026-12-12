@@ -7,22 +7,24 @@ import { describe, expect, it } from 'vitest'
 import {
   toLargeMediaUrl,
   toLqipUrl,
+  mediaWidthsUpTo,
+  toMediaSrcSet,
   toSizedMediaUrl,
 } from '@utils/media-variant'
 
 describe('toLqipUrl', () => {
   it('asks /media for a tiny low-quality copy', () => {
     expect(toLqipUrl('/media/character/9/image')).toBe(
-      '/media/character/9/image?w=24&q=30'
+      '/media/character/9/image?w=16&q=1'
     )
     expect(toLqipUrl('/media/music/1/cover?w=160')).toBe(
-      '/media/music/1/cover?w=24&q=30'
+      '/media/music/1/cover?w=16&q=1'
     )
   })
 
   it('keeps the other query params', () => {
     expect(toLqipUrl('/media/anime/1/poster?source=anilist&w=400')).toBe(
-      '/media/anime/1/poster?source=anilist&w=24&q=30'
+      '/media/anime/1/poster?source=anilist&w=16&q=1'
     )
   })
 
@@ -59,5 +61,30 @@ describe('toSizedMediaUrl', () => {
     expect(toSizedMediaUrl('https://cdn.example/a.jpg', 96)).toBe(
       'https://cdn.example/a.jpg'
     )
+  })
+})
+
+describe('toMediaSrcSet', () => {
+  it('lists one /media width per candidate at the srcset quality', () => {
+    expect(toMediaSrcSet('/media/music/1/cover?w=160', [160, 320])).toBe(
+      '/media/music/1/cover?w=160&q=70 160w, /media/music/1/cover?w=320&q=70 320w'
+    )
+  })
+
+  it('keeps the other query params', () => {
+    expect(toMediaSrcSet('/media/anime/1/poster?source=anilist', [96])).toBe(
+      '/media/anime/1/poster?source=anilist&w=96&q=70 96w'
+    )
+  })
+
+  it('has no srcset for other hosts', () => {
+    expect(toMediaSrcSet('https://cdn.example/a.jpg', [96])).toBeUndefined()
+  })
+})
+
+describe('mediaWidthsUpTo', () => {
+  it('caps the candidates at the source width', () => {
+    expect(mediaWidthsUpTo(480)).toEqual([96, 160, 240, 320, 480])
+    expect(mediaWidthsUpTo(500)).toEqual([96, 160, 240, 320, 480])
   })
 })

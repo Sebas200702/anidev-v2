@@ -107,6 +107,8 @@ export const READABLE_LOGO = {
   sampleWidth: 64,
   /** Cache key tag, so logos cached before the pick are recomputed. */
   cacheTag: 'readable1',
+  /** Cache key prefix of the remembered pick (one per logo slot). */
+  pickKeyPrefix: 'media:logo-pick',
 } as const
 
 /**

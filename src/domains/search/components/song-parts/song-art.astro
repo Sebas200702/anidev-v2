@@ -9,22 +9,30 @@
 import Picture from '@components/picture/picture.astro'
 import { MediaPlaceholder } from '@components/media-placeholder'
 import { getMediaPlaceholderSlotTier } from '@utils/media-placeholder'
-import { toLqipUrl } from '@utils/media-variant'
+import { mediaWidthsUpTo, toLqipUrl } from '@utils/media-variant'
 
 interface Props {
   imageUrl?: string
   /** Intrinsic size of the square image, in px. */
   size: number
+  /**
+   * Rendered width (`<img sizes>`). The fixed `/media` width suits small
+   * rows; large tiles pass it to get a sharp copy at every density.
+   */
+  sizes?: string
 }
 
-const { imageUrl, size } = Astro.props as Props
+/** iTunes covers are 600px, Spotify ones 640px. */
+const COVER_WIDTHS = mediaWidthsUpTo(640)
+
+const { imageUrl, size, sizes } = Astro.props as Props
 ---
 
 <span aria-hidden="true" class="relative block size-full overflow-hidden">
   {
     imageUrl ? (
       <span class="absolute inset-0">
-        <Picture imageUrl={imageUrl} smallImageUrl={toLqipUrl(imageUrl)} alt="" imageStyles="size-full object-cover" width={size} height={size} />
+        <Picture imageUrl={imageUrl} smallImageUrl={toLqipUrl(imageUrl)} alt="" imageStyles="size-full object-cover" width={size} height={size} sizes={sizes} widths={COVER_WIDTHS} />
       </span>
     ) : (
       <MediaPlaceholder kind="music-cover" tier={getMediaPlaceholderSlotTier(size)} />

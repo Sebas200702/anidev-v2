@@ -8,6 +8,7 @@
  * dashed ring, the native name written vertically behind it and a heart
  * badge for the favourites it is ranked by.
  */
+import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
 import { IconHeartFilled, IconUserStar } from '@tabler/icons-react'
@@ -25,14 +26,14 @@ const { entry } = Astro.props as Props
     </span>
   )}
   <div class="border-border-strong bg-surface-raised text-on-surface-subtle relative z-2 grid size-60 place-items-center overflow-hidden rounded-full border-3 shadow-[6px_6px_0_0_var(--color-brand-700)]">
-    <IconUserStar aria-hidden="true" className="size-16" strokeWidth={1.25} />
+    <Icon icon={IconUserStar} aria-hidden="true" class="size-16" strokeWidth={1.25} />
     {entry.imageUrl && (
       <span class="absolute inset-0">
-        <Picture imageUrl={entry.imageUrl} smallImageUrl={toLqipUrl(entry.imageUrl)} alt={entry.title} imageStyles="size-full" fit="object-cover object-top" />
+        <Picture imageUrl={entry.imageUrl} smallImageUrl={toLqipUrl(entry.imageUrl)} alt={entry.title} imageStyles="size-full" fit="object-cover object-top" sizes="240px" widths={[240, 480]} />
       </span>
     )}
   </div>
   <span aria-hidden="true" class="bg-danger border-surface absolute bottom-12.5 left-5 z-3 grid size-14 place-items-center rounded-full border-2 text-neutral-50">
-    <IconHeartFilled className="size-6.5" />
+    <Icon icon={IconHeartFilled} class="size-6.5" />
   </span>
 </div>

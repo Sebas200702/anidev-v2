@@ -13,7 +13,7 @@
  * @see {@link animeShelfService}
  */
 import { AnimeCard } from '@anime/components/anime-card'
-import { ShelfRail } from '@components/shelf-rail'
+import { SHELF_RAIL_SIZES, ShelfRail } from '@components/shelf-rail'
 import { SearchBookCard } from '@search/components/search-book-card'
 import { SearchSongTile } from '@search/components/search-song-tile'
 import {
@@ -39,7 +39,7 @@ const rows =
   viewAllHref={shelf.viewAllHref}
   shape={shelf.kind === 'music' ? 'square' : 'poster'}
 >
-  {shelf.kind === 'anime' && shelf.items.map((anime) => <li class="flex min-w-0 snap-start"><AnimeCard anime={anime} /></li>)}
-  {shelf.kind === 'manga' && rows.map((row) => <li class="flex min-w-0 snap-start"><SearchBookCard row={row} /></li>)}
-  {shelf.kind === 'music' && rows.map((row, rank) => <li class="flex min-w-0 snap-start"><SearchSongTile row={row} rank={rank + 1} /></li>)}
+  {shelf.kind === 'anime' && shelf.items.map((anime) => <li class="flex min-w-0 snap-start"><AnimeCard anime={anime} sizes={SHELF_RAIL_SIZES.poster} /></li>)}
+  {shelf.kind === 'manga' && rows.map((row) => <li class="flex min-w-0 snap-start"><SearchBookCard row={row} sizes={SHELF_RAIL_SIZES.poster} /></li>)}
+  {shelf.kind === 'music' && rows.map((row, rank) => <li class="flex min-w-0 snap-start"><SearchSongTile row={row} rank={rank + 1} sizes={SHELF_RAIL_SIZES.square} /></li>)}
 </ShelfRail>

@@ -12,6 +12,7 @@
 import '@styles/global.css'
 import { Font } from 'astro:assets'
 import { ClientRouter } from 'astro:transitions'
+import { IconSprite } from '@components/icon'
 import { Footer, Header } from '@components/index'
 import { NavigationProgress } from '@components/navigation-progress'
 import { Toolbar } from '@components/toolbar'
@@ -93,6 +94,7 @@ const canonicalUrl = new URL(url, `${config.baseUrl}/`).toString()
     <ClientRouter />
   </head>
   <body>
+    <IconSprite />
     <div id="modal-root"></div>
     <NavigationProgress />
     <div

@@ -4,7 +4,7 @@
  *
  * @module shared/components/quick-search/dom/picture
  * @remarks
- * Same blur-up as `Picture`: a tiny low-quality copy (`?w=24&q=30` from
+ * Same blur-up as `Picture`: a tiny low-quality copy (`?w=16&q=1` from
  * `/media`) sits blurred under the image and fades out once it loads.
  * Images off `/media` have no tiny copy and render plain.
  */

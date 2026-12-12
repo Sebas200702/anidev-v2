@@ -25,6 +25,7 @@ import {
   buildSpotifyOembedUrl,
   pickItunesArtwork,
   pickSpotifyThumbnail,
+  toLargeSpotifyArtwork,
 } from './helpers'
 
 type CachedCover = { url: string | null }
@@ -75,7 +76,9 @@ export const musicCoverService = {
   async resolveCoverUrl(musicId: number): Promise<string | undefined> {
     const key = coverKey(musicId)
     const cached = await cacheGet<CachedCover>(key)
-    if (cached) return cached.url ?? undefined
+    // Covers cached before the 640px upgrade still hold the 300px art.
+    if (cached)
+      return cached.url ? toLargeSpotifyArtwork(cached.url) : undefined
 
     const music = await musicRepository.getMusicById(musicId)
     if (!music) return undefined

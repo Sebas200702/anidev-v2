@@ -12,6 +12,7 @@ const lightness: Record<string, number> = {
   light: 0.9,
   mid: 0.5,
 }
+vi.mock('@lib/cache', () => ({ cacheGet: vi.fn(), cacheSet: vi.fn() }))
 vi.mock('@media/utils/logo-lightness', () => ({
   measureLogoLightness: async (buffer: Buffer) => lightness[buffer.toString()],
 }))

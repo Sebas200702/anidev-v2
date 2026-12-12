@@ -11,10 +11,12 @@
  * season). The clear logo loads eagerly; `priority` lifts the first slide's
  * logo to high fetch priority.
  */
+import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
 import { IconStarFilled } from '@tabler/icons-react'
 import { toNavigableUrl } from '@utils/navigable-url'
 import { formatThemeKicker } from './theme-kicker'
+import { CAROUSEL_LOGO_SIZES, CAROUSEL_LOGO_WIDTHS } from '../consts'
 import type { CarouselItemProps as Props } from './types'
 
 const { item, theme = {}, priority = true } = Astro.props as Props
@@ -59,6 +61,8 @@ const genres = Array.isArray(item.genres) ? item.genres : []
     alt={item.title}
     imageStyles="logo-outline w-64 max-w-full self-center sm:w-80 md:w-110 md:self-auto"
     aspectRatio="440/165"
+    sizes={CAROUSEL_LOGO_SIZES}
+    widths={CAROUSEL_LOGO_WIDTHS}
     loading="eager"
     fetchPriority={priority ? 'high' : 'low'}
   />
@@ -67,7 +71,7 @@ const genres = Array.isArray(item.genres) ? item.genres : []
     class="text-on-surface-muted font-heading flex flex-wrap items-center gap-2.5 text-xs tracking-[0.12em] uppercase"
   >
     <span class="text-warning flex items-center gap-1" aria-label={`Score: ${item.score}`}>
-      <IconStarFilled className="size-3.5" aria-hidden="true" />
+      <Icon icon={IconStarFilled} class="size-3.5" aria-hidden="true" />
       <span>{item.score.toFixed(1)}</span>
     </span>
     <span aria-hidden="true">·</span>
