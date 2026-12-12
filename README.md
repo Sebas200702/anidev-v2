@@ -70,22 +70,22 @@ required value fails fast.
 
 ## Environment
 
-| Variable             | Req | Notes                                                       |
-| -------------------- | --- | ----------------------------------------------------------- |
-| `DATABASE_URL`       | yes | PostgreSQL connection URL (`postgres://` / `postgresql://`) |
-| `REDIS_URL`          | yes | Dragonfly/Redis connection URL (`redis://` / `rediss://`)   |
-| `APP_BASE_URL`       | yes | Base URL (also Better Auth API_BASE)                        |
-| `BETTER_AUTH_SECRET` | yes | ≥ 32 chars                                                  |
-| `SENTRY_DSN`         | no  | Monitoring no-ops when absent                               |
-| `PUBLIC_SENTRY_DSN`  | no  | Client-exposed mirror of `SENTRY_DSN` for browser capture   |
-| `LOG_LEVEL`          | no  | `trace`\|`debug`\|`info`\|`warn`\|`error`\|`fatal`          |
-| `NODE_ENV`           | no  | Defaults to `development`                                   |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no | Both or neither; enables Google sign-in |
-| `S3_*` (endpoint, bucket, keys, public URL) | no | All or none; avatar/banner uploads (MinIO or R2) |
-| `MAL_CLIENT_ID`      | no  | MyAnimeList list import (AniList needs none)                |
-| `STREAM_SIGNING_SECRET` | no | Enables signed `/api/stream` URLs; unset → `404 STREAM_NOT_CONFIGURED` |
-| `PROVIDER_SERVICE_*` | no  | On-demand episode source resolver (URL, secret, timeout)    |
-| `MIRURO_SEAL_KEY`, `MANGA_IMAGE_PROXY*` | no | Streaming/manga provider plumbing (see `src/config/env.ts`) |
+| Variable                                    | Req | Notes                                                                  |
+| ------------------------------------------- | --- | ---------------------------------------------------------------------- |
+| `DATABASE_URL`                              | yes | PostgreSQL connection URL (`postgres://` / `postgresql://`)            |
+| `REDIS_URL`                                 | yes | Dragonfly/Redis connection URL (`redis://` / `rediss://`)              |
+| `APP_BASE_URL`                              | yes | Base URL (also Better Auth API_BASE)                                   |
+| `BETTER_AUTH_SECRET`                        | yes | ≥ 32 chars                                                             |
+| `SENTRY_DSN`                                | no  | Monitoring no-ops when absent                                          |
+| `PUBLIC_SENTRY_DSN`                         | no  | Client-exposed mirror of `SENTRY_DSN` for browser capture              |
+| `LOG_LEVEL`                                 | no  | `trace`\|`debug`\|`info`\|`warn`\|`error`\|`fatal`                     |
+| `NODE_ENV`                                  | no  | Defaults to `development`                                              |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no  | Both or neither; enables Google sign-in                                |
+| `S3_*` (endpoint, bucket, keys, public URL) | no  | All or none; avatar/banner uploads (MinIO or R2)                       |
+| `MAL_CLIENT_ID`                             | no  | MyAnimeList list import (AniList needs none)                           |
+| `STREAM_SIGNING_SECRET`                     | no  | Enables signed `/api/stream` URLs; unset → `404 STREAM_NOT_CONFIGURED` |
+| `PROVIDER_SERVICE_*`                        | no  | On-demand episode source resolver (URL, secret, timeout)               |
+| `MIRURO_SEAL_KEY`, `MANGA_IMAGE_PROXY*`     | no  | Streaming/manga provider plumbing (see `src/config/env.ts`)            |
 
 There is **no** `BETTER_AUTH_URL` — the base URL is `APP_BASE_URL`.
 
@@ -171,18 +171,18 @@ in `tsconfig.json`.
 
 Everything is enveloped (see below). "public" = no session needed.
 
-| Area | Routes |
-| ---- | ------ |
-| Auth | `POST /api/auth/login` · `register` · `logout` · `GET /api/auth/session` · Google `sign-in` / `callback` / `link` |
-| Anime | `GET /api/anime` · `carousel` · `:malId` · `full` · `characters` · `staff` · `episodes` (+ `:n`, `playback`, `skip-times`) · `media` · `music` (public) |
-| Manga | `GET /api/manga` · `:malId` · `full` · `chapters` · `chapters/:id/pages` · `image/:token` (public) |
-| Music | `GET /api/music` · `:id` · `sources` · `preview` · `lyrics` · `play` (public) |
-| Catalog | `GET /api/search` · `search/all` · `preview` · `trending` · `producers` · `characters` · `people` (public) |
-| Playlists | `GET /api/playlists` · `:id` · `like` (public read); own playlists, tracks, mixes under `/api/user/playlists` (session) |
-| User | `/api/user` · `:userId` (profile, `preferences`, `avatar`, `banner`) · `lists` · `lists/import` · `watch-progress` · `/api/search-history` (session) |
-| Streaming | `GET /api/stream/*` signed proxy with `Range` · `POST /api/stream/failures` (public) |
+| Area         | Routes                                                                                                                                                                                                     |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth         | `POST /api/auth/login` · `register` · `logout` · `GET /api/auth/session` · Google `sign-in` / `callback` / `link`                                                                                          |
+| Anime        | `GET /api/anime` · `carousel` · `:malId` · `full` · `characters` · `staff` · `episodes` (+ `:n`, `playback`, `skip-times`) · `media` · `music` (public)                                                    |
+| Manga        | `GET /api/manga` · `:malId` · `full` · `chapters` · `chapters/:id/pages` · `image/:token` (public)                                                                                                         |
+| Music        | `GET /api/music` · `:id` · `sources` · `preview` · `lyrics` · `play` (public)                                                                                                                              |
+| Catalog      | `GET /api/search` · `search/all` · `preview` · `trending` · `producers` · `characters` · `people` (public)                                                                                                 |
+| Playlists    | `GET /api/playlists` · `:id` · `like` (public read); own playlists, tracks, mixes under `/api/user/playlists` (session)                                                                                    |
+| User         | `/api/user` · `:userId` (profile, `preferences`, `avatar`, `banner`) · `lists` · `lists/import` · `watch-progress` · `/api/search-history` (session)                                                       |
+| Streaming    | `GET /api/stream/*` signed proxy with `Range` · `POST /api/stream/failures` (public)                                                                                                                       |
 | **AniParty** | `/api/party-rooms` rooms · `time` · `:code` · `join` · `leave` · `heartbeat` · `close` · `members` · `commands` · `events` (SSE) — all need a session. See [`docs/specs/party/`](docs/specs/party/spec.md) |
-| Health | `GET /api/health` (liveness) · `/api/health/readiness` (db/cache probes) (public) |
+| Health       | `GET /api/health` (liveness) · `/api/health/readiness` (db/cache probes) (public)                                                                                                                          |
 
 Routes validate via `withZodValidation(schema)(withErrorHandling(handler, { responseSchema }))`
 and respond enveloped as `{ data, status, error?, code?, meta? }`; the wrapper
