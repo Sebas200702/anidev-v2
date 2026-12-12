@@ -6,7 +6,12 @@
  * Stored JSON is untrusted (older versions, manual edits), so every field is
  * checked and falls back to its default instead of failing the whole read.
  */
-import { DEFAULT_PREFS, MAX_CROSSFADE_SECONDS } from '@player/constants'
+import {
+  DEFAULT_PREFS,
+  MAX_CROSSFADE_SECONDS,
+  MINI_MAX_WIDTH_PX,
+  MINI_MIN_WIDTH_PX,
+} from '@player/constants'
 import type { PlayerPrefs } from '@player/types'
 
 type Raw = Record<string, unknown>
@@ -47,6 +52,7 @@ export const sanitizePrefs = (input: unknown): PlayerPrefs => {
       0,
       MAX_CROSSFADE_SECONDS
     ),
+    floatOnScroll: pickBoolean(raw.floatOnScroll, defaults.floatOnScroll),
     video: {
       quality: {
         mode: pickOneOf(
@@ -70,7 +76,12 @@ export const sanitizePrefs = (input: unknown): PlayerPrefs => {
     mini: {
       x: pickNumber(mini.x, defaults.mini.x, 0, 100),
       y: pickNumber(mini.y, defaults.mini.y, 0, 100),
-      width: pickNumber(mini.width, defaults.mini.width, 5, 100),
+      width: pickNumber(
+        mini.width,
+        defaults.mini.width,
+        MINI_MIN_WIDTH_PX,
+        MINI_MAX_WIDTH_PX
+      ),
       snap: pickOneOf(
         mini.snap,
         ['corners', 'edges', 'free'],

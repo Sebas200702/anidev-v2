@@ -51,3 +51,15 @@ describe('applyDockMode', () => {
     expect(dock.element.dataset.state).toBe('idle')
   })
 })
+
+describe('applyDockMode floating', () => {
+  it('moves the active dock item to the mini while the dock is out of view', () => {
+    const dock = dockFor('a')
+    applyDockMode(dock, true)
+    applyDockMode(dock, false, true)
+    expect(state().ui.layerMode).toBe('mini')
+    expect(dock.element.dataset.state).toBe('active')
+    applyDockMode(dock, false, false)
+    expect(state().ui.layerMode).toBe('docked')
+  })
+})

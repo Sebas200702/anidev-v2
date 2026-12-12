@@ -27,6 +27,25 @@ describe('persistence', () => {
     expect(readPrefs()).toEqual(prefs)
   })
 
+  it('keeps a valid mini width and the float preference', () => {
+    const prefs = {
+      ...DEFAULT_PREFS,
+      floatOnScroll: true,
+      mini: { ...DEFAULT_PREFS.mini, width: 420 },
+    }
+    writePrefs(prefs)
+    expect(readPrefs()).toEqual(prefs)
+  })
+
+  it('resets a mini width stored by an older version', () => {
+    localStorage.setItem(
+      PREFS_STORAGE_KEY,
+      JSON.stringify({ mini: { width: 28 } })
+    )
+    expect(readPrefs().mini.width).toBe(DEFAULT_PREFS.mini.width)
+    expect(readPrefs().floatOnScroll).toBe(false)
+  })
+
   it('falls back to defaults for missing, corrupt or invalid prefs', () => {
     expect(readPrefs()).toEqual(DEFAULT_PREFS)
     localStorage.setItem(PREFS_STORAGE_KEY, '{nope')
