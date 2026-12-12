@@ -1,0 +1,123 @@
+---
+/**
+ * Manga detail page.
+ *
+ * @module pages/manga/[malId]/[slug]
+ * @remarks
+ * Container: resolves the manga and its stored chapters through
+ * {@link resolveMangaPage} (which also kicks the silent provider refresh) and
+ * hands plain data to the presentational components. A stale slug 301s to the
+ * canonical URL, an unknown id is a 404, infrastructure failure a 503. The
+ * layout mirrors the anime detail page: hero, then synopsis + chapters beside
+ * an info aside.
+ */
+import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
+import Base from '@layouts/base-layout.astro'
+import { AnimeSynopsis } from '@anime/components/anime-synopsis'
+import { MangaChapterList } from '@manga/components/manga-chapter-list'
+import { MangaHero } from '@manga/components/manga-hero'
+import { buildChapterHref } from '@manga/utils/manga-chapter-href'
+import { resolveMangaPage } from '@manga/utils/resolve-manga-page'
+import { ShareButton } from '@shared/components'
+
+const language = Astro.url.searchParams.get('lang') ?? undefined
+const resolution = await resolveMangaPage({
+  malId: Astro.params.malId,
+  slug: Astro.params.slug,
+  language,
+})
+
+if (resolution.kind === 'not-found') {
+  return Astro.rewrite('/404')
+}
+if (resolution.kind === 'redirect') {
+  return Astro.redirect(resolution.location, 301)
+}
+if (resolution.kind === 'degraded') {
+  Astro.response.status = 503
+}
+const manga = resolution.kind === 'ok' ? resolution.manga : null
+const state = resolution.kind === 'ok' ? resolution.state : null
+// Oldest chapter of the shown language: the list is sorted newest first.
+const firstChapter = state?.chapters.at(-1)
+const info = manga
+  ? [
+      ['Type', manga.type],
+      ['Status', manga.status],
+      ['Volumes', manga.volumes],
+      ['Chapters', manga.chapters],
+      ['Serialization', manga.serialization],
+      ['Published', manga.publishedFrom?.slice(0, 10)],
+      ['Genres', manga.genres.map((genre) => genre.name).join(', ')],
+    ].filter(([, value]) => value != null && value !== '')
+  : []
+---
+
+{
+  !manga || !state ? (
+    <Base
+      title="Service unavailable - AniDev"
+      description="AniDev is temporarily unavailable. Please retry shortly."
+      imageUrl=""
+      url={Astro.url.pathname}
+      noIndex
+    >
+      <ServiceUnavailable
+        title="We could not load this manga right now"
+        message="Something went wrong on our side. Please retry in a moment."
+        retryHref={Astro.url.pathname}
+      />
+    </Base>
+  ) : (
+    <Base
+      title={`${manga.title} - AniDev`}
+      description={manga.synopsis}
+      imageUrl={manga.imageUrl}
+      url={manga.url}
+    >
+      <article class="pb-20">
+        <MangaHero
+          details={manga}
+          readHref={
+            firstChapter
+              ? buildChapterHref(manga.malId, firstChapter.id)
+              : undefined
+          }
+        >
+          <Fragment slot="actions">
+            <ShareButton url={manga.url} title={manga.title} />
+          </Fragment>
+        </MangaHero>
+        <div
+          class="mx-auto mt-10 grid max-w-[100rem] grid-cols-[minmax(0,1fr)] gap-12 px-4 md:px-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]"
+        >
+          <div class="flex min-w-0 flex-col gap-16">
+            {manga.synopsis.trim() !== '' && (
+              <AnimeSynopsis synopsis={manga.synopsis} />
+            )}
+            <MangaChapterList
+              malId={manga.malId}
+              state={state}
+              language={language}
+            />
+          </div>
+          <aside
+            aria-label="Manga information"
+            class="flex min-w-0 flex-col gap-6 lg:sticky lg:top-32 lg:self-start"
+          >
+            <dl
+              class="border-border-strong bg-surface-raised rounded-lg border-2 p-5"
+            >
+              {info.map(([label, value]) => (
+                <div class="flex justify-between gap-4 py-1.5 text-sm">
+                  <dt class="plate-label">{label}</dt>
+                  <dd class="text-on-surface text-right">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </aside>
+        </div>
+      </article>
+    </Base>
+  )
+}
