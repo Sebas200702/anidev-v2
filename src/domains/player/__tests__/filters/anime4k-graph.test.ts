@@ -129,6 +129,14 @@ describe('shader translation', () => {
     }
   )
 
+  it('applies the WGSL vec4 fix only to the ReLU accessors, never to weights', () => {
+    const [first, second] = hooksOf('anime4k-restore-s')
+    expect(hookToWgsl(second)).toContain('vec4f(0.0))')
+    expect(hookToWgsl(second)).not.toMatch(/, vec4f\(0\.0\)\) \*|-1\.0, vec4f/)
+    // The weights of the first layer end in `0.0)`: they must stay scalars.
+    expect(hookToWgsl(first)).not.toContain('vec4f(0.0)')
+  })
+
   it('keeps the CNN weights byte for byte in the GLSL body', () => {
     const [first] = hooksOf('anime4k-restore-s')
     expect(hookToGlsl(first)).toContain(first.body)

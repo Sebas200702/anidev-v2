@@ -5,10 +5,23 @@
  * @remarks The canvas keeps `preserveDrawingBuffer` off; read it (for
  * example `createImageBitmap(canvas)`) in the same task as `render`.
  */
+import { type HookPass, isAnime4kPass, loadHooks } from '../anime4k'
 import { planRender, type RenderPlan } from '../pipeline'
 import { sourceSize } from '../source'
-import type { FilterBackend, FilterSource, OutputSize, Pass } from '../types'
-import { createProgram, type GlProgram } from './program'
+import type {
+  FilterBackend,
+  FilterSource,
+  OutputSize,
+  Pass,
+  PassId,
+} from '../types'
+import {
+  createGraphRunner,
+  freeGraph,
+  planGraphs,
+  type StepGraph,
+} from './anime4k'
+import { createPassDrawer } from './draw'
 import { freeTarget, makeTarget, makeTexture, type Target } from './texture'
 
 /** Creates the backend, or `null` when WebGL2 is not available. */
@@ -28,36 +41,48 @@ export function createWebGl2Backend(
   let plan: RenderPlan | null = null
   let planSource: OutputSize = { width: 0, height: 0 }
   let targets: Target[] = []
-  const programs = new Map<string, GlProgram>()
+  let graphs = new Map<number, StepGraph>()
+  const hooks = new Map<PassId, HookPass[]>()
+  const runner = createGraphRunner(gl)
+  const drawer = createPassDrawer(gl)
+  const floatTargets = Boolean(
+    gl.getExtension('EXT_color_buffer_float') ||
+      gl.getExtension('EXT_color_buffer_half_float')
+  )
   const vao = gl.createVertexArray()
-
   const inputTexture = makeTexture(gl, 1, 1)
 
   const freeTargets = () => {
     for (const t of targets) freeTarget(gl, t)
     targets = []
-  }
-
-  const programFor = (pass: Pass | null) => {
-    const key = pass?.id ?? 'copy'
-    let program = programs.get(key)
-    if (!program) {
-      program = createProgram(gl, pass?.id ?? null)
-      programs.set(key, program)
-    }
-    return program
+    for (const { targets: layers } of graphs.values()) freeGraph(gl, layers)
+    graphs.clear()
   }
 
   const build = (size: OutputSize) => {
     freeTargets()
     plan = planRender(passes, size, output)
     planSource = size
-    targets = plan.targets.map((t) => makeTarget(gl, t.width, t.height))
+    // Anime4K hands signed, unclamped values between passes (as mpv does).
+    const float = plan.steps.some(
+      (step) => step.pass && isAnime4kPass(step.pass.id)
+    )
+    targets = plan.targets.map((t) => makeTarget(gl, t.width, t.height, float))
+    graphs = planGraphs(gl, plan, size, output, hooks)
   }
 
   return {
     kind: 'webgl2',
     canvas,
+    async prepare(next) {
+      const needed = next.map((p) => p.id).filter(isAnime4kPass)
+      if (needed.length > 0 && !floatTargets) {
+        throw new Error('float render targets are not available')
+      }
+      await Promise.all(
+        needed.map(async (id) => hooks.set(id, await loadHooks(id)))
+      )
+    },
     configure(next, size) {
       passes = next
       output = size
@@ -76,7 +101,7 @@ export function createWebGl2Backend(
         build(size)
       }
       gl.bindTexture(gl.TEXTURE_2D, inputTexture)
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
       gl.texImage2D(
         gl.TEXTURE_2D,
         0,
@@ -88,20 +113,14 @@ export function createWebGl2Backend(
       gl.bindVertexArray(vao)
       let input: WebGLTexture = inputTexture
       let inputSize = size
-      for (const step of (plan as RenderPlan).steps) {
+      for (const [index, step] of (plan as RenderPlan).steps.entries()) {
         const target = step.target === null ? null : targets[step.target]
-        gl.bindFramebuffer(gl.FRAMEBUFFER, target?.framebuffer ?? null)
-        gl.viewport(0, 0, step.width, step.height)
-        const program = programFor(step.pass)
-        // biome-ignore lint/correctness/useHookAtTopLevel: WebGL `useProgram`, not a React hook
-        gl.useProgram(program.program)
-        gl.activeTexture(gl.TEXTURE0)
-        gl.bindTexture(gl.TEXTURE_2D, input)
-        gl.uniform1i(program.src, 0)
-        gl.uniform2f(program.srcSize, inputSize.width, inputSize.height)
-        gl.uniform2f(program.dstSize, step.width, step.height)
-        gl.uniform1f(program.strength, step.pass?.strength ?? 0)
-        gl.drawArrays(gl.TRIANGLES, 0, 3)
+        const cnn = graphs.get(index)
+        if (cnn) {
+          runner.run(cnn.graph, cnn.targets, input, target?.framebuffer ?? null)
+        } else {
+          drawer.draw(step, input, inputSize, target?.framebuffer ?? null)
+        }
         if (target) {
           input = target.texture
           inputSize = { width: step.width, height: step.height }
@@ -110,8 +129,8 @@ export function createWebGl2Backend(
     },
     dispose() {
       freeTargets()
-      for (const p of programs.values()) gl.deleteProgram(p.program)
-      programs.clear()
+      drawer.dispose()
+      runner.dispose()
       gl.deleteTexture(inputTexture)
       gl.deleteVertexArray(vao)
       gl.getExtension('WEBGL_lose_context')?.loseContext()

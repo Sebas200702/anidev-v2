@@ -47,7 +47,6 @@ function convertCode(code: string): string {
     .replace(/\bmat4\(/g, 'mat4x4f(')
     .replace(/\bivec2\(/g, 'vec2i(')
     .replace(/\bvec([234])\(/g, 'vec$1f(')
-    .replace(/, 0\.0\)/g, ', vec4f(0.0))')
     .replace(/(\w+)_size\b/g, '$1_size_()')
     .replace(/(\w+)_pt\b/g, '(vec2f(1.0) / $1_size_())')
     .replace(/\b\w+_pos\b/g, 'g_pos')
@@ -62,7 +61,9 @@ function convertLine(line: string, constants: ReadonlySet<string>): string {
       .filter((p) => p.trim())
       .map((p) => `${p.trim()}: f32`)
       .join(', ')
-    return `fn ${name}(${params}) -> vec4f { return ${convertCode(expr)}; }`
+    // `max(v, 0.0)` only appears in these accessors, where v is a vec4.
+    const body = convertCode(expr).replace(/, 0\.0\)/g, ', vec4f(0.0))')
+    return `fn ${name}(${params}) -> vec4f { return ${body}; }`
   }
   let text = line
   for (const name of constants) {

@@ -4,6 +4,7 @@
  * @module domains/player/filters/webgpu/resources
  */
 import type { Pass } from '../types'
+import { createHookPipelines, type HookPipelines } from './hook-pipelines'
 import { wgslSource } from './shaders'
 import type { GpuDevice, GpuHandle, GpuPipeline } from './types'
 
@@ -15,6 +16,8 @@ export interface GpuResources {
   canvasFormat: string
   sampler: GpuHandle
   layout: GpuHandle
+  /** Pipelines of the Anime4K hook passes. */
+  hooks: HookPipelines
   pipelineFor(pass: Pass | null, format: string): GpuPipeline
 }
 
@@ -39,6 +42,7 @@ export function createResources(
     device,
     canvasFormat,
     layout,
+    hooks: createHookPipelines(device),
     sampler: device.createSampler({ magFilter: 'linear', minFilter: 'linear' }),
     pipelineFor(pass, format) {
       const key = `${pass?.id ?? 'copy'}:${format}`

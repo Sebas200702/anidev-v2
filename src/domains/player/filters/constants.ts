@@ -68,6 +68,12 @@ export const OUTPUT_HEIGHTS: Record<
 /** Largest output side the pipeline renders. */
 export const MAX_OUTPUT_WIDTH = 3840
 
+/** FSR 1.0 RCAS: largest negative lobe, `0.25 - 1/16` in AMD's source. */
+export const RCAS_LIMIT = (0.25 - 1 / 16).toString()
+
+/** Stops of RCAS sharpness lost between the strongest and weakest level. */
+export const RCAS_STOPS_RANGE = 2
+
 /** Frames averaged by the frame-time monitor. */
 export const FRAME_WINDOW = 30
 

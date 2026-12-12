@@ -13,29 +13,53 @@ const on = (patch: Partial<FilterSettings>): FilterSettings => ({
   ...patch,
 })
 
-describe('Anime4K shader coverage', () => {
-  const upscalers = ['anime4k-light', 'anime4k-quality'] as const
-
-  it.each(upscalers)('has a shader on both backends for %s', (upscaler) => {
-    const passes = buildPasses(
-      on({ upscaler, deband: 'soft', sharpen: 'soft', denoise: 'soft' })
-    )
-    expect(passes.length).toBeGreaterThan(2)
-    for (const pass of passes) {
-      expect(fragmentSource(pass.id), pass.id).not.toBeNull()
-      expect(wgslSource(pass.id), pass.id).not.toBeNull()
+describe('shader coverage of the passes the pipeline builds', () => {
+  it.each(['cas', 'fsr1'] as const)(
+    'has a shader on both backends for %s',
+    (upscaler) => {
+      const passes = buildPasses(
+        on({ upscaler, deband: 'soft', sharpen: 'soft' })
+      )
+      for (const pass of passes) {
+        expect(fragmentSource(pass.id), pass.id).not.toBeNull()
+        expect(wgslSource(pass.id), pass.id).not.toBeNull()
+      }
     }
+  )
+
+  it('has the fit pass on both backends', () => {
+    expect(fragmentSource('fit')).not.toBeNull()
+    expect(wgslSource('fit')).not.toBeNull()
   })
 
-  it('keeps the MIT notice of Anime4K in both shader files', async () => {
+  it('leaves the Anime4K passes to the shader graph, not to the fixed bodies', () => {
+    expect(fragmentSource('anime4k-restore-s')).toBeNull()
+    expect(wgslSource('anime4k-upscale-m')).toBeNull()
+  })
+})
+
+describe('FSR 1.0 RCAS follows the AMD limiter', () => {
+  it.each([
+    ['webgl', fragmentSource('rcas')],
+    ['webgpu', wgslSource('rcas')],
+  ])('%s uses the centre pixel in the limiter and the AMD limit', (_, text) => {
+    expect(text).toContain('min(mn4, e)')
+    expect(text).toContain('max(mx4, e)')
+    expect(text).toContain('0.1875')
+    expect(text).toContain('exp2(-stops)')
+  })
+
+  it('keeps the AMD MIT notice next to EASU and RCAS', async () => {
     const { readFileSync } = await import('node:fs')
     for (const dir of ['webgl', 'webgpu']) {
-      const text = readFileSync(
-        `src/domains/player/filters/${dir}/shaders/anime4k.ts`,
-        'utf8'
-      )
-      expect(text).toContain('bloc97')
-      expect(text).toContain('MIT License')
+      for (const file of ['easu', 'sharpen']) {
+        const text = readFileSync(
+          `src/domains/player/filters/${dir}/shaders/${file}.ts`,
+          'utf8'
+        )
+        expect(text).toContain('Advanced Micro Devices')
+        expect(text).toContain('MIT License')
+      }
     }
   })
 })
@@ -62,8 +86,9 @@ describe('still-image mode with Anime4K', () => {
     })
     expect(result).toBe(1)
     expect(seen[0].map((pass) => pass.id)).toEqual([
-      'anime4k-restore-quality',
-      'anime4k-upscale-quality',
+      'anime4k-restore-m',
+      'anime4k-upscale-m',
+      'fit',
     ])
   })
 })

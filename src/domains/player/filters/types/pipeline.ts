@@ -10,18 +10,22 @@ export type PassId =
   | 'deblock'
   | 'denoise'
   | 'temporal-denoise'
-  | 'anime4k-restore'
-  | 'anime4k-restore-quality'
+  | 'anime4k-restore-s'
+  | 'anime4k-restore-m'
   | 'deband'
   | 'cas'
   | 'easu'
   | 'rcas'
-  | 'anime4k-upscale'
-  | 'anime4k-upscale-quality'
+  | 'anime4k-upscale-s'
+  | 'anime4k-upscale-m'
+  | 'fit'
   | 'sharpen'
 
-/** Resolution a pass renders at. */
-export type PassScale = 'source' | 'output'
+/**
+ * Resolution a pass renders at: the source, twice the source (the Anime4K x2
+ * stage) or the output canvas.
+ */
+export type PassScale = 'source' | 'double' | 'output'
 
 /** One concrete step of the pipeline. */
 export interface Pass {
@@ -72,6 +76,11 @@ export interface FilterBackend {
   readonly canvas: HTMLCanvasElement
   /** Rebuilds GPU resources for a pass list and output size. */
   configure(passes: readonly Pass[], size: OutputSize): void
+  /**
+   * Fetches what a pass list needs before `configure` (lazy shader files);
+   * absent when the backend has nothing to load.
+   */
+  prepare?(passes: readonly Pass[]): Promise<void>
   /** Draws one frame of `source` through the configured passes. */
   render(source: FilterSource): void
   dispose(): void

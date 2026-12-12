@@ -20,6 +20,8 @@ export interface VideoEnhancerOptions {
   dpr: () => number
   /** `true` when the canvas should be shown instead of the video. */
   onActiveChange?: (active: boolean) => void
+  /** Fired when the filters could not start (shader files or GPU limits). */
+  onError?: (error: unknown) => void
   /** Fired when the user-allowed auto-disable turned the pipeline off. */
   onAutoDisable?: () => void
   onSlow?: (averageMs: number) => void
@@ -47,6 +49,7 @@ export function createVideoEnhancer(
   let settings: FilterSettings | null = null
   let suspended = false
   let active = false
+  let generation = 0
 
   const setActive = (next: boolean) => {
     if (next === active) return
@@ -79,27 +82,44 @@ export function createVideoEnhancer(
   })
 
   const apply = () => {
+    generation += 1
     const passes = settings ? buildPasses(settings) : []
     if (!settings || suspended || passes.length === 0) {
       loop.stop()
       setActive(false)
       return
     }
-    const upscale = passes.some((pass) => pass.scale === 'output')
-    backend.configure(
-      passes,
-      computeOutputSize({
-        source: sourceSize(video),
-        container: options.container(),
-        dpr: options.dpr(),
-        output: settings.output,
-        upscale,
+    const current = settings
+    const start = () => {
+      const upscale = passes.some((pass) => pass.scale !== 'source')
+      backend.configure(
+        passes,
+        computeOutputSize({
+          source: sourceSize(video),
+          container: options.container(),
+          dpr: options.dpr(),
+          output: current.output,
+          upscale,
+        })
+      )
+      monitor = monitorFor(current.autoDisable)
+      loop.start()
+      loop.renderNow()
+      setActive(true)
+    }
+    if (!backend.prepare) return start()
+    const ticket = generation
+    backend
+      .prepare(passes)
+      .then(() => {
+        if (ticket === generation) start()
       })
-    )
-    monitor = monitorFor(settings.autoDisable)
-    loop.start()
-    loop.renderNow()
-    setActive(true)
+      .catch((error) => {
+        if (ticket !== generation) return
+        loop.stop()
+        setActive(false)
+        options.onError?.(error)
+      })
   }
 
   return {

@@ -3,6 +3,7 @@
  *
  * @module domains/player/filters/pipeline/plan
  */
+import { UPSCALE_MIN_RATIO } from '../anime4k/constants'
 import type { OutputSize, Pass } from '../types'
 
 /** One draw: a pass (or a plain copy when `null`) into a target. */
@@ -20,16 +21,37 @@ export interface RenderPlan {
   targets: OutputSize[]
 }
 
+/** The Anime4K x2 stage only runs when the output is clearly larger. */
+function upscaleApplies(source: OutputSize, out: OutputSize): boolean {
+  return (
+    out.width / source.width > UPSCALE_MIN_RATIO &&
+    out.height / source.height > UPSCALE_MIN_RATIO
+  )
+}
+
+const sizeOf = (pass: Pass, source: OutputSize, out: OutputSize) => {
+  if (pass.scale === 'source') return source
+  if (pass.scale === 'double') {
+    return { width: source.width * 2, height: source.height * 2 }
+  }
+  return out
+}
+
 /**
  * Plans the draws. Intermediate targets are ping-ponged per size so no step
  * reads the texture it writes; the last step always draws to the canvas at
- * output size, whatever its nominal scale.
+ * output size, whatever its nominal scale. `double` passes (the Anime4K x2
+ * stage) are dropped when the output is not above `UPSCALE_MIN_RATIO` times
+ * the source, as their `//!WHEN` condition says.
  */
 export function planRender(
-  passes: readonly Pass[],
+  all: readonly Pass[],
   source: OutputSize,
   out: OutputSize
 ): RenderPlan {
+  const passes = all.filter(
+    (pass) => pass.scale !== 'double' || upscaleApplies(source, out)
+  )
   if (passes.length === 0) {
     return {
       steps: [
@@ -46,7 +68,7 @@ export function planRender(
       steps.push({ pass, width: out.width, height: out.height, target: null })
       return
     }
-    const size = pass.scale === 'source' ? source : out
+    const size = sizeOf(pass, source, out)
     let target = targets.findIndex(
       (t, i) =>
         t.width === size.width && t.height === size.height && i !== previous

@@ -11,7 +11,7 @@ import type { FilterSettings, OutputSize, Pass } from '../types'
  *
  * @remarks Cleaning happens before scaling because upscalers amplify
  * artifacts. Anime4K Restore replaces the own deblock/denoise (no double
- * filtering). FSR folds sharpening into RCAS and CAS is its own sharpen, so
+ * filtering). The Anime4K x2 result is resampled to the output size by `fit`. FSR folds sharpening into RCAS and CAS is its own sharpen, so
  * neither gets an extra sharpen pass.
  */
 export function buildPasses(settings: FilterSettings): Pass[] {
@@ -40,9 +40,10 @@ export function buildPasses(settings: FilterSettings): Pass[] {
     add('easu', 1, 'output')
     add('rcas', sharp || LEVEL_STRENGTH.soft, 'output')
   } else if (restores) {
-    const quality = upscaler === 'anime4k-quality'
-    add(quality ? 'anime4k-restore-quality' : 'anime4k-restore', 1, 'source')
-    add(quality ? 'anime4k-upscale-quality' : 'anime4k-upscale', 1, 'output')
+    const size = upscaler === 'anime4k-quality' ? 'm' : 's'
+    add(`anime4k-restore-${size}`, 1, 'source')
+    add(`anime4k-upscale-${size}`, 1, 'double')
+    add('fit', 1, 'output')
     if (sharp) add('sharpen', sharp, 'output')
   } else if (sharp) {
     add('sharpen', sharp, 'output')

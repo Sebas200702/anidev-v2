@@ -1,8 +1,21 @@
 /**
  * CAS and RCAS fragment stages (WGSL).
  *
+ * The RCAS stage is based on AMD FidelityFX Super Resolution 1.0 (`ffx_fsr1.h` v1.20210629,
+ * https://github.com/GPUOpen-Effects/FidelityFX-FSR), MIT License,
+ * Copyright (c) 2021 Advanced Micro Devices, Inc. All rights reserved.
+ * Permission is hereby granted, free of charge, to any person obtaining a
+ * copy of this software and associated documentation files (the "Software"),
+ * to deal in the Software without restriction, including without limitation
+ * the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ * and/or sell copies of the Software, subject to the following conditions:
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software. THE SOFTWARE IS
+ * PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+ *
  * @module domains/player/filters/webgpu/shaders/sharpen
  */
+import { RCAS_LIMIT, RCAS_STOPS_RANGE } from '../../constants'
 
 /** Contrast adaptive sharpening; linear input doubles as a light upscaler. */
 export const WGSL_CAS = `
@@ -24,7 +37,11 @@ fn fs(in: VOut) -> @location(0) vec4f {
 }
 `
 
-/** Robust contrast adaptive sharpening, the FSR 1.0 sharpen stage. */
+/**
+ * Robust contrast adaptive sharpening, the FSR 1.0 sharpen stage; same port
+ * of AMD `FsrRcasF` (MIT, Copyright (c) 2021 Advanced Micro Devices, Inc.) as
+ * the GLSL one.
+ */
 export const WGSL_RCAS = `
 @fragment
 fn fs(in: VOut) -> @location(0) vec4f {
@@ -34,14 +51,14 @@ fn fs(in: VOut) -> @location(0) vec4f {
   let e = ld(p, vec2i(0, 0));
   let f = ld(p, vec2i(1, 0));
   let h = ld(p, vec2i(0, 1));
-  let mn = min(min(b, d), min(f, h));
-  let mx = max(max(b, d), max(f, h));
-  let hitMin = mn / (4.0 * mx + vec3f(1e-5));
-  let hitMax = (vec3f(1.0) - mx) / (4.0 * mn - vec3f(4.0 + 1e-5));
+  let mn4 = min(min(b, d), min(f, h));
+  let mx4 = max(max(b, d), max(f, h));
+  let hitMin = min(mn4, e) / (4.0 * max(mx4, vec3f(1e-6)));
+  let hitMax = (vec3f(1.0) - max(mx4, e)) / min(4.0 * mn4 - vec3f(4.0), vec3f(-1e-6));
   let lobeRgb = max(-hitMin, hitMax);
-  let con = exp2(-2.0 * (1.0 - u.strength));
-  let lobe = max(-0.1875, min(max(lobeRgb.r, max(lobeRgb.g, lobeRgb.b)), 0.0)) * con;
+  let stops = (1.0 - u.strength) * ${RCAS_STOPS_RANGE.toFixed(1)};
+  let lobe = max(-${RCAS_LIMIT}, min(max(lobeRgb.r, max(lobeRgb.g, lobeRgb.b)), 0.0)) * exp2(-stops);
   let col = (lobe * (b + d + f + h) + e) / (4.0 * lobe + 1.0);
-  return vec4f(clamp(col, vec3f(0.0), vec3f(1.0)), 1.0);
+  return vec4f(col, 1.0);
 }
 `

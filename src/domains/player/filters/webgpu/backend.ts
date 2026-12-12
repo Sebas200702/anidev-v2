@@ -4,9 +4,16 @@
  *
  * @module domains/player/filters/webgpu/backend
  */
+import { type HookPass, isAnime4kPass, loadHooks } from '../anime4k'
 import { planRender } from '../pipeline'
 import { sourceSize } from '../source'
-import type { FilterBackend, FilterSource, OutputSize, Pass } from '../types'
+import type {
+  FilterBackend,
+  FilterSource,
+  OutputSize,
+  Pass,
+  PassId,
+} from '../types'
 import { createResources } from './resources'
 import { buildScene, type Scene } from './scene'
 import type { GpuCanvasContext, GpuDevice, GpuEntry } from './types'
@@ -30,16 +37,31 @@ export async function createWebGpuBackend(
   let output: OutputSize = { width: 2, height: 2 }
   let scene: Scene | null = null
   let sceneSource: OutputSize = { width: 0, height: 0 }
+  const hooks = new Map<PassId, HookPass[]>()
 
   const build = (size: OutputSize) => {
     scene?.release()
-    scene = buildScene(resources, planRender(passes, size, output), size)
+    scene = buildScene(
+      resources,
+      planRender(passes, size, output),
+      size,
+      output,
+      hooks
+    )
     sceneSource = size
   }
 
   return {
     kind: 'webgpu',
     canvas,
+    async prepare(next) {
+      await Promise.all(
+        next
+          .map((p) => p.id)
+          .filter(isAnime4kPass)
+          .map(async (id) => hooks.set(id, await loadHooks(id)))
+      )
+    },
     configure(next, size) {
       passes = next
       output = size

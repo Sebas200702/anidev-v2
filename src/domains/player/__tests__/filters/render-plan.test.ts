@@ -61,3 +61,36 @@ describe('planRender', () => {
     expect(plan.targets.length).toBeLessThanOrEqual(3)
   })
 })
+
+describe('planRender with the Anime4K passes', () => {
+  const cnn = [
+    pass('anime4k-restore-s', 'source'),
+    pass('anime4k-upscale-s', 'double'),
+    pass('fit', 'output'),
+  ]
+
+  it('renders the x2 stage at twice the source and fits it to the canvas', () => {
+    const plan = planRender(cnn, source, out)
+    expect(plan.steps.map((s) => [s.pass?.id, s.width, s.height])).toEqual([
+      ['anime4k-restore-s', 640, 360],
+      ['anime4k-upscale-s', 1280, 720],
+      ['fit', 1280, 720],
+    ])
+    expect(plan.steps[2].target).toBeNull()
+  })
+
+  it('never reads the target it writes', () => {
+    const plan = planRender(cnn, source, { width: 1920, height: 1080 })
+    const [restore, upscale] = plan.steps
+    expect(restore.target).not.toBeNull()
+    expect(upscale.target).not.toBe(restore.target)
+  })
+
+  it('drops the x2 stage when the output is not above 1.2x the source', () => {
+    const plan = planRender(cnn, source, { width: 700, height: 400 })
+    expect(plan.steps.map((s) => s.pass?.id)).toEqual([
+      'anime4k-restore-s',
+      'fit',
+    ])
+  })
+})

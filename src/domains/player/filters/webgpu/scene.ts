@@ -3,8 +3,10 @@
  *
  * @module domains/player/filters/webgpu/scene
  */
+import { buildGraph, type HookPass, isAnime4kPass } from '../anime4k'
 import type { RenderPlan } from '../pipeline'
-import type { OutputSize } from '../types'
+import type { OutputSize, PassId } from '../types'
+import { buildGraphDraws } from './anime4k'
 import type { GpuResources } from './resources'
 import {
   BUFFER_USAGE,
@@ -14,7 +16,6 @@ import {
   TEXTURE_USAGE,
 } from './types'
 
-const TARGET_FORMAT = 'rgba8unorm'
 const SAMPLED = TEXTURE_USAGE.TEXTURE_BINDING | TEXTURE_USAGE.RENDER_ATTACHMENT
 
 /** One draw call of the scene. */
@@ -36,25 +37,45 @@ export interface Scene {
 export function buildScene(
   res: GpuResources,
   plan: RenderPlan,
-  source: OutputSize
+  source: OutputSize,
+  output: OutputSize,
+  hooks: ReadonlyMap<PassId, HookPass[]>
 ): Scene {
   const { device } = res
-  const texture = (size: OutputSize, extra: number) =>
+  // Anime4K hands signed, unclamped values between passes (as mpv does).
+  const targetFormat = plan.steps.some(
+    (step) => step.pass && isAnime4kPass(step.pass.id)
+  )
+    ? 'rgba16float'
+    : 'rgba8unorm'
+  const texture = (size: OutputSize, extra: number, format = targetFormat) =>
     device.createTexture({
       size: [size.width, size.height],
-      format: TARGET_FORMAT,
+      format,
       usage: SAMPLED | extra,
     })
-  const input = texture(source, TEXTURE_USAGE.COPY_DST)
+  const input = texture(source, TEXTURE_USAGE.COPY_DST, 'rgba8unorm')
   const targets = plan.targets.map((t) => texture(t, 0))
   const buffers: { destroy(): void }[] = []
+  const layers: GpuTexture[] = []
   let read: GpuTexture = input
   let readSize = source
-  const draws = plan.steps.map((step) => {
+  const draws = plan.steps.flatMap((step): Draw[] => {
     const target = step.target === null ? null : targets[step.target]
+    if (step.pass && isAnime4kPass(step.pass.id)) {
+      const graph = buildGraph(hooks.get(step.pass.id) ?? [], readSize, output)
+      if (!graph || !target) {
+        throw new Error(`cannot plan Anime4K pass ${step.pass.id}`)
+      }
+      const built = buildGraphDraws(res, graph, read, target, targetFormat)
+      layers.push(...built.layers)
+      read = target
+      readSize = { width: step.width, height: step.height }
+      return built.draws
+    }
     const pipeline = res.pipelineFor(
       step.pass,
-      target ? TARGET_FORMAT : res.canvasFormat
+      target ? targetFormat : res.canvasFormat
     )
     const uniforms = device.createBuffer({
       size: 32,
@@ -87,7 +108,7 @@ export function buildScene(
       read = target
       readSize = { width: step.width, height: step.height }
     }
-    return { pipeline, group, target }
+    return [{ pipeline, group, target }]
   })
   return {
     input,
@@ -95,6 +116,7 @@ export function buildScene(
     release() {
       for (const b of buffers) b.destroy()
       for (const t of targets) t.destroy()
+      for (const t of layers) t.destroy()
       input.destroy()
     },
   }

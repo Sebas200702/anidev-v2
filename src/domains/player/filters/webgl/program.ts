@@ -13,6 +13,7 @@ export interface GlProgram {
   srcSize: WebGLUniformLocation | null
   dstSize: WebGLUniformLocation | null
   strength: WebGLUniformLocation | null
+  flip: WebGLUniformLocation | null
 }
 
 function compile(
@@ -32,13 +33,11 @@ function compile(
   return shader
 }
 
-/** Builds the program of a pass (`null` = plain copy). */
-export function createProgram(
+/** Links the shared vertex stage with a fragment source. */
+export function linkProgram(
   gl: WebGL2RenderingContext,
-  id: PassId | null
-): GlProgram {
-  const source = fragmentSource(id)
-  if (!source) throw new Error(`pass not supported: ${id}`)
+  source: string
+): WebGLProgram {
   const program = gl.createProgram()
   if (!program) throw new Error('program allocation failed')
   const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX_SOURCE)
@@ -53,6 +52,17 @@ export function createProgram(
     gl.deleteProgram(program)
     throw new Error(`program link failed: ${log}`)
   }
+  return program
+}
+
+/** Builds the program of a pass (`null` = plain copy). */
+export function createProgram(
+  gl: WebGL2RenderingContext,
+  id: PassId | null
+): GlProgram {
+  const source = fragmentSource(id)
+  if (!source) throw new Error(`pass not supported: ${id}`)
+  const program = linkProgram(gl, source)
   const at = (name: string) => gl.getUniformLocation(program, name)
   return {
     program,
@@ -60,5 +70,6 @@ export function createProgram(
     srcSize: at('u_srcSize'),
     dstSize: at('u_dstSize'),
     strength: at('u_strength'),
+    flip: at('u_flip'),
   }
 }

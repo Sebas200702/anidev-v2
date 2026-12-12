@@ -38,11 +38,12 @@ export async function enhanceStill<T>(input: StillInput<T>): Promise<T | null> {
     container: input.container,
     dpr: input.dpr,
     output: settings.output,
-    upscale: passes.some((pass) => pass.scale === 'output'),
+    upscale: passes.some((pass) => pass.scale !== 'source'),
   })
   const key = passesKey(passes, size)
   const hit = cache.get(input.pageKey, key)
   if (hit !== undefined) return hit
+  await backend.prepare?.(passes)
   backend.configure(passes, size)
   backend.render(image)
   const result = await input.snapshot(backend.canvas)
