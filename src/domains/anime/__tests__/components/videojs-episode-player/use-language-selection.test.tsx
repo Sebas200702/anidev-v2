@@ -11,7 +11,7 @@ import {
   type LanguageSelection,
   useLanguageSelection,
 } from '@anime/components/videojs-episode-player/use-language-selection'
-import type { PlaybackLanguageOption } from '@anime/components/videojs-episode-player/language-options'
+import type { PlaybackLanguageOption } from '@player/engines/episode/languages'
 
 ;(
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }

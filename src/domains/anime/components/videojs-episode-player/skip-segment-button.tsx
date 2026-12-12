@@ -7,7 +7,7 @@
  * `chaptersCues` and seeks to its end.
  */
 import { usePlayer } from './episode-player-store'
-import { resolveSkipAction } from './skip-segment-action'
+import { resolveSkipAction } from '@player/engines/episode/chapters'
 import { isSkippableChapter, useActiveChapter } from './use-active-chapter'
 
 interface SkipSegmentButtonProps {

@@ -7,7 +7,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { ExhaustedStage } from '@anime/components/videojs-episode-player/exhausted-stage'
-import type { PlaybackLanguageOption } from '@anime/components/videojs-episode-player/language-options'
+import type { PlaybackLanguageOption } from '@player/engines/episode/languages'
 
 const languages: PlaybackLanguageOption[] = [
   { kind: 'sub', language: 'es', label: 'Español', sources: [1] },

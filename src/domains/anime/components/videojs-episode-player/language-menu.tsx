@@ -12,7 +12,7 @@ import {
   languageKey,
   optionLabel,
   type PlaybackLanguageOption,
-} from './language-options'
+} from '@player/engines/episode/languages'
 import { OptionsMenuShell, menuItemClass } from './options-menu'
 import type { LanguageMenuModel } from './episode-player-types'
 

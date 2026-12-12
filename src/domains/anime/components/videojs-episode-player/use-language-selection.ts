@@ -18,7 +18,7 @@ import {
   type PlaybackLanguageOption,
   preferredLanguages,
   resolveOptionSources,
-} from './language-options'
+} from '@player/engines/episode/languages'
 import { type SourceFallback, useSourceFallback } from './use-source-fallback'
 
 interface Params {

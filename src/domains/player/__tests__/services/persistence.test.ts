@@ -40,6 +40,18 @@ describe('persistence', () => {
     expect(prefs.video.resume).toBe('auto')
   })
 
+  it('keeps the max quality mode and drops unknown ones', () => {
+    const store = (mode: string) =>
+      localStorage.setItem(
+        PREFS_STORAGE_KEY,
+        JSON.stringify({ video: { quality: { mode, height: 720 } } })
+      )
+    store('max')
+    expect(readPrefs().video.quality).toEqual({ mode: 'max', height: 720 })
+    store('ultra')
+    expect(readPrefs().video.quality.mode).toBe('auto')
+  })
+
   it('never throws when storage is unavailable or full', () => {
     vi.stubGlobal('localStorage', {
       getItem: () => {

@@ -20,12 +20,12 @@ import {
   useState,
 } from 'react'
 import type { EpisodePlaybackSource } from '../episode-player/types'
-import { createFailureReporter } from './failure-reporter'
+import { createFailureReporter } from '@player/engines/episode/failover'
 import {
   INITIAL_SOURCE_FALLBACK_STATE,
   resolveActiveSourceId,
   sourceFallbackReducer,
-} from './source-fallback'
+} from '@player/engines/episode/failover'
 
 export interface SourceFallback {
   /** Source to load, or `undefined` when there are no candidates. */

@@ -16,7 +16,7 @@ import {
   createStartupStallWatch,
   isFatalPlaybackError,
   type StartupStallWatch,
-} from './playback-failure'
+} from '@player/engines/episode/failover'
 
 interface Props {
   /** Called once per failure with the playback position at that moment. */

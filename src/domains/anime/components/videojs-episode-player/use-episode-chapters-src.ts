@@ -8,7 +8,7 @@
  */
 import type { SkipSegment } from '@anime/services/skip-times/skip-times-types'
 import { useEffect, useState } from 'react'
-import { buildChaptersVtt } from './chapters-vtt'
+import { buildChaptersVtt } from '@player/engines/episode/chapters'
 import { usePlayer } from './episode-player-store'
 
 export type ChaptersLoader = (

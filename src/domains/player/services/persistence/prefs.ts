@@ -51,7 +51,7 @@ export const sanitizePrefs = (input: unknown): PlayerPrefs => {
       quality: {
         mode: pickOneOf(
           quality.mode,
-          ['auto', 'fixed'],
+          ['auto', 'max', 'fixed'],
           defaults.video.quality.mode
         ),
         height: pickNumber(

@@ -17,8 +17,8 @@ import type {
   EpisodePlaybackSource,
   EpisodeSubtitleTrack,
 } from '../episode-player/types'
-import type { PlaybackLanguageOption } from './language-options'
-import { mergePlayback } from './merge-playback'
+import type { PlaybackLanguageOption } from '@player/engines/episode/languages'
+import { mergePlayback } from '@player/engines/episode/playback'
 
 /** Wait before each poll; the poll count is the array length. */
 export const PLAYBACK_POLL_DELAYS_MS = [

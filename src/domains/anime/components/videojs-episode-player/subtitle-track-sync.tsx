@@ -8,7 +8,7 @@
  */
 import { useCaptionsOptions } from '@videojs/react'
 import { useEffect, useRef } from 'react'
-import { enforceSingleSubtitleTrack } from './subtitle-track-modes'
+import { enforceSingleSubtitleTrack } from '@player/engines/episode/languages'
 
 interface Props {
   /** Label of the track to show, or `null` to hide subtitles. */

@@ -7,7 +7,7 @@
  * keeps the same throttle and payload rules as the hls.js player.
  */
 import { useEffect, useMemo, useRef } from 'react'
-import { createProgressTracker } from '../episode-player/watch-progress'
+import { createProgressTracker } from '@player/engines/episode/progress'
 import { usePlayer } from './episode-player-store'
 
 interface WatchProgressSyncProps {

@@ -13,7 +13,7 @@ import {
   nextKindOptions,
   optionLabel,
   type PlaybackLanguageOption,
-} from './language-options'
+} from '@player/engines/episode/languages'
 
 /** Alternatives listed next to the highlighted one; the rest live in the menu. */
 const MAX_OTHER_OPTIONS = 3

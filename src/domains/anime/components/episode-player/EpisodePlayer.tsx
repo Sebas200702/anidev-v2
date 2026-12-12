@@ -22,7 +22,7 @@ import type {
   PlayerStatus,
   QualityOption,
 } from './types'
-import { createProgressTracker } from './watch-progress'
+import { createProgressTracker } from '@player/engines/episode/progress'
 
 export interface EpisodePlayerState {
   audio: AudioTrackGroup | null
