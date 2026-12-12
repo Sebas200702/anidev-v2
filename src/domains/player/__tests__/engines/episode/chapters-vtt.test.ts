@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  buildChapterCues,
   buildChaptersVtt,
   formatVttTime,
 } from '@player/engines/episode/chapters/vtt'
@@ -73,4 +74,20 @@ describe('buildChaptersVtt: unusable durations', () => {
       expect(buildChaptersVtt(segments, duration)).toBe('')
     }
   )
+})
+
+describe('buildChapterCues', () => {
+  it('returns the cues the VTT is built from', () => {
+    const cues = buildChapterCues(
+      [{ kind: 'Opening', startSeconds: 20, endSeconds: 110 }] as never,
+      1440
+    )
+    expect(cues.map((cue) => cue.title)).toEqual([
+      'Part A',
+      'Opening',
+      'Part B',
+    ])
+    expect(cues[1]).toEqual({ title: 'Opening', start: 20, end: 110 })
+    expect(buildChapterCues([], 1440)).toEqual([])
+  })
 })

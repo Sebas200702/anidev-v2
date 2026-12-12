@@ -85,3 +85,8 @@ export const SEEK_SHORT_SECONDS = 5
 
 /** Volume step of the up/down arrow keys. */
 export const VOLUME_STEP = 0.05
+
+/** Wait before each poll while the server still resolves sources. */
+export const PLAYBACK_POLL_DELAYS_MS = [
+  1000, 2000, 3000, 4000, 5000, 5000,
+] as const

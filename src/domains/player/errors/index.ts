@@ -5,6 +5,7 @@
  */
 export {
   PlayerError,
+  sourcesExhausted,
   unplayableItem,
   unsupportedEngine,
 } from './player-error'

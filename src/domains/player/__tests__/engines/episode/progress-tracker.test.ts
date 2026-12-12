@@ -10,7 +10,7 @@ import {
   saveWatchProgress,
   WATCH_PROGRESS_ENDPOINT,
   WATCH_PROGRESS_INTERVAL_MS,
-} from '@player/engines/episode/progress/tracker'
+} from '@player/engines/episode/progress'
 
 describe('buildWatchProgressPayload', () => {
   it('builds a payload matching putWatchProgressRequestSchema', () => {

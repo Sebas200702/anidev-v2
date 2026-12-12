@@ -19,6 +19,8 @@ export type EngineLoaders = Partial<Record<MediaKind, EngineLoader>>
 export const defaultEngineLoaders: EngineLoaders = {
   music: async () =>
     (await import('@player/engines/audio')).createAudioEngine(),
+  episode: async () =>
+    (await import('@player/engines/episode')).createEpisodeEngine(),
 }
 
 /** Registry handle returned by {@link createEngineRegistry}. */

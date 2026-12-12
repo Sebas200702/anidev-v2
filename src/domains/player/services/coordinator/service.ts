@@ -157,6 +157,8 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
     hasStarted = false
     isSettling = true
     const startAt = isRestart ? 0 : getPositionAt(state.playback, now())
+    // A restored (paused) item stays paused; anything else shows as loading.
+    if (state.playback.status !== 'paused') setStatus('loading')
     try {
       const target = await registry.get(item.kind)
       if (mine.signal.aborted) return
@@ -237,6 +239,12 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
     },
     setVolume(volume) {
       store.setState((state) => ({ prefs: { ...state.prefs, volume } }))
+    },
+    retry() {
+      const uid = getCurrentUid(store.getState().queue)
+      if (uid === undefined) return
+      errorStreak = 0
+      void activate(uid, false)
     },
   }
 

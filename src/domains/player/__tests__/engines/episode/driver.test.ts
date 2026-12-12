@@ -1,0 +1,94 @@
+import { createSourceDriver } from '@player/engines/episode/driver'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createFakeHls, FakeVideo } from '../../helpers/video'
+
+const setup = (levels?: number[]) => {
+  const video = new FakeVideo()
+  const hls = createFakeHls(levels)
+  const driver = createSourceDriver(video as unknown as HTMLVideoElement, {
+    loadHls: async () => hls.Hls,
+    stallMs: 1000,
+  })
+  const options = () => ({
+    startAt: 0,
+    signal: new AbortController().signal,
+    onFatal: vi.fn(),
+    onLevel: vi.fn(),
+  })
+  return { video, hls, driver, options }
+}
+
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
+
+afterEach(() => vi.useRealTimers())
+
+describe('source driver', () => {
+  it('loads an HLS source and reports the manifest heights', async () => {
+    const { video, hls, driver, options } = setup()
+    const pending = driver.attach(
+      { url: '/stream', format: 'hls' },
+      { ...options(), startAt: 42 }
+    )
+    await flush()
+    video.ready()
+    expect(await pending).toEqual({ heights: [360, 720, 1080] })
+    expect(hls.instances[0]?.config).toEqual({ startPosition: 42 })
+    expect(hls.instances[0]?.url).toBe('/stream')
+  })
+
+  it('pins a level by height and returns to auto', async () => {
+    const { video, hls, driver, options } = setup()
+    const pending = driver.attach({ url: '/s', format: 'hls' }, options())
+    await flush()
+    video.ready()
+    await pending
+    driver.setLevel(720)
+    expect(hls.instances[0]?.currentLevel).toBe(1)
+    driver.setLevel('auto')
+    expect(hls.instances[0]?.currentLevel).toBe(-1)
+  })
+
+  it('rejects on a fatal error before the first frame', async () => {
+    const { hls, driver, options } = setup()
+    const pending = driver.attach({ url: '/s', format: 'hls' }, options())
+    await flush()
+    hls.instances[0]?.emit('error', { fatal: true, type: 'network' })
+    await expect(pending).rejects.toThrow('media-error')
+  })
+
+  it('reports a fatal error after the source was ready, recovering media errors once', async () => {
+    const { video, hls, driver, options } = setup()
+    const opts = options()
+    const pending = driver.attach({ url: '/s', format: 'hls' }, opts)
+    await flush()
+    video.ready()
+    await pending
+    const instance = hls.instances[0]
+    instance?.emit('error', { fatal: true, type: 'media' })
+    expect(instance?.recoverMediaError).toHaveBeenCalledTimes(1)
+    expect(opts.onFatal).not.toHaveBeenCalled()
+    instance?.emit('error', { fatal: true, type: 'media' })
+    expect(opts.onFatal).toHaveBeenCalledTimes(1)
+  })
+
+  it('plays a direct file natively and seeks once metadata is known', async () => {
+    const { video, driver, options } = setup()
+    const pending = driver.attach(
+      { url: '/video.mp4', format: 'mp4' },
+      { ...options(), startAt: 30 }
+    )
+    video.ready()
+    expect(await pending).toEqual({ heights: [] })
+    expect(video.src).toBe('/video.mp4')
+    expect(video.currentTime).toBe(30)
+  })
+
+  it('treats a startup stall as a failure', async () => {
+    vi.useFakeTimers()
+    const { driver, options } = setup()
+    const pending = driver.attach({ url: '/s.mp4', format: 'mp4' }, options())
+    const assertion = expect(pending).rejects.toThrow('startup-stall')
+    await vi.advanceTimersByTimeAsync(1000)
+    await assertion
+  })
+})

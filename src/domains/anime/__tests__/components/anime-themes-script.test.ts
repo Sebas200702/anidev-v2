@@ -34,6 +34,7 @@ const controls = {
   toggle: vi.fn(),
   seek: vi.fn(),
   setVolume: vi.fn(),
+  retry: vi.fn(),
 }
 let dispose: () => void
 

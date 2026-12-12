@@ -17,6 +17,8 @@ export interface PlaybackControls {
   seek(seconds: number): void
   /** Sets the output volume, 0-1. */
   setVolume(volume: number): void
+  /** Loads the current item again after a failure ("Reintentar"). */
+  retry(): void
 }
 
 let active: PlaybackControls | undefined
@@ -33,4 +35,5 @@ export const playbackControls: PlaybackControls = {
   toggle: () => active?.toggle(),
   seek: (seconds) => active?.seek(seconds),
   setVolume: (volume) => active?.setVolume(volume),
+  retry: () => active?.retry(),
 }

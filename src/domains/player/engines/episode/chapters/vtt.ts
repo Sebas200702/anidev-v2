@@ -27,7 +27,8 @@ export const formatVttTime = (seconds: number): string => {
   return `${pad(h, 2)}:${pad(m, 2)}:${pad(s, 2)}.${pad(ms, 3)}`
 }
 
-interface Cue {
+/** One chapter of the timeline. */
+export interface ChapterCue {
   readonly title: string
   readonly start: number
   readonly end: number
@@ -37,13 +38,13 @@ const partTitle = (index: number): string =>
   `Part ${String.fromCodePoint(65 + (index % 26))}`
 
 /**
- * Returns a WebVTT chapters document covering `[0, durationSeconds]`, or an
- * empty string when there are no usable segments (no chapters track needed).
+ * Chapters covering `[0, durationSeconds]`: skip segments plus the parts in
+ * between. Empty when there are no usable segments.
  */
-export const buildChaptersVtt = (
+export const buildChapterCues = (
   segments: readonly SkipSegment[],
   durationSeconds: number
-): string => {
+): ChapterCue[] => {
   const ordered = [...segments]
     .filter(
       (s) => s.endSeconds > s.startSeconds && s.startSeconds < durationSeconds
@@ -54,10 +55,10 @@ export const buildChaptersVtt = (
     !Number.isFinite(durationSeconds) ||
     durationSeconds <= 0
   ) {
-    return ''
+    return []
   }
 
-  const cues: Cue[] = []
+  const cues: ChapterCue[] = []
   let cursor = 0
   let part = 0
 
@@ -84,6 +85,19 @@ export const buildChaptersVtt = (
     }
   }
 
+  return cues
+}
+
+/**
+ * Returns a WebVTT chapters document covering `[0, durationSeconds]`, or an
+ * empty string when there are no usable segments (no chapters track needed).
+ */
+export const buildChaptersVtt = (
+  segments: readonly SkipSegment[],
+  durationSeconds: number
+): string => {
+  const cues = buildChapterCues(segments, durationSeconds)
+  if (cues.length === 0) return ''
   const body = cues
     .map(
       (cue) =>
