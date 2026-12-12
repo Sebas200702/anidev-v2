@@ -26,16 +26,17 @@ export const parsePlaylist = (text: string): ParsedPlaylist => {
   lines.forEach((raw, line) => {
     const trimmed = raw.trim()
     if (!trimmed.startsWith(STREAM_INF)) return
-    const uri = lines.slice(line + 1).find((next) => {
+    const uriLine = lines.findIndex((next, at) => {
       const candidate = next.trim()
-      return candidate !== '' && !candidate.startsWith('#')
+      return at > line && candidate !== '' && !candidate.startsWith('#')
     })
-    if (uri === undefined) return
+    if (uriLine === -1) return
     const attributes = trimmed.slice(STREAM_INF.length)
     const bandwidth = BANDWIDTH.exec(attributes)?.[1]
     const height = RESOLUTION.exec(attributes)?.[1]
     variants.push({
-      uri: uri.trim(),
+      uri: (lines[uriLine] ?? '').trim(),
+      uriLine,
       attributes,
       line,
       ...(bandwidth ? { bandwidth: Number(bandwidth) } : {}),

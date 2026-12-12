@@ -41,6 +41,12 @@ vi.mock('../../cache/source-health', () => ({
 const fetchUpstreamStream = vi.fn()
 vi.mock('../../services/upstream-fetch', () => ({ fetchUpstreamStream }))
 
+const normalizePlaylistQuality = vi.fn()
+vi.mock('../../services/variant-probe', () => ({
+  normalizePlaylistQuality,
+  createHeadFetch: vi.fn(() => vi.fn()),
+}))
+
 const { streamingService, parseStreamPath } = await import(
   '../../services/streaming'
 )
@@ -76,6 +82,8 @@ beforeEach(() => {
   getEpisodeSourcesByEpisodeId.mockReset()
   getEpisodeSubtitlesByEpisodeId.mockReset()
   fetchUpstreamStream.mockReset()
+  normalizePlaylistQuality.mockReset()
+  normalizePlaylistQuality.mockImplementation(async ({ text }) => text)
   getFailureCounts.mockReset()
   getFailureCounts.mockResolvedValue(new Map())
   getEpisodeSourcesByEpisodeId.mockResolvedValue([])
@@ -726,5 +734,32 @@ describe('streamingService.getEpisodePlayback — source health ordering', () =>
 
     expect(playback.sub.map((s) => s.id)).toEqual([201, 202])
     expect(playback.dub.map((s) => s.id)).toEqual([203, 204])
+  })
+})
+
+describe('streamingService.handleStreamRequest — quality normalization', () => {
+  it('normalizes the top-level manifest before signing its URIs', async () => {
+    normalizePlaylistQuality.mockResolvedValue(
+      '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1,RESOLUTION=1280x720\nlow.m3u8\n'
+    )
+    const { manifest } = signedPath()
+    const response = await streamingService.handleStreamRequest(
+      manifestRequest(manifest),
+      manifest
+    )
+    expect(normalizePlaylistQuality).toHaveBeenCalledWith(
+      expect.objectContaining({ sourceId: 42, baseUrl: MASTER_URL })
+    )
+    const body = await response.text()
+    expect(body).toContain('RESOLUTION=1280x720')
+    expect(body).not.toContain('low.m3u8')
+  })
+
+  it('leaves rewritten sub-requests untouched', async () => {
+    const { manifest } = signedPath()
+    const blob = seal('https://echomeadow.glowmoon.top/m/variant.m3u8')
+    const path = `${manifest}/pl/${blob}`
+    await streamingService.handleStreamRequest(manifestRequest(path), path)
+    expect(normalizePlaylistQuality).not.toHaveBeenCalled()
   })
 })

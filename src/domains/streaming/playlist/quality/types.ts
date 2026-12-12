@@ -27,6 +27,8 @@ export interface HlsVariant {
   attributes: string
   /** Index of the `EXT-X-STREAM-INF` line. */
   line: number
+  /** Index of the URI line that follows it. */
+  uriLine: number
 }
 
 /** Result of parsing a playlist body. */

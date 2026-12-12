@@ -72,8 +72,10 @@ import type {
   EpisodePlaybackSubtitle,
   StreamPathParts,
   StreamProxyKind,
+  UpstreamHeaders,
 } from '../../types/streaming-types'
 import { getFailureCounts } from '../../cache/source-health'
+import { createHeadFetch, normalizePlaylistQuality } from '../variant-probe'
 import { fetchUpstreamStream } from '../upstream-fetch'
 import { rankSourcesByHealth } from '../source-health'
 import { loadManifestSourceRow, serveWithSourceRefresh } from './source-row'
@@ -178,12 +180,23 @@ const shapeResponse = async (
   response: Response,
   kind: StreamProxyKind,
   upstreamUrl: string,
-  parts: StreamPathParts
+  parts: StreamPathParts,
+  quality?: { provider: string; headers: UpstreamHeaders }
 ): Promise<Response> => {
   const mimeType = mimeTypeOf(response)
 
   if (PLAYLIST_MIME.test(mimeType)) {
-    const text = await readManifestText(response)
+    const raw = await readManifestText(response)
+    const text = quality
+      ? await normalizePlaylistQuality({
+          sourceId: Number(parts.sourceId),
+          text: raw,
+          baseUrl: upstreamUrl,
+          provider: quality.provider,
+          hasPeerSources: false,
+          headFetch: createHeadFetch(quality.headers),
+        })
+      : raw
     const rewritten = rewritePlaylist(text, upstreamUrl, {
       sourceId: parts.sourceId,
       expiry: parts.expiry,
@@ -362,7 +375,12 @@ export const streamingService = {
         range: request.headers.get('range') ?? undefined,
         ...(strategy.usesKeeplyProxy ? {} : { direct: true }),
       })
-      return shapeResponse(response, kind, upstreamUrl, parts)
+      // Quality normalization applies to the top-level manifest only; rewritten
+      // sub-requests (variants, segments) are served as they are.
+      const quality = parts.blob
+        ? undefined
+        : { provider: source.provider ?? '', headers }
+      return shapeResponse(response, kind, upstreamUrl, parts, quality)
     }
 
     return parts.blob ? serve(row) : serveWithSourceRefresh(row, serve)

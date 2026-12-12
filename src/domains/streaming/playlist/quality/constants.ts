@@ -35,5 +35,5 @@ export const ESTIMATED_BANDWIDTH: Readonly<Record<number, number>> = {
   240: 400_000,
 }
 
-/** Widest sibling candidate set probed per source. */
-export const MAX_SIBLING_CANDIDATES = 4
+/** Heights probed as siblings of a single-variant source (at most 4 requests). */
+export const SIBLING_LADDER = [1080, 720, 480, 360] as const
