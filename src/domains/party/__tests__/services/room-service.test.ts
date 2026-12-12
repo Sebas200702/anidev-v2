@@ -24,6 +24,7 @@ const mocks = vi.hoisted(() => ({
   playback: { get: vi.fn(), clear: vi.fn() },
   hash: vi.fn(),
   verify: vi.fn(),
+  ensureSweeper: vi.fn(),
 }))
 
 vi.mock('@party/repositories/room', () => ({ roomRepository: mocks.room }))
@@ -37,6 +38,9 @@ vi.mock('@party/cache/playback-state', () => ({
 vi.mock('@party/utils/room-password', () => ({
   hashRoomPassword: mocks.hash,
   verifyRoomPassword: mocks.verify,
+}))
+vi.mock('@party/services/sweeper', () => ({
+  ensurePartySweeper: mocks.ensureSweeper,
 }))
 vi.mock('@utils/logger-util', () => ({
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
@@ -65,6 +69,7 @@ beforeEach(() => {
   mocks.publish.mockReset().mockResolvedValue(undefined)
   mocks.hash.mockReset().mockResolvedValue('hashed')
   mocks.verify.mockReset()
+  mocks.ensureSweeper.mockReset()
   mocks.room.findWithSecretByCode.mockResolvedValue(base)
 })
 
@@ -102,6 +107,20 @@ describe('create', () => {
       accessType: 'public',
       passwordHash: undefined,
     })
+  })
+})
+
+describe('idle sweeper start', () => {
+  it('starts lazily on create, list and join', async () => {
+    mocks.room.create.mockResolvedValue({ code: CODE })
+    mocks.room.listPublicActive.mockResolvedValue([])
+    mocks.member.join.mockResolvedValue({ role: 'listener', isNew: true })
+
+    await partyRoomService.create('host', { name: 'R', accessType: 'public' })
+    await partyRoomService.list(5)
+    await partyRoomService.join('u', CODE)
+
+    expect(mocks.ensureSweeper).toHaveBeenCalledTimes(3)
   })
 })
 

@@ -12,7 +12,6 @@ import { partyMemberNotFound, partyRoomNotFound } from '@party/errors'
 import { partyRoomPolicies } from '@party/policies/room'
 import { memberRepository } from '@party/repositories/member'
 import { roomRepository } from '@party/repositories/room'
-import type { PartyAccessType } from '@party/types'
 import {
   hashRoomPassword,
   verifyRoomPassword,
@@ -25,23 +24,23 @@ import {
   resolveRoom,
   toPublicRoom,
 } from './access'
+import { ensurePartySweeper } from '../sweeper'
 import { broadcast } from './broadcast'
+import type { CreateRoomInput } from './types'
 import { buildInitialEvents } from './snapshot'
-
-export interface CreateRoomInput {
-  name: string
-  accessType: PartyAccessType
-  password?: string
-}
 
 export const partyRoomService = {
   async create(ownerId: string, input: CreateRoomInput) {
+    ensurePartySweeper()
     const { name, accessType, password } = input
     const passwordHash = password ? await hashRoomPassword(password) : undefined
     return roomRepository.create({ ownerId, name, accessType, passwordHash })
   },
 
-  list: (limit: number) => roomRepository.listPublicActive(limit),
+  list(limit: number) {
+    ensurePartySweeper()
+    return roomRepository.listPublicActive(limit)
+  },
 
   async get(code: string) {
     const room = await roomRepository.findPublicByCode(code)
@@ -50,6 +49,7 @@ export const partyRoomService = {
   },
 
   async join(userId: string, code: string, password?: string) {
+    ensurePartySweeper()
     const room = await resolveActiveRoom(code)
     if (partyRoomPolicies.requiresPassword(room)) {
       const isMember = !!(await memberRepository.findRole(room.id, userId))

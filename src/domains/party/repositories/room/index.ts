@@ -4,6 +4,7 @@
  * @module domains/party/repositories/room
  */
 export { PUBLIC_PARTY_ROOM_COLUMNS } from './columns'
+export { roomIdleRepository } from './idle'
 export { roomRepository } from './repository'
 export { roomRevisionRepository } from './revision'
 export type {
