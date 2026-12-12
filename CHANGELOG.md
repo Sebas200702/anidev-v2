@@ -3,6 +3,13 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.37.3](https://github.com/Sebas200702/anidev-v2/compare/v0.37.2...v0.37.3) (2026-12-12)
+
+### Bug Fixes
+
+- **header:** stop condense/expand flicker on pages with little scroll room ([f680361](https://github.com/Sebas200702/anidev-v2/commit/f680361f439d317e5adebc372ef402a908f8f652))
+- **home:** first-load progress, carousel autoplay stalls and sharper hero art ([bc68a8c](https://github.com/Sebas200702/anidev-v2/commit/bc68a8c680c8ee4a269bda21523fbab33176a847))
+
 ## [0.37.2](https://github.com/Sebas200702/anidev-v2/compare/v0.37.1...v0.37.2) (2026-12-12)
 
 ### Performance Improvements
