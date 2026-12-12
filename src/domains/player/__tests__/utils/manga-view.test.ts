@@ -5,6 +5,8 @@
  */
 import {
   formatMetaLine,
+  getSections,
+  getVisibleIndices,
   formatPageCounter,
   getHeroDirection,
   resolveNavKey,
@@ -84,5 +86,38 @@ describe('resolveNavKey', () => {
     expect(resolveNavKey(' ', false, 'ltr')).toBe('next')
     expect(resolveNavKey(' ', true, 'ltr')).toBe('previous')
     expect(resolveNavKey('x', false, 'ltr')).toBeNull()
+  })
+})
+
+const pages = (sizes: Array<[number, number]>) =>
+  sizes.map(([width, height], index) => ({ index, url: '', width, height }))
+
+describe('getVisibleIndices', () => {
+  const list = pages([
+    [100, 150],
+    [100, 150],
+    [100, 150],
+    [300, 150],
+  ])
+
+  it('is the page itself outside double mode', () => {
+    expect(getVisibleIndices(2, 'single', list)).toEqual([2])
+  })
+
+  it('is the whole spread in double mode, wide pages alone', () => {
+    expect(getVisibleIndices(2, 'double', list)).toEqual([1, 2])
+    expect(getVisibleIndices(3, 'double', list)).toEqual([3])
+  })
+})
+
+describe('getSections', () => {
+  it('splits the track by spread in double mode and by page otherwise', () => {
+    const list = pages([
+      [100, 150],
+      [100, 150],
+      [100, 150],
+    ])
+    expect(getSections('single', list)).toEqual([1, 1, 1])
+    expect(getSections('double', list)).toEqual([1, 2])
   })
 })

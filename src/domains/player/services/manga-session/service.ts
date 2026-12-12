@@ -3,19 +3,19 @@
  *
  * @module domains/player/services/manga-session/service
  * @remarks
- * The reader UI never talks to the engine: it reads `store` and calls
- * `controls`. The session follows whichever {@link MangaReaderEngine} the
- * registry created, loads the chapter list and languages of the chapter on
- * screen, and keeps the reader's own preferences (fit, animation, visual).
+ * The reader UI reads `store` and calls `controls`, never the engine. The
+ * session follows the {@link MangaReaderEngine} the registry created, loads
+ * the chapter list and languages, and keeps the reader's own preferences.
  */
 import type { MangaReaderEngine } from '@player/engines/manga'
 import type { MangaChapterInfo } from '@player/manga-sources'
 import type { PageAnimation } from '@player/utils/manga-animation'
 import type { VisualSettings } from '@player/utils/manga-visual'
 import type { FitMode } from '@player/utils/manga-zoom'
-import { createStore } from 'zustand/vanilla'
 import { findChapterContext } from './chapters'
-import { loadPrefs, savePrefs } from './prefs'
+import { savePrefs } from './prefs'
+import { createSessionStore } from './store'
+import type { SessionStore } from './store'
 import type { MangaMenu, MangaSessionDeps, MangaSessionState } from './types'
 
 /** Imperative actions of the reader UI. */
@@ -23,44 +23,29 @@ export interface MangaSessionControls {
   next(): void
   previous(): void
   seek(page: number): void
+  /** Reports a loaded page's real size (wide-page detection). */
+  reportPageSize(index: number, width: number, height: number): void
   setReading(change: Partial<MangaSessionState['reading']>): void
   switchLanguage(language: string): Promise<void>
   openNext(): void
   openPrevious(): void
   setFit(fit: FitMode): void
+  setZoom(zoom: number): void
   setAnimation(animation: PageAnimation): void
   setVisual(change: Partial<VisualSettings>): void
   setMenu(menu: MangaMenu): void
   toggleChrome(): void
+  setImmersive(isImmersive: boolean): void
   toggleTray(): void
 }
 
 /** A running session. */
 export interface MangaSession {
-  store: ReturnType<typeof createSessionStore>
+  store: SessionStore
   controls: MangaSessionControls
   /** Follows `engine`; returns the unbind function. */
   bind(engine: MangaReaderEngine): () => void
 }
-
-const createSessionStore = (deps: MangaSessionDeps) =>
-  createStore<MangaSessionState>()(() => ({
-    status: 'idle',
-    position: 0,
-    total: 0,
-    reading: { mode: 'single', direction: 'rtl' },
-    language: '',
-    languages: [],
-    chapterNumber: null,
-    chapters: [],
-    previous: null,
-    next: null,
-    isChromeVisible: false,
-    isTrayOpen: false,
-    menu: null,
-    lastStep: 'next',
-    ...loadPrefs(deps.storage),
-  }))
 
 /** Creates a session; nothing is followed until `bind`. */
 export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
@@ -90,10 +75,13 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
     const ref = engine?.getRef()
     if (!engine || !ref) return
     const snapshot = engine.getSnapshot()
+    const { position } = store.getState()
     store.setState({
+      zoom: position === snapshot.position ? store.getState().zoom : 1,
       status: snapshot.status === 'ended' ? 'ended' : 'ready',
       position: snapshot.position,
       total: snapshot.duration,
+      pages: engine.getPages(),
       reading: engine.reading.state,
       language: ref.language,
     })
@@ -109,9 +97,8 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
     savePrefs({ fit, animation, visual }, deps.storage)
   }
 
-  const open = (chapter: MangaChapterInfo | null) => {
-    if (chapter) deps.openChapter(chapter)
-  }
+  const open = (chapter: MangaChapterInfo | null) =>
+    chapter && deps.openChapter(chapter)
 
   const controls: MangaSessionControls = {
     next() {
@@ -123,19 +110,26 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
       engine?.previous()
     },
     seek: (page) => engine?.seek(page),
+    reportPageSize(index, width, height) {
+      engine?.reportPageSize(index, width, height)
+      sync()
+    },
     setReading: (change) => engine?.setReading(change),
     async switchLanguage(language) {
       if (await engine?.switchLanguage(language)) sync()
     },
     openNext: () => open(store.getState().next),
     openPrevious: () => open(store.getState().previous),
-    setFit: (fit) => savePreference({ fit }),
+    setFit: (fit) => savePreference({ fit, zoom: 1 }),
+    setZoom: (zoom) => store.setState({ zoom }),
     setAnimation: (animation) => savePreference({ animation }),
     setVisual: (change) =>
       savePreference({ visual: { ...store.getState().visual, ...change } }),
     setMenu: (menu) => store.setState({ menu }),
     toggleChrome: () =>
       store.setState((s) => ({ isChromeVisible: !s.isChromeVisible })),
+    setImmersive: (isImmersive) =>
+      store.setState({ isImmersive, isChromeVisible: false, menu: null }),
     toggleTray: () => store.setState((s) => ({ isTrayOpen: !s.isTrayOpen })),
   }
 

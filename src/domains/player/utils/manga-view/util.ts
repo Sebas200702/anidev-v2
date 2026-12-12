@@ -3,7 +3,9 @@
  *
  * @module domains/player/utils/manga-view/util
  */
+import { buildSpreads } from '@player/engines/manga/reading'
 import type { ReadingDirection, ReadingMode } from '@player/engines/manga'
+import type { MangaPage } from '@player/manga-sources'
 
 /** Step requested by a tap or a key. */
 export type NavAction = 'next' | 'previous'
@@ -98,3 +100,22 @@ export const resolveNavKey = (
   if (key === 'ArrowUp' || key === 'PageUp') return 'previous'
   return null
 }
+
+/** Zero-based pages on screen: the spread of `position` in double mode. */
+export const getVisibleIndices = (
+  position: number,
+  mode: ReadingMode,
+  pages: readonly MangaPage[]
+): number[] => {
+  if (mode !== 'double') return [position]
+  return buildSpreads(pages).find((s) => s.includes(position)) ?? [position]
+}
+
+/** Page count of each track section (one per spread in double mode). */
+export const getSections = (
+  mode: ReadingMode,
+  pages: readonly MangaPage[]
+): number[] =>
+  mode === 'double'
+    ? buildSpreads(pages).map((spread) => spread.length)
+    : pages.map(() => 1)

@@ -41,6 +41,7 @@ export function MediaLayer({ surfaceRef }: MediaLayerProps) {
   const currentStatus = usePlaybackStatus()
   const item = hasMounted ? currentItem : undefined
   const status = hasMounted ? currentStatus : 'idle'
+  const isReader = item?.kind === 'manga' && mode === 'docked'
   const isVisible = mode !== 'hidden' && item !== undefined
 
   useEffect(() => {
@@ -69,8 +70,9 @@ export function MediaLayer({ surfaceRef }: MediaLayerProps) {
       ref={layerRef}
       data-media-layer
       data-mode={mode}
-      aria-hidden="true"
-      className={`pointer-events-none fixed top-0 left-0 overflow-hidden data-animate:transition-[transform,width,height] data-animate:duration-300 data-animate:ease-[cubic-bezier(0.2,0.7,0.2,1)] data-[mode=docked]:z-10 data-[mode=docked]:rounded-lg data-[mode=mini]:z-30 ${
+      data-kind={item?.kind}
+      aria-hidden={isReader ? undefined : 'true'}
+      className={`pointer-events-none fixed top-0 left-0 overflow-hidden data-animate:transition-[transform,width,height] data-animate:duration-300 data-animate:ease-[cubic-bezier(0.2,0.7,0.2,1)] data-[mode=docked]:z-10 data-[mode=docked]:rounded-lg data-[kind=manga]:data-[mode=docked]:pointer-events-auto [&:fullscreen]:h-screen! [&:fullscreen]:w-screen! [&:fullscreen]:transform-none! [&:fullscreen]:rounded-none data-[mode=mini]:z-30 ${
         isVisible ? '' : 'invisible'
       }`}
     >

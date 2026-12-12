@@ -4,7 +4,11 @@
  * @module domains/player/services/manga-session/types
  */
 import type { ReadingState } from '@player/engines/manga'
-import type { MangaChapterInfo, MangaSource } from '@player/manga-sources'
+import type {
+  MangaChapterInfo,
+  MangaPage,
+  MangaSource,
+} from '@player/manga-sources'
 import type { PageAnimation } from '@player/utils/manga-animation'
 import type { VisualSettings } from '@player/utils/manga-visual'
 import type { FitMode } from '@player/utils/manga-zoom'
@@ -24,6 +28,8 @@ export interface MangaSessionState {
   /** Zero-based page on screen. */
   position: number
   total: number
+  /** Pages of the chapter on screen (URLs live here, never in the queue). */
+  pages: readonly MangaPage[]
   reading: ReadingState
   language: string
   languages: string[]
@@ -32,9 +38,13 @@ export interface MangaSessionState {
   previous: MangaChapterInfo | null
   next: MangaChapterInfo | null
   fit: FitMode
+  /** Zoom multiplier over the fitted page (1 = fit). */
+  zoom: number
   animation: PageAnimation
   visual: VisualSettings
   isChromeVisible: boolean
+  /** Fullscreen reading; the bar and menus move into the layer. */
+  isImmersive: boolean
   isTrayOpen: boolean
   menu: MangaMenu
   /** Direction of the last page turn, for the page animation. */

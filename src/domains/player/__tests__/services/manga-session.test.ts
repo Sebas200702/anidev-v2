@@ -107,6 +107,16 @@ describe('manga session', () => {
     expect(again.store.getState().animation).toBe('curl')
   })
 
+  it('resets the zoom when the page changes or the fit does', async () => {
+    const { session } = await setup()
+    session.controls.setZoom(2.5)
+    session.controls.next()
+    expect(session.store.getState().zoom).toBe(1)
+    session.controls.setZoom(2)
+    session.controls.setFit('width')
+    expect(session.store.getState().zoom).toBe(1)
+  })
+
   it('keeps the chrome and menus as ephemeral UI state', async () => {
     const { session } = await setup()
     session.controls.toggleChrome()
