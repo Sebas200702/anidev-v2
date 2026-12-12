@@ -1,0 +1,49 @@
+/**
+ * Unit tests for the lazy engine registry.
+ *
+ * @module domains/player/__tests__/services/engine-registry
+ */
+import { createEngineRegistry } from '@player/services/engine-registry'
+import type { MediaEngine } from '@player/types'
+import { describe, expect, it, vi } from 'vitest'
+
+const fakeEngine = () =>
+  ({ kind: 'music', destroy: vi.fn() }) as unknown as MediaEngine
+
+describe('createEngineRegistry', () => {
+  it('loads an engine once and reuses it', async () => {
+    const loader = vi.fn(async () => fakeEngine())
+    const registry = createEngineRegistry({ music: loader })
+    const [first, second] = await Promise.all([
+      registry.get('music'),
+      registry.get('music'),
+    ])
+    expect(first).toBe(second)
+    expect(loader).toHaveBeenCalledTimes(1)
+  })
+
+  it('rejects with a player error for a kind without engine', async () => {
+    const registry = createEngineRegistry({})
+    await expect(registry.get('manga')).rejects.toMatchObject({
+      code: 'PLAYER_UNSUPPORTED_ENGINE',
+    })
+  })
+
+  it('forgets a failed load so the next call retries', async () => {
+    const loader = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('chunk'))
+      .mockResolvedValueOnce(fakeEngine())
+    const registry = createEngineRegistry({ music: loader })
+    await expect(registry.get('music')).rejects.toThrow('chunk')
+    await expect(registry.get('music')).resolves.toBeDefined()
+  })
+
+  it('destroys every loaded engine', async () => {
+    const engine = fakeEngine()
+    const registry = createEngineRegistry({ music: async () => engine })
+    await registry.get('music')
+    await registry.destroyAll()
+    expect(engine.destroy).toHaveBeenCalled()
+  })
+})
