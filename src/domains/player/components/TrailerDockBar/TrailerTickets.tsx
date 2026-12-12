@@ -13,11 +13,7 @@ import {
   IconGauge,
 } from '@tabler/icons-react'
 import type { CaptionsState } from '@player/types'
-import {
-  getCaptionsLabel,
-  getQualityLabel,
-  getSpeedLabel,
-} from './helpers'
+import { getCaptionsLabel, getQualityLabel, getSpeedLabel } from './helpers'
 import { TICKET, TrailerMenu } from './TrailerMenu'
 
 /** Props of {@link TrailerTickets}. */
@@ -44,7 +40,9 @@ export function TrailerTickets(props: TrailerTicketsProps) {
       <TrailerMenu
         title="Subtítulos de YouTube"
         footnote="YouTube controla el estilo de los subtítulos."
-        disabledReason={hasTracks ? undefined : 'Este vídeo no ofrece subtítulos'}
+        disabledReason={
+          hasTracks ? undefined : 'Este vídeo no ofrece subtítulos'
+        }
         items={[
           { id: OFF, label: 'Desactivados', isChecked: !captions?.active },
           ...(captions?.tracks ?? []).map((track) => ({
@@ -77,7 +75,11 @@ export function TrailerTickets(props: TrailerTicketsProps) {
         title="Calidad informativa: la decide YouTube"
         className="font-label inline-flex h-9 items-center gap-2 rounded-editorial border-2 border-dashed border-neutral-600 px-3 text-[11px] tracking-[0.16em] text-neutral-300 uppercase"
       >
-        <IconBrandYoutube aria-hidden="true" className={ICON} strokeWidth={1.75} />
+        <IconBrandYoutube
+          aria-hidden="true"
+          className={ICON}
+          strokeWidth={1.75}
+        />
         {getQualityLabel(props.qualityHeight)}
       </span>
       <a
@@ -86,7 +88,11 @@ export function TrailerTickets(props: TrailerTicketsProps) {
         rel="noopener noreferrer"
         className={TICKET}
       >
-        <IconExternalLink aria-hidden="true" className={ICON} strokeWidth={1.75} />
+        <IconExternalLink
+          aria-hidden="true"
+          className={ICON}
+          strokeWidth={1.75}
+        />
         Abrir en YouTube
       </a>
     </div>

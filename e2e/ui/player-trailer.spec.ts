@@ -19,7 +19,7 @@ const YOUTUBE_HOST = /(youtube|youtube-nocookie|ytimg|googlevideo|google)\./
 const watchYouTube = (page: Page) => {
   const seen: string[] = []
   page.on('request', (request) => {
-    if (YOUTUBE_HOST.test(new URL(request.url()).hostname + '.'))
+    if (YOUTUBE_HOST.test(`${new URL(request.url()).hostname}.`))
       seen.push(request.url())
   })
   return seen
@@ -45,7 +45,9 @@ test.describe('trailer in the player', () => {
     )
     const stage = page.locator('[data-trailer-stage]')
     await expect(stage).toBeVisible()
-    await expect(stage.getByRole('button', { name: 'Reproducir tráiler' })).toBeVisible()
+    await expect(
+      stage.getByRole('button', { name: 'Reproducir tráiler' })
+    ).toBeVisible()
     await expect(page.locator('[data-trailer-dock-bar]')).toContainText(
       'Privado: sin conexión con YouTube hasta que pulses reproducir'
     )
@@ -70,7 +72,9 @@ test.describe('trailer in the player', () => {
     await page.goto(DOCK)
     const field = page.getByLabel('Enlace de YouTube')
     await field.fill('https://vimeo.com/123456')
-    await expect(page.getByText('No parece un enlace de YouTube.')).toBeVisible()
+    await expect(
+      page.getByText('No parece un enlace de YouTube.')
+    ).toBeVisible()
     await field.fill('https://youtu.be/aB3xY9kLm2Q?t=15')
     await expect(page.getByText('Empezar en 00:15')).toBeVisible()
     await page.getByRole('button', { name: 'Añadir a la cola' }).click()

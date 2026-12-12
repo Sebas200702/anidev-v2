@@ -65,8 +65,7 @@ export function MediaLayer({ surfaceRef }: MediaLayerProps) {
   }, [])
 
   const isTrailer = item?.kind === 'trailer'
-  const isBlocked =
-    !isTrailer && (status === 'loading' || status === 'error')
+  const isBlocked = !isTrailer && (status === 'loading' || status === 'error')
   return (
     <div
       ref={layerRef}

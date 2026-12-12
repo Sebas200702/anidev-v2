@@ -15,7 +15,7 @@ import type {
   TrailerItem,
 } from '@player/types'
 import { TRAILER_ERROR_EVENT, YOUTUBE_CAPABILITIES } from './constants'
-import { buildCaptionCommands } from './captions'
+import { applyCaptions } from './captions'
 import { EngineEmitter } from './emitter'
 import { FrameChannel } from './channel'
 import { buildEmbedUrl } from './embed'
@@ -31,9 +31,12 @@ export class YouTubeEngine implements MediaEngine<TrailerItem> {
   private item?: TrailerItem
   private surface?: HTMLElement
   private channel?: FrameChannel
-  private readonly volume = new VolumeControl((func, args) => this.send(func, args))
+  private readonly volume = new VolumeControl((func, args) =>
+    this.send(func, args)
+  )
   private rate = 1
-  private readonly send = (func: string, args?: unknown[]) => this.channel?.send(func, args)
+  private readonly send = (func: string, args?: unknown[]) =>
+    this.channel?.send(func, args)
   private startAt = 0
   private snapshot: EngineSnapshot = EMPTY_SNAPSHOT
   private readonly events = new EngineEmitter()
@@ -76,10 +79,7 @@ export class YouTubeEngine implements MediaEngine<TrailerItem> {
   }
 
   setCaptions(languageCode: string | null): void {
-    for (const [func, args] of buildCaptionCommands(languageCode))
-      this.send(func, args)
-    const tracks = this.snapshot.captions?.tracks ?? []
-    this.update({ captions: { tracks, active: languageCode ?? undefined } })
+    this.snapshot = applyCaptions(this.send, this.snapshot, languageCode)
     this.events.emit({ type: 'infochange' })
   }
 

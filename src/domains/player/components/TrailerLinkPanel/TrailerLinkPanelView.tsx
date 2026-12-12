@@ -8,7 +8,11 @@
  * No lookup is made for a title or thumbnail, so typing a link never talks to
  * YouTube. Presentational; the connected panel owns the value.
  */
-import { IconAlertTriangle, IconLink, IconPlaylistAdd } from '@tabler/icons-react'
+import {
+  IconAlertTriangle,
+  IconLink,
+  IconPlaylistAdd,
+} from '@tabler/icons-react'
 import type { TrailerLinkFeedback } from '@player/utils/trailer-item'
 import { formatClock } from '@player/utils/format-time'
 import { useId } from 'react'
@@ -46,7 +50,10 @@ export function TrailerLinkPanelView(props: TrailerLinkPanelViewProps) {
       <label
         className={`bg-surface flex h-11 items-center gap-2 rounded-editorial border-2 px-3 ${getBorder(feedback.status)}`}
       >
-        <IconLink aria-hidden="true" className="size-4 shrink-0 text-neutral-400" />
+        <IconLink
+          aria-hidden="true"
+          className="size-4 shrink-0 text-neutral-400"
+        />
         <input
           type="text"
           inputMode="url"

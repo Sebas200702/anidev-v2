@@ -53,9 +53,7 @@ const getHeroLabel = (status: PlaybackStatus) => {
 export function TrailerDockBarView(props: TrailerDockBarViewProps) {
   const { status } = props
   const isLoading = status === 'loading'
-  const meta = props.subtitle
-    ? `${props.title} — ${props.subtitle}`
-    : props.title
+  const meta = [props.title, props.subtitle].filter(Boolean).join(' — ')
   return (
     <div className="flex flex-col gap-3.5" data-trailer-dock-bar>
       <div className="flex h-14 items-center gap-4 max-sm:h-12 max-sm:gap-3">
