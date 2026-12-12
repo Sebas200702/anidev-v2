@@ -54,7 +54,7 @@ const brokenImages = (page: Page): Promise<string[]> =>
   )
 
 test.describe('manga reader images (live)', () => {
-  test.beforeEach((_fixtures, testInfo) => {
+  test.beforeEach(({ baseURL: _baseURL }, testInfo) => {
     testInfo.skip(!LIVE, 'set E2E_LIVE_BASE_URL to run against a real scraper')
   })
   test.setTimeout(600_000)
