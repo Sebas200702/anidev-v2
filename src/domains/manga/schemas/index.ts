@@ -22,3 +22,9 @@ export {
   mangaFullDetailsSchema,
   mangaFullDetailsResponseSchema,
 } from './manga-full-schema'
+export {
+  getMangaChaptersSchema,
+  mangaChapterItemSchema,
+  mangaChaptersResponseSchema,
+  mangaChaptersStateSchema,
+} from './manga-chapters-schema'

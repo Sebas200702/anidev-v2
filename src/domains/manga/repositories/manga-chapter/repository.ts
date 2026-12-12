@@ -1,0 +1,77 @@
+/**
+ * Data access for the readable chapters of a printed work.
+ *
+ * @module domains/manga/repositories/manga-chapter/repository
+ */
+import { db } from '@db/client'
+import { mangaChapter, mangaChapterSource } from '@db/schemas/manga-chapter'
+import { dbError } from '@shared/errors/db-errors'
+import { and, asc, count, desc, eq } from 'drizzle-orm'
+import type { MangaChapterSourceRow, MangaLanguageCount } from './types'
+
+/** Repository for chapters and their providers (`manga_chapter*`). */
+export const mangaChapterRepository = {
+  /**
+   * Counts stored chapters per language.
+   *
+   * @param mangaId - MyAnimeList id of the work
+   * @returns One entry per language, most chapters first; `[]` when none
+   * @throws {InfraError} On database failure
+   */
+  async getLanguageSummary(mangaId: number): Promise<MangaLanguageCount[]> {
+    try {
+      return await db
+        .select({ language: mangaChapter.language, count: count() })
+        .from(mangaChapter)
+        .where(eq(mangaChapter.mangaId, mangaId))
+        .groupBy(mangaChapter.language)
+        .orderBy(desc(count()), asc(mangaChapter.language))
+    } catch (error) {
+      throw dbError('[GET_MANGA_CHAPTER_LANGUAGES]', { mangaId }, error)
+    }
+  },
+
+  /**
+   * Loads the chapters of one language with one row per provider.
+   *
+   * @param mangaId - MyAnimeList id of the work
+   * @param language - Canonical BCP-47 language
+   * @returns Rows by chapter number descending, then provider priority
+   * @throws {InfraError} On database failure
+   */
+  async getChapters(
+    mangaId: number,
+    language: string
+  ): Promise<MangaChapterSourceRow[]> {
+    try {
+      return await db
+        .select({
+          id: mangaChapter.id,
+          language: mangaChapter.language,
+          number: mangaChapter.number,
+          title: mangaChapter.title,
+          provider: mangaChapterSource.provider,
+          pageCount: mangaChapterSource.pageCount,
+          priority: mangaChapterSource.priority,
+        })
+        .from(mangaChapter)
+        .innerJoin(
+          mangaChapterSource,
+          eq(mangaChapterSource.chapterId, mangaChapter.id)
+        )
+        .where(
+          and(
+            eq(mangaChapter.mangaId, mangaId),
+            eq(mangaChapter.language, language)
+          )
+        )
+        .orderBy(
+          desc(mangaChapter.number),
+          asc(mangaChapterSource.priority),
+          asc(mangaChapterSource.provider)
+        )
+    } catch (error) {
+      throw dbError('[GET_MANGA_CHAPTERS]', { mangaId, language }, error)
+    }
+  },
+}

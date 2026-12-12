@@ -1,0 +1,40 @@
+/**
+ * Types for the manga provider service client.
+ *
+ * @module domains/manga/services/manga-provider-client/types
+ */
+
+/** Input of one chapter-list resolve (`POST /v1/resolve-manga`). */
+export interface ResolveChaptersRequest {
+  malId: number
+  title?: string
+  synonyms?: string[]
+  languages?: string[]
+  forceRefresh?: boolean
+}
+
+/** Outcome of one resolve request; never an error. */
+export interface ResolveChaptersResult {
+  /** The service promoted at least one chapter source. */
+  resolved: boolean
+  /** `false` while slower providers still run in the background. */
+  complete: boolean
+}
+
+/** Input of one page resolve (`POST /v1/resolve-manga-pages`). */
+export interface ResolvePagesRequest {
+  provider: string
+  ref: string
+  language?: string
+}
+
+/** Outcome of one page resolve; `failed` covers every non-success. */
+export type ResolvePagesResult =
+  | {
+      status: 'ok'
+      /** Upstream image URLs in reading order. */
+      pages: string[]
+      /** Headers the image fetch needs (e.g. `Referer`). */
+      headers: Record<string, string>
+    }
+  | { status: 'failed' }
