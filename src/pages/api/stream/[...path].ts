@@ -80,6 +80,7 @@ const markManifestFailure = (error: unknown, path: string): void => {
  * | 401 | `SIGNATURE_INVALID` | HMAC mismatch, foreign source, or expired URL |
  * | 404 | `STREAM_NOT_CONFIGURED` | `STREAM_SIGNING_SECRET` is not configured |
  * | 404 | `STREAM_SOURCE_NOT_FOUND` | No `episode_source` row for the signed id |
+ * | 404 | `STREAM_SUBTITLE_UNAVAILABLE` | A subtitle (`vtt`) answered 4xx upstream; retrying cannot help |
  * | 500 | `DB_ERROR` | Database lookup failed |
  * | 503 | `STREAM_UPSTREAM_ERROR` | Upstream fetch failed after the s1→s2 fallback |
  *

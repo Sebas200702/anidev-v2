@@ -185,6 +185,41 @@ describe('fetchUpstreamStream — subtitles direct', () => {
   })
 })
 
+describe('fetchUpstreamStream — dead subtitle files', () => {
+  it('answers a 4xx subtitle with the non-retryable typed error', async () => {
+    fetchMock.mockImplementation(async () =>
+      jsonResponse('gone', { status: 404 })
+    )
+    await expect(
+      fetchUpstreamStream({
+        url: ECHOMEADOW_SUBS,
+        kind: 'vtt',
+        headers: ECHOMEADOW_HEADERS,
+      })
+    ).rejects.toMatchObject({
+      name: 'DomainError',
+      code: 'STREAM_SUBTITLE_UNAVAILABLE',
+      details: { status: 404 },
+    })
+  })
+
+  it('keeps a 5xx subtitle as the retryable upstream error', async () => {
+    fetchMock.mockImplementation(async () =>
+      jsonResponse('boom', { status: 502 })
+    )
+    await expect(
+      fetchUpstreamStream({
+        url: ECHOMEADOW_SUBS,
+        kind: 'vtt',
+        headers: ECHOMEADOW_HEADERS,
+      })
+    ).rejects.toMatchObject({
+      name: 'InfraError',
+      code: 'STREAM_UPSTREAM_ERROR',
+    })
+  })
+})
+
 describe('fetchUpstreamStream — already-proxied targets', () => {
   it('fetches a keeply-host target directly with keeply headers', async () => {
     await fetchUpstreamStream({
@@ -320,7 +355,7 @@ describe('fetchUpstreamStream — rotated hosts without a tuned entry', () => {
         kind: 'vtt',
         headers: {},
       })
-    ).rejects.toMatchObject({ code: 'STREAM_UPSTREAM_ERROR' })
+    ).rejects.toMatchObject({ code: 'STREAM_SUBTITLE_UNAVAILABLE' })
     expect(fetchMock).toHaveBeenCalledTimes(4)
   })
 
@@ -333,7 +368,7 @@ describe('fetchUpstreamStream — rotated hosts without a tuned entry', () => {
         kind: 'vtt',
         headers: {},
       })
-    ).rejects.toMatchObject({ code: 'STREAM_UPSTREAM_ERROR' })
+    ).rejects.toMatchObject({ code: 'STREAM_SUBTITLE_UNAVAILABLE' })
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
@@ -346,7 +381,7 @@ describe('fetchUpstreamStream — rotated hosts without a tuned entry', () => {
         kind: 'vtt',
         headers: ECHOMEADOW_HEADERS,
       })
-    ).rejects.toMatchObject({ code: 'STREAM_UPSTREAM_ERROR' })
+    ).rejects.toMatchObject({ code: 'STREAM_SUBTITLE_UNAVAILABLE' })
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
@@ -356,13 +391,13 @@ describe('fetchUpstreamStream — rotated hosts without a tuned entry', () => {
 
     await expect(
       fetchUpstreamStream({ url, kind: 'vtt', headers: {} })
-    ).rejects.toMatchObject({ code: 'STREAM_UPSTREAM_ERROR' })
+    ).rejects.toMatchObject({ code: 'STREAM_SUBTITLE_UNAVAILABLE' })
     expect(fetchMock).toHaveBeenCalledTimes(4)
 
     fetchMock.mockClear()
     await expect(
       fetchUpstreamStream({ url, kind: 'vtt', headers: {} })
-    ).rejects.toMatchObject({ code: 'STREAM_UPSTREAM_ERROR' })
+    ).rejects.toMatchObject({ code: 'STREAM_SUBTITLE_UNAVAILABLE' })
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })

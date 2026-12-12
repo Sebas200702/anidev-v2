@@ -35,6 +35,17 @@ export const streamSourceNotFound = (details?: unknown) =>
     details
   )
 
+/**
+ * The upstream subtitle file answered 4xx. Unlike a 5xx it will not recover on
+ * retry, so it maps to 404 and the player stops asking.
+ */
+export const streamSubtitleUnavailable = (details?: unknown) =>
+  new DomainError(
+    ErrorCodes.STREAM_SUBTITLE_UNAVAILABLE,
+    'Subtitle file is unavailable upstream',
+    details
+  )
+
 /** A sealed payload did not unseal or did not resolve to an absolute http(s) URL. */
 export const streamSourceInvalid = (details?: unknown) =>
   new DomainError(
