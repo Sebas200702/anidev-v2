@@ -23,17 +23,24 @@
  * @see {@link AnimeCard}
  * @see {@link mapAnimeCard}
  */
+import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
 import { StatusChip } from '@components/status-chip'
+import { mediaWidthsUpTo, toLqipUrl } from '@utils/media-variant'
 import type { AnimeCard } from '@anime/types'
 import { IconStarFilled } from '@tabler/icons-react'
 import { getAnimeCardMeta, getAnimeCardRankLabel } from './meta'
 
 interface Props {
   anime: AnimeCard
+  /** Rendered poster width (`<img sizes>`); makes the poster responsive. */
+  sizes?: string
 }
 
-const { anime } = Astro.props as Props
+/** MyAnimeList large posters are ~425px wide: no candidate above it. */
+const POSTER_WIDTHS = mediaWidthsUpTo(480)
+
+const { anime, sizes } = Astro.props as Props
 
 const status = anime.status ?? ''
 const meta = getAnimeCardMeta(anime)
@@ -53,9 +60,11 @@ const overlayClass =
     >
       <Picture
         imageUrl={anime.imageUrl}
-        smallImageUrl={anime.smallImageUrl}
+        smallImageUrl={toLqipUrl(anime.imageUrl)}
         alt={anime.altImageText}
         imageStyles="w-full h-full"
+        sizes={sizes}
+        widths={POSTER_WIDTHS}
       />
       <span class="absolute top-2 left-2 max-w-[calc(100%-3.5rem)]">
         <StatusChip status={status} />
@@ -78,7 +87,7 @@ const overlayClass =
               'border-border-strong bg-surface/90 text-on-surface right-2 bottom-2 border',
             ]}
           >
-            <IconStarFilled className="text-editorial-ink size-3" aria-hidden="true" />
+            <Icon icon={IconStarFilled} class="text-editorial-ink size-3" aria-hidden="true" />
             {anime.score}
           </span>
         )

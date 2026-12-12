@@ -14,7 +14,10 @@
 
 /* media-plate: the entity's hatch placeholder under a Picture (variant B).
    Wipes in diagonally while the image loads, fades once it has loaded, and
-   stays when it fails. Its glyph pencils itself in (inside the SVG). */
+   stays when it fails. Its glyph pencils itself in (inside the SVG). After
+   the fade it leaves the render tree, so its animated SVG and mask stop
+   costing paint under a loaded image. It also leaves once the blur layer
+   has loaded (is-blurred): it sits under that layer, unseen. */
 .media-plate::before {
   content: "";
   position: absolute;
@@ -22,10 +25,19 @@
   background: var(--plate) center / cover no-repeat;
   mask: linear-gradient(135deg, black 50%, transparent 50%) 0 0 / 300% 300%;
   animation: plate-reveal 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) both;
-  transition: opacity 0.3s;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
 }
-.media-plate.is-loaded::before {
+.media-plate.is-loaded::before,
+.media-plate.is-blurred::before {
   opacity: 0;
+  visibility: hidden;
+  animation: none;
+}
+/* Under the blur layer the fade would only animate unseen. */
+.media-plate.is-blurred::before {
+  transition: none;
 }
 @keyframes plate-reveal {
   from {

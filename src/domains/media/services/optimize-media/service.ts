@@ -4,7 +4,8 @@
  * Full pipeline: resolve candidates → fetch the first live one → optimize → cache.
  * An upstream that answers 403/404/410 falls through to the next candidate, then to
  * the entity's own placeholder (never cached). The preferred title logo is
- * swapped for a lighter variant when it would vanish on a dark surface.
+ * swapped for a lighter variant when it would vanish on a dark surface; that
+ * pick is cached per slot, so every other width fetches a single logo.
  */
 import { withCache } from '@lib/cache'
 import { ErrorCodes } from '@shared/errors/codes'
@@ -24,8 +25,8 @@ import type {
   SemanticMediaPath,
 } from '@media/types/media-types'
 import type { OptimizeMediaHooks } from './types'
-import { fetchFirstAvailable } from './helpers'
-import { fetchReadableLogo } from '@media/services/readable-logo'
+import { fetchFirstAvailable, readableLogoKey } from './helpers'
+import { fetchReadableLogoCached } from '@media/services/readable-logo'
 import { READABLE_LOGO } from '@media/constants'
 
 /**
@@ -83,9 +84,13 @@ export const optimizeMedia = async (
       const isPreferredLogo =
         resolvedParams.mediaType === READABLE_LOGO.mediaType &&
         (resolvedParams.mediaId ?? 1) <= 1
-      const fetched = await (isPreferredLogo
-        ? fetchReadableLogo
-        : fetchFirstAvailable)(candidates, fetchImageBuffer)
+      const fetched = isPreferredLogo
+        ? await fetchReadableLogoCached(
+            readableLogoKey(resolvedParams, normalizedOptions.source),
+            candidates,
+            fetchImageBuffer
+          )
+        : await fetchFirstAvailable(candidates, fetchImageBuffer)
       const buffer = fetched?.buffer ?? (await fetchImageBuffer(placeholderUrl))
       isPlaceholder =
         !fetched ||

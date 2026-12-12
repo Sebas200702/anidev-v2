@@ -8,18 +8,21 @@
  * title, mono facts) on a book-shaped cover. Manga has no detail page yet,
  * so the card links only when the row carries a destination.
  */
+import { Icon } from '@components/icon'
 import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
-import { toLargeMediaUrl, toLqipUrl } from '@utils/media-variant'
+import { mediaWidthsUpTo, toLargeMediaUrl, toLqipUrl } from '@utils/media-variant'
 import { StatusChip } from '@components/status-chip'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
 import { IconStarFilled } from '@tabler/icons-react'
 
 interface Props {
   row: SearchResultRow
+  /** Rendered cover width (`<img sizes>`); makes the cover responsive. */
+  sizes?: string
 }
 
-const { row } = Astro.props as Props
+const { row, sizes } = Astro.props as Props
 const Tag = row.href ? 'a' : 'div'
 ---
 
@@ -32,7 +35,7 @@ const Tag = row.href ? 'a' : 'div'
       {
         row.imageUrl ? (
           <span class="absolute inset-0">
-            <Picture imageUrl={toLargeMediaUrl(row.imageUrl)} smallImageUrl={toLqipUrl(row.imageUrl)} alt="" imageStyles="size-full object-cover" />
+            <Picture imageUrl={toLargeMediaUrl(row.imageUrl)} smallImageUrl={toLqipUrl(row.imageUrl)} alt="" imageStyles="size-full object-cover" sizes={sizes} widths={mediaWidthsUpTo(480)} />
           </span>
         ) : (
           <MediaPlaceholder kind="manga-cover" />
@@ -49,7 +52,7 @@ const Tag = row.href ? 'a' : 'div'
       {
         row.score && (
           <span class="font-label border-border-strong bg-surface/90 text-on-surface rounded-editorial absolute right-2 bottom-2 inline-flex items-center gap-1 border px-1.5 py-1 text-[11px] leading-none font-semibold tracking-wider">
-            <IconStarFilled aria-hidden="true" className="text-editorial-ink size-3" />
+            <Icon icon={IconStarFilled} aria-hidden="true" class="text-editorial-ink size-3" />
             {row.score}
           </span>
         )

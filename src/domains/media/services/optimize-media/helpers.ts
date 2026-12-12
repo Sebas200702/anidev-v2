@@ -4,8 +4,18 @@
  * @module domains/media/services/optimize-media/helpers
  */
 import { InfraError } from '@shared/errors/app-error'
-import { MISSING_UPSTREAM_STATUSES } from '@media/constants'
-import type { MediaAsset } from '@media/types/media-types'
+import { MISSING_UPSTREAM_STATUSES, READABLE_LOGO } from '@media/constants'
+import type { MediaAsset, SemanticMediaPath } from '@media/types/media-types'
+
+/**
+ * Cache key of a title logo slot's readable pick: one per entity and source
+ * filter, shared by every width and quality.
+ */
+export const readableLogoKey = (
+  { entityType, entityId }: SemanticMediaPath,
+  source?: string
+): string =>
+  `${READABLE_LOGO.pickKeyPrefix}:${READABLE_LOGO.cacheTag}:${entityType}:${entityId}:${source ?? ''}`
 
 /**
  * Tells whether a fetch failure means the upstream asset no longer exists.

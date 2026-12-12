@@ -19,6 +19,7 @@
 import { Overlay } from '@components/overlay'
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
+import { CAROUSEL_BANNER_SIZES } from '../consts'
 import type { CarouselItemProps as Props } from './types'
 import CarouselItemActions from './carousel-item-actions.astro'
 import CarouselItemHeader from './carousel-item-header.astro'
@@ -59,6 +60,7 @@ const { item, theme = {}, priority = true } = Astro.props as Props
         alt={`Banner image of ${item.title}`}
         imageStyles="w-full h-full object-cover object-center"
         isBanner
+        sizes={CAROUSEL_BANNER_SIZES}
         fetchPriority={priority ? 'high' : 'low'}
       />
     </div>

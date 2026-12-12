@@ -8,5 +8,10 @@
  */
 
 export { default as AnimeCarousel } from './anime-carousel.astro'
+export {
+  CAROUSEL_BANNER_SIZES,
+  CAROUSEL_LOGO_SIZES,
+  CAROUSEL_LOGO_WIDTHS,
+} from './consts'
 export { initCarousel } from './script'
 export type { CarouselControls } from './types'

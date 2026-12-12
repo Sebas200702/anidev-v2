@@ -10,6 +10,7 @@ import {
   buildSpotifyOembedUrl,
   pickItunesArtwork,
   pickSpotifyThumbnail,
+  toLargeSpotifyArtwork,
 } from '@music/services/music-cover/helpers'
 
 describe('iTunes urls', () => {
@@ -66,5 +67,30 @@ describe('Spotify oEmbed', () => {
       pickSpotifyThumbnail({ thumbnail_url: 'https://i.scdn.co/image/x' })
     ).toBe('https://i.scdn.co/image/x')
     expect(pickSpotifyThumbnail({ title: 'again' })).toBeUndefined()
+  })
+
+  it('upgrades the 300px album art to the 640px variant', () => {
+    expect(
+      pickSpotifyThumbnail({
+        thumbnail_url:
+          'https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02abc',
+      })
+    ).toBe('https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273abc')
+  })
+})
+
+describe('toLargeSpotifyArtwork', () => {
+  it('swaps the 64px and 300px album art ids for the 640px one', () => {
+    expect(
+      toLargeSpotifyArtwork('https://i.scdn.co/image/ab67616d00004851abc')
+    ).toBe('https://i.scdn.co/image/ab67616d0000b273abc')
+    expect(
+      toLargeSpotifyArtwork('https://i.scdn.co/image/ab67616d0000b273abc')
+    ).toBe('https://i.scdn.co/image/ab67616d0000b273abc')
+  })
+
+  it('leaves other covers alone', () => {
+    const itunes = 'https://is1-ssl.mzstatic.com/image/thumb/a/600x600bb.jpg'
+    expect(toLargeSpotifyArtwork(itunes)).toBe(itunes)
   })
 })

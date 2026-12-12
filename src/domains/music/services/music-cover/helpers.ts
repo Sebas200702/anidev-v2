@@ -53,6 +53,20 @@ export const pickItunesArtwork = (payload: unknown): string | undefined => {
   )
 }
 
-/** Reads the album art of a Spotify oEmbed payload. */
-export const pickSpotifyThumbnail = (payload: unknown): string | undefined =>
-  spotifyOembedSchema.safeParse(payload).data?.thumbnail_url
+/**
+ * Spotify album art ids embed their edge: `ab67616d00004851` (64px),
+ * `ab67616d00001e02` (300px, what oEmbed returns) and `ab67616d0000b273`
+ * (640px). Swapping the prefix serves the same art at 640px.
+ */
+const SPOTIFY_SMALL_ART = /\/ab67616d0000(?:4851|1e02)/
+const SPOTIFY_LARGE_ART = '/ab67616d0000b273'
+
+/** Upgrades a Spotify album art URL to its 640px variant; others pass. */
+export const toLargeSpotifyArtwork = (url: string): string =>
+  url.replace(SPOTIFY_SMALL_ART, SPOTIFY_LARGE_ART)
+
+/** Reads the album art of a Spotify oEmbed payload, at 640px. */
+export const pickSpotifyThumbnail = (payload: unknown): string | undefined => {
+  const url = spotifyOembedSchema.safeParse(payload).data?.thumbnail_url
+  return url && toLargeSpotifyArtwork(url)
+}

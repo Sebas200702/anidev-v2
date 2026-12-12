@@ -13,6 +13,7 @@
  *
  * @see {@link pickHomePosterWall}
  */
+import { Icon } from '@components/icon'
 import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl, toSizedMediaUrl } from '@utils/media-variant'
@@ -56,7 +57,7 @@ const { primary, secondary } = HOME_SEARCH_CTA_ACTIONS
       ))}
     </ul>
     <div class="mt-1.5 flex flex-wrap gap-3.5">
-      <a href={primary.href} class="button-primary">{primary.label}<IconArrowRight aria-hidden="true" className="size-4.5" /></a>
+      <a href={primary.href} class="button-primary">{primary.label}<Icon icon={IconArrowRight} aria-hidden="true" class="size-4.5" /></a>
       <a href={secondary.href} class="button-secondary">{secondary.label}</a>
     </div>
   </div>

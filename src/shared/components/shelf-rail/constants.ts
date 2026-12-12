@@ -21,6 +21,29 @@ export const SHELF_RAIL_COLUMNS = {
     '[--rail-cols:2] md:[--rail-cols:3] lg:[--rail-cols:4] xl:[--rail-cols:5] 2xl:[--rail-cols:6]',
 } as const
 
+/**
+ * `<img sizes>` of one card per shape, mirroring {@link SHELF_RAIL_COLUMNS}:
+ * the viewport minus the home page gutters (`px-4` / `md:px-12` /
+ * `xl:px-40`) and the rail gaps (`gap-4` / `md:gap-5`), split by columns.
+ */
+export const SHELF_RAIL_SIZES = {
+  poster: [
+    '(min-width: 1536px) calc((100vw - 440px) / 7)',
+    '(min-width: 1280px) calc((100vw - 420px) / 6)',
+    '(min-width: 1024px) calc((100vw - 176px) / 5)',
+    '(min-width: 768px) calc((100vw - 156px) / 4)',
+    '(min-width: 640px) calc((100vw - 64px) / 3)',
+    'calc((100vw - 48px) / 2)',
+  ].join(', '),
+  square: [
+    '(min-width: 1536px) calc((100vw - 420px) / 6)',
+    '(min-width: 1280px) calc((100vw - 400px) / 5)',
+    '(min-width: 1024px) calc((100vw - 156px) / 4)',
+    '(min-width: 768px) calc((100vw - 136px) / 3)',
+    'calc((100vw - 48px) / 2)',
+  ].join(', '),
+} as const
+
 /** Selector of a rail's prev/next button. */
 export const SHELF_RAIL_BUTTON_SELECTOR = '[data-rail-scroll]'
 

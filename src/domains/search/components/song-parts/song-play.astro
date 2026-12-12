@@ -8,6 +8,7 @@
  * The player flips `aria-pressed`; the button shows pause and turns white
  * while it plays. Loads the player script, which Astro bundles once per page.
  */
+import { Icon } from '@components/icon'
 import {
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,
@@ -35,8 +36,8 @@ const { audioUrl, title, class: className, iconClass = 'size-4' } = Astro.props 
     className,
   ]}
 >
-  <IconPlayerPlayFilled aria-hidden="true" className={`${iconClass} group-aria-pressed/play:hidden`} />
-  <IconPlayerPauseFilled aria-hidden="true" className={`${iconClass} hidden group-aria-pressed/play:block`} />
+  <Icon icon={IconPlayerPlayFilled} aria-hidden="true" class={`${iconClass} group-aria-pressed/play:hidden`} />
+  <Icon icon={IconPlayerPauseFilled} aria-hidden="true" class={`${iconClass} hidden group-aria-pressed/play:block`} />
 </button>
 
 <script>

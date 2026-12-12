@@ -10,6 +10,7 @@
  * magazine name as a wordmark (magazine logos are not stored). Up to two
  * tags print a fact of the entry.
  */
+import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
 import { IconBooks, IconBrush, IconBuilding, IconCalendarEvent, IconMicrophone2, IconMusic, IconTrophy } from '@tabler/icons-react'
@@ -41,7 +42,7 @@ const BadgeIcon = kind === 'studio' ? IconBuilding : kind === 'staff' ? IconBrus
   <div class="relative h-90 w-75">
     {works.map((url, index) => (
       <div class:list={['border-border-strong absolute bottom-5 left-1/2 aspect-2/3 w-37.5 overflow-hidden rounded border-2 shadow-lift', positions[index]]}>
-        <Picture imageUrl={url} smallImageUrl={toLqipUrl(url)} alt="" imageStyles="size-full" />
+        <Picture imageUrl={url} smallImageUrl={toLqipUrl(url)} alt="" imageStyles="size-full" sizes="150px" widths={[160, 320]} />
       </div>
     ))}
     {isMagazine ? (
@@ -50,22 +51,22 @@ const BadgeIcon = kind === 'studio' ? IconBuilding : kind === 'staff' ? IconBrus
       </span>
     ) : kind === 'studio' && entry.logoUrl ? (
       <span class="border-border-strong shadow-hard-sm absolute -top-4.5 left-1/2 z-4 grid size-33 -translate-x-1/2 place-items-center rounded-lg border-2 bg-neutral-50 p-2.5">
-        <Picture imageUrl={entry.logoUrl} smallImageUrl={toLqipUrl(entry.logoUrl)} alt={`${entry.title} logo`} imageStyles="size-full" fit="object-contain object-center" />
+        <Picture imageUrl={entry.logoUrl} smallImageUrl={toLqipUrl(entry.logoUrl)} alt={`${entry.title} logo`} imageStyles="size-full" fit="object-contain object-center" sizes="112px" widths={[160, 240]} />
       </span>
     ) : (
       <span class="border-border-strong bg-surface text-brand-300 shadow-hard-sm absolute top-0 left-1/2 z-4 grid size-21 -translate-x-1/2 place-items-center overflow-hidden rounded-full border-2">
-        <BadgeIcon aria-hidden="true" className="size-9" />
+        <Icon icon={BadgeIcon} aria-hidden="true" class="size-9" />
         {entry.imageUrl && (
           <span class="absolute inset-0">
-            <Picture imageUrl={entry.imageUrl} smallImageUrl={toLqipUrl(entry.imageUrl)} alt="" imageStyles="size-full" fit="object-cover object-top" />
+            <Picture imageUrl={entry.imageUrl} smallImageUrl={toLqipUrl(entry.imageUrl)} alt="" imageStyles="size-full" fit="object-cover object-top" sizes="84px" widths={[96, 160]} />
           </span>
         )}
       </span>
     )}
   </div>
-  {tags.slice(0, 2).map(({ icon: Icon, text }, index) => (
+  {tags.slice(0, 2).map(({ icon: ItemIcon, text }, index) => (
     <span class:list={['font-label border-border-strong bg-surface rounded-editorial shadow-hard-sm absolute z-5 inline-flex max-w-[70%] items-center gap-1.5 border px-2.5 py-1.5 text-[11px] tracking-[0.14em] uppercase', tagPlace[index]]}>
-      <Icon aria-hidden="true" className="text-brand-300 size-4 shrink-0" />
+      <Icon icon={ItemIcon} aria-hidden="true" class="text-brand-300 size-4 shrink-0" />
       <span class="truncate">{text}</span>
     </span>
   ))}

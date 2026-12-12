@@ -9,6 +9,7 @@
  * metric, synopsis, an icon-led spec list and two actions (the entry, and
  * the catalog's top list).
  */
+import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
 import { IconLanguage, IconListDetails, IconTrophy } from '@tabler/icons-react'
@@ -34,19 +35,19 @@ const backdrop = entry.backdropUrl ?? entry.imageUrl ?? entry.workUrls[0]
     <DossierIllustration entry={entry} />
     <div class="grid min-w-0 gap-3.5">
       <span class="font-label bg-brand-700 rounded-editorial shadow-hard-sm inline-flex items-center gap-2 justify-self-start px-2.5 py-1 text-[11px] tracking-[0.2em] text-neutral-50 uppercase">
-        <KindIcon aria-hidden="true" className="size-4" />#1 {label}
+        <Icon icon={KindIcon} aria-hidden="true" class="size-4" />#1 {label}
       </span>
       <h3 class="font-heading text-on-surface text-[clamp(26px,3.2vw,40px)] leading-[1.05] font-bold">
         <a href={entry.href} class="hover:text-brand-300 focus-visible:outline-focus transition-colors focus-visible:outline-2">{entry.title}</a>
       </h3>
       {entry.altTitle && (
         <p class="text-on-surface-muted -mt-2 inline-flex items-center gap-1.5 text-sm">
-          <IconLanguage aria-hidden="true" className="text-on-surface-subtle size-4" />{entry.altTitle}
+          <Icon icon={IconLanguage} aria-hidden="true" class="text-on-surface-subtle size-4" />{entry.altTitle}
         </p>
       )}
       <div class="flex items-center gap-3.5">
         <span aria-hidden="true" class="border-border-strong text-brand-300 rounded-editorial grid size-13 place-items-center border-2 bg-neutral-950/60">
-          <MetricIcon className="size-6.5" />
+          <Icon icon={MetricIcon} class="size-6.5" />
         </span>
         <span>
           <b class="font-label text-on-surface block text-4xl leading-none tabular-nums">{entry.metric.value}</b>
@@ -60,7 +61,7 @@ const backdrop = entry.backdropUrl ?? entry.imageUrl ?? entry.workUrls[0]
           return (
             <>
               <dt class="font-label text-on-surface-subtle inline-flex items-center gap-2 text-[11px] tracking-[0.16em] uppercase">
-                <FieldIcon aria-hidden="true" className="text-brand-300 size-4" />{key}
+                <Icon icon={FieldIcon} aria-hidden="true" class="text-brand-300 size-4" />{key}
               </dt>
               <dd class:list={['truncate', isScore ? 'text-warning font-bold' : 'text-on-surface']}>{value}</dd>
             </>
@@ -68,8 +69,8 @@ const backdrop = entry.backdropUrl ?? entry.imageUrl ?? entry.workUrls[0]
         })}
       </dl>
       <ul class="mt-1 flex flex-wrap gap-3" aria-label="Actions">
-        <li><a href={entry.href} class="button-primary"><IconListDetails aria-hidden="true" className="size-5" />View details</a></li>
-        <li><a href={getDossierTopHref(entry.kind)} class="button-secondary"><IconTrophy aria-hidden="true" className="size-5" />Top {label.toLowerCase()}</a></li>
+        <li><a href={entry.href} class="button-primary"><Icon icon={IconListDetails} aria-hidden="true" class="size-5" />View details</a></li>
+        <li><a href={getDossierTopHref(entry.kind)} class="button-secondary"><Icon icon={IconTrophy} aria-hidden="true" class="size-5" />Top {label.toLowerCase()}</a></li>
       </ul>
     </div>
   </div>

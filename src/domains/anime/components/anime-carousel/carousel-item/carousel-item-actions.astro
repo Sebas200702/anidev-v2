@@ -12,6 +12,7 @@
  * labels never break, so in a narrow box (the feature banner) the second
  * one wraps to its own row.
  */
+import { Icon } from '@components/icon'
 import { IconListDetails, IconPlayerPlay } from '@tabler/icons-react'
 import type { CarouselItemProps as Props } from './types'
 
@@ -27,7 +28,7 @@ const { item } = Astro.props as Props
       href={`/anime/${item.malId}/episode/1`}
       class="button-primary flex-1 whitespace-nowrap sm:flex-none"
     >
-      <IconPlayerPlay className="size-5" strokeWidth={2} aria-hidden="true" />
+      <Icon icon={IconPlayerPlay} class="size-5" strokeWidth={2} aria-hidden="true" />
       <span>Watch Now</span>
     </a>
   </li>
@@ -36,7 +37,7 @@ const { item } = Astro.props as Props
       href={`/anime/${item.malId}`}
       class="button-secondary flex-1 whitespace-nowrap sm:flex-none"
     >
-      <IconListDetails className="size-5" strokeWidth={2} aria-hidden="true" />
+      <Icon icon={IconListDetails} class="size-5" strokeWidth={2} aria-hidden="true" />
       <span>More info</span>
     </a>
   </li>

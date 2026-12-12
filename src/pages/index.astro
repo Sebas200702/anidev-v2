@@ -9,15 +9,23 @@
  * so each reload shows different slides; it is skipped entirely when no anime
  * has the artwork a slide needs. The slides arrive server-rendered with the
  * HTML, and the first slide's banner and logo are preloaded from `<head>`
- * so the hero paints complete on first load. Below the hero, the category
+ * (same `srcset`/`sizes` as the slide, so the preloaded candidate is the
+ * one the slide uses) so the hero paints complete on first load. Below the hero, the category
  * shelves and feature blocks draw their own content per request (skipping
- * the carousel's anime) and come in a shuffled order.
+ * the carousel's anime) and come in a shuffled order. Each section skips
+ * style, layout and paint while off screen (`content-visibility: auto`,
+ * sized by `contain-intrinsic-size` until it has rendered once).
  *
  * @see {@link animeCarouselService}
  * @see {@link homeSectionsService}
  */
 import { config } from '@config/index'
 import { AnimeCarousel } from '@anime/components'
+import {
+  CAROUSEL_BANNER_SIZES,
+  CAROUSEL_LOGO_SIZES,
+  CAROUSEL_LOGO_WIDTHS,
+} from '@anime/components/anime-carousel'
 import { animeCarouselService } from '@anime/services/anime-carousel'
 import { AnimeFeatureBanner } from '@anime/components/anime-feature-banner'
 import { AnimeSpotlight } from '@anime/components/anime-spotlight'
@@ -34,6 +42,7 @@ import {
 } from '@search/services/home-sections'
 import { ServiceUnavailable } from '@shared/components/service-unavailable'
 import { InfraError } from '@shared/errors/app-error'
+import { toMediaSrcSet } from '@utils/media-variant'
 import Base from '@layouts/base-layout.astro'
 
 const metadata = {
@@ -79,12 +88,16 @@ const posterWall = pickHomePosterWall(sections, HOME_SEARCH_CTA_POSTERS)
           rel="preload"
           as="image"
           href={heroSlide.bannerImage}
+          imagesrcset={toMediaSrcSet(heroSlide.bannerImage)}
+          imagesizes={CAROUSEL_BANNER_SIZES}
           fetchpriority="high"
         />
         <link
           rel="preload"
           as="image"
           href={heroSlide.clearLogo}
+          imagesrcset={toMediaSrcSet(heroSlide.clearLogo, CAROUSEL_LOGO_WIDTHS)}
+          imagesizes={CAROUSEL_LOGO_SIZES}
           fetchpriority="high"
         />
       </Fragment>
@@ -103,7 +116,7 @@ const posterWall = pickHomePosterWall(sections, HOME_SEARCH_CTA_POSTERS)
           <AnimeCarousel items={carousel.items} theme={carousel.theme} />
         )}
         <h1 class="sr-only">Discover anime, manga and music</h1>
-        <div class="relative z-10 flex flex-col gap-14 px-4 py-12 md:-mt-48 md:gap-16 md:px-12 md:pt-0 md:pb-16 xl:px-40">
+        <div class="relative z-10 flex flex-col gap-14 px-4 py-12 md:-mt-48 md:gap-16 md:px-12 md:pt-0 md:pb-16 xl:px-40 *:[contain-intrinsic-size:auto_520px] *:[content-visibility:auto]">
           {sections.map((section, index) => {
             const headingId = `home-section-${index}-heading`
             if (section.group === 'shelf') return <HomeShelf shelf={section.shelf} index={index} />

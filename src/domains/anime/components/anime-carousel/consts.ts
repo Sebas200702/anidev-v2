@@ -37,3 +37,16 @@ export const AUTOPLAY_INTERVAL_MS = 6000
 
 /** Horizontal travel (px) a touch must cover to count as a swipe. */
 export const SWIPE_THRESHOLD_PX = 40
+
+/**
+ * `<img sizes>` of the slide artwork, shared with the home page's `<head>`
+ * preload so the browser preloads the very candidate the slide picks.
+ */
+export const CAROUSEL_BANNER_SIZES = '100vw'
+
+/** Clear logo widths: `w-64` / `sm:w-80` / `md:w-110`. */
+export const CAROUSEL_LOGO_SIZES =
+  '(min-width: 768px) 440px, (min-width: 640px) 320px, 256px'
+
+/** Clear logo candidates (fanart.tv logos are 800px wide). */
+export const CAROUSEL_LOGO_WIDTHS = [320, 480, 640, 960] as const
