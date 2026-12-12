@@ -28,6 +28,7 @@ const {
   refreshSources,
   refreshInBackground,
   pollSources,
+  refreshIfStale,
   isPlaybackPending,
 } = vi.hoisted(() => ({
   getPage: vi.fn(),
@@ -38,6 +39,7 @@ const {
   refreshSources: vi.fn(),
   refreshInBackground: vi.fn(),
   pollSources: vi.fn(),
+  refreshIfStale: vi.fn(),
   isPlaybackPending: vi.fn(),
 }))
 vi.mock('@anime/repositories/anime-episodes', () => ({
@@ -61,6 +63,7 @@ vi.mock('../../../streaming/services/source-refresh', () => ({
     refresh: refreshSources,
     refreshInBackground,
     poll: pollSources,
+    refreshIfStale,
   },
   isPlaybackPending,
 }))
@@ -85,6 +88,7 @@ beforeEach(() => {
   refreshSources.mockResolvedValue(false)
   refreshInBackground.mockResolvedValue(false)
   isPlaybackPending.mockResolvedValue(false)
+  refreshIfStale.mockResolvedValue(false)
 })
 
 describe('animeEpisodesService.getEpisodes', () => {
@@ -178,6 +182,37 @@ describe('animeEpisodesService.getEpisode', () => {
     expect(refreshInBackground).not.toHaveBeenCalled()
     expect(refreshSources).not.toHaveBeenCalled()
     expect(pollSources).not.toHaveBeenCalled()
+  })
+
+  it('renews an aging entry silently without delaying or failing the response', async () => {
+    getEpisode.mockResolvedValue(row)
+    getEpisodePlayback.mockResolvedValue({
+      sub: [{ id: 42 }],
+      dub: [],
+      subtitles: [],
+    })
+    refreshIfStale.mockReturnValue(new Promise(() => {}))
+
+    const { value } = await animeEpisodesService.getEpisode(1, 1)
+
+    expect(refreshIfStale).toHaveBeenCalledWith({
+      malId: 1,
+      episodeNumber: 1,
+      episodeId: 10,
+    })
+    expect(value.playback.sub).toHaveLength(1)
+  })
+
+  it('ignores a failing silent renewal', async () => {
+    getEpisode.mockResolvedValue(row)
+    getEpisodePlayback.mockResolvedValue({
+      sub: [{ id: 42 }],
+      dub: [],
+      subtitles: [],
+    })
+    refreshIfStale.mockRejectedValue(new Error('scraper down'))
+
+    await expect(animeEpisodesService.getEpisode(1, 1)).resolves.toBeDefined()
   })
 
   it('triggers lazy-refresh when playback has no sub or dub sources and re-fetches on resolve', async () => {

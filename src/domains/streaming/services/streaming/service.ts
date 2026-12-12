@@ -13,7 +13,7 @@
  *    (`…/{kind}/{sealedBlob}` with `kind` `pl`/`seg`/`vtt`).
  * 3. **Signature gate** — HMAC-SHA256 over `sourceId|expiry`, constant-time
  *    compared, with expiry enforcement; failures are `401 SIGNATURE_INVALID`.
- * 4. **DB lookup** — the signature authorizes the `episode_source` row by its
+ * 4. **Cache lookup** — the signature authorizes the cached source by its
  *    serial `id`; the row must still exist, and its `headers` jsonb overrides
  *    the per-host defaults. For the manifest request the row's `src` holds the
  *    SEALED token (opaque string); for rewritten sub-requests the target comes

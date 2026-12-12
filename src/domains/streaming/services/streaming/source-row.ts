@@ -3,7 +3,7 @@
  *
  * @module domains/streaming/services/streaming/source-row
  * @remarks
- * Provider links stored in `episode_source.src` expire. Two guards keep the
+ * Provider links in the cached sources expire. Two guards keep the
  * proxy on a live link without changing the client's signed URL (the row id
  * survives a refresh):
  *
@@ -82,18 +82,19 @@ export const loadManifestSourceRow = async (
 const isUpstreamFailure = (error: unknown): boolean =>
   error instanceof InfraError && error.code === ErrorCodes.STREAM_UPSTREAM_ERROR
 
-/** Refreshes the row's episode; returns the row only when its link changed. */
+/**
+ * Renews the row's episode silently; returns the row only when its link
+ * changed. A failed refresh is not an error here: the caller decides.
+ */
 const refreshSourceRow = async (
   row: EpisodeSourceRow
 ): Promise<EpisodeSourceRow | undefined> => {
   const { id, src, episodeId, malId, episodeNumber } = row
-  if (sourceRefresher.wasRefreshedRecently(episodeId)) return undefined
-  const refreshed = await sourceRefresher.refresh({
-    malId,
-    episodeNumber,
-    episodeId,
-  })
-  if (!refreshed) return undefined
+  // A recent attempt (here or on another instance) may already have stored a
+  // newer link, so the cache is always re-read; only the scraper call is gated.
+  if (!sourceRefresher.wasRefreshedRecently(episodeId)) {
+    await sourceRefresher.refresh({ malId, episodeNumber, episodeId })
+  }
   const fresh = await episodeSourceRepository.getEpisodeSourceById(id)
   return fresh && fresh.src !== src ? fresh : undefined
 }

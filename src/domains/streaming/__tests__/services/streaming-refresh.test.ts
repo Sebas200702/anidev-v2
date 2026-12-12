@@ -153,6 +153,44 @@ describe('stream proxy — refresh on upstream failure', () => {
     expect(refresher.refresh).not.toHaveBeenCalled()
   })
 
+  it('still retries with a newer link the cache already holds after a recent attempt', async () => {
+    refresher.wasRefreshedRecently.mockReturnValue(true)
+    fetchUpstreamStream
+      .mockRejectedValueOnce(expired())
+      .mockResolvedValueOnce(playlist())
+    getEpisodeSourceById
+      .mockResolvedValueOnce(rowWith(STALE_URL))
+      .mockResolvedValueOnce(rowWith(FRESH_URL))
+    const path = manifestPath()
+
+    const response = await streamingService.handleStreamRequest(
+      request(path),
+      path
+    )
+
+    expect(response.status).toBe(200)
+    expect(refresher.refresh).not.toHaveBeenCalled()
+    expect(fetchedUrls()).toEqual([STALE_URL, FRESH_URL])
+  })
+
+  it('retries with the cached newer link even when the refresh itself failed', async () => {
+    refresher.refresh.mockResolvedValue(false)
+    fetchUpstreamStream
+      .mockRejectedValueOnce(expired())
+      .mockResolvedValueOnce(playlist())
+    getEpisodeSourceById
+      .mockResolvedValueOnce(rowWith(STALE_URL))
+      .mockResolvedValueOnce(rowWith(FRESH_URL))
+    const path = manifestPath()
+
+    const response = await streamingService.handleStreamRequest(
+      request(path),
+      path
+    )
+
+    expect(response.status).toBe(200)
+  })
+
   it('never refreshes for a sealed sub-request', async () => {
     fetchUpstreamStream.mockRejectedValue(expired())
     const blob = seal('https://bluelakepine.bayecho.top/m/seg-1.ts')

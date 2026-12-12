@@ -1,5 +1,5 @@
 /**
- * Row shape for the streaming `episode_source` lookup.
+ * Row shape for the cached-source lookup.
  *
  * @module domains/streaming/repositories/episode-source/types
  */
@@ -32,7 +32,7 @@ export interface EpisodeSourceRow {
 }
 
 /**
- * Metadata projection of an `episode_source` row for episode playback listing.
+ * Metadata projection of a cached source for episode playback listing.
  *
  * @remarks `src` is included optionally for server-side playability filtering
  * (allow-list validation) and MUST NEVER be serialized into
@@ -62,7 +62,7 @@ export interface EpisodePlaybackSourceRow {
 }
 
 /**
- * Projection of an `episode_subtitle` row for per-request VTT URL minting.
+ * Projection of a cached subtitle for per-request VTT URL minting.
  */
 export interface EpisodeSubtitleRow {
   /** Position of the track in the cached list (1-based). */

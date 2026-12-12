@@ -137,9 +137,13 @@ export const animeEpisodesService = {
     const target = { malId, episodeNumber: number, episodeId: episode.id }
     let hasTimedOut = false
 
-    // Sources are cached for a day, so a load with cached sources does not
-    // ask the scraper again; a dead link is refreshed by the stream proxy when
-    // the upstream refuses it. Only a forced refresh or an empty cache resolves.
+    // Sources are cached for a day. Cached sources are served as they are and
+    // an aging entry is renewed silently behind the response (never awaited,
+    // never surfaced); a link that dies anyway is re-resolved by the stream
+    // proxy before it answers. Only a forced refresh or an empty cache waits.
+    if (hasSources && !options?.refresh) {
+      sourceRefresher.refreshIfStale(target).catch(() => undefined)
+    }
     if (options?.refresh || !hasSources) {
       // Refs survive the refresh: URLs signed now serve the fresh link, and
       // the stream proxy waits for this refresh before reading the source. The
