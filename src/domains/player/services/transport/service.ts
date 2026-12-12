@@ -15,7 +15,7 @@ export class LocalTransport implements QueueTransport {
     this.apply(command)
   }
 
-  onRemote(): () => void {
+  onRemote(_callback: (command: PlayerCommand) => void): () => void {
     return () => {}
   }
 }
