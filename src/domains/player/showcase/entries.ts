@@ -13,6 +13,7 @@ import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
 import QueueColumnShowcase from '@player/components/QueueColumn/QueueColumnShowcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
 import { musicItemFixture, queueRowsFixture } from '../fixtures'
+import { trailerShowcaseEntries } from './trailer-entries'
 
 const statusControl = {
   name: 'status',
@@ -21,7 +22,7 @@ const statusControl = {
   options: ['playing', 'paused', 'loading', 'error'],
 } as const
 
-/** Player dock, mini-player, docked audio bar and queue column. */
+/** Player dock, mini-player, docked audio bar, queue column and trailer surfaces. */
 export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
   {
     slug: 'player-dock',
@@ -103,4 +104,5 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
     controls: [{ name: 'summary', label: 'Summary', kind: 'text' }],
     stageClass: 'max-w-sm',
   },
+  ...trailerShowcaseEntries,
 ]

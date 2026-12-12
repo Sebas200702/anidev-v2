@@ -27,6 +27,7 @@ import type {
 import { getPositionAt } from '@player/utils/playback-position'
 import type { EngineRegistry } from '../engine-registry'
 import type { PlaybackControls } from './controls'
+import { pickDetails } from './details'
 import { getNextUid, shouldPreload } from './preload'
 
 /** Collaborators of {@link createCoordinator}; defaults are the singletons. */
@@ -133,7 +134,9 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
       errorStreak = 0
       syncPosition()
       maybePreload(item)
-    } else if (event.type === 'ended') handleEnded(item)
+    } else if (event.type === 'infochange' && engine)
+      patch({ details: pickDetails(engine.getSnapshot()) })
+    else if (event.type === 'ended') handleEnded(item)
     else if (event.type === 'error' && event.fatal) fail()
     else if (event.type === 'statuschange' && !isSettling && engine) {
       const { status } = engine.getSnapshot()
@@ -156,6 +159,7 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
     preloadedUid = undefined
     hasStarted = false
     isSettling = true
+    patch({ details: undefined })
     const startAt = isRestart ? 0 : getPositionAt(state.playback, now())
     try {
       const target = await registry.get(item.kind)
@@ -166,6 +170,7 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
       const surface = getSurface()
       if (surface) target.attach(surface)
       target.setVolume(effectiveVolume())
+      if (state.playback.rate !== 1) target.setRate(state.playback.rate)
       await target.load(item, { startAt, signal: mine.signal })
       if (mine.signal.aborted) return
       stopEngine = target.subscribe((event) => onEvent(event, item))
@@ -238,6 +243,11 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
     setVolume(volume) {
       store.setState((state) => ({ prefs: { ...state.prefs, volume } }))
     },
+    setRate(rate) {
+      engine?.setRate(rate)
+      patch({ rate })
+    },
+    setCaptions: (languageCode) => engine?.setCaptions?.(languageCode),
   }
 
   return {

@@ -6,4 +6,6 @@
 export { dispatch, resetTransport, setTransport } from './dispatch'
 export { playMusic } from './play-music'
 export type { PlayMusicOptions } from './play-music'
+export { playTrailer } from './play-trailer'
+export type { PlayTrailerInput, PlayTrailerOptions } from './play-trailer'
 export type { CommandInput } from './envelope'

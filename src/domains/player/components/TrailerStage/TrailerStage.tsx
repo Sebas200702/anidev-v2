@@ -1,0 +1,61 @@
+/**
+ * TrailerStage — store-connected poster facade of the current trailer.
+ *
+ * @module domains/player/components/TrailerStage/TrailerStage
+ * @remarks
+ * Rendered inside the media layer for trailer items only. It renders nothing
+ * while the video plays, so the frame underneath shows through.
+ */
+import { dispatch } from '@player/commands'
+import { playbackControls } from '@player/services/coordinator'
+import {
+  selectUpcomingUids,
+  useCurrentItem,
+  usePlaybackPosition,
+  usePlaybackStatus,
+  usePlayerStore,
+} from '@player/stores/use-player-store'
+import {
+  buildYouTubeWatchUrl,
+  getTrailerPoster,
+  isTrailerConnected,
+} from '@player/utils/trailer-item'
+import { getYouTubePosterUrls } from '@player/utils/youtube-poster'
+import { TrailerStageView, type TrailerStageState } from './TrailerStageView'
+
+const getState = (status: string): TrailerStageState | undefined => {
+  if (status === 'playing') return undefined
+  if (status === 'loading') return 'loading'
+  if (status === 'ended') return 'ended'
+  return status === 'error' ? 'error' : 'play'
+}
+
+/** Facade over the hidden frame; `null` for other kinds and while playing. */
+export function TrailerStage() {
+  const item = useCurrentItem()
+  const status = usePlaybackStatus()
+  const position = usePlaybackPosition()
+  const hasNext = usePlayerStore((s) => selectUpcomingUids(s).length > 0)
+  const state = getState(status)
+  if (item?.kind !== 'trailer' || !state) return null
+
+  const { youtubeId } = item.payload
+  const isConnected = isTrailerConnected(status, position)
+  return (
+    <TrailerStageView
+      state={state}
+      posterUrl={getTrailerPoster(item, isConnected)}
+      fallbackPosterUrl={
+        item.artworkUrl ? undefined : getYouTubePosterUrls(youtubeId).fallback
+      }
+      youtubeUrl={buildYouTubeWatchUrl(youtubeId, position)}
+      hasNext={hasNext}
+      onPlay={playbackControls.play}
+      onRestart={() => {
+        playbackControls.seek(0)
+        playbackControls.play()
+      }}
+      onNext={() => dispatch({ type: 'next', reason: 'user' })}
+    />
+  )
+}

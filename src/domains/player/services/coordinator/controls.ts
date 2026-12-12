@@ -17,6 +17,10 @@ export interface PlaybackControls {
   seek(seconds: number): void
   /** Sets the output volume, 0-1. */
   setVolume(volume: number): void
+  /** Sets the playback speed of the active item. */
+  setRate(rate: number): void
+  /** Shows the subtitle track of a language, or hides them for `null`. */
+  setCaptions(languageCode: string | null): void
 }
 
 let active: PlaybackControls | undefined
@@ -33,4 +37,6 @@ export const playbackControls: PlaybackControls = {
   toggle: () => active?.toggle(),
   seek: (seconds) => active?.seek(seconds),
   setVolume: (volume) => active?.setVolume(volume),
+  setRate: (rate) => active?.setRate(rate),
+  setCaptions: (languageCode) => active?.setCaptions(languageCode),
 }

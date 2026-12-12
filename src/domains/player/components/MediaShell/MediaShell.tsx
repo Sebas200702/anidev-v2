@@ -11,6 +11,8 @@
 import { AudioDockBar } from '@player/components/AudioDockBar'
 import { MiniPlayer } from '@player/components/MiniPlayer'
 import { QueueColumn } from '@player/components/QueueColumn'
+import { TrailerDockBar } from '@player/components/TrailerDockBar'
+import { TrailerLinkPanel } from '@player/components/TrailerLinkPanel'
 import { usePlayerStore } from '@player/stores/use-player-store'
 import { useRef } from 'react'
 import { createPortal } from 'react-dom'
@@ -26,12 +28,22 @@ export function MediaShell() {
   const dock = useDock()
 
   const isMusicDock = dock.item?.kind === 'music'
+  const isTrailerDock = dock.item?.kind === 'trailer'
   return (
     <>
       <MediaLayer surfaceRef={surfaceRef} />
       <MiniPlayer />
       {dock.bar && isMusicDock && mode === 'docked'
         ? createPortal(<AudioDockBar />, dock.bar)
+        : null}
+      {dock.bar && isTrailerDock && mode === 'docked'
+        ? createPortal(
+            <div className="flex flex-col gap-6">
+              <TrailerDockBar />
+              <TrailerLinkPanel />
+            </div>,
+            dock.bar
+          )
         : null}
       {dock.queue ? createPortal(<QueueColumn />, dock.queue) : null}
     </>

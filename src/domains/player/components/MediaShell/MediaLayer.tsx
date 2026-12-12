@@ -14,6 +14,7 @@ import {
   usePlaybackStatus,
   usePlayerStore,
 } from '@player/stores/use-player-store'
+import { TrailerStage } from '@player/components/TrailerStage'
 import { useEffect, useRef } from 'react'
 import { configureLayer, requestLayerSync } from './layer-sync'
 import { useHasMounted } from './use-has-mounted'
@@ -63,21 +64,26 @@ export function MediaLayer({ surfaceRef }: MediaLayerProps) {
     }
   }, [])
 
-  const isBlocked = status === 'loading' || status === 'error'
+  const isTrailer = item?.kind === 'trailer'
+  const isBlocked = !isTrailer && (status === 'loading' || status === 'error')
   return (
     <div
       ref={layerRef}
       data-media-layer
       data-mode={mode}
-      aria-hidden="true"
-      className={`pointer-events-none fixed top-0 left-0 overflow-hidden data-animate:transition-[transform,width,height] data-animate:duration-300 data-animate:ease-[cubic-bezier(0.2,0.7,0.2,1)] data-[mode=docked]:z-10 data-[mode=docked]:rounded-lg data-[mode=mini]:z-30 ${
+      className={`group/layer pointer-events-none fixed top-0 left-0 overflow-hidden data-animate:transition-[transform,width,height] data-animate:duration-300 data-animate:ease-[cubic-bezier(0.2,0.7,0.2,1)] data-[mode=docked]:z-10 data-[mode=docked]:rounded-lg data-[mode=mini]:z-30 ${
         isVisible ? '' : 'invisible'
       }`}
     >
       {item?.artworkUrl ? (
-        <img src={item.artworkUrl} alt="" className="size-full object-cover" />
+        <img
+          src={item.artworkUrl}
+          alt=""
+          aria-hidden="true"
+          className="size-full object-cover"
+        />
       ) : (
-        <div className="bg-surface-raised size-full" />
+        <div aria-hidden="true" className="bg-surface-raised size-full" />
       )}
       {isBlocked ? (
         <div className="bg-surface/70 absolute inset-0 grid place-items-center backdrop-blur-sm">
@@ -86,7 +92,13 @@ export function MediaLayer({ surfaceRef }: MediaLayerProps) {
           </span>
         </div>
       ) : null}
-      <div ref={surfaceRef} data-engine-surface className="absolute inset-0" />
+      <div
+        ref={surfaceRef}
+        data-engine-surface
+        aria-hidden="true"
+        className={`absolute inset-0 ${isTrailer ? '' : '[&_iframe]:invisible'}`}
+      />
+      <TrailerStage />
     </div>
   )
 }

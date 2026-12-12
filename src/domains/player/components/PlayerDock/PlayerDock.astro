@@ -8,8 +8,8 @@
  * data-item='json'>` with the item's artwork (no layout shift, good LCP) and
  * the slots the shell fills. The shell finds it on `astro:page-load` and
  * moves its media layer over the frame; media elements never live here.
- * Music items also get the slot for the docked audio bar and the side queue
- * column (stacked under `lg`). `data-state` is written by the shell:
+ * Music and trailer items also get the slot for the docked bar (audio bar,
+ * or trailer bar plus link field) and the side queue column (stacked under `lg`). `data-state` is written by the shell:
  * `idle`, `active` (this item is the current one) or `other` (something else
  * plays, so the frame offers "Reproducir aquí").
  */
@@ -27,7 +27,7 @@ interface Props {
 }
 
 const { item, class: className } = Astro.props as Props
-const isMusic = item.kind === 'music'
+const hasBar = item.kind === 'music' || item.kind === 'trailer'
 ---
 
 <section
@@ -66,10 +66,10 @@ const isMusic = item.kind === 'music'
         </button>
       </div>
     </div>
-    {isMusic && <div data-player-dock-bar class="min-h-[10.5rem]" />}
+    {hasBar && <div data-player-dock-bar class="min-h-[10.5rem]" />}
   </div>
   {
-    isMusic && (
+    hasBar && (
       <aside
         data-player-queue
         tabindex="-1"

@@ -3,7 +3,7 @@
  *
  * @module domains/player/fixtures
  */
-import type { MediaItem } from '@player/types'
+import type { MediaItem, TrailerItem } from '@player/types'
 
 /** Music item for track 1; its resource id matches the anime themes fixture. */
 export const musicItemFixture: MediaItem = {
@@ -16,6 +16,19 @@ export const musicItemFixture: MediaItem = {
   durationSeconds: 222,
   transition: { crossfadeSeconds: 0, autoAdvance: true },
   payload: { musicId: 1, mode: 'audio' },
+}
+
+/** Trailer item with own artwork (nothing is requested from YouTube before play). */
+export const trailerItemFixture: TrailerItem = {
+  uid: 'showcase-trailer-1',
+  kind: 'trailer',
+  resourceId: 'trailer:tR8YH0G67Rk',
+  title: 'Tráiler oficial',
+  subtitle: 'Sousou no Frieren',
+  artworkUrl: '/media/music/1/cover?w=640',
+  durationSeconds: 90,
+  transition: { crossfadeSeconds: 0, autoAdvance: true },
+  payload: { youtubeId: 'tR8YH0G67Rk' },
 }
 
 /** Queue rows of the showcase: one playing, two upcoming, one played. */
