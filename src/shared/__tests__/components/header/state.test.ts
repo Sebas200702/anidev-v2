@@ -48,12 +48,22 @@ describe('getNextHeaderState', () => {
     expect(
       getNextHeaderState({ state: 'full', scrollTop: 100, scrollRange: 120 })
     ).toBe('full')
+  })
+
+  it('keeps a condensed header whose range shrank by its own height change', () => {
+    // Full range 170 condenses; the condensed page is ~100px shorter to scroll.
     expect(
       getNextHeaderState({
         state: 'condensed',
-        scrollTop: 100,
-        scrollRange: 120,
+        scrollTop: 70,
+        scrollRange: 100,
       })
+    ).toBe('condensed')
+  })
+
+  it('expands a condensed header once the page truly lost its scroll room', () => {
+    expect(
+      getNextHeaderState({ state: 'condensed', scrollTop: 30, scrollRange: 40 })
     ).toBe('full')
   })
 })
