@@ -122,7 +122,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     },
     attach: elements.attach,
     setMode: (mode) => changes.change({ mode }),
-    setVersion: (version) => changes.change({ version, resolution: undefined }),
+    setVersion: changes.changeVersion,
     setResolution: (resolution) => changes.change({ resolution }),
     setNormalize(isEnabled) {
       changes.setNormalize(isEnabled)

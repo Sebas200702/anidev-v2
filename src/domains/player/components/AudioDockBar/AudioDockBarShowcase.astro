@@ -5,24 +5,10 @@
  *
  * @module domains/player/components/AudioDockBar/AudioDockBarShowcase
  */
-import { AudioDockBarView } from './AudioDockBarView'
-import type { AudioDockBarViewProps } from './AudioDockBarView'
+import { AudioDockBarDemo } from './AudioDockBarDemo'
+import type { AudioDockBarDemoProps } from './AudioDockBarDemo'
 
-type Props = Omit<
-  AudioDockBarViewProps,
-  'onToggle' | 'onSeek' | 'onPrevious' | 'onNext' | 'onToggleMute' | 'onQueue'
->
-
-const props = Astro.props as Props
-const noop = () => {}
+const props = Astro.props as AudioDockBarDemoProps
 ---
 
-<AudioDockBarView
-  {...props}
-  onToggle={noop}
-  onSeek={noop}
-  onPrevious={noop}
-  onNext={noop}
-  onToggleMute={noop}
-  onQueue={noop}
-/>
+<AudioDockBarDemo {...props} />

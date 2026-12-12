@@ -21,7 +21,7 @@ import {
 } from './session'
 import { applySourceOptions, fetchMusicSources } from './sources'
 import type { SourceRow } from './sources'
-import { loadSource, transferPlayback } from './transfer'
+import { restoreSource, transferPlayback } from './transfer'
 import type { MusicSelection } from './types'
 
 /** What the changes need from the engine. */
@@ -44,6 +44,8 @@ export interface MusicChanges {
   begin(item: MusicItem): MusicSelection
   /** Applies `next` over the current choice, keeping the position. */
   change(next: Partial<MusicSelection>): Promise<boolean>
+  /** Switches version, keeping the resolution when that version has it. */
+  changeVersion(version: number): Promise<boolean>
   getNormalize(): boolean
   setNormalize(isEnabled: boolean): void
 }
@@ -62,22 +64,7 @@ export const createMusicChanges = (deps: MusicChangesDeps): MusicChanges => {
     applySourceOptions(rows, selection.version)
   }
 
-  const restore = async (
-    element: HTMLMediaElement,
-    url: string,
-    position: number,
-    wasPlaying: boolean
-  ) => {
-    try {
-      await loadSource(element, url, new AbortController().signal)
-      element.currentTime = position
-      if (wasPlaying) await element.play()
-    } catch {
-      // The element keeps failing: the engine's own error event reports it.
-    }
-  }
-
-  return {
+  const changes: MusicChanges = {
     begin(item) {
       current?.abort()
       rowsRequest?.abort()
@@ -127,7 +114,7 @@ export const createMusicChanges = (deps: MusicChangesDeps): MusicChanges => {
         return true
       } catch {
         if (from === to && !mine.signal.aborted)
-          await restore(from, previous.url, previous.position, wasPlaying)
+          await restoreSource(from, previous.url, previous.position, wasPlaying)
         if (!mine.signal.aborted)
           patchMusicSession({
             notice: target.mode === 'video' ? 'no-video' : 'switch-failed',
@@ -138,7 +125,14 @@ export const createMusicChanges = (deps: MusicChangesDeps): MusicChanges => {
         if (current === mine) patchMusicSession({ isSwitching: false })
       }
     },
+    changeVersion(version) {
+      const kept = selection.resolution
+      const options = getResolutionOptions(rows, version)
+      const resolution = kept && options.includes(kept) ? kept : undefined
+      return changes.change({ version, resolution })
+    },
     getNormalize: () => musicSessionStore.getState().normalize,
     setNormalize: (isEnabled) => patchMusicSession({ normalize: isEnabled }),
   }
+  return changes
 }

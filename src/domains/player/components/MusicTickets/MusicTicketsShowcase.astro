@@ -1,0 +1,34 @@
+---
+/**
+ * MusicTicketsShowcase — static render of the music tickets for `/showcase`.
+ *
+ * @module domains/player/components/MusicTickets/MusicTicketsShowcase
+ */
+import { MusicTickets } from './MusicTickets'
+import type { MusicTicketsProps } from './MusicTickets'
+
+type Props = Omit<
+  MusicTicketsProps,
+  | 'onMode'
+  | 'onVersion'
+  | 'onResolution'
+  | 'onCrossfade'
+  | 'onToggleLyrics'
+  | 'onToggleNormalize'
+>
+
+const props = Astro.props as Props
+const noop = () => {}
+---
+
+<div class="flex flex-wrap items-center gap-2.5">
+  <MusicTickets
+    {...props}
+    onMode={noop}
+    onVersion={noop}
+    onResolution={noop}
+    onCrossfade={noop}
+    onToggleLyrics={noop}
+    onToggleNormalize={noop}
+  />
+</div>

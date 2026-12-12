@@ -82,3 +82,19 @@ export const transferPlayback = async ({
   from.pause()
   graph.setChannel(from, 1)
 }
+
+/** Puts a source back after a failed in-place change, best effort. */
+export const restoreSource = async (
+  element: HTMLMediaElement,
+  url: string,
+  position: number,
+  wasPlaying: boolean
+): Promise<void> => {
+  try {
+    await loadSource(element, url, new AbortController().signal)
+    element.currentTime = position
+    if (wasPlaying) await element.play()
+  } catch {
+    // The element keeps failing: the engine's own error event reports it.
+  }
+}
