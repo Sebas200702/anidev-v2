@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lector de manga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kode+Mono:wght@400;500;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Real tokens copied from src/styles/tokens.css (dark only). */
+:root{
+  color-scheme:dark;
+  --brand-50:#f2f6ff;--brand-100:#e2ecff;--brand-200:#c6daff;--brand-300:#a1c2ff;--brand-400:#7ba9ff;
+  --brand-500:#4a89ff;--brand-600:#1d6cff;--brand-700:#1858cf;--brand-800:#103c8d;--brand-900:#0b2960;--brand-950:#05132d;
+  --on-brand:#ffffff;
+  --color-neutral-950:#121212;--color-neutral-900:#3d3d3d;--color-neutral-800:#454545;--color-neutral-700:#4f4f4f;
+  --color-neutral-600:#5d5d5d;--color-neutral-500:#6d6d6d;--color-neutral-400:#888888;--color-neutral-300:#b0b0b0;
+  --color-neutral-200:#d1d1d1;--color-neutral-100:#e7e7e7;--color-neutral-50:#f6f6f6;--color-complementary:#1c1c1c;
+  --color-surface:var(--color-neutral-950);--color-surface-raised:var(--color-complementary);--color-surface-overlay:#242424;
+  --color-on-surface:var(--color-neutral-50);--color-on-surface-muted:var(--color-neutral-300);--color-on-surface-subtle:var(--color-neutral-400);
+  --color-border:var(--color-neutral-800);--color-border-strong:var(--color-neutral-700);--color-focus:var(--brand-400);
+  --color-success:#7fb069;--color-warning:#f4d35e;--color-danger:#cd4631;--color-on-danger:#ffffff;--color-danger-deep:#7f1d1d;
+  --color-editorial-accent:var(--brand-700);--color-editorial-ink:var(--brand-300);
+  --shadow-hard-sm:2px 2px 0 0 var(--brand-700);--shadow-hard:4px 4px 0 0 var(--brand-700);
+  --shadow-lift:0 10px 24px rgb(0 0 0 / .5);--shadow-lift-lg:0 10px 30px rgb(0 0 0 / .6);
+  --color-paper:#e9e6df;--color-paper-edge:#d6d2c8;
+  --font-body:"Nunito Sans",system-ui,sans-serif;--font-label:"Kode Mono",ui-monospace,monospace;
+  --radius-editorial:2px;
+  /* Reader-only content colours (NEW, proposed token --color-reader-*; approved in shared-patterns §14 MANGA (v2)). */
+  --color-reader-black:#000000;--color-reader-white:var(--color-neutral-50);--color-reader-sepia:#f1e7d0;--color-reader-night:rgb(255 150 40 / .22);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-surface);color:var(--color-on-surface);font-family:var(--font-body);font-size:14px;line-height:1.45}
+.plate-label{font-family:var(--font-label);color:var(--color-on-surface-subtle);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.kicker{font-family:var(--font-label);color:var(--color-editorial-ink);display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.kicker:before{content:"";height:1px;width:24px;background:currentColor}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.s{width:16px;height:16px}svg.i.l{width:24px;height:24px}svg.i.xl{width:32px;height:32px}
+.mono{font-family:var(--font-label)}
+
+/* canvas */
+.canvas{max-width:1640px;margin:0 auto;padding:40px 24px 96px}
+h1{font-family:var(--font-label);font-size:32px;text-transform:uppercase;letter-spacing:-.01em;margin:8px 0 8px}
+.lede{max-width:760px;color:var(--color-on-surface-muted);margin:0 0 40px}
+.sec{margin:56px 0 20px;display:flex;align-items:center;gap:12px}
+.sec h2{font-family:var(--font-label);font-size:14px;letter-spacing:.14em;text-transform:uppercase;margin:0}
+.sec:after{content:"";flex:1;height:1px;background:var(--color-border)}
+.row{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.ab{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ab>.plate-label b{color:var(--color-editorial-ink);font-weight:500}
+.cap{font-size:12px;color:var(--color-on-surface-subtle);max-width:68ch;margin:0}
+.cap .req{font-family:var(--font-label);color:var(--color-editorial-ink);letter-spacing:.08em;margin-right:6px}
+.w-d{width:760px}.w-m{width:300px}.w-s{width:372px}.w-t{width:420px}
+
+/* stage: the docked reader surface */
+.stage{position:relative;overflow:hidden;background:var(--bg,var(--color-reader-black));aspect-ratio:16/10;border:1px solid var(--color-border);isolation:isolate}
+.stage.m{aspect-ratio:300/560;border:2px solid var(--color-border-strong)}
+.stage.sq{aspect-ratio:4/3}
+.stage.light{--bg:var(--color-reader-white)}.stage.sepia{--bg:var(--color-reader-sepia)}
+.pages{position:absolute;inset:0;display:flex;justify-content:center;align-items:center}
+.pages .pg{height:94%}
+.stage.m .pages .pg{height:auto;width:100%}
+.stage.chrome-on .top{height:64px;background:linear-gradient(to bottom,rgb(0 0 0 / .9) 80%,transparent)}.stage.chrome-on .bottom{background:linear-gradient(to top,rgb(0 0 0 / .92) 85%,transparent)}.stage.chrome-on .pages{top:68px;bottom:92px}.stage.chrome-on .pages .pg{height:100%}.stage.chrome-on.tray-on .pages{bottom:190px}.stage.m.chrome-on .pages{top:56px;bottom:84px}.stage.m.chrome-on .pages .pg{height:auto;max-height:100%;width:auto;max-width:100%}
+
+/* placeholder pages: paper + panel outlines, no real art */
+.pg{position:relative;aspect-ratio:2/3;background:var(--color-paper);display:grid;gap:3.5%;padding:6%;box-shadow:0 0 0 1px var(--color-paper-edge);flex:none}
+.pg.wide{aspect-ratio:4/3}.pg.tall{aspect-ratio:1/2.1}
+.pg i{display:block;border:1.5px solid var(--color-neutral-600);background:repeating-linear-gradient(135deg,transparent 0 5px,rgb(0 0 0 / .06) 5px 6px)}
+.pg::after{content:attr(data-n);position:absolute;bottom:2%;left:0;right:0;text-align:center;font:500 9px var(--font-label);color:var(--color-neutral-600);letter-spacing:.1em}
+.pg.la{grid-template:"a a" 32% "b c" 1fr/1fr 1fr}
+.pg.la i:nth-child(1){grid-area:a}.pg.la i:nth-child(2){grid-area:b}.pg.la i:nth-child(3){grid-area:c}
+.pg.lb{grid-template:1fr 1fr 1fr/1.3fr 1fr}
+.pg.lb i:nth-child(1){grid-row:1/3}.pg.lb i:nth-child(2){grid-column:2}.pg.lb i:nth-child(3){grid-column:2;grid-row:2/4}.pg.lb i:nth-child(4){grid-column:1;grid-row:3}
+.pg.lc{grid-template-rows:1fr 1.6fr}.pg.ld{grid-template:1fr}
+.pg.ld i{border-radius:50% / 40%}
+.pg.lw{grid-template:1fr/1fr 1.2fr 1fr}
+.pg.lt{grid-template-rows:repeat(4,1fr);padding:8% 10%}
+.pg.th{padding:7%;gap:4%;box-shadow:none}.pg.th::after{display:none}
+.pg.th i{border-width:1px}
+.pg.lock::before{content:"";position:absolute;inset:0;background:rgb(18 18 18 / .55);z-index:2}
+.spread{display:flex}.spread .pg{height:100%}
+.spread .pg:first-child{box-shadow:inset -14px 0 14px -10px rgb(0 0 0 / .35)}
+.spread .pg:last-child{box-shadow:inset 14px 0 14px -10px rgb(0 0 0 / .35)}
+
+/* chrome: top bar, bottom bar */
+.top,.bottom{position:absolute;left:0;right:0;z-index:5;color:var(--color-neutral-50)}
+.top{top:0;height:96px;padding:12px 16px 0;display:flex;gap:4px;align-items:flex-start;background:linear-gradient(to bottom,rgb(0 0 0 / .7),transparent)}
+.bottom{bottom:0;padding:40px 16px 8px;background:linear-gradient(to top,rgb(0 0 0 / .85),transparent)}
+.stage.m .top{padding:8px 8px 0}.stage.m .bottom{padding:32px 8px 10px}
+.ttl{display:flex;flex-direction:column;justify-content:center;min-height:44px;margin-left:4px;min-width:0;flex:1}
+.ttl b{font:700 14px var(--font-label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl span{font:400 10px var(--font-label);letter-spacing:.2em;text-transform:uppercase;color:var(--brand-300);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;display:inline-grid;place-items:center;border-radius:2px;background:transparent;border:0;color:inherit;position:relative;flex:none;font:inherit}
+.ib:hover,.ib.hov{background:rgb(255 255 255 / .1)}
+.ib[aria-pressed=true]{color:var(--brand-300)}
+.ib[aria-pressed=true]:after{content:"";position:absolute;left:8px;right:8px;bottom:2px;height:3px;background:var(--brand-700)}
+.lb-btn{height:44px;padding:0 12px;display:inline-flex;align-items:center;gap:8px;border-radius:2px;font:400 11px var(--font-label);letter-spacing:.14em;text-transform:uppercase;color:var(--color-neutral-400);white-space:nowrap;background:transparent;border:0}
+.lb-btn b{color:var(--color-neutral-50);font-weight:400}
+.lb-btn.hov{background:rgb(255 255 255 / .1)}
+.sp{flex:1}
+.brow{display:flex;align-items:center;gap:2px}
+.cnt{font:400 12px var(--font-label);font-variant-numeric:tabular-nums;color:var(--color-neutral-200);padding:0 10px;white-space:nowrap}
+.cnt em{font-style:normal;color:var(--color-neutral-400)}
+.dir{height:28px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--color-neutral-500);border-radius:2px;font:400 10px var(--font-label);letter-spacing:.16em;text-transform:uppercase;color:var(--color-neutral-50);background:rgb(18 18 18 / .6);white-space:nowrap}
+.dir svg{color:var(--brand-300)}
+/* page slider: 4px track, brand-700 fill, direction-aware (--rtl flips fill origin) */
+.sl{position:relative;height:16px;display:flex;align-items:center}
+.sl:before{content:"";position:absolute;left:0;right:0;height:4px;background:rgb(255 255 255 / .3)}
+.sl .buf{position:absolute;height:4px;background:rgb(255 255 255 / .45);left:0;width:var(--b,60%)}
+.sl .fill{position:absolute;height:4px;background:var(--brand-700);left:0;width:var(--p,30%)}
+.sl .th-dot{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--color-neutral-50);box-shadow:0 0 0 1px rgb(0 0 0 / .4);left:var(--p,30%);transform:translateX(-50%)}
+.sl.rtl .buf,.sl.rtl .fill{left:auto;right:0}.sl.rtl .th-dot{left:auto;right:var(--p,30%);transform:translateX(50%)}
+.sl .tick{position:absolute;width:2px;height:8px;background:rgb(255 255 255 / .5);top:4px}
+.sl .pv{position:absolute;bottom:22px;transform:translateX(-50%);width:84px;background:var(--color-neutral-950);border:1px solid var(--color-neutral-500);border-radius:2px;padding:4px 4px 3px;text-align:center;font:400 10px var(--font-label);color:var(--color-neutral-50)}
+.sl .pv .pg{width:100%;height:auto}
+/* thumbnail tray */
+.tray{display:flex;gap:8px;padding:0 0 10px;overflow:hidden}
+.tray.rtl{flex-direction:row-reverse}
+.tray .t{flex:none;width:46px;display:flex;flex-direction:column;align-items:center;gap:4px;font:400 10px var(--font-label);color:var(--color-neutral-400)}
+.tray .t .pg{width:100%;height:auto;outline:1px solid var(--color-neutral-600)}
+.tray .t.cur{color:var(--brand-300)}.tray .t.cur .pg{outline:2px solid var(--brand-700);box-shadow:0 0 0 2px var(--brand-300)}
+.tray .t.lo .pg{opacity:.45}
+
+/* menus: shared-patterns §5 */
+.menu{position:absolute;z-index:8;min-width:230px;background:rgb(18 18 18 / .95);backdrop-filter:blur(12px);border:1px solid var(--color-neutral-700);border-radius:2px;padding:8px 0;font-size:14px;color:var(--color-neutral-300)}
+.menu .sec-l{font:400 10px var(--font-label);letter-spacing:.2em;text-transform:uppercase;color:var(--color-neutral-400);padding:8px 16px 4px;border-top:1px solid var(--color-neutral-800);margin-top:6px}
+.menu .sec-l:first-child{border-top:0;margin-top:0}
+.mi{display:flex;align-items:center;gap:10px;padding:8px 16px;min-height:36px;font-weight:600}
+.mi small{margin-left:auto;font:400 11px var(--font-label);color:var(--color-neutral-300)}
+.mi.hl{background:rgb(255 255 255 / .1)}
+.mi.on{color:var(--color-neutral-50)}.mi .ck{margin-left:auto;color:var(--brand-300)}
+.mi.dis{opacity:.4}
+.mi svg{color:var(--color-neutral-300)}
+.hint{font-size:12px;color:var(--color-neutral-400);padding:4px 16px 6px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border:1px solid var(--color-neutral-700);border-radius:2px;font:400 10px var(--font-label);letter-spacing:.14em;text-transform:uppercase;color:var(--color-neutral-300)}
+.chip.ink{color:var(--brand-300);border-color:var(--brand-700)}
+.chip.warn{color:var(--color-warning);border-color:var(--color-warning)}
+/* pill-action over media */
+.pill{height:36px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;border:2px solid var(--color-neutral-50);border-radius:2px;background:rgb(18 18 18 / .8);backdrop-filter:blur(8px);font:400 11px var(--font-label);letter-spacing:.18em;text-transform:uppercase;color:var(--color-neutral-50);white-space:nowrap}
+.pill.inv{background:var(--color-neutral-50);color:var(--color-neutral-950)}
+.pill.dis{opacity:.4}
+.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;display:flex;gap:10px;align-items:center;padding:10px 16px;background:rgb(18 18 18 / .85);border:1px solid var(--color-neutral-500);border-radius:2px;font:400 11px var(--font-label);letter-spacing:.18em;text-transform:uppercase}
+.toast svg{color:var(--brand-300)}
+
+/* panels (settings sheet, cards) */
+.panel{background:var(--color-surface-raised);border:2px solid var(--color-border-strong);border-radius:2px;box-shadow:var(--shadow-lift)}
+.panel h3{font:700 14px var(--font-label);letter-spacing:.14em;text-transform:uppercase;margin:0}
+.phead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--color-border)}
+.pbody{padding:4px 16px 16px}
+.grp{padding:14px 0;border-bottom:1px solid var(--color-border)}.grp:last-child{border-bottom:0}
+.grp>.plate-label{display:block;margin-bottom:10px;font-size:10px}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;font-weight:600;font-size:14px}
+.frow small{display:block;font-weight:400;font-size:12px;color:var(--color-neutral-400)}
+.sw{width:36px;height:20px;border-radius:10px;background:var(--color-neutral-700);position:relative;flex:none;border:1px solid var(--color-neutral-600)}
+.sw:after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--color-neutral-300)}
+.sw.on{background:var(--brand-700);border-color:var(--brand-700)}.sw.on:after{left:18px;background:var(--color-neutral-50)}
+.seg{display:flex;border:1px solid var(--color-neutral-700);border-radius:2px;overflow:hidden}
+.seg>*{flex:1;padding:8px 6px;text-align:center;font:400 11px var(--font-label);letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-300);border-right:1px solid var(--color-neutral-700);display:flex;flex-direction:column;align-items:center;gap:6px}
+.seg>*:last-child{border-right:0}
+.seg>.on{background:var(--brand-900);color:var(--color-neutral-50);box-shadow:inset 0 -3px 0 var(--brand-700)}
+.seg>.on svg{color:var(--brand-300)}
+.swatch{width:100%;height:28px;border:1px solid var(--color-neutral-600);border-radius:2px}
+.vs{position:relative;height:16px;display:flex;align-items:center;margin:6px 0 2px}
+.vs:before{content:"";position:absolute;left:0;right:0;height:4px;background:var(--color-neutral-700)}
+.vs .f{position:absolute;left:0;height:4px;background:var(--brand-700);width:var(--p,50%)}
+.vs .d{position:absolute;left:var(--p,50%);width:14px;height:14px;border-radius:50%;background:var(--color-neutral-50);transform:translateX(-50%)}
+.vs.off{opacity:.4}
+.vl{display:flex;justify-content:space-between;font:400 11px var(--font-label);color:var(--color-neutral-300)}
+.link{color:var(--brand-300);font:400 11px var(--font-label);letter-spacing:.14em;text-transform:uppercase;border-bottom:2px solid var(--brand-600);display:inline-flex;gap:6px;align-items:center;padding-bottom:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:400 12px var(--font-label);letter-spacing:.18em;text-transform:uppercase;padding:10px 20px;border-radius:2px;border:2px solid var(--color-border-strong);white-space:nowrap}
+.btn.pri{background:var(--brand-700);color:#fff;box-shadow:var(--shadow-hard-sm)}
+.btn.sec{background:transparent;border-color:var(--color-neutral-300);color:var(--color-neutral-50)}
+.btn.gho{background:transparent;border-style:dashed;color:var(--color-neutral-300)}
+.btn.sm{padding:6px 12px;font-size:11px}
+.bar{height:4px;background:var(--color-neutral-700);position:relative;border-radius:0}
+.bar>i{position:absolute;inset:0 auto 0 0;width:var(--p,40%);background:var(--brand-700)}
+.bar.ind>i{width:40%;animation:ind 1.4s ease-in-out infinite}
+@keyframes ind{0%{left:-40%}100%{left:100%}}
+.spin{width:28px;height:28px;border:3px solid var(--color-neutral-600);border-top-color:var(--brand-300);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sheet{position:absolute;right:0;top:0;bottom:0;z-index:9;width:318px;display:flex;flex-direction:column;overflow:hidden;border-width:0 0 0 2px}
+.sheet .pbody{overflow:hidden;flex:1}
+.bsheet{position:absolute;left:0;right:0;bottom:0;z-index:9;background:var(--color-surface-raised);border-top:2px solid var(--color-border-strong);border-radius:2px 2px 0 0;padding:10px 14px 16px}
+.grab{width:32px;height:3px;background:var(--color-neutral-600);margin:0 auto 10px}
+.scrim-full{position:absolute;inset:0;background:rgb(18 18 18 / .7);backdrop-filter:blur(4px);z-index:7;display:grid;place-items:center;padding:16px}
+.night{position:absolute;inset:0;background:var(--color-reader-night);mix-blend-mode:multiply;z-index:3;pointer-events:none}
+
+/* tap zones */
+.zones{position:absolute;inset:0;z-index:6;display:grid;grid-template-columns:30% 1fr 30%;font:400 10px var(--font-label);letter-spacing:.16em;text-transform:uppercase;text-align:center}
+.zones>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed var(--brand-300);background:rgb(24 88 207 / .35);color:var(--color-neutral-50)}
+.zones>.c{background:rgb(18 18 18 / .55);border-color:var(--color-neutral-300);border-left:0;border-right:0}
+.zones.v{grid-template-columns:1fr;grid-template-rows:30% 1fr 30%}
+.zones.v>.c{border:2px dashed var(--color-neutral-300);border-left:2px dashed var(--color-neutral-300);border-right:2px dashed var(--color-neutral-300);border-top:0;border-bottom:0}
+.zones b{font-weight:700;font-size:11px;letter-spacing:.14em}
+/* animation preview */
+.anim{position:relative;height:120px;overflow:hidden;background:var(--color-reader-black);border:1px solid var(--color-neutral-700);perspective:600px}
+.anim .pg{position:absolute;top:8px;height:104px;left:50%;margin-left:-35px;box-shadow:none}
+.anim .a1{z-index:1}.anim .a2{z-index:2}
+.anim.slide .a2{animation:aSlide 2.4s ease-in-out infinite}
+.anim.fade .a2{animation:aFade 2.4s ease-in-out infinite}
+.anim.curl .a2{transform-origin:left center;animation:aCurl 2.4s ease-in-out infinite;margin-left:-35px}
+.anim.none .a2{animation:aNone 2.4s steps(1) infinite}
+@keyframes aSlide{0%,15%{transform:translateX(120px)}55%,100%{transform:translateX(0)}}
+@keyframes aFade{0%,15%{opacity:0}55%,100%{opacity:1}}
+@keyframes aCurl{0%,15%{transform:rotateY(-110deg);opacity:.2}55%,100%{transform:rotateY(0);opacity:1}}
+@keyframes aNone{0%{opacity:0}30%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.anim .a2,.spin,.bar.ind>i{animation:none!important}}
+.opt{border:1px solid var(--color-neutral-700);border-radius:2px;background:var(--color-surface-raised);padding:8px}
+.opt.on{border:2px solid var(--brand-700);box-shadow:0 0 0 1px var(--brand-300) inset}
+.opt .lab{display:flex;justify-content:space-between;align-items:center;padding:8px 2px 0;font:400 11px var(--font-label);letter-spacing:.14em;text-transform:uppercase}
+.opt .lab em{font-style:normal;color:var(--brand-300)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.zchip{position:absolute;left:12px;bottom:12px;z-index:5}
+.mini-vp{position:absolute;right:12px;bottom:12px;z-index:6;width:64px;aspect-ratio:2/3;background:rgb(18 18 18 / .85);border:1px solid var(--color-neutral-400);border-radius:2px}
+.mini-vp i{position:absolute;border:2px solid var(--brand-300);background:rgb(161 194 255 / .15)}
+/* drop zone */
+.drop{overflow:hidden;border:2px dashed var(--color-border-strong);border-radius:2px;background:var(--color-surface-raised);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;height:100%}
+.drop.over{border-style:solid;border-color:var(--brand-300);background:var(--brand-950)}
+.drop h4{font:700 16px var(--font-label);text-transform:uppercase;letter-spacing:.04em;margin:0}
+.drop p{margin:0;color:var(--color-neutral-300);max-width:42ch;font-size:14px}
+.drop .hint{padding:0}
+.card{background:var(--color-surface-raised);border:1px solid var(--color-border-strong);border-radius:2px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.fileico{width:40px;height:48px;border:2px solid var(--color-neutral-500);border-radius:2px;display:grid;place-items:center;font:700 10px var(--font-label);color:var(--brand-300);letter-spacing:.1em}
+.frow2{display:flex;gap:12px;align-items:center}
+.mini-card{display:flex;align-items:stretch;background:var(--color-surface-raised);border:2px solid var(--color-border-strong);border-radius:2px;box-shadow:var(--shadow-lift);width:320px;position:relative;overflow:hidden}
+.mini-card .gv{width:20px;display:flex;align-items:center;justify-content:center;color:var(--color-neutral-400);border-right:1px solid var(--color-border);cursor:grab}
+.mini-card .pg{box-shadow:none}
+.mini-card .info{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-content:center;gap:2px;padding:6px 4px 6px 10px}
+.mini-card .tx{width:100%;min-width:0}
+.mini-card .tx b{display:block;font:700 13px var(--font-label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-card .tx span{display:block;font-size:12px;color:var(--color-neutral-300)}
+.mini-card .bt{display:flex;gap:2px}
+.ib.sm{width:36px;height:36px}
+.mini-card .line{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--color-neutral-700)}
+.mini-card .line i{position:absolute;inset:0 auto 0 0;width:var(--p,30%);background:var(--brand-700)}
+.page-bg{background:var(--color-surface);border:1px solid var(--color-border);padding:16px;position:relative}
+.page-bg .fake{height:10px;background:var(--color-neutral-800);margin-bottom:8px;border-radius:2px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font:400 10px var(--font-label);letter-spacing:.14em;text-transform:uppercase;color:var(--color-neutral-300)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{width:12px;height:16px;border:1px solid var(--color-neutral-500);display:inline-block}
+.btm-sheet-wrap{position:relative}
+.edge-rail{position:absolute;right:4px;top:8%;bottom:8%;width:3px;background:rgb(255 255 255 / .25);z-index:4}
+.edge-rail i{position:absolute;left:0;right:0;top:0;height:var(--p,35%);background:var(--brand-700)}
+.edge-pct{position:absolute;right:10px;bottom:10px;z-index:4;font:400 10px var(--font-label);color:var(--color-neutral-50);background:rgb(18 18 18 / .75);padding:2px 6px;border-radius:2px;letter-spacing:.1em}
+.wt-col{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center}
+.wt-col .pg{width:56%;box-shadow:none}
+.stage.m .wt-col .pg{width:100%}
+.wt-col .pg.lt{padding:6% 8%}
+</style>
+</head>
+<body>
+
+<!-- Tabler-style icon sprite (stroke 2, round) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6l6 6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6l-6 6"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6 -6l6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6l6 -6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6l-12 12M6 6l12 12"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10"/></symbol>
+<symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M5 12h14M5 12l6 6M5 12l6 -6"/></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6l-6 6"/></symbol>
+<symbol id="i-adjust" viewBox="0 0 24 24"><path d="M14 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M4 6h8M16 6h4M8 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M4 12h2M10 12h10M17 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M4 18h11M19 18h1"/></symbol>
+<symbol id="i-lang" viewBox="0 0 24 24"><path d="M4 5h7M9 3v2c0 4.4 -2.2 8 -5 8M5 9c0 2.1 3 3.9 6.7 4M12 20l4 -9l4 9M19.1 18h-6.2"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6v13M12 6v13M21 6v13"/></symbol>
+<symbol id="i-page" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1v-16a1 1 0 0 1 1 -1z"/></symbol>
+<symbol id="i-spread" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2zM12 4v16"/></symbol>
+<symbol id="i-vert" viewBox="0 0 24 24"><path d="M8 7l4 -4l4 4M8 17l4 4l4 -4M12 3v18"/></symbol>
+<symbol id="i-horiz" viewBox="0 0 24 24"><path d="M7 8l-4 4l4 4M17 8l4 4l-4 4M3 12h18"/></symbol>
+<symbol id="i-max" viewBox="0 0 24 24"><path d="M4 8v-2a2 2 0 0 1 2 -2h2M4 16v2a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v2M16 20h2a2 2 0 0 0 2 -2v-2"/></symbol>
+<symbol id="i-queue" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M5 6v.01M5 12v.01M5 18v.01"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h6v6h-6zM14 4h6v6h-6zM4 14h6v6h-6zM14 14h6v6h-6z"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2M7 9l5 -5l5 5M12 4v12"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/></symbol>
+<symbol id="i-photo" viewBox="0 0 24 24"><path d="M15 8h.01M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3zM3 16l5 -5c.9 -.9 2.1 -.9 3 0l5 5M14 14l1 -1c.9 -.9 2.1 -.9 3 0l3 3"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 9v4M10.4 3.6l-8.1 13.5a1.9 1.9 0 0 0 1.6 2.9h16.2a1.9 1.9 0 0 0 1.6 -2.9l-8.1 -13.5a1.9 1.9 0 0 0 -3.2 0zM12 16h.01"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M3 12h1M12 3v1M20 12h1M12 20v1M5.6 5.6l.7 .7M18.4 5.6l-.7 .7M17.7 17.7l.7 .7M6.3 17.7l-.7 .7"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3c.1 0 .3 0 .4 0a7.5 7.5 0 0 0 7.9 12.4a9 9 0 1 1 -8.3 -12.4z"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zM2 8a6 6 0 0 0 6 -6a6 6 0 0 0 6 6a6 6 0 0 0 -6 6a6 6 0 0 0 -6 -6z"/></symbol>
+<symbol id="i-zoom" viewBox="0 0 24 24"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M7 10h6M10 7v6M21 21l-6 -6"/></symbol>
+<symbol id="i-move" viewBox="0 0 24 24"><path d="M18 9l3 3l-3 3M15 12h6M6 9l-3 3l3 3M3 12h6M9 6l3 -3l3 3M12 3v6M15 18l-3 3l-3 -3M12 15v6"/></symbol>
+<symbol id="i-crop" viewBox="0 0 24 24"><path d="M8 5v10a1 1 0 0 0 1 1h10M5 8h10a1 1 0 0 1 1 1v10"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M9 12l2 2l4 -4"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6M11 13l9 -9M15 4h5v5"/></symbol>
+<symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 5v.01M9 12v.01M9 19v.01M15 5v.01M15 12v.01M15 19v.01"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13v-8.5a1.5 1.5 0 0 1 3 0v7.5M11 11.5v-2a1.5 1.5 0 0 1 3 0v2.5M14 10.5a1.5 1.5 0 0 1 3 0v1.5M17 11.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1 -6 6h-2h.2a6 6 0 0 1 -5 -3l-1.7 -2.6a1.6 1.6 0 0 1 2.4 -2l1.1 1.1"/></symbol>
+</defs></svg>
+
+<div class="canvas">
+  <div class="kicker">Reproductor unificado · Lector de manga</div>
+  <h1>Lector de manga — MANGA engine</h1>
+  <p class="lede">Mockups of the reader surface (R1–R13). The reader lives only on a reading route (docked); in mini mode it shows cover + current page (FIG. 21). Chrome follows <code>shared-patterns.md</code> (64px bar, 20px/stroke-2 icons, menu style, slider, scrims, focus). Placeholder page art only: paper blocks with panel outlines, no real pages. Chapter source is fixtures / local files (research §3.4).</p>
+
+<!-- ============ A. READING MODES ============ -->
+<div class="sec"><span class="plate-label">A</span><h2>Modos de lectura y dirección</h2></div>
+<div class="row">
+
+  <figure class="ab w-d" style="margin:0">
+    <div class="plate-label"><b>FIG. 01</b> — Página única · RTL · chrome visible</div>
+    <div class="stage chrome-on tray-on" id="f1">
+      <div class="top" data-top data-title="Berserk" data-ch="Cap. 12 · El halcón de la niebla" data-lang="ES"></div>
+      <div class="pages"><div class="pg" data-n="7" data-l="lb"></div></div>
+      <div class="bottom" data-bottom data-dir="rtl" data-n="7" data-total="24" data-tray="1" data-fit="Alto"></div>
+    </div>
+    <figcaption class="cap"><span class="req">R4 · R5 · R9 · R12</span>Single page, manga RTL. Top bar: back, title, chapter, language, mode, settings, queue, fullscreen. Bottom: thumbnail tray (toggle "Páginas"), page slider that fills from the right in RTL, direction-aware prev/next, counter <b class="mono">07 / 24</b>, direction pill, fit menu.</figcaption>
+  </figure>
+
+  <figure class="ab w-d" style="margin:0">
+    <div class="plate-label"><b>FIG. 02</b> — Leyendo: el chrome se oculta</div>
+    <div class="stage" id="f2">
+      <div class="pages"><div class="pg" data-n="7" data-l="lb" style="height:98%"></div></div>
+      <div class="edge-rail" style="left:0;right:0;top:auto;bottom:0;height:3px;width:auto"><i style="left:auto;right:0;width:29%;height:3px"></i></div>
+      <div class="toast" style="top:auto;bottom:16px;transform:translateX(-50%);left:50%;opacity:.9"><svg class="i s"><use href="#i-hand"/></svg>Toca el centro para mostrar controles</div>
+    </div>
+    <figcaption class="cap"><span class="req">R12 · R11</span>Default while reading: no chrome, page uses 98% of the height. Only a 3px progress hairline on the bottom edge (grows from the right in RTL). Chrome returns on centre click/tap or mouse move; auto-hides after 3s (touch) per shared-patterns §2. Hint toast shows once per session.</figcaption>
+  </figure>
+
+  <figure class="ab w-d" style="margin:0">
+    <div class="plate-label"><b>FIG. 03</b> — Doble página (spread) · RTL · página ancha</div>
+    <div class="stage chrome-on" id="f3">
+      <div class="top" data-top data-title="Berserk" data-ch="Cap. 12 · El halcón de la niebla" data-lang="ES"></div>
+      <div class="pages"><div class="spread" style="height:100%"><div class="pg" data-n="8" data-l="la"></div><div class="pg" data-n="7" data-l="lc"></div></div></div>
+      <div class="bottom" data-bottom data-dir="rtl" data-n="7–8" data-total="24" data-fit="Alto" data-mode="spread"></div>
+    </div>
+    <figcaption class="cap"><span class="req">R4 · R5</span>Spread pairs pages 7–8; in RTL the lower number sits on the right. Counter shows the pair. Cover and last odd page are shown alone.</figcaption>
+  </figure>
+
+  <figure class="ab w-d" style="margin:0">
+    <div class="plate-label"><b>FIG. 04</b> — Doble página: página ancha se muestra sola</div>
+    <div class="stage chrome-on" id="f4">
+      <div class="top" data-top data-title="Berserk" data-ch="Cap. 12 · El halcón de la niebla" data-lang="ES"></div>
+      <div class="pages"><div class="pg wide" data-n="12–13" data-l="lw" style="height:auto;width:auto;max-height:100%;max-width:100%"></div></div>
+      <div class="chip ink" style="position:absolute;left:16px;top:84px;z-index:5;background:rgb(18 18 18 / .8)"><svg class="i s"><use href="#i-spread"/></svg>Página ancha · sola</div>
+      <div class="bottom" data-bottom data-dir="rtl" data-n="12" data-total="24" data-fit="Ancho" data-mode="spread"></div>
+    </div>
+    <figcaption class="cap"><span class="req">R4</span>Wide-page detection (width &gt; height): the image is its own spread and is never paired. A chip explains why; the user can force pairing from the mode menu ("Emparejar páginas anchas").</figcaption>
+  </figure>
+
+  <figure class="ab w-d" style="margin:0">
+    <div class="plate-label"><b>FIG. 05</b> — Vertical continuo (webtoon) · desktop</div>
+    <div class="stage" id="f5">
+      <div class="wt-col" style="top:-60px"><div class="pg tall lt" data-n="3" data-l="lt"></div><div class="pg tall lt" data-n="4" data-l="lt"></div></div>
+      <div class="edge-rail"><i style="--p:34%"></i></div>
+      <div class="edge-pct">PÁG. 4 / 38 · 34%</div>
+      <div class="dir" style="position:absolute;left:12px;top:12px;z-index:5"><svg class="i s"><use href="#i-vert"/></svg>Vertical</div>
+    </div>
+    <figcaption class="cap"><span class="req">R4 · R5 · R10</span>Pages stacked, no gap, width capped (56% of the stage on desktop, 100% on mobile). A 3px right-edge rail + "PÁG. 4 / 38" tracks position (replaces the slider). Pages outside the window are released and replaced by same-height placeholders so the scrollbar does not jump.</figcaption>
+  </figure>
+
+  <figure class="ab w-d" style="margin:0">
+    <div class="plate-label"><b>FIG. 06</b> — Scroll horizontal continuo</div>
+    <div class="stage" id="f6">
+      <div style="position:absolute;inset:0;display:flex;align-items:center;gap:6px;direction:rtl;justify-content:flex-start;padding-left:-20px;transform:translateX(-120px)">
+        <div class="pg" data-n="9" data-l="la" style="height:94%"></div>
+        <div class="pg" data-n="8" data-l="lc" style="height:94%"></div>
+        <div class="pg" data-n="7" data-l="lb" style="height:94%"></div>
+        <div class="pg" data-n="6" data-l="ld" style="height:94%"></div>
+      </div>
+      <div class="edge-rail" style="left:0;right:0;top:auto;bottom:0;height:3px;width:auto"><i style="left:auto;right:0;width:29%;height:3px"></i></div>
+      <div class="dir" style="position:absolute;left:12px;top:12px;z-index:5"><svg class="i s"><use href="#i-horiz"/></svg>Horizontal · RTL</div>
+    </div>
+    <figcaption class="cap"><span class="req">R4 · R5</span>Pages in a free-scrolling row (scroll-snap optional), 6px gutter, ordered by direction. Scroll position drives the page counter and progress hairline.</figcaption>
+  </figure>
+
+  <figure class="ab w-d" style="margin:0">
+    <div class="plate-label"><b>FIG. 07</b> — Menú «Lectura»: modo + dirección</div>
+    <div class="stage chrome-on" id="f7" style="aspect-ratio:16/11">
+      <div class="top" data-top data-title="Berserk" data-ch="Cap. 12 · El halcón de la niebla" data-lang="ES" data-hl="mode"></div>
+      <div class="pages"><div class="pg" data-n="7" data-l="lb"></div></div>
+      <div class="menu" style="right:76px;top:60px;width:300px">
+        <div class="sec-l">Modo</div>
+        <div class="mi on"><svg class="i s"><use href="#i-page"/></svg>Página única<svg class="i s ck"><use href="#i-check"/></svg></div>
+        <div class="mi"><svg class="i s"><use href="#i-spread"/></svg>Doble página</div>
+        <div class="mi"><svg class="i s"><use href="#i-vert"/></svg>Vertical continuo<small>webtoon</small></div>
+        <div class="mi"><svg class="i s"><use href="#i-horiz"/></svg>Horizontal continuo</div>
+        <div class="sec-l">Dirección</div>
+        <div class="mi on"><svg class="i s"><use href="#i-arrow-left"/></svg>Derecha a izquierda<small>manga</small><svg class="i s ck" style="margin-left:8px"><use href="#i-check"/></svg></div>
+        <div class="mi"><svg class="i s"><use href="#i-arrow-right"/></svg>Izquierda a derecha<small>cómic</small></div>
+        <div class="mi dis"><svg class="i s"><use href="#i-vert"/></svg>Vertical<small>solo en continuo</small></div>
+        <div class="hint">Predeterminado para este título: <span class="chip ink">Manga → RTL</span></div>
+      </div>
+      <div class="bottom" data-bottom data-dir="rtl" data-n="7" data-total="24" data-fit="Alto"></div>
+    </div>
+    <figcaption class="cap"><span class="req">R4 · R5</span>Popover from the top bar (opens downward, shared menu style). Direction default comes from <code>manga.type</code> (manga → RTL, manhwa → vertical); the title's default is shown so the user knows what "Restablecer" does. Vertical direction is only selectable with a continuous mode.</figcaption>
+  </figure>
+
+  <figure class="ab w-t" style="margin:0">
+    <div class="plate-label"><b>FIG. 08</b> — Indicador de dirección (3 estados)</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="stage" style="aspect-ratio:auto;height:96px"><div class="bottom" style="position:relative;padding:12px 12px 8px" data-bottom data-dir="rtl" data-n="7" data-total="24" data-min="1"></div></div>
+      <div class="stage" style="aspect-ratio:auto;height:96px"><div class="bottom" style="position:relative;padding:12px 12px 8px" data-bottom data-dir="ltr" data-n="7" data-total="24" data-min="1"></div></div>
+      <div class="stage" style="aspect-ratio:auto;height:96px"><div class="bottom" style="position:relative;padding:12px 12px 8px" data-bottom data-dir="v" data-n="7" data-total="24" data-min="1"></div></div>
+      <div class="stage" style="aspect-ratio:auto;height:84px"><div class="toast" style="position:relative;left:auto;top:auto;transform:none;margin:20px auto;width:max-content"><svg class="i s"><use href="#i-arrow-left"/></svg>Manga · Derecha a izquierda</div></div>
+    </div>
+    <figcaption class="cap"><span class="req">R5</span>Three cues, always together: (1) pill "← RTL / LTR → / ↕ VERT" in the bar; (2) slider fills from the right in RTL; (3) arrow buttons flip so the left arrow is "next" in RTL. A centre toast confirms for 1.5s when the direction changes.</figcaption>
+  </figure>
+
+  <figure class="ab w-t" style="margin:0">
+    <div class="plate-label"><b>FIG. 09</b> — Zonas de toque (ayuda)</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="stage" style="aspect-ratio:3/2"><div class="pages"><div class="pg" data-n="7" data-l="lb" style="opacity:.7"></div></div>
+        <div class="zones"><div><svg class="i"><use href="#i-arrow-right"/></svg><b>Siguiente</b>página</div><div class="c"><svg class="i"><use href="#i-grid"/></svg><b>Controles</b>mostrar / ocultar</div><div><svg class="i"><use href="#i-arrow-left"/></svg><b>Anterior</b>página</div></div></div>
+      <div class="plate-label" style="font-size:10px">RTL (manga): izquierda = siguiente</div>
+      <div class="grid2">
+        <div><div class="stage" style="aspect-ratio:3/2"><div class="zones" style="font-size:9px"><div><b>Ant.</b></div><div class="c"><b>Menú</b></div><div><b>Sig.</b></div></div></div><div class="plate-label" style="font-size:10px;margin-top:6px">LTR (cómic)</div></div>
+        <div><div class="stage" style="aspect-ratio:3/2"><div class="zones v" style="font-size:9px"><div><b>↑ Subir</b></div><div class="c"><b>Controles</b></div><div><b>↓ Bajar</b></div></div></div><div class="plate-label" style="font-size:10px;margin-top:6px">Vertical</div></div>
+      </div>
+    </div>
+    <figcaption class="cap"><span class="req">R12</span>Help overlay (shown from "?" in the mode menu and on first open): 30 / 40 / 30 split. Zones flip with direction; a setting "Invertir zonas" lives in Preferences → Lector. Keyboard: ←/→ direction-aware, Space = next, Shift+Space = previous, F = fullscreen. Zones are inactive while zoomed (tap = nothing, double tap = fit).</figcaption>
+  </figure>
+</div>
+
+<!-- ============ B. ANIMATION & ZOOM ============ -->
+<div class="sec"><span class="plate-label">B</span><h2>Animación de página y zoom</h2></div>
+<div class="row">
+  <figure class="ab w-d" style="margin:0">
+    <div class="plate-label"><b>FIG. 10</b> — Selector de animación con vista previa</div>
+    <div class="panel" style="padding:16px">
+      <div class="phead" style="padding:0 0 12px;margin-bottom:14px"><h3>Animación de página</h3><span class="chip">Solo modos paginados</span></div>
+      <div class="grid4">
+        <div class="opt"><div class="anim none"><div class="pg a1 th lb" data-n="7" data-l="lb"></div><div class="pg a2 th lc" data-n="8" data-l="lc"></div></div><div class="lab">Ninguna</div></div>
+        <div class="opt"><div class="anim slide"><div class="pg a1 th lb" data-n="7" data-l="lb"></div><div class="pg a2 th lc" data-n="8" data-l="lc"></div></div><div class="lab">Deslizar</div></div>
+        <div class="opt on"><div class="anim fade"><div class="pg a1 th lb" data-n="7" data-l="lb"></div><div class="pg a2 th lc" data-n="8" data-l="lc"></div></div><div class="lab">Fundido <em>✓</em></div></div>
+        <div class="opt"><div class="anim curl"><div class="pg a1 th lb" data-n="7" data-l="lb"></div><div class="pg a2 th lc" data-n="8" data-l="lc"></div></div><div class="lab">Pasar página</div></div>
+      </div>
+      <p class="hint" style="padding:12px 0 0">Duración 240ms. Con "reducir movimiento" activo del sistema, todas se aplican como <b>Ninguna</b> y el selector lo indica.</p>
+      <div class="frow" style="margin-top:8px"><div>Reducir movimiento detectado<small>Las animaciones están desactivadas por tu sistema</small></div><span class="chip warn">Ninguna forzada</span></div>
+    </div>
+    <figcaption class="cap"><span class="req">R6</span>Four options with live looping previews (static first frame under reduced motion). "Pasar página" = CSS 3D curl (rotateY on the page edge, direction-aware). Opens from Ajustes → Animación (FIG. 14) as a popover/modal.</figcaption>
+  </figure>
+
+  <figure class="ab w-d" style="margin:0">
+    <div class="plate-label"><b>FIG. 11</b> — Estados de zoom (fit width / height / original)</div>
+    <div class="grid2" style="grid-template-columns:repeat(3,1fr)">
+      <div><div class="stage" style="aspect-ratio:3/4"><div style="position:absolute;left:0;right:0;top:0"><div class="pg" data-n="7" data-l="lb" style="height:auto;width:100%"></div></div><div class="edge-rail"><i style="--p:30%"></i></div></div><div class="plate-label" style="margin-top:6px;font-size:10px">Ajustar ancho · scroll vertical</div></div>
+      <div><div class="stage" style="aspect-ratio:3/4"><div class="pages"><div class="pg" data-n="7" data-l="lb" style="height:100%"></div></div></div><div class="plate-label" style="margin-top:6px;font-size:10px">Ajustar alto (predeterminado)</div></div>
+      <div><div class="stage" style="aspect-ratio:3/4"><div style="position:absolute;left:-30%;top:-20%;width:170%"><div class="pg" data-n="7" data-l="lb" style="height:auto;width:100%"></div></div><div class="chip" style="position:absolute;left:8px;bottom:8px;background:rgb(18 18 18 / .8)">100%</div></div><div class="plate-label" style="margin-top:6px;font-size:10px">Original · 1 px = 1 px, con pan</div></div>
+    </div>
+    <div class="menu" style="position:relative;width:240px;margin-top:6px">
+      <div class="sec-l">Zoom</div>
+      <div class="mi"><svg class="i s"><use href="#i-horiz"/></svg>Ajustar ancho<small>W</small></div>
+      <div class="mi on"><svg class="i s"><use href="#i-vert"/></svg>Ajustar alto<small>H</small><svg class="i s ck" style="margin-left:8px"><use href="#i-check"/></svg></div>
+      <div class="mi"><svg class="i s"><use href="#i-zoom"/></svg>Tamaño original<small>1</small></div>
+    </div>
+    <figcaption class="cap"><span class="req">R7</span>Three fit modes from the "Ajustar" label menu in the bar (opens upward) and shortcuts W / H / 1. Ctrl+wheel zooms freely and switches the label to the % value. Webtoon uses Ancho and offers max-width instead of Alto.</figcaption>
+  </figure>
+
+  <figure class="ab w-d" style="margin:0">
+    <div class="plate-label"><b>FIG. 12</b> — Zoom con pinza + pan</div>
+    <div class="stage chrome-on" id="f12">
+      <div class="top" data-top data-title="Berserk" data-ch="Cap. 12 · El halcón de la niebla" data-lang="ES"></div>
+      <div class="pages"><div class="pg" data-n="7" data-l="lb" style="transform:scale(2.4) translate(14%,-12%);transform-origin:center"></div></div>
+      <div class="chip ink zchip" style="background:rgb(18 18 18 / .85)"><svg class="i s"><use href="#i-zoom"/></svg>240%</div>
+      <div style="position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:6"><span class="pill"><svg class="i s"><use href="#i-refresh"/></svg>Restablecer zoom</span></div>
+      <div class="mini-vp" style="bottom:20px"><div class="pg th lb" style="width:100%;height:100%;aspect-ratio:auto;box-shadow:none;opacity:.5"></div><i style="left:42%;top:6%;width:44%;height:40%"></i></div>
+    </div>
+    <figcaption class="cap"><span class="req">R7</span>Pinch / double tap / Ctrl+wheel. Pan with pointer drag (cursor grab). Mini-map (bottom right) shows the viewport; "Restablecer zoom" pill returns to the fit mode. The page bar is replaced by this state so gestures never collide with the slider. Edges bounce softly; pan is clamped to the page.</figcaption>
+  </figure>
+</div>
+
+<!-- ============ C. LANGUAGE & SETTINGS ============ -->
+<div class="sec"><span class="plate-label">C</span><h2>Idioma y ajustes visuales</h2></div>
+<div class="row">
+  <figure class="ab w-d" style="margin:0">
+    <div class="plate-label"><b>FIG. 13</b> — Selector de idioma del capítulo</div>
+    <div class="stage chrome-on" id="f13">
+      <div class="top" data-top data-title="Berserk" data-ch="Cap. 12 · El halcón de la niebla" data-lang="ES" data-hl="lang"></div>
+      <div class="pages"><div class="pg" data-n="7" data-l="lb"></div></div>
+      <div class="menu" style="right:240px;top:60px;width:270px">
+        <div class="sec-l">Idioma del capítulo</div>
+        <div class="mi on">Español<small>ES</small><svg class="i s ck" style="margin-left:8px"><use href="#i-check"/></svg></div>
+        <div class="mi">English<small>EN</small></div>
+        <div class="mi">Português<small>PT</small></div>
+        <div class="mi dis">Français<small>no disponible</small></div>
+        <div class="hint">Al cambiar de idioma se mantiene la página 7.</div>
+      </div>
+      <div class="bottom" data-bottom data-dir="rtl" data-n="7" data-total="24" data-fit="Alto"></div>
+    </div>
+    <figcaption class="cap"><span class="req">R9</span>Languages come from <code>listLanguages(chapter)</code>; unavailable ones are shown disabled with the reason. Switching reloads the page list but keeps index 7 (a brief skeleton, FIG. 20). For local files the selector is hidden (single language).</figcaption>
+  </figure>
+
+  <figure class="ab w-d" style="margin:0">
+    <div class="plate-label"><b>FIG. 14</b> — Hoja de ajustes (desktop)</div>
+    <div class="stage chrome-on" id="f14" style="aspect-ratio:16/13">
+      <div class="top" data-top data-title="Berserk" data-ch="Cap. 12 · El halcón de la niebla" data-lang="ES" data-hl="set"></div>
+      <div class="pages" style="right:318px"><div class="pg" data-n="7" data-l="lb"></div></div>
+      <div class="panel sheet" style="top:0">
+        <div class="phead"><h3>Ajustes del lector</h3><span class="ib" style="width:32px;height:32px"><svg class="i s"><use href="#i-x"/></svg></span></div>
+        <div class="pbody" style="padding-top:0">
+          <div class="grp"><span class="plate-label">Fondo</span>
+            <div class="seg"><div class="on"><span class="swatch" style="background:var(--color-reader-black)"></span>Negro</div><div><span class="swatch" style="background:var(--color-reader-white)"></span>Blanco</div><div><span class="swatch" style="background:var(--color-reader-sepia)"></span>Sepia</div></div></div>
+          <div class="grp"><span class="plate-label">Márgenes</span>
+            <div class="frow"><div>Recortar márgenes<small>Quita el borde blanco de cada página</small></div><span class="sw on"></span></div>
+            <div class="seg" style="margin-top:8px"><div>Suave</div><div class="on">Auto</div><div>Fuerte</div></div></div>
+          <div class="grp"><span class="plate-label">Pantalla</span>
+            <div class="frow"><span style="display:flex;gap:8px;align-items:center"><svg class="i s"><use href="#i-sun"/></svg>Brillo</span><span class="mono" style="font-size:11px">85%</span></div>
+            <div class="vs" style="--p:62%"><span class="f"></span><span class="d"></span></div>
+            <div class="frow" style="margin-top:6px"><div style="display:flex;gap:8px;align-items:center"><svg class="i s"><use href="#i-moon"/></svg><div>Filtro nocturno<small>Tinte cálido, menos luz azul</small></div></div><span class="sw on"></span></div>
+            <div class="vs" style="--p:40%"><span class="f"></span><span class="d"></span></div></div>
+          <div class="grp"><span class="plate-label">Imagen</span>
+            <div class="frow"><div style="display:flex;gap:8px;align-items:center"><svg class="i s"><use href="#i-spark"/></svg><div>Mejorar imagen<small>Anime4K Light · solo páginas</small></div></div><span class="sw"></span></div>
+            <div style="margin-top:8px"><span class="link">Elegir preset en Preferencias → Imagen <svg class="i s"><use href="#i-link"/></svg></span></div></div>
+        </div>
+      </div>
+      <div class="night" style="opacity:0"></div>
+    </div>
+    <figcaption class="cap"><span class="req">R13 · R8</span>Right drawer (non-modal, Esc closes, shared drawer motion 240ms). Changes apply live behind the sheet. "Mejorar imagen" is a toggle only: the preset list, backend support and reasons live in SHELL's <b>Preferencias → Imagen</b> (see <code>shell.html</code> FIG. 16–20); this row links there and shows the current preset. Mode/direction/animation/zoom live in the top-bar menus, not here.</figcaption>
+  </figure>
+
+  <figure class="ab w-d" style="margin:0">
+    <div class="plate-label"><b>FIG. 15</b> — Fondos y filtro nocturno (comparación)</div>
+    <div class="grid2" style="grid-template-columns:repeat(4,1fr)">
+      <div><div class="stage sq" style="aspect-ratio:3/4"><div class="pages"><div class="pg" data-n="7" data-l="lb" style="height:92%"></div></div></div><div class="plate-label" style="margin-top:6px;font-size:10px">Negro</div></div>
+      <div><div class="stage sq light" style="aspect-ratio:3/4"><div class="pages"><div class="pg" data-n="7" data-l="lb" style="height:92%;box-shadow:0 0 0 1px var(--color-neutral-300)"></div></div></div><div class="plate-label" style="margin-top:6px;font-size:10px">Blanco</div></div>
+      <div><div class="stage sq sepia" style="aspect-ratio:3/4"><div class="pages"><div class="pg" data-n="7" data-l="lb" style="height:92%;box-shadow:0 0 0 1px var(--color-neutral-300)"></div></div></div><div class="plate-label" style="margin-top:6px;font-size:10px">Sepia</div></div>
+      <div><div class="stage sq" style="aspect-ratio:3/4"><div class="pages"><div class="pg" data-n="7" data-l="lb" style="height:92%"></div></div><div class="night"></div></div><div class="plate-label" style="margin-top:6px;font-size:10px">Negro + nocturno</div></div>
+    </div>
+    <div class="grid2" style="grid-template-columns:repeat(2,1fr)">
+      <div><div class="stage sq" style="aspect-ratio:3/2"><div class="pages"><div class="pg" data-n="7" data-l="lb" style="height:100%;padding:0;transform:scale(1.12);gap:3%"></div></div></div><div class="plate-label" style="margin-top:6px;font-size:10px">Margen recortado (zoom al contenido)</div></div>
+      <div><div class="stage sq" style="aspect-ratio:3/2"><div class="pages"><div class="pg" data-n="7" data-l="lb" style="height:100%;filter:brightness(.6)"></div></div></div><div class="plate-label" style="margin-top:6px;font-size:10px">Brillo 60%</div></div>
+    </div>
+    <figcaption class="cap"><span class="req">R13</span>Background affects only the reader stage (chrome stays dark). Sepia is a NEW content colour (<code>--color-reader-sepia</code>), see open questions. Night filter = warm multiply layer above the page, below the chrome. Brightness is a CSS filter on the page layer only.</figcaption>
+  </figure>
+</div>
+
+<!-- ============ D. LOCAL FILES ============ -->
+<div class="sec"><span class="plate-label">D</span><h2>Abrir archivo local</h2></div>
+<div class="row">
+  <figure class="ab w-s" style="margin:0">
+    <div class="plate-label"><b>FIG. 16</b> — Zona para soltar archivos (vacío)</div>
+    <div class="stage" style="aspect-ratio:4/5;--bg:var(--color-surface)">
+      <div class="drop" style="position:absolute;inset:12px;height:auto">
+        <svg class="i xl" style="color:var(--brand-300)"><use href="#i-upload"/></svg>
+        <h4>Abre un capítulo desde tu equipo</h4>
+        <p>Arrastra imágenes, un archivo CBZ / ZIP o un PDF.</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"><span class="chip"><svg class="i s"><use href="#i-photo"/></svg>JPG PNG WEBP AVIF GIF</span><span class="chip"><svg class="i s"><use href="#i-file"/></svg>CBZ · ZIP</span><span class="chip"><svg class="i s"><use href="#i-file"/></svg>PDF</span></div>
+        <span class="btn pri">Elegir archivos</span>
+        <p class="hint">Nada se sube: los archivos se leen en tu navegador.</p>
+      </div>
+    </div>
+    <figcaption class="cap"><span class="req">R1 · R2 · R3</span>Empty reading dock (no chapter source). Page-level panel, so solid buttons with hard offset are allowed (not over media). Multiple images are ordered by natural name.</figcaption>
+  </figure>
+
+  <figure class="ab w-s" style="margin:0">
+    <div class="plate-label"><b>FIG. 17</b> — Arrastrando encima</div>
+    <div class="stage" style="aspect-ratio:4/5;--bg:var(--color-surface)">
+      <div class="drop over" style="position:absolute;inset:12px;height:auto">
+        <svg class="i xl" style="color:var(--brand-300)"><use href="#i-upload"/></svg>
+        <h4>Suelta para abrir</h4>
+        <p>capitulo-12.cbz · 24 MB</p>
+        <span class="chip ink">CBZ detectado</span>
+      </div>
+    </div>
+    <figcaption class="cap"><span class="req">R1 · R2</span>Drag-over: solid <code>brand-300</code> border, <code>brand-950</code> fill, file name and detected type before dropping. The whole dock (and the page, when the reader is open) is a drop target.</figcaption>
+  </figure>
+
+  <figure class="ab w-s" style="margin:0">
+    <div class="plate-label"><b>FIG. 18</b> — Descomprimiendo CBZ</div>
+    <div class="stage" style="aspect-ratio:4/5;--bg:var(--color-surface)">
+      <div style="position:absolute;inset:12px;display:grid;place-items:center">
+        <div class="card" style="width:100%">
+          <div class="frow2"><div class="fileico">CBZ</div><div style="min-width:0"><b class="mono" style="font-size:13px">capitulo-12.cbz</b><div class="hint" style="padding:0">Descomprimiendo… 14 / 24 páginas</div></div></div>
+          <div class="bar" style="--p:58%"><i></i></div>
+          <div class="frow2" style="justify-content:space-between"><span class="hint" style="padding:0">Puedes empezar a leer: página 1 lista.</span><span class="btn sec sm">Cancelar</span></div>
+        </div>
+      </div>
+    </div>
+    <figcaption class="cap"><span class="req">R2 · R10</span>Streaming unzip (fflate): the reader opens as soon as page 1 is ready; the rest unpacks in background and the page total updates live. Sorted by natural name.</figcaption>
+  </figure>
+
+  <figure class="ab w-s" style="margin:0">
+    <div class="plate-label"><b>FIG. 19</b> — Renderizando PDF + AVIF omitido</div>
+    <div class="stage" style="aspect-ratio:4/5;--bg:var(--color-surface)">
+      <div style="position:absolute;inset:12px;display:grid;place-items:center">
+        <div class="card" style="width:100%">
+          <div class="frow2"><div class="fileico">PDF</div><div style="min-width:0"><b class="mono" style="font-size:13px">volumen-03.pdf</b><div class="hint" style="padding:0">Renderizando página 3 / 18…</div></div></div>
+          <div class="bar" style="--p:16%"><i></i></div>
+          <div class="frow2" style="gap:8px"><span class="chip warn"><svg class="i s"><use href="#i-warn"/></svg>3 páginas AVIF no compatibles</span></div>
+          <div class="hint" style="padding:0">Este navegador no puede mostrar AVIF. Esas páginas se omiten; el resto se abre.</div>
+        </div>
+      </div>
+    </div>
+    <figcaption class="cap"><span class="req">R1 · R3</span>PDF pages render lazily (pdf.js) at DPR × zoom; progress is per rendered page. Partial-support warning for AVIF as a chip, never a blocker.</figcaption>
+  </figure>
+
+  <figure class="ab w-s" style="margin:0">
+    <div class="plate-label"><b>FIG. 20</b> — Archivo no compatible / dañado</div>
+    <div class="stage" style="aspect-ratio:4/5;--bg:var(--color-surface)">
+      <div style="position:absolute;inset:12px;display:grid;place-items:center;gap:10px;align-content:center">
+        <div class="card" style="width:100%;border-color:var(--color-danger)">
+          <div class="frow2"><div class="fileico" style="border-color:var(--color-danger);color:var(--color-danger)">RAR</div><div style="min-width:0"><b class="mono" style="font-size:13px">capitulo-12.rar</b><div style="color:var(--color-danger);font-size:13px;font-weight:600">Formato no compatible</div></div></div>
+          <div class="hint" style="padding:0">Formatos aceptados: JPG, PNG, WEBP, AVIF, GIF, CBZ, ZIP y PDF. Convierte el archivo a CBZ y vuelve a intentarlo.</div>
+          <div style="display:flex;gap:8px"><span class="btn pri sm">Elegir otro archivo</span><span class="btn gho sm">Cerrar</span></div>
+        </div>
+        <div class="card" style="width:100%">
+          <div class="frow2"><div class="fileico" style="border-color:var(--color-warning);color:var(--color-warning)">ZIP</div><div style="min-width:0"><b class="mono" style="font-size:13px">scan.zip</b><div style="color:var(--color-warning);font-size:13px;font-weight:600">No se encontraron imágenes</div></div></div>
+        </div>
+      </div>
+    </div>
+    <figcaption class="cap"><span class="req">R1 · R2 · R3</span>Error cards with the file name, a plain reason and a recovery action. Other messages: "El PDF está protegido con contraseña", "Archivo dañado: 5 de 24 páginas se leyeron". <code>danger</code> as text/border only (4.65:1 on raised).</figcaption>
+  </figure>
+</div>
+
+<!-- ============ E. END / LOADING ============ -->
+<div class="sec"><span class="plate-label">E</span><h2>Fin de capítulo, carga y precarga</h2></div>
+<div class="row">
+  <figure class="ab w-d" style="margin:0">
+    <div class="plate-label"><b>FIG. 21</b> — «Capítulo terminado» · con capítulo siguiente</div>
+    <div class="stage chrome-on" id="f21">
+      <div class="top" data-top data-title="Berserk" data-ch="Cap. 12 · El halcón de la niebla" data-lang="ES"></div>
+      <div class="pages"><div class="pg" data-n="24" data-l="ld"></div></div>
+      <div class="scrim-full" style="padding-top:64px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;max-width:420px">
+          <div class="kicker">Fin del capítulo 12</div>
+          <div class="mono" style="font-size:24px;font-weight:700;text-transform:uppercase;letter-spacing:-.01em">Capítulo terminado</div>
+          <div style="display:flex;gap:8px;align-items:center;color:var(--color-neutral-300);font-size:13px"><svg class="i s" style="color:var(--color-success)"><use href="#i-ok"/></svg>Progreso guardado · 24 / 24 páginas</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+            <span class="pill inv">Capítulo 13 <svg class="i s"><use href="#i-arrow-right"/></svg></span>
+            <span class="pill"><svg class="i s"><use href="#i-refresh"/></svg>Releer</span>
+            <span class="pill"><svg class="i s"><use href="#i-grid"/></svg>Capítulos</span>
+          </div>
+          <div class="hint" style="padding:0">No se avanza solo: tú decides cuándo empezar el siguiente.</div>
+        </div>
+      </div>
+    </div>
+    <figcaption class="cap"><span class="req">R11 · R12</span>Appears after the last page (scrim-full). No auto-advance and no countdown. Primary action is the inverted pill with the next chapter number; secondary: re-read, chapter list. The saved-progress line confirms R11 (page per chapter, local now). Chapter 13 preloads its first page while this is open.</figcaption>
+  </figure>
+
+  <figure class="ab w-d" style="margin:0">
+    <div class="plate-label"><b>FIG. 22</b> — Fin: último capítulo / archivo local</div>
+    <div class="grid2">
+      <div class="stage" style="aspect-ratio:4/3"><div class="scrim-full">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+          <div class="kicker">Fin del capítulo 98</div>
+          <div class="mono" style="font-size:18px;font-weight:700;text-transform:uppercase">Capítulo terminado</div>
+          <div style="color:var(--color-neutral-300);font-size:13px">Último capítulo disponible.</div>
+          <div style="display:flex;gap:8px"><span class="pill dis">Siguiente · no disponible</span><span class="pill">Releer</span></div>
+        </div></div></div>
+      <div class="stage" style="aspect-ratio:4/3"><div class="scrim-full">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+          <div class="kicker">Fin del archivo</div>
+          <div class="mono" style="font-size:18px;font-weight:700;text-transform:uppercase">Capítulo terminado</div>
+          <div style="color:var(--color-neutral-300);font-size:13px">capitulo-12.cbz · progreso guardado en este equipo</div>
+          <div style="display:flex;gap:8px"><span class="pill inv"><svg class="i s"><use href="#i-upload"/></svg>Abrir otro archivo</span><span class="pill">Releer</span></div>
+        </div></div></div>
+    </div>
+    <figcaption class="cap"><span class="req">R11</span>Edge cases: no next chapter (disabled action with reason) and local file (no chapter graph, so the action is "Abrir otro archivo"). Local progress is keyed by file name + size and stored in the browser.</figcaption>
+  </figure>
+
+  <figure class="ab w-d" style="margin:0">
+    <div class="plate-label"><b>FIG. 23</b> — Cargando página y ventana de precarga</div>
+    <div class="stage chrome-on" id="f23">
+      <div class="top" data-top data-title="Berserk" data-ch="Cap. 12 · El halcón de la niebla" data-lang="ES"></div>
+      <div class="pages"><div class="pg" style="display:grid;place-items:center" data-n="8"><div style="display:flex;flex-direction:column;align-items:center;gap:10px;background:none;border:0"><span class="spin"></span><span class="mono" style="font-size:10px;letter-spacing:.2em;color:var(--color-neutral-600);text-transform:uppercase">Cargando página 8…</span></div></div></div>
+      <div class="bottom" style="padding-top:20px">
+        <div class="tray rtl" style="padding-bottom:6px">
+          <div class="t lo"><div class="pg th" data-n="5" data-l="la" style="aspect-ratio:2/3"></div>5</div>
+          <div class="t lo"><div class="pg th" data-n="6" data-l="lc" style="aspect-ratio:2/3"></div>6</div>
+          <div class="t cur"><div class="pg th" data-n="7" data-l="lb" style="aspect-ratio:2/3"></div>7</div>
+          <div class="t"><div class="pg th lock" style="aspect-ratio:2/3;display:grid;place-items:center"><span class="spin" style="width:14px;height:14px;border-width:2px"></span></div>8</div>
+          <div class="t"><div class="pg th lock" style="aspect-ratio:2/3;display:grid;place-items:center"><span class="spin" style="width:14px;height:14px;border-width:2px"></span></div>9</div>
+          <div class="t"><div class="pg th" style="aspect-ratio:2/3;background:var(--color-surface-raised);border:1px dashed var(--color-neutral-600);display:grid;place-items:center"><svg class="i s" style="color:var(--color-danger)"><use href="#i-warn"/></svg></div>10</div>
+          <div class="t"><div class="pg th" style="aspect-ratio:2/3;background:transparent;border:1px dashed var(--color-neutral-700);box-shadow:none"></div>11</div>
+        </div>
+        <div class="legend"><span><i style="opacity:.45;background:var(--color-paper)"></i>Detrás (1)</span><span><i style="background:var(--color-paper);border-color:var(--brand-300)"></i>Actual</span><span><i style="background:var(--color-surface-raised)"></i>Cargando</span><span><i style="border-style:dashed;border-color:var(--color-danger)"></i>Error</span><span><i style="border-style:dashed"></i>Sin cargar</span></div>
+      </div>
+    </div>
+    <figcaption class="cap"><span class="req">R10 · R12</span>Preload window: 1 page behind, N ahead (default 4; tray shows the state per thumbnail). Page loading = paper-coloured skeleton with page footprint + spinner (static "Cargando…" label under reduced motion). Pages outside the window are released and show as empty slots. A failed page (10) shows a retry affordance (FIG. 24).</figcaption>
+  </figure>
+
+  <figure class="ab w-s" style="margin:0">
+    <div class="plate-label"><b>FIG. 24</b> — Error al cargar una página</div>
+    <div class="stage" style="aspect-ratio:3/4">
+      <div class="pages"><div class="pg" data-n="10" style="height:92%;display:grid;place-items:center;background:var(--color-surface-raised);box-shadow:0 0 0 1px var(--color-border-strong)">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:12px"><svg class="i l" style="color:var(--color-danger)"><use href="#i-warn"/></svg><div class="mono" style="font-size:12px;text-transform:uppercase;letter-spacing:.1em">No se pudo cargar la página 10</div><span class="pill"><svg class="i s"><use href="#i-refresh"/></svg>Reintentar</span></div></div></div>
+    </div>
+    <figcaption class="cap"><span class="req">R10</span>Per-page error with retry; the rest of the chapter keeps working. In continuous modes the placeholder keeps the page's reserved height.</figcaption>
+  </figure>
+</div>
+
+<!-- ============ F. MINI ============ -->
+<div class="sec"><span class="plate-label">F</span><h2>Mini-player (diseño de SHELL)</h2></div>
+<div class="row">
+  <figure class="ab" style="margin:0">
+    <div class="plate-label"><b>FIG. 25</b> — Manga en el mini-player</div>
+    <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">
+      <div class="page-bg" style="width:372px;padding:24px 16px;height:200px">
+        <div class="fake" style="width:70%"></div><div class="fake" style="width:40%"></div>
+        <div class="mini-card">
+          <div class="gv"><svg class="i s"><use href="#i-grip"/></svg></div>
+          <div class="pg" data-n="8" data-l="lb" style="width:52px;height:74px;aspect-ratio:auto;flex:none"></div>
+          <div class="info"><div class="tx"><b>Berserk · Cap. 12</b><span>Página 8 / 24 · ES</span></div>
+            <div class="bt"><span class="ib sm" title="Página anterior"><svg class="i s"><use href="#i-left"/></svg></span><span class="ib sm" title="Página siguiente"><svg class="i s"><use href="#i-right"/></svg></span><span class="ib sm" title="Continuar leyendo"><svg class="i s"><use href="#i-max"/></svg></span><span class="ib sm" title="Cerrar"><svg class="i s"><use href="#i-x"/></svg></span></div></div>
+          <div class="line"><i style="--p:33%"></i></div>
+        </div>
+      </div>
+      <div class="page-bg" style="width:340px;height:200px;padding:0;overflow:hidden">
+        <div class="fake" style="margin:16px;width:60%"></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;background:var(--color-surface-raised);border-top:2px solid var(--color-border-strong);display:flex;align-items:center;gap:10px;padding:8px 12px">
+          <div class="pg" data-n="7" data-l="lb" style="width:36px;box-shadow:none"></div>
+          <div style="flex:1;min-width:0"><div class="mono" style="font-size:13px;font-weight:700">Berserk</div><div style="font-size:12px;color:var(--color-neutral-300);white-space:nowrap">Cap. 12 · Pág. 8 / 24</div></div>
+          <span class="ib sm"><svg class="i s"><use href="#i-left"/></svg></span><span class="ib sm"><svg class="i s"><use href="#i-right"/></svg></span><span class="ib sm"><svg class="i s"><use href="#i-max"/></svg></span>
+          <div class="line" style="position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--color-neutral-700)"><i style="position:absolute;inset:0 auto 0 0;width:29%;background:var(--brand-700)"></i></div>
+        </div>
+      </div>
+    </div>
+    <figcaption class="cap"><span class="req">§2.6 mini · R11 · R12</span>Matches SHELL's mini card (<code>shell.html</code> FIG. 07): 320px wide, 20px vertical drag-grip strip, 52×74 current-page thumbnail as cover, "Berserk · Cap. 12" + "Página 8 / 24 · ES", buttons previous page, next page, expand ("Continuar leyendo" → reading route) and close (36px), 3px page-progress line on the bottom edge. Paging works without opening the route. Mobile bar below uses the same buttons.</figcaption>
+  </figure>
+</div>
+
+<!-- ============ G. MOBILE ============ -->
+<div class="sec"><span class="plate-label">G</span><h2>Móvil</h2></div>
+<div class="row">
+  <figure class="ab w-m" style="margin:0">
+    <div class="plate-label"><b>FIG. 26</b> — Paginado · leyendo</div>
+    <div class="stage m"><div class="pages"><div class="pg" data-n="7" data-l="lb" style="width:100%;height:auto"></div></div>
+      <div class="edge-rail" style="left:0;right:0;top:auto;bottom:0;height:3px;width:auto"><i style="left:auto;right:0;width:29%;height:3px"></i></div></div>
+    <figcaption class="cap"><span class="req">R4 · R12</span>Full-bleed page, fit width, chrome hidden. Tap zones 30/40/30; swipe is the same as the zones (direction-aware); double tap zooms to 2×.</figcaption>
+  </figure>
+
+  <figure class="ab w-m" style="margin:0">
+    <div class="plate-label"><b>FIG. 27</b> — Paginado · chrome visible</div>
+    <div class="stage m chrome-on">
+      <div class="top" data-top data-title="Berserk" data-ch="Cap. 12 · ES" data-lang="ES" data-mobile="1"></div>
+      <div class="pages"><div class="pg" data-n="7" data-l="lb"></div></div>
+      <div class="bottom" data-bottom data-dir="rtl" data-n="7" data-total="24" data-mobile="1"></div>
+    </div>
+    <figcaption class="cap"><span class="req">R9 · R12</span>Bar keeps prev/next, counter, direction pill, "Páginas" (opens thumbnail sheet), and one "⋯ Más" (language, mode, zoom, settings, queue). Same order as shared-patterns §2 mobile.</figcaption>
+  </figure>
+
+  <figure class="ab w-m" style="margin:0">
+    <div class="plate-label"><b>FIG. 28</b> — Vertical (webtoon) · leyendo</div>
+    <div class="stage m"><div class="wt-col" style="top:-90px"><div class="pg tall lt" data-n="3" data-l="lt"></div><div class="pg tall lt" data-n="4" data-l="lt"></div></div>
+      <div class="edge-rail"><i style="--p:34%"></i></div><div class="edge-pct">PÁG. 4 / 38</div></div>
+    <figcaption class="cap"><span class="req">R4 · R5</span>Edge rail + "PÁG. 4 / 38" while scrolling; no tap-to-turn, scroll is native. Tap = chrome.</figcaption>
+  </figure>
+
+  <figure class="ab w-m" style="margin:0">
+    <div class="plate-label"><b>FIG. 29</b> — Vertical · chrome visible</div>
+    <div class="stage m chrome-on">
+      <div class="top" data-top data-title="Solo Leveling" data-ch="Cap. 12 · ES" data-lang="ES" data-mobile="1"></div>
+      <div class="wt-col" style="top:-60px"><div class="pg tall lt" data-n="3" data-l="lt"></div><div class="pg tall lt" data-n="4" data-l="lt"></div></div>
+      <div class="bottom" data-bottom data-dir="v" data-n="4" data-total="38" data-mobile="1" data-min="1"></div>
+    </div>
+    <figcaption class="cap"><span class="req">R5 · R12</span>Vertical: the slider is a scrubber over the whole chapter (top = page 1); prev/next jump a page/section; "↕ VERT" indicates direction.</figcaption>
+  </figure>
+
+  <figure class="ab w-m" style="margin:0">
+    <div class="plate-label"><b>FIG. 30</b> — Ajustes (bottom sheet)</div>
+    <div class="stage m chrome-on">
+      <div class="pages"><div class="pg" data-n="7" data-l="lb" style="width:92%;height:auto;opacity:.5"></div></div>
+      <div class="scrim-full" style="background:rgb(18 18 18 / .55);backdrop-filter:none"></div>
+      <div class="bsheet" style="max-height:78%;overflow:hidden;z-index:9">
+        <div class="grab"></div>
+        <div class="phead" style="padding:0 0 10px"><h3>Ajustes del lector</h3></div>
+        <div class="grp" style="padding:10px 0"><span class="plate-label">Fondo</span><div class="seg"><div class="on"><span class="swatch" style="background:var(--color-reader-black);height:18px"></span>Negro</div><div><span class="swatch" style="background:var(--color-reader-white);height:18px"></span>Blanco</div><div><span class="swatch" style="background:var(--color-reader-sepia);height:18px"></span>Sepia</div></div></div>
+        <div class="grp" style="padding:10px 0"><div class="frow"><span>Recortar márgenes</span><span class="sw on"></span></div><div class="frow"><span>Brillo</span><span class="mono" style="font-size:11px">85%</span></div><div class="vs" style="--p:62%"><span class="f"></span><span class="d"></span></div><div class="frow"><span>Filtro nocturno</span><span class="sw on"></span></div></div>
+        <div class="frow"><span>Mejorar imagen</span><span class="sw"></span></div>
+        <div><span class="link">Preset en Preferencias <svg class="i s"><use href="#i-link"/></svg></span></div>
+      </div>
+    </div>
+    <figcaption class="cap"><span class="req">R13 · R8</span>Same fields as FIG. 14 in a bottom sheet (70–78vh, grab handle, 2px top border), per shared-patterns §5 mobile.</figcaption>
+  </figure>
+
+  <figure class="ab w-m" style="margin:0">
+    <div class="plate-label"><b>FIG. 31</b> — Miniaturas (hoja de páginas)</div>
+    <div class="stage m chrome-on">
+      <div class="pages"><div class="pg" data-n="7" data-l="lb" style="width:92%;height:auto;opacity:.4"></div></div>
+      <div class="scrim-full" style="background:rgb(18 18 18 / .55);backdrop-filter:none"></div>
+      <div class="bsheet" style="z-index:9;padding-bottom:12px"><div class="grab"></div>
+        <div class="phead" style="padding:0 0 10px"><h3>Páginas</h3><span class="plate-label">7 / 24</span></div>
+        <div id="thumbgrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:rtl"></div>
+      </div>
+    </div>
+    <figcaption class="cap"><span class="req">R12</span>Thumbnail tray becomes a grid sheet on mobile; current page highlighted; grid reads in direction order (RTL here).</figcaption>
+  </figure>
+</div>
+
+<!-- ============ H. INTERACTION NOTES ============ -->
+<div class="sec"><span class="plate-label">H</span><h2>Estados de foco y atajos</h2></div>
+<div class="row">
+  <figure class="ab w-d" style="margin:0">
+    <div class="plate-label"><b>FIG. 32</b> — Foco por teclado en la barra</div>
+    <div class="stage chrome-on" style="aspect-ratio:16/6">
+      <div class="bottom" data-bottom data-dir="rtl" data-n="7" data-total="24" data-fit="Alto" data-focus="1" style="padding-top:60px"></div>
+    </div>
+    <figcaption class="cap"><span class="req">R12</span>Focus ring 2px <code>brand-400</code>, offset -2px inside the control (shared §10). Page slider is a <code>role="slider"</code> with arrow keys (direction-aware), Home/End. Shortcuts: ←/→ page, Space next, Shift+Space previous, W/H/1 zoom, F fullscreen, M mode menu, Esc closes menus then exits fullscreen.</figcaption>
+  </figure>
+</div>
+
+</div>
+
+<script>
+/* Placeholder page generator: panel outlines only. */
+const COUNT={la:3,lb:4,lc:2,ld:1,lw:3,lt:4};
+const LAY=['la','lb','lc','ld'];
+document.querySelectorAll('.pg').forEach(p=>{
+  let l=p.dataset.l; if(!l)return;
+  p.classList.add(l);
+  for(let k=0;k<COUNT[l];k++)p.appendChild(document.createElement('i'));
+});
+const svg=(n,c='')=>`<svg class="i ${c}"><use href="#i-${n}"/></svg>`;
+function pgHtml(n,l,extra=''){return `<div class="pg th ${l}" data-n="${n}" style="aspect-ratio:2/3">${'<i></i>'.repeat(COUNT[l])}</div>`}
+document.querySelectorAll('[data-top]').forEach(el=>{
+  const d=el.dataset,h=d.hl||'',m=d.mobile;
+  el.innerHTML=`<span class="ib">${svg('arrow-left')}</span>
+  <div class="ttl"><b>${d.title}</b><span>${d.ch}</span></div>`+
+  (m?`<span class="lb-btn ${h=='lang'?'hov':''}" style="padding:0 8px">${svg('lang','s')}<b>${d.lang}</b></span><span class="ib">${svg('more')}</span>`:
+  `<span class="lb-btn ${h=='lang'?'hov':''}">${svg('lang','s')}Idioma <b>${d.lang}</b></span>
+  <span class="ib ${h=='mode'?'hov':''}" title="Lectura">${svg('book')}</span>
+  <span class="ib ${h=='set'?'hov':''}" ${h=='set'?'aria-pressed="true"':''} title="Ajustes">${svg('adjust')}</span>
+  <span class="ib" title="Cola">${svg('queue')}</span>
+  <span class="ib" title="Pantalla completa">${svg('max')}</span>`);
+});
+document.querySelectorAll('[data-bottom]').forEach(el=>{
+  const d=el.dataset,dir=d.dir,total=+d.total,rtl=dir=='rtl',m=d.mobile,min=d.min;
+  const cur=parseInt(d.n),p=Math.round(cur/total*100);
+  const prev=dir=='v'?svg('up'):svg(rtl?'right':'left'), next=dir=='v'?svg('down'):svg(rtl?'left':'right');
+  const dirLabel=rtl?`${svg('arrow-left','s')}RTL`:dir=='ltr'?`LTR${svg('arrow-right','s')}`:`${svg('vert','s')}Vert`;
+  let tray='';
+  if(d.tray){
+    const order=[3,4,5,6,7,8,9,10,11,12,13,14],ls=['la','lc','lb','ld','lb','la','lc','lb','ld','la','lb','lc'];
+    tray=`<div class="tray ${rtl?'rtl':''}">`+order.map((n,k)=>`<div class="t ${n==cur?'cur':''}">${pgHtml(n,ls[k])}${String(n).padStart(2,'0')}</div>`).join('')+`</div>`;
+  }
+  const pv=d.focus?`<div class="pv" style="left:${rtl?100-p:p}%">${pgHtml(cur+2,'lc').replace('aspect-ratio:2/3','aspect-ratio:2/3;width:100%')}${String(cur+2).padStart(2,'0')}</div>`:'';
+  const focus=d.focus?'outline:2px solid var(--color-focus);outline-offset:-2px;':'';
+  el.innerHTML=`${tray}
+  <div class="sl ${rtl?'rtl':''}" style="--p:${p}%;--b:${Math.min(100,p+18)}%"><span class="buf"></span><span class="fill"></span><span class="th-dot"></span>${pv}</div>
+  <div class="brow" style="margin-top:4px">
+    ${rtl?`<span class="ib" ${d.focus?'style="outline:2px solid var(--color-focus);outline-offset:-2px"':''}>${next}</span><span class="ib">${prev}</span>`:`<span class="ib" ${d.focus?'style="outline:2px solid var(--color-focus);outline-offset:-2px"':''}>${prev}</span><span class="ib">${next}</span>`}
+    <span class="cnt">${String(d.n).padStart(2,'0')} <em>/ ${total}</em></span>
+    <span class="dir">${dirLabel}</span><span class="sp"></span>
+    ${min?'':(m?`<span class="ib" ${tray?'':''}>${svg('grid')}</span><span class="ib">${svg('more')}</span>`:
+    `<span class="ib" ${d.tray?'aria-pressed="true"':''} title="Páginas">${svg('grid')}</span>
+    <span class="lb-btn hov" style="${d.focus?focus:''}">${svg('zoom','s')}Ajustar <b>${d.fit||'Alto'}</b></span>`)}
+  </div>`;
+});
+const tg=document.getElementById('thumbgrid');
+if(tg){const ls=['la','lc','lb','ld'];tg.innerHTML=Array.from({length:12},(_,k)=>{const n=k+1;return `<div style="direction:ltr;display:flex;flex-direction:column;align-items:center;gap:3px;font:400 10px var(--font-label);color:${n==7?'var(--brand-300)':'var(--color-neutral-400)'}"><div style="width:100%;${n==7?'outline:2px solid var(--brand-700);box-shadow:0 0 0 2px var(--brand-300)':''}">${pgHtml(n,ls[k%4])}</div>${n}</div>`}).join('')}
+</script>
+</body>
+</html>

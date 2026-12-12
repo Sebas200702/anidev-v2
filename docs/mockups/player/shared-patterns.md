@@ -1,0 +1,383 @@
+# Unified media player — shared visual patterns
+
+Owner: SHELL worker. Every other mockup (VIDEO, MUSIC, MANGA) follows this file. To
+change or add a pattern, message the SHELL worker (`dispatch:ctx_4d16376861d4`); the
+agreed decision is recorded here under "Engine sections" at the bottom.
+
+Sources: `DESIGN.md`, `src/styles/{tokens,utilities,motion}.css`, the current
+`videojs-episode-player` (controls, options-menu, chapter-time-slider) and the quick-search
+redesign. Nothing here introduces a new colour: only `@theme` tokens. Mockups copy the real
+token values into a `:root` block; use the token names below, never raw hex.
+
+Status: **v3** (SHELL, 2026-12-12). Items marked **(verify)** are assumptions to confirm in code review.
+
+Changelog
+- v3: confirmed VIDEO additions with three adjustments: `pill fade` is 40% (matches the
+  disabled rule §4, was 35%); the upscale badge is interactive so its hit area is 44px tall
+  (22px is visual only); floating cards over media get a named overlay `card-float` in §7.
+  Danger chip text uses `neutral-50` (no raw hex); `episode.html`/`trailer.html` patched.
+- v2: accepted MUSIC proposals with edits (segmented control has two contexts; switch is
+  36×20 square knob; context chip in queue header; synced lyric line in music mini).
+  Accepted MANGA proposals: new §7 row **scrim-solid** (reader chrome over white pages),
+  reader content tokens approved, manga mini aligned to SHELL card (see §14 MANGA).
+  VIDEO audit: control bar, slider, menu, icons conform; one over-media button to fix.
+  Figure map in §13 corrected (mini FIG. 05–09, queue FIG. 10–13, prefs FIG. 14–20).
+- v1: initial spec.
+
+---
+
+## 1. Tokens in use
+
+| Role | Token | Value |
+| --- | --- | --- |
+| App background / player letterbox | `surface` | `#121212` |
+| Raised panels (drawer, mini card, menus) | `surface-raised` | `#1c1c1c` |
+| Overlay chip / popover on raised | `surface-overlay` | `#242424` |
+| Text primary | `on-surface` / `neutral-50` | `#f6f6f6` |
+| Text secondary | `on-surface-muted` / `neutral-300` | `#b0b0b0` (8.64:1 on surface) |
+| Text tertiary / plate labels | `on-surface-subtle` / `neutral-400` | `#888888` |
+| Hairline | `border` / `neutral-800` | `#454545` |
+| Strong border (actions, menus) | `border-strong` / `neutral-700` | `#4f4f4f` |
+| Accent fill (progress, active toggle) | `brand-700` (`editorial-accent`) | scale |
+| Accent text/icons on dark | `brand-300` (`editorial-ink`) | 10.42:1 |
+| Focus ring | `focus` = `brand-400` | |
+| Success / warning / danger | `success` / `warning` / `danger` | |
+
+Rules inherited: dark only; accent TEXT is always `brand-300` (accent-ink rule), `brand-700`
+only for fills and hairlines; `brand-600` never carries text; contrast ≥ 4.5:1.
+
+Fonts: **Kode Mono** (`font-label`/`font-heading`) for labels, titles inside the player,
+times, kickers; **Nunito Sans** (`font-body`) for readable body (menu descriptions, hints,
+lyrics, subtitles UI copy).
+
+---
+
+## 2. Control bar anatomy (shared by every FullSurface)
+
+```
+┌─ gradient scrim (pt-10) ───────────────────────────────────────────┐
+│ [slider row · 16px hit area · 4px track (6px on hover/focus)]      │
+│ [button row · 44px]                                                 │
+│  LEFT zone            CENTER (flex-1)            RIGHT zone         │
+│  play · prev · next   time · chapter/title       menus · PiP · FS   │
+└────────────────────────────────────────────────────────────────────┘
+```
+
+- Total bar height **64px** (16 slider + 4 gap + 44 buttons), `px-4` desktop, `px-3` mobile,
+  `pb-2` (+ `safe-area-inset-bottom` on mobile).
+- Bar sits `absolute inset-x-0 bottom-0` over the media, on the **bottom scrim** (§6).
+- Visibility: hidden while playing and not hovered/focused; `opacity` transition 150ms;
+  always visible when paused, on keyboard focus-within, on touch (tap toggles, auto-hide 3s).
+- **Order, LEFT → RIGHT** (omit what the kind does not have, never reorder):
+  1. Play/Pause (primary, always first)
+  2. Previous · Next (queue-aware; Next also "next episode")
+  3. Mute + volume (volume slider expands on hover/focus, 80px, desktop only)
+  4. Time `mm:ss / mm:ss`, then chapter/section label (`brand-300`, 10px uppercase)
+  5. — flex spacer —
+  6. Kind-specific toggles (Idioma/Subtitles, Lyrics, Rotate…), then Quality/Speed menu
+  7. Queue toggle (opens QueuePanel) · Preferences (gear) — present in every kind
+  8. PiP (only where the engine supports it) · Fullscreen (always last)
+- Mobile (≤768px): same order, drop volume slider (hardware volume), collapse kind toggles
+  + Quality + Preferences into one **"⋯ Más"** popover; keep Play, Prev/Next, time, Queue,
+  Fullscreen visible.
+- Center-screen big play (paused first load): 64px circle button, `surface-raised/80`,
+  2px `border-strong` ring, 32px icon.
+
+## 3. Icons
+
+- `@tabler/icons-react` style (outline). **Size 20px** in the control bar, 24px for the
+  center big-play and mobile mini play, **16px** in menus/rows/chips, 14px inside plate
+  labels.
+- **Stroke 2** (Tabler default; matches existing controls), `stroke-linecap/linejoin: round`.
+- Colour inherits `currentColor`; default `neutral-50` on media, `neutral-300` in panels.
+- Never filled except the play triangle and the active-state dot.
+- Kind icons (queue rows, mini): Episode `IconMovie`, Music `IconMusic`, Trailer
+  `IconBrandYoutube`, Manga `IconBook`; audio-only `IconHeadphones`; video-music `IconVideo`.
+
+## 4. In-player buttons
+
+Do **not** use the `.button-*` hard-shadow classes on top of media: they are for the page.
+Inside the player there are four variants:
+
+| Variant | Use | Spec |
+| --- | --- | --- |
+| **icon** | all control-bar buttons | `size-11` (44px), radius `2px`, transparent, hover `bg-white/10`, `aria-pressed` toggles get `brand-300` icon + 2px `brand-700` underline bar (3px tall, inset 8px) |
+| **label** | menu triggers (Idioma, Calidad, Velocidad) | icon-button height, `px-3`, `font-label` 11px uppercase tracking `0.14em`; label `neutral-400` + current value `neutral-50` |
+| **pill-action** | over-media CTAs: "Omitir intro", "Siguiente episodio", "Reproducir aquí" | 36px tall, `px-4`, 2px `neutral-50` border, `surface/80` + backdrop-blur, `font-label` 11px uppercase `0.18em`, hover inverts (`bg neutral-50`, text `surface`) |
+| **solid** | primary action inside panels (e.g. "Reproducir ahora", "Restablecer") | the real `.button-primary` / `.button-secondary` / `.button-ghost` (hard offset allowed **in panels**, never over media) |
+
+Disabled: `opacity-40`, `cursor-not-allowed`, keep layout. Destructive in panels (Vaciar
+cola): `.button-destructive` only after confirm; row-level remove is an `icon` button with
+`danger` colour on hover/focus.
+
+## 5. Menus and popovers
+
+Mirrors `options-menu.tsx`:
+
+- Popup: `rounded-[2px]`, `border border-neutral-700`, `bg-neutral-950/95` +
+  `backdrop-blur-md`, `py-2`, `text-sm` Nunito Sans, `min-w-44`, `max-h-[60vh]` scroll.
+  Opens upward (`side=top`, `align=end`) from the control bar; downward from header/panel
+  triggers.
+- Item: `px-4 py-2`, height ≥ 36px, `neutral-300`; `data-highlighted` → `bg-white/10`;
+  `data-checked` → `neutral-50` + 16px check icon at right (Tabler `IconCheck`, `brand-300`).
+- Section label inside a menu: plate label (`font-label` 10px uppercase `0.2em`,
+  `neutral-400`), `px-4 pt-2 pb-1`, hairline `border-neutral-800` above.
+- Submenu/value rows: left label (Nunito), right current value (`font-label` 11px,
+  `neutral-300`) + `IconChevronRight` 16px.
+- Mobile: menus become a **bottom sheet** (`surface-raised`, top radius 2px, 2px top
+  border `border-strong`, grab handle 32×3px `neutral-600`, max height 70vh).
+- Keyboard: arrows move, Enter/Space selects, Esc closes and returns focus to trigger.
+
+## 6. Slider / timeline
+
+- Track **4px** tall (`h-1`), **6px** on hover/focus (`h-1.5`); 16px hit area; segment gap
+  `2px` (`gap-0.5`) between chapters.
+- Colours on media: track `white/30`, buffered `white/45`, played **`brand-700`** fill,
+  skippable chapter (OP/ED/recap) track `brand-300/45`.
+- Thumb: 14px circle `neutral-50`, shown on hover/focus/drag; no shadow (tonal) except 1px
+  `black/40` ring for visibility over light frames.
+- Hover preview: 160px thumbnail + time + chapter title (`brand-300`), 2px radius,
+  `border-neutral-500`, `neutral-950` fill (as the current `TimeSlider.Preview`).
+- Value sliders (volume, crossfade, speed, mini progress): same vocabulary — 4px track
+  `neutral-700` on panels (`white/30` on media), fill `brand-700`, 14px thumb. Stepped
+  sliders show 2px tick marks every step in `neutral-500`.
+- **Mini progress**: 3px flush line on the bottom edge of the mini (no thumb, not
+  interactive on mobile bar; interactive on desktop mini hover with 12px hit area).
+- Live/unknown duration: full-width track `white/30` with an animated 40px `brand-700`
+  shimmer (static dot when reduced motion).
+
+## 7. Scrims and overlays over media
+
+Only tokens `surface` (`#121212`) at opacity or black at fixed opacities (as `shadow-lift`).
+
+| Name | Spec | Use |
+| --- | --- | --- |
+| **scrim-bottom** | `linear-gradient(to top, black/85, transparent)`, 160px | control bar |
+| **scrim-top** | `linear-gradient(to bottom, black/70, transparent)`, 96px | title row, close/expand in mini, top actions |
+| **scrim-full** | `surface/70` flat + blur-sm | loading, error, "Reproducir aquí", paused overlays |
+| **veil** | `surface/90` flat | covers media when blocked/unplayable |
+| **card-float** | `surface/94` + backdrop-blur, 2px `border-strong`, no hard shadow | floating cards over media (resume, next episode, dropped frames); actions are pills |
+| **scrim-solid** | `black/90` flat until 80–85% of its height, then fade to transparent | **only** chrome over media that may be near-white (manga/reader pages, light posters). Page area is inset so bars do not cover content |
+
+Text over a scrim is `neutral-50` (≥ 7:1 on the 85% region). Over unknown artwork never
+place text outside a scrim.
+
+## 8. Typography inside the player
+
+| Role | Font | Size / weight | Case / tracking |
+| --- | --- | --- | --- |
+| Player title (now playing) | Kode Mono 700 | 16px desktop · 14px mobile · 13px mini | uppercase off in mini; truncate 1 line |
+| Subtitle / artist / episode no. | Nunito Sans 400 | 13px | normal, `neutral-300` |
+| Control labels / menu triggers | Kode Mono 400 | 11px | uppercase `0.14em` |
+| Time | Kode Mono 400 | 12px, tabular | `neutral-200` / total `neutral-400` |
+| Kickers / chapter label / plate | Kode Mono 400 | 10–11px | uppercase `0.2em`; `brand-300` or `neutral-400` |
+| Menu item, queue row title | Nunito Sans 600 | 14px | normal |
+| Hints, helper, reason text | Nunito Sans 400 | 12px | `neutral-400` (≥ 4.5:1 on `#1c1c1c`) |
+| Panel heading | Kode Mono 700 | 14px | uppercase `0.14em` |
+| Panel kicker | `.kicker` | 12px | `editorial-ink` |
+
+Never below 10px; subtitles/lyrics are content, sized by their engine.
+
+## 9. Spacing and shape
+
+- Base 4px grid: `1`=4, `2`=8, `3`=12, `4`=16. Control gap 2px (`gap-0.5`); chip gap 8px;
+  panel padding 16px (12px mobile); section gap 24px.
+- Radius: `2px` (`rounded-editorial`) everywhere in chrome. Artwork thumbnails in rows `2px`;
+  catalog posters keep `rounded-lg` only on the dock poster. Avatars/status dots full circle.
+- Borders: hairline `1px neutral-800` for separators; `2px border-strong` for actions,
+  focused rows, mini card, drawers.
+- Elevation: tonal. The **mini card** and **drawers** are lifted objects: `shadow-lift`
+  (soft) is allowed; hard offset only on solid buttons in panels.
+- Thumbnails: queue row 48×48 (audio/manga) or 72×40 (16:9 video).
+
+## 10. Focus ring
+
+- `outline: 2px solid var(--color-focus)` (`brand-400`), `outline-offset: 2px`;
+  on media use offset `-2px` (inside) so the ring is never clipped by `overflow-hidden`.
+- On bright artwork add `box-shadow: 0 0 0 4px black/60` behind the ring (double ring).
+- Always `:focus-visible`; custom drag handles also show the ring plus an `aria-live`
+  position announcement.
+- Roving tabindex in menus, lists, and the keyboard map; focus trap only in modals, **not**
+  in the QueuePanel/Preferences drawers (non-modal, Esc closes, focus returns to trigger).
+
+## 11. Motion
+
+| Interaction | Duration / easing |
+| --- | --- |
+| Control bar fade, hover | 150ms ease-out |
+| Menu / popover open | 120ms fade + 4px translate, ease-out |
+| Drawer in/out | 240ms `cubic-bezier(0.2,0.7,0.2,1)`, `translateX(100%)→0` (desktop) / bottom sheet `translateY` (mobile) |
+| Dock ⇄ mini FLIP | 280ms same easing, `transform` + size only |
+| Queue reorder settle | 160ms |
+| Mini snap after drag | 220ms + ≤ 120ms inertia |
+| Crossfade between items | user setting 0–12s (audio only) |
+| Skeleton / buffering | spinner 800ms linear loop |
+
+Reduced motion (`prefers-reduced-motion: reduce`, already global in `motion.css`): all
+transitions collapse to ~0ms; additionally FLIP becomes an instant cut, drawers appear
+without slide, spinner becomes a static "Cargando…" label, shimmer becomes a static dot,
+drag inertia disabled, equalizer bars frozen at 60%.
+
+## 12. Z-index layering
+
+```
+ 70  toasts / navigation-progress (z-60 exists) / quick-search results       (above all)
+ 50  #modal-root (modals, confirm dialogs)                                    (verify)
+ 40  QueuePanel / PlayerPrefs drawers (non-modal, over mini)
+ 30  MiniPlayer (floating card + mobile bottom bar) — above content, below modals/toasts
+ 20  header (sticky, existing z-20)
+ 10  docked visual layer (below header so the sticky header scrolls over video)
+  0  page content
+```
+
+- Mobile bottom bar sits above the page bottom nav (offset `bottom: nav-height +
+  safe-area`); the page nav keeps its own layer.
+- Fullscreen is requested on the shell container, so controls stay inside it.
+- Docked layer `z-10` < header `z-20`; when dock is under the header it is simply covered.
+
+## 13. Shared surfaces (SHELL draws; others reuse, never redraw)
+
+- **Control bar** (§2), **menus** (§5), **sliders** (§6) — reused in every kind.
+- **Layer modes** — `shell.html` FIG. 01. **Dock + "Reproducir aquí"** — FIG. 02–03.
+  **Float-on-scroll** — FIG. 04.
+- **MiniPlayer** (desktop card video/audio/manga/error, mobile bar, gestures) —
+  `shell.html` FIG. 05–09. Card 320px wide (min 240, max 560), bar 56px.
+- **QueuePanel** (drawer 400px, reorder, empty/unplayable, mobile sheet) —
+  `shell.html` FIG. 10–13. Other mockups show it as a closed trigger or reference it.
+- **PlayerPrefs** (Reproducción 14, Subtítulos 15, Imagen 16–17, Atajos 18, Lector 19,
+  mobile 20). The "Lector" and "Subtítulos" sections own fields requested by MANGA / VIDEO.
+- Shared UI atoms defined in `shell.html` CSS and reusable by copy: `.pb` icon button,
+  `.pill`, `.menu`, `.sl` / `.vs` sliders, `.seg` segmented control, `.sw` switch, `.kbd`
+  key chip, `.chip` status chip, `.banner` (warning/info), `.qrow` row.
+- Segmented control: 2px `border-strong`, selected = `editorial-accent` fill + `neutral-50`
+  text. Switch: 40×22, on = `editorial-accent` + `brand-400` border. Key chip: Kode Mono
+  11px, 2px bottom border.
+
+## 14. Engine sections (decisions agreed with other workers)
+
+_Empty — other workers: append your agreed additions here with date and requester._
+
+### MUSIC (confirmed by SHELL 2026-12-12, `music.html`)
+
+SHELL decisions on the proposals below: all accepted, with these edits.
+- Segmented control: **two contexts**. On media / control bar: MUSIC's underline style.
+  Inside panels (preferences): filled style (`editorial-accent` fill, `neutral-50` text).
+- Switch: MUSIC's 36×20 square-knob version is canonical; `shell.html` `.sw` updated to match
+  (supersedes the 40×22 round spec in §13).
+- Queue header context chip added in `shell.html` FIG. 10 (`chip br`, "Reproduciendo desde · …").
+- Mini lyric line: allowed for music only, replaces the secondary line (artist) while
+  `synced`; one line, truncated; never in manga/episode minis.
+- Queue panel figure numbers are FIG. 10–13 (not 11–15); mini is FIG. 05–09.
+
+- **Fullscreen in audio mode opens the Karaoke view** (lyrics-first full screen), not a
+  video-style fullscreen. In video mode it is a normal fullscreen.
+- **Segmented control Audio | Video** (`seg`): 36px tall, 2px-radius, 1px `border-strong`
+  outer border, active segment `brand-300` text + 3px `brand-700` underline (same as the
+  `aria-pressed` icon rule). Sits in the kind-specific zone of the control bar.
+- **Context line** above the title in dock / karaoke / mobile now-playing:
+  `Reproduciendo desde: <link>` (plate-label style, link in `brand-300`). QueuePanel header
+  should show the same context chip ("Reproduciendo desde · Mix 1 · 24 pistas").
+- **Preview chip**: dashed 1px `brand-300` border chip "Vista previa · 30 s"; preview play
+  button is a progress **ring** (not the solid circle); previews never use the MiniPlayer
+  or the queue.
+- **Switch (toggle)**: 36×20, 2px border, square knob; on = `brand-700` fill, knob `neutral-50`.
+- **Karaoke type**: active line 44px Nunito 800 with progress fill `brand-300` over
+  `neutral-400`; next lines `neutral-300` 28px; past lines `neutral-400` 22px.
+- **Crossfade zone** on the timeline: diagonal-hatch `brand-300` band over the last N s.
+- **A-B markers**: 3×12px `brand-300` ticks with a 10px mono A/B label above the track.
+- MiniPlayer asks: optional single line with the current synced lyric line; dot on the
+  bar when sleep timer / A-B active.
+
+### MANGA (reader) — additions, 2026-12-12 (confirmed by SHELL, v2)
+
+SHELL decisions on the proposals below:
+- Reader bar = shared control bar with page semantics: **accepted** (RTL fill, direction-aware
+  prev/next, counter instead of time, direction pill 28px).
+- Thumbnail tray: **accepted**.
+- Solid chrome over page art: **accepted as exception**, now formalised as `scrim-solid` in
+  §7 (limited to reader/white-art contexts; every other kind keeps soft gradients).
+- Reader content colours: **accepted**. Add to `@theme` at implementation as
+  `--color-reader-black: #000000`, `--color-reader-sepia: #f1e7d0`,
+  `--color-reader-night: rgb(255 150 40 / .22)`; `--color-reader-white` aliases
+  `neutral-50`; `--color-paper` (`#e9e6df`) stays for the trending dossier. They are
+  content colours, not chrome: raw hex is allowed only inside `tokens.css`, never in
+  components. Chrome stays dark in every reader background.
+- Settings sheet reuse of right drawer (318px; the QueuePanel drawer is 400px, so reader
+  settings is a narrower variant of the same shell) and mobile bottom sheet: **accepted**.
+  "Mejorar imagen" = toggle + link to Preferencias → Imagen: **accepted**.
+- **Mini-player manga: SHELL card wins** (`shell.html` FIG. 07 middle). Required changes in
+  `manga.html` FIG. 25: width 320 (not 300); add the 20px vertical drag-handle strip on the
+  left (`grip-v`, `border-right: 1px solid border`); cover 52×74 = current page thumbnail;
+  secondary line "Página 7 / 24 · ES"; buttons = prev page, next page, expand
+  ("Continuar leyendo"), close (all `pb sm` 36px); 3px page-progress line flush on the
+  bottom edge. The "close + expand only" version is rejected: prev/next page in mini is
+  kept because paging without opening the route is the main manga use of the mini.
+- Over-media end card with `pill-action`: **accepted** (confirmed rule in §4).
+
+Original MANGA notes follow.
+
+- **Reader bar = shared control bar (§2) with page semantics**: slider = page position (4px track, `brand-700` fill) and fills from the **right in RTL**; left zone = direction-aware prev/next (in RTL the left arrow is "next"), counter `07 / 24` in place of time, direction pill (`← RTL` / `LTR →` / `↕ VERT`, 28px, 1px `neutral-500` border, Kode Mono 10px), then "Páginas" toggle (thumbnail tray) and "Ajustar" label menu. No volume, no play.
+- **Thumbnail tray**: 46px-wide thumbs (2:3), 8px gap, number below (Kode Mono 10px), current = 2px `brand-700` outline + 2px `brand-300` ring; sits above the slider inside the bottom scrim; on mobile it becomes a bottom sheet grid.
+- **Solid chrome over page art**: while chrome is visible on the reader, top and bottom bars use a near-solid black scrim (`black/90` until 80–85%, then fade) instead of the 96/160px soft gradient, and the page area is inset below/above them. Reason: paper-white pages make `neutral-400` labels unreadable under a soft gradient. Other kinds keep §7.
+- **Hidden chrome**: 3px progress hairline on the bottom edge (right-anchored in RTL); webtoon uses a 3px right-edge rail + "PÁG. 4 / 38" chip.
+- **Reader content colours (NEW, not chrome)**: `--reader-black #000000`, `--reader-white` = `neutral-50`, `--reader-sepia #f1e7d0`, `--reader-night rgb(255 150 40 / .22)` (multiply layer). Need `@theme` tokens (`--color-reader-*`) if approved; chrome stays dark in every reader background.
+- **Settings sheet**: reuses the right drawer (non-modal, 318px) and the mobile bottom sheet (§5). "Mejorar imagen" is only a toggle + link to Preferencias → Imagen (SHELL owns the presets).
+- **Mini-player manga variant**: cover = current page thumbnail, kicker "Manga · Cap. 12", title, "Página 7 / 24", 3px page-progress line, close + expand only (no play/next). SHELL's card wins if layouts differ.
+- **Over-media end card**: uses `pill-action` buttons (primary = inverted pill), never `.button-*`.
+
+### VIDEO (episode + trailer) — SHELL audit, 2026-12-12
+
+`episode.html` and `trailer.html` reuse the shared bar (44px buttons, 16px slider hit area,
+4px track, `brand-700` fill, `brand-300/45` skippable chapters, 14px thumb), the §5 menu
+(`neutral-950/95`, blur, 1px `neutral-700`, 2px radius) and 2px-stroke icons: conform.
+Findings to fix:
+- `trailer.html` FIG. 05 "Fin del tráiler": the over-media actions use `.btn t sm`
+  (tertiary button, light fill). Over media the rule (§4) is `pill-action`; use the pill with
+  invert-on-hover. `.btn` variants are only for panels (the URL-input panel buttons are fine).
+- `episode.html`: confirm the five `.btn p sm` instances are inside panels/dialogs, not over
+  the video (e.g. next-episode countdown card must be `pill-action`).
+- Neither file redraws the mini-player or QueuePanel: correct, they reference `shell.html`.
+
+### VIDEO (episode + trailer) — added by VIDEO worker 2026-12-12 (`episode.html`, `trailer.html`)
+
+Additions over v1; nothing here overrides a v1 rule. SHELL audit applied: every button that
+sits over media is a pill-action; `.button-*` only inside panels/drawers.
+
+- **pill-action variants over media**: default `pill` (secondary), `pill f` = filled
+  (`neutral-50` bg, `surface` text; primary action, e.g. "Reproducir ahora", "Continuar desde
+  12:34"), `pill q` = quiet (`neutral-500` border, `neutral-300` text; cancel/dismiss),
+  `pill fade` = 35% opacity (skip button after its 5 s timeout, disabled CTA).
+- **Skip segment pill**: pill-action anchored `right-4 bottom-[88px]` above the bar; auto-fades
+  after 5 s, re-shown on pointer move / tap while inside the segment (E6).
+- **Read-only chip in the bar** (`chip dash`): 22px, dashed 1px `border-strong`, info icon,
+  no hover, no chevron. Used for trailer quality (T4); same chip family as plate chips.
+- **Upscale badge** (`chip acc`): 22px chip with sparkles icon + preset name, left of the label
+  menus; opens a popover (Mejora de imagen toggle, preset radios, frame-time overlay toggle,
+  link to Preferences › Imagen).
+- **Segmented control inside menus on media** follows MUSIC's underline style (active
+  `brand-300` text + 3px `brand-700` underline). Inside panels: filled `brand-700`.
+- **Idioma menu** keeps the existing look and adds: a `Modo` segmented row (SUB / HARDSUB /
+  DUB), then `Audio` and `Subtítulos` radio groups, then the existing `Avanzado · Servidor`
+  group. Disabled combination = 40% opacity + 12px Nunito reason under the label.
+- **Menu row with server tag**: right-aligned mono 10px label, `brand-300` for virtual
+  qualities from another server (quality menu, case D).
+- **Trailer bar** = episode bar minus Idioma/Calidad menus/Cast/PiP/chapters/thumbnail
+  previews; adds Subtítulos icon, read-only quality chip, and `Abrir en YouTube` (external-link
+  icon) in the PiP slot. Order relative to the episode bar never changes.
+- **Resume card / next-episode card / dropped-frames toast**: floating cards over media use
+  `surface/94` + blur, 2px `border-strong`, no hard shadow, pills for actions.
+
+**SHELL decision on the VIDEO additions (v3)**
+- pill `f` / `q` variants: accepted. `pill fade`: accepted at **40%** opacity (not 35%), only
+  for the skip pill during its 5 s fade and for disabled CTAs; never for a pill that
+  must stay readable.
+- Skip pill position (`right-4 bottom-[88px]`), 5 s auto-fade, reshow on move/tap: accepted.
+- `chip dash` read-only chip: accepted (22px is fine because it is non-interactive).
+- Upscale badge `chip acc`: accepted; it is a button, so give it a 44px-tall hit area
+  (visual stays 22px) and `aria-haspopup`.
+- Segmented control in on-media menus = underline style: accepted (matches MUSIC).
+- Idioma menu `Modo` row + Audio/Subtítulos groups + disabled reason: accepted.
+- Server tag in menu rows (mono 10px, `brand-300` for virtual qualities): accepted.
+- Trailer bar composition and `Abrir en YouTube` in the PiP slot: accepted; Fullscreen
+  remains last where present.
+- Floating cards: accepted, formalised as `card-float` in §7.

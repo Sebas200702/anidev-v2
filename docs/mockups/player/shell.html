@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reproductor — Shell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kode+Mono:wght@400;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Real tokens copied from src/styles/tokens.css (default brand scale). */
+:root{
+  color-scheme:dark;
+  --brand-50:#f2f6ff;--brand-100:#e2ecff;--brand-200:#c6daff;--brand-300:#a1c2ff;--brand-400:#7ba9ff;--brand-500:#4a89ff;--brand-600:#1d6cff;--brand-700:#1858cf;--brand-800:#103c8d;--brand-900:#0b2960;--brand-950:#05132d;
+  --color-neutral-950:#121212;--color-neutral-900:#3d3d3d;--color-neutral-800:#454545;--color-neutral-700:#4f4f4f;--color-neutral-600:#5d5d5d;--color-neutral-500:#6d6d6d;--color-neutral-400:#888888;--color-neutral-300:#b0b0b0;--color-neutral-200:#d1d1d1;--color-neutral-100:#e7e7e7;--color-neutral-50:#f6f6f6;
+  --color-complementary:#1c1c1c;
+  --color-surface:#121212;--color-surface-raised:#1c1c1c;--color-surface-overlay:#242424;
+  --color-on-surface:#f6f6f6;--color-on-surface-muted:#b0b0b0;--color-on-surface-subtle:#888888;
+  --color-border:#454545;--color-border-strong:#4f4f4f;--color-focus:#7ba9ff;
+  --color-success:#7fb069;--color-warning:#f4d35e;--color-danger:#cd4631;--color-on-danger:#fff;--color-danger-deep:#7f1d1d;
+  --color-editorial-accent:#1858cf;--color-editorial-ink:#a1c2ff;
+  --font-body:"Nunito Sans",sans-serif;--font-label:"Kode Mono",ui-monospace,monospace;
+  --shadow-hard-sm:2px 2px 0 0 var(--brand-700);--shadow-hard:4px 4px 0 0 var(--brand-700);
+  --shadow-lift:0 10px 24px rgb(0 0 0 / .5);--shadow-lift-lg:0 10px 30px rgb(0 0 0 / .6);
+  --radius-editorial:2px;
+  /* motion (shared-patterns §11) */
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--color-surface);color:var(--color-on-surface);font-family:var(--font-body);font-size:14px;line-height:1.4;padding:32px 24px 80px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mono{font-family:var(--font-label)}
+.plate-label{font-family:var(--font-label);color:var(--color-on-surface-subtle);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.kicker{font-family:var(--font-label);color:var(--color-editorial-ink);display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.kicker:before{content:"";height:1px;width:24px;background:currentColor}
+h1{font-family:var(--font-label);font-weight:700;font-size:34px;letter-spacing:-.01em;text-transform:uppercase;margin:6px 0 8px}
+h1 em{font-style:normal;color:var(--color-editorial-ink)}
+.lede{max-width:760px;color:var(--color-on-surface-muted)}
+.canvas{display:flex;flex-wrap:wrap;gap:48px 40px;margin-top:40px;align-items:flex-start}
+.fig{display:flex;flex-direction:column;gap:10px}
+.fig>.cap{max-width:var(--w,900px);font-size:12px;color:var(--color-on-surface-subtle)}
+.fig>.cap b{color:var(--color-editorial-ink);font-family:var(--font-label);font-weight:400;letter-spacing:.12em}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.note{font-size:12px;color:var(--color-on-surface-muted);max-width:260px}
+.note .plate-label{display:block;margin-bottom:2px;color:var(--color-editorial-ink)}
+
+/* icons */
+.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.i16{width:16px;height:16px}.i24{width:24px;height:24px}.i14{width:14px;height:14px}
+.fill{fill:currentColor}
+
+/* in-player buttons (shared-patterns §4) */
+.pb{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:2px;color:var(--color-neutral-50);position:relative}
+.pb:hover,.pb.hov{background:rgb(255 255 255 / .1)}
+.pb.sm{width:36px;height:36px}
+.pb.on{color:var(--brand-300)}
+.pb.on:after{content:"";position:absolute;left:8px;right:8px;bottom:3px;height:3px;background:var(--brand-700)}
+.pb.dis{opacity:.4;cursor:not-allowed}
+.pb.focus,.focus{outline:2px solid var(--color-focus);outline-offset:-2px;box-shadow:inset 0 0 0 4px rgb(0 0 0 / .6)}
+.pb.danger:hover,.pb.danger.hov{color:var(--color-danger)}
+.pb.lbl{width:auto;padding:0 12px;gap:8px;font-family:var(--font-label);font-size:11px;text-transform:uppercase;letter-spacing:.14em}
+.pb.lbl span{color:var(--color-neutral-400)}
+.pill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border:2px solid var(--color-neutral-50);background:rgb(18 18 18 / .8);backdrop-filter:blur(6px);border-radius:2px;font-family:var(--font-label);font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:var(--color-neutral-50)}
+.pill:hover{background:var(--color-neutral-50);color:var(--color-surface)}
+.btn{font-family:var(--font-label);display:inline-flex;gap:8px;align-items:center;justify-content:center;border:2px solid var(--color-border-strong);border-radius:2px;padding:8px 14px;font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+.btn.p{background:var(--color-editorial-accent);color:var(--color-neutral-50);box-shadow:var(--shadow-hard-sm)}
+.btn.s{border-color:var(--color-on-surface-muted)}
+.btn.g{border-style:dashed;color:var(--color-on-surface-muted)}
+.btn.d{background:var(--color-danger);color:var(--color-on-danger);box-shadow:2px 2px 0 0 var(--color-danger-deep)}
+.btn.sm{padding:5px 10px;font-size:10px}
+.btn[disabled],.btn.dis{opacity:.5;cursor:not-allowed;box-shadow:none}
+
+/* art placeholders (token gradients only) */
+.art{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--brand-800),var(--color-neutral-900))}
+.art.a2{background:linear-gradient(135deg,var(--brand-600),var(--brand-950))}
+.art.a3{background:linear-gradient(160deg,var(--color-neutral-700),var(--color-neutral-950))}
+.art.a4{background:linear-gradient(135deg,var(--brand-400),var(--brand-900))}
+.art.a5{background:linear-gradient(135deg,var(--color-paper,#e9e6df),var(--color-neutral-300))}
+.art:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgb(255 255 255 / .04) 0 6px,transparent 6px 12px)}
+.art .tag{position:absolute;left:8px;bottom:6px;z-index:1;font-family:var(--font-label);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--color-neutral-50);opacity:.8}
+.scrim-t{position:absolute;inset:0 0 auto 0;height:56px;background:linear-gradient(to bottom,rgb(0 0 0 / .7),transparent);z-index:2;pointer-events:none}
+.scrim-b{position:absolute;inset:auto 0 0 0;height:90px;background:linear-gradient(to top,rgb(0 0 0 / .85),transparent);z-index:2;pointer-events:none}
+.scrim-full{position:absolute;inset:0;background:rgb(18 18 18 / .7);backdrop-filter:blur(3px);z-index:3}
+
+/* slider (shared-patterns §6) */
+.sl{position:relative;height:16px;display:flex;align-items:center}
+.sl .tr{position:relative;flex:1;height:4px;background:rgb(255 255 255 / .3);display:flex;gap:2px}
+.sl .tr i{display:block;height:100%;position:relative;background:rgb(255 255 255 / .3)}
+.sl .tr i.skip{background:rgb(161 194 255 / .45)}
+.sl .tr i b{position:absolute;inset:0 auto 0 0;background:var(--brand-700)}
+.sl .tr i u{position:absolute;inset:0 auto 0 0;background:rgb(255 255 255 / .45)}
+.sl .th{position:absolute;top:1px;width:14px;height:14px;border-radius:50%;background:var(--color-neutral-50);box-shadow:0 0 0 1px rgb(0 0 0 / .4);transform:translateX(-50%)}
+.vs{position:relative;height:16px;display:flex;align-items:center;flex:1}
+.vs .tr{flex:1;height:4px;background:var(--color-neutral-700);position:relative}
+.vs .tr b{position:absolute;inset:0 auto 0 0;background:var(--brand-700)}
+.vs .th{position:absolute;top:1px;width:14px;height:14px;border-radius:50%;background:var(--color-neutral-50);transform:translateX(-50%)}
+.vs .tk{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--color-neutral-500)}
+
+/* control bar (shared-patterns §2) */
+.cbar{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 8px;background:linear-gradient(to top,rgb(0 0 0 / .85),transparent);z-index:5}
+.cbar .btns{display:flex;align-items:center;gap:2px;margin-top:4px}
+.cbar .time{font-family:var(--font-label);font-size:12px;color:var(--color-neutral-200);margin-left:8px}
+.cbar .time s{text-decoration:none;color:var(--color-neutral-400)}
+.sp{flex:1}
+
+/* menus (shared-patterns §5) */
+.menu{background:rgb(18 18 18 / .95);backdrop-filter:blur(12px);border:1px solid var(--color-neutral-700);border-radius:2px;padding:8px 0;min-width:190px;font-size:14px}
+.menu .it{display:flex;align-items:center;gap:8px;padding:8px 16px;color:var(--color-neutral-300)}
+.menu .it.hl{background:rgb(255 255 255 / .1)}
+.menu .it.ck{color:var(--color-neutral-50)}
+.menu .it .v{margin-left:auto;font-family:var(--font-label);font-size:11px;color:var(--color-neutral-300)}
+.menu .it.ck .i{margin-left:auto;color:var(--brand-300)}
+.menu .sec{padding:8px 16px 4px;margin-top:4px;border-top:1px solid var(--color-border);font-family:var(--font-label);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--color-neutral-400)}
+.menu .it.dng{color:var(--color-neutral-300)}.menu .it.dng:hover{color:var(--color-danger)}
+
+/* window / page mock */
+.win{position:relative;overflow:hidden;background:var(--color-surface);border:1px solid var(--color-border);border-radius:2px;width:900px;height:560px}
+.hdr{position:absolute;inset:0 0 auto 0;height:48px;z-index:20;background:rgb(18 18 18 / .7);backdrop-filter:blur(12px);border-bottom:1px solid var(--color-border);display:flex;align-items:center;gap:16px;padding:0 16px 0 96px}
+.hdr .logo{position:absolute;left:0;width:80px;text-align:center;font-family:var(--font-label);font-weight:700;color:var(--brand-300)}
+.hdr .srch{flex:1;max-width:300px;height:28px;border:1px solid var(--color-border-strong);border-radius:2px;display:flex;align-items:center;padding:0 10px;color:var(--color-neutral-400);font-size:12px}
+.rail{position:absolute;inset:0 auto 0 0;width:80px;border-right:1px solid var(--color-border);display:flex;flex-direction:column;align-items:center;gap:20px;padding-top:70px;color:var(--color-neutral-500);z-index:15}
+.page{position:absolute;inset:48px 0 0 80px;padding:24px;display:grid;grid-template-columns:1fr 240px;gap:20px;overflow:hidden}
+.sk{background:var(--color-surface-raised);border-radius:2px;height:12px}
+.sk.l{height:20px;width:60%}.sk.s{width:40%}
+.card-sk{background:var(--color-surface-raised);border:1px solid var(--color-border);border-radius:2px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.ep{display:flex;gap:8px;align-items:center}
+.ep .art{width:64px;height:36px;border-radius:2px;flex:none}
+
+/* dock (diagram C) */
+.dock{position:relative;aspect-ratio:16/9;background:var(--color-neutral-950);border-radius:8px;overflow:hidden;z-index:10}
+.dock .play-here{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.dock .play-here p{font-size:12px;color:var(--color-neutral-200);max-width:300px}
+.dock .play-here p b{color:var(--color-neutral-50)}
+.dock .badge{position:absolute;left:12px;top:12px;z-index:5;font-family:var(--font-label);font-size:10px;letter-spacing:.2em;text-transform:uppercase;border:1px solid var(--color-neutral-500);background:rgb(18 18 18 / .8);padding:4px 8px;border-radius:2px;color:var(--color-neutral-200)}
+.pt{font-family:var(--font-label);font-weight:700;font-size:20px;text-transform:uppercase;letter-spacing:-.01em}
+
+/* mini player (shared-patterns §13) */
+.mini{position:absolute;width:320px;background:var(--color-surface-raised);border:2px solid var(--color-border-strong);border-radius:2px;box-shadow:var(--shadow-lift);z-index:30;overflow:hidden}
+.mini.static{position:relative}
+.mini .media{position:relative;aspect-ratio:16/9}
+.mini .grip{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:4;width:44px;height:20px;display:flex;align-items:center;justify-content:center;color:var(--color-neutral-50);cursor:grab;opacity:.9}
+.mini .tact{position:absolute;top:2px;right:2px;z-index:4;display:flex}
+.mini .tact.l{left:2px;right:auto}
+.mini .info{display:flex;align-items:center;gap:2px;padding:4px 4px 4px 10px;min-height:52px}
+.mini .tx{flex:1;min-width:0}
+.mini .t{font-family:var(--font-label);font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .s{font-size:12px;color:var(--color-neutral-300);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .prog{height:3px;background:var(--color-neutral-700);position:relative}
+.mini .prog b{position:absolute;inset:0 auto 0 0;background:var(--brand-700)}
+.mini .rs{position:absolute;right:0;bottom:3px;width:18px;height:18px;z-index:6;cursor:nwse-resize;color:var(--color-neutral-300)}
+.mini.focused{outline:2px solid var(--color-focus);outline-offset:2px}
+.mini.audio{display:flex;align-items:center;width:320px;padding:0}
+.mini.audio .art{width:64px;height:64px;flex:none}
+.mini.audio .gripv{width:20px;display:flex;align-items:center;justify-content:center;color:var(--color-neutral-400);align-self:stretch;cursor:grab;border-right:1px solid var(--color-border)}
+.mini.audio .info{flex:1;padding:4px 4px 4px 10px}
+.mini.audio .prog{position:absolute;left:0;right:0;bottom:0}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
+.eq i{display:block;width:3px;background:var(--brand-300);height:60%}
+.eq i:nth-child(2){height:100%}.eq i:nth-child(3){height:40%}
+.kbd{font-family:var(--font-label);font-size:11px;border:1px solid var(--color-neutral-600);border-bottom-width:2px;border-radius:2px;padding:1px 6px;color:var(--color-neutral-100);background:var(--color-surface-overlay);display:inline-block;min-width:22px;text-align:center}
+.kbd.rec{border-color:var(--brand-400);color:var(--brand-300);background:var(--brand-950)}
+.kbd.err{border-color:var(--color-danger);color:var(--color-neutral-50)}
+.anno{position:absolute;z-index:60;font-family:var(--font-label);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--color-warning);background:rgb(18 18 18 / .9);border:1px solid var(--color-warning);padding:2px 6px;border-radius:2px;white-space:nowrap}
+
+/* ghost snap */
+.ghost{position:absolute;border:2px dashed var(--brand-400);background:rgb(74 137 255 / .08);border-radius:2px;width:160px;height:90px;z-index:25}
+.ghost.dim{border-color:var(--color-neutral-600);background:none}
+.ghost span{position:absolute;left:6px;top:4px;font-family:var(--font-label);font-size:10px;letter-spacing:.16em;color:var(--brand-300);text-transform:uppercase}
+.ghost.dim span{color:var(--color-neutral-500)}
+
+/* phone */
+.phone{position:relative;width:360px;height:640px;overflow:hidden;border:1px solid var(--color-border);border-radius:2px;background:var(--color-surface)}
+.phone .ph-h{position:absolute;inset:0 0 auto 0;height:48px;z-index:20;border-bottom:1px solid var(--color-border);background:rgb(18 18 18 / .7);backdrop-filter:blur(12px);display:flex;align-items:center;padding:0 12px;gap:8px;font-family:var(--font-label);font-weight:700;color:var(--brand-300)}
+.phone .ph-body{position:absolute;inset:48px 0 56px 0;padding:0 0 12px;overflow:hidden}
+.phone .ph-nav{position:absolute;inset:auto 0 0 0;height:56px;z-index:12;border-top:1px solid var(--color-border);background:var(--color-surface);display:flex;justify-content:space-around;align-items:center;color:var(--color-neutral-500)}
+.bar{position:absolute;left:0;right:0;bottom:56px;height:56px;z-index:30;background:var(--color-surface-raised);border-top:2px solid var(--color-border-strong);display:flex;align-items:center;gap:0;padding:0 2px 0 8px}
+.bar .art{width:40px;height:40px;border-radius:2px;flex:none;margin-right:10px}
+.bar .art.v{width:64px;height:36px}
+.bar .tx{flex:1;min-width:0}
+.bar .t{font-family:var(--font-label);font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .s{font-size:12px;color:var(--color-neutral-300);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .prog{position:absolute;left:0;right:0;top:-2px;height:3px;background:var(--color-neutral-700)}
+.bar .prog b{position:absolute;inset:0 auto 0 0;background:var(--brand-700)}
+.bar .gr{position:absolute;top:2px;left:50%;transform:translateX(-50%);width:32px;height:3px;background:var(--color-neutral-600);border-radius:2px}
+
+/* drawer / panels */
+.drawer{position:absolute;top:48px;right:0;bottom:0;width:400px;z-index:40;background:var(--color-surface-raised);border-left:2px solid var(--color-border-strong);box-shadow:var(--shadow-lift-lg);display:flex;flex-direction:column}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:12px 8px 8px 16px;border-bottom:1px solid var(--color-border)}
+.dh h2{font-family:var(--font-label);font-weight:700;font-size:14px;letter-spacing:.14em;text-transform:uppercase}
+.ctl{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--color-border);flex-wrap:wrap}
+.ctl .vs{min-width:90px}
+.ctl .cv{font-family:var(--font-label);font-size:11px;color:var(--color-neutral-300);width:34px;text-align:right}
+.q-scroll{flex:1;overflow:hidden;padding-bottom:8px}
+.qs{padding:12px 16px 4px;display:flex;align-items:center;justify-content:space-between}
+.qrow{position:relative;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 4px;border-bottom:1px solid var(--color-border)}
+.qrow .gp{width:20px;color:var(--color-neutral-500);display:flex;justify-content:center;cursor:grab}
+.qrow .th{position:relative;width:48px;height:48px;flex:none;border-radius:2px;overflow:hidden}
+.qrow .th.v{width:72px;height:40px}
+.qrow .th .kind{position:absolute;right:0;bottom:0;z-index:2;width:18px;height:18px;background:rgb(18 18 18 / .85);display:flex;align-items:center;justify-content:center;color:var(--brand-300)}
+.qrow .tx{flex:1;min-width:0}
+.qrow .t{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qrow .s{font-size:12px;color:var(--color-neutral-400);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qrow .d{font-family:var(--font-label);font-size:11px;color:var(--color-neutral-400)}
+.qrow .acts{display:none;gap:0}
+.qrow.hov .acts{display:flex}.qrow.hov .d{display:none}
+.qrow.now{background:var(--brand-950);border-left:3px solid var(--brand-700);padding-left:1px}
+.qrow.hist{opacity:.7}
+.qrow.bad .t{color:var(--color-neutral-400);text-decoration:line-through}
+.qrow.bad .th{filter:grayscale(1);opacity:.5}
+.qrow.drag{background:var(--color-surface-overlay);border:2px solid var(--brand-400);box-shadow:var(--shadow-lift);z-index:5;transform:rotate(0) scale(1.02)}
+.qrow.ph{border:2px dashed var(--brand-400);background:rgb(74 137 255 / .08);height:60px}
+.qrow.kf{outline:2px solid var(--color-focus);outline-offset:-2px;background:var(--color-surface-overlay)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-label);font-size:10px;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--color-border-strong);padding:1px 6px;border-radius:2px;color:var(--color-neutral-300)}
+.chip.dng{border-color:var(--color-danger);color:var(--color-neutral-50)}
+.chip.ok{color:var(--color-success);border-color:var(--color-success)}
+.chip.warn{color:var(--color-warning);border-color:var(--color-warning)}
+.chip.br{color:var(--brand-300);border-color:var(--brand-700)}
+.dfoot{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--color-border);align-items:center;justify-content:space-between}
+.hint{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--color-surface-overlay);font-size:12px;color:var(--color-neutral-300);border-top:1px solid var(--color-border)}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:40px 24px;color:var(--color-neutral-300)}
+.empty .ring{width:56px;height:56px;border:2px dashed var(--color-border-strong);display:flex;align-items:center;justify-content:center;color:var(--color-neutral-400);border-radius:2px}
+.sheet{position:absolute;inset:auto 0 0 0;top:96px;z-index:40;background:var(--color-surface-raised);border-top:2px solid var(--color-border-strong);display:flex;flex-direction:column}
+.sheet .gh{align-self:center;width:32px;height:3px;background:var(--color-neutral-600);margin:8px 0 0}
+.scrimdim{position:absolute;inset:0;background:rgb(0 0 0 / .5);z-index:35}
+
+/* layer-mode strip */
+.modes{display:flex;gap:10px;flex-wrap:wrap}
+.mode{width:180px;border:2px solid var(--color-border-strong);border-radius:2px;background:var(--color-surface-raised);padding:10px;display:flex;flex-direction:column;gap:8px}
+.mode.cur{border-color:var(--brand-400)}
+.mode .tn{position:relative;height:84px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:2px;overflow:hidden}
+.mode .tn .l{position:absolute;background:linear-gradient(135deg,var(--brand-800),var(--color-neutral-900));border:1px solid var(--brand-400)}
+.mode h3{font-family:var(--font-label);font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.mode p{font-size:12px;color:var(--color-neutral-400)}
+.arrow{align-self:center;color:var(--color-neutral-500);font-family:var(--font-label);font-size:10px}
+
+/* prefs */
+.prefs{display:grid;grid-template-columns:168px 1fr;width:760px;height:640px;border:2px solid var(--color-border-strong);background:var(--color-surface-raised);border-radius:2px;box-shadow:var(--shadow-lift-lg)}
+.prefs.tall{height:760px}
+.pnav{border-right:1px solid var(--color-border);padding:12px 0;display:flex;flex-direction:column}
+.pnav .kicker{padding:0 16px 12px;font-size:11px}
+.pnav a{display:flex;align-items:center;gap:8px;padding:10px 16px;font-family:var(--font-label);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-neutral-300);border-left:3px solid transparent}
+.pnav a.cur{color:var(--color-neutral-50);border-left-color:var(--brand-700);background:var(--brand-950)}
+.pbody{display:flex;flex-direction:column;min-width:0}
+.pbody .dh h2{font-size:16px}
+.pbody .sc{padding:8px 20px;overflow:hidden;flex:1}
+.fld{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--color-border)}
+.fld .lb{font-weight:600;font-size:14px}
+.fld .hp{font-size:12px;color:var(--color-neutral-400);max-width:340px}
+.fld .ct{display:flex;align-items:center;gap:8px;flex:none}
+.fld.stack{flex-direction:column;align-items:stretch;gap:8px}
+.grp{font-family:var(--font-label);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--color-editorial-ink);padding:16px 0 0}
+.sw{width:36px;height:20px;border:2px solid var(--color-border-strong);border-radius:2px;position:relative;background:var(--color-surface)}
+.sw:after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:1px;background:var(--color-neutral-400)}
+.sw.on{background:var(--color-editorial-accent);border-color:var(--brand-400)}
+.sw.on:after{left:18px;background:var(--color-neutral-50)}
+.sw.dis{opacity:.4}
+.seg{display:inline-flex;border:2px solid var(--color-border-strong);border-radius:2px}
+.seg button{font-family:var(--font-label);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;color:var(--color-neutral-300);border-right:1px solid var(--color-border-strong)}
+.seg button:last-child{border:0}
+.seg button.on{background:var(--color-editorial-accent);color:var(--color-neutral-50)}
+.seg button.dis{opacity:.4;cursor:not-allowed}
+.sel{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--color-border-strong);border-radius:2px;padding:6px 10px;font-size:13px;min-width:150px;justify-content:space-between}
+.up{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.upc{border:2px solid var(--color-border-strong);border-radius:2px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;position:relative}
+.upc.on{border-color:var(--brand-400);background:var(--brand-950)}
+.upc b{font-family:var(--font-label);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.upc small{font-size:12px;color:var(--color-neutral-400)}
+.upc .chip{align-self:flex-start}
+.upc.dis{opacity:.45;cursor:not-allowed;border-style:dashed}
+.banner{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--color-warning);border-radius:2px;padding:10px 12px;background:rgb(244 211 94 / .06);font-size:13px}
+.banner.info{border-color:var(--brand-700);background:var(--brand-950)}
+.banner .i{color:var(--color-warning);margin-top:1px}
+.banner.info .i{color:var(--brand-300)}
+.banner b{font-weight:700}
+.pv{position:relative;height:120px;border:1px solid var(--color-border);border-radius:2px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;overflow:hidden}
+.cue{font-size:18px;font-weight:600;padding:2px 8px;color:#fff;background:rgb(0 0 0 / .6);position:relative;z-index:3;font-family:var(--font-body)}
+.ft{display:flex;justify-content:space-between;gap:8px;padding:10px 16px;border-top:1px solid var(--color-border)}
+.kmap{width:100%;border-collapse:collapse;font-size:13px}
+.kmap td{padding:7px 0;border-bottom:1px solid var(--color-border);vertical-align:middle}
+.kmap td:last-child{text-align:right}
+.kmap .gh{font-family:var(--font-label);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--color-neutral-400);padding-top:12px;border-bottom:1px solid var(--color-border-strong)}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pgrid .u{border:2px solid var(--color-border-strong);border-radius:2px;padding:8px;font-family:var(--font-label);font-size:11px;text-transform:uppercase;letter-spacing:.1em;text-align:center}
+.pgrid .u.on{border-color:var(--brand-400);background:var(--brand-950)}
+.bgsw{display:flex;gap:8px}
+.bgsw i{display:block;width:32px;height:32px;border:2px solid var(--color-border-strong);border-radius:2px}
+.bgsw i.on{border-color:var(--brand-400);box-shadow:0 0 0 2px var(--color-surface-raised),0 0 0 4px var(--brand-400)}
+.mfield{display:flex;align-items:center;justify-content:space-between;padding:14px 12px;border-bottom:1px solid var(--color-border)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l13 -8z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M6 5h2v14h-2z M16 5h2v14h-2z"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M4 5v14l12 -7z M20 5v14"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="M20 5v14l-12 -7z M4 5v14"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M18 6l-12 12 M6 6l12 12"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M16 20l4 0l0 -4 M14 14l6 6 M8 4l-4 0l0 4 M4 4l6 6"/></symbol>
+<symbol id="grip-v" viewBox="0 0 24 24"><path d="M9 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M9 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M9 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M15 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M15 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M15 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></symbol>
+<symbol id="grip-h" viewBox="0 0 24 24"><path d="M5 9m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M12 9m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M19 9m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M5 15m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M12 15m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M19 15m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M9 6l11 0 M9 12l11 0 M9 18l11 0 M5 6l0 .01 M5 12l0 .01 M5 18l0 .01"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/></symbol>
+<symbol id="music" viewBox="0 0 24 24"><path d="M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M9 17v-13h10v13 M9 8h10"/></symbol>
+<symbol id="movie" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z M8 4l0 16 M16 4l0 16 M4 8l4 0 M4 16l4 0 M4 12l16 0 M16 8l4 0 M16 16l4 0"/></symbol>
+<symbol id="yt" viewBox="0 0 24 24"><path d="M2 8a4 4 0 0 1 4 -4h12a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-12a4 4 0 0 1 -4 -4z M10 9l5 3l-5 3z"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0 M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0 M3 6l0 13 M12 6l0 13 M21 6l0 13"/></symbol>
+<symbol id="phones" viewBox="0 0 24 24"><path d="M4 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2z M15 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2z M4 15v-3a8 8 0 0 1 16 0v3"/></symbol>
+<symbol id="shuffle" viewBox="0 0 24 24"><path d="M18 4l3 3l-3 3 M18 20l3 -3l-3 -3 M3 7h3a5 5 0 0 1 5 5a5 5 0 0 0 5 5h5 M21 7h-5a4.978 4.978 0 0 0 -3 1m-4 8a4.984 4.984 0 0 1 -3 1h-3"/></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path d="M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3 M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3"/></symbol>
+<symbol id="repeat1" viewBox="0 0 24 24"><path d="M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3 M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3 M11 11l1 -1v4"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14 M5 12h14"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16 M10 11v6 M14 11v6 M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12 M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10"/></symbol>
+<symbol id="chev-r" viewBox="0 0 24 24"><path d="M9 6l6 6l-6 6"/></symbol>
+<symbol id="chev-u" viewBox="0 0 24 24"><path d="M6 15l6 -6l6 6"/></symbol>
+<symbol id="chev-d" viewBox="0 0 24 24"><path d="M6 9l6 6l6 -6"/></symbol>
+<symbol id="pl-add" viewBox="0 0 24 24"><path d="M19 8h-14 M5 12h9 M11 16h-6 M15 16h6 M18 13v6"/></symbol>
+<symbol id="skip2" viewBox="0 0 24 24"><path d="M2 5v14l9 -7z M13 5v14l9 -7z"/></symbol>
+<symbol id="alert" viewBox="0 0 24 24"><path d="M12 9v4 M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z M12 16h.01"/></symbol>
+<symbol id="pip" viewBox="0 0 24 24"><path d="M11 19h-6a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v4 M14 15a1 1 0 0 1 1 -1h5a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1z"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M4 8v-2a2 2 0 0 1 2 -2h2 M4 16v2a2 2 0 0 0 2 2h2 M16 4h2a2 2 0 0 1 2 2v2 M16 20h2a2 2 0 0 0 2 -2v-2"/></symbol>
+<symbol id="vol" viewBox="0 0 24 24"><path d="M15 8a5 5 0 0 1 0 8 M17.7 5a9 9 0 0 1 0 14 M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5"/></symbol>
+<symbol id="cpu" viewBox="0 0 24 24"><path d="M5 6a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z M9 9h6v6h-6z M3 10h2 M3 14h2 M10 3v2 M14 3v2 M21 10h-2 M21 14h-2 M10 21v-2 M14 21v-2"/></symbol>
+<symbol id="kbd" viewBox="0 0 24 24"><path d="M2 8a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2z M6 10l0 .01 M10 10l0 .01 M14 10l0 .01 M18 10l0 .01 M6 14l0 .01 M18 14l0 .01 M10 14l4 .01"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><path d="M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M12 5l0 14 M18 11l-6 -6l-6 6"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 5l0 14 M18 13l-6 6l-6 -6"/></symbol>
+<symbol id="hist" viewBox="0 0 24 24"><path d="M12 8l0 4l2 2 M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"/></symbol>
+<symbol id="cc" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z M10 10a2 2 0 1 0 0 4 M17 10a2 2 0 1 0 0 4"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4 M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M5 12l-2 0l9 -9l9 9l-2 0 M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7 M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M21 21l-6 -6"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0 M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/></symbol>
+<symbol id="dots" viewBox="0 0 24 24"><path d="M5 12l0 .01 M12 12l0 .01 M19 12l0 .01"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0 M8 11v-4a4 4 0 1 1 8 0v4"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0 M12 9h.01 M11 12h1v4h1"/></symbol>
+</defs>
+</svg>
+
+<header>
+  <div class="kicker">Reproductor unificado · Shell</div>
+  <h1>Marco persistente <em>del reproductor</em></h1>
+  <p class="lede">Dock, mini-reproductor, cola y preferencias. Cubre arquitectura §2.6 y §5, diagramas B y C y el pipeline de imagen §4. Tokens reales de <code>tokens.css</code>; patrones compartidos en <code>shared-patterns.md</code>. Capas: dock z-10 · header z-20 · mini z-30 · drawers z-40 · modales z-50 · toasts z-70.</p>
+</header>
+
+<main class="canvas">
+
+<!-- ================= FIG 01 ================= -->
+<section class="fig" style="--w:1100px">
+  <div class="plate-label">FIG. 01 — Modos de la capa visual (diagrama B)</div>
+  <div class="modes">
+    <div class="mode"><div class="tn"></div><h3>Oculto</h3><p>Sin ítem activo. Cola vacía o cerrada con X; la cola se conserva.</p></div>
+    <div class="mode cur"><div class="tn"><div class="l" style="left:12px;top:10px;width:150px;height:64px"></div></div><h3>Acoplado</h3><p>Dentro del dock de la página. Controles completos del motor.</p></div>
+    <div class="mode"><div class="tn"><div class="l" style="right:8px;bottom:8px;width:72px;height:41px;box-shadow:var(--shadow-lift)"></div></div><h3>Flotante</h3><p>El dock salió del viewport al hacer scroll (opcional). Vuelve con FLIP.</p></div>
+    <div class="mode"><div class="tn"><div class="l" style="right:8px;bottom:8px;width:56px;height:32px;box-shadow:var(--shadow-lift)"></div></div><h3>Mini</h3><p>Ruta sin dock. Arrastrable, redimensionable, con snap.</p></div>
+    <div class="mode"><div class="tn"><div class="l" style="inset:0;border:0"></div></div><h3>Pantalla completa</h3><p>Sobre el contenedor del shell; F / botón. Esc vuelve a acoplado.</p></div>
+    <div class="mode"><div class="tn"><div class="l" style="left:10px;top:10px;width:90px;height:60px"></div><div class="l" style="right:8px;bottom:8px;width:44px;height:26px;border-color:var(--brand-300)"></div></div><h3>PiP</h3><p>Ventana nativa / Document PiP. P / botón; cerrar vuelve a acoplado.</p></div>
+  </div>
+  <div class="cap"><b>Requisitos:</b> diagrama B, §2.6 · transiciones: Hidden→Docked/Mini, Docked→Mini al navegar, Docked⇄Floating por scroll, Mini→Hidden al cerrar (cola conservada). Borde <code>brand-400</code> = modo actual.</div>
+</section>
+
+<!-- ================= FIG 02 ================= -->
+<section class="fig">
+  <div class="plate-label">FIG. 02 — Dock con otro ítem sonando: «Reproducir aquí» (diagrama C)</div>
+  <div class="win">
+    <div class="hdr"><span class="logo">ANI/DEV</span><div class="srch"><svg class="i i16"><use href="#search"/></svg>&nbsp;Buscar…</div><span class="sp"></span><svg class="i"><use href="#user"/></svg></div>
+    <div class="rail"><svg class="i i24"><use href="#home"/></svg><svg class="i i24"><use href="#movie"/></svg><svg class="i i24"><use href="#music"/></svg><svg class="i i24"><use href="#book"/></svg></div>
+    <div class="page">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="dock">
+          <div class="art a2" style="position:absolute;inset:0"></div>
+          <div class="scrim-full"></div>
+          <span class="badge">Póster SSR · sin CLS</span>
+          <div class="play-here" style="z-index:6">
+            <button class="pill"><svg class="i i16 fill"><use href="#play"/></svg>Reproducir aquí</button>
+            <p>Ahora suena <b>«Unravel» — TK</b> en el mini-reproductor. Seguirá sonando hasta que pulses.</p>
+          </div>
+        </div>
+        <div><div class="plate-label">Episodio 7</div><div class="pt">Kaiju Nº 8 — La prueba</div></div>
+        <div class="sk"></div><div class="sk" style="width:80%"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px"><div class="plate-label">Episodios</div>
+        <div class="ep"><div class="art"></div><div class="sk"></div></div><div class="ep"><div class="art a2"></div><div class="sk"></div></div><div class="ep"><div class="art a3"></div><div class="sk"></div></div><div class="ep"><div class="art a4"></div><div class="sk"></div></div>
+      </div>
+    </div>
+    <div class="mini audio" style="right:16px;bottom:16px">
+      <div class="gripv"><svg class="i i16"><use href="#grip-v"/></svg></div>
+      <div class="art a4"><span class="eq" style="position:absolute;left:8px;bottom:8px;z-index:2"><i></i><i></i><i></i></span></div>
+      <div class="info"><div class="tx"><div class="t">Unravel</div><div class="s">TK · Tokyo Ghoul OP1</div></div>
+        <button class="pb sm"><svg class="i"><use href="#pause"/></svg></button><button class="pb sm"><svg class="i"><use href="#x"/></svg></button></div>
+      <div class="prog"><b style="width:38%"></b></div>
+    </div>
+  </div>
+  <div class="cap"><b>E13 · §2.6 · diagrama C:</b> el dock es <code>aspect-video</code> con póster SSR (sin CLS, buen LCP) y <code>scrim-full</code>. La acción «Reproducir aquí» dispara <code>playNow</code>; hasta entonces el ítem actual sigue en el mini. Si el dock es del mismo ítem → FLIP a acoplado sin recargar. Si no suena nada → carga y autoplay según preferencia.</div>
+</section>
+
+<!-- ================= FIG 03 ================= -->
+<section class="fig" style="--w:760px">
+  <div class="plate-label">FIG. 03 — Móvil: dock + barra mini inferior · mismo ítem acoplado</div>
+  <div class="row">
+    <div class="phone">
+      <div class="ph-h">ANI/DEV<span class="sp"></span><svg class="i" style="color:var(--color-neutral-50)"><use href="#search"/></svg></div>
+      <div class="ph-body" style="padding-top:0">
+        <div class="dock" style="border-radius:0;margin-top:0">
+          <div class="art a2" style="position:absolute;inset:0"></div><div class="scrim-full"></div>
+          <div class="play-here"><button class="pill"><svg class="i i16 fill"><use href="#play"/></svg>Reproducir aquí</button><p>Suena <b>«Unravel»</b> en la barra inferior.</p></div>
+        </div>
+        <div style="padding:12px 12px 0;display:flex;flex-direction:column;gap:8px"><div class="plate-label">Episodio 7</div><div class="pt" style="font-size:17px">Kaiju Nº 8 — La prueba</div><div class="sk"></div><div class="sk" style="width:70%"></div><div class="ep"><div class="art"></div><div class="sk"></div></div><div class="ep"><div class="art a3"></div><div class="sk"></div></div></div>
+      </div>
+      <div class="bar"><div class="prog"><b style="width:38%"></b></div><div class="art a4"></div><div class="tx"><div class="t">Unravel</div><div class="s">TK · Tokyo Ghoul OP1</div></div>
+        <button class="pb"><svg class="i i24 fill"><use href="#pause"/></svg></button><button class="pb"><svg class="i"><use href="#next"/></svg></button></div>
+      <div class="ph-nav"><svg class="i i24"><use href="#home"/></svg><svg class="i i24"><use href="#movie"/></svg><svg class="i i24"><use href="#music"/></svg><svg class="i i24"><use href="#user"/></svg></div>
+    </div>
+    <div class="phone">
+      <div class="ph-h">ANI/DEV</div>
+      <div class="ph-body">
+        <div class="dock" style="border-radius:0">
+          <div class="art a2" style="position:absolute;inset:0"><span class="tag">Reproduciendo</span></div>
+          <div class="scrim-b"></div>
+          <div class="cbar" style="padding:24px 12px 4px;z-index:5">
+            <div class="sl"><div class="tr"><i style="flex:2"><b style="width:100%"></b></i><i style="flex:8"><b style="width:25%"></b><u style="width:60%"></u></i><i class="skip" style="flex:1.5"></i></div><span class="th" style="left:25%"></span></div>
+            <div class="btns"><button class="pb sm"><svg class="i fill"><use href="#pause"/></svg></button><button class="pb sm"><svg class="i"><use href="#next"/></svg></button><span class="time" style="margin-left:4px">04:02 <s>/ 23:40</s></span><span class="sp"></span><button class="pb sm"><svg class="i"><use href="#list"/></svg></button><button class="pb sm"><svg class="i"><use href="#dots"/></svg></button><button class="pb sm"><svg class="i"><use href="#full"/></svg></button></div>
+          </div>
+        </div>
+        <div style="padding:12px;display:flex;flex-direction:column;gap:8px"><div class="plate-label">Episodio 7</div><div class="pt" style="font-size:17px">Kaiju Nº 8 — La prueba</div><div class="sk"></div><div class="sk" style="width:70%"></div></div>
+      </div>
+      <div class="ph-nav"><svg class="i i24"><use href="#home"/></svg><svg class="i i24"><use href="#movie"/></svg><svg class="i i24"><use href="#music"/></svg><svg class="i i24"><use href="#user"/></svg></div>
+    </div>
+  </div>
+  <div class="cap"><b>E13 · §2.6 · §2 mobile:</b> izquierda — dock de otro ítem, póster + «Reproducir aquí», barra mini sobre la nav de página. Derecha — mismo ítem acoplado (el mini desaparece). La barra de control móvil mantiene Play, Siguiente, tiempo, Cola, «⋯ Más» y Pantalla completa.</div>
+</section>
+
+<!-- ================= FIG 04 ================= -->
+<section class="fig">
+  <div class="plate-label">FIG. 04 — Flotante al hacer scroll (dock fuera del viewport)</div>
+  <div class="win">
+    <div class="hdr"><span class="logo">ANI/DEV</span><div class="srch"><svg class="i i16"><use href="#search"/></svg>&nbsp;Buscar…</div></div>
+    <div class="rail"><svg class="i i24"><use href="#home"/></svg><svg class="i i24"><use href="#movie"/></svg><svg class="i i24"><use href="#music"/></svg><svg class="i i24"><use href="#book"/></svg></div>
+    <div class="page" style="grid-template-columns:1fr">
+      <div style="display:flex;flex-direction:column;gap:12px;padding-top:6px">
+        <div class="plate-label">Sinopsis</div><div class="sk"></div><div class="sk" style="width:90%"></div><div class="sk" style="width:76%"></div>
+        <div class="plate-label" style="margin-top:12px">Episodios</div>
+        <div class="ep"><div class="art" style="width:120px;height:68px"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="sk l"></div><div class="sk"></div></div></div>
+        <div class="ep"><div class="art a2" style="width:120px;height:68px"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="sk l"></div><div class="sk"></div></div></div>
+        <div class="ep"><div class="art a3" style="width:120px;height:68px"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="sk l"></div><div class="sk"></div></div></div>
+      </div>
+    </div>
+    <div class="ghost dim" style="left:104px;top:64px;width:480px;height:270px;opacity:.6"><span style="top:auto;bottom:6px">Dock — fuera del viewport (scrolled)</span></div>
+    <div class="mini" style="right:24px;bottom:24px">
+      <div class="media art a2"><span class="tag">Kaiju Nº 8 · Ep. 7</span>
+        <div class="scrim-t"></div><span class="grip"><svg class="i"><use href="#grip-h"/></svg></span>
+        <div class="tact"><button class="pb sm" aria-label="Volver al reproductor"><svg class="i"><use href="#expand"/></svg></button><button class="pb sm"><svg class="i"><use href="#x"/></svg></button></div>
+      </div>
+      <div class="info"><div class="tx"><div class="t">Kaiju Nº 8 · Ep. 7</div><div class="s">La prueba · 04:02</div></div><button class="pb sm"><svg class="i"><use href="#prev"/></svg></button><button class="pb sm"><svg class="i fill"><use href="#pause"/></svg></button><button class="pb sm"><svg class="i"><use href="#next"/></svg></button></div>
+      <div class="prog"><b style="width:25%"></b></div>
+    </div>
+    <span class="anno" style="right:352px;bottom:140px">Posición guardada del mini →</span>
+    <span class="anno" style="left:110px;top:344px">↑ al volver el dock: FLIP 280 ms</span>
+  </div>
+  <div class="cap"><b>§2.6 float-on-scroll (opcional, preferencia):</b> <code>IntersectionObserver</code> detecta que el dock salió; la misma capa pasa a mini en la posición guardada. «Expandir» (o volver al dock) hace FLIP de regreso. Reduced motion: corte instantáneo, sin FLIP.</div>
+</section>
+
+<!-- ================= FIG 05 ================= -->
+<section class="fig" style="--w:1000px">
+  <div class="plate-label">FIG. 05 — Mini-reproductor escritorio (video): reposo · hover · foco de teclado</div>
+  <div class="row">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="mini static"><div class="media art a2"><span class="tag">Kaiju Nº 8 · Ep. 7</span></div>
+        <div class="info"><div class="tx"><div class="t">Kaiju Nº 8 · Ep. 7</div><div class="s">La prueba · 04:02 / 23:40</div></div><button class="pb sm"><svg class="i fill"><use href="#pause"/></svg></button><button class="pb sm"><svg class="i"><use href="#next"/></svg></button></div>
+        <div class="prog"><b style="width:25%"></b></div></div>
+      <div class="note"><span class="plate-label">Reposo</span>Sin controles sobre el video: solo barra de info + progreso de 3 px. Handles ocultos para no ensuciar el arte.</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="mini static"><div class="media art a2"><span class="tag">Kaiju Nº 8 · Ep. 7</span>
+        <div class="scrim-t"></div><span class="grip"><svg class="i"><use href="#grip-h"/></svg></span>
+        <div class="tact"><button class="pb sm"><svg class="i"><use href="#expand"/></svg></button><button class="pb sm"><svg class="i"><use href="#x"/></svg></button></div>
+        <div class="tact l"><button class="pb sm"><svg class="i"><use href="#list"/></svg></button></div>
+        <svg class="i rs" viewBox="0 0 24 24"><path d="M20 12l-8 8 M20 18l-2 2"/></svg></div>
+        <div class="info"><div class="tx"><div class="t">Kaiju Nº 8 · Ep. 7</div><div class="s">La prueba · 04:02 / 23:40</div></div><button class="pb sm hov"><svg class="i"><use href="#prev"/></svg></button><button class="pb sm"><svg class="i fill"><use href="#pause"/></svg></button><button class="pb sm"><svg class="i"><use href="#next"/></svg></button></div>
+        <div class="prog" style="height:12px;background:none;display:flex;align-items:flex-end"><div style="position:relative;width:100%;height:3px;background:var(--color-neutral-700)"><b style="position:absolute;inset:0 auto 0 0;width:25%;background:var(--brand-700)"></b></div></div></div>
+      <div class="note"><span class="plate-label">Hover / foco dentro</span>Aparecen <b>asa de arrastre</b> (arriba al centro, cursor grab), <b>cola</b>, <b>expandir a la ruta</b>, <b>cerrar</b> y <b>asa de resize</b> (esquina inf. der., cursor nwse). Progreso interactivo con hit 12 px. Doble clic = pequeño/grande.</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="mini static focused"><div class="media art a2"><span class="tag">Kaiju Nº 8 · Ep. 7</span>
+        <div class="scrim-t"></div><span class="grip"><svg class="i"><use href="#grip-h"/></svg></span>
+        <div class="tact"><button class="pb sm"><svg class="i"><use href="#expand"/></svg></button><button class="pb sm focus"><svg class="i"><use href="#x"/></svg></button></div></div>
+        <div class="info"><div class="tx"><div class="t">Kaiju Nº 8 · Ep. 7</div><div class="s">La prueba · 04:02 / 23:40</div></div><button class="pb sm"><svg class="i"><use href="#prev"/></svg></button><button class="pb sm"><svg class="i fill"><use href="#pause"/></svg></button><button class="pb sm"><svg class="i"><use href="#next"/></svg></button></div>
+        <div class="prog"><b style="width:25%"></b></div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="kbd">Alt</span>+<span class="kbd">←↑→↓</span> mover 16 px · <span class="kbd">Alt</span>+<span class="kbd">Shift</span>+<span class="kbd">flechas</span> a esquina</div>
+      <div class="note" style="margin-top:-2px"><span class="plate-label">Foco de teclado (:focus-visible)</span>Anillo doble de 2 px <code>focus</code> dentro del botón + contorno externo en la tarjeta. Tras mover: <code>aria-live</code> «Mini-reproductor: esquina inferior derecha».</div>
+    </div>
+  </div>
+  <div class="cap"><b>§2.6 · E12 (atajos globales con foco en shell):</b> tarjeta 320 px (min 240 · max 560), relación del medio mantenida, borde 2 px <code>border-strong</code>, <code>shadow-lift</code>. Arrastre con Pointer Events (<code>setPointerCapture</code>); tamaño/posición se guardan como % del viewport.</div>
+</section>
+
+<!-- ================= FIG 06 ================= -->
+<section class="fig">
+  <div class="plate-label">FIG. 06 — Arrastre y posiciones de snap (miniSnap: corners · edges · free)</div>
+  <div class="win" style="height:520px">
+    <div class="hdr"><span class="logo">ANI/DEV</span></div>
+    <div class="rail"></div>
+    <div class="page" style="grid-template-columns:1fr;opacity:.55"><div class="sk l"></div><div class="sk"></div><div class="sk"></div></div>
+    <!-- safe area -->
+    <div style="position:absolute;inset:56px 8px 8px 88px;border:1px dashed var(--color-neutral-700);z-index:5;border-radius:2px"><span class="plate-label" style="position:absolute;left:6px;bottom:4px;font-size:10px">Área segura · header, nav, safe-area-inset</span></div>
+    <div class="ghost dim" style="left:96px;top:64px"><span>Arriba izq.</span></div>
+    <div class="ghost dim" style="right:16px;top:64px"><span>Arriba der.</span></div>
+    <div class="ghost dim" style="left:96px;bottom:16px"><span>Abajo izq.</span></div>
+    <div class="ghost" style="right:16px;bottom:16px"><span>Abajo der. · destino</span></div>
+    <div class="ghost dim" style="left:430px;top:64px;width:80px;height:90px"><span>Borde</span></div>
+    <div class="mini" style="left:470px;top:250px;transform:rotate(-1.5deg);width:240px;box-shadow:var(--shadow-lift-lg)">
+      <div class="media art a2"><div class="scrim-t"></div><span class="grip" style="cursor:grabbing"><svg class="i"><use href="#grip-h"/></svg></span><span class="tag">Arrastrando · transform</span></div>
+      <div class="info" style="min-height:40px"><div class="tx"><div class="t">Kaiju Nº 8 · Ep. 7</div></div></div><div class="prog"><b style="width:25%"></b></div>
+    </div>
+    <svg style="position:absolute;left:560px;top:380px;z-index:26" width="140" height="80" viewBox="0 0 140 80"><path d="M2 2 C 40 10, 90 40, 130 70" stroke="var(--brand-300)" stroke-width="2" stroke-dasharray="5 4" fill="none"/><path d="M122 60l10 12-16 -3" stroke="var(--brand-300)" stroke-width="2" fill="none"/></svg>
+    <span class="anno" style="left:96px;top:322px">Inercia corta + snap 220 ms</span>
+  </div>
+  <div class="cap"><b>§2.6:</b> contornos discontinuos <code>brand-400</code> = esquina más cercana (destino); <code>neutral-600</code> = otras posiciones. Durante el arrastre solo <code>transform</code> en rAF. Se respeta header, nav inferior y safe-area. Modo <i>free</i> no muestra fantasmas; <i>edges</i> añade puntos medios. Reduced motion: sin inercia, snap instantáneo.</div>
+</section>
+
+<!-- ================= FIG 07 ================= -->
+<section class="fig" style="--w:1000px">
+  <div class="plate-label">FIG. 07 — Variantes del mini: audio · manga · error</div>
+  <div class="row">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="mini audio static"><div class="gripv"><svg class="i i16"><use href="#grip-v"/></svg></div><div class="art a4"><span class="tag" style="left:6px;bottom:4px"></span><span class="eq" style="position:absolute;left:8px;bottom:8px;z-index:2"><i></i><i></i><i></i></span></div>
+        <div class="info"><div class="tx"><div class="t">Unravel</div><div class="s">TK · Tokyo Ghoul OP1</div></div>
+        <button class="pb sm"><svg class="i fill"><use href="#pause"/></svg></button><button class="pb sm"><svg class="i"><use href="#next"/></svg></button><button class="pb sm"><svg class="i"><use href="#x"/></svg></button></div><div class="prog"><b style="width:52%"></b></div></div>
+      <div class="note"><span class="plate-label">Solo audio · M1</span>Sin video: tarjeta de 64 px con carátula, ecualizador, asa vertical de arrastre. 320 × 64. Sin handle de resize.</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="mini static" style="width:320px;display:flex;align-items:stretch">
+        <div class="gripv" style="width:20px;display:flex;align-items:center;justify-content:center;color:var(--color-neutral-400);border-right:1px solid var(--color-border)"><svg class="i i16"><use href="#grip-v"/></svg></div>
+        <div class="art a5" style="width:52px;height:74px;flex:none"><span class="kind" style="position:absolute;z-index:2"></span></div>
+        <div class="info" style="flex:1;flex-wrap:wrap;padding:6px 4px 6px 10px"><div class="tx"><div class="t">Berserk · Cap. 12</div><div class="s">Página 8 / 24 · ES</div></div>
+          <button class="pb sm"><svg class="i"><use href="#prev"/></svg></button><button class="pb sm"><svg class="i"><use href="#next"/></svg></button><button class="pb sm" aria-label="Continuar leyendo"><svg class="i"><use href="#expand"/></svg></button><button class="pb sm"><svg class="i"><use href="#x"/></svg></button></div>
+        <div class="prog" style="position:absolute;left:0;right:0;bottom:0"><b style="width:33%"></b></div></div>
+      <div class="note"><span class="plate-label">Manga · R11</span>Solo portada + página actual. «Continuar leyendo» (expandir) lleva a la ruta del lector. Anterior/Siguiente = página. Progreso por páginas.</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="mini static" style="border-color:var(--color-danger)"><div class="media art a3"><div class="veil" style="position:absolute;inset:0;background:rgb(18 18 18 / .9);z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:8px"><svg class="i i24" style="color:var(--color-warning)"><use href="#alert"/></svg><div style="font-size:13px">No se pudo reproducir</div><button class="pill" style="height:30px"><svg class="i i14"><use href="#refresh"/></svg>Reintentar</button></div></div>
+        <div class="info"><div class="tx"><div class="t">Kaiju Nº 8 · Ep. 7</div><div class="s">Fallo en el servidor 2 · probando otro…</div></div><button class="pb sm"><svg class="i"><use href="#next"/></svg></button><button class="pb sm"><svg class="i"><use href="#x"/></svg></button></div></div>
+      <div class="note"><span class="plate-label">Error · E5</span>Veil sobre el video; failover automático informa en la línea secundaria. Siguiente sigue activo.</div>
+    </div>
+  </div>
+  <div class="cap"><b>§5 MiniPlayer · M1, R11, E5:</b> mismo shell para los cuatro tipos. Anime/trailer = video 16:9; música = audio-only (o video si hay versión de video); manga = portada + página. Cerrar (X) oculta la capa, conserva la cola.</div>
+</section>
+
+<!-- ================= FIG 08 ================= -->
+<section class="fig" style="--w:1100px">
+  <div class="plate-label">FIG. 08 — Barra mini móvil: video · audio · manga · gestos</div>
+  <div class="row">
+    <div class="phone" style="height:300px"><div class="ph-body" style="inset:0 0 56px 0;padding:12px;display:flex;flex-direction:column;gap:8px"><div class="sk l"></div><div class="sk"></div><div class="sk"></div></div>
+      <div class="bar"><div class="prog"><b style="width:25%"></b></div><div class="art v a2"></div><div class="tx"><div class="t">Kaiju Nº 8 · Ep. 7</div><div class="s">La prueba · 04:02</div></div><button class="pb"><svg class="i i24 fill"><use href="#pause"/></svg></button><button class="pb"><svg class="i"><use href="#next"/></svg></button></div>
+      <div class="ph-nav"><svg class="i i24"><use href="#home"/></svg><svg class="i i24"><use href="#music"/></svg><svg class="i i24"><use href="#user"/></svg></div></div>
+    <div class="phone" style="height:300px"><div class="ph-body" style="inset:0 0 56px 0;padding:12px;display:flex;flex-direction:column;gap:8px"><div class="sk l"></div><div class="sk"></div><div class="sk"></div></div>
+      <div class="bar"><div class="prog"><b style="width:52%"></b></div><div class="art a4"></div><div class="tx"><div class="t">Unravel</div><div class="s">TK · Tokyo Ghoul OP1</div></div><button class="pb on"><svg class="i"><use href="#shuffle"/></svg></button><button class="pb"><svg class="i i24 fill"><use href="#pause"/></svg></button><button class="pb"><svg class="i"><use href="#next"/></svg></button></div>
+      <div class="ph-nav"><svg class="i i24"><use href="#home"/></svg><svg class="i i24"><use href="#music"/></svg><svg class="i i24"><use href="#user"/></svg></div></div>
+    <div class="phone" style="height:300px"><div class="ph-body" style="inset:0 0 56px 0;padding:12px;display:flex;flex-direction:column;gap:8px"><div class="sk l"></div><div class="sk"></div><div class="sk"></div></div>
+      <div class="bar"><div class="prog"><b style="width:33%"></b></div><div class="art a5" style="width:32px;height:44px"></div><div class="tx"><div class="t">Berserk · Cap. 12</div><div class="s">Página 8 / 24</div></div><button class="pb"><svg class="i"><use href="#prev"/></svg></button><button class="pb"><svg class="i"><use href="#next"/></svg></button><button class="pb" aria-label="Continuar leyendo"><svg class="i"><use href="#chev-u"/></svg></button></div>
+      <div class="ph-nav"><svg class="i i24"><use href="#home"/></svg><svg class="i i24"><use href="#music"/></svg><svg class="i i24"><use href="#user"/></svg></div></div>
+  </div>
+  <div class="cap"><b>§2.6 / §5 mobile:</b> barra de 56 px sobre la nav de página (z-30), progreso de 3 px en el borde superior (no interactivo), miniatura 40 px (video 64×36, manga 32×44). Audio muestra además shuffle activo (<code>brand-300</code> + barra). Tocar el cuerpo abre la ruta del ítem; Play/Siguiente quedan a ≥ 44 px.</div>
+</section>
+
+<!-- ================= FIG 09 ================= -->
+<section class="fig" style="--w:900px">
+  <div class="plate-label">FIG. 09 — Móvil: gestos de la barra (expandir hacia arriba · arrastrar al borde para cerrar)</div>
+  <div class="row">
+    <div class="phone" style="height:460px"><div class="ph-body" style="inset:0 0 56px 0;padding:12px;display:flex;flex-direction:column;gap:8px"><div class="sk l"></div><div class="sk"></div><div class="sk"></div></div>
+      <div style="position:absolute;left:0;right:0;bottom:112px;height:56px;z-index:31;display:flex;align-items:center;justify-content:center;color:var(--brand-300);background:linear-gradient(to top,rgb(24 88 207 / .35),transparent);font-family:var(--font-label);font-size:11px;letter-spacing:.14em;text-transform:uppercase;gap:8px"><svg class="i"><use href="#chev-u"/></svg>Suelta para expandir</div>
+      <div class="bar" style="bottom:56px;transform:translateY(-52px);box-shadow:var(--shadow-lift);border:2px solid var(--brand-400)"><div class="gr"></div><div class="prog"><b style="width:25%"></b></div><div class="art v a2"></div><div class="tx"><div class="t">Kaiju Nº 8 · Ep. 7</div><div class="s">Deslizando…</div></div><button class="pb"><svg class="i i24 fill"><use href="#pause"/></svg></button></div>
+      <div class="ph-nav"></div></div>
+    <div class="phone" style="height:460px"><div class="ph-body" style="inset:0 0 56px 0;padding:12px;display:flex;flex-direction:column;gap:8px"><div class="sk l"></div><div class="sk"></div><div class="sk"></div></div>
+      <div class="bar" style="bottom:36px;opacity:.7;transform:scale(.96);box-shadow:var(--shadow-lift)"><div class="art v a2"></div><div class="tx"><div class="t">Kaiju Nº 8 · Ep. 7</div></div></div>
+      <div style="position:absolute;left:0;right:0;bottom:0;height:64px;z-index:34;background:linear-gradient(to top,rgb(205 70 49 / .45),transparent);display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--font-label);font-size:11px;letter-spacing:.14em;text-transform:uppercase"><svg class="i"><use href="#x"/></svg>Suelta para cerrar</div>
+      <div class="ph-nav"></div></div>
+    <div style="display:flex;flex-direction:column;gap:14px;max-width:260px">
+      <div class="note"><span class="plate-label">Deslizar ↑</span>Umbral 64 px o velocidad > 0,5 px/ms. Previsualiza el destino (zona azul) y navega a la ruta del ítem; la capa pasa a dock con FLIP.</div>
+      <div class="note"><span class="plate-label">Arrastrar ↓ al borde</span>Zona de cierre roja (<code>danger</code>) en los 64 px inferiores. Al soltar: capa oculta, cola intacta, toast «Reproducción cerrada · Deshacer» (5 s).</div>
+      <div class="note"><span class="plate-label">Alternativas sin gesto</span>Botones Expandir y Cerrar en el menú ⋯ de la barra y atajos de teclado; los gestos nunca son la única vía (WCAG 2.5.1).</div>
+    </div>
+  </div>
+  <div class="cap"><b>§2.6 mobile gestures:</b> swipe-up = expandir; drag al borde = cerrar. Reduced motion: sin escala/transición, solo el estado de la zona.</div>
+</section>
+
+<!-- ================= FIG 10 ================= -->
+<section class="fig">
+  <div class="plate-label">FIG. 10 — Cola: panel lateral (desktop) · Reproduciendo / A continuación / Historial</div>
+  <div class="win" style="height:700px">
+    <div class="hdr"><span class="logo">ANI/DEV</span></div>
+    <div class="rail"></div>
+    <div class="page" style="opacity:.5"><div><div class="dock"><div class="art a2" style="position:absolute;inset:0"></div></div></div><div></div></div>
+    <div class="drawer">
+      <div class="dh"><div><div class="kicker" style="font-size:10px">Cola</div><h2>12 ítems · 38 min</h2><span class="chip br" style="margin-top:6px">Reproduciendo desde · Mix 1 · 24 pistas</span></div><button class="pb sm"><svg class="i"><use href="#x"/></svg></button></div>
+      <div class="ctl">
+        <button class="pb sm on" aria-pressed="true" title="Aleatorio"><svg class="i"><use href="#shuffle"/></svg></button>
+        <button class="pb sm on" aria-pressed="true" title="Repetir cola"><svg class="i"><use href="#repeat"/></svg></button>
+        <span style="width:1px;height:20px;background:var(--color-border)"></span>
+        <span class="plate-label" style="font-size:10px">Fundido</span>
+        <div class="vs"><div class="tr"><b style="width:33%"></b><span class="tk" style="left:0"></span><span class="tk" style="left:25%"></span><span class="tk" style="left:50%"></span><span class="tk" style="left:75%"></span><span class="tk" style="right:0"></span></div><span class="th" style="left:33%"></span></div><span class="cv">4 s</span>
+      </div>
+      <div class="q-scroll">
+        <div class="qs"><span class="plate-label">Reproduciendo</span></div>
+        <div class="qrow now"><span class="gp"></span><div class="th a4 art"><span class="kind"><svg class="i i14"><use href="#music"/></svg></span></div><div class="tx"><div class="t">Unravel</div><div class="s">TK · Tokyo Ghoul OP1</div></div><span class="eq"><i></i><i></i><i></i></span><span class="d">02:01 / 03:58</span></div>
+        <div class="qs"><span class="plate-label">A continuación · 8</span><button class="btn g sm">Vaciar</button></div>
+        <div class="qrow"><span class="gp"><svg class="i i16"><use href="#grip-v"/></svg></span><div class="th v art"><span class="kind"><svg class="i i14"><use href="#movie"/></svg></span></div><div class="tx"><div class="t">Kaiju Nº 8 · Ep. 8</div><div class="s">Episodio · siguiente automático</div></div><span class="d">23:40</span></div>
+        <div class="qrow hov"><span class="gp"><svg class="i i16"><use href="#grip-v"/></svg></span><div class="th art a2"><span class="kind"><svg class="i i14"><use href="#music"/></svg></span></div><div class="tx"><div class="t">Gurenge</div><div class="s">LiSA · Kimetsu no Yaiba OP1</div></div><span class="acts"><button class="pb sm" title="Reproducir a continuación"><svg class="i i16"><use href="#skip2"/></svg></button><button class="pb sm" title="Añadir a playlist"><svg class="i i16"><use href="#pl-add"/></svg></button><button class="pb sm danger" title="Quitar"><svg class="i i16"><use href="#trash"/></svg></button></span><span class="d">03:41</span></div>
+        <div class="qrow"><span class="gp"><svg class="i i16"><use href="#grip-v"/></svg></span><div class="th v art a3"><span class="kind"><svg class="i i14"><use href="#yt"/></svg></span></div><div class="tx"><div class="t">Frieren · Tráiler T2</div><div class="s">Tráiler · YouTube</div></div><span class="d">01:32</span></div>
+        <div class="qrow"><span class="gp"><svg class="i i16"><use href="#grip-v"/></svg></span><div class="th art a5"><span class="kind"><svg class="i i14"><use href="#book"/></svg></span></div><div class="tx"><div class="t">Berserk · Cap. 12</div><div class="s">Manga · 24 páginas · ES</div></div><span class="d">24 p.</span></div>
+        <div class="qrow"><span class="gp"><svg class="i i16"><use href="#grip-v"/></svg></span><div class="th art a4"><span class="kind"><svg class="i i14"><use href="#phones"/></svg></span></div><div class="tx"><div class="t">Silhouette</div><div class="s">KANA-BOON · Naruto OP16 · solo audio</div></div><span class="d">03:30</span></div>
+        <div class="qs" style="padding-top:14px"><span class="plate-label"><svg class="i i14" style="vertical-align:-2px"><use href="#hist"/></svg> Historial · 3</span><button class="btn g sm">Limpiar</button></div>
+        <div class="qrow hist"><span class="gp"></span><div class="th art a2"><span class="kind"><svg class="i i14"><use href="#music"/></svg></span></div><div class="tx"><div class="t">Again</div><div class="s">YUI · FMA:B OP1</div></div><button class="pb sm" title="Volver a reproducir"><svg class="i i16"><use href="#play"/></svg></button></div>
+        <div class="qrow hist"><span class="gp"></span><div class="th v art"><span class="kind"><svg class="i i14"><use href="#movie"/></svg></span></div><div class="tx"><div class="t">Kaiju Nº 8 · Ep. 6</div><div class="s">Episodio</div></div><button class="pb sm"><svg class="i i16"><use href="#play"/></svg></button></div>
+      </div>
+      <div class="dfoot"><button class="btn s sm"><svg class="i i16"><use href="#pl-add"/></svg>Guardar como playlist</button><button class="btn d sm"><svg class="i i16"><use href="#trash"/></svg>Vaciar cola</button></div>
+    </div>
+  </div>
+  <div class="cap"><b>§5 QueuePanel · M9, E14:</b> drawer no modal de 400 px (z-40), foco no atrapado, Esc cierra y devuelve foco al botón de cola. Fila: asa, miniatura con <b>icono de tipo</b> (música, episodio, tráiler, manga, solo-audio), título, subtítulo y duración. Hover/foco revela <b>reproducir a continuación · añadir a playlist · quitar</b>. «Reproduciendo» con barra <code>brand-700</code> y ecualizador. Toggles shuffle/repeat (<code>aria-pressed</code>), slider de <b>fundido</b> 0–12 s (M6/T7: sólo aplica audio/volumen).</div>
+</section>
+
+<!-- ================= FIG 11 ================= -->
+<section class="fig" style="--w:900px">
+  <div class="plate-label">FIG. 11 — Reordenar: arrastre (placeholder + ítem arrastrado) · alternativa de teclado</div>
+  <div class="row">
+    <div class="drawer" style="position:relative;top:auto;width:400px;height:520px;border:2px solid var(--color-border-strong)">
+      <div class="dh"><div><div class="kicker" style="font-size:10px">Cola</div><h2>Reordenando…</h2></div></div>
+      <div class="q-scroll" style="position:relative">
+        <div style="position:absolute;left:0;right:0;top:0;height:36px;background:linear-gradient(to bottom,rgb(74 137 255 / .18),transparent);z-index:6;display:flex;align-items:center;justify-content:center;font-family:var(--font-label);font-size:10px;letter-spacing:.14em;color:var(--brand-300);text-transform:uppercase"><svg class="i i14"><use href="#chev-u"/></svg>&nbsp;auto-scroll</div>
+        <div class="qs" style="padding-top:44px"><span class="plate-label">A continuación</span></div>
+        <div class="qrow"><span class="gp"><svg class="i i16"><use href="#grip-v"/></svg></span><div class="th v art"><span class="kind"><svg class="i i14"><use href="#movie"/></svg></span></div><div class="tx"><div class="t">Kaiju Nº 8 · Ep. 8</div><div class="s">Episodio</div></div><span class="d">23:40</span></div>
+        <div class="qrow ph"><span class="plate-label" style="margin:auto;font-size:10px">Soltar aquí · posición 3</span></div>
+        <div class="qrow"><span class="gp"><svg class="i i16"><use href="#grip-v"/></svg></span><div class="th v art a3"><span class="kind"><svg class="i i14"><use href="#yt"/></svg></span></div><div class="tx"><div class="t">Frieren · Tráiler T2</div><div class="s">Tráiler</div></div><span class="d">01:32</span></div>
+        <div class="qrow drag" style="margin:-60px 10px 0 -2px;position:relative;top:-6px;left:20px;width:calc(100% - 40px);margin-top:-128px"><span class="gp" style="cursor:grabbing;color:var(--brand-300)"><svg class="i i16"><use href="#grip-v"/></svg></span><div class="th art a2"><span class="kind"><svg class="i i14"><use href="#music"/></svg></span></div><div class="tx"><div class="t">Gurenge</div><div class="s">LiSA</div></div><span class="d">03:41</span></div>
+        <div style="height:92px"></div>
+        <div class="qrow"><span class="gp"><svg class="i i16"><use href="#grip-v"/></svg></span><div class="th art a5"><span class="kind"><svg class="i i14"><use href="#book"/></svg></span></div><div class="tx"><div class="t">Berserk · Cap. 12</div><div class="s">Manga</div></div><span class="d">24 p.</span></div>
+      </div>
+      <div class="hint"><span class="kbd">Alt</span><span class="kbd">↑</span><span class="kbd">↓</span> mover · <span class="kbd">Esc</span> cancelar · <span class="kbd">Espacio</span> soltar</div>
+    </div>
+    <div class="drawer" style="position:relative;top:auto;width:400px;height:520px;border:2px solid var(--color-border-strong)">
+      <div class="dh"><div><div class="kicker" style="font-size:10px">Cola · teclado</div><h2>Moviendo ítem</h2></div></div>
+      <div class="q-scroll">
+        <div class="qs"><span class="plate-label">A continuación</span></div>
+        <div class="qrow"><span class="gp"><svg class="i i16"><use href="#grip-v"/></svg></span><div class="th v art"><span class="kind"><svg class="i i14"><use href="#movie"/></svg></span></div><div class="tx"><div class="t">Kaiju Nº 8 · Ep. 8</div><div class="s">Episodio</div></div><span class="d">23:40</span></div>
+        <div class="qrow kf" style="border-color:var(--brand-400)"><span class="gp" style="color:var(--brand-300)"><svg class="i i16"><use href="#grip-v"/></svg></span><div class="th art a2"><span class="kind"><svg class="i i14"><use href="#music"/></svg></span></div><div class="tx"><div class="t">Gurenge</div><div class="s">LiSA · Kimetsu no Yaiba OP1</div></div><span class="chip br">Pos. 3 de 8</span></div>
+        <div class="qrow"><span class="gp"><svg class="i i16"><use href="#grip-v"/></svg></span><div class="th v art a3"><span class="kind"><svg class="i i14"><use href="#yt"/></svg></span></div><div class="tx"><div class="t">Frieren · Tráiler T2</div><div class="s">Tráiler</div></div><span class="d">01:32</span></div>
+        <div class="qrow"><span class="gp"><svg class="i i16"><use href="#grip-v"/></svg></span><div class="th art a5"><span class="kind"><svg class="i i14"><use href="#book"/></svg></span></div><div class="tx"><div class="t">Berserk · Cap. 12</div><div class="s">Manga</div></div><span class="d">24 p.</span></div>
+      </div>
+      <div class="hint" style="flex-direction:column;align-items:flex-start;gap:4px"><div><b>aria-live:</b> «Gurenge movido a la posición 3 de 8»</div><div><span class="kbd">Alt</span>+<span class="kbd">↑</span>/<span class="kbd">↓</span> reordena · <span class="kbd">Supr</span> quita · <span class="kbd">Enter</span> reproduce</div></div>
+    </div>
+  </div>
+  <div class="cap"><b>§5 reorder + a11y:</b> izquierda — arrastre con Pointer Events: el ítem arrastrado se eleva (<code>surface-overlay</code>, borde <code>brand-400</code>, <code>shadow-lift</code>), el <b>placeholder</b> discontinuo marca el destino, auto-scroll en bordes. Derecha — alternativa de teclado (Alt+↑/↓) con anillo de foco y anuncio <code>aria-live</code>. Reduced motion: sin elevación animada, el placeholder aparece sin transición.</div>
+</section>
+
+<!-- ================= FIG 12 ================= -->
+<section class="fig" style="--w:1000px">
+  <div class="plate-label">FIG. 12 — Cola: vacía · ítem no reproducible · menú de acciones de fila</div>
+  <div class="row">
+    <div class="drawer" style="position:relative;top:auto;width:340px;height:420px;border:2px solid var(--color-border-strong)">
+      <div class="dh"><div><div class="kicker" style="font-size:10px">Cola</div><h2>Vacía</h2></div></div>
+      <div class="ctl"><button class="pb sm dis"><svg class="i"><use href="#shuffle"/></svg></button><button class="pb sm dis"><svg class="i"><use href="#repeat"/></svg></button></div>
+      <div class="empty"><div class="ring"><svg class="i i24"><use href="#list"/></svg></div><div class="pt" style="font-size:15px;color:var(--color-on-surface)">Nada en la cola</div><p style="font-size:12px;color:var(--color-neutral-400);max-width:240px">Añade episodios, canciones, tráilers o capítulos con «Añadir a la cola» o reproduce una playlist.</p><div style="display:flex;gap:8px"><button class="btn p sm">Ver mis playlists</button><button class="btn s sm">Explorar</button></div></div>
+    </div>
+    <div class="drawer" style="position:relative;top:auto;width:380px;height:420px;border:2px solid var(--color-border-strong)">
+      <div class="dh"><div><div class="kicker" style="font-size:10px">Cola</div><h2>Ítem no disponible</h2></div></div>
+      <div class="q-scroll"><div class="qs"><span class="plate-label">A continuación</span></div>
+        <div class="qrow bad"><span class="gp"><svg class="i i16"><use href="#grip-v"/></svg></span><div class="th art a4"><span class="kind" style="color:var(--color-danger)"><svg class="i i14"><use href="#alert"/></svg></span></div><div class="tx"><div class="t">Tema sin fuente</div><div class="s" style="color:var(--color-neutral-300)">Se saltará automáticamente</div></div><span class="chip dng">Sin fuente</span></div>
+        <div style="padding:8px 12px;font-size:12px;color:var(--color-neutral-300);display:flex;gap:8px;align-items:center"><svg class="i i16" style="color:var(--color-warning)"><use href="#alert"/></svg><span>M1: <code>/sources</code> devolvió <code>[]</code>.</span><button class="btn sm">Reintentar</button><button class="btn g sm">Quitar</button></div>
+        <div class="qrow"><span class="gp"><svg class="i i16"><use href="#grip-v"/></svg></span><div class="th v art"><span class="kind"><svg class="i i14"><use href="#movie"/></svg></span></div><div class="tx"><div class="t">Kaiju Nº 8 · Ep. 8</div><div class="s">Episodio</div></div><span class="d">23:40</span></div>
+        <div class="qrow bad"><span class="gp"><svg class="i i16"><use href="#grip-v"/></svg></span><div class="th art a5"><span class="kind" style="color:var(--color-danger)"><svg class="i i14"><use href="#lock"/></svg></span></div><div class="tx"><div class="t">Capítulo 14 (privado)</div><div class="s" style="color:var(--color-neutral-300)">Requiere iniciar sesión</div></div><span class="chip dng">Bloqueado</span></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="menu" style="width:250px"><div class="it hl"><svg class="i i16"><use href="#play"/></svg>Reproducir ahora</div><div class="it"><svg class="i i16"><use href="#skip2"/></svg>Reproducir a continuación</div><div class="it"><svg class="i i16"><use href="#pl-add"/></svg>Añadir a playlist<svg class="i i16" style="margin-left:auto"><use href="#chev-r"/></svg></div><div class="it"><svg class="i i16"><use href="#up"/></svg>Subir <span class="v kbd">Alt ↑</span></div><div class="it"><svg class="i i16"><use href="#down"/></svg>Bajar <span class="v kbd">Alt ↓</span></div><div class="sec">Acción</div><div class="it dng"><svg class="i i16"><use href="#trash"/></svg>Quitar de la cola<span class="v kbd">Supr</span></div></div>
+      <div class="note"><span class="plate-label">Menú «⋯» de fila</span>Misma lista que los iconos de hover; es la vía en móvil y teclado.</div>
+    </div>
+  </div>
+  <div class="cap"><b>§5 estados de cola:</b> vacía (CTA a playlists y explorar), no reproducible (miniatura en gris, título tachado, chip <code>danger</code> + motivo; el coordinador lo salta solo), bloqueado/privado, y menú de acciones. «Vaciar cola» pide confirmación (<code>.button-destructive</code> en modal).</div>
+</section>
+
+<!-- ================= FIG 13 ================= -->
+<section class="fig" style="--w:760px">
+  <div class="plate-label">FIG. 13 — Cola en móvil: hoja inferior (bottom sheet)</div>
+  <div class="row">
+    <div class="phone"><div class="ph-body" style="inset:0 0 56px 0;opacity:.5"></div><div class="scrimdim"></div>
+      <div class="sheet" style="top:64px;bottom:0"><span class="gh"></span>
+        <div class="dh"><div><div class="kicker" style="font-size:10px">Cola</div><h2>12 ítems</h2></div><button class="pb"><svg class="i"><use href="#x"/></svg></button></div>
+        <div class="ctl"><button class="pb sm on"><svg class="i"><use href="#shuffle"/></svg></button><button class="pb sm on"><svg class="i"><use href="#repeat1"/></svg></button><div class="vs"><div class="tr"><b style="width:33%"></b></div><span class="th" style="left:33%"></span></div><span class="cv">4 s</span></div>
+        <div class="q-scroll">
+          <div class="qs"><span class="plate-label">Reproduciendo</span></div>
+          <div class="qrow now"><span class="gp"></span><div class="th art a4"><span class="kind"><svg class="i i14"><use href="#music"/></svg></span></div><div class="tx"><div class="t">Unravel</div><div class="s">TK</div></div><span class="eq"><i></i><i></i><i></i></span></div>
+          <div class="qs"><span class="plate-label">A continuación</span></div>
+          <div class="qrow"><span class="gp"><svg class="i i16"><use href="#grip-v"/></svg></span><div class="th v art"><span class="kind"><svg class="i i14"><use href="#movie"/></svg></span></div><div class="tx"><div class="t">Kaiju Nº 8 · Ep. 8</div><div class="s">Episodio</div></div><button class="pb sm"><svg class="i i16"><use href="#dots"/></svg></button></div>
+          <div class="qrow"><span class="gp"><svg class="i i16"><use href="#grip-v"/></svg></span><div class="th art a2"><span class="kind"><svg class="i i14"><use href="#music"/></svg></span></div><div class="tx"><div class="t">Gurenge</div><div class="s">LiSA</div></div><button class="pb sm"><svg class="i i16"><use href="#dots"/></svg></button></div>
+          <div class="qrow bad"><span class="gp"></span><div class="th art a4"><span class="kind"><svg class="i i14"><use href="#alert"/></svg></span></div><div class="tx"><div class="t">Tema sin fuente</div><div class="s">No disponible</div></div><span class="chip dng">!</span></div>
+          <div class="qrow"><span class="gp"><svg class="i i16"><use href="#grip-v"/></svg></span><div class="th art a5"><span class="kind"><svg class="i i14"><use href="#book"/></svg></span></div><div class="tx"><div class="t">Berserk · Cap. 12</div><div class="s">Manga</div></div><button class="pb sm"><svg class="i i16"><use href="#dots"/></svg></button></div>
+        </div>
+        <div class="dfoot"><button class="btn s sm">Guardar playlist</button><button class="btn d sm">Vaciar</button></div></div></div>
+    <div class="note" style="max-width:320px"><span class="plate-label">Móvil</span>Hoja inferior de 85 % de alto, asa de 32×3 px, scrim <code>black/50</code>. Reordenar con asa (arrastre táctil, long-press opcional); acciones por menú «⋯». Repetir cambia ciclo: apagado → cola → uno (<code>repeat1</code>). Cierre: arrastrar hacia abajo, X o Esc.</div></div>
+  <div class="cap"><b>§5 QueuePanel mobile:</b> misma estructura que desktop. Targets ≥ 44 px.</div>
+</section>
+
+<!-- ================= FIG 14 ================= -->
+<section class="fig" style="--w:760px">
+  <div class="plate-label">FIG. 14 — Preferencias · Reproducción</div>
+  <div class="prefs">
+    <nav class="pnav"><div class="kicker">Preferencias</div><a class="cur"><svg class="i i16"><use href="#play"/></svg>Reproducción</a><a><svg class="i i16"><use href="#cc"/></svg>Subtítulos</a><a><svg class="i i16"><use href="#cpu"/></svg>Imagen</a><a><svg class="i i16"><use href="#kbd"/></svg>Atajos</a><a><svg class="i i16"><use href="#book"/></svg>Lector</a></nav>
+    <div class="pbody"><div class="dh"><h2>Reproducción</h2><button class="pb sm"><svg class="i"><use href="#x"/></svg></button></div>
+      <div class="sc">
+        <div class="grp">General</div>
+        <div class="fld"><div><div class="lb">Reproducción automática</div><div class="hp">Al abrir una página con reproductor (autoplay del dock).</div></div><div class="ct"><div class="sw on"></div></div></div>
+        <div class="fld"><div><div class="lb">Siguiente automático</div><div class="hp">Encola y reproduce el siguiente episodio con cuenta atrás (E14).</div></div><div class="ct"><div class="sw on"></div></div></div>
+        <div class="fld"><div><div class="lb">Omitir opening / ending</div><div class="hp">Botón «Omitir» visible 5 s; o saltar solo (E6).</div></div><div class="ct"><div class="seg"><button>Nunca</button><button class="on">Botón</button><button>Auto</button></div></div></div>
+        <div class="fld"><div><div class="lb">Calidad de video</div><div class="hp">Preferencia persistente: Auto, Máxima o fija (E1).</div></div><div class="ct"><div class="seg"><button class="on">Auto</button><button>Máx.</button><button>1080p</button></div></div></div>
+        <div class="fld"><div><div class="lb">Velocidad por defecto</div></div><div class="ct"><div class="sel">1×<svg class="i i16"><use href="#chev-d"/></svg></div></div></div>
+        <div class="fld"><div><div class="lb">Fundido entre pistas</div><div class="hp">Solo música (M6).</div></div><div class="ct" style="width:220px"><div class="vs"><div class="tr"><b style="width:33%"></b></div><span class="th" style="left:33%"></span></div><span class="mono" style="font-size:11px;width:30px">4 s</span></div></div>
+        <div class="grp">Mini-reproductor</div>
+        <div class="fld"><div><div class="lb">Flotar al hacer scroll</div><div class="hp">Al salir el dock del viewport pasa a mini.</div></div><div class="ct"><div class="sw"></div></div></div>
+        <div class="fld"><div><div class="lb">Posiciones de snap</div></div><div class="ct"><div class="seg"><button class="on">Esquinas</button><button>Bordes</button><button>Libre</button></div></div></div>
+        <div class="fld"><div><div class="lb">Tamaño del mini</div></div><div class="ct" style="width:220px"><div class="vs"><div class="tr"><b style="width:45%"></b></div><span class="th" style="left:45%"></span></div><span class="mono" style="font-size:11px;width:44px">320 px</span></div></div>
+      </div>
+      <div class="ft"><button class="btn g sm">Restablecer sección</button><button class="btn p sm">Listo</button></div></div>
+  </div>
+  <div class="cap"><b>§5 Preferencias · E1, E6, E14, M6, §2.6:</b> un panel con 5 secciones (navegación a la izquierda con barra <code>brand-700</code> en la activa). Cambios se aplican al instante (sin «Guardar»); «Restablecer sección» es ghost. En móvil la lista de secciones es la primera pantalla y cada sección una pantalla (FIG. 20).</div>
+</section>
+
+<!-- ================= FIG 15 ================= -->
+<section class="fig" style="--w:760px">
+  <div class="plate-label">FIG. 15 — Preferencias · Subtítulos</div>
+  <div class="prefs">
+    <nav class="pnav"><div class="kicker">Preferencias</div><a><svg class="i i16"><use href="#play"/></svg>Reproducción</a><a class="cur"><svg class="i i16"><use href="#cc"/></svg>Subtítulos</a><a><svg class="i i16"><use href="#cpu"/></svg>Imagen</a><a><svg class="i i16"><use href="#kbd"/></svg>Atajos</a><a><svg class="i i16"><use href="#book"/></svg>Lector</a></nav>
+    <div class="pbody"><div class="dh"><h2>Subtítulos</h2><button class="pb sm"><svg class="i"><use href="#x"/></svg></button></div>
+      <div class="sc">
+        <div class="pv art a2" style="margin:12px 0"><span class="cue" style="font-size:20px;background:rgb(0,0,0,.6)">Esta es la apariencia de tus subtítulos.</span></div>
+        <div class="fld"><div class="lb">Idioma preferido</div><div class="ct"><div class="sel">Español (LatAm)<svg class="i i16"><use href="#chev-d"/></svg></div></div></div>
+        <div class="fld"><div class="lb">Fuente</div><div class="ct"><div class="sel">Nunito Sans<svg class="i i16"><use href="#chev-d"/></svg></div></div></div>
+        <div class="fld"><div class="lb">Tamaño</div><div class="ct" style="width:240px"><div class="vs"><div class="tr"><b style="width:55%"></b></div><span class="th" style="left:55%"></span></div><span class="mono" style="font-size:11px;width:40px">100 %</span></div></div>
+        <div class="fld"><div class="lb">Color del texto</div><div class="ct"><div class="bgsw"><i style="background:var(--color-neutral-50)" class="on"></i><i style="background:var(--color-warning)"></i><i style="background:var(--brand-300)"></i></div></div></div>
+        <div class="fld"><div class="lb">Fondo</div><div class="ct"><div class="seg"><button>Ninguno</button><button class="on">Semi</button><button>Sólido</button></div></div></div>
+        <div class="fld"><div class="lb">Contorno</div><div class="ct"><div class="seg"><button class="on">Ninguno</button><button>Sombra</button><button>Borde</button></div></div></div>
+        <div class="fld"><div class="lb">Posición vertical</div><div class="ct" style="width:240px"><div class="vs"><div class="tr"><b style="width:12%"></b></div><span class="th" style="left:12%"></span></div><span class="mono" style="font-size:11px;width:40px">12 %</span></div></div>
+        <div class="banner info" style="margin-top:12px"><svg class="i"><use href="#info"/></svg><div>Los <b>subtítulos de YouTube</b> los controla YouTube: aquí solo activar/desactivar e idioma si existe (T3).</div></div>
+      </div>
+      <div class="ft"><button class="btn g sm">Restablecer sección</button><button class="btn p sm">Listo</button></div></div>
+  </div>
+  <div class="cap"><b>E11 · T3:</b> vista previa viva sobre arte; todos los controles actualizan el <code>VTTCue</code> en overlay DOM. Los colores de texto se limitan a tokens (neutral-50, warning, brand-300) para garantizar contraste con el fondo semitransparente.</div>
+</section>
+
+<!-- ================= FIG 16 ================= -->
+<section class="fig" style="--w:760px">
+  <div class="plate-label">FIG. 16 — Preferencias · Imagen (WebGPU disponible)</div>
+  <div class="prefs tall">
+    <nav class="pnav"><div class="kicker">Preferencias</div><a><svg class="i i16"><use href="#play"/></svg>Reproducción</a><a><svg class="i i16"><use href="#cc"/></svg>Subtítulos</a><a class="cur"><svg class="i i16"><use href="#cpu"/></svg>Imagen</a><a><svg class="i i16"><use href="#kbd"/></svg>Atajos</a><a><svg class="i i16"><use href="#book"/></svg>Lector</a></nav>
+    <div class="pbody"><div class="dh"><h2>Imagen</h2><button class="pb sm"><svg class="i"><use href="#x"/></svg></button></div>
+      <div class="sc">
+        <div class="banner info" style="margin-top:8px"><svg class="i"><use href="#cpu"/></svg><div><b>WebGPU disponible.</b> Los filtros usan tu GPU y se aplican en directo. Desactivado por defecto.</div></div>
+        <div class="fld" style="border:0"><div><div class="lb">Preajuste</div></div><div class="ct"><div class="seg"><button class="on">Ahorro</button><button>Equilibrado</button><button>Máxima</button><button>Personalizado</button></div></div></div>
+        <div class="grp" style="padding-top:4px">Escalado (upscaling)</div>
+        <div class="up">
+          <div class="upc on"><b>Off</b><small>Sin procesar. Recomendado.</small><span class="chip br">Por defecto</span></div>
+          <div class="upc"><b>CAS</b><small>Nitidez adaptativa, muy ligero.</small><span class="chip ok">Ligero</span></div>
+          <div class="upc"><b>FSR 1.0</b><small>EASU + RCAS. Equilibrado.</small><span class="chip">Medio</span></div>
+          <div class="upc"><b>Anime4K · Ligero</b><small>Líneas más limpias en 720p.</small><span class="chip">Medio</span></div>
+          <div class="upc"><b>Anime4K · Calidad</b><small>Mejor resultado, más carga de GPU.</small><span class="chip warn">Pesado</span></div>
+          <div class="upc"><b>Real-CUGAN</b><small>Red neuronal ONNX.</small><span class="chip warn">Experimental</span></div>
+        </div>
+        <div class="grp">Limpieza previa</div>
+        <div class="fld"><div><div class="lb">Deblock / denoise espacial</div><div class="hp">Quita bloques y ruido «mosquito» antes de escalar.</div></div><div class="ct"><div class="seg"><button class="on">Off</button><button>Suave</button><button>Medio</button><button>Fuerte</button></div></div></div>
+        <div class="fld"><div><div class="lb">Denoise temporal</div><div class="hp" style="color:var(--color-warning)">Puede causar efecto fantasma en movimientos rápidos.</div></div><div class="ct"><div class="sw"></div></div></div>
+        <div class="fld"><div><div class="lb">Deband (+ dither)</div><div class="hp">Suaviza bandas en degradados.</div></div><div class="ct"><div class="seg"><button class="on">Off</button><button>Suave</button><button>Medio</button><button>Fuerte</button></div></div></div>
+        <div class="grp">Salida</div>
+        <div class="fld"><div><div class="lb">Resolución de salida</div></div><div class="ct"><div class="seg"><button class="on">Auto</button><button>720p</button><button>1080p</button><button>1440p</button><button>4K</button></div></div></div>
+        <div class="fld"><div><div class="lb">Overlay de frame-time</div><div class="hp">Muestra ms/frame y fotogramas perdidos sobre el video.</div></div><div class="ct"><div class="sw on"></div></div></div>
+        <div class="fld"><div><div class="lb">Desactivar si pierde fotogramas</div><div class="hp">Solo si tú lo permites. Aviso previo de 3 s.</div></div><div class="ct"><div class="sw"></div></div></div>
+      </div>
+      <div class="ft"><button class="btn g sm">Restablecer sección</button><button class="btn p sm">Listo</button></div></div>
+  </div>
+  <div class="cap"><b>E15 · §4 · R8:</b> seis escaladores, limpieza (deblock/denoise, temporal con aviso de fantasma, deband), resolución de salida, preajustes Ahorro / Equilibrado / Máxima / Personalizado, overlay de frame-time y auto-desactivado opcional. «Off» es el valor por defecto. Anime4K Restore desactiva nuestro denoise (se explica en un tooltip). Interpolación de fotogramas fuera de alcance. Se desactivan durante Cast / Remote Playback.</div>
+</section>
+
+<!-- ================= FIG 17 ================= -->
+<section class="fig" style="--w:760px">
+  <div class="plate-label">FIG. 17 — Preferencias · Imagen (GPU no compatible: deshabilitado con motivo)</div>
+  <div class="prefs tall">
+    <nav class="pnav"><div class="kicker">Preferencias</div><a><svg class="i i16"><use href="#play"/></svg>Reproducción</a><a><svg class="i i16"><use href="#cc"/></svg>Subtítulos</a><a class="cur"><svg class="i i16"><use href="#cpu"/></svg>Imagen</a><a><svg class="i i16"><use href="#kbd"/></svg>Atajos</a><a><svg class="i i16"><use href="#book"/></svg>Lector</a></nav>
+    <div class="pbody"><div class="dh"><h2>Imagen</h2><button class="pb sm"><svg class="i"><use href="#x"/></svg></button></div>
+      <div class="sc">
+        <div class="banner" style="margin-top:8px"><svg class="i"><use href="#alert"/></svg><div><b>Tu dispositivo no puede aplicar filtros de imagen.</b><br><span style="color:var(--color-neutral-300)">Motivo: este navegador no ofrece WebGPU ni WebGL2 (o la aceleración por hardware está desactivada). El video se reproduce sin procesar.</span><div style="margin-top:8px;display:flex;gap:8px"><button class="btn s sm">Cómo activarlo</button><button class="btn g sm">Volver a comprobar</button></div></div></div>
+        <div class="fld" style="border:0;opacity:.45"><div class="lb">Preajuste</div><div class="ct"><div class="seg"><button class="on dis">Ahorro</button><button class="dis">Equilibrado</button><button class="dis">Máxima</button></div></div></div>
+        <div class="grp">Escalado (upscaling)</div>
+        <div class="up">
+          <div class="upc on"><b>Off</b><small>Único modo disponible.</small><span class="chip br">Activo</span></div>
+          <div class="upc dis" aria-disabled="true"><b>CAS</b><small>Requiere WebGL2.</small><span class="chip"><svg class="i i14"><use href="#lock"/></svg>No disponible</span></div>
+          <div class="upc dis"><b>FSR 1.0</b><small>Requiere WebGL2.</small><span class="chip"><svg class="i i14"><use href="#lock"/></svg>No disponible</span></div>
+          <div class="upc dis"><b>Anime4K · Ligero</b><small>Requiere WebGL2.</small><span class="chip"><svg class="i i14"><use href="#lock"/></svg>No disponible</span></div>
+          <div class="upc dis"><b>Anime4K · Calidad</b><small>Requiere WebGL2.</small><span class="chip"><svg class="i i14"><use href="#lock"/></svg>No disponible</span></div>
+          <div class="upc dis"><b>Real-CUGAN</b><small>Requiere WebGPU.</small><span class="chip"><svg class="i i14"><use href="#lock"/></svg>No disponible</span></div>
+        </div>
+        <div class="banner info" style="margin-top:14px"><svg class="i"><use href="#info"/></svg><div><b>Caso parcial: solo WebGL2.</b> Real-CUGAN queda deshabilitado con «Requiere WebGPU»; CAS, FSR y Anime4K siguen activos.</div></div>
+        <div class="grp">Limpieza y salida</div>
+        <div class="fld" style="opacity:.45"><div><div class="lb">Deblock · Deband · Resolución de salida</div><div class="hp">Se activan cuando haya un backend de filtros.</div></div><div class="ct"><div class="seg"><button class="dis on">Off</button></div></div></div>
+        <div class="fld" style="opacity:.45"><div class="lb">Overlay de frame-time</div><div class="ct"><div class="sw dis"></div></div></div>
+      </div>
+      <div class="ft"><button class="btn g sm">Restablecer sección</button><button class="btn p sm">Listo</button></div></div>
+  </div>
+  <div class="cap"><b>§4 compatibilidad:</b> sin soporte las opciones se muestran <b>deshabilitadas con la razón visible</b> (no ocultas), <code>opacity .45</code> + borde discontinuo + candado, y <code>aria-disabled</code> con descripción. Contraste del texto del motivo ≥ 4.5:1 (no depende de opacidad: el motivo va en el banner).</div>
+</section>
+
+<!-- ================= FIG 18 ================= -->
+<section class="fig" style="--w:760px">
+  <div class="plate-label">FIG. 18 — Preferencias · Atajos (mapa editable)</div>
+  <div class="prefs tall">
+    <nav class="pnav"><div class="kicker">Preferencias</div><a><svg class="i i16"><use href="#play"/></svg>Reproducción</a><a><svg class="i i16"><use href="#cc"/></svg>Subtítulos</a><a><svg class="i i16"><use href="#cpu"/></svg>Imagen</a><a class="cur"><svg class="i i16"><use href="#kbd"/></svg>Atajos</a><a><svg class="i i16"><use href="#book"/></svg>Lector</a></nav>
+    <div class="pbody"><div class="dh"><h2>Atajos</h2><button class="pb sm"><svg class="i"><use href="#x"/></svg></button></div>
+      <div class="sc">
+        <div class="hp" style="padding:10px 0;font-size:12px;color:var(--color-neutral-400)">Solo actúan con el foco en el reproductor o el shell; nunca dentro de campos de texto. Pulsa una tecla para reasignar.</div>
+        <table class="kmap">
+          <tr><td class="gh" colspan="2">Reproducción</td></tr>
+          <tr><td>Reproducir / pausar</td><td><span class="kbd">Espacio</span> <span class="kbd">K</span></td></tr>
+          <tr><td>Retroceder / adelantar 10 s</td><td><span class="kbd">J</span> <span class="kbd">L</span></td></tr>
+          <tr><td>Retroceder / adelantar 5 s</td><td><span class="kbd">←</span> <span class="kbd">→</span></td></tr>
+          <tr><td>Volumen</td><td><span class="kbd">↑</span> <span class="kbd">↓</span></td></tr>
+          <tr><td>Silenciar</td><td><span class="kbd">M</span></td></tr>
+          <tr><td>Velocidad − / +</td><td><span class="kbd">&lt;</span> <span class="kbd">&gt;</span></td></tr>
+          <tr><td>Saltar a %</td><td><span class="kbd">0</span>–<span class="kbd">9</span></td></tr>
+          <tr><td class="gh" colspan="2">Cola y pistas</td></tr>
+          <tr><td>Siguiente / anterior</td><td><span class="kbd">N</span> <span class="kbd">Shift+N</span></td></tr>
+          <tr><td>Omitir segmento</td><td><span class="kbd rec">Pulsa una tecla…</span> <button class="btn g sm">Cancelar</button></td></tr>
+          <tr><td class="gh" colspan="2">Ventana</td></tr>
+          <tr><td>Pantalla completa</td><td><span class="kbd">F</span></td></tr>
+          <tr><td>Picture-in-Picture</td><td><span class="kbd err">C</span> <span class="chip dng">En conflicto: Subtítulos</span></td></tr>
+          <tr><td>Subtítulos</td><td><span class="kbd">C</span></td></tr>
+          <tr><td>Mover mini-reproductor</td><td><span class="kbd">Alt+flechas</span></td></tr>
+          <tr><td>Reordenar en cola</td><td><span class="kbd">Alt+↑↓</span></td></tr>
+        </table>
+      </div>
+      <div class="ft"><button class="btn g sm">Restablecer atajos</button><button class="btn p sm">Listo</button></div></div>
+  </div>
+  <div class="cap"><b>E12:</b> mapa editable. Fila con <code>.kbd</code> (chip mono con borde inferior de 2 px). Estados: normal · grabando (<code>brand-400</code>, «Pulsa una tecla…», Esc cancela) · conflicto (<code>danger</code> + nombre de la otra acción, hay que resolverlo). Acciones sin tecla muestran «Asignar». Los atajos de Alt+flechas del mini (§2.6) son fijos.</div>
+</section>
+
+<!-- ================= FIG 19 ================= -->
+<section class="fig" style="--w:760px">
+  <div class="plate-label">FIG. 19 — Preferencias · Lector (manga)</div>
+  <div class="prefs tall">
+    <nav class="pnav"><div class="kicker">Preferencias</div><a><svg class="i i16"><use href="#play"/></svg>Reproducción</a><a><svg class="i i16"><use href="#cc"/></svg>Subtítulos</a><a><svg class="i i16"><use href="#cpu"/></svg>Imagen</a><a><svg class="i i16"><use href="#kbd"/></svg>Atajos</a><a class="cur"><svg class="i i16"><use href="#book"/></svg>Lector</a></nav>
+    <div class="pbody"><div class="dh"><h2>Lector</h2><button class="pb sm"><svg class="i"><use href="#x"/></svg></button></div>
+      <div class="sc">
+        <div class="grp">Lectura</div>
+        <div class="fld stack"><div class="lb">Modo de lectura <span class="chip" style="margin-left:6px">R4</span></div><div class="pgrid"><div class="u on">Una página</div><div class="u">Doble página</div><div class="u">Vertical continuo</div></div></div>
+        <div class="fld"><div><div class="lb">Dirección</div><div class="hp">Por defecto según tipo: manga → RTL, manhwa → vertical.</div></div><div class="ct"><div class="seg"><button class="on">Auto</button><button>RTL</button><button>LTR</button><button>Vertical</button></div></div></div>
+        <div class="fld"><div class="lb">Ajuste de zoom</div><div class="ct"><div class="seg"><button class="on">Ancho</button><button>Alto</button><button>Original</button></div></div></div>
+        <div class="fld"><div class="lb">Animación de página</div><div class="ct"><div class="seg"><button>Ninguna</button><button class="on">Deslizar</button><button>Fundido</button><button>Curl</button></div></div></div>
+        <div class="fld"><div class="hp" style="max-width:100%;color:var(--color-neutral-300)">Con «reducir movimiento» del sistema, se fuerza «Ninguna».</div></div>
+        <div class="fld"><div><div class="lb">Zonas táctiles</div><div class="hp">Izquierda / centro / derecha para pasar página (R12).</div></div><div class="ct"><div class="sw on"></div></div></div>
+        <div class="fld"><div><div class="lb">Precargar páginas</div></div><div class="ct" style="width:200px"><div class="vs"><div class="tr"><b style="width:40%"></b></div><span class="th" style="left:40%"></span></div><span class="mono" style="font-size:11px;width:40px">+4</span></div></div>
+        <div class="grp">Imagen y fondo</div>
+        <div class="fld"><div class="lb">Fondo <span class="chip" style="margin-left:6px">R13</span></div><div class="ct"><div class="bgsw"><i style="background:var(--color-surface)" class="on"></i><i style="background:var(--color-neutral-50)"></i><i style="background:var(--color-paper,#e9e6df)"></i></div></div></div>
+        <div class="fld"><div class="lb">Recortar márgenes</div><div class="ct"><div class="sw"></div></div></div>
+        <div class="fld"><div class="lb">Brillo</div><div class="ct" style="width:220px"><div class="vs"><div class="tr"><b style="width:70%"></b></div><span class="th" style="left:70%"></span></div><span class="mono" style="font-size:11px;width:40px">100 %</span></div></div>
+        <div class="fld"><div><div class="lb">Filtro nocturno</div><div class="hp">Tono cálido y menos luz azul.</div></div><div class="ct"><div class="sw"></div></div></div>
+        <div class="fld"><div><div class="lb">Mejorar imagen (escalado)</div><div class="hp">Reutiliza FIG. 16 sobre cada página (R8). Opcional.</div></div><div class="ct"><div class="sel">Off<svg class="i i16"><use href="#chev-d"/></svg></div></div></div>
+      </div>
+      <div class="ft"><button class="btn g sm">Restablecer sección</button><button class="btn p sm">Listo</button></div></div>
+  </div>
+  <div class="cap"><b>R4, R5, R6, R8, R10, R12, R13:</b> los campos de esta sección son los que pide el lector (MANGA puede pedirme cambios por mensaje; quedan en <code>shared-patterns.md</code>). Los valores de fondo usan tokens (<code>surface</code>, <code>neutral-50</code>, <code>paper</code>).</div>
+</section>
+
+<!-- ================= FIG 20 ================= -->
+<section class="fig" style="--w:760px">
+  <div class="plate-label">FIG. 20 — Preferencias en móvil: lista de secciones → detalle</div>
+  <div class="row">
+    <div class="phone"><div class="ph-h"><svg class="i" style="color:var(--color-neutral-50)"><use href="#x"/></svg>&nbsp;Preferencias</div>
+      <div style="position:absolute;inset:48px 0 0 0;background:var(--color-surface-raised)">
+        <div class="mfield"><span style="display:flex;gap:10px;align-items:center"><svg class="i"><use href="#play"/></svg>Reproducción</span><svg class="i i16"><use href="#chev-r"/></svg></div>
+        <div class="mfield"><span style="display:flex;gap:10px;align-items:center"><svg class="i"><use href="#cc"/></svg>Subtítulos</span><svg class="i i16"><use href="#chev-r"/></svg></div>
+        <div class="mfield"><span style="display:flex;gap:10px;align-items:center"><svg class="i"><use href="#cpu"/></svg>Imagen<span class="chip warn">Sin GPU</span></span><svg class="i i16"><use href="#chev-r"/></svg></div>
+        <div class="mfield"><span style="display:flex;gap:10px;align-items:center"><svg class="i"><use href="#kbd"/></svg>Atajos<span class="chip">solo teclado</span></span><svg class="i i16"><use href="#chev-r"/></svg></div>
+        <div class="mfield"><span style="display:flex;gap:10px;align-items:center"><svg class="i"><use href="#book"/></svg>Lector</span><svg class="i i16"><use href="#chev-r"/></svg></div>
+      </div></div>
+    <div class="phone"><div class="ph-h"><svg class="i" style="color:var(--color-neutral-50)"><use href="#prev"/></svg>&nbsp;Imagen</div>
+      <div style="position:absolute;inset:48px 0 0 0;background:var(--color-surface-raised);padding:12px;display:flex;flex-direction:column;gap:10px;overflow:hidden">
+        <div class="banner info" style="font-size:12px"><svg class="i"><use href="#cpu"/></svg><div><b>WebGPU disponible</b></div></div>
+        <div class="plate-label">Escalado</div>
+        <div class="upc on"><b>Off</b><small>Sin procesar. Por defecto.</small></div>
+        <div class="upc"><b>CAS</b><small>Nitidez adaptativa, ligero.</small></div>
+        <div class="upc"><b>Anime4K · Ligero</b><small>Líneas más limpias.</small></div>
+        <div class="upc dis"><b>Real-CUGAN</b><small>Requiere WebGPU.</small></div>
+      </div></div>
+    <div class="note" style="max-width:260px"><span class="plate-label">Móvil</span>Pantalla de lista (filas de 56 px) y de detalle con botón atrás. «Atajos» se muestra solo si hay teclado físico. Los controles segmentados pasan a selects nativos si no caben.</div>
+  </div>
+  <div class="cap"><b>§5 Preferencias mobile.</b></div>
+</section>
+
+</main>
+</body>
+</html>

@@ -17,21 +17,22 @@ Architecture and full requirement list: `docs/research/unified-media-player.md` 
 
 ## Tasks
 
-| ID  | S#         | Unit                                                                                                                                 | Status  | Commit |
-| --- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------- | ------ |
-| A0  | S10        | Architecture + requirements document (`docs/research/unified-media-player.md`) and this feature doc                                  | done    | —      |
-| F0  | S1, S2, S9 | Core: types, queue reducer, seeded shuffle, commands, zustand store, LocalTransport, persistence                                     | pending |        |
-| F1  | S1, S5, S8 | Persistent MediaShell + PlayerDock + MiniPlayer + basic coordinator + MusicEngine (audio); vanilla launchers to `dispatch`; play log | pending |        |
-| F2  | S3, S8     | EpisodeEngine in the shell: real resume, failover kept, auto-hiding skip, speed, shortcuts, Media Session; delete legacy player      | pending |        |
-| F3  | S2         | QueuePanel: reorder (drag + keyboard), history, shuffle/repeat, crossfade + preload, playlists/mixes into the queue                  | pending |        |
-| F4  | S3         | Language × mode matrix, subtitle styling, Document PiP, next-episode overlay                                                         | pending |        |
-| F5  | S5         | Audio/video mode, versions/resolutions, karaoke view, previews slot, loudness                                                        | pending |        |
-| F6  | S6         | YouTubeEngine with poster facade, arbitrary YouTube links                                                                            | pending |        |
-| F7  | S3         | Remote Playback / Cast / AirPlay                                                                                                     | pending |        |
-| F8  | S7         | Manga reader with fixture + local-file sources (images, CBZ, PDF, modes, zoom, languages, animations)                                | pending |        |
-| F9  | S4         | Filter pipeline: deblock/denoise, deband, upscalers, output resolution, presets (video + manga)                                      | pending |        |
-| F10 | S3         | Backend quality normalization / variant probe (coordinate with playback sessions)                                                    | pending |        |
-| F11 | S9         | Party mode: WS backend, PartyTransport, clock + drift sync                                                                           | pending |        |
+| ID  | S#         | Unit                                                                                                                                        | Status  | Commit |
+| --- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------ |
+| A0  | S10        | Architecture + requirements document (`docs/research/unified-media-player.md`) and this feature doc                                         | done    | —      |
+| D0  | S1–S9      | Mockups per experience in `docs/mockups/player/` (shell, episode, trailer, music, manga) + `shared-patterns.md` v3 — awaiting user approval | review  |        |
+| F0  | S1, S2, S9 | Core: types, queue reducer, seeded shuffle, commands, zustand store, LocalTransport, persistence                                            | pending |        |
+| F1  | S1, S5, S8 | Persistent MediaShell + PlayerDock + MiniPlayer + basic coordinator + MusicEngine (audio); vanilla launchers to `dispatch`; play log        | pending |        |
+| F2  | S3, S8     | EpisodeEngine in the shell: real resume, failover kept, auto-hiding skip, speed, shortcuts, Media Session; delete legacy player             | pending |        |
+| F3  | S2         | QueuePanel: reorder (drag + keyboard), history, shuffle/repeat, crossfade + preload, playlists/mixes into the queue                         | pending |        |
+| F4  | S3         | Language × mode matrix, subtitle styling, Document PiP, next-episode overlay                                                                | pending |        |
+| F5  | S5         | Audio/video mode, versions/resolutions, karaoke view, previews slot, loudness                                                               | pending |        |
+| F6  | S6         | YouTubeEngine with poster facade, arbitrary YouTube links                                                                                   | pending |        |
+| F7  | S3         | Remote Playback / Cast / AirPlay                                                                                                            | pending |        |
+| F8  | S7         | Manga reader with fixture + local-file sources (images, CBZ, PDF, modes, zoom, languages, animations)                                       | pending |        |
+| F9  | S4         | Filter pipeline: deblock/denoise, deband, upscalers, output resolution, presets (video + manga)                                             | pending |        |
+| F10 | S3         | Backend quality normalization / variant probe (coordinate with playback sessions)                                                           | pending |        |
+| F11 | S9         | Party mode: WS backend, PartyTransport, clock + drift sync                                                                                  | pending |        |
 
 UI tasks start from a user-approved mockup. Phases touching `src/domains/streaming/**`, `/api/stream/*` or the Video.js player coordinate with `playback-resilience.md` / `silent-playback.md`.
 
@@ -43,4 +44,5 @@ UI tasks start from a user-approved mockup. Phases touching `src/domains/streami
 - **L4 (2026-12-12, user questions → plan changes):** "esto significa que el mini player no se puede mover o arrastrar a la posicion que uno quiera?" → no: drag/snap/resize/remembered position specified (§2.6). Quality preference stored as mode + height, not level index (E1). HLS quality normalization cases A–E (§3.1.1). YouTube via Vidstack-style hidden iframe + `postMessage` (§3.3). "me gustaria ver un diagrama funcional de todo eso" → diagrams A–E (§2.8). Plan approved.
 - **L5 (2026-12-12, evidence at write time, `origin/master` 27518706):** failover (`source-fallback`) and the language menu already exist in `videojs-episode-player/`; `initialTime` is still not passed by `src/pages/anime/[malId]/episode/[number].astro`; music sources/lyrics/previews/plays/playlists backend exists (`docs/specs/music-*.md`, `playlists.md`) with frontend handed off (`music-player.md` L43). Document reconciled to that state.
 - **L6 (2026-12-12, user, verbatim):** "guardalo en el repo" → this file + `docs/research/unified-media-player.md` on branch `docs/media-player-architecture`.
-- **Next:** user decides commit/PR, then F0.
+- **L7 (2026-12-12, user, verbatim):** "utiliza multiajentes, siñete a las reglas de codigo y testing de @AGENTS.md, antes de codigo me gustaria que me diseñaran un mockup para cada experiencia de usuario con los diferentes nucleos de reproduccion nota ya en main hay fuente de manga y ui primitiva, actualiza contra main y coloca a un agente a construir cada uno la forma en que se ven los player, @AGENTS.md @DESIGN.md que analicen el sistema de diseño y los patrones de otros componentes y que se comuniquen entre si para seguir patrones similares y mas uniformidad" → four Orca workers (SHELL, VIDEO, MUSIC, MANGA) on branch `docs/player-mockups` from `origin/master` 3a54648c. SHELL owned `shared-patterns.md` (v1 → v3: MUSIC, MANGA and VIDEO proposals reconciled; manga mini-player FIG. 25 realigned to the shell card; trailer FIG. 05 moved to pill actions). Evidence: no manga chapter/page source on app `master` (catalog only; scraper `main` has a MangaDex client for images only), so the reader mockup uses placeholder pages; "UI primitives" taken as `src/shared/components/`. Mockups are static HTML, not checked in a browser. `docs/mockups` excluded from Biome (static design artboards, ~700 a11y/style diagnostics that do not apply to shipped code). Artifacts: shell https://claude.ai/artifact/1ErzVQ1d6EyE3qoBapcdye · episode https://claude.ai/artifact/7yoGqqbUAt2oNspbeML8ZK · trailer https://claude.ai/artifact/AyXvNuUqC4PhVZEb5xoeQq · music https://claude.ai/artifact/GXENCpqoZqkYoPVECRDfJP · manga https://claude.ai/artifact/Y7dz7sNjEurpNzhUFdN3fp (episode/trailer artifacts predate SHELL's last token patch; the repo files are the source of truth).
+- **Next:** user reviews the mockups and answers the open design questions, then F0.

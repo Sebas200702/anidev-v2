@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Music Player Mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Kode+Mono:wght@400..700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* Real tokens copied from src/styles/tokens.css */
+:root {
+  color-scheme: dark;
+  --brand-50:#f2f6ff;--brand-100:#e2ecff;--brand-200:#c6daff;--brand-300:#a1c2ff;--brand-400:#7ba9ff;--brand-500:#4a89ff;--brand-600:#1d6cff;--brand-700:#1858cf;--brand-800:#103c8d;--brand-900:#0b2960;--brand-950:#05132d;
+  --on-brand:#fff;
+  --neutral-950:#121212;--neutral-900:#3d3d3d;--neutral-800:#454545;--neutral-700:#4f4f4f;--neutral-600:#5d5d5d;--neutral-500:#6d6d6d;--neutral-400:#888;--neutral-300:#b0b0b0;--neutral-200:#d1d1d1;--neutral-100:#e7e7e7;--neutral-50:#f6f6f6;
+  --surface:#121212;--surface-raised:#1c1c1c;--surface-overlay:#242424;
+  --on-surface:#f6f6f6;--on-surface-muted:#b0b0b0;--on-surface-subtle:#888;
+  --border:#454545;--border-strong:#4f4f4f;--focus:var(--brand-400);
+  --success:#7fb069;--warning:#f4d35e;--danger:#cd4631;--danger-deep:#7f1d1d;--on-danger:#fff;
+  --editorial-accent:var(--brand-700);--editorial-ink:var(--brand-300);
+  --font-label:'Kode Mono',ui-monospace,monospace;--font-body:'Nunito Sans',system-ui,sans-serif;
+  --shadow-hard-sm:2px 2px 0 0 var(--brand-700);--shadow-hard:4px 4px 0 0 var(--brand-700);
+  --shadow-lift:0 10px 24px rgb(0 0 0 / .5);
+  --vinyl:#0c0c0c;--vinyl-groove:#151515;
+  --r:2px;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--surface);color:var(--on-surface);font-family:var(--font-body);font-size:14px;line-height:1.4;padding:48px 32px 96px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.s14{width:14px;height:14px}.ic.s16{width:16px;height:16px}.ic.s24{width:24px;height:24px}.ic.s32{width:32px;height:32px}.ic.s48{width:48px;height:48px}.ic.s64{width:64px;height:64px}
+.ic.fill{fill:currentColor}
+.spin{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+
+/* canvas */
+.wrap{max-width:1320px;margin:0 auto}
+.hero h1{font-family:var(--font-label);font-size:40px;letter-spacing:-.02em;text-transform:uppercase;font-weight:700}
+.hero p{color:var(--on-surface-muted);max-width:760px;margin-top:12px}
+.plate{font-family:var(--font-label);color:var(--on-surface-subtle);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.kicker{font-family:var(--font-label);color:var(--editorial-ink);font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.kicker:before{content:"";height:1px;width:24px;background:currentColor}
+.sec-h{margin:72px 0 24px;border-top:1px solid var(--border);padding-top:16px;display:flex;justify-content:space-between;gap:16px;align-items:baseline;flex-wrap:wrap}
+.sec-h h2{font-family:var(--font-label);font-size:24px;text-transform:uppercase;letter-spacing:-.01em}
+.row{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.board{margin-bottom:40px}
+.board>h3{font-family:var(--font-label);font-size:16px;text-transform:uppercase;letter-spacing:.04em;margin:4px 0 12px}
+.cap{margin-top:10px;font-size:12px;color:var(--on-surface-subtle);max-width:70ch}
+.cap b{font-family:var(--font-label);color:var(--editorial-ink);font-weight:700;letter-spacing:.1em;margin-right:8px}
+.stage{background:var(--surface);border:1px solid var(--border);padding:20px;position:relative}
+.stage.pad0{padding:0}
+.w-full{width:100%}.w-lg{width:1120px;max-width:100%}.w-md{width:760px;max-width:100%}.w-sm{width:520px;max-width:100%}.w-ph{width:360px}
+.note{border:1px dashed var(--border-strong);color:var(--on-surface-muted);padding:12px;font-size:12px}
+.note b{font-family:var(--font-label);font-size:10px;letter-spacing:.2em;color:var(--on-surface-subtle);text-transform:uppercase;display:block;margin-bottom:4px}
+.skel{background:var(--surface-overlay);height:10px;border-radius:2px}
+
+/* page mock */
+.topbar{height:48px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:0 20px;font-family:var(--font-label);font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--on-surface-muted)}
+.topbar .logo{color:var(--on-surface);font-weight:700}
+.crumbs{font-family:var(--font-label);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-surface-subtle);padding:16px 24px 0}
+
+/* art placeholder (music-cover plate) */
+.art{background:linear-gradient(135deg,var(--brand-900),var(--brand-950));border:1px solid var(--border-strong);display:grid;place-items:center;color:var(--brand-300);position:relative;overflow:hidden;border-radius:2px;flex:none}
+.art:before{content:"";position:absolute;inset:-30%;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 10px,rgb(255 255 255/.04) 10px 11px)}
+.art .ic{position:relative}
+.art.lg{width:280px;height:280px;box-shadow:var(--shadow-lift)}
+.art.md{width:160px;height:160px;box-shadow:var(--shadow-lift)}
+.art.sm{width:56px;height:56px}.art.xs{width:40px;height:40px}.art.fl{width:100%;aspect-ratio:1;box-shadow:var(--shadow-lift)}
+
+/* chips */
+.chip{font-family:var(--font-label);font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;padding:2px 6px;border-radius:2px;background:var(--editorial-accent);color:#f6f6f6;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.chip.out{background:transparent;border:1px solid var(--border-strong);color:var(--on-surface-muted)}
+.chip.ink{background:transparent;border:1px solid var(--brand-700);color:var(--editorial-ink)}
+.chip.dash{background:transparent;border:1px dashed var(--brand-300);color:var(--editorial-ink)}
+.chip.warn{background:transparent;border:1px solid var(--warning);color:var(--warning)}
+.chip.err{background:transparent;border:1px solid var(--danger);color:#f0907f}
+.chip.ok{background:transparent;border:1px solid var(--success);color:var(--success)}
+
+/* docked surface */
+.dock{background:var(--surface-raised);border:1px solid var(--border);position:relative;overflow:hidden}
+.dock-body{display:flex;gap:32px;padding:32px;min-height:344px}
+.meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.ctx{font-family:var(--font-label);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--on-surface-subtle);display:flex;gap:6px;align-items:center}
+.ctx a{color:var(--editorial-ink);text-decoration:underline;text-underline-offset:3px}
+.ttl{font-family:var(--font-label);font-size:28px;font-weight:700;line-height:1.15;letter-spacing:-.01em}
+.sub{font-size:13px;color:var(--on-surface-muted)}
+.sub b{color:var(--on-surface);font-weight:600}
+.peek{margin-top:auto;border-left:2px solid var(--brand-700);padding-left:14px;display:flex;flex-direction:column;gap:2px;font-weight:700;font-size:18px;color:var(--neutral-400)}
+.peek .on{color:var(--on-surface)}
+.peek small{font-weight:400;font-size:12px;color:var(--on-surface-subtle);letter-spacing:.14em;font-family:var(--font-label);text-transform:uppercase;margin-bottom:4px}
+
+/* control bar (shared-patterns §2) */
+.bar{position:relative;padding:0 16px 8px}
+.bar.media{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(to top,rgb(0 0 0/.85),transparent);padding-top:40px}
+.sl{height:16px;position:relative;cursor:pointer;display:flex;align-items:center}
+.sl i.tr{position:absolute;left:0;right:0;height:4px;background:rgb(255 255 255/.3);border-radius:0}
+.sl.pn i.tr{background:var(--neutral-700)}
+.sl i.bf{position:absolute;left:0;height:4px;background:rgb(255 255 255/.45)}
+.sl i.fl{position:absolute;left:0;height:4px;background:var(--brand-700)}
+.sl i.th{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--neutral-50);margin-left:-7px;box-shadow:0 0 0 1px rgb(0 0 0/.4)}
+.sl.big i.tr,.sl.big i.bf,.sl.big i.fl{height:6px}
+.btns{height:44px;display:flex;align-items:center;gap:2px}
+.sp{flex:1}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:2px;color:var(--neutral-50);position:relative;flex:none}
+.ib:hover{background:rgb(255 255 255/.1)}
+.ib.dim{color:var(--neutral-300)}
+.ib.on{color:var(--brand-300)}
+.ib.on:after{content:"";position:absolute;left:8px;right:8px;bottom:3px;height:3px;background:var(--brand-700)}
+.ib[disabled],.ib.off{opacity:.4;cursor:not-allowed}
+.ib.sm{width:36px;height:36px}
+.lb{height:44px;padding:0 12px;display:flex;align-items:center;gap:6px;font-family:var(--font-label);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--neutral-400);border-radius:2px;white-space:nowrap}
+.lb b{color:var(--neutral-50);font-weight:400}
+.lb:hover{background:rgb(255 255 255/.1)}
+.lb.on{color:var(--brand-300)}
+.tm{font-family:var(--font-label);font-size:12px;font-variant-numeric:tabular-nums;color:var(--neutral-200);padding:0 8px;white-space:nowrap}
+.tm span{color:var(--neutral-400)}
+.vol{display:flex;align-items:center}
+.vol .sl{width:80px}
+.seg{display:flex;border:1px solid var(--border-strong);border-radius:2px;height:36px;margin:0 6px}
+.seg button{display:flex;align-items:center;gap:6px;padding:0 10px;font-family:var(--font-label);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--neutral-400);position:relative}
+.seg button+button{border-left:1px solid var(--border-strong)}
+.seg button.on{color:var(--brand-300);background:rgb(255 255 255/.06)}
+.seg button.on:after{content:"";position:absolute;left:8px;right:8px;bottom:2px;height:3px;background:var(--brand-700)}
+.seg button[disabled]{opacity:.4;cursor:not-allowed}
+
+/* menus (shared-patterns §5) */
+.menu{background:rgb(18 18 18/.95);border:1px solid var(--neutral-700);border-radius:2px;padding:8px 0;min-width:220px;font-size:14px;box-shadow:var(--shadow-lift);backdrop-filter:blur(8px)}
+.menu.abs{position:absolute;z-index:5}
+.mi{display:flex;align-items:center;gap:10px;padding:8px 16px;min-height:36px;color:var(--neutral-300);font-weight:600;width:100%;text-align:left}
+.mi:hover,.mi.hl{background:rgb(255 255 255/.1)}
+.mi.ck{color:var(--neutral-50)}
+.mi .r{margin-left:auto;color:var(--brand-300);display:flex;align-items:center;gap:6px}
+.mi .r.v{color:var(--neutral-300);font-family:var(--font-label);font-size:11px}
+.mi small{display:block;font-weight:400;font-size:12px;color:var(--neutral-400)}
+.mi[aria-disabled=true]{opacity:.4;cursor:not-allowed}
+.mh{font-family:var(--font-label);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--neutral-400);padding:8px 16px 4px;border-top:1px solid var(--neutral-800);margin-top:4px}
+.mh:first-child{border-top:0;margin-top:0}
+.sw{width:36px;height:20px;border:2px solid var(--neutral-500);border-radius:2px;position:relative;margin-left:auto;flex:none}
+.sw:after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;background:var(--neutral-400)}
+.sw.on{border-color:var(--brand-700);background:var(--brand-700)}
+.sw.on:after{left:auto;right:2px;background:var(--neutral-50)}
+.hint{font-size:12px;color:var(--neutral-400);padding:4px 16px}
+
+/* buttons: pill-action over media, solid in panels */
+.pill{height:36px;padding:0 16px;border:2px solid var(--neutral-50);background:rgb(18 18 18/.8);backdrop-filter:blur(6px);font-family:var(--font-label);font-size:11px;letter-spacing:.18em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;border-radius:2px;color:var(--neutral-50)}
+.pill:hover{background:var(--neutral-50);color:var(--surface)}
+.btn{font-family:var(--font-label);font-size:12px;letter-spacing:.18em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:2px;border:2px solid;white-space:nowrap}
+.btn.pri{background:var(--editorial-accent);border-color:var(--border-strong);color:#f6f6f6;box-shadow:var(--shadow-hard-sm)}
+.btn.sec{border-color:var(--on-surface-muted);color:var(--on-surface)}
+.btn.gho{border:2px dashed var(--border-strong);color:var(--on-surface-muted)}
+.btn.sm{padding:6px 12px;font-size:11px}
+.btn.xs{padding:4px 10px;font-size:10px}
+
+/* veils, scrims */
+.veil{position:absolute;inset:0;background:rgb(18 18 18/.9);display:grid;place-items:center;text-align:center;padding:24px;z-index:3}
+.scrim{position:absolute;inset:0;background:rgb(18 18 18/.7);backdrop-filter:blur(2px);display:grid;place-items:center;z-index:3}
+.toast{background:var(--surface-overlay);border:2px solid var(--border-strong);padding:10px 14px;display:flex;gap:10px;align-items:center;font-size:13px;box-shadow:var(--shadow-lift);border-radius:2px}
+.toast .ic{color:var(--brand-300)}
+
+/* video area */
+.vid{aspect-ratio:16/9;position:relative;background:
+  linear-gradient(120deg,rgb(11 41 96/.8),rgb(5 19 45/.9)),
+  repeating-linear-gradient(45deg,var(--vinyl) 0 14px,var(--vinyl-groove) 14px 28px);
+  overflow:hidden;border:1px solid var(--border);}
+.vid .tl{position:absolute;top:0;left:0;right:0;padding:12px 16px 40px;background:linear-gradient(to bottom,rgb(0 0 0/.7),transparent);display:flex;gap:12px;align-items:center}
+.vid .tl .t{font-family:var(--font-label);font-weight:700;font-size:16px}
+.vid .center{position:absolute;inset:0;display:grid;place-items:center;color:var(--neutral-200);font-family:var(--font-label);font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.55}
+
+/* karaoke */
+.kara{position:relative;overflow:hidden;background:var(--surface);min-height:640px;display:flex;flex-direction:column}
+.kara:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 20% 0%,rgb(11 41 96/.65),transparent 60%),linear-gradient(to bottom,rgb(5 19 45/.6),var(--surface) 70%)}
+.kara>*{position:relative}
+.k-head{display:flex;align-items:center;gap:16px;padding:16px 24px}
+.k-head .ttl{font-size:16px}
+.k-lines{flex:1;padding:24px 64px;display:flex;flex-direction:column;justify-content:center;gap:22px;overflow:hidden;mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 82%,transparent)}
+.ln{font-weight:800;font-size:22px;line-height:1.25;color:var(--neutral-400);max-width:760px}
+.ln em{display:block;font-style:normal;font-weight:400;font-size:15px;color:var(--neutral-400);margin-top:2px}
+.ln.nx{color:var(--neutral-300);font-size:28px}
+.ln.nx em{color:var(--neutral-400)}
+.ln.act{font-size:44px;color:var(--neutral-400);line-height:1.15}
+.ln.act .fillt{background:linear-gradient(90deg,var(--brand-300) var(--p),var(--neutral-400) var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ln.act em{color:var(--neutral-200);font-size:20px;font-weight:600}
+.ln.act em.sec2{color:var(--neutral-300);font-size:18px}
+.tg{display:flex;gap:6px;flex-wrap:wrap}
+.tg button{height:32px;padding:0 12px;border:1px solid var(--border-strong);border-radius:2px;font-family:var(--font-label);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--neutral-300);position:relative}
+.tg button[aria-pressed=true]{color:var(--brand-300);border-color:var(--brand-700);background:rgb(24 88 207/.16)}
+.tg button[aria-pressed=true]:after{content:"";position:absolute;left:8px;right:8px;bottom:2px;height:2px;background:var(--brand-700)}
+.tg button[disabled]{opacity:.4;cursor:not-allowed}
+.banner{display:flex;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--border-strong);background:var(--surface-raised);font-size:13px;color:var(--neutral-200);border-radius:2px}
+.banner .ic{color:var(--brand-300)}
+.banner.warn .ic{color:var(--warning)}
+.banner small{color:var(--neutral-400);display:block;font-size:12px}
+
+/* misc */
+.stepper{display:flex;align-items:center;border:1px solid var(--border-strong);border-radius:2px;height:36px}
+.stepper button{width:36px;height:34px;display:grid;place-items:center;color:var(--neutral-300)}
+.stepper span{padding:0 12px;font-family:var(--font-label);font-size:12px;min-width:90px;text-align:center;border-inline:1px solid var(--border-strong);line-height:34px}
+.rowitem{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--neutral-800)}
+.rowitem .t{font-family:var(--font-label);font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center}
+.rowitem .s{font-size:12px;color:var(--neutral-300)}
+.rowitem.act{background:rgb(24 88 207/.12);border:2px solid var(--border-strong)}
+.ring{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--brand-300) var(--p,0%),var(--neutral-700) 0);position:relative;color:var(--neutral-50)}
+.ring:before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--surface-raised)}
+.ring .ic{position:relative}
+.ring.big{width:44px;height:44px}
+.phone{width:360px;height:740px;border:2px solid var(--border-strong);background:var(--surface);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.phone .sb{height:24px;flex:none;font-family:var(--font-label);font-size:10px;color:var(--neutral-400);padding:6px 16px;display:flex;justify-content:space-between}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface-raised);border-top:2px solid var(--border-strong);max-height:70%;padding:8px 0 16px;z-index:6;box-shadow:var(--shadow-lift)}
+.sheet:before{content:"";display:block;width:32px;height:3px;background:var(--neutral-600);margin:0 auto 8px}
+.shellref{border:2px dashed var(--brand-700);color:var(--editorial-ink);background:rgb(24 88 207/.08);padding:10px 12px;font-family:var(--font-label);font-size:10px;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.zone{position:absolute;top:6px;height:4px;background:repeating-linear-gradient(45deg,var(--brand-300) 0 3px,transparent 3px 6px)}
+.ab{position:absolute;top:2px;width:3px;height:12px;background:var(--brand-300)}
+.ab b{position:absolute;top:-14px;left:-4px;font-family:var(--font-label);font-size:10px;color:var(--brand-300);font-weight:700}
+table.cov{border-collapse:collapse;width:100%;font-size:13px}
+table.cov th,table.cov td{border-bottom:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+table.cov th{font-family:var(--font-label);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--on-surface-subtle);font-weight:400}
+table.cov td:first-child{font-family:var(--font-label);color:var(--editorial-ink);font-weight:700;white-space:nowrap}
+ul.q{padding-left:18px;font-size:13px;color:var(--on-surface-muted);display:grid;gap:6px}
+</style>
+</head>
+<body>
+<!-- icon sprite (Tabler outline paths) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13 -8z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14h-4z M14 5h4v14h-4z"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M20 5v14l-12 -7z M5 5v14"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M4 5v14l12 -7z M20 5v14"/></symbol>
+<symbol id="i-vol" viewBox="0 0 24 24"><path d="M15 8a5 5 0 0 1 0 8 M17.7 5a9 9 0 0 1 0 14 M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M9 17v-13h10v13 M9 8h10"/></symbol>
+<symbol id="i-musicoff" viewBox="0 0 24 24"><path d="M3 3l18 18 M9 17a3 3 0 1 1 -3 -3 M9 17v-8 M9 5l10 -1v9 M13 17a3 3 0 0 0 5 2"/></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><path d="M15 10l4.553 -2.276a1 1 0 0 1 1.447 .894v6.764a1 1 0 0 1 -1.447 .894l-4.553 -2.276v-4z M3 6m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z"/></symbol>
+<symbol id="i-head" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3 M4 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2z M15 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2z"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M15 12.9a5 5 0 1 0 -3.902 -3.9 M15 12.9l-3.902 -3.899l-7.513 8.584a2 2 0 1 0 2.827 2.83l8.588 -7.515"/></symbol>
+<symbol id="i-queue" viewBox="0 0 24 24"><path d="M11 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M17 17v-13h4 M13 5h-10 M3 9h10 M9 13h-6"/></symbol>
+<symbol id="i-prefs" viewBox="0 0 24 24"><path d="M4 6h8 M16 6h4 M14 4v4 M4 12h2 M10 12h10 M8 10v4 M4 18h10 M18 18h2 M16 16v4"/></symbol>
+<symbol id="i-max" viewBox="0 0 24 24"><path d="M4 8v-2a2 2 0 0 1 2 -2h2 M4 16v2a2 2 0 0 0 2 2h2 M16 4h2a2 2 0 0 1 2 2v2 M16 20h2a2 2 0 0 0 2 -2v-2"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6l6 -6"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6 -6l6 6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6l-6 6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6l-12 12 M6 6l12 12"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14 M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><path d="M5 12h.01 M12 12h.01 M19 12h.01"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3 M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3"/></symbol>
+<symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M18 4l3 3l-3 3 M18 20l3 -3l-3 -3 M3 7h3a5 5 0 0 1 5 5a5 5 0 0 0 5 5h5 M3 17h3a5 5 0 0 0 5 -5a5 5 0 0 1 5 -5h5"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0 M12 7v5l3 3"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 9v4 M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z M12 16h.01"/></symbol>
+<symbol id="i-lang" viewBox="0 0 24 24"><path d="M4 5h7 M9 3v2c0 4.418 -2.239 8 -5 8 M5 9c0 2.144 2.952 3.908 6.7 4 M12 20l4 -9l4 9 M19.1 18h-6.2"/></symbol>
+<symbol id="i-padd" viewBox="0 0 24 24"><path d="M19 8h-14 M5 12h9 M11 16h-6 M15 16h6 M18 13v6"/></symbol>
+<symbol id="i-load" viewBox="0 0 24 24"><path d="M12 6l0 -3 M16.25 7.75l2.15 -2.15 M18 12l3 0 M16.25 16.25l2.15 2.15 M12 18l0 3 M7.75 16.25l-2.15 2.15 M6 12l-3 0 M7.75 7.75l-2.15 -2.15"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4 M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6 M11 13l9 -9 M15 4h5v5"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M3 9l4 -4l4 4 M7 5v14 M21 15l-4 4l-4 -4 M17 19v-14"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h2 M7 8v8 M11 5v14 M15 9v6 M19 11v2"/></symbol>
+<symbol id="i-ab" viewBox="0 0 24 24"><path d="M4 20l3 -10l3 10 M5 16h4 M14 20v-10h3a2.5 2.5 0 0 1 0 5h-3 M14 15h4a2.5 2.5 0 0 1 0 5h-4"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4 M13.5 6.5l4 4"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M21 21l-6 -6"/></symbol>
+<symbol id="i-pip" viewBox="0 0 24 24"><path d="M11 19h-6a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v4 M14 14m0 1a1 1 0 0 1 1 -1h5a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1z"/></symbol>
+</defs>
+</svg>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">Unified media player · MUSIC</div>
+  <h1 style="margin-top:12px">Audio, video y karaoke</h1>
+  <p>Mockups del MusicEngine (requisitos M1–M12 de <code>docs/research/unified-media-player.md</code> §3.2). Sigue <code>shared-patterns.md</code>: barra de control 64px, iconos 20px stroke 2, menús, sliders y scrims compartidos. MiniPlayer y QueuePanel los dibuja SHELL (<code>shell.html</code>); aquí solo aparecen como referencia con borde discontinuo. Letras y canciones son de ejemplo, no reales.</p>
+</header>
+
+<!-- ============================ A. DOCKED ============================ -->
+<div class="sec-h"><h2>A · Dock en la página de canción</h2><span class="plate">M1 · M2 · M3 · M4</span></div>
+
+<section class="board w-lg">
+  <div class="plate">FIG. 01 · Plate Nº 01</div>
+  <h3>Dock — modo AUDIO (escritorio)</h3>
+  <div class="stage pad0">
+    <div class="topbar"><span class="logo">AniDev</span><span>Inicio</span><span>Anime</span><span>Música</span><span class="sp"></span><i data-i="search" class="s16"></i></div>
+    <div class="crumbs">Música / Cielo Eterno / Opening 1</div>
+    <div style="padding:16px 24px 8px">
+      <div class="dock">
+        <div class="dock-body">
+          <div class="art lg"><i data-i="music" class="s64"></i></div>
+          <div class="meta">
+            <div class="ctx"><i data-i="head" class="s14"></i> Modo audio</div>
+            <div style="display:flex;gap:8px;align-items:center"><span class="chip">OP 1</span><span class="plate">Cielo Eterno · Temporada 1</span></div>
+            <h3 class="ttl">Hoshi no Uta</h3>
+            <p class="sub"><b>AYA</b>, Kazuki Ono · Compositor: R. Minami</p>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:4px">
+              <span class="plate">Versión</span>
+              <div class="seg" style="margin:0"><button class="on">v1 · TV</button><button>v2 · Completa</button><button>v3 · Ep. 12</button></div>
+            </div>
+            <div class="peek">
+              <small>Letra · sincronizada</small>
+              <span>夜明けの風が 背中を押した</span>
+              <span class="on">振り返らずに 走り出すんだ</span>
+              <span>この声が 届くまで</span>
+            </div>
+          </div>
+        </div>
+        <div class="bar">
+          <div class="sl pn"><i class="tr"></i><i class="bf" style="width:46%"></i><i class="fl" style="width:31%"></i><i class="th" style="left:31%"></i></div>
+          <div class="btns">
+            <button class="ib"><i data-i="pause" class="fill"></i></button>
+            <button class="ib dim"><i data-i="prev"></i></button><button class="ib dim"><i data-i="next"></i></button>
+            <div class="vol"><button class="ib dim"><i data-i="vol"></i></button><div class="sl pn"><i class="tr"></i><i class="fl" style="width:70%"></i><i class="th" style="left:70%"></i></div></div>
+            <span class="tm">0:28 <span>/ 1:29</span></span>
+            <span class="sp"></span>
+            <button class="ib on" aria-pressed="true" title="Letra"><i data-i="mic"></i></button>
+            <div class="seg"><button class="on"><i data-i="head" class="s16"></i>Audio</button><button><i data-i="video" class="s16"></i>Video</button></div>
+            <button class="lb">Versión <b>v1</b><i data-i="down" class="s16"></i></button>
+            <button class="ib dim" title="Audio: volumen y modo noche"><i data-i="wave"></i></button>
+            <button class="ib dim"><i data-i="queue"></i></button><button class="ib dim"><i data-i="prefs"></i></button>
+            <button class="ib dim" title="Karaoke a pantalla completa"><i data-i="max"></i></button>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-top:24px">
+        <div style="display:grid;gap:10px"><div class="skel" style="width:30%"></div><div class="skel" style="width:90%"></div><div class="skel" style="width:75%"></div></div>
+        <div class="skel" style="height:80px"></div>
+      </div>
+    </div>
+  </div>
+  <p class="cap"><b>M1 · M3</b>Dock de la página de canción, modo audio. Portada, OP/ED, artistas, selector de versión v1/v2 (de <code>/sources</code>) y vista previa de 3 líneas de la letra. Orden de la barra según shared-patterns §2: Play · Prev/Next · Volumen · Tiempo · — · <em>kind</em> (Letra, Audio↔Video, Versión, Audio/loudness) · Cola · Prefs · Fullscreen. En modo audio no hay scrim (barra sobre <code>surface-raised</code>); <strong>Fullscreen abre la vista Karaoke</strong> (FIG. 05).</p>
+</section>
+
+<section class="board w-lg">
+  <div class="plate">FIG. 02 · Plate Nº 02</div>
+  <h3>Dock — modo VIDEO + menú de resolución</h3>
+  <div class="stage">
+    <div class="vid" style="min-height:420px">
+      <div class="tl"><button class="ib sm"><i data-i="down"></i></button><span class="chip">OP 1</span><span class="t">Hoshi no Uta</span><span class="sub" style="color:var(--neutral-300)">· AYA · Cielo Eterno</span></div>
+      <div class="center">video · 720p</div>
+      <div class="bar media">
+        <div class="sl"><i class="tr"></i><i class="bf" style="width:46%"></i><i class="fl" style="width:31%"></i><i class="th" style="left:31%"></i></div>
+        <div class="btns">
+          <button class="ib"><i data-i="pause" class="fill"></i></button><button class="ib"><i data-i="prev"></i></button><button class="ib"><i data-i="next"></i></button>
+          <div class="vol"><button class="ib"><i data-i="vol"></i></button></div>
+          <span class="tm">0:28 <span>/ 1:29</span></span><span class="sp"></span>
+          <button class="ib off" title="Letra"><i data-i="mic"></i></button>
+          <div class="seg"><button><i data-i="head" class="s16"></i>Audio</button><button class="on"><i data-i="video" class="s16"></i>Video</button></div>
+          <button class="lb">Versión <b>v1</b></button>
+          <button class="lb on">Calidad <b>720p</b><i data-i="down" class="s16"></i></button>
+          <button class="ib"><i data-i="queue"></i></button><button class="ib"><i data-i="prefs"></i></button><button class="ib"><i data-i="pip"></i></button><button class="ib"><i data-i="max"></i></button>
+        </div>
+      </div>
+      <div class="menu abs" style="right:148px;bottom:72px;min-width:260px">
+        <div class="mh">Calidad · v1</div>
+        <button class="mi">1080p<small>38 MB</small><span class="r v">FULL HD</span></button>
+        <button class="mi ck">720p<small>21 MB</small><span class="r"><i data-i="check" class="s16"></i></span></button>
+        <button class="mi">480p<small>11 MB</small></button>
+        <button class="mi" aria-disabled="true">360p<small>No disponible en v1</small></button>
+        <div class="hint">Sin modo “Auto”: la música son archivos estáticos (M4: HLS descartado). Cambiar conserva la posición.</div>
+      </div>
+    </div>
+  </div>
+  <p class="cap"><b>M1 · M2</b>Modo video: 16:9 con scrim-top (título) y barra sobre scrim-bottom. “Calidad” (label button) lista las resoluciones que trae <code>/sources</code> para la versión activa, con peso en MB; la resolución no disponible queda deshabilitada con motivo. La Letra (mic) se desactiva en video (karaoke solo en modo audio; en video la letra cabe en subtítulos futuros, fuera de alcance). PiP sí disponible.</p>
+</section>
+
+<div class="row">
+<section class="board w-md">
+  <div class="plate">FIG. 03 · Plate Nº 03</div>
+  <h3>Cambio audio ↔ video y menú de versión</h3>
+  <div class="stage" style="display:grid;gap:20px">
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center">
+      <div class="dock" style="padding:12px;display:flex;gap:12px;align-items:center"><div class="art sm"><i data-i="music"></i></div><div><div class="plate">Audio</div><div class="tm" style="padding:0">1:12 <span>/ 1:29</span></div></div></div>
+      <div style="text-align:center;font-family:var(--font-label);font-size:10px;letter-spacing:.14em;color:var(--neutral-300);text-transform:uppercase"><i data-i="swap" class="s24" style="color:var(--brand-300)"></i><br>150 ms<br>micro-crossfade</div>
+      <div class="vid" style="aspect-ratio:16/9"><div class="center" style="opacity:1;gap:8px;flex-direction:column;display:flex;align-items:center;justify-content:center"><i data-i="load" class="s24 spin"></i>Cambiando a video · 1:12</div></div>
+    </div>
+    <div class="note"><b>Regla</b>La posición se transfiere (<code>currentTime</code>); el nuevo elemento arranca tras <code>canplay</code>. Mientras carga, el audio sigue sonando; el spinner vive en el botón del segmento, no bloquea.</div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
+      <div class="menu" style="min-width:300px">
+        <div class="mh">Versión</div>
+        <button class="mi ck">v1 · Versión TV<small>1:29 · 1080p / 720p / 480p</small><span class="r"><i data-i="check" class="s16"></i></span></button>
+        <button class="mi">v2 · Versión completa<small>4:02 · 720p / 480p</small></button>
+        <button class="mi">v3 · Episodio 12 (insert)<small>2:11 · solo audio</small><span class="r v"><i data-i="head" class="s16"></i></span></button>
+        <div class="hint">Al cambiar de versión la letra se recarga con su <code>cut</code>.</div>
+      </div>
+      <div style="display:grid;gap:10px;flex:1;min-width:220px">
+        <div class="seg" style="margin:0;width:max-content"><button class="on"><i data-i="head" class="s16"></i>Audio</button><button disabled><i data-i="video" class="s16"></i>Video</button></div>
+        <div class="note"><b>Versión solo audio (v3)</b>El segmento Video se deshabilita con tooltip “Esta versión no tiene video”. Si estabas en video y eliges v3: vuelve a audio y avisa con toast.</div>
+        <div class="toast"><i data-i="warn" class="s16"></i>1080p no existe en v2 · usando 720p</div>
+      </div>
+    </div>
+  </div>
+  <p class="cap"><b>M1 · M2 · M3</b>Transición audio↔video sin perder posición, menú de versiones con duración y resoluciones, caso solo-audio y fallback de resolución al cambiar de versión.</p>
+</section>
+</div>
+
+<!-- ============================ B. KARAOKE ============================ -->
+<div class="sec-h"><h2>B · Karaoke</h2><span class="plate">M5</span></div>
+
+<section class="board w-full">
+  <div class="plate">FIG. 04 · Plate Nº 04</div>
+  <h3>Vista Karaoke — pantalla completa (escritorio)</h3>
+  <div class="stage pad0">
+    <div class="kara" style="min-height:720px">
+      <div class="k-head">
+        <button class="ib"><i data-i="down"></i></button>
+        <div class="art xs"><i data-i="music" class="s16"></i></div>
+        <div style="min-width:0"><div class="ttl" style="font-size:16px">Hoshi no Uta</div><div class="sub">AYA · <span class="chip" style="font-size:9px">OP 1</span> Cielo Eterno · <a class="ctx" style="display:inline;color:var(--editorial-ink)">Mix 1</a></div></div>
+        <span class="sp"></span>
+        <span class="chip ok" title="Alineada con el audio"><i data-i="check" class="s14"></i>Sincronizada · alineada</span>
+        <div class="tg" role="group" aria-label="Idiomas de la letra">
+          <button aria-pressed="true">Original</button><button aria-pressed="true">Romaji</button><button aria-pressed="true">Español</button><button aria-pressed="false">English</button>
+        </div>
+        <div style="position:relative"><button class="lb on" style="border:1px solid var(--border-strong);height:32px"><i data-i="clock" class="s16"></i>Desfase <b>+0.3 s</b></button>
+          <div class="menu abs" style="right:0;top:40px;width:300px;padding:12px 16px">
+            <div class="plate" style="margin-bottom:8px">Desfase de letra</div>
+            <div class="stepper"><button aria-label="−0.1 s"><i data-i="minus" class="s16"></i></button><span>+0.3 s</span><button aria-label="+0.1 s"><i data-i="plus" class="s16"></i></button></div>
+            <div class="sl pn" style="margin:12px 0 4px"><i class="tr"></i><i class="fl" style="width:55%"></i><i class="th" style="left:55%"></i></div>
+            <div style="display:flex;justify-content:space-between" class="plate"><span>−3 s</span><span>0</span><span>+3 s</span></div>
+            <p class="hint" style="padding:8px 0 8px">Se recuerda por canción y versión. Atajos: <b>[</b> y <b>]</b>.</p>
+            <button class="btn gho xs">Restablecer</button>
+          </div>
+        </div>
+      </div>
+      <div class="k-lines">
+        <div class="ln">星空の下で 君を呼んでる<em>Hoshizora no shita de kimi o yonderu</em></div>
+        <div class="ln">夜明けの風が 背中を押した<em>Yoake no kaze ga senaka o oshita</em></div>
+        <div class="ln act"><span class="fillt" style="--p:58%">振り返らずに 走り出すんだ</span><em>Furikaerazu ni hashiridasunda</em><em class="sec2">Echo a correr sin mirar atrás</em></div>
+        <div class="ln nx">この声が 届くまで<em>Kono koe ga todoku made · Hasta que esta voz llegue</em></div>
+        <div class="ln nx">光の向こうへ<em>Hikari no mukō e · Hacia el otro lado de la luz</em></div>
+      </div>
+      <div class="bar" style="background:linear-gradient(to top,rgb(0 0 0/.6),transparent);padding-top:24px">
+        <div class="sl"><i class="tr"></i><i class="bf" style="width:46%"></i><i class="fl" style="width:31%"></i><i class="th" style="left:31%"></i></div>
+        <div class="btns">
+          <button class="ib"><i data-i="pause" class="fill"></i></button><button class="ib"><i data-i="prev"></i></button><button class="ib"><i data-i="next"></i></button>
+          <div class="vol"><button class="ib"><i data-i="vol"></i></button><div class="sl"><i class="tr"></i><i class="fl" style="width:70%"></i><i class="th" style="left:70%"></i></div></div>
+          <span class="tm">0:28 <span>/ 1:29</span></span><span class="sp"></span>
+          <button class="ib on"><i data-i="mic"></i></button>
+          <div class="seg"><button class="on"><i data-i="head" class="s16"></i>Audio</button><button><i data-i="video" class="s16"></i>Video</button></div>
+          <button class="ib"><i data-i="padd"></i></button><button class="ib"><i data-i="queue"></i></button><button class="ib"><i data-i="prefs"></i></button><button class="ib" title="Salir de pantalla completa"><i data-i="max"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="cap"><b>M5</b>Letra a pantalla completa. Línea activa 44px con relleno de progreso lineal (<code>brand-300</code> sobre <code>neutral-400</code>, ≥ 5:1), anteriores 22px <code>neutral-400</code>, siguientes 28px <code>neutral-300</code>; máscara de desvanecido arriba/abajo. Toggles multi-selección Original / Romaji / Español / English (al menos uno activo); las filas secundarias se apilan bajo el original. Desfase de usuario ±3 s en pasos de 0.1 s (popover abierto). Chip de estado: <code>aligned</code> + <code>confidence</code>. Click en una línea sincronizada hace seek. Auto-scroll se pausa 3 s al hacer scroll manual, con pill “Volver a la línea actual”. Con <code>prefers-reduced-motion</code> el relleno salta por línea y el scroll es instantáneo.</p>
+</section>
+
+<div class="row">
+<section class="board" style="width:520px">
+  <div class="plate">FIG. 05 · Plate Nº 05</div>
+  <h3>Karaoke — <code>synced: false</code></h3>
+  <div class="stage pad0">
+    <div class="kara" style="min-height:420px">
+      <div class="k-head" style="padding:12px 16px"><button class="ib sm"><i data-i="down"></i></button><div style="min-width:0"><div class="ttl" style="font-size:14px">Hoshi no Uta</div><div class="sub">AYA</div></div><span class="sp"></span><span class="chip warn">Sin sincronizar</span></div>
+      <div style="padding:0 20px"><div class="banner warn"><i data-i="warn" class="s16"></i><div>Letra sin sincronizar<small>No hay tiempos: se muestra como texto. Sin resaltado ni desfase.</small></div></div></div>
+      <div style="padding:16px 24px;display:grid;gap:12px;font-weight:600;font-size:17px;color:var(--neutral-200);overflow:hidden;flex:1;mask-image:linear-gradient(to bottom,#000 80%,transparent)">
+        <p>星空の下で 君を呼んでる</p><p>夜明けの風が 背中を押した</p><p>振り返らずに 走り出すんだ</p><p>この声が 届くまで</p><p>光の向こうへ</p><p>終わらない物語を</p>
+      </div>
+      <div class="bar" style="padding-top:8px"><div class="btns"><button class="ib"><i data-i="pause" class="fill"></i></button><span class="tm">0:28 <span>/ 1:29</span></span><span class="sp"></span><div class="tg"><button aria-pressed="true">Original</button><button disabled>Romaji</button><button disabled>Español</button></div></div></div>
+    </div>
+  </div>
+  <p class="cap"><b>M5</b>Texto plano, scroll libre, sin línea activa. Toggles de idioma deshabilitados cuando el worker no tiene romaji/ES/EN para esa letra. Desfase y chip de alineación ocultos.</p>
+</section>
+
+<section class="board" style="width:520px">
+  <div class="plate">FIG. 06 · Plate Nº 06</div>
+  <h3>Karaoke — <code>cutStatus: 'pending'</code></h3>
+  <div class="stage pad0">
+    <div class="kara" style="min-height:420px">
+      <div class="k-head" style="padding:12px 16px"><button class="ib sm"><i data-i="down"></i></button><div style="min-width:0"><div class="ttl" style="font-size:14px">Hoshi no Uta · v2</div><div class="sub">AYA</div></div><span class="sp"></span><span class="chip dash"><i data-i="load" class="s14 spin"></i>Sincronizando</span></div>
+      <div style="padding:0 20px"><div class="banner"><i data-i="load" class="s16 spin"></i><div>Sincronizando letras…<small>Alineando esta versión con el audio. Volvemos a comprobar en 30 s.</small></div></div></div>
+      <div class="k-lines" style="padding:16px 24px;gap:14px">
+        <div class="ln" style="font-size:20px">星空の下で 君を呼んでる</div>
+        <div class="ln" style="font-size:20px;color:var(--neutral-200)">夜明けの風が 背中を押した</div>
+        <div class="ln" style="font-size:20px">振り返らずに 走り出すんだ</div>
+        <div class="ln" style="font-size:20px">この声が 届くまで</div>
+      </div>
+      <div class="bar" style="padding-top:8px"><div class="btns"><button class="ib"><i data-i="pause" class="fill"></i></button><span class="tm">0:28 <span>/ 4:02</span></span><span class="sp"></span><button class="btn gho xs"><i data-i="refresh" class="s14"></i>Comprobar ahora</button></div></div>
+    </div>
+  </div>
+  <p class="cap"><b>M5</b>Se muestran las líneas crudas (<code>aligned: false</code>), sin relleno de progreso y con resalte aproximado solo si hay <code>timeMs</code> del LRC. Re-petición periódica; al llegar <code>aligned</code> la línea activa pasa a karaoke con transición suave (sin saltos de scroll). Estado vacío <code>lyrics: null</code>: icono micrófono, “No tenemos la letra de este tema” y botón “Reintentar” (la API cachea el fallo 300 s).</p>
+</section>
+</div>
+
+<section class="board" style="width:360px;display:inline-block;vertical-align:top;margin-right:32px">
+  <div class="plate">FIG. 07 · Plate Nº 07</div>
+  <h3>Karaoke — móvil</h3>
+  <div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮▮▮</span></div>
+    <div class="kara" style="flex:1;min-height:0">
+      <div class="k-head" style="padding:4px 8px"><button class="ib"><i data-i="down"></i></button><div style="min-width:0;flex:1"><div class="ttl" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Hoshi no Uta</div><div class="sub">AYA</div></div><button class="ib"><i data-i="dots"></i></button></div>
+      <div style="padding:0 12px 8px" class="tg"><button aria-pressed="true">Orig</button><button aria-pressed="true">Romaji</button><button aria-pressed="false">ES</button><button aria-pressed="false">EN</button></div>
+      <div class="k-lines" style="padding:8px 20px;gap:16px">
+        <div class="ln" style="font-size:17px">夜明けの風が 背中を押した</div>
+        <div class="ln act" style="font-size:30px"><span class="fillt" style="--p:58%">振り返らずに 走り出すんだ</span><em style="font-size:15px">Furikaerazu ni hashiridasunda</em></div>
+        <div class="ln nx" style="font-size:20px">この声が 届くまで<em style="font-size:13px">Kono koe ga todoku made</em></div>
+        <div class="ln nx" style="font-size:20px">光の向こうへ</div>
+      </div>
+      <div style="padding:0 16px 16px">
+        <div class="sl"><i class="tr"></i><i class="fl" style="width:31%"></i><i class="th" style="left:31%"></i></div>
+        <div class="tm" style="display:flex;justify-content:space-between;padding:0">0:28<span>1:29</span></div>
+        <div class="btns" style="justify-content:space-between"><button class="ib dim"><i data-i="shuffle"></i></button><button class="ib"><i data-i="prev" class="s24"></i></button><button class="ib" style="background:var(--neutral-50);color:var(--surface);border-radius:50%;width:56px;height:56px"><i data-i="pause" class="s24 fill"></i></button><button class="ib"><i data-i="next" class="s24"></i></button><button class="ib dim"><i data-i="repeat"></i></button></div>
+      </div>
+    </div>
+  </div>
+  <p class="cap"><b>M5</b>Móvil: letra ocupa todo; toggles abreviados (Orig / Romaji / ES / EN); desfase y A-B están en “⋯”. Controles grandes (play 56px). Deslizar hacia abajo cierra.</p>
+</section>
+
+<!-- ============================ C. ENHANCEMENTS ============================ -->
+<div class="sec-h"><h2>C · Crossfade, loudness, sleep timer, A-B</h2><span class="plate">M6 · M10 · M11 · M12</span></div>
+
+<section class="board w-lg">
+  <div class="plate">FIG. 08 · Plate Nº 08</div>
+  <h3>Crossfade entre dos pistas</h3>
+  <div class="stage pad0">
+    <div class="dock">
+      <div class="dock-body" style="min-height:300px;align-items:center">
+        <div style="position:relative;width:316px;height:316px;flex:none">
+          <div class="art lg" style="position:absolute;left:0;top:0;opacity:.45;transform:scale(.88);transform-origin:left top"><i data-i="music" class="s48"></i></div>
+          <div class="art lg" style="position:absolute;left:36px;top:36px;opacity:.85"><i data-i="music" class="s64"></i></div>
+        </div>
+        <div class="meta" style="gap:14px">
+          <div class="ctx" style="color:var(--editorial-ink)"><i data-i="swap" class="s14"></i>Crossfade · 6 s</div>
+          <div style="display:grid;gap:10px;max-width:560px">
+            <div style="display:grid;grid-template-columns:24px 1fr 90px;gap:10px;align-items:center;color:var(--neutral-400)"><i data-i="down" class="s16"></i><div><div class="plate">Saliendo</div><div style="font-family:var(--font-label);font-weight:700;color:var(--neutral-300)">Hoshi no Uta · AYA</div></div><div class="sl pn"><i class="tr"></i><i class="fl" style="width:35%;background:var(--neutral-400)"></i></div></div>
+            <div style="display:grid;grid-template-columns:24px 1fr 90px;gap:10px;align-items:center"><i data-i="up" class="s16" style="color:var(--brand-300)"></i><div><div class="plate" style="color:var(--editorial-ink)">Entrando</div><div class="ttl" style="font-size:22px">Unmei no Hana</div><div class="sub">Rin Tsukishiro · <span class="chip" style="font-size:9px">ED 1</span> Cielo Eterno</div></div><div class="sl pn"><i class="tr"></i><i class="fl" style="width:65%"></i></div></div>
+          </div>
+          <div class="banner" style="max-width:560px"><i data-i="wave" class="s16"></i><div>Mezclando las últimas 6 s<small>Los títulos, la portada y la letra cambian a la pista entrante al cruzar la mitad.</small></div></div>
+        </div>
+      </div>
+      <div class="bar">
+        <div class="sl pn" style="margin-top:4px"><i class="tr"></i><i class="bf" style="width:96%"></i><i class="fl" style="width:90%"></i><span class="zone" style="left:93.5%;width:6.5%"></span><i class="th" style="left:90%"></i></div>
+        <div class="btns">
+          <button class="ib"><i data-i="pause" class="fill"></i></button><button class="ib dim"><i data-i="prev"></i></button><button class="ib dim"><i data-i="next"></i></button>
+          <span class="tm">1:23 <span>/ 1:29</span></span><span class="chip dash">Siguiente en 0:06</span><span class="sp"></span>
+          <button class="ib on"><i data-i="mic"></i></button><div class="seg"><button class="on"><i data-i="head" class="s16"></i>Audio</button><button><i data-i="video" class="s16"></i>Video</button></div><button class="ib dim"><i data-i="queue"></i></button><button class="ib dim"><i data-i="max"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="cap"><b>M6</b>Indicador durante la transición: portada saliente se atenúa detrás de la entrante, dos medidores (gain ↓ / ↑), chip “Crossfade · N s”. En la línea de tiempo la <strong>zona de crossfade</strong> (rayado <code>brand-300</code>) aparece sobre los últimos N s y el chip “Siguiente en 0:06” anticipa la mezcla. Con crossfade 0 y preload listo se comporta gapless (M11, sin indicador). Crossfade 0–12 s se ajusta en el menú Audio (FIG. 09) y en el QueuePanel de SHELL; con reduced-motion la portada hace corte directo, los medidores quedan estáticos.</p>
+</section>
+
+<div class="row">
+<section class="board" style="width:480px">
+  <div class="plate">FIG. 09 · Plate Nº 09</div>
+  <h3>Menú Audio — loudness y modo noche</h3>
+  <div class="stage" style="min-height:430px;position:relative">
+    <div style="display:flex;gap:2px;justify-content:flex-end"><button class="lb on" style="border:1px solid var(--border-strong)"><i data-i="wave" class="s16"></i>Audio</button></div>
+    <div class="menu" style="margin-top:8px;width:100%">
+      <div class="mh">Volumen</div>
+      <button class="mi ck"><i data-i="vol" class="s16"></i><span>Normalizar volumen<small>Iguala el nivel entre pistas</small></span><span class="sw on"></span></button>
+      <div class="hint" style="display:flex;gap:6px;align-items:center"><i data-i="check" class="s14" style="color:var(--success)"></i>Ganancia −3.2 dB aplicada a esta pista</div>
+      <button class="mi ck"><i data-i="moon" class="s16"></i><span>Modo noche<small>Comprime picos; graves y agudos más suaves</small></span><span class="sw on"></span></button>
+      <div class="mh">Transición</div>
+      <div style="padding:8px 16px"><div style="display:flex;justify-content:space-between" class="plate"><span>Crossfade</span><span style="color:var(--neutral-200)">6 s</span></div>
+        <div class="sl pn" style="margin:8px 0 2px"><i class="tr"></i><i class="fl" style="width:50%"></i><i class="th" style="left:50%"></i></div>
+        <div style="display:flex;justify-content:space-between" class="plate"><span>0</span><span>12 s</span></div></div>
+      <div class="mh">Reproducción</div>
+      <button class="mi"><i data-i="clock" class="s16"></i>Temporizador de sueño<span class="r v">Apagado<i data-i="right" class="s16"></i></span></button>
+      <button class="mi"><i data-i="ab" class="s16"></i>Bucle A–B<span class="r v">Apagado<i data-i="right" class="s16"></i></span></button>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap"><div class="banner" style="flex:1;min-width:200px"><i data-i="load" class="s16 spin"></i><div>Midiendo volumen…<small>Primera reproducción de esta pista</small></div></div></div>
+  </div>
+  <p class="cap"><b>M10 · M6 · M11 · M12</b>Un solo popover “Audio” (label button en la barra) agrupa volumen (normalizar, modo noche), crossfade y accesos a Sueño y A-B. Estado “Midiendo volumen…” la primera vez (RMS guardado en <code>localStorage</code>). Interruptores cuadrados 2px (<code>brand-700</code> activo). En móvil este contenido es el bottom sheet de FIG. 19.</p>
+</section>
+
+<section class="board" style="width:560px">
+  <div class="plate">FIG. 10 · Plate Nº 10</div>
+  <h3>Temporizador de sueño y bucle A–B</h3>
+  <div class="stage" style="display:grid;gap:20px">
+    <div style="display:flex;gap:16px;flex-wrap:wrap">
+      <div class="menu" style="min-width:240px">
+        <div class="mh">Apagar en</div>
+        <button class="mi">15 minutos</button><button class="mi ck">30 minutos<span class="r"><i data-i="check" class="s16"></i></span></button><button class="mi">45 minutos</button><button class="mi">1 hora</button>
+        <div class="mh">Al llegar a</div>
+        <button class="mi">Fin de la pista</button><button class="mi">Fin de la cola</button>
+        <div class="hint">Fundido de salida de 20 s antes de pausar.</div>
+      </div>
+      <div style="display:grid;gap:12px;align-content:start;flex:1;min-width:220px">
+        <div class="plate">Activo en la barra</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip ink"><i data-i="clock" class="s14"></i>Sueño 24:10<i data-i="x" class="s14"></i></span><span class="chip ink"><i data-i="ab" class="s14"></i>A 0:42 – B 1:10<i data-i="x" class="s14"></i></span></div>
+        <div class="toast"><i data-i="moon" class="s16"></i>Pausando en 30 s · <a style="color:var(--editorial-ink);text-decoration:underline">Cancelar</a></div>
+      </div>
+    </div>
+    <div>
+      <div class="plate" style="margin-bottom:10px">Bucle A–B · tres pasos</div>
+      <div style="display:grid;gap:14px">
+        <div style="display:flex;gap:10px;align-items:center"><span class="plate" style="width:70px">1 · Marcar A</span><div class="sl pn" style="flex:1"><i class="tr"></i><i class="fl" style="width:30%"></i><span class="ab" style="left:30%"><b>A</b></span><i class="th" style="left:30%"></i></div></div>
+        <div style="display:flex;gap:10px;align-items:center"><span class="plate" style="width:70px">2 · Marcar B</span><div class="sl pn" style="flex:1"><i class="tr"></i><i class="fl" style="width:58%"></i><span class="ab" style="left:30%"><b>A</b></span><span class="ab" style="left:58%"><b>B</b></span><i class="th" style="left:58%"></i></div></div>
+        <div style="display:flex;gap:10px;align-items:center"><span class="plate" style="width:70px">3 · Bucle</span><div class="sl pn" style="flex:1"><i class="tr"></i><i class="fl" style="width:42%"></i><span class="zone" style="left:30%;width:28%"></span><span class="ab" style="left:30%"><b>A</b></span><span class="ab" style="left:58%"><b>B</b></span><i class="th" style="left:42%"></i></div></div>
+      </div>
+      <p class="hint" style="padding:8px 0 0">Botón A–B en el menú Audio: 1er clic marca A, 2º marca B y activa el bucle, 3º lo borra. A y B se arrastran sobre la línea de tiempo; teclado <b>Alt+[</b> / <b>Alt+]</b>.</p>
+    </div>
+  </div>
+  <p class="cap"><b>M12</b>Sueño: opciones por tiempo o al fin de pista/cola; chip activo con cuenta atrás y toast de aviso 30 s antes con “Cancelar”. A-B: marcadores en la línea de tiempo (<code>brand-300</code>) y región rayada; chip con tiempos y × para borrar. A-B se limpia al cambiar de pista.</p>
+</section>
+</div>
+
+<!-- ============================ D. PREVIEW ============================ -->
+<div class="sec-h"><h2>D · Preview de 30 s (try-before-play)</h2><span class="plate">M8</span></div>
+
+<div class="row">
+<section class="board" style="width:700px">
+  <div class="plate">FIG. 11 · Plate Nº 11</div>
+  <h3>Preview en fila de resultado de búsqueda</h3>
+  <div class="stage pad0">
+    <div class="rowitem"><div class="art sm"><i data-i="music"></i></div><div><div class="t"><span class="chip">OP 1</span>Hoshi no Uta</div><div class="s">AYA · Cielo Eterno</div></div><div style="display:flex;gap:6px;align-items:center"><button class="ring" aria-label="Escuchar 30 s" style="--p:0%"><i data-i="play" class="s14 fill"></i></button></div></div>
+    <div class="rowitem act" style="border-inline:0;grid-template-columns:56px minmax(0,1fr) auto"><div class="art sm"><i data-i="music"></i></div><div><div class="t"><span class="chip">ED 1</span>Unmei no Hana</div><div class="s">Rin Tsukishiro · Cielo Eterno · <span class="chip dash"><i data-i="head" class="s14"></i>Vista previa · 0:12 / 0:30</span></div>
+      <div class="sl pn" style="height:10px;margin-top:6px;max-width:300px"><i class="tr" style="height:2px;border-top:1px dashed var(--brand-300);background:none"></i><i class="fl" style="width:40%;height:2px;background:var(--brand-300)"></i></div></div>
+      <div style="display:flex;gap:6px;align-items:center"><button class="ring" style="--p:40%" aria-label="Pausar vista previa"><i data-i="pause" class="s14 fill"></i></button><button class="btn pri xs">Reproducir completa</button></div></div>
+    <div class="rowitem"><div class="art sm"><i data-i="music"></i></div><div><div class="t"><span class="chip">OP 2</span>Kaze no Machi</div><div class="s">Sora Duo · Cielo Eterno</div></div><div style="display:flex;gap:6px;align-items:center"><button class="ring" style="--p:0%"><i data-i="play" class="s14 fill"></i></button></div></div>
+    <div class="rowitem" style="border-bottom:0"><div class="art sm"><i data-i="musicoff"></i></div><div><div class="t" style="color:var(--neutral-400)"><span class="chip out">ED 2</span>Yuki no Oto<span class="chip out">Sin preview</span></div><div class="s">Hana · Cielo Eterno</div></div><div style="display:flex;gap:6px;align-items:center"><button class="ring" style="opacity:.4;cursor:not-allowed"><i data-i="play" class="s14 fill"></i></button></div></div>
+  </div>
+  <p class="cap"><b>M8</b>Botón de preview = anillo con progreso de 30 s (<code>IconPlayerPlayFilled</code> 14px) — <strong>distinto del play completo</strong> (círculo sólido <code>brand-700</code> del theme-row actual). Fila activa: borde 2px, chip discontinuo “Vista previa · 0:12 / 0:30”, barra fina discontinua de solo 30 s y CTA “Reproducir completa” (<code>.button-primary</code> compacto). Sin <code>previews</code>: anillo deshabilitado + chip “Sin preview”. Nunca añade a la cola ni cambia el MiniPlayer.</p>
+</section>
+
+<section class="board" style="width:560px">
+  <div class="plate">FIG. 12 · Plate Nº 12</div>
+  <h3>Preview en la página de canción</h3>
+  <div class="stage">
+    <div class="dock">
+      <div class="dock-body" style="min-height:260px;padding:24px;gap:24px">
+        <div class="art md"><i data-i="music" class="s48"></i></div>
+        <div class="meta">
+          <div style="display:flex;gap:8px;align-items:center"><span class="chip dash"><i data-i="head" class="s14"></i>Vista previa · 30 s</span><span class="plate">vía Deezer</span></div>
+          <h3 class="ttl" style="font-size:22px">Hoshi no Uta</h3>
+          <p class="sub"><b>AYA</b> · Cielo Eterno · <span class="chip" style="font-size:9px">OP 1</span></p>
+          <div style="display:flex;gap:10px;margin-top:auto;flex-wrap:wrap"><button class="btn pri sm"><i data-i="play" class="s16 fill"></i>Reproducir completa</button><button class="btn sec sm"><i data-i="plus" class="s16"></i>Añadir a la cola</button></div>
+        </div>
+      </div>
+      <div class="bar">
+        <div class="sl pn"><i class="tr"></i><i class="fl" style="width:40%"></i><i class="th" style="left:40%"></i></div>
+        <div class="btns"><button class="ib"><i data-i="pause" class="fill"></i></button><span class="tm">0:12 <span>/ 0:30</span></span><span class="sp"></span><span class="plate" style="padding-right:8px">Fuera de la cola</span></div>
+      </div>
+    </div>
+    <div class="toast" style="margin-top:16px;width:max-content"><i data-i="head" class="s16"></i>La cola sigue pausada · <b>Hoshi no Uta</b> se reanudará al terminar la vista previa</div>
+  </div>
+  <p class="cap"><b>M8</b>Si el tema no está en la cola, el dock muestra un reproductor de preview (portada pequeña, chip discontinuo, progreso de 30 s sin Prev/Next/volumen de cola ni karaoke) con CTAs “Reproducir completa” y “Añadir a la cola” (ambas actúan sobre la <em>pista completa</em>, nunca sobre el preview). Si había algo sonando en la cola, se pausa mientras dura el preview y se reanuda (toast). Se registra <code>source: 'preview'</code> (M7), invisible para el usuario.</p>
+</section>
+</div>
+
+<!-- ============================ E. QUEUE CONTEXT ============================ -->
+<div class="sec-h"><h2>E · Playlists, mixes y cola</h2><span class="plate">M9</span></div>
+
+<div class="row">
+<section class="board" style="width:620px">
+  <div class="plate">FIG. 13 · Plate Nº 13</div>
+  <h3>Reproducir una playlist / mix → contexto en cola</h3>
+  <div class="stage" style="display:grid;gap:14px">
+    <div style="display:flex;gap:16px;align-items:flex-end">
+      <div class="art md" style="width:120px;height:120px"><i data-i="music" class="s32"></i></div>
+      <div style="flex:1"><div class="kicker">Para ti · Mix</div><div class="ttl" style="margin:6px 0">Mix 1</div><div class="sub">24 pistas · basado en tus openings favoritos</div></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri"><i data-i="play" class="s16 fill"></i>Reproducir</button><button class="btn sec"><i data-i="shuffle" class="s16"></i>Aleatorio</button><button class="btn gho"><i data-i="padd" class="s16"></i>Guardar como playlist</button></div>
+    <div class="shellref"><i data-i="queue" class="s16"></i>QueuePanel = shell.html FIG. 10–13 · cabecera propuesta: “Reproduciendo desde · Mix 1 · 24 pistas” (chip de contexto)</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="note"><b>Línea de contexto en el player</b><div class="ctx" style="margin-top:6px">Reproduciendo desde: <a>Mix 1</a></div>Aparece sobre el título en dock, karaoke y pantalla completa móvil. Es un enlace a la playlist/mix; si el contexto es una canción suelta, no se muestra.</div>
+      <div class="note"><b>Reemplazar cola</b><div class="toast" style="margin-top:6px;box-shadow:none"><i data-i="queue" class="s16"></i>Reproduciendo Mix 1 · 24 pistas</div>Toast con “Deshacer” si ya había una cola personalizada.</div>
+    </div>
+  </div>
+  <p class="cap"><b>M9</b>“Reproducir” en una playlist (publicada, del sistema) o mix <em>for-you</em> llama a <code>enqueueMany</code> con <code>context: { kind, id }</code>. El contexto se ve en el QueuePanel de SHELL, en el dock y en karaoke. No dibujo mi propio panel: lo reutilizo.</p>
+</section>
+
+<section class="board" style="width:460px">
+  <div class="plate">FIG. 14 · Plate Nº 14</div>
+  <h3>Añadir a playlist desde el player</h3>
+  <div class="stage" style="min-height:520px;position:relative">
+    <div class="dock" style="padding:12px 16px;display:flex;align-items:center;gap:12px"><div class="art xs"><i data-i="music" class="s16"></i></div><div style="min-width:0;flex:1"><div style="font-family:var(--font-label);font-weight:700;font-size:13px">Hoshi no Uta</div><div class="sub">AYA</div></div><button class="ib on"><i data-i="padd"></i></button></div>
+    <div class="menu" style="width:100%;margin-top:8px">
+      <div class="mh">Añadir a playlist</div>
+      <div style="padding:6px 12px"><div style="border:1px solid var(--neutral-700);height:36px;display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--neutral-400)"><i data-i="search" class="s16"></i>Buscar playlist</div></div>
+      <button class="mi ck"><span style="flex:1">Openings favoritos<small>32 pistas</small></span><span class="r"><i data-i="check" class="s16"></i>Añadida</span></button>
+      <button class="mi"><span style="flex:1">Para estudiar<small>18 pistas</small></span><span class="r v">+ Añadir</span></button>
+      <button class="mi"><span style="flex:1">Endings tristes<small>9 pistas</small></span><span class="r v">+ Añadir</span></button>
+      <div class="mh"></div>
+      <button class="mi" style="color:var(--editorial-ink)"><i data-i="plus" class="s16"></i>Nueva playlist con este tema</button>
+    </div>
+    <div class="toast" style="margin-top:14px"><i data-i="check" class="s16"></i>Añadida a «Openings favoritos» · <a style="color:var(--editorial-ink);text-decoration:underline">Deshacer</a></div>
+  </div>
+  <p class="cap"><b>M9</b>Botón “Añadir a playlist” (<code>IconPlaylistAdd</code>) en la barra del dock/karaoke y en el “⋯” de la cola/mini. Popover con búsqueda, estado por playlist (añadida / añadir) vía <code>/api/user/playlists*</code>, “Nueva playlist con este tema”, toast con deshacer. Usuario sin sesión: el botón abre el modal de login existente. Mixes y playlists del sistema no son destino (solo las del usuario).</p>
+</section>
+</div>
+
+<!-- ============================ F. STATES ============================ -->
+<div class="sec-h"><h2>F · Estados: sin fuente, carga y error</h2><span class="plate">M1 · M7 · edge cases</span></div>
+
+<div class="row">
+<section class="board" style="width:520px">
+  <div class="plate">FIG. 15 · Plate Nº 15</div>
+  <h3>Pista sin fuente (<code>sources: []</code>)</h3>
+  <div class="stage pad0">
+    <div class="dock" style="min-height:380px">
+      <div class="dock-body" style="min-height:300px;padding:24px;gap:20px;filter:grayscale(1);opacity:.5"><div class="art md"><i data-i="music" class="s48"></i></div><div class="meta"><span class="chip">ED 2</span><h3 class="ttl" style="font-size:20px">Yuki no Oto</h3><p class="sub">Hana · Cielo Eterno</p></div></div>
+      <div class="veil" style="bottom:64px">
+        <div style="display:grid;gap:12px;justify-items:center;max-width:380px">
+          <i data-i="musicoff" class="s48" style="color:var(--neutral-400)"></i>
+          <div class="ttl" style="font-size:16px">Sin fuente de audio</div>
+          <p class="sub">Todavía no encontramos un archivo reproducible para este tema. Puede aparecer más adelante.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn sec sm"><i data-i="refresh" class="s14"></i>Reintentar</button><button class="btn gho sm"><i data-i="head" class="s14"></i>Escuchar vista previa</button><button class="btn gho sm"><i data-i="ext" class="s14"></i>Abrir en Spotify</button></div>
+        </div>
+      </div>
+      <div class="bar" style="position:absolute;bottom:0;left:0;right:0;opacity:.4"><div class="sl pn"><i class="tr"></i></div><div class="btns"><button class="ib off"><i data-i="play" class="fill"></i></button><span class="tm">0:00 <span>/ —:—</span></span></div></div>
+    </div>
+  </div>
+  <p class="cap"><b>M1 (<code>[]</code> → unplayable)</b>Veil <code>surface/90</code> sobre el dock, controles deshabilitados, acciones de salida: Reintentar (re-resuelve), preview si existe y enlaces a tiendas del tema (las mismas del theme-row). Dentro de una cola el engine salta la pista y muestra el toast de abajo; en el QueuePanel la fila queda atenuada con icono <code>musicoff</code>.</p>
+</section>
+
+<section class="board" style="width:520px">
+  <div class="plate">FIG. 16 · Plate Nº 16</div>
+  <h3>Cargando, buffering, error y salto</h3>
+  <div class="stage" style="display:grid;gap:14px">
+    <div><div class="plate" style="margin-bottom:6px">Resolviendo fuente (on demand, puede tardar)</div>
+      <div class="dock" style="padding:14px;display:flex;gap:14px;align-items:center"><div class="art sm" style="animation:none"><i data-i="load" class="s16 spin"></i></div><div style="flex:1"><div class="skel" style="width:55%;height:14px"></div><div class="skel" style="width:30%;margin-top:8px"></div></div><button class="ib off"><i data-i="load" class="spin"></i></button></div>
+      <p class="hint" style="padding:6px 0 0">“Resolviendo fuente…” tras 600 ms; el título y portada ya se muestran. <code>aria-live="polite"</code>.</p></div>
+    <div><div class="plate" style="margin-bottom:6px">Buffering en reproducción</div>
+      <div class="dock" style="padding:10px 14px"><div class="sl pn"><i class="tr"></i><i class="bf" style="width:36%"></i><i class="fl" style="width:31%"></i><i class="th" style="left:31%"></i></div><div class="btns"><button class="ib"><i data-i="load" class="spin"></i></button><span class="tm">0:28 <span>/ 1:29</span></span><span class="chip out">Cargando…</span></div></div></div>
+    <div><div class="plate" style="margin-bottom:6px">Error de red a mitad de pista</div>
+      <div class="banner" style="border-color:var(--danger)"><i data-i="warn" class="s16" style="color:#f0907f"></i><div>Se perdió la conexión<small>Reintentando en 5 s · posición 0:28 conservada</small></div><button class="btn sec xs" style="margin-left:auto">Reintentar</button></div></div>
+    <div><div class="plate" style="margin-bottom:6px">Salto automático de pista no reproducible</div>
+      <div class="toast"><i data-i="warn" class="s16" style="color:var(--warning)"></i>Saltada «Yuki no Oto»: sin fuente · <a style="color:var(--editorial-ink);text-decoration:underline">Ver cola</a></div></div>
+  </div>
+  <p class="cap"><b>M1 · M6</b>Estados transitorios. Con reduced-motion los spinners pasan a etiqueta estática “Cargando…”. Una pista saltada no rompe el crossfade: el engine pasa a la siguiente.</p>
+</section>
+</div>
+
+<!-- ============================ G. MOBILE ============================ -->
+<div class="sec-h"><h2>G · Móvil</h2><span class="plate">M1 · M3 · M5 · M9 · M12</span></div>
+
+<section class="board" style="width:360px;display:inline-block;vertical-align:top;margin-right:32px">
+  <div class="plate">FIG. 17 · Plate Nº 17</div>
+  <h3>Reproduciendo — audio</h3>
+  <div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮▮▮</span></div>
+    <div style="display:flex;align-items:center;padding:0 8px"><button class="ib"><i data-i="down"></i></button><div style="flex:1;text-align:center"><div class="ctx" style="justify-content:center">Reproduciendo desde</div><div style="font-family:var(--font-label);font-size:12px;font-weight:700;color:var(--editorial-ink)">Mix 1</div></div><button class="ib"><i data-i="dots"></i></button></div>
+    <div style="padding:8px 28px 0"><div class="art fl"><i data-i="music" class="s64"></i></div></div>
+    <div style="padding:16px 24px 0;display:flex;gap:10px;align-items:flex-start"><div style="flex:1;min-width:0"><div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><span class="chip">OP 1</span><span class="plate">Cielo Eterno</span></div><div class="ttl" style="font-size:20px">Hoshi no Uta</div><div class="sub">AYA, Kazuki Ono</div></div><button class="ib"><i data-i="padd"></i></button></div>
+    <div style="padding:8px 24px 0"><div class="sl"><i class="tr" style="background:var(--neutral-700)"></i><i class="fl" style="width:31%"></i><i class="th" style="left:31%"></i></div><div class="tm" style="display:flex;justify-content:space-between;padding:0"><span style="color:var(--neutral-200)">0:28</span><span>1:29</span></div></div>
+    <div class="btns" style="padding:0 16px;justify-content:space-between;height:64px"><button class="ib dim"><i data-i="shuffle"></i></button><button class="ib"><i data-i="prev" class="s24"></i></button><button class="ib" style="background:var(--neutral-50);color:var(--surface);border-radius:50%;width:56px;height:56px"><i data-i="pause" class="s24 fill"></i></button><button class="ib"><i data-i="next" class="s24"></i></button><button class="ib dim"><i data-i="repeat"></i></button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0 12px"><div class="seg" style="margin:0"><button class="on"><i data-i="head" class="s16"></i>Audio</button><button><i data-i="video" class="s16"></i>Video</button></div><button class="ib dim"><i data-i="queue"></i></button><button class="ib dim"><i data-i="dots"></i></button></div>
+    <div style="margin:10px 16px 12px;background:var(--surface-raised);border:1px solid var(--border);padding:12px;flex:1;overflow:hidden"><div style="display:flex;justify-content:space-between" class="plate"><span>Letra</span><span style="color:var(--editorial-ink)">Abrir karaoke</span></div><div style="margin-top:8px;font-weight:800;font-size:17px;color:var(--neutral-50)">振り返らずに 走り出すんだ</div><div style="font-size:13px;color:var(--neutral-400);margin-top:2px">この声が 届くまで</div></div>
+  </div>
+  <p class="cap"><b>M1 · M3 · M9</b>Pantalla completa de “Reproduciendo”: contexto arriba, portada cuadrada, título/OP, “añadir a playlist”, slider 16px, controles 56px (tamaño táctil), toggle Audio/Video, tarjeta de letra que abre karaoke. Control bar ≤ 768 px: Versión, Calidad, Audio, Sueño y A-B viven en “⋯ Más” (FIG. 19).</p>
+</section>
+
+<section class="board" style="width:360px;display:inline-block;vertical-align:top;margin-right:32px">
+  <div class="plate">FIG. 18 · Plate Nº 18</div>
+  <h3>Reproduciendo — video</h3>
+  <div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮▮▮</span></div>
+    <div class="vid" style="border-left:0;border-right:0"><div class="tl"><button class="ib sm"><i data-i="down"></i></button><span class="t" style="font-size:13px">Hoshi no Uta</span></div><div class="center">video · 720p</div>
+      <div class="bar media" style="padding:24px 12px 4px"><div class="sl"><i class="tr"></i><i class="fl" style="width:31%"></i><i class="th" style="left:31%"></i></div><div class="btns"><button class="ib"><i data-i="pause" class="fill"></i></button><span class="tm">0:28 <span>/ 1:29</span></span><span class="sp"></span><button class="ib"><i data-i="dots"></i></button><button class="ib"><i data-i="max"></i></button></div></div></div>
+    <div style="padding:16px 20px;display:grid;gap:12px">
+      <div><div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><span class="chip">OP 1</span><span class="plate">Cielo Eterno</span></div><div class="ttl" style="font-size:20px">Hoshi no Uta</div><div class="sub">AYA, Kazuki Ono</div></div>
+      <div style="display:flex;gap:8px;align-items:center"><div class="seg" style="margin:0"><button><i data-i="head" class="s16"></i>Audio</button><button class="on"><i data-i="video" class="s16"></i>Video</button></div><span class="chip out">v1</span><span class="chip out">720p</span><span class="sp"></span><button class="ib"><i data-i="padd"></i></button></div>
+    </div>
+    <div style="border-top:1px solid var(--border);padding:12px 20px"><div class="plate">Siguiente</div><div class="rowitem" style="padding:8px 0;grid-template-columns:40px 1fr auto;border:0"><div class="art xs"><i data-i="music" class="s16"></i></div><div><div class="t" style="font-size:13px">Unmei no Hana</div><div class="s">Rin Tsukishiro</div></div><i data-i="queue" class="s16" style="color:var(--neutral-400)"></i></div></div>
+  </div>
+  <p class="cap"><b>M1 · M2</b>Video 16:9 anclado arriba, info y cola debajo. Rotar a horizontal = fullscreen del video (barra de FIG. 02). Chips de versión y calidad abren el bottom sheet.</p>
+</section>
+
+<section class="board" style="width:360px;display:inline-block;vertical-align:top">
+  <div class="plate">FIG. 19 · Plate Nº 19</div>
+  <h3>“⋯ Más” — bottom sheet</h3>
+  <div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮▮▮</span></div>
+    <div style="padding:8px 28px 0;opacity:.35"><div class="art fl"><i data-i="music" class="s64"></i></div></div>
+    <div class="sheet" style="max-height:78%;overflow:hidden">
+      <div class="mh" style="border:0">Versión</div>
+      <button class="mi ck"><span style="flex:1">v1 · Versión TV<small>1:29</small></span><span class="r"><i data-i="check" class="s16"></i></span></button>
+      <button class="mi"><span style="flex:1">v2 · Completa<small>4:02</small></span></button>
+      <div class="mh">Reproducción</div>
+      <button class="mi"><i data-i="wave" class="s16"></i>Normalizar volumen<span class="sw on"></span></button>
+      <button class="mi"><i data-i="moon" class="s16"></i>Modo noche<span class="sw"></span></button>
+      <button class="mi"><i data-i="clock" class="s16"></i>Temporizador de sueño<span class="r v">Apagado<i data-i="right" class="s16"></i></span></button>
+      <button class="mi"><i data-i="ab" class="s16"></i>Bucle A–B<span class="r v">Apagado<i data-i="right" class="s16"></i></span></button>
+      <button class="mi"><i data-i="clock" class="s16"></i>Desfase de letra<span class="r v">+0.3 s<i data-i="right" class="s16"></i></span></button>
+      <div class="mh">Tema</div>
+      <button class="mi"><i data-i="padd" class="s16"></i>Añadir a playlist</button>
+    </div>
+  </div>
+  <p class="cap"><b>M3 · M10 · M12</b>Bottom sheet estándar (shared-patterns §5): handle 32×3, borde superior 2px, 70–78 % de alto, scroll interno. Reúne lo que en escritorio son menús sueltos.</p>
+</section>
+
+<section class="board w-md" style="margin-top:24px">
+  <div class="plate">FIG. 20 · Plate Nº 20</div>
+  <h3>Mini barra + página de canción (referencia SHELL)</h3>
+  <div class="stage" style="display:grid;gap:12px">
+    <div class="shellref"><i data-i="max" class="s16"></i>MiniPlayer (tarjeta y barra inferior móvil) = shell.html FIG. 05–09 — no se redibuja aquí</div>
+    <div class="note"><b>Lo que la música pide al MiniPlayer</b><ul class="q" style="margin-top:6px"><li>Pista de audio: portada 48×48; en video, miniatura del video.</li><li>Línea de letra actual opcional bajo el título (solo si <code>synced</code>), una línea, <code>neutral-300</code>.</li><li>Preview (FIG. 11–12) <strong>no</strong> usa el MiniPlayer ni entra a la cola.</li><li>Sueño/A-B activos: punto <code>brand-300</code> sobre el icono de la barra.</li></ul></div>
+  </div>
+  <p class="cap"><b>M9 · M12</b>Solo requisitos de integración; propuestas enviadas a SHELL.</p>
+</section>
+
+<!-- ============================ COVERAGE ============================ -->
+<div class="sec-h"><h2>Cobertura de requisitos</h2><span class="plate">M1–M12</span></div>
+<section class="board w-full">
+<table class="cov">
+<tr><th>ID</th><th>Requisito</th><th>Artboards</th></tr>
+<tr><td>M1</td><td>Audio ↔ video sin perder posición; sin fuente → saltar</td><td>FIG. 01, 02, 03, 15, 17, 18</td></tr>
+<tr><td>M2</td><td>Resolución de video por versión</td><td>FIG. 02, 03, 18</td></tr>
+<tr><td>M3</td><td>Selector de versiones v1/v2…</td><td>FIG. 01, 03, 19</td></tr>
+<tr><td>M4</td><td>HLS descartado → sin “Auto” en calidad (decisión visible)</td><td>FIG. 02 (hint)</td></tr>
+<tr><td>M5</td><td>Karaoke: línea activa, relleno, idiomas, desfase, plano, pending</td><td>FIG. 04–07</td></tr>
+<tr><td>M6</td><td>Crossfade música→música</td><td>FIG. 08, 09</td></tr>
+<tr><td>M7</td><td>Play log (<code>full</code> / <code>preview</code>)</td><td>Sin UI; anotado en FIG. 12</td></tr>
+<tr><td>M8</td><td>Preview de 30 s, nunca encolada</td><td>FIG. 11, 12</td></tr>
+<tr><td>M9</td><td>Playlists / mixes → cola con contexto; añadir a playlist</td><td>FIG. 13, 14, 17</td></tr>
+<tr><td>M10</td><td>Normalización de volumen y modo noche</td><td>FIG. 09, 19</td></tr>
+<tr><td>M11</td><td>Gapless</td><td>Sin UI propia; comportamiento descrito en FIG. 08</td></tr>
+<tr><td>M12</td><td>Temporizador de sueño y bucle A-B</td><td>FIG. 10, 19</td></tr>
+</table>
+</section>
+
+</div>
+
+<script>
+document.querySelectorAll('i[data-i]').forEach(function(el){
+  var s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  s.setAttribute('class','ic '+(el.className||''));
+  s.setAttribute('aria-hidden','true');
+  var u=document.createElementNS('http://www.w3.org/2000/svg','use');
+  u.setAttribute('href','#i-'+el.getAttribute('data-i'));
+  s.appendChild(u);
+  el.replaceWith(s);
+});
+</script>
+</body>
+</html>
