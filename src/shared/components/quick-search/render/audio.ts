@@ -15,7 +15,7 @@ import { parseMusicId } from '@player/utils/music-item'
 
 const SELECTOR = '[data-qs-play]'
 
-let unsubscribe: (() => void) | undefined
+let isSubscribed = false
 
 /** Mirrors the player state on every play button in the document. */
 export const syncAudioButtons = () => {
@@ -37,7 +37,10 @@ export const syncAudioButtons = () => {
 export const toggleAudio = (button: HTMLButtonElement, isEnqueue = false) => {
   const audioUrl = button.dataset.qsPlay
   if (!audioUrl) return
-  unsubscribe ??= playerStore.subscribe(syncAudioButtons)
+  if (!isSubscribed) {
+    playerStore.subscribe(syncAudioButtons)
+    isSubscribed = true
+  }
   playMusic(
     {
       audioUrl,

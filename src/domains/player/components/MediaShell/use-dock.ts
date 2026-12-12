@@ -47,7 +47,8 @@ export const applyDockMode = (dock: DockRefs, allowLoad: boolean): void => {
     playerStore.setState((state) => ({
       playback: { ...state.playback, status: 'paused' },
     }))
-    return applyDockMode(dock, false)
+    applyDockMode(dock, false)
+    return
   }
   if (dock.element) dock.element.dataset.state = dockState
   playerStore.setState((state) =>
