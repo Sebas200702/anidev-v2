@@ -5,3 +5,5 @@
  */
 export * from './playback-position'
 export * from './seeded-shuffle'
+export * from './youtube-poster'
+export * from './youtube-ref'
