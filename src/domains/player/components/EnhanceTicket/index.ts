@@ -1,0 +1,8 @@
+/**
+ * Public exports for the MEJORA ticket.
+ *
+ * @module domains/player/components/EnhanceTicket
+ */
+export { EnhanceTicket } from './EnhanceTicket'
+export type { EnhanceTicketProps } from './EnhanceTicket'
+export { useEnhanceTicket } from './use-enhance-ticket'

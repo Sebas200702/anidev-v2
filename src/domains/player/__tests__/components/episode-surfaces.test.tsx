@@ -27,8 +27,11 @@ describe('EpisodeDockBarView', () => {
     expect(html).toContain('Apertura · saltar a 01:36')
   })
 
-  it('disables MEJORA until the filters are integrated', () => {
-    expect(html).toMatch(/aria-disabled="true"[^>]*title="Disponible pronto"/)
+  it('opens a MEJORA menu that reads No while the filters are off', () => {
+    expect(html).toMatch(
+      /aria-haspopup="menu"[^>]*>(?:(?!<\/button>).)*Mejora(?:(?!<\/button>).)*No/
+    )
+    expect(html).not.toContain('Disponible pronto')
   })
 
   it('never shows servers, providers or sources', () => {

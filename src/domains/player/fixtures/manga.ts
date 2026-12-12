@@ -4,6 +4,7 @@
  * @module domains/player/fixtures/manga
  */
 import type { MediaItem } from '@player/types'
+import { enhanceTicketFixture } from './enhance'
 
 /** Manga chapter item; the page API serves the chapter `118` of manga `2`. */
 export const mangaItemFixture: MediaItem = {
@@ -45,5 +46,6 @@ export const mangaBarFixture = {
   hasNextChapter: true,
   isTrayOpen: false,
   isImmersive: false,
+  enhance: enhanceTicketFixture,
   openMenu: null,
 }

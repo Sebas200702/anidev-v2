@@ -13,6 +13,7 @@ import {
   IconArrowLeft,
   IconArrowRight,
 } from '@tabler/icons-react'
+import type { EnhanceTicketProps } from '@player/components/EnhanceTicket'
 import type { ReadingDirection, ReadingMode } from '@player/engines/manga'
 import { getHeroDirection } from '@player/utils/manga-view'
 import type { FitMode } from '@player/utils/manga-zoom'
@@ -37,6 +38,7 @@ export interface MangaDockBarViewProps {
   hasNextChapter: boolean
   isTrayOpen: boolean
   isImmersive: boolean
+  enhance: EnhanceTicketProps
   openMenu: 'language' | 'reading' | 'fit' | null
   onNextPage: () => void
   onSeek: (page: number) => void
@@ -136,6 +138,7 @@ export function MangaDockBarView(props: MangaDockBarViewProps) {
         openMenu={props.openMenu}
         isTrayOpen={props.isTrayOpen}
         isImmersive={props.isImmersive}
+        enhance={props.enhance}
         menus={menus}
         onMenu={(menu) => props.onMenu(props.openMenu === menu ? null : menu)}
         onResetZoom={props.onResetZoom}

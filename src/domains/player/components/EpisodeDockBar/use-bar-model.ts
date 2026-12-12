@@ -6,6 +6,7 @@
  * One model feeds both the docked bar and the fullscreen bar, so they never
  * disagree. Previous and next are page links the dock provides.
  */
+import { useEnhanceTicket } from '@player/components/EnhanceTicket'
 import {
   navigateTo,
   toggleFullscreen,
@@ -54,6 +55,7 @@ export const useBarModel = (
   const isMuted = usePlayerStore((state) => state.prefs.isMuted)
   const rate = usePlayerStore((state) => state.playback.rate)
   const session = useEpisodeSession((state) => state)
+  const enhance = useEnhanceTicket(session.activeHeight ?? 0)
   if (!item) return null
 
   const chapters = session.chapters.map(({ title, start, end }) => ({
@@ -114,6 +116,7 @@ export const useBarModel = (
           ),
       },
       rate: { rate, onSelect: episodeControls.setRate },
+      enhance,
     },
     isMuted,
     canPrevious: links.previousHref !== undefined,
