@@ -3,4 +3,5 @@
  *
  * @module domains/player/utils
  */
+export * from './playback-position'
 export * from './seeded-shuffle'
