@@ -27,6 +27,7 @@ import { goToRoute } from '../MobileBar/go-to-route'
 import { MiniPlayerView } from './MiniPlayerView'
 import { useMiniDrag } from './use-mini-drag'
 import { useMiniResize } from './use-mini-resize'
+import { useToolbarLift } from './use-toolbar-lift'
 
 const formatPage = (value: number) =>
   String(Math.max(0, value)).padStart(3, '0')
@@ -43,6 +44,7 @@ export function MiniPlayer() {
   const isVisible = mode === 'mini' && item !== undefined
   const { onKeyDown, announcement } = useMiniDrag(cardRef, isVisible)
   const resize = useMiniResize(cardRef)
+  useToolbarLift(cardRef, isVisible)
   if (!isVisible || !item) return null
 
   const route = getItemRoute(item)
