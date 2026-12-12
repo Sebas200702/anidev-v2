@@ -1,7 +1,7 @@
 /**
  * Unit tests for fatal-error classification and the startup stall watch.
  *
- * @module domains/anime/__tests__/components/videojs-episode-player/playback-failure
+ * @module domains/player/__tests__/engines/episode
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {

@@ -1,7 +1,7 @@
 /**
  * Unit tests for watch-progress synchronization helper.
  *
- * @module domains/anime/__tests__/components/episode-player/watch-progress
+ * @module domains/player/__tests__/engines/episode
  */
 import { describe, expect, it, vi } from 'vitest'
 import {

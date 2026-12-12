@@ -1,7 +1,7 @@
 /**
  * Unit tests for the once-per-source failure reporter.
  *
- * @module domains/anime/__tests__/components/videojs-episode-player/failure-reporter
+ * @module domains/player/__tests__/engines/episode
  */
 import { describe, expect, it, vi } from 'vitest'
 import { createFailureReporter } from '@player/engines/episode/failover/reporter'

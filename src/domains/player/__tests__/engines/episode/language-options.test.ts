@@ -1,7 +1,7 @@
 /**
  * Unit tests for the initial language choice and option helpers.
  *
- * @module domains/anime/__tests__/components/videojs-episode-player/language-options
+ * @module domains/player/__tests__/engines/episode
  */
 import { describe, expect, it } from 'vitest'
 import {

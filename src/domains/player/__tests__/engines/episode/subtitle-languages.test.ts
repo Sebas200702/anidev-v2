@@ -1,7 +1,7 @@
 /**
  * Unit tests for the provider subtitle → player track conversion.
  *
- * @module domains/anime/__tests__/components/videojs-episode-player/subtitle-languages
+ * @module domains/player/__tests__/engines/episode
  */
 import { describe, expect, it } from 'vitest'
 import { toPlayerSubtitles } from '@player/engines/episode/languages/subtitles'

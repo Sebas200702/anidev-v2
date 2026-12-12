@@ -1,7 +1,7 @@
 /**
  * Unit tests for the single-visible-subtitle-track enforcement.
  *
- * @module domains/anime/__tests__/components/videojs-episode-player/subtitle-track-modes
+ * @module domains/player/__tests__/engines/episode
  */
 import { describe, expect, it } from 'vitest'
 import { enforceSingleSubtitleTrack } from '@player/engines/episode/languages/track-modes'

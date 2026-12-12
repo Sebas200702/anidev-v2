@@ -1,7 +1,7 @@
 /**
  * Unit tests for the automatic source fallback state of the episode player.
  *
- * @module domains/anime/__tests__/components/videojs-episode-player/source-fallback
+ * @module domains/player/__tests__/engines/episode
  */
 import { describe, expect, it } from 'vitest'
 import {
