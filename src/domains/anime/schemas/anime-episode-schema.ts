@@ -40,12 +40,14 @@ export const animeEpisodeItemSchema = z.object({
 })
 
 /** `{episodeId}.{provider}.{audio}` — the ref a signed stream URL carries. */
-const SOURCE_REF_SEGMENT = '\\d+\\.[A-Za-z0-9_-]+\\.(?:sub|dub)'
+const SOURCE_REF_SEGMENT = String.raw`\d+\.[A-Za-z0-9_-]+\.(?:sub|dub)`
 
 const signedManifestUrlSchema = z
   .string()
   .regex(
-    new RegExp(`^/api/stream/${SOURCE_REF_SEGMENT}/\\d+/[0-9a-f]{64}$`),
+    new RegExp(
+      String.raw`^/api/stream/${SOURCE_REF_SEGMENT}/\d+/[0-9a-f]{64}$`
+    ),
     'Invalid signed stream URL'
   )
 
@@ -53,7 +55,7 @@ const signedSubtitleUrlSchema = z
   .string()
   .regex(
     new RegExp(
-      `^/api/stream/${SOURCE_REF_SEGMENT}/\\d+/[0-9a-f]{64}/vtt/[A-Za-z0-9_-]+$`
+      String.raw`^/api/stream/${SOURCE_REF_SEGMENT}/\d+/[0-9a-f]{64}/vtt/[A-Za-z0-9_-]+$`
     ),
     'Invalid signed subtitle URL'
   )
