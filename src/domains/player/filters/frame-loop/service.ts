@@ -33,6 +33,7 @@ export function createFrameLoop(options: FrameLoopOptions): FrameLoop {
   const now = options.now ?? (() => performance.now())
   let handle: number | null = null
   let lastTime = 0
+  let running = false
 
   const draw = (mediaTime: number) => {
     lastTime = mediaTime
@@ -45,15 +46,17 @@ export function createFrameLoop(options: FrameLoopOptions): FrameLoop {
     handle = clock.request((mediaTime) => {
       handle = null
       draw(mediaTime)
-      arm()
+      if (running && handle === null) arm()
     })
   }
 
   return {
     start() {
+      running = true
       if (handle === null) arm()
     },
     stop() {
+      running = false
       if (handle !== null) clock.cancel(handle)
       handle = null
     },

@@ -48,6 +48,14 @@ describe('createFrameLoop', () => {
     expect(durations).toEqual([4])
   })
 
+  it('stays stopped when render stops the loop itself', () => {
+    const clock = new FakeVideoClock()
+    const loop = createFrameLoop({ clock, render: () => loop.stop() })
+    loop.start()
+    clock.tick(0)
+    expect(clock.pending).toBe(0)
+  })
+
   it('renders again on demand, for example after a settings change', () => {
     const clock = new FakeVideoClock()
     const render = vi.fn()
