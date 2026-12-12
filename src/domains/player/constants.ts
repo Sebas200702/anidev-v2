@@ -43,3 +43,15 @@ export const DEFAULT_PREFS: PlayerPrefs = {
   video: { quality: { mode: 'auto', height: 1080 }, resume: 'auto' },
   mini: { x: 100, y: 100, width: 28, snap: 'corners' },
 }
+
+/** Safe margin between the mini-player and the viewport edges, in px. */
+export const MINI_MARGIN_PX = 16
+
+/** Distance an Alt+arrow press moves the mini-player, in px. */
+export const MINI_KEY_STEP_PX = 16
+
+/** Fixed mini-player card width, in px (resize arrives with a later phase). */
+export const MINI_WIDTH_PX = 320
+
+/** Pointer travel under which a press on the mini media counts as a click. */
+export const MINI_DRAG_THRESHOLD_PX = 4
