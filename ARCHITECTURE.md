@@ -5,7 +5,7 @@
 > frente a [`Snozxyx/Tatakai`](https://github.com/Snozxyx/Tatakai). Define la
 > arquitectura objetivo, los contratos TypeScript, la evolución del esquema
 > PostgreSQL (Drizzle ORM), el motor de reproducción resiliente, las salas
-> sincronizadas **Watch2Gether**, el motor híbrido de recomendaciones y la hoja
+> sincronizadas **AniParty**, el motor híbrido de recomendaciones y la hoja
 > de ruta vinculada a las features rastreadas en `odd/tasks/`.
 
 ---
@@ -35,11 +35,11 @@ arquitectónicas:
 4. **Zero-JS por defecto + Islands bajo demanda:** Las páginas y componentes
    presentacionales son `.astro` SSR; las React Islands se hidratan únicamente
    para interacciones con estado complejo en cliente (Toolbar, Search/Filter bar,
-   Persistent Music Player, Episode Video Player y Watch2Gether Theater).
+   Persistent Music Player, Episode Video Player y AniParty Theater).
 5. **Eficiencia de memoria en el VPS de 8 GB:**
    - **Dragonfly (`512 MB`)** almacena exclusivamente JSON estructurado,
      instantáneas `:stale`, sesiones efímeras (`60 s`), contadores de
-     _rate-limiting_ y estado en tiempo real de salas **Watch2Gether**
+     _rate-limiting_ y estado en tiempo real de salas **AniParty**
      (`watch:room:{id}:clock` + Pub/Sub).
    - **Los binarios** (imágenes optimizadas con Sharp y streams de audio/vídeo)
      nunca se guardan en base64 en Dragonfly ni se cargan completos en un
@@ -101,7 +101,7 @@ arquitectónicas:
 |         |              |             |              |                |          |  Playback,   |  |
 |         |              |             |              |                |          |  Progreso,   |  |
 |         |              |             |              |                |          |  AniSkip,    |  |
-|         |              |             |              |                |          |  Watch2Gether|  |
+|         |              |             |              |                |          |  AniParty|  |
 |         |              |             |              |                |          +--------------+  |
 |  [ Infraestructura Compartida (src/lib/) ]                                             |          |
 |   - db/client.ts (Drizzle + pg.Pool max:20)  - cache/ (Dragonfly: JSON + Stale + Pub/Sub)         |
@@ -141,22 +141,22 @@ Especificado para la feature `relational-lists-and-watch-progress`:
    - Cuando `durationSeconds > 0 && progressSeconds / durationSeconds >= 0.90`, el episodio se marca automáticamente como `completed = true`.
    - El carrusel _Continue Watching_ filtra `completed = false`, ordena por `watched_at DESC` y devuelve **una única tarjeta por `anime_id`** correspondiente al episodio tocado más recientemente.
 
-### 3.3. Watch2Gether — Salas sincronizadas en tiempo real (`watch-rooms`)
+### 3.3. AniParty — Salas sincronizadas en tiempo real (`party-rooms`)
 
-Especificado para la feature `watch2gether-synchronized-rooms`:
+Backend implementado en `feat/party-rooms` (feature `odd/tasks/party-rooms-backend.md`; spec en `docs/specs/party/spec.md`, contrato con el player en `docs/specs/party/player-contract.md`). Sustituye al diseño original `watch2gether-synchronized-rooms` en estos puntos: salas agnósticas al tipo de media, roles `host`/`dj`/`listener`, direccionamiento por `code` y secuenciador de comandos con revisión.
 
-1. **Arquitectura híbrida PostgreSQL + Dragonfly Pub/Sub (optimizada para 8 GB RAM):**
+1. **Arquitectura híbrida PostgreSQL + Dragonfly (Pub/Sub + SSE):**
    - A diferencia de Tatakai (que escribe cada segundo de reproducción en PostgreSQL y dispara invalidaciones globales por Supabase Realtime), AniDev v2 separa:
-     - **Estado duradero en PostgreSQL:** `watch_room`, `watch_room_participant`, `watch_room_queue`, `watch_room_message`, `watch_room_poll` y `watch_room_poll_vote`. La columna `password_hash` jamás se incluye en `PUBLIC_WATCH_ROOM_COLUMNS`.
-     - **Reloj de reproducción en vivo y eventos en Dragonfly:** El hash `watch:room:{roomId}:clock` almacena `{ isPlaying, positionSeconds, updatedAtMs, animeId, episodeId, musicId, category }` y el canal Pub/Sub `watch:room:{roomId}:events` difunde instantáneamente cambios de estado, mensajes de chat, reacciones y votos a los clientes conectados por **Server-Sent Events (`GET /api/watch-rooms/:roomId/events`)**.
-2. **Algoritmo de corrección de deriva en 3 niveles (`computeDriftCorrection`):**
-   - Cada participante calcula `liveHostTime = clock.positionSeconds + (clock.isPlaying ? (nowMs - clock.updatedAtMs) / 1000 : 0)` y la deriva $\Delta t = \text{liveHostTime} - \text{participantTime}$:
-     - **Deriva grande ($|\Delta t| > 2.5\text{ s}$):** _Hard seek_ inmediato a `liveHostTime` y `playbackRate = 1.0`.
-     - **Deriva media ($0.35\text{ s} < |\Delta t| \le 2.5\text{ s}$):** Ajuste proporcional suave de `playbackRate` ($\pm 0.08$, acotado a `[0.92, 1.08]`) para alcanzar o esperar al host sin cortes de audio ni saltos bruscos de imagen.
-     - **Deriva pequeña ($|\Delta t| \le 0.35\text{ s}$):** Sincronizado (`playbackRate = 1.0`).
-3. **Ciclo de vida de la sala y resiliencia:**
-   - Soporta tanto salas de **Anime** (`scope: 'anime'`) como Listening Parties de **Música OP/ED** (`scope: 'music'`).
-   - Heartbeat de participantes cada `25 s`; si el host abandona la sala, el rol `is_host` se transfiere automáticamente al participante activo más antiguo; las salas sin actividad durante más de `5 min` se cierran automáticamente (`is_active = false`).
+     - **Estado duradero en PostgreSQL:** `party_room` (código único, dueño, `access_type`, `password_hash` scrypt server-only, `revision`, `last_activity_at`) y `party_member` (`UNIQUE(room_id, user_id)`, rol, índice parcial de un solo host por sala). `PUBLIC_PARTY_ROOM_COLUMNS` jamás incluye `password_hash` ni el id interno.
+     - **Reproducción en vivo y eventos en Dragonfly:** la clave `party:room:{code}:playback` guarda `{ uid, status, positionAt: { position, wallClock }, rate }` (sin URLs; expira con la ventana de inactividad) y el canal `party:room:{code}:events` difunde a los procesos suscritos. **Cero escrituras en PostgreSQL por tick de reproducción.**
+   - **Transporte:** SSE hacia el cliente (`GET /api/party-rooms/:code/events`, con snapshot inicial y suscripción previa a la lectura) y `POST` hacia el servidor. Mantiene la decisión D9 y encaja con `QueueTransport { send, onRemote }` del player unificado.
+2. **Secuenciador de comandos:** el servidor es la única autoridad de orden. Cada comando `{ id, baseRevision, type, payload }` valida permiso por rol, se deduplica por `id` y actor en Dragonfly (`SET NX`), avanza la revisión con un compare-and-set en una sola sentencia SQL (`UPDATE … WHERE revision = base`) y se difunde con el nuevo estado de reproducción calculado con el reloj del servidor. Una base obsoleta responde `409 PARTY_STALE_REVISION` con la revisión actual.
+3. **Corrección de deriva (cliente, a cargo del player — fase F11):** posición objetivo = `position + (ahora − wallClock) × rate` mientras `status === 'playing'`. Umbrales del documento del player: _seek_ si $|\Delta t| > 0.5\text{ s}$; si no, ajuste de `playbackRate` de $\pm 3\%$. **Sustituyen** a los 2.5 s / $\pm 0.08$ de la versión anterior. El servidor solo garantiza un estado autoritativo y expone `GET /api/party-rooms/time` para estimar offset y RTT.
+4. **Ciclo de vida y resiliencia:**
+   - Heartbeat de miembros cada `25 s` (refresca la actividad de la sala). Si el host sale, el miembro más antiguo pasa a host en la misma transacción; si no queda nadie, la sala se cierra.
+   - Las salas sin actividad durante más de `5 min` se cierran (`is_active = false`) mediante un barredor en proceso (primer barrido a los ~5 s de la primera actividad, luego cada 60 s) protegido por un lock en Dragonfly; no se expulsa a miembros por heartbeats perdidos.
+   - `/api/party-rooms` tiene su propio bucket de rate-limit por IP (`rl:party:<ip>`, 300/min).
+5. **Fuera de este cambio:** chat, reacciones y encuestas (cambio aparte) y la cola compartida en servidor, que espera al reducer de la fase F0 del player (los comandos `queue` se retransmiten sin interpretar).
 
 ### 3.4. Motor híbrido de recomendaciones en 2 niveles (`hybrid-taste-and-ai-recommendations`)
 
@@ -183,11 +183,9 @@ Resumen de las tablas nuevas y evolucionadas planificadas en las features de ODD
 | `episode_subtitle`                         | Evolucionada (`T-11`)   | PK `id`, `UNIQUE(episode_id, language, src)`                        | Añadir `label`, `format` (`vtt`/`ass`/`srt`) e `is_default`.                                                              |
 | `user_anime_list`                          | Nueva (`T-10`)          | PK `(user_id, anime_id)`, `INDEX(user_id, status, updated_at DESC)` | Listas relacionales por estado (`watching`, `completed`, `plan_to_watch`, `on_hold`, `dropped`), `is_favorite` y `score`. |
 | `watch_progress`                           | Nueva (`T-10`)          | PK `(user_id, episode_id)`, `INDEX(user_id, watched_at DESC)`       | Progreso por segundo (`progress_seconds`, `duration_seconds`, `completed`, `watched_at`) para _Continue Watching_.        |
-| `watch_room`                               | Nueva (`Watch2Gether`)  | PK `id`, `INDEX(is_active, access_type, created_at DESC)`           | Salas sincronizadas (`public`, `invite`, `password` con `password_hash` server-only) para anime y música.                 |
-| `watch_room_participant`                   | Nueva (`Watch2Gether`)  | PK `id`, `UNIQUE(room_id, user_id)`                                 | Participantes activos en la sala, rol `is_host`, estado `is_ready` y `last_seen_at`.                                      |
-| `watch_room_queue`                         | Nueva (`Watch2Gether`)  | PK `id`, `INDEX(room_id, position ASC)`                             | Cola compartida de episodios o temas musicales en la sala.                                                                |
-| `watch_room_message`                       | Nueva (`Watch2Gether`)  | PK `id`, `INDEX(room_id, created_at DESC)`                          | Historial de chat, mensajes de sistema y reacciones en la sala.                                                           |
-| `watch_room_poll` & `watch_room_poll_vote` | Nuevas (`Watch2Gether`) | PK `id`, `UNIQUE(poll_id, user_id)`                                 | Encuestas en vivo dentro de la sala Watch2Gether.                                                                         |
+| `party_room`                               | Nueva (`AniParty`)      | PK `id`, `UNIQUE(code)`, `INDEX(is_active, access_type, created_at DESC)`, `INDEX(is_active, last_activity_at)` | Salas sincronizadas (`public`, `invite`, `password` con `password_hash` server-only) para cualquier tipo de media, con `revision` del secuenciador. |
+| `party_member`                             | Nueva (`AniParty`)      | PK `id`, `UNIQUE(room_id, user_id)`, índice parcial único de un host por sala | Miembros con rol `host`/`dj`/`listener`, `joined_at` y `last_seen_at`. |
+| _(diferidas)_ chat, reacciones, encuestas  | Pendiente (`AniParty`)  | —                                                                   | `watch_room_message` y `watch_room_poll*` del diseño original quedan para un cambio posterior; la cola vive en el estado del player. |
 
 ---
 
@@ -198,5 +196,5 @@ Resumen de las tablas nuevas y evolucionadas planificadas en las features de ODD
 | **1** | `platform-audit-and-stabilization`    | **Etapas 0–2 (`P1` / `P2`)** — auditoría 2026-10-14 | Consolida `T-01`…`T-09` (privacidad en `/api/user/:userId` [reproducida en vivo], claves `buildRawMetaKey` + single JSON, streaming `Range` `206` + SSRF/timeout, sobre de error uniforme + degradación 503 en `index.astro`, índices B-tree/GIN + `pg.Pool` `max: 20` + FKs `CASCADE`, `resolveMediaAssets` fuera de `@shared` + regla en `biome.json`, caché de imágenes Sharp en disco acotado + `immutable`, middleware de headers/rate-limit/`x-request-id`/bypass de sesión, `Promise.all` + `anime_title_synonym` + envs de `ci.yml`) y añade los hallazgos nuevos: XSS de `/showcase`, rate-limit de credenciales, contrato de perfil tolerante a `NULL` + sin caché envenenada, `await` faltantes en 4 repositorios, carrusel set-based + batch, transacción de historial, observabilidad (access logs + redacción + runbooks), shell sin islas React + presupuesto de bundle, `bun audit` en CI, y cierre de changes mergeados. |
 | **2** | `relational-lists-and-watch-progress` | **Etapa 3A (`P2`)**                                 | `T-10`: Tablas `user_anime_list` y `watch_progress`, endpoints `/api/user/lists` y `/api/user/watch-progress`, reconciliación `isNewerOrBetter` (tolerancia 1 s), completado al $\ge 90\%$, colapso por anime en _Continue Watching_ y sincronización cliente con `localStorage` + `navigator.sendBeacon`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | **3** | `resilient-playback-and-aniskip`      | **Etapa 3B (`P2`)**                                 | `T-11` y `T-12`: Evolución de `episode_source`/`episode_subtitle`, `PlaybackCoordinator` (leases por generación + continuidad de segundo exacto), `SourceAdapterRegistry`, `HlsController` (_fast-probe_ paralelo de 1.5 s + retries acotados + `swapAudioCodec`) e integración de **AniSkip** cruzada con el catálogo musical OP/ED.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| **4** | `watch2gether-synchronized-rooms`     | **Etapa 3C (`P2`)**                                 | Salas sincronizadas **Watch2Gether** para anime y música: tablas `watch_room*`, reloj en tiempo real y Pub/Sub en Dragonfly + SSE, algoritmo `computeDriftCorrection` en 3 niveles, cola compartida, chat, reacciones, encuestas y UI de teatro.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| **4** | `party-rooms-backend`     | **Etapa 3C (`P2`)**                                 | Backend de salas sincronizadas **AniParty** para cualquier tipo de media: tablas `party_room`/`party_member`, estado de reproducción y Pub/Sub en Dragonfly + SSE, secuenciador de comandos con revisión, barredor de inactividad. La UI de teatro, la cola en servidor, el chat, las reacciones y las encuestas quedan fuera (player F11 / cambio aparte). |
 | **5** | `hybrid-taste-and-ai-recommendations` | **Etapa 4 (`P2` / `P3`)**                           | `T-13`: Motor híbrido en 2 niveles: Nivel 1 (`UserTasteProfile` de 5 factores + deduplicación de franquicias + `pgvector` en PostgreSQL) y Nivel 2 (curador contextual con Gemini cacheado en Dragonfly con rate-limit y fallback automático al Nivel 1).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
