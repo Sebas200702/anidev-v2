@@ -12,9 +12,14 @@ import MiniPlayerShowcase from '@player/components/MiniPlayer/MiniPlayerShowcase
 import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
 import QueueColumnShowcase from '@player/components/QueueColumn/QueueColumnShowcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { musicItemFixture, queueRowsFixture } from '../fixtures'
+import {
+  musicItemFixture,
+  musicTicketsFixture,
+  queueRowsFixture,
+} from '../fixtures'
 import { episodeShowcaseEntries } from './episode-entries'
 import { mangaShowcaseEntries } from './manga-entries'
+import { musicShowcaseEntries } from './music-entries'
 import { surfaceShowcaseEntries } from './surface-entries'
 import { trailerShowcaseEntries } from './trailer-entries'
 
@@ -75,7 +80,7 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'AudioDockBar',
     owner: 'player',
     summary:
-      'Docked audio-mode control block: hero play, mono times, sectioned timeline, metadata line and tickets.',
+      'Docked audio-mode control block: hero play, mono times, sectioned timeline, metadata line, music tickets and quiet icons.',
     component: AudioDockBarShowcase,
     fixture: {
       title: musicItemFixture.title,
@@ -88,9 +93,16 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
       detail: 'En pausa',
       queueCount: 4,
       isMuted: false,
+      music: musicTicketsFixture,
     },
     controls: [
       { name: 'title', label: 'Title', kind: 'text' },
+      {
+        name: 'music.mode',
+        label: 'Mode',
+        kind: 'select',
+        options: ['audio', 'video'],
+      },
       { name: 'artist', label: 'Artist', kind: 'text' },
       statusControl,
       { name: 'position', label: 'Position (s)', kind: 'number' },
@@ -120,6 +132,7 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
     ],
     stageClass: 'max-w-sm',
   },
+  ...musicShowcaseEntries,
   ...trailerShowcaseEntries,
   ...surfaceShowcaseEntries,
   ...mangaShowcaseEntries,

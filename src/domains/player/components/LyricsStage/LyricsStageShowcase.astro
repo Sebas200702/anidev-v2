@@ -1,0 +1,32 @@
+---
+/**
+ * LyricsStageShowcase — static render of the lyric view for `/showcase`.
+ *
+ * @module domains/player/components/LyricsStage/LyricsStageShowcase
+ */
+import { LyricsStageView } from './LyricsStageView'
+import type { LyricsStageViewProps } from './LyricsStageView'
+
+type Props = Omit<
+  LyricsStageViewProps,
+  | 'onSeekLine'
+  | 'onToggleLayer'
+  | 'onNudge'
+  | 'onResetOffset'
+  | 'onRetry'
+>
+
+const props = Astro.props as Props
+const noop = () => {}
+---
+
+<div class="bg-surface-raised relative aspect-video w-full overflow-hidden rounded-lg">
+  <LyricsStageView
+    {...props}
+    onSeekLine={noop}
+    onToggleLayer={noop}
+    onNudge={noop}
+    onResetOffset={noop}
+    onRetry={noop}
+  />
+</div>

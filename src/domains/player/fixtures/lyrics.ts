@@ -1,0 +1,77 @@
+/**
+ * Lyrics and music ticket fixtures.
+ *
+ * @module domains/player/fixtures/lyrics
+ */
+import type { LyricsStageViewProps } from '@player/components/LyricsStage'
+import type { MusicTicketsProps } from '@player/components/MusicTickets'
+import type { LyricLine } from '@player/utils/lyric-timing'
+
+/** Synced sample lines with romaji and a Spanish layer (sample text). */
+export const lyricLinesFixture: LyricLine[] = [
+  {
+    timeMs: 0,
+    text: '[Línea anterior · letra de ejemplo]',
+    romaji: '[romaji de ejemplo]',
+    es: '[traducción de ejemplo]',
+  },
+  {
+    timeMs: 4000,
+    text: 'Línea activa de ejemplo con varias palabras',
+    romaji: 'romaji de la línea activa',
+    es: 'traducción al español de ejemplo',
+  },
+  {
+    timeMs: 9000,
+    text: '[Línea siguiente · letra de ejemplo]',
+    romaji: '[romaji de ejemplo]',
+    es: '[traducción de ejemplo]',
+  },
+  { timeMs: 13_000, text: '[Línea siguiente 2 · letra de ejemplo]' },
+]
+
+/** Props of the lyric view for the showcase, in its `ready` state. */
+export const lyricsStageFixture: Pick<
+  LyricsStageViewProps,
+  | 'status'
+  | 'lines'
+  | 'isSynced'
+  | 'isPending'
+  | 'activeIndex'
+  | 'layers'
+  | 'offsetMs'
+> = {
+  status: 'ready',
+  lines: lyricLinesFixture,
+  isSynced: true,
+  isPending: false,
+  activeIndex: 1,
+  layers: ['original', 'romaji', 'es'],
+  offsetMs: 0,
+}
+
+/** Props of the music tickets for the showcase. */
+export const musicTicketsFixture: Pick<
+  MusicTicketsProps,
+  | 'mode'
+  | 'isSwitching'
+  | 'hasVideo'
+  | 'versions'
+  | 'version'
+  | 'resolutions'
+  | 'resolution'
+  | 'crossfadeSeconds'
+  | 'isLyricsVisible'
+  | 'isNormalized'
+> = {
+  mode: 'audio',
+  isSwitching: false,
+  hasVideo: true,
+  versions: [1, 2, 3],
+  version: 1,
+  resolutions: ['1080p', '720p'],
+  resolution: '720p',
+  crossfadeSeconds: 6,
+  isLyricsVisible: true,
+  isNormalized: false,
+}

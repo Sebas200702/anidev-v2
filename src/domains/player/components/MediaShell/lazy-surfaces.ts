@@ -4,7 +4,8 @@
  * @module domains/player/components/MediaShell/lazy-surfaces
  * @remarks
  * Episode and manga surfaces (and their engines) load only when an item of
- * that kind is shown, so a page with music never fetches them.
+ * that kind is shown, so a page with music never fetches them; the lyric
+ * view loads with the first music track docked.
  */
 import { lazy } from 'react'
 
@@ -36,5 +37,10 @@ export const MangaReader = lazy(() =>
 export const MangaMiniPage = lazy(() =>
   import('@player/components/MangaReader').then((m) => ({
     default: m.MangaMiniPage,
+  }))
+)
+export const LyricsStage = lazy(() =>
+  import('@player/components/LyricsStage').then((m) => ({
+    default: m.LyricsStage,
   }))
 )

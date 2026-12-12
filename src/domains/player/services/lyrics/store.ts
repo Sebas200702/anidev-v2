@@ -15,54 +15,75 @@ import { DEFAULT_LAYERS, LYRICS_PREFS_KEY, MAX_OFFSET_MS } from './constants'
 /** State and actions of the lyric preferences. */
 export interface LyricsPrefs {
   layers: LyricLayer[]
+  /** The lyric view replaces the artwork in audio mode (LETRA ticket). */
+  isVisible: boolean
   /** Added to the playback time: positive shows lines earlier. */
   offsetMs: number
   toggleLayer(layer: LyricLayer): void
+  toggleVisible(): void
   nudgeOffset(deltaMs: number): void
   resetOffset(): void
 }
 
 type PrefsStorage = Pick<Storage, 'getItem' | 'setItem'>
 
-const readLayers = (storage?: PrefsStorage): LyricLayer[] => {
+interface StoredPrefs {
+  layers: LyricLayer[]
+  isVisible: boolean
+}
+
+const readPrefs = (storage?: PrefsStorage): StoredPrefs => {
   try {
-    const parsed: unknown = JSON.parse(storage?.getItem(LYRICS_PREFS_KEY) ?? '')
-    if (Array.isArray(parsed)) {
-      const layers = LYRIC_LAYERS.filter((layer) => parsed.includes(layer))
-      if (layers.length > 0) return layers
+    const parsed = JSON.parse(storage?.getItem(LYRICS_PREFS_KEY) ?? '')
+    const layers = Array.isArray(parsed?.layers)
+      ? LYRIC_LAYERS.filter((layer) => parsed.layers.includes(layer))
+      : []
+    return {
+      layers: layers.length > 0 ? layers : [...DEFAULT_LAYERS],
+      isVisible: parsed?.isVisible !== false,
     }
   } catch {
-    // Missing or unreadable: use the defaults.
+    return { layers: [...DEFAULT_LAYERS], isVisible: true }
   }
-  return [...DEFAULT_LAYERS]
 }
 
 /** Creates a preferences store over `storage`. */
 export const createLyricsPrefsStore = (storage?: PrefsStorage) =>
-  createStore<LyricsPrefs>()((set, get) => ({
-    layers: readLayers(storage),
-    offsetMs: 0,
-    toggleLayer(layer) {
-      const { layers } = get()
-      const next = LYRIC_LAYERS.filter((entry) =>
-        entry === layer ? !layers.includes(entry) : layers.includes(entry)
-      )
-      set({ layers: next })
+  createStore<LyricsPrefs>()((set, get) => {
+    const save = (change: Partial<StoredPrefs>) => {
+      set(change)
+      const { layers, isVisible } = get()
       try {
-        storage?.setItem(LYRICS_PREFS_KEY, JSON.stringify(next))
+        storage?.setItem(
+          LYRICS_PREFS_KEY,
+          JSON.stringify({ layers, isVisible })
+        )
       } catch {
         // The choice then only lasts until the page closes.
       }
-    },
-    nudgeOffset: (deltaMs) =>
-      set(({ offsetMs }) => ({
-        offsetMs: Math.max(
-          -MAX_OFFSET_MS,
-          Math.min(MAX_OFFSET_MS, offsetMs + deltaMs)
-        ),
-      })),
-    resetOffset: () => set({ offsetMs: 0 }),
-  }))
+    }
+    return {
+      ...readPrefs(storage),
+      offsetMs: 0,
+      toggleLayer: (layer) =>
+        save({
+          layers: LYRIC_LAYERS.filter((entry) =>
+            entry === layer
+              ? !get().layers.includes(entry)
+              : get().layers.includes(entry)
+          ),
+        }),
+      toggleVisible: () => save({ isVisible: !get().isVisible }),
+      nudgeOffset: (deltaMs) =>
+        set(({ offsetMs }) => ({
+          offsetMs: Math.max(
+            -MAX_OFFSET_MS,
+            Math.min(MAX_OFFSET_MS, offsetMs + deltaMs)
+          ),
+        })),
+      resetOffset: () => set({ offsetMs: 0 }),
+    }
+  })
 
 const getBrowserStorage = (): PrefsStorage | undefined => {
   try {
