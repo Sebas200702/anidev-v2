@@ -12,14 +12,14 @@ mode" (Spotify Jam style) only needs a backend and a transport.
 
 ## 0. Current state (2026-12-12, `origin/master` 27518706)
 
-| Area | What exists | Gap |
-| --- | --- | --- |
-| Anime episodes | Video.js 10 (`@videojs/react` + `@videojs/hlsjs-video`) in `src/domains/anime/components/videojs-episode-player/`, mounted `client:only` in `src/pages/anime/[malId]/episode/[number].astro`. It has chapters + storyboard preview, AniSkip skip button, quality and subtitle menus, PiP, language menu (`language-menu.tsx`, `use-language-selection.ts`), source failover (`source-fallback.ts`, `use-source-fallback.ts`, `failure-reporter.ts`) and progress sync (`watch-progress-sync.tsx`) | Not persistent across routes. The page never passes `initialTime`, so resume from `watch_progress` is not wired. No keyboard map, no Cast, no subtitle styling, skip button never auto-hides. Legacy hls.js player `episode-player/EpisodePlayer.tsx` is unmounted |
-| Music backend | `GET /api/music/:id/sources` (stored first, else on-demand resolve), `GET /api/music/:id/lyrics?cut=` (synced/aligned lines with romaji/es/en), `GET /api/music/:id/preview` (try-before-play only), `POST /api/music/:id/play` (play log), playlists (`/api/user/playlists*`, `/api/playlists*`, for-you mixes). See `docs/specs/music-*.md`, `docs/specs/playlists.md` | No client player. Vanilla `new Audio()` singletons in `anime/components/anime-themes/script.ts` and `shared/components/quick-search/render/audio.ts`; audio stops on navigation |
-| Trailers | `trailerYoutubeId` / `trailerEmbedUrl` in DB; the gallery tile opens YouTube in a new tab | No in-app playback |
-| Manga | Catalog only | No reader, no page source |
-| Route persistence | `ClientRouter` in `base-layout.astro`; only `navigation-progress` uses `transition:persist` | `<main id="layout-player-container">` is swapped on every navigation |
-| Client state | No zustand / stores / hooks directories yet (`@stores`, `@hooks` aliases reserved) | — |
+| Area              | What exists                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Gap                                                                                                                                                                                                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Anime episodes    | Video.js 10 (`@videojs/react` + `@videojs/hlsjs-video`) in `src/domains/anime/components/videojs-episode-player/`, mounted `client:only` in `src/pages/anime/[malId]/episode/[number].astro`. It has chapters + storyboard preview, AniSkip skip button, quality and subtitle menus, PiP, language menu (`language-menu.tsx`, `use-language-selection.ts`), source failover (`source-fallback.ts`, `use-source-fallback.ts`, `failure-reporter.ts`) and progress sync (`watch-progress-sync.tsx`) | Not persistent across routes. The page never passes `initialTime`, so resume from `watch_progress` is not wired. No keyboard map, no Cast, no subtitle styling, skip button never auto-hides. Legacy hls.js player `episode-player/EpisodePlayer.tsx` is unmounted |
+| Music backend     | `GET /api/music/:id/sources` (stored first, else on-demand resolve), `GET /api/music/:id/lyrics?cut=` (synced/aligned lines with romaji/es/en), `GET /api/music/:id/preview` (try-before-play only), `POST /api/music/:id/play` (play log), playlists (`/api/user/playlists*`, `/api/playlists*`, for-you mixes). See `docs/specs/music-*.md`, `docs/specs/playlists.md`                                                                                                                          | No client player. Vanilla `new Audio()` singletons in `anime/components/anime-themes/script.ts` and `shared/components/quick-search/render/audio.ts`; audio stops on navigation                                                                                    |
+| Trailers          | `trailerYoutubeId` / `trailerEmbedUrl` in DB; the gallery tile opens YouTube in a new tab                                                                                                                                                                                                                                                                                                                                                                                                         | No in-app playback                                                                                                                                                                                                                                                 |
+| Manga             | Catalog only                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | No reader, no page source                                                                                                                                                                                                                                          |
+| Route persistence | `ClientRouter` in `base-layout.astro`; only `navigation-progress` uses `transition:persist`                                                                                                                                                                                                                                                                                                                                                                                                       | `<main id="layout-player-container">` is swapped on every navigation                                                                                                                                                                                               |
+| Client state      | No zustand / stores / hooks directories yet (`@stores`, `@hooks` aliases reserved)                                                                                                                                                                                                                                                                                                                                                                                                                | —                                                                                                                                                                                                                                                                  |
 
 This document absorbs task **T8** of `odd/tasks/music-player.md` ("persistent player
 island + queue store + karaoke view"): the unified player is that island.
@@ -34,7 +34,7 @@ island + queue store + karaoke view"): the unified player is that island.
    Video.js/hls.js, the YouTube embed, pdf.js, the CBZ unzipper and the upscaling shaders
    load through `import()` only when an item needs them.
 3. **One owner of media elements.** The persistent shell creates every `<video>` /
-   `<audio>` / `<iframe>`. Pages never mount them; they only declare a *dock* where the
+   `<audio>` / `<iframe>`. Pages never mount them; they only declare a _dock_ where the
    media should appear.
 4. **State as a log of serializable commands.** Every queue or playback mutation is a
    `PlayerCommand` applied by a deterministic reducer, so party mode can ship the same
@@ -69,21 +69,21 @@ island + queue store + karaoke view"): the unified player is that island.
 type MediaKind = 'episode' | 'music' | 'trailer' | 'manga'
 
 interface MediaItemBase {
-  uid: string            // queue-instance id (crypto.randomUUID), not the resource id
+  uid: string // queue-instance id (crypto.randomUUID), not the resource id
   kind: MediaKind
-  resourceId: string     // `${kind}:${id}`, stable across clients (party)
+  resourceId: string // `${kind}:${id}`, stable across clients (party)
   title: string
-  subtitle?: string      // anime title / artist
+  subtitle?: string // anime title / artist
   artworkUrl?: string
   durationSeconds?: number
   transition: TransitionPolicy // { crossfadeSeconds, autoAdvance }
-  context?: QueueContext       // { kind: 'playlist' | 'mix' | 'anime' | 'search', id }
+  context?: QueueContext // { kind: 'playlist' | 'mix' | 'anime' | 'search', id }
 }
 type MediaItem =
   | (MediaItemBase & { kind: 'episode'; payload: EpisodePayload }) // malId, episodeId, number
-  | (MediaItemBase & { kind: 'music';   payload: MusicPayload })   // musicId, versionId?, mode 'audio' | 'video'
+  | (MediaItemBase & { kind: 'music'; payload: MusicPayload }) // musicId, versionId?, mode 'audio' | 'video'
   | (MediaItemBase & { kind: 'trailer'; payload: TrailerPayload }) // youtubeId, startSeconds?
-  | (MediaItemBase & { kind: 'manga';   payload: MangaPayload })   // source ref, chapterId, language
+  | (MediaItemBase & { kind: 'manga'; payload: MangaPayload }) // source ref, chapterId, language
 ```
 
 Payloads are serializable DTOs and **never carry signed URLs**: `/api/stream/...`
@@ -126,17 +126,18 @@ interface MediaEngine<I extends MediaItem = MediaItem> {
 ```ts
 interface QueueState {
   items: Record<string, MediaItem>
-  order: string[]       // user order (uids); fractional positions for party
-  playOrder: string[]   // = order, or a seeded permutation
+  order: string[] // user order (uids); fractional positions for party
+  playOrder: string[] // = order, or a seeded permutation
   shuffle: { enabled: boolean; seed: number }
   repeat: 'off' | 'all' | 'one'
-  cursor: number        // index in playOrder
-  history: string[]     // played uids (cap 100), drives "previous"
-  revision: number      // incremented per applied command (party)
+  cursor: number // index in playOrder
+  history: string[] // played uids (cap 100), drives "previous"
+  revision: number // incremented per applied command (party)
 }
 ```
 
 Commands (`PlayerCommand`, discriminated union, all serializable):
+
 - Queue editing: `enqueue`, `enqueueMany` (playlist / mix / season), `playNext`, `playNow`,
   `remove`, `move { uid, toIndex }`, `clear`.
 - Navigation: `next`, `previous` (past 3 s it restarts the item, otherwise it pops
@@ -144,6 +145,7 @@ Commands (`PlayerCommand`, discriminated union, all serializable):
 - Modes: `setShuffle`, `setRepeat`, `restoreHistory`.
 
 Rules:
+
 - **Deterministic shuffle**: Fisher-Yates over a seeded PRNG (mulberry32). The current item
   stays at the head. The same seed gives the same order on every client (party).
 - Turning shuffle off returns to `order` at the current item.
@@ -153,6 +155,7 @@ Rules:
 ### 2.4 Coordinator
 
 Listens to the queue and to engine events:
+
 - **Activation**: on `currentUid` change it resolves the engine (`engineRegistry[kind]()`
   is a lazy `import()`), calls `load(item, { startAt })` with `startAt` from saved progress,
   then `play`.
@@ -205,11 +208,11 @@ Listens to the queue and to engine events:
   emits `<div data-player-dock class="aspect-video">` with the item as
   `<script type="application/json">` and an SSR poster, so there is no CLS and a good LCP.
 - On `astro:page-load` the shell looks for a dock:
-  - **Dock for the current item** → FLIP to *docked*, without reloading media.
+  - **Dock for the current item** → FLIP to _docked_, without reloading media.
   - **Dock for another item while something is playing** → the dock shows its poster and
     "Play here". The current item keeps playing in the mini-player until the user clicks.
   - **Dock and nothing playing** → load the dock's item (autoplay per preference).
-  - **No dock** and something playing → *mini* mode.
+  - **No dock** and something playing → _mini_ mode.
   - `astro:before-swap` freezes the layer's rect to avoid jumps.
 - **Moving on screen is free.** "Not moving in the DOM" only means the parent node never
   changes. The layer moves with `transform: translate(x, y)` + `width/height`. It is the same
@@ -241,6 +244,7 @@ Listens to the queue and to engine events:
 ### 2.7 Transport and party mode (prepared now, backend later)
 
 Ready now:
+
 - Serializable commands with `{ id, actorId, issuedAt, baseRevision }`.
 - A per-item `uid` plus a stable `resourceId`.
 - Seeded shuffle.
@@ -249,6 +253,7 @@ Ready now:
   can be derived on any clock, with no `timeupdate` streaming.
 
 Future backend:
+
 - WebSocket with an authoritative server that applies the same reducer and rebroadcasts
   with `revision`.
 - NTP-style clock sync (offset, RTT).
@@ -436,23 +441,23 @@ is: `chapter-time-slider.tsx`, `use-episode-chapters-src.ts`, `chapters-vtt.ts`,
 `watch-progress-sync.tsx`. The legacy hls.js player (`episode-player/EpisodePlayer.tsx`)
 is deleted after its still-used helpers move into the engine's utils.
 
-| # | Requirement | Notes |
-| --- | --- | --- |
-| E1 | Quality selector (Auto + manifest levels) with a persistent preference | Menu exists (`useQualityOptions`). Store `prefs.video.quality = { mode: 'auto' \| 'max' \| 'fixed', height? }`, never a level index (it changes per source). On every source load: `auto` → hls.js ABR; `max` → highest level; `fixed` → same height, else nearest below (above if none). Re-applied after failover, language change and next episode. Optional: separate preference under `navigator.connection.saveData`, and cap at element height × DPR in mini mode |
-| E2 | Force qualities on sources that do not document them | See §3.1.1. HLS has no "quality parameter": qualities exist only if the master playlist lists them |
-| E3 | Playback mode SUB / DUB / HARDSUB | Existing language menu; extend from `EpisodePlaybackSource.subtitleType` / `audioLanguage` |
-| E4 | Language selector combinable with E3 | Matrix audio language × soft subtitle track or hardsub language. Unavailable combinations are disabled with a reason. Per-anime preference |
-| E5 | Automatic server failover | **Exists** (`source-fallback`). Requirement: keep it working inside the engine and keep position across the switch |
-| E6 | Skip Opening / Ending / Recap button that **hides after 5 s** | Reappears on pointer move or tap while still inside the segment. Optional auto-skip preference |
-| E7 | Playback speed 0.25–2× | Pitch preserved (browser default) |
-| E8 | Picture-in-Picture | Native. **Document PiP** (`documentPictureInPicture`, Chromium) as an enhancement for custom controls inside PiP |
-| E9 | Chromecast / TV | 1) **Remote Playback API** (`video.remote.prompt()`), zero dependencies. 2) Cast SDK (`gstatic`, already in CSP), lazy-loaded on click; needs absolute reachable URLs and CORS on `/api/stream` for the receiver. AirPlay via `webkitShowPlaybackTargetPicker` |
-| E10 | Preview while scrubbing the timeline | Exists through the storyboard `thumbnailsSrc`. Requirement: produce or obtain storyboards; without one, fall back to a hidden low-quality `<video>` seeking lazily (throttled) |
-| E11 | Subtitle style customization | Font, size, color, background/opacity, outline, vertical position. `::cue` covers the basics; a custom `VTTCue` renderer over an overlay gives reliable position and background |
-| E12 | Keyboard shortcuts | Space/K, J/L ±10 s, ←/→ ±5 s, ↑/↓ volume, M, F, P (PiP), C (subtitles), `<`/`>` speed, 0–9 jump %, N / Shift+N next / previous, S skip segment. Only when the player or the active shell has focus; never inside inputs. Configurable map |
-| E13 | Real resume | Pass `initialTime` from `watch_progress` (the page does not today) plus a local fallback for anonymous users |
-| E14 | Next episode | Countdown overlay and optional auto-enqueue of the next episode |
-| E15 | Opt-in upscaling | See §4 |
+| #   | Requirement                                                            | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| --- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| E1  | Quality selector (Auto + manifest levels) with a persistent preference | Menu exists (`useQualityOptions`). Store `prefs.video.quality = { mode: 'auto' \| 'max' \| 'fixed', height? }`, never a level index (it changes per source). On every source load: `auto` → hls.js ABR; `max` → highest level; `fixed` → same height, else nearest below (above if none). Re-applied after failover, language change and next episode. Optional: separate preference under `navigator.connection.saveData`, and cap at element height × DPR in mini mode |
+| E2  | Force qualities on sources that do not document them                   | See §3.1.1. HLS has no "quality parameter": qualities exist only if the master playlist lists them                                                                                                                                                                                                                                                                                                                                                                       |
+| E3  | Playback mode SUB / DUB / HARDSUB                                      | Existing language menu; extend from `EpisodePlaybackSource.subtitleType` / `audioLanguage`                                                                                                                                                                                                                                                                                                                                                                               |
+| E4  | Language selector combinable with E3                                   | Matrix audio language × soft subtitle track or hardsub language. Unavailable combinations are disabled with a reason. Per-anime preference                                                                                                                                                                                                                                                                                                                               |
+| E5  | Automatic server failover                                              | **Exists** (`source-fallback`). Requirement: keep it working inside the engine and keep position across the switch                                                                                                                                                                                                                                                                                                                                                       |
+| E6  | Skip Opening / Ending / Recap button that **hides after 5 s**          | Reappears on pointer move or tap while still inside the segment. Optional auto-skip preference                                                                                                                                                                                                                                                                                                                                                                           |
+| E7  | Playback speed 0.25–2×                                                 | Pitch preserved (browser default)                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| E8  | Picture-in-Picture                                                     | Native. **Document PiP** (`documentPictureInPicture`, Chromium) as an enhancement for custom controls inside PiP                                                                                                                                                                                                                                                                                                                                                         |
+| E9  | Chromecast / TV                                                        | 1) **Remote Playback API** (`video.remote.prompt()`), zero dependencies. 2) Cast SDK (`gstatic`, already in CSP), lazy-loaded on click; needs absolute reachable URLs and CORS on `/api/stream` for the receiver. AirPlay via `webkitShowPlaybackTargetPicker`                                                                                                                                                                                                           |
+| E10 | Preview while scrubbing the timeline                                   | Exists through the storyboard `thumbnailsSrc`. Requirement: produce or obtain storyboards; without one, fall back to a hidden low-quality `<video>` seeking lazily (throttled)                                                                                                                                                                                                                                                                                           |
+| E11 | Subtitle style customization                                           | Font, size, color, background/opacity, outline, vertical position. `::cue` covers the basics; a custom `VTTCue` renderer over an overlay gives reliable position and background                                                                                                                                                                                                                                                                                          |
+| E12 | Keyboard shortcuts                                                     | Space/K, J/L ±10 s, ←/→ ±5 s, ↑/↓ volume, M, F, P (PiP), C (subtitles), `<`/`>` speed, 0–9 jump %, N / Shift+N next / previous, S skip segment. Only when the player or the active shell has focus; never inside inputs. Configurable map                                                                                                                                                                                                                                |
+| E13 | Real resume                                                            | Pass `initialTime` from `watch_progress` (the page does not today) plus a local fallback for anonymous users                                                                                                                                                                                                                                                                                                                                                             |
+| E14 | Next episode                                                           | Countdown overlay and optional auto-enqueue of the next episode                                                                                                                                                                                                                                                                                                                                                                                                          |
+| E15 | Opt-in upscaling                                                       | See §4                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 #### 3.1.1 Quality normalization (backend, streaming playlist rewriter)
 
@@ -461,13 +466,13 @@ In HLS the master playlist defines quality (`#EXT-X-STREAM-INF` with `BANDWIDTH`
 is no per-URL quality parameter. When resolving each source, the backend classifies and
 normalizes it:
 
-| Case | Detection | Action | Player result |
-| --- | --- | --- | --- |
-| A. Multi-variant master | ≥ 2 `EXT-X-STREAM-INF` | Pass through (the rewriter already signs URLs) | Auto + manual |
-| B. Master without `RESOLUTION` | Attribute missing | Infer height from the path (`/720/`, `_1080p`) or `BANDWIDTH`; otherwise the client labels lazily from the level's `videoHeight` | Auto + labelled manual |
-| C. Single variant with predictable siblings | Direct media playlist or 1-variant master | **Variant probe**: per-provider patterns → HEAD on up to 4 candidate URLs (short timeout) → on `200` + `mpegurl`, synthesize a master with estimated `BANDWIDTH` (segment size / duration) and `RESOLUTION` from the pattern. Cache the probe result in Dragonfly per source (long TTL) | Auto + manual |
-| D. Several single-quality sources (different servers) | Different `quality` per source, same audio/subtitle | **Do not** merge into one master: segments and keyframes are not aligned, so ABR would glitch. The engine exposes "virtual qualities" = alternative sources; picking one switches source keeping `currentTime` | Manual; auto only inside each source |
-| E. Single quality, no alternatives | None of the above | Show the single quality and offer upscaling (§4). Server transcoding (ffmpeg) **rejected**: CPU cost per stream | Native + upscale |
+| Case                                                  | Detection                                           | Action                                                                                                                                                                                                                                                                                  | Player result                        |
+| ----------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| A. Multi-variant master                               | ≥ 2 `EXT-X-STREAM-INF`                              | Pass through (the rewriter already signs URLs)                                                                                                                                                                                                                                          | Auto + manual                        |
+| B. Master without `RESOLUTION`                        | Attribute missing                                   | Infer height from the path (`/720/`, `_1080p`) or `BANDWIDTH`; otherwise the client labels lazily from the level's `videoHeight`                                                                                                                                                        | Auto + labelled manual               |
+| C. Single variant with predictable siblings           | Direct media playlist or 1-variant master           | **Variant probe**: per-provider patterns → HEAD on up to 4 candidate URLs (short timeout) → on `200` + `mpegurl`, synthesize a master with estimated `BANDWIDTH` (segment size / duration) and `RESOLUTION` from the pattern. Cache the probe result in Dragonfly per source (long TTL) | Auto + manual                        |
+| D. Several single-quality sources (different servers) | Different `quality` per source, same audio/subtitle | **Do not** merge into one master: segments and keyframes are not aligned, so ABR would glitch. The engine exposes "virtual qualities" = alternative sources; picking one switches source keeping `currentTime`                                                                          | Manual; auto only inside each source |
+| E. Single quality, no alternatives                    | None of the above                                   | Show the single quality and offer upscaling (§4). Server transcoding (ffmpeg) **rejected**: CPU cost per stream                                                                                                                                                                         | Native + upscale                     |
 
 - The client merges A–D into one menu: real HLS levels plus virtual qualities from
   compatible sources (same `audioLanguage` and `subtitleType`), labelled with their server.
@@ -480,20 +485,20 @@ normalizes it:
 Consumes the existing music backend (`docs/specs/music-sources.md`, `music-lyrics.md`,
 `music-previews.md`, `music-plays.md`, `playlists.md`).
 
-| # | Requirement | Notes |
-| --- | --- | --- |
-| M1 | Switch **audio ↔ video** without losing position | Audio `<audio>`, video `<video>`, from `GET /api/music/:id/sources` (stored first, else resolved on demand; `[]` → unplayable, skip). On switch, transfer `currentTime` and start the new element after `canplay` (150 ms micro-crossfade) |
-| M2 | Video resolution | Resolutions come per version from `/sources`; switching keeps position |
-| M3 | Theme versions (v1 / v2 …) | Selector from the versions in `/sources` |
-| M4 | **HLS for music** | **Rejected for now**: Range requests already give seeking and progressive streaming, and resolutions already exist as files. HLS needs an ffmpeg pipeline plus storage (MinIO) for no proportional gain. Revisit only for files > 50 MB or measured buffering problems |
-| M5 | Karaoke lyrics | Backend **exists**: `GET /api/music/:id/lyrics?cut=<cut_key>` → lines `{ timeMs?, text, romaji?, es?, en?, translation? }`, `synced`, `aligned`, `cutStatus`. Client: active line by binary search over rAF time, per-line progress fill (linear interpolation), toggles for original / romaji / ES / EN, user offset. `synced: false` → plain text, no karaoke. `cutStatus: 'pending'` → show raw lines and re-request later (alignment worker is async) |
-| M6 | Music → music crossfade | `MediaElementAudioSourceNode` → `GainNode` → destination. Same-origin proxy, so no CORS issue. One `AudioContext`, created after the first user gesture |
-| M7 | Play log | `POST /api/music/:id/play` once per start (`source: 'full'`); previews log `source: 'preview'` |
-| M8 | Previews are try-before-play | `GET /api/music/:id/preview` plays in search and the song page through the MusicEngine in a transient "preview" slot. **Never enqueued** as the track's source (`music-previews.md`) |
-| M9 | Playlists and mixes feed the queue | "Play" on a playlist / for-you mix → `enqueueMany` with `context: { kind: 'playlist' \| 'mix', id }`. "Add to playlist" from the queue panel and mini-player through the existing `/api/user/playlists*` routes. "Save queue as playlist" as an enhancement |
-| M10 | Loudness normalization (enhancement) | Measure RMS on first play, store gain per track in `localStorage`; optional `DynamicsCompressorNode` "night mode" |
-| M11 | Gapless (enhancement) | Preload + scheduled start on `ended` when crossfade = 0 |
-| M12 | Sleep timer, A-B loop (enhancement) | Coordinator commands |
+| #   | Requirement                                      | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| --- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M1  | Switch **audio ↔ video** without losing position | Audio `<audio>`, video `<video>`, from `GET /api/music/:id/sources` (stored first, else resolved on demand; `[]` → unplayable, skip). On switch, transfer `currentTime` and start the new element after `canplay` (150 ms micro-crossfade)                                                                                                                                                                                                                |
+| M2  | Video resolution                                 | Resolutions come per version from `/sources`; switching keeps position                                                                                                                                                                                                                                                                                                                                                                                    |
+| M3  | Theme versions (v1 / v2 …)                       | Selector from the versions in `/sources`                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| M4  | **HLS for music**                                | **Rejected for now**: Range requests already give seeking and progressive streaming, and resolutions already exist as files. HLS needs an ffmpeg pipeline plus storage (MinIO) for no proportional gain. Revisit only for files > 50 MB or measured buffering problems                                                                                                                                                                                    |
+| M5  | Karaoke lyrics                                   | Backend **exists**: `GET /api/music/:id/lyrics?cut=<cut_key>` → lines `{ timeMs?, text, romaji?, es?, en?, translation? }`, `synced`, `aligned`, `cutStatus`. Client: active line by binary search over rAF time, per-line progress fill (linear interpolation), toggles for original / romaji / ES / EN, user offset. `synced: false` → plain text, no karaoke. `cutStatus: 'pending'` → show raw lines and re-request later (alignment worker is async) |
+| M6  | Music → music crossfade                          | `MediaElementAudioSourceNode` → `GainNode` → destination. Same-origin proxy, so no CORS issue. One `AudioContext`, created after the first user gesture                                                                                                                                                                                                                                                                                                   |
+| M7  | Play log                                         | `POST /api/music/:id/play` once per start (`source: 'full'`); previews log `source: 'preview'`                                                                                                                                                                                                                                                                                                                                                            |
+| M8  | Previews are try-before-play                     | `GET /api/music/:id/preview` plays in search and the song page through the MusicEngine in a transient "preview" slot. **Never enqueued** as the track's source (`music-previews.md`)                                                                                                                                                                                                                                                                      |
+| M9  | Playlists and mixes feed the queue               | "Play" on a playlist / for-you mix → `enqueueMany` with `context: { kind: 'playlist' \| 'mix', id }`. "Add to playlist" from the queue panel and mini-player through the existing `/api/user/playlists*` routes. "Save queue as playlist" as an enhancement                                                                                                                                                                                               |
+| M10 | Loudness normalization (enhancement)             | Measure RMS on first play, store gain per track in `localStorage`; optional `DynamicsCompressorNode` "night mode"                                                                                                                                                                                                                                                                                                                                         |
+| M11 | Gapless (enhancement)                            | Preload + scheduled start on `ended` when crossfade = 0                                                                                                                                                                                                                                                                                                                                                                                                   |
+| M12 | Sleep timer, A-B loop (enhancement)              | Coordinator commands                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ### 3.3 YouTubeEngine (trailers)
 
@@ -529,15 +534,15 @@ inside our UI.
   element (e.g. media-chrome's `youtube-video-element`). If it exists and is light, wrap it;
   otherwise an own adapter (~150 lines).
 
-| # | Requirement | Feasibility |
-| --- | --- | --- |
-| T1 | Play / pause / seek / volume / mute | ✅ API |
-| T2 | Speed | ✅ `setPlaybackRate`, `getAvailablePlaybackRates` |
-| T3 | Subtitles | ⚠️ Partial: the `captions` module (`setOption('captions', 'track', { languageCode })`) is not officially documented; on/off and language when available. YouTube controls the style |
-| T4 | Resolution | ❌ `setPlaybackQuality` is a no-op since 2019. Show the current quality as information only |
-| T5 | Own PiP / Cast | ❌ Not reachable inside the iframe. Offer "Open in YouTube" |
-| T6 | Timeline thumbnails | ❌ Plain bar |
-| T7 | Crossfade | Volume only (`setVolume`), ramped by interval |
+| #   | Requirement                         | Feasibility                                                                                                                                                                         |
+| --- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1  | Play / pause / seek / volume / mute | ✅ API                                                                                                                                                                              |
+| T2  | Speed                               | ✅ `setPlaybackRate`, `getAvailablePlaybackRates`                                                                                                                                   |
+| T3  | Subtitles                           | ⚠️ Partial: the `captions` module (`setOption('captions', 'track', { languageCode })`) is not officially documented; on/off and language when available. YouTube controls the style |
+| T4  | Resolution                          | ❌ `setPlaybackQuality` is a no-op since 2019. Show the current quality as information only                                                                                         |
+| T5  | Own PiP / Cast                      | ❌ Not reachable inside the iframe. Offer "Open in YouTube"                                                                                                                         |
+| T6  | Timeline thumbnails                 | ❌ Plain bar                                                                                                                                                                        |
+| T7  | Crossfade                           | Volume only (`setVolume`), ramped by interval                                                                                                                                       |
 
 ### 3.4 MangaEngine (reader)
 
@@ -552,26 +557,27 @@ interface MangaSource {
 ```
 
 Now:
+
 - `FixtureMangaSource`: test chapters (dev-only fixtures), several languages.
 - `LocalFileMangaSource`: the user opens files; nothing is uploaded.
 
 Later: `ApiMangaSource` (MangaDex or our own backend) without touching the reader.
 
-| # | Requirement | Notes |
-| --- | --- | --- |
-| R1 | Image formats | jpg / png / webp / avif / gif natively via `<img decoding="async">`; detect AVIF support |
-| R2 | **CBZ / ZIP** | Lazy `fflate` (streaming unzip, natural name order) |
-| R3 | **PDF** | Lazy `pdfjs-dist`, worker same-origin / `blob:` (CSP `worker-src` already allows). Per-page canvas render scaled by DPR and zoom |
-| R4 | Reading modes | Single page, double page (spread with wide-page detection), continuous vertical (webtoon), horizontal scroll |
-| R5 | Direction | RTL (manga) / LTR (comic) / vertical. Default from `manga.type` (manhwa → vertical, manga → RTL) |
-| R6 | Page animation | None / slide / fade / CSS curl (3D transform). Respects `prefers-reduced-motion` |
-| R7 | Zoom | Pinch, double tap, Ctrl+wheel, fit width / height / original. Pan with Pointer Events + transform (no library) |
-| R8 | Image enhancement | Reuses §4 on still images (Anime4K / FSR single pass, cached per page). Opt-in |
-| R9 | Multiple languages | Per-chapter language selector from `listLanguages`. Switching keeps the page index |
-| R10 | Preload | N pages ahead, 1 behind; `IntersectionObserver` in scroll mode; release blobs / canvases outside the window |
-| R11 | Progress | Page per chapter. Local now; `manga_read_progress` table when a backend exists |
-| R12 | Navigation | ←/→ (direction-aware), Space, left / center / right tap zones, page bar with thumbnails |
-| R13 | Visual settings | Background (black / white / sepia), margin crop, brightness, night filter |
+| #   | Requirement        | Notes                                                                                                                            |
+| --- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| R1  | Image formats      | jpg / png / webp / avif / gif natively via `<img decoding="async">`; detect AVIF support                                         |
+| R2  | **CBZ / ZIP**      | Lazy `fflate` (streaming unzip, natural name order)                                                                              |
+| R3  | **PDF**            | Lazy `pdfjs-dist`, worker same-origin / `blob:` (CSP `worker-src` already allows). Per-page canvas render scaled by DPR and zoom |
+| R4  | Reading modes      | Single page, double page (spread with wide-page detection), continuous vertical (webtoon), horizontal scroll                     |
+| R5  | Direction          | RTL (manga) / LTR (comic) / vertical. Default from `manga.type` (manhwa → vertical, manga → RTL)                                 |
+| R6  | Page animation     | None / slide / fade / CSS curl (3D transform). Respects `prefers-reduced-motion`                                                 |
+| R7  | Zoom               | Pinch, double tap, Ctrl+wheel, fit width / height / original. Pan with Pointer Events + transform (no library)                   |
+| R8  | Image enhancement  | Reuses §4 on still images (Anime4K / FSR single pass, cached per page). Opt-in                                                   |
+| R9  | Multiple languages | Per-chapter language selector from `listLanguages`. Switching keeps the page index                                               |
+| R10 | Preload            | N pages ahead, 1 behind; `IntersectionObserver` in scroll mode; release blobs / canvases outside the window                      |
+| R11 | Progress           | Page per chapter. Local now; `manga_read_progress` table when a backend exists                                                   |
+| R12 | Navigation         | ←/→ (direction-aware), Space, left / center / right tap zones, page bar with thumbnails                                          |
+| R13 | Visual settings    | Background (black / white / sepia), margin crop, brightness, night filter                                                        |
 
 ---
 
@@ -692,20 +698,20 @@ lines and needs no LRC parser.
 Each phase gets its own feature document (`odd/tasks/<feature>.md`), branch and
 ~400-line reviewable slices.
 
-| Phase | Content | Depends on |
-| --- | --- | --- |
-| F0 | Types, queue reducer, seeded shuffle, commands, zustand store, LocalTransport, persistence | — |
-| F1 | Persistent MediaShell + PlayerDock + MiniPlayer + basic coordinator + MusicEngine (audio); move `anime-themes` and quick-search to `dispatch`; play log | F0 |
-| F2 | EpisodeEngine: move Video.js into the shell, real resume, keep failover, auto-hiding skip, speed, shortcuts, Media Session; delete the legacy player | F1 |
-| F3 | QueuePanel: drag / keyboard reorder, history, shuffle / repeat UI, crossfade + preload; playlists / mixes into the queue | F1 |
-| F4 | Advanced episode: language × mode matrix, subtitle styling (renderer), Document PiP, next episode | F2 |
-| F5 | Music: audio / video mode, versions / resolutions, karaoke view, previews slot, loudness | F1, F3 |
-| F6 | Trailers: YouTubeEngine with facade | F1 |
-| F7 | Cast / Remote Playback / AirPlay | F2 |
-| F8 | Manga reader with fixture and local-file sources (images, CBZ, PDF, modes, zoom, languages) | F1 |
-| F9 | Filter / upscaling pipeline (video and manga) | F2, F8 |
-| F10 | Backend: variant probe (E2) | F2 |
-| F11 | Party mode (WS backend + PartyTransport + clock / drift sync) | F0–F3 |
+| Phase | Content                                                                                                                                                 | Depends on |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| F0    | Types, queue reducer, seeded shuffle, commands, zustand store, LocalTransport, persistence                                                              | —          |
+| F1    | Persistent MediaShell + PlayerDock + MiniPlayer + basic coordinator + MusicEngine (audio); move `anime-themes` and quick-search to `dispatch`; play log | F0         |
+| F2    | EpisodeEngine: move Video.js into the shell, real resume, keep failover, auto-hiding skip, speed, shortcuts, Media Session; delete the legacy player    | F1         |
+| F3    | QueuePanel: drag / keyboard reorder, history, shuffle / repeat UI, crossfade + preload; playlists / mixes into the queue                                | F1         |
+| F4    | Advanced episode: language × mode matrix, subtitle styling (renderer), Document PiP, next episode                                                       | F2         |
+| F5    | Music: audio / video mode, versions / resolutions, karaoke view, previews slot, loudness                                                                | F1, F3     |
+| F6    | Trailers: YouTubeEngine with facade                                                                                                                     | F1         |
+| F7    | Cast / Remote Playback / AirPlay                                                                                                                        | F2         |
+| F8    | Manga reader with fixture and local-file sources (images, CBZ, PDF, modes, zoom, languages)                                                             | F1         |
+| F9    | Filter / upscaling pipeline (video and manga)                                                                                                           | F2, F8     |
+| F10   | Backend: variant probe (E2)                                                                                                                             | F2         |
+| F11   | Party mode (WS backend + PartyTransport + clock / drift sync)                                                                                           | F0–F3      |
 
 ---
 
