@@ -1,0 +1,58 @@
+/**
+ * Unit tests for the layer mode resolution and the clock format.
+ *
+ * @module domains/player/__tests__/utils/dock-mode
+ */
+import { formatClock } from '@player/utils/format-time'
+import { resolveDockMode } from '@player/utils/dock-mode'
+import { describe, expect, it } from 'vitest'
+import { makeItem } from '../helpers/queue'
+
+const playing = makeItem('a')
+const other = makeItem('b')
+
+describe('resolveDockMode', () => {
+  it('hides the layer with no dock and nothing queued', () => {
+    expect(resolveDockMode(undefined, null)).toEqual({
+      layerMode: 'hidden',
+      dockState: 'none',
+    })
+  })
+
+  it('goes mini with no dock while something is current', () => {
+    expect(resolveDockMode(playing, null).layerMode).toBe('mini')
+  })
+
+  it('docks the item the page shows when it is the current one', () => {
+    expect(resolveDockMode(playing, { ...playing, uid: 'new' })).toEqual({
+      layerMode: 'docked',
+      dockState: 'active',
+    })
+  })
+
+  it('keeps the current item in the mini when the dock shows another', () => {
+    expect(resolveDockMode(playing, other)).toEqual({
+      layerMode: 'mini',
+      dockState: 'other',
+    })
+  })
+
+  it('asks to load the dock item when nothing is current', () => {
+    expect(resolveDockMode(undefined, other)).toEqual({
+      layerMode: 'docked',
+      dockState: 'idle',
+    })
+  })
+})
+
+describe('formatClock', () => {
+  it.each([
+    [0, '00:00'],
+    [65.9, '01:05'],
+    [3600, '1:00:00'],
+    [Number.NaN, '00:00'],
+    [-4, '00:00'],
+  ])('formats %s as %s', (seconds, expected) => {
+    expect(formatClock(seconds)).toBe(expected)
+  })
+})

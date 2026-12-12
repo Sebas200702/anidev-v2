@@ -1,0 +1,42 @@
+/**
+ * Starts the player runtime once, for the lifetime of the persistent shell.
+ *
+ * @module domains/player/components/MediaShell/use-shell-runtime
+ * @remarks
+ * Persistence of prefs and queue, the coordinator (engines, preload, play
+ * log) and the Media Session. Nothing here runs on the server.
+ */
+import {
+  createCoordinator,
+  setActiveControls,
+} from '@player/services/coordinator'
+import { createEngineRegistry } from '@player/services/engine-registry'
+import { createMediaSession } from '@player/services/media-session'
+import { logMusicPlay } from '@player/services/play-log'
+import { startPlayerPersistence } from '@player/stores/use-player-store/persist'
+import { type RefObject, useEffect } from 'react'
+
+/**
+ * @param surfaceRef - Element the engines attach their media elements to
+ */
+export const useShellRuntime = (
+  surfaceRef: RefObject<HTMLElement | null>
+): void => {
+  useEffect(() => {
+    const coordinator = createCoordinator({
+      registry: createEngineRegistry(),
+      getSurface: () => surfaceRef.current,
+      logPlay: (item) => logMusicPlay(item),
+    })
+    setActiveControls(coordinator.controls)
+    const stopCoordinator = coordinator.start()
+    const stopPersistence = startPlayerPersistence()
+    const stopSession = createMediaSession({ controls: coordinator.controls })
+    return () => {
+      stopSession()
+      stopPersistence()
+      stopCoordinator()
+      setActiveControls(undefined)
+    }
+  }, [surfaceRef])
+}

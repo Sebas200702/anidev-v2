@@ -1,0 +1,109 @@
+/**
+ * Timeline — the seek slider of the docked player.
+ *
+ * @module domains/player/components/Timeline/Timeline
+ * @remarks
+ * A 32px hit area around a 4px track (6px on hover/focus) split into
+ * sections separated by 2px gaps. Presentational: it reports the requested
+ * position through `onSeek` and owns no playback state. Pointer drag and
+ * arrow keys (±5 s, Home/End) both seek.
+ */
+import { formatClock } from '@player/utils/format-time'
+import { type KeyboardEvent, type PointerEvent, useRef } from 'react'
+
+const KEY_STEP_SECONDS = 5
+
+/** Props of {@link Timeline}. */
+export interface TimelineProps {
+  position: number
+  duration: number
+  /** Fractions of the track per section; they should add up to 1. */
+  sections?: readonly number[]
+  label?: string
+  onSeek: (seconds: number) => void
+}
+
+const clamp = (value: number) => Math.min(Math.max(value, 0), 1)
+
+/** Share (0-1) of a section filled when the playhead is at `ratio`. */
+const getFill = (ratio: number, start: number, size: number) =>
+  size <= 0 ? 0 : clamp((ratio - start) / size)
+
+/** Seek slider with sectioned track. */
+export function Timeline({
+  position,
+  duration,
+  sections = [1],
+  label = 'Progreso',
+  onSeek,
+}: TimelineProps) {
+  const trackRef = useRef<HTMLDivElement>(null)
+  const ratio = duration > 0 ? clamp(position / duration) : 0
+  const isSeekable = duration > 0
+
+  const seekTo = (clientX: number) => {
+    const rect = trackRef.current?.getBoundingClientRect()
+    if (!rect || rect.width === 0 || !isSeekable) return
+    onSeek(clamp((clientX - rect.left) / rect.width) * duration)
+  }
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId)
+    seekTo(event.clientX)
+  }
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.buttons === 1) seekTo(event.clientX)
+  }
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const target = {
+      ArrowLeft: position - KEY_STEP_SECONDS,
+      ArrowRight: position + KEY_STEP_SECONDS,
+      Home: 0,
+      End: duration,
+    }[event.key]
+    if (target === undefined || !isSeekable) return
+    event.preventDefault()
+    onSeek(Math.min(Math.max(target, 0), duration))
+  }
+
+  let offset = 0
+  return (
+    <div
+      role="slider"
+      tabIndex={0}
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={Math.round(duration)}
+      aria-valuenow={Math.round(position)}
+      aria-valuetext={`${formatClock(position)} de ${formatClock(duration)}`}
+      aria-disabled={!isSeekable}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onKeyDown={onKeyDown}
+      className="group/timeline focus-visible:outline-focus relative flex h-8 min-w-0 flex-1 cursor-pointer touch-none items-center focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      <div
+        ref={trackRef}
+        className="flex h-1 w-full gap-0.5 transition-[height] duration-150 group-hover/timeline:h-1.5 group-focus-visible/timeline:h-1.5"
+      >
+        {sections.map((size) => {
+          const fill = getFill(ratio, offset, size)
+          offset += size
+          return (
+            <div
+              key={offset}
+              style={{ flexGrow: size, '--fill': `${fill * 100}%` } as never}
+              className="relative min-w-0 basis-0 bg-neutral-700"
+            >
+              <i className="bg-brand-600 absolute inset-y-0 left-0 w-(--fill)" />
+            </div>
+          )
+        })}
+      </div>
+      <i
+        aria-hidden="true"
+        style={{ '--ratio': `${ratio * 100}%` } as never}
+        className="pointer-events-none absolute top-1/2 left-(--ratio) size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-neutral-50"
+      />
+    </div>
+  )
+}

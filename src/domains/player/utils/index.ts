@@ -4,6 +4,8 @@
  * @module domains/player/utils
  */
 export * from './dock-item'
+export * from './dock-mode'
+export * from './format-time'
 export * from './mini-position'
 export * from './playback-position'
 export * from './seeded-shuffle'

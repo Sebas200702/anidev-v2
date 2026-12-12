@@ -1,0 +1,127 @@
+/**
+ * Static-markup tests for the player surfaces.
+ *
+ * @module domains/player/__tests__/components/surfaces
+ */
+import { AudioDockBarView } from '@player/components/AudioDockBar'
+import { MiniPlayerView } from '@player/components/MiniPlayer'
+import { getQueueRows, QueueColumnView } from '@player/components/QueueColumn'
+import { Timeline } from '@player/components/Timeline'
+import { createQueueState } from '@player/services/queue'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it, vi } from 'vitest'
+import { queueOf } from '../helpers/queue'
+
+const noop = vi.fn()
+
+describe('MiniPlayerView', () => {
+  const base = {
+    title: 'Yuusha',
+    subtitle: 'YOASOBI',
+    artworkUrl: '/cover.jpg',
+    progress: 0.25,
+    positionLabel: '01:00',
+    durationLabel: '04:00',
+    onToggle: noop,
+    onPrevious: noop,
+    onNext: noop,
+    onClose: noop,
+  }
+
+  it('shows the item, a pause button while playing and no queue button', () => {
+    const html = renderToStaticMarkup(
+      <MiniPlayerView {...base} status="playing" />
+    )
+    expect(html).toContain('Yuusha')
+    expect(html).toContain('YOASOBI')
+    expect(html).toContain('aria-label="Pausar"')
+    expect(html).not.toContain('Ver la cola')
+    expect(html).toContain('data-mini-media')
+  })
+
+  it('offers play when paused and the queue when the page has a column', () => {
+    const html = renderToStaticMarkup(
+      <MiniPlayerView {...base} status="paused" onQueue={noop} />
+    )
+    expect(html).toContain('aria-label="Reproducir"')
+    expect(html).toContain('Ver la cola')
+  })
+})
+
+describe('AudioDockBarView', () => {
+  const props = {
+    title: 'Yuusha',
+    artist: 'YOASOBI',
+    position: 30,
+    duration: 120,
+    positionLabel: '00:30',
+    durationLabel: '02:00',
+    queueCount: 3,
+    isMuted: false,
+    onToggle: noop,
+    onSeek: noop,
+    onPrevious: noop,
+    onNext: noop,
+    onToggleMute: noop,
+    onQueue: noop,
+  }
+
+  it('renders the metadata line, times and the queue ticket', () => {
+    const html = renderToStaticMarkup(
+      <AudioDockBarView {...props} status="paused" detail="En pausa" />
+    )
+    expect(html).toContain('YOASOBI — Yuusha')
+    expect(html).toContain('00:30')
+    expect(html).toContain('En pausa')
+    expect(html).toContain('Cola')
+    expect(html).toContain('aria-label="Reproducir"')
+  })
+
+  it('marks the hero busy while loading', () => {
+    const html = renderToStaticMarkup(
+      <AudioDockBarView {...props} status="loading" />
+    )
+    expect(html).toContain('aria-busy="true"')
+    expect(html).toContain('Cargando…')
+  })
+})
+
+describe('Timeline', () => {
+  it('exposes slider semantics with a readable value', () => {
+    const html = renderToStaticMarkup(
+      <Timeline position={65} duration={130} onSeek={noop} />
+    )
+    expect(html).toContain('role="slider"')
+    expect(html).toContain('aria-valuenow="65"')
+    expect(html).toContain('01:05 de 02:10')
+  })
+})
+
+describe('queue column', () => {
+  it('groups current, upcoming and history rows', () => {
+    const queue = queueOf('a', 'b', 'c')
+    const rows = getQueueRows({
+      ...queue,
+      cursor: 1,
+      history: ['a'],
+    })
+    expect(rows.current?.uid).toBe('b')
+    expect(rows.upcoming.map((row) => row.uid)).toEqual(['c'])
+    expect(rows.history.map((row) => row.uid)).toEqual(['a'])
+    expect(rows.summary).toBe('3 ítems')
+    const html = renderToStaticMarkup(
+      <QueueColumnView {...rows} onSelect={noop} />
+    )
+    expect(html).toContain('Reproduciendo')
+    expect(html).toContain('A continuación · 1')
+    expect(html).toContain('Historial · 1')
+  })
+
+  it('shows the empty state for an empty queue', () => {
+    const rows = getQueueRows(createQueueState())
+    const html = renderToStaticMarkup(
+      <QueueColumnView {...rows} onSelect={noop} />
+    )
+    expect(html).toContain('La cola está vacía')
+  })
+})

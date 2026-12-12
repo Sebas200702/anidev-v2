@@ -1,0 +1,80 @@
+/**
+ * AudioDockBar — store-connected docked music bar.
+ *
+ * @module domains/player/components/AudioDockBar/AudioDockBar
+ */
+import { dispatch } from '@player/commands'
+import { playbackControls } from '@player/services/coordinator'
+import {
+  selectUpcomingUids,
+  useCurrentItem,
+  usePlaybackDuration,
+  usePlaybackPosition,
+  usePlaybackStatus,
+  usePlayerStore,
+} from '@player/stores/use-player-store'
+import { playerStore } from '@player/stores/use-player-store/store'
+import { formatClock } from '@player/utils/format-time'
+import { getPositionAt } from '@player/utils/playback-position'
+import { AudioDockBarView } from './AudioDockBarView'
+
+const focusQueue = () => {
+  const column = document.querySelector<HTMLElement>('[data-player-queue]')
+  column?.scrollIntoView({ block: 'center' })
+  column?.focus({ preventScroll: true })
+}
+
+const toggleMute = () =>
+  playerStore.setState((state) => ({
+    prefs: { ...state.prefs, isMuted: !state.prefs.isMuted },
+  }))
+
+const getDetail = (status: string, nextTitle?: string) => {
+  if (status === 'paused') return 'En pausa'
+  if (status === 'error') return 'No se pudo reproducir'
+  return nextTitle ? `Siguiente · ${nextTitle}` : undefined
+}
+
+/** Docked control block of the current music item. */
+export function AudioDockBar() {
+  const item = useCurrentItem()
+  const status = usePlaybackStatus()
+  const position = usePlaybackPosition()
+  const duration = usePlaybackDuration()
+  const isMuted = usePlayerStore((state) => state.prefs.isMuted)
+  const upcoming = usePlayerStore((state) => selectUpcomingUids(state).length)
+  const nextTitle = usePlayerStore((state) => {
+    const uid = selectUpcomingUids(state)[0]
+    return uid === undefined ? undefined : state.queue.items[uid]?.title
+  })
+  if (!item) return null
+
+  return (
+    <AudioDockBarView
+      title={item.title}
+      artist={item.subtitle}
+      status={status}
+      position={position}
+      duration={duration}
+      positionLabel={formatClock(position)}
+      durationLabel={formatClock(duration)}
+      detail={getDetail(status, nextTitle)}
+      queueCount={upcoming + 1}
+      isMuted={isMuted}
+      onToggle={playbackControls.toggle}
+      onSeek={playbackControls.seek}
+      onPrevious={() =>
+        dispatch({
+          type: 'previous',
+          positionSeconds: getPositionAt(
+            playerStore.getState().playback,
+            Date.now()
+          ),
+        })
+      }
+      onNext={() => dispatch({ type: 'next', reason: 'user' })}
+      onToggleMute={toggleMute}
+      onQueue={focusQueue}
+    />
+  )
+}
