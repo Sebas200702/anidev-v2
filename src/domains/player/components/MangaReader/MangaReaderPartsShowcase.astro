@@ -1,0 +1,56 @@
+---
+/**
+ * MangaReaderPartsShowcase — static render of the reader's overlays
+ * (chapter-end card, thumbnail tray, settings sheet) for `/showcase`.
+ *
+ * @module domains/player/components/MangaReader/MangaReaderPartsShowcase
+ */
+import { DEFAULT_VISUAL } from '@player/utils/manga-visual'
+import { mangaPagesFixture } from '../../fixtures'
+import { ChapterEndCard } from './ChapterEndCard'
+import { SettingsSheet } from './SettingsSheet'
+import { ThumbnailTray } from './ThumbnailTray'
+
+interface Props {
+  part: 'end' | 'tray' | 'settings'
+  isReducedMotion?: boolean
+}
+
+const { part, isReducedMotion = false } = Astro.props as Props
+const noop = () => {}
+---
+
+<div class="bg-surface relative h-[28rem] overflow-hidden rounded-lg">
+  {
+    part === 'end' && (
+      <ChapterEndCard
+        chapterNumber={118}
+        nextLabel="Siguiente · Cap. 119"
+        onNext={noop}
+        onRestart={noop}
+      />
+    )
+  }
+  {
+    part === 'tray' && (
+      <ThumbnailTray
+        pages={mangaPagesFixture}
+        position={3}
+        direction="rtl"
+        onSeek={noop}
+      />
+    )
+  }
+  {
+    part === 'settings' && (
+      <SettingsSheet
+        visual={DEFAULT_VISUAL}
+        animation="fade"
+        isReducedMotion={isReducedMotion}
+        onVisual={noop}
+        onAnimation={noop}
+        onClose={noop}
+      />
+    )
+  }
+</div>

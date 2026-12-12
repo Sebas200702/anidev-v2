@@ -4,6 +4,7 @@
  * @module domains/player/commands
  */
 export { dispatch, resetTransport, setTransport } from './dispatch'
+export { playMangaChapter } from './play-manga'
 export { playMusic } from './play-music'
 export type { PlayMusicOptions } from './play-music'
 export type { CommandInput } from './envelope'

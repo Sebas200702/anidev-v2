@@ -9,7 +9,8 @@
  * the slots the shell fills. The shell finds it on `astro:page-load` and
  * moves its media layer over the frame; media elements never live here.
  * Music items also get the slot for the docked audio bar and the side queue
- * column (stacked under `lg`). `data-state` is written by the shell:
+ * column (stacked under `lg`); manga items get a taller reading frame and
+ * the slot for the page bar. `data-state` is written by the shell:
  * `idle`, `active` (this item is the current one) or `other` (something else
  * plays, so the frame offers "Reproducir aquí").
  */
@@ -28,6 +29,7 @@ interface Props {
 
 const { item, class: className } = Astro.props as Props
 const isMusic = item.kind === 'music'
+const isManga = item.kind === 'manga'
 ---
 
 <section
@@ -39,7 +41,10 @@ const isMusic = item.kind === 'music'
       data-player-dock
       data-item={serializeDockItem(item)}
       data-state="none"
-      class="group/dock bg-surface-raised relative aspect-video w-full overflow-hidden rounded-lg"
+      class:list={[
+        'group/dock bg-surface-raised relative w-full overflow-hidden rounded-lg',
+        isManga ? 'h-[72vh] min-h-[26rem]' : 'aspect-video',
+      ]}
     >
       {
         item.artworkUrl ? (
@@ -67,6 +72,7 @@ const isMusic = item.kind === 'music'
       </div>
     </div>
     {isMusic && <div data-player-dock-bar class="min-h-[10.5rem]" />}
+    {isManga && <div data-player-dock-bar class="min-h-[8.5rem]" />}
   </div>
   {
     isMusic && (
