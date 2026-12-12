@@ -112,6 +112,30 @@ export const READABLE_LOGO = {
 } as const
 
 /**
+ * Highest-resolution background for the preferred slot (index 1).
+ *
+ * @remarks
+ * Anime backgrounds are TVDB fan art, always 16:9 but in two sizes:
+ * 1920×1080 or 1280×720 (sampled: 68% / 32%). TVDB's newer paths
+ * (`/banners/v4/series/…`, `/banners/series/…`) are always 1920×1080, so
+ * one of those is taken as is; otherwise the first few legacy
+ * `fanart/original` variants are fetched and the largest one served
+ * (1920×1080 for 84% of anime, against 64% for the first variant).
+ */
+export const LARGEST_BACKDROP = {
+  /** Media type the pick applies to. */
+  mediaType: 'background',
+  /** TVDB paths that always hold 1920×1080 art. */
+  fullHdPath: /\/banners\/(?:v4\/)?series\//,
+  /** Variants fetched and measured at most. */
+  maxCandidates: 4,
+  /** Cache key tag, so backgrounds cached before the pick are recomputed. */
+  cacheTag: 'largest1',
+  /** Cache key prefix of the remembered pick (one per background slot). */
+  pickKeyPrefix: 'media:backdrop-pick',
+} as const
+
+/**
  * Public folders holding the placeholder assets, in lookup order.
  *
  * @remarks `public/` serves development; `dist/client/` is the standalone
