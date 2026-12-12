@@ -49,10 +49,26 @@ export const YOUTUBE_CAPABILITIES: EngineCapabilities = {
   seek: true,
   rate: true,
   quality: false,
-  captions: false,
+  captions: true,
   audioTracks: false,
   pip: false,
   cast: false,
   crossfade: true,
   temporal: true,
 }
+
+/** Vertical resolution behind each quality name the embed reports. */
+export const YOUTUBE_QUALITY_HEIGHTS: Readonly<Record<string, number>> = {
+  tiny: 144,
+  small: 240,
+  medium: 360,
+  large: 480,
+  hd720: 720,
+  hd1080: 1080,
+  hd1440: 1440,
+  hd2160: 2160,
+  highres: 4320,
+}
+
+/** Embed module that renders subtitles. */
+export const CAPTIONS_MODULE = 'captions'

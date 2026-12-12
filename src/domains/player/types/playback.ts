@@ -4,6 +4,8 @@
  * @module domains/player/types/playback
  */
 
+import type { CaptionsState } from './engine'
+
 /** Playback status of the current item. */
 export type PlaybackStatus =
   | 'idle'
@@ -24,6 +26,15 @@ export interface PositionAnchor {
   wallClock: number
 }
 
+/** What the active engine reports about the loaded item (all optional). */
+export interface PlaybackDetails {
+  /** Playback speeds the engine offers. */
+  rates?: number[]
+  /** Active vertical resolution, informational only. */
+  qualityHeight?: number
+  captions?: CaptionsState
+}
+
 /** State of the item currently loaded in an engine. */
 export interface PlaybackState {
   uid: string | null
@@ -32,6 +43,8 @@ export interface PlaybackState {
   /** Length of the loaded item once its engine knows it (seconds or pages). */
   durationSeconds?: number
   rate: number
+  /** Details of the active engine; cleared when the item changes. */
+  details?: PlaybackDetails
 }
 
 /** Where the media layer is rendered. */

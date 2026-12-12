@@ -33,6 +33,21 @@ export type EngineStatus =
   | 'ended'
   | 'error'
 
+/** One subtitle track an engine can switch on. */
+export interface CaptionTrack {
+  languageCode: string
+  label: string
+  /** Machine-generated track. */
+  isAuto: boolean
+}
+
+/** Subtitle tracks an engine offers and the one currently shown. */
+export interface CaptionsState {
+  tracks: CaptionTrack[]
+  /** Language code of the active track; `undefined` when subtitles are off. */
+  active?: string
+}
+
 /** Point-in-time view of an engine, read by the coordinator and the UI. */
 export interface EngineSnapshot {
   position: number
@@ -41,6 +56,9 @@ export interface EngineSnapshot {
   status: EngineStatus
   /** Active vertical resolution, when the engine exposes quality levels. */
   qualityHeight?: number
+  /** Playback speeds the engine offers, when it reports them. */
+  rates?: number[]
+  captions?: CaptionsState
   error?: string
 }
 
@@ -50,6 +68,8 @@ export type EngineEvent =
   | { type: 'timeupdate' }
   /** Play, pause or buffering changed without a command (media keys, OS). */
   | { type: 'statuschange' }
+  /** Speeds, quality or captions reported by the engine changed. */
+  | { type: 'infochange' }
   | { type: 'ended' }
   | { type: 'qualitychange'; height: number }
   | { type: 'error'; message: string; fatal: boolean }
@@ -77,6 +97,8 @@ export interface MediaEngine<I extends MediaItem = MediaItem> {
   getSnapshot(): EngineSnapshot
   subscribe(listener: (event: EngineEvent) => void): () => void
   preload?(item: I): Promise<void>
+  /** Shows the subtitle track of `languageCode`, or hides them for `null`. */
+  setCaptions?(languageCode: string | null): void
   fadeTo?(volume: number, durationMs: number): void
   attach(surface: HTMLElement): void
   destroy(): void

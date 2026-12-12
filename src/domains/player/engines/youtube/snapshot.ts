@@ -4,6 +4,7 @@
  * @module domains/player/engines/youtube/snapshot
  */
 import type { EngineEvent, EngineSnapshot, TrailerItem } from '@player/types'
+import { readDetails } from './details'
 import { toStatus } from './protocol'
 import type { YouTubeInfo } from './types'
 
@@ -27,8 +28,10 @@ export const applyInfo = (
   const { currentTime, duration, playerState, videoLoadedFraction } = info
   const nextDuration = duration && duration > 0 ? duration : previous.duration
   const status = playerState === undefined ? undefined : toStatus(playerState)
+  const details = readDetails(previous, info)
   const snapshot: EngineSnapshot = {
     ...previous,
+    ...details,
     position: currentTime ?? previous.position,
     duration: nextDuration,
     buffered:
@@ -44,6 +47,7 @@ export const applyInfo = (
   if (status === 'ended' && previous.status !== 'ended') {
     events.push({ type: 'ended' })
   }
+  if (details) events.push({ type: 'infochange' })
   return { snapshot, events }
 }
 

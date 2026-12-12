@@ -3,7 +3,10 @@
  *
  * @module domains/player/__tests__/services/engine-registry
  */
-import { createEngineRegistry } from '@player/services/engine-registry'
+import {
+  createEngineRegistry,
+  defaultEngineLoaders,
+} from '@player/services/engine-registry'
 import type { MediaEngine } from '@player/types'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -37,6 +40,18 @@ describe('createEngineRegistry', () => {
     const registry = createEngineRegistry({ music: loader })
     await expect(registry.get('music')).rejects.toThrow('chunk')
     await expect(registry.get('music')).resolves.toBeDefined()
+  })
+
+  it('ships a lazy trailer engine next to the music one', async () => {
+    expect(Object.keys(defaultEngineLoaders)).toEqual(['music', 'trailer'])
+    const registry = createEngineRegistry({
+      trailer: defaultEngineLoaders.trailer,
+    })
+    vi.stubGlobal('window', { location: { origin: 'https://anidev.test' } })
+    const engine = await registry.get('trailer')
+    vi.unstubAllGlobals()
+    expect(engine.kind).toBe('trailer')
+    expect(engine.capabilities.quality).toBe(false)
   })
 
   it('destroys every loaded engine', async () => {

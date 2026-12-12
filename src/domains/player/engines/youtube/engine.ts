@@ -15,6 +15,7 @@ import type {
   TrailerItem,
 } from '@player/types'
 import { TRAILER_ERROR_EVENT, YOUTUBE_CAPABILITIES } from './constants'
+import { buildCaptionCommands } from './captions'
 import { EngineEmitter } from './emitter'
 import { FrameChannel } from './channel'
 import { buildEmbedUrl } from './embed'
@@ -30,12 +31,9 @@ export class YouTubeEngine implements MediaEngine<TrailerItem> {
   private item?: TrailerItem
   private surface?: HTMLElement
   private channel?: FrameChannel
-  private readonly volume = new VolumeControl((func, args) =>
-    this.send(func, args)
-  )
+  private readonly volume = new VolumeControl((func, args) => this.send(func, args))
   private rate = 1
-  private readonly send = (func: string, args?: unknown[]) =>
-    this.channel?.send(func, args)
+  private readonly send = (func: string, args?: unknown[]) => this.channel?.send(func, args)
   private startAt = 0
   private snapshot: EngineSnapshot = EMPTY_SNAPSHOT
   private readonly events = new EngineEmitter()
@@ -77,6 +75,14 @@ export class YouTubeEngine implements MediaEngine<TrailerItem> {
     this.send('setPlaybackRate', [rate])
   }
 
+  setCaptions(languageCode: string | null): void {
+    for (const [func, args] of buildCaptionCommands(languageCode))
+      this.send(func, args)
+    const tracks = this.snapshot.captions?.tracks ?? []
+    this.update({ captions: { tracks, active: languageCode ?? undefined } })
+    this.events.emit({ type: 'infochange' })
+  }
+
   fadeTo(volume: number, durationMs: number): void {
     this.volume.fadeTo(volume, durationMs)
   }
@@ -101,32 +107,25 @@ export class YouTubeEngine implements MediaEngine<TrailerItem> {
 
   private createChannel({ payload }: TrailerItem): FrameChannel | undefined {
     if (!this.surface) return undefined
-    const src = buildEmbedUrl(
-      payload.youtubeId,
-      this.environment.origin,
-      this.startAt
-    )
-    const channel = new FrameChannel(this.environment, src, this.surface, (m) =>
+    const { origin } = this.environment
+    const src = buildEmbedUrl(payload.youtubeId, origin, this.startAt)
+    this.channel = new FrameChannel(this.environment, src, this.surface, (m) =>
       this.receive(m)
     )
-    this.channel = channel
-    this.volume.resetMute()
     if (this.volume.isCustom) this.volume.set(this.volume.current)
     if (this.rate !== 1) this.setRate(this.rate)
     this.update({ status: 'loading' })
-    return channel
+    return this.channel
   }
 
   private receive(message: YouTubeMessage): void {
-    if (message.type === 'ready') return this.markReady()
+    if (message.type === 'ready') {
+      this.channel?.markReady()
+      return this.events.emit({ type: 'ready' })
+    }
     if (message.type === 'info') return this.applyInfo(message.info)
     this.update({ status: 'error', error: TRAILER_ERROR_EVENT.message })
     this.events.emit(TRAILER_ERROR_EVENT)
-  }
-
-  private markReady(): void {
-    this.channel?.markReady()
-    this.events.emit({ type: 'ready' })
   }
 
   private applyInfo(info: YouTubeInfo): void {

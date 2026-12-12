@@ -43,6 +43,7 @@ export class FakeEngine {
   })
   setVolume = vi.fn()
   setRate = vi.fn()
+  setCaptions = vi.fn()
   preload = vi.fn(async () => {})
   attach = vi.fn()
   destroy = vi.fn()

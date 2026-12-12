@@ -41,6 +41,14 @@ export interface YouTubeInfo {
   volume?: number
   muted?: boolean
   videoLoadedFraction?: number
+  availablePlaybackRates?: number[]
+  /** Quality name such as `hd720`. */
+  playbackQuality?: string
+  captionTracks?: Array<{
+    languageCode?: string
+    displayName?: string
+    kind?: string
+  }>
 }
 
 /** Decoded inbound message. */
