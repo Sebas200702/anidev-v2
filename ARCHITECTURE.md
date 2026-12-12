@@ -156,7 +156,8 @@ Backend implementado en `feat/party-rooms` (feature `odd/tasks/party-rooms-backe
    - Heartbeat de miembros cada `25 s` (refresca la actividad de la sala). Si el host sale, el miembro más antiguo pasa a host en la misma transacción; si no queda nadie, la sala se cierra.
    - Las salas sin actividad durante más de `5 min` se cierran (`is_active = false`) mediante un barredor en proceso (primer barrido a los ~5 s de la primera actividad, luego cada 60 s) protegido por un lock en Dragonfly; no se expulsa a miembros por heartbeats perdidos.
    - `/api/party-rooms` tiene su propio bucket de rate-limit por IP (`rl:party:<ip>`, 300/min).
-5. **Fuera de este cambio:** chat, reacciones y encuestas (cambio aparte) y la cola compartida en servidor, que espera al reducer de la fase F0 del player (los comandos `queue` se retransmiten sin interpretar).
+5. **Cola compartida en el servidor:** la sala es dueña de `items` + `order` (máx. 500, sin URLs) en Dragonfly (`party:room:{code}:queue`); los comandos `enqueue`/`remove`/`move`/`clear`/`next`/`previous` se validan y aplican en el servidor, bajo un lock por sala que cubre leer estado → avanzar revisión → escribir. Un comando que no encaja se rechaza (`409 PARTY_QUEUE_INVALID`) sin consumir revisión. Shuffle, repeat, historial y cursor son locales al cliente: el player se adapta a este contrato, no al revés.
+6. **Fuera de este cambio:** chat, reacciones y encuestas (cambio aparte).
 
 ### 3.4. Motor híbrido de recomendaciones en 2 niveles (`hybrid-taste-and-ai-recommendations`)
 

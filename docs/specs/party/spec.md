@@ -105,13 +105,16 @@ evicted for missed heartbeats.
 
 `POST /api/party-rooms/:code/commands` SHALL accept
 `{ id, baseRevision, type, payload? }` where `type` is one of `play`, `pause`,
-`seek`, `rate`, `setCurrent` (permission: control playback) or `queue`
-(permission: edit queue). The server SHALL take the actor from the session and
-stamp its own clock, ignoring any client `actorId` or `issuedAt`. The room
-revision SHALL advance by one per accepted command through a single
-compare-and-set against `baseRevision`; of N concurrent commands on the same
-revision exactly one SHALL win. A `queue` payload SHALL be at most 8 KiB and
-SHALL NOT contain URLs. The response SHALL be `200 { revision, isDuplicate }`.
+`seek`, `rate`, `setCurrent`, `next`, `previous` (permission: control playback)
+or `enqueue`, `remove`, `move`, `clear` (permission: edit queue). The server
+SHALL take the actor from the session and stamp its own clock, ignoring any
+client `actorId` or `issuedAt`. The room revision SHALL advance by one per
+accepted command through a single compare-and-set against `baseRevision`; of N
+concurrent commands on the same revision exactly one SHALL win. Reading the live
+state, advancing the revision and writing the new state SHALL happen under a
+per-room lock, so no command's write is lost. A command that does not fit the
+queue SHALL be rejected with `409 PARTY_QUEUE_INVALID` before the revision
+advances. The response SHALL be `200 { revision, isDuplicate }`.
 
 #### Scenario: Stale command
 
@@ -167,7 +170,7 @@ clients receive a fresh snapshot; missed events are not replayed.
 #### Scenario: A late joiner
 
 - **WHEN** a member opens the stream while a track is playing
-- **THEN** they receive the member list and the current playback state before
+- **THEN** they receive the member list, the queue and the current playback state before
   any live event
 
 ### Requirement: Clock sync
@@ -180,8 +183,44 @@ uncached, so clients can estimate clock offset and round trip.
 `/api/party-rooms` and everything below it SHALL share one per-IP bucket
 (`rl:party:<ip>`, 300 requests per minute), apart from the general API budget.
 
+### Requirement: Room queue
+
+The server SHALL own the room queue as `items` plus an `order` of unique `uid`s
+(at most 500), stored in Dragonfly next to the playback state with the same
+refreshed expiry, and dropped when the room closes. Items SHALL be strict
+`MediaItem` DTOs (`uid`, `kind` in `episode|music|trailer|manga`, `resourceId`
+prefixed by the kind, `title`, optional `subtitle`, `artworkUrl`,
+`durationSeconds`, `transition`, `context`, and an object `payload` of at most
+2 KiB). No item SHALL carry a URL: a `payload` string containing `http(s)://` or
+an `artworkUrl` that is not a relative path or a plain `https` URL without query
+or fragment SHALL be rejected. One `enqueue` SHALL add at most 100 items.
+Shuffle, repeat, history and cursor SHALL stay client-local.
+
+#### Scenario: Enqueue next
+
+- **WHEN** a DJ enqueues items with `position: 'next'`
+- **THEN** they are inserted right after the current item, in the given order,
+  and the current item keeps playing
+
+#### Scenario: Navigation
+
+- **WHEN** a member with control sends `next`
+- **THEN** playback switches to the following item rewound to 0, staying
+  `playing` if it was, and the `command` event carries the new `playback`
+- **AND** `next` past the last item empties the player (`uid: null`, `idle`)
+
+#### Scenario: Removing the current item
+
+- **WHEN** the current item is removed
+- **THEN** playback moves to the item that takes its place, or empties the
+  player when it was last
+
+#### Scenario: Invalid queue command
+
+- **WHEN** a command targets an unknown `uid`, repeats a `uid`, overflows the
+  queue, or sets a current item that is not queued
+- **THEN** the response is `409 PARTY_QUEUE_INVALID` and no revision is consumed
+
 ## Out of scope
 
-Chat, reactions and polls (separate change). Applying the player's shared queue
-reducer on the server: `queue` commands are relayed opaquely until the player's
-queue reducer exists.
+Chat, reactions and polls (separate change).

@@ -11,7 +11,7 @@ behavior: [`spec.md`](./spec.md). This note only says how to talk to it.
 | Transport  | WebSocket                 | **SSE down + HTTP POST up** (ARCHITECTURE D9). Fits `QueueTransport { send, onRemote }` |
 | Roles      | host / dj / listener      | Same                                                                                  |
 | Kinds      | 4                         | Rooms are kind-agnostic; the server never reads the media kind                        |
-| Queue      | shared reducer            | `queue` commands are relayed **opaquely** until F0's reducer exists (see below)       |
+| Queue      | per-client reducer        | **Server-authoritative**: the room owns `items` + `order`; you adapt (see "Room queue") |
 | Drift      | seek > 0.5 s else ±3 %    | Client-side only; the server just guarantees an authoritative state                   |
 
 ## `QueueTransport` mapping
@@ -44,27 +44,71 @@ behavior: [`spec.md`](./spec.md). This note only says how to talk to it.
 
 ## Commands
 
-| `type`       | `payload`                  | Needs      |
-| ------------ | -------------------------- | ---------- |
-| `play`       | `{ position? }` (optional) | playback   |
-| `pause`      | none                       | playback   |
-| `seek`       | `{ position }`             | playback   |
-| `rate`       | `{ rate }`                 | playback   |
-| `setCurrent` | `{ uid \| null }`          | playback   |
-| `queue`      | any object ≤ 8 KiB, **no URLs** | edit queue |
+| `type`       | `payload`                                     | Needs      |
+| ------------ | --------------------------------------------- | ---------- |
+| `play`       | `{ position? }` (optional)                    | playback   |
+| `pause`      | none                                          | playback   |
+| `seek`       | `{ position }`                                | playback   |
+| `rate`       | `{ rate }`                                    | playback   |
+| `setCurrent` | `{ uid \| null }` (must be in the queue)      | playback   |
+| `next`       | none                                          | playback   |
+| `previous`   | none                                          | playback   |
+| `enqueue`    | `{ items: MediaItem[1..100], position?: 'end' \| 'next' }` | edit queue |
+| `remove`     | `{ uid }`                                     | edit queue |
+| `move`       | `{ uid, toIndex }`                            | edit queue |
+| `clear`      | none                                          | edit queue |
 
 Host: everything. DJ: playback + queue. Listener: none. `position` is seconds
-(page index for manga). Never put a signed or media URL in any payload: every
-client resolves its own sources from `MediaItem.resourceId`.
+(page index for manga). `queue` is no longer a command type: a body with
+`type: 'queue'` is rejected with 400.
+
+## Room queue (what the player must adapt to)
+
+The room queue is **owned and ordered by the server**; clients do not run a
+reducer for it. Shuffle, repeat, history and cursor stay **client-local**
+(the server only stores `items` and `order`, max 500 items). Mapping from the
+player doc's commands:
+
+| Player doc command                  | In a party room                                           |
+| ----------------------------------- | --------------------------------------------------------- |
+| `enqueue` / `enqueueMany`           | `enqueue` with `items` (one or many)                      |
+| `playNext`                          | `enqueue` with `position: 'next'`                         |
+| `playNow`                           | `enqueue` (`next`) then `setCurrent`, or just `setCurrent` if already queued |
+| `remove`, `move`, `clear`           | same names                                                |
+| `next` / `previous` / `jumpTo`      | `next` / `previous` / `setCurrent { uid }`                |
+| `setShuffle` / `setRepeat` / `restoreHistory` | local only, never sent                          |
+
+`MediaItem` on the wire: `{ uid, kind: 'episode'|'music'|'trailer'|'manga',
+resourceId: '<kind>:<id>', title, subtitle?, artworkUrl?, durationSeconds?,
+transition?, context?, payload }`. Strict: unknown keys are rejected. `payload`
+is an object ≤ 2 KiB. **No URLs anywhere**: a `payload` string containing
+`http(s)://` is rejected, and `artworkUrl` must be a relative path or a plain
+`https` URL with no query string or fragment. Every client resolves its own
+sources from `resourceId`.
+
+Rules the server enforces (violations → `409 PARTY_QUEUE_INVALID`, no revision
+consumed): `uid`s are unique in the room; `remove`/`move` target an existing
+`uid`; `toIndex` is inside the queue; `next`/`previous` need a non-empty queue;
+`setCurrent` needs a `uid` that is queued (or `null`).
+Navigation keeps a playing room playing and a paused room paused, and rewinds
+to 0. `next` past the last item empties the player (`uid: null`, `idle`).
+Removing the current item moves playback to the item that takes its place.
 
 ## Events (SSE `event:` name = `type`; JSON body = the envelope)
 
 - `members` — `data.action`: `snapshot` (`members[]`), `joined`, `left`
   (`newHostId?`), `role`.
+- `queue` — snapshot on connect only: `data = { items: MediaItem[] }` in play
+  order, `revision` = the room revision.
 - `playback` — snapshot on connect only: `data = { uid, status, positionAt, rate }`.
-- `command` — `{ id, actorId, type, payload?, playback? }`, `revision` = the
-  room's new revision. Playback commands carry the new `playback` state: apply
-  it instead of recomputing.
+- `command` — `{ id, actorId, type, payload?, playback?, queue? }`, `revision`
+  = the room's new revision. **Apply what it carries, never recompute:**
+  `playback` is the new playback state (present whenever the command changed
+  it, including `next`, `previous`, `clear` and removing the current item);
+  `queue.order` is the new `uid` order (present when `items`/`order` changed).
+  Item bodies are never repeated: keep a `uid → MediaItem` map filled from the
+  snapshot and from `enqueue` `payload.items`, and drop entries that left
+  `order`.
 - `closed` — `data.reason`: `host`, `empty` or `idle`. The stream ends.
 
 ## Sync recipe
@@ -82,7 +126,8 @@ client resolves its own sources from `MediaItem.resourceId`.
 | Status | `code`                       | Do                                                       |
 | ------ | ---------------------------- | -------------------------------------------------------- |
 | 409    | `PARTY_STALE_REVISION`       | read `currentRevision` from details, rebase, resend (new or same id) |
-| 409    | `PARTY_COMMAND_IN_PROGRESS`  | the same id is still running; retry shortly              |
+| 409    | `PARTY_COMMAND_IN_PROGRESS`  | the same id is still running, or the room is busy; retry shortly |
+| 409    | `PARTY_QUEUE_INVALID`        | command did not fit the queue (details.reason); refresh from events, decide again |
 | 409    | `PARTY_ROOM_CLOSED`          | leave party mode                                         |
 | 403    | `AUTH_FORBIDDEN`             | role lacks the permission, or wrong room password        |
 | 404    | `PARTY_ROOM_NOT_FOUND`       | bad code                                                 |
@@ -91,11 +136,14 @@ client resolves its own sources from `MediaItem.resourceId`.
 ## Reconnecting
 
 `EventSource` retries after 3 s. Each reconnect starts with a fresh `members` +
-`playback` snapshot; events missed while offline are **not** replayed, so treat
+`queue` + `playback` snapshot; events missed while offline are **not** replayed, so treat
 the snapshot as the truth and reset your local state from it.
 
-## Open point for F0
+## Adaptation checklist for the player developer
 
-When the shared queue reducer lands, the server will apply it to keep a queue
-snapshot for late joiners (task T8). Until then late joiners get members and
-playback only, and `queue` commands are relayed, not stored.
+1. Transport: implement `QueueTransport` over `EventSource` + `POST` (above), not a WebSocket.
+2. In party mode, route queue edits to the room commands instead of the local reducer, and render `items` + `order` from the room (snapshot + `command` events).
+3. Keep shuffle/repeat/history/cursor local; derive the local play order from the room `order`.
+4. Send `heartbeat` every 25 s while the room is open, and `leave` on exit.
+5. Never put URLs in `MediaItem.payload` or `artworkUrl` (see rules above).
+6. Handle the error table, including `PARTY_QUEUE_INVALID`.
