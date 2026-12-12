@@ -3,6 +3,13 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.38.1](https://github.com/Sebas200702/anidev-v2/compare/v0.38.0...v0.38.1) (2026-12-12)
+
+### Bug Fixes
+
+- **streaming:** answer dead subtitle files with 404 instead of a retryable 503 ([bb19b84](https://github.com/Sebas200702/anidev-v2/commit/bb19b84885e0a3f6b2aecaba79bb97c0deb3527c))
+- **streaming:** convert ASS subtitles to WEBVTT in the proxy ([201511b](https://github.com/Sebas200702/anidev-v2/commit/201511bd8803b6b2c673933ae4ef2d28f349d5fe))
+
 ## [0.38.0](https://github.com/Sebas200702/anidev-v2/compare/v0.37.4...v0.38.0) (2026-12-12)
 
 ### Features
