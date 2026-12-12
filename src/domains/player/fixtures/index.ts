@@ -54,7 +54,7 @@ export const mangaBarFixture = {
   languages: ['es', 'en'],
   fit: 'height',
   zoomLabel: '100%',
-  metaLine: 'CAP. 118 · ES · RTL',
+  metaLine: 'CAP. 118 Â· ES Â· RTL',
   hasNextChapter: true,
   isTrayOpen: false,
   isImmersive: false,
