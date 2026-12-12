@@ -1,0 +1,236 @@
+/**
+ * Unit tests for the manga page-image proxy service.
+ *
+ * @module domains/manga/__tests__/services/manga-image
+ */
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const envMock = vi.hoisted(() => ({
+  env: {
+    NODE_ENV: 'test',
+    STREAM_SIGNING_SECRET: 'y'.repeat(32),
+  } as Record<string, string>,
+}))
+vi.mock('@config/env', () => ({ env: envMock.env }))
+vi.mock('../../services/manga-image/constants', async (original) => ({
+  ...(await original<object>()),
+  MANGA_IMAGE_RETRY_DELAY_MS: 0,
+}))
+
+const cache = vi.hoisted(() => ({
+  getCachedMangaImage: vi.fn(),
+  cacheMangaImage: vi.fn(async () => undefined),
+}))
+vi.mock('../../cache/manga-image-cache', () => cache)
+
+const pool = vi.hoisted(() => ({
+  pickProxy: vi.fn(async (): Promise<string | undefined> => undefined),
+  penalizeProxy: vi.fn(),
+}))
+vi.mock('../../services/manga-image/proxy-pool', () => pool)
+
+const upstream = vi.hoisted(() => ({ fetchUpstreamStream: vi.fn() }))
+vi.mock('../../../streaming/services/upstream-fetch', () => upstream)
+
+const { mintMangaImageToken } = await import('../../services/manga-image-token')
+const { mangaImageService } = await import('../../services/manga-image')
+
+const imageResponse = (type: string | null = 'image/webp') =>
+  new Response(
+    new Uint8Array([1, 2, 3]),
+    type ? { headers: { 'content-type': type } } : {}
+  )
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  cache.getCachedMangaImage.mockResolvedValue(undefined)
+})
+
+describe('mangaImageService.fetchImage', () => {
+  it('fetches the signed url directly with the token headers', async () => {
+    upstream.fetchUpstreamStream.mockResolvedValue(imageResponse())
+    const token = mintMangaImageToken({
+      url: 'https://img.example.com/p/1.webp',
+      headers: { Referer: 'https://manhwaweb.com/' },
+    })
+    const response = await mangaImageService.fetchImage(token)
+    expect(upstream.fetchUpstreamStream).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: 'https://img.example.com/p/1.webp',
+        direct: true,
+        headers: expect.objectContaining({ Referer: 'https://manhwaweb.com/' }),
+      })
+    )
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-type')).toBe('image/webp')
+    expect(response.headers.get('cache-control')).toBe('private, max-age=3600')
+  })
+
+  it('falls back to an image type when the upstream sends none', async () => {
+    upstream.fetchUpstreamStream.mockResolvedValue(imageResponse(null))
+    const token = mintMangaImageToken({
+      url: 'https://img.example.com/p/1.png',
+    })
+    const response = await mangaImageService.fetchImage(token)
+    expect(response.headers.get('content-type')).toBe('image/png')
+  })
+
+  it('refuses an upstream that answers with a page instead of an image', async () => {
+    upstream.fetchUpstreamStream.mockResolvedValue(imageResponse('text/html'))
+    const token = mintMangaImageToken({
+      url: 'https://img.example.com/p/1.jpg',
+    })
+    await expect(mangaImageService.fetchImage(token)).rejects.toMatchObject({
+      code: 'STREAM_UPSTREAM_ERROR',
+    })
+  })
+
+  it('refuses private hosts before any network call', async () => {
+    const token = mintMangaImageToken({ url: 'http://127.0.0.1/p/1.jpg' })
+    await expect(mangaImageService.fetchImage(token)).rejects.toMatchObject({
+      code: 'STREAM_HOST_NOT_ALLOWED',
+    })
+    expect(upstream.fetchUpstreamStream).not.toHaveBeenCalled()
+  })
+
+  it('rejects an invalid token without touching the network', async () => {
+    await expect(mangaImageService.fetchImage('bad')).rejects.toMatchObject({
+      code: 'SIGNATURE_INVALID',
+    })
+    expect(upstream.fetchUpstreamStream).not.toHaveBeenCalled()
+  })
+
+  it('retries a transient network failure and then serves the image', async () => {
+    const reset = Object.assign(new AggregateError([], 'connect'), {
+      code: 'ETIMEDOUT',
+    })
+    upstream.fetchUpstreamStream
+      .mockRejectedValueOnce(reset)
+      .mockResolvedValueOnce(imageResponse())
+    const token = mintMangaImageToken({
+      url: 'https://img.example.com/p/1.webp',
+    })
+    const response = await mangaImageService.fetchImage(token)
+    expect(response.status).toBe(200)
+    expect(upstream.fetchUpstreamStream).toHaveBeenCalledTimes(2)
+  })
+
+  it('turns a persistent network failure into a typed 503, never an unknown 500', async () => {
+    upstream.fetchUpstreamStream.mockRejectedValue(
+      new TypeError('fetch failed')
+    )
+    const token = mintMangaImageToken({
+      url: 'https://img.example.com/p/1.webp',
+    })
+    await expect(mangaImageService.fetchImage(token)).rejects.toMatchObject({
+      code: 'STREAM_UPSTREAM_ERROR',
+    })
+    expect(upstream.fetchUpstreamStream).toHaveBeenCalledTimes(4)
+  })
+
+  it('does not retry a verdict that will not change, such as a 403', async () => {
+    const { streamUpstreamError } = await import('../../../streaming/errors')
+    upstream.fetchUpstreamStream.mockRejectedValue(
+      streamUpstreamError({ status: 403 })
+    )
+    const token = mintMangaImageToken({
+      url: 'https://img.example.com/p/1.webp',
+    })
+    await expect(mangaImageService.fetchImage(token)).rejects.toMatchObject({
+      code: 'STREAM_UPSTREAM_ERROR',
+    })
+    expect(upstream.fetchUpstreamStream).toHaveBeenCalledTimes(1)
+  })
+
+  it('retries a throttled 429 and serves the image once it clears', async () => {
+    const { streamUpstreamError } = await import('../../../streaming/errors')
+    upstream.fetchUpstreamStream
+      .mockRejectedValueOnce(streamUpstreamError({ status: 429 }))
+      .mockRejectedValueOnce(streamUpstreamError({ status: 404 }))
+      .mockResolvedValueOnce(imageResponse())
+    const token = mintMangaImageToken({
+      url: 'https://img.example.com/p/4.webp',
+    })
+    const response = await mangaImageService.fetchImage(token)
+    expect(response.status).toBe(200)
+    expect(upstream.fetchUpstreamStream).toHaveBeenCalledTimes(3)
+  })
+
+  it('rotates the later attempts through the proxy pool when configured', async () => {
+    const { streamUpstreamError } = await import('../../../streaming/errors')
+    upstream.fetchUpstreamStream.mockRejectedValue(
+      streamUpstreamError({ status: 429 })
+    )
+    const proxied = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(imageResponse())
+    pool.pickProxy.mockResolvedValue('http://proxy.example.com:8080')
+    try {
+      const token = mintMangaImageToken({
+        url: 'https://img.example.com/p/5.webp',
+      })
+      const response = await mangaImageService.fetchImage(token)
+      expect(response.status).toBe(200)
+      expect(upstream.fetchUpstreamStream).toHaveBeenCalledTimes(2)
+      expect(proxied).toHaveBeenCalledWith(
+        'https://img.example.com/p/5.webp',
+        expect.objectContaining({ proxy: 'http://proxy.example.com:8080' })
+      )
+    } finally {
+      pool.pickProxy.mockResolvedValue(undefined)
+      proxied.mockRestore()
+    }
+  })
+
+  it('serves a cache hit without touching the upstream', async () => {
+    cache.getCachedMangaImage.mockResolvedValue({
+      contentType: 'image/webp',
+      body: Buffer.from([9, 9]),
+    })
+    const token = mintMangaImageToken({
+      url: 'https://img.example.com/p/1.webp',
+    })
+    const response = await mangaImageService.fetchImage(token)
+    expect(upstream.fetchUpstreamStream).not.toHaveBeenCalled()
+    expect(response.headers.get('content-type')).toBe('image/webp')
+    expect(response.headers.get('x-manga-cache')).toBe('hit')
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(
+      new Uint8Array([9, 9])
+    )
+  })
+
+  it('stores a fetched image and answers with the same bytes', async () => {
+    upstream.fetchUpstreamStream.mockResolvedValue(imageResponse())
+    const token = mintMangaImageToken({
+      url: 'https://img.example.com/p/2.webp',
+    })
+    const response = await mangaImageService.fetchImage(token)
+    expect(response.headers.get('x-manga-cache')).toBe('miss')
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(
+      new Uint8Array([1, 2, 3])
+    )
+    expect(cache.cacheMangaImage).toHaveBeenCalledWith(
+      'https://img.example.com/p/2.webp',
+      'image/webp',
+      expect.any(Buffer)
+    )
+  })
+
+  it('coalesces concurrent requests for the same image into one fetch', async () => {
+    upstream.fetchUpstreamStream.mockImplementation(async () => {
+      await new Promise((done) => setTimeout(done, 20))
+      return imageResponse()
+    })
+    const token = mintMangaImageToken({
+      url: 'https://img.example.com/p/3.webp',
+    })
+    const [a, b] = await Promise.all([
+      mangaImageService.fetchImage(token),
+      mangaImageService.fetchImage(token),
+    ])
+    expect(upstream.fetchUpstreamStream).toHaveBeenCalledTimes(1)
+    expect(new Uint8Array(await a.arrayBuffer())).toEqual(
+      new Uint8Array(await b.arrayBuffer())
+    )
+  })
+})

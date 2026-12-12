@@ -27,7 +27,11 @@ const HOST = '127.0.0.1'
 // Dedicated E2E port (not Astro's default 4321) so the harness never collides
 // with — or reuses — a developer's running dev/preview server.
 const PORT = 4331
-const baseURL = `http://${HOST}:${PORT}`
+// `E2E_LIVE_BASE_URL` points the suite at an already running server (with a
+// real provider service behind it) instead of booting the built artifact; only
+// the `*-live.spec.ts` specs are meant for that mode.
+const liveBaseURL = process.env.E2E_LIVE_BASE_URL
+const baseURL = liveBaseURL ?? `http://${HOST}:${PORT}`
 const isCI = !!process.env.CI
 
 // Host-reachable connection URLs for the spawned server. DATABASE_URL is inherited
@@ -80,31 +84,33 @@ export default defineConfig({
     },
   ],
 
-  webServer: {
-    // Local: build the Bun artifact then serve it (reused across runs). CI builds
-    // in a dedicated step, so it only serves. Env below is injected by Playwright
-    // (cross-platform), so no inline shell env vars are needed.
-    command: isCI
-      ? 'bun run dist/server/entry.mjs'
-      : 'bun run build && bun run dist/server/entry.mjs',
-    url: `${baseURL}/api/health/readiness`,
-    timeout: 180_000,
-    reuseExistingServer: !isCI,
-    stdout: 'pipe',
-    stderr: 'pipe',
-    env: {
-      // Never bake a DSN into the e2e build: the browser SDK would phone home
-      // (localhost:8080 here) and pollute the console-error assertions.
-      PUBLIC_SENTRY_DSN: '',
-      HOST,
-      PORT: String(PORT),
-      APP_BASE_URL: baseURL,
-      ...(DATABASE_URL ? { DATABASE_URL } : {}),
-      REDIS_URL,
-      BETTER_AUTH_SECRET:
-        process.env.BETTER_AUTH_SECRET ??
-        'e2e-secret-e2e-secret-e2e-secret-e2e!!',
-      LOG_LEVEL: 'warn',
-    },
-  },
+  webServer: liveBaseURL
+    ? undefined
+    : {
+        // Local: build the Bun artifact then serve it (reused across runs). CI builds
+        // in a dedicated step, so it only serves. Env below is injected by Playwright
+        // (cross-platform), so no inline shell env vars are needed.
+        command: isCI
+          ? 'bun run dist/server/entry.mjs'
+          : 'bun run build && bun run dist/server/entry.mjs',
+        url: `${baseURL}/api/health/readiness`,
+        timeout: 180_000,
+        reuseExistingServer: !isCI,
+        stdout: 'pipe',
+        stderr: 'pipe',
+        env: {
+          // Never bake a DSN into the e2e build: the browser SDK would phone home
+          // (localhost:8080 here) and pollute the console-error assertions.
+          PUBLIC_SENTRY_DSN: '',
+          HOST,
+          PORT: String(PORT),
+          APP_BASE_URL: baseURL,
+          ...(DATABASE_URL ? { DATABASE_URL } : {}),
+          REDIS_URL,
+          BETTER_AUTH_SECRET:
+            process.env.BETTER_AUTH_SECRET ??
+            'e2e-secret-e2e-secret-e2e-secret-e2e!!',
+          LOG_LEVEL: 'warn',
+        },
+      },
 })

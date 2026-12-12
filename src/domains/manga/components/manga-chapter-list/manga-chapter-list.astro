@@ -1,0 +1,109 @@
+---
+/**
+ * MangaChapterList — language picker plus the chapter list.
+ *
+ * @module domains/manga/components/manga-chapter-list
+ * @remarks
+ * Server-renders the stored chapters (zero-JS readable). While providers are
+ * still hydrating (`state.pending`) or nothing is stored yet, `script.ts`
+ * polls `GET /api/manga/:malId/chapters` and swaps the rows in silently —
+ * no spinner, no error UI; an empty list just shows a quiet hint. The
+ * language `<select>` navigates with `?lang=` and works without JS.
+ *
+ * @example
+ * ```astro
+ * <MangaChapterList malId={2} state={state} language="en" />
+ * ```
+ */
+import type { MangaChaptersState } from '@manga/services/manga-chapters'
+import { buildChapterHref } from '@manga/utils/manga-chapter-href'
+
+interface Props {
+  malId: number
+  state: MangaChaptersState
+  /** Language currently shown; falls back to the first available. */
+  language?: string
+}
+
+const { malId, state, language } = Astro.props as Props
+const active = language ?? state.chapters[0]?.language ?? ''
+---
+
+<section
+  id="chapters"
+  aria-labelledby="chapters-heading"
+  class="flex scroll-mt-36 flex-col gap-5"
+  data-manga-chapters
+  data-mal-id={malId}
+  data-language={active}
+  data-pending={String(state.pending || state.chapters.length === 0)}
+>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2
+      id="chapters-heading"
+      class="font-heading text-on-surface text-2xl font-bold uppercase"
+    >
+      Chapters
+    </h2>
+    {
+      state.languages.length > 1 && (
+        <form method="get" action="#chapters">
+          <label class="plate-label mr-2" for="manga-language">
+            Language
+          </label>
+          <select
+            id="manga-language"
+            name="lang"
+            data-manga-language
+            class="border-border-strong bg-surface-raised text-on-surface rounded-lg border-2 px-3 py-2 text-sm"
+          >
+            {state.languages.map(({ language: code, count }) => (
+              <option value={code} selected={code === active}>
+                {code} ({count})
+              </option>
+            ))}
+          </select>
+          <noscript>
+            <button type="submit" class="button-primary ml-2">
+              Go
+            </button>
+          </noscript>
+        </form>
+      )
+    }
+  </div>
+  <ol
+    data-manga-chapter-rows
+    class="border-border-strong divide-border-strong divide-y-2 rounded-lg border-2"
+  >
+    {
+      state.chapters.map((chapter) => (
+        <li>
+          <a
+            href={buildChapterHref(malId, chapter.id)}
+            class="text-on-surface hover:bg-surface-raised flex items-center justify-between gap-4 px-4 py-3 text-sm"
+          >
+            <span class="font-medium">
+              Chapter {chapter.number}
+              {chapter.title ? ` — ${chapter.title}` : ''}
+            </span>
+            {chapter.pageCount ? (
+              <span class="text-on-surface-muted">{chapter.pageCount} p.</span>
+            ) : null}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+  <p
+    data-manga-empty
+    class="text-on-surface-muted text-sm"
+    hidden={state.chapters.length > 0}
+  >
+    Chapters will show up here shortly.
+  </p>
+</section>
+
+<script>
+  import './script'
+</script>

@@ -309,7 +309,7 @@ flowchart TB
     MusicAPI["/api/music/:id/sources · /play<br/>/media/music/:id/audio|video"]
     Lyr["/api/music/:id/lyrics?cut="]
     PL["/api/playlists · for-you mixes"]
-    MSrc["MangaSource<br/>fixture · local file · future API"]
+    MSrc["MangaSource<br/>fixture · server sources"]
   end
 
   Dock -- "astro:page-load reads item" --> Cmd
@@ -447,7 +447,7 @@ is deleted after its still-used helpers move into the engine's utils.
 | E2  | Force qualities on sources that do not document them                   | See §3.1.1. HLS has no "quality parameter": qualities exist only if the master playlist lists them                                                                                                                                                                                                                                                                                                                                                                       |
 | E3  | Playback mode SUB / DUB / HARDSUB                                      | Existing language menu; extend from `EpisodePlaybackSource.subtitleType` / `audioLanguage`                                                                                                                                                                                                                                                                                                                                                                               |
 | E4  | Language selector combinable with E3                                   | Matrix audio language × soft subtitle track or hardsub language. Unavailable combinations are disabled with a reason. Per-anime preference                                                                                                                                                                                                                                                                                                                               |
-| E5  | Automatic server failover                                              | **Exists** (`source-fallback`). Requirement: keep it working inside the engine and keep position across the switch                                                                                                                                                                                                                                                                                                                                                       |
+| E5  | Automatic server failover                                              | **Exists** (`source-fallback`). Requirement: keep it working inside the engine, keep position across the switch, and keep it silent (loading state only; see the "servers are invisible" rule in §3.1.1)                                                                                                                                                                                                                                                                 |
 | E6  | Skip Opening / Ending / Recap button that **hides after 5 s**          | Reappears on pointer move or tap while still inside the segment. Optional auto-skip preference                                                                                                                                                                                                                                                                                                                                                                           |
 | E7  | Playback speed 0.25–2×                                                 | Pitch preserved (browser default)                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | E8  | Picture-in-Picture                                                     | Native. **Document PiP** (`documentPictureInPicture`, Chromium) as an enhancement for custom controls inside PiP                                                                                                                                                                                                                                                                                                                                                         |
@@ -455,7 +455,7 @@ is deleted after its still-used helpers move into the engine's utils.
 | E10 | Preview while scrubbing the timeline                                   | Exists through the storyboard `thumbnailsSrc`. Requirement: produce or obtain storyboards; without one, fall back to a hidden low-quality `<video>` seeking lazily (throttled)                                                                                                                                                                                                                                                                                           |
 | E11 | Subtitle style customization                                           | Font, size, color, background/opacity, outline, vertical position. `::cue` covers the basics; a custom `VTTCue` renderer over an overlay gives reliable position and background                                                                                                                                                                                                                                                                                          |
 | E12 | Keyboard shortcuts                                                     | Space/K, J/L ±10 s, ←/→ ±5 s, ↑/↓ volume, M, F, P (PiP), C (subtitles), `<`/`>` speed, 0–9 jump %, N / Shift+N next / previous, S skip segment. Only when the player or the active shell has focus; never inside inputs. Configurable map                                                                                                                                                                                                                                |
-| E13 | Real resume                                                            | Pass `initialTime` from `watch_progress` (the page does not today) plus a local fallback for anonymous users                                                                                                                                                                                                                                                                                                                                                             |
+| E13 | Real resume                                                            | Pass `initialTime` from `watch_progress` (the page does not today) plus a local fallback for anonymous users. Preference `prefs.video.resume = 'auto'                                                                                                                                                                                                                                                                                                                    | 'start' | 'ask'`(default`auto`: resume with a short-lived "Desde el inicio" ticket; `start`: always from 0; `ask`: compact resume card) |
 | E14 | Next episode                                                           | Countdown overlay and optional auto-enqueue of the next episode                                                                                                                                                                                                                                                                                                                                                                                                          |
 | E15 | Opt-in upscaling                                                       | See §4                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
@@ -475,7 +475,12 @@ normalizes it:
 | E. Single quality, no alternatives                    | None of the above                                   | Show the single quality and offer upscaling (§4). Server transcoding (ffmpeg) **rejected**: CPU cost per stream                                                                                                                                                                         | Native + upscale                     |
 
 - The client merges A–D into one menu: real HLS levels plus virtual qualities from
-  compatible sources (same `audioLanguage` and `subtitleType`), labelled with their server.
+  compatible sources (same `audioLanguage` and `subtitleType`), shown as plain heights
+  with no server label: the engine switches source silently.
+- **Servers are invisible to the user** (decision 2026-12-12). Automatic failover (E5) shows
+  only the normal loading state; when every source fails the user sees one generic error
+  with "Reintentar", never server names, counts or error codes. A manual server choice
+  exists only as an explicit option the user opens on purpose inside the player settings.
 - The E1 preference resolves against that merged list.
 - `src/domains/streaming/**` and `/api/stream/*` belong to the playback sessions
   (`odd/tasks/playback-resilience.md`, `silent-playback.md`): coordinate before editing.
@@ -556,28 +561,32 @@ interface MangaSource {
 }
 ```
 
-Now:
+Implementations:
 
-- `FixtureMangaSource`: test chapters (dev-only fixtures), several languages.
-- `LocalFileMangaSource`: the user opens files; nothing is uploaded.
+- `ApiMangaSource` (primary): the server manga sources merged on `master` (PR #231, `odd/tasks/manga-sources.md`).
+  - `GET /api/manga/:malId/chapters?lang=` returns `{ chapters: [{ id, number, language, title, pageCount, providers }], languages: [{ language, count }], pending }`. `pending` means silent hydration is still running; the reader polls quietly, with no spinner.
+  - `GET /api/manga/:malId/chapters/:chapterId/pages` returns `{ chapter: { id, number, language }, provider, pages: [{ index, url }] }`. Page URLs are signed same-origin `/api/manga/image/:token` (6 h TTL, Dragonfly image cache, retry and proxy pool on the server), so `MangaPage.url` is resolved on activation and never stored in the queue (same rule as signed stream URLs).
+  - Empty `pages` means "nothing to read right now", never an error: the reader shows a quiet hint and the chapter navigation. Provider names are never shown, the same rule as video servers.
+  - Languages are BCP-47 (`en`, `es`, `es-419`, `pt-BR`, `fr`, `it`, `id`). `listLanguages` maps to the `languages` summary; switching language looks up the chapter with the same `number` in the other language and keeps the page index.
+  - Client image retry already exists in `src/domains/manga/components/manga-reader/image-retry.ts`; the engine reuses it. The current minimal reader page (`src/pages/manga/[malId]/chapter/[chapterId].astro`) becomes the reader's dock route.
+- `FixtureMangaSource`: test chapters (dev-only fixtures) for unit tests and the showcase.
+- No user uploads (decision 2026-12-12): users never open or upload files. Chapters always come from the server-side manga sources; the reader only renders the formats those sources deliver (today: images).
 
-Later: `ApiMangaSource` (MangaDex or our own backend) without touching the reader.
-
-| #   | Requirement        | Notes                                                                                                                            |
-| --- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| R1  | Image formats      | jpg / png / webp / avif / gif natively via `<img decoding="async">`; detect AVIF support                                         |
-| R2  | **CBZ / ZIP**      | Lazy `fflate` (streaming unzip, natural name order)                                                                              |
-| R3  | **PDF**            | Lazy `pdfjs-dist`, worker same-origin / `blob:` (CSP `worker-src` already allows). Per-page canvas render scaled by DPR and zoom |
-| R4  | Reading modes      | Single page, double page (spread with wide-page detection), continuous vertical (webtoon), horizontal scroll                     |
-| R5  | Direction          | RTL (manga) / LTR (comic) / vertical. Default from `manga.type` (manhwa → vertical, manga → RTL)                                 |
-| R6  | Page animation     | None / slide / fade / CSS curl (3D transform). Respects `prefers-reduced-motion`                                                 |
-| R7  | Zoom               | Pinch, double tap, Ctrl+wheel, fit width / height / original. Pan with Pointer Events + transform (no library)                   |
-| R8  | Image enhancement  | Reuses §4 on still images (Anime4K / FSR single pass, cached per page). Opt-in                                                   |
-| R9  | Multiple languages | Per-chapter language selector from `listLanguages`. Switching keeps the page index                                               |
-| R10 | Preload            | N pages ahead, 1 behind; `IntersectionObserver` in scroll mode; release blobs / canvases outside the window                      |
-| R11 | Progress           | Page per chapter. Local now; `manga_read_progress` table when a backend exists                                                   |
-| R12 | Navigation         | ←/→ (direction-aware), Space, left / center / right tap zones, page bar with thumbnails                                          |
-| R13 | Visual settings    | Background (black / white / sepia), margin crop, brightness, night filter                                                        |
+| #   | Requirement        | Notes                                                                                                                                                           |
+| --- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R1  | Image formats      | jpg / png / webp / avif / gif natively via `<img decoding="async">`; detect AVIF support                                                                        |
+| R2  | **CBZ / ZIP**      | Only if a source delivers archives: lazy `fflate` (natural order)                                                                                               |
+| R3  | **PDF**            | Only if a source delivers PDF: lazy `pdfjs-dist`, worker same-origin / `blob:` (CSP `worker-src` already allows). Per-page canvas render scaled by DPR and zoom |
+| R4  | Reading modes      | Single page, double page (spread with wide-page detection), continuous vertical (webtoon), horizontal scroll                                                    |
+| R5  | Direction          | RTL (manga) / LTR (comic) / vertical. Default from `manga.type` (manhwa → vertical, manga → RTL)                                                                |
+| R6  | Page animation     | None / slide / fade / CSS curl (3D transform). Respects `prefers-reduced-motion`                                                                                |
+| R7  | Zoom               | Pinch, double tap, Ctrl+wheel, fit width / height / original. Pan with Pointer Events + transform (no library)                                                  |
+| R8  | Image enhancement  | Reuses §4 on still images (Anime4K / FSR single pass, cached per page). Opt-in                                                                                  |
+| R9  | Multiple languages | Per-chapter language selector from `listLanguages`. Switching keeps the page index                                                                              |
+| R10 | Preload            | N pages ahead, 1 behind; `IntersectionObserver` in scroll mode; release blobs / canvases outside the window                                                     |
+| R11 | Progress           | Page per chapter. Local now; `manga_read_progress` table when a backend exists                                                                                  |
+| R12 | Navigation         | ←/→ (direction-aware), Space, left / center / right tap zones, page bar with thumbnails                                                                         |
+| R13 | Visual settings    | Background (black / white / sepia), margin crop, brightness, night filter                                                                                       |
 
 ---
 
@@ -659,7 +668,7 @@ src/domains/player/
   engines/
     episode/ music/ youtube/ manga/    (engine.ts + helpers each)
   filters/            pipeline.ts, webgpu/, webgl/, shaders/ (lazy)
-  manga-sources/      fixture/, local-file/, types.ts
+  manga-sources/      fixture/, api/, types.ts
   stores/use-player-store/   store.ts, selectors.ts
   commands/           index.ts (dispatch API for vanilla scripts)
   components/
@@ -708,7 +717,7 @@ Each phase gets its own feature document (`odd/tasks/<feature>.md`), branch and
 | F5    | Music: audio / video mode, versions / resolutions, karaoke view, previews slot, loudness                                                                | F1, F3     |
 | F6    | Trailers: YouTubeEngine with facade                                                                                                                     | F1         |
 | F7    | Cast / Remote Playback / AirPlay                                                                                                                        | F2         |
-| F8    | Manga reader with fixture and local-file sources (images, CBZ, PDF, modes, zoom, languages)                                                             | F1         |
+| F8    | Manga reader on the server manga sources + fixtures (formats, modes, zoom, languages)                                                                   | F1         |
 | F9    | Filter / upscaling pipeline (video and manga)                                                                                                           | F2, F8     |
 | F10   | Backend: variant probe (E2)                                                                                                                             | F2         |
 | F11   | Party mode (WS backend + PartyTransport + clock / drift sync)                                                                                           | F0–F3      |
