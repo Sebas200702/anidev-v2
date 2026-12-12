@@ -13,6 +13,8 @@ import {
   IMPORT_RATE_LIMIT,
   MEDIA_CACHE_HIT_RATE_LIMIT,
   REQUEST_LIMIT_WINDOW_SECONDS,
+  MANGA_IMAGE_PATH,
+  MANGA_IMAGE_RATE_LIMIT,
   STREAM_FAILURE_PATH,
   STREAM_FAILURE_RATE_LIMIT,
   UPLOAD_PATH,
@@ -113,6 +115,12 @@ export const resolveRateLimit = (
     return {
       keys: [`rl:stream-fail:${ip}`],
       limit: STREAM_FAILURE_RATE_LIMIT,
+    }
+  }
+  if (pathname.startsWith(MANGA_IMAGE_PATH)) {
+    return {
+      keys: [`rl:manga-img:${ip}`],
+      limit: MANGA_IMAGE_RATE_LIMIT,
     }
   }
   if (pathname.startsWith('/api/stream')) {

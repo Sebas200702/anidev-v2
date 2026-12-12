@@ -63,6 +63,9 @@ services:
       # API returns empty playback (STREAM_NOT_CONFIGURED) instead of crashing.
       - STREAM_SIGNING_SECRET=${STREAM_SIGNING_SECRET:-}
       - PROVIDER_SERVICE_URL=${PROVIDER_SERVICE_URL:-}
+      - MANGA_IMAGE_PROXIES_FILE=${MANGA_IMAGE_PROXIES_FILE:-}
+      - MANGA_IMAGE_PROXY_USER=${MANGA_IMAGE_PROXY_USER:-}
+      - MANGA_IMAGE_PROXY_PASS=${MANGA_IMAGE_PROXY_PASS:-}
       - PROVIDER_SERVICE_SECRET=${PROVIDER_SERVICE_SECRET:-}
       # Object storage (optional: all S3_* or none; see `.env.example`).
       # Inside the compose network the endpoint is the service name, so it
