@@ -10,6 +10,7 @@ const { getEpisodeSourceById, getByEpisodeId, refresher } = vi.hoisted(() => ({
   getByEpisodeId: vi.fn(),
   refresher: {
     refresh: vi.fn(),
+    resolveAll: vi.fn(),
     waitForPending: vi.fn(),
     wasRefreshedRecently: vi.fn(),
   },
@@ -44,6 +45,7 @@ beforeEach(() => {
   refresher.waitForPending.mockResolvedValue(false)
   refresher.wasRefreshedRecently.mockReturnValue(false)
   refresher.refresh.mockResolvedValue(true)
+  refresher.resolveAll.mockResolvedValue(true)
   getByEpisodeId.mockResolvedValue(coordinates)
 })
 
@@ -54,20 +56,21 @@ describe('loadManifestSourceRow on a cache miss', () => {
       .mockResolvedValueOnce(row)
     expect(await loadManifestSourceRow(REF)).toEqual(row)
     expect(getByEpisodeId).toHaveBeenCalledWith(9)
-    expect(refresher.refresh).toHaveBeenCalledWith(coordinates)
+    expect(refresher.resolveAll).toHaveBeenCalledWith(coordinates)
+    expect(refresher.refresh).not.toHaveBeenCalled()
   })
 
   it('returns undefined when the new resolve does not bring that source', async () => {
     getEpisodeSourceById.mockResolvedValue(undefined)
     expect(await loadManifestSourceRow(REF)).toBeUndefined()
-    expect(refresher.refresh).toHaveBeenCalledTimes(1)
+    expect(refresher.resolveAll).toHaveBeenCalledTimes(1)
   })
 
   it('does not resolve again right after a recent attempt', async () => {
     getEpisodeSourceById.mockResolvedValue(undefined)
     refresher.wasRefreshedRecently.mockReturnValue(true)
     expect(await loadManifestSourceRow(REF)).toBeUndefined()
-    expect(refresher.refresh).not.toHaveBeenCalled()
+    expect(refresher.resolveAll).not.toHaveBeenCalled()
   })
 
   it('waits for a resolve already in flight instead of starting another', async () => {

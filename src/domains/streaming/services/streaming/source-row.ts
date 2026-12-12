@@ -46,7 +46,7 @@ const recoverSourceRow = async (
   const coordinates =
     await episodeCoordinatesRepository.getByEpisodeId(episodeId)
   if (!coordinates) return undefined
-  await sourceRefresher.refresh(coordinates)
+  await sourceRefresher.resolveAll(coordinates)
   return episodeSourceRepository.getEpisodeSourceById(sourceId)
 }
 
@@ -93,7 +93,9 @@ const refreshSourceRow = async (
   // A recent attempt (here or on another instance) may already have stored a
   // newer link, so the cache is always re-read; only the scraper call is gated.
   if (!sourceRefresher.wasRefreshedRecently(episodeId)) {
-    await sourceRefresher.refresh({ malId, episodeNumber, episodeId })
+    // Complete and forced: the refused link's provider may not be among the
+    // first ones to answer, and a partial answer would leave it dead.
+    await sourceRefresher.resolveAll({ malId, episodeNumber, episodeId }, true)
   }
   const fresh = await episodeSourceRepository.getEpisodeSourceById(id)
   return fresh && fresh.src !== src ? fresh : undefined

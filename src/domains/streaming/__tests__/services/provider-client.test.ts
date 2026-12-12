@@ -87,6 +87,27 @@ describe('providerClient.requestEpisodeResolve', () => {
     expect(init.signal).toBeInstanceOf(AbortSignal)
   })
 
+  it('asks for the complete resolve when mode is all, without sharing a first-mode flight', async () => {
+    envMock.env.PROVIDER_SERVICE_URL = 'https://provider.internal'
+    fetchMock.mockImplementation(
+      async () =>
+        new Response(JSON.stringify({ resolved: true, complete: true }), {
+          status: 200,
+        })
+    )
+    const target = { malId: 3, episodeNumber: 4, episodeId: 34 }
+
+    await Promise.all([
+      providerClient.requestEpisodeResolve(target),
+      providerClient.requestEpisodeResolve({ ...target, mode: 'all' }),
+    ])
+
+    const modes = fetchMock.mock.calls
+      .map(([, init]) => JSON.parse(String((init as RequestInit).body)).mode)
+      .sort()
+    expect(modes).toEqual(['all', 'first'])
+  })
+
   it('omits Authorization header when PROVIDER_SERVICE_SECRET is unset', async () => {
     envMock.env.PROVIDER_SERVICE_URL = 'https://provider.internal'
     fetchMock.mockResolvedValue(

@@ -23,6 +23,8 @@ export interface ResolveEpisodeRequest {
   episodeNumber: number
   episodeId: number
   forceRefresh?: boolean
+  /** `first` (default) answers fast with the first providers; `all` waits for every provider. */
+  mode?: 'first' | 'all'
 }
 
 /** Outcome of one resolve request; never an error. */
@@ -71,7 +73,8 @@ export const providerClient = {
     const baseUrl = env.PROVIDER_SERVICE_URL
     if (!baseUrl) return FAILED_RESOLVE
 
-    const key = `${input.malId}:${input.episodeNumber}`
+    const mode = input.mode ?? 'first'
+    const key = `${input.malId}:${input.episodeNumber}:${mode}`
     const existing = inFlight.get(key)
     if (existing) return existing
 
@@ -93,7 +96,7 @@ export const providerClient = {
             episodeNumber: input.episodeNumber,
             episodeId: input.episodeId,
             forceRefresh: Boolean(input.forceRefresh),
-            mode: 'first',
+            mode,
           }),
           signal: AbortSignal.timeout(
             env.PROVIDER_SERVICE_TIMEOUT_MS ?? DEFAULT_RESOLVE_TIMEOUT_MS

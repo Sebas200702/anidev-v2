@@ -84,6 +84,7 @@ describe('sourceRefresher.refresh', () => {
     expect(requestEpisodeResolve).toHaveBeenCalledWith({
       ...target,
       forceRefresh: true,
+      mode: 'first',
     })
   })
 
@@ -328,6 +329,7 @@ describe('poll (follow a resolve the scraper is still running)', () => {
     expect(requestEpisodeResolve).toHaveBeenCalledWith({
       ...target,
       forceRefresh: false,
+      mode: 'first',
     })
     expect(setEpisodePlayback).toHaveBeenCalledTimes(1)
     expect(setEpisodePlayback.mock.calls[0]?.[0]).toMatchObject({
@@ -395,6 +397,7 @@ describe('refreshIfStale (silent proactive refresh)', () => {
     expect(requestEpisodeResolve).toHaveBeenCalledWith({
       ...target,
       forceRefresh: true,
+      mode: 'first',
     })
     expect(claimRefreshCooldown).toHaveBeenCalledWith(42)
   })
@@ -448,6 +451,7 @@ describe('a refresh follows the scraper until it completes', () => {
     expect(requestEpisodeResolve.mock.calls[1]?.[0]).toEqual({
       ...target,
       forceRefresh: false,
+      mode: 'first',
     })
     expect(setEpisodePlayback).toHaveBeenCalledTimes(2)
     expect(setEpisodePlayback.mock.calls[1]?.[0]).toMatchObject({
@@ -488,5 +492,73 @@ describe('a refresh follows the scraper until it completes', () => {
       ([input]) => input.forceRefresh === false
     )
     expect(followUps.length).toBeLessThanOrEqual(1)
+  })
+})
+
+describe('resolveAll (complete resolve for a ref that is not cached)', () => {
+  const full = {
+    resolved: true,
+    complete: true,
+    sources: [
+      {
+        provider: 'bee',
+        serverName: null,
+        audio: 'sub',
+        format: 'hls',
+        quality: null,
+        src: 'sealed-bee',
+        headers: null,
+        priority: 50,
+        audioLanguage: 'ja',
+        hardsubLanguage: null,
+      },
+    ],
+    subtitles: [],
+  }
+
+  it('asks for mode all without forcing and stores the complete entry', async () => {
+    requestEpisodeResolve.mockResolvedValue(full)
+    expect(await sourceRefresher.resolveAll(target)).toBe(true)
+    expect(requestEpisodeResolve).toHaveBeenCalledWith({
+      ...target,
+      forceRefresh: false,
+      mode: 'all',
+    })
+    expect(setEpisodePlayback.mock.calls[0]?.[0]).toMatchObject({
+      complete: true,
+    })
+  })
+
+  it('forces the scraper when asked to, for a link the upstream refused', async () => {
+    requestEpisodeResolve.mockResolvedValue(full)
+    await sourceRefresher.resolveAll(target, true)
+    expect(requestEpisodeResolve).toHaveBeenCalledWith({
+      ...target,
+      forceRefresh: true,
+      mode: 'all',
+    })
+  })
+
+  it('waits for a first-mode refresh in flight and then asks for all', async () => {
+    let finishFirst: (v: unknown) => void = () => {}
+    requestEpisodeResolve
+      .mockImplementationOnce(
+        () =>
+          new Promise((done) => {
+            finishFirst = done
+          })
+      )
+      .mockResolvedValueOnce(full)
+
+    const first = sourceRefresher.refresh(target)
+    const all = sourceRefresher.resolveAll(target)
+    await Promise.resolve()
+    expect(requestEpisodeResolve).toHaveBeenCalledTimes(1)
+    finishFirst({ ...full, complete: false })
+    await first
+    expect(await all).toBe(true)
+    expect(requestEpisodeResolve.mock.calls[1]?.[0]).toMatchObject({
+      mode: 'all',
+    })
   })
 })

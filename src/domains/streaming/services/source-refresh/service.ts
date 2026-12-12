@@ -97,13 +97,14 @@ const storePlayback = async (
  */
 const startRefresh = (
   target: SourceRefreshTarget,
-  forceRefresh = true
+  forceRefresh = true,
+  mode: 'first' | 'all' = 'first'
 ): Promise<boolean> => {
   const { episodeId } = target
   lastAttemptAt.set(episodeId, Date.now())
   const marked = markPlaybackPending(episodeId)
   const request = providerClient
-    .requestEpisodeResolve({ ...target, forceRefresh })
+    .requestEpisodeResolve({ ...target, forceRefresh, mode })
     .then(
       async ({ resolved, complete, sources, subtitles }) => {
         await marked
@@ -171,6 +172,28 @@ export const sourceRefresher = {
     if (running) return running
     if (!(await claimRefreshCooldown(target.episodeId))) return false
     return this.refresh(target)
+  },
+
+  /**
+   * Complete resolve for a ref that is not in the cache.
+   *
+   * @remarks
+   * A `first`-mode answer only carries the fastest providers, so the one a
+   * player asked for may be missing; recovery needs every provider. A refresh
+   * already in flight is awaited first (it may have the ref), then the full
+   * resolve runs, not forced: the scraper reuses what it still holds.
+   *
+   * @param target - Episode coordinates
+   * @param forceRefresh - Skip the scraper's own caches; for a link the
+   * upstream just refused
+   * @returns `true` when the answer carried sources
+   */
+  async resolveAll(
+    target: SourceRefreshTarget,
+    forceRefresh = false
+  ): Promise<boolean> {
+    await inFlight.get(target.episodeId)
+    return startRefresh(target, forceRefresh, 'all')
   },
 
   /**
