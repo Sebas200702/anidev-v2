@@ -21,11 +21,8 @@ export interface UpscalerGridProps {
 /** Radio cards. */
 export function UpscalerGrid({ value, caps, onChange }: UpscalerGridProps) {
   return (
-    <div
-      role="radiogroup"
-      aria-label="Escalado"
-      className="grid gap-2 sm:grid-cols-2"
-    >
+    <fieldset className="m-0 grid min-w-0 gap-2 border-0 p-0 sm:grid-cols-2">
+      <legend className="sr-only">Escalado</legend>
       {UPSCALER_CARDS.map((card) => {
         const option = caps?.upscalers[card.id]
         const isBlocked = card.id !== 'off' && !option?.available
@@ -36,11 +33,10 @@ export function UpscalerGrid({ value, caps, onChange }: UpscalerGridProps) {
           <button
             key={card.id}
             type="button"
-            role="radio"
-            aria-checked={value === card.id}
+            aria-pressed={value === card.id}
             disabled={isBlocked}
             onClick={() => onChange(card.id)}
-            className="focus-visible:outline-focus rounded-editorial aria-checked:border-brand-300 aria-checked:bg-brand-950 flex cursor-pointer flex-col items-start gap-1 border-2 border-neutral-600 p-3 text-left hover:border-neutral-300 focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-45"
+            className="focus-visible:outline-focus rounded-editorial aria-pressed:border-brand-300 aria-pressed:bg-brand-950 flex cursor-pointer flex-col items-start gap-1 border-2 border-neutral-600 p-3 text-left hover:border-neutral-300 focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-45"
           >
             <span className="font-label text-xs tracking-[0.14em] text-neutral-50 uppercase">
               {card.name}
@@ -52,6 +48,6 @@ export function UpscalerGrid({ value, caps, onChange }: UpscalerGridProps) {
           </button>
         )
       })}
-    </div>
+    </fieldset>
   )
 }
