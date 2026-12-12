@@ -47,3 +47,21 @@ describe('createEngineRegistry', () => {
     expect(engine.destroy).toHaveBeenCalled()
   })
 })
+
+describe('engine registry crossfade support', () => {
+  it('spawns an uncached engine for the incoming track', async () => {
+    const loader = vi.fn(async () => fakeEngine())
+    const registry = createEngineRegistry({ music: loader })
+    const cached = await registry.get('music')
+    const spawned = await registry.spawn('music')
+    expect(spawned).not.toBe(cached)
+    expect(await registry.get('music')).toBe(cached)
+  })
+
+  it('adopts a spawned engine as the cached one', async () => {
+    const registry = createEngineRegistry({ music: async () => fakeEngine() })
+    const spawned = await registry.spawn('music')
+    registry.adopt('music', spawned)
+    expect(await registry.get('music')).toBe(spawned)
+  })
+})

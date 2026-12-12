@@ -25,6 +25,10 @@ export const defaultEngineLoaders: EngineLoaders = {
 export interface EngineRegistry {
   /** Loads (once) and returns the engine of `kind`. */
   get(kind: MediaKind): Promise<MediaEngine>
+  /** Creates an extra engine of `kind` outside the cache (crossfade). */
+  spawn(kind: MediaKind): Promise<MediaEngine>
+  /** Makes `engine` the cached engine of `kind` once it took over. */
+  adopt(kind: MediaKind, engine: MediaEngine): void
   /** Destroys every loaded engine. */
   destroyAll(): Promise<void>
 }
@@ -38,13 +42,19 @@ export const createEngineRegistry = (
   loaders: EngineLoaders = defaultEngineLoaders
 ): EngineRegistry => {
   const cache = new Map<MediaKind, Promise<MediaEngine>>()
+  const load = (kind: MediaKind) => {
+    const loader = loaders[kind]
+    return loader ? loader() : Promise.reject(unsupportedEngine(kind))
+  }
   return {
+    spawn: load,
+    adopt(kind, engine) {
+      cache.set(kind, Promise.resolve(engine))
+    },
     get(kind) {
       const cached = cache.get(kind)
       if (cached) return cached
-      const loader = loaders[kind]
-      if (!loader) return Promise.reject(unsupportedEngine(kind))
-      const pending = loader().catch((error: unknown) => {
+      const pending = load(kind).catch((error: unknown) => {
         cache.delete(kind)
         throw error
       })
