@@ -6,13 +6,13 @@ behavior: [`spec.md`](./spec.md). This note only says how to talk to it.
 
 ## Where it differs from the player doc
 
-| Topic      | `unified-media-player.md` | Server                                                                                |
-| ---------- | ------------------------- | ------------------------------------------------------------------------------------- |
-| Transport  | WebSocket                 | **SSE down + HTTP POST up** (ARCHITECTURE D9). Fits `QueueTransport { send, onRemote }` |
-| Roles      | host / dj / listener      | Same                                                                                  |
-| Kinds      | 4                         | Rooms are kind-agnostic; the server never reads the media kind                        |
-| Queue      | per-client reducer        | **Server-authoritative**: the room owns `items` + `order`; you adapt (see "Room queue") |
-| Drift      | seek > 0.5 s else ±3 %    | Client-side only; the server just guarantees an authoritative state                   |
+| Topic     | `unified-media-player.md` | Server                                                                                  |
+| --------- | ------------------------- | --------------------------------------------------------------------------------------- |
+| Transport | WebSocket                 | **SSE down + HTTP POST up** (ARCHITECTURE D9). Fits `QueueTransport { send, onRemote }` |
+| Roles     | host / dj / listener      | Same                                                                                    |
+| Kinds     | 4                         | Rooms are kind-agnostic; the server never reads the media kind                          |
+| Queue     | per-client reducer        | **Server-authoritative**: the room owns `items` + `order`; you adapt (see "Room queue") |
+| Drift     | seek > 0.5 s else ±3 %    | Client-side only; the server just guarantees an authoritative state                     |
 
 ## `QueueTransport` mapping
 
@@ -27,36 +27,36 @@ behavior: [`spec.md`](./spec.md). This note only says how to talk to it.
 
 ## Endpoints (all need a session)
 
-| Method + path                                   | Purpose                                     |
-| ----------------------------------------------- | ------------------------------------------- |
-| `POST /api/party-rooms`                         | create `{ name, accessType?, password? }`   |
-| `GET /api/party-rooms`                          | active public rooms                         |
-| `GET /api/party-rooms/time`                     | `{ serverTime }` for clock offset / RTT     |
-| `GET /api/party-rooms/:code`                    | public room                                 |
-| `POST /api/party-rooms/:code/join`              | `{ password? }` → `{ room, role }`          |
-| `POST /api/party-rooms/:code/leave`             | 204                                         |
-| `POST /api/party-rooms/:code/heartbeat`         | 204, **every 25 s**                         |
-| `POST /api/party-rooms/:code/close`             | 204, host only                              |
-| `GET /api/party-rooms/:code/members`            | members and roles                           |
-| `PATCH /api/party-rooms/:code/members/:userId`  | `{ role: 'dj' \| 'listener' }`, host only   |
-| `POST /api/party-rooms/:code/commands`          | send a command                              |
-| `GET /api/party-rooms/:code/events`             | SSE stream                                  |
+| Method + path                                  | Purpose                                   |
+| ---------------------------------------------- | ----------------------------------------- |
+| `POST /api/party-rooms`                        | create `{ name, accessType?, password? }` |
+| `GET /api/party-rooms`                         | active public rooms                       |
+| `GET /api/party-rooms/time`                    | `{ serverTime }` for clock offset / RTT   |
+| `GET /api/party-rooms/:code`                   | public room                               |
+| `POST /api/party-rooms/:code/join`             | `{ password? }` → `{ room, role }`        |
+| `POST /api/party-rooms/:code/leave`            | 204                                       |
+| `POST /api/party-rooms/:code/heartbeat`        | 204, **every 25 s**                       |
+| `POST /api/party-rooms/:code/close`            | 204, host only                            |
+| `GET /api/party-rooms/:code/members`           | members and roles                         |
+| `PATCH /api/party-rooms/:code/members/:userId` | `{ role: 'dj' \| 'listener' }`, host only |
+| `POST /api/party-rooms/:code/commands`         | send a command                            |
+| `GET /api/party-rooms/:code/events`            | SSE stream                                |
 
 ## Commands
 
-| `type`       | `payload`                                     | Needs      |
-| ------------ | --------------------------------------------- | ---------- |
-| `play`       | `{ position? }` (optional)                    | playback   |
-| `pause`      | none                                          | playback   |
-| `seek`       | `{ position }`                                | playback   |
-| `rate`       | `{ rate }`                                    | playback   |
-| `setCurrent` | `{ uid \| null }` (must be in the queue)      | playback   |
-| `next`       | none                                          | playback   |
-| `previous`   | none                                          | playback   |
+| `type`       | `payload`                                                  | Needs      |
+| ------------ | ---------------------------------------------------------- | ---------- |
+| `play`       | `{ position? }` (optional)                                 | playback   |
+| `pause`      | none                                                       | playback   |
+| `seek`       | `{ position }`                                             | playback   |
+| `rate`       | `{ rate }`                                                 | playback   |
+| `setCurrent` | `{ uid \| null }` (must be in the queue)                   | playback   |
+| `next`       | none                                                       | playback   |
+| `previous`   | none                                                       | playback   |
 | `enqueue`    | `{ items: MediaItem[1..100], position?: 'end' \| 'next' }` | edit queue |
-| `remove`     | `{ uid }`                                     | edit queue |
-| `move`       | `{ uid, toIndex }`                            | edit queue |
-| `clear`      | none                                          | edit queue |
+| `remove`     | `{ uid }`                                                  | edit queue |
+| `move`       | `{ uid, toIndex }`                                         | edit queue |
+| `clear`      | none                                                       | edit queue |
 
 Host: everything. DJ: playback + queue. Listener: none. `position` is seconds
 (page index for manga). `queue` is no longer a command type: a body with
@@ -69,14 +69,14 @@ reducer for it. Shuffle, repeat, history and cursor stay **client-local**
 (the server only stores `items` and `order`, max 500 items). Mapping from the
 player doc's commands:
 
-| Player doc command                  | In a party room                                           |
-| ----------------------------------- | --------------------------------------------------------- |
-| `enqueue` / `enqueueMany`           | `enqueue` with `items` (one or many)                      |
-| `playNext`                          | `enqueue` with `position: 'next'`                         |
-| `playNow`                           | `enqueue` (`next`) then `setCurrent`, or just `setCurrent` if already queued |
-| `remove`, `move`, `clear`           | same names                                                |
-| `next` / `previous` / `jumpTo`      | `next` / `previous` / `setCurrent { uid }`                |
-| `setShuffle` / `setRepeat` / `restoreHistory` | local only, never sent                          |
+| Player doc command                            | In a party room                                                              |
+| --------------------------------------------- | ---------------------------------------------------------------------------- |
+| `enqueue` / `enqueueMany`                     | `enqueue` with `items` (one or many)                                         |
+| `playNext`                                    | `enqueue` with `position: 'next'`                                            |
+| `playNow`                                     | `enqueue` (`next`) then `setCurrent`, or just `setCurrent` if already queued |
+| `remove`, `move`, `clear`                     | same names                                                                   |
+| `next` / `previous` / `jumpTo`                | `next` / `previous` / `setCurrent { uid }`                                   |
+| `setShuffle` / `setRepeat` / `restoreHistory` | local only, never sent                                                       |
 
 `MediaItem` on the wire: `{ uid, kind: 'episode'|'music'|'trailer'|'manga',
 resourceId: '<kind>:<id>', title, subtitle?, artworkUrl?, durationSeconds?,
@@ -123,15 +123,15 @@ Removing the current item moves playback to the item that takes its place.
 
 ## Errors you must handle
 
-| Status | `code`                       | Do                                                       |
-| ------ | ---------------------------- | -------------------------------------------------------- |
-| 409    | `PARTY_STALE_REVISION`       | read `currentRevision` from details, rebase, resend (new or same id) |
-| 409    | `PARTY_COMMAND_IN_PROGRESS`  | the same id is still running, or the room is busy; retry shortly |
-| 409    | `PARTY_QUEUE_INVALID`        | command did not fit the queue (details.reason); refresh from events, decide again |
-| 409    | `PARTY_ROOM_CLOSED`          | leave party mode                                         |
-| 403    | `AUTH_FORBIDDEN`             | role lacks the permission, or wrong room password        |
-| 404    | `PARTY_ROOM_NOT_FOUND`       | bad code                                                 |
-| 429    | —                            | shared per-IP bucket: 300 / min                          |
+| Status | `code`                      | Do                                                                                |
+| ------ | --------------------------- | --------------------------------------------------------------------------------- |
+| 409    | `PARTY_STALE_REVISION`      | read `currentRevision` from details, rebase, resend (new or same id)              |
+| 409    | `PARTY_COMMAND_IN_PROGRESS` | the same id is still running, or the room is busy; retry shortly                  |
+| 409    | `PARTY_QUEUE_INVALID`       | command did not fit the queue (details.reason); refresh from events, decide again |
+| 409    | `PARTY_ROOM_CLOSED`         | leave party mode                                                                  |
+| 403    | `AUTH_FORBIDDEN`            | role lacks the permission, or wrong room password                                 |
+| 404    | `PARTY_ROOM_NOT_FOUND`      | bad code                                                                          |
+| 429    | —                           | shared per-IP bucket: 300 / min                                                   |
 
 ## Reconnecting
 
