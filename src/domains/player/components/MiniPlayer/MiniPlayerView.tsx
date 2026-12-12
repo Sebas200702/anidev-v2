@@ -8,17 +8,10 @@
  * marked `data-mini-drag` start a drag; `data-mini-media` is the rect the
  * shell's media layer fills. No state lives here.
  */
-import {
-  IconGripVertical,
-  IconPlayerPauseFilled,
-  IconPlayerPlayFilled,
-  IconPlayerSkipBackFilled,
-  IconPlayerSkipForwardFilled,
-  IconPlaylist,
-  IconX,
-} from '@tabler/icons-react'
+import { IconGripVertical, IconX } from '@tabler/icons-react'
 import type { PlaybackStatus } from '@player/types'
 import type { KeyboardEventHandler, Ref } from 'react'
+import { MINI_BUTTON, MiniTransport } from './MiniTransport'
 
 /** Props of {@link MiniPlayerView}. */
 export interface MiniPlayerViewProps {
@@ -42,13 +35,9 @@ export interface MiniPlayerViewProps {
   onQueue?: () => void
 }
 
-const BUTTON =
-  'focus-visible:outline-focus grid size-9 shrink-0 cursor-pointer place-items-center rounded-editorial text-neutral-200 transition-colors hover:bg-white/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2'
-
 /** Floating mini-player card. */
 export function MiniPlayerView(props: MiniPlayerViewProps) {
   const { status, progress } = props
-  const isPlaying = status === 'playing'
   return (
     // biome-ignore lint/a11y/useSemanticElements: a landmark region with keyboard move support
     <div
@@ -99,61 +88,21 @@ export function MiniPlayerView(props: MiniPlayerViewProps) {
         <button
           type="button"
           aria-label="Cerrar reproductor"
-          className={BUTTON}
+          className={MINI_BUTTON}
           onClick={props.onClose}
         >
           <IconX aria-hidden="true" className="size-5" strokeWidth={2} />
         </button>
       </div>
-      <div className="flex items-center gap-0.5 px-1 pb-1">
-        <button
-          type="button"
-          aria-label="Anterior"
-          className={BUTTON}
-          onClick={props.onPrevious}
-        >
-          <IconPlayerSkipBackFilled aria-hidden="true" className="size-5" />
-        </button>
-        <button
-          type="button"
-          aria-label={isPlaying ? 'Pausar' : 'Reproducir'}
-          className={BUTTON}
-          onClick={props.onToggle}
-        >
-          {isPlaying ? (
-            <IconPlayerPauseFilled aria-hidden="true" className="size-5" />
-          ) : (
-            <IconPlayerPlayFilled aria-hidden="true" className="size-5" />
-          )}
-        </button>
-        <button
-          type="button"
-          aria-label="Siguiente"
-          className={BUTTON}
-          onClick={props.onNext}
-        >
-          <IconPlayerSkipForwardFilled aria-hidden="true" className="size-5" />
-        </button>
-        <span className="font-label ml-2 text-xs text-neutral-200 tabular-nums">
-          {props.positionLabel}
-          <span className="text-neutral-400"> / {props.durationLabel}</span>
-        </span>
-        <span className="flex-1" />
-        {props.onQueue ? (
-          <button
-            type="button"
-            aria-label="Ver la cola"
-            className={BUTTON}
-            onClick={props.onQueue}
-          >
-            <IconPlaylist
-              aria-hidden="true"
-              className="size-5"
-              strokeWidth={2}
-            />
-          </button>
-        ) : null}
-      </div>
+      <MiniTransport
+        status={status}
+        positionLabel={props.positionLabel}
+        durationLabel={props.durationLabel}
+        onToggle={props.onToggle}
+        onPrevious={props.onPrevious}
+        onNext={props.onNext}
+        onQueue={props.onQueue}
+      />
       <p aria-live="polite" className="sr-only">
         {props.announcement}
       </p>

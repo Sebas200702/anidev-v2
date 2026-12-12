@@ -8,14 +8,12 @@
  * the position is clamped, snapped per `prefs.mini.snap` and stored as
  * viewport percentages. The media layer follows through `requestLayerSync`.
  */
-import { MINI_DRAG_THRESHOLD_PX, MINI_MARGIN_PX } from '@player/constants'
+import { MINI_DRAG_THRESHOLD_PX } from '@player/constants'
 import { playerStore } from '@player/stores/use-player-store/store'
 import {
   describePosition,
-  type MiniFrame,
   type MoveKey,
   moveByKey,
-  type PercentPosition,
   snapPosition,
   toPercent,
   toPixels,
@@ -28,38 +26,14 @@ import {
   useState,
 } from 'react'
 import { requestLayerSync } from '../MediaShell/layer-sync'
+import {
+  readFrame,
+  savedPosition,
+  savePosition,
+  settleCard,
+} from './mini-frame'
 
-const SETTLE_MS = 240
 const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
-
-const getTopInset = () =>
-  (document.querySelector('header')?.getBoundingClientRect().height ?? 0) +
-  MINI_MARGIN_PX / 2
-
-const readFrame = (card: HTMLElement): MiniFrame => ({
-  viewport: { width: window.innerWidth, height: window.innerHeight },
-  size: { width: card.offsetWidth, height: card.offsetHeight },
-  topInset: getTopInset(),
-})
-
-/** Moves the card to `position` with the settle animation. */
-const settleCard = (card: HTMLElement, position: PercentPosition) => {
-  const { left, top } = toPixels(position, readFrame(card))
-  card.dataset.settling = ''
-  card.style.transform = `translate3d(${left}px, ${top}px, 0)`
-  requestLayerSync(SETTLE_MS)
-  setTimeout(() => delete card.dataset.settling, SETTLE_MS)
-}
-
-const savePosition = ({ x, y }: PercentPosition) =>
-  playerStore.setState((state) => ({
-    prefs: { ...state.prefs, mini: { ...state.prefs.mini, x, y } },
-  }))
-
-const savedPosition = (): PercentPosition => {
-  const { x, y } = playerStore.getState().prefs.mini
-  return { x, y }
-}
 
 /**
  * Wires dragging to `cardRef` while `isActive`.
