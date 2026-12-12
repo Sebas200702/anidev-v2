@@ -23,6 +23,7 @@ export { animeExternalLink, mangaExternalLink } from './external-link'
 export { manga, mangaTitleSynonym } from './manga'
 export { mangaExternalIds } from './manga-external'
 export { mangaMedia } from './manga-media'
+export { mangaChapter, mangaChapterSource } from './manga-chapter'
 export {
   mangaGenre,
   mangaTheme,

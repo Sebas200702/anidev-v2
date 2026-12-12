@@ -31,3 +31,10 @@ export const IMPORT_PATH = /^\/api\/user\/lists\/import\/?$/
 export const STREAM_FAILURE_RATE_LIMIT = 20
 /** Failure report: `POST /api/stream/failures` (with or without trailing slash). */
 export const STREAM_FAILURE_PATH = /^\/api\/stream\/failures\/?$/
+/**
+ * Manga page images (`rl:manga-img:<ip>`): a chapter is dozens of image
+ * requests, so they get a high bucket apart from the general API budget.
+ */
+export const MANGA_IMAGE_RATE_LIMIT = 600
+/** Manga page image: `GET /api/manga/image/:token`. */
+export const MANGA_IMAGE_PATH = '/api/manga/image/'

@@ -1,0 +1,26 @@
+/**
+ * Types of the manga chapter list.
+ *
+ * @module domains/manga/services/manga-chapters/types
+ */
+import type { MangaLanguageCount } from '../../repositories/manga-chapter'
+
+/** One readable chapter; provider refs and ids stay server-side. */
+export interface MangaChapterItem {
+  id: number
+  number: number
+  language: string
+  title: string | null
+  /** Page count of the preferred provider, when known. */
+  pageCount: number | null
+  /** Provider ids in preference order. */
+  providers: string[]
+}
+
+/** Chapter list of one language plus the hydration flag. */
+export interface MangaChaptersState {
+  chapters: MangaChapterItem[]
+  languages: MangaLanguageCount[]
+  /** `true` while slower providers still hydrate chapters. */
+  pending: boolean
+}

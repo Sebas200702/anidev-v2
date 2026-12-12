@@ -18,6 +18,7 @@
  * @see {@link resolveShowcaseProps}
  */
 import { animeShowcaseEntries } from '@anime/showcase'
+import { mangaShowcaseEntries } from '@manga/showcase'
 import {
   parseControlValues,
   resolveShowcaseProps,
@@ -37,6 +38,7 @@ import { userShowcaseEntries } from '@user/showcase'
 const entries = [
   ...sharedShowcaseEntries,
   ...animeShowcaseEntries,
+  ...mangaShowcaseEntries,
   ...searchShowcaseEntries,
   ...userShowcaseEntries,
 ]
