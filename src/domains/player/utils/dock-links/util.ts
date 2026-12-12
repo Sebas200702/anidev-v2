@@ -19,7 +19,7 @@ export interface DockLinks {
 
 /** Only same-site paths are followed. */
 const isLocalHref = (value: string | undefined): value is string =>
-  value !== undefined && value.startsWith('/') && !value.startsWith('//')
+  value?.startsWith('/') === true && !value.startsWith('//')
 
 /** Reads the dock's `dataset`; unknown or unsafe values are dropped. */
 export const readDockLinks = (dataset: DOMStringMap | undefined): DockLinks => {

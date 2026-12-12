@@ -83,6 +83,21 @@ describe('source driver', () => {
     expect(video.currentTime).toBe(30)
   })
 
+  it('seeks again once playable when the early seek was ignored', async () => {
+    const { video, driver, options } = setup()
+    const pending = driver.attach(
+      { url: '/video.mp4', format: 'mp4' },
+      { ...options(), startAt: 30 }
+    )
+    // Servers without ranges can clamp the seek made on loadedmetadata.
+    video.addEventListener('loadedmetadata', () => {
+      video.currentTime = 0
+    })
+    video.ready()
+    await pending
+    expect(video.currentTime).toBe(30)
+  })
+
   it('treats a startup stall as a failure', async () => {
     vi.useFakeTimers()
     const { driver, options } = setup()

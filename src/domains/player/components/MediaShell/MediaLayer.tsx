@@ -87,9 +87,20 @@ export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
       )}
       {isBlocked ? (
         <div className="bg-surface/70 absolute inset-0 grid place-items-center backdrop-blur-sm">
-          <span className="font-label text-xs tracking-[0.16em] text-neutral-50 uppercase">
-            {status === 'loading' ? 'Cargando…' : 'No se pudo reproducir'}
-          </span>
+          <div className="flex flex-col items-center gap-3">
+            <span className="font-label text-xs tracking-[0.16em] text-neutral-50 uppercase">
+              {status === 'loading' ? 'Cargando…' : 'No se pudo reproducir'}
+            </span>
+            {status === 'error' ? (
+              <button
+                type="button"
+                onClick={playbackControls.retry}
+                className="font-label focus-visible:outline-focus rounded-editorial shadow-hard-sm text-surface pointer-events-auto h-9 cursor-pointer border-2 border-neutral-50 bg-neutral-50 px-4 text-xs tracking-[0.16em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                Reintentar
+              </button>
+            ) : null}
+          </div>
         </div>
       ) : null}
       <div ref={surfaceRef} data-engine-surface className="absolute inset-0" />

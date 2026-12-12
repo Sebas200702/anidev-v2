@@ -124,6 +124,10 @@ export const createSourceDriver = (
         video.load()
       }
       await ready
+      // A server without range support may ignore the early seek: retry it now
+      // that the element can play.
+      if (startAt > 0 && Math.abs(video.currentTime - startAt) > 1)
+        video.currentTime = startAt
       isReady = true
       fatalHandler = onFatal
       video.addEventListener('error', onFatal)

@@ -52,29 +52,40 @@ export const runShortcut = (
   const end = ctx.duration > 0 ? ctx.duration : Number.POSITIVE_INFINITY
   switch (action.type) {
     case 'toggle':
-      return ctx.toggle()
+      ctx.toggle()
+      break
     case 'seek-by':
-      return ctx.seek(clamp(ctx.position + action.seconds, 0, end))
+      ctx.seek(clamp(ctx.position + action.seconds, 0, end))
+      break
     case 'seek-percent':
-      return ctx.seek((ctx.duration * action.percent) / 100)
+      ctx.seek((ctx.duration * action.percent) / 100)
+      break
     case 'volume-by':
-      return ctx.setVolume(clamp(ctx.volume + action.delta, 0, 1))
+      ctx.setVolume(clamp(ctx.volume + action.delta, 0, 1))
+      break
     case 'rate-by':
-      return ctx.setRate(stepRate(ctx.rate, action.direction))
+      ctx.setRate(stepRate(ctx.rate, action.direction))
+      break
     case 'mute':
-      return ctx.toggleMute()
+      ctx.toggleMute()
+      break
     case 'fullscreen':
-      return ctx.toggleFullscreen()
+      ctx.toggleFullscreen()
+      break
     case 'pip':
-      return ctx.togglePip()
+      ctx.togglePip()
+      break
     case 'subtitles':
-      return ctx.selectSubtitle(
+      ctx.selectSubtitle(
         ctx.subtitleLanguage === null ? (ctx.defaultSubtitle ?? null) : null
       )
+      break
     case 'next':
-      return ctx.goNext()
+      ctx.goNext()
+      break
     case 'previous':
-      return ctx.goPrevious()
+      ctx.goPrevious()
+      break
     case 'skip':
       if (ctx.segmentEnd !== undefined) ctx.seek(ctx.segmentEnd)
   }

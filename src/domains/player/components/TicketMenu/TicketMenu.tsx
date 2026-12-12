@@ -72,7 +72,7 @@ export function TicketMenu({
   }
 
   return (
-    <div ref={rootRef} className="relative" onKeyDown={onKeyDown}>
+    <div ref={rootRef} className="relative">
       <button
         type="button"
         aria-haspopup="menu"
@@ -98,6 +98,8 @@ export function TicketMenu({
       {isOpen ? (
         <div
           role="menu"
+          tabIndex={-1}
+          onKeyDown={onKeyDown}
           aria-label={menuLabel}
           className={`${MENU_CLASS} ${placement === 'top' ? 'top-auto bottom-full mt-0 mb-2' : ''}`}
         >
