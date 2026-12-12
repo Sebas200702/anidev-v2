@@ -3,6 +3,13 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.40.1](https://github.com/Sebas200702/anidev-v2/compare/v0.40.0...v0.40.1) (2026-12-12)
+
+### Bug Fixes
+
+- **e2e:** destructure fixtures in the live manga skip hook ([4df64b6](https://github.com/Sebas200702/anidev-v2/commit/4df64b64783bf3f94b4d33ca85d6a66aff09bd04))
+- **quality:** resolve open SonarQube code smells ([9992263](https://github.com/Sebas200702/anidev-v2/commit/999226398e843e6cd3e1b2f840e641325d33d802))
+
 ## [0.40.0](https://github.com/Sebas200702/anidev-v2/compare/v0.39.0...v0.40.0) (2026-12-12)
 
 ### Features
