@@ -24,6 +24,12 @@ export const HEARTBEAT_INTERVAL_SECONDS = 25
 /** Seconds without activity after which a room is closed. */
 export const ROOM_IDLE_CLOSE_SECONDS = 300
 
+/** Milliseconds between SSE keep-alive comments on a quiet connection. */
+export const SSE_HEARTBEAT_MS = 15_000
+
+/** Reconnect delay, in milliseconds, suggested to the browser's EventSource. */
+export const SSE_RETRY_MS = 3_000
+
 /**
  * Actions each role may perform.
  *
