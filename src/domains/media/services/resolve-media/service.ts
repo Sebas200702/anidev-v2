@@ -45,8 +45,9 @@ const toPlaceholderAsset = (
  * Lists every usable asset for a semantic path, best first.
  *
  * @remarks The indexed asset leads; the remaining filtered assets follow in
- * priority order, one per `src`, so a caller can fall back when an upstream URL
- * is gone. Holds only the placeholder when nothing matches.
+ * priority order, then every other asset of the type (any source or size),
+ * one per `src`, so a caller can move on to the next image when an upstream
+ * URL fails. Holds only the placeholder when nothing matches.
  * @param params - Parsed media path segments
  * @param source - Optional upstream source filter
  * @param width - Requested width; picks the placeholder tier
@@ -61,9 +62,11 @@ export const resolveMediaCandidates = async (
   source?: OptimizeOptions['source'],
   width?: number
 ): Promise<MediaAsset[]> => {
-  const assets = await resolveMediaAssets(params)
+  const assets = (await resolveMediaAssets(params)).filter(
+    ({ src }) => !isProviderPlaceholderUrl(src)
+  )
   const filtered = mapFilteredMediaAssets({
-    assets: assets.filter(({ src }) => !isProviderPlaceholderUrl(src)),
+    assets,
     mediaSize: params.mediaSize,
     source,
   })
@@ -71,7 +74,7 @@ export const resolveMediaCandidates = async (
   if (!picked) return [toPlaceholderAsset(params, width)]
 
   const seen = new Set<string>()
-  return [picked, ...filtered].filter(({ src }) => {
+  return [picked, ...filtered, ...assets].filter(({ src }) => {
     if (seen.has(src)) return false
     seen.add(src)
     return true
