@@ -45,6 +45,18 @@ describe('vendored Anime4K shaders', () => {
   })
 })
 
+describe('default shader loader', () => {
+  it.each([
+    ['anime4k-restore-s', 4],
+    ['anime4k-upscale-m', 9],
+  ] as const)(
+    'imports the vendored text of %s as a chunk',
+    async (id, count) => {
+      expect(await loadHooks(id)).toHaveLength(count)
+    }
+  )
+})
+
 describe('buildGraph', () => {
   it.each([
     ['anime4k-restore-s', 4],

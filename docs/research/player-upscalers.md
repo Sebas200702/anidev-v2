@@ -12,12 +12,12 @@ folder holds mpv user shaders; the trained CNN weights are inlined as `mat4` con
 
 Relevant files (verified by download):
 
-| File | Net | Size (bytes) |
-| --- | --- | --- |
-| `glsl/Restore/Anime4K_Restore_CNN_S.glsl` | v4.0, 3 conv + residual | 17 136 |
-| `glsl/Restore/Anime4K_Restore_CNN_M.glsl` | v4.0, 7 conv + 1x1 + residual | 35 916 |
-| `glsl/Upscale/Anime4K_Upscale_CNN_x2_S.glsl` | v3.2, 4 conv + depth-to-space | 18 638 |
-| `glsl/Upscale/Anime4K_Upscale_CNN_x2_M.glsl` | v3.2, 7 conv + 1x1 + depth-to-space | 37 685 |
+| File                                         | Net                                 | Size (bytes) |
+| -------------------------------------------- | ----------------------------------- | ------------ |
+| `glsl/Restore/Anime4K_Restore_CNN_S.glsl`    | v4.0, 3 conv + residual             | 17 136       |
+| `glsl/Restore/Anime4K_Restore_CNN_M.glsl`    | v4.0, 7 conv + 1x1 + residual       | 35 916       |
+| `glsl/Upscale/Anime4K_Upscale_CNN_x2_S.glsl` | v3.2, 4 conv + depth-to-space       | 18 638       |
+| `glsl/Upscale/Anime4K_Upscale_CNN_x2_M.glsl` | v3.2, 7 conv + 1x1 + depth-to-space | 37 685       |
 
 Also in the repo: sizes L, VL, UL (Restore and Upscale), `Restore_CNN_Soft_*`, GAN variants,
 `Clamp_Highlights`, `AutoDownscalePre`, `Denoise_Bilateral_*`, `Upscale_Denoise_CNN_*`.
@@ -34,15 +34,15 @@ ringing (small cost). The target for 24 fps video is about 41 ms per frame.
 
 Each `//!DESC ... //!HOOK MAIN` block is one pass.
 
-| Directive | Meaning | WebGL2 | WebGPU |
-| --- | --- | --- | --- |
-| `//!HOOK MAIN` | position in the chain | order of the passes | same |
-| `//!BIND name` | sample texture `name`; exposes `name_pos`, `name_size`, `name_pt`, `name_tex(p)`, `name_texOff(o)` | `uniform sampler2D` plus `#define`s in a generated prelude | `texture_2d` binding plus generated helper functions |
-| `//!SAVE name` | write to texture `name` (`MAIN` replaces the image) | framebuffer on an RGBA16F texture, or the plan target for the last pass | `rgba16float` attachment |
-| `//!WIDTH` / `//!HEIGHT` expr | output size, RPN (`conv2d_tf.w 2 *`) | `gl.viewport` and texture size | texture size |
-| `//!COMPONENTS n` | channels | always RGBA | always RGBA |
-| `//!WHEN` expr | run only if true (`OUTPUT.w MAIN.w / 1.200 > ...`: output more than 1.2x the source) | pass dropped in the plan | same |
-| `vec4 hook()` | body, returns the pixel | wrapped by `void main() { o_color = hook(); }` | wrapped by a `@fragment` function |
+| Directive                     | Meaning                                                                                            | WebGL2                                                                  | WebGPU                                               |
+| ----------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------- |
+| `//!HOOK MAIN`                | position in the chain                                                                              | order of the passes                                                     | same                                                 |
+| `//!BIND name`                | sample texture `name`; exposes `name_pos`, `name_size`, `name_pt`, `name_tex(p)`, `name_texOff(o)` | `uniform sampler2D` plus `#define`s in a generated prelude              | `texture_2d` binding plus generated helper functions |
+| `//!SAVE name`                | write to texture `name` (`MAIN` replaces the image)                                                | framebuffer on an RGBA16F texture, or the plan target for the last pass | `rgba16float` attachment                             |
+| `//!WIDTH` / `//!HEIGHT` expr | output size, RPN (`conv2d_tf.w 2 *`)                                                               | `gl.viewport` and texture size                                          | texture size                                         |
+| `//!COMPONENTS n`             | channels                                                                                           | always RGBA                                                             | always RGBA                                          |
+| `//!WHEN` expr                | run only if true (`OUTPUT.w MAIN.w / 1.200 > ...`: output more than 1.2x the source)               | pass dropped in the plan                                                | same                                                 |
+| `vec4 hook()`                 | body, returns the pixel                                                                            | wrapped by `void main() { o_color = hook(); }`                          | wrapped by a `@fragment` function                    |
 
 Everything is a full-screen fragment pass, so no compute shader is needed: a conv layer (4 output
 channels, 3x3 taps over 4 or 8 input channels; ReLU is applied by the next layer as `max(x,0)` and
@@ -56,13 +56,13 @@ sampled with linear filtering; intermediate textures are only read at texel cent
 
 ## 2. Existing web ports
 
-| Project | API / target | Licence | Maintenance | Fit |
-| --- | --- | --- | --- | --- |
+| Project                                                                                           | API / target                                                                                                                                           | Licence            | Maintenance                                                                    | Fit                                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`anime4k-webgpu`](https://www.npmjs.com/package/anime4k-webgpu) (Anime4KWebBoost/Anime4K-WebGPU) | WebGPU compute shaders; `render({video, canvas, pipelineBuilder})` or pass classes (`CNNx2UL`, `ModeA`...) taking a `GPUDevice` and input `GPUTexture` | MIT (npm metadata) | last release 1.0.0 on 2024-06-07 (a university final project); 3.5 MB unpacked | WebGPU only: no WebGL2 path, no still-image flow, owns the render loop. Using its pass classes would force our passes onto its device and texture formats, and WebGL2 would still need a second implementation. Rejected. |
-| [`anime4k`](https://www.npmjs.com/package/anime4k) (hex2f) | WebGL `Anime4K.Scaler(gl)` | MIT | small, about 16 stars | Port of the original non-CNN algorithm, not the CNN. Not useful. |
-| [`anime4k.js`](https://www.npmjs.com/package/anime4k.js) | WebGL port of the GLSL filter | MIT | v1.1.9 (2026-11) | Could not confirm it carries the CNN weights; unverified, not used. |
-| [`websr`](https://github.com/sb2702/websr) | WebGPU, hand-written WGSL CNN (`cnn-2x-s/m/l`) | MIT | active | WebGPU only, own network format. Not used. |
-| [Anime4K-WebExtension](https://github.com/chenmozhijin/Anime4K-WebExtension) | extension on top of `anime4k-webgpu` | see repo | active | Not a library. |
+| [`anime4k`](https://www.npmjs.com/package/anime4k) (hex2f)                                        | WebGL `Anime4K.Scaler(gl)`                                                                                                                             | MIT                | small, about 16 stars                                                          | Port of the original non-CNN algorithm, not the CNN. Not useful.                                                                                                                                                          |
+| [`anime4k.js`](https://www.npmjs.com/package/anime4k.js)                                          | WebGL port of the GLSL filter                                                                                                                          | MIT                | v1.1.9 (2026-11)                                                               | Could not confirm it carries the CNN weights; unverified, not used.                                                                                                                                                       |
+| [`websr`](https://github.com/sb2702/websr)                                                        | WebGPU, hand-written WGSL CNN (`cnn-2x-s/m/l`)                                                                                                         | MIT                | active                                                                         | WebGPU only, own network format. Not used.                                                                                                                                                                                |
+| [Anime4K-WebExtension](https://github.com/chenmozhijin/Anime4K-WebExtension)                      | extension on top of `anime4k-webgpu`                                                                                                                   | see repo           | active                                                                         | Not a library.                                                                                                                                                                                                            |
 
 No maintained WebGL2 port of the real CNN shaders was found. No dependency fits without breaking
 the pipeline contract (same pass list on WebGL2 and WebGPU, our canvas, still images), so we port
@@ -96,11 +96,11 @@ resolution; only depth-to-space runs at 2x). So S is about 2 k MAC (4 kFLOP) and
 (8 kFLOP) per source pixel, independent of the output size. At 24 fps (arithmetic estimates, not
 measurements):
 
-| Source | S per frame / per second | M per frame / per second |
-| --- | --- | --- |
-| 480p (0.41 Mpx) | 1.7 GFLOP / 40 GFLOP/s | 3.4 GFLOP / 80 GFLOP/s |
-| 720p (0.92 Mpx) | 3.7 GFLOP / 90 GFLOP/s | 7.5 GFLOP / 180 GFLOP/s |
-| 1080p (2.07 Mpx) | 8.3 GFLOP / 200 GFLOP/s | 17 GFLOP / 400 GFLOP/s |
+| Source           | S per frame / per second | M per frame / per second |
+| ---------------- | ------------------------ | ------------------------ |
+| 480p (0.41 Mpx)  | 1.7 GFLOP / 40 GFLOP/s   | 3.4 GFLOP / 80 GFLOP/s   |
+| 720p (0.92 Mpx)  | 3.7 GFLOP / 90 GFLOP/s   | 7.5 GFLOP / 180 GFLOP/s  |
+| 1080p (2.07 Mpx) | 8.3 GFLOP / 200 GFLOP/s  | 17 GFLOP / 400 GFLOP/s   |
 
 A recent integrated GPU peaks at roughly 0.4-2 TFLOP/s and web shaders rarely reach 30-40 % of it.
 Expectation (unverified on hardware): S fits a 24 fps budget at a 720p source with 1080p or 4K
