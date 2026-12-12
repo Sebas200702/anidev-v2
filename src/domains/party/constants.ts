@@ -1,0 +1,46 @@
+/**
+ * Constants of the party-rooms domain.
+ *
+ * @module domains/party/constants
+ */
+import type { PartyMemberRole, PartyRoomAction } from '@party/types'
+
+/** Length of the shareable room code. */
+export const ROOM_CODE_LENGTH = 8
+
+/** Room code alphabet: no `0`, `1`, `O`, `I` or `L`, so codes survive being read aloud. */
+export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+
+/** Attempts to find a free room code before giving up. */
+export const MAX_ROOM_CODE_ATTEMPTS = 5
+
+/** Default and maximum page size of the public room listing. */
+export const DEFAULT_ROOM_LIST_LIMIT = 20
+export const MAX_ROOM_LIST_LIMIT = 50
+
+/** Seconds between member heartbeats. */
+export const HEARTBEAT_INTERVAL_SECONDS = 25
+
+/** Seconds without activity after which a room is closed. */
+export const ROOM_IDLE_CLOSE_SECONDS = 300
+
+/**
+ * Actions each role may perform.
+ *
+ * @remarks
+ * The host manages the room; a dj drives playback and the queue; a listener
+ * only watches. Chat and reactions are not part of this map yet.
+ */
+export const ROLE_PERMISSIONS: Record<
+  PartyMemberRole,
+  ReadonlySet<PartyRoomAction>
+> = {
+  host: new Set<PartyRoomAction>([
+    'controlPlayback',
+    'editQueue',
+    'changeRoles',
+    'closeRoom',
+  ]),
+  dj: new Set<PartyRoomAction>(['controlPlayback', 'editQueue']),
+  listener: new Set<PartyRoomAction>(),
+}

@@ -1,7 +1,7 @@
 # party-rooms-backend — synchronized party rooms for every media kind (backend only)
 
 Objective: ship the server side of party mode that `unified-media-player` (S9, §2.7, phase F11) expects, for ALL media kinds (episode, music, trailer, manga), without waiting for the player UI. Branch: `feat/party-rooms` (from `Sebas200702/feat-complete-backend-roadmap`). Strategy: `ask-on-risk`. Runner: `bun run test` (Vitest); gate `format → check → check:types → test → build`. Replaces the earlier `watch-rooms-backend` plan.
-Product name is still open (AniParty / AniNight / Watch Night); technical names use the player's own term `party` and are independent of it.
+Product name: **AniParty** (decided by the user, L8). Technical names use the player's own term `party`.
 
 ## Specs
 
@@ -16,7 +16,8 @@ Sources: `docs/research/unified-media-player.md` §2.1, §2.3, §2.7, §2.8-E, �
 - S7. Clock sync: the server exposes its wall clock so clients can compute offset and RTT (player §2.7 "NTP-style").
 - S8. Events go out on Dragonfly Pub/Sub `party:room:{id}:events` and reach clients over SSE `GET /api/party-rooms/:id/events`; writes are REST `POST`. This satisfies the player's `QueueTransport { send, onRemote }` and keeps ARCHITECTURE decision D9 (SSE, not WebSocket).
 - S9. Heartbeat every 25 s; rooms without activity for more than 5 min close (`is_active = false`).
-- S10. (Assumption) Routes live under `/api/party-rooms`, need a session to create/join/write, and follow the existing envelope, rate-limit buckets and error mapping.
+- S10. (Assumption) Routes live under `/api/party-rooms`, are addressed by the public room `code` (the serial id never leaves the server), need a session to create/join/write, and follow the existing envelope, rate-limit buckets and error mapping.
+- S4a. (Assumption) Default permissions: host = everything; dj = playback + queue; listener = read-only. Wrong password or missing role → 403 (`authForbidden`); unknown room → 404; closed room → 409.
 - S11. Drift correction is client-side and belongs to the player (F11). The backend only guarantees an authoritative playback state. Thresholds follow the player document (seek above 0.5 s, otherwise `playbackRate` ±3 %), not the older 2.5 s / ±0.08 in ARCHITECTURE.
 - S12. Out of this change: chat, reactions and polls (separate change); applying the shared queue reducer on the server, which needs the player's pure reducer from phase F0 (not started).
 - S13. Parallel work: another developer is building the unified player. This change owns only `src/domains/party/**`, the `party_*` tables and its routes; it never edits `src/domains/player/**`, `docs/research/unified-media-player.md` or `odd/tasks/unified-media-player.md`. Shared files (`src/lib/db/schemas/index.ts`, `src/config/public-routes.ts`, rate-limit config, `src/lib/cache/config.ts`) only get appended lines. The server defines its own Zod schemas for the command envelope and playback state; it does not import from `@player`.
@@ -24,7 +25,7 @@ Sources: `docs/research/unified-media-player.md` §2.1, §2.3, §2.7, §2.8-E, �
 ## Tasks
 
 - [x] T1 · S1 S2 S3 S4 · inline · tables `party_room`, `party_member` + relations + migration `0030` (generated, not applied to any shared DB). Evidence: applied on a throwaway DB in the local container; password/access, unique code, one-host, unique member, role and cascade constraints verified; `check:types` and Biome pass. Commit: see `git log` (feat(db) party tables).
-- [ ] T2 · S3 S4 S10 · inline · repositories, public column projection, access policy (Risk: item 2, password/guards)
+- [x] T2 · S3 S4 S4a S10 · inline · room repository (create + host atomically, code-collision retry, public/secret lookups, listing), public column projection without `password_hash`/id, role policy, room code + scrypt password helpers, `PARTY_ROOM_*` error codes. Risk: item 2 (password/guards). Evidence: RED observed (4 files, missing modules) then GREEN; 8 integration tests on a throwaway Postgres with all 31 migrations; Biome + `check:types` pass; full unit suite shows 5 failures in `search/filter-collapse-script`, reproduced on base `21dc2d47` (pre-existing). Member repository moves to T5.
 - [ ] T3 · S6 S7 · inline · playback state store in Dragonfly + server-time endpoint
 - [ ] T4 · S8 · inline · Pub/Sub publisher + SSE route
 - [ ] T5 · S2 S4 S9 S10 · inline · room REST: create, list, get, join, leave, heartbeat, role change, close
@@ -41,4 +42,5 @@ Sources: `docs/research/unified-media-player.md` §2.1, §2.3, §2.7, §2.8-E, �
 - L4 (2026-12-12) evidence: `unified-media-player` F0 (queue reducer, commands, store) is `pending`; no `src/domains/player` exists on master. So T8 cannot start; T1–T7 and T9 do not depend on it.
 - L5 (2026-12-12) divergences found between the two sources: transport (player doc says WebSocket, ARCHITECTURE D9 says SSE + Dragonfly Pub/Sub), drift thresholds (0.5 s / ±3 % vs 2.5 s / ±0.08), roles (host/dj/listener vs `is_host`), kinds (4 kinds vs `anime|music`), queue storage (reducer state vs `watch_room_queue` rows). Decisions: S8, S11, S4, S1, S12.
 - L7 (2026-12-12) user: "Ten en cuenta que se esta trabajando en paralelo otro desarrollador esta construyendo el player unificado" → S13 added; T8 and T9 adjusted. Checked `origin/feat/player-spike` and `origin/docs/player-mockups`: no overlap with `party_*` tables or a `party` domain.
+- L8 (2026-12-12) user: "AniParty continua la implementacion" → product name fixed as AniParty.
 - L6 (2026-12-12) assumption: "esa" in L3 left the product name ambiguous; chat/reactions/polls deferred as recommended earlier. Both are cheap to revisit.

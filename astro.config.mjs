@@ -94,6 +94,7 @@ export default defineConfig({
         '@media': srcPath('domains/media'),
         '@music': srcPath('domains/music'),
         '@user': srcPath('domains/user'),
+        '@party': srcPath('domains/party'),
         '@search': srcPath('domains/search'),
         '@producer': srcPath('domains/producer'),
         '@seo': srcPath('domains/seo'),

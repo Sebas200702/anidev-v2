@@ -43,6 +43,7 @@ const NOT_FOUND_DOMAIN_CODES = new Set<ErrorCode>([
   ErrorCodes.STREAM_SUBTITLE_UNAVAILABLE,
   ErrorCodes.PLAYLIST_NOT_FOUND,
   ErrorCodes.PLAYLIST_TRACK_NOT_FOUND,
+  ErrorCodes.PARTY_ROOM_NOT_FOUND,
 ])
 
 /**
@@ -73,6 +74,7 @@ const CONFLICT_DOMAIN_CODES = new Set<ErrorCode>([
   ErrorCodes.ACCOUNT_EXISTS_USE_PASSWORD,
   ErrorCodes.PLAYLIST_LIMIT_EXCEEDED,
   ErrorCodes.PLAYLIST_TRACK_DUPLICATE,
+  ErrorCodes.PARTY_ROOM_CLOSED,
 ])
 
 /**
