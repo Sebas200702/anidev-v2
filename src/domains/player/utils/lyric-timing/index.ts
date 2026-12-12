@@ -3,5 +3,6 @@
  *
  * @module domains/player/utils/lyric-timing
  */
+export * from './layers'
 export * from './types'
 export * from './util'
