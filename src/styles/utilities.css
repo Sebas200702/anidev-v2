@@ -79,3 +79,10 @@
 .text-sxx {
   @apply text-[10px] font-light;
 }
+
+/* Keeps page content clear of the player's mobile bottom bar (below `md`). */
+@media (max-width: 767px) {
+  body:has([data-mobile-bar]) {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
