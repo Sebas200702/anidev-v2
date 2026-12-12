@@ -94,6 +94,32 @@ const measure = async (src: string) => {
   return undefined
 }
 
+/** Rows written by one UPDATE. */
+const UPDATE_CHUNK = 250
+
+/** Writes measured sizes in one UPDATE, retrying once on a transient error. */
+const writeSizes = async (
+  sizes: { id: number; width: number; height: number }[]
+) => {
+  const values = sql.join(
+    sizes.map(
+      ({ id, width, height }) =>
+        sql`(${id}::int, ${width}::int, ${height}::int)`
+    ),
+    sql`, `
+  )
+  const update = () =>
+    db.execute(
+      sql`UPDATE anime_media AS m SET width = v.width, height = v.height
+          FROM (VALUES ${values}) AS v(id, width, height) WHERE m.id = v.id`
+    )
+  try {
+    await update()
+  } catch {
+    await update()
+  }
+}
+
 let cursor = 0
 let measured = 0
 let failed = 0
@@ -133,21 +159,12 @@ for (;;) {
     if (size) sizes.push({ id, ...size })
     else failed++
   })
-  // One UPDATE per batch: per-row updates from every worker exhaust the DB pool.
-  if (sizes.length > 0) {
-    const values = sql.join(
-      sizes.map(
-        ({ id, width, height }) =>
-          sql`(${id}::int, ${width}::int, ${height}::int)`
-      ),
-      sql`, `
-    )
-    await db.execute(
-      sql`UPDATE anime_media AS m SET width = v.width, height = v.height
-          FROM (VALUES ${values}) AS v(id, width, height) WHERE m.id = v.id`
-    )
-    measured += sizes.length
+  // One UPDATE per chunk: per-row updates from every worker exhaust the DB
+  // pool, while one huge UPDATE trips the 10 s statement timeout.
+  for (let i = 0; i < sizes.length; i += UPDATE_CHUNK) {
+    await writeSizes(sizes.slice(i, i + UPDATE_CHUNK))
   }
+  measured += sizes.length
   console.log(`media dimensions: ${measured} measured, ${failed} failed`)
 }
 
