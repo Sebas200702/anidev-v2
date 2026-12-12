@@ -16,6 +16,11 @@ import {
 import { streamUpstreamError } from '../../../streaming/errors'
 import { fetchUpstreamStream } from '../../../streaming/services/upstream-fetch'
 import { BaseError } from '@shared/errors/base-error'
+import {
+  cacheMangaImage,
+  getCachedMangaImage,
+} from '../../cache/manga-image-cache'
+import type { CachedMangaImage } from '../../cache/manga-image-cache'
 import { verifyMangaImageToken } from '../manga-image-token'
 import { MANGA_IMAGE_FETCH_ATTEMPTS } from './constants'
 
@@ -59,9 +64,50 @@ const fetchWithRetry = async (
   throw streamUpstreamError({ url: target.url }, lastError)
 }
 
+/** Concurrent requests for one image share a single upstream fetch. */
+const inFlight = new Map<string, Promise<CachedMangaImage>>()
+
+const loadFromUpstream = async (
+  url: string,
+  headers: Record<string, string> | undefined
+): Promise<CachedMangaImage> => {
+  const base = assertUpstreamHostAllowed(new URL(url).hostname)
+  const upstream = await fetchWithRetry({
+    url,
+    kind: 'seg',
+    direct: true,
+    headers: mergeRowHeaders(base, headers),
+  })
+  const upstreamType = upstream.headers.get('content-type')?.split(';')[0]
+  const isImage = upstreamType?.startsWith('image/') === true
+  const isUntyped = !upstreamType || upstreamType === 'application/octet-stream'
+  if (!isImage && !isUntyped) {
+    await upstream.body?.cancel().catch(() => {})
+    throw streamUpstreamError({ url, contentType: upstreamType })
+  }
+  const contentType = isImage ? (upstreamType as string) : guessImageType(url)
+  const body = Buffer.from(await upstream.arrayBuffer())
+  await cacheMangaImage(url, contentType, body)
+  return { contentType, body }
+}
+
+const toResponse = (
+  { contentType, body }: CachedMangaImage,
+  cacheState: 'hit' | 'miss'
+): Response =>
+  new Response(new Uint8Array(body), {
+    status: 200,
+    headers: {
+      'Content-Type': contentType,
+      'Content-Length': String(body.length),
+      'Cache-Control': 'private, max-age=3600',
+      'X-Manga-Cache': cacheState,
+    },
+  })
+
 export const mangaImageService = {
   /**
-   * Fetches one page image behind a signed token.
+   * Fetches one page image behind a signed token, through the Dragonfly cache.
    *
    * @param token - Token minted by `mintMangaImageToken`
    * @returns A `200` image response, cacheable by the browser only
@@ -71,30 +117,18 @@ export const mangaImageService = {
    */
   async fetchImage(token: string): Promise<Response> {
     const { url, headers } = verifyMangaImageToken(token)
-    const base = assertUpstreamHostAllowed(new URL(url).hostname)
-    const upstream = await fetchWithRetry({
-      url,
-      kind: 'seg',
-      direct: true,
-      headers: mergeRowHeaders(base, headers),
-    })
+    // The host guard runs before the cache so a poisoned token never reads it.
+    assertUpstreamHostAllowed(new URL(url).hostname)
+    const cached = await getCachedMangaImage(url)
+    if (cached) return toResponse(cached, 'hit')
 
-    const upstreamType = upstream.headers.get('content-type')?.split(';')[0]
-    const isImage = upstreamType?.startsWith('image/') === true
-    const isUntyped =
-      !upstreamType || upstreamType === 'application/octet-stream'
-    if (!isImage && !isUntyped) {
-      await upstream.body?.cancel().catch(() => {})
-      throw streamUpstreamError({ url, contentType: upstreamType })
+    let pending = inFlight.get(url)
+    if (!pending) {
+      pending = loadFromUpstream(url, headers).finally(() =>
+        inFlight.delete(url)
+      )
+      inFlight.set(url, pending)
     }
-    return new Response(upstream.body, {
-      status: 200,
-      headers: {
-        'Content-Type': isImage
-          ? (upstreamType as string)
-          : guessImageType(url),
-        'Cache-Control': 'private, max-age=3600',
-      },
-    })
+    return toResponse(await pending, 'miss')
   },
 }
