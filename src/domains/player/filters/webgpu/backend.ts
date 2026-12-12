@@ -1,0 +1,93 @@
+/**
+ * WebGPU backend: the same pass chain as the WebGL2 one, behind the same
+ * `FilterBackend` interface.
+ *
+ * @module domains/player/filters/webgpu/backend
+ */
+import { planRender } from '../pipeline'
+import { sourceSize } from '../source'
+import type { FilterBackend, FilterSource, OutputSize, Pass } from '../types'
+import { createResources } from './resources'
+import { buildScene, type Scene } from './scene'
+import type { GpuCanvasContext, GpuDevice, GpuEntry } from './types'
+
+/** Creates the backend, or `null` when WebGPU is not available. */
+export async function createWebGpuBackend(
+  canvas: HTMLCanvasElement = document.createElement('canvas')
+): Promise<FilterBackend | null> {
+  const gpu = (navigator as unknown as { gpu?: GpuEntry }).gpu
+  if (!gpu) return null
+  const adapter = await gpu.requestAdapter()
+  if (!adapter) return null
+  const device: GpuDevice = await adapter.requestDevice()
+  const context = canvas.getContext('webgpu') as GpuCanvasContext | null
+  if (!context) return null
+  const canvasFormat = gpu.getPreferredCanvasFormat()
+  context.configure({ device, format: canvasFormat, alphaMode: 'opaque' })
+  const resources = createResources(device, canvasFormat)
+
+  let passes: readonly Pass[] = []
+  let output: OutputSize = { width: 2, height: 2 }
+  let scene: Scene | null = null
+  let sceneSource: OutputSize = { width: 0, height: 0 }
+
+  const build = (size: OutputSize) => {
+    scene?.release()
+    scene = buildScene(resources, planRender(passes, size, output), size)
+    sceneSource = size
+  }
+
+  return {
+    kind: 'webgpu',
+    canvas,
+    configure(next, size) {
+      passes = next
+      output = size
+      canvas.width = size.width
+      canvas.height = size.height
+      scene?.release()
+      scene = null
+    },
+    render(source: FilterSource) {
+      const size = sourceSize(source)
+      if (size.width === 0 || size.height === 0) return
+      if (
+        !scene ||
+        size.width !== sceneSource.width ||
+        size.height !== sceneSource.height
+      ) {
+        build(size)
+      }
+      const current = scene as Scene
+      device.queue.copyExternalImageToTexture(
+        { source },
+        { texture: current.input },
+        [size.width, size.height]
+      )
+      const encoder = device.createCommandEncoder()
+      for (const draw of current.draws) {
+        const view = (draw.target ?? context.getCurrentTexture()).createView()
+        const pass = encoder.beginRenderPass({
+          colorAttachments: [
+            {
+              view,
+              loadOp: 'clear',
+              storeOp: 'store',
+              clearValue: [0, 0, 0, 1],
+            },
+          ],
+        })
+        pass.setPipeline(draw.pipeline)
+        pass.setBindGroup(0, draw.group)
+        pass.draw(3)
+        pass.end()
+      }
+      device.queue.submit([encoder.finish()])
+    },
+    dispose() {
+      scene?.release()
+      scene = null
+      device.destroy()
+    },
+  }
+}
