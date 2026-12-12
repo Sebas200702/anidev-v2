@@ -23,6 +23,12 @@ const cache = vi.hoisted(() => ({
 }))
 vi.mock('../../cache/manga-image-cache', () => cache)
 
+const pool = vi.hoisted(() => ({
+  pickProxy: vi.fn(async (): Promise<string | undefined> => undefined),
+  penalizeProxy: vi.fn(),
+}))
+vi.mock('../../services/manga-image/proxy-pool', () => pool)
+
 const upstream = vi.hoisted(() => ({ fetchUpstreamStream: vi.fn() }))
 vi.mock('../../../streaming/services/upstream-fetch', () => upstream)
 
@@ -150,7 +156,7 @@ describe('mangaImageService.fetchImage', () => {
     expect(upstream.fetchUpstreamStream).toHaveBeenCalledTimes(3)
   })
 
-  it('sends the last attempt through the egress proxy when configured', async () => {
+  it('rotates the later attempts through the proxy pool when configured', async () => {
     const { streamUpstreamError } = await import('../../../streaming/errors')
     upstream.fetchUpstreamStream.mockRejectedValue(
       streamUpstreamError({ status: 429 })
@@ -158,20 +164,20 @@ describe('mangaImageService.fetchImage', () => {
     const proxied = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(imageResponse())
-    envMock.env.MANGA_IMAGE_PROXY_URL = 'http://proxy.example.com:8080'
+    pool.pickProxy.mockResolvedValue('http://proxy.example.com:8080')
     try {
       const token = mintMangaImageToken({
         url: 'https://img.example.com/p/5.webp',
       })
       const response = await mangaImageService.fetchImage(token)
       expect(response.status).toBe(200)
-      expect(upstream.fetchUpstreamStream).toHaveBeenCalledTimes(3)
+      expect(upstream.fetchUpstreamStream).toHaveBeenCalledTimes(2)
       expect(proxied).toHaveBeenCalledWith(
         'https://img.example.com/p/5.webp',
         expect.objectContaining({ proxy: 'http://proxy.example.com:8080' })
       )
     } finally {
-      delete (envMock.env as Record<string, unknown>).MANGA_IMAGE_PROXY_URL
+      pool.pickProxy.mockResolvedValue(undefined)
       proxied.mockRestore()
     }
   })

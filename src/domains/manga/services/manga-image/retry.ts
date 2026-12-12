@@ -6,17 +6,18 @@
  * Image CDNs (MangaDex above all) throttle bursts from one IP with 429, and
  * sometimes 404 or a cold-host timeout; asking again a moment later works.
  * Raw network errors and a short list of transient statuses are retried with a
- * growing pause. When `MANGA_IMAGE_PROXY_URL` is set, the last attempt leaves
- * through that egress proxy, so a throttled server IP does not decide the
+ * growing pause. When a proxy pool is configured, the later attempts leave
+ * through a random proxy each, so a throttled server IP does not decide the
  * outcome. Verdicts that will not change (host refused, 401/403, validation)
  * bubble up untouched.
  */
-import { env } from '@config/env'
 import { BaseError } from '@shared/errors/base-error'
 import { streamUpstreamError } from '../../../streaming/errors'
 import { fetchUpstreamStream } from '../../../streaming/services/upstream-fetch'
+import { penalizeProxy, pickProxy } from './proxy-pool'
 import {
   MANGA_IMAGE_FETCH_ATTEMPTS,
+  MANGA_IMAGE_PROXY_FROM_ATTEMPT,
   MANGA_IMAGE_PROXY_TIMEOUT_MS,
   MANGA_IMAGE_RETRYABLE_STATUSES,
   MANGA_IMAGE_RETRY_DELAY_MS,
@@ -44,29 +45,36 @@ const fetchViaProxy = async (
   target: Target,
   proxy: string
 ): Promise<Response> => {
-  const response = await fetch(target.url, {
-    headers: target.headers,
-    signal: AbortSignal.timeout(MANGA_IMAGE_PROXY_TIMEOUT_MS),
-    proxy,
-  } as RequestInit)
-  if (!response.ok) {
-    await response.body?.cancel().catch(() => {})
-    throw streamUpstreamError({ url: target.url, status: response.status })
+  try {
+    const response = await fetch(target.url, {
+      headers: target.headers,
+      signal: AbortSignal.timeout(MANGA_IMAGE_PROXY_TIMEOUT_MS),
+      proxy,
+    } as RequestInit)
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => {})
+      throw streamUpstreamError({ url: target.url, status: response.status })
+    }
+    return response
+  } catch (error) {
+    penalizeProxy(proxy)
+    throw error
   }
-  return response
 }
 
 /** Fetches one image, retrying transient failures; see the module remarks. */
 export const fetchImageWithRetry = async (
   target: Target
 ): Promise<Response> => {
-  const proxy = env.MANGA_IMAGE_PROXY_URL
   let lastError: unknown
   for (let attempt = 1; attempt <= MANGA_IMAGE_FETCH_ATTEMPTS; attempt += 1) {
     if (attempt > 1) await pause(MANGA_IMAGE_RETRY_DELAY_MS * (attempt - 1))
     try {
-      const isLast = attempt === MANGA_IMAGE_FETCH_ATTEMPTS
-      return proxy && isLast
+      const proxy =
+        attempt >= MANGA_IMAGE_PROXY_FROM_ATTEMPT
+          ? await pickProxy()
+          : undefined
+      return proxy
         ? await fetchViaProxy(target, proxy)
         : await fetchUpstreamStream(target)
     } catch (error) {

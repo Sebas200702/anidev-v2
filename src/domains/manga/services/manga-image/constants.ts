@@ -10,6 +10,12 @@ export const MANGA_IMAGE_FETCH_ATTEMPTS = 4
 /** Base pause between attempts; attempt `n` waits `n * base` milliseconds. */
 export const MANGA_IMAGE_RETRY_DELAY_MS = 700
 
+/** First attempt (1-based) that leaves through an egress proxy, if any. */
+export const MANGA_IMAGE_PROXY_FROM_ATTEMPT = 3
+
+/** How long a failing proxy is set aside. */
+export const MANGA_IMAGE_PROXY_COOLDOWN_MS = 60_000
+
 /** Per-attempt timeout for the egress-proxy fetch. */
 export const MANGA_IMAGE_PROXY_TIMEOUT_MS = 15_000
 

@@ -112,7 +112,9 @@ const envSchema = z
         .regex(/^[0-9a-fA-F]{32}$/, 'Must be 32 hex chars (16 bytes)')
         .default(DEFAULT_MIRURO_SEAL_KEY)
     ),
-    MANGA_IMAGE_PROXY_URL: optionalSecret,
+    MANGA_IMAGE_PROXIES_FILE: optionalSecret,
+    MANGA_IMAGE_PROXY_USER: optionalSecret,
+    MANGA_IMAGE_PROXY_PASS: optionalSecret,
     PROVIDER_SERVICE_URL: optionalUrl,
     PROVIDER_SERVICE_SECRET: optionalSecret,
     PROVIDER_SERVICE_TIMEOUT_MS: z.preprocess(
