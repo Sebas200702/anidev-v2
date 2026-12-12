@@ -1,0 +1,124 @@
+/**
+ * Queue editing handlers: enqueue, playNext, playNow, remove, move, clear.
+ *
+ * @module domains/player/services/queue/editing
+ * @remarks
+ * Handlers return the same state object when the command changes nothing, so
+ * the router does not bump the revision for no-ops. A uid already queued is
+ * never added twice.
+ */
+import type { MediaItem, QueueState } from '@player/types'
+import {
+  clamp,
+  createQueueState,
+  getCurrentUid,
+  insertAt,
+  mergeItems,
+  moveInList,
+  pruneItems,
+} from './helpers'
+import { jumpTo } from './navigation'
+
+/** Appends the not-yet-queued `items` at the end of both orders. */
+export const enqueueMany = (
+  state: QueueState,
+  items: readonly MediaItem[]
+): QueueState => {
+  const seen = new Set(state.order)
+  const fresh = items.filter(
+    (item) => !seen.has(item.uid) && seen.add(item.uid)
+  )
+  if (fresh.length === 0) return state
+  const uids = fresh.map((item) => item.uid)
+  return {
+    ...state,
+    items: mergeItems(state, fresh),
+    order: [...state.order, ...uids],
+    playOrder: [...state.playOrder, ...uids],
+    cursor: state.cursor < 0 ? 0 : state.cursor,
+  }
+}
+
+/** Appends one item. */
+export const enqueue = (state: QueueState, item: MediaItem): QueueState =>
+  enqueueMany(state, [item])
+
+/** Inserts `item` right after the current one; ignored when already queued. */
+export const playNext = (state: QueueState, item: MediaItem): QueueState => {
+  if (state.order.includes(item.uid)) return state
+  const current = getCurrentUid(state)
+  if (current === undefined) return enqueue(state, item)
+  return {
+    ...state,
+    items: mergeItems(state, [item]),
+    order: insertAt(state.order, state.order.indexOf(current) + 1, item.uid),
+    playOrder: insertAt(state.playOrder, state.cursor + 1, item.uid),
+  }
+}
+
+/** Inserts `item` after the current one and starts it; jumps if queued. */
+export const playNow = (state: QueueState, item: MediaItem): QueueState => {
+  if (state.order.includes(item.uid)) return jumpTo(state, item.uid)
+  const inserted = playNext(state, item)
+  return getCurrentUid(inserted) === item.uid
+    ? inserted
+    : jumpTo(inserted, item.uid)
+}
+
+/** Removes `uid` from the queue (the history keeps its own reference). */
+export const remove = (state: QueueState, uid: string): QueueState => {
+  const index = state.playOrder.indexOf(uid)
+  if (index < 0) return state
+  const playOrder = state.playOrder.filter((entry) => entry !== uid)
+  const shift = index < state.cursor ? 1 : 0
+  return pruneItems({
+    ...state,
+    order: state.order.filter((entry) => entry !== uid),
+    playOrder,
+    cursor:
+      playOrder.length === 0
+        ? -1
+        : Math.min(state.cursor - shift, playOrder.length - 1),
+  })
+}
+
+/**
+ * Moves `uid` to `toIndex`. Linear queues reorder `order`; shuffled queues
+ * only reorder `playOrder` after the cursor, leaving `order` untouched.
+ */
+export const move = (
+  state: QueueState,
+  uid: string,
+  toIndex: number
+): QueueState => {
+  if (!state.shuffle.enabled) {
+    const from = state.order.indexOf(uid)
+    const to = clamp(toIndex, 0, state.order.length - 1)
+    if (from < 0 || from === to) return state
+    const order = moveInList(state.order, from, to)
+    const current = getCurrentUid(state)
+    return {
+      ...state,
+      order,
+      playOrder: order,
+      cursor: current === undefined ? -1 : order.indexOf(current),
+    }
+  }
+  const from = state.playOrder.indexOf(uid)
+  if (from <= state.cursor) return state
+  const to = clamp(toIndex, state.cursor + 1, state.playOrder.length - 1)
+  if (from === to) return state
+  return { ...state, playOrder: moveInList(state.playOrder, from, to) }
+}
+
+/** Empties the queue and history, keeping shuffle and repeat settings. */
+export const clear = (state: QueueState): QueueState =>
+  state.order.length === 0 && state.history.length === 0
+    ? state
+    : {
+        ...createQueueState(),
+        shuffle: state.shuffle,
+        repeat: state.repeat,
+        revision: state.revision,
+        restartNonce: state.restartNonce,
+      }
