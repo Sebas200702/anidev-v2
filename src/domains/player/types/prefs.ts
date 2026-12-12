@@ -4,9 +4,12 @@
  * @module domains/player/types/prefs
  */
 
-/** Preferred video quality: automatic ABR or a fixed height. */
+/**
+ * Preferred video quality: automatic ABR, the highest one available, or a
+ * fixed height (never a level index, which changes per source).
+ */
 export interface QualityPref {
-  mode: 'auto' | 'fixed'
+  mode: 'auto' | 'max' | 'fixed'
   /** Used when `mode === 'fixed'`. */
   height: number
 }

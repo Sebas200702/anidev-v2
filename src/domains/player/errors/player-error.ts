@@ -11,6 +11,7 @@
 export type PlayerErrorCode =
   | 'PLAYER_UNSUPPORTED_ENGINE'
   | 'PLAYER_UNPLAYABLE_ITEM'
+  | 'PLAYER_SOURCES_EXHAUSTED'
 
 /** Error raised by the player core, carrying a stable `code`. */
 export class PlayerError extends Error {
@@ -48,5 +49,16 @@ export const unsupportedEngine = (kind: string): PlayerError =>
  */
 export const unplayableItem = (uid: string): PlayerError =>
   new PlayerError('PLAYER_UNPLAYABLE_ITEM', `Item ${uid} is unplayable`, {
+    uid,
+  })
+
+/**
+ * Creates the error for an episode whose every source failed (or that has
+ * none). Developer-facing: users only see a generic retry state.
+ *
+ * @param uid - Queue uid of the item
+ */
+export const sourcesExhausted = (uid: string): PlayerError =>
+  new PlayerError('PLAYER_SOURCES_EXHAUSTED', `Every source of ${uid} failed`, {
     uid,
   })

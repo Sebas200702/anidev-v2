@@ -7,6 +7,7 @@
  * go through the playback controls; previous and next are queue commands.
  */
 import { dispatch } from '@player/commands'
+import { SEEK_LONG_SECONDS } from '@player/constants'
 import type { PlaybackControls } from '@player/services/coordinator'
 import { getCurrentUid } from '@player/services/queue'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -26,6 +27,8 @@ const ACTIONS: MediaSessionAction[] = [
   'previoustrack',
   'nexttrack',
   'seekto',
+  'seekbackward',
+  'seekforward',
 ]
 
 /**
@@ -42,6 +45,13 @@ export const createMediaSession = (deps: MediaSessionDeps): (() => void) => {
   const createMetadata =
     deps.createMetadata ?? ((init) => new MediaMetadata(init))
   const { controls } = deps
+  const seekBy = (seconds: number) =>
+    controls.seek(
+      Math.max(
+        getPositionAt(store.getState().playback, Date.now()) + seconds,
+        0
+      )
+    )
 
   const handlers: Partial<
     Record<MediaSessionAction, MediaSessionActionHandler>
@@ -51,6 +61,9 @@ export const createMediaSession = (deps: MediaSessionDeps): (() => void) => {
     seekto: ({ seekTime }) => {
       if (seekTime !== undefined && seekTime !== null) controls.seek(seekTime)
     },
+    seekbackward: ({ seekOffset }) =>
+      seekBy(-(seekOffset ?? SEEK_LONG_SECONDS)),
+    seekforward: ({ seekOffset }) => seekBy(seekOffset ?? SEEK_LONG_SECONDS),
     nexttrack: () => dispatch({ type: 'next', reason: 'user' }),
     previoustrack: () =>
       dispatch({
@@ -90,7 +103,8 @@ export const createMediaSession = (deps: MediaSessionDeps): (() => void) => {
     const changed =
       getCurrentUid(state.queue) !== getCurrentUid(previous.queue) ||
       state.playback.status !== previous.playback.status ||
-      state.playback.durationSeconds !== previous.playback.durationSeconds
+      state.playback.durationSeconds !== previous.playback.durationSeconds ||
+      state.playback.rate !== previous.playback.rate
     if (changed) render()
   })
   return () => {

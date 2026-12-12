@@ -37,6 +37,11 @@ let followUntil = 0
 const apply = () => {
   const target = resolveTarget()
   if (!layer || !target) return
+  if (document.fullscreenElement === layer) {
+    // The browser sizes the fullscreen element itself; drop our offset.
+    layer.style.transform = 'none'
+    return
+  }
   const box = computeLayerBox(target.getBoundingClientRect())
   layer.style.transform = box.transform
   layer.style.width = box.width

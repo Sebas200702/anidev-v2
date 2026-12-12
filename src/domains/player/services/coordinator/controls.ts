@@ -21,6 +21,8 @@ export interface PlaybackControls {
   setRate(rate: number): void
   /** Shows the subtitle track of a language, or hides them for `null`. */
   setCaptions(languageCode: string | null): void
+  /** Loads the current item again after a failure ("Reintentar"). */
+  retry(): void
 }
 
 let active: PlaybackControls | undefined
@@ -39,4 +41,5 @@ export const playbackControls: PlaybackControls = {
   setVolume: (volume) => active?.setVolume(volume),
   setRate: (rate) => active?.setRate(rate),
   setCaptions: (languageCode) => active?.setCaptions(languageCode),
+  retry: () => active?.retry(),
 }

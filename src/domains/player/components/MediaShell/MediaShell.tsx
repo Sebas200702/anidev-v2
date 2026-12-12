@@ -5,8 +5,10 @@
  * @remarks
  * Mounted with `client:idle transition:persist="media-shell"` outside
  * `<main>`, so it survives every route change. It owns the media layer, the
- * mini-player and the runtime, and renders the docked bar and the queue
- * column into the slots the current page's dock provides.
+ * mini-player and the runtime, and renders the docked bars, the over-video
+ * overlay, the manga reader and the queue column into the slots the current
+ * page's dock provides. Episode and manga surfaces load lazily (see
+ * `lazy-surfaces.ts`): a page with music never fetches them.
  */
 import { AudioDockBar } from '@player/components/AudioDockBar'
 import { MiniPlayer } from '@player/components/MiniPlayer'
@@ -16,49 +18,53 @@ import { QueueDrawer } from '@player/components/QueueDrawer'
 import { TrailerDockBar } from '@player/components/TrailerDockBar'
 import { TrailerLinkPanel } from '@player/components/TrailerLinkPanel'
 import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
-import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { readDockLinks } from '@player/utils/dock-links'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import {
+  EpisodeDockBar,
+  EpisodeFullscreenBar,
+  EpisodeOverlay,
+  MangaDockBar,
+  MangaMiniPage,
+  MangaReader,
+} from './lazy-surfaces'
 import { MediaLayer } from './MediaLayer'
 import { useDock } from './use-dock'
+import { useEpisodeShortcuts } from './use-episode-shortcuts'
+import { useIsFullscreen } from './use-fullscreen'
 import { useHasMounted } from './use-has-mounted'
 import { useShellRuntime } from './use-shell-runtime'
-
-// The reader (and the manga source) load only when a chapter is shown.
-const MangaDockBar = lazy(async () => ({
-  default: (await import('@player/components/MangaDockBar')).MangaDockBar,
-}))
-const MangaReader = lazy(async () => ({
-  default: (await import('@player/components/MangaReader')).MangaReader,
-}))
-const MangaMiniPage = lazy(async () => ({
-  default: (await import('@player/components/MangaReader')).MangaMiniPage,
-}))
 
 /** The persistent shell. */
 export function MediaShell() {
   const surfaceRef = useRef<HTMLDivElement>(null)
+  const overlayRef = useRef<HTMLDivElement>(null)
   const mode = usePlayerStore((state) => state.ui.layerMode)
   const hasMounted = useHasMounted()
+  const currentKind = useCurrentItem()?.kind
   useShellRuntime(surfaceRef)
+  useEpisodeShortcuts()
   const dock = useDock()
+  const isFullscreen = useIsFullscreen()
 
   const [surface, setSurface] = useState<HTMLElement | null>(null)
   useEffect(() => setSurface(surfaceRef.current), [])
-  const isMusicDock = dock.item?.kind === 'music'
-  const isTrailerDock = dock.item?.kind === 'trailer'
-  const isMangaDock = dock.item?.kind === 'manga'
-  const current = useCurrentItem()
-  const isMangaCurrent = current?.kind === 'manga' && hasMounted
+  const isDocked = mode === 'docked'
+  const isMangaCurrent = currentKind === 'manga' && hasMounted
+  const isEpisodeDock = dock.item?.kind === 'episode' && isDocked
+  const links = readDockLinks(dock.element?.dataset)
+  const overlayTarget = isFullscreen ? overlayRef.current : dock.element
   return (
     <>
-      <MediaLayer surfaceRef={surfaceRef} />
+      <MediaLayer surfaceRef={surfaceRef} overlayRef={overlayRef} />
       <MiniPlayer />
       <MobileBar />
       <QueueDrawer hasColumn={dock.queue !== null} />
-      {dock.bar && isMusicDock && mode === 'docked'
+      {dock.bar && dock.item?.kind === 'music' && isDocked
         ? createPortal(<AudioDockBar />, dock.bar)
         : null}
-      {dock.bar && isTrailerDock && mode === 'docked'
+      {dock.bar && dock.item?.kind === 'trailer' && isDocked
         ? createPortal(
             <div className="flex flex-col gap-6">
               <TrailerDockBar />
@@ -67,30 +73,32 @@ export function MediaShell() {
             dock.bar
           )
         : null}
-      {dock.bar && isMangaDock && mode === 'docked'
-        ? createPortal(
-            <Suspense fallback={null}>
-              <MangaDockBar />
-            </Suspense>,
-            dock.bar
-          )
-        : null}
-      {surface && isMangaCurrent && mode === 'docked'
-        ? createPortal(
-            <Suspense fallback={null}>
-              <MangaReader />
-            </Suspense>,
-            surface
-          )
-        : null}
-      {surface && isMangaCurrent && mode === 'mini'
-        ? createPortal(
-            <Suspense fallback={null}>
-              <MangaMiniPage />
-            </Suspense>,
-            surface
-          )
-        : null}
+      <Suspense fallback={null}>
+        {dock.bar && dock.item?.kind === 'manga' && isDocked
+          ? createPortal(<MangaDockBar />, dock.bar)
+          : null}
+        {surface && isMangaCurrent && isDocked
+          ? createPortal(<MangaReader />, surface)
+          : null}
+        {surface && isMangaCurrent && mode === 'mini'
+          ? createPortal(<MangaMiniPage />, surface)
+          : null}
+        {dock.bar && isEpisodeDock
+          ? createPortal(<EpisodeDockBar links={links} />, dock.bar)
+          : null}
+        {overlayTarget &&
+        (isEpisodeDock || isFullscreen) &&
+        currentKind === 'episode' ? (
+          <EpisodeOverlay
+            target={overlayTarget}
+            links={links}
+            isFullscreen={isFullscreen}
+          />
+        ) : null}
+        {isFullscreen && overlayRef.current && currentKind === 'episode' ? (
+          <EpisodeFullscreenBar target={overlayRef.current} links={links} />
+        ) : null}
+      </Suspense>
       {dock.queue ? createPortal(<QueueColumn />, dock.queue) : null}
     </>
   )

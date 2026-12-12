@@ -27,6 +27,8 @@ export const defaultEngineLoaders: EngineLoaders = {
   },
   manga: async () =>
     (await import('@player/engines/manga/factory')).createMangaEngine(),
+  episode: async () =>
+    (await import('@player/engines/episode')).createEpisodeEngine(),
 }
 
 /** Registry handle returned by {@link createEngineRegistry}. */

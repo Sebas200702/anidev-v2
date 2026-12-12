@@ -1,7 +1,9 @@
 ---
 import EpisodeWatchAside from '@anime/components/episode-watch-aside.astro'
-import { WatchEpisodePlayer } from '@anime/components/videojs-episode-player'
+import { WatchEpisodeHeader } from '@anime/components/watch-episode-header'
+import { mapEpisodeToMediaItem } from '@anime/mappers/episode-media-item'
 import { loadEpisodePage } from '@anime/services/anime-episodes/page-loader'
+import { PlayerDock } from '@player/components/PlayerDock'
 import Base from '@layouts/base-layout.astro'
 
 const malIdRaw = Astro.params.malId
@@ -32,6 +34,15 @@ const nextEpisodeHref =
     ? episodeHref(episodeNumber + 1)
     : undefined
 
+const nextEpisode = episodeWindow.list.find(
+  ({ number }) => number === episodeNumber + 1
+)
+const playerItem = mapEpisodeToMediaItem({
+  malId,
+  animeTitle: anime.title,
+  episode,
+})
+
 const pageTitle = episode.title
   ? `Episode ${episode.number}: ${episode.title} - AniDev`
   : `Episode ${episode.number} - AniDev`
@@ -45,26 +56,31 @@ const pageTitle = episode.title
 >
   <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 py-7 md:px-8 lg:flex-row">
     <div class="flex min-w-0 flex-1 flex-col gap-6">
-      <WatchEpisodePlayer
-        client:only="react"
-        malId={malId}
-        episodeId={episode.id}
-        episodeNumber={episode.number}
-        episodeTitle={episode.title}
-        animeTitle={anime.title}
-        duration={episode.duration}
-        aired={episode.aired}
-        previousEpisodeHref={previousEpisodeHref}
-        nextEpisodeHref={nextEpisodeHref}
-        sources={{
-          sub: episode.playback.sub,
-          dub: episode.playback.dub,
-        }}
-        subtitles={episode.playback.subtitles}
-        languages={episode.playback.languages}
-        pending={episode.playbackPending}
-        playbackUrl={`/api/anime/${malId}/episodes/${episodeNumber}/playback`}
-      />
+      <section class="flex min-w-0 flex-col gap-5">
+        <PlayerDock
+          item={playerItem}
+          previousHref={previousEpisodeHref}
+          next={
+            nextEpisodeHref
+              ? {
+                  href: nextEpisodeHref,
+                  number: episodeNumber + 1,
+                  title: nextEpisode?.title || `Episodio ${episodeNumber + 1}`,
+                  imageUrl: nextEpisode?.imageUrl,
+                }
+              : undefined
+          }
+        />
+        <WatchEpisodeHeader
+          animeTitle={anime.title}
+          episodeNumber={episode.number}
+          title={episode.title || `Episode ${episode.number}`}
+          duration={episode.duration}
+          aired={episode.aired}
+          previousEpisodeHref={previousEpisodeHref}
+          nextEpisodeHref={nextEpisodeHref}
+        />
+      </section>
 
       {
         episode.synopsis && (

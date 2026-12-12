@@ -32,6 +32,8 @@ export const activate = async (
   ctx.isSettling = true
   ctx.patch({ details: undefined })
   const startAt = isRestart ? 0 : getPositionAt(state.playback, ctx.now())
+  // A restored (paused) item stays paused; anything else shows as loading.
+  if (state.playback.status !== 'paused') ctx.setStatus('loading')
   try {
     const target = await ctx.registry.get(item.kind)
     if (mine.signal.aborted) return

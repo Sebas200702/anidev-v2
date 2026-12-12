@@ -1,0 +1,74 @@
+/**
+ * Episode session state shared by the engine and the docked surfaces.
+ *
+ * @module domains/player/engines/episode/session/store
+ * @remarks
+ * Holds what only an episode has (languages, servers, quality options,
+ * chapters, resume prompt). The engine writes it; the docked bar and the
+ * over-video tickets read it. Position, status and volume stay in the player
+ * store.
+ */
+import { useStore } from 'zustand'
+import { createStore } from 'zustand/vanilla'
+import type { ChapterCue } from '../chapters'
+import type { QualityOption } from '../quality'
+import type { ResumePrompt } from '../resume'
+import type { EpisodeSubtitle, PlaybackLanguageOption } from '../types'
+
+/** One manual server entry (only shown under "Avanzado"). */
+export interface ServerEntry {
+  id: number
+  name: string
+}
+
+/** State of the episode being played. */
+export interface EpisodeSession {
+  languages: PlaybackLanguageOption[]
+  selectedKey: string | null
+  servers: ServerEntry[]
+  activeServerId: number | null
+  qualityOptions: QualityOption[]
+  /** Height of the level or source playing now. */
+  activeHeight: number | null
+  /** What the viewer asked for: ABR or a height. */
+  quality: 'auto' | number
+  subtitles: EpisodeSubtitle[]
+  subtitleLanguage: string | null
+  chapters: ChapterCue[]
+  resume: { prompt: ResumePrompt; savedAt: number }
+  isBuffering: boolean
+}
+
+/** Empty session, used before the first load and between episodes. */
+export const createEmptySession = (): EpisodeSession => ({
+  languages: [],
+  selectedKey: null,
+  servers: [],
+  activeServerId: null,
+  qualityOptions: [],
+  activeHeight: null,
+  quality: 'auto',
+  subtitles: [],
+  subtitleLanguage: null,
+  chapters: [],
+  resume: { prompt: 'none', savedAt: 0 },
+  isBuffering: false,
+})
+
+/** Singleton session store. */
+export const episodeSessionStore = createStore<EpisodeSession>()(() =>
+  createEmptySession()
+)
+
+/** Merges a change into the session. */
+export const patchSession = (change: Partial<EpisodeSession>): void =>
+  episodeSessionStore.setState(change)
+
+/** Resets the session (new episode). */
+export const resetSession = (): void =>
+  episodeSessionStore.setState(createEmptySession(), true)
+
+/** Subscribes a component to a slice of the episode session. */
+export const useEpisodeSession = <T>(
+  selector: (state: EpisodeSession) => T
+): T => useStore(episodeSessionStore, selector)

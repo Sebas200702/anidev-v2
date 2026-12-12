@@ -68,3 +68,38 @@ export const SWIPE_THRESHOLD_PX = 64
 
 /** Pointer travel under which a press on the mini media counts as a click. */
 export const MINI_DRAG_THRESHOLD_PX = 4
+
+/** Saved progress below this many seconds is ignored on resume. */
+export const RESUME_MIN_SECONDS = 10
+
+/** Progress this close to the end counts as finished: start over. */
+export const RESUME_END_MARGIN_SECONDS = 20
+
+/** How long the "Desde el inicio" ticket stays after an automatic resume. */
+export const RESUME_TICKET_MS = 5000
+
+/** How long the "ask" card waits before it keeps the saved position. */
+export const RESUME_ASK_MS = 6000
+
+/** `localStorage` key of the anonymous watch progress. */
+export const LOCAL_PROGRESS_KEY = 'anidev:player:progress'
+
+/** Most episodes kept in the local progress map (oldest dropped first). */
+export const LOCAL_PROGRESS_CAP = 200
+
+/** Playback speeds the speed ticket offers (E7). */
+export const PLAYBACK_RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const
+
+/** Seconds a J/L seek moves. */
+export const SEEK_LONG_SECONDS = 10
+
+/** Seconds an arrow-key seek moves. */
+export const SEEK_SHORT_SECONDS = 5
+
+/** Volume step of the up/down arrow keys. */
+export const VOLUME_STEP = 0.05
+
+/** Wait before each poll while the server still resolves sources. */
+export const PLAYBACK_POLL_DELAYS_MS = [
+  1000, 2000, 3000, 4000, 5000, 5000,
+] as const

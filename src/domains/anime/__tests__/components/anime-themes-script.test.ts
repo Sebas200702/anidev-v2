@@ -36,6 +36,7 @@ const controls = {
   setVolume: vi.fn(),
   setRate: vi.fn(),
   setCaptions: vi.fn(),
+  retry: vi.fn(),
 }
 let dispose: () => void
 

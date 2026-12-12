@@ -128,6 +128,35 @@ describe('coordinator transitions', () => {
   })
 })
 
+describe('coordinator loading and retry', () => {
+  it('shows loading until the engine is ready, then plays', async () => {
+    let finish = () => {}
+    engine.load.mockImplementationOnce(
+      () => new Promise<void>((resolve) => (finish = resolve))
+    )
+    start()
+    dispatch({ type: 'enqueue', item: makeItem('a') })
+    await flush()
+    expect(state().playback.status).toBe('loading')
+    finish()
+    await flush()
+    expect(state().playback.status).toBe('playing')
+  })
+
+  it('loads the current item again on retry after a failure', async () => {
+    engine.failNextLoad = true
+    const coordinator = start()
+    dispatch({ type: 'enqueue', item: makeItem('a') })
+    await flush()
+    expect(state().playback.status).toBe('error')
+    engine.failNextLoad = false
+    coordinator.controls.retry()
+    await flush()
+    expect(engine.loaded).toHaveLength(2)
+    expect(state().playback.status).toBe('playing')
+  })
+})
+
 describe('coordinator preload and controls', () => {
   it('preloads the next item once, when the end is near', async () => {
     start()

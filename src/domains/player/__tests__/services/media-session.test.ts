@@ -10,7 +10,7 @@ import { playerStore } from '@player/stores/use-player-store/store'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeItem } from '../helpers/queue'
 
-type Handler = (details: { seekTime?: number }) => void
+type Handler = (details: { seekTime?: number; seekOffset?: number }) => void
 
 const handlers = new Map<string, Handler | null>()
 const session = {
@@ -32,6 +32,7 @@ const controls = {
   setVolume: vi.fn(),
   setRate: vi.fn(),
   setCaptions: vi.fn(),
+  retry: vi.fn(),
 }
 
 const setStatus = (status: 'playing' | 'paused') =>
@@ -52,6 +53,37 @@ beforeEach(() => {
         init as Record<string, unknown>
       ) as unknown as MediaMetadata,
     controls,
+  })
+})
+
+describe('media session seeking', () => {
+  it('seeks 10 s back and forward from the current position', () => {
+    dispatch({ type: 'playNow', item: makeItem('a') })
+    playerStore.setState((state) => ({
+      playback: {
+        ...state.playback,
+        status: 'paused',
+        positionAt: { position: 100, wallClock: Date.now() },
+      },
+    }))
+    handlers.get('seekbackward')?.({})
+    expect(controls.seek).toHaveBeenLastCalledWith(90)
+    handlers.get('seekforward')?.({ seekOffset: 30 })
+    expect(controls.seek).toHaveBeenLastCalledWith(130)
+  })
+
+  it('republishes the position when the speed changes', () => {
+    dispatch({ type: 'playNow', item: makeItem('a') })
+    playerStore.setState((state) => ({
+      playback: { ...state.playback, durationSeconds: 200, rate: 1 },
+    }))
+    session.setPositionState.mockClear()
+    playerStore.setState((state) => ({
+      playback: { ...state.playback, rate: 2 },
+    }))
+    expect(session.setPositionState).toHaveBeenCalledWith(
+      expect.objectContaining({ playbackRate: 2 })
+    )
   })
 })
 

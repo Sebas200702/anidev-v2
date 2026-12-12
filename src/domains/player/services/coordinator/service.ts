@@ -98,6 +98,12 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
       ctx.patch({ rate })
     },
     setCaptions: (languageCode) => ctx.engine?.setCaptions?.(languageCode),
+    retry() {
+      const uid = getCurrentUid(store.getState().queue)
+      if (uid === undefined) return
+      ctx.errorStreak = 0
+      void activate(ctx, uid, false)
+    },
   }
 
   return {

@@ -1,0 +1,47 @@
+/**
+ * Language, subtitle and server selection of the loaded episode.
+ *
+ * @module domains/player/engines/episode/selection
+ */
+import { type EpisodeContext, allSources } from './context'
+import {
+  chooseInitialLanguage,
+  languageKey,
+  preferredLanguages,
+  resolveOptionSources,
+  toPlayerSubtitles,
+} from './languages'
+import { patchSession } from './session'
+import type { EpisodePlaybackSource, EpisodeSubtitle } from './types'
+
+/** Candidate sources of the chosen option, in fallback order. */
+export const candidatesOf = (ctx: EpisodeContext): EpisodePlaybackSource[] =>
+  resolveOptionSources(ctx.option, allSources(ctx))
+
+/** Chooses the option the viewer starts on (never changed automatically). */
+export const chooseOption = (ctx: EpisodeContext): void => {
+  if (!ctx.data || ctx.option) return
+  ctx.option = chooseInitialLanguage(ctx.data.languages, preferredLanguages())
+}
+
+/** Soft subtitles of the chosen option; hardsub and dub get none. */
+export const subtitlesOf = (ctx: EpisodeContext): EpisodeSubtitle[] =>
+  ctx.option?.kind === 'sub' && ctx.data
+    ? toPlayerSubtitles(ctx.data.subtitles, ctx.option.language)
+    : []
+
+/** Writes languages, servers and subtitles into the session. */
+export const publishSelection = (ctx: EpisodeContext): void => {
+  const subtitles = subtitlesOf(ctx)
+  patchSession({
+    languages: ctx.data?.languages ?? [],
+    selectedKey: ctx.option ? languageKey(ctx.option) : null,
+    servers: candidatesOf(ctx).map(({ id, serverName }, index) => ({
+      id,
+      name: serverName ?? `Servidor ${index + 1}`,
+    })),
+    activeServerId: ctx.playing?.id ?? null,
+    subtitles,
+    subtitleLanguage: subtitles.find((track) => track.default)?.srcLang ?? null,
+  })
+}

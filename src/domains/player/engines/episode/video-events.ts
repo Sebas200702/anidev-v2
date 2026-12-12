@@ -1,0 +1,59 @@
+/**
+ * Bridges the `<video>` element's events to engine events and the recorder.
+ *
+ * @module domains/player/engines/episode/video-events
+ */
+import type { playerStore } from '@player/stores/use-player-store/store'
+import type { EngineEvent } from '@player/types'
+import type { EpisodeContext } from './context'
+import { patchSession } from './session'
+
+/** Wires the element; returns the function that unbinds everything. */
+export const bindVideoEvents = (
+  ctx: EpisodeContext,
+  emit: (event: EngineEvent) => void,
+  store: typeof playerStore
+): (() => void) => {
+  const { video } = ctx
+  const dims = () =>
+    [
+      video.currentTime,
+      Number.isFinite(video.duration) ? video.duration : 0,
+    ] as const
+  const handlers: Record<string, () => void> = {
+    timeupdate() {
+      emit({ type: 'timeupdate' })
+      ctx.recorder?.onTimeUpdate(...dims())
+    },
+    ended() {
+      emit({ type: 'ended' })
+      ctx.recorder?.onEnded(...dims())
+    },
+    playing() {
+      patchSession({ isBuffering: false })
+      emit({ type: 'statuschange' })
+    },
+    pause() {
+      emit({ type: 'statuschange' })
+      if (!video.ended) ctx.recorder?.onPause(...dims())
+    },
+    waiting: () => patchSession({ isBuffering: true }),
+    canplay: () => patchSession({ isBuffering: false }),
+    ratechange() {
+      store.setState((state) => ({
+        playback: { ...state.playback, rate: video.playbackRate },
+      }))
+    },
+  }
+  for (const [type, handler] of Object.entries(handlers))
+    video.addEventListener(type, handler)
+  const onPageHide = () => ctx.recorder?.flush(...dims())
+  if (typeof window !== 'undefined')
+    window.addEventListener('pagehide', onPageHide)
+  return () => {
+    for (const [type, handler] of Object.entries(handlers))
+      video.removeEventListener(type, handler)
+    if (typeof window !== 'undefined')
+      window.removeEventListener('pagehide', onPageHide)
+  }
+}

@@ -39,8 +39,6 @@
     "@sentry/react": "10.43.0",
     "@tabler/icons-react": "^3.46.0",
     "@tailwindcss/vite": "4.2.1",
-    "@videojs/hlsjs-video": "10.8.0",
-    "@videojs/react": "10.8.0",
     "astro": "7.4.13",
     "better-auth": "1.7.14",
     "drizzle-orm": "0.45.4",

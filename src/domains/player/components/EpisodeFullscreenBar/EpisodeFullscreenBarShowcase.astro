@@ -1,0 +1,21 @@
+---
+/**
+ * EpisodeFullscreenBarShowcase — the compact fullscreen bar over the artwork,
+ * for `/showcase`.
+ *
+ * @module domains/player/components/EpisodeFullscreenBar/EpisodeFullscreenBarShowcase
+ */
+import { EpisodeFullscreenBarView } from './EpisodeFullscreenBarView'
+import type { EpisodeFullscreenBarViewProps } from './EpisodeFullscreenBarView'
+
+interface Props extends Omit<EpisodeFullscreenBarViewProps, 'isHidden'> {
+  artworkUrl?: string
+}
+
+const { artworkUrl, ...props } = Astro.props as Props
+---
+
+<div class="bg-surface-raised relative aspect-video w-full overflow-hidden rounded-lg">
+  {artworkUrl && <img src={artworkUrl} alt="" class="size-full object-cover" />}
+  <EpisodeFullscreenBarView {...props} isHidden={false} />
+</div>

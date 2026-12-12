@@ -9,6 +9,7 @@
  * failing it shows the item's artwork behind a dark scrim, never an empty
  * frame.
  */
+import { playbackControls } from '@player/services/coordinator'
 import {
   useCurrentItem,
   usePlaybackStatus,
@@ -37,10 +38,12 @@ const findTarget = (mode: string): HTMLElement | null => {
 export interface MediaLayerProps {
   /** Receives the element engines attach their media elements to. */
   surfaceRef: React.RefObject<HTMLDivElement | null>
+  /** Receives the slot for controls that must live inside the layer. */
+  overlayRef: React.RefObject<HTMLDivElement | null>
 }
 
 /** Fixed overlay that follows its target rect. */
-export function MediaLayer({ surfaceRef }: MediaLayerProps) {
+export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
   const layerRef = useRef<HTMLDivElement>(null)
   const mode = usePlayerStore((state) => state.ui.layerMode)
   const hasMounted = useHasMounted()
@@ -65,7 +68,9 @@ export function MediaLayer({ surfaceRef }: MediaLayerProps) {
     const sync = () => requestLayerSync()
     document.addEventListener('scroll', sync, { capture: true, passive: true })
     window.addEventListener('resize', sync)
+    document.addEventListener('fullscreenchange', sync)
     return () => {
+      document.removeEventListener('fullscreenchange', sync)
       document.removeEventListener('scroll', sync, { capture: true })
       window.removeEventListener('resize', sync)
     }
@@ -77,6 +82,7 @@ export function MediaLayer({ surfaceRef }: MediaLayerProps) {
     <div
       ref={layerRef}
       data-media-layer
+      data-player-region
       data-mode={mode}
       data-kind={item?.kind}
       className={`group/layer pointer-events-none fixed top-0 left-0 overflow-hidden data-animate:transition-[transform,width,height] data-animate:duration-300 data-animate:ease-[cubic-bezier(0.2,0.7,0.2,1)] data-[mode=docked]:z-10 data-[mode=docked]:rounded-lg data-[kind=manga]:data-[mode=docked]:pointer-events-auto [&:fullscreen]:h-screen! [&:fullscreen]:w-screen! [&:fullscreen]:transform-none! [&:fullscreen]:rounded-none data-[mode=mini]:z-30 ${
@@ -95,9 +101,20 @@ export function MediaLayer({ surfaceRef }: MediaLayerProps) {
       )}
       {isBlocked ? (
         <div className="bg-surface/70 absolute inset-0 grid place-items-center backdrop-blur-sm">
-          <span className="font-label text-xs tracking-[0.16em] text-neutral-50 uppercase">
-            {status === 'loading' ? 'Cargando…' : 'No se pudo reproducir'}
-          </span>
+          <div className="flex flex-col items-center gap-3">
+            <span className="font-label text-xs tracking-[0.16em] text-neutral-50 uppercase">
+              {status === 'loading' ? 'Cargando…' : 'No se pudo reproducir'}
+            </span>
+            {status === 'error' ? (
+              <button
+                type="button"
+                onClick={playbackControls.retry}
+                className="font-label focus-visible:outline-focus rounded-editorial shadow-hard-sm text-surface pointer-events-auto h-9 cursor-pointer border-2 border-neutral-50 bg-neutral-50 px-4 text-xs tracking-[0.16em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                Reintentar
+              </button>
+            ) : null}
+          </div>
         </div>
       ) : null}
       <div
@@ -107,6 +124,11 @@ export function MediaLayer({ surfaceRef }: MediaLayerProps) {
         className={`absolute inset-0 ${isTrailer ? '' : '[&_iframe]:invisible'}`}
       />
       <TrailerStage />
+      <div
+        ref={overlayRef}
+        data-layer-overlay
+        className="pointer-events-none absolute inset-0"
+      />
     </div>
   )
 }
