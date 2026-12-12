@@ -3,8 +3,9 @@
  *
  * @module domains/media/__tests__/services/optimize-media-logo
  * @remarks
- * The preferred title logo goes through the readable-logo pick; any other
- * index or type keeps the plain first-available fetch. Entity placeholders
+ * The preferred title logo goes through the readable-logo pick and the
+ * preferred background through the largest-variant pick; any other index or
+ * type keeps the plain first-available fetch. Entity placeholders
  * (`/placeholders/*.svg`) are served but never cached.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -17,13 +18,19 @@ vi.mock('@media/config', () => ({
   },
 }))
 
-const { shouldCacheSpy, resolveMediaCandidates, fetchImageBuffer, readable } =
-  vi.hoisted(() => ({
-    shouldCacheSpy: vi.fn(),
-    resolveMediaCandidates: vi.fn(),
-    fetchImageBuffer: vi.fn(),
-    readable: vi.fn(),
-  }))
+const {
+  shouldCacheSpy,
+  resolveMediaCandidates,
+  fetchImageBuffer,
+  readable,
+  largest,
+} = vi.hoisted(() => ({
+  shouldCacheSpy: vi.fn(),
+  resolveMediaCandidates: vi.fn(),
+  fetchImageBuffer: vi.fn(),
+  readable: vi.fn(),
+  largest: vi.fn(),
+}))
 
 vi.mock('@lib/cache', () => ({
   withCache: async (opts: {
@@ -45,6 +52,9 @@ vi.mock('@media/services/resolve-media', () => ({ resolveMediaCandidates }))
 vi.mock('@media/services/fetch-image-buffer', () => ({ fetchImageBuffer }))
 vi.mock('@media/services/readable-logo', () => ({
   fetchReadableLogoCached: readable,
+}))
+vi.mock('@media/services/largest-backdrop', () => ({
+  fetchLargestBackdropCached: largest,
 }))
 vi.mock('@media/services/image-optimizer', () => ({
   optimizeMediaImageBuffer: () => ({
@@ -96,6 +106,21 @@ describe('optimizeMedia title logo', () => {
 
     expect(readable).not.toHaveBeenCalled()
     expect(fetchImageBuffer).toHaveBeenCalledWith('https://cdn/2.png')
+  })
+})
+
+describe('optimizeMedia background', () => {
+  it('picks the largest variant for the preferred background', async () => {
+    const asset = { src: 'https://cdn/large.jpg' }
+    resolveMediaCandidates.mockResolvedValue([asset])
+    largest.mockResolvedValue({ asset, buffer: Buffer.from('b') })
+
+    await optimizeMedia({ ...logoPath(), mediaType: MediaType.BACKGROUND })
+
+    expect(largest.mock.calls[0][0]).toBe(
+      'media:backdrop-pick:largest1:anime:1:'
+    )
+    expect(readable).not.toHaveBeenCalled()
   })
 })
 
