@@ -29,24 +29,22 @@ const RELEASE_SCRIPT =
 const keyFor = (code: string) => `party:room:${code}:lock`
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-const acquire = async (code: string, token: string): Promise<boolean> => {
-  for (let attempt = 0; attempt < ROOM_LOCK_RETRIES; attempt++) {
-    let result: string | null
-    try {
-      result = await redis.set(
-        keyFor(code),
-        token,
-        'PX',
-        ROOM_LOCK_TTL_MS,
-        'NX'
-      )
-    } catch (error) {
-      throw partyLiveStateError('[LOCK_PARTY_ROOM]', { code }, error)
-    }
-    if (result === 'OK') return true
-    if (attempt < ROOM_LOCK_RETRIES - 1) await sleep(ROOM_LOCK_RETRY_DELAY_MS)
+/** Tries once; on contention waits and tries again, up to the retry budget. */
+const acquire = async (
+  code: string,
+  token: string,
+  attempt = 0
+): Promise<boolean> => {
+  let result: string | null
+  try {
+    result = await redis.set(keyFor(code), token, 'PX', ROOM_LOCK_TTL_MS, 'NX')
+  } catch (error) {
+    throw partyLiveStateError('[LOCK_PARTY_ROOM]', { code }, error)
   }
-  return false
+  if (result === 'OK') return true
+  if (attempt >= ROOM_LOCK_RETRIES - 1) return false
+  await sleep(ROOM_LOCK_RETRY_DELAY_MS)
+  return acquire(code, token, attempt + 1)
 }
 
 /**

@@ -30,11 +30,11 @@ const STREAM_HEADERS = {
   'X-Accel-Buffering': 'no',
 }
 
-export const createPartyEventStream = async ({
+export const createPartyEventStream = ({
   code,
   signal,
   getInitialEvents,
-}: PartyEventStreamOptions): Promise<Response> => {
+}: PartyEventStreamOptions): Response => {
   const encoder = new TextEncoder()
   let unsubscribe: (() => Promise<void>) | undefined
   let heartbeat: ReturnType<typeof setInterval> | undefined
