@@ -9,6 +9,7 @@
  * failing it shows the item's artwork behind a dark scrim, never an empty
  * frame.
  */
+import { playbackControls } from '@player/services/coordinator'
 import {
   useCurrentItem,
   usePlaybackStatus,
@@ -30,10 +31,12 @@ const findTarget = (mode: string): HTMLElement | null => {
 export interface MediaLayerProps {
   /** Receives the element engines attach their media elements to. */
   surfaceRef: React.RefObject<HTMLDivElement | null>
+  /** Receives the slot for controls that must live inside the layer. */
+  overlayRef: React.RefObject<HTMLDivElement | null>
 }
 
 /** Fixed overlay that follows its target rect. */
-export function MediaLayer({ surfaceRef }: MediaLayerProps) {
+export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
   const layerRef = useRef<HTMLDivElement>(null)
   const mode = usePlayerStore((state) => state.ui.layerMode)
   const hasMounted = useHasMounted()
@@ -57,7 +60,9 @@ export function MediaLayer({ surfaceRef }: MediaLayerProps) {
     const sync = () => requestLayerSync()
     document.addEventListener('scroll', sync, { capture: true, passive: true })
     window.addEventListener('resize', sync)
+    document.addEventListener('fullscreenchange', sync)
     return () => {
+      document.removeEventListener('fullscreenchange', sync)
       document.removeEventListener('scroll', sync, { capture: true })
       window.removeEventListener('resize', sync)
     }
@@ -68,6 +73,7 @@ export function MediaLayer({ surfaceRef }: MediaLayerProps) {
     <div
       ref={layerRef}
       data-media-layer
+      data-player-region
       data-mode={mode}
       aria-hidden="true"
       className={`pointer-events-none fixed top-0 left-0 overflow-hidden data-animate:transition-[transform,width,height] data-animate:duration-300 data-animate:ease-[cubic-bezier(0.2,0.7,0.2,1)] data-[mode=docked]:z-10 data-[mode=docked]:rounded-lg data-[mode=mini]:z-30 ${
@@ -87,6 +93,11 @@ export function MediaLayer({ surfaceRef }: MediaLayerProps) {
         </div>
       ) : null}
       <div ref={surfaceRef} data-engine-surface className="absolute inset-0" />
+      <div
+        ref={overlayRef}
+        data-layer-overlay
+        className="pointer-events-none absolute inset-0"
+      />
     </div>
   )
 }

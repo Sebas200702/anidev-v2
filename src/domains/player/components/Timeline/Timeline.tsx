@@ -19,6 +19,10 @@ export interface TimelineProps {
   duration: number
   /** Fractions of the track per section; they should add up to 1. */
   sections?: readonly number[]
+  /** Indices of sections that can be skipped (faint accent base). */
+  skippable?: readonly number[]
+  /** Index of the section that holds the playhead (accent fill). */
+  activeSection?: number
   label?: string
   onSeek: (seconds: number) => void
 }
@@ -34,6 +38,8 @@ export function Timeline({
   position,
   duration,
   sections = [1],
+  skippable = [],
+  activeSection,
   label = 'Progreso',
   onSeek,
 }: TimelineProps) {
@@ -85,16 +91,23 @@ export function Timeline({
         ref={trackRef}
         className="flex h-1 w-full gap-0.5 transition-[height] duration-150 group-hover/timeline:h-1.5 group-focus-visible/timeline:h-1.5"
       >
-        {sections.map((size) => {
+        {sections.map((size, index) => {
           const fill = getFill(ratio, offset, size)
           offset += size
+          const isActive = index === activeSection
           return (
             <div
               key={offset}
               style={{ flexGrow: size, '--fill': `${fill * 100}%` } as never}
-              className="relative min-w-0 basis-0 bg-neutral-700"
+              className={`relative min-w-0 basis-0 ${
+                skippable.includes(index) ? 'bg-brand-300/30' : 'bg-neutral-700'
+              }`}
             >
-              <i className="bg-brand-600 absolute inset-y-0 left-0 w-(--fill)" />
+              <i
+                className={`absolute inset-y-0 left-0 w-(--fill) ${
+                  isActive ? 'bg-brand-300' : 'bg-brand-600'
+                }`}
+              />
             </div>
           )
         })}

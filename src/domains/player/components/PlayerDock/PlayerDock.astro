@@ -8,8 +8,10 @@
  * data-item='json'>` with the item's artwork (no layout shift, good LCP) and
  * the slots the shell fills. The shell finds it on `astro:page-load` and
  * moves its media layer over the frame; media elements never live here.
- * Music items also get the slot for the docked audio bar and the side queue
- * column (stacked under `lg`). `data-state` is written by the shell:
+ * Music and episode items also get the slot for their docked bar; music adds
+ * the side queue column (stacked under `lg`). An episode page passes its
+ * previous and next links (`data-previous-href`, `data-next-*`) for the bar,
+ * the keyboard shortcuts and the next-episode card. `data-state` is written by the shell:
  * `idle`, `active` (this item is the current one) or `other` (something else
  * plays, so the frame offers "Reproducir aquí").
  */
@@ -20,25 +22,43 @@ import type { MediaItem } from '@player/types'
 import { serializeDockItem } from '@player/utils/dock-item'
 import { toLqipUrl } from '@utils/media-variant'
 
+interface NextEpisode {
+  href: string
+  number: number
+  title: string
+  imageUrl?: string
+}
+
 interface Props {
   item: MediaItem
+  /** Episode pages: link to the previous episode. */
+  previousHref?: string
+  /** Episode pages: the next episode, for its link and card. */
+  next?: NextEpisode
   /** Extra classes for the outer wrapper. */
   class?: string
 }
 
-const { item, class: className } = Astro.props as Props
+const { item, previousHref, next, class: className } = Astro.props as Props
 const isMusic = item.kind === 'music'
+const hasBar = isMusic || item.kind === 'episode'
 ---
 
 <section
   class:list={['flex flex-col gap-6 lg:flex-row', className]}
   aria-label={`Reproductor: ${item.title}`}
+  data-player-region
 >
   <div class="flex min-w-0 flex-1 flex-col gap-3.5">
     <div
       data-player-dock
       data-item={serializeDockItem(item)}
       data-state="none"
+      data-previous-href={previousHref}
+      data-next-href={next?.href}
+      data-next-number={next?.number}
+      data-next-title={next?.title}
+      data-next-image-url={next?.imageUrl}
       class="group/dock bg-surface-raised relative aspect-video w-full overflow-hidden rounded-lg"
     >
       {
@@ -66,7 +86,7 @@ const isMusic = item.kind === 'music'
         </button>
       </div>
     </div>
-    {isMusic && <div data-player-dock-bar class="min-h-[10.5rem]" />}
+    {hasBar && <div data-player-dock-bar class="min-h-[10.5rem]" />}
   </div>
   {
     isMusic && (

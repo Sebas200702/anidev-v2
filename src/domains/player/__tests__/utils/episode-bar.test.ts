@@ -1,5 +1,6 @@
 import {
   buildDetail,
+  buildSections,
   buildHeadline,
   chapterLabel,
   languageTicket,
@@ -39,5 +40,28 @@ describe('episode bar text', () => {
       'Siguiente · Ep. 4'
     )
     expect(buildDetail(base)).toBeUndefined()
+  })
+})
+
+describe('buildSections', () => {
+  const chapters = [
+    { title: 'Opening', start: 0, end: 100 },
+    { title: 'Part A', start: 100, end: 1000 },
+  ]
+
+  it('is a single section without chapters', () => {
+    expect(buildSections([], 1000, 10)).toEqual({
+      sections: [1],
+      skippable: [],
+    })
+  })
+
+  it('splits by chapter and finds the skippable segment under the playhead', () => {
+    const result = buildSections(chapters, 1000, 40)
+    expect(result.sections).toEqual([0.1, 0.9])
+    expect(result.skippable).toEqual([0])
+    expect(result.activeSection).toBe(0)
+    expect(result.segment).toEqual(chapters[0])
+    expect(buildSections(chapters, 1000, 500).segment).toBeUndefined()
   })
 })

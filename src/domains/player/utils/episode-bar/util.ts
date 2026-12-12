@@ -70,3 +70,46 @@ export const buildHeadline = (
   [anime, `E${String(number).padStart(2, '0')} — ${title}`]
     .filter(Boolean)
     .join(' · ')
+
+/** One chapter as the bar needs it. */
+export interface BarChapter {
+  title: string
+  start: number
+  end: number
+}
+
+/** Timeline sections derived from the chapters. */
+export interface BarSections {
+  /** Fractions of the track, adding up to 1 (`[1]` without chapters). */
+  sections: number[]
+  /** Indices of skippable sections. */
+  skippable: number[]
+  /** Section that holds the playhead. */
+  activeSection?: number
+  /** The skippable chapter the playhead is inside. */
+  segment?: BarChapter
+}
+
+/** Splits the track by chapters and locates the playhead. */
+export const buildSections = (
+  chapters: readonly BarChapter[],
+  duration: number,
+  position: number
+): BarSections => {
+  if (chapters.length === 0 || duration <= 0)
+    return { sections: [1], skippable: [] }
+  const sections = chapters.map(({ start, end }) => (end - start) / duration)
+  const skippable = chapters.flatMap(({ title }, index) =>
+    chapterLabel(title) ? [index] : []
+  )
+  const activeSection = chapters.findIndex(
+    ({ start, end }) => position >= start && position < end
+  )
+  const active = chapters[activeSection]
+  return {
+    sections,
+    skippable,
+    activeSection: activeSection >= 0 ? activeSection : undefined,
+    segment: active && chapterLabel(active.title) ? active : undefined,
+  }
+}
