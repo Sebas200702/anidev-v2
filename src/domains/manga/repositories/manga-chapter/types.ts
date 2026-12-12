@@ -21,3 +21,12 @@ export interface MangaChapterSourceRow {
   pageCount: number | null
   priority: number
 }
+
+/** A chapter with the providers able to serve its pages. */
+export interface MangaChapterSources {
+  id: number
+  language: string
+  /** Exact decimal as stored (`'10.50'`). */
+  number: string
+  sources: Array<{ provider: string; ref: string; priority: number }>
+}

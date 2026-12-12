@@ -1,0 +1,82 @@
+/**
+ * Unit tests for the manga page-image proxy service.
+ *
+ * @module domains/manga/__tests__/services/manga-image
+ */
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const envMock = vi.hoisted(() => ({
+  env: { NODE_ENV: 'test', STREAM_SIGNING_SECRET: 'y'.repeat(32) },
+}))
+vi.mock('@config/env', () => ({ env: envMock.env }))
+
+const upstream = vi.hoisted(() => ({ fetchUpstreamStream: vi.fn() }))
+vi.mock('../../../streaming/services/upstream-fetch', () => upstream)
+
+const { mintMangaImageToken } = await import('../../services/manga-image-token')
+const { mangaImageService } = await import('../../services/manga-image')
+
+const imageResponse = (type: string | null = 'image/webp') =>
+  new Response(
+    new Uint8Array([1, 2, 3]),
+    type ? { headers: { 'content-type': type } } : {}
+  )
+
+beforeEach(() => {
+  vi.clearAllMocks()
+})
+
+describe('mangaImageService.fetchImage', () => {
+  it('fetches the signed url directly with the token headers', async () => {
+    upstream.fetchUpstreamStream.mockResolvedValue(imageResponse())
+    const token = mintMangaImageToken({
+      url: 'https://img.example.com/p/1.webp',
+      headers: { Referer: 'https://manhwaweb.com/' },
+    })
+    const response = await mangaImageService.fetchImage(token)
+    expect(upstream.fetchUpstreamStream).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: 'https://img.example.com/p/1.webp',
+        direct: true,
+        headers: expect.objectContaining({ Referer: 'https://manhwaweb.com/' }),
+      })
+    )
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-type')).toBe('image/webp')
+    expect(response.headers.get('cache-control')).toBe('private, max-age=3600')
+  })
+
+  it('falls back to an image type when the upstream sends none', async () => {
+    upstream.fetchUpstreamStream.mockResolvedValue(imageResponse(null))
+    const token = mintMangaImageToken({
+      url: 'https://img.example.com/p/1.png',
+    })
+    const response = await mangaImageService.fetchImage(token)
+    expect(response.headers.get('content-type')).toBe('image/png')
+  })
+
+  it('refuses an upstream that answers with a page instead of an image', async () => {
+    upstream.fetchUpstreamStream.mockResolvedValue(imageResponse('text/html'))
+    const token = mintMangaImageToken({
+      url: 'https://img.example.com/p/1.jpg',
+    })
+    await expect(mangaImageService.fetchImage(token)).rejects.toMatchObject({
+      code: 'STREAM_UPSTREAM_ERROR',
+    })
+  })
+
+  it('refuses private hosts before any network call', async () => {
+    const token = mintMangaImageToken({ url: 'http://127.0.0.1/p/1.jpg' })
+    await expect(mangaImageService.fetchImage(token)).rejects.toMatchObject({
+      code: 'STREAM_HOST_NOT_ALLOWED',
+    })
+    expect(upstream.fetchUpstreamStream).not.toHaveBeenCalled()
+  })
+
+  it('rejects an invalid token without touching the network', async () => {
+    await expect(mangaImageService.fetchImage('bad')).rejects.toMatchObject({
+      code: 'SIGNATURE_INVALID',
+    })
+    expect(upstream.fetchUpstreamStream).not.toHaveBeenCalled()
+  })
+})

@@ -42,3 +42,31 @@ export const getMangaChaptersSchema = z.object({
 export const mangaChaptersResponseSchema = createApiResponseSchema(
   mangaChaptersStateSchema
 )
+
+/** Pages of one chapter; empty `pages` means "nothing to read right now". */
+export const mangaPagesStateSchema = z.object({
+  chapter: z
+    .object({ id: z.number(), number: z.number(), language: z.string() })
+    .optional(),
+  provider: z.string().nullable(),
+  pages: z.array(z.object({ index: z.number(), url: z.string() })),
+})
+
+/** **Request schema** for `GET /api/manga/:malId/chapters/:chapterId/pages`. */
+export const getMangaPagesSchema = z.object({
+  params: z.object({ malId: int32IdSchema, chapterId: int32IdSchema }),
+  query: z.object({}).optional().default({}),
+  body: z.unknown().optional(),
+})
+
+/** **Response schema** — `{ data: MangaPagesState }` envelope. */
+export const mangaPagesResponseSchema = createApiResponseSchema(
+  mangaPagesStateSchema
+)
+
+/** **Request schema** for `GET /api/manga/image/:token`. */
+export const mangaImageRequestSchema = z.object({
+  params: z.object({ token: z.string().min(10).max(4096) }),
+  query: z.object({}).optional().default({}),
+  body: z.unknown().optional(),
+})

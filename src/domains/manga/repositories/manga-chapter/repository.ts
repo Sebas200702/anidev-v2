@@ -7,7 +7,11 @@ import { db } from '@db/client'
 import { mangaChapter, mangaChapterSource } from '@db/schemas/manga-chapter'
 import { dbError } from '@shared/errors/db-errors'
 import { and, asc, count, desc, eq } from 'drizzle-orm'
-import type { MangaChapterSourceRow, MangaLanguageCount } from './types'
+import type {
+  MangaChapterSourceRow,
+  MangaChapterSources,
+  MangaLanguageCount,
+} from './types'
 
 /** Repository for chapters and their providers (`manga_chapter*`). */
 export const mangaChapterRepository = {
@@ -72,6 +76,62 @@ export const mangaChapterRepository = {
         )
     } catch (error) {
       throw dbError('[GET_MANGA_CHAPTERS]', { mangaId, language }, error)
+    }
+  },
+
+  /**
+   * Loads one chapter with the providers able to serve it.
+   *
+   * @param mangaId - MyAnimeList id the chapter must belong to
+   * @param chapterId - `manga_chapter.id`
+   * @returns The chapter and its providers by priority; `undefined` when the
+   * chapter does not exist or belongs to another work
+   * @throws {InfraError} On database failure
+   */
+  async getChapterSources(
+    mangaId: number,
+    chapterId: number
+  ): Promise<MangaChapterSources | undefined> {
+    try {
+      const rows = await db
+        .select({
+          id: mangaChapter.id,
+          language: mangaChapter.language,
+          number: mangaChapter.number,
+          provider: mangaChapterSource.provider,
+          ref: mangaChapterSource.ref,
+          priority: mangaChapterSource.priority,
+        })
+        .from(mangaChapter)
+        .innerJoin(
+          mangaChapterSource,
+          eq(mangaChapterSource.chapterId, mangaChapter.id)
+        )
+        .where(
+          and(eq(mangaChapter.id, chapterId), eq(mangaChapter.mangaId, mangaId))
+        )
+        .orderBy(
+          asc(mangaChapterSource.priority),
+          asc(mangaChapterSource.provider)
+        )
+      const [first] = rows
+      if (!first) return undefined
+      return {
+        id: first.id,
+        language: first.language,
+        number: first.number,
+        sources: rows.map(({ provider, ref, priority }) => ({
+          provider,
+          ref,
+          priority,
+        })),
+      }
+    } catch (error) {
+      throw dbError(
+        '[GET_MANGA_CHAPTER_SOURCES]',
+        { mangaId, chapterId },
+        error
+      )
     }
   },
 }
