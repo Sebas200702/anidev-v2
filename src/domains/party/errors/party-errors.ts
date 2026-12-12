@@ -8,8 +8,27 @@
  * - A wrong password or a missing role is an authorization failure, so it uses
  *   the shared `authForbidden` (403) rather than a domain code.
  */
-import { DomainError } from '@shared/errors/app-error'
+import { DomainError, InfraError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
+
+/**
+ * Builds the 503 error for a failed live-state (Dragonfly) operation.
+ *
+ * @param operation - Short name of the failing operation, e.g. `[SET_PLAYBACK_STATE]`
+ * @param details - Structured context for logs
+ * @param cause - The underlying Redis error
+ */
+export const partyLiveStateError = (
+  operation: string,
+  details: unknown,
+  cause: unknown
+) =>
+  new InfraError(
+    ErrorCodes.CACHE_ERROR,
+    `Party live state failed ${operation}`,
+    details,
+    cause
+  )
 
 /** Builds the 404 error for an unknown room code. */
 export const partyRoomNotFound = (code: string) =>

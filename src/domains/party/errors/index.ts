@@ -3,4 +3,8 @@
  *
  * @module domains/party/errors
  */
-export { partyRoomClosed, partyRoomNotFound } from './party-errors'
+export {
+  partyLiveStateError,
+  partyRoomClosed,
+  partyRoomNotFound,
+} from './party-errors'

@@ -1,0 +1,65 @@
+/**
+ * Live playback state of a room, kept in Dragonfly.
+ *
+ * @module domains/party/cache/playback-state/store
+ * @remarks
+ * Deliberately uses `redis` directly instead of the generic cache primitives:
+ * those degrade silently (a failed write is only logged), which would let a
+ * room drift out of sync with nobody noticing. Here a Redis failure is raised
+ * as a 503 `CACHE_ERROR` so the caller can retry. No PostgreSQL write ever
+ * happens per playback tick.
+ *
+ * The key expires with the room's idle window and every write refreshes it.
+ */
+import { redis } from '@lib/cache'
+import { ROOM_IDLE_CLOSE_SECONDS } from '@party/constants'
+import { partyLiveStateError } from '@party/errors'
+import {
+  type PartyPlaybackState,
+  partyPlaybackStateSchema,
+} from '@party/schemas'
+
+const keyFor = (code: string) => `party:room:${code}:playback`
+
+export const playbackStateStore = {
+  /** Stores the state and refreshes the idle expiry. */
+  async set(code: string, state: PartyPlaybackState): Promise<void> {
+    try {
+      await redis.set(
+        keyFor(code),
+        JSON.stringify(state),
+        'EX',
+        ROOM_IDLE_CLOSE_SECONDS
+      )
+    } catch (error) {
+      throw partyLiveStateError('[SET_PLAYBACK_STATE]', { code }, error)
+    }
+  },
+
+  /** The stored state, or `undefined` when absent or not a valid state. */
+  async get(code: string): Promise<PartyPlaybackState | undefined> {
+    let raw: string | null
+    try {
+      raw = await redis.get(keyFor(code))
+    } catch (error) {
+      throw partyLiveStateError('[GET_PLAYBACK_STATE]', { code }, error)
+    }
+    if (!raw) return undefined
+
+    try {
+      const parsed = partyPlaybackStateSchema.safeParse(JSON.parse(raw))
+      return parsed.success ? parsed.data : undefined
+    } catch {
+      return undefined
+    }
+  },
+
+  /** Drops the state, e.g. when the room closes. */
+  async clear(code: string): Promise<void> {
+    try {
+      await redis.del(keyFor(code))
+    } catch (error) {
+      throw partyLiveStateError('[CLEAR_PLAYBACK_STATE]', { code }, error)
+    }
+  },
+}
