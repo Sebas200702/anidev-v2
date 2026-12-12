@@ -9,13 +9,9 @@ Sources: `DESIGN.md`, `src/styles/{tokens,utilities,motion}.css`, the current
 redesign. Nothing here introduces a new colour: only `@theme` tokens. Mockups copy the real
 token values into a `:root` block; use the token names below, never raw hex.
 
-Status: **v12** (SHELL, 2026-12-12). Items marked **(verify)** are assumptions to confirm in code review.
+Status: **v11** (SHELL, 2026-12-12). Items marked **(verify)** are assumptions to confirm in code review.
 
 Changelog
-- v12 (round 7, user feedback to MUSIC): music song lists (queue column, «A continuación»,
-  history and any track list of the music player) use the **horizontal song card of the
-  search page**. Documented as the music variant of the QueueColumn row (§15.2). Mixed queues
-  keep the generic row for episodes and manga. Also: §15.1 error subtitle now «Reintentando…».
 - v11 (round 6, user feedback): **image enhancement leaves the CALIDAD menu** and becomes its
   own ticket right after CALIDAD: «MEJORA · NO» (off) / «MEJORA · ANIME4K» (on, `brand-300`
   outline); the former separate ANIME4K ticket is that ticket (no duplicate). CALIDAD lists only
@@ -511,37 +507,6 @@ and video) and the manga reader.
   brand-300, 3px `brand-700` progress at the bottom of the thumbnail, equalizer at the right.
   Hover/focus: three 36px icon buttons (play next, add to playlist, remove) overlay the right
   edge on a `surface-raised` backing. History rows: 70% opacity with a replay button.
-- **Music variant of the row (v12): `SongRow`, the search song card.** In a music context
-  (music player's column, «A continuación», history, any track list) rows reuse the
-  horizontal card of the search page, `src/domains/search/components/search-song-card/
-  search-song-card.astro` (parts: `song-parts`, waveform `song-waveform.astro`). In a **mixed
-  queue** (episodes + songs + manga) songs keep the generic row above; only a music-only list
-  uses `SongRow`. Anatomy, rebuilt with the real tokens:
-  - Row: `article.group/song grid min-w-0 grid-cols-[3.5rem_minmax(0,1fr)_auto]
-    (sm: 4.75rem) items-center gap-3.5 (sm: gap-4) border border-border bg-surface-raised/40
-    rounded-editorial p-3`.
-  - Cover 56px (76px sm), `border border-border-strong rounded-editorial`, real cover art;
-    the **square play stamp** (`SongPlay`, 32px, 36px sm, rounded-editorial) sits on its
-    bottom-right corner with −6px (−8px sm) offset; it plays that queue item.
-  - Line 1: `SongBadge` (OP 1 / ED 2) + title `font-heading text-sm font-bold` (15px sm,
-    truncate) + `SongNowPlaying` indicator pushed right (hidden on phones).
-  - Line 2: artist `text-on-surface-muted text-sm font-semibold` + mono meta `font-label
-    11px tracking-[0.14em] uppercase text-on-surface-subtle` (anime · version).
-  - Line 3 (hidden on phones unless playing): **waveform lane** (`SongWaveform`) that fills
-    with progress + mono clock `11px tabular-nums` (`editorial-ink` while playing).
-  - Right slot: in search it holds `SongStores`; **in the player it holds the queue
-    actions** instead (drag handle, play next, remove; 36px icon buttons; a «⋮» sheet on
-    phones). Store links are not shown inside the player.
-  - States: hover/focus-within = `border-border-strong bg-surface-raised shadow-hard` and
-    `translate(-2px,-2px)`; **playing row** = `border-editorial-accent
-    bg-editorial-accent/10 shadow-hard` + same lift (`motion-reduce:transform-none`);
-    unplayable = grayscale cover, `danger` chip, skipped (as the generic row); drag = elevated
-    with `brand-400` border and the dashed placeholder.
-  - **Compact fit** (340px column, 400px drawer, 358px mobile sheet): the 56px cover /
-    32px stamp layout is used (the 76px layout needs ≥ 480px). Two lines (badge + title,
-    artist + meta); the waveform lane + clock show only on the **playing** row; drag handle
-    appears on hover/focus, play next and remove (32px) stay visible. Rows ≈ 76px (playing)
-    / 64px (others). `shell.html` FIG. 28. Alt+↑/↓ reorder and `aria-live` apply unchanged.
 - States: empty (ring icon + CTA), unplayable (grayscale thumb, strikethrough title, `danger`
   chip, skipped automatically, "Reintentar"/"Quitar"), drag (elevated row with `brand-400`
   border + dashed placeholder + auto-scroll), keyboard (Alt+↑/↓, ring, `aria-live`). See FIG.
