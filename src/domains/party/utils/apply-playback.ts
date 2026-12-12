@@ -67,11 +67,12 @@ export const switchCurrent = (
   nowMs: number
 ): PartyPlaybackState => {
   const current = state ?? idleState(nowMs)
-  const keepsPlaying = current.status === 'playing' && uid !== null
+  const wasPlaying = current.status === 'playing'
+  const status = uid !== null && wasPlaying ? 'playing' : 'paused'
   return {
     ...current,
     uid,
-    status: uid === null ? 'idle' : keepsPlaying ? 'playing' : 'paused',
+    status: uid === null ? 'idle' : status,
     positionAt: { position: 0, wallClock: nowMs },
   }
 }
