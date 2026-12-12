@@ -14,13 +14,12 @@ import {
   IconSparkles,
 } from '@tabler/icons-react'
 import {
-  LanguageMenuContent,
-  type LanguageMenuProps,
   QualityMenuContent,
   type QualityMenuProps,
   RateMenuContent,
   type RateMenuProps,
-} from './TicketMenus'
+} from './SimpleMenus'
+import { LanguageMenuContent, type LanguageMenuProps } from './TicketMenus'
 
 const ICON = {
   className: 'size-4',

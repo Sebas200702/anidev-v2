@@ -20,34 +20,10 @@ import {
   IconVolume,
   IconVolumeOff,
 } from '@tabler/icons-react'
-import { EpisodeTickets, type EpisodeTicketsProps } from './EpisodeTickets'
+import { EpisodeTickets } from './EpisodeTickets'
+import type { EpisodeDockBarViewProps } from './view-types'
 
-/** Props of {@link EpisodeDockBarView}. */
-export interface EpisodeDockBarViewProps {
-  headline: string
-  /** Right side of the metadata line: state, segment jump or next episode. */
-  detail?: string
-  status: PlaybackStatus
-  position: number
-  duration: number
-  positionLabel: string
-  durationLabel: string
-  sections: readonly number[]
-  skippable: readonly number[]
-  activeSection?: number
-  tickets: EpisodeTicketsProps
-  isMuted: boolean
-  canPrevious: boolean
-  canNext: boolean
-  canPip: boolean
-  onToggle: () => void
-  onSeek: (seconds: number) => void
-  onPrevious: () => void
-  onNext: () => void
-  onToggleMute: () => void
-  onPip: () => void
-  onFullscreen: () => void
-}
+export type { EpisodeDockBarViewProps } from './view-types'
 
 const ICON = { className: 'size-5', strokeWidth: 1.75, 'aria-hidden': true }
 

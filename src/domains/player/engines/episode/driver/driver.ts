@@ -8,7 +8,7 @@
  * server) is reported so the engine can fail over. Before the first frame
  * that is a rejection of `attach`, after it a call to `onFatal`.
  */
-import { createStartupStallWatch } from '../failover'
+import { waitUntilPlayable } from './ready'
 import type {
   AttachOptions,
   AttachResult,
@@ -46,36 +46,6 @@ export const createSourceDriver = (
     fatalHandler = undefined
   }
 
-  const waitUntilPlayable = (signal: AbortSignal, onFail: () => void) =>
-    new Promise<void>((resolve, reject) => {
-      const stall = createStartupStallWatch(
-        () => fail(new Error('startup-stall')),
-        deps.stallMs
-      )
-      const cleanup = () => {
-        stall.dispose()
-        video.removeEventListener('canplay', onCanPlay)
-        video.removeEventListener('error', onError)
-        signal.removeEventListener('abort', onAbort)
-      }
-      const fail = (error: Error) => {
-        cleanup()
-        onFail()
-        reject(error)
-      }
-      const onCanPlay = () => {
-        cleanup()
-        resolve()
-      }
-      const onError = () => fail(new Error('media-error'))
-      const onAbort = () =>
-        fail(new DOMException('Load aborted', 'AbortError') as Error)
-      if (signal.aborted) return onAbort()
-      video.addEventListener('canplay', onCanPlay)
-      video.addEventListener('error', onError)
-      signal.addEventListener('abort', onAbort)
-    })
-
   return {
     async attach(source, options: AttachOptions): Promise<AttachResult> {
       release()
@@ -86,7 +56,7 @@ export const createSourceDriver = (
       const Hls = isHls(source.format) ? await loadHls() : undefined
       if (signal.aborted) throw new DOMException('Load aborted', 'AbortError')
 
-      const ready = waitUntilPlayable(signal, release)
+      const ready = waitUntilPlayable(video, signal, release, deps.stallMs)
       if (Hls?.isSupported()) {
         const instance = new Hls({ startPosition: startAt || -1 })
         hls = instance
