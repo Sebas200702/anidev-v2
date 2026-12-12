@@ -107,6 +107,9 @@ const stores = streams.flatMap(({ provider, url }) => {
         <button
           type="button"
           data-theme-play={audioUrl}
+          data-theme-title={song}
+          data-theme-artist={artist}
+          data-theme-cover={coverUrl}
           aria-pressed="false"
           aria-label={`Play ${song}`}
           class="group/play bg-editorial-accent hover:bg-brand-600 focus-visible:outline-focus ml-1 grid size-8 cursor-pointer place-items-center rounded-full text-neutral-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"

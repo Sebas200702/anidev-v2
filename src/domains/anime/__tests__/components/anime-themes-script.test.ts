@@ -1,139 +1,146 @@
 // @vitest-environment happy-dom
 /**
- * Unit tests for the shared theme preview player.
+ * Unit tests for the theme play buttons driven by the unified player.
  *
  * @module domains/anime/__tests__/components/anime-themes-script
  */
 import { initThemePlayer } from '@anime/components/anime-themes/script'
+import { setActiveControls } from '@player/services/coordinator'
+import { createInitialState } from '@player/stores/use-player-store/initial'
+import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
+import { playerStore } from '@player/stores/use-player-store/store'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-class FakeAudio extends EventTarget {
-  static last: FakeAudio | undefined
-  static nextPlay: () => Promise<void> = () => Promise.resolve()
-  src = ''
-  preload = ''
-  currentTime = 0
-  duration = Number.NaN
-  pause = vi.fn()
-  play = vi.fn(() => FakeAudio.nextPlay())
-  constructor() {
-    super()
-    FakeAudio.last = this
-  }
-}
+const A = '/media/music/1/audio'
+const B = '/media/music/2/audio'
 
-vi.stubGlobal('Audio', FakeAudio)
-
-const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 const buttons = (source: string) => [
   ...document.querySelectorAll<HTMLButtonElement>(
     `[data-theme-play="${source}"]`
   ),
 ]
-const click = (element: Element) =>
-  element.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+const click = (element: Element, init: MouseEventInit = {}) =>
+  element.dispatchEvent(new MouseEvent('click', { bubbles: true, ...init }))
 const card = (id: string) => document.getElementById(id) as HTMLElement
-const audio = () => FakeAudio.last as FakeAudio
+const state = () => playerStore.getState()
+const setPlayback = (patch: Partial<ReturnType<typeof state>['playback']>) =>
+  playerStore.setState((current) => ({
+    playback: { ...current.playback, ...patch },
+  }))
 
+const controls = {
+  play: vi.fn(),
+  pause: vi.fn(),
+  toggle: vi.fn(),
+  seek: vi.fn(),
+  setVolume: vi.fn(),
+}
 let dispose: () => void
 
 beforeEach(() => {
-  FakeAudio.nextPlay = () => Promise.resolve()
+  playerStore.setState(createInitialState(), true)
+  setActiveControls(controls)
+  vi.clearAllMocks()
   document.body.innerHTML = `
     <article id="grid" data-theme-card>
-      <button data-theme-play="a.mp3"><svg id="icon"></svg></button>
+      <button data-theme-play="${A}" data-theme-title="Yuusha"
+        data-theme-artist="YOASOBI" data-theme-cover="/c.jpg"><svg id="icon"></svg></button>
       <span data-theme-time="1:30">1:30</span>
     </article>
     <div id="list" data-theme-card>
-      <button data-theme-play="a.mp3"></button>
+      <button data-theme-play="${A}"></button>
     </div>
-    <button data-theme-play="b.mp3"></button>
+    <button data-theme-play="${B}" aria-label="Play Haru"></button>
     <button id="empty" data-theme-play=""></button>
+    <button id="foreign" data-theme-play="song.mp3"></button>
   `
   dispose = initThemePlayer()
 })
 
-afterEach(() => dispose())
+afterEach(() => {
+  dispose()
+  setActiveControls(undefined)
+})
 
 describe('initThemePlayer', () => {
-  it('plays a source and presses every twin', () => {
+  it('plays the track through the player with the button labels', () => {
     click(document.getElementById('icon') as Element)
-    expect(audio().src).toBe('a.mp3')
-    expect(audio().preload).toBe('none')
-    for (const twin of buttons('a.mp3'))
+    expect(selectCurrentItem(state())).toMatchObject({
+      resourceId: 'music:1',
+      title: 'Yuusha',
+      subtitle: 'YOASOBI',
+      artworkUrl: '/c.jpg',
+    })
+  })
+
+  it('falls back to the aria-label when there is no title', () => {
+    click(buttons(B)[0])
+    expect(selectCurrentItem(state())?.title).toBe('Play Haru')
+  })
+
+  it('enqueues on shift+click and keeps the current track', () => {
+    click(buttons(A)[0])
+    click(buttons(B)[0], { shiftKey: true })
+    expect(state().queue.order).toHaveLength(2)
+    expect(selectCurrentItem(state())?.resourceId).toBe('music:1')
+  })
+
+  it('toggles pause instead of replaying the current track', () => {
+    click(buttons(A)[0])
+    click(buttons(A)[1])
+    expect(controls.toggle).toHaveBeenCalledTimes(1)
+    expect(state().queue.order).toHaveLength(1)
+  })
+
+  it('presses every twin of the playing track', () => {
+    click(buttons(A)[0])
+    setPlayback({ status: 'playing' })
+    for (const twin of buttons(A))
       expect(twin.getAttribute('aria-pressed')).toBe('true')
-  })
-
-  it('stops when a twin is clicked again', () => {
-    click(buttons('a.mp3')[0])
-    click(buttons('a.mp3')[1])
-    expect(audio().pause).toHaveBeenCalled()
-    expect(buttons('a.mp3')[0].getAttribute('aria-pressed')).toBe('false')
-    expect(card('grid').style.getPropertyValue('--theme-progress')).toBe('0%')
-  })
-
-  it('switches to another source, resetting the first', () => {
-    click(buttons('a.mp3')[0])
-    click(buttons('b.mp3')[0])
-    expect(audio().src).toBe('b.mp3')
-    expect(buttons('a.mp3')[0].getAttribute('aria-pressed')).toBe('false')
-    expect(buttons('b.mp3')[0].getAttribute('aria-pressed')).toBe('true')
+    expect(buttons(B)[0].getAttribute('aria-pressed')).toBe('false')
+    setPlayback({ status: 'paused' })
+    expect(buttons(A)[0].getAttribute('aria-pressed')).toBe('false')
   })
 
   it('reports progress on the cards and restores the clock', () => {
-    click(buttons('a.mp3')[0])
-    audio().currentTime = 15
-    audio().duration = 60
-    audio().dispatchEvent(new Event('timeupdate'))
+    click(buttons(A)[0])
+    setPlayback({
+      status: 'playing',
+      durationSeconds: 60,
+      positionAt: { position: 15, wallClock: Date.now() },
+    })
     expect(card('grid').style.getPropertyValue('--theme-progress')).toBe('25%')
     expect(card('list').style.getPropertyValue('--theme-progress')).toBe('25%')
     const clock = card('grid').querySelector('[data-theme-time]')
     expect(clock?.textContent).toBe('0:15')
-    audio().dispatchEvent(new Event('ended'))
+    click(buttons(B)[0])
     expect(clock?.textContent).toBe('1:30')
+    expect(card('grid').style.getPropertyValue('--theme-progress')).toBe('0%')
   })
 
-  it('disables every twin of a source that fails to load', () => {
-    click(buttons('a.mp3')[0])
-    audio().dispatchEvent(new Event('error'))
-    for (const twin of buttons('a.mp3')) {
+  it('disables every twin of a track that cannot be played', () => {
+    click(buttons(A)[0])
+    setPlayback({ status: 'error' })
+    for (const twin of buttons(A)) {
       expect(twin.disabled).toBe(true)
       expect(twin.getAttribute('aria-label')).toBe('Preview unavailable')
     }
-    audio().dispatchEvent(new Event('error'))
-    expect(buttons('b.mp3')[0].disabled).toBe(false)
+    expect(buttons(B)[0].disabled).toBe(false)
   })
 
-  it('resets the button when playback is refused', async () => {
-    FakeAudio.nextPlay = () => Promise.reject(new Error('NotAllowed'))
-    click(buttons('a.mp3')[0])
-    await flush()
-    expect(buttons('a.mp3')[0].getAttribute('aria-pressed')).toBe('false')
-  })
-
-  it('keeps a newer preview when an older play is refused', async () => {
-    FakeAudio.nextPlay = () => Promise.reject(new Error('Aborted'))
-    click(buttons('a.mp3')[0])
-    FakeAudio.nextPlay = () => Promise.resolve()
-    click(buttons('b.mp3')[0])
-    await flush()
-    expect(buttons('b.mp3')[0].getAttribute('aria-pressed')).toBe('true')
-  })
-
-  it('ignores sourceless buttons and stray clicks', () => {
+  it('ignores sourceless buttons, foreign urls and stray clicks', () => {
     click(document.getElementById('empty') as Element)
+    click(document.getElementById('foreign') as Element)
     click(document.body)
-    document.dispatchEvent(new MouseEvent('click'))
-    expect(document.querySelector('[aria-pressed]')).toBeNull()
+    expect(state().queue.order).toHaveLength(0)
   })
 
   it('replaces the previous listener and stops on dispose', () => {
     const second = initThemePlayer()
-    click(buttons('a.mp3')[0])
-    expect(buttons('a.mp3')[0].getAttribute('aria-pressed')).toBe('true')
+    click(buttons(A)[0])
+    expect(state().queue.order).toHaveLength(1)
     second()
-    expect(buttons('a.mp3')[0].getAttribute('aria-pressed')).toBe('false')
-    click(buttons('a.mp3')[0])
-    expect(buttons('a.mp3')[0].getAttribute('aria-pressed')).toBe('false')
+    click(buttons(B)[0])
+    expect(state().queue.order).toHaveLength(1)
   })
 })

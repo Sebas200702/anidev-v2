@@ -1,91 +1,91 @@
 // @vitest-environment happy-dom
 /**
- * Unit tests for the quick-search theme preview player.
+ * Unit tests for the quick-search theme playback through the player.
  *
  * @module shared/__tests__/components/quick-search-audio
  */
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { stopAudio, toggleAudio } from '@components/quick-search/render/audio'
+import { toggleAudio } from '@components/quick-search/render/audio'
+import { setActiveControls } from '@player/services/coordinator'
+import { createInitialState } from '@player/stores/use-player-store/initial'
+import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
+import { playerStore } from '@player/stores/use-player-store/store'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const play = vi.fn(() => Promise.resolve())
-const pause = vi.fn()
-const players: FakeAudio[] = []
-
-class FakeAudio {
-  src = ''
-  onended: (() => void) | null = null
-  play = play
-  pause = pause
-  constructor() {
-    players.push(this)
-  }
+const controls = {
+  play: vi.fn(),
+  pause: vi.fn(),
+  toggle: vi.fn(),
+  seek: vi.fn(),
+  setVolume: vi.fn(),
 }
 
-vi.stubGlobal('Audio', FakeAudio)
-
-const makeButton = (source?: string) => {
+const makeButton = (source?: string, title = 'Yuusha') => {
   const button = document.createElement('button')
   if (source) button.dataset.qsPlay = source
+  button.dataset.qsTitle = title
+  document.body.append(button)
   return button
 }
+const setPlayback = (patch: Record<string, unknown>) =>
+  playerStore.setState((state) => ({
+    playback: { ...state.playback, ...patch },
+  }))
 
 beforeEach(() => {
-  stopAudio()
-  play.mockClear()
-  pause.mockClear()
-})
-
-afterAll(() => {
-  vi.unstubAllGlobals()
+  document.body.innerHTML = ''
+  playerStore.setState(createInitialState(), true)
+  setActiveControls(controls)
+  vi.clearAllMocks()
 })
 
 describe('quick-search audio', () => {
   it('ignores a button without a source', () => {
-    stopAudio()
     toggleAudio(makeButton())
-    expect(play).not.toHaveBeenCalled()
+    expect(playerStore.getState().queue.order).toHaveLength(0)
   })
 
-  it('plays a source and marks its button pressed', () => {
-    const button = makeButton('/a.mp3')
+  it('plays the track through the player and presses its button', () => {
+    const button = makeButton('/media/music/4/audio')
     toggleAudio(button)
-    expect(players).toHaveLength(1)
-    expect(players[0]?.src).toBe('/a.mp3')
-    expect(play).toHaveBeenCalledOnce()
+    expect(selectCurrentItem(playerStore.getState())).toMatchObject({
+      resourceId: 'music:4',
+      title: 'Yuusha',
+    })
+    setPlayback({ status: 'playing' })
     expect(button.getAttribute('aria-pressed')).toBe('true')
   })
 
-  it('pauses when the playing button is pressed again', () => {
-    const button = makeButton('/a.mp3')
+  it('toggles playback when the current track is pressed again', () => {
+    const button = makeButton('/media/music/4/audio')
     toggleAudio(button)
     toggleAudio(button)
-    expect(pause).toHaveBeenCalled()
-    expect(button.getAttribute('aria-pressed')).toBe('false')
+    expect(controls.toggle).toHaveBeenCalledOnce()
   })
 
-  it('stops the previous row when another starts, reusing one player', () => {
-    const first = makeButton('/a.mp3')
-    const second = makeButton('/b.mp3')
+  it('moves the pressed state to the row that starts', () => {
+    const first = makeButton('/media/music/4/audio')
+    const second = makeButton('/media/music/5/audio', 'Haru')
     toggleAudio(first)
+    setPlayback({ status: 'playing' })
     toggleAudio(second)
+    setPlayback({ status: 'playing' })
     expect(first.getAttribute('aria-pressed')).toBe('false')
     expect(second.getAttribute('aria-pressed')).toBe('true')
-    expect(players).toHaveLength(1)
-    expect(players[0]?.src).toBe('/b.mp3')
   })
 
-  it('releases the button when the track ends', () => {
-    const button = makeButton('/a.mp3')
-    toggleAudio(button)
-    players[0]?.onended?.()
-    expect(button.getAttribute('aria-pressed')).toBe('false')
+  it('enqueues on shift+click without replacing the current track', () => {
+    toggleAudio(makeButton('/media/music/4/audio'))
+    toggleAudio(makeButton('/media/music/5/audio', 'Haru'), true)
+    expect(playerStore.getState().queue.order).toHaveLength(2)
+    expect(selectCurrentItem(playerStore.getState())?.resourceId).toBe(
+      'music:4'
+    )
   })
 
-  it('disables the button when playback is refused', async () => {
-    play.mockImplementationOnce(() => Promise.reject(new Error('blocked')))
-    const button = makeButton('/a.mp3')
+  it('disables the button of a track that cannot be played', () => {
+    const button = makeButton('/media/music/4/audio')
     toggleAudio(button)
-    await vi.waitFor(() => expect(button.disabled).toBe(true))
-    expect(button.getAttribute('aria-pressed')).toBe('false')
+    setPlayback({ status: 'error' })
+    expect(button.disabled).toBe(true)
   })
 })

@@ -1,11 +1,13 @@
 /**
- * Selectors and hooks over the player state, shared by every surface.
+ * Pure selectors over the player state.
  *
  * @module domains/player/stores/use-player-store/selectors
+ * @remarks
+ * Framework-free: vanilla scripts import this file (not the barrel) so React
+ * is never pulled in. The hooks built on top live in `selector-hooks.ts`.
  */
 import { getCurrentUid } from '@player/services/queue'
 import type { MediaItem } from '@player/types'
-import { usePlayerStore } from './hook'
 import type { PlayerState } from './types'
 
 /** Item at the queue cursor, or `undefined` for an empty queue. */
@@ -16,26 +18,31 @@ export const selectCurrentItem = (
   return uid === undefined ? undefined : state.queue.items[uid]
 }
 
-/** Upcoming items in play order (after the cursor). */
+/** Upcoming uids in play order (after the cursor). */
 export const selectUpcomingUids = (state: PlayerState): string[] =>
   state.queue.playOrder.slice(state.queue.cursor + 1)
 
-/** Subscribes to the current item. */
-export const useCurrentItem = () => usePlayerStore(selectCurrentItem)
+/** Length of the loaded item in seconds (0 while unknown). */
+export const selectDuration = (state: PlayerState): number =>
+  state.playback.durationSeconds ??
+  selectCurrentItem(state)?.durationSeconds ??
+  0
 
-/** Subscribes to the playback status. */
-export const usePlaybackStatus = () =>
-  usePlayerStore((state) => state.playback.status)
+/** What the current item says about one music track. */
+export type TrackStatus = 'idle' | 'playing' | 'paused' | 'error'
 
-/** Subscribes to the playback position in seconds (updates a few times/s). */
-export const usePlaybackPosition = () =>
-  usePlayerStore((state) => state.playback.positionAt.position)
-
-/** Subscribes to the length of the loaded item (0 while unknown). */
-export const usePlaybackDuration = () =>
-  usePlayerStore(
-    (state) =>
-      state.playback.durationSeconds ??
-      selectCurrentItem(state)?.durationSeconds ??
-      0
-  )
+/**
+ * Status of track `musicId` for launcher buttons: `idle` unless it is the
+ * current item, otherwise how it is playing.
+ */
+export const selectTrackStatus = (
+  state: PlayerState,
+  musicId: number | undefined
+): TrackStatus => {
+  const current = selectCurrentItem(state)
+  if (current?.kind !== 'music' || current.payload.musicId !== musicId)
+    return 'idle'
+  const { status } = state.playback
+  if (status === 'playing' || status === 'error') return status
+  return status === 'paused' ? 'paused' : 'idle'
+}

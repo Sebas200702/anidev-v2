@@ -9,10 +9,15 @@ export { startPlayerPersistence } from './persist'
 export { createPlayerStore, playerStore } from './store'
 export type { PlayerState } from './types'
 export {
-  selectCurrentItem,
-  selectUpcomingUids,
   useCurrentItem,
   usePlaybackDuration,
   usePlaybackPosition,
   usePlaybackStatus,
+} from './selector-hooks'
+export {
+  selectCurrentItem,
+  selectDuration,
+  selectTrackStatus,
+  selectUpcomingUids,
 } from './selectors'
+export type { TrackStatus } from './selectors'

@@ -1,12 +1,12 @@
 ---
 /**
- * SongPlay — the preview button of a music card, driven by the shared
- * anime-themes player through `data-theme-play`.
+ * SongPlay — the preview button of a music card; it dispatches to the
+ * persistent player through the anime-themes script and `data-theme-play`.
  *
  * @module domains/search/components/song-parts/song-play
  * @remarks
- * The player flips `aria-pressed`; the button shows pause and turns white
- * while it plays. Loads the player script, which Astro bundles once per page.
+ * The script mirrors the player on `aria-pressed`; the button shows pause
+ * and turns white while it plays. Loads the player script, which Astro bundles once per page.
  */
 import { Icon } from '@components/icon'
 import {
@@ -17,18 +17,32 @@ import {
 interface Props {
   audioUrl: string
   title: string
+  /** Artist line shown by the player. */
+  artist?: string
+  /** Cover shown by the player. */
+  coverUrl?: string
   /** Shape and position classes (size, radius, offsets). */
   class: string
   /** Classes of the glyph (its size). */
   iconClass?: string
 }
 
-const { audioUrl, title, class: className, iconClass = 'size-4' } = Astro.props as Props
+const {
+  audioUrl,
+  title,
+  artist,
+  coverUrl,
+  class: className,
+  iconClass = 'size-4',
+} = Astro.props as Props
 ---
 
 <button
   type="button"
   data-theme-play={audioUrl}
+  data-theme-title={title}
+  data-theme-artist={artist}
+  data-theme-cover={coverUrl}
   aria-pressed="false"
   aria-label={`Play ${title} preview`}
   class:list={[
