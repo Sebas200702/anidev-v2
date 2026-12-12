@@ -17,22 +17,22 @@ Architecture and full requirement list: `docs/research/unified-media-player.md` 
 
 ## Tasks
 
-| ID  | S#         | Unit                                                                                                                                        | Status  | Commit |
-| --- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------ |
-| A0  | S10        | Architecture + requirements document (`docs/research/unified-media-player.md`) and this feature doc                                         | done    | —      |
-| D0  | S1–S9      | Mockups per experience in `docs/mockups/player/` (shell, episode, trailer, music, manga) + `shared-patterns.md` v3 — awaiting user approval | review  |        |
-| F0  | S1, S2, S9 | Core: types, queue reducer, seeded shuffle, commands, zustand store, LocalTransport, persistence                                            | pending |        |
-| F1  | S1, S5, S8 | Persistent MediaShell + PlayerDock + MiniPlayer + basic coordinator + MusicEngine (audio); vanilla launchers to `dispatch`; play log        | pending |        |
-| F2  | S3, S8     | EpisodeEngine in the shell: real resume, failover kept, auto-hiding skip, speed, shortcuts, Media Session; delete legacy player             | pending |        |
-| F3  | S2         | QueuePanel: reorder (drag + keyboard), history, shuffle/repeat, crossfade + preload, playlists/mixes into the queue                         | pending |        |
-| F4  | S3         | Language × mode matrix, subtitle styling, Document PiP, next-episode overlay                                                                | pending |        |
-| F5  | S5         | Audio/video mode, versions/resolutions, karaoke view, previews slot, loudness                                                               | pending |        |
-| F6  | S6         | YouTubeEngine with poster facade, arbitrary YouTube links                                                                                   | pending |        |
-| F7  | S3         | Remote Playback / Cast / AirPlay                                                                                                            | pending |        |
-| F8  | S7         | Manga reader on `ApiMangaSource` (PR #231 chapters/pages API) + fixtures (modes, zoom, languages, animations)                               | pending |        |
-| F9  | S4         | Filter pipeline: deblock/denoise, deband, upscalers, output resolution, presets (video + manga)                                             | pending |        |
-| F10 | S3         | Backend quality normalization / variant probe (coordinate with playback sessions)                                                           | pending |        |
-| F11 | S9         | Party mode: WS backend, PartyTransport, clock + drift sync                                                                                  | pending |        |
+| ID  | S#         | Unit                                                                                                                                       | Status  | Commit |
+| --- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ------ |
+| A0  | S10        | Architecture + requirements document (`docs/research/unified-media-player.md`) and this feature doc                                        | done    | —      |
+| D0  | S1–S9      | Mockups per experience in `docs/mockups/player/` (shell, episode, trailer, music, manga) + `shared-patterns.md` v11 — approved by the user | done    |        |
+| F0  | S1, S2, S9 | Core: types, queue reducer, seeded shuffle, commands, zustand store, LocalTransport, persistence                                           | pending |        |
+| F1  | S1, S5, S8 | Persistent MediaShell + PlayerDock + MiniPlayer + basic coordinator + MusicEngine (audio); vanilla launchers to `dispatch`; play log       | pending |        |
+| F2  | S3, S8     | EpisodeEngine in the shell: real resume, failover kept, auto-hiding skip, speed, shortcuts, Media Session; delete legacy player            | pending |        |
+| F3  | S2         | QueuePanel: reorder (drag + keyboard), history, shuffle/repeat, crossfade + preload, playlists/mixes into the queue                        | pending |        |
+| F4  | S3         | Language × mode matrix, subtitle styling, Document PiP, next-episode overlay                                                               | pending |        |
+| F5  | S5         | Audio/video mode, versions/resolutions, karaoke view, previews slot, loudness                                                              | pending |        |
+| F6  | S6         | YouTubeEngine with poster facade, arbitrary YouTube links                                                                                  | pending |        |
+| F7  | S3         | Remote Playback / Cast / AirPlay                                                                                                           | pending |        |
+| F8  | S7         | Manga reader on `ApiMangaSource` (PR #231 chapters/pages API) + fixtures (modes, zoom, languages, animations)                              | pending |        |
+| F9  | S4         | Filter pipeline: deblock/denoise, deband, upscalers, output resolution, presets (video + manga)                                            | pending |        |
+| F10 | S3         | Backend quality normalization / variant probe (coordinate with playback sessions)                                                          | pending |        |
+| F11 | S9         | Party mode: WS backend, PartyTransport, clock + drift sync                                                                                 | pending |        |
 
 UI tasks start from a user-approved mockup. Phases touching `src/domains/streaming/**`, `/api/stream/*` or the Video.js player coordinate with `playback-resilience.md` / `silent-playback.md`.
 
@@ -60,4 +60,5 @@ UI tasks start from a user-approved mockup. Phases touching `src/domains/streami
 - **L20 (2026-12-12, user, verbatim):** "sacaria la mejora de imagen y la pondria en otro boton de calidad y a estos botones le colocaria iconos acompañando el texto" → image enhancement leaves the quality menu and becomes its own "MEJORA" ticket next to "CALIDAD" (off / presets / filter, hint on low-resolution sources, link to image settings); every bar ticket gets a leading icon. shared-patterns 15.6 goes to v11. Sent to all four workers.
 - **L21 (2026-12-12, user, verbatim):** "que el de musica utilice las tarjetas horizontales que usa la busqueda" → music lists in the player (queue rows, up next, history) reuse the search horizontal song card (`src/domains/search/components/search-song-card`): cover with corner play stamp, badge + title, artist + mono meta, waveform progress lane, hard-shadow lift on the playing row; queue actions replace the store links. shared-patterns 15.2 gets the music row variant (v12). Sent to MUSIC and SHELL.
 - **L22 (2026-12-12, user, verbatim):** "no mejor deja el componente que estaba antes para que se parezca a los demas items de la cola" → L21 reverted: music queue rows go back to the generic QueueColumn row so every queue item looks alike; shared-patterns back to v11 (no SongRow variant).
-- **Next:** user reviews the round-5 mockups and answers the open design questions, then F0.
+- **L23 (2026-12-12, user, verbatim):** "si cámbialo por mejora, y ahora si comitea los mokups y empiesa la contruccion multiagentica de el reproductor" → mockups approved (D0 done; the fullscreen ANIME4K chip becomes MEJORA). Construction starts with Orca workers in separate worktrees: wave 1 = F0 (`feat/player-core`) and F10 (`feat/stream-variant-probe`), which are independent; F1 starts after F0.
+- **Next:** wave 1 (F0, F10) running; then F1 on top of F0 and answers the open design questions, then F0.
