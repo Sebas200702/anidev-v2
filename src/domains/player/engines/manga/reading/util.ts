@@ -53,3 +53,14 @@ export const buildSpreads = (pages: readonly MangaPage[]): number[][] => {
   flush()
   return spreads
 }
+
+/** Records a page's real size in place, once its image has loaded. */
+export const withPageSize = (
+  pages: MangaPage[],
+  index: number,
+  width: number,
+  height: number
+): void => {
+  const page = pages.find((candidate) => candidate.index === index)
+  if (page) Object.assign(page, { width, height })
+}

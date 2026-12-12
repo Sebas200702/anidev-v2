@@ -3,4 +3,5 @@
  *
  * @module domains/player/engines/manga/preload
  */
-export { diffWindow, preloadWindow } from './util'
+export { PagePreloader } from './service'
+export { bufferedPages, diffWindow, preloadWindow } from './util'

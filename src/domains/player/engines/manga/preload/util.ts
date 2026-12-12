@@ -26,3 +26,9 @@ export const diffWindow = (
   load: next.filter((index) => !previous.includes(index)),
   release: previous.filter((index) => !next.includes(index)),
 })
+
+/** Pages loaded from the start up to the end of the window. */
+export const bufferedPages = (position: number, count: number): number => {
+  const window = preloadWindow(position, count)
+  return window.length > 0 ? window[window.length - 1] + 1 : 0
+}
