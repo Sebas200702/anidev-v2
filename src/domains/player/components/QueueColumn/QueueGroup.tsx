@@ -1,0 +1,88 @@
+/**
+ * QueueGroup — one titled group of the queue list, presentational.
+ *
+ * @module domains/player/components/QueueColumn/QueueGroup
+ * @remarks
+ * While a row of the group is dragged, a dashed placeholder marks the slot
+ * where it would land; the dragged row keeps its place in the markup (it is
+ * `fixed`), so its DOM node is never moved.
+ */
+import { Fragment, type Ref } from 'react'
+import { QueueRow, type QueueRowData, type QueueRowEditing } from './QueueRow'
+import type { DragState } from './use-queue-drag'
+
+/** Props of {@link QueueGroup}. */
+export interface QueueGroupProps {
+  title: string
+  rows: QueueRowData[]
+  onSelect: (uid: string) => void
+  /** Editing hooks for the row at an index; omit for read-only groups. */
+  editing?: (index: number) => QueueRowEditing
+  drag?: DragState
+  listRef?: Ref<HTMLUListElement>
+  /** Ghost button at the right of the heading, for example "Vaciar". */
+  action?: { label: string; onClick: () => void }
+}
+
+const dragVars = ({ rect }: DragState) =>
+  ({
+    '--x': `${rect.x}px`,
+    '--y': `${rect.y}px`,
+    '--w': `${rect.w}px`,
+    '--dy': '0px',
+  }) as never
+
+/** Group of rows with an optional drag placeholder. */
+export function QueueGroup({
+  title,
+  rows,
+  onSelect,
+  editing,
+  drag,
+  listRef,
+  action,
+}: QueueGroupProps) {
+  if (rows.length === 0) return null
+  const others = rows.filter((row) => row.uid !== drag?.uid)
+  const slotUid = others[drag?.over ?? -1]?.uid
+  const placeholder = drag ? (
+    <li
+      key="placeholder"
+      aria-hidden="true"
+      style={{ '--h': `${drag.rect.h}px` } as never}
+      className="rounded-editorial border border-dashed border-brand-400 h-(--h)"
+    />
+  ) : null
+  return (
+    <section className="flex flex-col gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="font-label text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
+          {title}
+        </h3>
+        {action ? (
+          <button
+            type="button"
+            onClick={action.onClick}
+            className="font-label focus-visible:outline-focus cursor-pointer rounded-editorial px-2 py-1 text-[10px] tracking-[0.16em] text-neutral-400 uppercase hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2"
+          >
+            {action.label}
+          </button>
+        ) : null}
+      </div>
+      <ul ref={listRef} className="flex flex-col gap-2">
+        {rows.map((row, index) => (
+          <Fragment key={row.uid}>
+            {row.uid === slotUid ? placeholder : null}
+            <QueueRow
+              {...row}
+              onSelect={onSelect}
+              editing={editing?.(index)}
+              dragStyle={row.uid === drag?.uid ? dragVars(drag) : undefined}
+            />
+          </Fragment>
+        ))}
+        {drag && slotUid === undefined ? placeholder : null}
+      </ul>
+    </section>
+  )
+}

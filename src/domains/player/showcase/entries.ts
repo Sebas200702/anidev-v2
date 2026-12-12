@@ -97,10 +97,21 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'QueueColumn',
     owner: 'player',
     summary:
-      'Read-only side queue: the current item, what is next and the history, with generic rows.',
+      'Editable side queue: shuffle, repeat and crossfade controls, the current item, what is next (drag grip, play next, remove) and the history, with generic rows. The live column in the shell reorders by drag and Alt+Up / Alt+Down.',
     component: QueueColumnShowcase,
     fixture: queueRowsFixture,
-    controls: [{ name: 'summary', label: 'Summary', kind: 'text' }],
+    controls: [
+      { name: 'summary', label: 'Summary', kind: 'text' },
+      { name: 'isShuffle', label: 'Shuffle', kind: 'boolean' },
+      {
+        name: 'repeat',
+        label: 'Repeat',
+        kind: 'select',
+        options: ['off', 'all', 'one'],
+      },
+      { name: 'crossfadeSeconds', label: 'Crossfade (s)', kind: 'number' },
+      { name: 'canCrossfade', label: 'Has music', kind: 'boolean' },
+    ],
     stageClass: 'max-w-sm',
   },
 ]

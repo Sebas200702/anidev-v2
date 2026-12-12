@@ -98,30 +98,55 @@ describe('Timeline', () => {
 })
 
 describe('queue column', () => {
+  const actions = {
+    onSelect: noop,
+    onRemove: noop,
+    onPlayNext: noop,
+    onMove: noop,
+    onKeyMove: noop,
+    onClear: noop,
+    onClearHistory: noop,
+    onShuffle: noop,
+    onRepeat: noop,
+    onCrossfade: noop,
+  }
+  const render = (queue: ReturnType<typeof queueOf>) =>
+    renderToStaticMarkup(
+      <QueueColumnView
+        {...getQueueRows(queue)}
+        crossfadeSeconds={4}
+        actions={actions}
+      />
+    )
+
   it('groups current, upcoming and history rows', () => {
     const queue = queueOf('a', 'b', 'c')
-    const rows = getQueueRows({
-      ...queue,
-      cursor: 1,
-      history: ['a'],
-    })
+    const rows = getQueueRows({ ...queue, cursor: 1, history: ['a'] })
     expect(rows.current?.uid).toBe('b')
     expect(rows.upcoming.map((row) => row.uid)).toEqual(['c'])
     expect(rows.history.map((row) => row.uid)).toEqual(['a'])
     expect(rows.summary).toBe('3 ítems')
-    const html = renderToStaticMarkup(
-      <QueueColumnView {...rows} onSelect={noop} />
-    )
+    const html = render({ ...queue, cursor: 1, history: ['a'] })
     expect(html).toContain('Reproduciendo')
     expect(html).toContain('A continuación · 1')
     expect(html).toContain('Historial · 1')
   })
 
+  it('gives upcoming rows a grip, remove and, past the first, play next', () => {
+    const html = render(queueOf('a', 'b', 'c'))
+    expect(html).toContain('Reordenar b')
+    expect(html).toContain('Quitar c de la cola')
+    expect(html).toContain('Reproducir c a continuación')
+    expect(html).not.toContain('Reproducir b a continuación')
+    expect(html).not.toContain('Reordenar a')
+  })
+
+  it('shows the crossfade slider only when music is queued', () => {
+    expect(render(queueOf('a'))).toContain('Fundido')
+    expect(render(createQueueState())).not.toContain('Fundido')
+  })
+
   it('shows the empty state for an empty queue', () => {
-    const rows = getQueueRows(createQueueState())
-    const html = renderToStaticMarkup(
-      <QueueColumnView {...rows} onSelect={noop} />
-    )
-    expect(html).toContain('La cola está vacía')
+    expect(render(createQueueState())).toContain('La cola está vacía')
   })
 })
