@@ -3,6 +3,33 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.38.0](https://github.com/Sebas200702/anidev-v2/compare/v0.37.4...v0.38.0) (2026-12-12)
+
+### Features
+
+- **manga:** add chapter list service, silent refresher and provider client ([b78a941](https://github.com/Sebas200702/anidev-v2/commit/b78a9413d3bb9c9ca68a88ae4433c6ba447b8ac9))
+- **manga:** add chapter pages resolver, signed image proxy and image rate-limit bucket ([3576b8c](https://github.com/Sebas200702/anidev-v2/commit/3576b8c66e36f1b711c5407f7ab9758303c1a22a))
+- **manga:** add manga detail page, silent chapter list and minimal reader ([09cf8f0](https://github.com/Sebas200702/anidev-v2/commit/09cf8f093e6acb8a6bdfbe1c9d67131f88684e76))
+- **manga:** add manga_chapter and manga_chapter_source tables ([ed8c376](https://github.com/Sebas200702/anidev-v2/commit/ed8c376fb8cc2f74d453b9c3a65485e3e70e4b9d))
+- **manga:** cache proxied page images in Dragonfly with request coalescing ([be8a87e](https://github.com/Sebas200702/anidev-v2/commit/be8a87e40a67b078062867d936237894cdee1492))
+- **manga:** rotate throttled image retries through the scraper proxy pool ([5c936d2](https://github.com/Sebas200702/anidev-v2/commit/5c936d2b8f533d9de7300c596e00ca3db2148387))
+
+### Bug Fixes
+
+- **manga:** give the language-summary reduce an initial value ([02710ea](https://github.com/Sebas200702/anidev-v2/commit/02710eaf7898c1a71607cb9224613a5e460690c8))
+- **manga:** retry throttled image fetches and add optional egress proxy for the last attempt ([3eb28f8](https://github.com/Sebas200702/anidev-v2/commit/3eb28f80ac5a56192dd2323e41e3ee6a2b3ea5ad))
+- **manga:** retry transient image fetch failures, type upstream errors and add live reader e2e ([6c407cf](https://github.com/Sebas200702/anidev-v2/commit/6c407cfb3091f05e70190a9d657524f7909c9571))
+
+### Documentation
+
+- **manga:** add source audit report and manga-sources feature doc ([7592f3f](https://github.com/Sebas200702/anidev-v2/commit/7592f3f09e1ade513268fdc2ed5ce56d894672ce))
+- **manga:** close feature doc after integration and gate ([13c4349](https://github.com/Sebas200702/anidev-v2/commit/13c434967ad74c05d27e59b33d68078d305e5bfe))
+- **manga:** mark T5 and T6 done in feature doc ([66e11a1](https://github.com/Sebas200702/anidev-v2/commit/66e11a17430b6a405e07a4c7e8454443903d6421))
+- **manga:** record image cache, source measurement and proxy-pool decision ([eda66ff](https://github.com/Sebas200702/anidev-v2/commit/eda66ff0fa4658ea56c1409194038fd46b4efd99))
+- **manga:** record scraper T2 and T3 completion ([9105d4e](https://github.com/Sebas200702/anidev-v2/commit/9105d4e648f32dfe7038f1e646078c6e1fe58ee6))
+- **manga:** record T4 progress in feature doc ([26cf11c](https://github.com/Sebas200702/anidev-v2/commit/26cf11c229b252be3777fb93467305eb80587a35))
+- **manga:** record T5 and T6 progress in feature doc ([55adb34](https://github.com/Sebas200702/anidev-v2/commit/55adb341afc3308e6122c5ce356fd9964dc94528))
+
 ## [0.37.4](https://github.com/Sebas200702/anidev-v2/compare/v0.37.3...v0.37.4) (2026-12-12)
 
 ### Performance Improvements
