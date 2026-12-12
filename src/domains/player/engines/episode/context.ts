@@ -28,6 +28,8 @@ export interface EpisodeContext {
   /** Source playing now. */
   playing?: EpisodePlaybackSource
   isLoading: boolean
+  /** Rebinds the cue watcher after the subtitle tracks changed. */
+  watchCues?: () => void
   /** The viewer turned the soft subtitle track off (remembered per anime). */
   isSubtitleOff?: boolean
   /** Builds track elements (injected in tests). */

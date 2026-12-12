@@ -29,10 +29,34 @@ export interface MiniPrefs {
   snap: MiniSnap
 }
 
+/** Font of the subtitle overlay. */
+export type SubtitleFont = 'body' | 'serif' | 'mono'
+
+/** Text colour of the subtitle overlay (design-token swatches). */
+export type SubtitleColor = 'white' | 'yellow' | 'brand' | 'green'
+
+/** Outline of the subtitle text. */
+export type SubtitleOutline = 'none' | 'thin' | 'thick'
+
+/** How the episode subtitles are drawn (E11). */
+export interface SubtitleStyle {
+  font: SubtitleFont
+  /** Size as a percentage of the base size, 50-200. */
+  size: number
+  color: SubtitleColor
+  /** Background opacity, 0-1. */
+  backgroundOpacity: number
+  outline: SubtitleOutline
+  /** Vertical position from the bottom edge, 0-100 (slider scale). */
+  position: number
+}
+
 /** Video preferences. */
 export interface VideoPrefs {
   quality: QualityPref
   resume: ResumePref
+  /** Enqueue the next episode when an episode starts (E14). */
+  autoEnqueueNext: boolean
 }
 
 /** All persisted player preferences. */
@@ -45,5 +69,6 @@ export interface PlayerPrefs {
   /** Float the media into the mini-player when its dock scrolls out of view. */
   floatOnScroll: boolean
   video: VideoPrefs
+  subtitles: SubtitleStyle
   mini: MiniPrefs
 }

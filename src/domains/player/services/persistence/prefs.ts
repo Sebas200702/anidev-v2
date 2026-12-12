@@ -13,6 +13,7 @@ import {
   MINI_MIN_WIDTH_PX,
 } from '@player/constants'
 import type { PlayerPrefs } from '@player/types'
+import { sanitizeSubtitleStyle } from '@player/utils/subtitle-style'
 
 type Raw = Record<string, unknown>
 
@@ -42,6 +43,7 @@ export const sanitizePrefs = (input: unknown): PlayerPrefs => {
   const video = asRecord(raw.video)
   const quality = asRecord(video.quality)
   const mini = asRecord(raw.mini)
+  const subtitles = asRecord(raw.subtitles)
   const defaults = DEFAULT_PREFS
   return {
     volume: pickNumber(raw.volume, defaults.volume, 0, 1),
@@ -72,7 +74,12 @@ export const sanitizePrefs = (input: unknown): PlayerPrefs => {
         ['auto', 'start', 'ask'],
         defaults.video.resume
       ),
+      autoEnqueueNext: pickBoolean(
+        video.autoEnqueueNext,
+        defaults.video.autoEnqueueNext
+      ),
     },
+    subtitles: sanitizeSubtitleStyle(subtitles),
     mini: {
       x: pickNumber(mini.x, defaults.mini.x, 0, 100),
       y: pickNumber(mini.y, defaults.mini.y, 0, 100),

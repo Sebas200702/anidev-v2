@@ -23,7 +23,7 @@ describe('enforceSingleSubtitleTrack', () => {
     enforceSingleSubtitleTrack(tracks, 'Español')
     expect(tracks.map(({ mode }) => mode)).toEqual([
       'disabled',
-      'showing',
+      'hidden',
       'disabled',
     ])
   })

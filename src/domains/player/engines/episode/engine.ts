@@ -19,6 +19,7 @@ import type {
   MediaEngine,
 } from '@player/types'
 import { loadChapters } from './after-load'
+import { createCueWatcher } from './captions'
 import { CAPABILITIES } from './capabilities'
 import { fetchSkipSegments } from './chapters'
 import type { EpisodeContext } from './context'
@@ -77,6 +78,8 @@ export const createEpisodeEngine = (
     report,
     onExhausted: () => sourcesExhausted(ctx.item?.uid ?? 'episode'),
   })
+  const cueWatcher = createCueWatcher(video, (cues) => patchSession({ cues }))
+  ctx.watchCues = cueWatcher.watch
   const controls = createEpisodeControls(ctx, store)
   const unbind = bindVideoEvents(ctx, emit, store)
   setEpisodeControls(controls.public)
@@ -129,6 +132,7 @@ export const createEpisodeEngine = (
       ctx.recorder?.flush(video.currentTime, video.duration)
       ctx.controller.abort()
       unbind()
+      cueWatcher.dispose()
       ctx.driver.destroy()
       video.remove()
       setEpisodeControls(undefined)

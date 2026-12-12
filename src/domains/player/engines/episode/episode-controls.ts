@@ -71,6 +71,7 @@ export const createEpisodeControls = (
             activeSubtitleLabel(ctx),
             ctx.createTrack
           )
+          ctx.watchCues?.()
           return
         }
         void reopen()
@@ -107,6 +108,7 @@ export const createEpisodeControls = (
           isSubtitleOff: language === null,
         })
         syncSubtitleTracks(video, tracks, label, ctx.createTrack)
+        ctx.watchCues?.()
       },
       setRate(rate) {
         video.playbackRate = rate

@@ -30,6 +30,7 @@ const setup = ({ broken = [], levels, quality, resume }: SetupOptions = {}) => {
     prefs: {
       ...state.prefs,
       video: {
+        ...state.prefs.video,
         quality: quality ?? state.prefs.video.quality,
         resume: resume ?? 'auto',
       },

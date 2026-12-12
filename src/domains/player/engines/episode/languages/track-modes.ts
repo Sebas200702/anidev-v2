@@ -1,11 +1,12 @@
 /**
- * Keeps exactly one subtitle text track visible.
+ * Keeps exactly one subtitle text track active.
  *
  * @module domains/player/engines/episode/languages/track-modes
  * @remarks
- * Browsers may switch a second track to `showing` after load (a `default`
- * attribute, a language match), so the chosen label is enforced over every
- * subtitle/caption track. Chapters and metadata tracks are never touched.
+ * The chosen track runs `hidden` (loaded, cues fire, nothing drawn): the DOM
+ * overlay renders it. Browsers may switch a second track to `showing` after
+ * load (a `default` attribute, a language match), so the chosen label is
+ * enforced over every subtitle/caption track. Chapters and metadata tracks are never touched.
  */
 
 /** The part of a `TextTrack` this module reads and writes. */
@@ -28,8 +29,7 @@ export const enforceSingleSubtitleTrack = (
 ): void => {
   for (const track of Array.from(tracks)) {
     if (!track || !isSubtitleKind(track.kind)) continue
-    const mode =
-      label !== null && track.label === label ? 'showing' : 'disabled'
+    const mode = label !== null && track.label === label ? 'hidden' : 'disabled'
     if (track.mode !== mode) track.mode = mode
   }
 }

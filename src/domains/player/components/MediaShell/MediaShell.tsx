@@ -28,6 +28,8 @@ import {
   MangaDockBar,
   MangaMiniPage,
   MangaReader,
+  SubtitleOverlay,
+  SubtitleStylePanel,
 } from './lazy-surfaces'
 import { MediaLayer } from './MediaLayer'
 import { useDock } from './use-dock'
@@ -49,7 +51,11 @@ export function MediaShell() {
   const isFullscreen = useIsFullscreen()
 
   const [surface, setSurface] = useState<HTMLElement | null>(null)
-  useEffect(() => setSurface(surfaceRef.current), [])
+  const [overlay, setOverlay] = useState<HTMLElement | null>(null)
+  useEffect(() => {
+    setSurface(surfaceRef.current)
+    setOverlay(overlayRef.current)
+  }, [])
   const isDocked = mode === 'docked'
   const isMangaCurrent = currentKind === 'manga' && hasMounted
   const isEpisodeDock = dock.item?.kind === 'episode' && isDocked
@@ -94,6 +100,12 @@ export function MediaShell() {
             links={links}
             isFullscreen={isFullscreen}
           />
+        ) : null}
+        {overlay && currentKind === 'episode' && hasMounted ? (
+          <>
+            <SubtitleOverlay target={overlay} />
+            <SubtitleStylePanel target={overlay} />
+          </>
         ) : null}
         {isFullscreen && overlayRef.current && currentKind === 'episode' ? (
           <EpisodeFullscreenBar target={overlayRef.current} links={links} />

@@ -4,4 +4,5 @@
  * @module domains/player/engines/episode/matrix
  */
 export * from './types'
-export { buildLanguageMatrix, pickMode } from './util'
+export { pickMode } from './pick-mode'
+export { buildLanguageMatrix } from './util'

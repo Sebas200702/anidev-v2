@@ -6,12 +6,17 @@
  * MEJORA is shown but disabled until the image filters are integrated; its
  * hint tells why in plain words. Menus open downward.
  */
+import {
+  toggleSubtitlePanel,
+  useSubtitlePanelOpen,
+} from '@player/components/SubtitleOverlay'
 import { TICKET_CLASS, TicketMenu } from '@player/components/TicketMenu'
 import {
   IconBadgeCc,
   IconBadgeHd,
   IconGauge,
   IconSparkles,
+  IconTextCaption,
 } from '@tabler/icons-react'
 import {
   QualityMenuContent,
@@ -47,6 +52,7 @@ export function EpisodeTickets({
   rate,
   placement,
 }: EpisodeTicketsProps) {
+  const isStyleOpen = useSubtitlePanelOpen()
   return (
     <>
       <TicketMenu
@@ -76,6 +82,16 @@ export function EpisodeTickets({
         <IconSparkles {...ICON} />
         <span className="text-neutral-400 max-sm:hidden">Mejora</span>
         <span>No</span>
+      </button>
+      <button
+        type="button"
+        aria-pressed={isStyleOpen}
+        onClick={toggleSubtitlePanel}
+        className={TICKET_CLASS}
+      >
+        <IconTextCaption {...ICON} />
+        <span className="text-neutral-400 max-sm:hidden">Subtítulos</span>
+        <span>Estilo</span>
       </button>
       <TicketMenu
         icon={<IconGauge {...ICON} />}

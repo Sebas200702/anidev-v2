@@ -10,6 +10,7 @@
  */
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
+import type { CueLike } from '@player/utils/subtitle-cues'
 import type { ChapterCue } from '../chapters'
 import type { QualityOption } from '../quality'
 import type { ResumePrompt } from '../resume'
@@ -39,6 +40,8 @@ export interface EpisodeSession {
   /** Label of the original audio, e.g. `Japonés`. */
   originalLabel: string
   chapters: ChapterCue[]
+  /** Subtitle cues active now, drawn by the DOM overlay. */
+  cues: CueLike[]
   resume: { prompt: ResumePrompt; savedAt: number }
   isBuffering: boolean
 }
@@ -57,6 +60,7 @@ export const createEmptySession = (): EpisodeSession => ({
   isSubtitleOff: false,
   originalLabel: 'Japonés',
   chapters: [],
+  cues: [],
   resume: { prompt: 'none', savedAt: 0 },
   isBuffering: false,
 })

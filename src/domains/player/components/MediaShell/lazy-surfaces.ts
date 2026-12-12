@@ -38,3 +38,13 @@ export const MangaMiniPage = lazy(() =>
     default: m.MangaMiniPage,
   }))
 )
+export const SubtitleOverlay = lazy(() =>
+  import('@player/components/SubtitleOverlay').then((m) => ({
+    default: m.SubtitleOverlay,
+  }))
+)
+export const SubtitleStylePanel = lazy(() =>
+  import('@player/components/SubtitleStylePanel').then((m) => ({
+    default: m.SubtitleStylePanel,
+  }))
+)
