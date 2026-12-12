@@ -110,6 +110,8 @@ export const ErrorCodes = {
   /** Party room was closed and no longer accepts members — HTTP 409. */
   PARTY_ROOM_CLOSED: 'PARTY_ROOM_CLOSED',
   PARTY_MEMBER_NOT_FOUND: 'PARTY_MEMBER_NOT_FOUND',
+  PARTY_STALE_REVISION: 'PARTY_STALE_REVISION',
+  PARTY_COMMAND_IN_PROGRESS: 'PARTY_COMMAND_IN_PROGRESS',
 
   /** Character referenced by anime join table does not exist — HTTP 400. */
   ANIME_CHARACTER_NOT_FOUND: 'ANIME_CHARACTER_NOT_FOUND',

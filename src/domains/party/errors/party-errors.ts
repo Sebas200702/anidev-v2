@@ -48,3 +48,24 @@ export const partyMemberNotFound = (code: string, userId: string) =>
     code,
     userId,
   })
+
+/**
+ * Builds the 409 error for a command based on an outdated room revision.
+ *
+ * @remarks
+ * `currentRevision` lets the client rebase and retry without another request.
+ */
+export const partyStaleRevision = (code: string, currentRevision: number) =>
+  new DomainError(
+    ErrorCodes.PARTY_STALE_REVISION,
+    'Command is based on an outdated room revision',
+    { code, currentRevision }
+  )
+
+/** Builds the 409 error for a command id whose first delivery is still running. */
+export const partyCommandInProgress = (code: string, commandId: string) =>
+  new DomainError(
+    ErrorCodes.PARTY_COMMAND_IN_PROGRESS,
+    'Command is already being processed',
+    { code, commandId }
+  )

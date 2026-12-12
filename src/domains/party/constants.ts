@@ -32,6 +32,12 @@ export const ROOM_NAME_MAX_LENGTH = 80
 export const ROOM_PASSWORD_MIN_LENGTH = 8
 export const ROOM_PASSWORD_MAX_LENGTH = 128
 
+/** How long a command id is remembered, to answer retries with the same result. */
+export const COMMAND_DEDUPE_TTL_SECONDS = 300
+
+/** Largest JSON size, in bytes, of an opaque queue command payload. */
+export const MAX_QUEUE_PAYLOAD_BYTES = 8192
+
 /** Milliseconds between SSE keep-alive comments on a quiet connection. */
 export const SSE_HEARTBEAT_MS = 15_000
 

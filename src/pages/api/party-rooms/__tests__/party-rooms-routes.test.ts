@@ -5,6 +5,7 @@
  * @module pages/api/party-rooms/__tests__/party-rooms-routes
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { partyStaleRevision } from '@party/errors'
 import { authForbidden } from '@shared/errors/auth-errors'
 
 vi.mock('@config/env', async () => ({
@@ -23,8 +24,12 @@ const m = vi.hoisted(() => ({
   listMembers: vi.fn(),
   authorizeStream: vi.fn(),
   stream: vi.fn(),
+  submit: vi.fn(),
 }))
 vi.mock('@party/services/room', () => ({ partyRoomService: m }))
+vi.mock('@party/services/command', () => ({
+  partyCommandService: { submit: m.submit },
+}))
 vi.mock('@party/events', () => ({ createPartyEventStream: m.stream }))
 
 const routes = {
@@ -38,6 +43,7 @@ const routes = {
   members: await import('../[code]/members/index'),
   member: await import('../[code]/members/[userId]'),
   events: await import('../[code]/events'),
+  commands: await import('../[code]/commands'),
 }
 
 type RouteFn = (ctx: unknown) => Promise<Response>
@@ -92,6 +98,15 @@ describe('session guard', () => {
     ],
     ['events', routes.events.GET, { params: { code: CODE } }],
     ['time', routes.time.GET, {}],
+    [
+      'commands',
+      routes.commands.POST,
+      {
+        method: 'POST',
+        params: { code: CODE },
+        body: { id: 'c1', baseRevision: 0, type: 'pause' },
+      },
+    ],
   ])('%s answers 401 without a session', async (_name, route, options) => {
     const res = await call(route, { ...options, locals: {} })
     expect(res.status).toBe(401)
@@ -252,5 +267,59 @@ describe('GET /api/party-rooms/:code/events', () => {
 
     expect(res.status).toBe(403)
     expect(m.stream).not.toHaveBeenCalled()
+  })
+})
+
+describe('POST /api/party-rooms/:code/commands', () => {
+  const send = (body: unknown) =>
+    call(routes.commands.POST, {
+      method: 'POST',
+      params: { code: CODE },
+      body,
+    })
+
+  it('sequences a command for the session user and returns the revision', async () => {
+    m.submit.mockResolvedValue({ revision: 5, isDuplicate: false })
+    const command = {
+      id: 'c1',
+      baseRevision: 4,
+      type: 'seek',
+      payload: { position: 30 },
+    }
+
+    const res = await send(command)
+
+    expect(res.status).toBe(200)
+    expect(m.submit).toHaveBeenCalledWith('u1', CODE, command)
+    expect((await res.json()).data).toEqual({ revision: 5, isDuplicate: false })
+    expect(res.headers.get('Cache-Control')).toBe('private, no-store')
+  })
+
+  it('400s an invalid command without calling the service', async () => {
+    for (const body of [
+      { id: 'c1', baseRevision: 0, type: 'explode' },
+      { id: 'c1', baseRevision: 0, type: 'seek' },
+      { id: 'c1', baseRevision: -1, type: 'pause' },
+    ]) {
+      expect((await send(body)).status).toBe(400)
+    }
+    expect(m.submit).not.toHaveBeenCalled()
+  })
+
+  it('answers 409 with the current revision for a stale command', async () => {
+    m.submit.mockRejectedValue(partyStaleRevision(CODE, 9))
+
+    const res = await send({ id: 'c1', baseRevision: 0, type: 'pause' })
+
+    expect(res.status).toBe(409)
+    const body = await res.json()
+    expect(body.code).toBe('PARTY_STALE_REVISION')
+    expect(JSON.stringify(body)).toContain('"currentRevision":9')
+  })
+
+  it('answers 403 when the role lacks the permission', async () => {
+    m.submit.mockRejectedValue(authForbidden())
+    const res = await send({ id: 'c1', baseRevision: 0, type: 'pause' })
+    expect(res.status).toBe(403)
   })
 })
