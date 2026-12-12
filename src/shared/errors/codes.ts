@@ -121,6 +121,8 @@ export const ErrorCodes = {
   STREAM_NOT_CONFIGURED: 'STREAM_NOT_CONFIGURED',
   /** No `episode_source` row for the signed serial id — HTTP 404. */
   STREAM_SOURCE_NOT_FOUND: 'STREAM_SOURCE_NOT_FOUND',
+  /** Upstream subtitle file answered 4xx (gone or forbidden); retrying cannot help — HTTP 404. */
+  STREAM_SUBTITLE_UNAVAILABLE: 'STREAM_SUBTITLE_UNAVAILABLE',
   /** Sealed stream payload is corrupt or not an absolute http(s) URL — HTTP 400. */
   STREAM_SOURCE_INVALID: 'STREAM_SOURCE_INVALID',
   /** Upstream host is not in the streaming allow-list (SSRF guard) — HTTP 400. */
