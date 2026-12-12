@@ -36,6 +36,10 @@ export interface EpisodePayload {
 export interface MusicPayload {
   musicId: number
   versionId?: number
+  /** Theme version number (v1, v2...) that `/media/music/{id}/*?version=` takes. */
+  version?: number
+  /** Video resolution label (`720p`); only used in video mode. */
+  resolution?: string
   mode: 'audio' | 'video'
 }
 

@@ -1,140 +1,144 @@
 /**
- * Music engine over an `<audio>` element (audio mode).
+ * Music engine over an `<audio>` and a native `<video>` element.
  *
  * @module domains/player/engines/audio/engine
  * @remarks
- * Plays `/media/music/{id}/audio`. The element is created once and attached
- * once; it is never re-parented. Output goes through the single
- * `AudioContext` + `GainNode` graph, created on the first `play()` so it
- * always follows a user gesture. The coordinator warms the next track with
- * `preload` and crossfades by ramping two instances with `fadeTo`.
+ * Plays `/media/music/{id}/audio` or `/video` (`?version=`, `?resolution=`).
+ * Elements are attached once, never re-parented. Output goes through the
+ * single `AudioContext` graph, created on the first `play()` (a user
+ * gesture). The coordinator crossfades two instances with `fadeTo`; mode,
+ * version and resolution changes keep the position (see `transfer.ts`).
  */
-import type {
-  EngineCapabilities,
-  EngineEvent,
-  EngineLoadOptions,
-  EngineSnapshot,
-  MediaEngine,
-  MusicItem,
-} from '@player/types'
-import { type ContextFactory, createAudioGraph } from './graph'
-import {
-  getAudioSourceUrl,
-  getBufferedEnd,
-  getElementStatus,
-  toSeconds,
-} from './helpers'
+import type { EngineLoadOptions, MusicItem } from '@player/types'
+import { createMusicChanges } from './changes'
+import { MUSIC_CAPABILITIES } from './constants'
+import { createMusicElements } from './elements'
+import type { ElementFactories } from './elements'
+import { createEventHub } from './events'
+import { createAudioGraph } from './graph'
+import type { ContextFactory } from './graph'
+import { getItemUrl, getStorage, readSnapshot } from './helpers'
+import { createLoudnessTracker } from './loudness-tracker'
 import { waitUntilReady } from './ready'
+import {
+  isActiveMusicControls,
+  setMusicControls,
+  writeMusicPrefs,
+} from './session'
+import type { MusicEngine } from './types'
 
 /** Injection points, replaced by fakes in tests. */
-export interface AudioEngineDeps {
-  createAudio?: () => HTMLAudioElement
+export interface AudioEngineDeps extends ElementFactories {
   createContext?: ContextFactory
-}
-
-const CAPABILITIES: EngineCapabilities = {
-  seek: true,
-  rate: true,
-  quality: false,
-  captions: false,
-  audioTracks: false,
-  pip: false,
-  cast: false,
-  crossfade: true,
-  temporal: true,
+  storage?: Pick<Storage, 'getItem' | 'setItem'>
 }
 
 /** Creates a music engine; nothing is allocated until `load`/`play`. */
-export const createAudioEngine = (
-  deps: AudioEngineDeps = {}
-): MediaEngine<MusicItem> => {
-  const createAudio = deps.createAudio ?? (() => new Audio())
-  const audio = createAudio()
-  audio.preload = 'auto'
+export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
+  const hub = createEventHub()
+  const elements = createMusicElements(deps, hub)
   const graph = createAudioGraph(deps.createContext)
-  const listeners = new Set<(event: EngineEvent) => void>()
+  const loudness = createLoudnessTracker({
+    graph,
+    storage: deps.storage ?? getStorage(),
+  })
   let volume = 1
+  let rate = 1
   let isLoading = false
   let preloader: HTMLAudioElement | undefined
+  let item: MusicItem | undefined
 
-  const emit = (event: EngineEvent) => {
-    for (const listener of listeners) listener(event)
-  }
-  audio.addEventListener('timeupdate', () => emit({ type: 'timeupdate' }))
-  audio.addEventListener('ended', () => emit({ type: 'ended' }))
-  for (const type of ['playing', 'pause'])
-    audio.addEventListener(type, () => emit({ type: 'statuschange' }))
-  audio.addEventListener('error', () =>
-    emit({ type: 'error', message: 'audio-error', fatal: true })
-  )
+  const changes = createMusicChanges({
+    graph,
+    getItem: () => item,
+    getRate: () => rate,
+    getActive: elements.getActive,
+    getElement: elements.get,
+    swap(element) {
+      elements.activate(element)
+      loudness.attach(element)
+    },
+    freeze: (isFrozen) => {
+      elements.isFrozen = isFrozen
+    },
+    onChange: () => hub.emit({ type: 'infochange' }),
+  })
 
-  return {
+  const engine: MusicEngine = {
     kind: 'music',
-    capabilities: CAPABILITIES,
-    async load(item: MusicItem, { startAt, signal }: EngineLoadOptions) {
+    capabilities: MUSIC_CAPABILITIES,
+    async load(target: MusicItem, { startAt, signal }: EngineLoadOptions) {
+      item = target
       isLoading = true
-      audio.src = getAudioSourceUrl(item.payload.musicId)
-      const ready = waitUntilReady(audio, signal)
-      audio.load()
+      const { mode } = changes.begin(target)
+      const element = elements.get(mode)
+      const previous = elements.getActive()
+      if (element !== previous) previous.pause()
+      elements.activate(element)
+      element.src = getItemUrl(target, mode)
+      element.playbackRate = rate
+      const ready = waitUntilReady(element, signal)
+      element.load()
+      setMusicControls(engine)
+      loudness.begin(target.payload.musicId, changes.getNormalize())
       try {
         await ready
       } finally {
         isLoading = false
       }
-      if (startAt) audio.currentTime = startAt
-      emit({ type: 'ready' })
+      if (startAt) element.currentTime = startAt
+      hub.emit({ type: 'ready' })
     },
     async play() {
-      await graph.connect(audio)
-      audio.volume = 1
+      const active = elements.getActive()
+      await graph.connect(active)
       graph.setGain(volume)
-      await audio.play()
+      await active.play()
+      loudness.attach(active)
     },
-    pause: () => audio.pause(),
+    pause: () => elements.getActive().pause(),
     seek(seconds) {
-      audio.currentTime = seconds
+      elements.getActive().currentTime = seconds
     },
     setVolume(value) {
       volume = value
       if (graph.isConnected) graph.setGain(value)
-      else audio.volume = value
+      else elements.get('audio').volume = value
     },
-    setRate(rate) {
-      audio.playbackRate = rate
+    setRate(value) {
+      rate = value
+      elements.getActive().playbackRate = value
     },
-    getSnapshot(): EngineSnapshot {
-      return {
-        position: toSeconds(audio.currentTime),
-        duration: toSeconds(audio.duration),
-        buffered: getBufferedEnd(audio),
-        status: getElementStatus(audio, isLoading),
-      }
-    },
-    subscribe(listener) {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
-    },
-    async preload(item: MusicItem) {
-      preloader ??= createAudio()
+    getSnapshot: () => readSnapshot(elements.getActive(), isLoading),
+    subscribe: hub.subscribe,
+    async preload(next: MusicItem) {
+      preloader ??= (deps.createAudio ?? (() => new Audio()))()
       preloader.preload = 'auto'
-      preloader.src = getAudioSourceUrl(item.payload.musicId)
+      preloader.src = getItemUrl(next)
     },
     fadeTo(target, durationMs) {
       volume = target
       graph.rampTo(target, durationMs / 1000)
     },
-    attach(surface) {
-      audio.hidden = true
-      if (audio.parentNode !== surface) surface.append(audio)
+    attach: elements.attach,
+    setMode: (mode) => changes.change({ mode }),
+    setVersion: (version) => changes.change({ version, resolution: undefined }),
+    setResolution: (resolution) => changes.change({ resolution }),
+    setNormalize(isEnabled) {
+      changes.setNormalize(isEnabled)
+      writeMusicPrefs({ normalize: isEnabled })
+      if (!item) return
+      loudness.begin(item.payload.musicId, isEnabled)
+      loudness.attach(elements.getActive())
     },
     destroy() {
-      audio.pause()
-      audio.removeAttribute('src')
-      audio.load()
-      audio.remove()
-      if (preloader) preloader.removeAttribute('src')
+      elements.release()
+      preloader?.removeAttribute('src')
+      loudness.stop()
       graph.close()
-      listeners.clear()
+      hub.clear()
+      if (isActiveMusicControls(engine)) setMusicControls(undefined)
     },
   }
+  return engine
 }
