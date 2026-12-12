@@ -8,7 +8,7 @@
  * at the top (the orientation mpv and the pipeline use).
  */
 
-const clampIndex = (v, max) => Math.min(Math.max(v, 0), max - 1)
+import { at, bilinear } from './player-filters-image.mjs'
 
 /** Evaluates an RPN size such as `conv2d_tf.w 2 *`. */
 function evalSize(expression, sizes) {
@@ -44,36 +44,6 @@ const DEFINE = /^#define (\w+)(\([^)]*\))? \((max\()?(-?)\(?(\w+?)_tex(Off)?\(/
 const TERM =
   /result\s*\+?=\s*mat4\(([^)]*)\)\s*\*\s*(\w+)(?:\(\s*(-?[\d.e-]+),\s*(-?[\d.e-]+)\))?;/
 const BIAS = /result\s*\+=\s*vec4\(([^)]*)\);/
-
-const at = (image, x, y) => {
-  const i = (clampIndex(y, image.h) * image.w + clampIndex(x, image.w)) * 4
-  return [
-    image.data[i],
-    image.data[i + 1],
-    image.data[i + 2],
-    image.data[i + 3],
-  ]
-}
-
-function bilinear(image, u, v) {
-  const x = u * image.w - 0.5
-  const y = v * image.h - 0.5
-  const x0 = Math.floor(x)
-  const y0 = Math.floor(y)
-  const fx = x - x0
-  const fy = y - y0
-  const out = [0, 0, 0, 0]
-  for (const [dx, dy, w] of [
-    [0, 0, (1 - fx) * (1 - fy)],
-    [1, 0, fx * (1 - fy)],
-    [0, 1, (1 - fx) * fy],
-    [1, 1, fx * fy],
-  ]) {
-    const p = at(image, x0 + dx, y0 + dy)
-    for (let c = 0; c < 4; c++) out[c] += p[c] * w
-  }
-  return out
-}
 
 function runBlock(block, textures, width, height) {
   const defs = {}
