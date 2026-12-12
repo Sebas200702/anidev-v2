@@ -37,6 +37,7 @@ import { env } from '@config/env'
 import { DomainError, ValidationError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import { STREAM_KINDS, STREAM_MAX_MANIFEST_BYTES } from '../../constants'
+import { SOURCE_REF_PATTERN } from '../../source-ref'
 import {
   assertUpstreamHostAllowed,
   isUpstreamHostAllowed,
@@ -80,7 +81,6 @@ import { loadManifestSourceRow, serveWithSourceRefresh } from './source-row'
 
 const MANIFEST_SEGMENTS = 3
 const SUB_REQUEST_SEGMENTS = 5
-const SOURCE_ID_PATTERN = /^\d+$/
 const EXPIRY_PATTERN = /^\d+$/
 const HMAC_PATTERN = /^[0-9a-f]{64}$/
 const SEALED_BLOB_PATTERN = /^[A-Za-z0-9_-]+$/
@@ -111,7 +111,7 @@ export const parseStreamPath = (path: string): StreamPathParts => {
 
   const [sourceId = '', expiry = '', hmac = ''] = parts
   if (
-    !SOURCE_ID_PATTERN.test(sourceId) ||
+    !SOURCE_REF_PATTERN.test(sourceId) ||
     !EXPIRY_PATTERN.test(expiry) ||
     !HMAC_PATTERN.test(hmac)
   ) {
@@ -244,11 +244,11 @@ const collectPlayableSources = async (
 ): Promise<{
   sub: EpisodePlaybackSource[]
   dub: EpisodePlaybackSource[]
-  primarySourceId: number | undefined
+  primarySourceId: string | undefined
 }> => {
   const sub: EpisodePlaybackSource[] = []
   const dub: EpisodePlaybackSource[] = []
-  let primarySourceId: number | undefined
+  let primarySourceId: string | undefined
 
   for (const row of sourceRows) {
     if (row.audio !== 'sub' && row.audio !== 'dub') continue
@@ -290,7 +290,7 @@ const collectPlayableSources = async (
 }
 
 const mintEpisodeSubtitles = (
-  primarySourceId: number | undefined,
+  primarySourceId: string | undefined,
   subtitleRows: Awaited<
     ReturnType<typeof episodeSourceRepository.getEpisodeSubtitlesByEpisodeId>
   >
@@ -338,7 +338,7 @@ export const streamingService = {
     const parts = parseStreamPath(path)
     verifyStreamSignature(parts.sourceId, parts.expiry, parts.hmac)
 
-    const sourceId = Number(parts.sourceId)
+    const { sourceId } = parts
     const row = parts.blob
       ? await episodeSourceRepository.getEpisodeSourceById(sourceId)
       : await loadManifestSourceRow(sourceId)

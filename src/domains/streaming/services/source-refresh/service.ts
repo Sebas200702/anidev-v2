@@ -14,11 +14,13 @@
  * proxy can wait for the one in flight (bounded) before reading the row.
  * Never throws: `providerClient` already turns every failure into `false`.
  */
+import { setEpisodePlayback } from '../../cache/episode-playback'
 import {
   claimRefreshCooldown,
   clearPlaybackPending,
   markPlaybackPending,
 } from '../../cache/source-refresh-state'
+import { buildEpisodePlayback } from '../episode-playback'
 import { providerClient } from '../provider-client'
 import { SOURCE_REFRESH_COOLDOWN_MS, SOURCE_REFRESH_WAIT_MS } from './constants'
 import type { SourceRefreshTarget } from './types'
@@ -34,6 +36,18 @@ export const resetSourceRefresher = (): void => {
 
 export { isPlaybackPending } from '../../cache/source-refresh-state'
 
+/** Caches what the scraper resolved; a cache failure never fails the refresh. */
+const storePlayback = async (
+  target: SourceRefreshTarget,
+  resolved: Parameters<typeof buildEpisodePlayback>[1]
+): Promise<void> => {
+  try {
+    await setEpisodePlayback(buildEpisodePlayback(target, resolved))
+  } catch {
+    // The cache is an accelerator; the next request resolves again.
+  }
+}
+
 /**
  * Runs one forced refresh. The pending flag is set when it STARTS (so the
  * polling endpoint sees it while the scraper works) and cleared when the
@@ -46,8 +60,9 @@ const startRefresh = (target: SourceRefreshTarget): Promise<boolean> => {
   const request = providerClient
     .requestEpisodeResolve({ ...target, forceRefresh: true })
     .then(
-      async ({ resolved, complete }) => {
+      async ({ resolved, complete, sources, subtitles }) => {
         await marked
+        await storePlayback(target, { sources, subtitles, complete })
         if (complete) await clearPlaybackPending(episodeId)
         else await markPlaybackPending(episodeId)
         return resolved

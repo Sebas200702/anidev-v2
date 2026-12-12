@@ -10,12 +10,12 @@ import { episodeSourceRepository } from '../../repositories/episode-source'
 /**
  * Marks a source as failed for every user.
  *
- * @param sourceId - Serial `episode_source.id` (already authorized by a valid
+ * @param sourceId - Source ref (already authorized by a valid
  * signature)
  * @throws {DomainError} `STREAM_SOURCE_NOT_FOUND` when the row is gone
- * @throws {InfraError} `DB_ERROR` when the lookup fails
+ * @throws {InfraError} when the lookup fails
  */
-export const recordSourceFailure = async (sourceId: number): Promise<void> => {
+export const recordSourceFailure = async (sourceId: string): Promise<void> => {
   const row = await episodeSourceRepository.getEpisodeSourceById(sourceId)
   if (!row) throw streamSourceNotFound({ sourceId })
   await markSourceFailed(row.episodeId, sourceId)
@@ -25,12 +25,12 @@ export const recordSourceFailure = async (sourceId: number): Promise<void> => {
  * Records a client-reported failure, counting one report per IP and source
  * per TTL window.
  *
- * @param sourceId - Serial `episode_source.id` (signature already verified)
+ * @param sourceId - Source ref (signature already verified)
  * @param ip - Reporter IP
  * @throws {DomainError} `STREAM_SOURCE_NOT_FOUND` when the row is gone
  */
 export const recordReportedFailure = async (
-  sourceId: number,
+  sourceId: string,
   ip: string
 ): Promise<void> => {
   if (!(await claimFailureReport(ip, sourceId))) return

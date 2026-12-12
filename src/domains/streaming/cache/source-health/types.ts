@@ -5,4 +5,4 @@
  */
 
 /** Failure counts keyed by `episode_source.id`; absent means no failures. */
-export type SourceFailureCounts = Map<number, number>
+export type SourceFailureCounts = Map<string, number>

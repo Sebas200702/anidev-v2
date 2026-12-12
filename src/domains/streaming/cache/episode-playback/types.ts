@@ -1,0 +1,42 @@
+/**
+ * Types for the episode playback cache.
+ *
+ * @module domains/streaming/cache/episode-playback/types
+ */
+import type { UpstreamHeaders } from '../../types/streaming-types'
+
+/** One resolved source as the scraper returned it, keyed by its ref. */
+export interface CachedSource {
+  /** `{episodeId}.{provider}.{audio}` — the stable signed reference. */
+  ref: string
+  provider: string
+  serverName: string | null
+  format: string
+  quality: string | null
+  audio: string
+  priority: number
+  /** Opaque SEALED token or direct URL; never sent to clients. */
+  src: string
+  headers: UpstreamHeaders | null
+  audioLanguage: string | null
+  hardsubLanguage: string | null
+}
+
+/** One resolved subtitle track. */
+export interface CachedSubtitle {
+  language: string
+  src: string
+}
+
+/** Everything playable for one episode, as cached for a day. */
+export interface CachedEpisodePlayback {
+  episodeId: number
+  malId: number
+  episodeNumber: number
+  /** `false` while slower providers still run. */
+  complete: boolean
+  /** Epoch ms the entry was written. */
+  storedAt: number
+  sources: CachedSource[]
+  subtitles: CachedSubtitle[]
+}

@@ -17,24 +17,24 @@ import type { PlaybackLanguageOption } from '@anime/components/videojs-episode-p
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true
 
-const source = (id: number) => ({
+const source = (id: string) => ({
   id,
   provider: 'p',
   serverName: null,
   format: 'hls',
   quality: null,
-  priority: id,
+  priority: Number.parseInt(id, 10),
   url: `/s/${id}`,
 })
 const option = (
   kind: 'sub' | 'dub',
   language: string,
-  sources: number[]
+  sources: string[]
 ): PlaybackLanguageOption => ({ kind, language, label: language, sources })
 
 interface Props {
   languages: PlaybackLanguageOption[]
-  ids: number[]
+  ids: string[]
 }
 
 let root: Root
@@ -65,34 +65,40 @@ describe('useLanguageSelection under hydration', () => {
     await render({ languages: [], ids: [] })
     expect(latest.selected).toBeUndefined()
     await render({
-      languages: [option('dub', 'es', [1]), option('sub', 'es', [1])],
-      ids: [1],
+      languages: [option('dub', 'es', ['1']), option('sub', 'es', ['1'])],
+      ids: ['1'],
     })
     expect(latest.selected?.kind).toBe('sub')
-    expect(latest.fallback.source?.id).toBe(1)
+    expect(latest.fallback.source?.id).toBe('1')
   })
 
   it('never changes an existing selection automatically', async () => {
-    await render({ languages: [option('dub', 'es', [1])], ids: [1] })
+    await render({ languages: [option('dub', 'es', ['1'])], ids: ['1'] })
     expect(latest.selected?.kind).toBe('dub')
     await render({
-      languages: [option('dub', 'es', [1]), option('sub', 'es', [2, 1])],
-      ids: [1, 2],
+      languages: [option('dub', 'es', ['1']), option('sub', 'es', ['2', '1'])],
+      ids: ['1', '2'],
     })
     expect(latest.selected?.kind).toBe('dub')
   })
 
   it('keeps the playing source when a better one arrives', async () => {
-    await render({ languages: [option('sub', 'es', [20])], ids: [20] })
-    expect(latest.fallback.source?.id).toBe(20)
-    await render({ languages: [option('sub', 'es', [10, 20])], ids: [10, 20] })
-    expect(latest.fallback.source?.id).toBe(20)
+    await render({ languages: [option('sub', 'es', ['20'])], ids: ['20'] })
+    expect(latest.fallback.source?.id).toBe('20')
+    await render({
+      languages: [option('sub', 'es', ['10', '20'])],
+      ids: ['10', '20'],
+    })
+    expect(latest.fallback.source?.id).toBe('20')
   })
 
   it('moves on from the playing source when it fails after a replacement', async () => {
-    await render({ languages: [option('sub', 'es', [20])], ids: [20] })
-    await render({ languages: [option('sub', 'es', [10, 20])], ids: [10, 20] })
+    await render({ languages: [option('sub', 'es', ['20'])], ids: ['20'] })
+    await render({
+      languages: [option('sub', 'es', ['10', '20'])],
+      ids: ['10', '20'],
+    })
     await act(async () => latest.fallback.reportFailure(5))
-    expect(latest.fallback.source?.id).toBe(10)
+    expect(latest.fallback.source?.id).toBe('10')
   })
 })

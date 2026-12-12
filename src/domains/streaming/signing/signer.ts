@@ -79,12 +79,12 @@ export const verifyStreamSignature = (
  * @throws {DomainError} `STREAM_NOT_CONFIGURED` when the secret is unset
  */
 export const mintStreamUrl = (
-  sourceId: number,
+  sourceId: string,
   ttlSeconds = STREAM_URL_TTL_SECONDS
 ): string => {
   const expiry = Math.floor(Date.now() / 1000) + ttlSeconds
-  const sourceIdText = String(sourceId)
   const expiryText = String(expiry)
+  const sourceIdText = sourceId
   return `/api/stream/${sourceIdText}/${expiryText}/${signStreamSource(
     sourceIdText,
     expiryText
@@ -107,7 +107,7 @@ export const mintStreamUrl = (
  * @throws {DomainError} `STREAM_NOT_CONFIGURED` when the secret is unset
  */
 export const mintSubtitleUrl = (
-  sourceId: number,
+  sourceId: string,
   subtitleSrc: string,
   ttlSeconds = STREAM_URL_TTL_SECONDS
 ): string => {

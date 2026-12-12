@@ -49,7 +49,7 @@ const markManifestFailure = (error: unknown, path: string): void => {
     error instanceof InfraError &&
     error.code === ErrorCodes.STREAM_UPSTREAM_ERROR
   if (!isUpstreamFailure || segments.length !== MANIFEST_SEGMENTS) return
-  recordSourceFailure(Number(segments[0])).catch((markError: unknown) => {
+  recordSourceFailure(segments[0] ?? '').catch((markError: unknown) => {
     logger.warn({ err: markError }, 'Source failure mark skipped')
   })
 }

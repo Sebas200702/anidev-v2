@@ -10,12 +10,15 @@ const {
   markPlaybackPending,
   clearPlaybackPending,
   claimRefreshCooldown,
+  setEpisodePlayback,
 } = vi.hoisted(() => ({
   requestEpisodeResolve: vi.fn(),
   markPlaybackPending: vi.fn(),
   clearPlaybackPending: vi.fn(),
   claimRefreshCooldown: vi.fn(),
+  setEpisodePlayback: vi.fn(),
 }))
+vi.mock('../../cache/episode-playback', () => ({ setEpisodePlayback }))
 vi.mock('../../services/provider-client', () => ({
   providerClient: { requestEpisodeResolve },
 }))
@@ -31,10 +34,17 @@ const { sourceRefresher, resetSourceRefresher, isPlaybackPending } =
 
 const target = { malId: 5114, episodeNumber: 7, episodeId: 42 }
 
-type ResolveResult = { resolved: boolean; complete: boolean }
+type ResolveResult = {
+  resolved: boolean
+  complete: boolean
+  sources: unknown[]
+  subtitles: unknown[]
+}
 const done = (resolved: boolean, complete = true): ResolveResult => ({
   resolved,
   complete,
+  sources: [],
+  subtitles: [],
 })
 
 const deferred = () => {
@@ -50,6 +60,7 @@ beforeEach(() => {
   markPlaybackPending.mockReset()
   clearPlaybackPending.mockReset()
   claimRefreshCooldown.mockReset()
+  setEpisodePlayback.mockReset()
   claimRefreshCooldown.mockResolvedValue(done(true))
   resetSourceRefresher()
 })
@@ -242,5 +253,47 @@ describe('sourceRefresher.wasRefreshedRecently', () => {
 
     vi.advanceTimersByTime(60_001)
     expect(sourceRefresher.wasRefreshedRecently(42)).toBe(false)
+  })
+})
+
+describe('refresh stores the resolved playback', () => {
+  it('writes the sources of the answer into the cache', async () => {
+    requestEpisodeResolve.mockResolvedValue({
+      resolved: true,
+      complete: true,
+      sources: [
+        {
+          provider: 'sun',
+          serverName: null,
+          audio: 'sub',
+          format: 'hls',
+          quality: null,
+          src: 'sealed',
+          headers: null,
+          priority: 10,
+          audioLanguage: 'ja',
+          hardsubLanguage: null,
+        },
+      ],
+      subtitles: [],
+    })
+    await sourceRefresher.refresh(target)
+    expect(setEpisodePlayback).toHaveBeenCalledTimes(1)
+    const stored = setEpisodePlayback.mock.calls[0]?.[0]
+    expect(stored).toMatchObject({
+      episodeId: 42,
+      malId: 5114,
+      episodeNumber: 7,
+      complete: true,
+    })
+    expect(stored.sources.map((s: { ref: string }) => s.ref)).toEqual([
+      '42.sun.sub',
+    ])
+  })
+
+  it('does not fail the refresh when the cache write throws', async () => {
+    requestEpisodeResolve.mockResolvedValue(done(true))
+    setEpisodePlayback.mockRejectedValue(new Error('down'))
+    await expect(sourceRefresher.refresh(target)).resolves.toBe(true)
   })
 })

@@ -6,7 +6,7 @@
 import type { SourceFailureCounts } from '../../cache/source-health'
 
 interface RankableSource {
-  id: number
+  id: string
   priority: number
 }
 
@@ -30,6 +30,6 @@ export const rankSourcesByHealth = <T extends RankableSource>(
     (a, b) =>
       Number(hasFailed(a)) - Number(hasFailed(b)) ||
       a.priority - b.priority ||
-      a.id - b.id
+      a.id.localeCompare(b.id)
   )
 }

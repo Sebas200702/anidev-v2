@@ -61,8 +61,8 @@ export interface UpstreamTarget {
 
 /** Signed playback source emitted by the episode detail API (S-C). */
 export interface EpisodePlaybackSource {
-  /** Serial `episode_source.id`. */
-  id: number
+  /** Source ref (`{episodeId}.{provider}.{audio}`). */
+  id: string
   /** Upstream provider key (`sun`, `bee`, `miruro`, …). */
   provider: string
   /** Optional upstream server label. */

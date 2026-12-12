@@ -134,7 +134,7 @@ describe('EpisodePlayer media engine selection', () => {
         sources: {
           sub: [
             {
-              id: 10,
+              id: '10.animepahe.sub',
               provider: 'animepahe',
               serverName: 'MP4 Server',
               format: 'mp4',
@@ -147,7 +147,12 @@ describe('EpisodePlayer media engine selection', () => {
         },
         subtitles: [],
         languages: [
-          { kind: 'sub', language: 'ja', label: '日本語', sources: [10] },
+          {
+            kind: 'sub',
+            language: 'ja',
+            label: '日本語',
+            sources: ['10.animepahe.sub'],
+          },
         ],
       })
     )
@@ -162,7 +167,7 @@ describe('EpisodePlayer media engine selection', () => {
       id: number,
       extra: Partial<EpisodePlaybackSource> = {}
     ): EpisodePlaybackSource => ({
-      id,
+      id: `${id}.sun.sub`,
       provider: 'sun',
       serverName: null,
       format: 'hls',
@@ -203,15 +208,25 @@ describe('EpisodePlayer media engine selection', () => {
             },
           ],
           languages: [
-            { kind: 'sub', language: 'en', label: 'English', sources: [1] },
-            { kind: 'hardsub', language: 'es', label: 'Español', sources: [2] },
+            {
+              kind: 'sub',
+              language: 'en',
+              label: 'English',
+              sources: ['1.sun.sub'],
+            },
+            {
+              kind: 'hardsub',
+              language: 'es',
+              label: 'Español',
+              sources: ['2.sun.sub'],
+            },
             ...(withDub
               ? [
                   {
                     kind: 'dub' as const,
                     language: 'es-419',
                     label: 'Español (Latinoamérica)',
-                    sources: [3],
+                    sources: ['3.sun.sub'],
                   },
                 ]
               : []),

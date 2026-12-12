@@ -20,11 +20,11 @@ import type { SourceFailureCounts } from './types'
  * a healthy source demoted past one window.
  *
  * @param episodeId - Surrogate `episode.id`
- * @param sourceId - Serial `episode_source.id`
+ * @param sourceId - Source ref
  */
 export const markSourceFailed = async (
   episodeId: number,
-  sourceId: number
+  sourceId: string
 ): Promise<void> => {
   const key = buildSourceFailureKey(episodeId, sourceId)
   try {
@@ -42,13 +42,13 @@ export const markSourceFailed = async (
  * Claims the right of one reporter to count a failure of one source.
  *
  * @param ip - Reporter IP
- * @param sourceId - Serial `episode_source.id`
+ * @param sourceId - Source ref
  * @returns `true` when this is the first report in the window (or the store
  * is down: fail-open), `false` for a repeat
  */
 export const claimFailureReport = async (
   ip: string,
-  sourceId: number
+  sourceId: string
 ): Promise<boolean> => {
   try {
     const result = await redis.set(
@@ -69,12 +69,12 @@ export const claimFailureReport = async (
  * Reads the recent failure count of several sources in one round trip.
  *
  * @param episodeId - Surrogate `episode.id`
- * @param sourceIds - Candidate `episode_source.id`s
+ * @param sourceIds - Candidate source refs
  * @returns Counts for sources with at least one failure; empty on any error
  */
 export const getFailureCounts = async (
   episodeId: number,
-  sourceIds: number[]
+  sourceIds: string[]
 ): Promise<SourceFailureCounts> => {
   const counts: SourceFailureCounts = new Map()
   if (sourceIds.length === 0) return counts

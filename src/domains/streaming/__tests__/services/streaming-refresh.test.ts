@@ -44,7 +44,7 @@ const STALE_URL = 'https://bluelakepine.bayecho.top/m/stale-token.m3u8'
 const FRESH_URL = 'https://bluelakepine.bayecho.top/m/fresh-token.m3u8'
 
 const rowWith = (url: string) => ({
-  id: 113,
+  id: '9.sun.sub',
   src: seal(url),
   provider: 'sun',
   headers: null,
@@ -55,7 +55,7 @@ const rowWith = (url: string) => ({
 
 const manifestPath = () => {
   const expiry = String(Math.floor(Date.now() / 1000) + 3600)
-  return `113/${expiry}/${signStreamSource('113', expiry)}`
+  return `9.sun.sub/${expiry}/${signStreamSource('9.sun.sub', expiry)}`
 }
 
 const request = (path: string) =>

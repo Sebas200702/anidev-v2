@@ -26,12 +26,12 @@ import { sourceRefresher } from '../source-refresh'
 /**
  * Loads the manifest's source row after any in-flight refresh settled.
  *
- * @param sourceId - Serial `episode_source.id` the signature authorized
+ * @param sourceId - Source ref the signature authorized
  * @returns The current row, or `undefined` when the id is unknown
  * @throws {InfraError} `DB_ERROR` when the lookup fails
  */
 export const loadManifestSourceRow = async (
-  sourceId: number
+  sourceId: string
 ): Promise<EpisodeSourceRow | undefined> => {
   const row = await episodeSourceRepository.getEpisodeSourceById(sourceId)
   if (!row) return undefined
