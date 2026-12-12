@@ -29,7 +29,8 @@ export const bestMatchTierSql = (
     const relatedTier = sql`min(${textMatchTierSql(related.text, query)})`
     tiers.push(overRelated(related, relatedTier))
   }
-  return sql`LEAST(${sql.join(tiers, sql`, `)})`
+  const comma = sql`, `
+  return sql`LEAST(${sql.join(tiers, comma)})`
 }
 
 /**

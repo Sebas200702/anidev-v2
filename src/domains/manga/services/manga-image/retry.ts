@@ -66,22 +66,27 @@ const fetchViaProxy = async (
 export const fetchImageWithRetry = async (
   target: Target
 ): Promise<Response> => {
-  let lastError: unknown
-  for (let attempt = 1; attempt <= MANGA_IMAGE_FETCH_ATTEMPTS; attempt += 1) {
-    if (attempt > 1) await pause(MANGA_IMAGE_RETRY_DELAY_MS * (attempt - 1))
-    try {
-      const proxy =
-        attempt >= MANGA_IMAGE_PROXY_FROM_ATTEMPT
-          ? await pickProxy()
-          : undefined
-      return proxy
-        ? await fetchViaProxy(target, proxy)
-        : await fetchUpstreamStream(target)
-    } catch (error) {
-      if (!isRetryable(error)) throw error
-      lastError = error
+  return attemptFetch(target, 1)
+}
+
+/** One attempt; a retryable failure schedules the next one after its pause. */
+const attemptFetch = async (
+  target: Target,
+  attempt: number
+): Promise<Response> => {
+  if (attempt > 1) await pause(MANGA_IMAGE_RETRY_DELAY_MS * (attempt - 1))
+  try {
+    const proxy =
+      attempt >= MANGA_IMAGE_PROXY_FROM_ATTEMPT ? await pickProxy() : undefined
+    return proxy
+      ? await fetchViaProxy(target, proxy)
+      : await fetchUpstreamStream(target)
+  } catch (error) {
+    if (!isRetryable(error)) throw error
+    if (attempt < MANGA_IMAGE_FETCH_ATTEMPTS) {
+      return attemptFetch(target, attempt + 1)
     }
+    if (error instanceof BaseError) throw error
+    throw streamUpstreamError({ url: target.url }, error)
   }
-  if (lastError instanceof BaseError) throw lastError
-  throw streamUpstreamError({ url: target.url }, lastError)
 }
