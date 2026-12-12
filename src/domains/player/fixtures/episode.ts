@@ -46,11 +46,15 @@ export const episodeBarFixture: EpisodeDockBarViewProps = {
     language: {
       languages: [
         { kind: 'sub', language: 'es', label: 'Español', sources: [1] },
+        { kind: 'sub', language: 'en', label: 'English', sources: [1] },
+        { kind: 'hardsub', language: 'es', label: 'Español', sources: [3] },
         { kind: 'dub', language: 'es', label: 'Español latino', sources: [2] },
       ],
       selectedKey: 'sub:es',
       subtitles: [],
       subtitleLanguage: null,
+      isSubtitleOff: false,
+      originalLabel: 'Japonés',
       servers: [],
       activeServerId: null,
       onSelectLanguage: noop,

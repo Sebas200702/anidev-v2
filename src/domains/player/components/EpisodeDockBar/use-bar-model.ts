@@ -95,6 +95,8 @@ export const useBarModel = (
         selectedKey: session.selectedKey,
         subtitles: session.subtitles,
         subtitleLanguage: session.subtitleLanguage,
+        isSubtitleOff: session.isSubtitleOff,
+        originalLabel: session.originalLabel,
         servers: session.servers,
         activeServerId: session.activeServerId,
         onSelectLanguage: episodeControls.selectLanguage,

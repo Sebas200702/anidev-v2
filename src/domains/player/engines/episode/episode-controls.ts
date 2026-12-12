@@ -8,6 +8,7 @@ import { applyQuality } from './after-load'
 import type { EpisodeContext } from './context'
 import { activeSubtitleLabel, finishOpen } from './finish-open'
 import { languageKey } from './languages'
+import { writeLanguagePref } from './language-pref'
 import type { QualityChoice } from './quality'
 import { candidatesOf, publishSelection, subtitlesOf } from './selection'
 import { type EpisodeControls, patchSession } from './session'
@@ -26,6 +27,13 @@ export const createEpisodeControls = (
   store: typeof playerStore
 ): EpisodeControlsBundle => {
   const { video } = ctx
+  const rememberLanguage = () => {
+    if (!ctx.item || !ctx.option) return
+    writeLanguagePref(ctx.item.payload.malId, {
+      key: languageKey(ctx.option),
+      isSubtitleOff: ctx.isSubtitleOff === true,
+    })
+  }
   const resumeIf = (wasPlaying: boolean) =>
     wasPlaying ? video.play().catch(() => undefined) : undefined
   const reopen = async () => {
@@ -50,6 +58,8 @@ export const createEpisodeControls = (
         const option = ctx.data?.languages.find((o) => languageKey(o) === key)
         if (!option) return
         ctx.option = option
+        ctx.isSubtitleOff = false
+        rememberLanguage()
         ctx.failover.reset()
         const playingId = ctx.playing?.id
         if (playingId !== undefined && option.sources.includes(playingId)) {
@@ -88,9 +98,14 @@ export const createEpisodeControls = (
         void reopen()
       },
       selectSubtitle(language) {
+        ctx.isSubtitleOff = language === null
+        rememberLanguage()
         const tracks = subtitlesOf(ctx)
         const label = tracks.find((t) => t.srcLang === language)?.label ?? null
-        patchSession({ subtitleLanguage: label === null ? null : language })
+        patchSession({
+          subtitleLanguage: label === null ? null : language,
+          isSubtitleOff: language === null,
+        })
         syncSubtitleTracks(video, tracks, label, ctx.createTrack)
       },
       setRate(rate) {

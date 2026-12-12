@@ -62,8 +62,8 @@ describe('LanguageMenuContent', () => {
 
   it('offers the mode tabs when several kinds exist', () => {
     const html = renderToStaticMarkup(<LanguageMenuContent {...props} />)
-    expect(html).toContain('Sub')
-    expect(html).toContain('Dub')
+    expect(html).toContain('SUB')
+    expect(html).toContain('DUB')
   })
 })
 

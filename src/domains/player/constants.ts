@@ -103,3 +103,6 @@ export const VOLUME_STEP = 0.05
 export const PLAYBACK_POLL_DELAYS_MS = [
   1000, 2000, 3000, 4000, 5000, 5000,
 ] as const
+
+/** `localStorage` key prefix of the per-anime language preference (E4). */
+export const LANGUAGE_PREF_KEY_PREFIX = 'anidev:player:episode-language:'

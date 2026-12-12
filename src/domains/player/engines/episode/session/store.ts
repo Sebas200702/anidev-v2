@@ -34,6 +34,10 @@ export interface EpisodeSession {
   quality: 'auto' | number
   subtitles: EpisodeSubtitle[]
   subtitleLanguage: string | null
+  /** The viewer turned the soft subtitle track off. */
+  isSubtitleOff: boolean
+  /** Label of the original audio, e.g. `Japonés`. */
+  originalLabel: string
   chapters: ChapterCue[]
   resume: { prompt: ResumePrompt; savedAt: number }
   isBuffering: boolean
@@ -50,6 +54,8 @@ export const createEmptySession = (): EpisodeSession => ({
   quality: 'auto',
   subtitles: [],
   subtitleLanguage: null,
+  isSubtitleOff: false,
+  originalLabel: 'Japonés',
   chapters: [],
   resume: { prompt: 'none', savedAt: 0 },
   isBuffering: false,

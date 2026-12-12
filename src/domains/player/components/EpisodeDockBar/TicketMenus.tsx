@@ -4,20 +4,27 @@
  *
  * @module domains/player/components/EpisodeDockBar/TicketMenus
  * @remarks
- * Plain product copy. The manual server list only appears under "Avanzado"
- * of the language menu and only when there is more than one.
+ * Mode tabs, audio list and subtitle list come from the language matrix
+ * (FIG. 03): combinations that cannot work together stay visible, disabled,
+ * with a plain reason. The manual server list only appears under "Avanzado"
+ * and only when there is more than one.
  */
 import { MENU_HEADING_CLASS, MenuItem } from '@player/components/TicketMenu'
+import type { PlaybackLanguageOption } from '@player/engines/episode/languages'
 import {
-  languageKey,
-  optionLabel,
-  type PlaybackLanguageOption,
-} from '@player/engines/episode/languages'
+  buildLanguageMatrix,
+  type EpisodeMode,
+  type MatrixEntry,
+  pickMode,
+} from '@player/engines/episode/matrix'
 import type { ServerEntry } from '@player/engines/episode/session'
 import type { EpisodeSubtitle } from '@player/engines/episode/types'
 
-const KIND_LABEL = { sub: 'Sub', hardsub: 'Hardsub', dub: 'Dub' } as const
-const KIND_ORDER = ['sub', 'hardsub', 'dub'] as const
+const MODE_LABEL: Record<EpisodeMode, string> = {
+  sub: 'SUB',
+  hardsub: 'HARDSUB',
+  dub: 'DUB',
+}
 
 /** Props of {@link LanguageMenuContent}. */
 export interface LanguageMenuProps {
@@ -25,6 +32,10 @@ export interface LanguageMenuProps {
   selectedKey: string | null
   subtitles: readonly EpisodeSubtitle[]
   subtitleLanguage: string | null
+  /** The soft subtitle track is turned off. */
+  isSubtitleOff?: boolean
+  /** Label of the original audio, e.g. `Japonés`. */
+  originalLabel?: string
   servers: readonly ServerEntry[]
   activeServerId: number | null
   onSelectLanguage: (key: string) => void
@@ -32,67 +43,63 @@ export interface LanguageMenuProps {
   onSelectServer: (id: number) => void
 }
 
-/** Mode tabs, language list, subtitle tracks and the advanced server pick. */
+/** Mode tabs, audio, subtitles and the advanced server pick. */
 export function LanguageMenuContent(props: LanguageMenuProps) {
-  const { languages, selectedKey } = props
-  const selected = languages.find((o) => languageKey(o) === selectedKey)
-  const kinds = KIND_ORDER.filter((kind) =>
-    languages.some((option) => option.kind === kind)
-  )
-  const inKind = languages.filter((o) => o.kind === selected?.kind)
-  const pickKind = (kind: (typeof KIND_ORDER)[number]) => {
-    const options = languages.filter((o) => o.kind === kind)
-    const next =
-      options.find((o) => o.language === selected?.language) ?? options[0]
-    if (next) props.onSelectLanguage(languageKey(next))
+  const matrix = buildLanguageMatrix({
+    languages: props.languages,
+    selectedKey: props.selectedKey,
+    isSubtitleOff: props.isSubtitleOff ?? false,
+    originalLabel: props.originalLabel ?? 'Japonés',
+  })
+  const choose = (entry: MatrixEntry) => {
+    if (entry.isOff) return props.onSelectSubtitle(null)
+    if (entry.key) props.onSelectLanguage(entry.key)
   }
+  const row = (entry: MatrixEntry) => (
+    <MenuItem
+      key={entry.id}
+      isChecked={entry.isChecked}
+      isDisabled={!entry.isEnabled}
+      reason={entry.reason}
+      onSelect={() => choose(entry)}
+    >
+      {entry.label}
+    </MenuItem>
+  )
   return (
     <>
-      {kinds.length > 1 ? (
-        <div className="flex gap-4 border-b border-neutral-700 px-3 pt-1 pb-1.5">
-          {kinds.map((kind) => (
-            <button
-              key={kind}
-              type="button"
-              aria-pressed={kind === selected?.kind}
-              onClick={() => pickKind(kind)}
-              className="font-label focus-visible:outline-focus aria-pressed:border-brand-300 cursor-pointer border-b-2 border-transparent text-[11px] tracking-[0.16em] text-neutral-400 uppercase focus-visible:outline-2 aria-pressed:text-neutral-50"
-            >
-              {KIND_LABEL[kind]}
-            </button>
-          ))}
-        </div>
-      ) : null}
-      <p className={MENU_HEADING_CLASS}>Idioma</p>
-      {inKind.map((option) => (
-        <MenuItem
-          key={languageKey(option)}
-          isChecked={languageKey(option) === selectedKey}
-          onSelect={() => props.onSelectLanguage(languageKey(option))}
-        >
-          {optionLabel(option)}
-        </MenuItem>
-      ))}
-      {props.subtitles.length > 0 ? (
-        <>
-          <p className={MENU_HEADING_CLASS}>Subtítulos</p>
-          <MenuItem
-            isChecked={props.subtitleLanguage === null}
-            onSelect={() => props.onSelectSubtitle(null)}
+      <p className={MENU_HEADING_CLASS}>Modo</p>
+      <div
+        role="group"
+        aria-label="Modo"
+        className="flex gap-4 border-b border-neutral-700 px-3 pt-1 pb-1.5"
+      >
+        {matrix.modes.map(({ mode, isChecked, isEnabled, reason }) => (
+          <button
+            key={mode}
+            type="button"
+            aria-pressed={isChecked}
+            disabled={!isEnabled}
+            title={reason}
+            onClick={() => {
+              const key = pickMode(props.languages, props.selectedKey, mode)
+              if (key) props.onSelectLanguage(key)
+            }}
+            className="font-label focus-visible:outline-focus aria-pressed:border-brand-300 cursor-pointer border-b-2 border-transparent text-[11px] tracking-[0.16em] text-neutral-400 uppercase focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:text-neutral-50"
           >
-            Ninguno
-          </MenuItem>
-          {props.subtitles.map((track) => (
-            <MenuItem
-              key={track.src}
-              isChecked={props.subtitleLanguage === track.srcLang}
-              onSelect={() => props.onSelectSubtitle(track.srcLang)}
-            >
-              {track.label}
-            </MenuItem>
-          ))}
-        </>
+            {MODE_LABEL[mode]}
+          </button>
+        ))}
+      </div>
+      {matrix.note ? (
+        <p className="font-body px-3 pt-1 text-[11px] text-neutral-400">
+          {matrix.note}
+        </p>
       ) : null}
+      <p className={MENU_HEADING_CLASS}>Audio</p>
+      {matrix.audios.map(row)}
+      <p className={MENU_HEADING_CLASS}>Subtítulos</p>
+      {matrix.subtitles.map(row)}
       {props.servers.length > 1 ? (
         <>
           <p className={MENU_HEADING_CLASS}>Avanzado · Servidor</p>
