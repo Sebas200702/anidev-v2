@@ -13,6 +13,7 @@ import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
 import QueueColumnShowcase from '@player/components/QueueColumn/QueueColumnShowcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
 import { musicItemFixture, queueRowsFixture } from '../fixtures'
+import { enhanceShowcaseEntries } from './enhance-entries'
 import { episodeShowcaseEntries } from './episode-entries'
 import { mangaShowcaseEntries } from './manga-entries'
 import { surfaceShowcaseEntries } from './surface-entries'
@@ -124,4 +125,5 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
   ...surfaceShowcaseEntries,
   ...mangaShowcaseEntries,
   ...episodeShowcaseEntries,
+  ...enhanceShowcaseEntries,
 ]
