@@ -3,6 +3,35 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.39.0](https://github.com/Sebas200702/anidev-v2/compare/v0.38.1...v0.39.0) (2026-12-12)
+
+### Features
+
+- **streaming:** recover and follow sources through the playback cache ([829dbc0](https://github.com/Sebas200702/anidev-v2/commit/829dbc0a31453fabbc2b2d8608fec5091e74c9a6))
+- **streaming:** renew sources silently and drop the episode source tables ([ba7085d](https://github.com/Sebas200702/anidev-v2/commit/ba7085dfd766c8dd5b73d40ff298430626700063))
+- **streaming:** serve sources from a 24h playback cache keyed by composite refs ([95a40ca](https://github.com/Sebas200702/anidev-v2/commit/95a40ca11d70c5d44082018c45b5885cdf35684b))
+
+### Bug Fixes
+
+- **streaming:** recover and repair sources with a complete resolve ([dd97834](https://github.com/Sebas200702/anidev-v2/commit/dd978349d948bf09e66e61da4aae2f35d9080049))
+
+### Continuous Integration
+
+- **sonar:** exclude documentation from SonarQube Cloud analysis ([f447ef3](https://github.com/Sebas200702/anidev-v2/commit/f447ef36107465627f26779db649597b1eb5b326))
+
+### Documentation
+
+- **odd:** track episode-source-cache feature ([904ab0c](https://github.com/Sebas200702/anidev-v2/commit/904ab0cf7eba9e7e1deb76a103692a46fc8b2b68))
+- **player:** add mockups for every player experience ([1d1542c](https://github.com/Sebas200702/anidev-v2/commit/1d1542cc02b988a95b0101f6d209c5cd24fe231a))
+- **player:** approve the mockups and start construction ([9c71793](https://github.com/Sebas200702/anidev-v2/commit/9c717932ed360e5836040c8a2698a104213af6f8))
+- **player:** fix the next-step line in the feature log ([a71d097](https://github.com/Sebas200702/anidev-v2/commit/a71d0971d68424a5bb945c94e31016890c2487f3))
+- **player:** give the docked bar its own identity and apply round-5 feedback ([251350f](https://github.com/Sebas200702/anidev-v2/commit/251350f53fb0b32ed45ad983086eb414f382c2c6))
+- **player:** put docked video controls below the video ([bc9f0a0](https://github.com/Sebas200702/anidev-v2/commit/bc9f0a09a16923cee375c206f9af1334cb90b048))
+- **player:** rebuild mockups with real data and review feedback ([4485b76](https://github.com/Sebas200702/anidev-v2/commit/4485b766befbd3bf3faca0920e7d04d1b628e474))
+- **player:** restore the generic queue row for music ([430d0ec](https://github.com/Sebas200702/anidev-v2/commit/430d0ec0c9ca69ad891bce326106cd83a2351cbc))
+- **player:** use the MEJORA control in the fullscreen bar ([a7d71a9](https://github.com/Sebas200702/anidev-v2/commit/a7d71a962734f3aa88d4a3a6d61adf0351e3b768))
+- **player:** use the search song card for music queue rows ([0ebaecf](https://github.com/Sebas200702/anidev-v2/commit/0ebaecfa199019653ea5e794ac632a3323a4a658))
+
 ## [0.38.1](https://github.com/Sebas200702/anidev-v2/compare/v0.38.0...v0.38.1) (2026-12-12)
 
 ### Bug Fixes
