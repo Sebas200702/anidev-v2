@@ -11,7 +11,7 @@
  * database unless you mean to update the deployed one.
  */
 import { readFileSync } from 'node:fs'
-import { and, asc, eq, gt, inArray, isNull } from 'drizzle-orm'
+import { and, asc, gt, inArray, isNull, sql } from 'drizzle-orm'
 import sharp from 'sharp'
 import { db } from '../src/lib/db/client'
 import { animeMedia } from '../src/lib/db/schemas/anime-media'
@@ -127,15 +127,27 @@ for (;;) {
   if (rows.length === 0) break
   cursor = rows[rows.length - 1].id
 
+  const sizes: { id: number; width: number; height: number }[] = []
   await pool(rows, async ({ id, src }) => {
     const size = await measure(src)
-    if (!size) {
-      failed++
-      return
-    }
-    await db.update(animeMedia).set(size).where(eq(animeMedia.id, id))
-    measured++
+    if (size) sizes.push({ id, ...size })
+    else failed++
   })
+  // One UPDATE per batch: per-row updates from every worker exhaust the DB pool.
+  if (sizes.length > 0) {
+    const values = sql.join(
+      sizes.map(
+        ({ id, width, height }) =>
+          sql`(${id}::int, ${width}::int, ${height}::int)`
+      ),
+      sql`, `
+    )
+    await db.execute(
+      sql`UPDATE anime_media AS m SET width = v.width, height = v.height
+          FROM (VALUES ${values}) AS v(id, width, height) WHERE m.id = v.id`
+    )
+    measured += sizes.length
+  }
   console.log(`media dimensions: ${measured} measured, ${failed} failed`)
 }
 
