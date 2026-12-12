@@ -29,4 +29,10 @@ describe('startLoadingBar / finishLoadingBar', () => {
     finishLoadingBar(idle)
     expect(idle.dataset.active).toBe('false')
   })
+
+  it('lets a finishing bar fade out when finished twice', () => {
+    const finishing = bar('done')
+    finishLoadingBar(finishing)
+    expect(finishing.dataset.active).toBe('done')
+  })
 })

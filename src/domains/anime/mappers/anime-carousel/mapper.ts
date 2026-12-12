@@ -4,6 +4,7 @@
  * @module domains/anime/mappers/anime-carousel/mapper
  */
 import {
+  CAROUSEL_BACKDROP_TYPES,
   CAROUSEL_MEDIA_SIZES,
   CAROUSEL_SOURCE_PRIORITY,
 } from '@anime/constants'
@@ -68,6 +69,15 @@ export const buildAnimeAssetUrl = (
       })
     : ''
 
+/** URL of the best slide backdrop ({@link CAROUSEL_BACKDROP_TYPES}). */
+const buildBackdropUrl = (malId: number, media: MediaAsset[]): string => {
+  for (const type of CAROUSEL_BACKDROP_TYPES) {
+    const asset = pickBestAsset(media, type)
+    if (asset) return buildAnimeAssetUrl(malId, type, asset)
+  }
+  return ''
+}
+
 /**
  * Builds one carousel slide.
  *
@@ -95,11 +105,7 @@ export const mapCarouselItem = ({
     'clearlogo',
     pickBestAsset(media, 'clearlogo')
   ),
-  bannerImage: buildAnimeAssetUrl(
-    anime.malId,
-    'banner',
-    pickBestAsset(media, 'banner')
-  ),
+  bannerImage: buildBackdropUrl(anime.malId, media),
   description: anime.synopsis ?? '',
   genres: genres.map((genre) => ({
     malId: genre.malId,

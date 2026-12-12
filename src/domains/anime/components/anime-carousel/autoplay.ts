@@ -4,11 +4,11 @@
  * @module domains/anime/components/anime-carousel/autoplay
  * @remarks
  * Several independent reasons can hold the carousel (hover, focus, the pause
- * button); it runs only while none does, and resumes with the time that was
+ * button, a hidden page); it runs only while none does, and resumes with the time that was
  * left instead of starting over, matching the frozen CSS progress bar.
  */
 
-export type PauseReason = 'hover' | 'focus' | 'user'
+export type PauseReason = 'hover' | 'focus' | 'user' | 'hidden'
 
 export interface Autoplay {
   /** Starts a full interval from now (after any navigation). */

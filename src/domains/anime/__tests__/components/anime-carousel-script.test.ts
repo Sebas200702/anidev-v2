@@ -4,78 +4,7 @@ import {
   AUTOPLAY_INTERVAL_MS,
   SWIPE_THRESHOLD_PX,
 } from '@anime/components/anime-carousel/consts'
-
-type Listener = (event?: unknown) => void
-
-const makeEl = () => {
-  const listeners = new Map<string, Set<Listener>>()
-  const attrs = new Map<string, string>()
-  return {
-    style: {} as Record<string, string>,
-    textContent: '',
-    attrs,
-    listeners,
-    dataset: {} as Record<string, string>,
-    setAttribute: (name: string, value: string) => attrs.set(name, value),
-    toggleAttribute: (name: string, force: boolean) => {
-      if (force) attrs.set(name, '')
-      else attrs.delete(name)
-    },
-    addEventListener: (type: string, fn: Listener) => {
-      if (!listeners.has(type)) listeners.set(type, new Set())
-      listeners.get(type)?.add(fn)
-    },
-    removeEventListener: (type: string, fn: Listener) => {
-      listeners.get(type)?.delete(fn)
-    },
-    emit: (type: string, event?: unknown) => {
-      for (const fn of listeners.get(type) ?? []) fn(event)
-    },
-    click: () => {
-      for (const fn of listeners.get('click') ?? []) fn()
-    },
-    count: () =>
-      [...listeners.values()].reduce((sum, set) => sum + set.size, 0),
-  }
-}
-
-type El = ReturnType<typeof makeEl>
-
-const mount = (
-  options: { total?: number; reduced?: boolean; buttons?: boolean } = {}
-) => {
-  const { total = 3, reduced = false, buttons = true } = options
-  const slides = Array.from({ length: total }, makeEl)
-  const tabs = Array.from({ length: total }, makeEl)
-  const root = Object.assign(makeEl(), { dataset: { total: String(total) } })
-  const prev = makeEl()
-  const next = makeEl()
-  const pause = makeEl()
-  const counter = makeEl()
-  const byId: Record<string, unknown> = { 'shared-carousel': root }
-  if (buttons) {
-    byId['shared-carousel-prev'] = prev
-    byId['shared-carousel-next'] = next
-    byId['shared-carousel-pause'] = pause
-  }
-  vi.stubGlobal('document', {
-    getElementById: (id: string) => byId[id] ?? null,
-    querySelector: (selector: string) =>
-      selector.includes('count') ? counter : null,
-    querySelectorAll: (selector: string) =>
-      selector.includes('tab') ? tabs : slides,
-  })
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: reduced }) })
-  return { root, slides, tabs, prev, next, pause, counter }
-}
-
-const activeIndex = (slides: El[]) =>
-  slides.findIndex((slide) => slide.style.opacity === '1')
-
-const swipe = (root: El, fromX: number, toX: number) => {
-  root.emit('pointerdown', { pointerType: 'touch', clientX: fromX })
-  root.emit('pointerup', { pointerType: 'touch', clientX: toX })
-}
+import { activeIndex, mount, swipe } from './carousel-dom-fixture'
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -145,45 +74,6 @@ describe('initCarousel', () => {
     expect(activeIndex(slides)).toBe(0)
   })
 
-  it('pauses on hover and resumes with the remaining time', () => {
-    const { root, slides } = mount()
-    initCarousel()
-    vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS - 1000)
-    root.emit('pointerenter', { pointerType: 'mouse' })
-    expect(root.dataset.paused).toBe('true')
-    vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 3)
-    expect(activeIndex(slides)).toBe(0)
-    root.emit('pointerleave', { pointerType: 'mouse' })
-    vi.advanceTimersByTime(999)
-    expect(activeIndex(slides)).toBe(0)
-    vi.advanceTimersByTime(1)
-    expect(activeIndex(slides)).toBe(1)
-  })
-
-  it('stays paused while focus is inside', () => {
-    const { root, slides } = mount()
-    initCarousel()
-    root.emit('focusin')
-    vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 2)
-    expect(activeIndex(slides)).toBe(0)
-    root.emit('focusout')
-    vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS)
-    expect(activeIndex(slides)).toBe(1)
-  })
-
-  it('toggles autoplay from the pause button', () => {
-    const { pause, slides } = mount()
-    initCarousel()
-    pause.click()
-    expect(pause.attrs.get('aria-pressed')).toBe('true')
-    vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 2)
-    expect(activeIndex(slides)).toBe(0)
-    pause.click()
-    expect(pause.attrs.get('aria-pressed')).toBe('false')
-    vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS)
-    expect(activeIndex(slides)).toBe(1)
-  })
-
   it('navigates on a touch swipe past the threshold', () => {
     const { root, slides } = mount()
     initCarousel()
@@ -230,10 +120,10 @@ describe('initCarousel', () => {
   })
 
   it('destroy stops the timer and removes every listener', () => {
-    const { root, slides, tabs, prev, next, pause } = mount()
+    const { root, slides, tabs, prev, next, pause, doc } = mount()
     const controls = initCarousel()
     controls?.destroy()
-    for (const el of [root, prev, next, pause, ...tabs]) {
+    for (const el of [root, prev, next, pause, doc, ...tabs]) {
       expect(el.count()).toBe(0)
     }
     vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 3)
