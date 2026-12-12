@@ -9,9 +9,37 @@ Sources: `DESIGN.md`, `src/styles/{tokens,utilities,motion}.css`, the current
 redesign. Nothing here introduces a new colour: only `@theme` tokens. Mockups copy the real
 token values into a `:root` block; use the token names below, never raw hex.
 
-Status: **v6** (SHELL, 2026-12-12). Items marked **(verify)** are assumptions to confirm in code review.
+Status: **v11** (SHELL, 2026-12-12). Items marked **(verify)** are assumptions to confirm in code review.
 
 Changelog
+- v11 (round 6, user feedback): **image enhancement leaves the CALIDAD menu** and becomes its
+  own ticket right after CALIDAD: «MEJORA · NO» (off) / «MEJORA · ANIME4K» (on, `brand-300`
+  outline); the former separate ANIME4K ticket is that ticket (no duplicate). CALIDAD lists only
+  qualities. Every text ticket now has a **leading 16px Tabler icon** (stroke 1.75). FIG. 22,
+  25, 26 updated, new FIG. 27 (CALIDAD and MEJORA menus), FIG. 16 note on the entry point.
+- v10 (round 5d, three user notes): (1) the **next-episode card** is compact; (2) resume
+  behaviour is a preference, row «Al volver a un episodio» in Preferencias > Reproducción
+  (Continuar donde lo dejé default | Siempre desde el inicio | Preguntar; FIG. 14) and the ask
+  card is compact; (3) **state backgrounds**: loading, buffering, retrying and error states never
+  show an empty black frame, the item's artwork stays behind a dark scrim (new §15.8). FIG. 24
+  shows the compact cards, FIG. 25 the next-card state, FIG. 26 the mobile slim bar.
+- v9 (round 5c, user feedback): **no status badge over the video** anywhere (outlined
+  version/quality/NC·BD/"en vivo"-style tickets in a corner of the media are removed).
+  Quality, version and similar info live in the bar's meta line or in its tickets. The dashed
+  skip/next tickets stay. Also new §15.7 **UI copy rule**: mocked UI text is plain product
+  language, never API / request / status codes / cache / timers / providers / servers; FIG.
+  14–20, 12 and the player states were reworded accordingly.
+- v8 (round 5b, user feedback to VIDEO): the timeline of §15.6 has **no segment brackets and
+  no bracket labels** (no OPENING / CRÉDITOS text over the track). The track is cut into
+  **sections separated by 2px gaps**; the section the playhead is inside is tinted
+  `brand-300`, the rest are plain. Everything else in v7 stays. FIG. 22, 25 and 26 redrawn to
+  match `episode.html` FIG. 01. FIG. 05–08, 15, 17, 20, 23 re-inspected, nothing broken.
+- v7 (round 5): the docked bar of §15.6 is redesigned with its own editorial character
+  (reference `refs/docked-bar-reference.png`): hero play button, protagonist timeline with
+  segment brackets, mono metadata line, text tickets for settings, quiet icon group at the
+  end; over-video tickets (skip, status, highlights). Fullscreen overlay bar, mini-player
+  and QueueColumn are unchanged. New figures: FIG. 22 (anatomy), 25 (states), 26 (menu from a
+  ticket + mobile).
 - v6 (round 4, misread corrected): the "controls outside the video" request was about the
   **docked video player on the page**, never the floating mini-player. New §15.6 defines the
   **docked bar below the video** and its fullscreen overlay variant. Menus from the docked bar
@@ -530,42 +558,143 @@ Anywhere" (milet), OP "Haru" (Yorushika), theme "bliss" (S1, no streams/artists 
 unplayable example), Berserk and JoJo covers for manga. Desktop artboards are drawn at 1440
 and mobile at 390, scaled down in the canvas.
 
-### 15.6 Docked video player: clean frame + control bar below (episode, trailer, music video)
+### 15.6 Docked video player (v8): clean frame + editorial control block below
 
-User rule: **when the video is docked on the page (not fullscreen) the frame is clean and the
-control bar sits outside and below it** (`shell.html` FIG. 10, 22, 24). Does not apply to the
-floating mini, to audio mode, or to manga.
+Applies to docked episode, trailer and music-video players, and to the manga reader as a
+page-based variant (see "Manga reader" below). Not to the floating mini, audio mode (see
+"Audio mode" below) or fullscreen. Mockups: `shell.html` FIG. 10, 22, 24, 25, 26.
 
-- **Over the video** only transient overlays: loading spinner, subtitles, "Omitir apertura"
-  pill (`pill-action`), next-episode countdown card, resume card, error stage (FIG. 24). No
-  control bar, no scrim-bottom, no title row over the picture while docked.
-- **Bar** (`dbar`): attached under the frame inside the **player column** (never under the
-  queue column), `surface-raised` fill, 1px `border`, radius `0 0 2px 2px`, padding 6/12/8.
-  Height ≈ 76px = timeline row 16px + button row 44px + padding. Desktop total width = the
-  player column.
-- **Row 1 – timeline**: full width, same slider vocabulary (§6) re-coloured for a panel:
-  track `neutral-700`, buffered `neutral-500`, played `brand-700`, skippable chapters
-  `brand-300/35`, 14px thumb, hover preview above the thumb.
-- **Row 2 – buttons**, left → right in three groups:
-  1. *Playback*: play/pause, previous, next, mute + 84px volume slider, time `04:02 / 24:00`,
-     current chapter label (`brand-300`, 10px).
-  2. *Language & stream*: label menus **Idioma** (`ES · SUB`), **Calidad** (`Auto`), **Velocidad**
-     (`1×`) — 44px tall, label `neutral-400` + value `neutral-50`.
-  3. *Tools* after a 24px divider: cast, PiP, queue, settings, fullscreen (always last).
-  Kind differences: trailer drops Idioma/Calidad/Cast/PiP, keeps subtitles icon and "Abrir en
-  YouTube"; music video shows Audio|Video segmented, version, resolution.
-- **Menus** open **downward** from the bar (they cover page text rather than the picture, so
-  the user keeps seeing subtitle/quality changes); flip upward only if there is no room
-  below. Menu style stays §5; the Idioma menu has the `SUB | HARDSUB | DUB` underline
-  segmented row, Audio and Subtítulos groups and, only under "Avanzado", the explicit manual
-  "Servidor" row (§15.4).
-- **Mobile 390**: the bar sits under the video, edge to edge (`margin 0 -16px`), 40px buttons;
-  visible: play, next, time, language (cc), queue, "⋯" (quality, speed, cast, PiP, settings,
-  volume as bottom sheet), fullscreen. No volume slider (hardware).
-- **Fullscreen / landscape** (FIG. 23): the same bar **overlays** the picture again: the shell
-  container goes fullscreen, `scrim-bottom` 160px, track `white/30` + buffered `white/45` +
-  `brand-700` fill (§6 media colours), title row with `scrim-top` at the top-left, auto-hide
-  after 3s of inactivity (always visible when paused or focused), menus open **upward**.
-  Exiting fullscreen returns the bar below the video.
-- Queue column stays beside the player (§15.2); the bar belongs to the player column only.
-- Reduced motion: no fade on auto-hide, bar and overlays toggle instantly.
+Principle: the docked bar is **not** the fullscreen icon row moved down. It is a small
+editorial block (reference `refs/docked-bar-reference.png`): one hero button, a protagonist
+timeline, a metadata line, text tickets, few icons. No panel fill or border around it; it sits
+on the page surface in the **player column** (never under the queue column), 14px under the
+video (video keeps its own 2px radius). Everything uses existing tokens and the button
+language: 2px borders, 2px radius, hard shadow only on the hero, accent ink `brand-300` for
+text on dark, contrast ≥ 4.5:1 for text, ≥ 3:1 for outlines.
+
+**Anatomy (top to bottom)**
+1. **Timeline row** (`.a`, 56px tall, gap 16): `hero` · current time · timeline · total time.
+   - **Hero play button**: 56×56 (mobile 48), square, fill `neutral-50`, icon `surface` 24px,
+     2px border `neutral-50`, radius 2px, `shadow-hard` (4px 4px 0 brand-700). Icon = pause
+     while playing, play while paused, spinner while buffering (button turns `surface-raised`
+     with light spinner). Space/K toggles; focus ring §10 offset 2px.
+   - **Times**: Kode Mono 13px; current `neutral-200`, total `neutral-300`; 44px min width,
+     total right-aligned.
+   - **Timeline** (hit area 32px, visible track 4px): track `neutral-700`, buffered
+     `neutral-500`, played `brand-600`, thumb 16px circle `neutral-50`. While buffering the
+     unplayed buffer region is striped (`neutral-500`/`neutral-700` 6px). Hover/drag shows a
+     time ticket above the thumb (mono 11px, 2px `neutral-50` border, `surface` fill).
+   - **Sections** (replaces the v7 brackets): the track is split into sections separated by
+     **2px gaps** (episode: opening 0–01:36 as its own section + the body; trailer: a single
+     section). No outlines, no labels. Each section keeps the 4px track vocabulary (unplayed
+     `neutral-700`, buffered `neutral-500`, played `brand-600`); a skippable section (opening)
+     has a faint `brand-300/30` base so it is recognisable without text. The section that
+     contains the playhead is filled `brand-300` (accent) instead of `brand-600`. Hover grows
+     the track to 6px. The metadata line (below) names the segment in text when inside it.
+2. **Metadata line**: Kode Mono 12px, uppercase, tracking .2em, one line, space-between.
+   Left = `S01 · E01 — TÍTULO` in `neutral-50`; right = muted `neutral-400` (next item
+   «SIGUIENTE · E02 — …», or state: «EN PAUSA», «CARGANDO… · 1080P»); in `brand-300` for live
+   context («APERTURA · SALTAR A 01:36»). Truncates with ellipsis on the right side.
+3. **Ticket row** (margin-top 14, gap 10): text tickets for settings, then the quiet icon
+   group pushed to the end (`margin-left:auto`).
+   - **Ticket** (`tk2`): 36px tall, padding 0 12px, 2px `neutral-500` border, radius 2px,
+     transparent fill, mono 11px uppercase tracking .16em. Format `[icon] LABEL value ▾`: a
+     **16px Tabler icon** (stroke 1.75, `neutral-300`; `brand-300` when the ticket is open or
+     active) then the label (`neutral-400`) and value (`neutral-50`). Hover border `neutral-50`.
+     **Open** ticket: `brand-300` border and ink, fill `brand-950`. Order: `SUB · ES`
+     (badge-cc / language), `CALIDAD 720P` (badge-hd), `MEJORA · NO | ANIME4K` (sparkles),
+     `VEL 1×` (gauge). Other icons: VERSIÓN = versions, LETRA = microphone-2, COLA = playlist,
+     FUNDIDO = transition, NORMALIZAR = volume; manga: idioma = language, dirección =
+     arrows-autofit, ajuste = arrows-horizontal, zoom = zoom; trailer: info
+     `YOUTUBE · 720P` = brand-youtube, `ABRIR EN YOUTUBE` = external-link. On mobile 390
+     tickets drop the label and keep icon + value (or icon only where space is tight).
+   - **MEJORA ticket** (v11): separate from CALIDAD. Off = «MEJORA · NO» (neutral border); on =
+     «MEJORA · ANIME4K» (`brand-300` outline and ink). Menu (downward): `No` · *Ajuste rápido*
+     (Ahorro, Equilibrado, Máxima calidad) · *Filtro* (Anime4K Ligero/Calidad, CAS, …) · one-line
+     hint when the source is low resolution («Este vídeo llega en 720p; puedes mejorarlo en tu
+     dispositivo.») · link «AJUSTES DE IMAGEN ›» → Preferencias > Imagen (FIG. 16). The CALIDAD
+     menu only lists qualities (Auto, 1080p, 720p…). Unsupported device: ticket shows
+     «MEJORA · NO» with the reason in the menu (§4).
+   - **Quiet icons** (36px, 20px icons, `neutral-300`, hover `neutral-50` + `white/8`):
+     previous, next, volume (opens a popover slider), separator, cast, PiP, queue,
+     fullscreen (always last). Icons only here; nothing else in the bar is an icon button.
+4. **Menus** open **downward** from the ticket that opened it, left-aligned to the ticket,
+   8px gap, 2px `neutral-500` border, `surface-overlay` fill (flip upward only if there is no
+   room; upward in fullscreen). Content per §5: SUB|HARDSUB|DUB underline row, Audio,
+   Subtítulos groups; manual «Servidor» only under «Avanzado» (§15.4).
+
+**Mobile 390**: same order, hero 48px, times 12px, metadata 10px / tracking .14em. Tickets
+shown: `SUB · ES`, `VEL 1×`; then queue, «⋯» and fullscreen icons at 40px. «⋯» holds
+CALIDAD, ANIME4K, cast, PiP, previous, next, volume. Bar sits under the edge-to-edge video.
+
+**States** (FIG. 25): playing (pause icon); paused (play icon, time ticket on thumb, right
+meta «EN PAUSA»); buffering (spinner hero, striped pending buffer, meta line «CARGANDO… · 1080P»; nothing drawn over the video except the spinner); inside a section (section filled `brand-300`, right meta
+shows the jump target, skip ticket on the video).
+
+**Over-video tickets** (same language, all transient; shown only on the docked video):
+- **Skip ticket** (`tkv sk`): bottom-right, 36px, 2px **dashed** `neutral-50` border, fill
+  `surface/60`, mono 12px uppercase tracking .16em: «OMITIR APERTURA →». Hides after 5s.
+- **No status badges**: nothing like «AUTO · 1080P», «V1 · 720P · NCBD» or «EN VIVO» is drawn
+  over the video, cover or page (v9). Status goes to the meta line / tickets of the bar.
+- **Highlight, light** (`tkv hi`): `neutral-50` fill, `surface` text, 2px border, `shadow-hard-sm`
+  — primary action on an overlay (Reproducir ya, Reintentar).
+- **Highlight, brand** (`tkv bl`): `brand-700` fill, `brand-300` border, white text,
+  `shadow-hard-sm` — resume prompt «CONTINUAR DESDE 04:02».
+- **Next-episode card** (`nx`, replaces the large card): one small card, bottom-right, 300px
+  wide and ≈106px tall on desktop, `surface/85` fill, 2px `neutral-500` border. Row 1: 96×54
+  thumbnail whose bottom edge carries the **countdown as a 3px `brand-300` line**, next to the
+  mono label «SIGUIENTE · EP. 2» (`brand-300`, 10px) and the title on one line with ellipsis.
+  Row 2: primary light ticket «REPRODUCIR YA · 8 S» (the seconds live inside the ticket) + quiet
+  «CANCELAR» text action. No duration line, no separate «Empieza en…» line, no autoplay toggle
+  (that preference lives in Preferencias). Mobile 390: slim bar between the video and the
+  control block: 64×36 thumbnail with the countdown line, label + title, «YA · 8 S» ticket, ✕.
+- **Resume behaviour** (preference «Al volver a un episodio»): *Continuar donde lo dejé*
+  (default): playback resumes at the saved time and only a small ghost ticket «DESDE EL INICIO»
+  shows in a corner for ~5s (no card, no countdown). *Siempre desde el inicio*: nothing shown.
+  *Preguntar*: compact ask card (`nx q`, 300px): one line «Retomar en 04:02?», primary ticket
+  «CONTINUAR · 6 S», quiet «DESDE EL INICIO», thin countdown line along the bottom.
+- **Ghost** (`tkv gh`): dashed `neutral-300`, `surface/60` fill — secondary (Cancelar, Desde el
+  inicio). Subtitles stay a plain dark chip (not a ticket). Spinner centred.
+
+**Kind differences**: *Trailer* tickets: `SUBS ▾`, `VEL 1×`, info ticket `YOUTUBE · 720P` (not a
+menu, dashed outline), `ABRIR EN YOUTUBE ↗` ticket at the end; no hero change. *Music video*:
+tickets `AUDIO | VIDEO` (segmented), `VERSIÓN`, `1080P`, `LETRA`; metadata line =
+`ARTISTA — TÍTULO`, right = album/next track.
+
+**Audio mode** (MUSIC): the bar keeps the same language without a video: hero 56px play, mono
+times, thin timeline, metadata `ARTISTA — TÍTULO`, tickets `AUDIO | VIDEO`, `LETRA`, `COLA`.
+
+**Manga reader** (MANGA): page-based variant of the same bar. Hero 56px is next page (arrow
+follows RTL/LTR), Kode Mono counter `012 / 048` instead of times, the track is the chapter's
+pages cut into unlabelled sections, metadata `CAP. 118 · ES · RTL`, tickets `ES`, `RTL`,
+`ANCHO`, `100%`, dashed ghost `SIGUIENTE CAP. →`. Immersive mode keeps its minimal overlay.
+Mockup: `manga.html`.
+
+**Fullscreen / landscape (unchanged)**: compact icon row overlaying the picture with
+`scrim-bottom`, `white/30` track, 3s auto-hide, menus upward (FIG. 23). Exiting returns the
+editorial block below the video.
+
+- Queue column stays beside the player (§15.2). Reduced motion: no fades; states switch instantly.
+
+### 15.7 UI copy rule (mocked UI text)
+
+Text a user sees in any mockup (empty states, errors, hints, tickets, toasts, menu items,
+setting descriptions) is **plain product language**. Never show: API, endpoint, request,
+response, HTTP codes, cache, cooldown or timers like «300 s», tokens, signed URLs, providers,
+scrapers, sources («fuente»), servers (only the manual «Servidor» row under «Avanzado» of the
+episode settings, §15.4), GPU API names (WebGPU / WebGL), requirement IDs («E14», «R8») or
+dev jargon (SSR, CLS, snap, DOM). Examples: «Aún no tenemos la letra de «Anytime Anywhere»» +
+Reintentar; «Reintentando…» instead of «Cambiando de fuente…»; «Tu navegador no puede usar la
+tarjeta gráfica» instead of «no ofrece WebGPU ni WebGL2». Technical notes live only in captions
+and developer annotations outside the mocked UI.
+
+### 15.8 State backgrounds (loading, buffering, retrying, error)
+
+No player state ever shows an empty black frame. The item's own artwork stays as the
+background and a dark scrim keeps text readable: episode → episode thumbnail; trailer →
+YouTube poster; music → theme cover or video still; manga → first page of the chapter or the
+cover; mini → the episode (or item) thumbnail. Scrim: `linear-gradient(surface/62 → surface/80)`
+(or flat `surface/70`), so message and actions keep ≥ 4.5:1 contrast over any picture. Spinner
+and message sit on the scrim; actions stay as defined (primary ticket «Reintentar»). Applies to
+docked (desktop and 390), mini and mobile bar thumbnails. Mockups: `shell.html` FIG. 07 (mini
+error), FIG. 24 (loading, error), FIG. 25 (buffering).
