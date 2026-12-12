@@ -41,3 +41,10 @@ export const partyRoomClosed = (code: string) =>
   new DomainError(ErrorCodes.PARTY_ROOM_CLOSED, 'Party room is closed', {
     code,
   })
+
+/** Builds the 404 error for a user who is not a member of the room. */
+export const partyMemberNotFound = (code: string, userId: string) =>
+  new DomainError(ErrorCodes.PARTY_MEMBER_NOT_FOUND, 'Party member not found', {
+    code,
+    userId,
+  })

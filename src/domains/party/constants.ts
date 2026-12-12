@@ -24,6 +24,14 @@ export const HEARTBEAT_INTERVAL_SECONDS = 25
 /** Seconds without activity after which a room is closed. */
 export const ROOM_IDLE_CLOSE_SECONDS = 300
 
+/** Bounds of a room name. */
+export const ROOM_NAME_MIN_LENGTH = 1
+export const ROOM_NAME_MAX_LENGTH = 80
+
+/** Bounds of a room password (scrypt-hashed, never stored raw). */
+export const ROOM_PASSWORD_MIN_LENGTH = 8
+export const ROOM_PASSWORD_MAX_LENGTH = 128
+
 /** Milliseconds between SSE keep-alive comments on a quiet connection. */
 export const SSE_HEARTBEAT_MS = 15_000
 

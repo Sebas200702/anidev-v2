@@ -44,6 +44,7 @@ const NOT_FOUND_DOMAIN_CODES = new Set<ErrorCode>([
   ErrorCodes.PLAYLIST_NOT_FOUND,
   ErrorCodes.PLAYLIST_TRACK_NOT_FOUND,
   ErrorCodes.PARTY_ROOM_NOT_FOUND,
+  ErrorCodes.PARTY_MEMBER_NOT_FOUND,
 ])
 
 /**

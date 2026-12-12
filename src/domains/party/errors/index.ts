@@ -5,6 +5,7 @@
  */
 export {
   partyLiveStateError,
+  partyMemberNotFound,
   partyRoomClosed,
   partyRoomNotFound,
 } from './party-errors'
