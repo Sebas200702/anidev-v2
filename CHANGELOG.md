@@ -3,6 +3,17 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.37.4](https://github.com/Sebas200702/anidev-v2/compare/v0.37.3...v0.37.4) (2026-12-12)
+
+### Performance Improvements
+
+- **media:** serve the highest-resolution background variant ([eb81086](https://github.com/Sebas200702/anidev-v2/commit/eb81086d9efaf31816b390af102c76e1c7b8984e))
+
+### Documentation
+
+- **player:** add unified media player architecture and requirements ([61e57a3](https://github.com/Sebas200702/anidev-v2/commit/61e57a37af4320b8f47ecc04d4fa07454c44ade2))
+- **player:** format architecture docs with Biome ([4c4e0a4](https://github.com/Sebas200702/anidev-v2/commit/4c4e0a48a6f734047b546cb19d084280289b9be4))
+
 ## [0.37.3](https://github.com/Sebas200702/anidev-v2/compare/v0.37.2...v0.37.3) (2026-12-12)
 
 ### Bug Fixes
