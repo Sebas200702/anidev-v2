@@ -69,11 +69,8 @@ export function LanguageMenuContent(props: LanguageMenuProps) {
   return (
     <>
       <p className={MENU_HEADING_CLASS}>Modo</p>
-      <div
-        role="group"
-        aria-label="Modo"
-        className="flex gap-4 border-b border-neutral-700 px-3 pt-1 pb-1.5"
-      >
+      <fieldset className="m-0 flex min-w-0 gap-4 border-0 border-b border-neutral-700 px-3 pt-1 pb-1.5">
+        <legend className="sr-only">Modo</legend>
         {matrix.modes.map(({ mode, isChecked, isEnabled, reason }) => (
           <button
             key={mode}
@@ -90,7 +87,7 @@ export function LanguageMenuContent(props: LanguageMenuProps) {
             {MODE_LABEL[mode]}
           </button>
         ))}
-      </div>
+      </fieldset>
       {matrix.note ? (
         <p className="font-body px-3 pt-1 text-[11px] text-neutral-400">
           {matrix.note}
