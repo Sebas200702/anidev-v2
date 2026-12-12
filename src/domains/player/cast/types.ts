@@ -78,7 +78,10 @@ export interface CastBackend {
    *
    * @throws When this backend cannot play the media, so another one is tried
    */
-  start(target: CastTarget, hooks: BackendHooks): Promise<CastControl | undefined>
+  start(
+    target: CastTarget,
+    hooks: BackendHooks
+  ): Promise<CastControl | undefined>
 }
 
 /** Media the receiver is asked to play; URLs are absolute. */

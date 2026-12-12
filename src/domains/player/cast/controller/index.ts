@@ -9,4 +9,5 @@ export type {
   CastController,
   CastControllerEvent,
   CastControllerOptions,
-} from './service'
+  CastSource,
+} from './types'

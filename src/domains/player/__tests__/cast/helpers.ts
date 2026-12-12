@@ -58,7 +58,9 @@ export const fakeControl = (snapshot: Partial<RemoteSnapshot> = {}) => {
     control,
     current,
     emit: (change: 'time' | 'status' | 'ended') =>
-      listeners.forEach((listener) => listener(change)),
+      listeners.forEach((listener) => {
+        listener(change)
+      }),
   }
 }
 

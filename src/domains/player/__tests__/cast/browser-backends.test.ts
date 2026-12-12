@@ -77,7 +77,9 @@ describe('Remote Playback backend', () => {
   })
 
   it('throws when the browser cannot play this media remotely', async () => {
-    const unsupported = Object.assign(new Error('x'), { name: 'NotSupportedError' })
+    const unsupported = Object.assign(new Error('x'), {
+      name: 'NotSupportedError',
+    })
     const remote = fakeRemote(vi.fn().mockRejectedValue(unsupported))
     await expect(
       createRemotePlaybackBackend().start(targetOf({ remote }), hooks())
@@ -109,10 +111,14 @@ describe('AirPlay backend', () => {
     )
     expect(h.onAvailability).toHaveBeenLastCalledWith('yes')
     video.webkitCurrentPlaybackTargetIsWireless = true
-    video.dispatchEvent(new Event('webkitcurrentplaybacktargetiswirelesschanged'))
+    video.dispatchEvent(
+      new Event('webkitcurrentplaybacktargetiswirelesschanged')
+    )
     expect(h.onConnected).toHaveBeenCalled()
     video.webkitCurrentPlaybackTargetIsWireless = false
-    video.dispatchEvent(new Event('webkitcurrentplaybacktargetiswirelesschanged'))
+    video.dispatchEvent(
+      new Event('webkitcurrentplaybacktargetiswirelesschanged')
+    )
     expect(h.onDisconnected).toHaveBeenCalled()
   })
 

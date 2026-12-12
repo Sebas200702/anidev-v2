@@ -17,6 +17,7 @@ export function CastButton() {
   const device = useCastDevice()
   const uid = useCurrentItem()?.uid
   // Look for targets again whenever the playing item changes.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `uid` is the trigger
   useEffect(() => castController.refresh(), [uid])
   return <CastButtonView phase={phase} device={device} onPress={press} />
 }

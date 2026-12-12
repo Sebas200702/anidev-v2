@@ -10,8 +10,8 @@
  */
 import { playerStore } from '@player/stores/use-player-store/store'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
-import type { CastTarget, MediaKind } from '@player/types'
-import { createStore, type StoreApi } from 'zustand/vanilla'
+import type { MediaKind } from '@player/types'
+import { createStore } from 'zustand/vanilla'
 import { INITIAL_CAST_STATE, listBackends, reduceCast } from '../availability'
 import { createAirPlayBackend } from '../backends/airplay'
 import { createGoogleCastBackend } from '../backends/google-cast'
@@ -24,38 +24,12 @@ import type {
   CastEvent,
   CastState,
 } from '../types'
-
-/** What the controller tells the engine decorator. */
-export type CastControllerEvent =
-  | { type: 'time' | 'status' | 'ended' }
-  /** A page-driven session ended, where the receiver stopped. */
-  | { type: 'end'; position: number; wasPlaying: boolean }
-
-/** Options of {@link createCastController}. */
-/** Where an engine's castable media comes from. */
-export type CastSource = () => CastTarget | undefined
-
-export interface CastControllerOptions {
-  backends?: CastBackend[]
-  /** Kind of the item playing now; selects which engine is castable. */
-  getKind?: () => MediaKind | undefined
-}
-
-/** Handle returned by {@link createCastController}. */
-export interface CastController {
-  readonly store: StoreApi<CastState>
-  /** The page-driven session, `undefined` when the browser drives or idle. */
-  readonly control: CastControl | undefined
-  /** Sets where the castable media of `kind` comes from (`undefined` clears it). */
-  bind(kind: MediaKind, source: CastSource | undefined): void
-  /** Starts watching targets for the current media; cheap when unchanged. */
-  refresh(): void
-  /** Ends the page-driven session, if any. */
-  stop(): void
-  /** Opens the device picker, or ends the session when one is running. */
-  toggle(): Promise<void>
-  subscribe(listener: (event: CastControllerEvent) => void): () => void
-}
+import type {
+  CastController,
+  CastControllerEvent,
+  CastControllerOptions,
+  CastSource,
+} from './types'
 
 const defaultBackends = (): CastBackend[] => [
   createRemotePlaybackBackend(),
@@ -96,7 +70,8 @@ export const createCastController = (
     emit({ type: 'end', position, wasPlaying: isPlaying })
   }
   const hooksFor = (id: CastBackendId): BackendHooks => ({
-    onAvailability: (value) => send({ type: 'availability', backend: id, value }),
+    onAvailability: (value) =>
+      send({ type: 'availability', backend: id, value }),
     onConnecting: () => send({ type: 'connecting', backend: id }),
     onConnected: (device) => send({ type: 'connected', backend: id, device }),
     onDisconnected() {
@@ -121,7 +96,10 @@ export const createCastController = (
     refresh() {
       const target = currentTarget()
       const element = target?.element
-      if (element === watched && (target !== undefined) === (watched !== undefined))
+      if (
+        element === watched &&
+        (target !== undefined) === (watched !== undefined)
+      )
         return
       for (const stop of stopWatching) stop()
       stopWatching = []

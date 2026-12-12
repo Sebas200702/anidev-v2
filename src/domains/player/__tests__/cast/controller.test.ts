@@ -84,7 +84,11 @@ describe('cast controller', () => {
     expect(phase(controller)).toBe('connected')
     await controller.toggle()
     expect(fake.control.end).toHaveBeenCalled()
-    expect(events).toContainEqual({ type: 'end', position: 321, wasPlaying: true })
+    expect(events).toContainEqual({
+      type: 'end',
+      position: 321,
+      wasPlaying: true,
+    })
     expect(controller.control).toBeUndefined()
   })
 

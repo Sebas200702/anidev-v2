@@ -103,7 +103,8 @@ export const withCast = (
       return () => listeners.delete(listener)
     },
     setCaptions: engine.setCaptions && ((code) => engine.setCaptions?.(code)),
-    preload: engine.preload && ((item) => engine.preload?.(item) ?? Promise.resolve()),
+    preload:
+      engine.preload && ((item) => engine.preload?.(item) ?? Promise.resolve()),
     castTarget: () => engine.castTarget?.(),
     attach: (surface) => engine.attach(surface),
     destroy() {

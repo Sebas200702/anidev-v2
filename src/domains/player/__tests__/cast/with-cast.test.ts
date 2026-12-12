@@ -48,7 +48,10 @@ const fakeEngine = () => {
   } as unknown as MediaEngine
   return {
     engine,
-    emit: (event: EngineEvent) => listeners.forEach((l) => l(event)),
+    emit: (event: EngineEvent) =>
+      listeners.forEach((l) => {
+        l(event)
+      }),
   }
 }
 
@@ -118,7 +121,10 @@ describe('withCast', () => {
 
   it('moves the next episode to the same session and keeps the local video quiet', async () => {
     const { fake, local, wrapped } = await connect()
-    await wrapped.load({} as never, { startAt: 0, signal: new AbortController().signal })
+    await wrapped.load({} as never, {
+      startAt: 0,
+      signal: new AbortController().signal,
+    })
     expect(local.engine.load).toHaveBeenCalled()
     expect(fake.control.load).toHaveBeenCalledWith(
       expect.objectContaining({

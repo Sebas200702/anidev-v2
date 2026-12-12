@@ -25,6 +25,12 @@ const target: CastTarget = {
   position: 30,
 }
 
+/** A constructor that always yields `instance`. */
+const constructing = (instance: object) =>
+  vi.fn(function constructInstance() {
+    return instance
+  })
+
 const fakeSdk = (requestResult: string | undefined = undefined) => {
   const loadMedia = vi.fn().mockResolvedValue(undefined)
   const endSession = vi.fn()
@@ -62,12 +68,8 @@ const fakeSdk = (requestResult: string | undefined = undefined) => {
     cast: {
       framework: {
         CastContext: { getInstance: () => context },
-        RemotePlayer: function () {
-          return player
-        },
-        RemotePlayerController: function () {
-          return controller
-        },
+        RemotePlayer: constructing(player),
+        RemotePlayerController: constructing(controller),
         CastContextEventType: { CAST_STATE_CHANGED: 'caststate' },
         CastState: {
           NO_DEVICES_AVAILABLE: 'NO_DEVICES_AVAILABLE',
@@ -121,7 +123,10 @@ describe('Google Cast backend', () => {
   it('loads nothing while watching: availability is unknown on Chromium, none elsewhere', () => {
     const loadSdk = vi.fn()
     const h = hooks()
-    createGoogleCastBackend({ loadSdk, isSupported: () => true }).watch(target, h)
+    createGoogleCastBackend({ loadSdk, isSupported: () => true }).watch(
+      target,
+      h
+    )
     expect(h.onAvailability).toHaveBeenCalledWith('unknown')
     expect(loadSdk).not.toHaveBeenCalled()
     const other = hooks()
@@ -142,7 +147,11 @@ describe('Google Cast backend', () => {
     const request = sdk.loadMedia.mock.calls[0]?.[0] as {
       currentTime: number
       autoplay: boolean
-      media: { contentId: string; contentType: string; metadata: { title: string } }
+      media: {
+        contentId: string
+        contentType: string
+        metadata: { title: string }
+      }
     }
     expect(request.media.contentId).toBe(
       'https://anidev.app/api/stream/42/1700/abc'
@@ -167,9 +176,13 @@ describe('Google Cast backend', () => {
     const sdk = fakeSdk()
     const h = hooks()
     await backendOf(sdk).start(target, h)
-    sdk.stateListeners.forEach((l) => l({ castState: 'NO_DEVICES_AVAILABLE' }))
+    sdk.stateListeners.forEach((l) => {
+      l({ castState: 'NO_DEVICES_AVAILABLE' })
+    })
     expect(h.onAvailability).toHaveBeenLastCalledWith('no')
-    sdk.stateListeners.forEach((l) => l({ castState: 'NOT_CONNECTED' }))
+    sdk.stateListeners.forEach((l) => {
+      l({ castState: 'NOT_CONNECTED' })
+    })
     expect(h.onAvailability).toHaveBeenLastCalledWith('yes')
   })
 
@@ -177,7 +190,9 @@ describe('Google Cast backend', () => {
     const sdk = fakeSdk()
     const h = hooks()
     await backendOf(sdk).start(target, h)
-    sdk.stateListeners.forEach((l) => l({ castState: 'NOT_CONNECTED' }))
+    sdk.stateListeners.forEach((l) => {
+      l({ castState: 'NOT_CONNECTED' })
+    })
     expect(h.onDisconnected).toHaveBeenCalled()
   })
 
@@ -220,9 +235,13 @@ describe('Google Cast control', () => {
     const seen: string[] = []
     control.subscribe((change) => seen.push(change))
     sdk.player.currentTime = 1399
-    sdk.changeListeners.forEach((l) => l())
+    sdk.changeListeners.forEach((l) => {
+      l()
+    })
     sdk.player.playerState = 'IDLE'
-    sdk.changeListeners.forEach((l) => l())
+    sdk.changeListeners.forEach((l) => {
+      l()
+    })
     expect(seen).toEqual(['time', 'status', 'ended'])
     expect(control.getSnapshot().isPlaying).toBe(false)
   })

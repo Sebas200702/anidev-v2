@@ -8,12 +8,7 @@
  * folds them into one phase the button renders: hidden when no target is
  * reachable, available, connecting or connected.
  */
-import type {
-  CastBackendId,
-  CastEvent,
-  CastPhase,
-  CastState,
-} from '../types'
+import type { CastBackendId, CastEvent, CastPhase, CastState } from '../types'
 
 /** Nothing known yet: the button is hidden. */
 export const INITIAL_CAST_STATE: CastState = {
@@ -38,7 +33,10 @@ export const reduceCast = (state: CastState, event: CastEvent): CastState => {
         availability: { ...state.availability, [event.backend]: event.value },
       }
     case 'connecting':
-      return { ...state, session: { backend: event.backend, status: 'connecting' } }
+      return {
+        ...state,
+        session: { backend: event.backend, status: 'connecting' },
+      }
     case 'connected':
       return {
         ...state,
@@ -51,9 +49,7 @@ export const reduceCast = (state: CastState, event: CastEvent): CastState => {
     case 'disconnected':
       return { ...state, session: undefined }
     case 'reset':
-      return state.session
-        ? state
-        : INITIAL_CAST_STATE
+      return state.session ? state : INITIAL_CAST_STATE
   }
 }
 

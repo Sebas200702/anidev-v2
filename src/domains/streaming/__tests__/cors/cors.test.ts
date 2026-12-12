@@ -4,10 +4,7 @@
  * @module domains/streaming/__tests__/cors/cors
  */
 import { describe, expect, it } from 'vitest'
-import {
-  createStreamPreflightResponse,
-  withStreamCors,
-} from '../../cors'
+import { createStreamPreflightResponse, withStreamCors } from '../../cors'
 
 describe('withStreamCors', () => {
   it('opens reads to any origin without credentials', () => {
@@ -27,7 +24,10 @@ describe('withStreamCors', () => {
     const res = withStreamCors(
       new Response('segment', {
         status: 206,
-        headers: { 'Content-Type': 'video/mp2t', 'Content-Range': 'bytes 0-6/7' },
+        headers: {
+          'Content-Type': 'video/mp2t',
+          'Content-Range': 'bytes 0-6/7',
+        },
       })
     )
     expect(res.status).toBe(206)
@@ -46,7 +46,9 @@ describe('createStreamPreflightResponse', () => {
     const res = createStreamPreflightResponse()
     expect(res.status).toBe(204)
     expect(res.headers.get('access-control-allow-origin')).toBe('*')
-    expect(res.headers.get('access-control-allow-methods')).toBe('GET, HEAD, OPTIONS')
+    expect(res.headers.get('access-control-allow-methods')).toBe(
+      'GET, HEAD, OPTIONS'
+    )
     expect(res.headers.get('access-control-allow-headers')).toBe('Range')
     expect(res.headers.get('access-control-max-age')).toBe('86400')
   })

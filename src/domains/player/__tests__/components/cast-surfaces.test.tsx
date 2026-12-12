@@ -13,7 +13,9 @@ const noop = () => undefined
 describe('CastButtonView', () => {
   it('is hidden when no device can be reached', () => {
     expect(
-      renderToStaticMarkup(<CastButtonView phase="unavailable" onPress={noop} />)
+      renderToStaticMarkup(
+        <CastButtonView phase="unavailable" onPress={noop} />
+      )
     ).toBe('')
   })
 
