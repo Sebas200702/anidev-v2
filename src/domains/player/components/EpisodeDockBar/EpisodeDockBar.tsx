@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/EpisodeDockBar/EpisodeDockBar
  */
+import { CastButton } from '@player/components/CastButton'
 import { EpisodeDockBarView } from './EpisodeDockBarView'
 import { type EpisodeDockLinks, useBarModel } from './use-bar-model'
 
@@ -14,5 +15,5 @@ export interface EpisodeDockBarProps {
 /** Docked control block of the current episode. */
 export function EpisodeDockBar({ links }: EpisodeDockBarProps) {
   const model = useBarModel(links)
-  return model ? <EpisodeDockBarView {...model} /> : null
+  return model ? <EpisodeDockBarView {...model} cast={<CastButton />} /> : null
 }

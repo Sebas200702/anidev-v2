@@ -10,6 +10,7 @@ import type {
   CastControl,
   RemoteSnapshot,
 } from '@player/cast/types'
+import { createCastController } from '@player/cast/controller'
 import type { CastTarget } from '@player/types'
 import { vi } from 'vitest'
 
@@ -70,3 +71,7 @@ export const targetOf = (patch: Partial<CastTarget> = {}): CastTarget => ({
   position: 10,
   ...patch,
 })
+
+/** A controller that treats the current item as an episode. */
+export const makeController = (...backends: CastBackend[]) =>
+  createCastController({ backends, getKind: () => 'episode' })

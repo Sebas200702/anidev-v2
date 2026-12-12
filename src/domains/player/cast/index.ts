@@ -10,6 +10,7 @@ export { withCast } from './engine'
 export { buildReceiverMedia, isReceiverReachable } from './receiver'
 export {
   bindEnhancerSuspend,
+  useCastDevice,
   useCastLabel,
   useCastPhase,
   useIsCasting,

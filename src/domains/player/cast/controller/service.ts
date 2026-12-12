@@ -8,7 +8,9 @@
  * {@link CastControl}; the engine decorator routes commands to it and the
  * controller forwards the receiver's changes and the end of the session.
  */
-import type { CastTarget } from '@player/types'
+import { playerStore } from '@player/stores/use-player-store/store'
+import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
+import type { CastTarget, MediaKind } from '@player/types'
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import { INITIAL_CAST_STATE, listBackends, reduceCast } from '../availability'
 import { createAirPlayBackend } from '../backends/airplay'
@@ -30,8 +32,13 @@ export type CastControllerEvent =
   | { type: 'end'; position: number; wasPlaying: boolean }
 
 /** Options of {@link createCastController}. */
+/** Where an engine's castable media comes from. */
+export type CastSource = () => CastTarget | undefined
+
 export interface CastControllerOptions {
   backends?: CastBackend[]
+  /** Kind of the item playing now; selects which engine is castable. */
+  getKind?: () => MediaKind | undefined
 }
 
 /** Handle returned by {@link createCastController}. */
@@ -39,8 +46,8 @@ export interface CastController {
   readonly store: StoreApi<CastState>
   /** The page-driven session, `undefined` when the browser drives or idle. */
   readonly control: CastControl | undefined
-  /** Sets where the castable media comes from (`undefined` clears it). */
-  bind(source: (() => CastTarget | undefined) | undefined): void
+  /** Sets where the castable media of `kind` comes from (`undefined` clears it). */
+  bind(kind: MediaKind, source: CastSource | undefined): void
   /** Starts watching targets for the current media; cheap when unchanged. */
   refresh(): void
   /** Ends the page-driven session, if any. */
@@ -63,7 +70,13 @@ export const createCastController = (
   const backends = options.backends ?? defaultBackends()
   const store = createStore<CastState>()(() => INITIAL_CAST_STATE)
   const listeners = new Set<(event: CastControllerEvent) => void>()
-  let source: (() => CastTarget | undefined) | undefined
+  const getKind =
+    options.getKind ?? (() => selectCurrentItem(playerStore.getState())?.kind)
+  const sources = new Map<MediaKind, CastSource>()
+  const currentTarget = () => {
+    const kind = getKind()
+    return kind ? sources.get(kind)?.() : undefined
+  }
   let watched: unknown
   let stopWatching: Array<() => void> = []
   let control: CastControl | undefined
@@ -101,11 +114,12 @@ export const createCastController = (
     get control() {
       return control
     },
-    bind(next) {
-      source = next
+    bind(kind, next) {
+      if (next) sources.set(kind, next)
+      else sources.delete(kind)
     },
     refresh() {
-      const target = source?.()
+      const target = currentTarget()
       const element = target?.element
       if (element === watched && (target !== undefined) === (watched !== undefined))
         return
@@ -125,7 +139,7 @@ export const createCastController = (
     },
     async toggle() {
       if (control) return this.stop()
-      const target = source?.()
+      const target = currentTarget()
       const { session } = store.getState()
       const ids = session ? [session.backend] : listBackends(store.getState())
       for (const id of ids) {

@@ -103,6 +103,7 @@ export function EpisodeFullscreenBarView(props: EpisodeFullscreenBarViewProps) {
         <span className="ml-auto flex items-center gap-2 max-sm:hidden">
           <EpisodeTickets {...props.tickets} placement="top" />
         </span>
+        {props.cast}
         <button
           type="button"
           aria-label="Imagen en imagen"

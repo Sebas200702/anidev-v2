@@ -4,10 +4,9 @@
  * @module domains/player/__tests__/cast/with-cast
  */
 import { withCast } from '@player/cast/engine'
-import { createCastController } from '@player/cast/controller'
 import type { EngineEvent, EngineSnapshot, MediaEngine } from '@player/types'
 import { describe, expect, it, vi } from 'vitest'
-import { fakeBackend, fakeControl, targetOf } from './helpers'
+import { makeController, fakeBackend, fakeControl, targetOf } from './helpers'
 
 const ORIGIN = () => 'https://anidev.app'
 
@@ -59,7 +58,7 @@ const connect = async () => {
     hooks.onConnected('Sala')
     return fake.control
   })
-  const controller = createCastController({ backends: [google.backend] })
+  const controller = makeController(google.backend)
   const local = fakeEngine()
   const wrapped = withCast(local.engine, controller, ORIGIN)
   controller.refresh()
@@ -73,7 +72,7 @@ const connect = async () => {
 describe('withCast', () => {
   it('declares cast support and delegates while nothing is cast', async () => {
     const { engine, emit } = fakeEngine()
-    const wrapped = withCast(engine, createCastController({ backends: [] }))
+    const wrapped = withCast(engine, makeController())
     expect(wrapped.capabilities.cast).toBe(true)
     await wrapped.play()
     wrapped.seek(9)
@@ -140,7 +139,7 @@ describe('withCast', () => {
 
   it('leaves the session to the browser for element-driven backends', async () => {
     const remote = fakeBackend('remote')
-    const controller = createCastController({ backends: [remote.backend] })
+    const controller = makeController(remote.backend)
     const local = fakeEngine()
     const wrapped = withCast(local.engine, controller, ORIGIN)
     controller.refresh()

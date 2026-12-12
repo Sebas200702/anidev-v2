@@ -4,6 +4,7 @@
  * @module domains/player/components/EpisodeDockBar/view-types
  */
 import type { PlaybackStatus } from '@player/types'
+import type { ReactNode } from 'react'
 import type { EpisodeTicketsProps } from './EpisodeTickets'
 
 /** Props of {@link EpisodeDockBarView}. */
@@ -31,4 +32,6 @@ export interface EpisodeDockBarViewProps {
   onToggleMute: () => void
   onPip: () => void
   onFullscreen: () => void
+  /** The cast button, placed before picture in picture; omitted in showcases. */
+  cast?: ReactNode
 }

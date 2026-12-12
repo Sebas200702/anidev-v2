@@ -7,6 +7,7 @@
  * fullscreen element. It hides after 3 s without pointer movement while the
  * episode plays and stays visible when paused or when a control has focus.
  */
+import { CastButton } from '@player/components/CastButton'
 import {
   type EpisodeDockLinks,
   useBarModel,
@@ -51,7 +52,11 @@ export function EpisodeFullscreenBar({
   if (!model) return null
   const isHidden = isIdle && model.status === 'playing'
   return createPortal(
-    <EpisodeFullscreenBarView {...model} isHidden={isHidden} />,
+    <EpisodeFullscreenBarView
+      {...model}
+      cast={<CastButton />}
+      isHidden={isHidden}
+    />,
     target
   )
 }

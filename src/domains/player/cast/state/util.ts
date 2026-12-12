@@ -43,3 +43,7 @@ export const useCastLabel = (): string | undefined =>
 /** `true` while a TV plays the media. */
 export const useIsCasting = (): boolean =>
   useStore(castController.store, isCasting)
+
+/** Name of the TV, when the backend reports one. */
+export const useCastDevice = (): string | undefined =>
+  useStore(castController.store, (state) => state.session?.device)

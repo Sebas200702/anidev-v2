@@ -1,0 +1,46 @@
+/**
+ * Showcase entries of the casting surfaces.
+ *
+ * @module domains/player/showcase/cast-entries
+ */
+import CastButtonShowcase from '@player/components/CastButton/CastButtonShowcase.astro'
+import CastStageShowcase from '@player/components/CastStage/CastStageShowcase.astro'
+import type { ShowcaseEntry } from '@components/showcase'
+import { episodeItemFixture } from '../fixtures'
+
+/** Cast button states and the destination scrim. */
+export const castShowcaseEntries: readonly ShowcaseEntry[] = [
+  {
+    slug: 'cast-button',
+    title: 'CastButton',
+    owner: 'player',
+    summary:
+      'Quiet "Transmitir" icon of the episode and music-video bars. Hidden when no device is reachable, pulses while connecting and shows the brand ink while a TV plays.',
+    component: CastButtonShowcase,
+    fixture: { phase: 'available', device: 'Sala' },
+    controls: [
+      {
+        name: 'phase',
+        label: 'Phase',
+        kind: 'select',
+        options: ['unavailable', 'available', 'connecting', 'connected'],
+      },
+      { name: 'device', label: 'Device', kind: 'text' },
+    ],
+    stageClass: 'max-w-xs',
+  },
+  {
+    slug: 'cast-stage',
+    title: 'CastStage',
+    owner: 'player',
+    summary:
+      'What the picture area shows while a TV plays the media: the artwork behind a dark scrim, the destination and the way back. The local video and the image filters stay off.',
+    component: CastStageShowcase,
+    fixture: {
+      label: 'Reproduciendo en Sala',
+      artworkUrl: episodeItemFixture.artworkUrl,
+    },
+    controls: [{ name: 'label', label: 'Label', kind: 'text' }],
+    stageClass: 'max-w-3xl',
+  },
+]

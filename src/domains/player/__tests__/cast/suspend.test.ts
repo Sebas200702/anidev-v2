@@ -4,9 +4,8 @@
  * @module domains/player/__tests__/cast/suspend
  */
 import { bindEnhancerSuspend } from '@player/cast/state'
-import { createCastController } from '@player/cast/controller'
 import { describe, expect, it, vi } from 'vitest'
-import { fakeBackend, fakeControl, targetOf } from './helpers'
+import { makeController, fakeBackend, fakeControl, targetOf } from './helpers'
 
 describe('bindEnhancerSuspend', () => {
   it('suspends while a TV plays and resumes when the session ends', async () => {
@@ -14,8 +13,8 @@ describe('bindEnhancerSuspend', () => {
       hooks.onConnected('Sala')
       return fakeControl().control
     })
-    const controller = createCastController({ backends: [google.backend] })
-    controller.bind(() => targetOf())
+    const controller = makeController(google.backend)
+    controller.bind('episode', () => targetOf())
     controller.refresh()
     google.state.hooks?.onAvailability('unknown')
     const enhancer = { suspend: vi.fn() }

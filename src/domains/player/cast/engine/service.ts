@@ -43,7 +43,7 @@ export const withCast = (
   const emit = (event: EngineEvent) => {
     for (const listener of listeners) listener(event)
   }
-  controller.bind(() => engine.castTarget?.())
+  controller.bind(engine.kind, () => engine.castTarget?.())
   const stopEngine = engine.subscribe((event) => {
     if (!controller.control) emit(event)
   })
@@ -110,7 +110,7 @@ export const withCast = (
       stopController()
       controller.stop()
       stopEngine()
-      controller.bind(undefined)
+      controller.bind(engine.kind, undefined)
       controller.refresh()
       listeners.clear()
       engine.destroy()

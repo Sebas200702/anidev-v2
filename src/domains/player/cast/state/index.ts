@@ -5,6 +5,7 @@
  */
 export {
   bindEnhancerSuspend,
+  useCastDevice,
   useCastLabel,
   useCastPhase,
   useIsCasting,

@@ -3,21 +3,19 @@
  *
  * @module domains/player/__tests__/cast/controller
  */
-import { createCastController } from '@player/cast/controller'
 import { getCastPhase } from '@player/cast/availability'
 import { describe, expect, it, vi } from 'vitest'
-import { fakeBackend, fakeControl, targetOf } from './helpers'
+import { createCastController } from '@player/cast/controller'
+import { makeController, fakeBackend, fakeControl, targetOf } from './helpers'
 
 const setup = (...backends: ReturnType<typeof fakeBackend>[]) => {
-  const controller = createCastController({
-    backends: backends.map((entry) => entry.backend),
-  })
+  const controller = makeController(...backends.map((entry) => entry.backend))
   const target = targetOf()
-  controller.bind(() => target)
+  controller.bind('episode', () => target)
   controller.refresh()
   return { controller, target }
 }
-const phase = (controller: ReturnType<typeof createCastController>) =>
+const phase = (controller: ReturnType<typeof makeController>) =>
   getCastPhase(controller.store.getState())
 
 describe('cast controller', () => {
@@ -27,20 +25,20 @@ describe('cast controller', () => {
     expect(phase(controller)).toBe('unavailable')
     remote.state.hooks?.onAvailability('yes')
     expect(phase(controller)).toBe('available')
-    controller.bind(() => undefined)
+    controller.bind('episode', () => undefined)
     controller.refresh()
     expect(phase(controller)).toBe('unavailable')
   })
 
   it('watches again only when the element changes', () => {
     const remote = fakeBackend('remote')
-    const controller = createCastController({ backends: [remote.backend] })
+    const controller = makeController(remote.backend)
     const target = targetOf()
-    controller.bind(() => target)
+    controller.bind('episode', () => target)
     controller.refresh()
     controller.refresh()
     expect(remote.backend.watch).toHaveBeenCalledTimes(1)
-    controller.bind(() => targetOf())
+    controller.bind('episode', () => targetOf())
     controller.refresh()
     expect(remote.backend.watch).toHaveBeenCalledTimes(2)
   })
@@ -124,9 +122,20 @@ describe('cast controller', () => {
     expect(listener).toHaveBeenCalledWith({ type: 'ended' })
   })
 
+  it('ignores the engine of another kind of media', () => {
+    const remote = fakeBackend('remote')
+    const controller = createCastController({
+      backends: [remote.backend],
+      getKind: () => 'music',
+    })
+    controller.bind('episode', () => targetOf())
+    controller.refresh()
+    expect(remote.backend.watch).not.toHaveBeenCalled()
+  })
+
   it('does nothing without a castable target', async () => {
     const remote = fakeBackend('remote')
-    const controller = createCastController({ backends: [remote.backend] })
+    const controller = makeController(remote.backend)
     await controller.toggle()
     expect(remote.backend.start).not.toHaveBeenCalled()
   })
