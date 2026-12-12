@@ -43,10 +43,11 @@ describe('createEngineRegistry', () => {
   })
 
   it('ships a lazy trailer engine next to the music one', async () => {
-    expect(Object.keys(defaultEngineLoaders)).toEqual([
+    expect(Object.keys(defaultEngineLoaders).sort()).toEqual([
+      'episode',
+      'manga',
       'music',
       'trailer',
-      'manga',
     ])
     const registry = createEngineRegistry({
       trailer: defaultEngineLoaders.trailer,
