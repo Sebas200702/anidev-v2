@@ -14,15 +14,13 @@ import {
   mergeRowHeaders,
 } from '../../../streaming/hosts'
 import { streamUpstreamError } from '../../../streaming/errors'
-import { fetchUpstreamStream } from '../../../streaming/services/upstream-fetch'
-import { BaseError } from '@shared/errors/base-error'
 import {
   cacheMangaImage,
   getCachedMangaImage,
 } from '../../cache/manga-image-cache'
 import type { CachedMangaImage } from '../../cache/manga-image-cache'
 import { verifyMangaImageToken } from '../manga-image-token'
-import { MANGA_IMAGE_FETCH_ATTEMPTS } from './constants'
+import { fetchImageWithRetry } from './retry'
 
 const EXTENSION_TYPES: Record<string, string> = {
   png: 'image/png',
@@ -36,34 +34,6 @@ const guessImageType = (url: string): string => {
   return EXTENSION_TYPES[extension] ?? 'image/jpeg'
 }
 
-/**
- * Fetches an upstream image, retrying transient network failures.
- *
- * @remarks
- * CDNs behind several addresses regularly time out on the first connection of
- * a cold host (`AggregateError [ETIMEDOUT]`); the next attempt succeeds. Typed
- * errors (host refused, upstream status such as a CDN 429) are already
- * classified and bubble up untouched, without a retry; a raw network error
- * that survives every attempt becomes a retryable `STREAM_UPSTREAM_ERROR`
- * instead of an unknown 500.
- */
-const fetchWithRetry = async (
-  target: Parameters<typeof fetchUpstreamStream>[0]
-): Promise<Response> => {
-  let lastError: unknown
-  for (let attempt = 1; attempt <= MANGA_IMAGE_FETCH_ATTEMPTS; attempt += 1) {
-    try {
-      return await fetchUpstreamStream(target)
-    } catch (error) {
-      // A typed error is an upstream verdict (status, host refused): asking
-      // again would only feed a 429. Only raw network failures are retried.
-      if (error instanceof BaseError) throw error
-      lastError = error
-    }
-  }
-  throw streamUpstreamError({ url: target.url }, lastError)
-}
-
 /** Concurrent requests for one image share a single upstream fetch. */
 const inFlight = new Map<string, Promise<CachedMangaImage>>()
 
@@ -72,7 +42,7 @@ const loadFromUpstream = async (
   headers: Record<string, string> | undefined
 ): Promise<CachedMangaImage> => {
   const base = assertUpstreamHostAllowed(new URL(url).hostname)
-  const upstream = await fetchWithRetry({
+  const upstream = await fetchImageWithRetry({
     url,
     kind: 'seg',
     direct: true,

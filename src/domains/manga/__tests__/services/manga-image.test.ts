@@ -6,9 +6,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const envMock = vi.hoisted(() => ({
-  env: { NODE_ENV: 'test', STREAM_SIGNING_SECRET: 'y'.repeat(32) },
+  env: {
+    NODE_ENV: 'test',
+    STREAM_SIGNING_SECRET: 'y'.repeat(32),
+  } as Record<string, string>,
 }))
 vi.mock('@config/env', () => ({ env: envMock.env }))
+vi.mock('../../services/manga-image/constants', async (original) => ({
+  ...(await original<object>()),
+  MANGA_IMAGE_RETRY_DELAY_MS: 0,
+}))
 
 const cache = vi.hoisted(() => ({
   getCachedMangaImage: vi.fn(),
@@ -112,13 +119,13 @@ describe('mangaImageService.fetchImage', () => {
     await expect(mangaImageService.fetchImage(token)).rejects.toMatchObject({
       code: 'STREAM_UPSTREAM_ERROR',
     })
-    expect(upstream.fetchUpstreamStream).toHaveBeenCalledTimes(3)
+    expect(upstream.fetchUpstreamStream).toHaveBeenCalledTimes(4)
   })
 
-  it('does not retry a typed upstream verdict such as a CDN 429', async () => {
+  it('does not retry a verdict that will not change, such as a 403', async () => {
     const { streamUpstreamError } = await import('../../../streaming/errors')
     upstream.fetchUpstreamStream.mockRejectedValue(
-      streamUpstreamError({ status: 429 })
+      streamUpstreamError({ status: 403 })
     )
     const token = mintMangaImageToken({
       url: 'https://img.example.com/p/1.webp',
@@ -127,6 +134,46 @@ describe('mangaImageService.fetchImage', () => {
       code: 'STREAM_UPSTREAM_ERROR',
     })
     expect(upstream.fetchUpstreamStream).toHaveBeenCalledTimes(1)
+  })
+
+  it('retries a throttled 429 and serves the image once it clears', async () => {
+    const { streamUpstreamError } = await import('../../../streaming/errors')
+    upstream.fetchUpstreamStream
+      .mockRejectedValueOnce(streamUpstreamError({ status: 429 }))
+      .mockRejectedValueOnce(streamUpstreamError({ status: 404 }))
+      .mockResolvedValueOnce(imageResponse())
+    const token = mintMangaImageToken({
+      url: 'https://img.example.com/p/4.webp',
+    })
+    const response = await mangaImageService.fetchImage(token)
+    expect(response.status).toBe(200)
+    expect(upstream.fetchUpstreamStream).toHaveBeenCalledTimes(3)
+  })
+
+  it('sends the last attempt through the egress proxy when configured', async () => {
+    const { streamUpstreamError } = await import('../../../streaming/errors')
+    upstream.fetchUpstreamStream.mockRejectedValue(
+      streamUpstreamError({ status: 429 })
+    )
+    const proxied = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(imageResponse())
+    envMock.env.MANGA_IMAGE_PROXY_URL = 'http://proxy.example.com:8080'
+    try {
+      const token = mintMangaImageToken({
+        url: 'https://img.example.com/p/5.webp',
+      })
+      const response = await mangaImageService.fetchImage(token)
+      expect(response.status).toBe(200)
+      expect(upstream.fetchUpstreamStream).toHaveBeenCalledTimes(3)
+      expect(proxied).toHaveBeenCalledWith(
+        'https://img.example.com/p/5.webp',
+        expect.objectContaining({ proxy: 'http://proxy.example.com:8080' })
+      )
+    } finally {
+      delete (envMock.env as Record<string, unknown>).MANGA_IMAGE_PROXY_URL
+      proxied.mockRestore()
+    }
   })
 
   it('serves a cache hit without touching the upstream', async () => {
