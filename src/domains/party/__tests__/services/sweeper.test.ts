@@ -7,6 +7,7 @@ vi.mock('@config/env', () => ({
 const mocks = vi.hoisted(() => ({
   idle: { closeIdle: vi.fn() },
   playback: { clear: vi.fn() },
+  queue: { clear: vi.fn() },
   broadcast: vi.fn(),
   redis: { set: vi.fn() },
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
@@ -18,6 +19,7 @@ vi.mock('@party/repositories/room', () => ({
 vi.mock('@party/cache/playback-state', () => ({
   playbackStateStore: mocks.playback,
 }))
+vi.mock('@party/cache/queue-state', () => ({ queueStateStore: mocks.queue }))
 vi.mock('@party/services/room/broadcast', () => ({
   broadcast: mocks.broadcast,
 }))
@@ -39,6 +41,7 @@ beforeEach(() => {
   vi.useFakeTimers()
   mocks.idle.closeIdle.mockReset().mockResolvedValue([])
   mocks.playback.clear.mockReset().mockResolvedValue(undefined)
+  mocks.queue.clear.mockReset().mockResolvedValue(undefined)
   mocks.broadcast.mockReset().mockResolvedValue(undefined)
   mocks.redis.set.mockReset().mockResolvedValue('OK')
   mocks.logger.warn.mockReset()
@@ -59,6 +62,7 @@ describe('sweepIdleRooms', () => {
     expect(mocks.idle.closeIdle).toHaveBeenCalledWith(ROOM_IDLE_CLOSE_SECONDS)
     for (const code of closed) {
       expect(mocks.playback.clear).toHaveBeenCalledWith(code)
+      expect(mocks.queue.clear).toHaveBeenCalledWith(code)
       expect(mocks.broadcast).toHaveBeenCalledWith(code, {
         type: 'closed',
         data: { reason: 'idle' },

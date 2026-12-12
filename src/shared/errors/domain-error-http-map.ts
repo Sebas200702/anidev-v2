@@ -78,6 +78,7 @@ const CONFLICT_DOMAIN_CODES = new Set<ErrorCode>([
   ErrorCodes.PARTY_ROOM_CLOSED,
   ErrorCodes.PARTY_STALE_REVISION,
   ErrorCodes.PARTY_COMMAND_IN_PROGRESS,
+  ErrorCodes.PARTY_QUEUE_INVALID,
 ])
 
 /**

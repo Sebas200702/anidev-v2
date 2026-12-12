@@ -69,3 +69,25 @@ export const partyCommandInProgress = (code: string, commandId: string) =>
     'Command is already being processed',
     { code, commandId }
   )
+
+/**
+ * Builds the 409 error for a queue command that does not fit the room's queue
+ * (unknown item, duplicate uid, queue full, index out of range).
+ *
+ * @remarks
+ * The client should refresh from the event stream and decide again.
+ */
+export const partyQueueInvalid = (reason: string) =>
+  new DomainError(
+    ErrorCodes.PARTY_QUEUE_INVALID,
+    'Command does not fit the room queue',
+    { reason }
+  )
+
+/** Builds the retryable 409 error for a room whose command lock stayed taken. */
+export const partyRoomBusy = (code: string) =>
+  new DomainError(
+    ErrorCodes.PARTY_COMMAND_IN_PROGRESS,
+    'Room is busy, retry shortly',
+    { code }
+  )

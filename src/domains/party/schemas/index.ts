@@ -20,9 +20,16 @@ export {
   setPartyRoleRequestSchema,
 } from './room-request-schema'
 export {
-  isPlaybackCommand,
   partyCommandSchema,
+  requiredAction,
   type PartyCommand,
   type PartyPlaybackCommand,
+  type PartyQueueCommand,
 } from './command-schema'
+export {
+  PARTY_MEDIA_KINDS,
+  partyMediaItemSchema,
+  type PartyMediaItem,
+} from './media-item-schema'
 export { submitPartyCommandRequestSchema } from './command-request-schema'
+export { queueStateSchema } from './queue-state-schema'

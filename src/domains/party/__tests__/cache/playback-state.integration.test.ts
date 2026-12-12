@@ -40,7 +40,7 @@ describe.skipIf(!enabled)('playback state store (integration)', () => {
     expect(await playbackStateStore.get(CODE)).toEqual(state)
     const ttl = await redis.ttl(`party:room:${CODE}:playback`)
     expect(ttl).toBeGreaterThan(0)
-    expect(ttl).toBeLessThanOrEqual(300)
+    expect(ttl).toBeLessThanOrEqual(21_600)
   })
 
   it('overwrites the previous state and clears it', async () => {

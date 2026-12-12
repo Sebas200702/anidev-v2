@@ -7,6 +7,8 @@ export {
   partyCommandInProgress,
   partyLiveStateError,
   partyMemberNotFound,
+  partyQueueInvalid,
+  partyRoomBusy,
   partyRoomClosed,
   partyRoomNotFound,
   partyStaleRevision,

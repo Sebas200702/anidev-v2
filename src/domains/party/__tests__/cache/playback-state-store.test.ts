@@ -8,11 +8,12 @@ const redis = vi.hoisted(() => ({
   get: vi.fn(),
   set: vi.fn(),
   del: vi.fn(),
+  expire: vi.fn(),
 }))
 
 vi.mock('@lib/cache', () => ({ redis }))
 
-import { ROOM_IDLE_CLOSE_SECONDS } from '@party/constants'
+import { ROOM_STATE_TTL_SECONDS } from '@party/constants'
 import { playbackStateStore } from '@party/cache/playback-state'
 
 const state = {
@@ -26,6 +27,7 @@ beforeEach(() => {
   redis.get.mockReset()
   redis.set.mockReset()
   redis.del.mockReset()
+  redis.expire.mockReset()
 })
 
 describe('playbackStateStore', () => {
@@ -38,7 +40,7 @@ describe('playbackStateStore', () => {
       'party:room:ABCD2345:playback',
       JSON.stringify(state),
       'EX',
-      ROOM_IDLE_CLOSE_SECONDS
+      ROOM_STATE_TTL_SECONDS
     )
   })
 
@@ -69,6 +71,17 @@ describe('playbackStateStore', () => {
     await playbackStateStore.clear('ABCD2345')
 
     expect(redis.del).toHaveBeenCalledWith('party:room:ABCD2345:playback')
+  })
+
+  it('refreshes the expiry of a room that is alive but quiet', async () => {
+    redis.expire.mockResolvedValue(1)
+
+    await playbackStateStore.touch('ABCD2345')
+
+    expect(redis.expire).toHaveBeenCalledWith(
+      'party:room:ABCD2345:playback',
+      ROOM_STATE_TTL_SECONDS
+    )
   })
 
   it('surfaces a failed write instead of silently losing sync', async () => {

@@ -4,7 +4,8 @@
  * @module domains/party/schemas/party-event-schema
  * @remarks
  * - `command`: a confirmed player command with the room's new `revision`.
- * - `playback`: the authoritative playback state.
+ * - `playback`: the authoritative playback state (snapshot on connect).
+ * - `queue`: the ordered queue (snapshot on connect).
  * - `members`: someone joined, left, or changed role.
  * - `closed`: the room ended; the stream closes after it.
  *
@@ -16,6 +17,7 @@ import { z } from 'zod'
 export const PARTY_EVENT_TYPES = [
   'command',
   'playback',
+  'queue',
   'members',
   'closed',
 ] as const

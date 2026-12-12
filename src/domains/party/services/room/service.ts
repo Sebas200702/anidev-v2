@@ -7,7 +7,6 @@
  * `authForbidden` (403), unknown rooms as 404 and closed rooms as 409.
  * Membership events are broadcast best-effort after the change is committed.
  */
-import { playbackStateStore } from '@party/cache/playback-state'
 import { partyMemberNotFound, partyRoomNotFound } from '@party/errors'
 import { partyRoomPolicies } from '@party/policies/room'
 import { memberRepository } from '@party/repositories/member'
@@ -26,6 +25,7 @@ import {
 } from './access'
 import { ensurePartySweeper } from '../sweeper'
 import { broadcast } from './broadcast'
+import { clearLiveState, touchLiveState } from './live-state'
 import type { CreateRoomInput } from './types'
 import { buildInitialEvents } from './snapshot'
 
@@ -82,7 +82,7 @@ export const partyRoomService = {
       data: { action: 'left', userId, newHostId: result.newHostId },
     })
     if (result.isClosed) {
-      await playbackStateStore.clear(code)
+      await clearLiveState(code)
       await broadcast(code, { type: 'closed', data: { reason: 'empty' } })
     }
   },
@@ -91,6 +91,7 @@ export const partyRoomService = {
     const room = await resolveActiveRoom(code)
     const isMember = await memberRepository.touch(room.id, userId)
     if (!isMember) throw authForbidden({ reason: 'not_a_member' })
+    await touchLiveState(code)
   },
 
   async setRole(
@@ -121,7 +122,7 @@ export const partyRoomService = {
     await requireAction(room.id, userId, 'closeRoom')
 
     if (!(await memberRepository.closeRoom(room.id))) return
-    await playbackStateStore.clear(code)
+    await clearLiveState(code)
     await broadcast(code, { type: 'closed', data: { reason: 'host' } })
   },
 

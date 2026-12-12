@@ -21,7 +21,8 @@ const mocks = vi.hoisted(() => ({
     closeRoom: vi.fn(),
   },
   publish: vi.fn(),
-  playback: { get: vi.fn(), clear: vi.fn() },
+  playback: { get: vi.fn(), clear: vi.fn(), touch: vi.fn() },
+  queue: { get: vi.fn(), clear: vi.fn(), touch: vi.fn() },
   hash: vi.fn(),
   verify: vi.fn(),
   ensureSweeper: vi.fn(),
@@ -35,6 +36,7 @@ vi.mock('@party/events', () => ({ publishPartyEvent: mocks.publish }))
 vi.mock('@party/cache/playback-state', () => ({
   playbackStateStore: mocks.playback,
 }))
+vi.mock('@party/cache/queue-state', () => ({ queueStateStore: mocks.queue }))
 vi.mock('@party/utils/room-password', () => ({
   hashRoomPassword: mocks.hash,
   verifyRoomPassword: mocks.verify,
@@ -63,13 +65,18 @@ const base = {
 const passwordRoom = { ...base, accessType: 'password', passwordHash: 'h' }
 
 beforeEach(() => {
-  for (const group of [mocks.room, mocks.member, mocks.playback]) {
+  for (const group of [mocks.room, mocks.member, mocks.playback, mocks.queue]) {
     for (const fn of Object.values(group)) fn.mockReset()
   }
   mocks.publish.mockReset().mockResolvedValue(undefined)
   mocks.hash.mockReset().mockResolvedValue('hashed')
   mocks.verify.mockReset()
   mocks.ensureSweeper.mockReset()
+  mocks.playback.touch.mockResolvedValue(undefined)
+  mocks.playback.clear.mockResolvedValue(undefined)
+  mocks.queue.touch.mockResolvedValue(undefined)
+  mocks.queue.clear.mockResolvedValue(undefined)
+  mocks.queue.get.mockResolvedValue({ items: {}, order: [] })
   mocks.room.findWithSecretByCode.mockResolvedValue(base)
 })
 
@@ -240,6 +247,7 @@ describe('leave', () => {
     await partyRoomService.leave('host', CODE)
 
     expect(mocks.playback.clear).toHaveBeenCalledWith(CODE)
+    expect(mocks.queue.clear).toHaveBeenCalledWith(CODE)
     expect(mocks.publish).toHaveBeenLastCalledWith(CODE, {
       type: 'closed',
       data: { reason: 'empty' },
@@ -264,6 +272,22 @@ describe('heartbeat', () => {
     mocks.member.touch.mockResolvedValue(true)
     await partyRoomService.heartbeat('u', CODE)
     expect(mocks.member.touch).toHaveBeenCalledWith(7, 'u')
+  })
+
+  it('keeps the live state of a quiet room alive', async () => {
+    mocks.member.touch.mockResolvedValue(true)
+
+    await partyRoomService.heartbeat('u', CODE)
+
+    expect(mocks.playback.touch).toHaveBeenCalledWith(CODE)
+    expect(mocks.queue.touch).toHaveBeenCalledWith(CODE)
+  })
+
+  it('does not fail the heartbeat when refreshing the state fails', async () => {
+    mocks.member.touch.mockResolvedValue(true)
+    mocks.playback.touch.mockRejectedValue(new Error('down'))
+
+    await expect(partyRoomService.heartbeat('u', CODE)).resolves.toBeUndefined()
   })
 
   it('403s a non-member and 409s a closed room', async () => {
@@ -336,6 +360,7 @@ describe('close', () => {
     await partyRoomService.close('host', CODE)
 
     expect(mocks.playback.clear).toHaveBeenCalledWith(CODE)
+    expect(mocks.queue.clear).toHaveBeenCalledWith(CODE)
     expect(mocks.publish).toHaveBeenCalledWith(CODE, {
       type: 'closed',
       data: { reason: 'host' },
@@ -385,7 +410,9 @@ describe('members and stream access', () => {
       CODE
     )
 
-    expect(await getInitialEvents()).toEqual([
+    const initial = await getInitialEvents()
+    expect(initial.map((e) => e.type)).toEqual(['members', 'queue', 'playback'])
+    expect(initial).toEqual([
       {
         type: 'members',
         data: {
@@ -393,8 +420,44 @@ describe('members and stream access', () => {
           members: [{ userId: 'host', role: 'host' }],
         },
       },
+      { type: 'queue', revision: 0, data: { items: [] } },
       { type: 'playback', revision: 0, data: playback },
     ])
+  })
+
+  it('sends the queue, in order, between members and playback', async () => {
+    const song = (uid: string) => ({
+      uid,
+      kind: 'music',
+      resourceId: `music:${uid}`,
+      title: uid,
+      payload: {},
+    })
+    mocks.member.findRole.mockResolvedValue('listener')
+    mocks.member.list.mockResolvedValue([])
+    mocks.queue.get.mockResolvedValue({
+      items: { b: song('b'), a: song('a') },
+      order: ['a', 'b'],
+    })
+    mocks.playback.get.mockResolvedValue({
+      uid: 'a',
+      status: 'paused',
+      positionAt: { position: 0, wallClock: 1 },
+      rate: 1,
+    })
+
+    const { getInitialEvents } = await partyRoomService.authorizeStream(
+      'u',
+      CODE
+    )
+    const events = await getInitialEvents()
+
+    expect(events.map((e) => e.type)).toEqual(['members', 'queue', 'playback'])
+    expect(events[1]).toEqual({
+      type: 'queue',
+      revision: 0,
+      data: { items: [song('a'), song('b')] },
+    })
   })
 
   it('omits the playback snapshot when nothing is stored', async () => {
@@ -407,7 +470,11 @@ describe('members and stream access', () => {
       CODE
     )
 
-    expect((await getInitialEvents()).map((e) => e.type)).toEqual(['members'])
+    expect((await getInitialEvents()).map((e) => e.type)).toEqual([
+      'members',
+      'queue',
+    ])
+    expect(mocks.queue.get).toHaveBeenCalledWith(CODE)
   })
 
   it('refuses the stream to non-members and for closed rooms', async () => {

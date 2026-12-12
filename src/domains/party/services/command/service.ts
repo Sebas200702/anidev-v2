@@ -8,42 +8,26 @@
  * 1. the actor must hold the permission the command needs;
  * 2. the command id is reserved per actor, so a retry gets the original
  *    revision back instead of being applied twice;
- * 3. the room revision is advanced by compare-and-set against `baseRevision`; a
- *    stale base is rejected with the current revision so the client can rebase;
- * 4. playback state is recomputed on the server clock and stored;
- * 5. the sequenced command is broadcast to every member.
+ * 3. under the room lock the command is checked against `baseRevision`, planned
+ *    against the live queue and playback state, and the revision is advanced by
+ *    compare-and-set (see {@link applyCommand});
+ * 4. the sequenced command is broadcast to every member.
  *
  * If a step after the reservation fails, the id is released so the client can
  * retry. A failure after the revision advanced leaves that revision consumed
  * without a broadcast; clients heal on the next snapshot (reconnect).
  */
 import { commandDedupeStore } from '@party/cache/command-dedupe'
-import { playbackStateStore } from '@party/cache/playback-state'
-import {
-  partyCommandInProgress,
-  partyRoomClosed,
-  partyStaleRevision,
-} from '@party/errors'
-import {
-  roomRepository,
-  roomRevisionRepository,
-} from '@party/repositories/room'
-import { type PartyCommand, isPlaybackCommand } from '@party/schemas'
-import { applyPlaybackCommand } from '@party/utils/apply-playback'
+import { withRoomLock } from '@party/cache/room-lock'
+import { partyCommandInProgress } from '@party/errors'
+import { type PartyCommand, requiredAction } from '@party/schemas'
 import { requireAction, resolveActiveRoom } from '../room/access'
-import { broadcast } from '../room/broadcast'
+import { applyCommand } from './apply'
 
 export interface CommandResult {
   revision: number
   /** `true` when this id was already applied and nothing ran again. */
   isDuplicate: boolean
-}
-
-/** Why a compare-and-set failed: the room closed, or the base was stale. */
-const rejectAdvance = async (code: string) => {
-  const room = await roomRepository.findPublicByCode(code)
-  if (!room?.isActive) return partyRoomClosed(code)
-  return partyStaleRevision(code, room.revision)
 }
 
 export const partyCommandService = {
@@ -53,11 +37,7 @@ export const partyCommandService = {
     command: PartyCommand
   ): Promise<CommandResult> {
     const room = await resolveActiveRoom(code)
-    await requireAction(
-      room.id,
-      actorId,
-      isPlaybackCommand(command) ? 'controlPlayback' : 'editQueue'
-    )
+    await requireAction(room.id, actorId, requiredAction(command))
 
     const dedupeId = `${actorId}:${command.id}`
     if (!(await commandDedupeStore.reserve(code, dedupeId))) {
@@ -69,32 +49,9 @@ export const partyCommandService = {
     }
 
     try {
-      const revision = await roomRevisionRepository.advance(
-        room.id,
-        command.baseRevision
+      const revision = await withRoomLock(code, () =>
+        applyCommand(room.id, code, actorId, command)
       )
-      if (revision === undefined) throw await rejectAdvance(code)
-
-      const playback = isPlaybackCommand(command)
-        ? applyPlaybackCommand(
-            await playbackStateStore.get(code),
-            command,
-            Date.now()
-          )
-        : undefined
-      if (playback) await playbackStateStore.set(code, playback)
-
-      await broadcast(code, {
-        type: 'command',
-        revision,
-        data: {
-          id: command.id,
-          actorId,
-          type: command.type,
-          payload: 'payload' in command ? command.payload : undefined,
-          ...(playback && { playback }),
-        },
-      })
       await commandDedupeStore.complete(code, dedupeId, { revision })
       return { revision, isDuplicate: false }
     } catch (error) {

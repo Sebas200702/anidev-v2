@@ -22,6 +22,7 @@ describe.skipIf(!enabled)('party command service (integration)', () => {
   let commands: typeof import('@party/services/command')['partyCommandService']
   let events: typeof import('@party/events')
   let store: typeof import('@party/cache/playback-state')['playbackStateStore']
+  let queueStore: typeof import('@party/cache/queue-state')['queueStateStore']
 
   const newRoom = async () => {
     const { code } = await rooms.create(HOST, {
@@ -54,6 +55,9 @@ describe.skipIf(!enabled)('party command service (integration)', () => {
     ;({ playbackStateStore: store } = await import(
       '@party/cache/playback-state'
     ))
+    ;({ queueStateStore: queueStore } = await import(
+      '@party/cache/queue-state'
+    ))
   })
 
   afterAll(async () => {
@@ -65,23 +69,37 @@ describe.skipIf(!enabled)('party command service (integration)', () => {
     redis.disconnect()
   })
 
+  const song = (uid: string) => ({
+    uid,
+    kind: 'music' as const,
+    resourceId: `music:${uid}`,
+    title: uid,
+    payload: {},
+  })
+
   it('sequences commands, stores the server-computed state and enforces roles', async () => {
     const code = await newRoom()
 
+    const add = await commands.submit(DJ, code, {
+      id: 'a0',
+      baseRevision: 0,
+      type: 'enqueue',
+      payload: { items: [song('item-1'), song('item-2')] },
+    })
     const play = await commands.submit(HOST, code, {
       id: 'a1',
-      baseRevision: 0,
+      baseRevision: 1,
       type: 'setCurrent',
       payload: { uid: 'item-1' },
     })
-    const pause = await commands.submit(DJ, code, {
+    const seek = await commands.submit(DJ, code, {
       id: 'a2',
-      baseRevision: 1,
+      baseRevision: 2,
       type: 'seek',
       payload: { position: 90 },
     })
 
-    expect([play.revision, pause.revision]).toEqual([1, 2])
+    expect([add.revision, play.revision, seek.revision]).toEqual([1, 2, 3])
     expect(await store.get(code)).toMatchObject({
       uid: 'item-1',
       status: 'paused',
@@ -90,18 +108,69 @@ describe.skipIf(!enabled)('party command service (integration)', () => {
     await expect(
       commands.submit(LISTENER, code, {
         id: 'a3',
-        baseRevision: 2,
+        baseRevision: 3,
         type: 'play',
       })
     ).rejects.toMatchObject({ code: 'AUTH_FORBIDDEN' })
     await expect(
-      commands.submit(DJ, code, {
-        id: 'a4',
-        baseRevision: 2,
-        type: 'queue',
-        payload: { op: 'clear' },
+      commands.submit(LISTENER, code, {
+        id: 'a3b',
+        baseRevision: 3,
+        type: 'clear',
       })
-    ).resolves.toMatchObject({ revision: 3 })
+    ).rejects.toMatchObject({ code: 'AUTH_FORBIDDEN' })
+    await expect(
+      commands.submit(DJ, code, { id: 'a4', baseRevision: 3, type: 'clear' })
+    ).resolves.toMatchObject({ revision: 4 })
+    expect(await queueStore.get(code)).toEqual({ items: {}, order: [] })
+    expect(await store.get(code)).toMatchObject({ uid: null, status: 'idle' })
+  })
+
+  it('keeps the queue, order and current item in step across commands', async () => {
+    const code = await newRoom()
+    const send = (id: string, baseRevision: number, command: object) =>
+      commands.submit(DJ, code, { id, baseRevision, ...command } as never)
+
+    await send('q1', 0, {
+      type: 'enqueue',
+      payload: { items: [song('a'), song('b'), song('c')] },
+    })
+    await send('q2', 1, { type: 'next' })
+    await send('q3', 2, { type: 'move', payload: { uid: 'c', toIndex: 0 } })
+    await send('q4', 3, { type: 'remove', payload: { uid: 'a' } })
+
+    expect((await queueStore.get(code)).order).toEqual(['c', 'b'])
+    expect(await store.get(code)).toMatchObject({ uid: 'b' })
+    await expect(
+      send('q5', 4, { type: 'remove', payload: { uid: 'ghost' } })
+    ).rejects.toMatchObject({ code: 'PARTY_QUEUE_INVALID' })
+    // The invalid command consumed no revision.
+    await expect(send('q6', 4, { type: 'next' })).resolves.toMatchObject({
+      revision: 5,
+    })
+  })
+
+  it('serializes concurrent commands: queue and revisions never lose an update', async () => {
+    const code = await newRoom()
+    const results = await Promise.allSettled(
+      Array.from({ length: 6 }, (_, i) =>
+        commands.submit(DJ, code, {
+          id: `c${i}`,
+          baseRevision: 0,
+          type: 'enqueue',
+          payload: { items: [song(`s${i}`)] },
+        })
+      )
+    )
+
+    const won = results.filter((r) => r.status === 'fulfilled')
+    expect(won).toHaveLength(1)
+    expect((await queueStore.get(code)).order).toHaveLength(1)
+    const { rows } = await pool.query(
+      'SELECT revision FROM party_room WHERE code = $1',
+      [code]
+    )
+    expect(rows[0].revision).toBe(1)
   })
 
   it('answers a retried id with the original revision and applies it once', async () => {
@@ -180,6 +249,7 @@ describe.skipIf(!enabled)('party command service (integration)', () => {
     const next = async () => decoder.decode((await reader.read()).value)
     await next() // retry hint
     await next() // members snapshot
+    await next() // queue snapshot
 
     await commands.submit(HOST, code, {
       id: 'e1',

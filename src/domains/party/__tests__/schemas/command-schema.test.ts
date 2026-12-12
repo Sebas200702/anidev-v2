@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isPlaybackCommand, partyCommandSchema } from '@party/schemas'
+import { partyCommandSchema, requiredAction } from '@party/schemas'
 
 const parse = (command: unknown) => partyCommandSchema.safeParse(command)
 const base = { id: 'cmd-1', baseRevision: 3 }
@@ -52,40 +52,75 @@ describe('partyCommandSchema', () => {
         .success
     ).toBe(true)
   })
+})
 
-  it('accepts an opaque queue payload but never one carrying a URL', () => {
+describe('queue commands', () => {
+  const queueItem = {
+    uid: 'u-1',
+    kind: 'music',
+    resourceId: 'music:7',
+    title: 'Opening',
+    payload: { musicId: 7 },
+  }
+
+  it('accepts every queue command', () => {
+    for (const command of [
+      { ...base, type: 'enqueue', payload: { items: [queueItem] } },
+      {
+        ...base,
+        type: 'enqueue',
+        payload: { items: [queueItem], position: 'next' },
+      },
+      { ...base, type: 'remove', payload: { uid: 'u-1' } },
+      { ...base, type: 'move', payload: { uid: 'u-1', toIndex: 0 } },
+      { ...base, type: 'clear' },
+      { ...base, type: 'next' },
+      { ...base, type: 'previous' },
+    ]) {
+      expect(parse(command).success).toBe(true)
+    }
+  })
+
+  it('rejects malformed queue commands', () => {
+    expect(
+      parse({ ...base, type: 'enqueue', payload: { items: [] } }).success
+    ).toBe(false)
     expect(
       parse({
         ...base,
-        type: 'queue',
-        payload: { op: 'add', item: { kind: 'episode', resourceId: 'e1' } },
-      }).success
-    ).toBe(true)
-    expect(
-      parse({
-        ...base,
-        type: 'queue',
-        payload: { op: 'add', item: { src: 'https://cdn.example/x?sig=1' } },
+        type: 'enqueue',
+        payload: { items: Array.from({ length: 101 }, () => queueItem) },
       }).success
     ).toBe(false)
     expect(
       parse({
         ...base,
-        type: 'queue',
-        payload: { nested: [{ deep: 'http://example.com' }] },
+        type: 'enqueue',
+        payload: { items: [queueItem], position: 'start' },
       }).success
     ).toBe(false)
+    expect(parse({ ...base, type: 'remove' }).success).toBe(false)
+    expect(
+      parse({ ...base, type: 'move', payload: { uid: 'u', toIndex: -1 } })
+        .success
+    ).toBe(false)
+    expect(parse({ ...base, type: 'queue', payload: {} }).success).toBe(false)
   })
 
-  it('caps the size of a queue payload', () => {
-    const payload = { blob: 'x'.repeat(9000) }
-    expect(parse({ ...base, type: 'queue', payload }).success).toBe(false)
-  })
-
-  it('tells playback commands from queue commands', () => {
-    const play = parse({ ...base, type: 'play' })
-    const queue = parse({ ...base, type: 'queue', payload: { op: 'clear' } })
-    expect(play.success && isPlaybackCommand(play.data)).toBe(true)
-    expect(queue.success && isPlaybackCommand(queue.data)).toBe(false)
+  it('maps each command to the permission it needs', () => {
+    const action = (type: string, payload?: unknown) => {
+      const result = parse(
+        payload === undefined ? { ...base, type } : { ...base, type, payload }
+      )
+      return result.success ? requiredAction(result.data) : 'invalid'
+    }
+    expect(action('play')).toBe('controlPlayback')
+    expect(action('setCurrent', { uid: null })).toBe('controlPlayback')
+    expect(action('next')).toBe('controlPlayback')
+    expect(action('previous')).toBe('controlPlayback')
+    expect(action('clear')).toBe('editQueue')
+    expect(action('remove', { uid: 'u' })).toBe('editQueue')
+    expect(action('move', { uid: 'u', toIndex: 1 })).toBe('editQueue')
+    expect(action('enqueue', { items: [queueItem] })).toBe('editQueue')
   })
 })

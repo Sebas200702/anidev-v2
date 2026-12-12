@@ -9,10 +9,11 @@
  * as a 503 `CACHE_ERROR` so the caller can retry. No PostgreSQL write ever
  * happens per playback tick.
  *
- * The key expires with the room's idle window and every write refreshes it.
+ * The key expires after {@link ROOM_STATE_TTL_SECONDS} without a write or a
+ * heartbeat touch, so a room that is alive but quiet keeps its state.
  */
 import { redis } from '@lib/cache'
-import { ROOM_IDLE_CLOSE_SECONDS } from '@party/constants'
+import { ROOM_STATE_TTL_SECONDS } from '@party/constants'
 import { partyLiveStateError } from '@party/errors'
 import {
   type PartyPlaybackState,
@@ -22,14 +23,14 @@ import {
 const keyFor = (code: string) => `party:room:${code}:playback`
 
 export const playbackStateStore = {
-  /** Stores the state and refreshes the idle expiry. */
+  /** Stores the state and refreshes the expiry. */
   async set(code: string, state: PartyPlaybackState): Promise<void> {
     try {
       await redis.set(
         keyFor(code),
         JSON.stringify(state),
         'EX',
-        ROOM_IDLE_CLOSE_SECONDS
+        ROOM_STATE_TTL_SECONDS
       )
     } catch (error) {
       throw partyLiveStateError('[SET_PLAYBACK_STATE]', { code }, error)
@@ -51,6 +52,15 @@ export const playbackStateStore = {
       return parsed.success ? parsed.data : undefined
     } catch {
       return undefined
+    }
+  },
+
+  /** Pushes the expiry forward without rewriting the state (heartbeat). */
+  async touch(code: string): Promise<void> {
+    try {
+      await redis.expire(keyFor(code), ROOM_STATE_TTL_SECONDS)
+    } catch (error) {
+      throw partyLiveStateError('[TOUCH_PLAYBACK_STATE]', { code }, error)
     }
   },
 

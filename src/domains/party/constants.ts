@@ -44,8 +44,22 @@ export const SWEEP_START_DELAY_MS = 5_000
 /** How long a command id is remembered, to answer retries with the same result. */
 export const COMMAND_DEDUPE_TTL_SECONDS = 300
 
-/** Largest JSON size, in bytes, of an opaque queue command payload. */
-export const MAX_QUEUE_PAYLOAD_BYTES = 8192
+/** Most items a room queue can hold. */
+export const MAX_QUEUE_ITEMS = 500
+
+/** Most items one `enqueue` command can add. */
+export const MAX_ENQUEUE_BATCH = 100
+
+/** Largest JSON size, in bytes, of one queue item's `payload`. */
+export const MAX_ITEM_PAYLOAD_BYTES = 2048
+
+/** Lifetime of a room's live state keys; refreshed on every write and heartbeat. */
+export const ROOM_STATE_TTL_SECONDS = 21_600
+
+/** Room command lock: lifetime, attempts and pause between attempts. */
+export const ROOM_LOCK_TTL_MS = 5_000
+export const ROOM_LOCK_RETRIES = 20
+export const ROOM_LOCK_RETRY_DELAY_MS = 50
 
 /** Milliseconds between SSE keep-alive comments on a quiet connection. */
 export const SSE_HEARTBEAT_MS = 15_000

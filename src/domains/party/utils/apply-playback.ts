@@ -53,3 +53,25 @@ export const applyPlaybackCommand = (
       }
   }
 }
+
+/**
+ * Switches the room to another item (or to none), rewound to the start.
+ *
+ * @remarks
+ * Queue navigation keeps a playing room playing; a paused or idle room stays
+ * paused. `uid: null` empties the player.
+ */
+export const switchCurrent = (
+  state: PartyPlaybackState | undefined,
+  uid: string | null,
+  nowMs: number
+): PartyPlaybackState => {
+  const current = state ?? idleState(nowMs)
+  const keepsPlaying = current.status === 'playing' && uid !== null
+  return {
+    ...current,
+    uid,
+    status: uid === null ? 'idle' : keepsPlaying ? 'playing' : 'paused',
+    positionAt: { position: 0, wallClock: nowMs },
+  }
+}

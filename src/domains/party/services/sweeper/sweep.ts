@@ -9,7 +9,6 @@
  * logged and retried on the next tick.
  */
 import { redis } from '@lib/cache'
-import { playbackStateStore } from '@party/cache/playback-state'
 import {
   ROOM_IDLE_CLOSE_SECONDS,
   SWEEP_LOCK_TTL_SECONDS,
@@ -17,12 +16,13 @@ import {
 import { roomIdleRepository } from '@party/repositories/room'
 import { logger } from '@utils/logger-util'
 import { broadcast } from '../room/broadcast'
+import { clearLiveState } from '../room/live-state'
 
 const LOCK_KEY = 'party:sweeper:lock'
 
 const closeRoomState = async (code: string) => {
   try {
-    await playbackStateStore.clear(code)
+    await clearLiveState(code)
   } catch (error) {
     // The key expires with the idle window anyway; announcing matters more.
     logger.warn({ err: error, code }, 'Party idle room state not cleared')
