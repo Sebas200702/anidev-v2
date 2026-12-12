@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/*.astro", "!drizzle"]
+    "includes": ["**", "!**/*.astro", "!drizzle", "!docs/mockups"]
   },
   "formatter": {
     "indentStyle": "space",
