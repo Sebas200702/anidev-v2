@@ -35,7 +35,7 @@ export const enqueueMany = (
     items: mergeItems(state, fresh),
     order: [...state.order, ...uids],
     playOrder: [...state.playOrder, ...uids],
-    cursor: state.cursor < 0 ? 0 : state.cursor,
+    cursor: Math.max(state.cursor, 0),
   }
 }
 
