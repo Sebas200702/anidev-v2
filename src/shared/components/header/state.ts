@@ -6,6 +6,7 @@
 import {
   HEADER_CONDENSE_AT,
   HEADER_EXPAND_AT,
+  HEADER_MAX_SHRINK,
   HEADER_MIN_SCROLL_RANGE,
 } from './constants'
 
@@ -27,7 +28,9 @@ export interface HeaderScrollSnapshot {
  * @remarks
  * Two thresholds (hysteresis): condensing shrinks the header and shifts the
  * content, so a single threshold would flip back and forth around it. Pages
- * without enough scroll room always stay full.
+ * without enough scroll room always stay full. The room check is also
+ * hysteretic: the condensed header's own range is smaller by the height it
+ * gave up, so it is compared against a lowered minimum.
  *
  * @example
  * ```typescript
@@ -40,7 +43,11 @@ export const getNextHeaderState = ({
   scrollTop,
   scrollRange,
 }: HeaderScrollSnapshot): HeaderState => {
-  if (scrollRange < HEADER_MIN_SCROLL_RANGE) return 'full'
+  const minRange =
+    state === 'condensed'
+      ? HEADER_MIN_SCROLL_RANGE - HEADER_MAX_SHRINK
+      : HEADER_MIN_SCROLL_RANGE
+  if (scrollRange < minRange) return 'full'
   if (state === 'full' && scrollTop > HEADER_CONDENSE_AT) return 'condensed'
   if (state === 'condensed' && scrollTop < HEADER_EXPAND_AT) return 'full'
   return state

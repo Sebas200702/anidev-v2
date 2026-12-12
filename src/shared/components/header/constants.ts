@@ -21,6 +21,15 @@ export const HEADER_EXPAND_AT = 16
  */
 export const HEADER_MIN_SCROLL_RANGE = 160
 
+/**
+ * Upper bound (px) of the height the header loses when it condenses. Condensing
+ * shrinks the page's scroll range by that much, so a condensed header is judged
+ * against `HEADER_MIN_SCROLL_RANGE - HEADER_MAX_SHRINK`; judging it against the
+ * full minimum would flip it back to full on pages whose range sits in between,
+ * which grows the range again and condenses it once more (flicker).
+ */
+export const HEADER_MAX_SHRINK = 96
+
 /** Catalog links in the main bar, in display order. */
 export const HEADER_NAV = [
   { label: 'Anime', href: '/search/anime' },
