@@ -10,7 +10,9 @@
  */
 import { AudioDockBar } from '@player/components/AudioDockBar'
 import { MiniPlayer } from '@player/components/MiniPlayer'
+import { MobileBar } from '@player/components/MobileBar'
 import { QueueColumn } from '@player/components/QueueColumn'
+import { QueueDrawer } from '@player/components/QueueDrawer'
 import { usePlayerStore } from '@player/stores/use-player-store'
 import { useRef } from 'react'
 import { createPortal } from 'react-dom'
@@ -30,6 +32,8 @@ export function MediaShell() {
     <>
       <MediaLayer surfaceRef={surfaceRef} />
       <MiniPlayer />
+      <MobileBar />
+      <QueueDrawer hasColumn={dock.queue !== null} />
       {dock.bar && isMusicDock && mode === 'docked'
         ? createPortal(<AudioDockBar />, dock.bar)
         : null}

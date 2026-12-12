@@ -8,8 +8,11 @@ import { MiniPlayerView } from '@player/components/MiniPlayer'
 import { getQueueRows, QueueColumnView } from '@player/components/QueueColumn'
 import { Timeline } from '@player/components/Timeline'
 import { createQueueState } from '@player/services/queue'
+import { MobileBarView } from '@player/components/MobileBar/MobileBarView'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+
+vi.mock('astro:transitions/client', () => ({ navigate: vi.fn() }))
 import { queueOf } from '../helpers/queue'
 
 const noop = vi.fn()
@@ -26,25 +29,67 @@ describe('MiniPlayerView', () => {
     onPrevious: noop,
     onNext: noop,
     onClose: noop,
+    onQueue: noop,
   }
 
-  it('shows the item, a pause button while playing and no queue button', () => {
+  it('shows the item, a pause button while playing and the queue button', () => {
     const html = renderToStaticMarkup(
       <MiniPlayerView {...base} status="playing" />
     )
     expect(html).toContain('Yuusha')
     expect(html).toContain('YOASOBI')
     expect(html).toContain('aria-label="Pausar"')
-    expect(html).not.toContain('Ver la cola')
+    expect(html).toContain('Ver la cola')
     expect(html).toContain('data-mini-media')
+    expect(html).not.toContain('Cambiar el tamaño')
+    expect(html).not.toContain('Abrir en su página')
   })
 
-  it('offers play when paused and the queue when the page has a column', () => {
+  it('offers play when paused, the expand button and the resize corner', () => {
     const html = renderToStaticMarkup(
-      <MiniPlayerView {...base} status="paused" onQueue={noop} />
+      <MiniPlayerView
+        {...base}
+        status="paused"
+        width={420}
+        onExpand={noop}
+        onResizeDown={noop}
+      />
     )
     expect(html).toContain('aria-label="Reproducir"')
+    expect(html).toContain('Abrir en su página')
+    expect(html).toContain('Cambiar el tamaño')
+    expect(html).toContain('--mini-w:420px')
+  })
+})
+
+describe('MobileBarView', () => {
+  const props = {
+    title: 'Yuusha',
+    subtitle: 'YOASOBI',
+    thumb: 'square' as const,
+    progress: 0.5,
+    onToggle: noop,
+    onNext: noop,
+    onQueue: noop,
+    onClose: noop,
+  }
+
+  it('renders the controls and hides itself from md', () => {
+    const html = renderToStaticMarkup(
+      <MobileBarView {...props} status="playing" />
+    )
+    expect(html).toContain('md:hidden')
+    expect(html).toContain('aria-label="Pausar"')
     expect(html).toContain('Ver la cola')
+    expect(html).toContain('Cerrar reproductor')
+    expect(html).not.toContain('Abrir Yuusha')
+  })
+
+  it('makes the title open the item page when there is one', () => {
+    const html = renderToStaticMarkup(
+      <MobileBarView {...props} status="paused" onExpand={noop} />
+    )
+    expect(html).toContain('Abrir Yuusha')
   })
 })
 

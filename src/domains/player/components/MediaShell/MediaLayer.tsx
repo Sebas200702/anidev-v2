@@ -20,9 +20,15 @@ import { useHasMounted } from './use-has-mounted'
 
 const FLIP_MS = 300
 
+/** First element matching `selector` that is rendered (the mobile bar's hides the card's). */
+const findVisible = (selector: string): HTMLElement | null =>
+  [...document.querySelectorAll<HTMLElement>(selector)].find(
+    (element) => element.getClientRects().length > 0
+  ) ?? null
+
 const findTarget = (mode: string): HTMLElement | null => {
   if (mode === 'docked') return document.querySelector('[data-player-dock]')
-  if (mode === 'mini') return document.querySelector('[data-mini-media]')
+  if (mode === 'mini') return findVisible('[data-mini-media]')
   return null
 }
 
