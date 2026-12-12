@@ -25,8 +25,8 @@ Insumo: `docs/reports/manga-sources-audit.md` (ranking, estadisticas, cadena por
 | T2  | S9, S3  | por decidir (scraper, repo aparte) | pendiente | —                  |
 | T3  | S7, S9  | por decidir (scraper)              | pendiente | —                  |
 | T4  | S4, S10 | inline (anidev)                    | pendiente | —                  |
-| T5  | S5, S6  | inline (anidev)                    | pendiente | —                  |
-| T6  | S4, S5  | inline (anidev)                    | pendiente | —                  |
+| T5  | S5, S6  | inline (anidev)                    | hecho             | `09cf8f09`          |
+| T6  | S4, S5  | inline (anidev)                    | hecho (minimo)    | `09cf8f09`          |
 | T7  | S1-S11  | verificacion                       | pendiente | —                  |
 
 - **T1** esquema + migracion `0028` (`manga-chapter.ts`, `manga-chapter-source.ts`, barrel) y mirror en el scraper (`bun run schema:mirror`). Aviso: otra rama (`feat/image-coverage`) puede traer su propia `0028`; quien aterriza segundo renumera.
