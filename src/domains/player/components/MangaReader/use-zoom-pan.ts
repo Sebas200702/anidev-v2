@@ -1,15 +1,3 @@
-/**
- * Pointer gestures of the paged reader: tap zones, pan, pinch, double tap
- * and Ctrl+wheel zoom.
- *
- * @module domains/player/components/MangaReader/use-zoom-pan
- * @remarks
- * Pointer Events only, no library. The math lives in `utils/manga-zoom`;
- * this hook just feeds it pointer positions. A press that moves less than
- * `TAP_SLOP_PX` is a tap: it waits `DOUBLE_TAP_MS` for a second tap before
- * acting as a tap zone.
- */
-import type { TapZone } from '@player/utils/manga-view'
 import {
   type Point,
   type Size,
@@ -17,24 +5,11 @@ import {
   pinchDistance,
   zoomAround,
 } from '@player/utils/manga-zoom'
-import { type PointerEvent, type RefObject, useEffect, useRef } from 'react'
+import { type PointerEvent, useEffect, useRef } from 'react'
 import { DOUBLE_TAP_MS, TAP_SLOP_PX, WHEEL_ZOOM_STEP } from './constants'
+import type { ZoomPanOptions } from './types'
 import { getTopPan, usePan } from './use-pan'
 import { useWheel } from './use-wheel'
-
-/** Inputs of {@link useZoomPan}. */
-export interface ZoomPanOptions {
-  viewportRef: RefObject<HTMLElement | null>
-  viewport: Size
-  /** Size of the fitted page(s) at zoom 1. */
-  content: Size
-  zoom: number
-  /** Changes whenever the page or the fit changes (re-anchors the pan). */
-  anchorKey: string
-  onZoom: (zoom: number) => void
-  onTap: (zone: TapZone) => void
-  getZone: (x: number, width: number) => TapZone
-}
 
 const centred = (point: Point, rect: DOMRect): Point => ({
   x: point.x - rect.left - rect.width / 2,
