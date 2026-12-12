@@ -30,6 +30,7 @@ import type {
   AnimeFeaturePool,
   CarouselCriteria,
 } from '@anime/types'
+import { rotateFeature } from '@anime/utils/rotate-artwork'
 import { withCache } from '@lib/cache'
 import { pickOne, type RandomSource } from '@utils/random'
 
@@ -95,6 +96,8 @@ export const animeFeatureService = {
     })
     const fresh = pool.items.filter(({ malId }) => !excludeIds.includes(malId))
     const candidates = fresh.length ? fresh : pool.items
-    return candidates.length ? pickOne(candidates, random) : undefined
+    return candidates.length
+      ? rotateFeature(pickOne(candidates, random), random)
+      : undefined
   },
 }

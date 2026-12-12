@@ -3,8 +3,10 @@
  *
  * @module domains/anime/mappers/anime-feature/mapper
  */
+import { ARTWORK_MIN_SIZE } from '@anime/constants'
 import {
   buildAnimeAssetUrl,
+  buildArtworkPool,
   mapCarouselItem,
   type MapCarouselItemInput,
   pickBestAsset,
@@ -34,6 +36,12 @@ export const mapAnimeFeature = (input: MapCarouselItemInput): AnimeFeature => {
       anime.malId,
       'clearart',
       pickBestAsset(media, 'clearart')
+    ),
+    clearArtPool: buildArtworkPool(
+      anime.malId,
+      media,
+      ['clearart'],
+      ARTWORK_MIN_SIZE.clearart
     ),
     type: anime.type ?? null,
     episodes: anime.episodes ?? null,
