@@ -6,13 +6,14 @@
 import { READABLE_LOGO } from '@media/constants'
 // Deep import on purpose: the optimize-media barrel imports this unit back.
 import {
+  fetchCandidateHead,
   fetchFirstAvailable,
-  isMissingUpstreamMedia,
+  type FetchedMedia,
 } from '@media/services/optimize-media/helpers'
 import { measureLogoLightness } from '@media/utils/logo-lightness'
 import type { MediaAsset } from '@media/types/media-types'
 
-type Fetched = { asset: MediaAsset; buffer: Buffer }
+type Fetched = FetchedMedia
 
 /** Lightness of a fetched logo; an unreadable image counts as dark. */
 const getLightnessScore = (fetched: Fetched) =>
@@ -35,18 +36,9 @@ export const fetchReadableLogo = async (
   fetchBuffer: (src: string) => Promise<Buffer>
 ): Promise<Fetched | undefined> => {
   const head = candidates.slice(0, READABLE_LOGO.maxCandidates)
-  const settled = await Promise.allSettled(
-    head.map(async (asset) => ({ asset, buffer: await fetchBuffer(asset.src) }))
-  )
-  const outage = settled.find(
-    (result) =>
-      result.status === 'rejected' && !isMissingUpstreamMedia(result.reason)
-  )
-  const live = settled.flatMap((result) =>
-    result.status === 'fulfilled' ? [result.value] : []
-  )
+  const { live, outage } = await fetchCandidateHead(head, fetchBuffer)
   if (live.length === 0) {
-    if (outage?.status === 'rejected') throw outage.reason
+    if (outage) throw outage
     return fetchFirstAvailable(candidates.slice(head.length), fetchBuffer)
   }
 
