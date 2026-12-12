@@ -17,11 +17,14 @@ import { QueueColumn } from '@player/components/QueueColumn'
 import { QueueDrawer } from '@player/components/QueueDrawer'
 import { TrailerDockBar } from '@player/components/TrailerDockBar'
 import { TrailerLinkPanel } from '@player/components/TrailerLinkPanel'
+import { useEnhancePanelOpen } from '@player/services/enhance/panel'
 import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
 import { readDockLinks } from '@player/utils/dock-links'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
+  EnhanceHost,
+  EnhanceSettingsPanel,
   EpisodeDockBar,
   EpisodeFullscreenBar,
   EpisodeOverlay,
@@ -47,6 +50,7 @@ export function MediaShell() {
   useEpisodeShortcuts()
   const dock = useDock()
   const isFullscreen = useIsFullscreen()
+  const isPanelOpen = useEnhancePanelOpen()
 
   const [surface, setSurface] = useState<HTMLElement | null>(null)
   useEffect(() => setSurface(surfaceRef.current), [])
@@ -98,6 +102,10 @@ export function MediaShell() {
         {isFullscreen && overlayRef.current && currentKind === 'episode' ? (
           <EpisodeFullscreenBar target={overlayRef.current} links={links} />
         ) : null}
+        {surface && hasMounted && currentKind === 'episode' ? (
+          <EnhanceHost surface={surface} overlay={overlayRef.current} />
+        ) : null}
+        {isPanelOpen ? <EnhanceSettingsPanel /> : null}
       </Suspense>
       {dock.queue ? createPortal(<QueueColumn />, dock.queue) : null}
     </>

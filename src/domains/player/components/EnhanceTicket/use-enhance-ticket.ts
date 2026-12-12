@@ -6,11 +6,11 @@
 import {
   loadCapabilities,
   openEnhancePanel,
+  updateEnhanceSettings,
   useEnhanceCaps,
   useEnhanceRuntime,
 } from '@player/services/enhance'
 import { usePlayerStore } from '@player/stores/use-player-store'
-import { playerStore } from '@player/stores/use-player-store/store'
 import {
   applyEnhanceChoice,
   buildEnhanceMenu,
@@ -34,12 +34,7 @@ export const useEnhanceTicket = (sourceHeight: number): EnhanceTicketProps => {
     isActive,
     menu: buildEnhanceMenu({ settings, caps, sourceHeight }),
     onChoose: (choice: EnhanceChoice) =>
-      playerStore.setState((state) => ({
-        prefs: {
-          ...state.prefs,
-          enhance: applyEnhanceChoice(state.prefs.enhance, choice),
-        },
-      })),
+      updateEnhanceSettings((current) => applyEnhanceChoice(current, choice)),
     onOpenSettings: openEnhancePanel,
   }
 }

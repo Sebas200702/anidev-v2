@@ -114,3 +114,37 @@ export const buildEnhanceMenu = (input: {
         : undefined,
   }
 }
+
+/** Options a viewer tunes by hand in the image settings. */
+export type EnhanceTuning = Partial<
+  Pick<
+    FilterSettings,
+    | 'upscaler'
+    | 'deblock'
+    | 'denoise'
+    | 'temporalDenoise'
+    | 'deband'
+    | 'sharpen'
+    | 'output'
+  >
+>
+
+/**
+ * Settings after a change in the image settings panel.
+ *
+ * @remarks Tuning an option keeps the values of the preset it leaves, turns
+ * the preset into `custom` and switches the filters on, so the change is
+ * visible at once. Choosing a preset does the same without going custom.
+ */
+export const applyPanelChange = (
+  settings: FilterSettings,
+  change: EnhanceTuning | { preset: Exclude<PresetId, 'custom'> }
+): FilterSettings => {
+  if ('preset' in change)
+    return { ...settings, enabled: true, preset: change.preset }
+  const base =
+    settings.preset === 'custom'
+      ? settings
+      : { ...settings, ...PRESET_SETTINGS[settings.preset] }
+  return { ...base, ...change, enabled: true, preset: 'custom' }
+}

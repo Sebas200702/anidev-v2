@@ -5,6 +5,7 @@
  */
 export * from './constants'
 export * from './panel'
+export * from './prefs'
 export * from './runtime'
 export * from './still'
 export * from './video'

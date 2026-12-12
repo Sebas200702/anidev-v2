@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_FILTER_SETTINGS } from '@player/filters/constants'
-import { detectCapabilities } from '@player/filters/capabilities'
+import {
+  applyRemotePlayback,
+  detectCapabilities,
+} from '@player/filters/capabilities'
 import {
   applyEnhanceChoice,
+  applyPanelChange,
+  bannerStateOf,
   buildEnhanceMenu,
   enhanceTicketValue,
 } from '@player/utils/enhance-menu'
@@ -95,5 +100,38 @@ describe('buildEnhanceMenu', () => {
       sourceHeight: 0,
     })
     expect(menu.filters.every((row) => row.isDisabled)).toBe(true)
+  })
+})
+
+describe('applyPanelChange', () => {
+  it('tuning an option goes custom, keeps the preset values and enables', () => {
+    const next = applyPanelChange(
+      { ...off, preset: 'max' },
+      { denoise: 'strong' }
+    )
+    expect(next).toMatchObject({
+      enabled: true,
+      preset: 'custom',
+      denoise: 'strong',
+      upscaler: 'anime4k-quality',
+      output: 2160,
+    })
+  })
+
+  it('a preset keeps its name', () => {
+    expect(
+      applyPanelChange({ ...off, preset: 'custom' }, { preset: 'saver' })
+    ).toMatchObject({ enabled: true, preset: 'saver' })
+  })
+})
+
+describe('bannerStateOf', () => {
+  it('reports checking, ready, unsupported and remote', () => {
+    expect(bannerStateOf(null)).toBe('checking')
+    expect(bannerStateOf(caps)).toBe('ready')
+    expect(
+      bannerStateOf(detectCapabilities({ webgpu: false, webgl2: false }))
+    ).toBe('unsupported')
+    expect(bannerStateOf(applyRemotePlayback(caps, true))).toBe('remote')
   })
 })
