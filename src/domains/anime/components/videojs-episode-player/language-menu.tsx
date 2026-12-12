@@ -80,7 +80,7 @@ export const LanguageMenu = ({
             </Menu.GroupLabel>
             <Menu.RadioGroup
               value={String(activeServerId ?? '')}
-              onValueChange={(value) => onServerSelect(Number(value))}
+              onValueChange={(value) => onServerSelect(value)}
               aria-label="Servidor"
             >
               {servers.map(({ id, name }) => (

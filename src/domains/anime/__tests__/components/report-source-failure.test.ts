@@ -10,7 +10,7 @@ import {
 } from '../../components/videojs-episode-player/report-source-failure'
 
 const HMAC = 'ab'.repeat(32)
-const ref = { sourceId: '113', expiry: '1700086400', hmac: HMAC }
+const ref = { sourceId: '9.sun.sub', expiry: '1700086400', hmac: HMAC }
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -18,20 +18,24 @@ afterEach(() => {
 
 describe('parseSignedSourceRef', () => {
   it('parses a relative manifest URL', () => {
-    expect(parseSignedSourceRef(`/api/stream/113/1700086400/${HMAC}`)).toEqual(
-      ref
-    )
+    expect(
+      parseSignedSourceRef(`/api/stream/9.sun.sub/1700086400/${HMAC}`)
+    ).toEqual(ref)
   })
 
   it('parses an absolute URL', () => {
     expect(
-      parseSignedSourceRef(`https://x.test/api/stream/113/1700086400/${HMAC}`)
+      parseSignedSourceRef(
+        `https://x.test/api/stream/9.sun.sub/1700086400/${HMAC}`
+      )
     ).toEqual(ref)
   })
 
   it('returns null for non-signed URLs', () => {
     expect(parseSignedSourceRef('https://x.test/video.m3u8')).toBeNull()
-    expect(parseSignedSourceRef('/api/stream/113/1700086400/short')).toBeNull()
+    expect(
+      parseSignedSourceRef('/api/stream/9.sun.sub/1700086400/short')
+    ).toBeNull()
   })
 })
 

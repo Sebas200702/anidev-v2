@@ -21,7 +21,7 @@ import type {
 } from '@anime/components/episode-player/types'
 
 const hlsSource: EpisodePlaybackSource = {
-  id: 101,
+  id: '101.sun.sub',
   provider: 'sun',
   serverName: 'Kiwi',
   format: 'hls',
@@ -275,11 +275,11 @@ describe('attachPlaybackSource', () => {
 describe('player helpers', () => {
   it('sorts sources ascending by priority and breaks ties by id', () => {
     const sorted = sortSourcesByPriority([
-      { ...hlsSource, id: 3, priority: 20 },
-      { ...hlsSource, id: 2, priority: 10 },
-      { ...hlsSource, id: 1, priority: 10 },
+      { ...hlsSource, id: 'c', priority: 20 },
+      { ...hlsSource, id: 'b', priority: 10 },
+      { ...hlsSource, id: 'a', priority: 10 },
     ])
-    expect(sorted.map((s) => s.id)).toEqual([1, 2, 3])
+    expect(sorted.map((s) => s.id)).toEqual(['a', 'b', 'c'])
   })
 
   it('resolves initial audio group preferring sub, then dub, then null', () => {

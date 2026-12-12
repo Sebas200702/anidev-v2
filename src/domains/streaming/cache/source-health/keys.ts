@@ -7,11 +7,11 @@
 /** Failure counter key for one source of one episode. */
 export const buildSourceFailureKey = (
   episodeId: number,
-  sourceId: number
+  sourceId: string
 ): string => `src-fail:${episodeId}:${sourceId}`
 
 /** Per-reporter dedupe key: one report per ip and source per TTL window. */
 export const buildFailureReportSeenKey = (
   ip: string,
-  sourceId: number
+  sourceId: string
 ): string => `rl:stream-fail-seen:${ip}:${sourceId}`

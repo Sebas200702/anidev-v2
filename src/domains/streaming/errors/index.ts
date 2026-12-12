@@ -27,7 +27,7 @@ export const streamSignatureInvalid = (details?: unknown) =>
     details
   )
 
-/** No `episode_source` row exists for the signed serial id. */
+/** No cached source exists for the signed source ref. */
 export const streamSourceNotFound = (details?: unknown) =>
   new DomainError(
     ErrorCodes.STREAM_SOURCE_NOT_FOUND,

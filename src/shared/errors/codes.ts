@@ -119,7 +119,7 @@ export const ErrorCodes = {
   SIGNATURE_INVALID: 'SIGNATURE_INVALID',
   /** Streaming not configured on this deployment (no signing secret) — HTTP 404. */
   STREAM_NOT_CONFIGURED: 'STREAM_NOT_CONFIGURED',
-  /** No `episode_source` row for the signed serial id — HTTP 404. */
+  /** No cached source for the signed source ref — HTTP 404. */
   STREAM_SOURCE_NOT_FOUND: 'STREAM_SOURCE_NOT_FOUND',
   /** Upstream subtitle file answered 4xx (gone or forbidden); retrying cannot help — HTTP 404. */
   STREAM_SUBTITLE_UNAVAILABLE: 'STREAM_SUBTITLE_UNAVAILABLE',

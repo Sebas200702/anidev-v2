@@ -22,7 +22,7 @@ export interface EpisodePlayerSubtitle {
 
 /** One server entry of the "Avanzado" group; shows the name only. */
 export interface ServerMenuOption {
-  id: number
+  id: string
   name: string
 }
 
@@ -34,8 +34,8 @@ export interface LanguageMenuModel {
   onSelect: (key: string) => void
   /** Servers of the chosen option, in fallback order. */
   servers: readonly ServerMenuOption[]
-  activeServerId: number | null
-  onServerSelect: (id: number) => void
+  activeServerId: string | null
+  onServerSelect: (id: string) => void
 }
 
 /** Props accepted by {@link EpisodePlayer}. */

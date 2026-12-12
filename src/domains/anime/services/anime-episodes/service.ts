@@ -95,9 +95,9 @@ export const animeEpisodesService = {
    * ({@link sourceRefresher}). The refresh is awaited only when the episode
    * has no sources yet or `options.refresh` is set, and then for at most
    * {@link PRIMARY_SOURCE_WAIT_MS}: past it the response carries what exists
-   * with `playbackPending: true`. Otherwise it runs in the background behind
-   * a shared cooldown, so a provider service that does not answer never
-   * delays or breaks the response.
+   * with `playbackPending: true`. With cached sources nothing is asked at all:
+   * they live in the playback cache for a day, so a provider service that does
+   * not answer never delays or breaks the response.
    *
    * @param malId - Parent anime MAL ID
    * @param number - Episode number
@@ -137,9 +137,16 @@ export const animeEpisodesService = {
     const target = { malId, episodeNumber: number, episodeId: episode.id }
     let hasTimedOut = false
 
+    // Sources are cached for a day. Cached sources are served as they are and
+    // an aging entry is renewed silently behind the response (never awaited,
+    // never surfaced); a link that dies anyway is re-resolved by the stream
+    // proxy before it answers. Only a forced refresh or an empty cache waits.
+    if (hasSources && !options?.refresh) {
+      sourceRefresher.refreshIfStale(target).catch(() => undefined)
+    }
     if (options?.refresh || !hasSources) {
-      // Row ids survive the refresh: URLs signed now serve the fresh link, and
-      // the stream proxy waits for this refresh before reading the row. The
+      // Refs survive the refresh: URLs signed now serve the fresh link, and
+      // the stream proxy waits for this refresh before reading the source. The
       // wait is bounded; the refresh itself keeps running past it.
       const outcome = await waitWithin(
         sourceRefresher.refresh(target),
@@ -149,10 +156,6 @@ export const animeEpisodesService = {
       else if (outcome.value) {
         playback = await streamingService.getEpisodePlayback(episode.id)
       }
-    } else {
-      // Stored provider links expire, so loads re-resolve the episode, at most
-      // once per cooldown window across instances.
-      void sourceRefresher.refreshInBackground(target)
     }
 
     const playbackPending = hasTimedOut || (await isPlaybackPending(episode.id))
@@ -171,8 +174,10 @@ export const animeEpisodesService = {
    * Loads only the playback of one episode, for the player's polling.
    *
    * @remarks
-   * Cheap on purpose: no metadata cache and never triggers a provider
-   * refresh. Signed URLs are minted fresh, so callers must not cache it.
+   * Cheap on purpose: no metadata cache and it never forces a refresh. It only
+   * follows a resolve that is still running (`pending`), asking the scraper
+   * for its latest snapshot. Signed URLs are minted fresh, so callers must
+   * not cache it.
    *
    * @param malId - Parent anime MAL ID
    * @param number - Episode number
@@ -192,10 +197,26 @@ export const animeEpisodesService = {
       throw episodeNotFound(malId, number)
     }
     // The anime floor (adult = missing) still applies to existing rows.
-    const [, playback, pending] = await Promise.all([
+    const [, wasPending] = await Promise.all([
       assertAnimeExists(malId),
-      streamingService.getEpisodePlayback(row.id),
       isPlaybackPending(row.id),
+    ])
+    // The scraper keeps late providers in memory and no longer stores them, so
+    // while some are pending the poll asks it again; the answer lands in the
+    // playback cache read just below. Bounded: past it, answer with what exists.
+    if (wasPending) {
+      await waitWithin(
+        sourceRefresher.poll({
+          malId,
+          episodeNumber: number,
+          episodeId: row.id,
+        }),
+        PRIMARY_SOURCE_WAIT_MS
+      )
+    }
+    const [playback, pending] = await Promise.all([
+      streamingService.getEpisodePlayback(row.id),
+      wasPending ? isPlaybackPending(row.id) : false,
     ])
     return {
       playback: { ...playback, languages: buildPlaybackLanguages(playback) },
