@@ -1,0 +1,129 @@
+/**
+ * Unit tests for the manga reader session: store, controls and prefs.
+ *
+ * @module domains/player/__tests__/services/manga-session
+ */
+import { MangaReaderEngine } from '@player/engines/manga'
+import { FixtureMangaSource } from '@player/manga-sources'
+import { createMangaSession } from '@player/services/manga-session'
+import type { MangaItem } from '@player/types'
+import { describe, expect, it, vi } from 'vitest'
+
+const item = (chapterId = 'en-2', language = 'en'): MangaItem => ({
+  uid: 'u1',
+  resourceId: `manga:${chapterId}`,
+  kind: 'manga',
+  title: 'Frieren',
+  transition: { crossfadeSeconds: 0, autoAdvance: false },
+  payload: { sourceId: 'fixture', mangaId: '1', chapterId, language },
+})
+
+const memoryStorage = (): Storage => {
+  const map = new Map<string, string>()
+  return {
+    getItem: (key) => map.get(key) ?? null,
+    setItem: (key, value) => void map.set(key, value),
+  } as Storage
+}
+
+const setup = async (storage = memoryStorage()) => {
+  const source = new FixtureMangaSource()
+  const engine = new MangaReaderEngine({ source, preloadImage: () => () => {} })
+  const openChapter = vi.fn()
+  const session = createMangaSession({ source, storage, openChapter })
+  session.bind(engine)
+  await engine.load(item(), { signal: new AbortController().signal })
+  await vi.waitFor(() =>
+    expect(session.store.getState().chapters.length).toBe(3)
+  )
+  return { engine, session, storage, openChapter }
+}
+
+describe('manga session', () => {
+  it('mirrors the engine: pages, position, languages and neighbours', async () => {
+    const { session } = await setup()
+    const state = session.store.getState()
+    expect(state.total).toBe(8)
+    expect(state.position).toBe(0)
+    expect(state.language).toBe('en')
+    expect(state.languages).toEqual(['en', 'es'])
+    expect(state.chapterNumber).toBe(2)
+    expect(state.previous?.chapterId).toBe('en-1')
+    expect(state.next?.chapterId).toBe('en-3')
+  })
+
+  it('follows page turns and reports the end of the chapter', async () => {
+    const { session } = await setup()
+    session.controls.next()
+    expect(session.store.getState().position).toBe(1)
+    session.controls.seek(7)
+    session.controls.next()
+    expect(session.store.getState().status).toBe('ended')
+    session.controls.previous()
+    expect(session.store.getState().status).not.toBe('ended')
+  })
+
+  it('changes the reading layout through the engine', async () => {
+    const { session, engine } = await setup()
+    session.controls.setReading({ mode: 'double' })
+    expect(session.store.getState().reading.mode).toBe('double')
+    expect(engine.reading.state.mode).toBe('double')
+  })
+
+  it('switches language keeping the page', async () => {
+    const { session } = await setup()
+    session.controls.seek(4)
+    await session.controls.switchLanguage('es')
+    const state = session.store.getState()
+    expect(state.language).toBe('es')
+    expect(state.position).toBe(4)
+    expect(state.chapterNumber).toBe(2)
+  })
+
+  it('stays put when the language has no such chapter', async () => {
+    const { session } = await setup()
+    await session.controls.switchLanguage('fr')
+    expect(session.store.getState().language).toBe('en')
+  })
+
+  it('opens the neighbouring chapters through the host', async () => {
+    const { session, openChapter } = await setup()
+    session.controls.openNext()
+    expect(openChapter).toHaveBeenCalledWith(
+      expect.objectContaining({ chapterId: 'en-3' })
+    )
+  })
+
+  it('persists the visual settings, animation and fit', async () => {
+    const { session, storage } = await setup()
+    session.controls.setVisual({ nightFilter: true })
+    session.controls.setAnimation('curl')
+    const again = createMangaSession({
+      source: new FixtureMangaSource(),
+      storage,
+      openChapter: vi.fn(),
+    })
+    expect(again.store.getState().visual.nightFilter).toBe(true)
+    expect(again.store.getState().animation).toBe('curl')
+  })
+
+  it('resets the zoom when the page changes or the fit does', async () => {
+    const { session } = await setup()
+    session.controls.setZoom(2.5)
+    session.controls.next()
+    expect(session.store.getState().zoom).toBe(1)
+    session.controls.setZoom(2)
+    session.controls.setFit('width')
+    expect(session.store.getState().zoom).toBe(1)
+  })
+
+  it('keeps the chrome and menus as ephemeral UI state', async () => {
+    const { session } = await setup()
+    session.controls.toggleChrome()
+    expect(session.store.getState().isChromeVisible).toBe(true)
+    session.controls.setMenu('language')
+    expect(session.store.getState().menu).toBe('language')
+    session.controls.setMenu(null)
+    expect(session.store.getState().menu).toBeNull()
+  })
+})

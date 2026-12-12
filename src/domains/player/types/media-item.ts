@@ -51,6 +51,8 @@ export interface MangaPayload {
   mangaId: string
   chapterId: string
   language: string
+  /** Manga type (`manga`, `manhwa`...); picks the reading defaults. */
+  mangaType?: string
 }
 
 /** Fields shared by every queued item. */

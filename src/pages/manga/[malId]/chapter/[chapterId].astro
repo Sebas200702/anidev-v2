@@ -1,24 +1,28 @@
 ---
 /**
- * Manga reader — one chapter as a vertical strip of pages.
+ * Manga reader page — hosts the chapter's dock for the persistent player.
  *
  * @module pages/manga/[malId]/chapter/[chapterId]
  * @remarks
- * Container: resolves the pages (signed same-origin proxy URLs) and the
- * neighbouring chapters of the same language. Silent by design: when no
- * provider can serve the chapter right now the reader shows a quiet hint and
- * the navigation, never an error page. Images are lazy-loaded except the
- * first; the page is `noindex` and `no-store` because the URLs are signed.
+ * Container: checks the chapter exists and describes it to the shell as a
+ * `PlayerDock`; the media layer, the page bar and the reading surface belong
+ * to the persistent shell (see `domains/player`), which resolves the pages
+ * itself through `/api/manga`. Silent by design: a chapter nothing can serve
+ * shows a quiet hint inside the reader, never an error page. Without JS the
+ * dock keeps the cover and the plain navigation. The page is `noindex` and
+ * `no-store` because the page URLs are signed.
  */
 import Base from '@layouts/base-layout.astro'
+import { mangaChapterRepository } from '@manga/repositories/manga-chapter'
 import { mangaChaptersService } from '@manga/services/manga-chapters'
-import { mangaPagesService } from '@manga/services/manga-pages'
+import { mangaFullService } from '@manga/services/manga-full'
 import {
   buildChapterHref,
   buildMangaHref,
   findChapterNeighbours,
 } from '@manga/utils/manga-chapter-href'
-import { mangaFullService } from '@manga/services/manga-full'
+import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
+import { createMangaItem } from '@player/utils/manga-item'
 
 const malId = Number(Astro.params.malId)
 const chapterId = Number(Astro.params.chapterId)
@@ -31,12 +35,15 @@ if (
   return Astro.rewrite('/404')
 }
 
-const result = await mangaPagesService.getPages(malId, chapterId).catch(() => null)
-if (!result?.chapter) {
+const found = await mangaChapterRepository
+  .getChapterSources(malId, chapterId)
+  .catch(() => null)
+if (!found) {
   return Astro.rewrite('/404')
 }
+const chapter = { number: Number(found.number), language: found.language }
 const [state, full] = await Promise.all([
-  mangaChaptersService.list(malId, result.chapter.language).catch(() => null),
+  mangaChaptersService.list(malId, chapter.language).catch(() => null),
   mangaFullService.getMangaFullByMalId(malId).catch(() => null),
 ])
 const { previous, next } = findChapterNeighbours(state?.chapters ?? [], chapterId)
@@ -44,58 +51,34 @@ const title = full?.value.title ?? 'Manga'
 const backHref = full ? buildMangaHref(malId, full.value.slug) : '/'
 Astro.response.headers.set('Cache-Control', 'private, no-store')
 
+const item = createMangaItem({
+  malId,
+  chapterId: String(chapterId),
+  chapterNumber: chapter.number,
+  language: chapter.language,
+  title,
+  artworkUrl: full?.value.imageUrl ?? undefined,
+  mangaType: full?.value.type ?? undefined,
+})
+
 const navClass = 'button-primary justify-center text-sm'
 ---
 
 <Base
-  title={`${title} · Chapter ${result.chapter.number} - AniDev`}
-  description={`Read ${title} chapter ${result.chapter.number}`}
+  title={`${title} · Chapter ${chapter.number} - AniDev`}
+  description={`Read ${title} chapter ${chapter.number}`}
   imageUrl=""
   url={Astro.url.pathname}
   noIndex
 >
-  <main class="mx-auto flex max-w-3xl flex-col gap-6 px-2 py-8 md:px-0">
-    <nav aria-label="Chapter navigation" class="flex items-center justify-between gap-3 px-2">
+  <main class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
+    <nav aria-label="Chapter navigation" class="flex items-center justify-between gap-3">
       {previous ? <a href={buildChapterHref(malId, previous.id)} class={navClass}>Previous</a> : <span />}
       <a href={backHref} class="text-on-surface text-center text-sm font-medium">
-        {title} · Chapter {result.chapter.number}
+        {title} · Chapter {chapter.number}
       </a>
       {next ? <a href={buildChapterHref(malId, next.id)} class={navClass}>Next</a> : <span />}
     </nav>
-    {
-      result.pages.length === 0 ? (
-        <p class="text-on-surface-muted px-2 py-16 text-center text-sm">
-          This chapter is not available right now. Please try again in a moment.
-        </p>
-      ) : (
-        <ol class="flex flex-col" data-manga-strip>
-          {result.pages.map((page) => (
-            <li>
-              <img
-                src={page.url}
-                alt={`Page ${page.index + 1}`}
-                loading={page.index === 0 ? 'eager' : 'lazy'}
-                decoding="async"
-                class="mx-auto block h-auto w-full"
-              />
-            </li>
-          ))}
-        </ol>
-      )
-    }
-    <nav aria-label="Chapter navigation" class="flex items-center justify-between gap-3 px-2">
-      {previous ? <a href={buildChapterHref(malId, previous.id)} class={navClass}>Previous</a> : <span />}
-      {next ? <a href={buildChapterHref(malId, next.id)} class={navClass}>Next</a> : <span />}
-    </nav>
+    <PlayerDock item={item} />
   </main>
 </Base>
-
-<script>
-  import { initImageRetry } from '@manga/components/manga-reader'
-
-  const start = (): void => {
-    const strip = document.querySelector('[data-manga-strip]')
-    if (strip) initImageRetry(strip)
-  }
-  document.addEventListener('astro:page-load', start)
-</script>

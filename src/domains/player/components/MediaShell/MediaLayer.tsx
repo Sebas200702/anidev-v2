@@ -48,6 +48,7 @@ export function MediaLayer({ surfaceRef }: MediaLayerProps) {
   const currentStatus = usePlaybackStatus()
   const item = hasMounted ? currentItem : undefined
   const status = hasMounted ? currentStatus : 'idle'
+  const isManga = item?.kind === 'manga'
   const isVisible = mode !== 'hidden' && item !== undefined
 
   useEffect(() => {
@@ -77,7 +78,8 @@ export function MediaLayer({ surfaceRef }: MediaLayerProps) {
       ref={layerRef}
       data-media-layer
       data-mode={mode}
-      className={`group/layer pointer-events-none fixed top-0 left-0 overflow-hidden data-animate:transition-[transform,width,height] data-animate:duration-300 data-animate:ease-[cubic-bezier(0.2,0.7,0.2,1)] data-[mode=docked]:z-10 data-[mode=docked]:rounded-lg data-[mode=mini]:z-30 ${
+      data-kind={item?.kind}
+      className={`group/layer pointer-events-none fixed top-0 left-0 overflow-hidden data-animate:transition-[transform,width,height] data-animate:duration-300 data-animate:ease-[cubic-bezier(0.2,0.7,0.2,1)] data-[mode=docked]:z-10 data-[mode=docked]:rounded-lg data-[kind=manga]:data-[mode=docked]:pointer-events-auto [&:fullscreen]:h-screen! [&:fullscreen]:w-screen! [&:fullscreen]:transform-none! [&:fullscreen]:rounded-none data-[mode=mini]:z-30 ${
         isVisible ? '' : 'invisible'
       }`}
     >
@@ -101,7 +103,7 @@ export function MediaLayer({ surfaceRef }: MediaLayerProps) {
       <div
         ref={surfaceRef}
         data-engine-surface
-        aria-hidden="true"
+        aria-hidden={isManga ? undefined : 'true'}
         className={`absolute inset-0 ${isTrailer ? '' : '[&_iframe]:invisible'}`}
       />
       <TrailerStage />

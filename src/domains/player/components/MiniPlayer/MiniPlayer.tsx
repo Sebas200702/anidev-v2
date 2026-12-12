@@ -28,6 +28,9 @@ import { MiniPlayerView } from './MiniPlayerView'
 import { useMiniDrag } from './use-mini-drag'
 import { useMiniResize } from './use-mini-resize'
 
+const formatPage = (value: number) =>
+  String(Math.max(0, value)).padStart(3, '0')
+
 /** Floating card with the current item's controls. */
 export function MiniPlayer() {
   const mode = usePlayerStore((state) => state.ui.layerMode)
@@ -43,6 +46,14 @@ export function MiniPlayer() {
   if (!isVisible || !item) return null
 
   const route = getItemRoute(item)
+  const isManga = item.kind === 'manga'
+  const seekPage = (delta: number) =>
+    playbackControls.seek(
+      Math.max(
+        0,
+        getPositionAt(playerStore.getState().playback, Date.now()) + delta
+      )
+    )
   return (
     <MiniPlayerView
       cardRef={cardRef}
@@ -52,21 +63,25 @@ export function MiniPlayer() {
       width={width}
       status={status}
       progress={duration > 0 ? Math.min(position / duration, 1) : 0}
-      positionLabel={formatClock(position)}
-      durationLabel={formatClock(duration)}
+      positionLabel={isManga ? formatPage(position + 1) : formatClock(position)}
+      durationLabel={isManga ? formatPage(duration) : formatClock(duration)}
       announcement={announcement}
       onKeyDown={onKeyDown}
       onToggle={playbackControls.toggle}
       onPrevious={() =>
-        dispatch({
-          type: 'previous',
-          positionSeconds: getPositionAt(
-            playerStore.getState().playback,
-            Date.now()
-          ),
-        })
+        isManga
+          ? seekPage(-1)
+          : dispatch({
+              type: 'previous',
+              positionSeconds: getPositionAt(
+                playerStore.getState().playback,
+                Date.now()
+              ),
+            })
       }
-      onNext={() => dispatch({ type: 'next', reason: 'user' })}
+      onNext={() =>
+        isManga ? seekPage(1) : dispatch({ type: 'next', reason: 'user' })
+      }
       onClose={() => dispatch({ type: 'clear' })}
       onQueue={openQueue}
       onExpand={route ? () => void goToRoute(route) : undefined}

@@ -1,0 +1,21 @@
+/**
+ * Builds the shell's manga engine and hands it to the reader session.
+ *
+ * @module domains/player/engines/manga/factory
+ */
+import {
+  getMangaSession,
+  mangaSource,
+} from '@player/services/manga-session/singleton'
+import { MangaProgressStore } from './progress'
+import { MangaReaderEngine } from './reader'
+
+/** Creates the engine over the API source and binds the session to it. */
+export const createMangaEngine = (): MangaReaderEngine => {
+  const engine = new MangaReaderEngine({
+    source: mangaSource,
+    progress: new MangaProgressStore(globalThis.localStorage),
+  })
+  getMangaSession().bind(engine)
+  return engine
+}

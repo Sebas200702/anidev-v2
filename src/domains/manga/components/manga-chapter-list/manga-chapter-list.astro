@@ -23,9 +23,14 @@ interface Props {
   state: MangaChaptersState
   /** Language currently shown; falls back to the first available. */
   language?: string
+  /** Manga title, cover and type: what the reader shows for a launched chapter. */
+  title?: string
+  artworkUrl?: string
+  mangaType?: string
 }
 
-const { malId, state, language } = Astro.props as Props
+const { malId, state, language, title, artworkUrl, mangaType } =
+  Astro.props as Props
 const active = language ?? state.chapters[0]?.language ?? ''
 ---
 
@@ -36,6 +41,9 @@ const active = language ?? state.chapters[0]?.language ?? ''
   data-manga-chapters
   data-mal-id={malId}
   data-language={active}
+  data-title={title}
+  data-artwork-url={artworkUrl}
+  data-manga-type={mangaType}
   data-pending={String(state.pending || state.chapters.length === 0)}
 >
   <div class="flex flex-wrap items-center justify-between gap-3">
@@ -81,6 +89,8 @@ const active = language ?? state.chapters[0]?.language ?? ''
         <li>
           <a
             href={buildChapterHref(malId, chapter.id)}
+            data-chapter-id={chapter.id}
+            data-chapter-number={chapter.number}
             class="text-on-surface hover:bg-surface-raised flex items-center justify-between gap-4 px-4 py-3 text-sm"
           >
             <span class="font-medium">

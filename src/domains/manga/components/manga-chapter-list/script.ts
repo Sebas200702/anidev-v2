@@ -8,6 +8,7 @@
  * user simply keeps what is already on screen. Gives up after
  * {@link MAX_POLLS} attempts so an idle tab never polls forever.
  */
+import { playMangaChapter } from '@player/commands'
 
 const POLL_INTERVAL_MS = 3000
 const MAX_POLLS = 10
@@ -26,6 +27,8 @@ const renderRow = (malId: string, chapter: ChapterRow): HTMLLIElement => {
   const item = document.createElement('li')
   const link = document.createElement('a')
   link.href = `/manga/${malId}/chapter/${chapter.id}`
+  link.dataset.chapterId = String(chapter.id)
+  link.dataset.chapterNumber = String(chapter.number)
   link.className = CLASS_ROW
   const label = document.createElement('span')
   label.className = 'font-medium'
@@ -74,11 +77,31 @@ const start = (root: HTMLElement): void => {
   setTimeout(tick, POLL_INTERVAL_MS)
 }
 
+/** Makes the clicked chapter the current item, then lets the link navigate. */
+const launch = (event: MouseEvent, root: HTMLElement): void => {
+  const link = (event.target as Element).closest<HTMLAnchorElement>(
+    'a[data-chapter-id]'
+  )
+  if (!link || event.button !== 0) return
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  const { malId, language, title, artworkUrl, mangaType } = root.dataset
+  playMangaChapter({
+    malId: Number(malId),
+    chapterId: link.dataset.chapterId ?? '',
+    chapterNumber: Number(link.dataset.chapterNumber),
+    language: language ?? '',
+    title: title ?? 'Manga',
+    artworkUrl,
+    mangaType,
+  })
+}
+
 const init = (): void => {
   for (const root of document.querySelectorAll<HTMLElement>(
     '[data-manga-chapters]'
   )) {
     start(root)
+    root.addEventListener('click', (event) => launch(event, root))
     root
       .querySelector<HTMLSelectElement>('[data-manga-language]')
       ?.addEventListener('change', (event) => {

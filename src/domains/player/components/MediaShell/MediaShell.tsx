@@ -12,25 +12,43 @@ import { AudioDockBar } from '@player/components/AudioDockBar'
 import { MiniPlayer } from '@player/components/MiniPlayer'
 import { MobileBar } from '@player/components/MobileBar'
 import { QueueColumn } from '@player/components/QueueColumn'
+import { QueueDrawer } from '@player/components/QueueDrawer'
 import { TrailerDockBar } from '@player/components/TrailerDockBar'
 import { TrailerLinkPanel } from '@player/components/TrailerLinkPanel'
-import { QueueDrawer } from '@player/components/QueueDrawer'
-import { usePlayerStore } from '@player/stores/use-player-store'
-import { useRef } from 'react'
+import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { MediaLayer } from './MediaLayer'
 import { useDock } from './use-dock'
+import { useHasMounted } from './use-has-mounted'
 import { useShellRuntime } from './use-shell-runtime'
+
+// The reader (and the manga source) load only when a chapter is shown.
+const MangaDockBar = lazy(async () => ({
+  default: (await import('@player/components/MangaDockBar')).MangaDockBar,
+}))
+const MangaReader = lazy(async () => ({
+  default: (await import('@player/components/MangaReader')).MangaReader,
+}))
+const MangaMiniPage = lazy(async () => ({
+  default: (await import('@player/components/MangaReader')).MangaMiniPage,
+}))
 
 /** The persistent shell. */
 export function MediaShell() {
   const surfaceRef = useRef<HTMLDivElement>(null)
   const mode = usePlayerStore((state) => state.ui.layerMode)
+  const hasMounted = useHasMounted()
   useShellRuntime(surfaceRef)
   const dock = useDock()
 
+  const [surface, setSurface] = useState<HTMLElement | null>(null)
+  useEffect(() => setSurface(surfaceRef.current), [])
   const isMusicDock = dock.item?.kind === 'music'
   const isTrailerDock = dock.item?.kind === 'trailer'
+  const isMangaDock = dock.item?.kind === 'manga'
+  const current = useCurrentItem()
+  const isMangaCurrent = current?.kind === 'manga' && hasMounted
   return (
     <>
       <MediaLayer surfaceRef={surfaceRef} />
@@ -47,6 +65,30 @@ export function MediaShell() {
               <TrailerLinkPanel />
             </div>,
             dock.bar
+          )
+        : null}
+      {dock.bar && isMangaDock && mode === 'docked'
+        ? createPortal(
+            <Suspense fallback={null}>
+              <MangaDockBar />
+            </Suspense>,
+            dock.bar
+          )
+        : null}
+      {surface && isMangaCurrent && mode === 'docked'
+        ? createPortal(
+            <Suspense fallback={null}>
+              <MangaReader />
+            </Suspense>,
+            surface
+          )
+        : null}
+      {surface && isMangaCurrent && mode === 'mini'
+        ? createPortal(
+            <Suspense fallback={null}>
+              <MangaMiniPage />
+            </Suspense>,
+            surface
           )
         : null}
       {dock.queue ? createPortal(<QueueColumn />, dock.queue) : null}

@@ -121,9 +121,13 @@ export class YouTubeEngine implements MediaEngine<TrailerItem> {
   private receive(message: YouTubeMessage): void {
     if (message.type === 'ready') {
       this.channel?.markReady()
-      return this.events.emit({ type: 'ready' })
+      this.events.emit({ type: 'ready' })
+      return
     }
-    if (message.type === 'info') return this.applyInfo(message.info)
+    if (message.type === 'info') {
+      this.applyInfo(message.info)
+      return
+    }
     this.update({ status: 'error', error: TRAILER_ERROR_EVENT.message })
     this.events.emit(TRAILER_ERROR_EVENT)
   }

@@ -25,6 +25,8 @@ export const defaultEngineLoaders: EngineLoaders = {
     )
     return new YouTubeEngine(createBrowserEnvironment())
   },
+  manga: async () =>
+    (await import('@player/engines/manga/factory')).createMangaEngine(),
 }
 
 /** Registry handle returned by {@link createEngineRegistry}. */
