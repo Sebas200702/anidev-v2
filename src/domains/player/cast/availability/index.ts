@@ -8,6 +8,7 @@ export {
   getCastPhase,
   INITIAL_CAST_STATE,
   isCasting,
+  listBackends,
   pickBackend,
   reduceCast,
 } from './util'

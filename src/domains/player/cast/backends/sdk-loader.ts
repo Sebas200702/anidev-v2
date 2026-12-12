@@ -35,12 +35,13 @@ export const createBrowserSdkEnv = (): SdkLoaderEnv => ({
  * @param timeoutMs - How long to wait for the SDK to report ready
  */
 export const createSdkLoader = (
-  env: SdkLoaderEnv = createBrowserSdkEnv(),
+  givenEnv?: SdkLoaderEnv,
   timeoutMs = CAST_SDK_TIMEOUT_MS
 ): (() => Promise<CastGlobals>) => {
   let pending: Promise<CastGlobals> | undefined
   return () => {
     pending ??= new Promise<CastGlobals>((resolve, reject) => {
+      const env = givenEnv ?? createBrowserSdkEnv()
       const fail = () => {
         pending = undefined
         reject(new Error('Cast SDK unavailable'))

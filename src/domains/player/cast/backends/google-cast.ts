@@ -47,10 +47,14 @@ export const createGoogleCastBackend = (
     })
     context.addEventListener(
       framework.CastContextEventType.CAST_STATE_CHANGED,
-      ({ castState }) =>
+      ({ castState }) => {
+        // Back to "not connected": the TV (or the user) ended the session.
+        if (castState === framework.CastState.NOT_CONNECTED)
+          hooks.onDisconnected()
         hooks.onAvailability(
           castState === framework.CastState.NO_DEVICES_AVAILABLE ? 'no' : 'yes'
         )
+      }
     )
     return { globals, context }
   }

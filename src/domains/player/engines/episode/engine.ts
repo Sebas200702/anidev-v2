@@ -28,6 +28,7 @@ import { createEpisodeControls } from './episode-controls'
 import { openPlayback } from './open-playback'
 import { candidatesOf } from './selection'
 import { patchSession, resetSession, setEpisodeControls } from './session'
+import { castTargetOf } from './cast-target'
 import { createVideoElement, readSnapshot } from './video'
 import { bindVideoEvents } from './video-events'
 import type { EpisodeEngineDeps } from './deps'
@@ -118,6 +119,7 @@ export const createEpisodeEngine = (
     },
     setRate: controls.public.setRate,
     getSnapshot: () => readSnapshot(video, ctx.isLoading),
+    castTarget: () => castTargetOf(ctx),
     subscribe(listener) {
       listeners.add(listener)
       return () => listeners.delete(listener)

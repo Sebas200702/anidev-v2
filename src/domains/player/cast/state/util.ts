@@ -1,0 +1,45 @@
+/**
+ * React-facing state of the cast session and the enhancer hook-up.
+ *
+ * @module domains/player/cast/state/util
+ */
+import { useStore } from 'zustand'
+import type { StoreApi } from 'zustand/vanilla'
+import { castLabel, getCastPhase, isCasting } from '../availability'
+import { castController } from '../controller'
+import type { CastPhase, CastState } from '../types'
+
+/** What the enhancer needs from the pipeline. */
+export interface SuspendableEnhancer {
+  suspend(suspended: boolean): void
+}
+
+/**
+ * Keeps the enhancement pipeline off while a TV plays the media.
+ *
+ * @param store - Cast state store
+ * @param enhancer - The video enhancer to suspend
+ * @returns Cleanup
+ */
+export const bindEnhancerSuspend = (
+  store: StoreApi<CastState>,
+  enhancer: SuspendableEnhancer
+): (() => void) => {
+  enhancer.suspend(isCasting(store.getState()))
+  return store.subscribe((state, previous) => {
+    const next = isCasting(state)
+    if (next !== isCasting(previous)) enhancer.suspend(next)
+  })
+}
+
+/** Phase of the cast button. */
+export const useCastPhase = (): CastPhase =>
+  useStore(castController.store, getCastPhase)
+
+/** "Reproduciendo en <device>" while casting, `undefined` otherwise. */
+export const useCastLabel = (): string | undefined =>
+  useStore(castController.store, castLabel)
+
+/** `true` while a TV plays the media. */
+export const useIsCasting = (): boolean =>
+  useStore(castController.store, isCasting)

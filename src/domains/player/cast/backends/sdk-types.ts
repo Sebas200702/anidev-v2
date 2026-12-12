@@ -75,7 +75,7 @@ export interface CastGlobals {
         player: RemotePlayerLike
       ) => RemotePlayerControllerLike
       CastContextEventType: { CAST_STATE_CHANGED: string }
-      CastState: { NO_DEVICES_AVAILABLE: string }
+      CastState: { NO_DEVICES_AVAILABLE: string; NOT_CONNECTED: string }
       RemotePlayerEventType: { ANY_CHANGE: string }
     }
   }

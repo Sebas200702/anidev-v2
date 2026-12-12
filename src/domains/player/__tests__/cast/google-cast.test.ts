@@ -69,7 +69,10 @@ const fakeSdk = (requestResult: string | undefined = undefined) => {
           return controller
         },
         CastContextEventType: { CAST_STATE_CHANGED: 'caststate' },
-        CastState: { NO_DEVICES_AVAILABLE: 'NO_DEVICES_AVAILABLE' },
+        CastState: {
+          NO_DEVICES_AVAILABLE: 'NO_DEVICES_AVAILABLE',
+          NOT_CONNECTED: 'NOT_CONNECTED',
+        },
         RemotePlayerEventType: { ANY_CHANGE: 'anyChanged' },
       },
     },
@@ -168,6 +171,14 @@ describe('Google Cast backend', () => {
     expect(h.onAvailability).toHaveBeenLastCalledWith('no')
     sdk.stateListeners.forEach((l) => l({ castState: 'NOT_CONNECTED' }))
     expect(h.onAvailability).toHaveBeenLastCalledWith('yes')
+  })
+
+  it('reports the end of the session when the receiver disconnects', async () => {
+    const sdk = fakeSdk()
+    const h = hooks()
+    await backendOf(sdk).start(target, h)
+    sdk.stateListeners.forEach((l) => l({ castState: 'NOT_CONNECTED' }))
+    expect(h.onDisconnected).toHaveBeenCalled()
   })
 
   it('refuses an origin the receiver cannot reach and reports no target', async () => {

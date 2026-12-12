@@ -57,9 +57,13 @@ export const reduceCast = (state: CastState, event: CastEvent): CastState => {
   }
 }
 
-/** Backend a button press should use, `undefined` when none can. */
+/** Backends a button press can use, most preferred first. */
+export const listBackends = (state: CastState): CastBackendId[] =>
+  PRIORITY.filter((backend) => canUse(state, backend))
+
+/** Backend a button press should use first, `undefined` when none can. */
 export const pickBackend = (state: CastState): CastBackendId | undefined =>
-  PRIORITY.find((backend) => canUse(state, backend))
+  listBackends(state)[0]
 
 /** Phase the button renders. */
 export const getCastPhase = (state: CastState): CastPhase => {
