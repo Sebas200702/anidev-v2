@@ -109,6 +109,16 @@ describe('audio engine', () => {
     ])
   })
 
+  it('emits statuschange when the element plays or pauses on its own', async () => {
+    const engine = build()
+    const events: EngineEvent[] = []
+    await loadItem(engine)
+    engine.subscribe((event) => events.push(event))
+    audio.emit('playing')
+    audio.emit('pause')
+    expect(events).toEqual([{ type: 'statuschange' }, { type: 'statuschange' }])
+  })
+
   it('reports a fatal error and a snapshot error status', async () => {
     const engine = build()
     const events: EngineEvent[] = []

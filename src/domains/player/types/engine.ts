@@ -48,6 +48,8 @@ export interface EngineSnapshot {
 export type EngineEvent =
   | { type: 'ready' }
   | { type: 'timeupdate' }
+  /** Play, pause or buffering changed without a command (media keys, OS). */
+  | { type: 'statuschange' }
   | { type: 'ended' }
   | { type: 'qualitychange'; height: number }
   | { type: 'error'; message: string; fatal: boolean }

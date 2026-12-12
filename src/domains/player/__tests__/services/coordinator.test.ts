@@ -1,0 +1,181 @@
+/**
+ * Unit tests for the playback coordinator, driven by a fake engine.
+ *
+ * @module domains/player/__tests__/services/coordinator
+ */
+import { dispatch } from '@player/commands'
+import { createCoordinator } from '@player/services/coordinator'
+import { createEngineRegistry } from '@player/services/engine-registry'
+import { createInitialState } from '@player/stores/use-player-store/initial'
+import { playerStore } from '@player/stores/use-player-store/store'
+import type { MediaEngine } from '@player/types'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { FakeEngine } from '../helpers/engine'
+import { makeItem } from '../helpers/queue'
+
+let engine: FakeEngine
+let stop: () => void
+const logPlay = vi.fn()
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
+const state = () => playerStore.getState()
+
+beforeEach(() => {
+  engine = new FakeEngine()
+  playerStore.setState(createInitialState(), true)
+  logPlay.mockClear()
+})
+
+const start = () => {
+  const coordinator = createCoordinator({
+    registry: createEngineRegistry({
+      music: async () => engine as unknown as MediaEngine,
+    }),
+    getSurface: () => ({}) as HTMLElement,
+    logPlay,
+  })
+  stop = coordinator.start()
+  return coordinator
+}
+
+afterEach(() => stop?.())
+
+describe('coordinator activation', () => {
+  it('loads the current item from the start and plays it', async () => {
+    start()
+    dispatch({ type: 'playNow', item: makeItem('a') })
+    await flush()
+    expect(engine.loaded.map((item) => item.uid)).toEqual(['a'])
+    expect(engine.startAts).toEqual([0])
+    expect(engine.play).toHaveBeenCalled()
+    expect(state().playback.status).toBe('playing')
+    expect(logPlay).toHaveBeenCalledTimes(1)
+  })
+
+  it('resumes a restored item paused at its saved position', async () => {
+    dispatch({ type: 'enqueue', item: makeItem('a') })
+    playerStore.setState((current) => ({
+      playback: {
+        ...current.playback,
+        status: 'paused',
+        positionAt: { position: 42, wallClock: Date.now() },
+      },
+    }))
+    start()
+    await flush()
+    expect(engine.startAts).toEqual([42])
+    expect(engine.play).not.toHaveBeenCalled()
+  })
+
+  it('only loads the newest item when two arrive together', async () => {
+    start()
+    dispatch({ type: 'playNow', item: makeItem('a') })
+    dispatch({ type: 'playNow', item: makeItem('b') })
+    await flush()
+    expect(engine.loaded.map((item) => item.uid)).toEqual(['b'])
+  })
+})
+
+describe('coordinator transitions', () => {
+  it('hard-cuts to the next item when one ends', async () => {
+    start()
+    dispatch({ type: 'enqueue', item: makeItem('a') })
+    dispatch({ type: 'enqueue', item: makeItem('b') })
+    await flush()
+    engine.emit({ type: 'ended' })
+    await flush()
+    expect(engine.loaded.map((item) => item.uid)).toEqual(['a', 'b'])
+    expect(state().queue.history).toEqual(['a'])
+  })
+
+  it('marks the last item as ended without advancing', async () => {
+    start()
+    dispatch({ type: 'enqueue', item: makeItem('a') })
+    await flush()
+    engine.emit({ type: 'ended' })
+    expect(state().playback.status).toBe('ended')
+  })
+
+  it('skips an item whose engine fails fatally', async () => {
+    start()
+    dispatch({ type: 'enqueue', item: makeItem('a') })
+    dispatch({ type: 'enqueue', item: makeItem('b') })
+    await flush()
+    engine.emit({ type: 'error', message: 'x', fatal: true })
+    await flush()
+    expect(engine.loaded.map((item) => item.uid)).toEqual(['a', 'b'])
+  })
+
+  it('stops after every item of a repeating queue failed', async () => {
+    start()
+    dispatch({ type: 'setRepeat', mode: 'all' })
+    dispatch({ type: 'enqueue', item: makeItem('a') })
+    dispatch({ type: 'enqueue', item: makeItem('b') })
+    await flush()
+    for (let i = 0; i < 6; i++) {
+      engine.emit({ type: 'error', message: 'x', fatal: true })
+      await flush()
+    }
+    expect(engine.loaded.length).toBeLessThanOrEqual(3)
+    expect(state().playback.status).toBe('error')
+  })
+
+  it('marks an item unplayable when its engine cannot load', async () => {
+    engine.failNextLoad = true
+    start()
+    dispatch({ type: 'enqueue', item: makeItem('a') })
+    await flush()
+    expect(state().playback.status).toBe('error')
+  })
+})
+
+describe('coordinator preload and controls', () => {
+  it('preloads the next item once, when the end is near', async () => {
+    start()
+    dispatch({ type: 'enqueue', item: makeItem('a') })
+    dispatch({ type: 'enqueue', item: makeItem('b') })
+    await flush()
+    engine.snapshot = { ...engine.snapshot, position: 10 }
+    engine.emit({ type: 'timeupdate' })
+    expect(engine.preload).not.toHaveBeenCalled()
+    engine.snapshot = { ...engine.snapshot, position: 85 }
+    engine.emit({ type: 'timeupdate' })
+    engine.emit({ type: 'timeupdate' })
+    await flush()
+    expect(engine.preload).toHaveBeenCalledTimes(1)
+    expect(state().playback.durationSeconds).toBe(100)
+  })
+
+  it('toggles pause and play through the engine', async () => {
+    const coordinator = start()
+    dispatch({ type: 'enqueue', item: makeItem('a') })
+    await flush()
+    coordinator.controls.toggle()
+    expect(engine.pause).toHaveBeenCalled()
+    expect(state().playback.status).toBe('paused')
+    coordinator.controls.toggle()
+    await flush()
+    expect(state().playback.status).toBe('playing')
+  })
+
+  it('follows engine status changes made outside the player', async () => {
+    start()
+    dispatch({ type: 'enqueue', item: makeItem('a') })
+    await flush()
+    engine.snapshot = { ...engine.snapshot, status: 'paused' }
+    engine.emit({ type: 'statuschange' })
+    expect(state().playback.status).toBe('paused')
+  })
+
+  it('seeks and applies the volume preference', async () => {
+    const coordinator = start()
+    dispatch({ type: 'enqueue', item: makeItem('a') })
+    await flush()
+    coordinator.controls.seek(30)
+    expect(engine.seek).toHaveBeenCalledWith(30)
+    expect(state().playback.positionAt.position).toBe(30)
+    playerStore.setState((current) => ({
+      prefs: { ...current.prefs, volume: 0.3 },
+    }))
+    expect(engine.setVolume).toHaveBeenLastCalledWith(0.3)
+  })
+})

@@ -29,6 +29,8 @@ export interface PlaybackState {
   uid: string | null
   status: PlaybackStatus
   positionAt: PositionAnchor
+  /** Length of the loaded item once its engine knows it (seconds or pages). */
+  durationSeconds?: number
   rate: number
 }
 

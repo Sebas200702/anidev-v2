@@ -3,6 +3,10 @@
  *
  * @module domains/player/services
  */
+export * from './coordinator'
+export * from './engine-registry'
+export * from './media-session'
 export * from './persistence'
+export * from './play-log'
 export * from './queue'
 export * from './transport'

@@ -64,6 +64,8 @@ export const createAudioEngine = (
   }
   audio.addEventListener('timeupdate', () => emit({ type: 'timeupdate' }))
   audio.addEventListener('ended', () => emit({ type: 'ended' }))
+  for (const type of ['playing', 'pause'])
+    audio.addEventListener(type, () => emit({ type: 'statuschange' }))
   audio.addEventListener('error', () =>
     emit({ type: 'error', message: 'audio-error', fatal: true })
   )
