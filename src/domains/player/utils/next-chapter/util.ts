@@ -41,6 +41,10 @@ export const pickNextChaptersToEnqueue = ({
   if (pageMangaId !== undefined && pageMangaId !== mangaId) return []
   const readable = chapters
     .filter((chapter) => chapter.language === language)
+    .filter(
+      (chapter, at, all) =>
+        all.findIndex((other) => other.chapterId === chapter.chapterId) === at
+    )
     .sort((a, b) => a.number - b.number)
   const position = readable.findIndex((entry) => entry.chapterId === chapterId)
   if (position === -1) return []

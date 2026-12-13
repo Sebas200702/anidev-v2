@@ -32,10 +32,15 @@ export function QueueColumn() {
   )
   const rows = useMemo(() => getQueueRows(queue), [queue])
   const { actions, announcement } = useQueueActions()
-  // The static first paint (see `prerender.ts`) gives way in this commit.
+  // The static first paint (see `prerender.ts`) gives way once the live rows
+  // are there; an empty live queue keeps it up (the page's seed is still being
+  // queued by the shell's effects) and drops it after a grace period.
+  const upcomingCount = rows.upcoming.length
   useLayoutEffect(() => {
-    removeQueuePrerender(document)
-  }, [])
+    if (upcomingCount > 0) return removeQueuePrerender(document)
+    const timer = setTimeout(() => removeQueuePrerender(document), 1500)
+    return () => clearTimeout(timer)
+  }, [upcomingCount])
   useSyncExternalStore(
     subscribeQueueRemaining,
     getQueueRemainingVersion,

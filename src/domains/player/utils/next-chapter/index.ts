@@ -5,3 +5,4 @@
  */
 export { NEXT_CHAPTERS_LIMIT } from './constants'
 export * from './util'
+export * from './seed'

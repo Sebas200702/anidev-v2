@@ -33,13 +33,21 @@ const useSessionChapters = (isEnabled: boolean) => {
  * it. The rule skips chapters already queued, so the effect is safe to
  * repeat across re-renders and navigation.
  *
+ * @param seedChapters - Chapters the page embedded (see `readChapterSeed`);
+ * used while the session list is empty so the queue fills with the first
+ * commit
  * @param pageMangaId - Manga of the dock on screen; a current chapter of
  * another manga (a hydrated queue) never receives this page's chapters
  */
-export const useNextChapterEnqueue = (pageMangaId?: string): void => {
+export const useNextChapterEnqueue = (
+  pageMangaId?: string,
+  seedChapters: readonly MangaChapterInfo[] = NO_CHAPTERS
+): void => {
   const current = useCurrentItem()
   const isManga = current?.kind === 'manga'
-  const chapters = useSessionChapters(isManga)
+  const sessionChapters = useSessionChapters(isManga)
+  // The page's own list answers until the reader session has fetched its own.
+  const chapters = sessionChapters.length > 0 ? sessionChapters : seedChapters
   const autoUpcoming = usePlayerStore((state) =>
     countAutoUpcoming(state.queue, selectCurrentItem(state))
   )

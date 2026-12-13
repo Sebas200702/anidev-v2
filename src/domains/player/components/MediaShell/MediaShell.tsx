@@ -22,7 +22,7 @@ import { useEnhancePanelOpen } from '@player/services/enhance/panel'
 import { usePrefsPanel } from '@player/services/prefs-panel'
 import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
 import { readDockLinks } from '@player/utils/dock-links'
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   EnhanceHost,
@@ -49,6 +49,7 @@ import { useMusicShortcuts } from './use-music-shortcuts'
 import { useToolbarPlay } from './use-toolbar-play'
 import { useIsFullscreen } from './use-fullscreen'
 import { readUpcomingEpisodes } from '@player/utils/next-episode'
+import { readChapterSeed } from '@player/utils/next-chapter'
 import { useNextChapterEnqueue } from './use-next-chapter-enqueue'
 import { useNextEpisodeEnqueue } from './use-next-enqueue'
 import { usePrefsOpenEvent } from './use-prefs-open-event'
@@ -94,8 +95,15 @@ export function MediaShell() {
     dock.item?.kind === 'episode' ? dock.item.payload.malId : undefined,
     readUpcomingEpisodes(dock.element?.dataset)
   )
+  const upcomingRaw = dock.element?.dataset.upcoming
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the raw attribute is the stable key of the seed
+  const seedChapters = useMemo(
+    () => readChapterSeed(dock.element?.dataset, dock.item),
+    [upcomingRaw, dock.item]
+  )
   useNextChapterEnqueue(
-    dock.item?.kind === 'manga' ? dock.item.payload.mangaId : undefined
+    dock.item?.kind === 'manga' ? dock.item.payload.mangaId : undefined,
+    seedChapters
   )
   const overlayTarget = isFullscreen ? overlayRef.current : dock.element
   return (

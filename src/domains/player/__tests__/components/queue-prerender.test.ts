@@ -3,7 +3,14 @@
  *
  * @module domains/player/__tests__/components/queue-prerender
  */
-import { renderQueuePrerender } from '@player/components/QueueColumn/prerender'
+import {
+  renderPagePrerender,
+  renderQueuePrerender,
+  renderUpcomingItems,
+} from '@player/components/QueueColumn/prerender'
+import { serializeDockItem } from '@player/utils/dock-item'
+import { createMangaItem } from '@player/utils/manga-item'
+import { getSeedItems } from '@player/utils/next-chapter'
 import { describe, expect, it } from 'vitest'
 import { makeItem, run } from '../helpers/queue'
 
@@ -33,5 +40,46 @@ describe('renderQueuePrerender', () => {
 
   it('renders nothing for an empty queue', () => {
     expect(renderQueuePrerender(queueOf(0))).toBe('')
+  })
+})
+
+describe('renderPagePrerender (manga seed)', () => {
+  const current = createMangaItem({
+    malId: 2,
+    chapterId: 'c2',
+    chapterNumber: 2,
+    language: 'en',
+    title: 'Berserk',
+  })
+  const upcoming = JSON.stringify([
+    { c: 'c3', n: 3 },
+    { c: 'c4', n: 4 },
+  ])
+  const dock = {
+    dataset: { item: serializeDockItem(current), upcoming },
+  } as unknown as HTMLElement
+
+  it('paints the page seed when nothing is saved', () => {
+    const html = renderPagePrerender(dock, undefined)
+    expect(html.match(/data-queue-prerender-row/g)).toHaveLength(2)
+    expect(html).toContain('Up next · 2')
+  })
+
+  it('paints the page seed when the saved queue follows another item', () => {
+    const html = renderPagePrerender(dock, queueOf(2))
+    expect(html.match(/data-queue-prerender-row/g)).toHaveLength(2)
+  })
+
+  it('keeps the saved queue when it already follows this chapter', () => {
+    const saved = run([
+      { type: 'enqueue', item: current },
+      { type: 'enqueue', item: { ...makeItem('x'), title: 'Kept' } },
+    ])
+    expect(renderPagePrerender(dock, saved)).toContain('Kept')
+  })
+
+  it('renders the same rows on the server', () => {
+    const items = getSeedItems(dock.dataset, current)
+    expect(renderUpcomingItems(items).match(/<li /g)).toHaveLength(2)
   })
 })

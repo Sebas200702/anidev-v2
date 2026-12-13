@@ -21,6 +21,11 @@ import { ChapterBreadcrumb } from '@manga/components/chapter-breadcrumb'
 import { ChapterTitleBlock } from '@manga/components/chapter-title-block'
 import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
 import { createMangaItem } from '@player/utils/manga-item'
+import {
+  buildChapterSeed,
+  getSeedItems,
+  serializeChapterSeed,
+} from '@player/utils/next-chapter'
 
 const malId = Number(Astro.params.malId)
 const chapterId = Number(Astro.params.chapterId)
@@ -58,6 +63,20 @@ const item = createMangaItem({
   mangaType: full?.value.type ?? undefined,
 })
 
+// The chapters after this one travel with the page: the queue column paints
+// them in the first HTML instead of waiting for the reader's chapter fetch.
+const seed = buildChapterSeed(
+  item,
+  (state?.chapters ?? []).map((entry) => ({
+    chapterId: String(entry.id),
+    number: entry.number,
+    language: entry.language,
+    title: entry.title,
+    pageCount: entry.pageCount,
+  }))
+)
+const upcoming = serializeChapterSeed(seed)
+const upcomingItems = getSeedItems({ upcoming }, item)
 ---
 
 <Base
@@ -73,7 +92,11 @@ const item = createMangaItem({
       mangaHref={backHref}
       chapterNumber={chapter.number}
     />
-    <PlayerDock item={item} class="lg:gap-8">
+    <PlayerDock
+      item={item}
+      upcoming={upcoming}
+      upcomingItems={upcomingItems}
+      class="lg:gap-8">
       <ChapterTitleBlock
         title={title}
         originalTitle={full?.value.titleJapanese ?? undefined}

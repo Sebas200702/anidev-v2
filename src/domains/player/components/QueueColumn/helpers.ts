@@ -38,6 +38,10 @@ const toRow = (
   ...flags,
 })
 
+/** Upcoming rows of `items`, as the column shows them. */
+export const toUpcomingRows = (items: readonly MediaItem[]): QueueRowData[] =>
+  items.map((item) => toRow(item))
+
 /**
  * Index in `playOrder` for the `upcomingIndex`-th row after the current one.
  *
