@@ -22,9 +22,15 @@ import { getHiddenFrameClass } from '@player/utils/frame-visibility'
 import { useEffect, useRef } from 'react'
 import { BufferingRing } from './BufferingRing'
 import { LoadingSpinner } from './LoadingSpinner'
-import { configureLayer, requestLayerSync } from './layer-sync'
+import {
+  configureLayer,
+  holdLayer,
+  releaseLayer,
+  requestLayerSync,
+} from './layer-sync'
 import { useHasMounted } from './use-has-mounted'
 import { useHasPlayed } from './use-has-played'
+import { useLayerTransition } from './use-layer-transition'
 
 /** First element matching `selector` that is rendered (the mobile bar's hides the card's). */
 const findVisible = (selector: string): HTMLElement | null =>
@@ -49,7 +55,8 @@ export interface MediaLayerProps {
 /** Fixed overlay that follows its target rect. */
 export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
   const layerRef = useRef<HTMLDivElement>(null)
-  const mode = usePlayerStore((state) => state.ui.layerMode)
+  const requestedMode = usePlayerStore((state) => state.ui.layerMode)
+  const { shown: mode, phase } = useLayerTransition(requestedMode)
   const hasMounted = useHasMounted()
   const currentItem = useCurrentItem()
   const currentStatus = usePlaybackStatus()
@@ -69,6 +76,13 @@ export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
       () => mode === 'docked'
     )
   }, [mode])
+
+  // While fading out the layer stays pinned; it follows its new target only
+  // once invisible (snapping), so no intermediate box is ever on screen.
+  useEffect(() => {
+    if (phase === 'fading-out') holdLayer()
+    else releaseLayer()
+  }, [phase])
 
   // The dock changes size when its artwork or the page layout settles.
   // biome-ignore lint/correctness/useExhaustiveDependencies: item?.uid is not read in the effect; it re-runs the observer when the item changes because the dock target is re-rendered with new artwork
@@ -100,6 +114,7 @@ export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
       data-media-layer
       data-player-region
       data-mode={mode}
+      data-phase={phase}
       data-kind={item?.kind}
       className={`group/layer pointer-events-none fixed top-0 left-0 overflow-hidden data-[mode=docked]:z-10 data-[mode=docked]:rounded-editorial data-[kind=manga]:data-[mode=docked]:pointer-events-auto [&:fullscreen]:h-screen! [&:fullscreen]:w-screen! [&:fullscreen]:transform-none! [&:fullscreen]:rounded-none data-[mode=mini]:z-31 ${
         isVisible ? '' : 'invisible'

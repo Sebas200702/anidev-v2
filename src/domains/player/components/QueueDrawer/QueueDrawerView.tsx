@@ -40,7 +40,7 @@ export function QueueDrawerView({
           type="button"
           aria-label="Close queue"
           onClick={onClose}
-          className="focus-visible:outline-focus grid size-9 cursor-pointer place-items-center rounded-editorial text-neutral-300 hover:bg-white/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2"
+          className="focus-visible:outline-focus tap-target grid size-9 cursor-pointer place-items-center rounded-editorial text-neutral-300 hover:bg-white/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2"
         >
           <IconX aria-hidden="true" className="size-5" strokeWidth={2} />
         </button>

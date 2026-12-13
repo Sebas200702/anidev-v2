@@ -39,6 +39,7 @@ let layer: HTMLElement | null = null
 let canLink: () => boolean = () => false
 let resolveTarget: () => HTMLElement | null = () => null
 let isFrozen = false
+let isHeld = false
 let frame = 0
 let followUntil = 0
 let watchFrame = 0
@@ -63,7 +64,8 @@ const applyAnchor = (element: HTMLElement) => {
 
 const apply = () => {
   if (layer && document.fullscreenElement !== layer && canLink()) {
-    if (isAnchorSupported()) return applyAnchor(layer)
+    // Without its dock the anchor would collapse the layer to 0x0: keep the pinned rect.
+    if (isAnchorSupported() && resolveTarget()) return applyAnchor(layer)
   }
   const target = resolveTarget()
   if (!layer || !target) return
@@ -92,7 +94,7 @@ const apply = () => {
 
 const tick = () => {
   frame = 0
-  if (!isFrozen) apply()
+  if (!isFrozen && !isHeld) apply()
   if (performance.now() < followUntil) frame = requestAnimationFrame(tick)
 }
 
@@ -105,7 +107,7 @@ const tick = () => {
 const watch = () => {
   watchFrame = 0
   if (!layer) return
-  if (!isFrozen && !document.hidden) apply()
+  if (!isFrozen && !isHeld && !document.hidden) apply()
   watchFrame = requestAnimationFrame(watch)
 }
 
@@ -139,9 +141,8 @@ export const stopLayer = (): void => {
   layer = null
 }
 
-/** Stops following the target (route swap in progress). */
-export const freezeLayer = (): void => {
-  isFrozen = true
+/** Pins the layer at the rect it has now, detached from any glue. */
+const pinLayer = (): void => {
   if (!layer || document.fullscreenElement === layer) return
   // A scroll-linked layer is moved by the old `#app`'s timeline; once that
   // element is replaced the animation drops and the layer would sit at 0,0
@@ -153,6 +154,24 @@ export const freezeLayer = (): void => {
   layer.style.transform = box.transform
   layer.style.width = box.width
   layer.style.height = box.height
+}
+
+/** Stops following the target (route swap in progress). */
+export const freezeLayer = (): void => {
+  isFrozen = true
+  pinLayer()
+}
+
+/** Pins the layer in place while it fades out before a mode change. */
+export const holdLayer = (): void => {
+  isHeld = true
+  pinLayer()
+}
+
+/** Follows the (new) target again; called while the layer is invisible. */
+export const releaseLayer = (): void => {
+  isHeld = false
+  requestLayerSync()
 }
 
 /** Resumes following after the new page settled. */

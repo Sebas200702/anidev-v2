@@ -184,3 +184,46 @@
     );
   }
 }
+
+/*
+ * Touch targets: on coarse pointers a 36px control gets an invisible 48px hit
+ * area (pseudo-element), so bars keep their layout and taps stay >= 44px.
+ */
+@media (pointer: coarse) {
+  .tap-target:not(.absolute, .fixed, .sticky) {
+    position: relative;
+  }
+
+  .tap-target::after {
+    content: "";
+    position: absolute;
+    inset: -0.375rem;
+  }
+}
+
+/*
+ * Media layer mode change: fade out in place, snap while invisible (no
+ * transition at all), fade in. See `MediaShell/layer-transition`. Only opacity
+ * is ever transitioned, so the box never animates through intermediate sizes.
+ */
+[data-media-layer] {
+  transition: opacity 180ms ease-out;
+}
+
+[data-media-layer][data-phase="fading-out"] {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 140ms;
+}
+
+[data-media-layer][data-phase="snapping"] {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-media-layer] {
+    transition: none;
+  }
+}

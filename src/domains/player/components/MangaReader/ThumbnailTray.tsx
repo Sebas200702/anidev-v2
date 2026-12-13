@@ -49,7 +49,7 @@ export function ThumbnailTray({
       </div>
       <div
         dir={direction === 'rtl' ? 'rtl' : 'ltr'}
-        className="flex gap-2 overflow-x-auto max-sm:grid max-sm:max-h-[50vh] max-sm:grid-cols-4 max-sm:overflow-y-auto"
+        className="flex gap-2 overflow-x-auto max-sm:grid max-sm:max-h-[50dvh] max-sm:grid-cols-4 max-sm:overflow-y-auto"
       >
         {pages.map((page) => (
           <Thumbnail
