@@ -34,6 +34,15 @@ export const buildPersonHref = (name: string): string | undefined =>
 export const buildGenreHref = (type: 'anime' | 'manga', name: string): string =>
   open({ type, genre: [name] })
 
+/**
+ * Theme of the anime or manga catalog.
+ *
+ * @remarks The catalog has no theme filter (the genre facet holds genres
+ * only), so a theme opens the search of its name.
+ */
+export const buildThemeHref = (type: 'anime' | 'manga', name: string): string =>
+  open({ type, q: name })
+
 /** Manga catalog filtered by a demographic (`Seinen`, `Shounen`…). */
 export const buildDemographicHref = (name: string): string =>
   open({ type: 'manga', demo: [name] })

@@ -10,7 +10,7 @@ import {
   isKnownValue,
 } from '@anime/components/anime-details/format'
 import type { AnimeFullDetails } from '@anime/types'
-import { slugify } from '@utils/string'
+import { buildGenreHref, buildThemeHref } from '@search/utils/entity-href'
 import { MONTHS } from './constants'
 import type { InfoLink, InfoRow } from './types'
 
@@ -70,18 +70,24 @@ export const getStudioLinks = (
  * Links genres and themes to their genre search.
  *
  * @param full - Full DTO
- * @returns Genres then themes, as `/search/anime/genre-{slug}` links; a theme
- * that repeats a genre (same `malId`) appears once
+ * @returns Genres as `/search/anime/genre-{slug}` links, then themes as name
+ * searches (the catalog has no theme filter); a theme that repeats a genre
+ * (same `malId`) appears once
  */
 export const getGenreLinks = ({
   genres,
   themes,
 }: Pick<AnimeFullDetails, 'genres' | 'themes'>): InfoLink[] => {
-  const unique = new Map([...genres, ...themes].map((tag) => [tag.malId, tag]))
-  return [...unique.values()].map(({ name }) => ({
-    name,
-    href: `/search/anime/genre-${slugify(name)}`,
-  }))
+  const unique = new Map<number, InfoLink>()
+  for (const { malId, name } of genres) {
+    unique.set(malId, { name, href: buildGenreHref('anime', name) })
+  }
+  for (const { malId, name } of themes) {
+    if (!unique.has(malId)) {
+      unique.set(malId, { name, href: buildThemeHref('anime', name) })
+    }
+  }
+  return [...unique.values()]
 }
 
 /**

@@ -17,8 +17,8 @@ import {
   buildDemographicHref,
   buildGenreHref,
   buildMagazineHref,
+  buildThemeHref,
 } from '@search/utils/entity-href'
-import { buildSearchPath } from '@search/utils/search-url'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
 import { buildMangaIdHref } from '../manga-chapter-href'
 
@@ -99,9 +99,7 @@ export const buildMangaInfoRows = (manga: MangaFullDetails): InfoRow[] => {
 /**
  * Genres, themes and demographics as links, each once.
  *
- * @remarks
- * The catalog has no theme filter, so a theme opens the manga search of its
- * name.
+ * @remarks Themes open the name search: the catalog has no theme filter.
  */
 export const getMangaTagLinks = ({
   genres,
@@ -117,17 +115,7 @@ export const getMangaTagLinks = ({
   }
   for (const { name } of genres) add(name, buildGenreHref('manga', name))
   for (const { name } of themes) {
-    add(
-      name,
-      buildSearchPath({
-        type: 'manga',
-        q: name,
-        genre: [],
-        status: [],
-        format: [],
-        page: 1,
-      })
-    )
+    add(name, buildThemeHref('manga', name))
   }
   for (const { name } of demographics) add(name, buildDemographicHref(name))
   return [...tags.values()]

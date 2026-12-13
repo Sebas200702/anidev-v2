@@ -11,6 +11,7 @@ import {
   buildMagazineHref,
   buildPersonHref,
   buildStudioHref,
+  buildThemeHref,
 } from '@search/utils/entity-href'
 
 describe('entity-href', () => {
@@ -29,6 +30,10 @@ describe('entity-href', () => {
       '/search/manga/genre-slice-of-life'
     )
     expect(buildGenreHref('anime', 'Action')).toBe('/search/anime/genre-action')
+  })
+
+  it('links a theme to the name search of its catalog', () => {
+    expect(buildThemeHref('manga', 'Gore')).toBe('/search/manga/q-gore')
   })
 
   it('links a demographic to the manga catalog', () => {
