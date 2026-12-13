@@ -78,7 +78,7 @@ export const syncReading = (
       label.textContent =
         choice.kind === 'continue'
           ? `Continue ch. ${chapter.number}`
-          : 'Read now'
+          : 'Start reading'
     }
   }
   const resume = root.querySelector<HTMLElement>('[data-manga-resume]')

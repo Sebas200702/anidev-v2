@@ -6,7 +6,7 @@
  * @remarks
  * Presentational twin of `AnimeHero`, drawn after the manga mockup (FIG. 01/02):
  * the cover blurred as banner, cover + kicker + title + Japanese title, the
- * primary "Read now" link and the secondary "Add to queue" button, and the
+ * primary "Start reading" link and the secondary "Add to queue" button, and the
  * score box with the volume count. `data-manga-read` / `data-manga-queue` are
  * wired by the chapter list script, which owns the chapter data (it turns
  * "Read now" into "Continue ch. N" from the saved progress). The `actions`
@@ -94,7 +94,7 @@ const volumes = details.volumes ? `${details.volumes} volumes` : null
                   strokeWidth={2}
                   aria-hidden="true"
                 />
-                <span data-manga-read-label>Read now</span>
+                <span data-manga-read-label>Start reading</span>
               </a>
               <button
                 type="button"

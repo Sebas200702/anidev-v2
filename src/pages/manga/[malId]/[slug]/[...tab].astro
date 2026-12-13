@@ -120,6 +120,7 @@ const target = page && {
                   ? buildChapterHref(page.full.malId, firstChapter.id)
                   : buildEntityHref(target, 'chapters')
               }
+              data-manga-read
               class="button-primary justify-center"
             >
               <IconBook2
@@ -127,7 +128,9 @@ const target = page && {
                 strokeWidth={2}
                 aria-hidden="true"
               />
-              <span class="text-sm font-medium">Start reading</span>
+              <span data-manga-read-label class="text-sm font-medium">
+                Start reading
+              </span>
             </a>
           )}
           <ShareButton url={Astro.url.href} title={page.full.title} />
