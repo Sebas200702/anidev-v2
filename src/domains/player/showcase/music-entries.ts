@@ -6,6 +6,7 @@
 import KaraokeSheetShowcase from '@player/components/KaraokeSheet/KaraokeSheetShowcase.astro'
 import LyricsStageShowcase from '@player/components/LyricsStage/LyricsStageShowcase.astro'
 import MusicFullscreenBarShowcase from '@player/components/MusicFullscreenBar/MusicFullscreenBarShowcase.astro'
+import PreviewRingShowcase from '@player/components/PreviewButton/PreviewRingShowcase.astro'
 import MusicExtrasShowcase from '@player/components/MusicExtras/MusicExtrasShowcase.astro'
 import MusicTicketsShowcase from '@player/components/MusicTickets/MusicTicketsShowcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
@@ -132,5 +133,23 @@ export const musicShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'duration', label: 'Duration (s)', kind: 'number' },
     ],
     stageClass: 'max-w-3xl',
+  },
+  {
+    slug: 'preview-ring',
+    title: 'PreviewRing',
+    owner: 'player',
+    summary:
+      'Ring button for the 30 s preview beside a track: idle, playing with progress, and disabled when the track has none. The preview never enters the queue.',
+    component: PreviewRingShowcase,
+    fixture: { status: 'playing', progress: 0.4 },
+    controls: [
+      {
+        name: 'status',
+        label: 'Status',
+        kind: 'select',
+        options: ['idle', 'loading', 'playing', 'unavailable', 'error'],
+      },
+      { name: 'progress', label: 'Progress (0-1)', kind: 'number' },
+    ],
   },
 ]
