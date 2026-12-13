@@ -4,11 +4,12 @@
  *
  * @module domains/manga/components/manga-chapter-list
  * @remarks
- * Server-renders the stored chapters (zero-JS readable). While providers are
- * still hydrating (`state.pending`) or nothing is stored yet, `script.ts`
- * polls `GET /api/manga/:malId/chapters` and swaps the rows in silently —
- * no spinner, no error UI; an empty list just shows a quiet hint. The
- * language `<select>` navigates with `?lang=` and works without JS.
+ * Server-renders the stored chapters (zero-JS readable). While nothing is
+ * stored yet (or the server still looks for chapters), the cover shows behind
+ * a dark scrim with "Buscando capítulos…" and `script.ts` polls
+ * `GET /api/manga/:malId/chapters` with backoff, swapping the rows in. Past
+ * the deadline it shows a friendly empty state with a retry. The language
+ * `<select>` navigates with `?lang=` and works without JS.
  *
  * @example
  * ```astro
@@ -17,6 +18,7 @@
  */
 import type { MangaChaptersState } from '@manga/services/manga-chapters'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
+import { languageLabel } from '@manga/utils/language-label'
 
 interface Props {
   malId: number
@@ -32,6 +34,7 @@ interface Props {
 const { malId, state, language, title, artworkUrl, mangaType } =
   Astro.props as Props
 const active = language ?? state.chapters[0]?.language ?? ''
+const isEmpty = state.chapters.length === 0
 ---
 
 <section
@@ -44,7 +47,8 @@ const active = language ?? state.chapters[0]?.language ?? ''
   data-title={title}
   data-artwork-url={artworkUrl}
   data-manga-type={mangaType}
-  data-pending={String(state.pending || state.chapters.length === 0)}
+  data-pending={String(state.pending || isEmpty)}
+  data-state={isEmpty ? 'loading' : 'ready'}
 >
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h2
@@ -53,35 +57,35 @@ const active = language ?? state.chapters[0]?.language ?? ''
     >
       Chapters
     </h2>
-    {
-      state.languages.length > 1 && (
-        <form method="get" action="#chapters">
-          <label class="plate-label mr-2" for="manga-language">
-            Language
-          </label>
-          <select
-            id="manga-language"
-            name="lang"
-            data-manga-language
-            class="border-border-strong bg-surface-raised text-on-surface rounded-lg border-2 px-3 py-2 text-sm"
-          >
-            {state.languages.map(({ language: code, count }) => (
-              <option value={code} selected={code === active}>
-                {code} ({count})
-              </option>
-            ))}
-          </select>
-          <noscript>
-            <button type="submit" class="button-primary ml-2">
-              Go
-            </button>
-          </noscript>
-        </form>
-      )
-    }
+    <form
+      method="get"
+      action="#chapters"
+      data-manga-language-form
+      hidden={state.languages.length < 2}
+    >
+      <label class="plate-label mr-2" for="manga-language">Idioma</label>
+      <select
+        id="manga-language"
+        name="lang"
+        data-manga-language
+        class="border-border-strong bg-surface-raised text-on-surface rounded-lg border-2 px-3 py-2 text-sm"
+      >
+        {
+          state.languages.map(({ language: code }) => (
+            <option value={code} selected={code === active}>
+              {languageLabel(code)}
+            </option>
+          ))
+        }
+      </select>
+      <noscript>
+        <button type="submit" class="button-primary ml-2">Ir</button>
+      </noscript>
+    </form>
   </div>
   <ol
     data-manga-chapter-rows
+    hidden={isEmpty}
     class="border-border-strong divide-border-strong divide-y-2 rounded-lg border-2"
   >
     {
@@ -105,13 +109,42 @@ const active = language ?? state.chapters[0]?.language ?? ''
       ))
     }
   </ol>
-  <p
-    data-manga-empty
-    class="text-on-surface-muted text-sm"
-    hidden={state.chapters.length > 0}
+  <div
+    data-manga-searching
+    role="status"
+    hidden={!isEmpty}
+    class="border-border-strong relative grid min-h-56 place-items-center overflow-hidden rounded-lg border-2 p-6 text-center"
   >
-    Chapters will show up here shortly.
-  </p>
+    {
+      artworkUrl && (
+        <img
+          src={artworkUrl}
+          alt=""
+          class="absolute inset-0 size-full object-cover"
+        />
+      )
+    }
+    <div class="bg-surface/80 absolute inset-0 backdrop-blur-sm"></div>
+    <div class="relative flex flex-col items-center gap-3">
+      <p
+        data-manga-status
+        class="font-label text-xs tracking-[0.16em] text-neutral-50 uppercase"
+      >
+        Buscando capítulos…
+      </p>
+      <p data-manga-empty-copy hidden class="text-on-surface-muted text-sm">
+        Todavía no encontramos capítulos en este idioma.
+      </p>
+      <button
+        type="button"
+        data-manga-retry
+        hidden
+        class="button-primary justify-center text-sm"
+      >
+        Reintentar
+      </button>
+    </div>
+  </div>
 </section>
 
 <script>

@@ -43,13 +43,4 @@ export const FIT_TICKETS: Record<FitMode, string> = {
   original: '1:1',
 }
 
-/** Language names shown in the menu; unknown codes show the code. */
-export const LANGUAGE_NAMES: Record<string, string> = {
-  es: 'Español',
-  en: 'English',
-  pt: 'Português',
-  fr: 'Français',
-  it: 'Italiano',
-  de: 'Deutsch',
-  ja: '日本語',
-}
+export { languageLabel } from '@manga/utils/language-label'

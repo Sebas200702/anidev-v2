@@ -25,6 +25,8 @@ export const createSessionStore = (deps: MangaSessionDeps) =>
     isImmersive: false,
     isTrayOpen: false,
     menu: null,
+    isSearching: false,
+    languageMiss: null,
     lastStep: 'next',
     ...loadPrefs(deps.storage),
   }))

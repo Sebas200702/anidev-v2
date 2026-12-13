@@ -47,6 +47,10 @@ export interface MangaSessionState {
   isImmersive: boolean
   isTrayOpen: boolean
   menu: MangaMenu
+  /** A language switch or a retry is looking for pages (loading scrim). */
+  isSearching: boolean
+  /** Language the reader could not offer for this chapter, if any. */
+  languageMiss: string | null
   /** Direction of the last page turn, for the page animation. */
   lastStep: 'next' | 'previous'
 }

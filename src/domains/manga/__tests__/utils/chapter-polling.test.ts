@@ -54,6 +54,13 @@ describe('pollChapters', () => {
     expect(run.sleeps).toEqual([])
   })
 
+  it('settles as soon as the wanted chapters exist, even if still pending', async () => {
+    const run = harness([state(['es'], true, [chapter('es')])])
+    const result = await pollChapters({ ...run.options, language: 'es' })
+    expect(result.outcome).toBe('ready')
+    expect(run.sleeps).toEqual([])
+  })
+
   it('is empty at once when it settled with nothing stored', async () => {
     const run = harness([state([], false)])
     expect((await pollChapters(run.options)).outcome).toBe('empty')

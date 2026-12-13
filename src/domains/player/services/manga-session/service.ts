@@ -14,19 +14,20 @@ import type { VisualSettings } from '@player/utils/manga-visual'
 import type { FitMode } from '@player/utils/manga-zoom'
 import { findChapterContext } from './chapters'
 import { savePrefs } from './prefs'
+import { createSearchControls } from './search'
+import type { SearchControls } from './search'
 import { createSessionStore } from './store'
 import type { SessionStore } from './store'
 import type { MangaMenu, MangaSessionDeps, MangaSessionState } from './types'
 
 /** Imperative actions of the reader UI. */
-export interface MangaSessionControls {
+export interface MangaSessionControls extends SearchControls {
   next(): void
   previous(): void
   seek(page: number): void
   /** Reports a loaded page's real size (wide-page detection). */
   reportPageSize(index: number, width: number, height: number): void
   setReading(change: Partial<MangaSessionState['reading']>): void
-  switchLanguage(language: string): Promise<void>
   openNext(): void
   openPrevious(): void
   setFit(fit: FitMode): void
@@ -115,9 +116,7 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
       sync()
     },
     setReading: (change) => engine?.setReading(change),
-    async switchLanguage(language) {
-      if (await engine?.switchLanguage(language)) sync()
-    },
+    ...createSearchControls(store, () => engine, sync),
     openNext: () => open(store.getState().next),
     openPrevious: () => open(store.getState().previous),
     setFit: (fit) => savePreference({ fit, zoom: 1 }),

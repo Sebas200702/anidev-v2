@@ -36,7 +36,7 @@ export class MangaEngine implements MediaEngine<MangaItem> {
   private status: EngineStatus = 'idle'
   readonly reading: ReadingSettings
 
-  constructor(private readonly deps: MangaEngineDeps) {
+  constructor(protected readonly deps: MangaEngineDeps) {
     this.reading = new ReadingSettings(deps.mangaType)
     this.preloader = new PagePreloader(deps.preloadImage)
   }

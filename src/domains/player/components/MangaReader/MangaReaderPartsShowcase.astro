@@ -8,11 +8,12 @@
 import { DEFAULT_VISUAL } from '@player/utils/manga-visual'
 import { mangaPagesFixture } from '../../fixtures'
 import { ChapterEndCard } from './ChapterEndCard'
+import { ChapterUnavailable } from './ChapterUnavailable'
 import { SettingsSheet } from './SettingsSheet'
 import { ThumbnailTray } from './ThumbnailTray'
 
 interface Props {
-  part: 'end' | 'tray' | 'settings'
+  part: 'end' | 'tray' | 'settings' | 'unavailable' | 'searching'
   isReducedMotion?: boolean
 }
 
@@ -28,6 +29,18 @@ const noop = () => {}
         nextLabel="Siguiente · Cap. 119"
         onNext={noop}
         onRestart={noop}
+      />
+    )
+  }
+  {
+    (part === 'unavailable' || part === 'searching') && (
+      <ChapterUnavailable
+        isSearching={part === 'searching'}
+        languageMiss={null}
+        language="es"
+        languages={['es', 'en', 'pt-BR']}
+        onRetry={noop}
+        onLanguage={noop}
       />
     )
   }

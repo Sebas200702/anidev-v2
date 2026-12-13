@@ -28,6 +28,21 @@ export class MangaReaderEngine extends MangaEngine {
     return this.ref
   }
 
+  /**
+   * Asks the source for the pages of the chapter on screen again (the user
+   * pressed retry after a chapter came back empty).
+   *
+   * @returns `true` when pages arrived
+   */
+  async reloadPages(): Promise<boolean> {
+    if (!this.ref) return false
+    const pages = await this.deps.source.getPages(this.ref)
+    if (pages.length === 0) return false
+    this.pages = pages
+    this.events.emit({ type: 'ready' })
+    return true
+  }
+
   /** Changes the layout and tells subscribers to redraw. */
   setReading(change: Partial<ReadingState>): void {
     if (change.mode) this.reading.setMode(change.mode)

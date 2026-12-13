@@ -84,6 +84,26 @@ describe('manga session', () => {
     const { session } = await setup()
     await session.controls.switchLanguage('fr')
     expect(session.store.getState().language).toBe('en')
+    expect(session.store.getState().languageMiss).toBe('fr')
+    expect(session.store.getState().isSearching).toBe(false)
+  })
+
+  it('is searching while a language switch waits, then clears the miss on success', async () => {
+    const { session } = await setup()
+    await session.controls.switchLanguage('fr')
+    const pending = session.controls.switchLanguage('es')
+    expect(session.store.getState().isSearching).toBe(true)
+    expect(session.store.getState().languageMiss).toBeNull()
+    await pending
+    expect(session.store.getState().isSearching).toBe(false)
+  })
+
+  it('retry reloads the pages of an empty chapter', async () => {
+    const { engine, session } = await setup()
+    const reload = vi.spyOn(engine, 'reloadPages').mockResolvedValue(false)
+    await session.controls.retry()
+    expect(reload).toHaveBeenCalledTimes(1)
+    expect(session.store.getState().isSearching).toBe(false)
   })
 
   it('opens the neighbouring chapters through the host', async () => {

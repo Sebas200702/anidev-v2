@@ -19,11 +19,15 @@ const chaptersState = (pending: boolean, chapters = [chapter(2, 2)]) => ({
   pending,
 })
 
+let clock = 0
 const make = (fetchFn: typeof fetch) =>
   new ApiMangaSource({
     fetch: fetchFn,
-    sleep: async () => {},
-    pendingMaxRetries: 2,
+    sleep: async (ms) => {
+      clock += ms
+    },
+    now: () => clock,
+    pollDeadlineMs: 10_000,
   })
 
 const ref = { mangaId: '13', chapterId: '42', language: 'en' }
@@ -33,7 +37,12 @@ describe('ApiMangaSource', () => {
     const fetchFn = vi
       .fn()
       .mockResolvedValue(
-        envelope(chaptersState(false, [chapter(9, 2), chapter(8, 1)]))
+        envelope(
+          chaptersState(false, [
+            chapter(9, 2, 'es-419'),
+            chapter(8, 1, 'es-419'),
+          ])
+        )
       )
     const chapters = await make(fetchFn).listChapters('13', 'es-419')
     expect(fetchFn).toHaveBeenCalledWith('/api/manga/13/chapters?lang=es-419')
@@ -43,13 +52,29 @@ describe('ApiMangaSource', () => {
     ])
   })
 
-  it('quietly asks again while pending, then returns what it has', async () => {
-    const fetchFn = vi.fn().mockImplementation(async () => {
-      return envelope(chaptersState(true))
-    })
-    const chapters = await make(fetchFn).listChapters('13', 'en')
+  it('asks again with backoff while the language is pending, then lists it', async () => {
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValueOnce(envelope({ ...chaptersState(true, []) }))
+      .mockResolvedValueOnce(envelope({ ...chaptersState(true, []) }))
+      .mockResolvedValue(envelope(chaptersState(false, [chapter(5, 1, 'es')])))
+    const chapters = await make(fetchFn).listChapters('13', 'es')
     expect(fetchFn).toHaveBeenCalledTimes(3)
-    expect(chapters).toHaveLength(1)
+    expect(chapters.map((c) => c.chapterId)).toEqual(['5'])
+  })
+
+  it('gives up empty at the deadline while still pending', async () => {
+    const fetchFn = vi
+      .fn()
+      .mockImplementation(async () => envelope(chaptersState(true, [])))
+    expect(await make(fetchFn).listChapters('13', 'es')).toEqual([])
+  })
+
+  it('never passes the fallback language off as the asked one', async () => {
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValue(envelope(chaptersState(false, [chapter(2, 2, 'en')])))
+    expect(await make(fetchFn).listChapters('13', 'es')).toEqual([])
   })
 
   it('lists the languages the server reports', async () => {
@@ -70,6 +95,16 @@ describe('ApiMangaSource', () => {
     expect(result.map((p) => p.index)).toEqual([0, 1])
   })
 
+  it('asks a chapter whose pages came back empty once more', async () => {
+    const pages = [{ index: 0, url: '/api/manga/image/a' }]
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValueOnce(envelope({ provider: null, pages: [] }))
+      .mockResolvedValueOnce(envelope({ provider: 'x', pages }))
+    expect(await make(fetchFn).getPages(ref)).toHaveLength(1)
+    expect(fetchFn).toHaveBeenCalledTimes(2)
+  })
+
   it('returns empty lists, never errors, on empty pages, failures and junk', async () => {
     const empty = vi
       .fn()
@@ -77,6 +112,7 @@ describe('ApiMangaSource', () => {
     const down = vi.fn().mockRejectedValue(new Error('offline'))
     const junk = vi.fn().mockResolvedValue(envelope({ nope: true }))
     expect(await make(empty).getPages(ref)).toEqual([])
+    expect(empty).toHaveBeenCalledTimes(2)
     expect(await make(down).getPages(ref)).toEqual([])
     expect(await make(down).listChapters('13', 'en')).toEqual([])
     expect(await make(junk).listLanguages('13')).toEqual([])

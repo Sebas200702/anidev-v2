@@ -7,7 +7,9 @@
  * the server is still looking for chapters: keep asking, each time a little
  * later, until some arrive or the deadline passes. A settled answer with no
  * chapters is final (the server already tried); a failed request counts as
- * pending, so a flaky network never shows an empty state early.
+ * pending, so a flaky network never shows an empty state early. It settles
+ * as soon as chapters of the wanted language exist, even if the server still
+ * looks for more.
  */
 import {
   POLL_BASE_MS,
@@ -43,15 +45,11 @@ export const pollChapters = async <T extends PollableState>(
     if (state) {
       last = state
       options.onState?.(state)
-      if (!state.pending) {
-        const isReady = hasWanted(state, options.language)
-        return { outcome: isReady ? 'ready' : 'empty', state }
-      }
+      const isReady = hasWanted(state, options.language)
+      if (isReady) return { outcome: 'ready', state }
+      if (!state.pending) return { outcome: 'empty', state }
     }
-    if (now() >= deadline) {
-      const isReady = last !== null && hasWanted(last, options.language)
-      return { outcome: isReady ? 'ready' : 'empty', state: last }
-    }
+    if (now() >= deadline) return { outcome: 'empty', state: last }
     await sleep(nextPollDelay(attempt))
   }
 }

@@ -8,7 +8,7 @@ import type { FitMode } from '@player/utils/manga-zoom'
 import {
   DIRECTION_LABELS,
   FIT_LABELS,
-  LANGUAGE_NAMES,
+  languageLabel,
   MODE_LABELS,
 } from './constants'
 import { ReaderMenu } from './ReaderMenu'
@@ -30,7 +30,7 @@ export function LanguageMenu(props: {
           onPick: props.onPick,
           rows: props.languages.map((code) => ({
             id: code,
-            label: LANGUAGE_NAMES[code] ?? code.toUpperCase(),
+            label: languageLabel(code),
             hint: code,
             isOn: code === props.language,
           })),

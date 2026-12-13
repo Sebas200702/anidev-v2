@@ -65,7 +65,7 @@ export const mangaShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'MangaReader overlays',
     owner: 'player',
     summary:
-      'Chapter-end card, thumbnail tray and the settings sheet (page animation, background, brightness, margin crop, night filter) over the reading surface.',
+      'Chapter-end card, empty-chapter state (searching, retry, other languages), thumbnail tray and the settings sheet (page animation, background, brightness, margin crop, night filter) over the reading surface.',
     component: MangaReaderPartsShowcase,
     fixture: { part: 'end', isReducedMotion: false },
     controls: [
@@ -73,7 +73,7 @@ export const mangaShowcaseEntries: readonly ShowcaseEntry[] = [
         name: 'part',
         label: 'Part',
         kind: 'select',
-        options: ['end', 'tray', 'settings'],
+        options: ['end', 'tray', 'settings', 'unavailable', 'searching'],
       },
       { name: 'isReducedMotion', label: 'Reduced motion', kind: 'boolean' },
     ],

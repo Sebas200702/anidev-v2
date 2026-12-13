@@ -29,7 +29,14 @@ const full = {
 }
 const filled = {
   chapters: [
-    { id: 1, number: 1, language: 'en', title: null, pageCount: null, providers: [] },
+    {
+      id: 1,
+      number: 1,
+      language: 'en',
+      title: null,
+      pageCount: null,
+      providers: [],
+    },
   ],
   languages: [{ language: 'en', count: 1 }],
   pending: false,

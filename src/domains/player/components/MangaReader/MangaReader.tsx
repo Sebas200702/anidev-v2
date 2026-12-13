@@ -6,14 +6,15 @@
  * Portaled by the shell into the engine surface while a manga chapter is
  * docked. Before pages exist it stays transparent so the layer's artwork
  * and loading scrim show through (loading and error keep the cover behind a
- * dark scrim); a chapter with nothing to read says so quietly over the
- * cover. In immersive mode a copy of the bar appears over the pages.
+ * dark scrim); a chapter with nothing to read says so over the cover and offers
+ * a retry or another language. In immersive mode a copy of the bar appears over the pages.
  */
 import { MangaDockBar } from '@player/components/MangaDockBar'
 import { usePlaybackStatus } from '@player/stores/use-player-store'
 import { handleReaderKey } from './use-reader-keys'
 import { BACKGROUNDS } from './constants'
 import { ChapterEndCard } from './ChapterEndCard'
+import { ChapterUnavailable } from './ChapterUnavailable'
 import { PagedView } from './PagedView'
 import { ScrollView } from './ScrollView'
 import { SettingsSheet } from './SettingsSheet'
@@ -45,12 +46,15 @@ export function MangaReader() {
       className={`focus-visible:outline-focus relative size-full select-none focus-visible:outline-2 focus-visible:-outline-offset-2 ${hasPages ? BACKGROUNDS[state.visual.background] : ''}`}
     >
       {hasPages ? isContinuous ? <ScrollView /> : <PagedView /> : null}
-      {!hasPages && !isBlocked ? (
-        <div className="bg-surface/70 absolute inset-0 grid place-items-center p-4 text-center backdrop-blur-sm">
-          <p className="font-label text-xs tracking-[0.16em] text-neutral-50 uppercase">
-            Este capítulo no está disponible por ahora
-          </p>
-        </div>
+      {!hasPages && (!isBlocked || state.isSearching) ? (
+        <ChapterUnavailable
+          isSearching={state.isSearching}
+          languageMiss={state.languageMiss}
+          language={state.language}
+          languages={state.languages}
+          onRetry={() => void controls.retry()}
+          onLanguage={(code) => void controls.switchLanguage(code)}
+        />
       ) : null}
       {state.isTrayOpen && hasPages ? (
         <ThumbnailTray

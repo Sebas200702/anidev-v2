@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { MangaEngine, MangaProgressStore } from '@player/engines/manga'
+import {
+  MangaEngine,
+  MangaProgressStore,
+  MangaReaderEngine,
+} from '@player/engines/manga'
 import { FixtureMangaSource } from '@player/manga-sources'
 import type { EngineEvent, MangaItem } from '@player/types'
 
@@ -98,6 +102,43 @@ describe('MangaEngine paging', () => {
       status: 'ready',
     })
     expect(engine.getSnapshot().error).toBeUndefined()
+  })
+})
+
+describe('MangaReaderEngine reloadPages', () => {
+  it('fills an empty chapter once the source can serve it', async () => {
+    const source = new FixtureMangaSource()
+    const getPages = vi.spyOn(source, 'getPages')
+    const engine = new MangaReaderEngine({
+      source,
+      preloadImage: () => () => {},
+    })
+    await engine.load(item('en-1'), { signal: new AbortController().signal })
+    getPages.mockResolvedValueOnce([])
+    expect(await engine.reloadPages()).toBe(false)
+    expect(engine.getPages()).toHaveLength(8)
+    getPages.mockRestore()
+    engine.destroy()
+    await engine.load(item('missing'), { signal: new AbortController().signal })
+    expect(engine.getPages()).toHaveLength(0)
+    expect(await engine.reloadPages()).toBe(false)
+  })
+
+  it('emits ready when pages arrive', async () => {
+    const source = new FixtureMangaSource()
+    const engine = new MangaReaderEngine({
+      source,
+      preloadImage: () => () => {},
+    })
+    await engine.load(item('missing'), { signal: new AbortController().signal })
+    const events: string[] = []
+    engine.subscribe((event) => events.push(event.type))
+    vi.spyOn(source, 'getPages').mockResolvedValue([
+      { index: 0, url: '/a.jpg' },
+    ])
+    expect(await engine.reloadPages()).toBe(true)
+    expect(events).toContain('ready')
+    expect(engine.getPages()).toHaveLength(1)
   })
 })
 
