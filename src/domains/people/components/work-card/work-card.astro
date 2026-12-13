@@ -1,0 +1,62 @@
+---
+/**
+ * WorkCard — poster of an anime or manga a character appears in.
+ *
+ * @module domains/people/components/work-card
+ * @remarks
+ * Presentational: poster (2:3) with the cast role pinned top-left, then the
+ * title over a mono medium line. The whole card is one link to the work.
+ * Hover and focus share one state (brand border, hard shadow), like
+ * {@link AnimeCard}.
+ *
+ * @example
+ * ```astro
+ * <WorkCard work={appearance} />
+ * ```
+ */
+import Picture from '@components/picture/picture.astro'
+import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
+import type { CharacterAppearance } from '@people/types'
+import { getWorkHref, getWorkMeta } from './helpers'
+
+interface Props {
+  work: CharacterAppearance
+}
+
+const { work } = Astro.props as Props
+---
+
+<li class="min-w-0">
+  <a
+    href={getWorkHref(work)}
+    class="group focus-visible:outline-focus flex min-w-0 flex-col gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
+  >
+    <div
+      class="border-border group-hover:border-focus group-hover:shadow-hard group-focus-visible:border-focus group-focus-visible:shadow-hard relative aspect-2/3 overflow-hidden rounded-lg border transition-[border-color,box-shadow] duration-300"
+    >
+      <Picture
+        imageUrl={work.imageUrl}
+        smallImageUrl={toLqipUrl(work.imageUrl)}
+ sizes={MEDIA_CARD_SIZES}
+ widths={MEDIA_CARD_WIDTHS}
+        imageStyles="size-full"
+        width={240}
+        height={360}
+        alt=""
+      />
+      <p
+        class="font-label bg-editorial-accent absolute top-2 left-2 rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-neutral-50 uppercase"
+      >
+        {work.role}
+      </p>
+    </div>
+    <div class="flex min-w-0 flex-col gap-1">
+      <p
+        class="font-heading text-on-surface group-hover:text-editorial-ink line-clamp-2 text-sm font-bold transition-colors duration-200"
+      >
+        {work.title}
+      </p>
+      <p class="plate-label">{getWorkMeta(work)}</p>
+    </div>
+  </a>
+</li>
