@@ -31,7 +31,7 @@ export function VolumeControl({
   onToggleMute,
   onVolume,
   buttonClassName = QUIET_CLASS,
-}: VolumeControlProps) {
+}: Readonly<VolumeControlProps>) {
   return (
     <span data-volume-control className="group/volume flex items-center">
       <button

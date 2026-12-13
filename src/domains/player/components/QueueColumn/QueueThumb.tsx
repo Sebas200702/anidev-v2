@@ -28,7 +28,7 @@ export interface QueueThumbProps {
 }
 
 /** Thumbnail box with artwork (or a placeholder) and the kind badge. */
-export function QueueThumb({ kind, artworkUrl }: QueueThumbProps) {
+export function QueueThumb({ kind, artworkUrl }: Readonly<QueueThumbProps>) {
   const Badge = BADGE[kind]
   const isVideo = kind === 'episode' || kind === 'trailer'
   return (

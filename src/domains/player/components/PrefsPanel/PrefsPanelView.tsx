@@ -55,7 +55,7 @@ const NAV_ITEM =
   'font-label focus-visible:outline-focus flex h-14 w-full cursor-pointer items-center gap-2 border-l-[3px] border-transparent px-4 text-left text-[11px] tracking-[0.14em] text-neutral-300 uppercase hover:text-neutral-50 focus-visible:outline-2 aria-current:border-brand-700 aria-current:bg-brand-950 aria-current:text-neutral-50 md:h-10'
 
 /** The panel body (the frame is the connected component's). */
-export function PrefsPanelView(props: PrefsPanelViewProps) {
+export function PrefsPanelView(props: Readonly<PrefsPanelViewProps>) {
   const { section, hasKeyboard = true } = props
   const [isDetail, setIsDetail] = useState(props.startsOnDetail ?? false)
   const current = PREFS_SECTIONS.find((entry) => entry.id === section)

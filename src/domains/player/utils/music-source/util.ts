@@ -20,7 +20,8 @@ export const buildMusicSourceUrl = ({
   if (version !== undefined) query.set('version', String(version))
   if (mode === 'video' && resolution) query.set('resolution', resolution)
   const text = query.toString()
-  return `/media/music/${musicId}/${mode}${text ? `?${text}` : ''}`
+  const suffix = text ? `?${text}` : ''
+  return `/media/music/${musicId}/${mode}${suffix}`
 }
 
 /** Distinct theme versions (v1, v2...) in ascending order. */

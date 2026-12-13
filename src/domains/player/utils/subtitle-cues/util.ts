@@ -28,7 +28,7 @@ const decode = (text: string): string =>
 export const parseCueText = (text: string): CueRun[][] => {
   const lines: CueRun[][] = [[]]
   const open = { i: 0, b: 0, u: 0 }
-  for (const token of text.split(/(<[^>]*>)/)) {
+  for (const token of text.split(/(<[^<>]*>)/)) {
     if (token.startsWith('<') && token.endsWith('>')) {
       const tag = /^<(\/?)([a-z]+)/i.exec(token)
       const name = tag?.[2]?.toLowerCase()
@@ -40,7 +40,7 @@ export const parseCueText = (text: string): CueRun[][] => {
       if (index > 0) lines.push([])
       const value = decode(part)
       if (value)
-        lines[lines.length - 1]?.push({
+        lines.at(-1)?.push({
           text: value,
           isItalic: open.i > 0,
           isBold: open.b > 0,
@@ -59,12 +59,9 @@ const alignOf = (align: string): 'left' | 'center' | 'right' => {
 const horizontal = (cue: CueLike, textAlign: 'left' | 'center' | 'right') => {
   const width = Math.min(Math.max(cue.size, 1), 100)
   const at = cue.position === 'auto' ? undefined : cue.position
-  const raw =
-    textAlign === 'left'
-      ? (at ?? 0)
-      : textAlign === 'right'
-        ? (at ?? 100) - width
-        : (at ?? 50) - width / 2
+  let raw = (at ?? 50) - width / 2
+  if (textAlign === 'left') raw = at ?? 0
+  else if (textAlign === 'right') raw = (at ?? 100) - width
   return { width, left: Math.min(Math.max(raw, 0), 100 - width) }
 }
 

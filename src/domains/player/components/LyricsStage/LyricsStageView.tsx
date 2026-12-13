@@ -16,7 +16,6 @@ import type { LyricsStyle } from '@player/services/lyrics'
 import { getLayerOptions, stripWordTags } from '@player/utils/lyric-timing'
 import type {
   LayerLanguage,
-  LyricLayer,
   LyricLine,
   LineSyncPlan,
   SyncQuality,
@@ -39,7 +38,7 @@ export interface LyricsStageViewProps {
   /** Raw lines while a cut aligns: shown as they are, never as a loader. */
   isPending?: boolean
   activeIndex: number
-  layers: LyricLayer[]
+  layers: string[]
   offsetMs: number
   romajiStatus?: 'ready' | 'partial' | 'latin' | 'unavailable'
   /** Translations present or available on request. */
@@ -56,6 +55,8 @@ export interface LyricsStageViewProps {
   isFullscreen?: boolean
   /** Fullscreen karaoke: shows the header and the flat background. */
   karaoke?: Omit<KaraokeHeaderProps, 'children' | 'onClose'> & {
+    /** MAL id of the anime; its background feeds the backdrop. */
+    animeId?: number
     onClose: () => void
   }
   /** Blurred cover behind the karaoke lyrics; default on. */
@@ -66,7 +67,7 @@ export interface LyricsStageViewProps {
   onStyleChange?: (change: Partial<LyricsStyle>) => void
   onStyleReset?: () => void
   onSeekLine: (index: number) => void
-  onToggleLayer: (layer: LyricLayer) => void
+  onToggleLayer: (layer: string) => void
   onNudge: (deltaMs: number) => void
   onResetOffset: () => void
   onRetry: () => void
@@ -78,7 +79,7 @@ const getSyncState = (isReady: boolean, isSynced: boolean) => {
 }
 
 /** Lyric view over the media frame. */
-export function LyricsStageView(props: LyricsStageViewProps) {
+export function LyricsStageView(props: Readonly<LyricsStageViewProps>) {
   const scrollRef = useRef<HTMLDivElement>(null)
   useAutoscroll(scrollRef, props.activeIndex)
   const isReady = props.status === 'ready'
@@ -162,20 +163,18 @@ export function LyricsStageView(props: LyricsStageViewProps) {
         <Notice onRetry={props.onRetry}>Couldn't load the lyrics</Notice>
       ) : null}
       {isReady ? (
-        <>
-          <LyricsList
-            scrollRef={scrollRef}
-            lines={props.lines}
-            plan={props.syncPlan}
-            activeIndex={props.activeIndex}
-            isSynced={props.isSynced}
-            layers={props.layers}
-            loadingLayers={props.loadingLayers}
-            isFullscreen={props.isFullscreen}
-            isKaraoke={karaoke !== undefined}
-            onSeekLine={props.onSeekLine}
-          />
-        </>
+        <LyricsList
+          scrollRef={scrollRef}
+          lines={props.lines}
+          plan={props.syncPlan}
+          activeIndex={props.activeIndex}
+          isSynced={props.isSynced}
+          layers={props.layers}
+          loadingLayers={props.loadingLayers}
+          isFullscreen={props.isFullscreen}
+          isKaraoke={karaoke !== undefined}
+          onSeekLine={props.onSeekLine}
+        />
       ) : null}
     </div>
   )

@@ -86,7 +86,7 @@ export const createEngineRegistry = (
       if (result?.status === 'fulfilled') result.value.destroy()
     },
     async destroyAll() {
-      const engines = await Promise.allSettled([...cache.values()])
+      const engines = await Promise.allSettled(cache.values())
       cache.clear()
       for (const result of engines)
         if (result.status === 'fulfilled') result.value.destroy()

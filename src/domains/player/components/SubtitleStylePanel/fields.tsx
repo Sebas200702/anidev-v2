@@ -9,10 +9,10 @@ import type { ReactNode } from 'react'
 export function Field({
   label,
   children,
-}: {
+}: Readonly<{
   label: string
   children: ReactNode
-}) {
+}>) {
   return (
     <div className="flex flex-col gap-1.5">
       <span className="font-label text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
@@ -39,7 +39,7 @@ export function Segmented<T extends string>({
   value,
   text,
   onSelect,
-}: SegmentedProps<T>) {
+}: Readonly<SegmentedProps<T>>) {
   return (
     <fieldset className="m-0 flex min-w-0 divide-x divide-neutral-600 border border-neutral-600 p-0">
       <legend className="sr-only">{label}</legend>
@@ -74,7 +74,7 @@ export function SelectBox<T extends string>({
   value,
   text,
   onSelect,
-}: SelectBoxProps<T>) {
+}: Readonly<SelectBoxProps<T>>) {
   return (
     <select
       aria-label={label}

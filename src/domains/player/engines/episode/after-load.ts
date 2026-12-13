@@ -35,10 +35,10 @@ export const applyQuality = (
   canSwitchSource = true
 ): QualityOutcome => {
   const own = parseQualityHeight(ctx.playing?.quality)
-  const options = mergeQualityOptions(
-    ctx.heights.length > 0 ? ctx.heights : own ? [own] : [],
-    ctx.playing?.alternativeQualities
-  )
+  let known: number[] = []
+  if (ctx.heights.length > 0) known = ctx.heights
+  else if (own) known = [own]
+  const options = mergeQualityOptions(known, ctx.playing?.alternativeQualities)
   const pref = ctx.getPrefs().video.quality
   const resolved = choice ?? resolveQuality(pref, options)
   patchSession({

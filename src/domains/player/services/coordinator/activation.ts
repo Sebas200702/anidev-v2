@@ -28,6 +28,17 @@ const retireOutgoing = (ctx: CoordinatorContext, nextKind: string) => {
   void ctx.registry.release(engine.kind)
 }
 
+const getStartAt = (
+  ctx: CoordinatorContext,
+  state: ReturnType<CoordinatorContext['store']['getState']>,
+  kind: string,
+  isRestart: boolean
+): number => {
+  if (isRestart) return 0
+  if (kind === 'manga') return Math.floor(state.playback.positionAt.position)
+  return getPositionAt(state.playback, ctx.now())
+}
+
 /** Loads `uid` on its engine from the saved position and plays it. */
 export const activate = async (
   ctx: CoordinatorContext,
@@ -58,11 +69,7 @@ export const activate = async (
   })
   // A manga position is a page index: elapsed wall-clock time must not turn
   // it into a fraction or advance it, so only the anchored page is used.
-  const startAt = isRestart
-    ? 0
-    : item.kind === 'manga'
-      ? Math.floor(state.playback.positionAt.position)
-      : getPositionAt(state.playback, ctx.now())
+  const startAt = getStartAt(ctx, state, item.kind, isRestart)
   // A restored (paused) item stays paused; anything else shows as loading.
   if (state.playback.status !== 'paused') ctx.setStatus('loading')
   try {

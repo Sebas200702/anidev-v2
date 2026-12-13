@@ -98,6 +98,6 @@ export const stripAttributes = (
   attributes: string,
   names: readonly string[]
 ): string =>
-  (attributes.match(ATTRIBUTE_SPLIT) ?? [])
+  Array.from(attributes.matchAll(ATTRIBUTE_SPLIT), ([pair]) => pair)
     .filter((pair) => !names.includes(pair.split('=')[0] ?? ''))
     .join(',')

@@ -35,7 +35,7 @@ export interface DirectionToastProps {
 }
 
 /** Toast shown when `direction` changes. */
-export function DirectionToast({ direction }: DirectionToastProps) {
+export function DirectionToast({ direction }: Readonly<DirectionToastProps>) {
   const previous = useRef(direction)
   const [shown, setShown] = useState<ReadingDirection | null>(null)
   useEffect(() => {
@@ -48,13 +48,12 @@ export function DirectionToast({ direction }: DirectionToastProps) {
   if (!shown) return null
   const Icon = ICONS[shown]
   return (
-    <div
-      role="status"
+    <output
       data-manga-toast
       className="font-label bg-surface/85 rounded-editorial pointer-events-none absolute top-1/2 left-1/2 z-30 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2.5 border border-neutral-500 px-4 py-2.5 text-[11px] tracking-[0.18em] whitespace-nowrap text-neutral-50 uppercase"
     >
       <Icon aria-hidden="true" className="text-brand-300 size-4" />
       {LABELS[shown]}
-    </div>
+    </output>
   )
 }

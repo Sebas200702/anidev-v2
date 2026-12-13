@@ -60,7 +60,7 @@ const getHeroLabel = (status: PlaybackStatus) => {
 }
 
 /** Docked trailer control block. */
-export function TrailerDockBarView(props: TrailerDockBarViewProps) {
+export function TrailerDockBarView(props: Readonly<TrailerDockBarViewProps>) {
   const { status } = props
   const isLoading = status === 'loading'
   const meta = [props.title, props.subtitle].filter(Boolean).join(' — ')

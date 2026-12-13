@@ -67,7 +67,7 @@ const HERO_ICONS = {
 } as const
 
 /** Docked page-based control block. */
-export function MangaDockBarView(props: MangaDockBarViewProps) {
+export function MangaDockBarView(props: Readonly<MangaDockBarViewProps>) {
   const [shown, total] = props.counter.split(' / ')
   const isLastPage =
     props.total > 0 && Number(shown?.split(/[–-]/).pop()) >= props.total

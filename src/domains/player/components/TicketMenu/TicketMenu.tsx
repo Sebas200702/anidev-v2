@@ -50,7 +50,7 @@ export function TicketMenu({
   isHighlighted,
   placement = 'auto',
   children,
-}: TicketMenuProps) {
+}: Readonly<TicketMenuProps>) {
   const [isOpen, setIsOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)

@@ -9,26 +9,30 @@
  * dark scrim); a chapter with nothing to read says so quietly over the
  * cover. In immersive mode a copy of the bar appears over the pages.
  */
-import { MangaChapterList } from '@player/components/MangaChapterList'
-import { useCurrentItem } from '@player/stores/use-player-store'
-import { usePlaybackStatus } from '@player/stores/use-player-store'
+import {
+  useCurrentItem,
+  usePlaybackStatus,
+} from '@player/stores/use-player-store'
 import { handleReaderKey } from './use-reader-keys'
 import { BACKGROUNDS } from './constants'
-import { ChapterEndCard } from './ChapterEndCard'
 import { DirectionToast } from './DirectionToast'
 import { EmptyChapter } from './EmptyChapter'
 import { ImmersiveBars } from './ImmersiveBars'
 import { PagedView } from './PagedView'
 import { ScrollView } from './ScrollView'
-import { SettingsSheet } from './SettingsSheet'
-import { TapZoneHelp } from './TapZoneHelp'
 import { ThumbnailTray } from './ThumbnailTray'
 import { ProgressRail } from './ProgressRail'
+import { ReaderOverlays } from './ReaderOverlays'
 import { useImmersiveSync } from './immersive'
 import { useReducedMotion } from './use-element-size'
 import { useFirstZoneHelp } from './use-first-zone-help'
 import { useEnhanceToggle } from './use-enhance-toggle'
 import { getMangaControls, useMangaSession } from './use-manga-session'
+
+const getPageInset = (isChromeShown: boolean, isTrayOpen: boolean) => {
+  if (!isChromeShown) return 'inset-y-0'
+  return isTrayOpen ? 'top-[68px] bottom-[190px]' : 'top-[68px] bottom-[92px]'
+}
 
 /** Docked reader. */
 export function MangaReader() {
@@ -45,13 +49,8 @@ export function MangaReader() {
   const isContinuous =
     state.reading.mode === 'vertical' || state.reading.mode === 'horizontal'
   const isBlocked = status === 'loading' || status === 'error'
-  const next = state.next
   const isChromeShown = state.isImmersive && state.isChromeVisible
-  const pageInset = !isChromeShown
-    ? 'inset-y-0'
-    : state.isTrayOpen
-      ? 'top-[68px] bottom-[190px]'
-      : 'top-[68px] bottom-[92px]'
+  const pageInset = getPageInset(isChromeShown, state.isTrayOpen)
   return (
     <div
       data-manga-reader
@@ -91,41 +90,14 @@ export function MangaReader() {
           onSeek={controls.seek}
         />
       ) : null}
-      {state.menu === 'settings' ? (
-        <SettingsSheet
-          visual={state.visual}
-          animation={state.animation}
-          isReducedMotion={isReduced}
-          onVisual={controls.setVisual}
-          onAnimation={controls.setAnimation}
-          {...enhance}
-          onClose={() => controls.setMenu(null)}
-        />
-      ) : null}
-      {state.menu === 'chapters' ? (
-        <MangaChapterList
-          chapters={state.chapters}
-          currentChapterId={currentChapterId}
-          onPick={controls.openChapter}
-          onClose={() => controls.setMenu(null)}
-        />
-      ) : null}
-      {state.status === 'ended' && hasPages ? (
-        <ChapterEndCard
-          chapterNumber={state.chapterNumber}
-          total={state.total}
-          nextLabel={next ? `Chapter ${next.number}` : undefined}
-          onNext={controls.openNext}
-          onRestart={() => controls.seek(0)}
-          onChapters={() => controls.setMenu('chapters')}
-        />
-      ) : null}
-      {state.menu === 'zones' ? (
-        <TapZoneHelp
-          direction={state.reading.direction}
-          onClose={() => controls.setMenu(null)}
-        />
-      ) : null}
+      <ReaderOverlays
+        state={state}
+        controls={controls}
+        enhance={enhance}
+        currentChapterId={currentChapterId}
+        hasPages={hasPages}
+        isReducedMotion={isReduced}
+      />
       <DirectionToast direction={state.reading.direction} />
       {isChromeShown ? <ImmersiveBars /> : null}
     </div>

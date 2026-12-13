@@ -119,7 +119,7 @@ describe('music engine switch feedback', () => {
     const first = engine.setMode('video')
     expect(await engine.setMode('audio')).toBe(true)
     await first
-    expect(audio.load.mock.calls.length).toBe(loadsBefore)
+    expect(audio.load.mock.calls).toHaveLength(loadsBefore)
     expect(audio.paused).toBe(false)
     expect(audio.currentTime).toBe(17)
     expect(video.removeAttribute).toHaveBeenCalledWith('src')

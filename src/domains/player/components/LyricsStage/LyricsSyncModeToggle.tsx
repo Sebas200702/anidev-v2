@@ -25,7 +25,7 @@ const BUTTON =
 export function LyricsSyncModeToggle({
   sync,
   onChange,
-}: LyricsSyncModeToggleProps) {
+}: Readonly<LyricsSyncModeToggleProps>) {
   return (
     <fieldset className="border-border-strong rounded-editorial m-0 flex min-w-0 border p-0">
       <legend className="sr-only">Lyrics highlight</legend>

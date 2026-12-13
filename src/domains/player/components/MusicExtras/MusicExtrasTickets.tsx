@@ -40,7 +40,7 @@ const getMinutesLabel = (minutes: number) =>
   minutes === 60 ? '1 hour' : `${minutes} minutes`
 
 /** Sleep menu and loop ticket. */
-export function MusicExtrasTickets(props: MusicExtrasTicketsProps) {
+export function MusicExtrasTickets(props: Readonly<MusicExtrasTicketsProps>) {
   const { sleep } = props
   return (
     <>

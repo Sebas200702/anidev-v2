@@ -23,7 +23,7 @@ export function Segmented<T extends string>({
   value,
   text,
   onSelect,
-}: SegmentedProps<T>) {
+}: Readonly<SegmentedProps<T>>) {
   return (
     <fieldset className="border-border-strong m-0 inline-flex min-w-0 rounded-editorial border-2 p-0 max-sm:flex max-sm:w-full">
       <legend className="sr-only">{label}</legend>

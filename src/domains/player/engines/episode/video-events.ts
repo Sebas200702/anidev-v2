@@ -9,6 +9,14 @@ import type { EpisodeContext } from './context'
 import { swapSubtitleMode } from './languages'
 import { episodeSessionStore, patchSession } from './session'
 
+/**
+ * Progress sync is best effort: the recorder already wrote the local copy, so
+ * a failed request must not surface as an unhandled rejection.
+ */
+const settleSync = (sync: Promise<void> | undefined): void => {
+  Promise.resolve(sync).catch(() => undefined)
+}
+
 /** Wires the element; returns the function that unbinds everything. */
 export const bindVideoEvents = (
   ctx: EpisodeContext,
@@ -24,11 +32,11 @@ export const bindVideoEvents = (
   const handlers: Record<string, () => void> = {
     timeupdate() {
       emit({ type: 'timeupdate' })
-      ctx.recorder?.onTimeUpdate(...dims())
+      settleSync(ctx.recorder?.onTimeUpdate(...dims()))
     },
     ended() {
       emit({ type: 'ended' })
-      ctx.recorder?.onEnded(...dims())
+      settleSync(ctx.recorder?.onEnded(...dims()))
     },
     playing() {
       patchSession({ isBuffering: false })
@@ -38,7 +46,7 @@ export const bindVideoEvents = (
     },
     pause() {
       emit({ type: 'statuschange' })
-      if (!video.ended) ctx.recorder?.onPause(...dims())
+      if (!video.ended) settleSync(ctx.recorder?.onPause(...dims()))
     },
     enterpictureinpicture() {
       swapSubtitleMode(video.textTracks, 'hidden', 'showing')

@@ -28,7 +28,7 @@ function parseBlocks(text) {
     const lines = part.split(/\r?\n/)
     const block = { binds: [], save: '', width: '', height: '', body: [] }
     for (const line of lines) {
-      const meta = /^\/\/!(\w+)\s*(.*)$/.exec(line)
+      const meta = /^\/\/!(\w+)(.*)$/.exec(line)
       if (!meta) block.body.push(line)
       else if (meta[1] === 'BIND') block.binds.push(meta[2].trim())
       else if (meta[1] === 'SAVE') block.save = meta[2].trim()
@@ -41,33 +41,40 @@ function parseBlocks(text) {
 }
 
 const DEFINE = /^#define (\w+)(\([^)]*\))? \((max\()?(-?)\(?(\w+?)_tex(Off)?\(/
-const TERM =
-  /result\s*\+?=\s*mat4\(([^)]*)\)\s*\*\s*(\w+)(?:\(\s*(-?[\d.e-]+),\s*(-?[\d.e-]+)\))?;/
+const TERM = /result\s*\+?=\s*mat4\(([^)]*)\)\s*\*\s*(\w+)(\([^)]*\))?;/
+const OFFSET = /^\(\s*(-?[\d.e-]+),\s*(-?[\d.e-]+)\)$/
 const BIAS = /result\s*\+=\s*vec4\(([^)]*)\);/
 
-function runBlock(block, textures, width, height) {
+const getRelu = (define) => {
+  if (!define[3]) return null
+  return define[4] ? 'neg' : 'pos'
+}
+
+/** Reads the `#define` accessors, matrix terms and flags of one block. */
+function scanBlock(body) {
   const defs = {}
   const terms = []
   let bias = [0, 0, 0, 0]
   let depthToSpace = false
   let addMain = false
-  for (const line of block.body) {
+  for (const line of body) {
     const define = DEFINE.exec(line)
     if (define) {
       defs[define[1]] = {
         texture: define[5],
-        relu: define[3] ? (define[4] ? 'neg' : 'pos') : null,
+        relu: getRelu(define),
         offset: Boolean(define[6]),
       }
       continue
     }
     const term = TERM.exec(line)
-    if (term) {
+    const offset = term?.[3] ? OFFSET.exec(term[3]) : null
+    if (term && (!term[3] || offset)) {
       terms.push({
         m: term[1].split(',').map(Number),
         def: term[2],
-        dx: Number(term[3] ?? 0),
-        dy: Number(term[4] ?? 0),
+        dx: Number(offset?.[1] ?? 0),
+        dy: Number(offset?.[2] ?? 0),
       })
     }
     const b = BIAS.exec(line)
@@ -75,6 +82,40 @@ function runBlock(block, textures, width, height) {
     if (/fract\(/.test(line)) depthToSpace = true
     if (/return result \+ MAIN_tex/.test(line)) addMain = true
   }
+  return { defs, terms, bias, depthToSpace, addMain }
+}
+
+const applyRelu = (relu, s) => {
+  if (relu === 'pos') return Math.max(s, 0)
+  return relu === 'neg' ? Math.max(-s, 0) : s
+}
+
+/** One output pixel of a convolution block. */
+function convolve(scan, textures, x, y) {
+  const px = [...scan.bias]
+  for (const t of scan.terms) {
+    const def = scan.defs[t.def]
+    const src = textures[def.texture]
+    const v = at(src, x + t.dx, y + t.dy).map((s) => applyRelu(def.relu, s))
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) px[r] += t.m[c * 4 + r] * v[c]
+    }
+  }
+  if (!scan.addMain) return px
+  const main = at(textures.MAIN, x, y)
+  return px.map((v, i) => v + main[i])
+}
+
+/** One output pixel of the depth-to-space block. */
+function depthToSpacePixel(block, textures, x, y, width, height) {
+  const last = textures[block.binds[1]]
+  const c = at(last, x >> 1, y >> 1)[(y & 1) * 2 + (x & 1)]
+  const main = bilinear(textures.MAIN, (x + 0.5) / width, (y + 0.5) / height)
+  return main.map((v) => v + c)
+}
+
+function runBlock(block, textures, width, height) {
+  const scan = scanBlock(block.body)
   const out = {
     w: width,
     h: height,
@@ -82,37 +123,9 @@ function runBlock(block, textures, width, height) {
   }
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      let px
-      if (depthToSpace) {
-        const last = textures[block.binds[1]]
-        const c = at(last, x >> 1, y >> 1)[(y & 1) * 2 + (x & 1)]
-        const main = bilinear(
-          textures.MAIN,
-          (x + 0.5) / width,
-          (y + 0.5) / height
-        )
-        px = main.map((v) => v + c)
-      } else {
-        px = [...bias]
-        for (const t of terms) {
-          const def = defs[t.def]
-          const src = textures[def.texture]
-          const v = at(src, x + t.dx, y + t.dy).map((s) =>
-            def.relu === 'pos'
-              ? Math.max(s, 0)
-              : def.relu === 'neg'
-                ? Math.max(-s, 0)
-                : s
-          )
-          for (let r = 0; r < 4; r++) {
-            for (let c = 0; c < 4; c++) px[r] += t.m[c * 4 + r] * v[c]
-          }
-        }
-        if (addMain) {
-          const main = at(textures.MAIN, x, y)
-          px = px.map((v, i) => v + main[i])
-        }
-      }
+      const px = scan.depthToSpace
+        ? depthToSpacePixel(block, textures, x, y, width, height)
+        : convolve(scan, textures, x, y)
       out.data.set(px, (y * width + x) * 4)
     }
   }

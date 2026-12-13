@@ -18,7 +18,7 @@ export interface LoopMarkersProps {
 const percent = (seconds: number, duration: number) =>
   `${Math.min(Math.max(seconds / duration, 0), 1) * 100}%`
 
-function Marker(props: { letter: string; left: string }) {
+function Marker(props: Readonly<{ letter: string; left: string }>) {
   return (
     <span
       aria-hidden="true"
@@ -33,7 +33,7 @@ function Marker(props: { letter: string; left: string }) {
 }
 
 /** Markers over a timeline of `duration` seconds. */
-export function LoopMarkers({ a, b, duration }: LoopMarkersProps) {
+export function LoopMarkers({ a, b, duration }: Readonly<LoopMarkersProps>) {
   if (duration <= 0 || a === undefined) return null
   const start = percent(a, duration)
   return (

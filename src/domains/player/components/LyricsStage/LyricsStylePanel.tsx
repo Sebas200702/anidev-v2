@@ -53,7 +53,7 @@ export function LyricsStylePanel({
   onReset,
   onClose,
   hasBackground = false,
-}: LyricsStylePanelProps) {
+}: Readonly<LyricsStylePanelProps>) {
   return (
     <section
       aria-label="Lyrics style"

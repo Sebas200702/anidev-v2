@@ -24,7 +24,7 @@ export interface QuietIconsProps {
 }
 
 /** Quiet icon buttons, pushed to the end of the row. */
-export function QuietIcons(props: QuietIconsProps) {
+export function QuietIcons(props: Readonly<QuietIconsProps>) {
   return (
     <span className="ml-auto flex items-center gap-0.5 max-md:mr-[4.5rem]">
       <button

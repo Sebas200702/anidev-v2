@@ -20,7 +20,7 @@ export function LyricsColorField({
   label,
   value,
   onSelect,
-}: LyricsColorFieldProps) {
+}: Readonly<LyricsColorFieldProps>) {
   return (
     <Field label={label}>
       <fieldset className="m-0 flex min-w-0 gap-2 border-0 p-0">

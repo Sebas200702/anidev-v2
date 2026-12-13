@@ -131,7 +131,7 @@ export const createCrossfader = ({
       )
     },
     dispose() {
-      for (const engine of [...retiring.keys()]) drop(engine)
+      for (const engine of retiring.keys()) drop(engine)
     },
     settle(keep) {
       if (retiring.size === 0) return

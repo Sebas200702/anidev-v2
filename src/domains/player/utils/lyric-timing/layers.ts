@@ -9,9 +9,6 @@
  */
 import type { LyricLine } from './types'
 
-/** `original`, `romaji` or a language code. */
-export type LyricLayer = string
-
 /** Base layers, drawn first. */
 export const BASE_LAYERS = ['original', 'romaji'] as const
 
@@ -19,7 +16,7 @@ export const BASE_LAYERS = ['original', 'romaji'] as const
 export const PINNED_LANGUAGES = ['es', 'en'] as const
 
 /** Whether `value` is a layer id the store may keep. */
-export const isLayerId = (value: unknown): value is LyricLayer =>
+export const isLayerId = (value: unknown): value is string =>
   typeof value === 'string' && /^(original|romaji|[a-z]{2,3})$/.test(value)
 
 const LABELS: Record<string, string> = {
@@ -32,7 +29,7 @@ const LABELS: Record<string, string> = {
   ko: 'Korean',
 }
 
-const rank = (layer: LyricLayer): number => {
+const rank = (layer: string): number => {
   const base = (BASE_LAYERS as readonly string[]).indexOf(layer)
   if (base >= 0) return base
   const pinned = (PINNED_LANGUAGES as readonly string[]).indexOf(layer)
@@ -40,17 +37,14 @@ const rank = (layer: LyricLayer): number => {
 }
 
 /** Layers in drawing order: base, pinned languages, then others by code. */
-export const sortLayers = (layers: readonly LyricLayer[]): LyricLayer[] =>
+export const sortLayers = (layers: readonly string[]): string[] =>
   [...layers].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
 
 /** Name shown for a layer (`Translation` when the code is unknown). */
-export const getLayerLabel = (layer: LyricLayer): string =>
+export const getLayerLabel = (layer: string): string =>
   LABELS[layer] ?? 'Translation'
 
-const getLayerText = (
-  line: LyricLine,
-  layer: LyricLayer
-): string | undefined => {
+const getLayerText = (line: LyricLine, layer: string): string | undefined => {
   if (layer === 'original') return line.text
   if (layer === 'romaji') return line.romaji
   if (layer === 'es' || layer === 'en') return line.tr?.[layer] ?? line[layer]
@@ -68,7 +62,7 @@ const getLineCodes = (lines: LyricLine[]): string[] => {
 }
 
 /** Layers the lines provide; the original is always first. */
-export const getAvailableLayers = (lines: LyricLine[]): LyricLayer[] =>
+export const getAvailableLayers = (lines: LyricLine[]): string[] =>
   sortLayers([
     'original',
     ...(lines.some((line) => line.romaji) ? ['romaji'] : []),
@@ -78,8 +72,8 @@ export const getAvailableLayers = (lines: LyricLine[]): LyricLayer[] =>
 /** Texts of `line` for the active layers; the original when none applies. */
 export const getLineLayers = (
   line: LyricLine,
-  active: readonly LyricLayer[]
-): { layer: LyricLayer; text: string }[] => {
+  active: readonly string[]
+): { layer: string; text: string }[] => {
   const shown = sortLayers(active).flatMap((layer) => {
     const text = getLayerText(line, layer)
     return text ? [{ layer, text }] : []
@@ -106,7 +100,7 @@ export interface LayerMeta {
 
 /** One toggle of the toolbar. */
 export interface LayerOption {
-  layer: LyricLayer
+  layer: string
   label: string
   isEnabled: boolean
   isLoading: boolean

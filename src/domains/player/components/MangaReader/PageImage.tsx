@@ -34,7 +34,7 @@ export function PageImage({
   isEager = false,
   className = '',
   onSize,
-}: PageImageProps) {
+}: Readonly<PageImageProps>) {
   const box = useRef<HTMLSpanElement>(null)
   const src = useEnhancedSrc(page.url, box)
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>(

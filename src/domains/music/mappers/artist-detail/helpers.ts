@@ -21,7 +21,7 @@ import {
 const readFactLines = (about: string): Map<string, string> => {
   const facts = new Map<string, string>()
   for (const line of about.split(/\r?\n/)) {
-    const [, key, value] = line.trim().match(ABOUT_FACT_LINE) ?? []
+    const [, key, value] = ABOUT_FACT_LINE.exec(line.trim()) ?? []
     if (!key || !value) continue
     const name = key.trim().toLowerCase()
     if (!facts.has(name)) facts.set(name, value.trim())

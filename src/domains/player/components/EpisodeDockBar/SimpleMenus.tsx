@@ -30,7 +30,7 @@ export function QualityMenuContent({
   onSelect,
   remembered,
   onRemember,
-}: QualityMenuProps) {
+}: Readonly<QualityMenuProps>) {
   return (
     <>
       <p className={MENU_HEADING_CLASS}>Quality</p>
@@ -85,7 +85,7 @@ export interface RateMenuProps {
 }
 
 /** Speeds from 0.25x to 2x. */
-export function RateMenuContent({ rate, onSelect }: RateMenuProps) {
+export function RateMenuContent({ rate, onSelect }: Readonly<RateMenuProps>) {
   return (
     <>
       {PLAYBACK_RATES.map((option) => (

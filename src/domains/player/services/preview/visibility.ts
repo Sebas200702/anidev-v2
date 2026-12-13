@@ -54,7 +54,7 @@ export const observePreviewTarget = (
   }
   const observer = new Observer(
     (entries) => {
-      const entry = entries[entries.length - 1]
+      const entry = entries.at(-1)
       if (!entry) return
       if (!entry.isIntersecting) return hide()
       if (isVisible || timer !== undefined || isSaveData()) return

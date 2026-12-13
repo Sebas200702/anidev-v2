@@ -90,7 +90,7 @@ describe('coordinator kind switch', () => {
     dispatch({ type: 'playNow', item: makeItem('m1') })
     episode.emit({ type: 'ended' })
     await flush()
-    expect(state().queue.playOrder.length).toBe(1)
+    expect(state().queue.playOrder).toHaveLength(1)
     expect(state().playback.uid).toBe('m1')
   })
 

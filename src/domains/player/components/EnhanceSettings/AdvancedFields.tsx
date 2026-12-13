@@ -24,7 +24,7 @@ const GROUP =
 type LevelKey = 'deblock' | 'denoise' | 'deband' | 'sharpen'
 
 /** Fields below the upscaler cards. */
-export function AdvancedFields(props: AdvancedFieldsProps) {
+export function AdvancedFields(props: Readonly<AdvancedFieldsProps>) {
   const { settings, caps, isBlocked } = props
   const level = (key: LevelKey, label: string) => (
     <Segmented

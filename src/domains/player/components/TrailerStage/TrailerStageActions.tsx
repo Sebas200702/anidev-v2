@@ -32,7 +32,7 @@ const SECONDARY = `${BUTTON} border-neutral-700 text-neutral-300`
 const TEXT = 'group-data-[mode=mini]/layer:hidden'
 
 /** Message plus the way out of an ended or failed trailer. */
-export function TrailerStageActions(props: TrailerStageActionsProps) {
+export function TrailerStageActions(props: Readonly<TrailerStageActionsProps>) {
   const { youtubeUrl, hasNext, onNext } = props
   if (props.state === 'error') {
     return (

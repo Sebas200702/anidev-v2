@@ -3,7 +3,7 @@
  *
  * @module domains/player/components/MangaDockBar/constants
  */
-import { QUIET_CLASS, TICKET_CLASS } from '@player/components/TicketMenu'
+import { TICKET_CLASS } from '@player/components/TicketMenu'
 import type { ReadingDirection, ReadingMode } from '@player/engines/manga'
 import type { FitMode } from '@player/utils/manga-zoom'
 
@@ -14,7 +14,7 @@ export const TICKET = `${TICKET_CLASS} group max-sm:px-2.5`
 export const TICKET_ON = 'border-brand-300 bg-brand-950 text-editorial-ink'
 
 /** Quiet icon button. */
-export const QUIET = QUIET_CLASS
+export { QUIET_CLASS as QUIET } from '@player/components/TicketMenu'
 
 /** Reading mode labels. */
 export const MODE_LABELS: Record<ReadingMode, string> = {

@@ -30,7 +30,7 @@ export function KaraokeBackdrop({
   animeId,
   artworkUrl,
   look,
-}: KaraokeBackdropProps) {
+}: Readonly<KaraokeBackdropProps>) {
   const candidates = getBackdropCandidates({ animeId, artworkUrl })
   const key = candidates.join('|')
   const [failed, setFailed] = useState({ key, count: 0 })

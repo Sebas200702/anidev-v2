@@ -42,7 +42,7 @@ export function EnhanceTicket({
   onChoose,
   onOpenSettings,
   placement,
-}: EnhanceTicketProps) {
+}: Readonly<EnhanceTicketProps>) {
   return (
     <TicketMenu
       icon={<IconSparkles className="size-4" strokeWidth={1.75} />}

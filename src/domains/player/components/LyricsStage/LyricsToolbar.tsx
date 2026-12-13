@@ -8,11 +8,7 @@
  * value; unsynced lyrics have no offset.
  */
 import { OFFSET_STEP_MS } from '@player/services/lyrics'
-import type {
-  LayerOption,
-  LyricLayer,
-  SyncQuality,
-} from '@player/utils/lyric-timing'
+import type { LayerOption, SyncQuality } from '@player/utils/lyric-timing'
 import { IconClock, IconMinus, IconPlus } from '@tabler/icons-react'
 import type { LyricsStyle } from '@player/services/lyrics'
 import { LyricsStyleMenu } from './LyricsStyleMenu'
@@ -21,7 +17,7 @@ import { LyricsSyncModeToggle } from './LyricsSyncModeToggle'
 
 /** Props of {@link LyricsToolbar}. */
 export interface LyricsToolbarProps {
-  layers: LyricLayer[]
+  layers: string[]
   options: LayerOption[]
   offsetMs: number
   isSynced: boolean
@@ -41,7 +37,7 @@ export interface LyricsToolbarProps {
   previewText?: string
   onStyleChange?: (change: Partial<LyricsStyle>) => void
   onStyleReset?: () => void
-  onToggleLayer: (layer: LyricLayer) => void
+  onToggleLayer: (layer: string) => void
   onNudge: (deltaMs: number) => void
   onResetOffset: () => void
   /** `header`: karaoke header slot, no outer padding. */
@@ -60,7 +56,7 @@ const CHIPS = {
 } as const
 
 /** Toggle group plus offset chip. */
-export function LyricsToolbar(props: LyricsToolbarProps) {
+export function LyricsToolbar(props: Readonly<LyricsToolbarProps>) {
   const seconds = (props.offsetMs / 1000).toFixed(1)
   return (
     <div

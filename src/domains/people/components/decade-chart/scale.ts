@@ -62,7 +62,10 @@ export const getDecadeSummary = (bars: DecadeBar[], unit: string): string => {
   const total = bars.reduce((sum, { value }) => sum + value, 0)
   const title = `${capitalize(unit)} by decade`
   if (total === 0) return `${title}: none`
-  const peak = bars.reduce((best, bar) => (bar.value > best.value ? bar : best))
+  const peak = bars.reduce(
+    (best, bar) => (bar.value > best.value ? bar : best),
+    bars[0]
+  )
   return `${title}: ${total.toLocaleString('en-US')} in total, peak ${peak.value.toLocaleString('en-US')} in the ${peak.label}`
 }
 

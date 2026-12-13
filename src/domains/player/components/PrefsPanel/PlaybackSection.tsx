@@ -26,7 +26,10 @@ export interface PrefsSectionProps {
 }
 
 /** Video, music and mini-player preferences. */
-export function PlaybackSection({ prefs, onChange }: PrefsSectionProps) {
+export function PlaybackSection({
+  prefs,
+  onChange,
+}: Readonly<PrefsSectionProps>) {
   const setVideo = (change: Partial<PlayerPrefs['video']>) =>
     onChange((current) => ({
       ...current,

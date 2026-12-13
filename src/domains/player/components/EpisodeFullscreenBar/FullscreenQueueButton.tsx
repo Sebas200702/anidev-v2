@@ -17,7 +17,7 @@ export function FullscreenQueueButton({
   isOpen,
   className,
   onClick,
-}: FullscreenQueueButtonProps) {
+}: Readonly<FullscreenQueueButtonProps>) {
   return (
     <button
       type="button"

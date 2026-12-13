@@ -39,11 +39,10 @@ export const normalizeWords = (
     const from = isTight
       ? startMs + (index * (endMs - startMs)) / count
       : starts[index]
+    const nextStart = index === count - 1 ? endMs : starts[index + 1]
     const limit = isTight
       ? startMs + ((index + 1) * (endMs - startMs)) / count
-      : index === count - 1
-        ? endMs
-        : starts[index + 1]
+      : nextStart
     const to = Math.min(limit, Math.max(word.endMs, from + MIN_WORD_MS))
     const startRounded = Math.round(from)
     const endRounded = Math.round(to)

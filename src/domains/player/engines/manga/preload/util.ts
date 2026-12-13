@@ -30,5 +30,5 @@ export const diffWindow = (
 /** Pages loaded from the start up to the end of the window. */
 export const bufferedPages = (position: number, count: number): number => {
   const window = preloadWindow(position, count)
-  return window.length > 0 ? window[window.length - 1] + 1 : 0
+  return (window.at(-1) ?? -1) + 1
 }

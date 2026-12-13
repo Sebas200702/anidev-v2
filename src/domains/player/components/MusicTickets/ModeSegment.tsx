@@ -34,7 +34,7 @@ export function ModeSegment({
   hasVideo,
   onMode,
   variant = 'ticket',
-}: ModeSegmentProps) {
+}: Readonly<ModeSegmentProps>) {
   const mode = pendingMode ?? currentMode
   const isMedia = variant === 'media'
   const [on, off] = isMedia

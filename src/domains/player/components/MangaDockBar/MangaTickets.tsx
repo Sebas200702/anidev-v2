@@ -23,6 +23,8 @@ import type { ReactNode } from 'react'
 import { TICKET, TICKET_ON } from './constants'
 import { QuietIcons } from './QuietIcons'
 
+type TicketMenu = 'language' | 'reading' | 'fit'
+
 /** Props of {@link MangaTickets}. */
 export interface MangaTicketsProps {
   languageLabel: string
@@ -36,8 +38,8 @@ export interface MangaTicketsProps {
   isImmersive: boolean
   enhance: EnhanceTicketProps
   /** Popover of each menu ticket, anchored under its ticket. */
-  menus: Record<'language' | 'reading' | 'fit', ReactNode>
-  onMenu: (menu: 'language' | 'reading' | 'fit') => void
+  menus: Record<TicketMenu, ReactNode>
+  onMenu: (menu: TicketMenu) => void
   onResetZoom: () => void
   onTray: () => void
   onQueue: () => void
@@ -48,7 +50,7 @@ export interface MangaTicketsProps {
 const ICON = 'size-4 text-neutral-300 group-aria-expanded:text-editorial-ink'
 
 /** Tickets and quiet icons. */
-export function MangaTickets(props: MangaTicketsProps) {
+export function MangaTickets(props: Readonly<MangaTicketsProps>) {
   const ticket = (
     menu: 'language' | 'reading' | 'fit',
     label: string,

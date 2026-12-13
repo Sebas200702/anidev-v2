@@ -13,10 +13,12 @@ import { ThumbnailTray } from './ThumbnailTray'
 const noop = () => {}
 
 /** Top and bottom chrome over an empty stage. */
-export function ImmersiveShowcase(props: {
-  direction: ReadingDirection
-  isTrayOpen: boolean
-}) {
+export function ImmersiveShowcase(
+  props: Readonly<{
+    direction: ReadingDirection
+    isTrayOpen: boolean
+  }>
+) {
   return (
     <>
       <ImmersiveTopBar

@@ -10,14 +10,10 @@
  * page's dock provides. Episode and manga surfaces load lazily (see
  * `lazy-surfaces.ts`): a page with music never fetches them.
  */
-import { AudioDockBar } from '@player/components/AudioDockBar'
 import { MiniPlayer } from '@player/components/MiniPlayer'
 import { MobileBar } from '@player/components/MobileBar'
 import { QueueColumn } from '@player/components/QueueColumn'
-import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { QueueDrawer } from '@player/components/QueueDrawer'
-import { TrailerDockBar } from '@player/components/TrailerDockBar'
-import { TrailerLinkPanel } from '@player/components/TrailerLinkPanel'
 import { useIsKaraokeOpen } from '@player/components/KaraokeSheet'
 import { useEnhancePanelOpen } from '@player/services/enhance/panel'
 import { usePrefsPanel } from '@player/services/prefs-panel'
@@ -25,24 +21,15 @@ import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
 import { readDockLinks } from '@player/utils/dock-links'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import {
-  EnhanceHost,
-  EnhanceSettingsPanel,
-  EpisodeDockBar,
-  EpisodeFullscreenBar,
-  EpisodeOverlay,
-  KaraokeSheet,
-  LyricsStage,
-  MangaDockBar,
-  MangaMiniPage,
-  MangaReader,
-  MusicFullscreenBar,
-  PrefsPanel,
-  SubtitleOverlay,
-  SubtitleStylePanel,
-  TrailerFullscreenBar,
-} from './lazy-surfaces'
+import { EnhanceSettingsPanel, PrefsPanel } from './lazy-surfaces'
 import { MediaLayer } from './MediaLayer'
+import { EpisodeDockPortal, EpisodePortals } from './EpisodePortals'
+import {
+  MangaPortals,
+  MusicPortals,
+  StaticDockBars,
+  TrailerPortals,
+} from './ShellPortals'
 import { useDock } from './use-dock'
 import { useEpisodeShortcuts } from './use-episode-shortcuts'
 import { useGlobalShortcuts } from './use-global-shortcuts'
@@ -87,7 +74,6 @@ export function MediaShell() {
     setOverlay(overlayRef.current)
   }, [])
   const isDocked = mode === 'docked'
-  const isMangaCurrent = currentKind === 'manga' && hasMounted
   const isEpisodeDock = dock.item?.kind === 'episode' && isDocked
   const links = readDockLinks(dock.element?.dataset)
   useNextEpisodeEnqueue(
@@ -106,84 +92,31 @@ export function MediaShell() {
     dock.item?.kind === 'manga' ? dock.item.payload.mangaId : undefined,
     seedChapters
   )
-  const overlayTarget = isFullscreen ? overlayRef.current : dock.element
+  const portalProps = {
+    dock,
+    mode,
+    isDocked,
+    isFullscreen,
+    hasMounted,
+    currentKind,
+    links,
+    surface,
+    overlay,
+    overlayRef,
+  }
   return (
     <>
       <MediaLayer surfaceRef={surfaceRef} overlayRef={overlayRef} />
       <MiniPlayer />
       <MobileBar />
       <QueueDrawer hasColumn={dock.queue !== null} />
-      {dock.bar && dock.item?.kind === 'music' && isDocked
-        ? createPortal(<AudioDockBar />, dock.bar)
-        : null}
-      {dock.bar && dock.item?.kind === 'trailer' && isDocked
-        ? createPortal(
-            <div className="flex flex-col gap-6">
-              <TrailerDockBar />
-              {dock.queue ? <TrailerLinkPanel /> : null}
-            </div>,
-            dock.bar
-          )
-        : null}
+      <StaticDockBars dock={dock} isDocked={isDocked} />
       <Suspense fallback={null}>
-        {overlayRef.current &&
-        currentKind === 'music' &&
-        (isDocked || isFullscreen)
-          ? createPortal(
-              <LyricsStage
-                isFullscreen={isFullscreen}
-                onExitFullscreen={isFullscreen ? toggleFullscreen : undefined}
-              />,
-              overlayRef.current
-            )
-          : null}
-        {dock.bar && dock.item?.kind === 'manga' && isDocked
-          ? createPortal(<MangaDockBar />, dock.bar)
-          : null}
-        {surface && isMangaCurrent && isDocked
-          ? createPortal(<MangaReader />, surface)
-          : null}
-        {surface && isMangaCurrent && mode === 'mini'
-          ? createPortal(<MangaMiniPage />, surface)
-          : null}
-        {dock.bar && isEpisodeDock
-          ? createPortal(<EpisodeDockBar links={links} />, dock.bar)
-          : null}
-        {overlayTarget &&
-        (isEpisodeDock || isFullscreen) &&
-        currentKind === 'episode' ? (
-          <EpisodeOverlay
-            target={overlayTarget}
-            links={links}
-            isFullscreen={isFullscreen}
-          />
-        ) : null}
-        {overlay && currentKind === 'episode' && hasMounted ? (
-          <>
-            <SubtitleOverlay target={overlay} />
-          </>
-        ) : null}
-        {overlayTarget &&
-        (isEpisodeDock || isFullscreen) &&
-        currentKind === 'episode' &&
-        hasMounted ? (
-          <SubtitleStylePanel target={overlayTarget} />
-        ) : null}
-        {isFullscreen && overlayRef.current && currentKind === 'episode' ? (
-          <EpisodeFullscreenBar target={overlayRef.current} links={links} />
-        ) : null}
-        {isFullscreen && overlayRef.current && currentKind === 'trailer' ? (
-          <TrailerFullscreenBar target={overlayRef.current} />
-        ) : null}
-        {surface && hasMounted && currentKind === 'episode' ? (
-          <EnhanceHost surface={surface} overlay={overlayRef.current} />
-        ) : null}
-        {isFullscreen && overlayRef.current && currentKind === 'music' ? (
-          <MusicFullscreenBar target={overlayRef.current} />
-        ) : null}
-        {isKaraokeOpen && currentKind === 'music' && hasMounted ? (
-          <KaraokeSheet />
-        ) : null}
+        <MusicPortals {...portalProps} isKaraokeOpen={isKaraokeOpen} />
+        <MangaPortals {...portalProps} />
+        <EpisodeDockPortal {...portalProps} />
+        <EpisodePortals {...portalProps} />
+        <TrailerPortals {...portalProps} />
         {isPanelOpen ? <EnhanceSettingsPanel /> : null}
         {isPrefsOpen ? <PrefsPanel /> : null}
       </Suspense>

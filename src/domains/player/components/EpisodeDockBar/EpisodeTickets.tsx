@@ -59,7 +59,7 @@ export function EpisodeTickets({
   enhance,
   isSwitching,
   placement,
-}: EpisodeTicketsProps) {
+}: Readonly<EpisodeTicketsProps>) {
   const isStyleOpen = useSubtitlePanelOpen()
   return (
     <>

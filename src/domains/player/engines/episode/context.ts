@@ -3,14 +3,16 @@
  *
  * @module domains/player/engines/episode/context
  */
-import type { PlayerPrefs } from '@player/types'
-import type { EpisodeItem } from '@player/types'
+import type { EpisodeItem, PlayerPrefs } from '@player/types'
 import type { SourceDriver } from './driver'
 import type { DocumentPip } from './pip'
 import type { Failover } from './failover'
 import type { ProgressRecorder } from './progress'
-import type { EpisodePlaybackSource, PlaybackData } from './types'
-import type { PlaybackLanguageOption } from './types'
+import type {
+  EpisodePlaybackSource,
+  PlaybackData,
+  PlaybackLanguageOption,
+} from './types'
 
 /** Everything one loaded episode needs, read and written by the engine. */
 export interface EpisodeContext {

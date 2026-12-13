@@ -34,7 +34,7 @@ const ICON = TICKET_ICON_CLASS
 const OFF = 'off'
 
 /** Subs, speed, quality and external link. */
-export function TrailerTickets(props: TrailerTicketsProps) {
+export function TrailerTickets(props: Readonly<TrailerTicketsProps>) {
   const { captions } = props
   const hasTracks = (captions?.tracks.length ?? 0) > 0
   return (

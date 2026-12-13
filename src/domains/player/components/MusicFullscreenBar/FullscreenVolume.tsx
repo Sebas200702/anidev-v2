@@ -18,7 +18,7 @@ export interface FullscreenVolumeProps {
 }
 
 /** Mute toggle followed by a 96 px volume slider. */
-export function FullscreenVolume(props: FullscreenVolumeProps) {
+export function FullscreenVolume(props: Readonly<FullscreenVolumeProps>) {
   return (
     <span data-fullscreen-volume className="flex items-center gap-1">
       <VolumeControl

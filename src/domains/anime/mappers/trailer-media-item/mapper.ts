@@ -27,11 +27,10 @@ export const mapAnimeTrailerToMediaItem = ({
   artworkUrl,
   youtubeId,
 }: TrailerMediaItemInput): TrailerItem | undefined => {
-  const ref = youtubeId
-    ? parseYouTubeRef(
-        youtubeId.includes('/') ? youtubeId : `https://youtu.be/${youtubeId}`
-      )
-    : undefined
+  const url = youtubeId?.includes('/')
+    ? youtubeId
+    : `https://youtu.be/${youtubeId}`
+  const ref = youtubeId ? parseYouTubeRef(url) : undefined
   if (!ref) return undefined
   const resourceId = `trailer:${ref.id}`
   return {

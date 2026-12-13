@@ -54,13 +54,12 @@ export const cleanAlignedLines = (
     const { timeMs, endMs, words } = line
     if (timeMs === undefined) return line
     const nextMs = sorted[index + 1]?.timeMs
+    const cappedEnd =
+      endMs !== undefined && nextMs !== undefined
+        ? Math.min(endMs, nextMs)
+        : endMs
     const end =
-      endMs === undefined
-        ? undefined
-        : Math.max(
-            timeMs,
-            nextMs === undefined ? endMs : Math.min(endMs, nextMs)
-          )
+      cappedEnd === undefined ? undefined : Math.max(timeMs, cappedEnd)
     const limit = end ?? words?.at(-1)?.endMs
     return {
       ...line,

@@ -19,7 +19,7 @@ export interface TrailerClickLayerViewProps {
 export function TrailerClickLayerView({
   onToggle,
   onFullscreen,
-}: TrailerClickLayerViewProps) {
+}: Readonly<TrailerClickLayerViewProps>) {
   const onClick = useClickGesture(onToggle, onFullscreen)
   return (
     <button

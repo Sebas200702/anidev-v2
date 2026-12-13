@@ -17,7 +17,7 @@ interface NoteProps {
 }
 
 /** Toast-style note under the field (vertical video, list link). */
-function Note({ title, body, isWarning }: NoteProps) {
+function Note({ title, body, isWarning }: Readonly<NoteProps>) {
   const Icon = isWarning ? IconAlertTriangle : IconInfoCircle
   return (
     <li className="bg-surface/90 flex items-center gap-3 rounded-editorial border border-neutral-700 px-3.5 py-2.5 text-[13px] text-neutral-50">
@@ -43,7 +43,7 @@ export interface TrailerLinkFeedbackProps {
 export function TrailerLinkFeedback({
   id,
   feedback,
-}: TrailerLinkFeedbackProps) {
+}: Readonly<TrailerLinkFeedbackProps>) {
   return (
     <div id={id} aria-live="polite" className="text-xs text-neutral-400">
       {feedback.status === 'empty' ? (

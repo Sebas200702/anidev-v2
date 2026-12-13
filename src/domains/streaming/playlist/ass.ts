@@ -57,7 +57,7 @@ const escapePlain = (segment: string): string =>
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replace(/\\[Nn]/g, '\n')
-    .replaceAll('\\h', ' ')
+    .replaceAll(String.raw`\h`, ' ')
 
 /**
  * `{…}` override blocks of a line, in order.

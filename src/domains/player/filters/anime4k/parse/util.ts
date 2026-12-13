@@ -5,7 +5,27 @@
  */
 import type { HookPass, TextureSize } from '../types'
 
-const DIRECTIVE = /^\/\/!(\w+)\s*(.*)$/
+const DIRECTIVE = /^\/\/!(\w+)(.*)$/
+
+const emptyPass = (desc: string): HookPass => ({
+  desc,
+  binds: [],
+  save: '',
+  width: '',
+  height: '',
+  when: null,
+  body: '',
+})
+
+/** Applies one `//!KEY value` directive to the pass being read. */
+const applyDirective = (pass: HookPass, key: string, value: string) => {
+  const text = value.trim()
+  if (key === 'BIND') pass.binds.push(text)
+  else if (key === 'SAVE') pass.save = text
+  else if (key === 'WIDTH') pass.width = text
+  else if (key === 'HEIGHT') pass.height = text
+  else if (key === 'WHEN') pass.when = text
+}
 
 /**
  * Splits a shader file into passes, one per `//!DESC` block.
@@ -29,28 +49,51 @@ export function parseHooks(text: string): HookPass[] {
     const [, key, value] = match
     if (key === 'DESC') {
       close()
-      current = {
-        desc: value.trim(),
-        binds: [],
-        save: '',
-        width: '',
-        height: '',
-        when: null,
-        body: '',
-      }
-    } else if (current) {
-      if (key === 'BIND') current.binds.push(value.trim())
-      else if (key === 'SAVE') current.save = value.trim()
-      else if (key === 'WIDTH') current.width = value.trim()
-      else if (key === 'HEIGHT') current.height = value.trim()
-      else if (key === 'WHEN') current.when = value.trim()
-    }
+      current = emptyPass(value.trim())
+    } else if (current) applyDirective(current, key, value)
   }
   close()
   return hooks
 }
 
 const NAME_SIZE = /^(\w+)\.([wh])$/
+const NUMBER_TOKEN = /^-?\d+(\.\d+)?$/
+
+const OPERATORS = new Map<string, (a: number, b: number) => number>([
+  ['+', (a, b) => a + b],
+  ['-', (a, b) => a - b],
+  ['*', (a, b) => a * b],
+  ['/', (a, b) => a / b],
+  ['>', (a, b) => (a > b ? 1 : 0)],
+  ['<', (a, b) => (a < b ? 1 : 0)],
+])
+
+const evalToken = (
+  token: string,
+  stack: number[],
+  sizes: Record<string, TextureSize>,
+  expression: string
+) => {
+  const named = NAME_SIZE.exec(token)
+  if (named) {
+    const size = sizes[named[1]]
+    if (!size) throw new Error(`unknown texture in expression: ${token}`)
+    stack.push(named[2] === 'w' ? size.width : size.height)
+    return
+  }
+  if (NUMBER_TOKEN.test(token)) {
+    stack.push(Number(token))
+    return
+  }
+  const operate = OPERATORS.get(token)
+  if (!operate) throw new Error(`unsupported token in expression: ${token}`)
+  const b = stack.pop()
+  const a = stack.pop()
+  if (a === undefined || b === undefined) {
+    throw new Error(`malformed expression: ${expression}`)
+  }
+  stack.push(operate(a, b))
+}
 
 /**
  * Evaluates an RPN expression such as `conv2d_tf.w 2 *`.
@@ -63,30 +106,8 @@ export function evalExpression(
   sizes: Record<string, TextureSize>
 ): number {
   const stack: number[] = []
-  for (const token of expression.split(/\s+/).filter(Boolean)) {
-    const named = NAME_SIZE.exec(token)
-    if (named) {
-      const size = sizes[named[1]]
-      if (!size) throw new Error(`unknown texture in expression: ${token}`)
-      stack.push(named[2] === 'w' ? size.width : size.height)
-    } else if (/^-?\d+(\.\d+)?$/.test(token)) {
-      stack.push(Number(token))
-    } else if (['+', '-', '*', '/', '>', '<'].includes(token)) {
-      const b = stack.pop()
-      const a = stack.pop()
-      if (a === undefined || b === undefined) {
-        throw new Error(`malformed expression: ${expression}`)
-      }
-      if (token === '+') stack.push(a + b)
-      else if (token === '-') stack.push(a - b)
-      else if (token === '*') stack.push(a * b)
-      else if (token === '/') stack.push(a / b)
-      else if (token === '>') stack.push(a > b ? 1 : 0)
-      else stack.push(a < b ? 1 : 0)
-    } else {
-      throw new Error(`unsupported token in expression: ${token}`)
-    }
-  }
+  for (const token of expression.split(/\s+/).filter(Boolean))
+    evalToken(token, stack, sizes, expression)
   const [value] = stack
   if (stack.length !== 1) throw new Error(`malformed expression: ${expression}`)
   return value

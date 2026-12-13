@@ -23,7 +23,7 @@ const EXPLAIN =
   'These lyrics are timed for the full song but this version is shorter, so the highlight can drift after a skipped section. Use the offset, or fit the timing to this version.'
 
 /** Chip and fit toggle; nothing unless the lyrics outrun the audio. */
-export function LyricsSyncControls(props: LyricsSyncControlsProps) {
+export function LyricsSyncControls(props: Readonly<LyricsSyncControlsProps>) {
   if (props.quality !== 'partial') return null
   return (
     <>

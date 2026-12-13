@@ -39,7 +39,7 @@ export interface ImmersiveTopBarProps {
 }
 
 /** Top chrome of the fullscreen reader. */
-export function ImmersiveTopBar(props: ImmersiveTopBarProps) {
+export function ImmersiveTopBar(props: Readonly<ImmersiveTopBarProps>) {
   return (
     <div data-manga-immersive-top className={TOP_SCRIM}>
       <button

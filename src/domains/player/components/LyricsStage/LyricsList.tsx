@@ -3,11 +3,7 @@
  *
  * @module domains/player/components/LyricsStage/LyricsList
  */
-import type {
-  LineSyncPlan,
-  LyricLayer,
-  LyricLine,
-} from '@player/utils/lyric-timing'
+import type { LineSyncPlan, LyricLine } from '@player/utils/lyric-timing'
 import type { RefObject } from 'react'
 import { LyricsLine } from './LyricsLine'
 import type { LyricLineState } from './LyricsLine'
@@ -19,7 +15,7 @@ export interface LyricsListProps {
   plan?: LineSyncPlan[]
   activeIndex: number
   isSynced: boolean
-  layers: LyricLayer[]
+  layers: string[]
   loadingLayers?: string[]
   isFullscreen?: boolean
   /** Karaoke variant: leaves room for the bottom bar. */
@@ -38,7 +34,7 @@ const getState = (
 }
 
 /** Scroll container with one {@link LyricsLine} per line. */
-export function LyricsList(props: LyricsListProps) {
+export function LyricsList(props: Readonly<LyricsListProps>) {
   return (
     <div
       ref={props.scrollRef}

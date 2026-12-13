@@ -47,7 +47,7 @@ const BIG =
   'focus-visible:outline-focus grid size-14 cursor-pointer place-items-center rounded-editorial text-neutral-50 hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2'
 
 /** Sheet over the page: lyrics first, controls at the bottom. */
-export function KaraokeSheetView(props: KaraokeSheetViewProps) {
+export function KaraokeSheetView(props: Readonly<KaraokeSheetViewProps>) {
   const isPlaying = props.status === 'playing'
   const sheetRef = useRef<HTMLDivElement>(null)
   // Escape is handled on the dialog, so focus has to start inside it.

@@ -45,8 +45,13 @@ const buildBox = (doc: Document, cue: CueLayout, css: SubtitleCss) => {
   return box
 }
 
-const stackFlex = (align: CueLayout['textAlign']) =>
-  align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center'
+const STACK_FLEX = {
+  left: 'flex-start',
+  right: 'flex-end',
+  center: 'center',
+} as const
+
+const stackFlex = (align: CueLayout['textAlign']) => STACK_FLEX[align]
 
 /**
  * Draws the cues into `host`, replacing what it held.

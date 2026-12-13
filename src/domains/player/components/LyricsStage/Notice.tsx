@@ -5,15 +5,15 @@
  */
 
 const MESSAGE =
-  'font-label text-xs tracking-[0.16em] text-neutral-300 uppercase'
+  'block font-label text-xs tracking-[0.16em] text-neutral-300 uppercase'
 
 /** Status text with an optional Retry button. */
-export function Notice(props: { children: string; onRetry?: () => void }) {
+export function Notice(
+  props: Readonly<{ children: string; onRetry?: () => void }>
+) {
   return (
     <div className="grid flex-1 place-items-center gap-3 p-6 text-center">
-      <p className={MESSAGE} role="status">
-        {props.children}
-      </p>
+      <output className={MESSAGE}>{props.children}</output>
       {props.onRetry ? (
         <button
           type="button"

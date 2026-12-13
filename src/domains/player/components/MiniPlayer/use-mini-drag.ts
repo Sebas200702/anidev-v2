@@ -33,7 +33,7 @@ import {
   settleCard,
 } from './mini-frame'
 
-const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
+const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
 
 /**
  * Wires dragging to `cardRef` while `isActive`.
@@ -112,7 +112,7 @@ export const useMiniDrag = (
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
       const card = cardRef.current
-      if (!card || !event.altKey || !ARROWS.includes(event.key)) return
+      if (!card || !event.altKey || !ARROWS.has(event.key)) return
       event.preventDefault()
       const position = moveByKey(
         savedPosition(),

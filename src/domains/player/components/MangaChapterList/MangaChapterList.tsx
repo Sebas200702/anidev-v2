@@ -27,7 +27,7 @@ const ROW =
   'font-label focus-visible:outline-focus rounded-editorial bg-surface-raised border-border hover:border-neutral-500 flex min-h-12 w-full cursor-pointer items-center gap-4 border px-4 text-left text-sm font-semibold text-neutral-50 focus-visible:outline-2 aria-selected:border-brand-700 aria-selected:border-2'
 
 /** Chapter list drawer. */
-export function MangaChapterList(props: MangaChapterListProps) {
+export function MangaChapterList(props: Readonly<MangaChapterListProps>) {
   const rows = getChapterRows(props.chapters, props.currentChapterId)
   const currentIndex = Math.max(
     rows.findIndex((row) => row.state === 'current'),
@@ -59,7 +59,7 @@ export function MangaChapterList(props: MangaChapterListProps) {
     >
       <div className="border-border flex items-center justify-between border-b px-4 py-3.5">
         <h3 className="font-label text-sm font-bold tracking-[0.14em] text-neutral-50 uppercase">
-          Chapters
+          Chapters{' '}
           <span className="ml-2 text-[11px] font-normal text-neutral-400">
             {rows.length}
           </span>

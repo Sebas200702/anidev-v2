@@ -64,17 +64,15 @@ const splitKana = (run: string): string[] =>
 
 const pushRun = (pieces: SyllablePiece[], kind: Kind, run: string) => {
   if (kind === 'punct') {
-    const last = pieces[pieces.length - 1]
+    const last = pieces.at(-1)
     if (last) last.text += run
     else pieces.push({ text: run, weight: 0 })
     return
   }
-  const parts =
-    kind === 'latin'
-      ? splitLatin(run)
-      : kind === 'kana'
-        ? splitKana(run)
-        : [...run]
+  let parts: string[]
+  if (kind === 'latin') parts = splitLatin(run)
+  else if (kind === 'kana') parts = splitKana(run)
+  else parts = [...run]
   for (const text of parts) pieces.push({ text, weight: 1 })
 }
 
@@ -100,7 +98,7 @@ export const splitWord = (
   }
   if (run) pushRun(pieces, kind as Kind, run)
   const [first, second] = pieces
-  if (first && first.weight === 0 && second) {
+  if (first?.weight === 0 && second) {
     second.text = first.text + second.text
     pieces.shift()
   }

@@ -38,7 +38,7 @@ export interface LyricsTranslator {
 const hashText = (text: string): string => {
   let hash = 0x811c9dc5
   for (let index = 0; index < text.length; index++) {
-    hash ^= text.charCodeAt(index)
+    hash ^= text.codePointAt(index) ?? 0
     hash = Math.imul(hash, 0x01000193)
   }
   return (hash >>> 0).toString(36)
@@ -109,7 +109,7 @@ export const createLyricsTranslationService = ({
     if (!provider) return undefined
     const key = `v${LYRICS_TRANSLATION_VERSION}:${musicId}:${target}:${hashText(lines.join('\n'))}`
     const cached = await cache.get(key)
-    if (cached && cached.length === lines.length) return cached
+    if (cached?.length === lines.length) return cached
     const parts = lines.map(splitSegments)
     const units = parts.flatMap((part) => part.cjk)
     if (units.length === 0) return undefined

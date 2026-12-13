@@ -41,7 +41,7 @@ export function PreviewRing({
   onPrime,
   className = 'size-9',
   ref,
-}: PreviewRingProps) {
+}: Readonly<PreviewRingProps>) {
   const isPlaying = status === 'playing'
   const isActive = isPlaying || status === 'loading'
   const percent = `${Math.min(Math.max(progress, 0), 1) * 100}%`

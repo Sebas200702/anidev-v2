@@ -30,7 +30,11 @@ export interface CenterPlayProps {
 }
 
 /** Centered round-square button with its swap and fade sequence. */
-export function CenterPlay({ isPaused, isHidden, onToggle }: CenterPlayProps) {
+export function CenterPlay({
+  isPaused,
+  isHidden,
+  onToggle,
+}: Readonly<CenterPlayProps>) {
   const phase = useCenterSequence(isPaused)
   if (isHidden || phase === 'hidden') return null
   const isLeaving = phase === 'leaving'

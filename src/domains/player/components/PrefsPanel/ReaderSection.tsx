@@ -31,7 +31,7 @@ export interface ReaderSectionProps {
 }
 
 /** Zoom fit, page animation and page appearance. */
-export function ReaderSection(props: ReaderSectionProps) {
+export function ReaderSection(props: Readonly<ReaderSectionProps>) {
   const { visual } = props
   return (
     <div className="flex flex-col">

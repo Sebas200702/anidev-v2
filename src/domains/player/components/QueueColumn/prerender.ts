@@ -17,11 +17,7 @@ import type { QueueState } from '@player/types'
 import { parseDockItem } from '@player/utils/dock-item'
 import { getSeedItems } from '@player/utils/next-chapter'
 import { getQueueRows, toUpcomingRows } from './helpers'
-import {
-  PRERENDER_SELECTOR,
-  renderUpcomingItems,
-  renderUpcomingRows,
-} from './markup'
+import { PRERENDER_SELECTOR, renderUpcomingRows } from './markup'
 
 export { PRERENDER_SELECTOR, renderUpcomingItems } from './markup'
 

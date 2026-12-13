@@ -14,7 +14,7 @@ export interface LyricsWordProps {
 }
 
 /** A word that fills as it is sung. */
-export function LyricsWord({ word }: LyricsWordProps) {
+export function LyricsWord({ word }: Readonly<LyricsWordProps>) {
   return (
     <span
       data-lyric-word=""

@@ -82,7 +82,7 @@ describe('createVideoEnhance', () => {
     expect(enhanceStore.getState().isActive).toBe(true)
     const before = vi.mocked(backend.render).mock.calls.length
     clock.tick(0)
-    expect(backend.render.mock.calls.length).toBe(before + 1)
+    expect(backend.render.mock.calls).toHaveLength(before + 1)
   })
 
   it('disables: canvas removed, backend released, video shown again', async () => {

@@ -33,7 +33,7 @@ export interface SkipTicketProps {
 }
 
 /** «OMITIR APERTURA →», shown inside a skippable segment. */
-export function SkipTicket({ segment, onSkip }: SkipTicketProps) {
+export function SkipTicket({ segment, onSkip }: Readonly<SkipTicketProps>) {
   return (
     <button type="button" className={GHOST_TICKET} onClick={onSkip}>
       Skip {segment}
@@ -51,7 +51,7 @@ export interface RestartTicketProps {
 }
 
 /** «DESDE EL INICIO», the short-lived ghost ticket after an automatic resume. */
-export function RestartTicket({ onRestart }: RestartTicketProps) {
+export function RestartTicket({ onRestart }: Readonly<RestartTicketProps>) {
   return (
     <button type="button" className={QUIET_GHOST_TICKET} onClick={onRestart}>
       Start over
@@ -60,7 +60,7 @@ export function RestartTicket({ onRestart }: RestartTicketProps) {
 }
 
 /** Card shell: `surface/92` blur, 2px `neutral-700` border, 300px wide. */
-export function CardShell({ children }: { children: ReactNode }) {
+export function CardShell({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <div className="bg-surface/92 pointer-events-auto relative flex w-75 max-w-full flex-col gap-1.5 overflow-hidden rounded-editorial border-2 border-neutral-700 p-2 backdrop-blur-sm max-sm:w-full">
       {children}

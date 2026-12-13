@@ -19,7 +19,7 @@ export interface ProgressRailProps {
 }
 
 /** Progress hairline or edge rail. */
-export function ProgressRail(props: ProgressRailProps) {
+export function ProgressRail(props: Readonly<ProgressRailProps>) {
   const { position, total, direction } = props
   const percent = total === 0 ? 0 : ((position + 1) / total) * 100
   if (direction === 'vertical' && props.isContinuous) {

@@ -22,7 +22,7 @@ export interface MobileMoreMenuProps {
 }
 
 /** Overflow button and popover; only visible below `sm`. */
-export function MobileMoreMenu({ items }: MobileMoreMenuProps) {
+export function MobileMoreMenu({ items }: Readonly<MobileMoreMenuProps>) {
   const [isOpen, setIsOpen] = useState(false)
   return (
     <div className="relative sm:hidden">
@@ -39,6 +39,7 @@ export function MobileMoreMenu({ items }: MobileMoreMenuProps) {
       {isOpen ? (
         <div
           role="menu"
+          tabIndex={-1}
           data-manga-more-menu
           onKeyDown={(event) => event.key === 'Escape' && setIsOpen(false)}
           className="bg-surface-overlay shadow-lift rounded-editorial absolute top-full right-0 z-20 flex min-w-44 flex-col border-2 border-neutral-500 p-1.5"

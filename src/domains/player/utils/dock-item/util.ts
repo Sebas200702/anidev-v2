@@ -9,7 +9,12 @@
  */
 import type { MediaItem, MediaKind } from '@player/types'
 
-const KINDS: readonly MediaKind[] = ['episode', 'music', 'trailer', 'manga']
+const KINDS: ReadonlySet<string> = new Set<MediaKind>([
+  'episode',
+  'music',
+  'trailer',
+  'manga',
+])
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -17,9 +22,9 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 /** JSON for `data-item`; `<`, `>` and `&` are escaped as `\uXXXX`. */
 export const serializeDockItem = (item: MediaItem): string =>
   JSON.stringify(item)
-    .replaceAll('<', '\\u003c')
-    .replaceAll('>', '\\u003e')
-    .replaceAll('&', '\\u0026')
+    .replaceAll('<', String.raw`\u003c`)
+    .replaceAll('>', String.raw`\u003e`)
+    .replaceAll('&', String.raw`\u0026`)
 
 /** Parses a `data-item` attribute; `null` when absent or malformed. */
 export const parseDockItem = (
@@ -38,7 +43,7 @@ export const parseDockItem = (
     typeof uid === 'string' &&
     typeof resourceId === 'string' &&
     typeof title === 'string' &&
-    KINDS.includes(kind as MediaKind) &&
+    KINDS.has(kind as MediaKind) &&
     isRecord(payload) &&
     isRecord(transition)
   return isValid ? (value as unknown as MediaItem) : null

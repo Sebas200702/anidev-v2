@@ -31,7 +31,9 @@ const getBorder = (status: Feedback['status']) => {
 }
 
 /** Link field plus the play and queue actions. */
-export function TrailerLinkPanelView(props: TrailerLinkPanelViewProps) {
+export function TrailerLinkPanelView(
+  props: Readonly<TrailerLinkPanelViewProps>
+) {
   const { feedback } = props
   const hintId = useId()
   const isValid = feedback.status === 'valid'

@@ -12,7 +12,8 @@ import type { MangaFullDetails } from '@manga/types'
 import { CAST_ROLE_ORDER } from './constants'
 
 const roleRank = (role: string): number => {
-  const rank = CAST_ROLE_ORDER.findIndex((known) => known === role)
+  const order: readonly string[] = CAST_ROLE_ORDER
+  const rank = order.indexOf(role)
   return rank === -1 ? CAST_ROLE_ORDER.length : rank
 }
 

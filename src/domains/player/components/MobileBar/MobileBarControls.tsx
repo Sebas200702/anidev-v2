@@ -32,7 +32,7 @@ type Props = Pick<
 >
 
 /** Buttons of the bar for the item's variant. */
-export function MobileBarControls(props: Props) {
+export function MobileBarControls(props: Readonly<Props>) {
   const isPlaying = props.status === 'playing'
   const isReader = props.variant === 'reader'
   return (

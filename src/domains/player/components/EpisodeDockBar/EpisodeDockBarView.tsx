@@ -34,7 +34,7 @@ const heroLabel = (status: PlaybackStatus) => {
 }
 
 /** Docked control block of the current episode. */
-export function EpisodeDockBarView(props: EpisodeDockBarViewProps) {
+export function EpisodeDockBarView(props: Readonly<EpisodeDockBarViewProps>) {
   const { status } = props
   const isBusy = status === 'loading'
   const isInSkippable =

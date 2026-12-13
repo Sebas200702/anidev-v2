@@ -32,7 +32,7 @@ export function EpisodeOverlayView({
   resumeCard,
   nextCard,
   isFullscreen,
-}: EpisodeOverlayViewProps) {
+}: Readonly<EpisodeOverlayViewProps>) {
   return (
     <>
       {restart ? (

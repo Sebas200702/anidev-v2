@@ -20,7 +20,7 @@ export function ToggleTicket({
   label,
   isOn,
   onToggle,
-}: ToggleTicketProps) {
+}: Readonly<ToggleTicketProps>) {
   return (
     <button
       type="button"

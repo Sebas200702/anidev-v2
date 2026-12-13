@@ -34,6 +34,16 @@ const getThumb = (item: MediaItem): BarThumb => {
   return isVideo ? 'video' : 'square'
 }
 
+const getProgress = (
+  position: number,
+  duration: number,
+  isReader: boolean
+): number => {
+  if (duration <= 0) return 0
+  const offset = isReader ? 1 : 0
+  return Math.min((position + offset) / duration, 1)
+}
+
 /** Bottom bar with the current item. */
 export function MobileBar() {
   const mode = usePlayerStore((state) => state.ui.layerMode)
@@ -88,11 +98,7 @@ export function MobileBar() {
       thumb={getThumb(item)}
       variant={variant}
       status={status}
-      progress={
-        duration > 0
-          ? Math.min((position + (isReader ? 1 : 0)) / duration, 1)
-          : 0
-      }
+      progress={getProgress(position, duration, isReader)}
       onToggle={playbackControls.toggle}
       onPrevious={() => stepPage(-1)}
       onNext={() =>

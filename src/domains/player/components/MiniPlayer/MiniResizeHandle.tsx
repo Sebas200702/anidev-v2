@@ -15,7 +15,7 @@ export interface MiniResizeHandleProps {
 }
 
 /** Corner resize control. */
-export function MiniResizeHandle(props: MiniResizeHandleProps) {
+export function MiniResizeHandle(props: Readonly<MiniResizeHandleProps>) {
   return (
     <button
       type="button"

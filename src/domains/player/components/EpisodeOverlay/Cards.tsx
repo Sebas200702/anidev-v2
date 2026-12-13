@@ -33,7 +33,7 @@ export function NextEpisodeCard({
   remaining,
   onPlay,
   onCancel,
-}: NextEpisodeCardProps) {
+}: Readonly<NextEpisodeCardProps>) {
   return (
     <CardShell>
       <div className="flex items-center gap-2.5">

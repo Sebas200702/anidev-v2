@@ -5,7 +5,7 @@
  */
 import type { PreviewChoiceInput, PreviewSource, StoryboardCue } from './types'
 
-const TIME = /(?:(\d+):)?(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?/
+const TIME = /(?:(\d{1,4}):)?(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?/
 const RANGE = new RegExp(String.raw`^\s*${TIME.source}\s*-->\s*${TIME.source}`)
 
 const seconds = (h = '0', m = '0', s = '0', ms = '0'): number =>

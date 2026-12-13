@@ -70,8 +70,8 @@ describe('renderCues edge', () => {
     )
     expect(strokes).toEqual([])
     expect(
-      root.style.getPropertyValue('text-shadow').split('rgb(0 0 0)').length
-    ).toBe(9)
+      root.style.getPropertyValue('text-shadow').split('rgb(0 0 0)')
+    ).toHaveLength(9)
   })
 
   it('keeps the background box independent of the edge', () => {

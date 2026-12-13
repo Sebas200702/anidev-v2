@@ -119,10 +119,11 @@ export const createPreviewSlot = (deps: PreviewDeps = {}): PreviewSlot => {
     const element = primer.take(musicId, source)
     audio = element
     // One fresh element before giving up: a transient failure is common.
-    const fail = () =>
-      attempt === 0
-        ? begin(musicId, source, 1)
-        : Promise.resolve(finish(true, 'error'))
+    const fail = (): Promise<void> => {
+      if (attempt === 0) return begin(musicId, source, 1)
+      finish(true, 'error')
+      return Promise.resolve()
+    }
     // A primed element may have failed while it buffered: its `error`
     // event is gone, so waiting for it would leave the ring loading forever.
     if (element.error) return fail()

@@ -18,7 +18,6 @@ import {
   pickMode,
 } from '@player/engines/episode/matrix'
 import type { ServerEntry } from '@player/engines/episode/session'
-import type { EpisodeSubtitle } from '@player/engines/episode/types'
 
 const MODE_LABEL: Record<EpisodeMode, string> = {
   sub: 'SUB',
@@ -30,8 +29,6 @@ const MODE_LABEL: Record<EpisodeMode, string> = {
 export interface LanguageMenuProps {
   languages: readonly PlaybackLanguageOption[]
   selectedKey: string | null
-  subtitles: readonly EpisodeSubtitle[]
-  subtitleLanguage: string | null
   /** The soft subtitle track is turned off. */
   isSubtitleOff?: boolean
   /** Label of the original audio, e.g. `Japanese`. */
@@ -44,7 +41,7 @@ export interface LanguageMenuProps {
 }
 
 /** Mode tabs, audio, subtitles and the advanced server pick. */
-export function LanguageMenuContent(props: LanguageMenuProps) {
+export function LanguageMenuContent(props: Readonly<LanguageMenuProps>) {
   const matrix = buildLanguageMatrix({
     languages: props.languages,
     selectedKey: props.selectedKey,

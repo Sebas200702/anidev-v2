@@ -44,13 +44,11 @@ export interface MiniMangaViewProps {
 const ICON = 'size-5'
 
 /** Floating mini card of the manga reader. */
-export function MiniMangaView(props: MiniMangaViewProps) {
+export function MiniMangaView(props: Readonly<MiniMangaViewProps>) {
   const details = [props.subtitle, props.pageCounter].filter(Boolean)
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a landmark region with keyboard move support
-    <div
+    <section
       ref={props.cardRef}
-      role="region"
       aria-label="Mini player"
       data-mini-player
       data-mini-variant="reader"
@@ -153,6 +151,6 @@ export function MiniMangaView(props: MiniMangaViewProps) {
       <p aria-live="polite" className="sr-only">
         {props.announcement}
       </p>
-    </div>
+    </section>
   )
 }

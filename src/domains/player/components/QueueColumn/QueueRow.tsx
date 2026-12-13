@@ -65,7 +65,7 @@ export function QueueRow({
   onSelect,
   editing,
   dragStyle,
-}: QueueRowProps) {
+}: Readonly<QueueRowProps>) {
   const onKeyDown = (event: KeyboardEvent) => {
     if (!editing || !event.altKey) return
     if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return

@@ -31,12 +31,12 @@ describe('planSiblings', () => {
   })
 
   it('never matches the host or a numeric id elsewhere in the path', () => {
-    expect(planSiblings('https://720.cdn.example/a/b.m3u8', 'direct')).toBe(
-      undefined
-    )
+    expect(
+      planSiblings('https://720.cdn.example/a/b.m3u8', 'direct')
+    ).toBeUndefined()
     expect(
       planSiblings('https://cdn.example/1080/show/ep1.m3u8', 'direct')
-    ).toBe(undefined)
+    ).toBeUndefined()
   })
 
   it('uses the height next to the file name when an id also looks like one', () => {
@@ -54,14 +54,14 @@ describe('planSiblings', () => {
     expect(urls('https://cdn.example/v/ep_720p.m3u8')?.[0]).toBe(
       'https://cdn.example/v/ep_1080p.m3u8'
     )
-    expect(planSiblings('https://cdn.example/ep_720p/x.m3u8', 'direct')).toBe(
-      undefined
-    )
+    expect(
+      planSiblings('https://cdn.example/ep_720p/x.m3u8', 'direct')
+    ).toBeUndefined()
   })
 
   it('returns nothing for providers without patterns', () => {
-    expect(planSiblings('https://cdn.example/720/i.m3u8', 'sun')).toBe(
-      undefined
-    )
+    expect(
+      planSiblings('https://cdn.example/720/i.m3u8', 'sun')
+    ).toBeUndefined()
   })
 })

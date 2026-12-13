@@ -14,14 +14,15 @@ import {
   getResolutionOptions,
 } from '@player/utils/music-source'
 import { VIDEO_LOAD_TIMEOUT_MS } from './constants'
-import { readMusicPrefs, writeMusicPrefs } from './session'
 import { createLoadGuard, reportFailure } from './failure'
 import { createPendingChange, isSameSelection } from './pending'
 import type { MusicChanges, MusicChangesDeps } from './changes-types'
 import {
   musicSessionStore,
   patchMusicSession,
+  readMusicPrefs,
   resetMusicSession,
+  writeMusicPrefs,
 } from './session'
 import { applySourceOptions, fetchMusicSources } from './sources'
 import type { SourceRow } from './sources'

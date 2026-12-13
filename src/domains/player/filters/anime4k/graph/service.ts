@@ -46,6 +46,7 @@ export function buildGraph(
     steps.push({ hook, inputs, output: id, width, height })
     named[hook.save] = id
   }
-  if (steps.length === 0) throw new Error('shader has no passes')
-  return { textures, steps, final: steps[steps.length - 1].output }
+  const last = steps.at(-1)
+  if (!last) throw new Error('shader has no passes')
+  return { textures, steps, final: last.output }
 }

@@ -8,7 +8,6 @@
  * start on `line` again.
  */
 import { isLayerId, sortLayers } from '@player/utils/lyric-timing'
-import type { LyricLayer } from '@player/utils/lyric-timing'
 import { DEFAULT_LAYERS, LYRICS_PREFS_KEY } from './constants'
 import { DEFAULT_LYRICS_STYLE, normalizeLyricsStyle } from './style'
 import type { LyricsStyle } from './style'
@@ -19,7 +18,7 @@ export type PrefsStorage = Pick<Storage, 'getItem' | 'setItem'> &
 
 /** The preferences that are remembered across visits. */
 export interface StoredPrefs {
-  layers: LyricLayer[]
+  layers: string[]
   isVisible: boolean
   /** `line` (default) or `auto` (word sync where reliable). */
   sync: 'auto' | 'line'

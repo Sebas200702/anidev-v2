@@ -32,7 +32,7 @@ export interface LyricsStageProps {
 export function LyricsStage({
   isFullscreen,
   onExitFullscreen,
-}: LyricsStageProps) {
+}: Readonly<LyricsStageProps>) {
   const status = usePlaybackStatus()
   const position = usePlaybackPosition()
   const lyrics = useCurrentLyrics()

@@ -65,7 +65,9 @@ export interface MusicFullscreenBarViewProps {
 const ICON = { className: 'size-5', strokeWidth: 1.75, 'aria-hidden': true }
 
 /** Fullscreen control row. */
-export function MusicFullscreenBarView(props: MusicFullscreenBarViewProps) {
+export function MusicFullscreenBarView(
+  props: Readonly<MusicFullscreenBarViewProps>
+) {
   const isPlaying = props.status === 'playing'
   return (
     <div

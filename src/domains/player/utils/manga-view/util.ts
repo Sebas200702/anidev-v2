@@ -15,6 +15,12 @@ export type TapZone = NavAction | 'menu'
 
 const pad3 = (value: number) => String(value).padStart(3, '0')
 
+const describeRange = (first?: number, last?: number): string => {
+  if (first === undefined || last === undefined) return pad3(0)
+  if (first === last) return pad3(first + 1)
+  return `${pad3(first + 1)}–${pad3(last + 1)}`
+}
+
 /**
  * Page counter as shown in the bar: `012 / 048` or `012–013 / 048`.
  *
@@ -27,13 +33,7 @@ export const formatPageCounter = (
 ): string => {
   const first = indices[0]
   const last = indices.at(-1)
-  const current =
-    first === undefined || last === undefined
-      ? pad3(0)
-      : first === last
-        ? pad3(first + 1)
-        : `${pad3(first + 1)}–${pad3(last + 1)}`
-  return `${current} / ${pad3(total)}`
+  return `${describeRange(first, last)} / ${pad3(total)}`
 }
 
 const MODE_LABELS: Partial<Record<ReadingMode, string>> = {

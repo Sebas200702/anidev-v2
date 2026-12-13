@@ -27,7 +27,7 @@ export function MiniProgress({
   progress,
   onSeek,
   onSeekBy,
-}: MiniProgressProps) {
+}: Readonly<MiniProgressProps>) {
   const line = (
     <div className="group-hover/mini:h-[5px] h-[3px] bg-neutral-700 transition-[height]">
       <div

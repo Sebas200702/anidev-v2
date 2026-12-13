@@ -11,7 +11,10 @@ import type { PrefsSectionProps } from './PlaybackSection'
 import { Group, Row } from './rows'
 
 /** Style controls over a live sample line. */
-export function SubtitlesSection({ prefs, onChange }: PrefsSectionProps) {
+export function SubtitlesSection({
+  prefs,
+  onChange,
+}: Readonly<PrefsSectionProps>) {
   const css = styleToCss(prefs.subtitles)
   return (
     <div className="flex flex-col gap-4 pt-2">
@@ -67,7 +70,11 @@ export interface ImageSectionProps {
 }
 
 /** Entry to the image settings panel, with the device status. */
-export function ImageSection({ banner, isEnabled, onOpen }: ImageSectionProps) {
+export function ImageSection({
+  banner,
+  isEnabled,
+  onOpen,
+}: Readonly<ImageSectionProps>) {
   return (
     <div className="flex flex-col pt-2">
       <p data-image-banner className="py-3 text-sm text-neutral-100">

@@ -20,7 +20,7 @@ describe('splitWord', () => {
   })
 
   it('treats accented vowels as vowels', () => {
-    expect(splitWord('canción').pieces.length).toBe(2)
+    expect(splitWord('canción').pieces).toHaveLength(2)
   })
 
   it('counts kana mora; small ゃゅょ join the previous one', () => {

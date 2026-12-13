@@ -20,7 +20,9 @@ export interface SettingsDisplayGroupsProps {
 }
 
 /** Crop margins, brightness and night filter. */
-export function SettingsDisplayGroups(props: SettingsDisplayGroupsProps) {
+export function SettingsDisplayGroups(
+  props: Readonly<SettingsDisplayGroupsProps>
+) {
   const { visual } = props
   return (
     <>
@@ -28,7 +30,7 @@ export function SettingsDisplayGroups(props: SettingsDisplayGroupsProps) {
         <span className={LABEL}>Margins</span>
         <label className={FIELD}>
           <span>
-            Crop margins
+            Crop margins{' '}
             <small className="block text-xs font-normal text-neutral-400">
               Removes the white border from each page
             </small>
@@ -73,7 +75,7 @@ export function SettingsDisplayGroups(props: SettingsDisplayGroupsProps) {
           <span className="flex items-center gap-2">
             <IconMoon aria-hidden="true" className="size-4" />
             <span>
-              Night filter
+              Night filter{' '}
               <small className="block text-xs font-normal text-neutral-400">
                 Warm tint, less blue light
               </small>

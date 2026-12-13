@@ -111,10 +111,15 @@ export const moveByKey = (
   )
 }
 
+const describeAxis = (value: number, low: string, high: string): string => {
+  if (value < 34) return low
+  return value > 66 ? high : ''
+}
+
 /** Spanish description of a position, announced through `aria-live`. */
 export const describePosition = ({ x, y }: PercentPosition): string => {
-  const horizontal = x < 34 ? 'a la izquierda' : x > 66 ? 'a la derecha' : ''
-  const vertical = y < 34 ? 'arriba' : y > 66 ? 'abajo' : ''
+  const horizontal = describeAxis(x, 'a la izquierda', 'a la derecha')
+  const vertical = describeAxis(y, 'arriba', 'abajo')
   if (!horizontal && !vertical) return 'en el centro'
   return [vertical, horizontal].filter(Boolean).join(' ')
 }

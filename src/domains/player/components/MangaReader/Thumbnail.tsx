@@ -18,7 +18,11 @@ export interface ThumbnailProps {
 }
 
 /** A page thumbnail button. */
-export function Thumbnail({ page, isCurrent, onSeek }: ThumbnailProps) {
+export function Thumbnail({
+  page,
+  isCurrent,
+  onSeek,
+}: Readonly<ThumbnailProps>) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   return (
     <button

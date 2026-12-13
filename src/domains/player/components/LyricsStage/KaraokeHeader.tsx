@@ -22,8 +22,6 @@ export interface KaraokeHeaderProps {
   /** Theme label such as `ED 1`. */
   themeLabel?: string
   artworkUrl?: string
-  /** MAL id of the anime; its background feeds the backdrop. */
-  animeId?: number
   /** Lyric toggles and the offset control. */
   children?: ReactNode
   onClose: () => void
@@ -34,7 +32,7 @@ export const getKaraokeSubline = (artist?: string, series?: string) =>
   [artist, series].filter(Boolean).join(' · ')
 
 /** Header with the close chevron, track identity and lyric controls. */
-export function KaraokeHeader(props: KaraokeHeaderProps) {
+export function KaraokeHeader(props: Readonly<KaraokeHeaderProps>) {
   const subline = getKaraokeSubline(props.artist, props.series)
   return (
     <header

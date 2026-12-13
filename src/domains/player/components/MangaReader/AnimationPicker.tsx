@@ -85,11 +85,11 @@ function Preview(props: { animation: PageAnimation; isStill: boolean }) {
 export interface AnimationPickerProps {
   value: PageAnimation
   isReducedMotion: boolean
-  onChange: (animation: PageAnimation) => void
+  onChange: (animation: Readonly<PageAnimation>) => void
 }
 
 /** Option cards of the page animation. */
-export function AnimationPicker(props: AnimationPickerProps) {
+export function AnimationPicker(props: Readonly<AnimationPickerProps>) {
   return (
     <div className="grid grid-cols-2 gap-2">
       {PAGE_ANIMATIONS.map((value) => {

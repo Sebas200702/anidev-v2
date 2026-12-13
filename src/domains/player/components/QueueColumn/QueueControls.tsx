@@ -43,7 +43,7 @@ const REPEAT_ICON = {
 }
 
 /** Mode buttons and the crossfade slider. */
-export function QueueControls(props: QueueControlsProps) {
+export function QueueControls(props: Readonly<QueueControlsProps>) {
   const RepeatIcon = REPEAT_ICON[props.repeat]
   const { crossfadeSeconds } = props
   return (

@@ -26,7 +26,7 @@ export interface EdgeFieldsProps {
 }
 
 /** Edge mode, plus width and colour while the edge is on. */
-export function EdgeFields({ style, onChange }: EdgeFieldsProps) {
+export function EdgeFields({ style, onChange }: Readonly<EdgeFieldsProps>) {
   const mode: EdgeMode = style.outline === 'none' ? 'none' : style.edge
   const selectMode = (next: EdgeMode) => {
     if (next === 'none') return onChange({ outline: 'none' })

@@ -17,7 +17,9 @@ export interface PrefsButtonProps {
 }
 
 /** Opens the preferences panel. */
-export function PrefsButton({ className = QUIET_CLASS }: PrefsButtonProps) {
+export function PrefsButton({
+  className = QUIET_CLASS,
+}: Readonly<PrefsButtonProps>) {
   return (
     <button
       type="button"

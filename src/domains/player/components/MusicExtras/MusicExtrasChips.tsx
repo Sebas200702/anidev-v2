@@ -27,12 +27,14 @@ const CHIP =
 const CLEAR =
   'focus-visible:outline-focus grid size-5 cursor-pointer place-items-center rounded-editorial hover:bg-white/10 focus-visible:outline-2'
 
-function Chip(props: {
-  icon: 'sleep' | 'loop'
-  text: string
-  clearLabel: string
-  onClear: () => void
-}) {
+function Chip(
+  props: Readonly<{
+    icon: 'sleep' | 'loop'
+    text: string
+    clearLabel: string
+    onClear: () => void
+  }>
+) {
   const Icon = props.icon === 'sleep' ? IconMoon : IconRepeat
   return (
     <span className={CHIP}>
@@ -51,7 +53,7 @@ function Chip(props: {
 }
 
 /** Chips of the active extras. Renders nothing when none is active. */
-export function MusicExtrasChips(props: MusicExtrasChipsProps) {
+export function MusicExtrasChips(props: Readonly<MusicExtrasChipsProps>) {
   const { sleepText, loopText, warningSeconds } = props
   if (!sleepText && !loopText) return null
   return (
@@ -73,10 +75,7 @@ export function MusicExtrasChips(props: MusicExtrasChipsProps) {
         />
       ) : null}
       {warningSeconds === undefined ? null : (
-        <p
-          role="status"
-          className="font-label bg-surface-raised flex basis-full items-center gap-2 rounded-editorial border-2 border-neutral-500 px-3 py-2 text-[11px] tracking-[0.14em] text-neutral-50 uppercase"
-        >
+        <output className="font-label bg-surface-raised flex basis-full items-center gap-2 rounded-editorial border-2 border-neutral-500 px-3 py-2 text-[11px] tracking-[0.14em] text-neutral-50 uppercase">
           <IconMoon aria-hidden="true" className="size-4" strokeWidth={1.75} />
           Pausing in {warningSeconds} s ·
           <button
@@ -86,7 +85,7 @@ export function MusicExtrasChips(props: MusicExtrasChipsProps) {
           >
             Cancel
           </button>
-        </p>
+        </output>
       )}
     </>
   )

@@ -27,7 +27,7 @@ export function SectionBody({
   prefsProps,
   image,
   reader,
-}: SectionBodyProps) {
+}: Readonly<SectionBodyProps>) {
   switch (section) {
     case 'playback':
       return <PlaybackSection {...prefsProps} />

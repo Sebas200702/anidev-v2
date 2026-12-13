@@ -62,8 +62,6 @@ export const episodeBarFixture: EpisodeDockBarViewProps = {
         },
       ],
       selectedKey: 'sub:es',
-      subtitles: [],
-      subtitleLanguage: null,
       isSubtitleOff: false,
       originalLabel: 'Japonés',
       servers: [],

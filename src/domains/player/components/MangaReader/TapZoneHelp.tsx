@@ -33,7 +33,10 @@ const icon = (node: ReactNode) => (
 )
 
 /** Zone help overlay. */
-export function TapZoneHelp({ direction, onClose }: TapZoneHelpProps) {
+export function TapZoneHelp({
+  direction,
+  onClose,
+}: Readonly<TapZoneHelpProps>) {
   const isVertical = direction === 'vertical'
   const zones: Array<[string, string, ReactNode]> = isVertical
     ? [

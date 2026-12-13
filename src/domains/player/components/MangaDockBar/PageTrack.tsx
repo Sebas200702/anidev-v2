@@ -30,7 +30,7 @@ export function PageTrack({
   total,
   direction,
   onSeek,
-}: PageTrackProps) {
+}: Readonly<PageTrackProps>) {
   const trackRef = useRef<HTMLDivElement>(null)
   const isRtl = direction === 'rtl'
   const seekTo = (clientX: number) => {

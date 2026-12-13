@@ -108,7 +108,7 @@ export const resolveShortcut = (event: KeyLike): ShortcutAction | undefined => {
     return undefined
   if (event.key === ' ')
     return ownsSpace(event.target) ? undefined : { type: 'toggle' }
-  if (/^[0-9]$/.test(event.key))
+  if (/^\d$/.test(event.key))
     return { type: 'seek-percent', percent: Number(event.key) * 10 }
   return SIMPLE[event.key]
 }

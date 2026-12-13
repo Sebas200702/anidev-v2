@@ -3,7 +3,6 @@
  *
  * @module domains/player/components/PrefsPanel/rows
  */
-import { Segmented } from './Segmented'
 import type { ReactNode } from 'react'
 
 /** Label, optional hint and the control, on one line (stacked on phones). */
@@ -11,11 +10,11 @@ export function Row({
   label,
   hint,
   children,
-}: {
+}: Readonly<{
   label: string
   hint?: string
   children: ReactNode
-}) {
+}>) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border py-3 max-sm:flex-col max-sm:items-stretch">
       <div className="min-w-40 flex-1">
@@ -28,7 +27,7 @@ export function Row({
 }
 
 /** Small uppercase heading that groups rows. */
-export function Group({ title }: { title: string }) {
+export function Group({ title }: Readonly<{ title: string }>) {
   return (
     <h3 className="font-label text-editorial-ink pt-4 text-[11px] tracking-[0.2em] uppercase">
       {title}
@@ -41,11 +40,11 @@ export function Toggle({
   label,
   isOn,
   onChange,
-}: {
+}: Readonly<{
   label: string
   isOn: boolean
   onChange: (isOn: boolean) => void
-}) {
+}>) {
   return (
     <button
       type="button"
@@ -74,7 +73,7 @@ export interface SliderProps {
 }
 
 /** Slider with its current value written beside it. */
-export function Slider(props: SliderProps) {
+export function Slider(props: Readonly<SliderProps>) {
   return (
     <div className="flex items-center gap-3">
       <input
@@ -99,4 +98,4 @@ export function Slider(props: SliderProps) {
   )
 }
 
-export { Segmented }
+export { Segmented } from './Segmented'

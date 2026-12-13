@@ -43,7 +43,9 @@ const BUTTON =
 const ICON = { className: 'size-5', strokeWidth: 2, 'aria-hidden': true }
 
 /** Fullscreen control row. */
-export function TrailerFullscreenBarView(props: TrailerFullscreenBarViewProps) {
+export function TrailerFullscreenBarView(
+  props: Readonly<TrailerFullscreenBarViewProps>
+) {
   const isPlaying = props.status === 'playing'
   return (
     <div

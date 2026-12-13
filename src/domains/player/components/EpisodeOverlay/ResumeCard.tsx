@@ -27,7 +27,9 @@ export interface ResumeCardProps {
 }
 
 /** Dim scrim plus the centered play of the ask variant. */
-export function ResumeDim({ onContinue }: Pick<ResumeCardProps, 'onContinue'>) {
+export function ResumeDim({
+  onContinue,
+}: Readonly<Pick<ResumeCardProps, 'onContinue'>>) {
   return (
     <>
       <div
@@ -57,7 +59,7 @@ export function ResumeCard({
   onContinue,
   onRestart,
   onHold,
-}: ResumeCardProps) {
+}: Readonly<ResumeCardProps>) {
   return (
     // biome-ignore lint/a11y/useSemanticElements: a fieldset cannot carry the card chrome
     <div

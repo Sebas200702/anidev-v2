@@ -15,7 +15,7 @@ interface LyricsBody {
       synced?: boolean
       aligned?: boolean
       lines?: LyricLine[]
-      romajiStatus?: LyricsData['romajiStatus']
+      romajiStatus?: NonNullable<LyricsData['romajiStatus']>
       translations?: Record<
         string,
         { label: string; source?: string; lines: (string | null)[] }
@@ -89,10 +89,10 @@ export const fetchLyrics = async (
       versionId === undefined ? '' : `cut=version:${versionId}`,
       lang ? `lang=${lang}` : '',
     ].filter(Boolean)
-    const response = await fetch(
-      `/api/music/${musicId}/lyrics${query.length ? `?${query.join('&')}` : ''}`,
-      { signal }
-    )
+    const querySuffix = query.length ? `?${query.join('&')}` : ''
+    const response = await fetch(`/api/music/${musicId}/lyrics${querySuffix}`, {
+      signal,
+    })
     if (!response.ok) return { status: 'error' }
     const data = parseLyricsResponse(await response.json())
     return data ? { status: 'ready', data } : { status: 'empty' }

@@ -48,7 +48,7 @@ export function ReaderMenu({
   onClose,
   placement = 'auto',
   notice,
-}: ReaderMenuProps) {
+}: Readonly<ReaderMenuProps>) {
   const menuRef = useRef<HTMLDivElement>(null)
   const anchorRef = useRef<HTMLElement | null>(null)
   useLayoutEffect(() => {
@@ -59,6 +59,7 @@ export function ReaderMenu({
     <div
       ref={menuRef}
       role="menu"
+      tabIndex={-1}
       aria-label={label}
       data-reader-menu
       onKeyDown={(event) => event.key === 'Escape' && onClose()}
@@ -93,9 +94,9 @@ export function ReaderMenu({
         </div>
       ))}
       {notice ? (
-        <p role="status" className="px-2.5 py-2 text-xs text-neutral-300">
+        <output className="block px-2.5 py-2 text-xs text-neutral-300">
           {notice}
-        </p>
+        </output>
       ) : null}
     </div>
   )

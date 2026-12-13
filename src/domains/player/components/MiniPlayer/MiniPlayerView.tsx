@@ -56,13 +56,11 @@ export interface MiniPlayerViewProps {
 }
 
 /** Floating mini-player card. */
-export function MiniPlayerView(props: MiniPlayerViewProps) {
+export function MiniPlayerView(props: Readonly<MiniPlayerViewProps>) {
   const { status, progress } = props
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a landmark region with keyboard move support
-    <div
+    <section
       ref={props.cardRef}
-      role="region"
       aria-label="Mini player"
       data-mini-player
       onKeyDown={props.onKeyDown}
@@ -151,6 +149,6 @@ export function MiniPlayerView(props: MiniPlayerViewProps) {
       <p aria-live="polite" className="sr-only">
         {props.announcement}
       </p>
-    </div>
+    </section>
   )
 }

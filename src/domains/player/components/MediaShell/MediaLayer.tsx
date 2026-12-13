@@ -53,7 +53,10 @@ export interface MediaLayerProps {
 }
 
 /** Fixed overlay that follows its target rect. */
-export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
+export function MediaLayer({
+  surfaceRef,
+  overlayRef,
+}: Readonly<MediaLayerProps>) {
   const layerRef = useRef<HTMLDivElement>(null)
   const requestedMode = usePlayerStore((state) => state.ui.layerMode)
   const { shown: mode, phase } = useLayerTransition(requestedMode)
@@ -134,12 +137,9 @@ export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
         <div className="bg-surface/70 absolute inset-0 grid place-items-center backdrop-blur-sm">
           <div className="flex flex-col items-center gap-3">
             {status === 'loading' ? <LoadingSpinner /> : null}
-            <span
-              role="status"
-              className="font-label text-xs tracking-[0.16em] text-neutral-50 uppercase"
-            >
+            <output className="block font-label text-xs tracking-[0.16em] text-neutral-50 uppercase">
               {status === 'loading' ? 'Loading…' : "Couldn't play"}
-            </span>
+            </output>
             {status === 'error' ? (
               <button
                 type="button"

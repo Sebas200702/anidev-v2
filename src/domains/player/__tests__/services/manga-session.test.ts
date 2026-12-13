@@ -34,7 +34,7 @@ const setup = async (storage = memoryStorage()) => {
   session.bind(engine)
   await engine.load(item(), { signal: new AbortController().signal })
   await vi.waitFor(() =>
-    expect(session.store.getState().chapters.length).toBe(3)
+    expect(session.store.getState().chapters).toHaveLength(3)
   )
   return { engine, session, storage, openChapter }
 }
@@ -188,7 +188,7 @@ describe('manga session language persistence', () => {
     again.bind(engine)
     await engine.load(item('en-3'), { signal: new AbortController().signal })
     await vi.waitFor(() =>
-      expect(again.store.getState().chapters.length).toBe(3)
+      expect(again.store.getState().chapters).toHaveLength(3)
     )
     expect(again.store.getState().language).toBe('es')
     expect(engine.getRef()?.chapterId).toBe('es-3')

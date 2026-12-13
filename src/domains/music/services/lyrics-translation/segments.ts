@@ -6,8 +6,10 @@
  * provider; only kana, kanji and hangul runs are, then put back in place.
  */
 
-const CJK_RUN =
-  /[぀-ヿㇰ-ㇿ㐀-䶿一-鿿가-힯ｦ-ﾟ々ー〜・](?:[぀-ヿㇰ-ㇿ㐀-䶿一-鿿가-힯ｦ-ﾟ々ー〜・、。！？!?,\s]*[぀-ヿㇰ-ㇿ㐀-䶿一-鿿가-힯ｦ-ﾟ々ー〜・])?/g
+/** Kana, kanji, hangul and their marks (the kana block already holds `ー` and `・`). */
+const CJK = '぀-ヿㇰ-ㇿ㐀-䶿一-鿿가-힯ｦ-ﾟ々〜'
+
+const CJK_RUN = new RegExp(`[${CJK}](?:[${CJK}、。！？!?,\\s]*[${CJK}])?`, 'g')
 
 /** A line cut into alternating kept text and translatable segments. */
 export interface LineParts {

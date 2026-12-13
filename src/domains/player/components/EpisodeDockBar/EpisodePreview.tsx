@@ -22,7 +22,7 @@ import { getVideoPreview } from './preview-video'
 const FRAME_CLASS =
   'rounded-editorial relative aspect-video overflow-hidden bg-neutral-950'
 
-export function StoryboardFrame({ cue }: { cue: StoryboardCue }) {
+export function StoryboardFrame({ cue }: Readonly<{ cue: StoryboardCue }>) {
   const scale = PREVIEW_WIDTH_PX / cue.width
   return (
     <div
@@ -55,10 +55,10 @@ export function StoryboardFrame({ cue }: { cue: StoryboardCue }) {
 function VideoFrame({
   video,
   seconds,
-}: {
+}: Readonly<{
   video: PreviewVideo
   seconds: number
-}) {
+}>) {
   const hostRef = useRef<HTMLDivElement>(null)
   const preview = getVideoPreview(video)
   useLayoutEffect(() => {
@@ -90,7 +90,7 @@ export function PreviewBubble({
   chapterTitle,
   cue,
   video,
-}: PreviewBubbleProps) {
+}: Readonly<PreviewBubbleProps>) {
   return (
     <div
       className="rounded-editorial flex flex-col gap-1 border border-neutral-500 bg-neutral-950 p-1"
@@ -115,7 +115,7 @@ export interface EpisodePreviewProps {
 }
 
 /** Bubble content for the position under the pointer. */
-export function EpisodePreview({ seconds }: EpisodePreviewProps) {
+export function EpisodePreview({ seconds }: Readonly<EpisodePreviewProps>) {
   const preview = useEpisodeSession((state) => state.preview)
   const chapters = useEpisodeSession((state) => state.chapters)
   const chapter = chapters.find(

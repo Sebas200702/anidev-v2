@@ -54,7 +54,7 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
     }
   }
 
-  const onState = (state: PlayerState, previous?: PlayerState) => {
+  const syncItem = (state: PlayerState) => {
     const uid = getCurrentUid(state.queue)
     if (uid === undefined) {
       if (ctx.activeUid !== undefined) {
@@ -72,6 +72,10 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
       else void activate(ctx, uid, false)
     } else if (state.queue.restartNonce !== ctx.activeNonce)
       void activate(ctx, uid, true)
+  }
+
+  const onState = (state: PlayerState, previous?: PlayerState) => {
+    syncItem(state)
     if (!previous) return
     if (state.playback.status !== previous.playback.status)
       applyStatus(state.playback.status)

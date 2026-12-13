@@ -7,7 +7,7 @@
  * session follows the {@link MangaReaderEngine} the registry created, loads
  * the chapter list and languages, and keeps the reader's own preferences.
  */
-import type { MangaReaderEngine } from '@player/engines/manga'
+import type { MangaReaderEngine, ReadingState } from '@player/engines/manga'
 import type { MangaChapterInfo } from '@player/manga-sources'
 import type { PageAnimation } from '@player/utils/manga-animation'
 import type { VisualSettings } from '@player/utils/manga-visual'
@@ -17,7 +17,6 @@ import { loadLanguage, loadPrefs, savePrefs } from './prefs'
 import { switchSessionLanguage } from './switch-language'
 import { createSessionStore } from './store'
 import type { SessionStore } from './store'
-import type { ReadingState } from '@player/engines/manga'
 import type { MangaMenu, MangaSessionDeps, MangaSessionState } from './types'
 
 /** Imperative actions of the reader UI. */

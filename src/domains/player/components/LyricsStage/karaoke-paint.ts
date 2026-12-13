@@ -50,7 +50,10 @@ const findCursor = (words: WordTrack[], now: number): number => {
 const getState = (
   { startMs, endMs }: { startMs: number; endMs: number },
   now: number
-): WordState => (now < startMs ? 'future' : now >= endMs ? 'past' : 'active')
+): WordState => {
+  if (now < startMs) return 'future'
+  return now >= endMs ? 'past' : 'active'
+}
 
 const paintState = (word: WordTrack, now: number) => {
   const state = getState(word, now)

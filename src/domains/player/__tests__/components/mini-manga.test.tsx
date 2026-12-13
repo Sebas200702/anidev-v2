@@ -131,7 +131,7 @@ describe('manga mini-player', () => {
 
   it('keeps the drag handle and the media rect the layer follows', () => {
     mountMini()
-    expect(document.querySelectorAll('[data-mini-drag]').length).toBe(2)
+    expect(document.querySelectorAll('[data-mini-drag]')).toHaveLength(2)
     expect(document.querySelector('[data-mini-media]')).not.toBeNull()
   })
 })

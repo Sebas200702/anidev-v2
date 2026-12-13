@@ -61,6 +61,25 @@ const getFilteredTotal = (
 const orEmpty = <T>(value: PersonListPage<T> | null): PersonListPage<T> =>
   value ?? EMPTY
 
+/** Which paged sources the active tab needs. */
+const planLoads = (
+  counts: PersonProfile['counts'],
+  tab: string,
+  isFiltered: boolean
+) => {
+  const isOverview = tab === 'overview'
+  const hasAnime = counts.animeCredits > 0
+  const wantsCredits = !isFiltered && (isOverview || tab === 'credits')
+  return {
+    voices: !isFiltered && counts.voices > 0 && (isOverview || tab === 'roles'),
+    anime: wantsCredits && hasAnime,
+    manga:
+      wantsCredits &&
+      counts.mangaCredits > 0 &&
+      (tab === 'credits' || !hasAnime),
+  }
+}
+
 /**
  * Loads what the person page shows besides the profile, only what the active
  * tab needs: Overview gets the best known roles and the latest anime credits;
@@ -87,26 +106,21 @@ export const loadPersonSections = async (
   const at = isOverview ? 1 : page
   const active = isOverview ? undefined : filter
   const isFiltered = active !== undefined
-  const wantsVoices =
-    !isFiltered && counts.voices > 0 && (isOverview || tab === 'roles')
-  const wantsCredits = !isFiltered && (isOverview || tab === 'credits')
-  const hasAnime = counts.animeCredits > 0
+  const wants = planLoads(counts, tab, isFiltered)
   const [stats, voices, anime, manga, backdrop, filtered] =
     await Promise.allSettled([
       personStatsService.getStats(malId),
-      wantsVoices
+      wants.voices
         ? personService.getVoices(malId, { page: at, limit: size })
         : Promise.resolve({ value: EMPTY }),
-      wantsCredits && hasAnime
+      wants.anime
         ? personService.getCredits(malId, {
             page: at,
             limit: isOverview ? PEOPLE_OVERVIEW_LIMITS.credits : size,
             medium: 'anime',
           })
         : Promise.resolve({ value: EMPTY }),
-      wantsCredits &&
-      counts.mangaCredits > 0 &&
-      (tab === 'credits' || !hasAnime)
+      wants.manga
         ? personService.getCredits(malId, {
             page: at,
             limit: isOverview ? PEOPLE_OVERVIEW_LIMITS.credits : size,

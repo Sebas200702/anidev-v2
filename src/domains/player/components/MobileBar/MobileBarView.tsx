@@ -50,7 +50,7 @@ const TITLE =
   'focus-visible:outline-focus min-w-0 flex-1 rounded-editorial text-left focus-visible:outline-2 focus-visible:outline-offset-2'
 
 /** Bottom bar of the player on small screens. */
-export function MobileBarView(props: MobileBarViewProps) {
+export function MobileBarView(props: Readonly<MobileBarViewProps>) {
   const text = (
     <>
       <span className="font-heading text-on-surface block truncate text-[13px] font-bold">
@@ -67,10 +67,8 @@ export function MobileBarView(props: MobileBarViewProps) {
     </>
   )
   return (
-    // biome-ignore lint/a11y/useSemanticElements: landmark that takes swipes
-    <div
+    <section
       data-mobile-bar
-      role="region"
       aria-label="Player"
       onPointerDown={props.onPointerDown}
       onPointerUp={props.onPointerUp}
@@ -109,6 +107,6 @@ export function MobileBarView(props: MobileBarViewProps) {
         )}
         <MobileBarControls {...props} />
       </div>
-    </div>
+    </section>
   )
 }

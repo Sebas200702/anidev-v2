@@ -7,7 +7,7 @@
  * belong to one song: they are stored per song id and restored by `setSong`.
  */
 import { sortLayers } from '@player/utils/lyric-timing'
-import type { LyricLayer, LyricsSyncMode } from '@player/utils/lyric-timing'
+import type { LyricsSyncMode } from '@player/utils/lyric-timing'
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
 import {
@@ -22,7 +22,7 @@ import type { LyricsStyle } from './style'
 
 /** State and actions of the lyric preferences. */
 export interface LyricsPrefs {
-  layers: LyricLayer[]
+  layers: string[]
   /** The lyric view replaces the artwork in audio mode (LETRA ticket). */
   isVisible: boolean
   /** `line` (default): highlight whole lines; `auto`: word sync where reliable. */
@@ -37,7 +37,7 @@ export interface LyricsPrefs {
   isFitted: boolean
   setSong(songId?: number): void
   toggleFit(): void
-  toggleLayer(layer: LyricLayer): void
+  toggleLayer(layer: string): void
   toggleVisible(): void
   setSync(sync: LyricsPrefs['sync']): void
   /** Merges a (validated) change into the style. */

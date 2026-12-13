@@ -41,7 +41,7 @@ export const ABOUT_LINK_NETWORKS = [
 ] as const
 
 /** A biography line that is a `Key: value` fact. */
-export const ABOUT_FACT_LINE = /^([^:\n]{1,30}):\s*(.+)$/
+export const ABOUT_FACT_LINE = /^([^:\n]{1,30}):\s*(\S.*)$/
 
 /** An account name: optional `@`, then letters, digits, dots, underscores. */
 export const SOCIAL_HANDLE = /^@?[\w.]{1,40}$/

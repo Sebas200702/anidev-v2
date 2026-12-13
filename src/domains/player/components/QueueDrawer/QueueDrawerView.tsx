@@ -22,7 +22,7 @@ export function QueueDrawerView({
   children,
   onClose,
   panelRef,
-}: QueueDrawerViewProps) {
+}: Readonly<QueueDrawerViewProps>) {
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') onClose()
   }

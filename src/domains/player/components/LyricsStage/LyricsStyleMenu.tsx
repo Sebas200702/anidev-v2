@@ -20,7 +20,7 @@ export interface LyricsStyleMenuProps {
 }
 
 /** Icon button plus the panel it toggles. */
-export function LyricsStyleMenu(props: LyricsStyleMenuProps) {
+export function LyricsStyleMenu(props: Readonly<LyricsStyleMenuProps>) {
   const [isOpen, setIsOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const close = () => {

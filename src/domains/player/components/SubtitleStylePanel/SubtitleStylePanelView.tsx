@@ -25,7 +25,7 @@ export function SubtitleStylePanelView({
   onChange,
   onReset,
   onClose,
-}: SubtitleStylePanelViewProps) {
+}: Readonly<SubtitleStylePanelViewProps>) {
   return (
     <aside
       aria-label="Subtitle style"

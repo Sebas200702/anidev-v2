@@ -71,7 +71,7 @@ export const applyScrollLink = (layer: HTMLElement, link: ScrollLink): void => {
   }
   layer.style.width = link.width
   layer.style.height = link.height
-  if (layer.dataset.scrollLinked === undefined) layer.dataset.scrollLinked = ''
+  layer.dataset.scrollLinked ??= ''
 }
 
 /** Back to JS placement. */

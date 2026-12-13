@@ -31,7 +31,7 @@ const PILL =
   'font-label focus-visible:outline-focus rounded-editorial inline-flex h-9 cursor-pointer items-center gap-2 border-2 px-4 text-[11px] tracking-[0.18em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2'
 
 /** End-of-chapter card with the way forward. */
-export function ChapterEndCard(props: ChapterEndCardProps) {
+export function ChapterEndCard(props: Readonly<ChapterEndCardProps>) {
   const { chapterNumber, total } = props
   return (
     <div

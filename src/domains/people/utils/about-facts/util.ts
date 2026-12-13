@@ -16,11 +16,21 @@ import {
 } from './constants'
 import type { AboutFact, ParsedAbout } from './types'
 
-const FACT_LINE = /^(\p{L}[\p{L} '()/&.-]*?)\s*:\s*(.+)$/u
-const TRAILING_PUNCTUATION = /[\s,;]+$/
+const FACT_LINE = /^(\p{L}[\p{L} '()/&.-]*):\s*(\S.*)$/u
+const TRAILING_PUNCTUATION = new Set([',', ';'])
 const SPOILER = /~!.*?!~/gs
 const EMPTY_FACT = /^\p{L}[\p{L} '()/&.-]{0,29}:$/u
 const SOCIAL_LABELS = new Set<string>(SOCIAL_FACT_LABELS)
+
+const stripTrailingPunctuation = (value: string): string => {
+  let end = value.length
+  while (
+    end > 0 &&
+    (TRAILING_PUNCTUATION.has(value[end - 1]) || /\s/.test(value[end - 1]))
+  )
+    end -= 1
+  return value.slice(0, end)
+}
 
 const capitalize = (value: string) =>
   value.charAt(0).toUpperCase() + value.slice(1)
@@ -29,7 +39,7 @@ const toFact = (line: string): AboutFact | undefined => {
   const match = FACT_LINE.exec(line)
   if (!match) return undefined
   const label = match[1].trim()
-  const value = match[2].replace(TRAILING_PUNCTUATION, '')
+  const value = stripTrailingPunctuation(match[2])
   const isLabel =
     label.length <= FACT_LABEL_MAX_LENGTH &&
     label.split(/\s+/).length <= FACT_LABEL_MAX_WORDS

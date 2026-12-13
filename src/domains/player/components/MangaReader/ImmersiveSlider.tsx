@@ -19,7 +19,7 @@ export interface ImmersiveSliderProps {
 }
 
 /** Page seek slider. */
-export function ImmersiveSlider(props: ImmersiveSliderProps) {
+export function ImmersiveSlider(props: Readonly<ImmersiveSliderProps>) {
   const { position, total, direction, onSeek } = props
   const isRtl = direction === 'rtl'
   const percent = total === 0 ? 0 : ((position + 1) / total) * 100

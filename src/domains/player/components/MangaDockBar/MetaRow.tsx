@@ -28,7 +28,7 @@ const NEXT_HIGHLIGHT =
   'text-surface shadow-hard-sm border-neutral-50 bg-neutral-50'
 
 /** Metadata line with the chapter actions. */
-export function MetaRow(props: MetaRowProps) {
+export function MetaRow(props: Readonly<MetaRowProps>) {
   const { isLastPage } = props
   return (
     <div className="font-label -mt-1 flex items-center justify-between gap-4 text-xs tracking-[0.2em] whitespace-nowrap uppercase max-sm:text-[10px] max-sm:tracking-[0.14em]">

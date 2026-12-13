@@ -106,8 +106,6 @@ export const useBarModel = (
       language: {
         languages: session.languages,
         selectedKey: session.selectedKey,
-        subtitles: session.subtitles,
-        subtitleLanguage: session.subtitleLanguage,
         isSubtitleOff: session.isSubtitleOff,
         originalLabel: session.originalLabel,
         servers: session.servers,

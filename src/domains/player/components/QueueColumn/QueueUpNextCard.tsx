@@ -15,7 +15,10 @@ export interface QueueUpNextCardProps {
 }
 
 /** Next-chapter card. */
-export function QueueUpNextCard({ card, onSelect }: QueueUpNextCardProps) {
+export function QueueUpNextCard({
+  card,
+  onSelect,
+}: Readonly<QueueUpNextCardProps>) {
   const { uid, title, chapterLabel, artworkUrl } = card
   return (
     <section className="flex flex-col gap-3">

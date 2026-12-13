@@ -46,7 +46,9 @@ const BUTTON_CLASS = `${QUIET_CLASS} size-11!`
 const ICON = { className: 'size-5', strokeWidth: 1.75, 'aria-hidden': true }
 
 /** Fullscreen control row. */
-export function EpisodeFullscreenBarView(props: EpisodeFullscreenBarViewProps) {
+export function EpisodeFullscreenBarView(
+  props: Readonly<EpisodeFullscreenBarViewProps>
+) {
   const isPlaying = props.status === 'playing'
   return (
     <div

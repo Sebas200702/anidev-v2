@@ -59,7 +59,11 @@ export const buildCropScale = (settings: VisualSettings): number =>
 /** Brightness limits, percent. */
 export const BRIGHTNESS_RANGE = { min: 60, max: 120 } as const
 
-const BACKGROUNDS: readonly ReaderBackground[] = ['black', 'white', 'sepia']
+const BACKGROUNDS: ReadonlySet<string> = new Set<ReaderBackground>([
+  'black',
+  'white',
+  'sepia',
+])
 
 /** CSS `filter` for the page images; `none` when nothing changes. */
 export const buildVisualFilter = (settings: VisualSettings): string => {
@@ -103,7 +107,7 @@ export const parseVisual = (raw: string | null | undefined): VisualSettings => {
         )
       : DEFAULT_VISUAL.nightIntensity
   return {
-    background: BACKGROUNDS.includes(value.background as ReaderBackground)
+    background: BACKGROUNDS.has(value.background as ReaderBackground)
       ? (value.background as ReaderBackground)
       : DEFAULT_VISUAL.background,
     cropMargins: value.cropMargins === true,

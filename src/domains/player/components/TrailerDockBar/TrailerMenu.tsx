@@ -43,7 +43,7 @@ export interface TrailerMenuProps {
 }
 
 /** Ticket plus dropdown menu. */
-export function TrailerMenu(props: TrailerMenuProps) {
+export function TrailerMenu(props: Readonly<TrailerMenuProps>) {
   const [isOpen, setIsOpen] = useState(false)
   const rootRef = useRef<HTMLSpanElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)

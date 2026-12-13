@@ -15,12 +15,9 @@ export const scrollRowIntoView = (
 ): void => {
   const area = container.getBoundingClientRect()
   const box = row.getBoundingClientRect()
-  const delta =
-    box.top < area.top
-      ? box.top - area.top
-      : box.bottom > area.bottom
-        ? box.bottom - area.bottom
-        : 0
+  let delta = 0
+  if (box.top < area.top) delta = box.top - area.top
+  else if (box.bottom > area.bottom) delta = box.bottom - area.bottom
   if (delta === 0) return
   container.scrollTo({
     top: container.scrollTop + delta,

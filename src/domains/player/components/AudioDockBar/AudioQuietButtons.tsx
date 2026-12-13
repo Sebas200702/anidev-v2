@@ -31,7 +31,7 @@ export interface AudioQuietButtonsProps {
 const ICON = { 'aria-hidden': true, className: 'size-5', strokeWidth: 1.75 }
 
 /** Previous, next, mute and fullscreen. */
-export function AudioQuietButtons(props: AudioQuietButtonsProps) {
+export function AudioQuietButtons(props: Readonly<AudioQuietButtonsProps>) {
   return (
     <span className="ml-auto flex items-center gap-0.5 max-md:mr-[4.5rem]">
       <button

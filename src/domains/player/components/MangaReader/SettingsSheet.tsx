@@ -40,7 +40,7 @@ export interface SettingsSheetProps {
 }
 
 /** Side sheet with the reader's visual settings. */
-export function SettingsSheet(props: SettingsSheetProps) {
+export function SettingsSheet(props: Readonly<SettingsSheetProps>) {
   const { visual } = props
   return (
     <>

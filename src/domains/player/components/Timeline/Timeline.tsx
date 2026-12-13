@@ -54,7 +54,7 @@ export function Timeline({
   renderPreview,
   overlay,
   onSeek,
-}: TimelineProps) {
+}: Readonly<TimelineProps>) {
   const trackRef = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<number | null>(null)
   const ratio = duration > 0 ? clamp(position / duration) : 0

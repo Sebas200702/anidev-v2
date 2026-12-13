@@ -9,8 +9,10 @@
 import type { EpisodeDockLinks } from '@player/components/EpisodeDockBar'
 import { playNextEpisode } from '@player/components/EpisodeDockBar/next-episode'
 import { RESUME_ASK_MS, RESUME_TICKET_MS } from '@player/constants'
-import { resolveSkipAction } from '@player/engines/episode/chapters'
-import { createSkipVisibility } from '@player/engines/episode/chapters'
+import {
+  createSkipVisibility,
+  resolveSkipAction,
+} from '@player/engines/episode/chapters'
 import {
   episodeControls,
   useEpisodeSession,

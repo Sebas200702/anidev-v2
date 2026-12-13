@@ -98,7 +98,7 @@ const mount = async (languages = ['en', 'es', 'fr']) => {
   session.bind(engine)
   await engine.load(item, { signal: new AbortController().signal })
   await vi.waitFor(() =>
-    expect(session.store.getState().chapters.length).toBe(3)
+    expect(session.store.getState().chapters).toHaveLength(3)
   )
   await act(async () => {
     root.render(
@@ -284,7 +284,7 @@ describe('language', () => {
     await press(radio('French'))
     await vi.waitFor(() => expect(state().languageNotice).not.toBeNull())
     expect(state().language).toBe('en')
-    expect(host.querySelector('[role=status]')?.textContent).toContain('FR')
+    expect(host.querySelector('output')?.textContent).toContain('FR')
   })
 
   it('locks the ticket when only one language exists', async () => {

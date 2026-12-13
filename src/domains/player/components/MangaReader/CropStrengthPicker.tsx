@@ -22,7 +22,7 @@ const LABELS: Record<CropStrength, string> = {
 }
 
 /** Segmented strength choice. */
-export function CropStrengthPicker(props: CropStrengthPickerProps) {
+export function CropStrengthPicker(props: Readonly<CropStrengthPickerProps>) {
   return (
     <fieldset className="border-border-strong rounded-editorial m-0 flex overflow-hidden border p-0">
       <legend className="sr-only">Crop strength</legend>

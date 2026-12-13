@@ -13,15 +13,19 @@ import {
 } from './constants'
 import { ReaderMenu } from './ReaderMenu'
 
+type MenuPlacement = 'auto' | 'top' | 'bottom'
+
 /** Language popover: one row per readable language. */
-export function LanguageMenu(props: {
-  languages: readonly string[]
-  language: string
-  notice?: string | null
-  onPick: (language: string) => void
-  onClose: () => void
-  placement?: 'auto' | 'top' | 'bottom'
-}) {
+export function LanguageMenu(
+  props: Readonly<{
+    languages: readonly string[]
+    language: string
+    notice?: string | null
+    onPick: (language: string) => void
+    onClose: () => void
+    placement?: MenuPlacement
+  }>
+) {
   return (
     <ReaderMenu
       label="Chapter language"
@@ -48,7 +52,7 @@ export function LanguageMenu(props: {
 export function ReadingMenu(props: {
   mode: ReadingMode
   direction: ReadingDirection
-  onMode: (mode: ReadingMode) => void
+  onMode: (mode: Readonly<ReadingMode>) => void
   onDirection: (direction: ReadingDirection) => void
   onClose: () => void
   /** Shows the tap zone help; the row is hidden without it. */
@@ -100,7 +104,7 @@ export function ReadingMenu(props: {
 /** Fit popover. */
 export function FitMenu(props: {
   fit: FitMode
-  onPick: (fit: FitMode) => void
+  onPick: (fit: Readonly<FitMode>) => void
   onClose: () => void
   placement?: 'auto' | 'top' | 'bottom'
 }) {

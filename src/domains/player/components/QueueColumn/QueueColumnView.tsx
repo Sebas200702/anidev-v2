@@ -56,7 +56,7 @@ export interface QueueColumnViewProps {
 }
 
 /** Queue list with its groups and controls. */
-export function QueueColumnView(props: QueueColumnViewProps) {
+export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
   const { current, upcoming, history, actions } = props
   const listRef = useRef<HTMLUListElement>(null)
   const { drag, onGripDown } = useQueueDrag(listRef, actions.onMove)

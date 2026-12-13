@@ -32,7 +32,7 @@ export function ThumbnailTray({
   direction,
   onSeek,
   isInline = false,
-}: ThumbnailTrayProps) {
+}: Readonly<ThumbnailTrayProps>) {
   return (
     <div
       data-manga-tray

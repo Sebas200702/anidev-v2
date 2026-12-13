@@ -58,7 +58,7 @@ const getHeroLabel = (status: PlaybackStatus) => {
 }
 
 /** Docked audio-mode control block. */
-export function AudioDockBarView(props: AudioDockBarViewProps) {
+export function AudioDockBarView(props: Readonly<AudioDockBarViewProps>) {
   const { status } = props
   const isLoading = status === 'loading'
   const meta = props.artist ? `${props.artist} — ${props.title}` : props.title

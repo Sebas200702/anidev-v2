@@ -16,7 +16,7 @@ export interface QueueDrawerProps {
 }
 
 /** Opens from the mini-player on pages without a queue column. */
-export function QueueDrawer({ hasColumn }: QueueDrawerProps) {
+export function QueueDrawer({ hasColumn }: Readonly<QueueDrawerProps>) {
   const isOpen = usePlayerStore((state) => state.ui.isQueueOpen)
   const hasItems = usePlayerStore((state) => state.queue.order.length > 0)
   const panelRef = useRef<HTMLElement>(null)

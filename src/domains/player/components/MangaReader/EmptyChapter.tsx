@@ -20,7 +20,7 @@ export interface EmptyChapterProps {
 const DISABLED = 'disabled:cursor-not-allowed disabled:opacity-40'
 
 /** Empty chapter state. */
-export function EmptyChapter(props: EmptyChapterProps) {
+export function EmptyChapter(props: Readonly<EmptyChapterProps>) {
   return (
     <div
       data-manga-empty

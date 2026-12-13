@@ -23,7 +23,7 @@ export function MenuItem({
   reason,
   onSelect,
   children,
-}: MenuItemProps) {
+}: Readonly<MenuItemProps>) {
   return (
     <button
       type="button"

@@ -52,7 +52,9 @@ function upscalerAvailability(
 
 /** Resolves backend and per-option availability from the environment. */
 export function detectCapabilities(env: CapabilityEnv): FilterCapabilities {
-  const backend = env.webgpu ? 'webgpu' : env.webgl2 ? 'webgl2' : null
+  let backend: FilterCapabilities['backend'] = null
+  if (env.webgpu) backend = 'webgpu'
+  else if (env.webgl2) backend = 'webgl2'
   const supported = backend !== null
   return {
     backend,

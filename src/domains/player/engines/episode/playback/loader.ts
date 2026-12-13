@@ -70,6 +70,15 @@ export interface PollOptions {
   sleep?: (ms: number) => Promise<void>
 }
 
+const fetchPlayback = async (
+  url: string,
+  signal: AbortSignal,
+  fetchImpl: typeof fetch
+) => {
+  const response = await fetchImpl(url, { signal })
+  return response.ok ? parsePlaybackResponse(await response.json()) : undefined
+}
+
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
 /**
@@ -89,16 +98,12 @@ export const pollPlayback = async ({
     if (attempt > 0) await sleep(delays[attempt - 1] ?? 0)
     if (signal.aborted) return
     try {
-      const response = await fetchImpl(url, { signal })
-      const result = response.ok
-        ? parsePlaybackResponse(await response.json())
-        : undefined
+      const result = await fetchPlayback(url, signal, fetchImpl)
       if (signal.aborted) return
-      if (result) {
-        held = held ? mergePlayback(held, result.data) : result.data
-        onData(held)
-        if (!result.pending) return
-      }
+      if (!result) continue
+      held = held ? mergePlayback(held, result.data) : result.data
+      onData(held)
+      if (!result.pending) return
     } catch {
       if (signal.aborted) return
     }

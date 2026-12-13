@@ -41,7 +41,7 @@ export function QueueGroup({
   drag,
   listRef,
   action,
-}: QueueGroupProps) {
+}: Readonly<QueueGroupProps>) {
   if (rows.length === 0) return null
   const others = rows.filter((row) => row.uid !== drag?.uid)
   const slotUid = others[drag?.over ?? -1]?.uid

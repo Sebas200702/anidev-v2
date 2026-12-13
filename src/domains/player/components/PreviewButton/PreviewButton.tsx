@@ -33,7 +33,7 @@ export function PreviewButton({
   audioUrl,
   duration,
   className,
-}: PreviewButtonProps) {
+}: Readonly<PreviewButtonProps>) {
   const state = usePreview((current) => current)
   const ref = useRef<HTMLButtonElement>(null)
   const source = { audioUrl: audioUrl ?? undefined, duration }

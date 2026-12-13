@@ -79,7 +79,10 @@ export function createVideoEnhance(deps: VideoEnhanceDeps): VideoEnhance {
   const build = async (caps: FilterCapabilities, mine: number) => {
     if (!caps.backend) return
     const backend = await loadBackend(caps.backend)
-    if (mine !== ticket) return void backend?.dispose()
+    if (mine !== ticket) {
+      backend?.dispose()
+      return
+    }
     if (!backend) return runtime.setState({ notice: 'failed' })
     canvas = backend.canvas
     canvas.className = 'absolute inset-0 size-full object-contain'

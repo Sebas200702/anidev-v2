@@ -27,7 +27,7 @@ export interface SubtitleStyleFieldsProps {
 export function SubtitleStyleFields({
   style,
   onChange,
-}: SubtitleStyleFieldsProps) {
+}: Readonly<SubtitleStyleFieldsProps>) {
   return (
     <>
       <Field label="Font">

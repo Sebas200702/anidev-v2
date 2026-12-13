@@ -16,7 +16,7 @@ export interface CastStageViewProps {
 }
 
 /** Scrim with the destination and the way back. */
-export function CastStageView({ label, onStop }: CastStageViewProps) {
+export function CastStageView({ label, onStop }: Readonly<CastStageViewProps>) {
   return (
     <div
       data-cast-stage
@@ -28,12 +28,9 @@ export function CastStageView({ label, onStop }: CastStageViewProps) {
           strokeWidth={1.75}
           className="text-editorial-ink size-14 group-data-[mode=mini]/layer:size-7"
         />
-        <p
-          role="status"
-          className="font-label text-lg tracking-[0.12em] text-neutral-50 uppercase group-data-[mode=mini]/layer:text-[11px]"
-        >
+        <output className="block font-label text-lg tracking-[0.12em] text-neutral-50 uppercase group-data-[mode=mini]/layer:text-[11px]">
           {label}
-        </p>
+        </output>
         <p className="text-sm text-neutral-300 group-data-[mode=mini]/layer:hidden">
           Filtros de imagen desactivados mientras transmites. La calidad la
           decide el dispositivo.

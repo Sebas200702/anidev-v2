@@ -55,7 +55,7 @@ export interface MusicTicketsProps {
 const ICON = { 'aria-hidden': true, className: 'size-4', strokeWidth: 1.75 }
 
 /** Row of music tickets. */
-export function MusicTickets(props: MusicTicketsProps) {
+export function MusicTickets(props: Readonly<MusicTicketsProps>) {
   const { mode, version, resolution } = props
   const isVideo = mode === 'video'
   return (

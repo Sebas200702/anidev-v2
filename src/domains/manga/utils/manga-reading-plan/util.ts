@@ -32,7 +32,7 @@ export const pickFirstChapter = <T extends ChapterRef>(
 ): T | undefined => {
   const numbered = chapters.filter(({ number }) => Number.isFinite(number))
   const pool = numbered.length > 0 ? numbered : [...chapters]
-  return pool.sort(byReadingOrder)[0]
+  return pool.toSorted(byReadingOrder)[0]
 }
 
 /** Chooses the chapter the primary action opens. */

@@ -31,7 +31,7 @@ const BUTTON =
   'font-label focus-visible:outline-focus rounded-editorial pointer-events-auto h-8 cursor-pointer border-2 border-neutral-50 px-3 text-[11px] tracking-[0.16em] text-neutral-50 uppercase hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2'
 
 /** Readout and notice, stacked at the top left of the media. */
-export function EnhanceOverlays(props: EnhanceOverlaysProps) {
+export function EnhanceOverlays(props: Readonly<EnhanceOverlaysProps>) {
   const { frameMs, notice } = props
   if (frameMs === null && !notice) return null
   return (
@@ -46,8 +46,7 @@ export function EnhanceOverlays(props: EnhanceOverlaysProps) {
         </p>
       ) : null}
       {notice ? (
-        <div
-          role="status"
+        <output
           data-enhance-notice
           className="bg-surface-overlay rounded-editorial pointer-events-auto flex flex-col gap-3 border-2 border-neutral-500 p-3"
         >
@@ -67,7 +66,7 @@ export function EnhanceOverlays(props: EnhanceOverlaysProps) {
               Turn off enhancement
             </button>
           ) : null}
-        </div>
+        </output>
       ) : null}
     </div>
   )

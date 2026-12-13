@@ -19,7 +19,11 @@ export interface UpscalerGridProps {
 }
 
 /** Radio cards. */
-export function UpscalerGrid({ value, caps, onChange }: UpscalerGridProps) {
+export function UpscalerGrid({
+  value,
+  caps,
+  onChange,
+}: Readonly<UpscalerGridProps>) {
   return (
     <fieldset className="m-0 grid min-w-0 gap-2 border-0 p-0 sm:grid-cols-2">
       <legend className="sr-only">Upscaler</legend>

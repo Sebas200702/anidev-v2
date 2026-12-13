@@ -30,7 +30,7 @@ export function EnhanceMenuContent({
   notice,
   onChoose,
   onOpenSettings,
-}: EnhanceMenuContentProps) {
+}: Readonly<EnhanceMenuContentProps>) {
   return (
     <>
       <MenuItem
@@ -66,9 +66,9 @@ export function EnhanceMenuContent({
         </MenuItem>
       ))}
       {notice ? (
-        <p role="status" className="text-warning px-3 py-1.5 text-[11px]">
+        <output className="block text-warning px-3 py-1.5 text-[11px]">
           {notice}
-        </p>
+        </output>
       ) : null}
       {menu.hint ? (
         <p className="px-3 py-1.5 text-[11px] text-neutral-400">{menu.hint}</p>

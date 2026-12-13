@@ -21,7 +21,7 @@ export interface FullscreenQueuePanelProps {
 export function FullscreenQueuePanel({
   children,
   onClose,
-}: FullscreenQueuePanelProps) {
+}: Readonly<FullscreenQueuePanelProps>) {
   const panelRef = useRef<HTMLElement>(null)
   useEffect(() => {
     panelRef.current?.focus({ preventScroll: true })

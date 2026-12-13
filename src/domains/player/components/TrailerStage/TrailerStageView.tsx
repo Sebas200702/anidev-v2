@@ -40,7 +40,7 @@ const swapPoster =
   }
 
 /** Poster, scrim and the state's content. */
-export function TrailerStageView(props: TrailerStageViewProps) {
+export function TrailerStageView(props: Readonly<TrailerStageViewProps>) {
   const { state } = props
   const isLoading = state === 'loading'
   const scrimClass = {
@@ -81,12 +81,12 @@ export function TrailerStageView(props: TrailerStageViewProps) {
           </button>
         ) : null}
         {isLoading ? (
-          <div role="status" className="flex flex-col items-center gap-3">
+          <output className="flex flex-col items-center gap-3">
             <LoadingSpinner />
             <span className="font-label text-xs tracking-[0.16em] text-neutral-50 uppercase group-data-[mode=mini]/layer:hidden">
               Loading…
             </span>
-          </div>
+          </output>
         ) : null}
         {state === 'ended' || state === 'error' ? (
           <TrailerStageActions

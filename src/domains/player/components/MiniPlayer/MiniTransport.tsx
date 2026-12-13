@@ -31,7 +31,7 @@ export interface MiniTransportProps {
 }
 
 /** Previous, play/pause, next, time and the optional queue button. */
-export function MiniTransport(props: MiniTransportProps) {
+export function MiniTransport(props: Readonly<MiniTransportProps>) {
   const BUTTON = MINI_BUTTON
   const isPlaying = props.status === 'playing'
   return (

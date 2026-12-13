@@ -5,12 +5,12 @@
  */
 import type { PassId } from '../../types'
 import { DEBLOCK_BODY, DENOISE_BODY } from './cleanup'
-import { COPY_BODY, FRAGMENT_HEADER, VERTEX_SOURCE } from './common'
+import { COPY_BODY, FRAGMENT_HEADER } from './common'
 import { DEBAND_BODY } from './deband'
 import { EASU_BODY } from './easu'
 import { CAS_BODY, RCAS_BODY } from './sharpen'
 
-export { VERTEX_SOURCE }
+export { VERTEX_SOURCE } from './common'
 
 /** Passes this backend can run today. */
 export const GL_PASS_BODIES: Partial<Record<PassId, string>> = {

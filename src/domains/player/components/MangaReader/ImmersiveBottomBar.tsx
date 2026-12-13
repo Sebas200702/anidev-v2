@@ -42,21 +42,15 @@ export interface ImmersiveBottomBarProps {
 }
 
 /** Bottom chrome of the fullscreen reader. */
-export function ImmersiveBottomBar(props: ImmersiveBottomBarProps) {
+export function ImmersiveBottomBar(props: Readonly<ImmersiveBottomBarProps>) {
   const { direction } = props
   const isVertical = direction === 'vertical'
   const isRtl = direction === 'rtl'
   const [shown, total] = props.counter.split(' / ')
-  const previousIcon = isVertical
-    ? IconChevronUp
-    : isRtl
-      ? IconChevronRight
-      : IconChevronLeft
-  const nextIcon = isVertical
-    ? IconChevronDown
-    : isRtl
-      ? IconChevronLeft
-      : IconChevronRight
+  const horizontalPrevious = isRtl ? IconChevronRight : IconChevronLeft
+  const horizontalNext = isRtl ? IconChevronLeft : IconChevronRight
+  const previousIcon = isVertical ? IconChevronUp : horizontalPrevious
+  const nextIcon = isVertical ? IconChevronDown : horizontalNext
   const PreviousIcon = previousIcon
   const NextIcon = nextIcon
   const previous = (

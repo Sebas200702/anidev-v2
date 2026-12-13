@@ -27,7 +27,7 @@ export interface BufferingRingProps {
 }
 
 /** Ring over the frame while the episode stalls. */
-export function BufferingRing({ kind }: BufferingRingProps) {
+export function BufferingRing({ kind }: Readonly<BufferingRingProps>) {
   const status = usePlaybackStatus()
   const isBuffering = useEpisodeSession((state) => state.isBuffering)
   if (!isRingShown(kind, status, isBuffering)) return null

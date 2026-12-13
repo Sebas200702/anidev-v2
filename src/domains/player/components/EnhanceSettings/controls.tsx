@@ -20,7 +20,12 @@ export interface FieldProps {
 }
 
 /** Label, optional hint and the control on the right. */
-export function Field({ label, hint, isWarning, children }: FieldProps) {
+export function Field({
+  label,
+  hint,
+  isWarning,
+  children,
+}: Readonly<FieldProps>) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-700 py-3">
       <div className="min-w-0 flex-1">
@@ -56,7 +61,7 @@ export function Segmented<T extends string | number>({
   options,
   isDisabled,
   onChange,
-}: SegmentedProps<T>) {
+}: Readonly<SegmentedProps<T>>) {
   return (
     <fieldset className="m-0 flex min-w-0 flex-wrap gap-1.5 border-0 p-0">
       <legend className="sr-only">{label}</legend>
@@ -85,7 +90,12 @@ export interface SwitchProps {
 }
 
 /** On/off switch. */
-export function Switch({ label, isOn, isDisabled, onChange }: SwitchProps) {
+export function Switch({
+  label,
+  isOn,
+  isDisabled,
+  onChange,
+}: Readonly<SwitchProps>) {
   return (
     <button
       type="button"

@@ -12,11 +12,7 @@
  * text. Clicking a synced line seeks to it.
  */
 import { getLineLayers, stripWordTags } from '@player/utils/lyric-timing'
-import type {
-  LineSyncPlan,
-  LyricLayer,
-  LyricLine,
-} from '@player/utils/lyric-timing'
+import type { LineSyncPlan, LyricLine } from '@player/utils/lyric-timing'
 import { Fragment } from 'react'
 import { LyricsWord } from './LyricsWord'
 
@@ -30,7 +26,7 @@ export interface LyricsLineProps {
   /** Word-sync decision; `line` (or none) renders the line as one unit. */
   plan?: LineSyncPlan
   state: LyricLineState
-  layers: LyricLayer[]
+  layers: string[]
   /** Layers being translated: a skeleton bar stands in for the text. */
   loadingLayers?: string[]
   isFullscreen?: boolean
@@ -47,7 +43,7 @@ export function LyricsLine({
   loadingLayers = [],
   isFullscreen = false,
   onSeek,
-}: LyricsLineProps) {
+}: Readonly<LyricsLineProps>) {
   const line = lines[index]
   const [main, ...others] = getLineLayers(line, layers)
   const isActive = state === 'active'

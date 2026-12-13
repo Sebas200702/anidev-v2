@@ -17,7 +17,9 @@ import {
 const ICON = 'text-brand-300 size-3.5'
 
 /** Direction pill. */
-export function DirectionPill(props: { direction: ReadingDirection }) {
+export function DirectionPill(
+  props: Readonly<{ direction: ReadingDirection }>
+) {
   const { direction } = props
   return (
     <span

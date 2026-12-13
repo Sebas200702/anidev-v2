@@ -38,7 +38,7 @@ const PRESET_OPTIONS = PRESETS.map(
 )
 
 /** Panel body: banner, preset, scaling and the advanced fields. */
-export function EnhanceSettingsView(props: EnhanceSettingsViewProps) {
+export function EnhanceSettingsView(props: Readonly<EnhanceSettingsViewProps>) {
   const { settings, caps, banner } = props
   const copy = BANNER_COPY[banner]
   const isBlocked = banner !== 'ready'

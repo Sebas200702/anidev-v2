@@ -16,11 +16,14 @@ export interface ZoomMinimapProps {
   onReset: () => void
 }
 
-const percent = (value: number) =>
-  `${(value * 100).toFixed(2).replace(/\.?0+$/, '')}%`
+const percent = (value: number) => `${Number((value * 100).toFixed(2))}%`
 
 /** Minimap plus reset pill. */
-export function ZoomMinimap({ url, rect, onReset }: ZoomMinimapProps) {
+export function ZoomMinimap({
+  url,
+  rect,
+  onReset,
+}: Readonly<ZoomMinimapProps>) {
   return (
     <>
       <button

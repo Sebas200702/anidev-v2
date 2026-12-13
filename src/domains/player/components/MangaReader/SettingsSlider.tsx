@@ -22,7 +22,7 @@ const TRACK =
   '[&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-runnable-track]:bg-transparent [&::-moz-range-track]:h-1 [&::-moz-range-track]:bg-transparent [&::-webkit-slider-thumb]:-mt-[5px]'
 
 /** Range input with the sheet's track. */
-export function SettingsSlider(props: SettingsSliderProps) {
+export function SettingsSlider(props: Readonly<SettingsSliderProps>) {
   const percent = ((props.value - props.min) / (props.max - props.min)) * 100
   return (
     <input

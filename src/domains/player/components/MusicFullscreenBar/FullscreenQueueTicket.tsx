@@ -16,7 +16,9 @@ export interface FullscreenQueueTicketProps {
 }
 
 /** Queue toggle with the number of tracks. */
-export function FullscreenQueueTicket(props: FullscreenQueueTicketProps) {
+export function FullscreenQueueTicket(
+  props: Readonly<FullscreenQueueTicketProps>
+) {
   return (
     <button
       type="button"

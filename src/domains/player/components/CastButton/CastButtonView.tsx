@@ -25,7 +25,7 @@ const labelOf = ({ phase, device }: CastButtonViewProps) => {
 }
 
 /** Cast icon button; renders nothing when no device can be reached. */
-export function CastButtonView(props: CastButtonViewProps) {
+export function CastButtonView(props: Readonly<CastButtonViewProps>) {
   if (props.phase === 'unavailable') return null
   const label = labelOf(props)
   return (

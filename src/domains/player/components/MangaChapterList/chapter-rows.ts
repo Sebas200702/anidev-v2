@@ -16,6 +16,16 @@ export interface ChapterRow {
   state: ChapterRowState
 }
 
+const getRowState = (
+  chapter: MangaChapterInfo,
+  currentChapterId: string,
+  currentNumber: number | undefined
+): ChapterRowState => {
+  if (chapter.chapterId === currentChapterId) return 'current'
+  const isBefore = currentNumber !== undefined && chapter.number < currentNumber
+  return isBefore ? 'read' : 'unread'
+}
+
 /**
  * Rows of the list, ordered newest first, like the manga page's list. Chapters before the current
  * one count as read: the session keeps one page per chapter, not a history.
@@ -32,12 +42,7 @@ export const getChapterRows = (
     chapter,
     label: `Chapter ${chapter.number}`,
     title: chapter.title?.trim() || null,
-    state:
-      chapter.chapterId === currentChapterId
-        ? 'current'
-        : currentNumber !== undefined && chapter.number < currentNumber
-          ? 'read'
-          : 'unread',
+    state: getRowState(chapter, currentChapterId, currentNumber),
   }))
 }
 

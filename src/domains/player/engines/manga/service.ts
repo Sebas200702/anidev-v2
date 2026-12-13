@@ -90,8 +90,13 @@ export class MangaEngine implements MediaEngine<MangaItem> {
     if (target !== null) this.moveTo(target)
   }
 
-  setVolume(): void {}
-  setRate(): void {}
+  setVolume(): void {
+    // Pages carry no sound.
+  }
+
+  setRate(): void {
+    // Pages have no playback rate.
+  }
 
   /** Records a page's real size so wide pages are found in double mode. */
   reportPageSize(index: number, width: number, height: number): void {

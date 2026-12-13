@@ -131,6 +131,8 @@ describe('quick-search typing, Enter and close', () => {
   it('closes a dialog whose parts are gone without failing', () => {
     document.body.innerHTML = '<dialog id="quick-search"></dialog>'
     const dialog = document.querySelector('dialog') as Element
-    dialog.dispatchEvent(new win.Event('close') as never)
+    expect(() =>
+      dialog.dispatchEvent(new win.Event('close') as never)
+    ).not.toThrow()
   })
 })

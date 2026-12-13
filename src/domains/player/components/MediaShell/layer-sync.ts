@@ -59,7 +59,7 @@ const applyAnchor = (element: HTMLElement) => {
   element.style.removeProperty('transform')
   element.style.removeProperty('width')
   element.style.removeProperty('height')
-  if (element.dataset.anchored === undefined) element.dataset.anchored = ''
+  element.dataset.anchored ??= ''
 }
 
 const apply = () => {

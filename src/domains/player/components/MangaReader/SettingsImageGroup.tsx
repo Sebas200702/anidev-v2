@@ -17,7 +17,7 @@ export interface SettingsImageGroupProps {
 }
 
 /** Image group. */
-export function SettingsImageGroup(props: SettingsImageGroupProps) {
+export function SettingsImageGroup(props: Readonly<SettingsImageGroupProps>) {
   if (!props.onToggle) return null
   return (
     <div className={GROUP}>
@@ -26,7 +26,7 @@ export function SettingsImageGroup(props: SettingsImageGroupProps) {
         <span className="flex items-center gap-2">
           <IconSparkles aria-hidden="true" className="size-4" />
           <span>
-            Enhance image
+            Enhance image{' '}
             <small className="block text-xs font-normal text-neutral-400">
               Sharper pages, on your device
             </small>

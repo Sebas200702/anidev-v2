@@ -27,6 +27,13 @@ const PIVOT = 'en'
  * @param options - Service URL, optional key and fetch
  * @throws Error from `translate` on HTTP failure or a mismatched answer
  */
+/** Drops the slashes that end a base URL. */
+const trimTrailingSlashes = (value: string): string => {
+  let end = value.length
+  while (end > 0 && value[end - 1] === '/') end -= 1
+  return value.slice(0, end)
+}
+
 export const createLibreTranslateProvider = ({
   url,
   apiKey,
@@ -38,7 +45,7 @@ export const createLibreTranslateProvider = ({
     source: string,
     target: string
   ): Promise<unknown> => {
-    const response = await doFetch(`${url.replace(/\/+$/, '')}/translate`, {
+    const response = await doFetch(`${trimTrailingSlashes(url)}/translate`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       signal: AbortSignal.timeout(timeoutMs),

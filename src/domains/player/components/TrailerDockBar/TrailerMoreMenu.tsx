@@ -29,7 +29,7 @@ interface MoreItemProps {
   onSelect: () => void
 }
 
-function MoreItem({ label, isChecked, onSelect }: MoreItemProps) {
+function MoreItem({ label, isChecked, onSelect }: Readonly<MoreItemProps>) {
   return (
     <button
       type="button"
@@ -47,7 +47,7 @@ function MoreItem({ label, isChecked, onSelect }: MoreItemProps) {
 }
 
 /** "More" ticket plus its popover. */
-export function TrailerMoreMenu(props: TrailerTicketsProps) {
+export function TrailerMoreMenu(props: Readonly<TrailerTicketsProps>) {
   const [isOpen, setIsOpen] = useState(false)
   const rootRef = useRef<HTMLSpanElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
