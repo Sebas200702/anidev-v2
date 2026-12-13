@@ -40,7 +40,13 @@ export type SubtitleFont = 'body' | 'serif' | 'mono'
 export type SubtitleColor = 'white' | 'yellow' | 'brand' | 'green'
 
 /** Outline of the subtitle text. */
-export type SubtitleOutline = 'none' | 'thin' | 'thick'
+export type SubtitleOutline = 'none' | 'thin' | 'medium' | 'thick'
+
+/** How the text edge is drawn: glyph-following stroke or soft drop shadow. */
+export type SubtitleEdge = 'outline' | 'shadow'
+
+/** Colour of the text edge. */
+export type SubtitleEdgeColor = 'black' | 'white' | 'brand'
 
 /** How the episode subtitles are drawn (E11). */
 export interface SubtitleStyle {
@@ -50,7 +56,10 @@ export interface SubtitleStyle {
   color: SubtitleColor
   /** Background opacity, 0-1. */
   backgroundOpacity: number
+  /** Edge width; `none` turns the edge off. */
   outline: SubtitleOutline
+  edge: SubtitleEdge
+  edgeColor: SubtitleEdgeColor
   /** Vertical position from the bottom edge, 0-100 (slider scale). */
   position: number
 }

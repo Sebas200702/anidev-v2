@@ -15,6 +15,10 @@ import { type SubtitleCss, styleToCss } from '../subtitle-style/util'
 const BOX_PADDING = '0.15em 0.5em'
 const STACK_GAP = '0.2em'
 
+/** `paint-order` on HTML text: Chromium, Firefox and Safari (recent). */
+const supportsStrokeUnderFill = (doc: Document): boolean =>
+  doc.defaultView?.CSS?.supports?.('paint-order', 'stroke fill') ?? false
+
 const buildBox = (doc: Document, cue: CueLayout, css: SubtitleCss) => {
   const box = doc.createElement('div')
   box.dataset.subtitleCue = ''
@@ -71,8 +75,17 @@ export const renderCues = (
     `font-family:${css.fontFamily}`,
     `font-size:${css.fontSize}`,
     `color:${css.color}`,
-    `text-shadow:${css.textShadow}`,
   ].join(';')
+  const isStroked = css.strokeWidth !== '0' && supportsStrokeUnderFill(doc)
+  root.style.setProperty('text-shadow', isStroked ? 'none' : css.textShadow)
+  if (isStroked) {
+    root.style.setProperty(
+      '-webkit-text-stroke',
+      `${css.strokeWidth} ${css.strokeColor}`
+    )
+    root.style.setProperty('paint-order', 'stroke fill')
+    root.style.setProperty('stroke-linejoin', 'round')
+  }
   host.append(root)
   if (cues.stacked.length > 0) {
     const stack = doc.createElement('div')

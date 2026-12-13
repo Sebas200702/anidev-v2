@@ -5,6 +5,8 @@
  */
 import type {
   SubtitleColor,
+  SubtitleEdge,
+  SubtitleEdgeColor,
   SubtitleFont,
   SubtitleOutline,
 } from '@player/types'
@@ -19,7 +21,14 @@ export const SUBTITLE_COLORS: readonly SubtitleColor[] = [
 export const SUBTITLE_OUTLINES: readonly SubtitleOutline[] = [
   'none',
   'thin',
+  'medium',
   'thick',
+]
+export const SUBTITLE_EDGES: readonly SubtitleEdge[] = ['outline', 'shadow']
+export const SUBTITLE_EDGE_COLORS: readonly SubtitleEdgeColor[] = [
+  'black',
+  'white',
+  'brand',
 ]
 
 /** Font stacks; the body and label fonts are design tokens. */
@@ -37,11 +46,22 @@ export const COLOR_VALUE: Record<SubtitleColor, string> = {
   green: 'var(--color-success)',
 }
 
-/** Outline thickness in px; `none` draws no outline. */
-export const OUTLINE_PX: Record<SubtitleOutline, number> = {
+/**
+ * Visible edge width in em (scales with the font size and the fullscreen
+ * container); `none` draws no edge.
+ */
+export const OUTLINE_EM: Record<SubtitleOutline, number> = {
   none: 0,
-  thin: 1,
-  thick: 2,
+  thin: 0.04,
+  medium: 0.07,
+  thick: 0.1,
+}
+
+/** Edge colours: black is the legacy outline, the rest are design tokens. */
+export const EDGE_COLOR_VALUE: Record<SubtitleEdgeColor, string> = {
+  black: 'rgb(0 0 0)',
+  white: 'var(--color-neutral-50)',
+  brand: 'var(--color-brand-300)',
 }
 
 /** Font size of a 100 % subtitle, in container-width percent. */

@@ -46,6 +46,8 @@ export const DEFAULT_SUBTITLE_STYLE: SubtitleStyle = {
   color: 'white',
   backgroundOpacity: 0.6,
   outline: 'thin',
+  edge: 'outline',
+  edgeColor: 'black',
   position: 20,
 }
 

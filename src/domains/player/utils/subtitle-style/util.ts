@@ -12,9 +12,12 @@ import {
   MAX_BOTTOM_PERCENT,
   MIN_BOTTOM_PERCENT,
   MIN_FONT_PX,
-  OUTLINE_PX,
+  EDGE_COLOR_VALUE,
+  OUTLINE_EM,
   SIZE_RANGE,
   SUBTITLE_COLORS,
+  SUBTITLE_EDGE_COLORS,
+  SUBTITLE_EDGES,
   SUBTITLE_FONTS,
   SUBTITLE_OUTLINES,
 } from './constants'
@@ -25,23 +28,52 @@ export interface SubtitleCss {
   fontSize: string
   color: string
   backgroundColor: string
+  /** Edge as shadows: the soft drop shadow, or the outline fallback ring. */
   textShadow: string
+  /**
+   * Glyph-following stroke width (`0` for no stroke). Painted under the fill
+   * (`paint-order: stroke fill`), so it is twice the visible edge width.
+   */
+  strokeWidth: string
+  strokeColor: string
   /** Offset from the bottom edge of the video. */
   bottom: string
 }
 
-const OUTLINE_COLOR = 'rgb(0 0 0)'
-
-const outlineShadow = (px: number): string => {
-  if (px === 0) return 'none'
-  return [
-    [-px, -px],
-    [px, -px],
-    [-px, px],
-    [px, px],
+/** Eight-direction ring: the outline where `paint-order` is unsupported. */
+const ringShadow = (em: number, color: string): string =>
+  [
+    [-em, 0],
+    [em, 0],
+    [0, -em],
+    [0, em],
+    [-em, -em],
+    [em, -em],
+    [-em, em],
+    [em, em],
   ]
-    .map(([x, y]) => `${x}px ${y}px 0 ${OUTLINE_COLOR}`)
+    .map(([x, y]) => `${x}em ${y}em 0 ${color}`)
     .join(', ')
+
+const dropShadow = (em: number, color: string): string =>
+  `0 ${em}em ${+(em * 2).toFixed(3)}em ${color}, 0 ${+(em / 2).toFixed(3)}em ${+(em / 2).toFixed(3)}em ${color}`
+
+const edgeCss = (style: SubtitleStyle) => {
+  const em = OUTLINE_EM[style.outline]
+  const color = EDGE_COLOR_VALUE[style.edgeColor]
+  if (em === 0)
+    return { textShadow: 'none', strokeWidth: '0', strokeColor: color }
+  if (style.edge === 'shadow')
+    return {
+      textShadow: dropShadow(em, color),
+      strokeWidth: '0',
+      strokeColor: color,
+    }
+  return {
+    textShadow: ringShadow(em, color),
+    strokeWidth: `${+(em * 2).toFixed(3)}em`,
+    strokeColor: color,
+  }
 }
 
 /** Bottom offset, in percent of the video height, of a slider value. */
@@ -56,7 +88,7 @@ export const styleToCss = (style: SubtitleStyle): SubtitleCss => ({
   fontSize: `max(${MIN_FONT_PX}px, ${+((style.size / 100) * BASE_SIZE_CQW).toFixed(2)}cqw)`,
   color: COLOR_VALUE[style.color],
   backgroundColor: `rgb(0 0 0 / ${style.backgroundOpacity})`,
-  textShadow: outlineShadow(OUTLINE_PX[style.outline]),
+  ...edgeCss(style),
   bottom: `${+bottomPercent(style.position).toFixed(2)}%`,
 })
 
@@ -90,6 +122,8 @@ export const sanitizeSubtitleStyle = (raw: Raw): SubtitleStyle => {
       defaults.backgroundOpacity
     ),
     outline: oneOf(raw.outline, SUBTITLE_OUTLINES, defaults.outline),
+    edge: oneOf(raw.edge, SUBTITLE_EDGES, defaults.edge),
+    edgeColor: oneOf(raw.edgeColor, SUBTITLE_EDGE_COLORS, defaults.edgeColor),
     position: inRange(raw.position, 0, 100, defaults.position),
   }
 }

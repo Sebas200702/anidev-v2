@@ -38,11 +38,33 @@ describe('styleToCss', () => {
     )
   })
 
-  it('turns the outline off or thick', () => {
+  it('turns the edge off, or draws it in em so it scales with the font', () => {
     const none = styleToCss({ ...DEFAULT_SUBTITLE_STYLE, outline: 'none' })
     const thick = styleToCss({ ...DEFAULT_SUBTITLE_STYLE, outline: 'thick' })
     expect(none.textShadow).toBe('none')
-    expect(thick.textShadow).toContain('2px')
+    expect(none.strokeWidth).toBe('0')
+    expect(thick.strokeWidth).toBe('0.2em')
+    expect(thick.textShadow).toContain('0.1em 0.1em 0 rgb(0 0 0)')
+    expect(
+      thick.textShadow.split('),').length + thick.textShadow.split(', ').length
+    ).toBeGreaterThan(8)
+  })
+
+  it('colours the edge from tokens and keeps it independent of the background', () => {
+    const white = styleToCss({
+      ...DEFAULT_SUBTITLE_STYLE,
+      edgeColor: 'white',
+      backgroundOpacity: 0,
+    })
+    expect(white.strokeColor).toBe('var(--color-neutral-50)')
+    expect(white.backgroundColor).toBe('rgb(0 0 0 / 0)')
+    expect(white.strokeWidth).not.toBe('0')
+  })
+
+  it('draws the shadow edge with no stroke', () => {
+    const shadow = styleToCss({ ...DEFAULT_SUBTITLE_STYLE, edge: 'shadow' })
+    expect(shadow.strokeWidth).toBe('0')
+    expect(shadow.textShadow).toContain('0 0.04em 0.08em rgb(0 0 0)')
   })
 })
 
@@ -62,6 +84,19 @@ describe('stored subtitle style', () => {
       backgroundOpacity: 0.3,
     })
     expect(DEFAULT_PREFS.subtitles).toEqual(DEFAULT_SUBTITLE_STYLE)
+  })
+
+  it('migrates a style stored before the edge fields existed', () => {
+    const prefs = sanitizePrefs({
+      subtitles: { color: 'yellow', outline: 'thick' },
+    })
+    expect(prefs.subtitles.outline).toBe('thick')
+    expect(prefs.subtitles.edge).toBe('outline')
+    expect(prefs.subtitles.edgeColor).toBe('black')
+    expect(
+      sanitizePrefs({ subtitles: { edge: 'glow', edgeColor: 'pink' } })
+        .subtitles
+    ).toMatchObject({ edge: 'outline', edgeColor: 'black' })
   })
 })
 

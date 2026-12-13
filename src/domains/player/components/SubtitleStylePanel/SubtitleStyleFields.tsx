@@ -9,10 +9,10 @@ import {
   SIZE_RANGE,
   SUBTITLE_COLORS,
   SUBTITLE_FONTS,
-  SUBTITLE_OUTLINES,
 } from '@player/utils/subtitle-style'
-import { COLOR_SWATCH, FONT_LABEL, OUTLINE_LABEL } from './constants'
-import { Field, Segmented, SelectBox } from './fields'
+import { COLOR_SWATCH, FONT_LABEL } from './constants'
+import { EdgeFields } from './EdgeFields'
+import { Field, SelectBox } from './fields'
 
 const RANGE_CLASS =
   'accent-brand-300 focus-visible:outline-focus h-4 w-full cursor-pointer focus-visible:outline-2'
@@ -23,7 +23,7 @@ export interface SubtitleStyleFieldsProps {
   onChange: (change: Partial<SubtitleStyle>) => void
 }
 
-/** Font, size, colour, background, outline and position. */
+/** Font, size, colour, background, edge and position. */
 export function SubtitleStyleFields({
   style,
   onChange,
@@ -81,15 +81,7 @@ export function SubtitleStyleFields({
           className={RANGE_CLASS}
         />
       </Field>
-      <Field label="Outline">
-        <Segmented
-          label="Outline"
-          options={SUBTITLE_OUTLINES}
-          value={style.outline}
-          text={OUTLINE_LABEL}
-          onSelect={(outline) => onChange({ outline })}
-        />
-      </Field>
+      <EdgeFields style={style} onChange={onChange} />
       <Field label="Vertical position">
         <input
           type="range"
