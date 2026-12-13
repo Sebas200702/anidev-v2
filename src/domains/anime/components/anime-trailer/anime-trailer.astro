@@ -5,8 +5,8 @@
  * @module domains/anime/components/anime-trailer
  * @remarks
  * Renders a {@link PlayerDock} with the anime's own banner as the facade, so
- * the page makes no request to YouTube until the user presses play (the line
- * under the player says so). The persistent shell docks the trailer here; a
+ * the page makes no request to YouTube until the user presses play (the
+ * caption at the bottom of the frame says so). The persistent shell docks the trailer here; a
  * trailer playing elsewhere keeps going and shows the plain "Play trailer" overlay. The
  * queue is not a side column on this page: it opens as the drawer.
  *
@@ -27,7 +27,7 @@ const { item } = Astro.props as Props
 ---
 
 <DetailSection id="trailer" title="Trailer">
-  <div class="flex max-w-[48.75rem] flex-col gap-3">
+  <div class="flex w-full flex-col gap-3">
     <PlayerDock item={item} isQueueHidden />
   </div>
 </DetailSection>

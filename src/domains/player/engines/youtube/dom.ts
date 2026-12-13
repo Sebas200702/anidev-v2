@@ -6,7 +6,9 @@
 import type { FrameHandle, YouTubeEnvironment } from './types'
 
 const FRAME_ALLOW = 'autoplay; encrypted-media; picture-in-picture'
-const FRAME_CLASS = 'pointer-events-none absolute inset-0 size-full border-0'
+/** Oversized 5rem above and below: the embed's title bar and logo land in the clipped margins. */
+const FRAME_CLASS =
+  'pointer-events-none absolute inset-x-0 -top-20 h-[calc(100%+10rem)] w-full border-0'
 
 const toHandle = (frame: HTMLIFrameElement): FrameHandle => ({
   get contentWindow() {

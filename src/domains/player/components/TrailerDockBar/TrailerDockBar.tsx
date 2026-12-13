@@ -23,7 +23,7 @@ import {
   buildYouTubeWatchUrl,
   isTrailerConnected,
 } from '@player/utils/trailer-item'
-import { FALLBACK_RATES, PRIVACY_NOTE } from './constants'
+import { FALLBACK_RATES } from './constants'
 import { TrailerDockBarView } from './TrailerDockBarView'
 
 const toggleMute = () =>
@@ -56,16 +56,8 @@ export function TrailerDockBar() {
   if (item?.kind !== 'trailer') return null
 
   const isConnected = isTrailerConnected(status, position)
-  if (!isConnected) {
-    return (
-      <p
-        data-trailer-dock-bar
-        className="font-label text-[11px] tracking-[0.2em] text-neutral-400 uppercase"
-      >
-        {PRIVACY_NOTE}
-      </p>
-    )
-  }
+  // Before the first play the frame carries the privacy caption itself.
+  if (!isConnected) return null
   return (
     <TrailerDockBarView
       title={meta?.title ?? item.title}

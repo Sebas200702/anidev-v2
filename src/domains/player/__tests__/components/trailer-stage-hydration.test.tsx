@@ -17,6 +17,10 @@ import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { makeTrailer } from '../helpers/youtube'
 
+vi.mock('@player/components/MediaShell/browser', () => ({
+  toggleFullscreen: () => undefined,
+}))
+
 afterEach(() => {
   playerStore.setState(createInitialState(), true)
   vi.restoreAllMocks()

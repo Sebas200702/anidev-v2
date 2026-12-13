@@ -63,6 +63,8 @@ describe('YouTubeEngine facade', () => {
       disablekb: '1',
       rel: '0',
       iv_load_policy: '3',
+      fs: '0',
+      modestbranding: '1',
       playsinline: '1',
       origin: 'https://anidev.test',
       start: '30',

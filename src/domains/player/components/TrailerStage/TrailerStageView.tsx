@@ -10,6 +10,8 @@
  * the mini-player the text collapses and only the play button remains.
  */
 import { IconPlayerPlayFilled } from '@tabler/icons-react'
+import { CENTER_BUTTON_CLASS } from '@player/components/EpisodeOverlay/CenterPlay'
+import { LoadingSpinner } from '@player/components/MediaShell/LoadingSpinner'
 import { TrailerStageActions } from './TrailerStageActions'
 
 /** What the stage shows. */
@@ -22,6 +24,8 @@ export interface TrailerStageViewProps {
   posterUrl?: string
   /** Used once if `posterUrl` fails to load. */
   fallbackPosterUrl?: string
+  /** Privacy caption pinned to the bottom of the frame (docked only). */
+  hint?: string
   youtubeUrl: string
   hasNext: boolean
   onPlay: () => void
@@ -68,21 +72,21 @@ export function TrailerStageView(props: TrailerStageViewProps) {
             type="button"
             aria-label="Play trailer"
             onClick={props.onPlay}
-            className="focus-visible:outline-focus bg-surface-raised/80 grid size-16 cursor-pointer place-items-center rounded-full border-2 border-neutral-700 text-neutral-50 transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 group-data-[mode=mini]/layer:size-10"
+            className={`${CENTER_BUTTON_CLASS} group-data-[mode=mini]/layer:size-10!`}
           >
             <IconPlayerPlayFilled
               aria-hidden="true"
-              className="size-8 group-data-[mode=mini]/layer:size-5"
+              className="size-7 group-data-[mode=mini]/layer:size-5"
             />
           </button>
         ) : null}
         {isLoading ? (
-          <p
-            role="status"
-            className="font-label text-xs tracking-[0.16em] text-neutral-50 uppercase"
-          >
-            Loading…
-          </p>
+          <div role="status" className="flex flex-col items-center gap-3">
+            <LoadingSpinner />
+            <span className="font-label text-xs tracking-[0.16em] text-neutral-50 uppercase group-data-[mode=mini]/layer:hidden">
+              Loading…
+            </span>
+          </div>
         ) : null}
         {state === 'ended' || state === 'error' ? (
           <TrailerStageActions
@@ -94,6 +98,14 @@ export function TrailerStageView(props: TrailerStageViewProps) {
           />
         ) : null}
       </div>
+      {props.hint ? (
+        <p
+          data-trailer-hint
+          className="font-label from-surface/90 absolute inset-x-0 bottom-0 bg-linear-to-t to-transparent px-4 pt-8 pb-3 text-[11px] tracking-[0.2em] text-neutral-300 uppercase group-data-[mode=mini]/layer:hidden"
+        >
+          {props.hint}
+        </p>
+      ) : null}
     </div>
   )
 }

@@ -18,6 +18,8 @@ export const YOUTUBE_EMBED_PARAMS = {
   disablekb: '1',
   rel: '0',
   iv_load_policy: '3',
+  fs: '0',
+  modestbranding: '1',
   playsinline: '1',
 } as const
 
