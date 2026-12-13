@@ -4,6 +4,7 @@
  * @module domains/player/__tests__/components/trailer-surfaces
  */
 import { TrailerDockBarView } from '@player/components/TrailerDockBar'
+import { TrailerFullscreenBarView } from '@player/components/TrailerFullscreenBar'
 import { TrailerLinkPanelView } from '@player/components/TrailerLinkPanel'
 import { TrailerStageView } from '@player/components/TrailerStage'
 import { getTrailerLinkFeedback } from '@player/utils/trailer-item'
@@ -52,6 +53,58 @@ describe('TrailerDockBarView', () => {
     expect(html).toContain('Subs · n/d')
     expect(html).toContain('aria-disabled="true"')
     expect(html).toContain('Este vídeo no ofrece subtítulos')
+  })
+
+  it('keeps the tickets reachable on small screens through "Más"', () => {
+    const html = renderToStaticMarkup(<TrailerDockBarView {...base} />)
+    expect(html).toContain('Más')
+    expect(html).toContain('aria-haspopup="menu"')
+    expect(html).toContain('max-sm:hidden')
+  })
+
+  it('shows the fullscreen button last only when it can be used', () => {
+    expect(
+      renderToStaticMarkup(<TrailerDockBarView {...base} />)
+    ).not.toContain('Pantalla completa')
+    const html = renderToStaticMarkup(
+      <TrailerDockBarView {...base} onFullscreen={noop} />
+    )
+    expect(html).toContain('aria-label="Pantalla completa"')
+    expect(html.lastIndexOf('Pantalla completa')).toBeGreaterThan(
+      html.lastIndexOf('Cola, 2')
+    )
+  })
+})
+
+describe('TrailerFullscreenBarView', () => {
+  const props = {
+    status: 'playing' as const,
+    position: 10,
+    duration: 90,
+    positionLabel: '00:10',
+    durationLabel: '01:30',
+    isMuted: false,
+    youtubeUrl: 'https://www.youtube.com/watch?v=tR8YH0G67Rk&t=10s',
+    isHidden: false,
+    onToggle: noop,
+    onSeek: noop,
+    onToggleMute: noop,
+    onFullscreen: noop,
+  }
+
+  it('offers pause, mute, the way out to YouTube and leaving fullscreen', () => {
+    const html = renderToStaticMarkup(<TrailerFullscreenBarView {...props} />)
+    expect(html).toContain('aria-label="Pausar"')
+    expect(html).toContain('aria-label="Silenciar"')
+    expect(html).toContain('aria-label="Abrir en YouTube"')
+    expect(html).toContain('aria-label="Salir de pantalla completa"')
+  })
+
+  it('fades out while the viewer is idle', () => {
+    const html = renderToStaticMarkup(
+      <TrailerFullscreenBarView {...props} isHidden />
+    )
+    expect(html).toContain('data-hidden="true"')
   })
 })
 

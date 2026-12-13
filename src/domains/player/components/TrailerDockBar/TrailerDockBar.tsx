@@ -4,6 +4,8 @@
  * @module domains/player/components/TrailerDockBar/TrailerDockBar
  */
 import { dispatch } from '@player/commands'
+import { toggleFullscreen } from '@player/components/MediaShell/browser'
+import { openQueue } from '@player/components/QueueDrawer/open-queue'
 import { playbackControls } from '@player/services/coordinator'
 import {
   selectUpcomingUids,
@@ -22,12 +24,6 @@ import {
 } from '@player/utils/trailer-item'
 import { FALLBACK_RATES, PRIVACY_NOTE } from './constants'
 import { TrailerDockBarView } from './TrailerDockBarView'
-
-const focusQueue = () => {
-  const column = document.querySelector<HTMLElement>('[data-player-queue]')
-  column?.scrollIntoView({ block: 'center' })
-  column?.focus({ preventScroll: true })
-}
 
 const toggleMute = () =>
   playerStore.setState((state) => ({
@@ -89,7 +85,8 @@ export function TrailerDockBar() {
       }
       onNext={() => dispatch({ type: 'next', reason: 'user' })}
       onToggleMute={toggleMute}
-      onQueue={focusQueue}
+      onQueue={openQueue}
+      onFullscreen={toggleFullscreen}
     />
   )
 }

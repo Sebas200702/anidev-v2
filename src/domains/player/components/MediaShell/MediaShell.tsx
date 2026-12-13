@@ -34,6 +34,7 @@ import {
   MangaReader,
   SubtitleOverlay,
   SubtitleStylePanel,
+  TrailerFullscreenBar,
 } from './lazy-surfaces'
 import { MediaLayer } from './MediaLayer'
 import { useDock } from './use-dock'
@@ -86,7 +87,7 @@ export function MediaShell() {
         ? createPortal(
             <div className="flex flex-col gap-6">
               <TrailerDockBar />
-              <TrailerLinkPanel />
+              {dock.queue ? <TrailerLinkPanel /> : null}
             </div>,
             dock.bar
           )
@@ -129,6 +130,9 @@ export function MediaShell() {
         ) : null}
         {isFullscreen && overlayRef.current && currentKind === 'episode' ? (
           <EpisodeFullscreenBar target={overlayRef.current} links={links} />
+        ) : null}
+        {isFullscreen && overlayRef.current && currentKind === 'trailer' ? (
+          <TrailerFullscreenBar target={overlayRef.current} />
         ) : null}
         {surface && hasMounted && currentKind === 'episode' ? (
           <EnhanceHost surface={surface} overlay={overlayRef.current} />

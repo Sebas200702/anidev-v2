@@ -24,6 +24,11 @@ export const EpisodeFullscreenBar = lazy(() =>
     default: m.EpisodeFullscreenBar,
   }))
 )
+export const TrailerFullscreenBar = lazy(() =>
+  import('@player/components/TrailerFullscreenBar').then((m) => ({
+    default: m.TrailerFullscreenBar,
+  }))
+)
 export const MangaDockBar = lazy(() =>
   import('@player/components/MangaDockBar').then((m) => ({
     default: m.MangaDockBar,
