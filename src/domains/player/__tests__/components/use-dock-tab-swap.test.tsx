@@ -17,12 +17,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeItem } from '../helpers/queue'
 
 // Vite cannot resolve the virtual `astro:transitions/client` that
-// `navigateTo` imports lazily, so the navigation itself is stubbed.
-vi.mock('@player/components/MediaShell/browser', async (importOriginal) => ({
-  ...(await importOriginal<
-    typeof import('@player/components/MediaShell/browser')
-  >()),
+// `navigateTo` imports lazily, and importing the real module (even through
+// `importOriginal`) still transforms it, so the whole module is stubbed.
+vi.mock('@player/components/MediaShell/browser', () => ({
   navigateTo: vi.fn(async () => undefined),
+  getMediaLayer: vi.fn(() => null),
+  isLayerFullscreen: vi.fn(() => false),
+  toggleFullscreen: vi.fn(),
 }))
 
 ;(
