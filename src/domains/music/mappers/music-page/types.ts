@@ -110,7 +110,7 @@ export interface MusicPageStore {
 export interface MusicPagePlaylist {
   id: number
   name: string
-  href?: string
+  href: string
   caption: string
 }
 

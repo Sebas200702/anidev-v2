@@ -1,0 +1,38 @@
+---
+/**
+ * MusicLyricsSection — the "Letra" block of the song page.
+ *
+ * @module domains/music/components/music-lyrics/music-lyrics-section
+ * @remarks
+ * Heading with the sync state, then the {@link MusicLyrics} island (hydrated
+ * when it scrolls into view). The lyrics come from the server render, so
+ * nothing is requested while the page loads.
+ */
+import { SectionHeading } from '@shared/components'
+import type { LyricsData } from '@player/services/lyrics/types'
+import { MusicLyrics } from './MusicLyrics'
+
+interface Props {
+  musicId: number
+  title: string
+  lyrics: LyricsData | null
+}
+
+const { musicId, title, lyrics } = Astro.props as Props
+const syncLabel = !lyrics
+  ? 'Sin letra'
+  : lyrics.isSynced
+    ? 'Sincronizada'
+    : 'Sin sincronizar'
+---
+
+<section
+  id="lyrics"
+  aria-labelledby="lyrics-heading"
+  class="flex scroll-mt-36 flex-col gap-5"
+>
+  <SectionHeading headingId="lyrics-heading" title="Letra" kanji="歌詞">
+    <span slot="meta" class="plate-label">{syncLabel}</span>
+  </SectionHeading>
+  <MusicLyrics client:visible musicId={musicId} title={title} initial={lyrics} />
+</section>

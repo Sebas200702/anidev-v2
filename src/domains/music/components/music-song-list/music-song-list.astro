@@ -1,0 +1,140 @@
+---
+/**
+ * MusicSongList — a titled list of songs ("Más de …", "Temas de …").
+ *
+ * @module domains/music/components/music-song-list
+ * @remarks
+ * Each row links to the song's own page and carries two buttons the page
+ * script wires to the player: play (replaces what is playing) and add to the
+ * queue. Rows are preview cards, so hovering one plays a short preview like
+ * every other music card. The row of the song this page is about is marked
+ * `aria-current` and has no buttons. Renders nothing for an empty list.
+ *
+ * @example
+ * ```astro
+ * <MusicSongList id="related" kanji="主題歌" list={page.animeSongs} />
+ * ```
+ */
+import Picture from '@components/picture/picture.astro'
+import { SectionHeading } from '@shared/components'
+import { IconPlayerPlayFilled, IconPlus } from '@tabler/icons-react'
+import type { MusicPageSongList } from '@music/mappers/music-page'
+
+interface Props {
+  id: string
+  kanji: string
+  list: MusicPageSongList | null
+  /** Label of the "view all" link, with the total. */
+  viewAllLabel?: string
+}
+
+const { id, kanji, list, viewAllLabel } = Astro.props as Props
+const headingId = `${id}-heading`
+---
+
+{
+  list && list.items.length > 0 && (
+    <section
+      id={id}
+      aria-labelledby={headingId}
+      class="flex scroll-mt-36 flex-col gap-5"
+    >
+      <SectionHeading
+        headingId={headingId}
+        title={list.title}
+        kanji={kanji}
+        viewAllHref={list.viewAllHref}
+        viewAllLabel={viewAllLabel ?? `Ver los ${list.total}`}
+      />
+      <ul class="divide-border border-border-strong bg-surface-raised/40 rounded-editorial divide-y border">
+        {list.items.map((song, index) => (
+          <li
+            data-preview-card={song.isCurrent ? undefined : ''}
+            data-preview-id={song.id}
+            aria-current={song.isCurrent ? 'true' : undefined}
+            class="grid grid-cols-[1.5rem_3rem_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 aria-[current=true]:bg-brand-950/60 sm:grid-cols-[1.75rem_3.5rem_minmax(0,1fr)_auto] sm:gap-4"
+          >
+            <span class="font-label text-on-surface-subtle text-right text-sm tabular-nums">
+              {index + 1}
+            </span>
+            <Picture
+              imageUrl={song.coverUrl}
+              smallImageUrl={song.coverUrl}
+              imageStyles="size-12 rounded-sm border border-border-strong sm:size-14"
+              aspectRatio="1 / 1"
+              width={56}
+              height={56}
+              alt=""
+            />
+            <div class="flex min-w-0 flex-col gap-1">
+              <p class="flex min-w-0 items-center gap-2">
+                {song.badge && (
+                  <span class="font-label bg-editorial-accent shrink-0 rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-neutral-50 uppercase">
+                    {song.badge}
+                  </span>
+                )}
+                <a
+                  href={song.href}
+                  class="font-heading text-on-surface hover:text-focus focus-visible:outline-focus truncate text-sm font-bold focus-visible:outline-2 md:text-base"
+                >
+                  {song.title}
+                </a>
+              </p>
+              <p class="text-on-surface-muted truncate text-xs sm:text-sm">
+                {song.artists.map(({ name, href }, artistIndex) => (
+                  <>
+                    {artistIndex > 0 && ', '}
+                    {href ? (
+                      <a href={href} class="hover:text-on-surface underline-offset-2 hover:underline">
+                        {name}
+                      </a>
+                    ) : (
+                      name
+                    )}
+                  </>
+                ))}
+                {song.animeTitle && song.animeHref && (
+                  <>
+                    {song.artists.length > 0 && ' · '}
+                    <a
+                      href={song.animeHref}
+                      class="hover:text-on-surface underline-offset-2 hover:underline"
+                    >
+                      {song.animeTitle}
+                    </a>
+                  </>
+                )}
+              </p>
+            </div>
+            {!song.isCurrent && (
+              <span class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  data-music-row-play={song.id}
+                  data-title={song.title}
+                  data-artist={song.artists.map(({ name }) => name).join(', ')}
+                  data-cover={song.coverUrl}
+                  aria-label={`Reproducir ${song.title}`}
+                  class="bg-editorial-accent hover:bg-brand-600 focus-visible:outline-focus grid size-9 cursor-pointer place-items-center rounded-full text-neutral-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  <IconPlayerPlayFilled aria-hidden="true" className="size-3.5" />
+                </button>
+                <button
+                  type="button"
+                  data-music-row-enqueue={song.id}
+                  data-title={song.title}
+                  data-artist={song.artists.map(({ name }) => name).join(', ')}
+                  data-cover={song.coverUrl}
+                  aria-label={`Añadir ${song.title} a la cola`}
+                  class="button-ghost size-9 p-0! max-sm:hidden"
+                >
+                  <IconPlus aria-hidden="true" className="size-4" />
+                </button>
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

@@ -1,0 +1,76 @@
+---
+/**
+ * MusicHeroActions — the secondary actions of the song hero.
+ *
+ * @module domains/music/components/music-hero/music-hero-actions
+ * @remarks
+ * Add to queue, add to playlist (opens the menu the page script builds), like
+ * and share. The like button is a real `<button aria-pressed>`; the script
+ * mirrors its state and an anonymous viewer gets a sign-in note on click
+ * (`data-music-like-note`).
+ */
+import { ShareButton } from '@shared/components'
+import {
+  IconHeart,
+  IconHeartFilled,
+  IconPlaylistAdd,
+  IconPlus,
+} from '@tabler/icons-react'
+import type { MusicPageData } from '@music/mappers/music-page'
+
+interface Props {
+  page: MusicPageData
+  isSignedIn: boolean
+  shareUrl: string
+}
+
+const { page, isSignedIn, shareUrl } = Astro.props as Props
+---
+
+<button
+  type="button"
+  data-music-enqueue
+  class="button-secondary min-h-11.5 justify-center"
+>
+  <IconPlus aria-hidden="true" className="size-4 shrink-0" />
+  <span class="max-sm:hidden">Añadir a la cola</span>
+  <span class="sm:hidden">Cola</span>
+</button>
+<button
+  type="button"
+  data-music-playlist-trigger
+  aria-haspopup="menu"
+  aria-expanded="false"
+  class="button-secondary min-h-11.5 justify-center"
+>
+  <IconPlaylistAdd aria-hidden="true" className="size-4 shrink-0" />
+  <span class="max-sm:hidden">Añadir a playlist</span>
+  <span class="sm:hidden">Playlist</span>
+</button>
+<button
+  type="button"
+  data-music-like
+  data-signed-in={String(isSignedIn)}
+  data-count={page.likeCount}
+  aria-pressed={page.isLiked}
+  class="button-ghost group/like min-h-11.5 justify-center"
+>
+  <IconHeart
+    aria-hidden="true"
+    className="size-4 shrink-0 group-aria-pressed/like:hidden"
+  />
+  <IconHeartFilled
+    aria-hidden="true"
+    className="text-danger hidden size-4 shrink-0 group-aria-pressed/like:block"
+  />
+  <span data-music-like-label>Me gusta</span>
+  <span data-music-like-count class="tabular-nums">{page.likeCount}</span>
+</button>
+<ShareButton url={shareUrl} title={page.title} />
+<p
+  data-music-note
+  aria-live="polite"
+  class="text-on-surface-muted col-span-full text-sm empty:hidden"
+  set:text=""
+>
+</p>

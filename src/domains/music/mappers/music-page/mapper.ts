@@ -42,7 +42,7 @@ const mapPlaylists = (
     return {
       id,
       name,
-      ...(href ? { href } : {}),
+      href,
       caption: `${kind} · ${trackCount} ${unit}`,
     }
   })
@@ -122,7 +122,7 @@ export const mapMusicPage = (input: MapMusicPageInput): MusicPageData => {
     artistSongs:
       artist && input.artistSongs
         ? mapArtistSongs(
-            artist.name,
+            artist,
             input.artistSongs.list,
             input.artistSongs.total,
             music.id

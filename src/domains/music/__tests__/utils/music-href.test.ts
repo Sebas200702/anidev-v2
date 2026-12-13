@@ -40,26 +40,41 @@ describe('buildMusicHref', () => {
 })
 
 describe('buildArtistHref', () => {
-  it('points to the music search for the artist name', () => {
-    expect(buildArtistHref({ name: 'milet' })).toBe(
-      '/search?q=milet&type=music'
+  it('builds /music/artists/:id/:slug from the MAL id', () => {
+    expect(buildArtistHref({ name: 'milet', malId: 49523 })).toBe(
+      '/music/artists/49523/milet'
+    )
+    expect(buildArtistHref({ name: 'Ling tosite sigure', malId: 7 })).toBe(
+      '/music/artists/7/ling-tosite-sigure'
     )
   })
 
-  it('ignores the MAL id until an artist page exists', () => {
-    expect(buildArtistHref({ name: 'YOASOBI', malId: 53823 })).toBe(
-      '/search?q=YOASOBI&type=music'
+  it('percent-encodes a non-latin slug', () => {
+    expect(buildArtistHref({ name: '米津玄師', malId: 9 })).toBe(
+      `/music/artists/9/${encodeURIComponent('米津玄師')}`
     )
   })
 
-  it('returns undefined for an unknown artist', () => {
-    expect(buildArtistHref({ name: '' })).toBeUndefined()
-    expect(buildArtistHref({ name: 'Unknown Artist' })).toBeUndefined()
+  it('has no link without a MAL id or for an unknown artist', () => {
+    expect(buildArtistHref({ name: 'milet' })).toBeUndefined()
+    expect(buildArtistHref({ name: 'milet', malId: 0 })).toBeUndefined()
+    expect(
+      buildArtistHref({ name: 'Unknown Artist', malId: 5 })
+    ).toBeUndefined()
+    expect(buildArtistHref({ name: '', malId: 5 })).toBeUndefined()
   })
 })
 
 describe('buildPlaylistHref', () => {
-  it('has no page yet, so playlists render without a link', () => {
-    expect(buildPlaylistHref({ id: 4, title: 'Endings' })).toBeUndefined()
+  it('builds /playlists/:id/:slug', () => {
+    expect(buildPlaylistHref({ id: 4, title: 'Endings para estudiar' })).toBe(
+      '/playlists/4/endings-para-estudiar'
+    )
+  })
+
+  it('falls back to "playlist" when the name has no letters', () => {
+    expect(buildPlaylistHref({ id: 4, title: '!!!' })).toBe(
+      '/playlists/4/playlist'
+    )
   })
 })

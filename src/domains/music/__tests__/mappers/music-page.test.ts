@@ -139,7 +139,7 @@ describe('mapMusicPage', () => {
       album: 'Anytime Anywhere',
     })
     expect(page.artists).toEqual([
-      { name: 'milet', href: '/search?q=milet&type=music' },
+      { name: 'milet', href: '/music/artists/49523/milet' },
     ])
     expect(page.coverUrl).toContain('/media/music/12476/cover')
   })
@@ -207,10 +207,20 @@ describe('mapMusicPage', () => {
     ])
   })
 
-  it('lists playlists without a link while the page does not exist', () => {
+  it('links each playlist to its page', () => {
     expect(mapMusicPage(base()).playlists).toEqual([
-      { id: 4, name: 'Temporada Otoño 2023', caption: 'Generada · 64 temas' },
-      { id: 9, name: 'Endings', caption: 'Playlist · 24 temas' },
+      {
+        id: 4,
+        name: 'Temporada Otoño 2023',
+        href: '/playlists/4/temporada-oto%C3%B1o-2023',
+        caption: 'Generada · 64 temas',
+      },
+      {
+        id: 9,
+        name: 'Endings',
+        href: '/playlists/9/endings',
+        caption: 'Playlist · 24 temas',
+      },
     ])
   })
 

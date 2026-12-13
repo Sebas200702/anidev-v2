@@ -1,0 +1,45 @@
+---
+/**
+ * MusicSectionNav — the song page's section bar.
+ *
+ * @module domains/music/components/music-section-nav
+ * @remarks
+ * Same bar as `AnimeSectionNav` (same classes and tokens), but its links are
+ * in-page anchors (`#versions`…) instead of tab routes: a song has one page.
+ * They work without JS and with the keyboard. The page passes only the
+ * sections it renders; with fewer than two it renders nothing. Scrolls
+ * horizontally on narrow screens; every link is a ≥44px target.
+ *
+ * @example
+ * ```astro
+ * <MusicSectionNav sections={[{ id: 'lyrics', label: 'Letra' }]} />
+ * ```
+ */
+interface Props {
+  sections: { id: string; label: string }[]
+}
+
+const { sections } = Astro.props as Props
+---
+
+{
+  sections.length > 1 && (
+    <nav
+      aria-label="Secciones de la canción"
+      class="group/tabs border-border border-b"
+    >
+      <ul class="relative -mb-px flex gap-1 overflow-x-auto">
+        {sections.map(({ id, label }) => (
+          <li class="shrink-0">
+            <a
+              href={`#${id}`}
+              class="font-label text-on-surface-muted hover:text-on-surface hover:border-border-strong hover:bg-surface-raised/60 focus-visible:outline-focus inline-flex min-h-11 items-center gap-2 border-b-2 border-transparent px-3 text-xs font-bold tracking-[0.18em] uppercase transition-[color,background-color,border-color] duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2"
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}

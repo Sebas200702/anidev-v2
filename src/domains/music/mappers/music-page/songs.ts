@@ -60,18 +60,18 @@ const mapCardToSong = (card: MusicCard, currentId: number): MusicPageSong => {
  * as the "Ver las N canciones" link counts them)
  */
 export const mapArtistSongs = (
-  artistName: string,
+  artist: { name: string; malId: number },
   list: MusicCard[],
   total: number,
   currentId: number
 ): MusicPageSongList => ({
-  title: `Más de ${artistName}`,
+  title: `Más de ${artist.name}`,
   total,
   items: list
     .filter(({ id }) => id !== currentId)
     .slice(0, MUSIC_PAGE_ARTIST_SONGS_LIMIT)
     .map((card) => mapCardToSong(card, currentId)),
-  viewAllHref: buildArtistHref({ name: artistName }),
+  viewAllHref: buildArtistHref(artist),
 })
 
 /** "Temas de {anime}": the openings and endings of the same anime. */

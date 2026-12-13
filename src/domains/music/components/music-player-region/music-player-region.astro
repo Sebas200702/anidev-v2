@@ -1,0 +1,47 @@
+---
+/**
+ * MusicPlayerRegion — where the persistent player docks on the song page.
+ *
+ * @module domains/music/components/music-player-region
+ * @remarks
+ * Renders no player: the `PlayerDock` sits inside a `<template>` and the page
+ * script mounts it the moment this song starts, so visiting the page never
+ * loads or touches what is playing. While another song plays it shows a note
+ * saying so (the dock is not duplicated; the mini-player keeps going). Also
+ * boots the page script.
+ */
+import { PlayerDock } from '@player/components/PlayerDock'
+import type { MusicItem } from '@player/types'
+
+interface Props {
+  item: MusicItem
+}
+
+const { item } = Astro.props as Props
+---
+
+<script>
+  import { initMusicPage } from '@music/components/music-page/script'
+
+  let dispose = initMusicPage()
+  document.addEventListener('astro:page-load', () => {
+    dispose()
+    dispose = initMusicPage()
+  })
+</script>
+
+<div class="flex flex-col gap-3">
+  <div data-music-dock-slot hidden></div>
+  <template data-music-dock-template>
+    <PlayerDock item={item} />
+  </template>
+  <p
+    data-music-elsewhere
+    hidden
+    class="border-border-strong bg-surface-raised text-on-surface-muted rounded-editorial border p-4 text-sm"
+  >
+    Ahora suena «<span data-music-elsewhere-title class="text-on-surface"></span
+    >» en el reproductor. «Reproducir» aquí la reemplaza; «Añadir a la cola» la
+    suma al final.
+  </p>
+</div>

@@ -1,0 +1,134 @@
+---
+/**
+ * MusicVersions — versions and resolutions of the song, each playable.
+ *
+ * @module domains/music/components/music-versions
+ * @remarks
+ * One card per version with a row per resolution: which files exist (audio,
+ * video) and the two actions. The buttons carry `data-music-version`,
+ * `data-music-resolution` and `data-music-mode`; the page script plays that
+ * choice (or switches the current song without losing the position). A song
+ * without files shows the empty state instead of the cards. The card of the
+ * version playing now shows "Sonando ahora" (`data-music-version-now`).
+ */
+import { IconHeadphones, IconVideo } from '@tabler/icons-react'
+import { SectionHeading } from '@shared/components'
+import type { MusicPageData } from '@music/mappers/music-page'
+
+interface Props {
+  page: Pick<
+    MusicPageData,
+    'versions' | 'hasFiles' | 'resolutionsLabel' | 'title'
+  >
+}
+
+const { page } = Astro.props as Props
+const { versions } = page
+const count = versions.length
+const summary = [
+  `${count} ${count === 1 ? 'versión' : 'versiones'}`,
+  page.resolutionsLabel,
+]
+  .filter(Boolean)
+  .join(' · ')
+---
+
+<section
+  id="versions"
+  aria-labelledby="versions-heading"
+  class="flex scroll-mt-36 flex-col gap-5"
+>
+  <SectionHeading headingId="versions-heading" title="Versiones" kanji="版">
+    {
+      page.hasFiles && (
+        <span slot="meta" class="plate-label">
+          {summary}
+        </span>
+      )
+    }
+  </SectionHeading>
+  {
+    page.hasFiles ? (
+      <div class="flex flex-col gap-3">
+        {versions.map((version) => (
+          <article
+            class="border-border-strong bg-surface-raised rounded-editorial border"
+            data-music-version-card={version.number}
+          >
+            <header class="border-border flex items-center gap-3 border-b px-4 py-3">
+              <span class="font-label text-on-surface text-base font-bold tracking-widest">
+                V{version.number}
+              </span>
+              <span class="text-on-surface-muted text-sm">{version.label}</span>
+              <span
+                data-music-version-now
+                hidden
+                class="font-label text-editorial-ink ml-auto text-[11px] tracking-[0.16em] uppercase"
+              >
+                Sonando ahora
+              </span>
+            </header>
+            <ul class="divide-border divide-y">
+              {version.resolutions.map((resolution) => (
+                <li class="flex flex-wrap items-center gap-3 px-4 py-3">
+                  <span class="font-label text-on-surface w-14 text-sm font-bold">
+                    {resolution.label}
+                  </span>
+                  <span class="text-on-surface-muted flex flex-1 items-center gap-3 text-xs">
+                    {resolution.hasAudio && (
+                      <span class="inline-flex items-center gap-1">
+                        <IconHeadphones aria-hidden="true" className="size-3.5" />
+                        Audio
+                      </span>
+                    )}
+                    {resolution.hasVideo && (
+                      <span class="inline-flex items-center gap-1">
+                        <IconVideo aria-hidden="true" className="size-3.5" />
+                        Video
+                      </span>
+                    )}
+                  </span>
+                  <span class="flex gap-2 max-sm:w-full">
+                    {resolution.hasAudio && (
+                      <button
+                        type="button"
+                        data-music-version={version.number}
+                        data-music-resolution={resolution.label}
+                        data-music-mode="audio"
+                        class="button-secondary h-9 flex-1 px-3 text-[11px]"
+                      >
+                        <IconHeadphones aria-hidden="true" className="size-4" />
+                        Escuchar
+                      </button>
+                    )}
+                    {resolution.hasVideo && (
+                      <button
+                        type="button"
+                        data-music-version={version.number}
+                        data-music-resolution={resolution.label}
+                        data-music-mode="video"
+                        class="button-secondary h-9 flex-1 px-3 text-[11px]"
+                      >
+                        <IconVideo aria-hidden="true" className="size-4" />
+                        Ver video
+                      </button>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    ) : (
+      <div class="border-border-strong rounded-editorial flex flex-col gap-1 border-2 border-dashed p-6">
+        <h3 class="font-heading text-on-surface text-base font-bold">
+          Aún no se puede escuchar
+        </h3>
+        <p class="text-on-surface-muted text-sm">
+          Todavía no hay una versión con audio o video para «{page.title}».
+        </p>
+      </div>
+    )
+  }
+</section>

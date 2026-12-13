@@ -4,12 +4,14 @@
  * @module domains/player/components/MediaShell/use-dock
  * @remarks
  * Runs on mount (the island hydrates after the first page load) and on every
- * `astro:page-load`. `astro:before-swap` freezes the layer's rect and drops
+ * `astro:page-load`, and again on `anime:tab-swapped` and `player:dock-changed`
+ * (a page that docks the player after loading). `astro:before-swap` freezes the layer's rect and drops
  * the portal targets before the old page's DOM is replaced. With the
  * `floatOnScroll` preference an IntersectionObserver on the dock sends the
  * media to the mini-player while the dock is out of view.
  */
 import { dispatch } from '@player/commands'
+import { DOCK_CHANGED_EVENT } from '@player/constants'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import type { MediaItem } from '@player/types'
@@ -132,6 +134,7 @@ export const useDock = (): DockRefs => {
     scan()
     document.addEventListener('astro:page-load', scan)
     document.addEventListener(TAB_SWAPPED_EVENT, scan)
+    document.addEventListener(DOCK_CHANGED_EVENT, scan)
     document.addEventListener('astro:before-swap', onBeforeSwap)
     document.addEventListener('click', onPlayHere)
     return () => {
@@ -139,6 +142,7 @@ export const useDock = (): DockRefs => {
       observer?.disconnect()
       document.removeEventListener('astro:page-load', scan)
       document.removeEventListener(TAB_SWAPPED_EVENT, scan)
+      document.removeEventListener(DOCK_CHANGED_EVENT, scan)
       document.removeEventListener('astro:before-swap', onBeforeSwap)
       document.removeEventListener('click', onPlayHere)
     }

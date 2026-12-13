@@ -1,0 +1,157 @@
+---
+/**
+ * Song page.
+ *
+ * @module pages/music/[id]/[slug]
+ * @remarks
+ * Container: resolves the song through {@link resolveMusicPage} and hands plain
+ * data to the presentational components. The layout is the detail layout of
+ * the anime and manga pages: hero, section bar, content column and sticky
+ * aside. A stale slug 301s to the canonical URL, an unknown id is a 404 and an
+ * infrastructure failure a 503. The persistent player docks in the content
+ * column when this song plays (see {@link MusicPlayerRegion}).
+ */
+import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
+import Base from '@layouts/base-layout.astro'
+import { config } from '@config/index'
+import { createMusicItem } from '@player/utils/music-item'
+import type { MusicItem } from '@player/types'
+import { serializeDockItem } from '@player/utils/dock-item'
+import { MusicAppearsIn } from '@music/components/music-appears-in'
+import { MusicAside } from '@music/components/music-aside'
+import { MusicHero } from '@music/components/music-hero'
+import { MusicLyricsSection } from '@music/components/music-lyrics'
+import { toLyricsData } from '@music/components/music-lyrics/helpers'
+import { MusicPlayerRegion } from '@music/components/music-player-region'
+import { MusicSectionNav } from '@music/components/music-section-nav'
+import { MusicSongList } from '@music/components/music-song-list'
+import { MusicVersions } from '@music/components/music-versions'
+import { buildMusicJsonLd } from '@music/utils/music-json-ld'
+import { resolveMusicPage } from '@music/utils/resolve-music-page'
+
+const viewerId = Astro.locals.user?.id ?? null
+const resolution = await resolveMusicPage({
+  id: Astro.params.id,
+  slug: Astro.params.slug,
+  viewerId,
+})
+
+if (resolution.kind === 'not-found') {
+  return Astro.rewrite('/404')
+}
+if (resolution.kind === 'redirect') {
+  return Astro.redirect(resolution.location, 301)
+}
+if (resolution.kind === 'degraded') {
+  Astro.response.status = 503
+}
+if (viewerId) {
+  // Like state is personal: never let a shared cache store this HTML.
+  Astro.response.headers.set('Cache-Control', 'private, no-store')
+}
+
+const page = resolution.kind === 'ok' ? resolution.page : null
+const item = page
+  ? (createMusicItem({
+      audioUrl: `/media/music/${page.id}/audio`,
+      title: page.title,
+      artist: page.artists.map(({ name }) => name).join(', ') || undefined,
+      artworkUrl: page.coverUrl,
+    }) as MusicItem | undefined)
+  : undefined
+const sections = page
+  ? [
+      { id: 'lyrics', label: 'Letra' },
+      { id: 'versions', label: 'Versiones' },
+      ...(page.appearances.length > 0
+        ? [{ id: 'appears-in', label: 'Aparece en' }]
+        : []),
+      ...(page.artistSongs?.items.length
+        ? [{ id: 'artist', label: 'Artista' }]
+        : []),
+      ...(page.animeSongs?.items.length
+        ? [{ id: 'related', label: 'Relacionados' }]
+        : []),
+      { id: 'playlists', label: 'Playlists' },
+    ]
+  : []
+const shareUrl = page ? `${config.baseUrl}${page.href}` : ''
+const jsonLd = page
+  ? JSON.stringify(buildMusicJsonLd(page, config.baseUrl)).replaceAll(
+      '<',
+      '\\u003c'
+    )
+  : ''
+---
+
+{
+  !page || !item ? (
+    <Base
+      title="Service unavailable - AniDev"
+      description="AniDev is temporarily unavailable. Please retry shortly."
+      imageUrl=""
+      url={Astro.url.pathname}
+      noIndex
+    >
+      <ServiceUnavailable
+        title="No pudimos cargar esta canción"
+        message="Algo falló de nuestro lado. Inténtalo de nuevo en un momento."
+        retryHref={Astro.url.pathname}
+      />
+    </Base>
+  ) : (
+    <Base
+      title={page.seo.title}
+      description={page.seo.description}
+      imageUrl={`${config.baseUrl}${page.seo.imageUrl}`}
+      url={page.seo.canonicalPath}
+    >
+      <script slot="head" type="application/ld+json" set:html={jsonLd} />
+      <article
+        class="pb-20"
+        data-music-page
+        data-music-id={page.id}
+        data-signed-in={String(Boolean(viewerId))}
+        data-docked="false"
+        data-item={serializeDockItem(item)}
+      >
+        <MusicHero page={page} isSignedIn={Boolean(viewerId)} shareUrl={shareUrl} />
+        <div class="mx-auto mt-10 flex max-w-[100rem] flex-col gap-10 px-4 md:px-8">
+          <MusicSectionNav sections={sections} />
+          <div
+            class="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]"
+          >
+            <div class="flex min-w-0 flex-col gap-16">
+              <MusicPlayerRegion item={item} />
+              <MusicLyricsSection
+                musicId={page.id}
+                title={page.title}
+                lyrics={toLyricsData(page.lyrics)}
+              />
+              <MusicVersions page={page} />
+              <MusicAppearsIn appearances={page.appearances} />
+              <MusicSongList
+                id="artist"
+                kanji="歌手"
+                list={page.artistSongs}
+                viewAllLabel={`Ver las ${page.artistSongs?.total ?? 0} canciones`}
+              />
+              <MusicSongList
+                id="related"
+                kanji="主題歌"
+                list={page.animeSongs}
+                viewAllLabel={`Ver los ${page.animeSongs?.total ?? 0} temas`}
+              />
+            </div>
+            <aside
+              aria-label="Información de la canción"
+              class="flex min-w-0 flex-col gap-6 lg:sticky lg:top-32 lg:self-start"
+            >
+              <MusicAside page={page} />
+            </aside>
+          </div>
+        </div>
+      </article>
+    </Base>
+  )
+}

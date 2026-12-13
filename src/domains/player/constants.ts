@@ -6,6 +6,12 @@
 import { DEFAULT_FILTER_SETTINGS } from './filters/constants'
 import type { PlayerPrefs, SubtitleStyle } from './types'
 
+/**
+ * A page added or removed its `[data-player-dock]` after the first load (the
+ * song page docks the player when its song starts); the shell rescans.
+ */
+export const DOCK_CHANGED_EVENT = 'player:dock-changed'
+
 /** Maximum number of played uids kept for "previous". */
 export const HISTORY_CAP = 100
 

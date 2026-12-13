@@ -1,0 +1,123 @@
+---
+/**
+ * MusicAside — information rows, playlists and stores of the song page.
+ *
+ * @module domains/music/components/music-aside
+ * @remarks
+ * The song twin of `AnimeInfoAside`: the same bordered card with a kicker
+ * heading and label/value rows, then tiles for the playlists and the stores.
+ * It renders the cards only; the page wraps them in the sticky `<aside>`.
+ * Rows without data are left out; the artist and anime rows link when they
+ * have a page; stores open in a new tab and hide when there are none.
+ */
+import {
+  IconExternalLink,
+  IconInfoCircle,
+  IconPlaylist,
+} from '@tabler/icons-react'
+import type { MusicPageData } from '@music/mappers/music-page'
+import { buildInfoRows } from './helpers'
+
+interface Props {
+  page: MusicPageData
+}
+
+const { page } = Astro.props as Props
+const rows = buildInfoRows(page)
+const card =
+  'border-border bg-surface-raised relative isolate overflow-hidden rounded-lg border p-5'
+const linkClass =
+  'text-on-surface hover:text-editorial-ink focus-visible:outline-focus underline decoration-border-strong underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2'
+---
+
+<section aria-labelledby="information-heading" class={card}>
+  <IconInfoCircle
+    aria-hidden="true"
+    className="text-editorial-accent pointer-events-none absolute -z-10 -top-6 -right-6 size-32 opacity-[0.07]"
+    strokeWidth={1}
+  />
+  <h2 id="information-heading" class="kicker">
+    <IconInfoCircle aria-hidden="true" className="size-4" strokeWidth={2} />
+    Información
+  </h2>
+  <dl class="divide-border mt-3 flex flex-col divide-y">
+    {
+      rows.map(({ label, value, href }) => (
+        <div class="grid grid-cols-[6.75rem_minmax(0,1fr)] gap-3 py-2.5">
+          <dt class="plate-label pt-0.5">{label}</dt>
+          <dd class="text-on-surface text-sm">
+            {href ? (
+              <a href={href} class={linkClass}>
+                {value}
+              </a>
+            ) : (
+              value
+            )}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+<section
+  id="playlists"
+  aria-labelledby="playlists-heading"
+  class={`${card} scroll-mt-36`}
+>
+  <IconPlaylist
+    aria-hidden="true"
+    className="text-editorial-accent pointer-events-none absolute -z-10 -right-5 -bottom-6 size-28 opacity-[0.07]"
+    strokeWidth={1}
+  />
+  <h2 id="playlists-heading" class="kicker">
+    <IconPlaylist aria-hidden="true" className="size-4" strokeWidth={2} />
+    Está en playlists
+  </h2>
+  {
+    page.playlists.length > 0 ? (
+      <ul class="divide-border mt-3 flex flex-col divide-y">
+        {page.playlists.map(({ name, href, caption }) => (
+          <li class="flex flex-col gap-0.5 py-2.5">
+            <a href={href} class={`${linkClass} text-sm font-bold`}>
+              {name}
+            </a>
+            <span class="plate-label text-[10px]">{caption}</span>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="text-on-surface-muted mt-3 text-sm">
+        Todavía no está en ninguna playlist.
+      </p>
+    )
+  }
+</section>
+{
+  page.stores.length > 0 && (
+    <section aria-labelledby="stores-heading" class={card}>
+      <h2 id="stores-heading" class="kicker">
+        <IconExternalLink aria-hidden="true" className="size-4" strokeWidth={2} />
+        Escuchar en
+      </h2>
+      <ul class="mt-4 grid grid-cols-2 gap-2">
+        {page.stores.map(({ provider, label, url }) => (
+          <li class="min-w-0">
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-store={provider}
+              class="button-secondary min-h-10 w-full px-2 text-[11px]"
+            >
+              <span class="truncate">{label}</span>
+              <IconExternalLink
+                aria-hidden="true"
+                className="size-3.5 shrink-0"
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

@@ -1,0 +1,89 @@
+---
+/**
+ * MusicAppearsIn — the anime the song plays in, and where.
+ *
+ * @module domains/music/components/music-appears-in
+ * @remarks
+ * One row per anime with the theme badge, the season and the episodes text
+ * exactly as stored (free text). With no text the row says the episodes are
+ * unknown, so the block never lies by omission. The block is not rendered at
+ * all without an anime.
+ */
+import Picture from '@components/picture/picture.astro'
+import { IconArrowRight } from '@tabler/icons-react'
+import { SectionHeading } from '@shared/components'
+import type { MusicPageAppearance } from '@music/mappers/music-page'
+
+interface Props {
+  appearances: MusicPageAppearance[]
+}
+
+const { appearances } = Astro.props as Props
+---
+
+{
+  appearances.length > 0 && (
+    <section
+      id="appears-in"
+      aria-labelledby="appears-in-heading"
+      class="flex scroll-mt-36 flex-col gap-5"
+    >
+      <SectionHeading
+        headingId="appears-in-heading"
+        title="Aparece en"
+        kanji="登場"
+      />
+      <ul class="flex flex-col gap-3">
+        {appearances.map((item) => (
+          <li class="border-border-strong bg-surface-raised rounded-editorial grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-4 border p-3 sm:grid-cols-[5rem_minmax(0,1fr)_auto]">
+            <Picture
+              imageUrl={item.imageUrl}
+              smallImageUrl={item.imageUrl}
+              imageStyles="w-18 rounded-sm sm:w-20"
+              aspectRatio="2 / 3"
+              width={80}
+              height={120}
+              alt=""
+            />
+            <div class="flex min-w-0 flex-col gap-1.5">
+              <span class="plate-label">Anime</span>
+              <h3 class="font-heading text-on-surface truncate text-lg font-bold">
+                <a
+                  href={item.href}
+                  class="hover:text-focus focus-visible:outline-focus focus-visible:outline-2"
+                >
+                  {item.title}
+                </a>
+              </h3>
+              {item.japaneseTitle && (
+                <p lang="ja" class="text-on-surface-muted truncate text-sm">
+                  {item.japaneseTitle}
+                </p>
+              )}
+              <p class="flex flex-wrap items-center gap-2">
+                {item.badge && (
+                  <span class="font-label bg-editorial-accent rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-neutral-50 uppercase">
+                    {item.badge}
+                  </span>
+                )}
+                <span class="text-on-surface-muted text-sm">
+                  {item.episodesText ?? 'No sabemos en qué episodios suena.'}
+                </span>
+                {item.seasonLabel && (
+                  <span class="plate-label">{item.seasonLabel}</span>
+                )}
+              </p>
+            </div>
+            <a
+              href={item.href}
+              class="button-secondary col-span-full h-10 justify-center px-4 text-[11px] sm:col-span-1"
+            >
+              Ver anime
+              <IconArrowRight aria-hidden="true" className="size-4" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

@@ -1,0 +1,135 @@
+---
+/**
+ * MusicHero — banner, cover, title block and actions of the song page.
+ *
+ * @module domains/music/components/music-hero
+ * @remarks
+ * The song twin of `AnimeHero` and `MangaHero` (same banner, cover, kicker,
+ * title and action grid, same tokens), with a square cover and the song's
+ * length where the anime shows its score. «Reproducir» is the only primary
+ * action; the rest sit in {@link MusicHeroActions}. Buttons only carry
+ * `data-music-*` hooks that the page script wires to the player.
+ *
+ * @example
+ * ```astro
+ * <MusicHero page={page} isSignedIn={false} shareUrl="https://anidev.app/music/1/tank" />
+ * ```
+ */
+import Picture from '@components/picture/picture.astro'
+import { IconPlayerPlayFilled } from '@tabler/icons-react'
+import type { MusicPageData } from '@music/mappers/music-page'
+import { formatPlayCount } from '@music/utils/music-labels'
+import MusicHeroActions from './music-hero-actions.astro'
+
+interface Props {
+  page: MusicPageData
+  isSignedIn: boolean
+  /** Absolute URL for the share button. */
+  shareUrl: string
+}
+
+const { page, isSignedIn, shareUrl } = Astro.props as Props
+const { anime, artists, badge, kindLabel, title } = page
+const kicker = [kindLabel, anime?.title, anime?.seasonLabel].filter(Boolean)
+const plays =
+  page.playCount > 0
+    ? `${formatPlayCount(page.playCount)} reproducciones`
+    : undefined
+---
+
+<header class="relative">
+  <div class="relative h-56 w-full overflow-hidden md:h-[340px]">
+    {
+      page.bannerUrl && (
+        <Picture
+          imageUrl={page.bannerUrl}
+          smallImageUrl={page.bannerUrl}
+          imageStyles="h-full w-full"
+          alt=""
+          isBanner
+        />
+      )
+    }
+    <div
+      aria-hidden="true"
+      class="from-surface via-surface/70 absolute inset-0 bg-linear-to-t to-transparent"
+    >
+    </div>
+  </div>
+  <div
+    class="relative mx-auto -mt-10 flex max-w-[100rem] flex-col gap-6 px-4 md:-mt-40 md:flex-row md:items-end md:px-8"
+  >
+    <Picture
+      imageUrl={page.coverUrl}
+      smallImageUrl={page.coverUrl}
+      imageStyles="w-36 shrink-0 rounded-lg border-2 border-border-strong bg-surface-raised shadow-hard md:w-[210px]"
+      aspectRatio="1 / 1"
+      width={210}
+      height={210}
+      alt={`Portada de ${title}`}
+    />
+    <div class="flex min-w-0 flex-1 flex-col gap-3">
+      <p class="kicker">{kicker.join(' · ')}</p>
+      <h1
+        class="font-heading text-on-surface text-3xl leading-[1.05] font-bold text-balance uppercase md:text-5xl xl:text-[56px]"
+      >
+        {title}
+      </h1>
+      <p
+        class="text-on-surface-muted flex flex-wrap items-center gap-x-2.5 gap-y-1 text-base md:text-lg"
+      >
+        {
+          badge && (
+            <span class="font-label bg-editorial-accent rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-neutral-50 uppercase">
+              {badge}
+            </span>
+          )
+        }
+        {
+          artists.map(({ name, href }, index) => (
+            <>
+              {index > 0 && <span aria-hidden="true">,</span>}
+              {href ? (
+                <a
+                  href={href}
+                  class="text-on-surface decoration-border-strong hover:text-editorial-ink focus-visible:outline-focus font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  {name}
+                </a>
+              ) : (
+                <b class="text-on-surface">{name}</b>
+              )}
+            </>
+          ))
+        }
+        {plays && <span class="plate-label">{plays}</span>}
+      </p>
+      <div
+        class="relative mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-3 md:flex md:flex-wrap md:items-start"
+      >
+        <button
+          type="button"
+          data-music-play
+          class="button-primary col-span-full justify-center"
+        >
+          <IconPlayerPlayFilled
+            aria-hidden="true"
+            className="size-5"
+          />
+          <span data-music-play-label class="text-sm font-medium">Reproducir</span>
+        </button>
+        <MusicHeroActions page={page} isSignedIn={isSignedIn} shareUrl={shareUrl} />
+      </div>
+    </div>
+    {
+      page.duration && (
+        <div class="border-border-strong bg-surface-raised shadow-hard-sm rounded-editorial flex shrink-0 flex-col items-end gap-1 border-2 px-4 py-2.5 max-md:absolute max-md:top-54 max-md:right-4 max-md:-translate-y-full md:self-end md:px-5 md:py-3">
+          <p class="plate-label">Duración</p>
+          <p class="font-heading text-on-surface text-3xl leading-none font-bold tabular-nums md:text-4xl">
+            {page.duration}
+          </p>
+        </div>
+      )
+    }
+  </div>
+</header>
