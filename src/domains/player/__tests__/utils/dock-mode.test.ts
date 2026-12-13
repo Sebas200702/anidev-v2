@@ -62,11 +62,12 @@ describe('resolveDockMode trailer facade', () => {
     })
   })
 
-  it('still docks the trailer when nothing is current', () => {
-    expect(resolveDockMode(undefined, trailer)).toEqual({
-      layerMode: 'docked',
-      dockState: 'idle',
-    })
+  it('shows no layer when nothing is current, on entry or after', () => {
+    for (const isPageEntry of [true, false])
+      expect(resolveDockMode(undefined, trailer, false, isPageEntry)).toEqual({
+        layerMode: 'hidden',
+        dockState: 'idle',
+      })
   })
 })
 

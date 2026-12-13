@@ -133,11 +133,28 @@ describe('applyDockMode trailer facade', () => {
     expect(dock.element.dataset.state).toBe('active')
   })
 
-  it('still loads the trailer paused when nothing is current', () => {
+  it('never loads or shows the trailer with an empty queue, tab swaps included', () => {
+    const dock = trailerDock()
+    const revision = state().queue.revision
+    applyDockMode(dock, true)
+    applyDockMode(dock, false)
+    applyDockMode(dock, true)
+    expect(selectCurrentItem(state())).toBeUndefined()
+    expect(state().queue.order).toEqual([])
+    expect(state().queue.revision).toBe(revision)
+    expect(state().playback.status).toBe(createInitialState().playback.status)
+    expect(state().ui.layerMode).toBe('hidden')
+    expect(dock.element.dataset.state).toBe('idle')
+  })
+
+  it('pressing play with an empty queue makes the trailer current and docks it', () => {
     const dock = trailerDock()
     applyDockMode(dock, true)
+    dispatch({ type: 'playNow', item: dock.item })
+    applyDockMode(dock, false)
     expect(selectCurrentItem(state())?.uid).toBe('t')
-    expect(state().playback.status).toBe('paused')
+    expect(state().ui.layerMode).toBe('docked')
+    expect(dock.element.dataset.state).toBe('active')
   })
 })
 
