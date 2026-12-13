@@ -62,6 +62,7 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
     fixture: {
       title: musicItemFixture.title,
       subtitle: musicItemFixture.subtitle,
+      lyricLine: 'Línea activa de ejemplo',
       artworkUrl: musicItemFixture.artworkUrl,
       status: 'playing',
       progress: 0.25,
@@ -72,6 +73,7 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
     controls: [
       { name: 'title', label: 'Title', kind: 'text' },
       { name: 'subtitle', label: 'Artist', kind: 'text' },
+      { name: 'lyricLine', label: 'Lyric line', kind: 'text' },
       statusControl,
       { name: 'progress', label: 'Progress (0-1)', kind: 'number' },
       { name: 'width', label: 'Width (px, 240-560)', kind: 'number' },
