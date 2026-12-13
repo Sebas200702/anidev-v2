@@ -22,6 +22,8 @@ import { MINI_BUTTON, MiniTransport } from './MiniTransport'
 export interface MiniPlayerViewProps {
   title: string
   subtitle?: string
+  /** Line being sung; replaces the subtitle while a synced song plays. */
+  lyricLine?: string
   artworkUrl?: string
   /** Card width in px (default 320); the media keeps 16:9. */
   width?: number
@@ -95,9 +97,12 @@ export function MiniPlayerView(props: MiniPlayerViewProps) {
           <p className="font-heading text-on-surface truncate text-[13px] font-bold">
             {props.title}
           </p>
-          {props.subtitle ? (
-            <p className="text-on-surface-muted truncate text-xs">
-              {props.subtitle}
+          {props.lyricLine || props.subtitle ? (
+            <p
+              data-lyric-line={props.lyricLine ? '' : undefined}
+              className="text-on-surface-muted data-lyric-line:text-brand-300 truncate text-xs"
+            >
+              {props.lyricLine ?? props.subtitle}
             </p>
           ) : null}
         </div>

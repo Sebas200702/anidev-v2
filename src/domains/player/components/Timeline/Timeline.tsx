@@ -32,6 +32,8 @@ export interface TimelineProps {
   label?: string
   /** Bubble content for the position under the pointer (E10). */
   renderPreview?: (seconds: number) => ReactNode
+  /** Extra layers over the track (loop markers); positioned by track percentage. */
+  overlay?: ReactNode
   onSeek: (seconds: number) => void
 }
 
@@ -50,6 +52,7 @@ export function Timeline({
   activeSection,
   label = 'Progreso',
   renderPreview,
+  overlay,
   onSeek,
 }: TimelineProps) {
   const trackRef = useRef<HTMLDivElement>(null)
@@ -126,6 +129,7 @@ export function Timeline({
           )
         })}
       </div>
+      {overlay}
       {renderPreview && hover !== null ? (
         <div
           aria-hidden="true"

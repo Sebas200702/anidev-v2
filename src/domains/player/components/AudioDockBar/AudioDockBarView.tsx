@@ -35,6 +35,8 @@ export interface AudioDockBarViewProps {
   tickets?: ReactNode
   isMuted: boolean
   cast?: React.ReactNode
+  /** Loop markers drawn over the timeline. */
+  timelineOverlay?: ReactNode
   onToggle: () => void
   onSeek: (seconds: number) => void
   onPrevious: () => void
@@ -77,6 +79,7 @@ export function AudioDockBarView(props: AudioDockBarViewProps) {
         <Timeline
           position={props.position}
           duration={props.duration}
+          overlay={props.timelineOverlay}
           onSeek={props.onSeek}
         />
         <span className="font-label min-w-11 text-right text-[13px] text-neutral-300 tabular-nums max-sm:text-xs">

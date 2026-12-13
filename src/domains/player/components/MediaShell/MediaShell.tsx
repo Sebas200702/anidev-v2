@@ -17,6 +17,7 @@ import { QueueColumn } from '@player/components/QueueColumn'
 import { QueueDrawer } from '@player/components/QueueDrawer'
 import { TrailerDockBar } from '@player/components/TrailerDockBar'
 import { TrailerLinkPanel } from '@player/components/TrailerLinkPanel'
+import { useIsKaraokeOpen } from '@player/components/KaraokeSheet'
 import { useEnhancePanelOpen } from '@player/services/enhance/panel'
 import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
 import { readDockLinks } from '@player/utils/dock-links'
@@ -28,16 +29,19 @@ import {
   EpisodeDockBar,
   EpisodeFullscreenBar,
   EpisodeOverlay,
+  KaraokeSheet,
   LyricsStage,
   MangaDockBar,
   MangaMiniPage,
   MangaReader,
+  MusicFullscreenBar,
   SubtitleOverlay,
   SubtitleStylePanel,
 } from './lazy-surfaces'
 import { MediaLayer } from './MediaLayer'
 import { useDock } from './use-dock'
 import { useEpisodeShortcuts } from './use-episode-shortcuts'
+import { useMusicShortcuts } from './use-music-shortcuts'
 import { useIsFullscreen } from './use-fullscreen'
 import { useNextEpisodeEnqueue } from './use-next-enqueue'
 import { useHasMounted } from './use-has-mounted'
@@ -54,9 +58,11 @@ export function MediaShell() {
   const currentUid = currentItem?.uid
   useShellRuntime(surfaceRef)
   useEpisodeShortcuts()
+  useMusicShortcuts()
   const dock = useDock()
   const isFullscreen = useIsFullscreen()
   const isPanelOpen = useEnhancePanelOpen()
+  const isKaraokeOpen = useIsKaraokeOpen()
 
   const [surface, setSurface] = useState<HTMLElement | null>(null)
   const [overlay, setOverlay] = useState<HTMLElement | null>(null)
@@ -132,6 +138,12 @@ export function MediaShell() {
         ) : null}
         {surface && hasMounted && currentKind === 'episode' ? (
           <EnhanceHost surface={surface} overlay={overlayRef.current} />
+        ) : null}
+        {isFullscreen && overlayRef.current && currentKind === 'music' ? (
+          <MusicFullscreenBar target={overlayRef.current} />
+        ) : null}
+        {isKaraokeOpen && currentKind === 'music' && hasMounted ? (
+          <KaraokeSheet />
         ) : null}
         {isPanelOpen ? <EnhanceSettingsPanel /> : null}
       </Suspense>

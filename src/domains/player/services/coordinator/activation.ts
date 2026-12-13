@@ -28,6 +28,8 @@ export const activate = async (
   ctx.activeNonce = state.queue.restartNonce
   ctx.preloadedUid = undefined
   ctx.crossfadeUid = undefined
+  ctx.extras.reset()
+  ctx.gapless.reset()
   ctx.hasStarted = false
   ctx.isSettling = true
   ctx.patch({
@@ -86,10 +88,15 @@ export const adopt = (
   ctx.activeUid = uid
   ctx.activeNonce = ctx.store.getState().queue.restartNonce
   ctx.preloadedUid = undefined
+  ctx.extras.reset()
+  ctx.gapless.reset()
   ctx.hasStarted = false
   ctx.patch({ details: undefined })
   if (outgoing)
-    ctx.crossfader.retire(outgoing, ctx.store.getState().prefs.crossfadeSeconds)
+    ctx.crossfader.retire(
+      outgoing,
+      taken.overlapSeconds ?? ctx.store.getState().prefs.crossfadeSeconds
+    )
   ctx.registry.adopt(taken.engine.kind, taken.engine)
   ctx.engine = taken.engine
   ctx.stopEngine = ctx.engine.subscribe((event) => onEvent(ctx, event, item))

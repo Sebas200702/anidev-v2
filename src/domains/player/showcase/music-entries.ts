@@ -3,10 +3,20 @@
  *
  * @module domains/player/showcase/music-entries
  */
+import KaraokeSheetShowcase from '@player/components/KaraokeSheet/KaraokeSheetShowcase.astro'
 import LyricsStageShowcase from '@player/components/LyricsStage/LyricsStageShowcase.astro'
+import MusicFullscreenBarShowcase from '@player/components/MusicFullscreenBar/MusicFullscreenBarShowcase.astro'
+import PreviewRingShowcase from '@player/components/PreviewButton/PreviewRingShowcase.astro'
+import MusicExtrasShowcase from '@player/components/MusicExtras/MusicExtrasShowcase.astro'
 import MusicTicketsShowcase from '@player/components/MusicTickets/MusicTicketsShowcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { lyricsStageFixture, musicTicketsFixture } from '../fixtures'
+import {
+  karaokeSheetFixture,
+  lyricsStageFixture,
+  musicFullscreenBarFixture,
+  musicExtrasFixture,
+  musicTicketsFixture,
+} from '../fixtures'
 
 /** Lyric view and music tickets. */
 export const musicShowcaseEntries: readonly ShowcaseEntry[] = [
@@ -60,5 +70,86 @@ export const musicShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'isNormalized', label: 'Normalised', kind: 'boolean' },
     ],
     stageClass: 'max-w-3xl',
+  },
+  {
+    slug: 'music-extras',
+    title: 'MusicExtras',
+    owner: 'player',
+    summary:
+      'Sueño (Apagar en / Al llegar a) and Bucle A–B tickets, the active chips, the 30 s warning and the loop markers over the timeline.',
+    component: MusicExtrasShowcase,
+    fixture: musicExtrasFixture,
+    controls: [
+      { name: 'sleepLabel', label: 'Sleep value', kind: 'text' },
+      { name: 'sleepText', label: 'Sleep chip', kind: 'text' },
+      { name: 'warningSeconds', label: 'Warning (s)', kind: 'number' },
+      {
+        name: 'loopStep',
+        label: 'Loop',
+        kind: 'select',
+        options: ['off', 'a', 'on'],
+      },
+      { name: 'loopText', label: 'Loop chip', kind: 'text' },
+      { name: 'loopA', label: 'A (s)', kind: 'number' },
+      { name: 'loopB', label: 'B (s)', kind: 'number' },
+      { name: 'duration', label: 'Duration (s)', kind: 'number' },
+    ],
+    stageClass: 'max-w-3xl',
+  },
+  {
+    slug: 'karaoke-sheet',
+    title: 'KaraokeSheet',
+    owner: 'player',
+    summary:
+      'Phone karaoke (390 px): close button, language toggles, lyrics first and minimal controls. Opens from the dock fullscreen button below md; a swipe down closes it.',
+    component: KaraokeSheetShowcase,
+    fixture: karaokeSheetFixture,
+    controls: [
+      { name: 'title', label: 'Title', kind: 'text' },
+      { name: 'artist', label: 'Artist', kind: 'text' },
+      { name: 'lyrics', label: 'Lyric view', kind: 'json' },
+    ],
+    stageClass: 'max-w-md',
+  },
+  {
+    slug: 'music-fullscreen-bar',
+    title: 'MusicFullscreenBar',
+    owner: 'player',
+    summary:
+      'Control row over the fullscreen music picture (video or lyrics): timeline over a scrim, transport, mute, time, AUDIO | VIDEO and exit. Hides after 3 s without movement.',
+    component: MusicFullscreenBarShowcase,
+    fixture: musicFullscreenBarFixture,
+    controls: [
+      {
+        name: 'mode',
+        label: 'Mode',
+        kind: 'select',
+        options: ['audio', 'video'],
+      },
+      { name: 'hasVideo', label: 'Has video', kind: 'boolean' },
+      { name: 'isMuted', label: 'Muted', kind: 'boolean' },
+      { name: 'isHidden', label: 'Idle (hidden)', kind: 'boolean' },
+      { name: 'position', label: 'Position (s)', kind: 'number' },
+      { name: 'duration', label: 'Duration (s)', kind: 'number' },
+    ],
+    stageClass: 'max-w-3xl',
+  },
+  {
+    slug: 'preview-ring',
+    title: 'PreviewRing',
+    owner: 'player',
+    summary:
+      'Ring button for the 30 s preview beside a track: idle, playing with progress, and disabled when the track has none. The preview never enters the queue.',
+    component: PreviewRingShowcase,
+    fixture: { status: 'playing', progress: 0.4 },
+    controls: [
+      {
+        name: 'status',
+        label: 'Status',
+        kind: 'select',
+        options: ['idle', 'loading', 'playing', 'unavailable', 'error'],
+      },
+      { name: 'progress', label: 'Progress (0-1)', kind: 'number' },
+    ],
   },
 ]

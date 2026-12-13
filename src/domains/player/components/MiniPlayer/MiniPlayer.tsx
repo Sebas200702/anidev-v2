@@ -25,6 +25,7 @@ import { formatClock } from '@player/utils/format-time'
 import { useRef } from 'react'
 import { goToRoute } from '../MobileBar/go-to-route'
 import { MiniPlayerView } from './MiniPlayerView'
+import { useLyricLine } from './use-lyric-line'
 import { useMiniDrag } from './use-mini-drag'
 import { useMiniResize } from './use-mini-resize'
 import { useToolbarLift } from './use-toolbar-lift'
@@ -45,6 +46,7 @@ export function MiniPlayer() {
   const { onKeyDown, announcement } = useMiniDrag(cardRef, isVisible)
   const resize = useMiniResize(cardRef)
   useToolbarLift(cardRef, isVisible)
+  const lyricLine = useLyricLine(isVisible && item?.kind === 'music', 'card')
   if (!isVisible || !item) return null
 
   const route = getItemRoute(item)
@@ -61,6 +63,7 @@ export function MiniPlayer() {
       cardRef={cardRef}
       title={item.title}
       subtitle={item.subtitle}
+      lyricLine={lyricLine}
       artworkUrl={item.artworkUrl}
       width={width}
       status={status}

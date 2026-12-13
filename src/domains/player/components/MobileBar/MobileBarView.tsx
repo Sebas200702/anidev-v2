@@ -24,6 +24,8 @@ export type BarThumb = 'video' | 'square' | 'portrait'
 export interface MobileBarViewProps {
   title: string
   subtitle?: string
+  /** Line being sung; replaces the subtitle while a synced song plays. */
+  lyricLine?: string
   artworkUrl?: string
   thumb: BarThumb
   status: PlaybackStatus
@@ -59,9 +61,12 @@ export function MobileBarView(props: MobileBarViewProps) {
       <span className="font-heading text-on-surface block truncate text-[13px] font-bold">
         {props.title}
       </span>
-      {props.subtitle ? (
-        <span className="text-on-surface-muted block truncate text-xs">
-          {props.subtitle}
+      {props.lyricLine || props.subtitle ? (
+        <span
+          data-lyric-line={props.lyricLine ? '' : undefined}
+          className="text-on-surface-muted data-lyric-line:text-brand-300 block truncate text-xs"
+        >
+          {props.lyricLine ?? props.subtitle}
         </span>
       ) : null}
     </>

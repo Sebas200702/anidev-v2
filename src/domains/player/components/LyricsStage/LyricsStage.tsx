@@ -7,11 +7,9 @@
  * track plays in audio mode, docked or fullscreen. Video mode shows the video
  * itself, so the stage steps aside.
  */
-import { useMusicSession } from '@player/engines/audio/session'
 import { playbackControls } from '@player/services/coordinator'
 import { lyricsPrefsStore, useLyricsPrefs } from '@player/services/lyrics'
 import {
-  useCurrentItem,
   usePlaybackPosition,
   usePlaybackStatus,
 } from '@player/stores/use-player-store'
@@ -19,7 +17,7 @@ import { useEffect, useRef } from 'react'
 import { LyricsStageView } from './LyricsStageView'
 import { useActiveLine } from './use-active-line'
 import { useKaraokeFill } from './use-karaoke-fill'
-import { useLyrics } from './use-lyrics'
+import { useCurrentLyrics } from './use-current-lyrics'
 
 /** Props of {@link LyricsStage}. */
 export interface LyricsStageProps {
@@ -28,17 +26,11 @@ export interface LyricsStageProps {
 
 /** Lyric view of the current music item. */
 export function LyricsStage({ isFullscreen }: LyricsStageProps) {
-  const item = useCurrentItem()
   const status = usePlaybackStatus()
   const position = usePlaybackPosition()
-  const session = useMusicSession((state) => state)
+  const lyrics = useCurrentLyrics()
+  const { item, musicId, mode } = lyrics
   const { layers, isVisible, offsetMs } = useLyricsPrefs((state) => state)
-  const musicId = item?.kind === 'music' ? item.payload.musicId : undefined
-  const version = session.version ?? session.versions[0]
-  const lyrics = useLyrics(
-    musicId,
-    version === undefined ? undefined : session.versionIds[version]
-  )
   const lines = lyrics.data?.lines ?? []
   const isSynced = lyrics.data?.isSynced ?? false
   const isPlaying = status === 'playing'
@@ -54,7 +46,7 @@ export function LyricsStage({ isFullscreen }: LyricsStageProps) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: the offset starts again with every track
   useEffect(() => lyricsPrefsStore.getState().resetOffset(), [musicId])
 
-  if (!item || session.mode !== 'audio' || !isVisible) return null
+  if (!item || mode !== 'audio' || !isVisible) return null
   if (status === 'loading' || status === 'error') return null
   const prefs = lyricsPrefsStore.getState()
   return (

@@ -20,6 +20,7 @@ export const fail = (ctx: CoordinatorContext) => {
 
 const handleEnded = (ctx: CoordinatorContext, item: MediaItem) => {
   ctx.syncPosition()
+  if (ctx.extras.onEnded()) return
   if (!item.transition.autoAdvance) return ctx.setStatus('ended')
   const before = ctx.store.getState().queue
   ctx.send({ type: 'next', reason: 'ended' })
@@ -42,6 +43,8 @@ export const onEvent = (
     ctx.syncPosition()
     maybePreload(ctx, item)
     maybeCrossfade(ctx, item)
+    ctx.gapless.onTimeUpdate(item)
+    ctx.extras.onTimeUpdate()
   } else if (event.type === 'infochange' && ctx.engine)
     ctx.patch({ details: pickDetails(ctx.engine.getSnapshot()) })
   else if (event.type === 'ended') handleEnded(ctx, item)

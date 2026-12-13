@@ -107,14 +107,15 @@ describe('coordinator crossfade', () => {
     expect(outgoing.destroy).toHaveBeenCalled()
   })
 
-  it('hard-cuts when the crossfade is off', async () => {
+  it('does not overlap the tracks when the crossfade is off (gapless prepares only)', async () => {
     playerStore.setState((current) => ({
       prefs: { ...current.prefs, crossfadeSeconds: 0 },
     }))
     const outgoing = await setup()
     nearEnd(outgoing)
     await flush()
-    expect(engines).toHaveLength(1)
+    expect(engines[1]?.play).not.toHaveBeenCalled()
+    expect(outgoing.fadeTo).not.toHaveBeenCalled()
   })
 
   it('falls back to the hard cut when the incoming track fails to load', async () => {

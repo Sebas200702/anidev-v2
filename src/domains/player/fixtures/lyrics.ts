@@ -75,3 +75,42 @@ export const musicTicketsFixture: Pick<
   isLyricsVisible: true,
   isNormalized: false,
 }
+
+/** Sleep timer and A-B loop surfaces: a running sleep and a loop. */
+export const musicExtrasFixture = {
+  sleep: { kind: 'time', endsAt: 0 } as const,
+  sleepLabel: '24:10',
+  loopStep: 'on' as const,
+  loopA: 42,
+  loopB: 70,
+  duration: 120,
+  sleepText: 'Sueño 24:10',
+  loopText: 'A 0:42 – B 1:10',
+  warningSeconds: undefined as number | undefined,
+}
+
+/** Phone karaoke sheet: track header, controls state and the lyric view. */
+export const karaokeSheetFixture = {
+  title: 'Anytime Anywhere',
+  artist: 'milet',
+  status: 'playing' as const,
+  position: 28,
+  duration: 89,
+  positionLabel: '0:28',
+  durationLabel: '1:29',
+  lyrics: lyricsStageFixture,
+}
+
+/** Fullscreen music bar. */
+export const musicFullscreenBarFixture = {
+  status: 'playing' as const,
+  position: 28,
+  duration: 89,
+  positionLabel: '0:28',
+  durationLabel: '1:29',
+  mode: 'video' as const,
+  hasVideo: true,
+  isSwitching: false,
+  isMuted: false,
+  isHidden: false,
+}
