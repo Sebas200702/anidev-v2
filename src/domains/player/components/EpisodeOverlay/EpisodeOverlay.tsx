@@ -12,6 +12,8 @@ import type { EpisodeDockLinks } from '@player/components/EpisodeDockBar'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { playbackControls } from '@player/services/coordinator'
 import { usePlaybackStatus } from '@player/stores/use-player-store'
+import { CenterPlay } from './CenterPlay'
+import { useCenterPing } from './use-center-ping'
 import { createPortal } from 'react-dom'
 import { EpisodeOverlayView } from './EpisodeOverlayView'
 import { useClickGesture } from './use-click-gesture'
@@ -34,6 +36,7 @@ export function EpisodeOverlay({
   const status = usePlaybackStatus()
   const { view, onPointer } = useOverlayModel(links)
   const isClickable = status !== 'loading' && status !== 'error'
+  const { ping, key } = useCenterPing(status)
   const onClick = useClickGesture(playbackControls.toggle, toggleFullscreen)
   return createPortal(
     <div
@@ -49,6 +52,17 @@ export function EpisodeOverlay({
           aria-label="Play or pause"
           onClick={onClick}
           className="focus-visible:outline-focus pointer-events-auto absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4"
+        />
+      ) : null}
+      {isClickable ? (
+        <CenterPlay
+          isPaused={
+            status === 'paused' || status === 'idle' || status === 'ended'
+          }
+          ping={ping}
+          pingKey={key}
+          isHidden={view.resumeCard !== undefined}
+          onPlay={playbackControls.play}
         />
       ) : null}
       <EpisodeOverlayView {...view} isFullscreen={isFullscreen} />

@@ -3,12 +3,13 @@
  *
  * @module domains/player/components/EpisodeOverlay/ResumeCard
  * @remarks
- * The video is dimmed and a centered round play stands in for the paused
+ * The video is dimmed and a centered primary play button stands in for the paused
  * frame; the compact card sits bottom-left (max 300px) with the countdown as
  * a thin `brand-300` line on top. Hovering or focusing the card holds the
  * countdown. The prompt text is a polite live region.
  */
 import { IconPlayerPlayFilled } from '@tabler/icons-react'
+import { CENTER_BUTTON_CLASS } from './CenterPlay'
 import { COMPACT_TICKET, LIGHT_TICKET, QUIET_GHOST_TICKET } from './Tickets'
 
 /** Props of {@link ResumeCard}. */
@@ -39,9 +40,9 @@ export function ResumeDim({ onContinue }: Pick<ResumeCardProps, 'onContinue'>) {
           type="button"
           aria-label="Continue playback"
           onClick={onContinue}
-          className="focus-visible:outline-focus pointer-events-auto flex size-14 cursor-pointer items-center justify-center rounded-full border-2 border-neutral-700 bg-surface-raised/80 text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className={CENTER_BUTTON_CLASS}
         >
-          <IconPlayerPlayFilled aria-hidden="true" className="size-6" />
+          <IconPlayerPlayFilled aria-hidden="true" className="size-7" />
         </button>
       </div>
     </>

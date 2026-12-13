@@ -19,8 +19,8 @@ import {
 import { CastStage } from '@player/components/CastStage'
 import { TrailerStage } from '@player/components/TrailerStage'
 import { getHiddenFrameClass } from '@player/utils/frame-visibility'
-import { IconLoader2 } from '@tabler/icons-react'
 import { useEffect, useRef } from 'react'
+import { LoadingSpinner } from './LoadingSpinner'
 import { configureLayer, requestLayerSync } from './layer-sync'
 import { useHasMounted } from './use-has-mounted'
 import { useHasPlayed } from './use-has-played'
@@ -117,13 +117,7 @@ export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
       {isBlocked ? (
         <div className="bg-surface/70 absolute inset-0 grid place-items-center backdrop-blur-sm">
           <div className="flex flex-col items-center gap-3">
-            {status === 'loading' ? (
-              <IconLoader2
-                aria-hidden="true"
-                className="size-8 animate-spin text-neutral-50 motion-reduce:animate-none"
-                strokeWidth={1.75}
-              />
-            ) : null}
+            {status === 'loading' ? <LoadingSpinner /> : null}
             <span
               role="status"
               className="font-label text-xs tracking-[0.16em] text-neutral-50 uppercase"
