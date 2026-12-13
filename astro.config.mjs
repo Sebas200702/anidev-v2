@@ -84,6 +84,36 @@ export default defineConfig({
 
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      rolldownOptions: {
+        output: {
+          // One shared React runtime chunk (react + react-dom + scheduler) so
+          // every island reuses it; zustand and the Tabler icon factory get
+          // their own names: their `react.mjs` / `createReactComponent` files
+          // would otherwise yield extra `*react*` chunks that the client budget
+          // counts as duplicate runtimes.
+          codeSplitting: {
+            groups: [
+              {
+                name: 'react-runtime',
+                test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                priority: 20,
+              },
+              {
+                name: 'zustand-store',
+                test: /node_modules[\\/]zustand[\\/]/,
+                priority: 10,
+              },
+              {
+                name: 'tabler-icon-base',
+                test: /node_modules[\\/]@tabler[\\/]icons-react[\\/].*createReactComponent/,
+                priority: 10,
+              },
+            ],
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': src,
