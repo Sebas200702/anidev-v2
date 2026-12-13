@@ -3,7 +3,8 @@
  *
  * @module domains/search/components/search-character-card/helpers
  */
-import { formatPersonName } from '@anime/utils/person-name'
+import { buildCharacterHref } from '@people/utils/people-href'
+import { formatPersonName } from '@utils/person-name'
 import type {
   CharacterSearchCard,
   SearchVoiceActor,
@@ -23,10 +24,9 @@ export const getCharacterVoiceLine = (
   return actor ? `CV ${formatPersonName(actor.name)}` : undefined
 }
 
-/**
- * Link of the card: there is no character page yet, so it opens the
- * character's best-known anime; `undefined` when it has none.
- */
-export const getCharacterCardHref = (
-  anime: CharacterSearchCard['anime']
-): string | undefined => (anime ? `/anime/${anime.malId}` : undefined)
+/** Link of the card: the character's own page. */
+export const getCharacterCardHref = ({
+  malId,
+  name,
+}: Pick<CharacterSearchCard, 'malId' | 'name'>): string =>
+  buildCharacterHref({ malId, name })

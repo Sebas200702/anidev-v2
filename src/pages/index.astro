@@ -116,7 +116,7 @@ const posterWall = pickHomePosterWall(sections, HOME_SEARCH_CTA_POSTERS)
           <AnimeCarousel items={carousel.items} theme={carousel.theme} />
         )}
         <h1 class="sr-only">Discover anime, manga and music</h1>
-        <div class="relative z-10 flex flex-col gap-14 px-4 py-12 md:-mt-48 md:gap-16 md:px-12 md:pt-0 md:pb-16 xl:px-40 *:[contain-intrinsic-size:auto_520px] *:[content-visibility:auto]">
+        <div class="relative z-10 flex flex-col gap-14 py-12 md:-mt-48 md:gap-16 md:pt-0 md:pb-16 page-gutter *:[contain-intrinsic-size:auto_520px] *:[content-visibility:auto]">
           {sections.map((section, index) => {
             const headingId = `home-section-${index}-heading`
             if (section.group === 'shelf') return <HomeShelf shelf={section.shelf} index={index} />
