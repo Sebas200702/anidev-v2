@@ -6,6 +6,7 @@
 export {
   PAGE_ANIMATIONS,
   PAGE_ANIMATION_MS,
+  composeMotionTransform,
   getPageMotion,
   resolveAnimation,
 } from './util'

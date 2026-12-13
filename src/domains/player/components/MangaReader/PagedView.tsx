@@ -9,7 +9,11 @@
  * motion. Taps follow the 30/40/30 zones, flipped for RTL.
  */
 import { getMangaControls, useMangaSession } from './use-manga-session'
-import { getPageMotion, resolveAnimation } from '@player/utils/manga-animation'
+import {
+  composeMotionTransform,
+  getPageMotion,
+  resolveAnimation,
+} from '@player/utils/manga-animation'
 import { buildVisualFilter } from '@player/utils/manga-visual'
 import { getVisibleIndices, resolveTapZone } from '@player/utils/manga-view'
 import { fitScale } from '@player/utils/manga-zoom'
@@ -59,6 +63,8 @@ export function PagedView() {
     },
   })
 
+  const baseTransform = `translate(-50%, -50%) translate(${pan.x}px, ${pan.y}px) scale(${state.zoom})`
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: animate on turns only
   useEffect(() => {
     if (isFirst.current) {
@@ -70,8 +76,11 @@ export function PagedView() {
     if (motion.durationMs === 0) return
     pageRef.current?.animate(
       [
-        { transform: motion.enterFrom, opacity: motion.enterFromOpacity },
-        { transform: 'none', opacity: 1 },
+        {
+          transform: composeMotionTransform(baseTransform, motion.enterFrom),
+          opacity: motion.enterFromOpacity,
+        },
+        { transform: baseTransform, opacity: 1 },
       ],
       { duration: motion.durationMs, easing: 'ease-out' }
     )
@@ -91,7 +100,7 @@ export function PagedView() {
         style={{
           width: content.width,
           height: content.height,
-          transform: `translate(-50%, -50%) translate(${pan.x}px, ${pan.y}px) scale(${state.zoom})`,
+          transform: baseTransform,
         }}
       >
         {shown.map((page) => (

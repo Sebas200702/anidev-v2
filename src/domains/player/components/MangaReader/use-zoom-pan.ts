@@ -80,6 +80,10 @@ export const useZoomPan = (options: ZoomPanOptions) => {
     }
   }
 
+  const onPointerCancel = (event: PointerEvent<HTMLElement>) => {
+    pointers.current.delete(event.pointerId)
+  }
+
   const onPointerUp = (event: PointerEvent<HTMLElement>) => {
     const wasPinch = pointers.current.size > 1
     pointers.current.delete(event.pointerId)
@@ -123,7 +127,7 @@ export const useZoomPan = (options: ZoomPanOptions) => {
       onPointerDown,
       onPointerMove,
       onPointerUp,
-      onPointerCancel: onPointerUp,
+      onPointerCancel,
     },
   }
 }
