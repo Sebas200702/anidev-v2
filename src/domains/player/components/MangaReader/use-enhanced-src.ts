@@ -8,7 +8,9 @@
  * filter code loads only the first time the viewer turns ENHANCE on.
  */
 import { usePlayerStore } from '@player/stores/use-player-store'
+import { resolveEnhanceContainer } from '@player/utils/enhance-container'
 import { useEffect, useState, type RefObject } from 'react'
+import { useElementSize } from './use-element-size'
 
 /**
  * @param url - Original page image
@@ -19,23 +21,27 @@ export const useEnhancedSrc = (
   box: RefObject<HTMLElement | null>
 ): string => {
   const settings = usePlayerStore((state) => state.prefs.enhance)
+  const measured = useElementSize(box)
+  // Null while the box is unmeasured or mini-sized: the original shows, and
+  // the enhanced copy is rendered once the box reaches its real size and
+  // again whenever it grows (mini to docked, docked to fullscreen).
+  const { width = 0, height = 0 } = resolveEnhanceContainer(measured) ?? {}
   const [enhanced, setEnhanced] = useState<{
     from: string
     src: string
   } | null>(null)
 
   useEffect(() => {
-    if (!settings.enabled) {
+    if (!settings.enabled || width === 0) {
       setEnhanced(null)
       return
     }
     let isStale = false
     void import('@player/services/enhance').then(async (mod) => {
-      const rect = box.current?.getBoundingClientRect()
       const src = await mod.getStillEnhance().enhance({
         url,
         settings,
-        container: { width: rect?.width ?? 0, height: rect?.height ?? 0 },
+        container: { width, height },
         dpr: window.devicePixelRatio || 1,
       })
       if (!isStale) setEnhanced(src ? { from: url, src } : null)
@@ -43,7 +49,7 @@ export const useEnhancedSrc = (
     return () => {
       isStale = true
     }
-  }, [url, settings, box])
+  }, [url, settings, width, height])
 
   return settings.enabled && enhanced?.from === url ? enhanced.src : url
 }
