@@ -3,20 +3,16 @@
  *
  * @module domains/player/components/MediaShell/use-next-enqueue
  */
-import { dispatch } from '@player/commands'
 import { markAuto } from '@player/services/queue'
 import type { DockLinks } from '@player/utils/dock-links'
 import {
   pickUpcomingEpisodesToEnqueue,
+  seedUpcomingEpisodes,
   topUpEpisodes,
   type UpcomingEpisode,
 } from '@player/utils/next-episode'
 import { countAutoUpcoming } from '@player/utils/queue-window'
-import {
-  useCurrentItem,
-  usePlaybackStatus,
-  usePlayerStore,
-} from '@player/stores/use-player-store'
+import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { useEffect } from 'react'
@@ -24,8 +20,9 @@ import { useEffect } from 'react'
 const NO_UPCOMING: readonly UpcomingEpisode[] = []
 
 /**
- * While the dock on screen belongs to the episode that plays, queues the next
- * episode right after it the first time playback runs (`prefs.video
+ * While the dock on screen belongs to the current episode, queues the
+ * episodes the page embedded right behind it as soon as the dock is known
+ * (paused or playing: the list must come with the page, `prefs.video
  * .autoEnqueueNext`, on by default). The queue rule ignores an episode that
  * is already queued, so the effect is safe to repeat.
  *
@@ -43,7 +40,6 @@ export const useNextEpisodeEnqueue = (
   upcoming: readonly UpcomingEpisode[] = NO_UPCOMING
 ): void => {
   const current = useCurrentItem()
-  const status = usePlaybackStatus()
   const isEnabled = usePlayerStore((state) => state.prefs.video.autoEnqueueNext)
   const autoUpcoming = usePlayerStore((state) =>
     countAutoUpcoming(state.queue, selectCurrentItem(state))
@@ -52,7 +48,7 @@ export const useNextEpisodeEnqueue = (
   const upcomingKey = JSON.stringify(upcoming)
   // biome-ignore lint/correctness/useExhaustiveDependencies: autoUpcoming re-runs the effect so the next page is queued when the queue runs low
   useEffect(() => {
-    if (!isOwnEpisode || status !== 'playing') return
+    if (!isOwnEpisode) return
     const parsed: UpcomingEpisode[] = JSON.parse(upcomingKey)
     const list =
       parsed.length > 0 || nextNumber === undefined
@@ -65,15 +61,12 @@ export const useNextEpisodeEnqueue = (
       order: playerStore.getState().queue.order,
       pageMalId,
     })
-    // Each one goes right after the current episode, so insert last first.
-    for (const item of items.reverse())
-      dispatch({ type: 'playNext', item: markAuto(item) })
+    seedUpcomingEpisodes(items.map(markAuto))
     // The rest of the series arrives a page at a time, in the background.
     if (pageMalId !== undefined)
       void topUpEpisodes({ isEnabled, malId: pageMalId })
   }, [
     isOwnEpisode,
-    status,
     isEnabled,
     current,
     nextNumber,

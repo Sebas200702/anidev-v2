@@ -12,9 +12,9 @@ import { animeService } from '@anime/services/anime'
 import type { AnimeEpisodeDetail } from '@anime/types'
 import { animeEpisodesService } from './service'
 
-const EPISODE_PAGE_SIZE = 10
+const EPISODE_PAGE_SIZE = 100
 const EPISODES_BEFORE = 3
-const EPISODES_AFTER = 6
+const EPISODES_AFTER = 100
 
 type EpisodeListItem = Awaited<
   ReturnType<typeof animeEpisodesService.getEpisodes>
@@ -36,7 +36,7 @@ export type EpisodePageResult =
       episodeWindow: { list: EpisodeListItem[]; total: number }
     }
 
-/** Episodes around the current one (a few before, more after). */
+/** Episodes around the current one: a few before, a queue page after. */
 const loadEpisodeWindow = async ({
   malId,
   episodeNumber,

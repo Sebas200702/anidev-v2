@@ -32,9 +32,15 @@ beforeEach(() => {
   vi.clearAllMocks()
   getEpisodeForPage.mockResolvedValue({ value: { id: 9, number: 2 } })
   getAnimeDetails.mockResolvedValue({ value: { title: 'A' } })
-  getEpisodes.mockResolvedValue({
-    value: { list: [{ number: 2 }, { number: 3 }, { number: 40 }], total: 12 },
-  })
+  getEpisodes.mockImplementation(async ({ page }: { page: number }) => ({
+    value: {
+      list:
+        page === 1
+          ? [{ number: 2 }, { number: 3 }]
+          : [{ number: 102 }, { number: 103 }],
+      total: 12,
+    },
+  }))
 })
 
 describe('loadEpisodePage', () => {
@@ -45,8 +51,20 @@ describe('loadEpisodePage', () => {
       kind: 'ok',
       episode: { id: 9, number: 2 },
       anime: { title: 'A' },
-      episodeWindow: { list: [{ number: 2 }, { number: 3 }], total: 12 },
+      episodeWindow: {
+        list: [{ number: 2 }, { number: 3 }, { number: 102 }],
+        total: 12,
+      },
     })
+  })
+
+  it('reads the following 100 episodes with API-sized pages', async () => {
+    await loadEpisodePage({ malId: 1, episodeNumber: 150 })
+
+    expect(getEpisodes.mock.calls.map(([args]) => args)).toEqual([
+      { malId: 1, page: 2, limit: 100 },
+      { malId: 1, page: 3, limit: 100 },
+    ])
   })
 
   it('is not-found when the anime does not exist', async () => {
