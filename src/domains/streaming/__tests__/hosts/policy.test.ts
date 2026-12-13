@@ -331,3 +331,22 @@ describe('Spanish stream sources (scraper embed hosts)', () => {
     ).toEqual({ Referer: 'https://a1.mp4upload.com' })
   })
 })
+
+describe('storyboard CDNs (measured 2026-12-12)', () => {
+  it('maps the bee storyboard CDN to the megaplay referer', () => {
+    expect(getUpstreamHeaders('yaf6t.emeralddrift.world')).toEqual({
+      Referer: 'https://megaplay.buzz/',
+    })
+  })
+
+  it('covers the hop storyboard CDN through the krussdomi suffix', () => {
+    expect(getUpstreamHeaders('subst.krussdomi.com')).toEqual({
+      Referer: 'https://krussdomi.com/',
+    })
+  })
+
+  it('does not tune the unreachable knob sprite host but still guards it as public', () => {
+    expect(getUpstreamHeaders('spr-cdn.winghoster.site')).toBeUndefined()
+    expect(isUpstreamHostAllowed('spr-cdn.winghoster.site')).toBe(true)
+  })
+})

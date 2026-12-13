@@ -58,6 +58,7 @@ import {
   episodeSourceRepository,
 } from '../../repositories/episode-source'
 import {
+  mintStoryboardUrl,
   mintStreamUrl,
   mintSubtitleUrl,
   verifyStreamSignature,
@@ -77,6 +78,12 @@ import type {
 import { getFailureCounts } from '../../cache/source-health'
 import { fetchUpstreamStream } from '../upstream-fetch'
 import { normalizerFor } from './helpers'
+import { readBoundedText } from './read-text'
+import {
+  isStoryboardKind,
+  shapeSpriteResponse,
+  shapeStoryboardResponse,
+} from './storyboard'
 import {
   loadManifestSourceRow,
   loadSubRequestSourceRow,
@@ -136,39 +143,8 @@ export const parseStreamPath = (path: string): StreamPathParts => {
   return { sourceId, expiry, hmac, kind: kindText as StreamProxyKind, blob }
 }
 
-/**
- * Buffers an upstream manifest under the byte budget for rewriting.
- *
- * @param response - Upstream playlist response
- * @throws {InfraError} `STREAM_UPSTREAM_ERROR` when the body is missing or
- * exceeds {@linkcode STREAM_MAX_MANIFEST_BYTES}
- */
-const readManifestText = async (response: Response): Promise<string> => {
-  if (!response.body) {
-    throw streamUpstreamError({ reason: 'manifest-without-body' })
-  }
-  const declared = Number(response.headers.get('content-length'))
-  if (Number.isFinite(declared) && declared > STREAM_MAX_MANIFEST_BYTES) {
-    throw streamUpstreamError({ reason: 'manifest-over-budget' })
-  }
-  const chunks: Uint8Array[] = []
-  let seen = 0
-  for await (const chunk of response.body) {
-    seen += chunk.byteLength
-    if (seen > STREAM_MAX_MANIFEST_BYTES) {
-      throw streamUpstreamError({ reason: 'manifest-over-budget' })
-    }
-    chunks.push(chunk)
-  }
-  const total = chunks.reduce((sum, chunk) => sum + chunk.byteLength, 0)
-  const merged = new Uint8Array(total)
-  let offset = 0
-  for (const chunk of chunks) {
-    merged.set(chunk, offset)
-    offset += chunk.byteLength
-  }
-  return new TextDecoder().decode(merged)
-}
+const readManifestText = (response: Response): Promise<string> =>
+  readBoundedText(response, STREAM_MAX_MANIFEST_BYTES)
 
 /**
  * Shapes the upstream response for the player.
@@ -186,6 +162,10 @@ const shapeResponse = async (
   parts: StreamPathParts,
   normalize?: (text: string) => Promise<string>
 ): Promise<Response> => {
+  if (kind === 'sb') {
+    return shapeStoryboardResponse(response, upstreamUrl, parts)
+  }
+  if (kind === 'sp') return shapeSpriteResponse(response)
   const mimeType = mimeTypeOf(response)
 
   if (PLAYLIST_MIME.test(mimeType)) {
@@ -242,6 +222,28 @@ const isPlayableSource = (row: { provider: string; src?: string }): boolean => {
   }
 }
 
+/** Signed storyboard path for a source; nothing when it has none or its host is unsafe. */
+const storyboardOf = (row: {
+  id: string
+  thumbnailsUrl?: string
+}): { thumbnailsUrl?: string } => {
+  if (!row.thumbnailsUrl) return {}
+  try {
+    const target = new URL(row.thumbnailsUrl)
+    if (target.protocol !== 'https:') return {}
+    if (!isUpstreamHostAllowed(target.hostname)) return {}
+    return { thumbnailsUrl: mintStoryboardUrl(row.id, row.thumbnailsUrl) }
+  } catch (error) {
+    if (
+      error instanceof DomainError &&
+      error.code === ErrorCodes.STREAM_NOT_CONFIGURED
+    ) {
+      throw error
+    }
+    return {}
+  }
+}
+
 const collectPlayableSources = async (
   episodeId: number,
   sourceRows: Awaited<
@@ -275,6 +277,7 @@ const collectPlayableSources = async (
       priority: row.priority,
       url: mintStreamUrl(row.id),
       ...languageMeta,
+      ...storyboardOf(row),
     }
     primarySourceId ??= row.id
     if (row.audio === 'sub') {
@@ -367,7 +370,9 @@ export const streamingService = {
         kind,
         headers,
         range: request.headers.get('range') ?? undefined,
-        ...(strategy.usesKeeplyProxy ? {} : { direct: true }),
+        ...(strategy.usesKeeplyProxy && !isStoryboardKind(kind)
+          ? {}
+          : { direct: true }),
       })
       const normalize = normalizerFor(parts, upstreamUrl, source, headers)
       return shapeResponse(response, kind, upstreamUrl, parts, normalize)

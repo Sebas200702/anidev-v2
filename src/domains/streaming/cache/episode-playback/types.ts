@@ -20,6 +20,14 @@ export interface CachedSource {
   headers: UpstreamHeaders | null
   audioLanguage: string | null
   hardsubLanguage: string | null
+  /** Provider storyboard (WebVTT with sprite cues); absent when none. */
+  thumbnails?: CachedThumbnails
+}
+
+/** Storyboard reference as the scraper returned it; never sent to clients. */
+export interface CachedThumbnails {
+  url: string
+  headers?: UpstreamHeaders
 }
 
 /** One resolved subtitle track. */

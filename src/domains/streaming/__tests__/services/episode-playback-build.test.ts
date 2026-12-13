@@ -74,3 +74,22 @@ describe('buildEpisodePlayback', () => {
     expect(playback.sources[0]?.priority).toBe(1)
   })
 })
+
+describe('buildEpisodePlayback thumbnails', () => {
+  it('carries the storyboard reference into the cached source', () => {
+    const thumbnails = {
+      url: 'https://subst.krussdomi.com/x/preview.vtt',
+      headers: { Referer: 'https://krussdomi.com/' },
+    }
+    const playback = buildEpisodePlayback(
+      target,
+      {
+        sources: [{ ...source('hop', 'sub', 1), thumbnails }],
+        subtitles: [],
+        complete: true,
+      },
+      1
+    )
+    expect(playback.sources[0]?.thumbnails).toEqual(thumbnails)
+  })
+})

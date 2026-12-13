@@ -17,10 +17,13 @@ import type { AlternativeQuality } from '../schemas'
  * - `pl` — HLS playlist (master or media): served rewritten, every URI signed.
  * - `seg` — segment, init section or encryption key: streamed through with
  *   Range passthrough.
- * - `vtt` — subtitle/thumbnail-sprite track served as `.jpeg` upstream:
- *   normalized to `text/vtt`.
+ * - `vtt` — subtitle track served as `.jpeg` upstream: normalized to
+ *   `text/vtt`.
+ * - `sb` — provider storyboard VTT: fetched directly and rewritten so every
+ *   sprite cue points at a signed `sp` URL.
+ * - `sp` — storyboard sprite image: streamed through, image types only.
  */
-export type StreamProxyKind = 'pl' | 'seg' | 'vtt'
+export type StreamProxyKind = 'pl' | 'seg' | 'vtt' | 'sb' | 'sp'
 
 /** Flat request headers sent upstream (per-host defaults merged with row jsonb). */
 export type UpstreamHeaders = Record<string, string>
@@ -89,6 +92,8 @@ export interface EpisodePlaybackSource {
    * (case D). Present only when at least one exists; never names a server.
    */
   alternativeQualities?: AlternativeQuality[]
+  /** Signed storyboard VTT path `/api/stream/{sourceId}/{expiry}/{hmac}/sb/{blob}`; absent when the source has none. */
+  thumbnailsUrl?: string
 }
 
 /** Signed subtitle track emitted by the episode detail API (S-C). */
