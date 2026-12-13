@@ -18,7 +18,10 @@ const createStorage = () => {
 }
 
 describe('persistence', () => {
-  beforeEach(() => vi.stubGlobal('localStorage', createStorage()))
+  beforeEach(() => {
+    vi.stubGlobal('localStorage', createStorage())
+    vi.stubGlobal('sessionStorage', createStorage())
+  })
   afterEach(() => vi.unstubAllGlobals())
 
   it('round-trips prefs', () => {
@@ -88,6 +91,16 @@ describe('persistence', () => {
     })
     expect(readPrefs()).toEqual(DEFAULT_PREFS)
     expect(() => writePrefs(DEFAULT_PREFS)).not.toThrow()
+    vi.stubGlobal('sessionStorage', localStorage)
+    expect(readQueueSnapshot()).toBeUndefined()
+    expect(() => writeQueueSnapshot(queueOf('a'), 1)).not.toThrow()
+  })
+
+  it('keeps the queue per tab: sessionStorage only, a new tab starts empty', () => {
+    writeQueueSnapshot(queueOf('a', 'b'), 9)
+    expect(sessionStorage.getItem('anidev:player:queue')).toContain('"a"')
+    expect(localStorage.getItem('anidev:player:queue')).toBeNull()
+    vi.stubGlobal('sessionStorage', createStorage())
     expect(readQueueSnapshot()).toBeUndefined()
   })
 
@@ -100,7 +113,10 @@ describe('persistence', () => {
   })
 
   it('rejects a snapshot with an unknown version or broken lists', () => {
-    localStorage.setItem('anidev:player:queue', JSON.stringify({ version: 9 }))
+    sessionStorage.setItem(
+      'anidev:player:queue',
+      JSON.stringify({ version: 9 })
+    )
     expect(readQueueSnapshot()).toBeUndefined()
     writeQueueSnapshot({ ...queueOf('a'), cursor: 5 }, 0)
     expect(readQueueSnapshot()).toBeUndefined()

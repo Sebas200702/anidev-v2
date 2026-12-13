@@ -68,6 +68,13 @@ describe('pickNextEpisodeToEnqueue', () => {
     ).toBeUndefined()
   })
 
+  it('never queues for a hydrated item of another anime than the page', () => {
+    expect(pickNextEpisodeToEnqueue(input({ pageMalId: 1 }))).toBeUndefined()
+    expect(pickNextEpisodeToEnqueue(input({ pageMalId: 52991 }))?.uid).toBe(
+      'episode:52991:4'
+    )
+  })
+
   it('does not queue it twice', () => {
     expect(
       pickNextEpisodeToEnqueue(

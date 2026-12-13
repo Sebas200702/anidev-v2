@@ -22,10 +22,13 @@ import { useEffect } from 'react'
  *
  * @param links - The dock's previous and next episode data
  * @param isOwnEpisode - The dock's item is the current one
+ * @param pageMalId - Anime of the dock; a current item of another anime (a
+ * hydrated queue) is never given this page's next episode
  */
 export const useNextEpisodeEnqueue = (
   links: DockLinks,
-  isOwnEpisode: boolean
+  isOwnEpisode: boolean,
+  pageMalId?: number
 ): void => {
   const current = useCurrentItem()
   const status = usePlaybackStatus()
@@ -38,6 +41,7 @@ export const useNextEpisodeEnqueue = (
       current,
       links: { nextNumber, nextTitle, nextImageUrl },
       order: playerStore.getState().queue.order,
+      pageMalId,
     })
     if (item) dispatch({ type: 'playNext', item })
   }, [
@@ -48,5 +52,6 @@ export const useNextEpisodeEnqueue = (
     nextNumber,
     nextTitle,
     nextImageUrl,
+    pageMalId,
   ])
 }

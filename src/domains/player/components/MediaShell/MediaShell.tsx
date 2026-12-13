@@ -84,7 +84,8 @@ export function MediaShell() {
   const links = readDockLinks(dock.element?.dataset)
   useNextEpisodeEnqueue(
     links,
-    isEpisodeDock && dock.item?.uid === currentUid && hasMounted
+    isEpisodeDock && dock.item?.uid === currentUid && hasMounted,
+    dock.item?.kind === 'episode' ? dock.item.payload.malId : undefined
   )
   const overlayTarget = isFullscreen ? overlayRef.current : dock.element
   return (

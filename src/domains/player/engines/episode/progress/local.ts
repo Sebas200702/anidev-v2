@@ -4,7 +4,8 @@
  * @module domains/player/engines/episode/progress/local
  * @remarks
  * A bounded `localStorage` map keyed by anime and episode number, behind
- * try/catch: storage can be blocked, full or corrupt, and playback must never
+ * try/catch; every write re-reads the map first and changes one entry, so
+ * tabs do not drop each other's entries: storage can be blocked, full or corrupt, and playback must never
  * notice.
  */
 import { LOCAL_PROGRESS_CAP, LOCAL_PROGRESS_KEY } from '@player/constants'
@@ -51,6 +52,7 @@ export const writeLocalProgress = (
   now = Date.now()
 ): void => {
   try {
+    // Re-read right before writing: another tab may have saved since.
     const map = readMap()
     map[keyOf(malId, number)] = {
       seconds: Math.floor(seconds),

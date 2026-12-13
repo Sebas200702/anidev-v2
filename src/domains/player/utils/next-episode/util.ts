@@ -42,20 +42,26 @@ export interface NextEnqueueInput {
   links: Pick<DockLinks, 'nextNumber' | 'nextTitle' | 'nextImageUrl'>
   /** Uids in the user's queue order. */
   order: readonly string[]
+  /** Anime (`malId`) of the page the next episode data comes from. */
+  pageMalId?: number
 }
 
 /**
  * @returns The item to `playNext`, or `undefined` when nothing should be
  * queued: preference off, not an episode, no following episode on the page,
- * or that episode is already in the queue
+ * the current item belongs to another anime than the page (a queue hydrated
+ * from another session), or that episode is already in the queue
  */
 export const pickNextEpisodeToEnqueue = ({
   isEnabled,
   current,
   links,
   order,
+  pageMalId,
 }: NextEnqueueInput): EpisodeItem | undefined => {
   if (!isEnabled || current?.kind !== 'episode') return undefined
+  if (pageMalId !== undefined && current.payload.malId !== pageMalId)
+    return undefined
   if (links.nextNumber !== current.payload.number + 1) return undefined
   const next = createNextEpisodeItem(
     current,

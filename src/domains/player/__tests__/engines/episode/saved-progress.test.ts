@@ -46,6 +46,17 @@ describe('local progress', () => {
     expect(readLocalProgress(1, 1)).toBeUndefined()
   })
 
+  it('merges on write so entries from other tabs are not dropped', () => {
+    writeLocalProgress(1, 1, 10, 100, 1)
+    const map = JSON.parse(localStorage.getItem(LOCAL_PROGRESS_KEY) ?? '{}')
+    map['2:5'] = { seconds: 7, duration: 90, updatedAt: 2 }
+    localStorage.setItem(LOCAL_PROGRESS_KEY, JSON.stringify(map))
+    writeLocalProgress(1, 2, 20, 100, 3)
+    expect(readLocalProgress(2, 5)?.seconds).toBe(7)
+    expect(readLocalProgress(1, 1)?.seconds).toBe(10)
+    expect(readLocalProgress(1, 2)?.seconds).toBe(20)
+  })
+
   it('survives corrupt or blocked storage', () => {
     vi.stubGlobal('localStorage', {
       getItem: () => '{nope',

@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { DEFAULT_PREFS, QUEUE_STORAGE_KEY } from '@player/constants'
+import {
+  DEFAULT_PREFS,
+  PREFS_STORAGE_KEY,
+  QUEUE_STORAGE_KEY,
+} from '@player/constants'
 import { writePrefs, writeQueueSnapshot } from '@player/services/persistence'
 import { createPlayerStore } from '@player/stores/use-player-store/store'
 import { startPlayerPersistence } from '@player/stores/use-player-store/persist'
@@ -15,7 +19,10 @@ const createStorage = () => {
 }
 
 describe('player store', () => {
-  beforeEach(() => vi.stubGlobal('localStorage', createStorage()))
+  beforeEach(() => {
+    vi.stubGlobal('localStorage', createStorage())
+    vi.stubGlobal('sessionStorage', createStorage())
+  })
   afterEach(() => vi.unstubAllGlobals())
 
   it('starts empty with default prefs and idle playback', () => {
@@ -40,11 +47,29 @@ describe('player store', () => {
     const store = createPlayerStore()
     const stop = startPlayerPersistence(store)
     store.setState({ queue: queueOf('a') })
-    expect(localStorage.getItem(QUEUE_STORAGE_KEY)).toContain('"order":["a"]')
+    expect(sessionStorage.getItem(QUEUE_STORAGE_KEY)).toContain('"order":["a"]')
     store.setState({ prefs: { ...DEFAULT_PREFS, volume: 0.5 } })
     expect(localStorage.getItem('anidev:player:prefs')).toContain(
       '"volume":0.5'
     )
+    stop()
+  })
+
+  it('adopts prefs written by another tab without writing them back', () => {
+    const listeners: Record<string, (event: unknown) => void> = {}
+    vi.stubGlobal('addEventListener', (type: string, fn: never) => {
+      listeners[type] = fn
+    })
+    vi.stubGlobal('removeEventListener', () => {})
+    const store = createPlayerStore()
+    const stop = startPlayerPersistence(store)
+    const setItem = vi.spyOn(localStorage, 'setItem')
+    writePrefs({ ...DEFAULT_PREFS, volume: 0.2 })
+    setItem.mockClear()
+    listeners.storage({ key: PREFS_STORAGE_KEY })
+    expect(store.getState().prefs.volume).toBe(0.2)
+    expect(setItem).not.toHaveBeenCalled()
+    listeners.storage({ key: 'other' })
     stop()
   })
 })
