@@ -3,7 +3,6 @@
  *
  * @module domains/anime/components/detail-section/helpers
  */
-import type { AnimeDetailTab } from '@anime/utils/anime-detail-tab'
 import { DETAIL_SECTION_JAPANESE } from './constants'
 
 /**
