@@ -1,8 +1,10 @@
 # Word-synced lyrics (Spicy Lyrics style)
+
 Objective: per-word and per-syllable/letter karaoke animation, combining every free word-timing source. Branch: feat/multi-device-player. Delivery: ask-on-risk. Runner: vitest (anidev), bun test (scraper).
 Risk: item 1 (new nullable column + persisted format) and item 3 (scraper response contract, additive optional field).
 
 ## Specs
+
 - S1 (syllable/letter parts DROPPED, see L-drop): "en las letras karaoke no solo hagas la sincronizacion de las palabra as la animacion de la silaba o letra asi como las spicy lyrics de spotify"
 - S2: "combina todas la fuentes e implementalo" — sources combined: LRCLIB `lyricsfile` word sync, NetEase `yrc` (anonymous eapi, behind a flag with short timeout, failure never blocks line-level lyrics), enhanced LRC `<mm:ss.xx>` tags, and a deterministic syllable fallback when no source has words.
 - S3: Data model `LyricLine { timeMs, endMs?, text, words?: { text, startMs, endMs, syllables?: { text, startMs, endMs }[] }[] }` on scraper, server and client. Additive and optional.
@@ -13,6 +15,7 @@ Risk: item 1 (new nullable column + persisted format) and item 3 (scraper respon
 - S8: Files stay <= 150 lines (`LyricsLine.tsx` splits into `LyricsWord.tsx` + `LyricsSyllable.tsx`).
 
 ## Tasks
+
 - T1 (S2-S4): scraper `/home/sebas2007/orca/workspaces/anime-scraper-v2-local/src/libs/music-providers/**`: yrc parser, LRCLIB lyricsfile parser, enhanced LRC parser, resolver merge, `words` in `ResolvedLyrics`; tests. Route: delegated (parallel with T3).
 - T2 (S3,S7): anidev schema + local migration + `music-lyrics` types/service pass-through + backfill rule; tests. Route: delegated, after T1 contract is fixed.
 - T3 (S4-S6): client `lyric-timing` types, `syllable-weights.ts`, `sync.ts` word scaling; tests. Route: delegated (parallel with T1).
@@ -23,6 +26,7 @@ Risk: item 1 (new nullable column + persisted format) and item 3 (scraper respon
 - T11 (style): `LyricsStyle` prefs (font, size, weight, colours, translation size/colour) as CSS variables on the stage root, `LyricsStylePanel` from the toolbar, showcase controls.
 
 ## Log
+
 - L1 (2026-12-13): "en las letras karaoke no solo hagas la sincronizacion de las palabra as la animacion de la silaba o letra asi como las spicy lyrics de spotify"
 - L2 (2026-12-13): "combina todas la fuentes e implementalo"
 - L3: research (read-only) found: scraper does the provider calls; netease `/api/song/lyric?lv=1&tv=-1` cannot return yrc, `eapi/song/lyric/v1` anonymous can (per-song coverage, empty for milet); LRCLIB search records carry `hasWordSync` + `lyricsfile` YAML (word start_ms only, ~1.5 words/line); no enhanced-LRC tags found in 4 queries; client already parses inline `<mm:ss.xx>` tags; `use-karaoke-fill.ts` already writes `--p` per word from one rAF loop.

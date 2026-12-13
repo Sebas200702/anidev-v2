@@ -1,8 +1,10 @@
 # Manga sources expansion (multilingual)
+
 Objective: add every viable manga source so the reader covers many languages; a failing source is replaced by editing the resolver, so each provider is isolated, kill-switchable and never throws. Repo: scraper `/home/sebas2007/orca/workspaces/anime-scraper-v2-local` (+ small anidev changes). Branch work: anidev `feat/multi-device-player`; scraper repo committed by the orchestrator on request. Runner: bun test (scraper), vitest (anidev).
 Risk: item 3 (scraper response additive), item 5 (none), legal/ToS note for aggregators.
 
 ## Specs
+
 - S1: "tambien busquemos mas fuentes de manga en varios idiomas"
 - S2: "novecool" (NovelCool, see feature task T0, already delegated)
 - S3: "no importa aplia todas las fuentes si falla solo cambiamos el resolver aplica todas las fuentes de manga"
@@ -12,6 +14,7 @@ Risk: item 3 (scraper response additive), item 5 (none), legal/ToS note for aggr
 - S7: Hard limits: no CAPTCHA or JS-challenge bypass; no account creation or credentials; honest rate limits; images served through our proxy with the right Referer per provider.
 
 ## Tasks
+
 - T0: NovelCool provider. Route: delegated (running).
 - T1 (S4.1, S5): MangaDex languages + Dragonfly feed cache + shared limiter + `languages[]`.
 - T2 (S4.2): MANGA Plus provider.
@@ -20,6 +23,7 @@ Risk: item 3 (scraper response additive), item 5 (none), legal/ToS note for aggr
 - T5 (S5): anidev side: language labels for new codes, picker uses `languages[]`, image proxy Referer per provider.
 
 ## Log
+
 - L1 (2026-12-13): "tambien busquemos mas fuentes de manga en varios idiomas"
 - L2 (2026-12-13): "novecool"
 - L3 (2026-12-13): "no importa aplia todas las fuentes si falla solo cambiamos el resolver aplica todas las fuentes de manga"
