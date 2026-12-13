@@ -50,7 +50,10 @@ export class MangaEngine implements MediaEngine<MangaItem> {
     this.ref = ref
     this.pages = pages
     const saved = this.deps.progress?.read(this.deps.source.id, ref)
-    this.position = clampPage(options.startAt ?? saved ?? 0, this.pages.length)
+    // The coordinator always passes a start (0 when the item has no stored
+    // position), so only a real page beats the chapter's saved progress.
+    const startAt = options.startAt || saved || 0
+    this.position = clampPage(startAt, this.pages.length)
     this.status = 'ready'
     this.preloader.sync(this.pages, this.position)
     this.events.emit({ type: 'ready' })

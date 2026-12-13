@@ -90,6 +90,22 @@ describe('MangaEngine paging', () => {
     expect(again.getSnapshot().position).toBe(4)
   })
 
+  it('resumes saved progress when the coordinator asks for page 0', async () => {
+    const { engine, load, storage } = setup()
+    await load()
+    engine.seek(4)
+    const again = new MangaEngine({
+      source: new FixtureMangaSource(),
+      progress: new MangaProgressStore(storage),
+    })
+    // The coordinator always passes startAt (0 for an item with no position).
+    await again.load(item(), {
+      startAt: 0,
+      signal: new AbortController().signal,
+    })
+    expect(again.getSnapshot().position).toBe(4)
+  })
+
   it('treats an empty chapter as nothing to read, not an error', async () => {
     const { engine, load } = setup()
     await load(item('missing'))

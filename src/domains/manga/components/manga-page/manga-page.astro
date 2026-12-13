@@ -38,6 +38,7 @@ import {
   buildMangaKicker,
   buildMangaStat,
   buildMangaTags,
+  buildReaderProps,
   MANGA_OVERVIEW_LIMITS,
   MANGA_PAGE_SECTION,
 } from '@manga/utils/manga-page'
@@ -107,6 +108,7 @@ const taxonomy = [
         malId={full.malId}
         state={chapters}
         language={language}
+        {...buildReaderProps(full)}
       />
     )
   }
