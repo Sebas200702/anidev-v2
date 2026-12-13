@@ -14,21 +14,17 @@
   --animate-orbit-reverse: orbit 70s linear infinite reverse;
   --animate-vinyl: orbit 9s linear infinite;
 
-  /* Centered play/pause feedback over the video: pops in, then fades out. */
-  --animate-center-ping: center-ping 570ms ease-out both;
+  /* Centered play button: the glyph swap and the fade-in on (re)appearing. */
+  --animate-center-swap: center-swap 120ms ease-out both;
 
-  @keyframes center-ping {
+  @keyframes center-swap {
     0% {
       transform: scale(0.8);
       opacity: 0;
     }
-    21% {
+    100% {
       transform: scale(1);
       opacity: 1;
-    }
-    100% {
-      transform: scale(1.25);
-      opacity: 0;
     }
   }
   @keyframes prompt-slide {

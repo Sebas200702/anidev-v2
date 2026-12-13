@@ -1,63 +1,97 @@
 /**
- * Centered play button and the play/pause ping over the episode frame.
+ * Centered play button: one continuous element through play and pause.
  *
  * @module domains/player/__tests__/components/center-play
  */
 import { CenterPlay } from '@player/components/EpisodeOverlay/CenterPlay'
-import { getPing } from '@player/components/EpisodeOverlay/use-center-ping'
+import {
+  type CenterPhase,
+  createCenterSequence,
+} from '@player/components/EpisodeOverlay/center-sequence'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const html = (props: Partial<Parameters<typeof CenterPlay>[0]>) =>
-  renderToStaticMarkup(<CenterPlay isPaused onPlay={() => {}} {...props} />)
+  renderToStaticMarkup(<CenterPlay isPaused onToggle={() => {}} {...props} />)
 
-describe('CenterPlay', () => {
-  it('shows a named Play button while paused', () => {
+describe('CenterPlay markup', () => {
+  it('is a named Play button in the DESIGN.md primary style while paused', () => {
     const markup = html({})
-    expect(markup).toContain('data-center-play')
     expect(markup).toContain('aria-label="Play"')
-  })
-
-  it('follows the DESIGN.md primary button, square-ish and icon-only', () => {
-    const markup = html({})
     expect(markup).toContain('button-primary')
     expect(markup).not.toContain('rounded-full')
-  })
-
-  it('hides the button while playing', () => {
-    expect(html({ isPaused: false })).not.toContain('data-center-play')
-  })
-
-  it('shows an aria-hidden, non-interactive ping with the glyph of the flip', () => {
-    const markup = html({ isPaused: false, ping: 'play', pingKey: 1 })
-    expect(markup).toContain('data-center-ping="play"')
-    expect(markup).toContain('aria-hidden="true"')
-    expect(markup).toContain('pointer-events-none')
-  })
-
-  it('waits for the pause ping to end before the button returns', () => {
-    const markup = html({ isPaused: true, ping: 'pause', pingKey: 2 })
-    expect(markup).toContain('data-center-ping="pause"')
-    expect(markup).not.toContain('data-center-play')
-  })
-
-  it('animates with a reduced-motion variant', () => {
-    const markup = html({ isPaused: false, ping: 'pause', pingKey: 1 })
-    expect(markup).toContain('animate-center-ping')
     expect(markup).toContain('motion-reduce:animate-none')
   })
 
   it('renders nothing when the resume prompt owns the centre', () => {
     expect(html({ isHidden: true })).toBe('')
   })
+
+  it('renders nothing while playing from the start (nothing to morph)', () => {
+    expect(html({ isPaused: false })).toBe('')
+  })
 })
 
-describe('getPing', () => {
-  it('pings only real play/pause flips', () => {
-    expect(getPing('playing', 'paused')).toBe('pause')
-    expect(getPing('paused', 'playing')).toBe('play')
-    expect(getPing('loading', 'playing')).toBeUndefined()
-    expect(getPing('playing', 'loading')).toBeUndefined()
-    expect(getPing('playing', 'playing')).toBeUndefined()
+describe('createCenterSequence', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  const setup = (isPaused: boolean) => {
+    const phases: CenterPhase[] = []
+    const sequence = createCenterSequence(isPaused, (phase) =>
+      phases.push(phase)
+    )
+    return { sequence, phases }
+  }
+
+  it('keeps the same button through play: morph, leaving, hidden', () => {
+    const { sequence } = setup(true)
+    sequence.setPaused(false)
+    expect(sequence.phase()).toBe('morph')
+    vi.advanceTimersByTime(300)
+    expect(sequence.phase()).toBe('morph')
+    vi.advanceTimersByTime(100)
+    expect(sequence.phase()).toBe('leaving')
+    vi.advanceTimersByTime(250)
+    expect(sequence.phase()).toBe('hidden')
+  })
+
+  it('shows the button again at once when pausing', () => {
+    const { sequence } = setup(false)
+    expect(sequence.phase()).toBe('hidden')
+    sequence.setPaused(true)
+    expect(sequence.phase()).toBe('visible')
+  })
+
+  it('cancels a pending fade when the viewer pauses mid-sequence', () => {
+    const { sequence } = setup(true)
+    sequence.setPaused(false)
+    vi.advanceTimersByTime(450)
+    expect(sequence.phase()).toBe('leaving')
+    sequence.setPaused(true)
+    vi.advanceTimersByTime(1000)
+    expect(sequence.phase()).toBe('visible')
+  })
+
+  it('ends in the right state after five rapid toggles', () => {
+    const { sequence } = setup(true)
+    for (const isPaused of [false, true, false, true, false]) {
+      sequence.setPaused(isPaused)
+      vi.advanceTimersByTime(40)
+    }
+    expect(sequence.phase()).toBe('morph')
+    vi.advanceTimersByTime(1000)
+    expect(sequence.phase()).toBe('hidden')
+    sequence.setPaused(true)
+    sequence.setPaused(false)
+    sequence.setPaused(true)
+    vi.advanceTimersByTime(1000)
+    expect(sequence.phase()).toBe('visible')
+  })
+
+  it('ignores a repeated status', () => {
+    const { sequence, phases } = setup(true)
+    sequence.setPaused(true)
+    expect(phases).toEqual([])
   })
 })
