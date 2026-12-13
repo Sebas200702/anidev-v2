@@ -27,7 +27,12 @@ describe('manga detail view', () => {
         role: 'Main',
         imageUrl: '/c.jpg',
         voiceActors: [
-          { staffId: 9, name: 'Nakata, Jouji', language: 'Japanese', imageUrl: '' },
+          {
+            staffId: 9,
+            name: 'Nakata, Jouji',
+            language: 'Japanese',
+            imageUrl: '',
+          },
         ],
       },
     ])
@@ -93,11 +98,15 @@ describe('manga detail view', () => {
     const rows = toRelatedRows([
       {
         relation: 'Sequel',
-        entry: [{ mangaId: 7, title: 'Berserk Gaiden', url: 'https://x.test/7' }],
+        entry: [
+          { mangaId: 7, title: 'Berserk Gaiden', url: 'https://x.test/7' },
+        ],
       },
       {
         relation: 'Other',
-        entry: [{ mangaId: 7, title: 'Berserk Gaiden', url: 'https://x.test/7' }],
+        entry: [
+          { mangaId: 7, title: 'Berserk Gaiden', url: 'https://x.test/7' },
+        ],
       },
     ])
     expect(rows).toHaveLength(1)
