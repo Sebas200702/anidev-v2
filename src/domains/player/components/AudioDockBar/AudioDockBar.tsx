@@ -58,7 +58,7 @@ export function AudioDockBar() {
     const uid = selectUpcomingUids(state)[0]
     return uid === undefined ? undefined : state.queue.items[uid]?.title
   })
-  const { tickets, notice } = useMusicTickets({
+  const { tickets, notice, action } = useMusicTickets({
     count: upcoming + 1,
     onQueue: focusQueue,
   })
@@ -77,6 +77,7 @@ export function AudioDockBar() {
       positionLabel={formatClock(position)}
       durationLabel={formatClock(duration)}
       detail={notice ?? getDetail(status, nextTitle)}
+      onDetailAction={notice ? action : undefined}
       tickets={tickets}
       timelineOverlay={<MusicLoopMarkers />}
       onFullscreen={() =>

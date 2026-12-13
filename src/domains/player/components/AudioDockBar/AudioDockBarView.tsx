@@ -30,6 +30,8 @@ export interface AudioDockBarViewProps {
   durationLabel: string
   /** Right side of the metadata line (next track, or the state). */
   detail?: string
+  /** Button beside the detail (Retry after a failed video switch). */
+  onDetailAction?: { label: string; run: () => void }
   queueCount: number
   /** Music tickets (mode, lyrics, version, quality, crossfade, level). */
   tickets?: ReactNode
@@ -93,6 +95,15 @@ export function AudioDockBarView(props: AudioDockBarViewProps) {
         <span className="truncate text-neutral-50">{meta}</span>
         <span className="truncate text-neutral-400" aria-live="polite">
           {isLoading ? 'Loading…' : props.detail}
+          {props.onDetailAction && !isLoading ? (
+            <button
+              type="button"
+              onClick={props.onDetailAction.run}
+              className="focus-visible:outline-focus ml-3 cursor-pointer text-neutral-50 uppercase underline underline-offset-2 focus-visible:outline-2"
+            >
+              {props.onDetailAction.label}
+            </button>
+          ) : null}
         </span>
       </p>
       <div className="flex flex-wrap items-center gap-2.5">

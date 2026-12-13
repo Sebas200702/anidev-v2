@@ -17,7 +17,8 @@ const setCrossfade = (seconds: number) =>
 
 /** Notice the surface shows when a change could not be applied. */
 export const getMusicNotice = (notice?: string): string | undefined => {
-  if (notice === 'no-video') return 'Video unavailable'
+  if (notice === 'no-video') return 'No video for this song'
+  if (notice === 'video-failed') return 'Could not load video'
   return notice ? "Couldn't switch" : undefined
 }
 
@@ -57,5 +58,9 @@ export const useMusicTickets = (queue: {
       <MusicExtras />
     </>
   )
-  return { tickets, notice: getMusicNotice(session.notice) }
+  const action =
+    session.notice === 'video-failed'
+      ? { label: 'Retry', run: () => void musicControls.setMode('video') }
+      : undefined
+  return { tickets, notice: getMusicNotice(session.notice), action }
 }

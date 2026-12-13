@@ -63,6 +63,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
       elements.isFrozen = isFrozen
     },
     onChange: () => hub.emit({ type: 'infochange' }),
+    onSwitching: (isSwitching) => hub.emit({ type: 'switching', isSwitching }),
   })
 
   const engine: MusicEngine = {

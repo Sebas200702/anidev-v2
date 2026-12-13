@@ -126,7 +126,7 @@ describe('music engine loading state of a mode switch', () => {
       mode: 'audio',
       pendingMode: undefined,
       isSwitching: false,
-      notice: 'no-video',
+      notice: 'video-failed',
     })
   })
 })

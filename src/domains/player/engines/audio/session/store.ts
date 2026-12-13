@@ -13,7 +13,7 @@ import { createStore } from 'zustand/vanilla'
 import { readMusicPrefs } from './prefs'
 
 /** Why the last change was refused, for the surface to word. */
-export type MusicNotice = 'no-video' | 'switch-failed'
+export type MusicNotice = 'no-video' | 'video-failed' | 'switch-failed'
 
 /** State of the music track being played. */
 export interface MusicSession {
