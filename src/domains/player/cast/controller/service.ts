@@ -93,6 +93,11 @@ export const createCastController = (
       if (next) sources.set(kind, next)
       else sources.delete(kind)
     },
+    unbind(kind, source) {
+      if (sources.get(kind) !== source) return false
+      sources.delete(kind)
+      return true
+    },
     refresh() {
       const target = currentTarget()
       const element = target?.element

@@ -30,6 +30,13 @@ export interface CastController {
   readonly control: CastControl | undefined
   /** Sets where the castable media of `kind` comes from (`undefined` clears it). */
   bind(kind: MediaKind, source: CastSource | undefined): void
+  /**
+   * Clears the source of `kind` only while it is still `source` (a retired
+   * engine must not unbind the one that replaced it).
+   *
+   * @returns `true` when the source was the bound one
+   */
+  unbind(kind: MediaKind, source: CastSource): boolean
   /** Starts watching targets for the current media; cheap when unchanged. */
   refresh(): void
   /** Ends the page-driven session, if any. */

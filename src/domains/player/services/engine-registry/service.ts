@@ -17,8 +17,11 @@ export type EngineLoaders = Partial<Record<MediaKind, EngineLoader>>
 
 /** Engines available in this build. */
 export const defaultEngineLoaders: EngineLoaders = {
-  music: async () =>
-    (await import('@player/engines/audio')).createAudioEngine(),
+  music: async () => {
+    const { createAudioEngine } = await import('@player/engines/audio')
+    const { withCast } = await import('@player/cast/engine')
+    return withCast(createAudioEngine())
+  },
   trailer: async () => {
     const { YouTubeEngine, createBrowserEnvironment } = await import(
       '@player/engines/youtube'

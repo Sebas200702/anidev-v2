@@ -162,4 +162,24 @@ describe('withCast', () => {
     expect(local.engine.destroy).toHaveBeenCalled()
     expect(controller.control).toBeUndefined()
   })
+
+  it('keeps the crossfade fade and the binding of the engine that replaced it', () => {
+    const google = fakeBackend('google', async () => fakeControl().control)
+    const controller = makeController(google.backend)
+    const first = fakeEngine()
+    const second = fakeEngine()
+    const fade = vi.fn()
+    first.engine.fadeTo = fade
+    const outgoing = withCast(first.engine, controller, ORIGIN)
+    const incoming = withCast(second.engine, controller, ORIGIN)
+    expect(outgoing.fadeTo).toBeDefined()
+    outgoing.fadeTo?.(0, 500)
+    expect(fade).toHaveBeenCalledWith(0, 500)
+
+    outgoing.destroy()
+    controller.refresh()
+    expect(second.engine.castTarget).toHaveBeenCalled()
+    expect(google.backend.watch).toHaveBeenCalled()
+    incoming.destroy()
+  })
 })

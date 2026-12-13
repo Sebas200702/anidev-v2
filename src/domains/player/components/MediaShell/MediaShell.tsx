@@ -28,6 +28,7 @@ import {
   EpisodeDockBar,
   EpisodeFullscreenBar,
   EpisodeOverlay,
+  LyricsStage,
   MangaDockBar,
   MangaMiniPage,
   MangaReader,
@@ -78,6 +79,14 @@ export function MediaShell() {
           )
         : null}
       <Suspense fallback={null}>
+        {overlayRef.current &&
+        currentKind === 'music' &&
+        (isDocked || isFullscreen)
+          ? createPortal(
+              <LyricsStage isFullscreen={isFullscreen} />,
+              overlayRef.current
+            )
+          : null}
         {dock.bar && dock.item?.kind === 'manga' && isDocked
           ? createPortal(<MangaDockBar />, dock.bar)
           : null}

@@ -24,6 +24,9 @@ export const SKIP_BUTTON_HIDE_MS = 5000
 /** Longest crossfade the user can choose. */
 export const MAX_CROSSFADE_SECONDS = 12
 
+/** Crossfade lengths the FUNDIDO ticket offers (seconds, 0 = off). */
+export const CROSSFADE_CHOICES = [0, 2, 4, 6, 8, 12] as const
+
 /** `localStorage` key for the player preferences. */
 export const PREFS_STORAGE_KEY = 'anidev:player:prefs'
 

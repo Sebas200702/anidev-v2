@@ -43,7 +43,8 @@ export const withCast = (
   const emit = (event: EngineEvent) => {
     for (const listener of listeners) listener(event)
   }
-  controller.bind(engine.kind, () => engine.castTarget?.())
+  const source = () => engine.castTarget?.()
+  controller.bind(engine.kind, source)
   const stopEngine = engine.subscribe((event) => {
     if (!controller.control) emit(event)
   })
@@ -105,13 +106,13 @@ export const withCast = (
     setCaptions: engine.setCaptions && ((code) => engine.setCaptions?.(code)),
     preload:
       engine.preload && ((item) => engine.preload?.(item) ?? Promise.resolve()),
-    castTarget: () => engine.castTarget?.(),
+    castTarget: source,
+    fadeTo: engine.fadeTo && ((target, ms) => engine.fadeTo?.(target, ms)),
     attach: (surface) => engine.attach(surface),
     destroy() {
       stopController()
-      controller.stop()
+      if (controller.unbind(engine.kind, source)) controller.stop()
       stopEngine()
-      controller.bind(engine.kind, undefined)
       controller.refresh()
       listeners.clear()
       engine.destroy()

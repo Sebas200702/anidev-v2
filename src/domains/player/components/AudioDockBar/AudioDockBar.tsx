@@ -17,7 +17,9 @@ import {
 import { playerStore } from '@player/stores/use-player-store/store'
 import { formatClock } from '@player/utils/format-time'
 import { getPositionAt } from '@player/utils/playback-position'
+import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { AudioDockBarView } from './AudioDockBarView'
+import { useMusicTickets } from './use-music-tickets'
 
 const focusQueue = () => {
   const column = document.querySelector<HTMLElement>('[data-player-queue]')
@@ -48,6 +50,7 @@ export function AudioDockBar() {
     const uid = selectUpcomingUids(state)[0]
     return uid === undefined ? undefined : state.queue.items[uid]?.title
   })
+  const { tickets, notice } = useMusicTickets()
   if (!item) return null
   const isVideo = item.kind === 'music' && item.payload.mode === 'video'
 
@@ -60,7 +63,9 @@ export function AudioDockBar() {
       duration={duration}
       positionLabel={formatClock(position)}
       durationLabel={formatClock(duration)}
-      detail={getDetail(status, nextTitle)}
+      detail={notice ?? getDetail(status, nextTitle)}
+      tickets={tickets}
+      onFullscreen={toggleFullscreen}
       queueCount={upcoming + 1}
       isMuted={isMuted}
       cast={isVideo ? <CastButton /> : undefined}

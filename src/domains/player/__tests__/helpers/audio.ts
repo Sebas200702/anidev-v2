@@ -32,18 +32,22 @@ export class FakeAudio extends EventTarget {
   }
 }
 
+/** Gain parameter that records its ramps. */
+const createParam = () => ({
+  value: 1,
+  setValueAtTime: vi.fn(),
+  linearRampToValueAtTime: vi.fn(),
+  cancelScheduledValues: vi.fn(),
+})
+
 /** Minimal Web Audio graph recording what the engine wires. */
 export class FakeContext {
   state = 'suspended'
   destination = {}
-  gain = {
-    value: 1,
-    setValueAtTime: vi.fn(),
-    linearRampToValueAtTime: vi.fn(),
-    cancelScheduledValues: vi.fn(),
-  }
   currentTime = 0
   sources: unknown[] = []
+  /** Every gain node, in creation order: master, normaliser, channels. */
+  gains: { gain: ReturnType<typeof createParam>; connect: () => void }[] = []
   resume = vi.fn(async () => {
     this.state = 'running'
   })
@@ -52,5 +56,24 @@ export class FakeContext {
     this.sources.push(element)
     return { connect: vi.fn() }
   })
-  createGain = vi.fn(() => ({ gain: this.gain, connect: vi.fn() }))
+  createGain = vi.fn(() => {
+    const node = { gain: createParam(), connect: vi.fn() }
+    this.gains.push(node)
+    return node
+  })
+  createAnalyser = vi.fn(() => ({
+    fftSize: 0,
+    connect: vi.fn(),
+    getFloatTimeDomainData: vi.fn((block: Float32Array) => block.fill(0.1)),
+  }))
+
+  /** The master gain (first node the graph creates). */
+  get gain() {
+    return this.gains[0].gain
+  }
+
+  /** Channel gain of the n-th connected element. */
+  channel(index: number) {
+    return this.gains[2 + index].gain
+  }
 }

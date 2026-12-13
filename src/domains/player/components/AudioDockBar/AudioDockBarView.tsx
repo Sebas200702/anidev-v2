@@ -11,13 +11,12 @@
 import {
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,
-  IconPlayerSkipBackFilled,
-  IconPlayerSkipForwardFilled,
   IconPlaylist,
-  IconVolume,
-  IconVolumeOff,
 } from '@tabler/icons-react'
+import { TICKET_CLASS } from '@player/components/TicketMenu'
 import { Timeline } from '@player/components/Timeline'
+import type { ReactNode } from 'react'
+import { AudioQuietButtons } from './AudioQuietButtons'
 import type { PlaybackStatus } from '@player/types'
 
 /** Props of {@link AudioDockBarView}. */
@@ -32,6 +31,8 @@ export interface AudioDockBarViewProps {
   /** Right side of the metadata line (next track, or the state). */
   detail?: string
   queueCount: number
+  /** Music tickets (mode, lyrics, version, quality, crossfade, level). */
+  tickets?: ReactNode
   isMuted: boolean
   cast?: React.ReactNode
   onToggle: () => void
@@ -40,12 +41,9 @@ export interface AudioDockBarViewProps {
   onNext: () => void
   onToggleMute: () => void
   onQueue: () => void
+  /** Shows the fullscreen button (karaoke / video fullscreen). */
+  onFullscreen?: () => void
 }
-
-const TICKET =
-  'font-label focus-visible:outline-focus inline-flex h-9 cursor-pointer items-center gap-2 rounded-editorial border-2 border-neutral-500 px-3 text-[11px] tracking-[0.16em] text-neutral-50 uppercase transition-colors hover:border-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2'
-const QUIET =
-  'focus-visible:outline-focus grid size-9 cursor-pointer place-items-center rounded-editorial text-neutral-300 transition-colors hover:bg-white/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2'
 
 const getHeroLabel = (status: PlaybackStatus) => {
   if (status === 'loading') return 'Cargando'
@@ -91,8 +89,8 @@ export function AudioDockBarView(props: AudioDockBarViewProps) {
           {isLoading ? 'Cargando…' : props.detail}
         </span>
       </p>
-      <div className="flex items-center gap-2.5">
-        <button type="button" className={TICKET} onClick={props.onQueue}>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <button type="button" className={TICKET_CLASS} onClick={props.onQueue}>
           <IconPlaylist
             aria-hidden="true"
             className="size-4 text-neutral-300"
@@ -101,49 +99,15 @@ export function AudioDockBarView(props: AudioDockBarViewProps) {
           <span className="text-neutral-400">Cola</span>
           <span>{props.queueCount}</span>
         </button>
-        <span className="ml-auto flex items-center gap-0.5">
-          <button
-            type="button"
-            aria-label="Anterior"
-            className={QUIET}
-            onClick={props.onPrevious}
-          >
-            <IconPlayerSkipBackFilled aria-hidden="true" className="size-5" />
-          </button>
-          <button
-            type="button"
-            aria-label="Siguiente"
-            className={QUIET}
-            onClick={props.onNext}
-          >
-            <IconPlayerSkipForwardFilled
-              aria-hidden="true"
-              className="size-5"
-            />
-          </button>
-          <button
-            type="button"
-            aria-label={props.isMuted ? 'Activar sonido' : 'Silenciar'}
-            aria-pressed={props.isMuted}
-            className={`${QUIET} aria-pressed:text-editorial-ink`}
-            onClick={props.onToggleMute}
-          >
-            {props.isMuted ? (
-              <IconVolumeOff
-                aria-hidden="true"
-                className="size-5"
-                strokeWidth={1.75}
-              />
-            ) : (
-              <IconVolume
-                aria-hidden="true"
-                className="size-5"
-                strokeWidth={1.75}
-              />
-            )}
-          </button>
-          {props.cast}
-        </span>
+        {props.tickets}
+        <AudioQuietButtons
+          isMuted={props.isMuted}
+          onPrevious={props.onPrevious}
+          onNext={props.onNext}
+          onToggleMute={props.onToggleMute}
+          onFullscreen={props.onFullscreen}
+          cast={props.cast}
+        />
       </div>
     </div>
   )
