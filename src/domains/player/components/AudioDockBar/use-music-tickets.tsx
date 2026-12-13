@@ -17,7 +17,7 @@ const setCrossfade = (seconds: number) =>
 
 /** Notice the surface shows when a change could not be applied. */
 export const getMusicNotice = (notice?: string): string | undefined => {
-  if (notice === 'no-video') return 'This track has no video'
+  if (notice === 'no-video') return 'Video unavailable'
   return notice ? "Couldn't switch" : undefined
 }
 
@@ -36,6 +36,7 @@ export const useMusicTickets = (queue: {
       <MusicTickets
         mode={session.mode}
         isSwitching={session.isSwitching}
+        pendingMode={session.pendingMode}
         hasVideo={session.hasVideo}
         versions={session.versions}
         version={session.version}

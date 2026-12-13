@@ -8,6 +8,8 @@ import { IconHeadphones, IconMovie } from '@tabler/icons-react'
 /** Props of {@link ModeSegment}. */
 export interface ModeSegmentProps {
   mode: 'audio' | 'video'
+  /** Mode being loaded; it reads as picked, busy, until it is ready. */
+  pendingMode?: 'audio' | 'video'
   isDisabled: boolean
   hasVideo: boolean
   onMode: (mode: 'audio' | 'video') => void
@@ -26,12 +28,14 @@ const MEDIA_DIVIDER = 'not-first:border-l not-first:border-border-strong'
 
 /** Two-button segment; the current mode reads solid. */
 export function ModeSegment({
-  mode,
+  mode: currentMode,
+  pendingMode,
   isDisabled,
   hasVideo,
   onMode,
   variant = 'ticket',
 }: ModeSegmentProps) {
+  const mode = pendingMode ?? currentMode
   const isMedia = variant === 'media'
   const [on, off] = isMedia
     ? [`${MEDIA_ON} ${MEDIA_DIVIDER}`, `${MEDIA_OFF} ${MEDIA_DIVIDER}`]
@@ -45,6 +49,7 @@ export function ModeSegment({
         type="button"
         aria-label="Audio"
         aria-pressed={mode === 'audio'}
+        aria-busy={pendingMode === 'audio'}
         disabled={isDisabled}
         onClick={() => onMode('audio')}
         className={`${BASE} ${mode === 'audio' ? on : off}`}
@@ -60,8 +65,9 @@ export function ModeSegment({
         type="button"
         aria-label="Video"
         aria-pressed={mode === 'video'}
+        aria-busy={pendingMode === 'video'}
         disabled={isDisabled || !hasVideo}
-        title={hasVideo ? undefined : 'This track has no video'}
+        title={hasVideo ? undefined : 'No video for this song'}
         onClick={() => onMode('video')}
         className={`${BASE} ${mode === 'video' ? on : off}`}
       >

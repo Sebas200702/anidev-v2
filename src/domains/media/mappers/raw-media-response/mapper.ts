@@ -33,3 +33,29 @@ export const toRawMediaResponse = (rawMedia: RawMediaStream): Response =>
         : {}),
     },
   })
+
+const TOTAL_SIZE = /\/(\d+)$/
+
+/**
+ * Builds the answer to a `HEAD` request from a one-byte probe of the asset.
+ *
+ * @param rawMedia - Result of fetching `bytes=0-0`
+ * @returns `200` with the full `Content-Length` (taken from `Content-Range`)
+ * and `Accept-Ranges: bytes`, and no body
+ */
+export const toRawMediaHeadResponse = (rawMedia: RawMediaStream): Response => {
+  rawMedia.stream.cancel().catch(() => {})
+  const total = TOTAL_SIZE.exec(rawMedia.contentRange ?? '')?.[1]
+  return new Response(null, {
+    status: 200,
+    headers: {
+      'Content-Type': rawMedia.mimeType,
+      'Cache-Control': 'public, max-age=86400',
+      'X-Content-Type-Options': 'nosniff',
+      'Accept-Ranges': 'bytes',
+      ...((total ?? rawMedia.contentLength)
+        ? { 'Content-Length': (total ?? rawMedia.contentLength) as string }
+        : {}),
+    },
+  })
+}

@@ -88,7 +88,11 @@ export const createMusicChanges = (deps: MusicChangesDeps): MusicChanges => {
       const to = deps.getElement(target.mode)
       const previous = { url: from.src, position: from.currentTime }
       const wasPlaying = !from.paused
-      patchMusicSession({ isSwitching: true, notice: undefined })
+      patchMusicSession({
+        isSwitching: true,
+        notice: undefined,
+        pendingMode: target.mode,
+      })
       deps.freeze(true)
       try {
         await transferPlayback({
@@ -122,7 +126,8 @@ export const createMusicChanges = (deps: MusicChangesDeps): MusicChanges => {
         return false
       } finally {
         deps.freeze(false)
-        if (current === mine) patchMusicSession({ isSwitching: false })
+        if (current === mine)
+          patchMusicSession({ isSwitching: false, pendingMode: undefined })
       }
     },
     changeVersion(version) {

@@ -32,6 +32,8 @@ export interface MusicSession {
   /** Even out the level of tracks (measured on first play). */
   normalize: boolean
   isSwitching: boolean
+  /** Mode being loaded: the tickets show it as picked while it loads. */
+  pendingMode?: 'audio' | 'video'
   notice?: MusicNotice
 }
 

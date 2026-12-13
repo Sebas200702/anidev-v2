@@ -30,6 +30,8 @@ import { ToggleTicket } from './ToggleTicket'
 export interface MusicTicketsProps {
   mode: 'audio' | 'video'
   isSwitching: boolean
+  /** Mode being loaded, shown as picked while it loads. */
+  pendingMode?: 'audio' | 'video'
   /** `false` when the sources show the track has no video. */
   hasVideo: boolean
   versions: number[]
@@ -60,7 +62,8 @@ export function MusicTickets(props: MusicTicketsProps) {
     <>
       <ModeSegment
         mode={mode}
-        isDisabled={props.isSwitching}
+        pendingMode={props.pendingMode}
+        isDisabled={false}
         hasVideo={props.hasVideo}
         onMode={props.onMode}
       />

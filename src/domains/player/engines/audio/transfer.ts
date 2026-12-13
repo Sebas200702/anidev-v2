@@ -25,6 +25,9 @@ export interface TransferOptions {
   onSwap: () => void
 }
 
+/** Drift between the two elements tolerated at the hand-over. */
+const CATCH_UP_SECONDS = 0.3
+
 const delay = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms))
 
@@ -32,9 +35,20 @@ const delay = (ms: number) =>
 export const loadSource = async (
   element: HTMLMediaElement,
   url: string,
-  signal: AbortSignal
+  signal: AbortSignal,
+  position = 0
 ) => {
   element.src = url
+  // Seeking as soon as the metadata is known makes `canplay` fire at the
+  // target, instead of at 0 followed by a second, slow seek.
+  if (position > 0)
+    element.addEventListener(
+      'loadedmetadata',
+      () => {
+        element.currentTime = position
+      },
+      { once: true }
+    )
   const ready = waitUntilReady(element, signal)
   element.load()
   await ready
@@ -58,15 +72,17 @@ export const transferPlayback = async ({
   const position = from.currentTime
   const wasPlaying = !from.paused
   if (from === to) {
-    await loadSource(to, url, signal)
+    await loadSource(to, url, signal, position)
     to.currentTime = position
     onSwap()
     if (wasPlaying) await to.play()
     return
   }
   to.playbackRate = rate
-  await loadSource(to, url, signal)
-  to.currentTime = position
+  await loadSource(to, url, signal, position)
+  // `from` kept playing while `to` loaded: catch up without a needless seek.
+  if (Math.abs(to.currentTime - from.currentTime) > CATCH_UP_SECONDS)
+    to.currentTime = from.currentTime
   onSwap()
   if (!wasPlaying) {
     from.pause()
@@ -76,6 +92,10 @@ export const transferPlayback = async ({
   const seconds = MODE_CROSSFADE_MS / 1000
   graph.setChannel(to, 0)
   await to.play()
+  // The video may have spent seconds buffering its first frames while the
+  // audio kept playing: line up once more before the crossfade.
+  if (Math.abs(to.currentTime - from.currentTime) > CATCH_UP_SECONDS)
+    to.currentTime = from.currentTime
   graph.rampChannel(to, 1, seconds)
   graph.rampChannel(from, 0, seconds)
   await delay(MODE_CROSSFADE_MS)

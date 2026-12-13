@@ -33,6 +33,8 @@ export interface MusicFullscreenBarViewProps {
   mode: 'audio' | 'video'
   hasVideo: boolean
   isSwitching: boolean
+  /** Mode being loaded, shown as picked while it loads. */
+  pendingMode?: 'audio' | 'video'
   isMuted: boolean
   /** Volume, 0-1. */
   volume?: number
@@ -124,8 +126,9 @@ export function MusicFullscreenBarView(props: MusicFullscreenBarViewProps) {
           </button>
           <ModeSegment
             mode={props.mode}
+            pendingMode={props.pendingMode}
             hasVideo={props.hasVideo}
-            isDisabled={props.isSwitching}
+            isDisabled={false}
             onMode={props.onMode}
             variant="media"
           />

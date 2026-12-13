@@ -67,6 +67,7 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
       mode={session.mode}
       hasVideo={session.hasVideo}
       isSwitching={session.isSwitching}
+      pendingMode={session.pendingMode}
       isMuted={isMuted}
       volume={volume}
       isLyricsVisible={isLyricsVisible}
