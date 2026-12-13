@@ -56,7 +56,7 @@ export const formatScore = (score: number): string | undefined =>
  *
  * @example
  * ```typescript
- * buildWatchHref({ malId: 1, slug: 'cowboy-bebop' })
+ * buildWatchHref({ malId: 1 })
  * // → '/anime/1/episode/1'
  * ```
  */

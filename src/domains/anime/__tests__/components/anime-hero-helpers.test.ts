@@ -67,8 +67,6 @@ describe('formatScore', () => {
 
 describe('buildWatchHref', () => {
   it('points at the first episode, the route that plays it', () => {
-    expect(buildWatchHref({ malId: 1, slug: 'cowboy-bebop' })).toBe(
-      '/anime/1/episode/1'
-    )
+    expect(buildWatchHref({ malId: 1 })).toBe('/anime/1/episode/1')
   })
 })
