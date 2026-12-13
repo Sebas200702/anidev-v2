@@ -135,7 +135,9 @@ describe.skipIf(!enabled)('person repositories (integration)', () => {
       [SAFE_CHAR, 'English'],
       [SAFE_CHAR, 'Japanese'],
     ])
-    expect(rows[0].anime).toEqual([{ malId: SAFE_ANIME, title: 'Probe Safe' }])
+    expect(rows[0].anime).toEqual([
+      { malId: SAFE_ANIME, title: 'Probe Safe', role: 'Main' },
+    ])
     expect(await repos.voices.count(PERSON_ID, 'Japanese')).toBe(1)
   })
 
@@ -150,6 +152,8 @@ describe.skipIf(!enabled)('person repositories (integration)', () => {
         medium: 'anime',
         malId: SAFE_ANIME,
         title: 'Probe Safe',
+        year: 2020,
+        score: null,
         positions: ['Director', 'Storyboard'],
       },
     ])

@@ -15,7 +15,7 @@ const rows = (result: unknown) =>
   mapSearchResultRows(result as CatalogSearchResult)
 
 describe('mapSearchResultRows', () => {
-  it('keeps the quick-search facts of a manga, linked to its page', () => {
+  it('keeps the quick-search facts of a manga and links its page', () => {
     const [row] = rows({
       type: 'manga',
       total: 1,
@@ -107,7 +107,7 @@ describe('mapAnimeListRows', () => {
 })
 
 describe('mapMangaListRows', () => {
-  it('turns manga list cards into book rows linked to the manga page', () => {
+  it('turns manga list cards into book rows linking the manga page', () => {
     const [row] = mapMangaListRows([
       {
         malId: 2,

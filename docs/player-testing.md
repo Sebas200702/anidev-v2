@@ -467,7 +467,7 @@ llega con una fase posterior). Hoy se prueban estas:
 - Primero DevTools → Consola y Red. Un vídeo que no carga suele ser fuente caída
   (revisa `docker logs anime-scraper-provider`), no el reproductor.
 - La página del anime no muestra el tráiler: el payload `full` se cachea en Dragonfly bajo
-  `anime:full:v4:<id>|http://localhost:4321`. La versión `v4` ya incluye el id del tráiler, así
+  `anime:full:v5:<id>|http://localhost:4321`. La versión `v5` ya incluye el id del tráiler, así
   que las entradas antiguas (`v3`) no se usan; si aun así sospechas caché, borra esa clave con
-  `docker exec anidev-v2-dragonfly-1 redis-cli del "anime:full:v4:<id>|http://localhost:4321"`.
+  `docker exec anidev-v2-dragonfly-1 redis-cli del "anime:full:v5:<id>|http://localhost:4321"`.
 - Anota el paso, la URL, la consola y si pasa a 390 px; con eso se reproduce.

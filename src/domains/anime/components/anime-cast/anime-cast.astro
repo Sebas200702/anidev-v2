@@ -23,7 +23,7 @@ import {
 import { DetailSection } from '@anime/components/detail-section'
 import type { AnimeCharacter } from '@anime/types'
 import CastCard from './cast-card.astro'
-import { JAPANESE_LANGUAGE_ID } from './constants'
+import { CAST_CHIP_CLASS, JAPANESE_LANGUAGE_ID } from './constants'
 import { getCastLanguages } from './helpers'
 
 interface Props {
@@ -42,8 +42,6 @@ const languages = isFull
   ? allLanguages
   : allLanguages.filter(({ id }) => id === JAPANESE_LANGUAGE_ID)
 const active = languages[0]?.id ?? JAPANESE_LANGUAGE_ID
-const chipClass =
-  'font-label border-border-strong text-on-surface-muted hover:text-on-surface aria-pressed:bg-editorial-accent aria-pressed:text-on-surface aria-pressed:border-editorial-accent rounded-editorial focus-visible:outline-focus min-h-11 cursor-pointer border-2 px-4 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2'
 ---
 
 <script>
@@ -72,7 +70,7 @@ const chipClass =
               type="button"
               data-cast-language={id}
               aria-pressed={id === active ? 'true' : 'false'}
-              class={chipClass}
+              class={CAST_CHIP_CLASS}
             >
               {label}
               <span class="text-on-surface-subtle ml-1 font-normal">{count}</span>

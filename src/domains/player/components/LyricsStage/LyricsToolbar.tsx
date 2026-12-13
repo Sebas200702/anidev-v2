@@ -19,7 +19,7 @@ export interface LyricsToolbarProps {
   offsetMs: number
   isSynced: boolean
   /** Alignment state shown as a status chip; omitted = no chip. */
-  syncState?: 'synced' | 'pending' | 'plain'
+  syncState?: 'synced' | 'plain'
   onToggleLayer: (layer: LyricLayer) => void
   onNudge: (deltaMs: number) => void
   onResetOffset: () => void
@@ -43,11 +43,7 @@ const CHIP =
 
 const CHIPS = {
   synced: ['border border-success text-success', 'Synced'],
-  pending: [
-    'border border-dashed border-brand-300 text-editorial-ink',
-    'Syncing',
-  ],
-  plain: ['border border-warning text-warning', 'Unsynced'],
+  plain: ['border border-warning text-warning', 'Not synced'],
 } as const
 
 /** Toggle group plus offset chip. */
@@ -64,8 +60,16 @@ export function LyricsToolbar(props: LyricsToolbarProps) {
           <button
             key={layer}
             type="button"
-            aria-pressed={props.layers.includes(layer)}
+            aria-pressed={
+              props.availableLayers.includes(layer) &&
+              props.layers.includes(layer)
+            }
             disabled={!props.availableLayers.includes(layer)}
+            title={
+              props.availableLayers.includes(layer)
+                ? undefined
+                : `No ${LABELS[layer]} lyrics for this song`
+            }
             onClick={() => props.onToggleLayer(layer)}
             className={BUTTON}
           >

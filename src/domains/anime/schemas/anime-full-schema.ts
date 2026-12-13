@@ -103,6 +103,14 @@ export const animeFullDetailsSchema = z.object({
   airedFrom: z.string().nullable(),
   /** ISO-8601 end of airing; `null` while airing or unknown. */
   airedTo: z.string().nullable(),
+  /**
+   * YouTube trailer; `null` when the catalog has none. `embedUrl` is the
+   * privacy-friendly player URL (`youtube-nocookie`), not the MAL one.
+   */
+  trailer: z
+    .object({ youtubeId: z.string(), embedUrl: z.string() })
+    .nullable()
+    .default(null),
   /** Episode duration as published by the source (e.g. `24 min per ep`). */
   duration: z.string().nullable(),
   /** Adaptation source (e.g. `Original`, `Manga`). */

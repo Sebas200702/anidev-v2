@@ -17,6 +17,9 @@
 /** Marks the full image of a Picture (the one this script settles). */
 export const PICTURE_ATTRIBUTE = 'data-picture'
 
+/** Figure attribute: collapse the whole figure when its image fails. */
+export const HIDE_ON_ERROR_ATTRIBUTE = 'data-hide-on-error'
+
 const BLUR_CLASS = 'js-placeholder'
 
 const settle = (image: HTMLImageElement, failed: boolean) => {
@@ -25,6 +28,9 @@ const settle = (image: HTMLImageElement, failed: boolean) => {
   if (failed) {
     image.style.visibility = 'hidden'
     image.parentElement?.classList.remove('is-blurred')
+    if (image.parentElement?.hasAttribute(HIDE_ON_ERROR_ATTRIBUTE)) {
+      image.parentElement.hidden = true
+    }
     return
   }
   image.parentElement?.classList.add('is-loaded')

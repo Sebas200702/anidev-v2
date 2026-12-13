@@ -7,8 +7,9 @@
  * Renders only rows with a known value (no `Unknown`, `0` or blanks). Studios
  * link to the producer search; genres and themes render as two-column tiles
  * via the shared `GenreTag` linking to the genre search. The
+ * panels are open `DetailSection`s (same titled heading as the page body, no
+ * card background); the composer draws the vertical divider. The
  * sticky positioning belongs to the composer's `<aside>`, not to this panel.
- * Manga pages pass their own `rows` and `genres` instead of an anime `full`.
  *
  * @example
  * ```astro
@@ -16,49 +17,39 @@
  * ```
  */
 import type { AnimeFullDetails } from '@anime/types'
-import { IconInfoCircle, IconTag } from '@tabler/icons-react'
+import { DetailSection } from '@anime/components/detail-section'
 import { INFO_ROW_ICONS } from './constants'
 import { GenreTag } from '@components/genre-tag'
-import { buildInfoRows, getGenreLinks } from './helpers'
-import type { InfoLink, InfoRow } from './types'
+import { buildInfoRows, getTagLinks } from './helpers'
 
 interface Props {
-  full?: AnimeFullDetails
+  full: AnimeFullDetails
   /** Manga page of the work this anime adapts; links the Source row. */
   sourceMangaHref?: string
-  /** Information rows; derived from `full` when omitted. */
-  rows?: InfoRow[]
-  /** Genre tiles; derived from `full` when omitted. */
-  genres?: InfoLink[]
 }
 
-const { full, rows: givenRows, genres: givenGenres, sourceMangaHref } =
-  Astro.props as Props
-const rows = (givenRows ?? (full ? buildInfoRows(full, { sourceMangaHref }) : [])).map((row) => ({
+const { full, sourceMangaHref } = Astro.props as Props
+const rows = buildInfoRows(full, { sourceMangaHref }).map((row) => ({
   ...row,
   RowIcon: INFO_ROW_ICONS[row.label],
 }))
-const genres = givenGenres ?? (full ? getGenreLinks(full) : [])
+const taxonomy = [
+  { id: 'genres', title: 'Genres', tags: getTagLinks(full.genres, 'genre') },
+  { id: 'themes', title: 'Themes', tags: getTagLinks(full.themes, 'genre') },
+  {
+    id: 'demographics',
+    title: 'Demographics',
+    tags: getTagLinks(full.demographics, 'demo'),
+  },
+].filter(({ tags }) => tags.length > 0)
 const linkClass =
   'text-on-surface hover:text-editorial-ink focus-visible:outline-focus underline decoration-border-strong underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2'
 ---
 
 {
   rows.length > 0 && (
-    <section
-      aria-labelledby="information-heading"
-      class="border-border bg-surface-raised relative isolate overflow-hidden rounded-lg border p-5"
-    >
-      <IconInfoCircle
-        aria-hidden="true"
-        className="text-editorial-accent pointer-events-none absolute -z-10 -top-6 -right-6 size-32 opacity-[0.07]"
-        strokeWidth={1}
-      />
-      <h2 id="information-heading" class="kicker">
-        <IconInfoCircle aria-hidden="true" className="size-4" strokeWidth={2} />
-        Information
-      </h2>
-      <dl class="divide-border mt-3 flex flex-col divide-y">
+    <DetailSection id="information" title="Information">
+      <dl class="divide-border flex flex-col divide-y">
         {rows.map(({ label, value, links, RowIcon }) => (
           <div class="grid grid-cols-[6.75rem_minmax(0,1fr)] gap-3 py-2.5">
             <dt class="plate-label flex items-start gap-2 pt-0.5">
@@ -86,34 +77,22 @@ const linkClass =
           </div>
         ))}
       </dl>
-    </section>
+    </DetailSection>
   )
 }
 {
-  genres.length > 0 && (
-    <section
-      aria-labelledby="genres-heading"
-      class="border-border bg-surface-raised relative isolate overflow-hidden rounded-lg border p-5"
-    >
-      <IconTag
-        aria-hidden="true"
-        className="text-editorial-accent pointer-events-none absolute -z-10 -right-5 -bottom-6 size-28 opacity-[0.07]"
-        strokeWidth={1}
-      />
-      <div class="flex items-center justify-between gap-3">
-        <h2 id="genres-heading" class="kicker">
-          <IconTag aria-hidden="true" className="size-4" strokeWidth={2} />
-          Genres
-        </h2>
-        <span class="plate-label">{genres.length}</span>
-      </div>
-      <ul class="mt-4 grid grid-cols-2 gap-2">
-        {genres.map(({ name, href }) => (
+  taxonomy.map(({ id, title, tags }) => (
+    <DetailSection id={id} title={title}>
+      <p slot="meta" class="plate-label">
+        {tags.length}
+      </p>
+      <ul class="grid grid-cols-2 gap-2">
+        {tags.map(({ name, href }) => (
           <li class="min-w-0">
             <GenreTag name={name} href={href} />
           </li>
         ))}
       </ul>
-    </section>
-  )
+    </DetailSection>
+  ))
 }

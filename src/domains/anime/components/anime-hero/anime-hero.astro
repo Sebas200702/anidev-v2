@@ -19,6 +19,7 @@
  * ```
  */
 import Picture from '@components/picture/picture.astro'
+import { toLqipUrl, toMediaSrcSet } from '@utils/media-variant'
 import { IconPlayerPlay, IconStarFilled } from '@tabler/icons-react'
 import type { AnimeDetails, AnimeFullDetails } from '@anime/types'
 import {
@@ -39,11 +40,20 @@ const japaneseTitle = pickJapaneseTitle(full.titles)
 const score = formatScore(full.score)
 ---
 
+<link
+  rel="preload"
+  as="image"
+  href={details.bannerImageUrl}
+  imagesrcset={toMediaSrcSet(details.bannerImageUrl)}
+  imagesizes="100vw"
+  fetchpriority="high"
+/>
 <header class="relative">
   <div class="relative h-56 w-full overflow-hidden md:h-[340px]">
     <Picture
       imageUrl={details.bannerImageUrl}
-      smallImageUrl={details.bannerImageUrl}
+      smallImageUrl={toLqipUrl(details.bannerImageUrl)}
+      sizes="100vw"
       imageStyles="h-full w-full"
       alt=""
       isBanner
@@ -55,7 +65,7 @@ const score = formatScore(full.score)
     </div>
   </div>
   <div
-    class="relative mx-auto -mt-10 flex max-w-[100rem] flex-col gap-6 px-4 md:-mt-40 md:flex-row md:items-end md:px-8"
+    class="page-gutter relative -mt-10 flex flex-col gap-6 md:-mt-40 md:flex-row md:items-end"
   >
     <Picture
       imageUrl={details.imageUrl}

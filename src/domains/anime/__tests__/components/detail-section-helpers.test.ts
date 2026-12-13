@@ -12,7 +12,7 @@ describe('getDetailSectionJapanese', () => {
     expect(getDetailSectionJapanese('trailer')).toBe('予告編')
   })
 
-  it('returns undefined for an id that is not a tab', () => {
-    expect(getDetailSectionJapanese('information')).toBeUndefined()
+  it('returns undefined for an unknown section id', () => {
+    expect(getDetailSectionJapanese('unknown')).toBeUndefined()
   })
 })

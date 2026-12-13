@@ -1,6 +1,46 @@
 /* Shared global utility classes built with @apply: editorial motifs, the
    button roles and the type scale. Imported by global.css. */
 
+/* ── Page gutter — the one horizontal padding every page edge follows ───────
+   Header, utility strip, footer and page bodies share it so their content
+   lines up at every width. Only designed bleeds (hero backdrops) skip it.
+   --page-gutter steps up with the viewport (phone → ultrawide); past 120rem
+   the padding grows instead, so content stops stretching on huge screens. */
+.page-gutter {
+  --page-gutter: 1rem;
+  padding-inline: max(var(--page-gutter), calc((100vw - 120rem) / 2));
+}
+@media (min-width: 40rem) {
+  .page-gutter {
+    --page-gutter: 1.5rem;
+  }
+}
+@media (min-width: 48rem) {
+  .page-gutter {
+    --page-gutter: 2.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  .page-gutter {
+    --page-gutter: 4rem;
+  }
+}
+@media (min-width: 80rem) {
+  .page-gutter {
+    --page-gutter: 5rem;
+  }
+}
+@media (min-width: 96rem) {
+  .page-gutter {
+    --page-gutter: 8rem;
+  }
+}
+@media (min-width: 120rem) {
+  .page-gutter {
+    --page-gutter: 10rem;
+  }
+}
+
 /* ── Editorial motifs — structure that informs, never decorates catalog art ──
    plate-label: mono micro-label (Fig. 01, Plate Nº 08). kicker: hairline +
    accent-ink label above a title. corner-ticks: bottom corner registration

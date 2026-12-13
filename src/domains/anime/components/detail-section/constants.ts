@@ -5,15 +5,29 @@
  */
 import type { AnimeDetailTab } from '@anime/utils/anime-detail-tab'
 
+/** Section ids: every tab, plus the Overview-only `trailer` section. */
+export type DetailSectionKey =
+  | AnimeDetailTab
+  | 'trailer'
+  | 'information'
+  | 'genres'
+  | 'themes'
+  | 'demographics'
+
 /** Japanese name drawn as a faint backdrop behind each section heading. */
 export const DETAIL_SECTION_JAPANESE: Readonly<
-  Record<AnimeDetailTab | 'trailer', string>
+  Record<DetailSectionKey, string>
 > = {
   overview: 'あらすじ',
+  trailer: '予告編',
+  information: '情報',
+  genres: 'ジャンル',
+  themes: 'テーマ',
+  demographics: '対象層',
+  episodes: 'エピソード',
   characters: 'キャラクター',
   staff: 'スタッフ',
   music: '音楽',
   media: 'メディア',
   related: '関連作品',
-  trailer: '予告編',
 }

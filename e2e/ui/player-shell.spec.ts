@@ -11,7 +11,7 @@
  */
 import { expect, type Page, test } from '@playwright/test'
 
-const THEMES = '/showcase?component=anime-themes'
+const THEMES = '/showcase?component=anime-music'
 const DOCK = '/showcase?component=player-dock'
 
 /** One minute of 8-bit mono silence, enough for a stable `<audio>`. */
@@ -101,7 +101,7 @@ test.describe('persistent media shell', () => {
 
     // Back to the list: same element keeps playing, now as the mini-player.
     await page.goBack()
-    await expect(page).toHaveURL(/component=anime-themes/)
+    await expect(page).toHaveURL(/component=anime-music/)
     await expect(page.locator(MINI)).toBeVisible()
     await expect.poll(() => isAudioPlaying(page, true)).toBe(true)
 

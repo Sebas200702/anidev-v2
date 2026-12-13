@@ -16,11 +16,12 @@
  * ```
  */
 import { AnimeCast } from '@anime/components/anime-cast'
+import { AnimeEpisodes } from '@anime/components/anime-episodes'
 import { AnimeMediaGallery } from '@anime/components/anime-media-gallery'
 import { AnimeRelated } from '@anime/components/anime-related'
 import { AnimeStaffList } from '@anime/components/anime-staff-list'
 import { AnimeSynopsis } from '@anime/components/anime-synopsis'
-import { AnimeThemes } from '@anime/components/anime-themes'
+import { AnimeMusic } from '@anime/components/anime-music'
 import { AnimeTrailer } from '@anime/components/anime-trailer'
 import { mapAnimeTrailerToMediaItem } from '@anime/mappers/trailer-media-item'
 import {
@@ -32,7 +33,7 @@ import type { AnimeDetailPanelProps } from './types'
 
 type Props = AnimeDetailPanelProps
 
-const { tab, details, full, characters, staff, media, related } =
+const { tab, details, full, episodes, characters, staff, media, related } =
   Astro.props as Props
 const isOverview = tab === 'overview'
 const shows = (section: AnimeDetailTab) => isOverview || tab === section
@@ -57,6 +58,13 @@ const hasMusic = full.music.openings.length + full.music.endings.length > 0
     <AnimeSynopsis synopsis={full.synopsis} />
   )}
   {trailer && <AnimeTrailer item={trailer} />}
+  {tab === 'episodes' && episodes?.list.length ? (
+    <AnimeEpisodes
+      malId={details.malId}
+      episodes={episodes.list}
+      total={episodes.total}
+    />
+  ) : null}
   {shows('characters') && characters?.length ? (
     <AnimeCast
       characters={characters}
@@ -72,7 +80,7 @@ const hasMusic = full.music.openings.length + full.music.endings.length > 0
     />
   ) : null}
   {shows('music') && hasMusic && (
-    <AnimeThemes
+    <AnimeMusic
       music={full.music}
       limit={limitOf('music')}
       viewAllHref={hrefOf('music')}

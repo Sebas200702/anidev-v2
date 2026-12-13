@@ -10,7 +10,7 @@
  */
 import { expect, type Page, test } from '@playwright/test'
 
-const THEMES = '/showcase?component=anime-themes'
+const THEMES = '/showcase?component=anime-music'
 const MINI = '[data-mini-player]'
 const DRAWER = '[data-queue-drawer]'
 
@@ -126,7 +126,7 @@ test.describe('player queue', () => {
 
     // Back on the themes list the song continues as the mini-player.
     await page.goBack()
-    await expect(page).toHaveURL(/component=anime-themes/)
+    await expect(page).toHaveURL(/component=anime-music/)
     await expect(page.locator(MINI)).toBeVisible()
 
     // Queue two more themes, in the order second, third.

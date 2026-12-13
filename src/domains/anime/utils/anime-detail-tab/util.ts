@@ -99,6 +99,7 @@ export const matchAnimeTabHref = (
  */
 export const getAvailableTabs = ({
   full,
+  episodes,
   characters,
   staff,
   media,
@@ -107,6 +108,7 @@ export const getAvailableTabs = ({
   const { openings, endings } = full.music
   const hasData: Record<AnimeDetailTab, boolean> = {
     overview: true,
+    episodes: Boolean(episodes?.list.length),
     characters: Boolean(characters?.length),
     staff: Boolean(staff?.length),
     music: openings.length + endings.length > 0,

@@ -1,0 +1,86 @@
+---
+/**
+ * CharacterDetails — presentational composer of the character page.
+ *
+ * @module domains/people/components/character-details
+ * @remarks
+ * Receives everything from the page route and fetches nothing. The shared
+ * {@link EntityPage} layout draws hero, tab bar, content column and aside;
+ * the hero and aside stay on every tab and only the panel changes. The aside
+ * holds the information facts and the dub languages.
+ *
+ * Slot: `actions` (hero action row).
+ *
+ * @example
+ * ```astro
+ * <CharacterDetails tab="overview" profile={profile} sections={sections}>
+ *   <ShareButton slot="actions" … />
+ * </CharacterDetails>
+ * ```
+ */
+import { EntityInfo, EntityPage, EntitySection, EntityTags } from '@components/entity-page'
+import { getVoiceLanguages } from '@people/components/voice-actors/helpers'
+import { buildSearchPath } from '@search/utils/search-url'
+import { formatPersonName } from '@utils/person-name'
+import { toCastLanguageId } from '@anime/components/anime-cast/helpers'
+import CharacterPanel from './panel.astro'
+import {
+  getCharacterInfoRows,
+  getCharacterKicker,
+  getCharacterProfile,
+  getCharacterStat,
+  getCharacterTabs,
+} from './helpers'
+import type { CharacterDetailsProps as Props } from './types'
+
+const { tab, profile, sections } = Astro.props as Props
+const name = formatPersonName(profile.name)
+const { facts, prose } = getCharacterProfile(profile)
+const infoRows = getCharacterInfoRows(profile, facts, sections.role, sections.counts)
+const languages = getVoiceLanguages(profile.voiceActors).map(({ label }) => ({
+  name: label,
+  href: buildSearchPath({
+    type: 'characters',
+    genre: [],
+    status: [],
+    format: [],
+    lang: [toCastLanguageId(label)],
+    page: 1,
+  }),
+}))
+---
+
+<EntityPage
+  title={name}
+  kicker={getCharacterKicker(sections.role)}
+  subtitle={profile.nameKanji ?? undefined}
+  subtitleLang="ja"
+  imageUrl={profile.imageUrl}
+  imageAlt={name}
+  imageShape="portrait"
+  backdropUrl={sections.backdropUrl}
+  stat={getCharacterStat(profile, sections.counts)}
+  tabs={getCharacterTabs(profile, sections)}
+  activeTab={tab}
+  label="Character"
+>
+  <slot name="actions" slot="actions" />
+  <Fragment slot="aside">
+    {
+      infoRows.some(({ value }) => value !== '') && (
+        <EntitySection id="information" title="Information" kanji="情報">
+          <EntityInfo rows={infoRows} />
+        </EntitySection>
+      )
+    }
+    {
+      languages.length > 0 && (
+        <EntitySection id="dubbed-in" title="Dubbed in" kanji="言語">
+          <p slot="meta" class="plate-label">{languages.length}</p>
+          <EntityTags tags={languages} />
+        </EntitySection>
+      )
+    }
+  </Fragment>
+  <CharacterPanel tab={tab} profile={profile} sections={sections} facts={facts} prose={prose} />
+</EntityPage>

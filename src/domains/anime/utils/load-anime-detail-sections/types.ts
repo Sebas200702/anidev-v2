@@ -5,15 +5,24 @@
  */
 import type {
   AnimeCharacter,
+  AnimeEpisodeItem,
   AnimeFullDetails,
   AnimeMediaItem,
   AnimeRelatedCard,
   AnimeStaff,
 } from '@anime/types'
 
+/** One page of the episode catalog, as the detail page shows it. */
+export interface AnimeEpisodesSection {
+  list: AnimeEpisodeItem[]
+  /** Episodes in the catalog, past this page too. */
+  total: number
+}
+
 /** Data behind the detail page; `null` sections failed and stay hidden. */
 export interface AnimeDetailSections {
   full: AnimeFullDetails
+  episodes: AnimeEpisodesSection | null
   characters: AnimeCharacter[] | null
   staff: AnimeStaff[] | null
   media: AnimeMediaItem[] | null

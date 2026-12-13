@@ -94,6 +94,18 @@ describe('resolveMediaCandidates', () => {
     expect(result).toEqual([picked, first, last])
   })
 
+  it('appends the assets the source filter left out as last resort', async () => {
+    const tvdb = { id: 1, src: 'https://artworks.thetvdb.com/a.png' }
+    const custom = { id: 2, src: 'https://commons.wikimedia.org/b.png' }
+    resolveAssets.mockResolvedValue([tvdb, custom])
+    mapFiltered.mockReturnValue([custom])
+    mapIndexed.mockReturnValue(custom)
+
+    const result = await resolveMediaCandidates(path, 'custom')
+
+    expect(result).toEqual([custom, tvdb])
+  })
+
   it('returns only the placeholder when nothing matches', async () => {
     resolveAssets.mockResolvedValue([])
     mapFiltered.mockReturnValue([])

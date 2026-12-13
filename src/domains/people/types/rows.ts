@@ -57,12 +57,20 @@ export type PersonVoiceRow = {
   characterId: number
   characterName: string
   language: string
-  anime: { malId: number; title: string }[] | null
+  anime: { malId: number; title: string; role: string | null }[] | null
 }
 
 export type PersonCreditRow = {
   medium: PeopleMedium
   malId: number
   title: string
+  year: number | null
+  score: number | null
   positions: string[]
 }
+
+export type PersonDecadeRow = { decade: number; count: number }
+
+export type PersonPositionRow = { name: string; count: number }
+
+export type PersonLanguageRow = { language: string; count: number }

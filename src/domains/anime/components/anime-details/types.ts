@@ -12,6 +12,7 @@ import type {
   AnimeStaff,
 } from '@anime/types'
 import type { AnimeDetailTab } from '@anime/utils/anime-detail-tab'
+import type { AnimeEpisodesSection } from '@anime/utils/load-anime-detail-sections'
 
 /**
  * Everything the detail page renders.
@@ -26,6 +27,7 @@ export interface AnimeDetailsProps {
   details: AnimeDetails
   /** Expanded DTO: titles, score, taxonomy, synopsis, relations, music. */
   full: AnimeFullDetails
+  episodes: AnimeEpisodesSection | null
   characters: AnimeCharacter[] | null
   staff: AnimeStaff[] | null
   media: AnimeMediaItem[] | null
@@ -44,5 +46,5 @@ export type AnimeDetailPanelProps = Omit<AnimeDetailsProps, 'tab'> & {
 /** Inputs that decide which sections render. */
 export type DetailSectionInput = Pick<
   AnimeDetailsProps,
-  'full' | 'characters' | 'staff' | 'media' | 'related'
+  'full' | 'episodes' | 'characters' | 'staff' | 'media' | 'related'
 >

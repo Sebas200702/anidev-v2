@@ -26,7 +26,8 @@ const getLightnessScore = (fetched: Fetched) =>
  * at once. The preferred (first live) one stays unless its lightness is under
  * `minLightness` and another variant is at least `minGain` lighter. When none
  * of them is live it falls back to the rest, in order; an outage (anything
- * but 403/404/410) is rethrown like {@link fetchFirstAvailable} does.
+ * but 403/404/410) is rethrown only when no candidate loads, like
+ * {@link fetchFirstAvailable}.
  * @param candidates - Logo assets in preference order
  * @param fetchBuffer - Fetch stage, injected for the pipeline
  * @returns The chosen asset and its bytes, or `undefined` when all are gone
@@ -38,8 +39,8 @@ export const fetchReadableLogo = async (
   const head = candidates.slice(0, READABLE_LOGO.maxCandidates)
   const { live, outage } = await fetchCandidateHead(head, fetchBuffer)
   if (live.length === 0) {
-    if (outage) throw outage
-    return fetchFirstAvailable(candidates.slice(head.length), fetchBuffer)
+    const rest = candidates.slice(head.length)
+    return fetchFirstAvailable(rest, fetchBuffer, outage)
   }
 
   const scores = await Promise.all(live.map(getLightnessScore))

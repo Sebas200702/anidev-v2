@@ -4,7 +4,7 @@
  * @module domains/people/schemas/person-schema
  */
 import { z } from 'zod'
-import { PEOPLE_MEDIA } from '@people/constants'
+import { CAST_ROLES, PEOPLE_MEDIA } from '@people/constants'
 import { mediaUrlSchema } from '@media/schemas'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 import {
@@ -53,12 +53,14 @@ export const personVoiceSchema = z.object({
     imageUrl: mediaUrlSchema,
   }),
   language: z.string(),
-  anime: z.array(workSchema),
+  anime: z.array(workSchema.extend({ role: z.enum(CAST_ROLES) })),
 })
 
 /** A work the person is credited on, with every position held. */
 export const personCreditSchema = workSchema.extend({
   medium: z.enum(PEOPLE_MEDIA),
+  year: z.number().nullable(),
+  score: z.number().nullable(),
   positions: z.array(z.string()),
 })
 

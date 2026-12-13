@@ -29,6 +29,7 @@ test.describe('anime detail page', () => {
     const tabs = page.getByRole('navigation', { name: 'Anime sections' })
     await expect(tabs.getByRole('link')).toHaveText([
       'Overview',
+      'Episodes',
       'Characters',
       'Staff',
     ])

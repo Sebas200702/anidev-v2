@@ -4,5 +4,9 @@
  * @module domains/manga/repositories/manga-details
  */
 
-export { buildMangaDetailFilter, buildRelatedFilter } from './filters'
+export {
+  buildMangaDetailFilter,
+  buildRelatedFilter,
+  isAdultMangaCondition,
+} from './filters'
 export { mangaDetailsRepository } from './repository'

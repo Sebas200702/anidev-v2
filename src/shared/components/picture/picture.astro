@@ -33,7 +33,7 @@ import {
   isMediaPlaceholderUrl,
 } from '@utils/media-placeholder'
 import { toMediaSrcSet } from '@utils/media-variant'
-import { PICTURE_ATTRIBUTE } from './script'
+import { HIDE_ON_ERROR_ATTRIBUTE, PICTURE_ATTRIBUTE } from './script'
 import type { PictureProps as Props } from './types'
 
 const {
@@ -52,6 +52,7 @@ const {
   placeholder,
   sizes,
   widths,
+  hideOnError = false,
 } = Astro.props as Props
 
 const hasPlaceholder = smallImageUrl && smallImageUrl !== imageUrl
@@ -75,6 +76,7 @@ const imageHeight = height ?? (isBanner ? 1080 : undefined)
 <figure
   class:list={[imageStyles, 'relative overflow-hidden', plateUrl && 'media-plate']}
   style={styles.length > 0 ? styles.join('; ') : undefined}
+  {...(hideOnError ? { [HIDE_ON_ERROR_ATTRIBUTE]: '' } : {})}
 >
   {
     hasPlaceholder && (

@@ -86,13 +86,27 @@ describe('LyricsStageView', () => {
 
   it('shows plain unsynced text with no offset', () => {
     const html = stage({ isSynced: false, activeIndex: -1 })
-    expect(html).toContain('Unsynced lyrics')
+    expect(html).toContain('Not synced')
+    expect(html).not.toContain('role="status"')
     expect(html).not.toContain('Lyrics offset')
     expect(html).not.toContain('data-lyric-word')
   })
 
-  it('shows the aligning note, the empty and the error states in product language', () => {
-    expect(stage({ isPending: true })).toContain('Syncing lyrics…')
+  it('never shows a loader once the lines are available', () => {
+    const html = stage({ isPending: true })
+    expect(html).not.toContain('Syncing')
+    expect(html).not.toContain('animate-spin')
+    expect(html).toContain('aria-current="true"')
+  })
+
+  it('titles the language toggles the track has no data for', () => {
+    const html = stage({ lines: [{ timeMs: 0, text: 'a' }] })
+    expect(html).toContain('title="No Romaji lyrics for this song"')
+    expect(html).toContain('title="No Spanish lyrics for this song"')
+    expect(html).not.toContain('title="No Original lyrics')
+  })
+
+  it('shows the empty and the error states in product language', () => {
     const empty = stage({ status: 'empty', lines: [] })
     expect(empty).toContain('This track doesn&#x27;t have lyrics yet')
     expect(empty).toContain('Retry')

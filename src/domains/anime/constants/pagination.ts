@@ -28,6 +28,13 @@ export const EPISODE_MAX_PAGE = 10_000
  * largest anime holds 263 assets, so this only guards against runaway data.
  */
 export const ANIME_DETAIL_MEDIA_LIMIT = 1_000
+
+/**
+ * Episodes loaded for the detail page: one catalog page at the service
+ * maximum. The Episodes tab lists them all; longer series reach the rest
+ * through the watch page's own episode window.
+ */
+export const ANIME_DETAIL_EPISODES_LIMIT = 100
 export const ANIME_MEDIA_PAGE_DEFAULT_LIMIT = 24
 export const ANIME_MEDIA_PAGE_MAX_LIMIT = 100
 export const ANIME_MEDIA_MAX_PAGE = 1_000

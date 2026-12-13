@@ -1,0 +1,188 @@
+---
+/**
+ * EntityHero — banner, image, title block and headline figure of an entity page.
+ *
+ * @module shared/components/entity-page/entity-hero
+ * @remarks
+ * The hero of the anime detail page generalised for every entity (manga,
+ * characters, people, artists, studios, magazines). The content row overlaps
+ * the banner; the banner is the LCP image and decorative (`alt=""`) because
+ * the title is the page's only `h1`. `imageShape` picks the crop: `poster`
+ * (2:3 covers), `portrait` (3:4), `round` (avatars) or `logo` (contained on a
+ * plate). The `actions` slot holds the buttons; the stat box hides without a
+ * `stat`. Without a `backdropUrl` (callers pass a URL only for an image that
+ * exists) the entity's own `imageUrl` is enlarged, cropped to the top and
+ * softened as the banner; with neither, the banner is a brand-tinted gradient
+ * with a faint diagonal hatch. Logos stay on their plate (no banner art).
+ *
+ * @example
+ * ```astro
+ * <EntityHero title="Berserk" kicker="Manga · 1989" imageUrl={cover}
+ *   stat={{ label: 'Score', value: '9.46', isScore: true }}>
+ *   <AddToList slot="actions" … />
+ * </EntityHero>
+ * ```
+ */
+import Picture from '@components/picture/picture.astro'
+import { IconStarFilled } from '@tabler/icons-react'
+import { toLqipUrl, toMediaSrcSet } from '@utils/media-variant'
+import {
+  ENTITY_BANNER_ART_WIDTHS,
+  ENTITY_BANNER_SIZES,
+  ENTITY_BANNER_WIDTHS,
+  ENTITY_IMAGE_SHAPES,
+  ENTITY_IMAGE_SIZES,
+  ENTITY_IMAGE_WIDTHS,
+} from './constants'
+import type { EntityHeroProps as Props } from './types'
+
+const {
+  title,
+  kicker,
+  subtitle,
+  subtitleLang,
+  imageUrl,
+  smallImageUrl,
+  imageAlt = '',
+  imageShape = 'poster',
+  backdropUrl,
+  stat,
+} = Astro.props as Props
+const shape = ENTITY_IMAGE_SHAPES[imageShape]
+const isBackdropArt = !backdropUrl && !!imageUrl && imageShape !== 'logo'
+const bannerUrl = backdropUrl ?? (isBackdropArt ? imageUrl : undefined)
+const bannerWidths = isBackdropArt ? ENTITY_BANNER_ART_WIDTHS : ENTITY_BANNER_WIDTHS
+---
+
+{
+  /* Same candidates as the <Picture>s below, so the preloaded copy is the one drawn. */
+}
+{
+  bannerUrl && (
+    <link
+      rel="preload"
+      as="image"
+      href={bannerUrl}
+      imagesrcset={toMediaSrcSet(bannerUrl, bannerWidths)}
+      imagesizes={ENTITY_BANNER_SIZES}
+      fetchpriority="high"
+    />
+  )
+}
+{
+  imageUrl && (
+    <link
+      rel="preload"
+      as="image"
+      href={imageUrl}
+      imagesrcset={toMediaSrcSet(imageUrl, ENTITY_IMAGE_WIDTHS)}
+      imagesizes={ENTITY_IMAGE_SIZES}
+      fetchpriority="high"
+    />
+  )
+}
+<header class="relative">
+  <div
+    class:list={[
+      'relative h-56 w-full overflow-hidden md:h-[340px]',
+      bannerUrl
+        ? 'bg-surface-raised'
+        : 'from-brand-900/50 via-surface-raised to-surface-raised bg-linear-to-br',
+    ]}
+  >
+    {
+      bannerUrl ? (
+        <Picture
+          imageUrl={bannerUrl}
+          smallImageUrl={toLqipUrl(bannerUrl)}
+          sizes={ENTITY_BANNER_SIZES}
+          widths={bannerWidths}
+          imageStyles={
+            isBackdropArt
+              ? 'h-full w-full scale-125 opacity-60 blur-md'
+              : 'h-full w-full'
+          }
+          fit={isBackdropArt ? 'object-cover object-top' : undefined}
+          alt=""
+          isBanner
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          class="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0_14px,color-mix(in_oklab,var(--color-brand-400)_9%,transparent)_14px_15px)] mask-[linear-gradient(to_bottom_right,black,transparent_75%)]"
+        />
+      )
+    }
+    <div
+      aria-hidden="true"
+      class="from-surface via-surface/70 absolute inset-0 bg-linear-to-t to-transparent"
+    >
+    </div>
+  </div>
+  <div
+    class="page-gutter relative -mt-10 flex flex-col gap-6 md:-mt-40 md:flex-row md:items-end"
+  >
+    {
+      imageUrl ? (
+        <Picture
+          imageUrl={imageUrl}
+          smallImageUrl={toLqipUrl(smallImageUrl ?? imageUrl)}
+          sizes={ENTITY_IMAGE_SIZES}
+          widths={ENTITY_IMAGE_WIDTHS}
+          fetchPriority="high"
+          imageStyles={shape.styles}
+          aspectRatio={shape.ratio}
+          width={shape.width}
+          height={shape.height}
+          fit={shape.fit}
+          alt={imageAlt}
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          class={shape.styles}
+          style={`aspect-ratio: ${shape.ratio}`}
+        />
+      )
+    }
+    <div class="flex min-w-0 flex-1 flex-col gap-3">
+      {kicker && <p class="kicker">{kicker}</p>}
+      <h1
+        class="font-heading text-on-surface text-3xl leading-[1.05] font-bold text-balance uppercase md:text-5xl xl:text-[56px]"
+      >
+        {title}
+      </h1>
+      {
+        subtitle && (
+          <p lang={subtitleLang} class="text-on-surface-muted text-base md:text-lg">
+            {subtitle}
+          </p>
+        )
+      }
+      <div class="mt-3 flex flex-wrap items-start gap-3 empty:hidden">
+        <slot name="actions" />
+      </div>
+    </div>
+    {
+      stat && (
+        <div class="border-border-strong bg-surface-raised shadow-hard-sm rounded-editorial flex shrink-0 flex-col items-end gap-1 border-2 px-4 py-2.5 md:self-end md:px-5 md:py-3">
+          <p class="plate-label">{stat.label}</p>
+          <p class="font-heading text-on-surface flex items-center gap-2 text-3xl leading-none font-bold md:text-4xl">
+            {stat.isScore && (
+              <IconStarFilled
+                aria-hidden="true"
+                className="text-warning size-7 shrink-0"
+              />
+            )}
+            {stat.value}
+          </p>
+          {stat.note && (
+            <p class="font-label text-editorial-ink text-xs font-bold tracking-[0.2em] uppercase">
+              {stat.note}
+            </p>
+          )}
+        </div>
+      )
+    }
+  </div>
+</header>

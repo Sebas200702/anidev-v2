@@ -10,6 +10,7 @@
  */
 
 export { mapArtistCard } from './artist-card'
+export { mapArtistDetail } from './artist-detail'
 export { mapMusicCard, mapMusicListToCards } from './music-card'
 export { mapMusicDetail } from './music-detail'
 export { mapMusicListFilters } from './music-filters'

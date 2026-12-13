@@ -14,8 +14,8 @@
  *   viewAllHref="/anime/1/cowboy-bebop/staff" />
  * ```
  */
-import { buildPersonHref } from '@search/utils/entity-href'
-import { formatPersonName } from '@anime/utils/person-name'
+import { buildPersonHref } from '@people/utils/people-href'
+import { formatPersonName } from '@utils/person-name'
 import { summarizeItems } from '@anime/utils/anime-detail-tab'
 import { DetailSection } from '@anime/components/detail-section'
 import { PersonAvatar } from '@anime/components/person-avatar'
@@ -49,20 +49,19 @@ const isFull = limit === undefined
   >
     {
       shown.map(({ person, positions }) => (
-        <li class="flex min-w-0 items-center gap-4">
-          <PersonAvatar imageUrl={person.imageUrl} />
-          <div class="flex min-w-0 flex-col gap-1">
-            <p class="font-heading text-on-surface truncate text-sm font-bold md:text-base">
-              {buildPersonHref(person.name) ? (
-                <a href={buildPersonHref(person.name)} class="focus-visible:outline-focus hover:text-focus focus-visible:outline-2">
-                  {formatPersonName(person.name)}
-                </a>
-              ) : (
-                formatPersonName(person.name)
-              )}
-            </p>
-            <p class="text-on-surface-muted text-sm">{positions.join(', ')}</p>
-          </div>
+        <li class="min-w-0">
+          <a
+            href={buildPersonHref(person)}
+            class="focus-visible:outline-focus flex min-w-0 items-center gap-4 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
+          >
+            <PersonAvatar imageUrl={person.imageUrl} />
+            <div class="flex min-w-0 flex-col gap-1">
+              <p class="font-heading text-on-surface truncate text-sm font-bold md:text-base">
+                {formatPersonName(person.name)}
+              </p>
+              <p class="text-on-surface-muted text-sm">{positions.join(', ')}</p>
+            </div>
+          </a>
         </li>
       ))
     }

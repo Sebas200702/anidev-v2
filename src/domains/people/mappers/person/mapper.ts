@@ -3,6 +3,7 @@
  *
  * @module domains/people/mappers/person/mapper
  */
+import { normalizeCastRole } from '@people/mappers/cast-role'
 import {
   characterImageUrl,
   personImageUrl,
@@ -59,9 +60,10 @@ export const mapPersonVoice = ({
     imageUrl: characterImageUrl(characterId),
   },
   language,
-  anime: (anime ?? []).map(({ malId, title }) => ({
+  anime: (anime ?? []).map(({ malId, title, role }) => ({
     malId,
     title,
+    role: normalizeCastRole(role),
     imageUrl: workImageUrl('anime', malId),
   })),
 })
@@ -71,11 +73,15 @@ export const mapPersonCredit = ({
   medium,
   malId,
   title,
+  year,
+  score,
   positions,
 }: PersonCreditRow): PersonCredit => ({
   medium,
   malId,
   title,
+  year,
+  score,
   positions,
   imageUrl: workImageUrl(medium, malId),
 })

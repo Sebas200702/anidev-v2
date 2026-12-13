@@ -1,0 +1,58 @@
+---
+/**
+ * ArtistSongs — the artist's themes as music list rows.
+ *
+ * @module domains/music/components/artist-details/artist-songs
+ * @remarks
+ * Reuses the music catalog's list row (`SearchSongCard`), so a theme looks
+ * and plays like in the search. With `tabHref` it is the Overview summary
+ * (the head of the list plus "View all N"); without it, one page of the
+ * Songs tab with its pagination.
+ */
+import { EntitySection } from '@components/entity-page'
+import { SearchSongCard } from '@search/components/search-song-card'
+import type { SearchResultRow } from '@search/mappers/search-result-row'
+import { ARTIST_PAGE_SIZES } from '@music/utils/artist-page-tab'
+import ArtistPagination from './artist-pagination.astro'
+
+interface Props {
+  rows: SearchResultRow[]
+  total: number
+  page: number
+  /** Songs tab URL; set on the Overview summary. */
+  tabHref?: string
+  pageHref: (page: number) => string
+}
+
+const { rows, total, page, tabHref, pageHref } = Astro.props as Props
+const hasMore = total > rows.length
+---
+
+<EntitySection
+  id="songs"
+  title="Songs"
+  kanji="楽曲"
+  viewAllHref={tabHref && hasMore ? tabHref : undefined}
+  viewAllLabel={`View all ${total.toLocaleString('en-US')}`}
+>
+  <ul class="flex flex-col gap-3">
+    {
+      rows.map((row) => (
+        <li class="min-w-0">
+          <SearchSongCard row={row} />
+        </li>
+      ))
+    }
+  </ul>
+  {
+    !tabHref && (
+      <ArtistPagination
+        page={page}
+        total={total}
+        pageSize={ARTIST_PAGE_SIZES.songs}
+        pageHref={pageHref}
+        label="Songs pages"
+      />
+    )
+  }
+</EntitySection>

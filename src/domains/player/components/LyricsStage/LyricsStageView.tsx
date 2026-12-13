@@ -6,13 +6,12 @@
  * Fills the media frame over the blurred artwork (shared-patterns, music
  * FIG. 01, 02 and 06). Synced lyrics highlight the active line and follow
  * it; unsynced lyrics are plain text with free scroll; a cut still being
- * aligned shows its raw lines with a quiet note; no lyrics and failures have
+ * aligned shows its raw lines like any synced ones (no loader); no lyrics and failures have
  * their own states with a retry. Copy never names how lyrics are fetched.
  */
 import { getAvailableLayers } from '@player/utils/lyric-timing'
 import type { LyricLayer, LyricLine } from '@player/utils/lyric-timing'
 import { useRef } from 'react'
-import { LyricsBanner } from './LyricsBanner'
 import { LyricsLine } from './LyricsLine'
 import type { LyricLineState } from './LyricsLine'
 import { LyricsToolbar } from './LyricsToolbar'
@@ -23,7 +22,8 @@ export interface LyricsStageViewProps {
   status: 'loading' | 'ready' | 'empty' | 'error'
   lines: LyricLine[]
   isSynced: boolean
-  isPending: boolean
+  /** Raw lines while a cut aligns: shown as they are, never as a loader. */
+  isPending?: boolean
   activeIndex: number
   layers: LyricLayer[]
   offsetMs: number
@@ -48,13 +48,8 @@ const getState = (
   return index < active ? 'past' : 'next'
 }
 
-const getSyncState = (
-  isReady: boolean,
-  isSynced: boolean,
-  isPending: boolean
-) => {
+const getSyncState = (isReady: boolean, isSynced: boolean) => {
   if (!isReady) return undefined
-  if (isPending) return 'pending'
   return isSynced ? 'synced' : 'plain'
 }
 
@@ -92,7 +87,7 @@ export function LyricsStageView(props: LyricsStageViewProps) {
         availableLayers={getAvailableLayers(props.lines)}
         offsetMs={props.offsetMs}
         isSynced={isReady && props.isSynced}
-        syncState={getSyncState(isReady, props.isSynced, props.isPending)}
+        syncState={getSyncState(isReady, props.isSynced)}
         onToggleLayer={props.onToggleLayer}
         onNudge={props.onNudge}
         onResetOffset={props.onResetOffset}
@@ -108,9 +103,6 @@ export function LyricsStageView(props: LyricsStageViewProps) {
       ) : null}
       {isReady ? (
         <>
-          {props.isPending || !props.isSynced ? (
-            <LyricsBanner isPending={props.isPending && props.isSynced} />
-          ) : null}
           <div
             ref={scrollRef}
             className="relative flex-1 [mask-image:linear-gradient(to_bottom,transparent,#000_14%,#000_86%,transparent)] overflow-y-auto px-8 py-3 [scrollbar-width:none] max-sm:px-4"

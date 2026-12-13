@@ -7,6 +7,7 @@ import type { AnimeDetailTab } from '@anime/utils/anime-detail-tab'
 import {
   IconHierarchy,
   IconMovie,
+  IconPlayerPlay,
   IconMusic,
   IconNotebook,
   IconPhoto,
@@ -17,6 +18,7 @@ import {
 /** Glyph shown before each tab label. */
 export const DETAIL_SECTION_ICONS: Record<AnimeDetailTab, TablerIcon> = {
   overview: IconNotebook,
+  episodes: IconPlayerPlay,
   characters: IconUsersGroup,
   staff: IconMovie,
   music: IconMusic,

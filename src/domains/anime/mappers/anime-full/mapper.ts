@@ -84,6 +84,12 @@ export const mapAnimeToFullDetails = ({
     })),
     airedFrom: anime.airedFrom?.toISOString() ?? null,
     airedTo: anime.airedTo?.toISOString() ?? null,
+    trailer: anime.trailerYoutubeId
+      ? {
+          youtubeId: anime.trailerYoutubeId,
+          embedUrl: `https://www.youtube-nocookie.com/embed/${anime.trailerYoutubeId}`,
+        }
+      : null,
     duration: anime.duration ?? null,
     source: anime.source ?? null,
     rank: anime.rank ?? null,

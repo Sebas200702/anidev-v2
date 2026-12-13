@@ -1,1 +1,0 @@
-export { formatPersonName } from './util'
