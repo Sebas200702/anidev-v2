@@ -72,13 +72,11 @@ import type {
   EpisodePlaybackSubtitle,
   StreamPathParts,
   StreamProxyKind,
-  UpstreamHeaders,
 } from '../../types/streaming-types'
 import { getFailureCounts } from '../../cache/source-health'
-import { createHeadFetch, normalizePlaylistQuality } from '../variant-probe'
 import { fetchUpstreamStream } from '../upstream-fetch'
-import { rankSourcesByHealth } from '../source-health'
-import { withAlternativeQualities } from './alternatives'
+import { normalizerFor } from './helpers'
+import { rankWithAlternatives } from './util'
 import { loadManifestSourceRow, serveWithSourceRefresh } from './source-row'
 
 const MANIFEST_SEGMENTS = 3
@@ -182,22 +180,13 @@ const shapeResponse = async (
   kind: StreamProxyKind,
   upstreamUrl: string,
   parts: StreamPathParts,
-  quality?: { provider: string; headers: UpstreamHeaders }
+  normalize?: (text: string) => Promise<string>
 ): Promise<Response> => {
   const mimeType = mimeTypeOf(response)
 
   if (PLAYLIST_MIME.test(mimeType)) {
     const raw = await readManifestText(response)
-    const text = quality
-      ? await normalizePlaylistQuality({
-          sourceId: Number(parts.sourceId),
-          text: raw,
-          baseUrl: upstreamUrl,
-          provider: quality.provider,
-          hasPeerSources: false,
-          headFetch: createHeadFetch(quality.headers),
-        })
-      : raw
+    const text = normalize ? await normalize(raw) : raw
     const rewritten = rewritePlaylist(text, upstreamUrl, {
       sourceId: parts.sourceId,
       expiry: parts.expiry,
@@ -297,8 +286,8 @@ const collectPlayableSources = async (
     [...sub, ...dub].map(({ id }) => id)
   )
   return {
-    sub: withAlternativeQualities(rankSourcesByHealth(sub, failureCounts)),
-    dub: withAlternativeQualities(rankSourcesByHealth(dub, failureCounts)),
+    sub: rankWithAlternatives(sub, failureCounts),
+    dub: rankWithAlternatives(dub, failureCounts),
     primarySourceId,
   }
 }
@@ -376,12 +365,8 @@ export const streamingService = {
         range: request.headers.get('range') ?? undefined,
         ...(strategy.usesKeeplyProxy ? {} : { direct: true }),
       })
-      // Quality normalization applies to the top-level manifest only; rewritten
-      // sub-requests (variants, segments) are served as they are.
-      const quality = parts.blob
-        ? undefined
-        : { provider: source.provider ?? '', headers }
-      return shapeResponse(response, kind, upstreamUrl, parts, quality)
+      const normalize = normalizerFor(parts, upstreamUrl, source, headers)
+      return shapeResponse(response, kind, upstreamUrl, parts, normalize)
     }
 
     return parts.blob ? serve(row) : serveWithSourceRefresh(row, serve)

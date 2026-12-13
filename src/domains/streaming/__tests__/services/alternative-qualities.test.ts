@@ -3,8 +3,14 @@
  *
  * @module domains/streaming/__tests__/services/alternative-qualities
  */
-import { describe, expect, it } from 'vitest'
-import { withAlternativeQualities } from '../../services/streaming/alternatives'
+import { describe, expect, it, vi } from 'vitest'
+
+vi.mock('@config/env', () => ({ env: { NODE_ENV: 'test' } }))
+vi.mock('../../services/source-health/service', () => ({}))
+
+const { rankWithAlternatives, withAlternativeQualities } = await import(
+  '../../services/streaming/util'
+)
 
 const source = (
   id: number,
@@ -12,6 +18,7 @@ const source = (
   overrides: Record<string, unknown> = {}
 ) => ({
   id,
+  priority: id,
   quality,
   audioLanguage: 'ja',
   subtitleType: 'softsub' as const,
@@ -57,5 +64,44 @@ describe('withAlternativeQualities', () => {
     expect(JSON.stringify(result[0].alternativeQualities)).not.toContain(
       'server'
     )
+  })
+})
+
+describe('labels and health', () => {
+  it('reads frame-rate labels and heights outside the standard ladder', () => {
+    const result = withAlternativeQualities([
+      source(1, '1080p60'),
+      source(2, '540p'),
+      source(3, '576'),
+      source(4, '900p'),
+      source(5, '1920x1080'),
+    ])
+    expect(result[0].alternativeQualities).toEqual([
+      { id: 2, height: 540 },
+      { id: 3, height: 576 },
+      { id: 4, height: 900 },
+    ])
+    expect(result[4]).not.toHaveProperty('alternativeQualities')
+  })
+
+  it('drops peers with recent failures', () => {
+    const failures = new Map([[2, 3]])
+    const result = withAlternativeQualities(
+      [source(1, '1080p'), source(2, '720p'), source(3, '480p')],
+      failures
+    )
+    expect(result[0].alternativeQualities).toEqual([{ id: 3, height: 480 }])
+  })
+})
+
+describe('rankWithAlternatives', () => {
+  it('ranks by health first, then lists the healthy alternatives', () => {
+    const result = rankWithAlternatives(
+      [source(1, '1080p'), source(2, '720p')],
+      new Map([[1, 1]])
+    )
+    expect(result.map(({ id }) => id)).toEqual([2, 1])
+    expect(result[0].alternativeQualities).toBeUndefined()
+    expect(result[1].alternativeQualities).toEqual([{ id: 2, height: 720 }])
   })
 })
