@@ -44,6 +44,7 @@ const {
   staff,
   media,
   related,
+  sourceMangaHref,
 } = Astro.props as Props
 const sections = getDetailSections({ full, characters, staff, media, related })
 ---
@@ -85,7 +86,7 @@ const sections = getDetailSections({ full, characters, staff, media, related })
         aria-label="Anime information"
         class="flex min-w-0 flex-col gap-6 lg:sticky lg:top-32 lg:self-start"
       >
-        <AnimeInfoAside full={full} />
+        <AnimeInfoAside full={full} sourceMangaHref={sourceMangaHref} />
       </aside>
     </div>
   </div>

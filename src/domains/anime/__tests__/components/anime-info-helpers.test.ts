@@ -53,6 +53,18 @@ describe('buildInfoRows', () => {
     ])
   })
 
+  it('links the source to its manga page when one is known', () => {
+    const rows = buildInfoRows(
+      { ...animeFullFixture, source: 'Manga' },
+      { sourceMangaHref: '/manga/2' }
+    )
+    expect(rows.find(({ label }) => label === 'Source')).toEqual({
+      label: 'Source',
+      value: 'Manga',
+      links: [{ name: 'Manga', href: '/manga/2' }],
+    })
+  })
+
   it('omits unknown, empty, null and zero values', () => {
     const rows = buildInfoRows({
       ...animeFullFixture,

@@ -88,9 +88,14 @@ export const getGenreLinks = ({
  * Builds the information rows in display order.
  *
  * @param full - Full DTO
- * @returns Known rows only; `Studio` carries producer-search links
+ * @param options - `sourceMangaHref`: page of the manga this anime adapts
+ * @returns Known rows only; `Studio` carries producer-search links, `Source`
+ * the manga page when `sourceMangaHref` is given
  */
-export const buildInfoRows = (full: AnimeFullDetails): InfoRow[] => {
+export const buildInfoRows = (
+  full: AnimeFullDetails,
+  { sourceMangaHref }: { sourceMangaHref?: string } = {}
+): InfoRow[] => {
   const { type, status, airedFrom, airedTo, season, year, source, rating } =
     full
   const studios = getStudioLinks(full.producers)
@@ -108,7 +113,14 @@ export const buildInfoRows = (full: AnimeFullDetails): InfoRow[] => {
       value: studios.map(({ name }) => name).join(', '),
       links: studios,
     },
-    { label: 'Source', value: source ?? '' },
+    {
+      label: 'Source',
+      value: source ?? '',
+      links:
+        sourceMangaHref && source
+          ? [{ name: source, href: sourceMangaHref }]
+          : undefined,
+    },
     { label: 'Rating', value: rating },
   ]
   return rows.filter(({ value }) => isKnownValue(value))
