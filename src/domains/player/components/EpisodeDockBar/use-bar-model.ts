@@ -11,6 +11,7 @@ import {
   toggleFullscreen,
 } from '@player/components/MediaShell/browser'
 import { languageKey } from '@player/engines/episode/languages'
+import { hasDocumentPip } from '@player/engines/episode/pip'
 import {
   episodeControls,
   useEpisodeSession,
@@ -122,7 +123,9 @@ export const useBarModel = (
     isMuted,
     canPrevious: links.previousHref !== undefined,
     canNext: links.nextHref !== undefined,
-    canPip: typeof document !== 'undefined' && document.pictureInPictureEnabled,
+    canPip:
+      typeof document !== 'undefined' &&
+      (document.pictureInPictureEnabled || hasDocumentPip(window)),
     onToggle: playbackControls.toggle,
     onSeek: playbackControls.seek,
     onPrevious: () => go(links.previousHref),

@@ -20,6 +20,7 @@ import type {
 } from '@player/types'
 import { loadChapters } from './after-load'
 import { createCueWatcher } from './captions'
+import { createEpisodePip } from './pip'
 import { createPreviewRefresh } from './previews'
 import { CAPABILITIES } from './capabilities'
 import { fetchSkipSegments } from './chapters'
@@ -82,6 +83,7 @@ export const createEpisodeEngine = (
   const cueWatcher = createCueWatcher(video, (cues) => patchSession({ cues }))
   ctx.watchCues = cueWatcher.watch
   ctx.refreshPreview = createPreviewRefresh(ctx, deps.fetchImpl)
+  ctx.pip = createEpisodePip(video, () => ctx.surface)
   const controls = createEpisodeControls(ctx, store)
   const unbind = bindVideoEvents(ctx, emit, store)
   setEpisodeControls(controls.public)
@@ -128,6 +130,8 @@ export const createEpisodeEngine = (
       return () => listeners.delete(listener)
     },
     attach(surface) {
+      ctx.surface = surface
+      if (ctx.pip?.isOpen()) return
       if (video.parentNode !== surface) surface.append(video)
     },
     destroy() {

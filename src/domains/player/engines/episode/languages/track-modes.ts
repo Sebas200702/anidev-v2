@@ -33,3 +33,21 @@ export const enforceSingleSubtitleTrack = (
     if (track.mode !== mode) track.mode = mode
   }
 }
+
+/**
+ * Lets the browser draw the active subtitle track itself (native
+ * Picture-in-Picture shows no page overlay) or hands drawing back to ours.
+ *
+ * @param tracks - The media element's text tracks
+ * @param from - Mode of the track to switch
+ * @param to - Mode to switch it to
+ */
+export const swapSubtitleMode = (
+  tracks: ArrayLike<SubtitleTrackLike>,
+  from: 'showing' | 'hidden',
+  to: 'showing' | 'hidden'
+): void => {
+  for (const track of Array.from(tracks))
+    if (track && isSubtitleKind(track.kind) && track.mode === from)
+      track.mode = to
+}

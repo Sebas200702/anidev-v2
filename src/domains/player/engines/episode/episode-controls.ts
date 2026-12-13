@@ -122,6 +122,7 @@ export const createEpisodeControls = (
         patchSession({ resume: { prompt: 'none', savedAt: 0 } })
       },
       togglePip() {
+        if (ctx.pip) return void ctx.pip.toggle()
         const isActive = document.pictureInPictureElement === video
         const action = isActive
           ? document.exitPictureInPicture()

@@ -10,12 +10,11 @@
  */
 import { useEpisodeSession } from '@player/engines/episode/session'
 import { usePlayerStore } from '@player/stores/use-player-store'
-import { layoutCues } from '@player/utils/subtitle-cues'
+import { layoutCues, renderCues } from '@player/utils/subtitle-cues'
 import { useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { SAMPLE_CUE } from './constants'
 import { useSubtitlePanelOpen } from './panel-store'
-import { renderCues } from './render'
 
 /** Props of {@link SubtitleOverlay}. */
 export interface SubtitleOverlayProps {

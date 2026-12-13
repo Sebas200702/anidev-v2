@@ -6,6 +6,7 @@
 import type { playerStore } from '@player/stores/use-player-store/store'
 import type { EngineEvent } from '@player/types'
 import type { EpisodeContext } from './context'
+import { swapSubtitleMode } from './languages'
 import { patchSession } from './session'
 
 /** Wires the element; returns the function that unbinds everything. */
@@ -36,6 +37,14 @@ export const bindVideoEvents = (
     pause() {
       emit({ type: 'statuschange' })
       if (!video.ended) ctx.recorder?.onPause(...dims())
+    },
+    enterpictureinpicture() {
+      swapSubtitleMode(video.textTracks, 'hidden', 'showing')
+      ctx.watchCues?.()
+    },
+    leavepictureinpicture() {
+      swapSubtitleMode(video.textTracks, 'showing', 'hidden')
+      ctx.watchCues?.()
     },
     waiting: () => patchSession({ isBuffering: true }),
     canplay: () => patchSession({ isBuffering: false }),
