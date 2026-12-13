@@ -13,6 +13,7 @@ import {
   getPreviewAudioUrl,
   loadPreviewAudio,
   resolvePreviewOffset,
+  alignToWindow,
   seekToOffset,
 } from './audio'
 import { PREVIEW_PRIME_MAX } from './constants'
@@ -40,10 +41,12 @@ export const createPreviewPrimer = (
       createAudio(),
       getPreviewAudioUrl(musicId, source)
     )
-    const place = () =>
-      seekToOffset(element, resolvePreviewOffset(element, source))
-    place()
-    element.addEventListener('loadedmetadata', place, { once: true })
+    seekToOffset(element, resolvePreviewOffset(element, source))
+    element.addEventListener(
+      'loadedmetadata',
+      () => alignToWindow(element, resolvePreviewOffset(element, source)),
+      { once: true }
+    )
     return element
   }
   return {

@@ -46,6 +46,21 @@ export const seekToOffset = (
   if (element.currentTime < offset) element.currentTime = offset
 }
 
+/**
+ * Corrects the position once the real metadata is known: back into the
+ * track when a wrong card duration parked it past the end, forward to the
+ * window start otherwise. A running preview is never moved back.
+ */
+export const alignToWindow = (
+  element: HTMLAudioElement,
+  offset: number
+): void => {
+  const isPastEnd =
+    Number.isFinite(element.duration) &&
+    element.currentTime >= element.duration - 0.5
+  if (isPastEnd || element.currentTime < offset) element.currentTime = offset
+}
+
 /** Seconds played of the window and its length (30 s, or what is left). */
 export const measurePreview = (
   element: HTMLAudioElement,

@@ -42,7 +42,8 @@ const toThemeArtist = ({ name, malId }: AnimeThemeArtist) => ({
  *   MAL) when present; only falls back to the array index for rows without it.
  *
  * - `artists`/`streams` may be absent on rows cached before they were
- *   joined → `[]`. `audioUrl` is the `/media/music/{id}/audio` preview and
+ *   joined → `[]`. `audioUrl` is the `/media/music/{id}/audio` preview (omitted when
+ *   `hasAudio` is false: the proxy would answer 400) and
  *   `coverUrl` the song art (`/media/music/{id}/cover`, 2x an 80px square).
  *   An artist with a MAL id gets its staff portrait (`/media/staff/{id}`).
  *
@@ -74,11 +75,14 @@ export const mapMusicListToAnimeMusic = (
       url,
       artists: (m.artists ?? []).map(toThemeArtist),
       streams: m.streams ?? [],
-      audioUrl: buildMediaUrl({
-        entity: 'music',
-        type: 'audio',
-        entity_id: m.id,
-      }),
+      audioUrl:
+        m.hasAudio === false
+          ? undefined
+          : buildMediaUrl({
+              entity: 'music',
+              type: 'audio',
+              entity_id: m.id,
+            }),
       coverUrl: buildMediaUrl({
         entity: 'music',
         type: 'cover',

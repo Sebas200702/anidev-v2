@@ -117,4 +117,23 @@ describe('PreviewButton', () => {
     expect(previewSlot.start).not.toHaveBeenCalled()
     act(() => inner.unmount())
   })
+
+  it('explains a failed preview and stays clickable to retry', () => {
+    mount(<PreviewButton musicId={1} audioUrl="/media/music/1/audio" />)
+    act(() => previewStore.setState({ musicId: 1, status: 'error' }, false))
+    expect(button().title).toBe('Preview unavailable')
+    expect(button().dataset.previewError).toBe('')
+    expect(button().getAttribute('aria-pressed')).toBe('false')
+    expect(button().disabled).toBe(false)
+    expect(button().getAttribute('aria-label')).toBe('Play 30-second preview')
+    act(() => button().click())
+    expect(previewSlot.start).toHaveBeenCalled()
+  })
+
+  it('shows the error only on the card that failed', () => {
+    mount(<PreviewButton musicId={2} audioUrl="/media/music/2/audio" />)
+    act(() => previewStore.setState({ musicId: 1, status: 'error' }, false))
+    expect(button().title).toBe('')
+    expect(button().dataset.previewError).toBeUndefined()
+  })
 })

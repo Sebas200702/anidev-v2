@@ -129,4 +129,16 @@ describe('mapMusicListToAnimeMusic', () => {
   it('returns an empty array for an empty list', () => {
     expect(mapMusicListToAnimeMusic([])).toEqual([])
   })
+
+  it('omits audioUrl for a theme with no stored audio', () => {
+    const [silent, playable, legacy] = mapMusicListToAnimeMusic([
+      music({ id: 5, hasAudio: false }),
+      music({ id: 6, hasAudio: true }),
+      music({ id: 7 }),
+    ])
+    expect(silent.audioUrl).toBeUndefined()
+    expect(playable.audioUrl).toBe('/media/music/6/audio')
+    // Rows cached before the flag existed keep the previous behavior.
+    expect(legacy.audioUrl).toBe('/media/music/7/audio')
+  })
 })

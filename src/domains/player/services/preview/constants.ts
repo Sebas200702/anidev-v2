@@ -15,3 +15,6 @@ export const PREVIEW_VISIBLE_DELAY_MS = 150
 
 /** Cards this close to the viewport count as visible. */
 export const PREVIEW_VISIBLE_MARGIN = '120px'
+
+/** A failed preview shows its error this long, then the button resets. */
+export const PREVIEW_ERROR_RESET_MS = 4000

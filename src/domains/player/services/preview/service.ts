@@ -18,13 +18,14 @@ import { playbackControls } from '@player/services/coordinator'
 import { playerStore as defaultPlayerStore } from '@player/stores/use-player-store/store'
 import type { StoreApi } from 'zustand/vanilla'
 import {
+  alignToWindow,
   measurePreview,
   resolvePreviewOffset,
   seekToOffset,
   watchPreviewEvents,
 } from './audio'
 import { logPreviewPlay } from './client'
-import { PREVIEW_MAX_SECONDS } from './constants'
+import { PREVIEW_ERROR_RESET_MS, PREVIEW_MAX_SECONDS } from './constants'
 import { createPreviewPrimer } from './primer'
 import { discard, watchMainPlay } from './step-aside'
 import { previewStore } from './store'
@@ -70,6 +71,7 @@ export const createPreviewSlot = (deps: PreviewDeps = {}): PreviewSlot => {
   let unwatch: (() => void) | undefined
   /** Second the current window starts at. */
   let offset = 0
+  let resetTimer: ReturnType<typeof setTimeout> | undefined
 
   const set = (change: Partial<PreviewState>) => store.setState(change)
 
@@ -84,6 +86,11 @@ export const createPreviewSlot = (deps: PreviewDeps = {}): PreviewSlot => {
   const finish = (shouldResume: boolean, status: 'idle' | 'error' = 'idle') => {
     release()
     set({ status, position: 0, duration: 0 })
+    clearTimeout(resetTimer)
+    if (status === 'error')
+      resetTimer = setTimeout(() => {
+        if (store.getState().status === 'error') set({ status: 'idle' })
+      }, PREVIEW_ERROR_RESET_MS)
     if (hasPausedMain && shouldResume) controls.play()
     hasPausedMain = false
   }
@@ -97,6 +104,69 @@ export const createPreviewSlot = (deps: PreviewDeps = {}): PreviewSlot => {
 
   const primer = createPreviewPrimer(createAudio, discard)
 
+  const begin = (
+    musicId: number,
+    source: PreviewSource | undefined,
+    attempt: number
+  ): Promise<void> => {
+    clearTimeout(resetTimer)
+    const wasPaused = hasPausedMain
+    const wasMainPlaying = main.getState().playback.status === 'playing'
+    release()
+    const mine = new AbortController()
+    abort = mine
+    set({ musicId, status: 'loading', position: 0, duration: 0 })
+    const element = primer.take(musicId, source)
+    audio = element
+    // One fresh element before giving up: a transient failure is common.
+    const fail = () =>
+      attempt === 0
+        ? begin(musicId, source, 1)
+        : Promise.resolve(finish(true, 'error'))
+    // A primed element may have failed while it buffered: its `error`
+    // event is gone, so waiting for it would leave the ring loading forever.
+    if (element.error) return fail()
+    watchPreviewEvents(element, () => audio === element, {
+      onProgress,
+      onEnded: () => finish(true),
+      onError: () => void fail(),
+    })
+    offset = resolvePreviewOffset(element, source)
+    seekToOffset(element, offset)
+    element.addEventListener(
+      'loadedmetadata',
+      () => {
+        offset = resolvePreviewOffset(element, source)
+        alignToWindow(element, offset)
+      },
+      { once: true }
+    )
+    // No await before `play()`: it must run inside the click's activation.
+    return element.play().then(
+      () => {
+        if (mine.signal.aborted) return
+        // The viewer pressed play on the main player while this one buffered.
+        const isMainPlaying = main.getState().playback.status === 'playing'
+        if (isMainPlaying && !wasMainPlaying && !wasPaused) return finish(false)
+        if (!wasPaused && isMainPlaying) {
+          controls.pause()
+          hasPausedMain = true
+        } else hasPausedMain = wasPaused
+        set({ status: 'playing', duration: PREVIEW_MAX_SECONDS })
+        logPlay(musicId)
+        unwatch = watchMainPlay(main, () => finish(false))
+      },
+      (error: unknown) => {
+        if (audio !== element) return
+        // Autoplay refused (no user activation yet): stay silent, no ring.
+        const isBlocked =
+          error instanceof DOMException && error.name === 'NotAllowedError'
+        if (isBlocked) return finish(true)
+        return fail()
+      }
+    )
+  }
+
   return {
     prime(musicId, source) {
       const { status, musicId: activeId } = store.getState()
@@ -104,54 +174,7 @@ export const createPreviewSlot = (deps: PreviewDeps = {}): PreviewSlot => {
       if (!(isActive && activeId === musicId)) primer.prime(musicId, source)
     },
     release: (musicId) => primer.release(musicId),
-    start(musicId, source) {
-      const wasPaused = hasPausedMain
-      const wasMainPlaying = main.getState().playback.status === 'playing'
-      release()
-      const mine = new AbortController()
-      abort = mine
-      set({ musicId, status: 'loading', position: 0, duration: 0 })
-      const element = primer.take(musicId, source)
-      audio = element
-      // A primed element may have failed while it buffered: its `error`
-      // event is gone, so waiting for it would leave the ring loading forever.
-      if (element.error) return Promise.resolve(finish(true, 'error'))
-      watchPreviewEvents(element, () => audio === element, {
-        onProgress,
-        onEnded: () => finish(true),
-        onError: () => finish(true, 'error'),
-      })
-      const place = () => {
-        offset = resolvePreviewOffset(element, source)
-        seekToOffset(element, offset)
-      }
-      place()
-      element.addEventListener('loadedmetadata', place, { once: true })
-      // No await before `play()`: it must run inside the click's activation.
-      const playing = element.play()
-      return playing.then(
-        () => {
-          if (mine.signal.aborted) return
-          // The viewer pressed play on the main player while this one buffered.
-          const isMainPlaying = main.getState().playback.status === 'playing'
-          if (isMainPlaying && !wasMainPlaying && !wasPaused)
-            return finish(false)
-          if (!wasPaused && isMainPlaying) {
-            controls.pause()
-            hasPausedMain = true
-          } else hasPausedMain = wasPaused
-          set({ status: 'playing', duration: PREVIEW_MAX_SECONDS })
-          logPlay(musicId)
-          unwatch = watchMainPlay(main, () => finish(false))
-        },
-        (error: unknown) => {
-          // Autoplay refused (no user activation yet): stay silent, no ring.
-          const isBlocked =
-            error instanceof DOMException && error.name === 'NotAllowedError'
-          if (audio === element) finish(true, isBlocked ? 'idle' : 'error')
-        }
-      )
-    },
+    start: (musicId, source) => begin(musicId, source, 0),
     stop: () => finish(true),
     dismiss: () => finish(false),
   }

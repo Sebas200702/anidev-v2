@@ -60,8 +60,22 @@ describe('MusicTickets', () => {
     expect(html).not.toContain('Lyrics')
   })
 
+  it('shows the picked mode at once, busy, and keeps the segment usable', () => {
+    const html = tickets({
+      mode: 'audio',
+      pendingMode: 'video',
+      isSwitching: true,
+    })
+    const video = html.match(/<button[^>]*aria-label="Video"[^>]*>/)?.[0] ?? ''
+    const audio = html.match(/<button[^>]*aria-label="Audio"[^>]*>/)?.[0] ?? ''
+    expect(video).toContain('aria-pressed="true"')
+    expect(video).toContain('aria-busy="true"')
+    expect(video).not.toContain('disabled=""')
+    expect(audio).toContain('aria-pressed="false"')
+  })
+
   it('disables VIDEO with the reason when the track has no video', () => {
-    expect(tickets({ hasVideo: false })).toContain('This track has no video')
+    expect(tickets({ hasVideo: false })).toContain('No video for this song')
   })
 
   it('hides version and quality menus when there is a single choice', () => {
@@ -104,6 +118,46 @@ describe('LyricsStageView', () => {
     expect(html).toContain('title="No Romaji lyrics for this song"')
     expect(html).toContain('title="No Spanish lyrics for this song"')
     expect(html).not.toContain('title="No Original lyrics')
+  })
+
+  it('warns about full-song lyrics on a shorter cut and offers the fit', () => {
+    const html = stage({ syncQuality: 'partial', onToggleFit: noop })
+    expect(html).toContain('Full-song lyrics · timing may drift')
+    expect(html).toContain('Fit to this version')
+    expect(html).toContain('aria-pressed="false"')
+    const fitted = stage({
+      syncQuality: 'partial',
+      isFitted: true,
+      onToggleFit: noop,
+    })
+    expect(fitted).toContain('Fitted to this version')
+    expect(stage({ syncQuality: 'full' })).not.toContain('Fit to this version')
+  })
+
+  it('flags machine translations that are on screen', () => {
+    const html = stage({
+      layers: ['original', 'es'],
+      languages: [
+        { code: 'es', label: 'Spanish', state: 'ready', source: 'machine' },
+      ],
+    })
+    expect(html).toContain('Machine translation · may be inaccurate')
+    expect(stage({ layers: ['original'] })).not.toContain('Machine translation')
+  })
+
+  it('explains latin lyrics and lists on-demand languages as enabled', () => {
+    const latin = stage({
+      lines: [{ timeMs: 0, text: 'Naga sugiru' }],
+      romajiStatus: 'latin',
+    })
+    expect(latin).toContain('title="Already in Latin script"')
+    const html = stage({
+      languages: [{ code: 'es', label: 'Spanish', state: 'on-demand' }],
+      loadingLayers: ['es'],
+      layers: ['original', 'es'],
+    })
+    expect(html).not.toContain('title="No Spanish lyrics')
+    expect(html).toContain('data-lyric-skeleton')
   })
 
   it('shows the empty and the error states in product language', () => {

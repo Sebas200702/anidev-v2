@@ -268,6 +268,8 @@ describe('preview slot', () => {
     const { slot, store } = setup()
     await slot.start(7)
     audio.emit('error')
+    await flush()
+    audio.emit('error')
     expect(store.getState().status).toBe('error')
   })
 
@@ -318,7 +320,7 @@ describe('preview slot', () => {
 
   it('shows an error when playback is refused and still resumes the queue', async () => {
     playMain()
-    audio.play.mockRejectedValueOnce(new Error('blocked'))
+    audio.play.mockRejectedValue(new Error('blocked'))
     const { slot, store } = setup()
     await slot.start(7)
     await flush()

@@ -108,3 +108,15 @@ export const MUSIC_LYRICS_FAILURE_KEY_PREFIX = 'music-lyrics-fail'
 
 /** Accepted `cut` query values: `version:<int>` or `episode:<int>:<int>:<int>`. */
 export const MUSIC_LYRIC_CUT_KEY_PATTERN = /^(version:\d+|episode:\d+:\d+:\d+)$/
+
+/** Cache key prefix of machine-translated lyrics (per song, language, text). */
+export const MUSIC_LYRICS_TRANSLATION_KEY_PREFIX = 'music-lyrics-tr'
+
+/** Languages offered as on-demand machine translations. */
+export const LYRICS_TRANSLATION_TARGETS = ['es', 'en'] as const
+
+/** Bump to drop cached machine translations after a quality change. */
+export const LYRICS_TRANSLATION_VERSION = 2
+
+/** Consecutive lyric lines translated together as one context chunk. */
+export const LYRICS_TRANSLATION_CHUNK_LINES = 8

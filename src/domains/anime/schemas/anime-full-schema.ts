@@ -62,8 +62,8 @@ export const animeMusicSchema = z.object({
   ),
   /** One store link per provider (Spotify, Apple Music, Amazon Music). */
   streams: z.array(z.object({ provider: z.string(), url: z.url() })),
-  /** `/media/music/{id}/audio` preview of the theme. */
-  audioUrl: z.string(),
+  /** `/media/music/{id}/audio` preview; absent when no audio is stored. */
+  audioUrl: z.string().optional(),
   /** `/media/music/{id}/cover` song art (placeholder when none is found). */
   coverUrl: z.string(),
 })

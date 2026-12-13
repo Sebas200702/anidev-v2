@@ -5,6 +5,7 @@
  */
 import type { EngineEvent } from '@player/types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { musicSessionStore } from '@player/engines/audio/session'
 import { createMusicRig, makeReady, videoItem } from '../helpers/music-engine'
 
 beforeEach(() => vi.useFakeTimers())
@@ -90,6 +91,43 @@ describe('music engine modes', () => {
     expect(engine.getSnapshot().status).toBe('playing')
     // A video that never loaded must not stay on show over the artwork.
     expect(video.hidden).toBe(true)
+  })
+})
+
+describe('music engine loading state of a mode switch', () => {
+  it('flags the target mode and the switch before any media event', async () => {
+    const { engine, video, loadItem } = createMusicRig()
+    await loadItem()
+    await engine.play()
+    const switching = engine.setMode('video')
+    expect(musicSessionStore.getState()).toMatchObject({
+      mode: 'audio',
+      pendingMode: 'video',
+      isSwitching: true,
+    })
+    makeReady(video)
+    await vi.advanceTimersByTimeAsync(150)
+    await switching
+    expect(musicSessionStore.getState()).toMatchObject({
+      mode: 'video',
+      pendingMode: undefined,
+      isSwitching: false,
+    })
+  })
+
+  it('reverts to the previous mode with a notice when the load fails', async () => {
+    const { engine, video, loadItem } = createMusicRig()
+    await loadItem()
+    await engine.play()
+    const switching = engine.setMode('video')
+    video.emit('error')
+    await switching
+    expect(musicSessionStore.getState()).toMatchObject({
+      mode: 'audio',
+      pendingMode: undefined,
+      isSwitching: false,
+      notice: 'no-video',
+    })
   })
 })
 

@@ -57,6 +57,7 @@ vi.mock('@player/components/LyricsStage/use-current-lyrics', () => ({
 vi.mock('@player/stores/use-player-store', () => ({
   usePlaybackStatus: () => 'paused',
   usePlaybackPosition: () => 0,
+  usePlaybackDuration: () => 200,
 }))
 
 let root: Root
