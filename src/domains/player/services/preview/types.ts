@@ -9,7 +9,7 @@ export type PreviewStatus =
   | 'idle'
   | 'loading'
   | 'playing'
-  /** The track has no preview. */
+  /** Kept for the ring's disabled look; the slot itself never sets it. */
   | 'unavailable'
   | 'error'
 
@@ -22,4 +22,12 @@ export interface PreviewState {
   position: number
   /** Seconds the preview lasts (at most 30). */
   duration: number
+}
+
+/** What a card knows about its track's own audio (all optional). */
+export interface PreviewSource {
+  /** Same-origin audio URL of the card (`audioUrl`); derived from the id. */
+  audioUrl?: string
+  /** Track length in seconds, used until the audio reports its own. */
+  duration?: number | null
 }

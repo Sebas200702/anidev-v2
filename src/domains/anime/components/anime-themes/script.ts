@@ -1,10 +1,13 @@
 /**
- * Theme play buttons of the openings & endings list, driven by the player.
+ * Click-to-play surfaces of the music cards, driven by the player.
  *
  * @module domains/anime/components/anime-themes/script
  * @remarks
- * A `data-theme-play` click dispatches `playNow` (Shift+click `enqueue`) to
- * the persistent media shell, so playback survives route changes. This script
+ * A `data-theme-play` card is a real link to the song's page (`/music/<id>`).
+ * A plain click plays the song and opens that page through the Astro router
+ * (`openMusicPlayer`); Shift+click enqueues without leaving the page;
+ * Cmd/Ctrl/Alt or middle click is left to the browser (new tab). Playback
+ * lives in the persistent media shell, so it survives route changes. This script
  * owns no `Audio`: it only mirrors the player state on the buttons. The
  * button of the track that plays carries `aria-pressed="true"` (pause icon);
  * a track whose audio cannot be played disables its buttons. A
@@ -13,21 +16,18 @@
  * sharing a source (grid and list views) all mirror that state. One
  * delegated listener covers lists swapped in later by the lazy detail tabs.
  */
-import { playMusic } from '@player/commands'
+import { playMusic, queueMusicFollowing } from '@player/commands'
+import { getFollowingThemes } from './list-following'
 import { selectTrackStatus } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { parseMusicId } from '@player/utils/music-item'
+import { openMusicPlayer } from '@player/utils/open-music-player'
 import { PLAY_SELECTOR } from './player-constants'
 import { formatPlaybackTime, getProgressPercent } from './progress'
 
-const getButtons = () =>
-  document.querySelectorAll<HTMLButtonElement>(PLAY_SELECTOR)
+const getButtons = () => document.querySelectorAll<HTMLElement>(PLAY_SELECTOR)
 
-const showProgress = (
-  button: HTMLButtonElement,
-  percent: string,
-  time?: string
-) => {
+const showProgress = (button: HTMLElement, percent: string, time?: string) => {
   const card = button.closest<HTMLElement>('[data-theme-card]')
   if (!card) return
   card.style.setProperty('--theme-progress', percent)
@@ -46,8 +46,9 @@ const render = () => {
     )
     button.setAttribute('aria-pressed', String(track === 'playing'))
     if (track === 'error') {
-      button.disabled = true
-      button.setAttribute('aria-label', 'Preview unavailable')
+      if (button instanceof HTMLButtonElement) button.disabled = true
+      button.setAttribute('aria-disabled', 'true')
+      button.setAttribute('aria-label', 'Playback unavailable')
     }
     if (track === 'playing' || track === 'paused')
       showProgress(
@@ -59,25 +60,26 @@ const render = () => {
   }
 }
 
-const toggle = (button: HTMLButtonElement, isEnqueue: boolean) => {
-  const audioUrl = button.dataset.themePlay
-  if (!audioUrl) return
-  playMusic(
-    {
-      audioUrl,
-      title:
-        button.dataset.themeTitle || button.getAttribute('aria-label') || '',
-      artist: button.dataset.themeArtist,
-      artworkUrl: button.dataset.themeCover,
-    },
-    { isEnqueue }
-  )
-}
+const readInput = (button: HTMLElement) => ({
+  audioUrl: button.dataset.themePlay ?? '',
+  title: button.dataset.themeTitle || button.getAttribute('aria-label') || '',
+  artist: button.dataset.themeArtist,
+  artworkUrl: button.dataset.themeCover,
+})
+
+const isBrowserClick = (event: MouseEvent) =>
+  event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey
 
 const onClick = (event: MouseEvent) => {
   if (!(event.target instanceof Element)) return
-  const button = event.target.closest<HTMLButtonElement>(PLAY_SELECTOR)
-  if (button) toggle(button, event.shiftKey)
+  const button = event.target.closest<HTMLElement>(PLAY_SELECTOR)
+  if (!button?.dataset.themePlay) return
+  if (isBrowserClick(event)) return
+  event.preventDefault()
+  if (button.getAttribute('aria-disabled') === 'true') return
+  if (event.shiftKey) playMusic(readInput(button), { isEnqueue: true })
+  else if (openMusicPlayer(readInput(button)))
+    queueMusicFollowing(getFollowingThemes(button))
 }
 
 let disposeCurrent: (() => void) | undefined

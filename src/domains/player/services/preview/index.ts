@@ -5,10 +5,9 @@
  */
 export * from './client'
 export * from './constants'
+export * from './dom'
+export * from './primer'
 export * from './service'
 export * from './store'
 export * from './types'
-export * from './dom'
-export * from './hover'
-export * from './fallback'
-export * from './activation'
+export * from './visibility'

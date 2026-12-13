@@ -44,24 +44,24 @@ describe('MusicTickets', () => {
     for (const label of [
       'Audio',
       'Video',
-      'Versión',
-      'Letra',
-      'Fundido',
-      'Normalizar',
+      'Version',
+      'Lyrics',
+      'Crossfade',
+      'Normalize',
     ])
       expect(html).toContain(label)
-    expect(html).not.toContain('Calidad')
+    expect(html).not.toContain('Quality')
   })
 
   it('adds the quality ticket in video mode and drops the lyrics one', () => {
     const html = tickets({ mode: 'video' })
-    expect(html).toContain('Calidad')
+    expect(html).toContain('Quality')
     expect(html).toContain('720p')
-    expect(html).not.toContain('Letra')
+    expect(html).not.toContain('Lyrics')
   })
 
   it('disables VIDEO with the reason when the track has no video', () => {
-    expect(tickets({ hasVideo: false })).toContain('Este tema no tiene video')
+    expect(tickets({ hasVideo: false })).toContain('This track has no video')
   })
 
   it('hides version and quality menus when there is a single choice', () => {
@@ -70,8 +70,8 @@ describe('MusicTickets', () => {
       resolutions: ['720p'],
       mode: 'video',
     })
-    expect(html).not.toContain('Versión')
-    expect(html).not.toContain('Calidad')
+    expect(html).not.toContain('Version')
+    expect(html).not.toContain('Quality')
   })
 })
 
@@ -81,23 +81,23 @@ describe('LyricsStageView', () => {
     expect(html).toContain('aria-current="true"')
     expect(html).toContain('data-lyric-word')
     expect(html).toContain('romaji de la línea activa')
-    expect(html).toContain('Desfase')
+    expect(html).toContain('Lyrics offset')
   })
 
   it('shows plain unsynced text with no offset', () => {
     const html = stage({ isSynced: false, activeIndex: -1 })
-    expect(html).toContain('Letra sin sincronizar')
-    expect(html).not.toContain('Desfase')
+    expect(html).toContain('Unsynced lyrics')
+    expect(html).not.toContain('Lyrics offset')
     expect(html).not.toContain('data-lyric-word')
   })
 
   it('shows the aligning note, the empty and the error states in product language', () => {
-    expect(stage({ isPending: true })).toContain('Sincronizando letras…')
+    expect(stage({ isPending: true })).toContain('Syncing lyrics…')
     const empty = stage({ status: 'empty', lines: [] })
-    expect(empty).toContain('Este tema todavía no tiene letra')
-    expect(empty).toContain('Reintentar')
+    expect(empty).toContain('This track doesn&#x27;t have lyrics yet')
+    expect(empty).toContain('Retry')
     expect(stage({ status: 'error', lines: [] })).toContain(
-      'No se pudo cargar la letra'
+      'Couldn&#x27;t load the lyrics'
     )
     for (const html of [empty, stage({ status: 'error', lines: [] })])
       expect(html).not.toMatch(/api|caché|cache|request|token|timer/i)

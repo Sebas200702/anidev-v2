@@ -97,8 +97,6 @@ const makeOption = (row: QuickSearchRow) => {
   item.id = `qs-${row.id}`
   item.setAttribute('role', 'option')
   item.setAttribute('aria-selected', 'false')
-  if (row.type === 'music' && row.audioUrl)
-    item.setAttribute('data-preview-card', '')
   const link = make('a', 'flex min-w-0 flex-1 items-center gap-4 px-3 py-2.5')
   link.setAttribute('href', row.href)
   link.setAttribute('tabindex', '-1')

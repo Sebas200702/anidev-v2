@@ -7,11 +7,11 @@
 /** A preview never plays longer than this many seconds. */
 export const PREVIEW_MAX_SECONDS = 30
 
-/** Pointer stays over a card this long before its preview starts. */
-export const PREVIEW_HOVER_MS = 600
+/** Most audio elements kept buffered ahead of a click (least recent drops). */
+export const PREVIEW_PRIME_MAX = 8
 
-/** A touch stays on a card this long before its preview starts. */
-export const PREVIEW_PRESS_MS = 500
+/** A card must stay visible this long before its audio is buffered. */
+export const PREVIEW_VISIBLE_DELAY_MS = 150
 
-/** A touch that moves farther than this many px is a scroll, not a press. */
-export const PREVIEW_PRESS_SLOP_PX = 10
+/** Cards this close to the viewport count as visible. */
+export const PREVIEW_VISIBLE_MARGIN = '120px'

@@ -7,9 +7,10 @@
  * button that only knows its `/media/music/{id}/audio` URL. Pressing the
  * button of the track that is already current toggles play/pause; any other
  * track replaces the current one (`playNow`), or joins the queue with
- * `enqueue`.
+ * `enqueue`. Either way a running 30 s preview ends first.
  */
 import { playbackControls } from '@player/services/coordinator/controls'
+import { previewSlot } from '@player/services/preview'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import {
@@ -36,6 +37,11 @@ export const playMusic = (
 ): boolean => {
   const musicId = parseMusicId(input.audioUrl)
   if (musicId === undefined) return false
+  // A real play ends a running 30 s preview without resuming the queue it
+  // paused; an enqueue leaves the queue as it was, so the preview hands the
+  // main player back.
+  if (isEnqueue) previewSlot.stop()
+  else previewSlot.dismiss()
   const current = selectCurrentItem(playerStore.getState())
   if (
     !isEnqueue &&

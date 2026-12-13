@@ -11,6 +11,9 @@ import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+const { goToRoute } = vi.hoisted(() => ({ goToRoute: vi.fn() }))
+vi.mock('@player/components/MobileBar/go-to-route', () => ({ goToRoute }))
+
 const A = '/media/music/1/audio'
 const B = '/media/music/2/audio'
 
@@ -88,11 +91,12 @@ describe('initThemePlayer', () => {
     expect(selectCurrentItem(state())?.resourceId).toBe('music:1')
   })
 
-  it('toggles pause instead of replaying the current track', () => {
+  it('does not replay the current track: it only opens its page', async () => {
     click(buttons(A)[0])
     click(buttons(A)[1])
-    expect(controls.toggle).toHaveBeenCalledTimes(1)
     expect(state().queue.order).toHaveLength(1)
+    await vi.waitFor(() => expect(goToRoute).toHaveBeenCalledTimes(2))
+    expect(goToRoute).toHaveBeenLastCalledWith('/music/1')
   })
 
   it('presses every twin of the playing track', () => {
@@ -126,7 +130,7 @@ describe('initThemePlayer', () => {
     setPlayback({ status: 'error' })
     for (const twin of buttons(A)) {
       expect(twin.disabled).toBe(true)
-      expect(twin.getAttribute('aria-label')).toBe('Preview unavailable')
+      expect(twin.getAttribute('aria-label')).toBe('Playback unavailable')
     }
     expect(buttons(B)[0].disabled).toBe(false)
   })

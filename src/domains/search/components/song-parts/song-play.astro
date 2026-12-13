@@ -1,18 +1,15 @@
 ---
 /**
- * SongPlay — the preview button of a music card; it dispatches to the
+ * SongPlay — the click-to-play surface of a music card; it dispatches to the
  * persistent player through the anime-themes script and `data-theme-play`.
  *
  * @module domains/search/components/song-parts/song-play
  * @remarks
- * The script mirrors the player on `aria-pressed`; the button shows pause
- * and turns white while it plays. Loads the player script, which Astro bundles once per page.
+ * Stretches over the card (see `ThemeCardPlay`); the 30 s preview is the
+ * separate `PreviewButton` on the card. Loads the player script, which Astro
+ * bundles once per page.
  */
-import { Icon } from '@components/icon'
-import {
-  IconPlayerPauseFilled,
-  IconPlayerPlayFilled,
-} from '@tabler/icons-react'
+import ThemeCardPlay from '@anime/components/anime-themes/theme-card-play.astro'
 
 interface Props {
   audioUrl: string
@@ -21,38 +18,12 @@ interface Props {
   artist?: string
   /** Cover shown by the player. */
   coverUrl?: string
-  /** Shape and position classes (size, radius, offsets). */
-  class: string
-  /** Classes of the glyph (its size). */
-  iconClass?: string
 }
 
-const {
-  audioUrl,
-  title,
-  artist,
-  coverUrl,
-  class: className,
-  iconClass = 'size-4',
-} = Astro.props as Props
+const { audioUrl, title, artist, coverUrl } = Astro.props as Props
 ---
 
-<button
-  type="button"
-  data-theme-play={audioUrl}
-  data-theme-title={title}
-  data-theme-artist={artist}
-  data-theme-cover={coverUrl}
-  aria-pressed="false"
-  aria-label={`Play ${title} preview`}
-  class:list={[
-    'group/play bg-editorial-accent hover:bg-brand-800 focus-visible:outline-focus aria-pressed:text-brand-950 grid cursor-pointer place-items-center border-2 border-surface text-neutral-50 shadow-hard-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:bg-neutral-50',
-    className,
-  ]}
->
-  <Icon icon={IconPlayerPlayFilled} aria-hidden="true" class={`${iconClass} group-aria-pressed/play:hidden`} />
-  <Icon icon={IconPlayerPauseFilled} aria-hidden="true" class={`${iconClass} hidden group-aria-pressed/play:block`} />
-</button>
+<ThemeCardPlay audioUrl={audioUrl} title={title} artist={artist} coverUrl={coverUrl} />
 
 <script>
   // One delegated listener drives every play button on the page (shared

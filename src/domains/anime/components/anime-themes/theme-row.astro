@@ -8,17 +8,17 @@
  * `/media`, over the music cover placeholder plate while it loads or if it
  * fails; the small-tier plate when there is no cover),
  * the `OP n`/`ED n` badge with the song and the artist below, then the store
- * links (ghost buttons) and a play button that previews the theme's audio
- * (`script.ts`). Store links stay visible at every width.
+ * links (ghost buttons) and the small 30 s preview button. Clicking anywhere
+ * else on the row plays the song and opens the player (`ThemeCardPlay`,
+ * `script.ts`). Store links stay visible at every width.
  */
-import {
-  IconPlayerPauseFilled,
-  IconPlayerPlayFilled,
-} from '@tabler/icons-react'
 import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
+import { PreviewButton } from '@player/components/PreviewButton'
+import { parseMusicId } from '@player/utils/music-item'
 import { toLqipUrl } from '@utils/media-variant'
 import { THEME_STORES } from './constants'
+import ThemeCardPlay from './theme-card-play.astro'
 import type { ThemeRow } from './types'
 
 interface Props extends ThemeRow {
@@ -35,6 +35,7 @@ const {
   coverUrl,
   position,
 } = Astro.props as Props
+const musicId = audioUrl ? parseMusicId(audioUrl) : undefined
 const stores = streams.flatMap(({ provider, url }) => {
   const store = THEME_STORES[provider]
   return store ? [{ ...store, url }] : []
@@ -43,7 +44,7 @@ const stores = streams.flatMap(({ provider, url }) => {
 
 <li
   data-preview-card={audioUrl ? '' : undefined}
-  class="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-4 px-2 py-2.5 sm:grid-cols-[1.75rem_3.5rem_minmax(0,1fr)_auto]"
+  class="relative grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-4 px-2 py-2.5 sm:grid-cols-[1.75rem_3.5rem_minmax(0,1fr)_auto]"
 >
   <span
     class="font-label text-on-surface-subtle hidden text-right text-sm tabular-nums sm:block"
@@ -88,7 +89,7 @@ const stores = streams.flatMap(({ provider, url }) => {
       )
     }
   </div>
-  <div class="flex items-center gap-1.5 sm:gap-2">
+  <div class="relative z-1 flex items-center gap-1.5 sm:gap-2">
     {
       stores.map(({ icon: StoreIcon, name, url }) => (
         <a
@@ -104,27 +105,10 @@ const stores = streams.flatMap(({ provider, url }) => {
       ))
     }
     {
-      audioUrl && (
-        <button
-          type="button"
-          data-theme-play={audioUrl}
-          data-theme-title={song}
-          data-theme-artist={artist}
-          data-theme-cover={coverUrl}
-          aria-pressed="false"
-          aria-label={`Play ${song}`}
-          class="group/play bg-editorial-accent hover:bg-brand-600 focus-visible:outline-focus ml-1 grid size-8 cursor-pointer place-items-center rounded-full text-neutral-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <IconPlayerPlayFilled
-            aria-hidden="true"
-            className="size-3.5 group-aria-pressed/play:hidden"
-          />
-          <IconPlayerPauseFilled
-            aria-hidden="true"
-            className="hidden size-3.5 group-aria-pressed/play:block"
-          />
-        </button>
+      audioUrl && musicId !== undefined && (
+        <PreviewButton client:visible musicId={musicId} audioUrl={audioUrl} className="ml-1 size-8" />
       )
     }
   </div>
+  {audioUrl && <ThemeCardPlay audioUrl={audioUrl} title={song} artist={artist} coverUrl={coverUrl} />}
 </li>

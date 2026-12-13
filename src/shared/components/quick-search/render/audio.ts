@@ -12,6 +12,7 @@ import { playMusic } from '@player/commands'
 import { selectTrackStatus } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { parseMusicId } from '@player/utils/music-item'
+import { openMusicPlayer } from '@player/utils/open-music-player'
 
 const SELECTOR = '[data-qs-play]'
 
@@ -41,13 +42,13 @@ export const toggleAudio = (button: HTMLButtonElement, isEnqueue = false) => {
     playerStore.subscribe(syncAudioButtons)
     isSubscribed = true
   }
-  playMusic(
-    {
-      audioUrl,
-      title: button.dataset.qsTitle || button.getAttribute('aria-label') || '',
-      artist: button.dataset.qsArtist,
-      artworkUrl: button.dataset.qsCover,
-    },
-    { isEnqueue }
-  )
+  const input = {
+    audioUrl,
+    title: button.dataset.qsTitle || button.getAttribute('aria-label') || '',
+    artist: button.dataset.qsArtist,
+    artworkUrl: button.dataset.qsCover,
+  }
+  // Same flow as the song cards: play, then open the song's player page.
+  if (isEnqueue) playMusic(input, { isEnqueue })
+  else openMusicPlayer(input)
 }
