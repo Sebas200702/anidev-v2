@@ -1,24 +1,30 @@
 /**
- * Whether the current item has been played yet.
+ * Whether the current item has really played yet.
  *
  * @module domains/player/components/MediaShell/use-has-played
  * @remarks
  * The poster covers the frame until the item first plays: an element that is
- * ready but never played shows a black frame, not the picture. The flag is
- * per item, so it survives pauses and client navigations of the persisted
- * layer and resets when the queue moves to another item.
+ * ready, seeked to the resume point or paused shows a frame, not the poster.
+ * The flag flips only when the video element itself plays and paints (a store
+ * `playing` that the browser's autoplay policy blocks never counts), is per
+ * item, survives pauses and navigations of the persisted layer, and resets
+ * when the queue moves to another item.
  */
 import type { PlaybackStatus } from '@player/types'
-import { useEffect, useState } from 'react'
+import { watchFirstPlay } from '@player/utils/frame-visibility'
+import { type RefObject, useEffect, useState } from 'react'
 
-/** `true` once `uid` reached `playing`; `false` again for any other item. */
+/** `true` once `uid` played on screen; `false` again for any other item. */
 export const useHasPlayed = (
   uid: string | undefined,
-  status: PlaybackStatus
+  status: PlaybackStatus,
+  surfaceRef: RefObject<HTMLElement | null>
 ): boolean => {
   const [playedUid, setPlayedUid] = useState<string | undefined>()
   useEffect(() => {
-    if (uid !== undefined && status === 'playing') setPlayedUid(uid)
-  }, [uid, status])
+    const surface = surfaceRef.current
+    if (uid === undefined || status !== 'playing' || !surface) return
+    return watchFirstPlay(surface, () => setPlayedUid(uid))
+  }, [uid, status, surfaceRef])
   return uid !== undefined && playedUid === uid
 }

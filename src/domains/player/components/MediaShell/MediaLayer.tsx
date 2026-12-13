@@ -18,7 +18,7 @@ import {
 } from '@player/stores/use-player-store'
 import { CastStage } from '@player/components/CastStage'
 import { TrailerStage } from '@player/components/TrailerStage'
-import { isVideoShown } from '@player/utils/frame-visibility'
+import { getHiddenFrameClass } from '@player/utils/frame-visibility'
 import { IconLoader2 } from '@tabler/icons-react'
 import { useEffect, useRef } from 'react'
 import { configureLayer, requestLayerSync } from './layer-sync'
@@ -55,7 +55,7 @@ export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
   const duration = useLoadedDuration()
   const item = hasMounted ? currentItem : undefined
   const status = hasMounted ? currentStatus : 'idle'
-  const hasPlayed = useHasPlayed(item?.uid, status)
+  const hasPlayed = useHasPlayed(item?.uid, status, surfaceRef)
   const isManga = item?.kind === 'manga'
   const isVisible = mode !== 'hidden' && item !== undefined
 
@@ -146,11 +146,12 @@ export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
         ref={surfaceRef}
         data-engine-surface
         aria-hidden={isManga ? undefined : 'true'}
-        className={`absolute inset-0 ${isTrailer ? '' : '[&_iframe]:invisible'} ${
-          isVideoShown(item?.kind, status, duration, hasPlayed)
-            ? ''
-            : '[&_video]:opacity-0'
-        }`}
+        className={`absolute inset-0 ${isTrailer ? '' : '[&_iframe]:invisible'} ${getHiddenFrameClass(
+          item?.kind,
+          status,
+          duration,
+          hasPlayed
+        )}`}
       />
       <TrailerStage />
       <CastStage />

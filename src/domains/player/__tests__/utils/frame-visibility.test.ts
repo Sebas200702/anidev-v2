@@ -3,7 +3,10 @@
  *
  * @module domains/player/__tests__/utils/frame-visibility
  */
-import { isVideoShown } from '@player/utils/frame-visibility'
+import {
+  getHiddenFrameClass,
+  isVideoShown,
+} from '@player/utils/frame-visibility'
 import { describe, expect, it } from 'vitest'
 
 describe('isVideoShown', () => {
@@ -28,5 +31,14 @@ describe('isVideoShown', () => {
 
   it('never hides other kinds', () => {
     expect(isVideoShown('music', 'loading', 0, false)).toBe(true)
+  })
+})
+
+describe('getHiddenFrameClass', () => {
+  it('hides the video and the enhancement canvas until the first play', () => {
+    const hidden = getHiddenFrameClass('episode', 'paused', 1400, false)
+    expect(hidden).toContain('[&_video]:opacity-0')
+    expect(hidden).toContain('[&_canvas]:opacity-0')
+    expect(getHiddenFrameClass('episode', 'playing', 1400, true)).toBe('')
   })
 })

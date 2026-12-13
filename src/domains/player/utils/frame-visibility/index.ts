@@ -3,4 +3,5 @@
  *
  * @module domains/player/utils/frame-visibility
  */
-export { isVideoShown } from './util'
+export { getHiddenFrameClass, isVideoShown } from './util'
+export { type PlaySurface, watchFirstPlay } from './first-play'

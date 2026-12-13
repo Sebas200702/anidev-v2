@@ -27,3 +27,14 @@ export const isVideoShown = (
   if (status === 'playing' || status === 'ended') return true
   return status === 'paused' && durationSeconds > 0
 }
+
+/**
+ * Surface classes that keep the artwork visible. The enhancement canvas draws
+ * the (paused) video frame on its own, so it is hidden with the video.
+ *
+ * @param args - Same inputs as {@link isVideoShown}
+ */
+export const getHiddenFrameClass = (
+  ...args: Parameters<typeof isVideoShown>
+): string =>
+  isVideoShown(...args) ? '' : '[&_video]:opacity-0 [&_canvas]:opacity-0'
