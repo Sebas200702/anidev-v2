@@ -1,0 +1,62 @@
+---
+/**
+ * ProducerPagination — numbered, server-rendered page links of a tab list.
+ *
+ * @module domains/producer/components/producer-works/producer-pagination
+ * @remarks
+ * Same window as the search pagination (first, last, current ±1, gaps), but
+ * linking `?page=N` on the tab's own URL. Renders nothing for a single page.
+ */
+import { buildPageHref } from '@producer/utils/producer-pagination'
+import { PRODUCER_WORKS_PAGE_SIZE } from '@producer/constants'
+import { getPaginationItems } from '@search/utils/search-links'
+
+interface Props {
+  page: number
+  pageCount: number
+  total: number
+  path: string
+}
+
+const { page, pageCount, total, path } = Astro.props as Props
+const first = (page - 1) * PRODUCER_WORKS_PAGE_SIZE + 1
+const last = Math.min(page * PRODUCER_WORKS_PAGE_SIZE, total)
+const linkClass =
+  'font-label rounded-editorial border-border-strong hover:border-focus focus-visible:outline-focus inline-flex min-h-9 items-center border px-3 text-xs transition-colors focus-visible:outline-2'
+---
+
+{
+  pageCount > 1 && (
+    <div class="border-border flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+      <p class="plate-label">
+        Showing {first}–{last} of {total.toLocaleString('en-US')}
+      </p>
+      <nav aria-label="Pages" class="flex flex-wrap items-center gap-2">
+        {page > 1 && (
+          <a href={buildPageHref(path, page - 1)} rel="prev" class={linkClass}>
+            ← Previous
+          </a>
+        )}
+        {getPaginationItems(page, pageCount).map((item) =>
+          item === 'gap' ? (
+            <span aria-hidden="true" class="text-on-surface-subtle px-1">…</span>
+          ) : (
+            <a
+              href={buildPageHref(path, item)}
+              aria-current={item === page ? 'page' : undefined}
+              aria-label={`Page ${item}`}
+              class:list={[linkClass, item === page && 'border-brand-700 bg-brand-700 text-neutral-50']}
+            >
+              {item}
+            </a>
+          )
+        )}
+        {page < pageCount && (
+          <a href={buildPageHref(path, page + 1)} rel="next" class={linkClass}>
+            Next →
+          </a>
+        )}
+      </nav>
+    </div>
+  )
+}

@@ -1,0 +1,125 @@
+---
+/**
+ * MagazinePage — presentational composer of the magazine page.
+ *
+ * @module domains/producer/components/magazine-page
+ * @remarks
+ * Receives the loaded page and fetches nothing. It fills the shared
+ * {@link EntityPage} layout: hero (logo or top series cover, series count),
+ * tab bar, the active tab and the aside (Information, top genres), which
+ * stays on every tab. Overview: publication status bar and the most popular
+ * series. The Series tab is the full list, paged server-side. A magazine
+ * whose id is shared with an anime studio shows no founding date or logo:
+ * they belong to the studio (see the magazine service).
+ *
+ * Slot: `actions` (hero action row).
+ *
+ * @example
+ * ```astro
+ * <MagazinePage page={page} tab="overview" tabs={tabs} />
+ * ```
+ */
+import {
+  BarList,
+  EntityInfo,
+  EntityPage,
+  EntitySection,
+} from '@components/entity-page'
+import { ProducerWorks } from '@producer/components/producer-works'
+import { StatusStack } from '@producer/components/status-stack'
+import {
+  buildMagazineHeroImage,
+  buildMagazineInfoRows,
+  buildMagazineStat,
+  buildMagazineSubtitle,
+  MAGAZINE_PAGE_SECTION,
+} from '@producer/utils/magazine-page'
+import { buildGenreBars } from '@producer/utils/studio-page'
+import { SearchBookCard } from '@search/components/search-book-card'
+import { mapMangaListRows } from '@search/mappers/search-result-row'
+import { buildEntityHref } from '@utils/entity-route'
+import type { MagazinePageProps as Props } from './types'
+
+const { page, tab, tabs, seriesPage } = Astro.props as Props
+const target = {
+  section: MAGAZINE_PAGE_SECTION,
+  malId: page.malId,
+  slug: page.slug,
+}
+const seriesPath = buildEntityHref(target, 'series')
+const popularRows = mapMangaListRows(page.popular)
+const infoRows = buildMagazineInfoRows(page)
+const genreBars = buildGenreBars(page.topGenres)
+---
+
+<EntityPage
+  title={page.name}
+  kicker="Magazine · Manga serialization"
+  subtitle={buildMagazineSubtitle(page)}
+  stat={buildMagazineStat(page)}
+  tabs={tabs}
+  activeTab={tab}
+  label="Magazine"
+  {...buildMagazineHeroImage(page)}
+>
+  <slot name="actions" slot="actions" />
+  <Fragment slot="aside">
+    {
+      infoRows.some(({ value }) => value !== '') && (
+        <EntitySection id="information" title="Information" kanji="情報">
+          <EntityInfo rows={infoRows} />
+        </EntitySection>
+      )
+    }
+    {
+      genreBars.length > 0 && (
+        <EntitySection id="genres" title="Genres" kanji="ジャンル">
+          <p slot="meta" class="plate-label">Top {genreBars.length}</p>
+          <BarList bars={genreBars} />
+        </EntitySection>
+      )
+    }
+  </Fragment>
+  {
+    tab === 'overview' && (
+      <EntitySection id="status" title="Publication status" kanji="連載状況">
+        <p slot="meta" class="plate-label">
+          {page.series.toLocaleString('en-US')} series
+        </p>
+        <StatusStack segments={page.segments} />
+      </EntitySection>
+    )
+  }
+  {
+    tab === 'overview' && popularRows.length > 0 && (
+      <EntitySection
+        id="popular"
+        title="Most popular series"
+        kanji="人気作品"
+        viewAllHref={page.series > popularRows.length ? seriesPath : undefined}
+        viewAllLabel={`View all ${page.series.toLocaleString('en-US')}`}
+      >
+        <ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+          {popularRows.map((row) => (
+            <li class="min-w-0 [&>article]:max-w-none">
+              <SearchBookCard row={row} />
+            </li>
+          ))}
+        </ul>
+      </EntitySection>
+    )
+  }
+  {
+    tab === 'series' && seriesPage && (
+      <ProducerWorks
+        title="Series"
+        kind="manga"
+        manga={seriesPage.list}
+        page={seriesPage.page}
+        pageCount={seriesPage.pageCount}
+        total={seriesPage.total}
+        path={seriesPath}
+      />
+    )
+  }
+</EntityPage>

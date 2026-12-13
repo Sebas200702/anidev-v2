@@ -14,6 +14,10 @@ export const producerCacheKeys = {
   list: (query: ProducerListQuery) =>
     `${CacheKeyPrefix.ProducerList}:${stableStringify(query)}`,
   details: (malId: number) => `${CacheKeyPrefix.ProducerDetails}:${malId}`,
+  studioPage: (malId: number) =>
+    `${CacheKeyPrefix.ProducerDetails}:studio-page:v2:${malId}`,
+  magazinePage: (malId: number) =>
+    `${CacheKeyPrefix.ProducerDetails}:magazine-page:v2:${malId}`,
 }
 
 /**

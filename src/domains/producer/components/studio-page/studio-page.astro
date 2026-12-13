@@ -1,0 +1,125 @@
+---
+/**
+ * StudioPage — presentational composer of the studio page.
+ *
+ * @module domains/producer/components/studio-page
+ * @remarks
+ * Receives the loaded page and fetches nothing. It fills the shared
+ * {@link EntityPage} layout: hero (logo, anime count and average score), tab
+ * bar, the active tab and the aside (Information, top genres), which stays on
+ * every tab. Overview: About (read-more), most popular anime and anime per
+ * year. The Anime tab is the full list, paged server-side. Everything shown
+ * is about the anime company; see the studio service for how the namesake
+ * magazine is kept out.
+ *
+ * Slot: `actions` (hero action row).
+ *
+ * @example
+ * ```astro
+ * <StudioPage page={page} tab="overview" tabs={tabs} />
+ * ```
+ */
+import AnimeCard from '@anime/components/anime-card/anime-card.astro'
+import {
+  BarList,
+  ColumnChart,
+  EntityInfo,
+  EntityPage,
+  EntitySection,
+} from '@components/entity-page'
+import { ProducerAbout } from '@producer/components/producer-about'
+import { ProducerWorks } from '@producer/components/producer-works'
+import { fillYearBars } from '@producer/mappers/producer-page'
+import {
+  buildGenreBars,
+  buildStudioHeroImage,
+  buildStudioInfoRows,
+  buildStudioKicker,
+  buildStudioStat,
+  buildStudioSubtitle,
+  STUDIO_PAGE_SECTION,
+} from '@producer/utils/studio-page'
+import { buildEntityHref } from '@utils/entity-route'
+import type { StudioPageProps as Props } from './types'
+
+const { page, tab, tabs, animePage } = Astro.props as Props
+const target = {
+  section: STUDIO_PAGE_SECTION,
+  malId: page.malId,
+  slug: page.slug,
+}
+const animePath = buildEntityHref(target, 'anime')
+const yearBars = fillYearBars(page.perYear)
+const infoRows = buildStudioInfoRows(page)
+const genreBars = buildGenreBars(page.topGenres)
+---
+
+<EntityPage
+  title={page.name}
+  kicker={buildStudioKicker(page)}
+  subtitle={buildStudioSubtitle(page)}
+  stat={buildStudioStat(page)}
+  tabs={tabs}
+  activeTab={tab}
+  label="Studio"
+  {...buildStudioHeroImage(page)}
+>
+  <slot name="actions" slot="actions" />
+  <Fragment slot="aside">
+    {
+      infoRows.some(({ value }) => value !== '') && (
+        <EntitySection id="information" title="Information" kanji="情報">
+          <EntityInfo rows={infoRows} />
+        </EntitySection>
+      )
+    }
+    {
+      genreBars.length > 0 && (
+        <EntitySection id="genres" title="Genres" kanji="ジャンル">
+          <p slot="meta" class="plate-label">Top {genreBars.length}</p>
+          <BarList bars={genreBars} />
+        </EntitySection>
+      )
+    }
+  </Fragment>
+  {tab === 'overview' && page.about && <ProducerAbout about={page.about} />}
+  {
+    tab === 'overview' && page.popular.length > 0 && (
+      <EntitySection
+        id="popular"
+        title="Most popular"
+        kanji="人気作品"
+        viewAllHref={page.summary.anime > page.popular.length ? animePath : undefined}
+        viewAllLabel={`View all ${page.summary.anime.toLocaleString('en-US')}`}
+      >
+        <ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+          {page.popular.map((anime) => (
+            <li class="min-w-0 [&>article]:max-w-none">
+              <AnimeCard anime={anime} />
+            </li>
+          ))}
+        </ul>
+      </EntitySection>
+    )
+  }
+  {
+    tab === 'overview' && yearBars.length > 1 && (
+      <EntitySection id="per-year" title="Anime per year" kanji="制作数">
+        <ColumnChart bars={yearBars} unit="anime" />
+      </EntitySection>
+    )
+  }
+  {
+    tab === 'anime' && animePage && (
+      <ProducerWorks
+        title="Anime"
+        kind="anime"
+        anime={animePage.list}
+        page={animePage.page}
+        pageCount={animePage.pageCount}
+        total={animePage.total}
+        path={animePath}
+      />
+    )
+  }
+</EntityPage>
