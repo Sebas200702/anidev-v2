@@ -15,6 +15,7 @@ import {
   EPISODE_PAGE_MAX_LIMIT,
 } from '@anime/constants'
 import { mediaUrlSchema } from '@media/schemas'
+import { alternativeQualitySchema } from '../../streaming/schemas'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 import { INT32_MAX, INT32_MIN } from '@shared/schemas/constants'
 import { int32IdSchema, queryNumber } from '@shared/schemas/query-schema'
@@ -65,6 +66,7 @@ export const animeEpisodePlaybackSourceSchema = z.object({
   subtitleType: z.enum(['softsub', 'hardsub', 'none']),
   hardsubLanguage: z.string().min(1).nullable(),
   hasSubtitles: z.boolean(),
+  alternativeQualities: z.array(alternativeQualitySchema).optional(),
 })
 
 /**

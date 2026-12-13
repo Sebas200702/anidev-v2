@@ -75,7 +75,8 @@ import type {
 } from '../../types/streaming-types'
 import { getFailureCounts } from '../../cache/source-health'
 import { fetchUpstreamStream } from '../upstream-fetch'
-import { rankSourcesByHealth } from '../source-health'
+import { normalizerFor } from './helpers'
+import { rankWithAlternatives } from './util'
 import { loadManifestSourceRow, serveWithSourceRefresh } from './source-row'
 
 const MANIFEST_SEGMENTS = 3
@@ -178,12 +179,14 @@ const shapeResponse = async (
   response: Response,
   kind: StreamProxyKind,
   upstreamUrl: string,
-  parts: StreamPathParts
+  parts: StreamPathParts,
+  normalize?: (text: string) => Promise<string>
 ): Promise<Response> => {
   const mimeType = mimeTypeOf(response)
 
   if (PLAYLIST_MIME.test(mimeType)) {
-    const text = await readManifestText(response)
+    const raw = await readManifestText(response)
+    const text = normalize ? await normalize(raw) : raw
     const rewritten = rewritePlaylist(text, upstreamUrl, {
       sourceId: parts.sourceId,
       expiry: parts.expiry,
@@ -283,8 +286,8 @@ const collectPlayableSources = async (
     [...sub, ...dub].map(({ id }) => id)
   )
   return {
-    sub: rankSourcesByHealth(sub, failureCounts),
-    dub: rankSourcesByHealth(dub, failureCounts),
+    sub: rankWithAlternatives(sub, failureCounts),
+    dub: rankWithAlternatives(dub, failureCounts),
     primarySourceId,
   }
 }
@@ -362,7 +365,8 @@ export const streamingService = {
         range: request.headers.get('range') ?? undefined,
         ...(strategy.usesKeeplyProxy ? {} : { direct: true }),
       })
-      return shapeResponse(response, kind, upstreamUrl, parts)
+      const normalize = normalizerFor(parts, upstreamUrl, source, headers)
+      return shapeResponse(response, kind, upstreamUrl, parts, normalize)
     }
 
     return parts.blob ? serve(row) : serveWithSourceRefresh(row, serve)
