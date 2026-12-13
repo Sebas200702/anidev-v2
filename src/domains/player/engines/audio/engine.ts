@@ -19,8 +19,8 @@ import { createEventHub } from './events'
 import { createAudioGraph } from './graph'
 import type { ContextFactory } from './graph'
 import { getItemUrl, getStorage, readSnapshot } from './helpers'
+import { waitForLoad } from './fallback'
 import { createLoudnessTracker } from './loudness-tracker'
-import { waitUntilReady } from './ready'
 import {
   isActiveMusicControls,
   setMusicControls,
@@ -79,7 +79,14 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
       elements.activate(element)
       element.src = getItemUrl(target, mode)
       element.playbackRate = rate
-      const ready = waitUntilReady(element, signal)
+      const ready = waitForLoad({
+        target,
+        element,
+        signal,
+        elements,
+        changes,
+        rate,
+      })
       element.load()
       setMusicControls(engine)
       loudness.begin(target.payload.musicId, changes.getNormalize())
@@ -88,7 +95,8 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
       } finally {
         isLoading = false
       }
-      if (startAt) element.currentTime = startAt
+      const active = elements.getActive()
+      if (startAt) active.currentTime = startAt
       hub.emit({ type: 'ready' })
     },
     async play() {

@@ -27,6 +27,8 @@ export interface MusicChangesDeps {
 export interface MusicChanges {
   /** Starts a track: resets the session and loads its options. */
   begin(item: MusicItem): MusicSelection
+  /** Settles the track in audio mode after its video could not load. */
+  fallBackToAudio(): void
   /** Applies `next` over the current choice, keeping the position. */
   change(next: Partial<MusicSelection>): Promise<boolean>
   /** Switches version, keeping the resolution when that version has it. */

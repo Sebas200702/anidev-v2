@@ -14,6 +14,7 @@ import {
   getResolutionOptions,
 } from '@player/utils/music-source'
 import { VIDEO_LOAD_TIMEOUT_MS } from './constants'
+import { readMusicPrefs, writeMusicPrefs } from './session'
 import { createLoadGuard, reportFailure } from './failure'
 import { createPendingChange, isSameSelection } from './pending'
 import type { MusicChanges, MusicChangesDeps } from './changes-types'
@@ -48,13 +49,20 @@ export const createMusicChanges = (deps: MusicChangesDeps): MusicChanges => {
       pending.cancel()
       rowsRequest?.abort()
       rowsRequest = new AbortController()
-      const { mode, version, resolution } = item.payload
+      const { version, resolution } = item.payload
+      // An audio item takes the viewer's last choice, a video one keeps its own.
+      const mode =
+        item.payload.mode === 'video' ? 'video' : readMusicPrefs().mode
       selection = { mode, version, resolution }
       rows = []
       resetMusicSession()
       patchMusicSession({ musicId: item.payload.musicId, ...selection })
       void loadRows(item, rowsRequest.signal)
       return selection
+    },
+    fallBackToAudio() {
+      selection = { ...selection, mode: 'audio', resolution: undefined }
+      patchMusicSession({ mode: 'audio', resolution: undefined })
     },
     async change(next) {
       const item = deps.getItem()
@@ -95,6 +103,7 @@ export const createMusicChanges = (deps: MusicChangesDeps): MusicChanges => {
           ...target,
           resolutions: getResolutionOptions(rows, target.version),
         })
+        writeMusicPrefs({ mode: target.mode })
         deps.onChange()
         return true
       } catch {
