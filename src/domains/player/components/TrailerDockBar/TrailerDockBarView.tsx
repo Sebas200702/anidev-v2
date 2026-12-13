@@ -8,6 +8,8 @@
  * line and tickets. It sits under the video frame, never over it.
  */
 import {
+  IconArrowsMaximize,
+  IconArrowsMinimize,
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,
   IconPlayerSkipBackFilled,
@@ -18,6 +20,7 @@ import {
 } from '@tabler/icons-react'
 import { Timeline } from '@player/components/Timeline'
 import type { PlaybackStatus } from '@player/types'
+import { TrailerMoreMenu } from './TrailerMoreMenu'
 import { TrailerTickets, type TrailerTicketsProps } from './TrailerTickets'
 
 /** Props of {@link TrailerDockBarView}. */
@@ -33,12 +36,14 @@ export interface TrailerDockBarViewProps extends TrailerTicketsProps {
   detail?: string
   queueCount: number
   isMuted: boolean
+  isFullscreen?: boolean
   onToggle: () => void
   onSeek: (seconds: number) => void
   onPrevious: () => void
   onNext: () => void
   onToggleMute: () => void
   onQueue: () => void
+  onFullscreen?: () => void
 }
 
 const QUIET =
@@ -89,7 +94,10 @@ export function TrailerDockBarView(props: TrailerDockBarViewProps) {
         </span>
       </p>
       <div className="flex flex-wrap items-center gap-2.5">
-        <TrailerTickets {...props} />
+        <div className="max-sm:hidden">
+          <TrailerTickets {...props} />
+        </div>
+        <TrailerMoreMenu {...props} />
         <span className="ml-auto flex items-center gap-0.5 max-md:mr-[4.5rem]">
           <button
             type="button"
@@ -143,6 +151,32 @@ export function TrailerDockBarView(props: TrailerDockBarViewProps) {
               strokeWidth={1.75}
             />
           </button>
+          {props.onFullscreen ? (
+            <button
+              type="button"
+              aria-label={
+                props.isFullscreen
+                  ? 'Salir de pantalla completa'
+                  : 'Pantalla completa'
+              }
+              className={QUIET}
+              onClick={props.onFullscreen}
+            >
+              {props.isFullscreen ? (
+                <IconArrowsMinimize
+                  aria-hidden="true"
+                  className="size-5"
+                  strokeWidth={1.75}
+                />
+              ) : (
+                <IconArrowsMaximize
+                  aria-hidden="true"
+                  className="size-5"
+                  strokeWidth={1.75}
+                />
+              )}
+            </button>
+          ) : null}
         </span>
       </div>
     </div>

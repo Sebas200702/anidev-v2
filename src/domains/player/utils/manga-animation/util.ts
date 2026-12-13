@@ -70,3 +70,16 @@ export const getPageMotion = (
     enterFromOpacity: 0.2,
   }
 }
+
+/**
+ * Transform of the entering page's first keyframe.
+ *
+ * @remarks
+ * The page is centred and panned by an inline transform; an animation that
+ * replaced it would drop the page to the viewport's top-left corner for the
+ * duration, so the motion is appended to the base transform instead.
+ */
+export const composeMotionTransform = (
+  base: string,
+  enterFrom: string
+): string => (enterFrom === 'none' ? base : `${base} ${enterFrom}`)

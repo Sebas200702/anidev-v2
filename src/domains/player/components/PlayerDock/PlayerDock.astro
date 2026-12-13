@@ -10,7 +10,8 @@
  * moves its media layer over the frame; media elements never live here.
  * Music, trailer and episode items also get the slot for their docked bar
  * (audio bar, trailer bar plus link field, episode bar); music and trailers
- * add the side queue column (stacked under `lg`). Manga items get a taller
+ * add the side queue column (stacked under `lg`) unless `isQueueHidden`
+ * (a trailer inside the anime page, where the queue opens as the drawer). Manga items get a taller
  * reading frame and the slot for the page bar. An episode page passes its
  * previous and next links (`data-previous-href`, `data-next-*`) for the bar,
  * the keyboard shortcuts and the next-episode card. `data-state` is written
@@ -38,13 +39,22 @@ interface Props {
   previousHref?: string
   /** Episode pages: the next episode, for its link and card. */
   next?: NextEpisode
+  /** Trailers beside page content (no side column): the queue stays in the drawer. */
+  isQueueHidden?: boolean
   /** Extra classes for the outer wrapper. */
   class?: string
 }
 
-const { item, previousHref, next, class: className } = Astro.props as Props
-const hasQueue = item.kind === 'music' || item.kind === 'trailer'
-const hasBar = hasQueue || item.kind === 'episode'
+const {
+  item,
+  previousHref,
+  next,
+  isQueueHidden = false,
+  class: className,
+} = Astro.props as Props
+const hasBar = item.kind !== 'manga'
+const hasQueue =
+  !isQueueHidden && (item.kind === 'music' || item.kind === 'trailer')
 const isManga = item.kind === 'manga'
 ---
 

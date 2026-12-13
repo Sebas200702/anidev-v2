@@ -4,6 +4,7 @@
  * @module domains/anime/components/anime-media-gallery/helpers
  */
 import type { AnimeMediaItem } from '@anime/types'
+import { parseYouTubeRef } from '@player/utils/youtube-ref'
 import { MEDIA_CATEGORY_LABELS, MEDIA_TYPE_CATEGORIES } from './constants'
 import type { GalleryFilter, MediaCategory } from './types'
 
@@ -64,4 +65,25 @@ export const getGalleryFilters = (items: AnimeMediaItem[]): GalleryFilter[] => {
       .filter(([category]) => counts.has(category))
       .map(([id, label]) => ({ id, label, count: counts.get(id) ?? 0 })),
   ]
+}
+
+/**
+ * YouTube id a video tile can launch in the player.
+ *
+ * @remarks
+ * The media list carries `/media/...` proxy URLs, so the page passes the
+ * catalog's own `trailerYoutubeId`; a direct YouTube URL still works.
+ *
+ * @param item - Media item
+ * @param trailerYoutubeId - The anime's catalog trailer id
+ * @returns The id, or `undefined` for images and non-YouTube videos
+ */
+export const getTileTrailerId = (
+  item: AnimeMediaItem,
+  trailerYoutubeId?: string | null
+): string | undefined => {
+  if (!isVideoMedia(item)) return undefined
+  const direct = parseYouTubeRef(item.url)
+  if (direct) return direct.id
+  return item.source === 'youtube' ? (trailerYoutubeId ?? undefined) : undefined
 }

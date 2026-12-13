@@ -39,6 +39,7 @@ import {
   PrefsPanel,
   SubtitleOverlay,
   SubtitleStylePanel,
+  TrailerFullscreenBar,
 } from './lazy-surfaces'
 import { MediaLayer } from './MediaLayer'
 import { useDock } from './use-dock'
@@ -47,6 +48,7 @@ import { useMusicShortcuts } from './use-music-shortcuts'
 import { useIsFullscreen } from './use-fullscreen'
 import { useNextEpisodeEnqueue } from './use-next-enqueue'
 import { usePrefsOpenEvent } from './use-prefs-open-event'
+import { useTrailerMetaLookup } from './use-trailer-meta'
 import { useHasMounted } from './use-has-mounted'
 import { useShellRuntime } from './use-shell-runtime'
 
@@ -62,6 +64,7 @@ export function MediaShell() {
   useShellRuntime(surfaceRef)
   useEpisodeShortcuts()
   useMusicShortcuts()
+  useTrailerMetaLookup()
   const dock = useDock()
   const isFullscreen = useIsFullscreen()
   const isPanelOpen = useEnhancePanelOpen()
@@ -97,7 +100,7 @@ export function MediaShell() {
         ? createPortal(
             <div className="flex flex-col gap-6">
               <TrailerDockBar />
-              <TrailerLinkPanel />
+              {dock.queue ? <TrailerLinkPanel /> : null}
             </div>,
             dock.bar
           )
@@ -140,6 +143,9 @@ export function MediaShell() {
         ) : null}
         {isFullscreen && overlayRef.current && currentKind === 'episode' ? (
           <EpisodeFullscreenBar target={overlayRef.current} links={links} />
+        ) : null}
+        {isFullscreen && overlayRef.current && currentKind === 'trailer' ? (
+          <TrailerFullscreenBar target={overlayRef.current} />
         ) : null}
         {surface && hasMounted && currentKind === 'episode' ? (
           <EnhanceHost surface={surface} overlay={overlayRef.current} />

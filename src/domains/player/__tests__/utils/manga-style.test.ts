@@ -3,7 +3,11 @@
  *
  * @module domains/player/__tests__/utils/manga-style
  */
-import { getPageMotion, resolveAnimation } from '@player/utils/manga-animation'
+import {
+  composeMotionTransform,
+  getPageMotion,
+  resolveAnimation,
+} from '@player/utils/manga-animation'
 import {
   DEFAULT_VISUAL,
   buildVisualFilter,
@@ -35,6 +39,23 @@ describe('getPageMotion', () => {
   it('fades and curls', () => {
     expect(getPageMotion('fade', 'next', 'ltr').enterFromOpacity).toBe(0)
     expect(getPageMotion('curl', 'next', 'ltr').enterFrom).toContain('rotateY')
+  })
+})
+
+describe('composeMotionTransform', () => {
+  const base = 'translate(-50%, -50%) translate(0px, 0px) scale(1)'
+
+  it('keeps the page centred while it enters', () => {
+    expect(composeMotionTransform(base, 'translateX(40%)')).toBe(
+      `${base} translateX(40%)`
+    )
+    expect(
+      composeMotionTransform(base, 'perspective(1200px) rotateY(70deg)')
+    ).toBe(`${base} perspective(1200px) rotateY(70deg)`)
+  })
+
+  it('is the base transform when there is nothing to add', () => {
+    expect(composeMotionTransform(base, 'none')).toBe(base)
   })
 })
 

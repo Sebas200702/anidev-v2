@@ -9,6 +9,7 @@
  */
 import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
 import TrailerDockBarShowcase from '@player/components/TrailerDockBar/TrailerDockBarShowcase.astro'
+import TrailerFullscreenBarShowcase from '@player/components/TrailerFullscreenBar/TrailerFullscreenBarShowcase.astro'
 import TrailerLinkPanelShowcase from '@player/components/TrailerLinkPanel/TrailerLinkPanelShowcase.astro'
 import TrailerStageShowcase from '@player/components/TrailerStage/TrailerStageShowcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
@@ -78,6 +79,31 @@ export const trailerShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'isMuted', label: 'Muted', kind: 'boolean' },
     ],
     stageClass: 'max-w-3xl mt-0!',
+  },
+  {
+    slug: 'trailer-fullscreen-bar',
+    title: 'TrailerFullscreenBar',
+    owner: 'player',
+    summary:
+      'Compact control row over a fullscreen trailer: play, mute, time, "Abrir en YouTube" and leaving fullscreen. It fades after 3 s without movement while playing.',
+    component: TrailerFullscreenBarShowcase,
+    fixture: {
+      status: 'playing',
+      position: 48,
+      duration: 90,
+      positionLabel: '00:48',
+      durationLabel: '01:30',
+      isMuted: false,
+      youtubeUrl: 'https://www.youtube.com/watch?v=tR8YH0G67Rk',
+      isHidden: false,
+    },
+    controls: [
+      statusControl,
+      { name: 'position', label: 'Position (s)', kind: 'number' },
+      { name: 'isMuted', label: 'Muted', kind: 'boolean' },
+      { name: 'isHidden', label: 'Faded out', kind: 'boolean' },
+    ],
+    stageClass: 'max-w-3xl',
   },
   {
     slug: 'trailer-stage',

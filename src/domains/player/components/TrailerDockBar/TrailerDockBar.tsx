@@ -4,6 +4,8 @@
  * @module domains/player/components/TrailerDockBar/TrailerDockBar
  */
 import { dispatch } from '@player/commands'
+import { toggleFullscreen } from '@player/components/MediaShell/browser'
+import { openQueue } from '@player/components/QueueDrawer/open-queue'
 import { playbackControls } from '@player/services/coordinator'
 import {
   selectUpcomingUids,
@@ -13,6 +15,7 @@ import {
   usePlaybackStatus,
   usePlayerStore,
 } from '@player/stores/use-player-store'
+import { useTrailerMeta } from '@player/services/trailer-meta'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { formatClock } from '@player/utils/format-time'
 import { getPositionAt } from '@player/utils/playback-position'
@@ -22,12 +25,6 @@ import {
 } from '@player/utils/trailer-item'
 import { FALLBACK_RATES, PRIVACY_NOTE } from './constants'
 import { TrailerDockBarView } from './TrailerDockBarView'
-
-const focusQueue = () => {
-  const column = document.querySelector<HTMLElement>('[data-player-queue]')
-  column?.scrollIntoView({ block: 'center' })
-  column?.focus({ preventScroll: true })
-}
 
 const toggleMute = () =>
   playerStore.setState((state) => ({
@@ -54,13 +51,16 @@ export function TrailerDockBar() {
     const uid = selectUpcomingUids(state)[0]
     return uid === undefined ? undefined : state.queue.items[uid]?.title
   })
+  const meta = useTrailerMeta((state) =>
+    item?.kind === 'trailer' ? state.byId[item.payload.youtubeId] : undefined
+  )
   if (item?.kind !== 'trailer') return null
 
   const isConnected = isTrailerConnected(status, position)
   return (
     <TrailerDockBarView
-      title={item.title}
-      subtitle={item.subtitle}
+      title={meta?.title ?? item.title}
+      subtitle={meta?.author ?? item.subtitle}
       status={status}
       position={position}
       duration={duration}
@@ -89,7 +89,8 @@ export function TrailerDockBar() {
       }
       onNext={() => dispatch({ type: 'next', reason: 'user' })}
       onToggleMute={toggleMute}
-      onQueue={focusQueue}
+      onQueue={openQueue}
+      onFullscreen={toggleFullscreen}
     />
   )
 }

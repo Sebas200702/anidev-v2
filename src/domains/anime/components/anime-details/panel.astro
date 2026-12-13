@@ -21,6 +21,8 @@ import { AnimeRelated } from '@anime/components/anime-related'
 import { AnimeStaffList } from '@anime/components/anime-staff-list'
 import { AnimeSynopsis } from '@anime/components/anime-synopsis'
 import { AnimeThemes } from '@anime/components/anime-themes'
+import { AnimeTrailer } from '@anime/components/anime-trailer'
+import { mapAnimeTrailerToMediaItem } from '@anime/mappers/trailer-media-item'
 import {
   type AnimeDetailTab,
   buildAnimeTabHref,
@@ -40,6 +42,13 @@ const hrefOf = (section: AnimeDetailTab) =>
   isOverview
     ? buildAnimeTabHref({ malId: details.malId, slug: details.slug, tab: section })
     : undefined
+const trailer = isOverview
+  ? mapAnimeTrailerToMediaItem({
+      animeTitle: details.title,
+      artworkUrl: details.bannerImageUrl || details.imageUrl,
+      youtubeId: full.trailerYoutubeId,
+    })
+  : undefined
 const hasMusic = full.music.openings.length + full.music.endings.length > 0
 ---
 
@@ -47,6 +56,7 @@ const hasMusic = full.music.openings.length + full.music.endings.length > 0
   {isOverview && full.synopsis.trim() !== '' && (
     <AnimeSynopsis synopsis={full.synopsis} />
   )}
+  {trailer && <AnimeTrailer item={trailer} />}
   {shows('characters') && characters?.length ? (
     <AnimeCast
       characters={characters}
@@ -73,6 +83,7 @@ const hasMusic = full.music.openings.length + full.music.endings.length > 0
       media={media}
       title={details.title}
       backdropUrl={details.bannerImageUrl}
+      trailerYoutubeId={full.trailerYoutubeId}
       limit={limitOf('media')}
       viewAllHref={hrefOf('media')}
     />

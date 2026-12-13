@@ -18,6 +18,9 @@ import { resolveDockMode } from '@player/utils/dock-mode'
 import { useEffect, useState } from 'react'
 import { freezeLayer, unfreezeLayer } from './layer-sync'
 
+/** A page swapped part of its content (the anime tabs): the dock may have changed. */
+const TAB_SWAPPED_EVENT = 'anime:tab-swapped'
+
 /** Elements of the current page's dock. */
 export interface DockRefs {
   element: HTMLElement | null
@@ -128,12 +131,14 @@ export const useDock = (): DockRefs => {
 
     scan()
     document.addEventListener('astro:page-load', scan)
+    document.addEventListener(TAB_SWAPPED_EVENT, scan)
     document.addEventListener('astro:before-swap', onBeforeSwap)
     document.addEventListener('click', onPlayHere)
     return () => {
       unsubscribe()
       observer?.disconnect()
       document.removeEventListener('astro:page-load', scan)
+      document.removeEventListener(TAB_SWAPPED_EVENT, scan)
       document.removeEventListener('astro:before-swap', onBeforeSwap)
       document.removeEventListener('click', onPlayHere)
     }
