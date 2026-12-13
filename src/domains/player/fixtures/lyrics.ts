@@ -28,6 +28,25 @@ export const lyricLinesFixture: LyricLine[] = [
     es: '[traducción de ejemplo]',
   },
   { timeMs: 13_000, text: '[Línea siguiente 2 · letra de ejemplo]' },
+  {
+    timeMs: 17_000,
+    endMs: 21_000,
+    text: 'Sample words with a held note',
+    words: [
+      { text: 'Sample', startMs: 17_000, endMs: 17_800 },
+      { text: 'words', startMs: 17_900, endMs: 18_600 },
+      { text: 'with', startMs: 18_700, endMs: 19_100 },
+      { text: 'a', startMs: 19_200, endMs: 19_400 },
+      {
+        text: 'held',
+        startMs: 19_500,
+        endMs: 21_000,
+        syllables: [{ text: 'held', startMs: 19_500, endMs: 21_000 }],
+      },
+      { text: 'note', startMs: 20_000, endMs: 21_000 },
+    ],
+  },
+  { timeMs: 22_000, text: 'きょうの夜空 sample' },
 ]
 
 /** Props of the lyric view for the showcase, in its `ready` state. */

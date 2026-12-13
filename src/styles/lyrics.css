@@ -1,0 +1,65 @@
+/* Karaoke lyrics: per-syllable sweep, word lift and letter swell.
+   `--p` (0-100%) and `--k` (0-1) are written by `useKaraokeFill`; word
+   `data-state` is past | active | future. Colours come from @theme tokens. */
+.lyric-word {
+  --rest: var(--color-neutral-400);
+  --fill: var(--color-brand-300);
+  --dir: 90deg;
+  display: inline-block;
+  color: var(--rest);
+  transition:
+    transform 0.28s ease-out,
+    filter 0.28s ease-out;
+}
+.lyric-word:dir(rtl) {
+  --dir: 270deg;
+}
+.lyric-word[data-state="past"] {
+  --fill: var(--color-neutral-300);
+}
+.lyric-word[data-state="active"] {
+  transform: translateY(-2px) scale(1.03);
+  filter: drop-shadow(
+    0 0 10px color-mix(in oklab, var(--color-brand-300) 45%, transparent)
+  );
+}
+.lyric-syl,
+.lyric-letter {
+  background-image: linear-gradient(
+    var(--dir),
+    var(--fill) calc(var(--p, 0%) * 1.12 - 12%),
+    var(--rest) calc(var(--p, 0%) * 1.12)
+  );
+  background-clip: text;
+  color: transparent;
+}
+.lyric-letter {
+  display: inline-block;
+  transform-origin: 50% 80%;
+  transform: scale(calc(1 + 0.12 * var(--k, 0)));
+  filter: drop-shadow(
+    0 0 calc(12px * var(--k, 0))
+      color-mix(in oklab, var(--color-brand-300) 70%, transparent)
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  .lyric-word {
+    transition: none;
+  }
+  .lyric-word[data-state="active"],
+  .lyric-letter {
+    transform: none;
+    filter: none;
+  }
+  .lyric-syl,
+  .lyric-letter {
+    background-image: none;
+    color: inherit;
+  }
+  .lyric-word[data-state="active"] {
+    color: var(--color-brand-300);
+  }
+  .lyric-word[data-state="past"] {
+    color: var(--color-neutral-300);
+  }
+}

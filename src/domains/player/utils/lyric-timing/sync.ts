@@ -7,7 +7,7 @@
  * so the highlight drifts. No alignment exists for raw lyrics; this detects
  * the mismatch and offers a linear fit as a rough, optional approximation.
  */
-import type { LyricLine } from './types'
+import type { LyricLine, LyricWord } from './types'
 
 /** Audio shorter than the last timestamp by more than this share drifts. */
 export const DRIFT_RATIO = 0.15
@@ -32,8 +32,21 @@ export const getSyncQuality = (
   return durationSec * 1000 < lastMs * (1 - DRIFT_RATIO) ? 'partial' : 'full'
 }
 
+const scaleWord = (word: LyricWord, factor: number): LyricWord => ({
+  ...word,
+  startMs: Math.round(word.startMs * factor),
+  endMs: Math.round(word.endMs * factor),
+  ...(word.syllables && {
+    syllables: word.syllables.map((syllable) => ({
+      ...syllable,
+      startMs: Math.round(syllable.startMs * factor),
+      endMs: Math.round(syllable.endMs * factor),
+    })),
+  }),
+})
+
 /**
- * Scales every timestamp by `cutDuration / lastTimestamp` so the last line
+ * Scales every timestamp (line, word and syllable) by `cutDuration / lastTimestamp` so the last line
  * lands at the end of the cut. Returns `lines` itself when it cannot fit.
  */
 export const fitLinesToDuration = (
@@ -47,6 +60,15 @@ export const fitLinesToDuration = (
   return lines.map((line) =>
     line.timeMs === undefined
       ? line
-      : { ...line, timeMs: Math.round(line.timeMs * factor) }
+      : {
+          ...line,
+          timeMs: Math.round(line.timeMs * factor),
+          ...(line.endMs !== undefined && {
+            endMs: Math.round(line.endMs * factor),
+          }),
+          ...(line.words && {
+            words: line.words.map((word) => scaleWord(word, factor)),
+          }),
+        }
   )
 }

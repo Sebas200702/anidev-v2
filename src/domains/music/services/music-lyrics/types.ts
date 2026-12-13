@@ -3,9 +3,20 @@
  * @remarks Shapes of the lyrics service and of the scraper's lyrics answer.
  */
 
+/** A word (and optionally its syllables) with absolute song times. */
+export interface MusicLyricWord {
+  text: string
+  startMs: number
+  endMs: number
+  syllables?: { text: string; startMs: number; endMs: number }[]
+}
+
 /** One lyric line served to the client. */
 export interface MusicLyricLine {
   timeMs?: number
+  endMs?: number
+  /** Real word timing when a source has it (optional, additive). */
+  words?: MusicLyricWord[]
   text: string
   romaji?: string
   /** Legacy per-line translations of aligned cuts; folded into `translations`. */

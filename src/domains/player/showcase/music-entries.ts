@@ -42,6 +42,11 @@ export const musicShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'isFullscreen', label: 'Fullscreen size', kind: 'boolean' },
       { name: 'layers', label: 'Layers', kind: 'json' },
     ],
+    presets: [
+      { label: 'syllable fallback', values: { activeIndex: '1' } },
+      { label: 'real word timing + held note', values: { activeIndex: '4' } },
+      { label: 'kana + CJK per character', values: { activeIndex: '5' } },
+    ],
     stageClass: 'max-w-3xl',
   },
   {

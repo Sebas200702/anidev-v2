@@ -10,11 +10,13 @@
  */
 import {
   getLineLayers,
+  getLineSyllables,
   getLineWindow,
-  parseWords,
   stripWordTags,
 } from '@player/utils/lyric-timing'
 import type { LyricLayer, LyricLine } from '@player/utils/lyric-timing'
+import { Fragment, useMemo } from 'react'
+import { LyricsWord } from './LyricsWord'
 
 /** Where a line sits relative to the sung one. */
 export type LyricLineState = 'past' | 'active' | 'next' | 'plain'
@@ -56,9 +58,6 @@ const getLayerClass = (state: LyricLineState, position: number) => {
     : 'text-base font-semibold text-neutral-300'
 }
 
-const WORD =
-  'bg-[linear-gradient(90deg,var(--color-brand-300)_var(--p,0%),var(--color-neutral-400)_var(--p,0%))] bg-clip-text text-transparent'
-
 /** A lyric line with its language layers. */
 export function LyricsLine({
   lines,
@@ -71,10 +70,18 @@ export function LyricsLine({
 }: LyricsLineProps) {
   const line = lines[index]
   const [main, ...others] = getLineLayers(line, layers)
-  const window = state === 'active' ? getLineWindow(lines, index) : undefined
-  const words = window
-    ? parseWords(main.text, window.startMs, window.endMs)
-    : []
+  const isActive = state === 'active'
+  const mainText = main.text
+  const isOriginal = main.layer === 'original'
+  const words = useMemo(() => {
+    const window = isActive ? getLineWindow(lines, index) : undefined
+    if (!window) return []
+    // Real word timing belongs to the original text only.
+    const source = isOriginal
+      ? line
+      : { ...line, text: mainText, words: undefined }
+    return getLineSyllables(source, window)
+  }, [isActive, lines, index, line, isOriginal, mainText])
   const isSeekable = onSeek !== undefined && line.timeMs !== undefined
   const Tag = isSeekable ? 'button' : 'div'
   return (
@@ -89,16 +96,11 @@ export function LyricsLine({
       <span>
         {words.length > 0
           ? words.map((word, position) => (
-              <span
-                // biome-ignore lint/suspicious/noArrayIndexKey: words repeat inside a line and never reorder
-                key={`${position}-${word.text}`}
-                data-lyric-word=""
-                data-start={word.startMs}
-                data-end={word.endMs}
-                className={WORD}
-              >
-                {`${word.text} `}
-              </span>
+              // biome-ignore lint/suspicious/noArrayIndexKey: words repeat inside a line and never reorder
+              <Fragment key={`${position}-${word.text}`}>
+                {position > 0 ? ' ' : null}
+                <LyricsWord word={word} />
+              </Fragment>
             ))
           : stripWordTags(main.text)}
       </span>
