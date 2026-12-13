@@ -19,8 +19,13 @@ import {
   type FilterSettings,
   resolveSettings,
   type StillCache,
+  StillTooLargeError,
 } from '@player/filters'
-import { loadCapabilities } from './runtime'
+import { enhanceStore, loadCapabilities } from './runtime'
+import { reduceStillStatus, type StillEvent } from './still-status'
+import { STILL_RETRIES, STILL_TIMEOUT_MS } from './constants'
+import { withRetry } from './retry'
+import { FallbackError, loadCorsImage, snapshotUrl } from './still-io'
 
 /** Injection points of {@link createStillEnhance}. */
 export interface StillEnhanceDeps {
@@ -31,6 +36,10 @@ export interface StillEnhanceDeps {
   snapshot?: (canvas: HTMLCanvasElement) => Promise<string>
   release?: (url: string) => void
   cache?: StillCache<string>
+  /** Receives what happens to each page; defaults to the runtime store. */
+  report?: (event: StillEvent) => void
+  /** Longest one attempt may take, in ms. */
+  timeoutMs?: number
 }
 
 /** One page to enhance. */
@@ -51,25 +60,6 @@ export interface StillEnhance {
   dispose(): void
 }
 
-const loadCorsImage = (url: string): Promise<HTMLImageElement> =>
-  new Promise((resolve, reject) => {
-    const image = new Image()
-    image.crossOrigin = 'anonymous'
-    image.onload = () => resolve(image)
-    image.onerror = () => reject(new Error('page image failed'))
-    image.src = url
-  })
-
-const snapshotUrl = (canvas: HTMLCanvasElement): Promise<string> =>
-  new Promise((resolve, reject) =>
-    canvas.toBlob(
-      (blob) =>
-        blob ? resolve(URL.createObjectURL(blob)) : reject(new Error('empty')),
-      'image/webp',
-      0.95
-    )
-  )
-
 /** Creates the still-image enhancer of one reader. */
 export function createStillEnhance(deps: StillEnhanceDeps = {}): StillEnhance {
   const detect = deps.detect ?? (() => loadCapabilities())
@@ -80,29 +70,57 @@ export function createStillEnhance(deps: StillEnhanceDeps = {}): StillEnhance {
   const cache =
     deps.cache ??
     createStillCache<string>(undefined, deps.release ?? URL.revokeObjectURL)
+  const report =
+    deps.report ??
+    ((event: StillEvent) =>
+      enhanceStore.setState((state) => ({
+        still: reduceStillStatus(state.still, event),
+      })))
   let backend: Promise<FilterBackend | null> | undefined
+
+  const render = async (request: StillRequest): Promise<string | null> => {
+    const caps = await detect()
+    const settings = resolveSettings(request.settings, caps)
+    if (!settings.enabled || !caps.backend)
+      throw new FallbackError('unsupported')
+    backend ??= loadBackend(caps.backend)
+    const ready = await backend
+    if (!ready) throw new FallbackError('unsupported')
+    try {
+      return await enhanceStill({
+        backend: ready,
+        image: await loadImage(request.url),
+        pageKey: request.url,
+        settings,
+        cache,
+        snapshot,
+        container: request.container,
+        dpr: request.dpr,
+      })
+    } catch (error) {
+      if (error instanceof StillTooLargeError)
+        throw new FallbackError('too-large')
+      throw error
+    }
+  }
 
   return {
     async enhance(request) {
       if (!request.settings.enabled) return null
+      report({ type: 'pending' })
       try {
-        const caps = await detect()
-        const settings = resolveSettings(request.settings, caps)
-        if (!settings.enabled || !caps.backend) return null
-        backend ??= loadBackend(caps.backend)
-        const ready = await backend
-        if (!ready) return null
-        return await enhanceStill({
-          backend: ready,
-          image: await loadImage(request.url),
-          pageKey: request.url,
-          settings,
-          cache,
-          snapshot,
-          container: request.container,
-          dpr: request.dpr,
+        const src = await withRetry(() => render(request), {
+          retries: STILL_RETRIES,
+          timeoutMs: deps.timeoutMs ?? STILL_TIMEOUT_MS,
+          isFinal: (error) => error instanceof FallbackError,
         })
-      } catch {
+        report(src ? { type: 'ready' } : { type: 'idle' })
+        return src
+      } catch (error) {
+        report({
+          type: 'fallback',
+          reason: error instanceof FallbackError ? error.reason : 'failed',
+        })
         return null
       }
     },

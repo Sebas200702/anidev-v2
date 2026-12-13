@@ -28,10 +28,13 @@ export const useEnhanceTicket = (sourceHeight: number): EnhanceTicketProps => {
   const settings = usePlayerStore((state) => state.prefs.enhance)
   const caps = useEnhanceCaps()
   const isActive = useEnhanceRuntime((state) => state.isActive)
+  const still = useEnhanceRuntime((state) => state.still)
   useEffect(() => void loadCapabilities(), [])
   return {
     value: enhanceTicketValue(settings),
-    isActive,
+    isActive: isActive || (settings.enabled && still.isActive),
+    isPending: settings.enabled && still.pending > 0,
+    notice: settings.enabled ? still.notice : null,
     menu: buildEnhanceMenu({ settings, caps, sourceHeight }),
     onChoose: (choice: EnhanceChoice) =>
       updateEnhanceSettings((current) => applyEnhanceChoice(current, choice)),

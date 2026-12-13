@@ -16,6 +16,7 @@ import {
 } from '@player/filters'
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
+import { createIdleStillStatus, type StillStatus } from './still-status'
 
 /** Notice shown over the media. */
 export type EnhanceNotice = 'slow' | 'auto-disabled' | 'failed' | null
@@ -32,6 +33,8 @@ export interface EnhanceRuntime {
   frameMs: number | null
   droppedFrames: number
   notice: EnhanceNotice
+  /** Manga page enhancement: pending pages and fallback notice. */
+  still: StillStatus
 }
 
 /** Initial state. */
@@ -42,6 +45,7 @@ export const createIdleRuntime = (): EnhanceRuntime => ({
   frameMs: null,
   droppedFrames: 0,
   notice: null,
+  still: createIdleStillStatus(),
 })
 
 /** Singleton runtime store. */

@@ -139,3 +139,12 @@ export const UNAVAILABLE_COPY: Record<UnavailableReason, string> = {
   'coming-soon': 'Coming soon',
   'remote-playback': 'Not available while casting to another screen',
 }
+
+/**
+ * Largest side, in pixels, of an enhanced manga page: the WebP encoder's own
+ * limit, which is also below the texture size of common GPUs.
+ */
+export const MAX_STILL_SIDE = 16383
+
+/** Pages narrower than this width/height ratio are strips sized by width. */
+export const STRIP_ASPECT = 0.5

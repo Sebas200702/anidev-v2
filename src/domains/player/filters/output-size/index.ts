@@ -5,3 +5,5 @@
  */
 export type { OutputSizeInput } from './util'
 export { computeOutputSize } from './util'
+export type { StillOutputInput } from './still'
+export { planStillOutput } from './still'

@@ -3,7 +3,7 @@
  *
  * @module domains/player/filters/still/service
  */
-import { computeOutputSize } from '../output-size'
+import { planStillOutput } from '../output-size'
 import { buildPasses, passesKey } from '../pipeline'
 import { sourceSize } from '../source'
 import type { StillCache } from '../still-cache'
@@ -23,23 +23,32 @@ export interface StillInput<T> {
   dpr: number
 }
 
+/** The page cannot be rendered within the largest allowed side. */
+export class StillTooLargeError extends Error {
+  constructor() {
+    super('page too large to enhance')
+    this.name = 'StillTooLargeError'
+  }
+}
+
 /**
  * Runs the passes once for the page and caches the snapshot.
  *
  * @returns The enhanced image, or `null` when no pass is enabled (the caller
  * shows the original).
+ * @throws {StillTooLargeError} When the page exceeds the largest render side
  */
 export async function enhanceStill<T>(input: StillInput<T>): Promise<T | null> {
   const { backend, image, settings, cache } = input
   const passes = buildPasses(settings)
   if (passes.length === 0) return null
-  const size = computeOutputSize({
+  const size = planStillOutput({
     source: sourceSize(image),
     container: input.container,
     dpr: input.dpr,
     output: settings.output,
-    upscale: passes.some((pass) => pass.scale !== 'source'),
   })
+  if (!size) throw new StillTooLargeError()
   const key = passesKey(passes, size)
   const hit = cache.get(input.pageKey, key)
   if (hit !== undefined) return hit

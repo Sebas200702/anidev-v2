@@ -18,6 +18,8 @@ import { IconChevronRight } from '@tabler/icons-react'
 /** Props of {@link EnhanceMenuContent}. */
 export interface EnhanceMenuContentProps {
   menu: EnhanceMenuModel
+  /** Why the original page is shown, when it is. */
+  notice?: string | null
   onChoose: (choice: EnhanceChoice) => void
   onOpenSettings: () => void
 }
@@ -25,6 +27,7 @@ export interface EnhanceMenuContentProps {
 /** Menu rows. */
 export function EnhanceMenuContent({
   menu,
+  notice,
   onChoose,
   onOpenSettings,
 }: EnhanceMenuContentProps) {
@@ -62,6 +65,11 @@ export function EnhanceMenuContent({
           {row.label}
         </MenuItem>
       ))}
+      {notice ? (
+        <p role="status" className="text-warning px-3 py-1.5 text-[11px]">
+          {notice}
+        </p>
+      ) : null}
       {menu.hint ? (
         <p className="px-3 py-1.5 text-[11px] text-neutral-400">{menu.hint}</p>
       ) : null}

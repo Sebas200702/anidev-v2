@@ -21,6 +21,10 @@ export interface EnhanceTicketProps {
   value: string
   /** The canvas is on screen. */
   isActive: boolean
+  /** A page is rendering: the ticket pulses. */
+  isPending?: boolean
+  /** Why the original is shown instead of the enhanced copy. */
+  notice?: string | null
   menu: EnhanceMenuModel
   onChoose: (choice: EnhanceChoice) => void
   onOpenSettings: () => void
@@ -32,6 +36,8 @@ export interface EnhanceTicketProps {
 export function EnhanceTicket({
   value,
   isActive,
+  isPending,
+  notice,
   menu,
   onChoose,
   onOpenSettings,
@@ -40,14 +46,16 @@ export function EnhanceTicket({
   return (
     <TicketMenu
       icon={<IconSparkles className="size-4" strokeWidth={1.75} />}
-      label="Enhance"
+      label={notice ? `Enhance (${notice})` : 'Enhance'}
       value={value}
       menuLabel="Image enhancement"
+      isBusy={isPending}
       isHighlighted={isActive}
       placement={placement}
     >
       <EnhanceMenuContent
         menu={menu}
+        notice={notice}
         onChoose={onChoose}
         onOpenSettings={onOpenSettings}
       />

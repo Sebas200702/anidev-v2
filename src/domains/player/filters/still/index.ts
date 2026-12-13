@@ -4,4 +4,4 @@
  * @module domains/player/filters/still
  */
 export type { StillInput } from './service'
-export { enhanceStill } from './service'
+export { enhanceStill, StillTooLargeError } from './service'

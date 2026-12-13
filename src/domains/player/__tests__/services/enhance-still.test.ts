@@ -67,9 +67,10 @@ describe('createStillEnhance', () => {
 
   it('shows the original when the page cannot be read or rendered', async () => {
     const { run, loadImage, backend } = setup()
-    loadImage.mockRejectedValueOnce(new Error('cors'))
+    loadImage.mockRejectedValue(new Error('cors'))
     expect(await run('/a.webp')).toBeNull()
-    backend.render.mockImplementationOnce(() => {
+    loadImage.mockResolvedValue(image)
+    backend.render.mockImplementation(() => {
       throw new Error('lost')
     })
     expect(await run('/b.webp')).toBeNull()
