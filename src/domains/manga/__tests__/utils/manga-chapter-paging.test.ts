@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  buildChapterPageHrefs,
   CHAPTER_PAGE_SIZE,
   paginateChapters,
   parseChapterPage,
@@ -42,5 +43,22 @@ describe('parseChapterPage', () => {
     expect(parseChapterPage('abc')).toBe(1)
     expect(parseChapterPage('-2')).toBe(1)
     expect(parseChapterPage('2.5')).toBe(1)
+  })
+})
+
+describe('buildChapterPageHrefs', () => {
+  it('links every page on the chapters tab, page 1 without the param', () => {
+    expect(buildChapterPageHrefs('/manga/2/berserk/chapters', 3)).toEqual([
+      '/manga/2/berserk/chapters#chapters',
+      '/manga/2/berserk/chapters?chapters=2#chapters',
+      '/manga/2/berserk/chapters?chapters=3#chapters',
+    ])
+  })
+
+  it('keeps the language on every link', () => {
+    expect(buildChapterPageHrefs('/manga/2/x/chapters', 2, 'pt-BR')).toEqual([
+      '/manga/2/x/chapters?lang=pt-BR#chapters',
+      '/manga/2/x/chapters?lang=pt-BR&chapters=2#chapters',
+    ])
   })
 })

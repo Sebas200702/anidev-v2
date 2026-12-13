@@ -18,6 +18,11 @@ import {
   parseLanguagePreference,
   pickRequestedLanguage,
 } from '@manga/utils/manga-language-preference'
+import {
+  CHAPTER_PAGE_PARAM,
+  parseChapterPage,
+} from '@manga/utils/manga-chapter-paging'
+import { pickFirstChapter } from '@manga/utils/manga-reading-plan'
 import { loadMangaChapters } from '@manga/utils/resolve-manga-page'
 import {
   getMangaTabs,
@@ -75,8 +80,12 @@ const requestedLanguage = pickRequestedLanguage(
 const chapters = page
   ? await loadMangaChapters(page.full, requestedLanguage)
   : undefined
-// Oldest chapter of the shown language: the list is sorted newest first.
-const firstChapter = chapters?.chapters.at(-1)
+// Lowest chapter number of the shown language, whatever the list order.
+// While providers still hydrate the list is partial: send the reader to the
+// chapters tab instead of a stale first chapter.
+const firstChapter =
+  chapters && !chapters.pending ? pickFirstChapter(chapters.chapters) : undefined
+const hasChapters = Boolean(chapters && chapters.chapters.length > 0)
 const target = page && {
   section: MANGA_PAGE_SECTION,
   malId: page.full.malId,
@@ -98,11 +107,19 @@ const target = page && {
         tabs={buildEntityTabs(target, tabInputs)}
         chapters={chapters}
         language={language}
+        chapterPage={parseChapterPage(
+          Astro.url.searchParams.get(CHAPTER_PAGE_PARAM)
+        )}
+        chapterBasePath={buildEntityHref(target, 'chapters')}
       >
         <Fragment slot="actions">
-          {firstChapter && (
+          {hasChapters && target && (
             <a
-              href={buildChapterHref(page.full.malId, firstChapter.id)}
+              href={
+                firstChapter
+                  ? buildChapterHref(page.full.malId, firstChapter.id)
+                  : buildEntityHref(target, 'chapters')
+              }
               class="button-primary justify-center"
             >
               <IconBook2

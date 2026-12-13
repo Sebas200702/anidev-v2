@@ -4,5 +4,10 @@
  * @module domains/manga/utils/manga-reading-plan
  */
 export { PROGRESS_KEY_PREFIX, QUEUE_CHAPTER_LIMIT } from './constants'
-export { collectProgress, getFollowingChapters, pickStartChapter } from './util'
+export {
+  collectProgress,
+  getFollowingChapters,
+  pickFirstChapter,
+  pickStartChapter,
+} from './util'
 export type { StartChoice } from './util'

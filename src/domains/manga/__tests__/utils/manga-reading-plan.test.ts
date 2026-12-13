@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   collectProgress,
   getFollowingChapters,
+  pickFirstChapter,
   pickStartChapter,
 } from '@manga/utils/manga-reading-plan'
 
@@ -75,5 +76,54 @@ describe('collectProgress', () => {
         [30, 9],
       ])
     )
+  })
+})
+
+describe('pickFirstChapter', () => {
+  const ref = (id: number, number: number) => ({ id, number })
+
+  it('picks the lowest number whatever the list order', () => {
+    const asc = [ref(1, 1), ref(2, 2), ref(3, 3)]
+    const shuffled = [ref(2, 2), ref(3, 3), ref(1, 1)]
+    expect(pickFirstChapter(asc)?.id).toBe(1)
+    expect(pickFirstChapter(shuffled)?.id).toBe(1)
+    expect(pickFirstChapter([...asc].reverse())?.id).toBe(1)
+  })
+
+  it('treats decimal prologues as the first chapter', () => {
+    const list = [ref(10, 1), ref(11, 0.2), ref(12, 0.1), ref(13, 2)]
+    expect(pickFirstChapter(list)?.id).toBe(12)
+  })
+
+  it('ignores NaN numbers unless nothing else exists', () => {
+    expect(pickFirstChapter([ref(1, Number.NaN), ref(2, 5)])?.id).toBe(2)
+    expect(pickFirstChapter([ref(7, Number.NaN), ref(4, Number.NaN)])?.id).toBe(
+      4
+    )
+  })
+
+  it('breaks number ties with the lowest id', () => {
+    expect(pickFirstChapter([ref(9, 1), ref(3, 1)])?.id).toBe(3)
+  })
+
+  it('returns undefined for an empty list', () => {
+    expect(pickFirstChapter([])).toBeUndefined()
+  })
+})
+
+describe('reading order independent of list order', () => {
+  const asc = [1, 2, 3, 4, 5].map((number) => ({ id: number * 10, number }))
+
+  it('starts at the oldest chapter of an ascending list', () => {
+    expect(pickStartChapter(asc, new Map())).toEqual({
+      kind: 'start',
+      chapter: asc[0],
+    })
+  })
+
+  it('lists following chapters of an ascending list', () => {
+    expect(getFollowingChapters(asc, 20, 2).map(({ id }) => id)).toEqual([
+      30, 40,
+    ])
   })
 })

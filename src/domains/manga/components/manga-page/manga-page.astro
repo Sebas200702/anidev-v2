@@ -46,7 +46,8 @@ import { buildEntityHref } from '@utils/entity-route'
 import { MANGA_TAB_ICONS } from './tab-icons'
 import type { MangaPageProps as Props } from './types'
 
-const { page, tab, tabs, chapters, language } = Astro.props as Props
+const { page, tab, tabs, chapters, language, chapterPage, chapterBasePath } =
+  Astro.props as Props
 const { full, characters, staff, relatedAnime, relatedWorks } = page
 const target = {
   section: MANGA_PAGE_SECTION,
@@ -109,6 +110,8 @@ const taxonomy = [
         malId={full.malId}
         state={chapters}
         language={language}
+        page={chapterPage}
+        basePath={chapterBasePath}
         {...buildReaderProps(full)}
       />
     )

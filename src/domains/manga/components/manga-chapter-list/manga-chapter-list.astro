@@ -22,9 +22,10 @@ import { SectionHeading } from '@components/section-heading'
 import { getLanguageLabel } from '../../../streaming/languages'
 import type { MangaChaptersState } from '@manga/services/manga-chapters'
 import {
-  CHAPTER_PAGE_PARAM,
+  buildChapterPageHrefs,
   paginateChapters,
 } from '@manga/utils/manga-chapter-paging'
+import { pickFirstChapter } from '@manga/utils/manga-reading-plan'
 import { MangaChapterPager } from '../manga-chapter-pager'
 import ChapterRows from './chapter-rows.astro'
 import LanguagePicker from './language-picker.astro'
@@ -51,7 +52,7 @@ const {
   state,
   language,
   page = 1,
-  basePath = `/manga/${malId}`,
+  basePath = `/manga/${malId}/chapters`,
   title,
   artworkUrl,
   mangaType,
@@ -63,14 +64,8 @@ const missingLabel = state.requestedLanguage
   ? getLanguageLabel(state.requestedLanguage)
   : undefined
 const paged = paginateChapters(state.chapters, page)
-const hrefs = Array.from({ length: paged.pageCount }, (_, index) => {
-  const query = new URLSearchParams()
-  if (language) query.set('lang', language)
-  if (index > 0) query.set(CHAPTER_PAGE_PARAM, String(index + 1))
-  const search = query.size > 0 ? `?${query}` : ''
-  return `${basePath}${search}#chapters`
-})
-const oldest = state.chapters.at(-1)
+const hrefs = buildChapterPageHrefs(basePath, paged.pageCount, language)
+const oldest = pickFirstChapter(state.chapters)
 const chapterIndex = state.chapters.map(({ id, number, pageCount }) => [
   id,
   number,

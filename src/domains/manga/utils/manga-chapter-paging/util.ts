@@ -3,7 +3,7 @@
  *
  * @module domains/manga/utils/manga-chapter-paging/util
  */
-import { CHAPTER_PAGE_SIZE } from './constants'
+import { CHAPTER_PAGE_PARAM, CHAPTER_PAGE_SIZE } from './constants'
 
 /** One page of items plus where it sits in the whole list. */
 export interface ChapterPage<T> {
@@ -37,3 +37,20 @@ export const parseChapterPage = (value: string | null | undefined): number => {
   const page = Number(value)
   return Number.isInteger(page) && page >= 1 ? page : 1
 }
+
+/**
+ * Link of every page (index 0 = page 1) under `basePath`, keeping the
+ * language; page 1 omits the page param. Always ends on `#chapters`.
+ */
+export const buildChapterPageHrefs = (
+  basePath: string,
+  pageCount: number,
+  language?: string
+): string[] =>
+  Array.from({ length: pageCount }, (_, index) => {
+    const query = new URLSearchParams()
+    if (language) query.set('lang', language)
+    if (index > 0) query.set(CHAPTER_PAGE_PARAM, String(index + 1))
+    const search = query.size > 0 ? `?${query}` : ''
+    return `${basePath}${search}#chapters`
+  })
