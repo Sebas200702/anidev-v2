@@ -6,15 +6,23 @@
 import { getCurrentUid } from '@player/services/queue'
 import type { EngineEvent, MediaItem } from '@player/types'
 import type { CoordinatorContext } from './context'
+import { MAX_AUTO_SKIPS } from './constants'
 import { pickDetails } from './details'
 import { maybeCrossfade, maybePreload } from './lookahead'
 
-/** Marks the item failed and skips it, unless every item failed in a row. */
+/**
+ * Marks the item failed and skips it, unless the viewer was not playing it
+ * (a page-entry load stays put, so nothing navigates on its own), the skips
+ * hit {@link MAX_AUTO_SKIPS} or every item failed in a row.
+ */
 export const fail = (ctx: CoordinatorContext) => {
+  const wasPaused = ctx.store.getState().playback.status === 'paused'
   ctx.errorStreak += 1
   ctx.setStatus('error')
   const { queue } = ctx.store.getState()
-  if (ctx.errorStreak >= Math.max(queue.playOrder.length, 1)) return
+  if (wasPaused) return
+  const limit = Math.min(Math.max(queue.playOrder.length, 1), MAX_AUTO_SKIPS)
+  if (ctx.errorStreak >= limit) return
   ctx.send({ type: 'next', reason: 'user' })
 }
 

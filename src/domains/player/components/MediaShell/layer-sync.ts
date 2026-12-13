@@ -43,13 +43,35 @@ let frame = 0
 let followUntil = 0
 let watchFrame = 0
 
+/**
+ * Whether the browser can glue a fixed element to another element's box
+ * (CSS anchor positioning), compositor-side and with no JS in the scroll path.
+ */
+export const isAnchorSupported = (): boolean =>
+  typeof CSS !== 'undefined' &&
+  CSS.supports('anchor-name: --a') &&
+  CSS.supports('top: anchor(top)')
+
+/** Hands the geometry to CSS (`[data-anchored]` in `utilities.css`). */
+const applyAnchor = (element: HTMLElement) => {
+  clearScrollLink(element)
+  element.style.removeProperty('transform')
+  element.style.removeProperty('width')
+  element.style.removeProperty('height')
+  if (element.dataset.anchored === undefined) element.dataset.anchored = ''
+}
+
 const apply = () => {
+  if (layer && document.fullscreenElement !== layer && canLink()) {
+    if (isAnchorSupported()) return applyAnchor(layer)
+  }
   const target = resolveTarget()
   if (!layer || !target) return
   if (document.fullscreenElement === layer) {
     // The browser sizes the fullscreen element itself; drop our offset.
     layer.style.transform = 'none'
     clearScrollLink(layer)
+    delete layer.dataset.anchored
     return
   }
   const scroller = document.getElementById('app')
@@ -61,6 +83,7 @@ const apply = () => {
     return
   }
   clearScrollLink(layer)
+  delete layer.dataset.anchored
   const box = computeLayerBox(target.getBoundingClientRect())
   layer.style.transform = box.transform
   layer.style.width = box.width
@@ -119,6 +142,17 @@ export const stopLayer = (): void => {
 /** Stops following the target (route swap in progress). */
 export const freezeLayer = (): void => {
   isFrozen = true
+  if (!layer || document.fullscreenElement === layer) return
+  // A scroll-linked layer is moved by the old `#app`'s timeline; once that
+  // element is replaced the animation drops and the layer would sit at 0,0
+  // (over the header) until the new page settles. Pin the rect it has now.
+  const { left, top, width, height } = layer.getBoundingClientRect()
+  clearScrollLink(layer)
+  delete layer.dataset.anchored
+  const box = computeLayerBox({ left, top, width, height })
+  layer.style.transform = box.transform
+  layer.style.width = box.width
+  layer.style.height = box.height
 }
 
 /** Resumes following after the new page settled. */

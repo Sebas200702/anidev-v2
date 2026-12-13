@@ -13,13 +13,17 @@ import type { MediaKind, PlaybackStatus } from '@player/types'
  * @param kind - Kind of the current item
  * @param status - Playback status
  * @param durationSeconds - Known duration; `0` until metadata loaded
+ * @param hasPlayed - Whether this item was played at least once; until then
+ * the poster stays, even when the element is ready and paused (black frame)
  */
 export const isVideoShown = (
   kind: MediaKind | undefined,
   status: PlaybackStatus,
-  durationSeconds: number
+  durationSeconds: number,
+  hasPlayed: boolean
 ): boolean => {
   if (kind !== 'episode') return true
+  if (!hasPlayed) return false
   if (status === 'playing' || status === 'ended') return true
   return status === 'paused' && durationSeconds > 0
 }

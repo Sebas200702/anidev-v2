@@ -138,6 +138,27 @@
  * `animation: ... --scrollApp`, a form some Chromium builds reject (the whole
  * declaration drops).
  */
+/*
+ * Preferred placement: CSS anchor positioning. The dock frame is the anchor
+ * and the fixed layer takes its box, so the browser keeps both glued on the
+ * compositor with no JS in the scroll path. Between a page swap and the new
+ * dock the `anchor()` fallbacks keep the last published rect (never 0,0).
+ */
+@supports (anchor-name: --a) and (top: anchor(top)) {
+  [data-player-dock] {
+    anchor-name: --media-dock;
+  }
+
+  [data-media-layer][data-anchored] {
+    position-anchor: --media-dock;
+    top: anchor(top, var(--layer-y, 0px));
+    left: anchor(left, var(--layer-x, 0px));
+    width: anchor-size(width, var(--layer-w, 0px));
+    height: anchor-size(height, var(--layer-h, 0px));
+    transform: none;
+  }
+}
+
 @supports (animation-timeline: scroll()) and (timeline-scope: --a) {
   body {
     timeline-scope: --scrollApp;

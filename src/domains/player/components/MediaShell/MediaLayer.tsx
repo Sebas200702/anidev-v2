@@ -23,6 +23,7 @@ import { IconLoader2 } from '@tabler/icons-react'
 import { useEffect, useRef } from 'react'
 import { configureLayer, requestLayerSync } from './layer-sync'
 import { useHasMounted } from './use-has-mounted'
+import { useHasPlayed } from './use-has-played'
 
 /** First element matching `selector` that is rendered (the mobile bar's hides the card's). */
 const findVisible = (selector: string): HTMLElement | null =>
@@ -54,6 +55,7 @@ export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
   const duration = useLoadedDuration()
   const item = hasMounted ? currentItem : undefined
   const status = hasMounted ? currentStatus : 'idle'
+  const hasPlayed = useHasPlayed(item?.uid, status)
   const isManga = item?.kind === 'manga'
   const isVisible = mode !== 'hidden' && item !== undefined
 
@@ -145,7 +147,7 @@ export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
         data-engine-surface
         aria-hidden={isManga ? undefined : 'true'}
         className={`absolute inset-0 ${isTrailer ? '' : '[&_iframe]:invisible'} ${
-          isVideoShown(item?.kind, status, duration)
+          isVideoShown(item?.kind, status, duration, hasPlayed)
             ? ''
             : '[&_video]:opacity-0'
         }`}
