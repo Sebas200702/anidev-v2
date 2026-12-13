@@ -3,13 +3,12 @@
  *
  * @module domains/manga/components/manga-chapter-list/reading
  * @remarks
- * Owns the chapter data, so it wires what depends on it: the hero's
- * `data-manga-read` link becomes "Continue ch. N" when progress is saved,
- * the resume card appears, and `data-manga-queue` queues the starting chapter
- * plus the following ones. Launching goes through the player commands, as
- * the chapter links do.
+ * Owns the chapter data, so it wires what depends on it: the resume card
+ * appears when progress is saved and `data-manga-queue` queues the starting
+ * chapter plus the following ones. The hero read button lives in
+ * `manga-read-button` and works on every tab.
  */
-import { dispatch, playMangaChapter } from '@player/commands'
+import { dispatch } from '@player/commands'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { createMangaItem } from '@player/utils/manga-item'
 import {
@@ -57,7 +56,7 @@ const toInput = (root: HTMLElement, id: number, number: number) => ({
   mangaType: root.dataset.mangaType,
 })
 
-/** Applies the starting chapter to the hero link and the resume card. */
+/** Applies the starting chapter to the resume card. */
 export const syncReading = (
   root: HTMLElement,
   index = readIndex(root)
@@ -68,19 +67,6 @@ export const syncReading = (
   const { chapter } = choice
   if (!chapter) return
   const href = `/manga/${malId}/chapter/${chapter.id}`
-  const read = document.querySelector<HTMLAnchorElement>('[data-manga-read]')
-  if (read) {
-    read.href = href
-    read.dataset.chapterId = String(chapter.id)
-    read.dataset.chapterNumber = String(chapter.number)
-    const label = read.querySelector('[data-manga-read-label]')
-    if (label) {
-      label.textContent =
-        choice.kind === 'continue'
-          ? `Continue ch. ${chapter.number}`
-          : 'Start reading'
-    }
-  }
   const resume = root.querySelector<HTMLElement>('[data-manga-resume]')
   if (!resume || choice.kind !== 'continue') return
   const total = chapter.pageCount ? ` / ${chapter.pageCount}` : ''
@@ -97,18 +83,6 @@ export const syncReading = (
     link.dataset.chapterNumber = String(chapter.number)
   }
   resume.hidden = false
-}
-
-/** Launches the hero's read link through the player (then it navigates). */
-export const launchHeroRead = (root: HTMLElement, event: MouseEvent): void => {
-  const link = (event.target as Element).closest<HTMLAnchorElement>(
-    '[data-manga-read]'
-  )
-  if (!link || event.button !== 0) return
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-  const { chapterId, chapterNumber } = link.dataset
-  if (!chapterId) return
-  playMangaChapter(toInput(root, Number(chapterId), Number(chapterNumber)))
 }
 
 /** Queues the starting chapter and the next ones, skipping queued ones. */

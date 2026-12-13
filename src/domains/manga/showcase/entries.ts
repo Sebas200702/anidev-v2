@@ -9,9 +9,14 @@ import ChapterBreadcrumb from '../components/chapter-breadcrumb/chapter-breadcru
 import ChapterTitleBlock from '../components/chapter-title-block/chapter-title-block.astro'
 import MangaChapterList from '../components/manga-chapter-list/manga-chapter-list.astro'
 import MangaChapterPager from '../components/manga-chapter-pager/manga-chapter-pager.astro'
+import MangaReadButton from '../components/manga-read-button/manga-read-button.astro'
 import MangaHero from '../components/manga-hero/manga-hero.astro'
 import MangaSectionNav from '../components/manga-section-nav/manga-section-nav.astro'
-import { mangaChapterListFixture, mangaHeroFixture } from './fixtures'
+import {
+  mangaChapterListFixture,
+  mangaHeroFixture,
+  mangaReadButtonFixture,
+} from './fixtures'
 import { loadMangaChapterList, loadMangaHero } from './loaders'
 
 /** Every manga component, in index order. */
@@ -33,6 +38,27 @@ export const mangaShowcaseEntries: readonly ShowcaseEntry[] = [
     presets: [
       { label: 'unscored', values: { 'details.score': '0' } },
       { label: 'no read link', values: { readHref: '' } },
+    ],
+  },
+  {
+    slug: 'manga-read-button',
+    title: 'MangaReadButton',
+    owner: 'manga',
+    summary:
+      'Hero "Start reading": known chapter, loading list, disabled (no chapters).',
+    component: MangaReadButton,
+    fixture: mangaReadButtonFixture,
+    controls: [
+      { name: 'state.pending', label: 'List pending', kind: 'boolean' },
+      { name: 'state.chapters', label: 'Chapters (JSON)', kind: 'json' },
+    ],
+    presets: [
+      { label: 'known', values: {} },
+      {
+        label: 'loading (unknown)',
+        values: { 'state.pending': 'true', 'state.chapters': '[]' },
+      },
+      { label: 'disabled', values: { 'state.chapters': '[]' } },
     ],
   },
   {

@@ -15,7 +15,8 @@ import {
   MANGA_LANGUAGE_COOKIE,
   MANGA_LANGUAGE_COOKIE_MAX_AGE,
 } from '../../utils/manga-language-preference'
-import { launchHeroRead, queueFollowing, syncReading } from './reading'
+import { applyChapters, findRoot } from '../manga-read-button/controller'
+import { queueFollowing, syncReading } from './reading'
 import { renderPage } from './rows'
 import type { ChapterRow } from './rows'
 
@@ -42,6 +43,8 @@ const hydrate = async (root: HTMLElement): Promise<boolean> => {
         pageCount ?? 0,
       ])
     )
+    const hero = findRoot()
+    if (hero) applyChapters(hero, data.chapters, data.pending)
     return data.pending || data.chapters.length === 0
   } catch {
     return true
@@ -85,11 +88,6 @@ const init = (): void => {
     start(root)
     syncReading(root)
     root.addEventListener('click', (event) => launch(event, root))
-    document
-      .querySelector('[data-manga-read]')
-      ?.addEventListener('click', (event) =>
-        launchHeroRead(root, event as MouseEvent)
-      )
     document
       .querySelector('[data-manga-queue]')
       ?.addEventListener('click', () => queueFollowing(root))

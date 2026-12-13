@@ -1,0 +1,88 @@
+/**
+ * Decides what the hero read button does for a chapter-list state.
+ *
+ * @module domains/manga/utils/manga-read-state/util
+ * @remarks
+ * Shared by the server (first paint) and the browser (after hydration, saved
+ * progress, or a click on a button whose list was still unknown), so both
+ * land on the same chapter.
+ */
+import { buildChapterHref } from '../manga-chapter-href'
+import { pickStartChapter } from '../manga-reading-plan'
+import { READ_POLL_INTERVAL_MS, READ_TIMEOUT_MS } from './constants'
+import type {
+  AwaitChaptersOptions,
+  AwaitedChapters,
+  ReadChapter,
+  ReadState,
+} from './types'
+
+/**
+ * @param input.pending - `true` while providers still hydrate the list; a
+ *   partial list is then not trusted to hold the first chapter.
+ * @param input.progress - Saved page per chapter id (browser only)
+ */
+export const resolveReadState = ({
+  malId,
+  chapters,
+  pending,
+  progress = new Map(),
+}: {
+  malId: number
+  chapters: readonly ReadChapter[]
+  pending: boolean
+  progress?: ReadonlyMap<number, number>
+}): ReadState => {
+  if (pending) return { kind: 'unknown' }
+  const choice = pickStartChapter(chapters, progress)
+  const { chapter } = choice
+  if (!chapter) return { kind: 'empty' }
+  return {
+    kind: 'ready',
+    chapterId: chapter.id,
+    chapterNumber: chapter.number,
+    href: buildChapterHref(malId, chapter.id),
+    label:
+      choice.kind === 'continue'
+        ? `Continue ch. ${chapter.number}`
+        : 'Start reading',
+  }
+}
+
+/**
+ * Polls `load` until the list is settled (or the deadline passes).
+ *
+ * @remarks
+ * A deadline with a partial list still opens the reader at the lowest known
+ * chapter; a deadline with nothing (or only failures) is an `error` the
+ * button turns into a Retry.
+ */
+export const awaitChapters = async ({
+  load,
+  sleep,
+  now = Date.now,
+  intervalMs = READ_POLL_INTERVAL_MS,
+  timeoutMs = READ_TIMEOUT_MS,
+}: AwaitChaptersOptions): Promise<AwaitedChapters> => {
+  const deadline = now() + timeoutMs
+  let partial: ReadChapter[] = []
+  for (;;) {
+    try {
+      const { chapters, pending } = await load()
+      if (!pending) {
+        return chapters.length > 0
+          ? { status: 'ready', chapters }
+          : { status: 'empty' }
+      }
+      partial = chapters
+    } catch {
+      // keep polling until the deadline
+    }
+    if (now() >= deadline) break
+    await sleep(intervalMs)
+    if (now() >= deadline) break
+  }
+  return partial.length > 0
+    ? { status: 'ready', chapters: partial }
+    : { status: 'error' }
+}
