@@ -64,3 +64,16 @@ describe('stored subtitle style', () => {
     expect(DEFAULT_PREFS.subtitles).toEqual(DEFAULT_SUBTITLE_STYLE)
   })
 })
+
+describe('autoEnqueueNext preference', () => {
+  it('is on by default and falls back when the stored value is not a boolean', () => {
+    expect(DEFAULT_PREFS.video.autoEnqueueNext).toBe(true)
+    expect(sanitizePrefs({}).video.autoEnqueueNext).toBe(true)
+    expect(
+      sanitizePrefs({ video: { autoEnqueueNext: 'no' } }).video.autoEnqueueNext
+    ).toBe(true)
+    expect(
+      sanitizePrefs({ video: { autoEnqueueNext: false } }).video.autoEnqueueNext
+    ).toBe(false)
+  })
+})

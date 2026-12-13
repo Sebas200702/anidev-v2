@@ -11,7 +11,11 @@ import { languageKey } from './languages'
 import { writeLanguagePref } from './language-pref'
 import type { QualityChoice } from './quality'
 import { candidatesOf, publishSelection, subtitlesOf } from './selection'
-import { type EpisodeControls, patchSession } from './session'
+import {
+  type EpisodeControls,
+  episodeSessionStore,
+  patchSession,
+} from './session'
 import { syncSubtitleTracks } from './video'
 
 /** Controls plus the shared "reopen the current position" step. */
@@ -36,6 +40,12 @@ export const createEpisodeControls = (
   }
   const resumeIf = (wasPlaying: boolean) =>
     wasPlaying ? video.play().catch(() => undefined) : undefined
+  /** Closes the resume prompt; the ask card also starts playback. */
+  const answerResume = () => {
+    const isAsk = episodeSessionStore.getState().resume.prompt === 'ask'
+    patchSession({ resume: { prompt: 'none', savedAt: 0 } })
+    if (isAsk) void resumeIf(true)
+  }
   const reopen = async () => {
     const wasPlaying = !video.paused
     const position = video.currentTime
@@ -116,11 +126,9 @@ export const createEpisodeControls = (
       },
       restartFromStart() {
         video.currentTime = 0
-        patchSession({ resume: { prompt: 'none', savedAt: 0 } })
+        answerResume()
       },
-      dismissResume() {
-        patchSession({ resume: { prompt: 'none', savedAt: 0 } })
-      },
+      dismissResume: answerResume,
       togglePip() {
         if (ctx.pip) return void ctx.pip.toggle()
         const isActive = document.pictureInPictureElement === video

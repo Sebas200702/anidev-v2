@@ -115,7 +115,14 @@ export const createEpisodeEngine = (
         deps.fetchSegments ?? fetchSkipSegments
       )
     },
-    play: () => video.play(),
+    play() {
+      if (!ctx.isHeldForChoice) return video.play()
+      // Ask-to-resume: stay paused at the saved position until the viewer
+      // answers the card; the store then reads paused from the element.
+      ctx.isHeldForChoice = false
+      setTimeout(() => emit({ type: 'statuschange' }), 0)
+      return Promise.resolve()
+    },
     pause: () => video.pause(),
     seek(seconds) {
       video.currentTime = seconds

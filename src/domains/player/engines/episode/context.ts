@@ -29,6 +29,8 @@ export interface EpisodeContext {
   /** Source playing now. */
   playing?: EpisodePlaybackSource
   isLoading: boolean
+  /** The next `play()` waits for the ask-to-resume card (`resume: 'ask'`). */
+  isHeldForChoice?: boolean
   /** The surface the video is attached to (where it returns from a pop-up). */
   surface?: HTMLElement
   /** Document Picture-in-Picture, when the browser has it. */

@@ -7,7 +7,7 @@ import type { playerStore } from '@player/stores/use-player-store/store'
 import type { EngineEvent } from '@player/types'
 import type { EpisodeContext } from './context'
 import { swapSubtitleMode } from './languages'
-import { patchSession } from './session'
+import { episodeSessionStore, patchSession } from './session'
 
 /** Wires the element; returns the function that unbinds everything. */
 export const bindVideoEvents = (
@@ -32,6 +32,8 @@ export const bindVideoEvents = (
     },
     playing() {
       patchSession({ isBuffering: false })
+      if (episodeSessionStore.getState().resume.prompt === 'ask')
+        patchSession({ resume: { prompt: 'none', savedAt: 0 } })
       emit({ type: 'statuschange' })
     },
     pause() {

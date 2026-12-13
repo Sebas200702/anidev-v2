@@ -36,6 +36,7 @@ import type { DockLinks } from '@player/utils/dock-links'
 import { formatClock } from '@player/utils/format-time'
 import type { EpisodeDockBarViewProps } from './EpisodeDockBarView'
 import { renderEpisodePreview } from './EpisodePreview'
+import { playNextEpisode } from './next-episode'
 
 /** Links the page's dock provides. */
 export type EpisodeDockLinks = DockLinks
@@ -129,7 +130,7 @@ export const useBarModel = (
     onToggle: playbackControls.toggle,
     onSeek: playbackControls.seek,
     onPrevious: () => go(links.previousHref),
-    onNext: () => go(links.nextHref),
+    onNext: () => playNextEpisode(links),
     onToggleMute: toggleMute,
     onPip: episodeControls.togglePip,
     onFullscreen: toggleFullscreen,

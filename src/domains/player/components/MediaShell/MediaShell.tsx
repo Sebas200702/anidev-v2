@@ -35,6 +35,7 @@ import { MediaLayer } from './MediaLayer'
 import { useDock } from './use-dock'
 import { useEpisodeShortcuts } from './use-episode-shortcuts'
 import { useIsFullscreen } from './use-fullscreen'
+import { useNextEpisodeEnqueue } from './use-next-enqueue'
 import { useHasMounted } from './use-has-mounted'
 import { useShellRuntime } from './use-shell-runtime'
 
@@ -44,7 +45,9 @@ export function MediaShell() {
   const overlayRef = useRef<HTMLDivElement>(null)
   const mode = usePlayerStore((state) => state.ui.layerMode)
   const hasMounted = useHasMounted()
-  const currentKind = useCurrentItem()?.kind
+  const currentItem = useCurrentItem()
+  const currentKind = currentItem?.kind
+  const currentUid = currentItem?.uid
   useShellRuntime(surfaceRef)
   useEpisodeShortcuts()
   const dock = useDock()
@@ -60,6 +63,10 @@ export function MediaShell() {
   const isMangaCurrent = currentKind === 'manga' && hasMounted
   const isEpisodeDock = dock.item?.kind === 'episode' && isDocked
   const links = readDockLinks(dock.element?.dataset)
+  useNextEpisodeEnqueue(
+    links,
+    isEpisodeDock && dock.item?.uid === currentUid && hasMounted
+  )
   const overlayTarget = isFullscreen ? overlayRef.current : dock.element
   return (
     <>
