@@ -20,7 +20,7 @@ import type {
 } from '@player/types'
 import { createCueWatcher } from './captions'
 import { createEpisodePip } from './pip'
-import { createPreviewRefresh } from './previews'
+import { createPreviewRefresh, watchDataSaver } from './previews'
 import { CAPABILITIES } from './capabilities'
 import type { EpisodeContext } from './context'
 import { createSourceDriver } from './driver'
@@ -82,6 +82,7 @@ export const createEpisodeEngine = (
   const cueWatcher = createCueWatcher(video, (cues) => patchSession({ cues }))
   ctx.watchCues = cueWatcher.watch
   ctx.refreshPreview = createPreviewRefresh(ctx, deps.fetchImpl)
+  const stopDataSaverWatch = watchDataSaver(() => ctx.refreshPreview?.())
   ctx.pip = createEpisodePip(video, () => ctx.surface)
   const controls = createEpisodeControls(ctx, store)
   const unbind = bindVideoEvents(ctx, emit, store)
@@ -124,6 +125,7 @@ export const createEpisodeEngine = (
       ctx.controller.abort()
       unbind()
       cueWatcher.dispose()
+      stopDataSaverWatch()
       ctx.driver.destroy()
       video.remove()
       setEpisodeControls(undefined)

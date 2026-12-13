@@ -5,7 +5,8 @@
  * @remarks
  * A source may carry a WebVTT storyboard (`thumbnailsUrl`). Without one (or
  * when it fails) the same source can feed a hidden low-quality video, unless
- * the browser asked to save data. Nothing is fetched until the source is
+ * the browser asked to save data; with save-data on, neither the VTT, the
+ * sprite nor the video is requested. Nothing is fetched until the source is
  * open, and never more than the small `.vtt` file.
  */
 import type { EpisodePlaybackSource } from '../types'
@@ -18,11 +19,22 @@ export interface PreviewLoadDeps {
   isDataSaver?: boolean
 }
 
+type SaveDataConnection = EventTarget & { saveData?: boolean }
+
+const connectionOf = (): SaveDataConnection | undefined =>
+  typeof navigator === 'undefined'
+    ? undefined
+    : (navigator as Navigator & { connection?: SaveDataConnection }).connection
+
 /** Whether the browser asks pages to save data. */
-export const isDataSaverOn = (): boolean =>
-  typeof navigator !== 'undefined' &&
-  (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
-    ?.saveData === true
+export const isDataSaverOn = (): boolean => connectionOf()?.saveData === true
+
+/** Calls `onChange` when the connection changes; returns the unsubscribe. */
+export const watchDataSaver = (onChange: () => void): (() => void) => {
+  const connection = connectionOf()
+  connection?.addEventListener?.('change', onChange)
+  return () => connection?.removeEventListener?.('change', onChange)
+}
 
 const readStoryboard = async (
   url: string,
@@ -51,9 +63,10 @@ export const loadPreviewSource = async (
   { fetchImpl = fetch, isDataSaver = false }: PreviewLoadDeps = {}
 ): Promise<PreviewSource> => {
   if (!source) return { kind: 'none' }
-  const cues = source.thumbnailsUrl
-    ? await readStoryboard(source.thumbnailsUrl, fetchImpl, signal)
-    : []
+  const cues =
+    source.thumbnailsUrl && !isDataSaver
+      ? await readStoryboard(source.thumbnailsUrl, fetchImpl, signal)
+      : []
   return choosePreviewSource({
     cues,
     video: { url: source.url, format: source.format },

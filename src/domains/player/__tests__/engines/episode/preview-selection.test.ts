@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   choosePreviewSource,
   loadPreviewSource,
+  watchDataSaver,
   createSeekThrottle,
   parseStoryboardVtt,
   pickPreview,
@@ -164,5 +165,30 @@ describe('loadPreviewSource', () => {
     expect(withBoard.kind).toBe('video')
     expect((await loadPreviewSource(source, signal)).kind).toBe('video')
     expect((await loadPreviewSource(undefined, signal)).kind).toBe('none')
+  })
+
+  it('requests nothing when the browser asks to save data', async () => {
+    const fetchImpl = vi.fn()
+    const result = await loadPreviewSource(
+      { ...source, thumbnailsUrl: 'https://cdn.test/x.vtt' },
+      signal,
+      { fetchImpl: fetchImpl as never, isDataSaver: true }
+    )
+    expect(result.kind).toBe('none')
+    expect(fetchImpl).not.toHaveBeenCalled()
+  })
+})
+
+describe('watchDataSaver', () => {
+  it('calls back on the connection change event until stopped', () => {
+    const connection = new EventTarget()
+    vi.stubGlobal('navigator', { connection })
+    const onChange = vi.fn()
+    const stop = watchDataSaver(onChange)
+    connection.dispatchEvent(new Event('change'))
+    stop()
+    connection.dispatchEvent(new Event('change'))
+    expect(onChange).toHaveBeenCalledTimes(1)
+    vi.unstubAllGlobals()
   })
 })
