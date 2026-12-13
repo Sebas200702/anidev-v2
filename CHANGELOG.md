@@ -3,6 +3,16 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.43.1](https://github.com/Sebas200702/anidev-v2/compare/v0.43.0...v0.43.1) (2026-12-13)
+
+### Bug Fixes
+
+- **media:** answer 404 for raw media that only has a placeholder ([2b9d3d6](https://github.com/Sebas200702/anidev-v2/commit/2b9d3d67516fed837ff05c37c54a29d68335caf1))
+
+### Performance Improvements
+
+- **player:** prime music previews on intent and surface failures ([cb9994c](https://github.com/Sebas200702/anidev-v2/commit/cb9994c1b17fadad25664a37db6fed3ccb545bfe))
+
 ## [0.43.0](https://github.com/Sebas200702/anidev-v2/compare/v0.42.1...v0.43.0) (2026-12-13)
 
 ### Features
