@@ -123,4 +123,29 @@ describe('enrichLyrics', () => {
     expect(out.translations?.es).toBeUndefined()
     expect(out.onDemand?.map((entry) => entry.code)).toContain('es')
   })
+
+  it('serves stored translations and never asks the machine provider for them', async () => {
+    const translate = vi.fn().mockResolvedValue(['machine'])
+    const out = await enrichLyrics(
+      1,
+      base([{ timeMs: 1, text: 'あ', es: 'stored es', en: 'stored en' }]),
+      { translator: { isEnabled: true, translate }, lang: 'es' }
+    )
+    expect(translate).not.toHaveBeenCalled()
+    expect(out.translations?.es?.lines).toEqual(['stored es'])
+    expect(out.translations?.en?.lines).toEqual(['stored en'])
+    expect(out.onDemand).toEqual([])
+  })
+
+  it('machine-translates only the language the stored lines lack', async () => {
+    const translate = vi.fn().mockResolvedValue(['machine en'])
+    const out = await enrichLyrics(
+      1,
+      base([{ timeMs: 1, text: 'あ', es: 'stored es' }]),
+      { translator: { isEnabled: true, translate }, lang: 'en' }
+    )
+    expect(translate).toHaveBeenCalledTimes(1)
+    expect(out.translations?.es?.lines).toEqual(['stored es'])
+    expect(out.translations?.en?.source).toBe('machine')
+  })
 })
