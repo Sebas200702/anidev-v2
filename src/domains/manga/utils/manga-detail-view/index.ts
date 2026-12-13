@@ -1,0 +1,6 @@
+/**
+ * Public exports for the manga detail view mappers.
+ *
+ * @module domains/manga/utils/manga-detail-view
+ */
+export * from './util'

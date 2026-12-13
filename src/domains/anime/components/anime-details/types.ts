@@ -30,6 +30,8 @@ export interface AnimeDetailsProps {
   staff: AnimeStaff[] | null
   media: AnimeMediaItem[] | null
   related: AnimeRelatedCard[] | null
+  /** Manga page this anime adapts, when the catalog knows it. */
+  sourceMangaHref?: string
   /** Active tab; defaults to `overview` (the summary). */
   tab?: AnimeDetailTab
 }

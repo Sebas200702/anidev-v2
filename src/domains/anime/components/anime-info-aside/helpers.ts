@@ -10,7 +10,7 @@ import {
   isKnownValue,
 } from '@anime/components/anime-details/format'
 import type { AnimeFullDetails } from '@anime/types'
-import { slugify } from '@utils/string'
+import { buildGenreHref, buildThemeHref } from '@search/utils/entity-href'
 import { MONTHS } from './constants'
 import type { InfoLink, InfoRow } from './types'
 
@@ -70,27 +70,38 @@ export const getStudioLinks = (
  * Links genres and themes to their genre search.
  *
  * @param full - Full DTO
- * @returns Genres then themes, as `/search/anime/genre-{slug}` links; a theme
- * that repeats a genre (same `malId`) appears once
+ * @returns Genres as `/search/anime/genre-{slug}` links, then themes as name
+ * searches (the catalog has no theme filter); a theme that repeats a genre
+ * (same `malId`) appears once
  */
 export const getGenreLinks = ({
   genres,
   themes,
 }: Pick<AnimeFullDetails, 'genres' | 'themes'>): InfoLink[] => {
-  const unique = new Map([...genres, ...themes].map((tag) => [tag.malId, tag]))
-  return [...unique.values()].map(({ name }) => ({
-    name,
-    href: `/search/anime/genre-${slugify(name)}`,
-  }))
+  const unique = new Map<number, InfoLink>()
+  for (const { malId, name } of genres) {
+    unique.set(malId, { name, href: buildGenreHref('anime', name) })
+  }
+  for (const { malId, name } of themes) {
+    if (!unique.has(malId)) {
+      unique.set(malId, { name, href: buildThemeHref('anime', name) })
+    }
+  }
+  return [...unique.values()]
 }
 
 /**
  * Builds the information rows in display order.
  *
  * @param full - Full DTO
- * @returns Known rows only; `Studio` carries producer-search links
+ * @param options - `sourceMangaHref`: page of the manga this anime adapts
+ * @returns Known rows only; `Studio` carries producer-search links, `Source`
+ * the manga page when `sourceMangaHref` is given
  */
-export const buildInfoRows = (full: AnimeFullDetails): InfoRow[] => {
+export const buildInfoRows = (
+  full: AnimeFullDetails,
+  { sourceMangaHref }: { sourceMangaHref?: string } = {}
+): InfoRow[] => {
   const { type, status, airedFrom, airedTo, season, year, source, rating } =
     full
   const studios = getStudioLinks(full.producers)
@@ -108,7 +119,14 @@ export const buildInfoRows = (full: AnimeFullDetails): InfoRow[] => {
       value: studios.map(({ name }) => name).join(', '),
       links: studios,
     },
-    { label: 'Source', value: source ?? '' },
+    {
+      label: 'Source',
+      value: source ?? '',
+      links:
+        sourceMangaHref && source
+          ? [{ name: source, href: sourceMangaHref }]
+          : undefined,
+    },
     { label: 'Rating', value: rating },
   ]
   return rows.filter(({ value }) => isKnownValue(value))

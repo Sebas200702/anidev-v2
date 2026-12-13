@@ -13,11 +13,23 @@
  */
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import Base from '@layouts/base-layout.astro'
+import { AnimeCast } from '@anime/components/anime-cast'
+import { AnimeInfoAside } from '@anime/components/anime-info-aside'
+import { AnimeStaffList } from '@anime/components/anime-staff-list'
 import { AnimeSynopsis } from '@anime/components/anime-synopsis'
+import { DetailSection } from '@anime/components/detail-section'
 import { MangaChapterList } from '@manga/components/manga-chapter-list'
 import { MangaHero } from '@manga/components/manga-hero'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
+import {
+  buildMangaInfoRows,
+  getMangaTagLinks,
+  toCastCharacters,
+  toRelatedRows,
+  toStaffCredits,
+} from '@manga/utils/manga-detail-view'
 import { resolveMangaPage } from '@manga/utils/resolve-manga-page'
+import SearchBookCard from '@search/components/search-book-card/search-book-card.astro'
 import { ShareButton } from '@shared/components'
 
 const language = Astro.url.searchParams.get('lang') ?? undefined
@@ -40,17 +52,11 @@ const manga = resolution.kind === 'ok' ? resolution.manga : null
 const state = resolution.kind === 'ok' ? resolution.state : null
 // Oldest chapter of the shown language: the list is sorted newest first.
 const firstChapter = state?.chapters.at(-1)
-const info = manga
-  ? [
-      ['Type', manga.type],
-      ['Status', manga.status],
-      ['Volumes', manga.volumes],
-      ['Chapters', manga.chapters],
-      ['Serialization', manga.serialization],
-      ['Published', manga.publishedFrom?.slice(0, 10)],
-      ['Genres', manga.genres.map((genre) => genre.name).join(', ')],
-    ].filter(([, value]) => value != null && value !== '')
-  : []
+const infoRows = manga ? buildMangaInfoRows(manga) : []
+const tagLinks = manga ? getMangaTagLinks(manga) : []
+const cast = manga ? toCastCharacters(manga.characters) : []
+const staff = manga ? toStaffCredits(manga.staff) : []
+const related = manga ? toRelatedRows(manga.relations) : []
 ---
 
 {
@@ -103,21 +109,23 @@ const info = manga
               artworkUrl={manga.imageUrl ?? undefined}
               mangaType={manga.type}
             />
+            {cast.length > 0 && <AnimeCast characters={cast} limit={12} />}
+            {staff.length > 0 && <AnimeStaffList staff={staff} limit={12} />}
+            {related.length > 0 && (
+              <DetailSection id="related" title="Related">
+                <ul class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+                  {related.map((row) => (
+                    <li class="flex min-w-0"><SearchBookCard row={row} /></li>
+                  ))}
+                </ul>
+              </DetailSection>
+            )}
           </div>
           <aside
             aria-label="Manga information"
             class="flex min-w-0 flex-col gap-6 lg:sticky lg:top-32 lg:self-start"
           >
-            <dl
-              class="border-border-strong bg-surface-raised rounded-lg border-2 p-5"
-            >
-              {info.map(([label, value]) => (
-                <div class="flex justify-between gap-4 py-1.5 text-sm">
-                  <dt class="plate-label">{label}</dt>
-                  <dd class="text-on-surface text-right">{value}</dd>
-                </div>
-              ))}
-            </dl>
+            <AnimeInfoAside rows={infoRows} genres={tagLinks} />
           </aside>
         </div>
       </article>

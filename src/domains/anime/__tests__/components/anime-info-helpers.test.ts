@@ -53,6 +53,18 @@ describe('buildInfoRows', () => {
     ])
   })
 
+  it('links the source to its manga page when one is known', () => {
+    const rows = buildInfoRows(
+      { ...animeFullFixture, source: 'Manga' },
+      { sourceMangaHref: '/manga/2' }
+    )
+    expect(rows.find(({ label }) => label === 'Source')).toEqual({
+      label: 'Source',
+      value: 'Manga',
+      links: [{ name: 'Manga', href: '/manga/2' }],
+    })
+  })
+
   it('omits unknown, empty, null and zero values', () => {
     const rows = buildInfoRows({
       ...animeFullFixture,
@@ -84,6 +96,18 @@ describe('getStudioLinks', () => {
 })
 
 describe('getGenreLinks', () => {
+  it('sends themes to the name search, as the catalog has no theme filter', () => {
+    expect(
+      getGenreLinks({
+        genres: [{ malId: 1, name: 'Action' }],
+        themes: [{ malId: 50, name: 'Adult Cast' }],
+      })
+    ).toEqual([
+      { name: 'Action', href: '/search/anime/genre-action' },
+      { name: 'Adult Cast', href: '/search/anime/q-adult-cast' },
+    ])
+  })
+
   it('drops themes that repeat a genre', () => {
     const space = { malId: 29, name: 'Space' }
     const adultCast = { malId: 50, name: 'Adult Cast' }
@@ -100,8 +124,8 @@ describe('getGenreLinks', () => {
       { name: 'Action', href: '/search/anime/genre-action' },
       { name: 'Award Winning', href: '/search/anime/genre-award-winning' },
       { name: 'Sci-Fi', href: '/search/anime/genre-sci-fi' },
-      { name: 'Adult Cast', href: '/search/anime/genre-adult-cast' },
-      { name: 'Space', href: '/search/anime/genre-space' },
+      { name: 'Adult Cast', href: '/search/anime/q-adult-cast' },
+      { name: 'Space', href: '/search/anime/q-space' },
     ])
   })
 })
