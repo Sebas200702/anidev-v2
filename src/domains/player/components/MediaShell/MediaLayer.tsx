@@ -12,11 +12,14 @@
 import { playbackControls } from '@player/services/coordinator'
 import {
   useCurrentItem,
+  useLoadedDuration,
   usePlaybackStatus,
   usePlayerStore,
 } from '@player/stores/use-player-store'
 import { CastStage } from '@player/components/CastStage'
 import { TrailerStage } from '@player/components/TrailerStage'
+import { isVideoShown } from '@player/utils/frame-visibility'
+import { IconLoader2 } from '@tabler/icons-react'
 import { useEffect, useRef } from 'react'
 import { configureLayer, requestLayerSync } from './layer-sync'
 import { useHasMounted } from './use-has-mounted'
@@ -50,6 +53,7 @@ export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
   const hasMounted = useHasMounted()
   const currentItem = useCurrentItem()
   const currentStatus = usePlaybackStatus()
+  const duration = useLoadedDuration()
   const item = hasMounted ? currentItem : undefined
   const status = hasMounted ? currentStatus : 'idle'
   const isManga = item?.kind === 'manga'
@@ -64,6 +68,15 @@ export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
     const timer = setTimeout(() => delete layer.dataset.animate, FLIP_MS)
     return () => clearTimeout(timer)
   }, [mode])
+
+  // The dock changes size when its artwork or the page layout settles.
+  useEffect(() => {
+    const target = findTarget(mode)
+    if (!target) return
+    const observer = new ResizeObserver(() => requestLayerSync())
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [mode, item?.uid])
 
   useEffect(() => {
     const sync = () => requestLayerSync()
@@ -103,7 +116,17 @@ export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
       {isBlocked ? (
         <div className="bg-surface/70 absolute inset-0 grid place-items-center backdrop-blur-sm">
           <div className="flex flex-col items-center gap-3">
-            <span className="font-label text-xs tracking-[0.16em] text-neutral-50 uppercase">
+            {status === 'loading' ? (
+              <IconLoader2
+                aria-hidden="true"
+                className="size-8 animate-spin text-neutral-50 motion-reduce:animate-none"
+                strokeWidth={1.75}
+              />
+            ) : null}
+            <span
+              role="status"
+              className="font-label text-xs tracking-[0.16em] text-neutral-50 uppercase"
+            >
               {status === 'loading' ? 'Cargando…' : 'No se pudo reproducir'}
             </span>
             {status === 'error' ? (
@@ -122,7 +145,11 @@ export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
         ref={surfaceRef}
         data-engine-surface
         aria-hidden={isManga ? undefined : 'true'}
-        className={`absolute inset-0 ${isTrailer ? '' : '[&_iframe]:invisible'}`}
+        className={`absolute inset-0 ${isTrailer ? '' : '[&_iframe]:invisible'} ${
+          isVideoShown(item?.kind, status, duration)
+            ? ''
+            : '[&_video]:opacity-0'
+        }`}
       />
       <TrailerStage />
       <CastStage />

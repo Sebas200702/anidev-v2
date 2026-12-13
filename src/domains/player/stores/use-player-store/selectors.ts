@@ -22,6 +22,17 @@ export const selectCurrentItem = (
 export const selectUpcomingUids = (state: PlayerState): string[] =>
   state.queue.playOrder.slice(state.queue.cursor + 1)
 
+/**
+ * Status surfaces show: `loading` while an engine loads the item, even when
+ * the store itself is paused (a restored or idle item never autoplays).
+ */
+export const selectDisplayStatus = (state: PlayerState) => {
+  const { status, isLoading } = state.playback
+  return isLoading && (status === 'paused' || status === 'idle')
+    ? 'loading'
+    : status
+}
+
 /** Length of the loaded item in seconds (0 while unknown). */
 export const selectDuration = (state: PlayerState): number =>
   state.playback.durationSeconds ??

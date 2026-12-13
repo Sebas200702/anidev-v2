@@ -7,6 +7,7 @@ import { dispatch } from '@player/commands'
 import { createCoordinator } from '@player/services/coordinator'
 import { createEngineRegistry } from '@player/services/engine-registry'
 import { createInitialState } from '@player/stores/use-player-store/initial'
+import { selectDisplayStatus } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { MediaEngine } from '@player/types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -141,6 +142,25 @@ describe('coordinator loading and retry', () => {
     finish()
     await flush()
     expect(state().playback.status).toBe('playing')
+  })
+
+  it('flags the load until the engine is ready', async () => {
+    let finish = () => {}
+    engine.load.mockImplementationOnce(
+      () => new Promise<void>((resolve) => (finish = resolve))
+    )
+    start()
+    dispatch({ type: 'enqueue', item: makeItem('a') })
+    await flush()
+    expect(state().playback.isLoading).toBe(true)
+    expect(selectDisplayStatus(state())).toBe('loading')
+    playerStore.setState((s) => ({
+      playback: { ...s.playback, status: 'paused' },
+    }))
+    expect(selectDisplayStatus(state())).toBe('loading')
+    finish()
+    await flush()
+    expect(state().playback.isLoading).toBe(false)
   })
 
   it('loads the current item again on retry after a failure', async () => {

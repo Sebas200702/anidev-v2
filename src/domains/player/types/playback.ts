@@ -43,6 +43,8 @@ export interface PlaybackState {
   /** Length of the loaded item once its engine knows it (seconds or pages). */
   durationSeconds?: number
   rate: number
+  /** `true` while an engine loads the item, even when the store is paused. */
+  isLoading?: boolean
   /** Details of the active engine; cleared when the item changes. */
   details?: PlaybackDetails
 }

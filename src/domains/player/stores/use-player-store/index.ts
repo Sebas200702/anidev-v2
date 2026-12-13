@@ -10,6 +10,7 @@ export { createPlayerStore, playerStore } from './store'
 export type { PlayerState } from './types'
 export {
   useCurrentItem,
+  useLoadedDuration,
   usePlaybackDuration,
   usePlaybackPosition,
   usePlaybackStatus,

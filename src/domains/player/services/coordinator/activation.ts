@@ -30,7 +30,11 @@ export const activate = async (
   ctx.crossfadeUid = undefined
   ctx.hasStarted = false
   ctx.isSettling = true
-  ctx.patch({ details: undefined })
+  ctx.patch({
+    details: undefined,
+    durationSeconds: undefined,
+    isLoading: true,
+  })
   const startAt = isRestart ? 0 : getPositionAt(state.playback, ctx.now())
   // A restored (paused) item stays paused; anything else shows as loading.
   if (state.playback.status !== 'paused') ctx.setStatus('loading')
@@ -49,6 +53,7 @@ export const activate = async (
     ctx.stopEngine = target.subscribe((event) => onEvent(ctx, event, item))
     ctx.syncPosition()
     ctx.isSettling = false
+    ctx.patch({ isLoading: false })
     if (ctx.store.getState().playback.status === 'paused') return
     await target.play().then(
       () => {
@@ -60,6 +65,7 @@ export const activate = async (
   } catch (error) {
     if (mine.signal.aborted || isAbort(error)) return
     ctx.isSettling = false
+    ctx.patch({ isLoading: false })
     fail(ctx)
   } finally {
     if (ctx.abort === mine) ctx.isSettling = false
