@@ -102,7 +102,7 @@ const label = read.kind === 'ready' ? read.label : 'Start reading'
           <span data-manga-read-label class="text-sm font-medium">{label}</span>
         </a>
         <div data-manga-read-error role="alert" hidden class="flex items-center gap-2 text-[13px]">
-          <span class="text-error">Could not load the chapters.</span>
+          <span data-manga-read-error-message class="text-error">Could not load the chapters.</span>
           <button type="button" data-manga-read-retry class="button-secondary px-2 py-0.5 text-xs">
             Retry
           </button>

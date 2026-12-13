@@ -94,7 +94,7 @@ describe('awaitChapters', () => {
     expect(result).toEqual({ status: 'error' })
   })
 
-  it('times out with nothing, but uses a partial list if it has one', async () => {
+  it('times out with an empty pending list as pending', async () => {
     let clock = 0
     const tick = async () => {
       clock += 5000
@@ -102,11 +102,49 @@ describe('awaitChapters', () => {
     const none = vi.fn().mockResolvedValue({ chapters: [], pending: true })
     expect(
       await awaitChapters({ load: none, sleep: tick, now: () => clock })
-    ).toEqual({ status: 'error' })
-    clock = 0
+    ).toEqual({ status: 'pending' })
+  })
+
+  it('reports pending when the deadline passes with a partial list', async () => {
+    let clock = 0
+    const tick = async () => {
+      clock += 5000
+    }
     const some = vi.fn().mockResolvedValue({ chapters, pending: true })
     expect(
       await awaitChapters({ load: some, sleep: tick, now: () => clock })
-    ).toEqual({ status: 'ready', chapters })
+    ).toEqual({ status: 'pending' })
+  })
+
+  it('reports pending even when the partial list holds chapter 1', async () => {
+    let clock = 0
+    const some = vi
+      .fn()
+      .mockResolvedValue({ chapters: [{ id: 1, number: 1 }], pending: true })
+    const result = await awaitChapters({
+      load: some,
+      sleep: async () => {
+        clock += 5000
+      },
+      now: () => clock,
+    })
+    expect(result).toEqual({ status: 'pending' })
+  })
+
+  it('still resolves when the list completes right before the deadline', async () => {
+    let clock = 0
+    const load = vi
+      .fn()
+      .mockResolvedValueOnce({ chapters, pending: true })
+      .mockResolvedValueOnce({ chapters, pending: true })
+      .mockResolvedValueOnce({ chapters, pending: false })
+    const result = await awaitChapters({
+      load,
+      sleep: async () => {
+        clock += 5000
+      },
+      now: () => clock,
+    })
+    expect(result).toEqual({ status: 'ready', chapters })
   })
 })

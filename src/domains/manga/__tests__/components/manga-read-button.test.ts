@@ -31,7 +31,7 @@ const build = (state: 'ready' | 'unknown', attrs = ''): HTMLElement => {
         <svg data-manga-read-spinner class="hidden"></svg>
         <span data-manga-read-label>Start reading</span>
       </a>
-      <div data-manga-read-error hidden><button data-manga-read-retry></button></div>
+      <div data-manga-read-error hidden><span data-manga-read-error-message>Could not load the chapters.</span><button data-manga-read-retry></button></div>
       <script type="application/json" data-manga-read-index>[[30,3,9],[10,1,9]]</script>
     </div>`
   return findRoot() as HTMLElement
@@ -165,6 +165,77 @@ describe('unknown button', () => {
       (root.querySelector('[data-manga-read-error]') as HTMLElement).hidden
     ).toBe(false)
     expect(navigate).not.toHaveBeenCalled()
+  })
+
+  it('does not open a partial list on timeout: error with Retry, no navigation', async () => {
+    const root = build('unknown')
+    const partial = { chapters: [{ id: 153571, number: 5 }], pending: true }
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ data: partial }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const link = root.querySelector('[data-manga-read]') as HTMLElement
+    link.focus()
+    vi.useFakeTimers()
+    const pending = loadAndRead(root)
+    await vi.advanceTimersByTimeAsync(20000)
+    await pending
+    vi.useRealTimers()
+    const error = root.querySelector('[data-manga-read-error]') as HTMLElement
+    expect(error.hidden).toBe(false)
+    expect(error.textContent).toContain(
+      'Chapters are still loading. Try again in a moment.'
+    )
+    expect(playMangaChapter).not.toHaveBeenCalled()
+    expect(navigate).not.toHaveBeenCalled()
+    expect(link.getAttribute('aria-busy')).toBe('false')
+    expect(document.activeElement).toBe(link)
+  })
+
+  it('Retry after a pending timeout opens the first chapter once complete', async () => {
+    const root = build('unknown')
+    const partial = { chapters: [{ id: 153571, number: 5 }], pending: true }
+    const done = {
+      chapters: [
+        { id: 153596, number: 1 },
+        { id: 153571, number: 5 },
+      ],
+      pending: false,
+    }
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, json: async () => ({ data: partial }) })
+    vi.stubGlobal('fetch', fetchMock)
+    vi.useFakeTimers()
+    const first = loadAndRead(root)
+    await vi.advanceTimersByTimeAsync(20000)
+    await first
+    vi.useRealTimers()
+    expect(navigate).not.toHaveBeenCalled()
+    respond(done)
+    click('[data-manga-read-retry]')
+    await settle()
+    expect(
+      (root.querySelector('[data-manga-read-error]') as HTMLElement).hidden
+    ).toBe(true)
+    expect(playMangaChapter).toHaveBeenCalledWith(
+      expect.objectContaining({ chapterId: '153596' })
+    )
+    expect(navigate).toHaveBeenCalledWith('/manga/7/chapter/153596')
+  })
+
+  it('keeps the generic message for a failed request', async () => {
+    const root = build('unknown')
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('down')))
+    vi.useFakeTimers()
+    const pending = loadAndRead(root)
+    await vi.advanceTimersByTimeAsync(20000)
+    await pending
+    vi.useRealTimers()
+    expect(
+      root.querySelector('[data-manga-read-error-message]')?.textContent
+    ).toBe('Could not load the chapters.')
   })
 
   it('disables itself when the list settles empty', async () => {

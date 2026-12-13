@@ -5,8 +5,9 @@
  * @remarks
  * `ready`: launches the chapter through `playMangaChapter` (what a chapter
  * row does) and lets the link navigate softly. `unknown`: shows a loading
- * state, waits for the chapter list, then launches and navigates; a failure
- * shows an inline error with Retry. Modified clicks keep the plain href.
+ * state, waits for the chapter list, then launches and navigates; a failure,
+ * or a list still pending at the deadline, shows an inline error with Retry
+ * (a partial list is never opened). Modified clicks keep the plain href.
  */
 import { playMangaChapter } from '@player/commands'
 import { navigateTo } from '@player/components/MediaShell/browser'
@@ -31,9 +32,19 @@ const setBusy = (root: HTMLElement, busy: boolean): void => {
   }
 }
 
-const showError = (root: HTMLElement, visible: boolean): void => {
+const ERROR_COPY = 'Could not load the chapters.'
+const PENDING_COPY = 'Chapters are still loading. Try again in a moment.'
+
+const showError = (
+  root: HTMLElement,
+  visible: boolean,
+  message: string = ERROR_COPY
+): void => {
   const error = root.querySelector<HTMLElement>('[data-manga-read-error]')
-  if (error) error.hidden = !visible
+  if (!error) return
+  const text = error.querySelector('[data-manga-read-error-message]')
+  if (text) text.textContent = message
+  error.hidden = !visible
 }
 
 const loadList = (root: HTMLElement) => async () => {
@@ -97,7 +108,7 @@ export const loadAndRead = async (root: HTMLElement): Promise<void> => {
     if (label) label.textContent = 'No chapters yet'
     return
   }
-  showError(root, true)
+  showError(root, true, result.status === 'pending' ? PENDING_COPY : ERROR_COPY)
 }
 
 /** Delegated click handler (bound once on `document`). */

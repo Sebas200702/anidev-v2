@@ -27,6 +27,7 @@ export type ReadState =
 export type AwaitedChapters =
   | { status: 'ready'; chapters: ReadChapter[] }
   | { status: 'empty' }
+  | { status: 'pending' }
   | { status: 'error' }
 
 /** Dependencies of {@link awaitChapters}, injectable for tests. */

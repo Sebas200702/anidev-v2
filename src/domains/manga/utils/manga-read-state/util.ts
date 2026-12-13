@@ -53,9 +53,9 @@ export const resolveReadState = ({
  * Polls `load` until the list is settled (or the deadline passes).
  *
  * @remarks
- * A deadline with a partial list still opens the reader at the lowest known
- * chapter; a deadline with nothing (or only failures) is an `error` the
- * button turns into a Retry.
+ * A deadline while the list is still `pending` is `pending` (a partial list
+ * cannot prove which chapter is first, so it is never opened); a deadline
+ * with nothing but failures is an `error`. Both become a Retry in the button.
  */
 export const awaitChapters = async ({
   load,
@@ -65,7 +65,7 @@ export const awaitChapters = async ({
   timeoutMs = READ_TIMEOUT_MS,
 }: AwaitChaptersOptions): Promise<AwaitedChapters> => {
   const deadline = now() + timeoutMs
-  let partial: ReadChapter[] = []
+  let isPending = false
   for (;;) {
     try {
       const { chapters, pending } = await load()
@@ -74,7 +74,7 @@ export const awaitChapters = async ({
           ? { status: 'ready', chapters }
           : { status: 'empty' }
       }
-      partial = chapters
+      isPending = true
     } catch {
       // keep polling until the deadline
     }
@@ -82,7 +82,5 @@ export const awaitChapters = async ({
     await sleep(intervalMs)
     if (now() >= deadline) break
   }
-  return partial.length > 0
-    ? { status: 'ready', chapters: partial }
-    : { status: 'error' }
+  return isPending ? { status: 'pending' } : { status: 'error' }
 }
