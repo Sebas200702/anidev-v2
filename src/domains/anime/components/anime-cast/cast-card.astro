@@ -13,6 +13,7 @@
  */
 import { formatPersonName } from '@anime/utils/person-name'
 import type { AnimeCharacter } from '@anime/types'
+import { buildCharacterHref, buildPersonHref } from '@search/utils/entity-href'
 import CastPortrait from './cast-portrait.astro'
 import { pickVoiceActor } from './helpers'
 import type { CastLanguage } from './types'
@@ -27,9 +28,15 @@ interface Props {
 const { character, languages, active } = Astro.props as Props
 const { name, role, imageUrl, voiceActors } = character
 const characterName = name ? formatPersonName(name) : 'Unknown character'
+const characterHref = name ? buildCharacterHref(name) : undefined
 const voices = languages.map((language) => {
   const actor = pickVoiceActor(voiceActors, language.id)
-  return { ...language, actor, actorName: actor && formatPersonName(actor.name) }
+  return {
+    ...language,
+    actor,
+    actorName: actor && formatPersonName(actor.name),
+    actorHref: actor && buildPersonHref(actor.name),
+  }
 })
 ---
 
@@ -54,12 +61,20 @@ const voices = languages.map((language) => {
         )
       }
       <p class="font-heading line-clamp-2 text-sm font-bold text-white md:text-base">
-        {characterName}
+        {
+          characterHref ? (
+            <a href={characterHref} class="focus-visible:outline-focus underline-offset-4 hover:underline focus-visible:outline-2">
+              {characterName}
+            </a>
+          ) : (
+            characterName
+          )
+        }
       </p>
     </div>
   </div>
   {
-    voices.map(({ id, label, actor, actorName }) => (
+    voices.map(({ id, label, actor, actorName, actorHref }) => (
       <div
         data-cast-voice={id}
         hidden={id !== active}
@@ -73,7 +88,13 @@ const voices = languages.map((language) => {
               actor ? 'text-on-surface' : 'text-on-surface-muted',
             ]}
           >
-            {actorName ?? 'Unknown'}
+            {actorHref ? (
+              <a href={actorHref} class="focus-visible:outline-focus underline-offset-4 hover:underline focus-visible:outline-2">
+                {actorName}
+              </a>
+            ) : (
+              (actorName ?? 'Unknown')
+            )}
           </p>
         </div>
         <span class="border-editorial-accent ring-surface-raised relative -mt-7 size-14 shrink-0 overflow-hidden rounded-full border-[3px] ring-[3px]">

@@ -8,6 +8,7 @@
  * link to the producer search; genres and themes render as two-column tiles
  * via the shared `GenreTag` linking to the genre search. The
  * sticky positioning belongs to the composer's `<aside>`, not to this panel.
+ * Manga pages pass their own `rows` and `genres` instead of an anime `full`.
  *
  * @example
  * ```astro
@@ -19,17 +20,22 @@ import { IconInfoCircle, IconTag } from '@tabler/icons-react'
 import { INFO_ROW_ICONS } from './constants'
 import { GenreTag } from '@components/genre-tag'
 import { buildInfoRows, getGenreLinks } from './helpers'
+import type { InfoLink, InfoRow } from './types'
 
 interface Props {
-  full: AnimeFullDetails
+  full?: AnimeFullDetails
+  /** Information rows; derived from `full` when omitted. */
+  rows?: InfoRow[]
+  /** Genre tiles; derived from `full` when omitted. */
+  genres?: InfoLink[]
 }
 
-const { full } = Astro.props as Props
-const rows = buildInfoRows(full).map((row) => ({
+const { full, rows: givenRows, genres: givenGenres } = Astro.props as Props
+const rows = (givenRows ?? (full ? buildInfoRows(full) : [])).map((row) => ({
   ...row,
   RowIcon: INFO_ROW_ICONS[row.label],
 }))
-const genres = getGenreLinks(full)
+const genres = givenGenres ?? (full ? getGenreLinks(full) : [])
 const linkClass =
   'text-on-surface hover:text-editorial-ink focus-visible:outline-focus underline decoration-border-strong underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2'
 ---
