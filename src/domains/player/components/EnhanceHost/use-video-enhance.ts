@@ -8,6 +8,7 @@
  * Playback. While the canvas is on screen the plain video stays underneath
  * but invisible, so Picture in Picture keeps showing the original picture.
  */
+import { bindEnhancerSuspend, castController } from '@player/cast'
 import { createVideoClock } from '@player/filters'
 import {
   createVideoEnhance,
@@ -19,6 +20,7 @@ import {
 } from '@player/services/enhance'
 import { usePlayerStore } from '@player/stores/use-player-store'
 import { useEffect, useRef } from 'react'
+import { createSuspendGate, type SuspendGate } from './suspend-gate'
 
 const REMOTE_EVENTS = ['connecting', 'connect', 'disconnect'] as const
 
@@ -29,6 +31,7 @@ export const useVideoEnhance = (surface: HTMLElement | null): void => {
   const flow = useRef<VideoEnhance | null>(null)
   const latest = useRef(settings)
   latest.current = settings
+  const gate = useRef<SuspendGate | null>(null)
 
   useEffect(() => {
     if (!surface) return
@@ -47,6 +50,12 @@ export const useVideoEnhance = (surface: HTMLElement | null): void => {
         onAutoDisable: turnOffEnhance,
       })
       flow.current = created
+      // Filters stay off while the picture is remote (Remote Playback) or cast.
+      const suspendGate = createSuspendGate((value) => created.suspend(value))
+      gate.current = suspendGate
+      const stopCast = bindEnhancerSuspend(castController.store, {
+        suspend: suspendGate.setCasting,
+      })
       const resync = () => void created.sync(latest.current)
       let timer: ReturnType<typeof setTimeout> | undefined
       const onResize = () => {
@@ -67,6 +76,8 @@ export const useVideoEnhance = (surface: HTMLElement | null): void => {
         video.removeEventListener('loadedmetadata', resync)
         for (const name of REMOTE_EVENTS)
           remote?.removeEventListener(name, onRemote)
+        stopCast()
+        gate.current = null
         created.dispose()
         flow.current = null
       }
@@ -90,5 +101,5 @@ export const useVideoEnhance = (surface: HTMLElement | null): void => {
   }, [surface])
 
   useEffect(() => void flow.current?.sync(settings), [settings])
-  useEffect(() => flow.current?.suspend(isRemote), [isRemote])
+  useEffect(() => gate.current?.setRemote(isRemote), [isRemote])
 }
