@@ -24,4 +24,11 @@ export interface PersonSections {
   backdropUrl?: string
   /** 1-based page of the active full tab. */
   page: number
+  /** Works behind the picked bar or position (Overview only). */
+  drill?: DrillSelection & { list: PersonCredit[] }
 }
+
+/** What the chart or the positions list drills into, and how many to list. */
+export type DrillSelection =
+  | { kind: 'decade'; decade: number; limit: number }
+  | { kind: 'position'; position: string; limit: number }

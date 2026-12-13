@@ -32,6 +32,7 @@ import {
   getPersonSubtitle,
   getPersonTabs,
 } from './helpers'
+import { PERSON_TAB_ICONS } from './tab-icons'
 import type { PersonDetailsProps as Props } from './types'
 
 const { tab, profile, sections } = Astro.props as Props
@@ -63,7 +64,7 @@ const languages = (stats?.languages ?? []).map(({ language }) => ({
   imageShape="round"
   backdropUrl={sections.backdropUrl}
   stat={getPersonStat(profile, stats)}
-  tabs={getPersonTabs(profile)}
+  tabs={getPersonTabs(profile).map((entry) => ({ ...entry, Icon: PERSON_TAB_ICONS[entry.id] }))}
   activeTab={tab}
   label="Person"
 >

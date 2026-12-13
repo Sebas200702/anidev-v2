@@ -9,15 +9,19 @@
  * Credits lists every credited work (anime, then manga) and Roles every voice
  * role; both are paged (`?page=N`). A section without data renders nothing.
  */
-import { BarList, ColumnChart, EntitySection } from '@components/entity-page'
+import { EntitySection } from '@components/entity-page'
 import { AboutText } from '@people/components/about-text'
 import { CreditRow } from '@people/components/credit-row'
+import { CreditDrilldown } from '@people/components/credit-drilldown'
+import { DecadeChart } from '@people/components/decade-chart'
 import { PageNav } from '@people/components/page-nav'
+import { PositionList } from '@people/components/position-list'
 import { RoleCard } from '@people/components/role-card'
 import { PEOPLE_OVERVIEW_LIMITS, PEOPLE_PAGE_SIZE } from '@people/constants'
 import type { PersonProfile } from '@people/types'
 import type { PersonSections } from '@people/utils/load-person-sections'
 import { buildPersonHref } from '@people/utils/people-href'
+import { getDrillView, getDecadeHref, getPositionHref } from './drill'
 import { getDecadeBars } from './facts'
 import { isVoiceActor } from './helpers'
 import type { PersonPageTab } from './types'
@@ -34,7 +38,13 @@ const { stats, voices, animeCredits, mangaCredits, page } = sections
 const isOverview = tab === 'overview'
 const credits = animeCredits.list.length > 0 ? animeCredits : mangaCredits
 const creditTotal = Math.max(animeCredits.total, mangaCredits.total)
-const bars = getDecadeBars(stats)
+const bars = getDecadeBars(stats).map((bar, index) => ({
+  ...bar,
+  href: getDecadeHref(profile, stats?.animeByDecade[index]?.decade ?? 0),
+}))
+const { drill } = sections
+const view = drill ? getDrillView(profile, stats, drill, drill.list.length) : undefined
+const isDecadePick = drill?.kind === 'decade'
 const showLanguage = (stats?.languages.length ?? 0) > 1
 const hrefOf = (id: PersonPageTab) => buildPersonHref(profile, id)
 const positions = (stats?.positions ?? []).slice(0, PEOPLE_OVERVIEW_LIMITS.positions)
@@ -51,7 +61,13 @@ const positions = (stats?.positions ?? []).slice(0, PEOPLE_OVERVIEW_LIMITS.posit
   isOverview && positions.length > 0 && (
     <EntitySection id="positions" title="Positions" kanji="役職">
       <p slot="meta" class="plate-label">{stats?.positions.length}</p>
-      <BarList bars={positions.map(({ name, count }) => ({ label: name, value: count }))} />
+      <PositionList
+        positions={positions.map((position) => ({ ...position, href: getPositionHref(profile, position.name) }))}
+        selected={drill?.kind === 'position' ? drill.position : undefined}
+      />
+      {drill && view && !isDecadePick && (
+        <CreditDrilldown noun="works" credits={drill.list} {...view} />
+      )}
     </EntitySection>
   )
 }
@@ -117,7 +133,10 @@ const positions = (stats?.positions ?? []).slice(0, PEOPLE_OVERVIEW_LIMITS.posit
       <p slot="meta" class="plate-label">
         {(stats?.voicedAnime ?? 0).toLocaleString('en-US')} anime
       </p>
-      <ColumnChart bars={bars} unit="anime" />
+      <DecadeChart bars={bars} unit="anime" selected={isDecadePick ? view?.title : undefined} />
+      {drill && view && isDecadePick && (
+        <CreditDrilldown noun="anime" credits={drill.list} {...view} />
+      )}
     </EntitySection>
   )
 }

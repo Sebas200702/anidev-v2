@@ -1,0 +1,70 @@
+---
+/**
+ * DecadeChart — works per decade as labelled columns over dashed gridlines.
+ *
+ * @module domains/people/components/decade-chart/DecadeChart
+ * @remarks
+ * Presentational and CSS-only. Every decade is labelled under its bar and its
+ * count sits above it; the peak takes the brand accent, the rest a muted brand
+ * tone. Hover or keyboard focus on a column shows its count and share.
+ * With an `href` a column is a link (the chart drills down through the URL,
+ * no JS); `selected` marks one with `aria-current`. Columns without one are
+ * focusable with a screen-reader sentence; the visual
+ * layer is `aria-hidden`. Bars grow in on first paint unless the user prefers
+ * reduced motion. Decade labels shorten (`'80s`) in narrow containers.
+ *
+ * @example
+ * ```astro
+ * <DecadeChart unit="anime" bars={[{ label: '2010s', value: 120 }, { label: '2020s', value: 212 }]} />
+ * ```
+ */
+import { getDecadeSummary, getNiceMax, getTicks } from './scale'
+import DecadeColumn from './DecadeColumn.astro'
+import DecadeGrid from './DecadeGrid.astro'
+import type { DecadeBar } from './types'
+
+interface Props {
+  bars: DecadeBar[]
+  /** What one unit counts (`anime`), for the tooltip and the summary. */
+  unit: string
+  /** Label of the picked decade (`2010s`); dims the others. */
+  selected?: string
+}
+
+const { bars, unit, selected } = Astro.props as Props
+const hasSelection =
+  selected !== undefined && bars.some(({ label }) => label === selected)
+const peak = Math.max(0, ...bars.map(({ value }) => value))
+const niceMax = getNiceMax(peak)
+const total = bars.reduce((sum, { value }) => sum + value, 0)
+const ticks = getTicks(peak)
+const summary = getDecadeSummary(bars, unit)
+---
+
+{
+  bars.length > 0 && (
+    <figure class="@container m-0">
+      <div class="relative h-56">
+        <DecadeGrid ticks={ticks} />
+        <ol
+          aria-label={summary}
+          class="absolute inset-y-0 right-0 left-9 grid auto-cols-fr grid-flow-col gap-1.5 @sm:gap-3"
+        >
+          {bars.map((bar, index) => (
+            <DecadeColumn
+              {...bar}
+              index={index}
+              isLast={index === bars.length - 1}
+              isSelected={bar.label === selected}
+              hasSelection={hasSelection}
+              niceMax={niceMax}
+              peak={peak}
+              total={total}
+              unit={unit}
+            />
+          ))}
+        </ol>
+      </div>
+    </figure>
+  )
+}

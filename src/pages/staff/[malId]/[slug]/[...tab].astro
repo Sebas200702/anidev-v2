@@ -16,6 +16,7 @@ import {
   PersonDetails,
 } from '@people/components/person-details'
 import { parsePage } from '@people/components/page-nav/helpers'
+import { parseDrillSelection } from '@people/utils/decade-selection'
 import { loadPersonSections } from '@people/utils/load-person-sections'
 import { buildPersonHref } from '@people/utils/people-href'
 import { resolvePersonPage } from '@people/utils/resolve-people-page'
@@ -44,7 +45,12 @@ if (ok && !getPersonTabAvailability(ok.profile)[ok.tab]) {
   return Astro.redirect(buildPersonHref(ok.profile, 'overview'), 302)
 }
 const sections = ok
-  ? await loadPersonSections(ok.profile, ok.tab, page)
+  ? await loadPersonSections(
+      ok.profile,
+      ok.tab,
+      page,
+      parseDrillSelection(Astro.url.searchParams)
+    )
   : undefined
 if (ok && sections && page > 1) {
   const { voices, animeCredits, mangaCredits } = sections

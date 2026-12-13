@@ -1,0 +1,82 @@
+---
+/**
+ * CreditDrilldown — the works behind a picked bar or position.
+ *
+ * @module domains/people/components/credit-drilldown/CreditDrilldown
+ * @remarks
+ * Server-rendered under the chart or list that was picked: a mono header with
+ * the title and the total, a `Clear` link, the works (newest first, capped by
+ * the page route) and a `Show N more` link. Both controls are plain links to
+ * the URL that represents the new state, so the view is shareable and works
+ * without JS. The region is `aria-live` so a client-side navigation announces
+ * what changed.
+ *
+ * @example
+ * ```astro
+ * <CreditDrilldown title="2010s" noun="anime" total={318} credits={credits}
+ *   clearHref="/staff/65/x#decades" moreHref="/staff/65/x?decade=2010&show=48#decades" moreCount={24} />
+ * ```
+ */
+import { DecadeLabel } from '@people/components/decade-chart'
+import { CreditRow } from '@people/components/credit-row'
+import type { PersonCredit } from '@people/types'
+
+interface Props {
+  /** Decade (`2010s`) or position name. */
+  title: string
+  /** What the total counts (`anime`, `works`). */
+  noun: string
+  total: number
+  credits: PersonCredit[]
+  clearHref: string
+  moreHref?: string
+  moreCount?: number
+}
+
+const {
+  title,
+  noun,
+  total,
+  credits,
+  clearHref,
+  moreHref,
+  moreCount = 0,
+} = Astro.props as Props
+const linkClass =
+  'font-label text-on-surface-muted hover:text-on-surface focus-visible:outline-focus text-[11px] tracking-[0.18em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2'
+---
+
+<div
+  aria-live="polite"
+  class="border-border-strong mt-6 flex flex-col gap-3 border border-dashed p-4"
+>
+  <div class="flex items-center justify-between gap-3">
+    <h3
+      class="font-label text-editorial-ink text-xs font-bold tracking-[0.18em] uppercase"
+    >
+      <DecadeLabel label={title} />{` · ${total.toLocaleString('en-US')} ${noun}`}
+    </h3>
+    <a href={clearHref} class={linkClass}>Clear ✕</a>
+  </div>
+  {
+    credits.length > 0 ? (
+      <ul class="grid grid-cols-[minmax(0,1fr)] gap-x-10 xl:grid-cols-2">
+        {credits.map((credit) => (
+          <CreditRow credit={credit} />
+        ))}
+      </ul>
+    ) : (
+      <p class="text-on-surface-muted text-sm">Nothing credited here.</p>
+    )
+  }
+  {
+    moreHref && (
+      <a
+        href={moreHref}
+        class={`${linkClass} border-border-strong self-start border border-dashed px-3 py-2`}
+      >
+        Show {moreCount} more
+      </a>
+    )
+  }
+</div>
