@@ -13,6 +13,7 @@
  */
 import { playerStore } from '@player/stores/use-player-store/store'
 import { parseMusicId } from '@player/utils/music-item'
+import { hasUserActivation } from './activation'
 import { PREVIEW_PRESS_SLOP_PX } from './constants'
 import { createHoverPreview } from './hover'
 import { previewSlot } from './service'
@@ -45,15 +46,21 @@ let dispose: (() => void) | undefined
  */
 export const initPreviewHover = (): (() => void) => {
   dispose?.()
+  let sawGesture = false
   const hover = createHoverPreview<HTMLElement>({
     slot: previewSlot,
     getActiveId() {
       const { status, musicId } = previewStore.getState()
       return status === 'playing' || status === 'loading' ? musicId : undefined
     },
-    isHoverEnabled: () => playerStore.getState().prefs.previewOnHover,
+    isHoverEnabled: () =>
+      playerStore.getState().prefs.previewOnHover &&
+      hasUserActivation(navigator, sawGesture),
   })
   let marked: HTMLElement | undefined
+  const onGesture = () => {
+    sawGesture = true
+  }
   let touch: { x: number; y: number } | undefined
   let touchedAt = 0
 
@@ -122,6 +129,8 @@ export const initPreviewHover = (): (() => void) => {
     if (owner) hover.leave(owner)
   }
 
+  document.addEventListener('pointerdown', onGesture, true)
+  document.addEventListener('keydown', onGesture, true)
   document.addEventListener('pointerover', onOver)
   document.addEventListener('pointerout', onOut)
   document.addEventListener('pointerdown', onDown)
@@ -134,6 +143,8 @@ export const initPreviewHover = (): (() => void) => {
   dispose = () => {
     onLeavePage()
     unsubscribe()
+    document.removeEventListener('pointerdown', onGesture, true)
+    document.removeEventListener('keydown', onGesture, true)
     document.removeEventListener('pointerover', onOver)
     document.removeEventListener('pointerout', onOut)
     document.removeEventListener('pointerdown', onDown)

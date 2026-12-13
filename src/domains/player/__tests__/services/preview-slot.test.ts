@@ -99,15 +99,55 @@ describe('preview slot', () => {
     expect(store.getState().status).toBe('idle')
   })
 
-  it('marks a track without a preview as unavailable', async () => {
+  it('falls back to the track audio when there is no preview', async () => {
+    fetchUrl.mockResolvedValueOnce(undefined)
+    playMain()
+    const { slot, store } = setup()
+    await slot.start(7)
+    expect(audio.src).toBe('/media/music/7/audio')
+    expect(store.getState()).toMatchObject({ musicId: 7, status: 'playing' })
+    expect(controls.pause).toHaveBeenCalledTimes(1)
+  })
+
+  it('seeks the fallback to 30% once the duration is known and plays 30 s', async () => {
     fetchUrl.mockResolvedValueOnce(undefined)
     const { slot, store } = setup()
     await slot.start(7)
-    expect(store.getState()).toMatchObject({
-      musicId: 7,
-      status: 'unavailable',
-    })
-    expect(audio.play).not.toHaveBeenCalled()
+    audio.duration = 200
+    audio.emit('loadedmetadata')
+    expect(audio.currentTime).toBe(60)
+    audio.currentTime = 72
+    audio.emit('timeupdate')
+    expect(store.getState()).toMatchObject({ position: 12, duration: 30 })
+    audio.currentTime = 90
+    audio.emit('timeupdate')
+    expect(store.getState().status).toBe('idle')
+  })
+
+  it('shows the ring only after the fallback audio starts', async () => {
+    fetchUrl.mockResolvedValueOnce(undefined)
+    let release = () => {}
+    audio.play.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve
+        })
+    )
+    const { slot, store } = setup()
+    const started = slot.start(7)
+    await flush()
+    expect(store.getState().status).toBe('loading')
+    release()
+    await started
+    expect(store.getState().status).toBe('playing')
+  })
+
+  it('marks a track as unavailable when neither source plays', async () => {
+    fetchUrl.mockResolvedValueOnce(undefined)
+    audio.play.mockRejectedValueOnce(new Error('404'))
+    const { slot, store } = setup()
+    await slot.start(7)
+    expect(store.getState().status).toBe('error')
   })
 
   it('leaves the main player alone when the viewer starts it again', async () => {
@@ -143,6 +183,15 @@ describe('preview slot', () => {
     first.emit('error')
     first.emit('ended')
     expect(store.getState()).toMatchObject({ musicId: 8, status: 'playing' })
+  })
+
+  it('stays silent when autoplay is blocked', async () => {
+    audio.play.mockRejectedValueOnce(
+      new DOMException('blocked', 'NotAllowedError')
+    )
+    const { slot, store } = setup()
+    await slot.start(7)
+    expect(store.getState().status).toBe('idle')
   })
 
   it('shows an error when playback is refused and still resumes the queue', async () => {

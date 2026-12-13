@@ -15,6 +15,7 @@ import { playerStore as defaultPlayerStore } from '@player/stores/use-player-sto
 import type { StoreApi } from 'zustand/vanilla'
 import { fetchPreviewUrl, logPreviewPlay } from './client'
 import { PREVIEW_MAX_SECONDS } from './constants'
+import { getFallbackStart, getFallbackUrl } from './fallback'
 import { previewStore } from './store'
 import type { PreviewState } from './types'
 
@@ -51,6 +52,8 @@ export const createPreviewSlot = (deps: PreviewDeps = {}): PreviewSlot => {
   let abort: AbortController | undefined
   let hasPausedMain = false
   let unwatch: (() => void) | undefined
+  /** Second the current window starts at (non-zero for the fallback). */
+  let offset = 0
 
   const set = (change: Partial<PreviewState>) => store.setState(change)
 
@@ -85,12 +88,11 @@ export const createPreviewSlot = (deps: PreviewDeps = {}): PreviewSlot => {
   const onProgress = () => {
     if (!audio) return
     const hasDuration = Number.isFinite(audio.duration) && audio.duration > 0
-    const duration = Math.min(
-      PREVIEW_MAX_SECONDS,
-      hasDuration ? audio.duration : PREVIEW_MAX_SECONDS
-    )
-    if (audio.currentTime >= duration) return finish(true)
-    set({ position: audio.currentTime, duration })
+    const remaining = hasDuration ? audio.duration - offset : Infinity
+    const duration = Math.min(PREVIEW_MAX_SECONDS, remaining)
+    const elapsed = audio.currentTime - offset
+    if (elapsed >= duration) return finish(true)
+    set({ position: Math.max(0, elapsed), duration })
   }
 
   return {
@@ -102,14 +104,17 @@ export const createPreviewSlot = (deps: PreviewDeps = {}): PreviewSlot => {
       set({ musicId, status: 'loading', position: 0, duration: 0 })
       const url = await fetchUrl(musicId, mine.signal)
       if (mine.signal.aborted) return
-      if (!url) {
-        hasPausedMain = false
-        if (wasPaused) controls.play()
-        return set({ status: 'unavailable' })
-      }
       const element = createAudio()
       audio = element
-      element.src = url
+      offset = 0
+      element.src = url ?? getFallbackUrl(musicId)
+      if (!url)
+        // No match: play a window of the track's own audio, past the intro.
+        element.addEventListener('loadedmetadata', () => {
+          if (audio !== element) return
+          offset = getFallbackStart(element.duration)
+          element.currentTime = offset
+        })
       // A released element can still fire (clearing `src` raises `error`).
       const ifCurrent = (run: () => void) => () => {
         if (audio === element) run()
@@ -125,8 +130,11 @@ export const createPreviewSlot = (deps: PreviewDeps = {}): PreviewSlot => {
       )
       try {
         await element.play()
-      } catch {
-        if (audio === element) finish(true, 'error')
+      } catch (error) {
+        // Autoplay refused (no user activation yet): stay silent, no ring.
+        const isBlocked =
+          error instanceof DOMException && error.name === 'NotAllowedError'
+        if (audio === element) finish(true, isBlocked ? 'idle' : 'error')
         return
       }
       if (mine.signal.aborted) return
