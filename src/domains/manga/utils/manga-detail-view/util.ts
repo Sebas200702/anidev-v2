@@ -9,14 +9,12 @@
  * rest to the catalog view that lists them (see `@search/utils/entity-href`).
  */
 import type { AnimeCharacter, AnimeStaff } from '@anime/types'
-import type { InfoLink, InfoRow } from '@anime/components/anime-info-aside'
+import type { InfoLink } from '@anime/components/anime-info-aside'
 import type { MangaFullDetails } from '@manga/types'
-import { MANGA_MAGAZINE_ROLE } from '@manga/constants'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import {
   buildDemographicHref,
   buildGenreHref,
-  buildMagazineHref,
   buildThemeHref,
 } from '@search/utils/entity-href'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
@@ -63,37 +61,6 @@ export const toStaffCredits = (
     credits.set(staffId, entry)
   }
   return [...credits.values()]
-}
-
-/** Serialization magazines of the work, linked to their manga catalog view. */
-export const getMagazineLinks = (
-  publishers: MangaFullDetails['publishers']
-): InfoLink[] =>
-  publishers
-    .filter(({ role, name }) => role === MANGA_MAGAZINE_ROLE && name)
-    .map(({ producerId, name }) => ({
-      name,
-      href: buildMagazineHref(producerId),
-    }))
-
-/** Information rows in display order; unknown values are left out. */
-export const buildMangaInfoRows = (manga: MangaFullDetails): InfoRow[] => {
-  const magazines = getMagazineLinks(manga.publishers)
-  const rows: InfoRow[] = [
-    { label: 'Type', value: manga.type },
-    { label: 'Status', value: manga.status },
-    { label: 'Volumes', value: manga.volumes ? String(manga.volumes) : '' },
-    { label: 'Chapters', value: manga.chapters ? String(manga.chapters) : '' },
-    {
-      label: 'Serialization',
-      value: magazines.length
-        ? magazines.map(({ name }) => name).join(', ')
-        : (manga.serialization ?? ''),
-      links: magazines.length ? magazines : undefined,
-    },
-    { label: 'Published', value: manga.publishedFrom?.slice(0, 10) ?? '' },
-  ]
-  return rows.filter(({ value }) => value !== '')
 }
 
 /**

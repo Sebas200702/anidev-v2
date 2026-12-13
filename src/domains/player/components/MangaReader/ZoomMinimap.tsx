@@ -1,0 +1,57 @@
+/**
+ * ZoomMinimap — viewport map and "Reset zoom" pill shown while zoomed.
+ *
+ * @module domains/player/components/MangaReader/ZoomMinimap
+ * @remarks
+ * Mockup FIG. 19: a 64px thumbnail of the page with the visible part
+ * outlined, bottom right, and the pill that returns to the fit mode.
+ */
+import type { FractionRect } from '@player/utils/manga-zoom'
+import { IconRefresh } from '@tabler/icons-react'
+
+/** Props of {@link ZoomMinimap}. */
+export interface ZoomMinimapProps {
+  url: string
+  rect: FractionRect
+  onReset: () => void
+}
+
+const percent = (value: number) =>
+  `${(value * 100).toFixed(2).replace(/\.?0+$/, '')}%`
+
+/** Minimap plus reset pill. */
+export function ZoomMinimap({ url, rect, onReset }: ZoomMinimapProps) {
+  return (
+    <>
+      <button
+        type="button"
+        onClick={onReset}
+        className="font-label bg-surface/80 rounded-editorial focus-visible:outline-focus absolute bottom-5 left-1/2 z-20 inline-flex h-9 -translate-x-1/2 cursor-pointer items-center gap-2 border-2 border-neutral-50 px-4 text-[11px] tracking-[0.18em] whitespace-nowrap text-neutral-50 uppercase backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
+        <IconRefresh aria-hidden="true" className="size-4" />
+        Reset zoom
+      </button>
+      <div
+        data-manga-minimap
+        aria-hidden="true"
+        className="bg-surface/85 rounded-editorial pointer-events-none absolute right-3 bottom-5 z-20 aspect-[2/3] w-16 border border-neutral-400"
+      >
+        <img
+          src={url}
+          alt=""
+          className="size-full object-cover opacity-50"
+          draggable={false}
+        />
+        <i
+          className="border-brand-300 bg-brand-300/15 absolute border-2"
+          style={{
+            left: percent(rect.left),
+            top: percent(rect.top),
+            width: percent(rect.width),
+            height: percent(rect.height),
+          }}
+        />
+      </div>
+    </>
+  )
+}

@@ -5,8 +5,11 @@
  */
 export {
   BRIGHTNESS_RANGE,
+  CROP_STRENGTHS,
+  NIGHT_RANGE,
+  buildCropScale,
   DEFAULT_VISUAL,
   buildVisualFilter,
   parseVisual,
 } from './util'
-export type { ReaderBackground, VisualSettings } from './util'
+export type { CropStrength, ReaderBackground, VisualSettings } from './util'

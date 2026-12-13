@@ -8,24 +8,42 @@
 import { DEFAULT_VISUAL } from '@player/utils/manga-visual'
 import { mangaPagesFixture } from '../../fixtures'
 import { ChapterEndCard } from './ChapterEndCard'
+import { EmptyChapter } from './EmptyChapter'
+import { ImmersiveShowcase } from './ImmersiveShowcase'
+import { PageErrorShowcase } from './PageErrorShowcase'
+import { ProgressRail } from './ProgressRail'
 import { SettingsSheet } from './SettingsSheet'
 import { ThumbnailTray } from './ThumbnailTray'
 
 interface Props {
-  part: 'end' | 'tray' | 'settings'
+  part:
+    | 'end'
+    | 'tray'
+    | 'settings'
+    | 'immersive'
+    | 'hidden-chrome'
+    | 'empty'
+    | 'page-error'
+  direction?: 'rtl' | 'ltr' | 'vertical'
+  isTrayOpen?: boolean
   isReducedMotion?: boolean
 }
 
-const { part, isReducedMotion = false } = Astro.props as Props
+const {
+  part,
+  direction = 'rtl',
+  isTrayOpen = false,
+  isReducedMotion = false,
+} = Astro.props as Props
 const noop = () => {}
 ---
 
-<div class="bg-surface relative h-[28rem] overflow-hidden rounded-lg">
+<div class="bg-surface relative h-[28rem] overflow-hidden">
   {
     part === 'end' && (
       <ChapterEndCard
         chapterNumber={118}
-        nextLabel="Siguiente · Cap. 119"
+        nextLabel="Next · Ch. 119"
         onNext={noop}
         onRestart={noop}
       />
@@ -49,8 +67,37 @@ const noop = () => {}
         isReducedMotion={isReducedMotion}
         onVisual={noop}
         onAnimation={noop}
+        isEnhanced={false}
+        onEnhance={noop}
+        onOpenImagePrefs={noop}
         onClose={noop}
       />
     )
   }
+  {
+    part === 'immersive' && (
+      <ImmersiveShowcase direction={direction} isTrayOpen={isTrayOpen} />
+    )
+  }
+  {
+    part === 'hidden-chrome' && (
+      <ProgressRail
+        position={6}
+        total={48}
+        direction={direction}
+        isContinuous={direction === 'vertical'}
+      />
+    )
+  }
+  {
+    part === 'empty' && (
+      <EmptyChapter
+        hasPrevious
+        hasNext
+        onPrevious={noop}
+        onNext={noop}
+      />
+    )
+  }
+  {part === 'page-error' && <PageErrorShowcase client:load />}
 </div>

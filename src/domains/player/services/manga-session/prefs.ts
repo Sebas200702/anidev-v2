@@ -9,12 +9,26 @@
 import { PAGE_ANIMATIONS } from '@player/utils/manga-animation'
 import type { PageAnimation } from '@player/utils/manga-animation'
 import { parseVisual } from '@player/utils/manga-visual'
+import type { ReadingState } from '@player/engines/manga'
 import type { MangaReaderPrefs } from './types'
 
 /** `localStorage` key of the reader preferences. */
 export const MANGA_PREFS_KEY = 'anidev:manga:reader-prefs'
 
 const FITS = ['width', 'height', 'original'] as const
+
+const MODES = ['single', 'double', 'vertical', 'horizontal'] as const
+const DIRECTIONS = ['rtl', 'ltr', 'vertical'] as const
+
+/** The stored layout, or nothing when it is missing or invalid. */
+const parseReading = (value: unknown): { reading?: ReadingState } => {
+  const { mode, direction } = (value ?? {}) as Record<string, unknown>
+  const validMode = MODES.find((item) => item === mode)
+  const validDirection = DIRECTIONS.find((item) => item === direction)
+  return validMode && validDirection
+    ? { reading: { mode: validMode, direction: validDirection } }
+    : {}
+}
 
 /** Reads the stored preferences, with defaults for anything missing. */
 export const loadPrefs = (storage?: Storage): MangaReaderPrefs => {
@@ -33,13 +47,47 @@ export const loadPrefs = (storage?: Storage): MangaReaderPrefs => {
     ? (raw.animation as PageAnimation)
     : 'slide'
   const fit = FITS.find((value) => value === raw.fit) ?? 'height'
-  return { animation, fit, visual: parseVisual(JSON.stringify(raw.visual)) }
+  return {
+    animation,
+    fit,
+    visual: parseVisual(JSON.stringify(raw.visual)),
+    ...parseReading(raw.reading),
+  }
 }
 
 /** Stores the preferences; failures are ignored. */
 export const savePrefs = (prefs: MangaReaderPrefs, storage?: Storage): void => {
   try {
     storage?.setItem(MANGA_PREFS_KEY, JSON.stringify(prefs))
+  } catch {
+    // Blocked or full storage only loses the preference.
+  }
+}
+
+/** `localStorage` key of the language chosen for one manga. */
+export const mangaLanguageKey = (mangaId: string): string =>
+  `anidev:manga:language:${mangaId}`
+
+/** The language the reader chose for `mangaId`, if any. */
+export const loadLanguage = (
+  mangaId: string,
+  storage?: Storage
+): string | undefined => {
+  try {
+    return storage?.getItem(mangaLanguageKey(mangaId)) || undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** Remembers the language chosen for `mangaId`; failures are ignored. */
+export const saveLanguage = (
+  mangaId: string,
+  language: string,
+  storage?: Storage
+): void => {
+  try {
+    storage?.setItem(mangaLanguageKey(mangaId), language)
   } catch {
     // Blocked or full storage only loses the preference.
   }

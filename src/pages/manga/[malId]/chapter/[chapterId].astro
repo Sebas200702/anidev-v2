@@ -16,11 +16,9 @@ import Base from '@layouts/base-layout.astro'
 import { mangaChapterRepository } from '@manga/repositories/manga-chapter'
 import { mangaChaptersService } from '@manga/services/manga-chapters'
 import { mangaFullService } from '@manga/services/manga-full'
-import {
-  buildChapterHref,
-  buildMangaHref,
-  findChapterNeighbours,
-} from '@manga/utils/manga-chapter-href'
+import { buildMangaHref } from '@manga/utils/manga-chapter-href'
+import { ChapterBreadcrumb } from '@manga/components/chapter-breadcrumb'
+import { ChapterTitleBlock } from '@manga/components/chapter-title-block'
 import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
 import { createMangaItem } from '@player/utils/manga-item'
 
@@ -46,7 +44,6 @@ const [state, full] = await Promise.all([
   mangaChaptersService.list(malId, chapter.language).catch(() => null),
   mangaFullService.getMangaFullByMalId(malId).catch(() => null),
 ])
-const { previous, next } = findChapterNeighbours(state?.chapters ?? [], chapterId)
 const title = full?.value.title ?? 'Manga'
 const backHref = full ? buildMangaHref(malId, full.value.slug) : '/'
 Astro.response.headers.set('Cache-Control', 'private, no-store')
@@ -61,7 +58,6 @@ const item = createMangaItem({
   mangaType: full?.value.type ?? undefined,
 })
 
-const navClass = 'button-primary justify-center text-sm'
 ---
 
 <Base
@@ -71,14 +67,19 @@ const navClass = 'button-primary justify-center text-sm'
   url={Astro.url.pathname}
   noIndex
 >
-  <main class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
-    <nav aria-label="Chapter navigation" class="flex items-center justify-between gap-3">
-      {previous ? <a href={buildChapterHref(malId, previous.id)} class={navClass}>Previous</a> : <span />}
-      <a href={backHref} class="text-on-surface text-center text-sm font-medium">
-        {title} · Chapter {chapter.number}
-      </a>
-      {next ? <a href={buildChapterHref(malId, next.id)} class={navClass}>Next</a> : <span />}
-    </nav>
-    <PlayerDock item={item} />
+  <main class="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8">
+    <ChapterBreadcrumb
+      title={title}
+      mangaHref={backHref}
+      chapterNumber={chapter.number}
+    />
+    <PlayerDock item={item} class="lg:gap-8">
+      <ChapterTitleBlock
+        title={title}
+        originalTitle={full?.value.titleJapanese ?? undefined}
+        chapterNumber={chapter.number}
+        totalChapters={state?.chapters.length}
+      />
+    </PlayerDock>
   </main>
 </Base>

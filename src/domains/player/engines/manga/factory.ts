@@ -12,10 +12,12 @@ import { MangaReaderEngine } from './reader'
 
 /** Creates the engine over the API source and binds the session to it. */
 export const createMangaEngine = (): MangaReaderEngine => {
+  const session = getMangaSession()
   const engine = new MangaReaderEngine({
     source: mangaSource,
     progress: new MangaProgressStore(globalThis.localStorage),
+    preferredLanguage: session.getPreferredLanguage,
   })
-  getMangaSession().bind(engine)
+  session.bind(engine)
   return engine
 }

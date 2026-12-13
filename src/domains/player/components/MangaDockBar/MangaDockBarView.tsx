@@ -17,7 +17,8 @@ import type { ReadingDirection, ReadingMode } from '@player/engines/manga'
 import { getHeroDirection } from '@player/utils/manga-view'
 import type { FitMode } from '@player/utils/manga-zoom'
 import { FIT_TICKETS } from './constants'
-import { FitMenu, LanguageMenu, ReadingMenu } from './MangaMenus'
+import { renderBarMenus } from './bar-menus'
+import { MetaRow } from './MetaRow'
 import { MangaTickets } from './MangaTickets'
 import { PageTrack } from './PageTrack'
 
@@ -31,11 +32,14 @@ export interface MangaDockBarViewProps {
   mode: ReadingMode
   language: string
   languages: readonly string[]
+  languageNotice?: string | null
   fit: FitMode
   zoomLabel: string
   metaLine: string
   hasNextChapter: boolean
   isTrayOpen: boolean
+  isChaptersOpen: boolean
+  hasChapters: boolean
   isImmersive: boolean
   enhance: EnhanceTicketProps
   openMenu: 'language' | 'reading' | 'fit' | null
@@ -48,7 +52,10 @@ export interface MangaDockBarViewProps {
   onLanguage: (language: string) => void
   onFit: (fit: FitMode) => void
   onResetZoom: () => void
+  onTapZones?: () => void
   onTray: () => void
+  onChapters: () => void
+  onQueue: () => void
   onSettings: () => void
   onFullscreen: () => void
 }
@@ -62,41 +69,16 @@ const HERO_ICONS = {
 /** Docked page-based control block. */
 export function MangaDockBarView(props: MangaDockBarViewProps) {
   const [shown, total] = props.counter.split(' / ')
+  const isLastPage =
+    props.total > 0 && Number(shown?.split(/[–-]/).pop()) >= props.total
   const HeroIcon = HERO_ICONS[getHeroDirection(props.direction)]
-  const close = () => props.onMenu(null)
-  const menus = (
-    <>
-      {props.openMenu === 'language' ? (
-        <LanguageMenu
-          languages={props.languages}
-          language={props.language}
-          onClose={close}
-          onPick={(code) => {
-            close()
-            props.onLanguage(code)
-          }}
-        />
-      ) : null}
-      {props.openMenu === 'reading' ? (
-        <ReadingMenu
-          mode={props.mode}
-          direction={props.direction}
-          onMode={props.onMode}
-          onDirection={props.onDirection}
-          onClose={close}
-        />
-      ) : null}
-      {props.openMenu === 'fit' ? (
-        <FitMenu fit={props.fit} onPick={props.onFit} onClose={close} />
-      ) : null}
-    </>
-  )
+  const menus = renderBarMenus(props)
   return (
     <div className="flex flex-col gap-3.5" data-manga-dock-bar>
       <div className="flex h-14 items-center gap-4 max-sm:h-12 max-sm:gap-3">
         <button
           type="button"
-          aria-label="Página siguiente"
+          aria-label="Next page"
           onClick={props.onNextPage}
           className="focus-visible:outline-focus bg-neutral-50 text-surface shadow-hard rounded-editorial grid size-14 shrink-0 cursor-pointer place-items-center border-2 border-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 max-sm:size-12"
         >
@@ -104,9 +86,12 @@ export function MangaDockBarView(props: MangaDockBarViewProps) {
         </button>
         <span
           data-manga-counter
-          className="font-label min-w-16 text-[13px] text-neutral-200 tabular-nums max-sm:text-xs"
+          className="font-label min-w-24 text-base tracking-[0.04em] whitespace-nowrap text-neutral-50 tabular-nums max-sm:min-w-0 max-sm:text-[13px]"
         >
-          {shown} <i className="text-neutral-400 not-italic">/ {total}</i>
+          {shown}{' '}
+          <i className="text-[13px] text-neutral-300 not-italic max-sm:text-[11px]">
+            / {total}
+          </i>
         </span>
         <PageTrack
           sections={props.sections}
@@ -116,19 +101,18 @@ export function MangaDockBarView(props: MangaDockBarViewProps) {
           onSeek={props.onSeek}
         />
       </div>
-      <p className="font-label flex justify-between gap-4 text-xs tracking-[0.2em] uppercase max-sm:text-[10px] max-sm:tracking-[0.14em]">
-        <span className="truncate text-neutral-50">{props.metaLine}</span>
-        <button
-          type="button"
-          disabled={!props.hasNextChapter}
-          onClick={props.onNextChapter}
-          className="focus-visible:outline-focus cursor-pointer border-b border-dashed border-neutral-500 text-neutral-300 uppercase hover:text-neutral-50 focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Siguiente cap. →
-        </button>
-      </p>
+      <MetaRow
+        metaLine={props.metaLine}
+        isLastPage={isLastPage}
+        isChaptersOpen={props.isChaptersOpen}
+        hasChapters={props.hasChapters}
+        hasNextChapter={props.hasNextChapter}
+        onChapters={props.onChapters}
+        onNextChapter={props.onNextChapter}
+      />
       <MangaTickets
         languageLabel={props.language.toUpperCase()}
+        isLanguageLocked={props.languages.length < 2}
         directionLabel={
           props.direction === 'vertical' ? 'Vert' : props.direction
         }
@@ -142,6 +126,7 @@ export function MangaDockBarView(props: MangaDockBarViewProps) {
         onMenu={(menu) => props.onMenu(props.openMenu === menu ? null : menu)}
         onResetZoom={props.onResetZoom}
         onTray={props.onTray}
+        onQueue={props.onQueue}
         onSettings={props.onSettings}
         onFullscreen={props.onFullscreen}
       />

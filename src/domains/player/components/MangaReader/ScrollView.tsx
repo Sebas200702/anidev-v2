@@ -8,7 +8,7 @@
  * the page nearest the viewport centre as the position; seeking from the
  * bar scrolls to the page. Zoom here is the browser's own.
  */
-import { buildVisualFilter } from '@player/utils/manga-visual'
+import { buildCropScale, buildVisualFilter } from '@player/utils/manga-visual'
 import { useEffect, useRef } from 'react'
 import { PageImage } from './PageImage'
 import { getMangaControls, useMangaSession } from './use-manga-session'
@@ -79,7 +79,7 @@ export function ScrollView() {
             <PageImage
               page={page}
               filter={filter}
-              isCropped={state.visual.cropMargins}
+              cropScale={buildCropScale(state.visual)}
               isEager={page.index < 2}
               className={isVertical ? 'w-full' : 'h-full'}
               onSize={controls.reportPageSize}

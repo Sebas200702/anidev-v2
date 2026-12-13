@@ -36,7 +36,7 @@ export const createMangaItem = (input: MangaItemInput): MangaItem => ({
   kind: 'manga',
   resourceId: `manga:${input.chapterId}`,
   title: input.title,
-  subtitle: `Cap. ${input.chapterNumber}`,
+  subtitle: `Ch. ${input.chapterNumber}`,
   artworkUrl: input.artworkUrl,
   transition: MANGA_TRANSITION,
   payload: {
@@ -51,3 +51,18 @@ export const createMangaItem = (input: MangaItemInput): MangaItem => ({
 /** Reader route of a chapter. */
 export const getChapterHref = (mangaId: string, chapterId: string): string =>
   `/manga/${mangaId}/chapter/${chapterId}`
+
+/**
+ * Page reached by moving `delta` pages from the stored `position`.
+ *
+ * @remarks
+ * The store anchors a playing item's position to a wall clock; a chapter has
+ * no clock, so callers pass the anchor itself and the result is clamped to
+ * the chapter.
+ */
+export const stepMangaPage = (
+  position: number,
+  delta: number,
+  total: number
+): number =>
+  Math.min(Math.max(0, total - 1), Math.max(0, Math.round(position) + delta))

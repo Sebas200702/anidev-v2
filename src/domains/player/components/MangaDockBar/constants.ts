@@ -3,53 +3,55 @@
  *
  * @module domains/player/components/MangaDockBar/constants
  */
+import { QUIET_CLASS, TICKET_CLASS } from '@player/components/TicketMenu'
 import type { ReadingDirection, ReadingMode } from '@player/engines/manga'
 import type { FitMode } from '@player/utils/manga-zoom'
 
-/** Ticket: outlined mono text button with an icon. */
-export const TICKET =
-  'font-label focus-visible:outline-focus inline-flex h-9 cursor-pointer items-center gap-2 rounded-editorial border-2 border-neutral-500 px-3 text-[11px] tracking-[0.16em] text-neutral-50 uppercase transition-colors hover:border-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-neutral-500 aria-expanded:border-neutral-50 max-sm:px-2.5'
+/** Ticket: shared 36px mono text button (open state brand-300 + brand-950). */
+export const TICKET = `${TICKET_CLASS} group max-sm:px-2.5`
+
+/** Ticket lit by a non-default value (zoom other than 100%). */
+export const TICKET_ON = 'border-brand-300 bg-brand-950 text-editorial-ink'
 
 /** Quiet icon button. */
-export const QUIET =
-  'focus-visible:outline-focus grid size-9 cursor-pointer place-items-center rounded-editorial text-neutral-300 transition-colors hover:bg-white/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 aria-pressed:text-editorial-ink'
+export const QUIET = QUIET_CLASS
 
-/** Reading mode labels, Spanish as in the mockups. */
+/** Reading mode labels. */
 export const MODE_LABELS: Record<ReadingMode, string> = {
-  single: 'Página única',
-  double: 'Doble página',
-  vertical: 'Vertical continuo',
-  horizontal: 'Horizontal continuo',
+  single: 'Single page',
+  double: 'Double page',
+  vertical: 'Continuous vertical',
+  horizontal: 'Continuous horizontal',
 }
 
 /** Reading direction labels. */
 export const DIRECTION_LABELS: Record<ReadingDirection, string> = {
-  rtl: 'Derecha a izquierda',
-  ltr: 'Izquierda a derecha',
+  rtl: 'Right to left',
+  ltr: 'Left to right',
   vertical: 'Vertical',
 }
 
 /** Fit labels. */
 export const FIT_LABELS: Record<FitMode, string> = {
-  width: 'Ajustar ancho',
-  height: 'Ajustar alto',
-  original: 'Tamaño original',
+  width: 'Fit width',
+  height: 'Fit height',
+  original: 'Original size',
 }
 
 /** Short fit names shown on the ticket. */
 export const FIT_TICKETS: Record<FitMode, string> = {
-  width: 'Ancho',
-  height: 'Alto',
+  width: 'Width',
+  height: 'Height',
   original: '1:1',
 }
 
 /** Language names shown in the menu; unknown codes show the code. */
 export const LANGUAGE_NAMES: Record<string, string> = {
-  es: 'Español',
+  es: 'Spanish',
   en: 'English',
-  pt: 'Português',
-  fr: 'Français',
-  it: 'Italiano',
-  de: 'Deutsch',
+  pt: 'Portuguese',
+  fr: 'French',
+  it: 'Italian',
+  de: 'German',
   ja: '日本語',
 }

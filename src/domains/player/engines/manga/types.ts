@@ -13,6 +13,8 @@ export interface MangaEngineDeps {
   progress?: MangaProgressStore
   /** Manga type (`manga`, `manhwa`, ...) used for the reading defaults. */
   mangaType?: string
+  /** Language the reader chose for a manga, if any. */
+  preferredLanguage?: (mangaId: string) => string | undefined
   /** Starts loading a page image; returns what releases it. */
   preloadImage?: (url: string) => () => void
 }

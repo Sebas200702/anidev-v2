@@ -3,31 +3,26 @@
  *
  * @module domains/player/components/MangaReader/SettingsSheet
  * @remarks
- * Presentational. Under reduced motion the animation choice is shown but
- * ignored, and the sheet says so.
+ * Presentational right drawer (318px, mockup FIG. 21): header with a bottom
+ * rule, groups separated by hairlines, segmented choices with an inset
+ * `brand-700` underline and switch toggles. Under reduced motion the
+ * animation choice is shown but ignored, and the sheet says so.
  */
-import { IconX } from '@tabler/icons-react'
-import {
-  PAGE_ANIMATIONS,
-  type PageAnimation,
-} from '@player/utils/manga-animation'
-import {
-  BRIGHTNESS_RANGE,
-  type ReaderBackground,
-  type VisualSettings,
+import type { PageAnimation } from '@player/utils/manga-animation'
+import type {
+  ReaderBackground,
+  VisualSettings,
 } from '@player/utils/manga-visual'
+import { IconX } from '@tabler/icons-react'
+import { AnimationPicker } from './AnimationPicker'
+import { SettingsDisplayGroups } from './SettingsDisplayGroups'
+import { SettingsImageGroup } from './SettingsImageGroup'
+import { GROUP, LABEL, SEGMENT } from './settings-styles'
 
-const ANIMATION_LABELS: Record<PageAnimation, string> = {
-  none: 'Ninguna',
-  slide: 'Deslizar',
-  fade: 'Desvanecer',
-  curl: 'Pasar página',
-}
-
-const BACKGROUNDS: ReadonlyArray<[ReaderBackground, string]> = [
-  ['black', 'Negro'],
-  ['white', 'Blanco'],
-  ['sepia', 'Sepia'],
+const BACKGROUNDS: ReadonlyArray<[ReaderBackground, string, string]> = [
+  ['black', 'Black', 'bg-surface'],
+  ['white', 'White', 'bg-neutral-50'],
+  ['sepia', 'Sepia', 'bg-paper'],
 ]
 
 /** Props of {@link SettingsSheet}. */
@@ -37,114 +32,92 @@ export interface SettingsSheetProps {
   isReducedMotion: boolean
   onVisual: (change: Partial<VisualSettings>) => void
   onAnimation: (animation: PageAnimation) => void
+  /** Image enhancement switch; the row is hidden without it. */
+  isEnhanced?: boolean
+  onEnhance?: (isOn: boolean) => void
+  onOpenImagePrefs?: () => void
   onClose: () => void
 }
-
-const CHIP =
-  'font-label focus-visible:outline-focus rounded-editorial h-9 cursor-pointer border-2 border-neutral-600 px-3 text-[11px] tracking-[0.14em] text-neutral-100 uppercase hover:border-neutral-300 focus-visible:outline-2 aria-pressed:border-neutral-50 aria-pressed:bg-neutral-50 aria-pressed:text-surface'
 
 /** Side sheet with the reader's visual settings. */
 export function SettingsSheet(props: SettingsSheetProps) {
   const { visual } = props
   return (
-    <div
-      role="dialog"
-      aria-label="Ajustes de lectura"
-      data-manga-settings
-      onKeyDown={(event) => event.key === 'Escape' && props.onClose()}
-      className="border-border-strong bg-surface-overlay shadow-lift absolute inset-y-0 right-0 z-20 flex w-80 max-w-full flex-col gap-5 overflow-y-auto border-l-2 p-4"
-    >
-      <div className="flex items-center justify-between">
-        <h3 className="font-heading text-on-surface text-sm font-bold uppercase">
-          Ajustes de lectura
-        </h3>
-        <button
-          type="button"
-          aria-label="Cerrar ajustes"
-          onClick={props.onClose}
-          className="focus-visible:outline-focus cursor-pointer text-neutral-300 hover:text-neutral-50 focus-visible:outline-2"
-        >
-          <IconX aria-hidden="true" className="size-5" />
-        </button>
+    <>
+      <div
+        aria-hidden="true"
+        onClick={props.onClose}
+        className="bg-surface/55 absolute inset-0 z-20 sm:hidden"
+      />
+      <div
+        role="dialog"
+        aria-label="Reading settings"
+        data-manga-settings
+        onKeyDown={(event) => event.key === 'Escape' && props.onClose()}
+        className="border-border-strong bg-surface-raised shadow-lift-lg rounded-t-editorial absolute inset-y-0 right-0 z-20 flex w-[318px] max-w-full flex-col overflow-y-auto border-l-2 max-sm:inset-y-auto max-sm:bottom-0 max-sm:w-full max-sm:max-h-[78%] max-sm:border-t-2 max-sm:border-l-0"
+      >
+        <div className="mx-auto mt-2.5 h-[3px] w-8 shrink-0 bg-neutral-600 sm:hidden" />
+        <div className="border-border flex items-center justify-between border-b px-4 py-3.5">
+          <h3 className="font-label text-sm font-bold tracking-[0.14em] text-neutral-50 uppercase">
+            Reader settings
+          </h3>
+          <button
+            type="button"
+            aria-label="Close settings"
+            onClick={props.onClose}
+            className="focus-visible:outline-focus rounded-editorial grid size-8 cursor-pointer place-items-center text-neutral-300 hover:bg-white/10 hover:text-neutral-50 focus-visible:outline-2"
+          >
+            <IconX aria-hidden="true" className="size-4" />
+          </button>
+        </div>
+        <div className="px-4">
+          <fieldset className={GROUP}>
+            <legend className="sr-only">Background</legend>
+            <span aria-hidden="true" className={LABEL}>
+              Background
+            </span>
+            <div className="border-border-strong rounded-editorial flex overflow-hidden border">
+              {BACKGROUNDS.map(([value, label, swatch]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={visual.background === value}
+                  className={`${SEGMENT} flex-col gap-1.5`}
+                  onClick={() => props.onVisual({ background: value })}
+                >
+                  <i
+                    aria-hidden="true"
+                    className={`${swatch} rounded-editorial h-7 w-full border border-neutral-600 max-sm:h-[18px]`}
+                  />
+                  {label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className={GROUP}>
+            <legend className="sr-only">Page animation</legend>
+            <span aria-hidden="true" className={LABEL}>
+              Page animation
+            </span>
+            <AnimationPicker
+              value={props.animation}
+              isReducedMotion={props.isReducedMotion}
+              onChange={props.onAnimation}
+            />
+            {props.isReducedMotion ? (
+              <p className="text-xs text-neutral-400">
+                Animations are turned off by your system.
+              </p>
+            ) : null}
+          </fieldset>
+          <SettingsDisplayGroups visual={visual} onVisual={props.onVisual} />
+          <SettingsImageGroup
+            isOn={props.isEnhanced}
+            onToggle={props.onEnhance}
+            onOpenPrefs={props.onOpenImagePrefs}
+          />
+        </div>
       </div>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="font-label text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
-          Animación de página
-        </legend>
-        <div className="flex flex-wrap gap-2">
-          {PAGE_ANIMATIONS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={props.animation === value}
-              className={CHIP}
-              onClick={() => props.onAnimation(value)}
-            >
-              {ANIMATION_LABELS[value]}
-            </button>
-          ))}
-        </div>
-        {props.isReducedMotion ? (
-          <p className="text-on-surface-muted text-xs">
-            Las animaciones están desactivadas por tu sistema.
-          </p>
-        ) : null}
-      </fieldset>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="font-label text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
-          Fondo
-        </legend>
-        <div className="flex gap-2">
-          {BACKGROUNDS.map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={visual.background === value}
-              className={CHIP}
-              onClick={() => props.onVisual({ background: value })}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      <label className="flex flex-col gap-2 text-sm text-neutral-100">
-        <span className="font-label text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
-          Brillo · {visual.brightness}%
-        </span>
-        <input
-          type="range"
-          min={BRIGHTNESS_RANGE.min}
-          max={BRIGHTNESS_RANGE.max}
-          value={visual.brightness}
-          onChange={(event) =>
-            props.onVisual({ brightness: Number(event.target.value) })
-          }
-          className="accent-brand-600"
-        />
-      </label>
-      <label className="flex items-center justify-between gap-3 text-sm text-neutral-100">
-        Recortar márgenes
-        <input
-          type="checkbox"
-          checked={visual.cropMargins}
-          onChange={(event) =>
-            props.onVisual({ cropMargins: event.target.checked })
-          }
-          className="accent-brand-600 size-4"
-        />
-      </label>
-      <label className="flex items-center justify-between gap-3 text-sm text-neutral-100">
-        Filtro nocturno
-        <input
-          type="checkbox"
-          checked={visual.nightFilter}
-          onChange={(event) =>
-            props.onVisual({ nightFilter: event.target.checked })
-          }
-          className="accent-brand-600 size-4"
-        />
-      </label>
-    </div>
+    </>
   )
 }

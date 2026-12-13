@@ -7,10 +7,13 @@ export {
   DOUBLE_TAP_ZOOM,
   MAX_ZOOM,
   MIN_ZOOM,
+  canPan,
   clampPan,
   fitScale,
+  getSpreadSize,
+  getViewportRect,
   nextDoubleTapZoom,
   pinchDistance,
   zoomAround,
 } from './util'
-export type { FitMode, Point, Size, ZoomState } from './util'
+export type { FitMode, FractionRect, Point, Size, ZoomState } from './util'

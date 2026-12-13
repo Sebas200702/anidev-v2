@@ -7,6 +7,7 @@
  * importing the barrel on the server never touches `localStorage`.
  */
 import { playMangaChapter } from '@player/commands'
+import { willQueueFollow } from '@player/components/MediaShell/use-queue-follow'
 import { ApiMangaSource } from '@player/manga-sources'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -28,9 +29,9 @@ const getStorage = (): Storage | undefined => {
 export const mangaSource = new ApiMangaSource()
 
 /** Plays `chapter` (replacing the current item) and moves the route to it. */
-const openChapter: Parameters<typeof createMangaSession>[0]['openChapter'] = (
-  chapter
-) => {
+export const openChapter: Parameters<
+  typeof createMangaSession
+>[0]['openChapter'] = (chapter) => {
   const current = selectCurrentItem(playerStore.getState())
   if (current?.kind !== 'manga') return
   const { mangaId } = current.payload
@@ -43,9 +44,10 @@ const openChapter: Parameters<typeof createMangaSession>[0]['openChapter'] = (
     artworkUrl: current.artworkUrl,
     mangaType: current.payload.mangaType,
   })
-  void import('astro:transitions/client').then(({ navigate }) =>
-    navigate(getChapterHref(mangaId, chapter.chapterId))
-  )
+  const href = getChapterHref(mangaId, chapter.chapterId)
+  // The queue follow rule already opens the page when it applies.
+  if (willQueueFollow(href)) return
+  void import('astro:transitions/client').then(({ navigate }) => navigate(href))
 }
 
 /** The one session of this page lifetime. */

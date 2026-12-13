@@ -104,7 +104,7 @@ test.describe('manga reader in the shell', () => {
     await expect(counter(page)).toContainText('001')
 
     // The hero button turns the page; RTL arrows turn it as well.
-    await page.getByRole('button', { name: 'Página siguiente' }).click()
+    await page.getByRole('button', { name: 'Next page' }).click()
     await expect(counter(page)).toContainText('002')
     await page.locator('[data-manga-reader]').focus()
     await page.keyboard.press('ArrowLeft')
@@ -129,14 +129,14 @@ test.describe('manga reader in the shell', () => {
   }) => {
     await page.goto(DOCK)
     await expect(counter(page)).toContainText('001')
-    await page.getByRole('button', { name: 'Página siguiente' }).click()
+    await page.getByRole('button', { name: 'Next page' }).click()
     await expect(counter(page)).toContainText('002')
 
     await page.getByRole('link', { name: /All components/ }).click()
     await expect(page.locator('[data-mini-player]')).toBeVisible()
     await expect(
       page.locator(
-        '[data-mini-player] [data-engine-surface] img, [data-media-layer] img[alt="Página 2"]'
+        '[data-mini-player] [data-engine-surface] img, [data-media-layer] img[alt="Page 2"]'
       )
     ).toBeVisible()
   })

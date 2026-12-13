@@ -19,7 +19,9 @@ export type MangaMenu =
   | 'reading'
   | 'fit'
   | 'enhance'
+  | 'chapters'
   | 'settings'
+  | 'zones'
   | null
 
 /** Everything the reader UI renders from. */
@@ -33,6 +35,8 @@ export interface MangaSessionState {
   reading: ReadingState
   language: string
   languages: string[]
+  /** Why the last language pick did nothing; `null` when it worked. */
+  languageNotice: string | null
   chapterNumber: number | null
   chapters: MangaChapterInfo[]
   previous: MangaChapterInfo | null
@@ -55,7 +59,10 @@ export interface MangaSessionState {
 export type MangaReaderPrefs = Pick<
   MangaSessionState,
   'fit' | 'animation' | 'visual'
->
+> & {
+  /** Layout the reader chose; absent until then (manga type decides). */
+  reading?: ReadingState
+}
 
 /** Collaborators of {@link createMangaSession}. */
 export interface MangaSessionDeps {

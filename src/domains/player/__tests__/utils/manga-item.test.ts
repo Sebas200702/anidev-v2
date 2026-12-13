@@ -3,7 +3,11 @@
  *
  * @module domains/player/__tests__/utils/manga-item
  */
-import { createMangaItem, getChapterHref } from '@player/utils/manga-item'
+import {
+  createMangaItem,
+  getChapterHref,
+  stepMangaPage,
+} from '@player/utils/manga-item'
 import { describe, expect, it } from 'vitest'
 
 describe('createMangaItem', () => {
@@ -21,7 +25,7 @@ describe('createMangaItem', () => {
       kind: 'manga',
       resourceId: 'manga:118',
       title: 'Frieren',
-      subtitle: 'Cap. 118',
+      subtitle: 'Ch. 118',
       transition: { crossfadeSeconds: 0, autoAdvance: false },
       payload: {
         sourceId: 'api',
@@ -38,5 +42,19 @@ describe('createMangaItem', () => {
 describe('getChapterHref', () => {
   it('points at the chapter route of the manga', () => {
     expect(getChapterHref('2', '118')).toBe('/manga/2/chapter/118')
+  })
+})
+
+describe('stepMangaPage', () => {
+  it('moves one page from the stored page, never from a running clock', () => {
+    expect(stepMangaPage(0, 1, 18)).toBe(1)
+    expect(stepMangaPage(5.4, 1, 18)).toBe(6)
+    expect(stepMangaPage(5, -1, 18)).toBe(4)
+  })
+
+  it('stays inside the chapter', () => {
+    expect(stepMangaPage(0, -1, 18)).toBe(0)
+    expect(stepMangaPage(17, 1, 18)).toBe(17)
+    expect(stepMangaPage(3, 1, 0)).toBe(0)
   })
 })

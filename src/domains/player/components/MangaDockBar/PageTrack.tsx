@@ -52,15 +52,16 @@ export function PageTrack({
     onSeek(Math.min(Math.max(target, 0), total - 1))
   }
   let start = 0
+  const thumbOffset = total === 0 ? 0 : ((position + 1) / total) * 100
   return (
     <div
       role="slider"
       tabIndex={0}
-      aria-label="Páginas del capítulo"
+      aria-label="Chapter pages"
       aria-valuemin={1}
       aria-valuemax={Math.max(total, 1)}
       aria-valuenow={position + 1}
-      aria-valuetext={`Página ${position + 1} de ${total}`}
+      aria-valuetext={`Page ${position + 1} of ${total}`}
       dir={isRtl ? 'rtl' : 'ltr'}
       onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
         event.currentTarget.setPointerCapture(event.pointerId)
@@ -77,6 +78,7 @@ export function PageTrack({
         {sections.map((size) => {
           const filled = clamp((position + 1 - start) / size)
           const key = start
+          const isCurrent = position >= start && position < start + size
           start += size
           return (
             <div
@@ -84,11 +86,19 @@ export function PageTrack({
               style={{ flexGrow: size, '--fill': `${filled * 100}%` } as never}
               className="relative min-w-0 basis-0 bg-neutral-700"
             >
+              {isCurrent ? (
+                <i className="bg-brand-300/30 absolute inset-x-0 -inset-y-0.5" />
+              ) : null}
               <i className="bg-brand-600 absolute inset-y-0 start-0 w-(--fill)" />
             </div>
           )
         })}
       </div>
+      <i
+        aria-hidden="true"
+        style={{ insetInlineStart: `${thumbOffset}%` }}
+        className="pointer-events-none absolute top-1/2 -ms-2 size-4 -translate-y-1/2 rounded-full bg-neutral-50"
+      />
     </div>
   )
 }

@@ -17,16 +17,20 @@ import { ReaderMenu } from './ReaderMenu'
 export function LanguageMenu(props: {
   languages: readonly string[]
   language: string
+  notice?: string | null
   onPick: (language: string) => void
   onClose: () => void
+  placement?: 'auto' | 'top' | 'bottom'
 }) {
   return (
     <ReaderMenu
-      label="Idioma del capítulo"
+      label="Chapter language"
+      notice={props.notice}
       onClose={props.onClose}
+      placement={props.placement}
       sections={[
         {
-          caption: 'Idioma',
+          caption: 'Language',
           onPick: props.onPick,
           rows: props.languages.map((code) => ({
             id: code,
@@ -47,16 +51,20 @@ export function ReadingMenu(props: {
   onMode: (mode: ReadingMode) => void
   onDirection: (direction: ReadingDirection) => void
   onClose: () => void
+  /** Shows the tap zone help; the row is hidden without it. */
+  onTapZones?: () => void
+  placement?: 'auto' | 'top' | 'bottom'
 }) {
   const isContinuous = props.mode === 'vertical' || props.mode === 'horizontal'
   const directions: ReadingDirection[] = ['rtl', 'ltr', 'vertical']
   return (
     <ReaderMenu
-      label="Lectura"
+      label="Reading"
       onClose={props.onClose}
+      placement={props.placement}
       sections={[
         {
-          caption: 'Modo',
+          caption: 'Mode',
           onPick: (id) => props.onMode(id as ReadingMode),
           rows: (Object.keys(MODE_LABELS) as ReadingMode[]).map((id) => ({
             id,
@@ -65,16 +73,25 @@ export function ReadingMenu(props: {
           })),
         },
         {
-          caption: 'Dirección',
+          caption: 'Direction',
           onPick: (id) => props.onDirection(id as ReadingDirection),
           rows: directions.map((id) => ({
             id,
             label: DIRECTION_LABELS[id],
-            hint: id === 'vertical' ? 'solo en continuo' : undefined,
+            hint: id === 'vertical' ? 'continuous only' : undefined,
             isOn: id === props.direction,
             isDisabled: id === 'vertical' && !isContinuous,
           })),
         },
+        ...(props.onTapZones
+          ? [
+              {
+                caption: 'Help',
+                onPick: () => props.onTapZones?.(),
+                rows: [{ id: 'zones', label: 'Tap zones', isOn: false }],
+              },
+            ]
+          : []),
       ]}
     />
   )
@@ -85,11 +102,13 @@ export function FitMenu(props: {
   fit: FitMode
   onPick: (fit: FitMode) => void
   onClose: () => void
+  placement?: 'auto' | 'top' | 'bottom'
 }) {
   return (
     <ReaderMenu
-      label="Ajuste"
+      label="Fit"
       onClose={props.onClose}
+      placement={props.placement}
       sections={[
         {
           caption: 'Zoom',

@@ -16,7 +16,7 @@ export function MangaMiniPage() {
     <div className="bg-surface/60 absolute inset-0 grid place-items-center backdrop-blur-[2px]">
       <img
         src={page.url}
-        alt={`Página ${page.index + 1}`}
+        alt={`Page ${page.index + 1}`}
         decoding="async"
         draggable={false}
         className="h-full max-w-full object-contain"

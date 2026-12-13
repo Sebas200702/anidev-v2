@@ -1,0 +1,37 @@
+---
+/**
+ * MangaChapterListShowcase — static render of the chapter list drawer for
+ * `/showcase`.
+ *
+ * @module domains/player/components/MangaChapterList/MangaChapterListShowcase
+ */
+import type { MangaChapterInfo } from '@player/manga-sources'
+import { MangaChapterList } from './MangaChapterList'
+
+interface Props {
+  chapterCount: number
+  currentNumber: number
+}
+
+const { chapterCount, currentNumber } = Astro.props as Props
+const noop = () => {}
+const chapters: MangaChapterInfo[] = Array.from(
+  { length: Math.max(0, Math.round(chapterCount)) },
+  (_, index) => ({
+    chapterId: `ch-${index + 1}`,
+    number: index + 1,
+    language: 'en',
+    title: index % 3 === 0 ? null : `Chapter title ${index + 1}`,
+    pageCount: null,
+  })
+)
+---
+
+<div class="bg-surface relative h-[28rem] overflow-hidden rounded-lg">
+  <MangaChapterList
+    chapters={chapters}
+    currentChapterId={`ch-${Math.round(currentNumber)}`}
+    onPick={noop}
+    onClose={noop}
+  />
+</div>

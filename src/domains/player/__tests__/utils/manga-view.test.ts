@@ -32,7 +32,7 @@ describe('formatMetaLine', () => {
   it('joins chapter, language and direction in upper case', () => {
     expect(
       formatMetaLine({ chapter: 118, language: 'es', direction: 'rtl' })
-    ).toBe('CAP. 118 · ES · RTL')
+    ).toBe('CH. 118 · ES · RTL')
   })
 
   it('adds the mode label when it is not single', () => {
@@ -43,13 +43,13 @@ describe('formatMetaLine', () => {
         direction: 'ltr',
         mode: 'double',
       })
-    ).toBe('CAP. 118 · ES · LTR · DOBLE')
+    ).toBe('CH. 118 · ES · LTR · DOUBLE')
   })
 
   it('writes decimals and VERT for the vertical direction', () => {
     expect(
       formatMetaLine({ chapter: 10.5, language: 'en', direction: 'vertical' })
-    ).toBe('CAP. 10.5 · EN · VERT')
+    ).toBe('CH. 10.5 · EN · VERT')
   })
 })
 

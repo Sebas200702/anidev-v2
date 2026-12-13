@@ -5,7 +5,7 @@
  * @remarks
  * Returns the original URL until an enhanced copy is ready, and whenever the
  * filters are off, unsupported or fail: the viewer always sees the page. The
- * filter code loads only the first time the viewer turns MEJORA on.
+ * filter code loads only the first time the viewer turns ENHANCE on.
  */
 import { usePlayerStore } from '@player/stores/use-player-store'
 import { useEffect, useState, type RefObject } from 'react'

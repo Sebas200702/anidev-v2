@@ -1,0 +1,56 @@
+/**
+ * Pure helpers of the manga chapter list.
+ *
+ * @module domains/player/components/MangaChapterList/chapter-rows
+ */
+import type { MangaChapterInfo } from '@player/manga-sources'
+
+/** Read state of a row relative to the chapter on screen. */
+export type ChapterRowState = 'read' | 'current' | 'unread'
+
+/** One displayable chapter row. */
+export interface ChapterRow {
+  chapter: MangaChapterInfo
+  label: string
+  title: string | null
+  state: ChapterRowState
+}
+
+/**
+ * Rows of the list, ordered newest first, like the manga page's list. Chapters before the current
+ * one count as read: the session keeps one page per chapter, not a history.
+ */
+export const getChapterRows = (
+  chapters: readonly MangaChapterInfo[],
+  currentChapterId: string
+): ChapterRow[] => {
+  const sorted = [...chapters].sort((a, b) => b.number - a.number)
+  const currentNumber = sorted.find(
+    (chapter) => chapter.chapterId === currentChapterId
+  )?.number
+  return sorted.map((chapter) => ({
+    chapter,
+    label: `Chapter ${chapter.number}`,
+    title: chapter.title?.trim() || null,
+    state:
+      chapter.chapterId === currentChapterId
+        ? 'current'
+        : currentNumber !== undefined && chapter.number < currentNumber
+          ? 'read'
+          : 'unread',
+  }))
+}
+
+/** Next focused index for a navigation key; `index` when the key is not one. */
+export const moveChapterFocus = (
+  index: number,
+  key: string,
+  length: number
+): number => {
+  if (length === 0) return 0
+  if (key === 'ArrowDown') return Math.min(index + 1, length - 1)
+  if (key === 'ArrowUp') return Math.max(index - 1, 0)
+  if (key === 'Home') return 0
+  if (key === 'End') return length - 1
+  return index
+}

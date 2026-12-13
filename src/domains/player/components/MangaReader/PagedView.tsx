@@ -14,19 +14,20 @@ import {
   getPageMotion,
   resolveAnimation,
 } from '@player/utils/manga-animation'
-import { buildVisualFilter } from '@player/utils/manga-visual'
+import { buildCropScale, buildVisualFilter } from '@player/utils/manga-visual'
 import { getVisibleIndices, resolveTapZone } from '@player/utils/manga-view'
-import { fitScale } from '@player/utils/manga-zoom'
+import {
+  canPan,
+  fitScale,
+  getSpreadSize,
+  getViewportRect,
+} from '@player/utils/manga-zoom'
 import { useEffect, useRef } from 'react'
+import { OriginalSizeHint } from './OriginalSizeHint'
 import { PageImage } from './PageImage'
+import { ZoomMinimap } from './ZoomMinimap'
 import { useElementSize, useReducedMotion } from './use-element-size'
 import { useZoomPan } from './use-zoom-pan'
-
-/** Natural size of the pages on screen, side by side at a common height. */
-const getNaturalSize = (sizes: Array<{ width?: number; height?: number }>) => ({
-  width: sizes.reduce((sum, s) => sum + (s.width ?? 0), 0),
-  height: Math.max(0, ...sizes.map((s) => s.height ?? 0)),
-})
 
 /** Paged reading surface. */
 export function PagedView() {
@@ -40,13 +41,14 @@ export function PagedView() {
   const { reading, pages } = state
   const visible = getVisibleIndices(state.position, reading.mode, pages)
   const shown = visible.flatMap((index) => pages[index] ?? [])
-  const natural = getNaturalSize(shown)
+  const natural = getSpreadSize(shown)
   const scale = fitScale(state.fit, viewport, natural)
   const content = {
     width: natural.width * scale,
     height: natural.height * scale,
   }
   const filter = buildVisualFilter(state.visual)
+  const isPannable = canPan(viewport, content, state.zoom)
 
   const { pan, handlers } = useZoomPan({
     viewportRef,
@@ -87,34 +89,46 @@ export function PagedView() {
   }, [state.position])
 
   return (
-    <div
-      ref={viewportRef}
-      data-manga-viewport
-      {...handlers}
-      className={`relative size-full touch-none overflow-hidden ${state.zoom > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`}
-    >
+    <>
       <div
-        ref={pageRef}
-        className="absolute top-1/2 left-1/2 flex"
-        dir={reading.direction === 'rtl' ? 'rtl' : 'ltr'}
-        style={{
-          width: content.width,
-          height: content.height,
-          transform: baseTransform,
-        }}
+        ref={viewportRef}
+        data-manga-viewport
+        {...handlers}
+        className={`relative size-full touch-none overflow-hidden ${isPannable ? 'cursor-grab active:cursor-grabbing' : ''}`}
       >
-        {shown.map((page) => (
-          <PageImage
-            key={page.index}
-            page={page}
-            filter={filter}
-            isCropped={state.visual.cropMargins}
-            isEager
-            className="h-full flex-1"
-            onSize={controls.reportPageSize}
-          />
-        ))}
+        <div
+          ref={pageRef}
+          className="absolute top-1/2 left-1/2 flex"
+          dir={reading.direction === 'rtl' ? 'rtl' : 'ltr'}
+          style={{
+            width: content.width,
+            height: content.height,
+            transform: baseTransform,
+          }}
+        >
+          {shown.map((page) => (
+            <PageImage
+              key={page.index}
+              page={page}
+              filter={filter}
+              cropScale={buildCropScale(state.visual)}
+              isEager
+              className="h-full flex-1"
+              onSize={controls.reportPageSize}
+            />
+          ))}
+        </div>
       </div>
-    </div>
+      {state.fit === 'original' && isPannable && state.zoom === 1 ? (
+        <OriginalSizeHint />
+      ) : null}
+      {state.zoom > 1 && shown[0] ? (
+        <ZoomMinimap
+          url={shown[0].url}
+          rect={getViewportRect(viewport, content, state.zoom, pan)}
+          onReset={() => controls.setZoom(1)}
+        />
+      ) : null}
+    </>
   )
 }

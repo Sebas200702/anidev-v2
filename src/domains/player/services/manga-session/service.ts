@@ -12,10 +12,12 @@ import type { MangaChapterInfo } from '@player/manga-sources'
 import type { PageAnimation } from '@player/utils/manga-animation'
 import type { VisualSettings } from '@player/utils/manga-visual'
 import type { FitMode } from '@player/utils/manga-zoom'
-import { findChapterContext } from './chapters'
-import { savePrefs } from './prefs'
+import { refreshChapterContext } from './context'
+import { loadLanguage, loadPrefs, savePrefs } from './prefs'
+import { switchSessionLanguage } from './switch-language'
 import { createSessionStore } from './store'
 import type { SessionStore } from './store'
+import type { ReadingState } from '@player/engines/manga'
 import type { MangaMenu, MangaSessionDeps, MangaSessionState } from './types'
 
 /** Imperative actions of the reader UI. */
@@ -29,6 +31,8 @@ export interface MangaSessionControls {
   switchLanguage(language: string): Promise<void>
   openNext(): void
   openPrevious(): void
+  /** Reads a chapter of the list (same host path as next/previous). */
+  openChapter(chapter: MangaChapterInfo): void
   setFit(fit: FitMode): void
   setZoom(zoom: number): void
   setAnimation(animation: PageAnimation): void
@@ -45,6 +49,8 @@ export interface MangaSession {
   controls: MangaSessionControls
   /** Follows `engine`; returns the unbind function. */
   bind(engine: MangaReaderEngine): () => void
+  /** Language the reader chose for a manga (engine factory hook). */
+  getPreferredLanguage(mangaId: string): string | undefined
 }
 
 /** Creates a session; nothing is followed until `bind`. */
@@ -52,24 +58,7 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
   const store = createSessionStore(deps)
   let engine: MangaReaderEngine | undefined
   let contextKey = ''
-
-  const refreshContext = async (language: string, chapterId: string) => {
-    const ref = engine?.getRef()
-    if (!ref) return
-    const [languages, chapters] = await Promise.all([
-      deps.source.listLanguages(ref.mangaId),
-      deps.source.listChapters(ref.mangaId, language),
-    ])
-    if (engine?.getRef()?.chapterId !== chapterId) return
-    const context = findChapterContext(chapters, chapterId)
-    store.setState({
-      languages,
-      chapters,
-      chapterNumber: context.number,
-      previous: context.previous,
-      next: context.next,
-    })
-  }
+  let chosenReading: ReadingState | undefined = loadPrefs(deps.storage).reading
 
   const sync = () => {
     const ref = engine?.getRef()
@@ -88,13 +77,13 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
     const key = `${ref.language}:${ref.chapterId}`
     if (key === contextKey) return
     contextKey = key
-    void refreshContext(ref.language, ref.chapterId)
+    void refreshChapterContext(deps, store, engine, ref.language, ref.chapterId)
   }
 
   const savePreference = (change: Partial<MangaSessionState>) => {
     store.setState(change)
     const { fit, animation, visual } = store.getState()
-    savePrefs({ fit, animation, visual }, deps.storage)
+    savePrefs({ fit, animation, visual, reading: chosenReading }, deps.storage)
   }
 
   const open = (chapter: MangaChapterInfo | null) =>
@@ -114,18 +103,26 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
       engine?.reportPageSize(index, width, height)
       sync()
     },
-    setReading: (change) => engine?.setReading(change),
-    async switchLanguage(language) {
-      if (await engine?.switchLanguage(language)) sync()
+    setReading(change) {
+      engine?.setReading(change)
+      if (!engine) return
+      chosenReading = engine.reading.state
+      savePreference({})
     },
+    switchLanguage: (language) =>
+      switchSessionLanguage(deps, store, engine, language, sync),
     openNext: () => open(store.getState().next),
     openPrevious: () => open(store.getState().previous),
+    openChapter(chapter) {
+      store.setState({ menu: null })
+      open(chapter)
+    },
     setFit: (fit) => savePreference({ fit, zoom: 1 }),
     setZoom: (zoom) => store.setState({ zoom }),
     setAnimation: (animation) => savePreference({ animation }),
     setVisual: (change) =>
       savePreference({ visual: { ...store.getState().visual, ...change } }),
-    setMenu: (menu) => store.setState({ menu }),
+    setMenu: (menu) => store.setState({ menu, languageNotice: null }),
     toggleChrome: () =>
       store.setState((s) => ({ isChromeVisible: !s.isChromeVisible })),
     setImmersive: (isImmersive) =>
@@ -136,9 +133,11 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
   return {
     store,
     controls,
+    getPreferredLanguage: (mangaId) => loadLanguage(mangaId, deps.storage),
     bind(target) {
       engine = target
       contextKey = ''
+      if (chosenReading) target.setReading(chosenReading)
       const stop = target.subscribe(sync)
       sync()
       return () => {

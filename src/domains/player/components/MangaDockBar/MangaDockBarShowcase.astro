@@ -23,6 +23,8 @@ type Props = Pick<
   | 'metaLine'
   | 'hasNextChapter'
   | 'isTrayOpen'
+  | 'isChaptersOpen'
+  | 'hasChapters'
   | 'isImmersive'
   | 'enhance'
   | 'openMenu'
@@ -45,6 +47,8 @@ const noop = () => {}
     onFit={noop}
     onResetZoom={noop}
     onTray={noop}
+    onChapters={noop}
+    onQueue={noop}
     onSettings={noop}
     onFullscreen={noop}
   />

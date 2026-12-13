@@ -20,6 +20,7 @@ import { AnimeSynopsis } from '@anime/components/anime-synopsis'
 import { DetailSection } from '@anime/components/detail-section'
 import { MangaChapterList } from '@manga/components/manga-chapter-list'
 import { MangaHero } from '@manga/components/manga-hero'
+import { MangaSectionNav } from '@manga/components/manga-section-nav'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
 import {
   buildMangaInfoRows,
@@ -28,11 +29,15 @@ import {
   toRelatedRows,
   toStaffCredits,
 } from '@manga/utils/manga-detail-view'
+import { CHAPTER_PAGE_PARAM, parseChapterPage } from '@manga/utils/manga-chapter-paging'
 import { resolveMangaPage } from '@manga/utils/resolve-manga-page'
 import SearchBookCard from '@search/components/search-book-card/search-book-card.astro'
 import { ShareButton } from '@shared/components'
 
 const language = Astro.url.searchParams.get('lang') ?? undefined
+const chapterPage = parseChapterPage(
+  Astro.url.searchParams.get(CHAPTER_PAGE_PARAM)
+)
 const resolution = await resolveMangaPage({
   malId: Astro.params.malId,
   slug: Astro.params.slug,
@@ -57,6 +62,13 @@ const tagLinks = manga ? getMangaTagLinks(manga) : []
 const cast = manga ? toCastCharacters(manga.characters) : []
 const staff = manga ? toStaffCredits(manga.staff) : []
 const related = manga ? toRelatedRows(manga.relations) : []
+const sections = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'chapters', label: 'Chapters' },
+  ...(cast.length > 0 ? [{ id: 'characters', label: 'Characters' }] : []),
+  ...(staff.length > 0 ? [{ id: 'staff', label: 'Staff' }] : []),
+  ...(related.length > 0 ? [{ id: 'related', label: 'Related' }] : []),
+]
 ---
 
 {
@@ -94,8 +106,9 @@ const related = manga ? toRelatedRows(manga.relations) : []
             <ShareButton url={manga.url} title={manga.title} />
           </Fragment>
         </MangaHero>
+        <MangaSectionNav sections={sections} />
         <div
-          class="mx-auto mt-10 grid max-w-[100rem] grid-cols-[minmax(0,1fr)] gap-12 px-4 md:px-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]"
+          class="mx-auto mt-8 grid max-w-[100rem] grid-cols-[minmax(0,1fr)] gap-12 px-4 md:px-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]"
         >
           <div class="flex min-w-0 flex-col gap-16">
             {manga.synopsis.trim() !== '' && (
@@ -105,6 +118,9 @@ const related = manga ? toRelatedRows(manga.relations) : []
               malId={manga.malId}
               state={state}
               language={language}
+              page={chapterPage}
+              basePath={Astro.url.pathname}
+              volumes={manga.volumes ?? undefined}
               title={manga.title}
               artworkUrl={manga.imageUrl ?? undefined}
               mangaType={manga.type}

@@ -1,5 +1,6 @@
 import {
   type Point,
+  canPan,
   type Size,
   nextDoubleTapZoom,
   pinchDistance,
@@ -75,7 +76,7 @@ export const useZoomPan = (options: ZoomPanOptions) => {
     const dx = point.x - previous.x
     const dy = point.y - previous.y
     gesture.current.moved += Math.abs(dx) + Math.abs(dy)
-    if (zoom > 1 || scaled.height > viewport.height) {
+    if (canPan(viewport, content, zoom)) {
       update({ x: pan.x + dx, y: pan.y + dy })
     }
   }
@@ -113,7 +114,7 @@ export const useZoomPan = (options: ZoomPanOptions) => {
         zoom * (1 - event.deltaY * WHEEL_ZOOM_STEP),
         centred({ x: event.clientX, y: event.clientY }, rect)
       )
-    } else if (scaled.height > viewport.height) {
+    } else if (canPan(viewport, content, zoom)) {
       event.preventDefault()
       update({ x: pan.x - event.deltaX, y: pan.y - event.deltaY })
     }

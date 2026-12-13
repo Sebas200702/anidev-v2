@@ -5,17 +5,38 @@
  */
 import type { ChapterRef, MangaPage } from '@player/manga-sources'
 import type { EngineLoadOptions, MangaItem } from '@player/types'
+import { applyPreferredLanguage } from './preferred-language'
 import { MangaEngine } from './service'
 import type { ReadingState } from './types'
 
 /** {@link MangaEngine} that also exposes its pages and lets the UI re-lay out. */
 export class MangaReaderEngine extends MangaEngine {
+  private unavailableLanguage: string | null = null
+
   override async load(
     item: MangaItem,
     options: EngineLoadOptions
   ): Promise<void> {
     this.reading.applyDefaults(item.payload.mangaType)
-    await super.load(item, options)
+    const { item: resolved, unavailable } = await applyPreferredLanguage(
+      this.deps.source,
+      item,
+      this.deps.preferredLanguage?.(item.payload.mangaId)
+    )
+    if (options.signal.aborted) return
+    this.unavailableLanguage = unavailable
+    await super.load(resolved, options)
+  }
+
+  override async switchLanguage(language: string): Promise<ChapterRef | null> {
+    const next = await super.switchLanguage(language)
+    if (next) this.unavailableLanguage = null
+    return next
+  }
+
+  /** Preferred language the opened chapter lacks; `null` when honoured. */
+  getUnavailableLanguage(): string | null {
+    return this.unavailableLanguage
   }
 
   /** Pages of the loaded chapter, in reading order. */

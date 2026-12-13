@@ -37,8 +37,8 @@ export const formatPageCounter = (
 }
 
 const MODE_LABELS: Partial<Record<ReadingMode, string>> = {
-  double: 'DOBLE',
-  vertical: 'CONTINUO',
+  double: 'DOUBLE',
+  vertical: 'CONTINUOUS',
   horizontal: 'HORIZONTAL',
 }
 
@@ -50,11 +50,11 @@ export interface MetaLineInput {
   mode?: ReadingMode
 }
 
-/** Metadata line under the timeline: `CAP. 118 · ES · RTL`. */
+/** Metadata line under the timeline: `CH. 118 · ES · RTL`. */
 export const formatMetaLine = (input: MetaLineInput): string => {
   const direction = input.direction === 'vertical' ? 'VERT' : input.direction
   const parts = [
-    `CAP. ${input.chapter}`,
+    `CH. ${input.chapter}`,
     input.language,
     direction,
     input.mode ? MODE_LABELS[input.mode] : undefined,

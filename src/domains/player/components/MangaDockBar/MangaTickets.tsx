@@ -4,29 +4,30 @@
  * @module domains/player/components/MangaDockBar/MangaTickets
  * @remarks
  * Language, direction, fit, zoom and enhancement tickets with icons, then
- * quiet icon buttons (thumbnails, settings, fullscreen). Each ticket opens
+ * quiet icon buttons (thumbnails, queue, settings, fullscreen). Each ticket opens
  * its popover, rendered by the parent next to it. The enhancement ticket
- * (MEJORA) opens its own menu.
+ * (ENHANCE) opens its own menu.
  */
 import {
   EnhanceTicket,
   type EnhanceTicketProps,
 } from '@player/components/EnhanceTicket'
 import {
-  IconAdjustmentsHorizontal,
-  IconArrowsMaximize,
-  IconBook2,
+  IconArrowsHorizontal,
+  IconArrowsLeftRight,
+  IconChevronDown,
   IconLanguage,
-  IconLayoutGrid,
-  IconMaximize,
   IconZoomIn,
 } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
-import { QUIET, TICKET } from './constants'
+import { TICKET, TICKET_ON } from './constants'
+import { QuietIcons } from './QuietIcons'
 
 /** Props of {@link MangaTickets}. */
 export interface MangaTicketsProps {
   languageLabel: string
+  /** Only one language exists: the ticket says so instead of opening. */
+  isLanguageLocked: boolean
   directionLabel: string
   fitLabel: string
   zoomLabel: string
@@ -34,103 +35,102 @@ export interface MangaTicketsProps {
   isTrayOpen: boolean
   isImmersive: boolean
   enhance: EnhanceTicketProps
-  /** Popovers, positioned over their ticket. */
-  menus: ReactNode
+  /** Popover of each menu ticket, anchored under its ticket. */
+  menus: Record<'language' | 'reading' | 'fit', ReactNode>
   onMenu: (menu: 'language' | 'reading' | 'fit') => void
   onResetZoom: () => void
   onTray: () => void
+  onQueue: () => void
   onSettings: () => void
   onFullscreen: () => void
 }
 
-const ICON = 'size-4 text-neutral-300'
+const ICON = 'size-4 text-neutral-300 group-aria-expanded:text-editorial-ink'
 
 /** Tickets and quiet icons. */
 export function MangaTickets(props: MangaTicketsProps) {
   const ticket = (
     menu: 'language' | 'reading' | 'fit',
     label: string,
-    icon: ReactNode
-  ) => (
-    <button
-      type="button"
-      aria-haspopup="menu"
-      aria-expanded={props.openMenu === menu}
-      className={TICKET}
-      onClick={() => props.onMenu(menu)}
-    >
-      {icon}
-      {label}
-    </button>
-  )
+    icon: ReactNode,
+    hasChevron = true
+  ) => {
+    const isLocked = menu === 'language' && props.isLanguageLocked
+    return (
+      <div className="relative">
+        <button
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded={props.openMenu === menu}
+          aria-disabled={isLocked}
+          title={isLocked ? 'Only one language available' : undefined}
+          className={TICKET}
+          onClick={() => !isLocked && props.onMenu(menu)}
+        >
+          {icon}
+          {label}
+          {hasChevron ? (
+            <IconChevronDown
+              aria-hidden="true"
+              className="size-3.5 text-neutral-300"
+              strokeWidth={2}
+            />
+          ) : null}
+        </button>
+        {props.menus[menu]}
+      </div>
+    )
+  }
+  const isZoomed = props.zoomLabel !== '100%'
   return (
     <div className="relative flex flex-wrap items-center gap-2.5">
       {ticket(
         'language',
         props.languageLabel,
-        <IconLanguage aria-hidden="true" className={ICON} />
+        <IconLanguage aria-hidden="true" className={ICON} strokeWidth={1.75} />
       )}
       {ticket(
         'reading',
         props.directionLabel,
-        <IconBook2 aria-hidden="true" className={ICON} />
+        <IconArrowsLeftRight
+          aria-hidden="true"
+          className={ICON}
+          strokeWidth={1.75}
+        />,
+        false
       )}
       {ticket(
         'fit',
         props.fitLabel,
-        <IconArrowsMaximize aria-hidden="true" className={ICON} />
+        <IconArrowsHorizontal
+          aria-hidden="true"
+          className={ICON}
+          strokeWidth={1.75}
+        />
       )}
       <button
         type="button"
-        aria-label="Restablecer zoom"
-        className={TICKET}
+        aria-label="Reset zoom"
+        className={`${TICKET} ${isZoomed ? TICKET_ON : ''}`}
         onClick={props.onResetZoom}
       >
-        <IconZoomIn aria-hidden="true" className={ICON} />
+        <IconZoomIn
+          aria-hidden="true"
+          className={`${ICON} ${isZoomed ? 'text-editorial-ink' : ''}`}
+          strokeWidth={1.75}
+        />
+        {isZoomed ? <i className="bg-brand-300 size-1.5" /> : null}
         {props.zoomLabel}
       </button>
       <EnhanceTicket {...props.enhance} />
-      {props.menus}
-      <span className="ml-auto flex items-center gap-0.5 max-md:mr-[4.5rem]">
-        <button
-          type="button"
-          aria-label="Miniaturas"
-          aria-pressed={props.isTrayOpen}
-          className={QUIET}
-          onClick={props.onTray}
-        >
-          <IconLayoutGrid
-            aria-hidden="true"
-            className="size-5"
-            strokeWidth={1.75}
-          />
-        </button>
-        <button
-          type="button"
-          aria-label="Ajustes de lectura"
-          className={QUIET}
-          onClick={props.onSettings}
-        >
-          <IconAdjustmentsHorizontal
-            aria-hidden="true"
-            className="size-5"
-            strokeWidth={1.75}
-          />
-        </button>
-        <button
-          type="button"
-          aria-label="Pantalla completa"
-          aria-pressed={props.isImmersive}
-          className={QUIET}
-          onClick={props.onFullscreen}
-        >
-          <IconMaximize
-            aria-hidden="true"
-            className="size-5"
-            strokeWidth={1.75}
-          />
-        </button>
-      </span>
+      <QuietIcons
+        isTrayOpen={props.isTrayOpen}
+        isImmersive={props.isImmersive}
+        onTray={props.onTray}
+        onQueue={props.onQueue}
+        onSettings={props.onSettings}
+        onFullscreen={props.onFullscreen}
+      />
     </div>
   )
 }

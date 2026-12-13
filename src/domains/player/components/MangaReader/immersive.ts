@@ -16,9 +16,11 @@ export const toggleImmersive = (): void => {
     void document.exitFullscreen()
     return
   }
-  void document
+  // The browser may refuse (no user activation, embedded frame): stay docked.
+  document
     .querySelector<HTMLElement>('[data-media-layer]')
     ?.requestFullscreen?.()
+    ?.catch(() => {})
 }
 
 /** Keeps `isImmersive` in step with the browser while the reader is mounted. */

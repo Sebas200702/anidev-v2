@@ -16,6 +16,7 @@ export const createSessionStore = (deps: MangaSessionDeps) =>
     reading: { mode: 'single', direction: 'rtl' },
     language: '',
     languages: [],
+    languageNotice: null,
     chapterNumber: null,
     chapters: [],
     previous: null,

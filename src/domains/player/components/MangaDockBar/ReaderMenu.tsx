@@ -3,11 +3,15 @@
  *
  * @module domains/player/components/MangaDockBar/ReaderMenu
  * @remarks
- * Opens upward from the docked bar (or downward from a top bar). Rows are
- * `menuitemradio`s; Escape closes the menu.
+ * Opens downward from its ticket (flips upward when there is no room, or
+ * always upward in fullscreen). Rows are `menuitemradio`s; the selected row
+ * is tinted `brand-950` with `brand-300` ink; Escape closes the menu.
  */
-import { IconCheck } from '@tabler/icons-react'
-import type { ReactNode } from 'react'
+import {
+  getMenuPositionClass,
+  useMenuPlacement,
+} from '@player/components/TicketMenu'
+import { type ReactNode, useLayoutEffect, useRef } from 'react'
 
 /** One selectable row. */
 export interface ReaderMenuRow {
@@ -31,8 +35,10 @@ export interface ReaderMenuProps {
   label: string
   sections: readonly ReaderMenuSection[]
   onClose: () => void
-  /** Anchor classes, above the bar by default. */
-  className?: string
+  /** Forces a side; `auto` flips upward when there is no room below. */
+  placement?: 'auto' | 'top' | 'bottom'
+  /** Quiet line under the rows, e.g. why a pick did nothing. */
+  notice?: string | null
 }
 
 /** Popover with sectioned, checkable rows. */
@@ -40,15 +46,23 @@ export function ReaderMenu({
   label,
   sections,
   onClose,
-  className = 'bottom-full left-0 mb-2',
+  placement = 'auto',
+  notice,
 }: ReaderMenuProps) {
+  const menuRef = useRef<HTMLDivElement>(null)
+  const anchorRef = useRef<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    anchorRef.current = menuRef.current?.parentElement ?? null
+  }, [])
+  const position = useMenuPlacement(true, anchorRef, menuRef, placement)
   return (
     <div
+      ref={menuRef}
       role="menu"
       aria-label={label}
       data-reader-menu
       onKeyDown={(event) => event.key === 'Escape' && onClose()}
-      className={`border-border-strong bg-surface-overlay shadow-lift rounded-editorial absolute z-20 w-72 max-w-[calc(100vw-2rem)] border-2 p-1.5 ${className}`}
+      className={`bg-surface-overlay shadow-lift rounded-editorial absolute z-20 flex min-w-72 max-w-[calc(100vw-2rem)] flex-col border-2 border-neutral-500 p-1.5 ${getMenuPositionClass(position)}`}
     >
       {sections.map((section) => (
         <div key={section.caption ?? 'rows'}>
@@ -65,25 +79,24 @@ export function ReaderMenu({
               aria-checked={row.isOn}
               disabled={row.isDisabled}
               onClick={() => section.onPick(row.id)}
-              className="focus-visible:outline-focus rounded-editorial flex w-full cursor-pointer items-center gap-2.5 px-2.5 py-2 text-left text-sm text-neutral-100 hover:bg-white/10 focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-40"
+              className="focus-visible:outline-focus group rounded-editorial flex w-full cursor-pointer items-center gap-2.5 justify-between px-2.5 py-2 text-left text-sm text-neutral-200 hover:bg-white/10 focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-40 aria-checked:bg-brand-950 aria-checked:text-editorial-ink"
             >
               {row.icon}
               <span className="flex-1 truncate">{row.label}</span>
               {row.hint ? (
-                <small className="font-label text-[10px] tracking-widest text-neutral-400 uppercase">
+                <small className="font-label group-aria-checked:text-editorial-ink text-[11px] tracking-[0.12em] text-neutral-400 uppercase">
                   {row.hint}
                 </small>
-              ) : null}
-              {row.isOn ? (
-                <IconCheck
-                  aria-hidden="true"
-                  className="text-editorial-ink size-4"
-                />
               ) : null}
             </button>
           ))}
         </div>
       ))}
+      {notice ? (
+        <p role="status" className="px-2.5 py-2 text-xs text-neutral-300">
+          {notice}
+        </p>
+      ) : null}
     </div>
   )
 }
