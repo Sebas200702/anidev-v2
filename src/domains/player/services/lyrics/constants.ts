@@ -17,3 +17,7 @@ export const OFFSET_STEP_MS = 100
 /** A cut still being aligned is asked again after this long, at most thrice. */
 export const PENDING_RETRY_MS = 30_000
 export const MAX_PENDING_RETRIES = 3
+
+/** `localStorage` keys of the per-song offset and "fit to this version". */
+export const LYRICS_OFFSET_KEY_PREFIX = 'anidev:lyrics:offset'
+export const LYRICS_FIT_KEY_PREFIX = 'anidev:lyrics:fit'

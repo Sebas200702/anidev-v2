@@ -10,10 +10,12 @@
 import { playbackControls } from '@player/services/coordinator'
 import { lyricsPrefsStore, useLyricsPrefs } from '@player/services/lyrics'
 import {
+  usePlaybackDuration,
   usePlaybackPosition,
   usePlaybackStatus,
 } from '@player/stores/use-player-store'
-import { useEffect, useRef } from 'react'
+import { fitLinesToDuration, getSyncQuality } from '@player/utils/lyric-timing'
+import { useEffect, useMemo, useRef } from 'react'
 import { LyricsStageView } from './LyricsStageView'
 import { useActiveLine } from './use-active-line'
 import { useKaraokeFill } from './use-karaoke-fill'
@@ -30,9 +32,21 @@ export function LyricsStage({ isFullscreen }: LyricsStageProps) {
   const position = usePlaybackPosition()
   const lyrics = useCurrentLyrics()
   const { item, musicId, mode } = lyrics
-  const { layers, isVisible, offsetMs } = useLyricsPrefs((state) => state)
-  const lines = lyrics.data?.lines ?? []
+  const { layers, isVisible, offsetMs, isFitted } = useLyricsPrefs(
+    (state) => state
+  )
+  const duration = usePlaybackDuration()
+  const rawLines = lyrics.data?.lines ?? []
   const isSynced = lyrics.data?.isSynced ?? false
+  const quality =
+    isSynced && !lyrics.data?.isAligned
+      ? getSyncQuality(rawLines, duration)
+      : 'unknown'
+  const isFitActive = isFitted && quality === 'partial'
+  const lines = useMemo(
+    () => (isFitActive ? fitLinesToDuration(rawLines, duration) : rawLines),
+    [isFitActive, rawLines, duration]
+  )
   const isPlaying = status === 'playing'
   const activeIndex = useActiveLine(
     lines,
@@ -43,8 +57,14 @@ export function LyricsStage({ isFullscreen }: LyricsStageProps) {
   )
   const rootRef = useRef<HTMLDivElement>(null)
   useKaraokeFill(rootRef, activeIndex, offsetMs, isPlaying)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the offset starts again with every track
-  useEffect(() => lyricsPrefsStore.getState().resetOffset(), [musicId])
+  useEffect(() => lyricsPrefsStore.getState().setSong(musicId), [musicId])
+  const languages = lyrics.data?.languages ?? []
+  const { requestLanguage } = lyrics
+  useEffect(() => {
+    for (const language of languages)
+      if (language.state === 'on-demand' && layers.includes(language.code))
+        void requestLanguage?.(language.code)
+  }, [languages, layers, requestLanguage])
 
   if (!item || mode !== 'audio' || !isVisible) return null
   if (status === 'loading' || status === 'error') return null
@@ -56,6 +76,12 @@ export function LyricsStage({ isFullscreen }: LyricsStageProps) {
         lines={lines}
         isSynced={isSynced}
         isPending={lyrics.data?.isPending ?? false}
+        romajiStatus={lyrics.data?.romajiStatus}
+        languages={languages}
+        loadingLayers={lyrics.loadingLangs}
+        syncQuality={quality}
+        isFitted={isFitActive}
+        onToggleFit={prefs.toggleFit}
         activeIndex={activeIndex}
         layers={layers}
         offsetMs={offsetMs}

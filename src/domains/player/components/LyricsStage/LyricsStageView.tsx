@@ -6,14 +6,19 @@
  * Fills the media frame over the blurred artwork (shared-patterns, music
  * FIG. 01, 02 and 06). Synced lyrics highlight the active line and follow
  * it; unsynced lyrics are plain text with free scroll; a cut still being
- * aligned shows its raw lines like any synced ones (no loader); no lyrics and failures have
- * their own states with a retry. Copy never names how lyrics are fetched.
+ * aligned shows its raw lines (no loader); empty and failed states retry.
  */
-import { getAvailableLayers } from '@player/utils/lyric-timing'
-import type { LyricLayer, LyricLine } from '@player/utils/lyric-timing'
+import { getLayerOptions } from '@player/utils/lyric-timing'
+import type {
+  LayerLanguage,
+  LyricLayer,
+  LyricLine,
+  SyncQuality,
+} from '@player/utils/lyric-timing'
 import { useRef } from 'react'
 import { LyricsLine } from './LyricsLine'
 import type { LyricLineState } from './LyricsLine'
+import { Notice } from './Notice'
 import { LyricsToolbar } from './LyricsToolbar'
 import { useAutoscroll } from './use-autoscroll'
 
@@ -27,6 +32,14 @@ export interface LyricsStageViewProps {
   activeIndex: number
   layers: LyricLayer[]
   offsetMs: number
+  romajiStatus?: 'ready' | 'partial' | 'latin' | 'unavailable'
+  /** Translations present or available on request. */
+  languages?: LayerLanguage[]
+  /** Languages being translated now: a skeleton shows under each line. */
+  loadingLayers?: string[]
+  syncQuality?: SyncQuality
+  isFitted?: boolean
+  onToggleFit?: () => void
   isFullscreen?: boolean
   onSeekLine: (index: number) => void
   onToggleLayer: (layer: LyricLayer) => void
@@ -34,9 +47,6 @@ export interface LyricsStageViewProps {
   onResetOffset: () => void
   onRetry: () => void
 }
-
-const MESSAGE =
-  'font-label text-xs tracking-[0.16em] text-neutral-300 uppercase'
 
 const getState = (
   index: number,
@@ -53,25 +63,6 @@ const getSyncState = (isReady: boolean, isSynced: boolean) => {
   return isSynced ? 'synced' : 'plain'
 }
 
-function Notice(props: { children: string; onRetry?: () => void }) {
-  return (
-    <div className="grid flex-1 place-items-center gap-3 p-6 text-center">
-      <p className={MESSAGE} role="status">
-        {props.children}
-      </p>
-      {props.onRetry ? (
-        <button
-          type="button"
-          onClick={props.onRetry}
-          className="font-label focus-visible:outline-focus rounded-editorial h-9 cursor-pointer border-2 border-neutral-500 px-4 text-[11px] tracking-[0.16em] text-neutral-50 uppercase hover:border-neutral-50 focus-visible:outline-2"
-        >
-          Retry
-        </button>
-      ) : null}
-    </div>
-  )
-}
-
 /** Lyric view over the media frame. */
 export function LyricsStageView(props: LyricsStageViewProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -84,7 +75,20 @@ export function LyricsStageView(props: LyricsStageViewProps) {
     >
       <LyricsToolbar
         layers={props.layers}
-        availableLayers={getAvailableLayers(props.lines)}
+        options={getLayerOptions(props.lines, {
+          romajiStatus: props.romajiStatus,
+          languages: props.languages,
+          loading: props.loadingLayers,
+        })}
+        hasMachineTranslation={props.languages?.some(
+          (language) =>
+            language.source === 'machine' &&
+            language.state === 'ready' &&
+            props.layers.includes(language.code)
+        )}
+        syncQuality={isReady ? props.syncQuality : undefined}
+        isFitted={props.isFitted}
+        onToggleFit={props.onToggleFit}
         offsetMs={props.offsetMs}
         isSynced={isReady && props.isSynced}
         syncState={getSyncState(isReady, props.isSynced)}
@@ -116,6 +120,7 @@ export function LyricsStageView(props: LyricsStageViewProps) {
                     index={index}
                     state={getState(index, props.activeIndex, props.isSynced)}
                     layers={props.layers}
+                    loadingLayers={props.loadingLayers}
                     isFullscreen={props.isFullscreen}
                     onSeek={props.isSynced ? props.onSeekLine : undefined}
                   />

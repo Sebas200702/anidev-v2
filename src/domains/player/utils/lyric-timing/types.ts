@@ -9,9 +9,11 @@ export interface LyricLine {
   timeMs?: number
   text: string
   romaji?: string
+  /** Translations of this line by language code (`es`, `zh`). */
+  tr?: Record<string, string>
+  /** Sample-data shortcuts for `tr.es` / `tr.en`. */
   es?: string
   en?: string
-  translation?: string
 }
 
 /** A word with the time window in which it is sung. */

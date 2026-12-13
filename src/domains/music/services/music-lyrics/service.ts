@@ -14,6 +14,8 @@ import { musicRepository } from '@music/repositories/music'
 import { musicLyricsRepository } from '@music/repositories/music-lyrics'
 import type { MusicLyricsRow } from '@db/schemas/music-lyrics'
 import { musicProviderClient } from '../music-provider-client'
+import { lyricsTranslationService } from '../lyrics-translation/instance'
+import { enrichLyrics } from './enrich'
 import { mapAlignedCut, mapRawLyrics } from './helpers'
 import type { MusicLyricsResult, ScraperLyrics } from './types'
 
@@ -55,10 +57,28 @@ export const musicLyricsService = {
    *
    * @param musicId - Internal music identifier
    * @param cutKey - Validated cut key (`version:<id>` / `episode:<a>:<e>:<ms>`)
+   * @param lang - Machine translation to add now (`es` / `en`); needs the provider
    * @returns `lyrics: null` when none exist; `cutStatus` when a cut was asked
    * @throws {MusicNotFoundError} When the track does not exist
    */
   async getLyrics(
+    musicId: number,
+    cutKey?: string,
+    lang?: string
+  ): Promise<MusicLyricsResult> {
+    const result = await this.resolveLyrics(musicId, cutKey)
+    if (!result.lyrics) return result
+    return {
+      ...result,
+      lyrics: await enrichLyrics(musicId, result.lyrics, {
+        translator: lyricsTranslationService,
+        lang,
+      }),
+    }
+  },
+
+  /** Stored or aligned lyrics before enrichment. */
+  async resolveLyrics(
     musicId: number,
     cutKey?: string
   ): Promise<MusicLyricsResult> {

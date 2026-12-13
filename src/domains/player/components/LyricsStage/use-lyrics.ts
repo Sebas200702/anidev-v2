@@ -5,11 +5,12 @@
  */
 import {
   fetchLyrics,
+  mergeLyricsData,
   MAX_PENDING_RETRIES,
   PENDING_RETRY_MS,
 } from '@player/services/lyrics'
 import type { LyricsData } from '@player/services/lyrics'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 /** What the stage shows about the lyrics. */
 export interface LyricsState {
@@ -22,11 +23,17 @@ export const useLyrics = (musicId?: number, versionId?: number) => {
   const [state, setState] = useState<LyricsState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
   const loadedFor = useRef<number | undefined>(undefined)
+  const [loadingLangs, setLoadingLangs] = useState<string[]>([])
+  const requested = useRef(new Set<string>())
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` is the manual retry
   useEffect(() => {
     if (musicId === undefined) return
-    if (loadedFor.current !== musicId) setState({ status: 'loading' })
+    if (loadedFor.current !== musicId) {
+      setState({ status: 'loading' })
+      setLoadingLangs([])
+      requested.current.clear()
+    }
     loadedFor.current = musicId
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
@@ -46,5 +53,30 @@ export const useLyrics = (musicId?: number, versionId?: number) => {
     }
   }, [musicId, versionId, attempt])
 
-  return { ...state, retry: () => setAttempt((count) => count + 1) }
+  /** Asks the API for a machine translation once per language and song. */
+  const requestLanguage = useCallback(
+    async (code: string) => {
+      if (musicId === undefined || requested.current.has(code)) return
+      requested.current.add(code)
+      setLoadingLangs((current) => [...current, code])
+      const result = await fetchLyrics(musicId, versionId, undefined, code)
+      if (loadedFor.current === musicId && result.status === 'ready') {
+        const { data } = result
+        setState((current) =>
+          current.data
+            ? { status: 'ready', data: mergeLyricsData(current.data, data) }
+            : result
+        )
+      } else requested.current.delete(code)
+      setLoadingLangs((current) => current.filter((item) => item !== code))
+    },
+    [musicId, versionId]
+  )
+
+  return {
+    ...state,
+    loadingLangs,
+    requestLanguage,
+    retry: () => setAttempt((count) => count + 1),
+  }
 }

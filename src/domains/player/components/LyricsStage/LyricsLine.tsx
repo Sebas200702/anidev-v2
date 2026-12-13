@@ -25,6 +25,8 @@ export interface LyricsLineProps {
   index: number
   state: LyricLineState
   layers: LyricLayer[]
+  /** Layers being translated: a skeleton bar stands in for the text. */
+  loadingLayers?: string[]
   isFullscreen?: boolean
   onSeek?: (index: number) => void
 }
@@ -63,6 +65,7 @@ export function LyricsLine({
   index,
   state,
   layers,
+  loadingLayers = [],
   isFullscreen = false,
   onSeek,
 }: LyricsLineProps) {
@@ -107,6 +110,19 @@ export function LyricsLine({
           {stripWordTags(text)}
         </em>
       ))}
+      {loadingLayers
+        .filter(
+          (layer) =>
+            layers.includes(layer) && !others.some((o) => o.layer === layer)
+        )
+        .map((layer) => (
+          <span
+            key={layer}
+            data-lyric-skeleton=""
+            aria-hidden="true"
+            className="h-3.5 w-2/3 animate-pulse rounded-sm bg-neutral-700/60 motion-reduce:animate-none"
+          />
+        ))}
     </Tag>
   )
 }

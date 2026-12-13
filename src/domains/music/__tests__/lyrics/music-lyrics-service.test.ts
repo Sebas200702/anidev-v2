@@ -39,6 +39,10 @@ vi.mock('@music/cache/music-lyrics-failure', () => ({
   musicLyricsFailureCache: { has: m.has, mark: m.mark },
 }))
 
+vi.mock('@music/services/lyrics-translation/instance', () => ({
+  lyricsTranslationService: { isEnabled: false, translate: vi.fn() },
+}))
+
 const { musicLyricsService } = await import('@music/services/music-lyrics')
 
 const stored = {
@@ -100,9 +104,10 @@ describe('musicLyricsService.getLyrics', () => {
     expect(m.upsertLyrics).toHaveBeenCalledWith(
       expect.objectContaining({ musicId: 42, source: 'netease', synced: true })
     )
-    expect(res.lyrics?.lines).toEqual([
-      { timeMs: 1000, text: 'a', translation: 'A' },
-    ])
+    expect(res.lyrics?.lines).toEqual([{ timeMs: 1000, text: 'a' }])
+    expect(res.lyrics?.translations).toEqual({
+      und: { source: 'netease', label: 'Translation', lines: ['A'] },
+    })
   })
 
   it('returns plain lines, not synced, when only plain text exists', async () => {
@@ -150,7 +155,11 @@ describe('musicLyricsService.getLyrics', () => {
     expect(res.lyrics).toMatchObject({
       aligned: true,
       confidence: 0.91,
-      lines: [{ timeMs: 500, romaji: 'hai', es: 'hola', en: 'hi' }],
+      lines: [{ timeMs: 500, romaji: 'hai' }],
+      translations: {
+        es: { label: 'Spanish', lines: ['hola'] },
+        en: { label: 'English', lines: ['hi'] },
+      },
     })
     expect(m.upsertPendingCut).not.toHaveBeenCalled()
   })

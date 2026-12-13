@@ -8,9 +8,26 @@ export interface MusicLyricLine {
   timeMs?: number
   text: string
   romaji?: string
+  /** Legacy per-line translations of aligned cuts; folded into `translations`. */
   es?: string
   en?: string
+  /** Generic scraper translation; folded into `translations` by language. */
   translation?: string
+}
+
+/** One translation of the whole lyrics, aligned to `lines` by index. */
+export interface MusicLyricTranslation {
+  /** Where it came from: a lyrics source or `machine`. */
+  source: string
+  /** Honest language name (`Chinese`, `Spanish`). */
+  label: string
+  lines: (string | null)[]
+}
+
+/** A translation that can be produced on request. */
+export interface MusicLyricOnDemand {
+  code: string
+  label: string
 }
 
 /** Lyrics of a track (raw or aligned to a cut). */
@@ -21,6 +38,13 @@ export interface MusicLyrics {
   confidence?: number
   lines: MusicLyricLine[]
   plain?: string
+  /** Language of the original text (`und` when it cannot be told). */
+  language?: string
+  romajiStatus?: 'ready' | 'partial' | 'latin' | 'unavailable'
+  /** Translations by language code. */
+  translations?: Record<string, MusicLyricTranslation>
+  /** Languages the translation provider can add with `?lang=`. */
+  onDemand?: MusicLyricOnDemand[]
 }
 
 /** Result of {@link musicLyricsService.getLyrics}. */

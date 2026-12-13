@@ -25,3 +25,26 @@ queue) on the song's own page.
   resumed if paused, and the page opens.
 - Modified clicks (Cmd/Ctrl/Alt/middle) are left to the browser; Shift+click enqueues.
 - The mini-player's expand button opens the same page (`getItemRoute` → `/music/<id>`).
+
+## Lyrics: languages, translation and sync
+
+- `GET /api/music/:id/lyrics[?cut=…][&lang=es|en]` serves lines `{ timeMs, text, romaji? }` plus
+  `translations` (by language code, aligned to `lines` by index, with `source` and an honest
+  `label`), `onDemand` (machine translations a `lang` request can add), `language` and
+  `romajiStatus` (`ready | partial | latin | unavailable`).
+- Romaji: `wanakana`, local and deterministic. Kana-only lines convert; lines with kanji get no
+  romaji (no dictionary), so coverage is `partial` for kanji-heavy songs. Latin lyrics show
+  "Already in Latin script" instead of a useless toggle.
+- The scraper's generic `translation` is labeled by its detected script (usually Chinese for
+  netease), never "Translation" when the language is known.
+- Machine translation is off unless `LYRICS_TRANSLATION_URL` (LibreTranslate-compatible,
+  `POST {url}/translate`) is set; `LYRICS_TRANSLATION_API_KEY` is optional and only valid with the
+  URL. Only CJK segments are sent, in stanzas of 8 lines; non-English sources pivot through
+  English for Spanish; unchanged lines are retried with neighbours, then shown as the original.
+  Results are cached per version, song, language and text for 7 days. The UI marks them
+  "Machine translation · may be inaccurate". Latin-script songs get no machine translation.
+- Sync limits: no alignment worker exists. Lyrics timed for the full song over a shorter cut
+  (audio more than 15% shorter than the last timestamp) show "Full-song lyrics · timing may
+  drift". An optional "Fit to this version" scales timestamps linearly (approximate, off by
+  default). Offset and fit are remembered per song (`anidev:lyrics:offset:<id>`,
+  `anidev:lyrics:fit:<id>`). After the last timestamp the final line stays active.

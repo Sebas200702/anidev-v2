@@ -65,6 +65,10 @@ import {
  *   `PROVIDER_SERVICE_URL` when resolving episode sources.
  * @property PROVIDER_SERVICE_TIMEOUT_MS - Optional timeout in milliseconds for
  *   `PROVIDER_SERVICE_URL` resolve requests; defaults to `12_000` in the client.
+ * @property LYRICS_TRANSLATION_URL - Optional LibreTranslate-compatible base
+ *   URL (`POST {url}/translate`); unset disables machine lyric translation.
+ * @property LYRICS_TRANSLATION_API_KEY - Optional API key for that service;
+ *   only valid together with `LYRICS_TRANSLATION_URL`.
  */
 /**
  * Miruro `PUBLIC_PROXY_OBF_KEY` verbatim from the watch SSR bootstrap env,
@@ -117,6 +121,8 @@ const envSchema = z
     MANGA_IMAGE_PROXY_PASS: optionalSecret,
     PROVIDER_SERVICE_URL: optionalUrl,
     PROVIDER_SERVICE_SECRET: optionalSecret,
+    LYRICS_TRANSLATION_URL: optionalUrl,
+    LYRICS_TRANSLATION_API_KEY: optionalSecret,
     PROVIDER_SERVICE_TIMEOUT_MS: z.preprocess(
       (value) => (value === '' ? undefined : value),
       z.coerce.number().int().positive().optional()
@@ -128,6 +134,14 @@ const envSchema = z
     {
       message: 'Set both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, or neither',
       path: ['GOOGLE_CLIENT_ID'],
+    }
+  )
+  .refine(
+    ({ LYRICS_TRANSLATION_URL, LYRICS_TRANSLATION_API_KEY }) =>
+      !LYRICS_TRANSLATION_API_KEY || Boolean(LYRICS_TRANSLATION_URL),
+    {
+      message: 'LYRICS_TRANSLATION_API_KEY needs LYRICS_TRANSLATION_URL',
+      path: ['LYRICS_TRANSLATION_API_KEY'],
     }
   )
   .refine(
@@ -178,6 +192,8 @@ export const env = envSchema.parse({
   S3_SECRET_ACCESS_KEY: process.env.S3_SECRET_ACCESS_KEY,
   S3_PUBLIC_URL: process.env.S3_PUBLIC_URL,
   S3_FORCE_PATH_STYLE: process.env.S3_FORCE_PATH_STYLE,
+  LYRICS_TRANSLATION_URL: process.env.LYRICS_TRANSLATION_URL,
+  LYRICS_TRANSLATION_API_KEY: process.env.LYRICS_TRANSLATION_API_KEY,
   STREAM_SIGNING_SECRET: process.env.STREAM_SIGNING_SECRET,
   MIRURO_SEAL_KEY: process.env.MIRURO_SEAL_KEY,
   PROVIDER_SERVICE_URL: process.env.PROVIDER_SERVICE_URL,
