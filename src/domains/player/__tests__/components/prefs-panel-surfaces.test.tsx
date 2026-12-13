@@ -51,6 +51,12 @@ describe('PrefsPanelView', () => {
       expect(html).toContain(label)
     expect(html).toContain('aria-current="true"')
     expect(html).toContain('When returning to an episode')
+    for (const label of [
+      'Continue where I left off',
+      'Always start over',
+      'Ask',
+    ])
+      expect(html).toContain(label)
     expect(html).toContain('Reset section')
   })
 

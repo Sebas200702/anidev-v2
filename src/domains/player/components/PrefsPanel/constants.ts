@@ -9,8 +9,8 @@ import type { ReaderBackground } from '@player/utils/manga-visual'
 import type { FitMode } from '@player/utils/manga-zoom'
 
 export const RESUME_LABEL: Record<ResumePref, string> = {
-  auto: 'Continue',
-  start: 'From the start',
+  auto: 'Continue where I left off',
+  start: 'Always start over',
   ask: 'Ask',
 }
 

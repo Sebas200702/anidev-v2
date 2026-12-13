@@ -62,11 +62,16 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
     const timer = setTimeout(episodeControls.dismissResume, RESUME_TICKET_MS)
     return () => clearTimeout(timer)
   }, [prompt])
+  const [isAskHeld, setIsAskHeld] = useState(false)
   const ask = useCountdown(
     RESUME_ASK_MS,
     prompt === 'ask',
-    episodeControls.dismissResume
+    episodeControls.dismissResume,
+    isAskHeld
   )
+  useEffect(() => {
+    if (prompt !== 'ask') setIsAskHeld(false)
+  }, [prompt])
   const isEnded = status === 'ended'
   useEffect(() => {
     if (!isEnded) setIsNextDismissed(false)
@@ -115,6 +120,7 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
               remaining: ask.remaining,
               onContinue: episodeControls.dismissResume,
               onRestart: episodeControls.restartFromStart,
+              onHold: setIsAskHeld,
             }
           : undefined,
       nextCard: hasNextCard

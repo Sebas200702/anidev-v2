@@ -17,31 +17,42 @@ export interface Countdown {
 
 /**
  * Counts down `totalMs` while `isActive`; calls `onDone` once at zero.
- * Becoming inactive resets it.
+ * Becoming inactive resets it; `isPaused` freezes it and resumes from the
+ * same point (hover or focus on a card).
  */
 export const useCountdown = (
   totalMs: number,
   isActive: boolean,
-  onDone: () => void
+  onDone: () => void,
+  isPaused = false
 ): Countdown => {
   const [left, setLeft] = useState(totalMs)
   const done = useRef(onDone)
   done.current = onDone
+  const remainingMs = useRef(totalMs)
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: becoming inactive must reset the countdown
   useEffect(() => {
+    remainingMs.current = totalMs
     setLeft(totalMs)
-    if (!isActive) return
-    const startedAt = Date.now()
+  }, [totalMs, isActive])
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new total restarts the ticker
+  useEffect(() => {
+    if (!isActive || isPaused) return
+    let lastTick = Date.now()
     const timer = setInterval(() => {
-      const next = Math.max(totalMs - (Date.now() - startedAt), 0)
-      setLeft(next)
-      if (next === 0) {
+      const now = Date.now()
+      remainingMs.current = Math.max(remainingMs.current - (now - lastTick), 0)
+      lastTick = now
+      setLeft(remainingMs.current)
+      if (remainingMs.current === 0) {
         clearInterval(timer)
         done.current()
       }
     }, TICK_MS)
     return () => clearInterval(timer)
-  }, [totalMs, isActive])
+  }, [totalMs, isActive, isPaused])
 
   return { seconds: Math.ceil(left / 1000), remaining: left / totalMs }
 }

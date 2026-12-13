@@ -42,6 +42,9 @@ export function SkipTicket({ segment, onSkip }: SkipTicketProps) {
   )
 }
 
+/** Quiet ghost (`tkv gh`): dashed `neutral-300`, the "Start over" ticket. */
+export const QUIET_GHOST_TICKET = `${BASE} border-dashed border-neutral-300 bg-surface/60 text-neutral-50 h-[30px] px-3 text-[11px]`
+
 /** Props of {@link RestartTicket}. */
 export interface RestartTicketProps {
   onRestart: () => void
@@ -50,8 +53,8 @@ export interface RestartTicketProps {
 /** «DESDE EL INICIO», the short-lived ghost ticket after an automatic resume. */
 export function RestartTicket({ onRestart }: RestartTicketProps) {
   return (
-    <button type="button" className={GHOST_TICKET} onClick={onRestart}>
-      From the start
+    <button type="button" className={QUIET_GHOST_TICKET} onClick={onRestart}>
+      Start over
     </button>
   )
 }

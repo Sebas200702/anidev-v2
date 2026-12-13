@@ -1,5 +1,5 @@
 /**
- * Compact cards over the video: ask-to-resume and next episode.
+ * Compact card over the video: next episode (see ResumeCard for resume).
  *
  * @module domains/player/components/EpisodeOverlay/Cards
  * @remarks
@@ -12,58 +12,6 @@ import {
   GHOST_TICKET,
   LIGHT_TICKET,
 } from './Tickets'
-
-/** Props of {@link ResumeCard}. */
-export interface ResumeCardProps {
-  /** Saved position, e.g. `04:02`. */
-  savedLabel: string
-  /** Whole seconds left before the card keeps the saved position. */
-  seconds: number
-  /** Share (0-1) of the countdown left. */
-  remaining: number
-  onContinue: () => void
-  onRestart: () => void
-}
-
-/** "Resume at 04:02?", shown when the preference is to ask. */
-export function ResumeCard({
-  savedLabel,
-  seconds,
-  remaining,
-  onContinue,
-  onRestart,
-}: ResumeCardProps) {
-  return (
-    <div className="bg-surface/92 pointer-events-auto relative w-75 max-w-full overflow-hidden rounded-editorial border-2 border-neutral-700 backdrop-blur-sm max-sm:w-full">
-      <i
-        aria-hidden="true"
-        style={{ width: `${Math.max(remaining, 0) * 100}%` }}
-        className="bg-brand-300 block h-0.75"
-      />
-      <div className="flex flex-col gap-2 p-2">
-        <p className="font-label text-xs tracking-[0.14em] text-neutral-50 uppercase">
-          Resume at <b className="text-editorial-ink">{savedLabel}</b>?
-        </p>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            className={`${LIGHT_TICKET} ${COMPACT_TICKET} tracking-[0.08em]`}
-            onClick={onContinue}
-          >
-            Continue · {seconds} s
-          </button>
-          <button
-            type="button"
-            className={`${GHOST_TICKET} ${COMPACT_TICKET} tracking-[0.08em]`}
-            onClick={onRestart}
-          >
-            From the start
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-}
 
 /** Props of {@link NextEpisodeCard}. */
 export interface NextEpisodeCardProps {

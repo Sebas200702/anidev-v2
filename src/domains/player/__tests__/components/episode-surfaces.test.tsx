@@ -90,9 +90,41 @@ describe('EpisodeOverlayView', () => {
       />
     )
     expect(html).toContain('Skip opening')
-    expect(html).toContain('From the start')
-    expect(html).toContain('Resume at <b class="text-editorial-ink">04:02</b>?')
+    expect(html).toContain('Start over')
+    expect(html).not.toContain('From the start')
+    expect(html).toContain('Resume at <b class="text-brand-300">04:02</b>?')
     expect(html).toContain('Continue · 6 s')
+  })
+
+  it('places the restart ticket discreetly at the bottom left', () => {
+    const html = renderToStaticMarkup(
+      <EpisodeOverlayView restart={{ onRestart: noop }} />
+    )
+    expect(html).toContain('absolute left-3 bottom-3')
+    expect(html).toContain('h-[30px]')
+    expect(html).toContain('border-neutral-300')
+    expect(html).not.toContain('top-3 right-3')
+    expect(html).not.toContain('data-resume-dim')
+  })
+
+  it('dims the video and shows a center play for the ask card', () => {
+    const html = renderToStaticMarkup(
+      <EpisodeOverlayView
+        resumeCard={{
+          savedLabel: '12:34',
+          seconds: 6,
+          remaining: 0.7,
+          onContinue: noop,
+          onRestart: noop,
+          onHold: noop,
+        }}
+      />
+    )
+    expect(html).toContain('data-resume-dim')
+    expect(html).toContain('aria-label="Continue playback"')
+    expect(html).toContain('size-14')
+    expect(html).toContain('aria-live="polite"')
+    expect(html).toContain('absolute right-2 left-2 bottom-2')
   })
 
   it('shows the next-episode card with its countdown in the ticket', () => {
