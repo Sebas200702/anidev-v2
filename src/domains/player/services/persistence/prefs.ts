@@ -79,6 +79,11 @@ export const sanitizePrefs = (input: unknown): PlayerPrefs => {
         video.autoEnqueueNext,
         defaults.video.autoEnqueueNext
       ),
+      skipSegments: pickOneOf(
+        video.skipSegments,
+        ['never', 'button', 'auto'],
+        defaults.video.skipSegments
+      ),
     },
     subtitles: sanitizeSubtitleStyle(subtitles),
     mini: {

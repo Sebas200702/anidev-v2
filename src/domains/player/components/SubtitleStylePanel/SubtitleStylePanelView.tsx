@@ -8,15 +8,8 @@
  * real subtitle overlay behind it, so this view holds controls only.
  */
 import type { SubtitleStyle } from '@player/types'
-import {
-  SIZE_RANGE,
-  SUBTITLE_COLORS,
-  SUBTITLE_FONTS,
-  SUBTITLE_OUTLINES,
-} from '@player/utils/subtitle-style'
 import { IconX } from '@tabler/icons-react'
-import { COLOR_SWATCH, FONT_LABEL, OUTLINE_LABEL } from './constants'
-import { Field, Segmented } from './fields'
+import { SubtitleStyleFields } from './SubtitleStyleFields'
 
 /** Props of {@link SubtitleStylePanelView}. */
 export interface SubtitleStylePanelViewProps {
@@ -25,9 +18,6 @@ export interface SubtitleStylePanelViewProps {
   onReset: () => void
   onClose: () => void
 }
-
-const RANGE_CLASS =
-  'accent-brand-300 focus-visible:outline-focus h-4 w-full cursor-pointer focus-visible:outline-2'
 
 /** Controls of the subtitle style. */
 export function SubtitleStylePanelView({
@@ -55,78 +45,7 @@ export function SubtitleStylePanelView({
           <IconX aria-hidden="true" className="size-[18px]" />
         </button>
       </div>
-      <Field label="Fuente">
-        <Segmented
-          label="Fuente"
-          options={SUBTITLE_FONTS}
-          value={style.font}
-          text={FONT_LABEL}
-          onSelect={(font) => onChange({ font })}
-        />
-      </Field>
-      <Field label={`Tamaño · ${style.size} %`}>
-        <input
-          type="range"
-          aria-label="Tamaño"
-          min={SIZE_RANGE.min}
-          max={SIZE_RANGE.max}
-          step={5}
-          value={style.size}
-          onChange={(event) => onChange({ size: Number(event.target.value) })}
-          className={RANGE_CLASS}
-        />
-      </Field>
-      <Field label="Color del texto">
-        <div className="flex gap-2">
-          {SUBTITLE_COLORS.map((color) => (
-            <button
-              key={color}
-              type="button"
-              aria-label={COLOR_SWATCH[color].label}
-              aria-pressed={style.color === color}
-              onClick={() => onChange({ color })}
-              className={`focus-visible:outline-focus size-6 cursor-pointer rounded-full border-2 border-transparent focus-visible:outline-2 aria-pressed:border-neutral-50 ${COLOR_SWATCH[color].className}`}
-            />
-          ))}
-        </div>
-      </Field>
-      <Field label={`Fondo · ${Math.round(style.backgroundOpacity * 100)} %`}>
-        <input
-          type="range"
-          aria-label="Fondo"
-          min={0}
-          max={100}
-          step={5}
-          value={Math.round(style.backgroundOpacity * 100)}
-          onChange={(event) =>
-            onChange({ backgroundOpacity: Number(event.target.value) / 100 })
-          }
-          className={RANGE_CLASS}
-        />
-      </Field>
-      <Field label="Contorno">
-        <Segmented
-          label="Contorno"
-          options={SUBTITLE_OUTLINES}
-          value={style.outline}
-          text={OUTLINE_LABEL}
-          onSelect={(outline) => onChange({ outline })}
-        />
-      </Field>
-      <Field label="Posición vertical">
-        <input
-          type="range"
-          aria-label="Posición vertical"
-          min={0}
-          max={100}
-          step={5}
-          value={style.position}
-          onChange={(event) =>
-            onChange({ position: Number(event.target.value) })
-          }
-          className={RANGE_CLASS}
-        />
-      </Field>
+      <SubtitleStyleFields style={style} onChange={onChange} />
       <div className="mt-auto flex gap-2">
         <button
           type="button"

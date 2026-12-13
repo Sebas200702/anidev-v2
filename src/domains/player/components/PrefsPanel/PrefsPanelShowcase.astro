@@ -1,0 +1,50 @@
+---
+/**
+ * PrefsPanelShowcase — the preferences panel with fixtures, for `/showcase`.
+ *
+ * @module domains/player/components/PrefsPanel/PrefsPanelShowcase
+ * @remarks
+ * Static render of the real view and sections (shell FIG. 14-20). `section`
+ * picks the screen, `banner` the device state of the Imagen section, and
+ * `isMobile` forces the detail screen of the narrow layout.
+ */
+import { DEFAULT_PREFS } from '@player/constants'
+import type { BannerState } from '@player/utils/enhance-menu'
+import type { PrefsSectionId } from '@player/utils/prefs-sections'
+import { DEFAULT_VISUAL } from '@player/utils/manga-visual'
+import { PrefsPanelView } from './PrefsPanelView'
+import { SectionBody } from './SectionBody'
+
+interface Props {
+  section: PrefsSectionId
+  banner: BannerState
+  isMobile?: boolean
+}
+
+const { section, banner, isMobile = false } = Astro.props as Props
+const noop = () => {}
+---
+
+<div class="bg-surface-overlay rounded-editorial h-[34rem] w-full overflow-hidden border-2 border-neutral-500 max-md:h-[40rem]">
+  <PrefsPanelView
+    section={section}
+    onSection={noop}
+    onReset={noop}
+    onClose={noop}
+    startsOnDetail={isMobile}
+  >
+    <SectionBody
+      section={section}
+      prefsProps={{ prefs: DEFAULT_PREFS, onChange: noop }}
+      image={{ banner, isEnabled: false, onOpen: noop }}
+      reader={{
+        fit: 'height',
+        animation: 'slide',
+        visual: DEFAULT_VISUAL,
+        onFit: noop,
+        onAnimation: noop,
+        onVisual: noop,
+      }}
+    />
+  </PrefsPanelView>
+</div>

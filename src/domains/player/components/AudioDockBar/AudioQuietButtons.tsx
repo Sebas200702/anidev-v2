@@ -10,6 +10,7 @@ import {
   IconVolume,
   IconVolumeOff,
 } from '@tabler/icons-react'
+import { PrefsButton } from '@player/components/PrefsPanel/PrefsButton'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import type { ReactNode } from 'react'
 
@@ -67,6 +68,7 @@ export function AudioQuietButtons(props: AudioQuietButtonsProps) {
         </button>
       ) : null}
       {props.cast}
+      <PrefsButton />
     </span>
   )
 }

@@ -49,6 +49,11 @@ export const EnhanceSettingsPanel = lazy(() =>
     default: m.EnhanceSettingsPanel,
   }))
 )
+export const PrefsPanel = lazy(() =>
+  import('@player/components/PrefsPanel').then((m) => ({
+    default: m.PrefsPanel,
+  }))
+)
 export const LyricsStage = lazy(() =>
   import('@player/components/LyricsStage').then((m) => ({
     default: m.LyricsStage,

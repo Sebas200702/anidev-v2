@@ -14,6 +14,7 @@ import {
   IconChevronsUp,
   IconMenu2,
   IconPlayerPlay,
+  IconSettings,
   IconX,
 } from '@tabler/icons-react'
 
@@ -52,6 +53,15 @@ const ICON_CLASS = 'size-5'
       title="Play"
     >
       <IconPlayerPlay className={ICON_CLASS} strokeWidth={2} />
+    </button>
+    <button
+      type="button"
+      data-toolbar-prefs
+      class="button-primary p-2!"
+      aria-label="Player preferences"
+      title="Player preferences"
+    >
+      <IconSettings className={ICON_CLASS} strokeWidth={2} />
     </button>
     <button
       type="button"
