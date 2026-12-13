@@ -11,6 +11,7 @@
  * when its card is hovered (`group/cast`); reduced motion keeps it still.
  */
 import Picture from '@components/picture/picture.astro'
+import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
 import { MediaPlaceholder } from '@components/media-placeholder'
 import { getMediaPlaceholderSlotTier } from '@utils/media-placeholder'
 import type { MediaPlaceholderKind } from '@utils/media-placeholder'
@@ -32,7 +33,9 @@ const { imageUrl, width, height, placeholder = 'character-portrait' } = Astro.pr
     <span class="absolute inset-0 transition-transform duration-500 ease-out group-hover/cast:scale-105 motion-reduce:transition-none">
       <Picture
         imageUrl={imageUrl}
-        smallImageUrl={imageUrl}
+        smallImageUrl={toLqipUrl(imageUrl)}
+ sizes={MEDIA_CARD_SIZES}
+ widths={MEDIA_CARD_WIDTHS}
         imageStyles="size-full object-cover object-top"
         width={width}
         height={height}

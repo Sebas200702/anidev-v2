@@ -1,7 +1,7 @@
 /**
- * Store links shown on each openings & endings row.
+ * Store providers of a theme (shared by the song rows).
  *
- * @module domains/anime/components/anime-themes/constants
+ * @module domains/anime/components/theme-player/constants
  */
 import {
   IconBrandAmazon,

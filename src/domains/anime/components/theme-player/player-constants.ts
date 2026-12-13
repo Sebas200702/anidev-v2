@@ -1,7 +1,7 @@
 /**
  * Constants of the theme preview player.
  *
- * @module domains/anime/components/anime-themes/player-constants
+ * @module domains/anime/components/theme-player/player-constants
  * @remarks
  * Kept apart from `constants.ts` (store icons) so the client script does not
  * pull the icon components into its bundle.

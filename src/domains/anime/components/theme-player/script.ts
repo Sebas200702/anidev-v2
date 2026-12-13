@@ -1,7 +1,7 @@
 /**
  * Audio preview of the openings & endings playlist.
  *
- * @module domains/anime/components/anime-themes/script
+ * @module domains/anime/components/theme-player/script
  * @remarks
  * One shared `Audio` element plays the `data-theme-play` button's source;
  * the playing button carries `aria-pressed="true"` (pause icon). A source

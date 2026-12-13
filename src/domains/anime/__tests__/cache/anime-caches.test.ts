@@ -28,7 +28,7 @@ beforeEach(() => {
 
 describe('animeFullCache', () => {
   it('versions the key so payloads without theme covers are not served', () => {
-    expect(animeFullCache.key(5114)).toBe('anime:full:v3:5114')
+    expect(animeFullCache.key(5114)).toBe('anime:full:v4:5114')
   })
 
   it('builds a deterministic key and reads/writes through the client', async () => {

@@ -4,12 +4,13 @@ import {
   getGalleryFilters,
   isVideoMedia,
 } from '@anime/components/anime-media-gallery/helpers'
-import { buildThemeRows } from '@anime/components/anime-themes/helpers'
+import { buildMusicRows } from '@anime/components/anime-music/helpers'
 import {
   animeCharactersFixture,
   animeFullFixture,
   animeMediaFixture,
 } from '@anime/fixtures'
+import type { AnimeMusic } from '@anime/types'
 
 describe('pickJapaneseVoiceActor', () => {
   it('picks the Japanese voice actor', () => {
@@ -46,89 +47,60 @@ describe('media gallery helpers', () => {
   })
 })
 
-describe('buildThemeRows', () => {
-  it('labels openings and endings and splits the artist', () => {
-    const rows = buildThemeRows(animeFullFixture.music)
-    expect(rows[0]).toEqual({
-      label: 'OP 1',
-      song: '"Tank!"',
-      artist: 'The Seatbelts',
-      episodes: 'Eps 1-25',
-      url: 'https://anidev.app/music/1',
-      streams: [],
+describe('buildMusicRows', () => {
+  const theme = (overrides: Partial<AnimeMusic>): AnimeMusic => ({
+    order: 1,
+    title: 'again',
+    type: 'opening',
+    episodes: null,
+    url: 'https://anidev.app/music/1',
+    artists: [],
+    streams: [],
+    audioUrl: '/media/music/1/audio',
+    coverUrl: '/media/music/1/cover?w=160',
+    ...overrides,
+  })
+
+  it('badges openings and endings and splits the artist from the title', () => {
+    const rows = buildMusicRows(animeFullFixture.music)
+    expect(rows[0]).toMatchObject({
+      type: 'music',
+      badge: 'OP',
+      title: '"Tank!"',
+      subtitle: 'The Seatbelts',
+      meta: 'No. 1 · Eps 1-25',
       audioUrl: '/media/music/1/audio',
-      coverUrl: '/media/music/1/cover?w=160',
+      imageUrl: '/media/music/1/cover?w=160',
     })
-    expect(rows.map(({ label }) => label)).toEqual(['OP 1', 'ED 1', 'ED 2'])
+    expect(rows.map(({ badge }) => badge)).toEqual(['OP', 'ED', 'ED'])
   })
 
-  it('keeps a title without artist and omits missing episodes', () => {
-    const [row] = buildThemeRows({
+  it('omits missing episodes and prefers linked artists over the title', () => {
+    const [row] = buildMusicRows({
       openings: [
-        {
-          order: 3,
-          title: 'Tank!',
-          type: 'opening',
-          episodes: null,
-          url: 'https://anidev.app/music/9',
-          artists: [],
-          streams: [],
-          audioUrl: '/media/music/9/audio',
-          coverUrl: '/media/music/9/cover?w=160',
-        },
-      ],
-      endings: [],
-    })
-    expect(row).toMatchObject({ label: 'OP 3', song: 'Tank!' })
-    expect(row.artist).toBeUndefined()
-    expect(row.episodes).toBeUndefined()
-  })
-
-  it('prefers linked artists over the title', () => {
-    const [row] = buildThemeRows({
-      openings: [
-        {
-          order: 1,
-          title: 'again',
-          type: 'opening',
-          episodes: null,
-          url: 'https://anidev.app/music/3434',
+        theme({
+          title: 'again by Nobody',
           artists: [
             { name: 'SID', imageUrl: null },
-            { name: 'Yui', imageUrl: '/media/staff/5287/poster/small' },
+            { name: 'Yui', imageUrl: null },
           ],
-          streams: [],
-          audioUrl: '/media/music/3434/audio',
-          coverUrl: '/media/music/3434/cover?w=160',
-        },
-      ],
-      endings: [],
-    })
-    expect(row).toMatchObject({ song: 'again', artist: 'SID, Yui' })
-  })
-
-  it('carries the store links and the audio preview', () => {
-    const streams = [{ provider: 'spotify', url: 'https://open.spotify.com/x' }]
-    const [row] = buildThemeRows({
-      openings: [
-        {
-          order: 1,
-          title: 'again',
-          type: 'opening',
-          episodes: null,
-          url: 'https://anidev.app/music/3434',
-          artists: [],
-          streams,
-          audioUrl: '/media/music/3434/audio',
-          coverUrl: '/media/music/3434/cover?w=160',
-        },
+        }),
       ],
       endings: [],
     })
     expect(row).toMatchObject({
-      streams,
-      audioUrl: '/media/music/3434/audio',
-      coverUrl: '/media/music/3434/cover?w=160',
+      title: 'again',
+      subtitle: 'SID, Yui',
+      meta: 'No. 1',
     })
+  })
+
+  it('carries the store links', () => {
+    const streams = [{ provider: 'spotify', url: 'https://open.spotify.com/x' }]
+    const [row] = buildMusicRows({
+      openings: [theme({ streams })],
+      endings: [],
+    })
+    expect(row.streams).toEqual(streams)
   })
 })

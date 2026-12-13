@@ -2,9 +2,9 @@
 /**
  * Unit tests for the shared theme preview player.
  *
- * @module domains/anime/__tests__/components/anime-themes-script
+ * @module domains/anime/__tests__/components/theme-player-script
  */
-import { initThemePlayer } from '@anime/components/anime-themes/script'
+import { initThemePlayer } from '@anime/components/theme-player/script'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 class FakeAudio extends EventTarget {

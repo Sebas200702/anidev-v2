@@ -32,6 +32,10 @@ export const animeFullFixture: AnimeFullDetails = {
   ],
   airedFrom: '1998-04-03T00:00:00.000Z',
   airedTo: '1999-04-24T00:00:00.000Z',
+  trailer: {
+    youtubeId: 'OhNwckCLzis',
+    embedUrl: 'https://www.youtube-nocookie.com/embed/OhNwckCLzis',
+  },
   duration: '24 min per ep',
   source: 'Original',
   rank: 46,

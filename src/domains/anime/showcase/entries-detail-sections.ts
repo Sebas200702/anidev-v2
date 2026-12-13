@@ -15,7 +15,7 @@ import { getDetailSections } from '@anime/components/anime-details/helpers'
 import AnimeSectionNav from '@anime/components/anime-section-nav/anime-section-nav.astro'
 import AnimeStaffList from '@anime/components/anime-staff-list/anime-staff-list.astro'
 import AnimeSynopsis from '@anime/components/anime-synopsis/anime-synopsis.astro'
-import AnimeThemes from '@anime/components/anime-themes/anime-themes.astro'
+import AnimeMusic from '@anime/components/anime-music/anime-music.astro'
 import {
   ANIME_DETAIL_TABS as TABS,
   buildAnimeTabHref,
@@ -24,6 +24,7 @@ import {
 import {
   animeCharactersFixture,
   animeDetailsFixture,
+  animeEpisodesFixture,
   animeFullFixture,
   animeMediaFixture,
   animeRelatedFixture,
@@ -36,6 +37,7 @@ import { charactersSchema, staffSchema } from './schemas'
 const { malId, slug } = animeDetailsFixture
 const fixtureSections = getDetailSections({
   full: animeFullFixture,
+  episodes: animeEpisodesFixture,
   characters: animeCharactersFixture,
   staff: animeStaffFixture,
   media: animeMediaFixture,
@@ -130,11 +132,11 @@ export const detailSectionEntries: readonly ShowcaseEntry[] = [
     presets: [summaryOf('staff')],
   },
   {
-    slug: 'anime-themes',
-    title: 'AnimeThemes',
+    slug: 'anime-music',
+    title: 'AnimeMusic',
     owner: 'anime',
     summary: 'Openings & endings; Overview links "View all" to the Music tab.',
-    component: AnimeThemes,
+    component: AnimeMusic,
     fixture: { music: animeFullFixture.music },
     load: loadFromDetailPage(({ full }) => ({ music: full.music })),
     controls: [

@@ -7,6 +7,7 @@
  * and mappers. HTTP routes validate input with Zod schemas then call these APIs.
  */
 
+export { animeBackdropService } from './anime-backdrop'
 export { animeCarouselService } from './anime-carousel'
 export { animeCharacterService } from './anime-characters'
 export { animeEpisodesService } from './anime-episodes'

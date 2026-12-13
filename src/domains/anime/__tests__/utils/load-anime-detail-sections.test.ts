@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   getAnimeCharacters: vi.fn(),
   getAnimeStaff: vi.fn(),
   getMediaPage: vi.fn(),
+  getEpisodes: vi.fn(),
   getRelatedCards: vi.fn(),
 }))
 vi.mock('@anime/services/anime-full', () => ({
@@ -34,6 +35,9 @@ vi.mock('@anime/services/anime-staff', () => ({
 }))
 vi.mock('@anime/services/anime-media', () => ({
   animeMediaService: { getMediaPage: mocks.getMediaPage },
+}))
+vi.mock('@anime/services/anime-episodes', () => ({
+  animeEpisodesService: { getEpisodes: mocks.getEpisodes },
 }))
 vi.mock('@anime/services/anime-related', () => ({
   animeRelatedService: { getRelatedCards: mocks.getRelatedCards },
@@ -64,6 +68,10 @@ const full = {
 const card = (malId: number) => ({ malId, title: `Anime ${malId}` })
 const characters = [{ malId: 1, name: 'Spike Spiegel' }]
 const staff = [{ person: { malId: 2, name: 'Shinichirou Watanabe' } }]
+const episodes = {
+  list: [{ id: 46, number: 1, title: 'Asteroid Blues' }],
+  total: 26,
+}
 const media = [{ id: 1, mediaType: 'trailer', url: '/media/x' }]
 const infraError = () => new InfraError(ErrorCodes.DB_ERROR, 'db down')
 
@@ -79,6 +87,7 @@ beforeEach(() => {
     value: { list: media, total: 1 },
     isStale: false,
   })
+  mocks.getEpisodes.mockResolvedValue({ value: episodes, isStale: false })
   mocks.getRelatedCards.mockResolvedValue([card(5), card(17205)])
 })
 
@@ -86,6 +95,7 @@ describe('loadAnimeDetailSections', () => {
   it('returns every section when all sources succeed', async () => {
     expect(await loadAnimeDetailSections(1)).toEqual({
       full,
+      episodes,
       characters,
       staff,
       media,
@@ -111,10 +121,12 @@ describe('loadAnimeDetailSections', () => {
   it('hides only the secondary sections that fail', async () => {
     mocks.getAnimeCharacters.mockRejectedValue(infraError())
     mocks.getMediaPage.mockRejectedValue(new Error('boom'))
+    mocks.getEpisodes.mockRejectedValue(infraError())
     mocks.getRelatedCards.mockRejectedValue(infraError())
 
     expect(await loadAnimeDetailSections(1)).toEqual({
       full,
+      episodes: null,
       characters: null,
       staff,
       media: null,

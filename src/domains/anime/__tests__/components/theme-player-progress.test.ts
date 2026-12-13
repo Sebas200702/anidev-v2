@@ -1,13 +1,13 @@
 /**
  * Unit tests for the theme preview progress helpers.
  *
- * @module domains/anime/__tests__/components/anime-themes-progress
+ * @module domains/anime/__tests__/components/theme-player-progress
  */
 import { describe, expect, it } from 'vitest'
 import {
   formatPlaybackTime,
   getProgressPercent,
-} from '@anime/components/anime-themes/progress'
+} from '@anime/components/theme-player/progress'
 
 describe('formatPlaybackTime', () => {
   it('prints minutes and zero-padded seconds', () => {

@@ -10,6 +10,7 @@ import {
 } from '@anime/utils/anime-detail-tab'
 import {
   animeCharactersFixture,
+  animeEpisodesFixture,
   animeFullFixture,
   animeMediaFixture,
   animeRelatedFixture,
@@ -20,6 +21,7 @@ const anime = { malId: 1, slug: 'cowboy-bebop' }
 
 const fullInput = {
   full: animeFullFixture,
+  episodes: animeEpisodesFixture,
   characters: animeCharactersFixture,
   staff: animeStaffFixture,
   media: animeMediaFixture,
@@ -119,6 +121,7 @@ describe('getAvailableTabs', () => {
   it('lists every tab in order when all data is present', () => {
     expect(getAvailableTabs(fullInput)).toEqual([
       { id: 'overview', label: 'Overview' },
+      { id: 'episodes', label: 'Episodes' },
       { id: 'characters', label: 'Characters' },
       { id: 'staff', label: 'Staff' },
       { id: 'music', label: 'Music' },
@@ -136,6 +139,7 @@ describe('getAvailableTabs', () => {
     expect(
       getAvailableTabs({
         full,
+        episodes: { list: [], total: 0 },
         characters: null,
         staff: [],
         media: null,

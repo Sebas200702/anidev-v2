@@ -1,7 +1,7 @@
 /**
  * Pure helpers the theme player uses to report preview progress.
  *
- * @module domains/anime/components/anime-themes/progress
+ * @module domains/anime/components/theme-player/progress
  */
 import { SECONDS_PER_MINUTE } from './player-constants'
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { getDetailSections } from '@anime/components/anime-details/helpers'
 import {
   animeCharactersFixture,
+  animeEpisodesFixture,
   animeFullFixture,
   animeMediaFixture,
   animeRelatedFixture,
@@ -10,6 +11,7 @@ import {
 
 const fullInput = {
   full: animeFullFixture,
+  episodes: animeEpisodesFixture,
   characters: animeCharactersFixture,
   staff: animeStaffFixture,
   media: animeMediaFixture,
@@ -23,6 +25,7 @@ describe('getDetailSections', () => {
   it('lists every section in page order when all data is present', () => {
     expect(getDetailSections(fullInput)).toEqual([
       { id: 'overview', label: 'Overview' },
+      { id: 'episodes', label: 'Episodes' },
       { id: 'characters', label: 'Characters' },
       { id: 'staff', label: 'Staff' },
       { id: 'music', label: 'Music' },
@@ -35,6 +38,7 @@ describe('getDetailSections', () => {
     expect(
       ids({
         ...fullInput,
+        episodes: null,
         characters: null,
         staff: null,
         media: null,
@@ -50,7 +54,14 @@ describe('getDetailSections', () => {
       music: { openings: [], endings: [] },
     }
     expect(
-      ids({ full, characters: [], staff: [], media: [], related: [] })
+      ids({
+        full,
+        episodes: null,
+        characters: [],
+        staff: [],
+        media: [],
+        related: [],
+      })
     ).toEqual(['overview'])
   })
 })

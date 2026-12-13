@@ -16,6 +16,7 @@
  */
 import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
+import { MEDIA_THUMB_WIDTHS, toLqipUrl } from '@utils/media-variant'
 
 interface Props {
   imageUrl: string | null
@@ -32,7 +33,9 @@ const { imageUrl } = Astro.props as Props
       <span class="absolute inset-0">
         <Picture
           imageUrl={imageUrl}
-          smallImageUrl={imageUrl}
+          smallImageUrl={toLqipUrl(imageUrl)}
+ sizes="72px"
+ widths={MEDIA_THUMB_WIDTHS}
           imageStyles="size-full"
           width={72}
           height={72}

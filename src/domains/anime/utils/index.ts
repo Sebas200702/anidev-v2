@@ -17,7 +17,6 @@ export {
   type AnimePageResolution,
   resolveAnimePage,
 } from './resolve-anime-page'
-export { formatPersonName } from './person-name'
 export {
   ANIME_DETAIL_TABS,
   ANIME_TAB_SWAPPED_EVENT,

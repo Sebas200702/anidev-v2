@@ -10,6 +10,7 @@
  * @see {@link animeService} — orchestrates repositories + mappers + cache
  */
 
+export { animeBackdropRepository } from './anime-backdrop'
 export { animeCarouselRepository } from './anime-carousel'
 export { animeCharacterRepository } from './anime-characters'
 export { animeExternalRepository } from './anime-external'

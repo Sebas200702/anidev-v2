@@ -51,10 +51,11 @@ const formatEpisodes = ({
     .join(' · ')
 
 /**
- * Links every animation studio to its producer search.
+ * Links every animation studio to its studio page.
  *
  * @param producers - Companies with their role
- * @returns Studios only, as `/search/anime/producer-{malId}` links
+ * @returns Studios only, as `/studio/{malId}` links (the page redirects to
+ * its canonical slug)
  */
 export const getStudioLinks = (
   producers: AnimeFullDetails['producers']
@@ -63,24 +64,25 @@ export const getStudioLinks = (
     .filter(({ role }) => role === 'studio')
     .map(({ name, malId }) => ({
       name,
-      href: `/search/anime/producer-${malId}`,
+      href: `/studio/${malId}`,
     }))
 
 /**
- * Links genres and themes to their genre search.
+ * Links taxonomy tags (genres, themes or demographics) to their search.
  *
- * @param full - Full DTO
- * @returns Genres then themes, as `/search/anime/genre-{slug}` links; a theme
- * that repeats a genre (same `malId`) appears once
+ * @param tags - Tags with their MAL id
+ * @param facet - Search facet the tag filters by: themes share the `genre`
+ * facet, demographics use `demo`
+ * @returns `/search/anime/{facet}-{slug}` links, repeated `malId`s once
  */
-export const getGenreLinks = ({
-  genres,
-  themes,
-}: Pick<AnimeFullDetails, 'genres' | 'themes'>): InfoLink[] => {
-  const unique = new Map([...genres, ...themes].map((tag) => [tag.malId, tag]))
+export const getTagLinks = (
+  tags: AnimeFullDetails['genres'],
+  facet: 'genre' | 'demo'
+): InfoLink[] => {
+  const unique = new Map(tags.map((tag) => [tag.malId, tag]))
   return [...unique.values()].map(({ name }) => ({
     name,
-    href: `/search/anime/genre-${slugify(name)}`,
+    href: `/search/anime/${facet}-${slugify(name)}`,
   }))
 }
 
@@ -88,7 +90,7 @@ export const getGenreLinks = ({
  * Builds the information rows in display order.
  *
  * @param full - Full DTO
- * @returns Known rows only; `Studio` carries producer-search links
+ * @returns Known rows only; `Studio` carries studio-page links
  */
 export const buildInfoRows = (full: AnimeFullDetails): InfoRow[] => {
   const { type, status, airedFrom, airedTo, season, year, source, rating } =
