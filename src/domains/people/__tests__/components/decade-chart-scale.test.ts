@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   getBarHeight,
+  getColumnText,
   getDecadeSummary,
   getNiceMax,
   getShare,
@@ -102,5 +103,30 @@ describe('splitDecadeLabel', () => {
       year: 'Directors',
       suffix: '',
     })
+  })
+})
+
+describe('getColumnText', () => {
+  const base = { unit: 'anime', total: 400, isPeak: false, hasLink: true }
+
+  it('names what a link shows', () => {
+    expect(getColumnText({ label: '2010s', value: 211 }, base)).toBe(
+      'Show 211 anime from the 2010s, 53% of the total'
+    )
+  })
+
+  it('is a plain reading without a link or without anime', () => {
+    expect(
+      getColumnText({ label: '2010s', value: 211 }, { ...base, hasLink: false })
+    ).toBe('2010s: 211 anime, 53% of the total')
+    expect(getColumnText({ label: '1980s', value: 0 }, base)).toBe(
+      '1980s: 0 anime, 0% of the total'
+    )
+  })
+
+  it('flags the peak', () => {
+    expect(
+      getColumnText({ label: '2010s', value: 211 }, { ...base, isPeak: true })
+    ).toBe('Show 211 anime from the 2010s, 53% of the total, peak')
   })
 })

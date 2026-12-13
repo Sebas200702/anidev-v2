@@ -27,13 +27,15 @@ export const personPositionCreditsRepository = {
    * @param malId - MyAnimeList person id
    * @param position - Position name as listed (`Theme Song Performance`)
    * @param limit - Maximum rows
+   * @param offset - Rows skipped (the page start)
    * @returns Credit rows; `positions` holds every position held on the work
    * @throws {InfraError} On database failure
    */
   async getPositionCredits(
     malId: number,
     position: string,
-    limit: number
+    limit: number,
+    offset = 0
   ): Promise<PersonCreditRow[]> {
     try {
       const result = await db.execute<PersonCreditRow>(sql`
@@ -51,7 +53,7 @@ export const personPositionCreditsRepository = {
         WHERE ${position} IN (SELECT trim(unnest(string_to_array(role, ','))))
         GROUP BY medium, "malId", title, year, score
         ORDER BY year DESC NULLS LAST, title, "malId"
-        LIMIT ${limit}`)
+        LIMIT ${limit} OFFSET ${offset}`)
       return result.rows
     } catch (error) {
       throw dbError('[GET_PERSON_POSITION_CREDITS]', { malId, position }, error)

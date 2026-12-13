@@ -18,23 +18,31 @@ export const personDecadeService = {
    * @param malId - MyAnimeList person id
    * @param decade - First year of the decade (`2010`)
    * @param limit - Maximum anime returned
+   * @param offset - Anime skipped (the page start)
    * @returns `{ value, isStale }`; `positions` holds the voiced characters
    * @throws {InfraError} On database failure with no cached copy
    */
   getAnime(
     malId: number,
     decade: number,
-    limit: number
+    limit: number,
+    offset = 0
   ): Promise<StaleResult<PersonCredit[]>> {
     return withPeopleCache(
-      peopleCacheKey('person', 'decade-anime', { malId, decade, limit }),
+      peopleCacheKey('person', 'decade-anime', {
+        malId,
+        decade,
+        limit,
+        offset,
+      }),
       CacheTtl.Medium,
       async () =>
         (
           await personDecadeAnimeRepository.getAnimeInDecade(
             malId,
             decade,
-            limit
+            limit,
+            offset
           )
         ).map(mapPersonCredit)
     )

@@ -8,9 +8,14 @@
 export const getPageCount = (total: number, pageSize: number): number =>
   Math.max(1, Math.ceil(total / pageSize))
 
-/** URL of a page of a tab; the first page is the bare path. */
-export const getPageHref = (path: string, page: number): string =>
-  page <= 1 ? path : `${path}?page=${page}`
+/**
+ * URL of a page of a tab; the first page is the bare path. A path that
+ * already has a query (a filter) keeps it.
+ */
+export const getPageHref = (path: string, page: number): string => {
+  if (page <= 1) return path
+  return `${path}${path.includes('?') ? '&' : '?'}page=${page}`
+}
 
 /**
  * Reads the 1-based `page` query param.

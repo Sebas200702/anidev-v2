@@ -25,13 +25,15 @@ export const personDecadeAnimeRepository = {
    * @param malId - MyAnimeList person id
    * @param decade - First year of the decade (`2010`)
    * @param limit - Maximum rows
+   * @param offset - Rows skipped (the page start)
    * @returns Credit-shaped rows, same set the chart counted
    * @throws {InfraError} On database failure
    */
   async getAnimeInDecade(
     malId: number,
     decade: number,
-    limit: number
+    limit: number,
+    offset = 0
   ): Promise<PersonCreditRow[]> {
     try {
       const result = await db.execute<PersonCreditRow>(sql`
@@ -46,7 +48,7 @@ export const personDecadeAnimeRepository = {
           AND c.name NOT LIKE ${PROVISIONAL_NAME_PATTERN}
         GROUP BY a.mal_id, a.title, a.year, a.score
         ORDER BY a.year DESC, a.score DESC NULLS LAST, a.mal_id
-        LIMIT ${limit}`)
+        LIMIT ${limit} OFFSET ${offset}`)
       return result.rows
     } catch (error) {
       throw dbError('[GET_PERSON_DECADE_ANIME]', { malId, decade }, error)

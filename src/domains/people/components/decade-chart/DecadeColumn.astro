@@ -4,7 +4,7 @@
  *
  * @module domains/people/components/decade-chart/DecadeColumn
  * @remarks
- * A link when `href` is set (the drill-down goes through the URL), a focusable
+ * A link when `href` is set (it opens the list behind the bar), a focusable
  * block otherwise. The visual layer is `aria-hidden`; a sentence for screen
  * readers carries the same information.
  */
@@ -15,9 +15,6 @@ import type { DecadeBar } from './types'
 interface Props extends DecadeBar {
   index: number
   isLast: boolean
-  isSelected: boolean
-  /** Whether any column is selected (the unselected ones dim). */
-  hasSelection: boolean
   niceMax: number
   peak: number
   total: number
@@ -30,30 +27,26 @@ const {
   href,
   index,
   isLast,
-  isSelected,
-  hasSelection,
   niceMax,
   peak,
   total,
   unit,
 } = Astro.props as Props
 const isPeak = value === peak && value > 0
-const isAccent = hasSelection ? isSelected : isPeak
-const isDim = hasSelection && !isSelected
+const isAccent = isPeak
 const Column = href ? 'a' : 'div'
 const format = (count: number) => count.toLocaleString('en-US')
 const alignOf =
   index === 0 ? 'left-0' : isLast ? 'right-0' : 'left-1/2 -translate-x-1/2'
 const readOut = getColumnText(
   { label, value },
-  { unit, total, isPeak, isSelected, hasLink: Boolean(href) }
+  { unit, total, isPeak, hasLink: Boolean(href) }
 )
 ---
 
 <li class="relative min-w-0">
   <Column
     href={href}
-    aria-current={isSelected ? 'true' : undefined}
     tabindex={href ? undefined : 0}
     class="group focus-visible:outline-focus flex h-full flex-col pt-6 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2"
   >
@@ -67,10 +60,7 @@ const readOut = getColumnText(
       {
         value === 0 ? (
           <span
-            class:list={[
-              'h-px w-3/5 max-w-12',
-              isSelected ? 'bg-brand-400' : 'bg-neutral-700',
-            ]}
+            class="h-px w-3/5 max-w-12 bg-neutral-700"
           />
         ) : (
           <div
@@ -80,11 +70,7 @@ const readOut = getColumnText(
             <span
               class:list={[
                 'motion-safe:animate-bar-grow-y absolute inset-0 origin-bottom transition-colors duration-150',
-                isAccent
-                  ? 'bg-brand-400'
-                  : isDim
-                    ? 'bg-brand-900'
-                    : 'bg-brand-700',
+                isAccent ? 'bg-brand-400' : 'bg-brand-700',
                 'group-hover:bg-brand-300 group-focus-visible:bg-brand-300',
               ]}
               style={`animation-delay: ${index * 70}ms`}

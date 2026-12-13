@@ -32,12 +32,14 @@ describe('personPositionService.getCredits', () => {
     const { value } = await personPositionService.getCredits(
       65,
       'Theme Song Performance',
-      24
+      24,
+      48
     )
     expect(m.getPositionCredits).toHaveBeenCalledWith(
       65,
       'Theme Song Performance',
-      24
+      24,
+      48
     )
     expect(value[0]).toMatchObject({
       malId: 7,

@@ -22,6 +22,3 @@ export const positionsSchema = z.array(
     href: z.string().optional(),
   })
 )
-
-/** The `credits` prop of the drill-down list. */
-export const creditsSchema = z.array(z.record(z.string(), z.unknown()))

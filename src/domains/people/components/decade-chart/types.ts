@@ -8,7 +8,7 @@
 export interface DecadeBar {
   label: string
   value: number
-  /** Makes the column a link (the drill-down URL). */
+  /** Makes the column a link (the list behind the bar). */
   href?: string
 }
 

@@ -4,6 +4,7 @@
  * @module domains/people/utils/load-person-sections/types
  */
 import type { PersonCredit, PersonStats, PersonVoice } from '@people/types'
+import type { PersonFilter } from '@people/utils/person-filter'
 
 /** A page of a list and the size of the whole list. */
 export interface PersonListPage<T> {
@@ -24,11 +25,11 @@ export interface PersonSections {
   backdropUrl?: string
   /** 1-based page of the active full tab. */
   page: number
-  /** Works behind the picked bar or position (Overview only). */
-  drill?: DrillSelection & { list: PersonCredit[] }
+  /** The filtered list of the Credits / Roles tab; absent without a filter. */
+  filtered?: PersonFilteredList
 }
 
-/** What the chart or the positions list drills into, and how many to list. */
-export type DrillSelection =
-  | { kind: 'decade'; decade: number; limit: number }
-  | { kind: 'position'; position: string; limit: number }
+/** One page of the works behind a decade or position filter. */
+export interface PersonFilteredList extends PersonListPage<PersonCredit> {
+  filter: PersonFilter
+}

@@ -9,6 +9,7 @@ import {
 import { describe, expect, it } from 'vitest'
 import {
   getPositionIcon,
+  getPositionLinkLabel,
   getPositionShare,
   getPositionWidth,
 } from '@people/components/position-list/helpers'
@@ -39,5 +40,16 @@ describe('getPositionShare', () => {
   it('is a whole percent of the total', () => {
     expect(getPositionShare(1, 3)).toBe(33)
     expect(getPositionShare(1, 0)).toBe(0)
+  })
+})
+
+describe('getPositionLinkLabel', () => {
+  it('names what the link shows', () => {
+    expect(getPositionLinkLabel('Theme Song Performance', 9)).toBe(
+      'Show 9 works credited as Theme Song Performance'
+    )
+    expect(getPositionLinkLabel('Director', 1)).toBe(
+      'Show 1 work credited as Director'
+    )
   })
 })

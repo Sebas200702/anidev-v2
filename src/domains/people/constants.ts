@@ -120,9 +120,3 @@ export const PEOPLE_SLUG_FALLBACK = {
   character: 'character',
   person: 'person',
 } as const
-
-/** Anime listed under the decade chart at first, and added per "Show more". */
-export const DECADE_ANIME_PAGE_SIZE = 24
-
-/** Most anime the decade drill-down ever lists. */
-export const DECADE_ANIME_MAX = 240

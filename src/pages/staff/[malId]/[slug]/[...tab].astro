@@ -8,7 +8,9 @@
  * tabs (credits, roles). Staff and voice actors are the same entity, so one
  * route serves both. A stale slug 301s to the canonical slug keeping the tab,
  * `/overview` 301s to the bare URL, an unknown tab is a 404, a known tab with
- * no data 302s to Overview, and a failing main source is a 503.
+ * no data 302s to Overview, and a failing main source is a 503. A decade
+ * (`/roles?decade=2010s`) or position (`/credits?position=Director`) filter
+ * narrows the tab that lists it; Overview ignores both.
  */
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import {
@@ -16,9 +18,9 @@ import {
   PersonDetails,
 } from '@people/components/person-details'
 import { parsePage } from '@people/components/page-nav/helpers'
-import { parseDrillSelection } from '@people/utils/decade-selection'
 import { loadPersonSections } from '@people/utils/load-person-sections'
 import { buildPersonHref } from '@people/utils/people-href'
+import { getFilterHref, parsePersonFilter } from '@people/utils/person-filter'
 import { resolvePersonPage } from '@people/utils/resolve-people-page'
 import Base from '@layouts/base-layout.astro'
 import { ShareButton } from '@shared/components'
@@ -49,14 +51,17 @@ const sections = ok
       ok.profile,
       ok.tab,
       page,
-      parseDrillSelection(Astro.url.searchParams)
+      parsePersonFilter(ok.tab, Astro.url.searchParams)
     )
   : undefined
 if (ok && sections && page > 1) {
-  const { voices, animeCredits, mangaCredits } = sections
-  const shown = ok.tab === 'roles' ? voices.list : [...animeCredits.list, ...mangaCredits.list]
+  const { voices, animeCredits, mangaCredits, filtered } = sections
+  const shown =
+    filtered?.list ??
+    (ok.tab === 'roles' ? voices.list : [...animeCredits.list, ...mangaCredits.list])
   if (shown.length === 0) {
-    return Astro.redirect(buildPersonHref(ok.profile, ok.tab), 302)
+    const back = filtered ? getFilterHref(ok.profile, filtered.filter) : buildPersonHref(ok.profile, ok.tab)
+    return Astro.redirect(back, 302)
   }
 }
 const name = ok ? formatPersonName(ok.profile.name) : ''

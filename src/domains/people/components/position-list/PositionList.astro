@@ -8,26 +8,28 @@
  * the full name (wraps, never truncates), a bar scaled to the largest count
  * and the count with its share. The top position takes the brand accent, the
  * rest a muted tone. The track is capped so a single row reads as a deliberate
- * row, not a giant bar. With an `href` a row is a link (the list drills down
- * through the URL, no JS) and `selected` marks one with `aria-current`.
- * Rows highlight on hover and keyboard focus.
+ * row, not a giant bar. With an `href` a row is a real link (keyboard,
+ * middle-click, shareable) to the works behind it. Rows highlight on hover
+ * and keyboard focus.
  *
  * @example
  * ```astro
  * <PositionList positions={[{ name: 'Director', count: 11 }, { name: 'Producer', count: 3 }]} />
  * ```
  */
-import { getPositionIcon, getPositionShare, getPositionWidth } from './helpers'
+import {
+  getPositionIcon,
+  getPositionLinkLabel,
+  getPositionShare,
+  getPositionWidth,
+} from './helpers'
 import type { PositionItem } from './types'
 
 interface Props {
   positions: PositionItem[]
-  /** Name of the picked position; dims the others. */
-  selected?: string
 }
 
-const { positions, selected } = Astro.props as Props
-const hasSelection = positions.some(({ name }) => name === selected)
+const { positions } = Astro.props as Props
 const max = Math.max(0, ...positions.map(({ count }) => count))
 const total = positions.reduce((sum, { count }) => sum + count, 0)
 ---
@@ -37,9 +39,7 @@ const total = positions.reduce((sum, { count }) => sum + count, 0)
     <ol class="flex flex-col">
       {positions.map(({ name, count, href }, index) => {
         const Icon = getPositionIcon(name)
-        const isSelected = name === selected
-        const isAccent = hasSelection ? isSelected : count === max
-        const isDim = hasSelection && !isSelected
+        const isAccent = count === max
         const Row = href ? 'a' : 'div'
         const share = getPositionShare(count, total)
         return (
@@ -47,13 +47,10 @@ const total = positions.reduce((sum, { count }) => sum + count, 0)
             <Row
               href={href}
               title={name}
-              aria-current={isSelected ? 'true' : undefined}
+              aria-label={href ? getPositionLinkLabel(name, count) : undefined}
               tabindex={href ? undefined : 0}
               class:list={[
                 'group focus-visible:outline-focus hover:bg-surface-raised/60 grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-1 py-3 transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2',
-                isSelected && 'bg-surface-raised/60',
-                isDim &&
-                  'opacity-60 hover:opacity-100 focus-visible:opacity-100',
               ]}
             >
               <Icon
@@ -63,7 +60,6 @@ const total = positions.reduce((sum, { count }) => sum + count, 0)
               />
               <span class="font-label text-on-surface-muted group-hover:text-on-surface text-xs tracking-[0.12em] [overflow-wrap:anywhere] break-words uppercase">
                 {name}
-                {href && <span class="sr-only">, show the works</span>}
               </span>
               <span class="font-label row-span-2 flex flex-col items-end gap-0.5 text-right tabular-nums">
                 <span

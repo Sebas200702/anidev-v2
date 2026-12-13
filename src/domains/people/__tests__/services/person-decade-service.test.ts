@@ -29,8 +29,8 @@ beforeEach(() => {
 
 describe('personDecadeService.getAnime', () => {
   it('maps the voiced anime of one decade into credits with an image', async () => {
-    const { value } = await personDecadeService.getAnime(65, 1990, 24)
-    expect(m.getAnimeInDecade).toHaveBeenCalledWith(65, 1990, 24)
+    const { value } = await personDecadeService.getAnime(65, 1990, 24, 48)
+    expect(m.getAnimeInDecade).toHaveBeenCalledWith(65, 1990, 24, 48)
     expect(value[0]).toMatchObject({
       malId: 5,
       title: 'Cowboy Bebop',

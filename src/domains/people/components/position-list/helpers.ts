@@ -26,3 +26,7 @@ export const getPositionWidth = (count: number, max: number): number => {
 /** Whole-percent share of all credited positions (`0` without a total). */
 export const getPositionShare = (count: number, total: number): number =>
   total > 0 ? Math.round((count / total) * 100) : 0
+
+/** Link label of a position row (`Show 9 works credited as Director`). */
+export const getPositionLinkLabel = (name: string, count: number): string =>
+  `Show ${count.toLocaleString('en-US')} ${count === 1 ? 'work' : 'works'} credited as ${name}`

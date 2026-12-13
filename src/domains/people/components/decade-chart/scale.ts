@@ -66,31 +66,25 @@ export const getDecadeSummary = (bars: DecadeBar[], unit: string): string => {
   return `${title}: ${total.toLocaleString('en-US')} in total, peak ${peak.value.toLocaleString('en-US')} in the ${peak.label}`
 }
 
-/** Sentence a screen reader hears for one column. */
+/** Sentence a screen reader hears for one column; a link says what it shows. */
 export const getColumnText = (
   { label, value }: DecadeBar,
   {
     unit,
     total,
     isPeak,
-    isSelected,
     hasLink,
-  }: {
-    unit: string
-    total: number
-    isPeak: boolean
-    isSelected: boolean
-    hasLink: boolean
-  }
-): string =>
-  [
-    `${label}: ${value.toLocaleString('en-US')} ${unit}, ${getShare(value, total)}% of the total`,
-    isPeak && 'peak',
-    isSelected && 'selected',
-    hasLink && value > 0 && 'show the list',
-  ]
+  }: { unit: string; total: number; isPeak: boolean; hasLink: boolean }
+): string => {
+  const count = value.toLocaleString('en-US')
+  const lead =
+    hasLink && value > 0
+      ? `Show ${count} ${unit} from the ${label}`
+      : `${label}: ${count} ${unit}`
+  return [lead, `${getShare(value, total)}% of the total`, isPeak && 'peak']
     .filter(Boolean)
     .join(', ')
+}
 
 /** Splits `2010s` / `'10s` into the year part and the `s` suffix. */
 export const splitDecadeLabel = (

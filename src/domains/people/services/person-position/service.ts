@@ -19,23 +19,31 @@ export const personPositionService = {
    * @param malId - MyAnimeList person id
    * @param position - Position name as listed on the page
    * @param limit - Maximum works returned
+   * @param offset - Works skipped (the page start)
    * @returns `{ value, isStale }`
    * @throws {InfraError} On database failure with no cached copy
    */
   getCredits(
     malId: number,
     position: string,
-    limit: number
+    limit: number,
+    offset = 0
   ): Promise<StaleResult<PersonCredit[]>> {
     return withPeopleCache(
-      peopleCacheKey('person', 'position-credits', { malId, position, limit }),
+      peopleCacheKey('person', 'position-credits', {
+        malId,
+        position,
+        limit,
+        offset,
+      }),
       CacheTtl.Medium,
       async () =>
         (
           await personPositionCreditsRepository.getPositionCredits(
             malId,
             position,
-            limit
+            limit,
+            offset
           )
         ).map(mapPersonCredit)
     )

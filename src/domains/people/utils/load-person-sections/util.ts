@@ -12,8 +12,9 @@ import {
   personStatsService,
 } from '@people/services'
 import type { PersonProfile } from '@people/types'
+import type { PersonFilter } from '@people/utils/person-filter'
 import { logger } from '@utils/logger-util'
-import type { DrillSelection, PersonListPage, PersonSections } from './types'
+import type { PersonListPage, PersonSections } from './types'
 
 const EMPTY = { list: [], total: 0 }
 
@@ -29,10 +30,33 @@ const settle = <T>(
   return null
 }
 
-const loadDrill = (malId: number, drill: DrillSelection) =>
-  drill.kind === 'decade'
-    ? personDecadeService.getAnime(malId, drill.decade, drill.limit)
-    : personPositionService.getCredits(malId, drill.position, drill.limit)
+const loadFiltered = (malId: number, filter: PersonFilter, page: number) => {
+  const offset = (page - 1) * PEOPLE_PAGE_SIZE
+  return filter.kind === 'decade'
+    ? personDecadeService.getAnime(
+        malId,
+        filter.decade,
+        PEOPLE_PAGE_SIZE,
+        offset
+      )
+    : personPositionService.getCredits(
+        malId,
+        filter.position,
+        PEOPLE_PAGE_SIZE,
+        offset
+      )
+}
+
+/** Size of the whole filtered list, from the aggregates the chart counted. */
+const getFilteredTotal = (
+  stats: PersonSections['stats'],
+  filter: PersonFilter
+): number =>
+  filter.kind === 'decade'
+    ? (stats?.animeByDecade.find(({ decade }) => decade === filter.decade)
+        ?.count ?? 0)
+    : (stats?.positions.find(({ name }) => name === filter.position)?.count ??
+      0)
 
 const orEmpty = <T>(value: PersonListPage<T> | null): PersonListPage<T> =>
   value ?? EMPTY
@@ -47,8 +71,8 @@ const orEmpty = <T>(value: PersonListPage<T> | null): PersonListPage<T> =>
  * @param profile - The loaded person
  * @param tab - Active tab
  * @param page - 1-based page of the active full tab
- * @param drill - Bar or position picked on Overview: the works behind it
- * are loaded, up to `limit`
+ * @param filter - Decade or position the active tab is narrowed to: its
+ * page of works replaces the tab's usual lists
  * @returns The sections; a failed source comes back empty so the section
  * disappears instead of failing the page
  */
@@ -56,15 +80,18 @@ export const loadPersonSections = async (
   { malId, counts }: PersonProfile,
   tab: string,
   page: number,
-  drill?: DrillSelection
+  filter?: PersonFilter
 ): Promise<PersonSections> => {
   const isOverview = tab === 'overview'
   const size = isOverview ? PEOPLE_OVERVIEW_LIMITS.roles : PEOPLE_PAGE_SIZE
   const at = isOverview ? 1 : page
-  const wantsVoices = counts.voices > 0 && (isOverview || tab === 'roles')
-  const wantsCredits = isOverview || tab === 'credits'
+  const active = isOverview ? undefined : filter
+  const isFiltered = active !== undefined
+  const wantsVoices =
+    !isFiltered && counts.voices > 0 && (isOverview || tab === 'roles')
+  const wantsCredits = !isFiltered && (isOverview || tab === 'credits')
   const hasAnime = counts.animeCredits > 0
-  const [stats, voices, anime, manga, backdrop, drilled] =
+  const [stats, voices, anime, manga, backdrop, filtered] =
     await Promise.allSettled([
       personStatsService.getStats(malId),
       wantsVoices
@@ -87,19 +114,26 @@ export const loadPersonSections = async (
           })
         : Promise.resolve({ value: EMPTY }),
       peopleBackdropService.getPersonBackdropUrl(malId),
-      isOverview && drill
-        ? loadDrill(malId, drill)
+      active
+        ? loadFiltered(malId, active, page)
         : Promise.resolve({ value: [] }),
     ])
+  const statsValue = settle(stats, 'stats')
+  const list = settle(filtered, 'filtered-list') ?? []
   return {
-    stats: settle(stats, 'stats'),
+    stats: statsValue,
     voices: orEmpty(settle(voices, 'voices')),
     animeCredits: orEmpty(settle(anime, 'anime-credits')),
     mangaCredits: orEmpty(settle(manga, 'manga-credits')),
     backdropUrl: backdrop.status === 'fulfilled' ? backdrop.value : undefined,
     page,
-    drill: drill
-      ? { ...drill, list: settle(drilled, 'drill-down') ?? [] }
-      : undefined,
+    filtered: active && {
+      filter: active,
+      list,
+      total: Math.max(
+        getFilteredTotal(statsValue, active),
+        list.length === 0 ? 0 : (page - 1) * PEOPLE_PAGE_SIZE + list.length
+      ),
+    },
   }
 }

@@ -8,6 +8,6 @@
 export interface PositionItem {
   name: string
   count: number
-  /** Makes the row a link (the drill-down URL). */
+  /** Makes the row a link (the works behind it). */
   href?: string
 }
