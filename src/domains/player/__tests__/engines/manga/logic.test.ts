@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildSpreads,
+  clampPage,
   defaultDirection,
   defaultMode,
   diffWindow,
@@ -66,5 +67,15 @@ describe('findSameNumber', () => {
     const list = [chapter('a', 1), chapter('b', 10.5)]
     expect(findSameNumber(list, 10.5)?.chapterId).toBe('b')
     expect(findSameNumber(list, 2)).toBeNull()
+  })
+})
+
+describe('clampPage', () => {
+  it('always returns an integer inside the chapter', () => {
+    expect(clampPage(24.952, 40)).toBe(24)
+    expect(clampPage(-3.2, 40)).toBe(0)
+    expect(clampPage(99.9, 40)).toBe(39)
+    expect(clampPage(Number.NaN, 40)).toBe(0)
+    expect(clampPage(5, 0)).toBe(0)
   })
 })

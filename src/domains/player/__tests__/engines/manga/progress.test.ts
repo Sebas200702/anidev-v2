@@ -19,6 +19,15 @@ describe('MangaProgressStore', () => {
     expect(store.read('api', { ...ref, chapterId: '43' })).toBeNull()
   })
 
+  it('stores whole pages only and floors a legacy fraction on read', () => {
+    const storage = memoryStorage()
+    const store = new MangaProgressStore(storage)
+    store.save('api', ref, 9.411)
+    expect(storage.getItem('anidev:manga:progress:api:13:42')).toBe('9')
+    storage.setItem('anidev:manga:progress:api:13:42', '24.952')
+    expect(store.read('api', ref)).toBe(24)
+  })
+
   it('ignores corrupt values and unusable storage', () => {
     const storage = memoryStorage()
     storage.setItem('anidev:manga:progress:api:13:42', 'garbage')

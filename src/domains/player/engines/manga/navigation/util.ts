@@ -27,6 +27,11 @@ export const stepPosition = (
   return target >= 0 && target < count ? target : null
 }
 
-/** Clamps a page index into `0..count-1` (0 for an empty chapter). */
+/**
+ * Clamps a page into the whole index `0..count-1` (0 for an empty chapter or
+ * a non-finite value). A fraction is floored: a page is never half-read.
+ */
 export const clampPage = (page: number, count: number): number =>
-  Math.min(Math.max(page, 0), Math.max(count - 1, 0))
+  Number.isFinite(page)
+    ? Math.min(Math.max(Math.floor(page), 0), Math.max(count - 1, 0))
+    : 0

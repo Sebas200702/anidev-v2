@@ -117,6 +117,24 @@ describe('MangaEngine paging', () => {
   })
 })
 
+describe('MangaEngine integer pages', () => {
+  it('floors a fractional start and seek', async () => {
+    const { engine, load } = setup()
+    await load(item(), 2.952)
+    expect(engine.getSnapshot().position).toBe(2)
+    engine.seek(4.4)
+    expect(engine.getSnapshot().position).toBe(4)
+  })
+
+  it('clamps an out-of-range or non-finite start to a real page', async () => {
+    const { engine, load } = setup()
+    await load(item(), 999.7)
+    expect(engine.getSnapshot().position).toBe(7)
+    await load(item(), Number.NaN)
+    expect(engine.getSnapshot().position).toBe(0)
+  })
+})
+
 describe('MangaEngine reading state', () => {
   it('defaults direction and mode from the manga type', () => {
     expect(setup('manhwa').engine.reading.state).toEqual({

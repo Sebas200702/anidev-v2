@@ -67,6 +67,30 @@ describe('coordinator activation', () => {
     expect(engine.play).not.toHaveBeenCalled()
   })
 
+  it('restores a manga chapter at its page, not advanced by elapsed time', async () => {
+    dispatch({
+      type: 'enqueue',
+      item: { ...makeItem('m'), kind: 'manga' } as never,
+    })
+    playerStore.setState((current) => ({
+      playback: {
+        ...current.playback,
+        status: 'playing',
+        positionAt: { position: 17, wallClock: Date.now() - 8952 },
+      },
+    }))
+    const coordinator = createCoordinator({
+      registry: createEngineRegistry({
+        manga: async () => engine as unknown as MediaEngine,
+      }),
+      getSurface: () => ({}) as HTMLElement,
+      logPlay,
+    })
+    stop = coordinator.start()
+    await flush()
+    expect(engine.startAts).toEqual([17])
+  })
+
   it('only loads the newest item when two arrive together', async () => {
     start()
     dispatch({ type: 'playNow', item: makeItem('a') })

@@ -22,7 +22,8 @@ export class MangaProgressStore {
     try {
       const raw = this.storage?.getItem(keyOf(sourceId, ref))
       const page = raw === null || raw === undefined ? Number.NaN : Number(raw)
-      return Number.isInteger(page) && page >= 0 ? page : null
+      // Older builds stored fractions; read them as the page they started on.
+      return Number.isFinite(page) && page >= 0 ? Math.floor(page) : null
     } catch {
       return null
     }
@@ -31,7 +32,7 @@ export class MangaProgressStore {
   /** Saves the page index; failures are ignored. */
   save(sourceId: string, ref: ChapterRef, page: number): void {
     try {
-      this.storage?.setItem(keyOf(sourceId, ref), String(page))
+      this.storage?.setItem(keyOf(sourceId, ref), String(Math.floor(page)))
     } catch {
       // Blocked or full storage only loses resume, never breaks reading.
     }
