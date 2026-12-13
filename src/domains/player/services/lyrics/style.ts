@@ -21,6 +21,10 @@ export const LYRICS_COLORS = [
   'green',
 ] as const
 
+/** Karaoke backdrop intensity: `vivid` is the default look. */
+export const LYRICS_BACKGROUNDS = ['off', 'subtle', 'vivid'] as const
+
+export type LyricsBackground = (typeof LYRICS_BACKGROUNDS)[number]
 export type LyricsFont = (typeof LYRICS_FONTS)[number]
 export type LyricsWeight = (typeof LYRICS_WEIGHTS)[number]
 export type LyricsColor = (typeof LYRICS_COLORS)[number]
@@ -34,6 +38,8 @@ export interface LyricsStyle {
   inactiveColor: LyricsColor
   translationSize: number
   translationColor: LyricsColor
+  /** Fullscreen karaoke background: off, subtle or vivid. */
+  background: LyricsBackground
 }
 
 /** Range of {@link LyricsStyle.size}. */
@@ -54,6 +60,7 @@ export const DEFAULT_LYRICS_STYLE: LyricsStyle = {
   inactiveColor: 'gray',
   translationSize: 1,
   translationColor: 'white',
+  background: 'vivid',
 }
 
 const FONT_VALUE: Record<LyricsFont, string> = {
@@ -112,6 +119,11 @@ export const normalizeLyricsStyle = (raw: unknown): LyricsStyle => {
       LYRICS_COLORS,
       defaults.translationColor
     ),
+    background: oneOf(
+      input.background,
+      LYRICS_BACKGROUNDS,
+      defaults.background
+    ),
   }
 }
 
@@ -124,6 +136,7 @@ export const getLyricsStyleVars = (
   '--lyrics-weight': String(style.weight),
   '--lyrics-active-color': COLOR_VALUE[style.activeColor],
   '--lyrics-inactive-color': COLOR_VALUE[style.inactiveColor],
+  '--lyrics-inactive-pref': COLOR_VALUE[style.inactiveColor],
   '--lyrics-tr-scale': String(style.translationSize),
   '--lyrics-tr-color': COLOR_VALUE[style.translationColor],
 })

@@ -24,10 +24,15 @@ import { useCurrentLyrics } from './use-current-lyrics'
 /** Props of {@link LyricsStage}. */
 export interface LyricsStageProps {
   isFullscreen?: boolean
+  /** Closes fullscreen; with it the stage renders the karaoke header. */
+  onExitFullscreen?: () => void
 }
 
 /** Lyric view of the current music item. */
-export function LyricsStage({ isFullscreen }: LyricsStageProps) {
+export function LyricsStage({
+  isFullscreen,
+  onExitFullscreen,
+}: LyricsStageProps) {
   const status = usePlaybackStatus()
   const position = usePlaybackPosition()
   const lyrics = useCurrentLyrics()
@@ -95,6 +100,22 @@ export function LyricsStage({ isFullscreen }: LyricsStageProps) {
         layers={layers}
         offsetMs={offsetMs}
         isFullscreen={isFullscreen}
+        karaoke={
+          isFullscreen && onExitFullscreen
+            ? {
+                title: item.title,
+                artist: item.subtitle,
+                series:
+                  item.kind === 'music' ? item.payload.animeTitle : undefined,
+                themeLabel:
+                  item.kind === 'music' ? item.payload.themeLabel : undefined,
+                animeId:
+                  item.kind === 'music' ? item.payload.animeId : undefined,
+                artworkUrl: item.artworkUrl,
+                onClose: onExitFullscreen,
+              }
+            : undefined
+        }
         onSeekLine={(index) =>
           playbackControls.seek(((lines[index].timeMs ?? 0) - offsetMs) / 1000)
         }

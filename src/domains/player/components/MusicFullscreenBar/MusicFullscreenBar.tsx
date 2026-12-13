@@ -8,12 +8,15 @@
  * without pointer movement while playing and stays visible when paused.
  */
 import { CastButton } from '@player/components/CastButton'
+import { FullscreenQueuePanel } from '@player/components/EpisodeFullscreenBar/FullscreenQueuePanel'
+import { QueueColumn } from '@player/components/QueueColumn'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { MusicLoopMarkers } from '@player/components/MusicExtras'
 import { dispatch } from '@player/commands'
 import { musicControls, useMusicSession } from '@player/engines/audio/session'
 import { playbackControls } from '@player/services/coordinator'
 import {
+  selectUpcomingUids,
   useCurrentItem,
   usePlaybackDuration,
   usePlaybackPosition,
@@ -24,6 +27,7 @@ import { playerStore } from '@player/stores/use-player-store/store'
 import { lyricsPrefsStore, useLyricsPrefs } from '@player/services/lyrics'
 import { formatClock } from '@player/utils/format-time'
 import { getPositionAt } from '@player/utils/playback-position'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { MusicFullscreenBarView } from './MusicFullscreenBarView'
 import { useIdle } from './use-idle'
@@ -55,6 +59,8 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
   const isMuted = usePlayerStore((state) => state.prefs.isMuted)
   const volume = usePlayerStore((state) => state.prefs.volume)
   const isLyricsVisible = useLyricsPrefs((state) => state.isVisible)
+  const upcoming = usePlayerStore((state) => selectUpcomingUids(state).length)
+  const [isQueueOpen, setIsQueueOpen] = useState(false)
   const isIdle = useIdle(IDLE_MS)
   if (item?.kind !== 'music') return null
   return createPortal(
@@ -71,7 +77,17 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
       isMuted={isMuted}
       volume={volume}
       isLyricsVisible={isLyricsVisible}
-      isHidden={isIdle && status === 'playing'}
+      isHidden={isIdle && status === 'playing' && !isQueueOpen}
+      queueCount={upcoming + 1}
+      isQueueOpen={isQueueOpen}
+      onQueue={() => setIsQueueOpen((isOpen) => !isOpen)}
+      queuePanel={
+        isQueueOpen ? (
+          <FullscreenQueuePanel onClose={() => setIsQueueOpen(false)}>
+            <QueueColumn />
+          </FullscreenQueuePanel>
+        ) : null
+      }
       timelineOverlay={<MusicLoopMarkers />}
       cast={session.mode === 'video' ? <CastButton /> : undefined}
       onToggle={playbackControls.toggle}

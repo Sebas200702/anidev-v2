@@ -18,13 +18,23 @@ type Props = Omit<
   | 'onStyleReset'
 >
 
-const props = Astro.props as Props
+const props = Astro.props as Props & {
+  karaoke?: {
+    title: string
+    artist?: string
+    series?: string
+    themeLabel?: string
+    animeId?: number
+    artworkUrl?: string
+  }
+}
 const noop = () => {}
 ---
 
 <div class="bg-surface-raised relative aspect-video w-full overflow-hidden rounded-lg">
   <LyricsStageView
     {...props}
+    karaoke={props.karaoke ? { ...props.karaoke, onClose: noop } : undefined}
     onSeekLine={noop}
     onToggleLayer={noop}
     onNudge={noop}

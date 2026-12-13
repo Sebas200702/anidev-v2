@@ -14,6 +14,7 @@ import { AudioDockBar } from '@player/components/AudioDockBar'
 import { MiniPlayer } from '@player/components/MiniPlayer'
 import { MobileBar } from '@player/components/MobileBar'
 import { QueueColumn } from '@player/components/QueueColumn'
+import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { QueueDrawer } from '@player/components/QueueDrawer'
 import { TrailerDockBar } from '@player/components/TrailerDockBar'
 import { TrailerLinkPanel } from '@player/components/TrailerLinkPanel'
@@ -129,7 +130,10 @@ export function MediaShell() {
         currentKind === 'music' &&
         (isDocked || isFullscreen)
           ? createPortal(
-              <LyricsStage isFullscreen={isFullscreen} />,
+              <LyricsStage
+                isFullscreen={isFullscreen}
+                onExitFullscreen={isFullscreen ? toggleFullscreen : undefined}
+              />,
               overlayRef.current
             )
           : null}

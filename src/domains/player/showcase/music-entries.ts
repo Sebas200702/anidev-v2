@@ -27,7 +27,18 @@ export const musicShowcaseEntries: readonly ShowcaseEntry[] = [
     summary:
       'Lyric-first face of the audio dock: language toggles, timing offset, synced line (optional per-word fill), plain text, aligning note, empty and error states.',
     component: LyricsStageShowcase,
-    fixture: lyricsStageFixture,
+    fixture: {
+      ...lyricsStageFixture,
+      isFullscreen: true,
+      hasBackdrop: true,
+      karaoke: {
+        title: 'Anytime Anywhere',
+        artist: 'milet',
+        series: 'Sousou no Frieren',
+        themeLabel: 'ED 1',
+        animeId: 52991,
+      },
+    },
     controls: [
       {
         name: 'status',
@@ -40,6 +51,16 @@ export const musicShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'activeIndex', label: 'Active line', kind: 'number' },
       { name: 'offsetMs', label: 'Offset (ms)', kind: 'number' },
       { name: 'isFullscreen', label: 'Fullscreen size', kind: 'boolean' },
+      {
+        name: 'hasBackdrop',
+        label: 'Blurred backdrop (anime background, then cover)',
+        kind: 'boolean',
+      },
+      {
+        name: 'karaoke',
+        label: 'Karaoke header (animeId picks the backdrop)',
+        kind: 'json',
+      },
       { name: 'layers', label: 'Layers', kind: 'json' },
       {
         name: 'lyricsStyle.font',

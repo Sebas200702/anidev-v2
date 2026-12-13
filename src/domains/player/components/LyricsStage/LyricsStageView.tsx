@@ -22,6 +22,10 @@ import type {
   SyncQuality,
 } from '@player/utils/lyric-timing'
 import { type CSSProperties, useRef } from 'react'
+import { KaraokeBackdrop } from './KaraokeBackdrop'
+import { getBackdropLook } from './karaoke-backdrop'
+import { KaraokeHeader } from './KaraokeHeader'
+import type { KaraokeHeaderProps } from './KaraokeHeader'
 import { LyricsList } from './LyricsList'
 import { Notice } from './Notice'
 import { LyricsToolbar } from './LyricsToolbar'
@@ -50,6 +54,12 @@ export interface LyricsStageViewProps {
   sync?: 'auto' | 'line'
   onSyncChange?: (sync: 'auto' | 'line') => void
   isFullscreen?: boolean
+  /** Fullscreen karaoke: shows the header and the flat background. */
+  karaoke?: Omit<KaraokeHeaderProps, 'children' | 'onClose'> & {
+    onClose: () => void
+  }
+  /** Blurred cover behind the karaoke lyrics; default on. */
+  hasBackdrop?: boolean
   /** Font, size, weight and colours; absent: the built-in look. */
   lyricsStyle?: LyricsStyle
   /** Shows the style button; omitted hides it. */
@@ -72,49 +82,76 @@ export function LyricsStageView(props: LyricsStageViewProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   useAutoscroll(scrollRef, props.activeIndex)
   const isReady = props.status === 'ready'
+  const { karaoke } = props
+  const look = getBackdropLook(
+    (props.lyricsStyle ?? DEFAULT_LYRICS_STYLE).background
+  )
+  const hasBackdrop =
+    karaoke !== undefined && look !== undefined && props.hasBackdrop !== false
+  const toolbar = (
+    <LyricsToolbar
+      variant={karaoke ? 'header' : 'docked'}
+      layers={props.layers}
+      options={getLayerOptions(props.lines, {
+        romajiStatus: props.romajiStatus,
+        languages: props.languages,
+        loading: props.loadingLayers,
+      })}
+      hasMachineTranslation={props.languages?.some(
+        (language) =>
+          language.source === 'machine' &&
+          language.state === 'ready' &&
+          props.layers.includes(language.code)
+      )}
+      syncQuality={isReady ? props.syncQuality : undefined}
+      isFitted={props.isFitted}
+      onToggleFit={props.onToggleFit}
+      sync={props.sync}
+      onSyncChange={props.onSyncChange}
+      offsetMs={props.offsetMs}
+      isSynced={isReady && props.isSynced}
+      syncState={getSyncState(isReady, props.isSynced)}
+      lyricsStyle={props.lyricsStyle}
+      previewText={
+        props.lines[props.activeIndex]
+          ? stripWordTags(props.lines[props.activeIndex].text)
+          : undefined
+      }
+      onStyleChange={props.onStyleChange}
+      onStyleReset={props.onStyleReset}
+      onToggleLayer={props.onToggleLayer}
+      onNudge={props.onNudge}
+      onResetOffset={props.onResetOffset}
+    />
+  )
   return (
     <div
       data-lyrics-stage
+      data-karaoke-stage={karaoke ? '' : undefined}
+      data-backdrop={hasBackdrop || undefined}
       style={
         getLyricsStyleVars(
           props.lyricsStyle ?? DEFAULT_LYRICS_STYLE
         ) as CSSProperties
       }
-      className="bg-surface/85 pointer-events-auto absolute inset-0 flex flex-col bg-[radial-gradient(ellipse_at_15%_0%,color-mix(in_oklab,var(--color-brand-900)_45%,transparent),transparent_65%)] backdrop-blur-xl"
+      className={
+        karaoke
+          ? 'bg-surface pointer-events-auto absolute inset-0 isolate flex flex-col bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_oklab,var(--color-brand-900)_65%,transparent),transparent_60%)]'
+          : 'bg-surface/85 pointer-events-auto absolute inset-0 flex flex-col bg-[radial-gradient(ellipse_at_15%_0%,color-mix(in_oklab,var(--color-brand-900)_45%,transparent),transparent_65%)] backdrop-blur-xl'
+      }
     >
-      <LyricsToolbar
-        layers={props.layers}
-        options={getLayerOptions(props.lines, {
-          romajiStatus: props.romajiStatus,
-          languages: props.languages,
-          loading: props.loadingLayers,
-        })}
-        hasMachineTranslation={props.languages?.some(
-          (language) =>
-            language.source === 'machine' &&
-            language.state === 'ready' &&
-            props.layers.includes(language.code)
-        )}
-        syncQuality={isReady ? props.syncQuality : undefined}
-        isFitted={props.isFitted}
-        onToggleFit={props.onToggleFit}
-        sync={props.sync}
-        onSyncChange={props.onSyncChange}
-        offsetMs={props.offsetMs}
-        isSynced={isReady && props.isSynced}
-        syncState={getSyncState(isReady, props.isSynced)}
-        lyricsStyle={props.lyricsStyle}
-        previewText={
-          props.lines[props.activeIndex]
-            ? stripWordTags(props.lines[props.activeIndex].text)
-            : undefined
-        }
-        onStyleChange={props.onStyleChange}
-        onStyleReset={props.onStyleReset}
-        onToggleLayer={props.onToggleLayer}
-        onNudge={props.onNudge}
-        onResetOffset={props.onResetOffset}
-      />
+      {karaoke && look && hasBackdrop ? (
+        <KaraokeBackdrop
+          look={look}
+          animeId={karaoke.animeId}
+          artworkUrl={karaoke.artworkUrl}
+        />
+      ) : null}
+      {karaoke ? (
+        <KaraokeHeader {...karaoke}>{toolbar}</KaraokeHeader>
+      ) : (
+        toolbar
+      )}
       {props.status === 'loading' ? <Notice>Looking up lyrics…</Notice> : null}
       {props.status === 'empty' ? (
         <Notice onRetry={props.onRetry}>
@@ -135,6 +172,7 @@ export function LyricsStageView(props: LyricsStageViewProps) {
             layers={props.layers}
             loadingLayers={props.loadingLayers}
             isFullscreen={props.isFullscreen}
+            isKaraoke={karaoke !== undefined}
             onSeekLine={props.onSeekLine}
           />
         </>

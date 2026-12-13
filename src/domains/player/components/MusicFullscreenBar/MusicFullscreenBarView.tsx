@@ -19,7 +19,8 @@ import {
   IconPlayerSkipBackFilled,
   IconPlayerSkipForwardFilled,
 } from '@tabler/icons-react'
-import { VolumeControl } from '@player/components/VolumeControl'
+import { FullscreenQueueTicket } from './FullscreenQueueTicket'
+import { FullscreenVolume } from './FullscreenVolume'
 import type { PlaybackStatus } from '@player/types'
 import type { ReactNode } from 'react'
 
@@ -45,6 +46,11 @@ export interface MusicFullscreenBarViewProps {
   /** Loop markers over the timeline. */
   timelineOverlay?: ReactNode
   cast?: ReactNode
+  /** Tracks in the queue; shows the queue ticket with `onQueue`. */
+  queueCount?: number
+  isQueueOpen?: boolean
+  queuePanel?: ReactNode
+  onQueue?: () => void
   onToggle: () => void
   onSeek: (seconds: number) => void
   onPrevious: () => void
@@ -103,7 +109,7 @@ export function MusicFullscreenBarView(props: MusicFullscreenBarViewProps) {
         >
           <IconPlayerSkipForwardFilled {...ICON} />
         </button>
-        <VolumeControl
+        <FullscreenVolume
           isMuted={props.isMuted}
           volume={props.volume}
           onToggleMute={props.onToggleMute}
@@ -134,6 +140,13 @@ export function MusicFullscreenBarView(props: MusicFullscreenBarViewProps) {
           />
         </span>
         {props.cast}
+        {props.onQueue ? (
+          <FullscreenQueueTicket
+            count={props.queueCount ?? 0}
+            isOpen={props.isQueueOpen === true}
+            onClick={props.onQueue}
+          />
+        ) : null}
         <button
           type="button"
           aria-label="Exit fullscreen"
@@ -143,6 +156,7 @@ export function MusicFullscreenBarView(props: MusicFullscreenBarViewProps) {
           <IconArrowsMinimize {...ICON} />
         </button>
       </div>
+      {props.queuePanel}
     </div>
   )
 }

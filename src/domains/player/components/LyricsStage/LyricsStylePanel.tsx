@@ -12,6 +12,7 @@ import {
   SelectBox,
 } from '@player/components/SubtitleStylePanel'
 import {
+  LYRICS_BACKGROUNDS,
   LYRICS_FONTS,
   LYRICS_SIZE_RANGE,
   LYRICS_TRANSLATION_RANGE,
@@ -20,6 +21,7 @@ import {
 import type { LyricsStyle } from '@player/services/lyrics'
 import { LyricsColorField } from './LyricsColorField'
 import {
+  LYRICS_BACKGROUND_LABEL,
   LYRICS_FONT_LABEL,
   LYRICS_WEIGHT_LABEL,
 } from './lyrics-style-constants'
@@ -39,6 +41,8 @@ export interface LyricsStylePanelProps {
   onChange: (change: Partial<LyricsStyle>) => void
   onReset: () => void
   onClose: () => void
+  /** Shows the background control (fullscreen karaoke only). */
+  hasBackground?: boolean
 }
 
 /** Controls of the lyrics style. */
@@ -48,12 +52,13 @@ export function LyricsStylePanel({
   onChange,
   onReset,
   onClose,
+  hasBackground = false,
 }: LyricsStylePanelProps) {
   return (
     <section
       aria-label="Lyrics style"
       data-lyrics-style-panel
-      className="bg-surface-raised pointer-events-auto absolute top-14 right-4 z-30 flex max-h-[calc(100%-4.5rem)] w-[300px] max-w-[calc(100%-2rem)] flex-col gap-3.5 overflow-y-auto border-2 border-neutral-700 p-3.5"
+      className="bg-surface-raised pointer-events-auto absolute top-14 right-4 z-30 flex max-h-[calc(100%-4.5rem)] w-[22rem] max-w-[calc(100%-2rem)] in-data-[karaoke-stage]:max-h-[calc(100%-10.5rem)] flex-col gap-3.5 overflow-y-auto border-2 border-neutral-700 p-3.5"
     >
       <h4 className="font-label text-sm font-bold tracking-[0.14em] text-neutral-50 uppercase">
         Lyrics style
@@ -128,6 +133,17 @@ export function LyricsStylePanel({
         value={style.translationColor}
         onSelect={(translationColor) => onChange({ translationColor })}
       />
+      {hasBackground ? (
+        <Field label="Background">
+          <Segmented
+            label="Background"
+            options={LYRICS_BACKGROUNDS}
+            value={style.background}
+            text={LYRICS_BACKGROUND_LABEL}
+            onSelect={(background) => onChange({ background })}
+          />
+        </Field>
+      ) : null}
       <div className="mt-auto flex gap-2">
         <button
           type="button"

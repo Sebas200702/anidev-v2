@@ -99,3 +99,20 @@ describe('lyrics style persistence', () => {
     expect(restored.style.weight).toBe(700)
   })
 })
+
+describe('background preference', () => {
+  it('defaults to vivid, also for stored styles without the field', () => {
+    expect(DEFAULT_LYRICS_STYLE.background).toBe('vivid')
+    expect(normalizeLyricsStyle({ font: 'serif' }).background).toBe('vivid')
+  })
+
+  it('keeps valid values and drops invalid ones', () => {
+    expect(normalizeLyricsStyle({ background: 'off' }).background).toBe('off')
+    expect(normalizeLyricsStyle({ background: 'subtle' }).background).toBe(
+      'subtle'
+    )
+    expect(normalizeLyricsStyle({ background: 'neon' }).background).toBe(
+      'vivid'
+    )
+  })
+})

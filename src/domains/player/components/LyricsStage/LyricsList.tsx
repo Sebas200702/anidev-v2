@@ -22,6 +22,8 @@ export interface LyricsListProps {
   layers: LyricLayer[]
   loadingLayers?: string[]
   isFullscreen?: boolean
+  /** Karaoke variant: leaves room for the bottom bar. */
+  isKaraoke?: boolean
   onSeekLine: (index: number) => void
 }
 
@@ -40,9 +42,14 @@ export function LyricsList(props: LyricsListProps) {
   return (
     <div
       ref={props.scrollRef}
-      className="relative flex-1 [mask-image:linear-gradient(to_bottom,transparent,#000_14%,#000_86%,transparent)] overflow-y-auto px-8 py-3 [scrollbar-width:none] max-sm:px-4"
+      data-karaoke-lyrics={props.isKaraoke || undefined}
+      className="relative flex-1 [mask-image:linear-gradient(to_bottom,transparent,#000_14%,#000_86%,transparent)] overflow-y-auto px-8 py-3 [scrollbar-width:none] data-[karaoke-lyrics]:mb-24 max-sm:px-4"
     >
-      <ol className="flex flex-col gap-2.5 py-[20%]">
+      <ol
+        className={`mx-auto flex flex-col gap-2.5 ${
+          props.isFullscreen ? 'max-w-4xl py-[40vh]' : 'py-[20%]'
+        }`}
+      >
         {props.lines.map((line, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: lines have no id and never reorder
           <li key={`${index}-${line.timeMs ?? 0}`}>

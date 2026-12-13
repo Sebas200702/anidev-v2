@@ -7,7 +7,7 @@
  */
 import type { LyricsStyle } from '@player/services/lyrics'
 import { IconTypography } from '@tabler/icons-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LyricsStylePanel } from './LyricsStylePanel'
 
 /** Props of {@link LyricsStyleMenu}. */
@@ -16,6 +16,7 @@ export interface LyricsStyleMenuProps {
   previewText?: string
   onChange: (change: Partial<LyricsStyle>) => void
   onReset: () => void
+  hasBackground?: boolean
 }
 
 /** Icon button plus the panel it toggles. */
@@ -26,6 +27,18 @@ export function LyricsStyleMenu(props: LyricsStyleMenuProps) {
     setIsOpen(false)
     buttonRef.current?.focus()
   }
+  useEffect(() => {
+    if (!isOpen) return
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node
+      if (buttonRef.current?.contains(target)) return
+      if (document.querySelector('[data-lyrics-style-panel]')?.contains(target))
+        return
+      setIsOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [isOpen])
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: Escape is a shortcut; every control stays a button
     <span
@@ -52,6 +65,7 @@ export function LyricsStyleMenu(props: LyricsStyleMenuProps) {
           onChange={props.onChange}
           onReset={props.onReset}
           onClose={close}
+          hasBackground={props.hasBackground}
         />
       ) : null}
     </span>

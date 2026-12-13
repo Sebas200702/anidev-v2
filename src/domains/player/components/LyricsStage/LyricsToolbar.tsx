@@ -44,6 +44,8 @@ export interface LyricsToolbarProps {
   onToggleLayer: (layer: LyricLayer) => void
   onNudge: (deltaMs: number) => void
   onResetOffset: () => void
+  /** `header`: karaoke header slot, no outer padding. */
+  variant?: 'docked' | 'header'
 }
 
 const BUTTON =
@@ -61,7 +63,13 @@ const CHIPS = {
 export function LyricsToolbar(props: LyricsToolbarProps) {
   const seconds = (props.offsetMs / 1000).toFixed(1)
   return (
-    <div className="flex flex-wrap items-center gap-2 px-4 pt-3">
+    <div
+      className={
+        props.variant === 'header'
+          ? 'flex flex-wrap items-center justify-end gap-2'
+          : 'flex flex-wrap items-center gap-2 px-4 pt-3'
+      }
+    >
       <fieldset className="m-0 flex min-w-0 flex-wrap gap-1.5 border-0 p-0">
         <legend className="sr-only">Lyrics languages</legend>
         {props.options.map((option) => (
@@ -98,6 +106,7 @@ export function LyricsToolbar(props: LyricsToolbarProps) {
           previewText={props.previewText}
           onChange={props.onStyleChange}
           onReset={props.onStyleReset}
+          hasBackground={props.variant === 'header'}
         />
       ) : null}
       <LyricsSyncControls

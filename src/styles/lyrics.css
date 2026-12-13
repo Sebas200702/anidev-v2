@@ -16,6 +16,7 @@
 }
 .lyric-line[data-fullscreen] {
   --lyric-size: 42px;
+  text-align: center;
 }
 @media (width < 40rem) {
   .lyric-line:not([data-fullscreen]) {
@@ -56,6 +57,9 @@
     opacity 0.3s ease,
     color 0.3s ease;
 }
+.lyric-line[data-fullscreen] .lyric-body {
+  transform-origin: center;
+}
 .lyric-line[data-state="active"] .lyric-body,
 .lyric-line[data-state="plain"] .lyric-body,
 .lyric-line[data-seekable]:hover .lyric-body {
@@ -67,8 +71,10 @@
   font-style: normal;
   font-weight: 600;
   font-size: calc(
-    var(--lyric-size) * var(--lyric-tr-ratio) * var(--lyrics-scale, 1) *
-      var(--lyrics-tr-scale, 1)
+    var(--lyric-size) *
+    var(--lyric-tr-ratio) *
+    var(--lyrics-scale, 1) *
+    var(--lyrics-tr-scale, 1)
   );
   line-height: 1.4;
   color: var(--lyrics-tr-color, var(--color-neutral-50));
@@ -131,4 +137,41 @@
   .lyric-word[data-state="past"] {
     color: var(--lyrics-active-color, var(--color-neutral-50));
   }
+}
+
+/* Karaoke backdrop: the blurred cover fades in once per track. */
+@keyframes karaoke-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+.karaoke-backdrop-img {
+  animation: karaoke-backdrop-in 500ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .karaoke-backdrop-img {
+    animation: none;
+  }
+}
+
+/* Over a backdrop picture the lines get a soft dark halo for contrast. */
+[data-karaoke-stage][data-backdrop] .lyric-body {
+  text-shadow: 0 1px 10px
+    color-mix(in oklab, var(--color-surface) 70%, transparent);
+}
+
+/* Dim lines are lifted toward white and fade less, so they stay legible
+   over a picture (large text: 3:1). */
+[data-karaoke-stage][data-backdrop] .lyric-line:not([data-state="active"]) {
+  --lyrics-inactive-color: color-mix(
+    in oklab,
+    var(--lyrics-inactive-pref, var(--color-neutral-400)),
+    var(--color-neutral-50) 45%
+  );
+}
+[data-karaoke-stage][data-backdrop] .lyric-line[data-state="past"] {
+  --lyric-opacity: 0.85;
+}
+[data-karaoke-stage][data-backdrop] .lyric-line[data-state="next"] {
+  --lyric-opacity: 0.9;
 }

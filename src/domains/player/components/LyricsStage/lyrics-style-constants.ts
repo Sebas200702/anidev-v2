@@ -4,6 +4,7 @@
  * @module domains/player/components/LyricsStage/lyrics-style-constants
  */
 import type {
+  LyricsBackground,
   LyricsColor,
   LyricsFont,
   LyricsWeight,
@@ -34,4 +35,11 @@ export const LYRICS_COLOR_SWATCH: Record<
   yellow: { label: 'Yellow', className: 'bg-warning' },
   brand: { label: 'Brand color', className: 'bg-brand-300' },
   green: { label: 'Green', className: 'bg-success' },
+}
+
+/** Background intensities as segmented-control labels. */
+export const LYRICS_BACKGROUND_LABEL: Record<LyricsBackground, string> = {
+  off: 'Off',
+  subtle: 'Subtle',
+  vivid: 'Vivid',
 }
