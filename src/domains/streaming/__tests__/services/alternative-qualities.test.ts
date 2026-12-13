@@ -17,7 +17,7 @@ const source = (
   quality: string | null,
   overrides: Record<string, unknown> = {}
 ) => ({
-  id,
+  id: String(id),
   priority: id,
   quality,
   audioLanguage: 'ja',
@@ -35,12 +35,12 @@ describe('withAlternativeQualities', () => {
       source(3, '360'),
     ])
     expect(result[0].alternativeQualities).toEqual([
-      { id: 2, height: 720 },
-      { id: 3, height: 360 },
+      { id: '2', height: 720 },
+      { id: '3', height: 360 },
     ])
     expect(result[1].alternativeQualities).toEqual([
-      { id: 1, height: 1080 },
-      { id: 3, height: 360 },
+      { id: '1', height: 1080 },
+      { id: '3', height: 360 },
     ])
   })
 
@@ -60,7 +60,7 @@ describe('withAlternativeQualities', () => {
       source(3, '720p'),
       source(4, '480p'),
     ])
-    expect(result[0].alternativeQualities).toEqual([{ id: 4, height: 480 }])
+    expect(result[0].alternativeQualities).toEqual([{ id: '4', height: 480 }])
     expect(JSON.stringify(result[0].alternativeQualities)).not.toContain(
       'server'
     )
@@ -77,20 +77,20 @@ describe('labels and health', () => {
       source(5, '1920x1080'),
     ])
     expect(result[0].alternativeQualities).toEqual([
-      { id: 2, height: 540 },
-      { id: 3, height: 576 },
-      { id: 4, height: 900 },
+      { id: '2', height: 540 },
+      { id: '3', height: 576 },
+      { id: '4', height: 900 },
     ])
     expect(result[4]).not.toHaveProperty('alternativeQualities')
   })
 
   it('drops peers with recent failures', () => {
-    const failures = new Map([[2, 3]])
+    const failures = new Map([['2', 3]])
     const result = withAlternativeQualities(
       [source(1, '1080p'), source(2, '720p'), source(3, '480p')],
       failures
     )
-    expect(result[0].alternativeQualities).toEqual([{ id: 3, height: 480 }])
+    expect(result[0].alternativeQualities).toEqual([{ id: '3', height: 480 }])
   })
 })
 
@@ -98,10 +98,10 @@ describe('rankWithAlternatives', () => {
   it('ranks by health first, then lists the healthy alternatives', () => {
     const result = rankWithAlternatives(
       [source(1, '1080p'), source(2, '720p')],
-      new Map([[1, 1]])
+      new Map([['1', 1]])
     )
-    expect(result.map(({ id }) => id)).toEqual([2, 1])
+    expect(result.map(({ id }) => id)).toEqual(['2', '1'])
     expect(result[0].alternativeQualities).toBeUndefined()
-    expect(result[1].alternativeQualities).toEqual([{ id: 2, height: 720 }])
+    expect(result[1].alternativeQualities).toEqual([{ id: '2', height: 720 }])
   })
 })

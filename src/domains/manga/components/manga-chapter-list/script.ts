@@ -32,7 +32,8 @@ const renderRow = (malId: string, chapter: ChapterRow): HTMLLIElement => {
   link.className = CLASS_ROW
   const label = document.createElement('span')
   label.className = 'font-medium'
-  label.textContent = `Chapter ${chapter.number}${chapter.title ? ` — ${chapter.title}` : ''}`
+  const titleSuffix = chapter.title ? ` — ${chapter.title}` : ''
+  label.textContent = `Chapter ${chapter.number}${titleSuffix}`
   link.append(label)
   if (chapter.pageCount) {
     const pages = document.createElement('span')

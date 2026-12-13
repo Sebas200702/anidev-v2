@@ -13,6 +13,7 @@ import type {
   CarouselItem,
   CarouselPool,
 } from '@anime/types'
+import { rotateCarouselItem } from '@anime/utils/rotate-artwork'
 import type { MediaAsset } from '@media/types'
 import { withCache } from '@lib/cache'
 import { type RandomSource, sampleInOrder } from '@utils/random'
@@ -81,7 +82,9 @@ const buildPool = async (criteria: CarouselCriteria): Promise<CarouselPool> => {
  *
  * **Cache:** the pool and the criteria that built it, per drawn theme ({@link animeCarouselCache}), for
  * {@link CacheTtl.Medium} (3600 s). Sampling runs outside the cache, so a
- * warm cache still serves a new selection on each reload.
+ * warm cache still serves a new selection on each reload. Each slide's banner
+ * is likewise drawn per request from the variants over the size floor
+ * ({@link rotateCarouselItem}).
  *
  * @see {@link animeCarouselRepository}
  */
@@ -111,7 +114,9 @@ export const animeCarouselService = {
     })
     return {
       theme: toCarouselTheme(pool.criteria),
-      items: sampleInOrder(pool.items, CAROUSEL_SLIDE_LIMIT, random),
+      items: sampleInOrder(pool.items, CAROUSEL_SLIDE_LIMIT, random).map(
+        (item) => rotateCarouselItem(item, random)
+      ),
     }
   },
 }

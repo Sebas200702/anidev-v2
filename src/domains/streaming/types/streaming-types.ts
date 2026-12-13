@@ -27,7 +27,7 @@ export type UpstreamHeaders = Record<string, string>
 
 /** Parsed shape of the catch-all `/api/stream/[...path]` param. */
 export interface StreamPathParts {
-  /** Serial `episode_source.id` — the stable signed key. */
+  /** Source ref (`{episodeId}.{provider}.{audio}`) — the stable signed key. */
   sourceId: string
   /** Unix-seconds expiry embedded in the URL. */
   expiry: string
@@ -62,8 +62,8 @@ export interface UpstreamTarget {
 
 /** Signed playback source emitted by the episode detail API (S-C). */
 export interface EpisodePlaybackSource {
-  /** Serial `episode_source.id`. */
-  id: number
+  /** Source ref (`{episodeId}.{provider}.{audio}`). */
+  id: string
   /** Upstream provider key (`sun`, `bee`, `miruro`, …). */
   provider: string
   /** Optional upstream server label. */
@@ -93,7 +93,7 @@ export interface EpisodePlaybackSource {
 
 /** Signed subtitle track emitted by the episode detail API (S-C). */
 export interface EpisodePlaybackSubtitle {
-  /** Serial `episode_subtitle.id`. */
+  /** Subtitle id (position in the cached list, from 1). */
   id: number
   /** Canonical BCP-47 subtitle language code (e.g. `en`, `es`, `pt-BR`). */
   language: string

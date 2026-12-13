@@ -22,7 +22,7 @@ const addOption = (
   options: Map<string, PlaybackLanguageOption>,
   kind: PlaybackLanguageOption['kind'],
   language: string,
-  sourceId: number
+  sourceId: string
 ): void => {
   const key = optionKey(kind, language)
   const existing = options.get(key)

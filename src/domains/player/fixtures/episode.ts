@@ -46,10 +46,20 @@ export const episodeBarFixture: EpisodeDockBarViewProps = {
     qualityValue: '720P',
     language: {
       languages: [
-        { kind: 'sub', language: 'es', label: 'Español', sources: [1] },
-        { kind: 'sub', language: 'en', label: 'English', sources: [1] },
-        { kind: 'hardsub', language: 'es', label: 'Español', sources: [3] },
-        { kind: 'dub', language: 'es', label: 'Español latino', sources: [2] },
+        { kind: 'sub', language: 'es', label: 'Español', sources: ['1.a.sub'] },
+        { kind: 'sub', language: 'en', label: 'English', sources: ['1.a.sub'] },
+        {
+          kind: 'hardsub',
+          language: 'es',
+          label: 'Español',
+          sources: ['1.c.sub'],
+        },
+        {
+          kind: 'dub',
+          language: 'es',
+          label: 'Español latino',
+          sources: ['1.b.dub'],
+        },
       ],
       selectedKey: 'sub:es',
       subtitles: [],

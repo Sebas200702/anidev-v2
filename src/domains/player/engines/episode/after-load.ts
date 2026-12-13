@@ -18,7 +18,7 @@ export const parseQualityHeight = (
 /** What `applyQuality` decided. */
 export interface QualityOutcome {
   /** A sibling source that must be opened to reach the wanted quality. */
-  switchTo?: number
+  switchTo?: string
 }
 
 /**

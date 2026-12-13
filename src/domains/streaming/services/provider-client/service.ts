@@ -11,12 +11,20 @@
  * timeouts return `{ resolved: false, complete: true }` cleanly so episode detail responses never crash.
  */
 import { env } from '@config/env'
+import {
+  parseScrapedSources,
+  parseScrapedSubtitles,
+  type ScrapedSource,
+  type ScrapedSubtitle,
+} from '../../schemas/provider-resolve'
 
 export interface ResolveEpisodeRequest {
   malId: number
   episodeNumber: number
   episodeId: number
   forceRefresh?: boolean
+  /** `first` (default) answers fast with the first providers; `all` waits for every provider. */
+  mode?: 'first' | 'all'
 }
 
 /** Outcome of one resolve request; never an error. */
@@ -25,11 +33,20 @@ export interface ResolveEpisodeResult {
   resolved: boolean
   /** `false` while slower providers still run in the background. */
   complete: boolean
+  /** Sources gathered so far (cumulative snapshot), already validated. */
+  sources: ScrapedSource[]
+  /** Subtitle tracks gathered so far, already validated. */
+  subtitles: ScrapedSubtitle[]
 }
 
 const DEFAULT_RESOLVE_TIMEOUT_MS = 12_000
 
-const FAILED_RESOLVE: ResolveEpisodeResult = { resolved: false, complete: true }
+const FAILED_RESOLVE: ResolveEpisodeResult = {
+  resolved: false,
+  complete: true,
+  sources: [],
+  subtitles: [],
+}
 
 const inFlight = new Map<string, Promise<ResolveEpisodeResult>>()
 
@@ -46,7 +63,7 @@ export const providerClient = {
    *
    * @param input - Episode coordinates and optional `forceRefresh` flag
    * @returns `resolved: true` only when the remote service answered 2xx with
-   * `{ resolved: true }`. The request asks for `mode: 'first'`, so
+   * `{ resolved: true }`, plus the validated `sources`/`subtitles` it carried. The request asks for `mode: 'first'`, so
    * `complete: false` means other providers are still resolving; a missing
    * `complete` (older scraper) counts as `true`.
    */
@@ -56,7 +73,8 @@ export const providerClient = {
     const baseUrl = env.PROVIDER_SERVICE_URL
     if (!baseUrl) return FAILED_RESOLVE
 
-    const key = `${input.malId}:${input.episodeNumber}`
+    const mode = input.mode ?? 'first'
+    const key = `${input.malId}:${input.episodeNumber}:${mode}`
     const existing = inFlight.get(key)
     if (existing) return existing
 
@@ -78,7 +96,7 @@ export const providerClient = {
             episodeNumber: input.episodeNumber,
             episodeId: input.episodeId,
             forceRefresh: Boolean(input.forceRefresh),
-            mode: 'first',
+            mode,
           }),
           signal: AbortSignal.timeout(
             env.PROVIDER_SERVICE_TIMEOUT_MS ?? DEFAULT_RESOLVE_TIMEOUT_MS
@@ -88,10 +106,14 @@ export const providerClient = {
         const payload = (await response.json()) as {
           resolved?: unknown
           complete?: unknown
+          sources?: unknown
+          subtitles?: unknown
         }
         return {
           resolved: payload?.resolved === true,
           complete: payload?.complete !== false,
+          sources: parseScrapedSources(payload?.sources),
+          subtitles: parseScrapedSubtitles(payload?.subtitles),
         }
       } catch {
         return FAILED_RESOLVE

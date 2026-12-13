@@ -15,6 +15,7 @@ export default defineConfig({
       '@music': alias('./src/domains/music'),
       '@player': alias('./src/domains/player'),
       '@user': alias('./src/domains/user'),
+      '@party': alias('./src/domains/party'),
       '@search': alias('./src/domains/search'),
       '@producer': alias('./src/domains/producer'),
       '@seo': alias('./src/domains/seo'),

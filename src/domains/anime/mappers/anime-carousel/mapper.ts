@@ -4,6 +4,8 @@
  * @module domains/anime/mappers/anime-carousel/mapper
  */
 import {
+  ARTWORK_MIN_SIZE,
+  type ArtworkMinSize,
   CAROUSEL_BACKDROP_TYPES,
   CAROUSEL_MEDIA_SIZES,
   CAROUSEL_SOURCE_PRIORITY,
@@ -13,6 +15,7 @@ import { detectMediaSource } from '@media/mappers/media-assets'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import type { MediaAsset } from '@media/types'
 import { slugify } from '@utils/string'
+import { listArtworkCandidates } from './artwork'
 import type { MapCarouselItemInput } from './types'
 
 type MediaSize = (typeof CAROUSEL_MEDIA_SIZES)[number]
@@ -52,11 +55,13 @@ export const pickBestAsset = (
  * @param malId - Anime id
  * @param type - Media type (`banner`, `clearlogo`, `clearart`)
  * @param asset - Asset chosen by {@link pickBestAsset}
+ * @param index - 1-based slot among assets of the same type, size and source
  */
 export const buildAnimeAssetUrl = (
   malId: number,
   type: string,
-  asset: MediaAsset | undefined
+  asset: MediaAsset | undefined,
+  index = 1
 ): string =>
   asset
     ? buildMediaUrl({
@@ -64,7 +69,7 @@ export const buildAnimeAssetUrl = (
         entity_id: malId,
         type,
         size: resolveSize(asset.size),
-        index: 1,
+        index,
         source: detectMediaSource(asset.src),
       })
     : ''
@@ -77,6 +82,25 @@ const buildBackdropUrl = (malId: number, media: MediaAsset[]): string => {
   }
   return ''
 }
+
+/**
+ * URLs of every variant of `types` worth rotating through.
+ *
+ * @param malId - Anime id
+ * @param media - Every asset of the anime
+ * @param types - Media types to draw from, best first
+ * @param min - Smallest acceptable size
+ * @returns URLs of the variants over the floor (empty when none passes)
+ */
+export const buildArtworkPool = (
+  malId: number,
+  media: MediaAsset[],
+  types: readonly string[],
+  min: ArtworkMinSize
+): string[] =>
+  listArtworkCandidates(media, types, min).map(({ type, asset, index }) =>
+    buildAnimeAssetUrl(malId, type, asset, index)
+  )
 
 /**
  * Builds one carousel slide.
@@ -106,6 +130,12 @@ export const mapCarouselItem = ({
     pickBestAsset(media, 'clearlogo')
   ),
   bannerImage: buildBackdropUrl(anime.malId, media),
+  bannerPool: buildArtworkPool(
+    anime.malId,
+    media,
+    CAROUSEL_BACKDROP_TYPES,
+    ARTWORK_MIN_SIZE.backdrop
+  ),
   description: anime.synopsis ?? '',
   genres: genres.map((genre) => ({
     malId: genre.malId,

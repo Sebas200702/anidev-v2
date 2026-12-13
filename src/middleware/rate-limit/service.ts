@@ -15,6 +15,8 @@ import {
   REQUEST_LIMIT_WINDOW_SECONDS,
   MANGA_IMAGE_PATH,
   MANGA_IMAGE_RATE_LIMIT,
+  PARTY_PATH,
+  PARTY_RATE_LIMIT,
   STREAM_FAILURE_PATH,
   STREAM_FAILURE_RATE_LIMIT,
   UPLOAD_PATH,
@@ -122,6 +124,9 @@ export const resolveRateLimit = (
       keys: [`rl:manga-img:${ip}`],
       limit: MANGA_IMAGE_RATE_LIMIT,
     }
+  }
+  if (pathname === PARTY_PATH || pathname.startsWith(`${PARTY_PATH}/`)) {
+    return { keys: [`rl:party:${ip}`], limit: PARTY_RATE_LIMIT }
   }
   if (pathname.startsWith('/api/stream')) {
     const depth = pathname.split('/').filter(Boolean).length

@@ -28,6 +28,8 @@ export const carouselItemSchema = z.object({
   title: z.string(),
   clearLogo: z.string(),
   bannerImage: z.string(),
+  /** Rotation candidates for `bannerImage`; consumed (and dropped) per request. */
+  bannerPool: z.array(z.string()).optional(),
   description: z.string(),
   genres: z.array(carouselGenreSchema),
   score: z.number(),

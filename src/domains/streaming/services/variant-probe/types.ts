@@ -10,8 +10,8 @@ export type HeadFetch = (url: string) => Promise<Response>
 
 /** Input of {@linkcode normalizePlaylistQuality}. */
 export interface NormalizeQualityInput {
-  /** Serial `episode_source.id`, the probe cache key. */
-  sourceId: number
+  /** Composite source ref, the probe cache key. */
+  sourceId: string
   /** Raw upstream playlist body. */
   text: string
   /** Upstream URL of the playlist. */

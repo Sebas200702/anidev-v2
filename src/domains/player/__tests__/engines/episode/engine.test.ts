@@ -10,8 +10,8 @@ import { episodeItem, hlsSource, playbackData } from '../../helpers/episode'
 import { createFakeHls, FakeVideo } from '../../helpers/video'
 
 const sources = [
-  { ...hlsSource, id: 1, priority: 1, url: '/s/1' },
-  { ...hlsSource, id: 2, priority: 2, url: '/s/2' },
+  { ...hlsSource, id: '1.a.sub', priority: 1, url: '/s/1' },
+  { ...hlsSource, id: '1.b.sub', priority: 2, url: '/s/2' },
 ]
 
 interface SetupOptions {
@@ -142,7 +142,7 @@ describe('episode engine', () => {
     expect(hls.instances.map((i) => i.url)).toEqual(['/s/1', '/s/2'])
     expect(hls.instances[1]?.config).toEqual({ startPosition: 120 })
     expect(report).toHaveBeenCalledTimes(1)
-    expect(episodeSessionStore.getState().activeServerId).toBe(2)
+    expect(episodeSessionStore.getState().activeServerId).toBe('1.b.sub')
   })
 
   it('rejects once every server failed', async () => {

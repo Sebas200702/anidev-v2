@@ -33,6 +33,11 @@ vi.mock('../../repositories/episode-source', () => ({
 }))
 
 const getFailureCounts = vi.fn()
+vi.mock('../../repositories/episode-coordinates', () => ({
+  episodeCoordinatesRepository: {
+    getByEpisodeId: vi.fn().mockResolvedValue(undefined),
+  },
+}))
 vi.mock('../../cache/source-health', () => ({
   getFailureCounts,
   markSourceFailed: vi.fn(),
@@ -58,7 +63,7 @@ const MASTER_URL =
 const SUBS_URL =
   'https://echomeadow.glowmoon.top/a/49f17c664335f66a2b8e3a625d58955e14dd7d41b57570d3d508de0355b08c146.jpeg'
 
-const signedPath = (sourceId = '42') => {
+const signedPath = (sourceId = '9.sun.sub') => {
   // Future expiry so verifyStreamSignature's expiry gate never fires here;
   // the dedicated expired-signature test pins the past-expiry posture.
   const expiry = String(Math.floor(Date.now() / 1000) + 3600)
@@ -89,7 +94,7 @@ beforeEach(() => {
   getEpisodeSourcesByEpisodeId.mockResolvedValue([])
   getEpisodeSubtitlesByEpisodeId.mockResolvedValue([])
   getEpisodeSourceById.mockResolvedValue({
-    id: 42,
+    id: '9.sun.sub',
     src: seal(MASTER_URL),
     headers: null,
   })
@@ -106,8 +111,8 @@ const HMAC = 'a'.repeat(64)
 
 describe('parseStreamPath', () => {
   it('parses the manifest shape', () => {
-    expect(parseStreamPath(`42/1700086400/${HMAC}`)).toEqual({
-      sourceId: '42',
+    expect(parseStreamPath(`9.sun.sub/1700086400/${HMAC}`)).toEqual({
+      sourceId: '9.sun.sub',
       expiry: '1700086400',
       hmac: HMAC,
       kind: null,
@@ -117,9 +122,9 @@ describe('parseStreamPath', () => {
 
   it('parses the rewritten sub-request shape', () => {
     expect(
-      parseStreamPath(`42/1700086400/${HMAC}/seg/zTlM7GtoUrCgk4IJEESVkQ`)
+      parseStreamPath(`9.sun.sub/1700086400/${HMAC}/seg/zTlM7GtoUrCgk4IJEESVkQ`)
     ).toEqual({
-      sourceId: '42',
+      sourceId: '9.sun.sub',
       expiry: '1700086400',
       hmac: HMAC,
       kind: 'seg',
@@ -134,24 +139,27 @@ describe('parseStreamPath', () => {
     expect(() => parseStreamPath('42/1700086400')).toThrow(
       /Invalid stream path/
     )
-    expect(() => parseStreamPath(`42/1700086400/${HMAC}/pl`)).toThrow(
+    expect(() => parseStreamPath(`9.sun.sub/1700086400/${HMAC}/pl`)).toThrow(
       /Invalid stream path/
     )
-    expect(() => parseStreamPath(`42/1700086400/${HMAC}/pl/seg/x`)).toThrow(
+    expect(() =>
+      parseStreamPath(`9.sun.sub/1700086400/${HMAC}/pl/seg/x`)
+    ).toThrow(/Invalid stream path/)
+    expect(() => parseStreamPath(`42/1700086400/${HMAC}`)).toThrow(
       /Invalid stream path/
     )
     expect(() => parseStreamPath(`x/1700086400/${HMAC}`)).toThrow(
       /Invalid stream path/
     )
-    expect(() => parseStreamPath(`42/abc/${HMAC}`)).toThrow(
+    expect(() => parseStreamPath(`9.sun.sub/abc/${HMAC}`)).toThrow(
       /Invalid stream path/
     )
-    expect(() => parseStreamPath(`42/1700086400/${SHORT_HMAC}`)).toThrow(
+    expect(() => parseStreamPath(`9.sun.sub/1700086400/${SHORT_HMAC}`)).toThrow(
       /Invalid stream path/
     )
-    expect(() => parseStreamPath(`42/1700086400/${HMAC}/wat/blob`)).toThrow(
-      /Invalid stream path/
-    )
+    expect(() =>
+      parseStreamPath(`9.sun.sub/1700086400/${HMAC}/wat/blob`)
+    ).toThrow(/Invalid stream path/)
   })
 })
 
@@ -159,7 +167,7 @@ describe('streamingService.handleStreamRequest — configuration gate', () => {
   it('returns the typed not-configured error when the signing secret is unset', async () => {
     envMock.env.STREAM_SIGNING_SECRET = undefined
     // The gate fires before parsing/signing, so any well-formed path works.
-    const manifest = `42/${Math.floor(Date.now() / 1000) + 3600}/${'a'.repeat(64)}`
+    const manifest = `9.sun.sub/${Math.floor(Date.now() / 1000) + 3600}/${'a'.repeat(64)}`
     await expect(
       streamingService.handleStreamRequest(manifestRequest(manifest), manifest)
     ).rejects.toMatchObject({
@@ -184,8 +192,8 @@ describe('streamingService.handleStreamRequest — signature gate', () => {
   })
 
   it('rejects a signature minted for another sourceId', async () => {
-    const { manifest } = signedPath('42')
-    const forged = `43/1700086400/${signStreamSource('43', '1700086400')}`
+    const { manifest } = signedPath('9.sun.sub')
+    const forged = `9.bee.sub/1700086400/${signStreamSource('9.bee.sub', '1700086400')}`
     await expect(
       streamingService.handleStreamRequest(manifestRequest(manifest), forged)
     ).rejects.toMatchObject({ name: 'DomainError', code: 'SIGNATURE_INVALID' })
@@ -193,7 +201,7 @@ describe('streamingService.handleStreamRequest — signature gate', () => {
 
   it('rejects an expired signature with the same 401 posture', async () => {
     const past = '1000000000'
-    const expired = `42/${past}/${signStreamSource('42', past)}`
+    const expired = `9.sun.sub/${past}/${signStreamSource('9.sun.sub', past)}`
     await expect(
       streamingService.handleStreamRequest(manifestRequest(expired), expired)
     ).rejects.toMatchObject({ name: 'DomainError', code: 'SIGNATURE_INVALID' })
@@ -207,7 +215,7 @@ describe('streamingService.handleStreamRequest — DB lookup contract', () => {
       manifestRequest(manifest),
       manifest
     )
-    expect(getEpisodeSourceById).toHaveBeenCalledWith(42)
+    expect(getEpisodeSourceById).toHaveBeenCalledWith('9.sun.sub')
   })
 
   it('fails with the typed not-found error for an unknown sourceId', async () => {
@@ -223,7 +231,7 @@ describe('streamingService.handleStreamRequest — DB lookup contract', () => {
 
   it('fails with the typed invalid-payload error when src is not sealed material', async () => {
     getEpisodeSourceById.mockResolvedValue({
-      id: 42,
+      id: '9.sun.sub',
       src: 'https://raw.provider.example/m/not-sealed.m3u8',
       headers: null,
     })
@@ -240,7 +248,7 @@ describe('streamingService.handleStreamRequest — DB lookup contract', () => {
 describe('streamingService.handleStreamRequest — SSRF guard', () => {
   it('rejects an upstream host outside the allow-list before any fetch', async () => {
     getEpisodeSourceById.mockResolvedValue({
-      id: 42,
+      id: '9.sun.sub',
       src: seal('https://miruro.tv/m/never.m3u8'),
       headers: null,
     })
@@ -258,7 +266,7 @@ describe('streamingService.handleStreamRequest — SSRF guard', () => {
 describe('streamingService.handleStreamRequest — upstream call', () => {
   it('fetches the manifest upstream with the merged headers and manifest kind', async () => {
     getEpisodeSourceById.mockResolvedValue({
-      id: 42,
+      id: '9.sun.sub',
       src: seal(MASTER_URL),
       headers: { Referer: 'https://ultracloud.cc/' },
     })
@@ -317,7 +325,7 @@ describe('streamingService.handleStreamRequest — response shaping', () => {
       'application/vnd.apple.mpegurl'
     )
     // Rewritten URIs inherit this request's expiry and signature.
-    const signedPrefix = `/api/stream/42/${expiry}/${hmac}`
+    const signedPrefix = `/api/stream/9.sun.sub/${expiry}/${hmac}`
     expect(body).toContain(`${signedPrefix}/pl/`)
     expect(body).toContain('#EXTM3U')
     expect(body.split('\n')[0]).toBe('#EXTM3U')
@@ -351,7 +359,7 @@ describe('streamingService.handleStreamRequest — response shaping', () => {
 
   it('normalizes disguised subtitle responses to text/vtt', async () => {
     getEpisodeSourceById.mockResolvedValue({
-      id: 42,
+      id: '9.sun.sub',
       src: seal(SUBS_URL),
       headers: null,
     })
@@ -394,7 +402,7 @@ describe('streamingService.handleStreamRequest — response shaping', () => {
 
   it('serves progressive sources (mp4/webm) as byte streams via the segment kind', async () => {
     getEpisodeSourceById.mockResolvedValue({
-      id: 42,
+      id: '9.sun.sub',
       src: seal('https://echomeadow.glowmoon.top/m/episode.mp4'),
       headers: null,
     })
@@ -419,7 +427,7 @@ describe('streamingService.getEpisodePlayback', () => {
   it('groups signed sources by sub/dub in repository order and mints signed subtitles', async () => {
     getEpisodeSourcesByEpisodeId.mockResolvedValue([
       {
-        id: 101,
+        id: '9.sun.sub',
         provider: 'sun',
         serverName: 'VidSrc',
         format: 'hls',
@@ -428,7 +436,7 @@ describe('streamingService.getEpisodePlayback', () => {
         priority: 10,
       },
       {
-        id: 102,
+        id: '9.bee.sub',
         provider: 'bee',
         serverName: null,
         format: 'hls',
@@ -437,7 +445,7 @@ describe('streamingService.getEpisodePlayback', () => {
         priority: 20,
       },
       {
-        id: 103,
+        id: '9.sun.dub',
         provider: 'sun',
         serverName: 'VidSrc',
         format: 'hls',
@@ -460,9 +468,9 @@ describe('streamingService.getEpisodePlayback', () => {
     expect(getEpisodeSourcesByEpisodeId).toHaveBeenCalledWith(10)
     expect(getEpisodeSubtitlesByEpisodeId).toHaveBeenCalledWith(10)
     expect(playback.sub).toHaveLength(2)
-    expect(playback.sub.map((s) => s.id)).toEqual([101, 102])
+    expect(playback.sub.map((s) => s.id)).toEqual(['9.sun.sub', '9.bee.sub'])
     expect(playback.sub[0]).toMatchObject({
-      id: 101,
+      id: '9.sun.sub',
       provider: 'sun',
       serverName: 'VidSrc',
       format: 'hls',
@@ -474,19 +482,19 @@ describe('streamingService.getEpisodePlayback', () => {
       hasSubtitles: true,
     })
     expect(playback.sub[0].url).toMatch(
-      /^\/api\/stream\/101\/\d+\/[0-9a-f]{64}$/
+      /^\/api\/stream\/9\.sun\.sub\/\d+\/[0-9a-f]{64}$/
     )
 
     expect(playback.dub).toHaveLength(1)
     expect(playback.dub[0]).toMatchObject({
-      id: 103,
+      id: '9.sun.dub',
       audioLanguage: 'en',
       subtitleType: 'softsub',
       hardsubLanguage: null,
       hasSubtitles: true,
     })
     expect(playback.dub[0].url).toMatch(
-      /^\/api\/stream\/103\/\d+\/[0-9a-f]{64}$/
+      /^\/api\/stream\/9\.sun\.dub\/\d+\/[0-9a-f]{64}$/
     )
 
     expect(playback.subtitles).toHaveLength(2)
@@ -502,7 +510,7 @@ describe('streamingService.getEpisodePlayback', () => {
     })
     const subPath = playback.subtitles[0].url.replace('/api/stream/', '')
     const parsedSub = parseStreamPath(subPath)
-    expect(parsedSub.sourceId).toBe('101')
+    expect(parsedSub.sourceId).toBe('9.sun.sub')
     expect(parsedSub.kind).toBe('vtt')
     expect(parsedSub.blob).toBe(seal(SUBS_URL))
   })
@@ -510,7 +518,7 @@ describe('streamingService.getEpisodePlayback', () => {
   it('deduplicates subtitles by normalized BCP-47 language and emits jkanime hardsub metadata', async () => {
     getEpisodeSourcesByEpisodeId.mockResolvedValue([
       {
-        id: 301,
+        id: '9.jkanime.sub',
         provider: 'jkanime',
         serverName: 'Stream',
         format: 'hls',
@@ -519,7 +527,7 @@ describe('streamingService.getEpisodePlayback', () => {
         priority: 1,
       },
       {
-        id: 302,
+        id: '9.sun.sub',
         provider: 'sun',
         serverName: 'VidSrc',
         format: 'hls',
@@ -537,7 +545,7 @@ describe('streamingService.getEpisodePlayback', () => {
     const playback = await streamingService.getEpisodePlayback(10)
 
     expect(playback.sub[0]).toMatchObject({
-      id: 301,
+      id: '9.jkanime.sub',
       provider: 'jkanime',
       audioLanguage: 'ja',
       subtitleType: 'hardsub',
@@ -545,7 +553,7 @@ describe('streamingService.getEpisodePlayback', () => {
       hasSubtitles: true,
     })
     expect(playback.sub[1]).toMatchObject({
-      id: 302,
+      id: '9.sun.sub',
       provider: 'sun',
       audioLanguage: 'ja',
       subtitleType: 'softsub',
@@ -568,7 +576,7 @@ describe('streamingService.getEpisodePlayback', () => {
   it('uses row audio/hardsub languages and drops unknown subtitle codes', async () => {
     getEpisodeSourcesByEpisodeId.mockResolvedValue([
       {
-        id: 401,
+        id: '9.sun.dub',
         provider: 'sun',
         serverName: 'VidSrc',
         format: 'hls',
@@ -579,7 +587,7 @@ describe('streamingService.getEpisodePlayback', () => {
         hardsubLanguage: null,
       },
       {
-        id: 402,
+        id: '9.sun.sub',
         provider: 'sun',
         serverName: 'VidSrc',
         format: 'hls',
@@ -597,9 +605,12 @@ describe('streamingService.getEpisodePlayback', () => {
 
     const playback = await streamingService.getEpisodePlayback(10)
 
-    expect(playback.dub[0]).toMatchObject({ id: 401, audioLanguage: 'es-419' })
+    expect(playback.dub[0]).toMatchObject({
+      id: '9.sun.dub',
+      audioLanguage: 'es-419',
+    })
     expect(playback.sub[0]).toMatchObject({
-      id: 402,
+      id: '9.sun.sub',
       subtitleType: 'hardsub',
       hardsubLanguage: 'es',
     })
@@ -630,7 +641,7 @@ describe('streamingService.getEpisodePlayback', () => {
   it('filters out sources whose resolved host is not allow-listed or invalid, without leaking src', async () => {
     getEpisodeSourcesByEpisodeId.mockResolvedValue([
       {
-        id: 201,
+        id: '9.knob.sub',
         provider: 'knob',
         serverName: 'DeadKnob',
         format: 'hls',
@@ -640,7 +651,7 @@ describe('streamingService.getEpisodePlayback', () => {
         src: seal('https://dead.knob-cdn.invalid/m/broken.m3u8'),
       },
       {
-        id: 202,
+        id: '9.sun.sub',
         provider: 'sun',
         serverName: 'Corrupt',
         format: 'hls',
@@ -650,7 +661,7 @@ describe('streamingService.getEpisodePlayback', () => {
         src: 'not-a-valid-sealed-token',
       },
       {
-        id: 203,
+        id: '9.bee.sub',
         provider: 'bee',
         serverName: 'MegaPlay',
         format: 'hls',
@@ -660,7 +671,7 @@ describe('streamingService.getEpisodePlayback', () => {
         src: seal('https://fetch1.nexabloom.top/m/live.m3u8'),
       },
       {
-        id: 204,
+        id: '9.hop.dub',
         provider: 'hop',
         serverName: 'Kruss',
         format: 'hls',
@@ -676,54 +687,83 @@ describe('streamingService.getEpisodePlayback', () => {
 
     const playback = await streamingService.getEpisodePlayback(10)
 
-    expect(playback.sub.map((s) => s.id)).toEqual([203])
-    expect(playback.dub.map((s) => s.id)).toEqual([204])
+    expect(playback.sub.map((s) => s.id)).toEqual(['9.bee.sub'])
+    expect(playback.dub.map((s) => s.id)).toEqual(['9.hop.dub'])
     expect(playback.sub[0]).not.toHaveProperty('src')
     expect(playback.dub[0]).not.toHaveProperty('src')
     expect(playback.subtitles).toHaveLength(1)
     const parsedSub = parseStreamPath(
       playback.subtitles[0].url.replace('/api/stream/', '')
     )
-    expect(parsedSub.sourceId).toBe('203')
+    expect(parsedSub.sourceId).toBe('9.bee.sub')
   })
 })
 
 describe('streamingService.getEpisodePlayback — source health ordering', () => {
   const rows = [
-    { id: 201, provider: 'sun', format: 'hls', audio: 'sub', priority: 10 },
-    { id: 202, provider: 'bee', format: 'hls', audio: 'sub', priority: 20 },
-    { id: 203, provider: 'sun', format: 'hls', audio: 'dub', priority: 10 },
-    { id: 204, provider: 'bee', format: 'hls', audio: 'dub', priority: 20 },
+    {
+      id: '9.sun.sub',
+      provider: 'sun',
+      format: 'hls',
+      audio: 'sub',
+      priority: 10,
+    },
+    {
+      id: '9.bee.sub',
+      provider: 'bee',
+      format: 'hls',
+      audio: 'sub',
+      priority: 20,
+    },
+    {
+      id: '9.sun.dub',
+      provider: 'sun',
+      format: 'hls',
+      audio: 'dub',
+      priority: 10,
+    },
+    {
+      id: '9.bee.dub',
+      provider: 'bee',
+      format: 'hls',
+      audio: 'dub',
+      priority: 20,
+    },
   ].map((row) => ({ ...row, serverName: null, quality: null }))
 
   it('moves recently failed sources last inside each audio group, never dropping them', async () => {
     getEpisodeSourcesByEpisodeId.mockResolvedValue(rows)
     getFailureCounts.mockResolvedValue(
       new Map([
-        [201, 3],
-        [204, 1],
+        ['9.sun.sub', 3],
+        ['9.bee.dub', 1],
       ])
     )
 
     const playback = await streamingService.getEpisodePlayback(10)
 
-    expect(getFailureCounts).toHaveBeenCalledWith(10, [201, 202, 203, 204])
-    expect(playback.sub.map((s) => s.id)).toEqual([202, 201])
-    expect(playback.dub.map((s) => s.id)).toEqual([203, 204])
+    expect(getFailureCounts).toHaveBeenCalledWith(10, [
+      '9.sun.sub',
+      '9.bee.sub',
+      '9.sun.dub',
+      '9.bee.dub',
+    ])
+    expect(playback.sub.map((s) => s.id)).toEqual(['9.bee.sub', '9.sun.sub'])
+    expect(playback.dub.map((s) => s.id)).toEqual(['9.sun.dub', '9.bee.dub'])
   })
 
   it('keeps the order unchanged when every source of a group failed', async () => {
     getEpisodeSourcesByEpisodeId.mockResolvedValue(rows)
     getFailureCounts.mockResolvedValue(
       new Map([
-        [201, 1],
-        [202, 5],
+        ['9.sun.sub', 1],
+        ['9.bee.sub', 5],
       ])
     )
 
     const playback = await streamingService.getEpisodePlayback(10)
 
-    expect(playback.sub.map((s) => s.id)).toEqual([201, 202])
+    expect(playback.sub.map((s) => s.id)).toEqual(['9.sun.sub', '9.bee.sub'])
   })
 
   it('keeps the repository order when the failure store is down (empty counts)', async () => {
@@ -732,8 +772,8 @@ describe('streamingService.getEpisodePlayback — source health ordering', () =>
 
     const playback = await streamingService.getEpisodePlayback(10)
 
-    expect(playback.sub.map((s) => s.id)).toEqual([201, 202])
-    expect(playback.dub.map((s) => s.id)).toEqual([203, 204])
+    expect(playback.sub.map((s) => s.id)).toEqual(['9.sun.sub', '9.bee.sub'])
+    expect(playback.dub.map((s) => s.id)).toEqual(['9.sun.dub', '9.bee.dub'])
   })
 })
 
@@ -748,7 +788,7 @@ describe('streamingService.handleStreamRequest — quality normalization', () =>
       manifest
     )
     expect(normalizePlaylistQuality).toHaveBeenCalledWith(
-      expect.objectContaining({ sourceId: 42, baseUrl: MASTER_URL })
+      expect.objectContaining({ sourceId: '9.sun.sub', baseUrl: MASTER_URL })
     )
     const body = await response.text()
     expect(body).toContain('RESOLUTION=1280x720')

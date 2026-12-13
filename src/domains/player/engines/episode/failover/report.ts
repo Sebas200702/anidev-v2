@@ -17,7 +17,8 @@ export interface SignedSourceRef {
   hmac: string
 }
 
-const SIGNED_PATH = /\/api\/stream\/(\d+)\/(\d+)\/([0-9a-f]{64})(?:\/|$)/
+const SIGNED_PATH =
+  /\/api\/stream\/(\d+\.[A-Za-z0-9_-]+\.(?:sub|dub))\/(\d+)\/([0-9a-f]{64})(?:\/|$)/
 
 /**
  * Extracts the signature parts from a signed stream URL.

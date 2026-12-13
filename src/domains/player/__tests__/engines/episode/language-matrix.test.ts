@@ -11,7 +11,7 @@ const option = (
   kind: PlaybackLanguageOption['kind'],
   language: string,
   label = language
-): PlaybackLanguageOption => ({ kind, language, label, sources: [1] })
+): PlaybackLanguageOption => ({ kind, language, label, sources: ['1.a.sub'] })
 
 const FULL = [
   option('sub', 'es', 'Español'),

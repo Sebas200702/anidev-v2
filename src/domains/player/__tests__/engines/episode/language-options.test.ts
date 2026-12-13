@@ -21,7 +21,7 @@ import {
 const option = (
   kind: 'sub' | 'hardsub' | 'dub',
   language: string,
-  sources: number[] = [1]
+  sources: string[] = ['1']
 ): PlaybackLanguageOption => ({ kind, language, label: language, sources })
 
 const keyOf = (value: PlaybackLanguageOption | undefined) =>
@@ -137,12 +137,12 @@ describe('chooseInitialLanguage', () => {
 })
 
 describe('resolveOptionSources', () => {
-  const sources = [{ id: 1 }, { id: 2 }, { id: 3 }]
+  const sources = [{ id: '1' }, { id: '2' }, { id: '3' }]
 
   it('keeps the option order and ignores unknown ids', () => {
     expect(
-      resolveOptionSources(option('sub', 'es', [3, 9, 1]), sources)
-    ).toEqual([{ id: 3 }, { id: 1 }])
+      resolveOptionSources(option('sub', 'es', ['3', '9', '1']), sources)
+    ).toEqual([{ id: '3' }, { id: '1' }])
   })
 
   it('is empty without a selected option', () => {
@@ -166,20 +166,20 @@ describe('preferredLanguages', () => {
 
 describe('fallback inside the chosen language', () => {
   it('exhausts the option once its candidates fail, never entering another language', () => {
-    const sources = [{ id: 1 }, { id: 2 }, { id: 3 }]
-    const chosen = option('sub', 'es', [2, 3])
+    const sources = [{ id: '1' }, { id: '2' }, { id: '3' }]
+    const chosen = option('sub', 'es', ['2', '3'])
     const ids = resolveOptionSources(chosen, sources).map(({ id }) => id)
 
     const afterFirst = sourceFallbackReducer(INITIAL_SOURCE_FALLBACK_STATE, {
       type: 'fail',
-      failedId: 2,
+      failedId: '2',
       available: ids,
     })
-    expect(afterFirst.selectedId).toBe(3)
+    expect(afterFirst.selectedId).toBe('3')
 
     const exhausted = sourceFallbackReducer(afterFirst, {
       type: 'fail',
-      failedId: 3,
+      failedId: '3',
       available: ids,
     })
     expect(exhausted.isExhausted).toBe(true)

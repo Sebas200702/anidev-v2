@@ -115,26 +115,17 @@ describe('episodeMediaRepository', () => {
     ).toEqual([{ id: 7, mediaType: 'thumbnail', src: 'thumb.jpg', size: null }])
   })
 
-  it('falls back to episode_source when episode_media has no rows', async () => {
-    select.mockReturnValueOnce(chainResolving([]))
-    select.mockReturnValueOnce(chainResolving([{ id: 3, src: 'ep.mp4' }]))
-    expect(
-      await episodeMediaRepository.getMediaByEntityAndType({
-        mediaType: 'video',
-        episodeId: 1,
-      })
-    ).toEqual([{ id: 3, mediaType: 'video', src: 'ep.mp4', size: null }])
-  })
-
-  it('does not fall back to episode_source for non-video types', async () => {
-    select.mockReturnValueOnce(chainResolving([]))
-    expect(
-      await episodeMediaRepository.getMediaByEntityAndType({
-        mediaType: 'foo',
-        episodeId: 1,
-      })
-    ).toEqual([])
-    expect(select).toHaveBeenCalledTimes(1)
+  it('returns an empty list when episode_media has no rows, whatever the type', async () => {
+    select.mockReturnValue(chainResolving([]))
+    for (const mediaType of ['video', 'foo']) {
+      expect(
+        await episodeMediaRepository.getMediaByEntityAndType({
+          mediaType,
+          episodeId: 1,
+        })
+      ).toEqual([])
+    }
+    expect(select).toHaveBeenCalledTimes(2)
   })
 
   it('wraps errors', async () => {

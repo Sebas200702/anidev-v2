@@ -32,7 +32,7 @@ export const normalizerFor = (
     ? undefined
     : (text) =>
         normalizePlaylistQuality({
-          sourceId: Number(parts.sourceId),
+          sourceId: parts.sourceId,
           text,
           baseUrl: upstreamUrl,
           provider: source.provider ?? '',

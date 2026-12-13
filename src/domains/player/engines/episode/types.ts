@@ -13,15 +13,15 @@ export type { PlaybackLanguageOption }
 
 /** A different server of the same audio and subtitles at another quality. */
 export interface AlternativeQuality {
-  /** Source id that plays this quality. */
-  sourceId: number
+  /** Ref of the source that plays this quality. */
+  id: string
   /** Vertical resolution in pixels. */
   height: number
 }
 
 /** One playable, signed source of an episode. */
 export interface EpisodePlaybackSource {
-  id: number
+  id: string
   provider: string
   serverName: string | null
   format: string

@@ -5,7 +5,7 @@
  */
 
 /** Probe result key for one source. */
-export const buildVariantProbeKey = (sourceId: number): string =>
+export const buildVariantProbeKey = (sourceId: string): string =>
   `variant-probe:${sourceId}`
 
 /**

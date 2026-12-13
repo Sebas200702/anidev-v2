@@ -49,11 +49,15 @@ describe('LanguageMenuContent', () => {
 
   it('lists the manual server only under Avanzado, and only with several', () => {
     const servers = [
-      { id: 1, name: 'Kiwi' },
-      { id: 2, name: 'Servidor 2' },
+      { id: '1.a.sub', name: 'Kiwi' },
+      { id: '1.b.sub', name: 'Servidor 2' },
     ]
     const many = renderToStaticMarkup(
-      <LanguageMenuContent {...props} servers={servers} activeServerId={1} />
+      <LanguageMenuContent
+        {...props}
+        servers={servers}
+        activeServerId="1.a.sub"
+      />
     )
     expect(many).toContain('Avanzado · Servidor')
     expect(many).toContain('Kiwi')

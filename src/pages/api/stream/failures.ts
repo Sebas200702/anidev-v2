@@ -26,6 +26,7 @@ import { ErrorCodes } from '@shared/errors/codes'
 import { DomainError } from '@shared/errors/app-error'
 import { createErrorResponse } from '@shared/http/create-api-response-util'
 import { jsonResponse } from '@shared/http/api-response-serialize-util'
+import { SOURCE_REF_PATTERN } from '../../../domains/streaming/source-ref'
 import { verifyStreamSignature } from '../../../domains/streaming/signing'
 import { recordReportedFailure } from '../../../domains/streaming/services/source-health'
 import { z } from 'zod'
@@ -36,7 +37,7 @@ const failureReportSchema = z.object({
   query: z.object({}).optional().default({}),
   body: z
     .object({
-      sourceId: z.string().regex(/^\d{1,15}$/),
+      sourceId: z.string().regex(SOURCE_REF_PATTERN),
       expiry: z.string().regex(/^\d{1,15}$/),
       hmac: z.string().regex(/^[0-9a-f]{64}$/),
     })
@@ -49,7 +50,7 @@ export const POST: APIRoute = withZodValidation(failureReportSchema)(
     try {
       verifyStreamSignature(sourceId, expiry, hmac)
       await recordReportedFailure(
-        Number(sourceId),
+        sourceId,
         getClientIpFromHeaders(request.headers)
       )
       return new Response(null, { status: 204 })

@@ -12,7 +12,7 @@ import type { QualityChoice } from '../quality'
 export interface EpisodeControls {
   selectLanguage(key: string): void
   /** Manual server pick from the settings menu. */
-  selectServer(id: number): void
+  selectServer(id: string): void
   selectQuality(choice: QualityChoice): void
   /** Language of the soft subtitle track to show, `null` for none. */
   selectSubtitle(language: string | null): void

@@ -33,7 +33,7 @@ const headFor = (alive: string[]) =>
 let nextSourceId = 100
 
 const input = (overrides = {}) => ({
-  sourceId: nextSourceId,
+  sourceId: `${nextSourceId}.sun.sub`,
   text: MEDIA,
   baseUrl: MEDIA_URL,
   provider: 'direct',
@@ -108,7 +108,7 @@ describe('normalizePlaylistQuality, case C', () => {
     expect(result).toBe(MEDIA)
     await vi.waitFor(() =>
       expect(setProbeResult).toHaveBeenCalledWith(
-        nextSourceId,
+        `${nextSourceId}.sun.sub`,
         MEDIA_URL,
         [1080, 480]
       )

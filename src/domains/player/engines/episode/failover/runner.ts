@@ -35,7 +35,7 @@ export interface Failover {
   /** The active source failed while playing: report it and open the next. */
   recover(position: number): Promise<EpisodePlaybackSource>
   /** Manual pick; a manual pick always wins and retries that source. */
-  select(id: number): void
+  select(id: string): void
   /** Clears failures (language switch, retry). */
   reset(): void
   /** Source that is, or would be, playing. */

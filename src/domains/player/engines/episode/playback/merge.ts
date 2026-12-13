@@ -10,7 +10,10 @@
  */
 import type { PlaybackData } from '../types'
 
-const mergeById = <T extends { id: number }>(held: T[], incoming: T[]): T[] => {
+const mergeById = <T extends { id: string | number }>(
+  held: T[],
+  incoming: T[]
+): T[] => {
   const heldById = new Map(held.map((item) => [item.id, item]))
   const merged = incoming.map((item) => heldById.get(item.id) ?? item)
   const isSame =

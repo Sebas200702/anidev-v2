@@ -4,52 +4,117 @@
  * @module domains/streaming/services/source-refresh/service
  * @remarks
  * Provider stream links expire (e.g. `sun`: upstream `403 "Media link is
- * invalid or expired"`), so every episode load asks the provider service to
- * re-resolve that episode (`forceRefresh`). The service upserts
- * `episode_source` on `(episode_id, provider, audio)`, keeping each row `id`,
- * so URLs already signed for the client stay valid and start serving the new
- * link.
+ * invalid or expired"`). Renewal is always silent: an aging cache entry is
+ * refreshed behind the response, a dead link is re-resolved by the stream
+ * proxy before it answers, and late providers are followed until complete.
+ * Refs are stable (`{episodeId}.{provider}.{audio}`), so URLs already signed
+ * for the client keep working and start serving the new link.
  *
  * Concurrent refreshes of one episode share a single request, and the stream
  * proxy can wait for the one in flight (bounded) before reading the row.
  * Never throws: `providerClient` already turns every failure into `false`.
  */
 import {
+  getCachedEpisodePlayback,
+  setEpisodePlayback,
+} from '../../cache/episode-playback'
+import {
   claimRefreshCooldown,
   clearPlaybackPending,
   markPlaybackPending,
 } from '../../cache/source-refresh-state'
+import { buildEpisodePlayback } from '../episode-playback'
 import { providerClient } from '../provider-client'
-import { SOURCE_REFRESH_COOLDOWN_MS, SOURCE_REFRESH_WAIT_MS } from './constants'
+import {
+  SOURCE_FOLLOW_INTERVAL_MS,
+  SOURCE_FOLLOW_MAX_ATTEMPTS,
+  SOURCE_REFRESH_COOLDOWN_MS,
+  SOURCE_REFRESH_WAIT_MS,
+  SOURCE_STALE_AFTER_MS,
+} from './constants'
 import type { SourceRefreshTarget } from './types'
 
 const inFlight = new Map<number, Promise<boolean>>()
 const lastAttemptAt = new Map<number, number>()
+const lastComplete = new Map<number, boolean>()
+const following = new Set<number>()
 
 /** Clears in-flight and attempt state (intended for unit tests). */
 export const resetSourceRefresher = (): void => {
   inFlight.clear()
   lastAttemptAt.clear()
+  lastComplete.clear()
+  following.clear()
+}
+
+const sleep = (ms: number): Promise<void> =>
+  new Promise((done) => setTimeout(done, ms))
+
+/**
+ * Keeps asking the scraper (without forcing) until it reports every provider
+ * done, so late providers land in the cache even when nobody is polling. One
+ * follower per episode and a bounded number of asks; the pending flag is
+ * cleared when it stops, so a viewer is never left waiting on a flag.
+ */
+const follow = async (target: SourceRefreshTarget): Promise<void> => {
+  const { episodeId } = target
+  if (following.has(episodeId)) return
+  following.add(episodeId)
+  try {
+    for (let attempt = 0; attempt < SOURCE_FOLLOW_MAX_ATTEMPTS; attempt++) {
+      await sleep(SOURCE_FOLLOW_INTERVAL_MS)
+      await (inFlight.get(episodeId) ?? startRefresh(target, false))
+      if (lastComplete.get(episodeId)) return
+    }
+  } finally {
+    following.delete(episodeId)
+    try {
+      await clearPlaybackPending(episodeId)
+    } catch {
+      // The flag expires on its own.
+    }
+  }
 }
 
 export { isPlaybackPending } from '../../cache/source-refresh-state'
+
+/** Caches what the scraper resolved; a cache failure never fails the refresh. */
+const storePlayback = async (
+  target: SourceRefreshTarget,
+  resolved: Parameters<typeof buildEpisodePlayback>[1]
+): Promise<void> => {
+  try {
+    await setEpisodePlayback(buildEpisodePlayback(target, resolved))
+  } catch {
+    // The cache is an accelerator; the next request resolves again.
+  }
+}
 
 /**
  * Runs one forced refresh. The pending flag is set when it STARTS (so the
  * polling endpoint sees it while the scraper works) and cleared when the
  * scraper settles, unless it reports unfinished providers.
  */
-const startRefresh = (target: SourceRefreshTarget): Promise<boolean> => {
+const startRefresh = (
+  target: SourceRefreshTarget,
+  forceRefresh = true,
+  mode: 'first' | 'all' = 'first'
+): Promise<boolean> => {
   const { episodeId } = target
   lastAttemptAt.set(episodeId, Date.now())
   const marked = markPlaybackPending(episodeId)
   const request = providerClient
-    .requestEpisodeResolve({ ...target, forceRefresh: true })
+    .requestEpisodeResolve({ ...target, forceRefresh, mode })
     .then(
-      async ({ resolved, complete }) => {
+      async ({ resolved, complete, sources, subtitles }) => {
         await marked
+        await storePlayback(target, { sources, subtitles, complete })
+        lastComplete.set(episodeId, complete)
         if (complete) await clearPlaybackPending(episodeId)
-        else await markPlaybackPending(episodeId)
+        else {
+          await markPlaybackPending(episodeId)
+          void follow(target)
+        }
         return resolved
       },
       async () => {
@@ -76,6 +141,21 @@ export const sourceRefresher = {
   },
 
   /**
+   * Follows a resolve the scraper is still running, without forcing a new one.
+   *
+   * @remarks
+   * The scraper keeps late providers in its live snapshot and no longer
+   * persists them, so the player's polling asks again until `complete`. A
+   * refresh already in flight is joined. Not gated by the page-load cooldown.
+   *
+   * @param target - Episode coordinates
+   * @returns `true` when the answer carried sources
+   */
+  poll(target: SourceRefreshTarget): Promise<boolean> {
+    return inFlight.get(target.episodeId) ?? startRefresh(target, false)
+  },
+
+  /**
    * Page-load refresh when sources already exist, gated by the shared
    * cooldown so concurrent visitors and instances do not each re-scrape.
    *
@@ -92,6 +172,51 @@ export const sourceRefresher = {
     if (running) return running
     if (!(await claimRefreshCooldown(target.episodeId))) return false
     return this.refresh(target)
+  },
+
+  /**
+   * Complete resolve for a ref that is not in the cache.
+   *
+   * @remarks
+   * A `first`-mode answer only carries the fastest providers, so the one a
+   * player asked for may be missing; recovery needs every provider. A refresh
+   * already in flight is awaited first (it may have the ref), then the full
+   * resolve runs, not forced: the scraper reuses what it still holds.
+   *
+   * @param target - Episode coordinates
+   * @param forceRefresh - Skip the scraper's own caches; for a link the
+   * upstream just refused
+   * @returns `true` when the answer carried sources
+   */
+  async resolveAll(
+    target: SourceRefreshTarget,
+    forceRefresh = false
+  ): Promise<boolean> {
+    await inFlight.get(target.episodeId)
+    return startRefresh(target, forceRefresh, 'all')
+  },
+
+  /**
+   * Silently renews an entry that is getting old, before its links die.
+   *
+   * @remarks
+   * Meant to be fired without awaiting on an episode load: the viewer keeps
+   * the cached sources and never sees the refresh. Shares the cooldown with
+   * every other refresh path and never throws.
+   *
+   * @param target - Episode coordinates
+   * @returns `true` when a refresh promoted sources; `false` when the entry
+   * is fresh, missing, in cooldown or the refresh failed
+   */
+  async refreshIfStale(target: SourceRefreshTarget): Promise<boolean> {
+    try {
+      const cached = await getCachedEpisodePlayback(target.episodeId)
+      if (!cached) return false
+      if (Date.now() - cached.storedAt < SOURCE_STALE_AFTER_MS) return false
+      return await this.refreshInBackground(target)
+    } catch {
+      return false
+    }
   },
 
   /**

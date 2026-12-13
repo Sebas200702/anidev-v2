@@ -21,7 +21,7 @@ import {
 
 /** Fields a source needs to take part in the grouping. */
 interface GroupableSource {
-  id: number
+  id: string
   priority: number
   quality: string | null
   audioLanguage: string

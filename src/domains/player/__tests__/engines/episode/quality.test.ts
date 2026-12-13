@@ -15,11 +15,11 @@ describe('quality options', () => {
     const merged = mergeQualityOptions(
       [720],
       [
-        { sourceId: 7, height: 1080 },
-        { sourceId: 8, height: 720 },
+        { id: 'a', height: 1080 },
+        { id: 'b', height: 720 },
       ]
     )
-    expect(merged).toEqual([{ height: 1080, sourceId: 7 }, { height: 720 }])
+    expect(merged).toEqual([{ height: 1080, sourceId: 'a' }, { height: 720 }])
   })
 })
 

@@ -56,7 +56,7 @@ import {
  *   `/api/stream` URLs; unset leaves streaming disabled (the route answers
  *   `404 STREAM_NOT_CONFIGURED`, the deploy never crashes).
  * @property MIRURO_SEAL_KEY - Miruro seal key (32 hex chars = 16 bytes) used
- *   to unseal `episode_source.src` tokens; defaults to the key captured from
+ *   to unseal cached source `src` tokens; defaults to the key captured from
  *   the miruro SSR bundle on 2026-12-08 (streaming runbook in
  *   `src/domains/streaming/constants.ts`).
  * @property PROVIDER_SERVICE_URL - Optional on-demand provider resolve service

@@ -9,11 +9,11 @@ import { hlsSource } from '../../helpers/episode'
 describe('source order', () => {
   it('sorts ascending by priority and breaks ties by id', () => {
     const sorted = sortSourcesByPriority([
-      { ...hlsSource, id: 3, priority: 20 },
-      { ...hlsSource, id: 2, priority: 10 },
-      { ...hlsSource, id: 1, priority: 10 },
+      { ...hlsSource, id: '3', priority: 20 },
+      { ...hlsSource, id: '2', priority: 10 },
+      { ...hlsSource, id: '1', priority: 10 },
     ])
-    expect(sorted.map((s) => s.id)).toEqual([1, 2, 3])
+    expect(sorted.map((s) => s.id)).toEqual(['1', '2', '3'])
   })
 
   it('prefers sub, then dub, then null', () => {

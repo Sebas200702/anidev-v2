@@ -88,7 +88,7 @@ export const chooseInitialLanguage = (
  * @param option - Chosen option, if any
  * @param sources - Every playable source of the episode
  */
-export const resolveOptionSources = <T extends { id: number }>(
+export const resolveOptionSources = <T extends { id: string }>(
   option: PlaybackLanguageOption | undefined,
   sources: readonly T[]
 ): T[] => {

@@ -14,16 +14,16 @@
 /** Fallback state for one audio group. */
 export interface SourceFallbackState {
   /** Source chosen by hand or by the fallback; `null` = highest priority. */
-  selectedId: number | null
+  selectedId: string | null
   /** Sources that raised a fatal error, in failure order. */
-  failedIds: readonly number[]
+  failedIds: readonly string[]
   /** `true` once every available source failed. */
   isExhausted: boolean
 }
 
 export type SourceFallbackAction =
-  | { type: 'select'; id: number }
-  | { type: 'fail'; failedId: number; available: readonly number[] }
+  | { type: 'select'; id: string }
+  | { type: 'fail'; failedId: string; available: readonly string[] }
   | { type: 'reset' }
 
 export const INITIAL_SOURCE_FALLBACK_STATE: SourceFallbackState = {
@@ -42,8 +42,8 @@ export const INITIAL_SOURCE_FALLBACK_STATE: SourceFallbackState = {
  */
 export const resolveActiveSourceId = (
   state: SourceFallbackState,
-  available: readonly number[]
-): number | null => {
+  available: readonly string[]
+): string | null => {
   const { selectedId } = state
   if (selectedId !== null && available.includes(selectedId)) return selectedId
   return available[0] ?? null
@@ -51,8 +51,8 @@ export const resolveActiveSourceId = (
 
 const failSource = (
   state: SourceFallbackState,
-  failedId: number,
-  available: readonly number[]
+  failedId: string,
+  available: readonly string[]
 ): SourceFallbackState => {
   if (state.failedIds.includes(failedId)) return state
   const failedIds = [...state.failedIds, failedId]

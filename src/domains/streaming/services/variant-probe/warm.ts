@@ -13,8 +13,8 @@ import { VARIANT_PROBE_RETRY_COOLDOWN_MS } from './constants'
 import { probeSiblings } from './probe'
 import type { HeadFetch } from './types'
 
-const inFlight = new Map<number, Promise<void>>()
-const retryAfter = new Map<number, number>()
+const inFlight = new Map<string, Promise<void>>()
+const retryAfter = new Map<string, number>()
 
 const forgetExpiredRetries = (now: number): void => {
   for (const [sourceId, at] of retryAfter) {
@@ -23,7 +23,7 @@ const forgetExpiredRetries = (now: number): void => {
 }
 
 const runProbe = async (
-  sourceId: number,
+  sourceId: string,
   mediaUrl: string,
   candidates: readonly SiblingCandidate[],
   headFetch: HeadFetch
@@ -51,14 +51,14 @@ const runProbe = async (
  * probe. An incomplete probe (timeouts, transient errors) is not cached and
  * is retried only after a cooldown. Never rejects.
  *
- * @param sourceId - Serial `episode_source.id`
+ * @param sourceId - Composite source ref
  * @param mediaUrl - URL of the known media playlist
  * @param candidates - Predicted sibling URLs
  * @param headFetch - HEAD transport
  * @returns A promise that settles when the probe is done (callers may ignore it)
  */
 export const warmProbeCache = (
-  sourceId: number,
+  sourceId: string,
   mediaUrl: string,
   candidates: readonly SiblingCandidate[],
   headFetch: HeadFetch

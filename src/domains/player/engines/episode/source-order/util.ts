@@ -14,7 +14,9 @@ export type AudioGroup = 'sub' | 'dub'
 export const sortSourcesByPriority = (
   sources: ReadonlyArray<EpisodePlaybackSource>
 ): EpisodePlaybackSource[] =>
-  [...sources].sort((a, b) => a.priority - b.priority || a.id - b.id)
+  [...sources].sort(
+    (a, b) => a.priority - b.priority || a.id.localeCompare(b.id)
+  )
 
 /** First audio group that has sources: `sub`, then `dub`, else `null`. */
 export const resolveInitialAudio = (sources: {

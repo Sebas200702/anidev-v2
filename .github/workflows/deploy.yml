@@ -66,6 +66,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          # Tags are needed to compute the version this build will release.
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Require the checked-out commit to be the CI-validated one
@@ -77,6 +79,47 @@ jobs:
             echo "::error::master moved past the CI-validated commit $BUILD_SHA; the newer commit deploys from its own CI run"
             exit 1
           fi
+
+      - name: Compute the version this build will release
+        id: next-version
+        uses: mathieudutour/github-tag-action@af99e60ce8132224b8e6ebab5023449fe256ed46 # v7
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          commit_sha: ${{ env.BUILD_SHA }}
+          default_bump: false
+          release_branches: ^master$
+          tag_prefix: v
+          dry_run: true
+
+      - name: Bake the release version into the image
+        # The header/footer read `version` from package.json at build time, but
+        # the release job only commits the bump after the image is built. Write
+        # the same version the release job will compute into this checkout
+        # (never committed) so the image shows it. No releasable commit → the
+        # current version is kept.
+        env:
+          NEW_TAG: ${{ steps.next-version.outputs.new_tag }}
+        run: |
+          set -euo pipefail
+          tag="$NEW_TAG"
+          if [ -z "$tag" ]; then
+            tag="$(git tag --points-at "$BUILD_SHA" --list 'v*' | sort -V | tail -n 1)"
+          fi
+          if [ -z "$tag" ]; then
+            echo "No release for this commit — keeping the package.json version"
+            exit 0
+          fi
+          VERSION="${tag#v}" node -e '
+            const fs = require("fs")
+            const source = fs.readFileSync("package.json", "utf8")
+            const pattern = /^(  "version": ")[^"]*(")/m
+            if (!pattern.test(source)) process.exit(1)
+            fs.writeFileSync(
+              "package.json",
+              source.replace(pattern, (_, open, close) => open + process.env.VERSION + close)
+            )
+          '
+          echo "Image will report version ${tag#v}"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f

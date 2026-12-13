@@ -15,7 +15,7 @@ import type { AlternativeQuality } from '../types'
 export interface QualityOption {
   height: number
   /** Set for a virtual quality: the sibling source that plays it. */
-  sourceId?: number
+  sourceId?: string
 }
 
 /** `'auto'` leaves the choice to adaptive bitrate. */
@@ -34,7 +34,7 @@ export const mergeQualityOptions = (
   const options = new Map<number, QualityOption>()
   for (const height of levelHeights)
     if (height > 0 && !options.has(height)) options.set(height, { height })
-  for (const { height, sourceId } of alternatives)
+  for (const { height, id: sourceId } of alternatives)
     if (height > 0 && !options.has(height))
       options.set(height, { height, sourceId })
   return [...options.values()].sort((a, b) => b.height - a.height)

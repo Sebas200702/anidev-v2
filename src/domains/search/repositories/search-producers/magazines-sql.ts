@@ -54,10 +54,13 @@ export const magazinesQuerySql = (
 ): SQL => {
   const term = searchTermOf(query)
   const matched = term ? matchedCtesSql(term) : sql``
+  const empty = sql``
+  const titlesCte = magazineTitlesSql(worksScope)
+  const namesCte = namesSql(empty)
   const browsed = term
-    ? sql``
-    : sql`magazine_titles AS (${magazineTitlesSql(worksScope)}),
-      matched AS (${namesSql(sql``)}),`
+    ? empty
+    : sql`magazine_titles AS (${titlesCte}),
+      matched AS (${namesCte}),`
   const creditsScope = term
     ? sql`AND mp.producer_id IN (SELECT producer_id FROM matched)`
     : sql``

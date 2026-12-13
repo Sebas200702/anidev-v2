@@ -18,8 +18,8 @@ import {
 export const createFailureReporter = (
   send: (ref: SignedSourceRef) => void = reportSourceFailure
 ) => {
-  const reported = new Set<number>()
-  return (source: { id: number; url: string }): void => {
+  const reported = new Set<string>()
+  return (source: { id: string; url: string }): void => {
     if (reported.has(source.id)) return
     reported.add(source.id)
     const ref = parseSignedSourceRef(source.url)

@@ -37,10 +37,10 @@ export interface LanguageMenuProps {
   /** Label of the original audio, e.g. `Japonés`. */
   originalLabel?: string
   servers: readonly ServerEntry[]
-  activeServerId: number | null
+  activeServerId: string | null
   onSelectLanguage: (key: string) => void
   onSelectSubtitle: (language: string | null) => void
-  onSelectServer: (id: number) => void
+  onSelectServer: (id: string) => void
 }
 
 /** Mode tabs, audio, subtitles and the advanced server pick. */

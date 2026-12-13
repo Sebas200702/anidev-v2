@@ -19,7 +19,7 @@ import type { EpisodeSubtitle, PlaybackLanguageOption } from '../types'
 
 /** One manual server entry (only shown under "Avanzado"). */
 export interface ServerEntry {
-  id: number
+  id: string
   name: string
 }
 
@@ -28,7 +28,7 @@ export interface EpisodeSession {
   languages: PlaybackLanguageOption[]
   selectedKey: string | null
   servers: ServerEntry[]
-  activeServerId: number | null
+  activeServerId: string | null
   qualityOptions: QualityOption[]
   /** Height of the level or source playing now. */
   activeHeight: number | null

@@ -8,7 +8,7 @@ import { z } from 'zod'
 
 /** Validates one alternative quality: another source and its height. */
 export const alternativeQualitySchema = z.object({
-  id: z.number().int().positive(),
+  id: z.string().min(1),
   height: z.number().int().positive(),
 })
 

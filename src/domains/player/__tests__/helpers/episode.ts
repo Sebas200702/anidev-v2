@@ -11,20 +11,20 @@ import type { EpisodeItem } from '@player/types'
 
 /** A signed HLS source. */
 export const hlsSource: EpisodePlaybackSource = {
-  id: 101,
+  id: '1.sun.sub',
   provider: 'sun',
   serverName: 'Kiwi',
   format: 'hls',
   quality: '1080p',
   priority: 10,
-  url: '/api/stream/101/9999999999/deadbeef',
+  url: '/api/stream/1.sun.sub/9999999999/deadbeef',
 }
 
 /** Playback with two subtitled sources and a Spanish option. */
 export const playbackData = (
   sources: EpisodePlaybackSource[] = [
     hlsSource,
-    { ...hlsSource, id: 102, priority: 20 },
+    { ...hlsSource, id: '1.moon.sub', priority: 20 },
   ]
 ): PlaybackData => ({
   sources: { sub: sources, dub: [] },

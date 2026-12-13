@@ -24,6 +24,9 @@ const SCAN_LIMIT = 80
 const PAUSE_MS = Number(process.env.E2E_MANGA_PAUSE_MS ?? 2000)
 /** How long a broken image may take to recover through the silent retry. */
 const RECOVERY_MS = 60_000
+/** Deliberate throttle, not a wait on page state: nothing observable to poll. */
+const throttle = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms))
 const OFFSET = Number(process.env.E2E_MANGA_OFFSET ?? 0)
 
 interface Chapter {
@@ -65,7 +68,9 @@ const brokenImages = (page: Page): Promise<string[]> =>
   )
 
 test.describe('manga reader images (live)', () => {
-  test.skip(!LIVE, 'set E2E_LIVE_BASE_URL to run against a real scraper')
+  test.beforeEach(({ baseURL: _baseURL }, testInfo) => {
+    testInfo.skip(!LIVE, 'set E2E_LIVE_BASE_URL to run against a real scraper')
+  })
   test.setTimeout(600_000)
 
   for (const malId of MANGA_IDS) {
@@ -128,7 +133,7 @@ test.describe('manga reader images (live)', () => {
               )
               .catch(() => undefined)
             const broken = await brokenImages(page)
-            await page.waitForTimeout(PAUSE_MS)
+            await throttle(PAUSE_MS)
             if (total === 0 || broken.length > 0) {
               failures.push(
                 `${language}/${provider} ch.${chapter.number} pass ${pass}: ` +

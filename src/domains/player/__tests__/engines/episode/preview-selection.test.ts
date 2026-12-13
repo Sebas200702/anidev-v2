@@ -132,7 +132,7 @@ describe('createSeekThrottle', () => {
 
 describe('loadPreviewSource', () => {
   const source = {
-    id: 1,
+    id: '1.p.sub',
     provider: 'p',
     serverName: null,
     format: 'hls',

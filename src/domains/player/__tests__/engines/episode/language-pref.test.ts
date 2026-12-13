@@ -24,8 +24,8 @@ beforeEach(() => {
 })
 
 const languages: PlaybackLanguageOption[] = [
-  { kind: 'sub', language: 'es', label: 'Español', sources: [1] },
-  { kind: 'dub', language: 'en', label: 'English', sources: [2] },
+  { kind: 'sub', language: 'es', label: 'Español', sources: ['1.a.sub'] },
+  { kind: 'dub', language: 'en', label: 'English', sources: ['1.b.dub'] },
 ]
 
 describe('language preference', () => {
