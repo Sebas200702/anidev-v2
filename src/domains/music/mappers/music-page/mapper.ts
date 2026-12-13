@@ -16,12 +16,8 @@ import { mapAnime, mapAppearance } from './anime'
 import { MUSIC_PAGE_COVER_WIDTH, MUSIC_PAGE_STORES } from './constants'
 import { buildMusicSeo } from './seo'
 import { mapAnimeSongs, mapArtistSongs } from './songs'
-import type {
-  MapMusicPageInput,
-  MusicPageData,
-  MusicPagePlaylist,
-  MusicPageStore,
-} from './types'
+import type { MapMusicPageInput } from './input-types'
+import type { MusicPageData, MusicPagePlaylist, MusicPageStore } from './types'
 import { getResolutionsLabel, mapVersions } from './versions'
 
 const mapStores = (

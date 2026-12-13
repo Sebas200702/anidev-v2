@@ -5,6 +5,10 @@
 import type { MusicDetails } from '@music/types/music-details-types'
 import type { MusicPageVersion } from './types'
 
+/** A bare number (`720`) reads as `720p`; other labels stay as stored. */
+const getResolutionLabel = (resolution: string): string =>
+  /^\d+$/.test(resolution) ? `${resolution}p` : resolution
+
 /** `1080p` → 1080; labels without a number (`audio`) sort last. */
 const getResolutionHeight = (label: string): number =>
   Number.parseInt(label, 10) || 0
@@ -23,7 +27,8 @@ export const mapVersions = (
       label: `Versión ${version}`,
       resolutions: resolutions
         .map(({ resolution, audioUrl, videoUrl }) => ({
-          label: resolution,
+          label: getResolutionLabel(resolution),
+          value: resolution,
           hasAudio: audioUrl !== '',
           hasVideo: videoUrl !== '',
         }))

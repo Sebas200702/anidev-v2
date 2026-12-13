@@ -173,19 +173,31 @@ describe('mapMusicPage', () => {
         number: 1,
         label: 'Versión 1',
         resolutions: [
-          { label: '1080p', hasAudio: true, hasVideo: true },
-          { label: '720p', hasAudio: true, hasVideo: true },
+          { label: '1080p', value: '1080p', hasAudio: true, hasVideo: true },
+          { label: '720p', value: '720p', hasAudio: true, hasVideo: true },
         ],
       },
       {
         number: 2,
         label: 'Versión 2',
-        resolutions: [{ label: '720p', hasAudio: true, hasVideo: false }],
+        resolutions: [
+          { label: '720p', value: '720p', hasAudio: true, hasVideo: false },
+        ],
       },
     ])
     expect(page.hasFiles).toBe(true)
     expect(page.hasVideo).toBe(true)
     expect(page.resolutionsLabel).toBe('1080p · 720p')
+  })
+
+  it('writes a bare resolution number as 720p, keeping the stored value', () => {
+    const input = base()
+    input.details.versions[0].resolutions[0].resolution = '720'
+    const [first] = mapMusicPage(input).versions
+    expect(first.resolutions.at(-1)).toMatchObject({
+      label: '720p',
+      value: '720',
+    })
   })
 
   it('reports no files when there is no version', () => {

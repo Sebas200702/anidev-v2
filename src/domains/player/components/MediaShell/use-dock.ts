@@ -3,9 +3,9 @@
  *
  * @module domains/player/components/MediaShell/use-dock
  * @remarks
- * Runs on mount (the island hydrates after the first page load) and on every
- * `astro:page-load`, and again on `anime:tab-swapped` and `player:dock-changed`
- * (a page that docks the player after loading). `astro:before-swap` freezes the layer's rect and drops
+ * Runs on mount (the island hydrates after the first page load), on every
+ * `astro:page-load` and when a page announces a changed dock
+ * (`anime:tab-swapped`, `player:dock-changed`). `astro:before-swap` freezes the layer's rect and drops
  * the portal targets before the old page's DOM is replaced. With the
  * `floatOnScroll` preference an IntersectionObserver on the dock sends the
  * media to the mini-player while the dock is out of view.
@@ -20,8 +20,8 @@ import { resolveDockMode } from '@player/utils/dock-mode'
 import { useEffect, useState } from 'react'
 import { freezeLayer, unfreezeLayer } from './layer-sync'
 
-/** A page swapped part of its content (the anime tabs): the dock may have changed. */
-const TAB_SWAPPED_EVENT = 'anime:tab-swapped'
+/** A page swapped part of its content (anime tabs) or docked later (song page). */
+const RESCAN_EVENTS = ['anime:tab-swapped', DOCK_CHANGED_EVENT] as const
 
 /** Elements of the current page's dock. */
 export interface DockRefs {
@@ -133,16 +133,14 @@ export const useDock = (): DockRefs => {
 
     scan()
     document.addEventListener('astro:page-load', scan)
-    document.addEventListener(TAB_SWAPPED_EVENT, scan)
-    document.addEventListener(DOCK_CHANGED_EVENT, scan)
+    for (const name of RESCAN_EVENTS) document.addEventListener(name, scan)
     document.addEventListener('astro:before-swap', onBeforeSwap)
     document.addEventListener('click', onPlayHere)
     return () => {
       unsubscribe()
       observer?.disconnect()
       document.removeEventListener('astro:page-load', scan)
-      document.removeEventListener(TAB_SWAPPED_EVENT, scan)
-      document.removeEventListener(DOCK_CHANGED_EVENT, scan)
+      for (const name of RESCAN_EVENTS) document.removeEventListener(name, scan)
       document.removeEventListener('astro:before-swap', onBeforeSwap)
       document.removeEventListener('click', onPlayHere)
     }

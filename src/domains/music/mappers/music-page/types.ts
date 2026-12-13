@@ -1,41 +1,10 @@
 /**
  * @module domains/music/mappers/music-page/types
- * @remarks Input rows and the presentation model of the song page
- * (`/music/:id/:slug`). The model holds ready-to-render values: labels, hrefs
- * and URLs, so the components only lay them out.
+ * @remarks The presentation model of the song page (`/music/:id/:slug`). It
+ * holds ready-to-render values: labels, hrefs and URLs, so the components only
+ * lay them out.
  */
-import type { MusicAnimeDB } from '@music/repositories/anime-music/types'
-import type { MusicLikeState } from '@music/services/music-like/types'
 import type { MusicLyrics } from '@music/services/music-lyrics/types'
-import type { MusicCard } from '@music/types/music-card-types'
-import type {
-  AnimeThemeWithCredits,
-  MusicDB,
-} from '@music/types/music-db-types'
-import type { MusicDetails } from '@music/types/music-details-types'
-
-/** A playlist that holds the song, as the user domain describes it. */
-export interface MusicPlaylistRow {
-  id: number
-  name: string
-  ownerKind: 'user' | 'system'
-  trackCount: number
-}
-
-/** Everything the page service reads, before mapping. */
-export interface MapMusicPageInput {
-  details: MusicDetails
-  music: MusicDB
-  anime: MusicAnimeDB[]
-  lyrics: MusicLyrics | null
-  playCount: number
-  like: MusicLikeState
-  playlists: MusicPlaylistRow[]
-  /** Songs of the first credited artist that has a MAL id. */
-  artistSongs: { list: MusicCard[]; total: number } | null
-  /** Themes of the first anime. */
-  animeThemes: AnimeThemeWithCredits[] | null
-}
 
 /** One credited artist. `href` is absent when there is no page for them. */
 export interface MusicPageArtist {
@@ -64,7 +33,10 @@ export interface MusicPageAppearance extends MusicPageAnime {
 
 /** One resolution of a version and the files it has. */
 export interface MusicPageResolution {
+  /** What the viewer reads (`720p`). */
   label: string
+  /** What the player asks for (the stored value). */
+  value: string
   hasAudio: boolean
   hasVideo: boolean
 }
