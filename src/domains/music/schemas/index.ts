@@ -25,3 +25,4 @@ export {
   musicListResponseSchema,
 } from './music-list-schema'
 export { recordMusicPlaySchema } from './music-play-schema'
+export { musicLikeResponseSchema } from './music-like-schema'

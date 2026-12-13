@@ -13,6 +13,7 @@
 export { animeMusicRepository } from './anime-music'
 export { artistSearchRepository } from './artist-search'
 export { buildMusicListFilters, musicListRepository } from './music-list'
+export { musicLikeRepository } from './music-like'
 export { musicRelationRepository } from './music-relation'
 export { musicStreamRepository } from './music-stream'
 export { musicRepository } from './music'
