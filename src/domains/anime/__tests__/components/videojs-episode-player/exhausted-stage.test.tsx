@@ -10,9 +10,19 @@ import { ExhaustedStage } from '@anime/components/videojs-episode-player/exhaust
 import type { PlaybackLanguageOption } from '@anime/components/videojs-episode-player/language-options'
 
 const languages: PlaybackLanguageOption[] = [
-  { kind: 'sub', language: 'es', label: 'Español', sources: [1] },
-  { kind: 'hardsub', language: 'es', label: 'Español', sources: [2] },
-  { kind: 'dub', language: 'es-419', label: 'Español (LA)', sources: [3] },
+  { kind: 'sub', language: 'es', label: 'Español', sources: ['1.sun.sub'] },
+  {
+    kind: 'hardsub',
+    language: 'es',
+    label: 'Español',
+    sources: ['2.sun.hardsub'],
+  },
+  {
+    kind: 'dub',
+    language: 'es-419',
+    label: 'Español (LA)',
+    sources: ['3.sun.dub'],
+  },
 ]
 
 const render = (selectedKey: string, options = languages) =>
@@ -50,12 +60,12 @@ describe('ExhaustedStage', () => {
 
   it('caps the alternatives and points to the Idioma menu for the rest', () => {
     const many: PlaybackLanguageOption[] = [
-      { kind: 'sub', language: 'es', label: 'Español', sources: [1] },
+      { kind: 'sub', language: 'es', label: 'Español', sources: ['1.sun.sub'] },
       ...Array.from({ length: 28 }, (_, index) => ({
         kind: 'sub' as const,
         language: `x${index}`,
         label: `Idioma ${index}`,
-        sources: [index + 10],
+        sources: [`${index + 10}.sun.sub`],
       })),
     ]
     const html = render('sub:es', many)

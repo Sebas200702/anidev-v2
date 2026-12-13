@@ -12,7 +12,7 @@
  * The anidev kind vocabulary (`pl`/`seg`/`vtt`) maps to the bundle suffixes
  * `/pl.m3u8`, `/seg.jpg`, `/sub.vtt`.
  *
- * Serve-time use: the sealed token from `episode_source.src` (or a rewritten
+ * Serve-time use: the sealed token from the cached source `src` (or a rewritten
  * playlist blob) is unsealed to the resolved upstream URL, then re-sealed into
  * a keeply URL — `https://s1.keeply.top/…` with `https://s2.keeply.top/…`
  * fallback decided at serve time by the upstream-fetch service.

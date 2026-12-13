@@ -11,7 +11,7 @@
  *
  * **Authentication:** Public route with a signed URL. The HMAC over
  * `sourceId|expiry` (`STREAM_SIGNING_SECRET`, optional all-or-none) authorizes
- * the `episode_source` lookup; the per-host allow-list is the SSRF boundary.
+ * the cached-source lookup; the per-host allow-list is the SSRF boundary.
  * When the secret is unset the deployment serves `404 STREAM_NOT_CONFIGURED`
  * instead of crashing.
  *
@@ -49,7 +49,7 @@ const markManifestFailure = (error: unknown, path: string): void => {
     error instanceof InfraError &&
     error.code === ErrorCodes.STREAM_UPSTREAM_ERROR
   if (!isUpstreamFailure || segments.length !== MANIFEST_SEGMENTS) return
-  recordSourceFailure(Number(segments[0])).catch((markError: unknown) => {
+  recordSourceFailure(segments[0] ?? '').catch((markError: unknown) => {
     logger.warn({ err: markError }, 'Source failure mark skipped')
   })
 }
@@ -79,7 +79,7 @@ const markManifestFailure = (error: unknown, path: string): void => {
  * | 400 | `STREAM_HOST_NOT_ALLOWED` | Upstream host outside the per-host allow-list (SSRF guard) |
  * | 401 | `SIGNATURE_INVALID` | HMAC mismatch, foreign source, or expired URL |
  * | 404 | `STREAM_NOT_CONFIGURED` | `STREAM_SIGNING_SECRET` is not configured |
- * | 404 | `STREAM_SOURCE_NOT_FOUND` | No `episode_source` row for the signed id |
+ * | 404 | `STREAM_SOURCE_NOT_FOUND` | No cached source for the signed ref |
  * | 404 | `STREAM_SUBTITLE_UNAVAILABLE` | A subtitle (`vtt`) answered 4xx upstream; retrying cannot help |
  * | 500 | `DB_ERROR` | Database lookup failed |
  * | 503 | `STREAM_UPSTREAM_ERROR` | Upstream fetch failed after the s1→s2 fallback |

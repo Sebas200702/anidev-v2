@@ -25,6 +25,7 @@ const { getEpisodeSourceById, fetchUpstreamStream, refresher } = vi.hoisted(
     fetchUpstreamStream: vi.fn(),
     refresher: {
       refresh: vi.fn(),
+      resolveAll: vi.fn(),
       waitForPending: vi.fn(),
       wasRefreshedRecently: vi.fn(),
     },
@@ -44,7 +45,7 @@ const STALE_URL = 'https://bluelakepine.bayecho.top/m/stale-token.m3u8'
 const FRESH_URL = 'https://bluelakepine.bayecho.top/m/fresh-token.m3u8'
 
 const rowWith = (url: string) => ({
-  id: 113,
+  id: '9.sun.sub',
   src: seal(url),
   provider: 'sun',
   headers: null,
@@ -55,7 +56,7 @@ const rowWith = (url: string) => ({
 
 const manifestPath = () => {
   const expiry = String(Math.floor(Date.now() / 1000) + 3600)
-  return `113/${expiry}/${signStreamSource('113', expiry)}`
+  return `9.sun.sub/${expiry}/${signStreamSource('9.sun.sub', expiry)}`
 }
 
 const request = (path: string) =>
@@ -82,6 +83,7 @@ beforeEach(() => {
   refresher.waitForPending.mockResolvedValue(false)
   refresher.wasRefreshedRecently.mockReturnValue(false)
   refresher.refresh.mockResolvedValue(true)
+  refresher.resolveAll.mockResolvedValue(true)
   fetchUpstreamStream.mockResolvedValue(playlist())
 })
 
@@ -124,11 +126,10 @@ describe('stream proxy — refresh on upstream failure', () => {
     )
 
     expect(response.status).toBe(200)
-    expect(refresher.refresh).toHaveBeenCalledWith({
-      malId: 5114,
-      episodeNumber: 7,
-      episodeId: 9,
-    })
+    expect(refresher.resolveAll).toHaveBeenCalledWith(
+      { malId: 5114, episodeNumber: 7, episodeId: 9 },
+      true
+    )
     expect(fetchedUrls()).toEqual([STALE_URL, FRESH_URL])
   })
 
@@ -150,7 +151,45 @@ describe('stream proxy — refresh on upstream failure', () => {
     await expect(
       streamingService.handleStreamRequest(request(path), path)
     ).rejects.toMatchObject({ code: 'STREAM_UPSTREAM_ERROR' })
-    expect(refresher.refresh).not.toHaveBeenCalled()
+    expect(refresher.resolveAll).not.toHaveBeenCalled()
+  })
+
+  it('still retries with a newer link the cache already holds after a recent attempt', async () => {
+    refresher.wasRefreshedRecently.mockReturnValue(true)
+    fetchUpstreamStream
+      .mockRejectedValueOnce(expired())
+      .mockResolvedValueOnce(playlist())
+    getEpisodeSourceById
+      .mockResolvedValueOnce(rowWith(STALE_URL))
+      .mockResolvedValueOnce(rowWith(FRESH_URL))
+    const path = manifestPath()
+
+    const response = await streamingService.handleStreamRequest(
+      request(path),
+      path
+    )
+
+    expect(response.status).toBe(200)
+    expect(refresher.resolveAll).not.toHaveBeenCalled()
+    expect(fetchedUrls()).toEqual([STALE_URL, FRESH_URL])
+  })
+
+  it('retries with the cached newer link even when the refresh itself failed', async () => {
+    refresher.resolveAll.mockResolvedValue(false)
+    fetchUpstreamStream
+      .mockRejectedValueOnce(expired())
+      .mockResolvedValueOnce(playlist())
+    getEpisodeSourceById
+      .mockResolvedValueOnce(rowWith(STALE_URL))
+      .mockResolvedValueOnce(rowWith(FRESH_URL))
+    const path = manifestPath()
+
+    const response = await streamingService.handleStreamRequest(
+      request(path),
+      path
+    )
+
+    expect(response.status).toBe(200)
   })
 
   it('never refreshes for a sealed sub-request', async () => {
@@ -162,7 +201,7 @@ describe('stream proxy — refresh on upstream failure', () => {
       streamingService.handleStreamRequest(request(path), path)
     ).rejects.toMatchObject({ code: 'STREAM_UPSTREAM_ERROR' })
     expect(refresher.waitForPending).not.toHaveBeenCalled()
-    expect(refresher.refresh).not.toHaveBeenCalled()
+    expect(refresher.resolveAll).not.toHaveBeenCalled()
   })
 
   it('leaves non-upstream errors alone', async () => {
@@ -172,6 +211,6 @@ describe('stream proxy — refresh on upstream failure', () => {
     await expect(
       streamingService.handleStreamRequest(request(path), path)
     ).rejects.toThrow('boom')
-    expect(refresher.refresh).not.toHaveBeenCalled()
+    expect(refresher.resolveAll).not.toHaveBeenCalled()
   })
 })

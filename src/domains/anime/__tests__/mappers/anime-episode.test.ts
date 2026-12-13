@@ -78,7 +78,7 @@ describe('mapAnimeEpisodeDetail', () => {
     const playback = {
       sub: [
         {
-          id: 42,
+          id: '42.sun.sub',
           provider: 'sun',
           serverName: null,
           format: 'hls',

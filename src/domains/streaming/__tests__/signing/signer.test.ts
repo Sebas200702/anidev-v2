@@ -98,9 +98,9 @@ describe('signStreamSource / verifyStreamSignature', () => {
 
 describe('mintStreamUrl (S-C consumer contract)', () => {
   it('mints a signed manifest path with the default TTL', () => {
-    const url = mintStreamUrl(42, 3_600)
+    const url = mintStreamUrl('42.sun.sub', 3_600)
     const [sourceId, expiry, hmac] = url.split('/api/stream/')[1].split('/')
-    expect(sourceId).toBe('42')
+    expect(sourceId).toBe('42.sun.sub')
     expect(Number(expiry)).toBeGreaterThan(NOW / 1000)
     expect(() =>
       verifyStreamSignature(sourceId, expiry, hmac, NOW)
@@ -109,11 +109,11 @@ describe('mintStreamUrl (S-C consumer contract)', () => {
 
   it('mints a signed vtt subtitle path whose blob unseals to the upstream URL', () => {
     const subtitleSrc = 'https://echomeadow.glowmoon.top/a/track-en.jpeg'
-    const url = mintSubtitleUrl(42, subtitleSrc, 3_600)
+    const url = mintSubtitleUrl('42.sun.sub', subtitleSrc, 3_600)
     const [sourceId, expiry, hmac, kind, blob] = url
       .split('/api/stream/')[1]
       .split('/')
-    expect(sourceId).toBe('42')
+    expect(sourceId).toBe('42.sun.sub')
     expect(kind).toBe('vtt')
     expect(unseal(blob)).toBe(subtitleSrc)
     expect(() =>
@@ -125,7 +125,10 @@ describe('mintStreamUrl (S-C consumer contract)', () => {
     envMock.env.STREAM_SIGNING_SECRET = undefined
     expect(
       thrownCode(() =>
-        mintSubtitleUrl(42, 'https://echomeadow.glowmoon.top/a/track-en.jpeg')
+        mintSubtitleUrl(
+          '42.sun.sub',
+          'https://echomeadow.glowmoon.top/a/track-en.jpeg'
+        )
       )
     ).toBe('STREAM_NOT_CONFIGURED')
   })

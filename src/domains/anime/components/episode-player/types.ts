@@ -5,7 +5,7 @@
  */
 
 export interface EpisodePlaybackSource {
-  id: number
+  id: string
   provider: string
   serverName: string | null
   format: string

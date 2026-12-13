@@ -3,7 +3,7 @@
  *
  * @module domains/streaming/services/streaming/source-row
  * @remarks
- * Provider links stored in `episode_source.src` expire. Two guards keep the
+ * Provider links in the cached sources expire. Two guards keep the
  * proxy on a live link without changing the client's signed URL (the row id
  * survives a refresh):
  *
@@ -17,24 +17,64 @@
  */
 import { InfraError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
+import { episodeCoordinatesRepository } from '../../repositories/episode-coordinates'
 import {
   type EpisodeSourceRow,
   episodeSourceRepository,
 } from '../../repositories/episode-source'
+import { parseSourceRef } from '../../source-ref'
 import { sourceRefresher } from '../source-refresh'
+
+/**
+ * Resolves the episode again when a ref's cached playback is gone (TTL, a
+ * Dragonfly restart, another instance wrote it). A resolve already in flight
+ * is awaited instead of starting another, and a recent attempt is not
+ * repeated, so a flood of segment requests cannot stampede the scraper.
+ *
+ * @returns The source row, or `undefined` when it cannot be recovered
+ */
+const recoverSourceRow = async (
+  sourceId: string
+): Promise<EpisodeSourceRow | undefined> => {
+  const parts = parseSourceRef(sourceId)
+  if (!parts) return undefined
+  const { episodeId } = parts
+  if (await sourceRefresher.waitForPending(episodeId)) {
+    return episodeSourceRepository.getEpisodeSourceById(sourceId)
+  }
+  if (sourceRefresher.wasRefreshedRecently(episodeId)) return undefined
+  const coordinates =
+    await episodeCoordinatesRepository.getByEpisodeId(episodeId)
+  if (!coordinates) return undefined
+  await sourceRefresher.resolveAll(coordinates)
+  return episodeSourceRepository.getEpisodeSourceById(sourceId)
+}
+
+/**
+ * Loads a source row for a sealed sub-request (segment, key, subtitle),
+ * resolving the episode again when it fell out of the cache.
+ *
+ * @param sourceId - Source ref the signature authorized
+ * @returns The row, or `undefined` when the ref is unknown or unrecoverable
+ */
+export const loadSubRequestSourceRow = async (
+  sourceId: string
+): Promise<EpisodeSourceRow | undefined> =>
+  (await episodeSourceRepository.getEpisodeSourceById(sourceId)) ??
+  recoverSourceRow(sourceId)
 
 /**
  * Loads the manifest's source row after any in-flight refresh settled.
  *
- * @param sourceId - Serial `episode_source.id` the signature authorized
- * @returns The current row, or `undefined` when the id is unknown
- * @throws {InfraError} `DB_ERROR` when the lookup fails
+ * @param sourceId - Source ref the signature authorized
+ * @returns The current row, or `undefined` when the ref is unknown and the
+ * episode could not be resolved again
  */
 export const loadManifestSourceRow = async (
-  sourceId: number
+  sourceId: string
 ): Promise<EpisodeSourceRow | undefined> => {
   const row = await episodeSourceRepository.getEpisodeSourceById(sourceId)
-  if (!row) return undefined
+  if (!row) return recoverSourceRow(sourceId)
   if (!(await sourceRefresher.waitForPending(row.episodeId))) return row
   return (await episodeSourceRepository.getEpisodeSourceById(sourceId)) ?? row
 }
@@ -42,18 +82,21 @@ export const loadManifestSourceRow = async (
 const isUpstreamFailure = (error: unknown): boolean =>
   error instanceof InfraError && error.code === ErrorCodes.STREAM_UPSTREAM_ERROR
 
-/** Refreshes the row's episode; returns the row only when its link changed. */
+/**
+ * Renews the row's episode silently; returns the row only when its link
+ * changed. A failed refresh is not an error here: the caller decides.
+ */
 const refreshSourceRow = async (
   row: EpisodeSourceRow
 ): Promise<EpisodeSourceRow | undefined> => {
   const { id, src, episodeId, malId, episodeNumber } = row
-  if (sourceRefresher.wasRefreshedRecently(episodeId)) return undefined
-  const refreshed = await sourceRefresher.refresh({
-    malId,
-    episodeNumber,
-    episodeId,
-  })
-  if (!refreshed) return undefined
+  // A recent attempt (here or on another instance) may already have stored a
+  // newer link, so the cache is always re-read; only the scraper call is gated.
+  if (!sourceRefresher.wasRefreshedRecently(episodeId)) {
+    // Complete and forced: the refused link's provider may not be among the
+    // first ones to answer, and a partial answer would leave it dead.
+    await sourceRefresher.resolveAll({ malId, episodeNumber, episodeId }, true)
+  }
   const fresh = await episodeSourceRepository.getEpisodeSourceById(id)
   return fresh && fresh.src !== src ? fresh : undefined
 }

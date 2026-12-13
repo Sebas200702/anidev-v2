@@ -31,24 +31,26 @@ beforeEach(() => {
 describe('markSourceFailed', () => {
   it('INCRs src-fail:<episode>:<source> and sets the 1800s TTL only when new', async () => {
     exec.mockResolvedValue([])
-    await store.markSourceFailed(9, 113)
-    expect(incr).toHaveBeenCalledWith('src-fail:9:113')
-    expect(expire).toHaveBeenCalledWith('src-fail:9:113', 1800, 'NX')
+    await store.markSourceFailed(9, '9.sun.sub')
+    expect(incr).toHaveBeenCalledWith('src-fail:9:9.sun.sub')
+    expect(expire).toHaveBeenCalledWith('src-fail:9:9.sun.sub', 1800, 'NX')
     expect(exec).toHaveBeenCalledOnce()
   })
 
   it('never throws when Dragonfly fails', async () => {
     exec.mockRejectedValue(new Error('down'))
-    await expect(store.markSourceFailed(9, 113)).resolves.toBeUndefined()
+    await expect(
+      store.markSourceFailed(9, '9.sun.sub')
+    ).resolves.toBeUndefined()
   })
 })
 
 describe('claimFailureReport', () => {
   it('claims rl:stream-fail-seen:<ip>:<source> with SET EX 1800 NX', async () => {
     set.mockResolvedValue('OK')
-    expect(await store.claimFailureReport('1.2.3.4', 113)).toBe(true)
+    expect(await store.claimFailureReport('1.2.3.4', '9.sun.sub')).toBe(true)
     expect(set).toHaveBeenCalledWith(
-      'rl:stream-fail-seen:1.2.3.4:113',
+      'rl:stream-fail-seen:1.2.3.4:9.sun.sub',
       '1',
       'EX',
       1800,
@@ -58,28 +60,32 @@ describe('claimFailureReport', () => {
 
   it('returns false when the same ip already reported the source', async () => {
     set.mockResolvedValue(null)
-    expect(await store.claimFailureReport('1.2.3.4', 113)).toBe(false)
+    expect(await store.claimFailureReport('1.2.3.4', '9.sun.sub')).toBe(false)
   })
 
   it('fails open (true) when Dragonfly fails', async () => {
     set.mockRejectedValue(new Error('down'))
-    expect(await store.claimFailureReport('1.2.3.4', 113)).toBe(true)
+    expect(await store.claimFailureReport('1.2.3.4', '9.sun.sub')).toBe(true)
   })
 })
 
 describe('getFailureCounts', () => {
   it('reads all keys with one MGET and keeps only failing sources', async () => {
     mget.mockResolvedValue(['2', null, '1'])
-    const counts = await store.getFailureCounts(9, [1, 2, 3])
+    const counts = await store.getFailureCounts(9, [
+      '9.sun.sub',
+      '9.bee.sub',
+      '9.hop.sub',
+    ])
     expect(mget).toHaveBeenCalledWith([
-      'src-fail:9:1',
-      'src-fail:9:2',
-      'src-fail:9:3',
+      'src-fail:9:9.sun.sub',
+      'src-fail:9:9.bee.sub',
+      'src-fail:9:9.hop.sub',
     ])
     expect(counts).toEqual(
       new Map([
-        [1, 2],
-        [3, 1],
+        ['9.sun.sub', 2],
+        ['9.hop.sub', 1],
       ])
     )
   })
@@ -91,6 +97,6 @@ describe('getFailureCounts', () => {
 
   it('fails open with empty counts when Dragonfly fails', async () => {
     mget.mockRejectedValue(new Error('down'))
-    expect((await store.getFailureCounts(9, [1])).size).toBe(0)
+    expect((await store.getFailureCounts(9, ['9.sun.sub'])).size).toBe(0)
   })
 })

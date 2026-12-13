@@ -39,14 +39,24 @@ export const animeEpisodeItemSchema = z.object({
   altImageText: z.string(),
 })
 
+/** `{episodeId}.{provider}.{audio}` — the ref a signed stream URL carries. */
+const SOURCE_REF_SEGMENT = String.raw`\d+\.[A-Za-z0-9_-]+\.(?:sub|dub)`
+
 const signedManifestUrlSchema = z
   .string()
-  .regex(/^\/api\/stream\/\d+\/\d+\/[0-9a-f]{64}$/, 'Invalid signed stream URL')
+  .regex(
+    new RegExp(
+      String.raw`^/api/stream/${SOURCE_REF_SEGMENT}/\d+/[0-9a-f]{64}$`
+    ),
+    'Invalid signed stream URL'
+  )
 
 const signedSubtitleUrlSchema = z
   .string()
   .regex(
-    /^\/api\/stream\/\d+\/\d+\/[0-9a-f]{64}\/vtt\/[A-Za-z0-9_-]+$/,
+    new RegExp(
+      String.raw`^/api/stream/${SOURCE_REF_SEGMENT}/\d+/[0-9a-f]{64}/vtt/[A-Za-z0-9_-]+$`
+    ),
     'Invalid signed subtitle URL'
   )
 
@@ -54,7 +64,7 @@ const signedSubtitleUrlSchema = z
  * Validates one signed playback source in an episode detail payload.
  */
 export const animeEpisodePlaybackSourceSchema = z.object({
-  id: z.number().int().positive(),
+  id: z.string().min(1),
   provider: z.string().min(1),
   serverName: z.string().nullable(),
   format: z.string().min(1),
@@ -80,7 +90,7 @@ export const animeEpisodeSubtitleSchema = z.object({
 /**
  * Validates one selectable language of an episode.
  *
- * @remarks `sources` are the ordered candidate `episode_source` ids that play
+ * @remarks `sources` are the ordered candidate source refs that play
  * this option; fallback never leaves it (nor its kind). `sub` is a separate
  * subtitle track over non-hardsub sources, `hardsub` burned-in subtitles of
  * that language (no track is ever loaded over them), `dub` an audio language.
@@ -89,7 +99,7 @@ export const playbackLanguageOptionSchema = z.object({
   kind: z.enum(['sub', 'hardsub', 'dub']),
   language: z.string().min(1),
   label: z.string().min(1),
-  sources: z.array(z.number().int().positive()),
+  sources: z.array(z.string().min(1)),
 })
 
 /**

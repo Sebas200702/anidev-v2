@@ -20,7 +20,6 @@ const DEFAULT_EVENT_FIELDS = [
   'effect',
   'text',
 ]
-const OVERRIDE_BLOCK = /\{[^}]*\}/g
 const DRAWING_MODE = /\\p[1-9]/
 const ITALIC_TAG = /\\i([01])/g
 const ASS_TIMESTAMP = /^(\d+):(\d{2}):(\d{2})[.:](\d{1,2})$/
@@ -54,11 +53,32 @@ const toTimestamp = (raw: string): { text: string; ms: number } | undefined => {
 
 const escapePlain = (segment: string): string =>
   segment
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
     .replace(/\\[Nn]/g, '\n')
-    .replace(/\\h/g, ' ')
+    .replaceAll('\\h', ' ')
+
+/**
+ * `{…}` override blocks of a line, in order.
+ *
+ * @remarks Scans with `indexOf` instead of a `/\{[^}]*\}/g` regex: an unclosed
+ * `{` would make that pattern rescan the rest of the line from every brace
+ * (quadratic). Same matches: from a `{` up to the next `}`.
+ */
+function* overrideBlocks(
+  raw: string
+): Generator<{ index: number; text: string }> {
+  let from = 0
+  while (true) {
+    const open = raw.indexOf('{', from)
+    if (open === -1) return
+    const close = raw.indexOf('}', open + 1)
+    if (close === -1) return
+    yield { index: open, text: raw.slice(open, close + 1) }
+    from = close + 1
+  }
+}
 
 /** Strips override blocks, keeping italics; drops drawing-only events. */
 const toCueText = (raw: string): string => {
@@ -66,10 +86,10 @@ const toCueText = (raw: string): string => {
   let italic = false
   let out = ''
   let last = 0
-  for (const block of raw.matchAll(OVERRIDE_BLOCK)) {
+  for (const block of overrideBlocks(raw)) {
     out += escapePlain(raw.slice(last, block.index))
-    last = block.index + block[0].length
-    const states = [...block[0].matchAll(ITALIC_TAG)]
+    last = block.index + block.text.length
+    const states = [...block.text.matchAll(ITALIC_TAG)]
     const wantItalic = states.at(-1)?.[1]
     if (wantItalic === '1' && !italic) out += '<i>'
     if (wantItalic === '0' && italic) out += '</i>'

@@ -35,7 +35,7 @@ export interface SourceFallback {
   /** Position (seconds) the next source resumes from after a fallback. */
   resumeTime: number | undefined
   /** Manual pick from the "Avanzado · Servidor" group. */
-  selectSource: (id: number) => void
+  selectSource: (id: string) => void
   /** Reports a fatal error on the active source at `currentTime`. */
   reportFailure: (currentTime: number) => void
   /** Clears failures and selection (language switch). */
@@ -76,7 +76,7 @@ export const useSourceFallback = (
     [activeId, ids, source]
   )
   const selectSource = useCallback(
-    (id: number) => dispatch({ type: 'select', id }),
+    (id: string) => dispatch({ type: 'select', id }),
     []
   )
   const reset = useCallback(() => {

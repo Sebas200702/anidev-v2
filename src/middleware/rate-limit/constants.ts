@@ -38,3 +38,10 @@ export const STREAM_FAILURE_PATH = /^\/api\/stream\/failures\/?$/
 export const MANGA_IMAGE_RATE_LIMIT = 600
 /** Manga page image: `GET /api/manga/image/:token`. */
 export const MANGA_IMAGE_PATH = '/api/manga/image/'
+/**
+ * Party rooms (`rl:party:<ip>`): heartbeats, commands and SSE reconnects of
+ * every member behind one address, apart from the general API budget.
+ */
+export const PARTY_RATE_LIMIT = 300
+/** Party room API: `/api/party-rooms` and everything below it. */
+export const PARTY_PATH = '/api/party-rooms'
