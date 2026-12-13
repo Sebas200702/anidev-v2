@@ -40,6 +40,7 @@ const bars = ['h-2/5', 'h-[90%] [animation-delay:150ms]', 'h-3/5 [animation-dela
 
 <article
   {...{ [THEME_CARD_ATTRIBUTE]: '' }}
+  data-preview-card={row.audioUrl ? '' : undefined}
   class="group/song border-border bg-surface-raised rounded-editorial hover:border-brand-400 hover:shadow-hard focus-within:border-brand-400 focus-within:shadow-hard has-[[aria-pressed=true]]:border-editorial-accent has-[[aria-pressed=true]]:shadow-hard flex min-w-0 flex-1 flex-col border transition hover:-translate-x-0.5 hover:-translate-y-0.5 focus-within:-translate-x-0.5 focus-within:-translate-y-0.5 motion-reduce:transform-none"
 >
   <div class="relative aspect-square overflow-hidden">

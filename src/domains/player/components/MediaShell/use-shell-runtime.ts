@@ -12,6 +12,7 @@ import {
 } from '@player/services/coordinator'
 import { createEngineRegistry } from '@player/services/engine-registry'
 import { createMediaSession } from '@player/services/media-session'
+import { initPreviewHover } from '@player/services/preview'
 import { setActiveExtrasControls } from '@player/services/music-extras'
 import { logMusicPlay } from '@player/services/play-log'
 import { startPlayerPersistence } from '@player/stores/use-player-store/persist'
@@ -32,10 +33,12 @@ export const useShellRuntime = (
     setActiveControls(coordinator.controls)
     setActiveExtrasControls(coordinator.extras)
     const stopCoordinator = coordinator.start()
+    const stopHover = initPreviewHover()
     const stopPersistence = startPlayerPersistence()
     const stopSession = createMediaSession({ controls: coordinator.controls })
     return () => {
       stopSession()
+      stopHover()
       stopPersistence()
       stopCoordinator()
       setActiveControls(undefined)
