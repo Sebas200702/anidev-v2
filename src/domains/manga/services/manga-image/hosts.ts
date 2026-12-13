@@ -52,9 +52,13 @@ export const resolveMangaImageHeaders = (
   rowHeaders: unknown
 ): Record<string, string> => {
   const base = assertUpstreamHostAllowed(host)
-  const referer = getMangaImageHostProfile(host)?.referer
+  const { referer, userAgent } = getMangaImageHostProfile(host) ?? {}
   return mergeRowHeaders(
-    referer ? { ...base, Referer: referer } : base,
+    {
+      ...base,
+      ...(referer ? { Referer: referer } : {}),
+      ...(userAgent ? { 'User-Agent': userAgent } : {}),
+    },
     rowHeaders
   )
 }

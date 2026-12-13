@@ -12,9 +12,14 @@ export interface MangaImageHostProfile {
   suffix?: string
   /** Default `Referer` when the scraper sends none. */
   referer?: string
+  /** Replaces the default browser-like `User-Agent` for this host. */
+  userAgent?: string
   /** URLs carry an expiring token: cache them briefly. */
   isVolatile?: boolean
 }
+
+/** Honest client identity for MangaDex@Home nodes. */
+export const MANGADEX_AT_HOME_USER_AGENT = 'AniDev/1.0'
 
 /** Cache lifetime for hosts whose URLs expire (MangaDex@Home nodes). */
 export const MANGA_IMAGE_VOLATILE_CACHE_TTL_SECONDS = 600
@@ -29,5 +34,10 @@ export const MANGA_IMAGE_HOST_PROFILES: readonly MangaImageHostProfile[] = [
   { exact: 'static.mangaflix.net', referer: 'https://mangaflix.net/' },
   { exact: 'uploads.mangadex.org' },
   // MangaDex@Home nodes: per-chapter tokens in the path, short-lived.
-  { suffix: '.mangadex.network', isVolatile: true },
+  {
+    suffix: '.mangadex.network',
+    isVolatile: true,
+    // Cold pages answer 404 to browser-like agents but stream to plain ones.
+    userAgent: MANGADEX_AT_HOME_USER_AGENT,
+  },
 ]

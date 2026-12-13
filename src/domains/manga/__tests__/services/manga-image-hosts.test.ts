@@ -83,3 +83,16 @@ describe('manga image cache ttl', () => {
     )
   })
 })
+
+describe('MangaDex@Home user agent', () => {
+  it('sends a non-browser User-Agent (browser UAs get 404 on cold pages)', () => {
+    const headers = resolveMangaImageHeaders('abc.mangadex.network', undefined)
+    expect(headers['User-Agent']).toMatch(/^AniDev\//)
+    expect(headers['User-Agent']).not.toMatch(/Mozilla/)
+  })
+
+  it('leaves other hosts on the default browser-like agent', () => {
+    const headers = resolveMangaImageHeaders('i1.mangakatana.com', undefined)
+    expect(headers['User-Agent']).toBeUndefined()
+  })
+})
