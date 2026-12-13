@@ -33,8 +33,14 @@ interface Props {
 
 const { malId, state, language, title, artworkUrl, mangaType } =
   Astro.props as Props
+// The server falls back to another language while the asked one is still
+// being found; those rows must not pass as the asked language.
+const isWantedMissing =
+  language !== undefined &&
+  !state.languages.some((entry) => entry.language === language)
+const chapters = isWantedMissing ? [] : state.chapters
 const active = language ?? state.chapters[0]?.language ?? ''
-const isEmpty = state.chapters.length === 0
+const isEmpty = chapters.length === 0
 ---
 
 <section
@@ -89,7 +95,7 @@ const isEmpty = state.chapters.length === 0
     class="border-border-strong divide-border-strong divide-y-2 rounded-lg border-2"
   >
     {
-      state.chapters.map((chapter) => (
+      chapters.map((chapter) => (
         <li>
           <a
             href={buildChapterHref(malId, chapter.id)}
