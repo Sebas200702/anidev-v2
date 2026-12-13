@@ -62,6 +62,7 @@ export const DEFAULT_PREFS: PlayerPrefs = {
   },
   subtitles: DEFAULT_SUBTITLE_STYLE,
   floatOnScroll: false,
+  previewOnHover: true,
   mini: { x: 100, y: 100, width: 320, snap: 'corners' },
   enhance: DEFAULT_FILTER_SETTINGS,
 }

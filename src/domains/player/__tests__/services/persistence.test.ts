@@ -37,6 +37,12 @@ describe('persistence', () => {
     expect(readPrefs()).toEqual(prefs)
   })
 
+  it('previews on hover by default and remembers turning it off', () => {
+    expect(readPrefs().previewOnHover).toBe(true)
+    writePrefs({ ...DEFAULT_PREFS, previewOnHover: false })
+    expect(readPrefs().previewOnHover).toBe(false)
+  })
+
   it('resets a mini width stored by an older version', () => {
     localStorage.setItem(
       PREFS_STORAGE_KEY,

@@ -71,6 +71,7 @@ export function QueueRow({
   return (
     <li
       data-queue-row={uid}
+      data-preview-card={isCurrent ? undefined : ''}
       data-dragging={dragStyle ? '' : undefined}
       style={dragStyle}
       className="group/row relative data-dragging:fixed data-dragging:top-(--y) data-dragging:left-(--x) data-dragging:z-40 data-dragging:w-(--w) data-dragging:translate-y-(--dy) data-dragging:shadow-lift"

@@ -134,6 +134,17 @@ describe('preview slot', () => {
     expect(controls.play).toHaveBeenCalledTimes(1)
   })
 
+  it('ignores late events of a replaced preview element', async () => {
+    const { slot, store } = setup()
+    const first = audio
+    await slot.start(7)
+    audio = new FakeAudio()
+    await slot.start(8)
+    first.emit('error')
+    first.emit('ended')
+    expect(store.getState()).toMatchObject({ musicId: 8, status: 'playing' })
+  })
+
   it('shows an error when playback is refused and still resumes the queue', async () => {
     playMain()
     audio.play.mockRejectedValueOnce(new Error('blocked'))

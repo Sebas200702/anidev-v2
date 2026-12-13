@@ -56,6 +56,7 @@ export const sanitizePrefs = (input: unknown): PlayerPrefs => {
       MAX_CROSSFADE_SECONDS
     ),
     floatOnScroll: pickBoolean(raw.floatOnScroll, defaults.floatOnScroll),
+    previewOnHover: pickBoolean(raw.previewOnHover, defaults.previewOnHover),
     video: {
       quality: {
         mode: pickOneOf(

@@ -42,6 +42,7 @@ const stores = streams.flatMap(({ provider, url }) => {
 ---
 
 <li
+  data-preview-card={audioUrl ? '' : undefined}
   class="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-4 px-2 py-2.5 sm:grid-cols-[1.75rem_3.5rem_minmax(0,1fr)_auto]"
 >
   <span

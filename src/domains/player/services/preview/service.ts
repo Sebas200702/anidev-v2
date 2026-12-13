@@ -110,9 +110,19 @@ export const createPreviewSlot = (deps: PreviewDeps = {}): PreviewSlot => {
       const element = createAudio()
       audio = element
       element.src = url
-      element.addEventListener('timeupdate', onProgress)
-      element.addEventListener('ended', () => finish(true))
-      element.addEventListener('error', () => finish(true, 'error'))
+      // A released element can still fire (clearing `src` raises `error`).
+      const ifCurrent = (run: () => void) => () => {
+        if (audio === element) run()
+      }
+      element.addEventListener('timeupdate', ifCurrent(onProgress))
+      element.addEventListener(
+        'ended',
+        ifCurrent(() => finish(true))
+      )
+      element.addEventListener(
+        'error',
+        ifCurrent(() => finish(true, 'error'))
+      )
       try {
         await element.play()
       } catch {
