@@ -84,14 +84,14 @@ export const mapAnimeEntry = (
   }
 }
 
-/** The manga pick; manga have no detail page, so it links a search. */
+/** The manga pick; links its detail page. */
 export const mapMangaEntry = (row: TrendingMangaRow): TrendingEntry => {
   const { malId, title, titleEnglish } = row
   return {
     kind: 'manga',
     title,
     altTitle: getEnglishAltTitle(title, titleEnglish),
-    href: buildSearchHref('manga', { q: title }),
+    href: `/manga/${malId}`,
     imageUrl: buildMangaCoverUrl(malId, 'large'),
     workUrls: [],
     synopsis: cleanSynopsis(row.synopsis),

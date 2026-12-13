@@ -49,7 +49,7 @@ describe('toQuickRows — media catalogs', () => {
     expect(row.imageUrl).toBeUndefined()
   })
 
-  it('maps manga to a book row with chapters, sent to its search tab', () => {
+  it('maps manga to a book row with chapters, sent to its page', () => {
     const [row] = toQuickRows('manga', [
       {
         malId: 126287,
@@ -66,7 +66,7 @@ describe('toQuickRows — media catalogs', () => {
       thumb: 'book',
       meta: 'MANGA · 2020 · 147 CH',
       status: 'on_hiatus',
-      href: '/search?q=Sousou+no+Frieren&type=manga',
+      href: '/manga/126287',
     })
   })
 

@@ -67,10 +67,8 @@ export const toTitleRow = (
     note: rank ? `#${rank} RANKED` : undefined,
     imageUrl: text(raw.smallImageUrl) || undefined,
     thumb: type === 'anime' ? 'poster' : 'book',
-    href:
-      type === 'anime'
-        ? `/anime/${raw.malId}`
-        : buildFullSearchHref(romaji, type),
+    // `/manga/:malId` 301s to the canonical slug URL, like `/anime/:malId`.
+    href: `/${type}/${raw.malId}`,
   }
 }
 
