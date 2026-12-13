@@ -26,7 +26,7 @@ describe('toQuickRows — magazines', () => {
       meta: '412 MANGA',
       imageUrl: '/media/studio/11/logo',
       thumb: 'logo',
-      href: '/search?q=LaLa&type=manga',
+      href: '/magazine/11',
     })
   })
 

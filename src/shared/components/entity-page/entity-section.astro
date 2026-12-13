@@ -1,0 +1,50 @@
+---
+/**
+ * EntitySection — titled block of an entity page.
+ *
+ * @module shared/components/entity-page/entity-section
+ * @remarks
+ * Gives every section the same heading rhythm as the anime detail page: accent
+ * bar, mono title, faint Japanese name, optional count (`meta` slot) and "View
+ * all" link. `scroll-mt-*` keeps the heading clear of the sticky header.
+ *
+ * @example
+ * ```astro
+ * <EntitySection id="characters" title="Characters" kanji="キャラクター"
+ *   viewAllHref="/manga/2/berserk/characters" viewAllLabel="View all 40">
+ *   …
+ * </EntitySection>
+ * ```
+ */
+import SectionHeading from '@components/section-heading/section-heading.astro'
+
+interface Props {
+  /** Section id, also used to derive the heading id. */
+  id: string
+  title: string
+  /** Japanese name drawn behind the heading. */
+  kanji?: string
+  viewAllHref?: string
+  viewAllLabel?: string
+}
+
+const { id, title, kanji, viewAllHref, viewAllLabel } = Astro.props as Props
+const headingId = `${id}-heading`
+---
+
+<section
+  id={id}
+  aria-labelledby={headingId}
+  class="flex scroll-mt-36 flex-col gap-5"
+>
+  <SectionHeading
+    headingId={headingId}
+    title={title}
+    kanji={kanji}
+    viewAllHref={viewAllHref}
+    viewAllLabel={viewAllLabel}
+  >
+    <slot name="meta" slot="meta" />
+  </SectionHeading>
+  <slot />
+</section>

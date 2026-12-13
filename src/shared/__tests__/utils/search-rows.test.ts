@@ -66,7 +66,7 @@ describe('toQuickRows — media catalogs', () => {
       thumb: 'book',
       meta: 'MANGA · 2020 · 147 CH',
       status: 'on_hiatus',
-      href: '/search?q=Sousou+no+Frieren&type=manga',
+      href: '/manga/126287',
     })
   })
 

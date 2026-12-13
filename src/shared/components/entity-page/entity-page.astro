@@ -1,0 +1,54 @@
+---
+/**
+ * EntityPage — the layout of every entity page (manga, character, staff,
+ * voice actor, artist, studio, magazine).
+ *
+ * @module shared/components/entity-page/entity-page
+ * @remarks
+ * The anime detail layout made reusable: hero → tab bar → two columns (active
+ * tab content | aside). Hero and aside stay on every tab; only the default
+ * slot changes. The aside is sticky from `lg` with a vertical divider and
+ * stacks under the content on narrow screens. Pure presentational: the page
+ * route fetches, this renders. Slots: `actions` (hero buttons), default (tab
+ * content, usually {@link EntitySection}s) and `aside`.
+ *
+ * Spacing follows the global `.page-gutter`, so the page lines up with the
+ * header and footer at every width.
+ *
+ * @example
+ * ```astro
+ * <EntityPage title="Berserk" kicker="Manga" imageUrl={cover} label="Manga"
+ *   tabs={tabs} activeTab="overview">
+ *   <Fragment slot="aside"><EntitySection id="info" title="Information">…</EntitySection></Fragment>
+ *   <EntitySection id="synopsis" title="Synopsis">…</EntitySection>
+ * </EntityPage>
+ * ```
+ */
+import EntityHero from './entity-hero.astro'
+import EntityTabs from './entity-tabs.astro'
+import type { EntityPageProps as Props } from './types'
+
+const { tabs, activeTab, label, ...hero } = Astro.props as Props
+---
+
+<article class="pb-20">
+  <EntityHero {...hero}>
+    <slot name="actions" slot="actions" />
+  </EntityHero>
+  <div class="page-gutter mt-10 flex flex-col gap-10">
+    <EntityTabs tabs={tabs} activeTab={activeTab} label={`${label} sections`} />
+    <div
+      class="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]"
+    >
+      <div id="entity-tab-panel" class="flex min-w-0 flex-col gap-16">
+        <slot />
+      </div>
+      <aside
+        aria-label={`${label} information`}
+        class="border-border flex min-w-0 flex-col gap-10 lg:sticky lg:top-32 lg:self-start lg:border-l lg:pl-8"
+      >
+        <slot name="aside" />
+      </aside>
+    </div>
+  </div>
+</article>

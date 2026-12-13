@@ -23,23 +23,26 @@ export const SHELF_RAIL_COLUMNS = {
 
 /**
  * `<img sizes>` of one card per shape, mirroring {@link SHELF_RAIL_COLUMNS}:
- * the viewport minus the home page gutters (`px-4` / `md:px-12` /
- * `xl:px-40`) and the rail gaps (`gap-4` / `md:gap-5`), split by columns.
+ * the viewport minus the `page-gutter` of both sides (16 / 24 / 40 / 64 / 80 /
+ * 128 px; past 1920px the content is a fixed 1600px) and the rail gaps
+ * (`gap-4` / `md:gap-5`), split by columns.
  */
 export const SHELF_RAIL_SIZES = {
   poster: [
-    '(min-width: 1536px) calc((100vw - 440px) / 7)',
-    '(min-width: 1280px) calc((100vw - 420px) / 6)',
-    '(min-width: 1024px) calc((100vw - 176px) / 5)',
-    '(min-width: 768px) calc((100vw - 156px) / 4)',
-    '(min-width: 640px) calc((100vw - 64px) / 3)',
+    '(min-width: 1920px) calc((1600px - 120px) / 7)',
+    '(min-width: 1536px) calc((100vw - 376px) / 7)',
+    '(min-width: 1280px) calc((100vw - 260px) / 6)',
+    '(min-width: 1024px) calc((100vw - 208px) / 5)',
+    '(min-width: 768px) calc((100vw - 140px) / 4)',
+    '(min-width: 640px) calc((100vw - 80px) / 3)',
     'calc((100vw - 48px) / 2)',
   ].join(', '),
   square: [
-    '(min-width: 1536px) calc((100vw - 420px) / 6)',
-    '(min-width: 1280px) calc((100vw - 400px) / 5)',
-    '(min-width: 1024px) calc((100vw - 156px) / 4)',
-    '(min-width: 768px) calc((100vw - 136px) / 3)',
+    '(min-width: 1920px) calc((1600px - 100px) / 6)',
+    '(min-width: 1536px) calc((100vw - 356px) / 6)',
+    '(min-width: 1280px) calc((100vw - 240px) / 5)',
+    '(min-width: 1024px) calc((100vw - 188px) / 4)',
+    '(min-width: 768px) calc((100vw - 120px) / 3)',
     'calc((100vw - 48px) / 2)',
   ].join(', '),
 } as const

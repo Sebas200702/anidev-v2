@@ -67,10 +67,7 @@ export const toTitleRow = (
     note: rank ? `#${rank} RANKED` : undefined,
     imageUrl: text(raw.smallImageUrl) || undefined,
     thumb: type === 'anime' ? 'poster' : 'book',
-    href:
-      type === 'anime'
-        ? `/anime/${raw.malId}`
-        : buildFullSearchHref(romaji, type),
+    href: `/${type}/${raw.malId}`,
   }
 }
 
