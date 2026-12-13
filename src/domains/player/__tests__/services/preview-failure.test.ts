@@ -4,7 +4,11 @@
  *
  * @module domains/player/__tests__/services/preview-failure
  */
-import { createPreviewSlot } from '@player/services/preview'
+import {
+  clearUnavailablePreviews,
+  createPreviewSlot,
+  isPreviewUnavailable,
+} from '@player/services/preview'
 import { PREVIEW_ERROR_RESET_MS } from '@player/services/preview/constants'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -42,6 +46,7 @@ beforeEach(() => {
   vi.useFakeTimers()
   elements = []
   playerStore.setState(createInitialState(), true)
+  clearUnavailablePreviews()
 })
 afterEach(() => vi.useRealTimers())
 
@@ -73,6 +78,25 @@ describe('preview failures', () => {
     await flush()
     expect(elements).toHaveLength(2)
     expect(store.getState().status).toBe('error')
+  })
+
+  it('remembers a track whose preview failed twice as unavailable', async () => {
+    const { slot } = setup()
+    await slot.start(7)
+    elements[0].emit('error')
+    await flush()
+    expect(isPreviewUnavailable(7)).toBe(false)
+    elements[1].emit('error')
+    expect(isPreviewUnavailable(7)).toBe(true)
+    expect(isPreviewUnavailable(8)).toBe(false)
+  })
+
+  it('does not remember a track that recovered on the retry', async () => {
+    const { slot } = setup()
+    await slot.start(7)
+    elements[0].emit('error')
+    await flush()
+    expect(isPreviewUnavailable(7)).toBe(false)
   })
 
   it('clears the error state by itself', async () => {

@@ -38,15 +38,20 @@ provider call on this path (`GET /api/music/:id/preview` was removed).
 
 The point of the button is to audition songs fast, so click-to-sound latency comes first.
 
-- Audio is **primed** without hover: a card that stays in view ~150 ms (`observePreviewTarget`,
-  120 px margin) gets its `<audio>` created with `preload='auto'`, and `currentTime` parked at the
-  window start as soon as the duration is known (`previewSlot.prime`). It is released when the card
-  leaves the view. At most 8 primed elements live (`PREVIEW_PRIME_MAX`, least recent dropped).
-  Priming is skipped on data-saver connections. Pointer down or focus on the button and a pointer
-  entering the card are extra priming **hints**; none of them plays audio.
+- Audio is **primed on intent**, never on visibility: card `pointerenter`, `focusin` and a passive
+  `touchstart` create its `<audio>` with `preload='metadata'` (no full-file download) and park
+  `currentTime` at the window start as soon as the duration is known (`previewSlot.prime`,
+  `usePreviewPriming`). Priming is skipped when `navigator.connection.saveData` is true. It is
+  released on `pointerleave` / `focusout` when the track is not active and neither hover nor focus
+  remains on the card. At most 3 primed elements live (`PREVIEW_PRIME_MAX`, least recent dropped).
+  Priming never plays audio.
 - `previewSlot.start` calls `audio.play()` **synchronously** inside the click (no await before it,
   so browser autoplay policy sees the user gesture), then moves to the window if the element is not
-  there yet. The ring shows the loading state at once. After a preview ends its card is primed again.
+  there yet. The ring shows the loading state at once. After a preview ends its element is primed again only
+  while hover or focus is still on the card.
+- A blocked autoplay (`NotAllowedError`) shows the ring's error state instead of failing silently.
+- A track whose preview fails on both attempts is remembered for the session (`unavailable.ts`,
+  in memory only): its ring renders `unavailable` ("No preview", disabled).
 
 ## Rules
 

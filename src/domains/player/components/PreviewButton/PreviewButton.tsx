@@ -11,7 +11,11 @@
  * without audio shows no control. It shows the state of the shared preview
  * slot only while the slot belongs to this track.
  */
-import { previewSlot, usePreview } from '@player/services/preview'
+import {
+  isPreviewUnavailable,
+  previewSlot,
+  usePreview,
+} from '@player/services/preview'
 import { useRef } from 'react'
 import { PreviewRing } from './PreviewRing'
 import { usePreviewPriming } from './use-preview-priming'
@@ -34,16 +38,21 @@ export function PreviewButton({
   duration,
   className,
 }: Readonly<PreviewButtonProps>) {
-  const state = usePreview((current) => current)
+  const slotStatus = usePreview((state) =>
+    state.musicId === musicId ? state.status : 'idle'
+  )
+  // Read at render: the failing start changes the slot, which re-renders us.
+  const status = isPreviewUnavailable(musicId) ? 'unavailable' : slotStatus
+  const progress = usePreview((state) =>
+    state.musicId === musicId && state.duration > 0
+      ? state.position / state.duration
+      : 0
+  )
   const ref = useRef<HTMLButtonElement>(null)
   const source = { audioUrl: audioUrl ?? undefined, duration }
-  const isMine = state.musicId === musicId
-  const status = isMine ? state.status : 'idle'
-  const isActive = status === 'playing' || status === 'loading'
+  const isActive = slotStatus === 'playing' || slotStatus === 'loading'
   usePreviewPriming(ref, musicId, source, isActive)
   if (!audioUrl) return null
-  const progress =
-    isMine && state.duration > 0 ? state.position / state.duration : 0
   return (
     <PreviewRing
       ref={ref}

@@ -23,7 +23,8 @@ export interface PreviewTargetDeps {
   isSaveData?: () => boolean
 }
 
-const hasSaveData = (): boolean =>
+/** `true` when the connection asks to save data. */
+export const hasSaveData = (): boolean =>
   (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
     ?.saveData === true
 

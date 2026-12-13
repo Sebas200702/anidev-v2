@@ -3,10 +3,10 @@
  *
  * @module domains/player/services/preview/primer
  * @remarks
- * A primed element has its `src` set, `preload='auto'` and, once the
+ * A primed element has its `src` set, `preload='metadata'` and, once the
  * metadata is known, `currentTime` already at the start of the preview
- * window, so the browser buffers the data around the offset and `play()` is
- * instant. At most `PREVIEW_PRIME_MAX` elements stay live; the least
+ * window, so the browser fetches little ahead of the click and `play()` starts
+ * quickly. At most `PREVIEW_PRIME_MAX` elements stay live; the least
  * recently primed one is dropped first.
  */
 import {
