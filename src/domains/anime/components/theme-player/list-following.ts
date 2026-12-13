@@ -12,6 +12,9 @@ export const readThemeInput = (button: HTMLElement): MusicItemInput => ({
   title: button.dataset.themeTitle || button.getAttribute('aria-label') || '',
   artist: button.dataset.themeArtist,
   artworkUrl: button.dataset.themeCover,
+  animeId: Number(button.dataset.themeAnime) || undefined,
+  animeTitle: button.dataset.themeAnimeTitle,
+  themeLabel: button.dataset.themeLabel,
 })
 
 /**

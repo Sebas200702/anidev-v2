@@ -16,6 +16,10 @@ export interface MusicItemInput {
   /** Artist line shown by the mini-player and the queue. */
   artist?: string
   artworkUrl?: string
+  /** Anime the theme belongs to (all optional; missing = no backdrop). */
+  animeId?: number
+  animeTitle?: string
+  themeLabel?: string
 }
 
 const AUDIO_URL = /\/media\/music\/(\d+)\/audio(?:[?#]|$)/
@@ -52,6 +56,12 @@ export const createMusicItem = (
     subtitle: input.artist,
     artworkUrl: input.artworkUrl,
     transition: { crossfadeSeconds: 0, autoAdvance: true },
-    payload: { musicId, mode: 'audio' },
+    payload: {
+      musicId,
+      mode: 'audio',
+      ...(input.animeId ? { animeId: input.animeId } : {}),
+      ...(input.animeTitle ? { animeTitle: input.animeTitle } : {}),
+      ...(input.themeLabel ? { themeLabel: input.themeLabel } : {}),
+    },
   }
 }

@@ -23,9 +23,15 @@ interface Props {
   artist?: string
   /** Cover shown by the player. */
   coverUrl?: string
+  /** Anime of the theme: lets the karaoke show its backdrop. */
+  animeId?: number
+  animeTitle?: string
+  /** `OP` / `ED 1`. */
+  themeLabel?: string
 }
 
-const { audioUrl, title, artist, coverUrl } = Astro.props as Props
+const { audioUrl, title, artist, coverUrl, animeId, animeTitle, themeLabel } =
+  Astro.props as Props
 const musicId = parseMusicId(audioUrl)
 ---
 
@@ -37,6 +43,9 @@ const musicId = parseMusicId(audioUrl)
   data-theme-title={title}
   data-theme-artist={artist}
   data-theme-cover={coverUrl}
+  data-theme-anime={animeId}
+  data-theme-anime-title={animeTitle}
+  data-theme-label={themeLabel}
   aria-pressed="false"
   aria-label={`Play ${title}`}
   class="focus-visible:outline-focus absolute inset-0 z-0 cursor-pointer rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2 aria-disabled:cursor-not-allowed"

@@ -53,6 +53,9 @@ const item = createMusicItem({
   title: details.title,
   artist: artist || undefined,
   artworkUrl: coverUrl,
+  animeId: anime?.malId,
+  animeTitle: anime?.title,
+  themeLabel: details.typeCode === 'UNK' ? undefined : details.typeCode,
 })
 if (!item) {
   return Astro.rewrite('/404')

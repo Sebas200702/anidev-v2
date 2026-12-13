@@ -41,6 +41,12 @@ export interface MusicPayload {
   /** Video resolution label (`720p`); only used in video mode. */
   resolution?: string
   mode: 'audio' | 'video'
+  /** MAL id of the anime the theme belongs to; drives the karaoke backdrop. */
+  animeId?: number
+  /** Title of that anime, shown after the artist in the karaoke header. */
+  animeTitle?: string
+  /** Theme label such as `OP` or `ED 1`. */
+  themeLabel?: string
 }
 
 /** YouTube trailer reference. */
