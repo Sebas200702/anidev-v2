@@ -17,6 +17,29 @@ describe('queue editing', () => {
     expect(state.revision).toBe(1)
   })
 
+  it('enqueue ignores a resource that is already queued under another uid', () => {
+    const again = { ...makeItem('a'), uid: 'a-again' }
+    const state = run([{ type: 'enqueue', item: again }], queueOf('a'))
+    expect(state.order).toEqual(['a'])
+  })
+
+  it('enqueue turns an auto-queued resource into a user item once', () => {
+    const auto = { ...makeItem('b'), origin: 'auto' as const }
+    const base = run([{ type: 'enqueueMany', items: [makeItem('a'), auto] }])
+    const again = { ...makeItem('b'), uid: 'b-again', origin: 'user' as const }
+    const state = run([{ type: 'enqueue', item: again }], base)
+    expect(state.order).toEqual(['a', 'b'])
+    expect(state.items.b?.origin).toBe('user')
+  })
+
+  it('playNow jumps to a resource already queued under another uid', () => {
+    const base = queueOf('a', 'b')
+    const again = { ...makeItem('b'), uid: 'b-again' }
+    const state = run([{ type: 'playNow', item: again }], base)
+    expect(state.order).toEqual(['b'])
+    expect(currentOf(state)).toBe('b')
+  })
+
   it('enqueueMany appends several items in one revision', () => {
     const state = run([
       { type: 'enqueueMany', items: [makeItem('a'), makeItem('b')] },

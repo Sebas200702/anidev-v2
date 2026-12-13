@@ -112,7 +112,8 @@ test.describe('player queue', () => {
     page,
   }) => {
     await page.goto(THEMES)
-    const [first, second, third] = await listTrackIds(page)
+    const trackIds = await listTrackIds(page)
+    const [first, second, third] = trackIds
     test.skip(third === undefined, 'needs three themes in the seeded anime')
 
     // A plain click plays the song and opens its page with the docked player.
@@ -129,7 +130,8 @@ test.describe('player queue', () => {
     await expect(page).toHaveURL(/component=anime-music/)
     await expect(page.locator(MINI)).toBeVisible()
 
-    // Queue two more themes, in the order second, third.
+    // The click queued the themes after it; asking for second and third
+    // explicitly keeps one row each (no duplicates) in that order.
     await themeButton(page, second).click({ modifiers: ['Shift'] })
     await themeButton(page, third).click({ modifiers: ['Shift'] })
 
@@ -137,14 +139,14 @@ test.describe('player queue', () => {
     const drawer = page.locator(DRAWER)
     await expect(drawer).toBeVisible()
     const rows = drawer.locator('[data-queue-row]')
-    await expect(rows).toHaveCount(3)
+    await expect(rows).toHaveCount(trackIds.length)
 
-    // Alt+Up on the last upcoming row moves it before the other one.
+    // Alt+Up on the third theme's row (grips only cover upcoming rows) moves it before the second one.
     const grips = drawer.locator('[data-queue-grip]')
-    await grips.last().focus()
+    await grips.nth(1).focus()
     await page.keyboard.press('Alt+ArrowUp')
     await expect(drawer.locator('[aria-live="polite"]')).toContainText(
-      'position 1 of 2'
+      `position 1 of ${trackIds.length - 1}`
     )
     await page.getByRole('button', { name: 'Close queue' }).click()
 

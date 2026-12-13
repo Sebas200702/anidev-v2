@@ -34,6 +34,9 @@ export const getFollowHref = (
     if (item?.kind !== 'music' || !dock || dock.kind !== 'music') return
   }
   if (dock !== undefined && (!dock || !isSameWork(item, dock))) return
+  // The page already shows this item (e.g. a showcase playground hosting the
+  // dock off the item's own route): there is nothing to follow.
+  if (dock && dock.resourceId === item.resourceId) return
   const href = getItemRoute(item)
   return href && href !== pathname ? href : undefined
 }

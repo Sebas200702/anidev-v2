@@ -40,7 +40,7 @@ describe('GET /api/music/[id]/lyrics', () => {
     const res = await call('42', '?cut=version:7')
     const body = await res.json()
     expect(res.status).toBe(200)
-    expect(getLyrics).toHaveBeenCalledWith(42, 'version:7')
+    expect(getLyrics).toHaveBeenCalledWith(42, 'version:7', undefined)
     expect(body.data.lyrics.lines).toHaveLength(1)
     expect(body.data.cutStatus).toBe('pending')
   })

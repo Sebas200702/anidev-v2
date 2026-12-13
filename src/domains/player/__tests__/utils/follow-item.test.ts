@@ -71,4 +71,12 @@ describe('getFollowHref', () => {
     expect(getFollowHref(track, '/x', null)).toBeUndefined()
     expect(getFollowHref(episode(7, 3), '/x', track)).toBeUndefined()
   })
+
+  it('stays put when the page dock already shows the item', () => {
+    const track: MusicItem = {
+      ...(makeItem('m9') as MusicItem),
+      payload: { musicId: 9, mode: 'audio' },
+    }
+    expect(getFollowHref(track, '/showcase', track)).toBeUndefined()
+  })
 })
