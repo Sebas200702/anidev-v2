@@ -105,7 +105,10 @@ export function EpisodeFullscreenBarView(props: EpisodeFullscreenBarViewProps) {
           {props.positionLabel}{' '}
           <span className="text-neutral-400">/ {props.durationLabel}</span>
         </span>
-        <span className="ml-auto flex items-center gap-2 max-sm:hidden">
+        <span
+          data-tickets="bare"
+          className="ml-auto flex items-center gap-2 max-sm:hidden"
+        >
           <EpisodeTickets {...props.tickets} placement="top" />
         </span>
         {props.cast}

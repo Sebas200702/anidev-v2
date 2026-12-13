@@ -4,9 +4,14 @@
  * @module domains/player/components/TicketMenu/styles
  */
 
-/** Text ticket: 36px, 2px border, mono caps (shared-patterns 15.6). */
+/**
+ * Compact ticket: 36px, 2px border, mono caps; icon plus value only, the
+ * label lives in `aria-label` and `title`. Inside a `data-tickets="bare"`
+ * row (the fullscreen bars) the border turns transparent (kept in layout so
+ * nothing shifts) and hover, focus ring and open state stay visible.
+ */
 export const TICKET_CLASS =
-  'group/tk font-label focus-visible:outline-focus inline-flex h-9 cursor-pointer items-center gap-2 rounded-editorial border-2 border-neutral-500 px-3 text-[11px] tracking-[0.16em] text-neutral-50 uppercase transition-colors hover:border-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 aria-expanded:border-brand-300 aria-expanded:bg-brand-950 aria-expanded:text-editorial-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:border-neutral-500'
+  'group/tk font-label focus-visible:outline-focus inline-flex h-9 cursor-pointer items-center gap-2 rounded-editorial border-2 border-neutral-500 px-3 text-[11px] tracking-[0.16em] text-neutral-50 uppercase transition-colors hover:border-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 aria-expanded:border-brand-300 aria-expanded:bg-brand-950 aria-expanded:text-editorial-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:border-neutral-500 [[data-tickets=bare]_&]:border-transparent! [[data-tickets=bare]_&]:hover:bg-white/10'
 
 /** Quiet 36px icon button. */
 export const QUIET_CLASS =

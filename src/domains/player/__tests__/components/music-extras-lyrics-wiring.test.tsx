@@ -68,7 +68,9 @@ const render = async (node: React.ReactNode) =>
 
 const byText = (text: string) =>
   [...host.querySelectorAll<HTMLElement>('button,[role^="menuitem"]')].find(
-    (entry) => entry.textContent?.includes(text)
+    (entry) =>
+      entry.textContent?.includes(text) ||
+      entry.getAttribute('aria-label')?.includes(text)
   )
 
 const click = async (element?: HTMLElement | null) => {

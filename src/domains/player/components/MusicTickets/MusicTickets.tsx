@@ -112,13 +112,18 @@ export function MusicTickets(props: MusicTicketsProps) {
         </TicketMenu>
       ) : null}
       {props.onQueue ? (
-        <button type="button" className={TICKET_CLASS} onClick={props.onQueue}>
+        <button
+          type="button"
+          aria-label="Queue"
+          title="Queue"
+          className={TICKET_CLASS}
+          onClick={props.onQueue}
+        >
           <IconPlaylist
             aria-hidden="true"
             className="size-4 text-neutral-300"
             strokeWidth={1.75}
           />
-          <span className="text-neutral-400 @max-xs:hidden">Queue</span>
           <b className="font-bold">{props.queueCount}</b>
         </button>
       ) : null}

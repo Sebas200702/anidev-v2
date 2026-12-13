@@ -101,6 +101,8 @@ export function AudioDockBarView(props: AudioDockBarViewProps) {
           // sits between VERSION and CROSSFADE (music.html FIG. 01).
           <button
             type="button"
+            aria-label="Queue"
+            title="Queue"
             className={TICKET_CLASS}
             onClick={props.onQueue}
           >
@@ -109,7 +111,6 @@ export function AudioDockBarView(props: AudioDockBarViewProps) {
               className="size-4 text-neutral-300"
               strokeWidth={1.75}
             />
-            <span className="text-neutral-400 @max-xs:hidden">Queue</span>
             <b className="font-bold">{props.queueCount}</b>
           </button>
         )}

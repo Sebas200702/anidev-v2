@@ -62,7 +62,7 @@ export function EpisodeTickets({
     <>
       <TicketMenu
         icon={<IconBadgeCc {...ICON} />}
-        label=""
+        label="Subtitles"
         value={languageValue}
         menuLabel="Language and subtitles"
         placement={placement}

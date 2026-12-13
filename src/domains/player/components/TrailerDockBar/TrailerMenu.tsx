@@ -31,6 +31,8 @@ export interface TrailerMenuProps {
   /** Ticket content (icon plus text). */
   children: ReactNode
   title: string
+  /** Current value; with `title` it names the ticket for assistive tech. */
+  valueLabel?: string
   items: readonly TrailerMenuItem[]
   footnote?: string
   /** Width class of the menu (default `w-52`). */
@@ -71,7 +73,10 @@ export function TrailerMenu(props: TrailerMenuProps) {
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-disabled={isDisabled}
-        title={props.disabledReason}
+        aria-label={
+          props.valueLabel ? `${props.title} ${props.valueLabel}` : props.title
+        }
+        title={props.disabledReason ?? props.title}
         className={`${TICKET_CLASS} group`}
         onClick={() => !isDisabled && setIsOpen((open) => !open)}
       >

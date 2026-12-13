@@ -57,14 +57,6 @@ const press = async (label: string) => {
   await act(async () => button.click())
 }
 
-const pressText = async (text: string) => {
-  const button = [...host.querySelectorAll<HTMLElement>('button')].find(
-    (entry) => entry.textContent?.includes(text)
-  )
-  if (!button) throw new Error(`no button with text ${text}`)
-  await act(async () => button.click())
-}
-
 beforeEach(() => {
   ;(
     globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -123,15 +115,13 @@ describe('AudioDockBar wiring', () => {
   it('the lyrics ticket toggles the lyric layer', async () => {
     lyricsPrefsStore.setState({ isVisible: true })
     await mountBar(<AudioDockBar />)
-    await pressText('Lyrics')
+    await press('Lyrics')
     expect(lyricsPrefsStore.getState().isVisible).toBe(false)
   })
 
   it('shows the queue size including the current track', async () => {
     await mountBar(<AudioDockBar />)
-    const ticket = [...host.querySelectorAll('button')].find((entry) =>
-      entry.textContent?.includes('Queue')
-    )
+    const ticket = host.querySelector('button[aria-label="Queue"]')
     expect(ticket?.textContent).toContain('3')
   })
 

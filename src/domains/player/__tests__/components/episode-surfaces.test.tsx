@@ -28,9 +28,8 @@ describe('EpisodeDockBarView', () => {
   })
 
   it('opens an ENHANCE menu that reads Off while the filters are off', () => {
-    expect(html).toMatch(
-      /aria-haspopup="menu"[^>]*>(?:(?!<\/button>).)*Enhance(?:(?!<\/button>).)*Off/
-    )
+    expect(html).toContain('aria-label="Enhance Off"')
+    expect(html).toContain('<span>Off</span>')
     expect(html).not.toContain('Disponible pronto')
   })
 

@@ -14,7 +14,7 @@ export interface ToggleTicketProps {
   onToggle: () => void
 }
 
-/** `[icon] LABEL ON|OFF` ticket that reads as pressed while on. */
+/** `[icon] ON|OFF` ticket (label in `aria-label`/`title`) that reads as pressed while on. */
 export function ToggleTicket({
   icon,
   label,
@@ -24,15 +24,14 @@ export function ToggleTicket({
   return (
     <button
       type="button"
+      aria-label={label}
+      title={label}
       aria-pressed={isOn}
       onClick={onToggle}
       className={`${TICKET_CLASS} group aria-pressed:border-brand-300 aria-pressed:bg-brand-950 aria-pressed:text-editorial-ink`}
     >
       <span aria-hidden="true" className="text-neutral-300">
         {icon}
-      </span>
-      <span className="text-neutral-400 group-aria-pressed:text-inherit @max-xs:hidden">
-        {label}
       </span>
       <b className="font-bold">{isOn ? 'ON' : 'OFF'}</b>
     </button>

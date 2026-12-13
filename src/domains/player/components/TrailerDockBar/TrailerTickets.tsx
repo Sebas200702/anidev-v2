@@ -41,6 +41,7 @@ export function TrailerTickets(props: TrailerTicketsProps) {
     <div className="flex flex-wrap items-center gap-2.5">
       <TrailerMenu
         title="YouTube subtitles"
+        valueLabel={getCaptionsLabel(captions)}
         widthClass="w-65"
         footnote="YouTube controls the subtitle style."
         disabledReason={hasTracks ? undefined : 'This video has no subtitles'}
@@ -60,6 +61,7 @@ export function TrailerTickets(props: TrailerTicketsProps) {
       </TrailerMenu>
       <TrailerMenu
         title="Speed"
+        valueLabel={getSpeedLabel(props.rate)}
         footnote="Only the ones YouTube offers for this video."
         items={props.rates.map((rate) => ({
           id: String(rate),
@@ -69,9 +71,6 @@ export function TrailerTickets(props: TrailerTicketsProps) {
         onSelect={(id) => props.onSetRate(Number(id))}
       >
         <IconGauge aria-hidden="true" className={ICON} strokeWidth={1.75} />
-        <span className="text-neutral-400 group-aria-expanded:text-editorial-ink @max-xs:hidden">
-          Speed
-        </span>
         {getSpeedLabel(props.rate)}
       </TrailerMenu>
       <span

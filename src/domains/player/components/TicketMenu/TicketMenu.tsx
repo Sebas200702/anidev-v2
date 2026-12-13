@@ -3,7 +3,7 @@
  *
  * @module domains/player/components/TicketMenu/TicketMenu
  * @remarks
- * `[icon] LABEL value ▾` (shared-patterns 15.6). The menu opens below the
+ * `[icon] value ▾`: compact, the label only names the button for assistive tech and the tooltip. The menu opens below the
  * ticket (or above it when there is no room, see `useMenuPlacement`), closes on Escape and outside clicks, and arrow keys move focus
  * between its rows. Presentational: the content comes as children.
  */
@@ -89,11 +89,13 @@ export function TicketMenu({
       setIsOpen(false)
   }
 
+  const name = `${label || menuLabel} ${value}`
   return (
     <div ref={rootRef} className="relative">
       <button
         type="button"
-        aria-label={`${label} ${value}`}
+        aria-label={name}
+        title={name}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-disabled={isDisabled}
@@ -105,9 +107,6 @@ export function TicketMenu({
           className={`group-aria-expanded/tk:text-editorial-ink ${isHighlighted ? 'text-editorial-ink' : 'text-neutral-300'}`}
         >
           {icon}
-        </span>
-        <span className="text-neutral-400 group-aria-expanded/tk:text-editorial-ink max-sm:hidden @max-xs:hidden">
-          {label}
         </span>
         <span>{value}</span>
         <IconChevronDown
