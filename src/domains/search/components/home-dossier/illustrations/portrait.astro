@@ -29,7 +29,7 @@ const { entry } = Astro.props as Props
     <Icon icon={IconUserStar} aria-hidden="true" class="size-16" strokeWidth={1.25} />
     {entry.imageUrl && (
       <span class="absolute inset-0">
-        <Picture imageUrl={entry.imageUrl} smallImageUrl={toLqipUrl(entry.imageUrl)} alt={entry.title} imageStyles="size-full" fit="object-cover object-top" sizes="240px" widths={[240, 480]} />
+        <Picture imageUrl={entry.imageUrl} smallImageUrl={toLqipUrl(entry.imageUrl)} alt={entry.title} imageStyles="size-full" fit="portrait-crop-tall" sizes="240px" widths={[240, 480]} />
       </span>
     )}
   </div>

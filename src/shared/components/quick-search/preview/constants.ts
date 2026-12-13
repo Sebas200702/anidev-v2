@@ -59,7 +59,7 @@ export const QUICK_SEARCH_PREVIEW_STRIP_IMAGES: Record<StripShape, string> = {
     'border-border bg-surface-overlay rounded-editorial h-21 w-full border object-cover',
   book: 'border-border bg-surface-overlay rounded-editorial h-21 w-full border border-l-3 border-l-neutral-600 object-cover',
   round:
-    'border-border bg-surface-overlay size-16 self-center rounded-full border object-cover',
+    'border-border bg-surface-overlay size-16 self-center rounded-full border portrait-crop',
 }
 
 /** Magazine status bar segments: preview key, colour, legend label. */

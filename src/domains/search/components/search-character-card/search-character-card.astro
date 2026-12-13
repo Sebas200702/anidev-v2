@@ -46,7 +46,8 @@ const label = anime ? `${name}, ${role ?? 'character'} in ${anime.title}` : name
         imageUrl={imageUrl}
         smallImageUrl={toLqipUrl(imageUrl)}
         alt=""
-        imageStyles="size-full object-cover object-top"
+        imageStyles="size-full"
+        fit="portrait-crop"
         width={96}
         height={96}
       />

@@ -227,3 +227,18 @@
     transition: none;
   }
 }
+
+/* ── Portrait crop — frame the face of person and character photos ───────────
+   A centred cover crop slices the forehead off head-and-shoulders shots, so
+   the focal point sits near the top instead. Pass it as Picture's `fit`
+   (it must land on the <img>, not the figure). portrait-crop-tall is for
+   tall slots (3:4 cards) where only the width is cropped, so it keeps the
+   head clear of the top edge without drifting down onto the torso. */
+.portrait-crop {
+  object-fit: cover;
+  object-position: 50% 18%;
+}
+.portrait-crop-tall {
+  object-fit: cover;
+  object-position: 50% 12%;
+}

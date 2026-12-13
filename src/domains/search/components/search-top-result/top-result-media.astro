@@ -40,6 +40,7 @@ const wordmark = title.length > 8 ? title.slice(0, 8) : title
         imageUrl={toLargeMediaUrl(imageUrl)}
         smallImageUrl={toLqipUrl(imageUrl)}
         alt=""
+        fit={shape === 'round' ? 'portrait-crop' : undefined}
         imageStyles={shape === 'logo' ? 'size-full [&_img]:object-contain' : 'size-full object-cover object-top'}
       />
     </span>

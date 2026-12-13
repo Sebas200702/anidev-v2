@@ -36,7 +36,7 @@ const { context } = Astro.props as Props
                     isRound ? 'size-9 rounded-full' : 'h-11 w-8 rounded-lg',
                   ]}
                 >
-                  <Picture imageUrl={imageUrl} smallImageUrl={toLqipUrl(imageUrl)} alt="" imageStyles="size-full object-cover" width={36} height={44} />
+                  <Picture imageUrl={imageUrl} smallImageUrl={toLqipUrl(imageUrl)} alt="" imageStyles="size-full" fit={isRound ? 'portrait-crop' : undefined} width={36} height={44} />
                 </span>
               )}
               <span class="truncate">{title}</span>
