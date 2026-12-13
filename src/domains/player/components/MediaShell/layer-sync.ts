@@ -12,6 +12,13 @@
  * route swap so the layer does not jump while the old dock disappears.
  */
 
+import {
+  applyScrollLink,
+  clearScrollLink,
+  computeScrollLink,
+  isScrollLinkSupported,
+} from './scroll-link'
+
 /** Geometry the layer should take. */
 export interface LayerBox {
   transform: string
@@ -29,10 +36,12 @@ export const computeLayerBox = (
 })
 
 let layer: HTMLElement | null = null
+let canLink: () => boolean = () => false
 let resolveTarget: () => HTMLElement | null = () => null
 let isFrozen = false
 let frame = 0
 let followUntil = 0
+let watchFrame = 0
 
 const apply = () => {
   const target = resolveTarget()
@@ -40,8 +49,19 @@ const apply = () => {
   if (document.fullscreenElement === layer) {
     // The browser sizes the fullscreen element itself; drop our offset.
     layer.style.transform = 'none'
+    clearScrollLink(layer)
     return
   }
+  const scroller = document.getElementById('app')
+  const isSettled = layer.dataset.animate === undefined
+  if (scroller && isSettled && canLink() && isScrollLinkSupported()) {
+    applyScrollLink(
+      layer,
+      computeScrollLink(target.getBoundingClientRect(), scroller)
+    )
+    return
+  }
+  clearScrollLink(layer)
   const box = computeLayerBox(target.getBoundingClientRect())
   layer.style.transform = box.transform
   layer.style.width = box.width
@@ -52,6 +72,19 @@ const tick = () => {
   frame = 0
   if (!isFrozen) apply()
   if (performance.now() < followUntil) frame = requestAnimationFrame(tick)
+}
+
+/**
+ * Re-reads the target every frame while a layer is configured. Scroll and
+ * resize events do not cover a layout shift above the dock (an image or a
+ * font settling, a banner appearing), and a stale rect leaves the artwork
+ * and the video at different boxes.
+ */
+const watch = () => {
+  watchFrame = 0
+  if (!layer) return
+  if (!isFrozen && !document.hidden) apply()
+  watchFrame = requestAnimationFrame(watch)
 }
 
 /**
@@ -67,11 +100,21 @@ export const requestLayerSync = (followMs = 0): void => {
 /** Registers the layer element and how to find its current target. */
 export const configureLayer = (
   element: HTMLElement | null,
-  resolver: () => HTMLElement | null
+  resolver: () => HTMLElement | null,
+  isLinkable: () => boolean = () => false
 ): void => {
   layer = element
   resolveTarget = resolver
+  canLink = isLinkable
+  if (layer && !watchFrame) watchFrame = requestAnimationFrame(watch)
   requestLayerSync()
+}
+
+/** Stops the per-frame follow (tests and teardown). */
+export const stopLayer = (): void => {
+  if (watchFrame) cancelAnimationFrame(watchFrame)
+  watchFrame = 0
+  layer = null
 }
 
 /** Stops following the target (route swap in progress). */

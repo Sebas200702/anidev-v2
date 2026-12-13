@@ -34,7 +34,7 @@ const last = episodes.at(-1)?.number
     next && (
       <div class="flex flex-col gap-3">
         <span class="font-label text-[10px] uppercase tracking-[0.2em] text-neutral-400">
-          Up next
+          A continuación
         </span>
         <a href={hrefFor(next.number)} class="group flex flex-col gap-2.5">
           <div class="relative aspect-video w-full overflow-hidden rounded-[2px] bg-neutral-900">
@@ -64,12 +64,12 @@ const last = episodes.at(-1)?.number
   <div class="flex flex-col gap-2">
     <div class="flex items-baseline justify-between border-b border-neutral-900 pb-2">
       <h2 class="font-heading text-sm tracking-[0.18em] text-neutral-50">
-        EPISODES
+        EPISODIOS
       </h2>
       {
         first !== undefined && last !== undefined && (
           <span class="font-label text-[10px] uppercase tracking-[0.2em] text-neutral-400">
-            {first}–{last} of {total}
+            {first}–{last} de {total}
           </span>
         )
       }

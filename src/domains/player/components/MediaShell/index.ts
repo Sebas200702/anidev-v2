@@ -7,6 +7,7 @@ export { MediaShell } from './MediaShell'
 export {
   computeLayerBox,
   configureLayer,
+  stopLayer,
   freezeLayer,
   requestLayerSync,
   unfreezeLayer,

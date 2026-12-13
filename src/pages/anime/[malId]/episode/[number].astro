@@ -56,7 +56,26 @@ const pageTitle = episode.title
 >
   <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 py-7 md:px-8 lg:flex-row">
     <div class="flex min-w-0 flex-1 flex-col gap-6">
+      <nav
+        aria-label="Breadcrumb"
+        class="font-label flex flex-wrap items-center gap-2 text-[11px] tracking-[0.2em] text-neutral-400 uppercase"
+      >
+        <a href="/anime" class="hover:text-neutral-50">Anime</a>
+        <span aria-hidden="true" class="text-neutral-600">›</span>
+        <a href={`/anime/${malId}`} class="hover:text-neutral-50">{anime.title}</a>
+        <span aria-hidden="true" class="text-neutral-600">›</span>
+        <b class="font-normal text-neutral-50" aria-current="page">Episodio {episode.number}</b>
+      </nav>
       <section class="flex min-w-0 flex-col gap-5">
+        <WatchEpisodeHeader
+          animeTitle={anime.title}
+          episodeNumber={episode.number}
+          title={episode.title || `Episode ${episode.number}`}
+          duration={episode.duration}
+          aired={episode.aired}
+          previousEpisodeHref={previousEpisodeHref}
+          nextEpisodeHref={nextEpisodeHref}
+        />
         <PlayerDock
           item={playerItem}
           previousHref={previousEpisodeHref}
@@ -70,15 +89,6 @@ const pageTitle = episode.title
                 }
               : undefined
           }
-        />
-        <WatchEpisodeHeader
-          animeTitle={anime.title}
-          episodeNumber={episode.number}
-          title={episode.title || `Episode ${episode.number}`}
-          duration={episode.duration}
-          aired={episode.aired}
-          previousEpisodeHref={previousEpisodeHref}
-          nextEpisodeHref={nextEpisodeHref}
         />
       </section>
 

@@ -62,7 +62,11 @@ export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
   useEffect(() => {
     const layer = layerRef.current
     if (!layer) return
-    configureLayer(layer, () => findTarget(mode))
+    configureLayer(
+      layer,
+      () => findTarget(mode),
+      () => mode === 'docked'
+    )
     layer.dataset.animate = ''
     requestLayerSync(FLIP_MS)
     const timer = setTimeout(() => delete layer.dataset.animate, FLIP_MS)

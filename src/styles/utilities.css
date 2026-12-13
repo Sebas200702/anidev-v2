@@ -86,3 +86,33 @@
     padding-bottom: calc(4rem + env(safe-area-inset-bottom));
   }
 }
+
+/*
+ * The docked media layer is moved by the page's own scroll timeline
+ * (`#app { scroll-timeline: --scrollApp }`), so it follows the scroll on the
+ * compositor with no JavaScript in the loop. See
+ * `domains/player/components/MediaShell/scroll-link`.
+ */
+@supports (animation-timeline: scroll()) and (timeline-scope: --a) {
+  body {
+    timeline-scope: --scrollApp;
+  }
+
+  [data-media-layer][data-scroll-linked] {
+    animation: media-layer-scroll linear both;
+    animation-timeline: --scrollApp;
+  }
+}
+
+@keyframes media-layer-scroll {
+  from {
+    transform: translate3d(var(--layer-x), var(--layer-y), 0);
+  }
+  to {
+    transform: translate3d(
+      var(--layer-x),
+      calc(var(--layer-y) - var(--layer-scroll-max)),
+      0
+    );
+  }
+}
