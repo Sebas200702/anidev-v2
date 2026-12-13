@@ -3,8 +3,12 @@
 Rama a probar: `S-kun-2007/player-integration` (más las ramas de las tareas sueltas
 cuando se integren). Esta guía sirve para probar a mano **todas** las funciones antes de
 abrir PRs. Fuente de verdad de lo construido: `odd/tasks/unified-media-player.md`
-(Specs S1-S10 y Log L24-L39). Donde una función no esté verificada en este equipo
+(Specs S1-S10 y Log L24-L45). Donde una función no esté verificada en este equipo
 (GPU real, Chromecast, PiP de documento, pantalla táctil real) la guía lo dice.
+
+**Servidor de pruebas actual:** `http://localhost:4323`, arrancado desde el worktree de
+`S-kun-2007/player-integration` (no lo detengas; HMR recoge los cambios). Los pasos de la
+sección 1 son para levantar una copia propia.
 
 ## 1. Levantar la rama en local
 
@@ -37,8 +41,10 @@ docker compose up -d          # postgres 16, dragonfly, rustrak (y minio con --p
 docker ps                     # postgres y dragonfly deben salir "healthy"
 ```
 
-El scraper (`anime-scraper-provider`, puerto 8098) y `toko-api` (8099) son contenedores
-aparte; si están caídos, los episodios sin fuente guardada se quedan en "Cargando…".
+El scraper local (puerto 8098) ejecuta `anime-scraper-v2` en `main`; resuelve fuentes de
+episodios y de música, y también los capítulos de manga bajo demanda (MAL 126287 → 147
+capítulos). `toko-api` (8099) es un contenedor aparte. Si están caídos, los episodios se
+quedan en "Cargando…".
 
 ### 1.3 Migraciones (y por qué `bun run db:migrate` salía con código 1 sin decir nada)
 
@@ -126,20 +132,21 @@ Estado real de tu base `anidev` (consulta de solo lectura, 2026-12-12):
 | Dato                 | Estado                                                                                                                    |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Animes               | 31 330; con `trailer_youtube_id`: 7 909                                                                                   |
-| Episodios            | 458 906 filas, pero solo **6 fuentes guardadas** (`episode_source`)                                                       |
+| Episodios            | 458 906 filas; **sin tablas de fuentes**: salen de la caché de reproducción de Dragonfly (24 h)                           |
 | Subtítulos guardados | 50 (anime 16498 ep 1 y anime 52991 ep 1)                                                                                  |
 | Música               | 28 518 temas; 17 045 versiones; 19 822 resoluciones; portadas en `music_media`; **0 vídeos propios y 0 letras guardadas** |
 | Manga                | 87 076 obras; **0 capítulos** (`manga_chapter`, `manga_chapter_source`)                                                   |
 
 ### Episodios (requiere fuentes)
 
-- **Con datos ya guardados:** Sousou no Frieren (`mal_id` 52991) episodio 1 y Shingeki no
-  Kyojin (16498) episodio 1: fuentes HLS (`jkanime`) y mp4 `sub` y `dub` (`tatakai`),
-  más subtítulos. URL: `/anime/52991/episode/1`.
-- **Cualquier otro episodio:** al abrir la página sin fuentes, el servidor pide el
-  refresco al scraper (`PROVIDER_SERVICE_URL`) y el reproductor consulta cada pocos
-  segundos mientras dice "Cargando…". Necesita el contenedor `anime-scraper-provider`
-  sano. Si tras ~1 minuto sigue cargando, mira `docker logs anime-scraper-provider`.
+- **Cómo salen las fuentes:** los episodios vienen de la caché de reproducción de
+  Dragonfly de `master` (las tablas `episode_source` y `episode_subtitle` ya no existen:
+  la migración 0029 las elimina). Cada fuente se identifica con una referencia compuesta
+  `{episodeId}.{proveedor}.{audio}` y las URLs firmadas son `/api/stream/{ref}/...`. La
+  primera vez que abres un episodio el servidor pide las fuentes al scraper y el
+  reproductor consulta cada pocos segundos mientras dice "Cargando…"; después se sirven
+  desde la caché y se renuevan en silencio. URL de ejemplo: `/anime/52991/episode/1`.
+- Necesita el scraper en `:8098` sano. Si tras ~1 minuto sigue cargando, mira sus logs.
 - Para probar modo DUB/HARDSUB hacen falta fuentes con `audio` = `dub`/`hardsub` (el
   episodio 1 de Frieren y de Shingeki tiene `dub`).
 - Para probar previsualización del timeline con sprites hace falta `thumbnailsUrl` en la
@@ -176,10 +183,10 @@ select music_id, count(*) from music_version group by 1 having count(*) > 1 limi
 
 ### Manga (capítulos)
 
-Tu base tiene 0 capítulos y **la app no los crea sola**: `GET /api/manga/:malId/chapters`
-solo lee `manga_chapter` / `manga_chapter_source` (no dispara ningún refresco del
-proveedor); esas filas las llena un proceso de ingesta que no vive en este repo. Las
-páginas de un capítulo sí se resuelven bajo demanda por el scraper
+El scraper local en `:8098` resuelve los capítulos **bajo demanda** (por ejemplo, MAL
+126287 devuelve 147 capítulos): no hace falta insertar filas a mano para probar el lector
+real. Las opciones siguientes quedan para el caso sin scraper. Las páginas de un capítulo
+se resuelven por el scraper
 (`GET /api/manga/:malId/chapters/:chapterId/pages`, URLs firmadas por
 `/api/manga/image/:token`, nunca se llega a un proveedor desde el navegador). Opciones:
 
@@ -288,8 +295,13 @@ Specs S5 (L24, L37). Pulsa un tema en la pestaña Music de un anime, o usa el bu
       instancias sonando.
 - [ ] En modo vídeo, el icono de cast aparece junto a los iconos tranquilos (solo con
       dispositivo disponible).
-- Fuera de alcance hoy (L37): previsualizaciones transitorias (M8), temporizador de
-  sueño, bucle A-B, letra en el mini, hoja karaoke móvil.
+- [ ] Temporizador de sueño y bucle A-B (L43): se activan desde el menú del reproductor
+      y la música se detiene o repite el tramo marcado.
+- [ ] Letra en una línea en el mini-player y hoja karaoke en móvil.
+- [ ] Previsualizaciones: al mantener el cursor sobre una tarjeta de canción, un tema de
+      anime, una fila de la búsqueda rápida o de la cola suena un fragmento (pulsación
+      larga en táctil). Se desactiva con «Vista previa al pasar el cursor» en
+      Preferencias → Reproducción.
 
 ### 3.4 Tráiler
 
