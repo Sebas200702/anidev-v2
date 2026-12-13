@@ -54,6 +54,7 @@ export const activate = async (
     details: undefined,
     durationSeconds: undefined,
     isLoading: true,
+    isSwitching: false,
   })
   const startAt = isRestart ? 0 : getPositionAt(state.playback, ctx.now())
   // A restored (paused) item stays paused; anything else shows as loading.

@@ -55,6 +55,8 @@ export const onEvent = (
     ctx.extras.onTimeUpdate()
   } else if (event.type === 'infochange' && ctx.engine)
     ctx.patch({ details: pickDetails(ctx.engine.getSnapshot()) })
+  else if (event.type === 'switching')
+    ctx.patch({ isSwitching: event.isSwitching })
   else if (event.type === 'ended') handleEnded(ctx, item)
   else if (event.type === 'error' && event.fatal) fail(ctx)
   else if (event.type === 'statuschange' && !ctx.isSettling && ctx.engine) {

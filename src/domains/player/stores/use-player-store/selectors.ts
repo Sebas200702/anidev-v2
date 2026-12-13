@@ -24,10 +24,12 @@ export const selectUpcomingUids = (state: PlayerState): string[] =>
 
 /**
  * Status surfaces show: `loading` while an engine loads the item, even when
- * the store itself is paused (a restored or idle item never autoplays).
+ * the store itself is paused (a restored or idle item never autoplays), and
+ * while the engine swaps the source of the playing item.
  */
 export const selectDisplayStatus = (state: PlayerState) => {
-  const { status, isLoading } = state.playback
+  const { status, isLoading, isSwitching } = state.playback
+  if (isSwitching && status !== 'error') return 'loading'
   return isLoading && (status === 'paused' || status === 'idle')
     ? 'loading'
     : status

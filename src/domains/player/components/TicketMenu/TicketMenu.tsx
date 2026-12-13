@@ -30,6 +30,8 @@ export interface TicketMenuProps {
   /** Accessible name of the menu. */
   menuLabel: string
   isDisabled?: boolean
+  /** The value is loading (a source change): shows the pick, pulses. */
+  isBusy?: boolean
   /** Outlines the ticket in `brand-300` while its feature is on. */
   isHighlighted?: boolean
   /** Forces a side; `auto` (default) flips upward when there is no room below. */
@@ -44,6 +46,7 @@ export function TicketMenu({
   value,
   menuLabel,
   isDisabled,
+  isBusy,
   isHighlighted,
   placement = 'auto',
   children,
@@ -99,8 +102,9 @@ export function TicketMenu({
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-disabled={isDisabled}
+        aria-busy={isBusy || undefined}
         onClick={() => !isDisabled && setIsOpen((open) => !open)}
-        className={`${TICKET_CLASS} ${isHighlighted ? 'border-brand-300 text-editorial-ink' : ''}`}
+        className={`${TICKET_CLASS} aria-busy:animate-pulse motion-reduce:animate-none ${isHighlighted ? 'border-brand-300 text-editorial-ink' : ''}`}
       >
         <span
           aria-hidden="true"

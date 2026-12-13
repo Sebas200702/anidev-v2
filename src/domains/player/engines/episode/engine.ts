@@ -84,7 +84,7 @@ export const createEpisodeEngine = (
   ctx.refreshPreview = createPreviewRefresh(ctx, deps.fetchImpl)
   const stopDataSaverWatch = watchDataSaver(() => ctx.refreshPreview?.())
   ctx.pip = createEpisodePip(video, () => ctx.surface)
-  const controls = createEpisodeControls(ctx, store)
+  const controls = createEpisodeControls(ctx, store, emit)
   const unbind = bindVideoEvents(ctx, emit, store)
   setEpisodeControls(controls.public)
 

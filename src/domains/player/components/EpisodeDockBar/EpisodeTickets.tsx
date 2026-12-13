@@ -43,6 +43,8 @@ export interface EpisodeTicketsProps {
   quality: QualityMenuProps
   rate: RateMenuProps
   enhance: EnhanceTicketProps
+  /** A source change is loading: the language and quality tickets pulse. */
+  isSwitching?: boolean
   /** Menu direction; fullscreen opens upward. */
   placement?: 'bottom' | 'top'
 }
@@ -55,6 +57,7 @@ export function EpisodeTickets({
   quality,
   rate,
   enhance,
+  isSwitching,
   placement,
 }: EpisodeTicketsProps) {
   const isStyleOpen = useSubtitlePanelOpen()
@@ -64,6 +67,7 @@ export function EpisodeTickets({
         icon={<IconBadgeCc {...ICON} />}
         label="Subtitles"
         value={languageValue}
+        isBusy={isSwitching}
         menuLabel="Language and subtitles"
         placement={placement}
       >
@@ -73,6 +77,7 @@ export function EpisodeTickets({
         icon={<IconBadgeHd {...ICON} />}
         label="Quality"
         value={qualityValue}
+        isBusy={isSwitching}
         menuLabel="Quality"
         placement={placement}
       >

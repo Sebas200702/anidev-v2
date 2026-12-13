@@ -242,6 +242,18 @@ describe('coordinator preload and controls', () => {
     expect(state().playback.status).toBe('paused')
   })
 
+  it('shows loading while the engine swaps the source, keeping the playing intent', async () => {
+    start()
+    dispatch({ type: 'enqueue', item: makeItem('a') })
+    await flush()
+    expect(state().playback.status).toBe('playing')
+    engine.emit({ type: 'switching', isSwitching: true })
+    expect(state().playback.status).toBe('playing')
+    expect(selectDisplayStatus(state())).toBe('loading')
+    engine.emit({ type: 'switching', isSwitching: false })
+    expect(selectDisplayStatus(state())).toBe('playing')
+  })
+
   it('seeks and applies the volume preference', async () => {
     const coordinator = start()
     dispatch({ type: 'enqueue', item: makeItem('a') })

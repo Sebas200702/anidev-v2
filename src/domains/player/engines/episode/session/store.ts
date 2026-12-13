@@ -47,6 +47,10 @@ export interface EpisodeSession {
   cues: CueLike[]
   resume: { prompt: ResumePrompt; savedAt: number }
   isBuffering: boolean
+  /** A source change is loading (the poster and spinner cover the frame). */
+  isSwitching: boolean
+  /** Why the last source change was reverted, shown on the bar. */
+  notice?: string
 }
 
 /** Empty session, used before the first load and between episodes. */
@@ -67,6 +71,8 @@ export const createEmptySession = (): EpisodeSession => ({
   cues: [],
   resume: { prompt: 'none', savedAt: 0 },
   isBuffering: false,
+  isSwitching: false,
+  notice: undefined,
 })
 
 /** Singleton session store. */

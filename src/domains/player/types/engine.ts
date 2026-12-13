@@ -71,6 +71,8 @@ export type EngineEvent =
   /** Speeds, quality or captions reported by the engine changed. */
   | { type: 'infochange' }
   | { type: 'ended' }
+  /** The playing source is being replaced (language, server, version). */
+  | { type: 'switching'; isSwitching: boolean }
   | { type: 'qualitychange'; height: number }
   | { type: 'error'; message: string; fatal: boolean }
 

@@ -45,6 +45,8 @@ export interface PlaybackState {
   rate: number
   /** `true` while an engine loads the item, even when the store is paused. */
   isLoading?: boolean
+  /** `true` while the engine swaps the playing source (same item). */
+  isSwitching?: boolean
   /** Details of the active engine; cleared when the item changes. */
   details?: PlaybackDetails
 }

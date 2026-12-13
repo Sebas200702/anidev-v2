@@ -79,15 +79,17 @@ export const useBarModel = (
 
   return {
     headline: buildHeadline(number, item.title, item.subtitle),
-    detail: buildDetail({
-      status,
-      isBuffering: session.isBuffering,
-      height: session.activeHeight,
-      segment: bar.segment && {
-        title: bar.segment.title,
-        end: bar.segment.end,
-      },
-    }),
+    detail:
+      session.notice ??
+      buildDetail({
+        status,
+        isBuffering: session.isBuffering,
+        height: session.activeHeight,
+        segment: bar.segment && {
+          title: bar.segment.title,
+          end: bar.segment.end,
+        },
+      }),
     status,
     position,
     duration,
@@ -100,6 +102,7 @@ export const useBarModel = (
     tickets: {
       languageValue: languageTicket(selected),
       qualityValue: qualityTicket(session.quality),
+      isSwitching: session.isSwitching,
       language: {
         languages: session.languages,
         selectedKey: session.selectedKey,
