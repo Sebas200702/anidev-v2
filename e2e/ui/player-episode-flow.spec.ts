@@ -92,7 +92,7 @@ test.describe('episode languages, resume and next episode', () => {
     await expect(page.getByText('Resume at 00:30?')).toBeVisible()
     expect((await state(page)).isPlaying).toBe(false)
 
-    await page.getByRole('button', { name: /Continue/ }).click()
+    await page.getByRole('button', { name: /^Continue · / }).click()
     await expect.poll(async () => (await state(page)).isPlaying).toBe(true)
     expect((await state(page)).time).toBeGreaterThanOrEqual(29)
     await expect(page.getByText('Resume at 00:30?')).toBeHidden()

@@ -92,7 +92,7 @@ test.describe('episode in the persistent shell', () => {
     await expect.poll(() => isPlaying(page)).toBe(true)
     await expect.poll(() => currentTime(page)).toBeGreaterThanOrEqual(29)
 
-    const restart = page.getByRole('button', { name: 'From the start' })
+    const restart = page.getByRole('button', { name: 'Start over' })
     await expect(restart).toBeVisible()
     await restart.click()
     await expect.poll(() => currentTime(page)).toBeLessThan(10)
