@@ -18,6 +18,7 @@
  * @see {@link searchPreviewResponseSchema} — response validation schema
  * @see {@link searchPreviewService.getPreview} — preview service
  */
+import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
@@ -50,16 +51,18 @@ import { searchPreviewService } from '@search/services/search-preview'
  * curl "http://localhost:4321/api/search/preview?type=anime&id=52991"
  * ```
  */
-export const GET: APIRoute = withZodValidation(searchPreviewRequestSchema)(
-  withErrorHandling(
-    async ({
-      validated,
-    }: APIContext & { validated: { query: SearchPreviewQuery } }) => {
-      const { value, isStale } = await searchPreviewService.getPreview(
-        validated.query
-      )
-      return { data: value, status: 200, meta: { stale: isStale } }
-    },
-    { responseSchema: searchPreviewResponseSchema }
+export const GET: APIRoute = withPublicCache('SHORT')(
+  withZodValidation(searchPreviewRequestSchema)(
+    withErrorHandling(
+      async ({
+        validated,
+      }: APIContext & { validated: { query: SearchPreviewQuery } }) => {
+        const { value, isStale } = await searchPreviewService.getPreview(
+          validated.query
+        )
+        return { data: value, status: 200, meta: { stale: isStale } }
+      },
+      { responseSchema: searchPreviewResponseSchema }
+    )
   )
 )

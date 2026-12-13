@@ -89,3 +89,24 @@ describe('GET /api/anime/carousel', () => {
     expect(body.data).toBeNull()
   })
 })
+
+describe('GET /api/anime/carousel — edge cache', () => {
+  it('marks a fresh 200 as publicly cacheable', async () => {
+    getCarousel.mockResolvedValue({ theme, items: [item] })
+
+    const res = await call()
+
+    expect(res.headers.get('Cache-Control')).toBe(
+      'public, max-age=60, s-maxage=300, stale-while-revalidate=3600'
+    )
+  })
+
+  it('does not cache an error response', async () => {
+    getCarousel.mockRejectedValue(new Error('boom'))
+
+    const res = await call()
+
+    expect(res.status).toBe(500)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
+  })
+})

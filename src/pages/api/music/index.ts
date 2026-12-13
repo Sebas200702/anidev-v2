@@ -15,6 +15,7 @@
  * @see {@link mapErrorToHttp} — error-to-HTTP mapping
  */
 
+import { withPublicCache } from '@http/public-cache'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
 import {
@@ -79,27 +80,29 @@ import type { APIContext, APIRoute } from 'astro'
  * // data: MusicCard[], meta: { page, total, hasNext }
  * ```
  */
-export const GET: APIRoute = withZodValidation(musicListRequestSchema)(
-  withErrorHandling(
-    async ({
-      validated,
-    }: APIContext & { validated: { query: MusicListFiltersParams } }) => {
-      const {
-        value: { list: musicCards, total },
-        isStale,
-      } = await musicListService.getMusicList(validated.query)
+export const GET: APIRoute = withPublicCache('SHORT')(
+  withZodValidation(musicListRequestSchema)(
+    withErrorHandling(
+      async ({
+        validated,
+      }: APIContext & { validated: { query: MusicListFiltersParams } }) => {
+        const {
+          value: { list: musicCards, total },
+          isStale,
+        } = await musicListService.getMusicList(validated.query)
 
-      return {
-        data: musicCards,
-        status: 200,
-        meta: {
-          stale: isStale,
-          page: validated.query.page,
-          total,
-          hasNext: validated.query.page * validated.query.limit < total,
-        },
-      }
-    },
-    { responseSchema: musicListResponseSchema }
+        return {
+          data: musicCards,
+          status: 200,
+          meta: {
+            stale: isStale,
+            page: validated.query.page,
+            total,
+            hasNext: validated.query.page * validated.query.limit < total,
+          },
+        }
+      },
+      { responseSchema: musicListResponseSchema }
+    )
   )
 )

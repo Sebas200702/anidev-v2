@@ -16,6 +16,7 @@
  * @see {@link withErrorHandling} — error-to-HTTP envelope wrapper
  */
 
+import { withPublicCache } from '@http/public-cache'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
 import {
@@ -100,43 +101,45 @@ import type { APIContext, APIRoute } from 'astro'
  * // data: AnimeCard[], meta: { page, total, hasNext }
  * ```
  */
-export const GET: APIRoute = withZodValidation(animeListRequestSchema)(
-  withErrorHandling(
-    async ({
-      validated,
-      locals,
-    }: APIContext & { validated: { query: AnimeFiltersParams } }) => {
-      const { query } = validated
-      const {
-        value: { list: animeCards, total },
-        isStale,
-      } = await animeListService.getAnimeList(query)
+export const GET: APIRoute = withPublicCache('SHORT')(
+  withZodValidation(animeListRequestSchema)(
+    withErrorHandling(
+      async ({
+        validated,
+        locals,
+      }: APIContext & { validated: { query: AnimeFiltersParams } }) => {
+        const { query } = validated
+        const {
+          value: { list: animeCards, total },
+          isStale,
+        } = await animeListService.getAnimeList(query)
 
-      // Best-effort: record the search for authenticated users when the request
-      // carries real search intent. Never throws (service swallows failures).
-      const userId = locals.user?.id
-      if (userId && hasSearchIntent(query)) {
-        const { page: _page, limit: _limit, ...filters } = query
-        await searchHistoryService.record({
-          userId,
-          scope: 'anime',
-          query: query.query ?? null,
-          filters,
-        })
-      }
+        // Best-effort: record the search for authenticated users when the request
+        // carries real search intent. Never throws (service swallows failures).
+        const userId = locals.user?.id
+        if (userId && hasSearchIntent(query)) {
+          const { page: _page, limit: _limit, ...filters } = query
+          await searchHistoryService.record({
+            userId,
+            scope: 'anime',
+            query: query.query ?? null,
+            filters,
+          })
+        }
 
-      return {
-        data: animeCards,
-        status: 200,
-        meta: {
-          stale: isStale,
-          page: query.page,
-          limit: query.limit,
-          total,
-          hasNext: query.page * query.limit < total,
-        },
-      }
-    },
-    { responseSchema: animeListResponseSchema }
+        return {
+          data: animeCards,
+          status: 200,
+          meta: {
+            stale: isStale,
+            page: query.page,
+            limit: query.limit,
+            total,
+            hasNext: query.page * query.limit < total,
+          },
+        }
+      },
+      { responseSchema: animeListResponseSchema }
+    )
   )
 )

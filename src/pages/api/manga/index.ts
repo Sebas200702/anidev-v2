@@ -15,6 +15,7 @@
  * @see {@link mangaListService.getMangaList} — list query service
  * @see {@link withErrorHandling} — error-to-HTTP envelope wrapper
  */
+import { withPublicCache } from '@http/public-cache'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
 import {
@@ -72,28 +73,30 @@ import type { APIContext, APIRoute } from 'astro'
  * curl "http://localhost:4321/api/manga?page=1&limit=20&type=novel"
  * ```
  */
-export const GET: APIRoute = withZodValidation(mangaListRequestSchema)(
-  withErrorHandling(
-    async ({
-      validated,
-    }: APIContext & { validated: { query: MangaFiltersParams } }) => {
-      const { query } = validated
-      const {
-        value: { list: mangaCards, total },
-        isStale,
-      } = await mangaListService.getMangaList(query)
+export const GET: APIRoute = withPublicCache('SHORT')(
+  withZodValidation(mangaListRequestSchema)(
+    withErrorHandling(
+      async ({
+        validated,
+      }: APIContext & { validated: { query: MangaFiltersParams } }) => {
+        const { query } = validated
+        const {
+          value: { list: mangaCards, total },
+          isStale,
+        } = await mangaListService.getMangaList(query)
 
-      return {
-        data: mangaCards,
-        status: 200,
-        meta: {
-          stale: isStale,
-          page: query.page,
-          total,
-          hasNext: query.page * query.limit < total,
-        },
-      }
-    },
-    { responseSchema: mangaListResponseSchema }
+        return {
+          data: mangaCards,
+          status: 200,
+          meta: {
+            stale: isStale,
+            page: query.page,
+            total,
+            hasNext: query.page * query.limit < total,
+          },
+        }
+      },
+      { responseSchema: mangaListResponseSchema }
+    )
   )
 )

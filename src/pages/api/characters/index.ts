@@ -7,6 +7,7 @@
  *
  * @see {@link characterService.search}
  */
+import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
@@ -31,19 +32,21 @@ import { buildPageMeta } from '@shared/http/page-meta-util'
  * curl "http://localhost:4321/api/characters?query=lelouch"
  * ```
  */
-export const GET: APIRoute = withZodValidation(characterSearchRequestSchema)(
-  withErrorHandling(
-    async ({
-      validated,
-    }: APIContext & { validated: { query: PeopleSearchQuery } }) => {
-      const { query } = validated
-      const { value, isStale } = await characterService.search(query)
-      return {
-        data: value.list,
-        status: 200,
-        meta: buildPageMeta(query, value.total, isStale),
-      }
-    },
-    { responseSchema: characterSearchResponseSchema }
+export const GET: APIRoute = withPublicCache('SHORT')(
+  withZodValidation(characterSearchRequestSchema)(
+    withErrorHandling(
+      async ({
+        validated,
+      }: APIContext & { validated: { query: PeopleSearchQuery } }) => {
+        const { query } = validated
+        const { value, isStale } = await characterService.search(query)
+        return {
+          data: value.list,
+          status: 200,
+          meta: buildPageMeta(query, value.total, isStale),
+        }
+      },
+      { responseSchema: characterSearchResponseSchema }
+    )
   )
 )

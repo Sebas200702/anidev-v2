@@ -14,6 +14,7 @@
  * @see {@link animeMusicListResponseSchema} — response validation schema
  * @see {@link animeMusicService.getMusicPage} — page query service
  */
+import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import {
   animeMusicListResponseSchema,
@@ -61,28 +62,30 @@ type MusicListContext = APIContext & {
  * curl "http://localhost:4321/api/anime/1/music?type=opening&page=1&limit=24"
  * ```
  */
-export const GET: APIRoute = withZodValidation(getAnimeMusicListSchema)(
-  withErrorHandling(
-    async ({ validated }: MusicListContext) => {
-      const { malId } = validated.params
-      const { type, page, limit } = validated.query
-      const {
-        value: { list, total },
-        isStale,
-      } = await animeMusicService.getMusicPage({ malId, type, page, limit })
+export const GET: APIRoute = withPublicCache('LONG')(
+  withZodValidation(getAnimeMusicListSchema)(
+    withErrorHandling(
+      async ({ validated }: MusicListContext) => {
+        const { malId } = validated.params
+        const { type, page, limit } = validated.query
+        const {
+          value: { list, total },
+          isStale,
+        } = await animeMusicService.getMusicPage({ malId, type, page, limit })
 
-      return {
-        data: list,
-        status: 200,
-        meta: {
-          stale: isStale,
-          page,
-          limit,
-          total,
-          hasNext: page * limit < total,
-        },
-      }
-    },
-    { responseSchema: animeMusicListResponseSchema }
+        return {
+          data: list,
+          status: 200,
+          meta: {
+            stale: isStale,
+            page,
+            limit,
+            total,
+            hasNext: page * limit < total,
+          },
+        }
+      },
+      { responseSchema: animeMusicListResponseSchema }
+    )
   )
 )

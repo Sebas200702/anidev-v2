@@ -7,6 +7,7 @@
  *
  * @see {@link personService.search}
  */
+import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
@@ -28,19 +29,21 @@ import { buildPageMeta } from '@shared/http/page-meta-util'
  * curl "http://localhost:4321/api/people?query=kanno"
  * ```
  */
-export const GET: APIRoute = withZodValidation(personSearchRequestSchema)(
-  withErrorHandling(
-    async ({
-      validated,
-    }: APIContext & { validated: { query: PeopleSearchQuery } }) => {
-      const { query } = validated
-      const { value, isStale } = await personService.search(query)
-      return {
-        data: value.list,
-        status: 200,
-        meta: buildPageMeta(query, value.total, isStale),
-      }
-    },
-    { responseSchema: personSearchResponseSchema }
+export const GET: APIRoute = withPublicCache('SHORT')(
+  withZodValidation(personSearchRequestSchema)(
+    withErrorHandling(
+      async ({
+        validated,
+      }: APIContext & { validated: { query: PeopleSearchQuery } }) => {
+        const { query } = validated
+        const { value, isStale } = await personService.search(query)
+        return {
+          data: value.list,
+          status: 200,
+          meta: buildPageMeta(query, value.total, isStale),
+        }
+      },
+      { responseSchema: personSearchResponseSchema }
+    )
   )
 )

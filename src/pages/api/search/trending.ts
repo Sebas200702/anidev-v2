@@ -14,6 +14,7 @@
  * @see {@link searchTrendingResponseSchema} — response validation schema
  * @see {@link searchTrendingService.list} — trending service
  */
+import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
@@ -53,16 +54,18 @@ import { searchTrendingService } from '@search/services/search-trending'
  * curl "http://localhost:4321/api/search/trending?limit=6"
  * ```
  */
-export const GET: APIRoute = withZodValidation(searchTrendingRequestSchema)(
-  withErrorHandling(
-    async ({
-      validated,
-    }: APIContext & { validated: { query: SearchTrendingQuery } }) => {
-      const { value, isStale } = await searchTrendingService.list(
-        validated.query.limit
-      )
-      return { data: value, status: 200, meta: { stale: isStale } }
-    },
-    { responseSchema: searchTrendingResponseSchema }
+export const GET: APIRoute = withPublicCache('SHORT')(
+  withZodValidation(searchTrendingRequestSchema)(
+    withErrorHandling(
+      async ({
+        validated,
+      }: APIContext & { validated: { query: SearchTrendingQuery } }) => {
+        const { value, isStale } = await searchTrendingService.list(
+          validated.query.limit
+        )
+        return { data: value, status: 200, meta: { stale: isStale } }
+      },
+      { responseSchema: searchTrendingResponseSchema }
+    )
   )
 )

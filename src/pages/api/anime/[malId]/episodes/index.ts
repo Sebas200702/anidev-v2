@@ -14,6 +14,7 @@
  * @see {@link animeEpisodesResponseSchema} — response validation schema
  * @see {@link animeEpisodesService.getEpisodes} — page query service
  */
+import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import {
   animeEpisodesResponseSchema,
@@ -59,28 +60,30 @@ type EpisodesContext = APIContext & {
  * curl "http://localhost:4321/api/anime/1/episodes?page=1&limit=24"
  * ```
  */
-export const GET: APIRoute = withZodValidation(getAnimeEpisodesSchema)(
-  withErrorHandling(
-    async ({ validated }: EpisodesContext) => {
-      const { malId } = validated.params
-      const { page, limit } = validated.query
-      const {
-        value: { list, total },
-        isStale,
-      } = await animeEpisodesService.getEpisodes({ malId, page, limit })
+export const GET: APIRoute = withPublicCache('LONG')(
+  withZodValidation(getAnimeEpisodesSchema)(
+    withErrorHandling(
+      async ({ validated }: EpisodesContext) => {
+        const { malId } = validated.params
+        const { page, limit } = validated.query
+        const {
+          value: { list, total },
+          isStale,
+        } = await animeEpisodesService.getEpisodes({ malId, page, limit })
 
-      return {
-        data: list,
-        status: 200,
-        meta: {
-          stale: isStale,
-          page,
-          limit,
-          total,
-          hasNext: page * limit < total,
-        },
-      }
-    },
-    { responseSchema: animeEpisodesResponseSchema }
+        return {
+          data: list,
+          status: 200,
+          meta: {
+            stale: isStale,
+            page,
+            limit,
+            total,
+            hasNext: page * limit < total,
+          },
+        }
+      },
+      { responseSchema: animeEpisodesResponseSchema }
+    )
   )
 )
