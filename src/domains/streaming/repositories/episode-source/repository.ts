@@ -96,6 +96,7 @@ export const episodeSourceRepository = {
       src: source.src,
       audioLanguage: source.audioLanguage,
       hardsubLanguage: source.hardsubLanguage,
+      ...(source.thumbnails ? { thumbnailsUrl: source.thumbnails.url } : {}),
     }))
   },
 

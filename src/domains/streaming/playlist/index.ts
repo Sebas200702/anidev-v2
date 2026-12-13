@@ -6,3 +6,4 @@
 export * from './ass'
 export * from './rewriter'
 export * from './vtt'
+export * from './storyboard'

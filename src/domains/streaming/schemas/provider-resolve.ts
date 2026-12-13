@@ -11,6 +11,11 @@ import { z } from 'zod'
 
 const nullableText = z.string().nullable().default(null)
 
+const scrapedThumbnailsSchema = z.object({
+  url: z.string().min(1),
+  headers: z.record(z.string(), z.string()).optional(),
+})
+
 const scrapedSourceSchema = z.object({
   provider: z.string().min(1),
   serverName: nullableText,
@@ -22,6 +27,8 @@ const scrapedSourceSchema = z.object({
   priority: z.number().int(),
   audioLanguage: nullableText,
   hardsubLanguage: nullableText,
+  // A malformed storyboard must not drop an otherwise playable source.
+  thumbnails: scrapedThumbnailsSchema.optional().catch(undefined),
 })
 
 const scrapedSubtitleSchema = z.object({
