@@ -16,6 +16,7 @@ import { Pool } from 'pg'
 import {
   SEED_ANIME,
   SEED_ANIME_MAL_ID,
+  SEED_FIXTURE_THEMES,
   SEED_EPISODES,
   SEED_GENRE_MAL_ID,
   SEED_GENRE_NAME,
@@ -26,6 +27,7 @@ import {
   SEED_PRODUCER_MAL_ID,
   SEED_PRODUCER_NAME,
 } from './seed-data'
+import { seedCarousel } from './seed-carousel'
 import { seedPeople } from './seed-people'
 import { seedProfileImages } from './seed-profile-images'
 
@@ -140,8 +142,20 @@ export async function seedE2eDatabase(): Promise<void> {
       )
     )
 
+    await Promise.all(
+      SEED_FIXTURE_THEMES.map((theme) =>
+        pool.query(
+          `INSERT INTO music (id, title, type)
+           VALUES ($1, $2, $3)
+           ON CONFLICT (id) DO NOTHING`,
+          [theme.id, theme.title, theme.type]
+        )
+      )
+    )
+
     await seedPeople(pool)
     await seedProfileImages(pool)
+    await seedCarousel(pool)
   } finally {
     await pool.end()
   }

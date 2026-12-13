@@ -15,6 +15,30 @@ import { expect, type Page, test } from '@playwright/test'
 const DOCK = '/showcase?component=trailer-dock'
 const YOUTUBE_HOST = /(youtube|youtube-nocookie|ytimg|googlevideo|google)\./
 
+/** Answers the embed so no spec ever reaches the network. */
+const stubEmbed = (page: Page) =>
+  page.route('https://www.youtube-nocookie.com/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<!doctype html><title>embed</title>',
+    })
+  )
+
+/**
+ * Opens the trailer dock page and presses the dock's own Play: a trailer dock
+ * is only a poster facade on page entry (`idle`); the shell loads and starts
+ * the item when the user asks for it.
+ */
+const openDock = async (page: Page) => {
+  await stubEmbed(page)
+  await page.goto(DOCK)
+  const dock = page.locator('[data-player-dock]')
+  await expect(dock).toHaveAttribute('data-state', 'idle')
+  await dock.locator('[data-player-dock-play]').click()
+  await expect(dock).toHaveAttribute('data-state', 'active')
+}
+
 /** Records every request URL that targets YouTube or Google. */
 const watchYouTube = (page: Page) => {
   const seen: string[] = []
@@ -26,35 +50,22 @@ const watchYouTube = (page: Page) => {
 }
 
 test.describe('trailer in the player', () => {
-  test('opens docked with our poster and talks to YouTube only after play', async ({
+  test('opens as our poster facade and talks to YouTube only after play', async ({
     page,
   }) => {
-    await page.route('https://www.youtube-nocookie.com/**', (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'text/html',
-        body: '<!doctype html><title>embed</title>',
-      })
-    )
+    await stubEmbed(page)
     const seen = watchYouTube(page)
 
     await page.goto(DOCK)
-    await expect(page.locator('[data-player-dock]')).toHaveAttribute(
-      'data-state',
-      'active'
-    )
-    const stage = page.locator('[data-trailer-stage]')
-    await expect(stage).toBeVisible()
-    await expect(
-      stage.getByRole('button', { name: 'Play trailer' })
-    ).toBeVisible()
-    await expect(page.locator('[data-trailer-dock-bar]')).toContainText(
-      'Private: no connection to YouTube until you press play'
-    )
+    // Facade: nothing loaded, nothing sent to YouTube.
+    const dock = page.locator('[data-player-dock]')
+    await expect(dock).toHaveAttribute('data-state', 'idle')
+    await expect(page.locator('[data-trailer-stage]')).toHaveCount(0)
     await expect(page.locator('[data-engine-surface] iframe')).toHaveCount(0)
     expect(seen).toEqual([])
 
-    await stage.getByRole('button', { name: 'Play trailer' }).click()
+    await dock.locator('[data-player-dock-play]').click()
+    await expect(dock).toHaveAttribute('data-state', 'active')
 
     const frame = page.locator('[data-engine-surface] iframe')
     await expect(frame).toHaveCount(1)
@@ -69,7 +80,7 @@ test.describe('trailer in the player', () => {
   })
 
   test('the link field validates a pasted YouTube link', async ({ page }) => {
-    await page.goto(DOCK)
+    await openDock(page)
     const field = page.getByLabel('YouTube link')
     await field.fill('https://vimeo.com/123456')
     await expect(

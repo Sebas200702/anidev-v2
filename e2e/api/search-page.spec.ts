@@ -53,7 +53,7 @@ test.describe('search page URLs', () => {
       '/search/anime/mood-sad',
       '/search/anime/genre-this-genre-does-not-exist',
       '/search/anime/page-0',
-      '/search/manga/q-x/genre-action',
+      '/search/manga/q-x/genre-this-genre-does-not-exist',
     ]) {
       test(path, async ({ request }) => {
         expect((await get(request, path)).status()).toBe(404)

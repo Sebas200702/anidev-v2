@@ -19,6 +19,12 @@ const episodeUrl = (number: number) =>
   `/anime/${SEED_ANIME_MAL_ID}/episode/${number}`
 const VIDEO = '[data-engine-surface] video'
 
+/** The docked bar's Play: the frame's centered Play is a second, same-named button. */
+const dockPlay = (page: Page) =>
+  page
+    .locator('[data-episode-dock-bar]')
+    .getByRole('button', { name: 'Play', exact: true })
+
 const state = (page: Page) =>
   page.evaluate(() => {
     const video = document.querySelector<HTMLVideoElement>(
@@ -44,11 +50,11 @@ test.describe('episode languages, resume and next episode', () => {
   }) => {
     await mockEpisodeApi(page, multiLanguagePlayback)
     await page.goto(episodeUrl(1))
-    await page.getByRole('button', { name: 'Play', exact: true }).click()
+    await dockPlay(page).click()
     await expect.poll(async () => (await state(page)).isPlaying).toBe(true)
     expect((await state(page)).src).toContain('/api/stream/101.e2e.sub/')
 
-    await page.getByRole('button', { name: /^SUB · / }).click()
+    await page.getByRole('button', { name: /SUB · / }).click()
     // Dubs need DUB mode: disabled, with the reason, while SUB is selected.
     await expect(
       page.getByRole('menuitemradio', { name: /English/ }).first()
@@ -59,11 +65,11 @@ test.describe('episode languages, resume and next episode', () => {
       .poll(async () => (await state(page)).src)
       .toContain('/api/stream/102.e2e.dub/')
     await expect(page.getByText('The dub has no subtitles')).toBeVisible()
-    await expect(page.getByRole('button', { name: /^DUB · EN/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /DUB · EN/ })).toBeVisible()
 
     // A new visit to another episode of the same anime opens on the dub.
     await page.reload()
-    await page.getByRole('button', { name: 'Play', exact: true }).click()
+    await dockPlay(page).click()
     await expect
       .poll(async () => (await state(page)).src)
       .toContain('/api/stream/102.e2e.dub/')
@@ -88,7 +94,7 @@ test.describe('episode languages, resume and next episode', () => {
       ]
     )
     await page.goto(episodeUrl(2))
-    await page.getByRole('button', { name: 'Play', exact: true }).click()
+    await dockPlay(page).click()
     await expect(page.getByText('Resume at 00:30?')).toBeVisible()
     expect((await state(page)).isPlaying).toBe(false)
 
@@ -103,7 +109,7 @@ test.describe('episode languages, resume and next episode', () => {
   }) => {
     await mockEpisodeApi(page, subOnlyPlayback)
     await page.goto(episodeUrl(1))
-    await page.getByRole('button', { name: 'Play', exact: true }).click()
+    await dockPlay(page).click()
     await expect.poll(async () => (await state(page)).isPlaying).toBe(true)
     await page.evaluate(() => {
       const video = document.querySelector<HTMLVideoElement>(

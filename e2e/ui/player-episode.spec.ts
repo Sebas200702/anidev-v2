@@ -18,6 +18,12 @@ const episodeUrl = (number: number) =>
 const VIDEO = '[data-engine-surface] video'
 const MINI = '[data-mini-player]'
 
+/** The docked bar's Play: the frame's centered Play is a second, same-named button. */
+const dockPlay = (page: Page) =>
+  page
+    .locator('[data-episode-dock-bar]')
+    .getByRole('button', { name: 'Play', exact: true })
+
 const isPlaying = (page: Page) =>
   page.evaluate(() => {
     const video = document.querySelector<HTMLVideoElement>(
@@ -44,7 +50,7 @@ test.describe('episode in the persistent shell', () => {
     // An idle dock loads its episode paused; the hero button starts it.
     await expect(dock).toHaveAttribute('data-state', 'active')
     await expect(page.locator('[data-episode-dock-bar]')).toBeVisible()
-    await page.getByRole('button', { name: 'Play', exact: true }).click()
+    await dockPlay(page).click()
     await expect.poll(() => isPlaying(page)).toBe(true)
 
     // The header link is a client-side navigation to another episode: the
@@ -88,7 +94,7 @@ test.describe('episode in the persistent shell', () => {
       ]
     )
     await page.goto(episodeUrl(2))
-    await page.getByRole('button', { name: 'Play', exact: true }).click()
+    await dockPlay(page).click()
     await expect.poll(() => isPlaying(page)).toBe(true)
     await expect.poll(() => currentTime(page)).toBeGreaterThanOrEqual(29)
 
@@ -101,11 +107,14 @@ test.describe('episode in the persistent shell', () => {
 
   test('keyboard shortcuts work inside the player only', async ({ page }) => {
     await page.goto(episodeUrl(1))
-    await page.getByRole('button', { name: 'Play', exact: true }).click()
+    await dockPlay(page).click()
     await expect.poll(() => isPlaying(page)).toBe(true)
 
     // Focus a control inside the player, then press K: it pauses.
-    await page.getByRole('button', { name: 'Pause', exact: true }).focus()
+    await page
+      .locator('[data-episode-dock-bar]')
+      .getByRole('button', { name: 'Pause', exact: true })
+      .focus()
     await page.keyboard.press('k')
     await expect.poll(() => isPlaying(page)).toBe(false)
     await page.keyboard.press('k')

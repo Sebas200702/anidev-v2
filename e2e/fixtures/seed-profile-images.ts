@@ -4,8 +4,8 @@
  * @module e2e/fixtures/seed-profile-images
  * @remarks
  * The banner goes on the second seeded anime ("Beta"), which no other spec
- * asserts media for. A banner alone does not make it carousel-eligible (that
- * also needs a clear logo), so the home carousel is unaffected.
+ * asserts media for. A banner alone does not make it carousel-eligible; the
+ * clear logo that does comes from `seed-carousel`.
  */
 import type { Pool } from 'pg'
 
