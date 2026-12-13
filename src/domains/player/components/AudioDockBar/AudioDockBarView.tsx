@@ -56,7 +56,7 @@ export function AudioDockBarView(props: AudioDockBarViewProps) {
   const isLoading = status === 'loading'
   const meta = props.artist ? `${props.artist} — ${props.title}` : props.title
   return (
-    <div className="flex flex-col gap-3.5" data-audio-dock-bar>
+    <div className="@container flex flex-col gap-3.5" data-audio-dock-bar>
       <div className="flex h-14 items-center gap-4 max-sm:h-12 max-sm:gap-3">
         <button
           type="button"
@@ -96,7 +96,7 @@ export function AudioDockBarView(props: AudioDockBarViewProps) {
             className="size-4 text-neutral-300"
             strokeWidth={1.75}
           />
-          <span className="text-neutral-400">Cola</span>
+          <span className="text-neutral-400 @max-xs:hidden">Cola</span>
           <span>{props.queueCount}</span>
         </button>
         {props.tickets}

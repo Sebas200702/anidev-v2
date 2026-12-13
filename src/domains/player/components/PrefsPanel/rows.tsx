@@ -17,8 +17,8 @@ export function Row({
   children: ReactNode
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-neutral-800 py-3 max-sm:flex-col max-sm:items-stretch max-sm:gap-2">
-      <div className="min-w-0">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-neutral-800 py-3 max-sm:flex-col max-sm:items-stretch">
+      <div className="min-w-40 flex-1">
         <p className="text-sm font-semibold text-neutral-50">{label}</p>
         {hint ? <p className="text-xs text-neutral-300">{hint}</p> : null}
       </div>

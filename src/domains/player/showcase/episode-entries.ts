@@ -44,7 +44,7 @@ export const episodeShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'item.title', label: 'Title', kind: 'text' },
       { name: 'item.artworkUrl', label: 'Artwork', kind: 'text' },
     ],
-    stageClass: 'max-w-5xl',
+    stageClass: 'max-w-5xl mt-0!',
   },
   {
     slug: 'episode-dock-bar',
@@ -64,7 +64,7 @@ export const episodeShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'tickets.rate.rate', label: 'Speed', kind: 'number' },
       { name: 'isMuted', label: 'Muted', kind: 'boolean' },
     ],
-    stageClass: 'max-w-3xl',
+    stageClass: 'max-w-3xl mt-0!',
   },
   {
     slug: 'episode-overlay',

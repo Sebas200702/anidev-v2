@@ -68,7 +68,7 @@ export function TrailerTickets(props: TrailerTicketsProps) {
         onSelect={(id) => props.onSetRate(Number(id))}
       >
         <IconGauge aria-hidden="true" className={ICON} strokeWidth={1.75} />
-        <span className="text-neutral-400">Vel</span>
+        <span className="text-neutral-400 @max-xs:hidden">Vel</span>
         {getSpeedLabel(props.rate)}
       </TrailerMenu>
       <span

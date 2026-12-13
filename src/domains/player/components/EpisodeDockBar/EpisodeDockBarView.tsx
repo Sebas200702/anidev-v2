@@ -38,7 +38,7 @@ export function EpisodeDockBarView(props: EpisodeDockBarViewProps) {
   const { status } = props
   const isBusy = status === 'loading'
   return (
-    <div className="flex flex-col gap-3.5" data-episode-dock-bar>
+    <div className="@container flex flex-col gap-3.5" data-episode-dock-bar>
       <div className="flex h-14 items-center gap-4 max-sm:h-12 max-sm:gap-3">
         <button
           type="button"

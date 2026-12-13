@@ -54,7 +54,7 @@ export function PrefsPanel() {
   const controls = getMangaControls()
   return createPortal(
     <div
-      className="bg-surface/70 pointer-events-auto fixed inset-0 z-50 grid place-items-center p-4 backdrop-blur-sm max-md:p-0"
+      className="bg-surface/70 pointer-events-auto fixed inset-0 z-120 grid place-items-center p-4 backdrop-blur-sm max-md:p-0"
       onPointerDown={(event) =>
         event.target === event.currentTarget && closePrefsPanel()
       }

@@ -86,7 +86,9 @@ export function EpisodeTickets({
         className={TICKET_CLASS}
       >
         <IconTextCaption {...ICON} />
-        <span className="text-neutral-400 max-sm:hidden">Subtítulos</span>
+        <span className="text-neutral-400 max-sm:hidden @max-xs:hidden">
+          Subtítulos
+        </span>
         <span>Estilo</span>
       </button>
       <TicketMenu

@@ -30,7 +30,7 @@ export const mangaShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'item.payload.mangaType', label: 'Manga type', kind: 'text' },
       { name: 'item.title', label: 'Title', kind: 'text' },
     ],
-    stageClass: 'max-w-5xl',
+    stageClass: 'max-w-5xl mt-0!',
   },
   {
     slug: 'manga-dock-bar',
@@ -58,7 +58,7 @@ export const mangaShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'hasNextChapter', label: 'Next chapter', kind: 'boolean' },
       { name: 'isTrayOpen', label: 'Thumbnails open', kind: 'boolean' },
     ],
-    stageClass: 'max-w-3xl',
+    stageClass: 'max-w-3xl mt-0!',
   },
   {
     slug: 'manga-reader-parts',
