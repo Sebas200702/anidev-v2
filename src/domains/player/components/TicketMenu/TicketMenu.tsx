@@ -10,6 +10,7 @@
 import { IconChevronDown } from '@tabler/icons-react'
 import {
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   useEffect,
   useRef,
@@ -74,6 +75,12 @@ export function TicketMenu({
     event.preventDefault()
   }
 
+  /** Picking a row closes the menu, as in every ticket of the mockups. */
+  const closeOnPick = (event: MouseEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest('[role^="menuitem"]'))
+      setIsOpen(false)
+  }
+
   return (
     <div ref={rootRef} className="relative">
       <button
@@ -103,6 +110,7 @@ export function TicketMenu({
           role="menu"
           tabIndex={-1}
           onKeyDown={onKeyDown}
+          onClick={closeOnPick}
           aria-label={menuLabel}
           className={`${MENU_CLASS} ${placement === 'top' ? 'top-auto bottom-full mt-0 mb-2' : ''}`}
         >

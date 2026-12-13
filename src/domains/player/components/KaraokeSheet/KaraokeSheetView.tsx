@@ -52,7 +52,6 @@ export function KaraokeSheetView(props: KaraokeSheetViewProps) {
     if (event.key === 'Escape') props.onClose()
   }
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a modal sheet that takes swipes and Escape
     <div
       role="dialog"
       aria-modal="true"
@@ -62,7 +61,7 @@ export function KaraokeSheetView(props: KaraokeSheetViewProps) {
       className={`bg-surface flex flex-col pb-[env(safe-area-inset-bottom)] ${
         props.isPreview
           ? 'border-border-strong relative h-[640px] w-[390px] max-w-full overflow-hidden border-2'
-          : 'fixed inset-0 z-50 md:hidden'
+          : 'fixed inset-0 z-110 md:hidden'
       }`}
     >
       <header
