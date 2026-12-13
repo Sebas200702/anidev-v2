@@ -5,6 +5,7 @@
  */
 import type { MediaItem } from '@player/types'
 import type { CoordinatorContext } from './context'
+import type { Incoming } from './crossfade'
 import {
   getCrossfadeSeconds,
   getNextUid,
@@ -36,7 +37,7 @@ export const maybePreload = (ctx: CoordinatorContext, item: MediaItem) => {
 
 /** Starts the overlap with the next music item when it is time. */
 export const maybeCrossfade = (ctx: CoordinatorContext, item: MediaItem) => {
-  const { engine, crossfader, store, send } = ctx
+  const { engine, crossfader, store } = ctx
   if (!engine || crossfader.isBusy || !ctx.abort) return
   const { queue, prefs, playback } = store.getState()
   const nextUid = getNextUid(queue)
@@ -44,6 +45,7 @@ export const maybeCrossfade = (ctx: CoordinatorContext, item: MediaItem) => {
   if (
     !upcoming ||
     nextUid === ctx.crossfadeUid ||
+    ctx.extras.blocksOverlap() ||
     playback.status !== 'playing'
   )
     return
@@ -54,15 +56,26 @@ export const maybeCrossfade = (ctx: CoordinatorContext, item: MediaItem) => {
   const mine = ctx.abort
   void crossfader
     .begin(upcoming, engine, seconds, mine.signal)
-    .then((started) => {
-      if (!started) return
-      if (ctx.abort !== mine || ctx.activeUid !== item.uid)
-        return started.engine.destroy()
-      ctx.incoming = started
-      send({ type: 'next', reason: 'ended' })
-      if (ctx.incoming) {
-        ctx.incoming = undefined
-        started.engine.destroy()
-      }
-    })
+    .then((started) => handOver(ctx, item, mine, started))
+}
+
+/**
+ * Makes the queue advance onto an engine that already plays (crossfade or
+ * gapless); the coordinator adopts it when the cursor moves.
+ */
+export const handOver = (
+  ctx: CoordinatorContext,
+  item: MediaItem,
+  mine: AbortController,
+  started: Incoming | undefined
+) => {
+  if (!started) return
+  if (ctx.abort !== mine || ctx.activeUid !== item.uid)
+    return started.engine.destroy()
+  ctx.incoming = started
+  ctx.send({ type: 'next', reason: 'ended' })
+  if (ctx.incoming) {
+    ctx.incoming = undefined
+    started.engine.destroy()
+  }
 }

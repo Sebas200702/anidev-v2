@@ -6,6 +6,7 @@
 export * from './coordinator'
 export * from './engine-registry'
 export * from './media-session'
+export * from './music-extras'
 export * from './persistence'
 export * from './play-log'
 export * from './queue'

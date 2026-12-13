@@ -1,0 +1,102 @@
+/**
+ * Gapless hand-over between two music tracks when the crossfade is off.
+ *
+ * @module domains/player/services/coordinator/gapless
+ * @remarks
+ * The last 10 s of a track prepare the next one on a second engine (loaded,
+ * zero gain, not playing). A timer aimed at the end, re-aimed on every
+ * `timeupdate`, starts it a few milliseconds early so the output has no
+ * silence; the outgoing engine plays its last samples and is retired. When
+ * the second engine is not ready in time nothing starts and the regular
+ * "ended" path loads the next track.
+ */
+import {
+  GAPLESS_FADE_MS,
+  getGaplessDelayMs,
+  shouldPrepareGapless,
+} from '@player/utils/gapless'
+import type { MediaEngine, MediaItem } from '@player/types'
+import type { CoordinatorContext } from './context'
+import { handOver } from './lookahead'
+import { getCrossfadeSeconds, getNextUid } from './preload'
+
+/** Hooks of the gapless hand-over. */
+export interface Gapless {
+  /** Prepares and schedules the hand-over; called on every `timeupdate`. */
+  onTimeUpdate(item: MediaItem): void
+  /** Drops the prepared engine and the timer (track change, teardown). */
+  reset(): void
+}
+
+interface Prepared {
+  uid: string
+  engine: Promise<MediaEngine | undefined>
+}
+
+/** Creates the gapless helper of one coordinator. */
+export const createGapless = (ctx: CoordinatorContext): Gapless => {
+  let prepared: Prepared | undefined
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  const discard = () => {
+    clearTimeout(timer)
+    timer = undefined
+    void prepared?.engine.then((engine) => engine?.destroy())
+    prepared = undefined
+  }
+
+  const fire = async (item: MediaItem, uid: string) => {
+    const mine = ctx.abort
+    const slot = prepared
+    const outgoing = ctx.engine
+    if (!slot || slot.uid !== uid || !mine || !outgoing) return
+    const engine = await slot.engine
+    if (!engine || prepared !== slot) return
+    if (ctx.abort !== mine || ctx.activeUid !== item.uid) return
+    if (ctx.store.getState().playback.status !== 'playing') return
+    prepared = undefined
+    ctx.crossfadeUid = uid
+    const started = await ctx.crossfader.start(
+      engine,
+      uid,
+      outgoing,
+      GAPLESS_FADE_MS / 1000,
+      false
+    )
+    handOver(ctx, item, mine, started)
+  }
+
+  return {
+    reset: discard,
+    onTimeUpdate(item) {
+      const { engine, abort } = ctx
+      const { queue, prefs, playback } = ctx.store.getState()
+      const uid = getNextUid(queue)
+      const upcoming = uid === undefined ? undefined : queue.items[uid]
+      const isEligible =
+        engine &&
+        abort &&
+        upcoming &&
+        uid !== ctx.crossfadeUid &&
+        playback.status === 'playing' &&
+        item.transition.autoAdvance &&
+        upcoming.kind === 'music' &&
+        item.kind === 'music' &&
+        getCrossfadeSeconds(prefs.crossfadeSeconds, item, upcoming) === 0 &&
+        !ctx.crossfader.isBusy &&
+        !ctx.extras.blocksOverlap()
+      if (!isEligible || uid === undefined) return discard()
+      const { position, duration } = engine.getSnapshot()
+      if (!shouldPrepareGapless(position, duration)) return
+      if (prepared && prepared.uid !== uid) discard()
+      prepared ??= {
+        uid,
+        engine: ctx.crossfader.prepare(upcoming, abort.signal),
+      }
+      const delay = getGaplessDelayMs(position, duration, playback.rate)
+      clearTimeout(timer)
+      if (delay !== undefined)
+        timer = setTimeout(() => void fire(item, uid), delay)
+    },
+  }
+}

@@ -18,6 +18,7 @@
  */
 import { getCurrentUid } from '@player/services/queue'
 import type { PlayerState } from '@player/stores/use-player-store/types'
+import type { ExtrasControls } from '@player/services/music-extras'
 import type { PlaybackStatus } from '@player/types'
 import { activate, adopt } from './activation'
 import { type CoordinatorDeps, createContext } from './context'
@@ -28,6 +29,8 @@ export type { CoordinatorDeps } from './context'
 /** Running coordinator. */
 export interface Coordinator {
   controls: PlaybackControls
+  /** Sleep timer and A-B loop commands. */
+  extras: ExtrasControls
   /** Begins reacting to the store; returns the stop function. */
   start(): () => void
 }
@@ -108,6 +111,7 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
 
   return {
     controls,
+    extras: ctx.extras,
     start() {
       const unsubscribe = store.subscribe(onState)
       onState(store.getState())
@@ -116,6 +120,8 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
         ctx.abort?.abort()
         ctx.stopEngine()
         ctx.crossfader.dispose()
+        ctx.extras.dispose()
+        ctx.gapless.reset()
         void registry.destroyAll()
         ctx.engine = undefined
         ctx.activeUid = undefined

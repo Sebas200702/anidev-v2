@@ -17,6 +17,8 @@ import type {
 } from '@player/types'
 import type { EngineRegistry } from '../engine-registry'
 import { createCrossfader, type Crossfader, type Incoming } from './crossfade'
+import { createExtras, type Extras } from './extras'
+import { createGapless, type Gapless } from './gapless'
 
 /** Collaborators of {@link createCoordinator}; defaults are the singletons. */
 export interface CoordinatorDeps {
@@ -39,6 +41,10 @@ export interface CoordinatorContext {
   logPlay?: (item: MediaItem) => void
   now: () => number
   crossfader: Crossfader
+  /** Sleep timer and A-B loop. */
+  extras: Extras
+  /** Gapless hand-over (crossfade 0). */
+  gapless: Gapless
   engine: MediaEngine | undefined
   stopEngine: () => void
   abort: AbortController | undefined
@@ -73,6 +79,8 @@ export const createContext = (deps: CoordinatorDeps): CoordinatorContext => {
       getSurface: deps.getSurface,
       getVolume: () => context.effectiveVolume(),
     }),
+    extras: undefined as unknown as Extras,
+    gapless: undefined as unknown as Gapless,
     engine: undefined,
     stopEngine: () => {},
     abort: undefined,
@@ -110,5 +118,7 @@ export const createContext = (deps: CoordinatorDeps): CoordinatorContext => {
       context.logPlay?.(item)
     },
   }
+  context.extras = createExtras(context)
+  context.gapless = createGapless(context)
   return context
 }

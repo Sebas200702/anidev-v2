@@ -24,6 +24,8 @@ export interface CrossfaderDeps {
 export interface Incoming {
   uid: string
   engine: MediaEngine
+  /** How long the outgoing engine lives on; defaults to the crossfade preference. */
+  overlapSeconds?: number
 }
 
 /** Crossfade helper bound to one registry. */
@@ -40,6 +42,26 @@ export interface Crossfader {
     outgoing: MediaEngine,
     seconds: number,
     signal: AbortSignal
+  ): Promise<Incoming | undefined>
+  /**
+   * Loads `upcoming` on a second engine at zero gain without playing it.
+   *
+   * @returns `undefined` when the engine could not be prepared
+   */
+  prepare(
+    upcoming: MediaItem,
+    signal: AbortSignal
+  ): Promise<MediaEngine | undefined>
+  /**
+   * Plays a prepared engine and ramps it up over `seconds`; the outgoing one
+   * fades out only when `shouldFadeOut` (a gapless hand-over lets it end).
+   */
+  start(
+    engine: MediaEngine,
+    uid: string,
+    outgoing: MediaEngine,
+    seconds: number,
+    shouldFadeOut: boolean
   ): Promise<Incoming | undefined>
   /** Destroys `engine` once its fade-out is over. */
   retire(engine: MediaEngine, seconds: number): void
@@ -64,7 +86,7 @@ export const createCrossfader = ({
     get isBusy() {
       return retiring.size > 0
     },
-    async begin(upcoming, outgoing, seconds, signal) {
+    async prepare(upcoming, signal) {
       const engine = await registry.spawn(upcoming.kind).catch(() => undefined)
       if (!engine) return undefined
       try {
@@ -73,14 +95,27 @@ export const createCrossfader = ({
         engine.setVolume(0)
         await engine.load(upcoming, { startAt: 0, signal })
         if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
+      } catch {
+        engine.destroy()
+        return undefined
+      }
+      return engine
+    },
+    async start(engine, uid, outgoing, seconds, shouldFadeOut) {
+      try {
         await engine.play()
       } catch {
         engine.destroy()
         return undefined
       }
       engine.fadeTo?.(getVolume(), seconds * 1000)
-      outgoing.fadeTo?.(0, seconds * 1000)
-      return { uid: upcoming.uid, engine }
+      if (shouldFadeOut) outgoing.fadeTo?.(0, seconds * 1000)
+      return { uid, engine, overlapSeconds: shouldFadeOut ? seconds : 1 }
+    },
+    async begin(upcoming, outgoing, seconds, signal) {
+      const engine = await this.prepare(upcoming, signal)
+      if (!engine) return undefined
+      return this.start(engine, upcoming.uid, outgoing, seconds, true)
     },
     retire(engine, seconds) {
       retiring.set(
