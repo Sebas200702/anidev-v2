@@ -40,7 +40,7 @@ import {
   UPSTREAM_REFERER_CANDIDATES,
 } from '../../constants'
 import { assertUpstreamHostAllowed, getUpstreamHeaders } from '../../hosts'
-import { streamUpstreamError } from '../../errors'
+import { streamSubtitleUnavailable, streamUpstreamError } from '../../errors'
 import type {
   UpstreamHeaders,
   UpstreamTarget,
@@ -286,6 +286,9 @@ export const fetchUpstreamStream = async (
   }
   if (!response.ok) {
     await response.body?.cancel().catch(() => {})
+    if (target.kind === 'vtt' && response.status < 500) {
+      throw streamSubtitleUnavailable({ status: response.status })
+    }
     throw streamUpstreamError({ url: target.url, status: response.status })
   }
   return response

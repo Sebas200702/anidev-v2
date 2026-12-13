@@ -22,7 +22,7 @@
  *    {@linkcode PROXY_A_URL}/{@linkcode PROXY_B_URL} below.
  *
  * What breaks when nobody acts, and what users see:
- * - Rotated seal key: every `episode_source.src` token unseals to garbage →
+ * - Rotated seal key: every cached source `src` token unseals to garbage →
  *   every stream request answers `400 STREAM_SOURCE_INVALID`; the player
  *   shows a source error and nothing plays.
  * - Rotated provider hosts: `400 STREAM_HOST_NOT_ALLOWED` per request.
@@ -67,7 +67,7 @@ export const PROXY_SUFFIXES: Record<StreamProxyKind, string> = {
  * proxy accepted on 2026-12-08 (`https://strm.cx/`, `https://ultracloud.cc/`);
  * `https://miruro.tv/` is NEVER sent — the live proxy answers 500 to it and
  * fetching the source site is out of scope. Rows may override per-request
- * through the `episode_source.headers` jsonb (see {@linkcode SAFE_ROW_HEADER_NAMES}).
+ * through the cached source `headers` (see {@linkcode SAFE_ROW_HEADER_NAMES}).
  */
 export const UPSTREAM_HOST_HEADERS: Record<string, UpstreamHeaders> = {
   'echomeadow.glowmoon.top': {

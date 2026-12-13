@@ -54,4 +54,53 @@ describe('normalizeToWebVtt', () => {
       'WEBVTT\n\n1\n00:01:02.345 --> 00:01:05.678\nOne, two, three.\n'
     )
   })
+
+  describe('ASS input', () => {
+    const ass = [
+      '[Script Info]',
+      'ScriptType: v4.00+',
+      '',
+      '[V4+ Styles]',
+      'Format: Name, Fontname',
+      'Style: Default,Arial',
+      '',
+      '[Events]',
+      'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text',
+      'Dialogue: 0,0:00:06.00,0:00:09.50,Default,,0,0,0,,See you, {\\i1}space{\\i0} cowboy.',
+      'Dialogue: 0,0:00:01.05,0:00:04.00,Default,,0,0,0,,Hello, Spike!\\NSecond line',
+      'Comment: 0,0:00:10.00,0:00:11.00,Default,,0,0,0,,not a cue',
+      'Dialogue: 0,0:00:12.00,0:00:13.00,Default,,0,0,0,,{\\p1}m 0 0 l 10 10{\\p0}',
+      'Dialogue: 0,0:00:14.00,0:00:15.00,Default,,0,0,0,,Tom & <Jerry>',
+    ].join('\r\n')
+
+    it('converts Dialogue events into sorted WEBVTT cues', () => {
+      expect(normalizeToWebVtt(ass)).toBe(
+        [
+          'WEBVTT',
+          '',
+          '00:00:01.050 --> 00:00:04.000',
+          'Hello, Spike!',
+          'Second line',
+          '',
+          '00:00:06.000 --> 00:00:09.500',
+          'See you, <i>space</i> cowboy.',
+          '',
+          '00:00:14.000 --> 00:00:15.000',
+          'Tom &amp; &lt;Jerry&gt;',
+          '',
+        ].join('\n')
+      )
+    })
+
+    it('honors the Format line field order', () => {
+      const reordered = [
+        '[Events]',
+        'Format: Start, End, Text',
+        'Dialogue: 1:02:03.45,1:02:05.00,Hi, there',
+      ].join('\n')
+      expect(normalizeToWebVtt(reordered)).toBe(
+        'WEBVTT\n\n01:02:03.450 --> 01:02:05.000\nHi, there\n'
+      )
+    })
+  })
 })

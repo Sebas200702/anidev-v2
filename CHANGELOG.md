@@ -3,6 +3,108 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.40.1](https://github.com/Sebas200702/anidev-v2/compare/v0.40.0...v0.40.1) (2026-12-12)
+
+### Bug Fixes
+
+- **e2e:** destructure fixtures in the live manga skip hook ([4df64b6](https://github.com/Sebas200702/anidev-v2/commit/4df64b64783bf3f94b4d33ca85d6a66aff09bd04))
+- **quality:** resolve open SonarQube code smells ([9992263](https://github.com/Sebas200702/anidev-v2/commit/999226398e843e6cd3e1b2f840e641325d33d802))
+
+## [0.40.0](https://github.com/Sebas200702/anidev-v2/compare/v0.39.0...v0.40.0) (2026-12-12)
+
+### Features
+
+- **db:** add party_room and party_member tables ([172b4e8](https://github.com/Sebas200702/anidev-v2/commit/172b4e8161eff360676bc4bc1b0cf1698a745944))
+- **party:** add command sequencer with revision CAS and idempotency ([96e8e0e](https://github.com/Sebas200702/anidev-v2/commit/96e8e0e5e1d5582ca065b21b783aff3f8599869e))
+- **party:** add event publisher, pub/sub hub and SSE stream ([67f818d](https://github.com/Sebas200702/anidev-v2/commit/67f818d09a8eeda82cd770fa006789b56ce2b7ee))
+- **party:** add member repository, request schemas and room service ([22b226e](https://github.com/Sebas200702/anidev-v2/commit/22b226ec710cce6d1a950d488292790bb9f7a7e8))
+- **party:** add room repository, role policy and password helpers ([f5ff285](https://github.com/Sebas200702/anidev-v2/commit/f5ff285b02f26f80902caf7e9ac7db155ad2cd9d))
+- **party:** add room REST routes and SSE endpoint ([6533de5](https://github.com/Sebas200702/anidev-v2/commit/6533de5c979311b771402fd6e7c3b7fecb1dd8da))
+- **party:** add server-authoritative room queue with per-room command lock ([9351b42](https://github.com/Sebas200702/anidev-v2/commit/9351b428ebd7c429d9d111dc50d3173f86bc73b3))
+- **party:** close idle rooms with a lazy in-process sweeper ([0841450](https://github.com/Sebas200702/anidev-v2/commit/0841450b02ced700f26019641e583a0576d26987))
+- **party:** store live playback state in Dragonfly ([98d289a](https://github.com/Sebas200702/anidev-v2/commit/98d289ac5b3adbe912fa896087b260a28c4c5569))
+
+### Documentation
+
+- **party:** add spec, player contract and party rate-limit bucket ([cb12639](https://github.com/Sebas200702/anidev-v2/commit/cb12639a8062edd27bd7b54766826a3ccb22cf82))
+- **party:** document the server-owned room queue and refresh README and AGENTS ([3e74c05](https://github.com/Sebas200702/anidev-v2/commit/3e74c054a920e17ada9c70be40a16c044efd95f3))
+- **roadmap:** rewrite with real state and add AniParty ([997234e](https://github.com/Sebas200702/anidev-v2/commit/997234e46fcde24c4ef2a2f3c1d6d58ab2910b2f))
+- apply Biome markdown formatting ([f755a55](https://github.com/Sebas200702/anidev-v2/commit/f755a553aa14c3db829da44a56237090ee2f3999))
+
+## [0.39.0](https://github.com/Sebas200702/anidev-v2/compare/v0.38.1...v0.39.0) (2026-12-12)
+
+### Features
+
+- **streaming:** recover and follow sources through the playback cache ([829dbc0](https://github.com/Sebas200702/anidev-v2/commit/829dbc0a31453fabbc2b2d8608fec5091e74c9a6))
+- **streaming:** renew sources silently and drop the episode source tables ([ba7085d](https://github.com/Sebas200702/anidev-v2/commit/ba7085dfd766c8dd5b73d40ff298430626700063))
+- **streaming:** serve sources from a 24h playback cache keyed by composite refs ([95a40ca](https://github.com/Sebas200702/anidev-v2/commit/95a40ca11d70c5d44082018c45b5885cdf35684b))
+
+### Bug Fixes
+
+- **streaming:** recover and repair sources with a complete resolve ([dd97834](https://github.com/Sebas200702/anidev-v2/commit/dd978349d948bf09e66e61da4aae2f35d9080049))
+
+### Continuous Integration
+
+- **sonar:** exclude documentation from SonarQube Cloud analysis ([f447ef3](https://github.com/Sebas200702/anidev-v2/commit/f447ef36107465627f26779db649597b1eb5b326))
+
+### Documentation
+
+- **odd:** track episode-source-cache feature ([904ab0c](https://github.com/Sebas200702/anidev-v2/commit/904ab0cf7eba9e7e1deb76a103692a46fc8b2b68))
+- **player:** add mockups for every player experience ([1d1542c](https://github.com/Sebas200702/anidev-v2/commit/1d1542cc02b988a95b0101f6d209c5cd24fe231a))
+- **player:** approve the mockups and start construction ([9c71793](https://github.com/Sebas200702/anidev-v2/commit/9c717932ed360e5836040c8a2698a104213af6f8))
+- **player:** fix the next-step line in the feature log ([a71d097](https://github.com/Sebas200702/anidev-v2/commit/a71d0971d68424a5bb945c94e31016890c2487f3))
+- **player:** give the docked bar its own identity and apply round-5 feedback ([251350f](https://github.com/Sebas200702/anidev-v2/commit/251350f53fb0b32ed45ad983086eb414f382c2c6))
+- **player:** put docked video controls below the video ([bc9f0a0](https://github.com/Sebas200702/anidev-v2/commit/bc9f0a09a16923cee375c206f9af1334cb90b048))
+- **player:** rebuild mockups with real data and review feedback ([4485b76](https://github.com/Sebas200702/anidev-v2/commit/4485b766befbd3bf3faca0920e7d04d1b628e474))
+- **player:** restore the generic queue row for music ([430d0ec](https://github.com/Sebas200702/anidev-v2/commit/430d0ec0c9ca69ad891bce326106cd83a2351cbc))
+- **player:** use the MEJORA control in the fullscreen bar ([a7d71a9](https://github.com/Sebas200702/anidev-v2/commit/a7d71a962734f3aa88d4a3a6d61adf0351e3b768))
+- **player:** use the search song card for music queue rows ([0ebaecf](https://github.com/Sebas200702/anidev-v2/commit/0ebaecfa199019653ea5e794ac632a3323a4a658))
+
+## [0.38.1](https://github.com/Sebas200702/anidev-v2/compare/v0.38.0...v0.38.1) (2026-12-12)
+
+### Bug Fixes
+
+- **streaming:** answer dead subtitle files with 404 instead of a retryable 503 ([bb19b84](https://github.com/Sebas200702/anidev-v2/commit/bb19b84885e0a3f6b2aecaba79bb97c0deb3527c))
+- **streaming:** convert ASS subtitles to WEBVTT in the proxy ([201511b](https://github.com/Sebas200702/anidev-v2/commit/201511bd8803b6b2c673933ae4ef2d28f349d5fe))
+
+## [0.38.0](https://github.com/Sebas200702/anidev-v2/compare/v0.37.4...v0.38.0) (2026-12-12)
+
+### Features
+
+- **manga:** add chapter list service, silent refresher and provider client ([b78a941](https://github.com/Sebas200702/anidev-v2/commit/b78a9413d3bb9c9ca68a88ae4433c6ba447b8ac9))
+- **manga:** add chapter pages resolver, signed image proxy and image rate-limit bucket ([3576b8c](https://github.com/Sebas200702/anidev-v2/commit/3576b8c66e36f1b711c5407f7ab9758303c1a22a))
+- **manga:** add manga detail page, silent chapter list and minimal reader ([09cf8f0](https://github.com/Sebas200702/anidev-v2/commit/09cf8f093e6acb8a6bdfbe1c9d67131f88684e76))
+- **manga:** add manga_chapter and manga_chapter_source tables ([ed8c376](https://github.com/Sebas200702/anidev-v2/commit/ed8c376fb8cc2f74d453b9c3a65485e3e70e4b9d))
+- **manga:** cache proxied page images in Dragonfly with request coalescing ([be8a87e](https://github.com/Sebas200702/anidev-v2/commit/be8a87e40a67b078062867d936237894cdee1492))
+- **manga:** rotate throttled image retries through the scraper proxy pool ([5c936d2](https://github.com/Sebas200702/anidev-v2/commit/5c936d2b8f533d9de7300c596e00ca3db2148387))
+
+### Bug Fixes
+
+- **manga:** give the language-summary reduce an initial value ([02710ea](https://github.com/Sebas200702/anidev-v2/commit/02710eaf7898c1a71607cb9224613a5e460690c8))
+- **manga:** retry throttled image fetches and add optional egress proxy for the last attempt ([3eb28f8](https://github.com/Sebas200702/anidev-v2/commit/3eb28f80ac5a56192dd2323e41e3ee6a2b3ea5ad))
+- **manga:** retry transient image fetch failures, type upstream errors and add live reader e2e ([6c407cf](https://github.com/Sebas200702/anidev-v2/commit/6c407cfb3091f05e70190a9d657524f7909c9571))
+
+### Documentation
+
+- **manga:** add source audit report and manga-sources feature doc ([7592f3f](https://github.com/Sebas200702/anidev-v2/commit/7592f3f09e1ade513268fdc2ed5ce56d894672ce))
+- **manga:** close feature doc after integration and gate ([13c4349](https://github.com/Sebas200702/anidev-v2/commit/13c434967ad74c05d27e59b33d68078d305e5bfe))
+- **manga:** mark T5 and T6 done in feature doc ([66e11a1](https://github.com/Sebas200702/anidev-v2/commit/66e11a17430b6a405e07a4c7e8454443903d6421))
+- **manga:** record image cache, source measurement and proxy-pool decision ([eda66ff](https://github.com/Sebas200702/anidev-v2/commit/eda66ff0fa4658ea56c1409194038fd46b4efd99))
+- **manga:** record scraper T2 and T3 completion ([9105d4e](https://github.com/Sebas200702/anidev-v2/commit/9105d4e648f32dfe7038f1e646078c6e1fe58ee6))
+- **manga:** record T4 progress in feature doc ([26cf11c](https://github.com/Sebas200702/anidev-v2/commit/26cf11c229b252be3777fb93467305eb80587a35))
+- **manga:** record T5 and T6 progress in feature doc ([55adb34](https://github.com/Sebas200702/anidev-v2/commit/55adb341afc3308e6122c5ce356fd9964dc94528))
+
+## [0.37.4](https://github.com/Sebas200702/anidev-v2/compare/v0.37.3...v0.37.4) (2026-12-12)
+
+### Performance Improvements
+
+- **media:** serve the highest-resolution background variant ([eb81086](https://github.com/Sebas200702/anidev-v2/commit/eb81086d9efaf31816b390af102c76e1c7b8984e))
+
+### Documentation
+
+- **player:** add unified media player architecture and requirements ([61e57a3](https://github.com/Sebas200702/anidev-v2/commit/61e57a37af4320b8f47ecc04d4fa07454c44ade2))
+- **player:** format architecture docs with Biome ([4c4e0a4](https://github.com/Sebas200702/anidev-v2/commit/4c4e0a48a6f734047b546cb19d084280289b9be4))
+
 ## [0.37.3](https://github.com/Sebas200702/anidev-v2/compare/v0.37.2...v0.37.3) (2026-12-12)
 
 ### Bug Fixes

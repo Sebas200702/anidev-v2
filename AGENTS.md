@@ -253,7 +253,7 @@ Pick the lowest layer that proves the behavior: default to unit; reach for integ
 ```
 src/config/     → env validation (Zod, eager at import), site config, public routes
 src/lib/        → infrastructure: auth, db, cache, monitoring
-src/domains/    → business slices: anime/ auth/ media/ music/ user/
+src/domains/    → business slices: anime/ auth/ manga/ media/ music/ party/ people/ producer/ search/ seo/ streaming/ user/
 src/pages/      → Astro pages + API routes (file-based routing)
 src/middleware/  → session middleware (auth-middleware.ts, registered in astro.config.mjs)
 src/shared/     → cross-cutting: http/ errors/ schemas/ layouts/ components/ utils/
@@ -268,6 +268,8 @@ Each domain has: `cache/ components/ errors/ mappers/ repositories/ schemas/ ser
 - `media` — image proxy/optimization (`sharp`) + Redis cache
 - `auth` — Better Auth plumbing, login/register/session
 - `user` — user resources, policies
+- `manga`, `people`, `producer`, `search`, `seo`, `streaming` — catalog, taxonomy, search, sitemaps and the stream/provider pipeline
+- `party` — AniParty synchronized rooms: room/member persistence, live playback + queue state in Dragonfly, command sequencer, SSE (spec in `docs/specs/party/`)
 
 Strict barrel exports at every level.
 
@@ -400,7 +402,7 @@ los props vive en la URL** — cada combinación es un link compartible y el bot
 
 ## Path Aliases (tsconfig + Vite)
 
-`@`, `@styles`, `@anime`, `@auth`, `@media`, `@music`, `@search`, `@producer`, `@seo`, `@people`, `@user`, `@shared`, `@lib`, `@config`, `@middleware`, `@layouts`, `@http`, `@components`, `@hooks`, `@stores`, `@utils`, `@db` — all map to `src/` subdirectories (confirmed in `tsconfig.json`, `astro.config.mjs`, and `vitest.config.ts`). Use these instead of relative imports. Each domain has its own alias (`@anime`, `@auth`, `@manga`, `@media`, `@music`, `@people`, `@producer`, `@search`, `@seo`, `@user` → `src/domains/*`); the old generic `@domains/*` is removed and blocked by Biome's `noRestrictedImports` (along with `@/shared/*`, `@/domains/*`, `@/lib/*`). `@hooks` (`src/shared/hooks/`) and `@stores` (`src/shared/stores/`) are reserved for client-side React hooks and Zustand stores — the directories do not exist yet; create them with the first feature that needs them.
+`@`, `@styles`, `@anime`, `@auth`, `@media`, `@music`, `@party`, `@search`, `@producer`, `@seo`, `@people`, `@user`, `@shared`, `@lib`, `@config`, `@middleware`, `@layouts`, `@http`, `@components`, `@hooks`, `@stores`, `@utils`, `@db` — all map to `src/` subdirectories (confirmed in `tsconfig.json`, `astro.config.mjs`, and `vitest.config.ts`). Use these instead of relative imports. Each domain has its own alias (`@anime`, `@auth`, `@manga`, `@media`, `@music`, `@party`, `@people`, `@producer`, `@search`, `@seo`, `@user` → `src/domains/*`); the old generic `@domains/*` is removed and blocked by Biome's `noRestrictedImports` (along with `@/shared/*`, `@/domains/*`, `@/lib/*`). `@hooks` (`src/shared/hooks/`) and `@stores` (`src/shared/stores/`) are reserved for client-side React hooks and Zustand stores — the directories do not exist yet; create them with the first feature that needs them.
 
 ## API Route Patterns
 
@@ -409,7 +411,7 @@ Two composition styles:
 1. `withZodValidation(schema)(handler)` — validates `{ params, query, body }` as single Zod object, returns 400 on failure
 2. Error handling: `withErrorHandling(handler)` (try/catch wrapper) OR manual try/catch + `mapErrorToHttp(error)`
 
-`withZodValidation` reads JSON only (1 MiB cap). File uploads skip it: profile image routes (`PUT /api/user/:userId/avatar|banner`, `multipart/form-data`) call `readImageUpload(request)` from `@user/utils/image-upload` inside `withErrorHandling`, after the session/owner/storage checks, so rejected callers never make the server buffer the body (5 MiB cap, `413 REQUEST_TOO_LARGE`, `415 UNSUPPORTED_MEDIA_TYPE`). Uploads are rate-limited separately (`rl:upload:<ip>`, 10/min), and so is the list import (`POST /api/user/lists/import`, `rl:import:<ip>`, 5/min). `/media` has two buckets: the middleware applies a loose `rl:media-hit:<ip>` ceiling (3000/min) to every request, and the route charges the strict `rl:media:<ip>` budget (300/min) only on cache misses, streamed media and `400`s (`chargeMediaMiss` / `withMediaMissBudget` in `@middleware/rate-limit`). Uploaded objects live in `@lib/storage` under server-generated keys and are served from `S3_PUBLIC_URL`, not `/media`.
+`withZodValidation` reads JSON only (1 MiB cap). File uploads skip it: profile image routes (`PUT /api/user/:userId/avatar|banner`, `multipart/form-data`) call `readImageUpload(request)` from `@user/utils/image-upload` inside `withErrorHandling`, after the session/owner/storage checks, so rejected callers never make the server buffer the body (5 MiB cap, `413 REQUEST_TOO_LARGE`, `415 UNSUPPORTED_MEDIA_TYPE`). Uploads are rate-limited separately (`rl:upload:<ip>`, 10/min), and so is the list import (`POST /api/user/lists/import`, `rl:import:<ip>`, 5/min). `/api/party-rooms/**` shares one bucket (`rl:party:<ip>`, 300/min; `PARTY_PATH` in `@middleware/rate-limit`). `/media` has two buckets: the middleware applies a loose `rl:media-hit:<ip>` ceiling (3000/min) to every request, and the route charges the strict `rl:media:<ip>` budget (300/min) only on cache misses, streamed media and `400`s (`chargeMediaMiss` / `withMediaMissBudget` in `@middleware/rate-limit`). Uploaded objects live in `@lib/storage` under server-generated keys and are served from `S3_PUBLIC_URL`, not `/media`.
 
 Response envelope: `{ data, status, error?, code?, meta? }`. Error codes in `src/shared/errors/codes.ts`. HTTP mapping in `src/shared/errors/map-error-to-http.ts`. `InfraError` maps to 503 with a `Retry-After` header and the original `code` preserved (e.g. `DB_ERROR`); stale-serve responses surface `meta.stale === true` as an `x-stale: true` header via `jsonResponse`. Dependencies are probed per-component by `GET /api/health/readiness` (200 when all up, 503 under the `/api/health` public prefix).
 
@@ -424,7 +426,7 @@ Response envelope: `{ data, status, error?, code?, meta? }`. Error codes in `src
 
 ## Auth & Middleware
 
-- **Public routes** (prefix-matched): `/`, `/api/auth/login`, `/api/auth/register`, `/api/auth/sign-in/google`, `/api/auth/callback/google`, `/api/anime`, `/api/manga`, `/api/music`, `/api/search`, `/api/producers`, `/api/characters`, `/api/people`, `/api/health`, `/media`, `/showcase`, `/sitemap.xml`, `/sitemaps`, `/robots.txt`
+- **Public routes** (prefix-matched): `/`, `/api/auth/login`, `/api/auth/register`, `/api/auth/sign-in/google`, `/api/auth/callback/google`, `/api/anime`, `/api/manga`, `/api/music`, `/api/search`, `/api/producers`, `/api/characters`, `/api/people`, `/api/playlists`, `/api/stream`, `/api/health`, `/media`, `/showcase`, `/design-system`, `/sitemap.xml`, `/sitemaps`, `/robots.txt`
 - Middleware populates `locals.user` / `locals.session` via `resolveAuthActor()` (swallows errors, returns null)
 - For strict auth in API routes: `sessionService.getSession()` throws typed errors
 
@@ -433,7 +435,7 @@ Response envelope: `{ data, status, error?, code?, meta? }`. Error codes in `src
 Validated eagerly at import via Zod in `src/config/env.ts` — missing required vars = immediate crash.
 
 - **Required**: `DATABASE_URL`, `REDIS_URL`, `APP_BASE_URL`, `BETTER_AUTH_SECRET` (≥32 chars)
-- **Optional**: `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` (both or neither; enable Google sign-in, redirect URI `${APP_BASE_URL}/api/auth/callback/google`; without them the Google routes answer `404 PROVIDER_NOT_CONFIGURED`), `S3_ENDPOINT` + `S3_BUCKET` + `S3_ACCESS_KEY_ID` + `S3_SECRET_ACCESS_KEY` + `S3_PUBLIC_URL` (all or none; S3-compatible storage for profile avatar/banner uploads — Cloudflare R2 or self-hosted MinIO, see `.env.example`; `S3_REGION` defaults to `auto`, `S3_FORCE_PATH_STYLE` to `true` (set `false` for R2); without them the upload routes answer `404 STORAGE_NOT_CONFIGURED` and `S3_PUBLIC_URL`'s origin is not added to the CSP `img-src`), `MAL_CLIENT_ID` (MyAnimeList API client id for list import; without it `POST /api/user/lists/import` with `provider: 'mal'` answers `404 PROVIDER_NOT_CONFIGURED`; AniList needs no credential), `SENTRY_DSN` (monitoring no-ops when absent), `PUBLIC_SENTRY_DSN` (client-exposed mirror of `SENTRY_DSN` for browser error capture; no-op when unset, not validated by `env.ts` — read via `import.meta.env` in `sentry.client.config.ts`), `LOG_LEVEL` (trace|debug|info|warn|error|fatal), `NODE_ENV` (defaults to `development`)
+- **Optional**: `STREAM_SIGNING_SECRET` (HMAC for signed `/api/stream` URLs; unset → `404 STREAM_NOT_CONFIGURED`), `MIRURO_SEAL_KEY`, `PROVIDER_SERVICE_URL` + `PROVIDER_SERVICE_SECRET` + `PROVIDER_SERVICE_TIMEOUT_MS` (on-demand episode source resolver; unset disables lazy refresh), `MANGA_IMAGE_PROXIES_FILE` + `MANGA_IMAGE_PROXY_USER` + `MANGA_IMAGE_PROXY_PASS` (manga image proxy), `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` (both or neither; enable Google sign-in, redirect URI `${APP_BASE_URL}/api/auth/callback/google`; without them the Google routes answer `404 PROVIDER_NOT_CONFIGURED`), `S3_ENDPOINT` + `S3_BUCKET` + `S3_ACCESS_KEY_ID` + `S3_SECRET_ACCESS_KEY` + `S3_PUBLIC_URL` (all or none; S3-compatible storage for profile avatar/banner uploads — Cloudflare R2 or self-hosted MinIO, see `.env.example`; `S3_REGION` defaults to `auto`, `S3_FORCE_PATH_STYLE` to `true` (set `false` for R2); without them the upload routes answer `404 STORAGE_NOT_CONFIGURED` and `S3_PUBLIC_URL`'s origin is not added to the CSP `img-src`), `MAL_CLIENT_ID` (MyAnimeList API client id for list import; without it `POST /api/user/lists/import` with `provider: 'mal'` answers `404 PROVIDER_NOT_CONFIGURED`; AniList needs no credential), `SENTRY_DSN` (monitoring no-ops when absent), `PUBLIC_SENTRY_DSN` (client-exposed mirror of `SENTRY_DSN` for browser error capture; no-op when unset, not validated by `env.ts` — read via `import.meta.env` in `sentry.client.config.ts`), `LOG_LEVEL` (trace|debug|info|warn|error|fatal), `NODE_ENV` (defaults to `development`)
 - **Note**: `BETTER_AUTH_URL` is NOT a separate variable — the base URL is `APP_BASE_URL`.
 
 ## Skills & Key Guidelines
@@ -536,7 +538,7 @@ Never `throw new Error(...)` generic, never `console.log(error)` as handling. Us
 
 - Better Auth CLI commands are preconfigured with correct path: `--config src/lib/auth/server.ts` — do not change it
 - Cache TTL values in **seconds** (`CacheTtl` enum in `src/lib/cache/config.ts`)
-- No `.tsx` React components exist yet (React is configured but unused) — keep it that way unless a change requires it
+- React is used only for islands that need it (e.g. the `videojs-episode-player` `.tsx` components); every other component stays an `.astro` SFC
 - **Migrations are local-only for agents** — `bun run db:migrate` / `db:generate` target the local dev database (`drizzle.config.ts` reads `.env`). Never run migrations against, connect to, or point DB tooling at a production/remote database. Production schema changes are performed manually by the maintainer, outside this repo — there is no production migration command here, and agents must not create one.
 - Auth middleware uses cookie markers (`session_token=`, `session_data=`) — do not rename without updating middleware
 - Sentry no-ops when `SENTRY_DSN` is absent — safe to call `init*` unconditionally

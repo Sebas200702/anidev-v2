@@ -20,6 +20,7 @@
       "@media/*": ["./src/domains/media/*"],
       "@music/*": ["./src/domains/music/*"],
       "@user/*": ["./src/domains/user/*"],
+      "@party/*": ["./src/domains/party/*"],
       "@search/*": ["./src/domains/search/*"],
       "@producer/*": ["./src/domains/producer/*"],
       "@seo/*": ["./src/domains/seo/*"],

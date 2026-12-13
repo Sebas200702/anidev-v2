@@ -1,8 +1,6 @@
 import { db } from '@db/client'
-import { episodeSource } from '@db/schemas/episode'
 import { episodeMedia } from '@db/schemas/episode-media'
 import { dbError } from '@shared/errors/db-errors'
-import { EPISODE_STREAM_MEDIA_TYPE } from '@media/constants'
 import type { MediaAsset } from '@media/types/media-types'
 import { and, asc, eq } from 'drizzle-orm'
 import type { GetEpisodeMediaByTypeParams } from './types'
@@ -15,10 +13,9 @@ import type { GetEpisodeMediaByTypeParams } from './types'
  * ingestion pipeline under `EPISODE_THUMBNAIL_MEDIA_TYPE`), ordered by
  * `priority` then `id` so the preferred variant wins.
  *
- * `episode_source` holds **streamed** sources (video/subtitles) and has no
- * media type, so it stays as the fallback for types that are not present in
- * `episode_media`: the raw-stream path keeps working while thumbnails resolve
- * from the right table.
+ * Streamed sources (video/subtitles) are not stored: they are resolved on
+ * demand and cached by the streaming domain, so this repository never
+ * answers for them.
  *
  * @param params - Episode id and requested media type
  * @returns Matching assets, or `[]` when the episode has none
@@ -41,29 +38,11 @@ export const episodeMediaRepository = {
         )
         .orderBy(asc(episodeMedia.priority), asc(episodeMedia.id))
 
-      if (rows.length > 0) {
-        return rows.map((row) => ({
-          id: row.id,
-          mediaType: row.mediaType,
-          src: row.src,
-          size: row.size,
-        }))
-      }
-
-      if (mediaType !== EPISODE_STREAM_MEDIA_TYPE) return []
-
-      // Fallback: fuentes en streaming (vídeo/subtítulos) viven en episode_source.
-      const sources = await db
-        .select()
-        .from(episodeSource)
-        .where(eq(episodeSource.episodeId, episodeId))
-        .orderBy(asc(episodeSource.id))
-
-      return sources.map((row) => ({
+      return rows.map((row) => ({
         id: row.id,
-        mediaType,
+        mediaType: row.mediaType,
         src: row.src,
-        size: null,
+        size: row.size,
       }))
     } catch (error) {
       throw dbError(

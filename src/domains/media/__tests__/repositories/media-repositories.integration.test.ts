@@ -78,10 +78,6 @@ describe.skipIf(!enabled)('media repositories (integration)', () => {
       `INSERT INTO episode (id, anime_id, title, number) VALUES ($1,$2,'E2E Episode',1) ON CONFLICT (id) DO NOTHING`,
       [EPISODE, ANIME]
     )
-    await pool.query(
-      `INSERT INTO episode_source (episode_id, src, provider, format, audio) VALUES ($1,'http://cdn/ep.mp4','test','mp4','sub') ON CONFLICT DO NOTHING`,
-      [EPISODE]
-    )
 
     const mod = await Promise.all([
       import('@media/repositories/anime-media'),
@@ -101,9 +97,6 @@ describe.skipIf(!enabled)('media repositories (integration)', () => {
 
   afterAll(async () => {
     if (!pool) return
-    await pool.query('DELETE FROM episode_source WHERE episode_id = $1', [
-      EPISODE,
-    ])
     await pool.query('DELETE FROM episode WHERE id = $1', [EPISODE])
     await pool.query(
       'DELETE FROM music_resolution WHERE music_version_id = $1',
@@ -164,15 +157,11 @@ describe.skipIf(!enabled)('media repositories (integration)', () => {
     expect(video[0]).toMatchObject({ src: 'http://cdn/v.mp4' })
   })
 
-  it('maps episode sources into media assets', async () => {
+  it('does not serve streamed sources as episode media', async () => {
     const rows = await repos.episode.getMediaByEntityAndType({
       mediaType: 'video',
       episodeId: EPISODE,
     })
-    expect(rows[0]).toMatchObject({
-      mediaType: 'video',
-      src: 'http://cdn/ep.mp4',
-      size: null,
-    })
+    expect(rows).toEqual([])
   })
 })

@@ -52,9 +52,9 @@ const report = (body: unknown, ip = '1.2.3.4') =>
   })
 
 const signed = (expiry = nowSeconds() + 3600) => ({
-  sourceId: '113',
+  sourceId: '9.sun.sub',
   expiry: String(expiry),
-  hmac: signStreamSource('113', String(expiry)),
+  hmac: signStreamSource('9.sun.sub', String(expiry)),
 })
 
 beforeEach(() => {
@@ -68,7 +68,7 @@ describe('POST /api/stream/failures', () => {
     const res = await report(signed())
     expect(res.status).toBe(204)
     expect(recordReportedFailure).toHaveBeenCalledExactlyOnceWith(
-      113,
+      '9.sun.sub',
       '1.2.3.4'
     )
   })
@@ -81,7 +81,7 @@ describe('POST /api/stream/failures', () => {
   })
 
   it('answers 403 for a signature minted for another source', async () => {
-    const res = await report({ ...signed(), sourceId: '114' })
+    const res = await report({ ...signed(), sourceId: '9.bee.sub' })
     expect(res.status).toBe(403)
     expect(recordReportedFailure).not.toHaveBeenCalled()
   })
@@ -94,7 +94,8 @@ describe('POST /api/stream/failures', () => {
 
   it.each([
     ['missing fields', {}],
-    ['non-numeric id', { ...signed(), sourceId: 'abc' }],
+    ['malformed ref', { ...signed(), sourceId: 'abc' }],
+    ['bare numeric id', { ...signed(), sourceId: '113' }],
     ['extra fields', { ...signed(), episodeId: 9 }],
     ['malformed json', '{nope'],
   ])('answers 400 for %s', async (_name, body) => {
@@ -113,7 +114,7 @@ describe('rate limit bucket', () => {
 })
 
 describe('proxy failure marking', () => {
-  const path = `113/1700086400/${'a'.repeat(64)}`
+  const path = `9.sun.sub/1700086400/${'a'.repeat(64)}`
   const callProxy = (p = path) =>
     (GET as RouteFn)({
       request: new Request(`http://localhost:4321/api/stream/${p}`),
@@ -126,7 +127,7 @@ describe('proxy failure marking', () => {
     handleStreamRequest.mockRejectedValue(upstreamError())
     const res = await callProxy()
     expect(res.status).toBe(503)
-    expect(recordSourceFailure).toHaveBeenCalledExactlyOnceWith(113)
+    expect(recordSourceFailure).toHaveBeenCalledExactlyOnceWith('9.sun.sub')
   })
 
   it('does not mark on success', async () => {

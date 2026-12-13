@@ -23,11 +23,11 @@
  */
 export function startFirstLoad(): void {
   if (document.readyState === 'complete') return
-  document.documentElement.setAttribute('data-navigating', '')
+  document.documentElement.dataset.navigating = ''
   const bar = document.querySelector<HTMLElement>('[data-navigation-progress]')
   if (!bar) return
   bar.dataset.active = 'false'
-  void bar.offsetWidth
+  bar.getBoundingClientRect() // forces a reflow so the next write animates
   bar.dataset.active = 'true'
 }
 

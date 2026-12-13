@@ -75,7 +75,9 @@ export interface PlaybackController {
 export function sortSourcesByPriority(
   sources: ReadonlyArray<EpisodePlaybackSource>
 ): EpisodePlaybackSource[] {
-  return [...sources].sort((a, b) => a.priority - b.priority || a.id - b.id)
+  return [...sources].sort(
+    (a, b) => a.priority - b.priority || a.id.localeCompare(b.id)
+  )
 }
 
 export function resolveInitialAudio(

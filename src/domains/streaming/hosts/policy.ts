@@ -13,7 +13,7 @@
  *
  * The map in `constants.ts` is only a set of TUNED referer/origin defaults for
  * hosts measured so far; an unknown host starts with the row headers and the
- * fetch layer learns what it needs. The `episode_source.headers` jsonb merges
+ * fetch layer learns what it needs. The cached source `headers` merge
  * ON TOP of the defaults, constrained to {@linkcode SAFE_ROW_HEADER_NAMES} so a
  * poisoned row cannot inject auth or hop-by-hop headers. Headers are consumed
  * server-side only — they are never serialized to the client.

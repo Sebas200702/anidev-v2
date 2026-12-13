@@ -42,8 +42,11 @@ export const magazineActiveSql = (): SQL =>
   sql`bool_or(lower(status) IN ${boundList(SEARCH_MAGAZINE_ACTIVE_STATUSES)}) AS active`
 
 /** `WHERE …` of the given conditions; nothing when there are none. */
-const whereOf = (conditions: SQL[]): SQL =>
-  conditions.length ? sql`WHERE ${sql.join(conditions, sql` AND `)}` : sql``
+const whereOf = (conditions: SQL[]): SQL => {
+  if (!conditions.length) return sql``
+  const and = sql` AND `
+  return sql`WHERE ${sql.join(conditions, and)}`
+}
 
 const minTitlesSql = ({ minTitles }: ProducerSearchQuery): SQL[] =>
   minTitles ? [sql`w.works >= ${minTitles}`] : []

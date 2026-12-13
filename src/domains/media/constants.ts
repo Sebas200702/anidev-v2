@@ -39,14 +39,6 @@ export const STREAMED_ENTITY_IMAGE_TYPES = new Set<string>([
 /** Media types served by the raw music proxy (`audioUrl` / `videoUrl`). */
 export const MUSIC_MEDIA_TYPES = new Set<string>(['audio', 'video'])
 
-/**
- * Episode media type backed by `episode_source` rows.
- *
- * @remarks Any other type only reads `episode_media`, so a typo never falls
- * back to streaming sources.
- */
-export const EPISODE_STREAM_MEDIA_TYPE = 'video'
-
 /** Cache-Control for placeholder images: short, never `immutable`. */
 export const PLACEHOLDER_CACHE_CONTROL = 'public, max-age=300'
 

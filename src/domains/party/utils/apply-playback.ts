@@ -1,0 +1,78 @@
+/**
+ * Pure transition of the playback state for a playback command.
+ *
+ * @module domains/party/utils/apply-playback
+ * @remarks
+ * Every transition re-anchors `positionAt` at the server's `nowMs`, so the
+ * position is derived from one clock and clients correct drift against it.
+ * Re-anchoring on a rate change keeps the time already played at the old speed.
+ */
+import type { PartyPlaybackCommand, PartyPlaybackState } from '@party/schemas'
+import { derivePosition } from './playback-position'
+
+const idleState = (nowMs: number): PartyPlaybackState => ({
+  uid: null,
+  status: 'idle',
+  positionAt: { position: 0, wallClock: nowMs },
+  rate: 1,
+})
+
+/** The state after `command`, without mutating `state`. */
+export const applyPlaybackCommand = (
+  state: PartyPlaybackState | undefined,
+  command: PartyPlaybackCommand,
+  nowMs: number
+): PartyPlaybackState => {
+  const current = state ?? idleState(nowMs)
+  const reached = derivePosition(current, nowMs)
+  const anchored = (position: number) => ({ position, wallClock: nowMs })
+
+  switch (command.type) {
+    case 'play':
+      return {
+        ...current,
+        status: 'playing',
+        positionAt: anchored(command.payload?.position ?? reached),
+      }
+    case 'pause':
+      return { ...current, status: 'paused', positionAt: anchored(reached) }
+    case 'seek':
+      return { ...current, positionAt: anchored(command.payload.position) }
+    case 'rate':
+      return {
+        ...current,
+        rate: command.payload.rate,
+        positionAt: anchored(reached),
+      }
+    case 'setCurrent':
+      return {
+        ...current,
+        uid: command.payload.uid,
+        status: command.payload.uid === null ? 'idle' : 'paused',
+        positionAt: anchored(0),
+      }
+  }
+}
+
+/**
+ * Switches the room to another item (or to none), rewound to the start.
+ *
+ * @remarks
+ * Queue navigation keeps a playing room playing; a paused or idle room stays
+ * paused. `uid: null` empties the player.
+ */
+export const switchCurrent = (
+  state: PartyPlaybackState | undefined,
+  uid: string | null,
+  nowMs: number
+): PartyPlaybackState => {
+  const current = state ?? idleState(nowMs)
+  const wasPlaying = current.status === 'playing'
+  const status = uid !== null && wasPlaying ? 'playing' : 'paused'
+  return {
+    ...current,
+    uid,
+    status: uid === null ? 'idle' : status,
+    positionAt: { position: 0, wallClock: nowMs },
+  }
+}

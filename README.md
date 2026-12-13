@@ -34,14 +34,15 @@ Astro 6 (SSR) · Drizzle ORM · Better Auth · Tailwind v4 · Zod 4 · Biome · 
 Today v2 ships the **backend foundation + API + minimal shell**; product features
 arrive incrementally, each tracked as an ODD feature (`odd/tasks/<feature>.md`):
 
-- ✅ API routes — `auth`, `anime`, `music`, `user`, `search-history` (Zod-validated, enveloped responses, response-schema validation in the wrapper)
-- ✅ Auth (session middleware) — Better Auth email/password
-- ✅ Cache layer (Dragonfly/Redis-compatible), image proxy (`media` domain)
-- ✅ Advanced catalog search — `season`/score filters, whitelist sort, indexed free-text (`pg_trgm`), fail-closed parental floor, per-user search history
-- ✅ Self-hosted infra — PostgreSQL, Dragonfly, Rustrak (docker compose local stack)
+- ✅ API — `auth` (email/password + Google), `anime` (+ episodes, playback, skip times, media, music), `manga` (+ chapters, pages), `music` (sources, preview, lyrics, play), `playlists`, `search`, `people`, `producers`, `characters`, `user` (profile, preferences, avatar/banner, lists, import, watch progress), `stream` and `party-rooms`; Zod-validated, enveloped responses, response-schema validation in the wrapper
+- ✅ Auth (session middleware), cache layer (Dragonfly), image proxy (`media` domain), rate limiting, request ids, CSP/security headers
+- ✅ Advanced catalog search — filters, whitelist sort, indexed free-text (`pg_trgm`), fail-closed parental floor, per-user search history
+- ✅ Streaming backend — episode sources on demand with a 24 h Dragonfly cache, signed `/api/stream` proxy with `Range`, AniSkip skip times
+- ✅ **AniParty (`party-rooms`) backend** — synchronized listening/watching rooms for any media kind: server-authoritative playback and queue, revision-sequenced commands, SSE events, roles, idle sweeper. Spec: [`docs/specs/party/`](docs/specs/party/spec.md); player contract: [`player-contract.md`](docs/specs/party/player-contract.md)
+- ✅ Pages: `/` (home), `/anime/[malId]` (+ episode player), `/manga/*`, `/search`, `/showcase`, `/design-system`
+- ✅ Self-hosted infra — PostgreSQL, Dragonfly, Rustrak, optional MinIO (docker compose)
 - ✅ Testing — Vitest unit + real-Postgres integration + Playwright E2E, CI gate, SemVer releases
-- ✅ Pages: `/` (home), `/anime/[id]`, `/anime/[id]/[slug]`
-- 🚧 Streaming, homepage/hero + carousels, taxonomies, collections, progress, schedule, profile UI — **to build** (ODD features drive them)
+- 🚧 Unified media player, AniParty UI, collections/progress/schedule/profile UI, recommendations — **to build** (see [`ROADMAP.md`](./ROADMAP.md))
 
 ## Stack
 
@@ -69,16 +70,22 @@ required value fails fast.
 
 ## Environment
 
-| Variable             | Req | Notes                                                       |
-| -------------------- | --- | ----------------------------------------------------------- |
-| `DATABASE_URL`       | yes | PostgreSQL connection URL (`postgres://` / `postgresql://`) |
-| `REDIS_URL`          | yes | Dragonfly/Redis connection URL (`redis://` / `rediss://`)   |
-| `APP_BASE_URL`       | yes | Base URL (also Better Auth API_BASE)                        |
-| `BETTER_AUTH_SECRET` | yes | ≥ 32 chars                                                  |
-| `SENTRY_DSN`         | no  | Monitoring no-ops when absent                               |
-| `PUBLIC_SENTRY_DSN`  | no  | Client-exposed mirror of `SENTRY_DSN` for browser capture   |
-| `LOG_LEVEL`          | no  | `trace`\|`debug`\|`info`\|`warn`\|`error`\|`fatal`          |
-| `NODE_ENV`           | no  | Defaults to `development`                                   |
+| Variable                                    | Req | Notes                                                                  |
+| ------------------------------------------- | --- | ---------------------------------------------------------------------- |
+| `DATABASE_URL`                              | yes | PostgreSQL connection URL (`postgres://` / `postgresql://`)            |
+| `REDIS_URL`                                 | yes | Dragonfly/Redis connection URL (`redis://` / `rediss://`)              |
+| `APP_BASE_URL`                              | yes | Base URL (also Better Auth API_BASE)                                   |
+| `BETTER_AUTH_SECRET`                        | yes | ≥ 32 chars                                                             |
+| `SENTRY_DSN`                                | no  | Monitoring no-ops when absent                                          |
+| `PUBLIC_SENTRY_DSN`                         | no  | Client-exposed mirror of `SENTRY_DSN` for browser capture              |
+| `LOG_LEVEL`                                 | no  | `trace`\|`debug`\|`info`\|`warn`\|`error`\|`fatal`                     |
+| `NODE_ENV`                                  | no  | Defaults to `development`                                              |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no  | Both or neither; enables Google sign-in                                |
+| `S3_*` (endpoint, bucket, keys, public URL) | no  | All or none; avatar/banner uploads (MinIO or R2)                       |
+| `MAL_CLIENT_ID`                             | no  | MyAnimeList list import (AniList needs none)                           |
+| `STREAM_SIGNING_SECRET`                     | no  | Enables signed `/api/stream` URLs; unset → `404 STREAM_NOT_CONFIGURED` |
+| `PROVIDER_SERVICE_*`                        | no  | On-demand episode source resolver (URL, secret, timeout)               |
+| `MIRURO_SEAL_KEY`, `MANGA_IMAGE_PROXY*`     | no  | Streaming/manga provider plumbing (see `src/config/env.ts`)            |
 
 There is **no** `BETTER_AUTH_URL` — the base URL is `APP_BASE_URL`.
 
@@ -145,38 +152,37 @@ bun run format → bun run check → bun run check:types → bun run test → bu
 src/
 ├── config/       env validation (Zod, eager), site config, public routes
 ├── lib/          auth (Better Auth), db (Drizzle), cache, monitoring
-├── domains/      business slices: anime/ auth/ media/ music/ user/
+├── domains/      business slices: anime/ auth/ manga/ media/ music/ party/ people/
+│                 producer/ search/ seo/ streaming/ user/
 ├── pages/        Astro pages + API routes (file-based routing)
-│   ├── anime/[malId]/           anime detail pages
-│   └── api/                     auth, anime, music, user endpoints
+│   ├── anime/ manga/ search/    pages
+│   └── api/                     one folder per capability (see API routes)
 ├── middleware/   session middleware (auth-middleware.ts)
 └── shared/       http/, errors/, schemas/, layouts/, components/, utils/
 ```
 
 Domain vertical slice: `cache/ components/ errors/ mappers/ repositories/
-schemas/ services/ types/`. Data flows
+schemas/ services/ types/` (each element in its own unit folder, see `AGENTS.md`). Data flows
 `DB schema → Repository → Service → Page/API route`. Strict barrel exports; max
 file size ≤ 150 lines. Path aliases (`@`, `@shared`, `@config`, …) map to `src/`
 in `tsconfig.json`.
 
 ## API routes
 
-| Route                                                    | Description                                                    |
-| -------------------------------------------------------- | -------------------------------------------------------------- |
-| `POST /api/auth/login`                                   | Login (public)                                                 |
-| `POST /api/auth/register`                                | Register (public)                                              |
-| `POST /api/auth/logout`                                  | Logout (session)                                               |
-| `GET /api/auth/session`                                  | Current session                                                |
-| `GET /api/anime`                                         | Anime search/list (public; filters, sort, parental-safe floor) |
-| `GET /api/anime/:malId`                                  | Anime detail                                                   |
-| `GET /api/anime/:malId/full` · `characters` · `staff`    | Extra detail                                                   |
-| `GET /api/music` / `GET /api/music/:id`                  | Music (public)                                                 |
-| `GET /api/user/:userId`                                  | User profile read (session)                                    |
-| `POST /api/user`                                         | Create own profile (session)                                   |
-| `PATCH /api/user/:userId`                                | Update own profile identity fields (session)                   |
-| `GET /api/search-history` / `DELETE /api/search-history` | Read / clear own search history (session)                      |
-| `GET /api/health/readiness`                              | Dependency probes (db/cache) (public)                          |
-| `GET /api/health`                                        | Liveness (public, no dependencies)                             |
+Everything is enveloped (see below). "public" = no session needed.
+
+| Area         | Routes                                                                                                                                                                                                     |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth         | `POST /api/auth/login` · `register` · `logout` · `GET /api/auth/session` · Google `sign-in` / `callback` / `link`                                                                                          |
+| Anime        | `GET /api/anime` · `carousel` · `:malId` · `full` · `characters` · `staff` · `episodes` (+ `:n`, `playback`, `skip-times`) · `media` · `music` (public)                                                    |
+| Manga        | `GET /api/manga` · `:malId` · `full` · `chapters` · `chapters/:id/pages` · `image/:token` (public)                                                                                                         |
+| Music        | `GET /api/music` · `:id` · `sources` · `preview` · `lyrics` · `play` (public)                                                                                                                              |
+| Catalog      | `GET /api/search` · `search/all` · `preview` · `trending` · `producers` · `characters` · `people` (public)                                                                                                 |
+| Playlists    | `GET /api/playlists` · `:id` · `like` (public read); own playlists, tracks, mixes under `/api/user/playlists` (session)                                                                                    |
+| User         | `/api/user` · `:userId` (profile, `preferences`, `avatar`, `banner`) · `lists` · `lists/import` · `watch-progress` · `/api/search-history` (session)                                                       |
+| Streaming    | `GET /api/stream/*` signed proxy with `Range` · `POST /api/stream/failures` (public)                                                                                                                       |
+| **AniParty** | `/api/party-rooms` rooms · `time` · `:code` · `join` · `leave` · `heartbeat` · `close` · `members` · `commands` · `events` (SSE) — all need a session. See [`docs/specs/party/`](docs/specs/party/spec.md) |
+| Health       | `GET /api/health` (liveness) · `/api/health/readiness` (db/cache probes) (public)                                                                                                                          |
 
 Routes validate via `withZodValidation(schema)(withErrorHandling(handler, { responseSchema }))`
 and respond enveloped as `{ data, status, error?, code?, meta? }`; the wrapper
@@ -184,8 +190,8 @@ optionally validates successful response data against a domain Zod schema
 (`RESPONSE_VALIDATION_ERROR` → 500). `InfraError` responses map to `503`
 with a `Retry-After` header and the error's `code` preserved; stale-serve
 responses carry `meta.stale` surfaced as an `x-stale: true` header. Public
-routes: `/`, `/api/auth/login`, `/api/auth/register`, `/api/anime`,
-`/api/health`, `/api/music`, `/media`.
+routes are listed in `src/config/public-routes.ts` (prefix-matched); everything
+else requires a session. `/api/party-rooms` is deliberately **not** public.
 
 ## Error monitoring
 
@@ -238,7 +244,7 @@ Never tag or bump the version by hand.
 ## Roadmap & Architecture
 
 The product roadmap lives in [`ROADMAP.md`](./ROADMAP.md) — phases 0–7,
-Watch2Gether, and the data-platform track (Track D). The target architecture,
+AniParty (synchronized rooms), and the data-platform track (Track D). The target architecture,
 technical audit findings (`T-01`–`T-14`), domain contracts, and phased
 execution plan live in [`ARCHITECTURE.md`](./ARCHITECTURE.md).
 

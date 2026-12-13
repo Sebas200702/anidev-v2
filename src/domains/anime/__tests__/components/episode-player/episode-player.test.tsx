@@ -18,7 +18,7 @@ import type {
 } from '@anime/components/episode-player/types'
 
 const subPrimary: EpisodePlaybackSource = {
-  id: 1,
+  id: '1.sun.sub',
   provider: 'sun',
   serverName: 'Kiwi',
   format: 'hls',
@@ -28,7 +28,7 @@ const subPrimary: EpisodePlaybackSource = {
 }
 
 const subBackup: EpisodePlaybackSource = {
-  id: 2,
+  id: '2.bee.sub',
   provider: 'bee',
   serverName: null,
   format: 'hls',
@@ -38,7 +38,7 @@ const subBackup: EpisodePlaybackSource = {
 }
 
 const dubPrimary: EpisodePlaybackSource = {
-  id: 3,
+  id: '3.hop.dub',
   provider: 'hop',
   serverName: 'Cloud',
   format: 'hls',

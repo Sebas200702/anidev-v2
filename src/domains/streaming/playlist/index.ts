@@ -3,5 +3,6 @@
  *
  * @module domains/streaming/playlist
  */
+export * from './ass'
 export * from './rewriter'
 export * from './vtt'

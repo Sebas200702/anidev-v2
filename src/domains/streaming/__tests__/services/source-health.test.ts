@@ -24,7 +24,7 @@ vi.mock('../../repositories/episode-source', () => ({
 const { rankSourcesByHealth, recordSourceFailure, recordReportedFailure } =
   await import('../../services/source-health')
 
-const src = (id: number, priority: number) => ({ id, priority })
+const src = (id: string, priority: number) => ({ id, priority })
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -33,50 +33,50 @@ beforeEach(() => {
 describe('rankSourcesByHealth', () => {
   it('moves failing sources last without dropping them', () => {
     const ranked = rankSourcesByHealth(
-      [src(1, 1), src(2, 2), src(3, 3)],
-      new Map([[1, 2]])
+      [src('a', 1), src('b', 2), src('c', 3)],
+      new Map([['a', 2]])
     )
-    expect(ranked.map((s) => s.id)).toEqual([2, 3, 1])
+    expect(ranked.map((s) => s.id)).toEqual(['b', 'c', 'a'])
   })
 
   it('orders by priority then id within each group', () => {
     const ranked = rankSourcesByHealth(
-      [src(5, 2), src(4, 2), src(9, 1), src(1, 3)],
-      new Map([[9, 1]])
+      [src('e', 2), src('d', 2), src('i', 1), src('a', 3)],
+      new Map([['i', 1]])
     )
-    expect(ranked.map((s) => s.id)).toEqual([4, 5, 1, 9])
+    expect(ranked.map((s) => s.id)).toEqual(['d', 'e', 'a', 'i'])
   })
 
   it('keeps the input order when every source failed', () => {
-    const input = [src(3, 3), src(1, 1), src(2, 2)]
+    const input = [src('c', 3), src('a', 1), src('b', 2)]
     const ranked = rankSourcesByHealth(
       input,
       new Map([
-        [1, 1],
-        [2, 1],
-        [3, 1],
+        ['a', 1],
+        ['b', 1],
+        ['c', 1],
       ])
     )
-    expect(ranked.map((s) => s.id)).toEqual([3, 1, 2])
+    expect(ranked.map((s) => s.id)).toEqual(['c', 'a', 'b'])
   })
 
   it('does not mutate the input', () => {
-    const input = [src(2, 2), src(1, 1)]
-    rankSourcesByHealth(input, new Map([[1, 1]]))
-    expect(input.map((s) => s.id)).toEqual([2, 1])
+    const input = [src('b', 2), src('a', 1)]
+    rankSourcesByHealth(input, new Map([['a', 1]]))
+    expect(input.map((s) => s.id)).toEqual(['b', 'a'])
   })
 })
 
 describe('recordSourceFailure', () => {
   it('marks the failure under the episode that owns the source', async () => {
-    getEpisodeSourceById.mockResolvedValue({ id: 113, episodeId: 9 })
-    await recordSourceFailure(113)
-    expect(markSourceFailed).toHaveBeenCalledWith(9, 113)
+    getEpisodeSourceById.mockResolvedValue({ id: '9.sun.sub', episodeId: 9 })
+    await recordSourceFailure('9.sun.sub')
+    expect(markSourceFailed).toHaveBeenCalledWith(9, '9.sun.sub')
   })
 
   it('rejects with STREAM_SOURCE_NOT_FOUND when the row is gone', async () => {
     getEpisodeSourceById.mockResolvedValue(undefined)
-    await expect(recordSourceFailure(113)).rejects.toMatchObject({
+    await expect(recordSourceFailure('9.sun.sub')).rejects.toMatchObject({
       code: 'STREAM_SOURCE_NOT_FOUND',
     })
     expect(markSourceFailed).not.toHaveBeenCalled()
@@ -85,19 +85,19 @@ describe('recordSourceFailure', () => {
 
 describe('recordReportedFailure', () => {
   beforeEach(() => {
-    getEpisodeSourceById.mockResolvedValue({ id: 113, episodeId: 9 })
+    getEpisodeSourceById.mockResolvedValue({ id: '9.sun.sub', episodeId: 9 })
   })
 
   it('marks when the ip has not reported this source yet', async () => {
     claimFailureReport.mockResolvedValue(true)
-    await recordReportedFailure(113, '1.2.3.4')
-    expect(claimFailureReport).toHaveBeenCalledWith('1.2.3.4', 113)
-    expect(markSourceFailed).toHaveBeenCalledExactlyOnceWith(9, 113)
+    await recordReportedFailure('9.sun.sub', '1.2.3.4')
+    expect(claimFailureReport).toHaveBeenCalledWith('1.2.3.4', '9.sun.sub')
+    expect(markSourceFailed).toHaveBeenCalledExactlyOnceWith(9, '9.sun.sub')
   })
 
   it('skips the mark for a repeated report from the same ip', async () => {
     claimFailureReport.mockResolvedValue(false)
-    await recordReportedFailure(113, '1.2.3.4')
+    await recordReportedFailure('9.sun.sub', '1.2.3.4')
     expect(markSourceFailed).not.toHaveBeenCalled()
   })
 })
