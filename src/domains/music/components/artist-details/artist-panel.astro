@@ -1,0 +1,62 @@
+---
+/**
+ * ArtistPanel — the content column of the active artist tab.
+ *
+ * @module domains/music/components/artist-details/artist-panel
+ * @remarks
+ * Overview stacks the summaries (songs, anime, themes by year, voice roles);
+ * each full tab renders one list with its pagination. Lists are `null` when
+ * their source failed or the tab does not load them: their section is left
+ * out.
+ */
+import { buildArtistTabHref } from '@music/utils/artist-page-tab'
+import ArtistAnime from './artist-anime.astro'
+import ArtistSongs from './artist-songs.astro'
+import ArtistVoices from './artist-voices.astro'
+import ArtistYears from './artist-years.astro'
+import type { ArtistDetailsProps as Props } from './types'
+
+const { tab, slug, artist, sections, page } = Astro.props as Props
+const { songs, anime, voices } = sections
+const isOverview = tab === 'overview'
+const href = (target: 'songs' | 'anime' | 'voices') =>
+  buildArtistTabHref({ id: artist.id, slug, tab: target })
+---
+
+{
+  (isOverview || tab === 'songs') && songs && (
+    <ArtistSongs
+      rows={songs.items}
+      total={songs.total}
+      page={page}
+      tabHref={isOverview ? href('songs') : undefined}
+      pageHref={(next: number) =>
+        buildArtistTabHref({ id: artist.id, slug, tab: 'songs', page: next })}
+    />
+  )
+}
+{
+  (isOverview || tab === 'anime') && anime && (
+    <ArtistAnime
+      anime={anime.items}
+      total={anime.total}
+      page={page}
+      tabHref={isOverview ? href('anime') : undefined}
+      pageHref={(next: number) =>
+        buildArtistTabHref({ id: artist.id, slug, tab: 'anime', page: next })}
+    />
+  )
+}
+{isOverview && <ArtistYears artist={artist} />}
+{
+  (isOverview || tab === 'voices') && voices && (
+    <ArtistVoices
+      voices={voices.items}
+      total={voices.total}
+      page={page}
+      tabHref={isOverview ? href('voices') : undefined}
+      pageHref={(next: number) =>
+        buildArtistTabHref({ id: artist.id, slug, tab: 'voices', page: next })}
+    />
+  )
+}

@@ -1,0 +1,35 @@
+---
+/**
+ * ArtistYears — themes per release year as a column chart.
+ *
+ * @module domains/music/components/artist-details/artist-years
+ * @remarks
+ * Columns run from the first to the last dated year (empty years are `0`).
+ * The count of themes without a release date is shown beside the title, so
+ * the chart never hides them. Renders nothing without a dated theme.
+ */
+import { ColumnChart, EntitySection } from '@components/entity-page'
+import type { ArtistDetail } from '@music/types'
+import { buildYearChartBars } from './helpers'
+
+interface Props {
+  artist: ArtistDetail
+}
+
+const { artist } = Astro.props as Props
+const bars = buildYearChartBars(artist)
+const { undatedThemes } = artist
+---
+
+{
+  bars.length > 0 && (
+    <EntitySection id="years" title="Themes by year" kanji="年表">
+      {undatedThemes > 0 && (
+        <p slot="meta" class="plate-label">
+          {undatedThemes.toLocaleString('en-US')} undated
+        </p>
+      )}
+      <ColumnChart bars={bars} unit="themes" />
+    </EntitySection>
+  )
+}

@@ -1,0 +1,58 @@
+---
+/**
+ * ArtistVoices — the characters the artist voices, as cast cards.
+ *
+ * @module domains/music/components/artist-details/artist-voices
+ * @remarks
+ * Only artists linked to a staff row have voice roles. With `tabHref` it is
+ * the Overview summary (the first cards plus "View all N"); without it, one
+ * page of the Voice roles tab with its pagination.
+ */
+import { EntitySection } from '@components/entity-page'
+import type { PersonVoice } from '@people/types'
+import { ARTIST_PAGE_SIZES } from '@music/utils/artist-page-tab'
+import ArtistPagination from './artist-pagination.astro'
+import VoiceRoleCard from './voice-role-card.astro'
+
+interface Props {
+  voices: PersonVoice[]
+  total: number
+  page: number
+  /** Voice roles tab URL; set on the Overview summary. */
+  tabHref?: string
+  pageHref: (page: number) => string
+}
+
+const { voices, total, page, tabHref, pageHref } = Astro.props as Props
+const hasMore = total > voices.length
+---
+
+<EntitySection
+  id="voices"
+  title="Voice roles"
+  kanji="声優"
+  viewAllHref={tabHref && hasMore ? tabHref : undefined}
+  viewAllLabel={`View all ${total.toLocaleString('en-US')}`}
+>
+  <ul
+    class:list={[
+      'grid gap-5',
+      tabHref
+        ? 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-4'
+        : 'grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]',
+    ]}
+  >
+    {voices.map((voice) => <VoiceRoleCard voice={voice} />)}
+  </ul>
+  {
+    !tabHref && (
+      <ArtistPagination
+        page={page}
+        total={total}
+        pageSize={ARTIST_PAGE_SIZES.voices}
+        pageHref={pageHref}
+        label="Voice roles pages"
+      />
+    )
+  }
+</EntitySection>

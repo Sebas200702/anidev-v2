@@ -1,0 +1,64 @@
+---
+/**
+ * ArtistPagination — numbered, server-rendered page links of a full tab.
+ *
+ * @module domains/music/components/artist-details/artist-pagination
+ * @remarks
+ * Every page is a real `<a href>` (`?page=`); the current page is
+ * `aria-current`. Renders nothing when everything fits one page.
+ */
+import { getPaginationItems } from '@search/utils/search-links'
+import { getPageCount } from '@music/utils/artist-page-tab'
+
+interface Props {
+  page: number
+  total: number
+  pageSize: number
+  pageHref: (page: number) => string
+  /** Accessible name of the page nav. */
+  label: string
+}
+
+const { page, total, pageSize, pageHref, label } = Astro.props as Props
+const pageCount = getPageCount(total, pageSize)
+const first = (page - 1) * pageSize + 1
+const last = Math.min(page * pageSize, total)
+const linkClass =
+  'font-label rounded-editorial border border-border-strong px-3 py-1.5 text-xs transition-colors hover:border-focus focus-visible:outline-2 focus-visible:outline-focus'
+---
+
+{
+  pageCount > 1 && (
+    <div class="border-border flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+      <p class="font-label text-on-surface-muted text-xs tracking-[0.1em] uppercase">
+        Showing {first}–{last} of {total.toLocaleString('en-US')}
+      </p>
+      <nav aria-label={label} class="flex flex-wrap items-center gap-2">
+        {page > 1 && (
+          <a href={pageHref(page - 1)} rel="prev" class={linkClass}>
+            ← Previous
+          </a>
+        )}
+        {getPaginationItems(page, pageCount).map((item) =>
+          item === 'gap' ? (
+            <span aria-hidden="true" class="text-on-surface-subtle px-1">…</span>
+          ) : (
+            <a
+              href={pageHref(item)}
+              aria-current={item === page ? 'page' : undefined}
+              aria-label={`Page ${item}`}
+              class:list={[linkClass, item === page && 'border-brand-700 bg-brand-700 text-neutral-50']}
+            >
+              {item}
+            </a>
+          )
+        )}
+        {page < pageCount && (
+          <a href={pageHref(page + 1)} rel="next" class={linkClass}>
+            Next →
+          </a>
+        )}
+      </nav>
+    </div>
+  )
+}
