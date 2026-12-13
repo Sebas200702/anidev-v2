@@ -9,10 +9,7 @@ import {
   type AnimeEpisodesPage,
   animeEpisodesCache,
 } from '@anime/cache/anime-episodes'
-import {
-  mapAnimeEpisodeDetail,
-  mapAnimeEpisodeItems,
-} from '@anime/mappers/anime-episode'
+import { mapAnimeEpisodeItems } from '@anime/mappers/anime-episode'
 import {
   type EpisodesPageInput,
   animeEpisodesRepository,
@@ -28,6 +25,7 @@ import {
 } from '../../../streaming/services/source-refresh'
 import { streamingService } from '../../../streaming/services/streaming'
 import { assertAnimeExists, waitWithin } from './helpers'
+import { loadEpisodeMeta } from './episode-meta'
 import { buildPlaybackLanguages } from './playback-languages'
 
 const setStale = <T>(key: string, value: T) =>
@@ -112,25 +110,7 @@ export const animeEpisodesService = {
     number: number,
     options?: { refresh?: boolean }
   ): Promise<StaleResult<AnimeEpisodeDetail>> {
-    const key = animeEpisodesCache.episodeKey(malId, number)
-    const { value: episode, isStale } = await withStaleCache({
-      key,
-      staleKey: `${key}:stale`,
-      getCache: () => animeEpisodesCache.getEpisode(malId, number),
-      getStaleCache: (staleKey) => cacheGet<AnimeEpisodeDetail>(staleKey),
-      setCache: (_, value) =>
-        animeEpisodesCache.setEpisode(malId, number, value),
-      setStaleCache: setStale,
-      compute: async () => {
-        await assertAnimeExists(malId)
-        const row = await animeEpisodesRepository.getEpisodeByNumber(
-          malId,
-          number
-        )
-        if (row) return mapAnimeEpisodeDetail(row)
-        throw episodeNotFound(malId, number)
-      },
-    })
+    const { value: episode, isStale } = await loadEpisodeMeta(malId, number)
 
     let playback = await streamingService.getEpisodePlayback(episode.id)
     const hasSources = playback.sub.length > 0 || playback.dub.length > 0
@@ -165,6 +145,38 @@ export const animeEpisodesService = {
       },
       isStale,
     }
+  },
+
+  /**
+   * Loads one episode's metadata for its watch page.
+   *
+   * @remarks
+   * No signed playback is minted and nothing is waited for: the persistent
+   * player resolves the episode's sources itself through the playback
+   * endpoint when it activates, and polls while they hydrate. The page only
+   * keeps that endpoint fed: when the episode has no sources a provider
+   * refresh starts (not awaited), otherwise the usual cooldown-gated
+   * background refresh runs.
+   *
+   * @param malId - Parent anime MAL ID
+   * @param number - Episode number
+   * @returns Metadata with an empty playback shell, never signed URLs
+   *
+   * @throws {AnimeNotFoundError} When the anime is missing
+   * @throws {EpisodeNotFoundError} When the anime exists but the episode does not
+   * @throws {InfraError} On database/cache failure with no stale copy
+   */
+  async getEpisodeForPage(
+    malId: number,
+    number: number
+  ): Promise<StaleResult<AnimeEpisodeDetail>> {
+    const result = await loadEpisodeMeta(malId, number)
+    const target = { malId, episodeNumber: number, episodeId: result.value.id }
+    const hasSources = await streamingService.hasEpisodeSources(result.value.id)
+    void (hasSources
+      ? sourceRefresher.refreshInBackground(target)
+      : sourceRefresher.refresh(target))
+    return result
   },
 
   /**

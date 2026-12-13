@@ -19,6 +19,9 @@ import type {
   MediaEngine,
 } from '@player/types'
 import { loadChapters } from './after-load'
+import { createCueWatcher } from './captions'
+import { createEpisodePip } from './pip'
+import { createPreviewRefresh } from './previews'
 import { CAPABILITIES } from './capabilities'
 import { fetchSkipSegments } from './chapters'
 import type { EpisodeContext } from './context'
@@ -78,6 +81,10 @@ export const createEpisodeEngine = (
     report,
     onExhausted: () => sourcesExhausted(ctx.item?.uid ?? 'episode'),
   })
+  const cueWatcher = createCueWatcher(video, (cues) => patchSession({ cues }))
+  ctx.watchCues = cueWatcher.watch
+  ctx.refreshPreview = createPreviewRefresh(ctx, deps.fetchImpl)
+  ctx.pip = createEpisodePip(video, () => ctx.surface)
   const controls = createEpisodeControls(ctx, store)
   const unbind = bindVideoEvents(ctx, emit, store)
   setEpisodeControls(controls.public)
@@ -109,7 +116,14 @@ export const createEpisodeEngine = (
         deps.fetchSegments ?? fetchSkipSegments
       )
     },
-    play: () => video.play(),
+    play() {
+      if (!ctx.isHeldForChoice) return video.play()
+      // Ask-to-resume: stay paused at the saved position until the viewer
+      // answers the card; the store then reads paused from the element.
+      ctx.isHeldForChoice = false
+      setTimeout(() => emit({ type: 'statuschange' }), 0)
+      return Promise.resolve()
+    },
     pause: () => video.pause(),
     seek(seconds) {
       video.currentTime = seconds
@@ -125,12 +139,15 @@ export const createEpisodeEngine = (
       return () => listeners.delete(listener)
     },
     attach(surface) {
+      ctx.surface = surface
+      if (ctx.pip?.isOpen()) return
       if (video.parentNode !== surface) surface.append(video)
     },
     destroy() {
       ctx.recorder?.flush(video.currentTime, video.duration)
       ctx.controller.abort()
       unbind()
+      cueWatcher.dispose()
       ctx.driver.destroy()
       video.remove()
       setEpisodeControls(undefined)

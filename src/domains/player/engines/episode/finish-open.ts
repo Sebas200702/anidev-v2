@@ -35,4 +35,6 @@ export const finishOpen = async (
     activeSubtitleLabel(ctx),
     ctx.createTrack
   )
+  ctx.watchCues?.()
+  ctx.refreshPreview?.()
 }

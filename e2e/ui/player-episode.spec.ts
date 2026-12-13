@@ -5,63 +5,17 @@
  * @module e2e/ui/player-episode
  * @remarks
  * Uses the seeded anime and its three episodes. The playback endpoint, the
- * stream and the skip times are answered by route mocks, so the spec never
- * depends on a provider: the source is a direct file (a silent wav the
- * `<video>` element can play), which exercises the same engine path as a
- * stream without needing an H.264 build.
+ * stream and the skip times are answered by route mocks
+ * (`e2e/fixtures/episode-media.ts`), so the spec never depends on a provider.
  */
 import { expect, type Page, test } from '@playwright/test'
+import { mockEpisodeApi, subOnlyPlayback } from '../fixtures/episode-media'
 import { SEED_ANIME_MAL_ID } from '../fixtures/seed-data'
 
 const episodeUrl = (number: number) =>
   `/anime/${SEED_ANIME_MAL_ID}/episode/${number}`
 const VIDEO = '[data-engine-surface] video'
 const MINI = '[data-mini-player]'
-const SIGNED = `/api/stream/101/9999999999/${'a'.repeat(64)}`
-
-/** One minute of 8-bit mono silence. */
-const silentWav = () => {
-  const rate = 4000
-  const data = Buffer.alloc(rate * 60, 128)
-  const header = Buffer.alloc(44)
-  header.write('RIFF', 0)
-  header.writeUInt32LE(36 + data.length, 4)
-  header.write('WAVEfmt ', 8)
-  header.writeUInt32LE(16, 16)
-  header.writeUInt16LE(1, 20)
-  header.writeUInt16LE(1, 22)
-  header.writeUInt32LE(rate, 24)
-  header.writeUInt32LE(rate, 28)
-  header.writeUInt16LE(1, 32)
-  header.writeUInt16LE(8, 34)
-  header.write('data', 36)
-  header.writeUInt32LE(data.length, 40)
-  return Buffer.concat([header, data])
-}
-
-const playback = {
-  data: {
-    pending: false,
-    playback: {
-      sub: [
-        {
-          id: 101,
-          provider: 'e2e',
-          serverName: null,
-          format: 'mp4',
-          quality: '720p',
-          priority: 1,
-          url: SIGNED,
-        },
-      ],
-      dub: [],
-      subtitles: [],
-      languages: [
-        { kind: 'sub', language: 'es', label: 'Español', sources: [101] },
-      ],
-    },
-  },
-}
 
 const isPlaying = (page: Page, isMarked = false) =>
   page.evaluate((marked) => {
@@ -79,32 +33,7 @@ const currentTime = (page: Page) =>
   )
 
 test.describe('episode in the persistent shell', () => {
-  test.beforeEach(async ({ page }) => {
-    const wav = silentWav()
-    await page.route('**/api/anime/*/episodes/*/playback', (route) =>
-      route.fulfill({ json: playback })
-    )
-    await page.route('**/api/anime/*/episodes/*/skip-times*', (route) =>
-      route.fulfill({ json: { data: { segments: [] } } })
-    )
-    // Like a real media server: ranges are honoured, so seeking works.
-    await page.route('**/api/stream/**', (route) => {
-      const range = /bytes=(\d+)-(\d*)/.exec(
-        route.request().headers().range ?? ''
-      )
-      const start = range ? Number(range[1]) : 0
-      const end = range?.[2] ? Number(range[2]) : wav.length - 1
-      return route.fulfill({
-        status: range ? 206 : 200,
-        contentType: 'audio/wav',
-        headers: {
-          'accept-ranges': 'bytes',
-          'content-range': `bytes ${start}-${end}/${wav.length}`,
-        },
-        body: wav.subarray(start, end + 1),
-      })
-    })
-  })
+  test.beforeEach(({ page }) => mockEpisodeApi(page, subOnlyPlayback))
 
   test('plays docked, floats while navigating and re-docks', async ({
     page,

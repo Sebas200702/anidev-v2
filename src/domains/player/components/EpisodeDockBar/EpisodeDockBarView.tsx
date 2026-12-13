@@ -61,6 +61,7 @@ export function EpisodeDockBarView(props: EpisodeDockBarViewProps) {
           sections={props.sections}
           skippable={props.skippable}
           activeSection={props.activeSection}
+          renderPreview={props.renderPreview}
           onSeek={props.onSeek}
         />
         <span className="font-label min-w-11 text-right text-[13px] text-neutral-300 tabular-nums max-sm:text-xs">

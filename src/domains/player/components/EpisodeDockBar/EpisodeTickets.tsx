@@ -10,8 +10,17 @@ import {
   EnhanceTicket,
   type EnhanceTicketProps,
 } from '@player/components/EnhanceTicket'
-import { TicketMenu } from '@player/components/TicketMenu'
-import { IconBadgeCc, IconBadgeHd, IconGauge } from '@tabler/icons-react'
+import {
+  toggleSubtitlePanel,
+  useSubtitlePanelOpen,
+} from '@player/components/SubtitleOverlay'
+import { TICKET_CLASS, TicketMenu } from '@player/components/TicketMenu'
+import {
+  IconBadgeCc,
+  IconBadgeHd,
+  IconGauge,
+  IconTextCaption,
+} from '@tabler/icons-react'
 import {
   QualityMenuContent,
   type QualityMenuProps,
@@ -48,6 +57,7 @@ export function EpisodeTickets({
   enhance,
   placement,
 }: EpisodeTicketsProps) {
+  const isStyleOpen = useSubtitlePanelOpen()
   return (
     <>
       <TicketMenu
@@ -69,6 +79,16 @@ export function EpisodeTickets({
         <QualityMenuContent {...quality} />
       </TicketMenu>
       <EnhanceTicket {...enhance} placement={placement} />
+      <button
+        type="button"
+        aria-pressed={isStyleOpen}
+        onClick={toggleSubtitlePanel}
+        className={TICKET_CLASS}
+      >
+        <IconTextCaption {...ICON} />
+        <span className="text-neutral-400 max-sm:hidden">Subtítulos</span>
+        <span>Estilo</span>
+      </button>
       <TicketMenu
         icon={<IconGauge {...ICON} />}
         label="Vel"

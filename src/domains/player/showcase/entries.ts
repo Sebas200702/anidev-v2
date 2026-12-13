@@ -20,6 +20,7 @@ import {
 import { castShowcaseEntries } from './cast-entries'
 import { enhanceShowcaseEntries } from './enhance-entries'
 import { episodeShowcaseEntries } from './episode-entries'
+import { episodeExtraShowcaseEntries } from './episode-extra-entries'
 import { mangaShowcaseEntries } from './manga-entries'
 import { musicShowcaseEntries } from './music-entries'
 import { surfaceShowcaseEntries } from './surface-entries'
@@ -141,4 +142,5 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
   ...episodeShowcaseEntries,
   ...castShowcaseEntries,
   ...enhanceShowcaseEntries,
+  ...episodeExtraShowcaseEntries,
 ]

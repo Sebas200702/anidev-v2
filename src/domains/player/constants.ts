@@ -4,7 +4,7 @@
  * @module domains/player/constants
  */
 import { DEFAULT_FILTER_SETTINGS } from './filters/constants'
-import type { PlayerPrefs } from './types'
+import type { PlayerPrefs, SubtitleStyle } from './types'
 
 /** Maximum number of played uids kept for "previous". */
 export const HISTORY_CAP = 100
@@ -39,12 +39,27 @@ export const QUEUE_SNAPSHOT_VERSION = 1
 /** Actor id used by commands issued on this device. */
 export const LOCAL_ACTOR_ID = 'local'
 
+/** Subtitle style used until the viewer changes it (FIG. 19). */
+export const DEFAULT_SUBTITLE_STYLE: SubtitleStyle = {
+  font: 'body',
+  size: 100,
+  color: 'white',
+  backgroundOpacity: 0.6,
+  outline: 'thin',
+  position: 20,
+}
+
 /** Defaults used when nothing (or something invalid) is stored. */
 export const DEFAULT_PREFS: PlayerPrefs = {
   volume: 1,
   isMuted: false,
   crossfadeSeconds: 0,
-  video: { quality: { mode: 'auto', height: 1080 }, resume: 'auto' },
+  video: {
+    quality: { mode: 'auto', height: 1080 },
+    resume: 'auto',
+    autoEnqueueNext: true,
+  },
+  subtitles: DEFAULT_SUBTITLE_STYLE,
   floatOnScroll: false,
   mini: { x: 100, y: 100, width: 320, snap: 'corners' },
   enhance: DEFAULT_FILTER_SETTINGS,
@@ -108,3 +123,6 @@ export const VOLUME_STEP = 0.05
 export const PLAYBACK_POLL_DELAYS_MS = [
   1000, 2000, 3000, 4000, 5000, 5000,
 ] as const
+
+/** `localStorage` key prefix of the per-anime language preference (E4). */
+export const LANGUAGE_PREF_KEY_PREFIX = 'anidev:player:episode-language:'

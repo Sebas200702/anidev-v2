@@ -4,7 +4,10 @@
  * @module domains/player/__tests__/engines/episode
  */
 import { describe, expect, it } from 'vitest'
-import { enforceSingleSubtitleTrack } from '@player/engines/episode/languages/track-modes'
+import {
+  enforceSingleSubtitleTrack,
+  swapSubtitleMode,
+} from '@player/engines/episode/languages/track-modes'
 
 type Mode = 'showing' | 'disabled' | 'hidden'
 const track = (kind: string, label: string, mode: Mode) => ({
@@ -23,7 +26,7 @@ describe('enforceSingleSubtitleTrack', () => {
     enforceSingleSubtitleTrack(tracks, 'Español')
     expect(tracks.map(({ mode }) => mode)).toEqual([
       'disabled',
-      'showing',
+      'hidden',
       'disabled',
     ])
   })
@@ -49,5 +52,23 @@ describe('enforceSingleSubtitleTrack', () => {
       'hidden',
       'disabled',
     ])
+  })
+})
+
+describe('swapSubtitleMode', () => {
+  it('moves only the active subtitle track between hidden and showing', () => {
+    const tracks = [
+      track('subtitles', 'Español', 'hidden'),
+      track('subtitles', 'English', 'disabled'),
+      track('chapters', 'chapters', 'hidden'),
+    ]
+    swapSubtitleMode(tracks, 'hidden', 'showing')
+    expect(tracks.map(({ mode }) => mode)).toEqual([
+      'showing',
+      'disabled',
+      'hidden',
+    ])
+    swapSubtitleMode(tracks, 'showing', 'hidden')
+    expect(tracks[0]?.mode).toBe('hidden')
   })
 })

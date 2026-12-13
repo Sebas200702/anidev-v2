@@ -12,6 +12,7 @@ import {
   toggleFullscreen,
 } from '@player/components/MediaShell/browser'
 import { languageKey } from '@player/engines/episode/languages'
+import { hasDocumentPip } from '@player/engines/episode/pip'
 import {
   episodeControls,
   useEpisodeSession,
@@ -35,6 +36,8 @@ import {
 import type { DockLinks } from '@player/utils/dock-links'
 import { formatClock } from '@player/utils/format-time'
 import type { EpisodeDockBarViewProps } from './EpisodeDockBarView'
+import { renderEpisodePreview } from './EpisodePreview'
+import { playNextEpisode } from './next-episode'
 
 /** Links the page's dock provides. */
 export type EpisodeDockLinks = DockLinks
@@ -89,6 +92,7 @@ export const useBarModel = (
     sections: bar.sections,
     skippable: bar.skippable,
     activeSection: bar.activeSection,
+    renderPreview: renderEpisodePreview,
     tickets: {
       languageValue: languageTicket(selected),
       qualityValue: qualityTicket(session.quality),
@@ -97,6 +101,8 @@ export const useBarModel = (
         selectedKey: session.selectedKey,
         subtitles: session.subtitles,
         subtitleLanguage: session.subtitleLanguage,
+        isSubtitleOff: session.isSubtitleOff,
+        originalLabel: session.originalLabel,
         servers: session.servers,
         activeServerId: session.activeServerId,
         onSelectLanguage: episodeControls.selectLanguage,
@@ -121,11 +127,13 @@ export const useBarModel = (
     isMuted,
     canPrevious: links.previousHref !== undefined,
     canNext: links.nextHref !== undefined,
-    canPip: typeof document !== 'undefined' && document.pictureInPictureEnabled,
+    canPip:
+      typeof document !== 'undefined' &&
+      (document.pictureInPictureEnabled || hasDocumentPip(window)),
     onToggle: playbackControls.toggle,
     onSeek: playbackControls.seek,
     onPrevious: () => go(links.previousHref),
-    onNext: () => go(links.nextHref),
+    onNext: () => playNextEpisode(links),
     onToggleMute: toggleMute,
     onPip: episodeControls.togglePip,
     onFullscreen: toggleFullscreen,

@@ -7,7 +7,7 @@
  * ticket or card, and the next-episode card once the episode ended.
  */
 import type { EpisodeDockLinks } from '@player/components/EpisodeDockBar'
-import { navigateTo } from '@player/components/MediaShell/browser'
+import { playNextEpisode } from '@player/components/EpisodeDockBar/next-episode'
 import { RESUME_ASK_MS, RESUME_TICKET_MS } from '@player/constants'
 import { resolveSkipAction } from '@player/engines/episode/chapters'
 import { createSkipVisibility } from '@player/engines/episode/chapters'
@@ -71,7 +71,7 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
   }, [isEnded])
   const hasNextCard =
     isEnded && links.nextHref !== undefined && !isNextDismissed
-  const goNext = () => links.nextHref && navigateTo(links.nextHref)
+  const goNext = () => playNextEpisode(links)
   const next = useCountdown(NEXT_COUNTDOWN_MS, hasNextCard, goNext)
 
   const label = segment ? chapterLabel(segment.title) : undefined

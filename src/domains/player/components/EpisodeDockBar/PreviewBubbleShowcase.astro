@@ -1,0 +1,32 @@
+---
+/**
+ * PreviewBubbleShowcase — the timeline hover bubble on a timeline stub, for
+ * `/showcase`.
+ *
+ * @module domains/player/components/EpisodeDockBar/PreviewBubbleShowcase
+ * @remarks
+ * `spriteUrl` stands in for a storyboard sprite: the frame shows the
+ * rectangle `x, y, width, height` of it.
+ */
+import { PreviewBubble } from './EpisodePreview'
+
+interface Props {
+  seconds: number
+  chapterTitle?: string
+  spriteUrl?: string
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+const { seconds, chapterTitle, spriteUrl, x, y, width, height } =
+  Astro.props as Props
+const cue = spriteUrl
+  ? { start: 0, end: 5, url: spriteUrl, x, y, width, height }
+  : undefined
+---
+
+<div class="flex h-48 items-end justify-center">
+  <PreviewBubble seconds={seconds} chapterTitle={chapterTitle} cue={cue} />
+</div>

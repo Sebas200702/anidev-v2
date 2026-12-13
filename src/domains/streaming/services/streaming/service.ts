@@ -411,4 +411,16 @@ export const streamingService = {
       throw error
     }
   },
+
+  /**
+   * Whether an episode has any stored source, without signing or probing.
+   *
+   * @param episodeId - Surrogate `episode.id`
+   * @throws {InfraError} `DB_ERROR` when the database query fails
+   */
+  async hasEpisodeSources(episodeId: number): Promise<boolean> {
+    const rows =
+      await episodeSourceRepository.getEpisodeSourcesByEpisodeId(episodeId)
+    return rows.length > 0
+  },
 }

@@ -10,7 +10,9 @@
  */
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
+import type { CueLike } from '@player/utils/subtitle-cues'
 import type { ChapterCue } from '../chapters'
+import type { PreviewSource } from '../previews'
 import type { QualityOption } from '../quality'
 import type { ResumePrompt } from '../resume'
 import type { EpisodeSubtitle, PlaybackLanguageOption } from '../types'
@@ -34,7 +36,15 @@ export interface EpisodeSession {
   quality: 'auto' | number
   subtitles: EpisodeSubtitle[]
   subtitleLanguage: string | null
+  /** The viewer turned the soft subtitle track off. */
+  isSubtitleOff: boolean
+  /** Label of the original audio, e.g. `Japonés`. */
+  originalLabel: string
   chapters: ChapterCue[]
+  /** Where timeline previews come from for the playing source. */
+  preview: PreviewSource
+  /** Subtitle cues active now, drawn by the DOM overlay. */
+  cues: CueLike[]
   resume: { prompt: ResumePrompt; savedAt: number }
   isBuffering: boolean
 }
@@ -50,7 +60,11 @@ export const createEmptySession = (): EpisodeSession => ({
   quality: 'auto',
   subtitles: [],
   subtitleLanguage: null,
+  isSubtitleOff: false,
+  originalLabel: 'Japonés',
   chapters: [],
+  preview: { kind: 'none' },
+  cues: [],
   resume: { prompt: 'none', savedAt: 0 },
   isBuffering: false,
 })

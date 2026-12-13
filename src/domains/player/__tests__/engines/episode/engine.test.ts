@@ -1,6 +1,9 @@
 import { createEpisodeEngine } from '@player/engines/episode'
 import { writeLocalProgress } from '@player/engines/episode/progress'
-import { episodeSessionStore } from '@player/engines/episode/session'
+import {
+  episodeControls,
+  episodeSessionStore,
+} from '@player/engines/episode/session'
 import { createPlayerStore } from '@player/stores/use-player-store'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { episodeItem, hlsSource, playbackData } from '../../helpers/episode'
@@ -30,6 +33,7 @@ const setup = ({ broken = [], levels, quality, resume }: SetupOptions = {}) => {
     prefs: {
       ...state.prefs,
       video: {
+        ...state.prefs.video,
         quality: quality ?? state.prefs.video.quality,
         resume: resume ?? 'auto',
       },
@@ -81,6 +85,44 @@ describe('episode engine', () => {
       prompt: 'ticket',
       savedAt: 242,
     })
+  })
+
+  it('asks before resuming: the first play waits for the card and Continuar plays', async () => {
+    writeLocalProgress(52991, 3, 242, 1440)
+    const { engine, video, load } = setup({ resume: 'ask' })
+    await load()
+    expect(episodeSessionStore.getState().resume).toEqual({
+      prompt: 'ask',
+      savedAt: 242,
+    })
+    await engine.play()
+    expect(video.play).not.toHaveBeenCalled()
+    episodeControls.dismissResume()
+    expect(video.play).toHaveBeenCalledTimes(1)
+    expect(episodeSessionStore.getState().resume.prompt).toBe('none')
+  })
+
+  it('asks: Desde el inicio rewinds and plays, and a later play is not held', async () => {
+    writeLocalProgress(52991, 3, 242, 1440)
+    const { engine, video, load } = setup({ resume: 'ask' })
+    await load()
+    await engine.play()
+    video.currentTime = 242
+    episodeControls.restartFromStart()
+    expect(video.currentTime).toBe(0)
+    expect(video.play).toHaveBeenCalledTimes(1)
+    await engine.play()
+    expect(video.play).toHaveBeenCalledTimes(2)
+  })
+
+  it('the automatic ticket never pauses or restarts playback by itself', async () => {
+    writeLocalProgress(52991, 3, 242, 1440)
+    const { engine, video, load } = setup()
+    await load()
+    await engine.play()
+    expect(video.play).toHaveBeenCalledTimes(1)
+    episodeControls.dismissResume()
+    expect(video.play).toHaveBeenCalledTimes(1)
   })
 
   it('starts over when the preference says so, and ignores resume on a restored start', async () => {

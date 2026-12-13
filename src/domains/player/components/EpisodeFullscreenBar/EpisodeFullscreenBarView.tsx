@@ -50,6 +50,7 @@ export function EpisodeFullscreenBarView(props: EpisodeFullscreenBarViewProps) {
         sections={props.sections}
         skippable={props.skippable}
         activeSection={props.activeSection}
+        renderPreview={props.renderPreview}
         onSeek={props.onSeek}
       />
       <div className="flex items-center gap-1.5">

@@ -3,7 +3,9 @@
  *
  * @module domains/player/engines/episode/selection
  */
+import { getLanguageLabel } from '@/domains/streaming/languages'
 import { type EpisodeContext, allSources } from './context'
+import { readLanguagePref, resolvePreferredOption } from './language-pref'
 import {
   chooseInitialLanguage,
   languageKey,
@@ -21,13 +23,20 @@ export const candidatesOf = (ctx: EpisodeContext): EpisodePlaybackSource[] =>
 /** Chooses the option the viewer starts on (never changed automatically). */
 export const chooseOption = (ctx: EpisodeContext): void => {
   if (!ctx.data || ctx.option) return
-  ctx.option = chooseInitialLanguage(ctx.data.languages, preferredLanguages())
+  const pref = ctx.item ? readLanguagePref(ctx.item.payload.malId) : undefined
+  const saved = resolvePreferredOption(ctx.data.languages, pref)
+  ctx.isSubtitleOff = saved ? pref?.isSubtitleOff : false
+  ctx.option =
+    saved ?? chooseInitialLanguage(ctx.data.languages, preferredLanguages())
 }
 
 /** Soft subtitles of the chosen option; hardsub and dub get none. */
 export const subtitlesOf = (ctx: EpisodeContext): EpisodeSubtitle[] =>
   ctx.option?.kind === 'sub' && ctx.data
-    ? toPlayerSubtitles(ctx.data.subtitles, ctx.option.language)
+    ? toPlayerSubtitles(
+        ctx.data.subtitles,
+        ctx.isSubtitleOff ? undefined : ctx.option.language
+      )
     : []
 
 /** Writes languages, servers and subtitles into the session. */
@@ -42,6 +51,10 @@ export const publishSelection = (ctx: EpisodeContext): void => {
     })),
     activeServerId: ctx.playing?.id ?? null,
     subtitles,
+    isSubtitleOff: ctx.isSubtitleOff === true,
+    originalLabel: getLanguageLabel(
+      ctx.data?.sources.sub[0]?.audioLanguage ?? 'ja'
+    ),
     subtitleLanguage: subtitles.find((track) => track.default)?.srcLang ?? null,
   })
 }

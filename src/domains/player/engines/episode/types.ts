@@ -33,6 +33,12 @@ export interface EpisodePlaybackSource {
   hardsubLanguage?: string | null
   hasSubtitles?: boolean
   /**
+   * WebVTT storyboard for timeline previews (`sprite.jpg#xywh=x,y,w,h` per
+   * frame). Optional: no source sends one yet, and the old Video.js player
+   * never received it either.
+   */
+  thumbnailsUrl?: string
+  /**
    * Single-quality siblings the server found for the same audio (case D of the
    * quality normalization). Optional: older responses do not send it.
    */

@@ -9,13 +9,13 @@ vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
 
-const { getEpisode, getEpisodes, getAnimeDetails } = vi.hoisted(() => ({
-  getEpisode: vi.fn(),
+const { getEpisodeForPage, getEpisodes, getAnimeDetails } = vi.hoisted(() => ({
+  getEpisodeForPage: vi.fn(),
   getEpisodes: vi.fn(),
   getAnimeDetails: vi.fn(),
 }))
 vi.mock('../../services/anime-episodes/service', () => ({
-  animeEpisodesService: { getEpisode, getEpisodes },
+  animeEpisodesService: { getEpisodeForPage, getEpisodes },
 }))
 vi.mock('../../services/anime', () => ({
   animeService: { getAnimeDetails },
@@ -30,7 +30,7 @@ const input = { malId: 1, episodeNumber: 2 }
 
 beforeEach(() => {
   vi.clearAllMocks()
-  getEpisode.mockResolvedValue({ value: { id: 9, number: 2 } })
+  getEpisodeForPage.mockResolvedValue({ value: { id: 9, number: 2 } })
   getAnimeDetails.mockResolvedValue({ value: { title: 'A' } })
   getEpisodes.mockResolvedValue({
     value: { list: [{ number: 2 }, { number: 3 }, { number: 40 }], total: 12 },
@@ -57,7 +57,7 @@ describe('loadEpisodePage', () => {
   })
 
   it('is not-found when the episode fails', async () => {
-    getEpisode.mockRejectedValue(new Error('missing'))
+    getEpisodeForPage.mockRejectedValue(new Error('missing'))
     await expect(loadEpisodePage(input)).resolves.toEqual({
       kind: 'not-found',
     })
@@ -70,14 +70,14 @@ describe('loadEpisodePage', () => {
 
   it('starts episode, details and window without awaiting each other', async () => {
     const never = new Promise(() => {})
-    getEpisode.mockReturnValue(never)
+    getEpisodeForPage.mockReturnValue(never)
     getAnimeDetails.mockReturnValue(never)
     getEpisodes.mockReturnValue(never)
 
     void loadEpisodePage(input)
     await Promise.resolve()
 
-    expect(getEpisode).toHaveBeenCalledTimes(1)
+    expect(getEpisodeForPage).toHaveBeenCalledTimes(1)
     expect(getAnimeDetails).toHaveBeenCalledTimes(1)
     expect(getEpisodes).toHaveBeenCalled()
   })

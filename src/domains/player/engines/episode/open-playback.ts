@@ -78,6 +78,7 @@ export const openPlayback = async (
   chooseOption(ctx)
   ctx.failover.reset()
   await ctx.failover.open(from)
+  ctx.isHeldForChoice = startAt === 0 && plan.prompt === 'ask'
   patchSession({
     resume: {
       prompt: startAt > 0 ? 'none' : plan.prompt,

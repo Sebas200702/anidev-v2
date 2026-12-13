@@ -6,6 +6,7 @@
 import type { PlayerPrefs } from '@player/types'
 import type { EpisodeItem } from '@player/types'
 import type { SourceDriver } from './driver'
+import type { DocumentPip } from './pip'
 import type { Failover } from './failover'
 import type { ProgressRecorder } from './progress'
 import type { EpisodePlaybackSource, PlaybackData } from './types'
@@ -28,6 +29,18 @@ export interface EpisodeContext {
   /** Source playing now. */
   playing?: EpisodePlaybackSource
   isLoading: boolean
+  /** The next `play()` waits for the ask-to-resume card (`resume: 'ask'`). */
+  isHeldForChoice?: boolean
+  /** The surface the video is attached to (where it returns from a pop-up). */
+  surface?: HTMLElement
+  /** Document Picture-in-Picture, when the browser has it. */
+  pip?: DocumentPip
+  /** Rebinds the cue watcher after the subtitle tracks changed. */
+  watchCues?: () => void
+  /** Reloads the preview source after a source (re)opened. */
+  refreshPreview?: () => void
+  /** The viewer turned the soft subtitle track off (remembered per anime). */
+  isSubtitleOff?: boolean
   /** Builds track elements (injected in tests). */
   createTrack?: (tag: 'track') => HTMLTrackElement
 }

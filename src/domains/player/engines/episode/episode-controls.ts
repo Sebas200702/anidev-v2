@@ -8,9 +8,14 @@ import { applyQuality } from './after-load'
 import type { EpisodeContext } from './context'
 import { activeSubtitleLabel, finishOpen } from './finish-open'
 import { languageKey } from './languages'
+import { writeLanguagePref } from './language-pref'
 import type { QualityChoice } from './quality'
 import { candidatesOf, publishSelection, subtitlesOf } from './selection'
-import { type EpisodeControls, patchSession } from './session'
+import {
+  type EpisodeControls,
+  episodeSessionStore,
+  patchSession,
+} from './session'
 import { syncSubtitleTracks } from './video'
 
 /** Controls plus the shared "reopen the current position" step. */
@@ -26,8 +31,21 @@ export const createEpisodeControls = (
   store: typeof playerStore
 ): EpisodeControlsBundle => {
   const { video } = ctx
+  const rememberLanguage = () => {
+    if (!ctx.item || !ctx.option) return
+    writeLanguagePref(ctx.item.payload.malId, {
+      key: languageKey(ctx.option),
+      isSubtitleOff: ctx.isSubtitleOff === true,
+    })
+  }
   const resumeIf = (wasPlaying: boolean) =>
     wasPlaying ? video.play().catch(() => undefined) : undefined
+  /** Closes the resume prompt; the ask card also starts playback. */
+  const answerResume = () => {
+    const isAsk = episodeSessionStore.getState().resume.prompt === 'ask'
+    patchSession({ resume: { prompt: 'none', savedAt: 0 } })
+    if (isAsk) void resumeIf(true)
+  }
   const reopen = async () => {
     const wasPlaying = !video.paused
     const position = video.currentTime
@@ -50,6 +68,8 @@ export const createEpisodeControls = (
         const option = ctx.data?.languages.find((o) => languageKey(o) === key)
         if (!option) return
         ctx.option = option
+        ctx.isSubtitleOff = false
+        rememberLanguage()
         ctx.failover.reset()
         const playingId = ctx.playing?.id
         if (playingId !== undefined && option.sources.includes(playingId)) {
@@ -61,6 +81,7 @@ export const createEpisodeControls = (
             activeSubtitleLabel(ctx),
             ctx.createTrack
           )
+          ctx.watchCues?.()
           return
         }
         void reopen()
@@ -88,10 +109,16 @@ export const createEpisodeControls = (
         void reopen()
       },
       selectSubtitle(language) {
+        ctx.isSubtitleOff = language === null
+        rememberLanguage()
         const tracks = subtitlesOf(ctx)
         const label = tracks.find((t) => t.srcLang === language)?.label ?? null
-        patchSession({ subtitleLanguage: label === null ? null : language })
+        patchSession({
+          subtitleLanguage: label === null ? null : language,
+          isSubtitleOff: language === null,
+        })
         syncSubtitleTracks(video, tracks, label, ctx.createTrack)
+        ctx.watchCues?.()
       },
       setRate(rate) {
         video.playbackRate = rate
@@ -99,12 +126,11 @@ export const createEpisodeControls = (
       },
       restartFromStart() {
         video.currentTime = 0
-        patchSession({ resume: { prompt: 'none', savedAt: 0 } })
+        answerResume()
       },
-      dismissResume() {
-        patchSession({ resume: { prompt: 'none', savedAt: 0 } })
-      },
+      dismissResume: answerResume,
       togglePip() {
+        if (ctx.pip) return void ctx.pip.toggle()
         const isActive = document.pictureInPictureElement === video
         const action = isActive
           ? document.exitPictureInPicture()

@@ -26,8 +26,9 @@ export interface ResumePlan {
  * @param savedSeconds - Saved progress, 0 when unknown
  * @param duration - Episode length when known (0 otherwise)
  * @remarks
- * `auto` resumes and shows a short "Desde el inicio" ticket; `ask` resumes too
- * and shows the compact card, which can send the viewer back to the start;
+ * `auto` resumes and shows a short "Desde el inicio" ticket; `ask` loads at
+ * the saved position but holds playback and shows the compact card (continue
+ * or start over; the countdown continues);
  * `start` always starts over. Progress that is too short or at the very end
  * counts as nothing to resume.
  */

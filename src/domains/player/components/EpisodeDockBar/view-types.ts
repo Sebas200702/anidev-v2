@@ -21,6 +21,8 @@ export interface EpisodeDockBarViewProps {
   skippable: readonly number[]
   activeSection?: number
   tickets: EpisodeTicketsProps
+  /** Hover preview bubble of the timeline. */
+  renderPreview?: (seconds: number) => ReactNode
   isMuted: boolean
   canPrevious: boolean
   canNext: boolean
