@@ -15,7 +15,7 @@ import * as SentryNode from '@sentry/node'
 import type { SeverityLevel } from '@sentry/node'
 
 /** Default severity for captured errors when the caller does not pick one. */
-export const ERROR_CAPTURE_LEVEL: SeverityLevel = 'error'
+const ERROR_CAPTURE_LEVEL: SeverityLevel = 'error'
 
 /**
  * Sends `error` to the monitoring backend at the given severity.

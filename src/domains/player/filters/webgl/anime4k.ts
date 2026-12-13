@@ -26,7 +26,7 @@ interface HookProgram {
 }
 
 /** Allocates the RGBA16F textures of every step except the last. */
-export function allocateGraph(
+function allocateGraph(
   gl: WebGL2RenderingContext,
   graph: Anime4kGraph
 ): GraphTargets {

@@ -42,9 +42,6 @@ export const PROXY_A_URL = 'https://s1.keeply.top/'
 /** `PUBLIC_PROXY_B` verbatim; the serve-time fallback mirror of {@linkcode PROXY_A_URL}. */
 export const PROXY_B_URL = 'https://s2.keeply.top/'
 
-/** Bare hostnames anidev may talk to directly (already proxy-routed URLs). */
-export const PROXY_HOSTNAMES = ['s1.keeply.top', 's2.keeply.top']
-
 /** Proxy kinds accepted in rewritten sub-request paths (zod + parse). */
 export const STREAM_KINDS = ['pl', 'seg', 'vtt', 'sb', 'sp'] as const
 

@@ -19,7 +19,7 @@ export interface MangaImageHostProfile {
 }
 
 /** Honest client identity for MangaDex@Home nodes. */
-export const MANGADEX_AT_HOME_USER_AGENT = 'AniDev/1.0'
+const MANGADEX_AT_HOME_USER_AGENT = 'AniDev/1.0'
 
 /** Cache lifetime for hosts whose URLs expire (MangaDex@Home nodes). */
 export const MANGA_IMAGE_VOLATILE_CACHE_TTL_SECONDS = 600

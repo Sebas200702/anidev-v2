@@ -87,9 +87,3 @@ export const loadCapabilities = (
   }
   return pending
 }
-
-/** Forgets the cached device check (tests). */
-export const resetCapabilities = (): void => {
-  pending = null
-  enhanceStore.setState(createIdleRuntime(), true)
-}

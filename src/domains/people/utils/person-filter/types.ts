@@ -8,6 +8,3 @@
 export type PersonFilter =
   | { kind: 'decade'; decade: number }
   | { kind: 'position'; position: string }
-
-/** Kind of a {@link PersonFilter}. */
-export type PersonFilterKind = PersonFilter['kind']

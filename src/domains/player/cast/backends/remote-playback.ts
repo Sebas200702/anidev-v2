@@ -11,7 +11,7 @@ import type { CastTarget } from '@player/types'
 import type { BackendHooks, CastBackend } from '../types'
 
 /** Subset of the Remote Playback API this backend uses. */
-export interface RemotePlaybackLike extends EventTarget {
+interface RemotePlaybackLike extends EventTarget {
   state: string
   prompt(): Promise<void>
   watchAvailability(callback: (available: boolean) => void): Promise<number>

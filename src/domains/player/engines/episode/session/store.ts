@@ -54,7 +54,7 @@ export interface EpisodeSession {
 }
 
 /** Empty session, used before the first load and between episodes. */
-export const createEmptySession = (): EpisodeSession => ({
+const createEmptySession = (): EpisodeSession => ({
   languages: [],
   selectedKey: null,
   servers: [],

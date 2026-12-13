@@ -27,7 +27,7 @@ const SUFFIX_P: SiblingPattern = {
   match: /[_-](2160|1440|1080|720|480|360|240)(?=p?\.m3u8$)/,
 }
 
-/** Sibling patterns by lower-cased `episode_source.provider`. */
+/** Sibling patterns by lower-cased provider of the cached playback source. */
 export const VARIANT_SIBLING_PATTERNS: Readonly<
   Record<string, readonly SiblingPattern[]>
 > = {
@@ -39,7 +39,7 @@ export const VARIANT_SIBLING_PATTERNS: Readonly<
 /**
  * Returns the sibling patterns of a provider.
  *
- * @param provider - `episode_source.provider`
+ * @param provider - Provider of the cached playback source
  * @returns The patterns, or an empty list for a provider without any
  */
 export const getSiblingPatterns = (

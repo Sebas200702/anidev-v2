@@ -10,14 +10,13 @@ import { lyricLinesFixture } from '@player/fixtures'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-const render = (state: LyricLineState, loading: string[] = []) =>
+const render = (state: LyricLineState) =>
   renderToStaticMarkup(
     <LyricsLine
       lines={lyricLinesFixture}
       index={1}
       state={state}
       layers={['original', 'es', 'en']}
-      loadingLayers={loading}
     />
   )
 
@@ -43,8 +42,7 @@ describe('LyricsLine layout stability', () => {
     expect(render('past')).toContain('data-state="past"')
   })
 
-  it('keeps one translation row per layer, skeleton included', () => {
+  it('keeps one translation row per layer', () => {
     expect(render('next')).toContain('lyric-tr')
-    expect(render('next', ['en'])).toContain('data-lyric-skeleton')
   })
 })

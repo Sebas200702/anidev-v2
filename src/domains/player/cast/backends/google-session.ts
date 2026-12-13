@@ -20,7 +20,7 @@ const snapshotOf = (player: RemotePlayerLike): RemoteSnapshot => ({
 })
 
 /** Builds the SDK load request for `media`. */
-export const toLoadRequest = (globals: CastGlobals, media: ReceiverMedia) => {
+const toLoadRequest = (globals: CastGlobals, media: ReceiverMedia) => {
   const { media: api, Image } = globals.chrome.cast
   const info = new api.MediaInfo(media.contentUrl, media.contentType)
   info.streamType = api.StreamType.BUFFERED

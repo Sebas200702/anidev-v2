@@ -21,7 +21,7 @@ export type PreviewSongRow = {
   animeTitle: string | null
 }
 
-export type AnimePreviewRow = {
+type AnimePreviewRow = {
   synopsis: string | null
   genres: string[]
   titleJapanese: string | null
@@ -33,7 +33,7 @@ export type AnimePreviewRow = {
   scoredBy: number | null
 }
 
-export type MangaPreviewRow = {
+type MangaPreviewRow = {
   synopsis: string | null
   genres: string[]
   authors: string[]
@@ -44,7 +44,7 @@ export type MangaPreviewRow = {
   adaptation: PreviewWorkRow | null
 }
 
-export type MusicPreviewRow = {
+type MusicPreviewRow = {
   typeCode: string
   anime: PreviewWorkRow | null
   sequence: number | null
@@ -54,19 +54,19 @@ export type MusicPreviewRow = {
   moreByArtist: PreviewSongRow[]
 }
 
-export type CharacterPreviewRow = {
+type CharacterPreviewRow = {
   voiceCast: { staffId: number; name: string; language: string }[]
   appearances: PreviewWorkRow[]
 }
 
-export type ArtistPreviewRow = {
+type ArtistPreviewRow = {
   malId: number | null
   opCount: number
   edCount: number
   topSongs: PreviewSongRow[]
 }
 
-export type StaffPreviewRow = {
+type StaffPreviewRow = {
   kanji: string | null
   birthday: string | null
   voiceRoles: number
@@ -80,14 +80,14 @@ export type StaffPreviewRow = {
   }[]
 }
 
-export type StudioPreviewRow = {
+type StudioPreviewRow = {
   about: string | null
   established: string | null
   studioWorks: number
   notableWorks: PreviewWorkRow[]
 }
 
-export type MagazinePreviewRow = {
+type MagazinePreviewRow = {
   works: number
   publishing: number
   finished: number

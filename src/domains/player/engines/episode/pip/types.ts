@@ -20,7 +20,7 @@ export interface DocumentPipApi {
 }
 
 /** What the mounted pop-up UI gives back. */
-export interface PipUi {
+interface PipUi {
   dispose(): void
 }
 

@@ -75,10 +75,7 @@ export const catalogSearchAllGroupSchema = z.discriminatedUnion('type', [
 export const catalogSearchAllResultSchema = z.array(catalogSearchAllGroupSchema)
 
 /** The published-playlists section (`type: 'playlists'`). */
-export const playlistsSearchGroupSchema = groupOf(
-  'playlists',
-  playlistApiSchema
-)
+const playlistsSearchGroupSchema = groupOf('playlists', playlistApiSchema)
 
 /** The catalog groups plus the trailing playlists section. */
 export const catalogSearchAllWithPlaylistsResultSchema = z.array(

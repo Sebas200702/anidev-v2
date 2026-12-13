@@ -7,7 +7,7 @@ import type { MusicItemInput } from '@player/utils/music-item'
 import { PLAY_SELECTOR } from './player-constants'
 
 /** Reads the player input a `data-theme-play` element carries. */
-export const readThemeInput = (button: HTMLElement): MusicItemInput => ({
+const readThemeInput = (button: HTMLElement): MusicItemInput => ({
   audioUrl: button.dataset.themePlay ?? '',
   title: button.dataset.themeTitle || button.getAttribute('aria-label') || '',
   artist: button.dataset.themeArtist,

@@ -17,7 +17,7 @@ import { patchSession } from '../session'
 import { waitForPaintedFrame } from './paint'
 
 /** How long the "Could not switch" notice stays in the session. */
-export const SWITCH_NOTICE_MS = 4000
+const SWITCH_NOTICE_MS = 4000
 
 /** One change of the playing source. */
 export interface SourceSwitch {

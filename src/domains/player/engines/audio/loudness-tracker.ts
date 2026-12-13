@@ -21,7 +21,7 @@ import {
 import type { GainStorage, RmsMeter } from '@player/utils/loudness'
 
 /** What the tracker needs from the audio graph. */
-export interface LoudnessGraph {
+interface LoudnessGraph {
   readSamples(element: HTMLMediaElement): Float32Array | undefined
   setNormalization(value: number, seconds?: number): void
 }

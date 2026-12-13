@@ -5,14 +5,8 @@
  */
 
 /** One manifest level. */
-export interface HlsLevelLike {
+interface HlsLevelLike {
   height?: number
-}
-
-/** Fatal error payload of hls.js. */
-export interface HlsErrorLike {
-  fatal: boolean
-  type: string
 }
 
 /** The hls.js instance members in use. */

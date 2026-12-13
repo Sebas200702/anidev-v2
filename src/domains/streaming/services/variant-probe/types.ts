@@ -16,7 +16,7 @@ export interface NormalizeQualityInput {
   text: string
   /** Upstream URL of the playlist. */
   baseUrl: string
-  /** `episode_source.provider`. */
+  /** Provider of the cached playback source. */
   provider: string
   /** Whether other sources offer alternative qualities (case D). */
   hasPeerSources: boolean

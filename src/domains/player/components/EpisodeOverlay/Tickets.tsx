@@ -19,9 +19,6 @@ export const GHOST_TICKET = `${BASE} border-dashed border-neutral-50 bg-surface/
 /** Light highlight: the primary action of an overlay. */
 export const LIGHT_TICKET = `${BASE} border-neutral-50 bg-neutral-50 text-surface shadow-hard-sm`
 
-/** Brand highlight: the resume prompt. */
-export const BRAND_TICKET = `${BASE} border-brand-300 bg-brand-700 text-neutral-50 shadow-hard-sm`
-
 /** Compact sizing for tickets inside the cards: 30px, 11px type. */
 export const COMPACT_TICKET = 'h-[30px] px-3 text-[11px]'
 

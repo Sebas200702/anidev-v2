@@ -15,7 +15,7 @@ export interface SkipSegment {
 }
 
 /** One result of the AniSkip v2 `skip-times` endpoint (fields used here). */
-export interface AniSkipResult {
+interface AniSkipResult {
   readonly skipType: string
   readonly interval: { readonly startTime: number; readonly endTime: number }
   readonly episodeLength: number

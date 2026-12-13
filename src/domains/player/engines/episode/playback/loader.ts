@@ -32,9 +32,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
 
 /** Minimal shape check of the envelope; `undefined` when malformed. */
-export const parsePlaybackResponse = (
-  body: unknown
-): PlaybackResponse | undefined => {
+const parsePlaybackResponse = (body: unknown): PlaybackResponse | undefined => {
   if (!isRecord(body) || !isRecord(body.data)) return undefined
   const { playback, pending } = body.data
   if (!isRecord(playback) || typeof pending !== 'boolean') return undefined

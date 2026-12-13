@@ -9,7 +9,7 @@ import type { MediaItem } from './media-item'
 export type RepeatMode = 'off' | 'all' | 'one'
 
 /** Shuffle flag plus the seed that makes the permutation reproducible. */
-export interface ShuffleState {
+interface ShuffleState {
   enabled: boolean
   seed: number
 }

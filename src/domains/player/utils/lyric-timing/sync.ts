@@ -10,7 +10,7 @@
 import type { LyricLine, LyricWord } from './types'
 
 /** Audio shorter than the last timestamp by more than this share drifts. */
-export const DRIFT_RATIO = 0.15
+const DRIFT_RATIO = 0.15
 
 /** `partial`: lyrics cover more than the audio; `unknown`: cannot tell. */
 export type SyncQuality = 'full' | 'partial' | 'unknown'

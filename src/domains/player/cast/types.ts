@@ -12,7 +12,7 @@ export type CastBackendId = 'remote' | 'airplay' | 'google'
 export type Availability = 'yes' | 'no' | 'unknown'
 
 /** Connection of the current cast session. */
-export interface CastSessionState {
+interface CastSessionState {
   backend: CastBackendId
   status: 'connecting' | 'connected'
   /** Friendly name of the TV, when the backend reports one. */

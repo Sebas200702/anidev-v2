@@ -10,7 +10,7 @@
 import { type MouseEvent, useCallback, useEffect, useRef } from 'react'
 
 /** Double-click window in milliseconds. */
-export const DOUBLE_CLICK_MS = 250
+const DOUBLE_CLICK_MS = 250
 
 /**
  * Returns a click handler that routes to `onSingle` or `onDouble`.

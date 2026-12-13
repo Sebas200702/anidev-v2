@@ -7,11 +7,11 @@ import type { EngineSnapshot, EngineStatus, MusicItem } from '@player/types'
 import { buildMusicSourceUrl } from '@player/utils/music-source'
 
 /** Finite, non-negative seconds (`NaN` while metadata is missing becomes 0). */
-export const toSeconds = (value: number): number =>
+const toSeconds = (value: number): number =>
   Number.isFinite(value) && value > 0 ? value : 0
 
 /** Engine status derived from the element's flags. */
-export const getElementStatus = (
+const getElementStatus = (
   element: Pick<HTMLMediaElement, 'paused' | 'ended' | 'error'>,
   isLoading: boolean
 ): EngineStatus => {
@@ -22,7 +22,7 @@ export const getElementStatus = (
 }
 
 /** Seconds of media buffered ahead of the start (end of the last range). */
-export const getBufferedEnd = (element: Pick<HTMLMediaElement, 'buffered'>) => {
+const getBufferedEnd = (element: Pick<HTMLMediaElement, 'buffered'>) => {
   const { buffered } = element
   return buffered.length > 0 ? buffered.end(buffered.length - 1) : 0
 }

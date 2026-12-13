@@ -5,7 +5,7 @@
  */
 import { ANIME_SEASONS, COUR_WEEKS, MS_PER_WEEK } from './constants'
 
-export type AnimeSeasonName = (typeof ANIME_SEASONS)[number]
+type AnimeSeasonName = (typeof ANIME_SEASONS)[number]
 
 export interface AnimeSeason {
   name: AnimeSeasonName

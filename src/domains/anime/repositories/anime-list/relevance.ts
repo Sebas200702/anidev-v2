@@ -36,11 +36,11 @@ const synonyms: RelatedTexts = {
 }
 
 /** Best (lowest) match tier across every title of the anime. */
-export const animeMatchTierSql = (query: string): SQL =>
+const animeMatchTierSql = (query: string): SQL =>
   bestMatchTierSql(titles(), query, synonyms)
 
 /** Best (highest) trigram similarity across the title columns. */
-export const animeSimilaritySql = (query: string): SQL =>
+const animeSimilaritySql = (query: string): SQL =>
   bestSimilaritySql(titles(), query)
 
 /**

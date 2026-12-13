@@ -3,16 +3,15 @@
  *
  * @module pages/api/music/[id]/lyrics
  *
- * **Route:** `GET /api/music/:id/lyrics?cut=<cut_key>&lang=<es|en>`
+ * **Route:** `GET /api/music/:id/lyrics?cut=<cut_key>`
  *
  * **Authentication:** Public (`/api/music` is allowlisted).
  *
  * Returns the aligned lyrics of the requested cut when the worker has produced
  * them; otherwise the raw lyrics (resolved once, then persisted) and queues the
  * cut for alignment. `lyrics` is `null` when none exist. Lines carry `romaji`
- * (kana only); `translations` holds each language aligned by line index and
- * `onDemand` lists machine translations a `lang` request can add (empty while
- * `LYRICS_TRANSLATION_URL` is unset).
+ * (kana only); `translations` holds each stored language aligned by line
+ * index.
  *
  * | Status | Code | When |
  * |--------|------|------|
@@ -37,13 +36,12 @@ export const GET: APIRoute = withZodValidation(getMusicLyricsSchema)(
     }: APIContext & {
       validated: {
         params: { id: string }
-        query: { cut?: string; lang?: string }
+        query: { cut?: string }
       }
     }) => {
       const result = await musicLyricsService.getLyrics(
         Number(validated.params.id),
-        validated.query.cut,
-        validated.query.lang
+        validated.query.cut
       )
       return { data: result, status: 200, meta: {} }
     },

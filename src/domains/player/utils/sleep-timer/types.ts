@@ -20,7 +20,7 @@ export type SleepChoice =
   | { kind: 'queue' }
 
 /** Where a running timer is. */
-export type SleepPhase = 'running' | 'warning' | 'fading' | 'done'
+type SleepPhase = 'running' | 'warning' | 'fading' | 'done'
 
 /** Derived view of a timer at one instant. */
 export interface SleepStatus {

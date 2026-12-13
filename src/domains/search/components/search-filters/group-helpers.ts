@@ -3,7 +3,7 @@
  *
  * @module domains/search/components/search-filters/group-helpers
  */
-import { SEARCH_CLOSED_FACETS, SEARCH_SEASONS } from '@search/constants'
+import { SEARCH_CLOSED_FACETS } from '@search/constants'
 import {
   slugify,
   type SearchSlugFacet,
@@ -53,7 +53,7 @@ export const buildLongChecksGroup = (
 ): FilterGroup => ({ ...buildChecksGroup(...args), isLong: true })
 
 /** Closed vocabulary of a slug facet for the state's catalog (`[]` if open). */
-export const getClosedValues = (state: SearchUrlState, name: SearchSlugFacet) =>
+const getClosedValues = (state: SearchUrlState, name: SearchSlugFacet) =>
   SEARCH_CLOSED_FACETS[state.type]?.[name] ?? []
 
 /** A checkbox group of the facet's closed vocabulary for the catalog. */
@@ -63,29 +63,6 @@ export const buildClosedChecksGroup = (
   label: string
 ): FilterGroup =>
   buildChecksGroup(state, name, label, getClosedValues(state, name))
-
-/** The season select (`winter` … `fall`). */
-export const buildSeasonGroup = (state: SearchUrlState): FilterGroup => ({
-  name: 'season',
-  label: 'Season',
-  kind: 'select',
-  options: buildOptions(SEARCH_SEASONS, state.season ? [state.season] : []),
-})
-
-/** A number input group. */
-export const buildNumberGroup = (
-  name: SearchUrlKey,
-  label: string,
-  value: number | undefined,
-  bounds: Pick<FilterGroup, 'min' | 'max' | 'step'>
-): FilterGroup => ({
-  name,
-  label,
-  kind: 'number',
-  options: [],
-  value,
-  ...bounds,
-})
 
 /** A decade select from `from` up to the current decade. */
 export const buildDecadeGroup = (

@@ -5,7 +5,7 @@
  */
 
 /** Anything that accepts `postMessage` (the iframe's window). */
-export interface MessageTarget {
+interface MessageTarget {
   postMessage(message: string, targetOrigin: string): void
 }
 

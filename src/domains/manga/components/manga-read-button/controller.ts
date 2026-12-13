@@ -7,7 +7,7 @@ import { collectProgress } from '@manga/utils/manga-reading-plan'
 import { resolveReadState } from '@manga/utils/manga-read-state'
 import type { ReadChapter, ReadState } from '@manga/utils/manga-read-state'
 
-export const ROOT = '[data-manga-read-root]'
+const ROOT = '[data-manga-read-root]'
 export const LINK = '[data-manga-read]'
 
 export const findRoot = (): HTMLElement | null =>
@@ -27,7 +27,7 @@ const readProgress = (malId: number): Map<number, number> => {
 }
 
 /** Points the link at a ready state: href, chapter data and label. */
-export const applyReady = (
+const applyReady = (
   root: HTMLElement,
   state: Extract<ReadState, { kind: 'ready' }>
 ): void => {

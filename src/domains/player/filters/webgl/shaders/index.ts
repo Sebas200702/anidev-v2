@@ -13,7 +13,7 @@ import { CAS_BODY, RCAS_BODY } from './sharpen'
 export { VERTEX_SOURCE } from './common'
 
 /** Passes this backend can run today. */
-export const GL_PASS_BODIES: Partial<Record<PassId, string>> = {
+const GL_PASS_BODIES: Partial<Record<PassId, string>> = {
   deblock: DEBLOCK_BODY,
   denoise: DENOISE_BODY,
   deband: DEBAND_BODY,

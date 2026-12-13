@@ -31,7 +31,7 @@ const hostOf = (url: string): string => {
 }
 
 /** Whether `url` belongs to a host that rejects browser User-Agents. */
-export const requiresBotUserAgent = (url: string): boolean => {
+const requiresBotUserAgent = (url: string): boolean => {
   const host = hostOf(url)
   return BOT_ONLY_DOMAINS.some(
     (domain) => host === domain || host.endsWith(`.${domain}`)

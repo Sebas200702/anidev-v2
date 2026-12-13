@@ -10,7 +10,7 @@ import type { CastTarget } from '@player/types'
 import type { CastBackend } from '../types'
 
 /** Safari's AirPlay members of a media element. */
-export interface AirPlayVideoLike extends EventTarget {
+interface AirPlayVideoLike extends EventTarget {
   webkitShowPlaybackTargetPicker?: () => void
   webkitCurrentPlaybackTargetIsWireless?: boolean
 }

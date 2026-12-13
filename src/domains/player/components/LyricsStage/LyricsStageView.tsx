@@ -43,8 +43,6 @@ export interface LyricsStageViewProps {
   romajiStatus?: 'ready' | 'partial' | 'latin' | 'unavailable'
   /** Translations present or available on request. */
   languages?: LayerLanguage[]
-  /** Languages being translated now: a skeleton shows under each line. */
-  loadingLayers?: string[]
   syncQuality?: SyncQuality
   isFitted?: boolean
   onToggleFit?: () => void
@@ -96,14 +94,7 @@ export function LyricsStageView(props: Readonly<LyricsStageViewProps>) {
       options={getLayerOptions(props.lines, {
         romajiStatus: props.romajiStatus,
         languages: props.languages,
-        loading: props.loadingLayers,
       })}
-      hasMachineTranslation={props.languages?.some(
-        (language) =>
-          language.source === 'machine' &&
-          language.state === 'ready' &&
-          props.layers.includes(language.code)
-      )}
       syncQuality={isReady ? props.syncQuality : undefined}
       isFitted={props.isFitted}
       onToggleFit={props.onToggleFit}
@@ -170,7 +161,6 @@ export function LyricsStageView(props: Readonly<LyricsStageViewProps>) {
           activeIndex={props.activeIndex}
           isSynced={props.isSynced}
           layers={props.layers}
-          loadingLayers={props.loadingLayers}
           isFullscreen={props.isFullscreen}
           isKaraoke={karaoke !== undefined}
           onSeekLine={props.onSeekLine}

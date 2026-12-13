@@ -15,7 +15,7 @@ export interface LyricsData {
   /** Lines are aligned to the playing cut, so no timing drift warning. */
   isAligned: boolean
   romajiStatus?: 'ready' | 'partial' | 'latin' | 'unavailable'
-  /** Translations present or available on request. */
+  /** Translations present in the lyrics. */
   languages: LayerLanguage[]
 }
 

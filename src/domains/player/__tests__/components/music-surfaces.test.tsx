@@ -145,30 +145,17 @@ describe('LyricsStageView', () => {
     expect(stage({ syncQuality: 'full' })).not.toContain('Fit to this version')
   })
 
-  it('flags machine translations that are on screen', () => {
-    const html = stage({
-      layers: ['original', 'es'],
-      languages: [
-        { code: 'es', label: 'Spanish', state: 'ready', source: 'machine' },
-      ],
-    })
-    expect(html).toContain('Machine translation · may be inaccurate')
-    expect(stage({ layers: ['original'] })).not.toContain('Machine translation')
-  })
-
-  it('explains latin lyrics and lists on-demand languages as enabled', () => {
+  it('explains latin lyrics and enables the stored languages', () => {
     const latin = stage({
       lines: [{ timeMs: 0, text: 'Naga sugiru' }],
       romajiStatus: 'latin',
     })
     expect(latin).toContain('title="Already in Latin script"')
     const html = stage({
-      languages: [{ code: 'es', label: 'Spanish', state: 'on-demand' }],
-      loadingLayers: ['es'],
+      languages: [{ code: 'es', label: 'Spanish' }],
       layers: ['original', 'es'],
     })
     expect(html).not.toContain('title="No Spanish lyrics')
-    expect(html).toContain('data-lyric-skeleton')
   })
 
   it('shows the empty and the error states in product language', () => {

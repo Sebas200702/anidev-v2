@@ -98,12 +98,6 @@
 .subtitle {
   @apply font-display text-[24px] font-bold tracking-tight uppercase md:text-[32px];
 }
-.text-lxx {
-  @apply text-[20px] font-bold xl:text-[28px];
-}
-.text-lx {
-  @apply text-[18px] font-bold xl:text-[24px];
-}
 .text-l {
   @apply text-[16px] font-medium xl:text-[20px];
 }
@@ -115,9 +109,6 @@
 }
 .text-sx {
   @apply text-[10px] font-normal xl:text-[12px];
-}
-.text-sxx {
-  @apply text-[10px] font-light;
 }
 
 /* Keeps page content clear of the player's mobile bottom bar (below `md`). */

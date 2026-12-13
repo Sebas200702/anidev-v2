@@ -15,10 +15,10 @@
 export type CenterPhase = 'visible' | 'morph' | 'leaving' | 'hidden'
 
 /** Glyph swap (120 ms) plus the hold (250 ms) before fading out. */
-export const MORPH_MS = 370
+const MORPH_MS = 370
 
 /** Fade-out length. */
-export const LEAVE_MS = 200
+const LEAVE_MS = 200
 
 /** Sequence controller; `onChange` receives every new phase. */
 export interface CenterSequence {

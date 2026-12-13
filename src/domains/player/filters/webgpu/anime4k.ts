@@ -13,7 +13,7 @@ import {
 } from './types'
 
 /** Format of the signed layer activations. */
-export const LAYER_FORMAT = 'rgba16float'
+const LAYER_FORMAT = 'rgba16float'
 
 /** One draw of a graph. */
 export interface GraphDraw {

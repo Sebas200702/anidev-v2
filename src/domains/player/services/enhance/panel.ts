@@ -15,7 +15,7 @@ export interface EnhancePanelState {
 }
 
 /** Singleton panel store. */
-export const enhancePanelStore = createStore<EnhancePanelState>()(() => ({
+const enhancePanelStore = createStore<EnhancePanelState>()(() => ({
   isOpen: false,
 }))
 

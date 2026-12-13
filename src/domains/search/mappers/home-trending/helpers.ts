@@ -61,7 +61,7 @@ export const cleanSynopsis = (text: string | null | undefined) =>
   text?.replace(SYNOPSIS_CREDIT_PATTERN, '').trim() || undefined
 
 /** `text` cut at a word to at most `maxLength` characters, `…` included. */
-export const truncateAtWord = (
+const truncateAtWord = (
   text: string,
   maxLength = HOME_TRENDING_SYNOPSIS_MAX
 ) => {

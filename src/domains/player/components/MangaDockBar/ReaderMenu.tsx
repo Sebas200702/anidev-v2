@@ -14,7 +14,7 @@ import {
 import { type ReactNode, useLayoutEffect, useRef } from 'react'
 
 /** One selectable row. */
-export interface ReaderMenuRow {
+interface ReaderMenuRow {
   id: string
   label: string
   hint?: string
@@ -24,7 +24,7 @@ export interface ReaderMenuRow {
 }
 
 /** Section of rows with an optional caption. */
-export interface ReaderMenuSection {
+interface ReaderMenuSection {
   caption?: string
   rows: readonly ReaderMenuRow[]
   onPick: (id: string) => void

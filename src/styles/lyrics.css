@@ -79,30 +79,9 @@
   line-height: 1.4;
   color: var(--lyrics-tr-color, var(--color-neutral-50));
 }
-/* Same row height as a translation, so it appears without a shift. */
-.lyric-tr:has(> .lyric-skeleton) {
-  display: flex;
-  align-items: center;
-}
-.lyric-skeleton {
-  display: block;
-  width: 66%;
-  height: 0.6em;
-  border-radius: 2px;
-  background: color-mix(in oklab, var(--color-neutral-700) 60%, transparent);
-  animation: lyric-pulse 1.6s ease-in-out infinite;
-}
-@keyframes lyric-pulse {
-  50% {
-    opacity: 0.5;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .lyric-body {
     transition: none;
-  }
-  .lyric-skeleton {
-    animation: none;
   }
 }
 

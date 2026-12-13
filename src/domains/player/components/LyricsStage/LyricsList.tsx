@@ -16,7 +16,6 @@ export interface LyricsListProps {
   activeIndex: number
   isSynced: boolean
   layers: string[]
-  loadingLayers?: string[]
   isFullscreen?: boolean
   /** Karaoke variant: leaves room for the bottom bar. */
   isKaraoke?: boolean
@@ -55,7 +54,6 @@ export function LyricsList(props: Readonly<LyricsListProps>) {
               plan={props.plan?.[index]}
               state={getState(index, props.activeIndex, props.isSynced)}
               layers={props.layers}
-              loadingLayers={props.loadingLayers}
               isFullscreen={props.isFullscreen}
               onSeek={props.isSynced ? props.onSeekLine : undefined}
             />

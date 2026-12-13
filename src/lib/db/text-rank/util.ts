@@ -24,7 +24,7 @@ import { accentTolerantPattern, buildSearchTerms } from './helpers'
 import type { RelevanceOrderParts } from './types'
 
 /** `text` lower-cased with its common diacritics folded. */
-export const normalizedTextSql = (text: SQL): SQL =>
+const normalizedTextSql = (text: SQL): SQL =>
   sql`translate(lower(${text}), ${ACCENTED_CHARACTERS}, ${UNACCENTED_CHARACTERS})`
 
 /** Words of a normalized text joined by one space. */

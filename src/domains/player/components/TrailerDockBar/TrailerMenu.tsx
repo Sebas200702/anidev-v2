@@ -18,7 +18,7 @@ import {
 } from '@player/components/TicketMenu'
 
 /** One radio entry. */
-export interface TrailerMenuItem {
+interface TrailerMenuItem {
   id: string
   label: string
   isChecked: boolean

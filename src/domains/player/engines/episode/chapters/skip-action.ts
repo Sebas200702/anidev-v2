@@ -9,7 +9,7 @@
  */
 
 /** An ending within this many seconds of the media end counts as "to the end". */
-export const END_OF_MEDIA_TOLERANCE_SECONDS = 2
+const END_OF_MEDIA_TOLERANCE_SECONDS = 2
 
 export type SkipAction =
   | { readonly kind: 'seek'; readonly label: string; readonly to: number }

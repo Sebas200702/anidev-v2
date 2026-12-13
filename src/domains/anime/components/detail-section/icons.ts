@@ -16,7 +16,7 @@ import {
 } from '@tabler/icons-react'
 
 /** Glyph shown before each tab label. */
-export const DETAIL_SECTION_ICONS: Record<AnimeDetailTab, TablerIcon> = {
+const DETAIL_SECTION_ICONS: Record<AnimeDetailTab, TablerIcon> = {
   overview: IconNotebook,
   episodes: IconPlayerPlay,
   characters: IconUsersGroup,

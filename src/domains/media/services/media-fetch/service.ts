@@ -16,7 +16,7 @@ import type {
 } from './types'
 
 /** Maximum proxied raw payload in bytes (25 MiB). */
-export const MAX_RAW_MEDIA_BYTES = 25 * 1024 * 1024
+const MAX_RAW_MEDIA_BYTES = 25 * 1024 * 1024
 
 /** Upstream statuses worth one retry. */
 const TRANSIENT_STATUSES = new Set([502, 503, 504])

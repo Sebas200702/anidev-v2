@@ -5,15 +5,15 @@
  * @remarks
  * A layer is `original`, `romaji` or a language code (`es`, `zh`). Each line
  * carries `romaji` and its translations in `tr`; the toggles are enabled
- * strictly by what the lines (or the on-demand list) actually provide.
+ * strictly by what the lines (or the stored translations list) actually provide.
  */
 import type { LyricLine } from './types'
 
 /** Base layers, drawn first. */
-export const BASE_LAYERS = ['original', 'romaji'] as const
+const BASE_LAYERS = ['original', 'romaji'] as const
 
 /** Translation toggles always listed, in this order, before other codes. */
-export const PINNED_LANGUAGES = ['es', 'en'] as const
+const PINNED_LANGUAGES = ['es', 'en'] as const
 
 /** Whether `value` is a layer id the store may keep. */
 export const isLayerId = (value: unknown): value is string =>
@@ -41,8 +41,7 @@ export const sortLayers = (layers: readonly string[]): string[] =>
   [...layers].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
 
 /** Name shown for a layer (`Translation` when the code is unknown). */
-export const getLayerLabel = (layer: string): string =>
-  LABELS[layer] ?? 'Translation'
+const getLayerLabel = (layer: string): string => LABELS[layer] ?? 'Translation'
 
 const getLayerText = (line: LyricLine, layer: string): string | undefined => {
   if (layer === 'original') return line.text
@@ -81,12 +80,11 @@ export const getLineLayers = (
   return shown.length > 0 ? shown : [{ layer: 'original', text: line.text }]
 }
 
-/** A language the API can serve: already in the lyrics or on request. */
+/** A translation language the lyrics response carries. */
 export interface LayerLanguage {
   code: string
   label: string
-  state: 'ready' | 'on-demand'
-  /** `machine` for provider output; else the lyrics source. */
+  /** The lyrics source it came from. */
   source?: string
 }
 
@@ -94,8 +92,6 @@ export interface LayerLanguage {
 export interface LayerMeta {
   romajiStatus?: 'ready' | 'partial' | 'latin' | 'unavailable'
   languages?: LayerLanguage[]
-  /** Languages being fetched right now. */
-  loading?: string[]
 }
 
 /** One toggle of the toolbar. */
@@ -103,7 +99,6 @@ export interface LayerOption {
   layer: string
   label: string
   isEnabled: boolean
-  isLoading: boolean
   hint?: string
 }
 
@@ -140,7 +135,6 @@ export const getLayerOptions = (
       layer,
       label,
       isEnabled,
-      isLoading: meta.loading?.includes(layer) ?? false,
       ...(hint ? { hint } : {}),
     }
   })

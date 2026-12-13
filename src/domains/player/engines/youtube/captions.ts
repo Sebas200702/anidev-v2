@@ -7,16 +7,14 @@ import type { EngineSnapshot } from '@player/types'
 import { CAPTIONS_MODULE } from './constants'
 
 /** One embed command: function name plus arguments. */
-export type EmbedCommand = readonly [func: string, args: unknown[]]
+type EmbedCommand = readonly [func: string, args: unknown[]]
 
 /**
  * Commands that show the track of `languageCode`, or unload the module.
  *
  * @param languageCode - Track language, or `null` to hide subtitles
  */
-export const buildCaptionCommands = (
-  languageCode: string | null
-): EmbedCommand[] =>
+const buildCaptionCommands = (languageCode: string | null): EmbedCommand[] =>
   languageCode === null
     ? [['unloadModule', [CAPTIONS_MODULE]]]
     : [

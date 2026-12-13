@@ -23,8 +23,6 @@ export interface LyricsToolbarProps {
   isSynced: boolean
   /** Alignment state shown as a status chip; omitted = no chip. */
   syncState?: 'synced' | 'plain'
-  /** A machine translation is on screen. */
-  hasMachineTranslation?: boolean
   /** Full-song lyrics over a shorter cut: chip plus the fit toggle. */
   syncQuality?: SyncQuality
   isFitted?: boolean
@@ -75,7 +73,6 @@ export function LyricsToolbar(props: Readonly<LyricsToolbarProps>) {
             aria-pressed={
               option.isEnabled && props.layers.includes(option.layer)
             }
-            aria-busy={option.isLoading || undefined}
             disabled={!option.isEnabled}
             title={option.hint}
             onClick={() => props.onToggleLayer(option.layer)}
@@ -85,14 +82,6 @@ export function LyricsToolbar(props: Readonly<LyricsToolbarProps>) {
           </button>
         ))}
       </fieldset>
-      {props.hasMachineTranslation ? (
-        <span
-          className={`${CHIP} border border-neutral-500 text-neutral-300`}
-          title="Translated automatically by a machine translation service; wording and meaning can be wrong."
-        >
-          Machine translation · may be inaccurate
-        </span>
-      ) : null}
       {props.sync && props.onSyncChange ? (
         <LyricsSyncModeToggle sync={props.sync} onChange={props.onSyncChange} />
       ) : null}

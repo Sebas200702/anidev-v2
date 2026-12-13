@@ -38,7 +38,7 @@ export interface MusicSession {
 }
 
 /** Empty session used before the first load and between tracks. */
-export const createEmptyMusicSession = (): MusicSession => ({
+const createEmptyMusicSession = (): MusicSession => ({
   mode: 'audio',
   versions: [],
   versionIds: {},

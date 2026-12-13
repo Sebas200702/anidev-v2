@@ -3,10 +3,7 @@
  * @remarks Request and response schemas of `GET /api/music/:id/lyrics`.
  */
 import { z } from 'zod'
-import {
-  LYRICS_TRANSLATION_TARGETS,
-  MUSIC_LYRIC_CUT_KEY_PATTERN,
-} from '@music/constants'
+import { MUSIC_LYRIC_CUT_KEY_PATTERN } from '@music/constants'
 import { getMusicSchema } from '@music/schemas/api-schema'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 
@@ -17,7 +14,6 @@ export const getMusicLyricsSchema = getMusicSchema.extend({
       .string()
       .regex(MUSIC_LYRIC_CUT_KEY_PATTERN, 'invalid cut key')
       .optional(),
-    lang: z.enum(LYRICS_TRANSLATION_TARGETS).optional(),
   }),
 })
 
@@ -49,9 +45,6 @@ export const musicLyricsResponseSchema = createApiResponseSchema(
           .enum(['ready', 'partial', 'latin', 'unavailable'])
           .optional(),
         translations: z.record(z.string(), translationSchema).optional(),
-        onDemand: z
-          .array(z.object({ code: z.string(), label: z.string() }))
-          .optional(),
       })
       .nullable(),
     cutStatus: z.string().optional(),

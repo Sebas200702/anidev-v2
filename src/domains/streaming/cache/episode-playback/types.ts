@@ -6,7 +6,7 @@
 import type { UpstreamHeaders } from '../../types/streaming-types'
 
 /** One resolved source as the scraper returned it, keyed by its ref. */
-export interface CachedSource {
+interface CachedSource {
   /** `{episodeId}.{provider}.{audio}` — the stable signed reference. */
   ref: string
   provider: string
@@ -25,13 +25,13 @@ export interface CachedSource {
 }
 
 /** Storyboard reference as the scraper returned it; never sent to clients. */
-export interface CachedThumbnails {
+interface CachedThumbnails {
   url: string
   headers?: UpstreamHeaders
 }
 
 /** One resolved subtitle track. */
-export interface CachedSubtitle {
+interface CachedSubtitle {
   language: string
   src: string
 }

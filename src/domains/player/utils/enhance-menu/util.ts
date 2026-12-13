@@ -28,7 +28,7 @@ export type EnhanceChoice =
   | { kind: 'filter'; upscaler: UpscalerId }
 
 /** One selectable row. */
-export interface EnhanceRow<T extends string> {
+interface EnhanceRow<T extends string> {
   id: T
   label: string
   isChecked: boolean

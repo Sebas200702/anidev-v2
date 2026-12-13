@@ -6,7 +6,6 @@
 import {
   createLyricsPrefsStore,
   fetchLyrics,
-  mergeLyricsData,
   parseLyricsResponse,
 } from '@player/services/lyrics'
 import { describe, expect, it, vi } from 'vitest'
@@ -74,7 +73,6 @@ describe('parseLyricsResponse languages', () => {
     translations: {
       zh: { source: 'netease', label: 'Chinese', lines: ['啊', null] },
     },
-    onDemand: [{ code: 'es', label: 'Spanish' }],
   }
 
   it('merges each translation into its line by index', () => {
@@ -83,48 +81,23 @@ describe('parseLyricsResponse languages', () => {
     expect(data?.lines[1].tr).toBeUndefined()
     expect(data?.romajiStatus).toBe('partial')
     expect(data?.languages).toEqual([
-      { code: 'zh', label: 'Chinese', source: 'netease', state: 'ready' },
-      { code: 'es', label: 'Spanish', state: 'on-demand' },
+      { code: 'zh', label: 'Chinese', source: 'netease' },
     ])
     expect(data?.isAligned).toBe(false)
   })
-
-  it('asks the API for a machine translation with ?lang=', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(
-        new Response(JSON.stringify(body(lyrics)), { status: 200 })
-      )
-    vi.stubGlobal('fetch', fetchMock)
-    await fetchLyrics(5, 9, undefined, 'es')
-    expect(fetchMock.mock.calls[0][0]).toBe(
-      '/api/music/5/lyrics?cut=version:9&lang=es'
-    )
-    await fetchLyrics(5, undefined, undefined, 'es')
-    expect(fetchMock.mock.calls[1][0]).toBe('/api/music/5/lyrics?lang=es')
-    vi.unstubAllGlobals()
-  })
 })
 
-describe('mergeLyricsData', () => {
-  it('keeps translations fetched earlier when a new language arrives', () => {
-    const mk = (code: string, text: string) =>
-      parseLyricsResponse(
-        body({
-          synced: true,
-          lines: [{ timeMs: 0, text: 'あ' }],
-          translations: { [code]: { label: code, lines: [text] } },
-          onDemand: [{ code: code === 'es' ? 'en' : 'es', label: 'x' }],
-        })
-      ) as NonNullable<ReturnType<typeof parseLyricsResponse>>
-    const merged = mergeLyricsData(mk('es', 'hola'), mk('en', 'hi'))
-    expect(merged.lines[0].tr).toEqual({ es: 'hola', en: 'hi' })
-    expect(
-      merged.languages.map((language) => [language.code, language.state])
-    ).toEqual([
-      ['es', 'ready'],
-      ['en', 'ready'],
-    ])
+describe('fetchLyrics', () => {
+  it('asks only for the cut, never for a language', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({}), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    await fetchLyrics(5, 9)
+    await fetchLyrics(5, undefined)
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/music/5/lyrics?cut=version:9')
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/music/5/lyrics')
+    vi.unstubAllGlobals()
   })
 })
 

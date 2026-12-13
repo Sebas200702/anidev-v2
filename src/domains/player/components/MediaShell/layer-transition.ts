@@ -20,7 +20,7 @@
 import type { LayerMode } from '@player/types'
 
 /** Phase of the layer. */
-export type LayerPhase = 'steady' | 'fading-out' | 'snapping' | 'fading-in'
+type LayerPhase = 'steady' | 'fading-out' | 'snapping' | 'fading-in'
 
 /** What the layer currently shows and which phase it is in. */
 export interface LayerTransitionState {
@@ -31,13 +31,13 @@ export interface LayerTransitionState {
 /** Fade-out length. */
 export const FADE_OUT_MS = 140
 /** Invisible hold so the snap is committed before the fade-in starts. */
-export const SNAP_MS = 48
+const SNAP_MS = 48
 
 /** Fade-in length. */
-export const FADE_IN_MS = 180
+const FADE_IN_MS = 180
 
 /** Steady time required before the next transition may start. */
-export const MIN_DWELL_MS = 250
+const MIN_DWELL_MS = 250
 
 /** Longest invisible wait for the next page. */
 export const LEAVE_TIMEOUT_MS = 2000

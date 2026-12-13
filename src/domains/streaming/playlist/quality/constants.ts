@@ -5,7 +5,7 @@
  */
 
 /** Heights recognised as a quality token in a URL path. */
-export const KNOWN_HEIGHTS = [2160, 1440, 1080, 720, 480, 360, 240] as const
+const KNOWN_HEIGHTS = [2160, 1440, 1080, 720, 480, 360, 240] as const
 
 /** Matches a known height as a whole path token (`/720/`, `_1080p`, `-480.`). */
 export const HEIGHT_TOKEN = new RegExp(

@@ -48,7 +48,7 @@ let watchFrame = 0
  * Whether the browser can glue a fixed element to another element's box
  * (CSS anchor positioning), compositor-side and with no JS in the scroll path.
  */
-export const isAnchorSupported = (): boolean =>
+const isAnchorSupported = (): boolean =>
   typeof CSS !== 'undefined' &&
   CSS.supports('anchor-name: --a') &&
   CSS.supports('top: anchor(top)')

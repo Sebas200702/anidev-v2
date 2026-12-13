@@ -21,7 +21,7 @@ const finite = (value: number) =>
   Number.isFinite(value) && value > 0 ? value : 0
 
 /** Engine status from the element's flags. */
-export const getVideoStatus = (
+const getVideoStatus = (
   video: Pick<HTMLVideoElement, 'paused' | 'ended' | 'error'>,
   isLoading: boolean
 ): EngineStatus => {

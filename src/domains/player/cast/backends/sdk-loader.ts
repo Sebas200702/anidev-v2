@@ -17,7 +17,7 @@ export interface SdkLoaderEnv {
 }
 
 /** Environment bound to the real document. */
-export const createBrowserSdkEnv = (): SdkLoaderEnv => ({
+const createBrowserSdkEnv = (): SdkLoaderEnv => ({
   window: window as unknown as Record<string, unknown>,
   appendScript(src, onError) {
     const script = document.createElement('script')

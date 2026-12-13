@@ -20,7 +20,6 @@ interface LyricsBody {
         string,
         { label: string; source?: string; lines: (string | null)[] }
       >
-      onDemand?: { code: string; label: string }[]
     } | null
     cutStatus?: string
   }
@@ -52,18 +51,8 @@ export const parseLyricsResponse = (body: unknown): LyricsData | undefined => {
   if (!lyrics || !lines || lines.length === 0) return undefined
   const languages: LyricsData['languages'] = [
     ...Object.entries(lyrics.translations ?? {}).map(
-      ([code, { label, source }]) => ({
-        code,
-        label,
-        source,
-        state: 'ready' as const,
-      })
+      ([code, { label, source }]) => ({ code, label, source })
     ),
-    ...(lyrics.onDemand ?? []).map(({ code, label }) => ({
-      code,
-      label,
-      state: 'on-demand' as const,
-    })),
   ]
   return {
     lines: mergeTranslations(lines, lyrics.translations),
@@ -77,19 +66,15 @@ export const parseLyricsResponse = (body: unknown): LyricsData | undefined => {
   }
 }
 
-/** Requests the lyrics of a track (of one version when `versionId` is set); `lang` adds a machine translation. */
+/** Requests the lyrics of a track (of one version when `versionId` is set). */
 export const fetchLyrics = async (
   musicId: number,
   versionId: number | undefined,
-  signal?: AbortSignal,
-  lang?: string
+  signal?: AbortSignal
 ): Promise<LyricsResult> => {
   try {
-    const query = [
-      versionId === undefined ? '' : `cut=version:${versionId}`,
-      lang ? `lang=${lang}` : '',
-    ].filter(Boolean)
-    const querySuffix = query.length ? `?${query.join('&')}` : ''
+    const querySuffix =
+      versionId === undefined ? '' : `?cut=version:${versionId}`
     const response = await fetch(`/api/music/${musicId}/lyrics${querySuffix}`, {
       signal,
     })
@@ -98,29 +83,5 @@ export const fetchLyrics = async (
     return data ? { status: 'ready', data } : { status: 'empty' }
   } catch {
     return { status: 'error' }
-  }
-}
-
-/** Adds the translations of `previous` that `next` (a `?lang=` answer) lacks. */
-export const mergeLyricsData = (
-  previous: LyricsData,
-  next: LyricsData
-): LyricsData => {
-  if (previous.lines.length !== next.lines.length) return next
-  const ready = new Map(
-    [...previous.languages, ...next.languages]
-      .filter((language) => language.state === 'ready')
-      .map((language) => [language.code, language])
-  )
-  return {
-    ...next,
-    lines: next.lines.map((line, index) => {
-      const tr = { ...previous.lines[index].tr, ...line.tr }
-      return Object.keys(tr).length > 0 ? { ...line, tr } : line
-    }),
-    languages: [
-      ...ready.values(),
-      ...next.languages.filter((language) => !ready.has(language.code)),
-    ],
   }
 }

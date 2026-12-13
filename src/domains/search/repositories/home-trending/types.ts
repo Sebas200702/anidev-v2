@@ -7,7 +7,7 @@
  */
 
 /** A linked anime or manga, best known first. */
-export type TrendingWorkRow = { malId: number; title: string }
+type TrendingWorkRow = { malId: number; title: string }
 
 export type TrendingAnimeRow = {
   malId: number

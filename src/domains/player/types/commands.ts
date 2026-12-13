@@ -11,7 +11,7 @@ import type { MediaItem } from './media-item'
 import type { RepeatMode } from './queue'
 
 /** Metadata attached to every command. */
-export interface CommandEnvelope {
+interface CommandEnvelope {
   id: string
   actorId: string
   issuedAt: number
@@ -37,6 +37,3 @@ export type PlayerCommandBody =
 
 /** A command ready to be applied or transported. */
 export type PlayerCommand = PlayerCommandBody & CommandEnvelope
-
-/** Command type discriminator. */
-export type PlayerCommandType = PlayerCommandBody['type']

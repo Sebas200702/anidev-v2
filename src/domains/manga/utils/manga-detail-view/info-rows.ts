@@ -58,7 +58,7 @@ const formatAuthors = (staff: MangaFullDetails['staff']): string => {
 }
 
 /** Serialization magazines of the work, linked to their manga catalog view. */
-export const getMagazineLinks = (
+const getMagazineLinks = (
   publishers: MangaFullDetails['publishers']
 ): InfoLink[] =>
   publishers

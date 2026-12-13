@@ -11,7 +11,7 @@
 import type { SkipSegment } from '@anime/services/skip-times/skip-times-types'
 
 /** Leading/trailing gaps shorter than this merge into the adjacent segment. */
-export const EDGE_GAP_SECONDS = 5
+const EDGE_GAP_SECONDS = 5
 
 const pad = (value: number, size: number): string =>
   String(value).padStart(size, '0')

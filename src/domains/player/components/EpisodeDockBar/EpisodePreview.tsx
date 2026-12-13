@@ -22,7 +22,7 @@ import { getVideoPreview } from './preview-video'
 const FRAME_CLASS =
   'rounded-editorial relative aspect-video overflow-hidden bg-neutral-950'
 
-export function StoryboardFrame({ cue }: Readonly<{ cue: StoryboardCue }>) {
+function StoryboardFrame({ cue }: Readonly<{ cue: StoryboardCue }>) {
   const scale = PREVIEW_WIDTH_PX / cue.width
   return (
     <div
@@ -109,7 +109,7 @@ export function PreviewBubble({
 }
 
 /** Props of {@link EpisodePreview}. */
-export interface EpisodePreviewProps {
+interface EpisodePreviewProps {
   /** Position under the pointer, in seconds. */
   seconds: number
 }

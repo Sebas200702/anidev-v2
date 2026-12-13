@@ -11,9 +11,8 @@ import { patchSession } from './session'
 import type { SkipSegment } from '@anime/services/skip-times/skip-times-types'
 
 /** Height of a label such as `1080p`; 0 when it has none. */
-export const parseQualityHeight = (
-  quality: string | null | undefined
-): number => Number.parseInt(quality ?? '', 10) || 0
+const parseQualityHeight = (quality: string | null | undefined): number =>
+  Number.parseInt(quality ?? '', 10) || 0
 
 /** What `applyQuality` decided. */
 export interface QualityOutcome {

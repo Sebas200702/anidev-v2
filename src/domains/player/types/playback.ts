@@ -19,7 +19,7 @@ export type PlaybackStatus =
  * Position anchored to a wall-clock instant, so any client can derive the
  * current position without streaming `timeupdate` events.
  */
-export interface PositionAnchor {
+interface PositionAnchor {
   /** Position in seconds (page index for paged media) at `wallClock`. */
   position: number
   /** Epoch milliseconds (`Date.now()`) when `position` was sampled. */

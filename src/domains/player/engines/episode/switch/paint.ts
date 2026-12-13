@@ -5,7 +5,7 @@
  */
 
 /** Longest the loading cover waits for a frame before giving up. */
-export const SWITCH_PAINT_TIMEOUT_MS = 1000
+const SWITCH_PAINT_TIMEOUT_MS = 1000
 
 type FrameVideo = Pick<HTMLVideoElement, 'requestVideoFrameCallback'> &
   Partial<Pick<HTMLVideoElement, 'cancelVideoFrameCallback'>>

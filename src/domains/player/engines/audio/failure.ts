@@ -15,7 +15,7 @@ import type { MusicNotice } from './session'
 const MISSING = new Set([400, 404, 410])
 
 /** Picks the notice for a change to `mode` that failed to load `url`. */
-export const classifyFailure = async (
+const classifyFailure = async (
   mode: 'audio' | 'video',
   url: string
 ): Promise<MusicNotice> => {

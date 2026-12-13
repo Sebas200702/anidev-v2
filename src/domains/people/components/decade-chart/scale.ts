@@ -7,7 +7,7 @@ import type { ChartTick, DecadeBar } from './types'
 
 const NICE_STEPS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]
 /** Shortest height (percent) a non-zero bar gets, so it never vanishes. */
-export const MIN_BAR_PERCENT = 3
+const MIN_BAR_PERCENT = 3
 
 /**
  * Rounds a maximum up to an even number so the 50% tick is whole.

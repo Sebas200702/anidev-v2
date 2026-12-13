@@ -60,7 +60,6 @@
     "@biomejs/biome": "^2.5.7",
     "@playwright/test": "^1.62.1",
     "@types/pg": "^8.11.10",
-    "@types/pino": "7.0.5",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitest/coverage-v8": "4.1.12",

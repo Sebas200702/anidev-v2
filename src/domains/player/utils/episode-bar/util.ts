@@ -18,7 +18,7 @@ export const chapterLabel = (title: string): string | undefined =>
   CHAPTER_LABELS[title.toLowerCase()]
 
 /** `1080` becomes `1080P`; unknown becomes `AUTO`. */
-export const qualityLabel = (height: number | null): string =>
+const qualityLabel = (height: number | null): string =>
   height ? `${height}P` : 'AUTO'
 
 /** Value of the CALIDAD ticket: the pinned height, or AUTO. */

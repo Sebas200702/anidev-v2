@@ -23,7 +23,7 @@ import { GENERIC_PLACEHOLDER_PATH, PLACEHOLDER_ROOTS } from '@media/constants'
  * @returns Placeholder bytes
  * @throws {InfraError} When no local copy exists
  */
-export const readPlaceholderBuffer = async (
+const readPlaceholderBuffer = async (
   publicPath: string = GENERIC_PLACEHOLDER_PATH
 ): Promise<Buffer> => {
   const candidates = PLACEHOLDER_ROOTS.map((root) => join(root, publicPath))

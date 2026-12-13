@@ -11,7 +11,7 @@ import { WGSL_EASU } from './easu'
 import { WGSL_CAS, WGSL_RCAS } from './sharpen'
 
 /** Passes this backend can run today. */
-export const WGSL_PASS_BODIES: Partial<Record<PassId, string>> = {
+const WGSL_PASS_BODIES: Partial<Record<PassId, string>> = {
   deblock: WGSL_DEBLOCK,
   denoise: WGSL_DENOISE,
   deband: WGSL_DEBAND,

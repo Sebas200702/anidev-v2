@@ -5,33 +5,18 @@
  * @remarks
  * Translations are keyed by language code and aligned to `lines` by index.
  * The scraper's generic `translation` is moved into the language it is
- * actually written in; machine translations are added only on request.
+ * actually written in.
  * Timing the alignment worker adds to a cut line (`endMs`, `words`) is kept.
  */
-import { LYRICS_TRANSLATION_TARGETS } from '@music/constants'
 import {
   detectLanguage,
   getLanguageLabel,
   romanizeLines,
 } from '../lyrics-translation'
-import type { LyricsTranslator } from '../lyrics-translation/service'
 import type { MusicLyrics } from './types'
 
-/** Options of {@link enrichLyrics}. */
-export interface EnrichOptions {
-  translator: Pick<LyricsTranslator, 'isEnabled' | 'translate'>
-  /** Machine translation to produce now (`es`, `en`). */
-  lang?: string
-}
-
-const MACHINE = 'machine'
-
-/** Returns `lyrics` with romaji, `translations`, `onDemand` and `language`. */
-export const enrichLyrics = async (
-  musicId: number,
-  lyrics: MusicLyrics,
-  { translator, lang }: EnrichOptions
-): Promise<MusicLyrics> => {
+/** Returns `lyrics` with romaji, `translations` and `language`. */
+export const enrichLyrics = (lyrics: MusicLyrics): MusicLyrics => {
   const texts = lyrics.lines.map((line) => line.text)
   const language = detectLanguage(texts.join('\n'))
   const romaji = romanizeLines(texts)
@@ -58,34 +43,11 @@ export const enrichLyrics = async (
     }
   }
 
-  if (
-    lang &&
-    translator.isEnabled &&
-    !translations[lang] &&
-    (LYRICS_TRANSLATION_TARGETS as readonly string[]).includes(lang)
-  ) {
-    const lines = await translator.translate(musicId, lang, texts, language)
-    if (lines)
-      translations[lang] = {
-        source: MACHINE,
-        label: getLanguageLabel(lang),
-        lines,
-      }
-  }
-
-  const onDemand =
-    translator.isEnabled && language !== 'und'
-      ? LYRICS_TRANSLATION_TARGETS.filter((code) => !translations[code]).map(
-          (code) => ({ code, label: getLanguageLabel(code) })
-        )
-      : []
-
   return {
     ...lyrics,
     language,
     romajiStatus: romaji.status,
     translations,
-    onDemand,
     lines: lyrics.lines.map((line, index) => ({
       ...(line.timeMs === undefined ? {} : { timeMs: line.timeMs }),
       ...(line.endMs === undefined ? {} : { endMs: line.endMs }),

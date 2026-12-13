@@ -8,7 +8,7 @@
  */
 
 /** Endpoint that receives failure reports. */
-export const SOURCE_FAILURE_ENDPOINT = '/api/stream/failures'
+const SOURCE_FAILURE_ENDPOINT = '/api/stream/failures'
 
 /** The three parts of a signed stream URL: `/api/stream/{sourceId}/{expiry}/{hmac}`. */
 export interface SignedSourceRef {

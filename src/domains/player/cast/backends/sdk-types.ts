@@ -10,14 +10,14 @@
 type Listener<E> = (event: E) => void
 
 /** A live Cast session. */
-export interface CastSessionLike {
+interface CastSessionLike {
   getCastDevice(): { friendlyName?: string }
   loadMedia(request: unknown): Promise<string | undefined>
   endSession(stopCasting: boolean): void
 }
 
 /** `cast.framework.CastContext`. */
-export interface CastContextLike {
+interface CastContextLike {
   setOptions(options: Record<string, unknown>): void
   getCurrentSession(): CastSessionLike | null
   requestSession(): Promise<string | undefined>
@@ -41,7 +41,7 @@ export interface RemotePlayerLike {
 }
 
 /** `cast.framework.RemotePlayerController`. */
-export interface RemotePlayerControllerLike {
+interface RemotePlayerControllerLike {
   addEventListener(type: string, listener: () => void): void
   removeEventListener(type: string, listener: () => void): void
   playOrPause(): void

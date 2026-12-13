@@ -17,7 +17,7 @@ import type { SiblingCandidate, SiblingPlan } from './types'
  * one (at most 4 candidates), highest first.
  *
  * @param url - Absolute URL of the known media playlist
- * @param provider - `episode_source.provider`
+ * @param provider - Provider of the cached playback source
  * @returns The current height and candidates, or `undefined` when the URL is
  * not predictable
  */
@@ -56,7 +56,7 @@ export const planSiblings = (
  * Builds the candidate URLs of the other qualities of a single-variant source.
  *
  * @param url - Absolute URL of the known media playlist
- * @param provider - `episode_source.provider`
+ * @param provider - Provider of the cached playback source
  * @returns Candidates, or an empty list when the URL is not predictable
  */
 export const buildSiblingCandidates = (

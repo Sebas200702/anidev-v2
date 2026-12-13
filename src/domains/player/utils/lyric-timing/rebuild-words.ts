@@ -43,7 +43,7 @@ const distance = (a: string, b: string): number => {
 }
 
 /** 1 for equal text, down to 0; short tokens must match exactly. */
-export const getSimilarity = (a: string, b: string): number => {
+const getSimilarity = (a: string, b: string): number => {
   if (a === b) return 1
   const longest = Math.max(a.length, b.length)
   if (Math.min(a.length, b.length) <= 3 || longest === 0) return 0

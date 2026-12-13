@@ -11,7 +11,7 @@ import { useState } from 'react'
 import { ICON_BUTTON } from './immersive-styles'
 
 /** One action of the menu. */
-export interface MobileMoreItem {
+interface MobileMoreItem {
   label: string
   onSelect: () => void
 }

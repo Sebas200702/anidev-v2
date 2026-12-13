@@ -67,12 +67,6 @@ export function LyricsStage({
   useKaraokeFill(rootRef, activeIndex, offsetMs, isPlaying)
   useEffect(() => lyricsPrefsStore.getState().setSong(musicId), [musicId])
   const languages = lyrics.data?.languages ?? []
-  const { requestLanguage } = lyrics
-  useEffect(() => {
-    for (const language of languages)
-      if (language.state === 'on-demand' && layers.includes(language.code))
-        void requestLanguage?.(language.code)
-  }, [languages, layers, requestLanguage])
 
   if (!item || mode !== 'audio' || !isVisible) return null
   if (status === 'loading' || status === 'error') return null
@@ -86,7 +80,6 @@ export function LyricsStage({
         isPending={lyrics.data?.isPending ?? false}
         romajiStatus={lyrics.data?.romajiStatus}
         languages={languages}
-        loadingLayers={lyrics.loadingLangs}
         syncQuality={quality}
         isFitted={isFitActive}
         onToggleFit={prefs.toggleFit}

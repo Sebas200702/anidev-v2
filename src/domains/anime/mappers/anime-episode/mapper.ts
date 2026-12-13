@@ -13,7 +13,7 @@ import { EPISODE_THUMBNAIL_MEDIA_TYPE } from '@media/constants'
 import { buildMediaUrl } from '@media/mappers/media-url'
 
 /** Empty unsigned playback placeholder stored with cached episode metadata. */
-export const EMPTY_EPISODE_PLAYBACK: AnimeEpisodePlayback = {
+const EMPTY_EPISODE_PLAYBACK: AnimeEpisodePlayback = {
   sub: [],
   dub: [],
   subtitles: [],

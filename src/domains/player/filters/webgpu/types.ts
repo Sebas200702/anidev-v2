@@ -29,7 +29,7 @@ export interface GpuPipeline extends GpuHandle {
 }
 
 /** Render pass encoder. */
-export interface GpuPassEncoder extends GpuHandle {
+interface GpuPassEncoder extends GpuHandle {
   setPipeline(pipeline: GpuHandle): void
   setBindGroup(index: number, group: GpuHandle): void
   draw(vertexCount: number): void
@@ -37,7 +37,7 @@ export interface GpuPassEncoder extends GpuHandle {
 }
 
 /** Command encoder. */
-export interface GpuCommandEncoder extends GpuHandle {
+interface GpuCommandEncoder extends GpuHandle {
   beginRenderPass(descriptor: object): GpuPassEncoder
   finish(): GpuHandle
 }

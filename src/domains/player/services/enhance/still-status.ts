@@ -29,7 +29,7 @@ export interface StillStatus {
 }
 
 /** Notice per fallback reason. */
-export const STILL_NOTICES: Record<StillFallbackReason, string> = {
+const STILL_NOTICES: Record<StillFallbackReason, string> = {
   unsupported: 'WebGPU and WebGL2 unavailable: using original',
   'too-large': 'Page too large to enhance: using original',
   failed: 'Enhancement failed: using original',

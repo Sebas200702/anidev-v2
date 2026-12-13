@@ -5,7 +5,7 @@
  */
 
 /** Where the transient preview is. */
-export type PreviewStatus =
+type PreviewStatus =
   | 'idle'
   | 'loading'
   | 'playing'

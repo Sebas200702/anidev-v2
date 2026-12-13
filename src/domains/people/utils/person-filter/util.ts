@@ -60,8 +60,7 @@ export const getFilterQuery = (filter: PersonFilter): string =>
     : `position=${encodeURIComponent(filter.position)}`
 
 /** Tab that lists the works behind a filter kind. */
-export const getFilterTab = (kind: PersonFilter['kind']) =>
-  PERSON_FILTER_TAB[kind]
+const getFilterTab = (kind: PersonFilter['kind']) => PERSON_FILTER_TAB[kind]
 
 /** Link to the tab, narrowed to a decade or a position. */
 export const getFilterHref = (person: Person, filter: PersonFilter): string =>

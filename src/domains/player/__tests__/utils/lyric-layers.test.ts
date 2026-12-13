@@ -87,19 +87,18 @@ describe('getLayerOptions', () => {
     })
   })
 
-  it('enables on-demand languages and labels extra ones honestly', () => {
+  it('enables stored languages and labels extra ones honestly', () => {
     const options = byLayer(
       getLayerOptions([{ text: 'あ', romaji: 'a', tr: { zh: '啊' } }], {
         languages: [
-          { code: 'zh', label: 'Chinese', state: 'ready' },
-          { code: 'es', label: 'Spanish', state: 'on-demand' },
+          { code: 'zh', label: 'Chinese' },
+          { code: 'es', label: 'Spanish' },
         ],
-        loading: ['es'],
       })
     )
     expect(options.romaji.isEnabled).toBe(true)
     expect(options.zh).toMatchObject({ label: 'Chinese', isEnabled: true })
-    expect(options.es).toMatchObject({ isEnabled: true, isLoading: true })
+    expect(options.es).toMatchObject({ isEnabled: true })
     expect(options.en.isEnabled).toBe(false)
   })
 })

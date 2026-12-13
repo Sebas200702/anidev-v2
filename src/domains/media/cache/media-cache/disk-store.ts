@@ -31,7 +31,7 @@ const META_SUFFIX = '.meta'
 const TEMP_SUFFIX = '.tmp'
 
 /** Directory holding cached optimized images. */
-export const optimizedDiskDir = (): string => join(tmpdir(), 'anidev-optimized')
+const optimizedDiskDir = (): string => join(tmpdir(), 'anidev-optimized')
 
 const fileFor = (dir: string, cacheKey: string): string =>
   join(dir, createHash('sha256').update(cacheKey).digest('hex'))

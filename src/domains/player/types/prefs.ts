@@ -25,7 +25,7 @@ export type SkipSegmentsPref = 'never' | 'button' | 'auto'
 export type MiniSnap = 'corners' | 'edges' | 'free'
 
 /** Mini-player placement (viewport percentages, 0-100) and card width. */
-export interface MiniPrefs {
+interface MiniPrefs {
   x: number
   y: number
   /** Card width in px, between the mini minimum and maximum. */
@@ -65,7 +65,7 @@ export interface SubtitleStyle {
 }
 
 /** Video preferences. */
-export interface VideoPrefs {
+interface VideoPrefs {
   quality: QualityPref
   resume: ResumePref
   /** Enqueue the next episode when an episode starts (E14). */

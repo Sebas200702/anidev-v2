@@ -43,7 +43,7 @@ export interface ClassifyInput {
   text: string
   /** Upstream URL of the playlist (provider base). */
   baseUrl: string
-  /** `episode_source.provider`. */
+  /** Provider of the cached playback source. */
   provider: string
   /** Whether other sources of the same audio/subtitle mode exist. */
   hasPeerSources: boolean

@@ -24,7 +24,7 @@ export interface MatrixEntry {
 }
 
 /** One tab of the mode selector. */
-export interface ModeEntry {
+interface ModeEntry {
   mode: EpisodeMode
   isChecked: boolean
   isEnabled: boolean

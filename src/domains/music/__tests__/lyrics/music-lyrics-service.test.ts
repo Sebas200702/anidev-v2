@@ -39,10 +39,6 @@ vi.mock('@music/cache/music-lyrics-failure', () => ({
   musicLyricsFailureCache: { has: m.has, mark: m.mark },
 }))
 
-vi.mock('@music/services/lyrics-translation/instance', () => ({
-  lyricsTranslationService: { isEnabled: false, translate: vi.fn() },
-}))
-
 const { musicLyricsService } = await import('@music/services/music-lyrics')
 
 const stored = {

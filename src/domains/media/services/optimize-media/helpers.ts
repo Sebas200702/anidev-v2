@@ -38,7 +38,7 @@ export const largestBackdropKey = pickKey(LARGEST_BACKDROP)
  * @param error - Anything thrown by the fetch stage
  * @returns `true` for an {@link InfraError} carrying a 403/404/410 upstream status
  */
-export const isMissingUpstreamMedia = (error: unknown): boolean => {
+const isMissingUpstreamMedia = (error: unknown): boolean => {
   if (!(error instanceof InfraError)) return false
   const { details } = error
   if (typeof details !== 'object' || details == null) return false

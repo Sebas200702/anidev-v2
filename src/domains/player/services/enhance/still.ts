@@ -43,7 +43,7 @@ export interface StillEnhanceDeps {
 }
 
 /** One page to enhance. */
-export interface StillRequest {
+interface StillRequest {
   /** Page image URL; also the cache key of the page. */
   url: string
   settings: FilterSettings

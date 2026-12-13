@@ -10,7 +10,7 @@
 import { IconLoader2 } from '@tabler/icons-react'
 
 /** Footprint and stroke of the ring. */
-export const SPINNER_CLASS =
+const SPINNER_CLASS =
   'size-14 animate-spin text-neutral-50 motion-reduce:animate-none max-sm:size-11'
 
 /** Decorative ring; the "Loading…" label next to it is the status. */

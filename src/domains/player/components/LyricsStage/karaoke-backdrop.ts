@@ -25,7 +25,7 @@ export interface BackdropSource {
 }
 
 /** Semantic `/media` path of an anime's background, preferred slot. */
-export const getAnimeBackdropPath = (animeId: number): string =>
+const getAnimeBackdropPath = (animeId: number): string =>
   `/media/anime/${animeId}/background/1`
 
 /** Candidate URLs in fallback order; empty when there is nothing to draw. */

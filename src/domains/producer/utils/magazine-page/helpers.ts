@@ -35,7 +35,7 @@ export const getMagazineTabs = ({ series }: MagazinePage): EntityTabInput[] => [
 ]
 
 /** `63 publishing now`, empty when none is. */
-export const formatPublishingNow = ({ segments }: MagazinePage): string => {
+const formatPublishingNow = ({ segments }: MagazinePage): string => {
   const publishing = countOf(segments, 'publishing')
   return publishing > 0 ? `${formatCount(publishing)} publishing now` : ''
 }

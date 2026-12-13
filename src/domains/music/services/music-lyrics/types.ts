@@ -27,18 +27,12 @@ export interface MusicLyricLine {
 }
 
 /** One translation of the whole lyrics, aligned to `lines` by index. */
-export interface MusicLyricTranslation {
-  /** Where it came from: a lyrics source or `machine`. */
+interface MusicLyricTranslation {
+  /** Where it came from: a lyrics source. */
   source: string
   /** Honest language name (`Chinese`, `Spanish`). */
   label: string
   lines: (string | null)[]
-}
-
-/** A translation that can be produced on request. */
-export interface MusicLyricOnDemand {
-  code: string
-  label: string
 }
 
 /** Lyrics of a track (raw or aligned to a cut). */
@@ -54,8 +48,6 @@ export interface MusicLyrics {
   romajiStatus?: 'ready' | 'partial' | 'latin' | 'unavailable'
   /** Translations by language code. */
   translations?: Record<string, MusicLyricTranslation>
-  /** Languages the translation provider can add with `?lang=`. */
-  onDemand?: MusicLyricOnDemand[]
 }
 
 /** Result of {@link musicLyricsService.getLyrics}. */

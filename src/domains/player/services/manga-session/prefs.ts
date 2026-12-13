@@ -65,7 +65,7 @@ export const savePrefs = (prefs: MangaReaderPrefs, storage?: Storage): void => {
 }
 
 /** `localStorage` key of the language chosen for one manga. */
-export const mangaLanguageKey = (mangaId: string): string =>
+const mangaLanguageKey = (mangaId: string): string =>
   `anidev:manga:language:${mangaId}`
 
 /** The language the reader chose for `mangaId`, if any. */

@@ -14,7 +14,7 @@ import { detectScript, hasHan, hasKana } from './script'
 const READY_COVERAGE = 0.6
 
 /** How much romaji a song has. */
-export type RomajiStatus = 'ready' | 'partial' | 'latin' | 'unavailable'
+type RomajiStatus = 'ready' | 'partial' | 'latin' | 'unavailable'
 
 /** Romaji per input line (`undefined` when not converted) plus the status. */
 export interface RomanizedLines {

@@ -46,7 +46,7 @@ export const parseIds = (value: string): number[] | null => {
 }
 
 /** Unsigned integer within `[min, max]`; `null` otherwise. */
-export const parseInteger = (value: string, min: number, max: number) => {
+const parseInteger = (value: string, min: number, max: number) => {
   if (!/^\d{1,5}$/.test(value)) return null
   const number = Number(value)
   return number >= min && number <= max ? number : null

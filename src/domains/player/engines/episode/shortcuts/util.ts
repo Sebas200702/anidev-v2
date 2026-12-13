@@ -57,10 +57,10 @@ const OWNING_ROLES = new Set([
 ])
 
 /** Marker of the regions that count as "the player has focus". */
-export const PLAYER_REGION_SELECTOR = '[data-player-region]'
+const PLAYER_REGION_SELECTOR = '[data-player-region]'
 
 /** Text inputs and editable content swallow every shortcut. */
-export const isEditableTarget = (target: unknown): boolean => {
+const isEditableTarget = (target: unknown): boolean => {
   const element = target as TargetLike | null
   return Boolean(
     element &&
@@ -69,7 +69,7 @@ export const isEditableTarget = (target: unknown): boolean => {
 }
 
 /** Whether the event happened inside the player or the shell. */
-export const isInPlayerRegion = (target: unknown): boolean =>
+const isInPlayerRegion = (target: unknown): boolean =>
   Boolean((target as TargetLike | null)?.closest?.(PLAYER_REGION_SELECTOR))
 
 const ownsSpace = (target: unknown): boolean => {

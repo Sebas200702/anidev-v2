@@ -12,7 +12,7 @@ import { MIN_TITLE_TOKEN_LENGTH, TITLE_STOP_WORDS } from './constants'
  * @param title - Any title (romaji, English, Japanese)
  * @returns The distinct tokens
  */
-export const getTitleTokens = (title: string): Set<string> =>
+const getTitleTokens = (title: string): Set<string> =>
   new Set(
     title
       .toLowerCase()
