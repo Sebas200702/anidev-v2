@@ -18,21 +18,17 @@
  * <MangaChapterList malId={2} state={state} language="en" page={1} />
  * ```
  */
-import { IconBook2 } from '@tabler/icons-react'
 import { SectionHeading } from '@components/section-heading'
 import { getLanguageLabel } from '../../../streaming/languages'
 import type { MangaChaptersState } from '@manga/services/manga-chapters'
-import { buildChapterHref } from '@manga/utils/manga-chapter-href'
 import {
   CHAPTER_PAGE_PARAM,
   paginateChapters,
 } from '@manga/utils/manga-chapter-paging'
 import { MangaChapterPager } from '../manga-chapter-pager'
-import {
-  CHAPTER_NUMBER_CLASS,
-  CHAPTER_PAGES_CLASS,
-  CHAPTER_ROW_CLASS,
-} from './constants'
+import ChapterRows from './chapter-rows.astro'
+import LanguagePicker from './language-picker.astro'
+import ResumeCard from './resume-card.astro'
 
 interface Props {
   malId: number
@@ -104,32 +100,7 @@ const count = [
   <SectionHeading headingId="chapters-heading" title="Chapters">
     <Fragment slot="meta">
       {state.chapters.length > 0 && <p class="plate-label">{count}</p>}
-      {
-        state.languages.length > 1 && (
-          <form method="get" action="#chapters" class="flex items-center gap-2">
-            <label class="plate-label" for="manga-language">
-              Language
-            </label>
-            <select
-              id="manga-language"
-              name="lang"
-              data-manga-language
-              class="font-label text-on-surface-muted border-border-strong rounded-editorial min-h-9 border-2 border-dashed bg-transparent px-3 text-[11px] tracking-[0.18em] uppercase"
-            >
-              {state.languages.map(({ language: code, count: total }) => (
-                <option value={code} selected={code === active}>
-                  {getLanguageLabel(code)} ({total})
-                </option>
-              ))}
-            </select>
-            <noscript>
-              <button type="submit" class="button-primary">
-                Go
-              </button>
-            </noscript>
-          </form>
-        )
-      }
+      <LanguagePicker languages={state.languages} active={active} />
     </Fragment>
   </SectionHeading>
   {
@@ -139,63 +110,8 @@ const count = [
       </p>
     )
   }
-  <div
-    data-manga-resume
-    hidden
-    class="border-border bg-surface-raised mt-4 flex flex-wrap items-center gap-3 rounded-lg border p-4"
-  >
-    <div class="min-w-48 flex-1">
-      <p class="plate-label">Continue reading</p>
-      <p
-        data-manga-resume-title
-        class="font-heading text-on-surface mt-0.5 text-base font-bold"
-      >
-      </p>
-      <p class="text-on-surface-muted text-[13px]">Saved progress</p>
-    </div>
-    <a
-      href="#chapters"
-      data-manga-resume-continue
-      class="button-primary px-3 py-1.5 text-[11px]"
-    >
-      <IconBook2 className="size-4" strokeWidth={2} aria-hidden="true" />
-      Continue
-    </a>
-    {
-      oldest && (
-        <a
-          href={buildChapterHref(malId, oldest.id)}
-          data-chapter-id={oldest.id}
-          data-chapter-number={oldest.number}
-          class="button-secondary px-3 py-1.5 text-[11px]"
-        >
-          Start at chapter {oldest.number}
-        </a>
-      )
-    }
-  </div>
-  <ol data-manga-chapter-rows class="mt-4 flex flex-col gap-2">
-    {
-      paged.items.map((chapter) => (
-        <li>
-          <a
-            href={buildChapterHref(malId, chapter.id)}
-            data-chapter-id={chapter.id}
-            data-chapter-number={chapter.number}
-            class={CHAPTER_ROW_CLASS}
-          >
-            <span class={CHAPTER_NUMBER_CLASS}>Ch. {chapter.number}</span>
-            <span class="min-w-0 truncate">
-              {chapter.title ?? `Chapter ${chapter.number}`}
-            </span>
-            {chapter.pageCount ? (
-              <span class={CHAPTER_PAGES_CLASS}>{chapter.pageCount} pg.</span>
-            ) : null}
-          </a>
-        </li>
-      ))
-    }
-  </ol>
+  <ResumeCard malId={malId} oldest={oldest} />
+  <ChapterRows malId={malId} chapters={paged.items} />
   <MangaChapterPager page={paged.page} pageCount={paged.pageCount} hrefs={hrefs} />
   <p
     data-manga-empty
