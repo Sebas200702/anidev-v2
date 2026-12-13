@@ -5,9 +5,13 @@
  * @remarks
  * Language, direction, fit, zoom and enhancement tickets with icons, then
  * quiet icon buttons (thumbnails, settings, fullscreen). Each ticket opens
- * its popover, rendered by the parent next to it. The enhancement ticket is
- * shown but disabled until the filters ship.
+ * its popover, rendered by the parent next to it. The enhancement ticket
+ * (MEJORA) opens its own menu.
  */
+import {
+  EnhanceTicket,
+  type EnhanceTicketProps,
+} from '@player/components/EnhanceTicket'
 import {
   IconAdjustmentsHorizontal,
   IconArrowsMaximize,
@@ -15,7 +19,6 @@ import {
   IconLanguage,
   IconLayoutGrid,
   IconMaximize,
-  IconSparkles,
   IconZoomIn,
 } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
@@ -30,6 +33,7 @@ export interface MangaTicketsProps {
   openMenu: string | null
   isTrayOpen: boolean
   isImmersive: boolean
+  enhance: EnhanceTicketProps
   /** Popovers, positioned over their ticket. */
   menus: ReactNode
   onMenu: (menu: 'language' | 'reading' | 'fit') => void
@@ -85,15 +89,7 @@ export function MangaTickets(props: MangaTicketsProps) {
         <IconZoomIn aria-hidden="true" className={ICON} />
         {props.zoomLabel}
       </button>
-      <button
-        type="button"
-        disabled
-        title="Disponible pronto"
-        className={TICKET}
-      >
-        <IconSparkles aria-hidden="true" className={ICON} />
-        Mejora
-      </button>
+      <EnhanceTicket {...props.enhance} />
       {props.menus}
       <span className="ml-auto flex items-center gap-0.5">
         <button

@@ -1,0 +1,91 @@
+/**
+ * Runtime state of the image enhancement: device check, activity and notices.
+ *
+ * @module domains/player/services/enhance/runtime
+ * @remarks
+ * Settings live in the player prefs; this store only holds what the page
+ * learns while running. The device check is lazy: nothing touches the GPU
+ * until the menu or the panel opens, or the viewer turns a filter on.
+ */
+import {
+  applyRemotePlayback,
+  detectCapabilities,
+  type CapabilityEnv,
+  type FilterCapabilities,
+  probeEnvironment,
+} from '@player/filters'
+import { useStore } from 'zustand'
+import { createStore } from 'zustand/vanilla'
+
+/** Notice shown over the media. */
+export type EnhanceNotice = 'slow' | 'auto-disabled' | 'failed' | null
+
+/** State shared by the bars, the panel and the overlays. */
+export interface EnhanceRuntime {
+  /** `null` until the device was checked. */
+  caps: FilterCapabilities | null
+  /** The canvas is on screen instead of the plain video. */
+  isActive: boolean
+  /** The video plays on another screen; filters are paused. */
+  isRemote: boolean
+  /** Average render time of the latest frames, in ms. */
+  frameMs: number | null
+  droppedFrames: number
+  notice: EnhanceNotice
+}
+
+/** Initial state. */
+export const createIdleRuntime = (): EnhanceRuntime => ({
+  caps: null,
+  isActive: false,
+  isRemote: false,
+  frameMs: null,
+  droppedFrames: 0,
+  notice: null,
+})
+
+/** Singleton runtime store. */
+export const enhanceStore = createStore<EnhanceRuntime>()(createIdleRuntime)
+
+/** Merges a change into the runtime state. */
+export const patchEnhance = (change: Partial<EnhanceRuntime>): void =>
+  enhanceStore.setState(change)
+
+/** Subscribes a component to a slice of the runtime state. */
+export const useEnhanceRuntime = <T>(
+  selector: (state: EnhanceRuntime) => T
+): T => useStore(enhanceStore, selector)
+
+/** Capabilities with Remote Playback applied, `null` before the check. */
+export const useEnhanceCaps = (): FilterCapabilities | null =>
+  useEnhanceRuntime((state) =>
+    state.caps ? applyRemotePlayback(state.caps, state.isRemote) : null
+  )
+
+let pending: Promise<FilterCapabilities> | null = null
+
+/**
+ * Checks the device once and keeps the answer.
+ *
+ * @param force - Checks again ("Volver a comprobar").
+ * @param probe - Environment probe, replaced in tests.
+ */
+export const loadCapabilities = (
+  force = false,
+  probe: () => Promise<CapabilityEnv> = probeEnvironment
+): Promise<FilterCapabilities> => {
+  if (!pending || force) {
+    pending = probe().then((env) => {
+      const caps = detectCapabilities(env)
+      patchEnhance({ caps })
+      return caps
+    })
+  }
+  return pending
+}
+
+/** Forgets the cached device check (tests). */
+export const resetCapabilities = (): void => {
+  pending = null
+  enhanceStore.setState(createIdleRuntime(), true)
+}

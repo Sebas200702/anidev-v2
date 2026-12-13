@@ -3,6 +3,7 @@
  *
  * @module domains/player/constants
  */
+import { DEFAULT_FILTER_SETTINGS } from './filters/constants'
 import type { PlayerPrefs } from './types'
 
 /** Maximum number of played uids kept for "previous". */
@@ -43,6 +44,7 @@ export const DEFAULT_PREFS: PlayerPrefs = {
   video: { quality: { mode: 'auto', height: 1080 }, resume: 'auto' },
   floatOnScroll: false,
   mini: { x: 100, y: 100, width: 320, snap: 'corners' },
+  enhance: DEFAULT_FILTER_SETTINGS,
 }
 
 /** Safe margin between the mini-player and the viewport edges, in px. */

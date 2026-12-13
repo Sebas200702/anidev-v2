@@ -25,6 +25,8 @@ export interface TicketMenuProps {
   /** Accessible name of the menu. */
   menuLabel: string
   isDisabled?: boolean
+  /** Outlines the ticket in `brand-300` while its feature is on. */
+  isHighlighted?: boolean
   /** Menus open downward; fullscreen opens them upward. */
   placement?: 'bottom' | 'top'
   children: ReactNode
@@ -37,6 +39,7 @@ export function TicketMenu({
   value,
   menuLabel,
   isDisabled,
+  isHighlighted,
   placement = 'bottom',
   children,
 }: TicketMenuProps) {
@@ -79,7 +82,7 @@ export function TicketMenu({
         aria-expanded={isOpen}
         aria-disabled={isDisabled}
         onClick={() => !isDisabled && setIsOpen((open) => !open)}
-        className={TICKET_CLASS}
+        className={`${TICKET_CLASS} ${isHighlighted ? 'border-brand-300' : ''}`}
       >
         <span
           aria-hidden="true"

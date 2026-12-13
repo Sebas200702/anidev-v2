@@ -38,3 +38,13 @@ export const MangaMiniPage = lazy(() =>
     default: m.MangaMiniPage,
   }))
 )
+export const EnhanceHost = lazy(() =>
+  import('@player/components/EnhanceHost').then((m) => ({
+    default: m.EnhanceHost,
+  }))
+)
+export const EnhanceSettingsPanel = lazy(() =>
+  import('@player/components/EnhanceSettings').then((m) => ({
+    default: m.EnhanceSettingsPanel,
+  }))
+)

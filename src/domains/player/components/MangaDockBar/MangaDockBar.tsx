@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/MangaDockBar/MangaDockBar
  */
+import { useEnhanceTicket } from '@player/components/EnhanceTicket'
 import { toggleImmersive } from '@player/components/MangaReader/immersive'
 import {
   getMangaControls,
@@ -23,6 +24,7 @@ export function MangaDockBar() {
   const pages = state.pages
   const item = useCurrentItem()
   const controls = getMangaControls()
+  const enhance = useEnhanceTicket(0)
   if (item?.kind !== 'manga') return null
 
   const { reading } = state
@@ -51,6 +53,7 @@ export function MangaDockBar() {
       hasNextChapter={state.next !== null}
       isTrayOpen={state.isTrayOpen}
       isImmersive={state.isImmersive}
+      enhance={enhance}
       openMenu={menu}
       onNextPage={controls.next}
       onSeek={controls.seek}

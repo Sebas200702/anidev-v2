@@ -3,16 +3,15 @@
  *
  * @module domains/player/components/EpisodeDockBar/EpisodeTickets
  * @remarks
- * MEJORA is shown but disabled until the image filters are integrated; its
- * hint tells why in plain words. Menus open downward.
+ * MEJORA opens its own menu (presets, filters, link to the image settings).
+ * Menus open downward.
  */
-import { TICKET_CLASS, TicketMenu } from '@player/components/TicketMenu'
 import {
-  IconBadgeCc,
-  IconBadgeHd,
-  IconGauge,
-  IconSparkles,
-} from '@tabler/icons-react'
+  EnhanceTicket,
+  type EnhanceTicketProps,
+} from '@player/components/EnhanceTicket'
+import { TicketMenu } from '@player/components/TicketMenu'
+import { IconBadgeCc, IconBadgeHd, IconGauge } from '@tabler/icons-react'
 import {
   QualityMenuContent,
   type QualityMenuProps,
@@ -34,6 +33,7 @@ export interface EpisodeTicketsProps {
   language: LanguageMenuProps
   quality: QualityMenuProps
   rate: RateMenuProps
+  enhance: EnhanceTicketProps
   /** Menu direction; fullscreen opens upward. */
   placement?: 'bottom' | 'top'
 }
@@ -45,6 +45,7 @@ export function EpisodeTickets({
   language,
   quality,
   rate,
+  enhance,
   placement,
 }: EpisodeTicketsProps) {
   return (
@@ -67,16 +68,7 @@ export function EpisodeTickets({
       >
         <QualityMenuContent {...quality} />
       </TicketMenu>
-      <button
-        type="button"
-        aria-disabled="true"
-        title="Disponible pronto"
-        className={TICKET_CLASS}
-      >
-        <IconSparkles {...ICON} />
-        <span className="text-neutral-400 max-sm:hidden">Mejora</span>
-        <span>No</span>
-      </button>
+      <EnhanceTicket {...enhance} placement={placement} />
       <TicketMenu
         icon={<IconGauge {...ICON} />}
         label="Vel"

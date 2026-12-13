@@ -5,6 +5,7 @@
  */
 import type { EpisodeDockBarViewProps } from '@player/components/EpisodeDockBar/EpisodeDockBarView'
 import type { EpisodeItem } from '@player/types'
+import { enhanceTicketFixture } from './enhance'
 
 /** Episode 3 of Sousou no Frieren, as an episode page would dock it. */
 export const episodeItemFixture: EpisodeItem = {
@@ -59,6 +60,7 @@ export const episodeBarFixture: EpisodeDockBarViewProps = {
     },
     quality: { heights: [1080, 720, 360], quality: 720, onSelect: noop },
     rate: { rate: 1, onSelect: noop },
+    enhance: enhanceTicketFixture,
   },
   isMuted: false,
   canPrevious: true,
