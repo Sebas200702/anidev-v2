@@ -6,25 +6,29 @@
  * The layers are remembered. The offset and the "fit to this version" choice
  * belong to one song: they are stored per song id and restored by `setSong`.
  */
-import { isLayerId, sortLayers } from '@player/utils/lyric-timing'
+import { sortLayers } from '@player/utils/lyric-timing'
 import type { LyricLayer, LyricsSyncMode } from '@player/utils/lyric-timing'
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
 import {
-  DEFAULT_LAYERS,
   LYRICS_FIT_KEY_PREFIX,
   LYRICS_OFFSET_KEY_PREFIX,
-  LYRICS_PREFS_KEY,
   MAX_OFFSET_MS,
 } from './constants'
+import { readPrefs, writePrefs } from './prefs-storage'
+import type { PrefsStorage, StoredPrefs } from './prefs-storage'
+import { DEFAULT_LYRICS_STYLE, normalizeLyricsStyle } from './style'
+import type { LyricsStyle } from './style'
 
 /** State and actions of the lyric preferences. */
 export interface LyricsPrefs {
   layers: LyricLayer[]
   /** The lyric view replaces the artwork in audio mode (LETRA ticket). */
   isVisible: boolean
-  /** `line`: highlight whole lines only; `auto`: word sync where reliable. */
+  /** `line` (default): highlight whole lines; `auto`: word sync where reliable. */
   sync: Exclude<LyricsSyncMode, 'word'>
+  /** Font, size, weight and colours of the lyrics. */
+  style: LyricsStyle
   /** Added to the playback time: positive shows lines earlier. */
   offsetMs: number
   /** Song the offset and fit belong to. */
@@ -36,33 +40,11 @@ export interface LyricsPrefs {
   toggleLayer(layer: LyricLayer): void
   toggleVisible(): void
   setSync(sync: LyricsPrefs['sync']): void
+  /** Merges a (validated) change into the style. */
+  setStyle(change: Partial<LyricsStyle>): void
+  resetStyle(): void
   nudgeOffset(deltaMs: number): void
   resetOffset(): void
-}
-
-type PrefsStorage = Pick<Storage, 'getItem' | 'setItem'> &
-  Partial<Pick<Storage, 'removeItem'>>
-
-interface StoredPrefs {
-  layers: LyricLayer[]
-  isVisible: boolean
-  sync: LyricsPrefs['sync']
-}
-
-const readPrefs = (storage?: PrefsStorage): StoredPrefs => {
-  try {
-    const parsed = JSON.parse(storage?.getItem(LYRICS_PREFS_KEY) ?? '')
-    const layers = Array.isArray(parsed?.layers)
-      ? sortLayers(parsed.layers.filter(isLayerId))
-      : []
-    return {
-      layers: layers.length > 0 ? layers : [...DEFAULT_LAYERS],
-      isVisible: parsed?.isVisible !== false,
-      sync: parsed?.sync === 'line' ? 'line' : 'auto',
-    }
-  } catch {
-    return { layers: [...DEFAULT_LAYERS], isVisible: true, sync: 'auto' }
-  }
 }
 
 /** Creates a preferences store over `storage`. */
@@ -70,15 +52,8 @@ export const createLyricsPrefsStore = (storage?: PrefsStorage) =>
   createStore<LyricsPrefs>()((set, get) => {
     const save = (change: Partial<StoredPrefs>) => {
       set(change)
-      const { layers, isVisible, sync } = get()
-      try {
-        storage?.setItem(
-          LYRICS_PREFS_KEY,
-          JSON.stringify({ layers, isVisible, sync })
-        )
-      } catch {
-        // The choice then only lasts until the page closes.
-      }
+      const { layers, isVisible, sync, style } = get()
+      writePrefs({ layers, isVisible, sync, style }, storage)
     }
     const persist = (prefix: string, value?: string) => {
       const { songId } = get()
@@ -118,6 +93,9 @@ export const createLyricsPrefsStore = (storage?: PrefsStorage) =>
         }),
       toggleVisible: () => save({ isVisible: !get().isVisible }),
       setSync: (sync) => save({ sync }),
+      setStyle: (change) =>
+        save({ style: normalizeLyricsStyle({ ...get().style, ...change }) }),
+      resetStyle: () => save({ style: DEFAULT_LYRICS_STYLE }),
       nudgeOffset: (deltaMs) => {
         set(({ offsetMs }) => ({
           offsetMs: Math.max(

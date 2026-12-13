@@ -36,17 +36,10 @@ const scaleWord = (word: LyricWord, factor: number): LyricWord => ({
   ...word,
   startMs: Math.round(word.startMs * factor),
   endMs: Math.round(word.endMs * factor),
-  ...(word.syllables && {
-    syllables: word.syllables.map((syllable) => ({
-      ...syllable,
-      startMs: Math.round(syllable.startMs * factor),
-      endMs: Math.round(syllable.endMs * factor),
-    })),
-  }),
 })
 
 /**
- * Scales every timestamp (line, word and syllable) by `cutDuration / lastTimestamp` so the last line
+ * Scales every timestamp (line and word) by `cutDuration / lastTimestamp` so the last line
  * lands at the end of the cut. Returns `lines` itself when it cannot fit.
  */
 export const fitLinesToDuration = (

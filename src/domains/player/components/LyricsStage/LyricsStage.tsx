@@ -32,7 +32,7 @@ export function LyricsStage({ isFullscreen }: LyricsStageProps) {
   const position = usePlaybackPosition()
   const lyrics = useCurrentLyrics()
   const { item, musicId, mode } = lyrics
-  const { layers, isVisible, offsetMs, isFitted, sync } = useLyricsPrefs(
+  const { layers, isVisible, offsetMs, isFitted, sync, style } = useLyricsPrefs(
     (state) => state
   )
   const duration = usePlaybackDuration()
@@ -88,6 +88,9 @@ export function LyricsStage({ isFullscreen }: LyricsStageProps) {
         syncPlan={syncPlan}
         sync={sync}
         onSyncChange={prefs.setSync}
+        lyricsStyle={style}
+        onStyleChange={prefs.setStyle}
+        onStyleReset={prefs.resetStyle}
         activeIndex={activeIndex}
         layers={layers}
         offsetMs={offsetMs}

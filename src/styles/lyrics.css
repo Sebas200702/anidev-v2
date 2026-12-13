@@ -1,52 +1,119 @@
-/* Karaoke lyrics: per-syllable sweep, word lift and letter swell.
-   `--p` (0-100%) and `--k` (0-1) are written by `useKaraokeFill`; word
-   `data-state` is past | active | future. Colours come from @theme tokens. */
+/* Lyric lines. Every line has the same layout box: size, line height,
+   wrapping and translation rows never depend on the state. The sung line is
+   emphasised with transform: scale(), colour and opacity only, so activating
+   a line cannot move its neighbours. `--lyrics-*` are written on the stage
+   root by the viewer's style (services/lyrics/style.ts). */
+.lyric-line {
+  --lyric-size: 38px;
+  --lyric-scale: 1;
+  --lyric-opacity: 1;
+  --lyric-tr-ratio: 0.47;
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: var(--lyrics-font-family, var(--font-body));
+  font-weight: var(--lyrics-weight, 800);
+}
+.lyric-line[data-fullscreen] {
+  --lyric-size: 42px;
+}
+@media (width < 40rem) {
+  .lyric-line:not([data-fullscreen]) {
+    --lyric-size: 28px;
+  }
+}
+.lyric-line[data-state="plain"] {
+  --lyric-size: 20px;
+  --lyric-tr-ratio: 0.7;
+  --lyric-opacity: 0.85;
+}
+.lyric-line[data-state="plain"][data-fullscreen] {
+  --lyric-size: 26px;
+}
+.lyric-line[data-state="past"] {
+  --lyric-scale: 0.5;
+  --lyric-opacity: 0.55;
+}
+.lyric-line[data-state="next"] {
+  --lyric-scale: 0.62;
+  --lyric-opacity: 0.8;
+}
+.lyric-line[data-seekable] {
+  cursor: pointer;
+}
+.lyric-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: calc(var(--lyric-size) * var(--lyrics-scale, 1));
+  line-height: 1.2;
+  color: var(--lyrics-inactive-color, var(--color-neutral-400));
+  opacity: var(--lyric-opacity);
+  transform: scale(var(--lyric-scale));
+  transform-origin: left center;
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease,
+    color 0.3s ease;
+}
+.lyric-line[data-state="active"] .lyric-body,
+.lyric-line[data-state="plain"] .lyric-body,
+.lyric-line[data-seekable]:hover .lyric-body {
+  color: var(--lyrics-active-color, var(--color-neutral-50));
+  --lyric-opacity: 1;
+}
+.lyric-tr {
+  display: block;
+  font-style: normal;
+  font-weight: 600;
+  font-size: calc(
+    var(--lyric-size) * var(--lyric-tr-ratio) * var(--lyrics-scale, 1) *
+      var(--lyrics-tr-scale, 1)
+  );
+  line-height: 1.4;
+  color: var(--lyrics-tr-color, var(--color-neutral-50));
+}
+/* Same row height as a translation, so it appears without a shift. */
+.lyric-tr:has(> .lyric-skeleton) {
+  display: flex;
+  align-items: center;
+}
+.lyric-skeleton {
+  display: block;
+  width: 66%;
+  height: 0.6em;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--color-neutral-700) 60%, transparent);
+  animation: lyric-pulse 1.6s ease-in-out infinite;
+}
+@keyframes lyric-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lyric-body {
+    transition: none;
+  }
+  .lyric-skeleton {
+    animation: none;
+  }
+}
+
+/* Word-sync lyrics: a continuous left-to-right fill per word, nothing moves.
+   `--p` (0-100%) is written by `useKaraokeFill`; `data-state` is
+   past | active | future. Colours come from @theme tokens. */
 .lyric-word {
-  --rest: var(--color-neutral-400);
-  --fill: var(--color-brand-300);
+  --rest: var(--lyrics-inactive-color, var(--color-neutral-400));
+  --fill: var(--lyrics-active-color, var(--color-neutral-50));
   --dir: 90deg;
   display: inline-block;
   color: var(--rest);
-  transition:
-    transform 0.28s ease-out,
-    filter 0.28s ease-out;
 }
 .lyric-word:dir(rtl) {
   --dir: 270deg;
 }
-.lyric-word[data-state="past"] {
-  --fill: var(--color-neutral-300);
-}
-.lyric-word[data-state="active"] {
-  transform: translateY(-2px) scale(1.03);
-  filter: drop-shadow(
-    0 0 10px color-mix(in oklab, var(--color-brand-300) 45%, transparent)
-  );
-}
-.lyric-syl {
-  display: inline-block;
-  transform-origin: 50% 100%;
-  transition:
-    transform 0.3s ease-out,
-    filter 0.3s ease-out;
-}
-.lyric-syl[data-state="past"] {
-  --fill: var(--color-neutral-300);
-}
-/* `--k` (0-1) ramps in the first fifth of the syllable; no transition while
-   active so the per-frame value is followed exactly. */
-.lyric-syl[data-state="active"] {
-  transition: none;
-  will-change: transform, filter;
-  transform: translateY(calc(-3px * var(--k, 0)))
-    scale(calc(1 + 0.08 * var(--k, 0)));
-  filter: drop-shadow(
-    0 0 calc(10px * var(--k, 0))
-      color-mix(in oklab, var(--color-brand-300) 60%, transparent)
-  );
-}
-.lyric-fill,
-.lyric-letter {
+.lyric-fill {
   background-image: linear-gradient(
     var(--dir),
     var(--fill) calc(var(--p, 0%) * 1.12 - 12%),
@@ -55,39 +122,13 @@
   background-clip: text;
   color: transparent;
 }
-.lyric-letter {
-  display: inline-block;
-  transform-origin: 50% 80%;
-  transform: scale(calc(1 + 0.12 * var(--k, 0)));
-  filter: drop-shadow(
-    0 0 calc(12px * var(--k, 0))
-      color-mix(in oklab, var(--color-brand-300) 70%, transparent)
-  );
-}
-/* Coarse (recognition-derived) timing: sweep only, nothing lifts or glows. */
-.lyric-word[data-coarse][data-state="active"],
-.lyric-word[data-coarse] .lyric-syl[data-state="active"] {
-  transform: none;
-  filter: none;
-}
 @media (prefers-reduced-motion: reduce) {
-  .lyric-word {
-    transition: none;
+  .lyric-fill {
+    background-image: none;
+    color: var(--rest);
   }
   .lyric-word[data-state="active"],
-  .lyric-letter {
-    transform: none;
-    filter: none;
-  }
-  .lyric-syl,
-  .lyric-letter {
-    background-image: none;
-    color: inherit;
-  }
-  .lyric-word[data-state="active"] {
-    color: var(--color-brand-300);
-  }
   .lyric-word[data-state="past"] {
-    color: var(--color-neutral-300);
+    color: var(--lyrics-active-color, var(--color-neutral-50));
   }
 }

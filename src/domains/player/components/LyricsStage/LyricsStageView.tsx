@@ -8,7 +8,12 @@
  * it; unsynced lyrics are plain text with free scroll; a cut still being
  * aligned shows its raw lines (no loader); empty and failed states retry.
  */
-import { getLayerOptions } from '@player/utils/lyric-timing'
+import {
+  DEFAULT_LYRICS_STYLE,
+  getLyricsStyleVars,
+} from '@player/services/lyrics'
+import type { LyricsStyle } from '@player/services/lyrics'
+import { getLayerOptions, stripWordTags } from '@player/utils/lyric-timing'
 import type {
   LayerLanguage,
   LyricLayer,
@@ -16,9 +21,8 @@ import type {
   LineSyncPlan,
   SyncQuality,
 } from '@player/utils/lyric-timing'
-import { useRef } from 'react'
-import { LyricsLine } from './LyricsLine'
-import type { LyricLineState } from './LyricsLine'
+import { type CSSProperties, useRef } from 'react'
+import { LyricsList } from './LyricsList'
 import { Notice } from './Notice'
 import { LyricsToolbar } from './LyricsToolbar'
 import { useAutoscroll } from './use-autoscroll'
@@ -46,21 +50,16 @@ export interface LyricsStageViewProps {
   sync?: 'auto' | 'line'
   onSyncChange?: (sync: 'auto' | 'line') => void
   isFullscreen?: boolean
+  /** Font, size, weight and colours; absent: the built-in look. */
+  lyricsStyle?: LyricsStyle
+  /** Shows the style button; omitted hides it. */
+  onStyleChange?: (change: Partial<LyricsStyle>) => void
+  onStyleReset?: () => void
   onSeekLine: (index: number) => void
   onToggleLayer: (layer: LyricLayer) => void
   onNudge: (deltaMs: number) => void
   onResetOffset: () => void
   onRetry: () => void
-}
-
-const getState = (
-  index: number,
-  active: number,
-  isSynced: boolean
-): LyricLineState => {
-  if (!isSynced) return 'plain'
-  if (index === active) return 'active'
-  return index < active ? 'past' : 'next'
 }
 
 const getSyncState = (isReady: boolean, isSynced: boolean) => {
@@ -76,6 +75,11 @@ export function LyricsStageView(props: LyricsStageViewProps) {
   return (
     <div
       data-lyrics-stage
+      style={
+        getLyricsStyleVars(
+          props.lyricsStyle ?? DEFAULT_LYRICS_STYLE
+        ) as CSSProperties
+      }
       className="bg-surface/85 pointer-events-auto absolute inset-0 flex flex-col bg-[radial-gradient(ellipse_at_15%_0%,color-mix(in_oklab,var(--color-brand-900)_45%,transparent),transparent_65%)] backdrop-blur-xl"
     >
       <LyricsToolbar
@@ -99,6 +103,14 @@ export function LyricsStageView(props: LyricsStageViewProps) {
         offsetMs={props.offsetMs}
         isSynced={isReady && props.isSynced}
         syncState={getSyncState(isReady, props.isSynced)}
+        lyricsStyle={props.lyricsStyle}
+        previewText={
+          props.lines[props.activeIndex]
+            ? stripWordTags(props.lines[props.activeIndex].text)
+            : undefined
+        }
+        onStyleChange={props.onStyleChange}
+        onStyleReset={props.onStyleReset}
         onToggleLayer={props.onToggleLayer}
         onNudge={props.onNudge}
         onResetOffset={props.onResetOffset}
@@ -114,28 +126,17 @@ export function LyricsStageView(props: LyricsStageViewProps) {
       ) : null}
       {isReady ? (
         <>
-          <div
-            ref={scrollRef}
-            className="relative flex-1 [mask-image:linear-gradient(to_bottom,transparent,#000_14%,#000_86%,transparent)] overflow-y-auto px-8 py-3 [scrollbar-width:none] max-sm:px-4"
-          >
-            <ol className="flex flex-col gap-[18px] py-[20%]">
-              {props.lines.map((line, index) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: lines have no id and never reorder
-                <li key={`${index}-${line.timeMs ?? 0}`}>
-                  <LyricsLine
-                    lines={props.lines}
-                    index={index}
-                    plan={props.syncPlan?.[index]}
-                    state={getState(index, props.activeIndex, props.isSynced)}
-                    layers={props.layers}
-                    loadingLayers={props.loadingLayers}
-                    isFullscreen={props.isFullscreen}
-                    onSeek={props.isSynced ? props.onSeekLine : undefined}
-                  />
-                </li>
-              ))}
-            </ol>
-          </div>
+          <LyricsList
+            scrollRef={scrollRef}
+            lines={props.lines}
+            plan={props.syncPlan}
+            activeIndex={props.activeIndex}
+            isSynced={props.isSynced}
+            layers={props.layers}
+            loadingLayers={props.loadingLayers}
+            isFullscreen={props.isFullscreen}
+            onSeekLine={props.onSeekLine}
+          />
         </>
       ) : null}
     </div>

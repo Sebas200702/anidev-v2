@@ -5,6 +5,7 @@
  */
 import type { LyricsStageViewProps } from '@player/components/LyricsStage'
 import type { MusicTicketsProps } from '@player/components/MusicTickets'
+import { DEFAULT_LYRICS_STYLE } from '@player/services/lyrics'
 import type { LyricLine } from '@player/utils/lyric-timing'
 
 /** Synced sample lines with romaji and a Spanish layer (sample text). */
@@ -37,12 +38,7 @@ export const lyricLinesFixture: LyricLine[] = [
       { text: 'words', startMs: 17_900, endMs: 18_600 },
       { text: 'with', startMs: 18_700, endMs: 19_100 },
       { text: 'a', startMs: 19_200, endMs: 19_400 },
-      {
-        text: 'held',
-        startMs: 19_500,
-        endMs: 21_000,
-        syllables: [{ text: 'held', startMs: 19_500, endMs: 21_000 }],
-      },
+      { text: 'held', startMs: 19_500, endMs: 21_000 },
       { text: 'note', startMs: 21_000, endMs: 21_900 },
     ],
   },
@@ -59,6 +55,7 @@ export const lyricsStageFixture: Pick<
   | 'activeIndex'
   | 'layers'
   | 'offsetMs'
+  | 'lyricsStyle'
 > = {
   status: 'ready',
   lines: lyricLinesFixture,
@@ -67,6 +64,7 @@ export const lyricsStageFixture: Pick<
   activeIndex: 1,
   layers: ['original', 'romaji', 'es'],
   offsetMs: 0,
+  lyricsStyle: DEFAULT_LYRICS_STYLE,
 }
 
 /** Props of the music tickets for the showcase. */

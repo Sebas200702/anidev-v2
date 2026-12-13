@@ -14,6 +14,8 @@ type Props = Omit<
   | 'onNudge'
   | 'onResetOffset'
   | 'onRetry'
+  | 'onStyleChange'
+  | 'onStyleReset'
 >
 
 const props = Astro.props as Props
@@ -28,5 +30,7 @@ const noop = () => {}
     onNudge={noop}
     onResetOffset={noop}
     onRetry={noop}
+    onStyleChange={noop}
+    onStyleReset={noop}
   />
 </div>

@@ -10,7 +10,7 @@ export interface LyricLine {
   /** Where the line stops being sung, when a source says so. */
   endMs?: number
   text: string
-  /** Real word timing (absolute song ms); absent: syllable weights apply. */
+  /** Real word timing (absolute song ms); absent: the line is one unit. */
   words?: LyricWord[]
   romaji?: string
   /** Translations of this line by language code (`es`, `zh`). */
@@ -20,17 +20,9 @@ export interface LyricLine {
   en?: string
 }
 
-/** A syllable (or kana mora, CJK character) with its sung window. */
-export interface LyricSyllable {
-  text: string
-  startMs: number
-  endMs: number
-}
-
 /** A word with the time window in which it is sung. */
 export interface LyricWord {
   text: string
   startMs: number
   endMs: number
-  syllables?: LyricSyllable[]
 }

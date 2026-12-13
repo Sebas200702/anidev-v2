@@ -47,15 +47,11 @@ export const normalizeWords = (
     const to = Math.min(limit, Math.max(word.endMs, from + MIN_WORD_MS))
     const startRounded = Math.round(from)
     const endRounded = Math.round(to)
-    const isUnchanged =
-      startRounded === word.startMs && endRounded === word.endMs
-    // Syllables follow their word: stale ones are rebuilt by the caller.
-    const { syllables, ...rest } = word
+    // Extra fields a stored cut may carry (old `syllables`) are not kept.
     return {
-      ...rest,
+      text: word.text,
       startMs: startRounded,
       endMs: endRounded,
-      ...(isUnchanged && syllables ? { syllables } : {}),
     }
   })
 }

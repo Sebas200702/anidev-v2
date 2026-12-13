@@ -93,9 +93,20 @@ describe('LyricsStageView', () => {
   it('marks the active line and shows the layers that are on', () => {
     const html = stage()
     expect(html).toContain('aria-current="true"')
-    expect(html).toContain('data-lyric-word')
+    expect(html).not.toContain('data-lyric-word')
     expect(html).toContain('romaji de la línea activa')
     expect(html).toContain('Lyrics offset')
+  })
+
+  it('fills words of the active line only when a word plan says so', () => {
+    const plan = lyricsStageFixture.lines.map(() => ({
+      mode: 'word' as const,
+      score: 1,
+      words: [{ text: 'Línea', startMs: 4000, endMs: 5000 }],
+    }))
+    const html = stage({ syncPlan: plan, layers: ['original'] })
+    expect(html).toContain('data-lyric-word')
+    expect(html).not.toContain('data-lyric-syl')
   })
 
   it('shows plain unsynced text with no offset', () => {
