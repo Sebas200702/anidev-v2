@@ -171,4 +171,19 @@ describe('musicLyricsService.getLyrics', () => {
     expect(res.lyrics?.aligned).toBe(false)
     expect(res.cutStatus).toBe('pending')
   })
+
+  it('bumps a still-pending cut each time it is requested again', async () => {
+    m.findLyrics.mockResolvedValue(stored)
+    m.findCut.mockResolvedValue({ status: 'pending', lines: null })
+    const res = await musicLyricsService.getLyrics(42, 'version:7')
+    expect(m.upsertPendingCut).toHaveBeenCalledWith(42, 'version:7')
+    expect(res.cutStatus).toBe('pending')
+  })
+
+  it('does not requeue a cut the worker already settled', async () => {
+    m.findLyrics.mockResolvedValue(stored)
+    m.findCut.mockResolvedValue({ status: 'plain', lines: null })
+    await musicLyricsService.getLyrics(42, 'version:7')
+    expect(m.upsertPendingCut).not.toHaveBeenCalled()
+  })
 })

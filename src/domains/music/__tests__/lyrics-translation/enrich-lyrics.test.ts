@@ -39,6 +39,16 @@ describe('enrichLyrics', () => {
     expect(out.language).toBe('ja')
   })
 
+  it('keeps the end time and word timing of aligned cut lines', async () => {
+    const words = [{ text: 'Nobody', startMs: 500, endMs: 990 }]
+    const out = await enrichLyrics(
+      1,
+      base([{ timeMs: 500, endMs: 3700, text: 'Nobody', words }]),
+      { translator: disabled }
+    )
+    expect(out.lines[0]).toMatchObject({ timeMs: 500, endMs: 3700, words })
+  })
+
   it('reports latin lyrics and offers no romaji', async () => {
     const out = await enrichLyrics(
       1,

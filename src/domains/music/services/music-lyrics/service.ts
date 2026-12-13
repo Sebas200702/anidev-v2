@@ -96,7 +96,9 @@ export const musicLyricsService = {
         cutStatus: cut.status,
       }
     }
-    if (!cut) await musicLyricsRepository.upsertPendingCut(musicId, cutKey)
+    // A repeated request of a still-pending cut re-queues it as most recent.
+    if (!cut || cut.status === 'pending')
+      await musicLyricsRepository.upsertPendingCut(musicId, cutKey)
     return {
       lyrics: mapRawLyrics(raw),
       cutStatus: cut?.status ?? 'pending',

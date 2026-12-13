@@ -6,6 +6,7 @@
  * Translations are keyed by language code and aligned to `lines` by index.
  * The scraper's generic `translation` is moved into the language it is
  * actually written in; machine translations are added only on request.
+ * Timing the alignment worker adds to a cut line (`endMs`, `words`) is kept.
  */
 import { LYRICS_TRANSLATION_TARGETS } from '@music/constants'
 import {
@@ -87,6 +88,8 @@ export const enrichLyrics = async (
     onDemand,
     lines: lyrics.lines.map((line, index) => ({
       ...(line.timeMs === undefined ? {} : { timeMs: line.timeMs }),
+      ...(line.endMs === undefined ? {} : { endMs: line.endMs }),
+      ...(line.words?.length ? { words: line.words } : {}),
       text: line.text,
       ...(line.romaji || romaji.lines[index]
         ? { romaji: line.romaji ?? romaji.lines[index] }
