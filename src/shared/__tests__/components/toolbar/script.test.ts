@@ -54,10 +54,12 @@ const mount = (
   const top = new FakeButton()
   const iconOpen = new FakeElement()
   const iconClose = new FakeElement()
+  const prefs = new FakeButton()
   const children: Record<string, FakeElement | undefined> = {
     '[data-toolbar-toggle]': toggle,
     '[data-toolbar-actions]': actions,
     '[data-toolbar-top]': top,
+    '[data-toolbar-prefs]': prefs,
     '[data-toolbar-icon-open]': icons ? iconOpen : undefined,
     '[data-toolbar-icon-close]': icons ? iconClose : undefined,
   }
@@ -76,7 +78,18 @@ const mount = (
   })
   vi.stubGlobal('matchMedia', win.matchMedia)
   vi.stubGlobal('scrollTo', win.scrollTo)
-  return { root, toggle, actions, top, iconOpen, iconClose, appEl, doc, win }
+  return {
+    root,
+    toggle,
+    actions,
+    top,
+    prefs,
+    iconOpen,
+    iconClose,
+    appEl,
+    doc,
+    win,
+  }
 }
 
 afterEach(() => {
@@ -126,6 +139,24 @@ describe('initToolbar', () => {
     expect(iconClose.classes.has('hidden')).toBe(false)
     toggle.emit('click')
     expect(toggle.attrs.get('aria-expanded')).toBe('false')
+  })
+
+  it('asks the player to open the preferences and closes itself', () => {
+    const { toggle, prefs, actions } = mount()
+    const dispatch = vi.fn()
+    vi.stubGlobal('dispatchEvent', dispatch)
+    vi.stubGlobal(
+      'CustomEvent',
+      class {
+        constructor(public type: string) {}
+      }
+    )
+    initToolbar()
+    toggle.emit('click')
+    prefs.emit('click')
+    expect(dispatch).toHaveBeenCalledOnce()
+    expect(dispatch.mock.calls[0]?.[0].type).toBe('anidev:player:open-prefs')
+    expect(actions.classes.has('hidden')).toBe(true)
   })
 
   it('works without icon elements', () => {

@@ -38,7 +38,7 @@ export const trailerShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'item.subtitle', label: 'Subtitle', kind: 'text' },
       { name: 'item.artworkUrl', label: 'Artwork', kind: 'text' },
     ],
-    stageClass: 'max-w-5xl',
+    stageClass: 'max-w-5xl mt-0!',
   },
   {
     slug: 'trailer-dock-bar',
@@ -77,7 +77,7 @@ export const trailerShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'qualityHeight', label: 'Quality (p)', kind: 'number' },
       { name: 'isMuted', label: 'Muted', kind: 'boolean' },
     ],
-    stageClass: 'max-w-3xl',
+    stageClass: 'max-w-3xl mt-0!',
   },
   {
     slug: 'trailer-stage',

@@ -31,7 +31,7 @@ export function ToggleTicket({
       <span aria-hidden="true" className="text-neutral-300">
         {icon}
       </span>
-      <span>{label}</span>
+      <span className="@max-xs:hidden">{label}</span>
     </button>
   )
 }

@@ -20,10 +20,12 @@ import {
   usePlaybackDuration,
   usePlaybackPosition,
   usePlaybackStatus,
+  usePlayerStore,
 } from '@player/stores/use-player-store'
 import { buildSections, chapterLabel } from '@player/utils/episode-bar'
 import { formatClock } from '@player/utils/format-time'
-import { useEffect, useMemo, useState } from 'react'
+import { decideAutoSkip, isSkipButtonShown } from '@player/utils/skip-policy'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { EpisodeOverlayViewProps } from './EpisodeOverlayView'
 import { useCountdown } from './use-countdown'
 
@@ -86,12 +88,19 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
     action?.kind === 'next-episode'
       ? goNext()
       : playbackControls.seek(segment?.end ?? 0)
+  const skipMode = usePlayerStore((state) => state.prefs.video.skipSegments)
+  const skippedKey = useRef<string | undefined>(undefined)
+  useEffect(() => {
+    if (!decideAutoSkip(skipMode, segmentKey, skippedKey.current)) return
+    skippedKey.current = segmentKey
+    onSkip()
+  })
 
   return {
     onPointer: skip.pointerMoved,
     view: {
       skip:
-        isSkipVisible && label
+        isSkipVisible && label && isSkipButtonShown(skipMode)
           ? { segment: label.toLowerCase(), onSkip }
           : undefined,
       restart:

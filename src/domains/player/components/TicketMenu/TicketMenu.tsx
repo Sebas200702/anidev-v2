@@ -97,7 +97,9 @@ export function TicketMenu({
         >
           {icon}
         </span>
-        <span className="text-neutral-400 max-sm:hidden">{label}</span>
+        <span className="text-neutral-400 max-sm:hidden @max-xs:hidden">
+          {label}
+        </span>
         <span>{value}</span>
         <IconChevronDown
           aria-hidden="true"

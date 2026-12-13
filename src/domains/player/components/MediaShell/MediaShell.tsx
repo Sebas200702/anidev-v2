@@ -19,6 +19,7 @@ import { TrailerDockBar } from '@player/components/TrailerDockBar'
 import { TrailerLinkPanel } from '@player/components/TrailerLinkPanel'
 import { useIsKaraokeOpen } from '@player/components/KaraokeSheet'
 import { useEnhancePanelOpen } from '@player/services/enhance/panel'
+import { usePrefsPanel } from '@player/services/prefs-panel'
 import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
 import { readDockLinks } from '@player/utils/dock-links'
 import { Suspense, useEffect, useRef, useState } from 'react'
@@ -35,6 +36,7 @@ import {
   MangaMiniPage,
   MangaReader,
   MusicFullscreenBar,
+  PrefsPanel,
   SubtitleOverlay,
   SubtitleStylePanel,
 } from './lazy-surfaces'
@@ -44,6 +46,7 @@ import { useEpisodeShortcuts } from './use-episode-shortcuts'
 import { useMusicShortcuts } from './use-music-shortcuts'
 import { useIsFullscreen } from './use-fullscreen'
 import { useNextEpisodeEnqueue } from './use-next-enqueue'
+import { usePrefsOpenEvent } from './use-prefs-open-event'
 import { useHasMounted } from './use-has-mounted'
 import { useShellRuntime } from './use-shell-runtime'
 
@@ -63,6 +66,8 @@ export function MediaShell() {
   const isFullscreen = useIsFullscreen()
   const isPanelOpen = useEnhancePanelOpen()
   const isKaraokeOpen = useIsKaraokeOpen()
+  const isPrefsOpen = usePrefsPanel().isOpen
+  usePrefsOpenEvent()
 
   const [surface, setSurface] = useState<HTMLElement | null>(null)
   const [overlay, setOverlay] = useState<HTMLElement | null>(null)
@@ -146,6 +151,7 @@ export function MediaShell() {
           <KaraokeSheet />
         ) : null}
         {isPanelOpen ? <EnhanceSettingsPanel /> : null}
+        {isPrefsOpen ? <PrefsPanel /> : null}
       </Suspense>
       {dock.queue ? createPortal(<QueueColumn />, dock.queue) : null}
     </>

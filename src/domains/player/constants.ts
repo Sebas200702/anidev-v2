@@ -58,6 +58,7 @@ export const DEFAULT_PREFS: PlayerPrefs = {
     quality: { mode: 'auto', height: 1080 },
     resume: 'auto',
     autoEnqueueNext: true,
+    skipSegments: 'button',
   },
   subtitles: DEFAULT_SUBTITLE_STYLE,
   floatOnScroll: false,

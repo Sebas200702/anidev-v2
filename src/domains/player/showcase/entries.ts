@@ -23,6 +23,7 @@ import { episodeShowcaseEntries } from './episode-entries'
 import { episodeExtraShowcaseEntries } from './episode-extra-entries'
 import { mangaShowcaseEntries } from './manga-entries'
 import { musicShowcaseEntries } from './music-entries'
+import { prefsShowcaseEntries } from './prefs-entries'
 import { surfaceShowcaseEntries } from './surface-entries'
 import { trailerShowcaseEntries } from './trailer-entries'
 
@@ -50,7 +51,7 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'item.subtitle', label: 'Artist', kind: 'text' },
       { name: 'item.artworkUrl', label: 'Artwork', kind: 'text' },
     ],
-    stageClass: 'max-w-5xl',
+    stageClass: 'max-w-5xl mt-0!',
   },
   {
     slug: 'mini-player',
@@ -113,7 +114,7 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'position', label: 'Position (s)', kind: 'number' },
       { name: 'isMuted', label: 'Muted', kind: 'boolean' },
     ],
-    stageClass: 'max-w-3xl',
+    stageClass: 'max-w-3xl mt-0!',
   },
   {
     slug: 'queue-column',
@@ -135,7 +136,7 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'crossfadeSeconds', label: 'Crossfade (s)', kind: 'number' },
       { name: 'canCrossfade', label: 'Has music', kind: 'boolean' },
     ],
-    stageClass: 'max-w-sm',
+    stageClass: 'max-w-sm mt-0!',
   },
   ...musicShowcaseEntries,
   ...trailerShowcaseEntries,
@@ -145,4 +146,5 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
   ...castShowcaseEntries,
   ...enhanceShowcaseEntries,
   ...episodeExtraShowcaseEntries,
+  ...prefsShowcaseEntries,
 ]

@@ -7,6 +7,7 @@
  * timeline, a metadata line, the ticket row and a quiet icon group. No panel
  * fill: it sits on the page surface under the video, in the player column.
  */
+import { PrefsButton } from '@player/components/PrefsPanel/PrefsButton'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { Timeline } from '@player/components/Timeline'
 import type { PlaybackStatus } from '@player/types'
@@ -37,7 +38,7 @@ export function EpisodeDockBarView(props: EpisodeDockBarViewProps) {
   const { status } = props
   const isBusy = status === 'loading'
   return (
-    <div className="flex flex-col gap-3.5" data-episode-dock-bar>
+    <div className="@container flex flex-col gap-3.5" data-episode-dock-bar>
       <div className="flex h-14 items-center gap-4 max-sm:h-12 max-sm:gap-3">
         <button
           type="button"
@@ -113,6 +114,7 @@ export function EpisodeDockBarView(props: EpisodeDockBarViewProps) {
             )}
           </button>
           {props.cast}
+          <PrefsButton />
           <button
             type="button"
             aria-label="Imagen en imagen"

@@ -30,6 +30,7 @@ export function ModeSegment({
       <legend className="sr-only">Modo</legend>
       <button
         type="button"
+        aria-label="Audio"
         aria-pressed={mode === 'audio'}
         disabled={isDisabled}
         onClick={() => onMode('audio')}
@@ -40,10 +41,11 @@ export function ModeSegment({
           className="size-4"
           strokeWidth={1.75}
         />
-        Audio
+        <span className="@max-xs:hidden">Audio</span>
       </button>
       <button
         type="button"
+        aria-label="Video"
         aria-pressed={mode === 'video'}
         disabled={isDisabled || !hasVideo}
         title={hasVideo ? undefined : 'Este tema no tiene video'}
@@ -51,7 +53,7 @@ export function ModeSegment({
         className={`${BASE} ${mode === 'video' ? ON : OFF}`}
       >
         <IconMovie aria-hidden="true" className="size-4" strokeWidth={1.75} />
-        Video
+        <span className="@max-xs:hidden">Video</span>
       </button>
     </fieldset>
   )

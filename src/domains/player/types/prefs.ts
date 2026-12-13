@@ -18,6 +18,9 @@ export interface QualityPref {
 /** What to do when an episode has saved progress. */
 export type ResumePref = 'auto' | 'start' | 'ask'
 
+/** What to do at an opening or ending: nothing, offer the button, or skip. */
+export type SkipSegmentsPref = 'never' | 'button' | 'auto'
+
 /** Mini-player snapping behaviour. */
 export type MiniSnap = 'corners' | 'edges' | 'free'
 
@@ -58,6 +61,8 @@ export interface VideoPrefs {
   resume: ResumePref
   /** Enqueue the next episode when an episode starts (E14). */
   autoEnqueueNext: boolean
+  /** Behaviour at openings and endings. */
+  skipSegments: SkipSegmentsPref
 }
 
 /** All persisted player preferences. */
