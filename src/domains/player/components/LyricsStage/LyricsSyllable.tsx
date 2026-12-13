@@ -3,7 +3,8 @@
  *
  * @module domains/player/components/LyricsStage/LyricsSyllable
  * @remarks
- * `useKaraokeFill` writes `--p` on it. A syllable sung for a long time is
+ * `useKaraokeFill` writes `--p`, `--k` and `data-state` on it: the sung
+ * syllable lifts, grows and glows, then eases back to rest. A syllable sung for a long time is
  * split into letters that each sweep and swell (`--p`, `--k`) in a stagger.
  */
 import { getSyllableLetters } from '@player/utils/lyric-timing'
@@ -20,9 +21,10 @@ export function LyricsSyllable({ syllable }: LyricsSyllableProps) {
   return (
     <span
       data-lyric-syl=""
+      data-state="future"
       data-start={syllable.startMs}
       data-end={syllable.endMs}
-      className={letters ? undefined : 'lyric-syl'}
+      className={letters ? 'lyric-syl' : 'lyric-syl lyric-fill'}
     >
       {letters
         ? letters.map((letter, position) => (

@@ -29,6 +29,12 @@ describe('LyricsLine syllables', () => {
     expect(render(1, 'next')).not.toContain('data-lyric-syl')
   })
 
+  it('lets every syllable move, filling only the ones without letters', () => {
+    const html = render(1, 'active')
+    expect(html).toContain('lyric-syl lyric-fill')
+    expect(render(4, 'active')).toContain('class="lyric-syl"')
+  })
+
   it('uses real word timing and splits a held syllable into letters', () => {
     const html = render(4, 'active')
     expect(html).toContain('data-start="19500"')
@@ -41,11 +47,11 @@ describe('paintKaraoke', () => {
     const root = document.createElement('div')
     root.innerHTML = `
       <span data-lyric-word data-state="future" data-start="0" data-end="1000">
-        <span data-lyric-syl data-start="0" data-end="500"></span>
-        <span data-lyric-syl data-start="500" data-end="1000"></span>
+        <span data-lyric-syl data-state="future" data-start="0" data-end="500"></span>
+        <span data-lyric-syl data-state="future" data-start="500" data-end="1000"></span>
       </span>
       <span data-lyric-word data-state="future" data-start="1000" data-end="2000">
-        <span data-lyric-syl data-start="1000" data-end="2000"></span>
+        <span data-lyric-syl data-state="future" data-start="1000" data-end="2000"></span>
       </span>`
     return collectKaraoke(root)
   }
@@ -60,6 +66,25 @@ describe('paintKaraoke', () => {
       'active',
       'future',
     ])
+  })
+
+  it('sets syllable states and the lift only on the sung one', () => {
+    const track = mount()
+    paintKaraoke(track, 750, false)
+    expect(track.syllables.map((s) => s.element.dataset.state)).toEqual([
+      'past',
+      'active',
+      'future',
+    ])
+    const lift = track.syllables.map((s) =>
+      s.element.style.getPropertyValue('--k')
+    )
+    expect(lift).toEqual(['0.000', '1.000', '0.000'])
+    paintKaraoke(track, 1500, false)
+    expect(track.syllables[1].element.dataset.state).toBe('past')
+    expect(track.syllables[1].element.style.getPropertyValue('--k')).toBe(
+      '0.000'
+    )
   })
 
   it('only rewrites syllables near the cursor on later frames', () => {

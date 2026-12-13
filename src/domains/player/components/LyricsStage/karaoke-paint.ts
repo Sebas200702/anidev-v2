@@ -16,6 +16,7 @@ interface SyllableTrack {
   endMs: number
   letters: HTMLElement[]
   painted: string
+  state: WordState
 }
 
 interface WordTrack {
@@ -44,6 +45,7 @@ export const collectKaraoke = (root: HTMLElement): KaraokeTrack => ({
         ...element.querySelectorAll<HTMLElement>('[data-lyric-letter]'),
       ],
       painted: '',
+      state: 'future' as WordState,
     })
   ),
   words: [...root.querySelectorAll<HTMLElement>('[data-lyric-word]')].map(
@@ -71,12 +73,22 @@ const findCursor = (syllables: SyllableTrack[], now: number): number => {
 const bell = (progress: number): number => Math.sin(Math.PI * progress)
 const clamp01 = (value: number): number => Math.min(1, Math.max(0, value))
 
+/** Lift, scale and glow ramp up over the first fifth of the syllable. */
+const getLift = (fill: number, state: WordState): number =>
+  state === 'active' ? clamp01(fill * 5) : 0
+
 const paintSyllable = (syllable: SyllableTrack, now: number) => {
   const fill = getWordFill({ text: '', ...syllable }, now)
+  const state = getState(syllable, now)
+  if (state !== syllable.state) {
+    syllable.state = state
+    syllable.element.dataset.state = state
+  }
   const value = `${(fill * 100).toFixed(1)}%`
   if (value === syllable.painted) return
   syllable.painted = value
   syllable.element.style.setProperty('--p', value)
+  syllable.element.style.setProperty('--k', getLift(fill, state).toFixed(3))
   const count = syllable.letters.length
   syllable.letters.forEach((letter, position) => {
     const own = clamp01(
@@ -87,10 +99,14 @@ const paintSyllable = (syllable: SyllableTrack, now: number) => {
   })
 }
 
+const getState = (
+  { startMs, endMs }: { startMs: number; endMs: number },
+  now: number
+): WordState => (now < startMs ? 'future' : now >= endMs ? 'past' : 'active')
+
 const paintWords = (words: WordTrack[], now: number) => {
   for (const word of words) {
-    const state: WordState =
-      now < word.startMs ? 'future' : now >= word.endMs ? 'past' : 'active'
+    const state = getState(word, now)
     if (state === word.state) continue
     word.state = state
     word.element.dataset.state = state
