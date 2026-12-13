@@ -36,7 +36,12 @@ export function QueueThumb({ kind, artworkUrl }: QueueThumbProps) {
       className={`bg-neutral-900 relative grid h-[54px] shrink-0 place-items-center overflow-hidden rounded-editorial ${isVideo ? 'w-24' : 'w-[54px]'}`}
     >
       {artworkUrl ? (
-        <img src={artworkUrl} alt="" className="size-full object-cover" />
+        <img
+          src={artworkUrl}
+          alt=""
+          decoding="async"
+          className="size-full object-cover"
+        />
       ) : (
         <IconMusic aria-hidden="true" className="size-5 text-neutral-400" />
       )}

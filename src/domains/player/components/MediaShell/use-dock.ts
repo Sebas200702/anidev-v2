@@ -84,9 +84,19 @@ export const applyDockMode = (
   )
 }
 
+/**
+ * Dock of the page already in the DOM, `EMPTY` on the server.
+ *
+ * The slots only feed portals, which React never matches against the server
+ * markup, so reading them in the first client render cannot mismatch; the
+ * queue column then paints with the shell instead of after an effect.
+ */
+const readInitialDock = (): DockRefs =>
+  typeof document === 'undefined' ? EMPTY : scanDock()
+
 /** Tracks the dock of the page being shown. */
 export const useDock = (): DockRefs => {
-  const [dock, setDock] = useState<DockRefs>(EMPTY)
+  const [dock, setDock] = useState<DockRefs>(readInitialDock)
 
   useEffect(() => {
     let current = EMPTY

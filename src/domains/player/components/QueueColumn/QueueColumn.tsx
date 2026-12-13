@@ -11,8 +11,9 @@ import {
   getQueueRemainingVersion,
   subscribeQueueRemaining,
 } from '@player/utils/queue-window'
-import { useMemo, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useMemo, useSyncExternalStore } from 'react'
 import { getQueueRows } from './helpers'
+import { removeQueuePrerender } from './prerender'
 import { QueueColumnView } from './QueueColumnView'
 import { useQueueActions } from './use-queue-actions'
 
@@ -31,6 +32,10 @@ export function QueueColumn() {
   )
   const rows = useMemo(() => getQueueRows(queue), [queue])
   const { actions, announcement } = useQueueActions()
+  // The static first paint (see `prerender.ts`) gives way in this commit.
+  useLayoutEffect(() => {
+    removeQueuePrerender(document)
+  }, [])
   useSyncExternalStore(
     subscribeQueueRemaining,
     getQueueRemainingVersion,

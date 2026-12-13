@@ -3,7 +3,7 @@
  *
  * @module domains/player/components/MediaShell/MediaShell
  * @remarks
- * Mounted with `client:idle transition:persist="media-shell"` outside
+ * Mounted with `client:load transition:persist="media-shell"` outside
  * `<main>`, so it survives every route change. It owns the media layer, the
  * mini-player and the runtime, and renders the docked bars, the over-video
  * overlay, the manga reader and the queue column into the slots the current
@@ -175,7 +175,11 @@ export function MediaShell() {
         {isPanelOpen ? <EnhanceSettingsPanel /> : null}
         {isPrefsOpen ? <PrefsPanel /> : null}
       </Suspense>
-      {dock.queue ? createPortal(<QueueColumn />, dock.queue) : null}
+      {/* `hasMounted`: React hydrates a portal against its container's
+          markup, so the column mounts right after hydration, not during it. */}
+      {dock.queue && hasMounted
+        ? createPortal(<QueueColumn />, dock.queue)
+        : null}
     </>
   )
 }
