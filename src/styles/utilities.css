@@ -86,14 +86,3 @@
     padding-bottom: calc(4rem + env(safe-area-inset-bottom));
   }
 }
-
-/*
- * On a page with a docked player bar, the floating site toolbar would sit on
- * the bar's last icon at phone width, so it steps aside there; the bar has
- * its own preferences icon and the page scrolls natively.
- */
-@media (max-width: 767px) {
-  body:has([data-player-dock-bar]) [data-toolbar] {
-    display: none;
-  }
-}
