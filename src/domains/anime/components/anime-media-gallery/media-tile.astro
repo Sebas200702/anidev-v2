@@ -17,11 +17,15 @@
  */
 import Picture from '@components/picture/picture.astro'
 import type { AnimeMediaItem } from '@anime/types'
-import { parseYouTubeRef } from '@player/utils/youtube-ref'
 import { IconExternalLink, IconPlayerPlay } from '@tabler/icons-react'
 import { getDownloadName } from './bento'
 import { MEDIA_TYPE_LABELS, TILE_SPAN_CLASSES, VIEWER_GROUP } from './constants'
-import { getMediaCategory, isTransparentArt, isVideoMedia } from './helpers'
+import {
+  getMediaCategory,
+  getTileTrailerId,
+  isTransparentArt,
+  isVideoMedia,
+} from './helpers'
 import type { TileShape } from './types'
 
 interface Props {
@@ -31,9 +35,12 @@ interface Props {
   backdropUrl: string
   /** 1-based reveal page; tiles past page 1 start hidden. */
   page: number
+  /** The anime's catalog trailer id (the media list only has proxy URLs). */
+  trailerYoutubeId?: string | null
 }
 
-const { item, shape, title, backdropUrl, page } = Astro.props as Props
+const { item, shape, title, backdropUrl, page, trailerYoutubeId } =
+  Astro.props as Props
 const isVideo = isVideoMedia(item)
 const kindLabel = isVideo
   ? 'Trailer'
@@ -41,7 +48,8 @@ const kindLabel = isVideo
     `${item.mediaType.charAt(0).toUpperCase()}${item.mediaType.slice(1)}`)
 const isArt = isTransparentArt(item)
 const imageUrl = isVideo ? backdropUrl : item.url
-const trailerRef = isVideo ? parseYouTubeRef(item.url) : undefined
+const trailerId = getTileTrailerId(item, trailerYoutubeId)
+const trailerRef = trailerId ? { id: trailerId } : undefined
 const Tag = trailerRef ? 'button' : 'a'
 const linkProps = trailerRef
   ? {

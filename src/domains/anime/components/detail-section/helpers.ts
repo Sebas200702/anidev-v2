@@ -14,5 +14,5 @@ import { DETAIL_SECTION_JAPANESE } from './constants'
  */
 export const getDetailSectionJapanese = (id: string): string | undefined =>
   Object.hasOwn(DETAIL_SECTION_JAPANESE, id)
-    ? DETAIL_SECTION_JAPANESE[id as AnimeDetailTab]
+    ? DETAIL_SECTION_JAPANESE[id as keyof typeof DETAIL_SECTION_JAPANESE]
     : undefined

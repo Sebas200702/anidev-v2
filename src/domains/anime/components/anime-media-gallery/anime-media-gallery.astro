@@ -40,9 +40,12 @@ interface Props {
   limit?: number
   /** When set, a "View all N" link to the full gallery is shown. */
   viewAllHref?: string
+  /** The anime's catalog trailer id, to launch the trailer tile in the player. */
+  trailerYoutubeId?: string | null
 }
 
-const { media, title, backdropUrl, limit, viewAllHref } = Astro.props as Props
+const { media, title, backdropUrl, limit, viewAllHref, trailerYoutubeId } =
+  Astro.props as Props
 const tiles = buildBentoTiles(media, limit)
 // A summary (`limit`) is too short to filter: chips belong to the full gallery.
 const filters = limit ? [] : getGalleryFilters(tiles.map(({ item }) => item))
@@ -104,6 +107,7 @@ const hiddenCount = pages.filter((page) => page > 1).length
             title={title}
             backdropUrl={backdropUrl}
             page={pages[index]}
+            trailerYoutubeId={trailerYoutubeId}
           />
         ))
       }

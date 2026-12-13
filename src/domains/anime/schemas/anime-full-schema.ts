@@ -117,6 +117,8 @@ export const animeFullDetailsSchema = z.object({
   themes: z.array(animeGenreSchema),
   demographics: z.array(animeGenreSchema),
   synopsis: z.string(),
+  /** YouTube id of the official trailer (the media list only carries proxy URLs). */
+  trailerYoutubeId: z.string().nullable().optional(),
   media: z.array(animeMediaSchema),
   relations: z.array(
     z.object({
