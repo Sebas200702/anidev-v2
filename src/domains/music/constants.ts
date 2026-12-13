@@ -114,3 +114,6 @@ export const MUSIC_LYRICS_FAILURE_KEY_PREFIX = 'music-lyrics-fail'
 
 /** Accepted `cut` query values: `version:<int>` or `episode:<int>:<int>:<int>`. */
 export const MUSIC_LYRIC_CUT_KEY_PATTERN = /^(version:\d+|episode:\d+:\d+:\d+)$/
+
+/** Name the mappers give an artist row without a name; it never gets a link. */
+export const UNKNOWN_ARTIST_NAME = 'Unknown Artist'
