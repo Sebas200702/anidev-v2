@@ -92,6 +92,55 @@ describe('applyDockMode explicit play over the page dock', () => {
   })
 })
 
+describe('applyDockMode trailer facade', () => {
+  const trailerDock = () => {
+    const item = {
+      uid: 't',
+      kind: 'trailer' as const,
+      resourceId: 'trailer:1',
+      title: 'Trailer',
+      transition: { crossfadeSeconds: 0, autoAdvance: false },
+      payload: { videoId: 'x' },
+    } as unknown as ReturnType<typeof makeItem>
+    const element = document.createElement('div')
+    element.dataset.item = serializeDockItem(item)
+    return { element, item, bar: null, queue: null }
+  }
+
+  it('entering the page leaves the playing item and queue untouched', () => {
+    dispatch({ type: 'playNow', item: makeItem('b') })
+    playerStore.setState((s) => ({
+      playback: { ...s.playback, status: 'playing' },
+    }))
+    const revision = state().queue.revision
+    const dock = trailerDock()
+    applyDockMode(dock, true)
+    expect(selectCurrentItem(state())?.uid).toBe('b')
+    expect(state().queue.revision).toBe(revision)
+    expect(state().playback.status).toBe('playing')
+    expect(state().ui.layerMode).toBe('mini')
+    expect(dock.element.dataset.state).toBe('idle')
+  })
+
+  it('pressing play makes the trailer current and docks it', () => {
+    dispatch({ type: 'playNow', item: makeItem('b') })
+    const dock = trailerDock()
+    applyDockMode(dock, true)
+    dispatch({ type: 'playNow', item: dock.item })
+    applyDockMode(dock, false)
+    expect(selectCurrentItem(state())?.uid).toBe('t')
+    expect(state().ui.layerMode).toBe('docked')
+    expect(dock.element.dataset.state).toBe('active')
+  })
+
+  it('still loads the trailer paused when nothing is current', () => {
+    const dock = trailerDock()
+    applyDockMode(dock, true)
+    expect(selectCurrentItem(state())?.uid).toBe('t')
+    expect(state().playback.status).toBe('paused')
+  })
+})
+
 describe('applyDockMode floating', () => {
   it('moves the active dock item to the mini while the dock is out of view', () => {
     const dock = dockFor('a')

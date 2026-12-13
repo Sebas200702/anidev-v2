@@ -3,6 +3,9 @@
  *
  * @module domains/player/utils/dock-mode/util
  * @remarks
+ * - a trailer dock is only a poster facade: it never replaces a different
+ *   current item, not even on page entry; that item stays as the mini-player
+ *   until the user presses the facade's play;
  * - dock for the current item: docked, the layer fills the dock;
  * - dock for another item (or nothing current), on page entry: the page's
  *   item replaces the current one, so the shell loads the dock's item, paused,
@@ -41,7 +44,8 @@ export const resolveDockMode = (
 ): DockMode => {
   if (!dock)
     return { layerMode: current ? 'mini' : 'hidden', dockState: 'none' }
-  if (current && !isPageEntry && current.resourceId !== dock.resourceId)
+  const isOtherCurrent = current && current.resourceId !== dock.resourceId
+  if (isOtherCurrent && (!isPageEntry || dock.kind === 'trailer'))
     return { layerMode: 'mini', dockState: 'idle' }
   if (current?.resourceId !== dock.resourceId)
     return { layerMode: 'docked', dockState: 'idle' }

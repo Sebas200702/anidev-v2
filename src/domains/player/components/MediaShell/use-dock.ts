@@ -63,7 +63,12 @@ export const applyDockMode = (
     isFloating,
     allowLoad
   )
-  if (allowLoad && dockState === 'idle' && dock.item) {
+  if (
+    allowLoad &&
+    dockState === 'idle' &&
+    layerMode === 'docked' &&
+    dock.item
+  ) {
     dispatch({ type: 'playNow', item: dock.item })
     playerStore.setState((state) => ({
       playback: { ...state.playback, status: 'paused' },

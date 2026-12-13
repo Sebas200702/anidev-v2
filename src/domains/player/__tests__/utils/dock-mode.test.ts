@@ -45,6 +45,31 @@ describe('resolveDockMode', () => {
   })
 })
 
+const trailer = {
+  uid: 't',
+  kind: 'trailer' as const,
+  resourceId: 'trailer:1',
+  title: 'Trailer',
+  transition: { crossfadeSeconds: 0, autoAdvance: false },
+  payload: { videoId: 'x' },
+} as unknown as Parameters<typeof resolveDockMode>[1]
+
+describe('resolveDockMode trailer facade', () => {
+  it('keeps another current item as the mini on page entry', () => {
+    expect(resolveDockMode(playing, trailer)).toEqual({
+      layerMode: 'mini',
+      dockState: 'idle',
+    })
+  })
+
+  it('still docks the trailer when nothing is current', () => {
+    expect(resolveDockMode(undefined, trailer)).toEqual({
+      layerMode: 'docked',
+      dockState: 'idle',
+    })
+  })
+})
+
 describe('resolveDockMode without page entry', () => {
   it('keeps an item played over a different dock as a mini-player', () => {
     expect(resolveDockMode(playing, other, false, false)).toEqual({
