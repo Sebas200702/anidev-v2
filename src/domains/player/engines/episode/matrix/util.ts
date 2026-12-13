@@ -9,7 +9,6 @@
  * that cannot combine with the current selection are disabled with a reason.
  */
 import { languageKey } from '../languages'
-import type { PlaybackLanguageOption } from '../languages'
 import {
   LABEL_SUBTITLES_OFF,
   MODE_ORDER,
