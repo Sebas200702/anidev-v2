@@ -15,6 +15,7 @@ import type {
 } from '@player/utils/lyric-timing'
 import { IconClock, IconMinus, IconPlus } from '@tabler/icons-react'
 import { LyricsSyncControls } from './LyricsSyncControls'
+import { LyricsSyncModeToggle } from './LyricsSyncModeToggle'
 
 /** Props of {@link LyricsToolbar}. */
 export interface LyricsToolbarProps {
@@ -30,6 +31,9 @@ export interface LyricsToolbarProps {
   syncQuality?: SyncQuality
   isFitted?: boolean
   onToggleFit?: () => void
+  /** Word-sync preference; omitted hides the control. */
+  sync?: 'auto' | 'line'
+  onSyncChange?: (sync: 'auto' | 'line') => void
   onToggleLayer: (layer: LyricLayer) => void
   onNudge: (deltaMs: number) => void
   onResetOffset: () => void
@@ -77,6 +81,9 @@ export function LyricsToolbar(props: LyricsToolbarProps) {
         >
           Machine translation · may be inaccurate
         </span>
+      ) : null}
+      {props.sync && props.onSyncChange ? (
+        <LyricsSyncModeToggle sync={props.sync} onChange={props.onSyncChange} />
       ) : null}
       <LyricsSyncControls
         quality={props.syncQuality}

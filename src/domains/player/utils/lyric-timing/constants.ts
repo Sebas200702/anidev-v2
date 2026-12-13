@@ -48,3 +48,34 @@ export const LINE_HYSTERESIS_MS = 80
 
 /** Shortest a sung word is allowed to last in a timed line. */
 export const MIN_WORD_MS = 90
+
+/**
+ * Word sync policy of the lyric view: `auto` gates per line by timing
+ * quality, `word` always fills words, `line` only highlights the line.
+ */
+export type LyricsSyncMode = 'auto' | 'word' | 'line'
+
+/** Global switch; the viewer's `sync` preference narrows it. */
+export const LYRICS_WORD_SYNC_MODE: LyricsSyncMode = 'auto'
+
+/** A line keeps word sync only when its timing score reaches this. */
+export const WORD_SYNC_MIN_LINE_SCORE = 0.7
+
+/** Song average below this turns word sync off for the whole song. */
+export const WORD_SYNC_MIN_SONG_SCORE = 0.5
+
+/** Recognised word durations outside this range are implausible. */
+export const PLAUSIBLE_WORD_MS: readonly [number, number] = [120, 2500]
+
+/** Share of the line the recognised words should cover at least. */
+export const MIN_WORD_COVERAGE = 0.5
+
+/** An ASR word matches a lyric token from this similarity (0-1). */
+export const ANCHOR_MIN_SIMILARITY = 0.75
+
+/** Recognised words skipped at most while looking for a token's match. */
+export const ANCHOR_MAX_SKIP = 2
+
+/** Starts this close to a multiple of the step look quantised. */
+export const QUANTISE_STEP_MS = 500
+export const QUANTISE_TOLERANCE_MS = 40

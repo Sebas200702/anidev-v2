@@ -64,6 +64,12 @@
       color-mix(in oklab, var(--color-brand-300) 70%, transparent)
   );
 }
+/* Coarse (recognition-derived) timing: sweep only, nothing lifts or glows. */
+.lyric-word[data-coarse][data-state="active"],
+.lyric-word[data-coarse] .lyric-syl[data-state="active"] {
+  transform: none;
+  filter: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .lyric-word {
     transition: none;

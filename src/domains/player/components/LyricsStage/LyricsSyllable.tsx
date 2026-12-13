@@ -13,11 +13,16 @@ import type { LyricSyllable } from '@player/utils/lyric-timing'
 /** Props of {@link LyricsSyllable}. */
 export interface LyricsSyllableProps {
   syllable: LyricSyllable
+  /** Skips the per-letter swell. */
+  isCoarse?: boolean
 }
 
 /** A syllable, or its letters when it is held. */
-export function LyricsSyllable({ syllable }: LyricsSyllableProps) {
-  const letters = getSyllableLetters(syllable)
+export function LyricsSyllable({
+  syllable,
+  isCoarse = false,
+}: LyricsSyllableProps) {
+  const letters = isCoarse ? undefined : getSyllableLetters(syllable)
   return (
     <span
       data-lyric-syl=""

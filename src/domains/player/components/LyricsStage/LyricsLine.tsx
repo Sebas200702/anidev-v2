@@ -14,7 +14,12 @@ import {
   getLineWindow,
   stripWordTags,
 } from '@player/utils/lyric-timing'
-import type { LyricLayer, LyricLine } from '@player/utils/lyric-timing'
+import type {
+  LineSyncPlan,
+  LyricLayer,
+  LyricLine,
+  LyricWord,
+} from '@player/utils/lyric-timing'
 import { Fragment, useMemo } from 'react'
 import { LyricsWord } from './LyricsWord'
 
@@ -25,6 +30,8 @@ export type LyricLineState = 'past' | 'active' | 'next' | 'plain'
 export interface LyricsLineProps {
   lines: LyricLine[]
   index: number
+  /** Word-sync decision; `line` (or none) renders the line as one unit. */
+  plan?: LineSyncPlan
   state: LyricLineState
   layers: LyricLayer[]
   /** Layers being translated: a skeleton bar stands in for the text. */
@@ -58,10 +65,18 @@ const getLayerClass = (state: LyricLineState, position: number) => {
     : 'text-base font-semibold text-neutral-300'
 }
 
+/** One span per word: the fill is word-level only, no syllable pieces. */
+const toCoarse = (plan: LineSyncPlan): LyricWord[] =>
+  (plan.words ?? []).map((word) => ({
+    ...word,
+    syllables: [{ text: word.text, startMs: word.startMs, endMs: word.endMs }],
+  }))
+
 /** A lyric line with its language layers. */
 export function LyricsLine({
   lines,
   index,
+  plan,
   state,
   layers,
   loadingLayers = [],
@@ -77,11 +92,13 @@ export function LyricsLine({
     const window = isActive ? getLineWindow(lines, index) : undefined
     if (!window) return []
     // Real word timing belongs to the original text only.
+    if (plan && line.words?.length)
+      return plan.mode === 'word' && isOriginal ? toCoarse(plan) : []
     const source = isOriginal
       ? line
       : { ...line, text: mainText, words: undefined }
     return getLineSyllables(source, window)
-  }, [isActive, lines, index, line, isOriginal, mainText])
+  }, [isActive, lines, index, line, isOriginal, mainText, plan])
   const isSeekable = onSeek !== undefined && line.timeMs !== undefined
   const Tag = isSeekable ? 'button' : 'div'
   return (
@@ -99,7 +116,7 @@ export function LyricsLine({
               // biome-ignore lint/suspicious/noArrayIndexKey: words repeat inside a line and never reorder
               <Fragment key={`${position}-${word.text}`}>
                 {position > 0 ? ' ' : null}
-                <LyricsWord word={word} />
+                <LyricsWord word={word} isCoarse={plan !== undefined} />
               </Fragment>
             ))
           : stripWordTags(main.text)}

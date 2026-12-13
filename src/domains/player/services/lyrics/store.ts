@@ -7,7 +7,7 @@
  * belong to one song: they are stored per song id and restored by `setSong`.
  */
 import { isLayerId, sortLayers } from '@player/utils/lyric-timing'
-import type { LyricLayer } from '@player/utils/lyric-timing'
+import type { LyricLayer, LyricsSyncMode } from '@player/utils/lyric-timing'
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
 import {
@@ -23,6 +23,8 @@ export interface LyricsPrefs {
   layers: LyricLayer[]
   /** The lyric view replaces the artwork in audio mode (LETRA ticket). */
   isVisible: boolean
+  /** `line`: highlight whole lines only; `auto`: word sync where reliable. */
+  sync: Exclude<LyricsSyncMode, 'word'>
   /** Added to the playback time: positive shows lines earlier. */
   offsetMs: number
   /** Song the offset and fit belong to. */
@@ -33,6 +35,7 @@ export interface LyricsPrefs {
   toggleFit(): void
   toggleLayer(layer: LyricLayer): void
   toggleVisible(): void
+  setSync(sync: LyricsPrefs['sync']): void
   nudgeOffset(deltaMs: number): void
   resetOffset(): void
 }
@@ -43,6 +46,7 @@ type PrefsStorage = Pick<Storage, 'getItem' | 'setItem'> &
 interface StoredPrefs {
   layers: LyricLayer[]
   isVisible: boolean
+  sync: LyricsPrefs['sync']
 }
 
 const readPrefs = (storage?: PrefsStorage): StoredPrefs => {
@@ -54,9 +58,10 @@ const readPrefs = (storage?: PrefsStorage): StoredPrefs => {
     return {
       layers: layers.length > 0 ? layers : [...DEFAULT_LAYERS],
       isVisible: parsed?.isVisible !== false,
+      sync: parsed?.sync === 'line' ? 'line' : 'auto',
     }
   } catch {
-    return { layers: [...DEFAULT_LAYERS], isVisible: true }
+    return { layers: [...DEFAULT_LAYERS], isVisible: true, sync: 'auto' }
   }
 }
 
@@ -65,11 +70,11 @@ export const createLyricsPrefsStore = (storage?: PrefsStorage) =>
   createStore<LyricsPrefs>()((set, get) => {
     const save = (change: Partial<StoredPrefs>) => {
       set(change)
-      const { layers, isVisible } = get()
+      const { layers, isVisible, sync } = get()
       try {
         storage?.setItem(
           LYRICS_PREFS_KEY,
-          JSON.stringify({ layers, isVisible })
+          JSON.stringify({ layers, isVisible, sync })
         )
       } catch {
         // The choice then only lasts until the page closes.
@@ -112,6 +117,7 @@ export const createLyricsPrefsStore = (storage?: PrefsStorage) =>
           ),
         }),
       toggleVisible: () => save({ isVisible: !get().isVisible }),
+      setSync: (sync) => save({ sync }),
       nudgeOffset: (deltaMs) => {
         set(({ offsetMs }) => ({
           offsetMs: Math.max(

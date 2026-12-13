@@ -11,16 +11,19 @@ import { LyricsSyllable } from './LyricsSyllable'
 /** Props of {@link LyricsWord}. */
 export interface LyricsWordProps {
   word: LyricWord
+  /** Timing is coarse: no lift, scale or per-letter swell. */
+  isCoarse?: boolean
 }
 
 /** A word with one span per syllable. */
-export function LyricsWord({ word }: LyricsWordProps) {
+export function LyricsWord({ word, isCoarse = false }: LyricsWordProps) {
   return (
     <span
       data-lyric-word=""
       data-state="future"
       data-start={word.startMs}
       data-end={word.endMs}
+      data-coarse={isCoarse || undefined}
       className="lyric-word"
     >
       {word.syllables?.length
@@ -29,6 +32,7 @@ export function LyricsWord({ word }: LyricsWordProps) {
               // biome-ignore lint/suspicious/noArrayIndexKey: syllables repeat and never reorder
               key={`${position}-${syllable.text}`}
               syllable={syllable}
+              isCoarse={isCoarse}
             />
           ))
         : word.text}

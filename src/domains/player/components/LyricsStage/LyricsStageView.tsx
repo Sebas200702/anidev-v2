@@ -13,6 +13,7 @@ import type {
   LayerLanguage,
   LyricLayer,
   LyricLine,
+  LineSyncPlan,
   SyncQuality,
 } from '@player/utils/lyric-timing'
 import { useRef } from 'react'
@@ -40,6 +41,10 @@ export interface LyricsStageViewProps {
   syncQuality?: SyncQuality
   isFitted?: boolean
   onToggleFit?: () => void
+  /** Per-line word-sync decision; absent: lines render as before. */
+  syncPlan?: LineSyncPlan[]
+  sync?: 'auto' | 'line'
+  onSyncChange?: (sync: 'auto' | 'line') => void
   isFullscreen?: boolean
   onSeekLine: (index: number) => void
   onToggleLayer: (layer: LyricLayer) => void
@@ -89,6 +94,8 @@ export function LyricsStageView(props: LyricsStageViewProps) {
         syncQuality={isReady ? props.syncQuality : undefined}
         isFitted={props.isFitted}
         onToggleFit={props.onToggleFit}
+        sync={props.sync}
+        onSyncChange={props.onSyncChange}
         offsetMs={props.offsetMs}
         isSynced={isReady && props.isSynced}
         syncState={getSyncState(isReady, props.isSynced)}
@@ -118,6 +125,7 @@ export function LyricsStageView(props: LyricsStageViewProps) {
                   <LyricsLine
                     lines={props.lines}
                     index={index}
+                    plan={props.syncPlan?.[index]}
                     state={getState(index, props.activeIndex, props.isSynced)}
                     layers={props.layers}
                     loadingLayers={props.loadingLayers}
