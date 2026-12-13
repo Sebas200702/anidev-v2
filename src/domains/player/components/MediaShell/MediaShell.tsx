@@ -41,6 +41,7 @@ import { useDock } from './use-dock'
 import { useEpisodeShortcuts } from './use-episode-shortcuts'
 import { useIsFullscreen } from './use-fullscreen'
 import { useNextEpisodeEnqueue } from './use-next-enqueue'
+import { useTrailerMetaLookup } from './use-trailer-meta'
 import { useHasMounted } from './use-has-mounted'
 import { useShellRuntime } from './use-shell-runtime'
 
@@ -55,6 +56,7 @@ export function MediaShell() {
   const currentUid = currentItem?.uid
   useShellRuntime(surfaceRef)
   useEpisodeShortcuts()
+  useTrailerMetaLookup()
   const dock = useDock()
   const isFullscreen = useIsFullscreen()
   const isPanelOpen = useEnhancePanelOpen()

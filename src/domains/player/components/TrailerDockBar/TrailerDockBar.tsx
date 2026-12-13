@@ -15,6 +15,7 @@ import {
   usePlaybackStatus,
   usePlayerStore,
 } from '@player/stores/use-player-store'
+import { useTrailerMeta } from '@player/services/trailer-meta'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { formatClock } from '@player/utils/format-time'
 import { getPositionAt } from '@player/utils/playback-position'
@@ -50,13 +51,16 @@ export function TrailerDockBar() {
     const uid = selectUpcomingUids(state)[0]
     return uid === undefined ? undefined : state.queue.items[uid]?.title
   })
+  const meta = useTrailerMeta((state) =>
+    item?.kind === 'trailer' ? state.byId[item.payload.youtubeId] : undefined
+  )
   if (item?.kind !== 'trailer') return null
 
   const isConnected = isTrailerConnected(status, position)
   return (
     <TrailerDockBarView
-      title={item.title}
-      subtitle={item.subtitle}
+      title={meta?.title ?? item.title}
+      subtitle={meta?.author ?? item.subtitle}
       status={status}
       position={position}
       duration={duration}
