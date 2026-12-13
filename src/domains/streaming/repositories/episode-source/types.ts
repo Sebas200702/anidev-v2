@@ -59,6 +59,8 @@ export interface EpisodePlaybackSourceRow {
   hardsubLanguage: string | null
   /** Server-side opaque SEALED token or direct URL used only for playability filtering. */
   src?: string
+  /** Provider storyboard VTT URL; sealed into a signed path before it leaves the server. */
+  thumbnailsUrl?: string
 }
 
 /**

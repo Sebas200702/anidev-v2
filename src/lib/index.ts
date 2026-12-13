@@ -12,7 +12,7 @@
  * tree-shaking clarity and avoids pulling unused schema symbols into bundles.
  *
  * **Re-exports:**
- * - `./auth` — Better Auth server instance, client, and session types
+ * - `./auth` — Better Auth server instance and session types
  * - `./cache` — Redis client, TTL presets, and read-through helpers
  * - `./db` — Drizzle client, connection tuning, and all schema tables
  * - `./monitoring` — Sentry initialization for server, Astro, and React
@@ -23,7 +23,7 @@
  * @see {@link module:lib/monitoring} for error reporting
  */
 
-export { auth, authClient } from './auth'
+export { auth } from './auth'
 export type { Auth, Session, User } from './auth'
 export { cacheGet, cacheSet, cacheDel, withCache } from './cache'
 export { CacheKeyPrefix, CacheTtl } from './cache'

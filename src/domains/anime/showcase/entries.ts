@@ -13,6 +13,7 @@
  */
 import AnimeCard from '@anime/components/anime-card/anime-card.astro'
 import AnimeCarousel from '@anime/components/anime-carousel/anime-carousel.astro'
+import WatchEpisodeHeader from '@anime/components/watch-episode-header/watch-episode-header.astro'
 import CarouselItem from '@anime/components/anime-carousel/carousel-item/carousel-item.astro'
 import { animeCardFixture, carouselItemFixture } from '@anime/fixtures'
 import { animeScoreControl, animeStatusControl } from './controls'
@@ -124,6 +125,31 @@ export const animeShowcaseEntries: readonly ShowcaseEntry[] = [
       { label: 'single slide', values: {} },
       { label: 'no theme', values: { theme: '{}' } },
     ],
+  },
+  {
+    slug: 'watch-episode-header',
+    title: 'WatchEpisodeHeader',
+    owner: 'anime',
+    summary:
+      'Kicker, title, runtime and previous/next links under the episode player.',
+    component: WatchEpisodeHeader,
+    fixture: {
+      animeTitle: 'Sousou no Frieren',
+      episodeNumber: 3,
+      title: 'Un viaje de verdad',
+      duration: '24 min',
+      aired: '2023-10-06',
+      previousEpisodeHref: '/anime/52991/episode/2',
+      nextEpisodeHref: '/anime/52991/episode/4',
+    },
+    controls: [
+      { name: 'animeTitle', label: 'Anime', kind: 'text' },
+      { name: 'episodeNumber', label: 'Episode', kind: 'number' },
+      { name: 'title', label: 'Title', kind: 'text' },
+      { name: 'duration', label: 'Duration', kind: 'text' },
+      { name: 'aired', label: 'Aired', kind: 'text' },
+    ],
+    stageClass: 'max-w-3xl',
   },
   ...animeFeatureEntries,
   ...animeDetailEntries,

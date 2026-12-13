@@ -27,15 +27,16 @@ export const animeFullCache = {
    * Builds the Redis cache key for a full anime detail entry.
    *
    * @param malId - MyAnimeList identifier
-   * @returns `anime:full:v4:{malId}`
+   * @returns `anime:full:v5:{malId}`
    *
    * @remarks
    * `v2` added the coverage fields (aired, duration, source, rank, producer
-   * `malId`); `v3` the theme artists, store links, audio and cover URLs; `v4` the YouTube trailer.
+   * `malId`); `v3` the theme artists, store links, audio and cover URLs; `v4` the YouTube
+   * trailer; `v5` the trailer YouTube id (`trailerYoutubeId`) next to it.
    * Bumping it keeps payloads of an older shape from being served.
    */
   key(malId: number) {
-    return `${CacheKeyPrefix.AnimeFull}:v4:${malId}`
+    return `${CacheKeyPrefix.AnimeFull}:v5:${malId}`
   },
 
   /**

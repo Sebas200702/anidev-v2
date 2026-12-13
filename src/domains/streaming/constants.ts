@@ -42,11 +42,8 @@ export const PROXY_A_URL = 'https://s1.keeply.top/'
 /** `PUBLIC_PROXY_B` verbatim; the serve-time fallback mirror of {@linkcode PROXY_A_URL}. */
 export const PROXY_B_URL = 'https://s2.keeply.top/'
 
-/** Bare hostnames anidev may talk to directly (already proxy-routed URLs). */
-export const PROXY_HOSTNAMES = ['s1.keeply.top', 's2.keeply.top']
-
 /** Proxy kinds accepted in rewritten sub-request paths (zod + parse). */
-export const STREAM_KINDS = ['pl', 'seg', 'vtt'] as const
+export const STREAM_KINDS = ['pl', 'seg', 'vtt', 'sb', 'sp'] as const
 
 /**
  * Bundle suffix map (`tr` at offset 25981 of the unseal chunk), keyed by the
@@ -56,6 +53,9 @@ export const PROXY_SUFFIXES: Record<StreamProxyKind, string> = {
   pl: '/pl.m3u8',
   seg: '/seg.jpg',
   vtt: '/sub.vtt',
+  // Storyboard kinds are always fetched directly; the suffixes only complete the record.
+  sb: '/sub.vtt',
+  sp: '/seg.jpg',
 }
 
 /**
@@ -108,6 +108,9 @@ export const UPSTREAM_HOST_SUFFIX_HEADERS: Record<string, UpstreamHeaders> = {
   },
   '.nexabloom.top': { Referer: 'https://megaplay.buzz/' },
   '.krussdomi.com': { Referer: 'https://krussdomi.com/' },
+  // `bee`/`bun` storyboard VTT and webp sprites (measured 2026-12-12: 200 with
+  // this Referer, 403 with strm.cx or none).
+  '.emeralddrift.world': { Referer: 'https://megaplay.buzz/' },
   '.keeply.top': { Referer: 'https://strm.cx/' },
   // `hop` HLS (Cat/Vid): the CDN answers 403 unless Origin accompanies Referer.
   '.advancedairesearchlab.xyz': {
@@ -197,6 +200,18 @@ export const UPSTREAM_LEARNED_PROFILE_TTL_MS = 6 * 60 * 60 * 1000
 
 /** Maximum learned host profiles kept in memory (oldest evicted first). */
 export const UPSTREAM_LEARNED_PROFILE_MAX = 500
+
+/** Cap for buffering a storyboard VTT (measured 20-40 KB; 284 cues). */
+export const STORYBOARD_MAX_BYTES = 1024 * 1024
+
+/** Largest sprite edge the player may be asked to decode (GPU texture limit). */
+export const STORYBOARD_MAX_EDGE_PX = 8192
+
+/** Browser cache ceiling for a rewritten storyboard VTT (never past its signature). */
+export const STORYBOARD_VTT_MAX_AGE_SECONDS = 3600
+
+/** Browser cache lifetime of a sprite (immutable per content hash). */
+export const STORYBOARD_SPRITE_MAX_AGE_SECONDS = 21_600
 
 /** Compression negotiation forwarded upstream, mirroring the media proxy. */
 export const STREAM_ACCEPT_ENCODING = 'gzip, deflate, br'

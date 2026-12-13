@@ -15,7 +15,7 @@ import { logger } from '@utils/logger-util'
 import { eq } from 'drizzle-orm'
 
 /** Better Auth provider id of Google accounts. */
-export const GOOGLE_PROVIDER_ID = 'google'
+const GOOGLE_PROVIDER_ID = 'google'
 
 /**
  * Builds the initial profile of a Google user.

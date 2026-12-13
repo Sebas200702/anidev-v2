@@ -16,7 +16,7 @@ export interface FilterOption {
 }
 
 /** How a group is drawn. */
-export type FilterGroupKind =
+type FilterGroupKind =
   | 'select'
   | 'checks'
   | 'radio'

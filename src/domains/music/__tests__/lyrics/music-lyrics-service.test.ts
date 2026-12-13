@@ -100,9 +100,10 @@ describe('musicLyricsService.getLyrics', () => {
     expect(m.upsertLyrics).toHaveBeenCalledWith(
       expect.objectContaining({ musicId: 42, source: 'netease', synced: true })
     )
-    expect(res.lyrics?.lines).toEqual([
-      { timeMs: 1000, text: 'a', translation: 'A' },
-    ])
+    expect(res.lyrics?.lines).toEqual([{ timeMs: 1000, text: 'a' }])
+    expect(res.lyrics?.translations).toEqual({
+      und: { source: 'netease', label: 'Translation', lines: ['A'] },
+    })
   })
 
   it('returns plain lines, not synced, when only plain text exists', async () => {
@@ -150,7 +151,11 @@ describe('musicLyricsService.getLyrics', () => {
     expect(res.lyrics).toMatchObject({
       aligned: true,
       confidence: 0.91,
-      lines: [{ timeMs: 500, romaji: 'hai', es: 'hola', en: 'hi' }],
+      lines: [{ timeMs: 500, romaji: 'hai' }],
+      translations: {
+        es: { label: 'Spanish', lines: ['hola'] },
+        en: { label: 'English', lines: ['hi'] },
+      },
     })
     expect(m.upsertPendingCut).not.toHaveBeenCalled()
   })
@@ -161,5 +166,20 @@ describe('musicLyricsService.getLyrics', () => {
     expect(m.upsertPendingCut).toHaveBeenCalledWith(42, 'version:7')
     expect(res.lyrics?.aligned).toBe(false)
     expect(res.cutStatus).toBe('pending')
+  })
+
+  it('bumps a still-pending cut each time it is requested again', async () => {
+    m.findLyrics.mockResolvedValue(stored)
+    m.findCut.mockResolvedValue({ status: 'pending', lines: null })
+    const res = await musicLyricsService.getLyrics(42, 'version:7')
+    expect(m.upsertPendingCut).toHaveBeenCalledWith(42, 'version:7')
+    expect(res.cutStatus).toBe('pending')
+  })
+
+  it('does not requeue a cut the worker already settled', async () => {
+    m.findLyrics.mockResolvedValue(stored)
+    m.findCut.mockResolvedValue({ status: 'plain', lines: null })
+    await musicLyricsService.getLyrics(42, 'version:7')
+    expect(m.upsertPendingCut).not.toHaveBeenCalled()
   })
 })

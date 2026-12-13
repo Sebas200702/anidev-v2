@@ -1,42 +1,54 @@
 /**
- * Theme preview playback for music rows of the quick-search modal.
+ * Theme playback for music rows of the quick-search modal.
  *
  * @module shared/components/quick-search/render/audio
  * @remarks
- * One `Audio` element for the whole modal: starting a row stops the other.
- * The play button mirrors the anime page's theme row (`aria-pressed`).
+ * The modal owns no `Audio`: a row dispatches to the persistent player, so a
+ * track keeps playing after the modal closes (and on the next route). The
+ * play button mirrors the player state (`aria-pressed`, like the anime page's
+ * theme row) through one store subscription started by the first click.
  */
+import { playMusic } from '@player/commands'
+import { selectTrackStatus } from '@player/stores/use-player-store/selectors'
+import { playerStore } from '@player/stores/use-player-store/store'
+import { parseMusicId } from '@player/utils/music-item'
+import { openMusicPlayer } from '@player/utils/open-music-player'
 
-let player: HTMLAudioElement | null = null
-let current: HTMLButtonElement | null = null
+const SELECTOR = '[data-qs-play]'
 
-const release = () => {
-  current?.setAttribute('aria-pressed', 'false')
-  current = null
-}
+let isSubscribed = false
 
-/** Stops any preview (closing the modal). */
-export const stopAudio = () => {
-  player?.pause()
-  release()
-}
-
-/** Plays the button's `data-qs-play` source, or pauses it if it is playing. */
-export const toggleAudio = (button: HTMLButtonElement) => {
-  const source = button.dataset.qsPlay
-  if (!source) return
-  if (current === button) {
-    stopAudio()
-    return
+/** Mirrors the player state on every play button in the document. */
+export const syncAudioButtons = () => {
+  const state = playerStore.getState()
+  for (const button of document.querySelectorAll<HTMLButtonElement>(SELECTOR)) {
+    const track = selectTrackStatus(
+      state,
+      parseMusicId(button.dataset.qsPlay ?? '')
+    )
+    button.setAttribute('aria-pressed', String(track === 'playing'))
+    if (track === 'error') button.disabled = true
   }
-  stopAudio()
-  player ??= new Audio()
-  player.onended = release
-  player.src = source
-  current = button
-  button.setAttribute('aria-pressed', 'true')
-  player.play().catch(() => {
-    button.disabled = true
-    release()
-  })
+}
+
+/**
+ * Plays the button's `data-qs-play` track, pauses it if it is the one
+ * playing, or enqueues it on Shift+click.
+ */
+export const toggleAudio = (button: HTMLButtonElement, isEnqueue = false) => {
+  const audioUrl = button.dataset.qsPlay
+  if (!audioUrl) return
+  if (!isSubscribed) {
+    playerStore.subscribe(syncAudioButtons)
+    isSubscribed = true
+  }
+  const input = {
+    audioUrl,
+    title: button.dataset.qsTitle || button.getAttribute('aria-label') || '',
+    artist: button.dataset.qsArtist,
+    artworkUrl: button.dataset.qsCover,
+  }
+  // Same flow as the song cards: play, then open the song's player page.
+  if (isEnqueue) playMusic(input, { isEnqueue })
+  else openMusicPlayer(input)
 }

@@ -12,13 +12,23 @@
  */
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import { MangaPage } from '@manga/components/manga-page'
-import { buildChapterHref } from '@manga/utils/manga-chapter-href'
+import { MangaReadButton } from '@manga/components/manga-read-button'
+import {
+  MANGA_LANGUAGE_COOKIE,
+  parseLanguagePreference,
+  pickRequestedLanguage,
+} from '@manga/utils/manga-language-preference'
+import {
+  CHAPTER_PAGE_PARAM,
+  parseChapterPage,
+} from '@manga/utils/manga-chapter-paging'
 import { loadMangaChapters } from '@manga/utils/resolve-manga-page'
 import {
   getMangaTabs,
   loadMangaPage,
   MANGA_PAGE_SECTION,
   MANGA_PAGE_TABS,
+  buildReaderProps,
 } from '@manga/utils/manga-page'
 import type { MangaPageTab } from '@manga/utils/manga-page'
 import Base from '@layouts/base-layout.astro'
@@ -61,10 +71,15 @@ if (
     302
   )
 }
-const language = Astro.url.searchParams.get('lang') ?? undefined
-const chapters = page ? await loadMangaChapters(page.full, language) : undefined
-// Oldest chapter of the shown language: the list is sorted newest first.
-const firstChapter = chapters?.chapters.at(-1)
+const language = parseLanguagePreference(Astro.url.searchParams.get('lang'))
+const requestedLanguage = pickRequestedLanguage(
+  Astro.url.searchParams.get('lang'),
+  Astro.cookies.get(MANGA_LANGUAGE_COOKIE)?.value
+)
+const chapters = page
+  ? await loadMangaChapters(page.full, requestedLanguage)
+  : undefined
+const readerProps = page ? buildReaderProps(page.full) : undefined
 const target = page && {
   section: MANGA_PAGE_SECTION,
   malId: page.full.malId,
@@ -86,16 +101,21 @@ const target = page && {
         tabs={buildEntityTabs(target, tabInputs)}
         chapters={chapters}
         language={language}
+        chapterPage={parseChapterPage(
+          Astro.url.searchParams.get(CHAPTER_PAGE_PARAM)
+        )}
+        chapterBasePath={buildEntityHref(target, 'chapters')}
       >
         <Fragment slot="actions">
-          {firstChapter && (
-            <a
-              href={buildChapterHref(page.full.malId, firstChapter.id)}
-              class="button-primary justify-center"
-            >
-              <span class="text-sm font-medium">Start reading</span>
-            </a>
-          )}
+          <MangaReadButton
+            malId={page.full.malId}
+            state={chapters}
+            chaptersHref={buildEntityHref(target, 'chapters')}
+            language={language}
+            title={readerProps?.title}
+            artworkUrl={readerProps?.artworkUrl}
+            mangaType={readerProps?.mangaType}
+          />
           <ShareButton url={Astro.url.href} title={page.full.title} />
         </Fragment>
       </MangaPage>

@@ -33,10 +33,10 @@ export const animeMusicCache = {
    *
    * @example
    * ```typescript
-   * animeMusicCache.key(5114) // 'music:anime:v2:5114'
+   * animeMusicCache.key(5114) // 'music:anime:v3:5114'
    * ```
    */
-  key: (animeId: number) => `${CacheKeyPrefix.MusicByAnime}:v2:${animeId}`,
+  key: (animeId: number) => `${CacheKeyPrefix.MusicByAnime}:v3:${animeId}`,
 
   /**
    * Retrieves cached music tracks for an anime.

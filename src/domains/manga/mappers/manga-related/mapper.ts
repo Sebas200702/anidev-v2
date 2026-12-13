@@ -10,7 +10,8 @@ import { sharesTitleWord } from './helpers'
 import type { ClassifiedRelations } from './types'
 
 const relationRank = (relation: string): number => {
-  const rank = MANGA_RELATION_ORDER.findIndex((known) => known === relation)
+  const order: readonly string[] = MANGA_RELATION_ORDER
+  const rank = order.indexOf(relation)
   return rank === -1 ? MANGA_RELATION_ORDER.length : rank
 }
 

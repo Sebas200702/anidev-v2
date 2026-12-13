@@ -11,7 +11,7 @@ import {
   type MusicLyricsRow,
   type NewMusicLyricsRow,
 } from '@db/schemas/music-lyrics'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, sql } from 'drizzle-orm'
 import { dbError } from '@shared/errors/db-errors'
 
 export const musicLyricsRepository = {
@@ -92,8 +92,15 @@ export const musicLyricsRepository = {
       await db
         .insert(musicLyricCut)
         .values({ musicId, cutKey, status: 'pending' })
-        .onConflictDoNothing({
+        .onConflictDoUpdate({
           target: [musicLyricCut.musicId, musicLyricCut.cutKey],
+          // Demand signal: the worker claims never-attempted rows by most
+          // recent `updated_at`. Rows already tried keep their retry clock.
+          set: { updatedAt: sql`now()` },
+          setWhere: and(
+            eq(musicLyricCut.status, 'pending'),
+            eq(musicLyricCut.attempts, 0)
+          ),
         })
     } catch (error) {
       throw dbError('[LYRIC_CUT_PENDING]', { musicId, cutKey }, error)

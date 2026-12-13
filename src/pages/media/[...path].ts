@@ -30,7 +30,11 @@ import {
   PLACEHOLDER_CACHE_CONTROL,
 } from '@media/constants'
 import { isStreamedMedia } from '@media/utils/image/media-path-guards'
-import { toRawMediaResponse } from '@media/mappers/raw-media-response'
+import { isStreamStart } from '@media/services/media-fetch/range'
+import {
+  toRawMediaHeadResponse,
+  toRawMediaResponse,
+} from '@media/mappers/raw-media-response'
 import {
   chargeMediaMiss,
   createRateLimitedResponse,
@@ -103,14 +107,22 @@ export const GET: APIRoute = withMediaMissBudget(
       }
 
       if (isStreamedMedia(parsed.entityType, parsed.mediaType)) {
-        await chargeMiss()
+        const isHead = request.method === 'HEAD'
+        const range = isHead
+          ? 'bytes=0-0'
+          : (request.headers.get('range') ?? undefined)
+        // A ranged stream pays once, on its first chunk: the follow-up
+        // chunks of the same playback must not drain the strict budget.
+        if (isStreamStart(range)) await chargeMiss()
         const rawMedia = await mediaService.fetchRawMedia(parsed, {
           version: validated.query.version,
           resolution: validated.query.resolution,
-          range: request.headers.get('range') ?? undefined,
+          range,
         })
 
-        return toRawMediaResponse(rawMedia)
+        return isHead
+          ? toRawMediaHeadResponse(rawMedia)
+          : toRawMediaResponse(rawMedia)
       }
 
       const { w: width, q: quality, source } = validated.query

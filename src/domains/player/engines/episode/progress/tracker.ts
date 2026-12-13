@@ -1,0 +1,80 @@
+/**
+ * Throttled watch-progress tracker for `/api/user/watch-progress`.
+ *
+ * @module domains/player/engines/episode/progress/tracker
+ */
+import {
+  buildWatchProgressPayload,
+  type FetchLike,
+  saveWatchProgress,
+  WATCH_PROGRESS_INTERVAL_MS,
+} from './payload'
+
+export type { FetchLike } from './payload'
+
+export interface ProgressTrackerOptions {
+  malId: number
+  episodeId?: number
+  episodeNumber: number
+  intervalMs?: number
+  now?: () => number
+  fetchImpl?: FetchLike
+}
+
+export interface ProgressTracker {
+  onTimeUpdate: (currentTime: number, duration: number) => Promise<void>
+  onPause: (currentTime: number, duration: number) => Promise<void>
+  onEnded: (currentTime: number, duration: number) => Promise<void>
+}
+
+export function createProgressTracker(
+  options: ProgressTrackerOptions
+): ProgressTracker {
+  const intervalMs = options.intervalMs ?? WATCH_PROGRESS_INTERVAL_MS
+  const now = options.now ?? Date.now
+  const fetchImpl = options.fetchImpl ?? fetch
+
+  let lastSavedAt = Number.NEGATIVE_INFINITY
+  let lastSavedSeconds = -1
+  // Anonymous viewers get 401/403 once; stop sending so the browser console
+  // and the network are not flooded with a failing request every interval.
+  let rejected = false
+
+  async function persist(
+    currentTime: number,
+    duration: number,
+    force: boolean
+  ): Promise<void> {
+    const payload = buildWatchProgressPayload({
+      malId: options.malId,
+      episodeId: options.episodeId,
+      episodeNumber: options.episodeNumber,
+      currentTime,
+      duration,
+    })
+    if (!payload || rejected) return
+
+    const timestamp = now()
+    if (!force) {
+      if (timestamp - lastSavedAt < intervalMs) return
+      if (payload.progressSeconds === lastSavedSeconds) return
+    }
+
+    lastSavedAt = timestamp
+    lastSavedSeconds = payload.progressSeconds
+    const result = await saveWatchProgress(payload, fetchImpl)
+    if (result.ignored && result.status !== null) rejected = true
+  }
+
+  return {
+    onTimeUpdate: (currentTime, duration) =>
+      persist(currentTime, duration, false),
+    onPause: (currentTime, duration) => persist(currentTime, duration, true),
+    onEnded: (currentTime, duration) =>
+      persist(
+        Number.isFinite(duration) && duration > 0 ? duration : currentTime,
+        duration,
+        true
+      ),
+  }
+}

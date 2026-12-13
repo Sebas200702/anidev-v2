@@ -34,7 +34,7 @@ export interface StaleResult<T> {
  * @property shouldCache - Optional predicate; when returns `false`, result is
  * returned but not stored (default: always cache)
  */
-export interface CacheValidationSchema {
+interface CacheValidationSchema {
   safeParse: (value: unknown) => { success: boolean }
 }
 

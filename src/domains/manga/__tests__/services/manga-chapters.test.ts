@@ -57,9 +57,34 @@ describe('mangaChaptersService.list', () => {
     const result = await mangaChaptersService.list(13)
     expect(repo.getChapters).toHaveBeenCalledWith(13, 'es-419')
     expect(result.languages).toEqual([
-      { language: 'en', count: 5 },
       { language: 'es-419', count: 9 },
+      { language: 'en', count: 5 },
     ])
+    expect(result.activeLanguage).toBe('es-419')
+    expect(result.requestedLanguage).toBeUndefined()
+  })
+
+  it('lists the preferred language first and marks it active', async () => {
+    repo.getLanguageSummary.mockResolvedValue([
+      { language: 'en', count: 50 },
+      { language: 'pt-BR', count: 3 },
+    ])
+    repo.getChapters.mockResolvedValue([])
+    const result = await mangaChaptersService.list(13, 'pt-BR')
+    expect(result.languages[0]).toEqual({ language: 'pt-BR', count: 3 })
+    expect(result.activeLanguage).toBe('pt-BR')
+  })
+
+  it('falls back to the best language and reports the missing one', async () => {
+    repo.getLanguageSummary.mockResolvedValue([
+      { language: 'es', count: 4 },
+      { language: 'en', count: 9 },
+    ])
+    repo.getChapters.mockResolvedValue([])
+    const result = await mangaChaptersService.list(13, 'de')
+    expect(repo.getChapters).toHaveBeenCalledWith(13, 'en')
+    expect(result.activeLanguage).toBe('en')
+    expect(result.requestedLanguage).toBe('de')
   })
 
   it('honors an explicit language that has chapters', async () => {

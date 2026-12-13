@@ -1,0 +1,31 @@
+---
+/**
+ * QueueColumnShowcase — render of the editable queue column for `/showcase`.
+ *
+ * @module domains/player/components/QueueColumn/QueueColumnShowcase
+ * @remarks
+ * Static render, like the other player entries: the live column in the shell
+ * carries the drag, keyboard and store behaviour.
+ */
+import { QueueColumnView } from './QueueColumnView'
+import type { QueueActions, QueueColumnViewProps } from './QueueColumnView'
+
+type Props = Omit<QueueColumnViewProps, 'actions'>
+
+const props = Astro.props as Props
+const noop = () => {}
+const actions: QueueActions = {
+  onSelect: noop,
+  onRemove: noop,
+  onPlayNext: noop,
+  onMove: noop,
+  onKeyMove: noop,
+  onClear: noop,
+  onClearHistory: noop,
+  onShuffle: noop,
+  onRepeat: noop,
+  onCrossfade: noop,
+}
+---
+
+<QueueColumnView {...props} actions={actions} />

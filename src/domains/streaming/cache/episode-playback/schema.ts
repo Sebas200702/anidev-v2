@@ -9,6 +9,11 @@
  */
 import { z } from 'zod'
 
+const cachedThumbnailsSchema = z.object({
+  url: z.string().min(1),
+  headers: z.record(z.string(), z.string()).optional(),
+})
+
 const cachedSourceSchema = z.object({
   ref: z.string().min(1),
   provider: z.string().min(1),
@@ -21,6 +26,8 @@ const cachedSourceSchema = z.object({
   headers: z.record(z.string(), z.string()).nullable(),
   audioLanguage: z.string().nullable(),
   hardsubLanguage: z.string().nullable(),
+  // A malformed storyboard must not turn a playable entry into a cache miss.
+  thumbnails: cachedThumbnailsSchema.optional().catch(undefined),
 })
 
 export const cachedEpisodePlaybackSchema = z.object({

@@ -67,14 +67,14 @@ export interface MusicPreview {
   moreByArtist: PreviewSong[]
 }
 
-export interface CharacterPreview {
+interface CharacterPreview {
   type: 'characters'
   imageUrl: string
   voiceCast: { staffId: number; name: string; language: string }[]
   appearances: PreviewWork[]
 }
 
-export interface ArtistPreview {
+interface ArtistPreview {
   type: 'artists'
   imageUrl: Text
   opCount: number
@@ -82,7 +82,7 @@ export interface ArtistPreview {
   topSongs: PreviewSong[]
 }
 
-export interface StaffPreview {
+interface StaffPreview {
   type: 'staff'
   imageUrl: string
   kanji: Text
@@ -99,7 +99,7 @@ export interface StaffPreview {
   }[]
 }
 
-export interface StudioPreview {
+interface StudioPreview {
   type: 'studios'
   about: Text
   established: Text

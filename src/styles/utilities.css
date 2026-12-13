@@ -98,12 +98,6 @@
 .subtitle {
   @apply font-display text-[24px] font-bold tracking-tight uppercase md:text-[32px];
 }
-.text-lxx {
-  @apply text-[20px] font-bold xl:text-[28px];
-}
-.text-lx {
-  @apply text-[18px] font-bold xl:text-[24px];
-}
 .text-l {
   @apply text-[16px] font-medium xl:text-[20px];
 }
@@ -116,6 +110,126 @@
 .text-sx {
   @apply text-[10px] font-normal xl:text-[12px];
 }
-.text-sxx {
-  @apply text-[10px] font-light;
+
+/* Keeps page content clear of the player's mobile bottom bar (below `md`). */
+@media (max-width: 767px) {
+  body:has([data-mobile-bar]) {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+
+/*
+ * The docked media layer is moved by the page's own scroll timeline
+ * (`#app { scroll-timeline: --scrollApp }`), so it follows the scroll on the
+ * compositor with no JavaScript in the loop. See
+ * `domains/player/components/MediaShell/scroll-link`.
+ *
+ * Longhands on purpose, with `animation-duration` left at its default
+ * (`auto`): when every longhand is present the minifier merges them into
+ * `animation: ... --scrollApp`, a form some Chromium builds reject (the whole
+ * declaration drops).
+ */
+/*
+ * Preferred placement: CSS anchor positioning. The dock frame is the anchor
+ * and the fixed layer takes its box, so the browser keeps both glued on the
+ * compositor with no JS in the scroll path. Between a page swap and the new
+ * dock the `anchor()` fallbacks keep the last published rect (never 0,0).
+ */
+@supports (anchor-name: --a) and (top: anchor(top)) {
+  [data-player-dock] {
+    anchor-name: --media-dock;
+  }
+
+  [data-media-layer][data-anchored] {
+    position-anchor: --media-dock;
+    top: anchor(top, var(--layer-y, 0px));
+    left: anchor(left, var(--layer-x, 0px));
+    width: anchor-size(width, var(--layer-w, 0px));
+    height: anchor-size(height, var(--layer-h, 0px));
+    transform: none;
+  }
+}
+
+@supports (animation-timeline: scroll()) and (timeline-scope: --a) {
+  body {
+    timeline-scope: --scrollApp;
+  }
+
+  [data-media-layer][data-scroll-linked] {
+    animation-name: media-layer-scroll;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: --scrollApp;
+  }
+}
+
+@keyframes media-layer-scroll {
+  from {
+    transform: translate3d(var(--layer-x), var(--layer-y), 0);
+  }
+  to {
+    transform: translate3d(
+      var(--layer-x),
+      calc(var(--layer-y) - var(--layer-scroll-max)),
+      0
+    );
+  }
+}
+
+/*
+ * Touch targets: on coarse pointers a 36px control gets an invisible 48px hit
+ * area (pseudo-element), so bars keep their layout and taps stay >= 44px.
+ */
+@media (pointer: coarse) {
+  .tap-target:not(.absolute, .fixed, .sticky) {
+    position: relative;
+  }
+
+  .tap-target::after {
+    content: "";
+    position: absolute;
+    inset: -0.375rem;
+  }
+}
+
+/*
+ * Media layer mode change: fade out in place, snap while invisible (no
+ * transition at all), fade in. See `MediaShell/layer-transition`. Only opacity
+ * is ever transitioned, so the box never animates through intermediate sizes.
+ */
+[data-media-layer] {
+  transition: opacity 180ms ease-out;
+}
+
+[data-media-layer][data-phase="fading-out"] {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 140ms;
+}
+
+[data-media-layer][data-phase="snapping"] {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-media-layer] {
+    transition: none;
+  }
+}
+
+/* ── Portrait crop — frame the face of person and character photos ───────────
+   A centred cover crop slices the forehead off head-and-shoulders shots, so
+   the focal point sits near the top instead. Pass it as Picture's `fit`
+   (it must land on the <img>, not the figure). portrait-crop-tall is for
+   tall slots (3:4 cards) where only the width is cropped, so it keeps the
+   head clear of the top edge without drifting down onto the torso. */
+.portrait-crop {
+  object-fit: cover;
+  object-position: 50% 18%;
+}
+.portrait-crop-tall {
+  object-fit: cover;
+  object-position: 50% 12%;
 }

@@ -1,0 +1,51 @@
+---
+/**
+ * ChapterRows — one `<ol>` bar per chapter of the current page.
+ *
+ * @module domains/manga/components/manga-chapter-list/chapter-rows
+ * @remarks
+ * Server twin of `rows.ts`, which re-renders the same markup on the client
+ * while providers hydrate; both share the class lists in `constants.ts`.
+ */
+import { buildChapterHref } from '@manga/utils/manga-chapter-href'
+import {
+  CHAPTER_NUMBER_CLASS,
+  CHAPTER_PAGES_CLASS,
+  CHAPTER_ROW_CLASS,
+} from './constants'
+
+interface Props {
+  malId: number
+  chapters: {
+    id: number
+    number: number
+    title: string | null
+    pageCount: number | null
+  }[]
+}
+
+const { malId, chapters } = Astro.props as Props
+---
+
+<ol data-manga-chapter-rows class="mt-4 flex flex-col gap-2">
+  {
+    chapters.map((chapter) => (
+      <li>
+        <a
+          href={buildChapterHref(malId, chapter.id)}
+          data-chapter-id={chapter.id}
+          data-chapter-number={chapter.number}
+          class={CHAPTER_ROW_CLASS}
+        >
+          <span class={CHAPTER_NUMBER_CLASS}>Ch. {chapter.number}</span>
+          <span class="min-w-0 truncate">
+            {chapter.title ?? `Chapter ${chapter.number}`}
+          </span>
+          {chapter.pageCount ? (
+            <span class={CHAPTER_PAGES_CLASS}>{chapter.pageCount} pg.</span>
+          ) : null}
+        </a>
+      </li>
+    ))
+  }
+</ol>

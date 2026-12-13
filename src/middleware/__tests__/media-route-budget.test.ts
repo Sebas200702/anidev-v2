@@ -30,10 +30,13 @@ const { GET } = await import('@/pages/media/[...path]')
 const IP = '198.51.100.20'
 const MISS_KEY = `rl:media:${IP}`
 
-const call = (path: string) =>
+const call = (path: string, range?: string) =>
   GET({
     request: new Request(`http://localhost/media/${path}`, {
-      headers: { 'cf-connecting-ip': IP },
+      headers: {
+        'cf-connecting-ip': IP,
+        ...(range ? { Range: range } : {}),
+      },
     }),
     params: { path },
   } as unknown as Parameters<typeof GET>[0]) as Promise<Response>
@@ -100,6 +103,24 @@ describe('GET /media miss budget', () => {
     expect(response.headers.get('Retry-After')).toBe('5')
     expect(evalMock.mock.calls[0][2]).toBe(MISS_KEY)
     expect(mediaServiceMock.fetchRawMedia).not.toHaveBeenCalled()
+  })
+
+  it('charges a stream once: its first chunk pays, follow-up chunks are free', async () => {
+    mediaServiceMock.parsePath.mockReturnValue(audio)
+    mediaServiceMock.fetchRawMedia.mockImplementation(async () => ({
+      stream: new ReadableStream(),
+      mimeType: 'video/mp4',
+      status: 206,
+      contentRange: 'bytes 0-1/2',
+      contentLength: '2',
+    }))
+
+    await call('music/1/audio/default', 'bytes=0-')
+    expect(evalMock).toHaveBeenCalledTimes(1)
+
+    await call('music/1/audio/default', 'bytes=8388608-')
+    await call('music/1/audio/default', 'bytes=16777216-')
+    expect(evalMock).toHaveBeenCalledTimes(1)
   })
 
   it('charges an invalid path against the miss budget', async () => {

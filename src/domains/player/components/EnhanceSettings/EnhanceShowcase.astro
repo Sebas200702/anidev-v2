@@ -1,0 +1,113 @@
+---
+/**
+ * EnhanceShowcase — MEJORA ticket, menu, image settings and over-video
+ * overlays for `/showcase`.
+ *
+ * @module domains/player/components/EnhanceSettings/EnhanceShowcase
+ * @remarks
+ * `variant` picks the state: `ticket` and `ticket-on` (closed), `menu` and
+ * `menu-unsupported` (open, as in shell FIG. 27), `panel` and
+ * `panel-unsupported` (FIG. 16, 17), `readout`, `slow` and `auto-disabled`
+ * (over the artwork). Static render with no handlers.
+ */
+import { EnhanceMenuContent } from '@player/components/EnhanceTicket/EnhanceMenuContent'
+import { EnhanceTicket } from '@player/components/EnhanceTicket/EnhanceTicket'
+import { EnhanceOverlays } from '@player/components/EnhanceHost/EnhanceOverlays'
+import type { EnhanceNotice } from '@player/services/enhance/runtime'
+import { MENU_CLASS } from '@player/components/TicketMenu'
+import {
+  enhanceCapsFixture,
+  enhanceNoCapsFixture,
+  enhanceTicketFixture,
+} from '@player/fixtures'
+import { DEFAULT_FILTER_SETTINGS } from '@player/filters/constants'
+import { buildEnhanceMenu, bannerStateOf } from '@player/utils/enhance-menu'
+import { EnhanceSettingsView } from './EnhanceSettingsView'
+
+type Variant =
+  | 'ticket'
+  | 'ticket-on'
+  | 'menu'
+  | 'menu-unsupported'
+  | 'panel'
+  | 'panel-unsupported'
+  | 'readout'
+  | 'slow'
+  | 'auto-disabled'
+
+interface Props {
+  variant: Variant
+  /** Height of the source video, for the low-resolution hint. */
+  sourceHeight?: number
+  artworkUrl?: string
+}
+
+const { variant, sourceHeight = 720, artworkUrl } = Astro.props as Props
+const noop = () => {}
+const on = {
+  ...DEFAULT_FILTER_SETTINGS,
+  enabled: true,
+  preset: 'custom' as const,
+  upscaler: 'anime4k-light' as const,
+}
+const isOn = variant !== 'ticket' && !variant.endsWith('unsupported')
+const settings = isOn ? on : DEFAULT_FILTER_SETTINGS
+const caps = variant.endsWith('unsupported')
+  ? enhanceNoCapsFixture
+  : enhanceCapsFixture
+const menu = buildEnhanceMenu({ settings, caps, sourceHeight })
+const ticket = {
+  ...enhanceTicketFixture,
+  value: isOn ? 'Anime4K' : 'Off',
+  isActive: isOn,
+  menu,
+}
+const isMenu = variant.startsWith('menu')
+const isPanel = variant.startsWith('panel')
+const overlays: Record<
+  string,
+  { frameMs: number | null; droppedFrames: number; notice: EnhanceNotice }
+> = {
+  readout: { frameMs: 3.4, droppedFrames: 2, notice: null },
+  slow: { frameMs: null, droppedFrames: 0, notice: 'slow' },
+  'auto-disabled': { frameMs: null, droppedFrames: 0, notice: 'auto-disabled' },
+}
+const overlay = overlays[variant]
+---
+
+{
+  isPanel && (
+    <div class="bg-surface-overlay rounded-editorial flex h-[40rem] max-w-2xl flex-col border-2 border-neutral-500 p-5">
+      <EnhanceSettingsView
+        settings={settings}
+        caps={caps}
+        banner={bannerStateOf(caps)}
+        onTune={noop}
+        onPreset={noop}
+        onToggle={noop}
+        onRecheck={noop}
+        onReset={noop}
+        onClose={noop}
+      />
+    </div>
+  )
+}
+{
+  isMenu && (
+    <div class="relative inline-block h-[28rem]">
+      <EnhanceTicket {...ticket} />
+      <div role="menu" aria-label="Image enhancement" class={MENU_CLASS + ' min-w-72'}>
+        <EnhanceMenuContent menu={menu} onChoose={noop} onOpenSettings={noop} />
+      </div>
+    </div>
+  )
+}
+{!isMenu && !isPanel && !overlay && <EnhanceTicket {...ticket} />}
+{
+  overlay && (
+    <div class="bg-surface-raised relative aspect-video w-full overflow-hidden rounded-lg">
+      {artworkUrl && <img src={artworkUrl} alt="" class="size-full object-cover" />}
+      <EnhanceOverlays {...overlay} onTurnOff={noop} onDismiss={noop} />
+    </div>
+  )
+}

@@ -20,4 +20,8 @@ export interface MangaPageProps {
   chapters: MangaChaptersState
   /** Language the chapter list shows. */
   language?: string
+  /** 1-based page of the chapter list (`?chapters=N`). */
+  chapterPage?: number
+  /** Pathname the chapter pager links to (the chapters tab). */
+  chapterBasePath?: string
 }

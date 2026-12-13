@@ -24,10 +24,12 @@ import { buildInfoRows, getTagLinks } from './helpers'
 
 interface Props {
   full: AnimeFullDetails
+  /** Manga page of the work this anime adapts; links the Source row. */
+  sourceMangaHref?: string
 }
 
-const { full } = Astro.props as Props
-const rows = buildInfoRows(full).map((row) => ({
+const { full, sourceMangaHref } = Astro.props as Props
+const rows = buildInfoRows(full, { sourceMangaHref }).map((row) => ({
   ...row,
   RowIcon: INFO_ROW_ICONS[row.label],
 }))

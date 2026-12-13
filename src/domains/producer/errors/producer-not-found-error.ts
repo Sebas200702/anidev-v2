@@ -15,7 +15,7 @@ import { ErrorCodes } from '@shared/errors/codes'
  * - **Code:** `PRODUCER_NOT_FOUND`
  * - **Details:** `{ malId }`
  */
-export class ProducerNotFoundError extends DomainError {
+class ProducerNotFoundError extends DomainError {
   constructor(malId: number) {
     super(ErrorCodes.PRODUCER_NOT_FOUND, 'Producer not found', { malId })
   }

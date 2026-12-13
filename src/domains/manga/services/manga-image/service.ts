@@ -9,17 +9,18 @@
  * their CDNs (some need a `Referer`), which is why the browser never talks to
  * them directly.
  */
+import { assertUpstreamHostAllowed } from '../../../streaming/hosts'
 import {
-  assertUpstreamHostAllowed,
-  mergeRowHeaders,
-} from '../../../streaming/hosts'
-import { streamUpstreamError } from '../../../streaming/errors'
+  streamHostNotAllowed,
+  streamUpstreamError,
+} from '../../../streaming/errors'
 import {
   cacheMangaImage,
   getCachedMangaImage,
 } from '../../cache/manga-image-cache'
 import type { CachedMangaImage } from '../../cache/manga-image-cache'
 import { verifyMangaImageToken } from '../manga-image-token'
+import { resolveMangaImageCacheTtl, resolveMangaImageHeaders } from './hosts'
 import { fetchImageWithRetry } from './retry'
 
 const EXTENSION_TYPES: Record<string, string> = {
@@ -41,12 +42,12 @@ const loadFromUpstream = async (
   url: string,
   headers: Record<string, string> | undefined
 ): Promise<CachedMangaImage> => {
-  const base = assertUpstreamHostAllowed(new URL(url).hostname)
+  const { hostname } = new URL(url)
   const upstream = await fetchImageWithRetry({
     url,
     kind: 'seg',
     direct: true,
-    headers: mergeRowHeaders(base, headers),
+    headers: resolveMangaImageHeaders(hostname, headers),
   })
   const upstreamType = upstream.headers.get('content-type')?.split(';')[0]
   const isImage = upstreamType?.startsWith('image/') === true
@@ -57,7 +58,12 @@ const loadFromUpstream = async (
   }
   const contentType = isImage ? (upstreamType as string) : guessImageType(url)
   const body = Buffer.from(await upstream.arrayBuffer())
-  await cacheMangaImage(url, contentType, body)
+  await cacheMangaImage(
+    url,
+    contentType,
+    body,
+    resolveMangaImageCacheTtl(hostname)
+  )
   return { contentType, body }
 }
 
@@ -82,13 +88,16 @@ export const mangaImageService = {
    * @param token - Token minted by `mintMangaImageToken`
    * @returns A `200` image response, cacheable by the browser only
    * @throws {DomainError} `SIGNATURE_INVALID`, `STREAM_HOST_NOT_ALLOWED`
+   * (also for a non-`https` URL)
    * @throws {InfraError} `STREAM_UPSTREAM_ERROR` when the upstream fails or
    * answers with something that is not an image
    */
   async fetchImage(token: string): Promise<Response> {
     const { url, headers } = verifyMangaImageToken(token)
     // The host guard runs before the cache so a poisoned token never reads it.
-    assertUpstreamHostAllowed(new URL(url).hostname)
+    const target = new URL(url)
+    if (target.protocol !== 'https:') throw streamHostNotAllowed({ url })
+    assertUpstreamHostAllowed(target.hostname)
     const cached = await getCachedMangaImage(url)
     if (cached) return toResponse(cached, 'hit')
 

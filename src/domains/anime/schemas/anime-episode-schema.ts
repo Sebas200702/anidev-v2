@@ -15,6 +15,7 @@ import {
   EPISODE_PAGE_MAX_LIMIT,
 } from '@anime/constants'
 import { mediaUrlSchema } from '@media/schemas'
+import { alternativeQualitySchema } from '../../streaming/schemas'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 import { INT32_MAX, INT32_MIN } from '@shared/schemas/constants'
 import { int32IdSchema, queryNumber } from '@shared/schemas/query-schema'
@@ -60,6 +61,15 @@ const signedSubtitleUrlSchema = z
     'Invalid signed subtitle URL'
   )
 
+const signedStoryboardUrlSchema = z
+  .string()
+  .regex(
+    new RegExp(
+      String.raw`^/api/stream/${SOURCE_REF_SEGMENT}/\d+/[0-9a-f]{64}/sb/[A-Za-z0-9_-]+$`
+    ),
+    'Invalid signed storyboard URL'
+  )
+
 /**
  * Validates one signed playback source in an episode detail payload.
  */
@@ -75,6 +85,8 @@ export const animeEpisodePlaybackSourceSchema = z.object({
   subtitleType: z.enum(['softsub', 'hardsub', 'none']),
   hardsubLanguage: z.string().min(1).nullable(),
   hasSubtitles: z.boolean(),
+  alternativeQualities: z.array(alternativeQualitySchema).optional(),
+  thumbnailsUrl: signedStoryboardUrlSchema.optional(),
 })
 
 /**

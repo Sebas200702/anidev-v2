@@ -15,7 +15,7 @@ export interface TopResultItem {
 }
 
 /** The headline number on the right of the card. */
-export interface TopResultMetric {
+interface TopResultMetric {
   value: string
   label?: string
   note?: string
@@ -24,7 +24,7 @@ export interface TopResultMetric {
 }
 
 /** A call to action; the first one is primary. */
-export interface TopResultAction {
+interface TopResultAction {
   label: string
   href: string
 }
@@ -52,7 +52,7 @@ export interface TopResultView {
 }
 
 /** Catalog-specific part of the view. */
-export type TopResultParts = Pick<
+type TopResultParts = Pick<
   TopResultView,
   'synopsis' | 'context' | 'metric' | 'backdropUrl'
 > & { tags?: string[]; actions?: TopResultAction[] }

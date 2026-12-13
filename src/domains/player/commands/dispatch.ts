@@ -1,0 +1,56 @@
+/**
+ * Public command API: `dispatch(command)` routed through the transport.
+ *
+ * @module domains/player/commands/dispatch
+ * @remarks
+ * Usable from vanilla scripts (`data-theme-play` buttons, quick search) as
+ * well as React: it only touches the framework-free store.
+ */
+import { createPlayback } from '@player/stores/use-player-store/initial'
+import { playerStore } from '@player/stores/use-player-store/store'
+import { applyCommand, getCurrentUid } from '@player/services/queue'
+import { LocalTransport, type QueueTransport } from '@player/services/transport'
+import type { PlayerCommand } from '@player/types'
+import { type CommandInput, createCommand } from './envelope'
+
+/** Applies a confirmed command to the store, keeping playback in step. */
+const applyToStore = (command: PlayerCommand): void => {
+  playerStore.setState((state) => {
+    const queue = applyCommand(state.queue, command)
+    if (queue === state.queue) return state
+    const uid = getCurrentUid(queue) ?? null
+    if (uid === state.playback.uid) return { queue }
+    const playback = createPlayback(uid ?? undefined, 0, 'loading')
+    return { queue, playback: { ...playback, rate: state.playback.rate } }
+  })
+}
+
+let stopRemote: () => void = () => {}
+let transport: QueueTransport = new LocalTransport(applyToStore)
+
+/**
+ * Replaces the transport (party mode installs its own) and applies the
+ * commands it receives from other participants.
+ */
+export const setTransport = (next: QueueTransport): void => {
+  stopRemote()
+  transport = next
+  stopRemote = next.onRemote(applyToStore)
+}
+
+/** Restores the local transport. */
+export const resetTransport = (): void =>
+  setTransport(new LocalTransport(applyToStore))
+
+/**
+ * Issues a command through the active transport.
+ *
+ * @returns The full command that was sent.
+ * @example
+ * dispatch({ type: 'playNow', item })
+ */
+export const dispatch = (input: CommandInput): PlayerCommand => {
+  const command = createCommand(input, playerStore.getState().queue.revision)
+  transport.send(command)
+  return command
+}

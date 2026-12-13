@@ -1,0 +1,33 @@
+---
+/**
+ * MiniPlayerShowcase — static render of the mini-player card for `/showcase`.
+ *
+ * @module domains/player/components/MiniPlayer/MiniPlayerShowcase
+ * @remarks
+ * The live card is `fixed` and driven by the store; the playground shows the
+ * presentational view in flow, with no handlers.
+ */
+import { MiniPlayerView } from './MiniPlayerView'
+import type { MiniPlayerViewProps } from './MiniPlayerView'
+
+type Props = Omit<
+  MiniPlayerViewProps,
+  'onToggle' | 'onPrevious' | 'onNext' | 'onClose' | 'onQueue'
+>
+
+const props = Astro.props as Props
+const noop = () => {}
+---
+
+<div class="[&_[data-mini-player]]:static">
+  <MiniPlayerView
+    {...props}
+    onToggle={noop}
+    onPrevious={noop}
+    onNext={noop}
+    onClose={noop}
+    onQueue={noop}
+    onExpand={noop}
+    onResizeDown={noop}
+  />
+</div>

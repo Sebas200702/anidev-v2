@@ -1,0 +1,41 @@
+/* Card previews: the ring and progress bar drawn on a card while its 30 s
+   preview plays (set by the preview button through `data-preview-state`
+   and `--preview-progress`). Imported by global.css. */
+
+@layer components {
+  [data-preview-card] {
+    -webkit-touch-callout: none;
+  }
+
+  [data-preview-state="playing"] {
+    position: relative;
+  }
+
+  [data-preview-state="playing"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 2px var(--color-brand-300);
+    background:
+      linear-gradient(var(--color-brand-300), var(--color-brand-300)) left
+      bottom / var(--preview-progress, 0%) 3px no-repeat;
+  }
+
+  /* The bar glides between updates only for people who accept motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-preview-state="playing"]::after {
+      animation: preview-ring 1.6s ease-in-out infinite alternate;
+    }
+  }
+}
+
+@keyframes preview-ring {
+  from {
+    box-shadow: inset 0 0 0 2px var(--color-brand-300);
+  }
+  to {
+    box-shadow: inset 0 0 0 3px var(--color-brand-400);
+  }
+}

@@ -210,6 +210,24 @@ describe('episode payload schemas', () => {
     expect(parse([{ ...valid, label: '' }])).toBe(false)
   })
 
+  it('accepts only a signed same-origin storyboard URL on a source', () => {
+    const parse = (thumbnailsUrl: string) =>
+      animeEpisodeDetailSchema.safeParse({
+        ...base,
+        synopsis: null,
+        playback: {
+          ...emptyPlayback,
+          sub: [{ ...validPlayback.sub[0], thumbnailsUrl }],
+        },
+      }).success
+    expect(
+      parse(
+        `/api/stream/42.sun.sub/1700086400/${validHmac}/sb/zTlM7GtoUrCgk4IJEESVkQ`
+      )
+    ).toBe(true)
+    expect(parse('https://echomeadow.glowmoon.top/a/x.jpeg')).toBe(false)
+  })
+
   it('rejects raw upstream URLs in playback sources and subtitles', () => {
     expect(
       animeEpisodeDetailSchema.safeParse({

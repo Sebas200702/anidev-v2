@@ -36,11 +36,25 @@ interface Chapter {
   providers: string[]
 }
 
+/** Switches the shell reader to the continuous strip so every page renders. */
+const openStrip = async (page: Page): Promise<void> => {
+  await page.getByRole('button', { name: /^(RTL|LTR|VERT)$/i }).click()
+  await page.getByRole('menuitemradio', { name: 'Vertical continuo' }).click()
+  await page.keyboard.press('Escape')
+  await page
+    .locator('[data-manga-scroll] img')
+    .first()
+    .waitFor({ timeout: 30_000 })
+    .catch(() => undefined)
+}
+
 const scrollWholeStrip = async (page: Page): Promise<void> => {
   await page.evaluate(async () => {
-    const step = Math.max(400, window.innerHeight - 100)
-    for (let y = 0; y <= document.body.scrollHeight; y += step) {
-      window.scrollTo(0, y)
+    const strip = document.querySelector('[data-manga-scroll]')
+    if (!strip) return
+    const step = Math.max(400, strip.clientHeight - 100)
+    for (let y = 0; y <= strip.scrollHeight; y += step) {
+      strip.scrollTo(0, y)
       await new Promise((done) => setTimeout(done, 250))
     }
   })
@@ -48,7 +62,7 @@ const scrollWholeStrip = async (page: Page): Promise<void> => {
 
 const brokenImages = (page: Page): Promise<string[]> =>
   page.evaluate(() =>
-    [...document.querySelectorAll<HTMLImageElement>('ol img')]
+    [...document.querySelectorAll<HTMLImageElement>('[data-manga-scroll] img')]
       .filter((image) => !image.complete || image.naturalWidth === 0)
       .map((image) => image.alt)
   )
@@ -101,7 +115,8 @@ test.describe('manga reader images (live)', () => {
         for (const [provider, chapter] of byProvider) {
           for (let pass = 1; pass <= PASSES; pass += 1) {
             await page.goto(`/manga/${malId}/chapter/${chapter.id}`)
-            const total = await page.locator('ol img').count()
+            await openStrip(page)
+            const total = await page.locator('[data-manga-scroll] img').count()
             await scrollWholeStrip(page)
             // Transient upstream failures (e.g. a CDN 429) must heal through
             // the reader's silent retry; anything still broken then is a bug.
@@ -109,7 +124,9 @@ test.describe('manga reader images (live)', () => {
               .waitForFunction(
                 () =>
                   [
-                    ...document.querySelectorAll<HTMLImageElement>('ol img'),
+                    ...document.querySelectorAll<HTMLImageElement>(
+                      '[data-manga-scroll] img'
+                    ),
                   ].every((image) => image.complete && image.naturalWidth > 0),
                 undefined,
                 { timeout: RECOVERY_MS }

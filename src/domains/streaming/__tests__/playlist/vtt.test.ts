@@ -104,3 +104,23 @@ describe('normalizeToWebVtt', () => {
     })
   })
 })
+
+describe('normalizeToWebVtt mojibake repair', () => {
+  it('repairs double-encoded accents and dashes in cues', () => {
+    const raw = 'WEBVTT\n\n00:00:01.000 --> 00:00:02.000\ncuÃ¡l â€” Â¿no?\n'
+    expect(normalizeToWebVtt(raw)).toContain('cuál — ¿no?')
+  })
+
+  it('keeps correct text and legitimate Ã untouched', () => {
+    const raw = 'WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nÃngel — ¿qué?\n'
+    expect(normalizeToWebVtt(raw)).toContain('Ãngel — ¿qué?')
+  })
+})
+
+describe('normalizeToWebVtt mixed encodings', () => {
+  it('repairs broken lines without touching correct ones', () => {
+    const raw = 'WEBVTT\n\n00:00:01.000 --> 00:00:02.000\ncorrecto: á\ncuÃ¡l\n'
+    const out = normalizeToWebVtt(raw)
+    expect(out).toContain('correcto: á\ncuál')
+  })
+})

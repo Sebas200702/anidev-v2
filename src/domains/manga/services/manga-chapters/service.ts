@@ -9,6 +9,7 @@
 import { isMangaPending } from '../../cache/manga-source-state'
 import { mangaChapterRepository } from '../../repositories/manga-chapter'
 import type { MangaChapterSourceRow } from '../../repositories/manga-chapter'
+import { orderLanguages, pickLanguage } from './language'
 import type { MangaChapterItem, MangaChaptersState } from './types'
 
 /** Folds provider rows into one item per chapter, providers by priority. */
@@ -53,24 +54,27 @@ export const mangaChaptersService = {
    * Lists the chapters of one language.
    *
    * @param malId - MyAnimeList id of the work
-   * @param language - Wanted language; falls back to the language with the
-   * most chapters when omitted or not stored
+   * @param language - Wanted (or preferred) language; falls back to the
+   * language with the most chapters when omitted or not stored, in which case
+   * `requestedLanguage` carries what was missed
    * @throws {InfraError} On database failure
    */
   async list(malId: number, language?: string): Promise<MangaChaptersState> {
-    const [languages, pending] = await Promise.all([
+    const [summary, pending] = await Promise.all([
       mangaChapterRepository.getLanguageSummary(malId),
       isMangaPending(malId),
     ])
-    if (languages.length === 0) return { chapters: [], languages, pending }
+    const pick = pickLanguage(summary, language)
+    if (!pick) return { chapters: [], languages: [], pending }
 
-    const chosen = languages.some((entry) => entry.language === language)
-      ? (language as string)
-      : languages.reduce(
-          (best, entry) => (entry.count > best.count ? entry : best),
-          languages[0]
-        ).language
-    const rows = await mangaChapterRepository.getChapters(malId, chosen)
-    return { chapters: groupChapters(rows), languages, pending }
+    const languages = orderLanguages(summary, pick.chosen)
+    const rows = await mangaChapterRepository.getChapters(malId, pick.chosen)
+    return {
+      chapters: groupChapters(rows),
+      languages,
+      pending,
+      activeLanguage: pick.chosen,
+      ...(pick.missing ? { requestedLanguage: pick.missing } : {}),
+    }
   },
 }

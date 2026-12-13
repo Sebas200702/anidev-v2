@@ -18,7 +18,7 @@ import { ErrorCodes } from '@shared/errors/codes'
  * - **Details:** `{ malId: number }`
  * - **HTTP:** 404
  */
-export class MangaNotFoundError extends DomainError {
+class MangaNotFoundError extends DomainError {
   constructor(malId: number) {
     super(ErrorCodes.MANGA_NOT_FOUND, 'Manga not found', { malId })
   }

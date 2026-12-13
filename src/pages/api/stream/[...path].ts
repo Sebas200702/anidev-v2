@@ -32,6 +32,10 @@ import { jsonResponse } from '@shared/http/api-response-serialize-util'
 import { InfraError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import { logger } from '@utils/logger-util'
+import {
+  createStreamPreflightResponse,
+  withStreamCors,
+} from '../../../domains/streaming/cors'
 import { recordSourceFailure } from '../../../domains/streaming/services/source-health'
 import { streamRequestSchema } from '../../../domains/streaming/schemas/stream-request'
 import { streamingService } from '../../../domains/streaming/services/streaming'
@@ -90,7 +94,7 @@ const markManifestFailure = (error: unknown, path: string): void => {
  *   "http://localhost:4321/api/stream/42/1700086400/<hmac>/seg/<blob>"
  * ```
  */
-export const GET: APIRoute = withZodValidation(streamRequestSchema)(
+const handleGet: APIRoute = withZodValidation(streamRequestSchema)(
   async ({ request, validated }) => {
     try {
       return await streamingService.handleStreamRequest(
@@ -104,3 +108,13 @@ export const GET: APIRoute = withZodValidation(streamRequestSchema)(
     }
   }
 )
+
+/**
+ * `GET` with CORS: the Cast receiver reads manifests, segments and keys from
+ * its own origin, so every answer (errors included) is readable cross-origin.
+ */
+export const GET: APIRoute = async (context) =>
+  withStreamCors(await handleGet(context))
+
+/** CORS preflight for partial (`Range`) reads by a media receiver. */
+export const OPTIONS: APIRoute = () => createStreamPreflightResponse()

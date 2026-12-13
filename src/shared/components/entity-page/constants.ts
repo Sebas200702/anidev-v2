@@ -52,12 +52,14 @@ export const ENTITY_IMAGE_SHAPES: Record<
     ratio: '3 / 4',
     width: 210,
     height: 280,
+    fit: 'portrait-crop-tall',
     styles: `w-36 rounded-lg ${FRAME} md:w-[210px]`,
   },
   round: {
     ratio: '1 / 1',
     width: 210,
     height: 210,
+    fit: 'portrait-crop',
     styles: `w-36 rounded-full ${FRAME} md:w-[210px]`,
   },
   logo: {

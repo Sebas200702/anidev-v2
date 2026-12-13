@@ -1,107 +1,125 @@
 ---
 /**
- * MangaChapterList — language picker plus the chapter list.
+ * MangaChapterList — "Chapters" section: resume card, rows and pager.
  *
  * @module domains/manga/components/manga-chapter-list
  * @remarks
- * Server-renders the stored chapters (zero-JS readable). While providers are
- * still hydrating (`state.pending`) or nothing is stored yet, `script.ts`
- * polls `GET /api/manga/:malId/chapters` and swaps the rows in silently —
- * no spinner, no error UI; an empty list just shows a quiet hint. The
- * language `<select>` navigates with `?lang=` and works without JS.
+ * Drawn after the mockup (FIG. 01): section heading with the chapter count
+ * and a language picker, a "Continue reading" card, then one bar per chapter
+ * (number, title, page count), 100 per page through `?chapters=N`. Server
+ * renders the stored chapters (zero-JS readable); `script.ts` reveals the
+ * resume card from the saved progress, wires the hero actions, and while
+ * providers still hydrate (`state.pending`) polls
+ * `GET /api/manga/:malId/chapters` and swaps the rows in silently — no
+ * spinner, no error UI. The language `<select>` navigates with `?lang=`.
  *
  * @example
  * ```astro
- * <MangaChapterList malId={2} state={state} language="en" />
+ * <MangaChapterList malId={2} state={state} language="en" page={1} />
  * ```
  */
+import { SectionHeading } from '@components/section-heading'
+import { getLanguageLabel } from '../../../streaming/languages'
 import type { MangaChaptersState } from '@manga/services/manga-chapters'
-import { buildChapterHref } from '@manga/utils/manga-chapter-href'
+import {
+  buildChapterPageHrefs,
+  paginateChapters,
+} from '@manga/utils/manga-chapter-paging'
+import { pickFirstChapter } from '@manga/utils/manga-reading-plan'
+import { MangaChapterPager } from '../manga-chapter-pager'
+import ChapterRows from './chapter-rows.astro'
+import LanguagePicker from './language-picker.astro'
+import ResumeCard from './resume-card.astro'
 
 interface Props {
   malId: number
   state: MangaChaptersState
   /** Language currently shown; falls back to the first available. */
   language?: string
+  /** 1-based page of the list; clamped to the existing pages. */
+  page?: number
+  /** Pathname the pager links to (keeps the canonical slug). */
+  basePath?: string
+  /** Manga title, cover and type: what the reader shows for a launched chapter. */
+  title?: string
+  artworkUrl?: string
+  mangaType?: string
+  volumes?: number
 }
 
-const { malId, state, language } = Astro.props as Props
-const active = language ?? state.chapters[0]?.language ?? ''
+const {
+  malId,
+  state,
+  language,
+  page = 1,
+  basePath = `/manga/${malId}/chapters`,
+  title,
+  artworkUrl,
+  mangaType,
+  volumes,
+} = Astro.props as Props
+const active =
+  state.activeLanguage ?? language ?? state.chapters[0]?.language ?? ''
+const missingLabel = state.requestedLanguage
+  ? getLanguageLabel(state.requestedLanguage)
+  : undefined
+const paged = paginateChapters(state.chapters, page)
+const hrefs = buildChapterPageHrefs(basePath, paged.pageCount, language)
+const oldest = pickFirstChapter(state.chapters)
+const chapterIndex = state.chapters.map(({ id, number, pageCount }) => [
+  id,
+  number,
+  pageCount ?? 0,
+])
+const count = [
+  `${state.chapters.length} chapters`,
+  volumes ? `${volumes} volumes` : '',
+]
+  .filter(Boolean)
+  .join(' · ')
 ---
 
 <section
   id="chapters"
   aria-labelledby="chapters-heading"
-  class="flex scroll-mt-36 flex-col gap-5"
+  class="flex scroll-mt-36 flex-col"
   data-manga-chapters
   data-mal-id={malId}
   data-language={active}
+  data-page={paged.page}
+  data-title={title}
+  data-artwork-url={artworkUrl}
+  data-manga-type={mangaType}
   data-pending={String(state.pending || state.chapters.length === 0)}
 >
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <h2
-      id="chapters-heading"
-      class="font-heading text-on-surface text-2xl font-bold uppercase"
-    >
-      Chapters
-    </h2>
-    {
-      state.languages.length > 1 && (
-        <form method="get" action="#chapters">
-          <label class="plate-label mr-2" for="manga-language">
-            Language
-          </label>
-          <select
-            id="manga-language"
-            name="lang"
-            data-manga-language
-            class="border-border-strong bg-surface-raised text-on-surface rounded-lg border-2 px-3 py-2 text-sm"
-          >
-            {state.languages.map(({ language: code, count }) => (
-              <option value={code} selected={code === active}>
-                {code} ({count})
-              </option>
-            ))}
-          </select>
-          <noscript>
-            <button type="submit" class="button-primary ml-2">
-              Go
-            </button>
-          </noscript>
-        </form>
-      )
-    }
-  </div>
-  <ol
-    data-manga-chapter-rows
-    class="border-border-strong divide-border-strong divide-y-2 rounded-lg border-2"
-  >
-    {
-      state.chapters.map((chapter) => (
-        <li>
-          <a
-            href={buildChapterHref(malId, chapter.id)}
-            class="text-on-surface hover:bg-surface-raised flex items-center justify-between gap-4 px-4 py-3 text-sm"
-          >
-            <span class="font-medium">
-              Chapter {chapter.number}
-              {chapter.title ? ` — ${chapter.title}` : ''}
-            </span>
-            {chapter.pageCount ? (
-              <span class="text-on-surface-muted">{chapter.pageCount} p.</span>
-            ) : null}
-          </a>
-        </li>
-      ))
-    }
-  </ol>
+  <SectionHeading headingId="chapters-heading" title="Chapters">
+    <Fragment slot="meta">
+      {state.chapters.length > 0 && <p class="plate-label">{count}</p>}
+      <LanguagePicker languages={state.languages} active={active} />
+    </Fragment>
+  </SectionHeading>
+  {
+    missingLabel && (
+      <p role="status" data-manga-language-notice class="text-on-surface-muted mt-2 text-[13px]">
+        No chapters in {missingLabel} yet. Showing {getLanguageLabel(active)}.
+      </p>
+    )
+  }
+  <ResumeCard malId={malId} oldest={oldest} />
+  <ChapterRows malId={malId} chapters={paged.items} />
+  <MangaChapterPager page={paged.page} pageCount={paged.pageCount} hrefs={hrefs} />
   <p
     data-manga-empty
-    class="text-on-surface-muted text-sm"
+    class="text-on-surface-muted mt-4 text-sm"
     hidden={state.chapters.length > 0}
   >
     Chapters will show up here shortly.
   </p>
+  <script
+    type="application/json"
+    data-manga-chapter-index
+    set:html={JSON.stringify(chapterIndex)}
+  />
 </section>
 
 <script>

@@ -23,12 +23,6 @@ const cache = vi.hoisted(() => ({
 }))
 vi.mock('../../cache/manga-image-cache', () => cache)
 
-const pool = vi.hoisted(() => ({
-  pickProxy: vi.fn(async (): Promise<string | undefined> => undefined),
-  penalizeProxy: vi.fn(),
-}))
-vi.mock('../../services/manga-image/proxy-pool', () => pool)
-
 const upstream = vi.hoisted(() => ({ fetchUpstreamStream: vi.fn() }))
 vi.mock('../../../streaming/services/upstream-fetch', () => upstream)
 
@@ -44,6 +38,50 @@ const imageResponse = (type: string | null = 'image/webp') =>
 beforeEach(() => {
   vi.clearAllMocks()
   cache.getCachedMangaImage.mockResolvedValue(undefined)
+})
+
+describe('mangaImageService.fetchImage hosts', () => {
+  it('refuses a plain http image url before any fetch', async () => {
+    const token = mintMangaImageToken({ url: 'http://img.example.com/1.jpg' })
+    await expect(mangaImageService.fetchImage(token)).rejects.toMatchObject({
+      code: 'STREAM_HOST_NOT_ALLOWED',
+    })
+    expect(upstream.fetchUpstreamStream).not.toHaveBeenCalled()
+  })
+
+  it('sends the MangaPill Referer and the short ttl on MangaDex nodes', async () => {
+    upstream.fetchUpstreamStream.mockImplementation(async () => imageResponse())
+    const pill = mintMangaImageToken({
+      url: 'https://cdn.readdetectiveconan.com/file/mangapill/i/1.jpeg',
+    })
+    await mangaImageService.fetchImage(pill)
+    expect(upstream.fetchUpstreamStream).toHaveBeenCalledWith(
+      expect.objectContaining({
+        headers: expect.objectContaining({ Referer: 'https://mangapill.com/' }),
+      })
+    )
+    const dex = mintMangaImageToken({
+      url: 'https://abc.mangadex.network/data/h/1.png',
+    })
+    await mangaImageService.fetchImage(dex)
+    expect(cache.cacheMangaImage).toHaveBeenLastCalledWith(
+      'https://abc.mangadex.network/data/h/1.png',
+      'image/webp',
+      expect.any(Buffer),
+      600
+    )
+  })
+
+  it('accepts an octet-stream image from a profiled host', async () => {
+    upstream.fetchUpstreamStream.mockResolvedValue(
+      imageResponse('application/octet-stream')
+    )
+    const token = mintMangaImageToken({
+      url: 'https://i1.mangakatana.com/token/1.jpg',
+    })
+    const response = await mangaImageService.fetchImage(token)
+    expect(response.headers.get('content-type')).toBe('image/jpeg')
+  })
 })
 
 describe('mangaImageService.fetchImage', () => {
@@ -156,29 +194,25 @@ describe('mangaImageService.fetchImage', () => {
     expect(upstream.fetchUpstreamStream).toHaveBeenCalledTimes(3)
   })
 
-  it('rotates the later attempts through the proxy pool when configured', async () => {
+  it('keeps retrying direct and never leaves through a proxy', async () => {
     const { streamUpstreamError } = await import('../../../streaming/errors')
     upstream.fetchUpstreamStream.mockRejectedValue(
-      streamUpstreamError({ status: 429 })
+      streamUpstreamError({ status: 404 })
     )
-    const proxied = vi
+    const globalFetch = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(imageResponse())
-    pool.pickProxy.mockResolvedValue('http://proxy.example.com:8080')
     try {
       const token = mintMangaImageToken({
         url: 'https://img.example.com/p/5.webp',
       })
-      const response = await mangaImageService.fetchImage(token)
-      expect(response.status).toBe(200)
-      expect(upstream.fetchUpstreamStream).toHaveBeenCalledTimes(2)
-      expect(proxied).toHaveBeenCalledWith(
-        'https://img.example.com/p/5.webp',
-        expect.objectContaining({ proxy: 'http://proxy.example.com:8080' })
-      )
+      await expect(mangaImageService.fetchImage(token)).rejects.toMatchObject({
+        code: 'STREAM_UPSTREAM_ERROR',
+      })
+      expect(upstream.fetchUpstreamStream).toHaveBeenCalledTimes(4)
+      expect(globalFetch).not.toHaveBeenCalled()
     } finally {
-      pool.pickProxy.mockResolvedValue(undefined)
-      proxied.mockRestore()
+      globalFetch.mockRestore()
     }
   })
 
@@ -212,7 +246,8 @@ describe('mangaImageService.fetchImage', () => {
     expect(cache.cacheMangaImage).toHaveBeenCalledWith(
       'https://img.example.com/p/2.webp',
       'image/webp',
-      expect.any(Buffer)
+      expect.any(Buffer),
+      1800
     )
   })
 

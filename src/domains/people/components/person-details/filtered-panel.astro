@@ -1,0 +1,67 @@
+---
+/**
+ * FilteredPanel — a Credits / Roles tab narrowed to a decade or a position.
+ *
+ * @module domains/people/components/person-details/filtered-panel
+ * @remarks
+ * Replaces the tab's usual lists: the filter bar (chip, count, Clear) and the
+ * works behind the filter, paged like the tab itself (`?page=N` keeps the
+ * filter in the URL).
+ */
+import { EntitySection } from '@components/entity-page'
+import { CreditFilterBar } from '@people/components/credit-filter-bar'
+import { CreditRow } from '@people/components/credit-row'
+import { PageNav } from '@people/components/page-nav'
+import { PEOPLE_PAGE_SIZE } from '@people/constants'
+import type { PersonProfile } from '@people/types'
+import type { PersonFilteredList } from '@people/utils/load-person-sections'
+import type { PersonPageTab } from './types'
+import {
+  getFilterClearHref,
+  getFilterHref,
+  getFilterLabel,
+  getFilterNoun,
+} from '@people/utils/person-filter'
+
+interface Props {
+  tab: PersonPageTab
+  profile: PersonProfile
+  filtered: PersonFilteredList
+  page: number
+}
+
+const { tab, profile, filtered, page } = Astro.props as Props
+const { filter, list, total } = filtered
+---
+
+<EntitySection
+  id="filtered"
+  title={tab === 'roles' ? 'Voiced anime' : 'Credits'}
+  kanji={tab === 'roles' ? '出演' : '作品'}
+>
+<div class="flex flex-col gap-6">
+  <CreditFilterBar
+    label={getFilterLabel(filter)}
+    noun={getFilterNoun(filter)}
+    total={total}
+    clearHref={getFilterClearHref(profile, filter)}
+  />
+  {
+    list.length > 0 ? (
+      <ul class="grid grid-cols-[minmax(0,1fr)] gap-x-10 xl:grid-cols-2">
+        {list.map((credit) => (
+          <CreditRow credit={credit} />
+        ))}
+      </ul>
+    ) : (
+      <p class="text-on-surface-muted text-sm">Nothing credited here.</p>
+    )
+  }
+  <PageNav
+    path={getFilterHref(profile, filter)}
+    page={page}
+    total={total}
+    pageSize={PEOPLE_PAGE_SIZE}
+  />
+</div>
+</EntitySection>

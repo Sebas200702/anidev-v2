@@ -76,7 +76,7 @@ const directUrlStrategy: StreamProviderStrategy = {
 
 /**
  * Known provider -> strategy map. Add new providers here without modifying the
- * Episode API or `episode-player`.
+ * Episode API or the player.
  */
 const PROVIDER_STRATEGIES: Readonly<Record<string, StreamProviderStrategy>> = {
   sun: miruroSealedStrategy,

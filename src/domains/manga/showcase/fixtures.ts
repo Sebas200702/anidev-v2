@@ -66,3 +66,10 @@ export const mangaChapterListFixture: {
     })),
   },
 }
+
+export const mangaReadButtonFixture = {
+  malId: 2,
+  title: 'Berserk',
+  chaptersHref: '/manga/2/berserk/chapters',
+  state: { ...mangaChapterListFixture.state, activeLanguage: 'en' },
+}

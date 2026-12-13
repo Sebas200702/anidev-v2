@@ -92,6 +92,18 @@ describe('getEpisodePlayback', () => {
     expect(get).toHaveBeenCalledWith('episode-playback:9')
   })
 
+  it('keeps the storyboard of a source when reading it back', async () => {
+    const entry = playback(true)
+    const thumbnails = {
+      url: 'https://cdn.example.com/board.vtt',
+      headers: { Referer: 'https://cdn.example.com/' },
+    }
+    entry.sources[0] = { ...entry.sources[0], thumbnails } as never
+    get.mockResolvedValue(JSON.stringify(entry))
+    const read = await store.getCachedEpisodePlayback(9)
+    expect(read?.sources[0].thumbnails).toEqual(thumbnails)
+  })
+
   it('returns undefined on a miss', async () => {
     get.mockResolvedValue(null)
     expect(await store.getCachedEpisodePlayback(9)).toBeUndefined()

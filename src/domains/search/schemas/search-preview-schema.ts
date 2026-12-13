@@ -39,7 +39,7 @@ export const searchPreviewSchema = z.discriminatedUnion('type', [
  * **Request query schema** — `type` (any `GET /api/search` catalog) and the
  * record `id` (MAL id; `music.id` / `artist.id` for music and artists).
  */
-export const searchPreviewQuerySchema = z.object({
+const searchPreviewQuerySchema = z.object({
   type: z.enum(CATALOG_SEARCH_API_TYPES),
   id: z.coerce.number().int().positive().max(2_147_483_647),
 })

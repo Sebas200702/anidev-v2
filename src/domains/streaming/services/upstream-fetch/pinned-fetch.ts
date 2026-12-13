@@ -15,31 +15,20 @@
  * body bytes match what `Response` consumers expect.
  */
 import { lookup as dnsLookup } from 'node:dns'
-import http from 'node:http'
-import https from 'node:https'
-import { Readable } from 'node:stream'
 import { isPrivateAddress } from '@shared/utils/ip-range'
-
-interface ResolvedAddress {
-  address: string
-  family: number
-}
+import { CONNECT_ATTEMPT_TIMEOUT_MS } from './constants'
+import { attemptRequest, isConnectFailure } from './attempt-request'
+import { orderAddresses, type ResolvedAddress } from './connect-order'
 
 type Resolver = (hostname: string) => Promise<ResolvedAddress[]>
-type LookupCallback = (
-  error: NodeJS.ErrnoException | null,
-  address: string | ResolvedAddress[],
-  family?: number
-) => void
-
 export interface PinnedFetchOptions {
   /** Resolves a hostname to every address it currently has. */
   resolve?: Resolver
   /** Returns `true` for an address that must never be contacted. */
   isPrivate?: (address: string) => boolean
+  /** Connect budget per address before the next one is tried. */
+  connectTimeoutMs?: number
 }
-
-const NULL_BODY_STATUSES = new Set([101, 204, 205, 304])
 
 const resolveAll: Resolver = (hostname) =>
   new Promise((resolve, reject) => {
@@ -53,26 +42,6 @@ const unsafeAddress = (hostname: string): NodeJS.ErrnoException =>
     code: 'EUNSAFEADDR',
   })
 
-const toWebHeaders = (raw: http.IncomingHttpHeaders): Headers => {
-  const headers = new Headers()
-  for (const [name, value] of Object.entries(raw)) {
-    if (value === undefined) continue
-    for (const item of Array.isArray(value) ? value : [value]) {
-      headers.append(name, item)
-    }
-  }
-  return headers
-}
-
-const toRequestHeaders = (init: RequestInit): Record<string, string> => {
-  const headers: Record<string, string> = {}
-  new Headers(init.headers).forEach((value, name) => {
-    headers[name] = value
-  })
-  headers['accept-encoding'] = 'identity'
-  return headers
-}
-
 const requestUrlOf = (input: string | URL | Request): string => {
   if (typeof input === 'string') return input
   return input instanceof URL ? input.href : input.url
@@ -81,65 +50,42 @@ const requestUrlOf = (input: string | URL | Request): string => {
 /**
  * Builds a `fetch`-shaped function whose sockets only reach validated public
  * addresses. Redirects are never followed (the caller validates each hop).
+ *
+ * @remarks
+ * Every address is validated before the first connect; candidates are then
+ * tried one at a time (preferred family first), each with its own connect
+ * budget, so a missing IPv6 route cannot fail a request.
  */
 export const createPinnedFetch = (
   options: PinnedFetchOptions = {}
 ): typeof fetch => {
   const resolve = options.resolve ?? resolveAll
   const isPrivate = options.isPrivate ?? isPrivateAddress
+  const connectTimeoutMs =
+    options.connectTimeoutMs ?? CONNECT_ATTEMPT_TIMEOUT_MS
 
-  const lookup = (
-    hostname: string,
-    lookupOptions: { all?: boolean } | number | undefined,
-    callback: LookupCallback
-  ): void => {
-    resolve(hostname).then(
-      (addresses) => {
-        if (
-          addresses.length === 0 ||
-          addresses.some(({ address }) => isPrivate(address))
-        ) {
-          callback(unsafeAddress(hostname), [])
-          return
-        }
-        const wantsAll =
-          typeof lookupOptions === 'object' && lookupOptions?.all === true
-        if (wantsAll) callback(null, addresses)
-        else callback(null, addresses[0].address, addresses[0].family)
-      },
-      (error: NodeJS.ErrnoException) => callback(error, [])
-    )
-  }
-
-  return ((input: string | URL | Request, init: RequestInit = {}) =>
-    new Promise<Response>((resolvePromise, reject) => {
-      const url = new URL(requestUrlOf(input))
-      const client = url.protocol === 'http:' ? http : https
-      const request = client.request(
-        url,
-        {
-          method: init.method ?? 'GET',
-          headers: toRequestHeaders(init),
-          lookup: lookup as never,
-          signal: init.signal ?? undefined,
-        },
-        (response) => {
-          const status = response.statusCode ?? 502
-          const body = NULL_BODY_STATUSES.has(status)
-            ? null
-            : (Readable.toWeb(response) as unknown as ReadableStream)
-          if (body === null) response.resume()
-          resolvePromise(
-            new Response(body, {
-              status,
-              headers: toWebHeaders(response.headers),
-            })
-          )
-        }
-      )
-      request.on('error', reject)
-      request.end()
-    })) as typeof fetch
+  return (async (input: string | URL | Request, init: RequestInit = {}) => {
+    const url = new URL(requestUrlOf(input))
+    const addresses = await resolve(url.hostname)
+    if (
+      addresses.length === 0 ||
+      addresses.some(({ address }) => isPrivate(address))
+    ) {
+      throw unsafeAddress(url.hostname)
+    }
+    const candidates = orderAddresses(url.hostname, addresses)
+    let lastError: unknown
+    for (const target of candidates) {
+      try {
+        return await attemptRequest({ url, init, target, connectTimeoutMs })
+      } catch (error) {
+        lastError = error
+        if (init.signal?.aborted) break
+        if (!isConnectFailure(error as NodeJS.ErrnoException)) break
+      }
+    }
+    throw lastError
+  }) as typeof fetch
 }
 
 /** Production transport: public addresses only, resolved at connect time. */

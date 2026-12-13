@@ -11,6 +11,7 @@ import { ADULT_RATINGS } from '@anime/constants'
 import type { AnimeThemeDB } from '@music/types/music-db-types'
 import { asc, eq, inArray, sql } from 'drizzle-orm'
 import { dbError } from '@shared/errors/db-errors'
+import { playableTrackFilter } from '../system-playlist-tracks/playable'
 import type { MusicFirstAnimeDB } from './types'
 
 /**
@@ -49,6 +50,7 @@ export const animeMusicRepository = {
           type: music.type,
           sequence: animeMusic.sequence,
           episodes: animeMusic.episodes,
+          hasAudio: sql<boolean>`${playableTrackFilter()}`,
         })
         .from(animeMusic)
         .innerJoin(music, eq(animeMusic.musicId, music.id))

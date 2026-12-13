@@ -1,0 +1,78 @@
+/**
+ * Bridges the `<video>` element's events to engine events and the recorder.
+ *
+ * @module domains/player/engines/episode/video-events
+ */
+import type { playerStore } from '@player/stores/use-player-store/store'
+import type { EngineEvent } from '@player/types'
+import type { EpisodeContext } from './context'
+import { swapSubtitleMode } from './languages'
+import { episodeSessionStore, patchSession } from './session'
+
+/**
+ * Progress sync is best effort: the recorder already wrote the local copy, so
+ * a failed request must not surface as an unhandled rejection.
+ */
+const settleSync = (sync: Promise<void> | undefined): void => {
+  Promise.resolve(sync).catch(() => undefined)
+}
+
+/** Wires the element; returns the function that unbinds everything. */
+export const bindVideoEvents = (
+  ctx: EpisodeContext,
+  emit: (event: EngineEvent) => void,
+  store: typeof playerStore
+): (() => void) => {
+  const { video } = ctx
+  const dims = () =>
+    [
+      video.currentTime,
+      Number.isFinite(video.duration) ? video.duration : 0,
+    ] as const
+  const handlers: Record<string, () => void> = {
+    timeupdate() {
+      emit({ type: 'timeupdate' })
+      settleSync(ctx.recorder?.onTimeUpdate(...dims()))
+    },
+    ended() {
+      emit({ type: 'ended' })
+      settleSync(ctx.recorder?.onEnded(...dims()))
+    },
+    playing() {
+      patchSession({ isBuffering: false })
+      if (episodeSessionStore.getState().resume.prompt === 'ask')
+        patchSession({ resume: { prompt: 'none', savedAt: 0 } })
+      emit({ type: 'statuschange' })
+    },
+    pause() {
+      emit({ type: 'statuschange' })
+      if (!video.ended) settleSync(ctx.recorder?.onPause(...dims()))
+    },
+    enterpictureinpicture() {
+      swapSubtitleMode(video.textTracks, 'hidden', 'showing')
+      ctx.watchCues?.()
+    },
+    leavepictureinpicture() {
+      swapSubtitleMode(video.textTracks, 'showing', 'hidden')
+      ctx.watchCues?.()
+    },
+    waiting: () => patchSession({ isBuffering: true }),
+    canplay: () => patchSession({ isBuffering: false }),
+    ratechange() {
+      store.setState((state) => ({
+        playback: { ...state.playback, rate: video.playbackRate },
+      }))
+    },
+  }
+  for (const [type, handler] of Object.entries(handlers))
+    video.addEventListener(type, handler)
+  const onPageHide = () => ctx.recorder?.flush(...dims())
+  if (typeof window !== 'undefined')
+    window.addEventListener('pagehide', onPageHide)
+  return () => {
+    for (const [type, handler] of Object.entries(handlers))
+      video.removeEventListener(type, handler)
+    if (typeof window !== 'undefined')
+      window.removeEventListener('pagehide', onPageHide)
+  }
+}

@@ -62,7 +62,7 @@ describe('home trending mappers', () => {
     })
   })
 
-  it('manga: flipped authors and a filtered search link', () => {
+  it('manga: flipped authors and a link to its page', () => {
     const entry = mapMangaEntry({
       malId: 2,
       title: 'Berserk',
@@ -72,7 +72,7 @@ describe('home trending mappers', () => {
 
     expect(fieldOf(entry).Author).toBe('Kentarou Miura & Kouji Mori')
     expect(fieldOf(entry).Chapters).toBeUndefined()
-    expect(entry.href).toBe('/search/manga/q-berserk')
+    expect(entry.href).toBe('/manga/2')
   })
 
   it('music: opening number and the members of its anime', () => {

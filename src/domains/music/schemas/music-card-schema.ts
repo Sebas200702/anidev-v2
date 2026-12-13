@@ -54,7 +54,8 @@ export const musicCardAnimeSchema = z.object({
  * | `typeCode` | `'OP' \| 'ED' \| 'UNK'` |
  * | `artists` | array of {@link musicCardArtistSchema} |
  * | `coverUrl` | `z.string()` — `/media/music/{id}/cover?w=160` song art |
- * | `audioUrl` | `z.string()` — `/media/music/{id}/audio` preview |
+ * | `audioUrl` | `z.string()` — `/media/music/{id}/audio`, the track's own audio (the 30 s preview plays a window of it) |
+ * | `duration` | `z.number()` seconds, `null` when unknown; optional — start offset of the preview |
  * | `streams` | array of {@link musicCardStreamSchema}, Spotify first |
  * | `anime` | {@link musicCardAnimeSchema} or `null` when unlinked |
  *
@@ -68,6 +69,7 @@ export const musicCardSchema = z.object({
   artists: z.array(musicCardArtistSchema),
   coverUrl: z.string(),
   audioUrl: z.string(),
+  duration: z.number().nullable().optional(),
   streams: z.array(musicCardStreamSchema),
   anime: musicCardAnimeSchema.nullable(),
 })

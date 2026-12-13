@@ -104,7 +104,7 @@ export const musicVersionSchema = z.object({
  * })
  * ```
  */
-export const musicStreamSchema = z.object({
+const musicStreamSchema = z.object({
   provider: z.string(),
   url: z.string(),
   externalId: z.string().nullable(),

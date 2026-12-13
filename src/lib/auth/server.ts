@@ -13,7 +13,6 @@
  *
  * @see {@link module:config/env} for `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL`
  * @see {@link module:lib/db/schemas/auth-schema} for Drizzle table definitions
- * @see {@link module:lib/auth/client} for the typed browser client
  */
 import { betterAuth } from 'better-auth'
 import { env } from '@config/env'
@@ -87,7 +86,7 @@ export const auth = betterAuth({
 })
 
 /**
- * Better Auth instance type for generic binding on {@link authClient}.
+ * Better Auth instance type for generic binding in domain services.
  *
  * @remarks
  * Use this type rather than duplicating client method signatures when wrapping

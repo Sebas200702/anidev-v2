@@ -14,6 +14,7 @@ import { musicRepository } from '@music/repositories/music'
 import { musicLyricsRepository } from '@music/repositories/music-lyrics'
 import type { MusicLyricsRow } from '@db/schemas/music-lyrics'
 import { musicProviderClient } from '../music-provider-client'
+import { enrichLyrics } from './enrich'
 import { mapAlignedCut, mapRawLyrics } from './helpers'
 import type { MusicLyricsResult, ScraperLyrics } from './types'
 
@@ -62,6 +63,19 @@ export const musicLyricsService = {
     musicId: number,
     cutKey?: string
   ): Promise<MusicLyricsResult> {
+    const result = await this.resolveLyrics(musicId, cutKey)
+    if (!result.lyrics) return result
+    return {
+      ...result,
+      lyrics: enrichLyrics(result.lyrics),
+    }
+  },
+
+  /** Stored or aligned lyrics before enrichment. */
+  async resolveLyrics(
+    musicId: number,
+    cutKey?: string
+  ): Promise<MusicLyricsResult> {
     const music = await musicRepository.getMusicById(musicId)
     if (!music) throw musicNotFound(musicId)
 
@@ -76,7 +90,9 @@ export const musicLyricsService = {
         cutStatus: cut.status,
       }
     }
-    if (!cut) await musicLyricsRepository.upsertPendingCut(musicId, cutKey)
+    // A repeated request of a still-pending cut re-queues it as most recent.
+    if (!cut || cut.status === 'pending')
+      await musicLyricsRepository.upsertPendingCut(musicId, cutKey)
     return {
       lyrics: mapRawLyrics(raw),
       cutStatus: cut?.status ?? 'pending',

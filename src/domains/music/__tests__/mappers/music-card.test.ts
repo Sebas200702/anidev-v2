@@ -45,6 +45,19 @@ describe('mapMusicCard', () => {
     expect(card.audioUrl).toBe('/media/music/12476/audio')
   })
 
+  it('carries the track duration so the card can preview its own audio', () => {
+    expect(
+      mapMusicCard({ music: music({ duration: 212 }), artists: [] }).duration
+    ).toBe(212)
+  })
+
+  it('sends a null duration when the track has none', () => {
+    expect(
+      mapMusicCard({ music: music({ duration: null }), artists: [] }).duration
+    ).toBeNull()
+    expect(mapMusicCard({ music: music({}), artists: [] }).duration).toBeNull()
+  })
+
   it('defaults streams to [] and anime to null', () => {
     const card = mapMusicCard({ music: music({}), artists: [] })
     expect(card.streams).toEqual([])

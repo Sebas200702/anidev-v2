@@ -22,6 +22,10 @@ describe('isPublicRoute', () => {
     expect(isPublicRoute('/media/anime/1/poster/large')).toBe(true)
   })
 
+  it('exposes the song pages the music cards open', () => {
+    expect(isPublicRoute('/music/12476')).toBe(true)
+  })
+
   it('exposes the component showcase', () => {
     expect(isPublicRoute('/showcase')).toBe(true)
   })

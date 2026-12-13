@@ -36,7 +36,8 @@ const { imageUrl, width, height, placeholder = 'character-portrait' } = Astro.pr
         smallImageUrl={toLqipUrl(imageUrl)}
  sizes={MEDIA_CARD_SIZES}
  widths={MEDIA_CARD_WIDTHS}
-        imageStyles="size-full object-cover object-top"
+        imageStyles="size-full"
+        fit="portrait-crop-tall"
         width={width}
         height={height}
         alt=""

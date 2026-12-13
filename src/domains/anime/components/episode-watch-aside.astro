@@ -1,6 +1,7 @@
 ---
 /**
- * Watch-page sidebar: "Up next" card and a window of nearby episodes.
+ * Watch-page sidebar: "Up next" card and the queue slot the shell fills with
+ * `QueueColumn`. The following episodes are queue items, not a list here.
  *
  * @module anime/components/episode-watch-aside
  * @remarks
@@ -16,20 +17,19 @@ interface Props {
   malId: number
   currentNumber: number
   episodes: readonly AnimeEpisodeItem[]
-  total: number
 }
 
-const { malId, currentNumber, episodes, total } = Astro.props
+const { malId, currentNumber, episodes } = Astro.props
 
 const hrefFor = (number: number) => `/anime/${malId}/episode/${number}`
 const titleFor = (episode: AnimeEpisodeItem) =>
   episode.title || `Episode ${episode.number}`
 const next = episodes.find((episode) => episode.number === currentNumber + 1)
-const first = episodes[0]?.number
-const last = episodes.at(-1)?.number
 ---
 
-<aside class="flex w-full flex-col gap-6 lg:w-[340px] lg:flex-none">
+<aside
+  class="flex w-full flex-col gap-6 [--queue-top:5rem] lg:sticky lg:top-(--queue-top) lg:max-h-[calc(100dvh-var(--queue-top)-1rem)] lg:self-start lg:w-[340px] lg:flex-none"
+>
   {
     next && (
       <div class="flex flex-col gap-3">
@@ -61,62 +61,11 @@ const last = episodes.at(-1)?.number
     )
   }
 
-  <div class="flex flex-col gap-2">
-    <div class="flex items-baseline justify-between border-b border-neutral-900 pb-2">
-      <h2 class="font-heading text-sm tracking-[0.18em] text-neutral-50">
-        EPISODES
-      </h2>
-      {
-        first !== undefined && last !== undefined && (
-          <span class="font-label text-[10px] uppercase tracking-[0.2em] text-neutral-400">
-            {first}–{last} of {total}
-          </span>
-        )
-      }
-    </div>
-    <ol class="flex flex-col gap-1">
-      {
-        episodes.map((episode) => {
-          const current = episode.number === currentNumber
-          return (
-            <li>
-              <a
-                href={hrefFor(episode.number)}
-                aria-current={current ? 'page' : undefined}
-                class:list={[
-                  'flex items-center gap-3 rounded-[2px] border p-2 transition-colors',
-                  current
-                    ? 'border-neutral-700 bg-white/5'
-                    : 'border-transparent hover:bg-white/5',
-                ]}
-              >
-                <div class="relative h-[54px] w-24 flex-none overflow-hidden rounded-[2px] bg-neutral-900">
-                  <Picture
-                    imageUrl={episode.imageUrl}
-                    smallImageUrl={episode.imageUrl}
-                    alt=""
-                    imageStyles="size-full"
-                    placeholder="/placeholders/episode-thumbnail-small.svg"
-                  />
-                </div>
-                <div class="flex min-w-0 flex-1 flex-col gap-1">
-                  <span
-                    class:list={[
-                      'font-label text-[11px] tracking-[0.16em]',
-                      current ? 'text-brand-300' : 'text-neutral-400',
-                    ]}
-                  >
-                    EP {episode.number}
-                  </span>
-                  <span class="truncate text-sm text-neutral-200">
-                    {titleFor(episode)}
-                  </span>
-                </div>
-              </a>
-            </li>
-          )
-        })
-      }
-    </ol>
+  <div
+    data-player-queue
+    tabindex="-1"
+    aria-label="Queue"
+    class="focus-visible:outline-focus flex min-h-0 flex-1 flex-col gap-6 focus-visible:outline-2"
+  >
   </div>
 </aside>

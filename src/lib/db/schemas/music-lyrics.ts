@@ -34,6 +34,13 @@ export interface LyricCutLine {
   romaji?: string
   es?: string
   en?: string
+  /** Set by the global aligner; all optional so older rows stay valid. */
+  endMs?: number
+  sourceIndex?: number
+  confidence?: number
+  words?: { text: string; startMs: number; endMs: number }[]
+  /** Provider translation by source line (language detected on read). */
+  translation?: string
 }
 
 /**

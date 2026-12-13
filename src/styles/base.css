@@ -45,11 +45,6 @@
   }
 }
 
-/* Scroll containers — the bar itself comes from the base layer above. */
-.custom-scrollbar {
-  @apply overflow-x-hidden overflow-y-auto scroll-smooth;
-}
-
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

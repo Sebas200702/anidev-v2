@@ -30,7 +30,7 @@ export const GET: APIRoute = withZodValidation(partyRoomRequestSchema)(
         userId,
         code
       )
-      return await createPartyEventStream({
+      return createPartyEventStream({
         code,
         signal: request.signal,
         getInitialEvents,

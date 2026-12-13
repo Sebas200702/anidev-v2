@@ -1,0 +1,66 @@
+/**
+ * The card-click flow shared by every music card: play, then open the page.
+ *
+ * @module domains/player/utils/open-music-player/util
+ * @remarks
+ * Plays the song through the normal command path (inside the user's click, so
+ * audio may start) and navigates to `/music/<id>` with the Astro router. The
+ * persistent shell keeps the audio element alive across the swap and the new
+ * page's dock finds its item current, so it only docks. Already on that page:
+ * no navigation (pressing the card of the playing song toggles it instead).
+ */
+import { playMusic } from '@player/commands/play-music'
+import { playbackControls } from '@player/services/coordinator/controls'
+import { previewSlot } from '@player/services/preview'
+import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
+import { playerStore } from '@player/stores/use-player-store/store'
+import {
+  getMusicRoute,
+  type MusicItemInput,
+  parseMusicId,
+} from '@player/utils/music-item'
+
+/**
+ * Default navigation, loaded on demand: Astro's client router only resolves in
+ * the browser bundle, so importing it eagerly would break every module (and
+ * unit test) that merely imports this helper.
+ */
+let loader: Promise<typeof import('@player/components/MobileBar/go-to-route')>
+
+const goToRouteLazily = async (route: string) => {
+  loader ??= import('@player/components/MobileBar/go-to-route')
+  return (await loader).goToRoute(route)
+}
+
+/** Collaborators of {@link openMusicPlayer}; defaults use the browser. */
+export interface OpenMusicPlayerDeps {
+  navigate?: (route: string) => unknown
+  getPathname?: () => string
+}
+
+/**
+ * Plays the song behind `input.audioUrl` and opens its player page.
+ *
+ * @returns `false` when the URL is not a track audio URL
+ */
+export const openMusicPlayer = (
+  input: MusicItemInput,
+  deps: OpenMusicPlayerDeps = {}
+): boolean => {
+  const musicId = parseMusicId(input.audioUrl)
+  if (musicId === undefined) return false
+  const route = getMusicRoute(musicId)
+  const pathname = (deps.getPathname ?? (() => window.location.pathname))()
+  const isOnPage = pathname === route
+  const state = playerStore.getState()
+  const current = selectCurrentItem(state)
+  const isCurrent =
+    current?.kind === 'music' && current.payload.musicId === musicId
+  if (isCurrent && !isOnPage) {
+    // Same song as the mini-player: keep it, just bring it to the big player.
+    previewSlot.dismiss()
+    if (state.playback.status !== 'playing') playbackControls.play()
+  } else if (!playMusic(input)) return false
+  if (!isOnPage) void (deps.navigate ?? goToRouteLazily)(route)
+  return true
+}

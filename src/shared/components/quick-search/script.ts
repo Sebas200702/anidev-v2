@@ -9,7 +9,7 @@
  */
 import { openModal } from '@components/modal/script'
 import { navigate } from 'astro:transitions/client'
-import { setActiveRow, stopAudio, toggleAudio } from './render'
+import { setActiveRow, toggleAudio } from './render'
 import { QUICK_SEARCH_DEBOUNCE_MS } from './constants'
 import { getOptions, getParts } from './dom'
 import type { QuickSearchParts } from './dom'
@@ -47,7 +47,6 @@ const close = (event: Event) => {
     return
   window.clearTimeout(state.timer)
   state.request?.abort()
-  stopAudio()
   const parts = getParts()
   if (parts) stopLoading(parts)
 }
@@ -113,7 +112,7 @@ const onClick = (event: MouseEvent) => {
   const parts = getParts()
   if (!parts?.dialog.open) return
   const play = target.closest<HTMLButtonElement>('[data-qs-play]')
-  if (play) return toggleAudio(play)
+  if (play) return toggleAudio(play, event.shiftKey)
   const tab = target.closest<HTMLElement>('[data-qs-tab]')
   if (tab) selectTab(parts, tab)
   const trend = target.closest<HTMLElement>('[data-qs-trend]')

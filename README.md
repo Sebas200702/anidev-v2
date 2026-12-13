@@ -85,7 +85,7 @@ required value fails fast.
 | `MAL_CLIENT_ID`                             | no  | MyAnimeList list import (AniList needs none)                           |
 | `STREAM_SIGNING_SECRET`                     | no  | Enables signed `/api/stream` URLs; unset → `404 STREAM_NOT_CONFIGURED` |
 | `PROVIDER_SERVICE_*`                        | no  | On-demand episode source resolver (URL, secret, timeout)               |
-| `MIRURO_SEAL_KEY`, `MANGA_IMAGE_PROXY*`     | no  | Streaming/manga provider plumbing (see `src/config/env.ts`)            |
+| `MIRURO_SEAL_KEY`                           | no  | Streaming/manga provider plumbing (see `src/config/env.ts`)            |
 
 There is **no** `BETTER_AUTH_URL` — the base URL is `APP_BASE_URL`.
 

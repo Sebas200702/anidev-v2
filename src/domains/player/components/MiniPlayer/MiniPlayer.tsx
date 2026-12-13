@@ -1,0 +1,127 @@
+/**
+ * MiniPlayer — store-connected floating card.
+ *
+ * @module domains/player/components/MiniPlayer/MiniPlayer
+ * @remarks
+ * Visible only while the media layer is in `mini` mode, that is, while the
+ * current item's dock is not on the page. Draggable (see `useMiniDrag`),
+ * resizable from its corner (see `useMiniResize`); from `md` down the bottom
+ * bar replaces it.
+ */
+import { dispatch } from '@player/commands'
+import { SEEK_SHORT_SECONDS } from '@player/constants'
+import { openQueue } from '@player/components/QueueDrawer'
+import { playbackControls } from '@player/services/coordinator'
+import {
+  useCurrentItem,
+  usePlaybackDuration,
+  usePlaybackPosition,
+  usePlaybackStatus,
+  usePlayerStore,
+} from '@player/stores/use-player-store'
+import { playerStore } from '@player/stores/use-player-store/store'
+import { getItemRoute } from '@player/utils/item-route'
+import { stepMangaPage } from '@player/utils/manga-item'
+import { formatPageCounter } from '@player/utils/mini-variant'
+import { getPositionAt } from '@player/utils/playback-position'
+import { formatClock } from '@player/utils/format-time'
+import { useRef } from 'react'
+import { goToRoute } from '../MobileBar/go-to-route'
+import { MiniMangaView } from './MiniMangaView'
+import { MiniPlayerView } from './MiniPlayerView'
+import { useLyricLine } from './use-lyric-line'
+import { useMiniDrag } from './use-mini-drag'
+import { useMiniResize } from './use-mini-resize'
+import { useToolbarLift } from './use-toolbar-lift'
+
+/** Floating card with the current item's controls. */
+export function MiniPlayer() {
+  const mode = usePlayerStore((state) => state.ui.layerMode)
+  const item = useCurrentItem()
+  const status = usePlaybackStatus()
+  const position = usePlaybackPosition()
+  const duration = usePlaybackDuration()
+  const width = usePlayerStore((state) => state.prefs.mini.width)
+  const cardRef = useRef<HTMLDivElement>(null)
+  const isVisible = mode === 'mini' && item !== undefined
+  const { onKeyDown, announcement } = useMiniDrag(cardRef, isVisible)
+  const resize = useMiniResize(cardRef)
+  useToolbarLift(cardRef, isVisible)
+  const lyricLine = useLyricLine(isVisible && item?.kind === 'music', 'card')
+  if (!isVisible || !item) return null
+
+  const route = getItemRoute(item)
+  const onClose = () => dispatch({ type: 'clear' })
+  const onExpand = route ? () => void goToRoute(route) : undefined
+  if (item.kind === 'manga') {
+    const stepPage = (delta: number) =>
+      playbackControls.seek(
+        stepMangaPage(
+          playerStore.getState().playback.positionAt.position,
+          delta,
+          duration
+        )
+      )
+    return (
+      <MiniMangaView
+        cardRef={cardRef}
+        title={item.title}
+        subtitle={item.subtitle}
+        artworkUrl={item.artworkUrl}
+        pageCounter={formatPageCounter(position, duration)}
+        progress={duration > 0 ? Math.min((position + 1) / duration, 1) : 0}
+        announcement={announcement}
+        onKeyDown={onKeyDown}
+        onPreviousPage={() => stepPage(-1)}
+        onNextPage={() => stepPage(1)}
+        onClose={onClose}
+        onExpand={onExpand}
+      />
+    )
+  }
+  const seekBy = (delta: number) =>
+    playbackControls.seek(
+      Math.min(
+        Math.max(
+          0,
+          getPositionAt(playerStore.getState().playback, Date.now()) + delta
+        ),
+        duration > 0 ? duration : Number.POSITIVE_INFINITY
+      )
+    )
+  return (
+    <MiniPlayerView
+      cardRef={cardRef}
+      title={item.title}
+      subtitle={item.subtitle}
+      lyricLine={lyricLine}
+      artworkUrl={item.artworkUrl}
+      width={width}
+      status={status}
+      progress={duration > 0 ? Math.min(position / duration, 1) : 0}
+      positionLabel={formatClock(position)}
+      durationLabel={formatClock(duration)}
+      announcement={announcement}
+      onKeyDown={onKeyDown}
+      onToggle={playbackControls.toggle}
+      onPrevious={() =>
+        dispatch({
+          type: 'previous',
+          positionSeconds: getPositionAt(
+            playerStore.getState().playback,
+            Date.now()
+          ),
+        })
+      }
+      onNext={() => dispatch({ type: 'next', reason: 'user' })}
+      onSeek={(fraction) => playbackControls.seek(fraction * duration)}
+      onSeekBy={(direction) => seekBy(direction * SEEK_SHORT_SECONDS)}
+      onClose={onClose}
+      onQueue={openQueue}
+      onExpand={onExpand}
+      onToggleSize={resize.onToggleSize}
+      onResizeDown={resize.onResizeDown}
+      onResizeKeyDown={resize.onResizeKeyDown}
+    />
+  )
+}

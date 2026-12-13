@@ -29,7 +29,7 @@ export const formatMangaType = (type: string): string => {
 }
 
 /** Sentence-case label of the publication status; empty when unknown. */
-export const formatMangaStatus = (status: string): string => {
+const formatMangaStatus = (status: string): string => {
   const known = normalizeStatus(status)
   return known ? getStatusLabel(known) : ''
 }

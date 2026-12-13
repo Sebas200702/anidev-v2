@@ -1,0 +1,28 @@
+/* Song row waveform: the bars bounce while the card's song plays, either the
+   full playback or the 30 s preview. State comes from `aria-pressed`, which
+   the theme player and the preview button set on their buttons. Imported by
+   global.css. */
+
+@layer components {
+  .song-wave-bar {
+    transform-origin: center;
+    will-change: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-theme-card]:has([aria-pressed="true"]) .song-wave-bar {
+      will-change: transform;
+      animation: song-wave 0.9s ease-in-out infinite alternate;
+      animation-delay: calc(var(--wave-index, 0) * -83ms);
+    }
+  }
+}
+
+@keyframes song-wave {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1.6);
+  }
+}

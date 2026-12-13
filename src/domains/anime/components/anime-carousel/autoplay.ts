@@ -8,7 +8,7 @@
  * left instead of starting over, matching the frozen CSS progress bar.
  */
 
-export type PauseReason = 'hover' | 'focus' | 'user' | 'hidden'
+type PauseReason = 'hover' | 'focus' | 'user' | 'hidden'
 
 export interface Autoplay {
   /** Starts a full interval from now (after any navigation). */

@@ -3,6 +3,7 @@
  *
  * @module shared/components/entity-page/types
  */
+import type { TablerIcon } from '@tabler/icons-react'
 
 /** Shape of the hero image: cover art, portrait, round avatar or logo. */
 export type EntityImageShape = 'poster' | 'portrait' | 'round' | 'logo'
@@ -22,6 +23,8 @@ export interface EntityTab {
   id: string
   label: string
   href: string
+  /** Decorative glyph drawn before the label. */
+  Icon?: TablerIcon
   /** Item count shown after the label. */
   count?: number
 }

@@ -1,0 +1,112 @@
+/**
+ * Episode-only actions: language, server, quality, subtitles, speed, resume.
+ *
+ * @module domains/player/engines/episode/episode-controls
+ */
+import type { playerStore } from '@player/stores/use-player-store/store'
+import type { EngineEvent } from '@player/types'
+import { applyQuality } from './after-load'
+import type { EpisodeContext } from './context'
+import { finishOpen } from './finish-open'
+import type { QualityChoice } from './quality'
+import { candidatesOf, subtitlesOf } from './selection'
+import {
+  type EpisodeControls,
+  episodeSessionStore,
+  patchSession,
+} from './session'
+import { createSourceSwitch, pickLanguage, rememberLanguage } from './switch'
+import { syncSubtitleTracks } from './video'
+
+/** Controls plus the shared "reopen the current position" step. */
+export interface EpisodeControlsBundle {
+  public: EpisodeControls
+  /** Runs after failover reopened a source; resumes playback if it was. */
+  afterReopen: (wasPlaying: boolean) => Promise<void>
+}
+
+/** Builds the controls of an engine over its context. */
+export const createEpisodeControls = (
+  ctx: EpisodeContext,
+  store: typeof playerStore,
+  emit: (event: EngineEvent) => void = () => undefined
+): EpisodeControlsBundle => {
+  const { video } = ctx
+  const switchSource = createSourceSwitch(ctx, emit)
+  const resumeIf = (wasPlaying: boolean) =>
+    wasPlaying ? video.play().catch(() => undefined) : undefined
+  /** Closes the resume prompt; the ask card also starts playback. */
+  const answerResume = () => {
+    const isAsk = episodeSessionStore.getState().resume.prompt === 'ask'
+    patchSession({ resume: { prompt: 'none', savedAt: 0 } })
+    if (isAsk) void resumeIf(true)
+  }
+  return {
+    afterReopen: async (wasPlaying) => {
+      await finishOpen(ctx, video.currentTime)
+      await resumeIf(wasPlaying)
+    },
+    public: {
+      selectLanguage: (key) => pickLanguage(ctx, key, switchSource),
+      selectServer(id) {
+        const source = candidatesOf(ctx).find((entry) => entry.id === id)
+        if (!source) return
+        void switchSource({
+          label: source.serverName ?? 'server',
+          apply: () => ctx.failover.select(id),
+        })
+      },
+      selectQuality(choice: QualityChoice) {
+        const { quality } = store.getState().prefs.video
+        const next =
+          choice === 'auto'
+            ? { mode: 'auto' as const, height: quality.height }
+            : { mode: 'fixed' as const, height: choice.height }
+        const setQuality = (value: typeof quality) =>
+          store.setState((state) => ({
+            prefs: {
+              ...state.prefs,
+              video: { ...state.prefs.video, quality: value },
+            },
+          }))
+        setQuality(next)
+        const { switchTo } = applyQuality(ctx, choice)
+        if (switchTo === undefined) return
+        void switchSource({
+          label: choice === 'auto' ? 'auto quality' : `${choice.height}p`,
+          apply: () => ctx.failover.select(switchTo),
+          undo: () => setQuality(quality),
+        })
+      },
+      selectSubtitle(language) {
+        ctx.isSubtitleOff = language === null
+        rememberLanguage(ctx)
+        const tracks = subtitlesOf(ctx)
+        const label = tracks.find((t) => t.srcLang === language)?.label ?? null
+        patchSession({
+          subtitleLanguage: label === null ? null : language,
+          isSubtitleOff: language === null,
+        })
+        syncSubtitleTracks(video, tracks, label, ctx.createTrack)
+        ctx.watchCues?.()
+      },
+      setRate(rate) {
+        video.playbackRate = rate
+        store.setState((state) => ({ playback: { ...state.playback, rate } }))
+      },
+      restartFromStart() {
+        video.currentTime = 0
+        answerResume()
+      },
+      dismissResume: answerResume,
+      togglePip() {
+        if (ctx.pip) return void ctx.pip.toggle()
+        const isActive = document.pictureInPictureElement === video
+        const action = isActive
+          ? document.exitPictureInPicture()
+          : video.requestPictureInPicture()
+        action.catch(() => undefined)
+      },
+    },
+  }
+}

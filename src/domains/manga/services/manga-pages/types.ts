@@ -5,7 +5,7 @@
  */
 
 /** One page as the reader consumes it. */
-export interface MangaPageItem {
+interface MangaPageItem {
   index: number
   /** Signed same-origin proxy URL; the provider URL never reaches the client. */
   url: string

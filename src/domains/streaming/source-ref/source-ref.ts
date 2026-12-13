@@ -11,7 +11,7 @@
  */
 import {
   PROVIDER_KEY_PATTERN,
-  SOURCE_AUDIO_TRACKS,
+  type SOURCE_AUDIO_TRACKS,
   SOURCE_REF_PATTERN,
 } from './constants'
 

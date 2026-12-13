@@ -1,0 +1,49 @@
+---
+/**
+ * SongBreadcrumb — `MUSIC › ANIME OR ARTIST › SONG` trail above the player.
+ *
+ * @module domains/music/components/song-breadcrumb
+ * @remarks
+ * Presentational. The music index and the middle crumb are links; the song is
+ * plain text marked `aria-current="page"`. Without a middle crumb it is left out.
+ *
+ * @example
+ * ```astro
+ * <SongBreadcrumb contextLabel="Sousou no Frieren" contextHref="/anime/52991" title="Yuusha" />
+ * ```
+ */
+interface Props {
+  /** Anime or artist the song belongs to. */
+  contextLabel?: string
+  /** Page of that anime; the label is plain text without it. */
+  contextHref?: string
+  title: string
+}
+
+const { contextLabel, contextHref, title } = Astro.props as Props
+const link =
+  'text-on-surface-muted decoration-border-strong hover:text-on-surface underline underline-offset-4'
+---
+
+<nav
+  aria-label="Breadcrumb"
+  class="font-label text-on-surface-subtle flex flex-wrap items-center gap-2 text-[11px] tracking-[0.18em] uppercase"
+>
+  <a href="/search/music" class={link}>Music</a>
+  {
+    contextLabel && (
+      <>
+        <span aria-hidden="true">›</span>
+        {contextHref ? (
+          <a href={contextHref} class={link}>
+            {contextLabel}
+          </a>
+        ) : (
+          <span>{contextLabel}</span>
+        )}
+      </>
+    )
+  }
+  <span aria-hidden="true">›</span>
+  <b class="text-on-surface font-normal" aria-current="page">{title}</b>
+</nav>

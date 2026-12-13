@@ -1,0 +1,70 @@
+---
+/**
+ * MangaSectionNav — in-page tab bar of the manga detail page.
+ *
+ * @module domains/manga/components/manga-section-nav
+ * @remarks
+ * Drawn after the mockup tabs (Overview, Chapters, Characters, Staff,
+ * Related). The manga page is a single scroll, so each tab is a plain
+ * `#hash` link to its section (works without JS); the script only keeps
+ * `aria-current` on the tab of the last hash. Lists only the given
+ * sections; renders nothing with fewer than two. Scrolls horizontally on
+ * narrow screens; every link is a ≥44px target.
+ *
+ * @example
+ * ```astro
+ * <MangaSectionNav sections={[{ id: 'overview', label: 'Overview' }]} />
+ * ```
+ */
+interface Section {
+  /** Id of the page section the tab jumps to. */
+  id: string
+  label: string
+}
+
+interface Props {
+  sections: Section[]
+}
+
+const { sections } = Astro.props as Props
+---
+
+{
+  sections.length > 1 && (
+    <nav
+      aria-label="Manga sections"
+      data-manga-tabs
+      class="border-border mx-auto mt-9 max-w-[100rem] border-b px-4 md:px-8"
+    >
+      <ul class="-mb-px flex gap-1 overflow-x-auto">
+        {sections.map(({ id, label }, index) => (
+          <li class="shrink-0">
+            <a
+              href={`#${id}`}
+              aria-current={index === 0 ? 'true' : undefined}
+              class="font-label text-on-surface-muted hover:text-on-surface aria-[current=true]:text-on-surface aria-[current=true]:border-editorial-accent focus-visible:outline-focus inline-flex min-h-11 items-center border-b-2 border-transparent px-3 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2"
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<script>
+  const init = (): void => {
+    for (const nav of document.querySelectorAll('[data-manga-tabs]')) {
+      nav.addEventListener('click', (event) => {
+        const link = (event.target as Element).closest('a')
+        if (!link) return
+        for (const tab of nav.querySelectorAll('a')) {
+          tab.toggleAttribute('aria-current', false)
+          if (tab === link) tab.setAttribute('aria-current', 'true')
+        }
+      })
+    }
+  }
+  document.addEventListener('astro:page-load', init)
+</script>

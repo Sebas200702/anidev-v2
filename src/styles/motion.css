@@ -14,6 +14,50 @@
   --animate-orbit-reverse: orbit 70s linear infinite reverse;
   --animate-vinyl: orbit 9s linear infinite;
 
+  /* Centered play button: the glyph swap and the fade-in on (re)appearing. */
+  --animate-center-swap: center-swap 120ms ease-out both;
+
+  /* Entity-page charts: bars grow from their baseline (columns upwards, rows
+     rightwards), then their numbers fade in. Delay is set per bar. */
+  --animate-bar-grow-y: bar-grow-y 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-bar-grow-x: bar-grow-x 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-bar-fade: bar-fade 300ms ease-out 350ms both;
+
+  @keyframes bar-grow-y {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes bar-grow-x {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes bar-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes center-swap {
+    0% {
+      transform: scale(0.8);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
   @keyframes prompt-slide {
     0% {
       transform: translateX(-35%);

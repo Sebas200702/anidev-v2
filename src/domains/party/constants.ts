@@ -18,9 +18,6 @@ export const MAX_ROOM_CODE_ATTEMPTS = 5
 export const DEFAULT_ROOM_LIST_LIMIT = 20
 export const MAX_ROOM_LIST_LIMIT = 50
 
-/** Seconds between member heartbeats. */
-export const HEARTBEAT_INTERVAL_SECONDS = 25
-
 /** Seconds without activity after which a room is closed. */
 export const ROOM_IDLE_CLOSE_SECONDS = 300
 

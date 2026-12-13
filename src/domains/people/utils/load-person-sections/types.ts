@@ -4,6 +4,7 @@
  * @module domains/people/utils/load-person-sections/types
  */
 import type { PersonCredit, PersonStats, PersonVoice } from '@people/types'
+import type { PersonFilter } from '@people/utils/person-filter'
 
 /** A page of a list and the size of the whole list. */
 export interface PersonListPage<T> {
@@ -24,4 +25,11 @@ export interface PersonSections {
   backdropUrl?: string
   /** 1-based page of the active full tab. */
   page: number
+  /** The filtered list of the Credits / Roles tab; absent without a filter. */
+  filtered?: PersonFilteredList
+}
+
+/** One page of the works behind a decade or position filter. */
+export interface PersonFilteredList extends PersonListPage<PersonCredit> {
+  filter: PersonFilter
 }

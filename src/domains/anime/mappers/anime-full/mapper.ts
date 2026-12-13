@@ -97,6 +97,7 @@ export const mapAnimeToFullDetails = ({
     themes: themes.map((t) => ({ name: t.name, malId: t.malId })),
     demographics: demographics.map((d) => ({ name: d.name, malId: d.malId })),
     synopsis: anime.synopsis ?? 'No synopsis available.',
+    trailerYoutubeId: anime.trailerYoutubeId ?? null,
     media: media.map((m, position) => ({
       mediaType: m.mediaType,
       src: mediaItems[position].url,

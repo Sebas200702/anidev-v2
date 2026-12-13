@@ -9,7 +9,7 @@ import { mapMangaListRows } from '@search/mappers/search-result-row'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
 
 /** Label of an anime card: the work it adapts is the viewed one. */
-export const ANIME_RELATION_LABEL = 'Anime'
+const ANIME_RELATION_LABEL = 'Anime'
 
 /** One card of the section: an anime poster or a printed-work cover. */
 export type RelatedItem =

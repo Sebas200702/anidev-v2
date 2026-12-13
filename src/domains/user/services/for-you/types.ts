@@ -41,7 +41,7 @@ export type RawMix = Omit<StoredMix, 'seed'> & {
 }
 
 /** A mix as listed. */
-export interface MixSummary {
+interface MixSummary {
   key: string
   kind: MixKind
   seed?: MixSeed

@@ -1,0 +1,50 @@
+/**
+ * Waiting for a `<video>` element to become playable.
+ *
+ * @module domains/player/engines/episode/driver/ready
+ */
+import { createStartupStallWatch } from '../failover'
+
+/**
+ * Resolves on `canplay`; rejects on a media error, a startup stall or when
+ * `signal` aborts (the abort rejects with an `AbortError`).
+ *
+ * @param video - Element whose source was just set
+ * @param signal - Cancels the wait
+ * @param onFail - Releases the source on any rejection
+ * @param stallMs - Startup stall limit (defaults to the failover one)
+ */
+export const waitUntilPlayable = (
+  video: HTMLVideoElement,
+  signal: AbortSignal,
+  onFail: () => void,
+  stallMs?: number
+) =>
+  new Promise<void>((resolve, reject) => {
+    const stall = createStartupStallWatch(
+      () => fail(new Error('startup-stall')),
+      stallMs
+    )
+    const cleanup = () => {
+      stall.dispose()
+      video.removeEventListener('canplay', onCanPlay)
+      video.removeEventListener('error', onError)
+      signal.removeEventListener('abort', onAbort)
+    }
+    const fail = (error: Error) => {
+      cleanup()
+      onFail()
+      reject(error)
+    }
+    const onCanPlay = () => {
+      cleanup()
+      resolve()
+    }
+    const onError = () => fail(new Error('media-error'))
+    const onAbort = () =>
+      fail(new DOMException('Load aborted', 'AbortError') as Error)
+    if (signal.aborted) return onAbort()
+    video.addEventListener('canplay', onCanPlay)
+    video.addEventListener('error', onError)
+    signal.addEventListener('abort', onAbort)
+  })

@@ -131,3 +131,44 @@ parameters SHALL behave exactly as before.
 
 - **WHEN** a client requests `GET /api/manga?yearFrom=2020&yearTo=2010`
 - **THEN** the response is `400 VALIDATION_ERROR` and no query runs
+
+### Requirement: Multilingual chapter sources
+
+The scraper resolves chapters from many providers; the first provider that
+serves a language wins per chapter, in this chain order: `mangadex` (en, es,
+es-419, pt-BR, fr, it, id, ru, de, pl, tr, ar, vi, th, zh-Hans, zh-Hant, ko, ja,
+uk, ro, hu, bg, el, hi, fa, ca, he, cs), `novelcool` (en, es, pt-BR, fr, it, de),
+`mangakatana` (en), `mangapill` (en), `inmanga` (es), `mangaflix` (pt-BR),
+`mangalivre` (pt-BR), `weebcentral` (en), `manhwaweb` (es). A provider that
+fails is skipped and replaced by editing the scraper resolver.
+
+#### Scenario: Language picker
+
+- WHEN a work has chapters in several languages
+- THEN the chapter list `<select>` lists only languages that have stored
+  chapters, labelled by name with the chapter count, the remembered language
+  (`manga-language` cookie, set on change) first and the rest by chapter count
+- AND `languages[]` from `POST /v1/resolve-manga` is passed through additively
+  and may be absent; the stored chapters stay the source of truth
+
+#### Scenario: Preferred language without chapters
+
+- WHEN the remembered or requested language has no chapters
+- THEN the best available language is shown with the notice
+  "No chapters in <language> yet. Showing <language>."
+
+### Requirement: Page image proxy hosts
+
+Page images are fetched server-side through `GET /api/manga/image/:token`
+(HMAC-signed, expiring). The host guard accepts only `https` URLs on public DNS
+names (no IP literals, `localhost` or internal suffixes; every redirect hop is
+re-validated). Known CDNs get a default `Referer`, overridden by the headers the
+scraper returns with the pages: `*.mangakatana.com`, `cdn.readdetectiveconan.com`
+(`https://mangapill.com/`), `cdn1.intomanga.com`, `static.mangaflix.net`,
+`*.movietop.cc` (NovelCool), `uploads.mangadex.org`, `*.mangadex.network`.
+Look-alike hosts (`movietop.cc.evil.com`) never inherit a profile.
+
+#### Scenario: Expiring image URLs
+
+- WHEN an image comes from a MangaDex@Home node (`*.mangadex.network`)
+- THEN it is cached for 10 minutes, while other hosts keep the 30 minute TTL

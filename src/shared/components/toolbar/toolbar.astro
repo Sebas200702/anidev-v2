@@ -10,10 +10,10 @@
  * `.button-*` classes so the toolbar matches the Astro {@link Button}.
  */
 import {
-  IconArrowsShuffle,
   IconChevronsUp,
   IconMenu2,
   IconPlayerPlay,
+  IconSettings,
   IconX,
 } from '@tabler/icons-react'
 
@@ -32,7 +32,7 @@ const ICON_CLASS = 'size-5'
 
 <article
   data-toolbar
-  class="bg-surface-raised border-border absolute right-4 bottom-20 z-100 flex flex-col gap-1 rounded-full border p-1"
+  class="bg-surface-raised border-border absolute right-4 bottom-[max(5rem,var(--player-mini-lift,0px))] z-100 flex flex-col gap-1 rounded-full border p-1"
 >
   <button
     type="button"
@@ -47,19 +47,21 @@ const ICON_CLASS = 'size-5'
   <div data-toolbar-actions class="hidden flex-col gap-1 transition-all ease-in-out">
     <button
       type="button"
+      data-toolbar-play
       class="button-primary p-2!"
-      aria-label="Play"
-      title="Play"
+      aria-label="Play or pause"
+      title="Play or pause"
     >
       <IconPlayerPlay className={ICON_CLASS} strokeWidth={2} />
     </button>
     <button
       type="button"
+      data-toolbar-prefs
       class="button-primary p-2!"
-      aria-label="Random anime"
-      title="Random anime"
+      aria-label="Player preferences"
+      title="Player preferences"
     >
-      <IconArrowsShuffle className={ICON_CLASS} strokeWidth={2} />
+      <IconSettings className={ICON_CLASS} strokeWidth={2} />
     </button>
   </div>
 

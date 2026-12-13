@@ -4,3 +4,4 @@
  * @module domains/streaming/signing
  */
 export * from './signer'
+export * from './storyboard'

@@ -1,0 +1,55 @@
+---
+/**
+ * MangaDockBarShowcase — static render of the docked manga bar for
+ * `/showcase`.
+ *
+ * @module domains/player/components/MangaDockBar/MangaDockBarShowcase
+ */
+import { MangaDockBarView } from './MangaDockBarView'
+import type { MangaDockBarViewProps } from './MangaDockBarView'
+
+type Props = Pick<
+  MangaDockBarViewProps,
+  | 'counter'
+  | 'sections'
+  | 'position'
+  | 'total'
+  | 'direction'
+  | 'mode'
+  | 'language'
+  | 'languages'
+  | 'fit'
+  | 'zoomLabel'
+  | 'metaLine'
+  | 'hasNextChapter'
+  | 'isTrayOpen'
+  | 'isChaptersOpen'
+  | 'hasChapters'
+  | 'isImmersive'
+  | 'enhance'
+  | 'openMenu'
+>
+
+const props = Astro.props as Props
+const noop = () => {}
+---
+
+<div class="pt-52">
+  <MangaDockBarView
+    {...props}
+    onNextPage={noop}
+    onSeek={noop}
+    onNextChapter={noop}
+    onMenu={noop}
+    onMode={noop}
+    onDirection={noop}
+    onLanguage={noop}
+    onFit={noop}
+    onResetZoom={noop}
+    onTray={noop}
+    onChapters={noop}
+    onQueue={noop}
+    onSettings={noop}
+    onFullscreen={noop}
+  />
+</div>

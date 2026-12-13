@@ -19,7 +19,7 @@ export const ACCENTED_CHARACTERS = 'áàâäãåāéèêëēíìîïīóòôöõ
 export const UNACCENTED_CHARACTERS = 'aaaaaaaeeeeeiiiiioooooouuuuuncyy'
 
 /** POSIX class of the characters that make up a word. */
-export const WORD_CHARACTER_CLASS = '[:alnum:]'
+const WORD_CHARACTER_CLASS = '[:alnum:]'
 
 /** Regex of a run of non-word characters (word separators). */
 export const WORD_SEPARATOR_PATTERN = `[^${WORD_CHARACTER_CLASS}]+`

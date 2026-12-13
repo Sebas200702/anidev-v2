@@ -26,11 +26,3 @@ export const isMagazineNameSql = (title: SQL): SQL => sql`(
     SELECT 1 FROM producer_title other
     WHERE other.producer_id = ${title}.producer_id
       AND ${isMagazineTitleSql(sql.raw('other'))}))`
-
-/**
- * Whether the `producer_title` aliased `title` names an anime company.
- *
- * @param title - Alias of a `producer_title` row (a fixed identifier)
- */
-export const isCompanyNameSql = (title: SQL): SQL =>
-  sql`NOT ${isMagazineTitleSql(title)}`

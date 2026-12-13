@@ -1,0 +1,20 @@
+/**
+ * Public exports for the coordinator service unit.
+ *
+ * @module domains/player/services/coordinator
+ */
+export {
+  playbackControls,
+  setActiveControls,
+} from './controls'
+export type { PlaybackControls } from './controls'
+export {
+  getCrossfadeSeconds,
+  getNextUid,
+  shouldCrossfade,
+  shouldPreload,
+} from './preload'
+export { createCrossfader } from './crossfade'
+export type { Crossfader, Incoming } from './crossfade'
+export { createCoordinator } from './service'
+export type { Coordinator, CoordinatorDeps } from './service'

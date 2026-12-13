@@ -5,7 +5,7 @@
  */
 
 /** Grouped relation entry used while building full detail payloads. */
-export interface RelationGroupEntry {
+interface RelationGroupEntry {
   relatedId: number
   title: string
   url: string

@@ -39,8 +39,6 @@
     "@sentry/react": "10.43.0",
     "@tabler/icons-react": "^3.46.0",
     "@tailwindcss/vite": "4.2.1",
-    "@videojs/hlsjs-video": "10.8.0",
-    "@videojs/react": "10.8.0",
     "astro": "7.4.13",
     "better-auth": "1.7.14",
     "drizzle-orm": "0.45.4",
@@ -53,14 +51,15 @@
     "sharp": "0.35.5",
     "tailwind-animations": "1.0.1",
     "tailwindcss": "4.2.1",
-    "zod": "4.6.6"
+    "wanakana": "^5.3.1",
+    "zod": "4.6.6",
+    "zustand": "5.1.0"
   },
   "devDependencies": {
     "@astrojs/ts-content-mapper": "0.2.0",
     "@biomejs/biome": "^2.5.7",
     "@playwright/test": "^1.62.1",
     "@types/pg": "^8.11.10",
-    "@types/pino": "7.0.5",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitest/coverage-v8": "4.1.12",

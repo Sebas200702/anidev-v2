@@ -1,0 +1,71 @@
+---
+/**
+ * WatchEpisodeHeader — kicker, title, runtime and previous/next navigation of
+ * the episode page, shown above the player (episode mockup FIG. 01).
+ *
+ * @module domains/anime/components/watch-episode-header
+ */
+interface Props {
+  animeTitle: string
+  episodeNumber: number
+  title: string
+  duration?: string | null
+  aired?: string | null
+  previousEpisodeHref?: string
+  nextEpisodeHref?: string
+}
+
+const {
+  animeTitle,
+  episodeNumber,
+  title,
+  duration,
+  aired,
+  previousEpisodeHref,
+  nextEpisodeHref,
+} = Astro.props as Props
+const navButton =
+  'font-label focus-visible:outline-focus flex h-11 items-center rounded-editorial border-2 px-4 text-xs tracking-[0.18em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
+---
+
+<div class="flex flex-wrap items-start justify-between gap-6">
+  <div class="flex min-w-0 flex-col gap-2">
+    <span class="font-label text-editorial-ink text-[10px] tracking-[0.2em] uppercase">
+      {animeTitle} · Episode {episodeNumber}
+    </span>
+    <h1 class="font-heading text-2xl leading-tight font-bold text-neutral-50">
+      {title}
+    </h1>
+    {
+      (duration || aired) && (
+        <p class="flex gap-2.5 text-[13px] text-neutral-400">
+          {duration && <span>{duration}</span>}
+          {duration && aired && <span aria-hidden="true">·</span>}
+          {aired && <span>{aired}</span>}
+        </p>
+      )
+    }
+  </div>
+  <nav aria-label="Episodes" class="flex flex-none gap-2.5">
+    {
+      previousEpisodeHref && (
+        <a
+          href={previousEpisodeHref}
+          class:list={[navButton, 'border-neutral-400 text-neutral-50 hover:border-neutral-50']}
+        >
+          ‹ Previous
+        </a>
+      )
+    }
+    {
+      nextEpisodeHref && (
+        <a
+          href={nextEpisodeHref}
+          class:list={[navButton, 'border-brand-700 bg-brand-700 shadow-hard hover:bg-brand-800 text-neutral-50']}
+        >
+          Next ›
+        </a>
+      )
+    }
+  </nav>
+</div>
