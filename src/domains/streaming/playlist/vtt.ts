@@ -4,6 +4,7 @@
  * @module domains/streaming/playlist/vtt
  */
 
+import { repairMojibake } from '@utils/text-encoding'
 import { assToWebVtt, isAssScript } from './ass'
 
 /** Matches SRT cue timestamp ranges (`HH:MM:SS,mmm --> HH:MM:SS,mmm`). */
@@ -17,7 +18,12 @@ const SRT_TIMESTAMP_ARROW =
  * @returns Normalized WEBVTT text using LF line endings
  */
 export const normalizeToWebVtt = (rawText: string): string => {
-  const normalized = rawText.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+  const normalized = rawText
+    .replace(/^\uFEFF/, '')
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map(repairMojibake)
+    .join('\n')
   if (normalized.trimStart().startsWith('WEBVTT')) {
     return normalized
   }

@@ -3,6 +3,7 @@
  *
  * @module domains/streaming/services/streaming/read-text
  */
+import { decodeText } from '@utils/text-encoding'
 import { streamUpstreamError } from '../../errors'
 
 /**
@@ -39,5 +40,5 @@ export const readBoundedText = async (
     merged.set(chunk, offset)
     offset += chunk.byteLength
   }
-  return new TextDecoder().decode(merged)
+  return decodeText(merged)
 }

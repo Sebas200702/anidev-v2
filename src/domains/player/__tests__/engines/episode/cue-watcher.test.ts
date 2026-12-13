@@ -72,4 +72,16 @@ describe('createCueWatcher', () => {
       expect.objectContaining({ text: 'a b' }),
     ])
   })
+
+  it('repairs double-encoded cue text as a safety net', () => {
+    const track = fakeTrack()
+    const emit = vi.fn()
+    createCueWatcher(fakeVideo([track]), emit).watch()
+    track.activeCues = [vtt('cuÃ¡l â€” Â¿no?'), vtt('Ãngel')]
+    track.dispatchEvent(new Event('cuechange'))
+    expect(emit).toHaveBeenLastCalledWith([
+      expect.objectContaining({ text: 'cuál — ¿no?' }),
+      expect.objectContaining({ text: 'Ãngel' }),
+    ])
+  })
 })

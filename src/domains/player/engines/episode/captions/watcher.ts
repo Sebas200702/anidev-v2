@@ -7,6 +7,7 @@
  * and fires `cuechange`, but draws nothing, so our overlay is the only
  * renderer and looks the same docked, in the mini-player and fullscreen.
  */
+import { repairMojibake } from '@utils/text-encoding'
 import type { CueLike } from '@player/utils/subtitle-cues'
 
 /** The part of a `TextTrack` the watcher reads. */
@@ -29,7 +30,7 @@ const ASS_OVERRIDE = /\{\\[^}]*\}/g
 const asCue = (value: unknown): CueLike => {
   const cue = value as Partial<CueLike>
   return {
-    text: String(cue.text ?? '').replace(ASS_OVERRIDE, ''),
+    text: repairMojibake(String(cue.text ?? '').replace(ASS_OVERRIDE, '')),
     line: cue.line ?? 'auto',
     snapToLines: cue.snapToLines ?? true,
     position: cue.position ?? 'auto',
