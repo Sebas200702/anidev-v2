@@ -42,7 +42,7 @@ export function EpisodeFullscreenBarView(props: EpisodeFullscreenBarViewProps) {
     <div
       data-player-region
       data-hidden={props.isHidden}
-      className="from-surface/85 pointer-events-auto absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-linear-to-t to-transparent px-4 pt-10 pb-2 transition-opacity duration-150 data-[hidden=true]:pointer-events-none data-[hidden=true]:opacity-0 max-sm:px-3 motion-reduce:transition-none"
+      className="from-surface/85 pointer-events-auto absolute inset-x-0 bottom-0 z-30 flex flex-col gap-1 bg-linear-to-t to-transparent px-4 pt-10 pb-2 transition-opacity duration-150 data-[hidden=true]:pointer-events-none data-[hidden=true]:opacity-0 max-sm:px-3 motion-reduce:transition-none"
     >
       <Timeline
         position={props.position}
