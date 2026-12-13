@@ -14,6 +14,7 @@ import type { StaleResult } from '@lib/cache/cache-store-types'
 import { mangaChaptersService } from '../../services/manga-chapters'
 import type { MangaChaptersState } from '../../services/manga-chapters'
 import { mangaFullService } from '../../services/manga-full'
+import { mangaResolveService } from '../../services/manga-resolve'
 import {
   MANGA_REFRESH_WAIT_MS,
   mangaRefresher,
@@ -78,5 +79,8 @@ export const resolveMangaPage = async ({
     await Promise.race([refreshing, delay(MANGA_REFRESH_WAIT_MS)])
     state = await mangaChaptersService.list(malId, language)
   }
+  // A language nothing is stored for starts its own resolve (or joins the
+  // running one) and the page hydrates it, instead of staying empty.
+  state = await mangaResolveService.ensureChapters(malId, state, language)
   return { kind: 'ok', manga, state }
 }

@@ -10,4 +10,6 @@ export interface MangaRefreshTarget {
   title?: string
   synonyms?: string[]
   languages?: string[]
+  /** Scopes state, cooldown and in-flight to one language; also sent to the scraper as a hint. */
+  language?: string
 }

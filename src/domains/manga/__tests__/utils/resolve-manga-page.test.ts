@@ -11,12 +11,16 @@ const mocks = vi.hoisted(() => ({
   getFull: vi.fn(),
   list: vi.fn(),
   refreshInBackground: vi.fn(async () => false),
+  ensureChapters: vi.fn(async (_id: number, state: unknown) => state),
 }))
 vi.mock('../../services/manga-full', () => ({
   mangaFullService: { getMangaFullByMalId: mocks.getFull },
 }))
 vi.mock('../../services/manga-chapters', () => ({
   mangaChaptersService: { list: mocks.list },
+}))
+vi.mock('../../services/manga-resolve', () => ({
+  mangaResolveService: { ensureChapters: mocks.ensureChapters },
 }))
 vi.mock('../../services/manga-refresh', () => ({
   MANGA_REFRESH_WAIT_MS: 5,
@@ -106,5 +110,17 @@ describe('resolveMangaPage', () => {
     mocks.list.mockResolvedValue(empty)
     const result = await resolveMangaPage({ malId: '2', slug: 'berserk' })
     expect(result).toMatchObject({ kind: 'ok', state: empty })
+  })
+
+  it('asks for the wanted language when it is not stored', async () => {
+    mocks.list.mockResolvedValue(filled)
+    mocks.ensureChapters.mockResolvedValue({ ...filled, pending: true })
+    const result = await resolveMangaPage({
+      malId: '2',
+      slug: 'berserk',
+      language: 'es',
+    })
+    expect(mocks.ensureChapters).toHaveBeenCalledWith(2, filled, 'es')
+    expect(result).toMatchObject({ kind: 'ok', state: { pending: true } })
   })
 })

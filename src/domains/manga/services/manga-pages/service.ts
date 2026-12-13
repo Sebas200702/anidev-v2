@@ -16,6 +16,7 @@ import {
 } from '../../cache/manga-source-health'
 import { mangaChapterRepository } from '../../repositories/manga-chapter'
 import { mangaProviderClient } from '../manga-provider-client'
+import { mangaResolveService } from '../manga-resolve'
 import {
   MANGA_IMAGE_PROXY_PATH,
   mintMangaImageToken,
@@ -78,6 +79,9 @@ export const mangaPagesService = {
         })),
       }
     }
+    // Every stored ref failed: they may be stale, so re-resolve the language
+    // in the background (cooldown-gated) for the reader's next attempt.
+    void mangaResolveService.refreshLanguage(mangaId, found.language)
     return { chapter, provider: null, pages: [] }
   },
 }

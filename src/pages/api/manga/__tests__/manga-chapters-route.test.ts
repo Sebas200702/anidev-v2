@@ -20,12 +20,16 @@ vi.mock('@config/env', () => ({
 }))
 
 const mocks = vi.hoisted(() => ({
+  ensureChapters: vi.fn(),
   list: vi.fn(),
   getPages: vi.fn(),
   fetchImage: vi.fn(),
 }))
 vi.mock('@manga/services/manga-chapters', () => ({
   mangaChaptersService: { list: mocks.list },
+}))
+vi.mock('@manga/services/manga-resolve', () => ({
+  mangaResolveService: { ensureChapters: mocks.ensureChapters },
 }))
 vi.mock('@manga/services/manga-pages', () => ({
   mangaPagesService: { getPages: mocks.getPages },
@@ -50,7 +54,10 @@ const call = (route: unknown, params: Record<string, string>, query = '') =>
     url: new URL(`http://localhost:4321/api/manga/x${query}`),
   })
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  mocks.ensureChapters.mockImplementation(async (_id, state) => state)
+})
 
 describe('GET /api/manga/:malId/chapters', () => {
   it('returns the state with no-store and forwards the language', async () => {
@@ -75,6 +82,19 @@ describe('GET /api/manga/:malId/chapters', () => {
     expect(body.data.pending).toBe(true)
     expect(body.data.chapters[0].providers).toEqual(['mangadex'])
     expect(mocks.list).toHaveBeenCalledWith(13, 'es-419')
+  })
+
+  it('answers pending while a resolve for the asked language runs', async () => {
+    const stored = {
+      chapters: [],
+      languages: [{ language: 'en', count: 4 }],
+      pending: false,
+    }
+    mocks.list.mockResolvedValue(stored)
+    mocks.ensureChapters.mockResolvedValue({ ...stored, pending: true })
+    const response = await call(chaptersRoute, { malId: '116778' }, '?lang=es')
+    expect((await response.json()).data.pending).toBe(true)
+    expect(mocks.ensureChapters).toHaveBeenCalledWith(116778, stored, 'es')
   })
 
   it('rejects a non numeric malId', async () => {

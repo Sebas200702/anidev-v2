@@ -9,8 +9,10 @@
  *
  * Returns the stored chapters of one language (default: the language with the
  * most chapters), the languages available and a `pending` flag that stays
- * `true` while slower providers still hydrate chapters. The reader polls it
- * silently after the page rendered. It never triggers a provider refresh.
+ * `true` while chapters are still being found. When the manga (or the asked
+ * language) has no stored chapters it starts a resolve for it, deduped and
+ * cooldown-gated per manga and language, and answers `pending` at once; the
+ * client polls.
  *
  * @see {@link getMangaChaptersSchema} — request validation schema
  * @see {@link mangaChaptersResponseSchema} — response validation schema
@@ -24,6 +26,7 @@ import {
   mangaChaptersResponseSchema,
 } from '@manga/schemas/manga-chapters-schema'
 import { mangaChaptersService } from '@manga/services/manga-chapters'
+import { mangaResolveService } from '@manga/services/manga-resolve'
 
 type ChaptersContext = APIContext & {
   validated: { params: { malId: number }; query: { lang?: string } }
@@ -51,12 +54,11 @@ type ChaptersContext = APIContext & {
 export const GET: APIRoute = withZodValidation(getMangaChaptersSchema)(
   withErrorHandling(
     async ({ validated }: ChaptersContext) => {
-      const state = await mangaChaptersService.list(
-        validated.params.malId,
-        validated.query.lang
-      )
+      const { malId } = validated.params
+      const { lang } = validated.query
+      const stored = await mangaChaptersService.list(malId, lang)
       return {
-        data: state,
+        data: await mangaResolveService.ensureChapters(malId, stored, lang),
         status: 200,
         headers: new Headers({ 'Cache-Control': 'no-store' }),
       }

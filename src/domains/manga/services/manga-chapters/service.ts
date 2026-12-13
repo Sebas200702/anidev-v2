@@ -60,7 +60,7 @@ export const mangaChaptersService = {
   async list(malId: number, language?: string): Promise<MangaChaptersState> {
     const [languages, pending] = await Promise.all([
       mangaChapterRepository.getLanguageSummary(malId),
-      isMangaPending(malId),
+      isMangaPending(malId, language),
     ])
     if (languages.length === 0) return { chapters: [], languages, pending }
 

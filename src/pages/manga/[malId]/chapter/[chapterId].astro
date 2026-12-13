@@ -16,6 +16,7 @@ import Base from '@layouts/base-layout.astro'
 import { mangaChapterRepository } from '@manga/repositories/manga-chapter'
 import { mangaChaptersService } from '@manga/services/manga-chapters'
 import { mangaFullService } from '@manga/services/manga-full'
+import { mangaResolveService } from '@manga/services/manga-resolve'
 import {
   buildChapterHref,
   buildMangaHref,
@@ -39,6 +40,13 @@ const found = await mangaChapterRepository
   .getChapterSources(malId, chapterId)
   .catch(() => null)
 if (!found) {
+  // A stale chapter id (stored chapters were rebuilt): ask the scraper again
+  // in the background so the manga page has fresh ones next time.
+  void mangaResolveService.ensureChapters(
+    malId,
+    { chapters: [], languages: [], pending: false },
+    undefined
+  )
   return Astro.rewrite('/404')
 }
 const chapter = { number: Number(found.number), language: found.language }
@@ -46,6 +54,9 @@ const [state, full] = await Promise.all([
   mangaChaptersService.list(malId, chapter.language).catch(() => null),
   mangaFullService.getMangaFullByMalId(malId).catch(() => null),
 ])
+if (state && state.chapters.length === 0) {
+  void mangaResolveService.refreshLanguage(malId, chapter.language)
+}
 const { previous, next } = findChapterNeighbours(state?.chapters ?? [], chapterId)
 const title = full?.value.title ?? 'Manga'
 const backHref = full ? buildMangaHref(malId, full.value.slug) : '/'

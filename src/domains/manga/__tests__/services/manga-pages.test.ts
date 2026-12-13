@@ -26,6 +26,13 @@ const health = vi.hoisted(() => ({
 }))
 vi.mock('../../cache/manga-source-health', () => health)
 
+const resolve = vi.hoisted(() => ({
+  refreshLanguage: vi.fn(async () => true),
+}))
+vi.mock('../../services/manga-resolve', () => ({
+  mangaResolveService: resolve,
+}))
+
 const { mangaPagesService } = await import('../../services/manga-pages')
 
 const chapter = {
@@ -109,5 +116,23 @@ describe('mangaPagesService.getPages', () => {
     const result = await mangaPagesService.getPages(13, 7)
     expect(result.pages).toEqual([])
     expect(result.provider).toBeNull()
+  })
+
+  it('asks for a fresh resolve of the chapter language when every provider fails', async () => {
+    repo.getChapterSources.mockResolvedValue(chapter)
+    client.requestPages.mockResolvedValue({ status: 'failed' })
+    await mangaPagesService.getPages(13, 7)
+    expect(resolve.refreshLanguage).toHaveBeenCalledWith(13, 'es-419')
+  })
+
+  it('does not trigger a resolve when a provider answers', async () => {
+    repo.getChapterSources.mockResolvedValue(chapter)
+    client.requestPages.mockResolvedValue({
+      status: 'ok',
+      pages: ['https://cdn/1.jpg'],
+      headers: {},
+    })
+    await mangaPagesService.getPages(13, 7)
+    expect(resolve.refreshLanguage).not.toHaveBeenCalled()
   })
 })
