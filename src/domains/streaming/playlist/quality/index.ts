@@ -3,9 +3,22 @@
  *
  * @module domains/streaming/playlist/quality
  */
-export * from './classifier'
-export * from './constants'
-export * from './helpers'
-export * from './master'
-export * from './siblings'
-export * from './types'
+export { classifyPlaylist } from './classifier'
+export { SIBLING_STRIPPED_ATTRIBUTES, SYNTH_ATTRIBUTES } from './constants'
+export {
+  estimateBandwidth,
+  inferHeight,
+  parsePlaylist,
+  stripAttributes,
+} from './helpers'
+export { annotateResolutions, scaleBandwidth, synthesizeMaster } from './master'
+export { buildSiblingCandidates, planSiblings } from './siblings'
+export type {
+  ClassifyInput,
+  HlsVariant,
+  ParsedPlaylist,
+  QualityCase,
+  SiblingCandidate,
+  SiblingPlan,
+  SynthVariant,
+} from './types'

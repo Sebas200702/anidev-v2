@@ -3,6 +3,7 @@
  *
  * @module domains/streaming/services/variant-probe/types
  */
+import type { SiblingCandidate } from '../../playlist/quality'
 
 /** HEAD request against a candidate URL (injected so tests mock the network). */
 export type HeadFetch = (url: string) => Promise<Response>
@@ -21,4 +22,15 @@ export interface NormalizeQualityInput {
   hasPeerSources: boolean
   /** HEAD transport used by the probe. */
   headFetch: HeadFetch
+}
+
+/** Outcome of probing the predicted siblings. */
+export interface ProbeOutcome {
+  /** Siblings that answered `200` + `mpegurl`. */
+  alive: SiblingCandidate[]
+  /**
+   * `false` when any candidate threw, timed out or got a transient status, or
+   * the host was refused: the outcome must not be cached.
+   */
+  complete: boolean
 }

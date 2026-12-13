@@ -3,24 +3,45 @@
  *
  * @module domains/streaming/playlist/quality/master
  */
-import { ESTIMATED_BANDWIDTH } from './constants'
-import { inferHeight, parsePlaylist } from './helpers'
+import {
+  estimateBandwidth,
+  inferHeight,
+  parsePlaylist,
+  widthOf,
+} from './helpers'
 import type { SynthVariant } from './types'
 
-const widthOf = (height: number): number =>
-  Math.round((height * 16) / 9 / 2) * 2
-
-const estimateBandwidth = (height: number): number =>
-  ESTIMATED_BANDWIDTH[height] ?? height * 5_000
+/**
+ * Scales a declared bandwidth to another height, linearly in height.
+ *
+ * @remarks Keeps a synthesized ladder monotonic: a higher height never gets a
+ * lower bandwidth than a lower one.
+ *
+ * @param declared - Declared BANDWIDTH of the known variant
+ * @param from - Height of the known variant
+ * @param to - Height to estimate
+ * @returns Estimated bits/s
+ */
+export const scaleBandwidth = (
+  declared: number,
+  from: number,
+  to: number
+): number => Math.round((declared * to) / from)
 
 /**
  * Builds a master playlist listing the given variants, highest first.
  *
+ * @remarks One variant per height: when two share a height the first given
+ * wins.
+ *
  * @param variants - Variants with absolute or relative URLs
- * @returns Master playlist text with estimated BANDWIDTH and 16:9 RESOLUTION
+ * @returns Master playlist text with 16:9 RESOLUTION and a BANDWIDTH (the
+ * known one, else estimated from the height)
  */
 export const synthesizeMaster = (variants: readonly SynthVariant[]): string => {
-  const entries = [...variants]
+  const seen = new Set<number>()
+  const entries = variants
+    .filter(({ height }) => !seen.has(height) && seen.add(height))
     .sort((a, b) => b.height - a.height)
     .flatMap(({ url, height, bandwidth, extraAttributes }) => [
       [
@@ -36,20 +57,27 @@ export const synthesizeMaster = (variants: readonly SynthVariant[]): string => {
 /**
  * Adds an inferred `RESOLUTION` to master variants that lack one (case B).
  *
- * @remarks Height comes from the variant URL path, else from BANDWIDTH; a
- * variant where neither tells is left untouched (the client labels it from
- * the level's video height).
+ * @remarks Height comes from the variant URL path, else from BANDWIDTH. A
+ * variant where neither tells, or whose inferred height another variant
+ * already has, is left untouched (the client labels it from the level's video
+ * height), so the menu never lists the same height twice. Line endings are
+ * normalized to LF.
  *
  * @param text - Raw master playlist
- * @param baseUrl - Upstream URL of the master
  * @returns The playlist with `RESOLUTION` filled where it was missing
  */
-export const annotateResolutions = (text: string, baseUrl: string): string => {
+export const annotateResolutions = (text: string): string => {
   const lines = text.split(/\r?\n/)
-  for (const variant of parsePlaylist(text).variants) {
+  const { variants } = parsePlaylist(text)
+  const taken = new Set(variants.flatMap(({ height }) => height ?? []))
+  const byBandwidth = [...variants].sort(
+    (a, b) => (b.bandwidth ?? 0) - (a.bandwidth ?? 0)
+  )
+  for (const variant of byBandwidth) {
     if (variant.height !== undefined) continue
     const height = inferHeight(variant.uri, variant.bandwidth)
-    if (height === undefined) continue
+    if (height === undefined || taken.has(height)) continue
+    taken.add(height)
     lines[variant.line] =
       `#EXT-X-STREAM-INF:${variant.attributes},RESOLUTION=${widthOf(height)}x${height}`
   }

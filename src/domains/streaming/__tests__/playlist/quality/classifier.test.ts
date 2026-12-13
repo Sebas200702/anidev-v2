@@ -4,7 +4,11 @@
  * @module domains/streaming/__tests__/playlist/quality/classifier
  */
 import { describe, expect, it } from 'vitest'
-import { classifyPlaylist, inferHeight } from '../../../playlist/quality'
+import {
+  classifyPlaylist,
+  estimateBandwidth,
+  inferHeight,
+} from '../../../playlist/quality'
 
 const MASTER_WITH_RESOLUTION = [
   '#EXTM3U',
@@ -101,10 +105,29 @@ describe('inferHeight', () => {
   it.each([
     ['https://cdn.example/hls/720/index.m3u8', undefined, 720],
     ['https://cdn.example/hls/ep_1080p.m3u8', undefined, 1080],
-    ['https://cdn.example/2024/index.m3u8', 2_500_000, 720],
+    ['https://cdn.example/2024/index.m3u8', 1_800_000, 720],
     ['https://cdn.example/index.m3u8', 5_000_000, 1080],
     ['https://cdn.example/index.m3u8', undefined, undefined],
+    ['https://cdn.example/2160/index.m3u8', undefined, 2160],
+    ['https://cdn.example/index.m3u8', 2_200_000, 1080],
+    ['https://cdn.example/index.m3u8', 1_300_000, 720],
   ])('%s + %s -> %s', (url, bandwidth, expected) => {
     expect(inferHeight(url, bandwidth)).toBe(expected)
+  })
+})
+
+describe('estimates round-trip through inference', () => {
+  it.each([1080, 720, 480, 360, 240])('%sp', (height) => {
+    const bandwidth = estimateBandwidth(height)
+    expect(inferHeight('https://cdn.example/index.m3u8', bandwidth)).toBe(
+      height
+    )
+  })
+
+  it('is strictly increasing with height', () => {
+    const heights = [240, 360, 480, 540, 720, 1080, 1440, 2160]
+    const values = heights.map(estimateBandwidth)
+    expect(values).toEqual([...values].sort((a, b) => a - b))
+    expect(new Set(values).size).toBe(values.length)
   })
 })

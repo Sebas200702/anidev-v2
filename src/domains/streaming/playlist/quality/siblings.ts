@@ -5,14 +5,55 @@
  */
 import { getSiblingPatterns } from '../../providers/variant-patterns'
 import { SIBLING_LADDER } from './constants'
-import type { SiblingCandidate } from './types'
+import type { SiblingCandidate, SiblingPlan } from './types'
+
+/**
+ * Plans the other qualities of a single-variant source.
+ *
+ * @remarks Patterns run on the URL pathname only, never on the host or the
+ * query, so a candidate differs from the source URL by one path token: same
+ * host, same query. The first provider pattern that finds a height token wins;
+ * its token is swapped for each height of the ladder other than the current
+ * one (at most 4 candidates), highest first.
+ *
+ * @param url - Absolute URL of the known media playlist
+ * @param provider - `episode_source.provider`
+ * @returns The current height and candidates, or `undefined` when the URL is
+ * not predictable
+ */
+export const planSiblings = (
+  url: string,
+  provider: string
+): SiblingPlan | undefined => {
+  const patterns = getSiblingPatterns(provider)
+  if (patterns.length === 0) return undefined
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  } catch {
+    return undefined
+  }
+  const { pathname } = parsed
+  for (const { match } of patterns) {
+    const found = match.exec(pathname)
+    const token = found?.[1]
+    if (!found || !token) continue
+    const at = found.index + found[0].indexOf(token)
+    const current = Number(token)
+    const candidates = SIBLING_LADDER.filter(
+      (height) => height !== current
+    ).map((height) => {
+      const next = new URL(parsed)
+      next.pathname = `${pathname.slice(0, at)}${height}${pathname.slice(at + token.length)}`
+      return { height, url: next.toString() }
+    })
+    return { height: current, candidates }
+  }
+  return undefined
+}
 
 /**
  * Builds the candidate URLs of the other qualities of a single-variant source.
- *
- * @remarks Uses the first provider pattern that finds a height token in the
- * URL and swaps the token for each height of {@linkcode SIBLING_LADDER}
- * other than the current one (at most 4 candidates), highest first.
  *
  * @param url - Absolute URL of the known media playlist
  * @param provider - `episode_source.provider`
@@ -21,19 +62,4 @@ import type { SiblingCandidate } from './types'
 export const buildSiblingCandidates = (
   url: string,
   provider: string
-): SiblingCandidate[] => {
-  for (const { match } of getSiblingPatterns(provider)) {
-    const found = match.exec(url)
-    if (!found?.[1]) continue
-    const current = Number(found[1])
-    return SIBLING_LADDER.filter((height) => height !== current).map(
-      (height) => ({
-        height,
-        url: url.replace(match, (whole, token: string) =>
-          whole.replace(token, String(height))
-        ),
-      })
-    )
-  }
-  return []
-}
+): SiblingCandidate[] => planSiblings(url, provider)?.candidates ?? []

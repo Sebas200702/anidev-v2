@@ -11,17 +11,20 @@
  */
 
 /**
- * Regex whose first capture group is the height token to substitute.
+ * Regex run on the URL pathname; its first capture group is the height token
+ * to substitute.
  */
 export interface SiblingPattern {
   match: RegExp
 }
 
+/** `/<height>/index.m3u8`, `/<height>p/index.m3u8`: right before the file name. */
 const PATH_SEGMENT: SiblingPattern = {
-  match: /\/(2160|1440|1080|720|480|360|240)(?=\/)/,
+  match: /\/(2160|1440|1080|720|480|360|240)(?=p?\/[^/]+\.m3u8$)/,
 }
+/** `ep_<height>p.m3u8`, `ep-<height>.m3u8`: on the file name only. */
 const SUFFIX_P: SiblingPattern = {
-  match: /[_-](2160|1440|1080|720|480|360|240)(?=p[._/]|p$)/,
+  match: /[_-](2160|1440|1080|720|480|360|240)(?=p?\.m3u8$)/,
 }
 
 /** Sibling patterns by lower-cased `episode_source.provider`. */

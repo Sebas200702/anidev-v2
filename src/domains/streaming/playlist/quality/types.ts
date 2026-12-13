@@ -56,7 +56,7 @@ export interface SynthVariant {
   height: number
   /** Known bandwidth; estimated from the height when omitted. */
   bandwidth?: number
-  /** Extra attributes copied verbatim (`SUBTITLES="subs"`, `CODECS=…`). */
+  /** Extra attributes copied verbatim (`SUBTITLES="subs"`). */
   extraAttributes?: string
 }
 
@@ -64,4 +64,11 @@ export interface SynthVariant {
 export interface SiblingCandidate {
   url: string
   height: number
+}
+
+/** Predicted siblings of a single-variant source. */
+export interface SiblingPlan {
+  /** Height of the known playlist, read from the matched path token. */
+  height: number
+  candidates: SiblingCandidate[]
 }

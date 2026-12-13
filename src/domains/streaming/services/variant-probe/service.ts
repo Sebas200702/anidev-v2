@@ -6,56 +6,62 @@
  * Runs on the manifest request, before the rewriter signs every URI, so
  * synthesized variant URLs are plain upstream URLs. Silent by design: any
  * failure returns the original playlist and the player never sees an error.
+ * It never waits for the network: a probe runs in the background and its
+ * cached result is used from the next request on.
  */
 import { logger } from '@utils/logger-util'
-import { getProbeResult, setProbeResult } from '../../cache/variant-probe'
+import { getProbeResult } from '../../cache/variant-probe'
 import {
   annotateResolutions,
-  buildSiblingCandidates,
   classifyPlaylist,
-  inferHeight,
   parsePlaylist,
+  planSiblings,
+  SIBLING_STRIPPED_ATTRIBUTES,
+  SYNTH_ATTRIBUTES,
+  scaleBandwidth,
+  stripAttributes,
   synthesizeMaster,
 } from '../../playlist/quality'
-import type { SiblingCandidate } from '../../playlist/quality/types'
-import { probeSiblings } from './probe'
 import type { NormalizeQualityInput } from './types'
-
-const STRIP_ATTRIBUTES = /(?:^|,)(?:BANDWIDTH|RESOLUTION)=[^,]*/g
-
-/** Attributes worth copying to every synthesized variant (groups, codecs). */
-const extraAttributesOf = (attributes: string): string =>
-  attributes.replace(STRIP_ATTRIBUTES, '').replace(/^,/, '')
-
-const loadSiblings = async (
-  { sourceId, provider, headFetch }: NormalizeQualityInput,
-  mediaUrl: string
-): Promise<SiblingCandidate[]> => {
-  const cached = await getProbeResult(sourceId, mediaUrl)
-  if (cached) return cached
-  const alive = await probeSiblings(
-    buildSiblingCandidates(mediaUrl, provider),
-    headFetch
-  )
-  await setProbeResult(sourceId, mediaUrl, alive)
-  return alive
-}
+import { warmProbeCache } from './warm'
 
 const synthesizeFromSingle = async (
   input: NormalizeQualityInput
 ): Promise<string> => {
-  const { text, baseUrl } = input
+  const { text, baseUrl, provider, sourceId, headFetch } = input
   const [only] = parsePlaylist(text).variants
   const mediaUrl = only ? new URL(only.uri, baseUrl).toString() : baseUrl
-  const height = inferHeight(mediaUrl)
-  if (height === undefined) return text
-  const siblings = await loadSiblings(input, mediaUrl)
+  const plan = planSiblings(mediaUrl, provider)
+  if (!plan) return text
+
+  const heights = await getProbeResult(sourceId, mediaUrl)
+  if (heights === undefined) {
+    void warmProbeCache(sourceId, mediaUrl, plan.candidates, headFetch)
+    return text
+  }
+  const siblings = plan.candidates.filter(({ height }) =>
+    heights.includes(height)
+  )
   if (siblings.length === 0) return text
 
-  const extraAttributes = only ? extraAttributesOf(only.attributes) : ''
+  const declared = only?.bandwidth
+  const attributes = only?.attributes ?? ''
   const master = synthesizeMaster([
-    { url: mediaUrl, height, bandwidth: only?.bandwidth, extraAttributes },
-    ...siblings.map((sibling) => ({ ...sibling, extraAttributes })),
+    {
+      url: mediaUrl,
+      height: plan.height,
+      bandwidth: declared,
+      extraAttributes: stripAttributes(attributes, SYNTH_ATTRIBUTES),
+    },
+    ...siblings.map(({ url, height }) => ({
+      url,
+      height,
+      bandwidth:
+        declared === undefined
+          ? undefined
+          : scaleBandwidth(declared, plan.height, height),
+      extraAttributes: stripAttributes(attributes, SIBLING_STRIPPED_ATTRIBUTES),
+    })),
   ])
   if (!only) return master
   const kept = text
@@ -67,9 +73,10 @@ const synthesizeFromSingle = async (
 /**
  * Normalizes the quality ladder of a resolved source playlist.
  *
- * @remarks `B` fills missing RESOLUTION, `C` probes predicted siblings (result
- * cached per source, long TTL) and synthesizes a master; `A`, `D` and `E` pass
- * through (`D` is exposed by the source list, never merged here).
+ * @remarks `B` fills missing RESOLUTION, `C` synthesizes a master from the
+ * cached probe of the predicted siblings (a miss serves the playlist as is and
+ * warms the cache in the background); `A`, `D` and `E` pass through (`D` is
+ * exposed by the source list, never merged here).
  *
  * @param input - Playlist, upstream URL, provider and HEAD transport
  * @returns The playlist to rewrite and serve; the input text on any failure
@@ -85,7 +92,7 @@ export const normalizePlaylistQuality = async (
       provider,
       hasPeerSources,
     })
-    if (qualityCase === 'B') return annotateResolutions(text, baseUrl)
+    if (qualityCase === 'B') return annotateResolutions(text)
     if (qualityCase === 'C') return await synthesizeFromSingle(input)
     return text
   } catch (error) {
