@@ -3,6 +3,25 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.41.0](https://github.com/Sebas200702/anidev-v2/compare/v0.40.1...v0.41.0) (2026-12-13)
+
+### Features
+
+- **media:** rotate banner and clear art, skipping low-resolution images ([1ee6a7c](https://github.com/Sebas200702/anidev-v2/commit/1ee6a7caa941e2e404f0369ec897b7fc79d34e90))
+
+### Bug Fixes
+
+- **carousel:** fit clear logos instead of cropping them ([33b0486](https://github.com/Sebas200702/anidev-v2/commit/33b04860f72a4bbc930308b90234db96afa2110a))
+- **ci:** bake the release version into the Docker image ([f22fca5](https://github.com/Sebas200702/anidev-v2/commit/f22fca54527ee25faa8fd810f0cb5377dbeff501))
+- **db:** make the width/height migration idempotent ([62ae9fd](https://github.com/Sebas200702/anidev-v2/commit/62ae9fd3060ec9c9bf16f5001e115a4f36986217))
+- **media:** chunk the backfill UPDATE to stay under the statement timeout ([fdaa6bc](https://github.com/Sebas200702/anidev-v2/commit/fdaa6bcaf0dd1657be06b08402538370178f5a1d))
+- **media:** write backfilled dimensions in one UPDATE per batch ([371067a](https://github.com/Sebas200702/anidev-v2/commit/371067a1700b765692c0647ef24ad98051d745f0))
+- **party:** resolve SonarQube smells in lock, stream, time and playback ([1fbe1a5](https://github.com/Sebas200702/anidev-v2/commit/1fbe1a503caa7579ddb46192a030a2e527b1b909))
+
+### Performance Improvements
+
+- **media:** speed up the dimensions backfill with proxies and a worker pool ([7569584](https://github.com/Sebas200702/anidev-v2/commit/7569584b694cf66f70b5300797cc090a8e2a5718))
+
 ## [0.40.1](https://github.com/Sebas200702/anidev-v2/compare/v0.40.0...v0.40.1) (2026-12-12)
 
 ### Bug Fixes
