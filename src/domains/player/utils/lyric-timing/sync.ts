@@ -72,3 +72,33 @@ export const fitLinesToDuration = (
         }
   )
 }
+
+/** Lines the view shows and the sync state around them. */
+export interface ResolvedLines {
+  lines: LyricLine[]
+  quality: SyncQuality
+  isFitActive: boolean
+}
+
+/**
+ * Applies "fit to this version" only to raw lyrics: an aligned cut already
+ * carries the real timings of its audio, so scaling would distort them, and
+ * the partial-sync warning is meaningless for it.
+ */
+export const resolveLines = (input: {
+  lines: LyricLine[]
+  durationSec: number
+  isSynced: boolean
+  isAligned: boolean
+  isFitted: boolean
+}): ResolvedLines => {
+  const { lines, durationSec, isSynced, isAligned, isFitted } = input
+  const quality =
+    isSynced && !isAligned ? getSyncQuality(lines, durationSec) : 'unknown'
+  const isFitActive = isFitted && quality === 'partial'
+  return {
+    lines: isFitActive ? fitLinesToDuration(lines, durationSec) : lines,
+    quality,
+    isFitActive,
+  }
+}

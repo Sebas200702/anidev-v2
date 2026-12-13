@@ -8,6 +8,7 @@
  */
 import { WORD_TAG } from './constants'
 import { parseWords } from './util'
+import { normalizeWords } from './words'
 import { buildSyllableTiming, deriveSyllables } from './syllable-weights'
 import type { LyricLine, LyricWord } from './types'
 
@@ -29,7 +30,8 @@ export const getLineSyllables = (
     line.endMs !== undefined && line.endMs > startMs
       ? Math.min(window.endMs, line.endMs)
       : window.endMs
-  if (line.words?.length) return line.words.map(withSyllables)
+  if (line.words?.length)
+    return normalizeWords(line.words, startMs, endMs).map(withSyllables)
   if (new RegExp(WORD_TAG.source).test(line.text))
     return parseWords(line.text, startMs, endMs).map(withSyllables)
   return buildSyllableTiming(line.text, startMs, endMs)

@@ -30,7 +30,7 @@ export const lyricLinesFixture: LyricLine[] = [
   { timeMs: 13_000, text: '[Línea siguiente 2 · letra de ejemplo]' },
   {
     timeMs: 17_000,
-    endMs: 21_000,
+    endMs: 21_900,
     text: 'Sample words with a held note',
     words: [
       { text: 'Sample', startMs: 17_000, endMs: 17_800 },
@@ -43,7 +43,7 @@ export const lyricLinesFixture: LyricLine[] = [
         endMs: 21_000,
         syllables: [{ text: 'held', startMs: 19_500, endMs: 21_000 }],
       },
-      { text: 'note', startMs: 20_000, endMs: 21_000 },
+      { text: 'note', startMs: 21_000, endMs: 21_900 },
     ],
   },
   { timeMs: 22_000, text: 'きょうの夜空 sample' },

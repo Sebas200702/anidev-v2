@@ -24,3 +24,27 @@ export const LONG_SYLLABLE_MS = 700
 
 /** Most letters a swelling syllable is split into. */
 export const MAX_SWELL_LETTERS = 12
+
+/**
+ * Highlights land this early so they meet the sung word: covers the audio
+ * output latency between the decoded sample and the speaker.
+ */
+export const LYRIC_LOOKAHEAD_MS = 100
+
+/** A clock this far from the playback position is a seek: it snaps. */
+export const CLOCK_SNAP_MS = 250
+
+/** Share of elapsed time the clock may speed up or slow down to re-anchor. */
+export const CLOCK_SLEW = 0.25
+
+/** `timeupdate` re-anchors about every 250 ms; older anchors are not trusted (a resume re-anchors only at its first `timeupdate`). */
+export const MAX_EXTRAPOLATE_MS = 400
+
+/** A gap between clock reads beyond this (hidden tab) snaps the clock. */
+export const CLOCK_MAX_GAP_MS = 500
+
+/** Going back less than this keeps the current line (clock jitter). */
+export const LINE_HYSTERESIS_MS = 80
+
+/** Shortest a sung word is allowed to last in a timed line. */
+export const MIN_WORD_MS = 90

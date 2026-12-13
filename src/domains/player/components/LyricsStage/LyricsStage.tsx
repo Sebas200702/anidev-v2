@@ -14,7 +14,7 @@ import {
   usePlaybackPosition,
   usePlaybackStatus,
 } from '@player/stores/use-player-store'
-import { fitLinesToDuration, getSyncQuality } from '@player/utils/lyric-timing'
+import { resolveLines } from '@player/utils/lyric-timing'
 import { useEffect, useMemo, useRef } from 'react'
 import { LyricsStageView } from './LyricsStageView'
 import { useActiveLine } from './use-active-line'
@@ -38,14 +38,16 @@ export function LyricsStage({ isFullscreen }: LyricsStageProps) {
   const duration = usePlaybackDuration()
   const rawLines = lyrics.data?.lines ?? []
   const isSynced = lyrics.data?.isSynced ?? false
-  const quality =
-    isSynced && !lyrics.data?.isAligned
-      ? getSyncQuality(rawLines, duration)
-      : 'unknown'
-  const isFitActive = isFitted && quality === 'partial'
-  const lines = useMemo(
-    () => (isFitActive ? fitLinesToDuration(rawLines, duration) : rawLines),
-    [isFitActive, rawLines, duration]
+  const { lines, quality, isFitActive } = useMemo(
+    () =>
+      resolveLines({
+        lines: rawLines,
+        durationSec: duration,
+        isSynced,
+        isAligned: lyrics.data?.isAligned ?? false,
+        isFitted,
+      }),
+    [rawLines, duration, isSynced, lyrics.data?.isAligned, isFitted]
   )
   const isPlaying = status === 'playing'
   const activeIndex = useActiveLine(

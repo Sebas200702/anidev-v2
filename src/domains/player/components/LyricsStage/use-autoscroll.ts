@@ -15,6 +15,7 @@ export const useAutoscroll = (
   activeIndex: number
 ) => {
   const pausedUntil = useRef(0)
+  const previous = useRef(-1)
 
   useEffect(() => {
     const container = containerRef.current
@@ -30,17 +31,21 @@ export const useAutoscroll = (
     }
   }, [containerRef])
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the active line changes
   useEffect(() => {
     const container = containerRef.current
     const line = container?.querySelector<HTMLElement>('[data-active="true"]')
+    const step = activeIndex - previous.current
+    previous.current = activeIndex
     if (!container || !line || Date.now() < pausedUntil.current) return
+    // Only the next line glides: a seek lands on its line without scrolling
+    // through the ones in between.
+    const isGlide = step === 1
     const isReduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches
     container.scrollTo({
       top: line.offsetTop - container.clientHeight / 2 + line.clientHeight / 2,
-      behavior: isReduced ? 'auto' : 'smooth',
+      behavior: isReduced || !isGlide ? 'auto' : 'smooth',
     })
   }, [containerRef, activeIndex])
 }

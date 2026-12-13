@@ -4,14 +4,31 @@
  * @module domains/player/components/LyricsStage/use-active-line
  */
 import { playerStore } from '@player/stores/use-player-store/store'
-import { getPositionAt } from '@player/utils/playback-position'
-import { findActiveLine } from '@player/utils/lyric-timing'
+import {
+  createLyricClock,
+  getAnchoredMs,
+  selectActiveLine,
+} from '@player/utils/lyric-timing'
 import type { LyricLine } from '@player/utils/lyric-timing'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-/** Playback position in milliseconds, advanced by the wall clock. */
-export const getClockMs = (): number =>
-  getPositionAt(playerStore.getState().playback, Date.now()) * 1000
+const clock = createLyricClock()
+
+/**
+ * Playback position in milliseconds for the lyrics: anchored on the last
+ * `timeupdate`, capped when stale, smoothed so it never steps back, and
+ * shifted by the output-latency lookahead.
+ */
+export const getClockMs = (): number => {
+  const { playback } = playerStore.getState()
+  const { position, wallClock } = playback.positionAt
+  const isPlaying = playback.status === 'playing'
+  const raw = getAnchoredMs(
+    { position, wallClock, rate: playback.rate, isPlaying },
+    Date.now()
+  )
+  return clock.read(raw, performance.now(), isPlaying, playback.rate)
+}
 
 /**
  * Index of the line being sung (`-1` before the first or when unsynced),
@@ -25,10 +42,20 @@ export const useActiveLine = (
   position: number
 ): number => {
   const [index, setIndex] = useState(-1)
+  const previous = useRef(-1)
   // biome-ignore lint/correctness/useExhaustiveDependencies: `position` re-checks after a seek while paused
   useEffect(() => {
     if (!isSynced) return setIndex(-1)
-    const check = () => setIndex(findActiveLine(lines, getClockMs(), offsetMs))
+    const check = () => {
+      const next = selectActiveLine(
+        lines,
+        getClockMs(),
+        offsetMs,
+        previous.current
+      )
+      previous.current = next
+      setIndex(next)
+    }
     check()
     if (!isPlaying) return
     let frame = requestAnimationFrame(function tick() {
