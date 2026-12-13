@@ -91,7 +91,7 @@ export function MangaTickets(props: MangaTicketsProps) {
       </button>
       <EnhanceTicket {...props.enhance} />
       {props.menus}
-      <span className="ml-auto flex items-center gap-0.5">
+      <span className="ml-auto flex items-center gap-0.5 max-md:mr-[4.5rem]">
         <button
           type="button"
           aria-label="Miniaturas"

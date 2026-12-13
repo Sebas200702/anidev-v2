@@ -81,7 +81,7 @@ export function EpisodeDockBarView(props: EpisodeDockBarViewProps) {
       </p>
       <div className="flex flex-wrap items-center gap-2.5">
         <EpisodeTickets {...props.tickets} />
-        <span className="ml-auto flex items-center gap-0.5">
+        <span className="ml-auto flex items-center gap-0.5 max-md:mr-[4.5rem]">
           <button
             type="button"
             aria-label="Anterior"
