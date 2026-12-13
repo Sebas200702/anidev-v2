@@ -12,6 +12,10 @@
  * changed); later flips wait for a minimum dwell so scroll jitter around the
  * dock threshold cannot flicker. Transitions to `hidden` and reduced motion
  * swap instantly. Timeouts drive it, never `transitionend`.
+ *
+ * `leave()` is the route-swap shortcut: a docked layer fades out at once (no
+ * dwell) and waits invisible for the next page's mode, so the old dock rect
+ * never stays on screen over the new page.
  */
 import type { LayerMode } from '@player/types'
 
@@ -26,7 +30,6 @@ export interface LayerTransitionState {
 
 /** Fade-out length. */
 export const FADE_OUT_MS = 140
-
 /** Invisible hold so the snap is committed before the fade-in starts. */
 export const SNAP_MS = 48
 
@@ -35,6 +38,9 @@ export const FADE_IN_MS = 180
 
 /** Steady time required before the next transition may start. */
 export const MIN_DWELL_MS = 250
+
+/** Longest invisible wait for the next page. */
+export const LEAVE_TIMEOUT_MS = 2000
 
 /** Options of {@link createLayerTransition}. */
 export interface LayerTransitionOptions {
@@ -47,6 +53,8 @@ export interface LayerTransitionOptions {
 export interface LayerTransition {
   state(): LayerTransitionState
   request(mode: LayerMode): void
+  /** A route swap starts: hide a docked layer until the next mode arrives. */
+  leave(): void
   dispose(): void
 }
 
@@ -60,6 +68,7 @@ export const createLayerTransition = ({
   let wanted: LayerMode = initial
   let steadySince = Number.NEGATIVE_INFINITY
   let timer: ReturnType<typeof setTimeout> | undefined
+  let isLeaving = false
   const go = (next: LayerTransitionState) => {
     current = next
     if (next.phase === 'steady') steadySince = Date.now()
@@ -74,12 +83,23 @@ export const createLayerTransition = ({
     after(FADE_IN_MS, settle)
   }
   const snap = () => {
+    isLeaving = false
     go({ shown: wanted, phase: 'snapping' })
     after(SNAP_MS, fadeIn)
   }
   const fadeOut = () => {
     go({ shown: current.shown, phase: 'fading-out' })
-    after(FADE_OUT_MS, () => (wanted === current.shown ? fadeIn() : snap()))
+    after(FADE_OUT_MS, () => {
+      if (isLeaving && wanted === current.shown) return hold()
+      return wanted === current.shown ? fadeIn() : snap()
+    })
+  }
+  const hold = () => {
+    go({ shown: current.shown, phase: 'snapping' })
+    after(LEAVE_TIMEOUT_MS, () => {
+      isLeaving = false
+      fadeIn()
+    })
   }
   const settle = () => {
     go({ shown: current.shown, phase: 'steady' })
@@ -102,8 +122,20 @@ export const createLayerTransition = ({
   }
   return {
     state: () => current,
+    leave() {
+      const { shown, phase } = current
+      if (shown !== 'docked' || isReducedMotion()) return
+      if (phase !== 'steady' && phase !== 'fading-in') return
+      isLeaving = true
+      fadeOut()
+    },
     request(mode) {
       wanted = mode
+      if (isLeaving) {
+        // Held invisible: the new page's mode lands without a dwell.
+        if (current.phase === 'snapping') snap()
+        return
+      }
       if (current.phase === 'fading-out' && mode === current.shown) {
         clearTimeout(timer)
         return fadeIn()

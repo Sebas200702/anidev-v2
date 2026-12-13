@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   createLayerTransition,
+  FADE_OUT_MS,
+  LEAVE_TIMEOUT_MS,
   type LayerTransitionState,
 } from '../../components/MediaShell/layer-transition'
 
@@ -102,5 +104,47 @@ describe('layer transition', () => {
     seen.length = 0
     vi.advanceTimersByTime(1000)
     expect(seen).toEqual([])
+  })
+  describe('leave (route swap)', () => {
+    it('starts fading out at once from a docked layer, ignoring the dwell', () => {
+      const machine = make('docked')
+      machine.leave()
+      expect(machine.state()).toEqual({ shown: 'docked', phase: 'fading-out' })
+    })
+
+    it('stays invisible after the fade-out until the new mode arrives', () => {
+      const machine = make('docked')
+      machine.leave()
+      vi.advanceTimersByTime(FADE_OUT_MS + 10)
+      expect(machine.state()).toEqual({ shown: 'docked', phase: 'snapping' })
+      machine.request('mini')
+      expect(machine.state()).toEqual({ shown: 'mini', phase: 'snapping' })
+      vi.advanceTimersByTime(1000)
+      expect(machine.state()).toEqual({ shown: 'mini', phase: 'steady' })
+    })
+
+    it('mode arriving mid fade-out snaps right after it, no dwell', () => {
+      const machine = make('docked')
+      machine.leave()
+      machine.request('mini')
+      vi.advanceTimersByTime(FADE_OUT_MS + 1)
+      expect(machine.state()).toEqual({ shown: 'mini', phase: 'snapping' })
+    })
+
+    it('fades back in if no new page arrives (aborted navigation)', () => {
+      const machine = make('docked')
+      machine.leave()
+      vi.advanceTimersByTime(LEAVE_TIMEOUT_MS + 1000)
+      expect(machine.state()).toEqual({ shown: 'docked', phase: 'steady' })
+    })
+
+    it('leaves a mini or hidden layer alone', () => {
+      const mini = make('mini')
+      mini.leave()
+      expect(mini.state().phase).toBe('steady')
+      const hidden = make('hidden')
+      hidden.leave()
+      expect(hidden.state().phase).toBe('steady')
+    })
   })
 })

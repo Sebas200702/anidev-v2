@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/MediaShell/use-layer-transition
  */
+import { playerStore } from '@player/stores/use-player-store/store'
 import type { LayerMode } from '@player/types'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -34,5 +35,25 @@ export const useLayerTransition = (mode: LayerMode): LayerTransitionState => {
   useEffect(() => {
     machine.current?.request(mode)
   }, [mode])
+  // Route swap: hide a docked layer now; once the new page ran its dock scan
+  // re-send the store's mode (it may be unchanged, e.g. dock to dock).
+  useEffect(() => {
+    let settle: ReturnType<typeof setTimeout> | undefined
+    const onLeave = () => machine.current?.leave()
+    const onLoad = () => {
+      clearTimeout(settle)
+      settle = setTimeout(
+        () => machine.current?.request(playerStore.getState().ui.layerMode),
+        0
+      )
+    }
+    document.addEventListener('astro:before-swap', onLeave)
+    document.addEventListener('astro:page-load', onLoad)
+    return () => {
+      clearTimeout(settle)
+      document.removeEventListener('astro:before-swap', onLeave)
+      document.removeEventListener('astro:page-load', onLoad)
+    }
+  }, [])
   return state
 }
