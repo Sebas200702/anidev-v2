@@ -22,9 +22,9 @@ beforeEach(() => {
   document.body.innerHTML = `
     <section data-media-gallery>
       <button id="a" data-trailer-launch="tR8YH0G67Rk"
-        data-trailer-title="Frieren · Tráiler" data-trailer-subtitle="Frieren"
+        data-trailer-title="Frieren · Trailer" data-trailer-subtitle="Frieren"
         data-trailer-cover="/media/anime/1/banner.jpg"><svg id="glyph"></svg></button>
-      <a id="out" href="https://www.youtube.com/watch?v=tR8YH0G67Rk">Abrir en YouTube</a>
+      <a id="out" href="https://www.youtube.com/watch?v=tR8YH0G67Rk">Open on YouTube</a>
     </section>`
   dispose = initMediaGallery()
 })
@@ -35,7 +35,7 @@ describe('trailer launcher', () => {
     click('#glyph')
     expect(selectCurrentItem(state())).toMatchObject({
       kind: 'trailer',
-      title: 'Frieren · Tráiler',
+      title: 'Frieren · Trailer',
       subtitle: 'Frieren',
       artworkUrl: '/media/anime/1/banner.jpg',
       payload: { youtubeId: 'tR8YH0G67Rk' },
@@ -47,7 +47,7 @@ describe('trailer launcher', () => {
     expect(state().queue.playOrder).toHaveLength(1)
   })
 
-  it('leaves the secondary "Abrir en YouTube" link alone', () => {
+  it('leaves the secondary "Open on YouTube" link alone', () => {
     click('#out')
     expect(state().queue.playOrder).toHaveLength(0)
   })

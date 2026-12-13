@@ -11,7 +11,7 @@
  * full-size file, so without JS the link still opens it. Videos have no
  * thumbnail, so they reuse the anime banner under a play glyph. A YouTube
  * trailer is a launcher: the click plays it in the persistent player (Shift
- * queues it, `data-trailer-*` carry what the player needs) and "Abrir en
+ * queues it, `data-trailer-*` carry what the player needs) and "Open on
  * YouTube" stays beside it as a secondary link. Anything else keeps the plain
  * link that opens in a new tab.
  */
@@ -115,8 +115,8 @@ const linkProps = trailerRef
         href={item.url}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`Abrir en YouTube: ${kindLabel} of ${title} (opens in a new tab)`}
-        title="Abrir en YouTube"
+        aria-label={`Open on YouTube: ${kindLabel} of ${title} (opens in a new tab)`}
+        title="Open on YouTube"
         class="bg-surface/85 text-on-surface hover:bg-surface focus-visible:outline-focus rounded-editorial absolute top-2 right-2 grid size-8 place-items-center focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         <IconExternalLink className="size-4" strokeWidth={2} aria-hidden="true" />

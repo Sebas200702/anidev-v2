@@ -4,6 +4,7 @@ import { WatchEpisodeHeader } from '@anime/components/watch-episode-header'
 import { mapEpisodeToMediaItem } from '@anime/mappers/episode-media-item'
 import { loadEpisodePage } from '@anime/services/anime-episodes/page-loader'
 import { PlayerDock } from '@player/components/PlayerDock'
+import { UPCOMING_EPISODES_LIMIT } from '@player/utils/next-episode'
 import Base from '@layouts/base-layout.astro'
 
 const malIdRaw = Astro.params.malId
@@ -37,6 +38,16 @@ const nextEpisodeHref =
 const nextEpisode = episodeWindow.list.find(
   ({ number }) => number === episodeNumber + 1
 )
+const upcoming = JSON.stringify(
+  episodeWindow.list
+    .filter(({ number }) => number > episodeNumber)
+    .slice(0, UPCOMING_EPISODES_LIMIT)
+    .map(({ number, title, imageUrl }) => ({
+      n: number,
+      t: title || `Episode ${number}`,
+      i: imageUrl || undefined,
+    }))
+)
 const playerItem = mapEpisodeToMediaItem({
   malId,
   animeTitle: anime.title,
@@ -54,7 +65,7 @@ const pageTitle = episode.title
   imageUrl=""
   url={Astro.url.pathname}
 >
-  <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 py-7 md:px-8 lg:flex-row">
+  <div class="mx-auto flex w-full max-w-[1504px] flex-col gap-8 px-4 py-7 md:px-8 lg:flex-row">
     <div class="flex min-w-0 flex-1 flex-col gap-6">
       <nav
         aria-label="Breadcrumb"
@@ -64,7 +75,7 @@ const pageTitle = episode.title
         <span aria-hidden="true" class="text-neutral-600">›</span>
         <a href={`/anime/${malId}`} class="hover:text-neutral-50">{anime.title}</a>
         <span aria-hidden="true" class="text-neutral-600">›</span>
-        <b class="font-normal text-neutral-50" aria-current="page">Episodio {episode.number}</b>
+        <b class="font-normal text-neutral-50" aria-current="page">Episode {episode.number}</b>
       </nav>
       <section class="flex min-w-0 flex-col gap-5">
         <WatchEpisodeHeader
@@ -79,12 +90,13 @@ const pageTitle = episode.title
         <PlayerDock
           item={playerItem}
           previousHref={previousEpisodeHref}
+          upcoming={upcoming}
           next={
             nextEpisodeHref
               ? {
                   href: nextEpisodeHref,
                   number: episodeNumber + 1,
-                  title: nextEpisode?.title || `Episodio ${episodeNumber + 1}`,
+                  title: nextEpisode?.title || `Episode ${episodeNumber + 1}`,
                   imageUrl: nextEpisode?.imageUrl,
                 }
               : undefined
@@ -110,7 +122,6 @@ const pageTitle = episode.title
       malId={malId}
       currentNumber={episode.number}
       episodes={episodeWindow.list}
-      total={episodeWindow.total}
     />
   </div>
 </Base>
