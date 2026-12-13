@@ -218,6 +218,13 @@
       "when": 1797115765835,
       "tag": "0030_robust_lady_mastermind",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797121210543,
+      "tag": "0031_soft_dreaming_celestial",
+      "breakpoints": true
     }
   ]
 }

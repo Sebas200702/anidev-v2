@@ -18,6 +18,8 @@ export interface AnimeFeature extends CarouselItem {
   altTitle?: string
   /** Character clear art (transparent PNG), or `''`. */
   clearArt: string
+  /** Rotation candidates for `clearArt`; consumed (and dropped) per request. */
+  clearArtPool?: string[]
   type: string | null
   episodes: number | null
   members: number | null

@@ -17,6 +17,7 @@ export {
   type AnimePageResolution,
   resolveAnimePage,
 } from './resolve-anime-page'
+export { rotateCarouselItem, rotateFeature } from './rotate-artwork'
 export {
   ANIME_DETAIL_TABS,
   ANIME_TAB_SWAPPED_EVENT,

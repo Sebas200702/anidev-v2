@@ -9,6 +9,7 @@
 
 export {
   buildAnimeAssetUrl,
+  buildArtworkPool,
   mapCarouselItem,
   pickBestAsset,
 } from './mapper'

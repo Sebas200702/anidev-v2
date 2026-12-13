@@ -96,4 +96,8 @@ export interface MediaAsset {
   size: string | null
   /** ISO 639-2 language of the artwork (e.g. `eng`), `null` when unknown. */
   language?: string | null
+  /** Pixel width of the artwork, `null`/absent when not measured yet. */
+  width?: number | null
+  /** Pixel height of the artwork, `null`/absent when not measured yet. */
+  height?: number | null
 }
