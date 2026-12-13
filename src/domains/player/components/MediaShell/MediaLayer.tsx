@@ -15,6 +15,7 @@ import {
   usePlaybackStatus,
   usePlayerStore,
 } from '@player/stores/use-player-store'
+import { CastStage } from '@player/components/CastStage'
 import { TrailerStage } from '@player/components/TrailerStage'
 import { useEffect, useRef } from 'react'
 import { configureLayer, requestLayerSync } from './layer-sync'
@@ -124,6 +125,7 @@ export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
         className={`absolute inset-0 ${isTrailer ? '' : '[&_iframe]:invisible'}`}
       />
       <TrailerStage />
+      <CastStage />
       <div
         ref={overlayRef}
         data-layer-overlay

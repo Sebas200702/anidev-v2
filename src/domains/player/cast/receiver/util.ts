@@ -1,0 +1,55 @@
+/**
+ * Builds what the cast receiver is asked to play.
+ *
+ * @module domains/player/cast/receiver/util
+ * @remarks
+ * The receiver runs on the TV, outside this page: it needs absolute URLs on
+ * an origin it can reach over HTTPS. Stream URLs stay the signed, expiring
+ * `/api/stream` ones the page already plays; only the origin is added.
+ */
+import type { CastTarget } from '@player/types'
+import {
+  CONTENT_TYPES,
+  FALLBACK_CONTENT_TYPE,
+  UNREACHABLE_HOSTS,
+} from '../constants'
+import type { ReceiverMedia } from '../types'
+
+/** Receiver content type for a source format. */
+export const toContentType = (format: string): string =>
+  CONTENT_TYPES[format.toLowerCase()] ?? FALLBACK_CONTENT_TYPE
+
+/** `true` when a TV can load media from `origin` (public HTTPS host). */
+export const isReceiverReachable = (origin: string): boolean => {
+  try {
+    const { protocol, hostname } = new URL(origin)
+    return protocol === 'https:' && !UNREACHABLE_HOSTS.test(hostname)
+  } catch {
+    return false
+  }
+}
+
+const absolute = (url: string, origin: string): string =>
+  new URL(url, origin).href
+
+/**
+ * Receiver media for the current target.
+ *
+ * @param target - What the engine plays now
+ * @param origin - Origin of this page, the base of relative URLs
+ * @returns The media, or `undefined` when the receiver cannot reach `origin`
+ */
+export const buildReceiverMedia = (
+  target: CastTarget,
+  origin: string
+): ReceiverMedia | undefined => {
+  if (!isReceiverReachable(origin)) return undefined
+  return {
+    contentUrl: absolute(target.url, origin),
+    contentType: toContentType(target.format),
+    title: target.title,
+    subtitle: target.subtitle,
+    artworkUrl: target.artworkUrl && absolute(target.artworkUrl, origin),
+    startAt: target.position,
+  }
+}

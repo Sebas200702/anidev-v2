@@ -80,6 +80,21 @@ export interface EngineLoadOptions {
   signal: AbortSignal
 }
 
+/** What a cast session needs to hand the playing media to a TV. */
+export interface CastTarget {
+  /** Element browser-driven sessions (Remote Playback, AirPlay) take over. */
+  element?: HTMLMediaElement
+  /** Stream URL as this page plays it, relative or absolute. */
+  url: string
+  /** Source format (`hls`, `mp4`...). */
+  format: string
+  title: string
+  subtitle?: string
+  artworkUrl?: string
+  /** Current position in seconds. */
+  position: number
+}
+
 /**
  * Generic contract every engine satisfies.
  *
@@ -100,6 +115,8 @@ export interface MediaEngine<I extends MediaItem = MediaItem> {
   /** Shows the subtitle track of `languageCode`, or hides them for `null`. */
   setCaptions?(languageCode: string | null): void
   fadeTo?(volume: number, durationMs: number): void
+  /** The media a cast session would play; `undefined` when not castable. */
+  castTarget?(): CastTarget | undefined
   attach(surface: HTMLElement): void
   destroy(): void
 }

@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/AudioDockBar/AudioDockBar
  */
+import { CastButton } from '@player/components/CastButton'
 import { dispatch } from '@player/commands'
 import { playbackControls } from '@player/services/coordinator'
 import {
@@ -48,6 +49,7 @@ export function AudioDockBar() {
     return uid === undefined ? undefined : state.queue.items[uid]?.title
   })
   if (!item) return null
+  const isVideo = item.kind === 'music' && item.payload.mode === 'video'
 
   return (
     <AudioDockBarView
@@ -61,6 +63,7 @@ export function AudioDockBar() {
       detail={getDetail(status, nextTitle)}
       queueCount={upcoming + 1}
       isMuted={isMuted}
+      cast={isVideo ? <CastButton /> : undefined}
       onToggle={playbackControls.toggle}
       onSeek={playbackControls.seek}
       onPrevious={() =>

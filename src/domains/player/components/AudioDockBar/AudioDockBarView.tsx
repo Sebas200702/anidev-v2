@@ -33,6 +33,7 @@ export interface AudioDockBarViewProps {
   detail?: string
   queueCount: number
   isMuted: boolean
+  cast?: React.ReactNode
   onToggle: () => void
   onSeek: (seconds: number) => void
   onPrevious: () => void
@@ -141,6 +142,7 @@ export function AudioDockBarView(props: AudioDockBarViewProps) {
               />
             )}
           </button>
+          {props.cast}
         </span>
       </div>
     </div>

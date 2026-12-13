@@ -31,7 +31,7 @@ vi.mock('../../../../domains/streaming/services/streaming', () => ({
   streamingService: { handleStreamRequest },
 }))
 
-const { GET: streamRoute } = await import('../[...path]')
+const { GET: streamRoute, OPTIONS: optionsRoute } = await import('../[...path]')
 
 type RouteFn = (ctx: unknown) => Promise<Response>
 
@@ -123,5 +123,21 @@ describe('GET /api/stream/[...path]', () => {
 
     expect(res.status).toBe(400)
     expect(body.code).toBe('STREAM_HOST_NOT_ALLOWED')
+  })
+
+  it('sends CORS headers on success and on error answers', async () => {
+    handleStreamRequest.mockResolvedValue(new Response('seg', { status: 206 }))
+    const ok = await callRoute()
+    expect(ok.headers.get('access-control-allow-origin')).toBe('*')
+
+    const bad = await callRoute('')
+    expect(bad.status).toBe(400)
+    expect(bad.headers.get('access-control-allow-origin')).toBe('*')
+  })
+
+  it('answers the preflight with 204 and the allowed headers', () => {
+    const res = (optionsRoute as (ctx: unknown) => Response)({})
+    expect(res.status).toBe(204)
+    expect(res.headers.get('access-control-allow-headers')).toBe('Range')
   })
 })

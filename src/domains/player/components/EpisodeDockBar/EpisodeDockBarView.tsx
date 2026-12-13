@@ -111,6 +111,7 @@ export function EpisodeDockBarView(props: EpisodeDockBarViewProps) {
               <IconVolume {...ICON} />
             )}
           </button>
+          {props.cast}
           <button
             type="button"
             aria-label="Imagen en imagen"

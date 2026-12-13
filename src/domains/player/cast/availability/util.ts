@@ -1,0 +1,82 @@
+/**
+ * Pure state machine behind the cast button.
+ *
+ * @module domains/player/cast/availability/util
+ * @remarks
+ * Three backends report on their own schedule (Remote Playback and AirPlay
+ * from the browser, Google Cast only once its SDK was asked). The machine
+ * folds them into one phase the button renders: hidden when no target is
+ * reachable, available, connecting or connected.
+ */
+import type { CastBackendId, CastEvent, CastPhase, CastState } from '../types'
+
+/** Nothing known yet: the button is hidden. */
+export const INITIAL_CAST_STATE: CastState = {
+  availability: { remote: 'no', airplay: 'no', google: 'no' },
+}
+
+/** Order the button tries backends in. */
+const PRIORITY: readonly CastBackendId[] = ['remote', 'airplay', 'google']
+
+const canUse = (state: CastState, backend: CastBackendId): boolean => {
+  const value = state.availability[backend]
+  // Google Cast cannot say without its SDK: offer it until it answers `no`.
+  return value === 'yes' || (backend === 'google' && value === 'unknown')
+}
+
+/** Folds one event into the state. */
+export const reduceCast = (state: CastState, event: CastEvent): CastState => {
+  switch (event.type) {
+    case 'availability':
+      return {
+        ...state,
+        availability: { ...state.availability, [event.backend]: event.value },
+      }
+    case 'connecting':
+      return {
+        ...state,
+        session: { backend: event.backend, status: 'connecting' },
+      }
+    case 'connected':
+      return {
+        ...state,
+        session: {
+          backend: event.backend,
+          status: 'connected',
+          device: event.device,
+        },
+      }
+    case 'disconnected':
+      return { ...state, session: undefined }
+    case 'reset':
+      return state.session ? state : INITIAL_CAST_STATE
+  }
+}
+
+/** Backends a button press can use, most preferred first. */
+export const listBackends = (state: CastState): CastBackendId[] =>
+  PRIORITY.filter((backend) => canUse(state, backend))
+
+/** Backend a button press should use first, `undefined` when none can. */
+export const pickBackend = (state: CastState): CastBackendId | undefined =>
+  listBackends(state)[0]
+
+/** Phase the button renders. */
+export const getCastPhase = (state: CastState): CastPhase => {
+  if (state.session) return state.session.status
+  return pickBackend(state) ? 'available' : 'unavailable'
+}
+
+/** `true` while a TV is playing the media. */
+export const isCasting = (state: CastState): boolean =>
+  state.session?.status === 'connected'
+
+/** Product-language label of the session, `undefined` without one. */
+export const castLabel = (state: CastState): string | undefined => {
+  const { session } = state
+  if (!session) return undefined
+  const device = session.device ?? 'tu TV'
+  return session.status === 'connected'
+    ? `Reproduciendo en ${device}`
+    : `Conectando con ${device}…`
+}
