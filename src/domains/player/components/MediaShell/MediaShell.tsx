@@ -38,6 +38,7 @@ import {
 import { MediaLayer } from './MediaLayer'
 import { useDock } from './use-dock'
 import { useEpisodeShortcuts } from './use-episode-shortcuts'
+import { useMusicShortcuts } from './use-music-shortcuts'
 import { useIsFullscreen } from './use-fullscreen'
 import { useNextEpisodeEnqueue } from './use-next-enqueue'
 import { useHasMounted } from './use-has-mounted'
@@ -54,6 +55,7 @@ export function MediaShell() {
   const currentUid = currentItem?.uid
   useShellRuntime(surfaceRef)
   useEpisodeShortcuts()
+  useMusicShortcuts()
   const dock = useDock()
   const isFullscreen = useIsFullscreen()
   const isPanelOpen = useEnhancePanelOpen()

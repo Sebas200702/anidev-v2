@@ -1,0 +1,53 @@
+---
+/**
+ * MusicExtrasShowcase — static render of the sleep and A–B loop surfaces for
+ * `/showcase`.
+ *
+ * @module domains/player/components/MusicExtras/MusicExtrasShowcase
+ */
+import { LoopMarkers } from './LoopMarkers'
+import { MusicExtrasChips } from './MusicExtrasChips'
+import { MusicExtrasTickets } from './MusicExtrasTickets'
+import type { SleepMode } from '@player/utils/sleep-timer'
+
+interface Props {
+  sleep?: SleepMode
+  sleepLabel: string
+  loopStep: 'off' | 'a' | 'on'
+  loopA?: number
+  loopB?: number
+  duration: number
+  sleepText?: string
+  loopText?: string
+  warningSeconds?: number
+}
+
+const props = Astro.props as Props
+const noop = () => {}
+---
+
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-center gap-2.5">
+    <MusicExtrasTickets
+      sleep={props.sleep}
+      sleepLabel={props.sleepLabel}
+      loopStep={props.loopStep}
+      onSleep={noop}
+      onCancelSleep={noop}
+      onMarkLoop={noop}
+    />
+    <MusicExtrasChips
+      sleepText={props.sleepText}
+      loopText={props.loopText}
+      warningSeconds={props.warningSeconds}
+      onCancelSleep={noop}
+      onClearLoop={noop}
+    />
+  </div>
+  <div class="relative h-8">
+    <div class="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 bg-neutral-700">
+      <i class="bg-brand-600 absolute inset-y-0 left-0 w-[42%]"></i>
+    </div>
+    <LoopMarkers a={props.loopA} b={props.loopB} duration={props.duration} />
+  </div>
+</div>

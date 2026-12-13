@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/AudioDockBar/use-music-tickets
  */
+import { MusicExtras } from '@player/components/MusicExtras'
 import { MusicTickets } from '@player/components/MusicTickets'
 import { musicControls, useMusicSession } from '@player/engines/audio/session'
 import { lyricsPrefsStore, useLyricsPrefs } from '@player/services/lyrics'
@@ -28,24 +29,27 @@ export const useMusicTickets = () => {
   )
   const isLyricsVisible = useLyricsPrefs((state) => state.isVisible)
   const tickets = (
-    <MusicTickets
-      mode={session.mode}
-      isSwitching={session.isSwitching}
-      hasVideo={session.hasVideo}
-      versions={session.versions}
-      version={session.version}
-      resolutions={session.resolutions}
-      resolution={session.resolution}
-      crossfadeSeconds={crossfadeSeconds}
-      isLyricsVisible={isLyricsVisible}
-      isNormalized={session.normalize}
-      onMode={(mode) => void musicControls.setMode(mode)}
-      onVersion={(version) => void musicControls.setVersion(version)}
-      onResolution={(value) => void musicControls.setResolution(value)}
-      onCrossfade={setCrossfade}
-      onToggleLyrics={() => lyricsPrefsStore.getState().toggleVisible()}
-      onToggleNormalize={() => musicControls.setNormalize(!session.normalize)}
-    />
+    <>
+      <MusicTickets
+        mode={session.mode}
+        isSwitching={session.isSwitching}
+        hasVideo={session.hasVideo}
+        versions={session.versions}
+        version={session.version}
+        resolutions={session.resolutions}
+        resolution={session.resolution}
+        crossfadeSeconds={crossfadeSeconds}
+        isLyricsVisible={isLyricsVisible}
+        isNormalized={session.normalize}
+        onMode={(mode) => void musicControls.setMode(mode)}
+        onVersion={(version) => void musicControls.setVersion(version)}
+        onResolution={(value) => void musicControls.setResolution(value)}
+        onCrossfade={setCrossfade}
+        onToggleLyrics={() => lyricsPrefsStore.getState().toggleVisible()}
+        onToggleNormalize={() => musicControls.setNormalize(!session.normalize)}
+      />
+      <MusicExtras />
+    </>
   )
   return { tickets, notice: getMusicNotice(session.notice) }
 }

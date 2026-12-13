@@ -4,6 +4,7 @@
  * @module domains/player/components/AudioDockBar/AudioDockBar
  */
 import { CastButton } from '@player/components/CastButton'
+import { MusicLoopMarkers } from '@player/components/MusicExtras'
 import { dispatch } from '@player/commands'
 import { playbackControls } from '@player/services/coordinator'
 import {
@@ -65,6 +66,7 @@ export function AudioDockBar() {
       durationLabel={formatClock(duration)}
       detail={notice ?? getDetail(status, nextTitle)}
       tickets={tickets}
+      timelineOverlay={<MusicLoopMarkers />}
       onFullscreen={toggleFullscreen}
       queueCount={upcoming + 1}
       isMuted={isMuted}

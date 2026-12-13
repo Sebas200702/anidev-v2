@@ -4,9 +4,14 @@
  * @module domains/player/showcase/music-entries
  */
 import LyricsStageShowcase from '@player/components/LyricsStage/LyricsStageShowcase.astro'
+import MusicExtrasShowcase from '@player/components/MusicExtras/MusicExtrasShowcase.astro'
 import MusicTicketsShowcase from '@player/components/MusicTickets/MusicTicketsShowcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { lyricsStageFixture, musicTicketsFixture } from '../fixtures'
+import {
+  lyricsStageFixture,
+  musicExtrasFixture,
+  musicTicketsFixture,
+} from '../fixtures'
 
 /** Lyric view and music tickets. */
 export const musicShowcaseEntries: readonly ShowcaseEntry[] = [
@@ -58,6 +63,31 @@ export const musicShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'crossfadeSeconds', label: 'Crossfade (s)', kind: 'number' },
       { name: 'isLyricsVisible', label: 'Lyrics on', kind: 'boolean' },
       { name: 'isNormalized', label: 'Normalised', kind: 'boolean' },
+    ],
+    stageClass: 'max-w-3xl',
+  },
+  {
+    slug: 'music-extras',
+    title: 'MusicExtras',
+    owner: 'player',
+    summary:
+      'Sueño (Apagar en / Al llegar a) and Bucle A–B tickets, the active chips, the 30 s warning and the loop markers over the timeline.',
+    component: MusicExtrasShowcase,
+    fixture: musicExtrasFixture,
+    controls: [
+      { name: 'sleepLabel', label: 'Sleep value', kind: 'text' },
+      { name: 'sleepText', label: 'Sleep chip', kind: 'text' },
+      { name: 'warningSeconds', label: 'Warning (s)', kind: 'number' },
+      {
+        name: 'loopStep',
+        label: 'Loop',
+        kind: 'select',
+        options: ['off', 'a', 'on'],
+      },
+      { name: 'loopText', label: 'Loop chip', kind: 'text' },
+      { name: 'loopA', label: 'A (s)', kind: 'number' },
+      { name: 'loopB', label: 'B (s)', kind: 'number' },
+      { name: 'duration', label: 'Duration (s)', kind: 'number' },
     ],
     stageClass: 'max-w-3xl',
   },
