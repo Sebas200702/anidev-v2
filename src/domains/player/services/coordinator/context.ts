@@ -101,7 +101,16 @@ export const createContext = (deps: CoordinatorDeps): CoordinatorContext => {
       }))
     },
     setStatus(status) {
-      if (store.getState().playback.status !== status) context.patch({ status })
+      if (store.getState().playback.status === status) return
+      // Same patch, so `playing` never shows with the anchor of before a pause.
+      const isMoving = status === 'playing' || status === 'paused'
+      const snapshot = isMoving ? context.engine?.getSnapshot() : undefined
+      context.patch({
+        status,
+        ...(snapshot
+          ? { positionAt: { position: snapshot.position, wallClock: now() } }
+          : {}),
+      })
     },
     effectiveVolume() {
       const { prefs } = store.getState()
