@@ -21,6 +21,7 @@ import { characterAppearancesRepository } from '@people/repositories/character-a
 import { characterProfileRepository } from '@people/repositories/character-profile'
 import { characterSearchRepository } from '@people/repositories/character-search'
 import type {
+  AppearanceCounts,
   CharacterAppearance,
   CharacterCard,
   CharacterProfile,
@@ -121,6 +122,25 @@ export const characterService = {
         ])
         return { list: rows.map(mapCharacterAppearance), total }
       }
+    )
+  },
+
+  /**
+   * Counts the works a character appears in, per medium.
+   *
+   * @param malId - MyAnimeList character id
+   * @returns `{ value: { anime, manga }, isStale }`
+   * @throws {DomainError} `CHARACTER_NOT_FOUND`
+   * @throws {InfraError} On database failure with no cached copy
+   */
+  async getAppearanceCounts(
+    malId: number
+  ): Promise<StaleResult<AppearanceCounts>> {
+    await characterService.getProfile(malId)
+    return withPeopleCache(
+      peopleCacheKey('character', 'appearance-counts', malId),
+      CacheTtl.Medium,
+      () => characterAppearancesRepository.countByMedium(malId)
     )
   },
 }

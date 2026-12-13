@@ -37,7 +37,7 @@ const pixelsOf = async (buffer: Buffer): Promise<number> => {
  * @param candidates - Background assets in preference order
  * @param fetchBuffer - Fetch stage, injected for the pipeline
  * @returns The chosen asset and its bytes, or `undefined` when all are gone
- * @throws The first upstream outage when no measured variant could be fetched
+ * @throws The first upstream outage when no variant could be fetched
  */
 export const fetchLargestBackdrop = async (
   candidates: MediaAsset[],
@@ -54,8 +54,8 @@ export const fetchLargestBackdrop = async (
   const head = candidates.slice(0, LARGEST_BACKDROP.maxCandidates)
   const { live, outage } = await fetchCandidateHead(head, fetchBuffer)
   if (live.length === 0) {
-    if (outage) throw outage
-    return fetchFirstAvailable(candidates.slice(head.length), fetchBuffer)
+    const rest = candidates.slice(head.length)
+    return fetchFirstAvailable(rest, fetchBuffer, outage)
   }
 
   const sizes = await Promise.all(live.map(({ buffer }) => pixelsOf(buffer)))

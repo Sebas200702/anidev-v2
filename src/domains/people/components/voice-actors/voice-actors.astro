@@ -1,0 +1,111 @@
+---
+/**
+ * VoiceActors — the dubbing cast of a character, by language.
+ *
+ * @module domains/people/components/voice-actors
+ * @remarks
+ * Overview passes `limit` + `viewAllHref`: a Japanese-only summary linking to
+ * the Voice actors tab. The tab omits `limit` and adds the dub-language picker
+ * of the anime cast (`data-cast` / `data-cast-language` / `data-cast-voice`,
+ * driven by its script), which shows one language's actors at a time with
+ * Japanese first. Each actor links to their page.
+ *
+ * @example
+ * ```astro
+ * <VoiceActors groups={profile.voiceActors} limit={8} viewAllHref="/character/422/guts/voices" />
+ * ```
+ */
+import { CAST_CHIP_CLASS } from '@anime/components/anime-cast/constants'
+import { PersonAvatar } from '@anime/components/person-avatar'
+import { EntitySection } from '@components/entity-page'
+import type { CharacterProfile } from '@people/types'
+import { buildPersonHref } from '@people/utils/people-href'
+import { formatPersonName } from '@utils/person-name'
+import { getActorsOf, getVoiceLanguages } from './helpers'
+
+interface Props {
+  groups: CharacterProfile['voiceActors']
+  /** Actors to show; omit to show every language (the full tab). */
+  limit?: number
+  /** Voice actors tab URL; shown as "View all N" when actors are cut. */
+  viewAllHref?: string
+}
+
+const { groups, limit, viewAllHref } = Astro.props as Props
+const isFull = limit === undefined
+const all = getVoiceLanguages(groups)
+const languages = isFull ? all : all.slice(0, 1)
+const active = languages[0]?.id
+const total = groups.reduce((sum, { actors }) => sum + actors.length, 0)
+const hasMore = !isFull && total > (limit ?? 0) && Boolean(viewAllHref)
+---
+
+<script>
+  import { initCastLanguages } from '@anime/components/anime-cast/script'
+
+  let dispose = initCastLanguages()
+  document.addEventListener('astro:page-load', () => {
+    dispose()
+    dispose = initCastLanguages()
+  })
+</script>
+
+{
+  languages.length > 0 && (
+    <EntitySection
+      id="voices"
+      title="Voice actors"
+      kanji="声優"
+      viewAllHref={hasMore ? viewAllHref : undefined}
+      viewAllLabel={`View all ${total}`}
+    >
+      <p slot="meta" class="plate-label">
+        {total} · {all.length} {all.length === 1 ? 'language' : 'languages'}
+      </p>
+      <div data-cast class="flex flex-col gap-5">
+        {isFull && languages.length > 1 && (
+          <div role="group" aria-label="Voice language" class="flex flex-wrap gap-2">
+            {languages.map(({ id, label, count }) => (
+              <button
+                type="button"
+                data-cast-language={id}
+                aria-pressed={id === active ? 'true' : 'false'}
+                class={CAST_CHIP_CLASS}
+              >
+                {label}
+                <span class="text-on-surface-subtle ml-1 font-normal">{count}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {languages.map(({ id, label }) => (
+          <ul
+            data-cast-voice={id}
+            hidden={id !== active}
+            aria-label={label}
+            class="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-5 md:grid-cols-2 xl:grid-cols-3"
+          >
+            {getActorsOf(groups, id)
+              .slice(0, limit)
+              .map((actor) => (
+                <li class="min-w-0">
+                  <a
+                    href={buildPersonHref({ malId: actor.staffId, name: actor.name })}
+                    class="focus-visible:outline-focus flex min-w-0 items-center gap-4 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
+                  >
+                    <PersonAvatar imageUrl={actor.imageUrl} />
+                    <span class="flex min-w-0 flex-col gap-1">
+                      <span class="font-heading text-on-surface truncate text-sm font-bold md:text-base">
+                        {formatPersonName(actor.name)}
+                      </span>
+                      <span class="plate-label">{label}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+          </ul>
+        ))}
+      </div>
+    </EntitySection>
+  )
+}

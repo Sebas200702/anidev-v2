@@ -78,3 +78,12 @@ export const toMediaSrcSet = (
     .map((w) => `${withParams(url, { w, q: SRCSET_QUALITY })} ${w}w`)
     .join(', ')
 }
+
+/** Slot of a portrait card in the entity grids (2–6 columns, ≤ 240 px). */
+export const MEDIA_CARD_SIZES = '(min-width: 768px) 200px, 45vw'
+
+/** Candidates of a portrait card: 240 px slot at up to 2x density. */
+export const MEDIA_CARD_WIDTHS = [240, 320, 480] as const
+
+/** Candidates of a small thumbnail (avatars, 56–72 px rows). */
+export const MEDIA_THUMB_WIDTHS = [96, 160, 240] as const

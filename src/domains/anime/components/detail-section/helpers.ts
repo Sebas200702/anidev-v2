@@ -3,8 +3,7 @@
  *
  * @module domains/anime/components/detail-section/helpers
  */
-import type { AnimeDetailTab } from '@anime/utils/anime-detail-tab'
-import { DETAIL_SECTION_JAPANESE } from './constants'
+import { DETAIL_SECTION_JAPANESE, type DetailSectionKey } from './constants'
 
 /**
  * The japanese name of a section, drawn behind its heading.
@@ -14,5 +13,5 @@ import { DETAIL_SECTION_JAPANESE } from './constants'
  */
 export const getDetailSectionJapanese = (id: string): string | undefined =>
   Object.hasOwn(DETAIL_SECTION_JAPANESE, id)
-    ? DETAIL_SECTION_JAPANESE[id as AnimeDetailTab]
+    ? DETAIL_SECTION_JAPANESE[id as DetailSectionKey]
     : undefined

@@ -19,6 +19,14 @@ const adultMangaIds = () =>
     .where(inArray(genreTable.name, [...ADULT_MANGA_GENRES]))
 
 /**
+ * Whether the `manga` row in scope is an adult work (`Hentai`, `Erotica`).
+ *
+ * @remarks For queries that must classify a row before dropping it.
+ */
+export const isAdultMangaCondition = (): SQL =>
+  inArray(manga.malId, adultMangaIds())
+
+/**
  * Detail lookup of one non-adult work.
  *
  * @param mangaId - MyAnimeList id of the work

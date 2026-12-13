@@ -13,6 +13,7 @@
  * trailer in a new tab.
  */
 import Picture from '@components/picture/picture.astro'
+import { toLqipUrl } from '@utils/media-variant'
 import type { AnimeMediaItem } from '@anime/types'
 import { IconPlayerPlay } from '@tabler/icons-react'
 import { getDownloadName } from './bento'
@@ -65,7 +66,9 @@ const linkProps = isVideo
   >
     <Picture
       imageUrl={imageUrl}
-      smallImageUrl={imageUrl}
+      smallImageUrl={toLqipUrl(imageUrl)}
+      sizes="(min-width: 768px) 33vw, 50vw"
+      widths={[320, 480, 640, 960]}
       imageStyles={`h-full w-full transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none ${isArt ? '*:object-contain! *:p-4' : ''}`}
       alt=""
     />

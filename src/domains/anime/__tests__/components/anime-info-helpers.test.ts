@@ -3,7 +3,7 @@ import {
   buildInfoRows,
   formatAiredRange,
   getGenreIcon,
-  getGenreLinks,
+  getTagLinks,
   getStudioLinks,
 } from '@anime/components/anime-info-aside/helpers'
 import { animeFullFixture } from '@anime/fixtures'
@@ -46,7 +46,7 @@ describe('buildInfoRows', () => {
       {
         label: 'Studio',
         value: 'Sunrise',
-        links: [{ name: 'Sunrise', href: '/search/anime/producer-14' }],
+        links: [{ name: 'Sunrise', href: '/studio/14' }],
       },
       { label: 'Source', value: 'Original' },
       { label: 'Rating', value: 'R - 17+ (violence & profanity)' },
@@ -76,32 +76,26 @@ describe('buildInfoRows', () => {
 })
 
 describe('getStudioLinks', () => {
-  it('keeps only studios and links them to the producer search', () => {
+  it('keeps only studios and links them to the studio page', () => {
     expect(getStudioLinks(animeFullFixture.producers)).toEqual([
-      { name: 'Sunrise', href: '/search/anime/producer-14' },
+      { name: 'Sunrise', href: '/studio/14' },
     ])
   })
 })
 
-describe('getGenreLinks', () => {
-  it('drops themes that repeat a genre', () => {
-    const space = { malId: 29, name: 'Space' }
-    const adultCast = { malId: 50, name: 'Adult Cast' }
-    expect(
-      getGenreLinks({ genres: [space, adultCast], themes: [adultCast, space] })
-    ).toEqual([
-      { name: 'Space', href: '/search/anime/genre-space' },
-      { name: 'Adult Cast', href: '/search/anime/genre-adult-cast' },
-    ])
-  })
-
-  it('merges genres and themes into search links', () => {
-    expect(getGenreLinks(animeFullFixture)).toEqual([
+describe('getTagLinks', () => {
+  it('links genres and themes to the genre facet', () => {
+    expect(getTagLinks(animeFullFixture.genres, 'genre')).toEqual([
       { name: 'Action', href: '/search/anime/genre-action' },
       { name: 'Award Winning', href: '/search/anime/genre-award-winning' },
       { name: 'Sci-Fi', href: '/search/anime/genre-sci-fi' },
-      { name: 'Adult Cast', href: '/search/anime/genre-adult-cast' },
-      { name: 'Space', href: '/search/anime/genre-space' },
+    ])
+  })
+
+  it('links demographics to the demo facet and drops repeated ids', () => {
+    const seinen = { malId: 42, name: 'Seinen' }
+    expect(getTagLinks([seinen, seinen], 'demo')).toEqual([
+      { name: 'Seinen', href: '/search/anime/demo-seinen' },
     ])
   })
 })

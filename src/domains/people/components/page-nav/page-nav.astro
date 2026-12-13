@@ -1,0 +1,56 @@
+---
+/**
+ * PageNav — previous / next links of a paged tab.
+ *
+ * @module domains/people/components/page-nav
+ * @remarks
+ * Real links (`?page=N`), so every page is shareable and works without JS.
+ * Renders nothing when everything fits on one page.
+ *
+ * @example
+ * ```astro
+ * <PageNav path="/character/422/guts/appearances" page={2} total={120} pageSize={48} />
+ * ```
+ */
+import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react'
+import { getPageHref, getPageCount } from './helpers'
+
+interface Props {
+  /** Path of the tab without query. */
+  path: string
+  page: number
+  total: number
+  pageSize: number
+}
+
+const { path, page, total, pageSize } = Astro.props as Props
+const pages = getPageCount(total, pageSize)
+const linkClass =
+  'font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus inline-flex min-h-11 items-center gap-2 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2'
+---
+
+{
+  pages > 1 && (
+    <nav aria-label="Pages" class="border-border flex items-center justify-between border-t pt-4">
+      {page > 1 ? (
+        <a href={getPageHref(path, page - 1)} rel="prev" class={linkClass}>
+          <IconArrowLeft aria-hidden="true" className="size-4" strokeWidth={2} />
+          Previous
+        </a>
+      ) : (
+        <span />
+      )}
+      <p class="plate-label">
+        Page {page} of {pages}
+      </p>
+      {page < pages ? (
+        <a href={getPageHref(path, page + 1)} rel="next" class={linkClass}>
+          Next
+          <IconArrowRight aria-hidden="true" className="size-4" strokeWidth={2} />
+        </a>
+      ) : (
+        <span />
+      )}
+    </nav>
+  )
+}

@@ -6,7 +6,7 @@
  * Reuses the quick-search row mappers, so the page and the modal show the
  * same facts. Their fallback links search the item's name in its own
  * catalog — useful from the modal, a loop on the results page — so those
- * are dropped; magazines link to the manga they serialize instead.
+ * are dropped.
  */
 import type { AnimeCard } from '@anime/types'
 import type { MangaCard } from '@manga/types'
@@ -16,9 +16,6 @@ import type { QuickSearchRow } from '@utils/search-rows'
 import type { SearchResultRow } from './types'
 
 const getResultHref = (row: QuickSearchRow): string | undefined => {
-  if (row.type === 'magazines') {
-    return `/search/manga/magazine-${row.id.slice('magazines-'.length)}`
-  }
   const url = new URL(row.href, 'https://local')
   const isSelfSearch =
     url.pathname === '/search' && url.searchParams.get('type') === row.type

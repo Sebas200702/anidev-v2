@@ -17,7 +17,6 @@ export {
   type AnimePageResolution,
   resolveAnimePage,
 } from './resolve-anime-page'
-export { formatPersonName } from './person-name'
 export { rotateCarouselItem, rotateFeature } from './rotate-artwork'
 export {
   ANIME_DETAIL_TABS,

@@ -1,0 +1,74 @@
+/**
+ * Types of the shared entity-page layout.
+ *
+ * @module shared/components/entity-page/types
+ */
+
+/** Shape of the hero image: cover art, portrait, round avatar or logo. */
+export type EntityImageShape = 'poster' | 'portrait' | 'round' | 'logo'
+
+/** Headline figure shown in the hero's corner box. */
+export interface EntityStat {
+  label: string
+  value: string
+  /** Small caption under the value (`#1 RANKED`, `23 anime`). */
+  note?: string
+  /** Draws a star before the value (scores). */
+  isScore?: boolean
+}
+
+/** One tab of the entity page; every tab is a real link. */
+export interface EntityTab {
+  id: string
+  label: string
+  href: string
+  /** Item count shown after the label. */
+  count?: number
+}
+
+/** One `dt`/`dd` pair of {@link EntityInfo}. */
+export interface EntityInfoRow {
+  label: string
+  value: string
+  /** Renders the value as a link. */
+  href?: string
+}
+
+/** One linked tag of {@link EntityTags}. */
+export interface EntityTagItem {
+  name: string
+  href?: string
+}
+
+/** One bar of {@link BarList} or {@link ColumnChart}. */
+export interface EntityBar {
+  label: string
+  value: number
+}
+
+/** Props of the hero block. */
+export interface EntityHeroProps {
+  title: string
+  /** Mono line above the title (`Manga · 1989 · Publishing`). */
+  kicker?: string
+  /** Line under the title (native name, birth date…). */
+  subtitle?: string
+  /** `lang` of the subtitle when it is not English (`ja`). */
+  subtitleLang?: string
+  /** Hero image; a tonal plate of the same shape without it. */
+  imageUrl?: string
+  smallImageUrl?: string
+  imageAlt?: string
+  imageShape?: EntityImageShape
+  /** Banner behind the hero; a brand-tinted plate without it. Only pass a URL of an image that exists. */
+  backdropUrl?: string
+  stat?: EntityStat
+}
+
+/** Props of the full page layout. */
+export interface EntityPageProps extends EntityHeroProps {
+  tabs: EntityTab[]
+  activeTab: string
+  /** Accessible name of the tab bar and the aside. */
+  label: string
+}

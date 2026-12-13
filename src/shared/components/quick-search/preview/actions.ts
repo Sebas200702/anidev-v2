@@ -16,6 +16,7 @@ import { makeLink, makePlayIcons } from './parts'
 import { asPlayButton } from './songs'
 import type { QuickSearchPreview } from '@utils/preview-facts'
 import { buildFullSearchHref } from '@utils/search-rows'
+import { slugify } from '@utils/string'
 import type { QuickSearchRow } from '@utils/search-rows'
 
 const action = (href: string, label: string, className: string) => {
@@ -70,19 +71,23 @@ export const makeActions = (
       ]
     }
     case 'music': {
-      const artist =
-        getOwnPreview('music', preview)?.artist?.name ?? row.subtitle
+      const loaded = getOwnPreview('music', preview)?.artist
+      const artist = loaded?.name ?? row.subtitle
+      const artistLink = loaded
+        ? action(
+            `/artist/${loaded.id}/${slugify(loaded.name) || 'artist'}`,
+            'Artist page',
+            QUICK_SEARCH_PREVIEW_SECONDARY_ACTION
+          )
+        : artist &&
+          action(
+            buildFullSearchHref(artist, 'music'),
+            'All by artist',
+            QUICK_SEARCH_PREVIEW_SECONDARY_ACTION
+          )
       return [
         openAction(row, row.href.startsWith('/anime/') ? 'Open anime' : 'Open'),
-        ...(artist
-          ? [
-              action(
-                buildFullSearchHref(artist, 'music'),
-                'All by artist',
-                QUICK_SEARCH_PREVIEW_SECONDARY_ACTION
-              ),
-            ]
-          : []),
+        ...(artistLink ? [artistLink] : []),
       ]
     }
     case 'artists': {

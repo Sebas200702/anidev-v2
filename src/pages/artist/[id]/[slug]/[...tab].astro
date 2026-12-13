@@ -1,0 +1,112 @@
+---
+/**
+ * Artist page and its tabs.
+ *
+ * @module pages/artist/[id]/[slug]/[...tab]
+ * @remarks
+ * `/artist/:id/:slug` is Overview; `/artist/:id/:slug/:tab` the other tabs
+ * (songs, anime, voices), paged with `?page=`. One rest route serves both so
+ * the container logic lives once. A stale slug 301s to the canonical slug
+ * keeping the tab, `/overview` 301s to the bare URL, an unknown tab or a
+ * malformed `?page=` is a 404, a known tab with no data (or a page past the
+ * end) 302s to the nearest page that has some, and a failing main source
+ * degrades to a 503.
+ */
+import { ArtistDetails } from '@music/components/artist-details'
+import {
+  ARTIST_PAGE_SIZES,
+  buildArtistTabHref,
+  getAvailableArtistTabs,
+  getPageCount,
+  parseArtistPage,
+} from '@music/utils/artist-page-tab'
+import { loadArtistPage } from '@music/utils/load-artist-page'
+import { resolveArtistPage } from '@music/utils/resolve-artist-page'
+import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
+import Base from '@layouts/base-layout.astro'
+import { ShareButton } from '@shared/components'
+
+const page = parseArtistPage(Astro.url.searchParams.get('page'))
+const resolved =
+  page === undefined
+    ? { kind: 'not-found' as const }
+    : await resolveArtistPage({
+        id: Astro.params.id,
+        slug: Astro.params.slug,
+        tab: Astro.params.tab,
+      })
+
+if (resolved.kind === 'not-found') {
+  return Astro.rewrite('/404')
+}
+if (resolved.kind === 'redirect') {
+  return Astro.redirect(`${resolved.location}${Astro.url.search}`, 301)
+}
+if (resolved.kind === 'degraded') {
+  Astro.response.status = 503
+}
+
+const sections =
+  resolved.kind === 'ok' && page !== undefined
+    ? await loadArtistPage(resolved.artist, resolved.tab, page)
+    : undefined
+if (resolved.kind === 'ok' && sections) {
+  const { artist, slug, tab } = resolved
+  const available = getAvailableArtistTabs({
+    songs: artist.themes,
+    anime: artist.anime,
+    voices: sections.voices?.total ?? 0,
+  })
+  const overview = buildArtistTabHref({ id: artist.id, slug, tab: 'overview' })
+  if (!available.some(({ id }) => id === tab)) {
+    return Astro.redirect(overview, 302)
+  }
+  const isPaged = tab !== 'overview'
+  const total = isPaged ? (sections[tab]?.total ?? 0) : 0
+  const pageCount = isPaged ? getPageCount(total, ARTIST_PAGE_SIZES[tab]) : 1
+  if (page && page > pageCount) {
+    return Astro.redirect(buildArtistTabHref({ id: artist.id, slug, tab }), 302)
+  }
+}
+---
+
+{
+  resolved.kind === 'ok' && sections ? (
+    <Base
+      title={`${resolved.artist.name} - AniDev`}
+      description={`${resolved.artist.name}: anime songs, anime and voice roles on AniDev.`}
+      imageUrl={resolved.artist.imageUrl ?? ''}
+      url={Astro.url.pathname}
+    >
+      <ArtistDetails
+        tab={resolved.tab}
+        slug={resolved.slug}
+        artist={resolved.artist}
+        sections={sections}
+        page={page ?? 1}
+      >
+        <Fragment slot="actions">
+          <ShareButton
+            url={Astro.url.href}
+            title={resolved.artist.name}
+            text={`${resolved.artist.name} on AniDev`}
+          />
+        </Fragment>
+      </ArtistDetails>
+    </Base>
+  ) : (
+    <Base
+      title="Service unavailable - AniDev"
+      description="AniDev is temporarily unavailable. Please retry shortly."
+      imageUrl=""
+      url={Astro.url.pathname}
+      noIndex
+    >
+      <ServiceUnavailable
+        title="We could not load this artist right now"
+        message="Something went wrong on our side. Please retry in a moment."
+        retryHref={Astro.url.pathname}
+      />
+    </Base>
+  )
+}

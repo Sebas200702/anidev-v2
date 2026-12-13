@@ -1,0 +1,87 @@
+---
+/**
+ * Person page (staff and voice actors) and its tabs.
+ *
+ * @module pages/staff/[malId]/[slug]/[...tab]
+ * @remarks
+ * `/staff/:malId/:slug` is Overview; `/staff/:malId/:slug/:tab` the other
+ * tabs (credits, roles). Staff and voice actors are the same entity, so one
+ * route serves both. A stale slug 301s to the canonical slug keeping the tab,
+ * `/overview` 301s to the bare URL, an unknown tab is a 404, a known tab with
+ * no data 302s to Overview, and a failing main source is a 503.
+ */
+import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
+import {
+  getPersonTabAvailability,
+  PersonDetails,
+} from '@people/components/person-details'
+import { parsePage } from '@people/components/page-nav/helpers'
+import { loadPersonSections } from '@people/utils/load-person-sections'
+import { buildPersonHref } from '@people/utils/people-href'
+import { resolvePersonPage } from '@people/utils/resolve-people-page'
+import Base from '@layouts/base-layout.astro'
+import { ShareButton } from '@shared/components'
+import { formatPersonName } from '@utils/person-name'
+
+const resolution = await resolvePersonPage({
+  malId: Astro.params.malId,
+  slug: Astro.params.slug,
+  tab: Astro.params.tab,
+})
+if (resolution.kind === 'not-found') {
+  return Astro.rewrite('/404')
+}
+if (resolution.kind === 'redirect') {
+  return Astro.redirect(resolution.location, 301)
+}
+if (resolution.kind === 'degraded') {
+  Astro.response.status = 503
+}
+
+const page = parsePage(Astro.url.searchParams.get('page'))
+const ok = resolution.kind === 'ok' ? resolution : undefined
+if (ok && !getPersonTabAvailability(ok.profile)[ok.tab]) {
+  return Astro.redirect(buildPersonHref(ok.profile, 'overview'), 302)
+}
+const sections = ok
+  ? await loadPersonSections(ok.profile, ok.tab, page)
+  : undefined
+if (ok && sections && page > 1) {
+  const { voices, animeCredits, mangaCredits } = sections
+  const shown = ok.tab === 'roles' ? voices.list : [...animeCredits.list, ...mangaCredits.list]
+  if (shown.length === 0) {
+    return Astro.redirect(buildPersonHref(ok.profile, ok.tab), 302)
+  }
+}
+const name = ok ? formatPersonName(ok.profile.name) : ''
+const url = ok ? new URL(buildPersonHref(ok.profile, ok.tab), Astro.url).href : ''
+---
+
+{
+  ok && sections ? (
+    <Base
+      title={`${name} - AniDev`}
+      description={`${name}: credits, voice roles and profile on AniDev.`}
+      imageUrl={ok.profile.imageUrl}
+      url={Astro.url.pathname}
+    >
+      <PersonDetails tab={ok.tab} profile={ok.profile} sections={sections}>
+        <ShareButton slot="actions" url={url} title={name} />
+      </PersonDetails>
+    </Base>
+  ) : (
+    <Base
+      title="Service unavailable - AniDev"
+      description="AniDev is temporarily unavailable. Please retry shortly."
+      imageUrl=""
+      url={Astro.url.pathname}
+      noIndex
+    >
+      <ServiceUnavailable
+        title="We could not load this person right now"
+        message="Something went wrong on our side. Please retry in a moment."
+        retryHref={Astro.url.pathname}
+      />
+    </Base>
+  )
+}

@@ -11,7 +11,7 @@ describe('getDetailSectionJapanese', () => {
     expect(getDetailSectionJapanese('related')).toBe('関連作品')
   })
 
-  it('returns undefined for an id that is not a tab', () => {
-    expect(getDetailSectionJapanese('information')).toBeUndefined()
+  it('returns undefined for an unknown section id', () => {
+    expect(getDetailSectionJapanese('unknown')).toBeUndefined()
   })
 })

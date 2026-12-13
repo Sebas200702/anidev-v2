@@ -15,7 +15,7 @@ const rows = (result: unknown) =>
   mapSearchResultRows(result as CatalogSearchResult)
 
 describe('mapSearchResultRows', () => {
-  it('keeps the quick-search facts of a manga, without a self link', () => {
+  it('keeps the quick-search facts of a manga and links its page', () => {
     const [row] = rows({
       type: 'manga',
       total: 1,
@@ -45,7 +45,7 @@ describe('mapSearchResultRows', () => {
       thumb: 'book',
       imageUrl: '/media/a-s.jpg',
     })
-    expect(row.href).toBeUndefined()
+    expect(row.href).toBe('/manga/2')
   })
 
   it('maps music with its badge, artists, playback and anime link', () => {
@@ -107,7 +107,7 @@ describe('mapAnimeListRows', () => {
 })
 
 describe('mapMangaListRows', () => {
-  it('turns manga list cards into book rows without a self link', () => {
+  it('turns manga list cards into book rows linking the manga page', () => {
     const [row] = mapMangaListRows([
       {
         malId: 2,
@@ -126,7 +126,7 @@ describe('mapMangaListRows', () => {
     expect(row).toMatchObject({
       key: 'manga-2',
       title: 'Berserk',
-      href: undefined,
+      href: '/manga/2',
       thumb: 'book',
       isRound: false,
       imageUrl: '/media/manga/2/image/small/1',

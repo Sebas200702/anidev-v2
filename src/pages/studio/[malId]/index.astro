@@ -1,0 +1,44 @@
+---
+/**
+ * `/studio/:malId` without a slug: 301 to the canonical studio page.
+ *
+ * @module pages/studio/[malId]/index
+ */
+import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
+import Base from '@layouts/base-layout.astro'
+import {
+  loadStudioPage,
+  STUDIO_PAGE_SECTION,
+  STUDIO_PAGE_TABS,
+} from '@producer/utils/studio-page'
+import { resolveEntityPage } from '@utils/entity-route'
+
+const resolved = await resolveEntityPage({
+  section: STUDIO_PAGE_SECTION,
+  malId: Astro.params.malId,
+  knownTabs: STUDIO_PAGE_TABS,
+  load: loadStudioPage,
+})
+
+if (resolved.kind === 'not-found' || resolved.kind === 'ok') {
+  return Astro.rewrite('/404')
+}
+if (resolved.kind === 'redirect') {
+  return Astro.redirect(resolved.location, 301)
+}
+Astro.response.status = 503
+---
+
+<Base
+  title="Service unavailable - AniDev"
+  description="AniDev is temporarily unavailable. Please retry shortly."
+  imageUrl=""
+  url={Astro.url.pathname}
+  noIndex
+>
+  <ServiceUnavailable
+    title="We could not load this studio right now"
+    message="Something went wrong on our side. Please retry in a moment."
+    retryHref={Astro.url.pathname}
+  />
+</Base>

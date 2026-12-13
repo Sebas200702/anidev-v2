@@ -1,0 +1,56 @@
+---
+/**
+ * ColumnChart — vertical bars over a baseline (items per year or decade).
+ *
+ * @module shared/components/entity-page/column-chart
+ * @remarks
+ * The tallest column fills the chart height and is highlighted. The figure has
+ * a text summary in `aria-label`; the first, peak and last labels sit under the
+ * baseline. Decorative: the numbers live in the page's lists.
+ *
+ * @example
+ * ```astro
+ * <ColumnChart unit="anime" bars={[{ label: '2016', value: 9 }, { label: '2017', value: 14 }]} />
+ * ```
+ */
+import { getBarHeights, getChartSummary } from './helpers'
+import type { EntityBar } from './types'
+
+interface Props {
+  bars: EntityBar[]
+  /** What one unit counts (`anime`, `themes`), for the text summary. */
+  unit: string
+}
+
+const { bars, unit } = Astro.props as Props
+const heights = getBarHeights(bars)
+const peak = Math.max(0, ...bars.map(({ value }) => value))
+const summary = getChartSummary(bars, unit)
+---
+
+{
+  bars.length > 0 && (
+    <figure class="m-0 flex flex-col gap-2">
+      <div
+        role="img"
+        aria-label={summary}
+        class="border-border-strong flex h-36 items-end gap-1 border-b"
+      >
+        {bars.map(({ value }, index) => (
+          <span
+            class:list={[
+              'min-w-1 flex-1 rounded-t-[1px]',
+              value === peak ? 'bg-editorial-ink' : 'bg-editorial-accent',
+            ]}
+            style={`height: ${heights[index]}%`}
+          />
+        ))}
+      </div>
+      <figcaption class="plate-label flex justify-between">
+        <span>{bars[0].label}</span>
+        <span>{summary}</span>
+        <span>{bars.at(-1)?.label}</span>
+      </figcaption>
+    </figure>
+  )
+}

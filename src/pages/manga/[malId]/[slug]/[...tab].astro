@@ -1,0 +1,118 @@
+---
+/**
+ * Manga detail page and its tabs.
+ *
+ * @module pages/manga/[malId]/[slug]/[...tab]
+ * @remarks
+ * `/manga/:malId/:slug` is Overview; `/manga/:malId/:slug/:tab` the other
+ * tabs (chapters, characters, staff, related). A stale slug 301s to the canonical slug
+ * keeping the tab, `/overview` 301s to the bare URL, an unknown tab is a 404,
+ * a known tab with no data 302s to Overview and a failing main source renders
+ * a 503. Tabs are plain server-rendered links.
+ */
+import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
+import { MangaPage } from '@manga/components/manga-page'
+import { buildChapterHref } from '@manga/utils/manga-chapter-href'
+import { loadMangaChapters } from '@manga/utils/resolve-manga-page'
+import {
+  getMangaTabs,
+  loadMangaPage,
+  MANGA_PAGE_SECTION,
+  MANGA_PAGE_TABS,
+} from '@manga/utils/manga-page'
+import type { MangaPageTab } from '@manga/utils/manga-page'
+import Base from '@layouts/base-layout.astro'
+import { ShareButton } from '@shared/components'
+import {
+  buildEntityHref,
+  buildEntityTabs,
+  isTabAvailable,
+  resolveEntityPage,
+} from '@utils/entity-route'
+
+const resolved = await resolveEntityPage({
+  section: MANGA_PAGE_SECTION,
+  malId: Astro.params.malId,
+  slug: Astro.params.slug,
+  tab: Astro.params.tab,
+  knownTabs: MANGA_PAGE_TABS,
+  load: loadMangaPage,
+})
+
+if (resolved.kind === 'not-found') {
+  return Astro.rewrite('/404')
+}
+if (resolved.kind === 'redirect') {
+  return Astro.redirect(resolved.location, 301)
+}
+if (resolved.kind === 'degraded') {
+  Astro.response.status = 503
+}
+
+const page = resolved.kind === 'ok' ? resolved.data : undefined
+const tabInputs = page ? getMangaTabs(page) : []
+if (
+  resolved.kind === 'ok' &&
+  !isTabAvailable(resolved.tab, tabInputs.map(({ id }) => id))
+) {
+  const { malId } = resolved.data.full
+  return Astro.redirect(
+    buildEntityHref({ section: MANGA_PAGE_SECTION, malId, slug: resolved.slug }),
+    302
+  )
+}
+const language = Astro.url.searchParams.get('lang') ?? undefined
+const chapters = page ? await loadMangaChapters(page.full, language) : undefined
+// Oldest chapter of the shown language: the list is sorted newest first.
+const firstChapter = chapters?.chapters.at(-1)
+const target = page && {
+  section: MANGA_PAGE_SECTION,
+  malId: page.full.malId,
+  slug: page.full.slug,
+}
+---
+
+{
+  page && target && chapters && resolved.kind === 'ok' ? (
+    <Base
+      title={`${page.full.title} - AniDev`}
+      description={page.full.synopsis}
+      imageUrl={page.full.imageUrl}
+      url={buildEntityHref(target, resolved.tab)}
+    >
+      <MangaPage
+        page={page}
+        tab={resolved.tab as MangaPageTab}
+        tabs={buildEntityTabs(target, tabInputs)}
+        chapters={chapters}
+        language={language}
+      >
+        <Fragment slot="actions">
+          {firstChapter && (
+            <a
+              href={buildChapterHref(page.full.malId, firstChapter.id)}
+              class="button-primary justify-center"
+            >
+              <span class="text-sm font-medium">Start reading</span>
+            </a>
+          )}
+          <ShareButton url={Astro.url.href} title={page.full.title} />
+        </Fragment>
+      </MangaPage>
+    </Base>
+  ) : (
+    <Base
+      title="Service unavailable - AniDev"
+      description="AniDev is temporarily unavailable. Please retry shortly."
+      imageUrl=""
+      url={Astro.url.pathname}
+      noIndex
+    >
+      <ServiceUnavailable
+        title="We could not load this manga right now"
+        message="Something went wrong on our side. Please retry in a moment."
+        retryHref={Astro.url.pathname}
+      />
+    </Base>
+  )
+}

@@ -114,6 +114,8 @@ describe('person mappers', () => {
         medium: 'anime',
         malId: 1,
         title: 'Bebop',
+        year: 1998,
+        score: 8.75,
         positions: ['Director', 'Storyboard'],
       }).positions
     ).toEqual(['Director', 'Storyboard'])

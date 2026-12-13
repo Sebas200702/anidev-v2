@@ -1,0 +1,68 @@
+---
+/**
+ * MangaRelated — anime and printed works related to a manga, as poster cards.
+ *
+ * @module domains/manga/components/manga-related
+ * @remarks
+ * Anime (the adaptations) come first as {@link AnimeCard}s, then the related
+ * printed works as {@link SearchBookCard}s, each with its relation label
+ * filed above (two-row subgrid, so wrapped labels keep every cover level).
+ * The page route resolves the data; titles missing from the catalog, under
+ * the parental floor or whose relation points at the wrong entity never reach
+ * this component. Overview passes `limit` + `viewAllHref`; the Related tab
+ * omits `limit` and auto-fills columns.
+ *
+ * @example
+ * ```astro
+ * <MangaRelated anime={anime} works={works} limit={6}
+ *   viewAllHref="/manga/2/berserk/related" />
+ * ```
+ */
+import AnimeCard from '@anime/components/anime-card/anime-card.astro'
+import { DetailSection } from '@anime/components/detail-section'
+import {
+  getDetailCardGrid,
+  summarizeItems,
+} from '@anime/utils/anime-detail-tab'
+import type { AnimeCard as AnimeCardData } from '@anime/types'
+import type { MangaRelatedWork } from '@manga/mappers/manga-related'
+import { SearchBookCard } from '@search/components/search-book-card'
+import { buildRelatedItems } from './helpers'
+
+interface Props {
+  anime: AnimeCardData[]
+  works: MangaRelatedWork[]
+  /** Cards to show; omit to show every related work (the full tab). */
+  limit?: number
+  /** Related tab URL; shown as "View all N" when cards are cut. */
+  viewAllHref?: string
+}
+
+const { anime, works, limit, viewAllHref } = Astro.props as Props
+const { shown, total, hasMore } = summarizeItems(
+  buildRelatedItems(anime, works),
+  limit
+)
+const isFull = limit === undefined
+---
+
+<DetailSection
+  id="related"
+  title="Related"
+  viewAllHref={hasMore ? viewAllHref : undefined}
+  viewAllLabel={`View all ${total}`}
+>
+  {isFull && <p slot="meta" class="plate-label">{total} titles</p>}
+  <div class="@container">
+    <ul class:list={['grid gap-x-4 gap-y-8', getDetailCardGrid('poster', isFull)]}>
+      {
+        shown.map(({ key, label, anime: card, row }) => (
+          <li class="row-span-2 grid min-w-0 grid-rows-subgrid gap-y-2 [&>article]:max-w-none">
+            <span class="plate-label text-editorial-ink self-end">{label}</span>
+            {card ? <AnimeCard anime={card} /> : <SearchBookCard row={row!} />}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</DetailSection>

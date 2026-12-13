@@ -1,11 +1,12 @@
 /**
  * @module domains/media/services/media-fetch/service
- * @remarks Fetches remote media assets over HTTP with browser-like headers for upstream CDN
- * compatibility. Used by {@link mediaService.fetchImageBuffer} in the optimization pipeline.
+ * @remarks Fetches remote media assets over HTTP with per-host headers
+ * ({@link upstreamHeaders}) for upstream CDN compatibility. Used by {@link mediaService.fetchImageBuffer} in the optimization pipeline.
  */
 import { ErrorCodes } from '@shared/errors/codes'
 import { DomainError, InfraError } from '@shared/errors/app-error'
 import { MEDIA_FETCH_HANDSHAKE_TIMEOUT_MS } from '@media/constants'
+import { upstreamHeaders } from './headers'
 import { fetchFollowingSafeRedirects } from './redirects'
 import type {
   FetchMediaOptions,
@@ -176,13 +177,7 @@ export const fetchMediaAsset = async (
   try {
     const response = await fetchFollowingSafeRedirects(mediaUrl, {
       signal: signal ?? AbortSignal.timeout(8000),
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        Accept: accept,
-        'Accept-Encoding': 'gzip, deflate, br',
-        Referer: 'https://myanimelist.net/',
-      },
+      headers: upstreamHeaders(mediaUrl, accept),
     })
 
     if (!response.ok) {
@@ -248,11 +243,7 @@ export const fetchMediaStream = async (
       mediaUrl,
       {
         headers: {
-          'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-          Accept: accept,
-          'Accept-Encoding': 'gzip, deflate, br',
-          Referer: 'https://myanimelist.net/',
+          ...upstreamHeaders(mediaUrl, accept),
           ...(range ? { Range: range } : {}),
         },
       },

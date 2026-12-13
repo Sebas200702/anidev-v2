@@ -1,0 +1,69 @@
+---
+/**
+ * ArtistDetails — presentational composer of the artist page.
+ *
+ * @module domains/music/components/artist-details
+ * @remarks
+ * Receives every source from the page route and fetches nothing. The shared
+ * {@link EntityPage} layout gives hero → tab bar → content | aside; Overview
+ * summarises every list and the other tabs list one in full, paged with
+ * `?page=`. A list whose source failed (`null`) hides its section and tab.
+ * Slot: `actions` (hero action row).
+ *
+ * @example
+ * ```astro
+ * <ArtistDetails tab="songs" slug="nana-mizuki" artist={artist}
+ *   sections={sections} page={2}>
+ *   <ShareButton slot="actions" … />
+ * </ArtistDetails>
+ * ```
+ *
+ * @see {@link ArtistDetailsProps}
+ */
+import { EntityPage } from '@components/entity-page'
+import {
+  buildArtistTabHref,
+  getAvailableArtistTabs,
+} from '@music/utils/artist-page-tab'
+import ArtistAside from './artist-aside.astro'
+import ArtistPanel from './artist-panel.astro'
+import {
+  buildArtistKicker,
+  buildArtistStat,
+  buildArtistSubtitle,
+  getArtistPortrait,
+} from './helpers'
+import type { ArtistDetailsProps as Props } from './types'
+
+const { tab, slug, artist, sections, page } = Astro.props as Props
+const voiceRoles = sections.voices?.total ?? 0
+const tabs = getAvailableArtistTabs({
+  songs: artist.themes,
+  anime: artist.anime,
+  voices: voiceRoles,
+}).map((link) => ({
+  ...link,
+  href: buildArtistTabHref({ id: artist.id, slug, tab: link.id }),
+}))
+const portrait = getArtistPortrait(artist)
+---
+
+<EntityPage
+  title={artist.name}
+  kicker={buildArtistKicker(artist, voiceRoles > 0)}
+  subtitle={buildArtistSubtitle(artist)}
+  imageUrl={portrait}
+  imageAlt={artist.name}
+  imageShape="round"
+  backdropUrl={artist.backdropUrl ?? undefined}
+  stat={buildArtistStat(artist)}
+  tabs={tabs}
+  activeTab={tab}
+  label="Artist"
+>
+  <slot name="actions" slot="actions" />
+  <Fragment slot="aside">
+    <ArtistAside artist={artist} slug={slug} voiceRoles={voiceRoles} />
+  </Fragment>
+  <ArtistPanel tab={tab} slug={slug} artist={artist} sections={sections} page={page} />
+</EntityPage>

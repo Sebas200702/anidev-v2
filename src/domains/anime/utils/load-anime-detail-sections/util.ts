@@ -3,7 +3,11 @@
  *
  * @module domains/anime/utils/load-anime-detail-sections/util
  */
-import { ANIME_DETAIL_MEDIA_LIMIT } from '@anime/constants'
+import {
+  ANIME_DETAIL_EPISODES_LIMIT,
+  ANIME_DETAIL_MEDIA_LIMIT,
+} from '@anime/constants'
+import { animeEpisodesService } from '@anime/services/anime-episodes'
 import { animeCharacterService } from '@anime/services/anime-characters'
 import { animeFullService } from '@anime/services/anime-full'
 import { animeMediaService } from '@anime/services/anime-media'
@@ -23,7 +27,7 @@ const settle = <T>(result: PromiseSettledResult<T>, section: string) => {
 }
 
 /**
- * Loads the full aggregate plus characters, staff and media in parallel, then
+ * Loads the full aggregate plus episodes, characters, staff and media in parallel, then
  * the related-work cards (their ids come from the aggregate).
  *
  * @param malId - Validated MyAnimeList identifier
@@ -39,7 +43,7 @@ const settle = <T>(result: PromiseSettledResult<T>, section: string) => {
 export const loadAnimeDetailSections = async (
   malId: number
 ): Promise<AnimeDetailSections | null> => {
-  const [full, characters, staff, media] = await Promise.allSettled([
+  const [full, characters, staff, media, episodes] = await Promise.allSettled([
     animeFullService.getAnimeFullByMalId(malId),
     animeCharacterService.getAnimeCharacters(malId),
     animeStaffService.getAnimeStaff(malId),
@@ -47,6 +51,11 @@ export const loadAnimeDetailSections = async (
       malId,
       page: 1,
       limit: ANIME_DETAIL_MEDIA_LIMIT,
+    }),
+    animeEpisodesService.getEpisodes({
+      malId,
+      page: 1,
+      limit: ANIME_DETAIL_EPISODES_LIMIT,
     }),
   ])
 
@@ -61,6 +70,7 @@ export const loadAnimeDetailSections = async (
 
   return {
     full: fullValue.value,
+    episodes: settle(episodes, 'episodes')?.value ?? null,
     characters: settle(characters, 'characters')?.value ?? null,
     staff: settle(staff, 'staff')?.value ?? null,
     media: settle(media, 'media')?.value.list ?? null,

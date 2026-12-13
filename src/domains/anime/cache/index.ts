@@ -15,6 +15,7 @@
  * | `animeStaffCache` | `anime:staff` | Long | `animeStaffService` |
  */
 
+export { animeBackdropCache } from './anime-backdrop'
 export { animeDetailsCache } from './anime'
 export { animeCarouselCache } from './anime-carousel'
 export { animeFeatureCache } from './anime-feature'

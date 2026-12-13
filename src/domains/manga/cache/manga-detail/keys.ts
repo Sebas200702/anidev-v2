@@ -13,4 +13,5 @@
 export const mangaDetailCacheKeys = {
   detail: (mangaId: number) => `manga:detail:${mangaId}`,
   full: (mangaId: number) => `manga:full:${mangaId}`,
+  related: (mangaId: number) => `manga:related:v2:${mangaId}`,
 }

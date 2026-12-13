@@ -1,7 +1,7 @@
 ---
 /**
  * SongPlay — the preview button of a music card, driven by the shared
- * anime-themes player through `data-theme-play`.
+ * theme-player player through `data-theme-play`.
  *
  * @module domains/search/components/song-parts/song-play
  * @remarks
@@ -43,7 +43,7 @@ const { audioUrl, title, class: className, iconClass = 'size-4' } = Astro.props 
 <script>
   // One delegated listener drives every play button on the page (shared
   // with the anime detail pages), however many cards render.
-  import { initThemePlayer } from '@anime/components/anime-themes/script'
+  import { initThemePlayer } from '@anime/components/theme-player/script'
 
   let dispose = initThemePlayer()
   document.addEventListener('astro:page-load', () => {

@@ -25,7 +25,7 @@ const year = new Date().getFullYear()
 ---
 
 <footer class="flex w-full flex-col [grid-area:footer]">
-  <div class="border-border grid grid-cols-2 gap-x-6 gap-y-10 border-t px-4 pt-11 pb-9 sm:grid-cols-3 md:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] md:gap-8 md:px-12 xl:px-40">
+  <div class="border-border grid grid-cols-2 gap-x-6 gap-y-10 border-t pt-11 pb-9 sm:grid-cols-3 md:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] md:gap-8 page-gutter">
     <div class="col-span-full flex flex-col gap-4 md:col-span-1">
       <a href="/" class="text-on-surface hover:text-on-surface-muted focus-visible:outline-focus flex items-center gap-3 self-start focus-visible:outline-2 focus-visible:outline-offset-4">
         <Isotipo className="h-8 w-auto" />
@@ -60,13 +60,13 @@ const year = new Date().getFullYear()
       </nav>
     ))}
   </div>
-  <div class="px-4 md:px-12 xl:px-40">
+  <div class="page-gutter">
   <div class="border-border font-label text-on-surface-subtle flex flex-col gap-2 border-t py-4 text-[11px] tracking-[0.14em] uppercase lg:flex-row lg:items-start lg:justify-between lg:gap-6">
     <p>© {year} AniDev · Data from {FOOTER_DATA_SOURCES}</p>
     <p class="lg:text-right">Made by Santy and Sebas · v{version}</p>
   </div>
   </div>
-  <p class="text-on-surface-subtle px-4 pb-5 text-[11px] leading-relaxed md:px-12 xl:px-40">
+  <p class="text-on-surface-subtle page-gutter pb-5 text-[11px] leading-relaxed">
     This website does not retain any files on its server. Rather, it solely
     provides links to media content hosted by third-party services.
   </p>

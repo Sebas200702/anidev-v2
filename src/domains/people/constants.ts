@@ -80,3 +80,43 @@ export const PERSON_SEARCH_MAX_DECADE = 2020
  * needed when the order is not the match tier (`favorites`, `name`).
  */
 export const CHARACTER_SEARCH_FULL_WINDOW = 2_147_483_647
+
+/** Tabs of the character page, in nav order; `overview` is the bare URL. */
+export const CHARACTER_PAGE_TABS = [
+  'overview',
+  'appearances',
+  'voices',
+] as const
+
+/** Tabs of the person (staff / voice actor) page, in nav order. */
+export const PERSON_PAGE_TABS = ['overview', 'credits', 'roles'] as const
+
+/** Tab rendered by the bare entity URL. */
+export const DEFAULT_PEOPLE_TAB = 'overview'
+
+/** Visible nav label of every people-page tab. */
+export const PEOPLE_TAB_LABELS = {
+  overview: 'Overview',
+  appearances: 'Appearances',
+  voices: 'Voice actors',
+  credits: 'Credits',
+  roles: 'Roles',
+} as const
+
+/** Works or roles listed per page on the full tabs. */
+export const PEOPLE_PAGE_SIZE = 48
+
+/** Items each overview section shows before linking to its tab. */
+export const PEOPLE_OVERVIEW_LIMITS = {
+  appearances: 6,
+  voices: 8,
+  roles: 10,
+  credits: 8,
+  positions: 8,
+} as const
+
+/** Slug used when a name has no letters or digits to build one from. */
+export const PEOPLE_SLUG_FALLBACK = {
+  character: 'character',
+  person: 'person',
+} as const

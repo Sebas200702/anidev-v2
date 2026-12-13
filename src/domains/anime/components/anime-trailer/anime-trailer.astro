@@ -1,0 +1,73 @@
+---
+/**
+ * AnimeTrailer — "Trailer" section of the Overview.
+ *
+ * @module domains/anime/components/anime-trailer
+ * @remarks
+ * A click-to-load YouTube facade: the section paints the video's thumbnail
+ * under a play button and swaps in the privacy-friendly iframe only on press,
+ * so the page never pays for the player up front. The delegated click handler
+ * is bound once on `document` (scripts are dropped from tab partials). Without
+ * JavaScript a `noscript` link opens the video on YouTube.
+ *
+ * @example
+ * ```astro
+ * <AnimeTrailer trailer={full.trailer} title="Cowboy Bebop" />
+ * ```
+ */
+import { DetailSection } from '@anime/components/detail-section'
+import { IconPlayerPlayFilled } from '@tabler/icons-react'
+
+interface Props {
+  trailer: { youtubeId: string; embedUrl: string }
+  title: string
+}
+
+const { trailer, title } = Astro.props as Props
+const watchUrl = `https://www.youtube.com/watch?v=${trailer.youtubeId}`
+---
+
+<script>
+  import { bindTrailerFacade } from './script'
+
+  bindTrailerFacade()
+</script>
+
+<DetailSection id="trailer" title="Trailer">
+  <div
+    data-trailer
+    data-embed-url={trailer.embedUrl}
+    data-title={`${title} trailer`}
+    class="relative mx-auto aspect-video w-full max-w-5xl overflow-hidden rounded-[2px] bg-neutral-900"
+  >
+    <img
+      src={`https://i.ytimg.com/vi/${trailer.youtubeId}/hqdefault.jpg`}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      class="size-full object-cover"
+    />
+    <button
+      type="button"
+      data-trailer-play
+      aria-label={`Play ${title} trailer`}
+      class="group focus-visible:outline-focus absolute inset-0 grid place-items-center bg-black/30 transition-colors hover:bg-black/20 focus-visible:outline-2 focus-visible:-outline-offset-4"
+    >
+      <span
+        class="bg-brand-700 grid size-16 place-items-center rounded-full text-neutral-50 transition-transform group-hover:scale-105"
+      >
+        <IconPlayerPlayFilled aria-hidden="true" className="size-7" />
+      </span>
+    </button>
+    <noscript>
+      <a
+        href={watchUrl}
+        target="_blank"
+        rel="noopener"
+        class="absolute inset-0 grid place-items-center bg-black/50 text-neutral-50"
+      >
+        Watch on YouTube
+      </a>
+    </noscript>
+  </div>
+</DetailSection>

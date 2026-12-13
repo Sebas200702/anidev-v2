@@ -59,6 +59,9 @@ export enum CacheKeyPrefix {
   /** Full media asset list for an anime. Value: `'anime:media'`. */
   AnimeMedia = 'anime:media',
 
+  /** Backdrop URL picked for an entity page banner. Value: `'anime:backdrop'`. */
+  AnimeBackdrop = 'anime:backdrop',
+
   /** Music track detail payloads. Value: `'music:details'`. */
   MusicDetails = 'music:details',
 
@@ -83,6 +86,9 @@ export enum CacheKeyPrefix {
    * @remarks `v2`: ranked by match closeness (`@lib/db/text-rank`).
    */
   MusicArtistSearch = 'music:artist-search:v2',
+
+  /** Artist detail payload and its paged anime lists. Value: `'music:artist-detail'`. */
+  MusicArtistDetail = 'music:artist-detail',
 
   /** Paginated producer (studio, licensor, magazine) list responses. Value: `'producer:list'`. */
   ProducerList = 'producer:list',

@@ -24,3 +24,6 @@ export const MAGAZINE_IDS_PATTERN = /^[1-9]\d{0,9}(,[1-9]\d{0,9})*$/
 /** True when every id in a comma list (`83,1234`) fits the int32 column. */
 export const isMagazineIdsInRange = (value: string): boolean =>
   value.split(',').every((id) => Number(id) <= INT32_MAX)
+
+/** Synopsis the mapper uses when the catalog has none; pages hide it. */
+export const MANGA_NO_SYNOPSIS = 'No synopsis available.'
