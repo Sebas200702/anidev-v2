@@ -4,6 +4,10 @@
  * @module domains/player/components/AudioDockBar/AudioDockBar
  */
 import { CastButton } from '@player/components/CastButton'
+import {
+  isMobileViewport,
+  openKaraoke,
+} from '@player/components/KaraokeSheet/open-karaoke'
 import { MusicLoopMarkers } from '@player/components/MusicExtras'
 import { dispatch } from '@player/commands'
 import { playbackControls } from '@player/services/coordinator'
@@ -67,7 +71,9 @@ export function AudioDockBar() {
       detail={notice ?? getDetail(status, nextTitle)}
       tickets={tickets}
       timelineOverlay={<MusicLoopMarkers />}
-      onFullscreen={toggleFullscreen}
+      onFullscreen={() =>
+        isMobileViewport() ? openKaraoke() : toggleFullscreen()
+      }
       queueCount={upcoming + 1}
       isMuted={isMuted}
       cast={isVideo ? <CastButton /> : undefined}

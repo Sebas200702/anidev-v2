@@ -54,6 +54,16 @@ export const LyricsStage = lazy(() =>
     default: m.LyricsStage,
   }))
 )
+export const MusicFullscreenBar = lazy(() =>
+  import('@player/components/MusicFullscreenBar').then((m) => ({
+    default: m.MusicFullscreenBar,
+  }))
+)
+export const KaraokeSheet = lazy(() =>
+  import('@player/components/KaraokeSheet').then((m) => ({
+    default: m.KaraokeSheet,
+  }))
+)
 export const SubtitleOverlay = lazy(() =>
   import('@player/components/SubtitleOverlay').then((m) => ({
     default: m.SubtitleOverlay,

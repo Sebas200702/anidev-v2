@@ -88,3 +88,29 @@ export const musicExtrasFixture = {
   loopText: 'A 0:42 – B 1:10',
   warningSeconds: undefined as number | undefined,
 }
+
+/** Phone karaoke sheet: track header, controls state and the lyric view. */
+export const karaokeSheetFixture = {
+  title: 'Anytime Anywhere',
+  artist: 'milet',
+  status: 'playing' as const,
+  position: 28,
+  duration: 89,
+  positionLabel: '0:28',
+  durationLabel: '1:29',
+  lyrics: lyricsStageFixture,
+}
+
+/** Fullscreen music bar. */
+export const musicFullscreenBarFixture = {
+  status: 'playing' as const,
+  position: 28,
+  duration: 89,
+  positionLabel: '0:28',
+  durationLabel: '1:29',
+  mode: 'video' as const,
+  hasVideo: true,
+  isSwitching: false,
+  isMuted: false,
+  isHidden: false,
+}

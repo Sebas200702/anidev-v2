@@ -1,0 +1,84 @@
+/**
+ * MusicFullscreenBar — store-connected control bar for fullscreen music.
+ *
+ * @module domains/player/components/MusicFullscreenBar/MusicFullscreenBar
+ * @remarks
+ * Portaled into the media layer's overlay slot, so it is inside the
+ * fullscreen element, over the video or the lyric view. It hides after 3 s
+ * without pointer movement while playing and stays visible when paused.
+ */
+import { CastButton } from '@player/components/CastButton'
+import { toggleFullscreen } from '@player/components/MediaShell/browser'
+import { MusicLoopMarkers } from '@player/components/MusicExtras'
+import { dispatch } from '@player/commands'
+import { musicControls, useMusicSession } from '@player/engines/audio/session'
+import { playbackControls } from '@player/services/coordinator'
+import {
+  useCurrentItem,
+  usePlaybackDuration,
+  usePlaybackPosition,
+  usePlaybackStatus,
+  usePlayerStore,
+} from '@player/stores/use-player-store'
+import { playerStore } from '@player/stores/use-player-store/store'
+import { formatClock } from '@player/utils/format-time'
+import { getPositionAt } from '@player/utils/playback-position'
+import { createPortal } from 'react-dom'
+import { MusicFullscreenBarView } from './MusicFullscreenBarView'
+import { useIdle } from './use-idle'
+
+const IDLE_MS = 3000
+
+/** Props of {@link MusicFullscreenBar}. */
+export interface MusicFullscreenBarProps {
+  target: HTMLElement
+}
+
+const toggleMute = () =>
+  playerStore.setState((state) => ({
+    prefs: { ...state.prefs, isMuted: !state.prefs.isMuted },
+  }))
+
+/** Compact bar over the fullscreen music picture. */
+export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
+  const item = useCurrentItem()
+  const status = usePlaybackStatus()
+  const position = usePlaybackPosition()
+  const duration = usePlaybackDuration()
+  const session = useMusicSession((state) => state)
+  const isMuted = usePlayerStore((state) => state.prefs.isMuted)
+  const isIdle = useIdle(IDLE_MS)
+  if (item?.kind !== 'music') return null
+  return createPortal(
+    <MusicFullscreenBarView
+      status={status}
+      position={position}
+      duration={duration}
+      positionLabel={formatClock(position)}
+      durationLabel={formatClock(duration)}
+      mode={session.mode}
+      hasVideo={session.hasVideo}
+      isSwitching={session.isSwitching}
+      isMuted={isMuted}
+      isHidden={isIdle && status === 'playing'}
+      timelineOverlay={<MusicLoopMarkers />}
+      cast={session.mode === 'video' ? <CastButton /> : undefined}
+      onToggle={playbackControls.toggle}
+      onSeek={playbackControls.seek}
+      onPrevious={() =>
+        dispatch({
+          type: 'previous',
+          positionSeconds: getPositionAt(
+            playerStore.getState().playback,
+            Date.now()
+          ),
+        })
+      }
+      onNext={() => dispatch({ type: 'next', reason: 'user' })}
+      onToggleMute={toggleMute}
+      onMode={(mode) => void musicControls.setMode(mode)}
+      onExit={toggleFullscreen}
+    />,
+    target
+  )
+}
