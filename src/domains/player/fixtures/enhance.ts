@@ -24,7 +24,7 @@ export const enhanceNoCapsFixture = detectCapabilities({
 
 /** The ticket while the filters are off, on a 720p source. */
 export const enhanceTicketFixture: EnhanceTicketProps = {
-  value: 'No',
+  value: 'Off',
   isActive: false,
   menu: buildEnhanceMenu({
     settings: DEFAULT_FILTER_SETTINGS,

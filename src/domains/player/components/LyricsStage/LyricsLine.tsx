@@ -29,15 +29,33 @@ export interface LyricsLineProps {
   onSeek?: (index: number) => void
 }
 
+/** Docked size, fullscreen size (music.html FIG. 01 and 06). */
 const SIZE: Record<LyricLineState, [string, string]> = {
-  past: ['text-lg text-neutral-400', 'text-3xl'],
-  next: ['text-xl text-neutral-300', 'text-4xl'],
-  plain: ['text-lg text-neutral-200', 'text-3xl'],
-  active: ['text-[28px] text-neutral-50 max-sm:text-2xl', 'text-5xl'],
+  past: ['text-xl', 'text-xl'],
+  next: ['text-2xl', 'text-[26px]'],
+  plain: ['text-xl', 'text-[26px]'],
+  active: [
+    'text-[38px] leading-[1.15] max-sm:text-[28px]',
+    'text-[42px] leading-[1.15]',
+  ],
+}
+
+const TONE: Record<LyricLineState, string> = {
+  past: 'font-extrabold text-neutral-400',
+  next: 'font-extrabold text-neutral-300',
+  plain: 'font-semibold text-neutral-200',
+  active: 'font-extrabold text-neutral-50',
+}
+
+const getLayerClass = (state: LyricLineState, position: number) => {
+  if (state !== 'active') return 'text-sm font-normal text-neutral-400'
+  return position === 0
+    ? 'text-lg font-semibold text-neutral-200'
+    : 'text-base font-semibold text-neutral-300'
 }
 
 const WORD =
-  'bg-[linear-gradient(90deg,var(--color-brand-300)_var(--p,0%),var(--color-neutral-50)_var(--p,0%))] bg-clip-text text-transparent'
+  'bg-[linear-gradient(90deg,var(--color-brand-300)_var(--p,0%),var(--color-neutral-400)_var(--p,0%))] bg-clip-text text-transparent'
 
 /** A lyric line with its language layers. */
 export function LyricsLine({
@@ -63,7 +81,7 @@ export function LyricsLine({
         : {})}
       data-active={state === 'active'}
       aria-current={state === 'active' ? 'true' : undefined}
-      className={`font-body focus-visible:outline-focus flex w-full flex-col gap-1 text-left leading-tight font-bold transition-[color,font-size] duration-300 focus-visible:outline-2 motion-reduce:transition-none ${SIZE[state][isFullscreen ? 1 : 0]} ${isSeekable ? 'cursor-pointer hover:text-neutral-50' : ''}`}
+      className={`font-body focus-visible:outline-focus flex w-full flex-col gap-1 text-left transition-[color,font-size] duration-300 focus-visible:outline-2 motion-reduce:transition-none ${SIZE[state][isFullscreen ? 1 : 0]} ${TONE[state]} ${isSeekable ? 'cursor-pointer hover:text-neutral-50' : ''}`}
     >
       <span>
         {words.length > 0
@@ -81,10 +99,10 @@ export function LyricsLine({
             ))
           : stripWordTags(main.text)}
       </span>
-      {others.map(({ layer, text }) => (
+      {others.map(({ layer, text }, position) => (
         <em
           key={layer}
-          className="font-body text-base font-semibold text-neutral-300 not-italic"
+          className={`font-body not-italic ${getLayerClass(state, position)}`}
         >
           {stripWordTags(text)}
         </em>

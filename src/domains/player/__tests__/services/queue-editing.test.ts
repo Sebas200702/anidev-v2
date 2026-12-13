@@ -35,14 +35,14 @@ describe('queue editing', () => {
     expect(currentOf(state)).toBe('a')
   })
 
-  it('playNow inserts after the current item and jumps to it', () => {
+  it('playNow starts the item and drops the replaced one (another context)', () => {
     const state = run(
       [{ type: 'playNow', item: makeItem('x') }],
       queueOf('a', 'b')
     )
-    expect(state.playOrder).toEqual(['a', 'x', 'b'])
+    expect(state.playOrder).toEqual(['x', 'b'])
     expect(currentOf(state)).toBe('x')
-    expect(state.history).toEqual(['a'])
+    expect(state.history).toEqual([])
   })
 
   it('playNow on an empty queue just starts the item', () => {

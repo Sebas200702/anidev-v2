@@ -12,8 +12,8 @@ describe('trailer bar labels', () => {
   })
 
   it('names the subtitle state', () => {
-    expect(getCaptionsLabel(undefined)).toBe('Subs · n/d')
-    expect(getCaptionsLabel({ tracks: [] })).toBe('Subs · n/d')
+    expect(getCaptionsLabel(undefined)).toBe('Subs')
+    expect(getCaptionsLabel({ tracks: [] })).toBe('Subs')
     const tracks = [{ languageCode: 'es', label: 'Español', isAuto: false }]
     expect(getCaptionsLabel({ tracks })).toBe('Subs · off')
     expect(getCaptionsLabel({ tracks, active: 'es' })).toBe('Subs · ES')

@@ -64,16 +64,16 @@ export function EpisodeTickets({
         icon={<IconBadgeCc {...ICON} />}
         label=""
         value={languageValue}
-        menuLabel="Idioma y subtítulos"
+        menuLabel="Language and subtitles"
         placement={placement}
       >
         <LanguageMenuContent {...language} />
       </TicketMenu>
       <TicketMenu
         icon={<IconBadgeHd {...ICON} />}
-        label="Calidad"
+        label="Quality"
         value={qualityValue}
-        menuLabel="Calidad"
+        menuLabel="Quality"
         placement={placement}
       >
         <QualityMenuContent {...quality} />
@@ -81,21 +81,19 @@ export function EpisodeTickets({
       <EnhanceTicket {...enhance} placement={placement} />
       <button
         type="button"
+        aria-label="Subtitle style"
+        title="Subtitle style"
         aria-pressed={isStyleOpen}
         onClick={toggleSubtitlePanel}
-        className={TICKET_CLASS}
+        className={`${TICKET_CLASS} px-2.5 aria-pressed:border-brand-300 aria-pressed:bg-brand-950 aria-pressed:text-editorial-ink`}
       >
         <IconTextCaption {...ICON} />
-        <span className="text-neutral-400 max-sm:hidden @max-xs:hidden">
-          Subtítulos
-        </span>
-        <span>Estilo</span>
       </button>
       <TicketMenu
         icon={<IconGauge {...ICON} />}
-        label="Vel"
+        label="Speed"
         value={`${rate.rate}×`}
-        menuLabel="Velocidad"
+        menuLabel="Speed"
         placement={placement}
       >
         <RateMenuContent {...rate} />

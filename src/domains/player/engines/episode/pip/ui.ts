@@ -43,10 +43,10 @@ export const buildPipUi = (
   }
   const toggle = () => void (video.paused ? video.play() : video.pause())
   bar.append(
-    pipButton(doc, 'back', 'Retroceder 10 segundos', skip(-PIP_SKIP_SECONDS)),
-    pipButton(doc, 'toggle', 'Reproducir o pausar', toggle),
-    pipButton(doc, 'forward', 'Adelantar 10 segundos', skip(PIP_SKIP_SECONDS)),
-    pipButton(doc, 'close', 'Volver a la página', () => win.close())
+    pipButton(doc, 'back', 'Rewind 10 seconds', skip(-PIP_SKIP_SECONDS)),
+    pipButton(doc, 'toggle', 'Play or pause', toggle),
+    pipButton(doc, 'forward', 'Forward 10 seconds', skip(PIP_SKIP_SECONDS)),
+    pipButton(doc, 'close', 'Back to the page', () => win.close())
   )
   stage.append(subtitles, bar)
   doc.body.append(stage)

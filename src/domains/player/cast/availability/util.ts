@@ -75,8 +75,8 @@ export const isCasting = (state: CastState): boolean =>
 export const castLabel = (state: CastState): string | undefined => {
   const { session } = state
   if (!session) return undefined
-  const device = session.device ?? 'tu TV'
+  const device = session.device ?? 'your TV'
   return session.status === 'connected'
-    ? `Reproduciendo en ${device}`
-    : `Conectando con ${device}…`
+    ? `Playing on ${device}`
+    : `Connecting to ${device}…`
 }

@@ -17,14 +17,14 @@ describe('castTargetOf', () => {
   it('describes the source playing now and the current position', () => {
     const target = castTargetOf({
       video,
-      item: { title: 'Episodio 4', subtitle: 'Frieren', artworkUrl: '/a.jpg' },
+      item: { title: 'Episode 4', subtitle: 'Frieren', artworkUrl: '/a.jpg' },
       playing: { url: '/api/stream/9/1/abc', format: 'hls' },
     } as unknown as EpisodeContext)
     expect(target).toEqual({
       element: video,
       url: '/api/stream/9/1/abc',
       format: 'hls',
-      title: 'Episodio 4',
+      title: 'Episode 4',
       subtitle: 'Frieren',
       artworkUrl: '/a.jpg',
       position: 61,

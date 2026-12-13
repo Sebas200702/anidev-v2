@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 const target = (patch: Partial<CastTarget> = {}): CastTarget => ({
   url: '/api/stream/42/1700086400/abc',
   format: 'hls',
-  title: 'Episodio 3',
+  title: 'Episode 3',
   position: 12.5,
   ...patch,
 })

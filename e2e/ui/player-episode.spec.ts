@@ -1,6 +1,7 @@
 /**
  * E2E (browser): an episode page plays through the persistent shell, stays in
- * the mini-player while navigating, re-docks on the way back and resumes.
+ * the mini-player on pages without a dock and is replaced by the next
+ * episode's item when navigating between docks.
  *
  * @module e2e/ui/player-episode
  * @remarks
@@ -17,13 +18,13 @@ const episodeUrl = (number: number) =>
 const VIDEO = '[data-engine-surface] video'
 const MINI = '[data-mini-player]'
 
-const isPlaying = (page: Page, isMarked = false) =>
-  page.evaluate((marked) => {
+const isPlaying = (page: Page) =>
+  page.evaluate(() => {
     const video = document.querySelector<HTMLVideoElement>(
-      marked ? 'video[data-probe]' : '[data-engine-surface] video'
+      '[data-engine-surface] video'
     )
     return video !== null && !video.paused && video.readyState >= 3
-  }, isMarked)
+  })
 
 const currentTime = (page: Page) =>
   page.evaluate(
@@ -35,7 +36,7 @@ const currentTime = (page: Page) =>
 test.describe('episode in the persistent shell', () => {
   test.beforeEach(({ page }) => mockEpisodeApi(page, subOnlyPlayback))
 
-  test('plays docked, floats while navigating and re-docks', async ({
+  test('plays docked and is replaced by the next episode item', async ({
     page,
   }) => {
     await page.goto(episodeUrl(1))
@@ -43,24 +44,21 @@ test.describe('episode in the persistent shell', () => {
     // An idle dock loads its episode paused; the hero button starts it.
     await expect(dock).toHaveAttribute('data-state', 'active')
     await expect(page.locator('[data-episode-dock-bar]')).toBeVisible()
-    await page.getByRole('button', { name: 'Reproducir', exact: true }).click()
+    await page.getByRole('button', { name: 'Play', exact: true }).click()
     await expect.poll(() => isPlaying(page)).toBe(true)
-    await page.evaluate(() =>
-      document
-        .querySelector('[data-engine-surface] video')
-        ?.setAttribute('data-probe', '1')
-    )
 
-    // The header link is a client-side navigation to another episode: its dock
-    // offers "Reproducir aquí" and episode 1 keeps playing in the mini.
+    // The header link is a client-side navigation to another episode: the
+    // page's item replaces the current one in the docked frame, paused, and no
+    // mini-player remains.
     await page.getByRole('link', { name: /Next/ }).first().click()
     await expect(page).toHaveURL(new RegExp(`${episodeUrl(2)}$`))
     await expect(page.locator('[data-player-dock]')).toHaveAttribute(
       'data-state',
-      'other'
+      'active'
     )
-    await expect(page.locator(MINI)).toBeVisible()
-    await expect.poll(() => isPlaying(page, true)).toBe(true)
+    await expect(page.locator(MINI)).toBeHidden()
+    await expect.poll(() => isPlaying(page)).toBe(false)
+    await expect(page.locator(VIDEO)).toHaveCount(1)
 
     await page.goBack()
     await expect(page).toHaveURL(new RegExp(`${episodeUrl(1)}$`))
@@ -70,7 +68,7 @@ test.describe('episode in the persistent shell', () => {
     )
     await expect(page.locator(MINI)).toBeHidden()
     await expect(page.locator('[data-episode-dock-bar]')).toBeVisible()
-    await expect.poll(() => isPlaying(page, true)).toBe(true)
+    await expect(page.locator(VIDEO)).toHaveCount(1)
   })
 
   test('resumes from the local progress and offers to start over', async ({
@@ -90,11 +88,11 @@ test.describe('episode in the persistent shell', () => {
       ]
     )
     await page.goto(episodeUrl(2))
-    await page.getByRole('button', { name: 'Reproducir', exact: true }).click()
+    await page.getByRole('button', { name: 'Play', exact: true }).click()
     await expect.poll(() => isPlaying(page)).toBe(true)
     await expect.poll(() => currentTime(page)).toBeGreaterThanOrEqual(29)
 
-    const restart = page.getByRole('button', { name: 'Desde el inicio' })
+    const restart = page.getByRole('button', { name: 'From the start' })
     await expect(restart).toBeVisible()
     await restart.click()
     await expect.poll(() => currentTime(page)).toBeLessThan(10)
@@ -103,11 +101,11 @@ test.describe('episode in the persistent shell', () => {
 
   test('keyboard shortcuts work inside the player only', async ({ page }) => {
     await page.goto(episodeUrl(1))
-    await page.getByRole('button', { name: 'Reproducir', exact: true }).click()
+    await page.getByRole('button', { name: 'Play', exact: true }).click()
     await expect.poll(() => isPlaying(page)).toBe(true)
 
     // Focus a control inside the player, then press K: it pauses.
-    await page.getByRole('button', { name: 'Pausar', exact: true }).focus()
+    await page.getByRole('button', { name: 'Pause', exact: true }).focus()
     await page.keyboard.press('k')
     await expect.poll(() => isPlaying(page)).toBe(false)
     await page.keyboard.press('k')

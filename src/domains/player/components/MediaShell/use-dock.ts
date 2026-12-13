@@ -17,6 +17,7 @@ import { parseDockItem } from '@player/utils/dock-item'
 import { resolveDockMode } from '@player/utils/dock-mode'
 import { useEffect, useState } from 'react'
 import { freezeLayer, unfreezeLayer } from './layer-sync'
+import { startQueueFollow } from './use-queue-follow'
 
 /** A page swapped part of its content (the anime tabs): the dock may have changed. */
 const TAB_SWAPPED_EVENT = 'anime:tab-swapped'
@@ -43,7 +44,13 @@ const scanDock = (): DockRefs => {
   }
 }
 
-/** Applies the layer mode and the dock's `data-state`, loading an idle dock's item (paused). */
+/**
+ * Applies the layer mode and the dock's `data-state`.
+ *
+ * With `allowLoad` (page entry) a different current item is replaced by the
+ * dock's, paused; without it the current item was played on purpose (a song
+ * card) and stays, as the mini-player.
+ */
 export const applyDockMode = (
   dock: DockRefs,
   allowLoad: boolean,
@@ -53,7 +60,8 @@ export const applyDockMode = (
   const { layerMode, dockState } = resolveDockMode(
     current,
     dock.item,
-    isFloating
+    isFloating,
+    allowLoad
   )
   if (allowLoad && dockState === 'idle' && dock.item) {
     dispatch({ type: 'playNow', item: dock.item })
@@ -97,20 +105,26 @@ export const useDock = (): DockRefs => {
       })
       observer.observe(element)
     }
-    const scan = () => {
+    const scan = (isPageEntry: boolean) => {
+      const previous = current
       current = scanDock()
       setDock(current)
       watch(current.element)
-      apply(true)
+      // A tab swap keeps what the user played unless the dock's item changed.
+      apply(
+        isPageEntry || previous.item?.resourceId !== current.item?.resourceId
+      )
       unfreezeLayer()
     }
+    const onPageLoad = () => scan(true)
+    const onTabSwapped = () => scan(false)
     const onBeforeSwap = () => {
       freezeLayer()
       current = EMPTY
       watch(null)
       setDock(EMPTY)
     }
-    const onPlayHere = (event: Event) => {
+    const onDockPlay = (event: Event) => {
       const button = (event.target as Element).closest(
         '[data-player-dock-play]'
       )
@@ -129,18 +143,21 @@ export const useDock = (): DockRefs => {
       apply(false)
     })
 
-    scan()
-    document.addEventListener('astro:page-load', scan)
-    document.addEventListener(TAB_SWAPPED_EVENT, scan)
+    const stopFollow = startQueueFollow()
+
+    scan(true)
+    document.addEventListener('astro:page-load', onPageLoad)
+    document.addEventListener(TAB_SWAPPED_EVENT, onTabSwapped)
     document.addEventListener('astro:before-swap', onBeforeSwap)
-    document.addEventListener('click', onPlayHere)
+    document.addEventListener('click', onDockPlay)
     return () => {
       unsubscribe()
+      stopFollow()
       observer?.disconnect()
-      document.removeEventListener('astro:page-load', scan)
-      document.removeEventListener(TAB_SWAPPED_EVENT, scan)
+      document.removeEventListener('astro:page-load', onPageLoad)
+      document.removeEventListener(TAB_SWAPPED_EVENT, onTabSwapped)
       document.removeEventListener('astro:before-swap', onBeforeSwap)
-      document.removeEventListener('click', onPlayHere)
+      document.removeEventListener('click', onDockPlay)
     }
   }, [])
 

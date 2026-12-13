@@ -21,7 +21,7 @@ export interface PlaybackControls {
   setRate(rate: number): void
   /** Shows the subtitle track of a language, or hides them for `null`. */
   setCaptions(languageCode: string | null): void
-  /** Loads the current item again after a failure ("Reintentar"). */
+  /** Loads the current item again after a failure ("Retry"). */
   retry(): void
 }
 

@@ -12,6 +12,7 @@ import { playerStore } from '@player/stores/use-player-store/store'
 import type { RepeatMode } from '@player/types'
 import { getKeyboardTarget } from '@player/utils/queue-reorder'
 import { useMemo, useState } from 'react'
+import { clearUpcoming } from './clear-upcoming'
 import { toQueueIndex } from './helpers'
 import type { QueueActions } from './QueueColumnView'
 
@@ -37,7 +38,10 @@ export const useQueueActions = () => {
         toIndex: toQueueIndex(playerStore.getState().queue, upcomingIndex),
       })
     return {
-      onSelect: (uid) => dispatch({ type: 'jumpTo', uid }),
+      onSelect: (uid) => {
+        dispatch({ type: 'jumpTo', uid })
+        void import('./follow-item').then((m) => m.followItem(uid))
+      },
       onRemove: (uid) => dispatch({ type: 'remove', uid }),
       onPlayNext: (uid) => move(uid, 0),
       onMove: move,
@@ -52,10 +56,10 @@ export const useQueueActions = () => {
         move(uid, target)
         const title = playerStore.getState().queue.items[uid]?.title ?? ''
         setAnnouncement(
-          `${title} movido a la posición ${target + 1} de ${upcoming.length}`
+          `${title} moved to position ${target + 1} of ${upcoming.length}`
         )
       },
-      onClear: () => dispatch({ type: 'clear' }),
+      onClear: clearUpcoming,
       onClearHistory: () => dispatch({ type: 'restoreHistory', entries: [] }),
       onShuffle: () =>
         dispatch({

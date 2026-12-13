@@ -26,6 +26,7 @@ import { musicShowcaseEntries } from './music-entries'
 import { prefsShowcaseEntries } from './prefs-entries'
 import { surfaceShowcaseEntries } from './surface-entries'
 import { trailerShowcaseEntries } from './trailer-entries'
+import { volumeShowcaseEntries } from './volume-entries'
 
 const statusControl = {
   name: 'status',
@@ -63,7 +64,7 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
     fixture: {
       title: musicItemFixture.title,
       subtitle: musicItemFixture.subtitle,
-      lyricLine: 'Línea activa de ejemplo',
+      lyricLine: 'Sample active line',
       artworkUrl: musicItemFixture.artworkUrl,
       status: 'playing',
       progress: 0.25,
@@ -147,4 +148,5 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
   ...enhanceShowcaseEntries,
   ...episodeExtraShowcaseEntries,
   ...prefsShowcaseEntries,
+  ...volumeShowcaseEntries,
 ]

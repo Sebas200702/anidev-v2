@@ -5,7 +5,7 @@
  * @remarks
  * The fullscreen variant of the docked music bar (same overlay pattern as the
  * episode bar, music.html FIG. 03 and 05): timeline over a bottom scrim, then
- * play, previous, next, mute, the time, the AUDIO | VIDEO segment, cast and
+ * play, previous, next, mute, volume, the time, the lyrics toggle, the AUDIO | VIDEO segment, cast and
  * the exit button. Hidden by the container after 3 s without movement.
  */
 import { QUIET_CLASS } from '@player/components/TicketMenu'
@@ -13,13 +13,13 @@ import { ModeSegment } from '@player/components/MusicTickets/ModeSegment'
 import { Timeline } from '@player/components/Timeline'
 import {
   IconArrowsMinimize,
+  IconMicrophone2,
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,
   IconPlayerSkipBackFilled,
   IconPlayerSkipForwardFilled,
-  IconVolume,
-  IconVolumeOff,
 } from '@tabler/icons-react'
+import { VolumeControl } from '@player/components/VolumeControl'
 import type { PlaybackStatus } from '@player/types'
 import type { ReactNode } from 'react'
 
@@ -34,6 +34,10 @@ export interface MusicFullscreenBarViewProps {
   hasVideo: boolean
   isSwitching: boolean
   isMuted: boolean
+  /** Volume, 0-1. */
+  volume?: number
+  /** The lyrics layer is on. */
+  isLyricsVisible?: boolean
   /** Fades the bar out (the viewer is idle). */
   isHidden: boolean
   /** Loop markers over the timeline. */
@@ -44,6 +48,8 @@ export interface MusicFullscreenBarViewProps {
   onPrevious: () => void
   onNext: () => void
   onToggleMute: () => void
+  onVolume: (volume: number) => void
+  onToggleLyrics: () => void
   onMode: (mode: 'audio' | 'video') => void
   onExit: () => void
 }
@@ -58,7 +64,7 @@ export function MusicFullscreenBarView(props: MusicFullscreenBarViewProps) {
       data-player-region
       data-music-fullscreen-bar
       data-hidden={props.isHidden}
-      className="from-surface/85 pointer-events-auto absolute inset-x-0 bottom-0 z-10 flex flex-col gap-1 bg-linear-to-t to-transparent px-4 pt-10 pb-2 transition-opacity duration-150 data-[hidden=true]:pointer-events-none data-[hidden=true]:opacity-0 max-sm:px-3 motion-reduce:transition-none"
+      className="from-black/85 pointer-events-auto absolute inset-x-0 bottom-0 z-10 flex flex-col gap-1 bg-linear-to-t to-transparent px-4 pt-10 pb-2 transition-opacity duration-150 data-[hidden=true]:pointer-events-none data-[hidden=true]:opacity-0 max-sm:px-3 motion-reduce:transition-none"
     >
       <Timeline
         position={props.position}
@@ -69,7 +75,7 @@ export function MusicFullscreenBarView(props: MusicFullscreenBarViewProps) {
       <div className="flex items-center gap-1.5">
         <button
           type="button"
-          aria-label={isPlaying ? 'Pausar' : 'Reproducir'}
+          aria-label={isPlaying ? 'Pause' : 'Play'}
           className={QUIET_CLASS}
           onClick={props.onToggle}
         >
@@ -81,7 +87,7 @@ export function MusicFullscreenBarView(props: MusicFullscreenBarViewProps) {
         </button>
         <button
           type="button"
-          aria-label="Anterior"
+          aria-label="Previous"
           className={QUIET_CLASS}
           onClick={props.onPrevious}
         >
@@ -89,41 +95,45 @@ export function MusicFullscreenBarView(props: MusicFullscreenBarViewProps) {
         </button>
         <button
           type="button"
-          aria-label="Siguiente"
+          aria-label="Next"
           className={QUIET_CLASS}
           onClick={props.onNext}
         >
           <IconPlayerSkipForwardFilled {...ICON} />
         </button>
-        <button
-          type="button"
-          aria-label={props.isMuted ? 'Activar sonido' : 'Silenciar'}
-          aria-pressed={props.isMuted}
-          className={QUIET_CLASS}
-          onClick={props.onToggleMute}
-        >
-          {props.isMuted ? (
-            <IconVolumeOff {...ICON} />
-          ) : (
-            <IconVolume {...ICON} />
-          )}
-        </button>
+        <VolumeControl
+          isMuted={props.isMuted}
+          volume={props.volume}
+          onToggleMute={props.onToggleMute}
+          onVolume={props.onVolume}
+        />
         <span className="font-label mx-2 truncate text-xs text-neutral-200 tabular-nums">
           {props.positionLabel}{' '}
           <span className="text-neutral-400">/ {props.durationLabel}</span>
         </span>
         <span className="ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            aria-label="Lyrics"
+            aria-pressed={props.isLyricsVisible === true}
+            data-on={props.isLyricsVisible === true}
+            className={`${QUIET_CLASS} data-[on=true]:border-b-brand-300 data-[on=true]:text-brand-300 border-b-2 border-transparent`}
+            onClick={props.onToggleLyrics}
+          >
+            <IconMicrophone2 {...ICON} />
+          </button>
           <ModeSegment
             mode={props.mode}
             hasVideo={props.hasVideo}
             isDisabled={props.isSwitching}
             onMode={props.onMode}
+            variant="media"
           />
         </span>
         {props.cast}
         <button
           type="button"
-          aria-label="Salir de pantalla completa"
+          aria-label="Exit fullscreen"
           className={QUIET_CLASS}
           onClick={props.onExit}
         >

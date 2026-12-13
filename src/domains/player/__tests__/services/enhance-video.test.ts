@@ -20,6 +20,7 @@ function setup(env = { webgpu: false, webgl2: true }, extra = {}) {
   const canvas = {
     remove: vi.fn(),
     className: '',
+    hidden: false,
   } as unknown as HTMLCanvasElement
   const backend = {
     kind: 'webgl2',
@@ -34,7 +35,13 @@ function setup(env = { webgpu: false, webgl2: true }, extra = {}) {
   const onAutoDisable = vi.fn()
   const loadBackend = vi.fn(async () => backend)
   const flow = createVideoEnhance({
-    video: { videoWidth: 1280, videoHeight: 720 } as HTMLVideoElement,
+    video: {
+      videoWidth: 1280,
+      videoHeight: 720,
+      readyState: 4,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    } as unknown as HTMLVideoElement,
     host,
     clock,
     container: () => ({ width: 960, height: 540 }),

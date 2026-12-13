@@ -38,7 +38,7 @@ export const surfaceShowcaseEntries: readonly ShowcaseEntry[] = [
     fixture: {
       title: musicItemFixture.title,
       subtitle: musicItemFixture.subtitle,
-      lyricLine: 'Línea activa de ejemplo',
+      lyricLine: 'Sample active line',
       artworkUrl: musicItemFixture.artworkUrl,
       thumb: 'square',
       status: 'playing',

@@ -15,7 +15,7 @@ const noop = vi.fn()
 
 describe('TrailerDockBarView', () => {
   const base = {
-    title: 'Tráiler oficial',
+    title: 'Official trailer',
     subtitle: 'Frieren',
     status: 'paused' as const,
     position: 48,
@@ -42,22 +42,22 @@ describe('TrailerDockBarView', () => {
       <TrailerDockBarView {...base} qualityHeight={720} />
     )
     expect(html).toContain('YouTube · 720p')
-    expect(html).toContain('Abrir en YouTube')
+    expect(html).toContain('Open on YouTube')
     expect(html).toContain('href="https://www.youtube.com/watch?v=tR8YH0G67Rk"')
-    expect(html).toContain('Vel')
-    expect(html).not.toMatch(/aria-label="Calidad"/)
+    expect(html).toContain('Speed')
+    expect(html).not.toMatch(/aria-label="Quality"/)
   })
 
   it('disables subtitles with a reason when YouTube offers none', () => {
     const html = renderToStaticMarkup(<TrailerDockBarView {...base} />)
-    expect(html).toContain('Subs · n/d')
+    expect(html).toContain('Subs')
     expect(html).toContain('aria-disabled="true"')
-    expect(html).toContain('Este vídeo no ofrece subtítulos')
+    expect(html).toContain('This video has no subtitles')
   })
 
-  it('keeps the tickets reachable on small screens through "Más"', () => {
+  it('keeps the tickets reachable on small screens through "More"', () => {
     const html = renderToStaticMarkup(<TrailerDockBarView {...base} />)
-    expect(html).toContain('Más')
+    expect(html).toContain('More')
     expect(html).toContain('aria-haspopup="menu"')
     expect(html).toContain('max-sm:hidden')
   })
@@ -65,13 +65,13 @@ describe('TrailerDockBarView', () => {
   it('shows the fullscreen button last only when it can be used', () => {
     expect(
       renderToStaticMarkup(<TrailerDockBarView {...base} />)
-    ).not.toContain('Pantalla completa')
+    ).not.toContain('Fullscreen')
     const html = renderToStaticMarkup(
       <TrailerDockBarView {...base} onFullscreen={noop} />
     )
-    expect(html).toContain('aria-label="Pantalla completa"')
-    expect(html.lastIndexOf('Pantalla completa')).toBeGreaterThan(
-      html.lastIndexOf('Cola, 2')
+    expect(html).toContain('aria-label="Fullscreen"')
+    expect(html.lastIndexOf('Fullscreen')).toBeGreaterThan(
+      html.lastIndexOf('Queue, 2')
     )
   })
 })
@@ -94,10 +94,10 @@ describe('TrailerFullscreenBarView', () => {
 
   it('offers pause, mute, the way out to YouTube and leaving fullscreen', () => {
     const html = renderToStaticMarkup(<TrailerFullscreenBarView {...props} />)
-    expect(html).toContain('aria-label="Pausar"')
-    expect(html).toContain('aria-label="Silenciar"')
-    expect(html).toContain('aria-label="Abrir en YouTube"')
-    expect(html).toContain('aria-label="Salir de pantalla completa"')
+    expect(html).toContain('aria-label="Pause"')
+    expect(html).toContain('aria-label="Mute"')
+    expect(html).toContain('aria-label="Open on YouTube"')
+    expect(html).toContain('aria-label="Exit fullscreen"')
   })
 
   it('fades out while the viewer is idle', () => {
@@ -123,7 +123,7 @@ describe('TrailerStageView', () => {
       <TrailerStageView {...base} state="play" />
     )
     expect(html).toContain('src="/media/anime/1/banner.jpg"')
-    expect(html).toContain('aria-label="Reproducir tráiler"')
+    expect(html).toContain('aria-label="Play trailer"')
     expect(html).not.toContain('ytimg')
   })
 
@@ -131,9 +131,9 @@ describe('TrailerStageView', () => {
     const html = renderToStaticMarkup(
       <TrailerStageView {...base} state="error" />
     )
-    expect(html).toContain('Este vídeo no se puede reproducir aquí')
-    expect(html).toContain('Abrir en YouTube')
-    expect(html).toContain('Saltar al siguiente')
+    expect(html).toContain('This video can&#x27;t be played here')
+    expect(html).toContain('Open on YouTube')
+    expect(html).toContain('Skip to next')
     expect(html).toContain('src="/media/anime/1/banner.jpg"')
   })
 
@@ -141,9 +141,9 @@ describe('TrailerStageView', () => {
     const html = renderToStaticMarkup(
       <TrailerStageView {...base} state="ended" />
     )
-    expect(html).toContain('Fin del tráiler')
-    expect(html).toContain('Ver otra vez')
-    expect(html).toContain('Siguiente en la cola')
+    expect(html).toContain('End of trailer')
+    expect(html).toContain('Watch again')
+    expect(html).toContain('Next in queue')
   })
 })
 
@@ -162,14 +162,14 @@ describe('TrailerLinkPanelView', () => {
   it('disables the actions until the link is a YouTube video', () => {
     expect(render('')).toContain('disabled=""')
     expect(render('https://vimeo.com/1')).toContain(
-      'No parece un enlace de YouTube.'
+      'That doesn&#x27;t look like a YouTube link.'
     )
   })
 
   it('reads the id and start time of a valid link', () => {
     const html = render('https://youtu.be/tR8YH0G67Rk?t=15')
     expect(html).toContain('ID tR8YH0G67Rk')
-    expect(html).toContain('Empezar en 00:15')
+    expect(html).toContain('Starts at 00:15')
     expect(html).not.toContain('disabled=""')
   })
 })

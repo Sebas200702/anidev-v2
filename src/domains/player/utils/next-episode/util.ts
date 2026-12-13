@@ -24,7 +24,7 @@ export const createNextEpisodeItem = (
     uid: resourceId,
     kind: 'episode',
     resourceId,
-    title: title || `Episodio ${number}`,
+    title: title || `Episode ${number}`,
     subtitle: current.subtitle,
     artworkUrl: imageUrl || undefined,
     transition: current.transition,

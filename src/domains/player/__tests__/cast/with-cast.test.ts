@@ -58,7 +58,7 @@ const fakeEngine = () => {
 const connect = async () => {
   const fake = fakeControl({ position: 100, isPlaying: true })
   const google = fakeBackend('google', async (_t, hooks) => {
-    hooks.onConnected('Sala')
+    hooks.onConnected('Living room')
     return fake.control
   })
   const controller = makeController(google.backend)

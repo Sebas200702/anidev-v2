@@ -42,7 +42,10 @@ describe('layer follows its target without events', () => {
     target.getBoundingClientRect = () =>
       ({ left: 32, top, width: 910, height: 512 }) as DOMRect
     configureLayer(layer, () => target)
-    const runFrame = () => frames.splice(0).forEach((cb) => cb(0))
+    const runFrame = () =>
+      frames.splice(0).forEach((cb) => {
+        cb(0)
+      })
     runFrame()
     expect(layer.style.transform).toBe('translate3d(32px, 133px, 0)')
     top = 218

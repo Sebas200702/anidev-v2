@@ -46,7 +46,7 @@ export const episodeItem = (
   uid: 'ep-uid',
   kind: 'episode',
   resourceId: 'episode:52991:3',
-  title: 'Episodio 3',
+  title: 'Episode 3',
   subtitle: 'Sousou no Frieren',
   durationSeconds: 1440,
   transition: { crossfadeSeconds: 0, autoAdvance: true },

@@ -7,12 +7,15 @@
  * with radio items and an optional footnote. It closes on selection, Escape
  * and outside press.
  */
-import { IconCheck } from '@tabler/icons-react'
+import { IconCheck, IconChevronDown } from '@tabler/icons-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import {
   getMenuPositionClass,
+  MENU_CLASS,
+  MENU_HEADING_CLASS,
+  TICKET_CLASS,
   useMenuPlacement,
-} from '../TicketMenu/use-menu-placement'
+} from '@player/components/TicketMenu'
 
 /** One radio entry. */
 export interface TrailerMenuItem {
@@ -30,13 +33,12 @@ export interface TrailerMenuProps {
   title: string
   items: readonly TrailerMenuItem[]
   footnote?: string
+  /** Width class of the menu (default `w-52`). */
+  widthClass?: string
   /** Disables the ticket; the reason stays readable as its tooltip. */
   disabledReason?: string
   onSelect: (id: string) => void
 }
-
-export const TICKET =
-  'font-label focus-visible:outline-focus inline-flex h-9 cursor-pointer items-center gap-2 rounded-editorial border-2 border-neutral-500 px-3 text-[11px] tracking-[0.16em] text-neutral-50 uppercase transition-colors hover:border-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 aria-disabled:cursor-not-allowed aria-disabled:text-neutral-400 aria-disabled:hover:border-neutral-500'
 
 /** Ticket plus dropdown menu. */
 export function TrailerMenu(props: TrailerMenuProps) {
@@ -70,28 +72,33 @@ export function TrailerMenu(props: TrailerMenuProps) {
         aria-expanded={isOpen}
         aria-disabled={isDisabled}
         title={props.disabledReason}
-        className={TICKET}
+        className={`${TICKET_CLASS} group`}
         onClick={() => !isDisabled && setIsOpen((open) => !open)}
       >
         {props.children}
+        {isDisabled ? null : (
+          <IconChevronDown
+            aria-hidden="true"
+            className="-ml-0.5 size-3.5"
+            strokeWidth={2}
+          />
+        )}
       </button>
       {isOpen ? (
         <div
           ref={menuRef}
           role="menu"
           aria-label={props.title}
-          className={`border-border-strong bg-surface-raised shadow-lift absolute z-20 w-56 rounded-editorial border-2 p-1 ${getMenuPositionClass(position)}`}
+          className={`${MENU_CLASS} ${props.widthClass ?? 'w-52'} ${getMenuPositionClass(position)}`}
         >
-          <p className="font-label px-3 py-2 text-[10px] tracking-[0.16em] text-neutral-400 uppercase">
-            {props.title}
-          </p>
+          <p className={MENU_HEADING_CLASS}>{props.title}</p>
           {props.items.map((item) => (
             <button
               key={item.id}
               type="button"
               role="menuitemradio"
               aria-checked={item.isChecked}
-              className="focus-visible:outline-focus flex h-9 w-full cursor-pointer items-center gap-2 rounded-editorial px-3 text-left text-sm text-neutral-100 hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 aria-checked:text-neutral-50"
+              className="focus-visible:outline-focus flex min-h-9 w-full cursor-pointer items-center gap-2.5 px-4 py-2 text-left text-sm font-semibold text-neutral-300 hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 aria-checked:text-neutral-50"
               onClick={() => {
                 props.onSelect(item.id)
                 setIsOpen(false)
@@ -99,17 +106,20 @@ export function TrailerMenu(props: TrailerMenuProps) {
             >
               <span className="flex-1 truncate">{item.label}</span>
               {item.hint ? (
-                <span className="font-label text-[10px] text-neutral-400 uppercase">
+                <span className="font-label text-[10px] tracking-[0.14em] text-neutral-400 uppercase">
                   {item.hint}
                 </span>
               ) : null}
               {item.isChecked ? (
-                <IconCheck aria-hidden="true" className="size-4" />
+                <IconCheck
+                  aria-hidden="true"
+                  className="text-editorial-ink size-4"
+                />
               ) : null}
             </button>
           ))}
           {props.footnote ? (
-            <p className="px-3 py-2 text-xs text-neutral-400">
+            <p className="px-4 py-1.5 text-xs text-neutral-400">
               {props.footnote}
             </p>
           ) : null}

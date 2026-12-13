@@ -1,5 +1,5 @@
 /**
- * MEJORA menu model: rows, ticket value and the settings a choice produces.
+ * ENHANCE menu model: rows, ticket value and the settings a choice produces.
  *
  * @module domains/player/utils/enhance-menu/util
  */
@@ -45,9 +45,9 @@ export interface EnhanceMenuModel {
   hint?: string
 }
 
-/** Value of the MEJORA ticket: `No`, the preset or the filter. */
+/** Value of the ENHANCE ticket: `Off`, the preset or the filter. */
 export const enhanceTicketValue = (settings: FilterSettings): string => {
-  if (!settings.enabled) return 'No'
+  if (!settings.enabled) return 'Off'
   if (settings.preset !== 'custom') return PRESET_LABELS[settings.preset]
   return settings.upscaler === 'off'
     ? PRESET_LABELS.custom
@@ -110,7 +110,7 @@ export const buildEnhanceMenu = (input: {
     }),
     hint:
       sourceHeight > 0 && sourceHeight < LOW_RES_HEIGHT
-        ? `Este vídeo llega en ${sourceHeight}p; puedes mejorarlo en tu dispositivo.`
+        ? `This video is ${sourceHeight}p; you can enhance it on your device.`
         : undefined,
   }
 }

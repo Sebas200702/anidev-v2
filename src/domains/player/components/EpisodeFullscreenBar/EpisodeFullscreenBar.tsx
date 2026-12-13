@@ -12,9 +12,11 @@ import {
   type EpisodeDockLinks,
   useBarModel,
 } from '@player/components/EpisodeDockBar'
+import { QueueColumn } from '@player/components/QueueColumn'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { EpisodeFullscreenBarView } from './EpisodeFullscreenBarView'
+import { FullscreenQueuePanel } from './FullscreenQueuePanel'
 
 const IDLE_MS = 3000
 
@@ -31,6 +33,7 @@ export function EpisodeFullscreenBar({
 }: EpisodeFullscreenBarProps) {
   const model = useBarModel(links)
   const [isIdle, setIsIdle] = useState(false)
+  const [isQueueOpen, setIsQueueOpen] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   useEffect(() => {
@@ -50,12 +53,21 @@ export function EpisodeFullscreenBar({
   }, [])
 
   if (!model) return null
-  const isHidden = isIdle && model.status === 'playing'
+  const isHidden = isIdle && model.status === 'playing' && !isQueueOpen
   return createPortal(
     <EpisodeFullscreenBarView
       {...model}
       cast={<CastButton />}
       isHidden={isHidden}
+      isQueueOpen={isQueueOpen}
+      onQueue={() => setIsQueueOpen((isOpen) => !isOpen)}
+      queuePanel={
+        isQueueOpen ? (
+          <FullscreenQueuePanel onClose={() => setIsQueueOpen(false)}>
+            <QueueColumn />
+          </FullscreenQueuePanel>
+        ) : null
+      }
     />,
     target
   )

@@ -10,7 +10,7 @@ import { IconCast, IconX } from '@tabler/icons-react'
 
 /** Props of {@link CastStageView}. */
 export interface CastStageViewProps {
-  /** "Reproduciendo en Sala". */
+  /** "Playing on <device>". */
   label: string
   onStop: () => void
 }
@@ -44,7 +44,7 @@ export function CastStageView({ label, onStop }: CastStageViewProps) {
           className="font-label focus-visible:outline-focus rounded-editorial inline-flex h-9 cursor-pointer items-center gap-2 border-2 border-neutral-500 px-3 text-[11px] tracking-[0.16em] text-neutral-50 uppercase transition-colors hover:border-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 group-data-[mode=mini]/layer:hidden"
         >
           <IconX aria-hidden="true" className="size-4" strokeWidth={1.75} />
-          Dejar de transmitir
+          Stop casting
         </button>
       </div>
     </div>

@@ -78,27 +78,37 @@ test.describe('persistent media shell', () => {
     )
   })
 
-  test('plays a theme, keeps it across routes and floats it', async ({
+  test('a theme card opens the docked player, Back floats it as the mini', async ({
     page,
   }) => {
     await page.goto(THEMES)
     const themePlay = page.locator('[data-theme-play]').first()
+    const trackId = /\/media\/music\/(\d+)\/audio/.exec(
+      (await themePlay.getAttribute('data-theme-play')) ?? ''
+    )?.[1]
+    expect(trackId).toBeDefined()
     await themePlay.click()
 
-    // The button mirrors the player and the floating card appears.
-    await expect(themePlay).toHaveAttribute('aria-pressed', 'true')
-    await expect(page.locator(MINI)).toBeVisible()
+    // The card is a link to the song page: big player docked, no mini.
+    await expect(page).toHaveURL(new RegExp(`/music/${trackId}$`))
+    await expect(page.locator('[data-player-dock]')).toHaveAttribute(
+      'data-state',
+      'active'
+    )
+    await expect(page.locator(MINI)).toBeHidden()
     await expect.poll(() => isAudioPlaying(page)).toBe(true)
     await markAudio(page)
 
-    // Another route (client-side navigation): same element, still playing.
-    await openPlayground(page, 'queue-column')
+    // Back to the list: same element keeps playing, now as the mini-player.
+    await page.goBack()
+    await expect(page).toHaveURL(/component=anime-themes/)
     await expect(page.locator(MINI)).toBeVisible()
     await expect.poll(() => isAudioPlaying(page, true)).toBe(true)
 
-    await goBackFromPlayground(page)
-    await expect(page).toHaveURL(/component=anime-themes/)
-    await expect(page.locator(MINI)).toBeVisible()
+    // The mini's expand button returns to the song's page, still playing.
+    await page.getByRole('button', { name: 'Expand player' }).click()
+    await expect(page).toHaveURL(new RegExp(`/music/${trackId}$`))
+    await expect(page.locator(MINI)).toBeHidden()
     await expect.poll(() => isAudioPlaying(page, true)).toBe(true)
   })
 
@@ -121,7 +131,7 @@ test.describe('persistent media shell', () => {
     const dock = page.locator('[data-player-dock]')
     await expect(dock).toHaveAttribute('data-state', 'active')
     await expect(page.locator(MINI)).toBeHidden()
-    await page.getByRole('button', { name: 'Reproducir', exact: true }).click()
+    await page.getByRole('button', { name: 'Play', exact: true }).click()
     await expect.poll(() => isAudioPlaying(page)).toBe(true)
     await markAudio(page)
 

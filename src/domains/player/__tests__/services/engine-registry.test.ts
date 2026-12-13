@@ -85,3 +85,28 @@ describe('engine registry crossfade support', () => {
     expect(await registry.get('music')).toBe(spawned)
   })
 })
+
+describe('registry release', () => {
+  it('destroys the cached engine and builds a new one on the next get', async () => {
+    const built: MediaEngine[] = []
+    const registry = createEngineRegistry({
+      music: async () => {
+        const engine = fakeEngine()
+        built.push(engine)
+        return engine
+      },
+    })
+    const first = await registry.get('music')
+    await registry.release('music')
+    expect(first.destroy).toHaveBeenCalledTimes(1)
+    const second = await registry.get('music')
+    expect(second).not.toBe(first)
+    expect(built).toHaveLength(2)
+  })
+
+  it('ignores a kind that was never loaded', async () => {
+    await expect(
+      createEngineRegistry({}).release('manga')
+    ).resolves.toBeUndefined()
+  })
+})

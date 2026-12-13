@@ -31,10 +31,9 @@ const toggleMute = () =>
     prefs: { ...state.prefs, isMuted: !state.prefs.isMuted },
   }))
 
-const getDetail = (isConnected: boolean, isPaused: boolean, next?: string) => {
-  if (!isConnected) return PRIVACY_NOTE
-  if (isPaused) return 'En pausa'
-  return next ? `Siguiente · ${next}` : undefined
+const getDetail = (isPaused: boolean, next?: string) => {
+  if (isPaused) return 'Paused'
+  return next ? `Next · ${next}` : undefined
 }
 
 /** Docked control block of the current trailer. */
@@ -57,6 +56,16 @@ export function TrailerDockBar() {
   if (item?.kind !== 'trailer') return null
 
   const isConnected = isTrailerConnected(status, position)
+  if (!isConnected) {
+    return (
+      <p
+        data-trailer-dock-bar
+        className="font-label text-[11px] tracking-[0.2em] text-neutral-400 uppercase"
+      >
+        {PRIVACY_NOTE}
+      </p>
+    )
+  }
   return (
     <TrailerDockBarView
       title={meta?.title ?? item.title}
@@ -66,7 +75,7 @@ export function TrailerDockBar() {
       duration={duration}
       positionLabel={formatClock(position)}
       durationLabel={formatClock(duration)}
-      detail={getDetail(isConnected, status === 'paused', nextTitle)}
+      detail={getDetail(status === 'paused', nextTitle)}
       queueCount={upcoming + 1}
       isMuted={isMuted}
       rate={rate}

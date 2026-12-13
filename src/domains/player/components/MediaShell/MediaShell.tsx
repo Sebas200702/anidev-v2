@@ -44,8 +44,12 @@ import {
 import { MediaLayer } from './MediaLayer'
 import { useDock } from './use-dock'
 import { useEpisodeShortcuts } from './use-episode-shortcuts'
+import { useGlobalShortcuts } from './use-global-shortcuts'
 import { useMusicShortcuts } from './use-music-shortcuts'
+import { useToolbarPlay } from './use-toolbar-play'
 import { useIsFullscreen } from './use-fullscreen'
+import { readUpcomingEpisodes } from '@player/utils/next-episode'
+import { useNextChapterEnqueue } from './use-next-chapter-enqueue'
 import { useNextEpisodeEnqueue } from './use-next-enqueue'
 import { usePrefsOpenEvent } from './use-prefs-open-event'
 import { useTrailerMetaLookup } from './use-trailer-meta'
@@ -64,6 +68,8 @@ export function MediaShell() {
   useShellRuntime(surfaceRef)
   useEpisodeShortcuts()
   useMusicShortcuts()
+  useGlobalShortcuts()
+  useToolbarPlay()
   useTrailerMetaLookup()
   const dock = useDock()
   const isFullscreen = useIsFullscreen()
@@ -85,7 +91,11 @@ export function MediaShell() {
   useNextEpisodeEnqueue(
     links,
     isEpisodeDock && dock.item?.uid === currentUid && hasMounted,
-    dock.item?.kind === 'episode' ? dock.item.payload.malId : undefined
+    dock.item?.kind === 'episode' ? dock.item.payload.malId : undefined,
+    readUpcomingEpisodes(dock.element?.dataset)
+  )
+  useNextChapterEnqueue(
+    dock.item?.kind === 'manga' ? dock.item.payload.mangaId : undefined
   )
   const overlayTarget = isFullscreen ? overlayRef.current : dock.element
   return (
@@ -139,8 +149,13 @@ export function MediaShell() {
         {overlay && currentKind === 'episode' && hasMounted ? (
           <>
             <SubtitleOverlay target={overlay} />
-            <SubtitleStylePanel target={overlay} />
           </>
+        ) : null}
+        {overlayTarget &&
+        (isEpisodeDock || isFullscreen) &&
+        currentKind === 'episode' &&
+        hasMounted ? (
+          <SubtitleStylePanel target={overlayTarget} />
         ) : null}
         {isFullscreen && overlayRef.current && currentKind === 'episode' ? (
           <EpisodeFullscreenBar target={overlayRef.current} links={links} />

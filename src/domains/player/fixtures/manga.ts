@@ -12,7 +12,7 @@ export const mangaItemFixture: MediaItem = {
   kind: 'manga',
   resourceId: 'manga:118',
   title: 'Sousou no Frieren',
-  subtitle: 'Cap. 118',
+  subtitle: 'Ch. 118',
   artworkUrl: '/placeholder.webp',
   transition: { crossfadeSeconds: 0, autoAdvance: false },
   payload: {
@@ -42,7 +42,7 @@ export const mangaBarFixture = {
   languages: ['es', 'en'],
   fit: 'height',
   zoomLabel: '100%',
-  metaLine: 'CAP. 118 · ES · RTL',
+  metaLine: 'CH. 118 · ES · RTL',
   hasNextChapter: true,
   isTrayOpen: false,
   isImmersive: false,

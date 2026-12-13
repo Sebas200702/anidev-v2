@@ -3,5 +3,5 @@
  *
  * @module domains/player/utils/music-item
  */
-export { createMusicItem, parseMusicId } from './util'
+export { createMusicItem, getMusicRoute, parseMusicId } from './util'
 export type { MusicItemInput } from './util'

@@ -35,13 +35,34 @@ describe('applyDockMode', () => {
     expect(dock.element.dataset.state).toBe('active')
   })
 
-  it('keeps another current item in the mini and offers play here', () => {
+  it('replaces another current item with the page item, paused and docked', () => {
     dispatch({ type: 'playNow', item: makeItem('b') })
     const dock = dockFor('a')
     applyDockMode(dock, true)
-    expect(selectCurrentItem(state())?.uid).toBe('b')
-    expect(state().ui.layerMode).toBe('mini')
-    expect(dock.element.dataset.state).toBe('other')
+    expect(selectCurrentItem(state())?.uid).toBe('a')
+    expect(state().playback.uid).toBe('a')
+    expect(state().playback.status).toBe('paused')
+    expect(state().ui.layerMode).toBe('docked')
+    expect(dock.element.dataset.state).toBe('active')
+  })
+
+  it('keeps playback untouched when the dock shows the current item', () => {
+    const dock = dockFor('a')
+    dispatch({ type: 'playNow', item: dock.item })
+    playerStore.setState((s) => ({
+      playback: {
+        ...s.playback,
+        status: 'playing',
+        positionAt: { position: 37, wallClock: 1 },
+      },
+    }))
+    const before = state().playback
+    const revision = state().queue.revision
+    applyDockMode(dock, true)
+    expect(state().queue.revision).toBe(revision)
+    expect(state().playback).toBe(before)
+    expect(state().ui.layerMode).toBe('docked')
+    expect(dock.element.dataset.state).toBe('active')
   })
 
   it('does not reload the dock item when loading is not allowed', () => {
@@ -49,6 +70,25 @@ describe('applyDockMode', () => {
     applyDockMode(dock, false)
     expect(selectCurrentItem(state())).toBeUndefined()
     expect(dock.element.dataset.state).toBe('idle')
+  })
+})
+
+describe('applyDockMode explicit play over the page dock', () => {
+  it('keeps a song played from a card current, playing and in the mini', () => {
+    const dock = dockFor('a')
+    applyDockMode(dock, true)
+    dispatch({ type: 'playNow', item: makeItem('b') })
+    applyDockMode(dock, false)
+    expect(selectCurrentItem(state())?.uid).toBe('b')
+    expect(state().ui.layerMode).toBe('mini')
+    expect(dock.element.dataset.state).toBe('idle')
+  })
+
+  it('lets the next page dock replace it on navigation', () => {
+    dispatch({ type: 'playNow', item: makeItem('b') })
+    applyDockMode(dockFor('c'), true)
+    expect(selectCurrentItem(state())?.uid).toBe('c')
+    expect(state().ui.layerMode).toBe('docked')
   })
 })
 
@@ -61,5 +101,40 @@ describe('applyDockMode floating', () => {
     expect(dock.element.dataset.state).toBe('active')
     applyDockMode(dock, false, false)
     expect(state().ui.layerMode).toBe('docked')
+  })
+})
+
+describe('applyDockMode context purge', () => {
+  const episode = (malId: number, number: number, origin?: 'auto') => ({
+    uid: `ep:${malId}:${number}`,
+    kind: 'episode' as const,
+    resourceId: `episode:${malId}:${number}`,
+    title: `Episode ${number}`,
+    transition: { crossfadeSeconds: 0, autoAdvance: true },
+    origin,
+    payload: { malId, episodeId: '', number },
+  })
+  const dockOf = (item: ReturnType<typeof episode>) => {
+    const element = document.createElement('div')
+    element.dataset.item = serializeDockItem(item)
+    return { element, item, bar: null, queue: null }
+  }
+
+  it('drops the upcoming items of the previous anime when the page changes', () => {
+    dispatch({ type: 'playNow', item: episode(1, 1) })
+    dispatch({ type: 'enqueue', item: episode(1, 2, 'auto') })
+    dispatch({ type: 'enqueue', item: episode(1, 3, 'auto') })
+    applyDockMode(dockOf(episode(2, 2)), true)
+    expect(state().queue.order).toEqual(['ep:2:2'])
+    expect(selectCurrentItem(state())?.uid).toBe('ep:2:2')
+  })
+
+  it('keeps the upcoming items when another episode of the same anime loads', () => {
+    dispatch({ type: 'playNow', item: episode(1, 1) })
+    dispatch({ type: 'enqueue', item: episode(1, 2, 'auto') })
+    dispatch({ type: 'enqueue', item: episode(1, 3, 'auto') })
+    applyDockMode(dockOf(episode(1, 2)), true)
+    expect(selectCurrentItem(state())?.uid).toBe('ep:1:2')
+    expect(state().queue.order).toEqual(['ep:1:1', 'ep:1:2', 'ep:1:3'])
   })
 })

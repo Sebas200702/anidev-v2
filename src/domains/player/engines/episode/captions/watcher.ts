@@ -23,10 +23,13 @@ export interface CueWatcher {
   dispose(): void
 }
 
+/** ASS override blocks (`{\\an8}`) some sources leave inside WebVTT text. */
+const ASS_OVERRIDE = /\{\\[^}]*\}/g
+
 const asCue = (value: unknown): CueLike => {
   const cue = value as Partial<CueLike>
   return {
-    text: String(cue.text ?? ''),
+    text: String(cue.text ?? '').replace(ASS_OVERRIDE, ''),
     line: cue.line ?? 'auto',
     snapToLines: cue.snapToLines ?? true,
     position: cue.position ?? 'auto',

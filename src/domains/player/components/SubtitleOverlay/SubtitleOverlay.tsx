@@ -40,7 +40,7 @@ export function SubtitleOverlay({ target }: SubtitleOverlayProps) {
       ref={hostRef}
       data-subtitle-overlay
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-10"
+      className={`pointer-events-none absolute inset-y-0 left-0 z-10 ${isPreview ? 'right-[300px] max-md:right-0' : 'right-0'}`}
     />,
     target
   )

@@ -47,7 +47,8 @@ const stackFlex = (align: CueLayout['textAlign']) =>
 /**
  * Draws the cues into `host`, replacing what it held.
  *
- * @param host - Absolutely positioned layer over the video
+ * @param host - Absolutely positioned layer over the video; becomes the
+ *   `inline-size` container the text size (`cqw`) resolves against
  * @param cues - Laid-out active cues
  * @param style - Viewer style
  */
@@ -59,23 +60,32 @@ export const renderCues = (
   const doc = host.ownerDocument
   const css = styleToCss(style)
   host.replaceChildren()
+  // The host is the size container; `cqw` only resolves against an ancestor
+  // container, so the font size must live on a child, never on the host.
   host.style.containerType = 'inline-size'
-  host.style.fontFamily = css.fontFamily
-  host.style.fontSize = css.fontSize
-  host.style.color = css.color
-  host.style.textShadow = css.textShadow
+  const root = doc.createElement('div')
+  root.dataset.subtitleRoot = ''
+  root.style.cssText = [
+    'position:absolute',
+    'inset:0',
+    `font-family:${css.fontFamily}`,
+    `font-size:${css.fontSize}`,
+    `color:${css.color}`,
+    `text-shadow:${css.textShadow}`,
+  ].join(';')
+  host.append(root)
   if (cues.stacked.length > 0) {
     const stack = doc.createElement('div')
     stack.style.cssText = `position:absolute;left:0;right:0;bottom:${css.bottom};display:flex;flex-direction:column;gap:${STACK_GAP};padding:0 4%`
     stack.style.alignItems = stackFlex(cues.stacked[0]?.textAlign ?? 'center')
     for (const cue of cues.stacked) stack.append(buildBox(doc, cue, css))
-    host.append(stack)
+    root.append(stack)
   }
   for (const cue of cues.placed) {
     const wrapper = doc.createElement('div')
     wrapper.style.cssText = `position:absolute;left:${cue.left}%;width:${cue.width}%;display:flex;flex-direction:column;align-items:${stackFlex(cue.textAlign)}`
     wrapper.style[cue.anchor.edge] = `${cue.anchor.offset}%`
     wrapper.append(buildBox(doc, cue, css))
-    host.append(wrapper)
+    root.append(wrapper)
   }
 }

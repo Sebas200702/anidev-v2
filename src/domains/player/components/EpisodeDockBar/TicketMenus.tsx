@@ -34,7 +34,7 @@ export interface LanguageMenuProps {
   subtitleLanguage: string | null
   /** The soft subtitle track is turned off. */
   isSubtitleOff?: boolean
-  /** Label of the original audio, e.g. `Japonés`. */
+  /** Label of the original audio, e.g. `Japanese`. */
   originalLabel?: string
   servers: readonly ServerEntry[]
   activeServerId: string | null
@@ -49,7 +49,7 @@ export function LanguageMenuContent(props: LanguageMenuProps) {
     languages: props.languages,
     selectedKey: props.selectedKey,
     isSubtitleOff: props.isSubtitleOff ?? false,
-    originalLabel: props.originalLabel ?? 'Japonés',
+    originalLabel: props.originalLabel ?? 'Japanese',
   })
   const choose = (entry: MatrixEntry) => {
     if (entry.isOff) return props.onSelectSubtitle(null)
@@ -68,9 +68,9 @@ export function LanguageMenuContent(props: LanguageMenuProps) {
   )
   return (
     <>
-      <p className={MENU_HEADING_CLASS}>Modo</p>
+      <p className={MENU_HEADING_CLASS}>Mode</p>
       <fieldset className="m-0 flex min-w-0 gap-4 border-0 border-b border-neutral-700 px-3 pt-1 pb-1.5">
-        <legend className="sr-only">Modo</legend>
+        <legend className="sr-only">Mode</legend>
         {matrix.modes.map(({ mode, isChecked, isEnabled, reason }) => (
           <button
             key={mode}
@@ -95,11 +95,11 @@ export function LanguageMenuContent(props: LanguageMenuProps) {
       ) : null}
       <p className={MENU_HEADING_CLASS}>Audio</p>
       {matrix.audios.map(row)}
-      <p className={MENU_HEADING_CLASS}>Subtítulos</p>
+      <p className={MENU_HEADING_CLASS}>Subtitles</p>
       {matrix.subtitles.map(row)}
       {props.servers.length > 1 ? (
         <>
-          <p className={MENU_HEADING_CLASS}>Avanzado · Servidor</p>
+          <p className={MENU_HEADING_CLASS}>Advanced · Server</p>
           {props.servers.map((server) => (
             <MenuItem
               key={server.id}

@@ -4,7 +4,7 @@
  * @module domains/player/showcase/enhance-entries
  * @remarks
  * One entry per control, all rendered by `EnhanceShowcase` with a `variant`.
- * The live MEJORA ticket is in the episode and manga bars on their pages.
+ * The live ENHANCE ticket is in the episode and manga bars on their pages.
  */
 import EnhanceShowcase from '@player/components/EnhanceSettings/EnhanceShowcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
@@ -12,14 +12,14 @@ import { episodeItemFixture } from '../fixtures'
 
 const artwork = episodeItemFixture.artworkUrl
 
-/** MEJORA ticket and menu, image settings panel and over-video overlays. */
+/** ENHANCE ticket and menu, image settings panel and over-video overlays. */
 export const enhanceShowcaseEntries: readonly ShowcaseEntry[] = [
   {
     slug: 'enhance-ticket',
     title: 'EnhanceTicket',
     owner: 'player',
     summary:
-      'MEJORA ticket: "No" while off, the filter name with a brand outline while on. The menu lists No, quick presets, filters, a hint for low-resolution video and the link to the image settings; it opens downward (upward in fullscreen). Unsupported devices see every row disabled with the reason.',
+      'ENHANCE ticket: "Off" while off, the filter name with a brand outline while on. The menu lists Off, quick presets, filters, a hint for low-resolution video and the link to the image settings; it opens downward (upward in fullscreen). Unsupported devices see every row disabled with the reason.',
     component: EnhanceShowcase,
     fixture: { variant: 'menu', sourceHeight: 720 },
     controls: [

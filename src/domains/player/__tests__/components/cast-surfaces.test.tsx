@@ -23,15 +23,15 @@ describe('CastButtonView', () => {
     const html = renderToStaticMarkup(
       <CastButtonView phase="available" onPress={noop} />
     )
-    expect(html).toContain('aria-label="Transmitir"')
+    expect(html).toContain('aria-label="Cast"')
     expect(html).toContain('aria-pressed="false"')
   })
 
   it('names the TV while casting and marks the button pressed', () => {
     const html = renderToStaticMarkup(
-      <CastButtonView phase="connected" device="Sala" onPress={noop} />
+      <CastButtonView phase="connected" device="Living room" onPress={noop} />
     )
-    expect(html).toContain('aria-label="Transmitiendo a Sala"')
+    expect(html).toContain('aria-label="Casting to Living room"')
     expect(html).toContain('aria-pressed="true"')
   })
 })
@@ -39,10 +39,10 @@ describe('CastButtonView', () => {
 describe('CastStageView', () => {
   it('says where it plays and offers the way back, in product language', () => {
     const html = renderToStaticMarkup(
-      <CastStageView label="Reproduciendo en Sala" onStop={noop} />
+      <CastStageView label="Playing on Living room" onStop={noop} />
     )
-    expect(html).toContain('Reproduciendo en Sala')
-    expect(html).toContain('Dejar de transmitir')
+    expect(html).toContain('Playing on Living room')
+    expect(html).toContain('Stop casting')
     expect(html).not.toMatch(/api|chromecast sdk|token|provider/i)
   })
 })

@@ -21,10 +21,10 @@ export interface EnhanceOverlaysProps {
 }
 
 const NOTICE_COPY: Record<Exclude<EnhanceNotice, null>, string> = {
-  slow: 'Tu dispositivo va justo con la mejora. Si el video se entrecorta, prueba un ajuste más ligero o desactívala.',
+  slow: 'Your device is struggling with enhancement. If the video stutters, try a lighter preset or turn it off.',
   'auto-disabled':
-    'Desactivamos la mejora porque el video perdía fluidez. Puedes volver a activarla cuando quieras.',
-  failed: 'No pudimos activar la mejora. El video sigue sin procesar.',
+    'We turned enhancement off because the video was dropping frames. You can turn it back on anytime.',
+  failed: "We couldn't turn on enhancement. Video is still unprocessed.",
 }
 
 const BUTTON =
@@ -35,13 +35,14 @@ export function EnhanceOverlays(props: EnhanceOverlaysProps) {
   const { frameMs, notice } = props
   if (frameMs === null && !notice) return null
   return (
-    <div className="absolute top-3 left-3 flex max-w-[min(22rem,calc(100%-1.5rem))] flex-col items-start gap-2">
+    <div className="pointer-events-none absolute top-3 left-3 flex max-w-[min(22rem,calc(100%-1.5rem))] flex-col items-start gap-2">
       {frameMs !== null ? (
         <p
           data-enhance-readout
-          className="font-label bg-surface/70 rounded-editorial px-2 py-1 text-[11px] tracking-[0.14em] text-neutral-100 uppercase tabular-nums"
+          aria-hidden="true"
+          className="font-label bg-surface/70 rounded-editorial pointer-events-none px-2 py-1 text-[11px] tracking-[0.14em] text-neutral-100 uppercase tabular-nums"
         >
-          Fluidez {frameMs.toFixed(1)} ms · Perdidos {props.droppedFrames}
+          Smoothness {frameMs.toFixed(1)} ms · Dropped {props.droppedFrames}
         </p>
       ) : null}
       {notice ? (
@@ -54,7 +55,7 @@ export function EnhanceOverlays(props: EnhanceOverlaysProps) {
             <p className="text-sm text-neutral-100">{NOTICE_COPY[notice]}</p>
             <button
               type="button"
-              aria-label="Cerrar aviso"
+              aria-label="Dismiss notice"
               onClick={props.onDismiss}
               className="focus-visible:outline-focus cursor-pointer text-neutral-300 hover:text-neutral-50 focus-visible:outline-2"
             >
@@ -63,7 +64,7 @@ export function EnhanceOverlays(props: EnhanceOverlaysProps) {
           </div>
           {notice === 'slow' ? (
             <button type="button" onClick={props.onTurnOff} className={BUTTON}>
-              Desactivar mejora
+              Turn off enhancement
             </button>
           ) : null}
         </div>

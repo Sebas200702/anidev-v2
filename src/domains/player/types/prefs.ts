@@ -74,8 +74,6 @@ export interface PlayerPrefs {
   crossfadeSeconds: number
   /** Float the media into the mini-player when its dock scrolls out of view. */
   floatOnScroll: boolean
-  /** Start a card's preview after a sustained hover ("Vista previa al pasar el cursor"). */
-  previewOnHover: boolean
   video: VideoPrefs
   subtitles: SubtitleStyle
   mini: MiniPrefs

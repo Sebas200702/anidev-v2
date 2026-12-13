@@ -23,9 +23,12 @@ test.describe('home page', () => {
     // Single-h1 contract (F.3): the shell brand is not a heading.
     await expect(page.locator('h1')).toHaveCount(1)
 
-    // Hero omission (A.1): the seed has no eligible artwork, so no carousel
-    // renders — and the page stays clean without it.
-    await expect(page.locator('#shared-carousel')).toHaveCount(0)
+    // The seeded catalog has eligible artwork, so the hero carousel renders
+    // (it is omitted only when no title has artwork) — and the single-h1
+    // contract above holds with its slides on the page.
+    const carousel = page.locator('#shared-carousel')
+    await expect(carousel).toHaveCount(1)
+    await expect(carousel).toHaveAttribute('aria-label', 'Featured anime')
 
     expect(errors, `console errors:\n${errors.join('\n')}`).toEqual([])
   })

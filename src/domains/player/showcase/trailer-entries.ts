@@ -46,7 +46,7 @@ export const trailerShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'TrailerDockBar',
     owner: 'player',
     summary:
-      'Docked trailer controls: subs when YouTube offers them, speed, informational quality chip and "Abrir en YouTube".',
+      'Docked trailer controls: subs when YouTube offers them, speed, informational quality chip and "Open on YouTube".',
     component: TrailerDockBarShowcase,
     fixture: {
       title: trailerItemFixture.title,
@@ -63,7 +63,7 @@ export const trailerShowcaseEntries: readonly ShowcaseEntry[] = [
       rates: [0.5, 1, 1.5, 2],
       captions: {
         tracks: [
-          { languageCode: 'es', label: 'Español', isAuto: false },
+          { languageCode: 'es', label: 'Spanish', isAuto: false },
           { languageCode: 'en', label: 'English', isAuto: true },
         ],
       },
@@ -85,7 +85,7 @@ export const trailerShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'TrailerFullscreenBar',
     owner: 'player',
     summary:
-      'Compact control row over a fullscreen trailer: play, mute, time, "Abrir en YouTube" and leaving fullscreen. It fades after 3 s without movement while playing.',
+      'Compact control row over a fullscreen trailer: play, mute, time, "Open on YouTube" and leaving fullscreen. It fades after 3 s without movement while playing.',
     component: TrailerFullscreenBarShowcase,
     fixture: {
       status: 'playing',

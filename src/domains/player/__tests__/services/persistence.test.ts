@@ -40,10 +40,14 @@ describe('persistence', () => {
     expect(readPrefs()).toEqual(prefs)
   })
 
-  it('previews on hover by default and remembers turning it off', () => {
-    expect(readPrefs().previewOnHover).toBe(true)
-    writePrefs({ ...DEFAULT_PREFS, previewOnHover: false })
-    expect(readPrefs().previewOnHover).toBe(false)
+  it('hydrates a snapshot that still holds the removed hover key', () => {
+    localStorage.setItem(
+      PREFS_STORAGE_KEY,
+      JSON.stringify({ volume: 0.4, previewOnHover: false })
+    )
+    const prefs = readPrefs()
+    expect(prefs.volume).toBe(0.4)
+    expect(prefs).not.toHaveProperty('previewOnHover')
   })
 
   it('resets a mini width stored by an older version', () => {

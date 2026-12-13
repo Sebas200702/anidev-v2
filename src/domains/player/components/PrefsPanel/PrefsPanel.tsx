@@ -30,6 +30,7 @@ import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { PrefsPanelView } from './PrefsPanelView'
 import { SectionBody } from './SectionBody'
+import { useEscapeClose } from './use-escape-close'
 import { useHasKeyboard } from './use-has-keyboard'
 
 const update = (change: (prefs: PlayerPrefs) => PlayerPrefs) =>
@@ -43,6 +44,7 @@ export function PrefsPanel() {
   const reader = useMangaSession((state) => state)
   const hasKeyboard = useHasKeyboard()
   const dialogRef = useRef<HTMLDivElement>(null)
+  useEscapeClose(isOpen, closePrefsPanel)
 
   useEffect(() => {
     if (!isOpen) return
@@ -63,9 +65,8 @@ export function PrefsPanel() {
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Preferencias"
-        onKeyDown={(event) => event.key === 'Escape' && closePrefsPanel()}
-        className="bg-surface-overlay shadow-lift rounded-editorial h-[min(40rem,100%)] w-full max-w-4xl overflow-hidden border-2 border-neutral-500 max-md:h-full max-md:rounded-none max-md:border-0"
+        aria-label="Preferences"
+        className="bg-surface-raised shadow-lift-lg rounded-editorial h-[min(40rem,100%)] w-full max-w-[760px] overflow-hidden border-2 border-border-strong max-md:h-full max-md:rounded-none max-md:border-0"
       >
         <PrefsPanelView
           section={section}

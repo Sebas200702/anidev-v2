@@ -45,6 +45,8 @@ export interface EngineRegistry {
   spawn(kind: MediaKind): Promise<MediaEngine>
   /** Makes `engine` the cached engine of `kind` once it took over. */
   adopt(kind: MediaKind, engine: MediaEngine): void
+  /** Destroys the cached engine of `kind` and forgets it (next `get` builds a new one). */
+  release(kind: MediaKind): Promise<void>
   /** Destroys every loaded engine. */
   destroyAll(): Promise<void>
 }
@@ -76,6 +78,12 @@ export const createEngineRegistry = (
       })
       cache.set(kind, pending)
       return pending
+    },
+    async release(kind) {
+      const pending = cache.get(kind)
+      cache.delete(kind)
+      const [result] = await Promise.allSettled(pending ? [pending] : [])
+      if (result?.status === 'fulfilled') result.value.destroy()
     },
     async destroyAll() {
       const engines = await Promise.allSettled([...cache.values()])

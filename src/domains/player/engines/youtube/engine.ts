@@ -48,7 +48,8 @@ export class YouTubeEngine implements MediaEngine<TrailerItem> {
     this.teardown()
     if (options.signal.aborted) return
     this.item = item
-    this.startAt = options.startAt ?? item.payload.startSeconds ?? 0
+    // A resume position wins; 0 means "from the start", so the link time applies.
+    this.startAt = options.startAt || item.payload.startSeconds || 0
     this.snapshot = createLoadedSnapshot(item, this.startAt)
   }
 

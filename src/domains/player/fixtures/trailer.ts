@@ -10,7 +10,7 @@ export const trailerItemFixture: TrailerItem = {
   uid: 'showcase-trailer-1',
   kind: 'trailer',
   resourceId: 'trailer:tR8YH0G67Rk',
-  title: 'Tráiler oficial',
+  title: 'Official trailer',
   subtitle: 'Sousou no Frieren',
   artworkUrl: '/media/music/1/cover?w=640',
   durationSeconds: 90,

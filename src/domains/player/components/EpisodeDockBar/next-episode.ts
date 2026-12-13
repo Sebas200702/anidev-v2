@@ -5,6 +5,7 @@
  */
 import { dispatch } from '@player/commands'
 import { navigateTo } from '@player/components/MediaShell/browser'
+import { willQueueFollow } from '@player/components/MediaShell/use-queue-follow'
 import { playerStore } from '@player/stores/use-player-store/store'
 import {
   selectCurrentItem,
@@ -27,5 +28,7 @@ export const playNextEpisode = (links: DockLinks): void => {
   })
   if (current?.kind === 'episode' && getQueuedNextEpisode(current, upcoming))
     dispatch({ type: 'next', reason: 'user' })
-  if (links.nextHref) void navigateTo(links.nextHref)
+  // The queue follow rule already opened the page when `next` moved to it.
+  const { nextHref } = links
+  if (nextHref && !willQueueFollow(nextHref)) void navigateTo(nextHref)
 }

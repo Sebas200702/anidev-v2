@@ -53,8 +53,7 @@ const apply = () => {
     return
   }
   const scroller = document.getElementById('app')
-  const isSettled = layer.dataset.animate === undefined
-  if (scroller && isSettled && canLink() && isScrollLinkSupported()) {
+  if (scroller && canLink() && isScrollLinkSupported()) {
     applyScrollLink(
       layer,
       computeScrollLink(target.getBoundingClientRect(), scroller)
@@ -90,7 +89,7 @@ const watch = () => {
 /**
  * Schedules a sync on the next frame.
  *
- * @param followMs - Keep syncing every frame for this long (drag, FLIP)
+ * @param followMs - Keep syncing every frame for this long (drag, settle)
  */
 export const requestLayerSync = (followMs = 0): void => {
   followUntil = Math.max(followUntil, performance.now() + followMs)

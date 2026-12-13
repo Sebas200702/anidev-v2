@@ -52,6 +52,63 @@ describe('computeMenuPosition', () => {
   })
 })
 
+describe('computeMenuPosition constraints', () => {
+  const cramped = {
+    ...base,
+    triggerTop: 150,
+    triggerBottom: 186,
+    viewportHeight: 300,
+  }
+
+  it('picks the side with more room when neither fits', () => {
+    const result = computeMenuPosition(cramped)
+    expect(result.vertical).toBe('top')
+    expect(result.maxHeight).toBe(142)
+  })
+
+  it('subtracts the sticky header from the room above', () => {
+    const result = computeMenuPosition({
+      ...cramped,
+      triggerTop: 300,
+      triggerBottom: 336,
+      viewportHeight: 400,
+      topInset: 100,
+    })
+    expect(result.vertical).toBe('top')
+    expect(result.maxHeight).toBe(192)
+  })
+
+  it('stays downward when the header leaves no room above', () => {
+    const input = {
+      ...base,
+      triggerTop: 400,
+      triggerBottom: 436,
+      viewportHeight: 700,
+      menuHeight: 300,
+    }
+    expect(computeMenuPosition(input).vertical).toBe('top')
+    const result = computeMenuPosition({ ...input, topInset: 200 })
+    expect(result.vertical).toBe('bottom')
+    expect(result.maxHeight).toBe(256)
+  })
+
+  it('clamps max-height to the side it opens on', () => {
+    const result = computeMenuPosition({
+      ...base,
+      triggerTop: 40,
+      triggerBottom: 76,
+      viewportHeight: 300,
+      topInset: 20,
+    })
+    expect(result.vertical).toBe('bottom')
+    expect(result.maxHeight).toBe(216)
+  })
+
+  it('leaves max-height unset when the menu fits', () => {
+    expect(computeMenuPosition(base).maxHeight).toBeUndefined()
+  })
+})
+
 describe('getMenuPositionClass', () => {
   it('maps positions to classes', () => {
     expect(getMenuPositionClass({ vertical: 'top', horizontal: 'right' })).toBe(

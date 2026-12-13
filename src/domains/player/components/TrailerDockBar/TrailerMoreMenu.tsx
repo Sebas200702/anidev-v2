@@ -1,10 +1,10 @@
 /**
- * TrailerMoreMenu — the "Más" popover that holds the tickets on small screens.
+ * TrailerMoreMenu — the "More" popover that holds the tickets on small screens.
  *
  * @module domains/player/components/TrailerDockBar/TrailerMoreMenu
  * @remarks
  * Below `sm` the ticket row does not fit (shared-patterns 15.6): subtitles,
- * speed, the informational quality and "Abrir en YouTube" collapse into this
+ * speed, the informational quality and "Open on YouTube" collapse into this
  * popover, which opens below (or above when short on room), closes on Escape and outside press, and
  * keeps the same choices as the desktop tickets.
  */
@@ -12,16 +12,16 @@ import { IconCheck, IconDots, IconExternalLink } from '@tabler/icons-react'
 import { useEffect, useRef, useState } from 'react'
 import {
   getMenuPositionClass,
+  MENU_CLASS,
+  MENU_HEADING_CLASS,
+  QUIET_CLASS,
   useMenuPlacement,
-} from '../TicketMenu/use-menu-placement'
+} from '@player/components/TicketMenu'
 import { getCaptionsLabel, getQualityLabel, getSpeedLabel } from './helpers'
-import { TICKET } from './TrailerMenu'
 import type { TrailerTicketsProps } from './TrailerTickets'
 
-const HEADING =
-  'font-label px-3 pt-2 pb-1 text-[10px] tracking-[0.16em] text-neutral-400 uppercase'
 const ITEM =
-  'focus-visible:outline-focus flex h-9 w-full cursor-pointer items-center gap-2 rounded-editorial px-3 text-left text-sm text-neutral-100 hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 aria-checked:text-neutral-50'
+  'focus-visible:outline-focus flex min-h-9 w-full cursor-pointer items-center gap-2.5 px-4 py-2 text-left text-sm font-semibold text-neutral-300 hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 aria-checked:text-neutral-50'
 
 interface MoreItemProps {
   label: string
@@ -39,12 +39,14 @@ function MoreItem({ label, isChecked, onSelect }: MoreItemProps) {
       onClick={onSelect}
     >
       <span className="flex-1 truncate">{label}</span>
-      {isChecked ? <IconCheck aria-hidden="true" className="size-4" /> : null}
+      {isChecked ? (
+        <IconCheck aria-hidden="true" className="text-editorial-ink size-4" />
+      ) : null}
     </button>
   )
 }
 
-/** "Más" ticket plus its popover. */
+/** "More" ticket plus its popover. */
 export function TrailerMoreMenu(props: TrailerTicketsProps) {
   const [isOpen, setIsOpen] = useState(false)
   const rootRef = useRef<HTMLSpanElement>(null)
@@ -76,32 +78,32 @@ export function TrailerMoreMenu(props: TrailerTicketsProps) {
     <span ref={rootRef} className="relative sm:hidden">
       <button
         type="button"
+        aria-label="More"
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        className={TICKET}
+        className={`${QUIET_CLASS} group size-9 aria-expanded:text-editorial-ink`}
         onClick={() => setIsOpen((open) => !open)}
       >
-        <IconDots aria-hidden="true" className="size-4 text-neutral-300" />
-        Más
+        <IconDots aria-hidden="true" className="size-5" strokeWidth={2} />
       </button>
       {isOpen ? (
         <div
           ref={menuRef}
           role="menu"
-          aria-label="Más opciones del tráiler"
-          className={`border-border-strong bg-surface-raised shadow-lift absolute z-20 w-64 rounded-editorial border-2 p-1 ${getMenuPositionClass(position)}`}
+          aria-label="More trailer options"
+          className={`${MENU_CLASS} w-64 ${getMenuPositionClass(position)}`}
         >
-          <p className={HEADING}>
-            Subtítulos · {getCaptionsLabel(props.captions)}
+          <p className={MENU_HEADING_CLASS}>
+            Subtitles · {getCaptionsLabel(props.captions)}
           </p>
           {tracks.length === 0 ? (
-            <p className="px-3 py-1 text-xs text-neutral-400">
-              Este vídeo no ofrece subtítulos
+            <p className="px-4 py-1.5 text-xs text-neutral-400">
+              This video has no subtitles
             </p>
           ) : (
             <>
               <MoreItem
-                label="Desactivados"
+                label="Off"
                 isChecked={!props.captions?.active}
                 onSelect={choose(() => props.onSetCaptions(null))}
               />
@@ -117,7 +119,7 @@ export function TrailerMoreMenu(props: TrailerTicketsProps) {
               ))}
             </>
           )}
-          <p className={HEADING}>Velocidad</p>
+          <p className={MENU_HEADING_CLASS}>Speed</p>
           {props.rates.map((rate) => (
             <MoreItem
               key={rate}
@@ -126,9 +128,9 @@ export function TrailerMoreMenu(props: TrailerTicketsProps) {
               onSelect={choose(() => props.onSetRate(rate))}
             />
           ))}
-          <p className={HEADING}>Calidad</p>
-          <p className="px-3 py-1 text-xs text-neutral-400">
-            {getQualityLabel(props.qualityHeight)} · la decide YouTube
+          <p className={MENU_HEADING_CLASS}>Quality</p>
+          <p className="px-4 py-1.5 text-xs text-neutral-400">
+            {getQualityLabel(props.qualityHeight)} · decided by YouTube
           </p>
           <a
             href={props.youtubeUrl}
@@ -138,7 +140,7 @@ export function TrailerMoreMenu(props: TrailerTicketsProps) {
             className={`${ITEM} mt-1`}
           >
             <IconExternalLink aria-hidden="true" className="size-4" />
-            Abrir en YouTube
+            Open on YouTube
           </a>
         </div>
       ) : null}

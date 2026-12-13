@@ -63,11 +63,7 @@ import {
   mintSubtitleUrl,
   verifyStreamSignature,
 } from '../../signing'
-import {
-  streamNotConfigured,
-  streamSourceNotFound,
-  streamUpstreamError,
-} from '../../errors'
+import { streamNotConfigured, streamSourceNotFound } from '../../errors'
 import type {
   EpisodePlayback,
   EpisodePlaybackSource,

@@ -30,15 +30,34 @@ describe('resolveDockMode', () => {
     })
   })
 
-  it('keeps the current item in the mini when the dock shows another', () => {
+  it('docks the page item (to replace the current one) when the dock shows another', () => {
     expect(resolveDockMode(playing, other)).toEqual({
-      layerMode: 'mini',
-      dockState: 'other',
+      layerMode: 'docked',
+      dockState: 'idle',
     })
   })
 
   it('asks to load the dock item when nothing is current', () => {
     expect(resolveDockMode(undefined, other)).toEqual({
+      layerMode: 'docked',
+      dockState: 'idle',
+    })
+  })
+})
+
+describe('resolveDockMode without page entry', () => {
+  it('keeps an item played over a different dock as a mini-player', () => {
+    expect(resolveDockMode(playing, other, false, false)).toEqual({
+      layerMode: 'mini',
+      dockState: 'idle',
+    })
+  })
+
+  it('still docks the current item and still loads an empty queue', () => {
+    expect(
+      resolveDockMode(playing, { ...playing, uid: 'new' }, false, false)
+    ).toEqual({ layerMode: 'docked', dockState: 'active' })
+    expect(resolveDockMode(undefined, other, false, false)).toEqual({
       layerMode: 'docked',
       dockState: 'idle',
     })
@@ -54,7 +73,7 @@ describe('resolveDockMode floating', () => {
   })
 
   it('ignores the flag when the dock does not show the current item', () => {
-    expect(resolveDockMode(playing, other, true).layerMode).toBe('mini')
+    expect(resolveDockMode(playing, other, true).layerMode).toBe('docked')
     expect(resolveDockMode(undefined, other, true).layerMode).toBe('docked')
   })
 })

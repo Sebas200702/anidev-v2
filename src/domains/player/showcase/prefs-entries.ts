@@ -21,7 +21,7 @@ export const prefsShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'PrefsPanel',
     owner: 'player',
     summary:
-      'Preferencias: five sections (Reproducción, Subtítulos, Imagen, Atajos, Lector) with the section list on the left. Changes apply at once; "Restablecer sección" resets only the open one. The Imagen section shows the device state and opens the image settings.',
+      'Preferences: five sections (Playback, Subtitles, Image, Shortcuts, Reader) with the section list on the left. Changes apply at once; "Reset section" resets only the open one. The Image section shows the device state and opens the image settings.',
     component: PrefsPanelShowcase,
     fixture: { section: 'playback', banner: 'ready' },
     controls: [

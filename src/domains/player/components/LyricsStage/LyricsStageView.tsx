@@ -12,6 +12,7 @@
 import { getAvailableLayers } from '@player/utils/lyric-timing'
 import type { LyricLayer, LyricLine } from '@player/utils/lyric-timing'
 import { useRef } from 'react'
+import { LyricsBanner } from './LyricsBanner'
 import { LyricsLine } from './LyricsLine'
 import type { LyricLineState } from './LyricsLine'
 import { LyricsToolbar } from './LyricsToolbar'
@@ -47,6 +48,16 @@ const getState = (
   return index < active ? 'past' : 'next'
 }
 
+const getSyncState = (
+  isReady: boolean,
+  isSynced: boolean,
+  isPending: boolean
+) => {
+  if (!isReady) return undefined
+  if (isPending) return 'pending'
+  return isSynced ? 'synced' : 'plain'
+}
+
 function Notice(props: { children: string; onRetry?: () => void }) {
   return (
     <div className="grid flex-1 place-items-center gap-3 p-6 text-center">
@@ -59,7 +70,7 @@ function Notice(props: { children: string; onRetry?: () => void }) {
           onClick={props.onRetry}
           className="font-label focus-visible:outline-focus rounded-editorial h-9 cursor-pointer border-2 border-neutral-500 px-4 text-[11px] tracking-[0.16em] text-neutral-50 uppercase hover:border-neutral-50 focus-visible:outline-2"
         >
-          Reintentar
+          Retry
         </button>
       ) : null}
     </div>
@@ -74,40 +85,37 @@ export function LyricsStageView(props: LyricsStageViewProps) {
   return (
     <div
       data-lyrics-stage
-      className="bg-surface/85 pointer-events-auto absolute inset-0 flex flex-col backdrop-blur-xl"
+      className="bg-surface/85 pointer-events-auto absolute inset-0 flex flex-col bg-[radial-gradient(ellipse_at_15%_0%,color-mix(in_oklab,var(--color-brand-900)_45%,transparent),transparent_65%)] backdrop-blur-xl"
     >
       <LyricsToolbar
         layers={props.layers}
         availableLayers={getAvailableLayers(props.lines)}
         offsetMs={props.offsetMs}
         isSynced={isReady && props.isSynced}
+        syncState={getSyncState(isReady, props.isSynced, props.isPending)}
         onToggleLayer={props.onToggleLayer}
         onNudge={props.onNudge}
         onResetOffset={props.onResetOffset}
       />
-      {props.status === 'loading' ? <Notice>Buscando la letra…</Notice> : null}
+      {props.status === 'loading' ? <Notice>Looking up lyrics…</Notice> : null}
       {props.status === 'empty' ? (
         <Notice onRetry={props.onRetry}>
-          Este tema todavía no tiene letra
+          This track doesn't have lyrics yet
         </Notice>
       ) : null}
       {props.status === 'error' ? (
-        <Notice onRetry={props.onRetry}>No se pudo cargar la letra</Notice>
+        <Notice onRetry={props.onRetry}>Couldn't load the lyrics</Notice>
       ) : null}
       {isReady ? (
         <>
           {props.isPending || !props.isSynced ? (
-            <p className={`${MESSAGE} px-6 pt-2`} role="status">
-              {props.isSynced
-                ? 'Sincronizando letras…'
-                : 'Letra sin sincronizar'}
-            </p>
+            <LyricsBanner isPending={props.isPending && props.isSynced} />
           ) : null}
           <div
             ref={scrollRef}
-            className="relative flex-1 overflow-y-auto px-6 py-6 [scrollbar-width:none] max-sm:px-4"
+            className="relative flex-1 [mask-image:linear-gradient(to_bottom,transparent,#000_14%,#000_86%,transparent)] overflow-y-auto px-8 py-3 [scrollbar-width:none] max-sm:px-4"
           >
-            <ol className="flex flex-col gap-4 py-[20%]">
+            <ol className="flex flex-col gap-[18px] py-[20%]">
               {props.lines.map((line, index) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: lines have no id and never reorder
                 <li key={`${index}-${line.timeMs ?? 0}`}>

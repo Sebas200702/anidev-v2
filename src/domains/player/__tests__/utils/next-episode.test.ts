@@ -15,7 +15,7 @@ const current: EpisodeItem = {
   uid: 'episode:52991:3',
   kind: 'episode',
   resourceId: 'episode:52991:3',
-  title: 'Episodio 3',
+  title: 'Episode 3',
   subtitle: 'Sousou no Frieren',
   transition: { crossfadeSeconds: 0, autoAdvance: false },
   context: { kind: 'anime', id: '52991' },
@@ -46,7 +46,7 @@ describe('createNextEpisodeItem', () => {
   })
 
   it('falls back to a plain title', () => {
-    expect(createNextEpisodeItem(current, 4).title).toBe('Episodio 4')
+    expect(createNextEpisodeItem(current, 4).title).toBe('Episode 4')
   })
 })
 

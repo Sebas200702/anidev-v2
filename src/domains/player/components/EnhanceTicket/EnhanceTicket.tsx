@@ -40,9 +40,9 @@ export function EnhanceTicket({
   return (
     <TicketMenu
       icon={<IconSparkles className="size-4" strokeWidth={1.75} />}
-      label="Mejora"
+      label="Enhance"
       value={value}
-      menuLabel="Mejora de imagen"
+      menuLabel="Image enhancement"
       isHighlighted={isActive}
       placement={placement}
     >

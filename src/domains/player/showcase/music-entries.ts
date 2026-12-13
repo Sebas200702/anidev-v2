@@ -49,7 +49,7 @@ export const musicShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'MusicTickets',
     owner: 'player',
     summary:
-      'AUDIO | VIDEO segment plus Versión, Calidad, Letra, Fundido and Normalizar tickets of the docked audio bar.',
+      'AUDIO | VIDEO segment plus Version, Quality, Lyrics, Crossfade and Normalize tickets of the docked audio bar.',
     component: MusicTicketsShowcase,
     fixture: musicTicketsFixture,
     controls: [
@@ -76,7 +76,7 @@ export const musicShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'MusicExtras',
     owner: 'player',
     summary:
-      'Sueño (Apagar en / Al llegar a) and Bucle A–B tickets, the active chips, the 30 s warning and the loop markers over the timeline.',
+      'Sleep (Turn off in / At the end of) and A–B loop tickets, the active chips, the 30 s warning and the loop markers over the timeline.',
     component: MusicExtrasShowcase,
     fixture: musicExtrasFixture,
     controls: [
@@ -139,7 +139,7 @@ export const musicShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'PreviewRing',
     owner: 'player',
     summary:
-      'Ring button for the 30 s preview beside a track: idle, playing with progress, and disabled when the track has none. The preview never enters the queue.',
+      'Small button of a music card: one click previews the track for 30 s (ring progress), another stops it; disabled when the track has none. The preview never enters the queue.',
     component: PreviewRingShowcase,
     fixture: { status: 'playing', progress: 0.4 },
     controls: [

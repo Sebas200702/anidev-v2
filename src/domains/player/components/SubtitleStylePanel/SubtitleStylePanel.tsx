@@ -3,7 +3,8 @@
  *
  * @module domains/player/components/SubtitleStylePanel/SubtitleStylePanel
  * @remarks
- * Portaled into the media layer's overlay slot (docked and fullscreen). Every
+ * Portaled next to the episode overlay (dock frame, or the fullscreen overlay
+ * slot) so its z-30 competes with the overlay's z-20. Every
  * change is saved in the player prefs at once and the overlay redraws with it.
  */
 import { DEFAULT_SUBTITLE_STYLE } from '@player/constants'
@@ -27,11 +28,11 @@ const update = (change: Partial<SubtitleStyle>) =>
 
 /** Props of {@link SubtitleStylePanel}. */
 export interface SubtitleStylePanelProps {
-  /** The media layer's overlay slot. */
+  /** Same target as the episode overlay (dock frame or fullscreen slot). */
   target: HTMLElement
 }
 
-/** Drawer shown while the «Subtítulos · Estilo» ticket is open. */
+/** Drawer shown while the «Subtitles · Style» ticket is open. */
 export function SubtitleStylePanel({ target }: SubtitleStylePanelProps) {
   const isOpen = useSubtitlePanelOpen()
   const style = usePlayerStore((state) => state.prefs.subtitles)

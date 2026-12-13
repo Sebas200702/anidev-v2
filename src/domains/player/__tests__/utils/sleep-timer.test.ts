@@ -74,9 +74,9 @@ describe('labels', () => {
   })
 
   it('words every mode', () => {
-    expect(getSleepLabel(undefined, 0)).toBe('Apagado')
-    expect(getSleepLabel({ kind: 'track' }, 0)).toBe('Fin de la pista')
-    expect(getSleepLabel({ kind: 'queue' }, 0)).toBe('Fin de la cola')
+    expect(getSleepLabel(undefined, 0)).toBe('Off')
+    expect(getSleepLabel({ kind: 'track' }, 0)).toBe('End of track')
+    expect(getSleepLabel({ kind: 'queue' }, 0)).toBe('End of queue')
     expect(getSleepLabel(createTimedSleep(15, 0), 0)).toBe('15:00')
   })
 })

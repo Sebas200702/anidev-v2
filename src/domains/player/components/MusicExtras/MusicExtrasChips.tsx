@@ -5,13 +5,13 @@
  * @remarks
  * "Activo en la barra" of music.html FIG. 08: a chip per active extra with a
  * clear button, and, in the last 30 s of a timed sleep, the "Pausando en N s ·
- * Cancelar" notice.
+ * Cancel" notice.
  */
 import { IconMoon, IconRepeat, IconX } from '@tabler/icons-react'
 
 /** Props of {@link MusicExtrasChips}. */
 export interface MusicExtrasChipsProps {
-  /** Chip text of a running sleep (`Sueño 24:10`); `undefined` when off. */
+  /** Chip text of a running sleep (`Sleep 24:10`); `undefined` when off. */
   sleepText?: string
   /** Chip text of a loop (`A 0:42 – B 1:10`); `undefined` when off. */
   loopText?: string
@@ -60,7 +60,7 @@ export function MusicExtrasChips(props: MusicExtrasChipsProps) {
         <Chip
           icon="sleep"
           text={sleepText}
-          clearLabel="Cancelar el sueño"
+          clearLabel="Cancel sleep timer"
           onClear={props.onCancelSleep}
         />
       ) : null}
@@ -68,7 +68,7 @@ export function MusicExtrasChips(props: MusicExtrasChipsProps) {
         <Chip
           icon="loop"
           text={loopText}
-          clearLabel="Quitar el bucle"
+          clearLabel="Remove loop"
           onClear={props.onClearLoop}
         />
       ) : null}
@@ -78,13 +78,13 @@ export function MusicExtrasChips(props: MusicExtrasChipsProps) {
           className="font-label bg-surface-raised flex basis-full items-center gap-2 rounded-editorial border-2 border-neutral-500 px-3 py-2 text-[11px] tracking-[0.14em] text-neutral-50 uppercase"
         >
           <IconMoon aria-hidden="true" className="size-4" strokeWidth={1.75} />
-          Pausando en {warningSeconds} s ·
+          Pausing in {warningSeconds} s ·
           <button
             type="button"
             onClick={props.onCancelSleep}
             className="focus-visible:outline-focus text-editorial-ink cursor-pointer underline focus-visible:outline-2"
           >
-            Cancelar
+            Cancel
           </button>
         </p>
       )}

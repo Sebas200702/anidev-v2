@@ -7,6 +7,7 @@
  * floating card takes over). Swipe down closes the player, swipe up opens the
  * item's page.
  */
+import { playerStore } from '@player/stores/use-player-store/store'
 import { dispatch } from '@player/commands'
 import { openQueue } from '@player/components/QueueDrawer'
 import { playbackControls } from '@player/services/coordinator'
@@ -19,6 +20,8 @@ import {
 } from '@player/stores/use-player-store'
 import type { MediaItem } from '@player/types'
 import { getItemRoute } from '@player/utils/item-route'
+import { stepMangaPage } from '@player/utils/manga-item'
+import { formatPageCounter, getMiniVariant } from '@player/utils/mini-variant'
 import { getSwipeAction } from '@player/utils/swipe'
 import { type PointerEvent, useRef } from 'react'
 import { useLyricLine } from '../MiniPlayer/use-lyric-line'
@@ -47,6 +50,20 @@ export function MobileBar() {
 
   const route = getItemRoute(item)
   const expand = route ? () => void goToRoute(route) : undefined
+  const variant = getMiniVariant(item.kind)
+  const isReader = variant === 'reader'
+  const counter = formatPageCounter(position, duration)
+  const subtitle = isReader
+    ? [item.subtitle, counter].filter(Boolean).join(' · ')
+    : item.subtitle
+  const stepPage = (delta: number) =>
+    playbackControls.seek(
+      stepMangaPage(
+        playerStore.getState().playback.positionAt.position,
+        delta,
+        duration
+      )
+    )
   const close = () => dispatch({ type: 'clear' })
   const onPointerDown = (event: PointerEvent) => {
     start.current = { x: event.clientX, y: event.clientY }
@@ -65,14 +82,22 @@ export function MobileBar() {
   return (
     <MobileBarView
       title={item.title}
-      subtitle={item.subtitle}
+      subtitle={subtitle}
       lyricLine={lyricLine}
       artworkUrl={item.artworkUrl}
       thumb={getThumb(item)}
+      variant={variant}
       status={status}
-      progress={duration > 0 ? Math.min(position / duration, 1) : 0}
+      progress={
+        duration > 0
+          ? Math.min((position + (isReader ? 1 : 0)) / duration, 1)
+          : 0
+      }
       onToggle={playbackControls.toggle}
-      onNext={() => dispatch({ type: 'next', reason: 'user' })}
+      onPrevious={() => stepPage(-1)}
+      onNext={() =>
+        isReader ? stepPage(1) : dispatch({ type: 'next', reason: 'user' })
+      }
       onQueue={openQueue}
       onClose={close}
       onExpand={expand}

@@ -3,7 +3,7 @@
  *
  * @module domains/player/components/EnhanceSettings/EnhanceSettingsPanel
  * @remarks
- * Opened from the MEJORA menu's "Ajustes de imagen" link. Rendered into the
+ * Opened from the MEJORA menu's "Image settings" link. Rendered into the
  * fullscreen element while the media layer is fullscreen, so it is visible
  * there too. Escape and the scrim close it.
  */
@@ -46,7 +46,7 @@ export function EnhanceSettingsPanel() {
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Ajustes de imagen"
+        aria-label="Image settings"
         onKeyDown={(event) => event.key === 'Escape' && closeEnhancePanel()}
         className="bg-surface-overlay shadow-lift rounded-editorial flex max-h-full w-full max-w-2xl flex-col border-2 border-neutral-500 p-5"
       >

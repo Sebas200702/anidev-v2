@@ -15,9 +15,9 @@ export const castShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'CastButton',
     owner: 'player',
     summary:
-      'Quiet "Transmitir" icon of the episode and music-video bars. Hidden when no device is reachable, pulses while connecting and shows the brand ink while a TV plays.',
+      'Quiet "Cast" icon of the episode and music-video bars. Hidden when no device is reachable, pulses while connecting and shows the brand ink while a TV plays.',
     component: CastButtonShowcase,
-    fixture: { phase: 'available', device: 'Sala' },
+    fixture: { phase: 'available', device: 'Living room' },
     controls: [
       {
         name: 'phase',
@@ -37,7 +37,7 @@ export const castShowcaseEntries: readonly ShowcaseEntry[] = [
       'What the picture area shows while a TV plays the media: the artwork behind a dark scrim, the destination and the way back. The local video and the image filters stay off.',
     component: CastStageShowcase,
     fixture: {
-      label: 'Reproduciendo en Sala',
+      label: 'Playing on Living room',
       artworkUrl: episodeItemFixture.artworkUrl,
     },
     controls: [{ name: 'label', label: 'Label', kind: 'text' }],

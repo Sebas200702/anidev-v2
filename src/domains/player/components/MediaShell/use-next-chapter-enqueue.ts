@@ -1,0 +1,62 @@
+/**
+ * Queues the chapters that follow the one being read.
+ *
+ * @module domains/player/components/MediaShell/use-next-chapter-enqueue
+ */
+import { dispatch } from '@player/commands'
+import type { MangaChapterInfo } from '@player/manga-sources'
+import { markAuto } from '@player/services/queue'
+import { getMangaSession } from '@player/services/manga-session'
+import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
+import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
+import { countAutoUpcoming, isTopUpDue } from '@player/utils/queue-window'
+import { playerStore } from '@player/stores/use-player-store/store'
+import { pickNextChaptersToEnqueue } from '@player/utils/next-chapter'
+import { useEffect, useState } from 'react'
+
+const NO_CHAPTERS: readonly MangaChapterInfo[] = []
+
+/** Chapter list the reader session loaded for the chapter on screen. */
+const useSessionChapters = (isEnabled: boolean) => {
+  const [chapters, setChapters] = useState(NO_CHAPTERS)
+  useEffect(() => {
+    if (!isEnabled) return
+    const { store } = getMangaSession()
+    setChapters(store.getState().chapters)
+    return store.subscribe((state) => setChapters(state.chapters))
+  }, [isEnabled])
+  return chapters
+}
+
+/**
+ * While a chapter is current, queues the next chapters of its manga after
+ * it. The rule skips chapters already queued, so the effect is safe to
+ * repeat across re-renders and navigation.
+ *
+ * @param pageMangaId - Manga of the dock on screen; a current chapter of
+ * another manga (a hydrated queue) never receives this page's chapters
+ */
+export const useNextChapterEnqueue = (pageMangaId?: string): void => {
+  const current = useCurrentItem()
+  const isManga = current?.kind === 'manga'
+  const chapters = useSessionChapters(isManga)
+  const autoUpcoming = usePlayerStore((state) =>
+    countAutoUpcoming(state.queue, selectCurrentItem(state))
+  )
+  useEffect(() => {
+    // The next page of chapters waits until the auto ones run low.
+    if (!isManga || !isTopUpDue(autoUpcoming)) return
+    const { items, order } = playerStore.getState().queue
+    const queuedResourceIds = order.flatMap((uid) =>
+      items[uid] ? [items[uid].resourceId] : []
+    )
+    const picked = pickNextChaptersToEnqueue({
+      current,
+      chapters,
+      queuedResourceIds,
+      pageMangaId,
+    })
+    if (picked.length > 0)
+      dispatch({ type: 'enqueueMany', items: picked.map(markAuto) })
+  }, [isManga, current, chapters, pageMangaId, autoUpcoming])
+}

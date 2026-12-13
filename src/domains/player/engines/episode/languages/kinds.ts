@@ -26,7 +26,7 @@ export const optionLabel = ({
   kind,
   label,
 }: Pick<PlaybackLanguageOption, 'kind' | 'label'>): string =>
-  kind === 'hardsub' ? `${label} · integrados` : label
+  kind === 'hardsub' ? `${label} · built-in` : label
 
 /**
  * Options to offer once every source of `exhausted` failed. Fallback never

@@ -30,7 +30,7 @@ export function QueueDrawerView({
     <aside
       ref={panelRef}
       tabIndex={-1}
-      aria-label="Cola de reproducción"
+      aria-label="Queue"
       data-queue-drawer
       onKeyDown={onKeyDown}
       className="border-border-strong bg-surface-raised shadow-lift focus-visible:outline-focus fixed inset-x-0 bottom-0 z-40 flex h-[70dvh] flex-col border-t-2 focus-visible:outline-2 md:inset-x-auto md:top-16 md:right-0 md:h-auto md:w-[400px] md:border-t-0 md:border-l-2"
@@ -38,14 +38,14 @@ export function QueueDrawerView({
       <div className="flex justify-end px-3 pt-2">
         <button
           type="button"
-          aria-label="Cerrar la cola"
+          aria-label="Close queue"
           onClick={onClose}
           className="focus-visible:outline-focus grid size-9 cursor-pointer place-items-center rounded-editorial text-neutral-300 hover:bg-white/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2"
         >
           <IconX aria-hidden="true" className="size-5" strokeWidth={2} />
         </button>
       </div>
-      <div className="flex-1 overflow-y-auto px-4 pb-4">{children}</div>
+      <div className="flex min-h-0 flex-1 flex-col px-4 pb-4">{children}</div>
     </aside>
   )
 }

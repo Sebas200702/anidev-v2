@@ -132,10 +132,10 @@ export const PRESET_SETTINGS: Record<
   },
 }
 
-/** Spanish copy shown next to a disabled option; no GPU API names. */
+/** Copy shown next to a disabled option; no GPU API names. */
 export const UNAVAILABLE_COPY: Record<UnavailableReason, string> = {
-  'unsupported-device': 'Tu dispositivo no admite esta mejora',
-  experimental: 'Experimental, aún no disponible',
-  'coming-soon': 'Próximamente',
-  'remote-playback': 'No disponible mientras transmites a otra pantalla',
+  'unsupported-device': 'Your device does not support this enhancement',
+  experimental: 'Experimental, not available yet',
+  'coming-soon': 'Coming soon',
+  'remote-playback': 'Not available while casting to another screen',
 }

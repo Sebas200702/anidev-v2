@@ -10,14 +10,20 @@ import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { openPrefsPanel } from '@player/services/prefs-panel'
 import { IconSettings } from '@tabler/icons-react'
 
+/** Props of {@link PrefsButton}. */
+export interface PrefsButtonProps {
+  /** Replaces the quiet 36px button class (fullscreen uses 44px). */
+  className?: string
+}
+
 /** Opens the preferences panel. */
-export function PrefsButton() {
+export function PrefsButton({ className = QUIET_CLASS }: PrefsButtonProps) {
   return (
     <button
       type="button"
-      aria-label="Preferencias"
+      aria-label="Preferences"
       aria-haspopup="dialog"
-      className={QUIET_CLASS}
+      className={className}
       onClick={() => openPrefsPanel()}
     >
       <IconSettings aria-hidden="true" className="size-5" strokeWidth={1.75} />

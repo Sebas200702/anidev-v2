@@ -50,7 +50,7 @@ export function Timeline({
   sections = [1],
   skippable = [],
   activeSection,
-  label = 'Progreso',
+  label = 'Progress',
   renderPreview,
   overlay,
   onSeek,
@@ -96,7 +96,7 @@ export function Timeline({
       aria-valuemin={0}
       aria-valuemax={Math.round(duration)}
       aria-valuenow={Math.round(position)}
-      aria-valuetext={`${formatClock(position)} de ${formatClock(duration)}`}
+      aria-valuetext={`${formatClock(position)} of ${formatClock(duration)}`}
       aria-disabled={!isSeekable}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

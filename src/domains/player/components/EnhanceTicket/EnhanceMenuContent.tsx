@@ -34,9 +34,9 @@ export function EnhanceMenuContent({
         isChecked={menu.offChecked}
         onSelect={() => onChoose({ kind: 'off' })}
       >
-        No
+        Off
       </MenuItem>
-      <p className={MENU_HEADING_CLASS}>Ajuste rápido</p>
+      <p className={MENU_HEADING_CLASS}>Quick preset</p>
       {menu.presets.map((row) => (
         <MenuItem
           key={row.id}
@@ -48,7 +48,7 @@ export function EnhanceMenuContent({
           {row.label}
         </MenuItem>
       ))}
-      <p className={MENU_HEADING_CLASS}>Filtro</p>
+      <p className={MENU_HEADING_CLASS}>Filter</p>
       {menu.filters.map((row) => (
         <MenuItem
           key={row.id}
@@ -71,7 +71,7 @@ export function EnhanceMenuContent({
         onClick={onOpenSettings}
         className="font-label focus-visible:outline-focus flex w-full cursor-pointer items-center justify-between border-t border-neutral-700 px-3 py-2 text-left text-[11px] tracking-[0.14em] text-neutral-300 uppercase hover:bg-white/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2"
       >
-        Ajustes de imagen
+        Image settings
         <IconChevronRight aria-hidden="true" className="size-3.5" />
       </button>
     </>

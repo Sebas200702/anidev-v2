@@ -18,6 +18,7 @@ import {
   IconPlayerSkipForwardFilled,
 } from '@tabler/icons-react'
 import type { PlaybackStatus } from '@player/types'
+import { useEffect, useRef } from 'react'
 import type { KeyboardEvent, PointerEventHandler, ReactNode } from 'react'
 
 /** Props of {@link KaraokeSheetView}. */
@@ -48,17 +49,24 @@ const BIG =
 /** Sheet over the page: lyrics first, controls at the bottom. */
 export function KaraokeSheetView(props: KaraokeSheetViewProps) {
   const isPlaying = props.status === 'playing'
+  const sheetRef = useRef<HTMLDivElement>(null)
+  // Escape is handled on the dialog, so focus has to start inside it.
+  useEffect(() => {
+    if (!props.isPreview) sheetRef.current?.focus()
+  }, [props.isPreview])
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') props.onClose()
   }
   return (
     <div
+      ref={sheetRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
-      aria-label="Letra en pantalla completa"
+      aria-label="Fullscreen lyrics"
       data-karaoke-sheet
       onKeyDown={onKeyDown}
-      className={`bg-surface flex flex-col pb-[env(safe-area-inset-bottom)] ${
+      className={`bg-surface flex flex-col outline-none pb-[env(safe-area-inset-bottom)] ${
         props.isPreview
           ? 'border-border-strong relative h-[640px] w-[390px] max-w-full overflow-hidden border-2'
           : 'fixed inset-0 z-110 md:hidden'
@@ -71,7 +79,7 @@ export function KaraokeSheetView(props: KaraokeSheetViewProps) {
       >
         <button
           type="button"
-          aria-label="Cerrar la letra"
+          aria-label="Close lyrics"
           className={QUIET_CLASS}
           onClick={props.onClose}
         >
@@ -106,7 +114,7 @@ export function KaraokeSheetView(props: KaraokeSheetViewProps) {
         <div className="flex items-center justify-between">
           <button
             type="button"
-            aria-label="Anterior"
+            aria-label="Previous"
             className={BIG}
             onClick={props.onPrevious}
           >
@@ -114,7 +122,7 @@ export function KaraokeSheetView(props: KaraokeSheetViewProps) {
           </button>
           <button
             type="button"
-            aria-label={isPlaying ? 'Pausar' : 'Reproducir'}
+            aria-label={isPlaying ? 'Pause' : 'Play'}
             className={BIG}
             onClick={props.onToggle}
           >
@@ -126,7 +134,7 @@ export function KaraokeSheetView(props: KaraokeSheetViewProps) {
           </button>
           <button
             type="button"
-            aria-label="Siguiente"
+            aria-label="Next"
             className={BIG}
             onClick={props.onNext}
           >

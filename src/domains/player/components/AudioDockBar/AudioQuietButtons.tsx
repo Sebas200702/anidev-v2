@@ -7,9 +7,8 @@ import {
   IconMaximize,
   IconPlayerSkipBackFilled,
   IconPlayerSkipForwardFilled,
-  IconVolume,
-  IconVolumeOff,
 } from '@tabler/icons-react'
+import { VolumeControl } from '@player/components/VolumeControl'
 import { PrefsButton } from '@player/components/PrefsPanel/PrefsButton'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import type { ReactNode } from 'react'
@@ -17,6 +16,9 @@ import type { ReactNode } from 'react'
 /** Props of {@link AudioQuietButtons}. */
 export interface AudioQuietButtonsProps {
   isMuted: boolean
+  /** Volume, 0-1; with `onVolume` it adds the expanding slider. */
+  volume?: number
+  onVolume?: (volume: number) => void
   onPrevious: () => void
   onNext: () => void
   onToggleMute: () => void
@@ -34,7 +36,7 @@ export function AudioQuietButtons(props: AudioQuietButtonsProps) {
     <span className="ml-auto flex items-center gap-0.5 max-md:mr-[4.5rem]">
       <button
         type="button"
-        aria-label="Anterior"
+        aria-label="Previous"
         className={QUIET_CLASS}
         onClick={props.onPrevious}
       >
@@ -42,25 +44,22 @@ export function AudioQuietButtons(props: AudioQuietButtonsProps) {
       </button>
       <button
         type="button"
-        aria-label="Siguiente"
+        aria-label="Next"
         className={QUIET_CLASS}
         onClick={props.onNext}
       >
         <IconPlayerSkipForwardFilled aria-hidden="true" className="size-5" />
       </button>
-      <button
-        type="button"
-        aria-label={props.isMuted ? 'Activar sonido' : 'Silenciar'}
-        aria-pressed={props.isMuted}
-        className={QUIET_CLASS}
-        onClick={props.onToggleMute}
-      >
-        {props.isMuted ? <IconVolumeOff {...ICON} /> : <IconVolume {...ICON} />}
-      </button>
+      <VolumeControl
+        isMuted={props.isMuted}
+        volume={props.volume}
+        onToggleMute={props.onToggleMute}
+        onVolume={props.onVolume}
+      />
       {props.onFullscreen ? (
         <button
           type="button"
-          aria-label="Pantalla completa"
+          aria-label="Fullscreen"
           className={QUIET_CLASS}
           onClick={props.onFullscreen}
         >

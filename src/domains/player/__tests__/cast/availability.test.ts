@@ -59,11 +59,11 @@ describe('cast availability', () => {
     const connected = reduceCast(connecting, {
       type: 'connected',
       backend: 'google',
-      device: 'Sala',
+      device: 'Living room',
     })
     expect(getCastPhase(connected)).toBe('connected')
     expect(isCasting(connected)).toBe(true)
-    expect(castLabel(connected)).toBe('Reproduciendo en Sala')
+    expect(castLabel(connected)).toBe('Playing on Living room')
     expect(getCastPhase(reduceCast(connected, { type: 'disconnected' }))).toBe(
       'unavailable'
     )
@@ -71,15 +71,19 @@ describe('cast availability', () => {
 
   it('labels a TV without a name in product language', () => {
     expect(castLabel(run({ type: 'connected', backend: 'remote' }))).toBe(
-      'Reproduciendo en tu TV'
+      'Playing on your TV'
     )
     expect(castLabel(run({ type: 'connecting', backend: 'remote' }))).toBe(
-      'Conectando con tu TV…'
+      'Connecting to your TV…'
     )
   })
 
   it('keeps a live session through a reset, clears availability otherwise', () => {
-    const live = run({ type: 'connected', backend: 'google', device: 'Sala' })
+    const live = run({
+      type: 'connected',
+      backend: 'google',
+      device: 'Living room',
+    })
     expect(reduceCast(live, { type: 'reset' }).session).toEqual(live.session)
     const idle = run(see('remote', 'yes'), { type: 'reset' })
     expect(getCastPhase(idle)).toBe('unavailable')

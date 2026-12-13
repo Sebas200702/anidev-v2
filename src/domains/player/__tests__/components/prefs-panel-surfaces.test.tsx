@@ -42,30 +42,30 @@ describe('PrefsPanelView', () => {
   it('lists the five sections and marks the open one', () => {
     const html = render('playback')
     for (const label of [
-      'Reproducción',
-      'Subtítulos',
-      'Imagen',
-      'Atajos',
-      'Lector',
+      'Playback',
+      'Subtitles',
+      'Image',
+      'Shortcuts',
+      'Reader',
     ])
       expect(html).toContain(label)
     expect(html).toContain('aria-current="true"')
-    expect(html).toContain('Al volver a un episodio')
-    expect(html).toContain('Restablecer sección')
+    expect(html).toContain('When returning to an episode')
+    expect(html).toContain('Reset section')
   })
 
   it('hides the shortcuts on touch-only devices', () => {
-    expect(render('playback', false)).not.toContain('Atajos')
+    expect(render('playback', false)).not.toContain('Shortcuts')
   })
 
   it('shows the device reason and the entry to the image panel', () => {
     const html = render('image')
-    expect(html).toContain('no puede aplicar filtros')
-    expect(html).toContain('Abrir ajustes de imagen')
+    expect(html).toContain('cannot apply image filters')
+    expect(html).toContain('Open image settings')
   })
 
   it('lists the shortcut keys and the reader fields', () => {
-    expect(render('shortcuts')).toContain('Espacio')
-    expect(render('reader')).toContain('Filtro nocturno')
+    expect(render('shortcuts')).toContain('Space')
+    expect(render('reader')).toContain('Night filter')
   })
 })

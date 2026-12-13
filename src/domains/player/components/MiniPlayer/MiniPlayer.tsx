@@ -9,6 +9,7 @@
  * bar replaces it.
  */
 import { dispatch } from '@player/commands'
+import { SEEK_SHORT_SECONDS } from '@player/constants'
 import { openQueue } from '@player/components/QueueDrawer'
 import { playbackControls } from '@player/services/coordinator'
 import {
@@ -20,18 +21,18 @@ import {
 } from '@player/stores/use-player-store'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { getItemRoute } from '@player/utils/item-route'
+import { stepMangaPage } from '@player/utils/manga-item'
+import { formatPageCounter } from '@player/utils/mini-variant'
 import { getPositionAt } from '@player/utils/playback-position'
 import { formatClock } from '@player/utils/format-time'
 import { useRef } from 'react'
 import { goToRoute } from '../MobileBar/go-to-route'
+import { MiniMangaView } from './MiniMangaView'
 import { MiniPlayerView } from './MiniPlayerView'
 import { useLyricLine } from './use-lyric-line'
 import { useMiniDrag } from './use-mini-drag'
 import { useMiniResize } from './use-mini-resize'
 import { useToolbarLift } from './use-toolbar-lift'
-
-const formatPage = (value: number) =>
-  String(Math.max(0, value)).padStart(3, '0')
 
 /** Floating card with the current item's controls. */
 export function MiniPlayer() {
@@ -50,12 +51,42 @@ export function MiniPlayer() {
   if (!isVisible || !item) return null
 
   const route = getItemRoute(item)
-  const isManga = item.kind === 'manga'
-  const seekPage = (delta: number) =>
+  const onClose = () => dispatch({ type: 'clear' })
+  const onExpand = route ? () => void goToRoute(route) : undefined
+  if (item.kind === 'manga') {
+    const stepPage = (delta: number) =>
+      playbackControls.seek(
+        stepMangaPage(
+          playerStore.getState().playback.positionAt.position,
+          delta,
+          duration
+        )
+      )
+    return (
+      <MiniMangaView
+        cardRef={cardRef}
+        title={item.title}
+        subtitle={item.subtitle}
+        artworkUrl={item.artworkUrl}
+        pageCounter={formatPageCounter(position, duration)}
+        progress={duration > 0 ? Math.min((position + 1) / duration, 1) : 0}
+        announcement={announcement}
+        onKeyDown={onKeyDown}
+        onPreviousPage={() => stepPage(-1)}
+        onNextPage={() => stepPage(1)}
+        onClose={onClose}
+        onExpand={onExpand}
+      />
+    )
+  }
+  const seekBy = (delta: number) =>
     playbackControls.seek(
-      Math.max(
-        0,
-        getPositionAt(playerStore.getState().playback, Date.now()) + delta
+      Math.min(
+        Math.max(
+          0,
+          getPositionAt(playerStore.getState().playback, Date.now()) + delta
+        ),
+        duration > 0 ? duration : Number.POSITIVE_INFINITY
       )
     )
   return (
@@ -68,28 +99,26 @@ export function MiniPlayer() {
       width={width}
       status={status}
       progress={duration > 0 ? Math.min(position / duration, 1) : 0}
-      positionLabel={isManga ? formatPage(position + 1) : formatClock(position)}
-      durationLabel={isManga ? formatPage(duration) : formatClock(duration)}
+      positionLabel={formatClock(position)}
+      durationLabel={formatClock(duration)}
       announcement={announcement}
       onKeyDown={onKeyDown}
       onToggle={playbackControls.toggle}
       onPrevious={() =>
-        isManga
-          ? seekPage(-1)
-          : dispatch({
-              type: 'previous',
-              positionSeconds: getPositionAt(
-                playerStore.getState().playback,
-                Date.now()
-              ),
-            })
+        dispatch({
+          type: 'previous',
+          positionSeconds: getPositionAt(
+            playerStore.getState().playback,
+            Date.now()
+          ),
+        })
       }
-      onNext={() =>
-        isManga ? seekPage(1) : dispatch({ type: 'next', reason: 'user' })
-      }
-      onClose={() => dispatch({ type: 'clear' })}
+      onNext={() => dispatch({ type: 'next', reason: 'user' })}
+      onSeek={(fraction) => playbackControls.seek(fraction * duration)}
+      onSeekBy={(direction) => seekBy(direction * SEEK_SHORT_SECONDS)}
+      onClose={onClose}
       onQueue={openQueue}
-      onExpand={route ? () => void goToRoute(route) : undefined}
+      onExpand={onExpand}
       onToggleSize={resize.onToggleSize}
       onResizeDown={resize.onResizeDown}
       onResizeKeyDown={resize.onResizeKeyDown}

@@ -25,7 +25,6 @@ export const resetSection = (
         ...prefs,
         crossfadeSeconds: DEFAULT_PREFS.crossfadeSeconds,
         floatOnScroll: DEFAULT_PREFS.floatOnScroll,
-        previewOnHover: DEFAULT_PREFS.previewOnHover,
         video: DEFAULT_PREFS.video,
         mini: {
           ...prefs.mini,

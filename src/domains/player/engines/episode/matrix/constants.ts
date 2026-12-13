@@ -10,14 +10,14 @@ export const MODE_ORDER: readonly EpisodeMode[] = ['sub', 'hardsub', 'dub']
 
 /** Why a mode tab is disabled. */
 export const MODE_REASONS: Record<EpisodeMode, string> = {
-  sub: 'Sin subtítulos separados en este episodio.',
-  hardsub: 'Sin hardsub en este episodio.',
-  dub: 'Sin doblaje en este episodio.',
+  sub: 'No separate subtitles in this episode.',
+  hardsub: 'No hardsub in this episode.',
+  dub: 'No dub in this episode.',
 }
 
-export const REASON_NEEDS_DUB = 'Requiere modo DUB'
-export const REASON_NEEDS_ORIGINAL = 'Requiere modo SUB o HARDSUB'
-export const REASON_HARDSUB_ON = 'Los subtítulos están integrados en el video'
-export const REASON_DUB_NO_SUBTITLES = 'El doblaje no incluye subtítulos'
+export const REASON_NEEDS_DUB = 'Requires DUB mode'
+export const REASON_NEEDS_ORIGINAL = 'Requires SUB or HARDSUB mode'
+export const REASON_HARDSUB_ON = 'Subtitles are built into the video'
+export const REASON_DUB_NO_SUBTITLES = 'The dub has no subtitles'
 
 export const LABEL_SUBTITLES_OFF = 'Desactivados'

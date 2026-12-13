@@ -1,9 +1,9 @@
 /**
- * MusicExtrasTickets — the SUEÑO and BUCLE A–B tickets of the music bar.
+ * MusicExtrasTickets — the SLEEP and LOOP A–B tickets of the music bar.
  *
  * @module domains/player/components/MusicExtras/MusicExtrasTickets
  * @remarks
- * SUEÑO opens the "Apagar en" / "Al llegar a" menu of music.html FIG. 08; the
+ * SLEEP opens the "Turn off in" / "When it reaches" menu of music.html FIG. 08; the
  * A–B ticket is one control with three clicks (mark A, mark B, clear).
  * Presentational: the container passes the state and the callbacks.
  */
@@ -23,7 +23,7 @@ import {
 /** Props of {@link MusicExtrasTickets}. */
 export interface MusicExtrasTicketsProps {
   sleep?: SleepMode
-  /** Ticket value: `Apagado`, a countdown or the end-of-track wording. */
+  /** Ticket value: `Off`, a countdown or the end-of-track wording. */
   sleepLabel: string
   /** Loop state: nothing marked, only A marked, or running. */
   loopStep: 'off' | 'a' | 'on'
@@ -34,10 +34,10 @@ export interface MusicExtrasTicketsProps {
 
 const ICON = { 'aria-hidden': true, className: 'size-4', strokeWidth: 1.75 }
 
-const LOOP_LABEL = { off: 'Bucle A–B', a: 'Marcar B', on: 'Quitar bucle' }
+const LOOP_LABEL = { off: 'Loop A–B', a: 'Set B', on: 'Clear loop' }
 
 const getMinutesLabel = (minutes: number) =>
-  minutes === 60 ? '1 hora' : `${minutes} minutos`
+  minutes === 60 ? '1 hour' : `${minutes} minutes`
 
 /** Sleep menu and loop ticket. */
 export function MusicExtrasTickets(props: MusicExtrasTicketsProps) {
@@ -46,12 +46,12 @@ export function MusicExtrasTickets(props: MusicExtrasTicketsProps) {
     <>
       <TicketMenu
         icon={<IconMoon {...ICON} />}
-        label="Sueño"
+        label="Sleep"
         value={props.sleepLabel}
-        menuLabel="Temporizador de sueño"
+        menuLabel="Sleep timer"
         isHighlighted={sleep !== undefined}
       >
-        <p className={MENU_HEADING_CLASS}>Apagar en</p>
+        <p className={MENU_HEADING_CLASS}>Turn off in</p>
         {SLEEP_MINUTE_CHOICES.map((minutes) => (
           <MenuItem
             key={minutes}
@@ -61,22 +61,22 @@ export function MusicExtrasTickets(props: MusicExtrasTicketsProps) {
             {getMinutesLabel(minutes)}
           </MenuItem>
         ))}
-        <p className={MENU_HEADING_CLASS}>Al llegar a</p>
+        <p className={MENU_HEADING_CLASS}>When it reaches</p>
         <MenuItem
           isChecked={sleep?.kind === 'track'}
           onSelect={() => props.onSleep({ kind: 'track' })}
         >
-          Fin de la pista
+          End of track
         </MenuItem>
         <MenuItem
           isChecked={sleep?.kind === 'queue'}
           onSelect={() => props.onSleep({ kind: 'queue' })}
         >
-          Fin de la cola
+          End of queue
         </MenuItem>
         {sleep ? (
           <MenuItem isChecked={false} onSelect={props.onCancelSleep}>
-            Desactivar
+            Turn off
           </MenuItem>
         ) : null}
       </TicketMenu>

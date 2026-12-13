@@ -115,15 +115,25 @@ test.describe('player queue', () => {
     const [first, second, third] = await listTrackIds(page)
     test.skip(third === undefined, 'needs three themes in the seeded anime')
 
+    // A plain click plays the song and opens its page with the docked player.
     await themeButton(page, first).click()
-    await expect(page.locator(MINI)).toBeVisible()
+    await expect(page).toHaveURL(new RegExp(`/music/${first}$`))
+    await expect(page.locator('[data-player-dock]')).toHaveAttribute(
+      'data-state',
+      'active'
+    )
     await expect.poll(() => loadedTrackId(page)).toBe(first)
+
+    // Back on the themes list the song continues as the mini-player.
+    await page.goBack()
+    await expect(page).toHaveURL(/component=anime-themes/)
+    await expect(page.locator(MINI)).toBeVisible()
 
     // Queue two more themes, in the order second, third.
     await themeButton(page, second).click({ modifiers: ['Shift'] })
     await themeButton(page, third).click({ modifiers: ['Shift'] })
 
-    await page.getByRole('button', { name: 'Ver la cola' }).click()
+    await page.getByRole('button', { name: 'View queue' }).click()
     const drawer = page.locator(DRAWER)
     await expect(drawer).toBeVisible()
     const rows = drawer.locator('[data-queue-row]')
@@ -134,9 +144,9 @@ test.describe('player queue', () => {
     await grips.last().focus()
     await page.keyboard.press('Alt+ArrowUp')
     await expect(drawer.locator('[aria-live="polite"]')).toContainText(
-      'posición 1 de 2'
+      'position 1 of 2'
     )
-    await page.getByRole('button', { name: 'Cerrar la cola' }).click()
+    await page.getByRole('button', { name: 'Close queue' }).click()
 
     // The current track ends: the moved theme (third) plays, not the second.
     await expect.poll(() => isAudioPlaying(page)).toBe(true)

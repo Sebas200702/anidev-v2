@@ -9,39 +9,39 @@ import type { ReaderBackground } from '@player/utils/manga-visual'
 import type { FitMode } from '@player/utils/manga-zoom'
 
 export const RESUME_LABEL: Record<ResumePref, string> = {
-  auto: 'Continuar',
-  start: 'Desde el inicio',
-  ask: 'Preguntar',
+  auto: 'Continue',
+  start: 'From the start',
+  ask: 'Ask',
 }
 
 export const SKIP_LABEL: Record<SkipSegmentsPref, string> = {
-  never: 'Nunca',
-  button: 'Botón',
+  never: 'Never',
+  button: 'Button',
   auto: 'Auto',
 }
 
 export const SNAP_LABEL: Record<MiniSnap, string> = {
-  corners: 'Esquinas',
-  edges: 'Bordes',
-  free: 'Libre',
+  corners: 'Corners',
+  edges: 'Edges',
+  free: 'Free',
 }
 
 export const ANIMATION_LABEL: Record<PageAnimation, string> = {
-  none: 'Ninguna',
-  slide: 'Deslizar',
-  fade: 'Fundido',
+  none: 'None',
+  slide: 'Slide',
+  fade: 'Crossfade',
   curl: 'Curl',
 }
 
 export const FIT_LABEL: Record<FitMode, string> = {
-  width: 'Ancho',
-  height: 'Alto',
+  width: 'Width',
+  height: 'Height',
   original: 'Original',
 }
 
 export const BACKGROUND_LABEL: Record<ReaderBackground, string> = {
-  black: 'Negro',
-  white: 'Blanco',
+  black: 'Black',
+  white: 'White',
   sepia: 'Sepia',
 }
 

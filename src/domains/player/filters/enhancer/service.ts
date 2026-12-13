@@ -3,43 +3,15 @@
  *
  * @module domains/player/filters/enhancer/service
  */
-import { createFrameLoop, type FrameClock } from '../frame-loop'
-import { createFrameMonitor, type FrameMonitorOptions } from '../frame-monitor'
+import { createFrameLoop } from '../frame-loop'
+import { createFrameMonitor } from '../frame-monitor'
 import { computeOutputSize } from '../output-size'
 import { buildPasses } from '../pipeline'
 import { sourceSize } from '../source'
-import type { FilterBackend, FilterSettings } from '../types'
+import type { FilterSettings } from '../types'
+import type { VideoEnhancer, VideoEnhancerOptions } from './types'
 
-/** Options of `createVideoEnhancer`. */
-export interface VideoEnhancerOptions {
-  video: HTMLVideoElement
-  backend: FilterBackend
-  clock: FrameClock
-  /** Current size of the box the canvas fills, in CSS pixels. */
-  container: () => { width: number; height: number }
-  dpr: () => number
-  /** `true` when the canvas should be shown instead of the video. */
-  onActiveChange?: (active: boolean) => void
-  /** Fired when the filters could not start (shader files or GPU limits). */
-  onError?: (error: unknown) => void
-  /** Fired when the user-allowed auto-disable turned the pipeline off. */
-  onAutoDisable?: () => void
-  onSlow?: (averageMs: number) => void
-  /** Receives every render time, for the optional frame-time overlay. */
-  onFrameTime?: (renderMs: number) => void
-  frameIntervalMs?: number
-  monitor?: Pick<FrameMonitorOptions, 'window' | 'slowWindows'>
-  now?: () => number
-}
-
-/** Controls returned by `createVideoEnhancer`. */
-export interface VideoEnhancer {
-  /** Applies resolved settings; an empty pass list turns the canvas off. */
-  update(settings: FilterSettings): void
-  /** Pauses the filters (Cast / Remote Playback) without losing settings. */
-  suspend(suspended: boolean): void
-  dispose(): void
-}
+export type { VideoEnhancer, VideoEnhancerOptions } from './types'
 
 /** Creates an enhancer for one video element. */
 export function createVideoEnhancer(
@@ -50,6 +22,7 @@ export function createVideoEnhancer(
   let suspended = false
   let active = false
   let generation = 0
+  let failed = false
 
   const setActive = (next: boolean) => {
     if (next === active) return
@@ -70,11 +43,27 @@ export function createVideoEnhancer(
       },
     })
 
+  /** A render threw (lost context, device error): fall back to the video. */
+  const fail = (error: unknown) => {
+    if (failed) return
+    failed = true
+    generation += 1
+    loop.stop()
+    setActive(false)
+    options.onError?.(error)
+  }
+
   let monitor = monitorFor(false)
   const loop = createFrameLoop({
     clock: options.clock,
     now: options.now,
-    render: () => backend.render(video),
+    render: () => {
+      try {
+        backend.render(video)
+      } catch (error) {
+        fail(error)
+      }
+    },
     onFrame: (ms) => {
       monitor.record(ms)
       options.onFrameTime?.(ms)
@@ -82,6 +71,7 @@ export function createVideoEnhancer(
   })
 
   const apply = () => {
+    if (failed) return
     generation += 1
     const passes = settings ? buildPasses(settings) : []
     if (!settings || suspended || passes.length === 0) {
@@ -105,7 +95,7 @@ export function createVideoEnhancer(
       monitor = monitorFor(current.autoDisable)
       loop.start()
       loop.renderNow()
-      setActive(true)
+      if (!failed) setActive(true)
     }
     if (!backend.prepare) return start()
     const ticket = generation

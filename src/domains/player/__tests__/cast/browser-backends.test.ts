@@ -34,7 +34,7 @@ const targetOf = (element: unknown): CastTarget => ({
   element: element as HTMLMediaElement,
   url: '/api/stream/1/2/3',
   format: 'hls',
-  title: 'Episodio 1',
+  title: 'Episode 1',
   position: 0,
 })
 

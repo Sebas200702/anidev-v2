@@ -37,39 +37,36 @@ export function AdvancedFields(props: AdvancedFieldsProps) {
   )
   return (
     <>
-      <p className={GROUP}>Limpieza previa</p>
+      <p className={GROUP}>Pre-cleaning</p>
       <Field
-        label="Limpieza de bloques"
-        hint="Quita bloques de la compresión antes de escalar."
+        label="Deblocking"
+        hint="Removes compression blocks before upscaling."
       >
-        {level('deblock', 'Limpieza de bloques')}
+        {level('deblock', 'Deblocking')}
+      </Field>
+      <Field label="Denoising" hint="Removes mosquito noise around lines.">
+        {level('denoise', 'Denoising')}
       </Field>
       <Field
-        label="Limpieza de ruido"
-        hint="Quita el ruido «mosquito» alrededor de las líneas."
-      >
-        {level('denoise', 'Limpieza de ruido')}
-      </Field>
-      <Field
-        label="Reducción de ruido entre cuadros"
-        hint="Puede causar efecto fantasma en movimientos rápidos."
+        label="Temporal noise reduction"
+        hint="May cause ghosting on fast motion."
         isWarning
       >
         <Switch
-          label="Reducción de ruido entre cuadros"
+          label="Temporal noise reduction"
           isOn={settings.temporalDenoise}
           isDisabled={isBlocked || !caps?.temporalDenoise.available}
           onChange={(temporalDenoise) => props.onTune({ temporalDenoise })}
         />
       </Field>
-      <Field label="Suavizado de bandas" hint="Suaviza bandas en degradados.">
-        {level('deband', 'Suavizado de bandas')}
+      <Field label="Debanding" hint="Smooths banding in gradients.">
+        {level('deband', 'Debanding')}
       </Field>
-      <Field label="Nitidez">{level('sharpen', 'Nitidez')}</Field>
-      <p className={GROUP}>Salida</p>
-      <Field label="Resolución de salida">
+      <Field label="Sharpness">{level('sharpen', 'Sharpness')}</Field>
+      <p className={GROUP}>Output</p>
+      <Field label="Output resolution">
         <Segmented
-          label="Resolución de salida"
+          label="Output resolution"
           value={settings.output}
           options={OUTPUT_OPTIONS}
           isDisabled={isBlocked}
@@ -77,22 +74,22 @@ export function AdvancedFields(props: AdvancedFieldsProps) {
         />
       </Field>
       <Field
-        label="Mostrar rendimiento"
-        hint="Muestra la fluidez y los fotogramas perdidos sobre el video."
+        label="Show performance"
+        hint="Shows smoothness and dropped frames over the video."
       >
         <Switch
-          label="Mostrar rendimiento"
+          label="Show performance"
           isOn={settings.showFrameTime}
           isDisabled={isBlocked}
           onChange={(showFrameTime) => props.onToggle({ showFrameTime })}
         />
       </Field>
       <Field
-        label="Desactivar si pierde fotogramas"
-        hint="Solo si tú lo permites. Verás un aviso antes de que se apague."
+        label="Turn off if it drops frames"
+        hint="Only if you allow it. You will see a notice before it turns off."
       >
         <Switch
-          label="Desactivar si pierde fotogramas"
+          label="Turn off if it drops frames"
           isOn={settings.autoDisable}
           isDisabled={isBlocked}
           onChange={(autoDisable) => props.onToggle({ autoDisable })}

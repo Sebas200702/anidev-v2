@@ -3,7 +3,7 @@
  *
  * @module domains/player/components/SubtitleOverlay/panel-store
  * @remarks
- * Tiny UI-only store shared by the «Subtítulos · Estilo» ticket and the panel,
+ * Tiny UI-only store shared by the «Subtitles · Estilo» ticket and the panel,
  * which live in different portals.
  */
 import { useStore } from 'zustand'

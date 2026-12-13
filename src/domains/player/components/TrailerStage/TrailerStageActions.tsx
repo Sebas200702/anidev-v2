@@ -3,8 +3,11 @@
  *
  * @module domains/player/components/TrailerStage/TrailerStageActions
  * @remarks
- * Presentational. In the mini-player (`group/layer` with `data-mode=mini`)
- * the texts collapse and only the icon buttons remain.
+ * Presentational. Over media every action is a ticket (shared-patterns 15.6
+ * and 4): light for the primary one, dashed for the rest. The error state
+ * mirrors the exhausted stage (title, body, two buttons). In the mini-player
+ * (`group/layer` with `data-mode=mini`) the texts collapse and only the icon
+ * buttons remain.
  */
 import { IconExternalLink, IconRepeat } from '@tabler/icons-react'
 
@@ -17,71 +20,88 @@ export interface TrailerStageActionsProps {
   onNext: () => void
 }
 
+const TICKET =
+  'font-label focus-visible:outline-focus inline-flex h-9 cursor-pointer items-center gap-2 rounded-editorial border-2 px-3.5 text-xs tracking-[0.16em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2'
+const LIGHT = `${TICKET} border-neutral-50 bg-neutral-50 text-surface shadow-hard-sm`
+const DASHED = `${TICKET} border-dashed border-neutral-50 bg-surface/60 text-neutral-50`
+const GHOST = `${TICKET} border-dashed border-neutral-300 bg-surface/60 text-neutral-50`
 const BUTTON =
-  'font-label focus-visible:outline-focus inline-flex h-9 cursor-pointer items-center gap-2 rounded-editorial border-2 border-neutral-500 bg-surface/80 px-3 text-[11px] tracking-[0.16em] text-neutral-50 uppercase hover:border-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2'
+  'font-label focus-visible:outline-focus inline-flex h-[38px] cursor-pointer items-center rounded-editorial border-2 px-3.5 text-xs tracking-[0.14em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2'
+const PRIMARY = `${BUTTON} border-brand-700 text-neutral-50`
+const SECONDARY = `${BUTTON} border-neutral-700 text-neutral-300`
 const TEXT = 'group-data-[mode=mini]/layer:hidden'
 
 /** Message plus the way out of an ended or failed trailer. */
 export function TrailerStageActions(props: TrailerStageActionsProps) {
-  const isError = props.state === 'error'
-  return (
-    <>
-      {isError ? (
-        <div
-          role="alert"
-          className={`flex flex-col items-center gap-1 ${TEXT}`}
-        >
-          <p className="font-heading text-sm font-bold text-neutral-50">
-            Este vídeo no se puede reproducir aquí
+  const { youtubeUrl, hasNext, onNext } = props
+  if (props.state === 'error') {
+    return (
+      <>
+        <div role="alert" className={`flex flex-col items-center ${TEXT}`}>
+          <p className="font-label mb-2 text-base text-neutral-50">
+            This video can't be played here
           </p>
-          <p className="text-xs text-neutral-300">
-            El propietario no permite verlo fuera de YouTube.
+          <p className="mb-3 text-[13px] text-neutral-400">
+            The owner doesn't allow viewing it outside YouTube.
           </p>
         </div>
-      ) : (
-        <>
-          <p
-            className={`font-label text-brand-300 text-xs tracking-[0.16em] uppercase ${TEXT}`}
+        <div className="flex flex-wrap justify-center gap-2">
+          <a
+            href={youtubeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={PRIMARY}
           >
-            Fin del tráiler
-          </p>
-          <div className="flex flex-wrap justify-center gap-2">
-            <button type="button" className={BUTTON} onClick={props.onRestart}>
-              <IconRepeat aria-hidden="true" className="size-4" />
-              <span className={TEXT}>Ver otra vez</span>
+            <IconExternalLink
+              aria-hidden="true"
+              className="hidden size-4 group-data-[mode=mini]/layer:block"
+            />
+            <span className={TEXT}>Open on YouTube</span>
+          </a>
+          {hasNext ? (
+            <button
+              type="button"
+              className={`${SECONDARY} ${TEXT}`}
+              onClick={onNext}
+            >
+              Skip to next
             </button>
-            {props.hasNext ? (
-              <button
-                type="button"
-                className={`${BUTTON} ${TEXT}`}
-                onClick={props.onNext}
-              >
-                Siguiente en la cola
-              </button>
-            ) : null}
-          </div>
-        </>
-      )}
+          ) : null}
+        </div>
+      </>
+    )
+  }
+  return (
+    <>
+      <p
+        className={`font-label text-editorial-ink text-[10px] tracking-[0.2em] uppercase ${TEXT}`}
+      >
+        End of trailer
+      </p>
       <div className="flex flex-wrap justify-center gap-2">
-        <a
-          href={props.youtubeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={BUTTON}
-        >
-          <IconExternalLink aria-hidden="true" className="size-4" />
-          <span className={TEXT}>Abrir en YouTube</span>
-        </a>
-        {isError && props.hasNext ? (
+        <button type="button" className={LIGHT} onClick={props.onRestart}>
+          <IconRepeat aria-hidden="true" className="size-4" />
+          <span className={TEXT}>Watch again</span>
+        </button>
+        {hasNext ? (
           <button
             type="button"
-            className={`${BUTTON} ${TEXT}`}
-            onClick={props.onNext}
+            className={`${DASHED} ${TEXT}`}
+            onClick={onNext}
           >
-            Saltar al siguiente
+            Next in queue
           </button>
         ) : null}
       </div>
+      <a
+        href={youtubeUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={GHOST}
+      >
+        <IconExternalLink aria-hidden="true" className="size-4" />
+        <span className={TEXT}>Open on YouTube</span>
+      </a>
     </>
   )
 }

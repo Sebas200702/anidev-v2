@@ -4,17 +4,20 @@
  * @module domains/player/components/MiniPlayer/MiniTransport
  */
 import {
+  IconList,
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,
-  IconPlayerSkipBackFilled,
-  IconPlayerSkipForwardFilled,
-  IconPlaylist,
+  IconPlayerSkipBack,
+  IconPlayerSkipForward,
 } from '@tabler/icons-react'
 import type { PlaybackStatus } from '@player/types'
 
 /** Classes of the 36px icon buttons of the card. */
 export const MINI_BUTTON =
-  'focus-visible:outline-focus grid size-9 shrink-0 cursor-pointer place-items-center rounded-editorial text-neutral-200 transition-colors hover:bg-white/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2'
+  'focus-visible:outline-focus grid size-9 shrink-0 cursor-pointer place-items-center rounded-editorial text-neutral-50 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent'
+
+/** Tooltip of the expand button of an item that has no page of its own. */
+export const NO_PAGE_HINT = 'This item has no page to expand to yet'
 
 /** Props of {@link MiniTransport}. */
 export interface MiniTransportProps {
@@ -32,18 +35,22 @@ export function MiniTransport(props: MiniTransportProps) {
   const BUTTON = MINI_BUTTON
   const isPlaying = props.status === 'playing'
   return (
-    <div className="flex items-center gap-0.5 px-1 pb-1">
+    <div className="flex items-center gap-0.5 pr-[18px] pb-1 pl-1">
       <button
         type="button"
-        aria-label="Anterior"
+        aria-label="Previous"
         className={BUTTON}
         onClick={props.onPrevious}
       >
-        <IconPlayerSkipBackFilled aria-hidden="true" className="size-5" />
+        <IconPlayerSkipBack
+          aria-hidden="true"
+          className="size-5"
+          strokeWidth={2}
+        />
       </button>
       <button
         type="button"
-        aria-label={isPlaying ? 'Pausar' : 'Reproducir'}
+        aria-label={isPlaying ? 'Pause' : 'Play'}
         className={BUTTON}
         onClick={props.onToggle}
       >
@@ -55,24 +62,27 @@ export function MiniTransport(props: MiniTransportProps) {
       </button>
       <button
         type="button"
-        aria-label="Siguiente"
+        aria-label="Next"
         className={BUTTON}
         onClick={props.onNext}
       >
-        <IconPlayerSkipForwardFilled aria-hidden="true" className="size-5" />
+        <IconPlayerSkipForward
+          aria-hidden="true"
+          className="size-5"
+          strokeWidth={2}
+        />
       </button>
-      <span className="font-label ml-2 text-xs text-neutral-200 tabular-nums">
-        {props.positionLabel}
-        <span className="text-neutral-400"> / {props.durationLabel}</span>
+      <span className="font-label ml-2 text-[11px] text-neutral-300 tabular-nums">
+        {props.positionLabel} / {props.durationLabel}
       </span>
       <span className="flex-1" />
       <button
         type="button"
-        aria-label="Ver la cola"
+        aria-label="View queue"
         className={BUTTON}
         onClick={props.onQueue}
       >
-        <IconPlaylist aria-hidden="true" className="size-5" strokeWidth={2} />
+        <IconList aria-hidden="true" className="size-5" strokeWidth={2} />
       </button>
     </div>
   )

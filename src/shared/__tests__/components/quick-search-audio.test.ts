@@ -11,6 +11,9 @@ import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+const { goToRoute } = vi.hoisted(() => ({ goToRoute: vi.fn() }))
+vi.mock('@player/components/MobileBar/go-to-route', () => ({ goToRoute }))
+
 const controls = {
   play: vi.fn(),
   pause: vi.fn(),
@@ -58,11 +61,16 @@ describe('quick-search audio', () => {
     expect(button.getAttribute('aria-pressed')).toBe('true')
   })
 
-  it('toggles playback when the current track is pressed again', () => {
+  it('opens the song page after starting the track', async () => {
+    toggleAudio(makeButton('/media/music/4/audio'))
+    await vi.waitFor(() => expect(goToRoute).toHaveBeenCalledWith('/music/4'))
+  })
+
+  it('does not replay the current track when it is pressed again', () => {
     const button = makeButton('/media/music/4/audio')
     toggleAudio(button)
     toggleAudio(button)
-    expect(controls.toggle).toHaveBeenCalledOnce()
+    expect(playerStore.getState().queue.order).toHaveLength(1)
   })
 
   it('moves the pressed state to the row that starts', () => {

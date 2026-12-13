@@ -10,7 +10,7 @@ import { makeController, fakeBackend, fakeControl, targetOf } from './helpers'
 describe('bindEnhancerSuspend', () => {
   it('suspends while a TV plays and resumes when the session ends', async () => {
     const google = fakeBackend('google', async (_t, hooks) => {
-      hooks.onConnected('Sala')
+      hooks.onConnected('Living room')
       return fakeControl().control
     })
     const controller = makeController(google.backend)

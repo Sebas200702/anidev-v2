@@ -9,8 +9,8 @@ import {
 import { describe, expect, it } from 'vitest'
 
 describe('episode bar text', () => {
-  it('names skippable chapters in Spanish', () => {
-    expect(chapterLabel('Opening')).toBe('Apertura')
+  it('names skippable chapters in English', () => {
+    expect(chapterLabel('Opening')).toBe('Opening')
     expect(chapterLabel('Part A')).toBeUndefined()
   })
 
@@ -29,16 +29,12 @@ describe('episode bar text', () => {
 
   it('prefers state, then the segment jump, then the next episode', () => {
     const base = { status: 'playing', isBuffering: false, height: 1080 }
-    expect(buildDetail({ ...base, status: 'paused' })).toBe('En pausa')
-    expect(buildDetail({ ...base, isBuffering: true })).toBe(
-      'Cargando… · 1080P'
-    )
+    expect(buildDetail({ ...base, status: 'paused' })).toBe('Paused')
+    expect(buildDetail({ ...base, isBuffering: true })).toBe('Loading… · 1080P')
     expect(
       buildDetail({ ...base, segment: { title: 'Opening', end: 96 } })
-    ).toBe('Apertura · saltar a 01:36')
-    expect(buildDetail({ ...base, nextTitle: 'Ep. 4' })).toBe(
-      'Siguiente · Ep. 4'
-    )
+    ).toBe('Opening · skip to 01:36')
+    expect(buildDetail({ ...base, nextTitle: 'Ep. 4' })).toBe('Next · Ep. 4')
     expect(buildDetail(base)).toBeUndefined()
   })
 })

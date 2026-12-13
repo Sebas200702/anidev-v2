@@ -4,17 +4,16 @@
  * @module domains/player/components/TrailerFullscreenBar/TrailerFullscreenBarView
  * @remarks
  * The fullscreen variant of the trailer bar (shared-patterns 15.6): one row
- * over a bottom scrim with play, mute, the time, "Abrir en YouTube" and the
+ * over a bottom scrim with play, mute, the time, "Open on YouTube" and the
  * way out of fullscreen, above the timeline. Presentational; the connected
  * wrapper hides it three seconds after the last pointer movement while the
  * trailer plays.
  */
-import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { Timeline } from '@player/components/Timeline'
 import type { PlaybackStatus } from '@player/types'
 import {
-  IconArrowsMinimize,
   IconExternalLink,
+  IconMinimize,
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,
   IconVolume,
@@ -38,7 +37,10 @@ export interface TrailerFullscreenBarViewProps {
   onFullscreen: () => void
 }
 
-const ICON = { className: 'size-5', strokeWidth: 1.75, 'aria-hidden': true }
+const BUTTON =
+  'focus-visible:outline-focus grid size-11 cursor-pointer place-items-center rounded-editorial text-neutral-50 transition-colors hover:bg-white/10 focus-visible:-outline-offset-2 focus-visible:outline-2 aria-pressed:text-editorial-ink'
+
+const ICON = { className: 'size-5', strokeWidth: 2, 'aria-hidden': true }
 
 /** Fullscreen control row. */
 export function TrailerFullscreenBarView(props: TrailerFullscreenBarViewProps) {
@@ -47,18 +49,18 @@ export function TrailerFullscreenBarView(props: TrailerFullscreenBarViewProps) {
     <div
       data-player-region
       data-hidden={props.isHidden}
-      className="from-surface/85 pointer-events-auto absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-linear-to-t to-transparent px-4 pt-10 pb-2 transition-opacity duration-150 data-[hidden=true]:pointer-events-none data-[hidden=true]:opacity-0 max-sm:px-3 motion-reduce:transition-none"
+      className="pointer-events-auto from-black/85 from-40% absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-linear-to-t to-transparent px-4 pt-10 pb-2 transition-opacity duration-150 data-[hidden=true]:pointer-events-none data-[hidden=true]:opacity-0 max-sm:px-3 motion-reduce:transition-none"
     >
       <Timeline
         position={props.position}
         duration={props.duration}
         onSeek={props.onSeek}
       />
-      <div className="flex items-center gap-1.5">
+      <div className="flex h-11 items-center gap-0.5">
         <button
           type="button"
-          aria-label={isPlaying ? 'Pausar' : 'Reproducir'}
-          className={QUIET_CLASS}
+          aria-label={isPlaying ? 'Pause' : 'Play'}
+          className={BUTTON}
           onClick={props.onToggle}
         >
           {isPlaying ? (
@@ -69,9 +71,9 @@ export function TrailerFullscreenBarView(props: TrailerFullscreenBarViewProps) {
         </button>
         <button
           type="button"
-          aria-label={props.isMuted ? 'Activar sonido' : 'Silenciar'}
+          aria-label={props.isMuted ? 'Unmute' : 'Mute'}
           aria-pressed={props.isMuted}
-          className={QUIET_CLASS}
+          className={BUTTON}
           onClick={props.onToggleMute}
         >
           {props.isMuted ? (
@@ -80,7 +82,7 @@ export function TrailerFullscreenBarView(props: TrailerFullscreenBarViewProps) {
             <IconVolume {...ICON} />
           )}
         </button>
-        <span className="font-label mx-2 truncate text-xs text-neutral-200 tabular-nums">
+        <span className="font-label mx-3 truncate text-xs text-neutral-200 tabular-nums">
           {props.positionLabel}{' '}
           <span className="text-neutral-400">/ {props.durationLabel}</span>
         </span>
@@ -88,18 +90,18 @@ export function TrailerFullscreenBarView(props: TrailerFullscreenBarViewProps) {
           href={props.youtubeUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Abrir en YouTube"
-          className={`${QUIET_CLASS} ml-auto`}
+          aria-label="Open on YouTube"
+          className={`${BUTTON} ml-auto`}
         >
           <IconExternalLink {...ICON} />
         </a>
         <button
           type="button"
-          aria-label="Salir de pantalla completa"
-          className={QUIET_CLASS}
+          aria-label="Exit fullscreen"
+          className={BUTTON}
           onClick={props.onFullscreen}
         >
-          <IconArrowsMinimize {...ICON} />
+          <IconMinimize {...ICON} />
         </button>
       </div>
     </div>

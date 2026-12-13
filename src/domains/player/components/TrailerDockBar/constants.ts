@@ -9,4 +9,8 @@ export const FALLBACK_RATES: readonly number[] = [0.5, 1, 1.5, 2]
 
 /** Shown until the first play opens the embed. */
 export const PRIVACY_NOTE =
-  'Privado: sin conexión con YouTube hasta que pulses reproducir'
+  'Private: no connection to YouTube until you press play'
+
+/** Icon of a ticket: 16px, `brand-300` while its menu is open. */
+export const TICKET_ICON_CLASS =
+  'size-4 text-neutral-300 group-aria-expanded:text-editorial-ink'

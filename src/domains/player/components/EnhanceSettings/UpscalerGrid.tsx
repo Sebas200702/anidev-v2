@@ -22,7 +22,7 @@ export interface UpscalerGridProps {
 export function UpscalerGrid({ value, caps, onChange }: UpscalerGridProps) {
   return (
     <fieldset className="m-0 grid min-w-0 gap-2 border-0 p-0 sm:grid-cols-2">
-      <legend className="sr-only">Escalado</legend>
+      <legend className="sr-only">Upscaler</legend>
       {UPSCALER_CARDS.map((card) => {
         const option = caps?.upscalers[card.id]
         const isBlocked = card.id !== 'off' && !option?.available
@@ -43,7 +43,7 @@ export function UpscalerGrid({ value, caps, onChange }: UpscalerGridProps) {
             </span>
             <span className="text-xs text-neutral-300">{hint}</span>
             <span className="font-label text-[10px] tracking-[0.18em] text-neutral-400 uppercase">
-              {isBlocked ? 'No disponible' : card.cost}
+              {isBlocked ? 'Unavailable' : card.cost}
             </span>
           </button>
         )

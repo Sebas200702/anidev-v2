@@ -17,6 +17,7 @@ import {
   episodeControls,
   useEpisodeSession,
 } from '@player/engines/episode/session'
+import { setVolume } from '@player/components/VolumeControl/volume-actions'
 import { playbackControls } from '@player/services/coordinator'
 import {
   useCurrentItem,
@@ -38,6 +39,7 @@ import { formatClock } from '@player/utils/format-time'
 import type { EpisodeDockBarViewProps } from './EpisodeDockBarView'
 import { renderEpisodePreview } from './EpisodePreview'
 import { playNextEpisode } from './next-episode'
+import { rememberQuality } from './remember-quality'
 
 /** Links the page's dock provides. */
 export type EpisodeDockLinks = DockLinks
@@ -56,7 +58,9 @@ export const useBarModel = (
   const position = usePlaybackPosition()
   const duration = usePlaybackDuration()
   const isMuted = usePlayerStore((state) => state.prefs.isMuted)
+  const volume = usePlayerStore((state) => state.prefs.volume)
   const rate = usePlayerStore((state) => state.playback.rate)
+  const qualityPref = usePlayerStore((state) => state.prefs.video.quality)
   const session = useEpisodeSession((state) => state)
   const enhance = useEnhanceTicket(session.activeHeight ?? 0)
   if (!item) return null
@@ -112,6 +116,9 @@ export const useBarModel = (
       quality: {
         heights: session.qualityOptions.map((option) => option.height),
         quality: session.quality,
+        remembered: qualityPref.mode,
+        onRemember: (mode) =>
+          rememberQuality(mode, session.activeHeight ?? undefined),
         onSelect: (choice) =>
           episodeControls.selectQuality(
             choice === 'auto'
@@ -125,6 +132,8 @@ export const useBarModel = (
       enhance,
     },
     isMuted,
+    volume,
+    onVolume: setVolume,
     canPrevious: links.previousHref !== undefined,
     canNext: links.nextHref !== undefined,
     canPip:

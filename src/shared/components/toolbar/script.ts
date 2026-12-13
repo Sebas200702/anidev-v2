@@ -10,6 +10,7 @@
  */
 
 import { OPEN_PREFS_EVENT } from '@player/services/prefs-panel/constants'
+import { TOOLBAR_PLAY_EVENT } from './events'
 
 export interface ToolbarControls {
   destroy: () => void
@@ -42,6 +43,7 @@ export const initToolbar = (): ToolbarControls | undefined => {
   const actions = root.querySelector('[data-toolbar-actions]')
   const top = root.querySelector('[data-toolbar-top]')
   const prefs = root.querySelector('[data-toolbar-prefs]')
+  const play = root.querySelector('[data-toolbar-play]')
   const iconOpen = root.querySelector('[data-toolbar-icon-open]')
   const iconClose = root.querySelector('[data-toolbar-icon-close]')
   if (
@@ -94,6 +96,9 @@ export const initToolbar = (): ToolbarControls | undefined => {
     globalThis.dispatchEvent(new CustomEvent(OPEN_PREFS_EVENT))
   }
 
+  const onPlay = () =>
+    globalThis.dispatchEvent(new CustomEvent(TOOLBAR_PLAY_EVENT))
+
   const onTop = () => {
     const app = document.getElementById('app')
     const target = app ?? globalThis
@@ -108,6 +113,7 @@ export const initToolbar = (): ToolbarControls | undefined => {
   document.addEventListener('keydown', onKeydown)
   top.addEventListener('click', onTop)
   prefs?.addEventListener('click', onPrefs)
+  play?.addEventListener('click', onPlay)
   render()
 
   return {
@@ -117,6 +123,7 @@ export const initToolbar = (): ToolbarControls | undefined => {
       document.removeEventListener('keydown', onKeydown)
       top.removeEventListener('click', onTop)
       prefs?.removeEventListener('click', onPrefs)
+      play?.removeEventListener('click', onPlay)
     },
   }
 }

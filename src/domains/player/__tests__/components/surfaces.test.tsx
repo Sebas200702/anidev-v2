@@ -38,11 +38,11 @@ describe('MiniPlayerView', () => {
     )
     expect(html).toContain('Yuusha')
     expect(html).toContain('YOASOBI')
-    expect(html).toContain('aria-label="Pausar"')
-    expect(html).toContain('Ver la cola')
+    expect(html).toContain('aria-label="Pause"')
+    expect(html).toContain('View queue')
     expect(html).toContain('data-mini-media')
-    expect(html).not.toContain('Cambiar el tamaño')
-    expect(html).not.toContain('Abrir en su página')
+    expect(html).not.toContain('Resize')
+    expect(html).toMatch(/aria-label="Expand player"[^>]*\sdisabled=""/)
   })
 
   it('offers play when paused, the expand button and the resize corner', () => {
@@ -55,9 +55,10 @@ describe('MiniPlayerView', () => {
         onResizeDown={noop}
       />
     )
-    expect(html).toContain('aria-label="Reproducir"')
-    expect(html).toContain('Abrir en su página')
-    expect(html).toContain('Cambiar el tamaño')
+    expect(html).toContain('aria-label="Play"')
+    expect(html).toContain('aria-label="Expand player"')
+    expect(html).not.toMatch(/aria-label="Expand player"[^>]*\sdisabled=""/)
+    expect(html).toContain('Resize')
     expect(html).toContain('--mini-w:420px')
   })
 })
@@ -79,17 +80,17 @@ describe('MobileBarView', () => {
       <MobileBarView {...props} status="playing" />
     )
     expect(html).toContain('md:hidden')
-    expect(html).toContain('aria-label="Pausar"')
-    expect(html).toContain('Ver la cola')
-    expect(html).toContain('Cerrar reproductor')
-    expect(html).not.toContain('Abrir Yuusha')
+    expect(html).toContain('aria-label="Pause"')
+    expect(html).toContain('View queue')
+    expect(html).toContain('Close player')
+    expect(html).not.toContain('Open Yuusha')
   })
 
   it('makes the title open the item page when there is one', () => {
     const html = renderToStaticMarkup(
       <MobileBarView {...props} status="paused" onExpand={noop} />
     )
-    expect(html).toContain('Abrir Yuusha')
+    expect(html).toContain('Open Yuusha')
   })
 })
 
@@ -113,13 +114,13 @@ describe('AudioDockBarView', () => {
 
   it('renders the metadata line, times and the queue ticket', () => {
     const html = renderToStaticMarkup(
-      <AudioDockBarView {...props} status="paused" detail="En pausa" />
+      <AudioDockBarView {...props} status="paused" detail="Paused" />
     )
     expect(html).toContain('YOASOBI — Yuusha')
     expect(html).toContain('00:30')
-    expect(html).toContain('En pausa')
-    expect(html).toContain('Cola')
-    expect(html).toContain('aria-label="Reproducir"')
+    expect(html).toContain('Paused')
+    expect(html).toContain('Queue')
+    expect(html).toContain('aria-label="Play"')
   })
 
   it('marks the hero busy while loading', () => {
@@ -127,7 +128,7 @@ describe('AudioDockBarView', () => {
       <AudioDockBarView {...props} status="loading" />
     )
     expect(html).toContain('aria-busy="true"')
-    expect(html).toContain('Cargando…')
+    expect(html).toContain('Loading…')
   })
 })
 
@@ -138,7 +139,7 @@ describe('Timeline', () => {
     )
     expect(html).toContain('role="slider"')
     expect(html).toContain('aria-valuenow="65"')
-    expect(html).toContain('01:05 de 02:10')
+    expect(html).toContain('01:05 of 02:10')
   })
 })
 
@@ -170,28 +171,28 @@ describe('queue column', () => {
     expect(rows.current?.uid).toBe('b')
     expect(rows.upcoming.map((row) => row.uid)).toEqual(['c'])
     expect(rows.history.map((row) => row.uid)).toEqual(['a'])
-    expect(rows.summary).toBe('3 ítems')
+    expect(rows.summary).toBe('3 items')
     const html = render({ ...queue, cursor: 1, history: ['a'] })
-    expect(html).toContain('Reproduciendo')
-    expect(html).toContain('A continuación · 1')
-    expect(html).toContain('Historial · 1')
+    expect(html).toContain('Now playing')
+    expect(html).toContain('Up next · 1')
+    expect(html).toContain('History · 1')
   })
 
   it('gives upcoming rows a grip, remove and, past the first, play next', () => {
     const html = render(queueOf('a', 'b', 'c'))
-    expect(html).toContain('Reordenar b')
-    expect(html).toContain('Quitar c de la cola')
-    expect(html).toContain('Reproducir c a continuación')
-    expect(html).not.toContain('Reproducir b a continuación')
-    expect(html).not.toContain('Reordenar a')
+    expect(html).toContain('Reorder b')
+    expect(html).toContain('Remove c from queue')
+    expect(html).toContain('Play c next')
+    expect(html).not.toContain('Play b next')
+    expect(html).not.toContain('Reorder a')
   })
 
   it('shows the crossfade slider only when music is queued', () => {
-    expect(render(queueOf('a'))).toContain('Fundido')
-    expect(render(createQueueState())).not.toContain('Fundido')
+    expect(render(queueOf('a'))).toContain('Crossfade')
+    expect(render(createQueueState())).not.toContain('Crossfade')
   })
 
   it('shows the empty state for an empty queue', () => {
-    expect(render(createQueueState())).toContain('La cola está vacía')
+    expect(render(createQueueState())).toContain('The queue is empty')
   })
 })

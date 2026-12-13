@@ -19,7 +19,7 @@ const hooks = (): BackendHooks => ({
 const target: CastTarget = {
   url: '/api/stream/42/1700/abc',
   format: 'hls',
-  title: 'Episodio 2',
+  title: 'Episode 2',
   subtitle: 'Frieren',
   artworkUrl: '/media/p.jpg',
   position: 30,
@@ -35,7 +35,7 @@ const fakeSdk = (requestResult: string | undefined = undefined) => {
   const loadMedia = vi.fn().mockResolvedValue(undefined)
   const endSession = vi.fn()
   const session = {
-    getCastDevice: () => ({ friendlyName: 'Sala' }),
+    getCastDevice: () => ({ friendlyName: 'Living room' }),
     loadMedia,
     endSession,
   }
@@ -157,10 +157,10 @@ describe('Google Cast backend', () => {
       'https://anidev.app/api/stream/42/1700/abc'
     )
     expect(request.media.contentType).toBe('application/x-mpegURL')
-    expect(request.media.metadata.title).toBe('Episodio 2')
+    expect(request.media.metadata.title).toBe('Episode 2')
     expect(request.currentTime).toBe(30)
     expect(h.onConnecting).toHaveBeenCalled()
-    expect(h.onConnected).toHaveBeenCalledWith('Sala')
+    expect(h.onConnected).toHaveBeenCalledWith('Living room')
     expect(control).toBeDefined()
   })
 
@@ -251,7 +251,7 @@ describe('Google Cast control', () => {
     await control.load({
       contentUrl: 'https://anidev.app/api/stream/43/1/b',
       contentType: 'application/x-mpegURL',
-      title: 'Episodio 3',
+      title: 'Episode 3',
       startAt: 0,
     })
     expect(sdk.loadMedia).toHaveBeenCalledTimes(2)

@@ -54,6 +54,8 @@ export function AudioDockBarDemo({ music, ...bar }: AudioDockBarDemoProps) {
           onCrossfade={noop}
           onToggleLyrics={noop}
           onToggleNormalize={noop}
+          queueCount={bar.queueCount}
+          onQueue={noop}
         />
       }
     />

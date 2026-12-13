@@ -46,11 +46,11 @@ export function EnhanceSettingsView(props: EnhanceSettingsViewProps) {
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center justify-between">
         <h2 className="font-heading text-on-surface text-lg font-bold uppercase">
-          Imagen
+          Image
         </h2>
         <button
           type="button"
-          aria-label="Cerrar"
+          aria-label="Close"
           onClick={props.onClose}
           className="focus-visible:outline-focus cursor-pointer text-neutral-300 hover:text-neutral-50 focus-visible:outline-2"
         >
@@ -75,22 +75,22 @@ export function EnhanceSettingsView(props: EnhanceSettingsViewProps) {
                 onClick={props.onRecheck}
                 className={`${BUTTON} mt-2 border-neutral-500 text-neutral-100 hover:border-neutral-50`}
               >
-                Volver a comprobar
+                Check again
               </button>
             ) : null}
           </div>
         </div>
-        <Field label="Mejora de imagen">
+        <Field label="Image enhancement">
           <Switch
-            label="Mejora de imagen"
+            label="Image enhancement"
             isOn={settings.enabled}
             isDisabled={isBlocked}
             onChange={(enabled) => props.onToggle({ enabled })}
           />
         </Field>
-        <Field label="Preajuste">
+        <Field label="Preset">
           <Segmented
-            label="Preajuste"
+            label="Preset"
             value={settings.preset}
             options={PRESET_OPTIONS}
             isDisabled={isBlocked}
@@ -102,7 +102,7 @@ export function EnhanceSettingsView(props: EnhanceSettingsViewProps) {
           />
         </Field>
         <p className="font-label pt-4 text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
-          Escalado
+          Upscaler
         </p>
         <UpscalerGrid
           value={settings.upscaler}
@@ -123,14 +123,14 @@ export function EnhanceSettingsView(props: EnhanceSettingsViewProps) {
           onClick={props.onReset}
           className={`${BUTTON} border-transparent text-neutral-300 hover:text-neutral-50`}
         >
-          Restablecer sección
+          Reset section
         </button>
         <button
           type="button"
           onClick={props.onClose}
           className={`${BUTTON} text-surface border-neutral-50 bg-neutral-50`}
         >
-          Listo
+          Done
         </button>
       </div>
     </div>

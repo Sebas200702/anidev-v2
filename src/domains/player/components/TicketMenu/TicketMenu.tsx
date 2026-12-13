@@ -19,6 +19,9 @@ import {
 import { MENU_CLASS, TICKET_CLASS } from './styles'
 import { getMenuPositionClass, useMenuPlacement } from './use-menu-placement'
 
+/** Focusing a row must never move the page scroll. */
+const NO_SCROLL = { preventScroll: true }
+
 /** Props of {@link TicketMenu}. */
 export interface TicketMenuProps {
   icon: ReactNode
@@ -56,14 +59,16 @@ export function TicketMenu({
       if (!rootRef.current?.contains(event.target as Node)) setIsOpen(false)
     }
     document.addEventListener('pointerdown', close)
-    rootRef.current?.querySelector<HTMLElement>('[role^="menuitem"]')?.focus()
+    rootRef.current
+      ?.querySelector<HTMLElement>('[role^="menuitem"]')
+      ?.focus(NO_SCROLL)
     return () => document.removeEventListener('pointerdown', close)
   }, [isOpen])
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') {
       setIsOpen(false)
-      rootRef.current?.querySelector<HTMLElement>('button')?.focus()
+      rootRef.current?.querySelector<HTMLElement>('button')?.focus(NO_SCROLL)
       return
     }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
@@ -74,7 +79,7 @@ export function TicketMenu({
     ]
     const index = rows.indexOf(document.activeElement as HTMLElement)
     const step = event.key === 'ArrowDown' ? 1 : -1
-    rows[(index + step + rows.length) % rows.length]?.focus()
+    rows[(index + step + rows.length) % rows.length]?.focus(NO_SCROLL)
     event.preventDefault()
   }
 
@@ -93,15 +98,15 @@ export function TicketMenu({
         aria-expanded={isOpen}
         aria-disabled={isDisabled}
         onClick={() => !isDisabled && setIsOpen((open) => !open)}
-        className={`${TICKET_CLASS} ${isHighlighted ? 'border-brand-300' : ''}`}
+        className={`${TICKET_CLASS} ${isHighlighted ? 'border-brand-300 text-editorial-ink' : ''}`}
       >
         <span
           aria-hidden="true"
-          className="text-neutral-300 aria-expanded:text-editorial-ink"
+          className={`group-aria-expanded/tk:text-editorial-ink ${isHighlighted ? 'text-editorial-ink' : 'text-neutral-300'}`}
         >
           {icon}
         </span>
-        <span className="text-neutral-400 max-sm:hidden @max-xs:hidden">
+        <span className="text-neutral-400 group-aria-expanded/tk:text-editorial-ink max-sm:hidden @max-xs:hidden">
           {label}
         </span>
         <span>{value}</span>
@@ -119,6 +124,7 @@ export function TicketMenu({
           onKeyDown={onKeyDown}
           onClick={closeOnPick}
           aria-label={menuLabel}
+          style={{ maxHeight: position.maxHeight }}
           className={`${MENU_CLASS} ${getMenuPositionClass(position)}`}
         >
           {children}

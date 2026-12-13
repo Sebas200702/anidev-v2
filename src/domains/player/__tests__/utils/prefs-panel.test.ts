@@ -45,7 +45,6 @@ describe('resetSection', () => {
     volume: 0.3,
     crossfadeSeconds: 8,
     floatOnScroll: true,
-    previewOnHover: false,
     video: {
       ...DEFAULT_PREFS.video,
       resume: 'ask' as const,
@@ -60,7 +59,6 @@ describe('resetSection', () => {
     expect(next.video).toEqual(DEFAULT_PREFS.video)
     expect(next.crossfadeSeconds).toBe(0)
     expect(next.floatOnScroll).toBe(false)
-    expect(next.previewOnHover).toBe(DEFAULT_PREFS.previewOnHover)
     expect(next.mini.snap).toBe('corners')
     expect(next.volume).toBe(0.3)
     expect(next.subtitles.size).toBe(150)

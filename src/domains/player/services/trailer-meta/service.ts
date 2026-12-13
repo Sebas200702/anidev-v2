@@ -3,8 +3,8 @@
  *
  * @module domains/player/services/trailer-meta/service
  * @remarks
- * A pasted link only gives us an id, so its title would stay "Vídeo de
- * YouTube". The lookup uses YouTube's public oEmbed answer and runs only
+ * A pasted link only gives us an id, so its title would stay "YouTube
+ * video". The lookup uses YouTube's public oEmbed answer and runs only
  * after the user pressed play, when the embed is already talking to YouTube:
  * pasting, queuing or docking a link never contacts it. No thumbnail comes
  * from here; posters come from `i.ytimg.com` after the same press.

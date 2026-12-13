@@ -39,7 +39,9 @@ describe('isScrollLinkSupported', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('needs scroll-driven animations and timeline scoping', () => {
-    vi.stubGlobal('CSS', { supports: (rule: string) => rule.includes('timeline') })
+    vi.stubGlobal('CSS', {
+      supports: (rule: string) => rule.includes('timeline'),
+    })
     expect(isScrollLinkSupported()).toBe(true)
     vi.stubGlobal('CSS', { supports: () => false })
     expect(isScrollLinkSupported()).toBe(false)

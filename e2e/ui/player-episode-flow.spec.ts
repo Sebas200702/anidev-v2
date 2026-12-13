@@ -44,7 +44,7 @@ test.describe('episode languages, resume and next episode', () => {
   }) => {
     await mockEpisodeApi(page, multiLanguagePlayback)
     await page.goto(episodeUrl(1))
-    await page.getByRole('button', { name: 'Reproducir', exact: true }).click()
+    await page.getByRole('button', { name: 'Play', exact: true }).click()
     await expect.poll(async () => (await state(page)).isPlaying).toBe(true)
     expect((await state(page)).src).toContain('/api/stream/101.e2e.sub/')
 
@@ -53,19 +53,17 @@ test.describe('episode languages, resume and next episode', () => {
     await expect(
       page.getByRole('menuitemradio', { name: /English/ }).first()
     ).toBeVisible()
-    await expect(page.getByText('Requiere modo DUB')).toBeVisible()
+    await expect(page.getByText('Requires DUB mode')).toBeVisible()
     await page.getByRole('button', { name: 'DUB' }).click()
     await expect
       .poll(async () => (await state(page)).src)
       .toContain('/api/stream/102.e2e.dub/')
-    await expect(
-      page.getByText('El doblaje no incluye subtítulos')
-    ).toBeVisible()
+    await expect(page.getByText('The dub has no subtitles')).toBeVisible()
     await expect(page.getByRole('button', { name: /^DUB · EN/ })).toBeVisible()
 
     // A new visit to another episode of the same anime opens on the dub.
     await page.reload()
-    await page.getByRole('button', { name: 'Reproducir', exact: true }).click()
+    await page.getByRole('button', { name: 'Play', exact: true }).click()
     await expect
       .poll(async () => (await state(page)).src)
       .toContain('/api/stream/102.e2e.dub/')
@@ -90,14 +88,14 @@ test.describe('episode languages, resume and next episode', () => {
       ]
     )
     await page.goto(episodeUrl(2))
-    await page.getByRole('button', { name: 'Reproducir', exact: true }).click()
-    await expect(page.getByText('¿Retomar en 00:30?')).toBeVisible()
+    await page.getByRole('button', { name: 'Play', exact: true }).click()
+    await expect(page.getByText('Resume at 00:30?')).toBeVisible()
     expect((await state(page)).isPlaying).toBe(false)
 
-    await page.getByRole('button', { name: /Continuar/ }).click()
+    await page.getByRole('button', { name: /Continue/ }).click()
     await expect.poll(async () => (await state(page)).isPlaying).toBe(true)
     expect((await state(page)).time).toBeGreaterThanOrEqual(29)
-    await expect(page.getByText('¿Retomar en 00:30?')).toBeHidden()
+    await expect(page.getByText('Resume at 00:30?')).toBeHidden()
   })
 
   test('plays the next episode through the queue when one ends', async ({
@@ -105,7 +103,7 @@ test.describe('episode languages, resume and next episode', () => {
   }) => {
     await mockEpisodeApi(page, subOnlyPlayback)
     await page.goto(episodeUrl(1))
-    await page.getByRole('button', { name: 'Reproducir', exact: true }).click()
+    await page.getByRole('button', { name: 'Play', exact: true }).click()
     await expect.poll(async () => (await state(page)).isPlaying).toBe(true)
     await page.evaluate(() => {
       const video = document.querySelector<HTMLVideoElement>(
@@ -113,11 +111,11 @@ test.describe('episode languages, resume and next episode', () => {
       )
       if (video) video.currentTime = video.duration - 0.5
     })
-    await expect(page.getByText(/Siguiente · Ep\. 2/)).toBeVisible()
-    await page.getByRole('button', { name: /Reproducir ya/ }).click()
+    await expect(page.getByText(/Next · Ep\. 2/)).toBeVisible()
+    await page.getByRole('button', { name: /Play now/ }).click()
 
     // Through the queue the next episode is already the current one when its
-    // page opens: the dock is active and playing, not offering "Reproducir aquí".
+    // page opens: the dock is active and playing, not showing the play overlay.
     await expect(page).toHaveURL(new RegExp(`${episodeUrl(2)}$`))
     await expect(page.locator('[data-player-dock]')).toHaveAttribute(
       'data-state',

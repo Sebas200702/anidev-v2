@@ -190,7 +190,7 @@ describe('fallback inside the chosen language', () => {
 describe('optionLabel', () => {
   it('marks hardsub options as built-in subtitles', () => {
     expect(optionLabel({ ...option('hardsub', 'es'), label: 'Español' })).toBe(
-      'Español · integrados'
+      'Español · built-in'
     )
   })
 

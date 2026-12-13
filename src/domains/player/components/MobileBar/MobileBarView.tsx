@@ -5,17 +5,12 @@
  * @module domains/player/components/MobileBar/MobileBarView
  * @remarks
  * Thumbnail by kind (video 64×36, audio 40×40, manga 32×44), 44 px buttons;
- * the title opens the item's page. Swipes arrive as pointer handlers.
+ * the title opens the item's page. Manga shows page controls instead of play/pause (FIG. 29). Swipes arrive as pointer handlers.
  */
-import {
-  IconPlayerPauseFilled,
-  IconPlayerPlayFilled,
-  IconPlayerSkipForwardFilled,
-  IconPlaylist,
-  IconX,
-} from '@tabler/icons-react'
 import type { PlaybackStatus } from '@player/types'
+import type { MiniVariant } from '@player/utils/mini-variant'
 import type { PointerEventHandler } from 'react'
+import { MobileBarControls } from './MobileBarControls'
 
 /** Thumbnail shape of the item kind. */
 export type BarThumb = 'video' | 'square' | 'portrait'
@@ -28,11 +23,15 @@ export interface MobileBarViewProps {
   lyricLine?: string
   artworkUrl?: string
   thumb: BarThumb
+  /** `reader` swaps play/pause for page controls (manga). Defaults to `media`. */
+  variant?: MiniVariant
   status: PlaybackStatus
   /** 0-1. */
   progress: number
   onToggle: () => void
   onNext: () => void
+  /** Previous page; the reader variant only. */
+  onPrevious?: () => void
   onQueue: () => void
   onClose: () => void
   /** Present when the item has a page to expand to. */
@@ -47,15 +46,11 @@ const THUMB_CLASS: Record<BarThumb, string> = {
   portrait: 'h-11 w-8',
 }
 
-const BUTTON =
-  'focus-visible:outline-focus grid size-11 shrink-0 cursor-pointer place-items-center rounded-editorial text-neutral-200 hover:bg-white/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2'
-
 const TITLE =
   'focus-visible:outline-focus min-w-0 flex-1 rounded-editorial text-left focus-visible:outline-2 focus-visible:outline-offset-2'
 
 /** Bottom bar of the player on small screens. */
 export function MobileBarView(props: MobileBarViewProps) {
-  const isPlaying = props.status === 'playing'
   const text = (
     <>
       <span className="font-heading text-on-surface block truncate text-[13px] font-bold">
@@ -76,7 +71,7 @@ export function MobileBarView(props: MobileBarViewProps) {
     <div
       data-mobile-bar
       role="region"
-      aria-label="Reproductor"
+      aria-label="Player"
       onPointerDown={props.onPointerDown}
       onPointerUp={props.onPointerUp}
       className="border-border-strong bg-surface-raised fixed inset-x-0 bottom-0 z-30 touch-none border-t-2 pb-[env(safe-area-inset-bottom)] md:hidden"
@@ -84,13 +79,13 @@ export function MobileBarView(props: MobileBarViewProps) {
       <div className="h-[3px] bg-neutral-700">
         <div
           style={{ '--progress': `${props.progress * 100}%` } as never}
-          className="bg-brand-600 h-full w-(--progress)"
+          className="bg-brand-700 h-full w-(--progress)"
         />
       </div>
-      <div className="flex h-14 items-center gap-2 pl-2">
+      <div className="flex h-14 items-center gap-2.5 pr-0.5 pl-2">
         <span
           data-mini-media
-          className={`bg-surface relative shrink-0 overflow-hidden rounded-editorial ${THUMB_CLASS[props.thumb]}`}
+          className={`bg-surface relative shrink-0 overflow-hidden ${THUMB_CLASS[props.thumb]}`}
         >
           {props.artworkUrl ? (
             <img
@@ -103,7 +98,7 @@ export function MobileBarView(props: MobileBarViewProps) {
         {props.onExpand ? (
           <button
             type="button"
-            aria-label={`Abrir ${props.title}`}
+            aria-label={`Open ${props.title}`}
             onClick={props.onExpand}
             className={`${TITLE} cursor-pointer`}
           >
@@ -112,42 +107,7 @@ export function MobileBarView(props: MobileBarViewProps) {
         ) : (
           <div className={TITLE}>{text}</div>
         )}
-        <button
-          type="button"
-          aria-label={isPlaying ? 'Pausar' : 'Reproducir'}
-          className={BUTTON}
-          onClick={props.onToggle}
-        >
-          {isPlaying ? (
-            <IconPlayerPauseFilled aria-hidden="true" className="size-6" />
-          ) : (
-            <IconPlayerPlayFilled aria-hidden="true" className="size-6" />
-          )}
-        </button>
-        <button
-          type="button"
-          aria-label="Siguiente"
-          className={BUTTON}
-          onClick={props.onNext}
-        >
-          <IconPlayerSkipForwardFilled aria-hidden="true" className="size-6" />
-        </button>
-        <button
-          type="button"
-          aria-label="Ver la cola"
-          className={BUTTON}
-          onClick={props.onQueue}
-        >
-          <IconPlaylist aria-hidden="true" className="size-6" strokeWidth={2} />
-        </button>
-        <button
-          type="button"
-          aria-label="Cerrar reproductor"
-          className={BUTTON}
-          onClick={props.onClose}
-        >
-          <IconX aria-hidden="true" className="size-6" strokeWidth={2} />
-        </button>
+        <MobileBarControls {...props} />
       </div>
     </div>
   )

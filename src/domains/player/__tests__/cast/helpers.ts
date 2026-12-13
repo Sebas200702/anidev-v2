@@ -69,7 +69,7 @@ export const targetOf = (patch: Partial<CastTarget> = {}): CastTarget => ({
   element: {} as HTMLMediaElement,
   url: '/api/stream/42/1700/abc',
   format: 'hls',
-  title: 'Episodio 2',
+  title: 'Episode 2',
   position: 10,
   ...patch,
 })

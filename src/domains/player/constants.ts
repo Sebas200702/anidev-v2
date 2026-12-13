@@ -62,7 +62,6 @@ export const DEFAULT_PREFS: PlayerPrefs = {
   },
   subtitles: DEFAULT_SUBTITLE_STYLE,
   floatOnScroll: false,
-  previewOnHover: true,
   mini: { x: 100, y: 100, width: 320, snap: 'corners' },
   enhance: DEFAULT_FILTER_SETTINGS,
 }
@@ -97,7 +96,7 @@ export const RESUME_MIN_SECONDS = 10
 /** Progress this close to the end counts as finished: start over. */
 export const RESUME_END_MARGIN_SECONDS = 20
 
-/** How long the "Desde el inicio" ticket stays after an automatic resume. */
+/** How long the "From the start" ticket stays after an automatic resume. */
 export const RESUME_TICKET_MS = 5000
 
 /** How long the "ask" card waits before it keeps the saved position. */

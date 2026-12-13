@@ -1,5 +1,5 @@
 /**
- * CastButtonView — the quiet "Transmitir" icon, presentational.
+ * CastButtonView — the quiet "Cast" icon, presentational.
  *
  * @module domains/player/components/CastButton/CastButtonView
  * @remarks
@@ -20,8 +20,8 @@ export interface CastButtonViewProps {
 }
 
 const labelOf = ({ phase, device }: CastButtonViewProps) => {
-  if (phase === 'connected') return `Transmitiendo a ${device ?? 'tu TV'}`
-  return phase === 'connecting' ? 'Conectando con tu TV' : 'Transmitir'
+  if (phase === 'connected') return `Casting to ${device ?? 'your TV'}`
+  return phase === 'connecting' ? 'Connecting to your TV' : 'Cast'
 }
 
 /** Cast icon button; renders nothing when no device can be reached. */

@@ -21,9 +21,11 @@ import {
   IconPlayerPlayFilled,
   IconPlayerSkipBackFilled,
   IconPlayerSkipForwardFilled,
-  IconVolume,
-  IconVolumeOff,
 } from '@tabler/icons-react'
+import type { ReactNode } from 'react'
+import { PrefsButton } from '@player/components/PrefsPanel/PrefsButton'
+import { VolumeControl } from '@player/components/VolumeControl'
+import { FullscreenQueueButton } from './FullscreenQueueButton'
 
 /** Props of {@link EpisodeFullscreenBarView}. */
 export interface EpisodeFullscreenBarViewProps
@@ -31,7 +33,15 @@ export interface EpisodeFullscreenBarViewProps
   tickets: EpisodeTicketsProps
   /** Fades the bar out (the viewer is idle). */
   isHidden: boolean
+  /** The queue popover is showing. */
+  isQueueOpen?: boolean
+  onQueue?: () => void
+  /** The queue popover, rendered above the bar while open. */
+  queuePanel?: ReactNode
 }
+
+/** Fullscreen icon buttons are 44px (shared-patterns 4, icon variant). */
+const BUTTON_CLASS = `${QUIET_CLASS} size-11!`
 
 const ICON = { className: 'size-5', strokeWidth: 1.75, 'aria-hidden': true }
 
@@ -56,8 +66,8 @@ export function EpisodeFullscreenBarView(props: EpisodeFullscreenBarViewProps) {
       <div className="flex items-center gap-1.5">
         <button
           type="button"
-          aria-label={isPlaying ? 'Pausar' : 'Reproducir'}
-          className={QUIET_CLASS}
+          aria-label={isPlaying ? 'Pause' : 'Play'}
+          className={BUTTON_CLASS}
           onClick={props.onToggle}
         >
           {isPlaying ? (
@@ -68,35 +78,29 @@ export function EpisodeFullscreenBarView(props: EpisodeFullscreenBarViewProps) {
         </button>
         <button
           type="button"
-          aria-label="Anterior"
+          aria-label="Previous"
           disabled={!props.canPrevious}
-          className={QUIET_CLASS}
+          className={BUTTON_CLASS}
           onClick={props.onPrevious}
         >
           <IconPlayerSkipBackFilled {...ICON} />
         </button>
         <button
           type="button"
-          aria-label="Siguiente"
+          aria-label="Next"
           disabled={!props.canNext}
-          className={QUIET_CLASS}
+          className={BUTTON_CLASS}
           onClick={props.onNext}
         >
           <IconPlayerSkipForwardFilled {...ICON} />
         </button>
-        <button
-          type="button"
-          aria-label={props.isMuted ? 'Activar sonido' : 'Silenciar'}
-          aria-pressed={props.isMuted}
-          className={QUIET_CLASS}
-          onClick={props.onToggleMute}
-        >
-          {props.isMuted ? (
-            <IconVolumeOff {...ICON} />
-          ) : (
-            <IconVolume {...ICON} />
-          )}
-        </button>
+        <VolumeControl
+          isMuted={props.isMuted}
+          volume={props.volume}
+          onToggleMute={props.onToggleMute}
+          onVolume={props.onVolume}
+          buttonClassName={BUTTON_CLASS}
+        />
         <span className="font-label mx-2 truncate text-xs text-neutral-200 tabular-nums">
           {props.positionLabel}{' '}
           <span className="text-neutral-400">/ {props.durationLabel}</span>
@@ -105,24 +109,33 @@ export function EpisodeFullscreenBarView(props: EpisodeFullscreenBarViewProps) {
           <EpisodeTickets {...props.tickets} placement="top" />
         </span>
         {props.cast}
+        {props.onQueue ? (
+          <FullscreenQueueButton
+            isOpen={props.isQueueOpen === true}
+            className={BUTTON_CLASS}
+            onClick={props.onQueue}
+          />
+        ) : null}
+        <PrefsButton className={BUTTON_CLASS} />
         <button
           type="button"
-          aria-label="Imagen en imagen"
+          aria-label="Picture in picture"
           disabled={!props.canPip}
-          className={`${QUIET_CLASS} max-sm:ml-auto`}
+          className={`${BUTTON_CLASS} max-sm:ml-auto`}
           onClick={props.onPip}
         >
           <IconPictureInPicture {...ICON} />
         </button>
         <button
           type="button"
-          aria-label="Salir de pantalla completa"
-          className={QUIET_CLASS}
+          aria-label="Exit fullscreen"
+          className={BUTTON_CLASS}
           onClick={props.onFullscreen}
         >
           <IconArrowsMinimize {...ICON} />
         </button>
       </div>
+      {props.queuePanel}
     </div>
   )
 }

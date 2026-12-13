@@ -9,6 +9,7 @@ import {
   openKaraoke,
 } from '@player/components/KaraokeSheet/open-karaoke'
 import { MusicLoopMarkers } from '@player/components/MusicExtras'
+import { setVolume } from '@player/components/VolumeControl/volume-actions'
 import { dispatch } from '@player/commands'
 import { playbackControls } from '@player/services/coordinator'
 import {
@@ -38,9 +39,9 @@ const toggleMute = () =>
   }))
 
 const getDetail = (status: string, nextTitle?: string) => {
-  if (status === 'paused') return 'En pausa'
-  if (status === 'error') return 'No se pudo reproducir'
-  return nextTitle ? `Siguiente · ${nextTitle}` : undefined
+  if (status === 'paused') return 'Paused'
+  if (status === 'error') return "Couldn't play"
+  return nextTitle ? `Next · ${nextTitle}` : undefined
 }
 
 /** Docked control block of the current music item. */
@@ -50,12 +51,16 @@ export function AudioDockBar() {
   const position = usePlaybackPosition()
   const duration = usePlaybackDuration()
   const isMuted = usePlayerStore((state) => state.prefs.isMuted)
+  const volume = usePlayerStore((state) => state.prefs.volume)
   const upcoming = usePlayerStore((state) => selectUpcomingUids(state).length)
   const nextTitle = usePlayerStore((state) => {
     const uid = selectUpcomingUids(state)[0]
     return uid === undefined ? undefined : state.queue.items[uid]?.title
   })
-  const { tickets, notice } = useMusicTickets()
+  const { tickets, notice } = useMusicTickets({
+    count: upcoming + 1,
+    onQueue: focusQueue,
+  })
   if (!item) return null
   const isVideo = item.kind === 'music' && item.payload.mode === 'video'
 
@@ -76,6 +81,8 @@ export function AudioDockBar() {
       }
       queueCount={upcoming + 1}
       isMuted={isMuted}
+      volume={volume}
+      onVolume={setVolume}
       cast={isVideo ? <CastButton /> : undefined}
       onToggle={playbackControls.toggle}
       onSeek={playbackControls.seek}

@@ -15,8 +15,9 @@ import {
 } from '@tabler/icons-react'
 import type { PlaybackStatus } from '@player/types'
 import type { KeyboardEventHandler, PointerEventHandler, Ref } from 'react'
+import { MiniProgress } from './MiniProgress'
 import { MiniResizeHandle } from './MiniResizeHandle'
-import { MINI_BUTTON, MiniTransport } from './MiniTransport'
+import { MINI_BUTTON, MiniTransport, NO_PAGE_HINT } from './MiniTransport'
 
 /** Props of {@link MiniPlayerView}. */
 export interface MiniPlayerViewProps {
@@ -46,6 +47,10 @@ export interface MiniPlayerViewProps {
   onToggleSize?: () => void
   onResizeDown?: PointerEventHandler<HTMLButtonElement>
   onResizeKeyDown?: KeyboardEventHandler<HTMLButtonElement>
+  /** Seeks to a 0-1 fraction of the item (pointer on the progress line). */
+  onSeek?: (fraction: number) => void
+  /** Steps the position one notch back or forward (arrow keys on the line). */
+  onSeekBy?: (direction: 1 | -1) => void
   /** Focuses the page's queue column or opens the drawer. */
   onQueue: () => void
 }
@@ -58,11 +63,11 @@ export function MiniPlayerView(props: MiniPlayerViewProps) {
     <div
       ref={props.cardRef}
       role="region"
-      aria-label="Mini-reproductor"
+      aria-label="Mini player"
       data-mini-player
       onKeyDown={props.onKeyDown}
       style={{ '--mini-w': `${props.width ?? 320}px` } as never}
-      className="border-border-strong bg-surface-raised shadow-lift focus-within:outline-focus fixed top-0 left-0 z-30 w-(--mini-w) touch-none max-md:hidden rounded-editorial border-2 will-change-transform focus-within:outline-2 data-settling:transition-transform data-settling:duration-200 data-settling:ease-out"
+      className="group/mini border-border-strong bg-surface-raised shadow-lift focus-within:outline-focus fixed top-0 left-0 z-30 w-(--mini-w) touch-none max-md:hidden rounded-editorial border-2 will-change-transform focus-within:outline-2 data-settling:transition-transform data-settling:duration-200 data-settling:ease-out"
     >
       {/* biome-ignore lint/a11y/noStaticElementInteractions: pointer shortcut; the resize handle has keys */}
       <div
@@ -79,19 +84,18 @@ export function MiniPlayerView(props: MiniPlayerViewProps) {
           />
         ) : null}
       </div>
-      <div className="h-[3px] bg-neutral-700">
-        <div
-          style={{ '--progress': `${progress * 100}%` } as never}
-          className="bg-brand-600 h-full w-(--progress)"
-        />
-      </div>
-      <div className="flex items-center gap-1 px-1 pt-1.5">
+      <MiniProgress
+        progress={progress}
+        onSeek={props.onSeek}
+        onSeekBy={props.onSeekBy}
+      />
+      <div className="flex items-center gap-0.5 pt-1 pr-0.5">
         <span
           data-mini-drag
           aria-hidden="true"
           className="grid h-9 w-6 shrink-0 cursor-grab place-items-center text-neutral-500 hover:text-neutral-200"
         >
-          <IconGripVertical className="size-5" strokeWidth={2} />
+          <IconGripVertical className="size-4" strokeWidth={2} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-heading text-on-surface truncate text-[13px] font-bold">
@@ -106,23 +110,23 @@ export function MiniPlayerView(props: MiniPlayerViewProps) {
             </p>
           ) : null}
         </div>
-        {props.onExpand ? (
-          <button
-            type="button"
-            aria-label="Abrir en su página"
-            className={MINI_BUTTON}
-            onClick={props.onExpand}
-          >
-            <IconArrowsDiagonal
-              aria-hidden="true"
-              className="size-5"
-              strokeWidth={2}
-            />
-          </button>
-        ) : null}
         <button
           type="button"
-          aria-label="Cerrar reproductor"
+          aria-label="Expand player"
+          title={props.onExpand ? 'Expand player' : NO_PAGE_HINT}
+          disabled={!props.onExpand}
+          className={MINI_BUTTON}
+          onClick={props.onExpand}
+        >
+          <IconArrowsDiagonal
+            aria-hidden="true"
+            className="size-5"
+            strokeWidth={2}
+          />
+        </button>
+        <button
+          type="button"
+          aria-label="Close player"
           className={MINI_BUTTON}
           onClick={props.onClose}
         >

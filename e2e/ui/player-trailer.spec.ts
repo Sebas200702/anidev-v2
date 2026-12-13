@@ -46,15 +46,15 @@ test.describe('trailer in the player', () => {
     const stage = page.locator('[data-trailer-stage]')
     await expect(stage).toBeVisible()
     await expect(
-      stage.getByRole('button', { name: 'Reproducir tráiler' })
+      stage.getByRole('button', { name: 'Play trailer' })
     ).toBeVisible()
     await expect(page.locator('[data-trailer-dock-bar]')).toContainText(
-      'Privado: sin conexión con YouTube hasta que pulses reproducir'
+      'Private: no connection to YouTube until you press play'
     )
     await expect(page.locator('[data-engine-surface] iframe')).toHaveCount(0)
     expect(seen).toEqual([])
 
-    await stage.getByRole('button', { name: 'Reproducir tráiler' }).click()
+    await stage.getByRole('button', { name: 'Play trailer' }).click()
 
     const frame = page.locator('[data-engine-surface] iframe')
     await expect(frame).toHaveCount(1)
@@ -70,14 +70,14 @@ test.describe('trailer in the player', () => {
 
   test('the link field validates a pasted YouTube link', async ({ page }) => {
     await page.goto(DOCK)
-    const field = page.getByLabel('Enlace de YouTube')
+    const field = page.getByLabel('YouTube link')
     await field.fill('https://vimeo.com/123456')
     await expect(
-      page.getByText('No parece un enlace de YouTube.')
+      page.getByText("That doesn't look like a YouTube link.")
     ).toBeVisible()
     await field.fill('https://youtu.be/aB3xY9kLm2Q?t=15')
-    await expect(page.getByText('Empezar en 00:15')).toBeVisible()
-    await page.getByRole('button', { name: 'Añadir a la cola' }).click()
+    await expect(page.getByText('Starts at 00:15')).toBeVisible()
+    await page.getByRole('button', { name: 'Add to queue' }).click()
     await expect(field).toHaveValue('')
   })
 })

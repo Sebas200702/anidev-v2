@@ -19,37 +19,37 @@ export const UPSCALER_CARDS: ReadonlyArray<{
   {
     id: 'off',
     name: 'Off',
-    hint: 'Sin procesar. Recomendado.',
-    cost: 'Por defecto',
+    hint: 'Unprocessed. Recommended.',
+    cost: 'Default',
   },
   {
     id: 'cas',
     name: 'CAS',
-    hint: 'Nitidez adaptativa, muy ligero.',
-    cost: 'Ligero',
+    hint: 'Adaptive sharpening, very light.',
+    cost: 'Light',
   },
   {
     id: 'fsr1',
     name: 'FSR 1.0',
-    hint: 'Nitidez y escalado rápido. Equilibrado.',
-    cost: 'Medio',
+    hint: 'Sharpness and fast upscaling. Balanced.',
+    cost: 'Medium',
   },
   {
     id: 'anime4k-light',
-    name: 'Anime4K · Ligero',
-    hint: 'Líneas más limpias en 720p.',
-    cost: 'Medio',
+    name: 'Anime4K · Light',
+    hint: 'Cleaner lines at 720p.',
+    cost: 'Medium',
   },
   {
     id: 'anime4k-quality',
-    name: 'Anime4K · Calidad',
-    hint: 'Mejor resultado, más exigente.',
-    cost: 'Pesado',
+    name: 'Anime4K · Quality',
+    hint: 'Best result, more demanding.',
+    cost: 'Heavy',
   },
   {
     id: 'real-cugan',
     name: 'Real-CUGAN',
-    hint: 'Reescalado con inteligencia artificial.',
+    hint: 'AI-powered upscaling.',
     cost: 'Experimental',
   },
 ]
@@ -57,9 +57,9 @@ export const UPSCALER_CARDS: ReadonlyArray<{
 /** Four-step strength choices. */
 export const LEVEL_OPTIONS: ReadonlyArray<[FilterLevel, string]> = [
   ['off', 'Off'],
-  ['soft', 'Suave'],
-  ['medium', 'Medio'],
-  ['strong', 'Fuerte'],
+  ['soft', 'Soft'],
+  ['medium', 'Medium'],
+  ['strong', 'Strong'],
 ]
 
 /** Output resolution choices. */
@@ -74,19 +74,19 @@ export const OUTPUT_OPTIONS: ReadonlyArray<[OutputResolution, string]> = [
 /** Banner copy per device state. */
 export const BANNER_COPY = {
   checking: {
-    title: 'Comprobando tu dispositivo…',
-    body: 'Un momento: vemos qué filtros puede aplicar.',
+    title: 'Checking your device…',
+    body: 'One moment: we are checking which filters it can apply.',
   },
   ready: {
-    title: 'Filtros de imagen disponibles.',
-    body: 'Los filtros usan tu tarjeta gráfica y se aplican en directo. Desactivados por defecto. La imagen en imagen muestra el video original.',
+    title: 'Image filters available.',
+    body: 'Filters use your graphics card and apply live. Off by default. Picture-in-picture shows the original video.',
   },
   unsupported: {
-    title: 'Tu dispositivo no puede aplicar filtros de imagen.',
-    body: 'Tu navegador no puede usar la tarjeta gráfica (o la aceleración por hardware está desactivada). El video se reproduce sin procesar.',
+    title: "Your device can't apply image filters.",
+    body: "Your browser can't use the graphics card (or hardware acceleration is off). Video plays unprocessed.",
   },
   remote: {
-    title: 'Filtros en pausa.',
-    body: 'No están disponibles mientras transmites a otra pantalla. Vuelven al terminar.',
+    title: 'Filters paused.',
+    body: 'Unavailable while you cast to another screen. They return when you stop.',
   },
 } as const

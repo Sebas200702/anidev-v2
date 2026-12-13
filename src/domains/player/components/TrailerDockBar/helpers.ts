@@ -11,9 +11,9 @@ const HD_HEIGHT = 1080
 /** `1.5` → `1.5×`. */
 export const getSpeedLabel = (rate: number): string => `${rate}×`
 
-/** `Subs · ES`, `Subs · off`, or `Subs · n/d` when YouTube offers none. */
+/** `Subs · ES`, `Subs · off`, or plain `Subs` when YouTube offers none. */
 export const getCaptionsLabel = (captions?: CaptionsState): string => {
-  if (!captions || captions.tracks.length === 0) return 'Subs · n/d'
+  if (!captions || captions.tracks.length === 0) return 'Subs'
   return captions.active
     ? `Subs · ${captions.active.slice(0, 2).toUpperCase()}`
     : 'Subs · off'

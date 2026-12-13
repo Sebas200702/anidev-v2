@@ -10,7 +10,6 @@
  * `.button-*` classes so the toolbar matches the Astro {@link Button}.
  */
 import {
-  IconArrowsShuffle,
   IconChevronsUp,
   IconMenu2,
   IconPlayerPlay,
@@ -48,9 +47,10 @@ const ICON_CLASS = 'size-5'
   <div data-toolbar-actions class="hidden flex-col gap-1 transition-all ease-in-out">
     <button
       type="button"
+      data-toolbar-play
       class="button-primary p-2!"
-      aria-label="Play"
-      title="Play"
+      aria-label="Play or pause"
+      title="Play or pause"
     >
       <IconPlayerPlay className={ICON_CLASS} strokeWidth={2} />
     </button>
@@ -62,14 +62,6 @@ const ICON_CLASS = 'size-5'
       title="Player preferences"
     >
       <IconSettings className={ICON_CLASS} strokeWidth={2} />
-    </button>
-    <button
-      type="button"
-      class="button-primary p-2!"
-      aria-label="Random anime"
-      title="Random anime"
-    >
-      <IconArrowsShuffle className={ICON_CLASS} strokeWidth={2} />
     </button>
   </div>
 

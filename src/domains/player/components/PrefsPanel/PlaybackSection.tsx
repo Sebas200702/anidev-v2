@@ -1,5 +1,5 @@
 /**
- * Reproducción section (FIG. 14).
+ * Playback section (FIG. 14).
  *
  * @module domains/player/components/PrefsPanel/PlaybackSection
  */
@@ -41,51 +41,39 @@ export function PlaybackSection({ prefs, onChange }: PrefsSectionProps) {
     <div className="flex flex-col">
       <Group title="General" />
       <Row
-        label="Siguiente automático"
-        hint="Añade el siguiente episodio a la cola al empezar uno."
+        label="Auto-play next"
+        hint="Adds the next episode to the queue when one starts."
       >
         <Toggle
-          label="Siguiente automático"
+          label="Auto-play next"
           isOn={prefs.video.autoEnqueueNext}
           onChange={(autoEnqueueNext) => setVideo({ autoEnqueueNext })}
         />
       </Row>
       <Row
-        label="Omitir opening / ending"
-        hint="Muestra el botón «Omitir» o salta solo."
+        label="Skip opening / ending"
+        hint="Shows the Skip button or skips on its own."
       >
         <Segmented
-          label="Omitir opening / ending"
+          label="Skip opening / ending"
           options={SKIP_OPTIONS}
           value={prefs.video.skipSegments}
           text={SKIP_LABEL}
           onSelect={(skipSegments) => setVideo({ skipSegments })}
         />
       </Row>
-      <Row label="Al volver a un episodio">
+      <Row label="When returning to an episode">
         <Segmented
-          label="Al volver a un episodio"
+          label="When returning to an episode"
           options={RESUME_OPTIONS}
           value={prefs.video.resume}
           text={RESUME_LABEL}
           onSelect={(resume) => setVideo({ resume })}
         />
       </Row>
-      <Row
-        label="Vista previa al pasar el cursor"
-        hint="Muestra una vista previa al mantener el cursor sobre una canción o tema."
-      >
-        <Toggle
-          label="Vista previa al pasar el cursor"
-          isOn={prefs.previewOnHover}
-          onChange={(previewOnHover) =>
-            onChange((current) => ({ ...current, previewOnHover }))
-          }
-        />
-      </Row>
-      <Row label="Fundido entre pistas" hint="Solo música.">
+      <Row label="Crossfade between tracks" hint="Music only.">
         <Slider
-          label="Fundido entre pistas"
+          label="Crossfade between tracks"
           value={prefs.crossfadeSeconds}
           min={0}
           max={Math.max(...CROSSFADE_CHOICES)}
@@ -96,31 +84,31 @@ export function PlaybackSection({ prefs, onChange }: PrefsSectionProps) {
           }
         />
       </Row>
-      <Group title="Mini-reproductor" />
+      <Group title="Mini player" />
       <Row
-        label="Flotar al hacer scroll"
-        hint="Al bajar por la página, el video pasa a un mini-reproductor."
+        label="Float on scroll"
+        hint="When you scroll down the page, the video moves to a mini player."
       >
         <Toggle
-          label="Flotar al hacer scroll"
+          label="Float on scroll"
           isOn={prefs.floatOnScroll}
           onChange={(floatOnScroll) =>
             onChange((current) => ({ ...current, floatOnScroll }))
           }
         />
       </Row>
-      <Row label="Posiciones del mini">
+      <Row label="Mini player positions">
         <Segmented
-          label="Posiciones del mini"
+          label="Mini player positions"
           options={SNAP_OPTIONS}
           value={prefs.mini.snap}
           text={SNAP_LABEL}
           onSelect={(snap) => setMini({ snap })}
         />
       </Row>
-      <Row label="Tamaño del mini">
+      <Row label="Mini player size">
         <Slider
-          label="Tamaño del mini"
+          label="Mini player size"
           value={prefs.mini.width}
           min={MINI_MIN_WIDTH_PX}
           max={MINI_MAX_WIDTH_PX}

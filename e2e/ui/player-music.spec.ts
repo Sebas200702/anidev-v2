@@ -92,8 +92,8 @@ const LYRICS = {
       synced: true,
       aligned: true,
       lines: [
-        { timeMs: 0, text: 'primera línea de prueba', es: 'first test line' },
-        { timeMs: 30_000, text: 'segunda línea de prueba' },
+        { timeMs: 0, text: 'test line one', es: 'first test line' },
+        { timeMs: 30_000, text: 'test line two' },
       ],
     },
     cutStatus: 'aligned',
@@ -138,13 +138,13 @@ test.describe('music audio and video', () => {
       'data-state',
       'active'
     )
-    await page.getByRole('button', { name: 'Reproducir', exact: true }).click()
+    await page.getByRole('button', { name: 'Play', exact: true }).click()
     await expect
       .poll(async () => (await readElement(page, 'audio'))?.isPlaying)
       .toBe(true)
 
     // Karaoke: the lyric view shows the lines over the artwork.
-    await expect(page.getByText('primera línea de prueba')).toBeVisible()
+    await expect(page.getByText('test line one')).toBeVisible()
 
     await page.evaluate(() => {
       const audio = document.querySelector<HTMLAudioElement>(
@@ -183,18 +183,18 @@ test.describe('music audio and video', () => {
       return serve(route)
     })
     await page.goto(DOCK)
-    await page.getByRole('button', { name: 'Reproducir', exact: true }).click()
+    await page.getByRole('button', { name: 'Play', exact: true }).click()
     await expect
       .poll(async () => (await readElement(page, 'audio'))?.isPlaying)
       .toBe(true)
 
-    await page.getByRole('button', { name: /Versión/ }).click()
+    await page.getByRole('button', { name: /Version/ }).click()
     await page.getByRole('menuitemradio', { name: 'v2' }).click()
     await expect
       .poll(() => requested.some((url) => url.includes('version=2')))
       .toBe(true)
     await expect(
-      page.getByRole('button', { name: /Versión.*v2/ })
+      page.getByRole('button', { name: /Version.*v2/ })
     ).toBeVisible()
   })
 })

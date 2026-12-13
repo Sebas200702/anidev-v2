@@ -17,6 +17,7 @@ import {
   moveInList,
   pruneItems,
 } from './helpers'
+import { purgeStaleContext } from './context'
 import { jumpTo } from './navigation'
 
 /** Appends the not-yet-queued `items` at the end of both orders. */
@@ -56,13 +57,19 @@ export const playNext = (state: QueueState, item: MediaItem): QueueState => {
   }
 }
 
-/** Inserts `item` after the current one and starts it; jumps if queued. */
+const startInserted = (state: QueueState, uid: string): QueueState =>
+  getCurrentUid(state) === uid ? state : jumpTo(state, uid)
+
+/**
+ * Inserts `item` after the current one and starts it; jumps if queued. A
+ * change of context drops the old one (see {@link purgeStaleContext}).
+ */
 export const playNow = (state: QueueState, item: MediaItem): QueueState => {
-  if (state.order.includes(item.uid)) return jumpTo(state, item.uid)
-  const inserted = playNext(state, item)
-  return getCurrentUid(inserted) === item.uid
-    ? inserted
-    : jumpTo(inserted, item.uid)
+  const previousUid = getCurrentUid(state)
+  const started = state.order.includes(item.uid)
+    ? jumpTo(state, item.uid)
+    : startInserted(playNext(state, item), item.uid)
+  return purgeStaleContext(started, previousUid)
 }
 
 /** Removes `uid` from the queue (the history keeps its own reference). */

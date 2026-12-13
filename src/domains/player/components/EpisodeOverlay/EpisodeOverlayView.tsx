@@ -45,8 +45,8 @@ export function EpisodeOverlayView({
         </div>
       ) : null}
       <div
-        className={`pointer-events-none absolute right-3 flex flex-col items-end gap-2 max-sm:left-3 ${
-          isFullscreen ? 'bottom-24' : 'bottom-3'
+        className={`pointer-events-none absolute right-4 flex flex-col items-end gap-2 max-sm:left-2 max-sm:right-2 ${
+          isFullscreen ? 'bottom-[88px]' : 'bottom-4'
         }`}
       >
         {resumeCard ? <ResumeCard {...resumeCard} /> : null}

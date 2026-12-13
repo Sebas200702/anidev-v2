@@ -20,7 +20,7 @@ export interface QueueGroupProps {
   editing?: (index: number) => QueueRowEditing
   drag?: DragState
   listRef?: Ref<HTMLUListElement>
-  /** Ghost button at the right of the heading, for example "Vaciar". */
+  /** Ghost button at the right of the heading, for example "Clear". */
   action?: { label: string; onClick: () => void }
 }
 
@@ -63,13 +63,13 @@ export function QueueGroup({
           <button
             type="button"
             onClick={action.onClick}
-            className="font-label focus-visible:outline-focus cursor-pointer rounded-editorial px-2 py-1 text-[10px] tracking-[0.16em] text-neutral-400 uppercase hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2"
+            className="button-ghost h-7 px-3 py-0 text-[10px] tracking-[0.16em]"
           >
             {action.label}
           </button>
         ) : null}
       </div>
-      <ul ref={listRef} className="flex flex-col gap-2">
+      <ul ref={listRef} className="flex flex-col gap-1">
         {rows.map((row, index) => (
           <Fragment key={row.uid}>
             {row.uid === slotUid ? placeholder : null}

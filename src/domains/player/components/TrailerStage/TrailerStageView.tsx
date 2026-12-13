@@ -39,7 +39,12 @@ const swapPoster =
 export function TrailerStageView(props: TrailerStageViewProps) {
   const { state } = props
   const isLoading = state === 'loading'
-  const isLight = state === 'play' || state === 'ended'
+  const scrimClass = {
+    play: 'bg-surface/35',
+    loading: 'bg-surface/70 backdrop-blur-sm',
+    ended: 'bg-surface/70 backdrop-blur-sm',
+    error: 'bg-surface/70',
+  }[state]
   return (
     <div
       data-trailer-stage
@@ -56,20 +61,18 @@ export function TrailerStageView(props: TrailerStageViewProps) {
       ) : (
         <div className="bg-surface-raised absolute inset-0" />
       )}
-      <div
-        className={`absolute inset-0 ${isLight ? 'bg-surface/35' : 'bg-surface/70 backdrop-blur-sm'}`}
-      />
+      <div className={`absolute inset-0 ${scrimClass}`} />
       <div className="relative flex flex-col items-center gap-3.5 px-4 text-center">
         {state === 'play' ? (
           <button
             type="button"
-            aria-label="Reproducir tráiler"
+            aria-label="Play trailer"
             onClick={props.onPlay}
             className="focus-visible:outline-focus bg-surface-raised/80 grid size-16 cursor-pointer place-items-center rounded-full border-2 border-neutral-700 text-neutral-50 transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 group-data-[mode=mini]/layer:size-10"
           >
             <IconPlayerPlayFilled
               aria-hidden="true"
-              className="size-7 group-data-[mode=mini]/layer:size-5"
+              className="size-8 group-data-[mode=mini]/layer:size-5"
             />
           </button>
         ) : null}
@@ -78,7 +81,7 @@ export function TrailerStageView(props: TrailerStageViewProps) {
             role="status"
             className="font-label text-xs tracking-[0.16em] text-neutral-50 uppercase"
           >
-            Cargando…
+            Loading…
           </p>
         ) : null}
         {state === 'ended' || state === 'error' ? (

@@ -54,8 +54,8 @@ export const getSleepLabel = (
   mode: SleepMode | undefined,
   now: number
 ): string => {
-  if (!mode) return 'Apagado'
-  if (mode.kind === 'track') return 'Fin de la pista'
-  if (mode.kind === 'queue') return 'Fin de la cola'
+  if (!mode) return 'Off'
+  if (mode.kind === 'track') return 'End of track'
+  if (mode.kind === 'queue') return 'End of queue'
   return formatSleepRemaining(mode.endsAt - now)
 }

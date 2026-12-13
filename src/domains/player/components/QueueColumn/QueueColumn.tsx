@@ -5,10 +5,23 @@
  * @module domains/player/components/QueueColumn/QueueColumn
  */
 import { usePlayerStore } from '@player/stores/use-player-store'
-import { useMemo } from 'react'
+import { getContextKey } from '@player/services/queue'
+import {
+  getQueueRemaining,
+  getQueueRemainingVersion,
+  subscribeQueueRemaining,
+} from '@player/utils/queue-window'
+import { useMemo, useSyncExternalStore } from 'react'
 import { getQueueRows } from './helpers'
 import { QueueColumnView } from './QueueColumnView'
 import { useQueueActions } from './use-queue-actions'
+
+const NOUNS = { episode: 'episode', manga: 'chapter', music: 'song' } as const
+
+const getNoun = (kind: string | undefined, count: number): string => {
+  const noun = NOUNS[kind as keyof typeof NOUNS] ?? 'item'
+  return count === 1 ? noun : `${noun}s`
+}
 
 /** Editable queue of the player. */
 export function QueueColumn() {
@@ -18,9 +31,23 @@ export function QueueColumn() {
   )
   const rows = useMemo(() => getQueueRows(queue), [queue])
   const { actions, announcement } = useQueueActions()
+  useSyncExternalStore(
+    subscribeQueueRemaining,
+    getQueueRemainingVersion,
+    getQueueRemainingVersion
+  )
+  const currentItem = queue.items[queue.playOrder[queue.cursor] ?? '']
+  const remaining = getQueueRemaining(
+    currentItem ? getContextKey(currentItem) : undefined
+  )
+  const moreLabel =
+    remaining > 0
+      ? `Loading more as you watch · ${remaining} more ${getNoun(currentItem?.kind, remaining)}`
+      : undefined
   return (
     <QueueColumnView
       {...rows}
+      moreLabel={moreLabel}
       crossfadeSeconds={crossfadeSeconds}
       announcement={announcement}
       actions={actions}

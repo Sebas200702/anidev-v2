@@ -92,6 +92,11 @@
  * (`#app { scroll-timeline: --scrollApp }`), so it follows the scroll on the
  * compositor with no JavaScript in the loop. See
  * `domains/player/components/MediaShell/scroll-link`.
+ *
+ * Longhands on purpose, with `animation-duration` left at its default
+ * (`auto`): when every longhand is present the minifier merges them into
+ * `animation: ... --scrollApp`, a form some Chromium builds reject (the whole
+ * declaration drops).
  */
 @supports (animation-timeline: scroll()) and (timeline-scope: --a) {
   body {
@@ -99,7 +104,9 @@
   }
 
   [data-media-layer][data-scroll-linked] {
-    animation: media-layer-scroll linear both;
+    animation-name: media-layer-scroll;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
     animation-timeline: --scrollApp;
   }
 }

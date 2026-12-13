@@ -22,11 +22,11 @@ export interface PrefsSection {
 
 /** The five sections, in navigation order. */
 export const PREFS_SECTIONS: readonly PrefsSection[] = [
-  { id: 'playback', label: 'Reproducción' },
-  { id: 'subtitles', label: 'Subtítulos' },
-  { id: 'image', label: 'Imagen' },
-  { id: 'shortcuts', label: 'Atajos', keyboardOnly: true },
-  { id: 'reader', label: 'Lector' },
+  { id: 'playback', label: 'Playback' },
+  { id: 'subtitles', label: 'Subtitles' },
+  { id: 'image', label: 'Image' },
+  { id: 'shortcuts', label: 'Shortcuts', keyboardOnly: true },
+  { id: 'reader', label: 'Reader' },
 ]
 
 /** One row of the shortcut list. */
@@ -41,32 +41,32 @@ export const SHORTCUT_GROUPS: readonly {
   rows: readonly ShortcutRow[]
 }[] = [
   {
-    title: 'Reproducción',
+    title: 'Playback',
     rows: [
-      { label: 'Reproducir / pausar', keys: ['Espacio', 'K'] },
-      { label: 'Retroceder / adelantar 10 s', keys: ['J', 'L'] },
-      { label: 'Retroceder / adelantar 5 s', keys: ['←', '→'] },
-      { label: 'Volumen', keys: ['↑', '↓'] },
-      { label: 'Silenciar', keys: ['M'] },
-      { label: 'Velocidad − / +', keys: ['<', '>'] },
-      { label: 'Saltar a %', keys: ['0 – 9'] },
+      { label: 'Play / pause', keys: ['Space', 'K'] },
+      { label: 'Rewind / forward 10 s', keys: ['J', 'L'] },
+      { label: 'Rewind / forward 5 s', keys: ['←', '→'] },
+      { label: 'Volume', keys: ['↑', '↓'] },
+      { label: 'Mute', keys: ['M'] },
+      { label: 'Speed − / +', keys: ['<', '>'] },
+      { label: 'Jump to %', keys: ['0 – 9'] },
     ],
   },
   {
-    title: 'Cola y pistas',
+    title: 'Queue and tracks',
     rows: [
-      { label: 'Siguiente / anterior', keys: ['N', 'Shift+N'] },
-      { label: 'Omitir segmento', keys: ['S'] },
-      { label: 'Subtítulos', keys: ['C'] },
+      { label: 'Next / previous', keys: ['N', 'Shift+N'] },
+      { label: 'Skip segment', keys: ['S'] },
+      { label: 'Subtitles', keys: ['C'] },
     ],
   },
   {
-    title: 'Ventana',
+    title: 'Window',
     rows: [
-      { label: 'Pantalla completa', keys: ['F'] },
-      { label: 'Imagen en imagen', keys: ['P'] },
-      { label: 'Mover mini-reproductor', keys: ['Alt+flechas'] },
-      { label: 'Reordenar en cola', keys: ['Alt+↑↓'] },
+      { label: 'Fullscreen', keys: ['F'] },
+      { label: 'Picture in picture', keys: ['P'] },
+      { label: 'Move mini player', keys: ['Alt+arrows'] },
+      { label: 'Reorder in queue', keys: ['Alt+↑↓'] },
     ],
   },
 ]

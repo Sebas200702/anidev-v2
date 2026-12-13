@@ -51,7 +51,7 @@ export const episodeShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'EpisodeDockBar',
     owner: 'player',
     summary:
-      'Docked episode bar: hero play, sectioned timeline with the opening tinted, metadata line and the SUB · ES / CALIDAD / MEJORA / VEL tickets.',
+      'Docked episode bar: hero play, sectioned timeline with the opening tinted, metadata line and the SUB · ES / QUALITY / ENHANCE / SPEED tickets.',
     component: EpisodeDockBarShowcase,
     fixture: { ...episodeBarFixture },
     controls: [

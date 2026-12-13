@@ -80,6 +80,26 @@ describe('YouTubeEngine facade', () => {
     expect(new URL(src).searchParams.get('start')).toBe('12')
   })
 
+  it.each([
+    [0, 15, '15'],
+    [42, 15, '42'],
+    [0, undefined, null],
+  ])(
+    'resolves startAt %s with payload start %s to %s',
+    async (startAt, payloadStart, expected) => {
+      const fake = createFakeYouTube()
+      const engine = new YouTubeEngine(fake.environment)
+      engine.attach(surface)
+      await engine.load(makeTrailer('dQw4w9WgXcQ', payloadStart), {
+        signal,
+        startAt,
+      })
+      void engine.play()
+      const src = fake.createFrame.mock.calls[0]?.[0] ?? ''
+      expect(new URL(src).searchParams.get('start')).toBe(expected)
+    }
+  )
+
   it('reuses the iframe on later plays', async () => {
     const ctx = await startPlaying()
     await ctx.engine.play()

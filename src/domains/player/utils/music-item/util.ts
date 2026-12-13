@@ -26,6 +26,9 @@ const createUid = (): string =>
   globalThis.crypto?.randomUUID?.() ??
   `music-${Date.now().toString(36)}-${(counter++).toString(36)}`
 
+/** Page that hosts the docked player of a track. */
+export const getMusicRoute = (musicId: number): string => `/music/${musicId}`
+
 /** Track id inside a `/media/music/{id}/audio` URL, or `undefined`. */
 export const parseMusicId = (audioUrl: string): number | undefined => {
   const match = AUDIO_URL.exec(audioUrl)

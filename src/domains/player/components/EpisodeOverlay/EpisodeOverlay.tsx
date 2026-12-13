@@ -6,13 +6,15 @@
  * Portaled into the dock (or into the media layer while fullscreen), above
  * the media layer. Its click surface toggles play and pause, like clicking a
  * video; it is dropped while the layer shows the loading or error scrim so
- * "Reintentar" stays reachable.
+ * "Retry" stays reachable.
  */
 import type { EpisodeDockLinks } from '@player/components/EpisodeDockBar'
+import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { playbackControls } from '@player/services/coordinator'
 import { usePlaybackStatus } from '@player/stores/use-player-store'
 import { createPortal } from 'react-dom'
 import { EpisodeOverlayView } from './EpisodeOverlayView'
+import { useClickGesture } from './use-click-gesture'
 import { useOverlayModel } from './use-overlay-model'
 
 /** Props of {@link EpisodeOverlay}. */
@@ -32,6 +34,7 @@ export function EpisodeOverlay({
   const status = usePlaybackStatus()
   const { view, onPointer } = useOverlayModel(links)
   const isClickable = status !== 'loading' && status !== 'error'
+  const onClick = useClickGesture(playbackControls.toggle, toggleFullscreen)
   return createPortal(
     <div
       data-player-region
@@ -43,8 +46,8 @@ export function EpisodeOverlay({
       {isClickable ? (
         <button
           type="button"
-          aria-label="Reproducir o pausar"
-          onClick={playbackControls.toggle}
+          aria-label="Play or pause"
+          onClick={onClick}
           className="focus-visible:outline-focus pointer-events-auto absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4"
         />
       ) : null}

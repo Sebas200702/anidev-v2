@@ -11,7 +11,7 @@ describe('createTrailerItem', () => {
   it('builds a queue item that never stores a URL', () => {
     const item = createTrailerItem({
       youtubeId: 'tR8YH0G67Rk',
-      title: 'Frieren · Tráiler',
+      title: 'Frieren · Trailer',
       subtitle: 'Sousou no Frieren',
       artworkUrl: '/media/anime/52991/banner.jpg',
       startSeconds: 15,
@@ -19,7 +19,7 @@ describe('createTrailerItem', () => {
     expect(item).toMatchObject({
       kind: 'trailer',
       resourceId: 'trailer:tR8YH0G67Rk',
-      title: 'Frieren · Tráiler',
+      title: 'Frieren · Trailer',
       payload: { youtubeId: 'tR8YH0G67Rk', startSeconds: 15 },
       transition: { crossfadeSeconds: 0, autoAdvance: true },
     })

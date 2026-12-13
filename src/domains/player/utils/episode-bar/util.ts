@@ -8,9 +8,9 @@
 import { formatClock } from '@player/utils/format-time'
 
 const CHAPTER_LABELS: Record<string, string> = {
-  opening: 'Apertura',
-  ending: 'Créditos',
-  recap: 'Resumen',
+  opening: 'Opening',
+  ending: 'Ending',
+  recap: 'Recap',
 }
 
 /** Spanish name of a skippable chapter, `undefined` for plain parts. */
@@ -48,17 +48,17 @@ export interface DetailInput {
  *
  * @example
  * buildDetail({ status: 'playing', isBuffering: false, height: 1080,
- *   segment: { title: 'Opening', end: 96 } }) // 'APERTURA · SALTAR A 01:36'
+ *   segment: { title: 'Opening', end: 96 } }) // 'OPENING · SKIP TO 01:36'
  */
 export const buildDetail = (input: DetailInput): string | undefined => {
   const { status, isBuffering, height, segment, nextTitle } = input
-  if (status === 'error') return 'No se pudo reproducir'
+  if (status === 'error') return "Couldn't play"
   if (status === 'loading' || isBuffering)
-    return `Cargando… · ${qualityLabel(height)}`
-  if (status === 'paused') return 'En pausa'
+    return `Loading… · ${qualityLabel(height)}`
+  if (status === 'paused') return 'Paused'
   const label = segment ? chapterLabel(segment.title) : undefined
-  if (segment && label) return `${label} · saltar a ${formatClock(segment.end)}`
-  return nextTitle ? `Siguiente · ${nextTitle}` : undefined
+  if (segment && label) return `${label} · skip to ${formatClock(segment.end)}`
+  return nextTitle ? `Next · ${nextTitle}` : undefined
 }
 
 /** Left side of the metadata line: `S · E3 — Title`. */

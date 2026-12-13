@@ -3,7 +3,7 @@
  *
  * @module domains/player/components/MediaShell/use-trailer-meta
  * @remarks
- * A pasted link is queued as "Vídeo de YouTube". Pressing play opens the
+ * A pasted link is queued as "YouTube video". Pressing play opens the
  * embed, which already talks to YouTube, so only then is the title asked for
  * (oEmbed). Catalog trailers carry their own title and never need it.
  */

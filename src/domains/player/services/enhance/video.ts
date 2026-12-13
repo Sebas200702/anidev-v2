@@ -12,46 +12,17 @@
 import {
   createBackend,
   createVideoEnhancer,
-  type FilterBackend,
   type FilterCapabilities,
   type FilterSettings,
-  type FrameClock,
   resolveSettings,
   type VideoEnhancer,
-  type VideoEnhancerOptions,
 } from '@player/filters'
-import type { StoreApi } from 'zustand/vanilla'
 import { FRAME_TIME_SAMPLES } from './constants'
-import { type EnhanceRuntime, enhanceStore, loadCapabilities } from './runtime'
+import { createPictureGate } from './picture-gate'
+import { enhanceStore, loadCapabilities } from './runtime'
+import type { VideoEnhance, VideoEnhanceDeps } from './video-types'
 
-/** Injection points of {@link createVideoEnhance}. */
-export interface VideoEnhanceDeps {
-  video: HTMLVideoElement
-  /** Element the canvas is appended to, over the video. */
-  host: Pick<HTMLElement, 'append'>
-  clock: FrameClock
-  container: () => { width: number; height: number }
-  dpr: () => number
-  /** Hides the plain video while the canvas shows the frames. */
-  onActiveChange: (active: boolean) => void
-  /** The pipeline turned itself off: the setting must follow. */
-  onAutoDisable: () => void
-  detect?: () => Promise<FilterCapabilities>
-  loadBackend?: (kind: 'webgpu' | 'webgl2') => Promise<FilterBackend | null>
-  createEnhancer?: (options: VideoEnhancerOptions) => VideoEnhancer
-  runtime?: StoreApi<EnhanceRuntime>
-  /** Extra enhancer options (clock tuning in tests). */
-  enhancer?: Partial<VideoEnhancerOptions>
-}
-
-/** Controls returned by {@link createVideoEnhance}. */
-export interface VideoEnhance {
-  /** Applies the stored settings: enables, retunes or disables. */
-  sync(settings: FilterSettings): Promise<void>
-  /** Pauses the filters while the video plays on another screen. */
-  suspend(suspended: boolean): void
-  dispose(): void
-}
+export type { VideoEnhance, VideoEnhanceDeps } from './video-types'
 
 /** Creates the flow for one video element. */
 export function createVideoEnhance(deps: VideoEnhanceDeps): VideoEnhance {
@@ -65,13 +36,29 @@ export function createVideoEnhance(deps: VideoEnhanceDeps): VideoEnhance {
   let showFrameTime = false
   let ticket = 0
   let samples: number[] = []
+  let resolvedSettings: FilterSettings | undefined
+
+  const gate = createPictureGate({
+    video: deps.video,
+    canvas: () => canvas,
+    onChange: (next) => {
+      deps.onActiveChange(next)
+      runtime.setState({ isActive: next })
+    },
+    onPicture: () => {
+      if (resolvedSettings) enhancer?.update(resolvedSettings)
+    },
+  })
 
   const teardown = () => {
+    gate.watch(false)
     enhancer?.dispose()
     canvas?.remove()
     enhancer = undefined
     canvas = undefined
     samples = []
+    gate.reset()
+    resolvedSettings = undefined
     deps.onActiveChange(false)
     runtime.setState({ isActive: false, frameMs: null })
   }
@@ -96,6 +83,7 @@ export function createVideoEnhance(deps: VideoEnhanceDeps): VideoEnhance {
     if (!backend) return runtime.setState({ notice: 'failed' })
     canvas = backend.canvas
     canvas.className = 'absolute inset-0 size-full object-contain'
+    canvas.hidden = true
     deps.host.append(canvas)
     enhancer = makeEnhancer({
       video: deps.video,
@@ -104,8 +92,7 @@ export function createVideoEnhance(deps: VideoEnhanceDeps): VideoEnhance {
       container: deps.container,
       dpr: deps.dpr,
       onActiveChange: (active) => {
-        deps.onActiveChange(active)
-        runtime.setState({ isActive: active })
+        gate.setEngaged(active)
       },
       onError: () => {
         teardown()
@@ -119,6 +106,7 @@ export function createVideoEnhance(deps: VideoEnhanceDeps): VideoEnhance {
       onFrameTime,
       ...deps.enhancer,
     })
+    gate.watch(true)
     enhancer.suspend(runtime.getState().isRemote)
   }
 
@@ -136,6 +124,7 @@ export function createVideoEnhance(deps: VideoEnhanceDeps): VideoEnhance {
       const resolved = resolveSettings(settings, caps)
       if (!resolved.enabled) return teardown()
       if (!enhancer) await build(caps, mine)
+      resolvedSettings = resolved
       if (mine === ticket) enhancer?.update(resolved)
     },
     suspend(suspended) {

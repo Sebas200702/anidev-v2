@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/TicketMenu/MenuItem
  */
+import { IconCheck } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 
 /** Props of {@link MenuItem}. */
@@ -15,7 +16,7 @@ export interface MenuItemProps {
   children: ReactNode
 }
 
-/** Radio row; checked rows read in full contrast with a leading dot. */
+/** Radio row; checked rows read in full contrast with a check at the right. */
 export function MenuItem({
   isChecked,
   isDisabled,
@@ -30,19 +31,18 @@ export function MenuItem({
       aria-checked={isChecked}
       disabled={isDisabled}
       onClick={onSelect}
-      className="font-label focus-visible:outline-focus flex w-full cursor-pointer flex-col items-start px-3 py-2 text-left text-[11px] tracking-[0.14em] text-neutral-300 uppercase hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-checked:text-neutral-50"
+      className="font-body focus-visible:outline-focus flex w-full cursor-pointer flex-col items-start px-4 py-2 text-left text-sm text-neutral-300 hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-checked:text-neutral-50"
     >
-      <span className="flex items-center gap-2">
-        <i
-          aria-hidden="true"
-          className={`size-1.5 rounded-full ${isChecked ? 'bg-brand-300' : 'bg-transparent'}`}
-        />
+      <span className="flex w-full items-center gap-2">
         {children}
+        <IconCheck
+          aria-hidden="true"
+          className={`text-brand-300 ml-auto size-4 ${isChecked ? '' : 'invisible'}`}
+          strokeWidth={2}
+        />
       </span>
       {reason ? (
-        <span className="font-body pl-3.5 text-[11px] tracking-normal text-neutral-400 normal-case">
-          {reason}
-        </span>
+        <span className="font-body text-xs text-neutral-400">{reason}</span>
       ) : null}
     </button>
   )

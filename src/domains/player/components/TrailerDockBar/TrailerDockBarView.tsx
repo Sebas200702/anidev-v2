@@ -8,16 +8,17 @@
  * line and tickets. It sits under the video frame, never over it.
  */
 import {
-  IconArrowsMaximize,
-  IconArrowsMinimize,
+  IconList,
+  IconMaximize,
+  IconMinimize,
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,
-  IconPlayerSkipBackFilled,
-  IconPlayerSkipForwardFilled,
-  IconPlaylist,
+  IconPlayerSkipBack,
+  IconPlayerSkipForward,
   IconVolume,
   IconVolumeOff,
 } from '@tabler/icons-react'
+import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { Timeline } from '@player/components/Timeline'
 import type { PlaybackStatus } from '@player/types'
 import { TrailerMoreMenu } from './TrailerMoreMenu'
@@ -46,12 +47,16 @@ export interface TrailerDockBarViewProps extends TrailerTicketsProps {
   onFullscreen?: () => void
 }
 
-const QUIET =
-  'focus-visible:outline-focus grid size-9 cursor-pointer place-items-center rounded-editorial text-neutral-300 transition-colors hover:bg-white/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2'
+const QUIET = `${QUIET_CLASS} size-9`
+
+/** Mobile keeps next, queue, more and fullscreen; the rest is hardware. */
+const DESKTOP_ONLY = `${QUIET} max-sm:hidden`
+
+const ICON = { className: 'size-5', strokeWidth: 2, 'aria-hidden': true }
 
 const getHeroLabel = (status: PlaybackStatus) => {
-  if (status === 'loading') return 'Cargando'
-  return status === 'playing' ? 'Pausar' : 'Reproducir'
+  if (status === 'loading') return 'Loading'
+  return status === 'playing' ? 'Pause' : 'Play'
 }
 
 /** Docked trailer control block. */
@@ -60,7 +65,7 @@ export function TrailerDockBarView(props: TrailerDockBarViewProps) {
   const isLoading = status === 'loading'
   const meta = [props.title, props.subtitle].filter(Boolean).join(' — ')
   return (
-    <div className="@container flex flex-col gap-3.5" data-trailer-dock-bar>
+    <div className="@container flex flex-col gap-3" data-trailer-dock-bar>
       <div className="flex h-14 items-center gap-4 max-sm:h-12 max-sm:gap-3">
         <button
           type="button"
@@ -75,7 +80,7 @@ export function TrailerDockBarView(props: TrailerDockBarViewProps) {
             <IconPlayerPlayFilled aria-hidden="true" className="size-6" />
           )}
         </button>
-        <span className="font-label min-w-11 text-[13px] text-neutral-200 tabular-nums max-sm:text-xs">
+        <span className="font-label min-w-11 text-[13px] tracking-[0.06em] text-neutral-200 tabular-nums max-sm:text-xs">
           {props.positionLabel}
         </span>
         <Timeline
@@ -83,97 +88,74 @@ export function TrailerDockBarView(props: TrailerDockBarViewProps) {
           duration={props.duration}
           onSeek={props.onSeek}
         />
-        <span className="font-label min-w-11 text-right text-[13px] text-neutral-300 tabular-nums max-sm:text-xs">
+        <span className="font-label min-w-11 text-right text-[13px] tracking-[0.06em] text-neutral-300 tabular-nums max-sm:text-xs">
           {props.durationLabel}
         </span>
       </div>
       <p className="font-label flex justify-between gap-4 text-xs tracking-[0.2em] uppercase max-sm:text-[10px] max-sm:tracking-[0.14em]">
         <span className="truncate text-neutral-50">{meta}</span>
         <span className="truncate text-neutral-400" aria-live="polite">
-          {isLoading ? 'Cargando…' : props.detail}
+          {isLoading ? 'Loading…' : props.detail}
         </span>
       </p>
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="max-sm:hidden">
           <TrailerTickets {...props} />
         </div>
-        <TrailerMoreMenu {...props} />
-        <span className="ml-auto flex items-center gap-0.5 max-md:mr-[4.5rem]">
+        <span className="ml-auto flex items-center max-md:mr-[4.5rem]">
           <button
             type="button"
-            aria-label="Anterior"
-            className={QUIET}
+            aria-label="Previous"
+            className={DESKTOP_ONLY}
             onClick={props.onPrevious}
           >
-            <IconPlayerSkipBackFilled aria-hidden="true" className="size-5" />
+            <IconPlayerSkipBack {...ICON} />
           </button>
           <button
             type="button"
-            aria-label="Siguiente"
+            aria-label="Next"
             className={QUIET}
             onClick={props.onNext}
           >
-            <IconPlayerSkipForwardFilled
-              aria-hidden="true"
-              className="size-5"
-            />
+            <IconPlayerSkipForward {...ICON} />
           </button>
           <button
             type="button"
-            aria-label={props.isMuted ? 'Activar sonido' : 'Silenciar'}
+            aria-label={props.isMuted ? 'Unmute' : 'Mute'}
             aria-pressed={props.isMuted}
-            className={`${QUIET} aria-pressed:text-editorial-ink`}
+            className={DESKTOP_ONLY}
             onClick={props.onToggleMute}
           >
             {props.isMuted ? (
-              <IconVolumeOff
-                aria-hidden="true"
-                className="size-5"
-                strokeWidth={1.75}
-              />
+              <IconVolumeOff {...ICON} />
             ) : (
-              <IconVolume
-                aria-hidden="true"
-                className="size-5"
-                strokeWidth={1.75}
-              />
+              <IconVolume {...ICON} />
             )}
           </button>
+          <i
+            aria-hidden="true"
+            className="mx-1.5 h-5 w-px bg-neutral-700 max-sm:hidden"
+          />
           <button
             type="button"
-            aria-label={`Cola, ${props.queueCount}`}
+            aria-label={`Queue, ${props.queueCount}`}
             className={QUIET}
             onClick={props.onQueue}
           >
-            <IconPlaylist
-              aria-hidden="true"
-              className="size-5"
-              strokeWidth={1.75}
-            />
+            <IconList {...ICON} />
           </button>
+          <TrailerMoreMenu {...props} />
           {props.onFullscreen ? (
             <button
               type="button"
-              aria-label={
-                props.isFullscreen
-                  ? 'Salir de pantalla completa'
-                  : 'Pantalla completa'
-              }
+              aria-label={props.isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
               className={QUIET}
               onClick={props.onFullscreen}
             >
               {props.isFullscreen ? (
-                <IconArrowsMinimize
-                  aria-hidden="true"
-                  className="size-5"
-                  strokeWidth={1.75}
-                />
+                <IconMinimize {...ICON} />
               ) : (
-                <IconArrowsMaximize
-                  aria-hidden="true"
-                  className="size-5"
-                  strokeWidth={1.75}
-                />
+                <IconMaximize {...ICON} />
               )}
             </button>
           ) : null}

@@ -36,7 +36,7 @@ export const bindEnhancerSuspend = (
 export const useCastPhase = (): CastPhase =>
   useStore(castController.store, getCastPhase)
 
-/** "Reproduciendo en <device>" while casting, `undefined` otherwise. */
+/** "Playing on <device>" while casting, `undefined` otherwise. */
 export const useCastLabel = (): string | undefined =>
   useStore(castController.store, castLabel)
 

@@ -35,10 +35,10 @@ export function ReaderSection(props: ReaderSectionProps) {
   const { visual } = props
   return (
     <div className="flex flex-col">
-      <Group title="Lectura" />
-      <Row label="Ajuste de zoom">
+      <Group title="Reading" />
+      <Row label="Zoom fit">
         <Segmented
-          label="Ajuste de zoom"
+          label="Zoom fit"
           options={FIT_OPTIONS}
           value={props.fit}
           text={FIT_LABEL}
@@ -46,37 +46,37 @@ export function ReaderSection(props: ReaderSectionProps) {
         />
       </Row>
       <Row
-        label="Animación de página"
-        hint="Con «reducir movimiento» del sistema, se fuerza «Ninguna»."
+        label="Page animation"
+        hint="With the system 'reduce motion' setting, 'None' is forced."
       >
         <Segmented
-          label="Animación de página"
+          label="Page animation"
           options={ANIMATION_OPTIONS}
           value={props.animation}
           text={ANIMATION_LABEL}
           onSelect={props.onAnimation}
         />
       </Row>
-      <Group title="Imagen y fondo" />
-      <Row label="Fondo">
+      <Group title="Image and background" />
+      <Row label="Background">
         <Segmented<ReaderBackground>
-          label="Fondo"
+          label="Background"
           options={BACKGROUND_OPTIONS}
           value={visual.background}
           text={BACKGROUND_LABEL}
           onSelect={(background) => props.onVisual({ background })}
         />
       </Row>
-      <Row label="Recortar márgenes">
+      <Row label="Trim margins">
         <Toggle
-          label="Recortar márgenes"
+          label="Trim margins"
           isOn={visual.cropMargins}
           onChange={(cropMargins) => props.onVisual({ cropMargins })}
         />
       </Row>
-      <Row label="Brillo">
+      <Row label="Brightness">
         <Slider
-          label="Brillo"
+          label="Brightness"
           value={visual.brightness}
           min={BRIGHTNESS_RANGE.min}
           max={BRIGHTNESS_RANGE.max}
@@ -85,9 +85,9 @@ export function ReaderSection(props: ReaderSectionProps) {
           onChange={(brightness) => props.onVisual({ brightness })}
         />
       </Row>
-      <Row label="Filtro nocturno" hint="Tono cálido y menos luz azul.">
+      <Row label="Night filter" hint="Warmer tone and less blue light.">
         <Toggle
-          label="Filtro nocturno"
+          label="Night filter"
           isOn={visual.nightFilter}
           onChange={(nightFilter) => props.onVisual({ nightFilter })}
         />

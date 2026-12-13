@@ -57,4 +57,19 @@ describe('createCueWatcher', () => {
     track.dispatchEvent(new Event('cuechange'))
     expect(emit).not.toHaveBeenCalled()
   })
+
+  it('strips ASS override blocks so they never show as text', () => {
+    const track = fakeTrack()
+    const emit = vi.fn()
+    createCueWatcher(fakeVideo([track]), emit).watch()
+    track.activeCues = [
+      vtt("{\\an8}Beyond Journey's End"),
+      vtt('{\\i1}a{\\i0} b'),
+    ]
+    track.dispatchEvent(new Event('cuechange'))
+    expect(emit).toHaveBeenLastCalledWith([
+      expect.objectContaining({ text: "Beyond Journey's End" }),
+      expect.objectContaining({ text: 'a b' }),
+    ])
+  })
 })

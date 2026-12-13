@@ -4,7 +4,7 @@
  * @module domains/player/components/TrailerDockBar/TrailerTickets
  * @remarks
  * Subs (T3), speed (T2), the quality chip (T4, information only: YouTube
- * decides it) and "Abrir en YouTube" (T5, the way out for PiP and cast).
+ * decides it) and "Open on YouTube" (T5, the way out for PiP and cast).
  */
 import {
   IconBadgeCc,
@@ -14,7 +14,9 @@ import {
 } from '@tabler/icons-react'
 import type { CaptionsState } from '@player/types'
 import { getCaptionsLabel, getQualityLabel, getSpeedLabel } from './helpers'
-import { TICKET, TrailerMenu } from './TrailerMenu'
+import { TICKET_CLASS } from '@player/components/TicketMenu'
+import { TICKET_ICON_CLASS } from './constants'
+import { TrailerMenu } from './TrailerMenu'
 
 /** Props of {@link TrailerTickets}. */
 export interface TrailerTicketsProps {
@@ -28,7 +30,7 @@ export interface TrailerTicketsProps {
   onSetCaptions: (languageCode: string | null) => void
 }
 
-const ICON = 'size-4 text-neutral-300'
+const ICON = TICKET_ICON_CLASS
 const OFF = 'off'
 
 /** Subs, speed, quality and external link. */
@@ -38,13 +40,12 @@ export function TrailerTickets(props: TrailerTicketsProps) {
   return (
     <div className="flex flex-wrap items-center gap-2.5">
       <TrailerMenu
-        title="Subtítulos de YouTube"
-        footnote="YouTube controla el estilo de los subtítulos."
-        disabledReason={
-          hasTracks ? undefined : 'Este vídeo no ofrece subtítulos'
-        }
+        title="YouTube subtitles"
+        widthClass="w-65"
+        footnote="YouTube controls the subtitle style."
+        disabledReason={hasTracks ? undefined : 'This video has no subtitles'}
         items={[
-          { id: OFF, label: 'Desactivados', isChecked: !captions?.active },
+          { id: OFF, label: 'Off', isChecked: !captions?.active },
           ...(captions?.tracks ?? []).map((track) => ({
             id: track.languageCode,
             label: track.label,
@@ -58,22 +59,24 @@ export function TrailerTickets(props: TrailerTicketsProps) {
         {getCaptionsLabel(captions)}
       </TrailerMenu>
       <TrailerMenu
-        title="Velocidad"
-        footnote="Solo las que YouTube ofrece para este vídeo."
+        title="Speed"
+        footnote="Only the ones YouTube offers for this video."
         items={props.rates.map((rate) => ({
           id: String(rate),
-          label: getSpeedLabel(rate),
+          label: rate === 1 ? '1× · Normal' : getSpeedLabel(rate),
           isChecked: rate === props.rate,
         }))}
         onSelect={(id) => props.onSetRate(Number(id))}
       >
         <IconGauge aria-hidden="true" className={ICON} strokeWidth={1.75} />
-        <span className="text-neutral-400 @max-xs:hidden">Vel</span>
+        <span className="text-neutral-400 group-aria-expanded:text-editorial-ink @max-xs:hidden">
+          Speed
+        </span>
         {getSpeedLabel(props.rate)}
       </TrailerMenu>
       <span
-        title="Calidad informativa: la decide YouTube"
-        className="font-label inline-flex h-9 items-center gap-2 rounded-editorial border-2 border-dashed border-neutral-600 px-3 text-[11px] tracking-[0.16em] text-neutral-300 uppercase"
+        title="Quality is informational: YouTube decides"
+        className="font-label inline-flex h-9 items-center gap-2 rounded-editorial border-2 border-dashed border-neutral-500 px-3 text-[11px] tracking-[0.16em] text-neutral-300 uppercase"
       >
         <IconBrandYoutube
           aria-hidden="true"
@@ -86,14 +89,14 @@ export function TrailerTickets(props: TrailerTicketsProps) {
         href={props.youtubeUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className={TICKET}
+        className={`${TICKET_CLASS} group`}
       >
         <IconExternalLink
           aria-hidden="true"
           className={ICON}
           strokeWidth={1.75}
         />
-        Abrir en YouTube
+        Open on YouTube
       </a>
     </div>
   )

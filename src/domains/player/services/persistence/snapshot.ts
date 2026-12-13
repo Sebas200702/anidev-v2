@@ -14,6 +14,8 @@ export interface QueueSnapshot {
   version: typeof QUEUE_SNAPSHOT_VERSION
   queue: QueueState
   position: number
+  /** Written by versions that stamp `item.origin`; absent in older snapshots. */
+  origins?: true
 }
 
 /** Captures `queue` and `position` for storage. */
@@ -24,6 +26,7 @@ export const createSnapshot = (
   version: QUEUE_SNAPSHOT_VERSION,
   queue: { ...queue, restartNonce: 0 },
   position,
+  origins: true,
 })
 
 const isStringList = (value: unknown, items: Record<string, unknown>) =>
@@ -33,7 +36,7 @@ const isStringList = (value: unknown, items: Record<string, unknown>) =>
 /** Returns the snapshot when `value` is structurally valid, else `undefined`. */
 export const parseSnapshot = (value: unknown): QueueSnapshot | undefined => {
   if (typeof value !== 'object' || value === null) return undefined
-  const { version, queue, position } = value as Partial<QueueSnapshot>
+  const { version, queue, position, origins } = value as Partial<QueueSnapshot>
   if (version !== QUEUE_SNAPSHOT_VERSION || typeof position !== 'number') {
     return undefined
   }
@@ -52,5 +55,5 @@ export const parseSnapshot = (value: unknown): QueueSnapshot | undefined => {
     ['off', 'all', 'one'].includes(repeat) &&
     typeof shuffle?.enabled === 'boolean' &&
     typeof shuffle.seed === 'number'
-  return isValid ? { version, queue, position } : undefined
+  return isValid ? { version, queue, position, origins } : undefined
 }

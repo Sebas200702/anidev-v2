@@ -12,7 +12,7 @@ import {
   SUBTITLE_OUTLINES,
 } from '@player/utils/subtitle-style'
 import { COLOR_SWATCH, FONT_LABEL, OUTLINE_LABEL } from './constants'
-import { Field, Segmented } from './fields'
+import { Field, Segmented, SelectBox } from './fields'
 
 const RANGE_CLASS =
   'accent-brand-300 focus-visible:outline-focus h-4 w-full cursor-pointer focus-visible:outline-2'
@@ -30,19 +30,19 @@ export function SubtitleStyleFields({
 }: SubtitleStyleFieldsProps) {
   return (
     <>
-      <Field label="Fuente">
-        <Segmented
-          label="Fuente"
+      <Field label="Font">
+        <SelectBox
+          label="Font"
           options={SUBTITLE_FONTS}
           value={style.font}
           text={FONT_LABEL}
           onSelect={(font) => onChange({ font })}
         />
       </Field>
-      <Field label={`Tamaño · ${style.size} %`}>
+      <Field label={`Size · ${style.size} %`}>
         <input
           type="range"
-          aria-label="Tamaño"
+          aria-label="Size"
           min={SIZE_RANGE.min}
           max={SIZE_RANGE.max}
           step={5}
@@ -51,7 +51,7 @@ export function SubtitleStyleFields({
           className={RANGE_CLASS}
         />
       </Field>
-      <Field label="Color del texto">
+      <Field label="Text color">
         <div className="flex gap-2">
           {SUBTITLE_COLORS.map((color) => (
             <button
@@ -65,10 +65,12 @@ export function SubtitleStyleFields({
           ))}
         </div>
       </Field>
-      <Field label={`Fondo · ${Math.round(style.backgroundOpacity * 100)} %`}>
+      <Field
+        label={`Background · ${Math.round(style.backgroundOpacity * 100)} %`}
+      >
         <input
           type="range"
-          aria-label="Fondo"
+          aria-label="Background"
           min={0}
           max={100}
           step={5}
@@ -79,19 +81,19 @@ export function SubtitleStyleFields({
           className={RANGE_CLASS}
         />
       </Field>
-      <Field label="Contorno">
+      <Field label="Outline">
         <Segmented
-          label="Contorno"
+          label="Outline"
           options={SUBTITLE_OUTLINES}
           value={style.outline}
           text={OUTLINE_LABEL}
           onSelect={(outline) => onChange({ outline })}
         />
       </Field>
-      <Field label="Posición vertical">
+      <Field label="Vertical position">
         <input
           type="range"
-          aria-label="Posición vertical"
+          aria-label="Vertical position"
           min={0}
           max={100}
           step={5}

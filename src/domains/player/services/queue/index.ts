@@ -5,3 +5,4 @@
  */
 export { createQueueState, getCurrentUid } from './helpers'
 export { applyCommand } from './service'
+export { getContextKey, markAuto, purgeStaleContext } from './context'

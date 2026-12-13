@@ -3,20 +3,25 @@
  *
  * @module domains/player/components/MusicTickets/MusicTickets
  * @remarks
- * AUDIO | VIDEO segmented ticket, LETRA, VERSIÓN, CALIDAD, FUNDIDO and
- * NORMALIZAR (shared-patterns 15.6). Presentational: the container passes the
- * session and the callbacks. VERSIÓN and CALIDAD only exist when the track
- * offers more than one choice; CALIDAD only in video mode, and a track with
+ * AUDIO | VIDEO segmented ticket, LYRICS, VERSION, QUALITY, QUEUE, CROSSFADE and
+ * NORMALIZAR (music.html FIG. 01 order) (shared-patterns 15.6). Presentational: the container passes the
+ * session and the callbacks. VERSION and QUALITY only exist when the track
+ * offers more than one choice; QUALITY only in video mode, and a track with
  * no video file disables VIDEO with the reason.
  */
 import {
-  IconArrowsCross,
   IconBadgeHd,
   IconMicrophone2,
+  IconPlaylist,
+  IconTransitionRight,
   IconVersions,
-  IconWaveSine,
+  IconVolume,
 } from '@tabler/icons-react'
-import { MenuItem, TicketMenu } from '@player/components/TicketMenu'
+import {
+  MenuItem,
+  TICKET_CLASS,
+  TicketMenu,
+} from '@player/components/TicketMenu'
 import { CROSSFADE_CHOICES } from '@player/constants'
 import { ModeSegment } from './ModeSegment'
 import { ToggleTicket } from './ToggleTicket'
@@ -34,6 +39,9 @@ export interface MusicTicketsProps {
   crossfadeSeconds: number
   isLyricsVisible: boolean
   isNormalized: boolean
+  /** Items in the queue; with `onQueue` it adds the QUEUE ticket. */
+  queueCount?: number
+  onQueue?: () => void
   onMode: (mode: 'audio' | 'video') => void
   onVersion: (version: number) => void
   onResolution: (resolution: string) => void
@@ -56,12 +64,20 @@ export function MusicTickets(props: MusicTicketsProps) {
         hasVideo={props.hasVideo}
         onMode={props.onMode}
       />
+      {isVideo ? null : (
+        <ToggleTicket
+          icon={<IconMicrophone2 {...ICON} />}
+          label="Lyrics"
+          isOn={props.isLyricsVisible}
+          onToggle={props.onToggleLyrics}
+        />
+      )}
       {props.versions.length > 1 ? (
         <TicketMenu
           icon={<IconVersions {...ICON} />}
-          label="Versión"
+          label="Version"
           value={version === undefined ? '—' : `v${version}`}
-          menuLabel="Versión del tema"
+          menuLabel="Track version"
         >
           {props.versions.map((entry) => (
             <MenuItem
@@ -77,9 +93,9 @@ export function MusicTickets(props: MusicTicketsProps) {
       {isVideo && props.resolutions.length > 1 ? (
         <TicketMenu
           icon={<IconBadgeHd {...ICON} />}
-          label="Calidad"
+          label="Quality"
           value={resolution ?? props.resolutions[0]}
-          menuLabel="Calidad del video"
+          menuLabel="Video quality"
         >
           {props.resolutions.map((entry) => (
             <MenuItem
@@ -92,21 +108,24 @@ export function MusicTickets(props: MusicTicketsProps) {
           ))}
         </TicketMenu>
       ) : null}
-      {isVideo ? null : (
-        <ToggleTicket
-          icon={<IconMicrophone2 {...ICON} />}
-          label="Letra"
-          isOn={props.isLyricsVisible}
-          onToggle={props.onToggleLyrics}
-        />
-      )}
+      {props.onQueue ? (
+        <button type="button" className={TICKET_CLASS} onClick={props.onQueue}>
+          <IconPlaylist
+            aria-hidden="true"
+            className="size-4 text-neutral-300"
+            strokeWidth={1.75}
+          />
+          <span className="text-neutral-400 @max-xs:hidden">Queue</span>
+          <b className="font-bold">{props.queueCount}</b>
+        </button>
+      ) : null}
       <TicketMenu
-        icon={<IconArrowsCross {...ICON} />}
-        label="Fundido"
+        icon={<IconTransitionRight {...ICON} />}
+        label="Crossfade"
         value={
-          props.crossfadeSeconds > 0 ? `${props.crossfadeSeconds} s` : 'No'
+          props.crossfadeSeconds > 0 ? `${props.crossfadeSeconds} s` : 'Off'
         }
-        menuLabel="Fundido entre temas"
+        menuLabel="Crossfade between tracks"
       >
         {CROSSFADE_CHOICES.map((seconds) => (
           <MenuItem
@@ -114,13 +133,13 @@ export function MusicTickets(props: MusicTicketsProps) {
             isChecked={seconds === props.crossfadeSeconds}
             onSelect={() => props.onCrossfade(seconds)}
           >
-            {seconds > 0 ? `${seconds} s` : 'Sin fundido'}
+            {seconds > 0 ? `${seconds} s` : 'No crossfade'}
           </MenuItem>
         ))}
       </TicketMenu>
       <ToggleTicket
-        icon={<IconWaveSine {...ICON} />}
-        label="Normalizar"
+        icon={<IconVolume {...ICON} />}
+        label="Normalize"
         isOn={props.isNormalized}
         onToggle={props.onToggleNormalize}
       />

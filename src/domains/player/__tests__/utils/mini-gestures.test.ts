@@ -32,8 +32,8 @@ describe('getItemRoute', () => {
     expect(getItemRoute(item)).toBe('/manga/77/chapter/c9')
   })
 
-  it('has no page for a track yet', () => {
-    expect(getItemRoute(makeItem('a'))).toBeUndefined()
+  it('opens a track on its music page', () => {
+    expect(getItemRoute(makeItem('a'))).toBe('/music/1')
   })
 })
 

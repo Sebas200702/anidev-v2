@@ -1,5 +1,5 @@
 /**
- * Subtítulos, Imagen and Atajos sections (FIG. 15, 16-17, 18).
+ * Subtitles, Image and Shortcuts sections (FIG. 15, 16-17, 18).
  *
  * @module domains/player/components/PrefsPanel/OtherSections
  */
@@ -30,7 +30,7 @@ export function SubtitlesSection({ prefs, onChange }: PrefsSectionProps) {
             lineHeight: 1.25,
           }}
         >
-          Esta es la apariencia de tus subtítulos.
+          This is how your subtitles look.
         </span>
       </div>
       <SubtitleStyleFields
@@ -43,21 +43,20 @@ export function SubtitlesSection({ prefs, onChange }: PrefsSectionProps) {
         }
       />
       <p className="text-xs text-neutral-300">
-        Los subtítulos de YouTube los controla YouTube: aquí solo puedes
-        activarlos o cambiar su idioma.
+        YouTube subtitles are controlled by YouTube: here you can only turn them
+        on or change their language.
       </p>
     </div>
   )
 }
 
 const BANNER_COPY: Record<BannerState, string> = {
-  checking: 'Comprobando si tu dispositivo puede aplicar filtros de imagen…',
+  checking: 'Checking whether your device can apply image filters…',
   ready:
-    'Filtros de imagen disponibles. Usan tu tarjeta gráfica y se aplican en directo. Desactivados por defecto.',
+    'Image filters are available. They use your graphics card and apply live. Off by default.',
   unsupported:
-    'Tu dispositivo no puede aplicar filtros de imagen. El video se reproduce sin procesar.',
-  remote:
-    'Los filtros se pausan mientras el video se reproduce en otra pantalla.',
+    'Your device cannot apply image filters. The video plays unprocessed.',
+  remote: 'Filters are paused while the video plays on another screen.',
 }
 
 /** Props of {@link ImageSection}. */
@@ -74,16 +73,13 @@ export function ImageSection({ banner, isEnabled, onOpen }: ImageSectionProps) {
       <p data-image-banner className="py-3 text-sm text-neutral-100">
         {BANNER_COPY[banner]}
       </p>
-      <Row
-        label="Filtros de imagen"
-        hint={isEnabled ? 'Activos ahora.' : 'Desactivados.'}
-      >
+      <Row label="Image filters" hint={isEnabled ? 'On now.' : 'Off.'}>
         <button
           type="button"
           onClick={onOpen}
           className="button-secondary focus-visible:outline-focus h-9 cursor-pointer px-3 text-xs focus-visible:outline-2"
         >
-          Abrir ajustes de imagen
+          Open image settings
         </button>
       </Row>
     </div>
@@ -95,8 +91,8 @@ export function ShortcutsSection() {
   return (
     <div className="flex flex-col pt-2">
       <p className="py-2 text-xs text-neutral-300">
-        Solo actúan con el foco en el reproductor o el shell; nunca dentro de
-        campos de texto.
+        They only work with focus on the player or the shell; never inside text
+        fields.
       </p>
       {SHORTCUT_GROUPS.map((group) => (
         <section key={group.title} aria-label={group.title}>

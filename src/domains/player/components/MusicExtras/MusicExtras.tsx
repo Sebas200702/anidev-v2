@@ -50,7 +50,7 @@ export function MusicExtras() {
         onMarkLoop={musicExtrasControls.markLoop}
       />
       <MusicExtrasChips
-        sleepText={sleep ? `Sueño ${sleepLabel}` : undefined}
+        sleepText={sleep ? `Sleep ${sleepLabel}` : undefined}
         loopText={loopText}
         warningSeconds={
           isWarning ? Math.ceil((remainingMs ?? 0) / 1000) : undefined

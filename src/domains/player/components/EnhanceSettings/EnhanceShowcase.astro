@@ -58,7 +58,7 @@ const caps = variant.endsWith('unsupported')
 const menu = buildEnhanceMenu({ settings, caps, sourceHeight })
 const ticket = {
   ...enhanceTicketFixture,
-  value: isOn ? 'Anime4K' : 'No',
+  value: isOn ? 'Anime4K' : 'Off',
   isActive: isOn,
   menu,
 }
@@ -96,7 +96,7 @@ const overlay = overlays[variant]
   isMenu && (
     <div class="relative inline-block h-[28rem]">
       <EnhanceTicket {...ticket} />
-      <div role="menu" aria-label="Mejora de imagen" class={MENU_CLASS + ' min-w-72'}>
+      <div role="menu" aria-label="Image enhancement" class={MENU_CLASS + ' min-w-72'}>
         <EnhanceMenuContent menu={menu} onChoose={noop} onOpenSettings={noop} />
       </div>
     </div>

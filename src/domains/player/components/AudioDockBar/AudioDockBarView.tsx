@@ -34,6 +34,9 @@ export interface AudioDockBarViewProps {
   /** Music tickets (mode, lyrics, version, quality, crossfade, level). */
   tickets?: ReactNode
   isMuted: boolean
+  /** Volume, 0-1; with `onVolume` it adds the expanding slider. */
+  volume?: number
+  onVolume?: (volume: number) => void
   cast?: React.ReactNode
   /** Loop markers drawn over the timeline. */
   timelineOverlay?: ReactNode
@@ -48,8 +51,8 @@ export interface AudioDockBarViewProps {
 }
 
 const getHeroLabel = (status: PlaybackStatus) => {
-  if (status === 'loading') return 'Cargando'
-  return status === 'playing' ? 'Pausar' : 'Reproducir'
+  if (status === 'loading') return 'Loading'
+  return status === 'playing' ? 'Pause' : 'Play'
 }
 
 /** Docked audio-mode control block. */
@@ -89,22 +92,31 @@ export function AudioDockBarView(props: AudioDockBarViewProps) {
       <p className="font-label flex justify-between gap-4 text-xs tracking-[0.2em] uppercase max-sm:text-[10px] max-sm:tracking-[0.14em]">
         <span className="truncate text-neutral-50">{meta}</span>
         <span className="truncate text-neutral-400" aria-live="polite">
-          {isLoading ? 'Cargando…' : props.detail}
+          {isLoading ? 'Loading…' : props.detail}
         </span>
       </p>
       <div className="flex flex-wrap items-center gap-2.5">
-        <button type="button" className={TICKET_CLASS} onClick={props.onQueue}>
-          <IconPlaylist
-            aria-hidden="true"
-            className="size-4 text-neutral-300"
-            strokeWidth={1.75}
-          />
-          <span className="text-neutral-400 @max-xs:hidden">Cola</span>
-          <span>{props.queueCount}</span>
-        </button>
-        {props.tickets}
+        {props.tickets ?? (
+          // Without music tickets the queue ticket stands alone; with them it
+          // sits between VERSION and CROSSFADE (music.html FIG. 01).
+          <button
+            type="button"
+            className={TICKET_CLASS}
+            onClick={props.onQueue}
+          >
+            <IconPlaylist
+              aria-hidden="true"
+              className="size-4 text-neutral-300"
+              strokeWidth={1.75}
+            />
+            <span className="text-neutral-400 @max-xs:hidden">Queue</span>
+            <b className="font-bold">{props.queueCount}</b>
+          </button>
+        )}
         <AudioQuietButtons
           isMuted={props.isMuted}
+          volume={props.volume}
+          onVolume={props.onVolume}
           onPrevious={props.onPrevious}
           onNext={props.onNext}
           onToggleMute={props.onToggleMute}

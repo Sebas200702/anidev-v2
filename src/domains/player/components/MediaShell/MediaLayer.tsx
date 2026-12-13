@@ -24,8 +24,6 @@ import { useEffect, useRef } from 'react'
 import { configureLayer, requestLayerSync } from './layer-sync'
 import { useHasMounted } from './use-has-mounted'
 
-const FLIP_MS = 300
-
 /** First element matching `selector` that is rendered (the mobile bar's hides the card's). */
 const findVisible = (selector: string): HTMLElement | null =>
   [...document.querySelectorAll<HTMLElement>(selector)].find(
@@ -67,13 +65,10 @@ export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
       () => findTarget(mode),
       () => mode === 'docked'
     )
-    layer.dataset.animate = ''
-    requestLayerSync(FLIP_MS)
-    const timer = setTimeout(() => delete layer.dataset.animate, FLIP_MS)
-    return () => clearTimeout(timer)
   }, [mode])
 
   // The dock changes size when its artwork or the page layout settles.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: item?.uid is not read in the effect; it re-runs the observer when the item changes because the dock target is re-rendered with new artwork
   useEffect(() => {
     const target = findTarget(mode)
     if (!target) return
@@ -103,7 +98,7 @@ export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
       data-player-region
       data-mode={mode}
       data-kind={item?.kind}
-      className={`group/layer pointer-events-none fixed top-0 left-0 overflow-hidden data-animate:transition-[transform,width,height] data-animate:duration-300 data-animate:ease-[cubic-bezier(0.2,0.7,0.2,1)] data-[mode=docked]:z-10 data-[mode=docked]:rounded-lg data-[kind=manga]:data-[mode=docked]:pointer-events-auto [&:fullscreen]:h-screen! [&:fullscreen]:w-screen! [&:fullscreen]:transform-none! [&:fullscreen]:rounded-none data-[mode=mini]:z-30 ${
+      className={`group/layer pointer-events-none fixed top-0 left-0 overflow-hidden data-[mode=docked]:z-10 data-[mode=docked]:rounded-editorial data-[kind=manga]:data-[mode=docked]:pointer-events-auto [&:fullscreen]:h-screen! [&:fullscreen]:w-screen! [&:fullscreen]:transform-none! [&:fullscreen]:rounded-none data-[mode=mini]:z-31 ${
         isVisible ? '' : 'invisible'
       }`}
     >
@@ -131,7 +126,7 @@ export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
               role="status"
               className="font-label text-xs tracking-[0.16em] text-neutral-50 uppercase"
             >
-              {status === 'loading' ? 'Cargando…' : 'No se pudo reproducir'}
+              {status === 'loading' ? 'Loading…' : "Couldn't play"}
             </span>
             {status === 'error' ? (
               <button
@@ -139,7 +134,7 @@ export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
                 onClick={playbackControls.retry}
                 className="font-label focus-visible:outline-focus rounded-editorial shadow-hard-sm text-surface pointer-events-auto h-9 cursor-pointer border-2 border-neutral-50 bg-neutral-50 px-4 text-xs tracking-[0.16em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2"
               >
-                Reintentar
+                Retry
               </button>
             ) : null}
           </div>

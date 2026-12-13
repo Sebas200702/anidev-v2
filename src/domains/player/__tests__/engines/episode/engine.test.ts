@@ -87,7 +87,7 @@ describe('episode engine', () => {
     })
   })
 
-  it('asks before resuming: the first play waits for the card and Continuar plays', async () => {
+  it('asks before resuming: the first play waits for the card and Continue plays', async () => {
     writeLocalProgress(52991, 3, 242, 1440)
     const { engine, video, load } = setup({ resume: 'ask' })
     await load()
@@ -102,7 +102,7 @@ describe('episode engine', () => {
     expect(episodeSessionStore.getState().resume.prompt).toBe('none')
   })
 
-  it('asks: Desde el inicio rewinds and plays, and a later play is not held', async () => {
+  it('asks: From the start rewinds and plays, and a later play is not held', async () => {
     writeLocalProgress(52991, 3, 242, 1440)
     const { engine, video, load } = setup({ resume: 'ask' })
     await load()

@@ -19,17 +19,17 @@ export function MiniResizeHandle(props: MiniResizeHandleProps) {
   return (
     <button
       type="button"
-      aria-label="Cambiar el tamaño"
+      aria-label="Resize"
       onPointerDown={props.onPointerDown}
       onKeyDown={props.onKeyDown}
-      className="focus-visible:outline-focus absolute right-0 bottom-0 grid size-4 cursor-nwse-resize touch-none place-items-end text-neutral-500 hover:text-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-2"
+      className="focus-visible:outline-focus absolute right-0.5 bottom-0.5 grid size-4 cursor-nwse-resize touch-none place-items-center text-neutral-500 hover:text-neutral-200 focus-visible:outline-2 focus-visible:-outline-offset-2"
     >
-      <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5">
+      <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4">
         <path
-          d="M14 4 4 14M14 9l-5 5"
+          d="M14 6L6 14M14 11l-3 3"
           stroke="currentColor"
           strokeWidth="2"
-          strokeLinecap="square"
+          strokeLinecap="round"
           fill="none"
         />
       </svg>

@@ -73,7 +73,7 @@ describe('cast controller', () => {
   it('ends a page-driven session on toggle and reports where it stopped', async () => {
     const fake = fakeControl({ position: 321, isPlaying: true })
     const google = fakeBackend('google', async (_t, hooks) => {
-      hooks.onConnected('Sala')
+      hooks.onConnected('Living room')
       return fake.control
     })
     const { controller } = setup(google)

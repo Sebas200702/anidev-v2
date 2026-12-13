@@ -12,7 +12,7 @@ beforeEach(() => playerStore.setState(createInitialState(), true))
 describe('playTrailer', () => {
   it('plays a trailer of the catalog now', () => {
     expect(
-      playTrailer({ youtubeId: 'tR8YH0G67Rk', title: 'Frieren · Tráiler' })
+      playTrailer({ youtubeId: 'tR8YH0G67Rk', title: 'Frieren · Trailer' })
     ).toBe(true)
     expect(current()).toMatchObject({
       kind: 'trailer',
@@ -23,7 +23,7 @@ describe('playTrailer', () => {
   it('parses a pasted link and keeps its start time', () => {
     playTrailer({ link: 'https://youtu.be/tR8YH0G67Rk?t=15' })
     expect(current()).toMatchObject({
-      title: 'Vídeo de YouTube',
+      title: 'YouTube video',
       payload: { youtubeId: 'tR8YH0G67Rk', startSeconds: 15 },
     })
   })

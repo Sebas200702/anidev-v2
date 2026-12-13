@@ -32,7 +32,7 @@ const noop = () => {}
 /** Props of the docked episode bar (handlers are no-ops). */
 export const episodeBarFixture: EpisodeDockBarViewProps = {
   headline: 'Sousou no Frieren · E03 — Un viaje de verdad',
-  detail: 'Apertura · saltar a 01:36',
+  detail: 'Opening · skip to 01:36',
   status: 'playing',
   position: 55,
   duration: 1440,

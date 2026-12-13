@@ -7,6 +7,7 @@
  * while the video plays, so the frame underneath shows through.
  */
 import { dispatch } from '@player/commands'
+import { useHasMounted } from '@player/components/MediaShell/use-has-mounted'
 import { playbackControls } from '@player/services/coordinator'
 import {
   selectUpcomingUids,
@@ -32,12 +33,14 @@ const getState = (status: string): TrailerStageState | undefined => {
 
 /** Facade over the hidden frame; `null` for other kinds and while playing. */
 export function TrailerStage() {
+  const hasMounted = useHasMounted()
   const item = useCurrentItem()
   const status = usePlaybackStatus()
   const position = usePlaybackPosition()
   const hasNext = usePlayerStore((s) => selectUpcomingUids(s).length > 0)
   const state = getState(status)
-  if (item?.kind !== 'trailer' || !state) return null
+  // The saved queue is read on the client only: wait for hydration.
+  if (!hasMounted || item?.kind !== 'trailer' || !state) return null
 
   const { youtubeId } = item.payload
   const isConnected = isTrailerConnected(status, position)

@@ -24,6 +24,9 @@ export interface EpisodeDockBarViewProps {
   /** Hover preview bubble of the timeline. */
   renderPreview?: (seconds: number) => ReactNode
   isMuted: boolean
+  /** Volume, 0-1; with `onVolume` it adds the expanding slider. */
+  volume?: number
+  onVolume?: (volume: number) => void
   canPrevious: boolean
   canNext: boolean
   canPip: boolean

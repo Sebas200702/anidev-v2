@@ -1,5 +1,5 @@
 /**
- * SubtitleStylePanelView — the «Estilo de subtítulos» drawer, presentational.
+ * SubtitleStylePanelView — the «Subtitle style» drawer, presentational.
  *
  * @module domains/player/components/SubtitleStylePanel/SubtitleStylePanelView
  * @remarks
@@ -28,17 +28,17 @@ export function SubtitleStylePanelView({
 }: SubtitleStylePanelViewProps) {
   return (
     <aside
-      aria-label="Estilo de subtítulos"
+      aria-label="Subtitle style"
       data-subtitle-style-panel
       className="bg-surface-raised pointer-events-auto absolute inset-y-0 right-0 z-30 flex w-[300px] max-w-full flex-col gap-3.5 overflow-y-auto border-l-2 border-neutral-700 p-3.5"
     >
       <div className="flex items-center gap-2">
         <h4 className="font-label flex-1 text-sm font-bold tracking-[0.14em] text-neutral-50 uppercase">
-          Estilo de subtítulos
+          Subtitle style
         </h4>
         <button
           type="button"
-          aria-label="Cerrar"
+          aria-label="Close"
           onClick={onClose}
           className="focus-visible:outline-focus cursor-pointer text-neutral-300 hover:text-neutral-50 focus-visible:outline-2"
         >
@@ -52,14 +52,14 @@ export function SubtitleStylePanelView({
           onClick={onReset}
           className="button-ghost focus-visible:outline-focus h-9 cursor-pointer px-3 text-xs focus-visible:outline-2"
         >
-          Restablecer
+          Reset
         </button>
         <button
           type="button"
           onClick={onClose}
           className="button-primary focus-visible:outline-focus h-9 flex-1 cursor-pointer text-xs focus-visible:outline-2"
         >
-          Listo
+          Done
         </button>
       </div>
     </aside>

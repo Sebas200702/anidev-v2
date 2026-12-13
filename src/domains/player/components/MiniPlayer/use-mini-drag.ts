@@ -122,7 +122,7 @@ export const useMiniDrag = (
       )
       savePosition(position)
       settleCard(card, position)
-      setAnnouncement(`Mini-reproductor ${describePosition(position)}`)
+      setAnnouncement(`Mini player ${describePosition(position)}`)
     },
     [cardRef]
   )

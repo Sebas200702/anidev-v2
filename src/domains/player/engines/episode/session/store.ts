@@ -61,7 +61,7 @@ export const createEmptySession = (): EpisodeSession => ({
   subtitles: [],
   subtitleLanguage: null,
   isSubtitleOff: false,
-  originalLabel: 'Japonés',
+  originalLabel: 'Japanese',
   chapters: [],
   preview: { kind: 'none' },
   cues: [],

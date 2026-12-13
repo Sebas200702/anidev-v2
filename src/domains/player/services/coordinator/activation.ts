@@ -12,6 +12,21 @@ import { fail, onEvent } from './events'
 const isAbort = (error: unknown) =>
   error instanceof DOMException && error.name === 'AbortError'
 
+/**
+ * Releases the engine of the previous item when the new one needs another
+ * kind: stops listening, pauses, then destroys it (detaches its media element,
+ * flushes and ends its progress tracking) so two engines never share the surface.
+ */
+const retireOutgoing = (ctx: CoordinatorContext, nextKind: string) => {
+  const { engine } = ctx
+  if (!engine || engine.kind === nextKind) return
+  ctx.stopEngine()
+  ctx.stopEngine = () => {}
+  engine.pause()
+  ctx.engine = undefined
+  void ctx.registry.release(engine.kind)
+}
+
 /** Loads `uid` on its engine from the saved position and plays it. */
 export const activate = async (
   ctx: CoordinatorContext,
@@ -22,6 +37,7 @@ export const activate = async (
   const item = state.queue.items[uid]
   if (!item) return
   ctx.abort?.abort()
+  retireOutgoing(ctx, item.kind)
   const mine = new AbortController()
   ctx.abort = mine
   ctx.activeUid = uid

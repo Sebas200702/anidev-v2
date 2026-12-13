@@ -27,7 +27,7 @@ describe('createSuspendGate', () => {
 
   it('suspends the enhancer when a cast session starts and resumes on stop', async () => {
     const google = fakeBackend('google', async (_t, hooks) => {
-      hooks.onConnected('Sala')
+      hooks.onConnected('Living room')
       return fakeControl().control
     })
     const controller = makeController(google.backend)

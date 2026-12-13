@@ -21,15 +21,15 @@ describe('EpisodeDockBarView', () => {
   it('shows the four tickets and the metadata line', () => {
     expect(html).toContain('SUB · ES')
     expect(html).toContain('720P')
-    expect(html).toContain('Mejora')
+    expect(html).toContain('Enhance')
     expect(html).toContain('1×')
     expect(html).toContain('Sousou no Frieren · E03')
-    expect(html).toContain('Apertura · saltar a 01:36')
+    expect(html).toContain('Opening · skip to 01:36')
   })
 
-  it('opens a MEJORA menu that reads No while the filters are off', () => {
+  it('opens an ENHANCE menu that reads Off while the filters are off', () => {
     expect(html).toMatch(
-      /aria-haspopup="menu"[^>]*>(?:(?!<\/button>).)*Mejora(?:(?!<\/button>).)*No/
+      /aria-haspopup="menu"[^>]*>(?:(?!<\/button>).)*Enhance(?:(?!<\/button>).)*Off/
     )
     expect(html).not.toContain('Disponible pronto')
   })
@@ -47,7 +47,7 @@ describe('LanguageMenuContent', () => {
     onSelectServer: noop,
   }
 
-  it('lists the manual server only under Avanzado, and only with several', () => {
+  it('lists the manual server only under Advanced, and only with several', () => {
     const servers = [
       { id: '1.a.sub', name: 'Kiwi' },
       { id: '1.b.sub', name: 'Servidor 2' },
@@ -59,7 +59,7 @@ describe('LanguageMenuContent', () => {
         activeServerId="1.a.sub"
       />
     )
-    expect(many).toContain('Avanzado · Servidor')
+    expect(many).toContain('Advanced · Server')
     expect(many).toContain('Kiwi')
     const one = renderToStaticMarkup(
       <LanguageMenuContent {...props} servers={servers.slice(0, 1)} />
@@ -78,7 +78,7 @@ describe('EpisodeOverlayView', () => {
   it('shows the skip ticket, the restart ticket and the ask card', () => {
     const html = renderToStaticMarkup(
       <EpisodeOverlayView
-        skip={{ segment: 'apertura', onSkip: noop }}
+        skip={{ segment: 'opening', onSkip: noop }}
         restart={{ onRestart: noop }}
         resumeCard={{
           savedLabel: '04:02',
@@ -89,10 +89,10 @@ describe('EpisodeOverlayView', () => {
         }}
       />
     )
-    expect(html).toContain('Omitir apertura')
-    expect(html).toContain('Desde el inicio')
-    expect(html).toContain('¿Retomar en 04:02?')
-    expect(html).toContain('Continuar · 6 s')
+    expect(html).toContain('Skip opening')
+    expect(html).toContain('From the start')
+    expect(html).toContain('Resume at <b class="text-editorial-ink">04:02</b>?')
+    expect(html).toContain('Continue · 6 s')
   })
 
   it('shows the next-episode card with its countdown in the ticket', () => {
@@ -108,9 +108,9 @@ describe('EpisodeOverlayView', () => {
         }}
       />
     )
-    expect(html).toContain('Siguiente · Ep. 4')
-    expect(html).toContain('Reproducir ya · 8 s')
-    expect(html).toContain('Cancelar')
+    expect(html).toContain('Next · Ep. 4')
+    expect(html).toContain('Play now · 8 s')
+    expect(html).toContain('Cancel')
   })
 
   it('renders nothing but wrappers when there is nothing to offer', () => {

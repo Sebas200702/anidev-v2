@@ -21,6 +21,7 @@ import {
   usePlayerStore,
 } from '@player/stores/use-player-store'
 import { playerStore } from '@player/stores/use-player-store/store'
+import { lyricsPrefsStore, useLyricsPrefs } from '@player/services/lyrics'
 import { formatClock } from '@player/utils/format-time'
 import { getPositionAt } from '@player/utils/playback-position'
 import { createPortal } from 'react-dom'
@@ -33,6 +34,11 @@ const IDLE_MS = 3000
 export interface MusicFullscreenBarProps {
   target: HTMLElement
 }
+
+const setVolume = (volume: number) =>
+  playerStore.setState((state) => ({
+    prefs: { ...state.prefs, volume, isMuted: false },
+  }))
 
 const toggleMute = () =>
   playerStore.setState((state) => ({
@@ -47,6 +53,8 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
   const duration = usePlaybackDuration()
   const session = useMusicSession((state) => state)
   const isMuted = usePlayerStore((state) => state.prefs.isMuted)
+  const volume = usePlayerStore((state) => state.prefs.volume)
+  const isLyricsVisible = useLyricsPrefs((state) => state.isVisible)
   const isIdle = useIdle(IDLE_MS)
   if (item?.kind !== 'music') return null
   return createPortal(
@@ -60,6 +68,8 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
       hasVideo={session.hasVideo}
       isSwitching={session.isSwitching}
       isMuted={isMuted}
+      volume={volume}
+      isLyricsVisible={isLyricsVisible}
       isHidden={isIdle && status === 'playing'}
       timelineOverlay={<MusicLoopMarkers />}
       cast={session.mode === 'video' ? <CastButton /> : undefined}
@@ -76,6 +86,8 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
       }
       onNext={() => dispatch({ type: 'next', reason: 'user' })}
       onToggleMute={toggleMute}
+      onVolume={setVolume}
+      onToggleLyrics={() => lyricsPrefsStore.getState().toggleVisible()}
       onMode={(mode) => void musicControls.setMode(mode)}
       onExit={toggleFullscreen}
     />,

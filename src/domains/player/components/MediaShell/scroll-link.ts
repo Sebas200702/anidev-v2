@@ -43,7 +43,13 @@ export const computeScrollLink = (
   scrollMax: `${Math.max(0, scroller.scrollHeight - scroller.clientHeight)}px`,
 })
 
-/** Whether the browser can drive an animation from a hoisted scroll timeline. */
+/**
+ * Whether the browser can drive an animation from a hoisted scroll timeline.
+ *
+ * @remarks
+ * `utilities.css` declares the animation as longhands so the minifier cannot
+ * fold the timeline into a shorthand some engines reject.
+ */
 export const isScrollLinkSupported = (): boolean =>
   typeof CSS !== 'undefined' &&
   CSS.supports('animation-timeline: scroll()') &&

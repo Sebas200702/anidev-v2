@@ -17,12 +17,15 @@ const setCrossfade = (seconds: number) =>
 
 /** Notice the surface shows when a change could not be applied. */
 export const getMusicNotice = (notice?: string): string | undefined => {
-  if (notice === 'no-video') return 'Este tema no tiene video'
-  return notice ? 'No se pudo cambiar' : undefined
+  if (notice === 'no-video') return 'This track has no video'
+  return notice ? "Couldn't switch" : undefined
 }
 
 /** Tickets row and the notice of the music session. */
-export const useMusicTickets = () => {
+export const useMusicTickets = (queue: {
+  count: number
+  onQueue: () => void
+}) => {
   const session = useMusicSession((state) => state)
   const crossfadeSeconds = usePlayerStore(
     (state) => state.prefs.crossfadeSeconds
@@ -41,6 +44,8 @@ export const useMusicTickets = () => {
         crossfadeSeconds={crossfadeSeconds}
         isLyricsVisible={isLyricsVisible}
         isNormalized={session.normalize}
+        queueCount={queue.count}
+        onQueue={queue.onQueue}
         onMode={(mode) => void musicControls.setMode(mode)}
         onVersion={(version) => void musicControls.setVersion(version)}
         onResolution={(value) => void musicControls.setResolution(value)}

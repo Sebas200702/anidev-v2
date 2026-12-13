@@ -17,18 +17,18 @@ const off = DEFAULT_FILTER_SETTINGS
 const on = { ...off, enabled: true, upscaler: 'anime4k-light' as const }
 
 describe('enhanceTicketValue', () => {
-  it('reads No while off and the filter name while on', () => {
-    expect(enhanceTicketValue(off)).toBe('No')
+  it('reads Off while off and the filter name while on', () => {
+    expect(enhanceTicketValue(off)).toBe('Off')
     expect(enhanceTicketValue(on)).toBe('Anime4K')
     expect(enhanceTicketValue({ ...on, upscaler: 'cas' })).toBe('CAS')
   })
 
   it('falls back to the preset name when no upscaler runs', () => {
-    expect(enhanceTicketValue({ ...on, upscaler: 'off' })).toBe('Personalizado')
+    expect(enhanceTicketValue({ ...on, upscaler: 'off' })).toBe('Custom')
   })
 
   it('shows the preset name for a preset', () => {
-    expect(enhanceTicketValue({ ...on, preset: 'saver' })).toBe('Ahorro')
+    expect(enhanceTicketValue({ ...on, preset: 'saver' })).toBe('Saver')
   })
 })
 
@@ -65,16 +65,16 @@ describe('buildEnhanceMenu', () => {
     expect(menu.offChecked).toBe(false)
     expect(menu.filters.find((row) => row.isChecked)?.id).toBe('anime4k-light')
     expect(menu.presets.map((row) => row.label)).toEqual([
-      'Ahorro',
-      'Equilibrado',
-      'Máxima calidad',
+      'Saver',
+      'Balanced',
+      'Max quality',
     ])
   })
 
   it('hints when the source is low resolution', () => {
     const menu = buildEnhanceMenu({ settings: off, caps, sourceHeight: 720 })
     expect(menu.hint).toBe(
-      'Este vídeo llega en 720p; puedes mejorarlo en tu dispositivo.'
+      'This video is 720p; you can enhance it on your device.'
     )
     expect(
       buildEnhanceMenu({ settings: off, caps, sourceHeight: 1080 }).hint

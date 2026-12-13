@@ -42,3 +42,26 @@ describe('toQueueIndex', () => {
     expect(toQueueIndex(queue, 0)).toBe(2)
   })
 })
+
+describe('getQueueRows labels and kinds', () => {
+  it('writes the kind and duration of an episode, in English', () => {
+    const episode = {
+      ...makeItem('e'),
+      kind: 'episode',
+      payload: { number: 2 },
+      durationSeconds: 1440,
+    } as never
+    const { current: row } = getQueueRows(
+      run([{ type: 'enqueue', item: episode }])
+    )
+    expect(row?.label).toBe('EP 2 · 24 MIN')
+    expect(row?.kind).toBe('episode')
+  })
+
+  it('names songs with their artist and keeps the music kind', () => {
+    const song = { ...makeItem('s'), subtitle: 'YOASOBI' } as never
+    const { current } = getQueueRows(run([{ type: 'enqueue', item: song }]))
+    expect(current?.label).toBe('SONG · YOASOBI')
+    expect(current?.kind).toBe('music')
+  })
+})

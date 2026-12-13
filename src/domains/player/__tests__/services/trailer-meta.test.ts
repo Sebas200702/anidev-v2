@@ -13,8 +13,8 @@ import { describe, expect, it, vi } from 'vitest'
 
 describe('parseOEmbed', () => {
   it('reads the title and the channel', () => {
-    expect(parseOEmbed({ title: ' Tráiler ', author_name: 'TOHO' })).toEqual({
-      title: 'Tráiler',
+    expect(parseOEmbed({ title: ' Trailer ', author_name: 'TOHO' })).toEqual({
+      title: 'Trailer',
       author: 'TOHO',
     })
   })

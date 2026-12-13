@@ -6,15 +6,24 @@
 import type { MediaItem, QueueState } from '@player/types'
 import { getCurrentUid } from '@player/services/queue'
 import { formatClock } from '@player/utils/format-time'
+import { getMangaExtras, getMangaRowTitle } from './manga-rows'
 import type { QueueRowData } from './QueueRow'
 
 /** Kind label of a row, in the product language. */
 export const getRowLabel = (item: MediaItem): string => {
   const detail = (text?: string) => (text ? ` · ${text}` : '')
-  if (item.kind === 'music') return `TEMA${detail(item.subtitle)}`
-  if (item.kind === 'episode') return `EP ${item.payload.number}`
-  if (item.kind === 'trailer') return 'TRÁILER'
-  return `MANGA${detail(item.subtitle)}`
+  const minutes = item.durationSeconds
+    ? ` · ${Math.max(1, Math.round(item.durationSeconds / 60))} MIN`
+    : ''
+  if (item.kind === 'music') return `SONG${detail(item.subtitle)}`
+  if (item.kind === 'episode') return `EP ${item.payload.number}${minutes}`
+  if (item.kind === 'trailer') {
+    const clock = item.durationSeconds
+      ? detail(formatClock(item.durationSeconds))
+      : ''
+    return `TRAILER${clock}`
+  }
+  return 'MANGA'
 }
 
 const toRow = (
@@ -22,8 +31,9 @@ const toRow = (
   flags: Pick<QueueRowData, 'isCurrent' | 'isHistory'> = {}
 ): QueueRowData => ({
   uid: item.uid,
-  title: item.title,
+  title: getMangaRowTitle(item),
   label: getRowLabel(item),
+  kind: item.kind,
   artworkUrl: item.artworkUrl,
   ...flags,
 })
@@ -51,11 +61,12 @@ export const getQueueRows = (queue: QueueState) => {
     (total, item) => total + (item.durationSeconds ?? 0),
     0
   )
-  const count = `${queued.length} ${queued.length === 1 ? 'ítem' : 'ítems'}`
+  const count = `${queued.length} ${queued.length === 1 ? 'item' : 'items'}`
   return {
     current: current ? toRow(current, { isCurrent: true }) : undefined,
     upcoming: upcoming.map((item) => toRow(item)),
     history: history.map((item) => toRow(item, { isHistory: true })),
+    ...getMangaExtras(current, upcoming),
     summary: seconds > 0 ? `${count} · ${formatClock(seconds)}` : count,
     isShuffle: queue.shuffle.enabled,
     repeat: queue.repeat,

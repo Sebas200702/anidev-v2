@@ -14,6 +14,7 @@ import {
   QUEUE_STORAGE_KEY,
 } from '@player/constants'
 import type { PlayerPrefs, QueueState } from '@player/types'
+import { migrateLegacyOrigins, readPageDockItem } from './origins'
 import { sanitizePrefs } from './prefs'
 import { createSnapshot, parseSnapshot, type QueueSnapshot } from './snapshot'
 
@@ -49,8 +50,12 @@ export const writePrefs = (prefs: PlayerPrefs): void =>
   writeJson(() => localStorage, PREFS_STORAGE_KEY, prefs)
 
 /** Reads the stored queue snapshot, or `undefined` if absent or invalid. */
-export const readQueueSnapshot = (): QueueSnapshot | undefined =>
-  parseSnapshot(readJson(() => sessionStorage, QUEUE_STORAGE_KEY))
+export const readQueueSnapshot = (): QueueSnapshot | undefined => {
+  const snapshot = parseSnapshot(
+    readJson(() => sessionStorage, QUEUE_STORAGE_KEY)
+  )
+  return snapshot && migrateLegacyOrigins(snapshot, readPageDockItem())
+}
 
 /** Stores `queue` with the current playback `position` (seconds). */
 export const writeQueueSnapshot = (queue: QueueState, position: number): void =>

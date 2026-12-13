@@ -11,11 +11,12 @@
  */
 import {
   IconGripVertical,
-  IconMusic,
   IconPlayerTrackNext,
   IconX,
 } from '@tabler/icons-react'
+import { QueueThumb } from './QueueThumb'
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
+import type { MediaKind } from '@player/types'
 
 /** Display data of one row. */
 export interface QueueRowData {
@@ -23,6 +24,8 @@ export interface QueueRowData {
   title: string
   /** Kind label, for example `TEMA · YOASOBI`. */
   label: string
+  /** Defaults to `music` (fixtures omit it). */
+  kind?: MediaKind
   artworkUrl?: string
   isCurrent?: boolean
   isHistory?: boolean
@@ -55,6 +58,7 @@ export function QueueRow({
   uid,
   title,
   label,
+  kind = 'music',
   artworkUrl,
   isCurrent = false,
   isHistory = false,
@@ -71,21 +75,20 @@ export function QueueRow({
   return (
     <li
       data-queue-row={uid}
-      data-preview-card={isCurrent ? undefined : ''}
       data-dragging={dragStyle ? '' : undefined}
       style={dragStyle}
       className="group/row relative data-dragging:fixed data-dragging:top-(--y) data-dragging:left-(--x) data-dragging:z-40 data-dragging:w-(--w) data-dragging:translate-y-(--dy) data-dragging:shadow-lift"
     >
       <div
-        className={`bg-surface-raised flex items-center gap-1 rounded-editorial border p-2 transition-colors group-data-dragging/row:border-brand-400 ${
-          isCurrent ? 'border-neutral-700 bg-white/5' : 'border-neutral-900'
+        className={`flex items-center gap-1 rounded-editorial border p-2 transition-colors hover:bg-white/5 group-data-dragging/row:border-brand-400 group-data-dragging/row:bg-surface-overlay ${
+          isCurrent ? 'border-neutral-700 bg-white/5' : 'border-transparent'
         } ${isHistory ? 'opacity-70' : ''}`}
       >
         {editing ? (
           <button
             type="button"
             data-queue-grip
-            aria-label={`Reordenar ${title}`}
+            aria-label={`Reorder ${title}`}
             onPointerDown={(event) => editing.onGripDown(event, uid)}
             onKeyDown={onKeyDown}
             className={`${ICON_BUTTON} -ml-1 w-6 cursor-grab touch-none active:cursor-grabbing ${REVEAL}`}
@@ -96,21 +99,12 @@ export function QueueRow({
         <button
           type="button"
           aria-current={isCurrent ? 'true' : undefined}
-          aria-label={isCurrent ? undefined : `Reproducir ${title}`}
+          aria-label={isCurrent ? undefined : `Play ${title}`}
           onClick={() => onSelect(uid)}
           onKeyDown={onKeyDown}
           className="focus-visible:outline-focus flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-editorial text-left focus-visible:outline-2 focus-visible:outline-offset-2"
         >
-          <span className="bg-surface relative grid size-[54px] shrink-0 place-items-center overflow-hidden rounded-editorial">
-            {artworkUrl ? (
-              <img src={artworkUrl} alt="" className="size-full object-cover" />
-            ) : (
-              <IconMusic
-                aria-hidden="true"
-                className="size-5 text-neutral-400"
-              />
-            )}
-          </span>
+          <QueueThumb kind={kind} artworkUrl={artworkUrl} />
           <span className="flex min-w-0 flex-col gap-1">
             <span
               className={`font-label truncate text-[11px] tracking-[0.16em] uppercase ${
@@ -127,7 +121,7 @@ export function QueueRow({
             {editing.onPlayNext ? (
               <button
                 type="button"
-                aria-label={`Reproducir ${title} a continuación`}
+                aria-label={`Play ${title} next`}
                 className={ICON_BUTTON}
                 onClick={() => editing.onPlayNext?.(uid)}
               >
@@ -136,7 +130,7 @@ export function QueueRow({
             ) : null}
             <button
               type="button"
-              aria-label={`Quitar ${title} de la cola`}
+              aria-label={`Remove ${title} from queue`}
               className={ICON_BUTTON}
               onClick={() => editing.onRemove(uid)}
             >

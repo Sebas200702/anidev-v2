@@ -72,6 +72,12 @@ export interface MediaItemBase {
   durationSeconds?: number
   transition: TransitionPolicy
   context?: QueueContext
+  /**
+   * Who queued the item: `auto` for upcoming episodes/chapters the player
+   * enqueued itself (dropped with their context), `user` or missing for
+   * anything the user added (kept across context changes).
+   */
+  origin?: 'auto' | 'user'
 }
 
 /** Anime episode queue item. */

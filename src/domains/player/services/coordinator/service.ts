@@ -62,6 +62,8 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
       }
     } else if (uid !== ctx.activeUid) {
       const taken = ctx.incoming?.uid === uid ? ctx.incoming : undefined
+      // A prepared engine nobody took over must not keep playing on its own.
+      if (ctx.incoming && !taken) ctx.incoming.engine.destroy()
       ctx.incoming = undefined
       if (taken) adopt(ctx, taken, uid)
       else void activate(ctx, uid, false)
