@@ -9,6 +9,10 @@
  */
 import { IconCheck } from '@tabler/icons-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
+import {
+  getMenuPositionClass,
+  useMenuPlacement,
+} from '../TicketMenu/use-menu-placement'
 
 /** One radio entry. */
 export interface TrailerMenuItem {
@@ -38,6 +42,8 @@ export const TICKET =
 export function TrailerMenu(props: TrailerMenuProps) {
   const [isOpen, setIsOpen] = useState(false)
   const rootRef = useRef<HTMLSpanElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const position = useMenuPlacement(isOpen, rootRef, menuRef)
   const isDisabled = props.disabledReason !== undefined
 
   useEffect(() => {
@@ -71,9 +77,10 @@ export function TrailerMenu(props: TrailerMenuProps) {
       </button>
       {isOpen ? (
         <div
+          ref={menuRef}
           role="menu"
           aria-label={props.title}
-          className="border-border-strong bg-surface-raised shadow-lift absolute top-full left-0 z-20 mt-2 w-56 rounded-editorial border-2 p-1"
+          className={`border-border-strong bg-surface-raised shadow-lift absolute z-20 w-56 rounded-editorial border-2 p-1 ${getMenuPositionClass(position)}`}
         >
           <p className="font-label px-3 py-2 text-[10px] tracking-[0.16em] text-neutral-400 uppercase">
             {props.title}

@@ -13,3 +13,9 @@ export {
 } from './styles'
 export { TicketMenu } from './TicketMenu'
 export type { TicketMenuProps } from './TicketMenu'
+export {
+  computeMenuPosition,
+  getMenuPositionClass,
+  useMenuPlacement,
+} from './use-menu-placement'
+export type { MenuPosition, PlacementInput } from './use-menu-placement'

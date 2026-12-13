@@ -1,10 +1,10 @@
 /**
- * TicketMenu — a text ticket that opens a menu downward.
+ * TicketMenu — a text ticket that opens a menu below or above it.
  *
  * @module domains/player/components/TicketMenu/TicketMenu
  * @remarks
  * `[icon] LABEL value ▾` (shared-patterns 15.6). The menu opens below the
- * ticket, closes on Escape and outside clicks, and arrow keys move focus
+ * ticket (or above it when there is no room, see `useMenuPlacement`), closes on Escape and outside clicks, and arrow keys move focus
  * between its rows. Presentational: the content comes as children.
  */
 import { IconChevronDown } from '@tabler/icons-react'
@@ -17,6 +17,7 @@ import {
   useState,
 } from 'react'
 import { MENU_CLASS, TICKET_CLASS } from './styles'
+import { getMenuPositionClass, useMenuPlacement } from './use-menu-placement'
 
 /** Props of {@link TicketMenu}. */
 export interface TicketMenuProps {
@@ -28,8 +29,8 @@ export interface TicketMenuProps {
   isDisabled?: boolean
   /** Outlines the ticket in `brand-300` while its feature is on. */
   isHighlighted?: boolean
-  /** Menus open downward; fullscreen opens them upward. */
-  placement?: 'bottom' | 'top'
+  /** Forces a side; `auto` (default) flips upward when there is no room below. */
+  placement?: 'auto' | 'bottom' | 'top'
   children: ReactNode
 }
 
@@ -41,11 +42,13 @@ export function TicketMenu({
   menuLabel,
   isDisabled,
   isHighlighted,
-  placement = 'bottom',
+  placement = 'auto',
   children,
 }: TicketMenuProps) {
   const [isOpen, setIsOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const position = useMenuPlacement(isOpen, rootRef, menuRef, placement)
 
   useEffect(() => {
     if (!isOpen) return
@@ -110,12 +113,13 @@ export function TicketMenu({
       </button>
       {isOpen ? (
         <div
+          ref={menuRef}
           role="menu"
           tabIndex={-1}
           onKeyDown={onKeyDown}
           onClick={closeOnPick}
           aria-label={menuLabel}
-          className={`${MENU_CLASS} ${placement === 'top' ? 'top-auto bottom-full mt-0 mb-2' : ''}`}
+          className={`${MENU_CLASS} ${getMenuPositionClass(position)}`}
         >
           {children}
         </div>

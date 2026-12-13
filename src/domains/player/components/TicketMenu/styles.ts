@@ -12,9 +12,9 @@ export const TICKET_CLASS =
 export const QUIET_CLASS =
   'focus-visible:outline-focus grid size-9 cursor-pointer place-items-center rounded-editorial text-neutral-300 transition-colors hover:bg-white/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 aria-pressed:text-editorial-ink disabled:cursor-not-allowed disabled:opacity-40'
 
-/** Menu panel opened by a ticket. */
+/** Menu panel opened by a ticket; position comes from `getMenuPositionClass`. */
 export const MENU_CLASS =
-  'bg-surface-overlay absolute top-full left-0 z-20 mt-2 flex max-h-80 min-w-52 flex-col gap-0.5 overflow-y-auto rounded-editorial border-2 border-neutral-500 py-1.5'
+  'bg-surface-overlay absolute z-20 flex max-h-80 min-w-52 flex-col gap-0.5 overflow-y-auto rounded-editorial border-2 border-neutral-500 py-1.5'
 
 /** Section heading inside a menu. */
 export const MENU_HEADING_CLASS =

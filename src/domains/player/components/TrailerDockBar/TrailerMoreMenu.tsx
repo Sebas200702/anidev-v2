@@ -5,11 +5,15 @@
  * @remarks
  * Below `sm` the ticket row does not fit (shared-patterns 15.6): subtitles,
  * speed, the informational quality and "Abrir en YouTube" collapse into this
- * popover, which opens downward, closes on Escape and outside press, and
+ * popover, which opens below (or above when short on room), closes on Escape and outside press, and
  * keeps the same choices as the desktop tickets.
  */
 import { IconCheck, IconDots, IconExternalLink } from '@tabler/icons-react'
 import { useEffect, useRef, useState } from 'react'
+import {
+  getMenuPositionClass,
+  useMenuPlacement,
+} from '../TicketMenu/use-menu-placement'
 import { getCaptionsLabel, getQualityLabel, getSpeedLabel } from './helpers'
 import { TICKET } from './TrailerMenu'
 import type { TrailerTicketsProps } from './TrailerTickets'
@@ -44,6 +48,8 @@ function MoreItem({ label, isChecked, onSelect }: MoreItemProps) {
 export function TrailerMoreMenu(props: TrailerTicketsProps) {
   const [isOpen, setIsOpen] = useState(false)
   const rootRef = useRef<HTMLSpanElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const position = useMenuPlacement(isOpen, rootRef, menuRef)
   const tracks = props.captions?.tracks ?? []
   const choose = (apply: () => void) => () => {
     apply()
@@ -80,9 +86,10 @@ export function TrailerMoreMenu(props: TrailerTicketsProps) {
       </button>
       {isOpen ? (
         <div
+          ref={menuRef}
           role="menu"
           aria-label="Más opciones del tráiler"
-          className="border-border-strong bg-surface-raised shadow-lift absolute top-full left-0 z-20 mt-2 w-64 rounded-editorial border-2 p-1"
+          className={`border-border-strong bg-surface-raised shadow-lift absolute z-20 w-64 rounded-editorial border-2 p-1 ${getMenuPositionClass(position)}`}
         >
           <p className={HEADING}>
             Subtítulos · {getCaptionsLabel(props.captions)}
