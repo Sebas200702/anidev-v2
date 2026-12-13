@@ -3,7 +3,11 @@
  *
  * @module domains/player/__tests__/services/preview-slot
  */
-import { createPreviewSlot } from '@player/services/preview'
+import {
+  createPreviewSlot,
+  clearUnavailablePreviews,
+  isPreviewUnavailable,
+} from '@player/services/preview'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { createStore } from 'zustand/vanilla'
@@ -36,6 +40,7 @@ const setup = () => {
 }
 
 beforeEach(() => {
+  clearUnavailablePreviews()
   audio = new FakeAudio()
   controls = { play: vi.fn(), pause: vi.fn() }
   logPlay = vi.fn()
@@ -129,7 +134,7 @@ describe('preview slot', () => {
     const { slot } = setup()
     await slot.start(7)
     expect(audio.src).toBe('/media/music/7/audio')
-    expect(audio.preload).toBe('auto')
+    expect(audio.preload).toBe('metadata')
     audio = new FakeAudio()
     audio.readyState = 1
     await slot.start(8, { audioUrl: '/media/music/8/audio?x=1' })
@@ -194,7 +199,7 @@ describe('preview slot', () => {
     slot.prime(7, { duration: 100 })
     expect(audio.play).not.toHaveBeenCalled()
     expect(audio.currentTime).toBe(30)
-    expect(audio.preload).toBe('auto')
+    expect(audio.preload).toBe('metadata')
   })
 
   it('moves a primed element to the window when its metadata loads', () => {
@@ -239,7 +244,7 @@ describe('preview slot', () => {
     slot.prime(7)
     expect(created).toHaveLength(1)
     expect(created[0].src).toBe('/media/music/7/audio')
-    expect(created[0].preload).toBe('auto')
+    expect(created[0].preload).toBe('metadata')
     expect(created[0].play).not.toHaveBeenCalled()
     await slot.start(7)
     expect(created).toHaveLength(1)
@@ -309,13 +314,14 @@ describe('preview slot', () => {
     expect(store.getState()).toMatchObject({ musicId: 8, status: 'playing' })
   })
 
-  it('stays silent when autoplay is blocked', async () => {
+  it('shows the error without retrying when autoplay is blocked', async () => {
     audio.play.mockRejectedValueOnce(
       new DOMException('blocked', 'NotAllowedError')
     )
     const { slot, store } = setup()
     await slot.start(7)
-    expect(store.getState().status).toBe('idle')
+    expect(store.getState().status).toBe('error')
+    expect(isPreviewUnavailable(7)).toBe(false)
   })
 
   it('shows an error when playback is refused and still resumes the queue', async () => {

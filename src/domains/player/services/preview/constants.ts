@@ -8,7 +8,7 @@
 export const PREVIEW_MAX_SECONDS = 30
 
 /** Most audio elements kept buffered ahead of a click (least recent drops). */
-export const PREVIEW_PRIME_MAX = 8
+export const PREVIEW_PRIME_MAX = 3
 
 /** A card must stay visible this long before its audio is buffered. */
 export const PREVIEW_VISIBLE_DELAY_MS = 150

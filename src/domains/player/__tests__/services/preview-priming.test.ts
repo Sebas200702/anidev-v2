@@ -5,6 +5,7 @@
  * @module domains/player/__tests__/services/preview-priming
  */
 import {
+  PREVIEW_PRIME_MAX,
   createPreviewPrimer,
   observePreviewTarget,
 } from '@player/services/preview'
@@ -41,6 +42,14 @@ describe('preview primer', () => {
     primer.prime(4)
     expect(discard).toHaveBeenCalledTimes(1)
     expect(discard).toHaveBeenCalledWith(created[1])
+  })
+
+  it('keeps three primed elements by default', () => {
+    expect(PREVIEW_PRIME_MAX).toBe(3)
+    const primer = createPreviewPrimer(build, discard)
+    for (const id of [1, 2, 3, 4]) primer.prime(id)
+    expect(discard).toHaveBeenCalledTimes(1)
+    expect(discard).toHaveBeenCalledWith(created[0])
   })
 
   it('release frees the element of a track', () => {

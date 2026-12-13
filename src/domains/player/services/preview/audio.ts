@@ -13,12 +13,13 @@ export const getPreviewAudioUrl = (
   source?: PreviewSource
 ): string => source?.audioUrl ?? `/media/music/${musicId}/audio`
 
-/** Points `element` at `url` and asks the browser to buffer it eagerly. */
+/** Points `element` at `url` and asks the browser for its metadata only (a
+ * 30 s preview must not download whole files). */
 export const loadPreviewAudio = (
   element: HTMLAudioElement,
   url: string
 ): HTMLAudioElement => {
-  element.preload = 'auto'
+  element.preload = 'metadata'
   element.src = url
   return element
 }

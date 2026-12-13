@@ -7,7 +7,7 @@
  * card's `audioUrl`) through its own audio element, never through an engine,
  * the queue or the mini-player. The window starts at 30% of tracks longer
  * than 40 s, otherwise at 0 (`computePreviewStart`). `prime` buffers the
- * audio ahead of `start` (cards in view, button press or focus), and `start`
+ * audio ahead of `start` (card hover, focus or touch, button press), and `start`
  * calls `play()` synchronously on it, so the start is instant. If the main
  * player was playing it is paused while the preview runs and resumed when the
  * preview ends or is stopped. If the viewer starts the main player meanwhile
@@ -30,6 +30,7 @@ import { createPreviewPrimer } from './primer'
 import { discard, watchMainPlay } from './step-aside'
 import { previewStore } from './store'
 import type { PreviewSource, PreviewState } from './types'
+import { markPreviewUnavailable } from './unavailable'
 
 /** Collaborators of {@link createPreviewSlot}; defaults are the singletons. */
 export interface PreviewDeps {
@@ -121,6 +122,7 @@ export const createPreviewSlot = (deps: PreviewDeps = {}): PreviewSlot => {
     // One fresh element before giving up: a transient failure is common.
     const fail = (): Promise<void> => {
       if (attempt === 0) return begin(musicId, source, 1)
+      markPreviewUnavailable(musicId)
       finish(true, 'error')
       return Promise.resolve()
     }
@@ -159,10 +161,11 @@ export const createPreviewSlot = (deps: PreviewDeps = {}): PreviewSlot => {
       },
       (error: unknown) => {
         if (audio !== element) return
-        // Autoplay refused (no user activation yet): stay silent, no ring.
+        // Autoplay refused (no user activation yet): show the error, but the
+        // track is fine, so it is neither retried nor marked unavailable.
         const isBlocked =
           error instanceof DOMException && error.name === 'NotAllowedError'
-        if (isBlocked) return finish(true)
+        if (isBlocked) return finish(true, 'error')
         return fail()
       }
     )
