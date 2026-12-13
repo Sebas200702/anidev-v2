@@ -18,6 +18,7 @@
  * <MangaChapterList malId={2} state={state} language="en" page={1} />
  * ```
  */
+import { IconBook2 } from '@tabler/icons-react'
 import { SectionHeading } from '@components/section-heading'
 import type { MangaChaptersState } from '@manga/services/manga-chapters'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
@@ -143,8 +144,11 @@ const count = [
     <a
       href="#chapters"
       data-manga-resume-continue
-      class="button-primary px-3 py-1.5 text-[11px]">Continue</a
+      class="button-primary px-3 py-1.5 text-[11px]"
     >
+      <IconBook2 className="size-4" strokeWidth={2} aria-hidden="true" />
+      Continue
+    </a>
     {
       oldest && (
         <a

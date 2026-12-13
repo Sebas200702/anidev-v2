@@ -49,6 +49,7 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
       engine.play().catch(() => ctx.setStatus('paused'))
     else if (status === 'paused' && engineStatus === 'playing') {
       engine.pause()
+      ctx.crossfader.settle(engine)
       ctx.syncPosition()
     }
   }
@@ -59,6 +60,7 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
       if (ctx.activeUid !== undefined) {
         ctx.abort?.abort()
         ctx.engine?.pause()
+        ctx.crossfader.dispose()
         ctx.activeUid = undefined
       }
     } else if (uid !== ctx.activeUid) {

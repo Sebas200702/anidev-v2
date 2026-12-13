@@ -68,6 +68,7 @@ export const activate = async (
     const surface = ctx.getSurface()
     if (surface) target.attach(surface)
     target.setVolume(ctx.effectiveVolume())
+    ctx.crossfader.settle(target)
     if (state.playback.rate !== 1) target.setRate(state.playback.rate)
     await target.load(item, { startAt, signal: mine.signal })
     if (mine.signal.aborted) return
@@ -112,6 +113,8 @@ export const adopt = (
   discardWarmed(ctx)
   ctx.hasStarted = false
   ctx.patch({ details: undefined })
+  // A skip during a fade: the earlier outgoing engine goes now, never three at once.
+  ctx.crossfader.dispose()
   if (outgoing)
     ctx.crossfader.retire(
       outgoing,

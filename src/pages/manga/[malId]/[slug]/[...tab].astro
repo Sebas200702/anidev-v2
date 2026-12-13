@@ -21,6 +21,7 @@ import {
   MANGA_PAGE_TABS,
 } from '@manga/utils/manga-page'
 import type { MangaPageTab } from '@manga/utils/manga-page'
+import { IconBook2 } from '@tabler/icons-react'
 import Base from '@layouts/base-layout.astro'
 import { ShareButton } from '@shared/components'
 import {
@@ -93,6 +94,11 @@ const target = page && {
               href={buildChapterHref(page.full.malId, firstChapter.id)}
               class="button-primary justify-center"
             >
+              <IconBook2
+                className="size-5"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
               <span class="text-sm font-medium">Start reading</span>
             </a>
           )}

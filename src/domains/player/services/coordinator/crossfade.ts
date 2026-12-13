@@ -67,6 +67,13 @@ export interface Crossfader {
   retire(engine: MediaEngine, seconds: number): void
   /** Destroys every engine still fading out. */
   dispose(): void
+  /**
+   * Ends a running overlap on the spot: destroys the engines still fading
+   * out and jumps `keep` (the incoming one) to its target volume, so a pause
+   * or skip never leaves the old track audible or the new one half faded.
+   * Does nothing when no fade is running.
+   */
+  settle(keep?: MediaEngine): void
 }
 
 /** Creates a crossfader; nothing is allocated until `begin`. */
@@ -125,6 +132,13 @@ export const createCrossfader = ({
     },
     dispose() {
       for (const engine of [...retiring.keys()]) drop(engine)
+    },
+    settle(keep) {
+      if (retiring.size === 0) return
+      this.dispose()
+      if (!keep) return
+      if (keep.fadeTo) keep.fadeTo(getVolume(), 0)
+      else keep.setVolume(getVolume())
     },
   }
 }

@@ -156,4 +156,66 @@ describe('coordinator crossfade', () => {
     await flush()
     expect(outgoing.loaded.map((item) => item.uid)).toEqual(['a', 'b'])
   })
+
+  describe('during the overlap', () => {
+    const setStatus = (status: 'paused' | 'playing') =>
+      playerStore.setState((current) => ({
+        playback: { ...current.playback, status },
+      }))
+    const overlap = async () => {
+      const outgoing = await setup()
+      nearEnd(outgoing)
+      await flush()
+      return { outgoing, incoming: engines[1] }
+    }
+
+    it('pauses cleanly: the fading outgoing engine is destroyed at once', async () => {
+      const { outgoing, incoming } = await overlap()
+      incoming.fadeTo.mockClear()
+      setStatus('paused')
+      expect(incoming.pause).toHaveBeenCalled()
+      expect(outgoing.destroy).toHaveBeenCalled()
+      expect(incoming.fadeTo).toHaveBeenCalledWith(1, 0)
+    })
+
+    it('resumes only the incoming engine after a pause', async () => {
+      const { outgoing, incoming } = await overlap()
+      setStatus('paused')
+      setStatus('playing')
+      expect(incoming.play).toHaveBeenCalledTimes(2)
+      expect(outgoing.play).toHaveBeenCalledTimes(1)
+      expect(outgoing.destroy).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not touch volume when no fade is running', async () => {
+      const outgoing = await setup()
+      setStatus('paused')
+      expect(outgoing.destroy).not.toHaveBeenCalled()
+      expect(outgoing.fadeTo).not.toHaveBeenCalled()
+    })
+
+    it('drops the fading engine when the queue is cleared', async () => {
+      const { outgoing } = await overlap()
+      dispatch({ type: 'clear' })
+      expect(outgoing.destroy).toHaveBeenCalled()
+    })
+
+    it('retires the earlier outgoing engine at once on a skip', async () => {
+      const { outgoing, incoming } = await overlap()
+      dispatch({ type: 'enqueue', item: makeItem('c') })
+      dispatch({ type: 'next', reason: 'user' })
+      await flush()
+      expect(outgoing.destroy).toHaveBeenCalled()
+      expect(incoming.destroy).not.toHaveBeenCalled()
+      expect(incoming.fadeTo).toHaveBeenLastCalledWith(1, 0)
+    })
+  })
+
+  it('never crossfades under repeat one', async () => {
+    dispatch({ type: 'setRepeat', mode: 'one' })
+    const outgoing = await setup()
+    nearEnd(outgoing)
+    await flush()
+    expect(engines).toHaveLength(1)
+  })
 })
