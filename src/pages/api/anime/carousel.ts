@@ -15,6 +15,7 @@
  * @see {@link animeCarouselResponseSchema} — response validation schema
  * @see {@link animeCarouselService.getCarousel} — slide builder
  */
+import { withPublicCache } from '@http/public-cache'
 import {
   animeCarouselResponseSchema,
   getAnimeCarouselSchema,
@@ -65,17 +66,19 @@ import type { APIRoute } from 'astro'
  * curl "http://localhost:4321/api/anime/carousel"
  * ```
  */
-export const GET: APIRoute = withZodValidation(getAnimeCarouselSchema)(
-  withErrorHandling(
-    async () => {
-      const { theme, items } = await animeCarouselService.getCarousel()
+export const GET: APIRoute = withPublicCache('SHORT')(
+  withZodValidation(getAnimeCarouselSchema)(
+    withErrorHandling(
+      async () => {
+        const { theme, items } = await animeCarouselService.getCarousel()
 
-      return {
-        data: items,
-        status: 200,
-        meta: { theme },
-      }
-    },
-    { responseSchema: animeCarouselResponseSchema }
+        return {
+          data: items,
+          status: 200,
+          meta: { theme },
+        }
+      },
+      { responseSchema: animeCarouselResponseSchema }
+    )
   )
 )

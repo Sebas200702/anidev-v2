@@ -16,6 +16,8 @@
  *
  * @see {@link personService.getCredits}
  */
+import type { APIRoute } from 'astro'
+import { withPublicCache } from '@http/public-cache'
 import {
   personCreditsRequestSchema,
   personCreditsResponseSchema,
@@ -24,8 +26,10 @@ import { personService } from '@people/services/person'
 import { createPagedPeopleRoute } from '@people/utils/paged-route'
 
 /** Paginated list; see the module docs. */
-export const GET = createPagedPeopleRoute(
-  personCreditsRequestSchema,
-  personCreditsResponseSchema,
-  personService.getCredits
+export const GET: APIRoute = withPublicCache('LONG')(
+  createPagedPeopleRoute(
+    personCreditsRequestSchema,
+    personCreditsResponseSchema,
+    personService.getCredits
+  )
 )

@@ -137,3 +137,22 @@ export const PLACEHOLDER_ROOTS = ['public', 'dist/client'] as const
 
 /** Public path of the generic placeholder (its configured URL may be absolute). */
 export const GENERIC_PLACEHOLDER_PATH = '/placeholder.webp'
+
+/**
+ * libvips threads used per image operation (`sharp.concurrency`).
+ *
+ * @remarks
+ * libvips defaults to one thread per core for every image, so a few
+ * concurrent `/media` misses saturate a small shared VPS. One thread per image
+ * keeps the CPU bounded; parallelism comes from concurrent requests instead.
+ */
+export const SHARP_CONCURRENCY = 1
+
+/**
+ * Whether libvips keeps its in-memory operation cache (`sharp.cache`).
+ *
+ * @remarks
+ * Disabled: optimized outputs are already cached in Dragonfly, so the libvips
+ * cache only duplicates them in process memory (RSS) without extra hits.
+ */
+export const IS_SHARP_CACHE_ENABLED = false

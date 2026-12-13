@@ -8,7 +8,8 @@
  * at load, and the WebP output carries no metadata (sharp drops it unless
  * `withMetadata` is called).
  */
-import sharp, { type Sharp } from 'sharp'
+import type { Sharp } from 'sharp'
+import { sharp } from '@media/utils/sharp'
 import {
   PROFILE_IMAGE_HEIF_COMPRESSION,
   PROFILE_IMAGE_INPUT_FORMATS,

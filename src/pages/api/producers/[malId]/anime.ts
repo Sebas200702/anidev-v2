@@ -7,6 +7,7 @@
  *
  * @see {@link producerWorksService.getAnime}
  */
+import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import type { ANIME_PRODUCER_ROLES } from '@anime/constants'
 import { animeListResponseSchema } from '@anime/schemas/anime-list-schema'
@@ -36,26 +37,28 @@ type Validated = {
  * curl "http://localhost:4321/api/producers/14/anime?role=studio"
  * ```
  */
-export const GET: APIRoute = withZodValidation(producerAnimeRequestSchema)(
-  withErrorHandling(
-    async ({ validated }: APIContext & { validated: Validated }) => {
-      const { params, query } = validated
-      const {
-        value: { list, total },
-        isStale,
-      } = await producerWorksService.getAnime(params.malId, query)
+export const GET: APIRoute = withPublicCache('LONG')(
+  withZodValidation(producerAnimeRequestSchema)(
+    withErrorHandling(
+      async ({ validated }: APIContext & { validated: Validated }) => {
+        const { params, query } = validated
+        const {
+          value: { list, total },
+          isStale,
+        } = await producerWorksService.getAnime(params.malId, query)
 
-      return {
-        data: list,
-        status: 200,
-        meta: {
-          stale: isStale,
-          page: query.page,
-          total,
-          hasNext: query.page * query.limit < total,
-        },
-      }
-    },
-    { responseSchema: animeListResponseSchema }
+        return {
+          data: list,
+          status: 200,
+          meta: {
+            stale: isStale,
+            page: query.page,
+            total,
+            hasNext: query.page * query.limit < total,
+          },
+        }
+      },
+      { responseSchema: animeListResponseSchema }
+    )
   )
 )

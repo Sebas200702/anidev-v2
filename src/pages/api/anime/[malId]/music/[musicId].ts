@@ -14,6 +14,7 @@
  * @see {@link animeMusicItemResponseSchema} — response validation schema
  * @see {@link animeMusicService.getMusicItem} — detail query service
  */
+import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import {
   animeMusicItemResponseSchema,
@@ -47,17 +48,19 @@ type MusicItemContext = APIContext & {
  * curl "http://localhost:4321/api/anime/1/music/10"
  * ```
  */
-export const GET: APIRoute = withZodValidation(getAnimeMusicItemSchema)(
-  withErrorHandling(
-    async ({ validated }: MusicItemContext) => {
-      const { malId, musicId } = validated.params
-      const { value: item, isStale } = await animeMusicService.getMusicItem(
-        malId,
-        musicId
-      )
+export const GET: APIRoute = withPublicCache('LONG')(
+  withZodValidation(getAnimeMusicItemSchema)(
+    withErrorHandling(
+      async ({ validated }: MusicItemContext) => {
+        const { malId, musicId } = validated.params
+        const { value: item, isStale } = await animeMusicService.getMusicItem(
+          malId,
+          musicId
+        )
 
-      return { data: item, status: 200, meta: { stale: isStale } }
-    },
-    { responseSchema: animeMusicItemResponseSchema }
+        return { data: item, status: 200, meta: { stale: isStale } }
+      },
+      { responseSchema: animeMusicItemResponseSchema }
+    )
   )
 )

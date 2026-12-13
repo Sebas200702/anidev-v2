@@ -15,6 +15,7 @@
  * @see {@link mapErrorToHttp} — error-to-HTTP mapping
  */
 
+import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import { animeCharacterService } from '@anime/services/anime-characters'
 import {
@@ -78,24 +79,26 @@ import { withZodValidation } from '@http/with-validation'
  * // data: AnimeCharacter[], meta.count: number
  * ```
  */
-export const GET: APIRoute = withZodValidation(getAnimeCharacterSchema)(
-  withErrorHandling(
-    async ({
-      validated,
-    }: APIContext & { validated: { params: { malId: number } } }) => {
-      const { malId } = validated.params
-      const { value: characters, isStale } =
-        await animeCharacterService.getAnimeCharacters(malId)
+export const GET: APIRoute = withPublicCache('LONG')(
+  withZodValidation(getAnimeCharacterSchema)(
+    withErrorHandling(
+      async ({
+        validated,
+      }: APIContext & { validated: { params: { malId: number } } }) => {
+        const { malId } = validated.params
+        const { value: characters, isStale } =
+          await animeCharacterService.getAnimeCharacters(malId)
 
-      return {
-        data: characters,
-        status: 200,
-        meta: {
-          stale: isStale,
-          count: characters.length,
-        },
-      }
-    },
-    { responseSchema: animeCharacterResponseSchema }
+        return {
+          data: characters,
+          status: 200,
+          meta: {
+            stale: isStale,
+            count: characters.length,
+          },
+        }
+      },
+      { responseSchema: animeCharacterResponseSchema }
+    )
   )
 )

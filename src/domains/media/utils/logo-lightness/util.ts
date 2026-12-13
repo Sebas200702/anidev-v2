@@ -3,7 +3,7 @@
  *
  * @module domains/media/utils/logo-lightness/util
  */
-import sharp from 'sharp'
+import { sharp } from '@media/utils/sharp'
 import { READABLE_LOGO } from '@media/constants'
 
 /**

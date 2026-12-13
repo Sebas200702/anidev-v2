@@ -10,6 +10,7 @@
  * @see {@link producerListRequestSchema} — request validation schema
  * @see {@link producerListService.getProducers} — list service
  */
+import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
@@ -38,28 +39,30 @@ import type { ProducerListQuery } from '@producer/types'
  * curl "http://localhost:4321/api/producers?role=studio&limit=10"
  * ```
  */
-export const GET: APIRoute = withZodValidation(producerListRequestSchema)(
-  withErrorHandling(
-    async ({
-      validated,
-    }: APIContext & { validated: { query: ProducerListQuery } }) => {
-      const { query } = validated
-      const {
-        value: { list, total },
-        isStale,
-      } = await producerListService.getProducers(query)
+export const GET: APIRoute = withPublicCache('SHORT')(
+  withZodValidation(producerListRequestSchema)(
+    withErrorHandling(
+      async ({
+        validated,
+      }: APIContext & { validated: { query: ProducerListQuery } }) => {
+        const { query } = validated
+        const {
+          value: { list, total },
+          isStale,
+        } = await producerListService.getProducers(query)
 
-      return {
-        data: list,
-        status: 200,
-        meta: {
-          stale: isStale,
-          page: query.page,
-          total,
-          hasNext: query.page * query.limit < total,
-        },
-      }
-    },
-    { responseSchema: producerListResponseSchema }
+        return {
+          data: list,
+          status: 200,
+          meta: {
+            stale: isStale,
+            page: query.page,
+            total,
+            hasNext: query.page * query.limit < total,
+          },
+        }
+      },
+      { responseSchema: producerListResponseSchema }
+    )
   )
 )

@@ -14,6 +14,7 @@
  * @see {@link animeMediaListResponseSchema} — response validation schema
  * @see {@link animeMediaService.getMediaPage} — page query service
  */
+import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import {
   animeMediaListResponseSchema,
@@ -60,28 +61,30 @@ type MediaListContext = APIContext & {
  * curl "http://localhost:4321/api/anime/1/media?type=banner&page=1&limit=24"
  * ```
  */
-export const GET: APIRoute = withZodValidation(getAnimeMediaListSchema)(
-  withErrorHandling(
-    async ({ validated }: MediaListContext) => {
-      const { malId } = validated.params
-      const { type, page, limit } = validated.query
-      const {
-        value: { list, total },
-        isStale,
-      } = await animeMediaService.getMediaPage({ malId, type, page, limit })
+export const GET: APIRoute = withPublicCache('LONG')(
+  withZodValidation(getAnimeMediaListSchema)(
+    withErrorHandling(
+      async ({ validated }: MediaListContext) => {
+        const { malId } = validated.params
+        const { type, page, limit } = validated.query
+        const {
+          value: { list, total },
+          isStale,
+        } = await animeMediaService.getMediaPage({ malId, type, page, limit })
 
-      return {
-        data: list,
-        status: 200,
-        meta: {
-          stale: isStale,
-          page,
-          limit,
-          total,
-          hasNext: page * limit < total,
-        },
-      }
-    },
-    { responseSchema: animeMediaListResponseSchema }
+        return {
+          data: list,
+          status: 200,
+          meta: {
+            stale: isStale,
+            page,
+            limit,
+            total,
+            hasNext: page * limit < total,
+          },
+        }
+      },
+      { responseSchema: animeMediaListResponseSchema }
+    )
   )
 )

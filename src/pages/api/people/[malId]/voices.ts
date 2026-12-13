@@ -16,6 +16,8 @@
  *
  * @see {@link personService.getVoices}
  */
+import type { APIRoute } from 'astro'
+import { withPublicCache } from '@http/public-cache'
 import {
   personVoicesRequestSchema,
   personVoicesResponseSchema,
@@ -24,8 +26,10 @@ import { personService } from '@people/services/person'
 import { createPagedPeopleRoute } from '@people/utils/paged-route'
 
 /** Paginated list; see the module docs. */
-export const GET = createPagedPeopleRoute(
-  personVoicesRequestSchema,
-  personVoicesResponseSchema,
-  personService.getVoices
+export const GET: APIRoute = withPublicCache('LONG')(
+  createPagedPeopleRoute(
+    personVoicesRequestSchema,
+    personVoicesResponseSchema,
+    personService.getVoices
+  )
 )

@@ -21,6 +21,7 @@
  * @see {@link catalogSearchResponseSchema} — response validation schema
  * @see {@link catalogSearchService.search} — search service
  */
+import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
@@ -65,29 +66,31 @@ import {
  * curl "http://localhost:4321/api/search?q=berserk&type=manga"
  * ```
  */
-export const GET: APIRoute = withZodValidation(catalogSearchRequestSchema)(
-  withErrorHandling(
-    async ({
-      validated,
-    }: APIContext & { validated: { query: CatalogSearchQuery } }) => {
-      const { query } = validated
-      const {
-        value: { type, list, total },
-        isStale,
-      } = await catalogSearchService.search(query)
+export const GET: APIRoute = withPublicCache('SHORT')(
+  withZodValidation(catalogSearchRequestSchema)(
+    withErrorHandling(
+      async ({
+        validated,
+      }: APIContext & { validated: { query: CatalogSearchQuery } }) => {
+        const { query } = validated
+        const {
+          value: { type, list, total },
+          isStale,
+        } = await catalogSearchService.search(query)
 
-      return {
-        data: list,
-        status: 200,
-        meta: {
-          type,
-          stale: isStale,
-          page: query.page,
-          total,
-          hasNext: query.page * query.limit < total,
-        },
-      }
-    },
-    { responseSchema: catalogSearchResponseSchema }
+        return {
+          data: list,
+          status: 200,
+          meta: {
+            type,
+            stale: isStale,
+            page: query.page,
+            total,
+            hasNext: query.page * query.limit < total,
+          },
+        }
+      },
+      { responseSchema: catalogSearchResponseSchema }
+    )
   )
 )
