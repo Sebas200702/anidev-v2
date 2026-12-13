@@ -62,7 +62,12 @@ export const subOnlyPlayback = {
       dub: [],
       subtitles: [],
       languages: [
-        { kind: 'sub', language: 'es', label: 'Español', sources: [sourceRef(101)] },
+        {
+          kind: 'sub',
+          language: 'es',
+          label: 'Español',
+          sources: [sourceRef(101)],
+        },
       ],
     },
   },
@@ -77,9 +82,24 @@ export const multiLanguagePlayback = {
       dub: [mockSource(102, { audioLanguage: 'en' })],
       subtitles: [],
       languages: [
-        { kind: 'sub', language: 'es', label: 'Español', sources: [sourceRef(101)] },
-        { kind: 'sub', language: 'en', label: 'English', sources: [sourceRef(101)] },
-        { kind: 'dub', language: 'en', label: 'English', sources: [sourceRef(102, 'dub')] },
+        {
+          kind: 'sub',
+          language: 'es',
+          label: 'Español',
+          sources: [sourceRef(101)],
+        },
+        {
+          kind: 'sub',
+          language: 'en',
+          label: 'English',
+          sources: [sourceRef(101)],
+        },
+        {
+          kind: 'dub',
+          language: 'en',
+          label: 'English',
+          sources: [sourceRef(102, 'dub')],
+        },
       ],
     },
   },

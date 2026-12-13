@@ -46,7 +46,7 @@ test.describe('episode languages, resume and next episode', () => {
     await page.goto(episodeUrl(1))
     await page.getByRole('button', { name: 'Reproducir', exact: true }).click()
     await expect.poll(async () => (await state(page)).isPlaying).toBe(true)
-    expect((await state(page)).src).toContain('/api/stream/101/')
+    expect((await state(page)).src).toContain('/api/stream/101.e2e.sub/')
 
     await page.getByRole('button', { name: /^SUB · / }).click()
     // Dubs need DUB mode: disabled, with the reason, while SUB is selected.
@@ -57,7 +57,7 @@ test.describe('episode languages, resume and next episode', () => {
     await page.getByRole('button', { name: 'DUB' }).click()
     await expect
       .poll(async () => (await state(page)).src)
-      .toContain('/api/stream/102/')
+      .toContain('/api/stream/102.e2e.dub/')
     await expect(
       page.getByText('El doblaje no incluye subtítulos')
     ).toBeVisible()
@@ -68,7 +68,7 @@ test.describe('episode languages, resume and next episode', () => {
     await page.getByRole('button', { name: 'Reproducir', exact: true }).click()
     await expect
       .poll(async () => (await state(page)).src)
-      .toContain('/api/stream/102/')
+      .toContain('/api/stream/102.e2e.dub/')
   })
 
   test('asks before resuming: the video waits for the answer', async ({

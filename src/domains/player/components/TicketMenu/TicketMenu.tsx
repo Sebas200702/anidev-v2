@@ -85,6 +85,7 @@ export function TicketMenu({
     <div ref={rootRef} className="relative">
       <button
         type="button"
+        aria-label={`${label} ${value}`}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-disabled={isDisabled}
