@@ -79,7 +79,7 @@ export const loadEpisodePage = async (
   const { malId, episodeNumber } = input
   const [episodeOutcome, detailsOutcome, windowOutcome] =
     await Promise.allSettled([
-      animeEpisodesService.getEpisode(malId, episodeNumber),
+      animeEpisodesService.getEpisodeForPage(malId, episodeNumber),
       animeService.getAnimeDetails(malId),
       loadEpisodeWindow(input),
     ])
