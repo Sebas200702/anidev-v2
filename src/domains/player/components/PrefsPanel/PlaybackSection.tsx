@@ -71,6 +71,18 @@ export function PlaybackSection({ prefs, onChange }: PrefsSectionProps) {
           onSelect={(resume) => setVideo({ resume })}
         />
       </Row>
+      <Row
+        label="Vista previa al pasar el cursor"
+        hint="Muestra una vista previa al mantener el cursor sobre una canción o tema."
+      >
+        <Toggle
+          label="Vista previa al pasar el cursor"
+          isOn={prefs.previewOnHover}
+          onChange={(previewOnHover) =>
+            onChange((current) => ({ ...current, previewOnHover }))
+          }
+        />
+      </Row>
       <Row label="Fundido entre pistas" hint="Solo música.">
         <Slider
           label="Fundido entre pistas"
