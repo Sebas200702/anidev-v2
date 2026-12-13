@@ -19,6 +19,12 @@ export interface ResolveChaptersResult {
   resolved: boolean
   /** `false` while slower providers still run in the background. */
   complete: boolean
+  /**
+   * Canonical languages with chapters, when the scraper reports them. The
+   * cached early reply may omit it, so the stored chapters stay the source of
+   * truth for the picker.
+   */
+  languages?: string[]
 }
 
 /** Input of one page resolve (`POST /v1/resolve-manga-pages`). */

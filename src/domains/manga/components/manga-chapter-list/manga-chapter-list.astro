@@ -20,6 +20,7 @@
  */
 import { IconBook2 } from '@tabler/icons-react'
 import { SectionHeading } from '@components/section-heading'
+import { getLanguageLabel } from '../../../streaming/languages'
 import type { MangaChaptersState } from '@manga/services/manga-chapters'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
 import {
@@ -60,7 +61,11 @@ const {
   mangaType,
   volumes,
 } = Astro.props as Props
-const active = language ?? state.chapters[0]?.language ?? ''
+const active =
+  state.activeLanguage ?? language ?? state.chapters[0]?.language ?? ''
+const missingLabel = state.requestedLanguage
+  ? getLanguageLabel(state.requestedLanguage)
+  : undefined
 const paged = paginateChapters(state.chapters, page)
 const hrefs = Array.from({ length: paged.pageCount }, (_, index) => {
   const query = new URLSearchParams()
@@ -113,7 +118,7 @@ const count = [
             >
               {state.languages.map(({ language: code, count: total }) => (
                 <option value={code} selected={code === active}>
-                  {code} ({total})
+                  {getLanguageLabel(code)} ({total})
                 </option>
               ))}
             </select>
@@ -127,6 +132,13 @@ const count = [
       }
     </Fragment>
   </SectionHeading>
+  {
+    missingLabel && (
+      <p role="status" data-manga-language-notice class="text-on-surface-muted mt-2 text-[13px]">
+        No chapters in {missingLabel} yet. Showing {getLanguageLabel(active)}.
+      </p>
+    )
+  }
   <div
     data-manga-resume
     hidden

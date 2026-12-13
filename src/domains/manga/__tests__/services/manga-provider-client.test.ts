@@ -62,6 +62,20 @@ describe('mangaProviderClient.requestChaptersResolve', () => {
     })
   })
 
+  it('passes the optional languages hint through, ignoring junk', async () => {
+    fetchMock.mockResolvedValue(
+      json({ resolved: true, languages: ['en', 'es', 3, null] })
+    )
+    const result = await mangaProviderClient.requestChaptersResolve({
+      malId: 13,
+    })
+    expect(result).toEqual({
+      resolved: true,
+      complete: true,
+      languages: ['en', 'es'],
+    })
+  })
+
   it('treats a missing complete flag as complete', async () => {
     fetchMock.mockResolvedValue(json({ resolved: true }))
     const result = await mangaProviderClient.requestChaptersResolve({

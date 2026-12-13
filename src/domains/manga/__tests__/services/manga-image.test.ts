@@ -46,6 +46,50 @@ beforeEach(() => {
   cache.getCachedMangaImage.mockResolvedValue(undefined)
 })
 
+describe('mangaImageService.fetchImage hosts', () => {
+  it('refuses a plain http image url before any fetch', async () => {
+    const token = mintMangaImageToken({ url: 'http://img.example.com/1.jpg' })
+    await expect(mangaImageService.fetchImage(token)).rejects.toMatchObject({
+      code: 'STREAM_HOST_NOT_ALLOWED',
+    })
+    expect(upstream.fetchUpstreamStream).not.toHaveBeenCalled()
+  })
+
+  it('sends the MangaPill Referer and the short ttl on MangaDex nodes', async () => {
+    upstream.fetchUpstreamStream.mockImplementation(async () => imageResponse())
+    const pill = mintMangaImageToken({
+      url: 'https://cdn.readdetectiveconan.com/file/mangapill/i/1.jpeg',
+    })
+    await mangaImageService.fetchImage(pill)
+    expect(upstream.fetchUpstreamStream).toHaveBeenCalledWith(
+      expect.objectContaining({
+        headers: expect.objectContaining({ Referer: 'https://mangapill.com/' }),
+      })
+    )
+    const dex = mintMangaImageToken({
+      url: 'https://abc.mangadex.network/data/h/1.png',
+    })
+    await mangaImageService.fetchImage(dex)
+    expect(cache.cacheMangaImage).toHaveBeenLastCalledWith(
+      'https://abc.mangadex.network/data/h/1.png',
+      'image/webp',
+      expect.any(Buffer),
+      600
+    )
+  })
+
+  it('accepts an octet-stream image from a profiled host', async () => {
+    upstream.fetchUpstreamStream.mockResolvedValue(
+      imageResponse('application/octet-stream')
+    )
+    const token = mintMangaImageToken({
+      url: 'https://i1.mangakatana.com/token/1.jpg',
+    })
+    const response = await mangaImageService.fetchImage(token)
+    expect(response.headers.get('content-type')).toBe('image/jpeg')
+  })
+})
+
 describe('mangaImageService.fetchImage', () => {
   it('fetches the signed url directly with the token headers', async () => {
     upstream.fetchUpstreamStream.mockResolvedValue(imageResponse())
@@ -212,7 +256,8 @@ describe('mangaImageService.fetchImage', () => {
     expect(cache.cacheMangaImage).toHaveBeenCalledWith(
       'https://img.example.com/p/2.webp',
       'image/webp',
-      expect.any(Buffer)
+      expect.any(Buffer),
+      1800
     )
   })
 

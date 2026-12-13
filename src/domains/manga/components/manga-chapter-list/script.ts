@@ -11,6 +11,10 @@
  * reading entry points live in `reading.ts`.
  */
 import { playMangaChapter } from '@player/commands'
+import {
+  MANGA_LANGUAGE_COOKIE,
+  MANGA_LANGUAGE_COOKIE_MAX_AGE,
+} from '../../utils/manga-language-preference'
 import { launchHeroRead, queueFollowing, syncReading } from './reading'
 import { renderPage } from './rows'
 import type { ChapterRow } from './rows'
@@ -93,6 +97,7 @@ const init = (): void => {
       .querySelector<HTMLSelectElement>('[data-manga-language]')
       ?.addEventListener('change', (event) => {
         const lang = (event.target as HTMLSelectElement).value
+        document.cookie = `${MANGA_LANGUAGE_COOKIE}=${encodeURIComponent(lang)}; path=/; max-age=${MANGA_LANGUAGE_COOKIE_MAX_AGE}; samesite=lax`
         window.location.assign(`?lang=${encodeURIComponent(lang)}#chapters`)
       })
   }

@@ -77,9 +77,15 @@ export const mangaProviderClient = {
       mode: 'first',
     })
     if (!payload) return FAILED_CHAPTERS
+    const languages = Array.isArray(payload.languages)
+      ? payload.languages.filter(
+          (code): code is string => typeof code === 'string'
+        )
+      : undefined
     return {
       resolved: payload.resolved === true,
       complete: payload.complete !== false,
+      ...(languages ? { languages } : {}),
     }
   },
 

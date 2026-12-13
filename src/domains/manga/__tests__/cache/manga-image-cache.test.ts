@@ -31,6 +31,11 @@ describe('manga image cache', () => {
     expect([mode, ttl]).toEqual(['EX', MANGA_IMAGE_CACHE_TTL_SECONDS])
   })
 
+  it('honours a shorter ttl for expiring-url hosts', async () => {
+    await cacheMangaImage(URL_A, 'image/webp', bytes, 600)
+    expect(redis.set.mock.calls[0][3]).toBe(600)
+  })
+
   it('round-trips what it stored', async () => {
     await cacheMangaImage(URL_A, 'image/webp', bytes)
     redis.getBuffer.mockResolvedValue(redis.set.mock.calls[0][1])

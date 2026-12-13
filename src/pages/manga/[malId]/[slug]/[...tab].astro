@@ -13,6 +13,11 @@
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import { MangaPage } from '@manga/components/manga-page'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
+import {
+  MANGA_LANGUAGE_COOKIE,
+  parseLanguagePreference,
+  pickRequestedLanguage,
+} from '@manga/utils/manga-language-preference'
 import { loadMangaChapters } from '@manga/utils/resolve-manga-page'
 import {
   getMangaTabs,
@@ -62,8 +67,14 @@ if (
     302
   )
 }
-const language = Astro.url.searchParams.get('lang') ?? undefined
-const chapters = page ? await loadMangaChapters(page.full, language) : undefined
+const language = parseLanguagePreference(Astro.url.searchParams.get('lang'))
+const requestedLanguage = pickRequestedLanguage(
+  Astro.url.searchParams.get('lang'),
+  Astro.cookies.get(MANGA_LANGUAGE_COOKIE)?.value
+)
+const chapters = page
+  ? await loadMangaChapters(page.full, requestedLanguage)
+  : undefined
 // Oldest chapter of the shown language: the list is sorted newest first.
 const firstChapter = chapters?.chapters.at(-1)
 const target = page && {

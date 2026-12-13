@@ -46,7 +46,8 @@ export const getCachedMangaImage = async (
 export const cacheMangaImage = async (
   url: string,
   contentType: string,
-  body: Buffer
+  body: Buffer,
+  ttlSeconds = MANGA_IMAGE_CACHE_TTL_SECONDS
 ): Promise<void> => {
   if (body.length > MANGA_IMAGE_CACHE_MAX_BYTES) return
   try {
@@ -54,7 +55,7 @@ export const cacheMangaImage = async (
       buildKey(url),
       Buffer.concat([Buffer.from(`${contentType}\n`), body]),
       'EX',
-      MANGA_IMAGE_CACHE_TTL_SECONDS
+      ttlSeconds
     )
   } catch (error) {
     logger.warn({ err: error }, 'Manga image cache write degraded (fail-open)')
