@@ -11,8 +11,12 @@
 import type { Page } from '@playwright/test'
 
 /** Signed-looking stream URL of a mock source. */
-export const signedUrl = (id: number) =>
-  `/api/stream/${id}/9999999999/${'a'.repeat(64)}`
+/** Composite source ref (`{episodeId}.{provider}.{audio}`) of a mock source. */
+export const sourceRef = (id: number, audio: 'sub' | 'dub' = 'sub') =>
+  `${id}.e2e.${audio}`
+
+export const signedUrl = (id: number, audio: 'sub' | 'dub' = 'sub') =>
+  `/api/stream/${sourceRef(id, audio)}/9999999999/${'a'.repeat(64)}`
 
 /** One minute of 8-bit mono silence. */
 export const silentWav = () => {
@@ -39,13 +43,13 @@ export const mockSource = (
   id: number,
   extra: Record<string, unknown> = {}
 ) => ({
-  id,
+  id: sourceRef(id, extra.audioLanguage ? 'dub' : 'sub'),
   provider: 'e2e',
   serverName: null,
   format: 'mp4',
   quality: '720p',
   priority: id,
-  url: signedUrl(id),
+  url: signedUrl(id, extra.audioLanguage ? 'dub' : 'sub'),
   ...extra,
 })
 
@@ -58,7 +62,7 @@ export const subOnlyPlayback = {
       dub: [],
       subtitles: [],
       languages: [
-        { kind: 'sub', language: 'es', label: 'Español', sources: [101] },
+        { kind: 'sub', language: 'es', label: 'Español', sources: [sourceRef(101)] },
       ],
     },
   },
@@ -73,9 +77,9 @@ export const multiLanguagePlayback = {
       dub: [mockSource(102, { audioLanguage: 'en' })],
       subtitles: [],
       languages: [
-        { kind: 'sub', language: 'es', label: 'Español', sources: [101] },
-        { kind: 'sub', language: 'en', label: 'English', sources: [101] },
-        { kind: 'dub', language: 'en', label: 'English', sources: [102] },
+        { kind: 'sub', language: 'es', label: 'Español', sources: [sourceRef(101)] },
+        { kind: 'sub', language: 'en', label: 'English', sources: [sourceRef(101)] },
+        { kind: 'dub', language: 'en', label: 'English', sources: [sourceRef(102, 'dub')] },
       ],
     },
   },
