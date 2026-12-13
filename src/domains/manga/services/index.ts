@@ -7,6 +7,7 @@
 export { mangaListService, mapMangaFilters } from './manga-service'
 export { mangaDetailsService } from './manga-detail'
 export { mangaFullService } from './manga-full'
+export { mangaPageService } from './manga-page'
 export { mangaShelfService } from './manga-shelf'
 export { loadMangaDetailRows, withMangaDetailCache } from './manga-detail-rows'
 export { mangaChaptersService } from './manga-chapters'

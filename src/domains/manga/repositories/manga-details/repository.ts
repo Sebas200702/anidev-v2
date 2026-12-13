@@ -13,9 +13,10 @@ import {
 } from '@db/schemas/manga-relations'
 import { staff } from '@db/schemas/staff'
 import { producerTitle } from '@db/schemas/producer'
+import { isMagazineNameSql } from '@producer/repositories/producer-names'
 import { dbError } from '@shared/errors/db-errors'
 import { buildMangaDetailFilter, buildRelatedFilter } from './filters'
-import { and, asc, eq } from 'drizzle-orm'
+import { and, asc, eq, sql } from 'drizzle-orm'
 import type {
   MangaDB,
   MangaExternalLinkDB,
@@ -80,7 +81,9 @@ export const mangaDetailsRepository = {
   ): Promise<(MangaProducerDB & { name: string })[]> {
     try {
       // El nombre de la editorial no está en `producer` (ahí van sus metadatos)
-      // sino en `producer_title`: se toma el título por defecto.
+      // sino en `producer_title`: se toma el título por defecto que nombra una
+      // revista. Un mismo id puede ser también un estudio de anime (id 2 =
+      // Young Animal y Kyoto Animation), cuyo nombre no es el de la editorial.
       const rows = await db
         .select({
           mangaId: mangaProducer.mangaId,
@@ -93,11 +96,20 @@ export const mangaDetailsRepository = {
           producerTitle,
           and(
             eq(producerTitle.producerId, mangaProducer.producerId),
-            eq(producerTitle.type, 'Default')
+            eq(producerTitle.type, 'Default'),
+            sql`${isMagazineNameSql(sql.raw('producer_title'))}`
           )
         )
         .where(eq(mangaProducer.mangaId, mangaId))
-      return rows.map((row) => ({ ...row, name: row.name ?? '' }))
+      const seen = new Set<string>()
+      return rows
+        .filter(({ producerId, role }) => {
+          const key = `${producerId}:${role}`
+          if (seen.has(key)) return false
+          seen.add(key)
+          return true
+        })
+        .map((row) => ({ ...row, name: row.name ?? '' }))
     } catch (error) {
       throw dbError('[GET_MANGA_PUBLISHERS]', { mangaId }, error)
     }
