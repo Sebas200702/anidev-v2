@@ -8,6 +8,7 @@ import { getPositionAt } from '@player/utils/playback-position'
 import type { CoordinatorContext } from './context'
 import type { Incoming } from './crossfade'
 import { fail, onEvent } from './events'
+import { discardWarmed } from './lookahead'
 
 const isAbort = (error: unknown) =>
   error instanceof DOMException && error.name === 'AbortError'
@@ -46,6 +47,7 @@ export const activate = async (
   ctx.crossfadeUid = undefined
   ctx.extras.reset()
   ctx.gapless.reset()
+  discardWarmed(ctx)
   ctx.hasStarted = false
   ctx.isSettling = true
   ctx.patch({
@@ -106,6 +108,7 @@ export const adopt = (
   ctx.preloadedUid = undefined
   ctx.extras.reset()
   ctx.gapless.reset()
+  discardWarmed(ctx)
   ctx.hasStarted = false
   ctx.patch({ details: undefined })
   if (outgoing)

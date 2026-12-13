@@ -4,6 +4,7 @@ import { vi } from 'vitest'
 export class FakeAudio extends EventTarget {
   src = ''
   preload = ''
+  hidden = false
   currentTime = 0
   duration = Number.NaN
   volume = 1

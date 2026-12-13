@@ -11,6 +11,7 @@ import {
 import { MusicLoopMarkers } from '@player/components/MusicExtras'
 import { setVolume } from '@player/components/VolumeControl/volume-actions'
 import { dispatch } from '@player/commands'
+import { useMusicSession } from '@player/engines/audio/session'
 import { playbackControls } from '@player/services/coordinator'
 import {
   selectUpcomingUids,
@@ -61,8 +62,10 @@ export function AudioDockBar() {
     count: upcoming + 1,
     onQueue: focusQueue,
   })
+  const sessionMode = useMusicSession((state) => state.mode)
   if (!item) return null
-  const isVideo = item.kind === 'music' && item.payload.mode === 'video'
+  // The engine's mode, not the item's: the tickets change it in place.
+  const isVideo = item.kind === 'music' && sessionMode === 'video'
 
   return (
     <AudioDockBarView

@@ -5,7 +5,7 @@
  *
  * @module domains/player/__tests__/components/preview-card-click
  */
-import { initThemePlayer } from '@anime/components/anime-themes/script'
+import { initThemePlayer } from '@anime/components/theme-player/script'
 import { previewSlot } from '@player/services/preview'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'

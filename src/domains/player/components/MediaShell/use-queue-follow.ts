@@ -6,8 +6,10 @@
  * `next`/`previous` from the Media Session change the current item without
  * touching the page, which would leave the user on episode 2 with episode 3
  * playing in the mini-player. When the new item is an episode or chapter of
- * the work the page's dock shows, the page follows it. Items without a page
- * (tracks, trailers), other works and pages without a dock never navigate.
+ * the work the page's dock shows, the page follows it; a track page follows
+ * the next track the same way, so the layer stays docked when the queue
+ * advances. Items without a page (trailers), other works and pages without a
+ * dock never navigate.
  */
 import { playerStore } from '@player/stores/use-player-store/store'
 import { getCurrentUid } from '@player/services/queue'

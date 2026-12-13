@@ -3,6 +3,7 @@
  *
  * @module domains/player/__tests__/utils/follow-item
  */
+import type { MusicItem } from '@player/types'
 import { getFollowHref } from '@player/utils/follow-item'
 import { createMangaItem } from '@player/utils/manga-item'
 import { describe, expect, it } from 'vitest'
@@ -50,5 +51,24 @@ describe('getFollowHref', () => {
     const dock = episode(7, 2)
     expect(getFollowHref(episode(7, 3), '/x', dock)).toBe('/anime/7/episode/3')
     expect(getFollowHref(episode(8, 1), '/x', dock)).toBeUndefined()
+  })
+
+  it('follows the next track when the page dock shows a track', () => {
+    const track = (musicId: number): MusicItem => ({
+      ...(makeItem(`m${musicId}`) as MusicItem),
+      payload: { musicId, mode: 'audio' as const },
+    })
+    expect(getFollowHref(track(9), '/music/8', track(8))).toBe('/music/9')
+    expect(getFollowHref(track(9), '/music/9', track(8))).toBeUndefined()
+  })
+
+  it('does not drag a track page or an episode page across kinds', () => {
+    const track: MusicItem = {
+      ...(makeItem('m9') as MusicItem),
+      payload: { musicId: 9, mode: 'audio' },
+    }
+    expect(getFollowHref(track, '/x', episode(7, 2))).toBeUndefined()
+    expect(getFollowHref(track, '/x', null)).toBeUndefined()
+    expect(getFollowHref(episode(7, 3), '/x', track)).toBeUndefined()
   })
 })

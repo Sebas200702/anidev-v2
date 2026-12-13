@@ -88,6 +88,8 @@ describe('music engine modes', () => {
     expect(await switching).toBe(false)
     expect(audio.pause).not.toHaveBeenCalled()
     expect(engine.getSnapshot().status).toBe('playing')
+    // A video that never loaded must not stay on show over the artwork.
+    expect(video.hidden).toBe(true)
   })
 })
 

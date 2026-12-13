@@ -23,6 +23,7 @@ import type { PlaybackStatus } from '@player/types'
 import { activate, adopt } from './activation'
 import { type CoordinatorDeps, createContext } from './context'
 import type { PlaybackControls } from './controls'
+import { discardWarmed } from './lookahead'
 
 export type { CoordinatorDeps } from './context'
 
@@ -124,6 +125,7 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
         ctx.crossfader.dispose()
         ctx.extras.dispose()
         ctx.gapless.reset()
+        discardWarmed(ctx)
         void registry.destroyAll()
         ctx.engine = undefined
         ctx.activeUid = undefined

@@ -17,6 +17,12 @@ describe('parseLrc', () => {
     ])
   })
 
+  it('drops credit lines that are not sung', () => {
+    expect(
+      parseLrc('[00:00.00]作词 : milet\n[00:01.00]作曲：milet\n[00:09.00]real')
+    ).toEqual([{ timeMs: 9000, text: 'real' }])
+  })
+
   it('expands multiple timestamps on one line, sorted by time', () => {
     expect(parseLrc('[00:30.00][00:10.00]chorus\n[00:20.00]x')).toEqual([
       { timeMs: 10000, text: 'chorus' },

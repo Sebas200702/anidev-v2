@@ -55,6 +55,8 @@ export interface CoordinatorContext {
   isSettling: boolean
   hasStarted: boolean
   crossfadeUid: string | undefined
+  /** Incoming engine being warmed ahead of a crossfade. */
+  warmed: { uid: string; engine: Promise<MediaEngine | undefined> } | undefined
   incoming: Incoming | undefined
   patch(change: Partial<PlaybackState>): void
   setStatus(status: PlaybackStatus): void
@@ -91,6 +93,7 @@ export const createContext = (deps: CoordinatorDeps): CoordinatorContext => {
     isSettling: false,
     hasStarted: false,
     crossfadeUid: undefined,
+    warmed: undefined,
     incoming: undefined,
     patch(change) {
       store.setState((state) => ({

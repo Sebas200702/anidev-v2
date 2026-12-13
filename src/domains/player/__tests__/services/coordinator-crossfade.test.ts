@@ -73,6 +73,34 @@ describe('coordinator crossfade', () => {
     expect(state().playback.status).toBe('playing')
   })
 
+  it('warms the incoming engine ahead so the fade starts on time', async () => {
+    const outgoing = await setup()
+    outgoing.snapshot = { ...outgoing.snapshot, position: 84 }
+    outgoing.emit({ type: 'timeupdate' })
+    await flush()
+    expect(engines).toHaveLength(2)
+    const incoming = engines[1]
+    expect(incoming.loaded.map((item) => item.uid)).toEqual(['b'])
+    expect(incoming.play).not.toHaveBeenCalled()
+    expect(outgoing.fadeTo).not.toHaveBeenCalled()
+    nearEnd(outgoing)
+    await flush()
+    expect(engines).toHaveLength(2)
+    expect(incoming.play).toHaveBeenCalled()
+    expect(incoming.fadeTo).toHaveBeenCalledWith(1, 6000)
+    expect(outgoing.fadeTo).toHaveBeenCalledWith(0, 6000)
+  })
+
+  it('drops the warmed engine when the track changes first', async () => {
+    const outgoing = await setup()
+    outgoing.snapshot = { ...outgoing.snapshot, position: 84 }
+    outgoing.emit({ type: 'timeupdate' })
+    await flush()
+    dispatch({ type: 'jumpTo', uid: 'b' })
+    await flush()
+    expect(engines[1].destroy).toHaveBeenCalled()
+  })
+
   it('starts the overlap only once per track', async () => {
     const outgoing = await setup()
     nearEnd(outgoing)
