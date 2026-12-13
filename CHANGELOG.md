@@ -3,6 +3,13 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.42.1](https://github.com/Sebas200702/anidev-v2/compare/v0.42.0...v0.42.1) (2026-12-13)
+
+### Performance Improvements
+
+- **api:** send CDN cache headers on public read-only routes ([bb951c5](https://github.com/Sebas200702/anidev-v2/commit/bb951c55f791a3f7e5ef9bd60332174f51b1fc72))
+- **media:** configure sharp once with a single libvips thread and no op cache ([6198225](https://github.com/Sebas200702/anidev-v2/commit/61982258b122a44303f79c430a37bc166517a0ab))
+
 ## [0.42.0](https://github.com/Sebas200702/anidev-v2/compare/v0.41.0...v0.42.0) (2026-12-13)
 
 ### Features
