@@ -3,6 +3,27 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.42.0](https://github.com/Sebas200702/anidev-v2/compare/v0.41.0...v0.42.0) (2026-12-13)
+
+### Features
+
+- **anime:** add trailer, episodes, themes and music to the detail page ([24539a7](https://github.com/Sebas200702/anidev-v2/commit/24539a7e66697ca6da005e6fadd4e6fe4f62cde2))
+- **entity-page:** add shared entity layout, route resolver and page gutter ([526b98f](https://github.com/Sebas200702/anidev-v2/commit/526b98fcf11dd802317ce7b33802e23168aa9197))
+- **manga:** add manga page with tabs and chapters ([2f6bf83](https://github.com/Sebas200702/anidev-v2/commit/2f6bf837ba6f590d0beba2d877f3f4b0964cf9a2))
+- **music:** add artist page and link artists from music rows ([26f1f78](https://github.com/Sebas200702/anidev-v2/commit/26f1f78cdf18f21500e3c80b7982ec91f8d73c22))
+- **people:** add character and staff pages with voice roles ([f283116](https://github.com/Sebas200702/anidev-v2/commit/f28311632e7d86d8e52394847b316662fc8f6936))
+- **producer:** add studio and magazine pages ([a9e00b3](https://github.com/Sebas200702/anidev-v2/commit/a9e00b3b07d575564f47156f38241bfa793ca430))
+- **search:** link results to the new entity pages and apply the page gutter ([8a3da3f](https://github.com/Sebas200702/anidev-v2/commit/8a3da3fcde58af10844b2788a389e728145bf366))
+
+### Bug Fixes
+
+- **media:** load Wikimedia logos and move on to the next image on failure ([0ea66e5](https://github.com/Sebas200702/anidev-v2/commit/0ea66e5ae3df78b83c2892c330f938dce9a43033))
+
+### Tests
+
+- **e2e:** cover entity pages and the anime episodes tab ([aa359b2](https://github.com/Sebas200702/anidev-v2/commit/aa359b200ce1dc1fc7c5f41e99074b57147165a7))
+- **people:** align person integration assertions with role, year and score fields ([5a6c477](https://github.com/Sebas200702/anidev-v2/commit/5a6c4771077adcaa21ec8b567dfa00cf199ee66c))
+
 ## [0.41.0](https://github.com/Sebas200702/anidev-v2/compare/v0.40.1...v0.41.0) (2026-12-13)
 
 ### Features
