@@ -15,6 +15,7 @@ const repo = vi.hoisted(() => ({
   findOwned: vi.fn(),
   listTracks: vi.fn(),
   findPublished: vi.fn(),
+  findPublishedContaining: vi.fn(),
   like: vi.fn(),
   unlike: vi.fn(),
 }))
@@ -139,5 +140,24 @@ describe('like and unlike', () => {
     expect(await codeOf(playlistService.unlike('u1', 7))).toBe(
       'PLAYLIST_NOT_FOUND'
     )
+  })
+})
+
+describe('playlistService.listPublishedContaining', () => {
+  it('lists the published playlists that hold the song, mapped for display', async () => {
+    repo.findPublishedContaining.mockResolvedValue([row('published')])
+    const result = await playlistService.listPublishedContaining(42)
+    expect(repo.findPublishedContaining).toHaveBeenCalledWith(
+      42,
+      expect.any(Number)
+    )
+    expect(result).toEqual([
+      { id: 7, name: 'Openings', ownerKind: 'user', trackCount: 1 },
+    ])
+  })
+
+  it('returns an empty list when no playlist holds it', async () => {
+    repo.findPublishedContaining.mockResolvedValue([])
+    expect(await playlistService.listPublishedContaining(42)).toEqual([])
   })
 })

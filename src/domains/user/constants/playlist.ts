@@ -32,3 +32,6 @@ export const PUBLISHED_PAGE_SIZE = 20
 
 /** Published playlists one search page returns at most. */
 export const MAX_PUBLISHED_PAGE_SIZE = 50
+
+/** Playlists listed on a song page ("Está en playlists"). */
+export const CONTAINING_PLAYLISTS_LIMIT = 6

@@ -8,10 +8,11 @@ import { anime } from '@db/schemas/anime'
 import { animeMusic } from '@db/schemas/anime-relations'
 import { music } from '@db/schemas/music'
 import { ADULT_RATINGS } from '@anime/constants'
+import { safeAnimeFloor } from '@anime/repositories/parental-floor'
 import type { AnimeThemeDB } from '@music/types/music-db-types'
-import { asc, eq, inArray, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, sql } from 'drizzle-orm'
 import { dbError } from '@shared/errors/db-errors'
-import type { MusicFirstAnimeDB } from './types'
+import type { MusicAnimeDB, MusicFirstAnimeDB } from './types'
 
 /**
  * Reads music linked to anime records.
@@ -103,6 +104,44 @@ export const animeMusicRepository = {
         )
     } catch (error) {
       throw dbError('[FIRST_ANIME_BY_MUSIC_IDS]', { musicIds }, error)
+    }
+  },
+
+  /**
+   * Loads every anime a theme belongs to, for its song page.
+   *
+   * @param musicId - Internal music identifier
+   * @returns One {@link MusicAnimeDB} per linked anime that passes the parental
+   * floor, lowest MAL id first (usually the original series a theme was written for)
+   * @remarks `sequence` is the theme number in that anime (`OP 2` → 2) and
+   * `episodes` the free text MAL stores (`2-28`); both may be `null`.
+   * @throws {InfraError} On database failure (`[ANIME_BY_MUSIC_ID]`)
+   */
+  async findAnimeByMusicId(musicId: number): Promise<MusicAnimeDB[]> {
+    try {
+      return await db
+        .select({
+          malId: anime.malId,
+          title: anime.title,
+          titleJapanese: anime.titleJapanese,
+          type: anime.type,
+          episodeCount: anime.episodes,
+          year: anime.year,
+          season: anime.season,
+          sequence: animeMusic.sequence,
+          episodes: animeMusic.episodes,
+        })
+        .from(animeMusic)
+        .innerJoin(anime, eq(anime.malId, animeMusic.animeId))
+        .where(
+          and(
+            eq(animeMusic.musicId, musicId),
+            safeAnimeFloor(anime.malId, anime.rating)
+          )
+        )
+        .orderBy(asc(anime.malId))
+    } catch (error) {
+      throw dbError('[ANIME_BY_MUSIC_ID]', { musicId }, error)
     }
   },
 }

@@ -6,6 +6,7 @@
  * Writes that depend on the current track set (append, reorder, like) run in a
  * transaction holding a row lock on the playlist.
  */
+import { playlistContainingRepository } from './containing'
 import { playlistCreateWithTracksRepository } from './create-with-tracks'
 import { playlistDuplicateRepository } from './duplicate'
 import { playlistLikesRepository } from './likes'
@@ -18,6 +19,7 @@ export const playlistRepository = {
   ...playlistOwnerRepository,
   ...playlistTracksRepository,
   ...playlistPublishedRepository,
+  ...playlistContainingRepository,
   ...playlistLikesRepository,
   ...playlistSystemRepository,
   ...playlistDuplicateRepository,

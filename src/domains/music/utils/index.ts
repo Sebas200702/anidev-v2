@@ -6,3 +6,4 @@
 export * from './artist-href'
 export * from './music-href'
 export * from './playlist-href'
+export * from './music-labels'

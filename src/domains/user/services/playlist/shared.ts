@@ -7,7 +7,10 @@
  * private ones only by their owner. Anything else is a 404, so existence is
  * never leaked.
  */
-import { PUBLISHED_PAGE_SIZE } from '@user/constants'
+import {
+  CONTAINING_PLAYLISTS_LIMIT,
+  PUBLISHED_PAGE_SIZE,
+} from '@user/constants'
 import { playlistNotFound } from '@user/errors'
 import { mapPlaylist } from '@user/mappers/playlist'
 import { playlistRepository } from '@user/repositories/playlist'
@@ -57,5 +60,22 @@ export const playlistSharedService = {
     const result = await playlistRepository.unlike(playlistId, userId)
     if (result.status === 'unavailable') throw playlistNotFound(playlistId)
     return { playlistId, liked: false, likeCount: result.likeCount }
+  },
+
+  /**
+   * Published playlists that hold a song, for its page. Only what the page
+   * shows: name, whether it is generated, and how many tracks it has.
+   */
+  async listPublishedContaining(musicId: number) {
+    const rows = await playlistRepository.findPublishedContaining(
+      musicId,
+      CONTAINING_PLAYLISTS_LIMIT
+    )
+    return rows.map(({ id, name, ownerKind, trackCount }) => ({
+      id,
+      name,
+      ownerKind,
+      trackCount,
+    }))
   },
 }

@@ -13,3 +13,21 @@ export type MusicFirstAnimeDB = {
   malId: number
   title: string
 }
+
+/**
+ * An anime a theme belongs to, with where the theme sits in it.
+ *
+ * @see {@link animeMusicRepository.findAnimeByMusicId}
+ */
+export type MusicAnimeDB = {
+  malId: number
+  title: string
+  titleJapanese: string | null
+  type: string | null
+  episodeCount: number | null
+  year: number | null
+  season: string | null
+  sequence: number | null
+  /** Free text MAL stores for the episodes where the theme plays. */
+  episodes: string | null
+}

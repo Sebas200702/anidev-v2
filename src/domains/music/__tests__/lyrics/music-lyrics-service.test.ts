@@ -163,3 +163,17 @@ describe('musicLyricsService.getLyrics', () => {
     expect(res.cutStatus).toBe('pending')
   })
 })
+
+describe('musicLyricsService.getStoredLyrics', () => {
+  it('returns the persisted lyrics and never calls the scraper', async () => {
+    m.findLyrics.mockResolvedValue(stored)
+    const lyrics = await musicLyricsService.getStoredLyrics(42)
+    expect(m.post).not.toHaveBeenCalled()
+    expect(lyrics?.lines[0]).toEqual({ timeMs: 1000, text: 'hello' })
+  })
+
+  it('returns null when nothing is stored, without a scraper call', async () => {
+    expect(await musicLyricsService.getStoredLyrics(42)).toBeNull()
+    expect(m.post).not.toHaveBeenCalled()
+  })
+})

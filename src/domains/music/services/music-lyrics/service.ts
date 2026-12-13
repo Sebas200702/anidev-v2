@@ -15,7 +15,7 @@ import { musicLyricsRepository } from '@music/repositories/music-lyrics'
 import type { MusicLyricsRow } from '@db/schemas/music-lyrics'
 import { musicProviderClient } from '../music-provider-client'
 import { mapAlignedCut, mapRawLyrics } from './helpers'
-import type { MusicLyricsResult, ScraperLyrics } from './types'
+import type { MusicLyrics, MusicLyricsResult, ScraperLyrics } from './types'
 
 const resolveRawLyrics = async (
   musicId: number
@@ -81,5 +81,19 @@ export const musicLyricsService = {
       lyrics: mapRawLyrics(raw),
       cutStatus: cut?.status ?? 'pending',
     }
+  },
+
+  /**
+   * Lyrics already stored for a track, without asking the scraper.
+   *
+   * @remarks For the server-rendered song page, which must not wait on a
+   * third-party request; a track with no stored lyrics shows the empty state
+   * and the viewer can search again through {@link musicLyricsService.getLyrics}.
+   * @returns The raw lyrics (not aligned to a cut) or `null`
+   * @throws {InfraError} On database failure
+   */
+  async getStoredLyrics(musicId: number): Promise<MusicLyrics | null> {
+    const stored = await musicLyricsRepository.findLyricsByMusicId(musicId)
+    return stored ? mapRawLyrics(stored) : null
   },
 }
