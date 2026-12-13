@@ -3,10 +3,9 @@
  *
  * @module domains/player/components/MangaDockBar/MangaDockBarView
  * @remarks
- * Page-based variant of the editorial block (shared-patterns 15.6): a hero
- * "next page" button whose arrow follows the reading direction, the mono
- * page counter, the sectioned page track, the metadata line with the dashed
- * "next chapter" ticket at its right end, then tickets and quiet icons.
+ * Page-based editorial block (shared-patterns 15.6): hero "next page"
+ * button following the reading direction, page counter, sectioned track,
+ * metadata line with the dashed "next chapter" ticket, tickets, quiet icons.
  */
 import {
   IconArrowDown,

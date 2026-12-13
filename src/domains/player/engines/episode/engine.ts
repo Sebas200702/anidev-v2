@@ -18,18 +18,16 @@ import type {
   EpisodeItem,
   MediaEngine,
 } from '@player/types'
-import { loadChapters } from './after-load'
 import { createCueWatcher } from './captions'
 import { createEpisodePip } from './pip'
 import { createPreviewRefresh } from './previews'
 import { CAPABILITIES } from './capabilities'
-import { fetchSkipSegments } from './chapters'
 import type { EpisodeContext } from './context'
 import { createSourceDriver } from './driver'
 import { createFailover, createFailureReporter } from './failover'
 import { createEpisodeControls } from './episode-controls'
-import { openPlayback } from './open-playback'
 import { candidatesOf } from './selection'
+import { loadEpisode } from './load-episode'
 import { patchSession, resetSession, setEpisodeControls } from './session'
 import { castTargetOf } from './cast-target'
 import { createVideoElement, readSnapshot } from './video'
@@ -92,30 +90,8 @@ export const createEpisodeEngine = (
   return {
     kind: 'episode',
     capabilities: CAPABILITIES,
-    async load(item: EpisodeItem, { startAt, signal }: EngineLoadOptions) {
-      ctx.recorder?.flush(video.currentTime, video.duration)
-      ctx.controller.abort()
-      ctx.controller = new AbortController()
-      signal.addEventListener('abort', () => ctx.controller.abort(), {
-        once: true,
-      })
-      resetSession()
-      ctx.item = item
-      ctx.option = undefined
-      ctx.playing = undefined
-      ctx.isLoading = true
-      try {
-        await openPlayback(ctx, item, startAt ?? 0, deps)
-      } finally {
-        ctx.isLoading = false
-      }
-      emit({ type: 'ready' })
-      void loadChapters(
-        ctx,
-        video.duration,
-        deps.fetchSegments ?? fetchSkipSegments
-      )
-    },
+    load: (item: EpisodeItem, options: EngineLoadOptions) =>
+      loadEpisode(ctx, emit, deps, item, options),
     play() {
       if (!ctx.isHeldForChoice) return video.play()
       // Ask-to-resume: stay paused at the saved position until the viewer
