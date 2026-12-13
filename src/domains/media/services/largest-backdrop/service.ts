@@ -3,7 +3,7 @@
  *
  * @module domains/media/services/largest-backdrop/service
  */
-import sharp from 'sharp'
+import { sharp } from '@media/utils/sharp'
 import { LARGEST_BACKDROP } from '@media/constants'
 import { fetchWithCachedPick } from '@media/services/cached-pick'
 // Deep import on purpose: the optimize-media barrel imports this unit back.

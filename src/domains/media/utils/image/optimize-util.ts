@@ -11,7 +11,7 @@
  */
 
 import { mediaServiceConfig } from '@media/config'
-import sharp from 'sharp'
+import { sharp } from '@media/utils/sharp'
 import type { OptimizeOptions } from './optimize-util-types'
 
 export type {
