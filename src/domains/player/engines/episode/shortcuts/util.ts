@@ -112,3 +112,25 @@ export const resolveShortcut = (event: KeyLike): ShortcutAction | undefined => {
     return { type: 'seek-percent', percent: Number(event.key) * 10 }
   return SIMPLE[event.key]
 }
+
+/**
+ * Language the `C` key turns captions back on with.
+ *
+ * @remarks
+ * The track of the chosen language option (`sub:es` selects `es`), not the
+ * first track the server listed, so toggling captions off and on keeps the
+ * language the viewer was watching.
+ *
+ * @param subtitles - Tracks of the episode
+ * @param selectedKey - Key of the selected language option
+ */
+export const pickDefaultSubtitle = (
+  subtitles: readonly { srcLang: string }[],
+  selectedKey: string | null
+): string | undefined => {
+  const language = selectedKey?.split(':')[1]
+  return (
+    subtitles.find((track) => track.srcLang === language)?.srcLang ??
+    subtitles[0]?.srcLang
+  )
+}

@@ -121,4 +121,17 @@ describe('queue navigation', () => {
     expect(state.history).toHaveLength(100)
     expect(state.history[0]).toBe('t4')
   })
+
+  it('history lists an item once, at its latest position', () => {
+    const state = run(
+      [
+        { type: 'jumpTo', uid: 'b' },
+        { type: 'jumpTo', uid: 'a' },
+        { type: 'jumpTo', uid: 'b' },
+      ],
+      queueOf('a', 'b', 'c')
+    )
+    expect(state.history).toEqual(['b', 'a'])
+    expect(new Set(state.history).size).toBe(state.history.length)
+  })
 })

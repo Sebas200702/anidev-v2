@@ -1,5 +1,6 @@
 import {
   type KeyLike,
+  pickDefaultSubtitle,
   resolveShortcut,
 } from '@player/engines/episode/shortcuts'
 import { describe, expect, it } from 'vitest'
@@ -50,5 +51,17 @@ describe('episode shortcuts', () => {
     const button = { tagName: 'BUTTON', closest: () => ({}) }
     expect(press(' ', { target: button })).toBeUndefined()
     expect(press('k', { target: button })).toEqual({ type: 'toggle' })
+  })
+})
+
+describe('pickDefaultSubtitle', () => {
+  const tracks = [{ srcLang: 'en' }, { srcLang: 'es' }]
+  it('prefers the track of the selected language option', () => {
+    expect(pickDefaultSubtitle(tracks, 'sub:es')).toBe('es')
+  })
+  it('falls back to the first track', () => {
+    expect(pickDefaultSubtitle(tracks, 'dub:en')).toBe('en')
+    expect(pickDefaultSubtitle(tracks, null)).toBe('en')
+    expect(pickDefaultSubtitle([], 'sub:es')).toBeUndefined()
   })
 })

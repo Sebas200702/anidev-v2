@@ -64,11 +64,18 @@ export const pruneItems = (state: QueueState): QueueState => {
   return { ...state, items }
 }
 
-/** Appends `uid` to the history, capped at {@link HISTORY_CAP}. */
+/**
+ * Appends `uid` to the history, capped at {@link HISTORY_CAP}.
+ *
+ * @remarks
+ * An item replayed moves to the latest position instead of repeating: rows
+ * are keyed by uid, and a repeated one rendered twice (and warned in React).
+ */
 export const appendHistory = (
   history: readonly string[],
   uid: string
-): string[] => [...history, uid].slice(-HISTORY_CAP)
+): string[] =>
+  [...history.filter((entry) => entry !== uid), uid].slice(-HISTORY_CAP)
 
 /** Pushes the current item (if any) to the history. */
 export const archiveCurrent = (state: QueueState): QueueState => {

@@ -39,6 +39,12 @@ describe('queue modes', () => {
     expect(Object.keys(state.items).sort()).toEqual(['a', 'x', 'y'])
   })
 
+  it('restoreHistory drops repeated entries saved by older versions', () => {
+    const entries = [makeItem('x'), makeItem('y'), makeItem('x')]
+    const state = run([{ type: 'restoreHistory', entries }], queueOf('a'))
+    expect(state.history).toEqual(['y', 'x'])
+  })
+
   it('revision increments once per applied command', () => {
     const state = run(
       [

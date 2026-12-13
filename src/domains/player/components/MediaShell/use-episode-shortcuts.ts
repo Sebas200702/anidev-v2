@@ -11,6 +11,7 @@ import {
   episodeSessionStore,
 } from '@player/engines/episode/session'
 import {
+  pickDefaultSubtitle,
   resolveShortcut,
   runShortcut,
   type ShortcutContext,
@@ -41,7 +42,10 @@ const buildContext = (): ShortcutContext => {
     segmentEnd: buildSections(session.chapters, duration, position).segment
       ?.end,
     subtitleLanguage: session.subtitleLanguage,
-    defaultSubtitle: session.subtitles[0]?.srcLang,
+    defaultSubtitle: pickDefaultSubtitle(
+      session.subtitles,
+      session.selectedKey
+    ),
     toggle: playbackControls.toggle,
     seek: playbackControls.seek,
     setVolume: playbackControls.setVolume,

@@ -6,7 +6,7 @@
 import { HISTORY_CAP } from '@player/constants'
 import type { MediaItem, QueueState, RepeatMode } from '@player/types'
 import { seededShuffle } from '@player/utils/seeded-shuffle'
-import { getCurrentUid, mergeItems, pruneItems } from './helpers'
+import { appendHistory, getCurrentUid, mergeItems, pruneItems } from './helpers'
 
 /**
  * Turns shuffle on (seeded permutation, current item pinned at the head) or
@@ -42,6 +42,9 @@ export const restoreHistory = (
   return pruneItems({
     ...state,
     items: mergeItems(state, kept),
-    history: kept.map((item) => item.uid),
+    history: kept.reduce<string[]>(
+      (history, item) => appendHistory(history, item.uid),
+      []
+    ),
   })
 }

@@ -20,6 +20,7 @@ import { CastStage } from '@player/components/CastStage'
 import { TrailerStage } from '@player/components/TrailerStage'
 import { getHiddenFrameClass } from '@player/utils/frame-visibility'
 import { useEffect, useRef } from 'react'
+import { BufferingRing } from './BufferingRing'
 import { LoadingSpinner } from './LoadingSpinner'
 import { configureLayer, requestLayerSync } from './layer-sync'
 import { useHasMounted } from './use-has-mounted'
@@ -147,6 +148,7 @@ export function MediaLayer({ surfaceRef, overlayRef }: MediaLayerProps) {
           hasPlayed
         )}`}
       />
+      <BufferingRing kind={item?.kind} />
       <TrailerStage />
       <CastStage />
       <div
