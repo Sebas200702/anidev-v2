@@ -1,0 +1,56 @@
+---
+/**
+ * SongLinkList — songs of a details page section, each linking to its own
+ * details page.
+ *
+ * @module domains/music/components/song-details/song-link-list
+ * @remarks
+ * Presentational rows: square cover, the mono theme code (`OP 1`), title and
+ * artists. The song the page is about is marked "This song" and not linked.
+ */
+import Picture from '@components/picture/picture.astro'
+import { toLqipUrl } from '@utils/media-variant'
+import type { SongLink, ThemeLink } from '@music/mappers/song-details'
+
+interface Props {
+  songs: readonly (SongLink | ThemeLink)[]
+}
+
+const { songs } = Astro.props as Props
+---
+
+<ol class="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-3">
+  {
+    songs.map((song) => {
+      const isCurrent = 'isCurrent' in song && song.isCurrent
+      const Tag = isCurrent ? 'div' : 'a'
+      return (
+        <li class="min-w-0">
+          <Tag
+            href={isCurrent ? undefined : song.href}
+            aria-current={isCurrent ? 'page' : undefined}
+            class:list={[
+              'rounded-editorial flex items-center gap-3 border p-2.5 transition-colors',
+              isCurrent
+                ? 'border-editorial-accent bg-brand-950'
+                : 'group border-border hover:border-border-strong hover:bg-surface-raised focus-visible:outline-focus focus-visible:outline-2',
+            ]}
+          >
+            <span class="border-border-strong rounded-editorial size-12 shrink-0 overflow-hidden border">
+              {song.imageUrl && <Picture imageUrl={song.imageUrl} smallImageUrl={toLqipUrl(song.imageUrl)} alt="" imageStyles="size-full object-cover" width={48} height={48} />}
+            </span>
+            <span class="flex min-w-0 flex-col gap-0.5">
+              {'label' in song && (
+                <span class="font-label text-brand-300 text-[11px] tracking-[0.14em] uppercase">
+                  {song.label}{isCurrent && ' · This song'}
+                </span>
+              )}
+              <span class="text-on-surface group-hover:text-focus truncate text-sm font-semibold">{song.title}</span>
+              {'subtitle' in song && song.subtitle && <span class="text-on-surface-muted truncate text-xs">{song.subtitle}</span>}
+            </span>
+          </Tag>
+        </li>
+      )
+    })
+  }
+</ol>

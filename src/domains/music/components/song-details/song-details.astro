@@ -1,0 +1,106 @@
+---
+/**
+ * SongDetails — a song's details page on the shared entity layout.
+ *
+ * @module domains/music/components/song-details
+ * @remarks
+ * FIG. 01 of the music page mockup: hero (square cover, kicker, title,
+ * artists, the actions the page passes), a section bar of anchors, then two
+ * columns — Versions, Appears in, More by the artist and the themes of the
+ * same anime on the left, the information sheet and store links in the sticky
+ * aside. Presentational: the page route loads the data and maps it with
+ * `mapSongDetails`. Sections without data are left out.
+ *
+ * @example
+ * ```astro
+ * <SongDetails title="Anytime Anywhere" coverUrl={cover} view={view} anime={anime}>
+ *   <Fragment slot="actions">…</Fragment>
+ * </SongDetails>
+ * ```
+ */
+import { EntityInfo, EntityPage, EntitySection } from '@components/entity-page'
+import type { EntityTab } from '@components/entity-page'
+import type { SongDetailsView } from '@music/mappers/song-details'
+import { IconArrowUpRight } from '@tabler/icons-react'
+import SongLinkList from './song-link-list.astro'
+import SongVersions from './song-versions.astro'
+
+interface Props {
+  title: string
+  coverUrl?: string
+  view: SongDetailsView
+  anime?: { title: string; href: string }
+  artistHref?: string
+}
+
+const { title, coverUrl, view, anime, artistHref } = Astro.props as Props
+const sections = [
+  { id: 'versions', label: 'Versions', count: view.versions.length },
+  { id: 'appears-in', label: 'Appears in', count: anime ? 1 : 0 },
+  { id: 'artist', label: 'Artist', count: view.artistSongs.length },
+  { id: 'related', label: 'Related', count: view.themes.length },
+].filter(({ count }) => count > 0)
+const tabs: EntityTab[] = sections.map(({ id, label }) => ({ id, label, href: `#${id}` }))
+---
+
+<EntityPage
+  title={title}
+  kicker={view.kicker}
+  subtitle={view.subtitle}
+  imageUrl={coverUrl}
+  imageAlt={`Cover of ${title}`}
+  imageShape="square"
+  stat={view.stat}
+  tabs={tabs}
+  activeTab={tabs[0]?.id ?? ''}
+  label="Song"
+>
+  <slot name="actions" slot="actions" />
+  <Fragment slot="aside">
+    {view.info.length > 0 && (
+      <EntitySection id="information" title="Information" kanji="情報">
+        <EntityInfo rows={view.info} />
+      </EntitySection>
+    )}
+    {view.stores.length > 0 && (
+      <EntitySection id="listen" title="Listen on" kanji="配信">
+        <ul class="flex flex-col gap-2">
+          {view.stores.map(({ provider, url }) => (
+            <li>
+              <a href={url} target="_blank" rel="noopener noreferrer" class="button-secondary justify-between capitalize">
+                {provider}
+                <IconArrowUpRight aria-hidden="true" className="size-4" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </EntitySection>
+    )}
+  </Fragment>
+  {view.versions.length > 0 && (
+    <EntitySection id="versions" title="Versions" kanji="版">
+      <SongVersions versions={view.versions} />
+    </EntitySection>
+  )}
+  {anime && (
+    <EntitySection id="appears-in" title="Appears in" kanji="登場">
+      <a href={anime.href} class="group border-border hover:border-border-strong hover:bg-surface-raised rounded-editorial focus-visible:outline-focus flex items-center justify-between gap-4 border px-4 py-3 focus-visible:outline-2">
+        <span class="flex min-w-0 flex-col gap-0.5">
+          <span class="font-label text-brand-300 text-[11px] tracking-[0.14em] uppercase">Anime</span>
+          <span class="text-on-surface group-hover:text-focus truncate font-semibold">{anime.title}</span>
+        </span>
+        <span class="button-secondary shrink-0">Watch anime</span>
+      </a>
+    </EntitySection>
+  )}
+  {view.artistSongs.length > 0 && (
+    <EntitySection id="artist" title={`More by ${view.subtitle ?? 'the artist'}`} kanji="歌手" viewAllHref={artistHref} viewAllLabel="View artist">
+      <SongLinkList songs={view.artistSongs} />
+    </EntitySection>
+  )}
+  {view.themes.length > 0 && (
+    <EntitySection id="related" title={anime ? `Themes of ${anime.title}` : 'Related themes'} kanji="主題歌">
+      <SongLinkList songs={view.themes} />
+    </EntitySection>
+  )}
+</EntityPage>

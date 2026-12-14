@@ -99,7 +99,7 @@ describe('toQuickRows — media catalogs', () => {
       imageUrl: '/media/music/12476/cover',
       audioUrl: '/media/music/12476/audio',
       streams: [{ provider: 'spotify', url: 'https://open.spotify.com/x' }],
-      href: '/music/12476',
+      href: '/music/12476/yuusha',
     })
   })
 
@@ -109,7 +109,7 @@ describe('toQuickRows — media catalogs', () => {
     ])
     expect(row.badge).toBeUndefined()
     expect(row.streams).toEqual([])
-    expect(row.href).toBe('/music/7')
+    expect(row.href).toBe('/music/7/tank')
   })
 })
 

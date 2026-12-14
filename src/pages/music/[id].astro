@@ -19,7 +19,6 @@ import { loadSongPage } from '@music/utils/load-song-page'
 import { ItemContext } from '@player/components/ItemContext'
 import { ParentEntityCard } from '@player/components/ParentEntityCard'
 import { PlayerPageLayout } from '@player/components/PlayerPageLayout'
-import { QueueAddButton } from '@components/queue-add-button'
 import { createMusicItem } from '@player/utils/music-item'
 
 const musicId = Number(Astro.params.id)
@@ -72,18 +71,6 @@ const crumbs = [
 >
   <PlayerPageLayout crumbs={crumbs} item={item}>
     <ItemContext {...blocks.context} />
-    <div class="flex">
-      <QueueAddButton
-        request={{
-          kind: 'music',
-          audioUrl,
-          title: details.title,
-          artist: artist || undefined,
-          artworkUrl: coverUrl,
-        }}
-        variant="hero"
-      />
-    </div>
     {blocks.entity && <ParentEntityCard slot="entity" {...blocks.entity} />}
   </PlayerPageLayout>
 </Base>

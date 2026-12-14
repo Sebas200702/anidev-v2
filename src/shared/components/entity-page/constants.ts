@@ -55,6 +55,12 @@ export const ENTITY_IMAGE_SHAPES: Record<
     fit: 'portrait-crop-tall',
     styles: `w-36 rounded-lg ${FRAME} md:w-[210px]`,
   },
+  square: {
+    ratio: '1 / 1',
+    width: 240,
+    height: 240,
+    styles: `w-36 rounded-lg ${FRAME} md:w-60`,
+  },
   round: {
     ratio: '1 / 1',
     width: 210,

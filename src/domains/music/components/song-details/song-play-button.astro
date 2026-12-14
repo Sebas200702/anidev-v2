@@ -1,0 +1,57 @@
+---
+/**
+ * SongPlayButton — the hero's primary "Play" of a song details page.
+ *
+ * @module domains/music/components/song-details/song-play-button
+ * @remarks
+ * Same `data-theme-play` contract as a song card: the delegated theme-player
+ * script plays the song and opens its player page (`/music/:id`); Shift+click
+ * enqueues; Cmd/Ctrl/middle click opens the player page in a new tab.
+ */
+import { getMusicRoute, parseMusicId } from '@player/utils/music-item'
+import { IconPlayerPlayFilled } from '@tabler/icons-react'
+
+interface Props {
+  audioUrl: string
+  title: string
+  artist?: string
+  coverUrl?: string
+  animeId?: number
+  animeTitle?: string
+  themeLabel?: string
+}
+
+const { audioUrl, title, artist, coverUrl, animeId, animeTitle, themeLabel } =
+  Astro.props as Props
+const musicId = parseMusicId(audioUrl)
+---
+
+{
+  musicId !== undefined && (
+    <a
+      href={getMusicRoute(musicId)}
+      data-theme-play={audioUrl}
+      data-theme-title={title}
+      data-theme-artist={artist}
+      data-theme-cover={coverUrl}
+      data-theme-anime={animeId}
+      data-theme-anime-title={animeTitle}
+      data-theme-label={themeLabel}
+      aria-pressed="false"
+      class="button-primary justify-center aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+    >
+      <IconPlayerPlayFilled className="size-5" aria-hidden="true" />
+      Play
+    </a>
+  )
+}
+
+<script>
+  import { initThemePlayer } from '@anime/components/theme-player/script'
+
+  let dispose = initThemePlayer()
+  document.addEventListener('astro:page-load', () => {
+    dispose()
+    dispose = initThemePlayer()
+  })
+</script>

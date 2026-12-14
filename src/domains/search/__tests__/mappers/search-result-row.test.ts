@@ -72,7 +72,7 @@ describe('mapSearchResultRows', () => {
       subtitle: 'Seatbelts',
       meta: 'Cowboy Bebop',
       audioUrl: '/a.mp3',
-      href: '/music/7',
+      href: '/music/7/tank',
     })
   })
 

@@ -71,7 +71,7 @@ describe('buildMusicRows', () => {
       meta: 'No. 1 · Eps 1-25',
       audioUrl: '/media/music/1/audio',
       imageUrl: '/media/music/1/cover?w=160',
-      href: '/music/1',
+      href: '/music/1/tank',
     })
     expect(rows.map(({ badge }) => badge)).toEqual(['OP', 'ED', 'ED'])
   })

@@ -3,6 +3,7 @@
  *
  * @module shared/utils/search-rows/media
  */
+import { buildEntityHref, buildEntitySlug } from '@utils/entity-route'
 import { isRaw, joinMeta, positive, text } from './guards'
 import type { Raw } from './guards'
 import type { QuickSearchRow, QuickSearchStream } from './types'
@@ -102,7 +103,11 @@ export const toMusicRow = (raw: Raw): QuickSearchRow | null => {
     thumb: 'square',
     audioUrl: text(raw.audioUrl) || undefined,
     streams: toStreams(raw.streams),
-    // The song's own page; its anime stays one click away there.
-    href: `/music/${raw.id}`,
+    // The song's details page; its anime stays one click away there.
+    href: buildEntityHref({
+      section: 'music',
+      malId: raw.id,
+      slug: buildEntitySlug(title),
+    }),
   }
 }
