@@ -9,8 +9,17 @@
 import { playerStore } from '@player/stores/use-player-store/store'
 
 /** Focuses the page's queue column, or toggles the drawer without one. */
-export const openQueue = (): void => {
+/**
+ * The page's queue column when it is on screen. Below `lg` the column is
+ * hidden (the phone peek stands in for it), so the drawer opens instead.
+ */
+export const getVisibleColumn = (): HTMLElement | null => {
   const column = document.querySelector<HTMLElement>('[data-player-queue]')
+  return column && column.getClientRects().length > 0 ? column : null
+}
+
+export const openQueue = (): void => {
+  const column = getVisibleColumn()
   if (column) {
     column.scrollIntoView({ block: 'center' })
     column.focus({ preventScroll: true })

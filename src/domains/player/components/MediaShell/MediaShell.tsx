@@ -12,7 +12,7 @@
  */
 import { MiniPlayer } from '@player/components/MiniPlayer'
 import { MobileBar } from '@player/components/MobileBar'
-import { QueueColumn } from '@player/components/QueueColumn'
+import { QueueColumn, QueuePeek } from '@player/components/QueueColumn'
 import { QueueDrawer } from '@player/components/QueueDrawer'
 import { useIsKaraokeOpen } from '@player/components/KaraokeSheet'
 import { useEnhancePanelOpen } from '@player/services/enhance/panel'
@@ -109,7 +109,7 @@ export function MediaShell() {
       <MediaLayer surfaceRef={surfaceRef} overlayRef={overlayRef} />
       <MiniPlayer />
       <MobileBar />
-      <QueueDrawer hasColumn={dock.queue !== null} />
+      <QueueDrawer />
       <StaticDockBars dock={dock} isDocked={isDocked} />
       <Suspense fallback={null}>
         <MusicPortals {...portalProps} isKaraokeOpen={isKaraokeOpen} />
@@ -125,6 +125,7 @@ export function MediaShell() {
       {dock.queue && hasMounted
         ? createPortal(<QueueColumn />, dock.queue)
         : null}
+      {dock.peek && hasMounted ? createPortal(<QueuePeek />, dock.peek) : null}
     </>
   )
 }

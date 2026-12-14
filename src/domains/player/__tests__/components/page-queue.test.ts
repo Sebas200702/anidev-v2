@@ -1,12 +1,12 @@
 /**
- * The page queue column is painted by the server with content: the current
- * item and the upcoming episodes / chapters the page knows.
+ * The server renders the same queue column as the shell, from the page's
+ * item and the upcoming episodes / chapters it knows.
  *
  * @module domains/player/__tests__/components/page-queue
  */
 import {
   getPageSeedItems,
-  renderPageQueue,
+  getPageColumnProps,
 } from '@player/components/QueueColumn/page-queue'
 import type { EpisodeItem } from '@player/types'
 import { createMangaItem } from '@player/utils/manga-item'
@@ -56,22 +56,23 @@ describe('getPageSeedItems', () => {
   })
 })
 
-describe('renderPageQueue', () => {
-  it('always paints the current item, even with nothing upcoming', () => {
-    const html = renderPageQueue(makeItem('song'), [])
-    expect(html).toContain('Now playing')
-    expect(html).toContain('data-queue-prerender-row="song"')
-    expect(html).not.toContain('Up next')
-  })
-
-  it('paints the upcoming rows after the current one', () => {
-    const html = renderPageQueue(
+describe('getPageColumnProps', () => {
+  it('builds the live column props: the page item playing, the seed next', () => {
+    const props = getPageColumnProps(
       episode,
       getPageSeedItems(episode, upcoming, [])
     )
-    expect(html.indexOf('Now playing')).toBeLessThan(
-      html.indexOf('Up next · 2')
-    )
-    expect(html).toContain('Frieren the Slayer')
+    expect(props.current?.uid).toBe('episode:52991:7')
+    expect(props.upcoming.map(({ title }) => title)).toEqual([
+      'Frieren the Slayer',
+      'Aura the Guillotine',
+    ])
+    expect(props.history).toEqual([])
+  })
+
+  it('shows only the playing item when nothing follows', () => {
+    const props = getPageColumnProps(makeItem('song'), [])
+    expect(props.current?.uid).toBe('song')
+    expect(props.upcoming).toEqual([])
   })
 })

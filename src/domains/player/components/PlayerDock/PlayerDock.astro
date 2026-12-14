@@ -26,9 +26,12 @@ import { IconPlayerPlayFilled } from '@tabler/icons-react'
 import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
 import {
+  getPageColumnProps,
   getPageSeedItems,
-  renderPageQueue,
 } from '@player/components/QueueColumn/page-queue'
+import { getPeekData } from '@player/components/QueueColumn/peek'
+import { QueueColumnView } from '@player/components/QueueColumn/QueueColumnView'
+import { QueuePeekView } from '@player/components/QueueColumn/QueuePeekView'
 import type { MediaItem } from '@player/types'
 import { serializeDockItem } from '@player/utils/dock-item'
 import { toLqipUrl } from '@utils/media-variant'
@@ -70,6 +73,12 @@ const hasBar = item.kind !== 'manga'
 // only a trailer docked beside page content keeps it in the drawer.
 const hasQueue = !isQueueHidden
 const isManga = item.kind === 'manga'
+// The same column and peek the shell renders live, built from the page's
+// item and the items it knows next; the shell replaces them on hydration.
+const column = getPageColumnProps(
+  item,
+  getPageSeedItems(item, upcoming, upcomingItems)
+)
 ---
 
 <section
@@ -120,6 +129,15 @@ const isManga = item.kind === 'manga'
     </div>
     {hasBar && <div data-player-dock-bar class="min-h-[10.5rem]" />}
     {isManga && <div data-player-dock-bar class="min-h-[8.5rem]" />}
+    {
+      hasQueue && (
+        <div data-player-queue-peek class="lg:hidden">
+          <div data-queue-peek-static>
+            <QueuePeekView {...getPeekData(column.upcoming)} />
+          </div>
+        </div>
+      )
+    }
     <slot />
   </div>
   {
@@ -128,9 +146,12 @@ const isManga = item.kind === 'manga'
         data-player-queue
         tabindex="-1"
         aria-label="Queue"
-        class="focus-visible:outline-focus flex max-h-[70dvh] w-full flex-col gap-6 focus-visible:outline-2 [--queue-top:5rem] lg:sticky lg:top-(--queue-top) lg:h-[calc(100dvh-var(--queue-top)-1rem)] lg:max-h-none lg:self-start lg:w-[365px] lg:flex-none lg:border-l lg:border-border lg:pl-6"
-        set:html={renderPageQueue(item, getPageSeedItems(item, upcoming, upcomingItems))}
-      />
+        class="focus-visible:outline-focus hidden max-h-[70dvh] w-full flex-col gap-6 focus-visible:outline-2 [--queue-top:5rem] lg:sticky lg:top-(--queue-top) lg:h-[calc(100dvh-var(--queue-top)-1rem)] lg:flex lg:max-h-none lg:self-start lg:w-[365px] lg:flex-none lg:border-l lg:border-border lg:pl-6"
+      >
+        <div data-queue-prerender class="flex min-h-0 flex-1 flex-col">
+          <QueueColumnView {...column} />
+        </div>
+      </aside>
     )
   }
 </section>

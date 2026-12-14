@@ -6,6 +6,8 @@
 export { getQueueRows, getRowLabel, toQueueIndex } from './helpers'
 export { QueueColumn } from './QueueColumn'
 export { QueueColumnView } from './QueueColumnView'
+export { QueuePeek } from './QueuePeek'
+export { QueuePeekView } from './QueuePeekView'
 export type { QueueActions, QueueColumnViewProps } from './QueueColumnView'
 export { QueueControls } from './QueueControls'
 export { QueueRow } from './QueueRow'

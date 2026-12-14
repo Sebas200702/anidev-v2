@@ -9,7 +9,7 @@ import type { MediaKind } from '@player/types'
  * Tailwind width class of a 54px-tall queue thumbnail: video items (episodes,
  * trailers) are 16:9, songs and manga square.
  *
- * @remarks Shared by the React row and the server-painted prerender so the
+ * @remarks Used by the queue row (live and server-rendered) so the
  * hydrated queue does not jump. `kind` defaults to music like `QueueRowData`.
  * @example
  * getQueueThumbWidthClass('episode') // 'w-24'

@@ -30,9 +30,20 @@ export interface DockRefs {
   bar: HTMLElement | null
   /** Slot for the side queue. */
   queue: HTMLElement | null
+  /** Slot for the phone queue peek (below `lg`). */
+  peek: HTMLElement | null
+  /** Chapter artwork frame, filled with the reader's second page (the first is usually credits). */
+  artwork: HTMLElement | null
 }
 
-const EMPTY: DockRefs = { element: null, item: null, bar: null, queue: null }
+const EMPTY: DockRefs = {
+  element: null,
+  item: null,
+  bar: null,
+  queue: null,
+  peek: null,
+  artwork: null,
+}
 
 const scanDock = (): DockRefs => {
   const element = document.querySelector<HTMLElement>('[data-player-dock]')
@@ -41,6 +52,8 @@ const scanDock = (): DockRefs => {
     item: parseDockItem(element?.dataset.item),
     bar: document.querySelector('[data-player-dock-bar]'),
     queue: document.querySelector('[data-player-queue]'),
+    peek: document.querySelector('[data-player-queue-peek]'),
+    artwork: document.querySelector('[data-item-artwork]'),
   }
 }
 
