@@ -50,7 +50,7 @@ export const renderGroup = (
 /** Wraps prerendered groups in the scroller the live column replaces. */
 export const wrapPrerender = (html: string): string =>
   html
-    ? `<div data-queue-prerender class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1">${html}</div>`
+    ? `<div data-queue-prerender class="scrollbar-plain flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1">${html}</div>`
     : ''
 
 export const renderUpcomingRows = (rows: readonly QueueRowData[]): string =>

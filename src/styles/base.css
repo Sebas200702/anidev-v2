@@ -49,6 +49,12 @@
   display: none;
 }
 
+/* A scrollbar without its rule, for a column that already draws its own
+   divider (the player queue): two parallel lines would read as noise. */
+.scrollbar-plain::-webkit-scrollbar-track {
+  border-left: 0;
+}
+
 .tabler-icon {
   stroke-width: 1.5;
 }
