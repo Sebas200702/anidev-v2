@@ -27,6 +27,8 @@ export interface QueueGroupProps {
   /** Classes of the box around the rows, e.g. its own scroll. */
   listClassName?: string
   scrollRef?: Ref<HTMLDivElement>
+  /** Shown instead of rows when there are none; without it the group hides. */
+  emptyText?: string
 }
 
 const dragVars = ({ rect }: DragState) =>
@@ -49,8 +51,10 @@ export function QueueGroup({
   className,
   listClassName,
   scrollRef,
+  emptyText,
 }: Readonly<QueueGroupProps>) {
-  if (rows.length === 0) return null
+  const isEmpty = rows.length === 0
+  if (isEmpty && !emptyText) return null
   const others = rows.filter((row) => row.uid !== drag?.uid)
   const slotUid = others[drag?.over ?? -1]?.uid
   const placeholder = drag ? (
@@ -67,7 +71,7 @@ export function QueueGroup({
         <h3 className="font-label text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
           {title}
         </h3>
-        {action ? (
+        {action && !isEmpty ? (
           <button
             type="button"
             onClick={action.onClick}
@@ -77,6 +81,11 @@ export function QueueGroup({
           </button>
         ) : null}
       </div>
+      {isEmpty ? (
+        <p className="rounded-editorial border border-dashed border-neutral-800 px-3 py-4 text-xs text-neutral-500">
+          {emptyText}
+        </p>
+      ) : null}
       <div
         ref={scrollRef}
         className={`flex min-h-0 flex-col ${listClassName ?? ''}`}

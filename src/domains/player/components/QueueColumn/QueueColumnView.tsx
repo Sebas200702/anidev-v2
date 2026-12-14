@@ -50,8 +50,9 @@ export interface QueueColumnViewProps {
   actions: QueueActions
 }
 
-/** Up next and History each scroll on their own, 3 : 2 of the column; one
- * alone takes all of it. */
+/** Up next and History each scroll on their own, 3 : 2 of the column.
+ * History keeps its share even while empty: the server cannot know it (it
+ * lives in the browser), and a share that appeared on hydration would jump. */
 const SHARE = { upcoming: 'flex-[3_1_0%]', history: 'flex-[2_1_0%]' }
 const LIST_SCROLL = 'scrollbar-plain overflow-y-auto pr-1'
 
@@ -134,6 +135,7 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
               action={{ label: 'Clear', onClick: actions.onClearHistory }}
               className={SHARE.history}
               listClassName={LIST_SCROLL}
+              emptyText="What you play shows up here."
             />
           </>
         )}
