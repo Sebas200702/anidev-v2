@@ -12,7 +12,9 @@
  *   in the docked frame; no mini-player outlives the page it belongs to next
  *   to a dock;
  * - dock for another item, after page entry: the user played something else
- *   on purpose (a song card), so it stays current as the mini-player;
+ *   on purpose (a song card), so it stays current as the mini-player —
+ *   unless the page is following the queue to that item's page (the next
+ *   episode started), where it stays docked until the new page arrives;
  * - dock for the current item scrolled out of view (`isFloating`): mini;
  * - no dock: mini while something is current, hidden otherwise.
  */
@@ -35,12 +37,14 @@ export interface DockMode {
  * @param isFloating - The dock is out of view and the user floats on scroll
  * @param isPageEntry - The page (or its dock) just appeared; only then may the
  * dock's item replace a different current one
+ * @param isFollowing - The page is navigating to the current item's page
  */
 export const resolveDockMode = (
   current: MediaItem | undefined,
   dock: MediaItem | null,
   isFloating = false,
-  isPageEntry = true
+  isPageEntry = true,
+  isFollowing = false
 ): DockMode => {
   if (!dock)
     return { layerMode: current ? 'mini' : 'hidden', dockState: 'none' }
@@ -48,7 +52,9 @@ export const resolveDockMode = (
   if (dock.kind === 'trailer' && isOtherCurrent)
     return { layerMode: current ? 'mini' : 'hidden', dockState: 'idle' }
   if (current && isOtherCurrent && !isPageEntry)
-    return { layerMode: 'mini', dockState: 'idle' }
+    return isFollowing
+      ? { layerMode: 'docked', dockState: 'active' }
+      : { layerMode: 'mini', dockState: 'idle' }
   if (current?.resourceId !== dock.resourceId)
     return { layerMode: 'docked', dockState: 'idle' }
   return { layerMode: isFloating ? 'mini' : 'docked', dockState: 'active' }

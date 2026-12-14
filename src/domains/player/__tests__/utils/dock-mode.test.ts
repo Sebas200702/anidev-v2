@@ -12,6 +12,15 @@ const playing = makeItem('a')
 const other = makeItem('b')
 
 describe('resolveDockMode', () => {
+  it('stays docked while the page follows the queue to the next item', () => {
+    // Episode 2 is current, the page still shows episode 1 and is on its way
+    // to episode 2: no mini-player in between.
+    expect(resolveDockMode(other, playing, false, false, true)).toEqual({
+      layerMode: 'docked',
+      dockState: 'active',
+    })
+  })
+
   it('hides the layer with no dock and nothing queued', () => {
     expect(resolveDockMode(undefined, null)).toEqual({
       layerMode: 'hidden',
