@@ -18,10 +18,13 @@ export const formatAiredDate = (aired: string | null): string => {
   return Number.isNaN(date.getTime()) ? aired : AIRED_DATE_FORMAT.format(date)
 }
 
-/** Score, rank, format, season and studio of the anime, known values only. */
+/** Score, rank, format, season and studios of the anime, known values only. */
 export const buildAnimeMeta = (full: AnimeFullDetails | null): MetaItem[] => {
   if (!full) return []
-  const studio = full.producers.find(({ role }) => role === 'studio')?.name
+  const studio = full.producers
+    .filter(({ role }) => role === 'studio')
+    .map(({ name }) => name)
+    .join(' · ')
   const format = [
     full.type,
     isKnownValue(full.episodes) ? `${full.episodes} eps` : '',
@@ -43,7 +46,7 @@ export const buildAnimeMeta = (full: AnimeFullDetails | null): MetaItem[] => {
       icon: 'calendar',
       label: formatSeasonYear(full.season ?? '', full.year ?? 0) ?? '',
     },
-    { icon: 'studio', label: studio ?? '' },
+    { icon: 'studio', label: studio },
   ]
   return items.filter(({ label }) => label !== '')
 }

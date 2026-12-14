@@ -41,7 +41,7 @@ const resolved = resolveMetaItems(items)
       ]}
     >
       {resolved.map(({ Icon: Glyph, label, toneClass }) => (
-        <li class:list={['inline-flex min-w-0 items-center gap-1.5', toneClass]}>
+        <li class:list={['inline-flex min-w-0 items-start gap-1.5 sm:items-center', toneClass]}>
           <Icon
             icon={Glyph}
             class:list={[
@@ -50,7 +50,7 @@ const resolved = resolveMetaItems(items)
             ]}
             aria-hidden="true"
           />
-          <span class="truncate">{label}</span>
+          <span class:list={[layout === 'stack' ? 'max-sm:leading-snug sm:truncate' : 'truncate']}>{label}</span>
         </li>
       ))}
     </ul>

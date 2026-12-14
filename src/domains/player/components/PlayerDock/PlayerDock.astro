@@ -125,7 +125,7 @@ const isManga = item.kind === 'manga'
         data-player-queue
         tabindex="-1"
         aria-label="Queue"
-        class="focus-visible:outline-focus flex max-h-[70dvh] w-full flex-col gap-6 focus-visible:outline-2 [--queue-top:5rem] lg:sticky lg:top-(--queue-top) lg:h-[calc(100dvh-var(--queue-top)-1rem)] lg:self-start lg:w-[340px] lg:flex-none"
+        class="focus-visible:outline-focus flex max-h-[70dvh] w-full flex-col gap-6 focus-visible:outline-2 [--queue-top:5rem] lg:sticky lg:top-(--queue-top) lg:h-[calc(100dvh-var(--queue-top)-1rem)] lg:max-h-none lg:self-start lg:w-[340px] lg:flex-none"
         set:html={renderUpcomingItems(upcomingItems)}
       />
     )
