@@ -32,6 +32,7 @@ import { jsonResponse } from '@shared/http/api-response-serialize-util'
 import { InfraError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import { logger } from '@utils/logger-util'
+import { STREAM_NO_STORE_CACHE_CONTROL } from '../../../domains/streaming/constants'
 import {
   createStreamPreflightResponse,
   withStreamCors,
@@ -110,11 +111,17 @@ const handleGet: APIRoute = withZodValidation(streamRequestSchema)(
 )
 
 /**
- * `GET` with CORS: the Cast receiver reads manifests, segments and keys from
+ * `GET` with CORS and edge-cache policy: the Cast receiver reads manifests, segments and keys from
  * its own origin, so every answer (errors included) is readable cross-origin.
  */
-export const GET: APIRoute = async (context) =>
-  withStreamCors(await handleGet(context))
+export const GET: APIRoute = async (context) => {
+  const response = await handleGet(context)
+  // Only a full 200 may be shared: errors and partials never reach the edge cache.
+  if (response.status !== 200) {
+    response.headers.set('Cache-Control', STREAM_NO_STORE_CACHE_CONTROL)
+  }
+  return withStreamCors(response)
+}
 
 /** CORS preflight for partial (`Range`) reads by a media receiver. */
 export const OPTIONS: APIRoute = () => createStreamPreflightResponse()

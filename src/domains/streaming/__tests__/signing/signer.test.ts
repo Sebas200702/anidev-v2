@@ -148,3 +148,80 @@ describe('optional secret (all-or-none posture)', () => {
     ).toBe('STREAM_NOT_CONFIGURED')
   })
 })
+
+describe('quantized expiry (edge-cacheable URLs)', () => {
+  const WINDOW_MS = 21_600 * 1000
+  const WINDOW_START = Math.floor(NOW / WINDOW_MS) * WINDOW_MS
+
+  const withClock = (at: number, run: () => void) => {
+    vi.useFakeTimers()
+    vi.setSystemTime(at)
+    try {
+      run()
+    } finally {
+      vi.useRealTimers()
+    }
+  }
+
+  it('mints identical URLs for one source within the same window', () => {
+    let first = ''
+    let second = ''
+    withClock(WINDOW_START + 1_000, () => {
+      first = mintStreamUrl('42.sun.sub')
+    })
+    withClock(WINDOW_START + 3_600_000, () => {
+      second = mintStreamUrl('42.sun.sub')
+    })
+    expect(second).toBe(first)
+  })
+
+  it('mints a different URL once the window rolls over', () => {
+    let first = ''
+    let next = ''
+    withClock(WINDOW_START + 1_000, () => {
+      first = mintStreamUrl('42.sun.sub')
+    })
+    withClock(WINDOW_START + WINDOW_MS + 1_000, () => {
+      next = mintStreamUrl('42.sun.sub')
+    })
+    expect(next).not.toBe(first)
+  })
+
+  it('keeps every minted URL valid for at least the requested TTL', () => {
+    for (const offset of [0, 1_000, WINDOW_MS - 1_000, WINDOW_MS - 1]) {
+      const at = WINDOW_START + offset
+      withClock(at, () => {
+        const [sourceId, expiry, hmac] = mintStreamUrl('42.sun.sub')
+          .split('/api/stream/')[1]
+          .split('/')
+        const stillValid = at + 86_400 * 1000
+        expect(() =>
+          verifyStreamSignature(sourceId, expiry, hmac, stillValid)
+        ).not.toThrow()
+        expect(Number(expiry) * 1000).toBeLessThanOrEqual(
+          at + 86_400 * 1000 + WINDOW_MS
+        )
+      })
+    }
+  })
+
+  it('still rejects a quantized URL after its expiry and a tampered one', () => {
+    withClock(WINDOW_START + 1_000, () => {
+      const [sourceId, expiry, hmac] = mintStreamUrl('42.sun.sub')
+        .split('/api/stream/')[1]
+        .split('/')
+      const afterExpiry = (Number(expiry) + 1) * 1000
+      expect(
+        thrownCode(() =>
+          verifyStreamSignature(sourceId, expiry, hmac, afterExpiry)
+        )
+      ).toBe('SIGNATURE_INVALID')
+      const tampered = hmac.slice(0, -1) + (hmac.endsWith('0') ? '1' : '0')
+      expect(
+        thrownCode(() =>
+          verifyStreamSignature(sourceId, expiry, tampered, WINDOW_START)
+        )
+      ).toBe('SIGNATURE_INVALID')
+    })
+  })
+})

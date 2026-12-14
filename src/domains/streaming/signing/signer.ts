@@ -20,6 +20,7 @@ import { env } from '@config/env'
 import { STREAM_URL_TTL_SECONDS } from '../constants'
 import { parseProxyPath, seal } from '../crypto'
 import { streamNotConfigured, streamSignatureInvalid } from '../errors'
+import { quantizedExpiry } from './expiry'
 
 /** Computes the hex HMAC over `sourceId|expiry` with the configured secret. */
 const hmacHex = (sourceId: string, expiry: string, secret: string): string =>
@@ -82,7 +83,7 @@ export const mintStreamUrl = (
   sourceId: string,
   ttlSeconds = STREAM_URL_TTL_SECONDS
 ): string => {
-  const expiry = Math.floor(Date.now() / 1000) + ttlSeconds
+  const expiry = quantizedExpiry(ttlSeconds)
   const expiryText = String(expiry)
   const sourceIdText = sourceId
   return `/api/stream/${sourceIdText}/${expiryText}/${signStreamSource(
@@ -111,7 +112,7 @@ export const mintSubtitleUrl = (
   subtitleSrc: string,
   ttlSeconds = STREAM_URL_TTL_SECONDS
 ): string => {
-  const expiry = Math.floor(Date.now() / 1000) + ttlSeconds
+  const expiry = quantizedExpiry(ttlSeconds)
   const sourceIdText = String(sourceId)
   const expiryText = String(expiry)
   const hmac = signStreamSource(sourceIdText, expiryText)

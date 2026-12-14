@@ -93,7 +93,7 @@ describe('storyboard VTT request (sb)', () => {
     )
     expect(response.headers.get('content-type')).toBe('text/vtt; charset=utf-8')
     expect(response.headers.get('cache-control')).toMatch(
-      /^private, max-age=\d+$/
+      /^public, max-age=\d+$/
     )
     const body = await response.text()
     expect(body).not.toContain('krussdomi')
@@ -130,7 +130,7 @@ describe('storyboard VTT request (sb)', () => {
 })
 
 describe('storyboard sprite request (sp)', () => {
-  it('streams the image directly with a private cache header', async () => {
+  it('streams the image directly with a public cache header', async () => {
     fetchUpstreamStream.mockResolvedValue(
       new Response('jpegbytes', {
         headers: { 'Content-Type': 'image/jpeg', 'Content-Length': '9' },
@@ -145,7 +145,7 @@ describe('storyboard sprite request (sp)', () => {
       expect.objectContaining({ kind: 'sp', direct: true })
     )
     expect(response.headers.get('content-type')).toBe('image/jpeg')
-    expect(response.headers.get('cache-control')).toBe('private, max-age=21600')
+    expect(response.headers.get('cache-control')).toBe('public, max-age=21600')
     expect(response.headers.get('x-content-type-options')).toBe('nosniff')
     expect(await response.text()).toBe('jpegbytes')
   })

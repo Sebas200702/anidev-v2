@@ -73,6 +73,7 @@ import type {
 } from '../../types/streaming-types'
 import { getFailureCounts } from '../../cache/source-health'
 import { fetchUpstreamStream } from '../upstream-fetch'
+import { cacheControlFor } from './cache-control'
 import { normalizerFor } from './helpers'
 import { readBoundedText } from './read-text'
 import {
@@ -146,10 +147,16 @@ const readManifestText = (response: Response): Promise<string> =>
  * Shapes the upstream response for the player.
  *
  * @remarks Playlists are read (budgeted), rewritten with signed URIs
- * inheriting the manifest's signature, and served `no-store` (the signed URLs
- * expire). Subtitle tracks are normalized to `text/vtt` — upstream serves the
+ * inheriting the manifest's signature, and served with a short public TTL (the
+ * URLs are identical for every viewer inside one expiry window). Subtitle tracks are normalized to `text/vtt` — upstream serves the
  * WEBVTT payload as `.jpeg`. Everything else streams through with the Range
  * metadata mirrored from upstream (`206`, `Content-Range`, `Content-Length`).
+ *
+ * @remarks Cache policy: only a full upstream `200` is publicly cacheable
+ * (segments, keys, mp4 and subtitle tracks are immutable; playlists get a
+ * short TTL). A `206` is never marked public: the edge fetches the full object
+ * from origin and serves ranges itself, so a public partial could be cached
+ * as if it were the whole file. Anything else is `no-store`.
  */
 const shapeResponse = async (
   response: Response,
@@ -176,7 +183,7 @@ const shapeResponse = async (
       status: response.status,
       headers: {
         'Content-Type': 'application/vnd.apple.mpegurl',
-        'Cache-Control': 'no-store',
+        'Cache-Control': cacheControlFor(response.status, 'playlist'),
       },
     })
   }
@@ -186,7 +193,10 @@ const shapeResponse = async (
     const vtt = normalizeToWebVtt(text)
     return new Response(vtt, {
       status: response.status,
-      headers: { 'Content-Type': 'text/vtt; charset=utf-8' },
+      headers: {
+        'Content-Type': 'text/vtt; charset=utf-8',
+        'Cache-Control': cacheControlFor(response.status, 'media'),
+      },
     })
   }
 
@@ -199,6 +209,7 @@ const shapeResponse = async (
       'Accept-Ranges': 'bytes',
       'X-Content-Type-Options': 'nosniff',
       'Content-Disposition': 'inline',
+      'Cache-Control': cacheControlFor(response.status, 'media'),
       ...(contentRange ? { 'Content-Range': contentRange } : {}),
       ...(contentLength ? { 'Content-Length': contentLength } : {}),
     },

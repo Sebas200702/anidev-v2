@@ -803,3 +803,88 @@ describe('streamingService.handleStreamRequest — quality normalization', () =>
     expect(normalizePlaylistQuality).not.toHaveBeenCalled()
   })
 })
+
+describe('streamingService.handleStreamRequest — edge cache headers', () => {
+  const MEDIA = 'public, max-age=86400, s-maxage=86400, immutable'
+  const segmentPath = () => {
+    const { manifest } = signedPath()
+    return `${manifest}/seg/${seal('https://echomeadow.glowmoon.top/m/seg-1.ts')}`
+  }
+
+  it('marks a full 200 segment as public and immutable', async () => {
+    fetchUpstreamStream.mockResolvedValue(
+      new Response('bytes', {
+        status: 200,
+        headers: { 'Content-Type': 'video/mp2t' },
+      })
+    )
+    const path = segmentPath()
+    const response = await streamingService.handleStreamRequest(
+      manifestRequest(path),
+      path
+    )
+    expect(response.headers.get('cache-control')).toBe(MEDIA)
+  })
+
+  it('never marks a 206 partial response as publicly cacheable', async () => {
+    fetchUpstreamStream.mockResolvedValue(
+      new Response('bytes', {
+        status: 206,
+        headers: {
+          'Content-Type': 'video/mp2t',
+          'Content-Range': 'bytes 0-4/100',
+        },
+      })
+    )
+    const path = segmentPath()
+    const response = await streamingService.handleStreamRequest(
+      manifestRequest(path, 'bytes=0-4'),
+      path
+    )
+    expect(response.headers.get('cache-control')).toBe('no-store')
+  })
+
+  it('marks a 200 subtitle track as public and immutable', async () => {
+    fetchUpstreamStream.mockResolvedValue(
+      new Response('WEBVTT\n', {
+        status: 200,
+        headers: { 'Content-Type': 'text/plain' },
+      })
+    )
+    const { manifest } = signedPath()
+    const path = `${manifest}/vtt/${seal('https://subs5.strem.io/en/1')}`
+    const response = await streamingService.handleStreamRequest(
+      manifestRequest(path),
+      path
+    )
+    expect(response.headers.get('cache-control')).toBe(MEDIA)
+  })
+
+  it('gives playlists a short public TTL instead of no-store', async () => {
+    const { manifest } = signedPath()
+    const response = await streamingService.handleStreamRequest(
+      manifestRequest(manifest),
+      manifest
+    )
+    expect(response.headers.get('cache-control')).toBe(
+      'public, max-age=60, s-maxage=300'
+    )
+  })
+
+  it('keeps the CORS-free default headers of a passthrough segment', async () => {
+    fetchUpstreamStream.mockResolvedValue(
+      new Response('bytes', {
+        status: 200,
+        headers: { 'Content-Type': 'video/mp2t', 'Content-Length': '5' },
+      })
+    )
+    const path = segmentPath()
+    const response = await streamingService.handleStreamRequest(
+      manifestRequest(path),
+      path
+    )
+    expect(response.headers.get('accept-ranges')).toBe('bytes')
+    expect(response.headers.get('content-length')).toBe('5')
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff')
+  })
+})
