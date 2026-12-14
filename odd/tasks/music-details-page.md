@@ -17,10 +17,10 @@ top result open it. Branch `player-add-to-queue`.
 | ID  | Specs  | Task                                                                                  | Route  | Commit   |
 | --- | ------ | ------------------------------------------------------------------------------------- | ------ | -------- |
 | T1  | S2     | Song rows and the top result link to the song, not the anime                          | inline | 9b46de4f |
-| T2  | S3     | `song-details` mapper: kicker, stat, info rows, versions, theme and artist song links | inline |          |
-| T3  | S1, S3 | `SongDetails` sections + page route `/music/[id]/[slug]` on `EntityPage`              | inline |          |
-| T4  | S2     | Song links point at `/music/:id/:slug`                                                | inline |          |
-| T5  | —      | Gate + browser check at 1440 and 390                                                  | inline |          |
+| T2  | S3     | `song-details` mapper: kicker, stat, info rows, versions, theme and artist song links | inline | 25503bf7 |
+| T3  | S1, S3 | `SongDetails` sections + page route `/music/[id]/[slug]` on `EntityPage`              | inline | 25503bf7 |
+| T4  | S2     | Song links point at `/music/:id/:slug`                                                | inline | 25503bf7 |
+| T5  | —      | Gate + browser check at 1440 and 390                                                  | inline | 25503bf7 |
 
 ## Log
 
