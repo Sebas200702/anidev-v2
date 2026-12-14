@@ -1,0 +1,73 @@
+---
+/**
+ * QueueAddButton — "Add to queue" for a song, an anime, a manga, an episode
+ * or a chapter.
+ *
+ * @module shared/components/queue-add-button
+ * @remarks
+ * Zero-JS markup: the request travels in `data-queue-*` attributes and one
+ * delegated script (bundled once per page) raises `anidev:queue:add` for the
+ * player shell, which adds songs, episodes and chapters at once and asks
+ * which episodes or chapters of an anime or manga. Three looks:
+ * `hero` is the secondary button beside Watch / Read now, `overlay` the
+ * square icon on a poster corner and `row` the bare icon of a list row or
+ * an episode card. The overlay is hidden until hover or focus on a mouse,
+ * always shown on touch. Place it outside any `<a>`: the card link is a
+ * sibling and the button sits on top of it.
+ *
+ * @example
+ * ```astro
+ * <QueueAddButton request={{ kind: 'anime', malId: 1, title: 'Bebop' }} variant="overlay" />
+ * ```
+ */
+import { IconPlaylistAdd } from '@tabler/icons-react'
+import { toQueueAddAttributes, type QueueAddRequest } from './request'
+
+interface Props {
+  request: QueueAddRequest
+  /** `hero` (labelled button), `overlay` (poster corner) or `row` (icon). */
+  variant?: 'hero' | 'overlay' | 'row'
+  /** Accessible name; defaults to "Add <title> to queue". */
+  label?: string
+  class?: string
+}
+
+const { request, variant = 'row', label, class: className } = Astro.props as Props
+const named =
+  request.kind === 'episode'
+    ? `episode ${request.number}`
+    : request.kind === 'chapter'
+      ? `chapter ${request.number}`
+      : request.title
+const accessibleName = label ?? `Add ${named} to queue`
+const iconButton =
+  'focus-visible:outline-focus tap-target grid cursor-pointer place-items-center rounded-editorial transition-colors focus-visible:outline-2'
+const looks = {
+  hero: 'button-secondary justify-center',
+  overlay: `${iconButton} border-border-strong bg-surface/90 text-on-surface hover:border-focus hover:text-focus size-9 border backdrop-blur-sm pointer-fine:opacity-0 pointer-fine:group-hover/queue:opacity-100 pointer-fine:focus-visible:opacity-100`,
+  row: `${iconButton} text-on-surface-muted hover:text-focus hover:bg-white/5 size-9`,
+}
+---
+
+<button
+  type="button"
+  {...toQueueAddAttributes(request)}
+  aria-label={variant === 'hero' ? undefined : accessibleName}
+  title={variant === 'hero' ? undefined : accessibleName}
+  class:list={[looks[variant], className]}
+>
+  <IconPlaylistAdd
+    className={variant === 'hero' ? 'size-5' : 'size-[18px]'}
+    strokeWidth={2}
+    aria-hidden="true"
+  />
+  {variant === 'hero' && 'Add to queue'}
+</button>
+
+<script>
+  // `document` survives client-side navigations: one listener serves every
+  // page.
+  import { initQueueAdd } from './script'
+
+  initQueueAdd()
+</script>
