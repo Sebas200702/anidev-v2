@@ -1,0 +1,91 @@
+---
+/**
+ * AnimeWatchOrder — the franchise's seasons, parts and movies in order.
+ *
+ * @module domains/anime/components/anime-watch-order
+ * @remarks
+ * A quick way to see where a title sits in its franchise and jump to any
+ * other entry without remembering names or dates. Entries come from the
+ * sequel/prequel chain in airing order and are labeled by position and
+ * premiere (`Spring 2014`), never "Season N": streaming services number
+ * seasons differently from the catalog, so a number would mislead.
+ *
+ * - `section` (default): a titled `DetailSection`, for the detail aside.
+ * - `compact`: a `<details>` disclosure whose summary already says
+ *   "You're on N of M", for the watch page where space is short.
+ *
+ * Renders nothing for fewer than two entries. Fetches nothing: the page
+ * route passes the list from {@link animeWatchOrderService}.
+ *
+ * @example
+ * ```astro
+ * <AnimeWatchOrder entries={watchOrder} />
+ * <AnimeWatchOrder entries={watchOrder} variant="compact" />
+ * ```
+ */
+import { DetailSection } from '@anime/components/detail-section'
+import type { AnimeWatchOrderEntry } from '@anime/types'
+import { getWatchOrderProgress } from './helpers'
+import WatchOrderList from './watch-order-list.astro'
+
+interface Props {
+  entries: AnimeWatchOrderEntry[]
+  /** `section` for the detail aside, `compact` for the watch page. */
+  variant?: 'section' | 'compact'
+  /** Start the compact disclosure open. */
+  open?: boolean
+}
+
+const { entries, variant = 'section', open = false } = Astro.props as Props
+const progress = getWatchOrderProgress(entries)
+const show = entries.length >= 2
+---
+
+{
+  show && variant === 'section' && (
+    <DetailSection id="watch-order" title="Watch order">
+      <p slot="meta" class="plate-label">
+        {entries.length} titles
+      </p>
+      <div class="flex flex-col gap-3">
+        {progress && (
+          <p class="text-on-surface-subtle text-xs">
+            {progress}, in airing order.
+          </p>
+        )}
+        <WatchOrderList entries={entries} />
+      </div>
+    </DetailSection>
+  )
+}
+{
+  show && variant === 'compact' && (
+    <details
+      class="group/order border-border border-y"
+      open={open}
+      data-watch-order
+    >
+      <summary class="focus-visible:outline-focus flex cursor-pointer list-none items-center justify-between gap-3 py-3 focus-visible:outline-2 [&::-webkit-details-marker]:hidden">
+        <span class="flex flex-col gap-1">
+          <span class="font-label text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
+            Watch order
+          </span>
+          {progress && (
+            <span class="text-on-surface text-sm font-semibold">
+              {progress}
+            </span>
+          )}
+        </span>
+        <span
+          aria-hidden="true"
+          class="text-on-surface-subtle font-label text-xs transition-transform group-open/order:rotate-180 motion-reduce:transition-none"
+        >
+          ▾
+        </span>
+      </summary>
+      <div class="max-h-96 overflow-y-auto pb-3">
+        <WatchOrderList entries={entries} />
+      </div>
+    </details>
+  )
+}

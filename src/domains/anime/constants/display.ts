@@ -37,3 +37,12 @@ export const PROVISIONAL_CHARACTER_NAME_PREFIX = 'Personaje '
  * signal, a long-tail one (`#8 412`) is noise.
  */
 export const ANIME_CARD_RANK_BADGE_MAX = 100
+
+/**
+ * Most titles a franchise watch order lists.
+ *
+ * @remarks
+ * Long-running franchises (yearly movies) can chain dozens of sequels; the
+ * cap bounds the query and keeps the list scannable.
+ */
+export const WATCH_ORDER_MAX_ENTRIES = 60

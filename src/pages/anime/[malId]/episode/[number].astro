@@ -3,6 +3,7 @@ import EpisodeWatchAside from '@anime/components/episode-watch-aside.astro'
 import { WatchEpisodeHeader } from '@anime/components/watch-episode-header'
 import { mapEpisodeToMediaItem } from '@anime/mappers/episode-media-item'
 import { loadEpisodePage } from '@anime/services/anime-episodes/page-loader'
+import { animeWatchOrderService } from '@anime/services/anime-watch-order'
 import { PlayerDock } from '@player/components/PlayerDock'
 import { UPCOMING_EPISODES_LIMIT } from '@player/utils/next-episode'
 import Base from '@layouts/base-layout.astro'
@@ -23,7 +24,11 @@ if (
 
 // Episode, details and window load concurrently; a missing episode/anime
 // rewrites to /404 exactly like the sequential baseline.
-const loaded = await loadEpisodePage({ malId, episodeNumber })
+// The watch order is a quiet extra: a failure only hides it.
+const [loaded, watchOrder] = await Promise.all([
+  loadEpisodePage({ malId, episodeNumber }),
+  animeWatchOrderService.getWatchOrder(malId).catch(() => []),
+])
 if (loaded.kind === 'not-found') return Astro.rewrite('/404')
 const { episode, anime, episodeWindow } = loaded
 
@@ -122,6 +127,7 @@ const pageTitle = episode.title
       malId={malId}
       currentNumber={episode.number}
       episodes={episodeWindow.list}
+      watchOrder={watchOrder}
     />
   </div>
 </Base>

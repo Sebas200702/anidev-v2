@@ -10,6 +10,7 @@ import type {
   AnimeMediaItem,
   AnimeRelatedCard,
   AnimeStaff,
+  AnimeWatchOrderEntry,
 } from '@anime/types'
 import type { AnimeDetailTab } from '@anime/utils/anime-detail-tab'
 import type { AnimeEpisodesSection } from '@anime/utils/load-anime-detail-sections'
@@ -32,6 +33,11 @@ export interface AnimeDetailsProps {
   staff: AnimeStaff[] | null
   media: AnimeMediaItem[] | null
   related: AnimeRelatedCard[] | null
+  /**
+   * Franchise sequel/prequel chain, shown atop the aside on every tab;
+   * omitted or `[]` hides it.
+   */
+  watchOrder?: AnimeWatchOrderEntry[]
   /** Manga page this anime adapts, when the catalog knows it. */
   sourceMangaHref?: string
   /** Active tab; defaults to `overview` (the summary). */
@@ -39,7 +45,10 @@ export interface AnimeDetailsProps {
 }
 
 /** What one tab panel renders: the page data minus the shell slots. */
-export type AnimeDetailPanelProps = Omit<AnimeDetailsProps, 'tab'> & {
+export type AnimeDetailPanelProps = Omit<
+  AnimeDetailsProps,
+  'tab' | 'watchOrder'
+> & {
   tab: AnimeDetailTab
 }
 

@@ -1,0 +1,80 @@
+---
+/**
+ * WatchOrderList — the numbered list inside {@link AnimeWatchOrder}.
+ *
+ * @module domains/anime/components/anime-watch-order/watch-order-list
+ * @remarks
+ * An `<ol>` so the order itself is semantic. Each row links to the entry's
+ * page; the current one carries `aria-current="page"`, an accent rule and a
+ * "Now viewing" tag. The English title, when different, is the row tooltip.
+ */
+import Picture from '@components/picture/picture.astro'
+import { MEDIA_THUMB_WIDTHS, toLqipUrl } from '@utils/media-variant'
+import type { AnimeWatchOrderEntry } from '@anime/types'
+import { formatWatchOrderPosition, getWatchOrderMeta } from './helpers'
+
+interface Props {
+  entries: AnimeWatchOrderEntry[]
+}
+
+const { entries } = Astro.props as Props
+---
+
+<ol class="divide-border flex flex-col divide-y">
+  {
+    entries.map((entry) => (
+      <li>
+        <a
+          href={entry.href}
+          title={entry.titleEnglish ?? undefined}
+          aria-current={entry.isCurrent ? 'page' : undefined}
+          class:list={[
+            'group focus-visible:outline-focus grid grid-cols-[1.75rem_2.5rem_minmax(0,1fr)] items-center gap-3 border-l-2 py-2.5 pr-1 pl-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none',
+            entry.isCurrent
+              ? 'border-editorial-accent bg-surface-raised'
+              : 'hover:bg-surface-raised border-transparent',
+          ]}
+        >
+          <span
+            class:list={[
+              'font-label text-xs tabular-nums',
+              entry.isCurrent ? 'text-editorial-ink' : 'text-on-surface-subtle',
+            ]}
+          >
+            {formatWatchOrderPosition(entry.position, entries.length)}
+          </span>
+          <span class="bg-surface relative aspect-[2/3] w-10 overflow-hidden rounded-[2px]">
+            <Picture
+              imageUrl={entry.smallImageUrl}
+              smallImageUrl={toLqipUrl(entry.smallImageUrl)}
+              sizes="40px"
+              widths={MEDIA_THUMB_WIDTHS}
+              imageStyles="size-full"
+              width={40}
+              height={60}
+              alt=""
+            />
+          </span>
+          <span class="flex min-w-0 flex-col gap-1">
+            <span
+              class:list={[
+                'line-clamp-2 text-sm leading-snug',
+                entry.isCurrent
+                  ? 'text-on-surface font-semibold'
+                  : 'text-on-surface-muted group-hover:text-on-surface',
+              ]}
+            >
+              {entry.title}
+            </span>
+            <span class="font-label text-on-surface-subtle flex flex-wrap items-center gap-x-2 text-[10px] tracking-[0.12em] uppercase">
+              {getWatchOrderMeta(entry)}
+              {entry.isCurrent && (
+                <span class="text-editorial-ink">Now viewing</span>
+              )}
+            </span>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ol>
