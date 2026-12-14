@@ -1,38 +1,56 @@
 /**
- * Right side of the music meta line, as the music figures draw it.
+ * Both sides of the music meta line, as the music figures draw them
+ * (FIG 01 audio, FIG 03 video).
  *
  * @module domains/player/__tests__/utils/music-summary
  */
-import { buildMusicSummary } from '@player/utils/music-summary'
+import {
+  buildMusicItemLine,
+  buildMusicSummary,
+} from '@player/utils/music-summary'
 import { describe, expect, it } from 'vitest'
 
-describe('buildMusicSummary', () => {
-  it('reads the theme and what comes next in audio mode', () => {
+describe('buildMusicItemLine', () => {
+  it('reads theme · artist — song', () => {
     expect(
-      buildMusicSummary({
-        mode: 'audio',
-        themeLabel: 'OP',
-        animeTitle: '[Oshi no Ko]',
-        versions: [1],
-        next: 'Ziyoou-vachi — Mephisto',
+      buildMusicItemLine({
+        themeLabel: 'ED 1',
+        artist: 'milet',
+        title: 'Anytime Anywhere',
       })
-    ).toBe('OP · [Oshi no Ko] / Next · Ziyoou-vachi — Mephisto')
-  })
-
-  it('reads the video quality, the version and what comes next in video mode', () => {
-    expect(
-      buildMusicSummary({
-        mode: 'video',
-        resolution: '1080p',
-        versions: [1, 2],
-        version: 2,
-        next: 'Ziyoou-vachi',
-      })
-    ).toBe('Video · 1080p / v2 / Next · Ziyoou-vachi')
+    ).toBe('ED 1 · milet — Anytime Anywhere')
   })
 
   it('leaves out what it does not know', () => {
-    expect(buildMusicSummary({ mode: 'audio', versions: [1] })).toBe('')
-    expect(buildMusicSummary({ mode: 'video', versions: [] })).toBe('Video')
+    expect(buildMusicItemLine({ title: 'Anytime Anywhere' })).toBe(
+      'Anytime Anywhere'
+    )
+    expect(
+      buildMusicItemLine({ themeLabel: 'OP', title: 'Guren no Yumiya' })
+    ).toBe('OP · Guren no Yumiya')
+  })
+})
+
+describe('buildMusicSummary', () => {
+  it('reads only what comes next in audio mode', () => {
+    expect(
+      buildMusicSummary({ mode: 'audio', version: 1, next: 'bliss' })
+    ).toBe('Next · bliss')
+  })
+
+  it('reads version, quality and what comes next in video mode', () => {
+    expect(
+      buildMusicSummary({
+        mode: 'video',
+        resolution: '720p',
+        version: 1,
+        next: 'bliss',
+      })
+    ).toBe('v1 · 720p · Next: bliss')
+  })
+
+  it('leaves out what it does not know', () => {
+    expect(buildMusicSummary({ mode: 'audio' })).toBe('')
+    expect(buildMusicSummary({ mode: 'video' })).toBe('')
   })
 })

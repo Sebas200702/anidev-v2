@@ -58,6 +58,7 @@ export function AudioDockBar() {
     <AudioDockBarView
       title={item.title}
       artist={item.subtitle}
+      themeLabel={music.themeLabel}
       status={status}
       position={position}
       duration={duration}

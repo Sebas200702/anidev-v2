@@ -29,7 +29,7 @@ const useNextTitle = () =>
     const uid = selectUpcomingUids(state)[0]
     const next = uid === undefined ? undefined : state.queue.items[uid]
     if (!next) return undefined
-    return next.subtitle ? `${next.title} — ${next.subtitle}` : next.title
+    return next.title
   })
 
 const useSleepWarning = () => {
@@ -50,13 +50,11 @@ export const useMusicBar = () => {
   const payload = item?.kind === 'music' ? item.payload : undefined
   return {
     isVideo,
+    themeLabel: payload?.themeLabel,
     notice: getMusicNotice(session.notice) ?? sleepWarning,
     summary: buildMusicSummary({
       mode: session.mode,
-      themeLabel: payload?.themeLabel,
-      animeTitle: payload?.animeTitle,
       resolution: session.resolution ?? session.resolutions[0],
-      versions: session.versions,
       version: session.version,
       next,
     }),
