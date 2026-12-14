@@ -174,6 +174,23 @@ export const SAFE_ROW_HEADER_NAMES = [
 /** Default signed-URL lifetime: long enough to cover one full playback. */
 export const STREAM_URL_TTL_SECONDS = 86_400
 
+/**
+ * Width of the fixed windows signed expiries are rounded up to, so every
+ * viewer of a source minted in one window gets byte-identical URLs the edge
+ * can share. A URL lives between its TTL and TTL + this window.
+ */
+export const STREAM_EXPIRY_WINDOW_SECONDS = 21_600
+
+/** `Cache-Control` for immutable media (segments, keys, subtitle tracks). */
+export const STREAM_MEDIA_CACHE_CONTROL =
+  'public, max-age=86400, s-maxage=86400, immutable'
+
+/** `Cache-Control` for rewritten playlists (stable VOD within a window). */
+export const STREAM_PLAYLIST_CACHE_CONTROL = 'public, max-age=60, s-maxage=300'
+
+/** `Cache-Control` for anything the edge must not keep. */
+export const STREAM_NO_STORE_CACHE_CONTROL = 'no-store'
+
 /** Cap for buffering an upstream manifest for rewriting (playlists are KBs). */
 export const STREAM_MAX_MANIFEST_BYTES = 8 * 1024 * 1024
 

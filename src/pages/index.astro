@@ -60,10 +60,15 @@ let sections: HomeSection[] = []
 
 let infraError = false
 try {
-  carousel = await animeCarouselService.getCarousel()
-  sections = await homeSectionsService.getSections(
-    carousel.items.map(({ malId }) => malId)
-  )
+  const carouselRequest = animeCarouselService.getCarousel()
+  const [loadedCarousel, loadedSections] = await Promise.all([
+    carouselRequest,
+    homeSectionsService.getSections(
+      carouselRequest.then(({ items }) => items.map(({ malId }) => malId))
+    ),
+  ])
+  carousel = loadedCarousel
+  sections = loadedSections
 } catch (error) {
   if (error instanceof InfraError) {
     infraError = true

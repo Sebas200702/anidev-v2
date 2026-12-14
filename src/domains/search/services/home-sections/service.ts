@@ -10,32 +10,21 @@
  * page already shows (the carousel slides, then the spotlight).
  */
 import { animeFeatureService } from '@anime/services/anime-feature'
-import type { AnimeFeature } from '@anime/types'
+import type { HomeFeatures } from '@anime/services/anime-feature'
 import { homeShelvesService } from '@search/services/home-shelves'
 import { homeTrendingService } from '@search/services/home-trending'
 import { arrangeHomeSections } from '@utils/home-sections'
 import type { RandomSource } from '@utils/random'
 import type { HomeSection } from './types'
 
-const getFeatureOrNothing = (
-  kind: 'spotlight' | 'banner',
-  random: RandomSource,
-  excludeIds: number[]
-): Promise<AnimeFeature | undefined> =>
-  animeFeatureService
-    .getFeature(kind, random, excludeIds)
-    .catch(() => undefined)
-
-/** Spotlight first, then a banner that skips the spotlight's anime too. */
+/** Spotlight and banner (pools load concurrently), skipping `excludeIds`. */
 const loadFeatures = async (
-  excludeIds: number[],
+  excludeIds: Promise<number[]>,
   random: RandomSource
 ): Promise<HomeSection[]> => {
-  const spotlight = await getFeatureOrNothing('spotlight', random, excludeIds)
-  const banner = await getFeatureOrNothing('banner', random, [
-    ...excludeIds,
-    ...(spotlight ? [spotlight.malId] : []),
-  ])
+  const { spotlight, banner } = await animeFeatureService
+    .getFeatures(random, await excludeIds)
+    .catch(() => ({}) as HomeFeatures)
   return [
     ...(spotlight ? [{ group: 'spotlight' as const, feature: spotlight }] : []),
     ...(banner ? [{ group: 'banner' as const, feature: banner }] : []),
@@ -52,17 +41,19 @@ export const homeSectionsService = {
   /**
    * Draws, loads and orders the home sections.
    *
-   * @param excludeIds - Anime already on the page (carousel slides)
+   * @param excludeIds - Anime already on the page (carousel slides), or a
+   * promise of them: shelves and dossier start at once, only the feature
+   * picks wait for the ids
    * @param random - Uniform source (default `Math.random`)
    * @returns Sections in display order
    */
   async getSections(
-    excludeIds: number[] = [],
+    excludeIds: number[] | Promise<number[]> = [],
     random: RandomSource = Math.random
   ): Promise<HomeSection[]> {
     const [shelves, features, dossier] = await Promise.all([
       homeShelvesService.getShelves(random),
-      loadFeatures(excludeIds, random),
+      loadFeatures(Promise.resolve(excludeIds), random),
       loadDossier(),
     ])
     return arrangeHomeSections<HomeSection>(

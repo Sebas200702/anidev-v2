@@ -81,7 +81,7 @@ const buildPool = async (criteria: CarouselCriteria): Promise<CarouselPool> => {
  * fan-out → {@link mapCarouselItem}.
  *
  * **Cache:** the pool and the criteria that built it, per drawn theme ({@link animeCarouselCache}), for
- * {@link CacheTtl.Medium} (3600 s). Sampling runs outside the cache, so a
+ * {@link CacheTtl.Long} (86400 s). Sampling runs outside the cache, so a
  * warm cache still serves a new selection on each reload. Each slide's banner
  * is likewise drawn per request from the variants over the size floor
  * ({@link rotateCarouselItem}).

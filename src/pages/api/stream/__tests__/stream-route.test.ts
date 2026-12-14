@@ -135,6 +135,44 @@ describe('GET /api/stream/[...path]', () => {
     expect(bad.headers.get('access-control-allow-origin')).toBe('*')
   })
 
+  it('keeps error answers out of every shared cache', async () => {
+    const { streamSignatureInvalid } = await import(
+      '../../../../domains/streaming/errors'
+    )
+    handleStreamRequest.mockRejectedValue(
+      streamSignatureInvalid({ sourceId: '42' })
+    )
+    const denied = await callRoute()
+    expect(denied.status).toBe(401)
+    expect(denied.headers.get('cache-control')).toBe('no-store')
+
+    const malformed = await callRoute('')
+    expect(malformed.status).toBe(400)
+    expect(malformed.headers.get('cache-control')).toBe('no-store')
+  })
+
+  it('forces no-store on a non-200 answer even if the service set a header', async () => {
+    handleStreamRequest.mockResolvedValue(
+      new Response('seg', {
+        status: 206,
+        headers: { 'Cache-Control': 'public, max-age=86400' },
+      })
+    )
+    const res = await callRoute()
+    expect(res.headers.get('cache-control')).toBe('no-store')
+  })
+
+  it('leaves the public header of a 200 answer untouched', async () => {
+    handleStreamRequest.mockResolvedValue(
+      new Response('seg', {
+        status: 200,
+        headers: { 'Cache-Control': 'public, max-age=86400' },
+      })
+    )
+    const res = await callRoute()
+    expect(res.headers.get('cache-control')).toBe('public, max-age=86400')
+  })
+
   it('answers the preflight with 204 and the allowed headers', () => {
     const res = (optionsRoute as (ctx: unknown) => Response)({})
     expect(res.status).toBe(204)

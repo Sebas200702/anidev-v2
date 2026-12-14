@@ -21,7 +21,7 @@ export const carouselThemeSegment = ({ genreId, years }: CarouselCriteria) =>
  * slides: the service samples it on every request, so reloads vary
  * while the database is hit at most once per theme and TTL.
  *
- * **TTL:** {@link CacheTtl.Medium} (3600 s)
+ * **TTL:** {@link CacheTtl.Long} (86400 s)
  *
  * @see {@link animeCarouselService}
  */
@@ -36,10 +36,10 @@ export const animeCarouselCache = {
     return cacheGet<CarouselPool>(this.key(criteria))
   },
 
-  /** Stores a theme's pool for {@link CacheTtl.Medium}. */
+  /** Stores a theme's pool for {@link CacheTtl.Long}. */
   async set(criteria: CarouselCriteria, value: CarouselPool): Promise<void> {
     return cacheSet<CarouselPool>(this.key(criteria), value, {
-      ttlSeconds: CacheTtl.Medium,
+      ttlSeconds: CacheTtl.Long,
     })
   },
 }

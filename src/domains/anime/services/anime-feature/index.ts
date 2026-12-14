@@ -4,4 +4,4 @@
  * @module domains/anime/services/anime-feature
  */
 
-export { animeFeatureService } from './service'
+export { animeFeatureService, type HomeFeatures } from './service'

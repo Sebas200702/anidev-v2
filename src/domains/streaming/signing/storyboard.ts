@@ -5,6 +5,7 @@
  */
 import { STREAM_URL_TTL_SECONDS } from '../constants'
 import { seal } from '../crypto'
+import { quantizedExpiry } from './expiry'
 import { signStreamSource } from './signer'
 
 /**
@@ -26,7 +27,7 @@ export const mintStoryboardUrl = (
   storyboardUrl: string,
   ttlSeconds = STREAM_URL_TTL_SECONDS
 ): string => {
-  const expiry = String(Math.floor(Date.now() / 1000) + ttlSeconds)
+  const expiry = String(quantizedExpiry(ttlSeconds))
   const hmac = signStreamSource(sourceId, expiry)
   return `/api/stream/${sourceId}/${expiry}/${hmac}/sb/${seal(storyboardUrl)}`
 }

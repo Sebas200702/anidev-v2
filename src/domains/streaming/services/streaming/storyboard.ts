@@ -7,6 +7,7 @@ import {
   STORYBOARD_MAX_BYTES,
   STORYBOARD_SPRITE_MAX_AGE_SECONDS,
   STORYBOARD_VTT_MAX_AGE_SECONDS,
+  STREAM_NO_STORE_CACHE_CONTROL,
 } from '../../constants'
 import { streamUpstreamError } from '../../errors'
 import { rewriteStoryboardVtt } from '../../playlist'
@@ -21,7 +22,8 @@ export const isStoryboardKind = (kind: string): boolean =>
  * Serves the rewritten storyboard VTT.
  *
  * @remarks The cache lifetime never outlives the signature the rewritten
- * sprite URLs inherit, and stays within the playback cache's day.
+ * sprite URLs inherit, and stays within the playback cache's day. Public:
+ * the signed URL is identical for every viewer inside one expiry window.
  */
 export const shapeStoryboardResponse = async (
   response: Response,
@@ -44,7 +46,7 @@ export const shapeStoryboardResponse = async (
     status: 200,
     headers: {
       'Content-Type': 'text/vtt; charset=utf-8',
-      'Cache-Control': `private, max-age=${maxAge}`,
+      'Cache-Control': `public, max-age=${maxAge}`,
       'X-Content-Type-Options': 'nosniff',
     },
   })
@@ -61,7 +63,10 @@ export const shapeSpriteResponse = (response: Response): Response => {
     status: response.status,
     headers: {
       'Content-Type': mime,
-      'Cache-Control': `private, max-age=${STORYBOARD_SPRITE_MAX_AGE_SECONDS}`,
+      'Cache-Control':
+        response.status === 200
+          ? `public, max-age=${STORYBOARD_SPRITE_MAX_AGE_SECONDS}`
+          : STREAM_NO_STORE_CACHE_CONTROL,
       'X-Content-Type-Options': 'nosniff',
       'Content-Disposition': 'inline',
       ...(length ? { 'Content-Length': length } : {}),
