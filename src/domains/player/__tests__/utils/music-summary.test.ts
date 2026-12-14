@@ -1,56 +1,38 @@
 /**
- * Both sides of the music meta line, as the music figures draw them
- * (FIG 01 audio, FIG 03 video).
+ * Right side of the music meta line, as the music figures draw it.
  *
  * @module domains/player/__tests__/utils/music-summary
  */
-import {
-  buildMusicItemLine,
-  buildMusicSummary,
-} from '@player/utils/music-summary'
+import { buildMusicSummary } from '@player/utils/music-summary'
 import { describe, expect, it } from 'vitest'
 
-describe('buildMusicItemLine', () => {
-  it('reads theme · artist — song', () => {
-    expect(
-      buildMusicItemLine({
-        themeLabel: 'ED 1',
-        artist: 'milet',
-        title: 'Anytime Anywhere',
-      })
-    ).toBe('ED 1 · milet — Anytime Anywhere')
-  })
-
-  it('leaves out what it does not know', () => {
-    expect(buildMusicItemLine({ title: 'Anytime Anywhere' })).toBe(
-      'Anytime Anywhere'
-    )
-    expect(
-      buildMusicItemLine({ themeLabel: 'OP', title: 'Guren no Yumiya' })
-    ).toBe('OP · Guren no Yumiya')
-  })
-})
-
 describe('buildMusicSummary', () => {
-  it('reads only what comes next in audio mode', () => {
+  it('reads the theme and what comes next in audio mode', () => {
     expect(
-      buildMusicSummary({ mode: 'audio', version: 1, next: 'bliss' })
-    ).toBe('Next · bliss')
+      buildMusicSummary({
+        mode: 'audio',
+        themeLabel: 'OP',
+        animeTitle: '[Oshi no Ko]',
+        versions: [1],
+        next: 'Ziyoou-vachi — Mephisto',
+      })
+    ).toBe('OP · [Oshi no Ko] / Next · Ziyoou-vachi — Mephisto')
   })
 
-  it('reads version, quality and what comes next in video mode', () => {
+  it('reads the video quality, the version and what comes next in video mode', () => {
     expect(
       buildMusicSummary({
         mode: 'video',
-        resolution: '720p',
-        version: 1,
-        next: 'bliss',
+        resolution: '1080p',
+        versions: [1, 2],
+        version: 2,
+        next: 'Ziyoou-vachi',
       })
-    ).toBe('v1 · 720p · Next: bliss')
+    ).toBe('Video · 1080p / v2 / Next · Ziyoou-vachi')
   })
 
   it('leaves out what it does not know', () => {
-    expect(buildMusicSummary({ mode: 'audio' })).toBe('')
-    expect(buildMusicSummary({ mode: 'video' })).toBe('')
+    expect(buildMusicSummary({ mode: 'audio', versions: [1] })).toBe('')
+    expect(buildMusicSummary({ mode: 'video', versions: [] })).toBe('Video')
   })
 })

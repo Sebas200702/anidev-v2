@@ -5,8 +5,8 @@
  * @remarks
  * The shared `ControlBar`, as the music figures draw it: play, times around
  * the timeline (with the loop markers), previous, next, volume │ lyrics,
- * queue, gear, cast, fullscreen; the meta line (`ED 1 · Artist — Song`,
- * right `Next · Title` or `v1 · 720p · Next: Title`) below; failures and the sleep warning on
+ * queue, gear, cast, fullscreen; the meta line (`Artist — Song` and
+ * `OP · Series / Next · Title`) below; failures and the sleep warning on
  * the frame. View as, version, quality, sound, sleep timer and loop live
  * in the settings aside — picking Video there again retries a failed video.
  */
@@ -16,7 +16,6 @@ import { Timeline } from '@player/components/Timeline'
 import { VolumeControl } from '@player/components/VolumeControl'
 import { toggleSettings } from '@player/services/settings-aside'
 import type { PlaybackStatus } from '@player/types'
-import { buildMusicItemLine } from '@player/utils/music-summary'
 import {
   IconMicrophone2,
   IconPlayerSkipBackFilled,
@@ -28,8 +27,6 @@ import type { ReactNode } from 'react'
 export interface AudioDockBarViewProps {
   title: string
   artist?: string
-  /** Theme label such as `OP` or `ED 1`, leading the meta line. */
-  themeLabel?: string
   status: PlaybackStatus
   position: number
   duration: number
@@ -37,7 +34,7 @@ export interface AudioDockBarViewProps {
   durationLabel: string
   /** Passing notice, shown on the frame (a failure, the sleep warning). */
   detail?: string
-  /** Right side of the meta line (`Next · bliss` / `v1 · 720p · Next: bliss`). */
+  /** Right side of the meta line (`OP · Series / Next · Title`). */
   summary?: string
   queueCount: number
   /** Lyrics toggle; omitted in video mode. */
@@ -66,7 +63,7 @@ const ICON = { className: 'size-5', strokeWidth: 1.75, 'aria-hidden': true }
 
 export function AudioDockBarView(props: Readonly<AudioDockBarViewProps>) {
   const isLoading = props.status === 'loading'
-  const item = buildMusicItemLine(props)
+  const item = props.artist ? `${props.artist} — ${props.title}` : props.title
   return (
     <ControlBar
       dataName="audio-dock-bar"

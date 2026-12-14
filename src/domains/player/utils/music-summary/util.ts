@@ -1,37 +1,38 @@
 /**
- * Both sides of the music meta line, as the music figures draw them.
+ * Right side of the music meta line, as the music figures draw it.
  *
  * @module domains/player/utils/music-summary/util
  */
 
-export interface MusicItemLineInput {
-  /** Theme label such as `OP` or `ED 1`. */
-  themeLabel?: string
-  artist?: string
-  title: string
-}
-
-/** Left side: `ED 1 · milet — Anytime Anywhere`. Unknown parts are left out. */
-export const buildMusicItemLine = (input: MusicItemLineInput): string => {
-  const song = input.artist ? `${input.artist} — ${input.title}` : input.title
-  return input.themeLabel ? `${input.themeLabel} · ${song}` : song
-}
-
 export interface MusicSummaryInput {
   mode: 'audio' | 'video'
+  /** Theme label such as `OP` or `ED 1`. */
+  themeLabel?: string
+  animeTitle?: string
   resolution?: string
+  versions: readonly number[]
   version?: number
-  /** Title of the next track. */
+  /** The next track, `Title — Artist`. */
   next?: string
 }
 
 /**
- * Right side. Audio: `Next · bliss` (FIG 01). Video: `v1 · 720p · Next:
- * bliss` (FIG 03). Unknown parts are left out.
+ * Audio: `OP · [Oshi no Ko] / Next · Title — Artist`. Video:
+ * `Video · 1080p / v2 / Next · Title`. Unknown parts are left out.
  */
 export const buildMusicSummary = (input: MusicSummaryInput): string => {
-  if (input.mode === 'audio') return input.next ? `Next · ${input.next}` : ''
-  const version = input.version === undefined ? undefined : `v${input.version}`
-  const next = input.next ? `Next: ${input.next}` : undefined
-  return [version, input.resolution, next].filter(Boolean).join(' · ')
+  const theme = [input.themeLabel, input.animeTitle].filter(Boolean).join(' · ')
+  const lead =
+    input.mode === 'video'
+      ? ['Video', input.resolution].filter(Boolean).join(' · ')
+      : theme
+  const version =
+    input.mode === 'video' &&
+    input.versions.length > 1 &&
+    input.version !== undefined
+      ? `v${input.version}`
+      : undefined
+  return [lead, version, input.next ? `Next · ${input.next}` : undefined]
+    .filter(Boolean)
+    .join(' / ')
 }
