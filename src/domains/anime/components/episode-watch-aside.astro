@@ -1,7 +1,8 @@
 ---
 /**
- * Watch-page sidebar: "Up next" card and the queue slot the shell fills with
- * `QueueColumn`. The following episodes are queue items, not a list here.
+ * Watch-page sidebar: "Up next" card, the franchise watch order (collapsed,
+ * its summary says "You're on N of M") and the queue slot the shell fills
+ * with `QueueColumn`. The following episodes are queue items, not a list here.
  *
  * @module anime/components/episode-watch-aside
  * @remarks
@@ -9,7 +10,8 @@
  * tier in the list) shows while they load or when they fail; `/media`
  * serves the same plate for an episode with no thumbnail.
  */
-import type { AnimeEpisodeItem } from '@anime/types'
+import { AnimeWatchOrder } from '@anime/components/anime-watch-order'
+import type { AnimeEpisodeItem, AnimeWatchOrderEntry } from '@anime/types'
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
 
@@ -17,9 +19,11 @@ interface Props {
   malId: number
   currentNumber: number
   episodes: readonly AnimeEpisodeItem[]
+  /** Franchise sequel/prequel chain; `[]` hides it. */
+  watchOrder?: AnimeWatchOrderEntry[]
 }
 
-const { malId, currentNumber, episodes } = Astro.props
+const { malId, currentNumber, episodes, watchOrder = [] } = Astro.props
 
 const hrefFor = (number: number) => `/anime/${malId}/episode/${number}`
 const titleFor = (episode: AnimeEpisodeItem) =>
@@ -60,6 +64,8 @@ const next = episodes.find((episode) => episode.number === currentNumber + 1)
       </div>
     )
   }
+
+  <AnimeWatchOrder entries={watchOrder} variant="compact" />
 
   <div
     data-player-queue
