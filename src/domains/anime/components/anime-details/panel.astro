@@ -21,20 +21,32 @@ import { AnimeMediaGallery } from '@anime/components/anime-media-gallery'
 import { AnimeRelated } from '@anime/components/anime-related'
 import { AnimeStaffList } from '@anime/components/anime-staff-list'
 import { AnimeSynopsis } from '@anime/components/anime-synopsis'
+import { AnimeTimeline } from '@anime/components/anime-timeline'
+import { AnimeTimelineSummary } from '@anime/components/anime-timeline-summary'
 import { AnimeMusic } from '@anime/components/anime-music'
 import { AnimeTrailer } from '@anime/components/anime-trailer'
 import { mapAnimeTrailerToMediaItem } from '@anime/mappers/trailer-media-item'
 import {
   type AnimeDetailTab,
   buildAnimeTabHref,
+  hasAnimeTimeline,
   OVERVIEW_SUMMARY_LIMITS,
 } from '@anime/utils/anime-detail-tab'
 import type { AnimeDetailPanelProps } from './types'
 
 type Props = AnimeDetailPanelProps
 
-const { tab, details, full, episodes, characters, staff, media, related } =
-  Astro.props as Props
+const {
+  tab,
+  details,
+  full,
+  episodes,
+  characters,
+  staff,
+  media,
+  related,
+  timeline,
+} = Astro.props as Props
 const isOverview = tab === 'overview'
 const shows = (section: AnimeDetailTab) => isOverview || tab === section
 const limitOf = (section: keyof typeof OVERVIEW_SUMMARY_LIMITS) =>
@@ -57,7 +69,20 @@ const hasMusic = full.music.openings.length + full.music.endings.length > 0
   {isOverview && full.synopsis.trim() !== '' && (
     <AnimeSynopsis synopsis={full.synopsis} />
   )}
+  {isOverview && timeline && hasAnimeTimeline(timeline) && (
+    <AnimeTimelineSummary
+      timeline={timeline}
+      fullHref={buildAnimeTabHref({
+        malId: details.malId,
+        slug: details.slug,
+        tab: 'timeline',
+      })}
+    />
+  )}
   {trailer && <AnimeTrailer item={trailer} />}
+  {tab === 'timeline' && timeline && hasAnimeTimeline(timeline) && (
+    <AnimeTimeline timeline={timeline} />
+  )}
   {tab === 'episodes' && episodes?.list.length ? (
     <AnimeEpisodes
       malId={details.malId}

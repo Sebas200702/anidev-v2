@@ -10,6 +10,7 @@ import type {
   AnimeMediaItem,
   AnimeRelatedCard,
   AnimeStaff,
+  AnimeTimeline,
   AnimeWatchOrderEntry,
 } from '@anime/types'
 
@@ -30,4 +31,6 @@ export interface AnimeDetailSections {
   related: AnimeRelatedCard[] | null
   /** Franchise sequel/prequel chain; `[]` when standalone or unavailable. */
   watchOrder?: AnimeWatchOrderEntry[]
+  /** Main path plus branches; empty lists when nothing to show. */
+  timeline?: AnimeTimeline
 }

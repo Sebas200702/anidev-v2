@@ -19,6 +19,7 @@ export const DETAIL_SECTION_JAPANESE: Readonly<
   Record<DetailSectionKey, string>
 > = {
   overview: 'あらすじ',
+  timeline: '年表',
   trailer: '予告編',
   information: '情報',
   genres: 'ジャンル',

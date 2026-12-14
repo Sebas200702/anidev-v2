@@ -5,7 +5,7 @@
  * @module pages/anime/[malId]/[slug]/[...tab]
  * @remarks
  * `/anime/:malId/:slug` is Overview; `/anime/:malId/:slug/:tab` the other
- * tabs (characters, staff, music, media, related). One rest route serves both
+ * tabs (timeline, characters, staff, music, media, related). One rest route serves both
  * so the container logic lives once. A stale slug 301s to the canonical slug
  * keeping the tab, `/overview` 301s to the bare URL, an unknown tab is a 404,
  * and a known tab with no data 302s to Overview (the data may come back).
@@ -105,7 +105,7 @@ if (userId) {
           staff={sections.staff}
           media={sections.media}
           related={sections.related}
-          watchOrder={sections.watchOrder}
+          timeline={sections.timeline}
           sourceMangaHref={
             sourceMangaId ? buildMangaIdHref(sourceMangaId) : undefined
           }

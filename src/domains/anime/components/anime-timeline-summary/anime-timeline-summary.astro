@@ -1,0 +1,137 @@
+---
+/**
+ * AnimeTimelineSummary — the Overview's compact view of the franchise timeline.
+ *
+ * @module domains/anime/components/anime-timeline-summary
+ * @remarks
+ * A segmented progress bar over the main path (one equal segment per title,
+ * current highlighted), a three-row window around the current title
+ * ({@link getTimelineWindow}), up to three branches ("Also in this
+ * universe") and a "Full timeline" link to the Timeline tab. Briefer than the
+ * full view on purpose, so the two never read as duplicates. Fetches nothing;
+ * renders nothing for an empty timeline.
+ *
+ * @example
+ * ```astro
+ * <AnimeTimelineSummary timeline={timeline} fullHref={timelineTabHref} />
+ * ```
+ */
+import { DetailSection } from '@anime/components/detail-section'
+import { formatWatchOrderPosition } from '@anime/components/anime-watch-order/helpers'
+import type { AnimeTimeline } from '@anime/types'
+import { hasAnimeTimeline } from '@anime/utils/anime-detail-tab'
+import {
+  getTimelineSpan,
+  getTimelineWindow,
+  pickSummaryBranches,
+  TIMELINE_ROLE_LABELS,
+} from './helpers'
+import TimelineRow from './timeline-row.astro'
+
+interface Props {
+  timeline: AnimeTimeline
+  /** Timeline tab URL, target of the "Full timeline" link. */
+  fullHref: string
+}
+
+const { timeline, fullHref } = Astro.props as Props
+const { main, branches } = timeline
+const rows = main.length >= 2 ? getTimelineWindow(main) : []
+const current = main.find((entry) => entry.isCurrent)
+const span = getTimelineSpan(main)
+const shownBranches = pickSummaryBranches(branches)
+const KIND_TONES = {
+  'side-story': 'text-warning',
+  alternative: 'text-on-surface-subtle',
+} as const
+const total = main.length + branches.length
+const GRID_COLS = {
+  1: '@2xl:max-w-md @2xl:grid-cols-1',
+  2: '@2xl:grid-cols-2',
+  3: '@2xl:grid-cols-3',
+} as const
+const colsFor = (count: number) =>
+  GRID_COLS[Math.min(Math.max(count, 1), 3) as 1 | 2 | 3]
+---
+
+{
+  hasAnimeTimeline(timeline) && (
+    <DetailSection
+      id="timeline"
+      title="Timeline"
+      viewAllHref={fullHref}
+      viewAllLabel={`Full timeline · ${total}`}
+    >
+      <div class="@container flex flex-col gap-4">
+        {main.length >= 2 && (
+          <div class="flex flex-col gap-2">
+            <ol aria-hidden="true" class="flex gap-1">
+              {main.map((entry) => (
+                <li
+                  class:list={[
+                    'h-1 min-w-0 flex-1 rounded-full',
+                    entry.isCurrent ? 'bg-editorial-ink' : 'bg-border-strong',
+                  ]}
+                />
+              ))}
+            </ol>
+            <p class="font-label text-on-surface-subtle flex flex-wrap justify-between gap-x-4 text-[10px] tracking-[0.16em] uppercase">
+              <span>
+                {current
+                  ? `Main story · ${current.position} of ${main.length}`
+                  : `Main story · ${main.length} titles`}
+              </span>
+              {span && <span>{span}</span>}
+            </p>
+          </div>
+        )}
+        {rows.length > 0 && (
+          <ol class:list={['grid grid-cols-1 gap-3', colsFor(rows.length)]}>
+            {rows.map(({ entry, role }) => (
+              <li class="flex min-w-0 flex-col gap-1">
+                <span
+                  class:list={[
+                    'font-label text-[10px] tracking-[0.16em] uppercase',
+                    role === 'current'
+                      ? 'text-brand-400'
+                      : 'text-on-surface-subtle',
+                  ]}
+                >
+                  <span class="tabular-nums">
+                    {formatWatchOrderPosition(entry.position, main.length)}
+                  </span>
+                  {' · '}
+                  {TIMELINE_ROLE_LABELS[role]}
+                </span>
+                <TimelineRow entry={entry} isCurrent={entry.isCurrent} />
+              </li>
+            ))}
+          </ol>
+        )}
+        {shownBranches.length > 0 && (
+          <div class="flex flex-col gap-2">
+            <h3 class="font-label text-on-surface-subtle text-[10px] tracking-[0.16em] uppercase">
+              Also in this universe · {branches.length}
+            </h3>
+            <ul
+              class:list={[
+                'grid grid-cols-1 gap-3',
+                colsFor(shownBranches.length),
+              ]}
+            >
+              {shownBranches.map((branch) => (
+                <li>
+                  <TimelineRow
+                    entry={branch}
+                    kindLabel={branch.kind === 'side-story' ? 'SIDE' : 'ALT'}
+                    kindClass={KIND_TONES[branch.kind]}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </DetailSection>
+  )
+}

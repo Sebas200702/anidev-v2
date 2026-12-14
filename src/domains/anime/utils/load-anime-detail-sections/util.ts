@@ -13,6 +13,7 @@ import { animeFullService } from '@anime/services/anime-full'
 import { animeMediaService } from '@anime/services/anime-media'
 import { animeRelatedService } from '@anime/services/anime-related'
 import { animeStaffService } from '@anime/services/anime-staff'
+import { animeTimelineService } from '@anime/services/anime-timeline'
 import { animeWatchOrderService } from '@anime/services/anime-watch-order'
 import { logger } from '@utils/logger-util'
 import { collectRelatedIds, pairRelatedCards } from './related'
@@ -46,7 +47,7 @@ const settle = <T>(result: PromiseSettledResult<T>, section: string) => {
 export const loadAnimeDetailSections = async (
   malId: number
 ): Promise<AnimeDetailSections | null> => {
-  const [full, characters, staff, media, episodes, watchOrder] =
+  const [full, characters, staff, media, episodes, watchOrder, timeline] =
     await Promise.allSettled([
       animeFullService.getAnimeFullByMalId(malId),
       animeCharacterService.getAnimeCharacters(malId),
@@ -62,6 +63,7 @@ export const loadAnimeDetailSections = async (
         limit: ANIME_DETAIL_EPISODES_LIMIT,
       }),
       animeWatchOrderService.getWatchOrder(malId),
+      animeTimelineService.getTimeline(malId),
     ])
 
   const fullValue = settle(full, 'full')
@@ -81,5 +83,6 @@ export const loadAnimeDetailSections = async (
     media: settle(media, 'media')?.value.list ?? null,
     related: relatedCards ? pairRelatedCards(labels, relatedCards) : null,
     watchOrder: settle(watchOrder, 'watch-order') ?? [],
+    timeline: settle(timeline, 'timeline') ?? { main: [], branches: [] },
   }
 }

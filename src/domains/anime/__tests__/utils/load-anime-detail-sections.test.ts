@@ -24,6 +24,7 @@ const mocks = vi.hoisted(() => ({
   getEpisodes: vi.fn(),
   getRelatedCards: vi.fn(),
   getWatchOrder: vi.fn(),
+  getTimeline: vi.fn(),
 }))
 vi.mock('@anime/services/anime-full', () => ({
   animeFullService: { getAnimeFullByMalId: mocks.getAnimeFullByMalId },
@@ -44,6 +45,9 @@ vi.mock('@anime/services/anime-related', () => ({
   animeRelatedService: { getRelatedCards: mocks.getRelatedCards },
 }))
 
+vi.mock('@anime/services/anime-timeline', () => ({
+  animeTimelineService: { getTimeline: mocks.getTimeline },
+}))
 vi.mock('@anime/services/anime-watch-order', () => ({
   animeWatchOrderService: { getWatchOrder: mocks.getWatchOrder },
 }))
@@ -79,6 +83,7 @@ const episodes = {
 }
 const media = [{ id: 1, mediaType: 'trailer', url: '/media/x' }]
 const watchOrder = [{ position: 1, malId: 1, isCurrent: true }]
+const timeline = { main: watchOrder, branches: [] }
 const infraError = () => new InfraError(ErrorCodes.DB_ERROR, 'db down')
 
 beforeEach(() => {
@@ -96,6 +101,7 @@ beforeEach(() => {
   mocks.getEpisodes.mockResolvedValue({ value: episodes, isStale: false })
   mocks.getRelatedCards.mockResolvedValue([card(5), card(17205)])
   mocks.getWatchOrder.mockResolvedValue(watchOrder)
+  mocks.getTimeline.mockResolvedValue(timeline)
 })
 
 describe('loadAnimeDetailSections', () => {
@@ -111,6 +117,7 @@ describe('loadAnimeDetailSections', () => {
         { relation: 'Side story', anime: card(17205) },
       ],
       watchOrder,
+      timeline,
     })
     expect(mocks.getWatchOrder).toHaveBeenCalledWith(1)
     // Duplicate relation groups collapse to one id each.
@@ -133,6 +140,7 @@ describe('loadAnimeDetailSections', () => {
     mocks.getEpisodes.mockRejectedValue(infraError())
     mocks.getRelatedCards.mockRejectedValue(infraError())
     mocks.getWatchOrder.mockRejectedValue(infraError())
+    mocks.getTimeline.mockRejectedValue(infraError())
 
     expect(await loadAnimeDetailSections(1)).toEqual({
       full,
@@ -142,6 +150,7 @@ describe('loadAnimeDetailSections', () => {
       media: null,
       related: null,
       watchOrder: [],
+      timeline: { main: [], branches: [] },
     })
   })
 })

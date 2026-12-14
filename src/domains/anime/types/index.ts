@@ -74,3 +74,8 @@ export type { AnimeMediaItem } from './anime-media.d-types'
 export type { AnimeMusicItem } from './anime-music.d-types'
 export type { AnimeRelatedCard } from './anime-related.d-types'
 export type { AnimeWatchOrderEntry } from './anime-watch-order.d-types'
+export type {
+  AnimeTimeline,
+  AnimeTimelineBranch,
+  AnimeTimelineBranchKind,
+} from './anime-timeline.d-types'
