@@ -23,6 +23,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { EnhanceSettingsPanel, PrefsPanel } from './lazy-surfaces'
 import { MediaLayer } from './MediaLayer'
+import { KindSettings } from '@player/components/SettingsAside'
 import { EpisodeDockPortal, EpisodePortals } from './EpisodePortals'
 import {
   MangaPortals,
@@ -117,6 +118,12 @@ export function MediaShell() {
         <EpisodeDockPortal {...portalProps} />
         <EpisodePortals {...portalProps} />
         <TrailerPortals {...portalProps} />
+        {hasMounted ? (
+          <KindSettings
+            kind={currentKind}
+            target={isFullscreen ? overlayRef.current : dock.element}
+          />
+        ) : null}
         {isPanelOpen ? <EnhanceSettingsPanel /> : null}
         {isPrefsOpen ? <PrefsPanel /> : null}
       </Suspense>

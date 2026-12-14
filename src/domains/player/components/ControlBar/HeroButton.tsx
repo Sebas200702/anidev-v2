@@ -1,7 +1,7 @@
 /**
  * HeroButton — the big play / pause button that opens every player's bar.
  *
- * @module domains/player/components/EpisodeDockBar/HeroButton
+ * @module domains/player/components/ControlBar/HeroButton
  */
 import type { PlaybackStatus } from '@player/types'
 import {

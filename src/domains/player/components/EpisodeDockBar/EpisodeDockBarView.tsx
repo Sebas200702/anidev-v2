@@ -19,7 +19,7 @@ import {
   IconPlayerSkipBackFilled,
   IconPlayerSkipForwardFilled,
 } from '@tabler/icons-react'
-import { HeroButton } from './HeroButton'
+import { HeroButton } from '@player/components/ControlBar'
 import type { EpisodeDockBarViewProps } from './view-types'
 
 export type { EpisodeDockBarViewProps } from './view-types'

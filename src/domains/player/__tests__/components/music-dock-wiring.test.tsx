@@ -9,6 +9,10 @@ import { AudioDockBar } from '@player/components/AudioDockBar'
 import { MusicFullscreenBar } from '@player/components/MusicFullscreenBar'
 import { musicSessionStore } from '@player/engines/audio/session'
 import { lyricsPrefsStore } from '@player/services/lyrics'
+import {
+  closeSettings,
+  settingsAsideStore,
+} from '@player/services/settings-aside'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -27,7 +31,12 @@ vi.mock('@player/components/MediaShell/browser', () => ({
 }))
 vi.mock('@player/commands', () => ({ dispatch: spies.dispatch }))
 vi.mock('@player/services/coordinator', () => ({
-  playbackControls: { toggle: spies.toggle, seek: spies.seek },
+  playbackControls: {
+    toggle: spies.toggle,
+    seek: spies.seek,
+    pause: vi.fn(),
+    play: vi.fn(),
+  },
 }))
 
 let root: Root
@@ -99,17 +108,11 @@ describe('AudioDockBar wiring', () => {
     expect(playerStore.getState().prefs.isMuted).toBe(false)
   })
 
-  it('the crossfade menu writes the chosen seconds', async () => {
+  it('the gear opens the settings aside', async () => {
     await mountBar(<AudioDockBar />)
-    const ticket = host.querySelector<HTMLElement>('[aria-label^="Crossfade"]')
-    await act(async () => ticket?.click())
-    const item = [...host.querySelectorAll<HTMLElement>('[role^="menuitem"]')]
-      .filter((entry) => entry.textContent?.includes(' s'))
-      .at(-1)
-    await act(async () => item?.click())
-    const chosen = Number(item?.textContent?.replace(/\D/g, ''))
-    expect(playerStore.getState().prefs.crossfadeSeconds).toBe(chosen)
-    expect(chosen).toBeGreaterThan(0)
+    await press('Settings')
+    expect(settingsAsideStore.getState().isOpen).toBe(true)
+    closeSettings()
   })
 
   it('the lyrics ticket toggles the lyric layer', async () => {
@@ -121,8 +124,7 @@ describe('AudioDockBar wiring', () => {
 
   it('shows the queue size including the current track', async () => {
     await mountBar(<AudioDockBar />)
-    const ticket = host.querySelector('button[aria-label="Queue"]')
-    expect(ticket?.textContent).toContain('3')
+    expect(host.querySelector('button[aria-label="Queue, 3"]')).not.toBeNull()
   })
 
   it('renders nothing without a current item', async () => {

@@ -47,7 +47,7 @@ describe('buildEpisodeSettingsTree', () => {
   })
 
   it('offers audio and subtitles only, with the style link', () => {
-    const html = renderToStaticMarkup(<>{tree.views.language?.render()}</>)
+    const html = renderToStaticMarkup(tree.views.language?.render())
     expect(html).toContain('Audio')
     expect(html).toContain('Subtitles')
     expect(html).toContain('Subtitle style')

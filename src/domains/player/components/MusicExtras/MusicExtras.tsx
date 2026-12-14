@@ -8,7 +8,6 @@ import {
   useMusicExtras,
 } from '@player/services/music-extras'
 import { usePlaybackDuration } from '@player/stores/use-player-store'
-import { isLoopActive } from '@player/utils/ab-loop'
 import { formatClock } from '@player/utils/format-time'
 import {
   formatSleepRemaining,
@@ -17,7 +16,6 @@ import {
 } from '@player/utils/sleep-timer'
 import { LoopMarkers } from './LoopMarkers'
 import { MusicExtrasChips } from './MusicExtrasChips'
-import { MusicExtrasTickets } from './MusicExtrasTickets'
 
 /** Tickets and chips, to sit in the bar's ticket row. */
 export function MusicExtras() {
@@ -33,32 +31,19 @@ export function MusicExtras() {
     sleep?.kind === 'time' &&
     remainingMs !== undefined &&
     remainingMs <= SLEEP_WARNING_MS
-  let loopStep: 'off' | 'a' | 'on' = 'off'
-  if (isLoopActive(loop)) loopStep = 'on'
-  else if (loop.a !== undefined) loopStep = 'a'
   const loopEnd = loop.b === undefined ? '' : ` – B ${formatClock(loop.b)}`
   const loopText =
     loop.a === undefined ? undefined : `A ${formatClock(loop.a)}${loopEnd}`
   return (
-    <>
-      <MusicExtrasTickets
-        sleep={sleep}
-        sleepLabel={sleepLabel}
-        loopStep={loopStep}
-        onSleep={musicExtrasControls.setSleep}
-        onCancelSleep={musicExtrasControls.cancelSleep}
-        onMarkLoop={musicExtrasControls.markLoop}
-      />
-      <MusicExtrasChips
-        sleepText={sleep ? `Sleep ${sleepLabel}` : undefined}
-        loopText={loopText}
-        warningSeconds={
-          isWarning ? Math.ceil((remainingMs ?? 0) / 1000) : undefined
-        }
-        onCancelSleep={musicExtrasControls.cancelSleep}
-        onClearLoop={musicExtrasControls.clearLoop}
-      />
-    </>
+    <MusicExtrasChips
+      sleepText={sleep ? `Sleep ${sleepLabel}` : undefined}
+      loopText={loopText}
+      warningSeconds={
+        isWarning ? Math.ceil((remainingMs ?? 0) / 1000) : undefined
+      }
+      onCancelSleep={musicExtrasControls.cancelSleep}
+      onClearLoop={musicExtrasControls.clearLoop}
+    />
   )
 }
 

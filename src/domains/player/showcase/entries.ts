@@ -12,11 +12,7 @@ import MiniPlayerShowcase from '@player/components/MiniPlayer/MiniPlayerShowcase
 import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
 import QueueColumnShowcase from '@player/components/QueueColumn/QueueColumnShowcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import {
-  musicItemFixture,
-  musicTicketsFixture,
-  queueRowsFixture,
-} from '../fixtures'
+import { musicItemFixture, queueRowsFixture } from '../fixtures'
 import { castShowcaseEntries } from './cast-entries'
 import { enhanceShowcaseEntries } from './enhance-entries'
 import { episodeShowcaseEntries } from './episode-entries'
@@ -88,7 +84,7 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'AudioDockBar',
     owner: 'player',
     summary:
-      'Docked audio-mode control block: hero play, mono times, sectioned timeline, metadata line, music tickets and quiet icons.',
+      'Docked music bar on the shared ControlBar: hero play, mono times, timeline, meta line with the settings summary, and the song icons (previous, next, volume, lyrics, queue) before the gear.',
     component: AudioDockBarShowcase,
     fixture: {
       title: musicItemFixture.title,
@@ -98,19 +94,16 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
       duration: 222,
       positionLabel: '00:55',
       durationLabel: '03:42',
-      detail: 'En pausa',
+      summary: 'Audio / v2 / Fade 4 s',
       queueCount: 4,
+      isLyricsVisible: true,
       isMuted: false,
-      music: musicTicketsFixture,
     },
     controls: [
       { name: 'title', label: 'Title', kind: 'text' },
-      {
-        name: 'music.mode',
-        label: 'Mode',
-        kind: 'select',
-        options: ['audio', 'video'],
-      },
+      { name: 'summary', label: 'Summary', kind: 'text' },
+      { name: 'detail', label: 'Notice', kind: 'text' },
+      { name: 'isLyricsVisible', label: 'Lyrics on', kind: 'boolean' },
       { name: 'artist', label: 'Artist', kind: 'text' },
       statusControl,
       { name: 'position', label: 'Position (s)', kind: 'number' },

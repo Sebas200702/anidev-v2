@@ -4,7 +4,7 @@
  * @module domains/player/__tests__/components/music-notice
  */
 import { AudioDockBarView } from '@player/components/AudioDockBar'
-import { getMusicNotice } from '@player/components/AudioDockBar/use-music-tickets'
+import { getMusicNotice } from '@player/components/AudioDockBar/use-music-bar'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
