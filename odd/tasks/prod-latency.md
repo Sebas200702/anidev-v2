@@ -13,12 +13,12 @@ Branch: `perf/prod-latency`. Delivery: ask-on-risk. Runner: Vitest (`bunx vitest
 
 ## Tasks
 
-| ID  | Specs  | Route                                                         | Status                    | Commit |
-| --- | ------ | ------------------------------------------------------------- | ------------------------- | ------ |
-| T1  | S1, S2 | delegated writer A (parallel with T2)                         | done, verified           | 157f9a44 + search fix |
-| T2  | S3     | delegated writer B (parallel with T1)                         | done, verified           | 89da8a0b |
-| T3  | S4     | delegated writer (after T1 or T2 frees a slot; max 2 writers) | done (no RED observed)    | 67b4eb18 |
-| T4  | S5     | ops instructions to the user                                  | done (instructions given) | n/a    |
+| ID  | Specs  | Route                                                         | Status                    | Commit                |
+| --- | ------ | ------------------------------------------------------------- | ------------------------- | --------------------- |
+| T1  | S1, S2 | delegated writer A (parallel with T2)                         | done, verified            | 157f9a44 + search fix |
+| T2  | S3     | delegated writer B (parallel with T1)                         | done, verified            | 89da8a0b              |
+| T3  | S4     | delegated writer (after T1 or T2 frees a slot; max 2 writers) | done (no RED observed)    | 67b4eb18              |
+| T4  | S5     | ops instructions to the user                                  | done (instructions given) | n/a                   |
 
 Risk: T1 is item 2 (a wrongly cached personalized page leaks user data). T2 is item 2 (stream signing). Both get an independent verifier.
 
