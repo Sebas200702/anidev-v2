@@ -80,4 +80,41 @@ describe('mapEpisodePageBlocks', () => {
     expect(entity.genres).toEqual(animeDetailsFixture.genres)
     expect(entity.synopsis).toBe(animeDetailsFixture.synopsis)
   })
+
+  it('links the neighbour episodes and draws the watched progress', () => {
+    const { context } = mapEpisodePageBlocks({
+      episode,
+      anime: animeDetailsFixture,
+      full: null,
+      progress: 0.534,
+      neighbours: {
+        previous: {
+          number: 6,
+          title: 'The Hero of the Village',
+          imageUrl: '/e6',
+        },
+        next: { number: 8, title: '', imageUrl: '' },
+      },
+      hrefFor: (number) => `/anime/1/episode/${number}`,
+    })
+    expect(context.progress).toBe(0.534)
+    expect(context.meta).toContainEqual({
+      icon: 'progress',
+      label: 'Watched 53%',
+    })
+    expect(context.nav).toEqual({
+      previous: {
+        label: 'E06',
+        title: 'The Hero of the Village',
+        href: '/anime/1/episode/6',
+        imageUrl: '/e6',
+      },
+      next: {
+        label: 'E08 · Next',
+        title: 'Episode 8',
+        href: '/anime/1/episode/8',
+        imageUrl: undefined,
+      },
+    })
+  })
 })

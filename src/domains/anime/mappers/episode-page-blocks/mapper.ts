@@ -4,7 +4,13 @@
  * @module domains/anime/mappers/episode-page-blocks/mapper
  */
 import { buildAnimeTabHref } from '@anime/utils/anime-detail-tab'
-import { buildAnimeMeta, formatAiredDate, pickAltTitle } from './helpers'
+import {
+  buildAnimeMeta,
+  formatAiredDate,
+  formatWatched,
+  pickAltTitle,
+  toEpisodeNavCard,
+} from './helpers'
 import type { EpisodePageBlocks, EpisodePageBlocksInput } from './types'
 
 /**
@@ -20,7 +26,16 @@ export const mapEpisodePageBlocks = ({
   episode,
   anime,
   full,
+  progress,
+  neighbours,
+  hrefFor,
 }: EpisodePageBlocksInput): EpisodePageBlocks => {
+  const toCard = (isNext: boolean) => {
+    const neighbour = isNext ? neighbours?.next : neighbours?.previous
+    return neighbour && hrefFor
+      ? toEpisodeNavCard(neighbour, hrefFor, isNext)
+      : undefined
+  }
   const number = String(episode.number).padStart(2, '0')
   return {
     context: {
@@ -32,10 +47,15 @@ export const mapEpisodePageBlocks = ({
       meta: [
         { icon: 'calendar', label: formatAiredDate(episode.aired) },
         { icon: 'clock', label: episode.duration ?? '' },
+        { icon: 'progress', label: formatWatched(progress) },
       ].filter(
         ({ label }) => label !== ''
       ) as EpisodePageBlocks['context']['meta'],
       description: episode.synopsis,
+      progress,
+      nav: neighbours
+        ? { previous: toCard(false), next: toCard(true) }
+        : undefined,
     },
     entity: {
       kind: 'anime',

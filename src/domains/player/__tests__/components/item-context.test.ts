@@ -5,6 +5,7 @@
  */
 import {
   getArtworkFrame,
+  getNavFallback,
   getItemDescription,
 } from '@player/components/ItemContext/helpers'
 import { META_ICONS } from '@player/components/MetaList/constants'
@@ -63,5 +64,16 @@ describe('resolveMetaItems', () => {
   it('gives the default tone a neutral ink', () => {
     const [item] = resolveMetaItems([{ icon: 'tv', label: 'TV · 28 eps' }])
     expect(item.toneClass).toContain('text-neutral-200')
+  })
+})
+
+describe('getNavFallback', () => {
+  it.each([
+    ['episode', 'previous', 'This is the first episode'],
+    ['episode', 'next', 'This is the last episode'],
+    ['song', 'previous', 'This is the first song in the queue'],
+    ['chapter', 'next', 'This is the last chapter'],
+  ] as const)('%s %s reads "%s"', (kind, side, copy) => {
+    expect(getNavFallback(kind, side)).toBe(copy)
   })
 })

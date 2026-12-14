@@ -8,6 +8,7 @@ import type {
   AnimeEpisodeDetail,
   AnimeFullDetails,
 } from '@anime/types'
+import type { ItemNav } from '@player/components/ItemContext/types'
 import type { MetaItem } from '@player/components/MetaList/types'
 
 /** What the episode page knows when it builds its blocks. */
@@ -16,6 +17,19 @@ export interface EpisodePageBlocksInput {
   anime: AnimeDetails
   /** Full record (score, studio…); `null` when its load failed. */
   full: AnimeFullDetails | null
+  /** Watched fraction of this episode (0–1) for a signed-in viewer. */
+  progress?: number
+  /** Episodes around this one, from the page's episode window. */
+  neighbours?: { previous?: EpisodeNeighbour; next?: EpisodeNeighbour }
+  /** Watch URL of an episode number; required with `neighbours`. */
+  hrefFor?: (number: number) => string
+}
+
+/** A neighbour episode as the episode window lists it. */
+export interface EpisodeNeighbour {
+  number: number
+  title: string
+  imageUrl?: string | null
 }
 
 /** Props of the episode's `ItemContext`. */
@@ -27,6 +41,8 @@ export interface EpisodeContextBlock {
   imageUrl?: string
   meta: MetaItem[]
   description: string | null
+  progress?: number
+  nav?: ItemNav
 }
 
 /** Props of the anime's `ParentEntityCard`. */

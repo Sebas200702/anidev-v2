@@ -24,3 +24,21 @@ export interface ItemDescription {
   text: string
   isEmpty: boolean
 }
+
+/** Which neighbour a navigation card points to. */
+export type NavSide = 'previous' | 'next'
+
+/** One neighbour item (previous / next episode, song or chapter). */
+export interface ItemNavCard {
+  /** Short mono label, e.g. `E06` or `E08 · Next`. */
+  label: string
+  title: string
+  href: string
+  imageUrl?: string
+}
+
+/** Neighbours of the item; a missing side shows a disabled card. */
+export interface ItemNav {
+  previous?: ItemNavCard
+  next?: ItemNavCard
+}

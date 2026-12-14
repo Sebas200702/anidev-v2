@@ -9,14 +9,14 @@
  * two-line description. A missing description reads "This … has no
  * description yet." instead of leaving a gap; `progress` (0–1) draws the
  * watched bar on the artwork; `artworkBadge` labels a borrowed image (a song
- * shown with its anime poster). The page supplies every value.
+ * shown with its anime poster). `nav` adds the previous / next cards: a
+ * column on the right from `lg`, a two-card row under the text below it; a
+ * missing neighbour shows a disabled card. The page supplies every value.
  *
  * @see {@link MetaList} for the icon row.
  * @example
  * ```astro
- * <ItemContext kind="episode" aspect="video" kicker="This episode · E07"
- *   title="Like a Fairy Tale" imageUrl={thumb} progress={0.53}
- *   meta={[{ icon: 'calendar', label: '20 Oct 2023' }]} description={synopsis} />
+ * <ItemContext kind="episode" aspect="video" kicker="This episode · E07" title="Like a Fairy Tale" />
  * ```
  */
 import { MediaPlaceholder } from '@components/media-placeholder'
@@ -24,8 +24,9 @@ import Picture from '@components/picture/picture.astro'
 import { MetaList } from '@player/components/MetaList'
 import type { MetaItem } from '@player/components/MetaList'
 import { toLqipUrl } from '@utils/media-variant'
-import { getArtworkFrame, getItemDescription } from './helpers'
-import type { ArtworkAspect, ContextItemKind } from './types'
+import { getArtworkFrame, getItemDescription, getNavFallback } from './helpers'
+import NavCard from './NavCard.astro'
+import type { ArtworkAspect, ContextItemKind, ItemNav } from './types'
 
 interface Props {
   kind: ContextItemKind
@@ -39,6 +40,8 @@ interface Props {
   description?: string | null
   /** Watched fraction, 0–1. */
   progress?: number
+  /** Previous / next neighbours; omit to hide the navigation column. */
+  nav?: ItemNav
   /** Heading id, for `aria-labelledby`. */
   headingId?: string
 }
@@ -53,6 +56,7 @@ const {
   meta = [],
   description,
   progress,
+  nav,
   headingId = 'item-context-title',
 } = Astro.props as Props
 const frame = getArtworkFrame(aspect)
@@ -63,7 +67,11 @@ const watched =
     : undefined
 ---
 
-<section aria-labelledby={headingId} class="flex items-start gap-4 sm:gap-5">
+<section
+  aria-labelledby={headingId}
+  class="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-5"
+>
+  <div class="flex min-w-0 flex-1 items-start gap-4 sm:gap-5">
   <div
     class:list={[
       'bg-surface-raised relative flex-none overflow-hidden rounded-editorial',
@@ -117,4 +125,26 @@ const watched =
       {body.text}
     </p>
   </div>
+  </div>
+  {
+    nav && (
+      <nav
+        aria-label="Neighbour items"
+        class="grid grid-cols-2 gap-2 lg:w-64 lg:flex-none lg:grid-cols-1"
+      >
+        <NavCard
+          side="previous"
+          aspect={aspect}
+          card={nav.previous}
+          fallback={getNavFallback(kind, 'previous')}
+        />
+        <NavCard
+          side="next"
+          aspect={aspect}
+          card={nav.next}
+          fallback={getNavFallback(kind, 'next')}
+        />
+      </nav>
+    )
+  }
 </section>

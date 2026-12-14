@@ -3,12 +3,13 @@
  *
  * @module domains/player/components/ItemContext/helpers
  */
-import { ARTWORK_FRAMES, ITEM_NOUNS } from './constants'
+import { ARTWORK_FRAMES, ITEM_NOUNS, NAV_FALLBACKS } from './constants'
 import type {
   ArtworkAspect,
   ArtworkFrame,
   ContextItemKind,
   ItemDescription,
+  NavSide,
 } from './types'
 
 /**
@@ -39,3 +40,12 @@ export const getItemDescription = (
     isEmpty: true,
   }
 }
+
+/**
+ * Copy of the disabled navigation card for a missing neighbour.
+ *
+ * @example
+ * getNavFallback('episode', 'previous') // 'This is the first episode'
+ */
+export const getNavFallback = (kind: ContextItemKind, side: NavSide): string =>
+  NAV_FALLBACKS[kind][side]

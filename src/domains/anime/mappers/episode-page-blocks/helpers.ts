@@ -8,8 +8,10 @@ import {
   isKnownValue,
 } from '@anime/components/anime-details/format'
 import type { AnimeFullDetails } from '@anime/types'
+import type { ItemNavCard } from '@player/components/ItemContext/types'
 import type { MetaItem } from '@player/components/MetaList/types'
 import { AIRED_DATE_FORMAT } from './constants'
+import type { EpisodeNeighbour } from './types'
 
 /** `2023-10-20` → `20 Oct 2023`; unparseable text is shown as it came. */
 export const formatAiredDate = (aired: string | null): string => {
@@ -58,3 +60,23 @@ export const pickAltTitle = (
   const english = full?.titles.find(({ type }) => type === 'english')?.title
   return english && english !== full?.title ? english : undefined
 }
+
+/** `E06`, or `E08 · Next` for the following episode. */
+const episodeLabel = (number: number, isNext: boolean): string =>
+  `E${String(number).padStart(2, '0')}${isNext ? ' · Next' : ''}`
+
+/** Navigation card of a neighbour episode. */
+export const toEpisodeNavCard = (
+  { number, title, imageUrl }: EpisodeNeighbour,
+  hrefFor: (number: number) => string,
+  isNext: boolean
+): ItemNavCard => ({
+  label: episodeLabel(number, isNext),
+  title: title.trim() || `Episode ${number}`,
+  href: hrefFor(number),
+  imageUrl: imageUrl || undefined,
+})
+
+/** `Watched 53%`, or empty without progress. */
+export const formatWatched = (progress?: number): string =>
+  progress && progress > 0 ? `Watched ${Math.round(progress * 100)}%` : ''
