@@ -29,6 +29,7 @@ import {
   requestLayerSync,
 } from './layer-sync'
 import { useHasMounted } from './use-has-mounted'
+import { useWheelForward } from './wheel-forward'
 import { useHasPlayed } from './use-has-played'
 import { useLayerTransition } from './use-layer-transition'
 
@@ -66,6 +67,7 @@ export function MediaLayer({
   const duration = useLoadedDuration()
   const item = hasMounted ? currentItem : undefined
   const status = hasMounted ? currentStatus : 'idle'
+  useWheelForward(layerRef)
   const hasPlayed = useHasPlayed(item?.uid, status, surfaceRef)
   const isManga = item?.kind === 'manga'
   const isVisible = mode !== 'hidden' && item !== undefined

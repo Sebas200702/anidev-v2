@@ -10,6 +10,7 @@ import { type PointerEvent, useEffect, useRef } from 'react'
 import { DOUBLE_TAP_MS, TAP_SLOP_PX, WHEEL_ZOOM_STEP } from './constants'
 import type { ZoomPanOptions } from './types'
 import { getTopPan, usePan } from './use-pan'
+import { getWheelPan } from '@player/utils/manga-zoom'
 import { useWheel } from './use-wheel'
 
 const centred = (point: Point, rect: DOMRect): Point => ({
@@ -115,8 +116,18 @@ export const useZoomPan = (options: ZoomPanOptions) => {
         centred({ x: event.clientX, y: event.clientY }, rect)
       )
     } else if (canPan(viewport, content, zoom)) {
+      // At an edge the wheel scrolls the document (the reader sits on a
+      // page with content below it) instead of being swallowed.
+      const next = getWheelPan(
+        pan,
+        event.deltaX,
+        event.deltaY,
+        viewport,
+        scaled
+      )
+      if (!next) return
       event.preventDefault()
-      update({ x: pan.x - event.deltaX, y: pan.y - event.deltaY })
+      update(next)
     }
   }
 
