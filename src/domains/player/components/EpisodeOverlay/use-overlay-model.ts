@@ -4,7 +4,8 @@
  * @module domains/player/components/EpisodeOverlay/use-overlay-model
  * @remarks
  * Skip ticket (hides after 5 s, returns on pointer movement), the resume
- * ticket or card, and the next-episode card once the episode ended.
+ * ticket or card, and the next-episode card in the episode's last seconds
+ * (its countdown pauses with playback and ends with the episode).
  */
 import type { EpisodeDockLinks } from '@player/components/EpisodeDockBar'
 import { playNextEpisode } from '@player/components/EpisodeDockBar/next-episode'
@@ -26,12 +27,11 @@ import {
 } from '@player/stores/use-player-store'
 import { buildSections, chapterLabel } from '@player/utils/episode-bar'
 import { formatClock } from '@player/utils/format-time'
+import { isNextCardDue, NEXT_CARD_LEAD_S } from '@player/utils/next-card'
 import { decideAutoSkip, isSkipButtonShown } from '@player/utils/skip-policy'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { EpisodeOverlayViewProps } from './EpisodeOverlayView'
 import { useCountdown } from './use-countdown'
-
-const NEXT_COUNTDOWN_MS = 8000
 
 /** Props for the overlay view plus the pointer hook of its wrapper. */
 export interface OverlayModel {
@@ -74,14 +74,23 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
   useEffect(() => {
     if (prompt !== 'ask') setIsAskHeld(false)
   }, [prompt])
-  const isEnded = status === 'ended'
+  const isNextDue = isNextCardDue({
+    status,
+    position,
+    duration,
+    hasNext: links.nextHref !== undefined,
+  })
   useEffect(() => {
-    if (!isEnded) setIsNextDismissed(false)
-  }, [isEnded])
-  const hasNextCard =
-    isEnded && links.nextHref !== undefined && !isNextDismissed
+    if (!isNextDue) setIsNextDismissed(false)
+  }, [isNextDue])
+  const hasNextCard = isNextDue && !isNextDismissed
   const goNext = () => playNextEpisode(links)
-  const next = useCountdown(NEXT_COUNTDOWN_MS, hasNextCard, goNext)
+  const next = useCountdown(
+    NEXT_CARD_LEAD_S * 1000,
+    hasNextCard,
+    goNext,
+    status === 'paused'
+  )
 
   const label = segment ? chapterLabel(segment.title) : undefined
   const action = segment

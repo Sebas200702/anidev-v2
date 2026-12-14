@@ -9,7 +9,7 @@
  * subtitles are bound to the source, a dub disables them and says why.
  */
 import type { EpisodeTicketsProps } from '@player/components/EpisodeDockBar/settings-models'
-import type { PrefsSectionProps } from '@player/components/PrefsPanel/PlaybackSection'
+import type { PrefsViewProps } from '../views/PlaybackView'
 import { buildLanguageChoices } from '@player/engines/episode/matrix'
 import {
   IconAdjustments,
@@ -26,7 +26,7 @@ import { qualityValue, rateValue, row } from './labels'
 export interface EpisodeSettingsInput {
   number: number
   tickets: EpisodeTicketsProps
-  prefsProps: PrefsSectionProps
+  prefsProps: PrefsViewProps
 }
 
 const checkedLabel = (entries: { label: string; isChecked: boolean }[]) =>

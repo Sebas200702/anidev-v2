@@ -15,16 +15,23 @@ export function OptionGroup({
   icon,
   note,
   caption,
+  isRadioGroup = true,
   children,
 }: Readonly<{
   title: string
   icon?: Icon
   note?: string
   caption?: string
+  /** `false` for a group of switches and segments, not one choice. */
+  isRadioGroup?: boolean
   children: ReactNode
 }>) {
   return (
-    <div role="radiogroup" aria-label={title} className="flex flex-col gap-2">
+    <div
+      role={isRadioGroup ? 'radiogroup' : 'group'}
+      aria-label={title}
+      className="flex flex-col gap-2"
+    >
       <GroupKicker title={title} icon={icon} />
       {note ? (
         <p className="border-warning/50 bg-warning/10 text-warning flex items-start gap-2 rounded-editorial border p-2.5 text-xs">

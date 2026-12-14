@@ -7,12 +7,12 @@
  * zoom, animation, background, image). Previous page, thumbnails and the
  * immersive view stay on the bar.
  */
-import { EnhanceMenuContent } from '@player/components/EnhanceTicket/EnhanceMenuContent'
 import {
   DIRECTION_LABELS,
   FIT_LABELS,
   MODE_LABELS,
 } from '@player/components/MangaDockBar/constants'
+import { buildEnhanceViews } from '../views/enhance-views'
 import { ShortcutsSection } from '@player/components/PrefsPanel/OtherSections'
 import {
   IconBook,
@@ -68,17 +68,7 @@ export const buildMangaSettingsTree = (
         title: 'Language',
         render: () => <LanguageView input={input} />,
       },
-      enhance: {
-        title: 'Image enhancement',
-        render: () => (
-          <EnhanceMenuContent
-            menu={enhance.menu}
-            notice={enhance.notice}
-            onChoose={enhance.onChoose}
-            onOpenSettings={enhance.onOpenSettings}
-          />
-        ),
-      },
+      ...buildEnhanceViews(enhance),
       reading: {
         title: 'Mode and direction',
         render: () => <ReadingView input={input} />,

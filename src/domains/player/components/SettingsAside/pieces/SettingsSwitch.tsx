@@ -9,6 +9,7 @@ export interface SettingsSwitchProps {
   hint?: string
   isOn: boolean
   onToggle: () => void
+  isDisabled?: boolean
 }
 
 export function SettingsSwitch({
@@ -16,17 +17,19 @@ export function SettingsSwitch({
   hint,
   isOn,
   onToggle,
+  isDisabled = false,
 }: Readonly<SettingsSwitchProps>) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={isOn}
+      disabled={isDisabled}
       onClick={onToggle}
-      className="focus-visible:outline-focus flex w-full cursor-pointer items-start gap-3 rounded-editorial p-1.5 text-left focus-visible:outline-2"
+      className="focus-visible:outline-focus flex w-full cursor-pointer items-start gap-3 rounded-editorial px-3 py-2.5 text-left transition-colors hover:bg-white/5 focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50"
     >
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-sm text-neutral-100">{label}</span>
+        <span className="text-sm font-semibold text-neutral-100">{label}</span>
         {hint ? <span className="text-xs text-neutral-400">{hint}</span> : null}
       </span>
       <span
