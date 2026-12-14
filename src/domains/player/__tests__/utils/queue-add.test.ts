@@ -87,8 +87,8 @@ describe('fetchAnimeEpisodes', () => {
       return respond({ data, meta: { total: 1100, hasNext: true } })
     })
     const result = await fetchAnimeEpisodes(21, fetcher)
-    expect(result.total).toBe(1100)
-    expect(result.episodes).toHaveLength(QUEUE_ADD_LIMIT)
+    expect(result?.total).toBe(1100)
+    expect(result?.episodes).toHaveLength(QUEUE_ADD_LIMIT)
     expect(fetcher).toHaveBeenCalledTimes(QUEUE_ADD_LIMIT / 100)
   })
 
