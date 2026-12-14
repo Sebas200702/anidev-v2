@@ -31,6 +31,7 @@ import {
 import { useDock } from './use-dock'
 import { useEpisodeShortcuts } from './use-episode-shortcuts'
 import { useGlobalShortcuts } from './use-global-shortcuts'
+import { useMusicFrame } from './use-music-frame'
 import { useMusicShortcuts } from './use-music-shortcuts'
 import { useToolbarPlay } from './use-toolbar-play'
 import { useIsFullscreen } from './use-fullscreen'
@@ -58,6 +59,7 @@ export function MediaShell() {
   useToolbarPlay()
   useTrailerMetaLookup()
   const dock = useDock()
+  useMusicFrame(dock.element, dock.item?.kind === 'music')
   const isFullscreen = useIsFullscreen()
   const isKaraokeOpen = useIsKaraokeOpen()
 

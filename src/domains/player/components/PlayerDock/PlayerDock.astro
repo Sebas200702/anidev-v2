@@ -98,9 +98,13 @@ const column = getPageColumnProps(
       data-next-title={next?.title}
       data-next-image-url={next?.imageUrl}
       data-upcoming={upcoming}
+      data-music-mode={item.kind === 'music' ? 'audio' : undefined}
       class:list={[
         'group/dock bg-surface relative w-full overflow-hidden rounded-editorial',
-        isManga ? 'h-[72dvh] min-h-[26rem]' : 'aspect-video',
+        isManga
+          ? 'h-[72dvh] min-h-[26rem]'
+          : // Music in audio mode is a lyrics box, not a 16:9 frame (S5).
+            'aspect-video data-[music-mode=audio]:aspect-auto data-[music-mode=audio]:h-[clamp(20.5rem,52dvh,30rem)]',
       ]}
     >
       {
