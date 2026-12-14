@@ -4,6 +4,13 @@
  * @module domains/player/components/SettingsAside/trees/manga-views
  */
 import {
+  IconArrowsHorizontal,
+  IconBook,
+  IconHandFinger,
+  IconLanguage,
+  IconZoomReset,
+} from '@tabler/icons-react'
+import {
   DIRECTION_LABELS,
   LANGUAGE_NAMES,
   MODE_LABELS,
@@ -25,6 +32,7 @@ export function LanguageView({ input }: Props) {
   return (
     <OptionGroup
       title="Chapter language"
+      icon={IconLanguage}
       note={input.languageNotice ?? undefined}
       caption={isLocked ? 'Only language of this chapter.' : undefined}
     >
@@ -50,7 +58,7 @@ export function ReadingView({ input }: Props) {
   const isContinuous = input.mode === 'vertical' || input.mode === 'horizontal'
   return (
     <>
-      <OptionGroup title="Mode">
+      <OptionGroup title="Mode" icon={IconBook}>
         {(Object.keys(MODE_LABELS) as ReadingMode[]).map((mode) => (
           <SettingsOption
             key={mode}
@@ -60,7 +68,7 @@ export function ReadingView({ input }: Props) {
           />
         ))}
       </OptionGroup>
-      <OptionGroup title="Direction">
+      <OptionGroup title="Direction" icon={IconArrowsHorizontal}>
         {DIRECTIONS.map((direction) => {
           const isDisabled = direction === 'vertical' && !isContinuous
           return (
@@ -77,6 +85,7 @@ export function ReadingView({ input }: Props) {
       </OptionGroup>
       <SettingsOption
         label="Tap zones"
+        icon={IconHandFinger}
         hint="Where a tap turns the page"
         onPick={input.onTapZones}
       />
@@ -91,6 +100,7 @@ export function DisplayView({ input }: Props) {
       {input.zoom === 1 ? null : (
         <SettingsOption
           label="Reset zoom to 100%"
+          icon={IconZoomReset}
           hint={`Now ${Math.round(input.zoom * 100)}%`}
           onPick={input.onResetZoom}
         />

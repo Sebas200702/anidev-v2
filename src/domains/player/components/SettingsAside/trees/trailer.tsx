@@ -39,6 +39,7 @@ function SubtitlesView({ input }: Readonly<{ input: TrailerSettingsInput }>) {
   return (
     <OptionGroup
       title="YouTube subtitles"
+      icon={IconBadgeCc}
       note={note}
       caption="YouTube controls the subtitle style."
     >
@@ -65,6 +66,7 @@ function QualityInfo({ height }: Readonly<{ height?: number }>) {
   return (
     <OptionGroup
       title="Quality"
+      icon={IconBrandYoutube}
       caption="YouTube picks the quality for your connection; it cannot be changed from here."
     >
       <SettingsOption

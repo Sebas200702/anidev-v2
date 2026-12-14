@@ -3,6 +3,15 @@
  *
  * @module domains/player/components/SettingsAside/trees/music-views
  */
+import {
+  IconBadgeHd,
+  IconClock,
+  IconMoon,
+  IconRepeat,
+  IconMovie,
+  IconTransitionRight,
+  IconVersions,
+} from '@tabler/icons-react'
 import { CROSSFADE_CHOICES } from '@player/constants'
 import { SLEEP_MINUTE_CHOICES } from '@player/utils/sleep-timer'
 import { SettingsOption, SettingsSwitch } from '../pieces'
@@ -15,7 +24,7 @@ type Props = Readonly<{ input: MusicSettingsInput }>
 export function ModeView({ input }: Props) {
   const chosen = input.pendingMode ?? input.mode
   return (
-    <OptionGroup title="View as">
+    <OptionGroup title="View as" icon={IconMovie}>
       <SettingsOption
         label="Audio"
         hint="Cover and lyrics"
@@ -36,7 +45,7 @@ export function ModeView({ input }: Props) {
 /** The recordings of this song. */
 export function VersionView({ input }: Props) {
   return (
-    <OptionGroup title="Version">
+    <OptionGroup title="Version" icon={IconVersions}>
       {input.versions.map((version) => (
         <SettingsOption
           key={version}
@@ -53,7 +62,7 @@ export function VersionView({ input }: Props) {
 export function VideoQualityView({ input }: Props) {
   const current = input.resolution ?? input.resolutions[0]
   return (
-    <OptionGroup title="Video quality">
+    <OptionGroup title="Video quality" icon={IconBadgeHd}>
       {input.resolutions.map((resolution) => (
         <SettingsOption
           key={resolution}
@@ -70,7 +79,7 @@ export function VideoQualityView({ input }: Props) {
 export function SoundView({ input }: Props) {
   return (
     <>
-      <OptionGroup title="Crossfade between tracks">
+      <OptionGroup title="Crossfade between tracks" icon={IconTransitionRight}>
         {CROSSFADE_CHOICES.map((seconds) => (
           <SettingsOption
             key={seconds}
@@ -98,7 +107,7 @@ export function SleepView({ input }: Props) {
   const { sleep } = input
   return (
     <>
-      <OptionGroup title="Turn off in">
+      <OptionGroup title="Turn off in" icon={IconClock}>
         {SLEEP_MINUTE_CHOICES.map((minutes) => (
           <SettingsOption
             key={minutes}
@@ -107,7 +116,7 @@ export function SleepView({ input }: Props) {
           />
         ))}
       </OptionGroup>
-      <OptionGroup title="When it reaches">
+      <OptionGroup title="When it reaches" icon={IconMoon}>
         <SettingsOption
           label="End of track"
           isChosen={sleep?.kind === 'track'}
@@ -142,6 +151,7 @@ export function LoopView({ input }: Props) {
   return (
     <OptionGroup
       title="Loop A–B"
+      icon={IconRepeat}
       caption="Marks are taken at the current position."
     >
       <SettingsOption

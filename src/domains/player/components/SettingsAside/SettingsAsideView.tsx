@@ -2,12 +2,21 @@
  * SettingsAsideView — the settings aside, presentational.
  *
  * @module domains/player/components/SettingsAside/SettingsAsideView
- * @remarks Header with the crumb and the view title, ← back below the root,
- * ✕ close; then the root groups or the open detail view; a footer with the
- * keys (Esc closes, ⌫ goes back) and the shortcuts link.
+ * @remarks A 420px aside over the frame (a bottom sheet on phones). The
+ * header carries a gear tile (or ← back below the root), the crumb as a
+ * brand kicker, the view title and ✕; the root groups sit in bordered
+ * cards under brand kickers; the footer shows the keys as chips (Esc
+ * closes, ⌫ goes back) and the shortcuts link. It stays under the sticky
+ * header (z-20) and over the docked video (z-10).
  */
-import { IconArrowLeft, IconKeyboard, IconX } from '@tabler/icons-react'
+import {
+  IconArrowLeft,
+  IconKeyboard,
+  IconSettings,
+  IconX,
+} from '@tabler/icons-react'
 import type { Ref } from 'react'
+import { GroupKicker } from './GroupKicker'
 import { SettingsRow } from './pieces'
 import type { SettingsTree } from './types'
 
@@ -19,12 +28,20 @@ export interface SettingsAsideViewProps {
   onBack: () => void
   onClose: () => void
   panelRef?: Ref<HTMLElement>
-  /** Phone bottom sheet instead of the 360px aside over the video. */
+  /** Phone bottom sheet instead of the aside over the video. */
   isSheet?: boolean
 }
 
-const GROUP_TITLE =
-  'font-label text-[10px] tracking-[0.2em] text-neutral-400 uppercase'
+const SQUARE =
+  'focus-visible:outline-focus grid size-9 shrink-0 cursor-pointer place-items-center rounded-editorial border border-border-strong text-neutral-200 transition-colors hover:border-neutral-50 hover:text-neutral-50 focus-visible:outline-2'
+
+function Key({ children }: Readonly<{ children: string }>) {
+  return (
+    <kbd className="font-label grid h-5 min-w-5 place-items-center rounded-editorial border border-neutral-600 bg-surface px-1 text-[10px] text-neutral-200 not-italic">
+      {children}
+    </kbd>
+  )
+}
 
 export function SettingsAsideView(props: Readonly<SettingsAsideViewProps>) {
   const { tree, view } = props
@@ -36,22 +53,31 @@ export function SettingsAsideView(props: Readonly<SettingsAsideViewProps>) {
       aria-label="Settings"
       tabIndex={-1}
       data-settings-aside
-      className={`bg-surface-raised pointer-events-auto z-40 flex flex-col overflow-hidden border-border-strong outline-none ${props.isSheet ? 'fixed inset-x-0 bottom-0 max-h-[70dvh] rounded-t-editorial border-t-2' : 'absolute inset-y-0 right-0 w-[360px] max-w-full border-l-2'}`}
+      className={`bg-surface-raised pointer-events-auto flex flex-col overflow-hidden border-border-strong shadow-2xl outline-none ${props.isSheet ? 'fixed inset-x-0 bottom-0 z-40 max-h-[72dvh] rounded-t-editorial border-t' : 'absolute inset-y-0 right-0 z-20 w-[420px] max-w-[88%] border-l'}`}
     >
-      <header className="flex items-center gap-2 border-b border-border p-3">
+      <header className="flex items-center gap-3 border-b border-border px-4 py-3.5">
         {detail ? (
           <button
             type="button"
             aria-label="Back"
             onClick={props.onBack}
-            className="focus-visible:outline-focus grid size-8 cursor-pointer place-items-center rounded-editorial text-neutral-300 hover:text-neutral-50 focus-visible:outline-2"
+            className={SQUARE}
           >
-            <IconArrowLeft aria-hidden="true" className="size-[18px]" />
+            <IconArrowLeft aria-hidden="true" className="size-5" />
           </button>
-        ) : null}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className={GROUP_TITLE}>{tree.crumb}</span>
-          <h2 className="font-heading truncate text-sm tracking-[0.14em] text-neutral-50 uppercase">
+        ) : (
+          <span
+            aria-hidden="true"
+            className="border-brand-300 bg-brand-950 text-brand-300 grid size-9 shrink-0 place-items-center rounded-editorial border"
+          >
+            <IconSettings className="size-5" strokeWidth={1.75} />
+          </span>
+        )}
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="font-label text-brand-300 truncate text-[10px] tracking-[0.2em] uppercase">
+            {tree.crumb}
+          </span>
+          <h2 className="font-heading truncate text-base font-bold tracking-[0.06em] text-neutral-50 uppercase">
             {detail?.title ?? 'Settings'}
           </h2>
         </div>
@@ -59,37 +85,45 @@ export function SettingsAsideView(props: Readonly<SettingsAsideViewProps>) {
           type="button"
           aria-label="Close settings"
           onClick={props.onClose}
-          className="focus-visible:outline-focus grid size-8 cursor-pointer place-items-center rounded-editorial text-neutral-300 hover:text-neutral-50 focus-visible:outline-2"
+          className={SQUARE}
         >
-          <IconX aria-hidden="true" className="size-[18px]" />
+          <IconX aria-hidden="true" className="size-5" />
         </button>
       </header>
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-3">
+      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain p-4">
         {detail
           ? detail.render()
           : tree.groups.map((group) => (
-              <div key={group.title} className="flex flex-col gap-1">
-                <h3 className={GROUP_TITLE}>{group.title}</h3>
-                {group.rows.map(({ id, ...row }) => (
-                  <SettingsRow
-                    key={id}
-                    {...row}
-                    onOpen={() => props.onOpen(id)}
-                  />
-                ))}
+              <div key={group.title} className="flex flex-col gap-2">
+                <GroupKicker title={group.title} />
+                <div className="bg-surface/40 divide-y divide-border overflow-hidden rounded-editorial border border-border">
+                  {group.rows.map(({ id, ...row }) => (
+                    <SettingsRow
+                      key={id}
+                      {...row}
+                      onOpen={() => props.onOpen(id)}
+                    />
+                  ))}
+                </div>
               </div>
             ))}
       </div>
-      <footer className="font-label flex items-center gap-3 border-t border-border px-3 py-2 text-[10px] tracking-[0.14em] text-neutral-500 uppercase max-md:hidden">
-        <span>Esc close</span>
-        {detail ? <span>⌫ back</span> : null}
+      <footer className="font-label flex items-center gap-4 border-t border-border px-4 py-2.5 text-[10px] tracking-[0.14em] text-neutral-400 uppercase max-md:hidden">
+        <span className="flex items-center gap-1.5">
+          <Key>Esc</Key> close
+        </span>
+        {detail ? (
+          <span className="flex items-center gap-1.5">
+            <Key>⌫</Key> back
+          </span>
+        ) : null}
         {tree.views.shortcuts && view !== 'shortcuts' ? (
           <button
             type="button"
             onClick={() => props.onOpen('shortcuts')}
-            className="focus-visible:outline-focus ml-auto flex cursor-pointer items-center gap-1.5 hover:text-neutral-200 focus-visible:outline-2"
+            className="focus-visible:outline-focus ml-auto flex cursor-pointer items-center gap-1.5 text-neutral-300 hover:text-brand-300 focus-visible:outline-2"
           >
-            <IconKeyboard aria-hidden="true" className="size-3.5" />
+            <IconKeyboard aria-hidden="true" className="size-4" />
             Shortcuts
           </button>
         ) : null}

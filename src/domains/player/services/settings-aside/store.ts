@@ -7,7 +7,8 @@
  * or `S` opens it at the root, opening pauses what was playing, a section
  * row pushes its detail view and back pops it, and closing (Esc, ✕, gear)
  * resumes only if it was playing before — a viewer who had paused stays
- * paused.
+ * paused. Playback that starts while it is open (a click on the video, a
+ * media key) closes it: the aside never sits over a playing picture.
  */
 import { playbackControls } from '@player/services/coordinator'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -28,19 +29,42 @@ export const settingsAsideStore = createStore<SettingsAsideState>()(() => ({
   wasPlaying: false,
 }))
 
-/** Opens at the root and pauses what was playing. */
-export const openSettings = (): void => {
-  const wasPlaying = playerStore.getState().playback.status === 'playing'
-  settingsAsideStore.setState({ isOpen: true, stack: [], wasPlaying })
-  if (wasPlaying) playbackControls.pause()
+let stopWatching: (() => void) | null = null
+
+interface CloseOptions {
+  /** `false` when the click that closes it acts on playback itself. */
+  resume?: boolean
 }
 
 /** Closes and resumes only if playback was running at open. */
-export const closeSettings = (): void => {
+export const closeSettings = ({ resume = true }: CloseOptions = {}): void => {
   const { isOpen, wasPlaying } = settingsAsideStore.getState()
   if (!isOpen) return
+  stopWatching?.()
+  stopWatching = null
   settingsAsideStore.setState({ isOpen: false, stack: [], wasPlaying: false })
-  if (wasPlaying) playbackControls.play()
+  if (wasPlaying && resume) playbackControls.play()
+}
+
+/** Closes when playback turns to playing while the aside is open. */
+const watchPlayback = (initial: string): void => {
+  stopWatching?.()
+  let last = initial
+  stopWatching = playerStore.subscribe((state) => {
+    const { status } = state.playback
+    if (status === 'playing' && last !== 'playing')
+      closeSettings({ resume: false })
+    last = status
+  })
+}
+
+/** Opens at the root and pauses what was playing. */
+export const openSettings = (): void => {
+  const status = playerStore.getState().playback.status
+  const wasPlaying = status === 'playing'
+  settingsAsideStore.setState({ isOpen: true, stack: [], wasPlaying })
+  watchPlayback(status)
+  if (wasPlaying) playbackControls.pause()
 }
 
 /** The gear: opens, or closes when already open. */

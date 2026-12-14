@@ -251,6 +251,22 @@ describe('settings aside', () => {
     expect(document.querySelector('[data-settings-aside]')).toBeNull()
   })
 
+  it('closes on a press outside, not on a press inside', async () => {
+    await mount()
+    await press(byLabel('Settings'))
+    const aside = document.querySelector('[data-settings-aside]')
+    await act(async () => {
+      aside?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    })
+    expect(document.querySelector('[data-settings-aside]')).not.toBeNull()
+    await act(async () => {
+      document.body.dispatchEvent(
+        new PointerEvent('pointerdown', { bubbles: true })
+      )
+    })
+    expect(document.querySelector('[data-settings-aside]')).toBeNull()
+  })
+
   it('persists every setting and restores it after a re-mount', async () => {
     await mount()
     await openView('display')

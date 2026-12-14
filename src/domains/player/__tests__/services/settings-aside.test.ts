@@ -9,9 +9,23 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const controls = vi.hoisted(() => ({ play: vi.fn(), pause: vi.fn() }))
 const status = vi.hoisted(() => ({ value: 'playing' }))
 vi.mock('@player/services/coordinator', () => ({ playbackControls: controls }))
+const listeners = vi.hoisted(() => new Set<(state: unknown) => void>())
 vi.mock('@player/stores/use-player-store/store', () => ({
-  playerStore: { getState: () => ({ playback: { status: status.value } }) },
+  playerStore: {
+    getState: () => ({ playback: { status: status.value } }),
+    subscribe: (listener: (state: unknown) => void) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+  },
 }))
+
+/** Simulates the engine reporting a new playback status. */
+const report = (value: string) => {
+  status.value = value
+  for (const listener of [...listeners])
+    listener({ playback: { status: value } })
+}
 
 const {
   closeSettings,
@@ -69,5 +83,29 @@ describe('settings aside', () => {
     expect(settingsAsideStore.getState().isOpen).toBe(true)
     toggleSettings()
     expect(settingsAsideStore.getState().isOpen).toBe(false)
+  })
+
+  it('closes without resuming when the click lands on a control', () => {
+    openSettings()
+    closeSettings({ resume: false })
+    expect(settingsAsideStore.getState().isOpen).toBe(false)
+    expect(controls.play).not.toHaveBeenCalled()
+  })
+
+  it('closes itself when playback starts while it is open', () => {
+    status.value = 'paused'
+    openSettings()
+    report('playing')
+    expect(settingsAsideStore.getState().isOpen).toBe(false)
+    expect(controls.play).not.toHaveBeenCalled()
+    expect(listeners.size).toBe(0)
+  })
+
+  it('stays open while what it paused settles', () => {
+    openSettings()
+    report('paused')
+    expect(settingsAsideStore.getState().isOpen).toBe(true)
+    closeSettings()
+    expect(listeners.size).toBe(0)
   })
 })

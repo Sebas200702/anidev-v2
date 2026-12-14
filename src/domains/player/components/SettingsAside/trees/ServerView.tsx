@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/SettingsAside/trees/ServerView
  */
+import { IconServer } from '@tabler/icons-react'
 import type { LanguageMenuProps } from '@player/components/EpisodeDockBar/TicketMenus'
 import { SettingsOption } from '../pieces'
 import { OptionGroup } from './OptionGroup'
@@ -12,6 +13,7 @@ export function ServerView({ props }: Readonly<{ props: LanguageMenuProps }>) {
   return (
     <OptionGroup
       title="Server"
+      icon={IconServer}
       note="Change it only if the video does not load. We normally pick the best one for you."
     >
       {props.servers.length === 0 ? (

@@ -10,7 +10,14 @@ import type {
   MatrixEntry,
 } from '@player/engines/episode/matrix'
 import { pushSettingsView } from '@player/services/settings-aside'
-import { IconTextCaption } from '@tabler/icons-react'
+import {
+  IconBadgeCc,
+  IconBadgeHd,
+  IconGauge,
+  IconPalette,
+  IconTextCaption,
+  IconVolume,
+} from '@tabler/icons-react'
 import { SettingsOption, SettingsRow } from '../pieces'
 import { heightLabel } from './labels'
 import { OptionGroup } from './OptionGroup'
@@ -47,14 +54,14 @@ export function LanguageView({
   )
   return (
     <>
-      <OptionGroup title="Audio">
+      <OptionGroup title="Audio" icon={IconVolume}>
         {entryOptions(props, matrix.audios)}
       </OptionGroup>
-      <OptionGroup title="Subtitles">
+      <OptionGroup title="Subtitles" icon={IconBadgeCc}>
         {entryOptions(props, matrix.subtitles)}
       </OptionGroup>
       {hasSubtitles ? (
-        <OptionGroup title="Appearance">
+        <OptionGroup title="Appearance" icon={IconPalette}>
           <SettingsRow
             icon={IconTextCaption}
             label="Subtitle style"
@@ -76,6 +83,7 @@ export function QualityView({
   return (
     <OptionGroup
       title="Resolution"
+      icon={IconBadgeHd}
       caption="With Auto the video adapts to your connection so it does not stop."
     >
       <SettingsOption
@@ -109,7 +117,7 @@ export function RateView({
   onSelect: (rate: number) => void
 }>) {
   return (
-    <OptionGroup title="Speed">
+    <OptionGroup title="Speed" icon={IconGauge}>
       {rates.map((option) => (
         <SettingsOption
           key={option}

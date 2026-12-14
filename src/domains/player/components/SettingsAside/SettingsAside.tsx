@@ -59,7 +59,7 @@ export function SettingsAside({ tree, target }: Readonly<SettingsAsideProps>) {
       view={view}
       onOpen={pushSettingsView}
       onBack={popSettingsView}
-      onClose={closeSettings}
+      onClose={() => closeSettings()}
       panelRef={panelRef}
       isSheet={host === document.body}
     />,

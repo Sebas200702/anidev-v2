@@ -2,7 +2,8 @@
  * SettingsRow — a section row of the settings aside root (FIG A).
  *
  * @module domains/player/components/SettingsAside/pieces/SettingsRow
- * @remarks Icon 18 in a 36 box, the label, the chosen value and a chevron.
+ * @remarks Icon 20 in a 40 tile, the label, the chosen value in the brand
+ * tone and a chevron.
  * The value is always shown so the root reads without entering; it turns
  * accent while something is on (enhance, sleep timer). `isDashed` marks an
  * advanced row (video server).
@@ -26,29 +27,31 @@ export function SettingsRow({
   isActive = false,
   isDashed = false,
 }: Readonly<SettingsRowProps>) {
-  const tone = isActive ? 'text-editorial-ink' : 'text-neutral-400'
+  const tile = isActive
+    ? 'border-editorial-ink bg-brand-950 text-editorial-ink'
+    : 'border-border-strong bg-surface text-neutral-200 group-hover/row:border-neutral-300 group-hover/row:text-neutral-50'
   return (
     <button
       type="button"
       onClick={onOpen}
-      className="focus-visible:outline-focus flex w-full cursor-pointer items-center gap-3 rounded-editorial p-1.5 text-left hover:bg-white/5 focus-visible:outline-2"
+      className="group/row focus-visible:outline-focus flex w-full cursor-pointer items-center gap-3.5 px-3 py-3 text-left transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:-outline-offset-2"
     >
       <span
-        className={`grid size-9 shrink-0 place-items-center rounded-editorial border ${isDashed ? 'border-dashed' : ''} ${isActive ? 'border-editorial-ink text-editorial-ink' : 'border-border-strong text-neutral-300'}`}
+        className={`grid size-10 shrink-0 place-items-center rounded-editorial border transition-colors ${isDashed ? 'border-dashed' : ''} ${tile}`}
       >
-        <RowIcon
-          aria-hidden="true"
-          className="size-[18px]"
-          strokeWidth={1.75}
-        />
+        <RowIcon aria-hidden="true" className="size-5" strokeWidth={1.75} />
       </span>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-sm text-neutral-100">{label}</span>
-        <span className={`truncate text-xs ${tone}`}>{value}</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="text-sm font-semibold text-neutral-50">{label}</span>
+        <span
+          className={`font-label truncate text-[11px] tracking-[0.12em] uppercase ${isActive ? 'text-editorial-ink' : 'text-brand-300'}`}
+        >
+          {value}
+        </span>
       </span>
       <IconChevronRight
         aria-hidden="true"
-        className="size-4 shrink-0 text-neutral-500"
+        className="size-5 shrink-0 text-neutral-500 transition-transform group-hover/row:translate-x-0.5 group-hover/row:text-neutral-200 motion-reduce:transition-none"
       />
     </button>
   )
