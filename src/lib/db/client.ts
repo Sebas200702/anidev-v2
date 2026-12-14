@@ -22,6 +22,7 @@ import { drizzle } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
 import { env } from '@config/env'
 import { dbConfig } from '@db/config'
+import { instrumentPoolTiming } from '@lib/observability/request-timing'
 import { logger } from '@utils/logger-util'
 
 export const poolOptions = {
@@ -35,6 +36,9 @@ export const poolOptions = {
 
 /** Internal PostgreSQL connection pool; prefer {@link db} for queries. */
 const pool = new Pool(poolOptions)
+
+// Times every query for the per-request `Server-Timing` header.
+instrumentPoolTiming(pool)
 
 pool.on('error', (err) => {
   logger.error({ err }, 'PostgreSQL pool idle-client error')

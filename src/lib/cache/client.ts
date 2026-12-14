@@ -21,6 +21,7 @@
  */
 import { Redis } from 'ioredis'
 import { env } from '@config/env'
+import { instrumentRedisTiming } from '@lib/observability/request-timing'
 import { logger } from '@utils/logger-util'
 
 const ERROR_LOG_WINDOW = 5
@@ -69,6 +70,9 @@ export const redis = new Redis(env.REDIS_URL, {
   retryStrategy,
   commandTimeout: COMMAND_TIMEOUT_MS,
 })
+
+// Times every command for the per-request `Server-Timing` header.
+instrumentRedisTiming(redis)
 
 // Track consecutive errors so a down backend logs once instead of per event.
 let errorCount = 0
