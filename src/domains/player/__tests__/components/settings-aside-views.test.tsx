@@ -21,7 +21,7 @@ describe('EnhanceView', () => {
       />
     )
     expect(html).toContain('role="radiogroup"')
-    expect(html).toMatch(/role="radio" aria-checked="true"[^]*Off/)
+    expect(html).toMatch(/role="radio" aria-checked="true"[\s\S]*Off/)
     expect(html).toContain('Fine-tune')
   })
 })

@@ -28,8 +28,7 @@ export function OptionGroup({
 }>) {
   return (
     <div
-      role={isRadioGroup ? 'radiogroup' : 'group'}
-      aria-label={title}
+      {...{ role: isRadioGroup ? 'radiogroup' : 'group', 'aria-label': title }}
       className="flex flex-col gap-2"
     >
       <GroupKicker title={title} icon={icon} />
