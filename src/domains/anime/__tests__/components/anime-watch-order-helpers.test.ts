@@ -8,6 +8,7 @@ import {
   formatWatchOrderPosition,
   getWatchOrderMeta,
   getWatchOrderProgress,
+  getWatchOrderShortLabel,
 } from '@anime/components/anime-watch-order/helpers'
 import type { AnimeWatchOrderEntry } from '@anime/types'
 
@@ -58,5 +59,17 @@ describe('getWatchOrderProgress', () => {
 
   it('is undefined when no entry is current', () => {
     expect(getWatchOrderProgress([entry(1), entry(2)])).toBeUndefined()
+  })
+})
+
+describe('getWatchOrderShortLabel', () => {
+  it('is position/total for the hero shortcut', () => {
+    expect(getWatchOrderShortLabel([entry(1), entry(2, true), entry(3)])).toBe(
+      '2/3'
+    )
+  })
+
+  it('is undefined when no entry is current', () => {
+    expect(getWatchOrderShortLabel([entry(1), entry(2)])).toBeUndefined()
   })
 })

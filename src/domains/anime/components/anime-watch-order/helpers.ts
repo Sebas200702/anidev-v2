@@ -38,3 +38,13 @@ export const getWatchOrderProgress = (
     ? `You're on ${current.position} of ${entries.length}`
     : undefined
 }
+
+/**
+ * `3/5` for the hero shortcut, or `undefined` when no entry is current.
+ */
+export const getWatchOrderShortLabel = (
+  entries: readonly AnimeWatchOrderEntry[]
+): string | undefined => {
+  const current = entries.find((entry) => entry.isCurrent)
+  return current ? `${current.position}/${entries.length}` : undefined
+}

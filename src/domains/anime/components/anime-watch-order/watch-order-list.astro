@@ -6,7 +6,9 @@
  * @remarks
  * An `<ol>` so the order itself is semantic. Each row links to the entry's
  * page; the current one carries `aria-current="page"`, an accent rule and a
- * "Now viewing" tag. The English title, when different, is the row tooltip.
+ * "Now viewing" tag. Other titles clamp to two lines; the current one shows
+ * in full, since its ending ("2nd Season") is often what sets it apart. The
+ * English title, when different, is the row tooltip.
  */
 import Picture from '@components/picture/picture.astro'
 import { MEDIA_THUMB_WIDTHS, toLqipUrl } from '@utils/media-variant'
@@ -58,10 +60,10 @@ const { entries } = Astro.props as Props
           <span class="flex min-w-0 flex-col gap-1">
             <span
               class:list={[
-                'line-clamp-2 text-sm leading-snug',
+                'text-sm leading-snug',
                 entry.isCurrent
                   ? 'text-on-surface font-semibold'
-                  : 'text-on-surface-muted group-hover:text-on-surface',
+                  : 'text-on-surface-muted group-hover:text-on-surface line-clamp-2',
               ]}
             >
               {entry.title}

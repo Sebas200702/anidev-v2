@@ -17,7 +17,8 @@
  *
  * The aside opens with the franchise watch order (when the title has
  * sequels or prequels), so any season or part is one click away from every
- * tab.
+ * tab; a "Watch order 3/5" button in the hero jumps to it from above the
+ * fold.
  *
  * Slot: `actions` (hero action row).
  *
@@ -34,7 +35,10 @@
 import { AnimeHero } from '@anime/components/anime-hero'
 import { AnimeInfoAside } from '@anime/components/anime-info-aside'
 import { AnimeSectionNav } from '@anime/components/anime-section-nav'
-import { AnimeWatchOrder } from '@anime/components/anime-watch-order'
+import {
+  AnimeWatchOrder,
+  AnimeWatchOrderLink,
+} from '@anime/components/anime-watch-order'
 import { getDetailSections } from './helpers'
 import AnimeDetailPanel from './panel.astro'
 import type { AnimeDetailsProps } from './types'
@@ -59,6 +63,9 @@ const sections = getDetailSections({ full, episodes, characters, staff, media, r
 <article class="pb-20">
   <AnimeHero details={details} full={full}>
     <slot name="actions" slot="actions" />
+    <Fragment slot="shortcut">
+      <AnimeWatchOrderLink entries={watchOrder} />
+    </Fragment>
   </AnimeHero>
   <div
     class="page-gutter mt-10 flex flex-col gap-10"
