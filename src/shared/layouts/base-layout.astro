@@ -98,9 +98,14 @@ const canonicalUrl = new URL(url, `${config.baseUrl}/`).toString()
     <IconSprite />
     <div id="modal-root"></div>
     <NavigationProgress />
+    <!--
+      No scroll anchoring: the header condensing shrinks the flow above the
+      content, and anchoring would pull scrollTop back by that height, under
+      the expand threshold, so the header bounced between its two states.
+    -->
     <div
       id="app"
-      class="bg-surface text-on-surface no-scrollbar max-w-dvw overflow-x-hidden overflow-y-scroll"
+      class="bg-surface text-on-surface no-scrollbar max-w-dvw overflow-x-hidden overflow-y-scroll [overflow-anchor:none]"
     >
       <Header />
       <Toolbar />
