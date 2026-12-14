@@ -33,6 +33,7 @@ import {
 import type { MangaPageTab } from '@manga/utils/manga-page'
 import Base from '@layouts/base-layout.astro'
 import { ShareButton } from '@shared/components'
+import { QueueAddButton } from '@components/queue-add-button'
 import {
   buildEntityHref,
   buildEntityTabs,
@@ -115,6 +116,17 @@ const target = page && {
             title={readerProps?.title}
             artworkUrl={readerProps?.artworkUrl}
             mangaType={readerProps?.mangaType}
+          />
+          <QueueAddButton
+            request={{
+              kind: 'manga',
+              malId: page.full.malId,
+              title: readerProps?.title ?? page.full.title,
+              artworkUrl: readerProps?.artworkUrl,
+              mangaType: readerProps?.mangaType,
+              language: chapters.chapters[0]?.language ?? language,
+            }}
+            variant="hero"
           />
           <ShareButton url={Astro.url.href} title={page.full.title} />
         </Fragment>

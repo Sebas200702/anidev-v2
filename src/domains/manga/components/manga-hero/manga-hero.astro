@@ -7,10 +7,11 @@
  * Presentational twin of `AnimeHero`, drawn after the manga mockup (FIG. 01/02):
  * the cover blurred as banner, cover + kicker + title + Japanese title, the
  * primary "Start reading" link and the secondary "Add to queue" button, and the
- * score box with the volume count. `data-manga-read` / `data-manga-queue` are
- * wired by the chapter list script, which owns the chapter data (it turns
- * "Read now" into "Continue ch. N" from the saved progress). The `actions`
- * slot holds page-level buttons (share).
+ * score box with the volume count. `data-manga-read` is wired by the chapter
+ * list script, which owns the chapter data (it turns "Read now" into
+ * "Continue ch. N" from the saved progress); "Add to queue" asks which
+ * chapters (see `QueueAddButton`). The `actions` slot holds page-level
+ * buttons (share).
  *
  * @example
  * ```astro
@@ -18,16 +19,19 @@
  * ```
  */
 import Picture from '@components/picture/picture.astro'
-import { IconBook2, IconPlaylistAdd, IconStarFilled } from '@tabler/icons-react'
+import { QueueAddButton } from '@components/queue-add-button'
+import { IconBook2, IconStarFilled } from '@tabler/icons-react'
 import type { MangaFullDetails } from '@manga/types'
 
 interface Props {
   details: MangaFullDetails
   /** First chapter link; the read and queue buttons are hidden without it. */
   readHref?: string
+  /** Reading language of the chapters the queue button offers. */
+  language?: string
 }
 
-const { details, readHref } = Astro.props as Props
+const { details, readHref, language } = Astro.props as Props
 const meta = [
   details.type,
   details.status,
@@ -96,18 +100,17 @@ const volumes = details.volumes ? `${details.volumes} volumes` : null
                 />
                 <span data-manga-read-label>Start reading</span>
               </a>
-              <button
-                type="button"
-                data-manga-queue
-                class="button-secondary justify-center"
-              >
-                <IconPlaylistAdd
-                  className="size-5"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                />
-                Add to queue
-              </button>
+              <QueueAddButton
+                request={{
+                  kind: 'manga',
+                  malId: details.malId,
+                  title: details.title,
+                  artworkUrl: details.imageUrl,
+                  mangaType: details.type,
+                  language,
+                }}
+                variant="hero"
+              />
             </>
           )
         }

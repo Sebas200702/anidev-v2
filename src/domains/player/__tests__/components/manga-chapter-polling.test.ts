@@ -10,7 +10,6 @@ const m = vi.hoisted(() => ({
   playMangaChapter: vi.fn(),
   applyChapters: vi.fn(),
   findRoot: vi.fn(),
-  queueFollowing: vi.fn(),
   syncReading: vi.fn(),
   renderPage: vi.fn(),
 }))
@@ -20,7 +19,6 @@ vi.mock('@manga/components/manga-read-button/controller', () => ({
   findRoot: m.findRoot,
 }))
 vi.mock('@manga/components/manga-chapter-list/reading', () => ({
-  queueFollowing: m.queueFollowing,
   syncReading: m.syncReading,
 }))
 vi.mock('@manga/components/manga-chapter-list/rows', () => ({
@@ -31,7 +29,6 @@ await import('@manga/components/manga-chapter-list/script')
 
 const mount = (pending = false) => {
   document.body.innerHTML = `
-    <button data-manga-queue></button>
     <section data-manga-chapters data-mal-id="7" data-language="es"
       data-title="Berserk" data-artwork-url="https://img/a.jpg"
       data-manga-type="manga" data-page="2" data-pending="${pending}">
