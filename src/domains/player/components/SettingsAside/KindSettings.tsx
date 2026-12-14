@@ -3,8 +3,7 @@
  *
  * @module domains/player/components/SettingsAside/KindSettings
  * @remarks The target is the dock frame, or the fullscreen overlay; when
- * there is none (the player left the page) an open aside closes, so what
- * it paused resumes.
+ * there is none (the player left the page) an open aside closes.
  */
 import {
   closeSettings,

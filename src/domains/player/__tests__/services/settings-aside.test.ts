@@ -1,31 +1,14 @@
 /**
- * The settings aside: opens at the root, pauses what was playing, navigates
- * section › detail and back, and on close resumes only if it was playing.
+ * The settings aside: opens at the root, navigates section › detail and
+ * back, and never touches playback — opening does not pause, closing does
+ * not resume, and playback can run while it is open.
  *
  * @module domains/player/__tests__/services/settings-aside
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const controls = vi.hoisted(() => ({ play: vi.fn(), pause: vi.fn() }))
-const status = vi.hoisted(() => ({ value: 'playing' }))
 vi.mock('@player/services/coordinator', () => ({ playbackControls: controls }))
-const listeners = vi.hoisted(() => new Set<(state: unknown) => void>())
-vi.mock('@player/stores/use-player-store/store', () => ({
-  playerStore: {
-    getState: () => ({ playback: { status: status.value } }),
-    subscribe: (listener: (state: unknown) => void) => {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
-    },
-  },
-}))
-
-/** Simulates the engine reporting a new playback status. */
-const report = (value: string) => {
-  status.value = value
-  for (const listener of [...listeners])
-    listener({ playback: { status: value } })
-}
 
 const {
   closeSettings,
@@ -35,35 +18,38 @@ const {
   settingsAsideStore,
   toggleSettings,
 } = await import('@player/services/settings-aside')
+const { playerStore } = await import('@player/stores/use-player-store/store')
+
+/** The engine reports playback running. */
+const setPlaying = () =>
+  playerStore.setState((state) => ({
+    playback: { ...state.playback, status: 'playing' },
+  }))
 
 beforeEach(() => {
-  settingsAsideStore.setState({ isOpen: false, stack: [], wasPlaying: false })
+  settingsAsideStore.setState({ isOpen: false, stack: [] })
   controls.play.mockClear()
   controls.pause.mockClear()
-  status.value = 'playing'
+  setPlaying()
 })
 
 describe('settings aside', () => {
-  it('opens at the root and pauses what was playing', () => {
+  it('opens at the root without pausing', () => {
     pushSettingsView('quality')
     openSettings()
     expect(settingsAsideStore.getState()).toMatchObject({
       isOpen: true,
       stack: [],
     })
-    expect(controls.pause).toHaveBeenCalledOnce()
+    expect(controls.pause).not.toHaveBeenCalled()
   })
 
-  it('resumes on close only if it was playing', () => {
+  it('closes without resuming or pausing', () => {
     openSettings()
     closeSettings()
-    expect(controls.play).toHaveBeenCalledOnce()
-
-    status.value = 'paused'
-    openSettings()
-    closeSettings()
-    expect(controls.pause).toHaveBeenCalledOnce()
-    expect(controls.play).toHaveBeenCalledOnce()
+    expect(settingsAsideStore.getState().isOpen).toBe(false)
+    expect(controls.play).not.toHaveBeenCalled()
+    expect(controls.pause).not.toHaveBeenCalled()
   })
 
   it('navigates section › detail and back', () => {
@@ -78,34 +64,20 @@ describe('settings aside', () => {
     expect(settingsAsideStore.getState().stack).toEqual(['language'])
   })
 
+  it('stays open while playback runs', () => {
+    openSettings()
+    setPlaying()
+    playerStore.setState((state) => ({
+      playback: { ...state.playback, status: 'paused' },
+    }))
+    setPlaying()
+    expect(settingsAsideStore.getState().isOpen).toBe(true)
+  })
+
   it('toggles from the gear', () => {
     toggleSettings()
     expect(settingsAsideStore.getState().isOpen).toBe(true)
     toggleSettings()
     expect(settingsAsideStore.getState().isOpen).toBe(false)
-  })
-
-  it('closes without resuming when the click lands on a control', () => {
-    openSettings()
-    closeSettings({ resume: false })
-    expect(settingsAsideStore.getState().isOpen).toBe(false)
-    expect(controls.play).not.toHaveBeenCalled()
-  })
-
-  it('closes itself when playback starts while it is open', () => {
-    status.value = 'paused'
-    openSettings()
-    report('playing')
-    expect(settingsAsideStore.getState().isOpen).toBe(false)
-    expect(controls.play).not.toHaveBeenCalled()
-    expect(listeners.size).toBe(0)
-  })
-
-  it('stays open while what it paused settles', () => {
-    openSettings()
-    report('paused')
-    expect(settingsAsideStore.getState().isOpen).toBe(true)
-    closeSettings()
-    expect(listeners.size).toBe(0)
   })
 })

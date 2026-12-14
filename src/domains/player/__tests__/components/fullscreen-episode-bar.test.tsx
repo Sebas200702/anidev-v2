@@ -55,7 +55,7 @@ beforeEach(async () => {
     ]),
     prefs: { ...state.prefs, volume: 0.8, isMuted: false },
   }))
-  settingsAsideStore.setState({ isOpen: false, stack: [], wasPlaying: false })
+  settingsAsideStore.setState({ isOpen: false, stack: [] })
   await act(async () => root.render(<EpisodeFullscreenBar target={host} />))
 })
 
