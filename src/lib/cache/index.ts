@@ -15,6 +15,7 @@
  * - `./cache-store` — `withCache`, `withStaleCache`, `StaleResult`
  * - `./client` — shared `redis` Dragonfly instance
  * - `./config` — `CacheKeyPrefix`, `CacheTtl` enums
+ * - `./single-flight` — in-process request coalescing per key
  * - `./stable-stringify` — deterministic key serialization
  *
  * @see {@link module:config/env} for `REDIS_URL`
@@ -26,5 +27,6 @@ export { cacheGet, cacheSet, cacheDel } from './cache-primitives'
 export type { StaleResult } from './cache-store-types'
 export { withCache, withStaleCache } from './cache-store'
 export { redis } from './client'
+export { singleFlight } from './single-flight'
 export { stableStringify } from './stable-stringify'
 export { CacheKeyPrefix, CacheTtl } from './config'

@@ -9,6 +9,7 @@
  * are cached per slot, so every other width fetches a single image.
  */
 import { withCache } from '@lib/cache'
+import { singleFlight } from '@lib/cache/single-flight'
 import { ErrorCodes } from '@shared/errors/codes'
 import { DomainError } from '@shared/errors/app-error'
 import {
@@ -27,6 +28,7 @@ import type {
 } from '@media/types/media-types'
 import type { OptimizeMediaHooks } from './types'
 import { fetchPreferred } from './pick'
+import { degradeIfQueueFull, isUncacheable, writeInBackground } from './degrade'
 
 /**
  * Resolves and optimizes media for a semantic path with caching.
@@ -65,36 +67,46 @@ export const optimizeMedia = async (
 
   const normalizedOptions = normalizeOptimizeOptions(options)
   const resolvedParams = params
-  let isPlaceholder = false
+  const key = mediaCache.key(resolvedParams, normalizedOptions)
 
-  const optimized = await withCache({
-    key: mediaCache.key(resolvedParams, normalizedOptions),
-    getCache: () => mediaCache.get(resolvedParams, normalizedOptions),
-    setCache: (_, value) =>
-      mediaCache.set(resolvedParams, normalizedOptions, value),
-    compute: async () => {
-      await hooks.onCacheMiss?.()
-      const candidates = await resolveMediaCandidates(
-        resolvedParams,
-        normalizedOptions.source,
-        normalizedOptions.width
-      )
-      const placeholderUrl = mediaServiceConfig.defaultPlaceholderUrl
-      const fetched = await fetchPreferred(
-        resolvedParams,
-        normalizedOptions.source,
-        candidates,
-        fetchImageBuffer
-      )
-      const buffer = fetched?.buffer ?? (await fetchImageBuffer(placeholderUrl))
-      isPlaceholder =
-        !fetched ||
-        fetched.asset.src === placeholderUrl ||
-        isMediaPlaceholderUrl(fetched.asset.src)
-      return optimizeMediaImageBuffer(buffer, normalizedOptions)
-    },
-    shouldCache: () => !isPlaceholder,
-  })
-
-  return isPlaceholder ? { ...optimized, isPlaceholder } : optimized
+  // Concurrent identical requests share one cache read + compute + write.
+  // Only the leader charges `onCacheMiss`: waiters cause no origin work.
+  return singleFlight(key, () =>
+    withCache<OptimizedMedia>({
+      key,
+      getCache: () => mediaCache.get(resolvedParams, normalizedOptions),
+      setCache: (_, value) => {
+        writeInBackground(() =>
+          mediaCache.set(resolvedParams, normalizedOptions, value)
+        )
+        return Promise.resolve()
+      },
+      compute: async () => {
+        await hooks.onCacheMiss?.()
+        const candidates = await resolveMediaCandidates(
+          resolvedParams,
+          normalizedOptions.source,
+          normalizedOptions.width
+        )
+        const placeholderUrl = mediaServiceConfig.defaultPlaceholderUrl
+        const fetched = await fetchPreferred(
+          resolvedParams,
+          normalizedOptions.source,
+          candidates,
+          fetchImageBuffer
+        )
+        const buffer =
+          fetched?.buffer ?? (await fetchImageBuffer(placeholderUrl))
+        const isPlaceholder =
+          !fetched ||
+          fetched.asset.src === placeholderUrl ||
+          isMediaPlaceholderUrl(fetched.asset.src)
+        const media =
+          degradeIfQueueFull(buffer) ??
+          (await optimizeMediaImageBuffer(buffer, normalizedOptions))
+        return isPlaceholder ? { ...media, isPlaceholder } : media
+      },
+      shouldCache: (value) => !isUncacheable(value),
+    })
+  )
 }

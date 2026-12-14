@@ -168,6 +168,19 @@ export const IS_SHARP_CACHE_ENABLED = false
 export const MAX_CONCURRENT_OPTIMIZATIONS = 2
 
 /**
+ * Optimizations allowed to wait for a slot before new cache misses are served
+ * unoptimized.
+ *
+ * @remarks
+ * Past this depth a miss waits longer than the original download would take,
+ * so the original bytes are served (never cached) instead of queueing.
+ */
+export const MAX_OPTIMIZATION_QUEUE = 6
+
+/** Largest original (bytes) that may be served unoptimized on queue overflow. */
+export const MAX_DEGRADED_ORIGINAL_BYTES = 2 * 1024 * 1024
+
+/**
  * Widths (px) an optimized image is snapped up to.
  *
  * @remarks

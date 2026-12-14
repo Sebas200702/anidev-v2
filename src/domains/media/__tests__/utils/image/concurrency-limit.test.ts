@@ -38,3 +38,26 @@ describe('createConcurrencyLimiter', () => {
     await expect(run(async () => 'ok')).resolves.toBe('ok')
   })
 })
+
+describe('createConcurrencyLimiter depth', () => {
+  it('reports active and pending tasks', async () => {
+    const run = createConcurrencyLimiter(1)
+    let release!: () => void
+    const gate = new Promise<void>((r) => {
+      release = r
+    })
+
+    const first = run(() => gate)
+    const second = run(async () => 2)
+    const third = run(async () => 3)
+    await Promise.resolve()
+
+    expect(run.active()).toBe(1)
+    expect(run.pending()).toBe(2)
+
+    release()
+    await Promise.all([first, second, third])
+    expect(run.active()).toBe(0)
+    expect(run.pending()).toBe(0)
+  })
+})
