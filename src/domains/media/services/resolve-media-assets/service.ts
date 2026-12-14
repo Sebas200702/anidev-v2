@@ -11,9 +11,9 @@ import { characterMediaRepository } from '@media/repositories/character-media'
 import { staffMediaRepository } from '@media/repositories/staff-media'
 import { producerMediaRepository } from '@media/repositories/producer-media'
 import { episodeMediaRepository } from '@media/repositories/episode-media'
-import { musicMediaRepository } from '@media/repositories/music-media'
 import { MUSIC_COVER_MEDIA_TYPE } from '@media/constants'
 import { musicCoverService } from '@music/services/music-cover'
+import { resolveMusicFiles } from './music-sources'
 import type { MediaAsset, SemanticMediaPath } from '@media/types/media-types'
 
 /**
@@ -85,7 +85,7 @@ export const resolveMediaAssets = async (
   }
 
   if (params.entityType === 'music') {
-    return await musicMediaRepository.getMediaByEntityAndType({
+    return await resolveMusicFiles({
       mediaType: params.mediaType,
       musicId: params.entityId,
       version: params.version,
