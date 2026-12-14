@@ -26,6 +26,7 @@ import { musicShowcaseEntries } from './music-entries'
 import { prefsShowcaseEntries } from './prefs-entries'
 import { surfaceShowcaseEntries } from './surface-entries'
 import { trailerShowcaseEntries } from './trailer-entries'
+import { pageShowcaseEntries } from './page-entries'
 import { volumeShowcaseEntries } from './volume-entries'
 
 const statusControl = {
@@ -149,4 +150,5 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
   ...episodeExtraShowcaseEntries,
   ...prefsShowcaseEntries,
   ...volumeShowcaseEntries,
+  ...pageShowcaseEntries,
 ]

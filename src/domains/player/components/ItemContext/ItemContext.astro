@@ -1,0 +1,120 @@
+---
+/**
+ * ItemContext — the "this episode / song / chapter" block under the player.
+ *
+ * @module domains/player/components/ItemContext/ItemContext
+ * @remarks
+ * Presentational: artwork (16:9 thumbnail, square cover or portrait first
+ * page), kicker, the item title (the page `h1`), an icon meta row and a
+ * two-line description. A missing description reads "This … has no
+ * description yet." instead of leaving a gap; `progress` (0–1) draws the
+ * watched bar on the artwork; `artworkBadge` labels a borrowed image (a song
+ * shown with its anime poster). The page supplies every value.
+ *
+ * @see {@link MetaList} for the icon row.
+ * @example
+ * ```astro
+ * <ItemContext kind="episode" aspect="video" kicker="This episode · E07"
+ *   title="Like a Fairy Tale" imageUrl={thumb} progress={0.53}
+ *   meta={[{ icon: 'calendar', label: '20 Oct 2023' }]} description={synopsis} />
+ * ```
+ */
+import { MediaPlaceholder } from '@components/media-placeholder'
+import Picture from '@components/picture/picture.astro'
+import { MetaList } from '@player/components/MetaList'
+import type { MetaItem } from '@player/components/MetaList'
+import { toLqipUrl } from '@utils/media-variant'
+import { getArtworkFrame, getItemDescription } from './helpers'
+import type { ArtworkAspect, ContextItemKind } from './types'
+
+interface Props {
+  kind: ContextItemKind
+  aspect: ArtworkAspect
+  kicker: string
+  title: string
+  imageUrl?: string
+  /** Short label over a borrowed image, e.g. "From the anime". */
+  artworkBadge?: string
+  meta?: readonly MetaItem[]
+  description?: string | null
+  /** Watched fraction, 0–1. */
+  progress?: number
+  /** Heading id, for `aria-labelledby`. */
+  headingId?: string
+}
+
+const {
+  kind,
+  aspect,
+  kicker,
+  title,
+  imageUrl,
+  artworkBadge,
+  meta = [],
+  description,
+  progress,
+  headingId = 'item-context-title',
+} = Astro.props as Props
+const frame = getArtworkFrame(aspect)
+const body = getItemDescription(description, kind)
+const watched =
+  typeof progress === 'number' && Number.isFinite(progress)
+    ? Math.min(Math.max(progress, 0), 1)
+    : undefined
+---
+
+<section aria-labelledby={headingId} class="flex items-start gap-4 sm:gap-5">
+  <div
+    class:list={[
+      'bg-surface-raised relative flex-none overflow-hidden rounded-editorial',
+      frame.sizeClass,
+    ]}
+  >
+    {
+      imageUrl ? (
+        <Picture
+          imageUrl={imageUrl}
+          smallImageUrl={toLqipUrl(imageUrl)}
+          imageStyles="size-full object-cover"
+          width={frame.width}
+          height={frame.height}
+          alt=""
+        />
+      ) : (
+        <MediaPlaceholder kind={frame.placeholder} tier="small" />
+      )
+    }
+    {
+      artworkBadge && (
+        <span class="font-label bg-surface/85 absolute bottom-1 left-1 px-1 text-[8px] tracking-[0.14em] text-neutral-200 uppercase">
+          {artworkBadge}
+        </span>
+      )
+    }
+    {
+      watched !== undefined && (
+        <span aria-hidden="true" class="bg-surface/70 absolute inset-x-0 bottom-0 h-[3px]">
+          <span class="bg-editorial-ink block h-full" style={`width: ${watched * 100}%`} />
+        </span>
+      )
+    }
+  </div>
+  <div class="flex min-w-0 flex-1 flex-col gap-2">
+    <p class="kicker">{kicker}</p>
+    <h1
+      id={headingId}
+      class="font-label text-on-surface text-lg leading-tight font-bold uppercase sm:text-[22px]"
+    >
+      {title}
+    </h1>
+    <MetaList items={meta} />
+    <p
+      class:list={[
+        'line-clamp-3 max-w-2xl text-sm leading-relaxed sm:line-clamp-2',
+        body.isEmpty ? 'text-neutral-400' : 'text-neutral-300',
+      ]}
+    >
+      {body.text}
+    </p>
+  </div>
+</section>

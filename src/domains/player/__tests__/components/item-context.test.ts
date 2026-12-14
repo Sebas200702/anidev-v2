@@ -1,0 +1,67 @@
+/**
+ * Unit tests for the item context block and its icon meta list helpers.
+ *
+ * @module domains/player/__tests__/components/item-context
+ */
+import {
+  getArtworkFrame,
+  getItemDescription,
+} from '@player/components/ItemContext/helpers'
+import { META_ICONS } from '@player/components/MetaList/constants'
+import { resolveMetaItems } from '@player/components/MetaList/helpers'
+import { describe, expect, it } from 'vitest'
+
+describe('getArtworkFrame', () => {
+  it('draws episodes and trailers 16:9', () => {
+    expect(getArtworkFrame('video')).toMatchObject({ width: 192, height: 108 })
+  })
+
+  it('draws songs square', () => {
+    expect(getArtworkFrame('square')).toMatchObject({ width: 108, height: 108 })
+  })
+
+  it('draws manga pages portrait', () => {
+    expect(getArtworkFrame('page')).toMatchObject({ width: 76, height: 108 })
+  })
+})
+
+describe('getItemDescription', () => {
+  it('keeps a real description, trimmed', () => {
+    expect(getItemDescription('  A sworn enemy.  ', 'episode')).toEqual({
+      text: 'A sworn enemy.',
+      isEmpty: false,
+    })
+  })
+
+  it.each([
+    [undefined, 'episode', 'This episode has no description yet.'],
+    ['   ', 'song', 'This song has no description yet.'],
+    [null, 'chapter', 'This chapter has no description yet.'],
+  ] as const)('falls back for %s on a %s', (text, kind, copy) => {
+    expect(getItemDescription(text, kind)).toEqual({
+      text: copy,
+      isEmpty: true,
+    })
+  })
+})
+
+describe('resolveMetaItems', () => {
+  it('maps icon keys to Tabler components and drops empty labels', () => {
+    const items = resolveMetaItems([
+      { icon: 'calendar', label: '20 Oct 2023' },
+      { icon: 'clock', label: '' },
+      { icon: 'star', label: '9.24', tone: 'accent' },
+    ])
+    expect(items).toHaveLength(2)
+    expect(items[0]).toMatchObject({
+      Icon: META_ICONS.calendar,
+      label: '20 Oct 2023',
+    })
+    expect(items[1].toneClass).toContain('text-editorial-ink')
+  })
+
+  it('gives the default tone a neutral ink', () => {
+    const [item] = resolveMetaItems([{ icon: 'tv', label: 'TV · 28 eps' }])
+    expect(item.toneClass).toContain('text-neutral-200')
+  })
+})
