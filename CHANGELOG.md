@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.43.2](https://github.com/Sebas200702/anidev-v2/compare/v0.43.1...v0.43.2) (2026-12-14)
+
+### Performance Improvements
+
+- **media:** cap concurrent Sharp work with a FIFO queue and snap widths to buckets ([49c84e5](https://github.com/Sebas200702/anidev-v2/commit/49c84e50bb7a166803686acd673afb6c9a6a6a2d))
+
 ## [0.43.1](https://github.com/Sebas200702/anidev-v2/compare/v0.43.0...v0.43.1) (2026-12-13)
 
 ### Bug Fixes
