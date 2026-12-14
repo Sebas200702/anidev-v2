@@ -1,4 +1,5 @@
 import {
+  buildTrailerSummary,
   getCaptionsLabel,
   getQualityLabel,
   getSpeedLabel,
@@ -23,5 +24,26 @@ describe('trailer bar labels', () => {
     expect(getQualityLabel(undefined)).toBe('YouTube · —')
     expect(getQualityLabel(720)).toBe('YouTube · 720p')
     expect(getQualityLabel(1080)).toBe('YouTube · 1080p HD')
+  })
+})
+
+describe('buildTrailerSummary', () => {
+  it('reads subtitles, speed and quality', () => {
+    expect(
+      buildTrailerSummary({
+        rate: 1.5,
+        captions: { active: 'es-419', tracks: [] },
+        qualityHeight: 1080,
+      })
+    ).toBe('Sub ES / 1.5× / 1080p')
+    expect(buildTrailerSummary({ rate: 1 })).toBe('1×')
+    expect(
+      buildTrailerSummary({
+        rate: 1,
+        captions: {
+          tracks: [{ languageCode: 'en', label: 'English', isAuto: false }],
+        },
+      })
+    ).toBe('Sub off / 1×')
   })
 })

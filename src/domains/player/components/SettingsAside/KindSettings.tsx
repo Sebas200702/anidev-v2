@@ -14,10 +14,17 @@ import { useEffect } from 'react'
 import { EpisodeSettings } from './EpisodeSettings'
 import { SettingsAside } from './SettingsAside'
 import { buildMusicSettingsTree } from './trees/music'
+import { buildTrailerSettingsTree } from './trees/trailer'
 import { useMusicSettings } from './use-music-settings'
+import { useTrailerSettings } from './use-trailer-settings'
 
 function MusicSettings({ target }: Readonly<{ target: HTMLElement | null }>) {
   const tree = buildMusicSettingsTree(useMusicSettings())
+  return <SettingsAside tree={tree} target={target} />
+}
+
+function TrailerSettings({ target }: Readonly<{ target: HTMLElement | null }>) {
+  const tree = buildTrailerSettingsTree(useTrailerSettings())
   return <SettingsAside tree={tree} target={target} />
 }
 
@@ -35,5 +42,6 @@ export function KindSettings({ kind, target }: Readonly<KindSettingsProps>) {
   useEffect(() => () => closeSettings(), [kind])
   if (kind === 'episode') return <EpisodeSettings target={target} />
   if (kind === 'music') return <MusicSettings target={target} />
+  if (kind === 'trailer') return <TrailerSettings target={target} />
   return null
 }

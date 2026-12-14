@@ -46,7 +46,7 @@ export const trailerShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'TrailerDockBar',
     owner: 'player',
     summary:
-      'Docked trailer controls: subs when YouTube offers them, speed, informational quality chip and "Open on YouTube".',
+      'Docked trailer bar on the shared ControlBar: hero play, timeline, meta line with the settings summary, volume and "Open in YouTube" before the gear.',
     component: TrailerDockBarShowcase,
     fixture: {
       title: trailerItemFixture.title,
@@ -56,26 +56,16 @@ export const trailerShowcaseEntries: readonly ShowcaseEntry[] = [
       duration: 90,
       positionLabel: '00:48',
       durationLabel: '01:30',
-      detail: 'En pausa',
-      queueCount: 4,
+      summary: 'Sub ES / 1× / 720p',
       isMuted: false,
-      rate: 1,
-      rates: [0.5, 1, 1.5, 2],
-      captions: {
-        tracks: [
-          { languageCode: 'es', label: 'Spanish', isAuto: false },
-          { languageCode: 'en', label: 'English', isAuto: true },
-        ],
-      },
-      qualityHeight: 720,
       youtubeUrl: 'https://www.youtube.com/watch?v=tR8YH0G67Rk',
     },
     controls: [
       { name: 'title', label: 'Title', kind: 'text' },
       statusControl,
       { name: 'position', label: 'Position (s)', kind: 'number' },
-      { name: 'rate', label: 'Speed', kind: 'number' },
-      { name: 'qualityHeight', label: 'Quality (p)', kind: 'number' },
+      { name: 'summary', label: 'Summary', kind: 'text' },
+      { name: 'detail', label: 'Notice', kind: 'text' },
       { name: 'isMuted', label: 'Muted', kind: 'boolean' },
     ],
     stageClass: 'max-w-3xl mt-0!',
