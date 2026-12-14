@@ -66,6 +66,15 @@ beforeEach(() => {
 })
 
 describe('onRequest', () => {
+  it('adds a Server-Timing header with the app entry', async () => {
+    const response = (await (onRequest as Middleware)(
+      ctx('/api/anime', null),
+      () => new Response('ok')
+    )) as Response
+
+    expect(response.headers.get('Server-Timing')).toMatch(/^app;dur=\d+\.\d$/)
+  })
+
   it('edge-caches anonymous catalog HTML but never a session request', async () => {
     const page = () =>
       new Response('<html></html>', {
@@ -82,7 +91,7 @@ describe('onRequest', () => {
       page
     )) as Response
 
-    expect(anonymous.headers.get('Cache-Control')).toContain('s-maxage=600')
+    expect(anonymous.headers.get('Cache-Control')).toContain('s-maxage=3600')
     expect(signedIn.headers.get('Cache-Control')).toBeNull()
   })
 

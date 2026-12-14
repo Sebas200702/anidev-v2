@@ -3,22 +3,19 @@
  *
  * Astro middleware that resolves Better Auth session state on every incoming
  * request and populates `App.Locals` with `user` and `session` before route
- * handlers run. Enforces a soft gate: invalid sessions on protected routes
- * are cleared rather than returning 401 at the middleware layer.
+ * handlers run. Invalid sessions on protected routes are cleared, not rejected.
  *
  * @remarks
- * Login and register API paths always clear locals to avoid stale session
- * bleed during credential exchange. When auth cookies are absent, locals are
- * nulled without calling the auth service. When cookies exist but resolution
- * fails on a protected route, locals are cleared so downstream handlers see
- * an anonymous actor.
- *
+ * Login/register paths and requests without auth cookies get anonymous locals;
+ * failed resolution on a protected route clears them. Each request runs inside a
+ * request-timing context that feeds the `Server-Timing` response header.
  * @see {@link module:config/public-routes} for routes that skip session enforcement
  * @see {@link module:types/env.d} for `App.Locals` typing
  * @see {@link module:lib/auth/server} for the Better Auth server instance
  * @see {@link module:lib/monitoring/sentry.initAstroSentry} for the monitoring bootstrap
  */
 import { defineMiddleware } from 'astro:middleware'
+import type { MiddlewareHandler } from 'astro'
 import { isPublicRoute } from '@config/public-routes'
 import { resolveAuthActor } from '@auth/middleware'
 import {
@@ -28,15 +25,16 @@ import {
   resolveRateLimit,
 } from '@middleware/rate-limit'
 import { applyHtmlCache } from '@middleware/html-cache'
+import { applyServerTiming } from '@middleware/request-timing'
 import { applySecurityHeaders } from '@middleware/security-headers'
 import { clearSession, hasAuthCookie } from '@middleware/session-cookies'
 import { initAstroSentry } from '@lib/monitoring/sentry'
+import { runWithRequestTiming } from '@lib/observability/request-timing'
 import { logger } from '@utils/logger-util'
 
-// Initialize monitoring at middleware load so the SDK is active before any
-// request — page or API endpoint — is handled. `@sentry/astro` only injects
-// `sentry.server.config` on page renders, so API-first traffic would otherwise
-// never wire the pino bridge. No-op when SENTRY_DSN is unset.
+// Init at load: `@sentry/astro` only injects its server config on page renders,
+// so API-first traffic would otherwise never wire the pino bridge (no-op
+// without SENTRY_DSN).
 initAstroSentry()
 
 /** Accepted inbound `x-request-id`; anything else is replaced (log injection). */
@@ -63,7 +61,7 @@ const SESSION_FREE_PREFIXES = ['/media/', '/api/health', '/showcase']
  * @see {@link requestSessionMiddleware} legacy alias
  * @see {@link isPublicRoute} for protected vs public path classification
  */
-export const onRequest = defineMiddleware(async (context, next) => {
+const handleRequest: MiddlewareHandler = async (context, next) => {
   const { pathname } = context.url
   const incomingRequestId = context.request.headers.get('x-request-id')
   const requestId =
@@ -94,7 +92,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
       hasAuthCookie: hasCookie,
       cookieHeader,
     })
-    return applySecurityHeaders(cached, requestId)
+    return applySecurityHeaders(applyServerTiming(cached, pathname), requestId)
   }
 
   const rateLimit = resolveRateLimit(
@@ -134,7 +132,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   return finish(await next())
-})
+}
+
+export const onRequest = defineMiddleware((context, next) =>
+  runWithRequestTiming(() => handleRequest(context, next))
+)
 
 /**
  * Legacy alias for {@link onRequest}.
