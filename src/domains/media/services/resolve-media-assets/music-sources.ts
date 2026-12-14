@@ -1,14 +1,12 @@
 /**
- * Music audio/video assets: stored files first, else the sources the music
- * service resolves on demand.
+ * Music audio/video assets, from the sources the music service resolves on
+ * demand.
  *
  * @module domains/media/services/resolve-media-assets/music-sources
- * @remarks A track whose files were never stored (only `GET
- * /api/music/:id/sources` resolves them through the scraper) would otherwise
- * be a 404 on `/media/music/:id/audio|video`. The music service keeps its
- * own short failure marker, so a miss here does not hammer the scraper.
+ * @remarks Files are never stored: `/media/music/:id/audio|video` asks the
+ * music service, which caches a resolve for a day and keeps a short failure
+ * marker, so neither a hit nor a miss hammers the scraper.
  */
-import { musicMediaRepository } from '@media/repositories/music-media'
 import type { MediaAsset } from '@media/types/media-types'
 import { musicSourceService } from '@music/services/music-sources'
 
@@ -38,12 +36,10 @@ const fromLiveSources = async ({
   })
 }
 
-/** Stored files of a track, or its on-demand sources when none are stored. */
+/** The audio or video files of a track; none for any other media type. */
 export const resolveMusicFiles = async (
   query: MusicFileQuery
-): Promise<MediaAsset[]> => {
-  const stored = await musicMediaRepository.getMediaByEntityAndType(query)
-  if (stored.length > 0) return stored
-  if (query.mediaType !== 'audio' && query.mediaType !== 'video') return stored
-  return fromLiveSources(query)
-}
+): Promise<MediaAsset[]> =>
+  query.mediaType === 'audio' || query.mediaType === 'video'
+    ? fromLiveSources(query)
+    : []
