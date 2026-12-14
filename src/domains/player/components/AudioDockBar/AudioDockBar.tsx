@@ -8,7 +8,7 @@ import {
   isMobileViewport,
   openKaraoke,
 } from '@player/components/KaraokeSheet/open-karaoke'
-import { MusicExtras, MusicLoopMarkers } from '@player/components/MusicExtras'
+import { MusicLoopMarkers } from '@player/components/MusicExtras'
 import {
   setVolume,
   toggleMute,
@@ -37,7 +37,7 @@ const focusQueue = () => {
   column?.focus({ preventScroll: true })
 }
 
-/** Passing notice; otherwise the meta line shows the settings summary. */
+/** Frame notice when playback failed. */
 const getDetail = (status: string) =>
   status === 'error' ? "Couldn't play" : undefined
 
@@ -53,8 +53,6 @@ export function AudioDockBar() {
   const music = useMusicBar()
   const isSettingsOpen = useSettingsAside((state) => state.isOpen)
   if (!item) return null
-  // The engine's mode, not the item's: the aside changes it in place.
-  const isVideo = item.kind === 'music' && music.isVideo
 
   return (
     <AudioDockBarView
@@ -66,11 +64,9 @@ export function AudioDockBar() {
       positionLabel={formatClock(position)}
       durationLabel={formatClock(duration)}
       detail={music.notice ?? getDetail(status)}
-      onDetailAction={music.notice ? music.action : undefined}
       summary={music.summary}
       isLyricsVisible={music.isLyricsVisible}
       onToggleLyrics={music.onToggleLyrics}
-      extra={<MusicExtras />}
       isSettingsOpen={isSettingsOpen}
       timelineOverlay={<MusicLoopMarkers />}
       onFullscreen={() =>
@@ -80,7 +76,7 @@ export function AudioDockBar() {
       isMuted={isMuted}
       volume={volume}
       onVolume={setVolume}
-      cast={isVideo ? <CastButton /> : undefined}
+      cast={<CastButton />}
       onToggle={playbackControls.toggle}
       onSeek={playbackControls.seek}
       onPrevious={() =>

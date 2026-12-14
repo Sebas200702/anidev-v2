@@ -6,7 +6,6 @@
  * @module domains/player/__tests__/components/manga-reader-overlays
  */
 import { DirectionToast } from '@player/components/MangaReader/DirectionToast'
-import { ImmersiveTopBar } from '@player/components/MangaReader/ImmersiveTopBar'
 import { TapZoneHelp } from '@player/components/MangaReader/TapZoneHelp'
 import { ZoomMinimap } from '@player/components/MangaReader/ZoomMinimap'
 import { usePan } from '@player/components/MangaReader/use-pan'
@@ -100,42 +99,6 @@ describe('zoom minimap', () => {
     )
     await act(async () => reset?.click())
     expect(onReset).toHaveBeenCalled()
-  })
-})
-
-describe('mobile top bar', () => {
-  const props = {
-    title: 'Frieren',
-    chapterLabel: 'Ch. 2',
-    language: 'en',
-    isLanguageOpen: false,
-    isReadingOpen: false,
-    isSettingsOpen: false,
-    languageMenu: null,
-    readingMenu: null,
-    onExit: vi.fn(),
-    onLanguage: vi.fn(),
-    onReading: vi.fn(),
-    onSettings: vi.fn(),
-    onQueue: vi.fn(),
-  }
-  const more = () =>
-    host.querySelector<HTMLElement>('button[aria-label="More options"]')
-
-  it('keeps reading, settings and queue behind a more menu', async () => {
-    await render(<ImmersiveTopBar {...props} />)
-    expect(host.querySelector('[data-manga-more-menu]')).toBeNull()
-    await act(async () => more()?.click())
-    const item = (label: string) =>
-      [
-        ...host.querySelectorAll<HTMLElement>('[data-manga-more-menu] button'),
-      ].find((el) => el.textContent?.trim() === label)
-    await act(async () => item('Queue')?.click())
-    expect(props.onQueue).toHaveBeenCalled()
-    expect(host.querySelector('[data-manga-more-menu]')).toBeNull()
-    await act(async () => more()?.click())
-    await act(async () => item('Settings')?.click())
-    expect(props.onSettings).toHaveBeenCalled()
   })
 })
 

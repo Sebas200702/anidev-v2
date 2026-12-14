@@ -3,11 +3,12 @@
  *
  * @module domains/player/components/AudioDockBar/AudioDockBarView
  * @remarks
- * The shared `ControlBar`: hero play, mono times around the timeline (with
- * the loop markers); the meta line (`Artist — Title`, then the settings
- * summary or a passing notice); the song's own icons — previous, next,
- * volume, lyrics, queue — before the gear and fullscreen. View as, version,
- * quality, sound, sleep timer and loop live in the settings aside.
+ * The shared `ControlBar`, as the music figures draw it: play, times around
+ * the timeline (with the loop markers), previous, next, volume │ lyrics,
+ * queue, gear, cast, fullscreen; the meta line (`Artist — Song` and
+ * `OP · Series / Next · Title`) below; failures and the sleep warning on
+ * the frame. View as, version, quality, sound, sleep timer and loop live
+ * in the settings aside — picking Video there again retries a failed video.
  */
 import { ControlBar, HeroButton } from '@player/components/ControlBar'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
@@ -31,18 +32,14 @@ export interface AudioDockBarViewProps {
   duration: number
   positionLabel: string
   durationLabel: string
-  /** Passing notice of the meta line (next track, the state, a failure). */
+  /** Passing notice, shown on the frame (a failure, the sleep warning). */
   detail?: string
-  /** What the settings aside has chosen (`Video / 720p / v2`). */
+  /** Right side of the meta line (`OP · Series / Next · Title`). */
   summary?: string
-  /** Button beside the notice (Retry after a failed video switch). */
-  onDetailAction?: { label: string; run: () => void }
   queueCount: number
   /** Lyrics toggle; omitted in video mode. */
   isLyricsVisible?: boolean
   onToggleLyrics?: () => void
-  /** Running extras (sleep countdown, loop) on the left of the icon row. */
-  extra?: ReactNode
   isMuted: boolean
   /** Volume, 0-1; with `onVolume` it adds the expanding slider. */
   volume?: number
@@ -63,60 +60,25 @@ export interface AudioDockBarViewProps {
 }
 
 const ICON = { className: 'size-5', strokeWidth: 1.75, 'aria-hidden': true }
-const TIME = 'font-label min-w-11 text-[13px] tabular-nums max-sm:text-xs'
-
-function RetryButton({
-  action,
-}: Readonly<{ action: { label: string; run: () => void } }>) {
-  return (
-    <button
-      type="button"
-      onClick={action.run}
-      className="focus-visible:outline-focus font-label cursor-pointer text-xs tracking-[0.14em] text-neutral-50 uppercase underline underline-offset-2 focus-visible:outline-2"
-    >
-      {action.label}
-    </button>
-  )
-}
 
 export function AudioDockBarView(props: Readonly<AudioDockBarViewProps>) {
   const isLoading = props.status === 'loading'
   const item = props.artist ? `${props.artist} — ${props.title}` : props.title
-  const action = isLoading ? undefined : props.onDetailAction
   return (
     <ControlBar
       dataName="audio-dock-bar"
-      hero={
-        <div className="flex h-14 items-center gap-4 max-sm:h-12 max-sm:gap-3">
-          <HeroButton status={props.status} onToggle={props.onToggle} />
-          <span className={`${TIME} text-neutral-200`}>
-            {props.positionLabel}
-          </span>
-          <Timeline
-            position={props.position}
-            duration={props.duration}
-            overlay={props.timelineOverlay}
-            onSeek={props.onSeek}
-          />
-          <span className={`${TIME} text-right text-neutral-300`}>
-            {props.durationLabel}
-          </span>
-        </div>
+      hero={<HeroButton status={props.status} onToggle={props.onToggle} />}
+      position={props.positionLabel}
+      duration={props.durationLabel}
+      timeline={
+        <Timeline
+          position={props.position}
+          duration={props.duration}
+          overlay={props.timelineOverlay}
+          onSeek={props.onSeek}
+        />
       }
-      meta={{
-        item,
-        summary: props.summary,
-        notice: isLoading ? 'Loading…' : props.detail,
-      }}
-      extra={
-        action || props.extra ? (
-          <>
-            {action ? <RetryButton action={action} /> : null}
-            {props.extra}
-          </>
-        ) : undefined
-      }
-      own={
+      transport={
         <>
           <button
             type="button"
@@ -134,12 +96,18 @@ export function AudioDockBarView(props: Readonly<AudioDockBarViewProps>) {
           >
             <IconPlayerSkipForwardFilled {...ICON} />
           </button>
-          <VolumeControl
-            isMuted={props.isMuted}
-            volume={props.volume}
-            onToggleMute={props.onToggleMute}
-            onVolume={props.onVolume}
-          />
+          <span className="max-sm:hidden">
+            <VolumeControl
+              isMuted={props.isMuted}
+              volume={props.volume}
+              onToggleMute={props.onToggleMute}
+              onVolume={props.onVolume}
+            />
+          </span>
+        </>
+      }
+      beforeGear={
+        <>
           {props.onToggleLyrics ? (
             <button
               type="button"
@@ -159,9 +127,15 @@ export function AudioDockBarView(props: Readonly<AudioDockBarViewProps>) {
           >
             <IconPlaylist {...ICON} />
           </button>
-          {props.cast}
         </>
       }
+      afterGear={
+        props.cast ? (
+          <span className="max-sm:hidden">{props.cast}</span>
+        ) : undefined
+      }
+      meta={{ item, summary: props.summary }}
+      notice={isLoading ? 'Loading…' : props.detail}
       onSettings={props.onSettings ?? toggleSettings}
       isSettingsOpen={props.isSettingsOpen}
       onFullscreen={props.onFullscreen}

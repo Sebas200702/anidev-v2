@@ -3,11 +3,11 @@
  *
  * @module domains/player/components/EpisodeDockBar/EpisodeDockBarView
  * @remarks
- * The shared `ControlBar`: hero play, mono times around the sectioned
- * timeline; the meta line (`ANIME · E07 — Title`, then the settings summary
- * or a passing notice); the episode's own icons — previous, next, volume,
- * cast, picture in picture — before the gear and fullscreen. Language,
- * quality, enhance and speed live in the settings aside.
+ * The shared `ControlBar`, as the episode figure draws it: play, times
+ * around the sectioned timeline, previous, next, volume │ gear, cast,
+ * picture in picture, fullscreen; the meta line (`S01 · E07 — Title` and
+ * `Audio JA / Sub ES / 1080p / 1×`) below; loading and segment notices on
+ * the frame. Language, quality, enhance and speed live in the aside.
  */
 import { ControlBar } from '@player/components/ControlBar'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
@@ -25,8 +25,6 @@ import type { EpisodeDockBarViewProps } from './view-types'
 export type { EpisodeDockBarViewProps } from './view-types'
 
 const ICON = { className: 'size-5', strokeWidth: 1.75, 'aria-hidden': true }
-const TIME =
-  'font-label min-w-11 text-[13px] tracking-[0.06em] tabular-nums max-sm:text-xs'
 
 /** Docked control block of the current episode. */
 export function EpisodeDockBarView(props: Readonly<EpisodeDockBarViewProps>) {
@@ -36,33 +34,21 @@ export function EpisodeDockBarView(props: Readonly<EpisodeDockBarViewProps>) {
   return (
     <ControlBar
       dataName="episode-dock-bar"
-      hero={
-        <div className="flex h-14 items-center gap-4 max-sm:h-12 max-sm:gap-3">
-          <HeroButton status={props.status} onToggle={props.onToggle} />
-          <span className={`${TIME} text-neutral-200`}>
-            {props.positionLabel}
-          </span>
-          <Timeline
-            position={props.position}
-            duration={props.duration}
-            sections={props.sections}
-            skippable={props.skippable}
-            activeSection={props.activeSection}
-            renderPreview={props.renderPreview}
-            onSeek={props.onSeek}
-          />
-          <span className={`${TIME} text-right text-neutral-300`}>
-            {props.durationLabel}
-          </span>
-        </div>
+      hero={<HeroButton status={props.status} onToggle={props.onToggle} />}
+      position={props.positionLabel}
+      duration={props.durationLabel}
+      timeline={
+        <Timeline
+          position={props.position}
+          duration={props.duration}
+          sections={props.sections}
+          skippable={props.skippable}
+          activeSection={props.activeSection}
+          renderPreview={props.renderPreview}
+          onSeek={props.onSeek}
+        />
       }
-      meta={{
-        item: props.headline,
-        summary: props.summary,
-        notice: props.detail,
-        isNoticeAccent: isInSkippable,
-      }}
-      own={
+      transport={
         <>
           <button
             type="button"
@@ -82,12 +68,18 @@ export function EpisodeDockBarView(props: Readonly<EpisodeDockBarViewProps>) {
           >
             <IconPlayerSkipForwardFilled {...ICON} />
           </button>
-          <VolumeControl
-            isMuted={props.isMuted}
-            volume={props.volume}
-            onToggleMute={props.onToggleMute}
-            onVolume={props.onVolume}
-          />
+          <span className="max-sm:hidden">
+            <VolumeControl
+              isMuted={props.isMuted}
+              volume={props.volume}
+              onToggleMute={props.onToggleMute}
+              onVolume={props.onVolume}
+            />
+          </span>
+        </>
+      }
+      afterGear={
+        <span className="flex items-center gap-0.5 max-sm:hidden">
           {props.cast}
           <button
             type="button"
@@ -98,8 +90,11 @@ export function EpisodeDockBarView(props: Readonly<EpisodeDockBarViewProps>) {
           >
             <IconPictureInPicture {...ICON} />
           </button>
-        </>
+        </span>
       }
+      meta={{ item: props.headline, summary: props.summary }}
+      notice={props.detail}
+      isNoticeAccent={isInSkippable}
       onSettings={props.onSettings ?? toggleSettings}
       isSettingsOpen={props.isSettingsOpen}
       onFullscreen={props.onFullscreen}

@@ -1,12 +1,18 @@
 // @vitest-environment happy-dom
 /**
- * Wiring of the manga reader: bar menus and settings sheet against the real
- * session store, rendered with the real components.
+ * Wiring of the manga reader: the bar and the settings aside against the
+ * real session store, rendered with the real components.
  *
  * @module domains/player/__tests__/components/manga-reader-wiring
  */
 import { MangaDockBar } from '@player/components/MangaDockBar'
 import { MangaReader } from '@player/components/MangaReader'
+import { KindSettings } from '@player/components/SettingsAside'
+import {
+  closeSettings,
+  openSettings,
+  pushSettingsView,
+} from '@player/services/settings-aside'
 import { MangaReaderEngine } from '@player/engines/manga'
 import { FixtureMangaSource } from '@player/manga-sources'
 import type { MangaSource } from '@player/manga-sources'
@@ -58,6 +64,12 @@ vi.mock('@player/components/EnhanceTicket', () => ({
   EnhanceTicket: () => null,
   EnhanceMenuContent: () => null,
 }))
+vi.mock('@player/components/MediaShell/browser', () => ({
+  navigateTo: vi.fn(),
+  getMediaLayer: () => null,
+  isLayerFullscreen: () => false,
+  toggleFullscreen: vi.fn(),
+}))
 vi.mock('@player/services/enhance', () => ({
   updateEnhanceSettings: vi.fn(),
   openEnhancePanel: vi.fn(),
@@ -73,6 +85,7 @@ const makeStorage = (): Storage => {
 
 let root: Root
 let host: HTMLElement
+let frame: HTMLElement
 let session: MangaSession
 let storage: Storage
 
@@ -105,27 +118,37 @@ const mount = async (languages = ['en', 'es', 'fr']) => {
       <>
         <MangaReader />
         <MangaDockBar />
+        <KindSettings kind="manga" target={frame} />
       </>
     )
   })
 }
 
-const buttons = () => [...host.querySelectorAll<HTMLElement>('button')]
+// The aside may portal to the body (phone sheet), so look in the document.
+const buttons = () => [...document.querySelectorAll<HTMLElement>('button')]
 const byLabel = (label: string) =>
   buttons().find((el) => el.getAttribute('aria-label') === label)
 const byText = (text: string) =>
   buttons().find((el) => el.textContent?.trim() === text)
 const radio = (text: string) =>
-  [...host.querySelectorAll<HTMLElement>('[role=menuitemradio]')].find((el) =>
-    el.textContent?.trim().startsWith(text)
+  [...document.querySelectorAll<HTMLElement>('[role=radio]')].find((el) =>
+    el.textContent?.includes(text)
   )
+const startingWith = (text: string) =>
+  buttons().find((el) => el.textContent?.trim().startsWith(text))
 const press = async (el: HTMLElement | undefined) => {
   if (!el) throw new Error('control not found')
   await act(async () => el.click())
 }
 const saved = () => JSON.parse(storage.getItem(MANGA_PREFS_KEY) ?? '{}')
 const state = () => session.store.getState()
-const openReading = () => press(byText('rtl') ?? byText('ltr'))
+const openView = async (view: string) => {
+  await act(async () => {
+    openSettings()
+    pushSettingsView(view)
+  })
+}
+const openReading = () => openView('reading')
 
 beforeEach(() => {
   ;(
@@ -153,13 +176,17 @@ beforeEach(() => {
   } as unknown as Animation)
   storage = makeStorage()
   host = document.createElement('div')
-  document.body.append(host)
+  // The dock frame lives outside the React root, as on the page.
+  frame = document.createElement('div')
+  document.body.append(host, frame)
   root = createRoot(host)
 })
 
 afterEach(async () => {
+  await act(async () => closeSettings())
   await act(async () => root.unmount())
   host.remove()
+  frame.remove()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
@@ -189,52 +216,52 @@ describe('reading layout', () => {
     await openReading()
     await press(radio(label))
     expect(state().reading.direction).toBe(dir)
-    expect(byText(dir)).toBeDefined()
+    expect(host.querySelector('[data-detail]')?.textContent).toContain(label)
   })
 
   it.each([
-    ['Fit width', 'width'],
-    ['Original size', 'original'],
-    ['Fit height', 'height'],
+    ['Width', 'width'],
+    ['Original', 'original'],
+    ['Height', 'height'],
   ])('fit %s is stored and persisted', async (label, fit) => {
     await mount()
-    await press(byText('Height'))
-    await press(radio(label))
+    await openView('display')
+    await press(byText(label))
     expect(state().fit).toBe(fit)
     expect(saved().fit).toBe(fit)
-    expect(host.querySelector('[role=menu]')).toBeNull()
   })
 
-  it('resets the zoom from the bar', async () => {
+  it('resets the zoom from the page display view', async () => {
     await mount()
     await act(async () => session.controls.setZoom(2))
-    expect(byLabel('Reset zoom')?.textContent).toContain('200%')
-    await press(byLabel('Reset zoom'))
+    await openView('display')
+    expect(startingWith('Reset zoom to 100%')?.textContent).toContain('200%')
+    await press(startingWith('Reset zoom to 100%'))
     expect(state().zoom).toBe(1)
   })
 })
 
-describe('settings sheet', () => {
+describe('settings aside', () => {
   it('opens from the gear and closes from its button', async () => {
     await mount()
-    expect(host.querySelector('[data-manga-settings]')).toBeNull()
-    await press(byLabel('Reading settings'))
-    expect(host.querySelector('[data-manga-settings]')).not.toBeNull()
+    expect(document.querySelector('[data-settings-aside]')).toBeNull()
+    await press(byLabel('Settings'))
+    expect(document.querySelector('[data-settings-aside]')).not.toBeNull()
     await press(byLabel('Close settings'))
-    expect(host.querySelector('[data-manga-settings]')).toBeNull()
+    expect(document.querySelector('[data-settings-aside]')).toBeNull()
   })
 
   it('persists every setting and restores it after a re-mount', async () => {
     await mount()
-    await press(byLabel('Reading settings'))
+    await openView('display')
     await press(byText('Sepia'))
-    await press(byText('Fade'))
+    await press(byText('Crossfade'))
     const [crop, night] = [
-      ...host.querySelectorAll<HTMLInputElement>('input[type=checkbox]'),
+      ...document.querySelectorAll<HTMLElement>('[role=switch]'),
     ]
     await press(crop)
     await press(night)
-    const slider = host.querySelector<HTMLInputElement>('input[type=range]')
+    const slider = document.querySelector<HTMLInputElement>('input[type=range]')
     await act(async () => {
       const set = Object.getOwnPropertyDescriptor(
         HTMLInputElement.prototype,
@@ -252,6 +279,7 @@ describe('settings sheet', () => {
         brightness: 70,
       },
     })
+    await act(async () => closeSettings())
     await act(async () => root.unmount())
     root = createRoot(host)
     await mount()
@@ -266,33 +294,32 @@ describe('settings sheet', () => {
 })
 
 describe('language', () => {
-  it('switches the chapter language, reloads its pages and closes the menu', async () => {
+  it('switches the chapter language and reloads its pages', async () => {
     await mount()
     const before = state().pages[0]?.url
-    await press(byText('EN'))
+    await openView('language')
     await press(radio('Spanish'))
     await vi.waitFor(() => expect(state().language).toBe('es'))
     expect(state().pages[0]?.url).not.toBe(before)
     expect(state().languageNotice).toBeNull()
-    expect(byText('ES')).toBeDefined()
-    expect(host.querySelector('[role=menu]')).toBeNull()
+    expect(host.querySelector('[data-detail]')?.textContent).toContain('ES')
   })
 
-  it('keeps the menu open and says why when the language lacks the chapter', async () => {
+  it('says why when the language lacks the chapter', async () => {
     await mount()
-    await press(byText('EN'))
+    await openView('language')
     await press(radio('French'))
     await vi.waitFor(() => expect(state().languageNotice).not.toBeNull())
     expect(state().language).toBe('en')
-    expect(host.querySelector('output')?.textContent).toContain('FR')
+    expect(
+      document.querySelector('[data-settings-aside]')?.textContent
+    ).toContain(state().languageNotice ?? '—')
   })
 
-  it('locks the ticket when only one language exists', async () => {
+  it('says the language is locked when only one exists', async () => {
     await mount(['en'])
-    const ticket = byText('EN')
-    expect(ticket?.getAttribute('aria-disabled')).toBe('true')
-    await press(ticket)
-    expect(host.querySelector('[role=menu]')).toBeNull()
+    await openView('language')
+    expect(document.body.textContent).toContain('Only language of this chapter')
   })
 })
 
@@ -304,33 +331,29 @@ describe('fullscreen chrome', () => {
     })
   }
 
-  it('changes the layout from the top bar', async () => {
+  const immersiveGear = () =>
+    host
+      .querySelector('[data-manga-immersive-top]')
+      ?.querySelector<HTMLElement>('[aria-label="Settings"]') ?? undefined
+
+  it('opens the same aside from the top bar gear', async () => {
     await mount()
     await enterImmersive()
-    await press(byLabel('Reading'))
+    await press(immersiveGear())
+    expect(document.querySelector('[data-settings-aside]')).not.toBeNull()
+    await act(async () => pushSettingsView('reading'))
     await press(radio('Continuous vertical'))
     await press(radio('Left to right'))
     expect(state().reading).toEqual({ mode: 'vertical', direction: 'ltr' })
   })
 
-  it('opens the settings sheet and applies a setting', async () => {
+  it('applies a page display setting from there', async () => {
     await mount()
     await enterImmersive()
-    const gears = buttons().filter(
-      (el) => el.getAttribute('aria-label') === 'Reading settings'
-    )
-    await press(gears[0])
-    expect(host.querySelector('[data-manga-settings]')).not.toBeNull()
+    await press(immersiveGear())
+    await act(async () => pushSettingsView('display'))
     await press(byText('White'))
     expect(saved().visual.background).toBe('white')
-  })
-
-  it('switches language from the top bar', async () => {
-    await mount()
-    await enterImmersive()
-    await press(byLabel('Chapter language'))
-    await press(radio('Spanish'))
-    await vi.waitFor(() => expect(state().language).toBe('es'))
   })
 })
 
@@ -360,10 +383,11 @@ describe('fit mode scales the page inside the frame', () => {
 })
 
 describe('tap zone help', () => {
-  it('opens from the reading menu and closes on click', async () => {
+  it('opens from the reading view and closes on click', async () => {
     await mount()
     await openReading()
-    await press(radio('Tap zones'))
+    await press(startingWith('Tap zones'))
+    expect(document.querySelector('[data-settings-aside]')).toBeNull()
     expect(state().menu).toBe('zones')
     expect(host.querySelector('[data-manga-zone-help]')).not.toBeNull()
     await press(
@@ -375,7 +399,7 @@ describe('tap zone help', () => {
 })
 
 describe('direction toast', () => {
-  it('confirms a direction change from the reading menu', async () => {
+  it('confirms a direction change from the reading view', async () => {
     await mount()
     await openReading()
     await press(radio('Left to right'))

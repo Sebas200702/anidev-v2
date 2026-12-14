@@ -3,10 +3,10 @@
  *
  * @module domains/player/components/TrailerDockBar/TrailerDockBarView
  * @remarks
- * The shared `ControlBar`: hero play, mono times around the timeline; the
- * meta line (`Trailer — Series`, then the settings summary or a notice);
- * the trailer's own icons — volume and open in YouTube — before the gear
- * and fullscreen. Subtitles, speed and quality live in the settings aside.
+ * The shared `ControlBar`, as the trailer figure draws it: play, times
+ * around the timeline, volume │ gear, open in YouTube, fullscreen; the meta
+ * line (`Trailer — Series` and `YouTube · 720p / Sub ES / 1×`) below.
+ * Subtitles, speed and quality live in the settings aside.
  */
 import { ControlBar, HeroButton } from '@player/components/ControlBar'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
@@ -41,59 +41,47 @@ export interface TrailerDockBarViewProps {
   isSettingsOpen?: boolean
 }
 
-const TIME =
-  'font-label min-w-11 text-[13px] tracking-[0.06em] tabular-nums max-sm:text-xs'
-
 export function TrailerDockBarView(props: Readonly<TrailerDockBarViewProps>) {
   const item = [props.title, props.subtitle].filter(Boolean).join(' — ')
   return (
     <ControlBar
       dataName="trailer-dock-bar"
-      hero={
-        <div className="flex h-14 items-center gap-4 max-sm:h-12 max-sm:gap-3">
-          <HeroButton status={props.status} onToggle={props.onToggle} />
-          <span className={`${TIME} text-neutral-200`}>
-            {props.positionLabel}
-          </span>
-          <Timeline
-            position={props.position}
-            duration={props.duration}
-            onSeek={props.onSeek}
-          />
-          <span className={`${TIME} text-right text-neutral-300`}>
-            {props.durationLabel}
-          </span>
-        </div>
+      hero={<HeroButton status={props.status} onToggle={props.onToggle} />}
+      position={props.positionLabel}
+      duration={props.durationLabel}
+      timeline={
+        <Timeline
+          position={props.position}
+          duration={props.duration}
+          onSeek={props.onSeek}
+        />
       }
-      meta={{
-        item,
-        summary: props.summary,
-        notice: props.status === 'loading' ? 'Loading…' : props.detail,
-      }}
-      own={
-        <>
-          <VolumeControl
-            isMuted={props.isMuted}
-            volume={props.volume}
-            onToggleMute={props.onToggleMute}
-            onVolume={props.onVolume}
-          />
-          <a
-            href={props.youtubeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open in YouTube"
-            title="Open in YouTube"
-            className={QUIET_CLASS}
-          >
-            <IconBrandYoutube
-              aria-hidden="true"
-              className="size-5"
-              strokeWidth={1.75}
-            />
-          </a>
-        </>
+      transport={
+        <VolumeControl
+          isMuted={props.isMuted}
+          volume={props.volume}
+          onToggleMute={props.onToggleMute}
+          onVolume={props.onVolume}
+        />
       }
+      afterGear={
+        <a
+          href={props.youtubeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Open in YouTube"
+          title="Open in YouTube"
+          className={QUIET_CLASS}
+        >
+          <IconBrandYoutube
+            aria-hidden="true"
+            className="size-5"
+            strokeWidth={1.75}
+          />
+        </a>
+      }
+      meta={{ item, summary: props.summary }}
+      notice={props.status === 'loading' ? 'Loading…' : props.detail}
       onSettings={props.onSettings ?? toggleSettings}
       isSettingsOpen={props.isSettingsOpen}
       onFullscreen={props.onFullscreen}

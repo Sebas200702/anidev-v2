@@ -14,12 +14,12 @@ describe('EpisodeDockBarView icon group', () => {
     <EpisodeDockBarView {...episodeBarFixture} />
   )
 
-  it('has the episode icons, then the gear and fullscreen', () => {
+  it('orders the icons as the episode figure: transport, gear, PiP, fullscreen', () => {
     const order = [
       'Previous',
       'Next',
-      'Picture in picture',
       'Settings',
+      'Picture in picture',
       'Fullscreen',
     ]
     const at = order.map((label) => html.indexOf(`aria-label="${label}"`))

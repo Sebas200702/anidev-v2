@@ -1,0 +1,101 @@
+/**
+ * Detail views of the manga settings.
+ *
+ * @module domains/player/components/SettingsAside/trees/manga-views
+ */
+import {
+  DIRECTION_LABELS,
+  LANGUAGE_NAMES,
+  MODE_LABELS,
+} from '@player/components/MangaDockBar/constants'
+import { ReaderSection } from '@player/components/PrefsPanel/ReaderSection'
+import type { ReadingDirection, ReadingMode } from '@player/engines/manga'
+import { SettingsOption } from '../pieces'
+import type { MangaSettingsInput } from './manga-types'
+import { OptionGroup } from './OptionGroup'
+
+type Props = Readonly<{ input: MangaSettingsInput }>
+
+export const languageName = (code: string) =>
+  LANGUAGE_NAMES[code] ?? code.toUpperCase()
+
+/** Languages this chapter exists in. */
+export function LanguageView({ input }: Props) {
+  const isLocked = input.languages.length < 2
+  return (
+    <OptionGroup
+      title="Chapter language"
+      note={input.languageNotice ?? undefined}
+      caption={isLocked ? 'Only language of this chapter.' : undefined}
+    >
+      {(input.languages.length ? input.languages : [input.language]).map(
+        (code) => (
+          <SettingsOption
+            key={code}
+            label={languageName(code)}
+            code={code.toUpperCase()}
+            isChosen={code === input.language}
+            onPick={() => input.onLanguage(code)}
+          />
+        )
+      )}
+    </OptionGroup>
+  )
+}
+
+const DIRECTIONS: ReadingDirection[] = ['rtl', 'ltr', 'vertical']
+
+/** Reading mode and direction; vertical only for continuous modes. */
+export function ReadingView({ input }: Props) {
+  const isContinuous = input.mode === 'vertical' || input.mode === 'horizontal'
+  return (
+    <>
+      <OptionGroup title="Mode">
+        {(Object.keys(MODE_LABELS) as ReadingMode[]).map((mode) => (
+          <SettingsOption
+            key={mode}
+            label={MODE_LABELS[mode]}
+            isChosen={mode === input.mode}
+            onPick={() => input.onMode(mode)}
+          />
+        ))}
+      </OptionGroup>
+      <OptionGroup title="Direction">
+        {DIRECTIONS.map((direction) => {
+          const isDisabled = direction === 'vertical' && !isContinuous
+          return (
+            <SettingsOption
+              key={direction}
+              label={DIRECTION_LABELS[direction]}
+              hint={isDisabled ? 'Continuous only' : undefined}
+              isChosen={direction === input.direction}
+              isDisabled={isDisabled}
+              onPick={() => input.onDirection(direction)}
+            />
+          )
+        })}
+      </OptionGroup>
+      <SettingsOption
+        label="Tap zones"
+        hint="Where a tap turns the page"
+        onPick={input.onTapZones}
+      />
+    </>
+  )
+}
+
+/** Fit, page animation, background and image; zoom back to 100%. */
+export function DisplayView({ input }: Props) {
+  return (
+    <>
+      {input.zoom === 1 ? null : (
+        <SettingsOption
+          label="Reset zoom to 100%"
+          hint={`Now ${Math.round(input.zoom * 100)}%`}
+          onPick={input.onResetZoom}
+        />
+      )}
+      <ReaderSection {...input.reader} />
+    </>
+  )
+}

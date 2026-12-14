@@ -31,12 +31,11 @@ describe('TrailerDockBarView', () => {
     onSettings: noop,
   }
 
-  it('has volume and the way out to YouTube, then the gear', () => {
+  it('orders volume │ gear, YouTube, as the trailer figure', () => {
     const html = renderToStaticMarkup(<TrailerDockBarView {...base} />)
-    expect(html).toContain('Open in YouTube')
     expect(html).toContain('href="https://www.youtube.com/watch?v=tR8YH0G67Rk"')
-    expect(html.indexOf('Open in YouTube')).toBeLessThan(
-      html.indexOf('aria-label="Settings"')
+    expect(html.indexOf('aria-label="Settings"')).toBeLessThan(
+      html.indexOf('Open in YouTube')
     )
     expect(html).toContain('Sub ES / 1× / 720p')
     expect(html).not.toContain('aria-haspopup="menu"')

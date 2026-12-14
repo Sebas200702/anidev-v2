@@ -21,6 +21,8 @@ export const CONTENT_TYPES: Readonly<Record<string, string>> = {
   mp4: 'video/mp4',
   webm: 'video/webm',
   mkv: 'video/x-matroska',
+  audio: 'audio/mpeg',
+  mp3: 'audio/mpeg',
 }
 
 /** Content type used when the format is not listed. */

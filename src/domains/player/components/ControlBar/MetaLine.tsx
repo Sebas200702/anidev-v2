@@ -1,40 +1,26 @@
 /**
- * MetaLine — the line under every player's hero row.
+ * MetaLine — the line under every player's control row.
  *
  * @module domains/player/components/ControlBar/MetaLine
  * @remarks Left: the item ("S01 · E07 — Title", "Artist — Song",
- * "Cap. 118 — Series"). Right: the summary of what is chosen in the settings
- * aside ("Audio JA / Sub ES / 1080p / 1×"); a passing notice (loading, skip
- * the opening, next up) takes its place while it lasts.
+ * "Cap. 118 — Series"). Right: what the figure draws for the kind — the
+ * chosen settings ("Audio JA / Sub ES / 1080p / 1×"), or the context and
+ * what comes next for a song. Passing notices go on the frame instead.
  */
 
 export interface MetaLineProps {
   item: string
-  /** What the settings aside has chosen, joined with " / ". */
+  /** Right side, parts joined with " / ". */
   summary?: string
-  /** Passing status that replaces the summary while set. */
-  notice?: string
-  /** Paint the notice in the accent (inside a skippable section). */
-  isNoticeAccent?: boolean
 }
 
-export function MetaLine({
-  item,
-  summary,
-  notice,
-  isNoticeAccent = false,
-}: Readonly<MetaLineProps>) {
-  const right = notice ?? summary
+export function MetaLine({ item, summary }: Readonly<MetaLineProps>) {
   return (
-    <p className="font-label flex justify-between gap-4 text-xs tracking-[0.2em] uppercase max-sm:text-[10px] max-sm:tracking-[0.14em]">
+    <p className="font-label flex justify-between gap-6 text-xs tracking-[0.2em] whitespace-nowrap uppercase max-sm:text-[10px] max-sm:tracking-[0.14em]">
       <span className="truncate text-neutral-50">{item}</span>
-      {right ? (
-        <span
-          aria-live="polite"
-          data-detail
-          className={`truncate ${notice && isNoticeAccent ? 'text-editorial-ink' : 'text-neutral-400'}`}
-        >
-          {right}
+      {summary ? (
+        <span data-detail className="truncate text-neutral-400">
+          {summary}
         </span>
       ) : null}
     </p>

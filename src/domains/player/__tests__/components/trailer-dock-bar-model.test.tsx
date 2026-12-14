@@ -106,7 +106,7 @@ describe('TrailerDockBar', () => {
     expect(m.props).toMatchObject({
       title: 'Item title',
       subtitle: 'Item subtitle',
-      summary: '1×',
+      summary: 'YouTube / 1×',
       youtubeUrl: 'yt:yt1@30',
       positionLabel: expect.any(String),
     })
@@ -124,7 +124,7 @@ describe('TrailerDockBar', () => {
     expect(m.props).toMatchObject({
       title: 'Real title',
       subtitle: 'Channel',
-      summary: '1× / 1080p',
+      summary: 'YouTube · 1080p / 1×',
     })
   })
 })
