@@ -4,8 +4,9 @@
  * @module domains/player/components/EpisodeOverlay/use-overlay-model
  * @remarks
  * Skip ticket (hides after 5 s, returns on pointer movement), the resume
- * ticket or card, and the next-episode card in the episode's last seconds
- * (its countdown pauses with playback and ends with the episode).
+ * ticket or card, and the next-episode card in the episode's last seconds:
+ * its countdown is the time left in the episode, and the next episode
+ * starts as soon as this one ends, unless the viewer cancelled the card.
  */
 import type { EpisodeDockLinks } from '@player/components/EpisodeDockBar'
 import { playNextEpisode } from '@player/components/EpisodeDockBar/next-episode'
@@ -27,7 +28,7 @@ import {
 } from '@player/stores/use-player-store'
 import { buildSections, chapterLabel } from '@player/utils/episode-bar'
 import { formatClock } from '@player/utils/format-time'
-import { isNextCardDue, NEXT_CARD_LEAD_S } from '@player/utils/next-card'
+import { isNextCardDue, nextCardCountdown } from '@player/utils/next-card'
 import { decideAutoSkip, isSkipButtonShown } from '@player/utils/skip-policy'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { EpisodeOverlayViewProps } from './EpisodeOverlayView'
@@ -83,14 +84,24 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
   useEffect(() => {
     if (!isNextDue) setIsNextDismissed(false)
   }, [isNextDue])
-  const hasNextCard = isNextDue && !isNextDismissed
+  // Mounted into the previous episode's end (a page change): no card until
+  // this episode's playback reports a status of its own.
+  const isStaleEnd = useRef(status === 'ended')
+  if (status !== 'ended') isStaleEnd.current = false
+  const hasNextCard = isNextDue && !isNextDismissed && !isStaleEnd.current
   const goNext = () => playNextEpisode(links)
-  const next = useCountdown(
-    NEXT_CARD_LEAD_S * 1000,
-    hasNextCard,
-    goNext,
-    status === 'paused'
-  )
+  const next = nextCardCountdown(position, duration)
+  const isEnded = status === 'ended'
+  // Advance on the end seen here, not on mounting into an `ended` status:
+  // the next page's overlay mounts while the store still reports the last
+  // episode's end, and advancing then would chain episode after episode.
+  const wasEnded = useRef(isEnded)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: fires on the end, once
+  useEffect(() => {
+    const hasJustEnded = isEnded && !wasEnded.current
+    wasEnded.current = isEnded
+    if (hasJustEnded && hasNextCard) goNext()
+  }, [isEnded])
 
   const label = segment ? chapterLabel(segment.title) : undefined
   const action = segment
