@@ -91,7 +91,7 @@ describe('onRequest', () => {
       page
     )) as Response
 
-    expect(anonymous.headers.get('Cache-Control')).toContain('s-maxage=600')
+    expect(anonymous.headers.get('Cache-Control')).toContain('s-maxage=3600')
     expect(signedIn.headers.get('Cache-Control')).toBeNull()
   })
 

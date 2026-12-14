@@ -25,11 +25,11 @@ export const HOME_PATH = '/'
 
 /**
  * Home is randomized per request, so every anonymous visitor shares one
- * layout for the edge window (user decision: 10-15 minutes).
+ * layout for the edge window (user decision: 1 hour).
  */
 export const HOME_HTML_CACHE_PROFILE: PublicCacheProfile = {
   browser: 60,
-  edge: 600,
+  edge: 3600,
   swr: 300,
 }
 

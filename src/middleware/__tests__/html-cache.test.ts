@@ -95,7 +95,7 @@ describe('applyHtmlCache', () => {
     const res = applyHtmlCache(html(), anon('/'))
 
     expect(cacheControl(res)).toBe(
-      'public, max-age=60, s-maxage=600, stale-while-revalidate=300'
+      'public, max-age=60, s-maxage=3600, stale-while-revalidate=300'
     )
   })
 
