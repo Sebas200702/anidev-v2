@@ -6,14 +6,15 @@
  * Fills the media frame over the blurred artwork (shared-patterns, music
  * FIG. 01, 02 and 06). Synced lyrics highlight the active line and follow
  * it; unsynced lyrics are plain text with free scroll; a cut still being
- * aligned shows its raw lines (no loader); empty and failed states retry.
+ * aligned shows its raw lines. Nothing else sits over the lyrics: languages,
+ * word sync and offset live in the settings aside. The no-lyrics state
+ * names the song; empty and failed states retry.
  */
 import {
   DEFAULT_LYRICS_STYLE,
   getLyricsStyleVars,
 } from '@player/services/lyrics'
 import type { LyricsStyle } from '@player/services/lyrics'
-import { getLayerOptions, stripWordTags } from '@player/utils/lyric-timing'
 import type {
   LayerLanguage,
   LyricLine,
@@ -26,13 +27,18 @@ import { getBackdropLook } from './karaoke-backdrop'
 import { KaraokeHeader } from './KaraokeHeader'
 import type { KaraokeHeaderProps } from './KaraokeHeader'
 import { LyricsList } from './LyricsList'
-import { Notice } from './Notice'
-import { LyricsToolbar } from './LyricsToolbar'
+import { NoLyrics, Notice } from './Notice'
+import { DockedCover } from './DockedCover'
+import type { DockedCoverProps } from './DockedCover'
 import { useAutoscroll } from './use-autoscroll'
 
 /** Props of {@link LyricsStageView}. */
 export interface LyricsStageViewProps {
   status: 'loading' | 'ready' | 'empty' | 'error'
+  /** Song title, named by the no-lyrics state. */
+  trackTitle?: string
+  /** Docked: the cover column left of the lyrics (MusicAudio). */
+  cover?: DockedCoverProps
   lines: LyricLine[]
   isSynced: boolean
   /** Raw lines while a cut aligns: shown as they are, never as a loader. */
@@ -71,11 +77,6 @@ export interface LyricsStageViewProps {
   onRetry: () => void
 }
 
-const getSyncState = (isReady: boolean, isSynced: boolean) => {
-  if (!isReady) return undefined
-  return isSynced ? 'synced' : 'plain'
-}
-
 /** Lyric view over the media frame. */
 export function LyricsStageView(props: Readonly<LyricsStageViewProps>) {
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -87,35 +88,6 @@ export function LyricsStageView(props: Readonly<LyricsStageViewProps>) {
   )
   const hasBackdrop =
     karaoke !== undefined && look !== undefined && props.hasBackdrop !== false
-  const toolbar = (
-    <LyricsToolbar
-      variant={karaoke ? 'header' : 'docked'}
-      layers={props.layers}
-      options={getLayerOptions(props.lines, {
-        romajiStatus: props.romajiStatus,
-        languages: props.languages,
-      })}
-      syncQuality={isReady ? props.syncQuality : undefined}
-      isFitted={props.isFitted}
-      onToggleFit={props.onToggleFit}
-      sync={props.sync}
-      onSyncChange={props.onSyncChange}
-      offsetMs={props.offsetMs}
-      isSynced={isReady && props.isSynced}
-      syncState={getSyncState(isReady, props.isSynced)}
-      lyricsStyle={props.lyricsStyle}
-      previewText={
-        props.lines[props.activeIndex]
-          ? stripWordTags(props.lines[props.activeIndex].text)
-          : undefined
-      }
-      onStyleChange={props.onStyleChange}
-      onStyleReset={props.onStyleReset}
-      onToggleLayer={props.onToggleLayer}
-      onNudge={props.onNudge}
-      onResetOffset={props.onResetOffset}
-    />
-  )
   return (
     <div
       data-lyrics-stage
@@ -129,7 +101,7 @@ export function LyricsStageView(props: Readonly<LyricsStageViewProps>) {
       className={
         karaoke
           ? 'bg-surface pointer-events-auto absolute inset-0 isolate flex flex-col bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_oklab,var(--color-brand-900)_65%,transparent),transparent_60%)]'
-          : 'bg-surface/85 pointer-events-auto absolute inset-0 flex flex-col bg-[radial-gradient(ellipse_at_15%_0%,color-mix(in_oklab,var(--color-brand-900)_45%,transparent),transparent_65%)] backdrop-blur-xl'
+          : 'bg-surface/70 pointer-events-auto absolute inset-0 flex gap-[6%] pl-[5.4%] backdrop-blur-[18px] backdrop-saturate-[.8] max-sm:pl-0'
       }
     >
       {karaoke && look && hasBackdrop ? (
@@ -139,33 +111,32 @@ export function LyricsStageView(props: Readonly<LyricsStageViewProps>) {
           artworkUrl={karaoke.artworkUrl}
         />
       ) : null}
-      {karaoke ? (
-        <KaraokeHeader {...karaoke}>{toolbar}</KaraokeHeader>
-      ) : (
-        toolbar
-      )}
-      {props.status === 'loading' ? <Notice>Looking up lyrics…</Notice> : null}
-      {props.status === 'empty' ? (
-        <Notice onRetry={props.onRetry}>
-          This track doesn't have lyrics yet
-        </Notice>
-      ) : null}
-      {props.status === 'error' ? (
-        <Notice onRetry={props.onRetry}>Couldn't load the lyrics</Notice>
-      ) : null}
-      {isReady ? (
-        <LyricsList
-          scrollRef={scrollRef}
-          lines={props.lines}
-          plan={props.syncPlan}
-          activeIndex={props.activeIndex}
-          isSynced={props.isSynced}
-          layers={props.layers}
-          isFullscreen={props.isFullscreen}
-          isKaraoke={karaoke !== undefined}
-          onSeekLine={props.onSeekLine}
-        />
-      ) : null}
+      {karaoke ? <KaraokeHeader {...karaoke} /> : null}
+      {!karaoke && props.cover ? <DockedCover {...props.cover} /> : null}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {props.status === 'loading' ? (
+          <Notice>Looking up lyrics…</Notice>
+        ) : null}
+        {props.status === 'empty' ? (
+          <NoLyrics title={props.trackTitle} onRetry={props.onRetry} />
+        ) : null}
+        {props.status === 'error' ? (
+          <Notice onRetry={props.onRetry}>Couldn't load the lyrics</Notice>
+        ) : null}
+        {isReady ? (
+          <LyricsList
+            scrollRef={scrollRef}
+            lines={props.lines}
+            plan={props.syncPlan}
+            activeIndex={props.activeIndex}
+            isSynced={props.isSynced}
+            layers={props.layers}
+            isFullscreen={props.isFullscreen}
+            isKaraoke={karaoke !== undefined}
+            onSeekLine={props.onSeekLine}
+          />
+        ) : null}
+      </div>
     </div>
   )
 }

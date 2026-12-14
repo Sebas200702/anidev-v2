@@ -4,11 +4,14 @@
  * @module domains/player/components/SettingsAside/trees/music
  * @remarks This song: view as (audio / video), version and video quality
  * when there is more than one; Listening: sound (crossfade, levelling),
- * sleep timer and loop A–B. Lyrics and the queue stay on the bar.
+ * sleep timer and loop A–B; in audio mode, the lyrics level (languages,
+ * word sync, offset). The lyrics toggle and the queue stay on the bar.
  */
 import { ShortcutsSection } from '@player/components/PrefsPanel/OtherSections'
 import {
   IconBadgeHd,
+  IconLanguage,
+  IconTypography,
   IconMoon,
   IconMovie,
   IconRepeat,
@@ -17,6 +20,9 @@ import {
 } from '@tabler/icons-react'
 import type { SettingsRowSpec, SettingsTree } from '../types'
 import { row } from './labels'
+import { LyricsStylePanel } from '@player/components/LyricsStage/LyricsStylePanel'
+import { popSettingsView } from '@player/services/settings-aside'
+import { LyricsView } from './LyricsView'
 import type { MusicSettingsInput } from './music-types'
 import {
   LoopView,
@@ -45,6 +51,19 @@ const songRows = (input: MusicSettingsInput): SettingsRowSpec[] => {
         input.version === undefined ? '—' : `v${input.version}`
       )
     )
+  if (mode === 'audio' && input.lyrics) {
+    const { options, layers } = input.lyrics
+    const on = options.filter(({ layer }) => layers.includes(layer))
+    rows.push(
+      row(
+        'lyrics',
+        IconLanguage,
+        'Lyrics',
+        on.map(({ label }) => label).join(' · ') || 'Original'
+      ),
+      row('lyrics-style', IconTypography, 'Lyrics style', '')
+    )
+  }
   if (mode === 'video' && input.resolutions.length > 1)
     rows.push(
       row(
@@ -93,6 +112,23 @@ export const buildMusicSettingsTree = (
         render: () => <VideoQualityView input={input} />,
       },
       sound: { title: 'Sound', render: () => <SoundView input={input} /> },
+      lyrics: {
+        title: 'Lyrics',
+        render: () =>
+          input.lyrics ? <LyricsView lyrics={input.lyrics} /> : null,
+      },
+      'lyrics-style': {
+        title: 'Lyrics style',
+        render: () =>
+          input.lyrics ? (
+            <LyricsStylePanel
+              style={input.lyrics.style}
+              onChange={input.lyrics.onStyle}
+              onReset={input.lyrics.onStyleReset}
+              onClose={popSettingsView}
+            />
+          ) : null,
+      },
       sleep: {
         title: 'Sleep timer',
         render: () => <SleepView input={input} />,

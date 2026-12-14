@@ -14,6 +14,7 @@ import { playerStore } from '@player/stores/use-player-store/store'
 import { isLoopActive } from '@player/utils/ab-loop'
 import { formatSleepRemaining, getSleepLabel } from '@player/utils/sleep-timer'
 import type { MusicSettingsInput } from './trees/music-types'
+import { useLyricsSettings } from './use-lyrics-settings'
 
 const setCrossfade = (seconds: number) =>
   playerStore.setState((state) => ({
@@ -28,6 +29,7 @@ export const useMusicSettings = (): MusicSettingsInput => {
   const sleep = useMusicExtras((state) => state.sleep)
   const remainingMs = useMusicExtras((state) => state.sleepStatus?.remainingMs)
   const loop = useMusicExtras((state) => state.loop)
+  const lyrics = useLyricsSettings(session.mode === 'audio')
   let loopStep: MusicSettingsInput['loopStep'] = 'off'
   if (isLoopActive(loop)) loopStep = 'on'
   else if (loop.a !== undefined) loopStep = 'a'
@@ -47,6 +49,7 @@ export const useMusicSettings = (): MusicSettingsInput => {
         ? formatSleepRemaining(remainingMs)
         : getSleepLabel(sleep, 0),
     loopStep,
+    lyrics,
     onMode: (mode) => void musicControls.setMode(mode),
     onVersion: (version) => void musicControls.setVersion(version),
     onResolution: (value) => void musicControls.setResolution(value),

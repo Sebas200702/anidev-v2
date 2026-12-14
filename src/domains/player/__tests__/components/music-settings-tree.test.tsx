@@ -8,6 +8,7 @@ import {
   buildMusicSettingsTree,
   type MusicSettingsInput,
 } from '@player/components/SettingsAside/trees/music'
+import { DEFAULT_LYRICS_STYLE } from '@player/services/lyrics'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -81,5 +82,48 @@ describe('buildMusicSettingsTree', () => {
     const html = renderToStaticMarkup(tree.views.mode?.render())
     expect(html).toContain('No video for this song')
     expect(html).toMatch(/aria-disabled="true"|disabled=""/)
+  })
+
+  it('adds a lyrics level in audio mode: languages, word sync and offset', () => {
+    const onToggleLayer = vi.fn()
+    const tree = buildMusicSettingsTree({
+      ...input,
+      mode: 'audio',
+      lyrics: {
+        options: [
+          { layer: 'original', label: 'Original', isEnabled: true },
+          { layer: 'romaji', label: 'Romaji', isEnabled: true },
+          {
+            layer: 'es',
+            label: 'Spanish',
+            isEnabled: false,
+            hint: 'No Spanish lyrics for this song',
+          },
+        ],
+        layers: ['original', 'romaji'],
+        sync: 'auto',
+        offsetMs: 300,
+        isSynced: true,
+        onToggleLayer,
+        onSync: vi.fn(),
+        onOffset: vi.fn(),
+        style: DEFAULT_LYRICS_STYLE,
+        onStyle: vi.fn(),
+        onStyleReset: vi.fn(),
+      },
+    })
+    expect(rowsOf(tree).find(({ id }) => id === 'lyrics')?.value).toBe(
+      'Original · Romaji'
+    )
+    const html = renderToStaticMarkup(<>{tree.views.lyrics.render()}</>)
+    expect(html).toContain('Romaji')
+    expect(html).toContain('No Spanish lyrics for this song')
+    expect(html).toContain('Word-by-word')
+    expect(html).toContain('Offset')
+  })
+
+  it('has no lyrics level in video mode', () => {
+    const tree = buildMusicSettingsTree(input)
+    expect(rowsOf(tree).some(({ id }) => id === 'lyrics')).toBe(false)
   })
 })

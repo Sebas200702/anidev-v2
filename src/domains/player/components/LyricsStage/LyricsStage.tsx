@@ -93,6 +93,13 @@ export function LyricsStage({
         layers={layers}
         offsetMs={offsetMs}
         isFullscreen={isFullscreen}
+        trackTitle={item.title}
+        cover={{
+          title: item.title,
+          artist: item.subtitle,
+          series: item.kind === 'music' ? item.payload?.animeTitle : undefined,
+          artworkUrl: item.artworkUrl,
+        }}
         karaoke={
           isFullscreen && onExitFullscreen
             ? {

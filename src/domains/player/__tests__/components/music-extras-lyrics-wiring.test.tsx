@@ -159,25 +159,6 @@ describe('lyrics stage wiring', () => {
     await click(byText('three'))
     expect(spies.seek).toHaveBeenLastCalledWith(8.5)
   })
-
-  it('the offset buttons nudge and reset the shared offset in English', async () => {
-    await render(<LyricsStage />)
-    await click(
-      host.querySelector('[aria-label="Advance lyrics by 0.1 seconds"]')
-    )
-    expect(lyricsPrefsStore.getState().offsetMs).toBe(100)
-    expect(host.textContent).toContain('Offset')
-    expect(host.textContent).not.toContain('Desfase')
-    await click(
-      host.querySelector('[aria-label="Delay lyrics by 0.1 seconds"]')
-    )
-    expect(lyricsPrefsStore.getState().offsetMs).toBe(0)
-    await click(
-      host.querySelector('[aria-label="Advance lyrics by 0.1 seconds"]')
-    )
-    await click(host.querySelector('[aria-label="Reset offset"]'))
-    expect(lyricsPrefsStore.getState().offsetMs).toBe(0)
-  })
 })
 
 describe('karaoke sheet', () => {
