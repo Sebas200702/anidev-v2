@@ -12,8 +12,6 @@ import { IconPlaylist } from '@tabler/icons-react'
 import { useEffect, useRef } from 'react'
 import { QueueControls } from './QueueControls'
 import { QueueGroup } from './QueueGroup'
-import type { UpNextCard } from './manga-rows'
-import { QueueUpNextCard } from './QueueUpNextCard'
 import type { QueueRowData, QueueRowEditing } from './QueueRow'
 import { canAnimateScroll, scrollRowIntoView } from './scroll-current'
 import { useQueueDrag } from './use-queue-drag'
@@ -42,8 +40,6 @@ export interface QueueColumnViewProps {
   summary: string
   isShuffle: boolean
   repeat: 'off' | 'all' | 'one'
-  /** Manga queues: the chapter that follows the one being read. */
-  upNext?: UpNextCard
   /** Manga queues: the manga the chapters come from. */
   playingFrom?: string
   /** More items waiting to be queued, for example `Loading more as you watch · 310 more episodes`. */
@@ -104,9 +100,6 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
         data-queue-list
         className="scrollbar-plain flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pr-1"
       >
-        {props.upNext ? (
-          <QueueUpNextCard card={props.upNext} onSelect={actions.onSelect} />
-        ) : null}
         {isEmpty ? (
           <div className="flex flex-col items-center gap-2.5 px-6 py-10 text-center text-neutral-300">
             <span className="grid size-14 place-items-center rounded-editorial border-2 border-dashed border-border-strong text-neutral-400">

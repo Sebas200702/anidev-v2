@@ -70,7 +70,7 @@ export const getQueueRows = (queue: QueueState) => {
     current: current ? toRow(current, { isCurrent: true }) : undefined,
     upcoming: upcoming.map((item) => toRow(item)),
     history: history.map((item) => toRow(item, { isHistory: true })),
-    ...getMangaExtras(current, upcoming),
+    ...getMangaExtras(current),
     summary: seconds > 0 ? `${count} · ${formatClock(seconds)}` : count,
     isShuffle: queue.shuffle.enabled,
     repeat: queue.repeat,
