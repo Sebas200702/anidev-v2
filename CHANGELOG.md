@@ -3,6 +3,23 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.43.3](https://github.com/Sebas200702/anidev-v2/compare/v0.43.2...v0.43.3) (2026-12-14)
+
+### Bug Fixes
+
+- **middleware:** keep search pages out of the anonymous HTML cache ([6379588](https://github.com/Sebas200702/anidev-v2/commit/637958881e20e7046d93b3c7fa5a7b1a161fb1f5))
+
+### Performance Improvements
+
+- **home:** overlap home data loads and keep theme pools warm longer ([67b4eb1](https://github.com/Sebas200702/anidev-v2/commit/67b4eb18b2f493ac0d83ec4731286d074ae036c3))
+- **middleware:** cache catalog HTML for an hour and include manga detail ([8d52df4](https://github.com/Sebas200702/anidev-v2/commit/8d52df4f46e625373783f077d57d0658a9ab9efc))
+- **middleware:** edge-cache anonymous catalog HTML ([157f9a4](https://github.com/Sebas200702/anidev-v2/commit/157f9a44181c9c338c958de6a1cfbaa804b36b11))
+- **streaming:** make stream segments edge-cacheable ([89da8a0](https://github.com/Sebas200702/anidev-v2/commit/89da8a0ba12b91c7bec754f9e1d0b85f83ea4c55))
+
+### Documentation
+
+- **odd:** align prod-latency task table ([635e9cf](https://github.com/Sebas200702/anidev-v2/commit/635e9cf389b3c88926f81e3598ebce9074b4ec2a))
+
 ## [0.43.2](https://github.com/Sebas200702/anidev-v2/compare/v0.43.1...v0.43.2) (2026-12-14)
 
 ### Performance Improvements
