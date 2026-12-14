@@ -8,7 +8,8 @@
  * (the list view is `SearchSongCard`). The square cover carries the title and
  * artist over a dark gradient, the OP/ED chip and, on shelves, an outlined
  * rank. The foot holds the 30 s preview button, the anime, an equalizer that
- * bounces on hover and the ⋮ store menu. Clicking the tile plays the song and
+ * bounces on hover, the add-to-queue icon (queues the song at once) and the
+ * ⋮ store menu. Clicking the tile plays the song and
  * opens the player (`SongPlay`, a button stretched over the tile). While it
  * plays the OP/ED chip becomes a live clock and a progress bar runs along the
  * cover's foot.
@@ -25,6 +26,8 @@ import {
 } from '@search/components/song-parts'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
 import { PreviewButton } from '@player/components/PreviewButton'
+import { QueueAddButton } from '@components/queue-add-button'
+import { getRowQueueRequest } from '@search/utils/row-queue-request'
 import { parseMusicId } from '@player/utils/music-item'
 import { IconMicrophone } from '@tabler/icons-react'
 
@@ -40,6 +43,7 @@ const { row, rank, sizes } = Astro.props as Props
 const stores = getSongStores(row.streams)
 const musicId = row.audioUrl ? parseMusicId(row.audioUrl) : undefined
 const Title = row.href ? 'a' : 'span'
+const queueRequest = getRowQueueRequest(row)
 const bars = ['h-2/5', 'h-[90%] [animation-delay:150ms]', 'h-3/5 [animation-delay:300ms]', 'h-3/4 [animation-delay:450ms]']
 ---
 
@@ -73,12 +77,13 @@ const bars = ['h-2/5', 'h-[90%] [animation-delay:150ms]', 'h-3/5 [animation-dela
       <span class="bg-brand-400 block h-full w-[var(--theme-progress,0%)]"></span>
     </span>
   </div>
-  <div class="border-border grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-2.5 border-t px-3 py-2.5">
+  <div class="border-border grid grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] items-center gap-2.5 border-t px-3 py-2.5">
     {row.audioUrl && musicId !== undefined ? <PreviewButton client:visible musicId={musicId} audioUrl={row.audioUrl} className="relative z-1 size-8" /> : <span class="size-8" />}
     <p class="font-label text-on-surface-subtle truncate text-[11px] tracking-[0.08em] uppercase">{row.meta}</p>
     <span aria-hidden="true" class="flex h-4 items-end gap-0.5">
       {bars.map((height) => <i class:list={['bg-border-strong group-hover/song:bg-brand-400 block w-0.75 origin-bottom group-hover/song:motion-safe:animate-equalizer', height]} />)}
     </span>
+    {queueRequest ? <QueueAddButton request={queueRequest} class="relative z-1 size-8" /> : <span />}
     <SongStoresMenu stores={stores} title={row.title} class="relative z-1" />
   </div>
   {row.audioUrl && <SongPlay audioUrl={row.audioUrl} title={row.title} artist={row.subtitle} coverUrl={row.imageUrl} />}
