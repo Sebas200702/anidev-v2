@@ -14,10 +14,18 @@ describe('EpisodeDockBarView icon group', () => {
     <EpisodeDockBarView {...episodeBarFixture} />
   )
 
-  it('has the queue toggle and an icon-only subtitle style ticket', () => {
-    expect(html).toContain('aria-label="Queue"')
-    expect(html).toContain('aria-label="Subtitle style"')
-    expect(html).not.toContain('Subtitles <b')
+  it('has the episode icons, then the gear and fullscreen', () => {
+    const order = [
+      'Previous',
+      'Next',
+      'Picture in picture',
+      'Settings',
+      'Fullscreen',
+    ]
+    const at = order.map((label) => html.indexOf(`aria-label="${label}"`))
+    expect(at.every((index) => index >= 0)).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
+    expect(html).not.toContain('aria-label="Queue"')
   })
 })
 

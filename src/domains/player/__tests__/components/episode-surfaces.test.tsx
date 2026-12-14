@@ -18,19 +18,12 @@ describe('EpisodeDockBarView', () => {
     <EpisodeDockBarView {...episodeBarFixture} />
   )
 
-  it('shows the four tickets and the metadata line', () => {
-    expect(html).toContain('SUB · ES')
-    expect(html).toContain('720P')
-    expect(html).toContain('Enhance')
-    expect(html).toContain('1×')
+  it('shows the meta line and leaves the settings to the gear', () => {
     expect(html).toContain('Sousou no Frieren · E03')
     expect(html).toContain('Opening · skip to 01:36')
-  })
-
-  it('opens an ENHANCE menu that reads Off while the filters are off', () => {
-    expect(html).toContain('aria-label="Enhance Off"')
-    expect(html).toContain('<span>Off</span>')
-    expect(html).not.toContain('Disponible pronto')
+    expect(html).toContain('aria-label="Settings"')
+    expect(html).not.toContain('SUB · ES')
+    expect(html).not.toContain('aria-label="Enhance Off"')
   })
 
   it('never shows servers, providers or sources', () => {

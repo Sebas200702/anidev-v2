@@ -17,7 +17,10 @@ import {
   episodeControls,
   useEpisodeSession,
 } from '@player/engines/episode/session'
-import { setVolume } from '@player/components/VolumeControl/volume-actions'
+import {
+  setVolume,
+  toggleMute,
+} from '@player/components/VolumeControl/volume-actions'
 import { playbackControls } from '@player/services/coordinator'
 import {
   useCurrentItem,
@@ -26,28 +29,21 @@ import {
   usePlaybackStatus,
   usePlayerStore,
 } from '@player/stores/use-player-store'
-import { playerStore } from '@player/stores/use-player-store/store'
 import {
   buildDetail,
+  buildEpisodeSummary,
   buildHeadline,
   buildSections,
-  languageTicket,
-  qualityTicket,
 } from '@player/utils/episode-bar'
 import type { DockLinks } from '@player/utils/dock-links'
 import { formatClock } from '@player/utils/format-time'
 import type { EpisodeDockBarViewProps } from './EpisodeDockBarView'
 import { renderEpisodePreview } from './EpisodePreview'
 import { playNextEpisode } from './next-episode'
-import { rememberQuality } from './remember-quality'
+import { buildTickets } from './build-tickets'
 
 /** Links the page's dock provides. */
 export type EpisodeDockLinks = DockLinks
-
-const toggleMute = () =>
-  playerStore.setState((state) => ({
-    prefs: { ...state.prefs, isMuted: !state.prefs.isMuted },
-  }))
 
 /** Props for the bar views, `null` while no item is current. */
 export const useBarModel = (
@@ -82,14 +78,20 @@ export const useBarModel = (
     detail:
       session.notice ??
       buildDetail({
-        status,
         isBuffering: session.isBuffering,
         height: session.activeHeight,
+        status: status === 'paused' ? 'playing' : status,
         segment: bar.segment && {
           title: bar.segment.title,
           end: bar.segment.end,
         },
       }),
+    summary: buildEpisodeSummary({
+      option: selected,
+      isSubtitleOff: session.isSubtitleOff,
+      quality: session.quality,
+      rate,
+    }),
     status,
     position,
     duration,
@@ -99,39 +101,7 @@ export const useBarModel = (
     skippable: bar.skippable,
     activeSection: bar.activeSection,
     renderPreview: renderEpisodePreview,
-    tickets: {
-      languageValue: languageTicket(selected),
-      qualityValue: qualityTicket(session.quality),
-      isSwitching: session.isSwitching,
-      language: {
-        languages: session.languages,
-        selectedKey: session.selectedKey,
-        isSubtitleOff: session.isSubtitleOff,
-        originalLabel: session.originalLabel,
-        servers: session.servers,
-        activeServerId: session.activeServerId,
-        onSelectLanguage: episodeControls.selectLanguage,
-        onSelectSubtitle: episodeControls.selectSubtitle,
-        onSelectServer: episodeControls.selectServer,
-      },
-      quality: {
-        heights: session.qualityOptions.map((option) => option.height),
-        quality: session.quality,
-        remembered: qualityPref.mode,
-        onRemember: (mode) =>
-          rememberQuality(mode, session.activeHeight ?? undefined),
-        onSelect: (choice) =>
-          episodeControls.selectQuality(
-            choice === 'auto'
-              ? 'auto'
-              : (session.qualityOptions.find((o) => o.height === choice) ?? {
-                  height: choice,
-                })
-          ),
-      },
-      rate: { rate, onSelect: episodeControls.setRate },
-      enhance,
-    },
+    tickets: buildTickets({ session, selected, rate, qualityPref, enhance }),
     isMuted,
     volume,
     onVolume: setVolume,

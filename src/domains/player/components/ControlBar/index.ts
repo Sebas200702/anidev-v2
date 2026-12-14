@@ -1,0 +1,9 @@
+/**
+ * Public exports for the shared control bar.
+ *
+ * @module domains/player/components/ControlBar
+ */
+export { ControlBar } from './ControlBar'
+export type { ControlBarProps } from './ControlBar'
+export { MetaLine } from './MetaLine'
+export type { MetaLineProps } from './MetaLine'
