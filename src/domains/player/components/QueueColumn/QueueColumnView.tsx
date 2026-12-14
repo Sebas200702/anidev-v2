@@ -98,7 +98,7 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
       <div
         ref={scrollerRef}
         data-queue-list
-        className="scrollbar-plain flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pr-1"
+        className="scrollbar-plain flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pr-1"
       >
         {isEmpty ? (
           <div className="flex flex-col items-center gap-2.5 px-6 py-10 text-center text-neutral-300">

@@ -116,7 +116,7 @@ export function SettingsAsideView(props: Readonly<SettingsAsideViewProps>) {
         </header>
         <div
           key={view ?? 'root'}
-          className={`flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain p-4 ${props.direction === 'back' ? 'animate-view-back' : 'animate-view-forward'}`}
+          className={`flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4 ${props.isSheet ? 'overscroll-contain' : ''} ${props.direction === 'back' ? 'animate-view-back' : 'animate-view-forward'}`}
         >
           {detail
             ? detail.render()

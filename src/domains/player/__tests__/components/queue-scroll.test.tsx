@@ -33,11 +33,13 @@ const render = () => {
 }
 
 describe('QueueColumnView layout', () => {
-  it('scrolls the list region only, bounded and contained', () => {
+  it('scrolls the list region only, bounded, handing the wheel to the page at its ends', () => {
     const list = render().querySelector('[data-queue-list]')
     expect(list?.className).toContain('overflow-y-auto')
     expect(list?.className).toContain('min-h-0')
-    expect(list?.className).toContain('overscroll-contain')
+    // Contained overscroll left the wheel stuck on the list at its top or
+    // bottom until the pointer moved; at its ends the page scrolls on.
+    expect(list?.className).not.toContain('overscroll-contain')
     expect(list?.textContent).toContain('Now playing')
   })
 
