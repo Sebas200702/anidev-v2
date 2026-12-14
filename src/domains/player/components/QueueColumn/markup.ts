@@ -25,7 +25,7 @@ const ESCAPES: Record<string, string> = {
 const escapeHtml = (text: string): string =>
   text.replace(/[&<>"']/g, (char) => ESCAPES[char] ?? char)
 
-const renderRow = ({
+export const renderRow = ({
   uid,
   title,
   label,
@@ -39,10 +39,22 @@ const renderRow = ({
 }
 
 /** Markup of `rows`, empty when there are none. */
-export const renderUpcomingRows = (rows: readonly QueueRowData[]): string => {
-  if (rows.length === 0) return ''
-  return `<div data-queue-prerender class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1"><h3 class="font-label text-[10px] tracking-[0.2em] text-neutral-400 uppercase">Up next · ${rows.length}</h3><ul class="flex flex-col gap-1">${rows.map(renderRow).join('')}</ul></div>`
-}
+export const renderGroup = (
+  title: string,
+  rows: readonly QueueRowData[]
+): string =>
+  rows.length === 0
+    ? ''
+    : `<h3 class="font-label text-[10px] tracking-[0.2em] text-neutral-400 uppercase">${escapeHtml(title)}</h3><ul class="flex flex-col gap-1">${rows.map(renderRow).join('')}</ul>`
+
+/** Wraps prerendered groups in the scroller the live column replaces. */
+export const wrapPrerender = (html: string): string =>
+  html
+    ? `<div data-queue-prerender class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1">${html}</div>`
+    : ''
+
+export const renderUpcomingRows = (rows: readonly QueueRowData[]): string =>
+  wrapPrerender(renderGroup(`Up next · ${rows.length}`, rows))
 
 /** Markup of the rows of `items`, in order. */
 export const renderUpcomingItems = (items: readonly MediaItem[]): string =>

@@ -116,9 +116,11 @@ const canonicalUrl = new URL(url, `${config.baseUrl}/`).toString()
     <script>
       import { paintQueuePrerender } from '@player/components/QueueColumn/prerender'
 
-      // Saved queue rows paint with the page, before the shell hydrates.
+      // Saved queue rows paint with the page, before the shell hydrates. On a
+      // client navigation `astro:after-swap` runs before the new page shows,
+      // so the column never flashes the server rows over the saved queue.
       paintQueuePrerender()
-      document.addEventListener('astro:page-load', paintQueuePrerender)
+      document.addEventListener('astro:after-swap', paintQueuePrerender)
     </script>
   </body>
 </html>
