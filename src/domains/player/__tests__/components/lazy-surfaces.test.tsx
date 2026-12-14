@@ -71,8 +71,8 @@ const html = async (Surface: ComponentType) => {
 describe('lazy surfaces', () => {
   const entries = Object.entries(lazy) as [string, ComponentType][]
 
-  it('exposes the fifteen surfaces of the shell', () => {
-    expect(entries).toHaveLength(15)
+  it('exposes the twelve surfaces of the shell', () => {
+    expect(entries).toHaveLength(12)
   })
 
   it.each(entries)('%s loads its own module', async (name, Surface) => {

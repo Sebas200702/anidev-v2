@@ -65,6 +65,7 @@ export function SettingsAside({ tree, target }: Readonly<SettingsAsideProps>) {
       onClose={() => closeSettings()}
       panelRef={panelRef}
       isSheet={host === document.body}
+      isOverBar={host !== document.body && document.fullscreenElement !== null}
       isClosing={motion.isClosing}
       direction={motion.direction}
     />,

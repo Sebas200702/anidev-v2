@@ -32,5 +32,4 @@ export const enhanceTicketFixture: EnhanceTicketProps = {
     sourceHeight: 720,
   }),
   onChoose: noop,
-  onOpenSettings: noop,
 }

@@ -4,7 +4,6 @@
  * @module domains/player/services/enhance
  */
 export * from './constants'
-export * from './panel'
 export * from './prefs'
 export * from './runtime'
 export * from './still'

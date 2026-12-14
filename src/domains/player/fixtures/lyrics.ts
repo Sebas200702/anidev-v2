@@ -4,7 +4,6 @@
  * @module domains/player/fixtures/lyrics
  */
 import type { LyricsStageViewProps } from '@player/components/LyricsStage'
-import type { MusicTicketsProps } from '@player/components/MusicTickets'
 import { DEFAULT_LYRICS_STYLE } from '@player/services/lyrics'
 import type { LyricLine } from '@player/utils/lyric-timing'
 
@@ -65,45 +64,6 @@ export const lyricsStageFixture: Pick<
   layers: ['original', 'romaji', 'es'],
   offsetMs: 0,
   lyricsStyle: DEFAULT_LYRICS_STYLE,
-}
-
-/** Props of the music tickets for the showcase. */
-export const musicTicketsFixture: Pick<
-  MusicTicketsProps,
-  | 'mode'
-  | 'isSwitching'
-  | 'hasVideo'
-  | 'versions'
-  | 'version'
-  | 'resolutions'
-  | 'resolution'
-  | 'crossfadeSeconds'
-  | 'isLyricsVisible'
-  | 'isNormalized'
-> = {
-  mode: 'audio',
-  isSwitching: false,
-  hasVideo: true,
-  versions: [1, 2, 3],
-  version: 1,
-  resolutions: ['1080p', '720p'],
-  resolution: '720p',
-  crossfadeSeconds: 6,
-  isLyricsVisible: true,
-  isNormalized: false,
-}
-
-/** Sleep timer and A-B loop surfaces: a running sleep and a loop. */
-export const musicExtrasFixture = {
-  sleep: { kind: 'time', endsAt: 0 } as const,
-  sleepLabel: '24:10',
-  loopStep: 'on' as const,
-  loopA: 42,
-  loopB: 70,
-  duration: 120,
-  sleepText: 'Sueño 24:10',
-  loopText: 'A 0:42 – B 1:10',
-  warningSeconds: undefined as number | undefined,
 }
 
 /** Phone karaoke sheet: track header, controls state and the lyric view. */

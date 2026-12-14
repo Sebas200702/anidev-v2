@@ -6,7 +6,6 @@
  */
 import { TICKET_CLASS, TicketMenu } from '@player/components/TicketMenu'
 import { EpisodeFullscreenBarView } from '@player/components/EpisodeFullscreenBar/EpisodeFullscreenBarView'
-import { ToggleTicket } from '@player/components/MusicTickets/ToggleTicket'
 import { episodeBarFixture } from '@player/fixtures'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
@@ -32,18 +31,6 @@ describe('TicketMenu', () => {
   it('keeps the full label and value as accessible name and tooltip', () => {
     expect(html).toContain('aria-label="Speed 1×"')
     expect(html).toContain('title="Speed 1×"')
-  })
-})
-
-describe('ToggleTicket', () => {
-  it('shows the state only and names the ticket by its label', () => {
-    const html = renderToStaticMarkup(
-      <ToggleTicket icon={<i />} label="Lyrics" isOn onToggle={vi.fn()} />
-    )
-    expect(html).toContain('aria-label="Lyrics"')
-    expect(html).toContain('title="Lyrics"')
-    expect(html).not.toContain('>Lyrics<')
-    expect(html).toContain('ON')
   })
 })
 

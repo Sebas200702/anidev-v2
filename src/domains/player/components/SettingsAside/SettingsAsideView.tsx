@@ -38,6 +38,8 @@ export interface SettingsAsideViewProps {
   isClosing?: boolean
   /** Which side a new level slides in from. */
   direction?: 'forward' | 'back'
+  /** Fullscreen: the aside ends above the control bar at the bottom. */
+  isOverBar?: boolean
 }
 
 const SQUARE =
@@ -77,7 +79,7 @@ export function SettingsAsideView(props: Readonly<SettingsAsideViewProps>) {
         data-settings-aside={isClosing ? undefined : true}
         data-settings-closing={isClosing ? true : undefined}
         inert={isClosing}
-        className={`bg-surface-raised pointer-events-auto flex flex-col overflow-hidden border-border-strong shadow-2xl outline-none ${motion} ${isSheet ? 'fixed inset-x-0 bottom-0 z-40 max-h-[72dvh] rounded-t-editorial border-t' : 'absolute inset-y-0 right-0 z-20 w-[420px] max-w-[88%] border-l'}`}
+        className={`bg-surface-raised pointer-events-auto flex flex-col overflow-hidden border-border-strong shadow-2xl outline-none ${motion} ${isSheet ? 'fixed inset-x-0 bottom-0 z-40 max-h-[72dvh] rounded-t-editorial border-t' : `absolute top-0 right-0 z-20 w-[420px] max-w-[88%] border-l ${props.isOverBar ? 'bottom-28 border-b' : 'bottom-0'}`}`}
       >
         <header className="flex items-center gap-3 border-b border-border px-4 py-3.5">
           {detail ? (

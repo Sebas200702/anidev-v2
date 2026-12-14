@@ -14,12 +14,10 @@ import QueueColumnShowcase from '@player/components/QueueColumn/QueueColumnShowc
 import type { ShowcaseEntry } from '@components/showcase'
 import { musicItemFixture, queueRowsFixture } from '../fixtures'
 import { castShowcaseEntries } from './cast-entries'
-import { enhanceShowcaseEntries } from './enhance-entries'
 import { episodeShowcaseEntries } from './episode-entries'
 import { episodeExtraShowcaseEntries } from './episode-extra-entries'
 import { mangaShowcaseEntries } from './manga-entries'
 import { musicShowcaseEntries } from './music-entries'
-import { prefsShowcaseEntries } from './prefs-entries'
 import { surfaceShowcaseEntries } from './surface-entries'
 import { trailerShowcaseEntries } from './trailer-entries'
 import { pageShowcaseEntries } from './page-entries'
@@ -139,9 +137,7 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
   ...mangaShowcaseEntries,
   ...episodeShowcaseEntries,
   ...castShowcaseEntries,
-  ...enhanceShowcaseEntries,
   ...episodeExtraShowcaseEntries,
-  ...prefsShowcaseEntries,
   ...volumeShowcaseEntries,
   ...pageShowcaseEntries,
 ]

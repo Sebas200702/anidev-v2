@@ -1,8 +1,7 @@
 /**
- * Public exports for the image settings panel.
+ * Copy and options of the image enhancement settings (the aside's
+ * fine-tuning level reads them).
  *
  * @module domains/player/components/EnhanceSettings
  */
-export { EnhanceSettingsPanel } from './EnhanceSettingsPanel'
-export { EnhanceSettingsView } from './EnhanceSettingsView'
-export type { EnhanceSettingsViewProps } from './EnhanceSettingsView'
+export * from './constants'

@@ -15,13 +15,10 @@ import { MobileBar } from '@player/components/MobileBar'
 import { QueueColumn, QueuePeek } from '@player/components/QueueColumn'
 import { QueueDrawer } from '@player/components/QueueDrawer'
 import { useIsKaraokeOpen } from '@player/components/KaraokeSheet'
-import { useEnhancePanelOpen } from '@player/services/enhance/panel'
-import { usePrefsPanel } from '@player/services/prefs-panel'
 import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
 import { readDockLinks } from '@player/utils/dock-links'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { EnhanceSettingsPanel, PrefsPanel } from './lazy-surfaces'
 import { MediaLayer } from './MediaLayer'
 import { KindSettings } from '@player/components/SettingsAside'
 import { EpisodeDockPortal, EpisodePortals } from './EpisodePortals'
@@ -41,7 +38,6 @@ import { readUpcomingEpisodes } from '@player/utils/next-episode'
 import { readChapterSeed } from '@player/utils/next-chapter'
 import { useNextChapterEnqueue } from './use-next-chapter-enqueue'
 import { useNextEpisodeEnqueue } from './use-next-enqueue'
-import { usePrefsOpenEvent } from './use-prefs-open-event'
 import { useTrailerMetaLookup } from './use-trailer-meta'
 import { useHasMounted } from './use-has-mounted'
 import { useShellRuntime } from './use-shell-runtime'
@@ -63,10 +59,7 @@ export function MediaShell() {
   useTrailerMetaLookup()
   const dock = useDock()
   const isFullscreen = useIsFullscreen()
-  const isPanelOpen = useEnhancePanelOpen()
   const isKaraokeOpen = useIsKaraokeOpen()
-  const isPrefsOpen = usePrefsPanel().isOpen
-  usePrefsOpenEvent()
 
   const [surface, setSurface] = useState<HTMLElement | null>(null)
   const [overlay, setOverlay] = useState<HTMLElement | null>(null)
@@ -124,8 +117,6 @@ export function MediaShell() {
             target={isFullscreen ? overlayRef.current : dock.element}
           />
         ) : null}
-        {isPanelOpen ? <EnhanceSettingsPanel /> : null}
-        {isPrefsOpen ? <PrefsPanel /> : null}
       </Suspense>
       {/* `hasMounted`: React hydrates a portal against its container's
           markup, so the column mounts right after hydration, not during it. */}
