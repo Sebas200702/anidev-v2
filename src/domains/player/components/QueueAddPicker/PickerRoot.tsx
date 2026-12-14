@@ -58,7 +58,7 @@ export function PickerRoot({
       <SettingsOption
         icon={IconEyeOff}
         label={noun === 'episode' ? 'Unwatched episodes' : 'Unread chapters'}
-        hint="Coming later: there is no watch history on this device yet"
+        hint={`Coming later: there is no ${noun === 'episode' ? 'watch' : 'reading'} history on this device yet`}
         isDisabled
         onPick={() => {}}
       />

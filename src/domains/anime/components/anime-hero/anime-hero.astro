@@ -8,10 +8,9 @@
  * is the LCP image (`isBanner` → eager, high priority) and decorative (`alt=""`),
  * since the title is the page's only `h1`. The score box hides for unscored
  * anime; on mobile it sits beside the poster's bottom-right corner and the
- * actions take the full width. Watch Now always leads the actions row and
- * links to the player route; "Add to queue" sits beside it (it asks which
- * episodes, see `QueueAddButton`); the `actions` slot is filled by the page
- * (Add to list, Share).
+ * actions take the full width (Watch Now on its own row). Watch Now always
+ * leads the actions row and links to the player route; the `actions` slot is
+ * filled by the page (the "Add to" menu with queue and list, Share).
  *
  * @example
  * ```astro
@@ -21,7 +20,6 @@
  * ```
  */
 import Picture from '@components/picture/picture.astro'
-import { QueueAddButton } from '@components/queue-add-button'
 import { toLqipUrl, toMediaSrcSet } from '@utils/media-variant'
 import { IconPlayerPlay, IconStarFilled } from '@tabler/icons-react'
 import type { AnimeDetails, AnimeFullDetails } from '@anime/types'
@@ -98,15 +96,11 @@ const score = formatScore(full.score)
       >
         <a
           href={buildWatchHref(details)}
-          class="button-primary justify-center"
+          class="button-primary col-span-full justify-center"
         >
           <IconPlayerPlay className="size-5" strokeWidth={2} aria-hidden="true" />
           <span class="text-sm font-medium">Watch Now</span>
         </a>
-        <QueueAddButton
-          request={{ kind: 'anime', malId: details.malId, title: details.title, artworkUrl: details.imageUrl }}
-          variant="hero"
-        />
         <slot name="actions" />
       </div>
     </div>

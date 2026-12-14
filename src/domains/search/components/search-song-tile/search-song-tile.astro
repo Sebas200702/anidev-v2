@@ -83,7 +83,7 @@ const bars = ['h-2/5', 'h-[90%] [animation-delay:150ms]', 'h-3/5 [animation-dela
     <span aria-hidden="true" class="flex h-4 items-end gap-0.5">
       {bars.map((height) => <i class:list={['bg-border-strong group-hover/song:bg-brand-400 block w-0.75 origin-bottom group-hover/song:motion-safe:animate-equalizer', height]} />)}
     </span>
-    {queueRequest ? <QueueAddButton request={queueRequest} class="relative z-1 size-8" /> : <span />}
+    {queueRequest ? <QueueAddButton request={queueRequest} class="relative z-1" /> : <span />}
     <SongStoresMenu stores={stores} title={row.title} class="relative z-1" />
   </div>
   {row.audioUrl && <SongPlay audioUrl={row.audioUrl} title={row.title} artist={row.subtitle} coverUrl={row.imageUrl} />}

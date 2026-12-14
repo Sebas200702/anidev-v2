@@ -3,10 +3,11 @@
  *
  * @module shared/components/showcase/entries-queue
  */
+import AddToMenu from '../add-to-menu/add-to-menu.astro'
 import QueueAddButton from '../queue-add-button/queue-add-button.astro'
 import type { ShowcaseEntry } from './types'
 
-/** "Add to queue" in its three looks. */
+/** "Add to queue" in its looks, and the "Add to" menu that holds it. */
 export const queueShowcaseEntries: readonly ShowcaseEntry[] = [
   {
     slug: 'queue-add-button',
@@ -55,5 +56,18 @@ export const queueShowcaseEntries: readonly ShowcaseEntry[] = [
         },
       },
     ],
+  },
+  {
+    slug: 'add-to-menu',
+    title: 'AddToMenu',
+    owner: 'shared',
+    summary:
+      '"Add to" button of the anime hero: a native details menu with Queue (opens the episode picker) and the List control the page slots in. Closes on an outside press, Escape or the queue pick.',
+    component: AddToMenu,
+    fixture: {
+      queue: { kind: 'anime', malId: 52991, title: 'Sousou no Frieren' },
+    },
+    controls: [{ name: 'queue', label: 'Queue request', kind: 'json' }],
+    stageClass: 'min-h-64',
   },
 ]

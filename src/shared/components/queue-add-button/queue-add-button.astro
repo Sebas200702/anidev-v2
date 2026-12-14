@@ -8,10 +8,10 @@
  * Zero-JS markup: the request travels in `data-queue-*` attributes and one
  * delegated script (bundled once per page) raises `anidev:queue:add` for the
  * player shell, which adds songs, episodes and chapters at once and asks
- * which episodes or chapters of an anime or manga. Three looks:
+ * which episodes or chapters of an anime or manga. Four looks:
  * `hero` is the secondary button beside Watch / Read now, `overlay` the
- * square icon on a poster corner and `row` the bare icon of a list row or
- * an episode card. The overlay is hidden until hover or focus on a mouse,
+ * square icon on a poster corner, `row` the bare icon of a list row or an
+ * episode card and `menu` a labelled item of the "Add to" menu. The overlay is hidden until hover or focus on a mouse,
  * always shown on touch. Place it outside any `<a>`: the card link is a
  * sibling and the button sits on top of it.
  *
@@ -25,8 +25,8 @@ import { toQueueAddAttributes, type QueueAddRequest } from './request'
 
 interface Props {
   request: QueueAddRequest
-  /** `hero` (labelled button), `overlay` (poster corner) or `row` (icon). */
-  variant?: 'hero' | 'overlay' | 'row'
+  /** `hero` (labelled button), `overlay` (poster corner), `row` (icon) or `menu` (menu item). */
+  variant?: 'hero' | 'overlay' | 'row' | 'menu'
   /** Accessible name; defaults to "Add <title> to queue". */
   label?: string
   class?: string
@@ -46,22 +46,25 @@ const looks = {
   hero: 'button-secondary justify-center',
   overlay: `${iconButton} border-border-strong bg-surface/90 text-on-surface hover:border-focus hover:text-focus size-9 border backdrop-blur-sm pointer-fine:opacity-0 pointer-fine:group-hover/queue:opacity-100 pointer-fine:focus-visible:opacity-100`,
   row: `${iconButton} text-on-surface-muted hover:text-focus hover:bg-white/5 size-9`,
+  menu: 'text-on-surface-muted hover:bg-brand-950 hover:text-editorial-ink focus-visible:outline-focus flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-3 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2',
 }
+const isLabelled = variant === 'hero' || variant === 'menu'
 ---
 
 <button
   type="button"
   {...toQueueAddAttributes(request)}
-  aria-label={variant === 'hero' ? undefined : accessibleName}
-  title={variant === 'hero' ? undefined : accessibleName}
+  aria-label={isLabelled ? undefined : accessibleName}
+  title={isLabelled ? undefined : accessibleName}
   class:list={[looks[variant], className]}
 >
   <IconPlaylistAdd
-    className={variant === 'hero' ? 'size-5' : 'size-[18px]'}
+    className={variant === 'hero' ? 'size-5' : 'size-[18px] shrink-0'}
     strokeWidth={2}
     aria-hidden="true"
   />
   {variant === 'hero' && 'Add to queue'}
+  {variant === 'menu' && <span class="flex-1">{label ?? 'Queue'}</span>}
 </button>
 
 <script>
