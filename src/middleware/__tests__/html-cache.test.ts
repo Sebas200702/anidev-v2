@@ -12,21 +12,69 @@ const html = (status = 200, headers: HeadersInit = {}) =>
     headers: { 'content-type': 'text/html; charset=utf-8', ...headers },
   })
 
-const anon = (pathname: string, method = 'GET') => ({
+const anon = (
+  pathname: string,
+  method = 'GET',
+  cookieHeader: string | null = null
+) => ({
   method,
   pathname,
   hasAuthCookie: false,
+  cookieHeader,
 })
 
 const cacheControl = (res: Response) => res.headers.get('Cache-Control')
 
 describe('applyHtmlCache', () => {
-  it('makes an anonymous catalog page public with the SHORT profile', () => {
+  it('makes an anonymous catalog page public with the LONG profile', () => {
     const res = applyHtmlCache(html(), anon('/anime/1/naruto'))
 
     expect(cacheControl(res)).toBe(
-      'public, max-age=60, s-maxage=300, stale-while-revalidate=3600'
+      'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
     )
+  })
+
+  it.each(['/manga/123', '/manga/123/slug', '/manga/123/slug/characters'])(
+    'caches the manga detail path %s with the LONG profile',
+    (pathname) => {
+      expect(cacheControl(applyHtmlCache(html(), anon(pathname)))).toBe(
+        'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
+      )
+    }
+  )
+
+  it.each(['/manga/123/chapter/456', '/manga/123/chapter'])(
+    'never caches the chapter reader %s',
+    (pathname) => {
+      expect(cacheControl(applyHtmlCache(html(), anon(pathname)))).toBeNull()
+    }
+  )
+
+  it('leaves a manga page untouched when the language cookie is sent', () => {
+    const res = applyHtmlCache(
+      html(),
+      anon('/manga/123/slug', 'GET', 'a=1; manga-language=en')
+    )
+
+    expect(cacheControl(res)).toBeNull()
+  })
+
+  it('ignores a lookalike cookie name on manga pages', () => {
+    const res = applyHtmlCache(
+      html(),
+      anon('/manga/123/slug', 'GET', 'x-manga-language=en')
+    )
+
+    expect(cacheControl(res)).toContain('public')
+  })
+
+  it('still caches catalog pages when the manga language cookie is sent', () => {
+    const res = applyHtmlCache(
+      html(),
+      anon('/anime/1/x', 'GET', 'manga-language=en')
+    )
+
+    expect(cacheControl(res)).toContain('public')
   })
 
   it.each([
@@ -62,7 +110,7 @@ describe('applyHtmlCache', () => {
 
   it.each([
     '/manga',
-    '/manga/12/x',
+    '/manga/abc',
     '/partials/x',
     '/showcase',
     '/api/anime',

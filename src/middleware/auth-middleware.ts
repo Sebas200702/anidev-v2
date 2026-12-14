@@ -72,7 +72,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
       : crypto.randomUUID()
   context.locals.requestId = requestId
   const startedAt = Date.now()
-  const hasCookie = hasAuthCookie(context.request.headers.get('cookie'))
+  const cookieHeader = context.request.headers.get('cookie')
+  const hasCookie = hasAuthCookie(cookieHeader)
 
   const finish = <T>(response: T): T => {
     const status = response instanceof Response ? response.status : 'unknown'
@@ -91,6 +92,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
       method: context.request.method,
       pathname,
       hasAuthCookie: hasCookie,
+      cookieHeader,
     })
     return applySecurityHeaders(cached, requestId)
   }

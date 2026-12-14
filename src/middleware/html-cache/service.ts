@@ -5,7 +5,8 @@
  * @remarks
  * Cloudflare only caches these paths for requests without a session cookie
  * and defers to the origin `Cache-Control`, so this header is the single
- * switch. Authenticated requests, non-`GET`, non-`200`, non-HTML responses and
+ * switch. Manga pages are skipped when the language cookie is sent.
+ * Authenticated requests, non-`GET`, non-`200`, non-HTML responses and
  * responses that already carry a `Cache-Control` are returned untouched.
  */
 import { PUBLIC_CACHE_PROFILES, applyPublicCache } from '@http/public-cache'
@@ -15,6 +16,8 @@ import {
   CATALOG_HTML_ROOTS,
   HOME_HTML_CACHE_PROFILE,
   HOME_PATH,
+  MANGA_DETAIL_PATH,
+  MANGA_VARY_COOKIE,
 } from './constants'
 import type { HtmlCacheRequest } from './types'
 
@@ -22,6 +25,11 @@ const isCatalogPath = (pathname: string) =>
   CATALOG_HTML_ROOTS.some(
     (root) => pathname === root || pathname.startsWith(`${root}/`)
   )
+
+const hasCookie = (cookieHeader: string | null | undefined, name: string) =>
+  cookieHeader
+    ?.split(';')
+    .some((pair) => pair.split('=', 1)[0].trim() === name) ?? false
 
 /**
  * Picks the cache profile for a path.
@@ -36,6 +44,9 @@ export const resolveHtmlCacheProfile = (
   if (isCatalogPath(pathname)) {
     return PUBLIC_CACHE_PROFILES[CATALOG_HTML_PROFILE_NAME]
   }
+  if (MANGA_DETAIL_PATH.test(pathname)) {
+    return PUBLIC_CACHE_PROFILES[CATALOG_HTML_PROFILE_NAME]
+  }
   return undefined
 }
 
@@ -43,12 +54,12 @@ export const resolveHtmlCacheProfile = (
  * Stamps public cache headers on an anonymous catalog HTML response.
  *
  * @param response - Downstream response (any type is passed through)
- * @param request - Method, pathname and whether an auth cookie was sent
+ * @param request - Method, pathname, auth cookie flag and cookie header
  * @returns The response, with cache headers when every rule holds
  */
 export const applyHtmlCache = <T>(
   response: T,
-  { method, pathname, hasAuthCookie }: HtmlCacheRequest
+  { method, pathname, hasAuthCookie, cookieHeader }: HtmlCacheRequest
 ): T => {
   if (!(response instanceof Response)) return response
   if (method !== 'GET' || hasAuthCookie || response.status !== 200) {
@@ -60,5 +71,11 @@ export const applyHtmlCache = <T>(
   }
   const profile = resolveHtmlCacheProfile(pathname)
   if (!profile) return response
+  if (
+    MANGA_DETAIL_PATH.test(pathname) &&
+    hasCookie(cookieHeader, MANGA_VARY_COOKIE)
+  ) {
+    return response
+  }
   return applyPublicCache(response, profile) as T
 }

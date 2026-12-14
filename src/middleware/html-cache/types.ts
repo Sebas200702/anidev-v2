@@ -10,4 +10,6 @@ export interface HtmlCacheRequest {
   readonly pathname: string
   /** True when the request carried a session cookie marker. */
   readonly hasAuthCookie: boolean
+  /** Raw `Cookie` header, used to detect cookies a page varies by. */
+  readonly cookieHeader?: string | null
 }
