@@ -13,12 +13,12 @@ Branch: `perf/prod-latency`. Delivery: ask-on-risk. Runner: Vitest (`bunx vitest
 
 ## Tasks
 
-| ID | Specs | Route | Status | Commit |
-|---|---|---|---|---|
-| T1 | S1, S2 | delegated writer A (parallel with T2) | pending | |
-| T2 | S3 | delegated writer B (parallel with T1) | pending | |
-| T3 | S4 | delegated writer (after T1 or T2 frees a slot; max 2 writers) | pending | |
-| T4 | S5 | ops instructions to the user | done (instructions given) | n/a |
+| ID  | Specs  | Route                                                         | Status                    | Commit |
+| --- | ------ | ------------------------------------------------------------- | ------------------------- | ------ |
+| T1  | S1, S2 | delegated writer A (parallel with T2)                         | done, verified           | 157f9a44 + search fix |
+| T2  | S3     | delegated writer B (parallel with T1)                         | done, verified           | 89da8a0b |
+| T3  | S4     | delegated writer (after T1 or T2 frees a slot; max 2 writers) | done (no RED observed)    | 67b4eb18 |
+| T4  | S5     | ops instructions to the user                                  | done (instructions given) | n/a    |
 
 Risk: T1 is item 2 (a wrongly cached personalized page leaks user data). T2 is item 2 (stream signing). Both get an independent verifier.
 
@@ -29,3 +29,6 @@ Risk: T1 is item 2 (a wrongly cached personalized page leaks user data). T2 is i
 - **L3** Exploration: CSP has no nonce, the header is identical for anonymous visitors, and the middleware sets no cookies for anonymous requests. Direct-to-CDN video is infeasible because providers require a Referer/Origin. Stream URLs differ per mint (`expiry = now + 86400`).
 - **L4** User answers: home TTL "mas tiempo 10 o 15 minutos"; video "Cachear segmentos (Recomendado)".
 - **L5** VPS upsize discouraged: CPU 72-92% idle and 4.5G RAM free. The bottleneck is geography; relocating to a US region is the alternative, to evaluate after S1/S3.
+- **L6** T1/T2/T3 implemented and committed (157f9a44, 89da8a0b, 67b4eb18). T2: 206 partials stay no-store, so mp4 Range playback is not edge-cached. T3: tests written after the code (no RED observed); pool TTL raised Medium→Long. Gate and independent verifier launched.
+- **L7** (2026-12-14, user): "no hay usuarios en la app" → the ~75k req/day spike is not human traffic; likely crawlers/bots hitting uncached SSR pages.
+- **L8** Verifier: no blockers. Fixed: /search excluded from HTML cache (execution counter). Accepted: stream segment edge copies may outlive URL signature by up to 24h (public upstream bytes; HMAC guards origin bandwidth, not secrecy); x-request-id replayed on edge hits; feature picks still wait for carousel ids (real exclusion dependency).

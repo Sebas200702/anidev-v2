@@ -17,7 +17,6 @@ export const CATALOG_HTML_ROOTS = [
   '/magazine',
   '/artist',
   '/music',
-  '/search',
 ] as const
 
 /** The home page path, matched exactly. */

@@ -37,7 +37,6 @@ describe('applyHtmlCache', () => {
     '/magazine/1',
     '/artist/1',
     '/music/1',
-    '/search',
   ])('caches the catalog path %s', (pathname) => {
     expect(cacheControl(applyHtmlCache(html(), anon(pathname)))).toContain(
       'public'
@@ -61,12 +60,17 @@ describe('applyHtmlCache', () => {
     expect(cacheControl(res)).toBeNull()
   })
 
-  it.each(['/manga', '/manga/12/x', '/partials/x', '/showcase', '/api/anime'])(
-    'leaves %s untouched',
-    (pathname) => {
-      expect(cacheControl(applyHtmlCache(html(), anon(pathname)))).toBeNull()
-    }
-  )
+  it.each([
+    '/manga',
+    '/manga/12/x',
+    '/partials/x',
+    '/showcase',
+    '/api/anime',
+    '/search',
+    '/search/naruto',
+  ])('leaves %s untouched', (pathname) => {
+    expect(cacheControl(applyHtmlCache(html(), anon(pathname)))).toBeNull()
+  })
 
   it('does not match a lookalike path prefix', () => {
     expect(cacheControl(applyHtmlCache(html(), anon('/animex')))).toBeNull()
@@ -87,7 +91,7 @@ describe('applyHtmlCache', () => {
       headers: { 'content-type': 'application/json' },
     })
 
-    expect(cacheControl(applyHtmlCache(json, anon('/search')))).toBeNull()
+    expect(cacheControl(applyHtmlCache(json, anon('/anime')))).toBeNull()
   })
 
   it('keeps a Cache-Control the route already set', () => {
