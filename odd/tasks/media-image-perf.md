@@ -15,10 +15,10 @@ Branch: `feat/media-image-perf` (worktree `../anidev-v2-media-perf`). Delivery: 
 
 ## Tasks
 
-- T1 — S1, S2, S4 — delegated (writer reason: parallel unit, disjoint surface) — disk-store env dir/budget, in-memory size accounting + background eviction, srcset widths — pending
-- T2 — S3, S5 — delegated (writer reason: parallel unit, disjoint surface) — single-flight per cache key, non-blocking cache write, queue-overflow raw fallback — pending
+- T1 — S1, S2, S4 — delegated (writer reason: parallel unit, disjoint surface) — disk-store env dir/budget, in-memory size accounting + background eviction, srcset widths — done 24d178ff
+- T2 — S3, S5 — delegated (writer reason: parallel unit, disjoint surface) — single-flight per cache key, non-blocking cache write, queue-overflow raw fallback — done 5d0493e2
 - T3 — S1 — ops — Dokploy volume mount at `/var/cache/anidev-media` — blocked: Dokploy MCP has no mounts endpoint (see L5)
-- T4 — S1 — delegated after T1 — Dockerfile: `mkdir -p /var/cache/anidev-media && chown astro`, `ENV MEDIA_CACHE_DIR=/var/cache/anidev-media` — pending
+- T4 — S1 — delegated after T1 — Dockerfile: `mkdir -p /var/cache/anidev-media && chown astro`, `ENV MEDIA_CACHE_DIR=/var/cache/anidev-media` — done 24d178ff
 
 ## Log
 
@@ -26,4 +26,6 @@ Branch: `feat/media-image-perf` (worktree `../anidev-v2-media-perf`). Delivery: 
 - L2 evidence: Cloudflare proxied + cache rule `/media/*` already active (MISS then HIT verified) → option B done. Dokploy app `anidev-app-nbk9u2`: cpuLimit 2 CPU, memoryLimit 2 GiB, `mounts: []`, update order `start-first`.
 - L4 (2026-12-14) user: "hazlo tú con el MCP" (for the Dokploy volume).
 - L5 evidence: the Dokploy MCP exposes no `mounts.*` tool; `application-update` takes no mounts; app `env` reads back `[REDACTED]`, so `saveEnvironment` would overwrite every secret. Runtime image runs as `USER astro` (Dockerfile:46): a fresh named volume on a path missing from the image is root-owned and unwritable. Decision: the image pre-creates `/var/cache/anidev-media` owned by `astro` and sets `ENV MEDIA_CACHE_DIR` itself (Docker seeds an empty named volume with the image dir's ownership), so production needs no env edit — only the volume mount.
+- L6 verification: independent verifier on 532c2b10..5d0493e2 — no blockers, S1–S5 met. `bun run check` exit 0, `check:types` exit 0, full `bun run test` 6529 passed / 207 skipped, media suite 5x green. Advisories: waiters inherit the leader's 429 (in-flight window only); byte total drifts during eviction and self-corrects on rescan; orphan `.tmp`/`.meta` files are not swept; cache write errors no longer fail the request. Parent spot check: media/cache/route tests 331 passed.
+- L7 next: user adds Dokploy Volume Mount `anidev-media-cache` at `/var/cache/anidev-media` (MCP has no mounts endpoint); push/PR is a human decision.
 - L3 route decision: T1 and T2 run as parallel writers (disjoint edit surfaces). Concurrency (Risk item 4) → independent verifier after both.
