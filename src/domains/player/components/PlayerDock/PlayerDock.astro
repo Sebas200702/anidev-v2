@@ -29,6 +29,7 @@ import {
   getPageColumnProps,
   getPageSeedItems,
 } from '@player/components/QueueColumn/page-queue'
+import { BarPlaceholder } from '@player/components/ControlBar/BarPlaceholder'
 import { getPeekData } from '@player/components/QueueColumn/peek'
 import { QueueColumnView } from '@player/components/QueueColumn/QueueColumnView'
 import { QueuePeekView } from '@player/components/QueueColumn/QueuePeekView'
@@ -127,8 +128,20 @@ const column = getPageColumnProps(
         </button>
       </div>
     </div>
-    {hasBar && <div data-player-dock-bar class="min-h-[10.5rem]" />}
-    {isManga && <div data-player-dock-bar class="min-h-[8.5rem]" />}
+    {
+      hasBar && (
+        // Reserves the one-row bar (82px) and its phone form with the
+        // timeline strip above (103px), so hydration does not shift the page.
+        <div data-player-dock-bar class="min-h-[5.25rem] max-sm:min-h-[6.5rem]">
+          <BarPlaceholder item={item} />
+        </div>
+      )
+    }
+    {
+      isManga && (
+        <div data-player-dock-bar class="min-h-[5.25rem] max-sm:min-h-[6.5rem]" />
+      )
+    }
     {
       hasQueue && (
         <div data-player-queue-peek class="lg:hidden">

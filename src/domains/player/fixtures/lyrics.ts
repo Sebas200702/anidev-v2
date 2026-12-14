@@ -125,9 +125,6 @@ export const musicFullscreenBarFixture = {
   duration: 89,
   positionLabel: '0:28',
   durationLabel: '1:29',
-  mode: 'video' as const,
-  hasVideo: true,
-  isSwitching: false,
   isMuted: false,
   isHidden: false,
 }

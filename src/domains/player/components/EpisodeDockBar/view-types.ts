@@ -5,7 +5,7 @@
  */
 import type { PlaybackStatus } from '@player/types'
 import type { ReactNode } from 'react'
-import type { EpisodeTicketsProps } from './EpisodeTickets'
+import type { EpisodeTicketsProps } from './settings-models'
 
 /** Props of {@link EpisodeDockBarView}. */
 export interface EpisodeDockBarViewProps {

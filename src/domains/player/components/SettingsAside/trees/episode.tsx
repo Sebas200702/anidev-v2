@@ -8,7 +8,7 @@
  * two language choices (`buildLanguageChoices`, no mode tabs);
  * subtitles are bound to the source, a dub disables them and says why.
  */
-import type { EpisodeTicketsProps } from '@player/components/EpisodeDockBar/EpisodeTickets'
+import type { EpisodeTicketsProps } from '@player/components/EpisodeDockBar/settings-models'
 import type { PrefsSectionProps } from '@player/components/PrefsPanel/PlaybackSection'
 import { buildLanguageChoices } from '@player/engines/episode/matrix'
 import {

@@ -4,7 +4,7 @@
  * @module domains/player/components/SettingsAside/trees/ServerView
  */
 import { IconServer } from '@tabler/icons-react'
-import type { LanguageMenuProps } from '@player/components/EpisodeDockBar/TicketMenus'
+import type { LanguageMenuProps } from '@player/components/EpisodeDockBar/settings-models'
 import { SettingsOption } from '../pieces'
 import { OptionGroup } from './OptionGroup'
 

@@ -6,7 +6,7 @@
  * @module domains/player/__tests__/components/fullscreen-episode-bar
  */
 import { EpisodeFullscreenBar } from '@player/components/EpisodeFullscreenBar'
-import { prefsPanelStore } from '@player/services/prefs-panel'
+import { settingsAsideStore } from '@player/services/settings-aside'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { MediaItem } from '@player/types'
 import { act } from 'react'
@@ -55,7 +55,7 @@ beforeEach(async () => {
     ]),
     prefs: { ...state.prefs, volume: 0.8, isMuted: false },
   }))
-  prefsPanelStore.setState({ isOpen: false })
+  settingsAsideStore.setState({ isOpen: false, stack: [], wasPlaying: false })
   await act(async () => root.render(<EpisodeFullscreenBar target={host} />))
 })
 
@@ -103,8 +103,8 @@ describe('EpisodeFullscreenBar', () => {
     expect(host.querySelector('[data-fullscreen-queue]')).toBeNull()
   })
 
-  it('Preferences opens the preferences panel', async () => {
-    await press('Preferences')
-    expect(prefsPanelStore.getState().isOpen).toBe(true)
+  it('Settings opens the settings aside', async () => {
+    await press('Settings')
+    expect(settingsAsideStore.getState().isOpen).toBe(true)
   })
 })

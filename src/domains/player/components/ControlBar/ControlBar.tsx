@@ -11,9 +11,10 @@
  * becomes a strip above it. A passing notice is a chip on the frame.
  */
 import { QUIET_CLASS } from '@player/components/TicketMenu'
-import { IconArrowsMaximize, IconSettings } from '@tabler/icons-react'
+import { IconArrowsMaximize } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { FrameNotice } from './FrameNotice'
+import { GearButton } from './GearButton'
 import { MetaLine, type MetaLineProps } from './MetaLine'
 
 export interface ControlBarProps {
@@ -46,7 +47,6 @@ export interface ControlBarProps {
 const ICON = { className: 'size-5', strokeWidth: 1.75, 'aria-hidden': true }
 const TIME =
   'font-label min-w-11 text-[13px] tracking-[0.06em] tabular-nums max-sm:min-w-0 max-sm:text-[11px]'
-const GEAR = `${QUIET_CLASS} group border-2 border-transparent aria-expanded:border-brand-300 aria-expanded:bg-brand-950 aria-expanded:text-brand-300`
 
 export function ControlBar(props: Readonly<ControlBarProps>) {
   return (
@@ -77,20 +77,10 @@ export function ControlBar(props: Readonly<ControlBarProps>) {
             className="mx-1.5 h-5 w-px bg-neutral-700 max-sm:mx-1"
           />
           {props.beforeGear}
-          <button
-            type="button"
-            aria-label="Settings"
-            aria-haspopup="dialog"
-            aria-expanded={props.isSettingsOpen ?? false}
-            data-settings-trigger
-            className={GEAR}
+          <GearButton
+            isOpen={props.isSettingsOpen}
             onClick={props.onSettings}
-          >
-            <IconSettings
-              {...ICON}
-              className="size-5 transition-transform group-aria-expanded:rotate-30 motion-reduce:transition-none"
-            />
-          </button>
+          />
           {props.afterGear}
           {props.onFullscreen ? (
             <button

@@ -1,6 +1,6 @@
 /**
  * Keyboard and pointer of the open settings aside: Esc closes, ⌫ goes back
- * a level, a press outside closes it. A press on the player itself (video,
+ * a level, a press outside closes it (the scrim over the video resumes). A press on the player itself (video,
  * bar) closes without resuming, since that press acts on playback.
  *
  * @module domains/player/components/SettingsAside/use-aside-keys
@@ -37,6 +37,8 @@ export const useAsideKeys = (isOpen: boolean): void => {
       if (!(target instanceof Element)) return
       if (target.closest('[data-settings-aside], [data-settings-trigger]'))
         return
+      // The scrim covers the picture: dismissing it resumes what was playing.
+      if (target.closest('[data-settings-scrim]')) return closeSettings()
       closeSettings({ resume: !target.closest('[data-player-region]') })
     }
     document.addEventListener('keydown', onKey)

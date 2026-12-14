@@ -183,17 +183,10 @@ export const musicShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'MusicFullscreenBar',
     owner: 'player',
     summary:
-      'Control row over the fullscreen music picture (video or lyrics): timeline over a scrim, transport, mute, time, AUDIO | VIDEO and exit. Hides after 3 s without movement.',
+      'Control row over the fullscreen music picture (video or lyrics): timeline over a scrim, transport, volume, time │ lyrics, queue, the settings gear, cast and exit. Hides after 3 s without movement.',
     component: MusicFullscreenBarShowcase,
     fixture: musicFullscreenBarFixture,
     controls: [
-      {
-        name: 'mode',
-        label: 'Mode',
-        kind: 'select',
-        options: ['audio', 'video'],
-      },
-      { name: 'hasVideo', label: 'Has video', kind: 'boolean' },
       { name: 'isMuted', label: 'Muted', kind: 'boolean' },
       { name: 'isHidden', label: 'Idle (hidden)', kind: 'boolean' },
       { name: 'position', label: 'Position (s)', kind: 'number' },

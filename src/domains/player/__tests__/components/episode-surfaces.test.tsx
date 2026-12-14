@@ -4,7 +4,6 @@
  * @module domains/player/__tests__/components/episode-surfaces
  */
 import { EpisodeDockBarView } from '@player/components/EpisodeDockBar'
-import { LanguageMenuContent } from '@player/components/EpisodeDockBar/TicketMenus'
 import { EpisodeOverlayView } from '@player/components/EpisodeOverlay'
 import { episodeBarFixture } from '@player/fixtures'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -28,41 +27,6 @@ describe('EpisodeDockBarView', () => {
 
   it('never shows servers, providers or sources', () => {
     expect(html).not.toMatch(/servidor|fuente|provider/i)
-  })
-})
-
-describe('LanguageMenuContent', () => {
-  const props = {
-    ...languages,
-    onSelectLanguage: noop,
-    onSelectSubtitle: noop,
-    onSelectServer: noop,
-  }
-
-  it('lists the manual server only under Advanced, and only with several', () => {
-    const servers = [
-      { id: '1.a.sub', name: 'Kiwi' },
-      { id: '1.b.sub', name: 'Servidor 2' },
-    ]
-    const many = renderToStaticMarkup(
-      <LanguageMenuContent
-        {...props}
-        servers={servers}
-        activeServerId="1.a.sub"
-      />
-    )
-    expect(many).toContain('Advanced · Server')
-    expect(many).toContain('Kiwi')
-    const one = renderToStaticMarkup(
-      <LanguageMenuContent {...props} servers={servers.slice(0, 1)} />
-    )
-    expect(one).not.toContain('Servidor')
-  })
-
-  it('offers the mode tabs when several kinds exist', () => {
-    const html = renderToStaticMarkup(<LanguageMenuContent {...props} />)
-    expect(html).toContain('SUB')
-    expect(html).toContain('DUB')
   })
 })
 

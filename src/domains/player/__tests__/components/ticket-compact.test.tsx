@@ -57,7 +57,7 @@ describe('fullscreen tickets', () => {
     expect(TICKET_CLASS).toContain('aria-expanded:bg-brand-950')
   })
 
-  it('marks the ticket row of the fullscreen bar as bare', () => {
+  it('puts the settings gear on the fullscreen bar instead of tickets', () => {
     const html = renderToStaticMarkup(
       <EpisodeFullscreenBarView
         {...episodeBarFixture}
@@ -65,6 +65,9 @@ describe('fullscreen tickets', () => {
         onFullscreen={vi.fn()}
       />
     )
-    expect(html).toContain('data-tickets="bare"')
+    expect(html).not.toContain('data-tickets')
+    expect(html.indexOf('aria-label="Settings"')).toBeLessThan(
+      html.indexOf('aria-label="Picture in picture"')
+    )
   })
 })

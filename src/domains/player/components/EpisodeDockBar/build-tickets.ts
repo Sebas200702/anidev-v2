@@ -10,7 +10,7 @@ import { episodeControls } from '@player/engines/episode/session'
 import type { EpisodeSession } from '@player/engines/episode/session'
 import type { QualityPref } from '@player/types'
 import { languageTicket, qualityTicket } from '@player/utils/episode-bar'
-import type { EpisodeTicketsProps } from './EpisodeTickets'
+import type { EpisodeTicketsProps } from './settings-models'
 import { rememberQuality } from './remember-quality'
 
 export interface TicketsInput {

@@ -4,15 +4,14 @@
  * @module domains/player/components/EpisodeFullscreenBar/EpisodeFullscreenBarView
  * @remarks
  * The fullscreen variant of the docked bar (shared-patterns 15.6): the same
- * controls in one row over a bottom scrim, menus opening upward, hidden three
- * seconds after the last pointer movement while playing.
+ * controls in one row over a bottom scrim — play, previous, next, volume,
+ * time │ gear, cast, queue, picture in picture, exit — hidden three seconds
+ * after the last pointer movement while playing. Settings open the aside,
+ * which portals into the fullscreen element.
  */
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { Timeline } from '@player/components/Timeline'
-import {
-  EpisodeTickets,
-  type EpisodeTicketsProps,
-} from '@player/components/EpisodeDockBar/EpisodeTickets'
+import { SettingsGear } from '@player/components/ControlBar'
 import type { EpisodeDockBarViewProps } from '@player/components/EpisodeDockBar'
 import {
   IconArrowsMinimize,
@@ -23,14 +22,12 @@ import {
   IconPlayerSkipForwardFilled,
 } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
-import { PrefsButton } from '@player/components/PrefsPanel/PrefsButton'
 import { VolumeControl } from '@player/components/VolumeControl'
 import { FullscreenQueueButton } from './FullscreenQueueButton'
 
 /** Props of {@link EpisodeFullscreenBarView}. */
 export interface EpisodeFullscreenBarViewProps
   extends Omit<EpisodeDockBarViewProps, 'tickets'> {
-  tickets: EpisodeTicketsProps
   /** Fades the bar out (the viewer is idle). */
   isHidden: boolean
   /** The queue popover is showing. */
@@ -108,11 +105,11 @@ export function EpisodeFullscreenBarView(
           <span className="text-neutral-400">/ {props.durationLabel}</span>
         </span>
         <span
-          data-tickets="bare"
-          className="ml-auto flex items-center gap-2 max-sm:hidden"
-        >
-          <EpisodeTickets {...props.tickets} placement="top" />
-        </span>
+          aria-hidden="true"
+          data-bar-divider
+          className="bg-border-strong mx-1 ml-auto h-6 w-px"
+        />
+        <SettingsGear className="size-11!" />
         {props.cast}
         {props.onQueue ? (
           <FullscreenQueueButton
@@ -121,12 +118,11 @@ export function EpisodeFullscreenBarView(
             onClick={props.onQueue}
           />
         ) : null}
-        <PrefsButton className={BUTTON_CLASS} />
         <button
           type="button"
           aria-label="Picture in picture"
           disabled={!props.canPip}
-          className={`${BUTTON_CLASS} max-sm:ml-auto`}
+          className={`${BUTTON_CLASS} max-sm:hidden`}
           onClick={props.onPip}
         >
           <IconPictureInPicture {...ICON} />

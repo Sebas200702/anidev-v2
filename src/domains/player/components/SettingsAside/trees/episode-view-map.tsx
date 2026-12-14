@@ -3,7 +3,7 @@
  *
  * @module domains/player/components/SettingsAside/trees/episode-view-map
  */
-import type { EpisodeTicketsProps } from '@player/components/EpisodeDockBar/EpisodeTickets'
+import type { EpisodeTicketsProps } from '@player/components/EpisodeDockBar/settings-models'
 import { EnhanceMenuContent } from '@player/components/EnhanceTicket/EnhanceMenuContent'
 import {
   ShortcutsSection,

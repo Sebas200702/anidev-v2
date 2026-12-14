@@ -9,6 +9,7 @@
  */
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { playbackControls } from '@player/services/coordinator'
+import { useSettingsAside } from '@player/services/settings-aside'
 import {
   useCurrentItem,
   usePlaybackDuration,
@@ -43,6 +44,7 @@ export function TrailerFullscreenBar({ target }: TrailerFullscreenBarProps) {
   const duration = usePlaybackDuration()
   const isMuted = usePlayerStore((state) => state.prefs.isMuted)
   const [isIdle, setIsIdle] = useState(false)
+  const isSettingsOpen = useSettingsAside((state) => state.isOpen)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   useEffect(() => {
@@ -71,7 +73,7 @@ export function TrailerFullscreenBar({ target }: TrailerFullscreenBarProps) {
       durationLabel={formatClock(duration)}
       isMuted={isMuted}
       youtubeUrl={buildYouTubeWatchUrl(item.payload.youtubeId, position)}
-      isHidden={isIdle && status === 'playing'}
+      isHidden={isIdle && status === 'playing' && !isSettingsOpen}
       onToggle={playbackControls.toggle}
       onSeek={playbackControls.seek}
       onToggleMute={toggleMute}
