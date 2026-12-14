@@ -9,6 +9,7 @@
 import type { MediaItem } from '@player/types'
 import { toUpcomingRows } from './helpers'
 import type { QueueRowData } from './QueueRow'
+import { getQueueThumbWidthClass } from './thumb-size'
 
 /** Marker of the static markup, removed by the live column. */
 export const PRERENDER_SELECTOR = '[data-queue-prerender]'
@@ -24,11 +25,17 @@ const ESCAPES: Record<string, string> = {
 const escapeHtml = (text: string): string =>
   text.replace(/[&<>"']/g, (char) => ESCAPES[char] ?? char)
 
-const renderRow = ({ uid, title, label, artworkUrl }: QueueRowData): string => {
+const renderRow = ({
+  uid,
+  title,
+  label,
+  kind,
+  artworkUrl,
+}: QueueRowData): string => {
   const cover = artworkUrl
     ? `<img src="${escapeHtml(artworkUrl)}" alt="" decoding="async" class="size-full object-cover">`
     : ''
-  return `<li data-queue-prerender-row="${escapeHtml(uid)}"><div class="flex items-center gap-3 rounded-editorial border border-transparent p-2"><span class="bg-neutral-900 relative grid h-[54px] w-[54px] shrink-0 place-items-center overflow-hidden rounded-editorial">${cover}</span><span class="flex min-w-0 flex-col gap-1"><span class="font-label truncate text-[11px] tracking-[0.16em] text-neutral-400 uppercase">${escapeHtml(label)}</span><span class="truncate text-sm text-neutral-200">${escapeHtml(title)}</span></span></div></li>`
+  return `<li data-queue-prerender-row="${escapeHtml(uid)}"><div class="flex items-center gap-3 rounded-editorial border border-transparent p-2"><span class="bg-neutral-900 relative grid h-[54px] ${getQueueThumbWidthClass(kind)} shrink-0 place-items-center overflow-hidden rounded-editorial">${cover}</span><span class="flex min-w-0 flex-col gap-1"><span class="font-label truncate text-[11px] tracking-[0.16em] text-neutral-400 uppercase">${escapeHtml(label)}</span><span class="truncate text-sm text-neutral-200">${escapeHtml(title)}</span></span></div></li>`
 }
 
 /** Markup of `rows`, empty when there are none. */

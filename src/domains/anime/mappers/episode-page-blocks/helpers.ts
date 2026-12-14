@@ -1,0 +1,57 @@
+/**
+ * Helpers of the episode page blocks mapper.
+ *
+ * @module domains/anime/mappers/episode-page-blocks/helpers
+ */
+import {
+  formatSeasonYear,
+  isKnownValue,
+} from '@anime/components/anime-details/format'
+import type { AnimeFullDetails } from '@anime/types'
+import type { MetaItem } from '@player/components/MetaList/types'
+import { AIRED_DATE_FORMAT } from './constants'
+
+/** `2023-10-20` → `20 Oct 2023`; unparseable text is shown as it came. */
+export const formatAiredDate = (aired: string | null): string => {
+  if (!aired) return ''
+  const date = new Date(aired)
+  return Number.isNaN(date.getTime()) ? aired : AIRED_DATE_FORMAT.format(date)
+}
+
+/** Score, rank, format, season and studio of the anime, known values only. */
+export const buildAnimeMeta = (full: AnimeFullDetails | null): MetaItem[] => {
+  if (!full) return []
+  const studio = full.producers.find(({ role }) => role === 'studio')?.name
+  const format = [
+    full.type,
+    isKnownValue(full.episodes) ? `${full.episodes} eps` : '',
+  ]
+    .filter((part) => part && isKnownValue(part))
+    .join(' · ')
+  const items: MetaItem[] = [
+    {
+      icon: 'star',
+      label: isKnownValue(full.score) ? String(full.score) : '',
+      tone: 'accent',
+    },
+    {
+      icon: 'rank',
+      label: isKnownValue(full.rank) ? `Rank #${full.rank}` : '',
+    },
+    { icon: 'tv', label: format },
+    {
+      icon: 'calendar',
+      label: formatSeasonYear(full.season ?? '', full.year ?? 0) ?? '',
+    },
+    { icon: 'studio', label: studio ?? '' },
+  ]
+  return items.filter(({ label }) => label !== '')
+}
+
+/** English title when it differs from the main one. */
+export const pickAltTitle = (
+  full: AnimeFullDetails | null
+): string | undefined => {
+  const english = full?.titles.find(({ type }) => type === 'english')?.title
+  return english && english !== full?.title ? english : undefined
+}

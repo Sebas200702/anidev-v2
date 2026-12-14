@@ -8,6 +8,7 @@ import {
   renderQueuePrerender,
   renderUpcomingItems,
 } from '@player/components/QueueColumn/prerender'
+import { renderUpcomingRows } from '@player/components/QueueColumn/markup'
 import { serializeDockItem } from '@player/utils/dock-item'
 import { createMangaItem } from '@player/utils/manga-item'
 import { getSeedItems } from '@player/utils/next-chapter'
@@ -81,5 +82,20 @@ describe('renderPagePrerender (manga seed)', () => {
   it('renders the same rows on the server', () => {
     const items = getSeedItems(dock.dataset, current)
     expect(renderUpcomingItems(items).match(/<li /g)).toHaveLength(2)
+  })
+})
+
+describe('renderUpcomingRows artwork', () => {
+  it('draws episode and trailer thumbnails 16:9, songs and manga square', () => {
+    const html = renderUpcomingRows([
+      { uid: 'e', title: 'Like a Fairy Tale', label: 'EP 7', kind: 'episode' },
+      { uid: 't', title: 'Trailer', label: 'TRAILER', kind: 'trailer' },
+      { uid: 'm', title: 'Idol', label: 'SONG', kind: 'music' },
+      { uid: 'c', title: 'Chapter 118', label: 'MANGA', kind: 'manga' },
+    ])
+    const widths = [...html.matchAll(/h-\[54px\] (w-\S+)/g)].map(
+      ([, width]) => width
+    )
+    expect(widths).toEqual(['w-24', 'w-24', 'w-[54px]', 'w-[54px]'])
   })
 })

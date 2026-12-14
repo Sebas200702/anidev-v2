@@ -9,9 +9,10 @@
  * the slots the shell fills. The shell finds it on `astro:page-load` and
  * moves its media layer over the frame; media elements never live here.
  * Music, trailer and episode items also get the slot for their docked bar
- * (audio bar, trailer bar plus link field, episode bar); music and trailers
- * add the side queue column (stacked under `lg`) unless `isQueueHidden`
- * (a trailer inside the anime page, where the queue opens as the drawer).
+ * (audio bar, trailer bar plus link field, episode bar). Every kind adds the
+ * side queue column — sticky at the full viewport height from `lg`, only its
+ * groups scroll — unless `isQueueHidden` (a trailer inside the anime page,
+ * where the queue opens as the drawer).
  * Manga items get a taller reading frame, the slot for the page bar and the
  * queue column too. The default slot renders under the bar in the player
  * column (the chapter page puts its title block there). An episode page passes its
@@ -62,9 +63,9 @@ const {
   class: className,
 } = Astro.props as Props
 const hasBar = item.kind !== 'manga'
-const hasQueue =
-  !isQueueHidden &&
-  (item.kind === 'music' || item.kind === 'trailer' || item.kind === 'manga')
+// Every page player shows the queue (it mixes kinds, episodes included);
+// only a trailer docked beside page content keeps it in the drawer.
+const hasQueue = !isQueueHidden
 const isManga = item.kind === 'manga'
 ---
 
@@ -124,7 +125,7 @@ const isManga = item.kind === 'manga'
         data-player-queue
         tabindex="-1"
         aria-label="Queue"
-        class="focus-visible:outline-focus flex max-h-[70dvh] w-full flex-col gap-6 focus-visible:outline-2 [--queue-top:5rem] lg:sticky lg:top-(--queue-top) lg:max-h-[calc(100dvh-var(--queue-top)-1rem)] lg:self-start lg:w-[340px] lg:flex-none"
+        class="focus-visible:outline-focus flex max-h-[70dvh] w-full flex-col gap-6 focus-visible:outline-2 [--queue-top:5rem] lg:sticky lg:top-(--queue-top) lg:h-[calc(100dvh-var(--queue-top)-1rem)] lg:self-start lg:w-[340px] lg:flex-none"
         set:html={renderUpcomingItems(upcomingItems)}
       />
     )
