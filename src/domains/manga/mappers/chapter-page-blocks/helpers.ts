@@ -60,9 +60,24 @@ export const buildMangaMeta = (manga: MangaFullDetails): MetaItem[] => {
     },
     {
       icon: 'calendar',
-      label: [manga.status, manga.year].filter(Boolean).join(' · '),
+      label: [formatMangaStatus(manga.status), manga.year]
+        .filter(Boolean)
+        .join(' · '),
     },
     { icon: 'magazine', label: manga.serialization ?? '' },
   ]
   return items.filter(({ label }) => label !== '')
+}
+
+/**
+ * Readable publishing status: `CURRENTLY_PUBLISHING` → `Publishing`,
+ * `FINISHED` → `Finished`, anything else in sentence case.
+ */
+export const formatMangaStatus = (status: string): string => {
+  const words = status
+    .toLowerCase()
+    .replace(/^currently_/, '')
+    .split(/[_\s]+/)
+  const text = words.filter(Boolean).join(' ')
+  return text ? text[0].toUpperCase() + text.slice(1) : ''
 }

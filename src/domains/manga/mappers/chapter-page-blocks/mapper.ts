@@ -11,9 +11,10 @@ import type { ChapterPageBlocks, ChapterPageBlocksInput } from './types'
  * Builds the props of the chapter `ItemContext` and the manga
  * `ParentEntityCard`.
  *
- * @remarks Pure. The artwork is the manga cover (chapter pages are signed
- * and lazy, so none is read here); neighbours walk the same-language
- * chapters by number. Chapters have no description.
+ * @remarks Pure. No artwork URL: the frame starts as a page placeholder
+ * and the shell fills it with the reader's second page (the first is usually credits) (pages are signed and
+ * resolved by the reader); the manga cover stays on the entity card.
+ * Neighbours walk the same-language chapters by number.
  * @example
  * const { context, entity } = mapChapterPageBlocks(input)
  */
@@ -34,7 +35,6 @@ export const mapChapterPageBlocks = ({
       aspect: 'page',
       kicker: `This chapter · Ch. ${number}`,
       title: chapterTitle(number, current?.title),
-      imageUrl: manga?.imageUrl ?? undefined,
       meta: [
         { icon: 'language' as const, label: language.toUpperCase() },
         { icon: 'book' as const, label: pages ? `${pages} pages` : '' },

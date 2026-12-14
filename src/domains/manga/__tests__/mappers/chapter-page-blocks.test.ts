@@ -3,7 +3,10 @@
  *
  * @module domains/manga/__tests__/mappers/chapter-page-blocks
  */
-import { mapChapterPageBlocks } from '@manga/mappers/chapter-page-blocks'
+import {
+  formatMangaStatus,
+  mapChapterPageBlocks,
+} from '@manga/mappers/chapter-page-blocks'
 import type { MangaFullDetails } from '@manga/types'
 import { describe, expect, it } from 'vitest'
 
@@ -64,7 +67,6 @@ describe('mapChapterPageBlocks', () => {
       aspect: 'page',
       kicker: 'This chapter · Ch. 118',
       title: 'Inhumane',
-      imageUrl: '/media/manga/2/cover',
       description: null,
     })
     expect(context.meta).toEqual([
@@ -105,5 +107,14 @@ describe('mapChapterPageBlocks', () => {
     const { context, entity } = mapChapterPageBlocks({ ...input, manga: null })
     expect(entity).toBeUndefined()
     expect(context.imageUrl).toBeUndefined()
+  })
+
+  it.each([
+    ['CURRENTLY_PUBLISHING', 'Publishing'],
+    ['FINISHED', 'Finished'],
+    ['Publishing', 'Publishing'],
+    ['on_hiatus', 'On hiatus'],
+  ])('reads the status %s as %s', (status, label) => {
+    expect(formatMangaStatus(status)).toBe(label)
   })
 })
