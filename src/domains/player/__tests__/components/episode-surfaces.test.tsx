@@ -101,6 +101,25 @@ describe('EpisodeOverlayView', () => {
     expect(html).toContain('Cancel')
   })
 
+  it('only suggests the next episode when auto-play is off', () => {
+    const html = renderToStaticMarkup(
+      <EpisodeOverlayView
+        nextCard={{
+          number: 4,
+          title: 'La magia de matar',
+          seconds: 8,
+          remaining: 1,
+          isAuto: false,
+          onPlay: noop,
+          onCancel: noop,
+        }}
+      />
+    )
+    expect(html).toContain('Play next')
+    expect(html).not.toContain('8 s')
+    expect(html).not.toContain('bg-brand-300 absolute bottom-0')
+  })
+
   it('renders nothing but wrappers when there is nothing to offer', () => {
     expect(renderToStaticMarkup(<EpisodeOverlayView />)).not.toContain('button')
   })

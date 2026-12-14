@@ -6,7 +6,8 @@
  * Skip ticket (hides after 5 s, returns on pointer movement), the resume
  * ticket or card, and the next-episode card in the episode's last seconds:
  * its countdown is the time left in the episode, and the next episode
- * starts as soon as this one ends, unless the viewer cancelled the card.
+ * starts as soon as this one ends — only with auto-play next on, and not
+ * after the viewer cancelled the card; with it off the card only suggests.
  */
 import type { EpisodeDockLinks } from '@player/components/EpisodeDockBar'
 import { playNextEpisode } from '@player/components/EpisodeDockBar/next-episode'
@@ -92,6 +93,9 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
   const goNext = () => playNextEpisode(links)
   const next = nextCardCountdown(position, duration)
   const isEnded = status === 'ended'
+  const isAutoNext = usePlayerStore(
+    (state) => state.prefs.video.autoEnqueueNext
+  )
   // Advance on the end seen here, not on mounting into an `ended` status:
   // the next page's overlay mounts while the store still reports the last
   // episode's end, and advancing then would chain episode after episode.
@@ -100,7 +104,7 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
   useEffect(() => {
     const hasJustEnded = isEnded && !wasEnded.current
     wasEnded.current = isEnded
-    if (hasJustEnded && hasNextCard) goNext()
+    if (hasJustEnded && hasNextCard && isAutoNext) goNext()
   }, [isEnded])
 
   const label = segment ? chapterLabel(segment.title) : undefined
@@ -152,6 +156,7 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
             imageUrl: links.nextImageUrl,
             seconds: next.seconds,
             remaining: next.remaining,
+            isAuto: isAutoNext,
             onPlay: goNext,
             onCancel: () => setIsNextDismissed(true),
           }

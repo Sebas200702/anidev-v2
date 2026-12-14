@@ -60,7 +60,7 @@ export function PlaybackView({ prefs, onChange }: Readonly<PrefsViewProps>) {
       <OptionGroup title="Episodes" icon={IconPlayerPlay} isRadioGroup={false}>
         <SettingsSwitch
           label="Auto-play next"
-          hint="Adds the next episode to the queue when one starts."
+          hint="Plays the next episode when one ends, and queues it."
           isOn={prefs.video.autoEnqueueNext}
           onToggle={() =>
             setVideo({ autoEnqueueNext: !prefs.video.autoEnqueueNext })
