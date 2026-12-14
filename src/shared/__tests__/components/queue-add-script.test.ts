@@ -4,7 +4,10 @@
  *
  * @module shared/__tests__/components/queue-add-script
  */
-import { QUEUE_ADD_EVENT } from '@components/queue-add-button/events'
+import {
+  QUEUE_ADD_EVENT,
+  takeHeldQueueAdd,
+} from '@components/queue-add-button/events'
 import { initQueueAdd } from '@components/queue-add-button/script'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -53,5 +56,29 @@ describe('initQueueAdd', () => {
     document.getElementById('ok')?.click()
     window.removeEventListener(QUEUE_ADD_EVENT, onAdd)
     expect(onAdd).not.toHaveBeenCalled()
+  })
+
+  it('holds the request until the shell, still hydrating, takes it', () => {
+    document.body.innerHTML = `<button id="b" data-queue-add="anime"
+      data-queue-mal-id="1" data-queue-title="Bebop">x</button>`
+    dispose = initQueueAdd()
+    document.getElementById('b')?.click()
+    expect(takeHeldQueueAdd()).toEqual({
+      kind: 'anime',
+      malId: 1,
+      title: 'Bebop',
+    })
+    expect(takeHeldQueueAdd()).toBeUndefined()
+  })
+
+  it('holds nothing once a listener answers', () => {
+    document.body.innerHTML = `<button id="b" data-queue-add="anime"
+      data-queue-mal-id="1" data-queue-title="Bebop">x</button>`
+    dispose = initQueueAdd()
+    const answer = (event: Event) => event.preventDefault()
+    window.addEventListener(QUEUE_ADD_EVENT, answer)
+    document.getElementById('b')?.click()
+    window.removeEventListener(QUEUE_ADD_EVENT, answer)
+    expect(takeHeldQueueAdd()).toBeUndefined()
   })
 })

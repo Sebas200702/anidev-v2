@@ -7,7 +7,7 @@
  * that sits over a card link never follows the link. The request goes to the
  * player shell as {@link QUEUE_ADD_EVENT}.
  */
-import { QUEUE_ADD_EVENT } from './events'
+import { holdQueueAdd, QUEUE_ADD_EVENT } from './events'
 import { readQueueAddRequest } from './request'
 
 const onClick = (event: MouseEvent): void => {
@@ -19,9 +19,11 @@ const onClick = (event: MouseEvent): void => {
   event.stopPropagation()
   const request = readQueueAddRequest(button.dataset)
   if (!request) return
-  globalThis.dispatchEvent(
-    new CustomEvent(QUEUE_ADD_EVENT, { detail: request })
+  const isUnanswered = globalThis.dispatchEvent(
+    new CustomEvent(QUEUE_ADD_EVENT, { detail: request, cancelable: true })
   )
+  // The shell has not hydrated yet: it takes the request when it mounts.
+  if (isUnanswered) holdQueueAdd(request)
 }
 
 /**

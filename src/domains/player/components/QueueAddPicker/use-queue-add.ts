@@ -9,10 +9,12 @@
 import {
   QUEUE_ADD_EVENT,
   type QueueAddEvent,
+  takeHeldQueueAdd,
 } from '@components/queue-add-button/events'
 import type {
   AnimeQueueAdd,
   MangaQueueAdd,
+  QueueAddRequest,
 } from '@components/queue-add-button/request'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { addRequestNow } from './direct-add'
@@ -44,8 +46,7 @@ export const useQueueAdd = (): QueueAddState => {
   }, [])
   const closePicker = useCallback(() => setRequest(null), [])
   useEffect(() => {
-    const onAdd = (event: Event) => {
-      const detail = (event as QueueAddEvent).detail
+    const handle = (detail: QueueAddRequest) => {
       if (detail.kind === 'anime' || detail.kind === 'manga') {
         setRequest(detail)
         return
@@ -53,7 +54,14 @@ export const useQueueAdd = (): QueueAddState => {
       const message = addRequestNow(detail)
       if (message) showToast(message)
     }
+    const onAdd = (event: Event) => {
+      event.preventDefault()
+      handle((event as QueueAddEvent).detail)
+    }
     window.addEventListener(QUEUE_ADD_EVENT, onAdd)
+    // A press made while the shell was still hydrating.
+    const held = takeHeldQueueAdd()
+    if (held) handle(held)
     return () => {
       window.removeEventListener(QUEUE_ADD_EVENT, onAdd)
       clearTimeout(timer.current)

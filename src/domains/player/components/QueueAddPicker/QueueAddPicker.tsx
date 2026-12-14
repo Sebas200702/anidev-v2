@@ -59,14 +59,9 @@ export function QueueAddPicker({
           entries={list.entries}
           selected={selected}
           onToggle={(key, isRange) => {
-            setSelected((current) =>
-              toggleSelection(
-                current,
-                keys,
-                key,
-                isRange ? anchor.current : undefined
-              )
-            )
+            // Read the anchor now: the updater runs after it moves.
+            const from = isRange ? anchor.current : undefined
+            setSelected((current) => toggleSelection(current, keys, key, from))
             anchor.current = key
           }}
           onSelectAll={() => setSelected(new Set(keys))}

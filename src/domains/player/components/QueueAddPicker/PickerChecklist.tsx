@@ -60,8 +60,14 @@ export function PickerChecklist({
           const isOn = selected.has(entry.key)
           return (
             <li key={entry.key}>
+              {/* biome-ignore lint/a11y/useKeyWithClickEvents: the label takes pointer clicks itself (a forwarded click loses shift); the checkbox inside still answers Space */}
               <label
-                className={`flex cursor-pointer items-center gap-3 rounded-editorial border px-3 py-2 transition-colors ${isOn ? 'border-brand-700 bg-brand-950' : 'border-transparent hover:bg-white/5'}`}
+                onClick={(event) => {
+                  if (event.target instanceof HTMLInputElement) return
+                  event.preventDefault()
+                  onToggle(entry.key, event.shiftKey)
+                }}
+                className={`flex cursor-pointer items-center select-none gap-3 rounded-editorial border px-3 py-2 transition-colors ${isOn ? 'border-brand-700 bg-brand-950' : 'border-transparent hover:bg-white/5'}`}
               >
                 <input
                   type="checkbox"
