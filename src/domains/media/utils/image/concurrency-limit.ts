@@ -1,0 +1,46 @@
+/**
+ * Bounded concurrency for CPU-heavy image work.
+ *
+ * @module domains/media/utils/image/concurrency-limit
+ * @remarks
+ * A gallery can miss the cache for hundreds of images at once. Sharp already
+ * runs off the event loop, but every decode/encode competes for the same
+ * cores as the app itself, so unbounded parallelism pins the CPU. This FIFO
+ * limiter lets at most {@link MAX_CONCURRENT_OPTIMIZATIONS} run at a time and
+ * queues the rest (cache hits never reach it).
+ */
+import { MAX_CONCURRENT_OPTIMIZATIONS } from '@media/constants'
+
+/**
+ * Creates a FIFO limiter that runs at most `limit` tasks at once.
+ *
+ * @param limit - Maximum simultaneous tasks (values below 1 are treated as 1)
+ * @returns A `run` function wrapping a task; it resolves/rejects with the task's outcome
+ */
+export const createConcurrencyLimiter = (limit: number) => {
+  const max = Math.max(1, Math.floor(limit))
+  let active = 0
+  const waiting: Array<() => void> = []
+
+  const release = () => {
+    active -= 1
+    waiting.shift()?.()
+  }
+
+  return async <T>(task: () => Promise<T>): Promise<T> => {
+    if (active >= max) {
+      await new Promise<void>((resolve) => waiting.push(resolve))
+    }
+    active += 1
+    try {
+      return await task()
+    } finally {
+      release()
+    }
+  }
+}
+
+/** Process-wide limiter shared by every image optimization. */
+export const runOptimization = createConcurrencyLimiter(
+  MAX_CONCURRENT_OPTIMIZATIONS
+)

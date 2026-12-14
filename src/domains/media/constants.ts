@@ -156,3 +156,26 @@ export const SHARP_CONCURRENCY = 1
  * cache only duplicates them in process memory (RSS) without extra hits.
  */
 export const IS_SHARP_CACHE_ENABLED = false
+
+/**
+ * Image optimizations (Sharp decode + encode) allowed to run at once.
+ *
+ * @remarks
+ * Extra cache misses wait in a FIFO queue instead of competing for the CPU,
+ * so a gallery of hundreds of images cannot starve the app. Each one still
+ * uses {@link SHARP_CONCURRENCY} libvips thread.
+ */
+export const MAX_CONCURRENT_OPTIMIZATIONS = 2
+
+/**
+ * Widths (px) an optimized image is snapped up to.
+ *
+ * @remarks
+ * Arbitrary `w` values each create a distinct cached variant and a fresh
+ * Sharp run. Rounding up to the next bucket (the same set the client uses
+ * for `srcset`, plus the 16 px blur-up and a few small sizes) bounds the
+ * number of variants per image. Widths above the last bucket are kept.
+ */
+export const OPTIMIZE_WIDTH_BUCKETS = [
+  16, 32, 64, 96, 160, 240, 320, 480, 640, 960, 1280, 1920, 2048,
+] as const
