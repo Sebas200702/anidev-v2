@@ -10,7 +10,12 @@ import type {
   ArtistThemeStatsRow,
   ArtistYearRow,
 } from '@music/types'
-import { buildYearBars, formatBirthday, parseArtistAbout } from './helpers'
+import {
+  buildYearBars,
+  extractArtistBio,
+  formatBirthday,
+  parseArtistAbout,
+} from './helpers'
 
 /** Rows the page payload is built from. */
 export interface MapArtistDetailInput {
@@ -55,6 +60,7 @@ export const mapArtistDetail = ({
           }),
     backdropUrl: backdropUrl ?? null,
     birthday: formatBirthday(birthday) ?? null,
+    bio: extractArtistBio(about),
     info,
     links,
     ...stats,

@@ -17,6 +17,8 @@ import { z } from 'zod'
  * ```
  */
 export const musicArtistSchema = z.object({
+  /** Artist row id (links `/artist/:id`); absent on details cached before it. */
+  id: z.number().optional(),
   name: z.string(),
   malId: z.number(),
 })

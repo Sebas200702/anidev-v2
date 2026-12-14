@@ -1,9 +1,9 @@
 /**
- * Unit tests for the song title block helpers.
+ * Unit tests for the song eyebrow label.
  *
- * @module domains/music/__tests__/components/song-title-block
+ * @module domains/music/__tests__/mappers/song-eyebrow
  */
-import { buildSongEyebrow } from '@music/components/song-title-block/helpers'
+import { buildSongEyebrow } from '@music/mappers/song-page-blocks'
 import { describe, expect, it } from 'vitest'
 
 describe('buildSongEyebrow', () => {
