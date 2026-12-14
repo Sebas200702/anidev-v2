@@ -17,7 +17,7 @@ import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
  * carousel pools, so clearing `anime:carousel:*` resets both. The pool is
  * cached; the pick is drawn per request.
  *
- * **TTL:** {@link CacheTtl.Medium} (3600 s)
+ * **TTL:** {@link CacheTtl.Long} (86400 s)
  *
  * @see {@link animeFeatureService}
  */
@@ -35,14 +35,14 @@ export const animeFeatureCache = {
     return cacheGet<AnimeFeaturePool>(this.key(kind, criteria))
   },
 
-  /** Stores a pool for {@link CacheTtl.Medium}. */
+  /** Stores a pool for {@link CacheTtl.Long}. */
   async set(
     kind: AnimeFeatureKind,
     criteria: CarouselCriteria,
     value: AnimeFeaturePool
   ): Promise<void> {
     return cacheSet<AnimeFeaturePool>(this.key(kind, criteria), value, {
-      ttlSeconds: CacheTtl.Medium,
+      ttlSeconds: CacheTtl.Long,
     })
   },
 }

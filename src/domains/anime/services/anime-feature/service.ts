@@ -34,6 +34,12 @@ import { rotateFeature } from '@anime/utils/rotate-artwork'
 import { withCache } from '@lib/cache'
 import { pickOne, type RandomSource } from '@utils/random'
 
+/** Both home feature blocks, each `undefined` when it failed or found nothing. */
+export interface HomeFeatures {
+  spotlight?: AnimeFeature
+  banner?: AnimeFeature
+}
+
 /** Eligible anime for a block, relaxing the theme until enough remain. */
 const loadEligible = async (
   kind: AnimeFeatureKind,
@@ -72,6 +78,30 @@ const buildPool = async (
   }
 }
 
+/** Draws a theme and loads (or reads from cache) the block's candidate pool. */
+const loadPool = (kind: AnimeFeatureKind, random: RandomSource) => {
+  const criteria = pickCarouselCriteria(random)
+  return withCache({
+    key: animeFeatureCache.key(kind, criteria),
+    getCache: () => animeFeatureCache.get(kind, criteria),
+    setCache: (_, value) => animeFeatureCache.set(kind, criteria, value),
+    compute: () => buildPool(kind, criteria),
+  })
+}
+
+/** Picks one anime of a pool, preferring those not already on the page. */
+const pickFromPool = (
+  pool: AnimeFeaturePool,
+  random: RandomSource,
+  excludeIds: readonly number[]
+): AnimeFeature | undefined => {
+  const fresh = pool.items.filter(({ malId }) => !excludeIds.includes(malId))
+  const candidates = fresh.length ? fresh : pool.items
+  return candidates.length
+    ? rotateFeature(pickOne(candidates, random), random)
+    : undefined
+}
+
 export const animeFeatureService = {
   /**
    * Draws the anime of one feature block.
@@ -87,17 +117,41 @@ export const animeFeatureService = {
     random: RandomSource = Math.random,
     excludeIds: readonly number[] = []
   ): Promise<AnimeFeature | undefined> {
-    const criteria = pickCarouselCriteria(random)
-    const pool = await withCache({
-      key: animeFeatureCache.key(kind, criteria),
-      getCache: () => animeFeatureCache.get(kind, criteria),
-      setCache: (_, value) => animeFeatureCache.set(kind, criteria, value),
-      compute: () => buildPool(kind, criteria),
-    })
-    const fresh = pool.items.filter(({ malId }) => !excludeIds.includes(malId))
-    const candidates = fresh.length ? fresh : pool.items
-    return candidates.length
-      ? rotateFeature(pickOne(candidates, random), random)
-      : undefined
+    return pickFromPool(await loadPool(kind, random), random, excludeIds)
+  },
+
+  /**
+   * Draws the spotlight and the banner, loading both pools concurrently.
+   *
+   * @param random - Uniform source (default `Math.random`)
+   * @param excludeIds - Anime already on the page (the carousel slides)
+   * @returns Both blocks; the banner skips the spotlight's anime. A block
+   * whose pool fails to load comes back `undefined` instead of failing the
+   * other one.
+   *
+   * @remarks
+   * Only the pool loads are independent; the picks stay ordered so the banner
+   * can skip the spotlight.
+   */
+  async getFeatures(
+    random: RandomSource = Math.random,
+    excludeIds: readonly number[] = []
+  ): Promise<HomeFeatures> {
+    const [spotlightPool, bannerPool] = await Promise.allSettled([
+      loadPool('spotlight', random),
+      loadPool('banner', random),
+    ])
+    const spotlight =
+      spotlightPool.status === 'fulfilled'
+        ? pickFromPool(spotlightPool.value, random, excludeIds)
+        : undefined
+    const banner =
+      bannerPool.status === 'fulfilled'
+        ? pickFromPool(bannerPool.value, random, [
+            ...excludeIds,
+            ...(spotlight ? [spotlight.malId] : []),
+          ])
+        : undefined
+    return { spotlight, banner }
   },
 }

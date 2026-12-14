@@ -61,4 +61,57 @@ describe('animeFeatureService.getFeature', () => {
 
     expect(feature).toEqual({ malId: 3 })
   })
+
+  it('keeps the single-block contract: undefined when the pool is empty', async () => {
+    getPopularWithMedia.mockResolvedValue([])
+
+    expect(await animeFeatureService.getFeature('banner', () => 0)).toBe(
+      undefined
+    )
+  })
+})
+
+describe('animeFeatureService.getFeatures', () => {
+  it('starts both pool loads before either resolves', async () => {
+    const releases: Array<() => void> = []
+    getPopularWithMedia.mockReset()
+    getPopularWithMedia.mockImplementation(
+      () =>
+        new Promise((resolve) =>
+          releases.push(() => resolve(rows(1, 2, 3, 4, 5, 6)))
+        )
+    )
+
+    const pending = animeFeatureService.getFeatures(() => 0)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(getPopularWithMedia).toHaveBeenCalledTimes(2)
+    for (const release of releases) release()
+    await pending
+  })
+
+  it('keeps the banner off the spotlight and the excluded anime', async () => {
+    getPopularWithMedia.mockReset()
+    getPopularWithMedia.mockResolvedValue(rows(1, 2, 3, 4, 5, 6))
+
+    const { spotlight, banner } = await animeFeatureService.getFeatures(
+      () => 0,
+      [1]
+    )
+
+    expect(spotlight).toEqual({ malId: 2 })
+    expect(banner).toEqual({ malId: 3 })
+  })
+
+  it('still returns the other block when one pool fails', async () => {
+    getPopularWithMedia.mockReset()
+    getPopularWithMedia
+      .mockRejectedValueOnce(new Error('down'))
+      .mockResolvedValue(rows(1, 2, 3, 4, 5, 6))
+
+    const { spotlight, banner } = await animeFeatureService.getFeatures(() => 0)
+
+    expect(spotlight).toBe(undefined)
+    expect(banner).toEqual({ malId: 1 })
+  })
 })
