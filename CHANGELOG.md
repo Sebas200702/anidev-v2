@@ -3,6 +3,13 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.44.0](https://github.com/Sebas200702/anidev-v2/compare/v0.43.4...v0.44.0) (2026-12-14)
+
+### Features
+
+- **anime:** franchise watch order with quick access to every season/part ([79cd217](https://github.com/Sebas200702/anidev-v2/commit/79cd217665a1c0435c7663a266b4c96c07c2dc95))
+- **anime:** hero shortcut to the watch order and full current title ([3d1c1d7](https://github.com/Sebas200702/anidev-v2/commit/3d1c1d7feebfb2d45a730c03f89f944d4192b06d))
+
 ## [0.43.4](https://github.com/Sebas200702/anidev-v2/compare/v0.43.3...v0.43.4) (2026-12-14)
 
 ### Performance Improvements
