@@ -3,6 +3,13 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.43.4](https://github.com/Sebas200702/anidev-v2/compare/v0.43.3...v0.43.4) (2026-12-14)
+
+### Performance Improvements
+
+- **middleware:** add Server-Timing header with db and cache breakdown ([f42d0a2](https://github.com/Sebas200702/anidev-v2/commit/f42d0a2bf23d0e4f594626d1d5495a6e3a518bbe))
+- **middleware:** cache anonymous home HTML at the edge for one hour ([68d4f5e](https://github.com/Sebas200702/anidev-v2/commit/68d4f5e84fcc3d79cc0145a93f1796af59e43e7b))
+
 ## [0.43.3](https://github.com/Sebas200702/anidev-v2/compare/v0.43.2...v0.43.3) (2026-12-14)
 
 ### Bug Fixes
