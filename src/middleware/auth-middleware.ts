@@ -27,6 +27,7 @@ import {
   getClientIp,
   resolveRateLimit,
 } from '@middleware/rate-limit'
+import { applyHtmlCache } from '@middleware/html-cache'
 import { applySecurityHeaders } from '@middleware/security-headers'
 import { clearSession, hasAuthCookie } from '@middleware/session-cookies'
 import { initAstroSentry } from '@lib/monitoring/sentry'
@@ -59,16 +60,6 @@ const SESSION_FREE_PREFIXES = ['/media/', '/api/health', '/showcase']
  * @throws May propagate errors from {@link resolveAuthActor} when the auth
  * service fails unexpectedly; network and database errors are not swallowed here.
  *
- * @example
- * ```typescript
- * // Loaded by Astro from src/middleware/index.ts (registered once)
- * // In a page or API route:
- * export const GET = ({ locals }) => {
- *   if (!locals.user) return new Response('Unauthorized', { status: 401 })
- *   return new Response(`Hello ${locals.user.name}`)
- * }
- * ```
- *
  * @see {@link requestSessionMiddleware} legacy alias
  * @see {@link isPublicRoute} for protected vs public path classification
  */
@@ -81,6 +72,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
       : crypto.randomUUID()
   context.locals.requestId = requestId
   const startedAt = Date.now()
+  const hasCookie = hasAuthCookie(context.request.headers.get('cookie'))
 
   const finish = <T>(response: T): T => {
     const status = response instanceof Response ? response.status : 'unknown'
@@ -95,7 +87,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
       },
       'request'
     )
-    return applySecurityHeaders(response, requestId)
+    const cached = applyHtmlCache(response, {
+      method: context.request.method,
+      pathname,
+      hasAuthCookie: hasCookie,
+    })
+    return applySecurityHeaders(cached, requestId)
   }
 
   const rateLimit = resolveRateLimit(
@@ -121,7 +118,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const isSessionFree = SESSION_FREE_PREFIXES.some((prefix) =>
     pathname.startsWith(prefix)
   )
-  if (isSessionFree || !hasAuthCookie(context.request.headers.get('cookie'))) {
+  if (isSessionFree || !hasCookie) {
     clearSession(context.locals)
     return finish(await next())
   }
