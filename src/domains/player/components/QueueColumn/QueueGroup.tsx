@@ -22,6 +22,11 @@ export interface QueueGroupProps {
   listRef?: Ref<HTMLUListElement>
   /** Ghost button at the right of the heading, for example "Clear". */
   action?: { label: string; onClick: () => void }
+  /** Classes of the section, e.g. its share of the column. */
+  className?: string
+  /** Classes of the box around the rows, e.g. its own scroll. */
+  listClassName?: string
+  scrollRef?: Ref<HTMLDivElement>
 }
 
 const dragVars = ({ rect }: DragState) =>
@@ -41,6 +46,9 @@ export function QueueGroup({
   drag,
   listRef,
   action,
+  className,
+  listClassName,
+  scrollRef,
 }: Readonly<QueueGroupProps>) {
   if (rows.length === 0) return null
   const others = rows.filter((row) => row.uid !== drag?.uid)
@@ -54,7 +62,7 @@ export function QueueGroup({
     />
   ) : null
   return (
-    <section className="flex flex-col gap-2">
+    <section className={`flex min-h-0 flex-col gap-2 ${className ?? ''}`}>
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-label text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
           {title}
@@ -69,20 +77,25 @@ export function QueueGroup({
           </button>
         ) : null}
       </div>
-      <ul ref={listRef} className="flex flex-col gap-1">
-        {rows.map((row, index) => (
-          <Fragment key={row.uid}>
-            {row.uid === slotUid ? placeholder : null}
-            <QueueRow
-              {...row}
-              onSelect={onSelect}
-              editing={editing?.(index)}
-              dragStyle={row.uid === drag?.uid ? dragVars(drag) : undefined}
-            />
-          </Fragment>
-        ))}
-        {drag && slotUid === undefined ? placeholder : null}
-      </ul>
+      <div
+        ref={scrollRef}
+        className={`flex min-h-0 flex-col ${listClassName ?? ''}`}
+      >
+        <ul ref={listRef} className="flex flex-col gap-1">
+          {rows.map((row, index) => (
+            <Fragment key={row.uid}>
+              {row.uid === slotUid ? placeholder : null}
+              <QueueRow
+                {...row}
+                onSelect={onSelect}
+                editing={editing?.(index)}
+                dragStyle={row.uid === drag?.uid ? dragVars(drag) : undefined}
+              />
+            </Fragment>
+          ))}
+          {drag && slotUid === undefined ? placeholder : null}
+        </ul>
+      </div>
     </section>
   )
 }

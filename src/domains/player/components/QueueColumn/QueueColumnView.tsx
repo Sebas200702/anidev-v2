@@ -13,7 +13,6 @@ import { useEffect, useRef } from 'react'
 import { QueueControls } from './QueueControls'
 import { QueueGroup } from './QueueGroup'
 import type { QueueRowData, QueueRowEditing } from './QueueRow'
-import { canAnimateScroll, scrollRowIntoView } from './scroll-current'
 import { useQueueDrag } from './use-queue-drag'
 
 /** Everything the column can do to the queue. */
@@ -51,6 +50,11 @@ export interface QueueColumnViewProps {
   actions: QueueActions
 }
 
+/** Up next and History each scroll on their own, 3 : 2 of the column; one
+ * alone takes all of it. */
+const SHARE = { upcoming: 'flex-[3_1_0%]', history: 'flex-[2_1_0%]' }
+const LIST_SCROLL = 'scrollbar-plain overflow-y-auto pr-1'
+
 /** Queue list with its groups and controls. */
 export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
   const { current, upcoming, history, actions } = props
@@ -60,9 +64,8 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
   const currentUid = current?.uid
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs on item change
   useEffect(() => {
-    const scroller = scrollerRef.current
-    const row = scroller?.querySelector<HTMLElement>('[aria-current="true"]')
-    if (scroller && row) scrollRowIntoView(scroller, row, canAnimateScroll())
+    // Now playing sits above the lists; a new item starts Up next at its top.
+    scrollerRef.current?.scrollTo({ top: 0 })
   }, [currentUid])
   const isEmpty = !current && upcoming.length === 0 && history.length === 0
   const editing = (index: number): QueueRowEditing => ({
@@ -95,11 +98,7 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
           Playing from · {props.playingFrom}
         </span>
       ) : null}
-      <div
-        ref={scrollerRef}
-        data-queue-list
-        className="scrollbar-plain flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pr-1"
-      >
+      <div data-queue-list className="flex min-h-0 flex-1 flex-col gap-4">
         {isEmpty ? (
           <div className="flex flex-col items-center gap-2.5 px-6 py-10 text-center text-neutral-300">
             <span className="grid size-14 place-items-center rounded-editorial border-2 border-dashed border-border-strong text-neutral-400">
@@ -123,13 +122,18 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
               editing={editing}
               drag={drag}
               listRef={listRef}
+              scrollRef={scrollerRef}
               action={{ label: 'Clear', onClick: actions.onClear }}
+              className={SHARE.upcoming}
+              listClassName={LIST_SCROLL}
             />
             <QueueGroup
               title={`History · ${history.length}`}
               rows={history}
               onSelect={actions.onSelect}
               action={{ label: 'Clear', onClick: actions.onClearHistory }}
+              className={SHARE.history}
+              listClassName={LIST_SCROLL}
             />
           </>
         )}
