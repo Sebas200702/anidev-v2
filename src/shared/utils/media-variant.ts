@@ -18,11 +18,10 @@ const LQIP_QUALITY = 1
 
 /**
  * Candidate widths of a responsive `/media` image. The browser picks the
- * smallest one covering the slot (`sizes` × device pixel ratio).
+ * smallest one covering the slot (`sizes` × device pixel ratio). Kept to five
+ * widths so each image has few distinct variants to optimize and cache.
  */
-export const MEDIA_SRCSET_WIDTHS = [
-  96, 160, 240, 320, 480, 640, 960, 1280, 1920,
-] as const
+export const MEDIA_SRCSET_WIDTHS = [160, 320, 640, 960, 1920] as const
 
 /** Candidates up to `max` px: skips copies the source cannot fill. */
 export const mediaWidthsUpTo = (max: number): number[] =>

@@ -84,7 +84,7 @@ describe('toMediaSrcSet', () => {
 
 describe('mediaWidthsUpTo', () => {
   it('caps the candidates at the source width', () => {
-    expect(mediaWidthsUpTo(480)).toEqual([96, 160, 240, 320, 480])
-    expect(mediaWidthsUpTo(500)).toEqual([96, 160, 240, 320, 480])
+    expect(mediaWidthsUpTo(480)).toEqual([160, 320])
+    expect(mediaWidthsUpTo(700)).toEqual([160, 320, 640])
   })
 })
