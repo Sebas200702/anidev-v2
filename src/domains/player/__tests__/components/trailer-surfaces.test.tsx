@@ -4,6 +4,7 @@
  * @module domains/player/__tests__/components/trailer-surfaces
  */
 import { TrailerDockBarView } from '@player/components/TrailerDockBar'
+import { FullscreenQueuePanel } from '@player/components/EpisodeFullscreenBar/FullscreenQueuePanel'
 import { TrailerFullscreenBarView } from '@player/components/TrailerFullscreenBar'
 import { TrailerLinkPanelView } from '@player/components/TrailerLinkPanel'
 import { TrailerStageView } from '@player/components/TrailerStage'
@@ -149,5 +150,47 @@ describe('TrailerLinkPanelView', () => {
     expect(html).toContain('ID tR8YH0G67Rk')
     expect(html).toContain('Starts at 00:15')
     expect(html).not.toContain('disabled=""')
+  })
+})
+
+describe('fullscreen queue on every kind', () => {
+  it('the trailer fullscreen bar opens the queue panel', () => {
+    const html = renderToStaticMarkup(
+      <TrailerFullscreenBarView
+        status="playing"
+        position={10}
+        duration={90}
+        positionLabel="00:10"
+        durationLabel="01:30"
+        isMuted={false}
+        youtubeUrl="https://www.youtube.com/watch?v=x"
+        isHidden={false}
+        isQueueOpen
+        onQueue={noop}
+        queuePanel={<aside data-fullscreen-queue />}
+        onToggle={noop}
+        onSeek={noop}
+        onToggleMute={noop}
+        onFullscreen={noop}
+      />
+    )
+    expect(html).toContain('aria-label="Queue"')
+    expect(html).toContain('aria-expanded="true"')
+    expect(html).toContain('data-fullscreen-queue')
+  })
+
+  it('the panel opens under a top bar (manga) or over a bottom bar', () => {
+    const below = renderToStaticMarkup(
+      <FullscreenQueuePanel placement="below" onClose={noop}>
+        <p />
+      </FullscreenQueuePanel>
+    )
+    expect(below).toContain('top-16')
+    const above = renderToStaticMarkup(
+      <FullscreenQueuePanel onClose={noop}>
+        <p />
+      </FullscreenQueuePanel>
+    )
+    expect(above).toContain('bottom-full')
   })
 })

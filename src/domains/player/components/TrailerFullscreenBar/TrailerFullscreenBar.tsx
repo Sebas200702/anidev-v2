@@ -9,6 +9,8 @@
  */
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { playbackControls } from '@player/services/coordinator'
+import { FullscreenQueuePanel } from '@player/components/EpisodeFullscreenBar/FullscreenQueuePanel'
+import { QueueColumn } from '@player/components/QueueColumn'
 import { useSettingsAside } from '@player/services/settings-aside'
 import {
   useCurrentItem,
@@ -45,6 +47,7 @@ export function TrailerFullscreenBar({ target }: TrailerFullscreenBarProps) {
   const isMuted = usePlayerStore((state) => state.prefs.isMuted)
   const [isIdle, setIsIdle] = useState(false)
   const isSettingsOpen = useSettingsAside((state) => state.isOpen)
+  const [isQueueOpen, setIsQueueOpen] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   useEffect(() => {
@@ -73,7 +76,18 @@ export function TrailerFullscreenBar({ target }: TrailerFullscreenBarProps) {
       durationLabel={formatClock(duration)}
       isMuted={isMuted}
       youtubeUrl={buildYouTubeWatchUrl(item.payload.youtubeId, position)}
-      isHidden={isIdle && status === 'playing' && !isSettingsOpen}
+      isHidden={
+        isIdle && status === 'playing' && !isSettingsOpen && !isQueueOpen
+      }
+      isQueueOpen={isQueueOpen}
+      onQueue={() => setIsQueueOpen((isOpen) => !isOpen)}
+      queuePanel={
+        isQueueOpen ? (
+          <FullscreenQueuePanel onClose={() => setIsQueueOpen(false)}>
+            <QueueColumn />
+          </FullscreenQueuePanel>
+        ) : null
+      }
       onToggle={playbackControls.toggle}
       onSeek={playbackControls.seek}
       onToggleMute={toggleMute}

@@ -4,8 +4,8 @@
  * @module domains/player/components/EpisodeFullscreenBar/FullscreenQueuePanel
  * @remarks
  * The queue drawer lives outside the media layer, so it cannot show while the
- * layer is fullscreen. This panel is rendered inside the fullscreen bar (which
- * is inside the layer) and frames the same queue list. Escape and the close
+ * layer is fullscreen. This panel is rendered inside the fullscreen chrome of
+ * every kind (inside the layer) and frames the same queue list. Escape and the close
  * button dismiss it. Presentational: the list comes as `children`.
  */
 import { IconX } from '@tabler/icons-react'
@@ -15,12 +15,18 @@ import { type KeyboardEvent, type ReactNode, useEffect, useRef } from 'react'
 export interface FullscreenQueuePanelProps {
   children: ReactNode
   onClose: () => void
+  /**
+   * `above` a bottom bar (episode, music, trailer), or `below` the manga
+   * reader's top bar.
+   */
+  placement?: 'above' | 'below'
 }
 
 /** Popover that frames the queue above the fullscreen bar. */
 export function FullscreenQueuePanel({
   children,
   onClose,
+  placement = 'above',
 }: Readonly<FullscreenQueuePanelProps>) {
   const panelRef = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -38,7 +44,9 @@ export function FullscreenQueuePanel({
       aria-label="Queue"
       data-fullscreen-queue
       onKeyDown={onKeyDown}
-      className="border-border-strong bg-surface-raised shadow-lift focus-visible:outline-focus rounded-editorial absolute right-4 bottom-full mb-2 flex max-h-[60dvh] w-[400px] max-w-[calc(100%-2rem)] flex-col border-2 focus-visible:outline-2 max-sm:right-3"
+      className={`border-border-strong bg-surface-raised shadow-lift focus-visible:outline-focus rounded-editorial pointer-events-auto absolute right-4 flex max-h-[60dvh] w-[400px] max-w-[calc(100%-2rem)] flex-col border-2 focus-visible:outline-2 max-sm:right-3 ${
+        placement === 'below' ? 'top-16 z-30' : 'bottom-full mb-2'
+      }`}
     >
       <div className="flex justify-end px-2 pt-2">
         <button

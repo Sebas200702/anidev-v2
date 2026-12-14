@@ -8,7 +8,9 @@
  * Hidden chrome leaves only the progress hairline (FIG. 10).
  */
 import { useMangaBarProps } from '@player/components/MangaDockBar/use-bar-props'
-import { openQueue } from '@player/components/QueueDrawer'
+import { FullscreenQueuePanel } from '@player/components/EpisodeFullscreenBar/FullscreenQueuePanel'
+import { QueueColumn } from '@player/components/QueueColumn'
+import { useState } from 'react'
 import {
   toggleSettings,
   useSettingsAside,
@@ -23,12 +25,6 @@ import { getMangaControls, useMangaSession } from './use-manga-session'
 /** Strips the leading zero of the three-digit counter (`007` becomes `07`). */
 const shortCounter = (counter: string) => counter.replace(/\b0(\d\d)\b/g, '$1')
 
-/** Closes fullscreen first: the queue lives outside the media layer. */
-const showQueue = () => {
-  if (!document.fullscreenElement) return openQueue()
-  void document.exitFullscreen().then(openQueue)
-}
-
 /** Top and bottom chrome while reading fullscreen. */
 export function ImmersiveBars() {
   const bar = useMangaBarProps()
@@ -36,6 +32,7 @@ export function ImmersiveBars() {
   const state = useMangaSession((s) => s)
   const isSettingsOpen = useSettingsAside((s) => s.isOpen)
   const controls = getMangaControls()
+  const [isQueueOpen, setIsQueueOpen] = useState(false)
   if (!bar || item?.kind !== 'manga') return null
   return (
     <>
@@ -45,8 +42,16 @@ export function ImmersiveBars() {
         isSettingsOpen={isSettingsOpen}
         onExit={toggleImmersive}
         onSettings={toggleSettings}
-        onQueue={showQueue}
+        onQueue={() => setIsQueueOpen((isOpen) => !isOpen)}
       />
+      {isQueueOpen ? (
+        <FullscreenQueuePanel
+          placement="below"
+          onClose={() => setIsQueueOpen(false)}
+        >
+          <QueueColumn />
+        </FullscreenQueuePanel>
+      ) : null}
       <ImmersiveBottomBar
         position={bar.position}
         total={bar.total}
