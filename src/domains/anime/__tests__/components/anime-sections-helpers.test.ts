@@ -71,8 +71,17 @@ describe('buildMusicRows', () => {
       meta: 'No. 1 · Eps 1-25',
       audioUrl: '/media/music/1/audio',
       imageUrl: '/media/music/1/cover?w=160',
+      href: '/music/1',
     })
     expect(rows.map(({ badge }) => badge)).toEqual(['OP', 'ED', 'ED'])
+  })
+
+  it('links a theme to its song page only when its track is known', () => {
+    const [row] = buildMusicRows({
+      openings: [theme({ audioUrl: undefined })],
+      endings: [],
+    })
+    expect(row?.href).toBeUndefined()
   })
 
   it('omits missing episodes and prefers linked artists over the title', () => {

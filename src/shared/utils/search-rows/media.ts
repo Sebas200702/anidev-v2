@@ -3,7 +3,7 @@
  *
  * @module shared/utils/search-rows/media
  */
-import { buildFullSearchHref, isRaw, joinMeta, positive, text } from './guards'
+import { isRaw, joinMeta, positive, text } from './guards'
 import type { Raw } from './guards'
 import type { QuickSearchRow, QuickSearchStream } from './types'
 
@@ -82,7 +82,7 @@ const toStreams = (value: unknown): QuickSearchStream[] =>
         .filter(({ provider, url }) => provider && url)
     : []
 
-/** Music: OP/ED badge, artists, the anime it belongs to and playback. */
+/** Music: OP/ED badge, artists, the anime it belongs to, playback and the song page link. */
 export const toMusicRow = (raw: Raw): QuickSearchRow | null => {
   const title = text(raw.title)
   if (!title || typeof raw.id !== 'number') return null
@@ -102,9 +102,7 @@ export const toMusicRow = (raw: Raw): QuickSearchRow | null => {
     thumb: 'square',
     audioUrl: text(raw.audioUrl) || undefined,
     streams: toStreams(raw.streams),
-    href:
-      typeof anime?.malId === 'number'
-        ? `/anime/${anime.malId}`
-        : buildFullSearchHref(title, 'music'),
+    // The song's own page; its anime stays one click away there.
+    href: `/music/${raw.id}`,
   }
 }

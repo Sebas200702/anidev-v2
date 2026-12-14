@@ -48,7 +48,7 @@ describe('mapSearchResultRows', () => {
     expect(row.href).toBe('/manga/2')
   })
 
-  it('maps music with its badge, artists, playback and anime link', () => {
+  it('maps music with its badge, artists, playback and song page link', () => {
     const [row] = rows({
       type: 'music',
       total: 1,
@@ -72,7 +72,7 @@ describe('mapSearchResultRows', () => {
       subtitle: 'Seatbelts',
       meta: 'Cowboy Bebop',
       audioUrl: '/a.mp3',
-      href: '/anime/1',
+      href: '/music/7',
     })
   })
 

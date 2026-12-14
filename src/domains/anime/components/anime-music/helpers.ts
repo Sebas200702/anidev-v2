@@ -5,6 +5,7 @@
  */
 import type { AnimeFullDetails, AnimeMusic } from '@anime/types'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
+import { getMusicRoute, parseMusicId } from '@player/utils/music-item'
 
 const ARTIST_SEPARATOR = ' by '
 
@@ -31,6 +32,7 @@ const toRow = ({
   const range = episodes?.trim()
   const artistNames = artists.map(({ name }) => name).join(', ')
   const id = `anime-music-${type}-${order}`
+  const musicId = audioUrl ? parseMusicId(audioUrl) : undefined
   return {
     key: id,
     id,
@@ -42,6 +44,7 @@ const toRow = ({
     imageUrl: coverUrl,
     thumb: 'square',
     audioUrl,
+    ...(musicId === undefined ? {} : { href: getMusicRoute(musicId) }),
     streams: streams.map(({ provider, url }) => ({ provider, url })),
   }
 }
