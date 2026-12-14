@@ -6,10 +6,14 @@
  * @remarks
  * Server twin of `rows.ts`, which re-renders the same markup on the client
  * while providers hydrate; both share the class lists in `constants.ts`.
+ * The button over each bar's right end adds that one chapter to the queue.
  */
+import { QueueAddButton } from '@components/queue-add-button'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
 import {
+  CHAPTER_ITEM_CLASS,
   CHAPTER_NUMBER_CLASS,
+  CHAPTER_QUEUE_CLASS,
   CHAPTER_PAGES_CLASS,
   CHAPTER_ROW_CLASS,
 } from './constants'
@@ -22,15 +26,17 @@ interface Props {
     title: string | null
     pageCount: number | null
   }[]
+  /** Manga facts every row's add-to-queue request shares. */
+  queue: { title: string; language: string; artworkUrl?: string; mangaType?: string }
 }
 
-const { malId, chapters } = Astro.props as Props
+const { malId, chapters, queue } = Astro.props as Props
 ---
 
 <ol data-manga-chapter-rows class="mt-4 flex flex-col gap-2">
   {
     chapters.map((chapter) => (
-      <li>
+      <li class={CHAPTER_ITEM_CLASS}>
         <a
           href={buildChapterHref(malId, chapter.id)}
           data-chapter-id={chapter.id}
@@ -45,6 +51,10 @@ const { malId, chapters } = Astro.props as Props
             <span class={CHAPTER_PAGES_CLASS}>{chapter.pageCount} pg.</span>
           ) : null}
         </a>
+        <QueueAddButton
+          request={{ kind: 'chapter', malId, chapterId: String(chapter.id), number: chapter.number, ...queue }}
+          class={CHAPTER_QUEUE_CLASS}
+        />
       </li>
     ))
   }
