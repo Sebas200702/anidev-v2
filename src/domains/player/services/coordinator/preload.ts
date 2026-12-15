@@ -76,3 +76,25 @@ export const shouldCrossfade = (
   const remaining = duration - position
   return remaining > 0 && remaining <= crossfadeSeconds
 }
+
+/** Shortest fade the crossfade ever runs, in seconds. */
+const MIN_FADE_SECONDS = 0.5
+
+/**
+ * Fade length that still fits the outgoing track.
+ *
+ * @remarks The incoming track can start late (a slow source still loading),
+ * and a fade that outlived the outgoing track cut it off part-way down while
+ * the new one was still near silent.
+ * @example
+ * fitFadeSeconds(6, 90.4, 92) // 1.6
+ */
+export const fitFadeSeconds = (
+  seconds: number,
+  position: number,
+  duration: number
+): number => {
+  if (!Number.isFinite(duration) || duration <= 0) return seconds
+  return Math.min(seconds, Math.max(duration - position, MIN_FADE_SECONDS))
+}
+
