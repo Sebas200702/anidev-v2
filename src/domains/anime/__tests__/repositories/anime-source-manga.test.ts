@@ -56,6 +56,14 @@ describe('animeSourceMangaRepository.findSourceMangaId', () => {
     expect(params).toContain(7)
   })
 
+  it("skips empty titles so '' never matches the empty-title manga", async () => {
+    execute.mockResolvedValue({ rows: [] })
+    await animeSourceMangaRepository.findSourceMangaId(7)
+    const { sql } = rendered()
+    expect(sql).toContain("a.title <> ''")
+    expect(sql).toContain("a.title_english <> ''")
+  })
+
   it('wraps failures in an InfraError', async () => {
     execute.mockImplementation(() => {
       throw new Error('boom')
