@@ -16,7 +16,7 @@ documentation, with no behavior delta.
 
 | ID  | Specs  | Task                                                                                         | Route  | Commit |
 | --- | ------ | -------------------------------------------------------------------------------------------- | ------ | ------ |
-| T0  | S1     | Strategy document, this feature document and the roadmap entry                               | inline | —      |
+| T0  | S1     | Strategy document, this feature document and the roadmap entry                               | inline | f9df175f |
 | T1  | S1     | Model evaluation: query set, recall@1 / recall@10 for the candidate models, licence check    | —      | —      |
 | T2  | S3     | PostgreSQL image with pgvector (dev, CI, production) and the `vector` extension migration    | —      | —      |
 | T3  | S2, S3 | `anime_media_embedding` schema and HNSW index; mirror in the scraper                         | —      | —      |
