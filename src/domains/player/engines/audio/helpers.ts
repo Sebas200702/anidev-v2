@@ -34,8 +34,7 @@ export const createVideoElement = (): HTMLVideoElement => {
   video.playsInline = true
   // Stacked and transparent until its first frame, so a crossfade dissolves
   // one picture into the next instead of flashing a dark box.
-  video.className =
-    'absolute inset-0 size-full object-contain transition-opacity ease-linear'
+  video.className = 'absolute inset-0 size-full object-contain'
   return video
 }
 
