@@ -88,11 +88,11 @@ describe('characterService.search filters', () => {
       sort: 'relevance',
     })
     await expectKey(
-      'people:character:search:v2:{"language":["English","Japanese"],"limit":20,"page":1,"role":["Main","Supporting"]}',
+      'people:character:search:v3:{"language":["English","Japanese"],"limit":20,"page":1,"role":["Main","Supporting"]}',
       0
     )
     expect((cache.withStaleCache.mock.calls[1][0] as { key: string }).key).toBe(
-      'people:character:browse-count:{"language":["English","Japanese"],"role":["Main","Supporting"]}'
+      'people:character:browse-count:v2:{"language":["English","Japanese"],"role":["Main","Supporting"]}'
     )
   })
 })

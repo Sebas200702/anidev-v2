@@ -87,7 +87,7 @@ export const characterService = {
    */
   getProfile(malId: number): Promise<StaleResult<CharacterProfile>> {
     return withPeopleCache(
-      peopleCacheKey('character', 'profile', malId),
+      peopleCacheKey('character', 'profile:v2', malId),
       CacheTtl.Long,
       async () => {
         const row = await characterProfileRepository.getCharacter(malId)
@@ -113,7 +113,7 @@ export const characterService = {
   ): Promise<StaleResult<Page<CharacterAppearance>>> {
     await characterService.getProfile(malId)
     return withPeopleCache(
-      peopleCacheKey('character', 'appearances', { malId, ...page }),
+      peopleCacheKey('character', 'appearances:v2', { malId, ...page }),
       CacheTtl.Medium,
       async () => {
         const [rows, total] = await Promise.all([

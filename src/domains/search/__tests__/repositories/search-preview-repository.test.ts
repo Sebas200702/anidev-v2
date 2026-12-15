@@ -55,6 +55,16 @@ describe('searchPreviewRepository', () => {
     expect(params).toContain(52991)
   })
 
+  it('applies the parental floor to the character preview', async () => {
+    execute.mockResolvedValueOnce({ rows: [] })
+
+    await repo.getPreviewRow('characters', 1)
+
+    const { sql } = lastQuery()
+    expect(sql).toContain('FROM manga_character mc')
+    expect(sql).toContain('NOT EXISTS')
+  })
+
   it('returns undefined when the record is missing or filtered', async () => {
     execute.mockResolvedValueOnce({ rows: [] })
 
