@@ -37,6 +37,18 @@ describe('buildCarouselFilters', () => {
     expect(where(['clearart'])).toContain('clearart')
     expect(where(['clearart'])).not.toContain('banner')
   })
+
+  it('checks each media type with a correlated EXISTS, not a GROUP BY', () => {
+    const { sql } = db
+      .select({ malId: anime.malId })
+      .from(anime)
+      .where(buildCarouselFilters())
+      .toSQL()
+
+    const exists = sql.match(/exists\s+\(\s*select 1 from "anime_media"/gi)
+    expect(exists).toHaveLength(2)
+    expect(sql).not.toMatch(/group by|having/i)
+  })
 })
 
 describe('buildCarouselFilters with criteria', () => {
