@@ -28,6 +28,9 @@ export function ServerView({ props }: Readonly<{ props: LanguageMenuProps }>) {
           <SettingsOption
             key={server.id}
             label={`Server ${index + 1}`}
+            hint={
+              server.isBuiltIn ? 'Subtitles built into the video' : undefined
+            }
             isChosen={server.id === props.activeServerId}
             onPick={() => props.onSelectServer(server.id)}
           />
