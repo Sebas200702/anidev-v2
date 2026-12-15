@@ -97,4 +97,3 @@ export const fitFadeSeconds = (
   if (!Number.isFinite(duration) || duration <= 0) return seconds
   return Math.min(seconds, Math.max(duration - position, MIN_FADE_SECONDS))
 }
-

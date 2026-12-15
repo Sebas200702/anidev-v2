@@ -72,4 +72,3 @@ describe('fitFadeSeconds', () => {
     expect(fitFadeSeconds(6, 10, Number.NaN)).toBe(6)
   })
 })
-
