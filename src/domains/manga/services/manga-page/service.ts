@@ -9,6 +9,7 @@ import { mangaDetailCacheKeys } from '@manga/cache/manga-detail'
 import { classifyMangaRelations } from '@manga/mappers/manga-related'
 import type { MangaRelatedWork } from '@manga/mappers/manga-related'
 import { mapMangaCharacters, mapMangaStaff } from '@manga/mappers/manga-page'
+import { mangaCatalogRepository } from '@manga/repositories/manga-catalog'
 import { mangaRelatedRepository } from '@manga/repositories/manga-related'
 import { mangaBackdropService } from '@manga/services/manga-backdrop'
 import { mangaFullService } from '@manga/services/manga-full'
@@ -54,10 +55,14 @@ export const mangaPageService = {
       mangaDetailCacheKeys.related(mangaId),
       () => loadRelated(full)
     ).catch(() => ({ value: NO_RELATED }))
-    const backdropUrl = await mangaBackdropService.getWorkBackdropUrl(
-      mangaId,
-      related.relatedAnime.map(({ malId }) => malId)
-    )
+    const [backdropUrl, publication] = await Promise.all([
+      mangaBackdropService.getWorkBackdropUrl(
+        mangaId,
+        related.relatedAnime.map(({ malId }) => malId)
+      ),
+      // Secondary as well: a failure only hides the publication rows.
+      mangaCatalogRepository.getPublication(mangaId).catch(() => undefined),
+    ])
     return {
       value: {
         full,
@@ -65,6 +70,7 @@ export const mangaPageService = {
         characters: mapMangaCharacters(full.characters),
         staff: mapMangaStaff(full.staff),
         ...related,
+        ...(publication ? { publication } : {}),
       },
       isStale,
     }

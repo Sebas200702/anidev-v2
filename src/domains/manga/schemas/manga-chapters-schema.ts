@@ -15,6 +15,9 @@ export const mangaChapterItemSchema = z.object({
   title: z.string().nullable(),
   pageCount: z.number().nullable(),
   providers: z.array(z.string()),
+  volume: z.number().nullable().optional(),
+  publishedAt: z.string().nullable().optional(),
+  thumbnailUrl: z.string().optional(),
 })
 
 /** Chapter list of one language plus the hydration flag. */

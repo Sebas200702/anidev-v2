@@ -7,16 +7,22 @@
  * Server twin of `rows.ts`, which re-renders the same markup on the client
  * while providers hydrate; both share the class lists in `constants.ts`.
  * The button over each bar's right end adds that one chapter to the queue.
+ * Each bar shows its volume cover as thumbnail and the release date from the
+ * batch metadata catalog.
  */
 import { QueueAddButton } from '@components/queue-add-button'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
 import {
+  CHAPTER_DATE_CLASS,
   CHAPTER_ITEM_CLASS,
+  CHAPTER_META_CLASS,
   CHAPTER_NUMBER_CLASS,
   CHAPTER_QUEUE_CLASS,
   CHAPTER_PAGES_CLASS,
   CHAPTER_ROW_CLASS,
+  CHAPTER_THUMB_CLASS,
 } from './constants'
+import { formatChapterDate } from './format'
 
 interface Props {
   malId: number
@@ -25,6 +31,10 @@ interface Props {
     number: number
     title: string | null
     pageCount: number | null
+    /** `YYYY-MM-DD` from the metadata catalog. */
+    publishedAt?: string | null
+    /** `/media` URL of the volume (or manga) cover. */
+    thumbnailUrl?: string
   }[]
   /** Manga facts every row's add-to-queue request shares. */
   queue: { title: string; language: string; artworkUrl?: string; mangaType?: string }
@@ -43,13 +53,31 @@ const { malId, chapters, queue } = Astro.props as Props
           data-chapter-number={chapter.number}
           class={CHAPTER_ROW_CLASS}
         >
+          {chapter.thumbnailUrl ? (
+            <img
+              src={chapter.thumbnailUrl}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              width="28"
+              height="40"
+              class={CHAPTER_THUMB_CLASS}
+            />
+          ) : null}
           <span class={CHAPTER_NUMBER_CLASS}>Ch. {chapter.number}</span>
           <span class="min-w-0 truncate">
             {chapter.title ?? `Chapter ${chapter.number}`}
           </span>
-          {chapter.pageCount ? (
-            <span class={CHAPTER_PAGES_CLASS}>{chapter.pageCount} pg.</span>
-          ) : null}
+          <span class={CHAPTER_META_CLASS}>
+            {chapter.publishedAt && formatChapterDate(chapter.publishedAt) ? (
+              <time class={CHAPTER_DATE_CLASS} datetime={chapter.publishedAt}>
+                {formatChapterDate(chapter.publishedAt)}
+              </time>
+            ) : null}
+            {chapter.pageCount ? (
+              <span class={CHAPTER_PAGES_CLASS}>{chapter.pageCount} pg.</span>
+            ) : null}
+          </span>
         </a>
         <QueueAddButton
           request={{ kind: 'chapter', malId, chapterId: String(chapter.id), number: chapter.number, ...queue }}

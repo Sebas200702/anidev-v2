@@ -44,6 +44,8 @@ export enum MediaType {
   CLEARART = 'clearart',
   CLEARLOGO = 'clearlogo',
   ICON = 'icon',
+  /** Manga volume cover; the index segment is the volume number. */
+  VOLUME = 'volume',
 }
 
 /**

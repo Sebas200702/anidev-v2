@@ -16,6 +16,7 @@ import { animeMusicRepository } from '@music/repositories/anime-music'
 import { musicCoverService } from '@music/services/music-cover'
 import { MediaType } from '@media/types/media-types'
 import { resolveMusicFiles } from './music-sources'
+import { resolveMangaVolumeCover } from './manga-volume'
 import type { MediaAsset, SemanticMediaPath } from '@media/types/media-types'
 
 /**
@@ -79,6 +80,10 @@ export const resolveMediaAssets = async (
       mediaType: params.mediaType,
       animeId: params.entityId,
     })
+  }
+
+  if (params.entityType === 'manga' && params.mediaType === MediaType.VOLUME) {
+    return await resolveMangaVolumeCover(params.entityId, params.mediaId)
   }
 
   if (params.entityType === 'manga') {

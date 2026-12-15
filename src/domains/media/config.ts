@@ -36,6 +36,7 @@ export const mediaServiceConfig: MediaServiceConfig = {
     MediaType.CLEARART,
     MediaType.CLEARLOGO,
     MediaType.ICON,
+    MediaType.VOLUME,
   ],
   supportedEntities: [
     MediaEntity.ANIME,
