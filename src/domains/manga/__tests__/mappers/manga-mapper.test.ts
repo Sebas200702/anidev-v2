@@ -111,6 +111,22 @@ describe('mapMangaDetails', () => {
     expect(details.url).toBe('http://localhost/manga/1/naruto')
   })
 
+  it('emits the slugless canonical url without a trailing slash', () => {
+    const details = mapMangaDetails({
+      work: work({ title: '!!!' }),
+      genres: [],
+      themes: [],
+      demographics: [],
+      characters: [],
+      voiceActors: [],
+      staff: [],
+      publishers: [],
+      related: [],
+      externalLinks: [],
+    })
+    expect(details.url).toBe('http://localhost/manga/1')
+  })
+
   it('falls back synopsis and dates', () => {
     const details = mapMangaDetails({
       work: work({

@@ -47,6 +47,17 @@ describe('mapAnimeStaff', () => {
     expect(entry.positions).toEqual(['Director', 'Producer'])
   })
 
+  it('keeps commas inside parentheses and dedupes positions', () => {
+    const [entry] = mapAnimeStaff({
+      staff: [staff({ malId: 1 })],
+      animeStaff: [
+        relation({ staffId: 1, role: 'Key Animation (eps 1, 3), Director' }),
+        relation({ staffId: 1, role: 'Director' }),
+      ],
+    })
+    expect(entry.positions).toEqual(['Key Animation (eps 1, 3)', 'Director'])
+  })
+
   it("defaults positions to ['Unknown'] when no join row matches", () => {
     const [entry] = mapAnimeStaff({
       staff: [staff({ malId: 99 })],

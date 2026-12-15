@@ -76,7 +76,7 @@ const hasMusic = full.music.openings.length + full.music.endings.length > 0
 ---
 
 <div class="flex min-w-0 flex-col gap-16">
-  {isOverview && full.synopsis.trim() !== '' && (
+  {isOverview && full.synopsis && full.synopsis.trim() !== '' && (
     <AnimeSynopsis synopsis={full.synopsis} />
   )}
   {isOverview && timeline && hasAnimeTimeline(timeline) && (

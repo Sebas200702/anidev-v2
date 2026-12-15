@@ -65,6 +65,15 @@ const relation = (over: Partial<AnimeRelationsDB>): AnimeRelationsDB =>
   }) as AnimeRelationsDB
 
 describe('groupAnimeRelations', () => {
+  it('drops related rows with no resolved title (hidden or adult)', () => {
+    expect(
+      groupAnimeRelations(
+        [relation({ relatedAnimeId: 3, relationType: 'Sequel' })],
+        []
+      )
+    ).toEqual([])
+  })
+
   it('groups relations by type and resolves related titles', () => {
     const groups = groupAnimeRelations(
       [
@@ -82,7 +91,6 @@ describe('groupAnimeRelations', () => {
             title: 'Shippuden',
             url: 'https://anidev.test/anime/2/shippuden',
           },
-          { relatedId: 3, title: '', url: 'https://anidev.test/anime/3' },
         ],
       },
     ])

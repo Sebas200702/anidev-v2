@@ -5,6 +5,7 @@
  */
 import type { AnimeStaff } from '@anime/types'
 import { config } from '@/config'
+import { splitRoles } from '@utils/split-roles'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { buildPersonHref } from '@people/utils/people-href'
 import type { MapAnimeStaffInput } from './types'
@@ -33,15 +34,14 @@ export const mapAnimeStaff = ({
 }: MapAnimeStaffInput): AnimeStaff[] => {
   const rolesByStaff = new Map<number, string[]>()
   for (const { staffId, role } of animeStaff) {
-    const roles = role
-      .split(',')
-      .map((position) => position.trim())
-      .filter(Boolean)
-    rolesByStaff.set(staffId, [...(rolesByStaff.get(staffId) ?? []), ...roles])
+    rolesByStaff.set(staffId, [
+      ...(rolesByStaff.get(staffId) ?? []),
+      ...splitRoles(role),
+    ])
   }
   const positionsOf = (staffId: number): string[] => {
     const positions = rolesByStaff.get(staffId) ?? []
-    return positions.length > 0 ? positions : ['Unknown']
+    return positions.length > 0 ? [...new Set(positions)] : ['Unknown']
   }
 
   return staff.map((s) => ({

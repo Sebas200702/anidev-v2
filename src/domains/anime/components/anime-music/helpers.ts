@@ -8,9 +8,10 @@ import type { SearchResultRow } from '@search/mappers/search-result-row'
 
 const ARTIST_SEPARATOR = ' by '
 
-const THEME_BADGE: Record<AnimeMusic['type'], 'OP' | 'ED'> = {
+const THEME_BADGE: Record<AnimeMusic['type'], string> = {
   opening: 'OP',
   ending: 'ED',
+  unknown: 'UNK',
 }
 
 const toRow = ({

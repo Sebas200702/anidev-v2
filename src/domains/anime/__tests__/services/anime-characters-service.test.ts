@@ -35,7 +35,7 @@ vi.mock('@anime/repositories/anime-characters', () => ({
   animeCharacterRepository: { getCharacterRefsByAnimeId: getCharacterRefs },
 }))
 vi.mock('@anime/repositories/character', () => ({
-  characterRepository: { getManyByMalIds: getCharacters },
+  characterRepository: { getCastByMalIds: getCharacters },
 }))
 vi.mock('@anime/repositories/character-staff', () => ({
   characterStaffRepository: { getVoicesByCharacterIds: getVoices },

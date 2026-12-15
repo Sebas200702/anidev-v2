@@ -26,6 +26,5 @@ export const animeDetailsFixture: AnimeDetails = {
   url: 'https://anidev.app/anime/1/cowboy-bebop',
   slug: 'cowboy-bebop',
   shareText: 'Cowboy Bebop on AniDev',
-  watchUrl: '/watch/cowboy-bebop',
   altImageText: 'Poster for Cowboy Bebop',
 }
