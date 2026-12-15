@@ -71,12 +71,18 @@ export const mangaShowcaseEntries: readonly ShowcaseEntry[] = [
     load: loadMangaChapterList,
     controls: [
       { name: 'language', label: 'Language', kind: 'text' },
+      { name: 'state.refreshing', label: 'Searching', kind: 'boolean' },
+      { name: 'state.chapters', label: 'Chapters (JSON)', kind: 'json' },
       { name: 'page', label: 'Page', kind: 'number' },
       { name: 'volumes', label: 'Volumes', kind: 'number' },
     ],
     presets: [
       { label: 'spanish', values: { language: 'es-419' } },
       { label: 'page 2', values: { page: '2' } },
+      {
+        label: 'searching',
+        values: { 'state.refreshing': 'true', 'state.chapters': '[]' },
+      },
     ],
   },
   {

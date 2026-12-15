@@ -11,7 +11,8 @@
  * resume card from the saved progress, wires the hero actions, and while
  * providers still hydrate (`state.pending`) polls
  * `GET /api/manga/:malId/chapters` and swaps the rows in silently — no
- * spinner, no error UI. The language `<select>` navigates with `?lang=`.
+ * spinner, no error UI. With `state.refreshing` (nothing stored, refresh
+ * running in the background) the empty notice reads "Searching for chapters…". The language `<select>` navigates with `?lang=`.
  *
  * @example
  * ```astro
@@ -110,10 +111,16 @@ const count = [
   <MangaChapterPager page={paged.page} pageCount={paged.pageCount} hrefs={hrefs} />
   <p
     data-manga-empty
+    role="status"
+    aria-live="polite"
     class="text-on-surface-muted mt-4 text-sm"
     hidden={state.chapters.length > 0}
   >
-    Chapters will show up here shortly.
+    {
+      state.refreshing
+        ? 'Searching for chapters…'
+        : 'Chapters will show up here shortly.'
+    }
   </p>
   <script
     type="application/json"

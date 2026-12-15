@@ -4,5 +4,5 @@
  * @module domains/manga/services/manga-refresh/constants
  */
 
-/** Longest the page loader waits for a first chapter list before rendering. */
+/** Default upper bound of `mangaRefresher.waitForPending`. */
 export const MANGA_REFRESH_WAIT_MS = 6_000
