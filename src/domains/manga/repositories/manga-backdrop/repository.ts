@@ -9,7 +9,7 @@ import { anime } from '@db/schemas/anime'
 import { manga } from '@db/schemas/manga'
 import { mangaMedia } from '@db/schemas/manga-media'
 import { dbError } from '@shared/errors/db-errors'
-import { and, desc, eq, inArray, sql } from 'drizzle-orm'
+import { and, desc, eq, inArray, not, sql } from 'drizzle-orm'
 
 /** Repository of manga banners and of the anime that share a manga title. */
 export const mangaBackdropRepository = {
@@ -49,7 +49,7 @@ export const mangaBackdropRepository = {
    *
    * @param mangaIds - Manga MAL ids whose titles are matched
    * @returns Up to {@link ANIME_BACKDROP_CANDIDATE_LIMIT} anime ids, most
-   * members first (the parental floor is applied when the backdrop is picked)
+   * members first (adult anime are excluded here, so they never crowd out safe candidates)
    * @throws {InfraError} On database failure
    *
    * @remarks Served by `anime_title_lower_idx`.
@@ -61,7 +61,7 @@ export const mangaBackdropRepository = {
         .selectDistinct({ malId: anime.malId, members: anime.members })
         .from(manga)
         .innerJoin(anime, sql`lower(${anime.title}) = lower(${manga.title})`)
-        .where(inArray(manga.malId, mangaIds))
+        .where(and(inArray(manga.malId, mangaIds), not(anime.isAdult)))
         .orderBy(sql`${anime.members} desc nulls last`, desc(anime.malId))
         .limit(ANIME_BACKDROP_CANDIDATE_LIMIT)
       return rows.map(({ malId }) => malId)
