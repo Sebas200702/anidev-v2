@@ -34,9 +34,21 @@ describe('mapMangaCharacters', () => {
     expect(mapped.voiceActors).toEqual([
       {
         language: 'Japanese',
-        person: { malId: 9, url: '/people/9', name: 'Actor', imageUrl: '/a' },
+        person: {
+          malId: 9,
+          url: '/staff/9/actor',
+          name: 'Actor',
+          imageUrl: '/a',
+        },
       },
     ])
+  })
+})
+
+describe('mapMangaCharacters urls', () => {
+  it('links characters to their canonical slug page', () => {
+    const [mapped] = mapMangaCharacters([character(1, 'Main')])
+    expect(mapped.url).toBe('/character/1/c1')
   })
 })
 
@@ -54,5 +66,12 @@ describe('mapMangaStaff', () => {
       [1, ['Story', 'Art']],
       [2, ['Art']],
     ])
+  })
+
+  it('links each person to their canonical slug page', () => {
+    const [entry] = mapMangaStaff([
+      { staffId: 1, name: 'Miura, Kentarou', role: 'Story', imageUrl: '/1' },
+    ])
+    expect(entry.person.url).toBe('/staff/1/kentarou-miura')
   })
 })

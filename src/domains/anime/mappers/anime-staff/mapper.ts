@@ -5,7 +5,9 @@
  */
 import type { AnimeStaff } from '@anime/types'
 import { config } from '@/config'
+import { splitRoles } from '@utils/split-roles'
 import { buildMediaUrl } from '@media/mappers/media-url'
+import { buildPersonHref } from '@people/utils/people-href'
 import type { MapAnimeStaffInput } from './types'
 
 /**
@@ -21,7 +23,7 @@ import type { MapAnimeStaffInput } from './types'
  * **Edge case:** When no non-empty role remains for a staff ID, `positions`
  * defaults to `['Unknown']` (should not occur if repos stay in sync).
  *
- * **URLs:** Person profile at `/people/{malId}`; images via {@link buildMediaUrl}.
+ * **URLs:** Person profile at `/staff/{malId}/{slug}` (absolute); images via {@link buildMediaUrl}.
  *
  * @see {@link animeStaffService}
  * @see {@link animeStaffSchema}
@@ -32,15 +34,14 @@ export const mapAnimeStaff = ({
 }: MapAnimeStaffInput): AnimeStaff[] => {
   const rolesByStaff = new Map<number, string[]>()
   for (const { staffId, role } of animeStaff) {
-    const roles = role
-      .split(',')
-      .map((position) => position.trim())
-      .filter(Boolean)
-    rolesByStaff.set(staffId, [...(rolesByStaff.get(staffId) ?? []), ...roles])
+    rolesByStaff.set(staffId, [
+      ...(rolesByStaff.get(staffId) ?? []),
+      ...splitRoles(role),
+    ])
   }
   const positionsOf = (staffId: number): string[] => {
     const positions = rolesByStaff.get(staffId) ?? []
-    return positions.length > 0 ? positions : ['Unknown']
+    return positions.length > 0 ? [...new Set(positions)] : ['Unknown']
   }
 
   return staff.map((s) => ({
@@ -54,7 +55,7 @@ export const mapAnimeStaff = ({
         size: 'small',
         source: 'myanimelist',
       }),
-      url: `${config.baseUrl}/people/${s.malId}`,
+      url: `${config.baseUrl}${buildPersonHref(s)}`,
     },
     positions: positionsOf(s.malId),
   }))

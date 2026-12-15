@@ -21,7 +21,10 @@ const B = 999_001_102
 const GENRE = 999_001_201
 const THEME = 999_001_202
 const DEMO = 999_001_203
+const D = 999_001_103
+const ADULT = 999_001_104
 const CHAR = 999_001_301
+const CHAR_2 = 999_001_302
 const STAFF = 999_001_401
 
 describe.skipIf(!enabled)('anime repositories (integration)', () => {
@@ -157,7 +160,12 @@ describe.skipIf(!enabled)('anime repositories (integration)', () => {
     await pool.query('DELETE FROM demographic WHERE mal_id = $1', [DEMO])
     await pool.query('DELETE FROM theme WHERE mal_id = $1', [THEME])
     await pool.query('DELETE FROM genre WHERE mal_id = $1', [GENRE])
-    await pool.query('DELETE FROM anime WHERE mal_id = ANY($1)', [[A, B]])
+    await pool.query('DELETE FROM anime_relation WHERE anime_id = $1', [D])
+    await pool.query('DELETE FROM anime_character WHERE anime_id = $1', [D])
+    await pool.query('DELETE FROM character WHERE mal_id = $1', [CHAR_2])
+    await pool.query('DELETE FROM anime WHERE mal_id = ANY($1)', [
+      [A, B, D, ADULT],
+    ])
     await pool.end()
   })
 
@@ -187,6 +195,46 @@ describe.skipIf(!enabled)('anime repositories (integration)', () => {
     ])
     const data = await repos.relations.getAnimeRelatedAnimeDataByAnimeId(A)
     expect(data.map((d) => d.malId)).toEqual([B])
+  })
+
+  it('hides adult related anime from the related data', async () => {
+    await pool.query(
+      `INSERT INTO anime (mal_id, title, type, status, rating)
+       VALUES ($1,'E2E Source','TV','Finished Airing',NULL),
+              ($2,'E2E Adult','OVA','Finished Airing','Rx - Hentai')
+       ON CONFLICT (mal_id) DO NOTHING`,
+      [D, ADULT]
+    )
+    await pool.query(
+      `INSERT INTO anime_relation (anime_id, relation_type, related_anime_id)
+       VALUES ($1,'Sequel',$2),($1,'Sequel',$3) ON CONFLICT DO NOTHING`,
+      [D, B, ADULT]
+    )
+    const data = await repos.relations.getAnimeRelatedAnimeDataByAnimeId(D)
+    expect(data.map((d) => d.malId)).toEqual([B])
+  })
+
+  it('orders cast refs by role rank then character id', async () => {
+    await pool.query(
+      `INSERT INTO character (mal_id, name) VALUES ($1,'E2E Character 2')
+       ON CONFLICT (mal_id) DO NOTHING`,
+      [CHAR_2]
+    )
+    await pool.query(
+      `INSERT INTO anime_character (anime_id, character_id, role)
+       VALUES ($1,$2,'Background'),($1,$3,'Supporting'),($1,$2,'Main')
+       ON CONFLICT DO NOTHING`,
+      [D, CHAR_2, CHAR]
+    )
+    const refs = await repos.characters.getCharacterRefsByAnimeId(D)
+    expect(refs.map((r) => [r.characterId, r.role])).toEqual([
+      [CHAR_2, 'Main'],
+      [CHAR, 'Supporting'],
+      [CHAR_2, 'Background'],
+    ])
+    const cast = await repos.character.getCastByMalIds([CHAR, CHAR_2])
+    expect(cast.map((c) => c.malId).sort()).toEqual([CHAR, CHAR_2])
+    expect(cast[0]).not.toHaveProperty('about')
   })
 
   it('reads title synonyms and external ids', async () => {

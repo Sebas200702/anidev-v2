@@ -257,8 +257,15 @@
     {
       "idx": 36,
       "version": "7",
-      "when": 1797344971215,
-      "tag": "0036_manga_chapter_metadata",
+      "when": 1797306168596,
+      "tag": "0036_flat_sugar_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797357926962,
+      "tag": "0037_manga_chapter_metadata",
       "breakpoints": true
     }
   ]

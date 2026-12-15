@@ -9,9 +9,10 @@ import { getMusicRoute, parseMusicId } from '@player/utils/music-item'
 
 const ARTIST_SEPARATOR = ' by '
 
-const THEME_BADGE: Record<AnimeMusic['type'], 'OP' | 'ED'> = {
+const THEME_BADGE: Record<AnimeMusic['type'], string> = {
   opening: 'OP',
   ending: 'ED',
+  unknown: 'UNK',
 }
 
 /** The song's player page: from the track id, else the theme's page URL. */

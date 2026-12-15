@@ -1,9 +1,9 @@
--- Production apply of migration 0036_manga_chapter_metadata (manga chapter,
+-- Production apply of migration 0037_manga_chapter_metadata (manga chapter,
 -- publication and volume metadata catalog). Additive only: three new tables and three
 -- nullable columns on manga_external_ids. Safe to run while the app serves.
 --
 -- Use this only when production is not migrated with `bun run db:migrate`.
--- It applies drizzle/0036_manga_chapter_metadata.sql verbatim and records the
+-- It applies drizzle/0037_manga_chapter_metadata.sql verbatim and records the
 -- drizzle ledger row (sha256 of the SQL file + journal `when`), so a later
 -- `db:migrate` skips it. The guard makes a second run a no-op.
 --
@@ -16,13 +16,13 @@ BEGIN;
 DO $guard$
 BEGIN
   IF to_regclass('public.manga_chapter_info') IS NOT NULL THEN
-    RAISE EXCEPTION '0036 already applied (manga_chapter_info exists)';
+    RAISE EXCEPTION '0037 already applied (manga_chapter_info exists)';
   END IF;
   -- drizzle skips every migration older than the newest ledger row: recording
-  -- 0036 while 0032-0035 are missing would make db:migrate skip them forever.
+  -- 0037 while 0032-0036 are missing would make db:migrate skip them forever.
   IF (SELECT count(*) FROM drizzle.__drizzle_migrations
-      WHERE created_at IN (1797295215673, 1797295615658, 1797296635916, 1797299482399)) < 4 THEN
-    RAISE EXCEPTION 'apply migrations 0032-0035 first (or run bun run db:migrate, which applies all of them and 0036)';
+      WHERE created_at IN (1797295215673, 1797295615658, 1797296635916, 1797299482399, 1797306168596)) < 5 THEN
+    RAISE EXCEPTION 'apply migrations 0032-0036 first (or run bun run db:migrate, which applies all of them and 0037)';
   END IF;
 END
 $guard$;
@@ -78,6 +78,6 @@ CREATE UNIQUE INDEX "manga_chapter_info_manga_number_unique" ON "manga_chapter_i
 CREATE INDEX "manga_chapter_info_published_idx" ON "manga_chapter_info" USING btree ("published_at");
 CREATE UNIQUE INDEX "manga_volume_info_manga_volume_unique" ON "manga_volume_info" USING btree ("manga_id","volume");
 INSERT INTO drizzle.__drizzle_migrations (hash, created_at)
-VALUES ('42d2866aacd86e501dc372016df311f1fc5caa13847049db4dcbcb6e28724a06', 1797344971215);
+VALUES ('42d2866aacd86e501dc372016df311f1fc5caa13847049db4dcbcb6e28724a06', 1797357926962);
 
 COMMIT;

@@ -30,14 +30,14 @@ describe('animeFullCache degraded marker', () => {
 
   it('marks degraded for the medium TTL', async () => {
     await animeFullCache.markDegraded(1)
-    expect(cacheSet).toHaveBeenCalledWith('anime:full:v5:1:degraded', '1', {
+    expect(cacheSet).toHaveBeenCalledWith('anime:full:v6:1:degraded', '1', {
       ttlSeconds: CacheTtl.Medium,
     })
   })
 
   it('clears the marker', async () => {
     await animeFullCache.clearDegraded(1)
-    expect(cacheDel).toHaveBeenCalledWith('anime:full:v5:1:degraded')
+    expect(cacheDel).toHaveBeenCalledWith('anime:full:v6:1:degraded')
   })
 
   it('reports degraded only when the marker exists', async () => {

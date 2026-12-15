@@ -125,7 +125,7 @@ describe('homeTrendingService.getDossier', () => {
     await homeTrendingService.getDossier()
 
     const [{ key }] = vi.mocked(cache.withCache).mock.calls[0]
-    expect(key).toBe('search:home-trending:v2')
+    expect(key).toBe('search:home-trending:v3')
     expect(cache.cacheSet).toHaveBeenCalledWith(key, expect.any(Array), {
       ttlSeconds: 86_400,
     })

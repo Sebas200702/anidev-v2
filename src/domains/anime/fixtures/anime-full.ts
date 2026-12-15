@@ -65,7 +65,7 @@ export const animeFullFixture: AnimeFullDetails = {
         {
           relatedId: 5,
           title: 'Cowboy Bebop: Tengoku no Tobira',
-          url: 'https://anidev.app/anime/5',
+          url: 'https://anidev.app/anime/5/cowboy-bebop-tengoku-no-tobira',
         },
       ],
     },
@@ -75,7 +75,7 @@ export const animeFullFixture: AnimeFullDetails = {
         {
           relatedId: 4037,
           title: 'Cowboy Bebop: Yose Atsume Blues',
-          url: 'https://anidev.app/anime/4037',
+          url: 'https://anidev.app/anime/4037/cowboy-bebop-yose-atsume-blues',
         },
       ],
     },

@@ -20,6 +20,7 @@ export {
 } from './user-preferences-schema'
 export {
   userProfileSchema,
+  publicUserProfileSchema,
   userProfileResponseSchema,
   getUserProfileSchema,
 } from './user-schema'

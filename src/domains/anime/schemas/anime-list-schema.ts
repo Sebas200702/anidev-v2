@@ -8,6 +8,8 @@ import { animeCardSchema } from '@anime/schemas/anime-card-schema'
 import {
   ANIME_PRODUCER_ROLES,
   animeSortFields,
+  FILTER_FACET_MAX_ITEMS,
+  FILTER_TEXT_MAX_LENGTH,
   MAX_UPCOMING_YEARS,
   isProducerIdsInRange,
   PRODUCER_IDS_PATTERN,
@@ -46,7 +48,12 @@ const yearSchema = z.coerce
   .max(new Date().getFullYear() + MAX_UPCOMING_YEARS)
 
 /** Facet value: one string, a comma list, or a repeated query key. */
-const facetParamSchema = z.union([z.string(), z.array(z.string())])
+const filterTextSchema = z.string().trim().max(FILTER_TEXT_MAX_LENGTH)
+
+const facetParamSchema = z.union([
+  z.string().max(FILTER_TEXT_MAX_LENGTH),
+  z.array(z.string().max(FILTER_TEXT_MAX_LENGTH)).max(FILTER_FACET_MAX_ITEMS),
+])
 
 /** Whitelisted sort field union derived from {@link animeSortFields}. */
 export type AnimeSortField = (typeof animeSortFields)[number]
@@ -69,8 +76,8 @@ export const animeFiltersParamsSchema = z.object({
   yearFrom: queryNumber(yearSchema.optional()),
   yearTo: queryNumber(yearSchema.optional()),
   type: facetParamSchema.optional(),
-  query: z.string().optional(),
-  season: z.string().optional(),
+  query: filterTextSchema.optional(),
+  season: filterTextSchema.optional(),
   scoreMin: queryNumber(scoreBoundSchema.optional()),
   scoreMax: queryNumber(scoreBoundSchema.optional()),
   producer: z

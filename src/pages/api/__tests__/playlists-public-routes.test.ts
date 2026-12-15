@@ -100,15 +100,19 @@ describe('GET /api/playlists', () => {
 describe('GET /api/playlists/:playlistId', () => {
   const params = { playlistId: '7' }
 
-  it('serves a shared playlist to anonymous callers with public caching', async () => {
-    svc.getReadable.mockResolvedValue({ ...summary, tracks: [] })
+  it.each(['published', 'unlisted'] as const)(
+    'serves a %s playlist to anonymous callers without any shared caching',
+    async (visibility) => {
+      svc.getReadable.mockResolvedValue({ ...summary, visibility, tracks: [] })
 
-    const res = await call(item.GET, { params })
+      const res = await call(item.GET, { params })
 
-    expect(res.status).toBe(200)
-    expect(res.headers.get('Cache-Control')).toContain('public')
-    expect(svc.getReadable).toHaveBeenCalledWith(undefined, 7)
-  })
+      expect(res.status).toBe(200)
+      // Visibility is owner-mutable: a playlist turned private must vanish at once.
+      expect(res.headers.get('Cache-Control')).toBe('private, no-store')
+      expect(svc.getReadable).toHaveBeenCalledWith(undefined, 7)
+    }
+  )
 
   it('passes the viewer and never caches a private playlist', async () => {
     svc.getReadable.mockResolvedValue({

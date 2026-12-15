@@ -5,6 +5,9 @@
  *
  * **Route:** `GET /api/manga/:malId`
  *
+ * **Cache:** `withPublicCache('LONG')` — the body never depends on the session or
+ * the `manga-language` cookie; edge TTL (1 h) equals the Dragonfly TTL.
+ *
  * **Authentication:** Public — no session required.
  *
  * Returns the work with its taxonomy, cast, staff, publishers, related works
@@ -16,6 +19,7 @@
  */
 import type { APIContext, APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
+import { withPublicCache } from '@http/public-cache'
 import { withZodValidation } from '@http/with-validation'
 import {
   getMangaDetailsSchema,
@@ -60,21 +64,23 @@ import { mangaDetailsService } from '@manga/services/manga-detail'
  * curl "http://localhost:4321/api/manga/1"
  * ```
  */
-export const GET: APIRoute = withZodValidation(getMangaDetailsSchema)(
-  withErrorHandling(
-    async ({
-      validated,
-    }: APIContext & { validated: { params: { malId: number } } }) => {
-      const { malId } = validated.params
-      const { value: manga, isStale } =
-        await mangaDetailsService.getMangaDetails(malId)
+export const GET: APIRoute = withPublicCache('LONG')(
+  withZodValidation(getMangaDetailsSchema)(
+    withErrorHandling(
+      async ({
+        validated,
+      }: APIContext & { validated: { params: { malId: number } } }) => {
+        const { malId } = validated.params
+        const { value: manga, isStale } =
+          await mangaDetailsService.getMangaDetails(malId)
 
-      return {
-        data: manga,
-        status: 200,
-        meta: { stale: isStale },
-      }
-    },
-    { responseSchema: mangaDetailsResponseSchema }
+        return {
+          data: manga,
+          status: 200,
+          meta: { stale: isStale },
+        }
+      },
+      { responseSchema: mangaDetailsResponseSchema }
+    )
   )
 )

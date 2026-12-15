@@ -16,6 +16,8 @@ import { getCharacterTabAvailability } from '@people/components/character-detail
 import { parsePage } from '@people/components/page-nav/helpers'
 import { loadCharacterSections } from '@people/utils/load-character-sections'
 import { buildCharacterHref } from '@people/utils/people-href'
+import { parseAbout } from '@people/utils/about-facts'
+import { descriptionLinksService } from '@people/services/description-links'
 import { resolveCharacterPage } from '@people/utils/resolve-people-page'
 import Base from '@layouts/base-layout.astro'
 import { ShareButton } from '@shared/components'
@@ -48,6 +50,13 @@ if (ok && sections) {
     return Astro.redirect(buildCharacterHref(ok.profile, 'overview'), 302)
   }
 }
+const descriptionLinks =
+  ok && ok.tab === 'overview'
+    ? await descriptionLinksService.resolve(
+        `character:${ok.profile.malId}`,
+        parseAbout(ok.profile.about).prose
+      )
+    : {}
 const name = ok ? formatPersonName(ok.profile.name) : ''
 const url = ok ? new URL(buildCharacterHref(ok.profile, ok.tab), Astro.url).href : ''
 ---
@@ -60,7 +69,12 @@ const url = ok ? new URL(buildCharacterHref(ok.profile, ok.tab), Astro.url).href
       imageUrl={ok.profile.imageUrl}
       url={Astro.url.pathname}
     >
-      <CharacterDetails tab={ok.tab} profile={ok.profile} sections={sections}>
+      <CharacterDetails
+        tab={ok.tab}
+        profile={ok.profile}
+        sections={sections}
+        descriptionLinks={descriptionLinks}
+      >
         <ShareButton slot="actions" url={url} title={name} />
       </CharacterDetails>
     </Base>

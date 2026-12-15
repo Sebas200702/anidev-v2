@@ -24,7 +24,7 @@ describe('card and list helpers', () => {
           malId: 1,
           title: 'Steins;Gate',
           imageUrl: 'x',
-          role: 'main' as const,
+          role: 'Main' as const,
         },
       ],
     }

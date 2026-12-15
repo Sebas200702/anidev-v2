@@ -26,7 +26,7 @@ type Validated = { params: { malId: number }; query: PeoplePage }
  * main roles first.
  *
  * @remarks
- * **Item:** `{ medium: 'anime' | 'manga', malId, title, role: 'main' | 'supporting' | 'background', imageUrl }`
+ * **Item:** `{ medium: 'anime' | 'manga', malId, title, role: 'Main' | 'Supporting' | 'Background', imageUrl }`
  *
  * **Errors:** `400 VALIDATION_ERROR`, `404 CHARACTER_NOT_FOUND`.
  *

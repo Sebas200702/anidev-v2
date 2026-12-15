@@ -73,6 +73,13 @@ describe('groupMangaRelations', () => {
       ['Adaptation', 1],
     ])
   })
+
+  it('links each related work to its canonical slug page', () => {
+    const [group] = groupMangaRelations([
+      { relatedMangaId: 3, title: 'Berserk Gaiden', relationType: 'Sequel' },
+    ])
+    expect(group.entry[0].url).toMatch(/\/manga\/3\/berserk-gaiden$/)
+  })
 })
 
 describe('mapMangaToFullDetails', () => {

@@ -5,7 +5,7 @@
 #   bash scripts/db/export-manga-metadata.sh OUT.sql.gz
 #   gzip -dc OUT.sql.gz | psql "$TARGET_DATABASE_URL"
 #
-# The output needs migration 0036 and the scraper's ingest schema on the
+# The output needs migration 0037 and the scraper's ingest schema on the
 # target, runs in one transaction and can be applied again. It only writes the
 # manga metadata tables, the three crosswalk ids and the mangaMetadata tasks.
 # Rows the target refreshed after the export, and stored ids, are kept. Works
@@ -38,7 +38,7 @@ BEGIN
   IF to_regclass('public.manga_chapter_info') IS NULL
      OR to_regclass('public.manga_volume_info') IS NULL
      OR to_regclass('public.manga_publication_info') IS NULL THEN
-    RAISE EXCEPTION 'migration 0036 is missing: run bun run db:migrate first';
+    RAISE EXCEPTION 'migration 0037 is missing: run bun run db:migrate first';
   END IF;
   IF to_regclass('ingest.task') IS NULL THEN
     RAISE EXCEPTION 'ingest.task is missing: start the scraper once first';

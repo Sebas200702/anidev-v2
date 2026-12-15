@@ -8,7 +8,7 @@
  *
  * | Export | Key prefix | TTL | Service |
  * |--------|------------|-----|---------|
- * | `animeDetailsCache` | `anime:details` | Medium | `animeService` |
+ * | `animeDetailsCache` | `anime:details:v2` | Medium | `animeService` |
  * | `animeFullCache` | `anime:full` | Medium | `animeFullService` |
  * | `animeListCache` | `anime:list:v3` | Medium | `animeListService` |
  * | `animeCharacterCache` | `anime:characters` | Long | `animeCharacterService` |

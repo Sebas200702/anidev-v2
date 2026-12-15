@@ -103,7 +103,7 @@ describe.skipIf(!enabled)('public playlist API (real database)', () => {
       for (const userId of [undefined, viewer, owner]) {
         const res = await read(id, userId)
         expect([id, userId, res.status]).toEqual([id, userId, 200])
-        expect(res.headers.get('Cache-Control')).toBe('public, max-age=30')
+        expect(res.headers.get('Cache-Control')).toBe('private, no-store')
       }
     }
   })

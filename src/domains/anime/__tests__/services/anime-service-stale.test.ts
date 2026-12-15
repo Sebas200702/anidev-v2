@@ -113,11 +113,11 @@ describe('animeService stale-serve degradation', () => {
     expect(result).toEqual({ value: DETAILS, isStale: true })
     expect(getMock).toHaveBeenNthCalledWith(
       1,
-      'anime:details:5114|http://localhost:4321'
+      'anime:details:v2:5114|http://localhost:4321'
     )
     expect(getMock).toHaveBeenNthCalledWith(
       2,
-      'anime:details:5114:stale|http://localhost:4321'
+      'anime:details:v2:5114:stale|http://localhost:4321'
     )
   })
 
@@ -140,7 +140,7 @@ describe('animeService stale-serve degradation', () => {
     expect(result).toEqual({ value: DETAILS, isStale: false })
     expect(getAnimeByMalIdMock).toHaveBeenCalledWith(5114)
     expect(setMock).toHaveBeenCalledWith(
-      'anime:details:5114|http://localhost:4321',
+      'anime:details:v2:5114|http://localhost:4321',
       JSON.stringify(DETAILS),
       'EX',
       CacheTtl.Medium
@@ -153,7 +153,7 @@ describe('animeService stale-serve degradation', () => {
     await animeService.getAnimeDetails(5114)
 
     expect(setMock).toHaveBeenCalledWith(
-      'anime:details:5114:stale|http://localhost:4321',
+      'anime:details:v2:5114:stale|http://localhost:4321',
       JSON.stringify(DETAILS),
       'EX',
       CacheTtl.Stale

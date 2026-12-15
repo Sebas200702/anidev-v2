@@ -68,18 +68,18 @@ EXPLAIN (ANALYZE, BUFFERS) <query with real parameters>;
 
 ## What we learned (anti-pattern -> fix)
 
-| Anti-pattern                                                                                                                                                                             | Fix                                                                  |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Genre `NOT EXISTS` per row for adult filtering                                                                                                                                           | Stored flags (`is_adult`, `is_safe`) maintained by trigger           |
-| Correlated `max()` per row for sorting                                                                                                                                                   | Stored column                                                        |
-| `GROUP BY ... HAVING count(distinct ...)` over big link tables                                                                                                                           | One `EXISTS` per required value                                      |
-| `SELECT DISTINCT` + genre join                                                                                                                                                           | Resolve ids first, then `EXISTS`                                     |
-| `OR` across `lower()` expressions                                                                                                                                                        | `UNION ALL` of two indexed lookups + expression indexes              |
-| Empty strings vs NULL (`title_english = ''`)                                                                                                                                             | Guard with `<> ''`                                                   |
-| New expression index ignored by planner                                                                                                                                                  | `ANALYZE <table>` in prod                                            |
-| Totals recomputed per page                                                                                                                                                               | Cache totals per filter set, without page/sort                       |
-| Awaiting a slow external call in page render                                                                                                                                             | Background job + loader state with `no-store`                        |
-| Cached mapped output (with hrefs/fields) written before a code change keeps serving the old shape for the whole TTL (home dossier kept bare /anime/:id links 24 h after the slug change) | Version the cache key (`search:home-trending:v2`) in the same change |
+| Anti-pattern                                                                                                                                                                             | Fix                                                                                                  |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Genre `NOT EXISTS` per row for adult filtering                                                                                                                                           | Stored flags (`is_adult`, `is_safe`) maintained by trigger                                           |
+| Correlated `max()` per row for sorting                                                                                                                                                   | Stored column                                                                                        |
+| `GROUP BY ... HAVING count(distinct ...)` over big link tables                                                                                                                           | One `EXISTS` per required value                                                                      |
+| `SELECT DISTINCT` + genre join                                                                                                                                                           | Resolve ids first, then `EXISTS`                                                                     |
+| `OR` across `lower()` expressions                                                                                                                                                        | `UNION ALL` of two indexed lookups + expression indexes                                              |
+| Empty strings vs NULL (`title_english = ''`)                                                                                                                                             | Guard with `<> ''`                                                                                   |
+| New expression index ignored by planner                                                                                                                                                  | `ANALYZE <table>` in prod                                                                            |
+| Totals recomputed per page                                                                                                                                                               | Cache totals per filter set, without page/sort                                                       |
+| Awaiting a slow external call in page render                                                                                                                                             | Background job + loader state with `no-store`                                                        |
+| Cached mapped output (with hrefs/fields) written before a code change keeps serving the old shape for the whole TTL (home dossier kept bare /anime/:id links 24 h after the slug change) | Bump its `CACHE_VERSIONS` entry (e.g. `homeTrending`) in the same change; never flush keys on deploy |
 
 ## Tests
 
@@ -105,7 +105,7 @@ EXPLAIN (ANALYZE, BUFFERS) <query with real parameters>;
 - [ ] No unused work: no totals for fixed-size lists, only needed columns/media types.
 - [ ] Independent queries in `Promise.all`; shared data loaded once per request.
 - [ ] Every cache has key (no user input), TTL and staleness documented.
-- [ ] Cached value shape changed → cache key version bumped.
+- [ ] Cached value shape or content changed → its `CACHE_VERSIONS` entry bumped (and its row in `cache-fingerprints.ts` updated when guarded; content-only changes are not detected by the test).
 - [ ] Anonymous HTML stays edge-cacheable (no cookies / per-user markup).
 - [ ] Images use `Picture`, `mediaWidthsUpTo`, explicit size, lazy below the fold.
 - [ ] Zero-JS by default; islands justified.

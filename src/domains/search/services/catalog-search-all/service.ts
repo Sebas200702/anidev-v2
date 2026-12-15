@@ -30,6 +30,10 @@ type Searched = { group: CatalogSearchAllGroup; isStale: boolean }
 const cacheKey = (query: CatalogSearchAllQuery) =>
   `${CacheKeyPrefix.SearchAll}:${stableStringify(query)}`
 
+/** Any section flagged `error` (a partial answer). */
+const hasFailedGroup = (groups: { error: boolean }[]) =>
+  groups.some(({ error }) => error)
+
 /** A catalog that answered with no hits. */
 const buildEmptyGroup = (type: CatalogType) =>
   ({ type, list: [], total: 0, error: false }) as CatalogSearchAllGroup
@@ -99,7 +103,9 @@ export const catalogSearchAllService = {
    *
    * @param query - Validated `{ q, limit }`
    * @returns `{ value, isStale }` — one group per catalog, in catalog order;
-   * stale when any catalog (or the whole answer) came from a stale copy
+   * stale when any catalog (or the whole answer) came from a stale copy, or
+   * when any catalog failed: `stale` makes the route answer `no-store`, so a
+   * partial answer is never edge-cached
    */
   async search(
     query: CatalogSearchAllQuery
@@ -124,7 +130,10 @@ export const catalogSearchAllService = {
         return searched.map(({ group }) => group)
       },
     })
-    return { value, isStale: isStale || isAnyStale }
+    return {
+      value,
+      isStale: isStale || isAnyStale || hasFailedGroup(value),
+    }
   },
   /**
    * {@link catalogSearchAllService.search} plus a trailing `playlists`
@@ -133,7 +142,8 @@ export const catalogSearchAllService = {
    * @remarks
    * Additive: the catalog groups are exactly what `search` returns. The
    * playlists section is read live (not cached, see {@link searchPlaylistsGroup})
-   * and its failure is flagged `error` without failing the answer.
+   * and its failure is flagged `error` without failing the answer (a failed
+   * playlists section also marks the answer stale, hence `no-store`).
    */
   async searchWithPlaylists(
     query: CatalogSearchAllQuery
@@ -142,6 +152,9 @@ export const catalogSearchAllService = {
       this.search(query),
       searchPlaylistsGroup(query.q, query.limit),
     ])
-    return { value: [...value, playlists], isStale }
+    return {
+      value: [...value, playlists],
+      isStale: isStale || playlists.error,
+    }
   },
 }

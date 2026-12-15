@@ -54,6 +54,26 @@ describe('GET /api/user/[userId]', () => {
     expect(res.headers.get('Cache-Control') ?? '').not.toContain('no-store')
   })
 
+  it('answers the public view (no last name, birthday or gender) as is', async () => {
+    const publicView = {
+      id: 'bob',
+      avatar: '/media/avatars/bob.webp',
+      banner: null,
+      name: 'Bob',
+    }
+    getUserProfile.mockResolvedValue(publicView)
+
+    const res = await (GET as RouteFn)({
+      request: new Request('http://localhost:4321/api/user/bob'),
+      params: { userId: 'bob' },
+      locals: {},
+    })
+    const body = await res.json()
+
+    expect(res.status).toBe(200)
+    expect(body.data).toEqual(publicView)
+  })
+
   it('marks the owner view private and uncacheable', async () => {
     getUserProfile.mockResolvedValue(userProfileFixture)
 

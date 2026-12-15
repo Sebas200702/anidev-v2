@@ -7,7 +7,7 @@
 #      current DB is RENAMED to <db>_pre_restore_<UTC stamp> first, never dropped.
 #      Uses the postgres:18 client image, so a dump from a newer server
 #      restores into the local PG16 server.
-#   2. bun run db:migrate (applies 0036_manga_chapter_metadata and anything
+#   2. bun run db:migrate (applies 0037_manga_chapter_metadata and anything
 #      else pending; production may use odd/tasks/manga-chapter-metadata-prod.sql).
 #   3. Scraper: seed one mangaMetadata task per manga, then drain the queue in
 #      rounds until nothing is pending (or --rounds is reached).

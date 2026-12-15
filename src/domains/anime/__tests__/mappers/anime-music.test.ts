@@ -35,10 +35,10 @@ describe('mapMusicListToAnimeMusic', () => {
     expect(result[1].type).toBe('ending')
   })
 
-  it('treats unknown types as opening', () => {
+  it('labels UNK themes unknown, never as openings', () => {
     expect(
       mapMusicListToAnimeMusic([music({ type: 'UNK' as never })])[0].type
-    ).toBe('opening')
+    ).toBe('unknown')
   })
 
   it('uses the real theme number published by MAL (OP1 before OP2)', () => {

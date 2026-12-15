@@ -29,8 +29,10 @@ import type { MapAnimeToFullDetailsInput } from './types'
  *
  * **Music:** Filtered `OP` / `ED` from {@link MusicDB} via {@link mapMusicListToAnimeMusic}.
  *
- * **Defaults:** `year`, `score`, `episodes`, etc. use `??` fallbacks; `rating` /
- * `season` / `status` / `type` → `'Unknown'` when null.
+ * **Nullability:** `score`, `popularityRank`, `episodes`, `rating`, `season` and
+ * `synopsis` stay `null` when unknown (same as the card payloads); the UI
+ * decides how to render the gap. `year`, `scoredBy`, `members`, `favorites` use
+ * `?? 0`; `status` / `type` → `'Unknown'` when null.
  *
  * @see {@link animeFullDetailsSchema}
  */
@@ -68,13 +70,13 @@ export const mapAnimeToFullDetails = ({
     title: anime.title,
     titles,
     year: anime.year ?? 0,
-    score: anime.score ?? 0,
+    score: anime.score ?? null,
     scoredBy: anime.scoredBy ?? 0,
-    popularityRank: anime.popularityRank ?? 0,
+    popularityRank: anime.popularityRank ?? null,
     members: anime.members ?? 0,
     favorites: anime.favorites ?? 0,
-    rating: anime.rating ?? 'Unknown',
-    season: anime.season ?? 'Unknown',
+    rating: anime.rating ?? null,
+    season: anime.season ?? null,
     background: anime.background ?? '',
     status: anime.status ?? 'Unknown',
     producers: producers.map((p) => ({
@@ -96,7 +98,7 @@ export const mapAnimeToFullDetails = ({
     genres: genres.map((g) => ({ name: g.name, malId: g.malId })),
     themes: themes.map((t) => ({ name: t.name, malId: t.malId })),
     demographics: demographics.map((d) => ({ name: d.name, malId: d.malId })),
-    synopsis: anime.synopsis ?? 'No synopsis available.',
+    synopsis: anime.synopsis ?? null,
     trailerYoutubeId: anime.trailerYoutubeId ?? null,
     media: media.map((m, position) => ({
       mediaType: m.mediaType,
@@ -105,7 +107,7 @@ export const mapAnimeToFullDetails = ({
     })),
     relations: relationsGrouped,
     type: anime.type ?? 'Unknown',
-    episodes: anime.episodes ?? 0,
+    episodes: anime.episodes ?? null,
     music: {
       openings,
       endings,
