@@ -6,13 +6,16 @@
  * Portaled into the dock (or into the media layer while fullscreen), above
  * the media layer. Its click surface toggles play and pause, like clicking a
  * video; it is dropped while the layer shows the loading or error scrim so
- * "Retry" stays reachable.
+ * "Retry" stays reachable, and on a fullscreen touch screen, where a tap
+ * shows the controls instead.
  */
 import type { EpisodeDockLinks } from '@player/components/EpisodeDockBar'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
+import { useIsTouch } from '@player/components/TouchControls'
 import { playbackControls } from '@player/services/coordinator'
 import { usePlaybackStatus } from '@player/stores/use-player-store'
 import { CenterPlay } from './CenterPlay'
+import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { EpisodeOverlayView } from './EpisodeOverlayView'
 import { useClickGesture } from './use-click-gesture'
@@ -34,8 +37,18 @@ export function EpisodeOverlay({
 }: EpisodeOverlayProps) {
   const status = usePlaybackStatus()
   const { view, onPointer } = useOverlayModel(links)
-  const isClickable = status !== 'loading' && status !== 'error'
+  const isTouch = useIsTouch()
+  // Fullscreen on touch: TouchControls owns the taps and the center button.
+  const isTouchFullscreen = isTouch && isFullscreen === true
+  const isClickable =
+    !isTouchFullscreen && status !== 'loading' && status !== 'error'
   const onClick = useClickGesture(playbackControls.toggle, toggleFullscreen)
+  // Those taps land outside this layer, but still bring the skip ticket back.
+  useEffect(() => {
+    if (!isTouchFullscreen) return
+    target.addEventListener('pointerdown', onPointer)
+    return () => target.removeEventListener('pointerdown', onPointer)
+  }, [isTouchFullscreen, target, onPointer])
   return createPortal(
     <div
       data-player-region

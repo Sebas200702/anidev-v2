@@ -20,7 +20,7 @@ export interface QueueGroupProps {
   editing?: (index: number) => QueueRowEditing
   drag?: DragState
   listRef?: Ref<HTMLUListElement>
-  /** Ghost button at the right of the heading, for example "Clear". */
+  /** Text button at the right of the heading, for example "Clear". */
   action?: { label: string; onClick: () => void }
   /** Classes of the section, e.g. its share of the column. */
   className?: string
@@ -66,23 +66,23 @@ export function QueueGroup({
     />
   ) : null
   return (
-    <section className={`flex min-h-0 flex-col gap-2 ${className ?? ''}`}>
+    <section className={`flex min-h-0 flex-col gap-1 ${className ?? ''}`}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-label text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
+        <h3 className="font-label text-[10px] tracking-[0.12em] text-neutral-400 uppercase">
           {title}
         </h3>
         {action && !isEmpty ? (
           <button
             type="button"
             onClick={action.onClick}
-            className="button-ghost h-7 px-3 py-0 text-[10px] tracking-[0.16em]"
+            className="focus-visible:outline-focus font-label tap-target cursor-pointer rounded-editorial px-1.5 py-1 text-[10px] tracking-[0.06em] text-neutral-300 underline-offset-4 hover:text-neutral-50 hover:underline focus-visible:outline-2"
           >
             {action.label}
           </button>
         ) : null}
       </div>
       {isEmpty ? (
-        <p className="rounded-editorial border border-dashed border-neutral-800 px-3 py-4 text-xs text-neutral-500">
+        <p className="rounded-editorial border border-dashed border-neutral-800 px-3 py-3 text-[11px] text-neutral-400">
           {emptyText}
         </p>
       ) : null}
@@ -90,7 +90,7 @@ export function QueueGroup({
         ref={scrollRef}
         className={`flex min-h-0 flex-col ${listClassName ?? ''}`}
       >
-        <ul ref={listRef} className="flex flex-col gap-1">
+        <ul ref={listRef} className="flex flex-col">
           {rows.map((row, index) => (
             <Fragment key={row.uid}>
               {row.uid === slotUid ? placeholder : null}

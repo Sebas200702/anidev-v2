@@ -34,4 +34,16 @@ describe('MusicVideoSurface', () => {
     act(() => surface?.click())
     expect(toggle).toHaveBeenCalledOnce()
   })
+
+  it('leaves the taps to the touch controls in fullscreen on a phone', () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }))
+    const target = document.createElement('div')
+    mount(<MusicVideoSurface target={target} isFullscreen />)
+    expect(target.querySelector('[aria-label="Play or pause"]')).toBeNull()
+    vi.unstubAllGlobals()
+  })
 })

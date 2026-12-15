@@ -3,9 +3,9 @@
  *
  * @module domains/player/components/SettingsAside/SettingsAside
  * @remarks
- * Mockup "Patrones" FIG D/E. From 768px it is a 420px aside over the video,
- * on the right (inside the dock frame, or the fullscreen overlay); on a
- * phone a sheet at the bottom, so the video stays in view. Esc and ✕ close
+ * A narrow column on the right of the video (inside the dock frame, or over
+ * everything in fullscreen); on an upright phone a sheet at the bottom, so
+ * the video stays in view. Esc and ✕ close
  * (resuming only what was playing), ⌫ goes back a level; focus enters the
  * panel on open and returns to the gear on close. Changes apply at once.
  */
@@ -65,7 +65,9 @@ export function SettingsAside({ tree, target }: Readonly<SettingsAsideProps>) {
       onClose={() => closeSettings()}
       panelRef={panelRef}
       isSheet={host === document.body}
-      isOverBar={host !== document.body && document.fullscreenElement !== null}
+      isFullscreen={
+        host !== document.body && document.fullscreenElement !== null
+      }
       isClosing={motion.isClosing}
       direction={motion.direction}
     />,

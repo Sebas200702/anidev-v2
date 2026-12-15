@@ -73,7 +73,7 @@ export function PreCleaningGroup({
 }: Readonly<Omit<TuneGroupProps, 'onToggle'>>) {
   return (
     <OptionGroup title="Pre-cleaning" icon={IconBrush} isRadioGroup={false}>
-      <div className="flex flex-col gap-4 px-3 py-2.5">
+      <div className="flex flex-col gap-4 px-2 py-2">
         {LEVELS.map(([key, label]) => (
           <SettingsSegmented
             key={key}
@@ -105,7 +105,7 @@ export function OutputGroup({
 }: Readonly<Omit<TuneGroupProps, 'caps'>>) {
   return (
     <OptionGroup title="Output" icon={IconMaximize} isRadioGroup={false}>
-      <div className="px-3 py-2.5">
+      <div className="px-2 py-2">
         <SettingsSegmented
           title="Output resolution"
           value={settings.output}

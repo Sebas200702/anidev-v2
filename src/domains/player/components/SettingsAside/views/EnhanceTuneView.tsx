@@ -46,10 +46,10 @@ export function EnhanceTuneView(props: Readonly<EnhanceTuneViewProps>) {
       <OptionGroup title="Device" icon={IconCpu} isRadioGroup={false}>
         <div
           data-banner={banner}
-          className="flex flex-col gap-1 px-3 py-2.5 text-sm"
+          className="flex flex-col gap-1 px-2 py-2 text-[13px]"
         >
           <p className="font-semibold text-neutral-50">{copy.title}</p>
-          <p className="text-xs text-neutral-400">{copy.body}</p>
+          <p className="text-[11px] text-neutral-400">{copy.body}</p>
         </div>
         {banner === 'unsupported' ? (
           <SettingsOption label="Check again" onPick={props.onRecheck} />
@@ -62,7 +62,7 @@ export function EnhanceTuneView(props: Readonly<EnhanceTuneViewProps>) {
           isDisabled={isBlocked}
           onToggle={() => props.onToggle({ enabled: !settings.enabled })}
         />
-        <div className="px-3 pb-2">
+        <div className="px-2 pb-2">
           <SettingsSegmented
             title="Preset"
             value={settings.preset}
