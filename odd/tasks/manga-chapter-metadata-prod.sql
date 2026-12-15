@@ -18,6 +18,12 @@ BEGIN
   IF to_regclass('public.manga_chapter_info') IS NOT NULL THEN
     RAISE EXCEPTION '0036 already applied (manga_chapter_info exists)';
   END IF;
+  -- drizzle skips every migration older than the newest ledger row: recording
+  -- 0036 while 0032-0035 are missing would make db:migrate skip them forever.
+  IF (SELECT count(*) FROM drizzle.__drizzle_migrations
+      WHERE created_at IN (1797295215673, 1797295615658, 1797296635916, 1797299482399)) < 4 THEN
+    RAISE EXCEPTION 'apply migrations 0032-0035 first (or run bun run db:migrate, which applies all of them and 0036)';
+  END IF;
 END
 $guard$;
 
