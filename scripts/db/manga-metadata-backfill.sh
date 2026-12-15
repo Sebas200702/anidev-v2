@@ -11,7 +11,9 @@
 #      else pending; production may use odd/tasks/manga-chapter-metadata-prod.sql).
 #   3. Scraper: seed one mangaMetadata task per manga, then drain the queue in
 #      rounds until nothing is pending (or --rounds is reached).
-#   4. Print the coverage report.
+#   4. Spread the 180-day refresh dates, so the works do not all fall due on
+#      the same day.
+#   5. Print the coverage report.
 #
 # Usage:
 #   DATABASE_URL=postgres://user:pass@127.0.0.1:5432/anidev \
@@ -99,6 +101,9 @@ for ((round = 1; round <= ROUNDS; round++)); do
   bun src/scripts/incremental.ts --drain --sources=mangaMetadata \
     --budget="$BUDGET" --deadline="$DEADLINE" || echo "drain round failed; retrying next round"
 done
+
+log "spread refresh dates"
+bun src/scripts/spreadMangaMetadataRefresh.ts
 
 log "coverage"
 docker exec -i "$CONTAINER" psql -U "$PGUSER" -d "$PGDB" <<'SQL'
