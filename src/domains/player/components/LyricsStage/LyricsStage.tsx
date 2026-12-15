@@ -13,6 +13,7 @@ import {
   usePlaybackDuration,
   usePlaybackPosition,
   usePlaybackStatus,
+  usePlayerStore,
 } from '@player/stores/use-player-store'
 import { planLyricSync, resolveLines } from '@player/utils/lyric-timing'
 import { useEffect, useMemo, useRef } from 'react'
@@ -41,6 +42,7 @@ export function LyricsStage({
     (state) => state
   )
   const duration = usePlaybackDuration()
+  const crossfade = usePlayerStore((state) => state.prefs.crossfadeSeconds)
   const rawLines = lyrics.data?.lines ?? []
   const isSynced = lyrics.data?.isSynced ?? false
   const { lines, quality, isFitActive } = useMemo(
@@ -69,7 +71,9 @@ export function LyricsStage({
   const languages = lyrics.data?.languages ?? []
 
   if (!item || mode !== 'audio' || !isVisible) return null
-  if (status === 'loading' || status === 'error') return null
+  // While the audio loads the cover and title already show; a playback
+  // failure steps aside so the frame's "Couldn't play" notice is seen.
+  if (status === 'error') return null
   const prefs = lyricsPrefsStore.getState()
   return (
     <div ref={rootRef} className="contents">
@@ -93,6 +97,15 @@ export function LyricsStage({
         layers={layers}
         offsetMs={offsetMs}
         isFullscreen={isFullscreen}
+        trackTitle={item.title}
+        cover={{
+          title: item.title,
+          artist: item.subtitle,
+          series: item.kind === 'music' ? item.payload?.animeTitle : undefined,
+          artworkUrl: item.artworkUrl,
+          // Both songs show while they cross (the crossfade), else a short dissolve.
+          dissolveMs: crossfade > 0 ? crossfade * 1000 : 300,
+        }}
         karaoke={
           isFullscreen && onExitFullscreen
             ? {

@@ -1,10 +1,14 @@
+// @vitest-environment happy-dom
 /**
  * A wheel over the fixed player layer scrolls the page (`#app`), unless the
  * player used it (manga pan, Ctrl zoom).
  *
  * @module domains/player/__tests__/components/wheel-forward
  */
-import { forwardWheel } from '@player/components/MediaShell/wheel-forward'
+import {
+  canScrollWithin,
+  forwardWheel,
+} from '@player/components/MediaShell/wheel-forward'
 import { describe, expect, it, vi } from 'vitest'
 
 const wheel = (init: Partial<WheelEvent> = {}) =>
@@ -37,5 +41,36 @@ describe('forwardWheel', () => {
     const scroller = { scrollBy: vi.fn() }
     forwardWheel(wheel(init), scroller)
     expect(scroller.scrollBy).not.toHaveBeenCalled()
+  })
+})
+
+describe('canScrollWithin', () => {
+  /** A scroll box inside the layer, its content taller than itself. */
+  const setup = (scrollTop: number) => {
+    const layer = document.createElement('div')
+    const box = document.createElement('div')
+    box.style.overflowY = 'auto'
+    const line = document.createElement('p')
+    box.append(line)
+    layer.append(box)
+    document.body.append(layer)
+    Object.defineProperties(box, {
+      scrollHeight: { value: 1000 },
+      clientHeight: { value: 400 },
+      scrollTop: { value: scrollTop, writable: true },
+    })
+    return { layer, line }
+  }
+
+  it('keeps a wheel the lyrics can still scroll in that direction', () => {
+    const { layer, line } = setup(200)
+    expect(canScrollWithin(line, layer, 120)).toBe(true)
+    expect(canScrollWithin(line, layer, -120)).toBe(true)
+  })
+
+  it('lets the wheel go to the page at the ends', () => {
+    expect(canScrollWithin(setup(0).line, setup(0).layer, -120)).toBe(false)
+    const end = setup(600)
+    expect(canScrollWithin(end.line, end.layer, 120)).toBe(false)
   })
 })

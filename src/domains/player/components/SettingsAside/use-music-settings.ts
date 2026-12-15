@@ -1,6 +1,6 @@
 /**
  * The music settings inputs, from the music session, the listening
- * preferences and the extras (sleep timer, loop A–B).
+ * preferences and the sleep timer.
  *
  * @module domains/player/components/SettingsAside/use-music-settings
  */
@@ -11,9 +11,9 @@ import {
 } from '@player/services/music-extras'
 import { usePlayerStore } from '@player/stores/use-player-store'
 import { playerStore } from '@player/stores/use-player-store/store'
-import { isLoopActive } from '@player/utils/ab-loop'
 import { formatSleepRemaining, getSleepLabel } from '@player/utils/sleep-timer'
 import type { MusicSettingsInput } from './trees/music-types'
+import { useLyricsSettings } from './use-lyrics-settings'
 
 const setCrossfade = (seconds: number) =>
   playerStore.setState((state) => ({
@@ -27,10 +27,7 @@ export const useMusicSettings = (): MusicSettingsInput => {
   )
   const sleep = useMusicExtras((state) => state.sleep)
   const remainingMs = useMusicExtras((state) => state.sleepStatus?.remainingMs)
-  const loop = useMusicExtras((state) => state.loop)
-  let loopStep: MusicSettingsInput['loopStep'] = 'off'
-  if (isLoopActive(loop)) loopStep = 'on'
-  else if (loop.a !== undefined) loopStep = 'a'
+  const lyrics = useLyricsSettings(session.mode === 'audio')
   return {
     mode: session.mode,
     pendingMode: session.pendingMode,
@@ -46,7 +43,7 @@ export const useMusicSettings = (): MusicSettingsInput => {
       sleep?.kind === 'time' && remainingMs !== undefined
         ? formatSleepRemaining(remainingMs)
         : getSleepLabel(sleep, 0),
-    loopStep,
+    lyrics,
     onMode: (mode) => void musicControls.setMode(mode),
     onVersion: (version) => void musicControls.setVersion(version),
     onResolution: (value) => void musicControls.setResolution(value),
@@ -54,7 +51,5 @@ export const useMusicSettings = (): MusicSettingsInput => {
     onToggleNormalize: () => musicControls.setNormalize(!session.normalize),
     onSleep: musicExtrasControls.setSleep,
     onCancelSleep: musicExtrasControls.cancelSleep,
-    onMarkLoop: musicExtrasControls.markLoop,
-    onClearLoop: musicExtrasControls.clearLoop,
   }
 }

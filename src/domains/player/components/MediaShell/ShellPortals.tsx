@@ -8,6 +8,8 @@
  * that is still loading never hides them.
  */
 import { AudioDockBar } from '@player/components/AudioDockBar'
+import { MusicVideoSurface } from '@player/components/MusicVideoSurface'
+import { useMusicSession } from '@player/engines/audio/session'
 import { TrailerDockBar } from '@player/components/TrailerDockBar'
 import { TrailerLinkPanel } from '@player/components/TrailerLinkPanel'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
@@ -75,9 +77,13 @@ export function MusicPortals({
   > & { isKaraokeOpen: boolean }
 >) {
   const target = overlayRef.current
+  const isVideo = useMusicSession((state) => state.mode === 'video')
   if (currentKind !== 'music') return null
   return (
     <>
+      {target && (isDocked || isFullscreen) && isVideo ? (
+        <MusicVideoSurface target={target} />
+      ) : null}
       {target && (isDocked || isFullscreen)
         ? createPortal(
             <LyricsStage

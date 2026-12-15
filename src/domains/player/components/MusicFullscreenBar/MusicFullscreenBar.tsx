@@ -7,11 +7,11 @@
  * fullscreen element, over the video or the lyric view. It hides after 3 s
  * without pointer movement while playing and stays visible when paused.
  */
+import { selectCanNext } from '@player/stores/use-player-store/selectors'
 import { CastButton } from '@player/components/CastButton'
 import { FullscreenQueuePanel } from '@player/components/EpisodeFullscreenBar/FullscreenQueuePanel'
 import { QueueColumn } from '@player/components/QueueColumn'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
-import { MusicLoopMarkers } from '@player/components/MusicExtras'
 import { dispatch } from '@player/commands'
 import { playbackControls } from '@player/services/coordinator'
 import { useSettingsAside } from '@player/services/settings-aside'
@@ -52,6 +52,7 @@ const toggleMute = () =>
 /** Compact bar over the fullscreen music picture. */
 export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
   const item = useCurrentItem()
+  const canNext = usePlayerStore(selectCanNext)
   const status = usePlaybackStatus()
   const position = usePlaybackPosition()
   const duration = usePlaybackDuration()
@@ -86,7 +87,6 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
           </FullscreenQueuePanel>
         ) : null
       }
-      timelineOverlay={<MusicLoopMarkers />}
       cast={<CastButton />}
       onToggle={playbackControls.toggle}
       onSeek={playbackControls.seek}
@@ -100,6 +100,7 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
         })
       }
       onNext={() => dispatch({ type: 'next', reason: 'user' })}
+      canNext={canNext}
       onToggleMute={toggleMute}
       onVolume={setVolume}
       onToggleLyrics={() => lyricsPrefsStore.getState().toggleVisible()}

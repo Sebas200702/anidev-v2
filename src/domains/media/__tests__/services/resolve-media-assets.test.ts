@@ -15,6 +15,9 @@ const musicGet = vi.fn()
 const mangaGet = vi.fn()
 const resolveCoverUrl = vi.fn()
 
+vi.mock('@music/services/music-sources', () => ({
+  musicSourceService: { getSources: vi.fn(async () => []) },
+}))
 vi.mock('@media/repositories/anime-media', () => ({
   animeMediaRepository: {
     getMediaByEntityAndType: (args: unknown) => animeGet(args),
@@ -42,6 +45,9 @@ vi.mock('@media/repositories/music-media', () => ({
   musicMediaRepository: {
     getMediaByEntityAndType: (args: unknown) => musicGet(args),
   },
+}))
+vi.mock('@music/repositories/anime-music', () => ({
+  animeMusicRepository: { findFirstAnimeByMusicIds: vi.fn() },
 }))
 vi.mock('@music/services/music-cover', () => ({
   musicCoverService: {

@@ -3,12 +3,12 @@
  *
  * @module domains/player/components/AudioDockBar/AudioDockBar
  */
+import { selectCanNext } from '@player/stores/use-player-store/selectors'
 import { CastButton } from '@player/components/CastButton'
 import {
   isMobileViewport,
   openKaraoke,
 } from '@player/components/KaraokeSheet/open-karaoke'
-import { MusicLoopMarkers } from '@player/components/MusicExtras'
 import {
   setVolume,
   toggleMute,
@@ -44,6 +44,7 @@ const getDetail = (status: string) =>
 /** Docked control block of the current music item. */
 export function AudioDockBar() {
   const item = useCurrentItem()
+  const canNext = usePlayerStore(selectCanNext)
   const status = usePlaybackStatus()
   const position = usePlaybackPosition()
   const duration = usePlaybackDuration()
@@ -68,7 +69,6 @@ export function AudioDockBar() {
       isLyricsVisible={music.isLyricsVisible}
       onToggleLyrics={music.onToggleLyrics}
       isSettingsOpen={isSettingsOpen}
-      timelineOverlay={<MusicLoopMarkers />}
       onFullscreen={() =>
         isMobileViewport() ? openKaraoke() : toggleFullscreen()
       }
@@ -89,6 +89,7 @@ export function AudioDockBar() {
         })
       }
       onNext={() => dispatch({ type: 'next', reason: 'user' })}
+      canNext={canNext}
       onToggleMute={toggleMute}
       onQueue={focusQueue}
     />

@@ -1,5 +1,5 @@
 /**
- * Unit tests for the sleep timer and the A-B loop commands of the coordinator.
+ * Unit tests for the sleep timer commands of the coordinator.
  *
  * @module domains/player/__tests__/services/coordinator-extras
  */
@@ -27,7 +27,7 @@ const tick = (ms: number) => vi.advanceTimersByTimeAsync(ms)
 beforeEach(() => {
   vi.useFakeTimers()
   engines = []
-  patchMusicExtras({ sleep: undefined, sleepStatus: undefined, loop: {} })
+  patchMusicExtras({ sleep: undefined, sleepStatus: undefined })
   playerStore.setState(createInitialState(), true)
   playerStore.setState((current) => ({
     prefs: { ...current.prefs, crossfadeSeconds: 0, volume: 0.8 },
@@ -106,32 +106,5 @@ describe('sleep timer', () => {
     engines[0].emit({ type: 'ended' })
     expect(state().playback.status).toBe('ended')
     expect(extras().sleep).toBeUndefined()
-  })
-})
-
-describe('A-B loop', () => {
-  it('marks A then B, jumps back at B and clears on the third mark', async () => {
-    const engine = await setup()
-    engine.snapshot = { ...engine.snapshot, position: 10 }
-    controls.markLoop()
-    engine.snapshot = { ...engine.snapshot, position: 19.5 }
-    controls.markLoop()
-    expect(extras().loop).toEqual({ a: 10, b: 19.5 })
-    engine.snapshot = { ...engine.snapshot, position: 19 }
-    engine.emit({ type: 'timeupdate' })
-    await tick(600)
-    expect(engine.seek).toHaveBeenCalledWith(10)
-    controls.markLoop()
-    expect(extras().loop).toEqual({})
-  })
-
-  it('clears the loop when the track changes', async () => {
-    const engine = await setup()
-    engine.snapshot = { ...engine.snapshot, position: 10 }
-    controls.setLoopPoint('a')
-    expect(extras().loop).toEqual({ a: 10 })
-    dispatch({ type: 'next', reason: 'user' })
-    await tick(0)
-    expect(extras().loop).toEqual({})
   })
 })

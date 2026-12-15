@@ -12,9 +12,10 @@
  *   in the docked frame; no mini-player outlives the page it belongs to next
  *   to a dock;
  * - dock for another item, after page entry: the user played something else
- *   on purpose (a song card), so it stays current as the mini-player —
- *   unless the page is following the queue to that item's page (the next
- *   episode started), where it stays docked until the new page arrives;
+ *   on purpose, so it stays current as the mini-player — unless the page is
+ *   following it to its own player page (next episode, next track, a chapter
+ *   or song from the queue: any kind), where it stays docked until the new
+ *   page arrives; a player page never detours through the mini-player;
  * - dock for the current item scrolled out of view (`isFloating`): mini;
  * - no dock: mini while something is current, hidden otherwise.
  */

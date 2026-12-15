@@ -8,6 +8,7 @@
  * resizable from its corner (see `useMiniResize`); from `md` down the bottom
  * bar replaces it.
  */
+import { selectCanNext } from '@player/stores/use-player-store/selectors'
 import { dispatch } from '@player/commands'
 import { SEEK_SHORT_SECONDS } from '@player/constants'
 import { openQueue } from '@player/components/QueueDrawer'
@@ -37,6 +38,7 @@ import { useToolbarLift } from './use-toolbar-lift'
 /** Floating card with the current item's controls. */
 export function MiniPlayer() {
   const mode = usePlayerStore((state) => state.ui.layerMode)
+  const canNext = usePlayerStore(selectCanNext)
   const item = useCurrentItem()
   const status = usePlaybackStatus()
   const position = usePlaybackPosition()
@@ -114,6 +116,7 @@ export function MiniPlayer() {
         })
       }
       onNext={() => dispatch({ type: 'next', reason: 'user' })}
+      canNext={canNext}
       onSeek={(fraction) => playbackControls.seek(fraction * duration)}
       onSeekBy={(direction) => seekBy(direction * SEEK_SHORT_SECONDS)}
       onClose={onClose}

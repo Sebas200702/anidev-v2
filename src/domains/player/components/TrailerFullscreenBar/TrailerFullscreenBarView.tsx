@@ -9,7 +9,9 @@
  * wrapper hides it three seconds after the last pointer movement while the
  * trailer plays.
  */
+import type { ReactNode } from 'react'
 import { SettingsGear } from '@player/components/ControlBar'
+import { FullscreenQueueButton } from '@player/components/EpisodeFullscreenBar/FullscreenQueueButton'
 import { Timeline } from '@player/components/Timeline'
 import type { PlaybackStatus } from '@player/types'
 import {
@@ -36,6 +38,11 @@ export interface TrailerFullscreenBarViewProps {
   onSeek: (seconds: number) => void
   onToggleMute: () => void
   onFullscreen: () => void
+  /** The queue popover is showing. */
+  isQueueOpen?: boolean
+  onQueue?: () => void
+  /** The queue popover, rendered above the bar while open. */
+  queuePanel?: ReactNode
 }
 
 const BUTTON =
@@ -54,6 +61,7 @@ export function TrailerFullscreenBarView(
       data-hidden={props.isHidden}
       className="pointer-events-auto from-black/85 from-40% absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-linear-to-t to-transparent px-4 pt-10 pb-2 transition-opacity duration-150 data-[hidden=true]:pointer-events-none data-[hidden=true]:opacity-0 max-sm:px-3 motion-reduce:transition-none"
     >
+      {props.queuePanel}
       <Timeline
         position={props.position}
         duration={props.duration}
@@ -95,6 +103,13 @@ export function TrailerFullscreenBarView(
           className="mx-1 ml-auto h-6 w-px bg-white/25"
         />
         <SettingsGear className="size-11!" />
+        {props.onQueue ? (
+          <FullscreenQueueButton
+            isOpen={props.isQueueOpen ?? false}
+            className={BUTTON}
+            onClick={props.onQueue}
+          />
+        ) : null}
         <a
           href={props.youtubeUrl}
           target="_blank"

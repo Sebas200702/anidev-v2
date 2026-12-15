@@ -5,6 +5,13 @@ export class FakeAudio extends EventTarget {
   src = ''
   preload = ''
   hidden = false
+  style = { opacity: '', transitionDuration: '' }
+  private classes = new Set<string>()
+  classList = {
+    add: (name: string) => this.classes.add(name),
+    remove: (name: string) => this.classes.delete(name),
+    contains: (name: string) => this.classes.has(name),
+  }
   currentTime = 0
   duration = Number.NaN
   volume = 1

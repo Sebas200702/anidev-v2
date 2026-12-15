@@ -75,13 +75,13 @@ describe('useDock tab swap', () => {
     expect(currentUid()).toBe('a')
   })
 
-  it('keeps the explicit item when the dock item did not change', async () => {
+  it('keeps the explicit item, docked on its way to its own page', async () => {
     setDock('a')
     await mount()
     expect(currentUid()).toBe('a')
     dispatch({ type: 'playNow', item: makeItem('user') })
     await swapTab()
     expect(currentUid()).toBe('user')
-    expect(playerStore.getState().ui.layerMode).toBe('mini')
+    expect(playerStore.getState().ui.layerMode).toBe('docked')
   })
 })

@@ -52,6 +52,7 @@ const setup = async () => {
   return engines[0]
 }
 
+/** 5 s left of 100: the 6 s fade is fitted to the time the track has left. */
 const nearEnd = (engine: FakeEngine) => {
   engine.snapshot = { ...engine.snapshot, position: 95 }
   engine.emit({ type: 'timeupdate' })
@@ -67,8 +68,8 @@ describe('coordinator crossfade', () => {
     expect(incoming.loaded.map((item) => item.uid)).toEqual(['b'])
     expect(incoming.startAts).toEqual([0])
     expect(incoming.play).toHaveBeenCalled()
-    expect(incoming.fadeTo).toHaveBeenCalledWith(1, 6000)
-    expect(outgoing.fadeTo).toHaveBeenCalledWith(0, 6000)
+    expect(incoming.fadeTo).toHaveBeenCalledWith(1, 5000)
+    expect(outgoing.fadeTo).toHaveBeenCalledWith(0, 5000)
     expect(state().queue.history).toEqual(['a'])
     expect(state().playback.status).toBe('playing')
   })
@@ -87,8 +88,8 @@ describe('coordinator crossfade', () => {
     await flush()
     expect(engines).toHaveLength(2)
     expect(incoming.play).toHaveBeenCalled()
-    expect(incoming.fadeTo).toHaveBeenCalledWith(1, 6000)
-    expect(outgoing.fadeTo).toHaveBeenCalledWith(0, 6000)
+    expect(incoming.fadeTo).toHaveBeenCalledWith(1, 5000)
+    expect(outgoing.fadeTo).toHaveBeenCalledWith(0, 5000)
   })
 
   it('drops the warmed engine when the track changes first', async () => {
@@ -99,6 +100,30 @@ describe('coordinator crossfade', () => {
     dispatch({ type: 'jumpTo', uid: 'b' })
     await flush()
     expect(engines[1].destroy).toHaveBeenCalled()
+  })
+
+  it('crossfades again from a track that came in by crossfade', async () => {
+    playerStore.setState((current) => ({
+      prefs: { ...current.prefs, crossfadeSeconds: 0.05 },
+    }))
+    const atEnd = (engine: FakeEngine) => {
+      engine.snapshot = { ...engine.snapshot, position: 99.96 }
+      engine.emit({ type: 'timeupdate' })
+    }
+    start()
+    for (const uid of ['a', 'b', 'c'])
+      dispatch({ type: 'enqueue', item: makeItem(uid) })
+    await flush()
+    atEnd(engines[0])
+    await flush()
+    expect(state().queue.history).toEqual(['a'])
+    // The first overlap is over before the adopted track nears its end.
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    atEnd(engines[1])
+    await flush()
+    expect(engines).toHaveLength(3)
+    expect(engines[2].loaded.map((item) => item.uid)).toEqual(['c'])
+    expect(engines[2].play).toHaveBeenCalled()
   })
 
   it('starts the overlap only once per track', async () => {

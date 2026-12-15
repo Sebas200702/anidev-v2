@@ -23,6 +23,13 @@ export const selectUpcomingUids = (state: PlayerState): string[] =>
   state.queue.playOrder.slice(state.queue.cursor + 1)
 
 /**
+ * Pressing Next would move on: something follows the current item, or the
+ * queue repeats. A lone song (played from its page) has nothing next.
+ */
+export const selectCanNext = ({ queue }: PlayerState): boolean =>
+  queue.cursor + 1 < queue.playOrder.length || queue.repeat === 'all'
+
+/**
  * Status surfaces show: `loading` while an engine loads the item, even when
  * the store itself is paused (a restored or idle item never autoplays), and
  * while the engine swaps the source of the playing item.
