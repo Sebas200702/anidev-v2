@@ -7,28 +7,21 @@
  * performance. Everything is disabled, with the status saying why, while
  * the device cannot run the filters.
  */
-import { UNAVAILABLE_COPY } from '@player/filters/constants'
 import type { FilterCapabilities, FilterSettings } from '@player/filters/types'
 import {
   type BannerState,
   type EnhanceTuning,
   PRESET_LABELS,
 } from '@player/utils/enhance-menu'
-import {
-  IconArrowBackUp,
-  IconBrush,
-  IconCpu,
-  IconMaximize,
-  IconSparkles,
-} from '@tabler/icons-react'
-import {
-  BANNER_COPY,
-  LEVEL_OPTIONS,
-  OUTPUT_OPTIONS,
-  UPSCALER_CARDS,
-} from '@player/components/EnhanceSettings/constants'
+import { IconArrowBackUp, IconCpu, IconSparkles } from '@tabler/icons-react'
+import { BANNER_COPY } from '@player/components/EnhanceSettings/constants'
 import { SettingsOption, SettingsSegmented, SettingsSwitch } from '../pieces'
 import { OptionGroup } from '../trees/OptionGroup'
+import {
+  OutputGroup,
+  PreCleaningGroup,
+  UpscalerGroup,
+} from './EnhanceTuneGroups'
 
 export interface EnhanceTuneViewProps {
   settings: FilterSettings
@@ -43,13 +36,6 @@ export interface EnhanceTuneViewProps {
 
 const PRESETS = ['saver', 'balanced', 'max', 'custom'] as const
 const PRESET_OPTIONS = PRESETS.map((id) => [id, PRESET_LABELS[id]] as const)
-type LevelKey = 'deblock' | 'denoise' | 'deband' | 'sharpen'
-const LEVELS: ReadonlyArray<readonly [LevelKey, string]> = [
-  ['deblock', 'Deblocking'],
-  ['denoise', 'Denoising'],
-  ['deband', 'Debanding'],
-  ['sharpen', 'Sharpness'],
-]
 
 export function EnhanceTuneView(props: Readonly<EnhanceTuneViewProps>) {
   const { settings, caps, banner } = props
@@ -90,78 +76,19 @@ export function EnhanceTuneView(props: Readonly<EnhanceTuneViewProps>) {
           />
         </div>
       </OptionGroup>
-      <OptionGroup title="Upscaler" icon={IconMaximize}>
-        {UPSCALER_CARDS.map((card) => {
-          const option = caps?.upscalers[card.id]
-          const isOff = card.id !== 'off' && !option?.available
-          return (
-            <SettingsOption
-              key={card.id}
-              label={card.name}
-              hint={
-                isOff
-                  ? UNAVAILABLE_COPY[option?.reason ?? 'unsupported-device']
-                  : `${card.hint} · ${card.cost}`
-              }
-              isChosen={settings.upscaler === card.id}
-              isDisabled={isOff}
-              onPick={() => props.onTune({ upscaler: card.id })}
-            />
-          )
-        })}
-      </OptionGroup>
-      <OptionGroup title="Pre-cleaning" icon={IconBrush} isRadioGroup={false}>
-        <div className="flex flex-col gap-4 px-3 py-2.5">
-          {LEVELS.map(([key, label]) => (
-            <SettingsSegmented
-              key={key}
-              title={label}
-              value={settings[key]}
-              options={LEVEL_OPTIONS}
-              isDisabled={isBlocked}
-              onChange={(value) => props.onTune({ [key]: value })}
-            />
-          ))}
-        </div>
-        <SettingsSwitch
-          label="Temporal noise reduction"
-          hint="May cause ghosting on fast motion."
-          isOn={settings.temporalDenoise}
-          isDisabled={isBlocked || !caps?.temporalDenoise.available}
-          onToggle={() =>
-            props.onTune({ temporalDenoise: !settings.temporalDenoise })
-          }
-        />
-      </OptionGroup>
-      <OptionGroup title="Output" icon={IconMaximize} isRadioGroup={false}>
-        <div className="px-3 py-2.5">
-          <SettingsSegmented
-            title="Output resolution"
-            value={settings.output}
-            options={OUTPUT_OPTIONS}
-            isDisabled={isBlocked}
-            onChange={(output) => props.onTune({ output })}
-          />
-        </div>
-        <SettingsSwitch
-          label="Show performance"
-          hint="Smoothness and dropped frames over the video."
-          isOn={settings.showFrameTime}
-          isDisabled={isBlocked}
-          onToggle={() =>
-            props.onToggle({ showFrameTime: !settings.showFrameTime })
-          }
-        />
-        <SettingsSwitch
-          label="Turn off if it drops frames"
-          hint="You will see a notice before it turns off."
-          isOn={settings.autoDisable}
-          isDisabled={isBlocked}
-          onToggle={() =>
-            props.onToggle({ autoDisable: !settings.autoDisable })
-          }
-        />
-      </OptionGroup>
+      <UpscalerGroup settings={settings} caps={caps} onTune={props.onTune} />
+      <PreCleaningGroup
+        settings={settings}
+        caps={caps}
+        isBlocked={isBlocked}
+        onTune={props.onTune}
+      />
+      <OutputGroup
+        settings={settings}
+        isBlocked={isBlocked}
+        onTune={props.onTune}
+        onToggle={props.onToggle}
+      />
       <SettingsOption
         label="Reset image settings"
         icon={IconArrowBackUp}

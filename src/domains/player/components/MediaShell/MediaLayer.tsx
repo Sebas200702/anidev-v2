@@ -9,7 +9,6 @@
  * failing it shows the item's artwork behind a dark scrim, never an empty
  * frame.
  */
-import { playbackControls } from '@player/services/coordinator'
 import {
   useCurrentItem,
   useLoadedDuration,
@@ -19,31 +18,14 @@ import {
 import { CastStage } from '@player/components/CastStage'
 import { TrailerStage } from '@player/components/TrailerStage'
 import { getHiddenFrameClass } from '@player/utils/frame-visibility'
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { BufferingRing } from './BufferingRing'
-import { LoadingSpinner } from './LoadingSpinner'
-import {
-  configureLayer,
-  holdLayer,
-  releaseLayer,
-  requestLayerSync,
-} from './layer-sync'
+import { LayerBlockedScrim } from './LayerBlockedScrim'
 import { useHasMounted } from './use-has-mounted'
 import { useWheelForward } from './wheel-forward'
 import { useHasPlayed } from './use-has-played'
+import { useLayerFollow } from './use-layer-follow'
 import { useLayerTransition } from './use-layer-transition'
-
-/** First element matching `selector` that is rendered (the mobile bar's hides the card's). */
-const findVisible = (selector: string): HTMLElement | null =>
-  [...document.querySelectorAll<HTMLElement>(selector)].find(
-    (element) => element.getClientRects().length > 0
-  ) ?? null
-
-const findTarget = (mode: string): HTMLElement | null => {
-  if (mode === 'docked') return document.querySelector('[data-player-dock]')
-  if (mode === 'mini') return findVisible('[data-mini-media]')
-  return null
-}
 
 /** Props of {@link MediaLayer}. */
 export interface MediaLayerProps {
@@ -72,44 +54,7 @@ export function MediaLayer({
   const isManga = item?.kind === 'manga'
   const isVisible = mode !== 'hidden' && item !== undefined
 
-  useEffect(() => {
-    const layer = layerRef.current
-    if (!layer) return
-    configureLayer(
-      layer,
-      () => findTarget(mode),
-      () => mode === 'docked'
-    )
-  }, [mode])
-
-  // While fading out the layer stays pinned; it follows its new target only
-  // once invisible (snapping), so no intermediate box is ever on screen.
-  useEffect(() => {
-    if (phase === 'fading-out') holdLayer()
-    else releaseLayer()
-  }, [phase])
-
-  // The dock changes size when its artwork or the page layout settles.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: item?.uid is not read in the effect; it re-runs the observer when the item changes because the dock target is re-rendered with new artwork
-  useEffect(() => {
-    const target = findTarget(mode)
-    if (!target) return
-    const observer = new ResizeObserver(() => requestLayerSync())
-    observer.observe(target)
-    return () => observer.disconnect()
-  }, [mode, item?.uid])
-
-  useEffect(() => {
-    const sync = () => requestLayerSync()
-    document.addEventListener('scroll', sync, { capture: true, passive: true })
-    window.addEventListener('resize', sync)
-    document.addEventListener('fullscreenchange', sync)
-    return () => {
-      document.removeEventListener('fullscreenchange', sync)
-      document.removeEventListener('scroll', sync, { capture: true })
-      window.removeEventListener('resize', sync)
-    }
-  }, [])
+  useLayerFollow(layerRef, mode, phase, item?.uid)
 
   const isTrailer = item?.kind === 'trailer'
   const isBlocked = !isTrailer && (status === 'loading' || status === 'error')
@@ -135,25 +80,7 @@ export function MediaLayer({
       ) : (
         <div aria-hidden="true" className="bg-surface-raised size-full" />
       )}
-      {isBlocked ? (
-        <div className="bg-surface/70 absolute inset-0 grid place-items-center backdrop-blur-sm">
-          <div className="flex flex-col items-center gap-3">
-            {status === 'loading' ? <LoadingSpinner /> : null}
-            <output className="block font-label text-xs tracking-[0.16em] text-neutral-50 uppercase">
-              {status === 'loading' ? 'Loading…' : "Couldn't play"}
-            </output>
-            {status === 'error' ? (
-              <button
-                type="button"
-                onClick={playbackControls.retry}
-                className="font-label focus-visible:outline-focus rounded-editorial shadow-hard-sm text-surface pointer-events-auto h-9 cursor-pointer border-2 border-neutral-50 bg-neutral-50 px-4 text-xs tracking-[0.16em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2"
-              >
-                Retry
-              </button>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
+      {isBlocked ? <LayerBlockedScrim status={status} /> : null}
       <div
         ref={surfaceRef}
         data-engine-surface
