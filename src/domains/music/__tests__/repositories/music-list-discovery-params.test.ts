@@ -51,7 +51,7 @@ const whereSql = (filters: Parameters<typeof buildMusicListFilters>[0]) => {
 describe('music list — popularity sort', () => {
   it('orders by the members of the theme anime, unknown last', () => {
     expect(orderSql({ sort: 'popularity' })).toMatch(
-      /max\("anime"\."members"\)[\s\S]*\) desc nulls last, "music"\."id" asc/
+      /"music"\."popularity" desc nulls last, "music"\."id" asc/
     )
   })
 })

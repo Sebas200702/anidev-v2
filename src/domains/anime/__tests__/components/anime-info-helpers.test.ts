@@ -46,7 +46,7 @@ describe('buildInfoRows', () => {
       {
         label: 'Studio',
         value: 'Sunrise',
-        links: [{ name: 'Sunrise', href: '/studio/14' }],
+        links: [{ name: 'Sunrise', href: '/studio/14/sunrise' }],
       },
       { label: 'Source', value: 'Original' },
       { label: 'Rating', value: 'R - 17+ (violence & profanity)' },
@@ -90,7 +90,7 @@ describe('buildInfoRows', () => {
 describe('getStudioLinks', () => {
   it('keeps only studios and links them to the studio page', () => {
     expect(getStudioLinks(animeFullFixture.producers)).toEqual([
-      { name: 'Sunrise', href: '/studio/14' },
+      { name: 'Sunrise', href: '/studio/14/sunrise' },
     ])
   })
 })

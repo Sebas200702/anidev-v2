@@ -12,6 +12,7 @@ import type {
 import { buildHeroImage } from '@producer/mappers/producer-page'
 import type { StatusSegment } from '@producer/mappers/producer-page'
 import type { MagazinePage } from '@producer/services/producer-magazine'
+import { buildCatalogHref } from '@utils/entity-route'
 import type { EntityTabInput } from '@utils/entity-route'
 
 /** Status rows of the panel: what is running first, then how it ended. */
@@ -75,7 +76,7 @@ export const buildMagazineInfoRows = (page: MagazinePage): EntityInfoRow[] => {
     {
       label: 'Top series',
       value: top?.title ?? '',
-      href: top ? `/manga/${top.malId}` : undefined,
+      href: top ? buildCatalogHref('manga', top.malId, top.title) : undefined,
     },
   ]
 }

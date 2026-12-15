@@ -11,6 +11,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DomainError, InfraError } from '@shared/errors/app-error'
 import { MediaEntity, MediaSize, MediaType } from '@media/types'
 
+vi.mock('@utils/logger-util', () => ({
+  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
+}))
 vi.mock('@media/config', () => ({
   mediaServiceConfig: {
     defaultPlaceholderUrl: 'http://localhost/placeholder.webp',
@@ -25,12 +28,12 @@ vi.mock('@lib/cache', () => ({
     getCache: () => Promise<unknown>
     setCache: (k: string, v: unknown) => Promise<unknown>
     compute: () => Promise<unknown>
-    shouldCache?: (key: unknown, value: unknown) => boolean
+    shouldCache?: (value: unknown) => boolean
   }) => {
     await opts.getCache()
     const value = await opts.compute()
     await opts.setCache(opts.key, value)
-    shouldCacheSpy(opts.shouldCache?.('k', value))
+    shouldCacheSpy(opts.shouldCache?.(value))
     return value
   },
 }))

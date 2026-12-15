@@ -19,13 +19,12 @@ describe('safeCharacterSql', () => {
     const { sql, params } = renderWhere(safeCharacterSql())
     expect(sql).toContain('NOT EXISTS')
     expect(sql).toContain('anime_character')
-    expect(sql).toContain('a.rating IS NULL')
-    expect(params).toContain('Rx - Hentai')
+    expect(sql).toContain('NOT a.is_adult')
+    expect(params).toEqual([])
   })
 
-  it('also hides anime carrying an adult genre', () => {
-    const { sql, params } = renderWhere(safeCharacterSql())
-    expect(sql).toContain('anime_genre')
-    expect(params).toEqual(expect.arrayContaining(['Hentai', 'Erotica']))
+  it('reads the stored flag instead of the genre tables', () => {
+    const { sql } = renderWhere(safeCharacterSql())
+    expect(sql).not.toContain('anime_genre')
   })
 })

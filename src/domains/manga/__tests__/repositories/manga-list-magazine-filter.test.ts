@@ -57,11 +57,11 @@ describe('buildMangaListConditions — magazine', () => {
       year: 2002,
     })
     const lower = sql.toLowerCase()
-    expect(lower).toContain('not exists')
+    expect(lower).toContain('"manga"."is_adult" = $')
     expect(lower).toContain('"manga_producer"')
     expect(lower).toContain('"manga_genre"')
     expect(params).toEqual(
-      expect.arrayContaining([83, 'manga', 'Action', 2002, 'Hentai'])
+      expect.arrayContaining([false, 83, 'manga', 'Action', 2002])
     )
   })
 })

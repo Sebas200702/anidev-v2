@@ -135,9 +135,10 @@ export const GET: APIRoute = withMediaMissBudget(
       return new Response(new Uint8Array(optimizedImage.buffer), {
         headers: {
           'Content-Type': optimizedImage.mimeType,
-          'Cache-Control': optimizedImage.isPlaceholder
-            ? PLACEHOLDER_CACHE_CONTROL
-            : OPTIMIZED_IMAGE_CACHE_CONTROL,
+          'Cache-Control':
+            optimizedImage.isPlaceholder || optimizedImage.isDegraded
+              ? PLACEHOLDER_CACHE_CONTROL
+              : OPTIMIZED_IMAGE_CACHE_CONTROL,
           'X-Content-Type-Options': 'nosniff',
         },
       })

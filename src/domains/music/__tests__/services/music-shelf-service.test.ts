@@ -5,10 +5,10 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 
-const getMusicList = vi.fn()
+const getMusicListItems = vi.fn()
 
 vi.mock('@music/services/music-list', () => ({
-  musicListService: { getMusicList },
+  musicListService: { getMusicListItems },
 }))
 
 const { musicShelfService } = await import('@music/services/music-shelf')
@@ -16,11 +16,11 @@ const { musicShelfService } = await import('@music/services/music-shelf')
 describe('musicShelfService.getShelf', () => {
   it('draws a theme type over the music list, most popular first', async () => {
     const list = Array.from({ length: 24 }, (_, id) => ({ id }))
-    getMusicList.mockResolvedValue({ value: { list, total: 24 } })
+    getMusicListItems.mockResolvedValue({ value: list })
 
     const shelf = await musicShelfService.getShelf(() => 0)
 
-    expect(getMusicList).toHaveBeenCalledWith(
+    expect(getMusicListItems).toHaveBeenCalledWith(
       expect.objectContaining({ sort: 'popularity', type: 'OP' })
     )
     expect(shelf).toMatchObject({

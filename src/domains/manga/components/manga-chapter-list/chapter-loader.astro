@@ -1,0 +1,71 @@
+---
+/**
+ * ChapterLoader — skeleton rows, status line and give-up state of an empty
+ * chapter list.
+ *
+ * @module domains/manga/components/manga-chapter-list/chapter-loader
+ * @remarks
+ * Shown while no chapters exist. `polling.ts` swaps the phase through the
+ * `data-manga-*` hooks (`loader.ts`); the skeleton mirrors the chapter row
+ * geometry so the rows replace it without a layout jump. Without JS it reads
+ * "searching" and offers a plain reload link.
+ */
+import { SKELETON_ROW_CLASS, SKELETON_TITLE_WIDTHS } from './constants'
+import { LOADER_STATUS } from './loader-state'
+import type { LoaderPhase } from './loader-state'
+
+interface Props {
+  /** Initial phase; the showcase uses it to pin a state. */
+  phase?: Exclude<LoaderPhase, 'done'>
+}
+
+const { phase = 'searching' } = Astro.props as Props
+const gaveUp = phase === 'gave-up'
+const status = gaveUp ? LOADER_STATUS.searching : LOADER_STATUS[phase]
+---
+
+<div data-manga-loader class="mt-4 flex flex-col gap-3">
+  <ol data-manga-skeleton aria-hidden="true" class="flex flex-col gap-2" hidden={gaveUp}>
+    {
+      SKELETON_TITLE_WIDTHS.map((width, index) => (
+        <li class={SKELETON_ROW_CLASS} style={`--i:${index}`}>
+          <span class="skeleton-block h-3 w-20 shrink-0" />
+          <span class={`skeleton-block h-3 ${width}`} />
+          <span class="skeleton-block ml-auto h-3 w-10 shrink-0" />
+        </li>
+      ))
+    }
+  </ol>
+  <p
+    data-manga-status
+    role="status"
+    aria-live="polite"
+    class="plate-label"
+    hidden={gaveUp}
+  >
+    {status}
+  </p>
+  <noscript>
+    <p class="text-on-surface-muted text-sm">
+      Chapters load in the background. <a class="underline" href="">Reload</a> to check again.
+    </p>
+  </noscript>
+  <div
+    data-manga-giveup
+    role="status"
+    class="border-border rounded-editorial flex flex-col items-start gap-2 border border-dashed px-4 py-6"
+    hidden={!gaveUp}
+  >
+    <p class="text-on-surface text-sm font-semibold">No chapters found yet</p>
+    <p class="text-on-surface-muted text-[13px]">
+      No source has this title right now. Try again in a moment.
+    </p>
+    <button
+      type="button"
+      data-manga-retry
+      class="border-border-strong text-on-surface hover:bg-surface-overlay focus-visible:outline-focus rounded-editorial font-label mt-2 cursor-pointer border px-4 py-2 text-xs tracking-[0.14em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      Try again
+    </button>
+  </div>
+</div>

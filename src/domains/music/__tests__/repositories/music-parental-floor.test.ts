@@ -30,34 +30,29 @@ describe('safeMusicFilter', () => {
       .where(safeMusicFilter())
       .toSQL()
 
-    expect(sql).toContain('not exists')
-    expect(sql).toContain('"anime_music"')
-    expect(sql.toLowerCase()).toContain('rating" is null')
-    expect(params).toContain('Rx - Hentai')
+    expect(sql).toContain('"music"."is_safe"')
+    expect(sql).not.toContain('anime_music')
+    expect(params).toEqual([])
   })
 
-  it('treats a genre-flagged anime as adult too', () => {
-    const { sql, params } = db
-      .select()
-      .from(music)
-      .where(safeMusicFilter())
-      .toSQL()
+  it('needs no anime or genre join (triggers keep the flag current)', () => {
+    const { sql } = db.select().from(music).where(safeMusicFilter()).toSQL()
 
-    expect(sql).toContain('anime_genre')
-    expect(params).toEqual(expect.arrayContaining(['Hentai', 'Erotica']))
+    expect(sql).not.toContain('anime_genre')
+    expect(sql).not.toContain('"anime"')
   })
 })
 
 describe('buildMusicListFilters — parental floor', () => {
   it('applies the floor to an unfiltered listing', () => {
     const { sql, params } = render(buildMusicListFilters({}))
-    expect(sql).toContain('"anime_music"')
-    expect(params).toContain('Rx - Hentai')
+    expect(sql).toContain('"music"."is_safe"')
+    expect(params).toEqual([])
   })
 
   it('applies the floor on top of a theme-name search', () => {
     const { sql, params } = render(buildMusicListFilters({ query: 'blue' }))
-    expect(sql).toContain('not exists')
-    expect(params).toContain('Rx - Hentai')
+    expect(sql).toContain('"music"."is_safe"')
+    expect(params).not.toContain('Rx - Hentai')
   })
 })

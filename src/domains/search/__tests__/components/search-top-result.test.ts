@@ -48,7 +48,7 @@ describe('buildTopResultView', () => {
     )
     expect(view).toMatchObject({
       label: 'Top match',
-      href: '/anime/52991',
+      href: '/anime/52991/sousou-no-frieren',
       shape: 'poster',
       synopsis: 'During their decade-long quest…',
       tags: ['Adventure', 'Drama'],

@@ -3,6 +3,58 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.45.0](https://github.com/Sebas200702/anidev-v2/compare/v0.44.1...v0.45.0) (2026-12-15)
+
+### Features
+
+- **manga:** skeleton loader and give-up state for the chapter list ([dc193d2](https://github.com/Sebas200702/anidev-v2/commit/dc193d292e3103619459346adad0d332f5ba9f4f))
+- **music:** canonical slug URLs for music and artist pages ([cf4c554](https://github.com/Sebas200702/anidev-v2/commit/cf4c5547b189c0dabc9b773850090cdab5395f52))
+
+### Bug Fixes
+
+- **db:** close race windows in the stored adult flag triggers ([978afa3](https://github.com/Sebas200702/anidev-v2/commit/978afa3fa0609bfee81f5243217f15dd92331901))
+
+### Performance Improvements
+
+- **anime:** cache the source-manga lookup and make it index-friendly ([d334a8b](https://github.com/Sebas200702/anidev-v2/commit/d334a8b35095e858ed3b9f3a1008706ac542e9d7))
+- **db:** add indexes for catalog sorts and title lookups ([d7fb64b](https://github.com/Sebas200702/anidev-v2/commit/d7fb64b2b454169d5f1147d056d456c2577c0cf9))
+- **db:** store adult and music popularity flags maintained by triggers ([d10ff62](https://github.com/Sebas200702/anidev-v2/commit/d10ff62b377e8d47cd731cc240b15c02f13e19ca))
+- **manga:** stop blocking the detail page on chapter refresh ([ecb015e](https://github.com/Sebas200702/anidev-v2/commit/ecb015e46d835aac0a45d8c770c4d5d07365e0ea))
+- **search:** cache shelf pools for a day and facet counts in Redis ([db2778e](https://github.com/Sebas200702/anidev-v2/commit/db2778e290558fdab92987d44edffcd06799041c))
+- **search:** link catalog entities to their canonical slug URL ([5b7eeb1](https://github.com/Sebas200702/anidev-v2/commit/5b7eeb1ee803b8fa1b5a271784f7113305fbfbb2))
+- **search:** skip discarded list totals on home shelves ([14b939a](https://github.com/Sebas200702/anidev-v2/commit/14b939a505e6f7cb832b04b17b8a943ad3261ae2))
+
+### Tests
+
+- **db:** seed the adult genres the trigger specs need ([9254d9a](https://github.com/Sebas200702/anidev-v2/commit/9254d9af90e3478a8f2ba7701e08e79555b69044))
+
+### Documentation
+
+- **odd:** record the db query optimization plan and evidence ([b4ab34a](https://github.com/Sebas200702/anidev-v2/commit/b4ab34a3fcedcd247b79c03e0f23f6a05ed30b8b))
+
+## [0.44.1](https://github.com/Sebas200702/anidev-v2/compare/v0.44.0...v0.44.1) (2026-12-15)
+
+### Bug Fixes
+
+- **media:** isolate rate-limited leaders and harden the disk cache ([d7ddbba](https://github.com/Sebas200702/anidev-v2/commit/d7ddbbaa90025aed68fd556877759b411c1b095c))
+
+### Performance Improvements
+
+- **media:** coalesce identical misses and degrade when the Sharp queue is full ([cf63b9f](https://github.com/Sebas200702/anidev-v2/commit/cf63b9ffe25a394fbcf1d87d67ee051967aba0af))
+- **media:** offer seven srcset widths ([68a5945](https://github.com/Sebas200702/anidev-v2/commit/68a5945b09c4c6ebba808bd062ea9ad7000af191))
+- **media:** persistent configurable disk cache with background eviction ([26fa766](https://github.com/Sebas200702/anidev-v2/commit/26fa7666599c60d174603094166a63047048b1cb))
+
+### Documentation
+
+- **odd:** record media-image-perf verification ([ab60187](https://github.com/Sebas200702/anidev-v2/commit/ab601877b65392d9e6d663b44be71284ea2aa608))
+
+## [0.44.0](https://github.com/Sebas200702/anidev-v2/compare/v0.43.4...v0.44.0) (2026-12-14)
+
+### Features
+
+- **anime:** franchise watch order with quick access to every season/part ([79cd217](https://github.com/Sebas200702/anidev-v2/commit/79cd217665a1c0435c7663a266b4c96c07c2dc95))
+- **anime:** hero shortcut to the watch order and full current title ([3d1c1d7](https://github.com/Sebas200702/anidev-v2/commit/3d1c1d7feebfb2d45a730c03f89f944d4192b06d))
+
 ## [0.43.4](https://github.com/Sebas200702/anidev-v2/compare/v0.43.3...v0.43.4) (2026-12-14)
 
 ### Performance Improvements

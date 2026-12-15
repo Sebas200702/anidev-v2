@@ -4,7 +4,7 @@
  * @module domains/player/utils/open-music-player/util
  * @remarks
  * Plays the song through the normal command path (inside the user's click, so
- * audio may start) and navigates to `/music/<id>` with the Astro router. The
+ * audio may start) and navigates to `/music/<id>/<slug>` with the Astro router. The
  * persistent shell keeps the audio element alive across the swap and the new
  * page's dock finds its item current, so it only docks. Already on that page:
  * no navigation (pressing the card of the playing song toggles it instead).
@@ -49,9 +49,9 @@ export const openMusicPlayer = (
 ): boolean => {
   const musicId = parseMusicId(input.audioUrl)
   if (musicId === undefined) return false
-  const route = getMusicRoute(musicId)
+  const route = getMusicRoute(musicId, input.title)
   const pathname = (deps.getPathname ?? (() => window.location.pathname))()
-  const isOnPage = pathname === route
+  const isOnPage = new RegExp(`^/music/${musicId}(?:/|$)`).test(pathname)
   const state = playerStore.getState()
   const current = selectCurrentItem(state)
   const isCurrent =

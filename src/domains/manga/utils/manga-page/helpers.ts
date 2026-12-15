@@ -11,6 +11,7 @@ import type {
   EntityTagItem,
 } from '@components/entity-page'
 import type { MangaFullDetails } from '@manga/types'
+import { buildNamedEntityHref } from '@utils/entity-route'
 import { getStatusLabel, normalizeStatus } from '@utils/status'
 import { slugify } from '@utils/string'
 import { SERIALIZATION_ROLE } from './constants'
@@ -114,7 +115,9 @@ const getSerialization = ({
   return {
     label: 'Serialization',
     value: magazine?.name || serialization || '',
-    href: magazine?.name ? `/magazine/${magazine.producerId}` : undefined,
+    href: magazine?.name
+      ? buildNamedEntityHref('magazine', magazine.producerId, magazine.name)
+      : undefined,
   }
 }
 

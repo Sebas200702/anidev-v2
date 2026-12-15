@@ -118,7 +118,7 @@ test.describe('player queue', () => {
 
     // A plain click plays the song and opens its page with the docked player.
     await themeButton(page, first).click()
-    await expect(page).toHaveURL(new RegExp(`/music/${first}$`))
+    await expect(page).toHaveURL(new RegExp(`/music/${first}(/|$)`))
     await expect(page.locator('[data-player-dock]')).toHaveAttribute(
       'data-state',
       'active'

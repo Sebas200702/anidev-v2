@@ -16,6 +16,7 @@ import AnimeSectionNav from '@anime/components/anime-section-nav/anime-section-n
 import AnimeStaffList from '@anime/components/anime-staff-list/anime-staff-list.astro'
 import AnimeSynopsis from '@anime/components/anime-synopsis/anime-synopsis.astro'
 import AnimeMusic from '@anime/components/anime-music/anime-music.astro'
+import AnimeWatchOrder from '@anime/components/anime-watch-order/anime-watch-order.astro'
 import {
   ANIME_DETAIL_TABS as TABS,
   buildAnimeTabHref,
@@ -29,6 +30,7 @@ import {
   animeMediaFixture,
   animeRelatedFixture,
   animeStaffFixture,
+  animeWatchOrderFixture,
 } from '@anime/fixtures'
 import type { ShowcaseControl, ShowcaseEntry } from '@components/showcase'
 import { loadFromDetailPage } from './loaders-details'
@@ -144,5 +146,30 @@ export const detailSectionEntries: readonly ShowcaseEntry[] = [
       { name: 'music', label: 'Music (JSON)', kind: 'json' },
     ],
     presets: [summaryOf('music')],
+  },
+  {
+    slug: 'anime-watch-order',
+    title: 'AnimeWatchOrder',
+    owner: 'anime',
+    summary:
+      'Franchise seasons/parts/movies in airing order, labeled by premiere; section (detail aside) or compact disclosure (watch page).',
+    component: AnimeWatchOrder,
+    fixture: { entries: animeWatchOrderFixture },
+    load: loadFromDetailPage(({ watchOrder }) =>
+      watchOrder?.length ? { entries: watchOrder } : undefined
+    ),
+    controls: [
+      {
+        name: 'variant',
+        label: 'Variant',
+        kind: 'select',
+        options: ['section', 'compact'],
+      },
+      { name: 'open', label: 'Open (compact)', kind: 'boolean' },
+      { name: 'entries', label: 'Entries (JSON)', kind: 'json' },
+    ],
+    presets: [
+      { label: 'watch page', values: { variant: 'compact', open: 'true' } },
+    ],
   },
 ]

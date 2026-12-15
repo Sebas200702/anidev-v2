@@ -3,6 +3,7 @@
  *
  * @module domains/search/components/search-top-result/parts-media
  */
+import { buildCatalogHref } from '@utils/entity-route'
 import { mapWorks, buildSearchHref, getScoreMetric } from './parts-helpers'
 import type { PartsOf } from './types'
 
@@ -21,10 +22,19 @@ export const PARTS_MEDIA: Pick<PartsOf, 'anime' | 'manga' | 'music'> = {
     tags: preview?.genres,
     metric: getScoreMetric(row),
     context: preview?.adaptation
-      ? { label: 'Adapted as', items: mapWorks([preview.adaptation], '/anime') }
+      ? { label: 'Adapted as', items: mapWorks([preview.adaptation], 'anime') }
       : undefined,
     actions: preview?.adaptation
-      ? [{ label: 'Watch anime', href: `/anime/${preview.adaptation.malId}` }]
+      ? [
+          {
+            label: 'Watch anime',
+            href: buildCatalogHref(
+              'anime',
+              preview.adaptation.malId,
+              preview.adaptation.title
+            ),
+          },
+        ]
       : [],
   }),
   music: (row, preview) => ({
