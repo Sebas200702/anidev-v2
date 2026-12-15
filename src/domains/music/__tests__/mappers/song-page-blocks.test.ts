@@ -80,7 +80,7 @@ describe('mapSongPageBlocks', () => {
       next: {
         label: 'OP 2 · Next',
         title: 'Haru — Yorushika',
-        href: '/music/2/play',
+        href: '/music/2/haru',
         imageUrl: '/media/music/2/cover?w=64',
       },
     })

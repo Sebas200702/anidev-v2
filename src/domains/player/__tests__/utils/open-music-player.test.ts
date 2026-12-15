@@ -31,19 +31,19 @@ beforeEach(() => {
 
 describe('openMusicPlayer', () => {
   it('hands the song to its player page, with no mini-player in between', () => {
-    openMusicPlayer(song, at('/music/7/yuusha'))
+    openMusicPlayer(song, at('/anime/1/x/music'))
     expect(isDockHandoffPending()).toBe(true)
   })
 
-  it('starts no handoff when already on the player page', () => {
-    openMusicPlayer(song, at('/music/7/play'))
+  it('starts no handoff when already on the song page', () => {
+    openMusicPlayer(song, at('/music/7/yuusha'))
     expect(isDockHandoffPending()).toBe(false)
   })
 
   it('plays the song now and navigates to its page', () => {
     expect(openMusicPlayer(song, at('/anime/1/x/music'))).toBe(true)
     expect(current()).toMatchObject({ kind: 'music', resourceId: 'music:7' })
-    expect(navigate).toHaveBeenCalledWith('/music/7/play')
+    expect(navigate).toHaveBeenCalledWith('/music/7/yuusha')
   })
 
   it('ends a running preview without resuming the queue', () => {
@@ -53,17 +53,17 @@ describe('openMusicPlayer', () => {
   })
 
   it('does not navigate when the user is already on the song page', () => {
-    openMusicPlayer(song, at('/music/7/play'))
+    openMusicPlayer(song, at('/music/7/yuusha'))
     expect(current()?.resourceId).toBe('music:7')
     expect(navigate).not.toHaveBeenCalled()
   })
 
   it('keeps the current track and only navigates when it is the same song', () => {
-    openMusicPlayer(song, at('/music/7/play'))
+    openMusicPlayer(song, at('/music/7/yuusha'))
     const uid = current()?.uid
     openMusicPlayer(song, at('/search'))
     expect(current()?.uid).toBe(uid)
-    expect(navigate).toHaveBeenCalledWith('/music/7/play')
+    expect(navigate).toHaveBeenCalledWith('/music/7/yuusha')
   })
 
   it('rejects a URL that is not a track audio URL', () => {
@@ -77,6 +77,6 @@ describe('openMusicPlayer', () => {
 describe('music item page route', () => {
   it('points the mini-player expand button at /music/<id>', () => {
     const item = createMusicItem(song)
-    expect(item && getItemRoute(item)).toBe('/music/7/play')
+    expect(item && getItemRoute(item)).toBe('/music/7/yuusha')
   })
 })

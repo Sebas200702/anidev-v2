@@ -11,12 +11,7 @@ import {
   pickAltTitle,
   toEpisodeNavCard,
 } from './helpers'
-import type { AnimeDetails, AnimeFullDetails } from '@anime/types'
-import type {
-  AnimeEntityBlock,
-  EpisodePageBlocks,
-  EpisodePageBlocksInput,
-} from './types'
+import type { EpisodePageBlocks, EpisodePageBlocksInput } from './types'
 
 /**
  * Builds the props of the episode `ItemContext` and the anime `ParentEntityCard`.
@@ -62,33 +57,19 @@ export const mapEpisodePageBlocks = ({
         ? { previous: toCard(false), next: toCard(true) }
         : undefined,
     },
-    entity: mapAnimeEntityBlock(anime, full),
+    entity: {
+      kind: 'anime',
+      title: anime.title,
+      altTitle: pickAltTitle(full),
+      href: buildAnimeTabHref({
+        malId: anime.malId,
+        slug: anime.slug,
+        tab: 'overview',
+      }),
+      imageUrl: anime.imageUrl || undefined,
+      meta: buildAnimeMeta(full),
+      genres: full ? full.genres.map(({ name }) => name) : anime.genres,
+      synopsis: full?.synopsis || anime.synopsis,
+    },
   }
 }
-
-/**
- * Props of the anime's horizontal `ParentEntityCard`.
- *
- * @remarks Shared by the episode page and the song details page. The full
- * record supplies score, rank, format, season, studio and genres; without it
- * the card keeps the light record's genres and synopsis and no meta row.
- * @example
- * const entity = mapAnimeEntityBlock(anime, full)
- */
-export const mapAnimeEntityBlock = (
-  anime: AnimeDetails,
-  full: AnimeFullDetails | null
-): AnimeEntityBlock => ({
-  kind: 'anime',
-  title: anime.title,
-  altTitle: pickAltTitle(full),
-  href: buildAnimeTabHref({
-    malId: anime.malId,
-    slug: anime.slug,
-    tab: 'overview',
-  }),
-  imageUrl: anime.imageUrl || undefined,
-  meta: buildAnimeMeta(full),
-  genres: full ? full.genres.map(({ name }) => name) : anime.genres,
-  synopsis: full?.synopsis || anime.synopsis,
-})

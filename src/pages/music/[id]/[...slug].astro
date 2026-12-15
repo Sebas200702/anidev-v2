@@ -1,32 +1,29 @@
 ---
 /**
- * Song details page.
+ * Song page — the docked music player on the shared player page layout.
  *
  * @module pages/music/[id]/[...slug]
- *
- * **Route:** `GET /music/:id/:slug` — canonical per `resolveMusicPage`: the
- * bare id and a stale slug redirect (301) to it (`/music/:id` stays
- * canonical for a title with no slug). The song's player page is the static
- * `/music/:id/play` ("Play" opens it).
- *
- * Container: loads the song, its anime and themes and the artist's songs,
- * maps them with `mapSongDetails` and renders `SongDetails`.
+ * @remarks
+ * Container: reads the song through the music domain and `loadSongPage`
+ * (anime, its themes, the staff-backed artist and the artist's songs), then
+ * renders `PlayerPageLayout` with the song as the item context and the
+ * artist as the parent entity. The dock item shares its `resourceId` with
+ * the one `playMusic` builds, so arriving from a song card (same track
+ * already current) only docks the player: playback keeps going. Audio,
+ * lyrics and karaoke belong to the persistent shell (see `domains/player`).
+ * `/music/:id/:slug` is canonical; the bare id and a stale slug 301 to it
+ * (`/music/:id` stays canonical for a title with no slug).
  */
-import { buildMediaUrl } from '@media/mappers/media-url'
-import { SongDetails, SongPlayButton } from '@music/components/song-details'
-import { mapSongDetails } from '@music/mappers/song-details'
-import { musicService } from '@music/services/music'
-import { loadSongDetails } from '@music/utils/load-song-details'
-import { buildSongCoverUrl } from '@music/utils/load-song-page'
-import { resolveMusicPage } from '@music/utils/resolve-music-page'
-import { QueueAddButton } from '@components/queue-add-button'
 import Base from '@layouts/base-layout.astro'
-import { ShareButton } from '@shared/components'
-
-/** Hero cover width (the mockup's 240 px, twice for dense screens). */
-const HERO_COVER_WIDTH = 480
-/** Base cover width of the section rows; `srcset` covers the rest. */
-const ROW_COVER_WIDTH = 320
+import { buildMediaUrl } from '@media/mappers/media-url'
+import { musicService } from '@music/services/music'
+import { loadSongPage } from '@music/utils/load-song-page'
+import { resolveMusicPage } from '@music/utils/resolve-music-page'
+import { ItemContext } from '@player/components/ItemContext'
+import { ParentEntityCard } from '@player/components/ParentEntityCard'
+import { PlayerPageLayout } from '@player/components/PlayerPageLayout'
+import { createMusicItem } from '@player/utils/music-item'
+import { isSongPlayable } from '@music/utils/song-playable'
 
 const resolved = await resolveMusicPage({
   id: Astro.params.id,
@@ -37,66 +34,55 @@ const resolved = await resolveMusicPage({
       .then(({ value }) => value)
       .catch(() => null),
 })
-if (resolved.kind === 'not-found') return Astro.rewrite('/404')
+if (resolved.kind === 'not-found') {
+  return Astro.rewrite('/404')
+}
 if (resolved.kind === 'redirect') {
   return Astro.redirect(`${resolved.location}${Astro.url.search}`, 301)
 }
-const { data: details, href: canonical } = resolved
+const { data: details, href: canonicalHref } = resolved
 const musicId = Number(Astro.params.id)
+const { blocks, anime, coverUrl } = await loadSongPage(musicId, details)
 
-const relations = await loadSongDetails(musicId, details)
-const view = mapSongDetails({
-  musicId,
-  details,
-  anime: relations.anime,
-  artistHref: relations.artistHref,
-  themes: relations.themes,
-  artistSongs: relations.songs,
-  coverFor: (id) => buildSongCoverUrl(id, ROW_COVER_WIDTH),
-  artist: relations.artist,
+const artist = details.artist.map(({ name }) => name).join(', ')
+const item = createMusicItem({
+  audioUrl: buildMediaUrl({
+    entity: 'music',
+    type: 'audio',
+    entity_id: musicId,
+  }),
+  title: details.title,
+  artist: artist || undefined,
+  artworkUrl: coverUrl,
+  animeId: anime?.malId,
+  animeTitle: anime?.title,
+  themeLabel: details.typeCode === 'UNK' ? undefined : details.typeCode,
 })
-const coverUrl = buildSongCoverUrl(musicId, HERO_COVER_WIDTH)
-const audioUrl = buildMediaUrl({ entity: 'music', type: 'audio', entity_id: musicId })
-const artist = view.subtitle
-const themeLabel = details.typeCode === 'UNK' ? undefined : details.typeCode
-// Playable iff the song has a theme version: its files resolve from it.
-const isPlayable = details.versions.length > 0
+if (!item) {
+  return Astro.rewrite('/404')
+}
+const heading = artist ? `${details.title} · ${artist}` : details.title
+const crumbs = [
+  { label: 'Music', href: '/search/music' },
+  anime
+    ? { label: anime.title, href: anime.href }
+    : { label: artist, href: blocks.entity?.href },
+  { label: details.title },
+]
 ---
 
 <Base
-  title={`${details.title}${artist ? ` · ${artist}` : ''} - AniDev`}
-  description={`${details.title}${artist ? ` by ${artist}` : ''}${relations.anime ? `, ${view.kicker}` : ''}: versions, artist and related themes on AniDev.`}
+  title={`${heading} - AniDev`}
+  description={`Listen to ${details.title}${artist ? ` by ${artist}` : ''}${anime ? ` from ${anime.title}` : ''} on AniDev.`}
   imageUrl={coverUrl}
-  url={canonical}
+  url={canonicalHref}
 >
-  <SongDetails
-    title={details.title}
-    coverUrl={coverUrl}
-    view={view}
-    anime={relations.anime}
-    animeEntity={relations.animeEntity}
-    artistHref={relations.artistHref}
+  <PlayerPageLayout
+    crumbs={crumbs}
+    item={item}
+    isUnavailable={!isSongPlayable(details)}
   >
-    <Fragment slot="actions">
-      <SongPlayButton
-        audioUrl={audioUrl}
-        title={details.title}
-        artist={artist}
-        coverUrl={coverUrl}
-        animeId={relations.anime?.malId}
-        animeTitle={relations.anime?.title}
-        themeLabel={themeLabel}
-        isPlayable={isPlayable}
-      />
-      {
-        isPlayable && (
-          <QueueAddButton
-            request={{ kind: 'music', audioUrl, title: details.title, artist, artworkUrl: coverUrl }}
-            variant="hero"
-          />
-        )
-      }
-      <ShareButton url={new URL(canonical, Astro.url).href} title={details.title} />
-    </Fragment>
-  </SongDetails>
+    <ItemContext {...blocks.context} />
+    {blocks.entity && <ParentEntityCard slot="entity" {...blocks.entity} />}
+  </PlayerPageLayout>
 </Base>

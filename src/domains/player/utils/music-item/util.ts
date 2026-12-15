@@ -8,6 +8,7 @@
  * never stores that URL: the music engine derives it again when it loads.
  */
 import type { MediaItem } from '@player/types'
+import { buildCatalogHref } from '@utils/entity-route/catalog-href'
 
 /** What a launcher button knows about a track. */
 export interface MusicItemInput {
@@ -31,12 +32,11 @@ const createUid = (): string =>
   `music-${Date.now().toString(36)}-${(counter++).toString(36)}`
 
 /**
- * Page that hosts the docked player of a track: `/music/:id/play`, beside
- * the song's details page `/music/:id/:slug` (as `/anime/:id/episode/:n`
- * sits beside the anime page).
+ * Page that hosts the docked player of a track: the canonical
+ * `/music/<id>/<slug>` URL, or `/music/<id>` when the title yields no slug.
  */
-export const getMusicRoute = (musicId: number): string =>
-  `/music/${musicId}/play`
+export const getMusicRoute = (musicId: number, title?: string): string =>
+  buildCatalogHref('music', musicId, title)
 
 /** Track id inside a `/media/music/{id}/audio` URL, or `undefined`. */
 export const parseMusicId = (audioUrl: string): number | undefined => {

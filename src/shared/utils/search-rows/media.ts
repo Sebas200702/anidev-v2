@@ -106,7 +106,7 @@ export const toMusicRow = (raw: Raw): QuickSearchRow | null => {
     audioUrl: isPlayable ? text(raw.audioUrl) || undefined : undefined,
     ...(isPlayable ? {} : { isPlayable: false as const }),
     streams: toStreams(raw.streams),
-    // The song's details page; its anime stays one click away there.
+    // The song's page (its player); its anime stays one click away there.
     href: buildCatalogHref('music', raw.id, title),
   }
 }

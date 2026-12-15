@@ -5,8 +5,7 @@
  */
 import type { AnimeFullDetails, AnimeMusic } from '@anime/types'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
-import { buildSongHref } from '@music/mappers/song-details'
-import { parseMusicId } from '@player/utils/music-item'
+import { getMusicRoute, parseMusicId } from '@player/utils/music-item'
 
 const ARTIST_SEPARATOR = ' by '
 
@@ -15,13 +14,13 @@ const THEME_BADGE: Record<AnimeMusic['type'], 'OP' | 'ED'> = {
   ending: 'ED',
 }
 
-/** The song page: from the track id, else from the theme's page URL. */
+/** The song's player page: from the track id, else the theme's page URL. */
 const toHref = (
   musicId: number | undefined,
   title: string,
   url: string
 ): { href?: string } => {
-  if (musicId !== undefined) return { href: buildSongHref(musicId, title) }
+  if (musicId !== undefined) return { href: getMusicRoute(musicId, title) }
   const path = URL.canParse(url) ? new URL(url).pathname : ''
   return path.startsWith('/music/') ? { href: path } : {}
 }

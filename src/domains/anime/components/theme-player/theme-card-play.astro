@@ -5,7 +5,7 @@
  *
  * @module domains/anime/components/theme-player/theme-card-play
  * @remarks
- * A real `<a href="/music/<id>/play">`, so Cmd/Ctrl/middle click opens the page in
+ * A real `<a href="/music/<id>/<slug>">`, so Cmd/Ctrl/middle click opens the page in
  * a new tab. A plain click is intercepted by the delegated `script.ts`
  * (`data-theme-play`): it plays the full song and opens that page with the
  * big player (Shift+click enqueues instead). Without a track id there is no
@@ -38,7 +38,7 @@ const musicId = parseMusicId(audioUrl)
 {
   musicId !== undefined && (
 <a
-  href={getMusicRoute(musicId)}
+  href={getMusicRoute(musicId, title)}
   data-theme-play={audioUrl}
   data-theme-title={title}
   data-theme-artist={artist}

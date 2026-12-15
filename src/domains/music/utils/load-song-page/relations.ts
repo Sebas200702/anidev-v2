@@ -5,8 +5,8 @@
  * @module domains/music/utils/load-song-page/relations
  * @remarks Two serial stages at most: the first-anime lookup, the artist
  * record and the artist's songs start together, and only the anime's themes
- * (plus an optional extra anime lookup) wait for the first anime. Every
- * lookup is optional: a failure drops that part instead of failing the page.
+ * wait for the first anime. Every lookup is optional: a failure drops that
+ * part instead of failing the page.
  */
 import type { ArtistSong } from '@music/mappers/song-page-blocks'
 import { animeMusicRepository } from '@music/repositories/anime-music'
@@ -29,65 +29,50 @@ export interface SongAnime {
 }
 
 /** The song's anime, the anime's themes, the artist and the artist's songs. */
-export interface SongRelations<E = undefined> {
+export interface SongRelations {
   anime?: SongAnime
   themes: AnimeThemeWithCredits[]
   artist: ArtistDetail | null
   artistHref?: string
   songs: ArtistSong[]
-  /** What `withAnime` loaded for the anime; absent without an anime. */
-  animeExtra?: E
-}
-
-/** Options of {@link loadSongRelations}. */
-export interface SongRelationsOptions<E> {
-  /** Reads the artist's songs; defaults to a short card list. */
-  loadSongs?: (artistId: number) => Promise<ArtistSong[]>
-  /** Extra anime lookup, run beside the themes once the anime is known. */
-  withAnime?: (malId: number) => Promise<E>
 }
 
 /** A lookup that may fail without failing the page. */
 const optional = <T>(task: Promise<T>): Promise<T | null> =>
   task.catch(() => null)
 
-const defaultSongs = (artistId: number): Promise<ArtistSong[]> =>
+const loadSongs = (artistId: number): Promise<ArtistSong[]> =>
   artistDetailService
     .getSongs(artistId, { page: 1, limit: ARTIST_SONGS_LIMIT })
     .then(({ value }) =>
       value.list.map(({ id, title, coverUrl }) => ({ id, title, coverUrl }))
     )
 
-/** The song's first anime, then its themes and the extra lookup together. */
-const loadAnimeSide = async <E>(
-  musicId: number,
-  withAnime?: (malId: number) => Promise<E>
-) => {
+/** The song's first anime, then that anime's themes. */
+const loadAnimeSide = async (musicId: number) => {
   const [first] = await animeMusicRepository
     .findFirstAnimeByMusicIds([musicId])
     .catch(() => [])
-  if (!first) return { anime: undefined, themes: null, extra: undefined }
+  if (!first) return { anime: undefined, themes: null }
   const anime = {
     malId: first.malId,
     title: first.title,
     href: buildCatalogHref('anime', first.malId, first.title),
   }
-  const [themes, extra] = await Promise.all([
-    optional(getMusicByAnimeId(anime.malId).then(({ value }) => value)),
-    withAnime ? optional(withAnime(anime.malId)) : null,
-  ])
-  return { anime, themes, extra: extra ?? undefined }
+  const themes = await optional(
+    getMusicByAnimeId(anime.malId).then(({ value }) => value)
+  )
+  return { anime, themes }
 }
 
 /** Anime, themes, artist and the artist's songs of a song, in two stages. */
-export const loadSongRelations = async <E = undefined>(
+export const loadSongRelations = async (
   musicId: number,
-  details: MusicDetails,
-  { loadSongs = defaultSongs, withAnime }: SongRelationsOptions<E> = {}
-): Promise<SongRelations<E>> => {
+  details: MusicDetails
+): Promise<SongRelations> => {
   const artistId = details.artist.find(({ id }) => id !== undefined)?.id
-  const [{ anime, themes, extra }, artist, songs] = await Promise.all([
-    loadAnimeSide(musicId, withAnime),
+  const [{ anime, themes }, artist, songs] = await Promise.all([
+    loadAnimeSide(musicId),
     artistId
       ? optional(
           artistDetailService.getDetail(artistId).then(({ value }) => value)
@@ -107,6 +92,5 @@ export const loadSongRelations = async <E = undefined>(
         })
       : undefined,
     songs: songs ?? [],
-    ...(extra === undefined ? {} : { animeExtra: extra as E }),
   }
 }

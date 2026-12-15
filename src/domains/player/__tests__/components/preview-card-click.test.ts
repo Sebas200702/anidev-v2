@@ -27,7 +27,7 @@ beforeEach(() => {
       <button id="preview" type="button" aria-label="Play 30-second preview"
         aria-pressed="false"></button>
       <a id="store" href="https://example.com">Store</a>
-      <a id="card" href="/music/7/play" data-theme-play="${AUDIO}"
+      <a id="card" href="/music/7" data-theme-play="${AUDIO}"
         data-theme-title="Yuusha" aria-label="Play Yuusha"></a>
     </article>`
   dispose = initThemePlayer()
@@ -55,7 +55,7 @@ describe('music card click', () => {
     const event = click('card')
     expect(event.defaultPrevented).toBe(true)
     await vi.waitFor(() =>
-      expect(goToRoute).toHaveBeenCalledWith('/music/7/play')
+      expect(goToRoute).toHaveBeenCalledWith('/music/7/yuusha')
     )
     expect(current()).toMatchObject({
       kind: 'music',
@@ -91,7 +91,7 @@ describe('music card click', () => {
   it('is a real link to the song page with the "Play" name', () => {
     const card = document.getElementById('card') as HTMLAnchorElement
     expect(card.tagName).toBe('A')
-    expect(card.getAttribute('href')).toBe('/music/7/play')
+    expect(card.getAttribute('href')).toBe('/music/7')
     expect(card.getAttribute('aria-label')).toBe('Play Yuusha')
     expect(card.querySelector('button, a')).toBeNull()
   })

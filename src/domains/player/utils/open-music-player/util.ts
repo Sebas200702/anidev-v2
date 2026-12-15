@@ -52,11 +52,10 @@ export const openMusicPlayer = (
 ): boolean => {
   const musicId = parseMusicId(input.audioUrl)
   if (musicId === undefined) return false
-  const route = getMusicRoute(musicId)
+  const route = getMusicRoute(musicId, input.title)
   const pathname = (deps.getPathname ?? (() => window.location.pathname))()
-  // Only the player page counts: the song's details page (`/music/:id/:slug`)
-  // still navigates to the player.
-  const isOnPage = pathname === route
+  // Any slug of the song's page counts (a stale slug 301s to the same page).
+  const isOnPage = new RegExp(`^/music/${musicId}(?:/|$)`).test(pathname)
   const state = playerStore.getState()
   const current = selectCurrentItem(state)
   const isCurrent =

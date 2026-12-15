@@ -8,7 +8,6 @@ import type { AnimeThemeWithCredits } from '@music/types/music-db-types'
 import type { ItemNav, ItemNavCard } from '@player/components/ItemContext/types'
 import type { MetaItem } from '@player/components/MetaList/types'
 import type { ArtistDetail } from '@music/types'
-import { getMusicRoute } from '@player/utils/music-item'
 import { THEME_TYPE_LABELS, THEME_TYPE_ORDER } from './constants'
 
 const typeRank = ({ type }: AnimeThemeWithCredits) =>
@@ -34,7 +33,7 @@ const toCard = (
   return {
     label: isNext ? `${code} · Next` : code,
     title: artists ? `${title} — ${artists}` : title,
-    href: getMusicRoute(theme.id),
+    href: buildCatalogHref('music', theme.id, theme.title),
     imageUrl: coverFor(theme.id),
   }
 }
