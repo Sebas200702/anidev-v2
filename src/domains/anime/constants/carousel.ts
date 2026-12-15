@@ -28,6 +28,17 @@ export const CAROUSEL_REQUIRED_MEDIA_TYPES = ['banner', 'clearlogo'] as const
  */
 export const CAROUSEL_BACKDROP_TYPES = ['background', 'banner'] as const
 
+/**
+ * Every media type the carousel and home feature mappers read: backdrop
+ * (`background`, `banner`), clear logo and clear art. Posters and the rest are
+ * never used there, so the artwork lookup skips them.
+ */
+export const ANIME_ARTWORK_MEDIA_TYPES = [
+  ...CAROUSEL_BACKDROP_TYPES,
+  'clearlogo',
+  'clearart',
+] as const
+
 /** How many slides the home carousel shows. */
 export const CAROUSEL_SLIDE_LIMIT = 6
 

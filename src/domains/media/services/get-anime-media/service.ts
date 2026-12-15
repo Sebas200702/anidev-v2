@@ -25,6 +25,7 @@ export const getAnimeMedia = async (animeId: number): Promise<MediaAsset[]> =>
  * Loads media assets for several anime in one query, grouped by anime id.
  *
  * @param animeIds - Internal anime identifiers
+ * @param mediaTypes - Optional `media_type` allow-list (default: every type)
  * @returns Record keyed by anime id with clean {@link MediaAsset} rows
  * @throws {DbError} When the underlying repository query fails
  * @see {@link animeCarouselService} for the batched fan-out consumer
@@ -35,10 +36,13 @@ export const getAnimeMedia = async (animeId: number): Promise<MediaAsset[]> =>
  * ```
  */
 export const getAnimeMediaByIds = async (
-  animeIds: number[]
+  animeIds: number[],
+  mediaTypes?: readonly string[]
 ): Promise<Record<number, MediaAsset[]>> => {
   if (animeIds.length === 0) return {}
-  const rows = await animeMediaRepository.getMediaByAnimeIds(animeIds)
+  const rows = mediaTypes
+    ? await animeMediaRepository.getMediaByAnimeIds(animeIds, mediaTypes)
+    : await animeMediaRepository.getMediaByAnimeIds(animeIds)
   const grouped: Record<number, MediaAsset[]> = {}
   for (const { animeId, ...asset } of rows) {
     const list = grouped[animeId]

@@ -54,6 +54,9 @@ export const animeMediaRepository = {
    * Loads media assets for multiple anime IDs.
    *
    * @param animeIds - Internal anime identifiers
+   * @param mediaTypes - Optional `media_type` allow-list; omitted or empty
+   *   loads every type (a caller that reads only a few types skips the rest,
+   *   e.g. ~290k unused posters)
    * @returns {@link MediaAsset} rows for the requested anime
    * @throws {DbError} When the database query fails
    * @see {@link animeMediaRepository.getMediaByAnimeId} for single-anime lookup
@@ -63,18 +66,26 @@ export const animeMediaRepository = {
    * ```
    */
   async getMediaByAnimeIds(
-    animeIds: number[]
+    animeIds: number[],
+    mediaTypes?: readonly string[]
   ): Promise<(MediaAsset & { animeId: number })[]> {
     try {
       return (await db
         .select()
         .from(animeMedia)
-        .where(inArray(animeMedia.animeId, animeIds))
+        .where(
+          and(
+            inArray(animeMedia.animeId, animeIds),
+            mediaTypes?.length
+              ? inArray(animeMedia.mediaType, [...mediaTypes])
+              : undefined
+          )
+        )
         .orderBy(...animeMediaOrder())) as (MediaAsset & {
         animeId: number
       })[]
     } catch (error) {
-      throw dbError('[GET_MEDIA_BY_ANIME_IDS]', { animeIds }, error)
+      throw dbError('[GET_MEDIA_BY_ANIME_IDS]', { animeIds, mediaTypes }, error)
     }
   },
 
