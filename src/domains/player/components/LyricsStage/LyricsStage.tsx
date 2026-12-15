@@ -69,7 +69,9 @@ export function LyricsStage({
   const languages = lyrics.data?.languages ?? []
 
   if (!item || mode !== 'audio' || !isVisible) return null
-  if (status === 'loading' || status === 'error') return null
+  // While the audio loads the cover and title already show; a playback
+  // failure steps aside so the frame's "Couldn't play" notice is seen.
+  if (status === 'error') return null
   const prefs = lyricsPrefsStore.getState()
   return (
     <div ref={rootRef} className="contents">

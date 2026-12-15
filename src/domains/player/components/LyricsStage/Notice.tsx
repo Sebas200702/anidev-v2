@@ -37,16 +37,16 @@ export function NoLyrics(
 ) {
   const song = props.title ? `“${props.title}”` : 'this song'
   return (
-    <div className="flex flex-1 flex-col items-start justify-center gap-3.5 px-8 py-6">
+    <div className="flex flex-1 flex-col items-start justify-center gap-3.5 px-8 py-6 max-sm:gap-2 max-sm:px-4 max-sm:py-3">
       <span className="font-label text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
         Lyrics
       </span>
       <IconMicrophone2
         aria-hidden="true"
         strokeWidth={1.5}
-        className="size-12 text-neutral-500"
+        className="size-12 text-neutral-500 max-sm:size-7"
       />
-      <output className="max-w-[32ch] text-base text-neutral-200">
+      <output className="max-w-[32ch] text-base text-neutral-200 max-sm:text-sm">
         We don’t have the lyrics for {song} yet.
       </output>
       <button type="button" onClick={props.onRetry} className={RETRY}>
