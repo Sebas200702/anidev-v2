@@ -18,14 +18,14 @@ Player Mockups" figures, then its bugs. Branch `feat/player-music`, cut from
 
 ## Tasks
 
-| ID  | Specs | Task                                                                   | Route  | Commit |
-| --- | ----- | ---------------------------------------------------------------------- | ------ | ------ |
+| ID  | Specs | Task                                                                    | Route  | Commit   |
+| --- | ----- | ----------------------------------------------------------------------- | ------ | -------- |
 | T1  | S3    | `/media/music/:id/audio\|video` falls back to on-demand sources         | inline | 9d0ae507 |
-| T1b | S4    | Sources always on demand (cached), playable = has version, rows deleted | inline |        |
+| T1b | S4    | Sources always on demand (cached), playable = has version, rows deleted | inline |          |
 | T2  | S1    | Gap list mockup vs code                                                 | inline | (Log L4) |
-| T3  | S1    | Match the layout to the figures (tasks added from T2)                   | inline |        |
-| T4  | S2    | Music bugs (one line each as found)                                     | inline |        |
-| T5  | —     | Gate + browser check at 1440 and 390                                    | inline |        |
+| T3  | S1    | Match the layout to the figures (tasks added from T2)                   | inline |          |
+| T4  | S2    | Music bugs (one line each as found)                                     | inline |          |
+| T5  | —     | Gate + browser check at 1440 and 390                                    | inline |          |
 
 ## Log
 
@@ -36,4 +36,3 @@ Player Mockups" figures, then its bugs. Branch `feat/player-music`, cut from
 - **L5** (2026-12-14): S4. `music_resolution` held 19 822 rows for 13 946 tracks; 14 085 tracks have a version, so "playable = has version" keeps the lists about the same. Backup `backups/music_resolution-2026-12-14.sql`, then all rows deleted from the local DB. Resolves are cached a day (`music-src:<id>`); a cached range request answers in ~0.9 s. The scraper (separate repo) must stop writing `music_resolution` on its next catalog sync, or the rows come back unused. Integration specs updated (unplayable = no version) but not run.
 - **L6** (2026-12-14): the gap list in L4 came from the older "Music Player Mockups" artifact; the user pointed to the one the player work follows ("Reproductor — aside de ajustes"). S5 and S6 rewritten from its MusicAudio figure; commits 1f6bb6bc (audio box without frame) and 26adfc7a (meta line text) reverted by 5699dc20 and ae3487b2, since that figure keeps the 16:9 frame and the old meta line.
 - **L7** (2026-12-14): 869dbbc2 (lyric view as MusicAudio, S7, S8), b72c7738 (the fixed layer no longer forwards a wheel the lyrics can still take), 40ecb1ff (click surface over a music video). The lyric fit toggle ("Fit to this version") left with the toolbar and has no home yet. The user asked for another agent to evaluate HLS for music video ("la carga del video es demasiado lento").
-
