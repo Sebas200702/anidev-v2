@@ -1,0 +1,28 @@
+# Manga chapter metadata (batch catalog)
+
+Objective: chapter metadata (number, volume, title, native title, publication date) and extra manga-level publication metadata stop being resolved on demand from reading providers and come from a batch ingest of metadata APIs. Reading sources (`manga_chapter*`, page refs) stay on demand. Repos: anidev (DDL, read path, migration map) + scraper `anime-scraper-v2` branch `feat/manga-chapter-metadata` (ingest). Runner: vitest (anidev), bun test (scraper).
+Risk: additive migration (new tables/columns only); new scraper source with its own rate limits; no change to the reader.
+
+## Specs
+
+- S1: "los metadatos de los capitulos dejan de ser on demand, y se amplia el catalogo, que ahora hay fecha de publicacion, titulos del capitulos, no solo capitulo100 y otros metadatos de los capitulos, vamos a scrapearlos ahora"
+- S2: "me das un backfill con la migracion y la ingesta, tambien lo dejas registrado en el mapa de migraciones del repo"
+- S3: "quiero es los metadadtos no los links de el episodio" — the catalog stores no reading links, refs or page data.
+- S4: "me gusta manga dex api, pero investiga si hay mas fuentes o bases de datos de metadatos de manga" → approved design: new table `manga_chapter_info` (one row per manga + number: volume, title, native title, publication date, sources), no links. MangaDex API = title/volume; MangaUpdates = official date (wins when the group is an official publisher); MangaBaka = MAL → MangaUpdates crosswalk. Ids stored in `manga_external_ids`.
+- S5: "no solo los capitulos ganan metadata, los mangas tambien gana metadatos" — manga-level publication metadata (latest chapter and its date, final volume, total chapters, licensed, scanlation completed, anime adaptation range, publishers, magazines) in its own table.
+
+## Tasks
+
+- T1 (S1, S2, S4, S5): anidev migration `0036` — `manga_chapter_info`, `manga_publication_info`, `manga_external_ids.{mangadex_id, mangaupdates_id, mangabaka_id}`; registered in the repo migration map (`drizzle/` SQL + `drizzle/meta/_journal.json` and `0036_snapshot.json`) via `drizzle-kit generate`.
+- T2 (S1, S3, S4, S5): scraper — mirror schema; source `mangaMetadata` (task `manga_metadata_hydration`, one per manga): MangaBaka crosswalk, MangaUpdates series + releases, MangaDex aggregate/feed (metadata only); pure merge; repository upserts.
+- T3 (S1, S2): scraper — task seeding (popularity order), refresh policy (publishing hot 3 d, others 180 d), `slow` incremental group, backfill runbook.
+- T4 (S1, S5): anidev — chapter list enriched with catalog title/volume/date; manga detail shows publication metadata.
+
+## Log
+
+- L1 (2026-12-15): "vamos a hacereste cambio, los metadatod de los capitulos dejan de ser on demand, y se amplia el catalogo, que ahora hay fecha de publicacion, titulos del capitulos, no solo capitulo100 y otros metadatos de los capitulos, vamos a scrapearlos ahora, y me das un backfill con la migracion y la ingesta, tambien lo dejas registrado en el mapa de migraciones del repo"
+- L2 (2026-12-15): asked "MangaDex solo o los 9 proveedores en lote" → "eso no lo tiene fuentes mas confiables como myanime list o alguna api? quiero es los metadadtos no los links de el episodio"
+- L3 (2026-12-15) research: MAL/AniList expose only `num_chapters`; Kitsu `/manga/{id}/chapters` exists but is empty (One Piece: no titles, no dates, every `volumeNumber: 1`). Viable: MangaDex API (number, volume, title, publishAt), MangaUpdates API (per-chapter release date + group; Chainsaw Man 327 releases, ch. 232 → 2026-03-24 by Viz/MANGA Plus), MangaBaka (no chapters; MAL → MangaUpdates/AniList/Kitsu crosswalk, `/v1/source/my-anime-list/{id}`), Wikipedia lists (official titles, volume dates, popular series only), Media Arts DB SPARQL (open query timed out).
+- L4 (2026-12-15): "me gusta manga dex api, pero investiga si hay mas fuentes o bases de datos de metadatos de manga"
+- L5 (2026-12-15): design approved: "si, pero prque descartaste viz, y  no solo los capitulos ganan metadata, los mangas tambien gana metadatos". Viz has no public API; its official dates arrive through MangaUpdates (release group "Viz"). A viz.com / MANGA Plus title scraper and Wikipedia titles are follow-ups.
+- L6 (2026-12-15): "si existe drizzle y drizzle meta" — the migration map is `drizzle/` + `drizzle/meta` (journal and snapshots); no separate document.

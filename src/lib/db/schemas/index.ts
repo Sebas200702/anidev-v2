@@ -24,6 +24,9 @@ export { manga, mangaTitleSynonym } from './manga'
 export { mangaExternalIds } from './manga-external'
 export { mangaMedia } from './manga-media'
 export { mangaChapter, mangaChapterSource } from './manga-chapter'
+export { mangaChapterInfo } from './manga-chapter-info'
+export { mangaPublicationInfo } from './manga-publication-info'
+export type { MangaPublisherEntry } from './manga-publication-info'
 export {
   mangaGenre,
   mangaTheme,
