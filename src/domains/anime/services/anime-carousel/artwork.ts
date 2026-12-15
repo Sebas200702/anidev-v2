@@ -3,6 +3,7 @@
  *
  * @module domains/anime/services/anime-carousel/artwork
  */
+import { ANIME_ARTWORK_MEDIA_TYPES } from '@anime/constants'
 import { animeTaxonomyRepository } from '@anime/repositories/anime-taxonomy'
 import type { GenreDB } from '@anime/types'
 import { getAnimeMediaByIds } from '@media/services/get-anime-media'
@@ -16,7 +17,7 @@ import { getAnimeMediaByIds } from '@media/services/get-anime-media'
  */
 export const loadAnimeArtwork = async (malIds: number[]) => {
   const [mediaByAnime, genreRows] = await Promise.all([
-    getAnimeMediaByIds(malIds),
+    getAnimeMediaByIds(malIds, ANIME_ARTWORK_MEDIA_TYPES),
     animeTaxonomyRepository.getGenresByAnimeIds(malIds),
   ])
 

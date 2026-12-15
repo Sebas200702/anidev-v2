@@ -8,56 +8,12 @@
  */
 import { anime } from '@db/schemas/anime'
 import { animeTitleMatch } from '@anime/repositories/anime-title-match'
-import {
-  demographic as demographicTable,
-  genre as genreTable,
-} from '@db/schemas/anime-taxonomy'
-import { animeDemographic } from '@db/schemas/anime-taxonomy-relations'
-import { animeProducer } from '@db/schemas/anime-entity-relations'
 import { safeAnimeFloor } from '@anime/repositories/parental-floor'
-import { eq, gte, inArray, lte, sql, type SQL } from 'drizzle-orm'
+import { eq, gte, inArray, lte, type SQL } from 'drizzle-orm'
 import type { AnimeListFilterParams } from './filters.types'
+import { buildRelationFilters } from './relation-filters'
 
 export type { AnimeListFilterParams } from './filters.types'
-
-/**
- * EXISTS filters on the demographic and producer link tables.
- *
- * @remarks
- * EXISTS, not a join: an anime tagged twice must not be listed twice.
- */
-const buildRelationFilters = (
-  demographic: AnimeListFilterParams['demographic'],
-  producer: AnimeListFilterParams['producer'],
-  producerRole: AnimeListFilterParams['producerRole']
-): SQL[] => {
-  const filters: SQL[] = []
-
-  if (demographic?.length) {
-    filters.push(
-      sql`EXISTS (
-        SELECT 1 FROM ${animeDemographic}
-        JOIN ${demographicTable}
-          ON ${demographicTable.malId} = ${animeDemographic.demographicId}
-        WHERE ${animeDemographic.animeId} = ${anime.malId}
-        AND ${inArray(demographicTable.name, demographic)}
-      )`
-    )
-  }
-
-  if (producer?.length) {
-    filters.push(
-      sql`EXISTS (
-        SELECT 1 FROM ${animeProducer}
-        WHERE ${animeProducer.animeId} = ${anime.malId}
-        AND ${inArray(animeProducer.producerId, producer)}
-        ${producerRole ? sql`AND ${animeProducer.role} = ${producerRole}` : sql``}
-      )`
-    )
-  }
-
-  return filters
-}
 
 /**
  * Builds SQL filter clauses for anime list queries.
@@ -73,14 +29,14 @@ const buildRelationFilters = (
  * | `status` | `anime.status` | `IN` |
  * | `rating` | `anime.rating` | `IN` |
  * | `type` | `anime.type` | `IN` |
- * | `genre` | `genre.name` via joins | `IN` on genre names |
+ * | `genreIds` | `anime_genre.genre_id` | `EXISTS` on ids resolved from `genre` names (ANY of them) |
  * | `query` | `title`, `title_english`, `title_japanese` | normalized `LIKE` (spaces stripped, lowercased) |
  *
  * @see {@link mapAnimeFilters}
  * @see {@link animeListRepository.getAnimeList}
  */
 export const buildAnimeListFilters = ({
-  genre,
+  genreIds,
   demographic,
   status,
   rating,
@@ -135,11 +91,9 @@ export const buildAnimeListFilters = ({
     filters.push(inArray(anime.type, type))
   }
 
-  if (genre?.length) {
-    filters.push(inArray(genreTable.name, genre))
-  }
-
-  filters.push(...buildRelationFilters(demographic, producer, producerRole))
+  filters.push(
+    ...buildRelationFilters(genreIds, demographic, producer, producerRole)
+  )
 
   if (query?.trim()) {
     // Ranking by similarity happens in the sort builder (relevance sort).

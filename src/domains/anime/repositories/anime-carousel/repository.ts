@@ -15,8 +15,8 @@ import { buildCarouselFilters } from './filters'
  *
  * @remarks
  * A slide needs **both** a banner and a clear logo, so eligibility is decided
- * set-based in a single query (`GROUP BY` + `HAVING COUNT(DISTINCT)`) over the
- * indexed `(anime_id, media_type)` columns, ordered by popularity. Adult
+ * in a single query (one correlated `EXISTS` per type over the indexed
+ * `(anime_id, media_type)` columns), ordered by popularity. Adult
  * ratings and unranked (`0`) rows are excluded, and the draw's theme (genre,
  * years) narrows the set, see {@link buildCarouselFilters}.
  *

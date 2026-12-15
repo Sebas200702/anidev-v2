@@ -31,6 +31,10 @@ describe('loadAnimeArtwork', () => {
 
     const result = await loadAnimeArtwork([1, 2, 3])
 
+    expect(getAnimeMediaByIds).toHaveBeenCalledWith(
+      [1, 2, 3],
+      ['background', 'banner', 'clearlogo', 'clearart']
+    )
     expect(getGenresByAnimeIds).toHaveBeenCalledWith([1, 2, 3])
     expect(result.mediaByAnime).toBe(media)
     expect(result.genresByAnime.get(1)).toEqual([

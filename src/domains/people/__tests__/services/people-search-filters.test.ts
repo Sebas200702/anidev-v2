@@ -48,12 +48,12 @@ const { personService } = await import('@people/services/person')
 
 const page = { page: 1, limit: 20 }
 const lastCall = () => cache.withStaleCache.mock.calls.length - 1
-const expectKey = (key: string) =>
+const expectKey = (key: string, index = lastCall()) =>
   expectStaleCacheWiring(
     cache.withStaleCache,
     cache,
     { key, ttlSeconds: CacheTtl.Medium, staleTtlSeconds: CacheTtl.Stale },
-    lastCall()
+    index
   )
 
 beforeEach(() => {
@@ -88,7 +88,11 @@ describe('characterService.search filters', () => {
       sort: 'relevance',
     })
     await expectKey(
-      'people:character:search:v2:{"language":["English","Japanese"],"limit":20,"page":1,"role":["Main","Supporting"]}'
+      'people:character:search:v2:{"language":["English","Japanese"],"limit":20,"page":1,"role":["Main","Supporting"]}',
+      0
+    )
+    expect((cache.withStaleCache.mock.calls[1][0] as { key: string }).key).toBe(
+      'people:character:browse-count:{"language":["English","Japanese"],"role":["Main","Supporting"]}'
     )
   })
 })

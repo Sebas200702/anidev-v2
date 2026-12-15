@@ -13,31 +13,31 @@ import {
 import { safeRating } from '@anime/repositories/anime-title-match'
 import type { CarouselCriteria } from '@anime/types'
 import { db } from '@db/client'
-import {
-  and,
-  countDistinct,
-  eq,
-  gt,
-  gte,
-  inArray,
-  lte,
-  type SQL,
-} from 'drizzle-orm'
+import { and, eq, gt, gte, inArray, lte, type SQL, sql } from 'drizzle-orm'
 
-/** Ids of anime that have every media type a slide needs. */
-const selectAnimeWithRequiredMedia = (mediaTypes: readonly string[]) =>
-  db
-    .select({ animeId: animeMedia.animeId })
-    .from(animeMedia)
-    .where(inArray(animeMedia.mediaType, [...mediaTypes]))
-    .groupBy(animeMedia.animeId)
-    .having(eq(countDistinct(animeMedia.mediaType), mediaTypes.length))
+/**
+ * One correlated `EXISTS` per required media type.
+ *
+ * @remarks
+ * Replaces a `GROUP BY … HAVING count(distinct media_type)` over every media
+ * row of those types: with the popularity filter driving the plan, each
+ * candidate only probes the `(anime_id, media_type)` index.
+ */
+const hasRequiredMedia = (mediaTypes: readonly string[]): SQL[] =>
+  mediaTypes.map(
+    (mediaType) =>
+      sql`EXISTS (
+        SELECT 1 FROM ${animeMedia}
+        WHERE ${animeMedia.animeId} = ${anime.malId}
+        AND ${animeMedia.mediaType} = ${mediaType}
+      )`
+  )
 
 /**
  * Eligibility of the home carousel, optionally narrowed to a theme.
  *
  * @remarks
- * - Every required media type exists (set-based `GROUP BY … HAVING`).
+ * - Every required media type exists (one correlated `EXISTS` each).
  * - Parental floor `safe`: adult ratings never reach the home page.
  * - `popularityRank > 0`: `0` is the "unranked" sentinel and would otherwise
  *   sort as the #1 slide.
@@ -56,7 +56,7 @@ export const buildCarouselFilters = (
   const { genreId, years } = criteria
 
   return and(
-    inArray(anime.malId, selectAnimeWithRequiredMedia(requiredMedia)),
+    ...hasRequiredMedia(requiredMedia),
     safeRating(),
     gt(anime.popularityRank, 0),
     lte(anime.popularityRank, CAROUSEL_POPULARITY_CAP),
