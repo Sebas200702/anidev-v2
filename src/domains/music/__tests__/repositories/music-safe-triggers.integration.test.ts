@@ -16,6 +16,10 @@ import {
   it,
 } from 'vitest'
 import type { Pool as PgPool, PoolClient } from 'pg'
+import {
+  ensureAdultGenres,
+  type AdultGenres,
+} from '../../../anime/__tests__/fixtures/ensure-adult-genres'
 
 const enabled = !!process.env.RUN_DB_TESTS
 
@@ -30,6 +34,7 @@ describe.skipIf(!enabled)(
     let pool: PgPool
     let c: PoolClient
     let hentai: number
+    let genres: AdultGenres
 
     const music = async () =>
       (
@@ -48,11 +53,8 @@ describe.skipIf(!enabled)(
       await import('dotenv/config')
       const { Pool } = await import('pg')
       pool = new Pool({ connectionString: process.env.DATABASE_URL })
-      const g = await pool.query<{ mal_id: number }>(
-        `SELECT mal_id FROM genre WHERE name = 'Hentai'`
-      )
-      if (!g.rows[0]) throw new Error('genre Hentai missing: seed the database')
-      hentai = g.rows[0].mal_id
+      genres = await ensureAdultGenres(pool, ['Hentai'])
+      hentai = genres.ids.Hentai
     })
 
     beforeEach(async () => {
@@ -72,6 +74,7 @@ describe.skipIf(!enabled)(
     })
 
     afterAll(async () => {
+      await genres?.cleanup()
       await pool.end()
     })
 

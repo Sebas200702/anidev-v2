@@ -16,18 +16,16 @@ import {
   it,
 } from 'vitest'
 import type { Pool as PgPool, PoolClient } from 'pg'
+import {
+  ensureAdultGenres,
+  type AdultGenres,
+} from '../fixtures/ensure-adult-genres'
 
 const enabled = !!process.env.RUN_DB_TESTS
 
 const ADULT = 900_000_001
 const SAFE = 900_000_002
 const MANGA = 900_000_003
-
-const idOf = (rows: { mal_id: number; name: string }[], name: string) => {
-  const row = rows.find((r) => r.name === name)
-  if (!row) throw new Error(`genre ${name} missing: seed the database`)
-  return row.mal_id
-}
 
 describe.skipIf(!enabled)(
   'adult flag triggers (integration)',
@@ -37,6 +35,7 @@ describe.skipIf(!enabled)(
     let c: PoolClient
     let hentai: number
     let erotica: number
+    let genres: AdultGenres
 
     const val = async <T>(text: string, params: unknown[] = []) =>
       (await c.query(text, params)).rows[0] as T
@@ -52,11 +51,9 @@ describe.skipIf(!enabled)(
       await import('dotenv/config')
       const { Pool } = await import('pg')
       pool = new Pool({ connectionString: process.env.DATABASE_URL })
-      const g = await pool.query<{ mal_id: number; name: string }>(
-        `SELECT mal_id, name FROM genre WHERE name IN ('Hentai', 'Erotica')`
-      )
-      hentai = idOf(g.rows, 'Hentai')
-      erotica = idOf(g.rows, 'Erotica')
+      genres = await ensureAdultGenres(pool)
+      hentai = genres.ids.Hentai
+      erotica = genres.ids.Erotica
     })
 
     beforeEach(async () => {
@@ -78,6 +75,7 @@ describe.skipIf(!enabled)(
     })
 
     afterAll(async () => {
+      await genres?.cleanup()
       await pool.end()
     })
 
@@ -108,9 +106,13 @@ describe.skipIf(!enabled)(
 
     it('follows a repointed genre link (UPDATE)', async () => {
       await c.query('INSERT INTO anime_genre VALUES ($1, $2)', [SAFE, hentai])
-      await c.query(`UPDATE anime_genre SET genre_id = 1 WHERE anime_id=$1`, [
-        SAFE,
-      ])
+      await c.query(
+        `INSERT INTO genre (mal_id, name) VALUES (900000001, 'Safe test genre')`
+      )
+      await c.query(
+        `UPDATE anime_genre SET genre_id = 900000001 WHERE anime_id=$1`,
+        [SAFE]
+      )
       expect(await adult(SAFE)).toBe(false)
     })
 
