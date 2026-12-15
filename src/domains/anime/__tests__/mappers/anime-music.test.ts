@@ -63,11 +63,22 @@ describe('mapMusicListToAnimeMusic', () => {
     ).toBe('1-30')
   })
 
-  it('builds the site url with a normalized slug (case preserved)', () => {
+  it('builds the canonical site url (lowercase catalog slug)', () => {
     const result = mapMusicListToAnimeMusic([
       music({ id: 7, title: 'Blue Bird' }),
     ])
-    expect(result[0].url).toBe('https://anidev.test/music/7/Blue-Bird')
+    expect(result[0].url).toBe('https://anidev.test/music/7/blue-bird')
+  })
+
+  it('uses the bare id url when the title gives no slug', () => {
+    const result = mapMusicListToAnimeMusic([
+      music({ id: 8, title: null }),
+      music({ id: 9, title: '   ' }),
+    ])
+    expect(result.map(({ url }) => url)).toEqual([
+      'https://anidev.test/music/8',
+      'https://anidev.test/music/9',
+    ])
   })
 
   it('falls back to Unknown Title when title is missing', () => {

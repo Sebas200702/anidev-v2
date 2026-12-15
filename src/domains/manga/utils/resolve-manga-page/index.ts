@@ -4,3 +4,4 @@
  * @module domains/manga/utils/resolve-manga-page
  */
 export * from './util'
+export * from './cache-control'

@@ -13,6 +13,7 @@ import { animeFullService } from '@anime/services/anime-full'
 import { animeMediaService } from '@anime/services/anime-media'
 import { animeRelatedService } from '@anime/services/anime-related'
 import { animeStaffService } from '@anime/services/anime-staff'
+import { animeWatchOrderService } from '@anime/services/anime-watch-order'
 import { logger } from '@utils/logger-util'
 import { collectRelatedIds, pairRelatedCards } from './related'
 import type { AnimeDetailSections } from './types'
@@ -27,7 +28,8 @@ const settle = <T>(result: PromiseSettledResult<T>, section: string) => {
 }
 
 /**
- * Loads the full aggregate plus episodes, characters, staff and media in parallel, then
+ * Loads the full aggregate plus episodes, characters, staff, media and the
+ * franchise watch order in parallel, then
  * the related-work cards (their ids come from the aggregate).
  *
  * @param malId - Validated MyAnimeList identifier
@@ -36,28 +38,31 @@ const settle = <T>(result: PromiseSettledResult<T>, section: string) => {
  * @remarks
  * The full aggregate is required: without it the page has no metadata to
  * render, so the caller degrades to 503. Characters, staff and media are
- * secondary, and so are related cards: a failure is logged and the section
+ * secondary, and so are related cards and the watch order (which hides on
+ * failure, as `[]`): a failure is logged and the section
  * comes back `null`, which
  * hides it instead of failing the page.
  */
 export const loadAnimeDetailSections = async (
   malId: number
 ): Promise<AnimeDetailSections | null> => {
-  const [full, characters, staff, media, episodes] = await Promise.allSettled([
-    animeFullService.getAnimeFullByMalId(malId),
-    animeCharacterService.getAnimeCharacters(malId),
-    animeStaffService.getAnimeStaff(malId),
-    animeMediaService.getMediaPage({
-      malId,
-      page: 1,
-      limit: ANIME_DETAIL_MEDIA_LIMIT,
-    }),
-    animeEpisodesService.getEpisodes({
-      malId,
-      page: 1,
-      limit: ANIME_DETAIL_EPISODES_LIMIT,
-    }),
-  ])
+  const [full, characters, staff, media, episodes, watchOrder] =
+    await Promise.allSettled([
+      animeFullService.getAnimeFullByMalId(malId),
+      animeCharacterService.getAnimeCharacters(malId),
+      animeStaffService.getAnimeStaff(malId),
+      animeMediaService.getMediaPage({
+        malId,
+        page: 1,
+        limit: ANIME_DETAIL_MEDIA_LIMIT,
+      }),
+      animeEpisodesService.getEpisodes({
+        malId,
+        page: 1,
+        limit: ANIME_DETAIL_EPISODES_LIMIT,
+      }),
+      animeWatchOrderService.getWatchOrder(malId),
+    ])
 
   const fullValue = settle(full, 'full')
   if (!fullValue) return null
@@ -75,5 +80,6 @@ export const loadAnimeDetailSections = async (
     staff: settle(staff, 'staff')?.value ?? null,
     media: settle(media, 'media')?.value.list ?? null,
     related: relatedCards ? pairRelatedCards(labels, relatedCards) : null,
+    watchOrder: settle(watchOrder, 'watch-order') ?? [],
   }
 }

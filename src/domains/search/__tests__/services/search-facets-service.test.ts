@@ -7,6 +7,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const listGenreNames = vi.fn()
 
+vi.mock('@lib/cache', () =>
+  import('@shared/__tests__/helpers/cache-mock').then((m) =>
+    m.computeOnlyStaleCacheModule()
+  )
+)
+vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Long: 3 } }))
 vi.mock('@utils/logger-util', () => ({ logger: { warn: vi.fn() } }))
 vi.mock('@search/repositories/search-facets', () => ({
   searchFacetsRepository: { listGenreNames },

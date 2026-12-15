@@ -97,7 +97,7 @@ describe('buildMusicListSort', () => {
   it('ranks a search by title tier (anime-only hits last) then popularity', async () => {
     const { sql, params } = await toOrderSql({ query: 'Yuusha' })
     expect(sql).toMatch(/order by \(case when [\s\S]* else 4 end\) asc/i)
-    expect(sql).toMatch(/max\("anime"\."members"\)[\s\S]*desc nulls last/)
+    expect(sql).toMatch(/"music"\."popularity"[\s\S]*desc nulls last/)
     expect(sql).toMatch(/length\("music"\."title"\) asc, "music"\."id" asc$/)
     expect(params).toContain('%yuusha%')
   })

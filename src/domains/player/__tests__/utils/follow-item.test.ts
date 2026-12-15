@@ -58,8 +58,8 @@ describe('getFollowHref', () => {
       ...(makeItem(`m${musicId}`) as MusicItem),
       payload: { musicId, mode: 'audio' as const },
     })
-    expect(getFollowHref(track(9), '/music/8', track(8))).toBe('/music/9')
-    expect(getFollowHref(track(9), '/music/9', track(8))).toBeUndefined()
+    expect(getFollowHref(track(9), '/music/8', track(8))).toBe('/music/9/m9')
+    expect(getFollowHref(track(9), '/music/9/m9', track(8))).toBeUndefined()
   })
 
   it('does not drag a track page or an episode page across kinds', () => {

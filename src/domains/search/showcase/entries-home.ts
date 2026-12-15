@@ -104,7 +104,7 @@ export const searchHomeShowcaseEntries: readonly ShowcaseEntry[] = [
         {
           kind: 'anime',
           title: 'One Piece',
-          href: '/anime/21',
+          href: '/anime/21/one-piece',
           workUrls: [],
           synopsis: 'Monkey D. Luffy sets off to find the One Piece.',
           metric: { label: 'Members', value: '2.8M' },

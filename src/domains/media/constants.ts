@@ -168,6 +168,19 @@ export const IS_SHARP_CACHE_ENABLED = false
 export const MAX_CONCURRENT_OPTIMIZATIONS = 2
 
 /**
+ * Optimizations allowed to wait for a slot before new cache misses are served
+ * unoptimized.
+ *
+ * @remarks
+ * Past this depth a miss waits longer than the original download would take,
+ * so the original bytes are served (never cached) instead of queueing.
+ */
+export const MAX_OPTIMIZATION_QUEUE = 6
+
+/** Largest original (bytes) that may be served unoptimized on queue overflow. */
+export const MAX_DEGRADED_ORIGINAL_BYTES = 2 * 1024 * 1024
+
+/**
  * Widths (px) an optimized image is snapped up to.
  *
  * @remarks
@@ -179,3 +192,20 @@ export const MAX_CONCURRENT_OPTIMIZATIONS = 2
 export const OPTIMIZE_WIDTH_BUCKETS = [
   16, 32, 64, 96, 160, 240, 320, 480, 640, 960, 1280, 1920, 2048,
 ] as const
+
+/**
+ * Age (ms) after which an orphan in the disk cache directory is reclaimed.
+ *
+ * @remarks
+ * Applies to `.tmp` files (a write that crashed before its `rename`) and
+ * `.meta` sidecars without a bytes file. The grace period keeps in-flight
+ * writes, including those of another container sharing the volume, safe.
+ */
+export const DISK_ORPHAN_MAX_AGE_MS = 10 * 60 * 1000
+
+/**
+ * How long (ms) disk cache writes are skipped after the directory proved
+ * unwritable (EACCES, EROFS, ENOENT, ...), so a broken `MEDIA_CACHE_DIR`
+ * neither retries mkdir/readdir nor logs on every miss.
+ */
+export const DISK_WRITE_BACKOFF_MS = 60 * 1000

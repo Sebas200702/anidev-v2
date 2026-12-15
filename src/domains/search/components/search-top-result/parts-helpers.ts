@@ -4,25 +4,27 @@
  * @module domains/search/components/search-top-result/parts-helpers
  */
 import { buildSearchPath } from '@search/utils/search-url'
+import { buildCatalogHref } from '@utils/entity-route'
+import type { CatalogSection } from '@utils/entity-route'
 import type { QuickSearchRow } from '@utils/search-rows'
 import type { TopResultItem, TopResultWork } from './types'
 
 /**
  * Context-strip items of linked works.
  *
- * @param base - Route prefix of the works (`/anime`)
+ * @param section - Catalog the works belong to; links use the canonical slug URL
  * @example
- * mapWorks([{ malId: 1, title: 'Bebop', imageUrl }], '/anime')
- * // [{ title: 'Bebop', imageUrl, href: '/anime/1' }]
+ * mapWorks([{ malId: 1, title: 'Bebop', imageUrl }], 'anime')
+ * // [{ title: 'Bebop', imageUrl, href: '/anime/1/bebop' }]
  */
 export const mapWorks = (
   list: readonly TopResultWork[],
-  base: string
+  section: CatalogSection
 ): TopResultItem[] =>
   list.map(({ malId, title, imageUrl }) => ({
     title,
     imageUrl,
-    href: `${base}/${malId}`,
+    href: buildCatalogHref(section, malId, title),
   }))
 
 /**

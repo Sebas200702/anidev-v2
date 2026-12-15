@@ -12,6 +12,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MediaEntity, MediaSize, MediaType } from '@media/types'
 import type { SemanticMediaPath } from '@media/types'
 
+vi.mock('@utils/logger-util', () => ({
+  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
+}))
 vi.mock('@media/config', () => ({
   mediaServiceConfig: {
     defaultPlaceholderUrl: 'http://localhost/placeholder.webp',
@@ -35,10 +38,10 @@ const {
 vi.mock('@lib/cache', () => ({
   withCache: async (opts: {
     compute: () => Promise<unknown>
-    shouldCache?: (key: unknown, value: unknown) => boolean
+    shouldCache?: (value: unknown) => boolean
   }) => {
     const value = await opts.compute()
-    shouldCacheSpy(opts.shouldCache?.('k', value))
+    shouldCacheSpy(opts.shouldCache?.(value))
     return value
   },
 }))
