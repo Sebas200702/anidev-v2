@@ -100,10 +100,7 @@ describe.skipIf(!enabled)('system playlists + for you (integration)', () => {
         [versionId]
       )
     }
-    await pool.query(
-      `INSERT INTO music_version (music_id, version, version_id) VALUES ($1,1,$2)`,
-      [T6, T6 + 100_000]
-    )
+    // T6 stays unplayable: a track is playable once it has a theme version.
     const { rows } = await pool.query(
       `INSERT INTO artist (name) VALUES ('T6d For You Artist') RETURNING id`
     )
