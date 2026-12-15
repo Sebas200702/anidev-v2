@@ -21,6 +21,9 @@ vi.mock('@media/repositories/character-media', () => ({}))
 vi.mock('@media/repositories/staff-media', () => ({}))
 vi.mock('@media/repositories/episode-media', () => ({}))
 vi.mock('@media/repositories/music-media', () => ({}))
+vi.mock('@music/repositories/anime-music', () => ({
+  animeMusicRepository: { findFirstAnimeByMusicIds: vi.fn() },
+}))
 vi.mock('@music/services/music-cover', () => ({
   musicCoverService: { resolveCoverUrl: vi.fn() },
 }))
