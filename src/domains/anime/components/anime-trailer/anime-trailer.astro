@@ -10,6 +10,9 @@
  * trailer playing elsewhere keeps going and shows the plain "Play trailer" overlay. The
  * queue is not a side column on this page: it opens as the drawer.
  *
+ * The frame is capped at 53rem wide (16:9 gives about 480px tall) and
+ * centered, so a wide column never makes the player taller than that.
+ *
  * @example
  * ```astro
  * <AnimeTrailer item={trailerItem} />
@@ -27,7 +30,7 @@ const { item } = Astro.props as Props
 ---
 
 <DetailSection id="trailer" title="Trailer">
-  <div class="flex w-full flex-col gap-3">
+  <div class="mx-auto flex w-full max-w-[53rem] flex-col gap-3">
     <PlayerDock item={item} isQueueHidden />
   </div>
 </DetailSection>
