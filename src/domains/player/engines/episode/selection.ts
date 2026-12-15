@@ -35,7 +35,8 @@ export const subtitlesOf = (ctx: EpisodeContext): EpisodeSubtitle[] =>
   ctx.option?.kind === 'sub' && ctx.data
     ? toPlayerSubtitles(
         ctx.data.subtitles,
-        ctx.isSubtitleOff ? undefined : ctx.option.language
+        ctx.isSubtitleOff ? undefined : ctx.option.language,
+        ctx.playing?.provider
       )
     : []
 

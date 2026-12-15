@@ -100,6 +100,11 @@ export interface EpisodePlaybackSource {
 export interface EpisodePlaybackSubtitle {
   /** Subtitle id (position in the cached list, from 1). */
   id: number
+  /**
+   * Source the track belongs to (`EpisodePlaybackSource.provider`). The player
+   * prefers the track of the playing source: one from another server drifts.
+   */
+  provider?: string
   /** Canonical BCP-47 subtitle language code (e.g. `en`, `es`, `pt-BR`). */
   language: string
   /** Human-readable native subtitle language label (e.g. `English`, `Español`). */
