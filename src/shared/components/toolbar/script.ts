@@ -9,7 +9,6 @@
  * `toolbar.astro`.
  */
 
-import { OPEN_PREFS_EVENT } from '@player/services/prefs-panel/constants'
 import { TOOLBAR_PLAY_EVENT } from './events'
 
 export interface ToolbarControls {
@@ -42,7 +41,6 @@ export const initToolbar = (): ToolbarControls | undefined => {
   const toggle = root.querySelector('[data-toolbar-toggle]')
   const actions = root.querySelector('[data-toolbar-actions]')
   const top = root.querySelector('[data-toolbar-top]')
-  const prefs = root.querySelector('[data-toolbar-prefs]')
   const play = root.querySelector('[data-toolbar-play]')
   const iconOpen = root.querySelector('[data-toolbar-icon-open]')
   const iconClose = root.querySelector('[data-toolbar-icon-close]')
@@ -90,12 +88,6 @@ export const initToolbar = (): ToolbarControls | undefined => {
     toggle.focus()
   }
 
-  const onPrefs = () => {
-    open = false
-    render()
-    globalThis.dispatchEvent(new CustomEvent(OPEN_PREFS_EVENT))
-  }
-
   const onPlay = () =>
     globalThis.dispatchEvent(new CustomEvent(TOOLBAR_PLAY_EVENT))
 
@@ -112,7 +104,6 @@ export const initToolbar = (): ToolbarControls | undefined => {
   document.addEventListener('mousedown', onOutside)
   document.addEventListener('keydown', onKeydown)
   top.addEventListener('click', onTop)
-  prefs?.addEventListener('click', onPrefs)
   play?.addEventListener('click', onPlay)
   render()
 
@@ -122,7 +113,6 @@ export const initToolbar = (): ToolbarControls | undefined => {
       document.removeEventListener('mousedown', onOutside)
       document.removeEventListener('keydown', onKeydown)
       top.removeEventListener('click', onTop)
-      prefs?.removeEventListener('click', onPrefs)
       play?.removeEventListener('click', onPlay)
     },
   }

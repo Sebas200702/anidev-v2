@@ -16,10 +16,11 @@ import Base from '@layouts/base-layout.astro'
 import { mangaChapterRepository } from '@manga/repositories/manga-chapter'
 import { mangaChaptersService } from '@manga/services/manga-chapters'
 import { mangaFullService } from '@manga/services/manga-full'
-import { buildMangaHref } from '@manga/utils/manga-chapter-href'
-import { ChapterBreadcrumb } from '@manga/components/chapter-breadcrumb'
-import { ChapterTitleBlock } from '@manga/components/chapter-title-block'
-import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
+import { mapChapterPageBlocks } from '@manga/mappers/chapter-page-blocks'
+import { buildChapterHref } from '@manga/utils/manga-chapter-href'
+import { ItemContext } from '@player/components/ItemContext'
+import { ParentEntityCard } from '@player/components/ParentEntityCard'
+import { PlayerPageLayout } from '@player/components/PlayerPageLayout'
 import { createMangaItem } from '@player/utils/manga-item'
 import {
   buildChapterSeed,
@@ -50,7 +51,6 @@ const [state, full] = await Promise.all([
   mangaFullService.getMangaFullByMalId(malId).catch(() => null),
 ])
 const title = full?.value.title ?? 'Manga'
-const backHref = full ? buildMangaHref(malId, full.value.slug) : '/'
 Astro.response.headers.set('Cache-Control', 'private, no-store')
 
 const item = createMangaItem({
@@ -77,6 +77,20 @@ const seed = buildChapterSeed(
 )
 const upcoming = serializeChapterSeed(seed)
 const upcomingItems = getSeedItems({ upcoming }, item)
+const { context, entity } = mapChapterPageBlocks({
+  malId,
+  chapterId,
+  number: chapter.number,
+  language: chapter.language,
+  chapters: state?.chapters ?? [],
+  manga: full?.value ?? null,
+  hrefFor: (id) => buildChapterHref(malId, id),
+})
+const crumbs = [
+  { label: 'Manga', href: '/search/manga' },
+  { label: title, href: entity?.href },
+  { label: `Chapter ${chapter.number}` },
+]
 ---
 
 <Base
@@ -86,23 +100,13 @@ const upcomingItems = getSeedItems({ upcoming }, item)
   url={Astro.url.pathname}
   noIndex
 >
-  <main class="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8">
-    <ChapterBreadcrumb
-      title={title}
-      mangaHref={backHref}
-      chapterNumber={chapter.number}
-    />
-    <PlayerDock
-      item={item}
-      upcoming={upcoming}
-      upcomingItems={upcomingItems}
-      class="lg:gap-8">
-      <ChapterTitleBlock
-        title={title}
-        originalTitle={full?.value.titleJapanese ?? undefined}
-        chapterNumber={chapter.number}
-        totalChapters={state?.chapters.length}
-      />
-    </PlayerDock>
-  </main>
+  <PlayerPageLayout
+    crumbs={crumbs}
+    item={item}
+    upcoming={upcoming}
+    upcomingItems={upcomingItems}
+  >
+    <ItemContext {...context} />
+    {entity && <ParentEntityCard slot="entity" {...entity} />}
+  </PlayerPageLayout>
 </Base>

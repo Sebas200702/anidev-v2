@@ -11,6 +11,7 @@
  */
 import type { MediaEngine, MediaItem } from '@player/types'
 import type { EngineRegistry } from '../engine-registry'
+import { fitFadeSeconds } from './preload'
 
 /** Collaborators of {@link createCrossfader}. */
 export interface CrossfaderDeps {
@@ -99,7 +100,9 @@ export const createCrossfader = ({
       try {
         const surface = getSurface()
         if (surface) engine.attach(surface)
-        engine.setVolume(0)
+        // Silent and hidden while it warms; the start fades both in.
+        if (engine.fadeTo) engine.fadeTo(0, 0)
+        else engine.setVolume(0)
         await engine.load(upcoming, { startAt: 0, signal })
         if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
       } catch {
@@ -115,9 +118,13 @@ export const createCrossfader = ({
         engine.destroy()
         return undefined
       }
-      engine.fadeTo?.(getVolume(), seconds * 1000)
-      if (shouldFadeOut) outgoing.fadeTo?.(0, seconds * 1000)
-      return { uid, engine, overlapSeconds: shouldFadeOut ? seconds : 1 }
+      const { position, duration } = outgoing.getSnapshot()
+      const fade = shouldFadeOut
+        ? fitFadeSeconds(seconds, position, duration)
+        : seconds
+      engine.fadeTo?.(getVolume(), fade * 1000)
+      if (shouldFadeOut) outgoing.fadeTo?.(0, fade * 1000)
+      return { uid, engine, overlapSeconds: shouldFadeOut ? fade : 1 }
     },
     async begin(upcoming, outgoing, seconds, signal) {
       const engine = await this.prepare(upcoming, signal)

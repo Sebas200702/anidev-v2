@@ -9,6 +9,7 @@ export {
 } from './controls'
 export type { PlaybackControls } from './controls'
 export {
+  fitFadeSeconds,
   getCrossfadeSeconds,
   getNextUid,
   shouldCrossfade,

@@ -71,8 +71,20 @@ describe('buildMusicRows', () => {
       meta: 'No. 1 · Eps 1-25',
       audioUrl: '/media/music/1/audio',
       imageUrl: '/media/music/1/cover?w=160',
+      href: '/music/1/tank',
     })
     expect(rows.map(({ badge }) => badge)).toEqual(['OP', 'ED', 'ED'])
+  })
+
+  it('keeps a theme with no audio listed, linked and marked not playable', () => {
+    const [row] = buildMusicRows({
+      openings: [
+        theme({ audioUrl: undefined, url: 'https://anidev.app/music/1/again' }),
+      ],
+      endings: [],
+    })
+    expect(row).toMatchObject({ href: '/music/1/again', isPlayable: false })
+    expect(row?.audioUrl).toBeUndefined()
   })
 
   it('omits missing episodes and prefers linked artists over the title', () => {

@@ -1,5 +1,5 @@
 /**
- * Sleep timer and A-B loop commands the surfaces call.
+ * Sleep timer commands the surfaces call.
  *
  * @module domains/player/services/music-extras/controls
  * @remarks
@@ -15,12 +15,6 @@ export interface ExtrasControls {
   setSleep(choice: SleepChoice): void
   /** Cancels the sleep timer and restores the volume. */
   cancelSleep(): void
-  /** A-B loop, three clicks: marks A, marks B (loop on), clears. */
-  markLoop(): void
-  /** Sets loop marker A or B at the playhead (`Alt+[` / `Alt+]`). */
-  setLoopPoint(point: 'a' | 'b'): void
-  /** Clears the A-B loop. */
-  clearLoop(): void
 }
 
 let active: ExtrasControls | undefined
@@ -36,7 +30,4 @@ export const setActiveExtrasControls = (
 export const musicExtrasControls: ExtrasControls = {
   setSleep: (choice) => active?.setSleep(choice),
   cancelSleep: () => active?.cancelSleep(),
-  markLoop: () => active?.markLoop(),
-  setLoopPoint: (point) => active?.setLoopPoint(point),
-  clearLoop: () => active?.clearLoop(),
 }

@@ -76,9 +76,27 @@ jobs:
         # match the commit CI validated. A newer master commit has its own run.
         run: |
           if [ "$(git rev-parse HEAD)" != "$BUILD_SHA" ]; then
-            echo "::error::master moved past the CI-validated commit $BUILD_SHA; the newer commit deploys from its own CI run"
-            exit 1
+            # The release job of an earlier run pushes `chore(release): vX.Y.Z
+            # [skip ci]` write-backs to master. They have no CI run, so they
+            # are never validated nor deployed on their own: when CI for
+            # $BUILD_SHA finishes after one landed, tolerate them (and only
+            # them) ahead of $BUILD_SHA. Any other newer commit has its own run.
+            if ! git merge-base --is-ancestor "$BUILD_SHA" HEAD; then
+              echo "::error::$BUILD_SHA is not an ancestor of master"
+              exit 1
+            fi
+            newer="$(git log --format=%s "$BUILD_SHA..HEAD" | grep -Ev '^chore\(release\): v[0-9]+\.[0-9]+\.[0-9]+ \[skip ci\]$' || true)"
+            if [ -n "$newer" ]; then
+              echo "::error::master moved past the CI-validated commit $BUILD_SHA; the newer commit deploys from its own CI run"
+              exit 1
+            fi
+            echo "::notice::master only gained release write-back commits after $BUILD_SHA; building $BUILD_SHA"
           fi
+
+      - name: Build the CI-validated commit
+        # HEAD may be a release write-back ahead of it (see above); the image
+        # is tagged `:$BUILD_SHA`, so it must contain exactly that commit.
+        run: git checkout --detach "$BUILD_SHA"
 
       - name: Compute the version this build will release
         id: next-version
@@ -207,8 +225,21 @@ jobs:
         # match the commit CI validated. A newer master commit has its own run.
         run: |
           if [ "$(git rev-parse HEAD)" != "$BUILD_SHA" ]; then
-            echo "::error::master moved past the CI-validated commit $BUILD_SHA; the newer commit deploys from its own CI run"
-            exit 1
+            # The release job of an earlier run pushes `chore(release): vX.Y.Z
+            # [skip ci]` write-backs to master. They have no CI run, so they
+            # are never validated nor deployed on their own: when CI for
+            # $BUILD_SHA finishes after one landed, tolerate them (and only
+            # them) ahead of $BUILD_SHA. Any other newer commit has its own run.
+            if ! git merge-base --is-ancestor "$BUILD_SHA" HEAD; then
+              echo "::error::$BUILD_SHA is not an ancestor of master"
+              exit 1
+            fi
+            newer="$(git log --format=%s "$BUILD_SHA..HEAD" | grep -Ev '^chore\(release\): v[0-9]+\.[0-9]+\.[0-9]+ \[skip ci\]$' || true)"
+            if [ -n "$newer" ]; then
+              echo "::error::master moved past the CI-validated commit $BUILD_SHA; the newer commit deploys from its own CI run"
+              exit 1
+            fi
+            echo "::notice::master only gained release write-back commits after $BUILD_SHA; building $BUILD_SHA"
           fi
 
       - name: Compute next version from Conventional Commits

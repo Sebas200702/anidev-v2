@@ -5,9 +5,7 @@
 import {
   MUSIC_BLOCKED_SOURCE_HOSTS,
   MUSIC_BLOCKED_SOURCE_PROVIDERS,
-  MUSIC_STORED_SOURCE_PROVIDER,
 } from '@music/constants'
-import type { MusicResolutionDB } from '@music/types/music-db-types'
 import type { MusicSource, ScraperMusicSource } from './types'
 
 const isBlockedHost = (url: string): boolean => {
@@ -42,19 +40,3 @@ export const keepPlayableSources = (
         hasPlayableUrl(source)
     )
     .map(({ kind: _kind, ...source }) => source)
-
-/** Maps stored `music_resolution` rows to sources, dropping unplayable ones. */
-export const mapStoredSources = (
-  resolutions: MusicResolutionDB[],
-  versionById: Map<number, number>
-): MusicSource[] =>
-  keepPlayableSources(
-    resolutions.map((row) => ({
-      provider: MUSIC_STORED_SOURCE_PROVIDER,
-      audioUrl: row.audioUrl ?? undefined,
-      videoUrl: row.videoUrl ?? undefined,
-      resolution: row.resolution,
-      versionId: row.musicVersionId,
-      version: versionById.get(row.musicVersionId),
-    }))
-  )

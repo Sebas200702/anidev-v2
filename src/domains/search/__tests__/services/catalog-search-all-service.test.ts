@@ -110,7 +110,7 @@ describe('catalogSearchAllService.search', () => {
     })
 
     const { key, shouldCache } = cache.withStaleCache.mock.calls[0][0]
-    expect(key).toBe('search:all:v1:{"limit":2,"q":"frieren"}')
+    expect(key).toBe('search:all:v2:{"limit":2,"q":"frieren"}')
     expect(shouldCache(value)).toBe(true)
   })
 

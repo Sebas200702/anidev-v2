@@ -94,6 +94,8 @@ export const animeEpisodePlaybackSourceSchema = z.object({
  */
 export const animeEpisodeSubtitleSchema = z.object({
   id: z.number().int().positive(),
+  /** Source the track belongs to; absent for a track no source owns. */
+  provider: z.string().min(1).optional(),
   language: z.string().min(1),
   label: z.string().min(1),
   url: signedSubtitleUrlSchema,

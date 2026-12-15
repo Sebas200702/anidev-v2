@@ -5,7 +5,8 @@
  * @remarks
  * Portaled into the media layer's overlay slot, so it is inside the
  * fullscreen element. It hides after 3 s without pointer movement while the
- * episode plays and stays visible when paused or when a control has focus.
+ * episode plays and stays visible when paused, while the queue or the
+ * settings aside is open, or when a control has focus.
  */
 import { CastButton } from '@player/components/CastButton'
 import {
@@ -13,6 +14,7 @@ import {
   useBarModel,
 } from '@player/components/EpisodeDockBar'
 import { QueueColumn } from '@player/components/QueueColumn'
+import { useSettingsAside } from '@player/services/settings-aside'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { EpisodeFullscreenBarView } from './EpisodeFullscreenBarView'
@@ -34,6 +36,7 @@ export function EpisodeFullscreenBar({
   const model = useBarModel(links)
   const [isIdle, setIsIdle] = useState(false)
   const [isQueueOpen, setIsQueueOpen] = useState(false)
+  const isSettingsOpen = useSettingsAside((state) => state.isOpen)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   useEffect(() => {
@@ -53,7 +56,8 @@ export function EpisodeFullscreenBar({
   }, [])
 
   if (!model) return null
-  const isHidden = isIdle && model.status === 'playing' && !isQueueOpen
+  const isHidden =
+    isIdle && model.status === 'playing' && !isQueueOpen && !isSettingsOpen
   return createPortal(
     <EpisodeFullscreenBarView
       {...model}

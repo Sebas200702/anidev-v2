@@ -1,0 +1,87 @@
+---
+/**
+ * PlayerPageLayout — the one anatomy of every page with its own player.
+ *
+ * @module domains/player/components/PlayerPageLayout/PlayerPageLayout
+ * @remarks
+ * Episode, song and chapter pages render through this layout so they
+ * converge: breadcrumb, the `PlayerDock` (frame, docked bar with the title in
+ * its meta line, sticky full-height queue column), then under the bar the
+ * item block (default slot, usually `ItemContext`) and the parent entity
+ * (`entity` slot, usually `ParentEntityCard`). With `isUnavailable` (a song
+ * with no audio) the dock becomes `UnavailableDock`: same frame, nothing
+ * loaded into the player. The page stays the container:
+ * it fetches and passes data; this layout only arranges.
+ *
+ * @example
+ * ```astro
+ * <PlayerPageLayout crumbs={crumbs} item={item} upcoming={upcoming}>
+ *   <ItemContext {...context} />
+ *   <ParentEntityCard slot="entity" {...entity} />
+ * </PlayerPageLayout>
+ * ```
+ */
+import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
+import UnavailableDock from '@player/components/PlayerDock/UnavailableDock.astro'
+import type { MediaItem } from '@player/types'
+import PageBreadcrumb from './PageBreadcrumb.astro'
+import type { Crumb } from './types'
+
+interface NextItem {
+  href: string
+  number: number
+  title: string
+  imageUrl?: string
+}
+
+interface Props {
+  crumbs: readonly Crumb[]
+  item: MediaItem
+  previousHref?: string
+  next?: NextItem
+  /** Episode pages: upcoming episodes as JSON, read by the shell. */
+  upcoming?: string
+  /** Items painted in the first HTML of the queue column. */
+  upcomingItems?: MediaItem[]
+  /** The item cannot play: show it without loading it into the player. */
+  isUnavailable?: boolean
+}
+
+const {
+  crumbs,
+  item,
+  previousHref,
+  next,
+  upcoming,
+  upcomingItems,
+  isUnavailable = false,
+} = Astro.props as Props
+---
+
+<div class="page-gutter flex w-full flex-col gap-5 py-7">
+  <PageBreadcrumb crumbs={crumbs} />
+  {
+    isUnavailable ? (
+      <UnavailableDock item={item}>
+        <div class="flex flex-col gap-5 border-t border-neutral-800 pt-5">
+          <slot />
+          <slot name="entity" />
+        </div>
+      </UnavailableDock>
+    ) : (
+      <PlayerDock
+        item={item}
+        previousHref={previousHref}
+        next={next}
+        upcoming={upcoming}
+        upcomingItems={upcomingItems}
+        class="lg:gap-8"
+      >
+        <div class="flex flex-col gap-5 border-t border-neutral-800 pt-5">
+          <slot />
+          <slot name="entity" />
+        </div>
+      </PlayerDock>
+    )
+  }
+</div>

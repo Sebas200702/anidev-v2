@@ -22,16 +22,12 @@ const bottom = (direction: 'rtl' | 'ltr' | 'vertical') =>
       total={48}
       counter="07 / 48"
       direction={direction}
-      fitLabel="Height"
       isTrayOpen={false}
-      isFitOpen={false}
       tray={null}
-      fitMenu={null}
       onSeek={noop}
       onNext={noop}
       onPrevious={noop}
       onTray={noop}
-      onFit={noop}
     />
   )
 
@@ -40,30 +36,23 @@ describe('ImmersiveTopBar', () => {
     <ImmersiveTopBar
       title="Sousou no Frieren"
       chapterLabel="Ch. 118"
-      language="es"
-      isLanguageOpen={false}
-      isReadingOpen={false}
       isSettingsOpen
-      languageMenu={null}
-      readingMenu={null}
       onExit={noop}
-      onLanguage={noop}
-      onReading={noop}
       onSettings={noop}
       onQueue={noop}
     />
   )
 
-  it('shows back, title, chapter, language and the four icon buttons', () => {
+  it('shows exit, title, chapter, the gear and the queue', () => {
     expect(html).toContain('Sousou no Frieren')
     expect(html).toContain('Ch. 118')
-    expect(html).toContain('>ES<')
-    for (const label of ['Reading', 'Reading settings', 'Queue', 'Fullscreen'])
+    for (const label of ['Exit immersive mode', 'Settings', 'Queue'])
       expect(html).toContain(`aria-label="${label}"`)
+    expect(html).not.toContain('aria-label="Reading"')
   })
 
-  it('marks the open settings button pressed', () => {
-    expect(html).toMatch(/aria-label="Reading settings" aria-pressed="true"/)
+  it('marks the gear expanded while the aside is open', () => {
+    expect(html).toMatch(/aria-label="Settings"[^>]*aria-expanded="true"/)
   })
 })
 
@@ -87,7 +76,7 @@ describe('ImmersiveBottomBar', () => {
     const html = bottom('rtl')
     expect(html).toContain('07')
     expect(html).toContain('aria-valuenow="7"')
-    expect(html).toContain('Fit')
+    expect(html).not.toContain('aria-label="Fit"')
   })
 })
 

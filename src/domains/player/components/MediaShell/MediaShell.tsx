@@ -12,16 +12,15 @@
  */
 import { MiniPlayer } from '@player/components/MiniPlayer'
 import { MobileBar } from '@player/components/MobileBar'
-import { QueueColumn } from '@player/components/QueueColumn'
+import { QueueColumn, QueuePeek } from '@player/components/QueueColumn'
 import { QueueDrawer } from '@player/components/QueueDrawer'
+import { QueueAddHost } from '@player/components/QueueAddPicker/QueueAddHost'
 import { useIsKaraokeOpen } from '@player/components/KaraokeSheet'
-import { useEnhancePanelOpen } from '@player/services/enhance/panel'
-import { usePrefsPanel } from '@player/services/prefs-panel'
 import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
 import { readDockLinks } from '@player/utils/dock-links'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { EnhanceSettingsPanel, PrefsPanel } from './lazy-surfaces'
+import { KindSettings } from './lazy-surfaces'
 import { MediaLayer } from './MediaLayer'
 import { EpisodeDockPortal, EpisodePortals } from './EpisodePortals'
 import {
@@ -33,14 +32,12 @@ import {
 import { useDock } from './use-dock'
 import { useEpisodeShortcuts } from './use-episode-shortcuts'
 import { useGlobalShortcuts } from './use-global-shortcuts'
-import { useMusicShortcuts } from './use-music-shortcuts'
 import { useToolbarPlay } from './use-toolbar-play'
 import { useIsFullscreen } from './use-fullscreen'
 import { readUpcomingEpisodes } from '@player/utils/next-episode'
 import { readChapterSeed } from '@player/utils/next-chapter'
 import { useNextChapterEnqueue } from './use-next-chapter-enqueue'
 import { useNextEpisodeEnqueue } from './use-next-enqueue'
-import { usePrefsOpenEvent } from './use-prefs-open-event'
 import { useTrailerMetaLookup } from './use-trailer-meta'
 import { useHasMounted } from './use-has-mounted'
 import { useShellRuntime } from './use-shell-runtime'
@@ -56,16 +53,12 @@ export function MediaShell() {
   const currentUid = currentItem?.uid
   useShellRuntime(surfaceRef)
   useEpisodeShortcuts()
-  useMusicShortcuts()
   useGlobalShortcuts()
   useToolbarPlay()
   useTrailerMetaLookup()
   const dock = useDock()
   const isFullscreen = useIsFullscreen()
-  const isPanelOpen = useEnhancePanelOpen()
   const isKaraokeOpen = useIsKaraokeOpen()
-  const isPrefsOpen = usePrefsPanel().isOpen
-  usePrefsOpenEvent()
 
   const [surface, setSurface] = useState<HTMLElement | null>(null)
   const [overlay, setOverlay] = useState<HTMLElement | null>(null)
@@ -109,7 +102,8 @@ export function MediaShell() {
       <MediaLayer surfaceRef={surfaceRef} overlayRef={overlayRef} />
       <MiniPlayer />
       <MobileBar />
-      <QueueDrawer hasColumn={dock.queue !== null} />
+      <QueueDrawer />
+      <QueueAddHost />
       <StaticDockBars dock={dock} isDocked={isDocked} />
       <Suspense fallback={null}>
         <MusicPortals {...portalProps} isKaraokeOpen={isKaraokeOpen} />
@@ -117,14 +111,19 @@ export function MediaShell() {
         <EpisodeDockPortal {...portalProps} />
         <EpisodePortals {...portalProps} />
         <TrailerPortals {...portalProps} />
-        {isPanelOpen ? <EnhanceSettingsPanel /> : null}
-        {isPrefsOpen ? <PrefsPanel /> : null}
+        {hasMounted ? (
+          <KindSettings
+            kind={currentKind}
+            target={isFullscreen ? overlayRef.current : dock.element}
+          />
+        ) : null}
       </Suspense>
       {/* `hasMounted`: React hydrates a portal against its container's
           markup, so the column mounts right after hydration, not during it. */}
       {dock.queue && hasMounted
         ? createPortal(<QueueColumn />, dock.queue)
         : null}
+      {dock.peek && hasMounted ? createPortal(<QueuePeek />, dock.peek) : null}
     </>
   )
 }

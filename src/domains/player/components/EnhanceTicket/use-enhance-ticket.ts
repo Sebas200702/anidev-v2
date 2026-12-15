@@ -5,7 +5,6 @@
  */
 import {
   loadCapabilities,
-  openEnhancePanel,
   updateEnhanceSettings,
   useEnhanceCaps,
   useEnhanceRuntime,
@@ -18,7 +17,7 @@ import {
   enhanceTicketValue,
 } from '@player/utils/enhance-menu'
 import { useEffect } from 'react'
-import type { EnhanceTicketProps } from './EnhanceTicket'
+import type { EnhanceTicketProps } from './types'
 
 /**
  * @param sourceHeight - Height of the video the viewer receives, 0 if unknown
@@ -38,6 +37,5 @@ export const useEnhanceTicket = (sourceHeight: number): EnhanceTicketProps => {
     menu: buildEnhanceMenu({ settings, caps, sourceHeight }),
     onChoose: (choice: EnhanceChoice) =>
       updateEnhanceSettings((current) => applyEnhanceChoice(current, choice)),
-    onOpenSettings: openEnhancePanel,
   }
 }

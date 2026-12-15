@@ -7,7 +7,7 @@
  * time video mode is needed. Both are attached to the shell's surface once
  * and never re-parented; the inactive one is hidden.
  */
-import { createVideoElement } from './helpers'
+import { backOnceItPaints, createVideoElement } from './helpers'
 import type { EventHub } from './events'
 
 /** Injection points, replaced by fakes in tests. */
@@ -20,6 +20,8 @@ export interface ElementFactories {
 export interface MusicElements {
   readonly audio: HTMLAudioElement
   getActive(): HTMLMediaElement
+  /** The video element, once created. */
+  getVideo(): HTMLVideoElement | undefined
   /** Video element (created on first use) or the audio one. */
   get(mode: 'audio' | 'video'): HTMLMediaElement
   /** Makes `element` the active one and hides the other. */
@@ -47,6 +49,7 @@ export const createMusicElements = (
     audio,
     isFrozen: false,
     getActive: () => active,
+    getVideo: () => video,
     get(mode) {
       if (mode === 'audio') return audio
       if (!video) {
@@ -54,6 +57,7 @@ export const createMusicElements = (
         video.preload = 'auto'
         video.hidden = true
         hub.bind(video, () => active === video && !elements.isFrozen)
+        backOnceItPaints(video)
         if (surface) surface.append(video)
       }
       return video

@@ -7,26 +7,30 @@
  * One card per episode: thumbnail, number, title, air date and length, each
  * linking to the watch page. Lives only in the Episodes tab and lists the
  * whole loaded catalog page. Thumbnails go through `Picture`, so the episode placeholder
- * shows while they load or when the pipeline has none.
+ * shows while they load or when the pipeline has none. The thumbnail's
+ * top-right corner holds a button that adds that one episode to the queue.
  *
  * @example
  * ```astro
- * <AnimeEpisodes malId={1} episodes={list} total={26} />
+ * <AnimeEpisodes malId={1} animeTitle="Cowboy Bebop" episodes={list} total={26} />
  * ```
  */
 import { DetailSection } from '@anime/components/detail-section'
 import type { AnimeEpisodeItem } from '@anime/types'
 import Picture from '@components/picture/picture.astro'
+import { QueueAddButton } from '@components/queue-add-button'
 import { toLqipUrl } from '@utils/media-variant'
 
 interface Props {
   malId: number
+  /** Shown under the episode in the queue. */
+  animeTitle: string
   episodes: AnimeEpisodeItem[]
   /** Episodes in the catalog, which may exceed `episodes.length`. */
   total: number
 }
 
-const { malId, episodes, total } = Astro.props as Props
+const { malId, animeTitle, episodes, total } = Astro.props as Props
 const hasMore = episodes.length < total
 ---
 
@@ -37,7 +41,7 @@ const hasMore = episodes.length < total
   >
     {
       episodes.map((episode) => (
-        <li class="min-w-0">
+        <li class="group/queue relative min-w-0">
           <a
             href={`/anime/${malId}/episode/${episode.number}`}
             class="group flex flex-col gap-2.5"
@@ -67,6 +71,20 @@ const hasMore = episodes.length < total
               {episode.title || `Episode ${episode.number}`}
             </span>
           </a>
+          <div class="pointer-events-none absolute inset-x-0 top-0 aspect-video">
+            <QueueAddButton
+              request={{
+                kind: 'episode',
+                malId,
+                number: episode.number,
+                title: episode.title || undefined,
+                animeTitle,
+                artworkUrl: episode.imageUrl || undefined,
+              }}
+              variant="overlay"
+              class="pointer-events-auto absolute top-2 right-2"
+            />
+          </div>
         </li>
       ))
     }

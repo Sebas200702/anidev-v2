@@ -65,6 +65,7 @@ export const mapMusicCard = ({
     duration: music.duration ?? null,
     streams,
     anime,
+    isPlayable: music.isPlayable ?? true,
   }
 }
 

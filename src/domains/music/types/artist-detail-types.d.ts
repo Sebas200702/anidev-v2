@@ -59,6 +59,8 @@ export interface ArtistDetail {
   backdropUrl: string | null
   /** `Jan 21, 1980`, when the staff row carries a valid date. */
   birthday: string | null
+  /** Free-text part of the staff biography; `null` when it only has facts. */
+  bio: string | null
   info: ArtistInfoRow[]
   links: ArtistLink[]
   themes: number

@@ -1,12 +1,14 @@
 /**
- * What a cast session needs from the playing music video.
+ * What a cast session needs from the playing music: the music video, or
+ * the audio track in audio mode.
  *
  * @module domains/player/engines/audio/cast-target
  */
 import type { CastTarget, MusicItem } from '@player/types'
 
 /**
- * The video being played, `undefined` in audio mode or before a load.
+ * The element being played (video as `mp4`, audio as `audio`), `undefined`
+ * before a load.
  *
  * @param item - Track loaded in the engine
  * @param active - The element playing now
@@ -17,11 +19,11 @@ export const musicCastTarget = (
   active: HTMLMediaElement,
   audio: HTMLMediaElement
 ): CastTarget | undefined => {
-  if (!item || active === audio || !active.src) return undefined
+  if (!item || !active.src) return undefined
   return {
     element: active,
     url: active.src,
-    format: 'mp4',
+    format: active === audio ? 'audio' : 'mp4',
     title: item.title,
     subtitle: item.subtitle,
     artworkUrl: item.artworkUrl,

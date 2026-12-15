@@ -8,14 +8,11 @@
  * "Up next" and "History" (shared-patterns 15.2). Upcoming rows
  * reorder by drag and by Alt+Up / Alt+Down, with an `aria-live` note.
  */
-import { IconPlaylist } from '@tabler/icons-react'
 import { useEffect, useRef } from 'react'
+import { QueueColumnHeader, QueueEmpty } from './QueueColumnHeader'
 import { QueueControls } from './QueueControls'
 import { QueueGroup } from './QueueGroup'
-import type { UpNextCard } from './manga-rows'
-import { QueueUpNextCard } from './QueueUpNextCard'
 import type { QueueRowData, QueueRowEditing } from './QueueRow'
-import { canAnimateScroll, scrollRowIntoView } from './scroll-current'
 import { useQueueDrag } from './use-queue-drag'
 
 /** Everything the column can do to the queue. */
@@ -42,8 +39,6 @@ export interface QueueColumnViewProps {
   summary: string
   isShuffle: boolean
   repeat: 'off' | 'all' | 'one'
-  /** Manga queues: the chapter that follows the one being read. */
-  upNext?: UpNextCard
   /** Manga queues: the manga the chapters come from. */
   playingFrom?: string
   /** More items waiting to be queued, for example `Loading more as you watch · 310 more episodes`. */
@@ -55,6 +50,12 @@ export interface QueueColumnViewProps {
   actions: QueueActions
 }
 
+/** Up next and History each scroll on their own, 3 : 2 of the column.
+ * History keeps its share even while empty: the server cannot know it (it
+ * lives in the browser), and a share that appeared on hydration would jump. */
+const SHARE = { upcoming: 'flex-[3_1_0%]', history: 'flex-[2_1_0%]' }
+const LIST_SCROLL = 'scrollbar-plain overflow-y-auto pr-1'
+
 /** Queue list with its groups and controls. */
 export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
   const { current, upcoming, history, actions } = props
@@ -64,9 +65,8 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
   const currentUid = current?.uid
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs on item change
   useEffect(() => {
-    const scroller = scrollerRef.current
-    const row = scroller?.querySelector<HTMLElement>('[aria-current="true"]')
-    if (scroller && row) scrollRowIntoView(scroller, row, canAnimateScroll())
+    // Now playing sits above the lists; a new item starts Up next at its top.
+    scrollerRef.current?.scrollTo({ top: 0 })
   }, [currentUid])
   const isEmpty = !current && upcoming.length === 0 && history.length === 0
   const editing = (index: number): QueueRowEditing => ({
@@ -77,14 +77,7 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
   })
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <div className="flex items-baseline justify-between gap-3 border-b border-neutral-900 pb-2">
-        <h2 className="font-heading text-sm font-normal tracking-[0.18em] uppercase">
-          Queue
-        </h2>
-        <span className="font-label text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
-          {props.summary}
-        </span>
-      </div>
+      <QueueColumnHeader summary={props.summary} />
       <QueueControls
         isShuffle={props.isShuffle}
         repeat={props.repeat}
@@ -99,23 +92,9 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
           Playing from · {props.playingFrom}
         </span>
       ) : null}
-      <div
-        ref={scrollerRef}
-        data-queue-list
-        className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pr-1"
-      >
-        {props.upNext ? (
-          <QueueUpNextCard card={props.upNext} onSelect={actions.onSelect} />
-        ) : null}
+      <div data-queue-list className="flex min-h-0 flex-1 flex-col gap-4">
         {isEmpty ? (
-          <div className="flex flex-col items-center gap-2.5 px-6 py-10 text-center text-neutral-300">
-            <span className="grid size-14 place-items-center rounded-editorial border-2 border-dashed border-border-strong text-neutral-400">
-              <IconPlaylist aria-hidden="true" className="size-6" />
-            </span>
-            <p className="text-sm">
-              The queue is empty. Add songs to listen to them next.
-            </p>
-          </div>
+          <QueueEmpty />
         ) : (
           <>
             <QueueGroup
@@ -130,13 +109,19 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
               editing={editing}
               drag={drag}
               listRef={listRef}
+              scrollRef={scrollerRef}
               action={{ label: 'Clear', onClick: actions.onClear }}
+              className={SHARE.upcoming}
+              listClassName={LIST_SCROLL}
             />
             <QueueGroup
               title={`History · ${history.length}`}
               rows={history}
               onSelect={actions.onSelect}
               action={{ label: 'Clear', onClick: actions.onClearHistory }}
+              className={SHARE.history}
+              listClassName={LIST_SCROLL}
+              emptyText="What you play shows up here."
             />
           </>
         )}

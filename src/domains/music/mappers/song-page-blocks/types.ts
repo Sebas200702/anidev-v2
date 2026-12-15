@@ -1,0 +1,66 @@
+/**
+ * Types of the song page blocks mapper.
+ *
+ * @module domains/music/mappers/song-page-blocks/types
+ */
+import type { ArtistDetail } from '@music/types'
+import type { AnimeThemeWithCredits } from '@music/types/music-db-types'
+import type { ItemNav } from '@player/components/ItemContext/types'
+import type { MetaItem } from '@player/components/MetaList/types'
+import type { EntityThumb } from '@player/components/ParentEntityCard/types'
+
+/** Another song of the artist, as the songs list returns it. */
+export interface ArtistSong {
+  id: number
+  title: string
+  coverUrl?: string | null
+}
+
+/** What the song page knows when it builds its blocks. */
+export interface SongPageBlocksInput {
+  musicId: number
+  title: string
+  /** `OP`, `ED` or `UNK`. */
+  typeCode: string
+  /** Credited artists, already joined. */
+  artistNames: string
+  coverUrl?: string
+  versions: number
+  anime?: { title: string; href: string }
+  /** Themes of the song's anime, for the neighbour cards. */
+  themes: readonly AnimeThemeWithCredits[]
+  /** Small cover URL of a song id. */
+  coverFor: (musicId: number) => string
+  artist: ArtistDetail | null
+  artistHref?: string
+  artistSongs: readonly ArtistSong[]
+}
+
+/** Props of the song's `ItemContext`. */
+export interface SongContextBlock {
+  kind: 'song'
+  aspect: 'square'
+  kicker: string
+  title: string
+  imageUrl?: string
+  meta: MetaItem[]
+  description: null
+  nav: ItemNav
+}
+
+/** Props of the artist's `ParentEntityCard`. */
+export interface ArtistEntityBlock {
+  kind: 'artist'
+  title: string
+  href: string
+  imageUrl?: string
+  meta: MetaItem[]
+  synopsis: string | null
+  thumbs: EntityThumb[]
+}
+
+/** Both blocks of the song page; no entity without an artist record. */
+export interface SongPageBlocks {
+  context: SongContextBlock
+  entity?: ArtistEntityBlock
+}

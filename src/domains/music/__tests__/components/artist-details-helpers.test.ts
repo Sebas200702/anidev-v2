@@ -21,6 +21,7 @@ const artist: ArtistDetail = {
   imageUrl: '/media/staff/81/poster/large',
   backdropUrl: null,
   birthday: 'Jan 21, 1980',
+  bio: null,
   info: [
     { label: 'Hometown', value: 'Niihama, Ehime, Japan' },
     { label: 'Height', value: '153 cm' },

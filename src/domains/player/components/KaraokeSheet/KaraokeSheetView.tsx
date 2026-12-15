@@ -37,6 +37,8 @@ export interface KaraokeSheetViewProps {
   onSeek: (seconds: number) => void
   onPrevious: () => void
   onNext: () => void
+  /** Something follows the current item (default `true`). */
+  canNext?: boolean
   /** Draws the sheet in flow at phone size (the showcase). */
   isPreview?: boolean
   onPointerDown?: PointerEventHandler<HTMLElement>
@@ -44,7 +46,7 @@ export interface KaraokeSheetViewProps {
 }
 
 const BIG =
-  'focus-visible:outline-focus grid size-14 cursor-pointer place-items-center rounded-editorial text-neutral-50 hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2'
+  'focus-visible:outline-focus grid size-14 cursor-pointer place-items-center rounded-editorial text-neutral-50 hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent'
 
 /** Sheet over the page: lyrics first, controls at the bottom. */
 export function KaraokeSheetView(props: Readonly<KaraokeSheetViewProps>) {
@@ -135,6 +137,7 @@ export function KaraokeSheetView(props: Readonly<KaraokeSheetViewProps>) {
           <button
             type="button"
             aria-label="Next"
+            disabled={props.canNext === false}
             className={BIG}
             onClick={props.onNext}
           >

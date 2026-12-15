@@ -1,0 +1,134 @@
+---
+/**
+ * ParentEntityCard — the anime, manga or artist an item belongs to.
+ *
+ * @module domains/player/components/ParentEntityCard/ParentEntityCard
+ * @remarks
+ * Presentational card under the item context. From `sm` it is one compact
+ * row: poster, kicker, title + alternate title, icon meta, two-line synopsis,
+ * optional thumbnails and the call to action. On phones it opens up: poster
+ * beside the title and a two-column meta grid, genre chips, a three-line
+ * synopsis and a full-width button. The page supplies every value.
+ *
+ * @see {@link MetaList} for the icon rows.
+ * @example
+ * ```astro
+ * <ParentEntityCard kind="anime" title="Sousou no Frieren" href="/anime/52991"
+ *   meta={[{ icon: 'star', label: '9.24', tone: 'accent' }]} genres={['Drama']} />
+ * ```
+ */
+import { IconArrowRight } from '@tabler/icons-react'
+import Icon from '@components/icon/icon.astro'
+import { MediaPlaceholder } from '@components/media-placeholder'
+import Picture from '@components/picture/picture.astro'
+import { MetaList } from '@player/components/MetaList'
+import type { MetaItem } from '@player/components/MetaList'
+import { toLqipUrl } from '@utils/media-variant'
+import { MAX_ENTITY_THUMBS } from './constants'
+import { getEntityCopy, getEntitySynopsis } from './helpers'
+import type { EntityThumb, ParentEntityKind } from './types'
+
+interface Props {
+  kind: ParentEntityKind
+  title: string
+  href: string
+  altTitle?: string
+  imageUrl?: string
+  meta?: readonly MetaItem[]
+  genres?: readonly string[]
+  synopsis?: string | null
+  thumbs?: readonly EntityThumb[]
+  headingId?: string
+}
+
+const {
+  kind,
+  title,
+  href,
+  altTitle,
+  imageUrl,
+  meta = [],
+  genres = [],
+  synopsis,
+  thumbs = [],
+  headingId = 'parent-entity-title',
+} = Astro.props as Props
+const copy = getEntityCopy(kind)
+const text = getEntitySynopsis(synopsis)
+const shownThumbs = thumbs.slice(0, MAX_ENTITY_THUMBS)
+const genreLine = genres.join(' · ')
+---
+
+<section
+  aria-labelledby={headingId}
+  class="border-border-strong bg-surface-raised flex flex-col gap-3 rounded-editorial border-2 p-3.5 sm:flex-row sm:items-center sm:gap-5 sm:p-4"
+>
+  <div class="sm:hidden"><p class="kicker">{copy.kicker}</p></div>
+  <div class="flex min-w-0 flex-1 gap-3.5 sm:gap-5">
+    <span class="bg-surface relative h-32.5 w-23 flex-none overflow-hidden rounded-editorial shadow-hard-sm sm:h-30 sm:w-21">
+      {
+        imageUrl ? (
+          <Picture
+            imageUrl={imageUrl}
+            smallImageUrl={toLqipUrl(imageUrl)}
+            imageStyles="size-full object-cover"
+            width={92}
+            height={130}
+            alt=""
+          />
+        ) : (
+          <MediaPlaceholder kind={copy.placeholder} tier="small" />
+        )
+      }
+    </span>
+    <div class="flex min-w-0 flex-1 flex-col gap-2">
+      <div class="max-sm:hidden"><p class="kicker">{copy.kicker}</p></div>
+      <h2 id={headingId} class="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2.5">
+        <span class="font-label text-on-surface text-lg leading-tight font-bold uppercase sm:truncate sm:text-xl">
+          {title}
+        </span>
+        {altTitle && <span class="truncate text-xs font-normal text-neutral-400 sm:text-[13px]">{altTitle}</span>}
+      </h2>
+      <MetaList items={meta} layout="stack" />
+      {genreLine && (
+        <div class="max-sm:hidden">
+          <MetaList items={[{ icon: 'genres', label: genreLine }]} />
+        </div>
+      )}
+      {text && <p class="line-clamp-2 text-[13px] leading-relaxed text-neutral-300 max-sm:hidden">{text}</p>}
+    </div>
+  </div>
+  {
+    genres.length > 0 && (
+      <ul class="flex flex-wrap gap-1.5 sm:hidden">
+        {genres.map((genre) => (
+          <li class="font-label border-on-surface-subtle inline-flex h-6 items-center rounded-editorial border px-2 text-[9px] tracking-[0.14em] text-neutral-200 uppercase">
+            {genre}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  {text && <p class="line-clamp-3 text-[13px] leading-relaxed text-neutral-300 sm:hidden">{text}</p>}
+  {
+    shownThumbs.length > 0 && (
+      <ul class="flex flex-none gap-1.5 max-sm:hidden lg:grid lg:grid-cols-2">
+        {shownThumbs.map((thumb) => (
+          <li>
+            <a href={thumb.href} title={thumb.title} class="bg-surface block size-13 overflow-hidden rounded-editorial">
+              {thumb.imageUrl ? (
+                <img src={thumb.imageUrl} alt={thumb.title} width="52" height="52" loading="lazy" class="size-full object-cover" />
+              ) : (
+                <MediaPlaceholder kind="music-cover" tier="small" />
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <a href={href} class="button-tertiary flex-none max-sm:w-full">
+    {copy.cta}
+    <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
+  </a>
+</section>

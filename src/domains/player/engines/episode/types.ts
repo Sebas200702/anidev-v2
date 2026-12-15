@@ -48,6 +48,8 @@ export interface EpisodePlaybackSource {
 /** One provider subtitle track. */
 export interface EpisodeSubtitleTrack {
   id: number
+  /** Source the track belongs to (`EpisodePlaybackSource.provider`). */
+  provider?: string
   language: string
   label?: string
   url: string

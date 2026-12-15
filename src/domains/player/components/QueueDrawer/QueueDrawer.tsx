@@ -6,21 +6,19 @@
 import { QueueColumn } from '@player/components/QueueColumn'
 import { usePlayerStore } from '@player/stores/use-player-store'
 import { useEffect, useRef } from 'react'
-import { closeQueue } from './open-queue'
+import { closeQueue, getVisibleColumn } from './open-queue'
 import { QueueDrawerView } from './QueueDrawerView'
 
-/** Props of {@link QueueDrawer}. */
-export interface QueueDrawerProps {
-  /** The page already shows the queue as a column. */
-  hasColumn: boolean
-}
-
-/** Opens from the mini-player on pages without a queue column. */
-export function QueueDrawer({ hasColumn }: Readonly<QueueDrawerProps>) {
+/**
+ * Opens from the mini-player, the bars and the phone queue peek whenever no
+ * queue column is on screen (pages without one, or below `lg`).
+ */
+export function QueueDrawer() {
   const isOpen = usePlayerStore((state) => state.ui.isQueueOpen)
   const hasItems = usePlayerStore((state) => state.queue.order.length > 0)
   const panelRef = useRef<HTMLElement>(null)
-  const isShown = isOpen && !hasColumn && hasItems
+  // A visible column already shows the queue (`openQueue` focuses it).
+  const isShown = isOpen && hasItems && getVisibleColumn() === null
 
   useEffect(() => {
     if (isShown) panelRef.current?.focus({ preventScroll: true })

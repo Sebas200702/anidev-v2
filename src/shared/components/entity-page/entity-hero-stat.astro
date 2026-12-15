@@ -1,0 +1,33 @@
+---
+/**
+ * EntityHeroStat — the headline figure box of an entity page hero.
+ *
+ * @module shared/components/entity-page/entity-hero-stat
+ */
+import { IconStarFilled } from '@tabler/icons-react'
+import type { EntityStat } from './types'
+
+interface Props {
+  stat: EntityStat
+}
+
+const { stat } = Astro.props as Props
+---
+
+<div class="border-border-strong bg-surface-raised shadow-hard-sm rounded-editorial flex shrink-0 flex-col items-end gap-1 border-2 px-4 py-2.5 md:self-end md:px-5 md:py-3">
+  <p class="plate-label">{stat.label}</p>
+  <p class="font-heading text-on-surface flex items-center gap-2 text-3xl leading-none font-bold md:text-4xl">
+    {stat.isScore && (
+      <IconStarFilled
+        aria-hidden="true"
+        className="text-warning size-7 shrink-0"
+      />
+    )}
+    {stat.value}
+  </p>
+  {stat.note && (
+    <p class="font-label text-editorial-ink text-xs font-bold tracking-[0.2em] uppercase">
+      {stat.note}
+    </p>
+  )}
+</div>

@@ -40,6 +40,8 @@ test.describe('anime detail page', () => {
       `/anime/${SEED_ANIME_MAL_ID}/episode/1`
     )
 
+    // List and queue share the hero's "Add to" menu.
+    await page.locator('[data-add-to-menu] summary').click()
     const addToList = page.getByRole('button', { name: /add to list/i })
     await addToList.click()
     await expect(

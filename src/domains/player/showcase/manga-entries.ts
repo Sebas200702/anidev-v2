@@ -39,9 +39,9 @@ export const mangaShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'MangaDockBar',
     owner: 'player',
     summary:
-      'Page-based docked bar: hero next-page button following the direction, page counter, sectioned track, metadata line with the dashed next-chapter ticket, tickets and quiet icons.',
+      'Docked reader bar on the shared ControlBar, as the manga figure draws it: next-page hero, page numbers around the sectioned track, previous page and thumbnails, the gear and the immersive view; meta line below.',
     component: MangaDockBarShowcase,
-    fixture: { ...mangaBarFixture, isChaptersOpen: false, hasChapters: true },
+    fixture: mangaBarFixture,
     controls: [
       {
         name: 'direction',
@@ -49,18 +49,11 @@ export const mangaShowcaseEntries: readonly ShowcaseEntry[] = [
         kind: 'select',
         options: ['rtl', 'ltr', 'vertical'],
       },
-      {
-        name: 'openMenu',
-        label: 'Open menu',
-        kind: 'select',
-        options: ['language', 'reading', 'fit'],
-      },
       { name: 'counter', label: 'Counter', kind: 'text' },
       { name: 'position', label: 'Page index', kind: 'number' },
-      { name: 'hasNextChapter', label: 'Next chapter', kind: 'boolean' },
+      { name: 'item', label: 'Item', kind: 'text' },
+      { name: 'summary', label: 'Summary', kind: 'text' },
       { name: 'isTrayOpen', label: 'Thumbnails open', kind: 'boolean' },
-      { name: 'isChaptersOpen', label: 'Chapters open', kind: 'boolean' },
-      { name: 'hasChapters', label: 'Has chapters', kind: 'boolean' },
     ],
     stageClass: 'max-w-3xl mt-0!',
   },
@@ -89,7 +82,6 @@ export const mangaShowcaseEntries: readonly ShowcaseEntry[] = [
       part: 'end',
       direction: 'rtl',
       isTrayOpen: false,
-      isReducedMotion: false,
     },
     controls: [
       {
@@ -99,7 +91,6 @@ export const mangaShowcaseEntries: readonly ShowcaseEntry[] = [
         options: [
           'end',
           'tray',
-          'settings',
           'immersive',
           'hidden-chrome',
           'empty',
@@ -113,11 +104,6 @@ export const mangaShowcaseEntries: readonly ShowcaseEntry[] = [
         options: ['rtl', 'ltr', 'vertical'],
       },
       { name: 'isTrayOpen', label: 'Thumbnails open', kind: 'boolean' },
-      {
-        name: 'isReducedMotion',
-        label: 'Reduced motion',
-        kind: 'boolean',
-      },
     ],
     stageClass: 'max-w-3xl',
   },

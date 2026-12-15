@@ -11,6 +11,7 @@ import {
   languageKey,
   preferredLanguages,
   resolveOptionSources,
+  serverChoices,
   toPlayerSubtitles,
 } from './languages'
 import { patchSession } from './session'
@@ -19,6 +20,10 @@ import type { EpisodePlaybackSource, EpisodeSubtitle } from './types'
 /** Candidate sources of the chosen option, in fallback order. */
 export const candidatesOf = (ctx: EpisodeContext): EpisodePlaybackSource[] =>
   resolveOptionSources(ctx.option, allSources(ctx))
+
+/** Servers offered by hand: the option's, plus its built-in/soft sibling. */
+export const serversOf = (ctx: EpisodeContext) =>
+  serverChoices(ctx.option, ctx.data?.languages ?? [], allSources(ctx))
 
 /** Chooses the option the viewer starts on (never changed automatically). */
 export const chooseOption = (ctx: EpisodeContext): void => {
@@ -35,7 +40,8 @@ export const subtitlesOf = (ctx: EpisodeContext): EpisodeSubtitle[] =>
   ctx.option?.kind === 'sub' && ctx.data
     ? toPlayerSubtitles(
         ctx.data.subtitles,
-        ctx.isSubtitleOff ? undefined : ctx.option.language
+        ctx.isSubtitleOff ? undefined : ctx.option.language,
+        ctx.playing?.provider
       )
     : []
 
@@ -45,9 +51,10 @@ export const publishSelection = (ctx: EpisodeContext): void => {
   patchSession({
     languages: ctx.data?.languages ?? [],
     selectedKey: ctx.option ? languageKey(ctx.option) : null,
-    servers: candidatesOf(ctx).map(({ id, serverName }, index) => ({
-      id,
-      name: serverName ?? `Servidor ${index + 1}`,
+    servers: serversOf(ctx).map(({ source, option }, index) => ({
+      id: source.id,
+      name: source.serverName ?? `Servidor ${index + 1}`,
+      isBuiltIn: option.kind === 'hardsub',
     })),
     activeServerId: ctx.playing?.id ?? null,
     subtitles,

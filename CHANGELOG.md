@@ -3,6 +3,160 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.48.1](https://github.com/Sebas200702/anidev-v2/compare/v0.48.0...v0.48.1) (2026-12-15)
+
+### Bug Fixes
+
+- **player:** keep one subtitle visible when the browser turns on its own track ([25fd5f7](https://github.com/Sebas200702/anidev-v2/commit/25fd5f7e05dc3e5e209ce845f101357042178b0f))
+- **player:** list each language only on the sources that carry it; offer hardsub servers ([2193e5c](https://github.com/Sebas200702/anidev-v2/commit/2193e5c0baced8a7b792befb9afdfe481a267d04))
+
+## [0.48.0](https://github.com/Sebas200702/anidev-v2/compare/v0.47.0...v0.48.0) (2026-12-15)
+
+### Features
+
+- **anime:** Add to menu holds queue and list in the hero ([9993998](https://github.com/Sebas200702/anidev-v2/commit/9993998bb9056d55fef6f9ea515a1d4e57ee2f08))
+- **media:** song covers fall back to the anime poster when no store has art ([f8fec0a](https://github.com/Sebas200702/anidev-v2/commit/f8fec0a3e1d1c698d0500221007a47b12a78d0ac))
+- **music:** richer song page with anime and artist cards, more songs and icons ([31108bc](https://github.com/Sebas200702/anidev-v2/commit/31108bcc26209c06c6d179af72bdb5dfacfd5e77))
+- **music:** song details page on the entity layout at /music/:id/:slug ([25503bf](https://github.com/Sebas200702/anidev-v2/commit/25503bf7f7a115de1bd53ebbe9ca2076818a2a46))
+- **music:** songs with no audio stay visible but cannot play ([d8ef383](https://github.com/Sebas200702/anidev-v2/commit/d8ef383c0f2f027cc8ea3975b87fa0f47e3d0c03))
+- **people:** add-to-queue button on character work cards ([53bc926](https://github.com/Sebas200702/anidev-v2/commit/53bc9261565d6011a5c81c69ed52149536ab9a5d))
+- **player:** add one episode or chapter from the episodes and chapters tabs ([1e1becb](https://github.com/Sebas200702/anidev-v2/commit/1e1becbcf96a1260531e6710fc3931110d10612d))
+- **player:** add-to-queue request, window event and queue item builders ([8efe83c](https://github.com/Sebas200702/anidev-v2/commit/8efe83cb092201144cd7888e586f5321db419783))
+- **player:** hero add-to-queue opens the picker; song page adds directly ([c440bbb](https://github.com/Sebas200702/anidev-v2/commit/c440bbb024677e0f8a3eb2d5c940741d021ed8cf))
+- **player:** queue add picker, toast and shell listener ([7e77dd1](https://github.com/Sebas200702/anidev-v2/commit/7e77dd162358b5b7c84ed0e489e1242bfdc50c4e))
+- **search:** add-to-queue buttons on anime, manga and song cards ([00f477c](https://github.com/Sebas200702/anidev-v2/commit/00f477c0545d20379529e048ade6e1d352eae27a))
+
+### Bug Fixes
+
+- **ci:** tolerate release write-backs when deploying the CI-validated commit ([cba04de](https://github.com/Sebas200702/anidev-v2/commit/cba04defc92d562c045a0fb70f83338b1d08ea3a))
+- **player:** clear the SonarCloud findings on the add-to-queue work ([534ec04](https://github.com/Sebas200702/anidev-v2/commit/534ec0486bfe6c051d2f8cdb059e33289cd4c927))
+- **player:** keep shift ranges and early clicks in the queue picker ([3ee3e21](https://github.com/Sebas200702/anidev-v2/commit/3ee3e2109eda0b15d3ef62d16ea91802cbea5851))
+- **player:** song player at /music/:id/play opens without a mini-player flash ([e845f2c](https://github.com/Sebas200702/anidev-v2/commit/e845f2c38d190fb775708222f3c25542d59c380e))
+- **search:** song rows and the top result open the song page, not the anime ([9b46de4](https://github.com/Sebas200702/anidev-v2/commit/9b46de4f1b731738651f5ff347ad85b7bdaef5bf))
+
+### Performance Improvements
+
+- **music:** responsive song row covers, canonical share link and parallel episode pages ([6bd4093](https://github.com/Sebas200702/anidev-v2/commit/6bd4093835163dc3ea77720aae7c44fecdb0932b))
+
+### Code Refactoring
+
+- split the entity hero, the manga page actions and the long tests under 150 lines ([07f3b52](https://github.com/Sebas200702/anidev-v2/commit/07f3b528986cb848c58232a8abdfbf4b64d53f4f))
+- **music:** drop the song details page; /music/:id/:slug is the player again ([889d35a](https://github.com/Sebas200702/anidev-v2/commit/889d35a1fa7a5e6a3056c6ed28ef220093dff801))
+
+### Tests
+
+- **e2e:** open the hero's Add to menu before Add to list ([e1be6e4](https://github.com/Sebas200702/anidev-v2/commit/e1be6e422fd2efccd2dd378002ac57c716368563))
+- seed theme versions now that lists only show playable songs ([979ffbe](https://github.com/Sebas200702/anidev-v2/commit/979ffbe727ed5dd9ae6578f33c06c6472942ca56))
+- **e2e:** give the fixture themes a theme version ([d3ab68e](https://github.com/Sebas200702/anidev-v2/commit/d3ab68ef5b23eca2cff52ca33700fcb57926a8d3))
+- **e2e:** insert theme versions after their music rows ([186663b](https://github.com/Sebas200702/anidev-v2/commit/186663bcf893bdd7faeed005e8ab8fd0875c50e1))
+
+### Documentation
+
+- **music:** record the player route commit ([77d5d3b](https://github.com/Sebas200702/anidev-v2/commit/77d5d3b73ca3338f46311db04e0e3bd4171d22db))
+- **music:** record the song details page commits ([0cb09a8](https://github.com/Sebas200702/anidev-v2/commit/0cb09a88f42253a0122487b6da483ddc52f4c0a3))
+- **music:** record the song page redesign commit ([b9ca1d3](https://github.com/Sebas200702/anidev-v2/commit/b9ca1d354733ab7ebae0513f91859281b6c97b4e))
+- **player:** record the add-to-queue commits and testing log ([6e9e73b](https://github.com/Sebas200702/anidev-v2/commit/6e9e73ba10d0ff9e3c31c125efb253197119ef9d))
+- **player:** showcase entries for the queue button and picker ([3f01a50](https://github.com/Sebas200702/anidev-v2/commit/3f01a501ca3eeb76acb9e184222cf1c60e0797f7))
+- **player:** testing log for the add-to-queue menu and song page ([1a3ceac](https://github.com/Sebas200702/anidev-v2/commit/1a3ceac992ffbfb0534966858abf162eabb6f029))
+
+## [0.47.0](https://github.com/Sebas200702/anidev-v2/compare/v0.46.0...v0.47.0) (2026-12-15)
+
+### Features
+
+- **manga:** chapter page on the shared player layout with the manga card ([892eed5](https://github.com/Sebas200702/anidev-v2/commit/892eed55a52995f623798f24f643b80bbf9072a5))
+- **media:** song covers fall back to the anime poster when no store has art ([c09b854](https://github.com/Sebas200702/anidev-v2/commit/c09b8544743dd6fdea6b9495a946568bccf33391))
+- **music:** resolve AnimeThemes files on demand only ([ce57659](https://github.com/Sebas200702/anidev-v2/commit/ce5765952c7ec340603cc4e5bd9448da6c7508ca))
+- **music:** song page on the shared player layout with the artist card ([3676dcb](https://github.com/Sebas200702/anidev-v2/commit/3676dcb6a88f8d9ea11f326a00ce912f3373348a))
+- **player:** add item context, parent entity card and icon meta list blocks ([2a2d598](https://github.com/Sebas200702/anidev-v2/commit/2a2d598c41ac428ed50c34d11a7f63615b80aca5))
+- **player:** bars laid out as the mockup figures, manga on the shared bar ([14016c9](https://github.com/Sebas200702/anidev-v2/commit/14016c90c4d4b2b213b19864c4e3049c5ab66d98))
+- **player:** chapter artwork from the reader and a readable manga status ([cfddb38](https://github.com/Sebas200702/anidev-v2/commit/cfddb38c8faac3cc2a0e1a53834d2ec4568889e0))
+- **player:** dissolve between songs during the crossfade, never a black cut ([e0cf930](https://github.com/Sebas200702/anidev-v2/commit/e0cf9309f3fd4ea868725853773c5fc58679df76))
+- **player:** every fullscreen player opens the queue panel ([4f9e750](https://github.com/Sebas200702/anidev-v2/commit/4f9e7503d13a91d91e44a74c1896c264ddefd5dc))
+- **player:** fullscreen bars on the settings gear, aside motion and scrim, bar painted on the server ([50f2205](https://github.com/Sebas200702/anidev-v2/commit/50f2205bb65c2285644fa0066cd39b051805e6c9))
+- **player:** image enhancement and playback as settings aside levels, next card before the end ([36db2b4](https://github.com/Sebas200702/anidev-v2/commit/36db2b45f61e23c2e9a3cde1551916aed41b1960))
+- **player:** music bar on the shared control bar, music settings aside ([e6b469d](https://github.com/Sebas200702/anidev-v2/commit/e6b469dadc84dafb1bd004bef6ac20d7ca5f3fc0))
+- **player:** music lyric view as MusicAudio draws it, settings in the aside ([869dbbc](https://github.com/Sebas200702/anidev-v2/commit/869dbbc23b748d4c24f2dd98420e992e52fb0ba4))
+- **player:** one queue column for server and client, phone queue peek ([fd9feed](https://github.com/Sebas200702/anidev-v2/commit/fd9feed618ecc819ac14cbfe66fd262ab38f50b7))
+- **player:** opening the settings aside no longer pauses playback ([aee5dcc](https://github.com/Sebas200702/anidev-v2/commit/aee5dcc866495bf7da64a004f616e3895c07d939))
+- **player:** previous and next item cards and watched progress in the item context ([55a8373](https://github.com/Sebas200702/anidev-v2/commit/55a837365160a2f4316d20e5ab90577277c77eea))
+- **player:** queue column splits Up next and History, each with its own scroll ([28ead9d](https://github.com/Sebas200702/anidev-v2/commit/28ead9d501ab048bebcfd4639000202e1d9e2296))
+- **player:** shared control bar and the settings aside, episode first ([a7b53b2](https://github.com/Sebas200702/anidev-v2/commit/a7b53b22a1960622d4294b98a7ca797fc4ee354b))
+- **player:** shared player page layout with the queue beside every player ([fd9b4b8](https://github.com/Sebas200702/anidev-v2/commit/fd9b4b866994e121a7cc1a9525bac3b8a90fb1b9))
+- **player:** trailer bar on the shared control bar, trailer settings aside ([d05be14](https://github.com/Sebas200702/anidev-v2/commit/d05be1437d9829b801e5da9a02ef70e90f43ddf1))
+- **streaming:** subtitles stay bound to the source that plays the video ([2c4ae67](https://github.com/Sebas200702/anidev-v2/commit/2c4ae6796e409ea5e1b27add64faf36612f659b4))
+
+### Bug Fixes
+
+- **header:** stop the condense bounce caused by scroll anchoring ([790162c](https://github.com/Sebas200702/anidev-v2/commit/790162cfcf0b7180cb8ca4ceb680e105af0c7185))
+- **media:** serve music files resolved on demand when none are stored ([9d0ae50](https://github.com/Sebas200702/anidev-v2/commit/9d0ae5075a04439bbd9c55da99cfdfcfe96667a4))
+- **player:** a click on a music video toggles playback ([40ecb1f](https://github.com/Sebas200702/anidev-v2/commit/40ecb1ff4dd59446d6b1e30e68609e0a8c82ebb3))
+- **player:** a player page follows the next item of any kind, never the mini ([5e4b704](https://github.com/Sebas200702/anidev-v2/commit/5e4b704f2ec911e8cfbb387eb84f275b01f8e3c7))
+- **player:** crossfade again from a track that came in by crossfade ([0539b7f](https://github.com/Sebas200702/anidev-v2/commit/0539b7fee3e4ce48b3030a73775b7668d4f58a19))
+- **player:** divide the queue column from the player with a rule ([54d9ac1](https://github.com/Sebas200702/anidev-v2/commit/54d9ac135d5986e3923d8ee2145078e588b8fa65))
+- **player:** drop the big manga Up next card from the queue ([2f56e9f](https://github.com/Sebas200702/anidev-v2/commit/2f56e9f5c3ca6e487b41660def1e0711bd75800f))
+- **player:** full-height queue column, single entity kicker and wrapping phone meta ([b2df8ba](https://github.com/Sebas200702/anidev-v2/commit/b2df8ba87de770f8dfea1b8a974b94e833cfb857))
+- **player:** History keeps its share of the queue column while empty ([d93c9d6](https://github.com/Sebas200702/anidev-v2/commit/d93c9d624c7addad356322a46e4795bfdd75b993))
+- **player:** keep a warming video hidden and transparent until it paints ([82dab84](https://github.com/Sebas200702/anidev-v2/commit/82dab84c9a8285cbec630b9d6a0ae523b14658e9))
+- **player:** keep music video letterboxing dark ([975c1c4](https://github.com/Sebas200702/anidev-v2/commit/975c1c47cd2e8d5647daa97ac1c8b4d5a2cf1187))
+- **player:** keep the outgoing video under the incoming one ([d50f5c4](https://github.com/Sebas200702/anidev-v2/commit/d50f5c4f07f9172122b20b43e462f2ee47279d6f))
+- **player:** let the page scroll under the docked player ([83543f5](https://github.com/Sebas200702/anidev-v2/commit/83543f5e8e30bb7023cf39626d5a912bc585cbfa))
+- **player:** lint of the option group role and the aside views test ([be58a52](https://github.com/Sebas200702/anidev-v2/commit/be58a5274aa2ae15bd2d58fa37a5e44a36565796))
+- **player:** next card counts the episode's time left and advances once at its end ([280806b](https://github.com/Sebas200702/anidev-v2/commit/280806b1bb749f57343a070c729339667471ce93))
+- **player:** Next is disabled when nothing follows the song ([a28936d](https://github.com/Sebas200702/anidev-v2/commit/a28936de13859ab6351471171f75c64782894cef))
+- **player:** paint the queue column with content on every player page ([5c851fd](https://github.com/Sebas200702/anidev-v2/commit/5c851fd457425515accc43a1c7a3d0983655a5dc))
+- **player:** queue and settings aside hand the wheel to the page at their ends ([edb4208](https://github.com/Sebas200702/anidev-v2/commit/edb420885d00282a8ba07ffe1f1d9d12d1c23b56))
+- **player:** run crossfade dissolves as script animations ([093ec24](https://github.com/Sebas200702/anidev-v2/commit/093ec24424d8fcb67846f17ba132a2642e5d77f2))
+- **player:** settings aside under the header, closes outside and on play, wider and with icons ([7528f56](https://github.com/Sebas200702/anidev-v2/commit/7528f568b87d1c077033c0eab5b5d36213093fe0))
+- **player:** stay docked while the page follows the queue to the next episode ([be0e26c](https://github.com/Sebas200702/anidev-v2/commit/be0e26cb9379b22687f0e5efce61f6d4f16425fc))
+- **player:** the crossfade fits the time the outgoing song has left ([9a97170](https://github.com/Sebas200702/anidev-v2/commit/9a97170d02ae542bbf72c384f46d609e1cb56356))
+- **player:** the end of an episode respects auto-play next ([f67b0a1](https://github.com/Sebas200702/anidev-v2/commit/f67b0a185bc577c541e6031192f2ad794ddbdc98))
+- **player:** the lyric view keeps the cover and title when there are no lyrics ([5957175](https://github.com/Sebas200702/anidev-v2/commit/595717563f4e3f5e172c1be6986012d4117a463c))
+- **player:** the lyrics scroll before the page takes the wheel ([b72c773](https://github.com/Sebas200702/anidev-v2/commit/b72c7738e31a2030ed7063f07ba4db16f1a4d02b))
+- **player:** the no-lyrics notice fits the phone frame ([9ac259b](https://github.com/Sebas200702/anidev-v2/commit/9ac259b138e5d7acb4958367da5e93d0214cb74c))
+- **search:** version caches that stored pre-slug hrefs ([f938e5b](https://github.com/Sebas200702/anidev-v2/commit/f938e5bc2069abf5ea892f46332a37b5af07d9f5))
+
+### Performance Improvements
+
+- **anime:** slug the source manga link ([2d2248a](https://github.com/Sebas200702/anidev-v2/commit/2d2248a61150a35bdf869ce3aeebb9c58b9b5967))
+- **people:** link character and staff credits to slug URLs ([ed91ec1](https://github.com/Sebas200702/anidev-v2/commit/ed91ec1c0e5d1f5d54f5e20fa6b5c367b80270ca))
+- **player:** load settings per kind on first open, parallel song lookups ([43dd462](https://github.com/Sebas200702/anidev-v2/commit/43dd462b885ff5e5adc7bb7e5969129509fe779a))
+- **streaming:** version the playback cache key so source-bound subtitles apply at once ([987616a](https://github.com/Sebas200702/anidev-v2/commit/987616acf2329cfd525ff2002b6010d013325397))
+
+### Reverts
+
+- Revert "feat(player): music audio mode is a lyrics box, not a 16:9 frame" ([5699dc2](https://github.com/Sebas200702/anidev-v2/commit/5699dc20f6d82c90559df6a596bcb2e0cd55850c))
+
+### Styles
+
+- **player:** format the crossfade fit files ([6115c4c](https://github.com/Sebas200702/anidev-v2/commit/6115c4c920716af00e55473069628bed3256dcd3))
+- **player:** format the music settings tree test ([0db3d9f](https://github.com/Sebas200702/anidev-v2/commit/0db3d9facd9b763191a9d93744a327c8fb868a26))
+
+### Documentation
+
+- **odd:** format player-controls tables ([f0357ef](https://github.com/Sebas200702/anidev-v2/commit/f0357ef26b6ee99445b994cd9f33223ed7042bcc))
+- **odd:** format player-music tables ([c414022](https://github.com/Sebas200702/anidev-v2/commit/c414022fe2ccfc9d8403110816e33e287549a601))
+- **odd:** format subs-bound-to-source tables ([ff7b6e6](https://github.com/Sebas200702/anidev-v2/commit/ff7b6e6741ed6792917f0194627de0acd7c80c23))
+- **odd:** log the music lyric view, its settings and the bug fixes ([a8a4a40](https://github.com/Sebas200702/anidev-v2/commit/a8a4a4078e0707a5ce7606da74e68a34f2812071))
+- **odd:** subtitles bound to their source ([6e18cdf](https://github.com/Sebas200702/anidev-v2/commit/6e18cdf7cc751ac184feaa145b8012645f2d43ed))
+- **skills:** require a cache key bump when a cached value changes shape ([28f5581](https://github.com/Sebas200702/anidev-v2/commit/28f558187bbe27cba8ba90008cc051fdbe5c7d79))
+
+### Code Refactoring
+
+- **music:** load the song's anime and themes in a helper, no nested promise ([6adad87](https://github.com/Sebas200702/anidev-v2/commit/6adad878d80262989ac144318d3d8a6b6c71a96b))
+- **player:** clear the SonarCloud findings on the shared controls ([a1aaf58](https://github.com/Sebas200702/anidev-v2/commit/a1aaf5854c76c595f5abc0eb6cdc0926fa786782))
+- **player:** merge the duplicate store import of the karaoke sheet ([819441c](https://github.com/Sebas200702/anidev-v2/commit/819441c58ffb4c30b5b658fb693f49619afcc6ba))
+- **player:** remove the A-B loop ([30a296c](https://github.com/Sebas200702/anidev-v2/commit/30a296c85112b2ce12d818fb506e1c3f0d916ba4))
+- **player:** remove the panels and menus the settings aside replaced ([cf88c1e](https://github.com/Sebas200702/anidev-v2/commit/cf88c1e327c75af8732b32bcfb3ebf51dfb7b584))
+- **player:** split oversized player files by responsibility ([e5a7ac0](https://github.com/Sebas200702/anidev-v2/commit/e5a7ac038126fc4f0b19e647cb2d00b035dfcaca))
+- **player:** split use-dock and the fullscreen music bar view ([43aae04](https://github.com/Sebas200702/anidev-v2/commit/43aae04e0db907a1fb7a8b6ff02cb92fb9ec7bed))
+
+### Tests
+
+- **e2e:** drive the player specs through the settings aside ([8c70444](https://github.com/Sebas200702/anidev-v2/commit/8c70444ec49d1aaae4d492a33f1ed4a826fe2774))
+- **music:** add the bio field to the artist details fixture ([10c840c](https://github.com/Sebas200702/anidev-v2/commit/10c840ced02f42d7ad19a35bcd0fbcc0a291e0a4))
+- **toolbar:** drop the preferences button case; record the controls work in the feature doc ([467dea9](https://github.com/Sebas200702/anidev-v2/commit/467dea9296617f9a5d06bb42401b242a77757317))
+- **user:** the unplayable for-you track has no theme version ([5205902](https://github.com/Sebas200702/anidev-v2/commit/5205902f263173bb4e2f5a77a801c777395ef9b0))
+
 ## [0.46.0](https://github.com/Sebas200702/anidev-v2/compare/v0.45.1...v0.46.0) (2026-12-15)
 
 ### Features

@@ -102,6 +102,15 @@ const LYRICS = {
 
 type Mode = 'audio' | 'video'
 
+/** Opens a section of the settings aside from the gear of the dock bar. */
+const openSetting = async (page: Page, row: RegExp) => {
+  const aside = page.getByRole('dialog', { name: 'Settings' })
+  if (!(await aside.isVisible()))
+    await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await aside.getByRole('button', { name: row }).click()
+  return aside
+}
+
 const readElement = (page: Page, mode: Mode) =>
   page.evaluate((tag) => {
     const element = document.querySelector<HTMLMediaElement>(
@@ -117,6 +126,10 @@ const readElement = (page: Page, mode: Mode) =>
   }, mode)
 
 test.describe('music audio and video', () => {
+  // At 1280px the showcase squeezes the dock beside the queue column and the
+  // queue covers the bar's gear; a wide desktop gives the bar its full width.
+  test.use({ viewport: { width: 1920, height: 1080 } })
+
   test.beforeEach(async ({ page }) => {
     const wav = silentWav()
     for (const kind of ['audio', 'video'])
@@ -152,7 +165,8 @@ test.describe('music audio and video', () => {
       )
       if (audio) audio.currentTime = 20
     })
-    await page.getByRole('button', { name: 'Video', exact: true }).click()
+    const aside = await openSetting(page, /^View as/)
+    await aside.getByRole('radio', { name: /^Video/ }).click()
 
     await expect
       .poll(async () => (await readElement(page, 'video'))?.isPlaying)
@@ -165,11 +179,13 @@ test.describe('music audio and video', () => {
       .toBe(false)
     await expect(page.locator('[data-lyrics-stage]')).toBeHidden()
 
-    await page.getByRole('button', { name: 'Audio', exact: true }).click()
+    await aside.getByRole('radio', { name: /^Audio/ }).click()
     await expect
       .poll(async () => (await readElement(page, 'audio'))?.isPlaying)
       .toBe(true)
     expect((await readElement(page, 'audio'))?.time).toBeGreaterThanOrEqual(20)
+    await page.keyboard.press('Escape')
+    await expect(aside).toBeHidden()
     await expect(page.locator('[data-lyrics-stage]')).toBeVisible()
   })
 
@@ -188,13 +204,15 @@ test.describe('music audio and video', () => {
       .poll(async () => (await readElement(page, 'audio'))?.isPlaying)
       .toBe(true)
 
-    await page.getByRole('button', { name: /Version/ }).click()
-    await page.getByRole('menuitemradio', { name: 'v2' }).click()
+    const aside = await openSetting(page, /^Version/)
+    await expect(aside.getByRole('radio')).toHaveCount(2)
+    await aside.getByRole('radio', { name: 'v2' }).click()
     await expect
       .poll(() => requested.some((url) => url.includes('version=2')))
       .toBe(true)
+    await aside.getByRole('button', { name: 'Back' }).click()
     await expect(
-      page.getByRole('button', { name: /Version.*v2/ })
+      aside.getByRole('button', { name: /^Version\s*v2/ })
     ).toBeVisible()
   })
 })

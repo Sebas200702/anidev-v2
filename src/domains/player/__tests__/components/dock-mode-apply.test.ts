@@ -17,7 +17,7 @@ const dockFor = (uid: string) => {
   const item = { ...makeItem(uid), resourceId: `music:${uid}` }
   const element = document.createElement('div')
   element.dataset.item = serializeDockItem(item)
-  return { element, item, bar: null, queue: null }
+  return { element, item, bar: null, queue: null, peek: null, artwork: null }
 }
 const state = () => playerStore.getState()
 
@@ -104,7 +104,7 @@ describe('applyDockMode trailer facade', () => {
     } as unknown as ReturnType<typeof makeItem>
     const element = document.createElement('div')
     element.dataset.item = serializeDockItem(item)
-    return { element, item, bar: null, queue: null }
+    return { element, item, bar: null, queue: null, peek: null, artwork: null }
   }
 
   it('entering the page leaves the playing item and queue untouched', () => {
@@ -183,7 +183,7 @@ describe('applyDockMode context purge', () => {
   const dockOf = (item: ReturnType<typeof episode>) => {
     const element = document.createElement('div')
     element.dataset.item = serializeDockItem(item)
-    return { element, item, bar: null, queue: null }
+    return { element, item, bar: null, queue: null, peek: null, artwork: null }
   }
 
   it('drops the upcoming items of the previous anime when the page changes', () => {

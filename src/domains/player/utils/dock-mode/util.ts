@@ -12,8 +12,13 @@
  *   in the docked frame; no mini-player outlives the page it belongs to next
  *   to a dock;
  * - dock for another item, after page entry: the user played something else
- *   on purpose (a song card), so it stays current as the mini-player;
+ *   on purpose, so it stays current as the mini-player — unless the page is
+ *   following it to its own player page (next episode, next track, a chapter
+ *   or song from the queue: any kind), where it stays docked until the new
+ *   page arrives; a player page never detours through the mini-player;
  * - dock for the current item scrolled out of view (`isFloating`): mini;
+ * - a play click on its way to its player page (`isHandingOff`): hidden, so
+ *   no mini-player flashes before the big player;
  * - no dock: mini while something is current, hidden otherwise.
  */
 import type { LayerMode, MediaItem } from '@player/types'
@@ -35,21 +40,39 @@ export interface DockMode {
  * @param isFloating - The dock is out of view and the user floats on scroll
  * @param isPageEntry - The page (or its dock) just appeared; only then may the
  * dock's item replace a different current one
+ * @param isFollowing - The page is navigating to the current item's page
+ * @param isHandingOff - A play click is navigating to the current item's
+ * player page, which has not arrived yet
  */
+/** Mode when the page has a dock that does not show the current item. */
+const resolveOtherDock = (
+  current: MediaItem | undefined,
+  dock: MediaItem,
+  isPageEntry: boolean,
+  isFollowing: boolean
+): DockMode => {
+  if (dock.kind === 'trailer')
+    return { layerMode: current ? 'mini' : 'hidden', dockState: 'idle' }
+  if (current && !isPageEntry)
+    return isFollowing
+      ? { layerMode: 'docked', dockState: 'active' }
+      : { layerMode: 'mini', dockState: 'idle' }
+  return { layerMode: 'docked', dockState: 'idle' }
+}
+
 export const resolveDockMode = (
   current: MediaItem | undefined,
   dock: MediaItem | null,
   isFloating = false,
-  isPageEntry = true
+  isPageEntry = true,
+  isFollowing = false,
+  isHandingOff = false
 ): DockMode => {
+  if (isHandingOff && current && current.resourceId !== dock?.resourceId)
+    return { layerMode: 'hidden', dockState: dock ? 'idle' : 'none' }
   if (!dock)
     return { layerMode: current ? 'mini' : 'hidden', dockState: 'none' }
-  const isOtherCurrent = current?.resourceId !== dock.resourceId
-  if (dock.kind === 'trailer' && isOtherCurrent)
-    return { layerMode: current ? 'mini' : 'hidden', dockState: 'idle' }
-  if (current && isOtherCurrent && !isPageEntry)
-    return { layerMode: 'mini', dockState: 'idle' }
   if (current?.resourceId !== dock.resourceId)
-    return { layerMode: 'docked', dockState: 'idle' }
+    return resolveOtherDock(current, dock, isPageEntry, isFollowing)
   return { layerMode: isFloating ? 'mini' : 'docked', dockState: 'active' }
 }

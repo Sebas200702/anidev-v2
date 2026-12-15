@@ -10,7 +10,18 @@ import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { serializeDockItem } from '@player/utils/dock-item'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { makeItem } from '../helpers/queue'
+import type { makeItem } from '../helpers/queue'
+
+/** A trailer: the one kind with no page of its own. */
+const trailerItem = (uid: string) =>
+  ({
+    uid,
+    kind: 'trailer' as const,
+    resourceId: `trailer:${uid}`,
+    title: 'Trailer',
+    transition: { crossfadeSeconds: 0, autoAdvance: false },
+    payload: { videoId: 'x' },
+  }) as unknown as ReturnType<typeof makeItem>
 
 const episode = (malId: number, number: number) => ({
   uid: `ep:${malId}:${number}`,
@@ -38,7 +49,7 @@ beforeEach(() => {
   window.history.pushState({}, '', '/anime/7/episode/2')
   dispatch({ type: 'playNow', item: episode(7, 2) })
   dispatch({ type: 'enqueue', item: episode(7, 3) })
-  dispatch({ type: 'enqueue', item: makeItem('song') })
+  dispatch({ type: 'enqueue', item: trailerItem('trailer') })
   stop = startQueueFollow(navigate)
 })
 afterEach(() => stop())
@@ -63,9 +74,9 @@ describe('startQueueFollow', () => {
     expect(navigate).not.toHaveBeenCalled()
   })
 
-  it('stays put when the dock belongs to another anime', () => {
+  it('follows across works: a player page never detours through the mini', () => {
     mountDock(9, 1)
     dispatch({ type: 'next', reason: 'user' })
-    expect(navigate).not.toHaveBeenCalled()
+    expect(navigate).toHaveBeenCalledWith('/anime/7/episode/3')
   })
 })

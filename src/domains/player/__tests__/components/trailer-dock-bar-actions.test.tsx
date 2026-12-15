@@ -89,16 +89,6 @@ beforeEach(() => {
 })
 
 describe('TrailerDockBar actions', () => {
-  it('dispatches previous with the live position and next as a user action', () => {
-    mount(<TrailerDockBar />)
-    m.props?.onPrevious()
-    m.props?.onNext()
-    expect(m.dispatch.mock.calls).toEqual([
-      [{ type: 'previous', positionSeconds: 12 }],
-      [{ type: 'next', reason: 'user' }],
-    ])
-  })
-
   it('toggles mute through the store', () => {
     mount(<TrailerDockBar />)
     m.props?.onToggleMute()

@@ -13,6 +13,7 @@ import {
   IconMusic,
   IconPlayerPlay,
 } from '@tabler/icons-react'
+import { getQueueThumbWidthClass } from './thumb-size'
 
 const BADGE = {
   episode: IconMovie,
@@ -30,10 +31,9 @@ export interface QueueThumbProps {
 /** Thumbnail box with artwork (or a placeholder) and the kind badge. */
 export function QueueThumb({ kind, artworkUrl }: Readonly<QueueThumbProps>) {
   const Badge = BADGE[kind]
-  const isVideo = kind === 'episode' || kind === 'trailer'
   return (
     <span
-      className={`bg-neutral-900 relative grid h-[54px] shrink-0 place-items-center overflow-hidden rounded-editorial ${isVideo ? 'w-24' : 'w-[54px]'}`}
+      className={`bg-neutral-900 relative grid h-[54px] shrink-0 place-items-center overflow-hidden rounded-editorial ${getQueueThumbWidthClass(kind)}`}
     >
       {artworkUrl ? (
         <img

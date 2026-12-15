@@ -24,7 +24,7 @@ export const CACHE_VERSIONS = {
   animeFeature: 2,
   animeSourceManga: 2,
   musicByAnime: 3,
-  musicList: 4,
+  musicList: 5,
   musicDetails: 2,
   musicArtistSearch: 2,
   mangaDetail: 2,
@@ -34,9 +34,9 @@ export const CACHE_VERSIONS = {
   producerStudioPage: 2,
   producerMagazinePage: 2,
   richTextLinks: 1,
-  searchAll: 1,
+  searchAll: 2,
   searchTrending: 1,
-  searchPreview: 2,
+  searchPreview: 3,
   homeTrending: 3,
   searchFacetCounts: 1,
   searchProducers: 3,
@@ -49,7 +49,7 @@ export const CACHE_VERSIONS = {
   personCredits: 2,
   personDecadeAnime: 2,
   personPositionCredits: 2,
-  artistDetail: 2,
+  artistDetail: 3,
 } as const
 
 /** Name of a versioned cache payload. */

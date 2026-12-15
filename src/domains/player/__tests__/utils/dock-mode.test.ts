@@ -12,10 +12,32 @@ const playing = makeItem('a')
 const other = makeItem('b')
 
 describe('resolveDockMode', () => {
+  it('stays docked while the page follows the queue to the next item', () => {
+    // Episode 2 is current, the page still shows episode 1 and is on its way
+    // to episode 2: no mini-player in between.
+    expect(resolveDockMode(other, playing, false, false, true)).toEqual({
+      layerMode: 'docked',
+      dockState: 'active',
+    })
+  })
+
   it('hides the layer with no dock and nothing queued', () => {
     expect(resolveDockMode(undefined, null)).toEqual({
       layerMode: 'hidden',
       dockState: 'none',
+    })
+  })
+
+  it('shows no mini-player while a click is on its way to the player page', () => {
+    // A song card was pressed: the song plays at once, but its player page
+    // has not arrived yet. No mini-player flashes in between.
+    expect(resolveDockMode(playing, null, false, false, false, true)).toEqual({
+      layerMode: 'hidden',
+      dockState: 'none',
+    })
+    expect(resolveDockMode(playing, other, false, false, false, true)).toEqual({
+      layerMode: 'hidden',
+      dockState: 'idle',
     })
   })
 

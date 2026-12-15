@@ -4,3 +4,4 @@
  * @module domains/player/utils/episode-bar
  */
 export * from './util'
+export * from './summary'

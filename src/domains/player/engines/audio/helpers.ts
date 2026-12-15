@@ -32,8 +32,21 @@ export const createVideoElement = (): HTMLVideoElement => {
   const video = document.createElement('video')
   video.preload = 'auto'
   video.playsInline = true
-  video.className = 'bg-surface size-full object-contain'
+  // Stacked and transparent until its first frame, so a crossfade dissolves
+  // one picture into the next instead of flashing a dark box.
+  video.className = 'absolute inset-0 size-full object-contain'
   return video
+}
+
+/**
+ * Gives `video` the surface background only while it has a frame: dark
+ * letterboxing, yet transparent while a crossfading track has not painted.
+ */
+export const backOnceItPaints = (video: HTMLVideoElement) => {
+  const back = () => video.classList.add('bg-surface')
+  video.addEventListener('loadeddata', back)
+  video.addEventListener('canplay', back)
+  video.addEventListener('emptied', () => video.classList.remove('bg-surface'))
 }
 
 /** `localStorage`, or `undefined` when the browser blocks it. */

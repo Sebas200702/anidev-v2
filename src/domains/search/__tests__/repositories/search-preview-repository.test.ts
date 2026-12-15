@@ -80,6 +80,15 @@ describe('searchPreviewRepository', () => {
     expect(lastQuery().sql).toContain('safe_music_floor')
   })
 
+  it('lists only playable songs in the artist strips', async () => {
+    execute.mockResolvedValue({ rows: [] })
+
+    await repo.getPreviewRow('artists', 1)
+    expect(lastQuery().sql).toContain('FROM music_version')
+    await repo.getPreviewRow('music', 1)
+    expect(lastQuery().sql).toContain('FROM music_version')
+  })
+
   it('wraps database failures in an InfraError', async () => {
     execute.mockRejectedValueOnce(new Error('boom'))
 

@@ -3,6 +3,7 @@
  *
  * @module domains/player/commands
  */
+export { addToQueue } from './add-to-queue'
 export { dispatch, resetTransport, setTransport } from './dispatch'
 export { playMangaChapter } from './play-manga'
 export { playMusic } from './play-music'

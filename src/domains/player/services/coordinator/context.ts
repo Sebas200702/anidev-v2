@@ -41,7 +41,7 @@ export interface CoordinatorContext {
   logPlay?: (item: MediaItem) => void
   now: () => number
   crossfader: Crossfader
-  /** Sleep timer and A-B loop. */
+  /** Sleep timer. */
   extras: Extras
   /** Gapless hand-over (crossfade 0). */
   gapless: Gapless

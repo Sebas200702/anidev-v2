@@ -24,9 +24,6 @@ vi.mock('@player/commands', () => ({ dispatch: m.dispatch }))
 vi.mock('@player/components/MediaShell/browser', () => ({
   toggleFullscreen: vi.fn(),
 }))
-vi.mock('@player/components/QueueDrawer/open-queue', () => ({
-  openQueue: vi.fn(),
-}))
 vi.mock('@player/services/coordinator', () => ({
   playbackControls: {
     toggle: vi.fn(),
@@ -43,7 +40,7 @@ vi.mock('@player/stores/use-player-store', () => ({
   usePlaybackDuration: () => 200,
   usePlayerStore: (select: (state: unknown) => unknown) =>
     select({
-      prefs: { isMuted: false },
+      prefs: { isMuted: false, volume: 1 },
       playback: { rate: 1, details: m.details },
       queue: { items: { u1: { title: 'Next trailer' } } },
     }),
@@ -103,44 +100,31 @@ describe('TrailerDockBar', () => {
     expect(shown()).toBe(false)
   })
 
-  it('builds the view from the item, the queue and fallback rates', () => {
+  it('builds the view from the item, with the settings summary', () => {
     mount(<TrailerDockBar />)
     expect(shown()).toBe(true)
     expect(m.props).toMatchObject({
       title: 'Item title',
       subtitle: 'Item subtitle',
-      detail: 'Next · Next trailer',
-      queueCount: 2,
+      summary: 'YouTube / 1×',
       youtubeUrl: 'yt:yt1@30',
       positionLabel: expect.any(String),
     })
-    expect(m.props?.rates).toEqual(expect.arrayContaining([1]))
+    expect(m.props?.detail).toBeUndefined()
   })
 
-  it('prefers the fetched metadata and the live player details', () => {
+  it('prefers the fetched metadata and reads the live player details', () => {
     m.meta = { title: 'Real title', author: 'Channel' }
     m.details = {
       rates: [1, 2],
-      captions: { active: null },
+      captions: { tracks: [], active: undefined },
       qualityHeight: 1080,
     }
     mount(<TrailerDockBar />)
     expect(m.props).toMatchObject({
       title: 'Real title',
       subtitle: 'Channel',
-      rates: [1, 2],
-      qualityHeight: 1080,
+      summary: 'YouTube · 1080p / 1×',
     })
-  })
-
-  it('shows Paused, or no detail for the last trailer', () => {
-    m.status = 'paused'
-    mount(<TrailerDockBar />)
-    expect(m.props?.detail).toBe('Paused')
-    m.status = 'playing'
-    m.upcoming = []
-    mount(<TrailerDockBar />)
-    expect(m.props?.detail).toBeUndefined()
-    expect(m.props?.queueCount).toBe(1)
   })
 })
