@@ -18,6 +18,7 @@ Risk: additive migration (new tables/columns only); new scraper source with its 
 - T2 (S1, S3, S4, S5): scraper — mirror schema; source `mangaMetadata` (task `manga_metadata_hydration`, one per manga): MangaBaka crosswalk, MangaUpdates series + releases, MangaDex aggregate/feed (metadata only); pure merge; repository upserts.
 - T3 (S1, S2): scraper — task seeding (popularity order), refresh policy (publishing hot 3 d, others 180 d), `slow` incremental group, backfill runbook.
 - T4 (S1, S5, S6): anidev — chapter list enriched with catalog title/volume/date and volume-cover thumbnail; manga detail shows publication metadata.
+- T5 (S2): `scripts/db/manga-metadata-backfill.sh` — end-to-end procedure (optional local restore of a production dump, migrate, seed, drain in rounds, coverage report); local DB refreshed from the 2026-12-14 production dump and fully backfilled.
 
 ## Log
 
@@ -28,3 +29,4 @@ Risk: additive migration (new tables/columns only); new scraper source with its 
 - L5 (2026-12-15): design approved: "si, pero prque descartaste viz, y no solo los capitulos ganan metadata, los mangas tambien gana metadatos". Viz has no public API; its official dates arrive through MangaUpdates (release group "Viz"). A viz.com / MANGA Plus title scraper and Wikipedia titles are follow-ups.
 - L6 (2026-12-15): "si existe drizzle y drizzle meta" — the migration map is `drizzle/` + `drizzle/meta` (journal and snapshots); no separate document.
 - L7 (2026-12-15): "y los caps no tienen miniartura o portada?" — no metadata API has per-chapter thumbnails (Kitsu `thumbnail` is null, MANGA Plus is private and Shueisha-only, first page = expiring reading link). Answer "Sí, en la 0036": volume covers become chapter thumbnails; 0036 regenerated before merge.
+- L8 (2026-12-15): "aqui tengo la base de datos de produccion para que la actualices la local y hagas el backfill completo, tambien añade una actu procedural de lo que haga falta" — dump `anidev-db_..._2026-12-14T04-25-59-060Z.sql.gz` (pg_dump custom, PG 18.7). Previous local DB kept as `anidev_pre_prod_20261215` (renamed, not dropped); restore via the postgres:18 client into the PG16 container.
