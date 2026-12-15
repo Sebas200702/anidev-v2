@@ -29,6 +29,27 @@ const toFilters = (filtersParams: AnimeFiltersParams): AnimeFilters => ({
   parentalVariant: 'safe',
 })
 
+/**
+ * Total of a filter set, cached apart from the page so that paging through one
+ * search counts once ({@link animeListCache.totalKey}). Stale fallback as the
+ * page cache.
+ */
+const loadTotal = async (filters: AnimeFilters): Promise<number> => {
+  const key = animeListCache.totalKey(filters)
+  const { value } = await withStaleCache({
+    key,
+    staleKey: `${key}:stale`,
+    getCache: () => cacheGet<number>(key),
+    getStaleCache: (staleKey) => cacheGet<number>(staleKey),
+    setCache: (_, total) =>
+      cacheSet(key, total, { ttlSeconds: CacheTtl.Medium }),
+    setStaleCache: (staleKey, total) =>
+      cacheSet(staleKey, total, { ttlSeconds: CacheTtl.Stale }),
+    compute: () => animeListRepository.getAnimeListCount(filters),
+  })
+  return value
+}
+
 export const animeListService = {
   /**
    * Loads a filtered, paginated anime list with total count.
@@ -65,7 +86,7 @@ export const animeListService = {
       compute: async () => {
         const [animeList, total] = await Promise.all([
           animeListRepository.getAnimeList(filters),
-          animeListRepository.getAnimeListCount(filters),
+          loadTotal(filters),
         ])
 
         return {

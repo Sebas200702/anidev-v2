@@ -147,4 +147,19 @@ describe.skipIf(!enabled)('anime query equivalence (integration)', () => {
       }, 60_000)
     }
   }
+
+  it('safe Hentai list is empty, as the legacy join query was', async () => {
+    const legacy = await pool.query(
+      `SELECT DISTINCT anime.mal_id FROM anime
+       JOIN anime_genre ag ON ag.anime_id = anime.mal_id
+       JOIN genre g ON g.mal_id = ag.genre_id
+       WHERE NOT anime.is_adult AND g.name = 'Hentai'`
+    )
+    expect(legacy.rows).toHaveLength(0)
+    const filters = { genre: ['Hentai'], parentalVariant: 'safe' as const }
+    expect(await list.getAnimeList({ ...filters, page: 1, limit: 20 })).toEqual(
+      []
+    )
+    expect(await list.getAnimeListCount(filters)).toBe(0)
+  }, 60_000)
 })

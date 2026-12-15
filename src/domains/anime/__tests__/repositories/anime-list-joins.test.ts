@@ -66,4 +66,32 @@ describe('animeListRepository genre filter', () => {
     })
     expect(m.calls).toEqual(['select', 'select'])
   })
+
+  it('skips the database when the safe floor leaves nothing to list', async () => {
+    const safe = {
+      ...base,
+      parentalVariant: 'safe' as const,
+      genre: ['Hentai'],
+    }
+    expect(await animeListRepository.getAnimeList(safe)).toEqual([])
+    expect(
+      await animeListRepository.getAnimeListCount({
+        parentalVariant: 'safe',
+        genre: ['Hentai'],
+      })
+    ).toBe(0)
+    expect(m.calls).toEqual([])
+  })
+
+  it('still queries adult genres for the full variant or mixed genres', async () => {
+    await animeListRepository.getAnimeList({ ...base, genre: ['Hentai'] })
+    expect(m.calls.length).toBeGreaterThan(0)
+    m.calls.length = 0
+    await animeListRepository.getAnimeList({
+      ...base,
+      parentalVariant: 'safe',
+      genre: ['Hentai', 'Action'],
+    })
+    expect(m.calls.length).toBeGreaterThan(0)
+  })
 })

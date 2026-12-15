@@ -6,6 +6,7 @@
 import { db } from '@db/client'
 import { anime } from '@db/schemas/anime'
 import { genre as genreTable } from '@db/schemas/anime-taxonomy'
+import { ADULT_GENRES } from '@anime/constants'
 import { dbError } from '@shared/errors/db-errors'
 import type { AnimeDB, AnimeFilters } from '@anime/types'
 import { buildAnimeListFilters, type AnimeListFilterParams } from './filters'
@@ -16,6 +17,23 @@ import { and, count, inArray } from 'drizzle-orm'
 // buildAnimeListFilters and AnimeListFilterParams are re-exported via the barrel
 // at `@anime/repositories`. Import them from there or from
 // `@anime/repositories/anime-list-filters` directly.
+
+/**
+ * Whether the safe floor already excludes everything the genre filter keeps.
+ *
+ * @remarks
+ * Every anime tagged with an {@link ADULT_GENRES} genre is flagged adult, so
+ * when all requested genres are such genres the safe list is empty. Without
+ * this the planner walks the score index looking for rows that never come
+ * (`Hentai`: 1.2 → 35 ms for an empty page). An unset variant is `safe`.
+ */
+const isEmptyUnderSafeFloor = ({
+  genre,
+  parentalVariant,
+}: AnimeListFilterParams): boolean =>
+  parentalVariant !== 'full' &&
+  !!genre?.length &&
+  genre.every((name) => (ADULT_GENRES as readonly string[]).includes(name))
 
 /**
  * Resolves the requested genre names to `genre` ids.
@@ -72,6 +90,7 @@ export const animeListRepository = {
     ...filterParams
   }: AnimeFilters): Promise<AnimeDB[]> {
     try {
+      if (isEmptyUnderSafeFloor(filterParams)) return []
       const whereConditions = buildAnimeListFilters(
         await withGenreIds(filterParams)
       )
@@ -111,6 +130,7 @@ export const animeListRepository = {
     filterParams: AnimeListFilterParams
   ): Promise<number> {
     try {
+      if (isEmptyUnderSafeFloor(filterParams)) return 0
       const whereConditions = buildAnimeListFilters(
         await withGenreIds(filterParams)
       )
