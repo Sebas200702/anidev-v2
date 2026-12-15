@@ -3,6 +3,28 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.51.0](https://github.com/Sebas200702/anidev-v2/compare/v0.50.0...v0.51.0) (2026-12-15)
+
+### Features
+
+- **bottom-nav:** add mobile tab bar with hide-on-scroll ([cba8aad](https://github.com/Sebas200702/anidev-v2/commit/cba8aadc4629871e1e312165139f2a6403a8194a))
+- **header:** show an icon next to each catalog nav link ([34c3090](https://github.com/Sebas200702/anidev-v2/commit/34c3090d2caa81b85ba9cdb20de9305a706db655))
+- **player:** touch controls and compact settings and queue panels ([ca07388](https://github.com/Sebas200702/anidev-v2/commit/ca0738801f14193e43c5f5a09855ec254182bd32))
+- **scroll-top:** add floating back-to-top button with progress rail ([025352d](https://github.com/Sebas200702/anidev-v2/commit/025352df0426ec4c66f1e9f06f211e2c9fb9ff3c))
+- **shell:** mount tab bar and FAB and stack them with the player bar ([5148474](https://github.com/Sebas200702/anidev-v2/commit/514847410684262b6f547f6e43e288e932c4734f))
+
+### Bug Fixes
+
+- **player:** stay on the item when it fails to play ([315b99b](https://github.com/Sebas200702/anidev-v2/commit/315b99b8e3ee114f1303943b79de53bb285ca945))
+
+### Code Refactoring
+
+- **shell:** remove the floating toolbar and its play event ([f841e81](https://github.com/Sebas200702/anidev-v2/commit/f841e81e2c8b414fcd71072b53accbfe4b9ff1bd))
+
+### Documentation
+
+- **odd:** add bottom nav and scroll-top feature doc ([bcaf015](https://github.com/Sebas200702/anidev-v2/commit/bcaf015907f72270f69cdbcce2e5c0b3baf3b465))
+
 ## [0.50.0](https://github.com/Sebas200702/anidev-v2/compare/v0.49.0...v0.50.0) (2026-12-15)
 
 ### Features
