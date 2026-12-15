@@ -83,7 +83,9 @@ export const animeListService = {
    * @remarks
    * For callers that discard `total` (home shelves): skips the
    * `count(distinct ...)` query. Cached under `{listKey}:items` (and
-   * `:items:stale`), never under the full `{ list, total }` key.
+   * `:items:stale`), never under the full `{ list, total }` key. Staleness:
+   * {@link CacheTtl.Long} (24 h) — the pool is a popularity ranking of a theme
+   * and shelf sampling happens outside the cache; stale copy kept 30 d.
    *
    * @param filtersParams - Raw query parameters (coerced by Zod at the route)
    * @returns `{ value, isStale }` — the `AnimeCard[]` page plus a stale flag
@@ -100,7 +102,7 @@ export const animeListService = {
       getCache: () => cacheGet<AnimeCard[]>(key),
       getStaleCache: (staleKey) => cacheGet<AnimeCard[]>(staleKey),
       setCache: (_, value) =>
-        cacheSet(key, value, { ttlSeconds: CacheTtl.Medium }),
+        cacheSet(key, value, { ttlSeconds: CacheTtl.Long }),
       setStaleCache: (staleKey, value) =>
         cacheSet(staleKey, value, { ttlSeconds: CacheTtl.Stale }),
       compute: async () =>

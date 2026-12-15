@@ -17,7 +17,9 @@ vi.mock('@lib/cache', () =>
     m.staleCacheModule()
   )
 )
-vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Medium: 2 } }))
+vi.mock('@lib/cache/config', () => ({
+  CacheTtl: { Stale: 1, Medium: 2, Long: 3 },
+}))
 vi.mock('@music/cache/music-list', () => ({
   musicListCache: { key: () => 'k', get: vi.fn(), set: vi.fn() },
 }))
@@ -77,7 +79,10 @@ describe('musicListService.getMusicListItems', () => {
   it('returns an empty list for an empty page', async () => {
     getMusicList.mockResolvedValue([])
 
-    const items = await musicListService.getMusicListItems({ page: 1, limit: 10 })
+    const items = await musicListService.getMusicListItems({
+      page: 1,
+      limit: 10,
+    })
 
     expect(items.value).toEqual([])
   })
@@ -89,5 +94,15 @@ describe('musicListService.getMusicListItems', () => {
       asStaleCacheMock(cacheModule).withStaleCache.mock.calls[0][0]
     expect(key).toBe('k:items')
     expect(staleKey).toBe('k:items:stale')
+  })
+
+  it('keeps shelf pools for CacheTtl.Long (cold theme misses)', async () => {
+    await musicListService.getMusicListItems({ page: 1, limit: 10 })
+
+    expect(asStaleCacheMock(cacheModule).cacheSet).toHaveBeenCalledWith(
+      'k:items',
+      expect.anything(),
+      { ttlSeconds: 3 }
+    )
   })
 })

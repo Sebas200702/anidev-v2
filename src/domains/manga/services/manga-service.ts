@@ -94,7 +94,9 @@ export const mangaListService = {
    * @remarks
    * For callers that discard `total` (home shelf): skips the
    * `count(distinct ...)` query. Cached under `{listKey}:items` (and
-   * `:items:stale`), never under the full `{ list, total }` key.
+   * `:items:stale`), never under the full `{ list, total }` key. Staleness:
+   * {@link CacheTtl.Long} (24 h) — the pool is a popularity ranking of a theme
+   * and shelf sampling happens outside the cache; stale copy kept 30 d.
    *
    * @param filtersParams - Raw query parameters
    * @param scope - Server-side scope (e.g. `producerId`), folded into the key
@@ -113,7 +115,7 @@ export const mangaListService = {
       getCache: () => cacheGet<MangaCard[]>(key),
       getStaleCache: (staleKey) => cacheGet<MangaCard[]>(staleKey),
       setCache: (_, value) =>
-        cacheSet(key, value, { ttlSeconds: CacheTtl.Medium }),
+        cacheSet(key, value, { ttlSeconds: CacheTtl.Long }),
       setStaleCache: (staleKey, value) =>
         cacheSet(staleKey, value, { ttlSeconds: CacheTtl.Stale }),
       compute: async () =>

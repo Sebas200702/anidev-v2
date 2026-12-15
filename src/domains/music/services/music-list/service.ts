@@ -111,7 +111,9 @@ export const musicListService = {
    * @remarks
    * For callers that discard `total` (home shelf): skips the count query.
    * Cached under `{listKey}:items` (and `:items:stale`), never under the full
-   * `{ list, total }` key.
+   * `{ list, total }` key. Staleness: {@link CacheTtl.Long} (24 h) — the pool is
+   * a popularity ranking of a theme and shelf sampling happens outside the
+   * cache; stale copy kept 30 d.
    *
    * @param filtersParams - Raw query parameters (coerced by Zod at the route)
    * @param scope - Server-side scope (`artistIds`), folded into the cache key
@@ -130,7 +132,7 @@ export const musicListService = {
       getCache: () => cacheGet<MusicCard[]>(key),
       getStaleCache: (staleKey) => cacheGet<MusicCard[]>(staleKey),
       setCache: (_, value) =>
-        cacheSet(key, value, { ttlSeconds: CacheTtl.Medium }),
+        cacheSet(key, value, { ttlSeconds: CacheTtl.Long }),
       setStaleCache: (staleKey, value) =>
         cacheSet(staleKey, value, { ttlSeconds: CacheTtl.Stale }),
       compute: async () =>
