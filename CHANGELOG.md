@@ -3,6 +3,32 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.45.1](https://github.com/Sebas200702/anidev-v2/compare/v0.45.0...v0.45.1) (2026-12-15)
+
+### Bug Fixes
+
+- **anime:** stop matching source manga on blank titles ([005e861](https://github.com/Sebas200702/anidev-v2/commit/005e86180e7dca25b03d89947b3d1ea373dfeec0))
+
+### Performance Improvements
+
+- **anime:** cache list totals across pages and skip adult-only genres ([29a70a2](https://github.com/Sebas200702/anidev-v2/commit/29a70a22289af36af65e9c441d346ed233e097e4))
+- **anime:** check carousel media types with EXISTS per type ([22dc95c](https://github.com/Sebas200702/anidev-v2/commit/22dc95c861fbf07409ad5758bd8a83e1df485e35))
+- **anime:** fetch only the artwork types the carousel renders ([875ec99](https://github.com/Sebas200702/anidev-v2/commit/875ec99d0c2b1537260c77201f6d7e207885fa16))
+- **anime:** filter anime lists by genre ids without DISTINCT ([9720118](https://github.com/Sebas200702/anidev-v2/commit/9720118531e8fba52c2f88bf1c93e962a200b099))
+- **db:** index manga serialization for producer magazine lookups ([b7a70c4](https://github.com/Sebas200702/anidev-v2/commit/b7a70c4baff0eb1451cb14815f070a2c17d5f0e5))
+- **manga:** read the stored adult flag in detail and related filters ([5969c7e](https://github.com/Sebas200702/anidev-v2/commit/5969c7e1226a335d3147ca68481aa7dffeca0ee5))
+- **people:** cache the character browse total ([81b706d](https://github.com/Sebas200702/anidev-v2/commit/81b706d3e6d9bdfe80ef13cb1d095409213dc3b2))
+
+### Documentation
+
+- **odd:** record round 2 query optimizations and evidence ([11a1d45](https://github.com/Sebas200702/anidev-v2/commit/11a1d45797b177765eca25bc0d8500451dc7baa8))
+- **player:** add the music artist and playlist page mockups ([8188936](https://github.com/Sebas200702/anidev-v2/commit/8188936624bc7c4bdf7eca54590ef8ea32af67da))
+- **player:** add the music song page mockup ([1897417](https://github.com/Sebas200702/anidev-v2/commit/1897417a795f487545badfd510464e8a866bf9b2))
+- **player:** apply the playlist page review ([3531f6a](https://github.com/Sebas200702/anidev-v2/commit/3531f6a0151f3217a8688650255641f739e952fd))
+- **player:** rebuild the music pages on the master detail layout ([f0537e5](https://github.com/Sebas200702/anidev-v2/commit/f0537e55f41b6bb23f5c187078ac1a459e932056))
+- **player:** rebuild the playlist page on the entity page layout ([dd866a0](https://github.com/Sebas200702/anidev-v2/commit/dd866a092087f79f35b1843a0146d836174b0496))
+- **skills:** add anidev-performance project skill ([344ddf3](https://github.com/Sebas200702/anidev-v2/commit/344ddf356c41a06a10c38139bc5ee6bcca70fd5f))
+
 ## [0.45.0](https://github.com/Sebas200702/anidev-v2/compare/v0.44.1...v0.45.0) (2026-12-15)
 
 ### Features
