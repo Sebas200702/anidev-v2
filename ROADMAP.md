@@ -64,6 +64,7 @@ Dragonfly, Sentry→Rustrak), `api-response-schema-in-wrapper`, unit folders,
 - `watch-progress-client-sync` — Seguimiento de las listas: sync de progreso en el cliente (`localStorage` + `sendBeacon` + merge al iniciar sesión) y e2e de listas/progreso. Depende del player de `resilient-playback-and-aniskip`.
 - `ingest-queue-postgres` / `isolated-provider-service` — Track D: cola de ingesta del scraper sobre Postgres y servicio de proveedores aislado del VPS.
 - `hybrid-taste-and-ai-recommendations` — Motor híbrido de recomendaciones en 2 niveles: Nivel 1 determinista + `pgvector` en PostgreSQL (`UserTasteProfile` con score de engagement de 5 factores + deduplicación de franquicias, <50 ms, coste $0) y Nivel 2 curador contextual con Gemini (`fetch_recommendations`) cacheado en Dragonfly con fallback automático al Nivel 1.
+- `image-search` _(planificada; estrategia en `docs/research/image-search.md`)_ — Búsqueda por imagen: embedding en el navegador (modelo base único, WASM/WebGPU) + índice `pgvector` en PostgreSQL alimentado por el scraper. Primera entrega solo anime (`anime_media`); después miniaturas de `episode_media`, manga, música y personajes. Sin coste de inferencia en el VPS (D8).
 
 ## Cómo se entrega cada feature
 
@@ -226,6 +227,7 @@ _(Changes: `resilient-playback-and-aniskip`, `relational-lists-and-watch-progres
 - [ ] **Notificaciones** — nuevos episodios de la watch list (push/email), recordatorios de estreno ligados al schedule e invitaciones a salas AniParty.
 - [ ] **Gamificación** — logros/insignias (maratones, joyas ocultas), retos de visualización.
 - [ ] **AniDev Wrapped** — estadísticas anuales personalizadas calculadas sobre `watch_progress` y `user_anime_list`.
+- [ ] **Búsqueda por imagen** _(feature `image-search`)_ — subir, pegar o arrastrar una imagen en `/search` y encontrar el anime; el navegador calcula el vector y PostgreSQL (`pgvector`, D3 etapa 3) busca los más parecidos. Primero anime; luego episodios por miniatura, manga, música y personajes. Staff queda solo por texto (sin reconocimiento facial).
 - [ ] **PWA / offline** — música descargada y listas.
 - [ ] **i18n** — unificar UI (inglés) y prompts (español); múltiples idiomas.
 
