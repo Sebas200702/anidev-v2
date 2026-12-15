@@ -27,7 +27,7 @@ top result open it. Branch `player-add-to-queue`.
 | T5  | —      | Gate + browser check at 1440 and 390                                                     | inline | 25503bf7 |
 | T6  | S4     | Song covers fall back to the anime poster when no store has art                          | inline | f8fec0a3 |
 | T7  | S5     | Horizontal anime card, artist card + info, more songs by the artist, icons, illustration | inline | 31108bcc |
-| T8  | S6     | Player at `/music/:id/play`, `/music/:id` redirects to details, no mini-player flash     | inline |          |
+| T8  | S6     | Player at `/music/:id/play`, `/music/:id` redirects to details, no mini-player flash     | inline | e845f2c3 |
 
 ## Log
 
