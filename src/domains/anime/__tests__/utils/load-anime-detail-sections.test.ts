@@ -83,7 +83,11 @@ const episodes = {
 }
 const media = [{ id: 1, mediaType: 'trailer', url: '/media/x' }]
 const watchOrder = [{ position: 1, malId: 1, isCurrent: true }]
-const timeline = { main: watchOrder, branches: [] }
+const timeline = {
+  main: watchOrder,
+  branches: [],
+  order: { active: 'release' as const, storyAvailable: false },
+}
 const infraError = () => new InfraError(ErrorCodes.DB_ERROR, 'db down')
 
 beforeEach(() => {
@@ -129,6 +133,13 @@ describe('loadAnimeDetailSections', () => {
     })
   })
 
+  it('forwards the timeline order and defaults to release', async () => {
+    await loadAnimeDetailSections(1)
+    expect(mocks.getTimeline).toHaveBeenLastCalledWith(1, 'release')
+    await loadAnimeDetailSections(1, 'story')
+    expect(mocks.getTimeline).toHaveBeenLastCalledWith(1, 'story')
+  })
+
   it('returns null when the full aggregate fails', async () => {
     mocks.getAnimeFullByMalId.mockRejectedValue(infraError())
     expect(await loadAnimeDetailSections(1)).toBeNull()
@@ -150,7 +161,11 @@ describe('loadAnimeDetailSections', () => {
       media: null,
       related: null,
       watchOrder: [],
-      timeline: { main: [], branches: [] },
+      timeline: {
+        main: [],
+        branches: [],
+        order: { active: 'release', storyAvailable: false },
+      },
     })
   })
 })

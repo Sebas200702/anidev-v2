@@ -1,0 +1,59 @@
+---
+/**
+ * TimelineMainEntry — one main-path title card on the timeline rail.
+ *
+ * @module domains/anime/components/anime-timeline/timeline-main-entry
+ */
+import {
+  formatWatchOrderPosition,
+  getWatchOrderMeta,
+} from '@anime/components/anime-watch-order/helpers'
+import type { AnimeWatchOrderEntry } from '@anime/types'
+import Picture from '@components/picture/picture.astro'
+import { MEDIA_THUMB_WIDTHS, toLqipUrl } from '@utils/media-variant'
+
+interface Props {
+  entry: AnimeWatchOrderEntry
+  total: number
+}
+
+const { entry, total } = Astro.props as Props
+---
+
+<a
+  href={entry.href}
+  title={entry.titleEnglish ?? undefined}
+  aria-current={entry.isCurrent ? 'page' : undefined}
+  class:list={[
+    'group focus-visible:outline-focus flex items-center gap-4 border p-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none',
+    entry.isCurrent
+      ? 'border-editorial-accent bg-surface-raised'
+      : 'border-border hover:bg-surface-raised',
+  ]}
+>
+  <span class="bg-surface relative aspect-[2/3] w-[3.25rem] shrink-0 overflow-hidden rounded-[2px]">
+    <Picture
+      imageUrl={entry.smallImageUrl}
+      smallImageUrl={toLqipUrl(entry.smallImageUrl)}
+      sizes="52px"
+      widths={MEDIA_THUMB_WIDTHS}
+      imageStyles="size-full"
+      width={52}
+      height={78}
+      alt=""
+    />
+  </span>
+  <span class="flex min-w-0 flex-1 flex-col gap-1.5">
+    <span class="text-on-surface text-[15px] leading-snug font-bold">
+      {entry.title}
+    </span>
+    <span class="font-label text-on-surface-subtle text-[11px] tracking-[0.1em] uppercase">
+      {formatWatchOrderPosition(entry.position, total)} · {getWatchOrderMeta(entry)}
+    </span>
+  </span>
+  {entry.isCurrent && (
+    <span class="bg-editorial-ink text-surface font-label shrink-0 px-2 py-0.5 text-[10px] tracking-[0.16em] uppercase">
+      Now viewing
+    </span>
+  )}
+</a>

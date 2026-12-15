@@ -95,10 +95,15 @@ const bindTabs = (nav: HTMLElement, panel: HTMLElement) => {
   }
 
   const show = async (tab: AnimeDetailTab) => {
-    const pageHref = buildAnimeTabHref({ ...target, tab })
+    // The timeline order (`?order=story`) rides along between tabs.
+    const query = new URLSearchParams(window.location.search).get('order')
+    const suffix = query === 'story' ? '?order=story' : ''
+    const pageHref = buildAnimeTabHref({ ...target, tab }) + suffix
     const id = ++request
     panel.setAttribute('aria-busy', 'true')
-    const html = await fetchPanel(buildAnimeTabPartialHref({ ...target, tab }))
+    const html = await fetchPanel(
+      buildAnimeTabPartialHref({ ...target, tab }) + suffix
+    )
     if (id !== request) return
     panel.removeAttribute('aria-busy')
     if (html === undefined) {
@@ -118,6 +123,8 @@ const bindTabs = (nav: HTMLElement, panel: HTMLElement) => {
     if (link.target && link.target !== '_self') return
     const url = new URL(link.href)
     if (url.origin !== window.location.origin) return
+    // Links with a query (the timeline order toggle) navigate normally.
+    if (url.search) return
     const tab = matchAnimeTabHref(url.pathname, target)
     if (!tab) return
     event.preventDefault()

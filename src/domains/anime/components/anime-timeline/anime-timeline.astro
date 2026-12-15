@@ -8,8 +8,8 @@
  * order); the side stories and alternative versions of a title hang to its
  * right, solid gold for side stories and dashed neutral for alternatives
  * ({@link groupTimelineByAnchor}). The current title carries "Now viewing".
- * Only the release (airing) order exists until curated story data does, so
- * no order toggle renders. Fetches nothing: the page route passes the
+ * The main path follows `timeline.order.active` (release or story); the
+ * "Release / Story" toggle renders only when the two differ. Fetches nothing: the page route passes the
  * timeline from `animeTimelineService`.
  *
  * @example
@@ -18,14 +18,11 @@
  * ```
  */
 import { DetailSection } from '@anime/components/detail-section'
-import {
-  formatWatchOrderPosition,
-  getWatchOrderMeta,
-} from '@anime/components/anime-watch-order/helpers'
 import type { AnimeTimeline } from '@anime/types'
-import Picture from '@components/picture/picture.astro'
-import { MEDIA_THUMB_WIDTHS, toLqipUrl } from '@utils/media-variant'
-import { getBranchKindLabel, groupTimelineByAnchor } from './helpers'
+import { groupTimelineByAnchor } from './helpers'
+import TimelineOrderToggle from './order-toggle.astro'
+import TimelineBranch from './timeline-branch.astro'
+import TimelineMainEntry from './timeline-main-entry.astro'
 
 interface Props {
   timeline: AnimeTimeline
@@ -34,14 +31,24 @@ interface Props {
 const { timeline } = Astro.props as Props
 const groups = groupTimelineByAnchor(timeline)
 const total = timeline.main.length + timeline.branches.length
+const current = timeline.main.find((entry) => entry.isCurrent)
+const isStory = timeline.order.active === 'story'
 ---
 
 {
   groups.length > 0 && (
     <DetailSection id="timeline" title="Timeline">
-      <p slot="meta" class="plate-label">
-        {total} titles, in airing order
-      </p>
+      <div slot="meta" class="flex flex-wrap items-center gap-3">
+        {current && (
+          <TimelineOrderToggle
+            order={timeline.order}
+            baseHref={`${current.href}/timeline`}
+          />
+        )}
+        <p class="plate-label">
+          {total} titles, in {isStory ? 'story' : 'airing'} order
+        </p>
+      </div>
       <div class="@container">
       <ol class="flex flex-col">
         {groups.map(({ entry, branches }) => (
@@ -62,95 +69,13 @@ const total = timeline.main.length + timeline.branches.length
               <span class="bg-border-strong w-0.5 flex-1" />
             </div>
             <div class="pt-3 pb-6">
-              <a
-                href={entry.href}
-                title={entry.titleEnglish ?? undefined}
-                aria-current={entry.isCurrent ? 'page' : undefined}
-                class:list={[
-                  'group focus-visible:outline-focus flex items-center gap-4 border p-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none',
-                  entry.isCurrent
-                    ? 'border-editorial-accent bg-surface-raised'
-                    : 'border-border hover:bg-surface-raised',
-                ]}
-              >
-                <span class="bg-surface relative aspect-[2/3] w-[3.25rem] shrink-0 overflow-hidden rounded-[2px]">
-                  <Picture
-                    imageUrl={entry.smallImageUrl}
-                    smallImageUrl={toLqipUrl(entry.smallImageUrl)}
-                    sizes="52px"
-                    widths={MEDIA_THUMB_WIDTHS}
-                    imageStyles="size-full"
-                    width={52}
-                    height={78}
-                    alt=""
-                  />
-                </span>
-                <span class="flex min-w-0 flex-1 flex-col gap-1.5">
-                  <span class="text-on-surface text-[15px] leading-snug font-bold">
-                    {entry.title}
-                  </span>
-                  <span class="font-label text-on-surface-subtle text-[11px] tracking-[0.1em] uppercase">
-                    {formatWatchOrderPosition(entry.position, timeline.main.length)} · {getWatchOrderMeta(entry)}
-                  </span>
-                </span>
-                {entry.isCurrent && (
-                  <span class="bg-editorial-ink text-surface font-label shrink-0 px-2 py-0.5 text-[10px] tracking-[0.16em] uppercase">
-                    Now viewing
-                  </span>
-                )}
-              </a>
+              <TimelineMainEntry entry={entry} total={timeline.main.length} />
             </div>
             {branches.length > 0 && (
               <ul class="col-start-2 flex flex-col gap-2 pb-6 @3xl:col-start-3 @3xl:pt-[3.1rem]">
                 {branches.map((branch) => (
                   <li>
-                    <a
-                      href={branch.href}
-                      title={branch.titleEnglish ?? undefined}
-                      class:list={[
-                        'focus-visible:outline-focus flex items-center gap-2.5 border p-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none',
-                        branch.kind === 'side-story'
-                          ? 'border-warning/40 bg-warning/5 hover:bg-warning/10'
-                          : 'border-border-strong hover:bg-surface-raised border-dashed',
-                      ]}
-                    >
-                      <span
-                        aria-hidden="true"
-                        class:list={[
-                          'w-4 shrink-0 border-t-2',
-                          branch.kind === 'side-story'
-                            ? 'border-warning'
-                            : 'border-border-strong border-dashed',
-                        ]}
-                      />
-                      <span class="bg-surface relative aspect-[2/3] w-[2.125rem] shrink-0 overflow-hidden rounded-[2px]">
-                        <Picture
-                          imageUrl={branch.smallImageUrl}
-                          smallImageUrl={toLqipUrl(branch.smallImageUrl)}
-                          sizes="34px"
-                          widths={MEDIA_THUMB_WIDTHS}
-                          imageStyles="size-full"
-                          width={34}
-                          height={51}
-                          alt=""
-                        />
-                      </span>
-                      <span class="flex min-w-0 flex-col gap-1">
-                        <span
-                          class:list={[
-                            'font-label text-[10px] tracking-[0.14em] uppercase',
-                            branch.kind === 'side-story'
-                              ? 'text-warning'
-                              : 'text-on-surface-subtle',
-                          ]}
-                        >
-                          {getBranchKindLabel(branch.kind)} · {getWatchOrderMeta(branch)}
-                        </span>
-                        <span class="text-on-surface-muted text-sm leading-snug">
-                          {branch.title}
-                        </span>
-                      </span>
-                    </a>
+                    <TimelineBranch branch={branch} />
                   </li>
                 ))}
               </ul>

@@ -19,6 +19,7 @@ import {
   isAnimeTabAvailable,
 } from '@anime/utils/anime-detail-tab'
 import { loadAnimeDetailSections } from '@anime/utils/load-anime-detail-sections'
+import { parseAnimeTimelineOrder } from '@anime/utils/anime-timeline-order'
 import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
 import { ShareButton } from '@shared/components'
 import { AddToList } from '@user/components'
@@ -35,7 +36,10 @@ const userId = Astro.locals.user?.id
 const [sections, listState] =
   resolved.kind === 'ok'
     ? await Promise.all([
-        loadAnimeDetailSections(resolved.anime.malId),
+        loadAnimeDetailSections(
+          resolved.anime.malId,
+          parseAnimeTimelineOrder(Astro.url.searchParams.get('order'))
+        ),
         getAnimeListState(userId, resolved.anime.malId),
       ])
     : [null, null]

@@ -78,4 +78,5 @@ export type {
   AnimeTimeline,
   AnimeTimelineBranch,
   AnimeTimelineBranchKind,
+  AnimeTimelineOrder,
 } from './anime-timeline.d-types'

@@ -18,6 +18,7 @@ import {
   parseAnimeDetailTab,
 } from '@anime/utils/anime-detail-tab'
 import { loadAnimeDetailSections } from '@anime/utils/load-anime-detail-sections'
+import { parseAnimeTimelineOrder } from '@anime/utils/anime-timeline-order'
 import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
 
 export const partial = true
@@ -32,7 +33,10 @@ const resolution = tab
   : ({ kind: 'not-found' } as const)
 const sections =
   resolution.kind === 'ok'
-    ? await loadAnimeDetailSections(resolution.anime.malId)
+    ? await loadAnimeDetailSections(
+        resolution.anime.malId,
+        parseAnimeTimelineOrder(Astro.url.searchParams.get('order'))
+      )
     : null
 const panel =
   resolution.kind === 'ok' &&

@@ -14,3 +14,9 @@ export type TimelineBranchRow = WatchOrderRow & {
   /** `anime.members` (MAL popularity). */
   members: number | null
 }
+
+/** A reciprocal Sequel/Prequel link: `fromMalId` comes before `toMalId`. */
+export type TimelineStoryEdge = {
+  fromMalId: number
+  toMalId: number
+}

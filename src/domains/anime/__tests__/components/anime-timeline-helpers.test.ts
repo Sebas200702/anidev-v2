@@ -128,9 +128,12 @@ describe('getCompactTimelineMeta', () => {
   })
 })
 
+const order = { active: 'release', storyAvailable: false } as const
+
 describe('groupTimelineByAnchor', () => {
   it('attaches each branch to its anchor entry, keeping branch order', () => {
     const groups = groupTimelineByAnchor({
+      order,
       main: main(3, 1),
       branches: [branch(1, 20), branch(2, 10), branch(3, 20)],
     })
@@ -143,6 +146,7 @@ describe('groupTimelineByAnchor', () => {
 
   it('keeps branches whose anchor left the chain on the first entry', () => {
     const groups = groupTimelineByAnchor({
+      order,
       main: main(2, 1),
       branches: [branch(1, 999)],
     })
@@ -151,7 +155,7 @@ describe('groupTimelineByAnchor', () => {
 
   it('returns no groups without a main path', () => {
     expect(
-      groupTimelineByAnchor({ main: [], branches: [branch(1, 1)] })
+      groupTimelineByAnchor({ main: [], branches: [branch(1, 1)], order })
     ).toEqual([])
   })
 })

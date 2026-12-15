@@ -13,15 +13,16 @@ vi.mock('@media/mappers/media-url', () => ({
     `/media/anime/${entity_id}`,
 }))
 
-const { getSequelChain, getBranches } = vi.hoisted(() => ({
+const { getSequelChain, getBranches, getStoryEdges } = vi.hoisted(() => ({
   getSequelChain: vi.fn(),
   getBranches: vi.fn(),
+  getStoryEdges: vi.fn(),
 }))
 vi.mock('@anime/repositories/anime-watch-order', () => ({
   animeWatchOrderRepository: { getSequelChain },
 }))
 vi.mock('@anime/repositories/anime-timeline', () => ({
-  animeTimelineRepository: { getBranches },
+  animeTimelineRepository: { getBranches, getStoryEdges },
 }))
 
 const { animeTimelineService } = await import('@anime/services/anime-timeline')
@@ -47,6 +48,7 @@ const branchRow = (malId: number, anchorMalId: number) => ({
 beforeEach(() => {
   vi.clearAllMocks()
   getBranches.mockResolvedValue([])
+  getStoryEdges.mockResolvedValue([])
 })
 
 describe('animeTimelineService.getTimeline', () => {
@@ -76,6 +78,7 @@ describe('animeTimelineService.getTimeline', () => {
     expect(await animeTimelineService.getTimeline(1)).toEqual({
       main: [],
       branches: [],
+      order: { active: 'release', storyAvailable: false },
     })
   })
 
@@ -92,6 +95,7 @@ describe('animeTimelineService.getTimeline', () => {
     expect(await animeTimelineService.getTimeline(2)).toEqual({
       main: [],
       branches: [],
+      order: { active: 'release', storyAvailable: false },
     })
     expect(getBranches).not.toHaveBeenCalled()
   })
@@ -99,5 +103,60 @@ describe('animeTimelineService.getTimeline', () => {
   it('propagates repository failures', async () => {
     getSequelChain.mockRejectedValue(new Error('db down'))
     await expect(animeTimelineService.getTimeline(1)).rejects.toThrow('db down')
+  })
+
+  it('keeps the release order by default and flags story availability', async () => {
+    getSequelChain.mockResolvedValue([row(10, 2020), row(11, 2021)])
+    getStoryEdges.mockResolvedValue([{ fromMalId: 11, toMalId: 10 }])
+
+    const timeline = await animeTimelineService.getTimeline(10)
+
+    expect(getStoryEdges).toHaveBeenCalledWith([10, 11])
+    expect(timeline.main.map((e) => e.malId)).toEqual([10, 11])
+    expect(timeline.order).toEqual({ active: 'release', storyAvailable: true })
+  })
+
+  it('orders the main path by story when asked', async () => {
+    getSequelChain.mockResolvedValue([row(10, 2020), row(11, 2021)])
+    getStoryEdges.mockResolvedValue([{ fromMalId: 11, toMalId: 10 }])
+
+    const timeline = await animeTimelineService.getTimeline(10, 'story')
+
+    expect(
+      timeline.main.map((e) => [e.malId, e.position, e.isCurrent])
+    ).toEqual([
+      [11, 1, false],
+      [10, 2, true],
+    ])
+    expect(timeline.order.active).toBe('story')
+  })
+
+  it('has no story order when both orders match', async () => {
+    getSequelChain.mockResolvedValue([row(1, 2013), row(2, 2017)])
+    getStoryEdges.mockResolvedValue([{ fromMalId: 1, toMalId: 2 }])
+
+    const timeline = await animeTimelineService.getTimeline(1, 'story')
+
+    expect(timeline.order).toEqual({ active: 'release', storyAvailable: false })
+  })
+
+  it('falls back to release order on contradicting edges', async () => {
+    getSequelChain.mockResolvedValue([row(1, 2013), row(2, 2017)])
+    getStoryEdges.mockResolvedValue([
+      { fromMalId: 1, toMalId: 2 },
+      { fromMalId: 2, toMalId: 1 },
+    ])
+
+    const timeline = await animeTimelineService.getTimeline(1, 'story')
+
+    expect(timeline.main.map((e) => e.malId)).toEqual([1, 2])
+    expect(timeline.order).toEqual({ active: 'release', storyAvailable: false })
+  })
+
+  it('skips the edge query for a standalone title', async () => {
+    getSequelChain.mockResolvedValue([row(1, 2013)])
+    getBranches.mockResolvedValue([branchRow(9, 1)])
+    await animeTimelineService.getTimeline(1, 'story')
+    expect(getStoryEdges).not.toHaveBeenCalled()
   })
 })

@@ -24,6 +24,7 @@ const sections = {
   related: animeRelatedFixture,
 }
 
+const order = { active: 'release', storyAvailable: false } as const
 const ids = (timeline: Parameters<typeof hasAnimeTimeline>[0]) =>
   getAvailableTabs({ ...sections, timeline }).map(({ id }) => id)
 
@@ -36,7 +37,7 @@ describe('timeline tab', () => {
   })
 
   it('is hidden when the timeline is empty or missing', () => {
-    expect(ids({ main: [], branches: [] })).not.toContain('timeline')
+    expect(ids({ main: [], branches: [], order })).not.toContain('timeline')
     expect(ids(undefined)).not.toContain('timeline')
   })
 
@@ -46,11 +47,12 @@ describe('timeline tab', () => {
       hasAnimeTimeline({
         main: only ? [only] : [],
         branches: animeTimelineFixture.branches,
+        order,
       })
     ).toBe(animeTimelineFixture.branches.length > 0)
-    expect(hasAnimeTimeline({ main: only ? [only] : [], branches: [] })).toBe(
-      false
-    )
+    expect(
+      hasAnimeTimeline({ main: only ? [only] : [], branches: [], order })
+    ).toBe(false)
   })
 
   it('parses and builds the tab URL', () => {

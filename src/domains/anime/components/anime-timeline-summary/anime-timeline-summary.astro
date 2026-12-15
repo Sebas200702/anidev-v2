@@ -26,6 +26,8 @@ import {
   pickSummaryBranches,
   TIMELINE_ROLE_LABELS,
 } from './helpers'
+import { TimelineOrderToggle } from '@anime/components/anime-timeline'
+import { withTimelineOrder } from '@anime/utils/anime-timeline-order'
 import TimelineRow from './timeline-row.astro'
 
 interface Props {
@@ -35,7 +37,7 @@ interface Props {
 }
 
 const { timeline, fullHref } = Astro.props as Props
-const { main, branches } = timeline
+const { main, branches, order } = timeline
 const rows = main.length >= 2 ? getTimelineWindow(main) : []
 const current = main.find((entry) => entry.isCurrent)
 const span = getTimelineSpan(main)
@@ -59,10 +61,15 @@ const colsFor = (count: number) =>
     <DetailSection
       id="timeline"
       title="Timeline"
-      viewAllHref={fullHref}
+      viewAllHref={withTimelineOrder(fullHref, order.active)}
       viewAllLabel={`Full timeline · ${total}`}
     >
       <div class="@container flex flex-col gap-4">
+        {current && (
+          <div class="flex justify-end">
+            <TimelineOrderToggle order={order} baseHref={current.href} />
+          </div>
+        )}
         {main.length >= 2 && (
           <div class="flex flex-col gap-2">
             <ol aria-hidden="true" class="flex gap-1">

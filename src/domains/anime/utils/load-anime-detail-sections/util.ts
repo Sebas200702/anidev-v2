@@ -15,6 +15,7 @@ import { animeRelatedService } from '@anime/services/anime-related'
 import { animeStaffService } from '@anime/services/anime-staff'
 import { animeTimelineService } from '@anime/services/anime-timeline'
 import { animeWatchOrderService } from '@anime/services/anime-watch-order'
+import type { AnimeTimelineOrder } from '@anime/types'
 import { logger } from '@utils/logger-util'
 import { collectRelatedIds, pairRelatedCards } from './related'
 import type { AnimeDetailSections } from './types'
@@ -34,6 +35,7 @@ const settle = <T>(result: PromiseSettledResult<T>, section: string) => {
  * the related-work cards (their ids come from the aggregate).
  *
  * @param malId - Validated MyAnimeList identifier
+ * @param timelineOrder - Order of the timeline's main path (default `release`)
  * @returns The sections, or `null` when the full aggregate is unavailable
  *
  * @remarks
@@ -45,7 +47,8 @@ const settle = <T>(result: PromiseSettledResult<T>, section: string) => {
  * hides it instead of failing the page.
  */
 export const loadAnimeDetailSections = async (
-  malId: number
+  malId: number,
+  timelineOrder: AnimeTimelineOrder = 'release'
 ): Promise<AnimeDetailSections | null> => {
   const [full, characters, staff, media, episodes, watchOrder, timeline] =
     await Promise.allSettled([
@@ -63,7 +66,7 @@ export const loadAnimeDetailSections = async (
         limit: ANIME_DETAIL_EPISODES_LIMIT,
       }),
       animeWatchOrderService.getWatchOrder(malId),
-      animeTimelineService.getTimeline(malId),
+      animeTimelineService.getTimeline(malId, timelineOrder),
     ])
 
   const fullValue = settle(full, 'full')
@@ -83,6 +86,10 @@ export const loadAnimeDetailSections = async (
     media: settle(media, 'media')?.value.list ?? null,
     related: relatedCards ? pairRelatedCards(labels, relatedCards) : null,
     watchOrder: settle(watchOrder, 'watch-order') ?? [],
-    timeline: settle(timeline, 'timeline') ?? { main: [], branches: [] },
+    timeline: settle(timeline, 'timeline') ?? {
+      main: [],
+      branches: [],
+      order: { active: 'release', storyAvailable: false },
+    },
   }
 }

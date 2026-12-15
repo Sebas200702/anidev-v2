@@ -32,6 +32,7 @@ const branch = (
 
 export const animeTimelineFixture: AnimeTimeline = {
   main: animeWatchOrderFixture.slice(0, 4),
+  order: { active: 'release', storyAvailable: true },
   branches: [
     branch(
       1735,

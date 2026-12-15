@@ -7,7 +7,7 @@ import { db } from '@db/client'
 import { safeAnimeFloor } from '@anime/repositories/parental-floor'
 import { dbError } from '@shared/errors/db-errors'
 import { sql } from 'drizzle-orm'
-import type { TimelineBranchRow } from './types'
+import type { TimelineBranchRow, TimelineStoryEdge } from './types'
 
 const BRANCH_ROW_LIMIT = 200
 
@@ -79,6 +79,49 @@ export const animeTimelineRepository = {
       throw dbError(
         '[GET_TIMELINE_BRANCHES]',
         { anchors: chainMalIds.length },
+        error
+      )
+    }
+  },
+  /**
+   * Loads the reciprocal Sequel/Prequel edges among `chainMalIds`.
+   *
+   * @param chainMalIds - Main-path titles
+   * @returns `before -> after` edges (one SQL query)
+   *
+   * @throws {InfraError} (`[GET_TIMELINE_STORY_EDGES]`)
+   *
+   * @remarks
+   * An edge counts only when A has `Sequel` B and B has `Prequel` A, which
+   * drops one-sided junk links.
+   */
+  async getStoryEdges(
+    chainMalIds: readonly number[]
+  ): Promise<TimelineStoryEdge[]> {
+    if (chainMalIds.length < 2) return []
+    const ids = sql.join(
+      chainMalIds.map((id) => sql`${id}`),
+      sql`, `
+    )
+    try {
+      const { rows } = await db.execute<TimelineStoryEdge>(sql`
+        SELECT s.anime_id AS "fromMalId", s.related_anime_id AS "toMalId"
+        FROM anime_relation s
+        WHERE s.relation_type = 'Sequel'
+          AND s.anime_id IN (${ids})
+          AND s.related_anime_id IN (${ids})
+          AND EXISTS (
+            SELECT 1 FROM anime_relation p
+            WHERE p.relation_type = 'Prequel'
+              AND p.anime_id = s.related_anime_id
+              AND p.related_anime_id = s.anime_id
+          )
+      `)
+      return rows
+    } catch (error) {
+      throw dbError(
+        '[GET_TIMELINE_STORY_EDGES]',
+        { titles: chainMalIds.length },
         error
       )
     }

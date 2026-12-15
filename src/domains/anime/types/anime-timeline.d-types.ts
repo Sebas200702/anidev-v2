@@ -18,9 +18,17 @@ export interface AnimeTimelineBranch
   members: number | null
 }
 
-/** The universe of an anime, in airing order. */
+/** Order of the main path. */
+export type AnimeTimelineOrder = 'release' | 'story'
+
+/** The universe of an anime; the main path follows `order.active`. */
 export interface AnimeTimeline {
-  /** Sequel chain; position 1..n, `isCurrent` set. */
+  /** Sequel chain; position 1..n in the active order, `isCurrent` set. */
   main: AnimeWatchOrderEntry[]
   branches: AnimeTimelineBranch[]
+  order: {
+    active: AnimeTimelineOrder
+    /** Story order differs from release order (the toggle shows). */
+    storyAvailable: boolean
+  }
 }

@@ -4,3 +4,4 @@
  * @module domains/anime/mappers/anime-timeline
  */
 export * from './mapper'
+export * from './story-order'

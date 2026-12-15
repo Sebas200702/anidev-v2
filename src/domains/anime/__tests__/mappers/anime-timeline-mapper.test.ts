@@ -44,7 +44,7 @@ describe('mapTimelineBranches', () => {
       [11, 'alternative', 1],
     ])
     expect(out[0]).toMatchObject({
-      href: '/anime/10',
+      href: '/anime/10/anime-10',
       smallImageUrl: '/media/anime/10',
     })
     expect(out[0].members).toBe(1234)
