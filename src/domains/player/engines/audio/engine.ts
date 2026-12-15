@@ -68,6 +68,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
       const previous = elements.getActive()
       if (element !== previous) previous.pause()
       elements.activate(element)
+      picture.sync()
       element.src = getItemUrl(target, mode)
       element.playbackRate = rate
       const ready = waitForLoad({

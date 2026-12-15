@@ -30,6 +30,13 @@ describe('music engine picture fade', () => {
     expect(video.style.opacity).toBe('1')
   })
 
+  it('hides a warming engine whose video did not exist yet', async () => {
+    const { engine, video, loadItem } = createMusicRig()
+    engine.fadeTo?.(0, 0)
+    await loadItem(videoItem())
+    expect(video.style.opacity).toBe('0')
+  })
+
   it('keeps the picture when the volume is muted', async () => {
     const { engine, video, loadItem } = createMusicRig()
     await loadItem(videoItem())
