@@ -4,7 +4,8 @@
  *
  * @module domains/player/components/LyricsStage/DockedCover
  * @remarks Sized against the 16:9 frame (the figure draws a 280 px cover in
- * a 1040 px frame); phones keep the whole frame for the lyrics.
+ * a 1040 px frame); phones keep the whole frame for the lyrics, and keep
+ * the cover only while there are no lyrics to read.
  */
 
 import { withArtworkWidth } from '@player/utils/artwork-width'
@@ -15,6 +16,8 @@ export interface DockedCoverProps {
   artist?: string
   series?: string
   artworkUrl?: string
+  /** No lyrics to read (loading, missing, failed): shown on phones too. */
+  isPinned?: boolean
 }
 
 /** Cover, title and credits, left of the lyrics. */
@@ -23,7 +26,11 @@ export function DockedCover(props: Readonly<DockedCoverProps>) {
   return (
     <div
       data-lyrics-cover
-      className="flex w-[27%] shrink-0 flex-col justify-center gap-4 max-sm:hidden"
+      className={`flex w-[27%] shrink-0 flex-col justify-center gap-4 ${
+        props.isPinned
+          ? 'max-sm:ml-4 max-sm:w-[34%] max-sm:gap-2'
+          : 'max-sm:hidden'
+      }`}
     >
       {props.artworkUrl ? (
         <img
