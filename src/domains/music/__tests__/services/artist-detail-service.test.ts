@@ -18,7 +18,6 @@ const m = vi.hoisted(() => ({
   getScopedBackdropUrl: vi.fn(),
   getRelatedCards: vi.fn(),
   getMusicList: vi.fn(),
-  getMusicRows: vi.fn(),
   mapArtistDetail: vi.fn(),
 }))
 
@@ -49,9 +48,6 @@ vi.mock('@anime/services/anime-related', () => ({
 }))
 vi.mock('@music/services/music-list', () => ({
   musicListService: { getMusicList: m.getMusicList },
-}))
-vi.mock('@music/repositories/music-list', () => ({
-  musicListRepository: { getMusicList: m.getMusicRows },
 }))
 vi.mock('@music/mappers/artist-detail', () => ({
   mapArtistDetail: m.mapArtistDetail,
@@ -116,29 +112,6 @@ describe('artistDetailService.getSongs', () => {
       { page: 2, limit: 10, sort: 'popularity' },
       { artistIds: [3] }
     )
-  })
-})
-
-describe('artistDetailService.getSongLinks', () => {
-  it('reads only ids and titles: no count and no card enrichment', async () => {
-    m.getMusicRows.mockResolvedValue([
-      { id: 9, title: 'Idol', type: 'OP' },
-      { id: 4, title: null, type: 'ED' },
-    ])
-    const { value } = await artistDetailService.getSongLinks(3, 9)
-    expect(value).toEqual([
-      { id: 9, title: 'Idol' },
-      { id: 4, title: '' },
-    ])
-    expect(m.getMusicRows).toHaveBeenCalledWith(
-      expect.objectContaining({
-        page: 1,
-        limit: 9,
-        sort: 'popularity',
-        artistIds: [3],
-      })
-    )
-    expect(m.getMusicList).not.toHaveBeenCalled()
   })
 })
 

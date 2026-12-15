@@ -1,0 +1,60 @@
+---
+/**
+ * MangaPageActions — the buttons of a manga page hero: read, add to queue
+ * and share.
+ *
+ * @module domains/manga/components/manga-page-actions
+ * @remarks Presentational: the page route passes the manga, its chapters
+ * state and the links. The queue button adds in the language of the listed
+ * chapters (the page's language when none are listed).
+ */
+import { QueueAddButton } from '@components/queue-add-button'
+import { ShareButton } from '@shared/components'
+import { MangaReadButton } from '@manga/components/manga-read-button'
+import type { MangaChaptersState } from '@manga/services/manga-chapters'
+
+interface Props {
+  malId: number
+  /** Display title of the manga (the reader's when it has one). */
+  title: string
+  artworkUrl?: string
+  mangaType?: string
+  chapters: MangaChaptersState
+  language?: string
+  chaptersHref: string
+  shareUrl: string
+}
+
+const {
+  malId,
+  title,
+  artworkUrl,
+  mangaType,
+  chapters,
+  language,
+  chaptersHref,
+  shareUrl,
+} = Astro.props as Props
+---
+
+<MangaReadButton
+  malId={malId}
+  state={chapters}
+  chaptersHref={chaptersHref}
+  language={language}
+  title={title}
+  artworkUrl={artworkUrl}
+  mangaType={mangaType}
+/>
+<QueueAddButton
+  request={{
+    kind: 'manga',
+    malId,
+    title,
+    artworkUrl,
+    mangaType,
+    language: chapters.chapters[0]?.language ?? language,
+  }}
+  variant="hero"
+/>
+<ShareButton url={shareUrl} title={title} />

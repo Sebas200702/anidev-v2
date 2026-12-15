@@ -12,7 +12,7 @@
  */
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import { MangaPage } from '@manga/components/manga-page'
-import { MangaReadButton } from '@manga/components/manga-read-button'
+import { MangaPageActions } from '@manga/components/manga-page-actions'
 import {
   MANGA_LANGUAGE_COOKIE,
   parseLanguagePreference,
@@ -35,8 +35,6 @@ import {
 } from '@manga/utils/manga-page'
 import type { MangaPageTab } from '@manga/utils/manga-page'
 import Base from '@layouts/base-layout.astro'
-import { ShareButton } from '@shared/components'
-import { QueueAddButton } from '@components/queue-add-button'
 import {
   buildEntityHref,
   buildEntityTabs,
@@ -116,27 +114,16 @@ const target = page && {
         chapterBasePath={buildEntityHref(target, 'chapters')}
       >
         <Fragment slot="actions">
-          <MangaReadButton
+          <MangaPageActions
             malId={page.full.malId}
-            state={chapters}
-            chaptersHref={buildEntityHref(target, 'chapters')}
-            language={language}
-            title={readerProps?.title}
+            title={readerProps?.title ?? page.full.title}
             artworkUrl={readerProps?.artworkUrl}
             mangaType={readerProps?.mangaType}
+            chapters={chapters}
+            language={language}
+            chaptersHref={buildEntityHref(target, 'chapters')}
+            shareUrl={Astro.url.href}
           />
-          <QueueAddButton
-            request={{
-              kind: 'manga',
-              malId: page.full.malId,
-              title: readerProps?.title ?? page.full.title,
-              artworkUrl: readerProps?.artworkUrl,
-              mangaType: readerProps?.mangaType,
-              language: chapters.chapters[0]?.language ?? language,
-            }}
-            variant="hero"
-          />
-          <ShareButton url={Astro.url.href} title={page.full.title} />
         </Fragment>
       </MangaPage>
     </Base>
