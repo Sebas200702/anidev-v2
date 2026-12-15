@@ -39,6 +39,17 @@ export const createVideoElement = (): HTMLVideoElement => {
   return video
 }
 
+/**
+ * Gives `video` the surface background only while it has a frame: dark
+ * letterboxing, yet transparent while a crossfading track has not painted.
+ */
+export const backOnceItPaints = (video: HTMLVideoElement) => {
+  const back = () => video.classList.add('bg-surface')
+  video.addEventListener('loadeddata', back)
+  video.addEventListener('canplay', back)
+  video.addEventListener('emptied', () => video.classList.remove('bg-surface'))
+}
+
 /** `localStorage`, or `undefined` when the browser blocks it. */
 export const getStorage = () => {
   try {
