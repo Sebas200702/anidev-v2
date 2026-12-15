@@ -10,12 +10,14 @@
  */
 import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
-import { toLqipUrl } from '@utils/media-variant'
+import { mediaWidthsUpTo, toLqipUrl } from '@utils/media-variant'
 import type { SongLink, ThemeLink } from '@music/mappers/song-details'
 
 interface Props {
   songs: readonly (SongLink | ThemeLink)[]
 }
+
+const COVER_WIDTHS = mediaWidthsUpTo(480)
 
 const { songs } = Astro.props as Props
 ---
@@ -39,7 +41,7 @@ const { songs } = Astro.props as Props
           >
             <span class="border-border-strong rounded-editorial size-12 shrink-0 overflow-hidden border">
               {song.imageUrl ? (
-                <Picture imageUrl={song.imageUrl} smallImageUrl={toLqipUrl(song.imageUrl)} alt="" imageStyles="size-full object-cover" width={48} height={48} />
+                <Picture imageUrl={song.imageUrl} smallImageUrl={toLqipUrl(song.imageUrl)} alt="" imageStyles="size-full object-cover" width={48} height={48} sizes="48px" widths={COVER_WIDTHS} />
               ) : (
                 <MediaPlaceholder kind="music-cover" tier="small" />
               )}

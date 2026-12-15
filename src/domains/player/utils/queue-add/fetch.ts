@@ -47,10 +47,20 @@ const toEpisode = (
   }
 }
 
+/** The episodes of one page, in order. */
+const toEpisodes = (body: EpisodesPage | undefined): PickerEpisode[] =>
+  (body?.data ?? []).flatMap((row) => {
+    const episode = toEpisode(row)
+    return episode ? [episode] : []
+  })
+
 /**
- * Reads the episodes of `malId` in order, page by page, keeping at most
+ * Reads the episodes of `malId` in order, keeping at most
  * {@link QUEUE_ADD_LIMIT}.
  *
+ * @remarks Page 1 gives the total; the remaining pages (up to the limit) are
+ * then asked for together. A later page that fails is left out. Without a
+ * total the pages are read one by one while `hasNext` holds.
  * @returns The episodes and the anime's episode count, or `undefined` when
  * the first page failed
  */
@@ -58,27 +68,30 @@ export const fetchAnimeEpisodes = async (
   malId: number,
   fetcher: Fetcher = defaultFetcher
 ): Promise<{ episodes: PickerEpisode[]; total: number } | undefined> => {
-  const episodes: PickerEpisode[] = []
-  let total = 0
-  let page = 1
-  while (episodes.length < QUEUE_ADD_LIMIT) {
-    const body = await readJson<EpisodesPage>(
+  const readPage = (page: number) =>
+    readJson<EpisodesPage>(
       fetcher,
       `/api/anime/${malId}/episodes?page=${page}&limit=${EPISODE_PAGE_SIZE}`
     )
-    if (!body) {
-      if (page === 1) return undefined
-      break
+  const first = await readPage(1)
+  if (!first) return undefined
+  const total = first.meta?.total
+  const maxPages = Math.ceil(QUEUE_ADD_LIMIT / EPISODE_PAGE_SIZE)
+  const episodes = toEpisodes(first)
+  if (typeof total === 'number') {
+    const pages = Math.min(Math.ceil(total / EPISODE_PAGE_SIZE), maxPages)
+    const rest = await Promise.all(
+      Array.from({ length: Math.max(pages - 1, 0) }, (_, i) => readPage(i + 2))
+    )
+    for (const body of rest) episodes.push(...toEpisodes(body))
+  } else {
+    let body: EpisodesPage | undefined = first
+    for (let page = 2; body?.meta?.hasNext && page <= maxPages; page++) {
+      body = await readPage(page)
+      episodes.push(...toEpisodes(body))
     }
-    total = body.meta?.total ?? total
-    for (const row of body.data ?? []) {
-      const episode = toEpisode(row)
-      if (episode) episodes.push(episode)
-    }
-    if (!body.meta?.hasNext) break
-    page += 1
   }
-  return { episodes: episodes.slice(0, QUEUE_ADD_LIMIT), total }
+  return { episodes: episodes.slice(0, QUEUE_ADD_LIMIT), total: total ?? 0 }
 }
 
 interface ChaptersBody {

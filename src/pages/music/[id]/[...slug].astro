@@ -25,8 +25,8 @@ import { ShareButton } from '@shared/components'
 
 /** Hero cover width (the mockup's 240 px, twice for dense screens). */
 const HERO_COVER_WIDTH = 480
-/** Cover width of the section rows. */
-const ROW_COVER_WIDTH = 96
+/** Base cover width of the section rows; `srcset` covers the rest. */
+const ROW_COVER_WIDTH = 320
 
 const resolved = await resolveMusicPage({
   id: Astro.params.id,
@@ -89,7 +89,7 @@ const themeLabel = details.typeCode === 'UNK' ? undefined : details.typeCode
         request={{ kind: 'music', audioUrl, title: details.title, artist, artworkUrl: coverUrl }}
         variant="hero"
       />
-      <ShareButton url={Astro.url.href} title={details.title} />
+      <ShareButton url={new URL(canonical, Astro.url).href} title={details.title} />
     </Fragment>
   </SongDetails>
 </Base>
