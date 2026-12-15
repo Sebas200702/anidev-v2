@@ -7,7 +7,6 @@
  * the same lyric view the dock uses; a downward swipe on the header, the
  * close button and Escape close it.
  */
-import { usePlayerStore } from '@player/stores/use-player-store'
 import { selectCanNext } from '@player/stores/use-player-store/selectors'
 import { dispatch } from '@player/commands'
 import { LyricsStage } from '@player/components/LyricsStage'
@@ -17,6 +16,7 @@ import {
   usePlaybackDuration,
   usePlaybackPosition,
   usePlaybackStatus,
+  usePlayerStore,
 } from '@player/stores/use-player-store'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { formatClock } from '@player/utils/format-time'

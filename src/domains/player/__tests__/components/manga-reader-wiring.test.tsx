@@ -147,6 +147,10 @@ const openView = async (view: string) => {
     openSettings()
     pushSettingsView(view)
   })
+  // The manga tree loads on its own chunk the first time the aside opens.
+  await vi.waitFor(() =>
+    expect(document.querySelector('[data-settings-aside]')).not.toBeNull()
+  )
 }
 const openReading = () => openView('reading')
 

@@ -3,6 +3,7 @@
  *
  * @module domains/music/utils/load-song-page/util
  */
+import { buildCatalogHref } from '@utils/entity-route'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { MUSIC_COVER_WIDTH } from '@music/constants'
 import { mapSongPageBlocks } from '@music/mappers/song-page-blocks'
@@ -41,18 +42,26 @@ export const loadSongPage = async (
   musicId: number,
   details: MusicDetails
 ): Promise<SongPageData> => {
-  const [first] = await animeMusicRepository
-    .findFirstAnimeByMusicIds([musicId])
-    .catch(() => [])
-  const anime = first
-    ? { malId: first.malId, title: first.title, href: `/anime/${first.malId}` }
-    : undefined
   const credited = details.artist.find(({ id }) => id !== undefined)
   const artistId = credited?.id
-  const [themes, artist, songs] = await Promise.all([
-    anime
-      ? optional(getMusicByAnimeId(anime.malId).then(({ value }) => value))
-      : null,
+  // The artist lookups start with the anime one; only the themes wait for it.
+  const animeAndThemes = animeMusicRepository
+    .findFirstAnimeByMusicIds([musicId])
+    .catch(() => [])
+    .then(async ([first]) => {
+      if (!first) return { anime: undefined, themes: null }
+      const anime = {
+        malId: first.malId,
+        title: first.title,
+        href: buildCatalogHref('anime', first.malId, first.title),
+      }
+      const themes = await optional(
+        getMusicByAnimeId(anime.malId).then(({ value }) => value)
+      )
+      return { anime, themes }
+    })
+  const [{ anime, themes }, artist, songs] = await Promise.all([
+    animeAndThemes,
     artistId
       ? optional(
           artistDetailService.getDetail(artistId).then(({ value }) => value)
