@@ -18,6 +18,8 @@ export interface PictureFade {
   fade(target: number, durationMs: number): void
   /** A volume set after a fade to silence shows the picture again. */
   onVolume(value: number): void
+  /** Applies the current state to a video created after the fade. */
+  sync(): void
 }
 
 /** Creates the picture fade over the engine's elements. */
@@ -33,6 +35,9 @@ export const createPictureFade = (elements: MusicElements): PictureFade => {
     fade(target, durationMs) {
       isFadedOut = target <= 0
       show(!isFadedOut, durationMs)
+    },
+    sync() {
+      if (isFadedOut) show(false, 0)
     },
     onVolume(value) {
       if (!isFadedOut || value <= 0) return

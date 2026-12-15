@@ -32,9 +32,10 @@ export const createVideoElement = (): HTMLVideoElement => {
   const video = document.createElement('video')
   video.preload = 'auto'
   video.playsInline = true
-  // Stacked in the surface so a crossfade dissolves one picture into the next.
+  // Stacked and transparent until its first frame, so a crossfade dissolves
+  // one picture into the next instead of flashing a dark box.
   video.className =
-    'bg-surface absolute inset-0 size-full object-contain transition-opacity ease-linear'
+    'absolute inset-0 size-full object-contain transition-opacity ease-linear'
   return video
 }
 
