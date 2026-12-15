@@ -12,6 +12,7 @@
 import { dispatch } from '@player/commands'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { parseDockItem } from '@player/utils/dock-item'
+import { endDockHandoff, onDockHandoffEnd } from '@player/utils/dock-handoff'
 import { useEffect, useState } from 'react'
 import { applyDockMode } from './apply-dock-mode'
 import { type DockRefs, EMPTY, readInitialDock, scanDock } from './dock-scan'
@@ -61,7 +62,11 @@ export const useDock = (): DockRefs => {
       )
       unfreezeLayer()
     }
-    const onPageLoad = () => scan(true)
+    const onPageLoad = () => {
+      endDockHandoff()
+      scan(true)
+    }
+    const stopHandoff = onDockHandoffEnd(() => apply(false))
     const onTabSwapped = () => scan(false)
     const onBeforeSwap = () => {
       freezeLayer()
@@ -98,6 +103,7 @@ export const useDock = (): DockRefs => {
     return () => {
       unsubscribe()
       stopFollow()
+      stopHandoff()
       observer?.disconnect()
       document.removeEventListener('astro:page-load', onPageLoad)
       document.removeEventListener(TAB_SWAPPED_EVENT, onTabSwapped)

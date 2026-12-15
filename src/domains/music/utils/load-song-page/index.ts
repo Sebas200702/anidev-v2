@@ -3,4 +3,5 @@
  *
  * @module domains/music/utils/load-song-page
  */
+export * from './relations'
 export * from './util'

@@ -61,7 +61,7 @@ describe('searchPreviewService', () => {
       scoredBy: 951697,
     })
     expect(withStaleCache.mock.calls[0]?.[0].key).toBe(
-      'search:preview:v2:anime:52991'
+      'search:preview:v3:anime:52991'
     )
   })
 

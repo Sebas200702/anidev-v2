@@ -14,6 +14,7 @@ import { MiniPlayer } from '@player/components/MiniPlayer'
 import { MobileBar } from '@player/components/MobileBar'
 import { QueueColumn, QueuePeek } from '@player/components/QueueColumn'
 import { QueueDrawer } from '@player/components/QueueDrawer'
+import { QueueAddHost } from '@player/components/QueueAddPicker/QueueAddHost'
 import { useIsKaraokeOpen } from '@player/components/KaraokeSheet'
 import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
 import { readDockLinks } from '@player/utils/dock-links'
@@ -102,6 +103,7 @@ export function MediaShell() {
       <MiniPlayer />
       <MobileBar />
       <QueueDrawer />
+      <QueueAddHost />
       <StaticDockBars dock={dock} isDocked={isDocked} />
       <Suspense fallback={null}>
         <MusicPortals {...portalProps} isKaraokeOpen={isKaraokeOpen} />

@@ -72,4 +72,6 @@ export const musicCardSchema = z.object({
   duration: z.number().nullable().optional(),
   streams: z.array(musicCardStreamSchema),
   anime: musicCardAnimeSchema.nullable(),
+  /** Whether the song has a theme version, so its audio can play. */
+  isPlayable: z.boolean(),
 })

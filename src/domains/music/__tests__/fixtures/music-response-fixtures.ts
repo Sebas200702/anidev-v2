@@ -44,4 +44,5 @@ export const musicCardFixture = {
   audioUrl: '/media/music/7/audio',
   streams: [{ provider: 'spotify', url: 'https://open.spotify.com/track/1' }],
   anime: { malId: 1, title: 'Cowboy Bebop' },
+  isPlayable: true,
 }

@@ -8,10 +8,16 @@
  */
 
 export const CHAPTER_ROW_CLASS =
-  'border-border bg-surface-raised text-on-surface hover:border-border-strong hover:bg-surface-overlay focus-visible:outline-focus rounded-editorial flex min-h-12 items-center gap-4 border px-4 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2'
+  'pr-14 border-border bg-surface-raised text-on-surface hover:border-border-strong hover:bg-surface-overlay focus-visible:outline-focus rounded-editorial flex min-h-12 items-center gap-4 border px-4 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2'
 
 export const CHAPTER_NUMBER_CLASS =
   'font-label text-brand-300 min-w-20 text-xs font-normal tracking-[0.14em] uppercase'
+
+/** The row's `<li>`: the add-to-queue button sits over the bar's right end. */
+export const CHAPTER_ITEM_CLASS = 'relative'
+
+/** Position of the add-to-queue button inside the row. */
+export const CHAPTER_QUEUE_CLASS = 'absolute top-1/2 right-1.5 -translate-y-1/2'
 
 export const CHAPTER_PAGES_CLASS =
   'font-label ml-auto text-[11px] font-normal tracking-[0.14em] text-neutral-400 uppercase'

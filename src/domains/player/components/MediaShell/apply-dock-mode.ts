@@ -6,6 +6,7 @@
 import { dispatch } from '@player/commands'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
+import { isDockHandoffPending } from '@player/utils/dock-handoff'
 import { resolveDockMode } from '@player/utils/dock-mode'
 import type { DockRefs } from './dock-scan'
 import { isQueueFollowing } from './use-queue-follow'
@@ -28,7 +29,8 @@ export const applyDockMode = (
     dock.item,
     isFloating,
     allowLoad,
-    !allowLoad && isQueueFollowing()
+    !allowLoad && isQueueFollowing(),
+    isDockHandoffPending()
   )
   if (
     allowLoad &&

@@ -59,6 +59,11 @@ describe.skipIf(!enabled)('music advanced filters (integration)', () => {
       `INSERT INTO music_stream (music_id, provider, url) VALUES ($1,'spotify','https://open.spotify.com/track/e2e') ON CONFLICT DO NOTHING`,
       [OPENING]
     )
+    // Lists show only playable songs (a theme version); cascades on delete.
+    await pool.query(
+      `INSERT INTO music_version (music_id, version, version_id) VALUES ($1,1,$1), ($2,1,$2) ON CONFLICT DO NOTHING`,
+      [OPENING, ENDING]
+    )
 
     list = (await import('@music/repositories/music-list')).musicListRepository
     artists = (await import('@music/repositories/artist-search'))

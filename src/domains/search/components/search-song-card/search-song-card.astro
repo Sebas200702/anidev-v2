@@ -10,15 +10,19 @@
  * preview. The waveform lane fills with the playback's progress and the clock
  * counts it. Store links form one joined icon bar; on phones they fold into a
  * "⋮" bottom sheet. Hover, focus and playback lift the row onto the hard
- * offset shadow. The title links to the anime the song belongs to.
+ * offset shadow. The title links to the song page. The
+ * add-to-queue icon before the store links queues the song at once.
  */
 import { PreviewButton } from '@player/components/PreviewButton'
+import { QueueAddButton } from '@components/queue-add-button'
+import { getRowQueueRequest } from '@search/utils/row-queue-request'
 import { parseMusicId } from '@player/utils/music-item'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
 import {
   getSongStores,
   SongArt,
   SongBadge,
+  SongNoAudio,
   SongNowPlaying,
   SongPlay,
   SongStores,
@@ -36,6 +40,7 @@ const { row } = Astro.props as Props
 const stores = getSongStores(row.streams)
 const musicId = row.audioUrl ? parseMusicId(row.audioUrl) : undefined
 const Title = row.href ? 'a' : 'span'
+const queueRequest = getRowQueueRequest(row)
 ---
 
 <article
@@ -52,6 +57,7 @@ const Title = row.href ? 'a' : 'span'
   <div class="flex min-w-0 flex-col gap-1">
     <p class="flex min-w-0 items-center gap-2">
       {row.badge && <SongBadge badge={row.badge} />}
+      {row.isPlayable === false && <SongNoAudio />}
       <Title href={row.href} class="font-heading text-on-surface relative z-1 hover:text-focus focus-visible:outline-focus truncate text-sm font-bold focus-visible:outline-2 sm:text-[15px]">
         {row.title}
       </Title>
@@ -73,6 +79,7 @@ const Title = row.href ? 'a' : 'span'
     }
   </div>
   <span class="relative z-1 flex items-center">
+    {queueRequest && <QueueAddButton request={queueRequest} />}
     <SongStores stores={stores} title={row.title} class="max-sm:hidden!" />
     <SongStoresSheet id={`song-stores-${row.key}`} title={row.title} artist={row.subtitle} stores={stores} />
   </span>

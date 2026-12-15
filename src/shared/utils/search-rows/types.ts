@@ -52,6 +52,8 @@ export interface QuickSearchRow {
   thumb: QuickSearchThumb
   /** Music only: audio preview and store links. */
   audioUrl?: string
+  /** Music only: `false` for a song with no audio (no play, no queue). */
+  isPlayable?: false
   streams?: QuickSearchStream[]
   /** Where activating the row goes. */
   href: string

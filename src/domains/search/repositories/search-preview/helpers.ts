@@ -37,7 +37,8 @@ export const topWorksJsonSql = (works: SQL, limit: number): SQL => sql`
 
 /**
  * JSON array of an artist's songs, one per anime (lowest `music.id`), most
- * popular anime first, behind the anime and {@link safeMusicFilter} floors.
+ * popular anime first, behind the anime and {@link safeMusicFilter} floors,
+ * playable songs only (a `music_version` row).
  *
  * @param artistId - Expression of the `artist.id`
  * @param exclude - `music.id` whose anime are skipped (the previewed song)
@@ -59,6 +60,8 @@ export const artistSongsJsonSql = (
       JOIN anime a ON a.mal_id = am.anime_id
       WHERE ma.artist_id = ${artistId} AND music.title IS NOT NULL
         AND ${safeAnimeSql(alias('a'))} AND ${safeMusicFilter()}
+        -- Playable only: a song needs a theme version to play.
+        AND EXISTS (SELECT 1 FROM music_version mv WHERE mv.music_id = music.id)
         ${
           exclude === null
             ? sql``

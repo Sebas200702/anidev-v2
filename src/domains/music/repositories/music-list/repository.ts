@@ -7,7 +7,8 @@ import { db } from '@db/client'
 import { music } from '@db/schemas/music'
 import { dbError } from '@shared/errors/db-errors'
 import type { MusicDB, MusicListFilters } from '@music/types'
-import { and, count } from 'drizzle-orm'
+import { and, count, getTableColumns, sql } from 'drizzle-orm'
+import { playableTrackFilter } from '../system-playlist-tracks/playable'
 import { buildMusicListFilters } from './filters'
 import { buildMusicListSort } from './sort'
 import type { MusicListFilterParams } from './types'
@@ -44,12 +45,16 @@ export const musicListRepository = {
     page,
     limit,
     ...filterParams
-  }: MusicListFilters): Promise<MusicDB[]> {
+  }: MusicListFilters): Promise<(MusicDB & { isPlayable: boolean })[]> {
     try {
       const whereConditions = buildMusicListFilters(filterParams)
 
       return await db
-        .select()
+        .select({
+          ...getTableColumns(music),
+          // Whether the song has a theme version (its files resolve from it).
+          isPlayable: sql<boolean>`${playableTrackFilter()}`,
+        })
         .from(music)
         .where(whereConditions.length > 0 ? and(...whereConditions) : undefined)
         // Unique `id` last: LIMIT/OFFSET pages must not shuffle.

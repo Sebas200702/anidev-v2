@@ -17,7 +17,7 @@ import {
   MANGA_LANGUAGE_COOKIE_MAX_AGE,
 } from '../../utils/manga-language-preference'
 import { applyChapters, findRoot } from '../manga-read-button/controller'
-import { queueFollowing, syncReading } from './reading'
+import { syncReading } from './reading'
 import { startPolling } from './polling'
 import { renderPage } from './rows'
 import type { ChapterRow } from './rows'
@@ -87,9 +87,6 @@ const init = (): void => {
     start(root)
     syncReading(root)
     root.addEventListener('click', (event) => launch(event, root))
-    document
-      .querySelector('[data-manga-queue]')
-      ?.addEventListener('click', () => queueFollowing(root))
     root
       .querySelector<HTMLSelectElement>('[data-manga-language]')
       ?.addEventListener('change', (event) => {

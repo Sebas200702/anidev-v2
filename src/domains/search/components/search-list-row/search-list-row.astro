@@ -7,11 +7,14 @@
  * Companies have no artwork worth a card: a monogram tile, the name, its
  * tag (`STUDIO`, `MAGAZINE`), the second line and the mono facts. Studios
  * open their anime, magazines the manga they serialize. The list view of
- * anime and manga reuses it with a poster thumbnail and the score.
+ * anime and manga reuses it with a poster thumbnail and the score, plus the
+ * add-to-queue icon beside the link (it asks which episodes or chapters).
  */
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
 import { StatusChip } from '@components/status-chip'
+import { QueueAddButton } from '@components/queue-add-button'
+import { getRowQueueRequest } from '@search/utils/row-queue-request'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
 import { IconArrowRight, IconStarFilled } from '@tabler/icons-react'
 
@@ -21,6 +24,7 @@ interface Props {
 
 const { row } = Astro.props as Props
 const Tag = row.href ? 'a' : 'div'
+const queueRequest = getRowQueueRequest(row)
 const monogram = row.title.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2)
 const isTall = row.thumb === 'poster' || row.thumb === 'book'
 const thumbSize = row.isRound
@@ -30,9 +34,10 @@ const thumbSize = row.isRound
     : 'size-12 rounded-lg'
 ---
 
+<div class="flex items-center gap-1">
 <Tag
   href={row.href}
-  class="group focus-visible:outline-focus hover:bg-surface-raised/60 rounded-editorial flex items-center gap-4 px-2 py-3 focus-visible:outline-2"
+  class="group focus-visible:outline-focus hover:bg-surface-raised/60 rounded-editorial flex min-w-0 flex-1 items-center gap-4 px-2 py-3 focus-visible:outline-2"
 >
   <span
     aria-hidden="true"
@@ -80,3 +85,5 @@ const thumbSize = row.isRound
   }
   {row.href && <IconArrowRight aria-hidden="true" className="text-on-surface-subtle group-hover:text-focus size-4 shrink-0" />}
 </Tag>
+  {queueRequest && <QueueAddButton request={queueRequest} />}
+</div>

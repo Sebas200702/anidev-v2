@@ -96,6 +96,7 @@ const hasMusic = full.music.openings.length + full.music.endings.length > 0
   {tab === 'episodes' && episodes?.list.length ? (
     <AnimeEpisodes
       malId={details.malId}
+      animeTitle={details.title}
       episodes={episodes.list}
       total={episodes.total}
     />

@@ -23,6 +23,7 @@ import { ItemContext } from '@player/components/ItemContext'
 import { ParentEntityCard } from '@player/components/ParentEntityCard'
 import { PlayerPageLayout } from '@player/components/PlayerPageLayout'
 import { createMusicItem } from '@player/utils/music-item'
+import { isSongPlayable } from '@music/utils/song-playable'
 
 const resolved = await resolveMusicPage({
   id: Astro.params.id,
@@ -76,7 +77,11 @@ const crumbs = [
   imageUrl={coverUrl}
   url={canonicalHref}
 >
-  <PlayerPageLayout crumbs={crumbs} item={item}>
+  <PlayerPageLayout
+    crumbs={crumbs}
+    item={item}
+    isUnavailable={!isSongPlayable(details)}
+  >
     <ItemContext {...blocks.context} />
     {blocks.entity && <ParentEntityCard slot="entity" {...blocks.entity} />}
   </PlayerPageLayout>

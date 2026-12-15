@@ -13,7 +13,9 @@
  * the score bottom-right (hidden without a score). Below it the title wraps
  * to two lines over a mono meta line — `TV · Fall 2023 · 28 EP`
  * ({@link getAnimeCardMeta}). Hover and focus share one state: brand border
- * with the hard offset shadow and a focus-coloured title.
+ * with the hard offset shadow and a focus-coloured title. The poster's
+ * bottom-left corner holds the add-to-queue button (outside the link, laid
+ * over the poster), which asks which episodes to queue.
  *
  * @example
  * ```astro
@@ -26,6 +28,7 @@
 import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
 import { StatusChip } from '@components/status-chip'
+import { QueueAddButton } from '@components/queue-add-button'
 import { buildCatalogHref } from '@utils/entity-route'
 import { mediaWidthsUpTo, toLqipUrl } from '@utils/media-variant'
 import type { AnimeCard } from '@anime/types'
@@ -50,7 +53,7 @@ const overlayClass =
   'font-label absolute inline-flex items-center gap-1 rounded-editorial px-1.5 py-1 text-[11px] leading-none font-semibold tracking-wider'
 ---
 
-<article class="anime-card relative flex w-full max-w-60 min-w-0">
+<article class="anime-card group/queue relative flex w-full max-w-60 min-w-0">
   <a
     href={buildCatalogHref('anime', anime.malId, anime.title)}
     aria-label={status ? `${anime.title} (${status})` : anime.title}
@@ -109,4 +112,11 @@ const overlayClass =
       }
     </div>
   </a>
+  <div class="pointer-events-none absolute inset-x-0 top-0 aspect-2/3">
+    <QueueAddButton
+      request={{ kind: 'anime', malId: anime.malId, title: anime.title, artworkUrl: anime.imageUrl }}
+      variant="overlay"
+      class="pointer-events-auto absolute bottom-2 left-2"
+    />
+  </div>
 </article>

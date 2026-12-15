@@ -85,9 +85,9 @@ export enum CacheKeyPrefix {
    *
    * @remarks `v2`: cards gained `coverUrl`/`audioUrl`/`streams`/`anime`, so
    * entries cached with the older shape are never read back. `v3`: searches
-   * rank by match closeness (`@lib/db/text-rank`).
+   * rank by match closeness (`@lib/db/text-rank`). `v4`: playable only.
    */
-  MusicList = 'music:list:v3',
+  MusicList = 'music:list:v4',
 
   /**
    * Music artist name searches. Value: `'music:artist-search:v2'`.
@@ -113,9 +113,9 @@ export enum CacheKeyPrefix {
 
   /**
    * Quick-search All tab: the top cards and total of every catalog for one
-   * query. Value: `'search:all:v1'` (bump it when the payload or order changes).
+   * query. Value: `'search:all:v2'` (bump it when the payload or order changes).
    */
-  SearchAll = 'search:all:v1',
+  SearchAll = 'search:all:v2',
 
   /**
    * Quick-search empty state: the most run text searches of the last days.
@@ -125,9 +125,9 @@ export enum CacheKeyPrefix {
 
   /**
    * Quick-search preview extras of one catalog record.
-   * Value: `'search:preview:v2'` (v2: staff dub languages).
+   * Value: `'search:preview:v3'` (v2: staff dub languages; v3: playable songs only).
    */
-  SearchPreview = 'search:preview:v2',
+  SearchPreview = 'search:preview:v3',
 
   /**
    * Home trending dossier (one entry, same for everyone).

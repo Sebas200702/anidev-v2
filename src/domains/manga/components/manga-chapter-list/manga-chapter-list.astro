@@ -21,6 +21,8 @@
  * ```
  */
 import { SectionHeading } from '@components/section-heading'
+import { QueueAddButton } from '@components/queue-add-button'
+import { CHAPTER_QUEUE_CLASS } from './constants'
 import { getLanguageLabel } from '../../../streaming/languages'
 import type { MangaChaptersState } from '@manga/services/manga-chapters'
 import {
@@ -83,6 +85,8 @@ const count = [
 ]
   .filter(Boolean)
   .join(' · ')
+// What every row's add-to-queue button shares; rows add id and number.
+const queue = { title: title ?? 'Manga', language: active, artworkUrl, mangaType }
 ---
 
 <section
@@ -112,7 +116,13 @@ const count = [
     )
   }
   <ResumeCard malId={malId} oldest={oldest} />
-  <ChapterRows malId={malId} chapters={paged.items} />
+  <ChapterRows malId={malId} chapters={paged.items} queue={queue} />
+  <template data-chapter-queue>
+    <QueueAddButton
+      request={{ kind: 'chapter', malId, chapterId: '0', number: 0, ...queue }}
+      class={CHAPTER_QUEUE_CLASS}
+    />
+  </template>
   <MangaChapterPager page={paged.page} pageCount={paged.pageCount} hrefs={hrefs} />
   {state.chapters.length === 0 && <ChapterLoader phase={loaderPhase} />}
   <script

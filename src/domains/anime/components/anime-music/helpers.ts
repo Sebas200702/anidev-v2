@@ -5,12 +5,24 @@
  */
 import type { AnimeFullDetails, AnimeMusic } from '@anime/types'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
+import { getMusicRoute, parseMusicId } from '@player/utils/music-item'
 
 const ARTIST_SEPARATOR = ' by '
 
 const THEME_BADGE: Record<AnimeMusic['type'], 'OP' | 'ED'> = {
   opening: 'OP',
   ending: 'ED',
+}
+
+/** The song's player page: from the track id, else the theme's page URL. */
+const toHref = (
+  musicId: number | undefined,
+  title: string,
+  url: string
+): { href?: string } => {
+  if (musicId !== undefined) return { href: getMusicRoute(musicId, title) }
+  const path = URL.canParse(url) ? new URL(url).pathname : ''
+  return path.startsWith('/music/') ? { href: path } : {}
 }
 
 const toRow = ({
@@ -22,6 +34,7 @@ const toRow = ({
   streams,
   audioUrl,
   coverUrl,
+  url,
 }: AnimeMusic): SearchResultRow => {
   const separatorIndex = title.indexOf(ARTIST_SEPARATOR)
   const hasTitleArtist = separatorIndex > 0
@@ -31,17 +44,22 @@ const toRow = ({
   const range = episodes?.trim()
   const artistNames = artists.map(({ name }) => name).join(', ')
   const id = `anime-music-${type}-${order}`
+  const musicId = audioUrl ? parseMusicId(audioUrl) : undefined
+  const songTitle = hasTitleArtist ? title.slice(0, separatorIndex) : title
   return {
     key: id,
     id,
     type: 'music',
-    title: hasTitleArtist ? title.slice(0, separatorIndex) : title,
+    title: songTitle,
     subtitle: artistNames || titleArtist,
     meta: range ? `No. ${order} · Eps ${range}` : `No. ${order}`,
     badge: THEME_BADGE[type],
     imageUrl: coverUrl,
     thumb: 'square',
     audioUrl,
+    // No audio (no theme version): still listed and linked, but not playable.
+    ...(audioUrl ? {} : { isPlayable: false as const }),
+    ...toHref(musicId, songTitle, url),
     streams: streams.map(({ provider, url }) => ({ provider, url })),
   }
 }

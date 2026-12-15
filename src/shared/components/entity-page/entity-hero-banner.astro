@@ -1,0 +1,79 @@
+---
+/**
+ * EntityHeroBanner — the banner behind an entity page hero, with its preload.
+ *
+ * @module shared/components/entity-page/entity-hero-banner
+ * @remarks Draws `bannerUrl` (a backdrop, or the entity's own art enlarged
+ * and softened when `isBackdropArt`), or a brand-tinted hatch without one.
+ * Decorative (`alt=""`): the hero's title is the page's `h1`.
+ */
+import Picture from '@components/picture/picture.astro'
+import { toLqipUrl, toMediaSrcSet } from '@utils/media-variant'
+import {
+  ENTITY_BANNER_ART_WIDTHS,
+  ENTITY_BANNER_SIZES,
+  ENTITY_BANNER_WIDTHS,
+} from './constants'
+
+interface Props {
+  bannerUrl?: string
+  /** The banner is the entity's own image, not a backdrop. */
+  isBackdropArt: boolean
+}
+
+const { bannerUrl, isBackdropArt } = Astro.props as Props
+const bannerWidths = isBackdropArt ? ENTITY_BANNER_ART_WIDTHS : ENTITY_BANNER_WIDTHS
+---
+
+{
+  /* Same candidates as the <Picture>s below, so the preloaded copy is the one drawn. */
+}
+{
+  bannerUrl && (
+    <link
+      rel="preload"
+      as="image"
+      href={bannerUrl}
+      imagesrcset={toMediaSrcSet(bannerUrl, bannerWidths)}
+      imagesizes={ENTITY_BANNER_SIZES}
+      fetchpriority="high"
+    />
+  )
+}
+<div
+  class:list={[
+    'relative h-56 w-full overflow-hidden md:h-[340px]',
+    bannerUrl
+      ? 'bg-surface-raised'
+      : 'from-brand-900/50 via-surface-raised to-surface-raised bg-linear-to-br',
+  ]}
+>
+  {
+    bannerUrl ? (
+      <Picture
+        imageUrl={bannerUrl}
+        smallImageUrl={toLqipUrl(bannerUrl)}
+        sizes={ENTITY_BANNER_SIZES}
+        widths={bannerWidths}
+        imageStyles={
+          isBackdropArt
+            ? 'h-full w-full scale-125 opacity-60 blur-md'
+            : 'h-full w-full'
+        }
+        fit={isBackdropArt ? 'object-cover object-top' : undefined}
+        alt=""
+        isBanner
+      />
+    ) : (
+      <div
+        aria-hidden="true"
+        class="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0_14px,color-mix(in_oklab,var(--color-brand-400)_9%,transparent)_14px_15px)] mask-[linear-gradient(to_bottom_right,black,transparent_75%)]"
+      />
+    )
+  }
+  <div
+    aria-hidden="true"
+    class="from-surface via-surface/70 absolute inset-0 bg-linear-to-t to-transparent"
+  >
+  </div>
+</div>
