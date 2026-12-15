@@ -9,6 +9,8 @@ import { logger } from '@utils/logger-util'
 import {
   AUTH_RATE_LIMIT,
   GENERAL_RATE_LIMIT,
+  IMAGE_FEEDBACK_PATH,
+  IMAGE_FEEDBACK_RATE_LIMIT,
   IMPORT_PATH,
   IMPORT_RATE_LIMIT,
   MEDIA_CACHE_HIT_RATE_LIMIT,
@@ -52,16 +54,15 @@ return { count, ttl }
 
 export const enforceRateLimit = async (
   keys: string[],
-  limit: number
+  limit: number,
+  windowSeconds = REQUEST_LIMIT_WINDOW_SECONDS
 ): Promise<RateLimitResult> => {
   let isBlocked = false
   let maxRetryAfter = 0
   try {
     // Buckets are independent counters, so they are incremented concurrently.
     const counters = (await Promise.all(
-      keys.map((key) =>
-        redis.eval(INCREMENT_SCRIPT, 1, key, REQUEST_LIMIT_WINDOW_SECONDS)
-      )
+      keys.map((key) => redis.eval(INCREMENT_SCRIPT, 1, key, windowSeconds))
     )) as Array<[number, number]>
     for (const [count, ttl] of counters) {
       if (count <= limit) continue
@@ -80,7 +81,7 @@ export const enforceRateLimit = async (
  *
  * @param pathname - Request path
  * @param ip - Client IP
- * @param method - HTTP method; only `PUT` uploads and `POST` imports get their own bucket
+ * @param method - HTTP method; only `PUT` uploads and `POST` imports, stream failures and image feedback get their own bucket
  * @remarks `/media` only gets the loose request ceiling here; the strict miss
  * budget is charged by the route ({@link chargeMediaMiss}), where a cache hit
  * can be told apart from origin work.
@@ -117,6 +118,12 @@ export const resolveRateLimit = (
     return {
       keys: [`rl:stream-fail:${ip}`],
       limit: STREAM_FAILURE_RATE_LIMIT,
+    }
+  }
+  if (method === 'POST' && IMAGE_FEEDBACK_PATH.test(pathname)) {
+    return {
+      keys: [`rl:image-feedback:${ip}`],
+      limit: IMAGE_FEEDBACK_RATE_LIMIT,
     }
   }
   if (pathname.startsWith(MANGA_IMAGE_PATH)) {

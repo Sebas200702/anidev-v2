@@ -45,3 +45,11 @@ export const MANGA_IMAGE_PATH = '/api/manga/image/'
 export const PARTY_RATE_LIMIT = 300
 /** Party room API: `/api/party-rooms` and everything below it. */
 export const PARTY_PATH = '/api/party-rooms'
+/** Image-search feedback (`rl:image-feedback:<ip>`): each vote is a DB write. */
+export const IMAGE_FEEDBACK_RATE_LIMIT = 20
+/** Feedback vote: `POST /api/search/image/feedback` (with or without trailing slash). */
+export const IMAGE_FEEDBACK_PATH = /^\/api\/search\/image\/feedback\/?$/
+/** Image-search feedback per signed-in user (`rl:image-feedback:user:<id>`). */
+export const IMAGE_FEEDBACK_USER_RATE_LIMIT = 30
+/** Window of the per-user feedback bucket: one hour. */
+export const IMAGE_FEEDBACK_USER_WINDOW_SECONDS = 3600

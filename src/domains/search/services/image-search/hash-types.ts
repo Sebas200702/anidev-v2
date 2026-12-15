@@ -1,0 +1,28 @@
+/**
+ * Types of the hash layer 0 (S13, S14).
+ *
+ * @module domains/search/services/image-search/hash-types
+ */
+
+import type { AnimeDB } from '@anime/types'
+import type { QueryHashes, computeQueryHashes } from '@lib/image-hash'
+import type { imageHashRepository } from '@search/repositories/image-hash'
+import type { learnedImageHashRepository } from '@search/repositories/learned-image-hash'
+import type { AnimeSearchCard } from '@search/services/catalog-search/types'
+
+/** Injectable collaborators of the hash step. */
+export type HashDeps = {
+  computeQueryHashes: typeof computeQueryHashes
+  findBySha256: typeof imageHashRepository.findBySha256
+  findBySrc: typeof imageHashRepository.findBySrc
+  findNearest: typeof imageHashRepository.findNearest
+  learned: Pick<
+    typeof learnedImageHashRepository,
+    'findBySha256' | 'findNearest' | 'incrementHit'
+  >
+  findAnimeByMalIds: (malIds: number[]) => Promise<AnimeDB[]>
+  hydrate: (rows: AnimeDB[]) => Promise<AnimeSearchCard[]>
+}
+
+/** Per-request slot where the step leaves the query hashes it computed. */
+export type HashContext = { hashes?: QueryHashes }

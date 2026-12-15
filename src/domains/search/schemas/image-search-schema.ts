@@ -1,0 +1,136 @@
+/**
+ * Zod schemas for the image search cascade endpoint (`POST /api/search/image`).
+ *
+ * @module domains/search/schemas/image-search-schema
+ */
+import { z } from 'zod'
+import { animeSearchCardSchema } from './catalog-search-card-schema'
+
+/** Supported image search cascade modes. */
+export const imageSearchModeSchema = z.enum([
+  'auto',
+  'trace_moe',
+  'animetrace',
+  'vision_llm',
+])
+
+/** Winning or attempted layer reported in image search results. */
+export const imageSearchLayerSchema = z.enum([
+  'hash',
+  'trace_moe',
+  'animetrace',
+  'vision_llm',
+  'none',
+])
+
+/** JSON request body for `POST /api/search/image`. */
+export const imageSearchJsonRequestSchema = z
+  .object({
+    url: z.url({ protocol: /^https?$/ }).optional(),
+    base64: z.string().min(1).optional(),
+    mimeType: z.enum(['image/jpeg', 'image/png', 'image/webp']).optional(),
+    mode: imageSearchModeSchema.optional(),
+  })
+  .refine((data) => Boolean(data.url) || Boolean(data.base64), {
+    message: 'Either url or base64 must be provided',
+  })
+
+/** Single AnimeTrace character/work detection box. */
+export const imageSearchAnimeTraceDetectionSchema = z.object({
+  box: z.array(z.number()),
+  notConfident: z.boolean(),
+  characters: z.array(
+    z.object({
+      work: z.string(),
+      character: z.string(),
+    })
+  ),
+})
+
+/** Metadata from a trace.moe frame match. */
+export const imageSearchTraceMoeMetaSchema = z.object({
+  anilistId: z.number(),
+  episode: z.number().nullable(),
+  from: z.number(),
+  to: z.number(),
+  similarity: z.number(),
+  filename: z.string(),
+  videoUrl: z.string().nullable(),
+  imageUrl: z.string().nullable(),
+})
+
+/** Kind of hash-layer match: binary identity or probable perceptual match. */
+export const imageSearchMatchTypeSchema = z.enum([
+  'exact_match',
+  'perceptual_match',
+])
+
+/** Hash-layer evidence; distances are present for perceptual matches only. */
+export const imageSearchHashMatchSchema = z.object({
+  mediaType: z.string(),
+  phashDistance: z.number().optional(),
+  dhashDistance: z.number().optional(),
+  /** Whether the matching row is a catalog image or a learned entry (S14). */
+  origin: z.enum(['catalog', 'learned']).optional(),
+  /** Source of a learned entry (S14). */
+  learnedSource: z
+    .enum(['llm', 'trace_moe', 'user_confirmed', 'user_corrected'])
+    .optional(),
+})
+
+/** Result payload for `POST /api/search/image`. */
+export const imageSearchResultSchema = z.object({
+  layer: imageSearchLayerSchema,
+  confident: z.boolean(),
+  layersTried: z.array(
+    z.enum(['hash', 'trace_moe', 'animetrace', 'vision_llm'])
+  ),
+  results: z.array(animeSearchCardSchema),
+  traceMoe: imageSearchTraceMoeMetaSchema.nullable(),
+  detections: z.array(imageSearchAnimeTraceDetectionSchema),
+  llmHint: z
+    .object({
+      animeTitle: z.string().nullable(),
+      nativeTitle: z.string().nullable(),
+      characterName: z.string().nullable(),
+    })
+    .nullable(),
+  /** Present only on a hash-layer match (S13). */
+  matchType: imageSearchMatchTypeSchema.optional(),
+  hashMatch: imageSearchHashMatchSchema.optional(),
+  /** Opaque token for `POST /api/search/image/feedback` (bytes inputs, S14). */
+  feedbackToken: z.string().optional(),
+})
+
+/** **Response schema** for `POST /api/search/image`. */
+export const imageSearchResponseSchema = z.object({
+  data: imageSearchResultSchema,
+  status: z.literal(200),
+})
+
+/** Image search cascade mode. */
+export type ImageSearchMode = z.infer<typeof imageSearchModeSchema>
+
+/** Image search result layer. */
+export type ImageSearchLayer = z.infer<typeof imageSearchLayerSchema>
+
+/** Validated JSON request body for image search. */
+export type ImageSearchJsonRequest = z.infer<
+  typeof imageSearchJsonRequestSchema
+>
+
+/** AnimeTrace detection entry. */
+export type ImageSearchAnimeTraceDetection = z.infer<
+  typeof imageSearchAnimeTraceDetectionSchema
+>
+
+/** trace.moe match metadata. */
+export type ImageSearchTraceMoeMeta = z.infer<
+  typeof imageSearchTraceMoeMetaSchema
+>
+
+/** Image search cascade result payload. */
+export type ImageSearchResult = z.infer<typeof imageSearchResultSchema>
+
+/** Image search HTTP 200 response envelope. */
+export type ImageSearchResponse = z.infer<typeof imageSearchResponseSchema>

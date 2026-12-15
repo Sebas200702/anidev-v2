@@ -71,6 +71,25 @@ import {
  *   `PROVIDER_SERVICE_URL` when resolving episode sources.
  * @property PROVIDER_SERVICE_TIMEOUT_MS - Optional timeout in milliseconds for
  *   `PROVIDER_SERVICE_URL` resolve requests; defaults to `12_000` in the client.
+ * @property PROXY_POOL_URLS - Optional comma/newline-separated proxy URLs for
+ *   rotating scraper proxies.
+ * @property PROXY_POOL_FILE - Optional path to a proxy list file, one proxy
+ *   per line.
+ * @property TRACE_MOE_API_KEY - Optional trace.moe API key for higher quotas.
+ * @property TRACE_MOE_BASE_URL - trace.moe API base URL; defaults to
+ *   `'https://api.trace.moe'`.
+ * @property ANIMETRACE_BASE_URL - AnimeTrace API base URL; defaults to
+ *   `'https://api.animetrace.com'`.
+ * @property IMAGE_SEARCH_LLM_API_KEY - Optional OpenAI-compatible Vision LLM
+ *   API key for fallback image identification.
+ * @property IMAGE_SEARCH_LLM_BASE_URL - Vision LLM API base URL; defaults to
+ *   `'https://generativelanguage.googleapis.com/v1beta/openai'`.
+ * @property IMAGE_SEARCH_LLM_MODEL - Vision LLM model identifier; defaults to
+ *   `'gemini-3.5-flash-lite'`.
+ * @property IMAGE_SEARCH_ANIMETRACE_ENABLED - Opt-in AnimeTrace layer for the
+ *   `auto` image search cascade; defaults to `false`.
+ * @property IMAGE_SEARCH_BUDGET_MS - End-to-end image search budget in
+ *   milliseconds (1000-30000); defaults to `5000`.
  */
 /**
  * Miruro `PUBLIC_PROXY_OBF_KEY` verbatim from the watch SSR bootstrap env,
@@ -136,6 +155,22 @@ const envSchema = z
       (value) => (value === '' ? undefined : value),
       z.coerce.number().int().positive().optional()
     ),
+
+    PROXY_POOL_URLS: optionalSecret,
+    PROXY_POOL_FILE: optionalSecret,
+    TRACE_MOE_API_KEY: optionalSecret,
+    TRACE_MOE_BASE_URL: withDefault('https://api.trace.moe'),
+    ANIMETRACE_BASE_URL: withDefault('https://api.animetrace.com'),
+    IMAGE_SEARCH_LLM_API_KEY: optionalSecret,
+    IMAGE_SEARCH_LLM_BASE_URL: withDefault(
+      'https://generativelanguage.googleapis.com/v1beta/openai'
+    ),
+    IMAGE_SEARCH_LLM_MODEL: withDefault('gemini-3.5-flash-lite'),
+    IMAGE_SEARCH_ANIMETRACE_ENABLED: optionalBoolean(false),
+    IMAGE_SEARCH_BUDGET_MS: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.coerce.number().int().min(1_000).max(30_000).default(5_000)
+    ),
   })
   .refine(
     ({ GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET }) =>
@@ -200,4 +235,14 @@ export const env = envSchema.parse({
   PROVIDER_SERVICE_URL: process.env.PROVIDER_SERVICE_URL,
   PROVIDER_SERVICE_SECRET: process.env.PROVIDER_SERVICE_SECRET,
   PROVIDER_SERVICE_TIMEOUT_MS: process.env.PROVIDER_SERVICE_TIMEOUT_MS,
+  PROXY_POOL_URLS: process.env.PROXY_POOL_URLS,
+  PROXY_POOL_FILE: process.env.PROXY_POOL_FILE,
+  TRACE_MOE_API_KEY: process.env.TRACE_MOE_API_KEY,
+  TRACE_MOE_BASE_URL: process.env.TRACE_MOE_BASE_URL,
+  ANIMETRACE_BASE_URL: process.env.ANIMETRACE_BASE_URL,
+  IMAGE_SEARCH_LLM_API_KEY: process.env.IMAGE_SEARCH_LLM_API_KEY,
+  IMAGE_SEARCH_LLM_BASE_URL: process.env.IMAGE_SEARCH_LLM_BASE_URL,
+  IMAGE_SEARCH_LLM_MODEL: process.env.IMAGE_SEARCH_LLM_MODEL,
+  IMAGE_SEARCH_ANIMETRACE_ENABLED: process.env.IMAGE_SEARCH_ANIMETRACE_ENABLED,
+  IMAGE_SEARCH_BUDGET_MS: process.env.IMAGE_SEARCH_BUDGET_MS,
 })

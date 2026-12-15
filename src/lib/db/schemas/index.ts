@@ -19,6 +19,8 @@
 export { anime, animeTitleSynonym } from './anime'
 export { animeExternalIds } from './anime-external'
 export { animeMedia } from './anime-media'
+export { animeMediaHash } from './anime-media-hash'
+export { imageSearchLearnedHash } from './image-search-learned-hash'
 export { animeExternalLink, mangaExternalLink } from './external-link'
 export { manga, mangaTitleSynonym } from './manga'
 export { mangaExternalIds } from './manga-external'

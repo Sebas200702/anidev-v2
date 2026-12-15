@@ -44,3 +44,27 @@ export {
   type SearchTrendingQuery,
   type TrendingSearch,
 } from './search-trending-schema'
+export {
+  imageSearchAnimeTraceDetectionSchema,
+  imageSearchJsonRequestSchema,
+  imageSearchLayerSchema,
+  imageSearchModeSchema,
+  imageSearchResponseSchema,
+  imageSearchResultSchema,
+  imageSearchTraceMoeMetaSchema,
+  type ImageSearchAnimeTraceDetection,
+  type ImageSearchJsonRequest,
+  type ImageSearchLayer,
+  type ImageSearchMode,
+  type ImageSearchResponse,
+  type ImageSearchResult,
+  type ImageSearchTraceMoeMeta,
+} from './image-search-schema'
+export {
+  imageSearchFeedbackRequestSchema,
+  imageSearchFeedbackResponseSchema,
+  imageSearchFeedbackResultSchema,
+  imageSearchFeedbackVerdictSchema,
+  type ImageSearchFeedbackResult,
+  type ImageSearchFeedbackVerdict,
+} from './image-search-feedback-schema'
