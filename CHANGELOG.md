@@ -3,6 +3,25 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.46.0](https://github.com/Sebas200702/anidev-v2/compare/v0.45.1...v0.46.0) (2026-12-15)
+
+### Features
+
+- **anime:** automatic story order for the franchise timeline ([09e9701](https://github.com/Sebas200702/anidev-v2/commit/09e97017f37914f48c328996e903c0ada6d85346))
+- **anime:** reorder overview sections and drop timeline titles from related ([87f9e30](https://github.com/Sebas200702/anidev-v2/commit/87f9e30da28efa2cb85f2b96748e8af8f6a011e5))
+- **anime:** timeline summary on overview and full timeline tab (WIP) ([ae7e9b2](https://github.com/Sebas200702/anidev-v2/commit/ae7e9b2da1023031e170e77719e850eae663ec98))
+
+### Performance Improvements
+
+- **anime:** cache related cards and trim duplicate detail page lookups ([710a55b](https://github.com/Sebas200702/anidev-v2/commit/710a55bfb4e87cd2c4018d35c7f340faf731aae4))
+- **anime:** cache the franchise timeline and load branches and edges in parallel ([18efa5f](https://github.com/Sebas200702/anidev-v2/commit/18efa5febda0ec94d24c6ef775364cfdd73796eb))
+
+### Documentation
+
+- **odd:** format anime timeline task table ([721360c](https://github.com/Sebas200702/anidev-v2/commit/721360ca66df458ac4ca8b776e021389ef0b0d9c))
+- **odd:** record anime timeline T4-T6 progress ([9a20f49](https://github.com/Sebas200702/anidev-v2/commit/9a20f49ccc262b33494103d7044b9ae8dd84f129))
+- **odd:** record anime timeline T7 results ([4f3d892](https://github.com/Sebas200702/anidev-v2/commit/4f3d892fce6c53ec2eb04b5f079ed8208dff951f))
+
 ## [0.45.1](https://github.com/Sebas200702/anidev-v2/compare/v0.45.0...v0.45.1) (2026-12-15)
 
 ### Bug Fixes
