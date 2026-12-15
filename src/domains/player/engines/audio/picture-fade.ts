@@ -4,11 +4,11 @@
  * @module domains/player/engines/audio/picture-fade
  * @remarks
  * Two engines overlap during a crossfade, each with its own video element
- * stacked in the shared surface (the incoming one on top). Fading only the
- * audio left the outgoing picture until it was destroyed and then cut, often
- * to black. The picture now follows the fade: out with the outgoing track,
- * in over it with the incoming one. Muting (`setVolume(0)`) never hides it;
- * only a fade to silence does, and any later volume brings it back. The fade
+ * stacked in the shared surface (the incoming one on top). The incoming
+ * picture dissolves in over the outgoing one, which stays fully visible
+ * underneath until its engine is dropped, so there is never a gap. Muting
+ * (`setVolume(0)`) never hides it; only an instant fade to silence (a warming
+ * engine) does, and any later volume brings it back. The fade
  * is a script animation: following the next track moves the player island
  * to the new page, and moving an element cancels its CSS transitions.
  */
@@ -47,6 +47,11 @@ export const createPictureFade = (elements: MusicElements): PictureFade => {
   return {
     fade(target, durationMs) {
       isFadedOut = target <= 0
+      // The outgoing picture stays under the incoming one (stacked above it)
+      // until its engine is dropped: fading it too showed the page behind
+      // whenever the incoming video had no frame yet. Only an instant fade
+      // to silence (a warming engine) hides it.
+      if (isFadedOut && durationMs > 0) return
       show(!isFadedOut, durationMs)
     },
     sync() {
