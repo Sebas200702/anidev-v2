@@ -16,6 +16,7 @@
  */
 import { sql } from 'drizzle-orm'
 import {
+  boolean,
   check,
   date,
   index,
@@ -50,9 +51,24 @@ export const music = pgTable(
     lyrics: text('lyrics'),
     /** Fuente que aportó la fila (mal, ann, animethemes, spotify, itunes). */
     source: text('source'),
+    /**
+     * Parental floor, kept by database triggers (`music_safe_value`): false
+     * only when every linked anime is adult. Never written by the app.
+     */
+    isSafe: boolean('is_safe').notNull().default(true),
+    /**
+     * Members of the most popular linked anime (`music_popularity_value`),
+     * null without a link or members. Never written by the application.
+     */
+    popularity: integer('popularity'),
   },
   (t) => [
     check('music_type_check', sql`${t.type} IN ('OP', 'ED')`),
+    // Popularity order of the `safe` music list: the top page is a short walk
+    // of this index instead of a sort over a per-row subquery.
+    index('music_safe_popularity_idx')
+      .on(t.popularity.desc().nullsLast(), t.id)
+      .where(sql`${t.isSafe}`),
     // Backs the music title search, which matches the title lower-cased and
     // without spaces (`musicTitleMatchSql`): the expression must stay equal.
     index('music_title_search_trgm_idx').using(

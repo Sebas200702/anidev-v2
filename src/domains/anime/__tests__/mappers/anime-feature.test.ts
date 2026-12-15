@@ -45,7 +45,7 @@ describe('mapAnimeFeature', () => {
       type: 'TV',
       episodes: 25,
       members: 4_000_000,
-      href: '/anime/16498',
+      href: '/anime/16498/shingeki-no-kyojin',
     })
   })
 

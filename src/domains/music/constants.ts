@@ -82,6 +82,9 @@ export const MUSIC_RESOLVE_PATH = '/v1/resolve-music'
 /** Key prefix of the short-lived marker left when a source resolve fails. */
 export const MUSIC_SOURCE_FAILURE_KEY_PREFIX = 'music-src-fail'
 
+/** Cache key prefix of the sources a track resolved on demand. */
+export const MUSIC_SOURCES_KEY_PREFIX = 'music-src'
+
 /**
  * Providers whose media can never be a player source (S2).
  *
@@ -96,9 +99,6 @@ export const MUSIC_BLOCKED_SOURCE_HOSTS = [
   'spotify.com',
   'scdn.co',
 ] as const
-
-/** Provider label of sources read from `music_resolution`. */
-export const MUSIC_STORED_SOURCE_PROVIDER = 'stored'
 
 /** Scraper endpoint that resolves the raw lyrics of one music track. */
 export const MUSIC_LYRICS_PATH = '/v1/resolve-lyrics'

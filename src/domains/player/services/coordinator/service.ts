@@ -30,7 +30,7 @@ export type { CoordinatorDeps } from './context'
 /** Running coordinator. */
 export interface Coordinator {
   controls: PlaybackControls
-  /** Sleep timer and A-B loop commands. */
+  /** Sleep timer commands. */
   extras: ExtrasControls
   /** Begins reacting to the store; returns the stop function. */
   start(): () => void

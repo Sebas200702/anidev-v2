@@ -5,10 +5,10 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 
-const getAnimeList = vi.fn()
+const getAnimeListItems = vi.fn()
 
 vi.mock('@anime/services/anime-list', () => ({
-  animeListService: { getAnimeList },
+  animeListService: { getAnimeListItems },
 }))
 
 const { animeShelfService } = await import('@anime/services/anime-shelf')
@@ -18,11 +18,11 @@ const cards = (count: number) =>
 
 describe('animeShelfService.getShelf', () => {
   it('draws a genre over the anime list, most popular first', async () => {
-    getAnimeList.mockResolvedValue({ value: { list: cards(24), total: 24 } })
+    getAnimeListItems.mockResolvedValue({ value: cards(24) })
 
     const shelf = await animeShelfService.getShelf(() => 0)
 
-    expect(getAnimeList).toHaveBeenCalledWith(
+    expect(getAnimeListItems).toHaveBeenCalledWith(
       expect.objectContaining({ sort: 'popularity', genre: 'Action' })
     )
     expect(shelf).toMatchObject({

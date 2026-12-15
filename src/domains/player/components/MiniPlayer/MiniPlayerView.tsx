@@ -40,6 +40,8 @@ export interface MiniPlayerViewProps {
   onToggle: () => void
   onPrevious: () => void
   onNext: () => void
+  /** Something follows the current item (default `true`). */
+  canNext?: boolean
   onClose: () => void
   /** Present when the item has a page to go back to. */
   onExpand?: () => void
@@ -138,6 +140,7 @@ export function MiniPlayerView(props: Readonly<MiniPlayerViewProps>) {
         onToggle={props.onToggle}
         onPrevious={props.onPrevious}
         onNext={props.onNext}
+        canNext={props.canNext}
         onQueue={props.onQueue}
       />
       {props.onResizeDown ? (

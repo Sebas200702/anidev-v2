@@ -12,10 +12,10 @@ const animeGet = vi.fn()
 const characterGet = vi.fn()
 const staffGet = vi.fn()
 const episodeGet = vi.fn()
-const musicGet = vi.fn()
 const mangaGet = vi.fn()
 const resolveCoverUrl = vi.fn()
 const findFirstAnime = vi.fn()
+const getSources = vi.fn()
 
 vi.mock('@media/repositories/anime-media', () => ({
   animeMediaRepository: {
@@ -40,11 +40,6 @@ vi.mock('@media/repositories/episode-media', () => ({
     getMediaByEntityAndType: (args: unknown) => episodeGet(args),
   },
 }))
-vi.mock('@media/repositories/music-media', () => ({
-  musicMediaRepository: {
-    getMediaByEntityAndType: (args: unknown) => musicGet(args),
-  },
-}))
 vi.mock('@music/services/music-cover', () => ({
   musicCoverService: {
     resolveCoverUrl: (id: number) => resolveCoverUrl(id),
@@ -54,6 +49,9 @@ vi.mock('@music/repositories/anime-music', () => ({
   animeMusicRepository: {
     findFirstAnimeByMusicIds: (ids: number[]) => findFirstAnime(ids),
   },
+}))
+vi.mock('@music/services/music-sources', () => ({
+  musicSourceService: { getSources: (id: number) => getSources(id) },
 }))
 vi.mock('@media/repositories/manga-media', () => ({
   mangaMediaRepository: {
@@ -66,23 +64,65 @@ describe('resolveMediaAssets', () => {
     vi.clearAllMocks()
   })
 
-  it('forwards version and resolution for music paths', async () => {
-    musicGet.mockResolvedValue([])
-    await resolveMediaAssets({
-      entityType: MediaEntity.MUSIC,
-      entityId: 4,
-      mediaType: MediaType.BANNER,
-      mediaSize: MediaSize.DEFAULT,
-      mediaId: 1,
-      version: 'v2',
-      resolution: '1080p',
+  describe('music sources resolved on demand', () => {
+    const live = [
+      {
+        provider: 'a',
+        audioUrl: 'https://x/v1.ogg',
+        videoUrl: 'https://x/v1-720.webm',
+        resolution: '720',
+        version: 1,
+      },
+      {
+        provider: 'a',
+        videoUrl: 'https://x/v1-1080.webm',
+        resolution: '1080',
+        version: 1,
+      },
+      { provider: 'a', audioUrl: 'https://x/v2.ogg', version: 2 },
+    ]
+    const resolveMusic = (mediaType: string, extra: object = {}) =>
+      resolveMediaAssets({
+        entityType: MediaEntity.MUSIC,
+        entityId: 5279,
+        mediaType,
+        mediaSize: MediaSize.DEFAULT,
+        mediaId: 0,
+        ...extra,
+      } as Parameters<typeof resolveMediaAssets>[0])
+
+    it('serves the files from them', async () => {
+      getSources.mockResolvedValue(live)
+      const assets = await resolveMusic('audio')
+      expect(getSources).toHaveBeenCalledWith(5279)
+      expect(assets.map((asset) => asset.src)).toEqual([
+        'https://x/v1.ogg',
+        'https://x/v2.ogg',
+      ])
     })
-    expect(musicGet).toHaveBeenCalledWith({
-      mediaType: MediaType.BANNER,
-      musicId: 4,
-      version: 'v2',
-      resolution: '1080p',
+
+    it('keeps the asked version and resolution', async () => {
+      getSources.mockResolvedValue(live)
+      expect(
+        (await resolveMusic('audio', { version: '2' })).map((a) => a.src)
+      ).toEqual(['https://x/v2.ogg'])
+      expect(
+        (await resolveMusic('video', { resolution: '1080' })).map((a) => a.src)
+      ).toEqual(['https://x/v1-1080.webm'])
     })
+  })
+
+  it('returns nothing for another music media type', async () => {
+    expect(
+      await resolveMediaAssets({
+        entityType: MediaEntity.MUSIC,
+        entityId: 4,
+        mediaType: MediaType.BANNER,
+        mediaSize: MediaSize.DEFAULT,
+        mediaId: 1,
+      })
+    ).toEqual([])
+    expect(getSources).not.toHaveBeenCalled()
   })
 
   it('resolves a music cover from the cover service', async () => {
@@ -95,7 +135,7 @@ describe('resolveMediaAssets', () => {
       mediaId: 1,
     })
     expect(resolveCoverUrl).toHaveBeenCalledWith(4)
-    expect(musicGet).not.toHaveBeenCalled()
+    expect(getSources).not.toHaveBeenCalled()
     expect(result).toEqual([
       {
         id: 4,

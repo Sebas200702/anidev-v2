@@ -20,13 +20,10 @@ describe('anime title match', () => {
     expect(params).toContain('%100\\%\\_a\\\\b%')
   })
 
-  it('keeps the rating floor and adds the adult-genre floor in safeAnimeIdsByTitle', () => {
-    const { sql, params } = renderWhere(safeAnimeIdsByTitle('x'))
-    expect(params).toEqual(
-      expect.arrayContaining(['Rx - Hentai', 'Hentai', 'Erotica'])
-    )
-    expect(sql).toContain('anime_genre')
-    expect(sql).toContain('"anime"."rating" IS NULL')
+  it('applies the stored adult floor in safeAnimeIdsByTitle', () => {
+    const { sql } = renderWhere(safeAnimeIdsByTitle('x'))
+    expect(sql).toContain('NOT "anime"."is_adult"')
+    expect(sql).not.toContain('anime_genre')
   })
 
   it('escapes %, _ and \\ in safeAnimeIdsByTitle', () => {

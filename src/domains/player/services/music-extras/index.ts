@@ -1,5 +1,5 @@
 /**
- * Public exports for the music extras unit (sleep timer, A-B loop).
+ * Public exports for the music extras unit (sleep timer).
  *
  * @module domains/player/services/music-extras
  */

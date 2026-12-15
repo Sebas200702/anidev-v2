@@ -28,14 +28,24 @@ export const animeSourceMangaRepository = {
   async findSourceMangaId(animeId: number): Promise<number | null> {
     try {
       const result = await db.execute<{ malId: number }>(sql`
-        SELECT m.mal_id AS "malId"
-        FROM anime a
-        JOIN manga m ON (lower(m.title) = lower(a.title)
-          OR lower(m.title_english) = lower(a.title_english))
-        WHERE a.mal_id = ${animeId}
-          AND a.source ILIKE '%manga%'
-          AND ${safeMangaSql(m)}
-        ORDER BY m.members DESC NULLS LAST, m.mal_id
+        WITH a AS (
+          SELECT title, title_english FROM anime
+          WHERE mal_id = ${animeId} AND source ILIKE '%manga%'
+        ), hits AS (
+          (SELECT m.mal_id, m.members FROM a, manga m
+            WHERE lower(m.title) = lower(a.title)
+              AND ${safeMangaSql(m)}
+            ORDER BY m.members DESC NULLS LAST, m.mal_id
+            LIMIT 1)
+          UNION ALL
+          (SELECT m.mal_id, m.members FROM a, manga m
+            WHERE lower(m.title_english) = lower(a.title_english)
+              AND ${safeMangaSql(m)}
+            ORDER BY m.members DESC NULLS LAST, m.mal_id
+            LIMIT 1)
+        )
+        SELECT mal_id AS "malId" FROM hits
+        ORDER BY members DESC NULLS LAST, mal_id
         LIMIT 1`)
       return result.rows[0]?.malId ?? null
     } catch (error) {

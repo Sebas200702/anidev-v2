@@ -28,7 +28,6 @@ const { characterMediaRepository } = await import(
 const { episodeMediaRepository } = await import(
   '@media/repositories/episode-media'
 )
-const { musicMediaRepository } = await import('@media/repositories/music-media')
 const { mangaMediaRepository } = await import('@media/repositories/manga-media')
 const { staffMediaRepository } = await import('@media/repositories/staff-media')
 
@@ -134,67 +133,6 @@ describe('episodeMediaRepository', () => {
       episodeMediaRepository.getMediaByEntityAndType({
         mediaType: 'video',
         episodeId: 1,
-      })
-    ).rejects.toBeInstanceOf(InfraError)
-  })
-})
-
-describe('musicMediaRepository', () => {
-  it('filters by version and resolution and drops null src', async () => {
-    select.mockReturnValue(
-      chainResolving([
-        {
-          id: 1,
-          resolution: '1080p',
-          audioUrl: 'a.mp3',
-          videoUrl: 'v.mp4',
-          dbVersion: 1,
-        },
-        {
-          id: 2,
-          resolution: '720p',
-          audioUrl: null,
-          videoUrl: null,
-          dbVersion: 2,
-        },
-      ])
-    )
-
-    const audio = await musicMediaRepository.getMediaByEntityAndType({
-      mediaType: 'audio',
-      musicId: 1,
-    })
-    expect(audio).toEqual([
-      { id: 1, mediaType: 'audio', src: 'a.mp3', size: '1080p' },
-    ])
-
-    const video = await musicMediaRepository.getMediaByEntityAndType({
-      mediaType: 'video',
-      musicId: 1,
-      version: '1',
-      resolution: '1080',
-    })
-    expect(video).toEqual([
-      { id: 1, mediaType: 'video', src: 'v.mp4', size: '1080p' },
-    ])
-  })
-
-  it('returns no assets (and no query) for unsupported music types', async () => {
-    expect(
-      await musicMediaRepository.getMediaByEntityAndType({
-        mediaType: 'foo',
-        musicId: 1,
-      })
-    ).toEqual([])
-    expect(select).not.toHaveBeenCalled()
-  })
-
-  it('wraps errors', async () => {
-    select.mockImplementation(throwOnQuery)
-    await expect(
-      musicMediaRepository.getMediaByEntityAndType({
-        mediaType: 'audio',
-        musicId: 1,
       })
     ).rejects.toBeInstanceOf(InfraError)
   })

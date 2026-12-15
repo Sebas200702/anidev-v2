@@ -90,7 +90,7 @@ test.describe('persistent media shell', () => {
     await themePlay.click()
 
     // The card is a link to the song page: big player docked, no mini.
-    await expect(page).toHaveURL(new RegExp(`/music/${trackId}$`))
+    await expect(page).toHaveURL(new RegExp(`/music/${trackId}(/|$)`))
     await expect(page.locator('[data-player-dock]')).toHaveAttribute(
       'data-state',
       'active'
@@ -107,7 +107,7 @@ test.describe('persistent media shell', () => {
 
     // The mini's expand button returns to the song's page, still playing.
     await page.getByRole('button', { name: 'Expand player' }).click()
-    await expect(page).toHaveURL(new RegExp(`/music/${trackId}$`))
+    await expect(page).toHaveURL(new RegExp(`/music/${trackId}(/|$)`))
     await expect(page.locator(MINI)).toBeHidden()
     await expect.poll(() => isAudioPlaying(page, true)).toBe(true)
   })

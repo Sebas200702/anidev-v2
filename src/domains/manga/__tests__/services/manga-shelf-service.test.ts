@@ -5,10 +5,10 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 
-const getMangaList = vi.fn()
+const getMangaListItems = vi.fn()
 
 vi.mock('@manga/services/manga-service', () => ({
-  mangaListService: { getMangaList },
+  mangaListService: { getMangaListItems },
 }))
 
 const { mangaShelfService } = await import('@manga/services/manga-shelf')
@@ -16,11 +16,11 @@ const { mangaShelfService } = await import('@manga/services/manga-shelf')
 describe('mangaShelfService.getShelf', () => {
   it('draws a genre over the manga list, most popular first', async () => {
     const list = Array.from({ length: 24 }, (_, malId) => ({ malId }))
-    getMangaList.mockResolvedValue({ value: { list, total: 24 } })
+    getMangaListItems.mockResolvedValue({ value: list })
 
     const shelf = await mangaShelfService.getShelf(() => 0.99)
 
-    expect(getMangaList).toHaveBeenCalledWith(
+    expect(getMangaListItems).toHaveBeenCalledWith(
       expect.objectContaining({ sort: 'popularity', genre: 'Suspense' })
     )
     expect(shelf).toMatchObject({

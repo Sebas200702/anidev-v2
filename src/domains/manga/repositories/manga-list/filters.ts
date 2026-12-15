@@ -15,18 +15,8 @@ import {
   genre as genreTable,
   theme as themeTable,
 } from '@db/schemas/anime-taxonomy'
-import { ADULT_MANGA_GENRES } from '@manga/constants'
 import { containsLike } from '@shared/utils/string'
-import {
-  and,
-  eq,
-  gte,
-  inArray,
-  lte,
-  notExists,
-  sql,
-  type SQL,
-} from 'drizzle-orm'
+import { eq, gte, inArray, lte, sql, type SQL } from 'drizzle-orm'
 import type { MangaFilters } from '@manga/types'
 import { buildMangaProducerConditions } from './producer-scope'
 
@@ -43,23 +33,10 @@ export const buildMangaListConditions = (
 
   // Parental floor: exclude adult genres unless explicitly `full`. Fail-closed —
   // an unset variant is treated as `safe`. Works with no genre rows are kept.
-  // `NOT EXISTS` (anti-join) instead of `NOT IN`: a search then probes only
-  // its candidate ids instead of scanning every work against the adult set.
+  // Reads the stored `manga.is_adult` flag (database triggers keep it equal to
+  // "has a Hentai/Erotica genre"), so no per-row genre lookup remains.
   if (filters.parentalVariant !== 'full') {
-    conditions.push(
-      notExists(
-        db
-          .select({ one: sql`1` })
-          .from(mangaGenre)
-          .innerJoin(genreTable, eq(genreTable.malId, mangaGenre.genreId))
-          .where(
-            and(
-              eq(mangaGenre.mangaId, manga.malId),
-              inArray(genreTable.name, [...ADULT_MANGA_GENRES])
-            )
-          )
-      )
-    )
+    conditions.push(eq(manga.isAdult, false))
   }
 
   conditions.push(...buildMangaProducerConditions(filters))

@@ -4,7 +4,7 @@
  * @module domains/media/__tests__/repositories/media-repositories.integration
  * @remarks
  * Opt-in (`RUN_DB_TESTS`). Self-seeding in a reserved id range (`999_003_xxx`); fixtures are removed
- * in `afterAll`. Validates the real SQL — entity/type filtering, the music version→resolution join,
+ * in `afterAll`. Validates the real SQL — entity/type filtering,
  * and the episode-source projection — that the unit tests mock.
  *
  * Run locally: `RUN_DB_TESTS=1 bun run vitest run media-repositories.integration`
@@ -27,7 +27,6 @@ describe.skipIf(!enabled)('media repositories (integration)', () => {
     anime: typeof import('@media/repositories/anime-media')['animeMediaRepository']
     character: typeof import('@media/repositories/character-media')['characterMediaRepository']
     episode: typeof import('@media/repositories/episode-media')['episodeMediaRepository']
-    music: typeof import('@media/repositories/music-media')['musicMediaRepository']
     staff: typeof import('@media/repositories/staff-media')['staffMediaRepository']
   }
 
@@ -83,15 +82,13 @@ describe.skipIf(!enabled)('media repositories (integration)', () => {
       import('@media/repositories/anime-media'),
       import('@media/repositories/character-media'),
       import('@media/repositories/episode-media'),
-      import('@media/repositories/music-media'),
       import('@media/repositories/staff-media'),
     ])
     repos = {
       anime: mod[0].animeMediaRepository,
       character: mod[1].characterMediaRepository,
       episode: mod[2].episodeMediaRepository,
-      music: mod[3].musicMediaRepository,
-      staff: mod[4].staffMediaRepository,
+      staff: mod[3].staffMediaRepository,
     }
   })
 
@@ -142,19 +139,6 @@ describe.skipIf(!enabled)('media repositories (integration)', () => {
       staffId: STAFF,
     })
     expect(s[0]).toMatchObject({ src: 'http://cdn/s.jpg', size: 'large' })
-  })
-
-  it('maps music media by requested audio/video track', async () => {
-    const audio = await repos.music.getMediaByEntityAndType({
-      mediaType: 'audio',
-      musicId: MUSIC,
-    })
-    expect(audio[0]).toMatchObject({ src: 'http://cdn/a.mp3', size: '1080p' })
-    const video = await repos.music.getMediaByEntityAndType({
-      mediaType: 'video',
-      musicId: MUSIC,
-    })
-    expect(video[0]).toMatchObject({ src: 'http://cdn/v.mp4' })
   })
 
   it('does not serve streamed sources as episode media', async () => {

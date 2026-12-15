@@ -4,6 +4,7 @@
  * resolution. Used for already-known absolute image URLs.
  */
 import { withCache } from '@lib/cache'
+import { singleFlight } from '@lib/cache/single-flight'
 import { normalizeImageUrl } from '@media/utils/image/normalize-image-url-util'
 import {
   normalizeOptimizeOptions,
@@ -12,6 +13,11 @@ import {
 import { mediaCache } from '@media/cache/media-cache'
 import { optimizeMediaImageBuffer } from '@media/services/image-optimizer'
 import { fetchImageBuffer } from '@media/services/fetch-image-buffer'
+import {
+  degradeIfQueueFull,
+  isUncacheable,
+  writeInBackground,
+} from '@media/services/optimize-media/degrade'
 import type { OptimizedMedia } from '@media/types/media-types'
 
 /**
@@ -39,15 +45,27 @@ export const optimizeMediaByUrl = async (
   const normalizedImageUrl = normalizeImageUrl(imageUrl)
   const normalizedOptions = normalizeOptimizeOptions(options)
 
-  return withCache({
-    key: mediaCache.keyFromUrl(normalizedImageUrl, normalizedOptions),
-    getCache: () =>
-      mediaCache.getFromUrl(normalizedImageUrl, normalizedOptions),
-    setCache: (_, value) =>
-      mediaCache.setFromUrl(normalizedImageUrl, normalizedOptions, value),
-    compute: async () => {
-      const buffer = await fetchImageBuffer(normalizedImageUrl)
-      return optimizeMediaImageBuffer(buffer, normalizedOptions)
-    },
-  })
+  const key = mediaCache.keyFromUrl(normalizedImageUrl, normalizedOptions)
+
+  return singleFlight(key, () =>
+    withCache<OptimizedMedia>({
+      key,
+      getCache: () =>
+        mediaCache.getFromUrl(normalizedImageUrl, normalizedOptions),
+      setCache: (_, value) => {
+        writeInBackground(() =>
+          mediaCache.setFromUrl(normalizedImageUrl, normalizedOptions, value)
+        )
+        return Promise.resolve()
+      },
+      compute: async () => {
+        const buffer = await fetchImageBuffer(normalizedImageUrl)
+        return (
+          degradeIfQueueFull(buffer) ??
+          optimizeMediaImageBuffer(buffer, normalizedOptions)
+        )
+      },
+      shouldCache: (value) => !isUncacheable(value),
+    })
+  )
 }

@@ -24,7 +24,7 @@ export const PARTS_PEOPLE: Pick<PartsOf, 'characters' | 'artists' | 'staff'> = {
       context: preview?.appearances.length
         ? {
             label: 'Appears in',
-            items: mapWorks(preview.appearances, '/anime'),
+            items: mapWorks(preview.appearances, 'anime'),
           }
         : undefined,
       actions: voice

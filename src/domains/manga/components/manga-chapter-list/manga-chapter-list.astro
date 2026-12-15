@@ -11,7 +11,9 @@
  * resume card from the saved progress, wires the hero actions, and while
  * providers still hydrate (`state.pending`) polls
  * `GET /api/manga/:malId/chapters` and swaps the rows in silently — no
- * spinner, no error UI. The language `<select>` navigates with `?lang=`.
+ * error UI. While nothing is stored it shows `chapter-loader.astro` (skeleton
+ * rows, a status line, a "Try again" state once polling gives up). The
+ * language `<select>` navigates with `?lang=`.
  *
  * @example
  * ```astro
@@ -29,6 +31,7 @@ import {
 } from '@manga/utils/manga-chapter-paging'
 import { pickFirstChapter } from '@manga/utils/manga-reading-plan'
 import { MangaChapterPager } from '../manga-chapter-pager'
+import ChapterLoader from './chapter-loader.astro'
 import ChapterRows from './chapter-rows.astro'
 import LanguagePicker from './language-picker.astro'
 import ResumeCard from './resume-card.astro'
@@ -47,6 +50,8 @@ interface Props {
   artworkUrl?: string
   mangaType?: string
   volumes?: number
+  /** Pins the loader phase (showcase); defaults to "searching". */
+  loaderPhase?: 'searching' | 'still-looking' | 'gave-up'
 }
 
 const {
@@ -59,6 +64,7 @@ const {
   artworkUrl,
   mangaType,
   volumes,
+  loaderPhase,
 } = Astro.props as Props
 const active =
   state.activeLanguage ?? language ?? state.chapters[0]?.language ?? ''
@@ -118,13 +124,7 @@ const queue = { title: title ?? 'Manga', language: active, artworkUrl, mangaType
     />
   </template>
   <MangaChapterPager page={paged.page} pageCount={paged.pageCount} hrefs={hrefs} />
-  <p
-    data-manga-empty
-    class="text-on-surface-muted mt-4 text-sm"
-    hidden={state.chapters.length > 0}
-  >
-    Chapters will show up here shortly.
-  </p>
+  {state.chapters.length === 0 && <ChapterLoader phase={loaderPhase} />}
   <script
     type="application/json"
     data-manga-chapter-index

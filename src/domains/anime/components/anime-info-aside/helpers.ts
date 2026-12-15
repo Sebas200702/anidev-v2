@@ -10,6 +10,7 @@ import {
   isKnownValue,
 } from '@anime/components/anime-details/format'
 import type { AnimeFullDetails } from '@anime/types'
+import { buildNamedEntityHref } from '@utils/entity-route'
 import { slugify } from '@utils/string'
 import { MONTHS } from './constants'
 import type { InfoLink, InfoRow } from './types'
@@ -54,8 +55,7 @@ const formatEpisodes = ({
  * Links every animation studio to its studio page.
  *
  * @param producers - Companies with their role
- * @returns Studios only, as `/studio/{malId}` links (the page redirects to
- * its canonical slug)
+ * @returns Studios only, as canonical `/studio/{malId}/{slug}` links
  */
 export const getStudioLinks = (
   producers: AnimeFullDetails['producers']
@@ -64,7 +64,7 @@ export const getStudioLinks = (
     .filter(({ role }) => role === 'studio')
     .map(({ name, malId }) => ({
       name,
-      href: `/studio/${malId}`,
+      href: buildNamedEntityHref('studio', malId, name),
     }))
 
 /**

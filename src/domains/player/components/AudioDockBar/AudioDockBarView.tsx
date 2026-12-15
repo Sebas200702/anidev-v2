@@ -51,6 +51,8 @@ export interface AudioDockBarViewProps {
   onSeek: (seconds: number) => void
   onPrevious: () => void
   onNext: () => void
+  /** Something follows the current item (default `true`). */
+  canNext?: boolean
   onToggleMute: () => void
   onQueue: () => void
   /** Shows the fullscreen button (karaoke / video fullscreen). */
@@ -91,6 +93,7 @@ export function AudioDockBarView(props: Readonly<AudioDockBarViewProps>) {
           <button
             type="button"
             aria-label="Next"
+            disabled={props.canNext === false}
             className={QUIET_CLASS}
             onClick={props.onNext}
           >

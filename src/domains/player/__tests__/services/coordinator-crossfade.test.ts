@@ -52,6 +52,7 @@ const setup = async () => {
   return engines[0]
 }
 
+/** 5 s left of 100: the 6 s fade is fitted to the time the track has left. */
 const nearEnd = (engine: FakeEngine) => {
   engine.snapshot = { ...engine.snapshot, position: 95 }
   engine.emit({ type: 'timeupdate' })
@@ -67,8 +68,8 @@ describe('coordinator crossfade', () => {
     expect(incoming.loaded.map((item) => item.uid)).toEqual(['b'])
     expect(incoming.startAts).toEqual([0])
     expect(incoming.play).toHaveBeenCalled()
-    expect(incoming.fadeTo).toHaveBeenCalledWith(1, 6000)
-    expect(outgoing.fadeTo).toHaveBeenCalledWith(0, 6000)
+    expect(incoming.fadeTo).toHaveBeenCalledWith(1, 5000)
+    expect(outgoing.fadeTo).toHaveBeenCalledWith(0, 5000)
     expect(state().queue.history).toEqual(['a'])
     expect(state().playback.status).toBe('playing')
   })
@@ -87,8 +88,8 @@ describe('coordinator crossfade', () => {
     await flush()
     expect(engines).toHaveLength(2)
     expect(incoming.play).toHaveBeenCalled()
-    expect(incoming.fadeTo).toHaveBeenCalledWith(1, 6000)
-    expect(outgoing.fadeTo).toHaveBeenCalledWith(0, 6000)
+    expect(incoming.fadeTo).toHaveBeenCalledWith(1, 5000)
+    expect(outgoing.fadeTo).toHaveBeenCalledWith(0, 5000)
   })
 
   it('drops the warmed engine when the track changes first', async () => {

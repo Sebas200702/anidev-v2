@@ -21,3 +21,17 @@ export const CHAPTER_QUEUE_CLASS = 'absolute top-1/2 right-1.5 -translate-y-1/2'
 
 export const CHAPTER_PAGES_CLASS =
   'font-label ml-auto text-[11px] font-normal tracking-[0.14em] text-neutral-400 uppercase'
+
+/** Skeleton row: the chapter row geometry without the interactive states. */
+export const SKELETON_ROW_CLASS =
+  'skeleton-row border-border bg-surface-raised rounded-editorial flex min-h-12 items-center gap-4 border px-4'
+
+/** Title bar widths, cycled so the placeholder list does not look stamped. */
+export const SKELETON_TITLE_WIDTHS = [
+  'w-2/5',
+  'w-3/5',
+  'w-1/3',
+  'w-1/2',
+  'w-2/3',
+  'w-1/4',
+] as const

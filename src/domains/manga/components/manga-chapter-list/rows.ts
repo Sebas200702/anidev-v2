@@ -8,6 +8,7 @@
  * Each row's add-to-queue button is cloned from the server's
  * `<template data-chapter-queue>`, so its markup has one source.
  */
+import { applyPhase } from './loader'
 import { paginateChapters } from '@manga/utils/manga-chapter-paging'
 import {
   CHAPTER_ITEM_CLASS,
@@ -86,5 +87,5 @@ export const renderPage = (
   rows.replaceChildren(
     ...items.map((c) => renderRow(root.dataset.malId ?? '', c, template))
   )
-  root.querySelector('[data-manga-empty]')?.setAttribute('hidden', '')
+  applyPhase(root, 'done')
 }

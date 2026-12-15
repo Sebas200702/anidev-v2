@@ -59,7 +59,7 @@ describe('buildMusicListFilters — provider', () => {
 
   it('keeps the parental floor alongside the new filters', () => {
     const { sql } = whereSql({ year: 2000, provider: ['apple'] })
-    expect(sql).toContain('"anime"."rating"')
+    expect(sql).toContain('"music"."is_safe"')
   })
 })
 

@@ -51,7 +51,7 @@ export const musicShelfService = {
           shelfEraDraw(),
         ],
         fetch: async (params) =>
-          (await musicListService.getMusicList(params)).value.list,
+          (await musicListService.getMusicListItems(params)).value,
         minItems: HOME_SHELF_MIN_ITEMS,
         take: HOME_SHELF_TAKE,
         used,

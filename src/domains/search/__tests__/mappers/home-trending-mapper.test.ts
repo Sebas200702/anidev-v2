@@ -48,7 +48,7 @@ describe('home trending mappers', () => {
 
     expect(entry).toMatchObject({
       altTitle: 'Attack on Titan',
-      href: '/anime/21',
+      href: '/anime/21/shingeki-no-kyojin',
       synopsis: 'Walls.',
       metric: { label: 'Members', value: '3.9M' },
     })
@@ -72,7 +72,7 @@ describe('home trending mappers', () => {
 
     expect(fieldOf(entry).Author).toBe('Kentarou Miura & Kouji Mori')
     expect(fieldOf(entry).Chapters).toBeUndefined()
-    expect(entry.href).toBe('/manga/2')
+    expect(entry.href).toBe('/manga/2/berserk')
   })
 
   it('music: opening number and the members of its anime', () => {

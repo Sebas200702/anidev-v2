@@ -11,6 +11,7 @@
  * actions take the full width (Watch Now on its own row). Watch Now always
  * leads the actions row and links to the player route; the `actions` slot is
  * filled by the page (the "Add to" menu with queue and list, Share).
+ * The optional `shortcut` slot (the watch-order jump link) follows Watch Now.
  *
  * @example
  * ```astro
@@ -101,6 +102,7 @@ const score = formatScore(full.score)
           <IconPlayerPlay className="size-5" strokeWidth={2} aria-hidden="true" />
           <span class="text-sm font-medium">Watch Now</span>
         </a>
+        <slot name="shortcut" />
         <slot name="actions" />
       </div>
     </div>

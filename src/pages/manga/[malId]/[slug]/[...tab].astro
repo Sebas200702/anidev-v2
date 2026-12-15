@@ -22,7 +22,10 @@ import {
   CHAPTER_PAGE_PARAM,
   parseChapterPage,
 } from '@manga/utils/manga-chapter-paging'
-import { loadMangaChapters } from '@manga/utils/resolve-manga-page'
+import {
+  chaptersCacheControl,
+  loadMangaChapters,
+} from '@manga/utils/resolve-manga-page'
 import {
   getMangaTabs,
   loadMangaPage,
@@ -80,6 +83,11 @@ const requestedLanguage = pickRequestedLanguage(
 const chapters = page
   ? await loadMangaChapters(page.full, requestedLanguage)
   : undefined
+const searchingCacheControl = chapters && chaptersCacheControl(chapters)
+if (searchingCacheControl) {
+  // Searching state: keep it out of the 1 h anonymous HTML edge cache.
+  Astro.response.headers.set('Cache-Control', searchingCacheControl)
+}
 const readerProps = page ? buildReaderProps(page.full) : undefined
 const target = page && {
   section: MANGA_PAGE_SECTION,

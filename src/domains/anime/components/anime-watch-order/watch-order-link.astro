@@ -1,0 +1,54 @@
+---
+/**
+ * AnimeWatchOrderLink — hero shortcut to the watch-order section.
+ *
+ * @module domains/anime/components/anime-watch-order/watch-order-link
+ * @remarks
+ * The list lives in the detail aside, below the fold on most screens; this
+ * button sits in the hero actions row (`Watch order 3/5`) and jumps to it.
+ * An in-page link (`#watch-order`); `./script` does the scroll (the page
+ * scrolls inside `#app` and the client router swallows hash links) and
+ * focuses the section heading. `DetailSection`'s scroll margin keeps the
+ * heading clear of the sticky header. Renders nothing for fewer than two entries.
+ *
+ * @example
+ * ```astro
+ * <AnimeWatchOrderLink entries={watchOrder} />
+ * ```
+ */
+import { IconListNumbers } from '@tabler/icons-react'
+import type { AnimeWatchOrderEntry } from '@anime/types'
+import { getWatchOrderShortLabel } from './helpers'
+
+interface Props {
+  entries: AnimeWatchOrderEntry[]
+}
+
+const { entries } = Astro.props as Props
+const short = getWatchOrderShortLabel(entries)
+---
+
+{
+  entries.length >= 2 && (
+    <a
+      href="#watch-order"
+      data-watch-order-link
+      class="button-secondary"
+      aria-label={short ? `Watch order, ${short.replace('/', ' of ')}` : 'Watch order'}
+    >
+      <IconListNumbers aria-hidden="true" className="size-4" strokeWidth={2} />
+      <span>Watch order</span>
+      {short && <span class="text-editorial-ink tabular-nums">{short}</span>}
+    </a>
+  )
+}
+
+<script>
+  import { initWatchOrderLink } from './script'
+
+  let dispose = initWatchOrderLink()
+  document.addEventListener('astro:page-load', () => {
+    dispose()
+    dispose = initWatchOrderLink()
+  })
+</script>

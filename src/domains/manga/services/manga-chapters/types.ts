@@ -23,6 +23,11 @@ export interface MangaChaptersState {
   languages: MangaLanguageCount[]
   /** `true` while slower providers still hydrate chapters. */
   pending: boolean
+  /**
+   * Set by the page loader when nothing is stored yet and a background
+   * refresh was requested (drives the "searching" notice).
+   */
+  refreshing?: boolean
   /** Language whose chapters are listed; absent when nothing is stored. */
   activeLanguage?: string
   /** Requested language that has no chapters (drives the fallback notice). */

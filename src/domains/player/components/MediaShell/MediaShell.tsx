@@ -32,7 +32,6 @@ import {
 import { useDock } from './use-dock'
 import { useEpisodeShortcuts } from './use-episode-shortcuts'
 import { useGlobalShortcuts } from './use-global-shortcuts'
-import { useMusicShortcuts } from './use-music-shortcuts'
 import { useToolbarPlay } from './use-toolbar-play'
 import { useIsFullscreen } from './use-fullscreen'
 import { readUpcomingEpisodes } from '@player/utils/next-episode'
@@ -54,7 +53,6 @@ export function MediaShell() {
   const currentUid = currentItem?.uid
   useShellRuntime(surfaceRef)
   useEpisodeShortcuts()
-  useMusicShortcuts()
   useGlobalShortcuts()
   useToolbarPlay()
   useTrailerMetaLookup()

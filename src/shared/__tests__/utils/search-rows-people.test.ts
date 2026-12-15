@@ -111,7 +111,7 @@ describe('toQuickRows — artists, staff, studios', () => {
       thumb: 'logo',
       tag: 'STUDIO',
       meta: 'EST. OCT 17, 1972 · 381 TITLES',
-      href: '/studio/11',
+      href: '/studio/11/madhouse',
     })
   })
 

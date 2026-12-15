@@ -4,6 +4,7 @@
  * @module domains/player/__tests__/services/crossfade-policy
  */
 import {
+  fitFadeSeconds,
   getCrossfadeSeconds,
   shouldCrossfade,
   shouldPreload,
@@ -56,5 +57,18 @@ describe('shouldPreload window', () => {
     expect(shouldPreload(185, 200, 0)).toBe(true)
     expect(shouldPreload(165, 200, 12)).toBe(false)
     expect(shouldPreload(179, 200, 12)).toBe(true)
+  })
+})
+
+describe('fitFadeSeconds', () => {
+  it('keeps the full fade when the outgoing track has time left', () => {
+    expect(fitFadeSeconds(6, 80, 92)).toBe(6)
+  })
+  it('shortens the fade to what is left when the next track started late', () => {
+    expect(fitFadeSeconds(6, 90.4, 92)).toBeCloseTo(1.6)
+  })
+  it('never fades shorter than half a second, nor on an unknown length', () => {
+    expect(fitFadeSeconds(6, 92, 92)).toBe(0.5)
+    expect(fitFadeSeconds(6, 10, Number.NaN)).toBe(6)
   })
 })

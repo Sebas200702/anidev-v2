@@ -38,7 +38,7 @@ describe('makeActions', () => {
     } as never)
     expect(describeActions(actions)).toEqual([
       ['Open↵', '/manga/2'],
-      ['Watch anime', '/anime/9'],
+      ['Watch anime', '/anime/9/a'],
     ])
   })
 

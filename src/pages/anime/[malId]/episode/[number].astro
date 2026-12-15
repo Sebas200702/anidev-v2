@@ -6,18 +6,22 @@
  * @remarks
  * Container: loads the episode, the anime (light and full records) and the
  * episode window, then renders `PlayerPageLayout` with the episode as the
- * item context and the anime as the parent entity. The upcoming episodes go
- * to the shell as the queue seed; the title lives in the dock meta line.
+ * item context and the anime as the parent entity, with the franchise watch
+ * order under the context. The upcoming episodes go to the shell as the queue
+ * seed; the title lives in the dock meta line.
  */
 import { mapEpisodeToMediaItem } from '@anime/mappers/episode-media-item'
 import { mapEpisodePageBlocks } from '@anime/mappers/episode-page-blocks'
 import { loadEpisodePage } from '@anime/services/anime-episodes/page-loader'
+import { AnimeWatchOrder } from '@anime/components/anime-watch-order'
+import { animeWatchOrderService } from '@anime/services/anime-watch-order'
 import { ItemContext } from '@player/components/ItemContext'
 import { ParentEntityCard } from '@player/components/ParentEntityCard'
 import { PlayerPageLayout } from '@player/components/PlayerPageLayout'
 import { watchProgressService } from '@user/services/watch-progress'
 import { UPCOMING_EPISODES_LIMIT } from '@player/utils/next-episode'
 import Base from '@layouts/base-layout.astro'
+import { buildCatalogHref } from '@utils/entity-route'
 
 const malIdRaw = Astro.params.malId
 const numberRaw = Astro.params.number
@@ -35,7 +39,11 @@ if (
 
 // Episode, details and window load concurrently; a missing episode/anime
 // rewrites to /404 exactly like the sequential baseline.
-const loaded = await loadEpisodePage({ malId, episodeNumber })
+// The watch order is a quiet extra: a failure only hides it.
+const [loaded, watchOrder] = await Promise.all([
+  loadEpisodePage({ malId, episodeNumber }),
+  animeWatchOrderService.getWatchOrder(malId).catch(() => []),
+])
 if (loaded.kind === 'not-found') return Astro.rewrite('/404')
 const { episode, anime, full, episodeWindow } = loaded
 
@@ -90,7 +98,7 @@ const { context, entity } = mapEpisodePageBlocks({
 })
 const crumbs = [
   { label: 'Anime', href: '/search/anime' },
-  { label: anime.title, href: entity.href },
+  { label: anime.title, href: buildCatalogHref('anime', malId, anime.title) },
   { label: `Episode ${episode.number}` },
 ]
 
@@ -122,6 +130,7 @@ const pageTitle = episode.title
     }
   >
     <ItemContext {...context} />
+    <AnimeWatchOrder entries={watchOrder} variant="compact" />
     <ParentEntityCard slot="entity" {...entity} />
   </PlayerPageLayout>
 </Base>

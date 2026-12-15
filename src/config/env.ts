@@ -19,6 +19,7 @@
  * @see {@link module:lib/cache/client} for Redis/Dragonfly usage
  * @see {@link module:lib/auth/server} for Better Auth secret and base URL
  */
+import { isAbsolute } from 'node:path'
 import { z } from 'zod'
 import {
   optionalSecret,
@@ -52,6 +53,11 @@ import {
  * @property S3_REGION - Storage region; defaults to `'auto'`.
  * @property S3_FORCE_PATH_STYLE - Path-style requests; `true` (MinIO) unless
  *   set to `'false'` (R2).
+ * @property MEDIA_CACHE_DIR - Optional absolute directory of the optimized
+ *   `/media` disk cache; defaults to `<tmpdir>/anidev-optimized`. Mount a
+ *   persistent volume here so the cache survives deploys.
+ * @property MEDIA_CACHE_BUDGET_MB - Optional disk cache budget in MiB
+ *   (positive integer); defaults to 512 in the cache.
  * @property STREAM_SIGNING_SECRET - Optional HMAC secret for signed
  *   `/api/stream` URLs; unset leaves streaming disabled (the route answers
  *   `404 STREAM_NOT_CONFIGURED`, the deploy never crashes).
@@ -103,6 +109,18 @@ const envSchema = z
     S3_SECRET_ACCESS_KEY: optionalSecret,
     S3_PUBLIC_URL: optionalUrl,
     S3_FORCE_PATH_STYLE: optionalBoolean(true),
+
+    MEDIA_CACHE_DIR: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .string()
+        .refine((value) => isAbsolute(value), 'Must be an absolute path')
+        .optional()
+    ),
+    MEDIA_CACHE_BUDGET_MB: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.coerce.number().int().positive().optional()
+    ),
 
     STREAM_SIGNING_SECRET: optionalSecret,
     MIRURO_SEAL_KEY: z.preprocess(
@@ -175,6 +193,8 @@ export const env = envSchema.parse({
   S3_SECRET_ACCESS_KEY: process.env.S3_SECRET_ACCESS_KEY,
   S3_PUBLIC_URL: process.env.S3_PUBLIC_URL,
   S3_FORCE_PATH_STYLE: process.env.S3_FORCE_PATH_STYLE,
+  MEDIA_CACHE_DIR: process.env.MEDIA_CACHE_DIR,
+  MEDIA_CACHE_BUDGET_MB: process.env.MEDIA_CACHE_BUDGET_MB,
   STREAM_SIGNING_SECRET: process.env.STREAM_SIGNING_SECRET,
   MIRURO_SEAL_KEY: process.env.MIRURO_SEAL_KEY,
   PROVIDER_SERVICE_URL: process.env.PROVIDER_SERVICE_URL,

@@ -7,6 +7,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { MediaEntity, MediaSize } from '@media/types/media-types'
 
 const producerGet = vi.fn()
+vi.mock('@music/services/music-sources', () => ({
+  musicSourceService: { getSources: vi.fn(async () => []) },
+}))
 vi.mock('@media/repositories/producer-media', () => ({
   producerMediaRepository: {
     getMediaByEntityAndType: (args: unknown) => producerGet(args),

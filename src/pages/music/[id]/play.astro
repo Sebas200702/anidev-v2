@@ -15,6 +15,7 @@
  * the one `playMusic` builds, so arriving from a song card (same track
  * already current) only docks the player: playback keeps going. Audio,
  * lyrics and karaoke belong to the persistent shell (see `domains/player`).
+ * The song's canonical page is its details page (`/music/:id/:slug`).
  */
 import Base from '@layouts/base-layout.astro'
 import { buildMediaUrl } from '@media/mappers/media-url'

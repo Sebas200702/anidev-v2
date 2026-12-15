@@ -15,6 +15,9 @@ const musicGet = vi.fn()
 const mangaGet = vi.fn()
 const resolveCoverUrl = vi.fn()
 
+vi.mock('@music/services/music-sources', () => ({
+  musicSourceService: { getSources: vi.fn(async () => []) },
+}))
 vi.mock('@media/repositories/anime-media', () => ({
   animeMediaRepository: {
     getMediaByEntityAndType: (args: unknown) => animeGet(args),

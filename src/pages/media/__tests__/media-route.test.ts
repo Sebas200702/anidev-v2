@@ -173,6 +173,25 @@ describe('GET /media/[...path]', () => {
     expect(response.headers.get('Cache-Control')).not.toContain('immutable')
   })
 
+  it('serves degraded (unoptimized) images with a short, non-immutable Cache-Control', async () => {
+    mediaServiceMock.parsePath.mockReturnValue({
+      entityType: 'anime',
+      entityId: 1,
+      mediaType: 'poster',
+      mediaSize: 'large',
+    })
+    mediaServiceMock.optimizeMedia.mockResolvedValue({
+      buffer: new Uint8Array([1]),
+      mimeType: 'image/jpeg',
+      isDegraded: true,
+    })
+
+    const response = await GET(createContext('anime/1/poster/large'))
+
+    expect(response.headers.get('Content-Type')).toBe('image/jpeg')
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=300')
+  })
+
   it('serves episode thumbnails through the image pipeline, not the stream proxy', async () => {
     mediaServiceMock.parsePath.mockReturnValue({
       entityType: 'episode',
