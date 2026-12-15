@@ -34,6 +34,52 @@ export const enforceSingleSubtitleTrack = (
   }
 }
 
+/** The part of a `TextTrackList` the guard listens to. */
+export type SubtitleTrackListLike = ArrayLike<SubtitleTrackLike> &
+  Pick<EventTarget, 'addEventListener' | 'removeEventListener'>
+
+/**
+ * Keeps `enforceSingleSubtitleTrack` true after the fact.
+ *
+ * @remarks
+ * Browsers run their own automatic text-track selection once tracks load
+ * (device language, the OS captions setting) and may turn a second track
+ * `showing`, so a viewer saw our overlay plus the browser's own subtitle. Any
+ * change of the list re-applies the rule: every other track is disabled and
+ * the chosen one stays `hidden` (our overlay draws it), unless the browser
+ * has to draw it itself (`isNative`, native Picture-in-Picture).
+ *
+ * @param tracks - The media element's text tracks
+ * @param getLabel - Label of the track to show now, `null` for none
+ * @param isNative - The browser is drawing the chosen track on purpose
+ * @returns Stops the guard
+ */
+export const guardSingleSubtitleTrack = (
+  tracks: SubtitleTrackListLike,
+  getLabel: () => string | null,
+  isNative: () => boolean
+): (() => void) => {
+  const apply = () => {
+    const label = getLabel()
+    for (const track of Array.from(tracks)) {
+      if (!track || !isSubtitleKind(track.kind)) continue
+      const isChosen = label !== null && track.label === label
+      const mode = !isChosen
+        ? 'disabled'
+        : track.mode === 'showing' && isNative()
+          ? 'showing'
+          : 'hidden'
+      if (track.mode !== mode) track.mode = mode
+    }
+  }
+  tracks.addEventListener('change', apply)
+  tracks.addEventListener('addtrack', apply)
+  return () => {
+    tracks.removeEventListener('change', apply)
+    tracks.removeEventListener('addtrack', apply)
+  }
+}
+
 /**
  * Lets the browser draw the active subtitle track itself (native
  * Picture-in-Picture shows no page overlay) or hands drawing back to ours.
