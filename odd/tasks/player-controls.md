@@ -20,16 +20,16 @@ settings aside opened by the gear replaces every floating dropdown. Branch
 
 ## Tasks
 
-| ID  | Specs       | Task                                                                      | Route  | Commit |
-| --- | ----------- | ------------------------------------------------------------------------- | ------ | ------ |
-| T1  | S2, S4      | Shared `ControlBar` frame (hero · own · gear · fullscreen) and `MetaLine` | inline | a7b53b22, 14016c90, 50f2205b |
+| ID  | Specs       | Task                                                                      | Route  | Commit                                 |
+| --- | ----------- | ------------------------------------------------------------------------- | ------ | -------------------------------------- |
+| T1  | S2, S4      | Shared `ControlBar` frame (hero · own · gear · fullscreen) and `MetaLine` | inline | a7b53b22, 14016c90, 50f2205b           |
 | T2  | S3          | Episode, trailer, music and manga bars on the shared frame                | inline | a7b53b22, e6b469da, d05be143, 14016c90 |
-| T3  | S5          | Settings pieces: section row, option, segmented, switch                   | inline | a7b53b22, 7528f568, 36db2b45 |
-| T4  | S6, S7      | `SettingsAside` shell: navigation stack, focus, placement   | inline | a7b53b22, 7528f568, 50f2205b |
-| T5  | S8, S9, S10 | Episode sections wired to the existing settings state                     | inline | a7b53b22, 36db2b45 |
-| T6  | S10         | Trailer, music and manga sections                                         | inline | e6b469da, d05be143, 14016c90 |
-| T7  | S8          | Remove the replaced dropdowns and panels                                  | inline | 50f2205b, cf88c1e3 |
-| T8  | —           | Gate + browser check at 1440 and 390                                      | inline |        |
+| T3  | S5          | Settings pieces: section row, option, segmented, switch                   | inline | a7b53b22, 7528f568, 36db2b45           |
+| T4  | S6, S7      | `SettingsAside` shell: navigation stack, focus, placement                 | inline | a7b53b22, 7528f568, 50f2205b           |
+| T5  | S8, S9, S10 | Episode sections wired to the existing settings state                     | inline | a7b53b22, 36db2b45                     |
+| T6  | S10         | Trailer, music and manga sections                                         | inline | e6b469da, d05be143, 14016c90           |
+| T7  | S8          | Remove the replaced dropdowns and panels                                  | inline | 50f2205b, cf88c1e3                     |
+| T8  | —           | Gate + browser check at 1440 and 390                                      | inline |                                        |
 
 ## Log
 
