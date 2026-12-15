@@ -31,17 +31,15 @@ describe('sitemapRepository', () => {
     expect(await sitemapRepository.countAnime()).toBe(42)
   })
 
-  it('applies the rating and adult-genre floor to the anime count', async () => {
+  it('applies the stored adult floor to the anime count', async () => {
     const { chain, wheres } = captureWhere([{ value: 1 }])
     select.mockReturnValue(chain)
 
     await sitemapRepository.countAnime()
 
-    const { sql, params } = renderWhere(wheres[0] as never)
-    expect(sql).toContain('anime_genre')
-    expect(params).toEqual(
-      expect.arrayContaining(['Rx - Hentai', 'Hentai', 'Erotica'])
-    )
+    const { sql } = renderWhere(wheres[0] as never)
+    expect(sql).toContain('NOT "anime"."is_adult"')
+    expect(sql).not.toContain('anime_genre')
   })
 
   it('applies the same floor to the anime page', async () => {
@@ -50,9 +48,8 @@ describe('sitemapRepository', () => {
 
     await sitemapRepository.getAnimePage(0, 10)
 
-    const { sql, params } = renderWhere(wheres[0] as never)
-    expect(sql).toContain('anime_genre')
-    expect(params).toContain('Rx - Hentai')
+    const { sql } = renderWhere(wheres[0] as never)
+    expect(sql).toContain('NOT "anime"."is_adult"')
   })
 
   it('returns 0 when the count has no row', async () => {

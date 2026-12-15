@@ -16,6 +16,7 @@ import { makeLink, makePlayIcons } from './parts'
 import { asPlayButton } from './songs'
 import type { QuickSearchPreview } from '@utils/preview-facts'
 import { buildFullSearchHref } from '@utils/search-rows'
+import { buildCatalogHref } from '@utils/entity-route'
 import { slugify } from '@utils/string'
 import type { QuickSearchRow } from '@utils/search-rows'
 
@@ -59,7 +60,7 @@ const mangaActions = (
     ...(anime
       ? [
           action(
-            `/anime/${anime.malId}`,
+            buildCatalogHref('anime', anime.malId, anime.title),
             'Watch anime',
             QUICK_SEARCH_PREVIEW_SECONDARY_ACTION
           ),

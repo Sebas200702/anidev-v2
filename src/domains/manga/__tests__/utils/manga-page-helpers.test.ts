@@ -63,7 +63,7 @@ describe('manga page helpers', () => {
     )
     expect(rows.Serialization).toEqual({
       value: 'Young Animal',
-      href: '/magazine/2',
+      href: '/magazine/2/young-animal',
     })
     expect(rows.Demographic).toEqual({
       value: 'Seinen',

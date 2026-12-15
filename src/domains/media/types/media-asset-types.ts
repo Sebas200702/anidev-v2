@@ -29,6 +29,11 @@ export interface OptimizedMedia {
   mimeType: string
   /** `true` when the default placeholder was served instead of a real asset. */
   isPlaceholder?: boolean
+  /**
+   * `true` when the original bytes were served unoptimized because the
+   * optimization queue was full (never cached, short Cache-Control).
+   */
+  isDegraded?: boolean
 }
 
 /**

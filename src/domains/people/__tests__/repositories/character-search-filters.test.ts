@@ -36,8 +36,8 @@ describe('characterSearchRepository browse mode (no query)', () => {
     const { sql, params } = lastSql()
     expect(sql).not.toMatch(/ilike/i)
     expect(sql).toMatch(/order by "character"\."favorites" desc nulls last/i)
-    expect(sql).toContain('NOT IN')
-    expect(params).toEqual(expect.arrayContaining(['Rx - Hentai', 10]))
+    expect(sql).toContain('NOT a.is_adult')
+    expect(params).toEqual(expect.arrayContaining([10]))
   })
 
   it('orders by name when asked', async () => {

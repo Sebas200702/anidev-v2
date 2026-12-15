@@ -68,7 +68,9 @@ describe('characterAppearancesRepository', () => {
     })
     const { sql, params } = lastSql()
     expect(sql).toContain('DISTINCT ON (medium, "malId")')
-    expect(params).toEqual(expect.arrayContaining([7, 10, 20, 'Rx - Hentai']))
+    expect(sql).toContain('NOT a.is_adult')
+    expect(sql).toContain('NOT m.is_adult')
+    expect(params).toEqual(expect.arrayContaining([7, 10, 20]))
   })
 
   it('counts with a default of 0', async () => {

@@ -85,6 +85,8 @@ describe('applyHtmlCache', () => {
     '/magazine/1',
     '/artist/1',
     '/music/1',
+    '/music/1/gurenge',
+    '/artist/1/nana-mizuki',
   ])('caches the catalog path %s', (pathname) => {
     expect(cacheControl(applyHtmlCache(html(), anon(pathname)))).toContain(
       'public'

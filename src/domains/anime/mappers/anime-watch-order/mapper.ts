@@ -6,6 +6,7 @@
 import type { WatchOrderRow } from '@anime/repositories/anime-watch-order'
 import type { AnimeWatchOrderEntry } from '@anime/types'
 import { buildMediaUrl } from '@media/mappers/media-url'
+import { buildCatalogHref } from '@utils/entity-route'
 
 const capitalize = (value: string) =>
   value.charAt(0).toUpperCase() + value.slice(1).toLowerCase()
@@ -70,6 +71,6 @@ export const mapWatchOrderEntries = (
       size: 'small',
       source: 'myanimelist',
     }),
-    href: `/anime/${row.malId}`,
+    href: buildCatalogHref('anime', row.malId, row.title),
     isCurrent: row.malId === currentMalId,
   }))

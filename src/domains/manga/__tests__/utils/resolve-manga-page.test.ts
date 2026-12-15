@@ -19,13 +19,15 @@ vi.mock('../../services/manga-chapters', () => ({
   mangaChaptersService: { list: mocks.list },
 }))
 vi.mock('../../services/manga-refresh', () => ({
-  MANGA_REFRESH_WAIT_MS: 5,
+  MANGA_REFRESH_WAIT_MS: 6_000,
   mangaRefresher: {
     refreshInBackground: mocks.refreshInBackground,
   },
 }))
 
-const { resolveMangaPage } = await import('../../utils/resolve-manga-page')
+const { resolveMangaPage, chaptersCacheControl } = await import(
+  '../../utils/resolve-manga-page'
+)
 const { InfraError } = await import('@shared/errors/app-error')
 const { ErrorCodes } = await import('@shared/errors/codes')
 
@@ -94,17 +96,51 @@ describe('resolveMangaPage', () => {
     expect(mocks.list).toHaveBeenCalledTimes(1)
   })
 
-  it('refreshes lazily and re-reads once when nothing is stored', async () => {
-    mocks.list.mockResolvedValueOnce(empty).mockResolvedValueOnce(filled)
+  it('never waits for the refresh when nothing is stored', async () => {
+    vi.useFakeTimers()
+    try {
+      mocks.list.mockResolvedValue(empty)
+      mocks.refreshInBackground.mockReturnValue(new Promise(() => undefined))
+      const result = await resolveMangaPage({ malId: '2', slug: 'berserk' })
+      expect(mocks.list).toHaveBeenCalledTimes(1)
+      expect(result).toMatchObject({
+        kind: 'ok',
+        state: { ...empty, refreshing: true },
+      })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('does not flag refreshing when chapters are stored', async () => {
+    mocks.list.mockResolvedValue(filled)
     const result = await resolveMangaPage({ malId: '2', slug: 'berserk' })
-    expect(mocks.refreshInBackground).toHaveBeenCalledTimes(1)
-    expect(mocks.list).toHaveBeenCalledTimes(2)
     expect(result).toMatchObject({ kind: 'ok', state: filled })
+    expect(result).not.toHaveProperty('state.refreshing')
+  })
+
+  it('swallows a rejected background refresh', async () => {
+    const unhandled = vi.fn()
+    process.on('unhandledRejection', unhandled)
+    mocks.list.mockResolvedValue(empty)
+    mocks.refreshInBackground.mockRejectedValue(new Error('scraper down'))
+    const result = await resolveMangaPage({ malId: '2', slug: 'berserk' })
+    await new Promise((done) => setTimeout(done, 10))
+    process.off('unhandledRejection', unhandled)
+    expect(result).toMatchObject({ kind: 'ok' })
+    expect(unhandled).not.toHaveBeenCalled()
+  })
+
+  it('chooses no-store only for the searching state', () => {
+    expect(chaptersCacheControl({ ...empty, refreshing: true })).toBe(
+      'private, no-store'
+    )
+    expect(chaptersCacheControl(filled as never)).toBeUndefined()
   })
 
   it('still renders when the first refresh finds nothing', async () => {
     mocks.list.mockResolvedValue(empty)
     const result = await resolveMangaPage({ malId: '2', slug: 'berserk' })
-    expect(result).toMatchObject({ kind: 'ok', state: empty })
+    expect(result).toMatchObject({ kind: 'ok', state: { chapters: [] } })
   })
 })

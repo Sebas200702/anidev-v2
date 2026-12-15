@@ -17,7 +17,7 @@ export const searchTopResultFixture: TopResultView = {
   why: 'Anime · best match',
   title: 'Frieren: Beyond Journey’s End',
   subtitle: 'Sousou no Frieren',
-  href: '/anime/52991',
+  href: '/anime/52991/sousou-no-frieren',
   imageUrl: '/placeholder.webp',
   shape: 'poster',
   backdropUrl: '/placeholder.webp',
@@ -33,7 +33,7 @@ export const searchTopResultFixture: TopResultView = {
   tags: ['Adventure', 'Drama', 'Fantasy'],
   metric: { value: '9.24', note: '#1 RANKED', isScore: true },
   actions: [
-    { label: 'Open', href: '/anime/52991' },
+    { label: 'Open', href: '/anime/52991/sousou-no-frieren' },
     { label: 'Characters', href: '/search/characters/q-frieren' },
   ],
 }

@@ -3,6 +3,7 @@
  *
  * @module shared/utils/search-rows/media
  */
+import { buildCatalogHref } from '@utils/entity-route'
 import { buildFullSearchHref, isRaw, joinMeta, positive, text } from './guards'
 import type { Raw } from './guards'
 import type { QuickSearchRow, QuickSearchStream } from './types'
@@ -67,7 +68,7 @@ export const toTitleRow = (
     note: rank ? `#${rank} RANKED` : undefined,
     imageUrl: text(raw.smallImageUrl) || undefined,
     thumb: type === 'anime' ? 'poster' : 'book',
-    href: `/${type}/${raw.malId}`,
+    href: buildCatalogHref(type, raw.malId, romaji),
   }
 }
 
@@ -104,7 +105,7 @@ export const toMusicRow = (raw: Raw): QuickSearchRow | null => {
     streams: toStreams(raw.streams),
     href:
       typeof anime?.malId === 'number'
-        ? `/anime/${anime.malId}`
+        ? buildCatalogHref('anime', anime.malId, text(anime.title))
         : buildFullSearchHref(title, 'music'),
   }
 }

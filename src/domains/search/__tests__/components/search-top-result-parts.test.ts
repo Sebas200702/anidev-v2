@@ -31,8 +31,10 @@ describe('PARTS_MEDIA', () => {
 
   it('manga: links the adaptation when present', () => {
     const parts = PARTS_MEDIA.manga(row(), p({ adaptation: work }), {})
-    expect(parts.context?.items[0]?.href).toBe('/anime/1')
-    expect(parts.actions).toEqual([{ label: 'Watch anime', href: '/anime/1' }])
+    expect(parts.context?.items[0]?.href).toBe('/anime/1/a')
+    expect(parts.actions).toEqual([
+      { label: 'Watch anime', href: '/anime/1/a' },
+    ])
     const bare = PARTS_MEDIA.manga(row(), undefined, {})
     expect(bare).toMatchObject({ context: undefined, actions: [] })
   })

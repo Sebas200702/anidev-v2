@@ -83,11 +83,9 @@ describe('buildMangaListConditions', () => {
       .from(manga)
       .where(and(...conditions))
       .toSQL()
-    // Correlated anti-join: a search probes only its few candidate ids.
-    expect(sql.toLowerCase()).toContain('not exists')
-    expect(sql.toLowerCase()).toContain(
-      '"manga_genre"."manga_id" = "manga"."mal_id"'
-    )
+    // Stored flag (database triggers keep it equal to "has an adult genre").
+    expect(sql).toContain('"manga"."is_adult" = $')
+    expect(sql).not.toContain('manga_genre')
   })
 
   it('filters by genre, theme, demographic, status and year', () => {

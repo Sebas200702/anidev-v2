@@ -11,7 +11,7 @@ import type {
 import type { AnimeMusic } from '@anime/types'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { config } from '@/config'
-import { normalizeString } from '@utils/string/normalize-string-util'
+import { buildCatalogHref } from '@utils/entity-route/catalog-href'
 import { MUSIC_COVER_WIDTH } from '@music/constants'
 
 const toThemeArtist = ({ name, malId }: AnimeThemeArtist) => ({
@@ -60,12 +60,7 @@ export const mapMusicListToAnimeMusic = (
 ): AnimeMusic[] => {
   return musicList.map((m, index) => {
     const type: AnimeMusic['type'] = m.type === 'ED' ? 'ending' : 'opening'
-    const slug = normalizeString({
-      string: m.title?.trim() || 'Unknown Title',
-      separator: '-',
-    })
-
-    const url = `${config.baseUrl}/music/${m.id}/${slug}`
+    const url = `${config.baseUrl}${buildCatalogHref('music', m.id, m.title)}`
 
     return {
       order: m.sequence ?? index + 1,

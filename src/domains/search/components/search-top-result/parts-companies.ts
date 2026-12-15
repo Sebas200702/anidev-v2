@@ -23,7 +23,7 @@ export const PARTS_COMPANIES: Pick<PartsOf, 'studios' | 'magazines'> = {
     context: preview?.notableWorks.length
       ? {
           label: 'Notable works',
-          items: mapWorks(preview.notableWorks, '/anime'),
+          items: mapWorks(preview.notableWorks, 'anime'),
         }
       : undefined,
     actions: preview

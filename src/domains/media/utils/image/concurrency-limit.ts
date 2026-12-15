@@ -9,13 +9,17 @@
  * limiter lets at most {@link MAX_CONCURRENT_OPTIMIZATIONS} run at a time and
  * queues the rest (cache hits never reach it).
  */
-import { MAX_CONCURRENT_OPTIMIZATIONS } from '@media/constants'
+import {
+  MAX_CONCURRENT_OPTIMIZATIONS,
+  MAX_OPTIMIZATION_QUEUE,
+} from '@media/constants'
 
 /**
  * Creates a FIFO limiter that runs at most `limit` tasks at once.
  *
  * @param limit - Maximum simultaneous tasks (values below 1 are treated as 1)
- * @returns A `run` function wrapping a task; it resolves/rejects with the task's outcome
+ * @returns A `run` function wrapping a task (it resolves/rejects with the
+ * task's outcome), with `active()` and `pending()` depth probes
  */
 export const createConcurrencyLimiter = (limit: number) => {
   const max = Math.max(1, Math.floor(limit))
@@ -27,7 +31,7 @@ export const createConcurrencyLimiter = (limit: number) => {
     waiting.shift()?.()
   }
 
-  return async <T>(task: () => Promise<T>): Promise<T> => {
+  const run = async <T>(task: () => Promise<T>): Promise<T> => {
     if (active >= max) {
       await new Promise<void>((resolve) => waiting.push(resolve))
     }
@@ -38,9 +42,25 @@ export const createConcurrencyLimiter = (limit: number) => {
       release()
     }
   }
+
+  return Object.assign(run, {
+    /** Tasks running right now. */
+    active: () => active,
+    /** Tasks waiting for a slot. */
+    pending: () => waiting.length,
+  })
 }
 
 /** Process-wide limiter shared by every image optimization. */
 export const runOptimization = createConcurrencyLimiter(
   MAX_CONCURRENT_OPTIMIZATIONS
 )
+
+/**
+ * Tells whether the optimization queue is long enough that a new miss should
+ * skip Sharp and serve the original bytes instead of waiting.
+ *
+ * @returns `true` when {@link MAX_OPTIMIZATION_QUEUE} or more tasks are waiting
+ */
+export const isOptimizationQueueFull = (): boolean =>
+  runOptimization.pending() >= MAX_OPTIMIZATION_QUEUE

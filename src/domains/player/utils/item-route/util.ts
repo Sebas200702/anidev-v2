@@ -14,7 +14,8 @@ import { getMusicRoute } from '@player/utils/music-item'
 export const getItemRoute = (item: MediaItem): string | undefined => {
   if (item.kind === 'episode')
     return `/anime/${item.payload.malId}/episode/${item.payload.number}`
-  if (item.kind === 'music') return getMusicRoute(item.payload.musicId)
+  if (item.kind === 'music')
+    return getMusicRoute(item.payload.musicId, item.title)
   if (item.kind === 'manga')
     return `/manga/${item.payload.mangaId}/chapter/${item.payload.chapterId}`
   return undefined

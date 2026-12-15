@@ -1,0 +1,79 @@
+/**
+ * Showcase entries for the chapter list and its pager.
+ *
+ * @module domains/manga/showcase/entries-chapters
+ */
+import type { ShowcaseEntry } from '@components/showcase'
+import MangaChapterList from '../components/manga-chapter-list/manga-chapter-list.astro'
+import MangaChapterPager from '../components/manga-chapter-pager/manga-chapter-pager.astro'
+import { mangaChapterListFixture } from './fixtures'
+import { loadMangaChapterList } from './loaders'
+
+export const mangaChapterEntries: readonly ShowcaseEntry[] = [
+  {
+    slug: 'manga-chapter-list',
+    title: 'MangaChapterList',
+    owner: 'manga',
+    summary: 'Language picker and chapter rows; hydrates silently.',
+    component: MangaChapterList,
+    fixture: mangaChapterListFixture,
+    load: loadMangaChapterList,
+    controls: [
+      { name: 'language', label: 'Language', kind: 'text' },
+      {
+        name: 'loaderPhase',
+        label: 'Loader phase (no chapters)',
+        kind: 'select',
+        options: ['searching', 'still-looking', 'gave-up'],
+      },
+      { name: 'state.refreshing', label: 'Searching', kind: 'boolean' },
+      { name: 'state.chapters', label: 'Chapters (JSON)', kind: 'json' },
+      { name: 'page', label: 'Page', kind: 'number' },
+      { name: 'volumes', label: 'Volumes', kind: 'number' },
+    ],
+    presets: [
+      { label: 'spanish', values: { language: 'es-419' } },
+      { label: 'page 2', values: { page: '2' } },
+      {
+        label: 'searching',
+        values: {
+          'state.refreshing': 'true',
+          'state.chapters': '[]',
+          loaderPhase: 'searching',
+        },
+      },
+      {
+        label: 'still looking',
+        values: {
+          'state.refreshing': 'true',
+          'state.chapters': '[]',
+          loaderPhase: 'still-looking',
+        },
+      },
+      {
+        label: 'no chapters found',
+        values: { 'state.chapters': '[]', loaderPhase: 'gave-up' },
+      },
+    ],
+  },
+  {
+    slug: 'manga-chapter-pager',
+    title: 'MangaChapterPager',
+    owner: 'manga',
+    summary: 'Newer / older links of the 100-per-page chapter list.',
+    component: MangaChapterPager,
+    fixture: {
+      page: 2,
+      pageCount: 3,
+      hrefs: ['?', '?chapters=2', '?chapters=3'],
+    },
+    controls: [
+      { name: 'page', label: 'Page', kind: 'number' },
+      { name: 'pageCount', label: 'Pages', kind: 'number' },
+    ],
+    presets: [
+      { label: 'first page', values: { page: '1' } },
+      { label: 'single page', values: { page: '1', pageCount: '1' } },
+    ],
+  },
+]

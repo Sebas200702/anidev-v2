@@ -6,6 +6,7 @@
  * MAL reuses one numeric id for an anime company and a manga magazine, so
  * the API splits them into two catalogs; each row links to its own medium.
  */
+import { buildNamedEntityHref } from '@utils/entity-route'
 import { isRaw, joinMeta, positive, text } from './guards'
 import type { Raw } from './guards'
 import type { QuickSearchRow } from './types'
@@ -48,7 +49,7 @@ export const toStudioRow = (raw: Raw): QuickSearchRow | null => {
     thumb: 'logo',
     href:
       text(raw.role) === STUDIO_ROLE
-        ? `/studio/${raw.malId}`
+        ? buildNamedEntityHref('studio', raw.malId, name)
         : `/search/anime/producer-${raw.malId}`,
   }
 }
@@ -71,6 +72,6 @@ export const toMagazineRow = (raw: Raw): QuickSearchRow | null => {
     meta: joinMeta([count(raw.works, 'MANGA')]),
     imageUrl: text(raw.imageUrl) || undefined,
     thumb: 'logo',
-    href: `/magazine/${raw.malId}`,
+    href: buildNamedEntityHref('magazine', raw.malId, name),
   }
 }
