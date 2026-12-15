@@ -1,0 +1,48 @@
+/* Skeleton placeholders: a shimmer sweep and a staggered fade-in. Imported by
+   global.css. Reduced motion is collapsed by the global override in
+   motion.css; the sweep is also removed here so placeholders stay static. */
+
+@theme static {
+  --animate-skeleton-sweep: skeleton-sweep 1.6s ease-in-out infinite;
+  --animate-skeleton-in: skeleton-in 400ms ease-out both;
+
+  @keyframes skeleton-sweep {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes skeleton-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+.skeleton-block {
+  @apply bg-surface-overlay relative block overflow-hidden rounded-sm;
+}
+.skeleton-block::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--color-on-surface) 8%, transparent),
+    transparent
+  );
+  animation: var(--animate-skeleton-sweep);
+}
+.skeleton-row {
+  animation: var(--animate-skeleton-in);
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block::after {
+    display: none;
+  }
+  .skeleton-row {
+    animation: none;
+  }
+}
