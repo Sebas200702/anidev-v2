@@ -23,8 +23,8 @@ import { parseAnimeTimelineOrder } from '@anime/utils/anime-timeline-order'
 import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
 import { ShareButton } from '@shared/components'
 import { AddToList } from '@user/components'
-import { buildMangaIdHref } from '@manga/utils/manga-chapter-href'
 import { getAnimeListState } from '@user/utils/anime-list-state'
+import { buildCatalogHref } from '@utils/entity-route'
 
 const resolved = await resolveAnimePage({
   malId: Astro.params.malId,
@@ -103,8 +103,12 @@ if (userId) {
           related={sections.related}
           timeline={sections.timeline}
           sourceMangaHref={
-            sections.sourceMangaId
-              ? buildMangaIdHref(sections.sourceMangaId)
+            sections.sourceManga
+              ? buildCatalogHref(
+                  'manga',
+                  sections.sourceManga.malId,
+                  sections.sourceManga.title
+                )
               : undefined
           }
         >

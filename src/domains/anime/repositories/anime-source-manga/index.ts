@@ -3,4 +3,7 @@
  *
  * @module domains/anime/repositories/anime-source-manga
  */
-export { animeSourceMangaRepository } from './repository'
+export {
+  animeSourceMangaRepository,
+  type SourceManga,
+} from './repository'

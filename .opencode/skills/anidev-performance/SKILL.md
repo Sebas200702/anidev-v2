@@ -21,6 +21,7 @@ Load before planning or reviewing ANY feature that adds or changes a DB query, r
 - No unused work: lists that render N items never compute totals; fetch only the columns and media types the mapper reads.
 - Independent queries run in `Promise.all`; one load per request for data shared by sections.
 - Every cache states key + staleness: `withStaleCache`/`withCache`, `CacheTtl`, key without user input. Franchise/catalog data: `CacheTtl.Long`.
+- Changing the shape or content of a cached value (mapper output, hrefs, new fields) bumps its cache key version (`…:v2`); otherwise production serves the old value until the TTL expires.
 - Public pages stay edge-cacheable: no cookies or per-user markup on anonymous HTML (`applyHtmlCache`).
 - Images: shared `Picture`, `mediaWidthsUpTo(rendered px × 2)`, explicit size, `loading="lazy"` below the fold.
 - Zero-JS by default; islands only when interaction requires it.

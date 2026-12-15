@@ -129,8 +129,12 @@ export enum CacheKeyPrefix {
    */
   SearchPreview = 'search:preview:v2',
 
-  /** Home trending dossier (one entry, same for everyone). */
-  HomeTrending = 'search:home-trending:v1',
+  /**
+   * Home trending dossier (one entry, same for everyone).
+   *
+   * @remarks `v2`: entries carry slug hrefs (`v1` held bare `/anime/:id`).
+   */
+  HomeTrending = 'search:home-trending:v2',
 
   /** Extended user profile preferences and display fields. Value: `'user:profile'`. */
   UserProfile = 'user:profile',

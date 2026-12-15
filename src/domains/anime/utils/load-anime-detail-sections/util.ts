@@ -86,7 +86,7 @@ export const loadAnimeDetailSections = async (
   )
   const sourceMangaPromise = fullPromise.then(({ value }) =>
     !wanted && /manga/i.test(value.source ?? '')
-      ? animeSourceMangaService.findSourceMangaId(malId)
+      ? animeSourceMangaService.findSourceManga(malId)
       : null
   )
   const [full, characters, staff, media, episodes, timeline, related, manga] =
@@ -129,7 +129,7 @@ export const loadAnimeDetailSections = async (
     staff: settle(staff, 'staff')?.value ?? null,
     media: settle(media, 'media')?.value.list ?? null,
     related: settle(related, 'related'),
-    sourceMangaId: settle(manga, 'source-manga'),
+    sourceManga: settle(manga, 'source-manga'),
     timeline: settle(timeline, 'timeline') ?? {
       main: [],
       branches: [],

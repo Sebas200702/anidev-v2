@@ -9,13 +9,14 @@ import { CacheTtl } from '@lib/cache/config'
 /** Cached lookup result; `mangaId: null` remembers "no source manga". */
 export interface AnimeSourceMangaEntry {
   mangaId: number | null
+  title?: string
 }
 
 /**
  * Read/write access to the source-manga lookup of one anime.
  *
  * @remarks
- * **Key:** `anime:source-manga:{malId}`. The entry wraps the id so a
+ * **Key:** `anime:source-manga:v2:{malId}`. The entry wraps the id so a
  * negative result is a hit, not a miss.
  *
  * **TTL:** {@link CacheTtl.Long} (86400 s)
@@ -23,7 +24,7 @@ export interface AnimeSourceMangaEntry {
 export const animeSourceMangaCache = {
   /** Returns the cache key of one anime. */
   key(malId: number) {
-    return `anime:source-manga:${malId}`
+    return `anime:source-manga:v2:${malId}`
   },
 
   /** Reads the entry, or `null` on a miss. */

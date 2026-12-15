@@ -23,7 +23,7 @@ const mocks = vi.hoisted(() => ({
   getMediaPage: vi.fn(),
   getEpisodes: vi.fn(),
   getRelatedCardsFor: vi.fn(),
-  findSourceMangaId: vi.fn(),
+  findSourceManga: vi.fn(),
   getTimeline: vi.fn(),
 }))
 vi.mock('@anime/services/anime-full', () => ({
@@ -45,7 +45,7 @@ vi.mock('@anime/services/anime-related', () => ({
   animeRelatedService: { getRelatedCardsFor: mocks.getRelatedCardsFor },
 }))
 vi.mock('@anime/services/anime-source-manga', () => ({
-  animeSourceMangaService: { findSourceMangaId: mocks.findSourceMangaId },
+  animeSourceMangaService: { findSourceManga: mocks.findSourceManga },
 }))
 
 vi.mock('@anime/services/anime-timeline', () => ({
@@ -119,7 +119,7 @@ describe('loadAnimeDetailSections', () => {
         { relation: 'Side story', anime: card(5) },
         { relation: 'Side story', anime: card(17205) },
       ],
-      sourceMangaId: null,
+      sourceManga: null,
       timeline,
     })
     expect(mocks.getTimeline).toHaveBeenCalledTimes(1)
@@ -173,7 +173,7 @@ describe('loadAnimeDetailSections', () => {
       staff,
       media: null,
       related: null,
-      sourceMangaId: null,
+      sourceManga: null,
       timeline: {
         main: [],
         branches: [],
@@ -193,21 +193,24 @@ describe('loadAnimeDetailSections', () => {
       value: { ...full, source: 'Manga' },
       isStale: false,
     })
-    mocks.findSourceMangaId.mockResolvedValue(77)
+    mocks.findSourceManga.mockResolvedValue({ malId: 77, title: 'Berserk' })
 
     const pending = loadAnimeDetailSections(1)
     await vi.waitFor(() => {
       expect(mocks.getRelatedCardsFor).toHaveBeenCalledTimes(1)
-      expect(mocks.findSourceMangaId).toHaveBeenCalledWith(1)
+      expect(mocks.findSourceManga).toHaveBeenCalledWith(1)
     })
     finishCast({ value: characters, isStale: false })
 
-    expect((await pending)?.sourceMangaId).toBe(77)
+    expect((await pending)?.sourceManga).toEqual({
+      malId: 77,
+      title: 'Berserk',
+    })
   })
 
   it('skips the source-manga lookup for titles not adapted from a manga', async () => {
     await loadAnimeDetailSections(1)
-    expect(mocks.findSourceMangaId).not.toHaveBeenCalled()
+    expect(mocks.findSourceManga).not.toHaveBeenCalled()
   })
 
   it('hides the source manga when the lookup fails', async () => {
@@ -215,8 +218,8 @@ describe('loadAnimeDetailSections', () => {
       value: { ...full, source: 'Manga' },
       isStale: false,
     })
-    mocks.findSourceMangaId.mockRejectedValue(infraError())
-    expect((await loadAnimeDetailSections(1))?.sourceMangaId).toBeNull()
+    mocks.findSourceManga.mockRejectedValue(infraError())
+    expect((await loadAnimeDetailSections(1))?.sourceManga).toBeNull()
   })
 
   describe('with a tab', () => {
@@ -242,7 +245,7 @@ describe('loadAnimeDetailSections', () => {
       })
       expect(sections?.characters).toEqual(characters)
       expect(sections?.staff).toBeNull()
-      expect(mocks.findSourceMangaId).not.toHaveBeenCalled()
+      expect(mocks.findSourceManga).not.toHaveBeenCalled()
     })
 
     it('loads the timeline alone for the timeline tab', async () => {
