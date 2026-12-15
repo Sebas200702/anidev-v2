@@ -15,10 +15,9 @@ import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import type { MediaItem } from '@player/types'
 import { parseDockItem } from '@player/utils/dock-item'
 import { resolveDockMode } from '@player/utils/dock-mode'
-import { isQueueFollowing } from './use-queue-follow'
 import { useEffect, useState } from 'react'
 import { freezeLayer, unfreezeLayer } from './layer-sync'
-import { startQueueFollow } from './use-queue-follow'
+import { isQueueFollowing, startQueueFollow } from './use-queue-follow'
 
 /** A page swapped part of its content (the anime tabs): the dock may have changed. */
 const TAB_SWAPPED_EVENT = 'anime:tab-swapped'

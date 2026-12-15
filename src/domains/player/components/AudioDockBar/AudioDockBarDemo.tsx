@@ -21,7 +21,7 @@ export type AudioDockBarDemoProps = Omit<
 
 const noop = () => {}
 
-export function AudioDockBarDemo(bar: AudioDockBarDemoProps) {
+export function AudioDockBarDemo(bar: Readonly<AudioDockBarDemoProps>) {
   return (
     <AudioDockBarView
       {...bar}

@@ -9,7 +9,7 @@
  * `Audio JA / Sub ES / 1080p / 1×`) below; loading and segment notices on
  * the frame. Language, quality, enhance and speed live in the aside.
  */
-import { ControlBar } from '@player/components/ControlBar'
+import { ControlBar, HeroButton } from '@player/components/ControlBar'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { Timeline } from '@player/components/Timeline'
 import { VolumeControl } from '@player/components/VolumeControl'
@@ -19,7 +19,6 @@ import {
   IconPlayerSkipBackFilled,
   IconPlayerSkipForwardFilled,
 } from '@tabler/icons-react'
-import { HeroButton } from '@player/components/ControlBar'
 import type { EpisodeDockBarViewProps } from './view-types'
 
 export type { EpisodeDockBarViewProps } from './view-types'

@@ -13,13 +13,15 @@
  * the side it came from. While closing it is inert and drops
  * `data-settings-aside`, so it already reads as closed.
  */
-import {
-  IconArrowLeft,
-  IconKeyboard,
-  IconSettings,
-  IconX,
-} from '@tabler/icons-react'
+import { IconArrowLeft, IconSettings, IconX } from '@tabler/icons-react'
 import type { Ref } from 'react'
+import {
+  SQUARE,
+  motionClass,
+  placementClass,
+  scrimClass,
+} from './aside-classes'
+import { AsideFooter } from './AsideFooter'
 import { GroupKicker } from './GroupKicker'
 import { SettingsRow } from './pieces'
 import type { SettingsTree } from './types'
@@ -31,7 +33,7 @@ export interface SettingsAsideViewProps {
   onOpen: (view: string) => void
   onBack: () => void
   onClose: () => void
-  panelRef?: Ref<HTMLElement>
+  panelRef?: Ref<HTMLDialogElement>
   /** Phone bottom sheet instead of the aside over the video. */
   isSheet?: boolean
   /** Running its way out: inert, animating backwards. */
@@ -42,44 +44,30 @@ export interface SettingsAsideViewProps {
   isOverBar?: boolean
 }
 
-const SQUARE =
-  'focus-visible:outline-focus grid size-9 shrink-0 cursor-pointer place-items-center rounded-editorial border border-border-strong text-neutral-200 transition-colors hover:border-neutral-50 hover:text-neutral-50 focus-visible:outline-2'
-
-function Key({ children }: Readonly<{ children: string }>) {
-  return (
-    <kbd className="font-label grid h-5 min-w-5 place-items-center rounded-editorial border border-neutral-600 bg-surface px-1 text-[10px] text-neutral-200 not-italic">
-      {children}
-    </kbd>
-  )
-}
-
 export function SettingsAsideView(props: Readonly<SettingsAsideViewProps>) {
   const { tree, view } = props
   const detail = view ? tree.views[view] : undefined
   const { isSheet, isClosing } = props
-  const motion = isSheet
-    ? isClosing
-      ? 'animate-sheet-out'
-      : 'animate-sheet-in'
-    : isClosing
-      ? 'animate-aside-out'
-      : 'animate-aside-in'
+  const motion = motionClass(isSheet, isClosing)
+  const placement = placementClass(isSheet, props.isOverBar)
+  const viewMotion =
+    props.direction === 'back' ? 'animate-view-back' : 'animate-view-forward'
   return (
     <>
       <div
         aria-hidden="true"
         data-settings-scrim
-        className={`pointer-events-auto bg-black/35 backdrop-blur-[3px] ${isSheet ? 'fixed inset-0 z-40' : 'absolute inset-0 z-20'} ${isClosing ? 'animate-scrim-out pointer-events-none' : 'animate-scrim-in'}`}
+        className={scrimClass(isSheet, isClosing)}
       />
-      <section
+      <dialog
+        open
         ref={props.panelRef}
-        role="dialog"
         aria-label="Settings"
         tabIndex={-1}
         data-settings-aside={isClosing ? undefined : true}
         data-settings-closing={isClosing ? true : undefined}
         inert={isClosing}
-        className={`bg-surface-raised pointer-events-auto flex flex-col overflow-hidden border-border-strong shadow-2xl outline-none ${motion} ${isSheet ? 'fixed inset-x-0 bottom-0 z-40 max-h-[72dvh] rounded-t-editorial border-t' : `absolute top-0 right-0 z-20 w-[420px] max-w-[88%] border-l ${props.isOverBar ? 'bottom-28 border-b' : 'bottom-0'}`}`}
+        className={`bg-surface-raised pointer-events-auto m-0 flex flex-col overflow-hidden border-0 border-border-strong p-0 text-inherit shadow-2xl outline-none ${motion} ${placement}`}
       >
         <header className="flex items-center gap-3 border-b border-border px-4 py-3.5">
           {detail ? (
@@ -118,7 +106,7 @@ export function SettingsAsideView(props: Readonly<SettingsAsideViewProps>) {
         </header>
         <div
           key={view ?? 'root'}
-          className={`flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4 ${props.isSheet ? 'overscroll-contain' : ''} ${props.direction === 'back' ? 'animate-view-back' : 'animate-view-forward'}`}
+          className={`flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4 ${isSheet ? 'overscroll-contain' : ''} ${viewMotion}`}
         >
           {detail
             ? detail.render()
@@ -137,27 +125,12 @@ export function SettingsAsideView(props: Readonly<SettingsAsideViewProps>) {
                 </div>
               ))}
         </div>
-        <footer className="font-label flex items-center gap-4 border-t border-border px-4 py-2.5 text-[10px] tracking-[0.14em] text-neutral-400 uppercase max-md:hidden">
-          <span className="flex items-center gap-1.5">
-            <Key>Esc</Key> close
-          </span>
-          {detail ? (
-            <span className="flex items-center gap-1.5">
-              <Key>⌫</Key> back
-            </span>
-          ) : null}
-          {tree.views.shortcuts && view !== 'shortcuts' ? (
-            <button
-              type="button"
-              onClick={() => props.onOpen('shortcuts')}
-              className="focus-visible:outline-focus ml-auto flex cursor-pointer items-center gap-1.5 text-neutral-300 hover:text-brand-300 focus-visible:outline-2"
-            >
-              <IconKeyboard aria-hidden="true" className="size-4" />
-              Shortcuts
-            </button>
-          ) : null}
-        </footer>
-      </section>
+        <AsideFooter
+          canGoBack={detail !== undefined}
+          hasShortcuts={Boolean(tree.views.shortcuts) && view !== 'shortcuts'}
+          onShortcuts={() => props.onOpen('shortcuts')}
+        />
+      </dialog>
     </>
   )
 }

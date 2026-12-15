@@ -75,7 +75,7 @@ describe('ControlBar', () => {
 
   it('announces a notice instead of putting it in the meta line', () => {
     const html = render({ notice: 'Paused' })
-    expect(html).toContain('role="status"')
+    expect(html).toContain('<output')
     expect(html).toContain('Audio JA / Sub ES')
   })
 })

@@ -15,6 +15,12 @@ export interface EpisodeSummaryInput {
 const code = (language: string) =>
   (language.split('-')[0] ?? language).toUpperCase()
 
+const subtitleLabel = (
+  option: EpisodeSummaryInput['option'],
+  isSubtitleOff: boolean
+): string =>
+  isSubtitleOff || !option ? 'Sub off' : `Sub ${code(option.language)}`
+
 /**
  * `Audio JA / Sub ES / 1080p / 1×`; a dub has no subtitles part.
  *
@@ -30,11 +36,7 @@ export const buildEpisodeSummary = ({
 }: EpisodeSummaryInput): string => {
   const isDub = option?.kind === 'dub'
   const audio = `Audio ${isDub && option ? code(option.language) : 'JA'}`
-  const subtitles = isDub
-    ? undefined
-    : isSubtitleOff || !option
-      ? 'Sub off'
-      : `Sub ${code(option.language)}`
+  const subtitles = isDub ? undefined : subtitleLabel(option, isSubtitleOff)
   return [
     audio,
     subtitles,

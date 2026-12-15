@@ -26,7 +26,7 @@ const toCard = (
   coverFor: (musicId: number) => string,
   isNext: boolean
 ): ItemNavCard => {
-  const code = `${theme.type}${theme.sequence ? ` ${theme.sequence}` : ''}`
+  const code = theme.sequence ? `${theme.type} ${theme.sequence}` : theme.type
   const artists = theme.artists.map(({ name }) => name).join(', ')
   const title = theme.title?.trim() || 'Untitled'
   return {

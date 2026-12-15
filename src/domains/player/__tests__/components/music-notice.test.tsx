@@ -45,7 +45,7 @@ describe('music notices', () => {
         summary="OP · Frieren"
       />
     )
-    expect(html).toMatch(/role="status"[^>]*>Could not load video/)
+    expect(html).toMatch(/<output[^>]*>Could not load video/)
     expect(html).toContain('OP · Frieren')
   })
 })
