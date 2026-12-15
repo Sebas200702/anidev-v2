@@ -1,8 +1,12 @@
 ---
 /**
- * Song page — the docked music player on the shared player page layout.
+ * Song player page — the docked music player on the shared player page layout.
  *
- * @module pages/music/[id]
+ * @module pages/music/[id]/play
+ *
+ * **Route:** `GET /music/:id/play` — the song's player, beside its details
+ * page `/music/:id/:slug` (as `/anime/:id/episode/:n` sits beside the anime
+ * page).
  * @remarks
  * Container: reads the song through the music domain and `loadSongPage`
  * (anime, its themes, the staff-backed artist and the artist's songs), then
@@ -20,9 +24,10 @@ import { ItemContext } from '@player/components/ItemContext'
 import { ParentEntityCard } from '@player/components/ParentEntityCard'
 import { PlayerPageLayout } from '@player/components/PlayerPageLayout'
 import { createMusicItem } from '@player/utils/music-item'
+import { parseEntityId } from '@utils/entity-route'
 
-const musicId = Number(Astro.params.id)
-if (!Number.isSafeInteger(musicId) || musicId <= 0) {
+const musicId = parseEntityId(Astro.params.id)
+if (musicId === undefined) {
   return Astro.rewrite('/404')
 }
 

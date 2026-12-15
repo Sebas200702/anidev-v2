@@ -16,6 +16,8 @@
  *   unless the page is following the queue to that item's page (the next
  *   episode started), where it stays docked until the new page arrives;
  * - dock for the current item scrolled out of view (`isFloating`): mini;
+ * - a play click on its way to its player page (`isHandingOff`): hidden, so
+ *   no mini-player flashes before the big player;
  * - no dock: mini while something is current, hidden otherwise.
  */
 import type { LayerMode, MediaItem } from '@player/types'
@@ -38,14 +40,19 @@ export interface DockMode {
  * @param isPageEntry - The page (or its dock) just appeared; only then may the
  * dock's item replace a different current one
  * @param isFollowing - The page is navigating to the current item's page
+ * @param isHandingOff - A play click is navigating to the current item's
+ * player page, which has not arrived yet
  */
 export const resolveDockMode = (
   current: MediaItem | undefined,
   dock: MediaItem | null,
   isFloating = false,
   isPageEntry = true,
-  isFollowing = false
+  isFollowing = false,
+  isHandingOff = false
 ): DockMode => {
+  if (isHandingOff && current && current.resourceId !== dock?.resourceId)
+    return { layerMode: 'hidden', dockState: dock ? 'idle' : 'none' }
   if (!dock)
     return { layerMode: current ? 'mini' : 'hidden', dockState: 'none' }
   const isOtherCurrent = current?.resourceId !== dock.resourceId

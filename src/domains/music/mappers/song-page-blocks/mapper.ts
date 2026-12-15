@@ -3,6 +3,7 @@
  *
  * @module domains/music/mappers/song-page-blocks/mapper
  */
+import { buildSongHref } from '@music/mappers/song-details/helpers'
 import { ARTIST_THUMB_LIMIT } from './constants'
 import { buildArtistMeta, buildSongEyebrow, buildThemeNav } from './helpers'
 import type { SongPageBlocks, SongPageBlocksInput } from './types'
@@ -52,7 +53,7 @@ export const mapSongPageBlocks = (
               .slice(0, ARTIST_THUMB_LIMIT)
               .map(({ id, title, coverUrl }) => ({
                 title,
-                href: `/music/${id}`,
+                href: buildSongHref(id, title),
                 imageUrl: coverUrl ?? undefined,
               })),
           }

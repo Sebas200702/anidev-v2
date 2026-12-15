@@ -63,7 +63,9 @@ describe('quick-search audio', () => {
 
   it('opens the song page after starting the track', async () => {
     toggleAudio(makeButton('/media/music/4/audio'))
-    await vi.waitFor(() => expect(goToRoute).toHaveBeenCalledWith('/music/4'))
+    await vi.waitFor(() =>
+      expect(goToRoute).toHaveBeenCalledWith('/music/4/play')
+    )
   })
 
   it('does not replay the current track when it is pressed again', () => {

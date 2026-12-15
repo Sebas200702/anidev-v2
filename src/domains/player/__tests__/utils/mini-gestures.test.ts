@@ -33,7 +33,7 @@ describe('getItemRoute', () => {
   })
 
   it('opens a track on its music page', () => {
-    expect(getItemRoute(makeItem('a'))).toBe('/music/1')
+    expect(getItemRoute(makeItem('a'))).toBe('/music/1/play')
   })
 })
 

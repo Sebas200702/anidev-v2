@@ -96,7 +96,7 @@ describe('initThemePlayer', () => {
     click(buttons(A)[1])
     expect(state().queue.order).toHaveLength(1)
     await vi.waitFor(() => expect(goToRoute).toHaveBeenCalledTimes(2))
-    expect(goToRoute).toHaveBeenLastCalledWith('/music/1')
+    expect(goToRoute).toHaveBeenLastCalledWith('/music/1/play')
   })
 
   it('presses every twin of the playing track', () => {

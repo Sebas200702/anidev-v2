@@ -1,0 +1,28 @@
+---
+/**
+ * Bare song URL.
+ *
+ * @module pages/music/[id]
+ *
+ * **Route:** `GET /music/:id` — redirects (301) to the song's details page
+ * `/music/:id/:slug`; the player lives at `/music/:id/play`. Keeps links
+ * shared before the split working.
+ */
+import { buildSongHref } from '@music/mappers/song-details'
+import { musicService } from '@music/services/music'
+import { parseEntityId } from '@utils/entity-route'
+
+const musicId = parseEntityId(Astro.params.id)
+const details =
+  musicId === undefined
+    ? null
+    : await musicService
+        .getMusicDetailsById(musicId)
+        .then(({ value }) => value)
+        .catch(() => null)
+if (musicId === undefined || !details) return Astro.rewrite('/404')
+return Astro.redirect(
+  `${buildSongHref(musicId, details.title)}${Astro.url.search}`,
+  301
+)
+---

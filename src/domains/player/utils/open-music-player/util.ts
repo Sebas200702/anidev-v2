@@ -6,10 +6,13 @@
  * Plays the song through the normal command path (inside the user's click, so
  * audio may start) and navigates to `/music/<id>` with the Astro router. The
  * persistent shell keeps the audio element alive across the swap and the new
- * page's dock finds its item current, so it only docks. Already on that page:
+ * page's dock finds its item current, so it only docks. Until that page
+ * arrives a dock handoff keeps the mini-player from flashing in between
+ * (`@player/utils/dock-handoff`). Already on that page:
  * no navigation (pressing the card of the playing song toggles it instead).
  */
 import { playMusic } from '@player/commands/play-music'
+import { beginDockHandoff, endDockHandoff } from '@player/utils/dock-handoff'
 import { playbackControls } from '@player/services/coordinator/controls'
 import { previewSlot } from '@player/services/preview'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
@@ -60,7 +63,15 @@ export const openMusicPlayer = (
     // Same song as the mini-player: keep it, just bring it to the big player.
     previewSlot.dismiss()
     if (state.playback.status !== 'playing') playbackControls.play()
-  } else if (!playMusic(input)) return false
+  } else {
+    // Before playing: the store change must not show the mini-player for
+    // the instant the player page takes to arrive.
+    if (!isOnPage) beginDockHandoff()
+    if (!playMusic(input)) {
+      endDockHandoff()
+      return false
+    }
+  }
   if (!isOnPage) void (deps.navigate ?? goToRouteLazily)(route)
   return true
 }
