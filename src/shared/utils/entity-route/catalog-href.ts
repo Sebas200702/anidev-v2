@@ -10,17 +10,17 @@
 import { normalizeString } from '@utils/string'
 import { buildEntityHref, buildEntitySlug } from './util'
 
-/** Sections whose slug comes from the romaji title. */
-export type CatalogSection = 'anime' | 'manga'
+/** Sections whose slug comes from the title (romaji for anime and manga). */
+export type CatalogSection = 'anime' | 'manga' | 'music'
 
-/** Slug of an anime or manga title, as its detail page computes it. */
+/** Slug of an anime, manga or song title, as its detail page computes it. */
 export const buildCatalogSlug = (title: string): string =>
   normalizeString({ string: title, separator: '-', toLowerCase: true })
 
 /**
- * Canonical detail URL of an anime or manga.
+ * Canonical detail URL of an anime, manga or song.
  *
- * @returns `/manga/2/berserk`, or the bare `/manga/2` when the title yields
+ * @returns `/manga/2/berserk` (`/music/5002/gurenge` for a song), or the bare `/manga/2` when the title yields
  * no slug (the page then resolves it).
  */
 export const buildCatalogHref = (

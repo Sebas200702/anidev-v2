@@ -54,7 +54,9 @@ describe('music card click', () => {
     const dismiss = vi.spyOn(previewSlot, 'dismiss')
     const event = click('card')
     expect(event.defaultPrevented).toBe(true)
-    await vi.waitFor(() => expect(goToRoute).toHaveBeenCalledWith('/music/7'))
+    await vi.waitFor(() =>
+      expect(goToRoute).toHaveBeenCalledWith('/music/7/yuusha')
+    )
     expect(current()).toMatchObject({
       kind: 'music',
       payload: { musicId: 7 },

@@ -2,7 +2,7 @@
 /**
  * Song page — hosts the docked music player of one theme song.
  *
- * @module pages/music/[id]
+ * @module pages/music/[id]/[...slug]
  * @remarks
  * Container: reads the song (and the anime it belongs to) through the music
  * domain and describes it to the shell as a `PlayerDock`. The dock item shares
@@ -10,6 +10,8 @@
  * card (same track already current) only docks the player: playback keeps
  * going. Direct visits show the cover with a "Play" overlay. Audio, lyrics and
  * karaoke belong to the persistent shell (see `domains/player`).
+ * `/music/:id/:slug` is canonical; the bare id and a stale slug 301 to it
+ * (`/music/:id` stays canonical for a title with no slug).
  */
 import Base from '@layouts/base-layout.astro'
 import { buildMediaUrl } from '@media/mappers/media-url'
@@ -18,22 +20,28 @@ import { SongBreadcrumb } from '@music/components/song-breadcrumb'
 import { SongTitleBlock } from '@music/components/song-title-block'
 import { animeMusicRepository } from '@music/repositories/anime-music'
 import { musicService } from '@music/services/music'
+import { resolveMusicPage } from '@music/utils/resolve-music-page'
 import { buildCatalogHref } from '@utils/entity-route'
 import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
 import { createMusicItem } from '@player/utils/music-item'
 
+const resolved = await resolveMusicPage({
+  id: Astro.params.id,
+  slug: Astro.params.slug,
+  load: (id) =>
+    musicService
+      .getMusicDetailsById(id)
+      .then(({ value }) => value)
+      .catch(() => null),
+})
+if (resolved.kind === 'not-found') {
+  return Astro.rewrite('/404')
+}
+if (resolved.kind === 'redirect') {
+  return Astro.redirect(`${resolved.location}${Astro.url.search}`, 301)
+}
+const { data: details, href: canonicalHref } = resolved
 const musicId = Number(Astro.params.id)
-if (!Number.isSafeInteger(musicId) || musicId <= 0) {
-  return Astro.rewrite('/404')
-}
-
-const details = await musicService
-  .getMusicDetailsById(musicId)
-  .then(({ value }) => value)
-  .catch(() => null)
-if (!details) {
-  return Astro.rewrite('/404')
-}
 const [anime] = await animeMusicRepository
   .findFirstAnimeByMusicIds([musicId])
   .catch(() => [])
@@ -71,7 +79,7 @@ const heading = artist ? `${details.title} · ${artist}` : details.title
   title={`${heading} - AniDev`}
   description={`Listen to ${details.title}${artist ? ` by ${artist}` : ''}${anime ? ` from ${anime.title}` : ''} on AniDev.`}
   imageUrl={coverUrl}
-  url={Astro.url.pathname}
+  url={canonicalHref}
 >
   <main class="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8">
     <SongBreadcrumb
