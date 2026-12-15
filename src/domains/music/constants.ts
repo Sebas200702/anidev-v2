@@ -108,3 +108,6 @@ export const MUSIC_LYRICS_FAILURE_KEY_PREFIX = 'music-lyrics-fail'
 
 /** Accepted `cut` query values: `version:<int>` or `episode:<int>:<int>:<int>`. */
 export const MUSIC_LYRIC_CUT_KEY_PATTERN = /^(version:\d+|episode:\d+:\d+:\d+)$/
+
+/** Longest free-text `query` of the music list. */
+export const MUSIC_FILTER_TEXT_MAX_LENGTH = 100

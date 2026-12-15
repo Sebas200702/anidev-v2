@@ -82,3 +82,9 @@ export const ANIME_SEARCH_INTENT_KEYS = [
   'producer',
   'producerRole',
 ] as const
+
+/** Longest free-text filter value (`query`, `season`, one facet value). */
+export const FILTER_TEXT_MAX_LENGTH = 100
+
+/** Most values a repeated or comma-joined facet may carry (`genre`…). */
+export const FILTER_FACET_MAX_ITEMS = 10

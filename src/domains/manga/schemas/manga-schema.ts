@@ -8,7 +8,11 @@ import { queryNumber } from '@shared/schemas/query-schema'
 import { refineRange } from '@shared/schemas/range-refinement'
 import { mediaUrlSchema } from '@media/schemas'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
-import { isMagazineIdsInRange, MAGAZINE_IDS_PATTERN } from '@manga/constants'
+import {
+  isMagazineIdsInRange,
+  MAGAZINE_IDS_PATTERN,
+  MANGA_FILTER_TEXT_MAX_LENGTH,
+} from '@manga/constants'
 
 /** Whitelisted sort fields for the printed-media list. */
 export const mangaSortFields = ['score', 'year', 'title', 'popularity'] as const
@@ -41,6 +45,9 @@ export const mangaCardSchema = z.object({
   altImageText: z.string(),
 })
 
+/** Free-text filter value, capped so it cannot blow up cache keys. */
+const filterTextSchema = z.string().max(MANGA_FILTER_TEXT_MAX_LENGTH)
+
 /**
  * **Request query schema** — raw query parameters for printed-media lists.
  *
@@ -72,15 +79,15 @@ const yearSchema = z.coerce
 export const mangaFiltersParamsSchema = z.object({
   page: queryNumber(z.coerce.number().int().min(1).max(10_000).default(1)),
   limit: queryNumber(z.coerce.number().int().min(1).max(100).default(10)),
-  type: z.string().optional(),
-  genre: z.string().optional(),
-  theme: z.string().optional(),
-  demographic: z.string().optional(),
-  status: z.string().optional(),
+  type: filterTextSchema.optional(),
+  genre: filterTextSchema.optional(),
+  theme: filterTextSchema.optional(),
+  demographic: filterTextSchema.optional(),
+  status: filterTextSchema.optional(),
   year: queryNumber(yearSchema.optional()),
   yearFrom: queryNumber(yearSchema.optional()),
   yearTo: queryNumber(yearSchema.optional()),
-  query: z.string().optional(),
+  query: filterTextSchema.trim().optional(),
   scoreMin: queryNumber(scoreBoundSchema.optional()),
   scoreMax: queryNumber(scoreBoundSchema.optional()),
   magazine: z
