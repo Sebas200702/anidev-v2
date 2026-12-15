@@ -26,6 +26,12 @@ export const CHARACTER_SEARCH_MAX_TOKENS = 6
 export const CHARACTER_SEARCH_CACHE_VIEW = 'search:v2'
 
 /**
+ * Cache view of the character browse total (no query text): it depends only
+ * on the `role` / `language` filters, so every page and sort shares it.
+ */
+export const CHARACTER_BROWSE_COUNT_CACHE_VIEW = 'browse-count'
+
+/**
  * Cache view of the person (staff) search. Bump it whenever the result order
  * or shape changes (`v2`: ranked by match closeness).
  */

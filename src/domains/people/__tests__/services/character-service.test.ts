@@ -116,6 +116,53 @@ describe('characterService cache wiring', () => {
     })
   })
 
+  it('caches the browse total apart from the page, for a day', async () => {
+    m.search.mockResolvedValue([])
+    m.count.mockResolvedValue(42)
+    const { value } = await characterService.search({
+      page: 3,
+      limit: 20,
+      role: ['Main'],
+    })
+    expect(value.total).toBe(42)
+    expect(m.count).toHaveBeenCalledWith({
+      query: undefined,
+      role: ['Main'],
+      language: undefined,
+    })
+    await expectStaleCacheWiring(
+      cache.withStaleCache,
+      cache,
+      {
+        key: 'people:character:browse-count:{"role":["Main"]}',
+        ttlSeconds: CacheTtl.Long,
+        staleTtlSeconds: CacheTtl.Stale,
+      },
+      1
+    )
+  })
+
+  it('shares one browse total across pages and sorts', async () => {
+    m.search.mockResolvedValue([])
+    m.count.mockResolvedValue(1)
+    await characterService.search({ page: 1, limit: 20 })
+    await characterService.search({ page: 2, limit: 50, sort: 'name' })
+    const keys = cache.withStaleCache.mock.calls
+      .map(([opts]) => (opts as { key: string }).key)
+      .filter((key) => key.includes('browse-count'))
+    expect(keys).toEqual([
+      'people:character:browse-count:{}',
+      'people:character:browse-count:{}',
+    ])
+  })
+
+  it('does not add a total cache to a text search', async () => {
+    m.search.mockResolvedValue([])
+    m.count.mockResolvedValue(0)
+    await characterService.search({ query: 'gu', page: 1, limit: 20 })
+    expect(cache.withStaleCache).toHaveBeenCalledTimes(1)
+  })
+
   it('caches the profile for a day under the character id', async () => {
     await characterService.getProfile(7)
     await expectStaleCacheWiring(cache.withStaleCache, cache, {

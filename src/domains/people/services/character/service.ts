@@ -20,6 +20,7 @@ import {
 import { characterAppearancesRepository } from '@people/repositories/character-appearances'
 import { characterProfileRepository } from '@people/repositories/character-profile'
 import { characterSearchRepository } from '@people/repositories/character-search'
+import { searchTotal } from './search-total'
 import type {
   AppearanceCounts,
   CharacterAppearance,
@@ -30,7 +31,6 @@ import type {
 } from '@people/types'
 
 type Page<T> = { list: T[]; total: number }
-
 /** Coordinates the cached character reads. */
 export const characterService = {
   /**
@@ -59,7 +59,7 @@ export const characterService = {
       async () => {
         const [rows, total] = await Promise.all([
           characterSearchRepository.search(query),
-          characterSearchRepository.count({ query: text, role, language }),
+          searchTotal({ query: text, role, language }),
         ])
         return { list: rows.map(mapCharacterCard), total }
       }
