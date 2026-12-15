@@ -12,13 +12,8 @@ import {
   toRelatedRows,
   toStaffCredits,
 } from '@manga/utils/manga-detail-view'
-import { buildMangaIdHref } from '@manga/utils/manga-chapter-href'
 
 describe('manga detail view', () => {
-  it('builds the short and the reader links', () => {
-    expect(buildMangaIdHref(2)).toBe('/manga/2')
-  })
-
   it('maps cast to anime cast characters with their voices', () => {
     const [character] = toCastCharacters([
       {

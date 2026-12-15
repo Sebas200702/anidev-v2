@@ -65,7 +65,7 @@ describe.skipIf(!enabled)(
       )
       for (const { mal_id } of rows) {
         const legacy = await pool.query(LEGACY, [mal_id])
-        expect(await repo.findSourceMangaId(mal_id)).toBe(
+        expect((await repo.findSourceManga(mal_id))?.malId ?? null).toBe(
           legacy.rows[0]?.malId ?? null
         )
       }

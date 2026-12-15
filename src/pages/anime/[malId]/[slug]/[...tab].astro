@@ -23,8 +23,8 @@ import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
 import { ShareButton } from '@shared/components'
 import { AddToList } from '@user/components'
 import { animeSourceMangaService } from '@anime/services/anime-source-manga'
-import { buildMangaIdHref } from '@manga/utils/manga-chapter-href'
 import { getAnimeListState } from '@user/utils/anime-list-state'
+import { buildCatalogHref } from '@utils/entity-route'
 
 const resolved = await resolveAnimePage({
   malId: Astro.params.malId,
@@ -40,10 +40,10 @@ const [sections, listState] =
       ])
     : [null, null]
 // Manga the anime adapts (a quiet extra: no match or a failure just shows no link).
-const sourceMangaId =
+const sourceManga =
   resolved.kind === 'ok' && sections && /manga/i.test(sections.full.source ?? '')
     ? await animeSourceMangaService
-        .findSourceMangaId(resolved.anime.malId)
+        .findSourceManga(resolved.anime.malId)
         .catch(() => null)
     : null
 // The full aggregate carries the page metadata: without it, degrade to 503.
@@ -107,7 +107,9 @@ if (userId) {
           related={sections.related}
           watchOrder={sections.watchOrder}
           sourceMangaHref={
-            sourceMangaId ? buildMangaIdHref(sourceMangaId) : undefined
+            sourceManga
+              ? buildCatalogHref('manga', sourceManga.malId, sourceManga.title)
+              : undefined
           }
         >
           <Fragment slot="actions">
