@@ -1,6 +1,6 @@
 /**
- * Seeds the E2E songs: the seed song (playable, with a theme version) and the
- * rows behind the anime fixture's theme links.
+ * Seeds the E2E songs: the seed song and the rows behind the anime fixture's
+ * theme links, each playable (with a theme version).
  *
  * @module e2e/fixtures/seed-music
  */
@@ -20,9 +20,9 @@ export const seedMusic = async (pool: Pool) => {
     )
   )
   // A theme version makes a song playable: lists and the player page only
-  // offer songs that have one.
+  // offer songs that have one. The fixture themes play in the queue specs.
   await Promise.all(
-    SEED_MUSIC.map((music) =>
+    [...SEED_MUSIC, ...SEED_FIXTURE_THEMES].map((music) =>
       pool.query(
         `INSERT INTO music_version (music_id, version, version_id)
          VALUES ($1, 1, $1) ON CONFLICT DO NOTHING`,
