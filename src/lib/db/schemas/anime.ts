@@ -88,6 +88,19 @@ export const anime = pgTable(
     // Case-insensitive title equality (manga preview adaptation lookup).
     index('anime_title_lower_idx').on(sql`lower(${t.title})`),
     index('anime_title_english_lower_idx').on(sql`lower(${t.titleEnglish})`),
+    // Keyset/ordered lists: most members, best score/rank, airing-first popularity.
+    index('anime_members_mal_id_idx').on(t.members.desc().nullsLast(), t.malId),
+    index('anime_score_rank_mal_id_idx').on(
+      t.score.desc().nullsLast(),
+      t.rank.asc().nullsLast(),
+      t.malId
+    ),
+    index('anime_airing_popularity_rank_idx')
+      .on(
+        sql`((${t.status} = 'Currently Airing')) DESC NULLS LAST`,
+        t.popularityRank
+      )
+      .where(sql`${t.popularityRank} > 0`),
   ]
 )
 

@@ -27,38 +27,42 @@ const LEGACY = `
   ORDER BY m.members DESC NULLS LAST, m.mal_id
   LIMIT 1`
 
-describe.skipIf(!enabled)('anime source manga (integration)', () => {
-  let pool: PgPool
-  let repo: typeof import('@anime/repositories/anime-source-manga')['animeSourceMangaRepository']
+describe.skipIf(!enabled)(
+  'anime source manga (integration)',
+  { timeout: 60_000 },
+  () => {
+    let pool: PgPool
+    let repo: typeof import('@anime/repositories/anime-source-manga')['animeSourceMangaRepository']
 
-  beforeAll(async () => {
-    await import('dotenv/config')
-    const { Pool } = await import('pg')
-    pool = new Pool({ connectionString: process.env.DATABASE_URL })
-    ;({ animeSourceMangaRepository: repo } = await import(
-      '@anime/repositories/anime-source-manga'
-    ))
-  })
+    beforeAll(async () => {
+      await import('dotenv/config')
+      const { Pool } = await import('pg')
+      pool = new Pool({ connectionString: process.env.DATABASE_URL })
+      ;({ animeSourceMangaRepository: repo } = await import(
+        '@anime/repositories/anime-source-manga'
+      ))
+    })
 
-  afterAll(async () => {
-    await pool.end()
-  })
+    afterAll(async () => {
+      await pool.end()
+    })
 
-  it('matches the legacy query for a sample of anime', async () => {
-    const { rows } = await pool.query<{ mal_id: number }>(
-      `(SELECT mal_id FROM anime WHERE source ILIKE '%manga%'
+    it('matches the legacy query for a sample of anime', async () => {
+      const { rows } = await pool.query<{ mal_id: number }>(
+        `(SELECT mal_id FROM anime WHERE source ILIKE '%manga%'
           ORDER BY members DESC NULLS LAST LIMIT 40)
        UNION ALL
        (SELECT mal_id FROM anime WHERE source ILIKE '%manga%'
           ORDER BY mal_id LIMIT 20)
        UNION ALL
        (SELECT mal_id FROM anime WHERE source NOT ILIKE '%manga%' LIMIT 5)`
-    )
-    for (const { mal_id } of rows) {
-      const legacy = await pool.query(LEGACY, [mal_id])
-      expect(await repo.findSourceMangaId(mal_id)).toBe(
-        legacy.rows[0]?.malId ?? null
       )
-    }
-  })
-})
+      for (const { mal_id } of rows) {
+        const legacy = await pool.query(LEGACY, [mal_id])
+        expect(await repo.findSourceMangaId(mal_id)).toBe(
+          legacy.rows[0]?.malId ?? null
+        )
+      }
+    })
+  }
+)
