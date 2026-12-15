@@ -20,6 +20,8 @@ export interface ElementFactories {
 export interface MusicElements {
   readonly audio: HTMLAudioElement
   getActive(): HTMLMediaElement
+  /** The video element, once created. */
+  getVideo(): HTMLVideoElement | undefined
   /** Video element (created on first use) or the audio one. */
   get(mode: 'audio' | 'video'): HTMLMediaElement
   /** Makes `element` the active one and hides the other. */
@@ -47,6 +49,7 @@ export const createMusicElements = (
     audio,
     isFrozen: false,
     getActive: () => active,
+    getVideo: () => video,
     get(mode) {
       if (mode === 'audio') return audio
       if (!video) {

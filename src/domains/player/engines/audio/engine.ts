@@ -2,25 +2,23 @@
  * Music engine over an `<audio>` and a native `<video>` element.
  *
  * @module domains/player/engines/audio/engine
- * @remarks
- * Plays `/media/music/{id}/audio` or `/video` (`?version=`, `?resolution=`).
- * Elements are attached once, never re-parented. Output goes through the
- * single `AudioContext` graph, created on the first `play()` (a user
- * gesture). The coordinator crossfades two instances with `fadeTo`; mode,
- * version and resolution changes keep the position (see `transfer.ts`).
+ * @remarks Plays `/media/music/{id}/audio` or `/video`. Elements attach once;
+ * output goes through one `AudioContext` graph made on the first `play()`. The
+ * coordinator crossfades two instances with `fadeTo` (sound and picture, see
+ * `picture-fade.ts`); mode/version/resolution changes keep the position.
  */
 import type { EngineLoadOptions, MusicItem } from '@player/types'
-import { createMusicChanges } from './changes'
 import { musicCastTarget } from './cast-target'
 import { MUSIC_CAPABILITIES } from './constants'
-import { createMusicElements } from './elements'
-import type { ElementFactories } from './elements'
+import { createEngineChanges } from './engine-changes'
+import { createMusicElements, type ElementFactories } from './elements'
 import { createEventHub } from './events'
-import { createAudioGraph } from './graph'
-import type { ContextFactory } from './graph'
+import { type ContextFactory, createAudioGraph } from './graph'
 import { getItemUrl, getStorage, readSnapshot } from './helpers'
 import { waitForLoad } from './fallback'
 import { createLoudnessTracker } from './loudness-tracker'
+import { createPictureFade } from './picture-fade'
+import { createPreloader } from './preloader'
 import {
   isActiveMusicControls,
   setMusicControls,
@@ -43,27 +41,20 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     graph,
     storage: deps.storage ?? getStorage(),
   })
+  const picture = createPictureFade(elements)
+  const preloader = createPreloader(deps.createAudio)
   let volume = 1
   let rate = 1
   let isLoading = false
-  let preloader: HTMLAudioElement | undefined
   let item: MusicItem | undefined
 
-  const changes = createMusicChanges({
+  const changes = createEngineChanges({
     graph,
+    elements,
+    loudness,
+    hub,
     getItem: () => item,
     getRate: () => rate,
-    getActive: elements.getActive,
-    getElement: elements.get,
-    swap(element) {
-      elements.activate(element)
-      loudness.attach(element)
-    },
-    freeze: (isFrozen) => {
-      elements.isFrozen = isFrozen
-    },
-    onChange: () => hub.emit({ type: 'infochange' }),
-    onSwitching: (isSwitching) => hub.emit({ type: 'switching', isSwitching }),
   })
 
   const engine: MusicEngine = {
@@ -112,6 +103,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     },
     setVolume(value) {
       volume = value
+      picture.onVolume(value)
       if (graph.isConnected) graph.setGain(value)
       else elements.get('audio').volume = value
     },
@@ -122,13 +114,12 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     getSnapshot: () => readSnapshot(elements.getActive(), isLoading),
     subscribe: hub.subscribe,
     async preload(next: MusicItem) {
-      preloader ??= (deps.createAudio ?? (() => new Audio()))()
-      preloader.preload = 'auto'
-      preloader.src = getItemUrl(next)
+      preloader.load(next)
     },
     fadeTo(target, durationMs) {
       volume = target
       graph.rampTo(target, durationMs / 1000)
+      picture.fade(target, durationMs)
     },
     attach: elements.attach,
     castTarget: () =>
@@ -145,7 +136,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     },
     destroy() {
       elements.release()
-      preloader?.removeAttribute('src')
+      preloader.release()
       loudness.stop()
       graph.close()
       hub.clear()

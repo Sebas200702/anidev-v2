@@ -5,6 +5,7 @@ export class FakeAudio extends EventTarget {
   src = ''
   preload = ''
   hidden = false
+  style = { opacity: '', transitionDuration: '' }
   currentTime = 0
   duration = Number.NaN
   volume = 1

@@ -102,6 +102,30 @@ describe('coordinator crossfade', () => {
     expect(engines[1].destroy).toHaveBeenCalled()
   })
 
+  it('crossfades again from a track that came in by crossfade', async () => {
+    playerStore.setState((current) => ({
+      prefs: { ...current.prefs, crossfadeSeconds: 0.05 },
+    }))
+    const atEnd = (engine: FakeEngine) => {
+      engine.snapshot = { ...engine.snapshot, position: 99.96 }
+      engine.emit({ type: 'timeupdate' })
+    }
+    start()
+    for (const uid of ['a', 'b', 'c'])
+      dispatch({ type: 'enqueue', item: makeItem(uid) })
+    await flush()
+    atEnd(engines[0])
+    await flush()
+    expect(state().queue.history).toEqual(['a'])
+    // The first overlap is over before the adopted track nears its end.
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    atEnd(engines[1])
+    await flush()
+    expect(engines).toHaveLength(3)
+    expect(engines[2].loaded.map((item) => item.uid)).toEqual(['c'])
+    expect(engines[2].play).toHaveBeenCalled()
+  })
+
   it('starts the overlap only once per track', async () => {
     const outgoing = await setup()
     nearEnd(outgoing)
