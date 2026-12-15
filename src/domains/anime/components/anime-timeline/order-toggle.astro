@@ -1,0 +1,55 @@
+---
+/**
+ * TimelineOrderToggle — "Release / Story" switch of the timeline order.
+ *
+ * @module domains/anime/components/anime-timeline/order-toggle
+ * @remarks
+ * Two plain links (`?order=story` in the URL, SSR, zero JS); the active one
+ * carries `aria-current`. Renders nothing unless story order differs from
+ * release order. The tab bar script lets links with a query navigate
+ * normally, so the page reloads in the chosen order.
+ *
+ * @example
+ * ```astro
+ * <TimelineOrderToggle order={timeline.order} baseHref="/anime/1/x/timeline" />
+ * ```
+ */
+import type { AnimeTimeline } from '@anime/types'
+import { withTimelineOrder } from '@anime/utils/anime-timeline-order'
+
+interface Props {
+  order: AnimeTimeline['order']
+  /** Tab URL without a query string. */
+  baseHref: string
+}
+
+const { order, baseHref } = Astro.props as Props
+const options = [
+  { id: 'release', label: 'Release' },
+  { id: 'story', label: 'Story' },
+] as const
+---
+
+{
+  order.storyAvailable && (
+    <nav
+      aria-label="Timeline order"
+      class="font-label flex text-[10px] tracking-[0.16em] uppercase"
+    >
+      {options.map(({ id, label }) => (
+        <a
+          href={withTimelineOrder(baseHref, id)}
+          aria-current={order.active === id ? 'true' : undefined}
+          class:list={[
+            'focus-visible:outline-focus border px-2.5 py-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none',
+            order.active === id
+              ? 'border-editorial-ink bg-editorial-ink text-surface'
+              : 'border-border text-on-surface-subtle hover:bg-surface-raised',
+          ]}
+        >
+          {label}
+        </a>
+      ))}
+    </nav>
+  )
+}

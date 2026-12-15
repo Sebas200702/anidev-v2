@@ -11,6 +11,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
+vi.mock('@lib/cache', () =>
+  import('@shared/__tests__/helpers/cache-mock').then((m) =>
+    m.staleCacheModule()
+  )
+)
+vi.mock('@lib/cache/config', () => ({
+  CacheTtl: { Stale: 1, Medium: 3 },
+  CacheKeyPrefix: { AnimeRelated: 'anime:related' },
+}))
 vi.mock('@media/mappers/media-url', () => ({
   buildMediaUrl: ({ entity_id, size }: { entity_id: number; size: string }) =>
     `/media/anime/${entity_id}/poster/${size}`,
@@ -67,5 +76,32 @@ describe('animeRelatedService.getRelatedCards', () => {
   it('skips the query when there are no ids', async () => {
     expect(await animeRelatedService.getRelatedCards([])).toEqual([])
     expect(getManyAnimeByMalIds).not.toHaveBeenCalled()
+  })
+})
+
+describe('animeRelatedService.getRelatedCardsFor', () => {
+  it('keys the cache by the viewed anime and stores the mapped cards', async () => {
+    const cache = await import('@lib/cache')
+    const { animeRelatedCache } = await import('@anime/cache/anime-related')
+    getManyAnimeByMalIds.mockResolvedValue([row(5, 'Tengoku no Tobira')])
+
+    const cards = await animeRelatedService.getRelatedCardsFor(1, [5])
+
+    expect(cards.map(({ malId }) => malId)).toEqual([5])
+    expect(animeRelatedCache.key(1)).toBe('anime:related:1')
+    expect(cache.withStaleCache).toHaveBeenCalledWith(
+      expect.objectContaining({
+        key: 'anime:related:1',
+        staleKey: 'anime:related:1:stale',
+      })
+    )
+  })
+
+  it('does not depend on the viewer: only the ids reach the repository', async () => {
+    getManyAnimeByMalIds.mockResolvedValue([])
+
+    await animeRelatedService.getRelatedCardsFor(1, [5, 9])
+
+    expect(getManyAnimeByMalIds).toHaveBeenCalledWith([5, 9])
   })
 })

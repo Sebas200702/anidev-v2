@@ -11,7 +11,10 @@ import { CacheTtl } from '@lib/cache/config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { mapAnimeStaff } from '@anime/mappers/anime-staff'
 import { animeStaffRepository } from '@anime/repositories/anime-staff'
-import { assertAnimeExists } from '../anime-episodes/helpers'
+import {
+  assertAnimeExists,
+  type AnimeKnownOptions,
+} from '../anime-episodes/helpers'
 
 /**
  * Coordinates repository access, mapping, and caching for anime staff lists.
@@ -42,7 +45,10 @@ export const animeStaffService = {
    * // [{ person: { malId, name, imageUrl, url }, positions: ['Director'] }]
    * ```
    */
-  async getAnimeStaff(malId: number): Promise<StaleResult<AnimeStaff[]>> {
+  async getAnimeStaff(
+    malId: number,
+    options?: AnimeKnownOptions
+  ): Promise<StaleResult<AnimeStaff[]>> {
     return withStaleCache({
       key: animeStaffCache.key(malId),
       staleKey: `${animeStaffCache.key(malId)}:stale`,
@@ -52,7 +58,7 @@ export const animeStaffService = {
       setStaleCache: (key, value) =>
         cacheSet(key, value, { ttlSeconds: CacheTtl.Stale }),
       compute: async () => {
-        await assertAnimeExists(malId)
+        if (!options?.animeKnown) await assertAnimeExists(malId)
 
         const staffRefs =
           await animeStaffRepository.getAnimeStaffByAnimeMalId(malId)

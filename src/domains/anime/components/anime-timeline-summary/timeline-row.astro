@@ -1,0 +1,68 @@
+---
+/**
+ * TimelineRow — one fixed-size card of the Overview timeline summary: 40×60
+ * thumb, title and one-line meta. Shared by the main-path window and the
+ * "Also in this universe" branches so every card has identical dimensions.
+ *
+ * @module domains/anime/components/anime-timeline-summary/timeline-row
+ *
+ * @example
+ * ```astro
+ * <TimelineRow entry={entry} isCurrent />
+ * ```
+ */
+import Picture from '@components/picture/picture.astro'
+import { MEDIA_THUMB_WIDTHS, toLqipUrl } from '@utils/media-variant'
+import { getCompactTimelineMeta } from './helpers'
+import type { TimelineRowProps } from './types'
+
+const {
+  entry,
+  isCurrent = false,
+  kindLabel,
+  kindClass = 'text-on-surface-subtle',
+} = Astro.props as TimelineRowProps
+---
+
+<a
+  href={entry.href}
+  title={entry.titleEnglish ?? undefined}
+  aria-current={isCurrent ? 'page' : undefined}
+  class:list={[
+    'group focus-visible:outline-focus bg-surface-raised grid h-20 grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-3 border px-2 py-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none',
+    isCurrent ? 'border-brand-500' : 'border-border',
+  ]}
+>
+  <span
+    class="bg-surface relative block h-15 w-10 shrink-0 overflow-hidden rounded-[2px]"
+  >
+    <Picture
+      imageUrl={entry.smallImageUrl}
+      smallImageUrl={toLqipUrl(entry.smallImageUrl)}
+      sizes="40px"
+      widths={MEDIA_THUMB_WIDTHS}
+      imageStyles="size-full"
+      width={40}
+      height={60}
+      alt=""
+    />
+  </span>
+  <span class="flex min-w-0 flex-col gap-1">
+    <span
+      class:list={[
+        'line-clamp-2 text-sm leading-snug',
+        isCurrent
+          ? 'text-on-surface font-semibold'
+          : 'text-on-surface-muted group-hover:text-on-surface',
+      ]}
+    >
+      {entry.title}
+    </span>
+    <span
+      class="font-label text-on-surface-subtle truncate text-[10px] tracking-[0.12em] uppercase"
+    >
+      {kindLabel && <span class={kindClass}>{kindLabel} · </span>}
+      {getCompactTimelineMeta(entry)}
+    </span>
+  </span>
+</a>

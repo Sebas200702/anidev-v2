@@ -116,6 +116,16 @@ describe('animeEpisodesService.getEpisodes', () => {
     expect(value).toEqual({ list: [], total: 0 })
   })
 
+  it('skips the anime lookup when the caller already resolved the anime', async () => {
+    getPage.mockResolvedValue([])
+    countEpisodes.mockResolvedValue(0)
+
+    await animeEpisodesService.getEpisodes({ ...input, animeKnown: true })
+
+    expect(getAnime).not.toHaveBeenCalled()
+    expect(getPage).toHaveBeenCalledWith(input)
+  })
+
   it('throws ANIME_NOT_FOUND when the anime does not exist', async () => {
     getPage.mockResolvedValue([])
     countEpisodes.mockResolvedValue(0)

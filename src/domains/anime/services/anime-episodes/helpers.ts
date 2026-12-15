@@ -7,6 +7,20 @@ import { animeNotFound } from '@anime/errors'
 import { animeRepository } from '@anime/repositories/anime'
 
 /**
+ * Options of the services that guard their cache-miss path with
+ * {@link assertAnimeExists}.
+ */
+export interface AnimeKnownOptions {
+  /**
+   * The caller already resolved this anime through the visible catalog (for
+   * example the detail page), so the existence and parental-floor check is
+   * skipped on a cache miss. Leave unset for any caller that has not: the
+   * default keeps the `ANIME_NOT_FOUND` behavior.
+   */
+  animeKnown?: boolean
+}
+
+/**
  * Throws `ANIME_NOT_FOUND` when no visible anime row exists for `malId`.
  *
  * @remarks

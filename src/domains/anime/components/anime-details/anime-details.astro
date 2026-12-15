@@ -15,10 +15,8 @@
  * The container widens to 100rem so large screens are used; the aside is
  * sticky from `lg`, and stacks below the panel on narrow screens.
  *
- * The aside opens with the franchise watch order (when the title has
- * sequels or prequels), so any season or part is one click away from every
- * tab; a "Watch order 3/5" button in the hero jumps to it from above the
- * fold.
+ * The franchise timeline (summary on Overview, full on its own tab) replaces
+ * the old watch-order aside and hero shortcut.
  *
  * Slot: `actions` (hero action row).
  *
@@ -35,10 +33,6 @@
 import { AnimeHero } from '@anime/components/anime-hero'
 import { AnimeInfoAside } from '@anime/components/anime-info-aside'
 import { AnimeSectionNav } from '@anime/components/anime-section-nav'
-import {
-  AnimeWatchOrder,
-  AnimeWatchOrderLink,
-} from '@anime/components/anime-watch-order'
 import { getDetailSections } from './helpers'
 import AnimeDetailPanel from './panel.astro'
 import type { AnimeDetailsProps } from './types'
@@ -54,18 +48,23 @@ const {
   staff,
   media,
   related,
-  watchOrder = [],
+  timeline,
   sourceMangaHref,
 } = Astro.props as Props
-const sections = getDetailSections({ full, episodes, characters, staff, media, related })
+const sections = getDetailSections({
+  full,
+  episodes,
+  characters,
+  staff,
+  media,
+  related,
+  timeline,
+})
 ---
 
 <article class="pb-20">
   <AnimeHero details={details} full={full}>
     <slot name="actions" slot="actions" />
-    <Fragment slot="shortcut">
-      <AnimeWatchOrderLink entries={watchOrder} />
-    </Fragment>
   </AnimeHero>
   <div
     class="page-gutter mt-10 flex flex-col gap-10"
@@ -95,13 +94,13 @@ const sections = getDetailSections({ full, episodes, characters, staff, media, r
           staff={staff}
           media={media}
           related={related}
+          timeline={timeline}
         />
       </div>
       <aside
         aria-label="Anime information"
         class="border-border flex min-w-0 flex-col gap-10 lg:sticky lg:top-32 lg:self-start lg:border-l lg:pl-8"
       >
-        <AnimeWatchOrder entries={watchOrder} />
         <AnimeInfoAside full={full} sourceMangaHref={sourceMangaHref} />
       </aside>
     </div>
