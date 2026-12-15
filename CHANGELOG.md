@@ -3,6 +3,51 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.46.0](https://github.com/Sebas200702/anidev-v2/compare/v0.45.1...v0.46.0) (2026-12-15)
+
+### Features
+
+- **anime:** automatic story order for the franchise timeline ([09e9701](https://github.com/Sebas200702/anidev-v2/commit/09e97017f37914f48c328996e903c0ada6d85346))
+- **anime:** reorder overview sections and drop timeline titles from related ([87f9e30](https://github.com/Sebas200702/anidev-v2/commit/87f9e30da28efa2cb85f2b96748e8af8f6a011e5))
+- **anime:** timeline summary on overview and full timeline tab (WIP) ([ae7e9b2](https://github.com/Sebas200702/anidev-v2/commit/ae7e9b2da1023031e170e77719e850eae663ec98))
+
+### Performance Improvements
+
+- **anime:** cache related cards and trim duplicate detail page lookups ([710a55b](https://github.com/Sebas200702/anidev-v2/commit/710a55bfb4e87cd2c4018d35c7f340faf731aae4))
+- **anime:** cache the franchise timeline and load branches and edges in parallel ([18efa5f](https://github.com/Sebas200702/anidev-v2/commit/18efa5febda0ec94d24c6ef775364cfdd73796eb))
+
+### Documentation
+
+- **odd:** format anime timeline task table ([721360c](https://github.com/Sebas200702/anidev-v2/commit/721360ca66df458ac4ca8b776e021389ef0b0d9c))
+- **odd:** record anime timeline T4-T6 progress ([9a20f49](https://github.com/Sebas200702/anidev-v2/commit/9a20f49ccc262b33494103d7044b9ae8dd84f129))
+- **odd:** record anime timeline T7 results ([4f3d892](https://github.com/Sebas200702/anidev-v2/commit/4f3d892fce6c53ec2eb04b5f079ed8208dff951f))
+
+## [0.45.1](https://github.com/Sebas200702/anidev-v2/compare/v0.45.0...v0.45.1) (2026-12-15)
+
+### Bug Fixes
+
+- **anime:** stop matching source manga on blank titles ([005e861](https://github.com/Sebas200702/anidev-v2/commit/005e86180e7dca25b03d89947b3d1ea373dfeec0))
+
+### Performance Improvements
+
+- **anime:** cache list totals across pages and skip adult-only genres ([29a70a2](https://github.com/Sebas200702/anidev-v2/commit/29a70a22289af36af65e9c441d346ed233e097e4))
+- **anime:** check carousel media types with EXISTS per type ([22dc95c](https://github.com/Sebas200702/anidev-v2/commit/22dc95c861fbf07409ad5758bd8a83e1df485e35))
+- **anime:** fetch only the artwork types the carousel renders ([875ec99](https://github.com/Sebas200702/anidev-v2/commit/875ec99d0c2b1537260c77201f6d7e207885fa16))
+- **anime:** filter anime lists by genre ids without DISTINCT ([9720118](https://github.com/Sebas200702/anidev-v2/commit/9720118531e8fba52c2f88bf1c93e962a200b099))
+- **db:** index manga serialization for producer magazine lookups ([b7a70c4](https://github.com/Sebas200702/anidev-v2/commit/b7a70c4baff0eb1451cb14815f070a2c17d5f0e5))
+- **manga:** read the stored adult flag in detail and related filters ([5969c7e](https://github.com/Sebas200702/anidev-v2/commit/5969c7e1226a335d3147ca68481aa7dffeca0ee5))
+- **people:** cache the character browse total ([81b706d](https://github.com/Sebas200702/anidev-v2/commit/81b706d3e6d9bdfe80ef13cb1d095409213dc3b2))
+
+### Documentation
+
+- **odd:** record round 2 query optimizations and evidence ([11a1d45](https://github.com/Sebas200702/anidev-v2/commit/11a1d45797b177765eca25bc0d8500451dc7baa8))
+- **player:** add the music artist and playlist page mockups ([8188936](https://github.com/Sebas200702/anidev-v2/commit/8188936624bc7c4bdf7eca54590ef8ea32af67da))
+- **player:** add the music song page mockup ([1897417](https://github.com/Sebas200702/anidev-v2/commit/1897417a795f487545badfd510464e8a866bf9b2))
+- **player:** apply the playlist page review ([3531f6a](https://github.com/Sebas200702/anidev-v2/commit/3531f6a0151f3217a8688650255641f739e952fd))
+- **player:** rebuild the music pages on the master detail layout ([f0537e5](https://github.com/Sebas200702/anidev-v2/commit/f0537e55f41b6bb23f5c187078ac1a459e932056))
+- **player:** rebuild the playlist page on the entity page layout ([dd866a0](https://github.com/Sebas200702/anidev-v2/commit/dd866a092087f79f35b1843a0146d836174b0496))
+- **skills:** add anidev-performance project skill ([344ddf3](https://github.com/Sebas200702/anidev-v2/commit/344ddf356c41a06a10c38139bc5ee6bcca70fd5f))
+
 ## [0.45.0](https://github.com/Sebas200702/anidev-v2/compare/v0.44.1...v0.45.0) (2026-12-15)
 
 ### Features

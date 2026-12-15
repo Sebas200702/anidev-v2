@@ -13,7 +13,7 @@ import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
  * Read/write access to the candidate pool of each feature block and theme.
  *
  * @remarks
- * **Key:** `anime:carousel:feature:{kind}:g{genre}:y{from}-{to}` — beside the
+ * **Key:** `anime:carousel:feature:v2:{kind}:g{genre}:y{from}-{to}` — beside the
  * carousel pools, so clearing `anime:carousel:*` resets both. The pool is
  * cached; the pick is drawn per request.
  *
@@ -24,7 +24,7 @@ import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
 export const animeFeatureCache = {
   /** Returns the cache key of a block's theme. */
   key(kind: AnimeFeatureKind, criteria: CarouselCriteria) {
-    return `${CacheKeyPrefix.AnimeCarousel}:feature:${kind}:${carouselThemeSegment(criteria)}`
+    return `${CacheKeyPrefix.AnimeCarousel}:feature:v2:${kind}:${carouselThemeSegment(criteria)}`
   },
 
   /** Reads a cached pool, or `null` on a miss. */

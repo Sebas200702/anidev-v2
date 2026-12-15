@@ -5,7 +5,10 @@
  */
 import { mapAnimeCard } from '@anime/mappers/anime-card'
 import { animeRepository } from '@anime/repositories/anime'
+import { animeRelatedCache } from '@anime/cache/anime-related'
 import type { AnimeCard } from '@anime/types'
+import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
+import { CacheTtl } from '@lib/cache/config'
 
 export const animeRelatedService = {
   /**
@@ -30,5 +33,40 @@ export const animeRelatedService = {
       if (!anime) return []
       return [mapAnimeCard({ anime })]
     })
+  },
+  /**
+   * Cached variant of {@link animeRelatedService.getRelatedCards} for the
+   * related list of one anime.
+   *
+   * @param animeMalId - Anime whose relations `malIds` came from (cache key)
+   * @param malIds - Its related ids, deduplicated, in display order
+   * @returns Cards in the order of `malIds`
+   *
+   * @remarks
+   * **Cache:** `anime:related:{animeMalId}` ({@link CacheTtl.Medium}) wrapped
+   * in {@link withStaleCache}: a recompute failure serves the stale copy.
+   * The value never depends on the viewer (the parental floor is a fixed SQL
+   * filter), so one entry serves everybody.
+   *
+   * @throws {InfraError} On repository failure with no stale copy
+   *
+   * @see {@link animeRelatedCache}
+   */
+  async getRelatedCardsFor(
+    animeMalId: number,
+    malIds: number[]
+  ): Promise<AnimeCard[]> {
+    const key = animeRelatedCache.key(animeMalId)
+    const { value } = await withStaleCache<AnimeCard[]>({
+      key,
+      staleKey: `${key}:stale`,
+      getCache: () => animeRelatedCache.get(animeMalId),
+      getStaleCache: (staleKey) => cacheGet<AnimeCard[]>(staleKey),
+      setCache: (_, cards) => animeRelatedCache.set(animeMalId, cards),
+      setStaleCache: (staleKey, cards) =>
+        cacheSet(staleKey, cards, { ttlSeconds: CacheTtl.Stale }),
+      compute: () => animeRelatedService.getRelatedCards(malIds),
+    })
+    return value
   },
 }

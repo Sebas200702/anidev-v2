@@ -47,6 +47,15 @@ export enum CacheKeyPrefix {
   /** Character roster for an anime entry. Value: `'anime:characters'`. */
   AnimeCharacters = 'anime:characters',
 
+  /**
+   * Order-independent timeline data (chain, branches, story edges) of an anime.
+   * Value: `'anime:timeline:v1'`.
+   */
+  AnimeTimeline = 'anime:timeline:v1',
+
+  /** Poster cards of the works related to an anime. Value: `'anime:related'`. */
+  AnimeRelated = 'anime:related',
+
   /** Paginated episode list pages for an anime. Value: `'anime:episodes'`. */
   AnimeEpisodes = 'anime:episodes',
 
@@ -120,8 +129,12 @@ export enum CacheKeyPrefix {
    */
   SearchPreview = 'search:preview:v3',
 
-  /** Home trending dossier (one entry, same for everyone). */
-  HomeTrending = 'search:home-trending:v1',
+  /**
+   * Home trending dossier (one entry, same for everyone).
+   *
+   * @remarks `v2`: entries carry slug hrefs (`v1` held bare `/anime/:id`).
+   */
+  HomeTrending = 'search:home-trending:v2',
 
   /** Extended user profile preferences and display fields. Value: `'user:profile'`. */
   UserProfile = 'user:profile',

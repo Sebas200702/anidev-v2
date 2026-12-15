@@ -24,10 +24,26 @@ import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
 import type { AnimeFilters } from '@anime/types'
 import type { AnimeListCacheValue } from './types'
 
+/** Fields that change which rows a page shows, never how many match. */
+const TOTAL_IGNORED_FIELDS = ['page', 'limit', 'sort', 'order'] as const
+
 /**
  * Read-through cache for paginated anime list results keyed by filter set.
  */
 export const animeListCache = {
+  /**
+   * Key of the match count: the filters without pagination or ordering, so
+   * every page and sort of one search shares a single count.
+   *
+   * @param filters - Normalized {@link AnimeFilters}
+   * @returns `anime:list:v3:total:` + stable JSON of the remaining filters
+   */
+  totalKey(filters: AnimeFilters) {
+    const counted: Record<string, unknown> = { ...filters }
+    for (const field of TOTAL_IGNORED_FIELDS) delete counted[field]
+    return `${CacheKeyPrefix.AnimeList}:total:${stableStringify(counted)}`
+  },
+
   /**
    * Builds the Redis cache key for an anime list query.
    *

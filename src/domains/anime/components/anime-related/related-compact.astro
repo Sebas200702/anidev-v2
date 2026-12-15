@@ -1,0 +1,55 @@
+---
+/**
+ * RelatedCompact — one horizontal row of small related-work links.
+ *
+ * @module domains/anime/components/anime-related/related-compact
+ * @remarks
+ * Overview-only variant for one or two leftover related titles: a thumbnail,
+ * the relation label and the title per item, no poster cards.
+ *
+ * @example
+ * ```astro
+ * <RelatedCompact related={related} />
+ * ```
+ */
+import Picture from '@components/picture/picture.astro'
+import { toLqipUrl } from '@utils/media-variant'
+import { buildCatalogHref } from '@utils/entity-route'
+import type { AnimeRelatedCard } from '@anime/types'
+
+interface Props {
+  related: AnimeRelatedCard[]
+}
+
+const { related } = Astro.props as Props
+---
+
+<ul class="flex flex-wrap gap-x-8 gap-y-4">
+  {
+    related.map(({ relation, anime }) => (
+      <li class="min-w-0">
+        <a
+          href={buildCatalogHref('anime', anime.malId, anime.title)}
+          class="group focus-visible:outline-focus flex items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
+        >
+          <span class="border-border group-hover:border-focus aspect-2/3 w-12 shrink-0 overflow-hidden rounded-md border">
+            <Picture
+              imageUrl={anime.imageUrl}
+              smallImageUrl={toLqipUrl(anime.imageUrl)}
+              alt={anime.altImageText}
+              imageStyles="w-full h-full"
+              sizes="48px"
+              widths={[96, 144]}
+            />
+          </span>
+          <span class="flex min-w-0 flex-col gap-0.5">
+            <span class="plate-label text-editorial-ink">{relation}</span>
+            <span class="text-on-surface line-clamp-2 text-sm font-medium group-hover:underline">
+              {anime.title}
+            </span>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

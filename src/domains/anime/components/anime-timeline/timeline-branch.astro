@@ -1,0 +1,63 @@
+---
+/**
+ * TimelineBranch — one side story or alternative hanging off a main title.
+ *
+ * @module domains/anime/components/anime-timeline/timeline-branch
+ */
+import { getWatchOrderMeta } from '@anime/components/anime-watch-order/helpers'
+import type { AnimeTimelineBranch } from '@anime/types'
+import Picture from '@components/picture/picture.astro'
+import { MEDIA_THUMB_WIDTHS, toLqipUrl } from '@utils/media-variant'
+import { getBranchKindLabel } from './helpers'
+
+interface Props {
+  branch: AnimeTimelineBranch
+}
+
+const { branch } = Astro.props as Props
+const isSide = branch.kind === 'side-story'
+---
+
+<a
+  href={branch.href}
+  title={branch.titleEnglish ?? undefined}
+  class:list={[
+    'focus-visible:outline-focus flex items-center gap-2.5 border p-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none',
+    isSide
+      ? 'border-warning/40 bg-warning/5 hover:bg-warning/10'
+      : 'border-border-strong hover:bg-surface-raised border-dashed',
+  ]}
+>
+  <span
+    aria-hidden="true"
+    class:list={[
+      'w-4 shrink-0 border-t-2',
+      isSide ? 'border-warning' : 'border-border-strong border-dashed',
+    ]}
+  />
+  <span class="bg-surface relative aspect-[2/3] w-[2.125rem] shrink-0 overflow-hidden rounded-[2px]">
+    <Picture
+      imageUrl={branch.smallImageUrl}
+      smallImageUrl={toLqipUrl(branch.smallImageUrl)}
+      sizes="34px"
+      widths={MEDIA_THUMB_WIDTHS}
+      imageStyles="size-full"
+      width={34}
+      height={51}
+      alt=""
+    />
+  </span>
+  <span class="flex min-w-0 flex-col gap-1">
+    <span
+      class:list={[
+        'font-label text-[10px] tracking-[0.14em] uppercase',
+        isSide ? 'text-warning' : 'text-on-surface-subtle',
+      ]}
+    >
+      {getBranchKindLabel(branch.kind)} · {getWatchOrderMeta(branch)}
+    </span>
+    <span class="text-on-surface-muted text-sm leading-snug">
+      {branch.title}
+    </span>
+  </span>
+</a>

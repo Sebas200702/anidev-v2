@@ -29,6 +29,7 @@ describe('buildAnimeListFilters', () => {
       rating: ['PG-13'],
       type: ['TV'],
       genre: ['Action'],
+      genreIds: [1],
       query: '  naruto  ',
     })
     // year, season, scoreMin, scoreMax, status, rating, type, genre, query = 9

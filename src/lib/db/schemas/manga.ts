@@ -80,6 +80,8 @@ export const manga = pgTable(
       'manga_status_check',
       sql`${t.status} IS NULL OR ${t.status} IN ('currently_publishing', 'discontinued', 'finished', 'not_yet_published', 'on_hiatus')`
     ),
+    // Magazine lookups: `serialization = producer_title.title` (correlated EXISTS).
+    index('manga_serialization_idx').on(t.serialization),
     index('manga_title_lower_idx').on(sql`lower(${t.title})`),
     index('manga_title_english_lower_idx').on(sql`lower(${t.titleEnglish})`),
     // Index-only scans of the `safe` catalog (`NOT is_adult`), e.g. its counts.

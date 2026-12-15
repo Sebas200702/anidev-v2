@@ -32,6 +32,8 @@ interface CachedThumbnails {
 
 /** One resolved subtitle track. */
 interface CachedSubtitle {
+  /** Source the track belongs to; absent on entries cached before. */
+  provider?: string
   language: string
   src: string
 }

@@ -5,7 +5,7 @@
  * @module pages/anime/[malId]/[slug]/[...tab]
  * @remarks
  * `/anime/:malId/:slug` is Overview; `/anime/:malId/:slug/:tab` the other
- * tabs (characters, staff, music, media, related). One rest route serves both
+ * tabs (timeline, characters, staff, music, media, related). One rest route serves both
  * so the container logic lives once. A stale slug 301s to the canonical slug
  * keeping the tab, `/overview` 301s to the bare URL, an unknown tab is a 404,
  * and a known tab with no data 302s to Overview (the data may come back).
@@ -19,13 +19,13 @@ import {
   isAnimeTabAvailable,
 } from '@anime/utils/anime-detail-tab'
 import { loadAnimeDetailSections } from '@anime/utils/load-anime-detail-sections'
+import { parseAnimeTimelineOrder } from '@anime/utils/anime-timeline-order'
 import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
 import { ShareButton } from '@shared/components'
 import { AddToList } from '@user/components'
 import { AddToMenu } from '@components/add-to-menu'
-import { animeSourceMangaService } from '@anime/services/anime-source-manga'
-import { buildMangaIdHref } from '@manga/utils/manga-chapter-href'
 import { getAnimeListState } from '@user/utils/anime-list-state'
+import { buildCatalogHref } from '@utils/entity-route'
 
 const resolved = await resolveAnimePage({
   malId: Astro.params.malId,
@@ -36,17 +36,13 @@ const userId = Astro.locals.user?.id
 const [sections, listState] =
   resolved.kind === 'ok'
     ? await Promise.all([
-        loadAnimeDetailSections(resolved.anime.malId),
+        loadAnimeDetailSections(
+          resolved.anime.malId,
+          parseAnimeTimelineOrder(Astro.url.searchParams.get('order'))
+        ),
         getAnimeListState(userId, resolved.anime.malId),
       ])
     : [null, null]
-// Manga the anime adapts (a quiet extra: no match or a failure just shows no link).
-const sourceMangaId =
-  resolved.kind === 'ok' && sections && /manga/i.test(sections.full.source ?? '')
-    ? await animeSourceMangaService
-        .findSourceMangaId(resolved.anime.malId)
-        .catch(() => null)
-    : null
 // The full aggregate carries the page metadata: without it, degrade to 503.
 const resolution =
   resolved.kind === 'ok' && !sections ? { kind: 'degraded' as const } : resolved
@@ -106,9 +102,15 @@ if (userId) {
           staff={sections.staff}
           media={sections.media}
           related={sections.related}
-          watchOrder={sections.watchOrder}
+          timeline={sections.timeline}
           sourceMangaHref={
-            sourceMangaId ? buildMangaIdHref(sourceMangaId) : undefined
+            sections.sourceManga
+              ? buildCatalogHref(
+                  'manga',
+                  sections.sourceManga.malId,
+                  sections.sourceManga.title
+                )
+              : undefined
           }
         >
           <Fragment slot="actions">

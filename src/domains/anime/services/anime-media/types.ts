@@ -4,11 +4,12 @@
  * @module domains/anime/services/anime-media/types
  */
 import type { AnimeMediaItem } from '@anime/types'
+import type { AnimeKnownOptions } from '../anime-episodes/helpers'
 
 /**
  * Filter and page coordinates for {@link animeMediaService.getMediaPage}.
  */
-export interface AnimeMediaPageInput {
+export interface AnimeMediaPageInput extends AnimeKnownOptions {
   /** Parent anime MAL ID */
   malId: number
   /** Optional lowercased `mediaType` filter (e.g. `banner`) */

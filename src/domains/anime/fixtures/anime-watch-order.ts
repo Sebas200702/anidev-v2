@@ -5,6 +5,7 @@
  * @module domains/anime/fixtures/anime-watch-order
  */
 import type { AnimeWatchOrderEntry } from '@anime/types'
+import { buildCatalogHref } from '@utils/entity-route'
 
 const entry = (
   position: number,
@@ -23,7 +24,7 @@ const entry = (
   status: 'Finished Airing',
   premiered,
   smallImageUrl: `/media/anime/${malId}/poster/small/1?source=myanimelist`,
-  href: `/anime/${malId}`,
+  href: buildCatalogHref('anime', malId, title),
   isCurrent,
 })
 

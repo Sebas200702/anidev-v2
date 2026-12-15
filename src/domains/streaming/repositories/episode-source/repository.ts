@@ -113,6 +113,7 @@ export const episodeSourceRepository = {
     if (!playback) return []
     return playback.subtitles.map((track, index) => ({
       id: index + 1,
+      ...(track.provider ? { provider: track.provider } : {}),
       language: track.language,
       src: track.src,
     }))

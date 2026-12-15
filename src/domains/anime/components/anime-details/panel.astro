@@ -7,7 +7,10 @@
  * Rendered inside {@link AnimeDetails} on a full page load and, alone, by the
  * `/partials/anime/:malId/:slug/:tab` partial the tab bar fetches. Overview is
  * a summary: synopsis plus the head of every section with a "View all" link
- * to its tab ({@link OVERVIEW_SUMMARY_LIMITS}). Every other tab renders its
+ * to its tab ({@link OVERVIEW_SUMMARY_LIMITS}), in the order Synopsis,
+ * Timeline, Trailer, Characters, Related, Staff, Media, Music. Overview
+ * Related drops titles the Timeline already shows ({@link filterOverviewRelated})
+ * and goes compact at two or fewer. Every other tab renders its
  * section complete. A section whose source is `null`/empty renders nothing.
  *
  * @example
@@ -21,20 +24,33 @@ import { AnimeMediaGallery } from '@anime/components/anime-media-gallery'
 import { AnimeRelated } from '@anime/components/anime-related'
 import { AnimeStaffList } from '@anime/components/anime-staff-list'
 import { AnimeSynopsis } from '@anime/components/anime-synopsis'
+import { AnimeTimeline } from '@anime/components/anime-timeline'
+import { AnimeTimelineSummary } from '@anime/components/anime-timeline-summary'
 import { AnimeMusic } from '@anime/components/anime-music'
 import { AnimeTrailer } from '@anime/components/anime-trailer'
 import { mapAnimeTrailerToMediaItem } from '@anime/mappers/trailer-media-item'
 import {
   type AnimeDetailTab,
   buildAnimeTabHref,
+  hasAnimeTimeline,
   OVERVIEW_SUMMARY_LIMITS,
 } from '@anime/utils/anime-detail-tab'
+import { filterOverviewRelated } from './overview-related'
 import type { AnimeDetailPanelProps } from './types'
 
 type Props = AnimeDetailPanelProps
 
-const { tab, details, full, episodes, characters, staff, media, related } =
-  Astro.props as Props
+const {
+  tab,
+  details,
+  full,
+  episodes,
+  characters,
+  staff,
+  media,
+  related,
+  timeline,
+} = Astro.props as Props
 const isOverview = tab === 'overview'
 const shows = (section: AnimeDetailTab) => isOverview || tab === section
 const limitOf = (section: keyof typeof OVERVIEW_SUMMARY_LIMITS) =>
@@ -50,6 +66,12 @@ const trailer = isOverview
       youtubeId: full.trailerYoutubeId,
     })
   : undefined
+const overviewRelated = filterOverviewRelated(
+  related ?? [],
+  isOverview ? timeline : undefined
+)
+const relatedShown = shows('related') ? overviewRelated.items : []
+const relatedCompact = isOverview && overviewRelated.compact
 const hasMusic = full.music.openings.length + full.music.endings.length > 0
 ---
 
@@ -57,7 +79,20 @@ const hasMusic = full.music.openings.length + full.music.endings.length > 0
   {isOverview && full.synopsis.trim() !== '' && (
     <AnimeSynopsis synopsis={full.synopsis} />
   )}
+  {isOverview && timeline && hasAnimeTimeline(timeline) && (
+    <AnimeTimelineSummary
+      timeline={timeline}
+      fullHref={buildAnimeTabHref({
+        malId: details.malId,
+        slug: details.slug,
+        tab: 'timeline',
+      })}
+    />
+  )}
   {trailer && <AnimeTrailer item={trailer} />}
+  {tab === 'timeline' && timeline && hasAnimeTimeline(timeline) && (
+    <AnimeTimeline timeline={timeline} />
+  )}
   {tab === 'episodes' && episodes?.list.length ? (
     <AnimeEpisodes
       malId={details.malId}
@@ -73,6 +108,14 @@ const hasMusic = full.music.openings.length + full.music.endings.length > 0
       viewAllHref={hrefOf('characters')}
     />
   ) : null}
+  {relatedShown.length ? (
+    <AnimeRelated
+      related={relatedShown}
+      limit={limitOf('related')}
+      viewAllHref={hrefOf('related')}
+      compact={relatedCompact}
+    />
+  ) : null}
   {shows('staff') && staff?.length ? (
     <AnimeStaffList
       staff={staff}
@@ -80,13 +123,6 @@ const hasMusic = full.music.openings.length + full.music.endings.length > 0
       viewAllHref={hrefOf('staff')}
     />
   ) : null}
-  {shows('music') && hasMusic && (
-    <AnimeMusic
-      music={full.music}
-      limit={limitOf('music')}
-      viewAllHref={hrefOf('music')}
-    />
-  )}
   {shows('media') && media?.length ? (
     <AnimeMediaGallery
       media={media}
@@ -97,11 +133,11 @@ const hasMusic = full.music.openings.length + full.music.endings.length > 0
       viewAllHref={hrefOf('media')}
     />
   ) : null}
-  {shows('related') && related?.length ? (
-    <AnimeRelated
-      related={related}
-      limit={limitOf('related')}
-      viewAllHref={hrefOf('related')}
+  {shows('music') && hasMusic && (
+    <AnimeMusic
+      music={full.music}
+      limit={limitOf('music')}
+      viewAllHref={hrefOf('music')}
     />
-  ) : null}
+  )}
 </div>

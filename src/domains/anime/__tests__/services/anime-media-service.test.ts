@@ -138,6 +138,20 @@ describe('animeMediaService.getMediaPage', () => {
     expect(getAnime).toHaveBeenCalledWith(1)
   })
 
+  it('skips the anime lookup when the caller already resolved the anime', async () => {
+    getMedia.mockResolvedValue([])
+
+    await animeMediaService.getMediaPage({
+      malId: 1,
+      page: 1,
+      limit: 24,
+      animeKnown: true,
+    })
+
+    expect(getAnime).not.toHaveBeenCalled()
+    expect(getMedia).toHaveBeenCalledWith(1)
+  })
+
   it('throws ANIME_NOT_FOUND when the anime does not exist', async () => {
     getMedia.mockResolvedValue([])
     getAnime.mockResolvedValue(undefined)

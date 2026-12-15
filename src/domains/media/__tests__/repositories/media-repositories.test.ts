@@ -7,6 +7,8 @@
  * the music version/resolution filtering + null-src drop, empty-id guards, and each `dbError` catch
  * branch. Follows the repo TDD/unit-test layout.
  */
+import { PgDialect } from 'drizzle-orm/pg-core'
+import type { SQL } from 'drizzle-orm'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { InfraError } from '@shared/errors/app-error'
 import {
@@ -49,6 +51,32 @@ describe('animeMediaRepository', () => {
         animeId: 1,
       })
     ).toEqual([{ id: 1 }])
+  })
+
+  it('adds a media_type filter only when mediaTypes is given', async () => {
+    const where = vi.fn()
+    const chain = (): unknown =>
+      new Proxy(() => {}, {
+        get: (_t, prop: string) =>
+          prop === 'then'
+            ? (resolve: (v: unknown) => void) => resolve([])
+            : (...args: unknown[]) => {
+                if (prop === 'where') where(...args)
+                return chain()
+              },
+      })
+    select.mockImplementation(chain)
+
+    await animeMediaRepository.getMediaByAnimeIds([1])
+    await animeMediaRepository.getMediaByAnimeIds([1], ['banner'])
+    await animeMediaRepository.getMediaByAnimeIds([1], [])
+
+    const render = (i: number) =>
+      new PgDialect().sqlToQuery(where.mock.calls[i][0] as SQL)
+    expect(render(0).sql).not.toContain('media_type')
+    expect(render(1).sql).toContain('"media_type" in')
+    expect(render(1).params).toContain('banner')
+    expect(render(2).sql).not.toContain('media_type')
   })
 
   it('wraps errors', async () => {

@@ -1,5 +1,5 @@
 /**
- * The genre joins (and the DISTINCT they require) only run for genre filters.
+ * The genre filter is a semi-join: no row-multiplying joins, no DISTINCT.
  *
  * @module domains/anime/__tests__/repositories/anime-list-joins
  */
@@ -48,25 +48,50 @@ beforeEach(() => {
   m.calls.length = 0
 })
 
-describe('animeListRepository genre joins', () => {
-  it('skips the joins and DISTINCT without a genre filter', async () => {
+describe('animeListRepository genre filter', () => {
+  it('uses a plain select without a genre filter', async () => {
     await animeListRepository.getAnimeList(base)
     expect(m.calls).toEqual(['select'])
   })
 
-  it('joins anime_genre and genre with DISTINCT for a genre filter', async () => {
+  it('resolves genre names, then filters without joins or DISTINCT', async () => {
     await animeListRepository.getAnimeList({ ...base, genre: ['Action'] })
-    expect(m.calls).toEqual(['selectDistinct', 'leftJoin', 'leftJoin'])
+    expect(m.calls).toEqual(['select', 'select'])
   })
 
-  it('counts without joins unless filtering by genre', async () => {
-    await animeListRepository.getAnimeListCount({ parentalVariant: 'full' })
-    expect(m.calls).toEqual(['select'])
-    m.calls.length = 0
+  it('counts rows without joins or countDistinct for a genre filter', async () => {
     await animeListRepository.getAnimeListCount({
       parentalVariant: 'full',
       genre: ['Action'],
     })
-    expect(m.calls).toEqual(['select', 'leftJoin', 'leftJoin'])
+    expect(m.calls).toEqual(['select', 'select'])
+  })
+
+  it('skips the database when the safe floor leaves nothing to list', async () => {
+    const safe = {
+      ...base,
+      parentalVariant: 'safe' as const,
+      genre: ['Hentai'],
+    }
+    expect(await animeListRepository.getAnimeList(safe)).toEqual([])
+    expect(
+      await animeListRepository.getAnimeListCount({
+        parentalVariant: 'safe',
+        genre: ['Hentai'],
+      })
+    ).toBe(0)
+    expect(m.calls).toEqual([])
+  })
+
+  it('still queries adult genres for the full variant or mixed genres', async () => {
+    await animeListRepository.getAnimeList({ ...base, genre: ['Hentai'] })
+    expect(m.calls.length).toBeGreaterThan(0)
+    m.calls.length = 0
+    await animeListRepository.getAnimeList({
+      ...base,
+      parentalVariant: 'safe',
+      genre: ['Hentai', 'Action'],
+    })
+    expect(m.calls.length).toBeGreaterThan(0)
   })
 })

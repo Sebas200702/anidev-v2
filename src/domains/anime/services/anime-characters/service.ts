@@ -14,7 +14,10 @@ import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import { CacheTtl } from '@lib/cache/config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import type { AnimeCharacter } from '@anime/types'
-import { assertAnimeExists } from '../anime-episodes/helpers'
+import {
+  assertAnimeExists,
+  type AnimeKnownOptions,
+} from '../anime-episodes/helpers'
 
 /**
  * Coordinates repository access, mapping, and caching for anime characters.
@@ -33,6 +36,7 @@ export const animeCharacterService = {
    * Loads characters and voice actors for an anime, using cache when available.
    *
    * @param animeId - Parent anime MAL ID
+   * @param options - `animeKnown` skips the existence check on a cache miss
    * @returns `{ value, isStale }` — {@link AnimeCharacter}[] ordered by join
    * table iteration, plus a stale flag
    *
@@ -46,7 +50,8 @@ export const animeCharacterService = {
    * ```
    */
   async getAnimeCharacters(
-    animeId: number
+    animeId: number,
+    options?: AnimeKnownOptions
   ): Promise<StaleResult<AnimeCharacter[]>> {
     return withStaleCache({
       key: animeCharacterCache.key(animeId),
@@ -57,7 +62,7 @@ export const animeCharacterService = {
       setStaleCache: (key, value) =>
         cacheSet(key, value, { ttlSeconds: CacheTtl.Stale }),
       compute: async () => {
-        await assertAnimeExists(animeId)
+        if (!options?.animeKnown) await assertAnimeExists(animeId)
 
         const allRefs =
           await animeCharacterRepository.getCharacterRefsByAnimeId(animeId)

@@ -573,6 +573,76 @@ describe('streamingService.getEpisodePlayback', () => {
     ])
   })
 
+  it('keeps one subtitle per source and language, signed with its own source', async () => {
+    getEpisodeSourcesByEpisodeId.mockResolvedValue([
+      {
+        id: '9.kiwi.sub',
+        provider: 'kiwi',
+        serverName: 'Kiwi',
+        format: 'hls',
+        quality: '1080p',
+        audio: 'sub',
+        priority: 1,
+      },
+      {
+        id: '9.arc.sub',
+        provider: 'arc',
+        serverName: 'Arc',
+        format: 'hls',
+        quality: '1080p',
+        audio: 'sub',
+        priority: 2,
+      },
+    ])
+    getEpisodeSubtitlesByEpisodeId.mockResolvedValue([
+      {
+        id: 1,
+        provider: 'kiwi',
+        language: 'en',
+        src: 'https://a.test/kiwi-en.vtt',
+      },
+      {
+        id: 2,
+        provider: 'arc',
+        language: 'en',
+        src: 'https://a.test/arc-en.vtt',
+      },
+      {
+        id: 3,
+        provider: 'arc',
+        language: 'eng',
+        src: 'https://a.test/arc-en2.vtt',
+      },
+      {
+        id: 4,
+        provider: 'opensubtitles',
+        language: 'es',
+        src: 'https://a.test/os-es.srt',
+      },
+    ])
+
+    const playback = await streamingService.getEpisodePlayback(10)
+
+    expect(
+      playback.subtitles.map(({ id, provider, language, url }) => ({
+        id,
+        provider,
+        language,
+        sourceId: parseStreamPath(url.replace('/api/stream/', '')).sourceId,
+      }))
+    ).toEqual([
+      { id: 1, provider: 'kiwi', language: 'en', sourceId: '9.kiwi.sub' },
+      { id: 2, provider: 'arc', language: 'en', sourceId: '9.arc.sub' },
+      // A subtitle-only provider has no source of its own: the primary signs it.
+      {
+        id: 4,
+        provider: 'opensubtitles',
+        language: 'es',
+        sourceId: '9.kiwi.sub',
+      },
+    ])
+  })
+
   it('uses row audio/hardsub languages and drops unknown subtitle codes', async () => {
     getEpisodeSourcesByEpisodeId.mockResolvedValue([
       {
