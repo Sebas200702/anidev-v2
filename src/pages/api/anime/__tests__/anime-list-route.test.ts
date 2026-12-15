@@ -119,6 +119,29 @@ describe('GET /api/anime — search-history recording', () => {
     expect(recordMock.mock.calls[0][0].filters).not.toHaveProperty('limit')
   })
 
+  it('answers without waiting for the history write (fire-and-forget)', async () => {
+    recordMock.mockReturnValue(new Promise(() => {}))
+
+    const res = await call(
+      'http://localhost:4321/api/anime?page=1&limit=10&query=bebop',
+      { user: { id: 'user-1' } }
+    )
+
+    expect(res.status).toBe(200)
+    expect(recordMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('survives a history write that rejects', async () => {
+    recordMock.mockRejectedValue(new Error('db down'))
+
+    const res = await call(
+      'http://localhost:4321/api/anime?page=1&limit=10&query=bebop',
+      { user: { id: 'user-1' } }
+    )
+
+    expect(res.status).toBe(200)
+  })
+
   it('does not record for anonymous callers', async () => {
     const res = await call(
       'http://localhost:4321/api/anime?page=1&limit=10&query=bebop',

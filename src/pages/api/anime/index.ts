@@ -27,6 +27,7 @@ import { animeListService } from '@anime/services/anime-list'
 import { hasSearchIntent } from '@anime/utils'
 import type { AnimeFiltersParams } from '@anime/types'
 import { searchHistoryService } from '@search/services/search-history'
+import { logger } from '@utils/logger-util'
 import type { APIContext, APIRoute } from 'astro'
 
 /**
@@ -114,17 +115,25 @@ export const GET: APIRoute = withPublicCache('SHORT')(
           isStale,
         } = await animeListService.getAnimeList(query)
 
-        // Best-effort: record the search for authenticated users when the request
-        // carries real search intent. Never throws (service swallows failures).
+        // Best-effort and off the response path: record the search for
+        // authenticated users when the request carries real search intent.
+        // Fire-and-forget; a failure is logged and never reaches the caller.
         const userId = locals.user?.id
         if (userId && hasSearchIntent(query)) {
           const { page: _page, limit: _limit, ...filters } = query
-          await searchHistoryService.record({
-            userId,
-            scope: 'anime',
-            query: query.query ?? null,
-            filters,
-          })
+          void searchHistoryService
+            .record({
+              userId,
+              scope: 'anime',
+              query: query.query ?? null,
+              filters,
+            })
+            .catch((error: unknown) =>
+              logger.warn(
+                { err: error, userId },
+                'anime search history record failed'
+              )
+            )
         }
 
         return {
