@@ -23,6 +23,12 @@ import type { AnimeCard, AnimeFilters, AnimeFiltersParams } from '@anime/types'
  *
  * @see {@link animeListCache}
  */
+/** Fail-closed parental floor shared by the full and list-only paths. */
+const toFilters = (filtersParams: AnimeFiltersParams): AnimeFilters => ({
+  ...mapAnimeFilters(filtersParams),
+  parentalVariant: 'safe',
+})
+
 export const animeListService = {
   /**
    * Loads a filtered, paginated anime list with total count.
@@ -46,10 +52,7 @@ export const animeListService = {
     // Parental floor is fail-closed to `safe`: `profile` has no adult opt-in
     // column yet, so `full` is unreachable until that prerequisite lands. The
     // variant is folded into the cache key so variants never mix.
-    const filters: AnimeFilters = {
-      ...mapAnimeFilters(filtersParams),
-      parentalVariant: 'safe',
-    }
+    const filters = toFilters(filtersParams)
     return withStaleCache({
       key: animeListCache.key(filters),
       staleKey: `${animeListCache.key(filters)}:stale`,
@@ -72,6 +75,38 @@ export const animeListService = {
           total,
         }
       },
+    })
+  },
+  /**
+   * Loads a filtered, paginated anime list WITHOUT the total count.
+   *
+   * @remarks
+   * For callers that discard `total` (home shelves): skips the
+   * `count(distinct ...)` query. Cached under `{listKey}:items` (and
+   * `:items:stale`), never under the full `{ list, total }` key.
+   *
+   * @param filtersParams - Raw query parameters (coerced by Zod at the route)
+   * @returns `{ value, isStale }` — the `AnimeCard[]` page plus a stale flag
+   * @throws {InfraError} On repository or cache failures
+   */
+  async getAnimeListItems(
+    filtersParams: AnimeFiltersParams
+  ): Promise<StaleResult<AnimeCard[]>> {
+    const filters = toFilters(filtersParams)
+    const key = `${animeListCache.key(filters)}:items`
+    return withStaleCache({
+      key,
+      staleKey: `${key}:stale`,
+      getCache: () => cacheGet<AnimeCard[]>(key),
+      getStaleCache: (staleKey) => cacheGet<AnimeCard[]>(staleKey),
+      setCache: (_, value) =>
+        cacheSet(key, value, { ttlSeconds: CacheTtl.Medium }),
+      setStaleCache: (staleKey, value) =>
+        cacheSet(staleKey, value, { ttlSeconds: CacheTtl.Stale }),
+      compute: async () =>
+        mapAnimeListToCards({
+          animeList: await animeListRepository.getAnimeList(filters),
+        }),
     })
   },
 }
