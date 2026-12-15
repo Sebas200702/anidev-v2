@@ -26,6 +26,10 @@ import { env } from '@config/env'
 import { logger } from '@utils/logger-util'
 import { ensureDiskTotal, trackDiskWrite } from './disk-budget'
 import { META_SUFFIX, TEMP_SUFFIX } from './disk-evict'
+import {
+  isDiskWriteBackedOff,
+  noteDiskWriteFailure,
+} from './disk-write-backoff'
 import type { OptimizedMedia } from '@media/types/media-types'
 
 /** Maximum optimized-image disk usage in bytes (512 MiB). */
@@ -115,6 +119,7 @@ export const writeOptimizedDisk = async (
   image: OptimizedMedia,
   dir: string = optimizedDiskDir()
 ): Promise<void> => {
+  if (isDiskWriteBackedOff()) return
   try {
     await mkdir(dir, { recursive: true })
     await ensureDiskTotal(dir)
@@ -129,6 +134,7 @@ export const writeOptimizedDisk = async (
       diskBudgetBytes()
     )
   } catch (error) {
+    noteDiskWriteFailure(error)
     logger.warn({ err: error }, 'Optimized disk cache write skipped')
   }
 }

@@ -5,6 +5,7 @@
  */
 import { readdir, stat, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
+import { DISK_ORPHAN_MAX_AGE_MS } from '@media/constants'
 
 export const META_SUFFIX = '.meta'
 export const TEMP_SUFFIX = '.tmp'
@@ -15,9 +16,40 @@ interface DiskEntry {
   mtimeMs: number
 }
 
+/** Unlinks `name` when it is an orphan older than the grace period. */
+const reclaimIfStale = async (dir: string, name: string): Promise<void> => {
+  try {
+    const info = await stat(join(dir, name))
+    if (Date.now() - info.mtimeMs > DISK_ORPHAN_MAX_AGE_MS) {
+      await unlink(join(dir, name))
+    }
+  } catch {
+    // Already gone or unreadable; reclaiming is best-effort.
+  }
+}
+
+/**
+ * Reclaims stale `.tmp` files and `.meta` sidecars whose bytes file is gone.
+ * Both must be older than {@link DISK_ORPHAN_MAX_AGE_MS} so live writes stay.
+ */
+const sweepOrphans = async (dir: string, names: string[]): Promise<void> => {
+  const present = new Set(names)
+  await Promise.all(
+    names
+      .filter(
+        (name) =>
+          name.endsWith(TEMP_SUFFIX) ||
+          (name.endsWith(META_SUFFIX) &&
+            !present.has(name.slice(0, -META_SUFFIX.length)))
+      )
+      .map((name) => reclaimIfStale(dir, name))
+  )
+}
+
 /** Lists cache entries (bytes + sidecar size, mtime); throws if unreadable. */
 export const scanEntries = async (dir: string): Promise<DiskEntry[]> => {
   const names = await readdir(dir)
+  await sweepOrphans(dir, names)
   const candidates = names.filter(
     (name) => !name.endsWith(META_SUFFIX) && !name.endsWith(TEMP_SUFFIX)
   )

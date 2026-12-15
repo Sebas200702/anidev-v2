@@ -11,7 +11,7 @@
 import { withCache } from '@lib/cache'
 import { singleFlight } from '@lib/cache/single-flight'
 import { ErrorCodes } from '@shared/errors/codes'
-import { DomainError } from '@shared/errors/app-error'
+import { DomainError, RateLimitedError } from '@shared/errors/app-error'
 import {
   normalizeOptimizeOptions,
   type OptimizeOptions,
@@ -71,7 +71,24 @@ export const optimizeMedia = async (
 
   // Concurrent identical requests share one cache read + compute + write.
   // Only the leader charges `onCacheMiss`: waiters cause no origin work.
-  return singleFlight(key, () =>
+  const run = (): Promise<OptimizedMedia> => {
+    let isLeader = false
+    return singleFlight(key, () => {
+      isLeader = true
+      return load()
+    }).catch((error: unknown) => {
+      // A leader's own rate limit must not fail its waiters: they retry once
+      // through the flight, are charged their own budget and may lead.
+      if (!isLeader && !retried && error instanceof RateLimitedError) {
+        retried = true
+        return run()
+      }
+      throw error
+    })
+  }
+  let retried = false
+
+  const load = () =>
     withCache<OptimizedMedia>({
       key,
       getCache: () => mediaCache.get(resolvedParams, normalizedOptions),
@@ -108,5 +125,6 @@ export const optimizeMedia = async (
       },
       shouldCache: (value) => !isUncacheable(value),
     })
-  )
+
+  return run()
 }

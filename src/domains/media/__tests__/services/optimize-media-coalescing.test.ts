@@ -5,6 +5,7 @@
  * @module domains/media/__tests__/services/optimize-media-coalescing
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { RateLimitedError } from '@shared/errors/app-error'
 import { MediaEntity, MediaSize, MediaType } from '@media/types'
 import type { SemanticMediaPath } from '@media/types'
 
@@ -114,6 +115,47 @@ describe('optimizeMedia coalescing', () => {
 
     fetchImageBuffer.mockResolvedValue(jpeg)
     await expect(optimizeMedia(path)).resolves.toEqual(optimized)
+  })
+})
+
+describe('optimizeMedia leader rate limit', () => {
+  it('lets a waiter retry and succeed when the leader is rate-limited', async () => {
+    const leaderMiss = vi.fn().mockRejectedValue(new RateLimitedError(9))
+    const waiterMiss = vi.fn().mockResolvedValue(undefined)
+
+    const [leader, waiter] = await Promise.allSettled([
+      optimizeMedia(path, {}, { onCacheMiss: leaderMiss }),
+      optimizeMedia(path, {}, { onCacheMiss: waiterMiss }),
+    ])
+
+    expect(leader.status).toBe('rejected')
+    expect((leader as PromiseRejectedResult).reason).toBeInstanceOf(
+      RateLimitedError
+    )
+    expect(waiter).toEqual({ status: 'fulfilled', value: optimized })
+    expect(waiterMiss).toHaveBeenCalledTimes(1)
+  })
+
+  it('propagates a non-rate-limit leader error to waiters', async () => {
+    const waiterMiss = vi.fn().mockResolvedValue(undefined)
+    const leaderMiss = vi.fn().mockRejectedValue(new Error('boom'))
+
+    const settled = await Promise.allSettled([
+      optimizeMedia(path, {}, { onCacheMiss: leaderMiss }),
+      optimizeMedia(path, {}, { onCacheMiss: waiterMiss }),
+    ])
+
+    expect(settled.map((r) => r.status)).toEqual(['rejected', 'rejected'])
+    expect(waiterMiss).not.toHaveBeenCalled()
+  })
+
+  it('does not retry the leader itself', async () => {
+    const onCacheMiss = vi.fn().mockRejectedValue(new RateLimitedError(9))
+
+    await expect(
+      optimizeMedia(path, {}, { onCacheMiss })
+    ).rejects.toBeInstanceOf(RateLimitedError)
+    expect(onCacheMiss).toHaveBeenCalledTimes(1)
   })
 })
 
