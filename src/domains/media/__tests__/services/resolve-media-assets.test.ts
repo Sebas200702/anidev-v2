@@ -43,6 +43,9 @@ vi.mock('@media/repositories/music-media', () => ({
     getMediaByEntityAndType: (args: unknown) => musicGet(args),
   },
 }))
+vi.mock('@music/repositories/anime-music', () => ({
+  animeMusicRepository: { findFirstAnimeByMusicIds: vi.fn() },
+}))
 vi.mock('@music/services/music-cover', () => ({
   musicCoverService: {
     resolveCoverUrl: (id: number) => resolveCoverUrl(id),

@@ -15,6 +15,7 @@ const episodeGet = vi.fn()
 const musicGet = vi.fn()
 const mangaGet = vi.fn()
 const resolveCoverUrl = vi.fn()
+const findFirstAnime = vi.fn()
 
 vi.mock('@media/repositories/anime-media', () => ({
   animeMediaRepository: {
@@ -47,6 +48,11 @@ vi.mock('@media/repositories/music-media', () => ({
 vi.mock('@music/services/music-cover', () => ({
   musicCoverService: {
     resolveCoverUrl: (id: number) => resolveCoverUrl(id),
+  },
+}))
+vi.mock('@music/repositories/anime-music', () => ({
+  animeMusicRepository: {
+    findFirstAnimeByMusicIds: (ids: number[]) => findFirstAnime(ids),
   },
 }))
 vi.mock('@media/repositories/manga-media', () => ({
@@ -100,8 +106,67 @@ describe('resolveMediaAssets', () => {
     ])
   })
 
-  it('returns no asset for a music cover nobody has', async () => {
+  const coverPath = {
+    entityType: MediaEntity.MUSIC,
+    entityId: 4,
+    mediaType: MediaType.COVER,
+    mediaSize: MediaSize.DEFAULT,
+    mediaId: 1,
+  }
+
+  it('falls back to the anime poster, large first, when no store has art', async () => {
     resolveCoverUrl.mockResolvedValue(undefined)
+    findFirstAnime.mockResolvedValue([{ musicId: 4, malId: 52991, title: 'F' }])
+    animeGet.mockResolvedValue([
+      {
+        id: 1,
+        mediaType: 'poster',
+        src: 'https://cdn/small.jpg',
+        size: 'small',
+      },
+      {
+        id: 2,
+        mediaType: 'poster',
+        src: 'https://cdn/large.jpg',
+        size: 'large',
+      },
+    ])
+    expect(await resolveMediaAssets(coverPath)).toEqual([
+      {
+        id: 2,
+        mediaType: 'cover',
+        src: 'https://cdn/large.jpg',
+        size: 'default',
+      },
+      {
+        id: 1,
+        mediaType: 'cover',
+        src: 'https://cdn/small.jpg',
+        size: 'default',
+      },
+    ])
+    expect(findFirstAnime).toHaveBeenCalledWith([4])
+    expect(animeGet).toHaveBeenCalledWith({
+      mediaType: 'poster',
+      animeId: 52991,
+    })
+  })
+
+  it('keeps the anime poster out when a store has art', async () => {
+    resolveCoverUrl.mockResolvedValue('https://is1-ssl.mzstatic.com/c.jpg')
+    await resolveMediaAssets(coverPath)
+    expect(findFirstAnime).not.toHaveBeenCalled()
+  })
+
+  it('returns no asset when a song has neither store art nor an anime poster', async () => {
+    resolveCoverUrl.mockResolvedValue(undefined)
+    findFirstAnime.mockResolvedValue([])
+    expect(await resolveMediaAssets(coverPath)).toEqual([])
+  })
+
+  it('returns no asset when the anime lookup fails', async () => {
+    resolveCoverUrl.mockResolvedValue(undefined)
+    findFirstAnime.mockRejectedValue(new Error('db down'))
     expect(
       await resolveMediaAssets({
         entityType: MediaEntity.MUSIC,
