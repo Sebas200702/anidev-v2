@@ -2,27 +2,26 @@
  * SettingsAsideView — the settings aside, presentational.
  *
  * @module domains/player/components/SettingsAside/SettingsAsideView
- * @remarks A 420px aside over the frame (a bottom sheet on phones). The
- * header carries a gear tile (or ← back below the root), the crumb as a
- * brand kicker, the view title and ✕; the root groups sit in bordered
- * cards under brand kickers; the footer shows the keys as chips (Esc
- * closes, ⌫ goes back) and the shortcuts link. It stays under the sticky
- * header (z-20) and over the docked video (z-10), on a scrim that dims and
- * slightly blurs the picture; a press on the scrim closes it. It slides in
- * from the right (a sheet rises on phones) and each level slides in from
- * the side it came from. While closing it is inert and drops
- * `data-settings-aside`, so it already reads as closed.
+ * @remarks A narrow column over the frame (a bottom sheet on an upright
+ * phone). One slim header line: ← below the root, the title (with the
+ * crumb at the root) and ✕. The root is a flat list, one line per setting with its value on the
+ * right, and a hairline between groups, so it fits a landscape phone without
+ * scrolling. In the page it stays under the sticky header (z-20) and over
+ * the docked video (z-10); in fullscreen it covers the controls. The scrim
+ * only dims, so changes show on the picture; a press on it closes it. Each
+ * level slides in from the side it came from. While closing it is inert and
+ * drops `data-settings-aside`, so it already reads as closed.
  */
-import { IconArrowLeft, IconSettings, IconX } from '@tabler/icons-react'
+import { IconArrowLeft, IconX } from '@tabler/icons-react'
 import type { Ref } from 'react'
 import {
-  SQUARE,
+  PANEL_BUTTON,
+  PANEL_SURFACE,
   motionClass,
   placementClass,
   scrimClass,
 } from './aside-classes'
 import { AsideFooter } from './AsideFooter'
-import { GroupKicker } from './GroupKicker'
 import { SettingsRow } from './pieces'
 import type { SettingsTree } from './types'
 
@@ -40,8 +39,8 @@ export interface SettingsAsideViewProps {
   isClosing?: boolean
   /** Which side a new level slides in from. */
   direction?: 'forward' | 'back'
-  /** Fullscreen: the aside ends above the control bar at the bottom. */
-  isOverBar?: boolean
+  /** Over the fullscreen picture: covers the controls too. */
+  isFullscreen?: boolean
 }
 
 export function SettingsAsideView(props: Readonly<SettingsAsideViewProps>) {
@@ -49,7 +48,7 @@ export function SettingsAsideView(props: Readonly<SettingsAsideViewProps>) {
   const detail = view ? tree.views[view] : undefined
   const { isSheet, isClosing } = props
   const motion = motionClass(isSheet, isClosing)
-  const placement = placementClass(isSheet, props.isOverBar)
+  const placement = placementClass(isSheet, props.isFullscreen)
   const viewMotion =
     props.direction === 'back' ? 'animate-view-back' : 'animate-view-forward'
   return (
@@ -57,7 +56,7 @@ export function SettingsAsideView(props: Readonly<SettingsAsideViewProps>) {
       <div
         aria-hidden="true"
         data-settings-scrim
-        className={scrimClass(isSheet, isClosing)}
+        className={scrimClass(isSheet, isClosing, props.isFullscreen)}
       />
       <dialog
         open
@@ -67,62 +66,58 @@ export function SettingsAsideView(props: Readonly<SettingsAsideViewProps>) {
         data-settings-aside={isClosing ? undefined : true}
         data-settings-closing={isClosing ? true : undefined}
         inert={isClosing}
-        className={`bg-surface-raised pointer-events-auto m-0 flex flex-col overflow-hidden border-0 border-border-strong p-0 text-inherit shadow-2xl outline-none ${motion} ${placement}`}
+        className={`${PANEL_SURFACE} ${motion} ${placement}`}
       >
-        <header className="flex items-center gap-3 border-b border-border px-4 py-3.5">
+        <header className="flex h-12 shrink-0 items-center gap-1 border-b border-border pr-1 pl-3">
           {detail ? (
             <button
               type="button"
               aria-label="Back"
               onClick={props.onBack}
-              className={SQUARE}
+              className={`${PANEL_BUTTON} -ml-2`}
             >
               <IconArrowLeft aria-hidden="true" className="size-5" />
             </button>
-          ) : (
-            <span
-              aria-hidden="true"
-              className="border-brand-300 bg-brand-950 text-brand-300 grid size-9 shrink-0 place-items-center rounded-editorial border"
-            >
-              <IconSettings className="size-5" strokeWidth={1.75} />
-            </span>
-          )}
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="font-label text-brand-300 truncate text-[10px] tracking-[0.2em] uppercase">
-              {tree.crumb}
-            </span>
-            <h2 className="font-heading truncate text-base font-bold tracking-[0.06em] text-neutral-50 uppercase">
+          ) : null}
+          <div className="flex min-w-0 flex-1 items-baseline gap-2.5">
+            <h2 className="font-heading truncate text-[13px] font-bold tracking-[0.08em] text-neutral-50 uppercase">
               {detail?.title ?? 'Settings'}
             </h2>
+            {detail ? null : (
+              <span className="font-label shrink-0 text-[10px] tracking-[0.12em] text-neutral-400 uppercase">
+                {tree.crumb}
+              </span>
+            )}
           </div>
           <button
             type="button"
             aria-label="Close settings"
             onClick={props.onClose}
-            className={SQUARE}
+            className={PANEL_BUTTON}
           >
             <IconX aria-hidden="true" className="size-5" />
           </button>
         </header>
         <div
           key={view ?? 'root'}
-          className={`flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4 ${isSheet ? 'overscroll-contain' : ''} ${viewMotion}`}
+          className={`scrollbar-plain flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain ${detail ? 'gap-3 p-2' : 'divide-y divide-border'} ${viewMotion}`}
         >
           {detail
             ? detail.render()
             : tree.groups.map((group) => (
-                <div key={group.title} className="flex flex-col gap-2">
-                  <GroupKicker title={group.title} />
-                  <div className="bg-surface/40 divide-y divide-border overflow-hidden rounded-editorial border border-border">
-                    {group.rows.map(({ id, ...row }) => (
-                      <SettingsRow
-                        key={id}
-                        {...row}
-                        onOpen={() => props.onOpen(id)}
-                      />
-                    ))}
-                  </div>
-                </div>
+                <section
+                  key={group.title}
+                  aria-label={group.title}
+                  className="flex flex-col p-1"
+                >
+                  {group.rows.map(({ id, ...row }) => (
+                    <SettingsRow
+                      key={id}
+                      {...row}
+                      onOpen={() => props.onOpen(id)}
+                    />
+                  ))}
+                </section>
               ))}
         </div>
         <AsideFooter

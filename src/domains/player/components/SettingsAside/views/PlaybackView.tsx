@@ -66,7 +66,7 @@ export function PlaybackView({ prefs, onChange }: Readonly<PrefsViewProps>) {
             setVideo({ autoEnqueueNext: !prefs.video.autoEnqueueNext })
           }
         />
-        <div className="px-3 py-2.5">
+        <div className="px-2 py-2">
           <SettingsSegmented
             title="Skip opening / ending"
             value={prefs.video.skipSegments}
@@ -114,7 +114,7 @@ export function PlaybackView({ prefs, onChange }: Readonly<PrefsViewProps>) {
             }))
           }
         />
-        <div className="px-3 py-2.5">
+        <div className="px-2 py-2">
           <SettingsSegmented
             title="Positions"
             value={prefs.mini.snap}

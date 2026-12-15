@@ -4,25 +4,33 @@
  * @module domains/player/components/QueueColumn/QueueColumnHeader
  */
 import { IconPlaylist } from '@tabler/icons-react'
+import type { ReactNode } from 'react'
 
 /** Props of {@link QueueColumnHeader}. */
 export interface QueueColumnHeaderProps {
-  /** Right side of the heading, for example `9 items · 52 min`. */
+  /** Mode buttons, at the right end of the line. */
+  children?: ReactNode
+  /** Totals next to the heading, for example `9 items · 52 min`. */
   summary: string
 }
 
-/** "Queue" heading with the summary on the right. */
+/** One line: "Queue", its totals and the mode buttons. */
 export function QueueColumnHeader({
   summary,
+  children,
 }: Readonly<QueueColumnHeaderProps>) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-b border-neutral-900 pb-2">
-      <h2 className="font-heading text-sm font-normal tracking-[0.18em] uppercase">
+    <div
+      data-queue-head
+      className="flex h-12 shrink-0 items-center gap-2.5 border-b border-border"
+    >
+      <h2 className="font-heading text-[13px] font-bold tracking-[0.08em] text-neutral-50 uppercase">
         Queue
       </h2>
-      <span className="font-label text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
+      <span className="font-label min-w-0 flex-1 truncate text-[10px] tracking-[0.06em] text-neutral-400">
         {summary}
       </span>
+      {children}
     </div>
   )
 }

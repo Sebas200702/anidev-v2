@@ -75,7 +75,7 @@ export function EnhanceView({
           />
         ))}
       </OptionGroup>
-      <div className="bg-surface/40 rounded-editorial border border-border p-1.5">
+      <div className="border-t border-border pt-2">
         <SettingsOption
           label="Fine-tune"
           hint="Upscaler, pre-cleaning, output and performance."

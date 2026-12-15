@@ -82,7 +82,7 @@ export function MusicPortals({
   return (
     <>
       {target && (isDocked || isFullscreen) && isVideo ? (
-        <MusicVideoSurface target={target} />
+        <MusicVideoSurface target={target} isFullscreen={isFullscreen} />
       ) : null}
       {target && (isDocked || isFullscreen)
         ? createPortal(

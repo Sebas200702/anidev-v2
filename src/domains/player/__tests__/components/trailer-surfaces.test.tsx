@@ -179,18 +179,15 @@ describe('fullscreen queue on every kind', () => {
     expect(html).toContain('data-fullscreen-queue')
   })
 
-  it('the panel opens under a top bar (manga) or over a bottom bar', () => {
-    const below = renderToStaticMarkup(
-      <FullscreenQueuePanel placement="below" onClose={noop}>
-        <p />
-      </FullscreenQueuePanel>
-    )
-    expect(below).toContain('top-16')
-    const above = renderToStaticMarkup(
+  it('the panel covers the controls and a press outside closes it', () => {
+    const html = renderToStaticMarkup(
       <FullscreenQueuePanel onClose={noop}>
         <p />
       </FullscreenQueuePanel>
     )
-    expect(above).toContain('bottom-full')
+    expect(html).toContain('data-queue-scrim')
+    // Above the bars, which sit at z-30.
+    expect(html).toContain('z-40')
+    expect(html).toContain('inset-y-0')
   })
 })

@@ -51,7 +51,6 @@ export interface CoordinatorContext {
   activeUid: string | undefined
   activeNonce: number
   preloadedUid: string | undefined
-  errorStreak: number
   isSettling: boolean
   hasStarted: boolean
   crossfadeUid: string | undefined
@@ -89,7 +88,6 @@ export const createContext = (deps: CoordinatorDeps): CoordinatorContext => {
     activeUid: undefined,
     activeNonce: -1,
     preloadedUid: undefined,
-    errorStreak: 0,
     isSettling: false,
     hasStarted: false,
     crossfadeUid: undefined,
