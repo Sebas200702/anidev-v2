@@ -8,7 +8,9 @@
  * audio left the outgoing picture until it was destroyed and then cut, often
  * to black. The picture now follows the fade: out with the outgoing track,
  * in over it with the incoming one. Muting (`setVolume(0)`) never hides it;
- * only a fade to silence does, and any later volume brings it back.
+ * only a fade to silence does, and any later volume brings it back. The fade
+ * is a script animation: following the next track moves the player island
+ * to the new page, and moving an element cancels its CSS transitions.
  */
 import type { MusicElements } from './elements'
 
@@ -25,11 +27,22 @@ export interface PictureFade {
 /** Creates the picture fade over the engine's elements. */
 export const createPictureFade = (elements: MusicElements): PictureFade => {
   let isFadedOut = false
+  let shown = '1'
   const show = (isShown: boolean, durationMs: number) => {
     const video = elements.getVideo()
     if (!video) return
-    video.style.transitionDuration = `${Math.max(durationMs, 0)}ms`
-    video.style.opacity = isShown ? '1' : '0'
+    const target = isShown ? '1' : '0'
+    const running = video.getAnimations?.() ?? []
+    // Mid-fade, start from where the running fade has got to.
+    const from = running.length > 0 ? getComputedStyle(video).opacity : shown
+    for (const animation of running) animation.cancel()
+    shown = target
+    video.style.opacity = target
+    if (durationMs > 0 && video.animate)
+      video.animate([{ opacity: from }, { opacity: target }], {
+        duration: durationMs,
+        easing: 'linear',
+      })
   }
   return {
     fade(target, durationMs) {

@@ -11,7 +11,8 @@
  * FIG. 07, "Saliendo / Entrando").
  */
 import { withArtworkWidth } from '@player/utils/artwork-width'
-import { useDissolve } from './use-dissolve'
+import { useEffect, useRef } from 'react'
+import { fadeElement, useDissolve } from './use-dissolve'
 
 /** Props of {@link DockedCover}. */
 export interface DockedCoverProps {
@@ -53,20 +54,27 @@ function CoverFace({ face }: Readonly<{ face: Face }>) {
   )
 }
 
-const FACE =
-  'flex flex-col gap-4 transition-opacity ease-linear motion-reduce:transition-none max-sm:gap-2'
+const FACE = 'flex flex-col gap-4 max-sm:gap-2'
 
 /** Cover, title and credits, left of the lyrics. */
 export function DockedCover(props: Readonly<DockedCoverProps>) {
   const { title, artist, series, artworkUrl } = props
   const durationMs = props.dissolveMs ?? 300
   const key = `${title}\0${artworkUrl ?? ''}`
-  const { leaving, isRunning } = useDissolve<Face>(
+  const leaving = useDissolve<Face>(
     key,
     { title, artist, series, artworkUrl },
     durationMs
   )
-  const fade = { transitionDuration: `${durationMs}ms` }
+  const leavingRef = useRef<HTMLDivElement>(null)
+  const currentRef = useRef<HTMLDivElement>(null)
+  const isCrossing = leaving !== undefined
+  // biome-ignore lint/correctness/useExhaustiveDependencies: one fade per song
+  useEffect(() => {
+    if (!isCrossing) return
+    fadeElement(leavingRef.current, 1, 0, durationMs)
+    fadeElement(currentRef.current, 0, 1, durationMs)
+  }, [key, isCrossing])
   return (
     <div
       data-lyrics-cover
@@ -78,16 +86,13 @@ export function DockedCover(props: Readonly<DockedCoverProps>) {
         <div
           data-cover-leaving
           aria-hidden="true"
-          style={{ ...fade, opacity: isRunning ? 0 : 1 }}
+          ref={leavingRef}
           className={`${FACE} pointer-events-none absolute inset-0 justify-center`}
         >
           <CoverFace face={leaving} />
         </div>
       ) : null}
-      <div
-        style={{ ...fade, opacity: leaving && !isRunning ? 0 : 1 }}
-        className={FACE}
-      >
+      <div ref={currentRef} className={FACE}>
         <CoverFace face={{ title, artist, series, artworkUrl }} />
       </div>
     </div>

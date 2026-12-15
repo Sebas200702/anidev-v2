@@ -13,13 +13,24 @@ afterEach(() => vi.useRealTimers())
 describe('music engine picture fade', () => {
   it('dissolves the video out and in with the crossfade', async () => {
     const { engine, video, loadItem } = createMusicRig()
+    const animate = vi.fn()
+    Object.assign(video, { animate, getAnimations: () => [] })
     await loadItem(videoItem())
     engine.fadeTo?.(0, 6000)
     expect(video.style.opacity).toBe('0')
-    expect(video.style.transitionDuration).toBe('6000ms')
+    // A script animation, not a CSS transition: the player island is moved
+    // between documents when a player page follows the next track, and a
+    // move cancels CSS transitions mid-fade.
+    expect(animate).toHaveBeenLastCalledWith(
+      [{ opacity: '1' }, { opacity: '0' }],
+      { duration: 6000, easing: 'linear' }
+    )
     engine.fadeTo?.(1, 4000)
     expect(video.style.opacity).toBe('1')
-    expect(video.style.transitionDuration).toBe('4000ms')
+    expect(animate).toHaveBeenLastCalledWith(
+      [{ opacity: '0' }, { opacity: '1' }],
+      { duration: 4000, easing: 'linear' }
+    )
   })
 
   it('shows the picture again when a faded engine gets its volume back', async () => {

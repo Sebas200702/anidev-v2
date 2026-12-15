@@ -5,36 +5,20 @@
  */
 import { useEffect, useRef, useState } from 'react'
 
-/** What a dissolving view renders. */
-export interface Dissolve<T> {
-  /** The outgoing value, while it fades out. */
-  leaving?: T
-  /** The fade is running (leaving at 0, current at 1). */
-  isRunning: boolean
-}
-
 interface DissolveState<T> {
   key: string
   leaving?: T
-  isRunning: boolean
 }
 
-/**
- * When `key` changes, the previous `value` stays as `leaving` for
- * `durationMs`; the next frame starts the fade (`isRunning`).
- */
+/** When `key` changes, the previous `value` stays for `durationMs`. */
 export const useDissolve = <T>(
   key: string,
   value: T,
   durationMs: number
-): Dissolve<T> => {
+): T | undefined => {
   const last = useRef(value)
-  const [state, setState] = useState<DissolveState<T>>({
-    key,
-    isRunning: false,
-  })
-  if (state.key !== key)
-    setState({ key, leaving: last.current, isRunning: false })
+  const [state, setState] = useState<DissolveState<T>>({ key })
+  if (state.key !== key) setState({ key, leaving: last.current })
   useEffect(() => {
     last.current = value
   })
@@ -42,18 +26,32 @@ export const useDissolve = <T>(
   // biome-ignore lint/correctness/useExhaustiveDependencies: restarts per key
   useEffect(() => {
     if (!hasLeaving) return
-    const frame = requestAnimationFrame(() =>
-      setState((now) => ({ ...now, isRunning: true }))
-    )
     const done = setTimeout(
-      () =>
-        setState((now) => ({ ...now, leaving: undefined, isRunning: false })),
+      () => setState((now) => ({ ...now, leaving: undefined })),
       durationMs
     )
-    return () => {
-      cancelAnimationFrame(frame)
-      clearTimeout(done)
-    }
+    return () => clearTimeout(done)
   }, [state.key, hasLeaving])
-  return { leaving: state.leaving, isRunning: state.isRunning }
+  return state.leaving
+}
+
+/**
+ * Fades `element` between two opacities with a script animation: a player
+ * page that follows the next track moves this island to the new document,
+ * and a move cancels CSS transitions mid-fade.
+ */
+export const fadeElement = (
+  element: HTMLElement | null,
+  from: number,
+  to: number,
+  durationMs: number
+) => {
+  if (!element?.animate) return
+  if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+    return
+  element.animate([{ opacity: from }, { opacity: to }], {
+    duration: durationMs,
+    easing: 'linear',
+    fill: 'forwards',
+  })
 }
