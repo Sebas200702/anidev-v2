@@ -22,19 +22,13 @@ export function FrameNotice({ text, isAccent }: Readonly<FrameNoticeProps>) {
     setFrame(document.querySelector<HTMLElement>('[data-player-dock]'))
   }, [])
   const chip = (
-    <span
-      role="status"
+    <output
       data-frame-notice
       className={`font-label bg-surface/60 pointer-events-none absolute top-5 left-5 z-30 inline-flex h-8 items-center rounded-editorial border-2 border-dashed px-3 text-[11px] tracking-[0.16em] uppercase max-sm:top-3 max-sm:left-3 ${isAccent ? 'border-brand-300 text-editorial-ink' : 'border-neutral-400 text-neutral-50'}`}
     >
       {text}
-    </span>
+    </output>
   )
-  if (!frame)
-    return (
-      <span role="status" className="sr-only">
-        {text}
-      </span>
-    )
+  if (!frame) return <output className="sr-only">{text}</output>
   return createPortal(chip, frame)
 }

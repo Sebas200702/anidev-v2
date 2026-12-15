@@ -80,7 +80,7 @@ describe('mapSongPageBlocks', () => {
       next: {
         label: 'OP 2 · Next',
         title: 'Haru — Yorushika',
-        href: '/music/2',
+        href: '/music/2/haru',
         imageUrl: '/media/music/2/cover?w=64',
       },
     })
@@ -94,7 +94,7 @@ describe('mapSongPageBlocks', () => {
       href: '/artist/5088/yoasobi',
       imageUrl: '/media/staff/53823/poster?size=large',
       synopsis: 'YOASOBI is a Japanese music duo.',
-      thumbs: [{ title: 'Idol', href: '/music/9', imageUrl: '/c9' }],
+      thumbs: [{ title: 'Idol', href: '/music/9/idol', imageUrl: '/c9' }],
     })
     expect(entity?.meta).toEqual([
       { icon: 'calendar', label: 'Since Nov 20, 2019' },

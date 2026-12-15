@@ -25,6 +25,9 @@ export interface TrailerSettingsInput {
   onSetCaptions: (languageCode: string | null) => void
 }
 
+/** Height YouTube chose, `—` before it says. */
+const qualityLabel = (height?: number) => (height ? `${height}p` : '—')
+
 const subtitlesValue = (captions?: CaptionsState) => {
   if (!captions?.tracks.length) return 'None'
   const active = captions.tracks.find(
@@ -97,7 +100,7 @@ export const buildTrailerSettingsTree = (
           'quality',
           IconBrandYoutube,
           'Quality',
-          `${input.qualityHeight ? `${input.qualityHeight}p` : '—'} · YouTube decides`,
+          `${qualityLabel(input.qualityHeight)} · YouTube decides`,
           { isDashed: true }
         ),
       ],

@@ -3,37 +3,35 @@
  *
  * @module domains/player/components/SettingsAside/KindSettings
  * @remarks The target is the dock frame, or the fullscreen overlay; when
- * there is none (the player left the page) an open aside closes.
+ * there is none (the player left the page) an open aside closes. Each kind's
+ * tree loads on its own chunk the first time the aside opens for that kind,
+ * so a page never downloads the settings of a kind it does not show, nor any
+ * settings before the gear is pressed.
  */
 import {
   closeSettings,
   settingsAsideStore,
+  useSettingsAside,
 } from '@player/services/settings-aside'
-import { useEffect } from 'react'
-import { EpisodeSettings } from './EpisodeSettings'
-import { SettingsAside } from './SettingsAside'
-import { buildMangaSettingsTree } from './trees/manga'
-import { buildMusicSettingsTree } from './trees/music'
-import { buildTrailerSettingsTree } from './trees/trailer'
-import { useMangaSettings } from './use-manga-settings'
-import { useMusicSettings } from './use-music-settings'
-import { useTrailerSettings } from './use-trailer-settings'
+import { lazy, Suspense, useEffect, useState } from 'react'
 
-function MusicSettings({ target }: Readonly<{ target: HTMLElement | null }>) {
-  const tree = buildMusicSettingsTree(useMusicSettings())
-  return <SettingsAside tree={tree} target={target} />
+const BY_KIND = {
+  episode: lazy(() =>
+    import('./EpisodeSettings').then((m) => ({ default: m.EpisodeSettings }))
+  ),
+  music: lazy(() =>
+    import('./MusicSettings').then((m) => ({ default: m.MusicSettings }))
+  ),
+  trailer: lazy(() =>
+    import('./TrailerSettings').then((m) => ({ default: m.TrailerSettings }))
+  ),
+  manga: lazy(() =>
+    import('./MangaSettings').then((m) => ({ default: m.MangaSettings }))
+  ),
 }
 
-function TrailerSettings({ target }: Readonly<{ target: HTMLElement | null }>) {
-  const tree = buildTrailerSettingsTree(useTrailerSettings())
-  return <SettingsAside tree={tree} target={target} />
-}
-
-function MangaSettings({ target }: Readonly<{ target: HTMLElement | null }>) {
-  const input = useMangaSettings()
-  if (!input) return null
-  return <SettingsAside tree={buildMangaSettingsTree(input)} target={target} />
-}
+const isKnownKind = (kind?: string): kind is keyof typeof BY_KIND =>
+  kind !== undefined && kind in BY_KIND
 
 export interface KindSettingsProps {
   kind: string | undefined
@@ -41,15 +39,23 @@ export interface KindSettingsProps {
 }
 
 export function KindSettings({ kind, target }: Readonly<KindSettingsProps>) {
+  const isOpen = useSettingsAside((state) => state.isOpen)
+  // Latched per kind: once opened, the aside stays mounted so it can animate out.
+  const [openedKind, setOpenedKind] = useState<string>()
+  useEffect(() => {
+    if (isOpen) setOpenedKind(kind)
+  }, [isOpen, kind])
   useEffect(() => {
     if (!target && settingsAsideStore.getState().isOpen) closeSettings()
   }, [target])
   // A new kind brings a new tree: an aside left open would show stale rows.
   // biome-ignore lint/correctness/useExhaustiveDependencies: closes per kind
   useEffect(() => () => closeSettings(), [kind])
-  if (kind === 'episode') return <EpisodeSettings target={target} />
-  if (kind === 'music') return <MusicSettings target={target} />
-  if (kind === 'trailer') return <TrailerSettings target={target} />
-  if (kind === 'manga') return <MangaSettings target={target} />
-  return null
+  if (!isKnownKind(kind) || (openedKind !== kind && !isOpen)) return null
+  const Settings = BY_KIND[kind]
+  return (
+    <Suspense fallback={null}>
+      <Settings target={target} />
+    </Suspense>
+  )
 }
