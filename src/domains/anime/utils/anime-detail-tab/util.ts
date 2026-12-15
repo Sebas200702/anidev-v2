@@ -117,7 +117,7 @@ export const getAvailableTabs = ({
   staff,
   media,
   related,
-}: Omit<AnimeDetailSections, 'timeline'> & {
+}: Omit<AnimeDetailSections, 'timeline' | 'sourceMangaId'> & {
   timeline?: AnimeTimeline
 }): AnimeDetailTabLink[] => {
   const { openings, endings } = full.music

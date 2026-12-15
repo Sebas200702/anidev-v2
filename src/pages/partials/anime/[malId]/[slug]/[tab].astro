@@ -9,7 +9,9 @@
  * is a valid segment here. Anything but a renderable tab answers an empty
  * 404 (stale slug, unknown tab, tab without data) or 503, and the client
  * falls back to a normal navigation, which owns redirects and error pages.
- * The panel carries no per-user data, so it is safe to cache.
+ * The panel carries no per-user data, so it is safe to cache. The tab bar is
+ * not rendered here, so only the sections the requested tab renders are loaded
+ * (the tab check reads just that tab's source).
  */
 import { AnimeDetailPanel } from '@anime/components/anime-details'
 import {
@@ -35,7 +37,8 @@ const sections =
   resolution.kind === 'ok'
     ? await loadAnimeDetailSections(
         resolution.anime.malId,
-        parseAnimeTimelineOrder(Astro.url.searchParams.get('order'))
+        parseAnimeTimelineOrder(Astro.url.searchParams.get('order')),
+        resolution.tab
       )
     : null
 const panel =

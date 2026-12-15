@@ -87,4 +87,15 @@ describe('animeStaffService — missing or adult anime', () => {
     expect(assertExists).toHaveBeenCalledWith(9)
     expect(getAnimeStaffRefs).not.toHaveBeenCalled()
   })
+
+  it('skips the existence check when the caller already resolved the anime', async () => {
+    getAnimeStaffRefs.mockResolvedValue([])
+    getStaff.mockResolvedValue([])
+    mapStaff.mockReturnValue([])
+
+    await animeStaffService.getAnimeStaff(9, { animeKnown: true })
+
+    expect(assertExists).not.toHaveBeenCalled()
+    expect(getAnimeStaffRefs).toHaveBeenCalledWith(9)
+  })
 })

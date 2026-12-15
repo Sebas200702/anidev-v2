@@ -23,7 +23,6 @@ import { parseAnimeTimelineOrder } from '@anime/utils/anime-timeline-order'
 import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
 import { ShareButton } from '@shared/components'
 import { AddToList } from '@user/components'
-import { animeSourceMangaService } from '@anime/services/anime-source-manga'
 import { buildMangaIdHref } from '@manga/utils/manga-chapter-href'
 import { getAnimeListState } from '@user/utils/anime-list-state'
 
@@ -43,13 +42,6 @@ const [sections, listState] =
         getAnimeListState(userId, resolved.anime.malId),
       ])
     : [null, null]
-// Manga the anime adapts (a quiet extra: no match or a failure just shows no link).
-const sourceMangaId =
-  resolved.kind === 'ok' && sections && /manga/i.test(sections.full.source ?? '')
-    ? await animeSourceMangaService
-        .findSourceMangaId(resolved.anime.malId)
-        .catch(() => null)
-    : null
 // The full aggregate carries the page metadata: without it, degrade to 503.
 const resolution =
   resolved.kind === 'ok' && !sections ? { kind: 'degraded' as const } : resolved
@@ -111,7 +103,9 @@ if (userId) {
           related={sections.related}
           timeline={sections.timeline}
           sourceMangaHref={
-            sourceMangaId ? buildMangaIdHref(sourceMangaId) : undefined
+            sections.sourceMangaId
+              ? buildMangaIdHref(sections.sourceMangaId)
+              : undefined
           }
         >
           <Fragment slot="actions">

@@ -22,7 +22,8 @@ const mocks = vi.hoisted(() => ({
   getAnimeStaff: vi.fn(),
   getMediaPage: vi.fn(),
   getEpisodes: vi.fn(),
-  getRelatedCards: vi.fn(),
+  getRelatedCardsFor: vi.fn(),
+  findSourceMangaId: vi.fn(),
   getTimeline: vi.fn(),
 }))
 vi.mock('@anime/services/anime-full', () => ({
@@ -41,7 +42,10 @@ vi.mock('@anime/services/anime-episodes', () => ({
   animeEpisodesService: { getEpisodes: mocks.getEpisodes },
 }))
 vi.mock('@anime/services/anime-related', () => ({
-  animeRelatedService: { getRelatedCards: mocks.getRelatedCards },
+  animeRelatedService: { getRelatedCardsFor: mocks.getRelatedCardsFor },
+}))
+vi.mock('@anime/services/anime-source-manga', () => ({
+  animeSourceMangaService: { findSourceMangaId: mocks.findSourceMangaId },
 }))
 
 vi.mock('@anime/services/anime-timeline', () => ({
@@ -99,7 +103,7 @@ beforeEach(() => {
     isStale: false,
   })
   mocks.getEpisodes.mockResolvedValue({ value: episodes, isStale: false })
-  mocks.getRelatedCards.mockResolvedValue([card(5), card(17205)])
+  mocks.getRelatedCardsFor.mockResolvedValue([card(5), card(17205)])
   mocks.getTimeline.mockResolvedValue(timeline)
 })
 
@@ -115,16 +119,32 @@ describe('loadAnimeDetailSections', () => {
         { relation: 'Side story', anime: card(5) },
         { relation: 'Side story', anime: card(17205) },
       ],
+      sourceMangaId: null,
       timeline,
     })
     expect(mocks.getTimeline).toHaveBeenCalledTimes(1)
     // Duplicate relation groups collapse to one id each.
-    expect(mocks.getRelatedCards).toHaveBeenCalledWith([5, 17205, 404])
+    expect(mocks.getRelatedCardsFor).toHaveBeenCalledWith(1, [5, 17205, 404])
     expect(mocks.getMediaPage).toHaveBeenCalledWith({
       malId: 1,
       page: 1,
       limit: ANIME_DETAIL_MEDIA_LIMIT,
+      animeKnown: true,
     })
+  })
+
+  it('tells the services the anime is already resolved', async () => {
+    await loadAnimeDetailSections(1)
+
+    const known = { animeKnown: true }
+    expect(mocks.getAnimeCharacters).toHaveBeenCalledWith(1, known)
+    expect(mocks.getAnimeStaff).toHaveBeenCalledWith(1, known)
+    expect(mocks.getMediaPage).toHaveBeenCalledWith(
+      expect.objectContaining(known)
+    )
+    expect(mocks.getEpisodes).toHaveBeenCalledWith(
+      expect.objectContaining(known)
+    )
   })
 
   it('forwards the timeline order and defaults to release', async () => {
@@ -143,7 +163,7 @@ describe('loadAnimeDetailSections', () => {
     mocks.getAnimeCharacters.mockRejectedValue(infraError())
     mocks.getMediaPage.mockRejectedValue(new Error('boom'))
     mocks.getEpisodes.mockRejectedValue(infraError())
-    mocks.getRelatedCards.mockRejectedValue(infraError())
+    mocks.getRelatedCardsFor.mockRejectedValue(infraError())
     mocks.getTimeline.mockRejectedValue(infraError())
 
     expect(await loadAnimeDetailSections(1)).toEqual({
@@ -153,11 +173,104 @@ describe('loadAnimeDetailSections', () => {
       staff,
       media: null,
       related: null,
+      sourceMangaId: null,
       timeline: {
         main: [],
         branches: [],
         order: { active: 'release', storyAvailable: false },
       },
+    })
+  })
+
+  it('starts related cards and the source-manga lookup before the other sections finish', async () => {
+    let finishCast: (v: unknown) => void = () => undefined
+    mocks.getAnimeCharacters.mockReturnValue(
+      new Promise((resolve) => {
+        finishCast = resolve
+      })
+    )
+    mocks.getAnimeFullByMalId.mockResolvedValue({
+      value: { ...full, source: 'Manga' },
+      isStale: false,
+    })
+    mocks.findSourceMangaId.mockResolvedValue(77)
+
+    const pending = loadAnimeDetailSections(1)
+    await vi.waitFor(() => {
+      expect(mocks.getRelatedCardsFor).toHaveBeenCalledTimes(1)
+      expect(mocks.findSourceMangaId).toHaveBeenCalledWith(1)
+    })
+    finishCast({ value: characters, isStale: false })
+
+    expect((await pending)?.sourceMangaId).toBe(77)
+  })
+
+  it('skips the source-manga lookup for titles not adapted from a manga', async () => {
+    await loadAnimeDetailSections(1)
+    expect(mocks.findSourceMangaId).not.toHaveBeenCalled()
+  })
+
+  it('hides the source manga when the lookup fails', async () => {
+    mocks.getAnimeFullByMalId.mockResolvedValue({
+      value: { ...full, source: 'Manga' },
+      isStale: false,
+    })
+    mocks.findSourceMangaId.mockRejectedValue(infraError())
+    expect((await loadAnimeDetailSections(1))?.sourceMangaId).toBeNull()
+  })
+
+  describe('with a tab', () => {
+    const calls = () => ({
+      characters: mocks.getAnimeCharacters.mock.calls.length,
+      staff: mocks.getAnimeStaff.mock.calls.length,
+      media: mocks.getMediaPage.mock.calls.length,
+      episodes: mocks.getEpisodes.mock.calls.length,
+      related: mocks.getRelatedCardsFor.mock.calls.length,
+      timeline: mocks.getTimeline.mock.calls.length,
+    })
+
+    it('loads only the sections the tab renders', async () => {
+      const sections = await loadAnimeDetailSections(1, 'release', 'characters')
+
+      expect(calls()).toEqual({
+        characters: 1,
+        staff: 0,
+        media: 0,
+        episodes: 0,
+        related: 0,
+        timeline: 0,
+      })
+      expect(sections?.characters).toEqual(characters)
+      expect(sections?.staff).toBeNull()
+      expect(mocks.findSourceMangaId).not.toHaveBeenCalled()
+    })
+
+    it('loads the timeline alone for the timeline tab', async () => {
+      const sections = await loadAnimeDetailSections(1, 'story', 'timeline')
+
+      expect(calls()).toMatchObject({ characters: 0, timeline: 1 })
+      expect(mocks.getTimeline).toHaveBeenCalledWith(1, 'story')
+      expect(sections?.timeline).toEqual(timeline)
+    })
+
+    it('loads what Overview summarizes, without the episodes', async () => {
+      await loadAnimeDetailSections(1, 'release', 'overview')
+
+      expect(calls()).toEqual({
+        characters: 1,
+        staff: 1,
+        media: 1,
+        episodes: 0,
+        related: 1,
+        timeline: 1,
+      })
+    })
+
+    it('loads nothing besides the aggregate for the music tab', async () => {
+      const sections = await loadAnimeDetailSections(1, 'release', 'music')
+
+      expect(Object.values(calls()).every((n) => n === 0)).toBe(true)
+      expect(sections?.full).toEqual(full)
     })
   })
 })

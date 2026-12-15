@@ -53,6 +53,9 @@ export enum CacheKeyPrefix {
    */
   AnimeTimeline = 'anime:timeline:v1',
 
+  /** Poster cards of the works related to an anime. Value: `'anime:related'`. */
+  AnimeRelated = 'anime:related',
+
   /** Paginated episode list pages for an anime. Value: `'anime:episodes'`. */
   AnimeEpisodes = 'anime:episodes',
 
