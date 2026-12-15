@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
-# Exports the manga metadata backfill as one psql script, so production loads
-# the data instead of repeating ~87k works of API requests.
+# Exports the manga metadata backfill as one psql script, migration 0037
+# included, so production loads the data instead of repeating ~87k works of API
+# requests.
 #
 #   bash scripts/db/export-manga-metadata.sh OUT.sql.gz
 #   gzip -dc OUT.sql.gz | psql "$TARGET_DATABASE_URL"
 #
-# The output needs migration 0037 and the scraper's ingest schema on the
-# target, runs in one transaction and can be applied again. It only writes the
-# manga metadata tables, the three crosswalk ids and the mangaMetadata tasks.
+# The output needs migrations 0032-0036 and the scraper's ingest schema on the
+# target and can be applied again. A first short transaction applies 0037 and
+# records it in the drizzle ledger when the target lacks it, so a later
+# `db:migrate` skips it; it commits before the data, so its exclusive lock on
+# manga_external_ids does not block the app during the load. The second one
+# writes only the manga metadata tables, the three crosswalk ids and the
+# mangaMetadata tasks.
 # Rows the target refreshed after the export, and stored ids, are kept. Works
 # the target does not have are skipped.
 #
@@ -18,6 +23,17 @@ OUT="${1:?usage: export-manga-metadata.sh OUT.sql.gz}"
 CONTAINER="${CONTAINER:-anidev-v2-postgres-1}"
 DB_USER="${PGUSER:-anidev}"
 DB="${PGDATABASE:-anidev}"
+
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+TAG='0037_manga_chapter_metadata'
+MIGRATION="$ROOT/drizzle/$TAG.sql"
+JOURNAL="$ROOT/drizzle/meta/_journal.json"
+
+# Journal `when` of the migrations whose tag matches the pattern, one per line.
+journal_when() {
+  local pattern="$1"
+  grep -B1 -E "\"tag\": \"($pattern)" "$JOURNAL" | sed -n 's/.*"when": \([0-9]*\).*/\1/p'
+}
 
 copy_out() {
   local query="$1"
@@ -32,6 +48,31 @@ staged() {
   printf '\\.\nANALYZE %s;\n' "$name"
 }
 
+# Migration 0037 verbatim plus its ledger row, only when the target lacks it.
+# Drizzle skips every migration older than the newest ledger row, so recording
+# 0037 before 0032-0036 would lose those: the script stops instead.
+migration() {
+  local previous when hash
+  previous="$(journal_when '003[2-6]_' | paste -sd, -)"
+  when="$(journal_when "$TAG")"
+  hash="$(sha256sum "$MIGRATION" | cut -d' ' -f1)"
+  [[ "$previous" == *,*,*,*,* && -n "$when" ]] || { echo "0032-0037 not found in $JOURNAL" >&2; return 1; }
+  cat <<SQL
+SELECT to_regclass('public.manga_chapter_info') IS NULL AS needs_migration \\gset
+\\if :needs_migration
+DO \$guard\$
+BEGIN
+  IF (SELECT count(DISTINCT created_at) FROM drizzle.__drizzle_migrations
+      WHERE created_at IN ($previous)) < 5 THEN
+    RAISE EXCEPTION 'migrations 0032-0036 are missing: run bun run db:migrate first';
+  END IF;
+END
+\$guard\$;
+SQL
+  sed 's/--> statement-breakpoint//' "$MIGRATION"
+  printf '\nINSERT INTO drizzle.__drizzle_migrations (hash, created_at) VALUES (%s, %s);\n\\endif\n' "'$hash'" "$when"
+}
+
 emit() {
   cat <<'SQL'
 \set ON_ERROR_STOP on
@@ -39,17 +80,15 @@ SET client_encoding = 'UTF8';
 BEGIN;
 DO $guard$
 BEGIN
-  IF to_regclass('public.manga_chapter_info') IS NULL
-     OR to_regclass('public.manga_volume_info') IS NULL
-     OR to_regclass('public.manga_publication_info') IS NULL THEN
-    RAISE EXCEPTION 'migration 0037 is missing: run bun run db:migrate first';
-  END IF;
   IF to_regclass('ingest.task') IS NULL THEN
     RAISE EXCEPTION 'ingest.task is missing: start the scraper once first';
   END IF;
 END
 $guard$;
 SQL
+
+  migration
+  printf 'COMMIT;\n\nBEGIN;\n'
 
   staged s_ids 'manga_id int, mangadex_id text, mangaupdates_id bigint, mangabaka_id int' \
     'SELECT manga_id, mangadex_id, mangaupdates_id, mangabaka_id FROM manga_external_ids WHERE coalesce(mangadex_id, mangaupdates_id::text, mangabaka_id::text) IS NOT NULL ORDER BY 1'
