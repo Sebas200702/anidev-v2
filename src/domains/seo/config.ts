@@ -7,7 +7,7 @@
  * producers) is one entry here; the index, the paging and the routes pick it
  * up. Only list pages that render: a sitemap URL that 404s hurts crawling.
  */
-import { normalizeString } from '@utils/string/normalize-string-util'
+import { buildCatalogHref } from '@utils/entity-route'
 import { slugify } from '@utils/string'
 import { buildSearchPath } from '@search/utils/search-url'
 import { sitemapRepository } from '@seo/repositories/sitemap'
@@ -27,9 +27,7 @@ export interface SitemapSegment {
 const STATIC_PATHS = ['/', '/search/anime']
 
 const toAnimePath = ({ malId, title }: { malId: number; title: string }) =>
-  `/anime/${malId}/${encodeURIComponent(
-    normalizeString({ string: title, separator: '-', toLowerCase: true })
-  )}`
+  buildCatalogHref('anime', malId, title)
 
 /** Registered segments, in index order. */
 export const SITEMAP_SEGMENTS: SitemapSegment[] = [
