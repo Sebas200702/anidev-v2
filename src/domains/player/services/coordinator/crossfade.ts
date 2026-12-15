@@ -100,7 +100,9 @@ export const createCrossfader = ({
       try {
         const surface = getSurface()
         if (surface) engine.attach(surface)
-        engine.setVolume(0)
+        // Silent and hidden while it warms; the start fades both in.
+        if (engine.fadeTo) engine.fadeTo(0, 0)
+        else engine.setVolume(0)
         await engine.load(upcoming, { startAt: 0, signal })
         if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
       } catch {

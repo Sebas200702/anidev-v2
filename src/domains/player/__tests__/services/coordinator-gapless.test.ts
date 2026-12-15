@@ -72,7 +72,7 @@ describe('gapless hand-over', () => {
     await tick(0)
     expect(engines).toHaveLength(2)
     expect(engines[1].loaded.map((item) => item.uid)).toEqual(['b'])
-    expect(engines[1].setVolume).toHaveBeenCalledWith(0)
+    expect(engines[1].fadeTo).toHaveBeenCalledWith(0, 0)
     expect(engines[1].play).not.toHaveBeenCalled()
   })
 

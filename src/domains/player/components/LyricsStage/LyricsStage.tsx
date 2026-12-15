@@ -13,6 +13,7 @@ import {
   usePlaybackDuration,
   usePlaybackPosition,
   usePlaybackStatus,
+  usePlayerStore,
 } from '@player/stores/use-player-store'
 import { planLyricSync, resolveLines } from '@player/utils/lyric-timing'
 import { useEffect, useMemo, useRef } from 'react'
@@ -41,6 +42,7 @@ export function LyricsStage({
     (state) => state
   )
   const duration = usePlaybackDuration()
+  const crossfade = usePlayerStore((state) => state.prefs.crossfadeSeconds)
   const rawLines = lyrics.data?.lines ?? []
   const isSynced = lyrics.data?.isSynced ?? false
   const { lines, quality, isFitActive } = useMemo(
@@ -101,6 +103,8 @@ export function LyricsStage({
           artist: item.subtitle,
           series: item.kind === 'music' ? item.payload?.animeTitle : undefined,
           artworkUrl: item.artworkUrl,
+          // Both songs show while they cross (the crossfade), else a short dissolve.
+          dissolveMs: crossfade > 0 ? crossfade * 1000 : 300,
         }}
         karaoke={
           isFullscreen && onExitFullscreen
