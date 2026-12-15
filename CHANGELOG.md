@@ -3,6 +3,13 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.48.1](https://github.com/Sebas200702/anidev-v2/compare/v0.48.0...v0.48.1) (2026-12-15)
+
+### Bug Fixes
+
+- **player:** keep one subtitle visible when the browser turns on its own track ([25fd5f7](https://github.com/Sebas200702/anidev-v2/commit/25fd5f7e05dc3e5e209ce845f101357042178b0f))
+- **player:** list each language only on the sources that carry it; offer hardsub servers ([2193e5c](https://github.com/Sebas200702/anidev-v2/commit/2193e5c0baced8a7b792befb9afdfe481a267d04))
+
 ## [0.48.0](https://github.com/Sebas200702/anidev-v2/compare/v0.47.0...v0.48.0) (2026-12-15)
 
 ### Features
