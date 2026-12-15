@@ -25,6 +25,18 @@ export const getThemeName = (
   return sequence ? `${name} ${sequence}` : name
 }
 
+/** Display names of the stores; unknown providers keep their id. */
+const STORE_LABELS: Record<string, string> = {
+  spotify: 'Spotify',
+  apple: 'Apple Music',
+  amazon: 'Amazon Music',
+  youtube: 'YouTube Music',
+}
+
+/** `Apple Music` for `apple`. */
+export const getStoreLabel = (provider: string): string =>
+  STORE_LABELS[provider] ?? provider
+
 const resolutionValue = (label: string) => Number.parseInt(label, 10) || 0
 
 /** `480` → `480p`; labels with a unit stay as they are. */

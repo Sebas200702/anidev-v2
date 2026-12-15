@@ -12,18 +12,25 @@ top result open it. Branch `player-add-to-queue`.
 - **S2** — L2: "las tarjetas de musica no redirigen a la nueva pagina de musica, porque no lo hace y en la busqueda hay un bug el resultado destacado me lleva al anime no a la musica".
 - **S3** — Mockup FIG. 01 (route `/music/:id/:slug`): "Héroe como el de anime y manga: banner, portada 240 px con sombra dura, kicker, título, artista y anime enlazados. «Reproducir» es el único primario; «Añadir a la cola», «Añadir a playlist» y compartir son secundarios." "Barra de secciones con anclas". "Cuerpo en dos columnas como el manga: secciones a la izquierda, aside de información sticky a la derecha". "Orden de secciones: Letra → Versiones → Aparece en → Más del artista → Temas del mismo anime. Aside: ficha, playlists que la incluyen, tiendas."
 
+- **S4** — L4: "tambien añade falback a las caratulas de las plataformas si no hay en niguna añade el poster del anime para que hayan menos canciones sin poster" / "no solo para la pagina de detalles sino tambien para las tarjetas".
+- **S5** — L5: "esta pagina de musica esta muy pobre primero esa tarjeta de anime no usa otra mejor que sea horizontal, falta info del artista, una tarjeta de artistas y otras canciones del artista i faltan iconos ilustraciones, se ve muy soso".
+
 ## Tasks
 
-| ID  | Specs  | Task                                                                                  | Route  | Commit   |
-| --- | ------ | ------------------------------------------------------------------------------------- | ------ | -------- |
-| T1  | S2     | Song rows and the top result link to the song, not the anime                          | inline | 9b46de4f |
-| T2  | S3     | `song-details` mapper: kicker, stat, info rows, versions, theme and artist song links | inline | 25503bf7 |
-| T3  | S1, S3 | `SongDetails` sections + page route `/music/[id]/[slug]` on `EntityPage`              | inline | 25503bf7 |
-| T4  | S2     | Song links point at `/music/:id/:slug`                                                | inline | 25503bf7 |
-| T5  | —      | Gate + browser check at 1440 and 390                                                  | inline | 25503bf7 |
+| ID  | Specs  | Task                                                                                     | Route  | Commit   |
+| --- | ------ | ---------------------------------------------------------------------------------------- | ------ | -------- |
+| T1  | S2     | Song rows and the top result link to the song, not the anime                             | inline | 9b46de4f |
+| T2  | S3     | `song-details` mapper: kicker, stat, info rows, versions, theme and artist song links    | inline | 25503bf7 |
+| T3  | S1, S3 | `SongDetails` sections + page route `/music/[id]/[slug]` on `EntityPage`                 | inline | 25503bf7 |
+| T4  | S2     | Song links point at `/music/:id/:slug`                                                   | inline | 25503bf7 |
+| T5  | —      | Gate + browser check at 1440 and 390                                                     | inline | 25503bf7 |
+| T6  | S4     | Song covers fall back to the anime poster when no store has art                          | inline | f8fec0a3 |
+| T7  | S5     | Horizontal anime card, artist card + info, more songs by the artist, icons, illustration | inline |          |
 
 ## Log
 
 - **L1** (2026-12-14): "en local hay un mockup de eso creala la pagina de detalles de musica e implementala usando el layout de pagina de detalles de las otras entidades"
 - **L2** (2026-12-14): "las tarjetas de musica no redirigen a la nueva pagina de musica, porque no lo hace y en la busqueda hay un bug el resultado destacado me lleva al anime no a la musica"; then "has que exista la pinche pagina de musica con el layout de las entidades".
 - **L3** (2026-12-14): decisions. Lyrics and playlists are left out: the mockup marks lyrics, user playlists and store links as examples the local base lacks, and the lyrics live in the player. "Add to playlist" has no backend, so the hero holds Play, Add to queue and Share. "Play" keeps the card flow: it plays the song and opens its player page `/music/:id`. The section bar links to anchors on the one page.
+- **L4** (2026-12-14): "tambien añade falback a las caratulas de las plataformas si no hay en niguna añade el poster del anime para que hayan menos canciones sin poster"; "no solo para la pagina de detalles sino tambien para las tarjetas". Store art (Apple lookup, Spotify oEmbed, iTunes search) already existed in `musicCoverService`; the anime poster is added in `resolveMediaAssets`, so every `/media/music/:id/cover` (page and cards) gets it. Placeholders are cached 5 minutes, so old ones clear on their own.
+- **L5** (2026-12-14): "esta pagina de musica esta muy pobre primero esa tarjeta de anime no usa otra mejor que sea horizontal, falta info del artista, una tarjeta de artistas y otras canciones del artista i faltan iconos ilustraciones, se ve muy soso". Evidence: the screenshot song (id 1000070462, "LOST IN PARADISE") is an imported row with no versions and the artist "ALI ft. AKLO" (no MAL id, only this song), so "More by" had nothing to list and the stat read "0 versions". Decision: reuse the player's horizontal `ParentEntityCard` for the anime and the artist, a cover grid for the artist's other songs (an illustration when there are none), brand icons for stores, icons on the section bar, the info rows and versions, and no version count at zero.

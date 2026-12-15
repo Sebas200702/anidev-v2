@@ -1,0 +1,57 @@
+---
+/**
+ * SongArtistSection — the credited artist and their other songs.
+ *
+ * @module domains/music/components/song-details/song-artist-section
+ * @remarks
+ * The artist's horizontal card (portrait, song and anime counts, bio, cover
+ * thumbs), then their other songs as a cover grid. With no other songs it
+ * shows the empty-state illustration instead of an empty grid; without an
+ * artist record it lists the credited names.
+ */
+import { EntitySection } from '@components/entity-page'
+import NoResultsIllustration from '@components/no-results-illustration/no-results-illustration.astro'
+import type { SongDetailsView } from '@music/mappers/song-details'
+import { ParentEntityCard } from '@player/components/ParentEntityCard'
+import { IconMicrophone2 } from '@tabler/icons-react'
+import SongCoverGrid from './song-cover-grid.astro'
+
+interface Props {
+  view: SongDetailsView
+  artistHref?: string
+}
+
+const { view, artistHref } = Astro.props as Props
+const name = view.artistEntity?.title ?? view.subtitle ?? 'the artist'
+---
+
+<EntitySection id="artist" title="Artist" kanji="歌手">
+  <div class="flex flex-col gap-8">
+    {
+      view.artistEntity ? (
+        <ParentEntityCard {...view.artistEntity} headingId="song-artist-title" />
+      ) : (
+        <p class="text-on-surface flex items-center gap-2 font-semibold">
+          <IconMicrophone2 aria-hidden="true" className="text-editorial-ink size-5" />
+          {name}
+        </p>
+      )
+    }
+    <div class="flex flex-col gap-4">
+      <div class="flex items-baseline justify-between gap-4">
+        <h3 class="font-label text-on-surface text-sm font-bold tracking-[0.14em] uppercase">More by {name}</h3>
+        {artistHref && view.artistSongs.length > 0 && (
+          <a href={`${artistHref}/songs`} class="button-rule text-xs">All songs</a>
+        )}
+      </div>
+      {view.artistSongs.length > 0 ? (
+        <SongCoverGrid songs={view.artistSongs} />
+      ) : (
+        <div class="border-border flex flex-col items-center gap-3 rounded-editorial border border-dashed px-6 py-8 text-center">
+          <NoResultsIllustration patternId="song-artist-empty" />
+          <p class="text-on-surface-muted text-sm">This is the only song by {name} on AniDev so far.</p>
+        </div>
+      )}
+    </div>
+  </div>
+</EntitySection>

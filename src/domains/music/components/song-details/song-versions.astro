@@ -3,8 +3,11 @@
  * SongVersions — the song's versions and the video qualities of each.
  *
  * @module domains/music/components/song-details/song-versions
+ * @remarks Every version carries its audio and video, so each row shows both
+ * glyphs next to the quality badges.
  */
 import type { SongVersion } from '@music/mappers/song-details'
+import { IconHeadphones, IconMovie, IconVersions } from '@tabler/icons-react'
 
 interface Props {
   versions: readonly SongVersion[]
@@ -13,20 +16,28 @@ interface Props {
 const { versions } = Astro.props as Props
 ---
 
-<ol class="flex flex-col gap-2">
+<ol class="grid gap-3 sm:grid-cols-2">
   {
     versions.map(({ label, resolutions }) => (
-      <li class="border-border bg-surface-raised/40 rounded-editorial flex flex-wrap items-center gap-3 border px-4 py-3">
-        <span class="font-label border-editorial-accent text-editorial-ink rounded-editorial border px-2 py-0.5 text-xs font-bold tracking-[0.14em]">
-          {label}
+      <li class="border-border bg-surface-raised/40 rounded-editorial flex items-center gap-4 border p-4">
+        <span class="bg-surface border-border-strong text-editorial-ink grid size-12 shrink-0 place-items-center rounded-editorial border">
+          <IconVersions aria-hidden="true" className="size-6" />
         </span>
-        <span class="text-on-surface text-sm font-semibold">Version {label.slice(1)}</span>
-        <span class="ml-auto flex flex-wrap gap-1.5">
-          {resolutions.map((resolution) => (
-            <span class="font-label border-border-strong text-on-surface-muted rounded-editorial border px-1.5 py-0.5 text-[10px] tracking-[0.14em] uppercase">
-              {resolution}
+        <span class="flex min-w-0 flex-1 flex-col gap-1.5">
+          <span class="flex items-center gap-2">
+            <span class="font-label text-on-surface text-sm font-bold tracking-[0.14em] uppercase">Version {label.slice(1)}</span>
+            <span class="text-on-surface-muted flex items-center gap-1.5" aria-label="Audio and video">
+              <IconHeadphones aria-hidden="true" className="size-4" />
+              <IconMovie aria-hidden="true" className="size-4" />
             </span>
-          ))}
+          </span>
+          <span class="flex flex-wrap gap-1.5">
+            {resolutions.map((resolution) => (
+              <span class="font-label border-border-strong text-on-surface-muted rounded-editorial border px-1.5 py-0.5 text-[10px] tracking-[0.14em] uppercase">
+                {resolution}
+              </span>
+            ))}
+          </span>
         </span>
       </li>
     ))

@@ -5,24 +5,34 @@
  * @module domains/music/components/song-details
  * @remarks
  * FIG. 01 of the music page mockup: hero (square cover, kicker, title,
- * artists, the actions the page passes), a section bar of anchors, then two
- * columns — Versions, Appears in, More by the artist and the themes of the
- * same anime on the left, the information sheet and store links in the sticky
- * aside. Presentational: the page route loads the data and maps it with
- * `mapSongDetails`. Sections without data are left out.
+ * artists, the actions the page passes), a section bar with icons, then two
+ * columns. Left: Versions, Appears in (the anime's horizontal card), Artist
+ * (the artist's card and their other songs) and the themes of the same
+ * anime. Sticky aside: the information sheet and the stores. Presentational:
+ * the page route loads the data and maps it with `mapSongDetails`. Sections
+ * without data are left out.
  *
  * @example
  * ```astro
- * <SongDetails title="Anytime Anywhere" coverUrl={cover} view={view} anime={anime}>
+ * <SongDetails title="Anytime Anywhere" coverUrl={cover} view={view} animeEntity={entity}>
  *   <Fragment slot="actions">…</Fragment>
  * </SongDetails>
  * ```
  */
+import type { AnimeEntityBlock } from '@anime/mappers/episode-page-blocks'
 import { EntityInfo, EntityPage, EntitySection } from '@components/entity-page'
 import type { EntityTab } from '@components/entity-page'
 import type { SongDetailsView } from '@music/mappers/song-details'
-import { IconArrowUpRight } from '@tabler/icons-react'
+import { ParentEntityCard } from '@player/components/ParentEntityCard'
+import {
+  IconDeviceTv,
+  IconMicrophone2,
+  IconPlaylist,
+  IconVersions,
+} from '@tabler/icons-react'
+import SongArtistSection from './song-artist-section.astro'
 import SongLinkList from './song-link-list.astro'
+import SongStores from './song-stores.astro'
 import SongVersions from './song-versions.astro'
 
 interface Props {
@@ -30,17 +40,20 @@ interface Props {
   coverUrl?: string
   view: SongDetailsView
   anime?: { title: string; href: string }
+  animeEntity?: AnimeEntityBlock
   artistHref?: string
 }
 
-const { title, coverUrl, view, anime, artistHref } = Astro.props as Props
-const sections = [
-  { id: 'versions', label: 'Versions', count: view.versions.length },
-  { id: 'appears-in', label: 'Appears in', count: anime ? 1 : 0 },
-  { id: 'artist', label: 'Artist', count: view.artistSongs.length },
-  { id: 'related', label: 'Related', count: view.themes.length },
-].filter(({ count }) => count > 0)
-const tabs: EntityTab[] = sections.map(({ id, label }) => ({ id, label, href: `#${id}` }))
+const { title, coverUrl, view, anime, animeEntity, artistHref } = Astro.props as Props
+const hasArtist = !!view.artistEntity || !!view.subtitle
+const tabs: EntityTab[] = [
+  { id: 'versions', label: 'Versions', Icon: IconVersions, count: view.versions.length, shown: view.versions.length > 0 },
+  { id: 'appears-in', label: 'Appears in', Icon: IconDeviceTv, shown: !!anime },
+  { id: 'artist', label: 'Artist', Icon: IconMicrophone2, shown: hasArtist },
+  { id: 'related', label: 'Related', Icon: IconPlaylist, count: view.themes.length, shown: view.themes.length > 0 },
+]
+  .filter(({ shown }) => shown)
+  .map(({ shown: _, id, ...tab }) => ({ ...tab, id, href: `#${id}` }))
 ---
 
 <EntityPage
@@ -64,16 +77,7 @@ const tabs: EntityTab[] = sections.map(({ id, label }) => ({ id, label, href: `#
     )}
     {view.stores.length > 0 && (
       <EntitySection id="listen" title="Listen on" kanji="配信">
-        <ul class="flex flex-col gap-2">
-          {view.stores.map(({ provider, url }) => (
-            <li>
-              <a href={url} target="_blank" rel="noopener noreferrer" class="button-secondary justify-between capitalize">
-                {provider}
-                <IconArrowUpRight aria-hidden="true" className="size-4" />
-              </a>
-            </li>
-          ))}
-        </ul>
+        <SongStores stores={view.stores} />
       </EntitySection>
     )}
   </Fragment>
@@ -84,20 +88,17 @@ const tabs: EntityTab[] = sections.map(({ id, label }) => ({ id, label, href: `#
   )}
   {anime && (
     <EntitySection id="appears-in" title="Appears in" kanji="登場">
-      <a href={anime.href} class="group border-border hover:border-border-strong hover:bg-surface-raised rounded-editorial focus-visible:outline-focus flex items-center justify-between gap-4 border px-4 py-3 focus-visible:outline-2">
-        <span class="flex min-w-0 flex-col gap-0.5">
-          <span class="font-label text-brand-300 text-[11px] tracking-[0.14em] uppercase">Anime</span>
-          <span class="text-on-surface group-hover:text-focus truncate font-semibold">{anime.title}</span>
-        </span>
-        <span class="button-secondary shrink-0">Watch anime</span>
-      </a>
+      {animeEntity ? (
+        <ParentEntityCard {...animeEntity} headingId="song-anime-title" />
+      ) : (
+        <a href={anime.href} class="button-secondary self-start">
+          <IconDeviceTv aria-hidden="true" className="size-4" />
+          {anime.title}
+        </a>
+      )}
     </EntitySection>
   )}
-  {view.artistSongs.length > 0 && (
-    <EntitySection id="artist" title={`More by ${view.subtitle ?? 'the artist'}`} kanji="歌手" viewAllHref={artistHref} viewAllLabel="View artist">
-      <SongLinkList songs={view.artistSongs} />
-    </EntitySection>
-  )}
+  {hasArtist && <SongArtistSection view={view} artistHref={artistHref} />}
   {view.themes.length > 0 && (
     <EntitySection id="related" title={anime ? `Themes of ${anime.title}` : 'Related themes'} kanji="主題歌">
       <SongLinkList songs={view.themes} />

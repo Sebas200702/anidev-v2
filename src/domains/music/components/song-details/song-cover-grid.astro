@@ -1,0 +1,43 @@
+---
+/**
+ * SongCoverGrid — other songs of the artist as square cover cards.
+ *
+ * @module domains/music/components/song-details/song-cover-grid
+ * @remarks
+ * Presentational: cover (the music placeholder plate without one), title and
+ * a play glyph on hover. Each card opens the song's details page.
+ */
+import { MediaPlaceholder } from '@components/media-placeholder'
+import Picture from '@components/picture/picture.astro'
+import type { SongLink } from '@music/mappers/song-details'
+import { IconPlayerPlayFilled } from '@tabler/icons-react'
+import { toLqipUrl } from '@utils/media-variant'
+
+interface Props {
+  songs: readonly SongLink[]
+}
+
+const { songs } = Astro.props as Props
+---
+
+<ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
+  {
+    songs.map(({ title, href, imageUrl }) => (
+      <li class="min-w-0">
+        <a href={href} class="group focus-visible:outline-focus flex flex-col gap-2 rounded-editorial focus-visible:outline-2 focus-visible:outline-offset-4">
+          <span class="bg-surface-raised border-border relative aspect-square overflow-hidden rounded-lg border">
+            {imageUrl ? (
+              <Picture imageUrl={imageUrl} smallImageUrl={toLqipUrl(imageUrl)} alt="" imageStyles="size-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" width={240} height={240} />
+            ) : (
+              <MediaPlaceholder kind="music-cover" />
+            )}
+            <span class="bg-brand-700 shadow-hard-sm absolute right-2 bottom-2 grid size-9 place-items-center rounded-editorial text-neutral-50 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none">
+              <IconPlayerPlayFilled aria-hidden="true" className="size-4" />
+            </span>
+          </span>
+          <span class="text-on-surface group-hover:text-focus line-clamp-2 text-sm font-semibold">{title}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

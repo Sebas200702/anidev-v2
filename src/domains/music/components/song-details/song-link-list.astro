@@ -8,6 +8,7 @@
  * Presentational rows: square cover, the mono theme code (`OP 1`), title and
  * artists. The song the page is about is marked "This song" and not linked.
  */
+import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
 import type { SongLink, ThemeLink } from '@music/mappers/song-details'
@@ -37,7 +38,11 @@ const { songs } = Astro.props as Props
             ]}
           >
             <span class="border-border-strong rounded-editorial size-12 shrink-0 overflow-hidden border">
-              {song.imageUrl && <Picture imageUrl={song.imageUrl} smallImageUrl={toLqipUrl(song.imageUrl)} alt="" imageStyles="size-full object-cover" width={48} height={48} />}
+              {song.imageUrl ? (
+                <Picture imageUrl={song.imageUrl} smallImageUrl={toLqipUrl(song.imageUrl)} alt="" imageStyles="size-full object-cover" width={48} height={48} />
+              ) : (
+                <MediaPlaceholder kind="music-cover" tier="small" />
+              )}
             </span>
             <span class="flex min-w-0 flex-col gap-0.5">
               {'label' in song && (

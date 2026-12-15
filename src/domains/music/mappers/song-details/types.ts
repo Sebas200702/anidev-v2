@@ -4,8 +4,11 @@
  * @module domains/music/mappers/song-details/types
  */
 import type { EntityInfoRow, EntityStat } from '@components/entity-page'
-import type { ArtistSong } from '@music/mappers/song-page-blocks'
-import type { MusicDetails } from '@music/types'
+import type {
+  ArtistEntityBlock,
+  ArtistSong,
+} from '@music/mappers/song-page-blocks'
+import type { ArtistDetail, MusicDetails } from '@music/types'
 import type { AnimeThemeWithCredits } from '@music/types/music-db-types'
 
 /** What the page route knows about the song. */
@@ -23,6 +26,8 @@ export interface SongDetailsInput {
   artistSongs: readonly ArtistSong[]
   /** Small cover URL of a song id. */
   coverFor: (musicId: number) => string
+  /** Record of the credited artist; `null` without one. */
+  artist: ArtistDetail | null
 }
 
 /** A song of a list section, linked to its own details page. */
@@ -49,6 +54,13 @@ export interface SongVersion {
   resolutions: string[]
 }
 
+/** A store link with its display name (`Apple Music`). */
+export interface StoreLink {
+  provider: string
+  label: string
+  url: string
+}
+
 /** Everything the details page renders, besides the hero image. */
 export interface SongDetailsView {
   kicker: string
@@ -58,5 +70,7 @@ export interface SongDetailsView {
   versions: SongVersion[]
   themes: ThemeLink[]
   artistSongs: SongLink[]
-  stores: { provider: string; url: string }[]
+  stores: StoreLink[]
+  /** Horizontal card of the credited artist. */
+  artistEntity?: ArtistEntityBlock
 }

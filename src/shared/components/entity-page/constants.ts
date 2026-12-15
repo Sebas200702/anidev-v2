@@ -4,6 +4,7 @@
  * @module shared/components/entity-page/constants
  */
 import {
+  IconBadgeHd,
   IconBook,
   IconBooks,
   IconBuilding,
@@ -17,6 +18,7 @@ import {
   IconHeart,
   IconId,
   IconInfoCircle,
+  IconListNumbers,
   IconMapPin,
   IconMicrophone2,
   IconMusic,
@@ -28,6 +30,7 @@ import {
   IconTools,
   IconUser,
   IconUsers,
+  IconVersions,
   IconWeight,
   type TablerIcon,
 } from '@tabler/icons-react'
@@ -99,6 +102,10 @@ export const ENTITY_INFO_FALLBACK_ICON: TablerIcon = IconInfoCircle
  * `role`; keep the more specific words first.
  */
 export const ENTITY_INFO_ICONS: ReadonlyArray<readonly [string, TablerIcon]> = [
+  ['artist', IconMicrophone2],
+  ['version', IconVersions],
+  ['qualit', IconBadgeHd],
+  ['episodes', IconListNumbers],
   ['also known', IconId],
   ['birth name', IconId],
   ['born', IconCake],

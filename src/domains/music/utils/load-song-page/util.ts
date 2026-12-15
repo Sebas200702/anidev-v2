@@ -56,7 +56,8 @@ export interface SongRelations {
  */
 export const loadSongRelations = async (
   musicId: number,
-  details: MusicDetails
+  details: MusicDetails,
+  songsLimit: number = ARTIST_SONGS_LIMIT
 ): Promise<SongRelations> => {
   const [first] = await animeMusicRepository
     .findFirstAnimeByMusicIds([musicId])
@@ -78,7 +79,7 @@ export const loadSongRelations = async (
     artistId
       ? optional(
           artistDetailService
-            .getSongs(artistId, { page: 1, limit: ARTIST_SONGS_LIMIT })
+            .getSongs(artistId, { page: 1, limit: songsLimit })
             .then(({ value }) => value.list)
         )
       : null,
