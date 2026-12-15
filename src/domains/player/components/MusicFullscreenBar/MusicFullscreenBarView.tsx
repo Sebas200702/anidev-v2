@@ -51,6 +51,8 @@ export interface MusicFullscreenBarViewProps {
   onSeek: (seconds: number) => void
   onPrevious: () => void
   onNext: () => void
+  /** Something follows the current item (default `true`). */
+  canNext?: boolean
   onToggleMute: () => void
   onVolume: (volume: number) => void
   onToggleLyrics: () => void
@@ -101,6 +103,7 @@ export function MusicFullscreenBarView(
         <button
           type="button"
           aria-label="Next"
+          disabled={props.canNext === false}
           className={QUIET_CLASS}
           onClick={props.onNext}
         >
