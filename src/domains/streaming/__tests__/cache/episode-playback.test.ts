@@ -50,7 +50,7 @@ beforeEach(() => {
 
 describe('keys', () => {
   it('keys the entry by episode id', () => {
-    expect(store.buildEpisodePlaybackKey(9)).toBe('episode-playback:9')
+    expect(store.buildEpisodePlaybackKey(9)).toBe('episode-playback:v2:9')
   })
 })
 
@@ -59,7 +59,7 @@ describe('setEpisodePlayback', () => {
     set.mockResolvedValue('OK')
     await store.setEpisodePlayback(playback(true))
     expect(set).toHaveBeenCalledWith(
-      'episode-playback:9',
+      'episode-playback:v2:9',
       JSON.stringify(playback(true)),
       'EX',
       86_400
@@ -89,7 +89,7 @@ describe('getEpisodePlayback', () => {
   it('returns the parsed entry', async () => {
     get.mockResolvedValue(JSON.stringify(playback(true)))
     expect(await store.getCachedEpisodePlayback(9)).toEqual(playback(true))
-    expect(get).toHaveBeenCalledWith('episode-playback:9')
+    expect(get).toHaveBeenCalledWith('episode-playback:v2:9')
   })
 
   it('keeps the storyboard of a source when reading it back', async () => {
@@ -121,7 +121,7 @@ describe('deleteEpisodePlayback', () => {
   it('DELs the entry and never throws', async () => {
     del.mockRejectedValue(new Error('down'))
     await expect(store.deleteEpisodePlayback(9)).resolves.toBeUndefined()
-    expect(del).toHaveBeenCalledWith('episode-playback:9')
+    expect(del).toHaveBeenCalledWith('episode-playback:v2:9')
   })
 })
 
@@ -185,7 +185,7 @@ describe('a partial write never shrinks a complete entry', () => {
     })
 
     const [key, payload, mode, ttl] = set.mock.calls[0] ?? []
-    expect(key).toBe('episode-playback:9')
+    expect(key).toBe('episode-playback:v2:9')
     expect(mode).toBe('PX')
     expect(ttl).toBe(40_000)
     const stored = JSON.parse(payload as string)
