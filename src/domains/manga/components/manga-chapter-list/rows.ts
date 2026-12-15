@@ -11,11 +11,15 @@
 import { applyPhase } from './loader'
 import { paginateChapters } from '@manga/utils/manga-chapter-paging'
 import {
+  CHAPTER_DATE_CLASS,
   CHAPTER_ITEM_CLASS,
+  CHAPTER_META_CLASS,
   CHAPTER_NUMBER_CLASS,
   CHAPTER_PAGES_CLASS,
   CHAPTER_ROW_CLASS,
+  CHAPTER_THUMB_CLASS,
 } from './constants'
+import { formatChapterDate } from './format'
 
 /** Chapter as the chapters endpoint and the embedded index describe it. */
 export interface ChapterRow {
@@ -23,6 +27,11 @@ export interface ChapterRow {
   number: number
   title: string | null
   pageCount: number | null
+  volume?: number | null
+  /** `YYYY-MM-DD` from the metadata catalog. */
+  publishedAt?: string | null
+  /** `/media` URL of the volume (or manga) cover. */
+  thumbnailUrl?: string
 }
 
 const span = (className: string, text: string): HTMLSpanElement => {
@@ -30,6 +39,35 @@ const span = (className: string, text: string): HTMLSpanElement => {
   element.className = className
   element.textContent = text
   return element
+}
+
+const thumbnail = (src: string): HTMLImageElement => {
+  const image = document.createElement('img')
+  image.src = src
+  image.alt = ''
+  image.loading = 'lazy'
+  image.decoding = 'async'
+  image.width = 28
+  image.height = 40
+  image.className = CHAPTER_THUMB_CLASS
+  return image
+}
+
+/** Release date and page count, grouped on the row's right end. */
+const meta = (chapter: ChapterRow): HTMLSpanElement => {
+  const group = span(CHAPTER_META_CLASS, '')
+  const label = chapter.publishedAt && formatChapterDate(chapter.publishedAt)
+  if (chapter.publishedAt && label) {
+    const time = document.createElement('time')
+    time.className = CHAPTER_DATE_CLASS
+    time.dateTime = chapter.publishedAt
+    time.textContent = label
+    group.append(time)
+  }
+  if (chapter.pageCount) {
+    group.append(span(CHAPTER_PAGES_CLASS, `${chapter.pageCount} pg.`))
+  }
+  return group
 }
 
 const createQueueButton = (
@@ -59,13 +97,12 @@ export const renderRow = (
   link.dataset.chapterId = String(chapter.id)
   link.dataset.chapterNumber = String(chapter.number)
   link.className = CHAPTER_ROW_CLASS
+  if (chapter.thumbnailUrl) link.append(thumbnail(chapter.thumbnailUrl))
   link.append(
     span(CHAPTER_NUMBER_CLASS, `Ch. ${chapter.number}`),
-    span('min-w-0 truncate', chapter.title ?? `Chapter ${chapter.number}`)
+    span('min-w-0 truncate', chapter.title ?? `Chapter ${chapter.number}`),
+    meta(chapter)
   )
-  if (chapter.pageCount) {
-    link.append(span(CHAPTER_PAGES_CLASS, `${chapter.pageCount} pg.`))
-  }
   item.append(link)
   const button = createQueueButton(queueTemplate, chapter)
   if (button) item.append(button)

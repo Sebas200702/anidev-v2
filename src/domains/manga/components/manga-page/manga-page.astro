@@ -33,6 +33,7 @@ import {
 import { MANGA_NO_SYNOPSIS } from '@manga/constants'
 import { MangaChapterList } from '@manga/components/manga-chapter-list'
 import { MangaRelated } from '@manga/components/manga-related'
+import { buildPublicationRows } from '@manga/utils/manga-detail-view'
 import {
   buildMangaInfoRows,
   buildMangaKicker,
@@ -63,7 +64,10 @@ const hrefOf = (section: typeof tab) =>
 const hasSynopsis =
   full.synopsis.trim() !== '' && full.synopsis !== MANGA_NO_SYNOPSIS
 const hasRelated = relatedAnime.length + relatedWorks.length > 0
-const infoRows = buildMangaInfoRows(full)
+const infoRows = [
+  ...buildMangaInfoRows(full),
+  ...buildPublicationRows(page.publication),
+]
 const taxonomy = [
   { id: 'genres', title: 'Genres', kanji: 'ジャンル', tags: buildMangaTags(full.genres, 'genre') },
   { id: 'themes', title: 'Themes', kanji: 'テーマ', tags: buildMangaTags(full.themes, 'genre') },
