@@ -3,6 +3,18 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.50.0](https://github.com/Sebas200702/anidev-v2/compare/v0.49.0...v0.50.0) (2026-12-15)
+
+### Features
+
+- **db:** add manga chapter and publication metadata catalog (0036) ([412c512](https://github.com/Sebas200702/anidev-v2/commit/412c5124e463492ebabe5fbb9e83932104a15db4))
+- **db:** add manga_volume_info to migration 0036 and the production SQL ([7c9a5be](https://github.com/Sebas200702/anidev-v2/commit/7c9a5be289c0b1bc299e806a54c6fe6bc63d283e))
+- **manga:** show batch catalog metadata in the chapter list and detail aside ([54b413c](https://github.com/Sebas200702/anidev-v2/commit/54b413c2929857a4c60f9a26af52882e8dd7882b))
+
+### Bug Fixes
+
+- **sonar:** name the positional parameters of the metadata exporter ([b112fc8](https://github.com/Sebas200702/anidev-v2/commit/b112fc81a9dceaace05e28102a4765953b85cab4))
+
 ## [0.49.0](https://github.com/Sebas200702/anidev-v2/compare/v0.48.1...v0.49.0) (2026-12-15)
 
 ### Features
