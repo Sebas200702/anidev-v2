@@ -96,8 +96,11 @@ export const toQueueAddAttributes = (
   const attributes: Record<string, string> = { 'data-queue-add': request.kind }
   for (const [field, suffix] of Object.entries(FIELDS)) {
     const value = (request as unknown as Record<string, unknown>)[field]
-    if (value === undefined || value === null || value === '') continue
-    attributes[`data-queue-${suffix}`] = String(value)
+    if (typeof value === 'number') {
+      attributes[`data-queue-${suffix}`] = String(value)
+    } else if (typeof value === 'string' && value !== '') {
+      attributes[`data-queue-${suffix}`] = value
+    }
   }
   return attributes
 }

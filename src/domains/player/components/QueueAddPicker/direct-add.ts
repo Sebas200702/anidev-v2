@@ -60,11 +60,15 @@ export const addRequestNow = (request: QueueAddRequest): string | undefined => {
   return `${added > 0 ? 'Added to queue' : 'Already in queue'}: ${entry.label}`
 }
 
+/** `1 episode`, `3 chapters`. */
+export const countNoun = (count: number, noun: string): string =>
+  `${count} ${noun}${count === 1 ? '' : 's'}`
+
 /** Toast line after the picker added `count` episodes or chapters. */
 export const formatAddedMessage = (
   count: number,
   noun: 'episode' | 'chapter'
 ): string =>
   count > 0
-    ? `Added ${count} ${noun}${count === 1 ? '' : 's'} to queue`
+    ? `Added ${countNoun(count, noun)} to queue`
     : `Those ${noun}s are already in the queue`

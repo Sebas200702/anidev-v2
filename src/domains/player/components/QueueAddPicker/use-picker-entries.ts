@@ -55,14 +55,17 @@ export const usePickerEntries = (
   useEffect(() => {
     let isCurrent = true
     setList({ status: 'loading', entries: [], total: 0 })
-    load(request).then((result) => {
-      if (!isCurrent) return
-      setList(
-        result
-          ? { status: 'ready', ...result }
-          : { status: 'error', entries: [], total: 0 }
-      )
-    })
+    load(request)
+      .catch(() => undefined)
+      .then((result) => {
+        if (!isCurrent) return
+        setList(
+          result
+            ? { status: 'ready', ...result }
+            : { status: 'error', entries: [], total: 0 }
+        )
+      })
+      .catch(() => undefined)
     return () => {
       isCurrent = false
     }

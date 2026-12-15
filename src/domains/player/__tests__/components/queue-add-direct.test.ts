@@ -57,9 +57,9 @@ describe('addRequestNow', () => {
   })
 
   it('leaves anime and manga to the picker', () => {
-    expect(addRequestNow({ kind: 'anime', malId: 1, title: 'X' })).toBe(
-      undefined
-    )
+    expect(
+      addRequestNow({ kind: 'anime', malId: 1, title: 'X' })
+    ).toBeUndefined()
     expect(queued()).toEqual([])
   })
 })

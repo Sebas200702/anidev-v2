@@ -60,7 +60,8 @@ export const fetchAnimeEpisodes = async (
 ): Promise<{ episodes: PickerEpisode[]; total: number } | undefined> => {
   const episodes: PickerEpisode[] = []
   let total = 0
-  for (let page = 1; episodes.length < QUEUE_ADD_LIMIT; page += 1) {
+  let page = 1
+  while (episodes.length < QUEUE_ADD_LIMIT) {
     const body = await readJson<EpisodesPage>(
       fetcher,
       `/api/anime/${malId}/episodes?page=${page}&limit=${EPISODE_PAGE_SIZE}`
@@ -75,6 +76,7 @@ export const fetchAnimeEpisodes = async (
       if (episode) episodes.push(episode)
     }
     if (!body.meta?.hasNext) break
+    page += 1
   }
   return { episodes: episodes.slice(0, QUEUE_ADD_LIMIT), total }
 }

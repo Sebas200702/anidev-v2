@@ -11,6 +11,12 @@
 import { IconArrowLeft, IconX } from '@tabler/icons-react'
 import { type ReactNode, useEffect, useRef } from 'react'
 
+/** Slide-in direction of the body: into a sub-view, or back to the root. */
+const getViewMotion = (view: string | undefined): string => {
+  if (view === 'choose') return 'motion-safe:animate-view-forward'
+  return view ? 'motion-safe:animate-view-back' : ''
+}
+
 /** Props of {@link PickerFrame}. */
 export interface PickerFrameProps {
   /** Small line above the title (`Add to queue`). */
@@ -108,7 +114,7 @@ export function PickerFrame({
       <div
         key={view}
         data-picker-body
-        className={`flex min-h-0 flex-1 flex-col ${view === 'choose' ? 'motion-safe:animate-view-forward' : view ? 'motion-safe:animate-view-back' : ''}`}
+        className={`flex min-h-0 flex-1 flex-col ${getViewMotion(view)}`}
       >
         {children}
       </div>

@@ -43,6 +43,22 @@ export interface DockMode {
  * @param isHandingOff - A play click is navigating to the current item's
  * player page, which has not arrived yet
  */
+/** Mode when the page has a dock that does not show the current item. */
+const resolveOtherDock = (
+  current: MediaItem | undefined,
+  dock: MediaItem,
+  isPageEntry: boolean,
+  isFollowing: boolean
+): DockMode => {
+  if (dock.kind === 'trailer')
+    return { layerMode: current ? 'mini' : 'hidden', dockState: 'idle' }
+  if (current && !isPageEntry)
+    return isFollowing
+      ? { layerMode: 'docked', dockState: 'active' }
+      : { layerMode: 'mini', dockState: 'idle' }
+  return { layerMode: 'docked', dockState: 'idle' }
+}
+
 export const resolveDockMode = (
   current: MediaItem | undefined,
   dock: MediaItem | null,
@@ -55,14 +71,7 @@ export const resolveDockMode = (
     return { layerMode: 'hidden', dockState: dock ? 'idle' : 'none' }
   if (!dock)
     return { layerMode: current ? 'mini' : 'hidden', dockState: 'none' }
-  const isOtherCurrent = current?.resourceId !== dock.resourceId
-  if (dock.kind === 'trailer' && isOtherCurrent)
-    return { layerMode: current ? 'mini' : 'hidden', dockState: 'idle' }
-  if (current && isOtherCurrent && !isPageEntry)
-    return isFollowing
-      ? { layerMode: 'docked', dockState: 'active' }
-      : { layerMode: 'mini', dockState: 'idle' }
   if (current?.resourceId !== dock.resourceId)
-    return { layerMode: 'docked', dockState: 'idle' }
+    return resolveOtherDock(current, dock, isPageEntry, isFollowing)
   return { layerMode: isFloating ? 'mini' : 'docked', dockState: 'active' }
 }

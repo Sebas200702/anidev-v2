@@ -10,6 +10,8 @@
  */
 import type { PickerEntry } from '@player/utils/queue-add'
 import { IconCheck } from '@tabler/icons-react'
+import { countNoun } from './direct-add'
+import { isShiftHeld, trackShiftKey } from './shift-key'
 import type { PickerNoun } from './types'
 
 /** Props of {@link PickerChecklist}. */
@@ -36,6 +38,7 @@ export function PickerChecklist({
   onClear,
   onAdd,
 }: Readonly<PickerChecklistProps>) {
+  trackShiftKey()
   const count = selected.size
   return (
     <>
@@ -60,20 +63,18 @@ export function PickerChecklist({
           const isOn = selected.has(entry.key)
           return (
             <li key={entry.key}>
-              {/* biome-ignore lint/a11y/useKeyWithClickEvents: the label takes pointer clicks itself (a forwarded click loses shift); the checkbox inside still answers Space */}
               <label
-                onClick={(event) => {
-                  if (event.target instanceof HTMLInputElement) return
-                  event.preventDefault()
-                  onToggle(entry.key, event.shiftKey)
-                }}
                 className={`flex cursor-pointer items-center select-none gap-3 rounded-editorial border px-3 py-2 transition-colors ${isOn ? 'border-brand-700 bg-brand-950' : 'border-transparent hover:bg-white/5'}`}
               >
                 <input
                   type="checkbox"
                   checked={isOn}
                   onChange={() => {}}
-                  onClick={(event) => onToggle(entry.key, event.shiftKey)}
+                  onClick={(event) =>
+                    // A click forwarded from the label drops `shiftKey`, so
+                    // the held Shift key is read from the keyboard too.
+                    onToggle(entry.key, event.shiftKey || isShiftHeld())
+                  }
                   className="peer sr-only"
                 />
                 <span
@@ -106,7 +107,7 @@ export function PickerChecklist({
         >
           {count === 0
             ? `Choose ${noun}s to add`
-            : `Add ${count} ${noun}${count === 1 ? '' : 's'}`}
+            : `Add ${countNoun(count, noun)}`}
         </button>
       </div>
     </>
