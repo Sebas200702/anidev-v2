@@ -7,8 +7,9 @@
  * FIG. 01, 02 and 06). Synced lyrics highlight the active line and follow
  * it; unsynced lyrics are plain text with free scroll; a cut still being
  * aligned shows its raw lines. Nothing else sits over the lyrics: languages,
- * word sync and offset live in the settings aside. The no-lyrics state
- * names the song; empty and failed states retry.
+ * word sync and offset live in the settings aside. The cover and title stay
+ * in every state; a missing or failed lookup both say we don't have the
+ * lyrics for the song, with Retry.
  */
 import {
   DEFAULT_LYRICS_STYLE,
@@ -112,16 +113,15 @@ export function LyricsStageView(props: Readonly<LyricsStageViewProps>) {
         />
       ) : null}
       {karaoke ? <KaraokeHeader {...karaoke} /> : null}
-      {!karaoke && props.cover ? <DockedCover {...props.cover} /> : null}
+      {!karaoke && props.cover ? (
+        <DockedCover {...props.cover} isPinned={!isReady} />
+      ) : null}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {props.status === 'loading' ? (
           <Notice>Looking up lyrics…</Notice>
         ) : null}
-        {props.status === 'empty' ? (
+        {props.status === 'empty' || props.status === 'error' ? (
           <NoLyrics title={props.trackTitle} onRetry={props.onRetry} />
-        ) : null}
-        {props.status === 'error' ? (
-          <Notice onRetry={props.onRetry}>Couldn't load the lyrics</Notice>
         ) : null}
         {isReady ? (
           <LyricsList

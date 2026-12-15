@@ -76,6 +76,18 @@ describe('LyricsStageView', () => {
     expect(html).toContain('YOASOBI · [Oshi no Ko]')
   })
 
+  it('keeps the cover and title while lyrics load, fail or are missing', () => {
+    const cover = { title: 'Idol', artist: 'YOASOBI', artworkUrl: '/c' }
+    for (const status of ['loading', 'empty', 'error'] as const) {
+      const html = stage({ status, lines: [], cover })
+      expect(html).toContain('data-lyrics-cover')
+      expect(html).toContain('Idol')
+      // No lyrics to read: phones keep the cover too.
+      expect(html).not.toContain('max-sm:hidden')
+    }
+    expect(stage({ cover })).toContain('max-sm:hidden')
+  })
+
   it('names the song when it has no lyrics (MusicAudio)', () => {
     const html = stage({ status: 'empty', lines: [], trackTitle: 'Idol' })
     expect(html).toContain('>Lyrics<')
@@ -87,9 +99,10 @@ describe('LyricsStageView', () => {
     const empty = stage({ status: 'empty', lines: [] })
     expect(empty).toContain('We don’t have the lyrics for this song yet.')
     expect(empty).toContain('Retry')
-    expect(stage({ status: 'error', lines: [] })).toContain(
-      'Couldn&#x27;t load the lyrics'
-    )
+    // A failed lookup reads like a missing song, never "couldn't load".
+    const failed = stage({ status: 'error', lines: [], trackTitle: 'Idol' })
+    expect(failed).toContain('We don’t have the lyrics for “Idol” yet.')
+    expect(failed).not.toContain('Couldn')
     for (const html of [empty, stage({ status: 'error', lines: [] })])
       expect(html).not.toMatch(/api|caché|cache|request|token|timer/i)
   })
