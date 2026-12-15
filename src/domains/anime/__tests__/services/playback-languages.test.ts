@@ -22,8 +22,14 @@ const source = (overrides: Partial<Source> & { id: string }): Source => ({
   ...overrides,
 })
 
-const track = (id: number, language: string, label: string) => ({
+const track = (
+  id: number,
+  language: string,
+  label: string,
+  provider?: string
+) => ({
   id,
+  ...(provider ? { provider } : {}),
   language,
   label,
   url: `/api/stream/1/1/${'a'.repeat(64)}/vtt/blob${id}`,
@@ -148,5 +154,52 @@ describe('buildPlaybackLanguages', () => {
         subtitles: [],
       })
     ).toEqual([])
+  })
+
+  describe('tracks bound to their source', () => {
+    const sources = [
+      source({ id: '1', provider: 'sun' }),
+      source({ id: '2', provider: 'hop' }),
+      source({ id: '3', provider: 'bee' }),
+    ]
+
+    it('lists a language only on the sources whose provider carries it', () => {
+      const languages = buildPlaybackLanguages({
+        sub: sources,
+        dub: [],
+        subtitles: [
+          track(1, 'es-419', 'Español latinoamericano', 'sun'),
+          track(2, 'es-419', 'Español latinoamericano', 'bee'),
+          track(3, 'zh-Hans', '简体中文', 'hop'),
+          track(4, 'en', 'English', 'bee'),
+          track(5, 'en', 'English', 'sun'),
+          track(6, 'en', 'English', 'hop'),
+        ],
+      })
+
+      expect(
+        languages.map(({ language, sources }) => [language, sources])
+      ).toEqual([
+        ['es-419', ['1', '3']],
+        ['zh-Hans', ['2']],
+        ['en', ['1', '2', '3']],
+      ])
+    })
+
+    it('lets a track no source owns play on every softsub source', () => {
+      const languages = buildPlaybackLanguages({
+        sub: sources,
+        dub: [],
+        subtitles: [
+          track(1, 'tr', 'Türkçe', 'opensubtitles'),
+          track(2, 'nl', 'Nederlands'),
+        ],
+      })
+
+      expect(languages.map(({ sources }) => sources)).toEqual([
+        ['1', '2', '3'],
+        ['1', '2', '3'],
+      ])
+    })
   })
 })
