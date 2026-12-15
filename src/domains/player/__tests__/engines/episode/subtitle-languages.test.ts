@@ -35,3 +35,41 @@ describe('toPlayerSubtitles', () => {
     ).toHaveLength(2)
   })
 })
+
+describe('toPlayerSubtitles bound to the source', () => {
+  const tracks = [
+    {
+      id: 1,
+      provider: 'kiwi',
+      language: 'en',
+      label: 'English',
+      url: '/kiwi-en',
+    },
+    {
+      id: 2,
+      provider: 'arc',
+      language: 'en',
+      label: 'English',
+      url: '/arc-en',
+    },
+    {
+      id: 3,
+      provider: 'opensubtitles',
+      language: 'es',
+      label: 'Español',
+      url: '/os-es',
+    },
+  ]
+
+  it('takes the track of the playing source for each language', () => {
+    const picked = toPlayerSubtitles(tracks, 'en', 'arc')
+    expect(picked.map(({ src }) => src)).toEqual(['/arc-en', '/os-es'])
+    expect(picked[0]?.default).toBe(true)
+  })
+
+  it('falls back to the first track in server order', () => {
+    expect(
+      toPlayerSubtitles(tracks, 'en', 'zoro').map(({ src }) => src)
+    ).toEqual(['/kiwi-en', '/os-es'])
+  })
+})

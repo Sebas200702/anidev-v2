@@ -37,5 +37,11 @@ export const cachedEpisodePlaybackSchema = z.object({
   complete: z.boolean(),
   storedAt: z.number(),
   sources: z.array(cachedSourceSchema),
-  subtitles: z.array(z.object({ language: z.string(), src: z.string() })),
+  subtitles: z.array(
+    z.object({
+      provider: z.string().min(1).optional().catch(undefined),
+      language: z.string(),
+      src: z.string(),
+    })
+  ),
 })
