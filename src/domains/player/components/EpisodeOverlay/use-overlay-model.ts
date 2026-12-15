@@ -10,8 +10,6 @@
  * after the viewer cancelled the card; with it off the card only suggests.
  */
 import type { EpisodeDockLinks } from '@player/components/EpisodeDockBar'
-import { playNextEpisode } from '@player/components/EpisodeDockBar/next-episode'
-import { RESUME_ASK_MS, RESUME_TICKET_MS } from '@player/constants'
 import {
   createSkipVisibility,
   resolveSkipAction,
@@ -29,11 +27,11 @@ import {
 } from '@player/stores/use-player-store'
 import { buildSections, chapterLabel } from '@player/utils/episode-bar'
 import { formatClock } from '@player/utils/format-time'
-import { isNextCardDue, nextCardCountdown } from '@player/utils/next-card'
 import { decideAutoSkip, isSkipButtonShown } from '@player/utils/skip-policy'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { EpisodeOverlayViewProps } from './EpisodeOverlayView'
-import { useCountdown } from './use-countdown'
+import { useNextCard } from './use-next-card'
+import { useResumePrompt } from './use-resume-prompt'
 
 /** Props for the overlay view plus the pointer hook of its wrapper. */
 export interface OverlayModel {
@@ -49,7 +47,6 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
   const duration = usePlaybackDuration()
   const session = useEpisodeSession((state) => state)
   const [isSkipVisible, setIsSkipVisible] = useState(false)
-  const [isNextDismissed, setIsNextDismissed] = useState(false)
   const skip = useMemo(() => createSkipVisibility(setIsSkipVisible), [])
   useEffect(() => skip.dispose, [skip])
 
@@ -61,51 +58,13 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
   }, [segmentKey, skip])
 
   const { prompt, savedAt } = session.resume
-  useEffect(() => {
-    if (prompt !== 'ticket') return
-    const timer = setTimeout(episodeControls.dismissResume, RESUME_TICKET_MS)
-    return () => clearTimeout(timer)
-  }, [prompt])
-  const [isAskHeld, setIsAskHeld] = useState(false)
-  const ask = useCountdown(
-    RESUME_ASK_MS,
-    prompt === 'ask',
-    episodeControls.dismissResume,
-    isAskHeld
-  )
-  useEffect(() => {
-    if (prompt !== 'ask') setIsAskHeld(false)
-  }, [prompt])
-  const isNextDue = isNextCardDue({
+  const { ask, setIsAskHeld } = useResumePrompt(prompt)
+  const { hasNextCard, next, isAutoNext, goNext, dismiss } = useNextCard({
+    links,
     status,
     position,
     duration,
-    hasNext: links.nextHref !== undefined,
   })
-  useEffect(() => {
-    if (!isNextDue) setIsNextDismissed(false)
-  }, [isNextDue])
-  // Mounted into the previous episode's end (a page change): no card until
-  // this episode's playback reports a status of its own.
-  const isStaleEnd = useRef(status === 'ended')
-  if (status !== 'ended') isStaleEnd.current = false
-  const hasNextCard = isNextDue && !isNextDismissed && !isStaleEnd.current
-  const goNext = () => playNextEpisode(links)
-  const next = nextCardCountdown(position, duration)
-  const isEnded = status === 'ended'
-  const isAutoNext = usePlayerStore(
-    (state) => state.prefs.video.autoEnqueueNext
-  )
-  // Advance on the end seen here, not on mounting into an `ended` status:
-  // the next page's overlay mounts while the store still reports the last
-  // episode's end, and advancing then would chain episode after episode.
-  const wasEnded = useRef(isEnded)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: fires on the end, once
-  useEffect(() => {
-    const hasJustEnded = isEnded && !wasEnded.current
-    wasEnded.current = isEnded
-    if (hasJustEnded && hasNextCard && isAutoNext) goNext()
-  }, [isEnded])
 
   const label = segment ? chapterLabel(segment.title) : undefined
   const action = segment
@@ -158,7 +117,7 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
             remaining: next.remaining,
             isAuto: isAutoNext,
             onPlay: goNext,
-            onCancel: () => setIsNextDismissed(true),
+            onCancel: dismiss,
           }
         : undefined,
     },
