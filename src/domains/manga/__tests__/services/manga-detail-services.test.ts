@@ -138,7 +138,7 @@ describe('manga detail cache wiring', () => {
   it('caches the full payload under manga:full:<id>', async () => {
     await mangaFullService.getMangaFullByMalId(2)
     await expectStaleCacheWiring(cache.withStaleCache, cache, {
-      key: 'manga:full:2',
+      key: 'manga:full:v2:2',
       ttlSeconds: CacheTtl.Medium,
       staleTtlSeconds: CacheTtl.Stale,
     })

@@ -31,10 +31,19 @@ describe('manga detail view', () => {
         ],
       },
     ])
-    expect(character).toMatchObject({ malId: 422, name: 'Guts', role: 'Main' })
+    expect(character).toMatchObject({
+      malId: 422,
+      name: 'Guts',
+      role: 'Main',
+      url: '/character/422/guts',
+    })
     expect(character?.voiceActors?.[0]).toMatchObject({
       language: 'Japanese',
-      person: { malId: 9, name: 'Nakata, Jouji' },
+      person: {
+        malId: 9,
+        name: 'Nakata, Jouji',
+        url: '/staff/9/jouji-nakata',
+      },
     })
   })
 
@@ -45,6 +54,7 @@ describe('manga detail view', () => {
       { staffId: 1, name: 'Miura, Kentarou', role: 'Art', imageUrl: '' },
     ])
     expect(credits).toHaveLength(1)
+    expect(credits[0]?.person.url).toBe('/staff/1/kentarou-miura')
     expect(credits[0]?.positions).toEqual(['Story', 'Art'])
   })
 

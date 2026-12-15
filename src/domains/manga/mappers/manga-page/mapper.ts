@@ -9,6 +9,7 @@
  */
 import type { AnimeCharacter, AnimeStaff } from '@anime/types'
 import type { MangaFullDetails } from '@manga/types'
+import { buildCharacterHref, buildPersonHref } from '@people/utils/people-href'
 import { CAST_ROLE_ORDER } from './constants'
 
 const roleRank = (role: string): number => {
@@ -35,7 +36,10 @@ export const mapMangaCharacters = (
     )
     .map(({ character }) => ({
       malId: character.characterId,
-      url: `/characters/${character.characterId}`,
+      url: buildCharacterHref({
+        malId: character.characterId,
+        name: character.name,
+      }),
       name: character.name,
       role: character.role,
       imageUrl: character.imageUrl,
@@ -44,7 +48,7 @@ export const mapMangaCharacters = (
         language: actor.language,
         person: {
           malId: actor.staffId,
-          url: `/people/${actor.staffId}`,
+          url: buildPersonHref({ malId: actor.staffId, name: actor.name }),
           name: actor.name,
           imageUrl: actor.imageUrl,
         },
@@ -63,7 +67,12 @@ export const mapMangaStaff = (
   const people = new Map<number, AnimeStaff>()
   for (const { staffId, name, role, imageUrl } of staff) {
     const entry = people.get(staffId) ?? {
-      person: { malId: staffId, url: `/people/${staffId}`, name, imageUrl },
+      person: {
+        malId: staffId,
+        url: buildPersonHref({ malId: staffId, name }),
+        name,
+        imageUrl,
+      },
       positions: [],
     }
     if (role && !entry.positions.includes(role)) entry.positions.push(role)

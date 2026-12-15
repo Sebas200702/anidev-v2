@@ -9,9 +9,10 @@
  *
  * @remarks
  * The stale copy of each lives under the same key with a `:stale` suffix.
+ * `full` is `v2`: relation urls carry the canonical slug.
  */
 export const mangaDetailCacheKeys = {
   detail: (mangaId: number) => `manga:detail:${mangaId}`,
-  full: (mangaId: number) => `manga:full:${mangaId}`,
+  full: (mangaId: number) => `manga:full:v2:${mangaId}`,
   related: (mangaId: number) => `manga:related:v2:${mangaId}`,
 }

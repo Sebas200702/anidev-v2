@@ -6,6 +6,7 @@
 import type { AnimeCharacter, CharacterVoiceActorDB } from '@anime/types'
 import { config } from '@/config'
 import { buildMediaUrl } from '@media/mappers/media-url'
+import { buildCharacterHref, buildPersonHref } from '@people/utils/people-href'
 import { DomainError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import type { MapAnimeCharactersInput } from './types'
@@ -25,7 +26,7 @@ import type { MapAnimeCharactersInput } from './types'
  * **Voice actors:** Skips voice rows whose `staffId` is missing from `staffMap`
  * (partial sync) rather than failing.
  *
- * **URLs:** Character page `/characters/{id}`; staff poster URLs via CDN helper.
+ * **URLs:** Character page `/character/{id}/{slug}` and voice actor page `/staff/{id}/{slug}` (absolute); poster URLs via CDN helper.
  *
  * @see {@link animeCharacterService}
  */
@@ -64,7 +65,7 @@ export const mapAnimeCharacters = ({
       voices.push({
         person: {
           malId: person.malId,
-          url: `${config.baseUrl}/people/${person.malId}`,
+          url: `${config.baseUrl}${buildPersonHref(person)}`,
           name: person.name,
           imageUrl: buildMediaUrl({
             entity: 'staff',
@@ -80,7 +81,7 @@ export const mapAnimeCharacters = ({
 
     return {
       malId: character.malId,
-      url: `${config.baseUrl}/characters/${character.malId}`,
+      url: `${config.baseUrl}${buildCharacterHref(character)}`,
       name: character.name,
       role: ref.role,
       imageUrl: buildMediaUrl({

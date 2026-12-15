@@ -35,7 +35,7 @@ describe('mapAnimeStaff', () => {
       malId: 5,
       name: 'Ann',
       imageUrl: 'img:5',
-      url: 'https://anidev.test/people/5',
+      url: 'https://anidev.test/staff/5/ann',
     })
   })
 

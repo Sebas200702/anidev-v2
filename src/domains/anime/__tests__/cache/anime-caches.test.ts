@@ -28,7 +28,7 @@ beforeEach(() => {
 
 describe('animeFullCache', () => {
   it('versions the key so payloads without theme covers are not served', () => {
-    expect(animeFullCache.key(5114)).toBe('anime:full:v5:5114')
+    expect(animeFullCache.key(5114)).toBe('anime:full:v6:5114')
   })
 
   it('builds a deterministic key and reads/writes through the client', async () => {
@@ -49,6 +49,10 @@ describe('animeFullCache', () => {
 })
 
 describe('animeCharacterCache', () => {
+  it('versions the key so payloads with legacy urls are not served', () => {
+    expect(animeCharacterCache.key(1)).toBe('anime:characters:v2:1')
+  })
+
   it('delegates get/set with the character key', async () => {
     const key = animeCharacterCache.key(1)
     await animeCharacterCache.get(1)
@@ -64,6 +68,10 @@ describe('animeCharacterCache', () => {
 })
 
 describe('animeStaffCache', () => {
+  it('versions the key so payloads with legacy urls are not served', () => {
+    expect(animeStaffCache.key(1)).toBe('anime:staff:v2:1')
+  })
+
   it('delegates get/set with the staff key', async () => {
     const key = animeStaffCache.key(1)
     await animeStaffCache.get(1)

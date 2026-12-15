@@ -6,7 +6,7 @@
  * Read-through cache for {@link AnimeCharacter} arrays from
  * {@link animeCharacterService.getAnimeCharacters}.
  *
- * **Key format:** `anime:characters:{malId}`
+ * **Key format:** `anime:characters:v2:{malId}`
  *
  * **TTL:** `CacheTtl.Long` (86400 s) — cast/voice credits change rarely;
  * longer TTL reduces join queries across `anime_character`, `character`, and
@@ -30,15 +30,15 @@ export const animeCharacterCache = {
    * Builds the Redis cache key for an anime character list.
    *
    * @param malId - MyAnimeList identifier of the parent anime
-   * @returns `anime:characters:{malId}`
+   * @returns `anime:characters:v2:{malId}`
    *
    * @example
    * ```typescript
-   * animeCharacterCache.key(1) // 'anime:characters:1'
+   * animeCharacterCache.key(1) // 'anime:characters:v2:1'
    * ```
    */
   key(malId: number) {
-    return `${CacheKeyPrefix.AnimeCharacters}:${malId}`
+    return `${CacheKeyPrefix.AnimeCharacters}:v2:${malId}`
   },
 
   /**

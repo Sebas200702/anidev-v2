@@ -67,7 +67,7 @@ describe('mapAnimeCharacters', () => {
       malId: 100,
       name: 'Naruto',
       role: 'Main',
-      url: 'https://anidev.test/characters/100',
+      url: 'https://anidev.test/character/100/naruto',
       imageUrl: 'img:character:100',
       about: 'A ninja.',
       nameKanji: 'ナルト',
@@ -86,7 +86,7 @@ describe('mapAnimeCharacters', () => {
       {
         person: {
           malId: 500,
-          url: 'https://anidev.test/people/500',
+          url: 'https://anidev.test/staff/500/junko-takeuchi',
           name: 'Junko Takeuchi',
           imageUrl: 'img:staff:500',
         },

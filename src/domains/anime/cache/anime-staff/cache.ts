@@ -6,7 +6,7 @@
  * Read-through cache for {@link AnimeStaff} arrays from
  * {@link animeStaffService.getAnimeStaff}.
  *
- * **Key format:** `anime:staff:{malId}`
+ * **Key format:** `anime:staff:v2:{malId}` (`v2`: canonical slug person urls)
  *
  * **TTL:** `CacheTtl.Long` (86400 s) — production credits are stable; daily
  * refresh is sufficient for staff listings.
@@ -26,10 +26,10 @@ export const animeStaffCache = {
    * Builds the Redis cache key for an anime staff list.
    *
    * @param malId - Parent anime MAL ID
-   * @returns `anime:staff:{malId}`
+   * @returns `anime:staff:v2:{malId}`
    */
   key(malId: number) {
-    return `${CacheKeyPrefix.AnimeStaff}:${malId}`
+    return `${CacheKeyPrefix.AnimeStaff}:v2:${malId}`
   },
 
   /**

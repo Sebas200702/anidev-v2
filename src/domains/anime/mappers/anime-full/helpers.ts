@@ -13,6 +13,7 @@ import type {
   AnimeTitleSynonymDB,
 } from '@anime/types'
 import { config } from '@/config'
+import { buildCatalogHref } from '@utils/entity-route'
 import type { RelationGroup } from './helpers.types'
 
 export type { RelationGroup } from './helpers.types'
@@ -71,11 +72,12 @@ export const groupAnimeRelations = (
       if (!acc[key]) {
         acc[key] = { relation: key, entry: [] }
       }
+      const title =
+        relationData.find((a) => a.malId === rel.relatedAnimeId)?.title ?? ''
       acc[key].entry.push({
         relatedId: rel.relatedAnimeId,
-        title:
-          relationData.find((a) => a.malId === rel.relatedAnimeId)?.title ?? '',
-        url: `${config.baseUrl}/anime/${rel.relatedAnimeId}`,
+        title,
+        url: `${config.baseUrl}${buildCatalogHref('anime', rel.relatedAnimeId, title)}`,
       })
       return acc
     }, {})

@@ -80,7 +80,7 @@ describe('groupAnimeRelations', () => {
           {
             relatedId: 2,
             title: 'Shippuden',
-            url: 'https://anidev.test/anime/2',
+            url: 'https://anidev.test/anime/2/shippuden',
           },
           { relatedId: 3, title: '', url: 'https://anidev.test/anime/3' },
         ],
