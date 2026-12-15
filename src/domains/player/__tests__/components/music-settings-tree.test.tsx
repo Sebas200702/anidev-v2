@@ -61,11 +61,7 @@ describe('buildMusicSettingsTree', () => {
       mode: 'audio',
       versions: [1],
     })
-    expect(rowsOf(tree).map(({ id }) => id)).toEqual([
-      'mode',
-      'sound',
-      'sleep',
-    ])
+    expect(rowsOf(tree).map(({ id }) => id)).toEqual(['mode', 'sound', 'sleep'])
   })
 
   it('keeps Video visible but disabled when the song has none', () => {
