@@ -42,6 +42,21 @@ const getStoreHref = (state = playerStore.getState()): string | undefined => {
 export const willQueueFollow = (href: string): boolean =>
   getStoreHref() === href
 
+/**
+ * The page is on its way to the current episode's or chapter's page (the
+ * queue advanced within the work). Tracks are left out: a song card played
+ * on a track page stays the mini-player until its page opens.
+ */
+export const isQueueFollowing = (): boolean => {
+  const state = playerStore.getState()
+  const uid = getCurrentUid(state.queue)
+  const kind = uid === undefined ? undefined : state.queue.items[uid]?.kind
+  return (
+    (kind === 'episode' || kind === 'manga') &&
+    getStoreHref(state) !== undefined
+  )
+}
+
 /** Subscribes the follow rule to the store; returns the unsubscribe. */
 export const startQueueFollow = (
   navigate: (href: string) => unknown = navigateLazily

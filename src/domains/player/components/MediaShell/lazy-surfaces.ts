@@ -49,16 +49,6 @@ export const EnhanceHost = lazy(() =>
     default: m.EnhanceHost,
   }))
 )
-export const EnhanceSettingsPanel = lazy(() =>
-  import('@player/components/EnhanceSettings').then((m) => ({
-    default: m.EnhanceSettingsPanel,
-  }))
-)
-export const PrefsPanel = lazy(() =>
-  import('@player/components/PrefsPanel').then((m) => ({
-    default: m.PrefsPanel,
-  }))
-)
 export const LyricsStage = lazy(() =>
   import('@player/components/LyricsStage').then((m) => ({
     default: m.LyricsStage,
@@ -79,8 +69,8 @@ export const SubtitleOverlay = lazy(() =>
     default: m.SubtitleOverlay,
   }))
 )
-export const SubtitleStylePanel = lazy(() =>
-  import('@player/components/SubtitleStylePanel').then((m) => ({
-    default: m.SubtitleStylePanel,
+export const KindSettings = lazy(() =>
+  import('@player/components/SettingsAside/KindSettings').then((m) => ({
+    default: m.KindSettings,
   }))
 )

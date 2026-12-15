@@ -1,39 +1,34 @@
 ---
 /**
  * MangaReaderPartsShowcase — static render of the reader's overlays
- * (chapter-end card, thumbnail tray, settings sheet) for `/showcase`.
+ * (chapter-end card, thumbnail tray, immersive bars) for `/showcase`.
  *
  * @module domains/player/components/MangaReader/MangaReaderPartsShowcase
  */
-import { DEFAULT_VISUAL } from '@player/utils/manga-visual'
 import { mangaPagesFixture } from '../../fixtures'
 import { ChapterEndCard } from './ChapterEndCard'
 import { EmptyChapter } from './EmptyChapter'
 import { ImmersiveShowcase } from './ImmersiveShowcase'
 import { PageErrorShowcase } from './PageErrorShowcase'
 import { ProgressRail } from './ProgressRail'
-import { SettingsSheet } from './SettingsSheet'
 import { ThumbnailTray } from './ThumbnailTray'
 
 interface Props {
   part:
     | 'end'
     | 'tray'
-    | 'settings'
     | 'immersive'
     | 'hidden-chrome'
     | 'empty'
     | 'page-error'
   direction?: 'rtl' | 'ltr' | 'vertical'
   isTrayOpen?: boolean
-  isReducedMotion?: boolean
 }
 
 const {
   part,
   direction = 'rtl',
   isTrayOpen = false,
-  isReducedMotion = false,
 } = Astro.props as Props
 const noop = () => {}
 ---
@@ -56,21 +51,6 @@ const noop = () => {}
         position={3}
         direction="rtl"
         onSeek={noop}
-      />
-    )
-  }
-  {
-    part === 'settings' && (
-      <SettingsSheet
-        visual={DEFAULT_VISUAL}
-        animation="fade"
-        isReducedMotion={isReducedMotion}
-        onVisual={noop}
-        onAnimation={noop}
-        isEnhanced={false}
-        onEnhance={noop}
-        onOpenImagePrefs={noop}
-        onClose={noop}
       />
     )
   }

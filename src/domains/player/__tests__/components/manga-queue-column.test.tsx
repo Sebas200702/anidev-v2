@@ -44,26 +44,16 @@ describe('getQueueRows for a manga queue', () => {
     expect(rows.upcoming[0]?.label).toBe('MANGA')
   })
 
-  it('exposes the source manga and the next chapter card', () => {
+  it('exposes the source manga, without a separate next chapter card', () => {
     const rows = getQueueRows(mangaQueue())
     expect(rows.playingFrom).toBe('Berserk')
-    expect(rows.upNext).toMatchObject({
-      title: 'Berserk · Ch. 2',
-      chapterLabel: 'CH. 2',
-      artworkUrl: '/cover-2.jpg',
-    })
+    expect(rows).not.toHaveProperty('upNext')
     expect(rows.summary).toBe('3 items')
   })
 
   it('leaves music queues without manga extras', () => {
     const rows = getQueueRows(run([{ type: 'enqueue', item: makeItem('a') }]))
     expect(rows.playingFrom).toBeUndefined()
-    expect(rows.upNext).toBeUndefined()
-  })
-
-  it('has no card on the last chapter', () => {
-    const queue = run([{ type: 'enqueue', item: chapter(9) }])
-    expect(getQueueRows(queue).upNext).toBeUndefined()
   })
 })
 

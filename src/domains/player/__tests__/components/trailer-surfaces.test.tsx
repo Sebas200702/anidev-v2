@@ -22,44 +22,23 @@ describe('TrailerDockBarView', () => {
     duration: 90,
     positionLabel: '00:48',
     durationLabel: '01:30',
-    queueCount: 2,
+    summary: 'Sub ES / 1× / 720p',
     isMuted: false,
-    rate: 1,
-    rates: [1, 2],
     youtubeUrl: 'https://www.youtube.com/watch?v=tR8YH0G67Rk',
     onToggle: noop,
     onSeek: noop,
-    onPrevious: noop,
-    onNext: noop,
     onToggleMute: noop,
-    onQueue: noop,
-    onSetRate: noop,
-    onSetCaptions: noop,
+    onSettings: noop,
   }
 
-  it('offers speed, an informational quality chip and the way out', () => {
-    const html = renderToStaticMarkup(
-      <TrailerDockBarView {...base} qualityHeight={720} />
-    )
-    expect(html).toContain('YouTube · 720p')
-    expect(html).toContain('Open on YouTube')
+  it('orders volume │ gear, YouTube, as the trailer figure', () => {
+    const html = renderToStaticMarkup(<TrailerDockBarView {...base} />)
     expect(html).toContain('href="https://www.youtube.com/watch?v=tR8YH0G67Rk"')
-    expect(html).toContain('Speed')
-    expect(html).not.toMatch(/aria-label="Quality"/)
-  })
-
-  it('disables subtitles with a reason when YouTube offers none', () => {
-    const html = renderToStaticMarkup(<TrailerDockBarView {...base} />)
-    expect(html).toContain('Subs')
-    expect(html).toContain('aria-disabled="true"')
-    expect(html).toContain('This video has no subtitles')
-  })
-
-  it('keeps the tickets reachable on small screens through "More"', () => {
-    const html = renderToStaticMarkup(<TrailerDockBarView {...base} />)
-    expect(html).toContain('More')
-    expect(html).toContain('aria-haspopup="menu"')
-    expect(html).toContain('max-sm:hidden')
+    expect(html.indexOf('aria-label="Settings"')).toBeLessThan(
+      html.indexOf('Open in YouTube')
+    )
+    expect(html).toContain('Sub ES / 1× / 720p')
+    expect(html).not.toContain('aria-haspopup="menu"')
   })
 
   it('shows the fullscreen button last only when it can be used', () => {
@@ -69,9 +48,8 @@ describe('TrailerDockBarView', () => {
     const html = renderToStaticMarkup(
       <TrailerDockBarView {...base} onFullscreen={noop} />
     )
-    expect(html).toContain('aria-label="Fullscreen"')
     expect(html.lastIndexOf('Fullscreen')).toBeGreaterThan(
-      html.lastIndexOf('Queue, 2')
+      html.lastIndexOf('aria-label="Settings"')
     )
   })
 })

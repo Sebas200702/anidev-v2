@@ -22,7 +22,6 @@ const bar = (change: object = {}) =>
       onToggleMute={noop}
       onVolume={noop}
       onToggleLyrics={noop}
-      onMode={noop}
       onExit={noop}
     />
   )

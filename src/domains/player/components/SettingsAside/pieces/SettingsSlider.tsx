@@ -1,0 +1,42 @@
+/**
+ * SettingsSlider — a labelled range of the settings aside with its value.
+ *
+ * @module domains/player/components/SettingsAside/pieces/SettingsSlider
+ */
+export interface SettingsSliderProps {
+  label: string
+  hint?: string
+  value: number
+  min: number
+  max: number
+  step: number
+  unit: string
+  onChange: (value: number) => void
+}
+
+export function SettingsSlider(props: Readonly<SettingsSliderProps>) {
+  return (
+    <label className="flex flex-col gap-2 px-3 py-2.5">
+      <span className="flex items-baseline justify-between gap-3">
+        <span className="text-sm font-semibold text-neutral-100">
+          {props.label}
+        </span>
+        <span className="font-label text-brand-300 text-[11px] tracking-[0.12em] tabular-nums">
+          {props.value} {props.unit}
+        </span>
+      </span>
+      {props.hint ? (
+        <span className="text-xs text-neutral-400">{props.hint}</span>
+      ) : null}
+      <input
+        type="range"
+        min={props.min}
+        max={props.max}
+        step={props.step}
+        value={props.value}
+        onChange={(event) => props.onChange(Number(event.target.value))}
+        className="accent-brand-300 focus-visible:outline-focus w-full cursor-pointer focus-visible:outline-2"
+      />
+    </label>
+  )
+}

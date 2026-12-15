@@ -52,7 +52,7 @@ export const artistDetailService = {
    */
   getDetail(id: number): Promise<StaleResult<ArtistDetail>> {
     return withArtistDetailCache(
-      artistDetailCacheKey('detail:v2', id),
+      artistDetailCacheKey('detail:v3', id),
       CacheTtl.Medium,
       () => loadDetail(id)
     )

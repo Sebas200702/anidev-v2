@@ -1,13 +1,13 @@
 /**
- * Subtitles, Image and Shortcuts sections (FIG. 15, 16-17, 18).
+ * Subtitle style and keyboard shortcuts sections, shown as settings aside
+ * levels.
  *
  * @module domains/player/components/PrefsPanel/OtherSections
  */
 import { SubtitleStyleFields } from '@player/components/SubtitleStylePanel/SubtitleStyleFields'
-import type { BannerState } from '@player/utils/enhance-menu'
 import { SHORTCUT_GROUPS } from '@player/utils/prefs-sections'
 import { styleToCss } from '@player/utils/subtitle-style'
-import type { PrefsSectionProps } from './PlaybackSection'
+import type { PrefsViewProps as PrefsSectionProps } from '@player/components/SettingsAside/views/PlaybackView'
 import { Group, Row } from './rows'
 
 /** Style controls over a live sample line. */
@@ -49,46 +49,6 @@ export function SubtitlesSection({
         YouTube subtitles are controlled by YouTube: here you can only turn them
         on or change their language.
       </p>
-    </div>
-  )
-}
-
-const BANNER_COPY: Record<BannerState, string> = {
-  checking: 'Checking whether your device can apply image filters…',
-  ready:
-    'Image filters are available. They use your graphics card and apply live. Off by default.',
-  unsupported:
-    'Your device cannot apply image filters. The video plays unprocessed.',
-  remote: 'Filters are paused while the video plays on another screen.',
-}
-
-/** Props of {@link ImageSection}. */
-export interface ImageSectionProps {
-  banner: BannerState
-  isEnabled: boolean
-  onOpen: () => void
-}
-
-/** Entry to the image settings panel, with the device status. */
-export function ImageSection({
-  banner,
-  isEnabled,
-  onOpen,
-}: Readonly<ImageSectionProps>) {
-  return (
-    <div className="flex flex-col pt-2">
-      <p data-image-banner className="py-3 text-sm text-neutral-100">
-        {BANNER_COPY[banner]}
-      </p>
-      <Row label="Image filters" hint={isEnabled ? 'On now.' : 'Off.'}>
-        <button
-          type="button"
-          onClick={onOpen}
-          className="button-secondary focus-visible:outline-focus h-9 cursor-pointer px-3 text-xs focus-visible:outline-2"
-        >
-          Open image settings
-        </button>
-      </Row>
     </div>
   )
 }

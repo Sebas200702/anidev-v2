@@ -5,6 +5,7 @@
  * @remarks
  * 300px wide, `surface/92` fill, 2px `neutral-700` border; the countdown is a
  * thin accent line (top of the resume card, bottom of the next thumbnail). Copy is plain product language.
+ * With auto-play next off the next card only suggests: no countdown.
  */
 import {
   CardShell,
@@ -20,6 +21,8 @@ export interface NextEpisodeCardProps {
   imageUrl?: string
   seconds: number
   remaining: number
+  /** Auto-play next is on: the countdown runs and the episode follows. */
+  isAuto?: boolean
   onPlay: () => void
   onCancel: () => void
 }
@@ -31,6 +34,7 @@ export function NextEpisodeCard({
   imageUrl,
   seconds,
   remaining,
+  isAuto = true,
   onPlay,
   onCancel,
 }: Readonly<NextEpisodeCardProps>) {
@@ -41,11 +45,13 @@ export function NextEpisodeCard({
           {imageUrl ? (
             <img src={imageUrl} alt="" className="size-full object-cover" />
           ) : null}
-          <i
-            aria-hidden="true"
-            style={{ width: `${Math.max(remaining, 0) * 100}%` }}
-            className="bg-brand-300 absolute bottom-0 left-0 block h-0.75"
-          />
+          {isAuto ? (
+            <i
+              aria-hidden="true"
+              style={{ width: `${Math.max(remaining, 0) * 100}%` }}
+              className="bg-brand-300 absolute bottom-0 left-0 block h-0.75"
+            />
+          ) : null}
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="font-label text-editorial-ink text-[10px] tracking-[0.16em] whitespace-nowrap uppercase">
@@ -62,7 +68,7 @@ export function NextEpisodeCard({
           className={`${LIGHT_TICKET} ${COMPACT_TICKET} flex-1 justify-center`}
           onClick={onPlay}
         >
-          Play now · {seconds} s
+          {isAuto ? `Play now · ${seconds} s` : 'Play next'}
         </button>
         <button
           type="button"

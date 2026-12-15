@@ -24,3 +24,30 @@ export const getQualityLabel = (height?: number): string => {
   if (!height) return 'YouTube · —'
   return `YouTube · ${height}p${height >= HD_HEIGHT ? ' HD' : ''}`
 }
+
+/**
+ * Right side of the trailer meta line, as the trailer figure draws it:
+ * `YouTube · 720p / Sub ES / 1×`; subtitles only when the video has some,
+ * the quality once YouTube reports it.
+ */
+export const buildTrailerSummary = ({
+  rate,
+  captions,
+  qualityHeight,
+}: {
+  rate: number
+  captions?: CaptionsState
+  qualityHeight?: number
+}): string => {
+  const hasTracks = (captions?.tracks.length ?? 0) > 0 || captions?.active
+  const subtitles = captions?.active
+    ? `Sub ${(captions.active.split('-')[0] ?? '').toUpperCase()}`
+    : 'Sub off'
+  return [
+    qualityHeight ? `YouTube · ${qualityHeight}p` : 'YouTube',
+    hasTracks ? subtitles : undefined,
+    getSpeedLabel(rate),
+  ]
+    .filter(Boolean)
+    .join(' / ')
+}

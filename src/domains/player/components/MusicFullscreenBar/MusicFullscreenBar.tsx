@@ -13,8 +13,8 @@ import { QueueColumn } from '@player/components/QueueColumn'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { MusicLoopMarkers } from '@player/components/MusicExtras'
 import { dispatch } from '@player/commands'
-import { musicControls, useMusicSession } from '@player/engines/audio/session'
 import { playbackControls } from '@player/services/coordinator'
+import { useSettingsAside } from '@player/services/settings-aside'
 import {
   selectUpcomingUids,
   useCurrentItem,
@@ -55,13 +55,13 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
   const status = usePlaybackStatus()
   const position = usePlaybackPosition()
   const duration = usePlaybackDuration()
-  const session = useMusicSession((state) => state)
   const isMuted = usePlayerStore((state) => state.prefs.isMuted)
   const volume = usePlayerStore((state) => state.prefs.volume)
   const isLyricsVisible = useLyricsPrefs((state) => state.isVisible)
   const upcoming = usePlayerStore((state) => selectUpcomingUids(state).length)
   const [isQueueOpen, setIsQueueOpen] = useState(false)
   const isIdle = useIdle(IDLE_MS)
+  const isSettingsOpen = useSettingsAside((state) => state.isOpen)
   if (item?.kind !== 'music') return null
   return createPortal(
     <MusicFullscreenBarView
@@ -70,14 +70,12 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
       duration={duration}
       positionLabel={formatClock(position)}
       durationLabel={formatClock(duration)}
-      mode={session.mode}
-      hasVideo={session.hasVideo}
-      isSwitching={session.isSwitching}
-      pendingMode={session.pendingMode}
       isMuted={isMuted}
       volume={volume}
       isLyricsVisible={isLyricsVisible}
-      isHidden={isIdle && status === 'playing' && !isQueueOpen}
+      isHidden={
+        isIdle && status === 'playing' && !isQueueOpen && !isSettingsOpen
+      }
       queueCount={upcoming + 1}
       isQueueOpen={isQueueOpen}
       onQueue={() => setIsQueueOpen((isOpen) => !isOpen)}
@@ -89,7 +87,7 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
         ) : null
       }
       timelineOverlay={<MusicLoopMarkers />}
-      cast={session.mode === 'video' ? <CastButton /> : undefined}
+      cast={<CastButton />}
       onToggle={playbackControls.toggle}
       onSeek={playbackControls.seek}
       onPrevious={() =>
@@ -105,7 +103,6 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
       onToggleMute={toggleMute}
       onVolume={setVolume}
       onToggleLyrics={() => lyricsPrefsStore.getState().toggleVisible()}
-      onMode={(mode) => void musicControls.setMode(mode)}
       onExit={toggleFullscreen}
     />,
     target

@@ -4,7 +4,7 @@
  * @module shared/components/toolbar/events
  * @remarks
  * The toolbar is vanilla and lives outside the player, so it asks through
- * `window` instead of importing player code (same pattern as the prefs panel).
+ * `window` instead of importing player code.
  */
 
 /** Play / pause the current item. */

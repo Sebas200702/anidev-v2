@@ -23,6 +23,7 @@ import {
   MusicFullscreenBar,
   TrailerFullscreenBar,
 } from './lazy-surfaces'
+import { ChapterArtwork } from '@player/components/MangaReader/ChapterArtwork'
 import type { DockRefs } from './use-dock'
 
 /** What every portal reads from the shell. */
@@ -117,6 +118,9 @@ export function MangaPortals({
         : null}
       {surface && isMangaCurrent && mode === 'mini'
         ? createPortal(<MangaMiniPage />, surface)
+        : null}
+      {dock.artwork && isMangaCurrent && isDocked
+        ? createPortal(<ChapterArtwork />, dock.artwork)
         : null}
     </>
   )

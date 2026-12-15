@@ -132,10 +132,10 @@ describe('music engine loading state of a mode switch', () => {
 })
 
 describe('music engine cast target', () => {
-  it('offers nothing in audio mode and the video once it plays', async () => {
+  it('offers the audio track in audio mode and the video once it plays', async () => {
     const { engine, video, loadItem } = createMusicRig()
     await loadItem()
-    expect(engine.castTarget?.()).toBeUndefined()
+    expect(engine.castTarget?.()?.format).toBe('audio')
 
     await loadItem(videoItem({ version: 2 }))
     video.currentTime = 31

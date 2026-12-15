@@ -6,7 +6,6 @@
  */
 import { TICKET_CLASS, TicketMenu } from '@player/components/TicketMenu'
 import { EpisodeFullscreenBarView } from '@player/components/EpisodeFullscreenBar/EpisodeFullscreenBarView'
-import { ToggleTicket } from '@player/components/MusicTickets/ToggleTicket'
 import { episodeBarFixture } from '@player/fixtures'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
@@ -35,18 +34,6 @@ describe('TicketMenu', () => {
   })
 })
 
-describe('ToggleTicket', () => {
-  it('shows the state only and names the ticket by its label', () => {
-    const html = renderToStaticMarkup(
-      <ToggleTicket icon={<i />} label="Lyrics" isOn onToggle={vi.fn()} />
-    )
-    expect(html).toContain('aria-label="Lyrics"')
-    expect(html).toContain('title="Lyrics"')
-    expect(html).not.toContain('>Lyrics<')
-    expect(html).toContain('ON')
-  })
-})
-
 describe('fullscreen tickets', () => {
   it('drops the border but keeps hover, focus ring and open state', () => {
     expect(TICKET_CLASS).toContain(
@@ -57,7 +44,7 @@ describe('fullscreen tickets', () => {
     expect(TICKET_CLASS).toContain('aria-expanded:bg-brand-950')
   })
 
-  it('marks the ticket row of the fullscreen bar as bare', () => {
+  it('puts the settings gear on the fullscreen bar instead of tickets', () => {
     const html = renderToStaticMarkup(
       <EpisodeFullscreenBarView
         {...episodeBarFixture}
@@ -65,6 +52,9 @@ describe('fullscreen tickets', () => {
         onFullscreen={vi.fn()}
       />
     )
-    expect(html).toContain('data-tickets="bare"')
+    expect(html).not.toContain('data-tickets')
+    expect(html.indexOf('aria-label="Settings"')).toBeLessThan(
+      html.indexOf('aria-label="Picture in picture"')
+    )
   })
 })

@@ -9,7 +9,8 @@
  */
 import { AnimeNotFoundError } from '@anime/errors'
 import { animeService } from '@anime/services/anime'
-import type { AnimeEpisodeDetail } from '@anime/types'
+import { animeFullService } from '@anime/services/anime-full'
+import type { AnimeEpisodeDetail, AnimeFullDetails } from '@anime/types'
 import { animeEpisodesService } from './service'
 
 const EPISODE_PAGE_SIZE = 100
@@ -33,6 +34,8 @@ export type EpisodePageResult =
       kind: 'ok'
       episode: AnimeEpisodeDetail
       anime: Awaited<ReturnType<typeof animeService.getAnimeDetails>>['value']
+      /** Score, studio, format…; `null` when its load failed (the page still renders). */
+      full: AnimeFullDetails | null
       episodeWindow: { list: EpisodeListItem[]; total: number }
     }
 
@@ -77,11 +80,12 @@ export const loadEpisodePage = async (
   input: EpisodePageInput
 ): Promise<EpisodePageResult> => {
   const { malId, episodeNumber } = input
-  const [episodeOutcome, detailsOutcome, windowOutcome] =
+  const [episodeOutcome, detailsOutcome, windowOutcome, fullOutcome] =
     await Promise.allSettled([
       animeEpisodesService.getEpisodeForPage(malId, episodeNumber),
       animeService.getAnimeDetails(malId),
       loadEpisodeWindow(input),
+      animeFullService.getAnimeFullByMalId(malId),
     ])
   if (episodeOutcome.status === 'rejected') return { kind: 'not-found' }
   if (detailsOutcome.status === 'rejected') {
@@ -95,6 +99,7 @@ export const loadEpisodePage = async (
     kind: 'ok',
     episode: episodeOutcome.value.value,
     anime: detailsOutcome.value.value,
+    full: fullOutcome.status === 'fulfilled' ? fullOutcome.value.value : null,
     episodeWindow: windowOutcome.value,
   }
 }

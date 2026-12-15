@@ -1,4 +1,5 @@
 import {
+  buildEpisodeSummary,
   buildDetail,
   buildSections,
   buildHeadline,
@@ -59,5 +60,37 @@ describe('buildSections', () => {
     expect(result.activeSection).toBe(0)
     expect(result.segment).toEqual(chapters[0])
     expect(buildSections(chapters, 1000, 500).segment).toBeUndefined()
+  })
+})
+
+describe('buildEpisodeSummary', () => {
+  it('reads audio, subtitles, quality and speed', () => {
+    expect(
+      buildEpisodeSummary({
+        option: { kind: 'sub', language: 'es-419' },
+        isSubtitleOff: false,
+        quality: 1080,
+        rate: 1,
+      })
+    ).toBe('Audio JA / Sub ES / 1080p / 1×')
+  })
+
+  it('has no subtitles for a dub, or when they are off, and Auto quality', () => {
+    expect(
+      buildEpisodeSummary({
+        option: { kind: 'dub', language: 'es' },
+        isSubtitleOff: false,
+        quality: 'auto',
+        rate: 1.5,
+      })
+    ).toBe('Audio ES / Auto / 1.5×')
+    expect(
+      buildEpisodeSummary({
+        option: { kind: 'sub', language: 'en' },
+        isSubtitleOff: true,
+        quality: 720,
+        rate: 1,
+      })
+    ).toBe('Audio JA / Sub off / 720p / 1×')
   })
 })

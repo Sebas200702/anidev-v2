@@ -8,8 +8,6 @@ import { dispatch, resetTransport } from '@player/commands'
 import { clearUpcoming } from '@player/components/QueueColumn/clear-upcoming'
 import { QueueControls } from '@player/components/QueueColumn/QueueControls'
 import { MiniPlayerView } from '@player/components/MiniPlayer/MiniPlayerView'
-import { useEscapeClose } from '@player/components/PrefsPanel/use-escape-close'
-import { PrefsPanelView } from '@player/components/PrefsPanel/PrefsPanelView'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { act } from 'react'
@@ -21,11 +19,6 @@ import { makeItem } from '../helpers/queue'
 ;(
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true
-
-function EscapeProbe(props: { isOpen: boolean; onClose: () => void }) {
-  useEscapeClose(props.isOpen, props.onClose)
-  return null
-}
 
 let root: Root | undefined
 let host: HTMLElement
@@ -76,21 +69,6 @@ describe('English copy', () => {
     )
     expect(html).toContain('Crossfade')
     expect(html).not.toContain('Fundido')
-  })
-
-  it('titles the preferences navigation in English', () => {
-    const html = renderToStaticMarkup(
-      <PrefsPanelView
-        section="playback"
-        onSection={vi.fn()}
-        onReset={vi.fn()}
-        onClose={vi.fn()}
-      >
-        <p />
-      </PrefsPanelView>
-    )
-    expect(html).not.toContain('Preferencias')
-    expect(html).toContain('>Preferences<')
   })
 })
 
@@ -145,25 +123,5 @@ describe('mini-player progress', () => {
       )
     })
     expect(onSeek).toHaveBeenCalledWith(0.25)
-  })
-})
-
-describe('preferences panel Escape', () => {
-  it('closes from anywhere on the page, not only with focus inside the dialog', () => {
-    const onClose = vi.fn()
-    mount(<EscapeProbe isOpen onClose={onClose} />)
-    document.body.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
-    )
-    expect(onClose).toHaveBeenCalledOnce()
-  })
-
-  it('does nothing while closed', () => {
-    const onClose = vi.fn()
-    mount(<EscapeProbe isOpen={false} onClose={onClose} />)
-    document.body.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
-    )
-    expect(onClose).not.toHaveBeenCalled()
   })
 })

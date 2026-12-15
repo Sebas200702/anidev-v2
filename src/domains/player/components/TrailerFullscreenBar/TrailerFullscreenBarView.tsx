@@ -4,11 +4,12 @@
  * @module domains/player/components/TrailerFullscreenBar/TrailerFullscreenBarView
  * @remarks
  * The fullscreen variant of the trailer bar (shared-patterns 15.6): one row
- * over a bottom scrim with play, mute, the time, "Open on YouTube" and the
- * way out of fullscreen, above the timeline. Presentational; the connected
+ * over a bottom scrim with play, mute, the time │ the settings gear, "Open
+ * on YouTube" and the way out of fullscreen, above the timeline. Presentational; the connected
  * wrapper hides it three seconds after the last pointer movement while the
  * trailer plays.
  */
+import { SettingsGear } from '@player/components/ControlBar'
 import { Timeline } from '@player/components/Timeline'
 import type { PlaybackStatus } from '@player/types'
 import {
@@ -88,12 +89,18 @@ export function TrailerFullscreenBarView(
           {props.positionLabel}{' '}
           <span className="text-neutral-400">/ {props.durationLabel}</span>
         </span>
+        <span
+          aria-hidden="true"
+          data-bar-divider
+          className="mx-1 ml-auto h-6 w-px bg-white/25"
+        />
+        <SettingsGear className="size-11!" />
         <a
           href={props.youtubeUrl}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Open on YouTube"
-          className={`${BUTTON} ml-auto`}
+          className={BUTTON}
         >
           <IconExternalLink {...ICON} />
         </a>

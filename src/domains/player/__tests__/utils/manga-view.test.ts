@@ -4,6 +4,7 @@
  * @module domains/player/__tests__/utils/manga-view
  */
 import {
+  buildMangaSummary,
   formatMetaLine,
   getSections,
   getVisibleIndices,
@@ -119,5 +120,28 @@ describe('getSections', () => {
     ])
     expect(getSections('single', list)).toEqual([1, 1, 1])
     expect(getSections('double', list)).toEqual([1, 2])
+  })
+})
+
+describe('buildMangaSummary', () => {
+  it('reads the language, mode, direction and fit, and zoom off 100%', () => {
+    expect(
+      buildMangaSummary({
+        language: 'es',
+        direction: 'rtl',
+        mode: 'single',
+        fit: 'width',
+        zoom: 1,
+      })
+    ).toBe('ES / Single page / Right to left / Width')
+    expect(
+      buildMangaSummary({
+        language: 'en',
+        direction: 'vertical',
+        mode: 'vertical',
+        fit: 'height',
+        zoom: 1.5,
+      })
+    ).toBe('EN / Continuous vertical / Vertical / Height · 150%')
   })
 })

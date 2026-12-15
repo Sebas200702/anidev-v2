@@ -9,9 +9,10 @@
  * the slots the shell fills. The shell finds it on `astro:page-load` and
  * moves its media layer over the frame; media elements never live here.
  * Music, trailer and episode items also get the slot for their docked bar
- * (audio bar, trailer bar plus link field, episode bar); music and trailers
- * add the side queue column (stacked under `lg`) unless `isQueueHidden`
- * (a trailer inside the anime page, where the queue opens as the drawer).
+ * (audio bar, trailer bar plus link field, episode bar). Every kind adds the
+ * side queue column — sticky at the full viewport height from `lg`, only its
+ * groups scroll — unless `isQueueHidden` (a trailer inside the anime page,
+ * where the queue opens as the drawer).
  * Manga items get a taller reading frame, the slot for the page bar and the
  * queue column too. The default slot renders under the bar in the player
  * column (the chapter page puts its title block there). An episode page passes its
@@ -21,20 +22,16 @@
  * `idle` (the "Play" overlay shows until the item is loaded) or `active`
  * (this item is the current one).
  */
-import { IconPlayerPlayFilled } from '@tabler/icons-react'
-import { MediaPlaceholder } from '@components/media-placeholder'
-import Picture from '@components/picture/picture.astro'
-import { renderUpcomingItems } from '@player/components/QueueColumn/markup'
+import {
+  getPageColumnProps,
+  getPageSeedItems,
+} from '@player/components/QueueColumn/page-queue'
+import { BarPlaceholder } from '@player/components/ControlBar/BarPlaceholder'
+import { getPeekData } from '@player/components/QueueColumn/peek'
+import { QueueColumnView } from '@player/components/QueueColumn/QueueColumnView'
+import { QueuePeekView } from '@player/components/QueueColumn/QueuePeekView'
 import type { MediaItem } from '@player/types'
-import { serializeDockItem } from '@player/utils/dock-item'
-import { toLqipUrl } from '@utils/media-variant'
-
-interface NextEpisode {
-  href: string
-  number: number
-  title: string
-  imageUrl?: string
-}
+import DockFrame, { type NextEpisode } from './DockFrame.astro'
 
 interface Props {
   item: MediaItem
@@ -62,10 +59,16 @@ const {
   class: className,
 } = Astro.props as Props
 const hasBar = item.kind !== 'manga'
-const hasQueue =
-  !isQueueHidden &&
-  (item.kind === 'music' || item.kind === 'trailer' || item.kind === 'manga')
+// Every page player shows the queue (it mixes kinds, episodes included);
+// only a trailer docked beside page content keeps it in the drawer.
+const hasQueue = !isQueueHidden
 const isManga = item.kind === 'manga'
+// The same column and peek the shell renders live, built from the page's
+// item and the items it knows next; the shell replaces them on hydration.
+const column = getPageColumnProps(
+  item,
+  getPageSeedItems(item, upcoming, upcomingItems)
+)
 ---
 
 <section
@@ -74,48 +77,35 @@ const isManga = item.kind === 'manga'
   data-player-region
 >
   <div class="flex min-w-0 flex-1 flex-col gap-3.5">
-    <div
-      data-player-dock
-      data-item={serializeDockItem(item)}
-      data-state="none"
-      data-previous-href={previousHref}
-      data-next-href={next?.href}
-      data-next-number={next?.number}
-      data-next-title={next?.title}
-      data-next-image-url={next?.imageUrl}
-      data-upcoming={upcoming}
-      class:list={[
-        'group/dock bg-surface relative w-full overflow-hidden rounded-editorial',
-        isManga ? 'h-[72dvh] min-h-[26rem]' : 'aspect-video',
-      ]}
-    >
-      {
-        item.artworkUrl ? (
-          <Picture
-            imageUrl={item.artworkUrl}
-            smallImageUrl={toLqipUrl(item.artworkUrl)}
-            imageStyles="size-full group-data-[state=active]/dock:invisible"
-            width={640}
-            height={360}
-            alt=""
-          />
-        ) : (
-          <MediaPlaceholder kind="music-cover" />
-        )
-      }
-      <div class="bg-surface/70 absolute inset-0 hidden place-items-center backdrop-blur-sm group-data-[state=idle]/dock:grid">
-        <button
-          type="button"
-          data-player-dock-play
-          class="font-label focus-visible:outline-focus inline-flex h-9 cursor-pointer items-center gap-2 rounded-editorial border-2 border-neutral-50 bg-neutral-50 px-4 text-[11px] tracking-[0.16em] text-surface uppercase shadow-hard-sm focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          <IconPlayerPlayFilled aria-hidden="true" className="size-4" />
-          Play
-        </button>
-      </div>
-    </div>
-    {hasBar && <div data-player-dock-bar class="min-h-[10.5rem]" />}
-    {isManga && <div data-player-dock-bar class="min-h-[8.5rem]" />}
+    <DockFrame
+      item={item}
+      previousHref={previousHref}
+      next={next}
+      upcoming={upcoming}
+    />
+    {
+      hasBar && (
+        // Reserves the one-row bar (82px) and its phone form with the
+        // timeline strip above (103px), so hydration does not shift the page.
+        <div data-player-dock-bar class="min-h-[5.25rem] max-sm:min-h-[6.5rem]">
+          <BarPlaceholder item={item} />
+        </div>
+      )
+    }
+    {
+      isManga && (
+        <div data-player-dock-bar class="min-h-[5.25rem] max-sm:min-h-[6.5rem]" />
+      )
+    }
+    {
+      hasQueue && (
+        <div data-player-queue-peek class="lg:hidden">
+          <div data-queue-peek-static>
+            <QueuePeekView {...getPeekData(column.upcoming)} />
+          </div>
+        </div>
+      )
+    }
     <slot />
   </div>
   {
@@ -124,9 +114,12 @@ const isManga = item.kind === 'manga'
         data-player-queue
         tabindex="-1"
         aria-label="Queue"
-        class="focus-visible:outline-focus flex max-h-[70dvh] w-full flex-col gap-6 focus-visible:outline-2 [--queue-top:5rem] lg:sticky lg:top-(--queue-top) lg:max-h-[calc(100dvh-var(--queue-top)-1rem)] lg:self-start lg:w-[340px] lg:flex-none"
-        set:html={renderUpcomingItems(upcomingItems)}
-      />
+        class="focus-visible:outline-focus hidden max-h-[70dvh] w-full flex-col gap-6 focus-visible:outline-2 [--queue-top:5rem] lg:sticky lg:top-(--queue-top) lg:h-[calc(100dvh-var(--queue-top)-1rem)] lg:flex lg:max-h-none lg:self-start lg:w-[365px] lg:flex-none lg:border-l lg:border-border lg:pl-6"
+      >
+        <div data-queue-prerender class="flex min-h-0 flex-1 flex-col">
+          <QueueColumnView {...column} />
+        </div>
+      </aside>
     )
   }
 </section>

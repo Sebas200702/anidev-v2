@@ -1,0 +1,78 @@
+---
+/**
+ * DockFrame — the media frame of {@link PlayerDock} the shell's layer covers.
+ *
+ * @module domains/player/components/PlayerDock/DockFrame
+ * @remarks
+ * Emits `<div data-player-dock data-item='json'>` with the item's artwork
+ * and the idle "Play" overlay; `data-state` is written by the shell.
+ */
+import { IconPlayerPlayFilled } from '@tabler/icons-react'
+import { MediaPlaceholder } from '@components/media-placeholder'
+import Picture from '@components/picture/picture.astro'
+import type { MediaItem } from '@player/types'
+import { serializeDockItem } from '@player/utils/dock-item'
+import { toLqipUrl } from '@utils/media-variant'
+
+/** Episode pages: the next episode, for its link and card. */
+export interface NextEpisode {
+  href: string
+  number: number
+  title: string
+  imageUrl?: string
+}
+
+interface Props {
+  item: MediaItem
+  /** Episode pages: link to the previous episode. */
+  previousHref?: string
+  /** Episode pages: the next episode, for its link and card. */
+  next?: NextEpisode
+  /** Episode pages: the episodes after the current one, JSON for the queue. */
+  upcoming?: string
+}
+
+const { item, previousHref, next, upcoming } = Astro.props as Props
+const isManga = item.kind === 'manga'
+---
+
+<div
+  data-player-dock
+  data-item={serializeDockItem(item)}
+  data-state="none"
+  data-previous-href={previousHref}
+  data-next-href={next?.href}
+  data-next-number={next?.number}
+  data-next-title={next?.title}
+  data-next-image-url={next?.imageUrl}
+  data-upcoming={upcoming}
+  class:list={[
+    'group/dock bg-surface relative w-full overflow-hidden rounded-editorial',
+    isManga ? 'h-[72dvh] min-h-[26rem]' : 'aspect-video',
+  ]}
+>
+  {
+    item.artworkUrl ? (
+      <Picture
+        imageUrl={item.artworkUrl}
+        smallImageUrl={toLqipUrl(item.artworkUrl)}
+        imageStyles="size-full group-data-[state=active]/dock:invisible"
+        width={640}
+        height={360}
+        alt=""
+      />
+    ) : (
+      <MediaPlaceholder kind="music-cover" />
+    )
+  }
+  <div class="bg-surface/70 absolute inset-0 hidden place-items-center backdrop-blur-sm group-data-[state=idle]/dock:grid">
+    <button
+      type="button"
+      data-player-dock-play
+      class="font-label focus-visible:outline-focus inline-flex h-9 cursor-pointer items-center gap-2 rounded-editorial border-2 border-neutral-50 bg-neutral-50 px-4 text-[11px] tracking-[0.16em] text-surface uppercase shadow-hard-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      <IconPlayerPlayFilled aria-hidden="true" className="size-4" />
+      Play
+    </button>
+  </div>
+</div>

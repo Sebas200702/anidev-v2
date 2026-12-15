@@ -7,7 +7,8 @@
  */
 import { KaraokeSheetView } from '@player/components/KaraokeSheet'
 import { LyricsStage } from '@player/components/LyricsStage'
-import { MusicExtras } from '@player/components/MusicExtras'
+import { buildMusicSettingsTree } from '@player/components/SettingsAside/trees/music'
+import { useMusicSettings } from '@player/components/SettingsAside/use-music-settings'
 import { lyricsPrefsStore } from '@player/services/lyrics'
 import { patchMusicExtras } from '@player/services/music-extras'
 import { act } from 'react'
@@ -58,6 +59,11 @@ vi.mock('@player/stores/use-player-store', () => ({
   usePlaybackStatus: () => 'paused',
   usePlaybackPosition: () => 0,
   usePlaybackDuration: () => 200,
+  usePlayerStore: (select: (state: unknown) => unknown) =>
+    select({ prefs: { crossfadeSeconds: 0 } }),
+}))
+vi.mock('@player/components/PrefsPanel/OtherSections', () => ({
+  ShortcutsSection: () => null,
 }))
 
 let root: Root
@@ -95,42 +101,51 @@ afterEach(async () => {
   host.remove()
 })
 
+function MusicView({ id }: Readonly<{ id: string }>) {
+  return <>{buildMusicSettingsTree(useMusicSettings()).views[id]?.render()}</>
+}
+
+function SleepValue() {
+  const rows = buildMusicSettingsTree(useMusicSettings()).groups.flatMap(
+    ({ rows }) => rows
+  )
+  return <>{rows.find(({ id }) => id === 'sleep')?.value}</>
+}
+
 describe('music extras wiring', () => {
-  it('shows the sleep ticket as Off in English while no timer runs', async () => {
-    await render(<MusicExtras />)
-    const ticket = host.querySelector('[aria-label^="Sleep"]')
-    expect(ticket?.getAttribute('aria-label')).toBe('Sleep Off')
+  it('reads the sleep timer as Off while no timer runs', async () => {
+    await render(<SleepValue />)
+    expect(host.textContent).toBe('Off')
   })
 
-  it('the sleep menu starts a timed, end-of-track and end-of-queue sleep', async () => {
-    await render(<MusicExtras />)
+  it('the sleep view starts a timed, end-of-track and end-of-queue sleep', async () => {
+    await render(<MusicView id="sleep" />)
     for (const [label, choice] of [
       ['15 minutes', { kind: 'time', minutes: 15 }],
       ['End of track', { kind: 'track' }],
       ['End of queue', { kind: 'queue' }],
     ] as const) {
-      await click(host.querySelector('[aria-label^="Sleep"]'))
       await click(byText(label))
       expect(spies.setSleep).toHaveBeenLastCalledWith(choice)
     }
   })
 
-  it('offers Turn off once a sleep runs and cancels it', async () => {
+  it('offers to turn the timer off once a sleep runs', async () => {
     patchMusicExtras({ sleep: { kind: 'track' } })
-    await render(<MusicExtras />)
-    await click(host.querySelector('[aria-label^="Sleep"]'))
-    await click(byText('Turn off'))
+    await render(<MusicView id="sleep" />)
+    await click(byText('Turn the timer off'))
     expect(spies.cancelSleep).toHaveBeenCalledOnce()
   })
 
-  it('the loop ticket marks A, then B, then clears', async () => {
-    await render(<MusicExtras />)
-    await click(byText('Loop A–B'))
+  it('the loop view marks A, then B, then clears', async () => {
+    await render(<MusicView id="loop" />)
+    await click(byText('Mark A here'))
     expect(spies.markLoop).toHaveBeenCalledOnce()
     await act(async () => patchMusicExtras({ loop: { a: 10 } }))
-    expect(byText('Set B')).toBeTruthy()
+    expect(byText('Mark B here')).toBeTruthy()
     await act(async () => patchMusicExtras({ loop: { a: 10, b: 20 } }))
-    expect(byText('Clear loop')).toBeTruthy()
+    await click(byText('Clear the loop'))
+    expect(spies.clearLoop).toHaveBeenCalledOnce()
   })
 })
 

@@ -1,28 +1,27 @@
 ---
 /**
- * Song page — hosts the docked music player of one theme song.
+ * Song page — the docked music player on the shared player page layout.
  *
  * @module pages/music/[id]/[...slug]
  * @remarks
- * Container: reads the song (and the anime it belongs to) through the music
- * domain and describes it to the shell as a `PlayerDock`. The dock item shares
- * its `resourceId` with the one `playMusic` builds, so arriving from a song
- * card (same track already current) only docks the player: playback keeps
- * going. Direct visits show the cover with a "Play" overlay. Audio, lyrics and
- * karaoke belong to the persistent shell (see `domains/player`).
+ * Container: reads the song through the music domain and `loadSongPage`
+ * (anime, its themes, the staff-backed artist and the artist's songs), then
+ * renders `PlayerPageLayout` with the song as the item context and the
+ * artist as the parent entity. The dock item shares its `resourceId` with
+ * the one `playMusic` builds, so arriving from a song card (same track
+ * already current) only docks the player: playback keeps going. Audio,
+ * lyrics and karaoke belong to the persistent shell (see `domains/player`).
  * `/music/:id/:slug` is canonical; the bare id and a stale slug 301 to it
  * (`/music/:id` stays canonical for a title with no slug).
  */
 import Base from '@layouts/base-layout.astro'
 import { buildMediaUrl } from '@media/mappers/media-url'
-import { MUSIC_COVER_WIDTH } from '@music/constants'
-import { SongBreadcrumb } from '@music/components/song-breadcrumb'
-import { SongTitleBlock } from '@music/components/song-title-block'
-import { animeMusicRepository } from '@music/repositories/anime-music'
 import { musicService } from '@music/services/music'
+import { loadSongPage } from '@music/utils/load-song-page'
 import { resolveMusicPage } from '@music/utils/resolve-music-page'
-import { buildCatalogHref } from '@utils/entity-route'
-import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
+import { ItemContext } from '@player/components/ItemContext'
+import { ParentEntityCard } from '@player/components/ParentEntityCard'
+import { PlayerPageLayout } from '@player/components/PlayerPageLayout'
 import { createMusicItem } from '@player/utils/music-item'
 
 const resolved = await resolveMusicPage({
@@ -42,17 +41,9 @@ if (resolved.kind === 'redirect') {
 }
 const { data: details, href: canonicalHref } = resolved
 const musicId = Number(Astro.params.id)
-const [anime] = await animeMusicRepository
-  .findFirstAnimeByMusicIds([musicId])
-  .catch(() => [])
+const { blocks, anime, coverUrl } = await loadSongPage(musicId, details)
 
 const artist = details.artist.map(({ name }) => name).join(', ')
-const coverUrl = buildMediaUrl({
-  entity: 'music',
-  type: 'cover',
-  entity_id: musicId,
-  width: MUSIC_COVER_WIDTH,
-})
 const item = createMusicItem({
   audioUrl: buildMediaUrl({
     entity: 'music',
@@ -69,10 +60,14 @@ const item = createMusicItem({
 if (!item) {
   return Astro.rewrite('/404')
 }
-const animeHref = anime
-  ? buildCatalogHref('anime', anime.malId, anime.title)
-  : undefined
 const heading = artist ? `${details.title} · ${artist}` : details.title
+const crumbs = [
+  { label: 'Music', href: '/search/music' },
+  anime
+    ? { label: anime.title, href: anime.href }
+    : { label: artist, href: blocks.entity?.href },
+  { label: details.title },
+]
 ---
 
 <Base
@@ -81,21 +76,8 @@ const heading = artist ? `${details.title} · ${artist}` : details.title
   imageUrl={coverUrl}
   url={canonicalHref}
 >
-  <main class="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8">
-    <SongBreadcrumb
-      contextLabel={anime?.title ?? (artist || undefined)}
-      contextHref={animeHref}
-      title={details.title}
-    />
-    <PlayerDock item={item} class="lg:gap-8">
-      <SongTitleBlock
-        title={details.title}
-        typeCode={details.typeCode}
-        artist={artist || undefined}
-        animeTitle={anime?.title}
-        animeHref={animeHref}
-        coverUrl={coverUrl}
-      />
-    </PlayerDock>
-  </main>
+  <PlayerPageLayout crumbs={crumbs} item={item}>
+    <ItemContext {...blocks.context} />
+    {blocks.entity && <ParentEntityCard slot="entity" {...blocks.entity} />}
+  </PlayerPageLayout>
 </Base>

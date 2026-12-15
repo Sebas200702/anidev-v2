@@ -51,6 +51,7 @@ export const mapMusicDetail = ({
     type,
     typeCode,
     artist: artists.map((artist) => ({
+      id: artist.id,
       malId: artist.malId ?? 0,
       name: artist.name ?? 'Unknown Artist',
     })),

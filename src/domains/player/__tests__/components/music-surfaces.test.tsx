@@ -1,29 +1,14 @@
 /**
- * Static-markup tests for the music tickets and the lyric view.
+ * Static-markup tests for the lyric view.
  *
  * @module domains/player/__tests__/components/music-surfaces
  */
 import { LyricsStageView } from '@player/components/LyricsStage'
-import { MusicTickets } from '@player/components/MusicTickets'
-import { lyricsStageFixture, musicTicketsFixture } from '@player/fixtures'
+import { lyricsStageFixture } from '@player/fixtures'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 const noop = vi.fn()
-
-const tickets = (change: object = {}) =>
-  renderToStaticMarkup(
-    <MusicTickets
-      {...musicTicketsFixture}
-      {...change}
-      onMode={noop}
-      onVersion={noop}
-      onResolution={noop}
-      onCrossfade={noop}
-      onToggleLyrics={noop}
-      onToggleNormalize={noop}
-    />
-  )
 
 const stage = (change: object = {}) =>
   renderToStaticMarkup(
@@ -37,57 +22,6 @@ const stage = (change: object = {}) =>
       onRetry={noop}
     />
   )
-
-describe('MusicTickets', () => {
-  it('offers mode, version, lyrics, crossfade and normalisation in audio mode', () => {
-    const html = tickets()
-    for (const label of [
-      'Audio',
-      'Video',
-      'Version',
-      'Lyrics',
-      'Crossfade',
-      'Normalize',
-    ])
-      expect(html).toContain(label)
-    expect(html).not.toContain('Quality')
-  })
-
-  it('adds the quality ticket in video mode and drops the lyrics one', () => {
-    const html = tickets({ mode: 'video' })
-    expect(html).toContain('Quality')
-    expect(html).toContain('720p')
-    expect(html).not.toContain('Lyrics')
-  })
-
-  it('shows the picked mode at once, busy, and keeps the segment usable', () => {
-    const html = tickets({
-      mode: 'audio',
-      pendingMode: 'video',
-      isSwitching: true,
-    })
-    const video = html.match(/<button[^>]*aria-label="Video"[^>]*>/)?.[0] ?? ''
-    const audio = html.match(/<button[^>]*aria-label="Audio"[^>]*>/)?.[0] ?? ''
-    expect(video).toContain('aria-pressed="true"')
-    expect(video).toContain('aria-busy="true"')
-    expect(video).not.toContain('disabled=""')
-    expect(audio).toContain('aria-pressed="false"')
-  })
-
-  it('disables VIDEO with the reason when the track has no video', () => {
-    expect(tickets({ hasVideo: false })).toContain('No video for this song')
-  })
-
-  it('hides version and quality menus when there is a single choice', () => {
-    const html = tickets({
-      versions: [1],
-      resolutions: ['720p'],
-      mode: 'video',
-    })
-    expect(html).not.toContain('Version')
-    expect(html).not.toContain('Quality')
-  })
-})
 
 describe('LyricsStageView', () => {
   it('marks the active line and shows the layers that are on', () => {
