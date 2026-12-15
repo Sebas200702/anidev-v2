@@ -1,14 +1,10 @@
 // @vitest-environment happy-dom
 /**
- * Regression tests for the site toolbar's player controls and the global
- * shortcuts of the shell.
+ * Regression tests for the global shortcuts of the shell.
  *
- * @module domains/player/__tests__/components/toolbar-controls
+ * @module domains/player/__tests__/components/global-shortcuts
  */
-import { TOOLBAR_PLAY_EVENT } from '@components/toolbar/events'
-import { initToolbar } from '@components/toolbar/script'
 import { useGlobalShortcuts } from '@player/components/MediaShell/use-global-shortcuts'
-import { useToolbarPlay } from '@player/components/MediaShell/use-toolbar-play'
 import { dispatch, resetTransport } from '@player/commands'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -57,35 +53,6 @@ afterEach(() => {
   act(() => root?.unmount())
   root = undefined
   document.body.innerHTML = ''
-})
-
-describe('toolbar buttons', () => {
-  const markup = `<article data-toolbar>
-    <button data-toolbar-top></button>
-    <div data-toolbar-actions>
-      <button data-toolbar-play aria-label="Play"></button>
-      <button data-toolbar-prefs></button>
-    </div>
-    <button data-toolbar-toggle></button>
-  </article>`
-
-  it('Play asks the shell to toggle playback', () => {
-    document.body.innerHTML = markup
-    const controller = initToolbar()
-    const onPlay = vi.fn()
-    window.addEventListener(TOOLBAR_PLAY_EVENT, onPlay)
-    document.querySelector<HTMLElement>('[data-toolbar-play]')?.click()
-    expect(onPlay).toHaveBeenCalledOnce()
-    window.removeEventListener(TOOLBAR_PLAY_EVENT, onPlay)
-    controller?.destroy()
-  })
-
-  it('the shell toggles the current item when the toolbar asks', () => {
-    mountHook(useToolbarPlay)
-    dispatch({ type: 'playNow', item: makeItem('a') })
-    window.dispatchEvent(new CustomEvent(TOOLBAR_PLAY_EVENT))
-    expect(controls.toggle).toHaveBeenCalledOnce()
-  })
 })
 
 describe('global shortcuts for music', () => {

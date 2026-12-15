@@ -6,8 +6,8 @@
  * Barrel for presentation components that are not tied to a single domain (anime, auth, etc.).
  * Import from `@shared/components` to avoid deep paths.
  *
- * Everything here is server-rendered (zero client JS) except {@link Toolbar},
- * which is a React island and needs a `client:*` directive at its usage site.
+ * Everything here is server-rendered; interactive pieces (BottomNav, ScrollTop)
+ * ship a small vanilla script instead of a React island.
  *
  * @see {@link module:shared/components/picture} — responsive image component
  * @see {@link module:shared/components/button} — the five button variants
