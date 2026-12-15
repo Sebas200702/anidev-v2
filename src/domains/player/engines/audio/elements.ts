@@ -7,7 +7,7 @@
  * time video mode is needed. Both are attached to the shell's surface once
  * and never re-parented; the inactive one is hidden.
  */
-import { createVideoElement } from './helpers'
+import { backOnceItPaints, createVideoElement } from './helpers'
 import type { EventHub } from './events'
 
 /** Injection points, replaced by fakes in tests. */
@@ -57,6 +57,7 @@ export const createMusicElements = (
         video.preload = 'auto'
         video.hidden = true
         hub.bind(video, () => active === video && !elements.isFrozen)
+        backOnceItPaints(video)
         if (surface) surface.append(video)
       }
       return video

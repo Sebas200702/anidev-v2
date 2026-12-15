@@ -37,6 +37,14 @@ describe('music engine picture fade', () => {
     expect(video.style.opacity).toBe('0')
   })
 
+  it('backs the video only once it has a frame, so letterboxing stays dark', async () => {
+    const { video, loadItem } = createMusicRig()
+    await loadItem(videoItem())
+    expect(video.classList.contains('bg-surface')).toBe(true)
+    video.emit('emptied')
+    expect(video.classList.contains('bg-surface')).toBe(false)
+  })
+
   it('keeps the picture when the volume is muted', async () => {
     const { engine, video, loadItem } = createMusicRig()
     await loadItem(videoItem())
