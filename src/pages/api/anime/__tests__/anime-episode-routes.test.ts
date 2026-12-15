@@ -46,12 +46,18 @@ const callList = (malId: string, search = '') =>
     params: { malId },
   })
 
-const callDetail = (malId: string, number: string, search = '') =>
+const callDetail = (
+  malId: string,
+  number: string,
+  search = '',
+  locals: { user?: { id: string } } = {}
+) =>
   (detailRoute as RouteFn)({
     request: new Request(
       `http://localhost:4321/api/anime/${malId}/episodes/${number}${search}`
     ),
     params: { malId, number },
+    locals,
   })
 
 const callPlayback = (malId: string, number: string) =>
@@ -179,7 +185,23 @@ describe('GET /api/anime/[malId]/episodes/[number]', () => {
     expect(body.meta.stale).toBe(true)
   })
 
-  it('passes refresh: true to the service when ?refresh=1 is provided', async () => {
+  it('is never publicly cached: the body carries signed stream URLs', async () => {
+    getEpisode.mockResolvedValue({
+      value: {
+        ...item,
+        synopsis: 'Tijuana.',
+        playback: { sub: [], dub: [], subtitles: [], languages: [] },
+      },
+      isStale: false,
+    })
+
+    const res = await callDetail('1', '1')
+
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
+  })
+
+  it('ignores ?refresh=1 for anonymous callers', async () => {
     getEpisode.mockResolvedValue({
       value: {
         ...item,
@@ -190,6 +212,24 @@ describe('GET /api/anime/[malId]/episodes/[number]', () => {
     })
 
     const res = await callDetail('1', '1', '?refresh=1')
+
+    expect(res.status).toBe(200)
+    expect(getEpisode).toHaveBeenCalledWith(1, 1, { refresh: false })
+  })
+
+  it('passes refresh: true to the service for a signed-in user with ?refresh=1', async () => {
+    getEpisode.mockResolvedValue({
+      value: {
+        ...item,
+        synopsis: 'Tijuana.',
+        playback: { sub: [], dub: [], subtitles: [], languages: [] },
+      },
+      isStale: false,
+    })
+
+    const res = await callDetail('1', '1', '?refresh=1', {
+      user: { id: 'u1' },
+    })
 
     expect(res.status).toBe(200)
     expect(getEpisode).toHaveBeenCalledWith(1, 1, { refresh: true })
