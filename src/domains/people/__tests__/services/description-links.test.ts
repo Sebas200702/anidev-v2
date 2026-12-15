@@ -35,6 +35,7 @@ vi.mock('@lib/cache', () => ({
   ),
 }))
 
+import { MAX_DESCRIPTION_LINK_REFS } from '@people/constants'
 import { descriptionLinksService } from '@people/services/description-links'
 
 const TEXT =
@@ -97,5 +98,17 @@ describe('descriptionLinksService.resolve', () => {
     expect(await descriptionLinksService.resolve('character:5', TEXT)).toEqual(
       {}
     )
+  })
+
+  it('resolves at most MAX_DESCRIPTION_LINK_REFS distinct refs', async () => {
+    const text = Array.from(
+      { length: MAX_DESCRIPTION_LINK_REFS + 50 },
+      (_, i) => `[a](https://myanimelist.net/anime/${i + 1}/x)`
+    ).join(' ')
+    resolveRefs.mockResolvedValue([])
+    await descriptionLinksService.resolve('character:9', text)
+    const refs = resolveRefs.mock.calls[0][0] as { id: number }[]
+    expect(refs).toHaveLength(MAX_DESCRIPTION_LINK_REFS)
+    expect(refs[0].id).toBe(1)
   })
 })

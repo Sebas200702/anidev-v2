@@ -126,10 +126,10 @@ describe('manga detail cache wiring', () => {
     repo.getVoiceActors.mockResolvedValue([])
   })
 
-  it('caches the detail under manga:detail:<id>', async () => {
+  it('caches the detail under manga:detail:v2:<id>', async () => {
     await mangaDetailsService.getMangaDetails(2)
     await expectStaleCacheWiring(cache.withStaleCache, cache, {
-      key: 'manga:detail:2',
+      key: 'manga:detail:v2:2',
       ttlSeconds: CacheTtl.Medium,
       staleTtlSeconds: CacheTtl.Stale,
     })

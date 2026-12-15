@@ -130,3 +130,9 @@ export const PEOPLE_SLUG_FALLBACK = {
   character: 'character',
   person: 'person',
 } as const
+
+/**
+ * Distinct catalog refs resolved per description. Refs beyond it stay
+ * external links, which bounds the lookup of a hostile or huge text.
+ */
+export const MAX_DESCRIPTION_LINK_REFS = 200

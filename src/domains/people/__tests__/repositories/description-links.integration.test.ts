@@ -21,6 +21,10 @@ const CHARACTER_ANIDB_ID = 999_019_202
 const MANGA_KITSU_ID = 999_019_222
 const MANGA_ID = 999_019_021
 const MANGA_ANILIST_ID = 999_019_221
+const ADULT_ANIME_ID = 999_019_041
+const ADULT_ANIME_ANILIST_ID = 999_019_241
+const ADULT_MANGA_ID = 999_019_051
+const ADULT_MANGA_ANILIST_ID = 999_019_251
 const STAFF_ID = 999_019_031
 const STAFF_ANILIST_ID = 999_019_231
 
@@ -73,6 +77,24 @@ describe.skipIf(!enabled)('descriptionLinksRepository (integration)', () => {
       [MANGA_ID, MANGA_ANILIST_ID, MANGA_KITSU_ID]
     )
     await q(
+      `INSERT INTO anime (mal_id, title, type, rating) VALUES ($1,'Probe Adult Anime','TV','Rx - Hentai')
+       ON CONFLICT (mal_id) DO NOTHING`,
+      [ADULT_ANIME_ID]
+    )
+    await q(
+      `INSERT INTO anime_external_ids (anime_id, anilist_id, created_at, updated_at)
+       VALUES ($1,$2,now(),now()) ON CONFLICT (anime_id) DO NOTHING`,
+      [ADULT_ANIME_ID, ADULT_ANIME_ANILIST_ID]
+    )
+    await q(
+      `INSERT INTO manga (mal_id, type, title, is_adult) VALUES ($1,'manga','Probe Adult Manga',true) ON CONFLICT (mal_id) DO NOTHING`,
+      [ADULT_MANGA_ID]
+    )
+    await q(
+      `INSERT INTO manga_external_ids (manga_id, anilist_id, created_at, updated_at) VALUES ($1,$2,now(),now()) ON CONFLICT (manga_id) DO NOTHING`,
+      [ADULT_MANGA_ID, ADULT_MANGA_ANILIST_ID]
+    )
+    await q(
       `INSERT INTO staff (mal_id, name, anilist_id) VALUES ($1,'Probe, Staff',$2) ON CONFLICT (mal_id) DO NOTHING`,
       [STAFF_ID, STAFF_ANILIST_ID]
     )
@@ -81,8 +103,12 @@ describe.skipIf(!enabled)('descriptionLinksRepository (integration)', () => {
   afterAll(async () => {
     const q = (text: string, values: unknown[]) => pool.query(text, values)
     await q(`DELETE FROM character WHERE mal_id = $1`, [CHARACTER_ID])
-    await q(`DELETE FROM anime WHERE mal_id = $1`, [ANIME_ID])
-    await q(`DELETE FROM manga WHERE mal_id = $1`, [MANGA_ID])
+    await q(`DELETE FROM anime WHERE mal_id = ANY($1)`, [
+      [ANIME_ID, ADULT_ANIME_ID],
+    ])
+    await q(`DELETE FROM manga WHERE mal_id = ANY($1)`, [
+      [MANGA_ID, ADULT_MANGA_ID],
+    ])
     await q(`DELETE FROM staff WHERE mal_id = $1`, [STAFF_ID])
     await pool.end()
   })
@@ -139,6 +165,16 @@ describe.skipIf(!enabled)('descriptionLinksRepository (integration)', () => {
     expect(find('character', 'anidb')).toMatchObject({ id: CHARACTER_ID })
     expect(find('anime', 'animethemes')?.refId).toBe(ANIME_THEMES_SLUG)
     expect(rows).toHaveLength(15)
+  })
+
+  it('never resolves an adult anime or manga', async () => {
+    const rows = await repository.resolveRefs([
+      { provider: 'mal', kind: 'anime', id: ADULT_ANIME_ID },
+      { provider: 'anilist', kind: 'anime', id: ADULT_ANIME_ANILIST_ID },
+      { provider: 'mal', kind: 'manga', id: ADULT_MANGA_ID },
+      { provider: 'anilist', kind: 'manga', id: ADULT_MANGA_ANILIST_ID },
+    ])
+    expect(rows).toEqual([])
   })
 
   it('returns nothing for an empty ref list', async () => {

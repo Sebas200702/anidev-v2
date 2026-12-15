@@ -42,7 +42,7 @@ export enum CacheKeyPrefix {
   AnimeCarousel = 'anime:carousel',
 
   /** Core anime detail record without heavy joins. Value: `'anime:details'`. */
-  AnimeDetails = 'anime:details',
+  AnimeDetails = 'anime:details:v2',
 
   /** Character roster for an anime entry. Value: `'anime:characters'`. */
   AnimeCharacters = 'anime:characters',
@@ -143,7 +143,7 @@ export enum CacheKeyPrefix {
    *
    * @remarks `v2`: entries carry slug hrefs (`v1` held bare `/anime/:id`).
    */
-  HomeTrending = 'search:home-trending:v2',
+  HomeTrending = 'search:home-trending:v3',
 
   /** Extended user profile preferences and display fields. Value: `'user:profile'`. */
   UserProfile = 'user:profile',

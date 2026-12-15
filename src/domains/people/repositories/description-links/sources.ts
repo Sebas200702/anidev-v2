@@ -59,16 +59,21 @@ const external = (
 const own = (
   entity: AnyPgTable,
   id: AnyPgColumn,
-  name: AnyPgColumn
+  name: AnyPgColumn,
+  where?: SQL
 ): LinkSource => ({
   ref: id,
   from: entity,
   entity,
   id,
   name,
+  where,
 })
 
 const characterVisible = sql`${character.name} NOT LIKE ${PROVISIONAL_NAME_PATTERN} AND ${safeCharacterSql()}`
+
+const animeVisible = sql`NOT ${anime.isAdult}`
+const mangaVisible = sql`NOT ${manga.isAdult}`
 
 const A = animeExternalIds
 const M = mangaExternalIds
@@ -79,39 +84,82 @@ export const LINK_SOURCES: Readonly<
   Record<LinkKind, Partial<Record<LinkProvider, LinkSource>>>
 > = {
   anime: {
-    mal: own(anime, anime.malId, anime.title),
+    mal: own(anime, anime.malId, anime.title, animeVisible),
     anilist: external(
       A,
       A.anilistId,
       A.animeId,
       anime,
       anime.malId,
-      anime.title
+      anime.title,
+      animeVisible
     ),
-    kitsu: external(A, A.kitsuId, A.animeId, anime, anime.malId, anime.title),
-    ann: external(A, A.annId, A.animeId, anime, anime.malId, anime.title),
-    tmdb: external(A, A.tmdbId, A.animeId, anime, anime.malId, anime.title),
-    tvdb: external(A, A.tvdbId, A.animeId, anime, anime.malId, anime.title),
+    kitsu: external(
+      A,
+      A.kitsuId,
+      A.animeId,
+      anime,
+      anime.malId,
+      anime.title,
+      animeVisible
+    ),
+    ann: external(
+      A,
+      A.annId,
+      A.animeId,
+      anime,
+      anime.malId,
+      anime.title,
+      animeVisible
+    ),
+    tmdb: external(
+      A,
+      A.tmdbId,
+      A.animeId,
+      anime,
+      anime.malId,
+      anime.title,
+      animeVisible
+    ),
+    tvdb: external(
+      A,
+      A.tvdbId,
+      A.animeId,
+      anime,
+      anime.malId,
+      anime.title,
+      animeVisible
+    ),
     animethemes: external(
       A,
       A.animeThemesSlug,
       A.animeId,
       anime,
       anime.malId,
-      anime.title
+      anime.title,
+      animeVisible
     ),
   },
   manga: {
-    mal: own(manga, manga.malId, manga.title),
+    mal: own(manga, manga.malId, manga.title, mangaVisible),
     anilist: external(
       M,
       M.anilistId,
       M.mangaId,
       manga,
       manga.malId,
-      manga.title
+      manga.title,
+      mangaVisible
     ),
-    kitsu: external(M, M.kitsuId, M.mangaId, manga, manga.malId, manga.title),
+    kitsu: external(
+      M,
+      M.kitsuId,
+      M.mangaId,
+      manga,
+      manga.malId,
+      manga.title,
+      mangaVisible
+    ),
   },
   character: {
     // `character.mal_id` is the MAL id only for MAL-sourced rows: go through

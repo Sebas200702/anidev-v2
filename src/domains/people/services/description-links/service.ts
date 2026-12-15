@@ -21,6 +21,7 @@ import {
   type ResolvedLinks,
 } from '@utils/rich-text'
 import { createHash } from 'node:crypto'
+import { MAX_DESCRIPTION_LINK_REFS } from '@people/constants'
 import { buildCharacterHref, buildPersonHref } from '@people/utils/people-href'
 import { descriptionLinksRepository } from '@people/repositories/description-links'
 import { withDescriptionLinksCache } from './cache'
@@ -43,7 +44,10 @@ export const descriptionLinksService = {
    * resolve or the lookup failed with no cached copy
    */
   async resolve(scope: string, text: string): Promise<ResolvedLinks> {
-    const refs = collectLinkRefs(parseRichText(text))
+    const refs = collectLinkRefs(parseRichText(text)).slice(
+      0,
+      MAX_DESCRIPTION_LINK_REFS
+    )
     if (refs.length === 0) return {}
     const digest = createHash('sha1')
       .update(stableStringify(refs.map(linkRefKey).sort()))

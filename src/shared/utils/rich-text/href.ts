@@ -19,6 +19,13 @@ const isUnsafe = (value: string): boolean => {
   return false
 }
 
+/** Dot-segments (also percent-encoded) in the path of a `/path` target. */
+const hasDotSegment = (raw: string): boolean =>
+  raw
+    .split(/[?#]/, 1)[0]
+    .split('/')
+    .some((segment) => /^(?:\.|%2e){1,2}$/i.test(segment))
+
 /** A vetted link target. */
 export interface SafeHref {
   href: string
@@ -41,10 +48,12 @@ export const sanitizeHref = (raw: string): SafeHref | undefined => {
   if (raw === '' || isUnsafe(raw)) return undefined
   try {
     if (raw.startsWith('/')) {
-      if (raw.startsWith('//')) return undefined
+      if (raw.startsWith('//') || hasDotSegment(raw)) return undefined
       const url = new URL(raw, BASE)
       if (url.origin !== BASE) return undefined
-      return { href: `${url.pathname}${url.search}${url.hash}`, internal: true }
+      const href = `${url.pathname}${url.search}${url.hash}`
+      if (!/^\/(?!\/)/.test(href)) return undefined
+      return { href, internal: true }
     }
     const url = new URL(raw)
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return undefined

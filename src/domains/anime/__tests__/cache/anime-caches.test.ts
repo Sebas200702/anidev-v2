@@ -18,12 +18,19 @@ const { cacheGet, cacheSet } = vi.hoisted(() => ({
 }))
 vi.mock('@lib/cache', () => ({ cacheGet, cacheSet }))
 
+const { animeDetailsCache } = await import('@anime/cache/anime')
 const { animeFullCache } = await import('@anime/cache/anime-full')
 const { animeCharacterCache } = await import('@anime/cache/anime-character')
 const { animeStaffCache } = await import('@anime/cache/anime-staff')
 
 beforeEach(() => {
   vi.clearAllMocks()
+})
+
+describe('animeDetailsCache', () => {
+  it('versions the key so payloads with the old slug/url shape are not served', () => {
+    expect(animeDetailsCache.key(5114)).toBe('anime:details:v2:5114')
+  })
 })
 
 describe('animeFullCache', () => {
