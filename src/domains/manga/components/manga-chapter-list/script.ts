@@ -6,7 +6,8 @@
  * Polls the chapters endpoint while the server reports `pending` (or nothing
  * is stored yet) and rewrites the rows in place. Failures are swallowed: the
  * user simply keeps what is already on screen. Gives up after
- * {@link MAX_POLLS} attempts so an idle tab never polls forever. Launching a
+ * {@link MAX_POLLS} attempts (the loader then offers "Try again", see
+ * `polling.ts`) so an idle tab never polls forever. Launching a
  * chapter makes it the player's current item before the link navigates; the
  * reading entry points live in `reading.ts`.
  */
@@ -17,6 +18,7 @@ import {
 } from '../../utils/manga-language-preference'
 import { applyChapters, findRoot } from '../manga-read-button/controller'
 import { queueFollowing, syncReading } from './reading'
+import { startPolling } from './polling'
 import { renderPage } from './rows'
 import type { ChapterRow } from './rows'
 
@@ -53,13 +55,10 @@ const hydrate = async (root: HTMLElement): Promise<boolean> => {
 
 const start = (root: HTMLElement): void => {
   if (root.dataset.pending !== 'true') return
-  let polls = 0
-  const tick = async (): Promise<void> => {
-    if (!root.isConnected || polls >= MAX_POLLS) return
-    polls += 1
-    if (await hydrate(root)) setTimeout(tick, POLL_INTERVAL_MS)
-  }
-  setTimeout(tick, POLL_INTERVAL_MS)
+  startPolling(root, hydrate, {
+    intervalMs: POLL_INTERVAL_MS,
+    maxPolls: MAX_POLLS,
+  })
 }
 
 /** Makes the clicked chapter the current item, then lets the link navigate. */

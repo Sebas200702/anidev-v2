@@ -89,7 +89,7 @@ describe('mapWatchOrderEntries', () => {
         status: 'Finished Airing',
         premiered: 'Spring 2014',
         smallImageUrl: '/media/anime/20899/poster/small',
-        href: '/anime/20899',
+        href: '/anime/20899/jojo-no-kimyou-na-bouken-part-3-stardust-crusaders',
         isCurrent: false,
       },
       {
@@ -102,7 +102,7 @@ describe('mapWatchOrderEntries', () => {
         status: 'Finished Airing',
         premiered: 'Winter 2015',
         smallImageUrl: '/media/anime/26055/poster/small',
-        href: '/anime/26055',
+        href: '/anime/26055/jojo-no-kimyou-na-bouken-part-3-stardust-crusaders-2nd-season',
         isCurrent: true,
       },
     ])

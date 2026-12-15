@@ -18,7 +18,7 @@ import {
   buildThemeHref,
 } from '@search/utils/entity-href'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
-import { buildMangaIdHref } from '../manga-chapter-href'
+import { buildCatalogHref } from '@utils/entity-route'
 
 /** Cast in the shape of the anime cast cards, each voice with its language. */
 export const toCastCharacters = (
@@ -112,7 +112,7 @@ export const toRelatedRows = (
           }),
           thumb: 'book' as const,
           isRound: false,
-          href: buildMangaIdHref(mangaId),
+          href: buildCatalogHref('manga', mangaId, title),
         },
       ]
     })

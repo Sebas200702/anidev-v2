@@ -12,34 +12,49 @@ vi.mock('@config/env', () => ({
 
 const { sql: rawSql } = await import('drizzle-orm')
 const { anime } = await import('@db/schemas/anime')
+const { animeMusic } = await import('@db/schemas/anime-entity-relations')
 const { safeAnimeFloor } = await import('@anime/repositories/parental-floor')
 
 describe('safeAnimeFloor', () => {
   const { sql, params } = renderWhere(safeAnimeFloor(anime.malId, anime.rating))
 
-  it('keeps the rating floor: adult ratings out, NULL ratings kept', () => {
-    expect(sql).toContain('"anime"."rating" IS NULL')
-    expect(sql.toLowerCase()).toContain('not in')
-    expect(params).toContain('Rx - Hentai')
+  it('reads the stored adult flag of the same row, with no lookup', () => {
+    expect(sql).toBe('(NOT "anime"."is_adult")')
+    expect(params).toEqual([])
   })
 
-  it('excludes the Hentai genre for any rating via a correlated NOT EXISTS', () => {
-    expect(sql).toContain('NOT EXISTS')
-    expect(sql).toContain('anime_genre')
-    expect(sql).toContain('"anime"."mal_id"')
-    expect(params).toContain('Hentai')
+  it('does not rebuild the genre/rating logic in the query', () => {
+    expect(sql).not.toContain('anime_genre')
+    expect(sql).not.toContain('rating')
   })
 
-  it('excludes Erotica only when the rating is NULL', () => {
-    expect(params).toContain('Erotica')
-    expect(sql).toMatch(/"anime"\."rating" is null and/i)
+  it('looks the flag up by primary key for a non-anime id column', () => {
+    const { sql: fk } = renderWhere(
+      safeAnimeFloor(animeMusic.animeId, anime.rating)
+    )
+    expect(fk).toContain('"anime"."is_adult"')
+    expect(fk).toContain('"anime"."mal_id" = "anime_music"."anime_id"')
   })
 
-  it('accepts raw SQL fragments for aliased anime tables', () => {
+  it('uses the flag of an aliased anime table', async () => {
+    const { alias } = await import('drizzle-orm/pg-core')
+    const a = alias(anime, 'a')
+    const { sql: aliased } = renderWhere(safeAnimeFloor(a.malId, a.rating))
+    expect(aliased).toBe('(NOT "a"."is_adult")')
+  })
+
+  it('does not trust a mal_id column of another table', async () => {
+    const { manga } = await import('@db/schemas/manga')
+    const { sql: other } = renderWhere(
+      safeAnimeFloor(manga.malId, anime.rating)
+    )
+    expect(other).toContain('"anime"."mal_id" = "manga"."mal_id"')
+  })
+
+  it('looks the flag up by primary key for a raw SQL fragment', () => {
     const { sql: aliased } = renderWhere(
       safeAnimeFloor(rawSql.raw('a.mal_id'), rawSql.raw('a.rating'))
     )
-    expect(aliased).toContain('a.mal_id')
-    expect(aliased).toContain('a.rating IS NULL')
+    expect(aliased).toContain('"anime"."mal_id" = a.mal_id')
   })
 })

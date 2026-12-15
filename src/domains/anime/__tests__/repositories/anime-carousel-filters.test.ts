@@ -16,15 +16,14 @@ const { buildCarouselFilters } = await import(
 )
 
 describe('buildCarouselFilters', () => {
-  it('drops adult ratings and the 0 popularity sentinel', () => {
+  it('drops adult anime and the 0 popularity sentinel', () => {
     const { sql, params } = db
       .select()
       .from(anime)
       .where(buildCarouselFilters())
       .toSQL()
 
-    expect(sql).toContain('"rating" IS NULL')
-    expect(params).toContain('Rx - Hentai')
+    expect(sql).toContain('NOT "anime"."is_adult"')
     expect(sql).toContain('"popularity_rank" >')
     expect(params).toContain(0)
   })
@@ -98,14 +97,14 @@ describe('buildCarouselFilters popularity cap', () => {
 })
 
 describe('buildCarouselFilters adult floor', () => {
-  it('also applies the adult-genre floor', () => {
-    const { sql, params } = db
+  it('applies the floor without a genre lookup', () => {
+    const { sql } = db
       .select()
       .from(anime)
       .where(buildCarouselFilters())
       .toSQL()
 
-    expect(sql).toContain('anime_genre')
-    expect(params).toEqual(expect.arrayContaining(['Hentai', 'Erotica']))
+    expect(sql).not.toContain('anime_genre')
+    expect(sql).toContain('NOT "anime"."is_adult"')
   })
 })

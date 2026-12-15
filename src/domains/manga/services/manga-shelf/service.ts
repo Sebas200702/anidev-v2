@@ -43,7 +43,7 @@ export const mangaShelfService = {
         base: { page: 1, limit: HOME_SHELF_POOL_SIZE, sort: 'popularity' },
         draws: [shelfGenreDraw(), shelfEraDraw()],
         fetch: async (params) =>
-          (await mangaListService.getMangaList(params)).value.list,
+          (await mangaListService.getMangaListItems(params)).value,
         minItems: HOME_SHELF_MIN_ITEMS,
         take: HOME_SHELF_TAKE,
         used,

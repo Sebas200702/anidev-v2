@@ -12,6 +12,7 @@ import {
   pickBestAsset,
 } from '@anime/mappers/anime-carousel'
 import type { AnimeFeature } from '@anime/types'
+import { buildCatalogHref } from '@utils/entity-route'
 
 /**
  * Builds an {@link AnimeFeature}: the carousel slide fields (banner, logo,
@@ -46,6 +47,6 @@ export const mapAnimeFeature = (input: MapCarouselItemInput): AnimeFeature => {
     type: anime.type ?? null,
     episodes: anime.episodes ?? null,
     members: anime.members ?? null,
-    href: `/anime/${anime.malId}`,
+    href: buildCatalogHref('anime', anime.malId, anime.title),
   }
 }

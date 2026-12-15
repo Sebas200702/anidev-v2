@@ -21,14 +21,13 @@ const { animeRepository } = await import('@anime/repositories/anime')
 beforeEach(() => vi.clearAllMocks())
 
 describe('animeRepository.getAnimeByMalId', () => {
-  it('excludes adult ratings (fail-closed on unknown rating)', async () => {
+  it('excludes adult anime through the stored flag', async () => {
     const { chain, wheres } = captureWhere([])
     select.mockReturnValue(chain)
 
     await animeRepository.getAnimeByMalId(1)
 
-    const { sql, params } = renderWhere(wheres[0])
-    expect(sql).toContain('"rating" IS NULL')
-    expect(params).toContain('Rx - Hentai')
+    const { sql } = renderWhere(wheres[0])
+    expect(sql).toContain('NOT "anime"."is_adult"')
   })
 })

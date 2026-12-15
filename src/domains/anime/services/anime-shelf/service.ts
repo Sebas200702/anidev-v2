@@ -48,7 +48,7 @@ export const animeShelfService = {
         base: { page: 1, limit: HOME_SHELF_POOL_SIZE, sort: 'popularity' },
         draws: [shelfGenreDraw(), shelfEraDraw()],
         fetch: async (params) =>
-          (await animeListService.getAnimeList(params)).value.list,
+          (await animeListService.getAnimeListItems(params)).value,
         minItems: HOME_SHELF_MIN_ITEMS,
         take: HOME_SHELF_TAKE,
         used,
