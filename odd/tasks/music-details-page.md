@@ -25,7 +25,7 @@ top result open it. Branch `player-add-to-queue`.
 | T4  | S2     | Song links point at `/music/:id/:slug`                                                   | inline | 25503bf7 |
 | T5  | —      | Gate + browser check at 1440 and 390                                                     | inline | 25503bf7 |
 | T6  | S4     | Song covers fall back to the anime poster when no store has art                          | inline | f8fec0a3 |
-| T7  | S5     | Horizontal anime card, artist card + info, more songs by the artist, icons, illustration | inline |          |
+| T7  | S5     | Horizontal anime card, artist card + info, more songs by the artist, icons, illustration | inline | 31108bcc |
 
 ## Log
 
