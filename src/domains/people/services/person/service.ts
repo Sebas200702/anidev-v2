@@ -101,7 +101,7 @@ export const personService = {
     options: PeoplePage & { language?: string }
   ): Promise<StaleResult<Page<PersonVoice>>> {
     await personService.getProfile(malId)
-    return cachedPage('voices', { malId, ...options }, async () => {
+    return cachedPage('voices:v2', { malId, ...options }, async () => {
       const [rows, total] = await Promise.all([
         personVoicesRepository.getVoices(malId, options),
         personVoicesRepository.count(malId, options.language),
@@ -116,7 +116,7 @@ export const personService = {
     options: PeoplePage & { medium: PeopleMedium }
   ): Promise<StaleResult<Page<PersonCredit>>> {
     await personService.getProfile(malId)
-    return cachedPage('credits', { malId, ...options }, async () => {
+    return cachedPage('credits:v2', { malId, ...options }, async () => {
       const [rows, total] = await Promise.all([
         personCreditsRepository.getCredits(malId, options),
         personCreditsRepository.count(malId, options.medium),

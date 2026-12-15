@@ -30,7 +30,7 @@ export const personPositionService = {
     offset = 0
   ): Promise<StaleResult<PersonCredit[]>> {
     return withPeopleCache(
-      peopleCacheKey('person', 'position-credits', {
+      peopleCacheKey('person', 'position-credits:v2', {
         malId,
         position,
         limit,

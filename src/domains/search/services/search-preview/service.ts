@@ -19,12 +19,18 @@ import { mapSearchPreview } from '@search/mappers/search-preview'
 const cacheKey = ({ type, id }: SearchPreviewQuery) =>
   `${CacheKeyPrefix.SearchPreview}:${type}:${id}`
 
+/** Negative-cache marker of a record that does not exist (or is adult). */
+const missKey = (query: SearchPreviewQuery) => `${cacheKey(query)}:miss`
+
 /**
  * Builds the side-panel extras of the quick-search modal.
  *
  * @remarks
  * Cached for a day with a stale fallback (catalog data only changes with
- * ingestion); misses are not cached.
+ * ingestion). A missing record is negative-cached for
+ * {@link CacheTtl.VeryShort} under a separate `:miss` marker, so repeated
+ * lookups of an unknown or adult id (scanners, stale links) skip the database.
+ * The marker is only read on a cache miss, so hits pay nothing extra.
  */
 export const searchPreviewService = {
   /**
@@ -51,8 +57,15 @@ export const searchPreviewService = {
       shouldCache: (preview) => preview !== null,
       schema: searchPreviewSchema,
       compute: async () => {
+        if (await cacheGet<boolean>(missKey(query))) return null
         const row = await repository.getPreviewRow(query.type, query.id)
-        return row ? mapSearchPreview(query.type, query.id, row) : null
+        if (!row) {
+          await cacheSet(missKey(query), true, {
+            ttlSeconds: CacheTtl.VeryShort,
+          })
+          return null
+        }
+        return mapSearchPreview(query.type, query.id, row)
       },
     })
     if (!value) {

@@ -86,9 +86,9 @@ describe('character page helpers', () => {
   })
 
   it('builds the kicker and info rows, leaving out unknowns', () => {
-    expect(getCharacterKicker('main')).toBe('Character · Main role')
+    expect(getCharacterKicker('Main')).toBe('Character · Main role')
     expect(getCharacterKicker(undefined)).toBe('Character')
-    const rows = getCharacterInfoRows(profile, [], 'main', {
+    const rows = getCharacterInfoRows(profile, [], 'Main', {
       anime: 9,
       manga: 0,
     })

@@ -29,7 +29,7 @@ export const personDecadeService = {
     offset = 0
   ): Promise<StaleResult<PersonCredit[]>> {
     return withPeopleCache(
-      peopleCacheKey('person', 'decade-anime', {
+      peopleCacheKey('person', 'decade-anime:v2', {
         malId,
         decade,
         limit,

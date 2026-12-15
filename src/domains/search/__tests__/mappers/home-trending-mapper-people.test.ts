@@ -41,6 +41,7 @@ describe('home trending people mappers', () => {
     })
 
     expect(entry).toMatchObject({ title: 'Satoru Gojou', nativeName: '五条悟' })
+    expect(entry.href).toBe('/character/3/satoru-gojou')
     expect(fieldOf(entry)['Voice (JP)']).toBe('Yuuichi Nakamura')
     expect(entry.synopsis?.startsWith('word')).toBe(true)
     expect(entry.synopsis?.endsWith('word…')).toBe(true)
@@ -60,6 +61,7 @@ describe('home trending people mappers', () => {
 
     expect(entry.workUrls).toEqual([buildAnimePosterUrl(38000, 'small')])
     expect(entry.imageUrl).toBeUndefined()
+    expect(entry.href).toBe('/artist/5/lisa')
     expect(fieldOf(entry)['Top song']).toBe('Gurenge')
   })
 
@@ -73,6 +75,7 @@ describe('home trending people mappers', () => {
     })
 
     expect(entry.title).toBe('Hayao Miyazaki')
+    expect(entry.href).toBe('/staff/1870/hayao-miyazaki')
     expect(entry.imageUrl).toBe(buildPortraitUrl('staff', 1870, 'large'))
     expect(fieldOf(entry)['Best known']).toBe('A')
   })

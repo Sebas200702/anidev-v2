@@ -86,6 +86,7 @@ describe('home trending mappers', () => {
       artists: ['Folder5'],
     } as Rows.TrendingMusicRow)
 
+    expect(entry.href).toBe('/music/4/believe')
     expect(fieldOf(entry).Kind).toBe('Opening 2')
     expect(entry.metric).toEqual({ label: 'Members', value: '2.7M' })
   })

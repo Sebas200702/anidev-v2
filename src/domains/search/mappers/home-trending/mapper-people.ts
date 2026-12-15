@@ -3,6 +3,12 @@
  *
  * @module domains/search/mappers/home-trending/mapper-people
  */
+import {
+  DEFAULT_ARTIST_TAB,
+  buildArtistSlug,
+  buildArtistTabHref,
+} from '@music/utils/artist-page-tab'
+import { buildCharacterHref, buildPersonHref } from '@people/utils/people-href'
 import type {
   TrendingArtistRow,
   TrendingCharacterRow,
@@ -17,7 +23,7 @@ import {
   HOME_TRENDING_STAFF_METRIC_LABEL,
   HOME_TRENDING_TITLES_SEPARATOR,
 } from './constants'
-import { createField, getFirstParagraph, buildSearchHref } from './helpers'
+import { createField, getFirstParagraph } from './helpers'
 import type { TrendingEntry } from './types'
 
 const buildPosterUrls = (ids: number[]) =>
@@ -40,7 +46,7 @@ export const mapCharacterEntry = (row: TrendingCharacterRow): TrendingEntry => {
     title,
     altTitle: lead?.title,
     nativeName: row.nameKanji ?? undefined,
-    href: buildSearchHref('characters', { q: title }),
+    href: buildCharacterHref({ malId: row.malId, name: row.name }),
     imageUrl: buildPortraitUrl('character', row.malId, 'large'),
     workUrls: [],
     synopsis: getFirstParagraph(row.about),
@@ -65,7 +71,11 @@ export const mapArtistEntry = (row: TrendingArtistRow): TrendingEntry => {
     kind: 'artist',
     title: row.name,
     altTitle: joinTitles(row.topSongs.map((song) => song.anime)),
-    href: buildSearchHref('artists', { q: row.name }),
+    href: buildArtistTabHref({
+      id: row.id,
+      slug: buildArtistSlug(row.name),
+      tab: DEFAULT_ARTIST_TAB,
+    }),
     imageUrl:
       row.hasPortrait && row.staffId
         ? buildPortraitUrl('staff', row.staffId, 'large')
@@ -88,7 +98,7 @@ export const mapStaffEntry = (row: TrendingStaffRow): TrendingEntry => {
     kind: 'staff',
     title,
     altTitle: joinTitles(row.works.map((work) => work.title)),
-    href: buildSearchHref('staff', { q: title }),
+    href: buildPersonHref({ malId: row.malId, name: row.name }),
     imageUrl: buildPortraitUrl('staff', row.malId, 'large'),
     workUrls: buildPosterUrls(row.works.map((work) => work.malId)),
     metric: {
