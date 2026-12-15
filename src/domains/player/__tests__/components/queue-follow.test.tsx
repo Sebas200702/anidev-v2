@@ -10,7 +10,18 @@ import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { makeItem } from '../helpers/queue'
+import type { makeItem } from '../helpers/queue'
+
+/** A trailer: the one kind with no page of its own. */
+const trailerItem = (uid: string) =>
+  ({
+    uid,
+    kind: 'trailer' as const,
+    resourceId: `trailer:${uid}`,
+    title: 'Trailer',
+    transition: { crossfadeSeconds: 0, autoAdvance: false },
+    payload: { videoId: 'x' },
+  }) as unknown as ReturnType<typeof makeItem>
 
 const navigateTo = vi.hoisted(() => vi.fn(async () => undefined))
 vi.mock('@player/components/MediaShell/browser', () => ({ navigateTo }))
@@ -52,7 +63,7 @@ describe('queue onSelect', () => {
 
   it('does not navigate for an item without a page', async () => {
     dispatch({ type: 'playNow', item: episode(2) })
-    dispatch({ type: 'enqueue', item: makeItem('song') })
+    dispatch({ type: 'enqueue', item: trailerItem('song') })
     getActions().onSelect('song')
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(navigateTo).not.toHaveBeenCalled()
