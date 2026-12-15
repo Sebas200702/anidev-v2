@@ -3,8 +3,10 @@
  *
  * @module domains/player/components/SettingsAside/trees/episode-views
  */
-import type { LanguageMenuProps } from '@player/components/EpisodeDockBar/settings-models'
-import type { QualityMenuProps } from '@player/components/EpisodeDockBar/settings-models'
+import type {
+  LanguageMenuProps,
+  QualityMenuProps,
+} from '@player/components/EpisodeDockBar/settings-models'
 import type {
   LanguageChoices,
   MatrixEntry,

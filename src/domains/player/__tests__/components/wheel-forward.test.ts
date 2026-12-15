@@ -15,6 +15,7 @@ const wheel = (init: Partial<WheelEvent> = {}) =>
   ({
     deltaX: 0,
     deltaY: 120,
+    deltaMode: 0,
     ctrlKey: false,
     defaultPrevented: false,
     ...init,
@@ -25,6 +26,12 @@ describe('forwardWheel', () => {
     const scroller = { scrollBy: vi.fn() }
     forwardWheel(wheel(), scroller)
     expect(scroller.scrollBy).toHaveBeenCalledWith({ left: 0, top: 120 })
+  })
+
+  it('turns a line-mode wheel (Firefox) into pixels', () => {
+    const scroller = { scrollBy: vi.fn() }
+    forwardWheel(wheel({ deltaY: 3, deltaMode: 1 }), scroller)
+    expect(scroller.scrollBy).toHaveBeenCalledWith({ left: 0, top: 48 })
   })
 
   it.each([

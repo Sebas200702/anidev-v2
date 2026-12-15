@@ -5,7 +5,6 @@
  */
 import PreviewBubbleShowcase from '@player/components/EpisodeDockBar/PreviewBubbleShowcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { DEFAULT_SUBTITLE_STYLE } from '@player/constants'
 import { episodeItemFixture } from '../fixtures'
 
 /** Subtitle style drawer and the timeline hover bubble. */

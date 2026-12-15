@@ -35,7 +35,7 @@ export function SettingsAside({ tree, target }: Readonly<SettingsAsideProps>) {
   const motion = useAsideMotion(isOpen, stack)
   const view = motion.view
   const isPhone = useIsPhone()
-  const panelRef = useRef<HTMLElement>(null)
+  const panelRef = useRef<HTMLDialogElement>(null)
   useAsideKeys(isOpen)
 
   useEffect(() => {

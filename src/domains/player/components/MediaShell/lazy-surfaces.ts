@@ -69,3 +69,8 @@ export const SubtitleOverlay = lazy(() =>
     default: m.SubtitleOverlay,
   }))
 )
+export const KindSettings = lazy(() =>
+  import('@player/components/SettingsAside/KindSettings').then((m) => ({
+    default: m.KindSettings,
+  }))
+)

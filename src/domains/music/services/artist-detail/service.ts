@@ -14,8 +14,10 @@ import {
 } from '@music/cache/artist-detail'
 import { artistNotFound } from '@music/errors'
 import { mapArtistDetail } from '@music/mappers/artist-detail'
+import { mapMusicListFilters } from '@music/mappers/music-filters'
 import { artistAnimeRepository } from '@music/repositories/artist-anime'
 import { artistDetailRepository } from '@music/repositories/artist-detail'
+import { musicListRepository } from '@music/repositories/music-list'
 import { musicListService } from '@music/services/music-list'
 import type { ArtistDetail, MusicCard } from '@music/types'
 import type { ArtistAnimePage, ArtistPageRequest } from './types'
@@ -73,6 +75,37 @@ export const artistDetailService = {
     return musicListService.getMusicList(
       { page, limit, sort: SONGS_SORT },
       { artistIds: [id] }
+    )
+  },
+
+  /**
+   * The artist's first songs as bare links (id and title), most popular
+   * first.
+   *
+   * @remarks List-only: no total count and no card enrichment (artists,
+   * stores, anime), for fixed lists such as the song details page.
+   * @param id - Internal artist id
+   * @param limit - How many songs
+   * @returns `{ value: { id, title }[], isStale }`
+   * @throws {InfraError} On database failure with no cached copy
+   */
+  getSongLinks(
+    id: number,
+    limit: number
+  ): Promise<StaleResult<{ id: number; title: string }[]>> {
+    return withArtistDetailCache(
+      artistDetailCacheKey('song-links', { id, limit }),
+      CacheTtl.Medium,
+      async () => {
+        const rows = await musicListRepository.getMusicList({
+          ...mapMusicListFilters({ page: 1, limit, sort: SONGS_SORT }),
+          artistIds: [id],
+        })
+        return rows.map(({ id: musicId, title }) => ({
+          id: musicId,
+          title: title ?? '',
+        }))
+      }
     )
   },
 

@@ -37,10 +37,11 @@
       transform: translateY(100%);
     }
   }
+  /* Opacity only: animating backdrop-filter re-composites the blur every
+     frame over a playing video. */
   @keyframes scrim-in {
     from {
       opacity: 0;
-      backdrop-filter: blur(0);
     }
   }
   @keyframes view-forward {

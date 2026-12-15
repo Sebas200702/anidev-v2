@@ -3,6 +3,7 @@
  *
  * @module domains/music/mappers/song-page-blocks/helpers
  */
+import { buildCatalogHref } from '@utils/entity-route'
 import type { AnimeThemeWithCredits } from '@music/types/music-db-types'
 import type { ItemNav, ItemNavCard } from '@player/components/ItemContext/types'
 import type { MetaItem } from '@player/components/MetaList/types'
@@ -27,7 +28,7 @@ const toCard = (
   coverFor: (musicId: number) => string,
   isNext: boolean
 ): ItemNavCard => {
-  const code = `${theme.type}${theme.sequence ? ` ${theme.sequence}` : ''}`
+  const code = theme.sequence ? `${theme.type} ${theme.sequence}` : theme.type
   const artists = theme.artists.map(({ name }) => name).join(', ')
   const title = theme.title?.trim() || 'Untitled'
   return {

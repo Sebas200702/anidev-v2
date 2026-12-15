@@ -6,7 +6,11 @@
  */
 import { useEffect, useRef, useState } from 'react'
 
-/** Length of the exit animation (`--animate-aside-out`). */
+/**
+ * Length of the exit animation (`--animate-aside-out`); keep both in step.
+ * Under reduced motion the animation is skipped but the aside still stays
+ * mounted (inert) this long, which is harmless.
+ */
 export const ASIDE_EXIT_MS = 160
 
 export interface AsideMotion {
