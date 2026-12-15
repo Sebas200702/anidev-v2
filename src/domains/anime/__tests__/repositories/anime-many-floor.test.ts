@@ -23,16 +23,15 @@ beforeEach(() => {
 })
 
 describe('animeRepository.getManyAnimeByMalIds', () => {
-  it('applies the rating and adult-genre floor in the query', async () => {
+  it('applies the stored adult floor in the query', async () => {
     const { chain, wheres } = captureWhere([])
     select.mockReturnValue(chain)
 
     await animeRepository.getManyAnimeByMalIds([1, 2])
 
     const { sql, params } = renderWhere(wheres[0] as never)
-    expect(sql).toContain('anime_genre')
-    expect(params).toEqual(
-      expect.arrayContaining([1, 2, 'Rx - Hentai', 'Hentai', 'Erotica'])
-    )
+    expect(sql).toContain('NOT "anime"."is_adult"')
+    expect(sql).not.toContain('anime_genre')
+    expect(params).toEqual(expect.arrayContaining([1, 2]))
   })
 })

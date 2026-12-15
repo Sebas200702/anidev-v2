@@ -17,6 +17,7 @@
  */
 import { sql } from 'drizzle-orm'
 import {
+  boolean,
   check,
   index,
   integer,
@@ -64,6 +65,11 @@ export const manga = pgTable(
     duration: text('duration'),
     publishedFrom: timestamp('published_from', { withTimezone: true }),
     publishedTo: timestamp('published_to', { withTimezone: true }),
+    /**
+     * Adult-content flag kept by database triggers (`manga_adult_value`):
+     * the work has an adult genre. Never written by the application.
+     */
+    isAdult: boolean('is_adult').notNull().default(false),
   },
   (t) => [
     index('manga_year_idx').on(t.year),
@@ -76,6 +82,8 @@ export const manga = pgTable(
     ),
     index('manga_title_lower_idx').on(sql`lower(${t.title})`),
     index('manga_title_english_lower_idx').on(sql`lower(${t.titleEnglish})`),
+    // Index-only scans of the `safe` catalog (`NOT is_adult`), e.g. its counts.
+    index('manga_safe_mal_id_idx').on(t.malId).where(sql`NOT ${t.isAdult}`),
     index('manga_members_mal_id_idx').on(t.members.desc().nullsLast(), t.malId),
     index('manga_publishing_popularity_rank_idx')
       .on(

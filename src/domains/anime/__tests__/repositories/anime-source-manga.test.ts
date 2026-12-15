@@ -51,7 +51,8 @@ describe('animeSourceMangaRepository.findSourceMangaId', () => {
     expect(sql).not.toMatch(/\bOR\b/)
     expect(sql).toContain("source ILIKE '%manga%'")
     expect(sql).toContain('m.members DESC NULLS LAST, m.mal_id')
-    expect(sql).toContain('manga_genre')
+    expect(sql).toContain('(NOT m.is_adult)')
+    expect(sql).not.toContain('manga_genre')
     expect(params).toContain(7)
   })
 

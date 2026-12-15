@@ -15,6 +15,7 @@
  */
 import { sql } from 'drizzle-orm'
 import {
+  boolean,
   index,
   integer,
   real,
@@ -72,6 +73,12 @@ export const anime = pgTable(
     rank: integer('rank'),
     members: integer('members'),
     favorites: integer('favorites'),
+    /**
+     * Adult-content flag kept by database triggers (`anime_adult_value`):
+     * adult rating, an adult genre, or an unrated entry with an adult-when-
+     * unrated genre. Never written by the application.
+     */
+    isAdult: boolean('is_adult').notNull().default(false),
   },
   (t) => [
     index('anime_year_idx').on(t.year),
@@ -89,6 +96,8 @@ export const anime = pgTable(
     index('anime_title_lower_idx').on(sql`lower(${t.title})`),
     index('anime_title_english_lower_idx').on(sql`lower(${t.titleEnglish})`),
     // Keyset/ordered lists: most members, best score/rank, airing-first popularity.
+    // Index-only scans of the `safe` catalog (`NOT is_adult`), e.g. its counts.
+    index('anime_safe_mal_id_idx').on(t.malId).where(sql`NOT ${t.isAdult}`),
     index('anime_members_mal_id_idx').on(t.members.desc().nullsLast(), t.malId),
     index('anime_score_rank_mal_id_idx').on(
       t.score.desc().nullsLast(),

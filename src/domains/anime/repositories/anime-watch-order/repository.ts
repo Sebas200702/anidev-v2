@@ -5,7 +5,6 @@
  */
 import { db } from '@db/client'
 import { WATCH_ORDER_MAX_ENTRIES } from '@anime/constants'
-import { safeAnimeFloor } from '@anime/repositories/parental-floor'
 import { dbError } from '@shared/errors/db-errors'
 import { sql } from 'drizzle-orm'
 import type { WatchOrderRow } from './types'
@@ -62,7 +61,7 @@ export const animeWatchOrderRepository = {
           a.aired_from AS "airedFrom"
         FROM chain
         INNER JOIN anime a ON a.mal_id = chain.mal_id
-        WHERE ${safeAnimeFloor(sql`a.mal_id`, sql`a.rating`)}
+        WHERE NOT a.is_adult
         ORDER BY a.aired_from ASC NULLS LAST, a.year ASC NULLS LAST, a.mal_id ASC
         LIMIT ${WATCH_ORDER_MAX_ENTRIES}
       `)

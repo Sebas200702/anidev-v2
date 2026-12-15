@@ -34,8 +34,8 @@ describe('searchPreviewRepository', () => {
   beforeEach(() => execute.mockReset())
 
   it.each([
-    ['anime', 'anime_genre', 'rating NOT IN'],
-    ['manga', 'manga_staff', 'mg.manga_id = m.mal_id'],
+    ['anime', 'anime_genre', 'NOT a.is_adult'],
+    ['manga', 'manga_staff', 'NOT m.is_adult'],
     ['music', 'music_stream', 'anime_music'],
     ['characters', 'character_voice_actor', 'anime_character'],
     ['artists', 'music_artist', '"opCount"'],
@@ -65,7 +65,7 @@ describe('searchPreviewRepository', () => {
     execute.mockResolvedValue({ rows: [] })
 
     await repo.getPreviewRow('characters', 1)
-    expect(lastQuery().params).toContain('Rx - Hentai')
+    expect(lastQuery().sql).toContain('NOT a.is_adult')
     await repo.getPreviewRow('music', 1)
     expect(lastQuery().sql).toContain('safe_music_floor')
   })

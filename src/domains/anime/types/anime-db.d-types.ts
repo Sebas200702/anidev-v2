@@ -27,9 +27,12 @@ import type { genre, theme, demographic } from '@db/schemas/anime-taxonomy'
  * **Key fields:** `malId` (PK), `title`, `titleEnglish`, `titleJapanese`, `year`,
  * `status`, `score`, `synopsis`, `type`, `episodes`, `rating`, `season`.
  *
+ * `isAdult` is omitted: it is a trigger-maintained filter flag the repositories
+ * never project (see `safeAnimeFloor`).
+ *
  * @see {@link animeRepository}
  */
-export type AnimeDB = InferSelectModel<typeof anime>
+export type AnimeDB = Omit<InferSelectModel<typeof anime>, 'isAdult'>
 
 /**
  * Row shape for the `anime_title_synonym` table.

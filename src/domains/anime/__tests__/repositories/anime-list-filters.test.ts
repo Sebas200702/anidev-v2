@@ -88,7 +88,7 @@ describe('buildAnimeListFilters — season and score range', () => {
 })
 
 describe('buildAnimeListFilters — parental floor', () => {
-  it('safe variant excludes adult ratings while keeping unknown (null) ratings', () => {
+  it('safe variant excludes adult anime through the stored flag', () => {
     const conditions = buildAnimeListFilters({ parentalVariant: 'safe' })
     const { sql } = db
       .select()
@@ -96,24 +96,19 @@ describe('buildAnimeListFilters — parental floor', () => {
       .where(and(...conditions))
       .toSQL()
 
-    expect(sql).toContain('"rating"')
-    expect(sql.toLowerCase()).toContain('not in')
-    expect(sql.toLowerCase()).toContain('is null')
+    expect(sql).toContain('NOT "anime"."is_adult"')
   })
 
-  it('safe variant also excludes adult genres via the shared floor', () => {
+  it('safe variant reads no genre table for the floor', () => {
     const conditions = buildAnimeListFilters({ parentalVariant: 'safe' })
-    const { sql, params } = db
+    const { sql } = db
       .select()
       .from(anime)
       .where(and(...conditions))
       .toSQL()
 
-    expect(sql.toLowerCase()).toContain('not exists')
-    expect(sql).toContain('anime_genre')
-    expect(params).toEqual(
-      expect.arrayContaining(['Rx - Hentai', 'Hentai', 'Erotica'])
-    )
+    expect(sql).toContain('NOT "anime"."is_adult"')
+    expect(sql).not.toContain('anime_genre')
   })
 
   it('full variant emits no genre predicate', () => {

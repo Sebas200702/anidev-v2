@@ -232,6 +232,13 @@
       "when": 1797295215673,
       "tag": "0032_keen_cerise",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797295615658,
+      "tag": "0033_smooth_fixer",
+      "breakpoints": true
     }
   ]
 }
