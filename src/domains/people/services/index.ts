@@ -5,6 +5,7 @@
  */
 
 export { characterService } from './character'
+export { descriptionLinksService } from './description-links'
 export { personDecadeService } from './person-decade'
 export { personPositionService } from './person-position'
 export { personService } from './person'

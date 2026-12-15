@@ -4,7 +4,8 @@
  *
  * @module domains/people/components/about-text
  * @remarks
- * Keeps the measure near 72ch and preserves paragraph breaks. Long texts clamp
+ * Keeps the measure near 72ch and renders the text as safe markdown (bold,
+ * italic, links; see `RichText`), with paragraph breaks preserved. Long texts clamp
  * to five lines behind a "Read more" toggle — a visually hidden checkbox, so
  * it works without JavaScript — and the clamp animates open with
  * `interpolate-size` (browsers without it just snap; reduced motion never
@@ -15,14 +16,18 @@
  * <AboutText id="about" text={prose} />
  * ```
  */
+import { RichText } from '@components/rich-text'
+import type { ResolvedLinks } from '@utils/rich-text'
 import { ABOUT_CLAMP_LENGTH } from './constants'
 
 interface Props {
   id: string
   text: string
+  /** AniDev pages of the catalog links of `text`, resolved by the page. */
+  links?: ResolvedLinks
 }
 
-const { id, text } = Astro.props as Props
+const { id, text, links } = Astro.props as Props
 const isLong = text.length > ABOUT_CLAMP_LENGTH
 ---
 
@@ -37,16 +42,16 @@ const isLong = text.length > ABOUT_CLAMP_LENGTH
       />
     )
   }
-  <p
+  <div
     id={`${id}-body`}
     class:list={[
-      'font-body text-on-surface-muted text-base leading-relaxed whitespace-pre-line',
+      'font-body text-on-surface-muted text-base leading-relaxed',
       isLong &&
         'h-[5lh] overflow-hidden mask-b-from-40% [interpolate-size:allow-keywords] group-has-checked:h-auto group-has-checked:mask-none motion-safe:transition-[height] motion-safe:duration-500 motion-safe:ease-in-out',
     ]}
   >
-    {text}
-  </p>
+    <RichText text={text} links={links} />
+  </div>
   {
     isLong && (
       <label

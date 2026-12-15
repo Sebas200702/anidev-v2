@@ -1,0 +1,28 @@
+---
+/**
+ * RichTextRun — one run of text with its bold/italic marks.
+ *
+ * @module shared/components/rich-text/rich-text-run
+ * @remarks The value is printed as an Astro text expression, so it is always
+ * HTML-escaped.
+ */
+import type { RichTextNode } from '@utils/rich-text'
+
+interface Props {
+  node: RichTextNode
+}
+
+const { node } = Astro.props as Props
+---
+
+{
+  node.bold ? (
+    <strong class="text-on-surface font-semibold">
+      {node.italic ? <em>{node.value}</em> : node.value}
+    </strong>
+  ) : node.italic ? (
+    <em>{node.value}</em>
+  ) : (
+    node.value
+  )
+}

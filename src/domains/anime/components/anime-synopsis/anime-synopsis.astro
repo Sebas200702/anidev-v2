@@ -4,7 +4,8 @@
  *
  * @module domains/anime/components/anime-synopsis
  * @remarks
- * Keeps the measure near 72ch and preserves paragraph breaks. Long synopses
+ * Keeps the measure near 72ch and renders the text as safe markdown (see
+ * `RichText`), with paragraph breaks preserved. Long synopses
  * clamp to five lines behind a "Read more" toggle — a visually hidden
  * checkbox, so it works without JavaScript. The clamp is a `5lh` height
  * faded at the bottom, so `interpolate-size` can animate it open and shut
@@ -17,14 +18,18 @@
  * ```
  */
 import { DetailSection } from '@anime/components/detail-section'
+import { RichText } from '@components/rich-text'
 import { IconQuote } from '@tabler/icons-react'
+import type { ResolvedLinks } from '@utils/rich-text'
 import { splitSynopsis } from './helpers'
 
 interface Props {
   synopsis: string
+  /** AniDev pages of the catalog links of `synopsis`, resolved by the page. */
+  links?: ResolvedLinks
 }
 
-const { synopsis } = Astro.props as Props
+const { synopsis, links } = Astro.props as Props
 const { body, credit, isLong } = splitSynopsis(synopsis)
 ---
 
@@ -47,16 +52,16 @@ const { body, credit, isLong } = splitSynopsis(synopsis)
         />
       )
     }
-    <p
+    <div
       id="synopsis-body"
       class:list={[
-        'font-body text-on-surface-muted text-base leading-relaxed whitespace-pre-line',
+        'font-body text-on-surface-muted text-base leading-relaxed',
         isLong &&
           'h-[5lh] overflow-hidden mask-b-from-40% [interpolate-size:allow-keywords] group-has-checked:h-auto group-has-checked:mask-none motion-safe:transition-[height] motion-safe:duration-500 motion-safe:ease-in-out',
       ]}
     >
-      {body}
-    </p>
+      <RichText text={body} links={links} />
+    </div>
     {
       isLong && (
         <label

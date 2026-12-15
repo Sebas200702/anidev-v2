@@ -112,6 +112,15 @@ export enum CacheKeyPrefix {
   PeoplePerson = 'people:person',
 
   /**
+   * AniDev pages that the AniList/MyAnimeList links of one description resolve
+   * to. Value: `'rich-text:links:v1'`.
+   *
+   * @remarks Bump the version when the stored shape (`{ [refKey]: '/path' }`)
+   * or the route builders behind the paths change.
+   */
+  RichTextLinks = 'rich-text:links:v1',
+
+  /**
    * Quick-search All tab: the top cards and total of every catalog for one
    * query. Value: `'search:all:v1'` (bump it when the payload or order changes).
    */
