@@ -13,15 +13,15 @@ Branch `player-add-to-queue`, stacked on `feat/player-controls`.
 
 ## Tasks
 
-| ID  | Specs      | Task                                                                                   | Route  | Commit |
-| --- | ---------- | -------------------------------------------------------------------------------------- | ------ | ------ |
-| T1  | S1–S4      | Shared `QueueAddButton` + `anidev:queue:add` window event and request parsing          | inline | 8efe83cb |
+| ID  | Specs      | Task                                                                                   | Route  | Commit             |
+| --- | ---------- | -------------------------------------------------------------------------------------- | ------ | ------------------ |
+| T1  | S1–S4      | Shared `QueueAddButton` + `anidev:queue:add` window event and request parsing          | inline | 8efe83cb           |
 | T2  | S1, S2, S4 | Queue item builders for episodes and chapters; episode/chapter list fetchers           | inline | 8efe83cb, 7e77dd16 |
 | T3  | S2, S3     | Shell listener + `QueueAddPicker` dialog (all / unwatched disabled / specific) + toast | inline | 7e77dd16, 3ee3e210 |
-| T4  | S2         | Buttons on anime, manga and song cards (grid, list rows, tiles, theme cards)           | inline | 00f477c0 |
+| T4  | S2         | Buttons on anime, manga and song cards (grid, list rows, tiles, theme cards)           | inline | 00f477c0           |
 | T5  | S3         | Hero buttons: anime and manga open the picker, song page adds directly                 | inline | c440bbb0, 9993998b |
-| T6  | S4         | One-click add on every episode card and chapter row                                    | inline | 1e1becbc |
-| T7  | —          | Gate + browser check at 1440 and 390                                                   | inline | 3f01a501 |
+| T6  | S4         | One-click add on every episode card and chapter row                                    | inline | 1e1becbc           |
+| T7  | —          | Gate + browser check at 1440 and 390                                                   | inline | 3f01a501           |
 
 ## Log
 
