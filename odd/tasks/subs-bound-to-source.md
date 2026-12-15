@@ -13,10 +13,10 @@ another server never drifts against the video. Branch `feat/subs-bound-to-source
 
 ## Tasks
 
-| ID  | Specs  | Task                                                                 | Route  | Commit |
-| --- | ------ | -------------------------------------------------------------------- | ------ | ------ |
+| ID  | Specs  | Task                                                                                                                                                         | Route  | Commit   |
+| --- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | -------- |
 | T1  | S1     | Streaming keeps each track's `provider` (resolve schema, cache, rows, playback API); one track per provider and language, signed with that provider's source | inline | 2c4ae679 |
-| T2  | S2, S3 | Player picks, per language, the track of the playing source, else the first in server order; re-picks when the server changes | inline | 2c4ae679 |
+| T2  | S2, S3 | Player picks, per language, the track of the playing source, else the first in server order; re-picks when the server changes                                | inline | 2c4ae679 |
 
 ## Log
 
