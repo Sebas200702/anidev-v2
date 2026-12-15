@@ -14,7 +14,6 @@ import { animeMediaService } from '@anime/services/anime-media'
 import { animeRelatedService } from '@anime/services/anime-related'
 import { animeStaffService } from '@anime/services/anime-staff'
 import { animeTimelineService } from '@anime/services/anime-timeline'
-import { animeWatchOrderService } from '@anime/services/anime-watch-order'
 import type { AnimeTimelineOrder } from '@anime/types'
 import { logger } from '@utils/logger-util'
 import { collectRelatedIds, pairRelatedCards } from './related'
@@ -31,7 +30,7 @@ const settle = <T>(result: PromiseSettledResult<T>, section: string) => {
 
 /**
  * Loads the full aggregate plus episodes, characters, staff, media and the
- * franchise watch order in parallel, then
+ * franchise timeline in parallel, then
  * the related-work cards (their ids come from the aggregate).
  *
  * @param malId - Validated MyAnimeList identifier
@@ -41,8 +40,8 @@ const settle = <T>(result: PromiseSettledResult<T>, section: string) => {
  * @remarks
  * The full aggregate is required: without it the page has no metadata to
  * render, so the caller degrades to 503. Characters, staff and media are
- * secondary, and so are related cards and the watch order (which hides on
- * failure, as `[]`): a failure is logged and the section
+ * secondary, and so are related cards and the timeline (loaded once per
+ * render; it hides on failure, as an empty timeline): a failure is logged and the section
  * comes back `null`, which
  * hides it instead of failing the page.
  */
@@ -50,7 +49,7 @@ export const loadAnimeDetailSections = async (
   malId: number,
   timelineOrder: AnimeTimelineOrder = 'release'
 ): Promise<AnimeDetailSections | null> => {
-  const [full, characters, staff, media, episodes, watchOrder, timeline] =
+  const [full, characters, staff, media, episodes, timeline] =
     await Promise.allSettled([
       animeFullService.getAnimeFullByMalId(malId),
       animeCharacterService.getAnimeCharacters(malId),
@@ -65,7 +64,6 @@ export const loadAnimeDetailSections = async (
         page: 1,
         limit: ANIME_DETAIL_EPISODES_LIMIT,
       }),
-      animeWatchOrderService.getWatchOrder(malId),
       animeTimelineService.getTimeline(malId, timelineOrder),
     ])
 
@@ -85,7 +83,6 @@ export const loadAnimeDetailSections = async (
     staff: settle(staff, 'staff')?.value ?? null,
     media: settle(media, 'media')?.value.list ?? null,
     related: relatedCards ? pairRelatedCards(labels, relatedCards) : null,
-    watchOrder: settle(watchOrder, 'watch-order') ?? [],
     timeline: settle(timeline, 'timeline') ?? {
       main: [],
       branches: [],

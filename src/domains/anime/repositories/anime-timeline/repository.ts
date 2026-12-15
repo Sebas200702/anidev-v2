@@ -4,7 +4,6 @@
  * @module domains/anime/repositories/anime-timeline/repository
  */
 import { db } from '@db/client'
-import { safeAnimeFloor } from '@anime/repositories/parental-floor'
 import { dbError } from '@shared/errors/db-errors'
 import { sql } from 'drizzle-orm'
 import type { TimelineBranchRow, TimelineStoryEdge } from './types'
@@ -31,7 +30,7 @@ export const animeTimelineRepository = {
    * link, "Parent Story", means the chain node is the side story).
    * `Alternative Version`/`Alternative Setting` are symmetric, so both
    * directions count. Dedupe, chain exclusion, kind mapping and the cap
-   * belong to the mapper; the parental floor applies here.
+   * belong to the mapper; the parental floor applies here as the stored `is_adult` flag.
    */
   async getBranches(
     chainMalIds: readonly number[]
@@ -70,7 +69,7 @@ export const animeTimelineRepository = {
           l.relation_type AS "relationType"
         FROM links l
         INNER JOIN anime a ON a.mal_id = l.branch_id
-        WHERE ${safeAnimeFloor(sql`a.mal_id`, sql`a.rating`)}
+        WHERE NOT a.is_adult
         ORDER BY a.aired_from ASC NULLS LAST, a.year ASC NULLS LAST, a.mal_id ASC
         LIMIT ${BRANCH_ROW_LIMIT}
       `)

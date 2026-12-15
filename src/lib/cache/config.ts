@@ -47,6 +47,12 @@ export enum CacheKeyPrefix {
   /** Character roster for an anime entry. Value: `'anime:characters'`. */
   AnimeCharacters = 'anime:characters',
 
+  /**
+   * Order-independent timeline data (chain, branches, story edges) of an anime.
+   * Value: `'anime:timeline:v1'`.
+   */
+  AnimeTimeline = 'anime:timeline:v1',
+
   /** Paginated episode list pages for an anime. Value: `'anime:episodes'`. */
   AnimeEpisodes = 'anime:episodes',
 

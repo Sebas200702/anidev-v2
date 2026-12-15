@@ -13,6 +13,7 @@
  * | `animeListCache` | `anime:list:v3` | Medium | `animeListService` |
  * | `animeCharacterCache` | `anime:characters` | Long | `animeCharacterService` |
  * | `animeStaffCache` | `anime:staff` | Long | `animeStaffService` |
+ * | `animeTimelineCache` | `anime:timeline:v1` | Long | `animeTimelineService` |
  */
 
 export { animeBackdropCache } from './anime-backdrop'
@@ -26,3 +27,4 @@ export { animeFullCache } from './anime-full'
 export { animeListCache } from './anime-list'
 export { animeSourceMangaCache } from './anime-source-manga'
 export { animeStaffCache } from './anime-staff'
+export { animeTimelineCache } from './anime-timeline'
