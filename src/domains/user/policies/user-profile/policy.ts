@@ -25,13 +25,10 @@ export const userProfilePolicies = {
    * @throws Does not throw; returns a boolean authorization result
    * @remarks
    * **Rule:** Any authenticated or anonymous caller may view any user
-   * profile. No ownership check is performed. This applies to the public
-   * profile fields exposed by {@link mapUserProfile} (identity, avatar,
-   * preferences, and history as returned by the API).
-   *
-   * If profiles become partially private in the future, this method is the
-   * single place to tighten view rules (for example, hide preferences for
-   * non-owners while keeping basic identity public).
+   * profile, but non-owners only receive the public fields (`id`, `name`,
+   * `avatar`, `banner`): the identity details are gated by
+   * {@link canViewUserIdentity}, preferences and history by the content
+   * policies.
    * @see {@link canEditUserProfile} for profile mutation rules
    * @see {@link userService.getUserProfile} which invokes this check before loading data
    * @example
@@ -43,6 +40,18 @@ export const userProfilePolicies = {
    */
   canViewUserProfile: (_: PolicyParameters) => {
     return true
+  },
+
+  /**
+   * Whether the caller may see the identity details of a profile: last name,
+   * birthday and gender.
+   *
+   * @param params - Actor and target identifiers
+   * @returns `true` only for the owner; everyone else gets the public fields
+   * (`id`, `name`, `avatar`, `banner`)
+   */
+  canViewUserIdentity: ({ userId, targetId }: PolicyParameters) => {
+    return userId === targetId
   },
 
   /**
