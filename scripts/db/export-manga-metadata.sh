@@ -19,13 +19,17 @@ CONTAINER="${CONTAINER:-anidev-v2-postgres-1}"
 DB_USER="${PGUSER:-anidev}"
 DB="${PGDATABASE:-anidev}"
 
-copy_out() { docker exec "$CONTAINER" psql -U "$DB_USER" -d "$DB" -v ON_ERROR_STOP=1 -qAtc "COPY ($1) TO STDOUT"; }
+copy_out() {
+  local query="$1"
+  docker exec "$CONTAINER" psql -U "$DB_USER" -d "$DB" -v ON_ERROR_STOP=1 -qAtc "COPY ($query) TO STDOUT"
+}
 
 # staged NAME "column definitions" "select": a temp table plus its rows.
 staged() {
-  printf '\nCREATE TEMP TABLE %s (%s) ON COMMIT DROP;\nCOPY %s FROM stdin;\n' "$1" "$2" "$1"
-  copy_out "$3"
-  printf '\\.\nANALYZE %s;\n' "$1"
+  local name="$1" columns="$2" query="$3"
+  printf '\nCREATE TEMP TABLE %s (%s) ON COMMIT DROP;\nCOPY %s FROM stdin;\n' "$name" "$columns" "$name"
+  copy_out "$query"
+  printf '\\.\nANALYZE %s;\n' "$name"
 }
 
 emit() {
@@ -89,8 +93,9 @@ SQL
 
 # upsert TABLE "key columns" "other columns": newer rows on the target win.
 upsert() {
-  local table="$1" key="$2" cols="${3// /, }" set='' col
-  for col in $3; do set+="${set:+, }$col = excluded.$col"; done
+  local table="$1" key="$2" names="$3" set='' col
+  local cols="${names// /, }"
+  for col in $names; do set+="${set:+, }$col = excluded.$col"; done
   printf '\nCREATE TEMP TABLE s_%s ON COMMIT DROP AS SELECT %s, %s FROM %s LIMIT 0;\nCOPY s_%s FROM stdin;\n' \
     "$table" "$key" "$cols" "$table" "$table"
   copy_out "SELECT $key, $cols FROM $table ORDER BY $key"
