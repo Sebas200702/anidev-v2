@@ -26,7 +26,7 @@ import {
  *   title: 'Unravel',
  *   type: 'opening',
  *   typeCode: 'OP',
- *   artist: [{ name: 'TK from Ling tosite sigure', malId: 0 }],
+ *   artist: [{ id: 4214, name: 'TK from Ling tosite sigure', malId: null }],
  *   versions: [{
  *     musicId: 42,
  *     version: 1,
@@ -50,7 +50,7 @@ export type MusicDetails = z.infer<typeof musicDetailsSchema>
  * @see {@link musicArtistSchema} for runtime validation
  * @example
  * ```typescript
- * const artist: MusicArtist = { name: 'LiSA', malId: 12345 }
+ * const artist: MusicArtist = { id: 1, name: 'LiSA', malId: 12345 }
  * ```
  */
 export type MusicArtist = z.infer<typeof musicArtistSchema>

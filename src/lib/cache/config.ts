@@ -71,8 +71,8 @@ export enum CacheKeyPrefix {
   /** Backdrop URL picked for an entity page banner. Value: `'anime:backdrop'`. */
   AnimeBackdrop = 'anime:backdrop',
 
-  /** Music track detail payloads. Value: `'music:details'`. */
-  MusicDetails = 'music:details',
+  /** Music track detail payloads. Value: `'music:details:v2'`. */
+  MusicDetails = 'music:details:v2',
 
   /** Music tracks linked to an anime used by anime detail pages. Value: `'music:anime'`. */
   MusicByAnime = 'music:anime',
@@ -87,7 +87,7 @@ export enum CacheKeyPrefix {
    * entries cached with the older shape are never read back. `v3`: searches
    * rank by match closeness (`@lib/db/text-rank`).
    */
-  MusicList = 'music:list:v3',
+  MusicList = 'music:list:v4',
 
   /**
    * Music artist name searches. Value: `'music:artist-search:v2'`.

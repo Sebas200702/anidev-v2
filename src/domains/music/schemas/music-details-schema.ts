@@ -8,23 +8,25 @@ import { z } from 'zod'
 /**
  * Validates an artist entry on a music detail payload.
  *
- * @remarks Each artist includes a display `name` and optional MAL identifier.
+ * @remarks Each artist carries `id` (the `/artist/:id` key), a display `name` and
+ * the linked MAL staff id, `null` when the artist has none.
  * @see {@link MusicArtist} for the inferred TypeScript type
  * @see {@link musicDetailsSchema} for the parent object
  * @example
  * ```typescript
- * musicArtistSchema.parse({ name: 'TK from Ling tosite sigure', malId: 12345 })
+ * musicArtistSchema.parse({ id: 4214, name: 'TK from Ling tosite sigure', malId: 12345 })
  * ```
  */
 export const musicArtistSchema = z.object({
+  id: z.number(),
   name: z.string(),
-  malId: z.number(),
+  malId: z.number().nullable(),
 })
 
 /**
  * Validates a playable resolution entry for a music version.
  *
- * @remarks Holds direct `audioUrl` and `videoUrl` strings plus a resolution label and
+ * @remarks Holds direct `audioUrl` and `videoUrl` (`null` when absent) plus a resolution label and
  * upstream `songId` reference.
  * @see {@link MusicResolution} for the inferred TypeScript type
  * @see {@link musicVersionSchema} for the parent version object
@@ -40,8 +42,8 @@ export const musicArtistSchema = z.object({
  */
 export const musicResolutionSchema = z.object({
   resolution: z.string(),
-  audioUrl: z.string(),
-  videoUrl: z.string(),
+  audioUrl: z.string().nullable(),
+  videoUrl: z.string().nullable(),
   songId: z.number(),
 })
 
@@ -83,7 +85,7 @@ export const musicVersionSchema = z.object({
  *   title: 'Unravel',
  *   type: 'opening',
  *   typeCode: 'OP',
- *   artist: [{ name: 'TK from Ling tosite sigure', malId: 0 }],
+ *   artist: [{ id: 4214, name: 'TK from Ling tosite sigure', malId: null }],
  *   versions: [],
  * })
  * ```
