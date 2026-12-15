@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import {
+  MEDIA_SRCSET_WIDTHS,
   toLargeMediaUrl,
   toLqipUrl,
   mediaWidthsUpTo,
@@ -84,7 +85,12 @@ describe('toMediaSrcSet', () => {
 
 describe('mediaWidthsUpTo', () => {
   it('caps the candidates at the source width', () => {
-    expect(mediaWidthsUpTo(480)).toEqual([160, 320])
-    expect(mediaWidthsUpTo(700)).toEqual([160, 320, 640])
+    expect(mediaWidthsUpTo(480)).toEqual([160, 320, 480])
+    expect(mediaWidthsUpTo(700)).toEqual([160, 320, 480, 640])
+    expect(mediaWidthsUpTo(1280)).toEqual([160, 320, 480, 640, 960, 1280])
+  })
+
+  it('offers seven candidate widths', () => {
+    expect(MEDIA_SRCSET_WIDTHS).toEqual([160, 320, 480, 640, 960, 1280, 1920])
   })
 })
