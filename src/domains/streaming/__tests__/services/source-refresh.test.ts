@@ -208,6 +208,43 @@ describe('sourceRefresher.refreshInBackground', () => {
   })
 })
 
+describe('sourceRefresher.startInBackground', () => {
+  it('returns true without waiting for the resolve when the cooldown is claimed', async () => {
+    const pending = deferred()
+    requestEpisodeResolve.mockReturnValue(pending.promise)
+
+    await expect(sourceRefresher.startInBackground(target)).resolves.toBe(true)
+    expect(claimRefreshCooldown).toHaveBeenCalledWith(42)
+    expect(requestEpisodeResolve).toHaveBeenCalledTimes(1)
+    pending.resolve(done(true))
+  })
+
+  it('returns false and starts nothing while the cooldown blocks', async () => {
+    claimRefreshCooldown.mockResolvedValue(false)
+
+    await expect(sourceRefresher.startInBackground(target)).resolves.toBe(false)
+    expect(requestEpisodeResolve).not.toHaveBeenCalled()
+  })
+
+  it('joins an in-flight refresh without touching the cooldown', async () => {
+    const pending = deferred()
+    requestEpisodeResolve.mockReturnValue(pending.promise)
+    const lazy = sourceRefresher.refresh(target)
+
+    await expect(sourceRefresher.startInBackground(target)).resolves.toBe(true)
+    expect(claimRefreshCooldown).not.toHaveBeenCalled()
+    expect(requestEpisodeResolve).toHaveBeenCalledTimes(1)
+    pending.resolve(done(true))
+    await lazy
+  })
+
+  it('swallows a failing resolve', async () => {
+    requestEpisodeResolve.mockRejectedValue(new Error('down'))
+
+    await expect(sourceRefresher.startInBackground(target)).resolves.toBe(true)
+  })
+})
+
 describe('sourceRefresher.waitForPending', () => {
   it('resolves at once when nothing is in flight', async () => {
     await expect(sourceRefresher.waitForPending(42)).resolves.toBe(false)
