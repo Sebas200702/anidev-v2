@@ -159,7 +159,7 @@ describe('manga detail view', () => {
     ])
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({
-      href: '/manga/7',
+      href: '/manga/7/berserk-gaiden',
       meta: 'SEQUEL',
       thumb: 'book',
     })

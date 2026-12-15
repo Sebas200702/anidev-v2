@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => ({
   getMediaPage: vi.fn(),
   getEpisodes: vi.fn(),
   getRelatedCards: vi.fn(),
+  getWatchOrder: vi.fn(),
 }))
 vi.mock('@anime/services/anime-full', () => ({
   animeFullService: { getAnimeFullByMalId: mocks.getAnimeFullByMalId },
@@ -41,6 +42,10 @@ vi.mock('@anime/services/anime-episodes', () => ({
 }))
 vi.mock('@anime/services/anime-related', () => ({
   animeRelatedService: { getRelatedCards: mocks.getRelatedCards },
+}))
+
+vi.mock('@anime/services/anime-watch-order', () => ({
+  animeWatchOrderService: { getWatchOrder: mocks.getWatchOrder },
 }))
 
 const { loadAnimeDetailSections } = await import(
@@ -73,6 +78,7 @@ const episodes = {
   total: 26,
 }
 const media = [{ id: 1, mediaType: 'trailer', url: '/media/x' }]
+const watchOrder = [{ position: 1, malId: 1, isCurrent: true }]
 const infraError = () => new InfraError(ErrorCodes.DB_ERROR, 'db down')
 
 beforeEach(() => {
@@ -89,6 +95,7 @@ beforeEach(() => {
   })
   mocks.getEpisodes.mockResolvedValue({ value: episodes, isStale: false })
   mocks.getRelatedCards.mockResolvedValue([card(5), card(17205)])
+  mocks.getWatchOrder.mockResolvedValue(watchOrder)
 })
 
 describe('loadAnimeDetailSections', () => {
@@ -103,7 +110,9 @@ describe('loadAnimeDetailSections', () => {
         { relation: 'Side story', anime: card(5) },
         { relation: 'Side story', anime: card(17205) },
       ],
+      watchOrder,
     })
+    expect(mocks.getWatchOrder).toHaveBeenCalledWith(1)
     // Duplicate relation groups collapse to one id each.
     expect(mocks.getRelatedCards).toHaveBeenCalledWith([5, 17205, 404])
     expect(mocks.getMediaPage).toHaveBeenCalledWith({
@@ -123,6 +132,7 @@ describe('loadAnimeDetailSections', () => {
     mocks.getMediaPage.mockRejectedValue(new Error('boom'))
     mocks.getEpisodes.mockRejectedValue(infraError())
     mocks.getRelatedCards.mockRejectedValue(infraError())
+    mocks.getWatchOrder.mockRejectedValue(infraError())
 
     expect(await loadAnimeDetailSections(1)).toEqual({
       full,
@@ -131,6 +141,7 @@ describe('loadAnimeDetailSections', () => {
       staff,
       media: null,
       related: null,
+      watchOrder: [],
     })
   })
 })

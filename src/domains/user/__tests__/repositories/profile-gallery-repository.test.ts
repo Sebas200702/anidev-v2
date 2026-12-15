@@ -61,9 +61,8 @@ describe('profileGalleryRepository.hasSafeAnimeBanner', () => {
       { eq: ['mal_id', 5114] },
       { eq: ['media_type', PROFILE_BANNER_MEDIA_TYPE] },
     ])
-    const { sql, params } = renderWhere(conditions[2] as never)
-    expect(sql).toContain('IS NULL')
-    expect(params).toContain('Rx - Hentai')
+    const { sql } = renderWhere(conditions[2] as never)
+    expect(sql).toContain('NOT "anime"."is_adult"')
     expect(calls.limit?.[0]).toBe(1)
   })
 
@@ -74,9 +73,9 @@ describe('profileGalleryRepository.hasSafeAnimeBanner', () => {
     await profileGalleryRepository.hasSafeAnimeBanner(5114)
 
     const { and: conditions } = (calls.where ?? [])[0] as { and: unknown[] }
-    const { sql, params } = renderWhere(conditions[2] as never)
-    expect(sql).toContain('anime_genre')
-    expect(params).toEqual(expect.arrayContaining(['Hentai', 'Erotica']))
+    const { sql } = renderWhere(conditions[2] as never)
+    expect(sql).not.toContain('anime_genre')
+    expect(sql).toContain('is_adult')
   })
 
   it('wraps database failures in an InfraError', async () => {

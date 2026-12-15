@@ -10,6 +10,7 @@ import type {
   AnimeMediaItem,
   AnimeRelatedCard,
   AnimeStaff,
+  AnimeWatchOrderEntry,
 } from '@anime/types'
 
 /** One page of the episode catalog, as the detail page shows it. */
@@ -27,4 +28,6 @@ export interface AnimeDetailSections {
   staff: AnimeStaff[] | null
   media: AnimeMediaItem[] | null
   related: AnimeRelatedCard[] | null
+  /** Franchise sequel/prequel chain; `[]` when standalone or unavailable. */
+  watchOrder?: AnimeWatchOrderEntry[]
 }

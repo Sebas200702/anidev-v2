@@ -3,7 +3,7 @@
  *
  * @module domains/anime/components/theme-player/script
  * @remarks
- * A `data-theme-play` card is a real link to the song's page (`/music/<id>`).
+ * A `data-theme-play` card is a real link to the song's page (`/music/<id>/<slug>`).
  * A plain click plays the song and opens that page through the Astro router
  * (`openMusicPlayer`); Shift+click enqueues without leaving the page;
  * Cmd/Ctrl/Alt or middle click is left to the browser (new tab). Playback

@@ -22,7 +22,7 @@ import { loadAnimeDetailSections } from '@anime/utils/load-anime-detail-sections
 import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
 import { ShareButton } from '@shared/components'
 import { AddToList } from '@user/components'
-import { animeSourceMangaRepository } from '@anime/repositories/anime-source-manga'
+import { animeSourceMangaService } from '@anime/services/anime-source-manga'
 import { buildMangaIdHref } from '@manga/utils/manga-chapter-href'
 import { getAnimeListState } from '@user/utils/anime-list-state'
 
@@ -42,7 +42,7 @@ const [sections, listState] =
 // Manga the anime adapts (a quiet extra: no match or a failure just shows no link).
 const sourceMangaId =
   resolved.kind === 'ok' && sections && /manga/i.test(sections.full.source ?? '')
-    ? await animeSourceMangaRepository
+    ? await animeSourceMangaService
         .findSourceMangaId(resolved.anime.malId)
         .catch(() => null)
     : null
@@ -105,6 +105,7 @@ if (userId) {
           staff={sections.staff}
           media={sections.media}
           related={sections.related}
+          watchOrder={sections.watchOrder}
           sourceMangaHref={
             sourceMangaId ? buildMangaIdHref(sourceMangaId) : undefined
           }

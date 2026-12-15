@@ -18,6 +18,7 @@ import {
   buildMangaCoverUrl,
   buildSongCoverUrl,
 } from '@search/mappers/search-preview'
+import { buildCatalogHref } from '@utils/entity-route'
 import { flipName, formatCompact } from '@utils/preview-facts'
 import {
   HOME_TRENDING_EPISODES_PREFIX,
@@ -62,7 +63,7 @@ export const mapAnimeEntry = (
     kind: 'anime',
     title,
     altTitle: getEnglishAltTitle(title, titleEnglish),
-    href: `/anime/${malId}`,
+    href: buildCatalogHref('anime', malId, title),
     imageUrl: buildAnimePosterUrl(malId, 'large'),
     logoUrl: buildAssetUrl(malId, 'clearlogo', media),
     backdropUrl: buildAssetUrl(malId, 'banner', media),
@@ -91,7 +92,7 @@ export const mapMangaEntry = (row: TrendingMangaRow): TrendingEntry => {
     kind: 'manga',
     title,
     altTitle: getEnglishAltTitle(title, titleEnglish),
-    href: `/manga/${malId}`,
+    href: buildCatalogHref('manga', malId, title),
     imageUrl: buildMangaCoverUrl(malId, 'large'),
     workUrls: [],
     synopsis: cleanSynopsis(row.synopsis),
