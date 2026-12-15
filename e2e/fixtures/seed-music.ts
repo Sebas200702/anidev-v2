@@ -19,18 +19,6 @@ export const seedMusic = async (pool: Pool) => {
       )
     )
   )
-  // A theme version makes a song playable: lists and the player page only
-  // offer songs that have one. The fixture themes play in the queue specs.
-  await Promise.all(
-    [...SEED_MUSIC, ...SEED_FIXTURE_THEMES].map((music) =>
-      pool.query(
-        `INSERT INTO music_version (music_id, version, version_id)
-         VALUES ($1, 1, $1) ON CONFLICT DO NOTHING`,
-        [music.id]
-      )
-    )
-  )
-
   await Promise.all(
     SEED_FIXTURE_THEMES.map((theme) =>
       pool.query(
@@ -38,6 +26,18 @@ export const seedMusic = async (pool: Pool) => {
          VALUES ($1, $2, $3)
          ON CONFLICT (id) DO NOTHING`,
         [theme.id, theme.title, theme.type]
+      )
+    )
+  )
+  // A theme version makes a song playable: lists and the player page only
+  // offer songs that have one (the queue specs play the fixture themes).
+  // Inserted last: a version needs its music row.
+  await Promise.all(
+    [...SEED_MUSIC, ...SEED_FIXTURE_THEMES].map((music) =>
+      pool.query(
+        `INSERT INTO music_version (music_id, version, version_id)
+         VALUES ($1, 1, $1) ON CONFLICT DO NOTHING`,
+        [music.id]
       )
     )
   )
