@@ -50,7 +50,9 @@ export const descriptionLinksService = {
     )
     if (refs.length === 0) return {}
     const digest = createHash('sha1')
-      .update(stableStringify(refs.map(linkRefKey).sort()))
+      .update(
+        stableStringify(refs.map(linkRefKey).sort((a, b) => a.localeCompare(b)))
+      )
       .digest('hex')
       .slice(0, 16)
     try {

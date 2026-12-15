@@ -39,12 +39,16 @@ const part = (
     ids.map((id) => sql`${id}`),
     sql`, `
   )
+  const joinClause = source.join
+    ? sql`JOIN ${source.entity} ON ${source.join}`
+    : sql``
+  const whereClause = source.where ? sql`AND ${source.where}` : sql``
   return sql`SELECT ${provider}::text AS provider, ${source.ref}::text AS ref_id,
       ${source.id} AS id, ${source.name} AS name
     FROM ${source.from}
-    ${source.join ? sql`JOIN ${source.entity} ON ${source.join}` : sql``}
+    ${joinClause}
     WHERE ${source.ref} IN (${list})
-    ${source.where ? sql`AND ${source.where}` : sql``}`
+    ${whereClause}`
 }
 
 /** Repository of the entities that description links point at. */

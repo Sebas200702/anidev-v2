@@ -44,7 +44,9 @@ export const parsePurgeArgs = (argv: readonly string[]): PurgeArgs => {
     throw new Error(`prefix "${prefix}" must contain a ":" namespace`)
   }
   if (GLOB_CHARS.test(prefix)) {
-    throw new Error('prefix must not contain glob characters (* ? [ ] \\)')
+    throw new Error(
+      String.raw`prefix must not contain glob characters (* ? [ ] \)`
+    )
   }
   return { prefix, confirmed: argv.includes('--yes') }
 }
