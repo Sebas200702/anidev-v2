@@ -10,13 +10,14 @@ Risk: additive migration (new tables/columns only); new scraper source with its 
 - S3: "quiero es los metadadtos no los links de el episodio" — the catalog stores no reading links, refs or page data.
 - S4: "me gusta manga dex api, pero investiga si hay mas fuentes o bases de datos de metadatos de manga" → approved design: new table `manga_chapter_info` (one row per manga + number: volume, title, native title, publication date, sources), no links. MangaDex API = title/volume; MangaUpdates = official date (wins when the group is an official publisher); MangaBaka = MAL → MangaUpdates crosswalk. Ids stored in `manga_external_ids`.
 - S5: "no solo los capitulos ganan metadata, los mangas tambien gana metadatos" — manga-level publication metadata (latest chapter and its date, final volume, total chapters, licensed, scanlation completed, anime adaptation range, publishers, magazines) in its own table.
+- S6: "y los caps no tienen miniartura o portada?" → approved: chapter thumbnail = cover of its volume (MangaDex `/cover`, one more request in the same task), table `manga_volume_info` (manga, volume, cover) inside migration 0036; chapters without a volume fall back to the manga cover.
 
 ## Tasks
 
-- T1 (S1, S2, S4, S5): anidev migration `0036` — `manga_chapter_info`, `manga_publication_info`, `manga_external_ids.{mangadex_id, mangaupdates_id, mangabaka_id}`; registered in the repo migration map (`drizzle/` SQL + `drizzle/meta/_journal.json` and `0036_snapshot.json`) via `drizzle-kit generate`.
+- T1 (S1, S2, S4, S5, S6): anidev migration `0036` — `manga_chapter_info`, `manga_publication_info`, `manga_volume_info`, `manga_external_ids.{mangadex_id, mangaupdates_id, mangabaka_id}`; registered in the repo migration map (`drizzle/` SQL + `drizzle/meta/_journal.json` and `0036_snapshot.json`) via `drizzle-kit generate`.
 - T2 (S1, S3, S4, S5): scraper — mirror schema; source `mangaMetadata` (task `manga_metadata_hydration`, one per manga): MangaBaka crosswalk, MangaUpdates series + releases, MangaDex aggregate/feed (metadata only); pure merge; repository upserts.
 - T3 (S1, S2): scraper — task seeding (popularity order), refresh policy (publishing hot 3 d, others 180 d), `slow` incremental group, backfill runbook.
-- T4 (S1, S5): anidev — chapter list enriched with catalog title/volume/date; manga detail shows publication metadata.
+- T4 (S1, S5, S6): anidev — chapter list enriched with catalog title/volume/date and volume-cover thumbnail; manga detail shows publication metadata.
 
 ## Log
 
@@ -26,3 +27,4 @@ Risk: additive migration (new tables/columns only); new scraper source with its 
 - L4 (2026-12-15): "me gusta manga dex api, pero investiga si hay mas fuentes o bases de datos de metadatos de manga"
 - L5 (2026-12-15): design approved: "si, pero prque descartaste viz, y  no solo los capitulos ganan metadata, los mangas tambien gana metadatos". Viz has no public API; its official dates arrive through MangaUpdates (release group "Viz"). A viz.com / MANGA Plus title scraper and Wikipedia titles are follow-ups.
 - L6 (2026-12-15): "si existe drizzle y drizzle meta" — the migration map is `drizzle/` + `drizzle/meta` (journal and snapshots); no separate document.
+- L7 (2026-12-15): "y los caps no tienen miniartura o portada?" — no metadata API has per-chapter thumbnails (Kitsu `thumbnail` is null, MANGA Plus is private and Shueisha-only, first page = expiring reading link). Answer "Sí, en la 0036": volume covers become chapter thumbnails; 0036 regenerated before merge.

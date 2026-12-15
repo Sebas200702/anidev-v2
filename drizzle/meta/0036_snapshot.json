@@ -1,5 +1,5 @@
 {
-  "id": "675932c9-eda1-4fa4-a09d-fde09c7255bb",
+  "id": "3033ef5c-b9b7-4d2f-ab9d-55f435cd47ca",
   "prevId": "a34c0377-e141-4dcd-9a46-d0b1e817480d",
   "version": "7",
   "dialect": "postgresql",
@@ -4328,6 +4328,99 @@
         "manga_title_synonym_manga_id_manga_mal_id_fk": {
           "name": "manga_title_synonym_manga_id_manga_mal_id_fk",
           "tableFrom": "manga_title_synonym",
+          "tableTo": "manga",
+          "columnsFrom": [
+            "manga_id"
+          ],
+          "columnsTo": [
+            "mal_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.manga_volume_info": {
+      "name": "manga_volume_info",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "manga_id": {
+          "name": "manga_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "volume": {
+          "name": "volume",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cover_url": {
+          "name": "cover_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cover_locale": {
+          "name": "cover_locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sources": {
+          "name": "sources",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "manga_volume_info_manga_volume_unique": {
+          "name": "manga_volume_info_manga_volume_unique",
+          "columns": [
+            {
+              "expression": "manga_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "volume",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "manga_volume_info_manga_id_manga_mal_id_fk": {
+          "name": "manga_volume_info_manga_id_manga_mal_id_fk",
+          "tableFrom": "manga_volume_info",
           "tableTo": "manga",
           "columnsFrom": [
             "manga_id"
