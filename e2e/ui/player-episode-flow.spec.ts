@@ -45,7 +45,7 @@ const setPrefs = (page: Page, value: object) =>
   )
 
 test.describe('episode languages, resume and next episode', () => {
-  test('switches to the dub through the matrix and remembers it for the anime', async ({
+  test('switches to the dub through the settings aside and remembers it for the anime', async ({
     page,
   }) => {
     await mockEpisodeApi(page, multiLanguagePlayback)
@@ -54,18 +54,27 @@ test.describe('episode languages, resume and next episode', () => {
     await expect.poll(async () => (await state(page)).isPlaying).toBe(true)
     expect((await state(page)).src).toContain('/api/stream/101.e2e.sub/')
 
-    await page.getByRole('button', { name: /SUB · / }).click()
-    // Dubs need DUB mode: disabled, with the reason, while SUB is selected.
-    await expect(
-      page.getByRole('menuitemradio', { name: /English/ }).first()
-    ).toBeVisible()
-    await expect(page.getByText('Requires DUB mode')).toBeVisible()
-    await page.getByRole('button', { name: 'DUB' }).click()
+    await page
+      .locator('[data-episode-dock-bar]')
+      .getByRole('button', { name: 'Settings', exact: true })
+      .click()
+    const aside = page.getByRole('dialog', { name: 'Settings' })
+    await aside.getByRole('button', { name: /^Audio and subtitles/ }).click()
+    await aside
+      .getByRole('radiogroup', { name: 'Audio' })
+      .getByRole('radio', { name: /English/ })
+      .click()
     await expect
       .poll(async () => (await state(page)).src)
       .toContain('/api/stream/102.e2e.dub/')
-    await expect(page.getByText('The dub has no subtitles')).toBeVisible()
-    await expect(page.getByRole('button', { name: /DUB · EN/ })).toBeVisible()
+    // A dub has no subtitles: Off is the only, locked, choice and says why.
+    await expect(aside.getByText('The dub has no subtitles')).toBeVisible()
+    await aside.getByRole('button', { name: 'Back' }).click()
+    await expect(
+      aside.getByRole('button', { name: /Audio and subtitles.*English · Off/ })
+    ).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(aside).toBeHidden()
 
     // A new visit to another episode of the same anime opens on the dub.
     await page.reload()
