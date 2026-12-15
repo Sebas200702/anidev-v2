@@ -8,6 +8,7 @@ import type { AnimeFeatureKind } from '@anime/constants'
 import type { AnimeFeaturePool, CarouselCriteria } from '@anime/types'
 import { cacheGet, cacheSet } from '@lib/cache'
 import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 /**
  * Read/write access to the candidate pool of each feature block and theme.
@@ -24,7 +25,7 @@ import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
 export const animeFeatureCache = {
   /** Returns the cache key of a block's theme. */
   key(kind: AnimeFeatureKind, criteria: CarouselCriteria) {
-    return `${CacheKeyPrefix.AnimeCarousel}:feature:v2:${kind}:${carouselThemeSegment(criteria)}`
+    return `${CacheKeyPrefix.AnimeCarousel}:feature:v${CACHE_VERSIONS.animeFeature}:${kind}:${carouselThemeSegment(criteria)}`
   },
 
   /** Reads a cached pool, or `null` on a miss. */

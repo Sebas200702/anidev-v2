@@ -8,7 +8,7 @@ import { anime } from '@db/schemas/anime'
 import { genre as genreTable } from '@db/schemas/anime-taxonomy'
 import { ADULT_GENRES } from '@anime/constants'
 import { dbError } from '@shared/errors/db-errors'
-import type { AnimeDB, AnimeFilters } from '@anime/types'
+import type { AnimeCardRow, AnimeFilters } from '@anime/types'
 import { buildAnimeListFilters, type AnimeListFilterParams } from './filters'
 import { relevanceColumns } from './relevance'
 import { buildAnimeListSort } from './sort'
@@ -17,6 +17,22 @@ import { and, count, inArray } from 'drizzle-orm'
 // buildAnimeListFilters and AnimeListFilterParams are re-exported via the barrel
 // at `@anime/repositories`. Import them from there or from
 // `@anime/repositories/anime-list-filters` directly.
+
+/**
+ * Columns {@link mapAnimeCard} reads; the long `synopsis`/`background` text
+ * is never selected for list pages (~80% of a row's bytes).
+ */
+const ANIME_CARD_COLUMNS = {
+  malId: anime.malId,
+  title: anime.title,
+  score: anime.score,
+  type: anime.type,
+  status: anime.status,
+  year: anime.year,
+  season: anime.season,
+  episodes: anime.episodes,
+  rank: anime.rank,
+}
 
 /**
  * Whether the safe floor already excludes everything the genre filter keeps.
@@ -61,7 +77,7 @@ const withGenreIds = async (
  * **Tables:** `anime`; the genre filter resolves names on `genre`, then
  * probes `anime_genre` with `EXISTS` (no joins, no `DISTINCT`).
  *
- * **SQL:** `SELECT anime.*` with `LIMIT` / `OFFSET`; count uses `count(*)`.
+ * **SQL:** `SELECT` the card columns only, with `LIMIT` / `OFFSET`; count uses `count(*)`.
  *
  * **Empty vs null:** List methods return `[]` or `0`; never `null`/`undefined` totals.
  *
@@ -73,7 +89,7 @@ export const animeListRepository = {
    * Loads a paginated anime list matching the provided filters.
    *
    * @param filters - {@link AnimeFilters} including `page`, `limit`, and facets
-   * @returns {@link AnimeDB} rows for the current page
+   * @returns {@link AnimeCardRow} rows (card columns only) for the current page
    *
    * @throws {InfraError} On database failure (`[GET_ANIME_LIST]`)
    *
@@ -88,7 +104,7 @@ export const animeListRepository = {
     page,
     limit,
     ...filterParams
-  }: AnimeFilters): Promise<AnimeDB[]> {
+  }: AnimeFilters): Promise<AnimeCardRow[]> {
     try {
       if (isEmptyUnderSafeFloor(filterParams)) return []
       const whereConditions = buildAnimeListFilters(
@@ -100,7 +116,7 @@ export const animeListRepository = {
       const query = filterParams.query?.trim()
       const useRelevance = filterParams.sort === 'relevance' && !!query
       const selection = {
-        anime,
+        anime: ANIME_CARD_COLUMNS,
         ...relevanceColumns(useRelevance ? query : undefined),
       }
 

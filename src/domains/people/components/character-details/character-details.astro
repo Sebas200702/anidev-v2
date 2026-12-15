@@ -33,7 +33,7 @@ import {
 } from './helpers'
 import type { CharacterDetailsProps as Props } from './types'
 
-const { tab, profile, sections } = Astro.props as Props
+const { tab, profile, sections, descriptionLinks } = Astro.props as Props
 const name = formatPersonName(profile.name)
 const { facts, prose } = getCharacterProfile(profile)
 const infoRows = getCharacterInfoRows(profile, facts, sections.role, sections.counts)
@@ -82,5 +82,5 @@ const languages = getVoiceLanguages(profile.voiceActors).map(({ label }) => ({
       )
     }
   </Fragment>
-  <CharacterPanel tab={tab} profile={profile} sections={sections} facts={facts} prose={prose} />
+  <CharacterPanel tab={tab} profile={profile} sections={sections} facts={facts} prose={prose} links={descriptionLinks} />
 </EntityPage>

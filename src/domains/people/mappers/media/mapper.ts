@@ -24,7 +24,11 @@ export const personImageUrl = (malId: number) =>
     entity_id: malId,
   })
 
-/** Poster (anime) or cover (manga) of a work, as the catalog cards use them. */
+/**
+ * Poster (anime) or cover (manga) of a work, as the catalog cards use them:
+ * both in the `large` bucket (the card LQIP is derived from it), so the same
+ * field never mixes sizes across media.
+ */
 export const workImageUrl = (medium: PeopleMedium, malId: number) =>
   medium === 'anime'
     ? buildMediaUrl({
@@ -37,6 +41,6 @@ export const workImageUrl = (medium: PeopleMedium, malId: number) =>
     : buildMediaUrl({
         entity: 'manga',
         type: 'cover',
-        size: 'small',
+        size: 'large',
         entity_id: malId,
       })

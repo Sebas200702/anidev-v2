@@ -6,7 +6,7 @@
  * Read-through cache for {@link AnimeDetails} produced by
  * {@link animeService.getAnimeDetails}. Uses Redis via `@lib/cache`.
  *
- * **Key format:** `anime:details:{malId}` (`CacheKeyPrefix.AnimeDetails`)
+ * **Key format:** `anime:details:v2:{malId}` (`CacheKeyPrefix.AnimeDetails`)
  *
  * **TTL:** `CacheTtl.Medium` (3600 s) — detail pages change infrequently but
  * should refresh within an hour for score/status updates.
@@ -34,7 +34,7 @@ export const animeDetailsCache = {
    *
    * @example
    * ```typescript
-   * animeDetailsCache.key(5114) // 'anime:details:5114'
+   * animeDetailsCache.key(5114) // 'anime:details:v2:5114'
    * ```
    */
   key(malId: number) {

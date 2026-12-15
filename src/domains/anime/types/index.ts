@@ -10,7 +10,7 @@
  * - **API types** — `z.infer` from Zod schemas in `domains/anime/schemas`
  */
 
-export type { AnimeCard } from './anime-card.d-types'
+export type { AnimeCard, AnimeCardRow } from './anime-card.d-types'
 export type {
   CarouselItem,
   CarouselGenre,

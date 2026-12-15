@@ -6,7 +6,7 @@
  * MAL stores facts as `Key: value` lines inside the biography (`Eyes: brown`,
  * `Blood type: B`). Lines that do not look like a fact stay prose, so a
  * sentence with a colon is never cut into a row. AniList markup is handled:
- * `__Key:__ value` lines are facts and `~!spoiler!~` fragments are dropped.
+ * `__Key:__ value` and `**Key:** value` lines are facts and `~!spoiler!~` fragments are dropped.
  */
 import {
   FACT_LABEL_MAX_LENGTH,
@@ -17,6 +17,8 @@ import {
 import type { AboutFact, ParsedAbout } from './types'
 
 const FACT_LINE = /^(\p{L}[\p{L} '()/&.-]*):\s*(\S.*)$/u
+/** Markdown `**Label:** value` / `**Label**: value` at the start of a line. */
+const BOLD_FACT_LINE = /^\*\*([^*:]+?)(?::\*\*|\*\*:)\s*(\S.*)$/u
 const TRAILING_PUNCTUATION = new Set([',', ';'])
 const SPOILER = /~!.*?!~/gs
 const EMPTY_FACT = /^\p{L}[\p{L} '()/&.-]{0,29}:$/u
@@ -73,7 +75,9 @@ export const parseAbout = (about: string | null | undefined): ParsedAbout => {
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim()
     if (EMPTY_FACT.test(line)) continue
-    const fact = line ? toFact(line) : undefined
+    const fact = line
+      ? toFact(line.replace(BOLD_FACT_LINE, '$1: $2'))
+      : undefined
     if (!fact) {
       prose.push(line)
       continue

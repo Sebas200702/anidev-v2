@@ -51,6 +51,16 @@ describe('mangaListRepository', () => {
     expect(total).toBe(3)
   })
 
+  it('counts with count(*), not count(distinct): no join duplicates rows', async () => {
+    select.mockReturnValue(chainResolving([{ value: 3 }]))
+    await mangaListRepository.countMangaList({ page: 1, limit: 10 } as any)
+    const { PgDialect } = await import('drizzle-orm/pg-core')
+    const rendered = new PgDialect().sqlToQuery(
+      select.mock.calls[0]?.[0].value
+    ).sql
+    expect(rendered).toBe('count(*)')
+  })
+
   it('wraps errors', async () => {
     select.mockImplementation(throwOnQuery)
     await expect(

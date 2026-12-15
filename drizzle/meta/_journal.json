@@ -253,6 +253,13 @@
       "when": 1797299482399,
       "tag": "0035_marvelous_azazel",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797306168596,
+      "tag": "0036_flat_sugar_man",
+      "breakpoints": true
     }
   ]
 }

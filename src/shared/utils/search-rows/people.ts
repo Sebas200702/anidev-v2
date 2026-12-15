@@ -9,7 +9,10 @@ import { isRaw, joinMeta, positive, text } from './guards'
 import { UNKNOWN_CHARACTER_ROLE } from './constants'
 import type { Raw } from './guards'
 import type { QuickSearchRow } from './types'
-import { slugify } from '@utils/string'
+import {
+  buildArtistSlug,
+  buildArtistTabHref,
+} from '@music/utils/artist-page-tab'
 
 const count = (value: unknown, unit: string) => {
   const amount = positive(value)
@@ -85,7 +88,11 @@ export const toArtistRow = (raw: Raw): QuickSearchRow | null => {
     meta: joinMeta([count(raw.songs, 'SONGS'), count(raw.anime, 'ANIME')]),
     imageUrl: text(raw.imageUrl) || undefined,
     thumb: 'round',
-    href: `/artist/${raw.id}/${slugify(name) || 'artist'}`,
+    href: buildArtistTabHref({
+      id: raw.id,
+      slug: buildArtistSlug(name),
+      tab: 'overview',
+    }),
   }
 }
 

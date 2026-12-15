@@ -123,7 +123,7 @@ export const buildInfoRows = (
           ? [{ name: source, href: sourceMangaHref }]
           : undefined,
     },
-    { label: 'Rating', value: rating },
+    { label: 'Rating', value: rating ?? '' },
   ]
   return rows.filter(({ value }) => isKnownValue(value))
 }

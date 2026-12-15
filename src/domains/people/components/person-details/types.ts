@@ -5,6 +5,7 @@
  */
 import type { PERSON_PAGE_TABS } from '@people/constants'
 import type { PersonProfile } from '@people/types'
+import type { ResolvedLinks } from '@utils/rich-text'
 import type { PersonSections } from '@people/utils/load-person-sections'
 
 /** One tab of the person page. */
@@ -19,4 +20,6 @@ export interface PersonDetailsProps {
   tab: PersonPageTab
   profile: PersonProfile
   sections: PersonSections
+  /** AniDev pages of the catalog links of the biography, resolved by the page. */
+  descriptionLinks?: ResolvedLinks
 }

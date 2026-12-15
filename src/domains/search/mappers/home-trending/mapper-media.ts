@@ -30,7 +30,6 @@ import {
   formatScore,
   humanize,
   createScoreField,
-  buildSearchHref,
 } from './helpers'
 import type { TrendingEntry } from './types'
 
@@ -123,7 +122,7 @@ export const mapMusicEntry = (row: TrendingMusicRow): TrendingEntry => {
     kind: 'music',
     title,
     altTitle: row.artists.join(', ') || undefined,
-    href: buildSearchHref('music', { q: title }),
+    href: buildCatalogHref('music', row.id, title),
     imageUrl: buildSongCoverUrl(row.id),
     workUrls: [],
     metric: buildMembersMetric(row.members),

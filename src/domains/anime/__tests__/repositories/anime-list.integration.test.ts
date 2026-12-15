@@ -141,7 +141,20 @@ describe.skipIf(!enabled)('animeListRepository (integration)', () => {
       parentalVariant: 'safe',
     })
 
-    expect(rows.every((r) => r.rating !== 'Rx - Hentai')).toBe(true)
+    const { Pool } = await import('pg')
+    const pool: PgPool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+    })
+    try {
+      const { rows: adult } = await pool.query(
+        `SELECT count(*)::int AS n FROM anime
+         WHERE mal_id = ANY($1) AND rating = 'Rx - Hentai'`,
+        [rows.map((r) => r.malId)]
+      )
+      expect(adult[0].n).toBe(0)
+    } finally {
+      await pool.end()
+    }
   })
 
   it('safe hides a Hentai-genre row with a non-adult rating; full keeps it', async () => {

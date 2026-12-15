@@ -24,6 +24,11 @@ describe('userPolicies', () => {
     expect(userPolicies.canEditUserProfile(other)).toBe(false)
   })
 
+  it('restricts identity details (last name, birthday, gender) to the owner', () => {
+    expect(userPolicies.canViewUserIdentity(owner)).toBe(true)
+    expect(userPolicies.canViewUserIdentity(other)).toBe(false)
+  })
+
   it('restricts preferences view and edit to the owner', () => {
     expect(userPolicies.canViewUserPreferences(owner)).toBe(true)
     expect(userPolicies.canViewUserPreferences(other)).toBe(false)

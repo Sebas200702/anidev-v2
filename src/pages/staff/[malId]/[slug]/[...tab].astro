@@ -18,6 +18,8 @@ import {
   PersonDetails,
 } from '@people/components/person-details'
 import { parsePage } from '@people/components/page-nav/helpers'
+import { parseAbout } from '@people/utils/about-facts'
+import { descriptionLinksService } from '@people/services/description-links'
 import { loadPersonSections } from '@people/utils/load-person-sections'
 import { buildPersonHref } from '@people/utils/people-href'
 import { getFilterHref, parsePersonFilter } from '@people/utils/person-filter'
@@ -64,6 +66,13 @@ if (ok && sections && page > 1) {
     return Astro.redirect(back, 302)
   }
 }
+const descriptionLinks =
+  ok && ok.tab === 'overview'
+    ? await descriptionLinksService.resolve(
+        `person:${ok.profile.malId}`,
+        parseAbout(ok.profile.about).prose
+      )
+    : {}
 const name = ok ? formatPersonName(ok.profile.name) : ''
 const url = ok ? new URL(buildPersonHref(ok.profile, ok.tab), Astro.url).href : ''
 ---
@@ -76,7 +85,12 @@ const url = ok ? new URL(buildPersonHref(ok.profile, ok.tab), Astro.url).href : 
       imageUrl={ok.profile.imageUrl}
       url={Astro.url.pathname}
     >
-      <PersonDetails tab={ok.tab} profile={ok.profile} sections={sections}>
+      <PersonDetails
+        tab={ok.tab}
+        profile={ok.profile}
+        sections={sections}
+        descriptionLinks={descriptionLinks}
+      >
         <ShareButton slot="actions" url={url} title={name} />
       </PersonDetails>
     </Base>

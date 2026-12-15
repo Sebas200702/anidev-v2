@@ -39,7 +39,7 @@ export const isKnownValue = (
  * are unknown
  */
 export const formatSeasonYear = (
-  season: string,
+  season: string | null,
   year: number
 ): string | undefined => {
   const hasSeason = isKnownValue(season)

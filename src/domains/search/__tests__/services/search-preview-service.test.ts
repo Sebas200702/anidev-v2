@@ -15,11 +15,11 @@ const { withStaleCache } = vi.hoisted(() => ({ withStaleCache: vi.fn() }))
 vi.mock('@search/repositories/search-preview', () => ({
   searchPreviewRepository: { getPreviewRow },
 }))
-vi.mock('@lib/cache', () => ({
-  withStaleCache,
+const { cacheGet, cacheSet } = vi.hoisted(() => ({
   cacheGet: vi.fn(),
   cacheSet: vi.fn(),
 }))
+vi.mock('@lib/cache', () => ({ withStaleCache, cacheGet, cacheSet }))
 
 const { searchPreviewService } = await import('@search/services/search-preview')
 
@@ -136,5 +136,29 @@ describe('searchPreviewService', () => {
     await expect(
       searchPreviewService.getPreview({ type: 'magazines', id: 1 })
     ).rejects.toBeInstanceOf(DomainError)
+  })
+
+  it('negative-caches a missing record for a short while', async () => {
+    getPreviewRow.mockResolvedValue(undefined)
+
+    await expect(
+      searchPreviewService.getPreview({ type: 'staff', id: 1 })
+    ).rejects.toMatchObject({ code: 'PERSON_NOT_FOUND' })
+
+    expect(cacheSet).toHaveBeenCalledWith(
+      'search:preview:v3:staff:1:miss',
+      true,
+      { ttlSeconds: 300 }
+    )
+  })
+
+  it('skips the database while a miss marker is cached', async () => {
+    cacheGet.mockResolvedValueOnce(true)
+
+    await expect(
+      searchPreviewService.getPreview({ type: 'staff', id: 1 })
+    ).rejects.toMatchObject({ code: 'PERSON_NOT_FOUND' })
+
+    expect(getPreviewRow).not.toHaveBeenCalled()
   })
 })

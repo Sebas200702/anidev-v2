@@ -45,11 +45,11 @@ export const buildHeroMeta = ({
 /**
  * Formats the score for the hero score box.
  *
- * @param score - MAL score, `0` when unscored
+ * @param score - MAL score, `null` (or `0`) when unscored
  * @returns Two-decimal score, or `undefined` to hide the box
  */
-export const formatScore = (score: number): string | undefined =>
-  score > 0 ? score.toFixed(2) : undefined
+export const formatScore = (score: number | null): string | undefined =>
+  score != null && score > 0 ? score.toFixed(2) : undefined
 
 /**
  * URL the hero's "Watch Now" opens: the first episode's player page.
