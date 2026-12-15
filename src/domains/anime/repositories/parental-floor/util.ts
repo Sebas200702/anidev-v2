@@ -6,12 +6,21 @@
 import { anime } from '@db/schemas/anime'
 import {
   getTableColumns,
+  getTableName,
   is,
   sql,
   type SQL,
   type SQLWrapper,
 } from 'drizzle-orm'
 import { PgColumn } from 'drizzle-orm/pg-core'
+
+/** Drizzle's key for the real table name behind an alias. */
+const ORIGINAL_NAME = Symbol.for('drizzle:OriginalName')
+
+/** True for the `anime` table and any alias of it (never another table). */
+const isAnimeTable = (table: PgColumn['table']): boolean =>
+  (table as unknown as Record<symbol, unknown>)[ORIGINAL_NAME] ===
+  getTableName(anime)
 
 /**
  * Predicate that is true when an anime may appear in the `safe` catalog.
@@ -39,7 +48,11 @@ export const safeAnimeFloor = (
   animeId: SQLWrapper,
   _rating: SQLWrapper
 ): SQL => {
-  if (is(animeId, PgColumn) && animeId.name === 'mal_id') {
+  if (
+    is(animeId, PgColumn) &&
+    animeId.name === 'mal_id' &&
+    isAnimeTable(animeId.table)
+  ) {
     const flag = (getTableColumns(animeId.table) as Record<string, unknown>)
       .isAdult
     if (flag) return sql`(NOT ${flag})`
