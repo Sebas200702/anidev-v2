@@ -3,6 +3,22 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.44.1](https://github.com/Sebas200702/anidev-v2/compare/v0.44.0...v0.44.1) (2026-12-15)
+
+### Bug Fixes
+
+- **media:** isolate rate-limited leaders and harden the disk cache ([d7ddbba](https://github.com/Sebas200702/anidev-v2/commit/d7ddbbaa90025aed68fd556877759b411c1b095c))
+
+### Performance Improvements
+
+- **media:** coalesce identical misses and degrade when the Sharp queue is full ([cf63b9f](https://github.com/Sebas200702/anidev-v2/commit/cf63b9ffe25a394fbcf1d87d67ee051967aba0af))
+- **media:** offer seven srcset widths ([68a5945](https://github.com/Sebas200702/anidev-v2/commit/68a5945b09c4c6ebba808bd062ea9ad7000af191))
+- **media:** persistent configurable disk cache with background eviction ([26fa766](https://github.com/Sebas200702/anidev-v2/commit/26fa7666599c60d174603094166a63047048b1cb))
+
+### Documentation
+
+- **odd:** record media-image-perf verification ([ab60187](https://github.com/Sebas200702/anidev-v2/commit/ab601877b65392d9e6d663b44be71284ea2aa608))
+
 ## [0.44.0](https://github.com/Sebas200702/anidev-v2/compare/v0.43.4...v0.44.0) (2026-12-14)
 
 ### Features
