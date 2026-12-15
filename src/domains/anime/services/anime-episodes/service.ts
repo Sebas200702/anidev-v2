@@ -24,7 +24,11 @@ import {
   sourceRefresher,
 } from '../../../streaming/services/source-refresh'
 import { streamingService } from '../../../streaming/services/streaming'
-import { assertAnimeExists, waitWithin } from './helpers'
+import {
+  assertAnimeExists,
+  type AnimeKnownOptions,
+  waitWithin,
+} from './helpers'
 import { loadEpisodeMeta } from './episode-meta'
 import { buildPlaybackLanguages } from './playback-languages'
 
@@ -44,7 +48,8 @@ export const animeEpisodesService = {
   /**
    * Loads one page of an anime's episodes plus the total count.
    *
-   * @param input - `{ malId, page, limit }`
+   * @param input - `{ malId, page, limit }`; `animeKnown` skips the existence
+   * check on a cache miss for a caller that already resolved the anime
    * @returns `{ value: { list, total }, isStale }`
    *
    * @throws {AnimeNotFoundError} When the anime is missing or adult
@@ -57,9 +62,9 @@ export const animeEpisodesService = {
    * ```
    */
   async getEpisodes(
-    input: EpisodesPageInput
+    input: EpisodesPageInput & AnimeKnownOptions
   ): Promise<StaleResult<AnimeEpisodesPage>> {
-    const { malId, page, limit } = input
+    const { malId, page, limit, animeKnown } = input
     const key = animeEpisodesCache.pageKey(malId, page, limit)
     return withStaleCache({
       key,
@@ -70,9 +75,9 @@ export const animeEpisodesService = {
         animeEpisodesCache.setPage(malId, page, limit, value),
       setStaleCache: setStale,
       compute: async () => {
-        await assertAnimeExists(malId)
+        if (!animeKnown) await assertAnimeExists(malId)
         const [rows, total] = await Promise.all([
-          animeEpisodesRepository.getEpisodesPage(input),
+          animeEpisodesRepository.getEpisodesPage({ malId, page, limit }),
           animeEpisodesRepository.countEpisodes(malId),
         ])
         return { list: mapAnimeEpisodeItems(rows), total }

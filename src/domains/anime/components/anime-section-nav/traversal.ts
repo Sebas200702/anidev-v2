@@ -44,6 +44,8 @@ export const bindTabTraversal = ({
   const onBeforePreparation = (event: Event) => {
     const preparation = event as TransitionBeforePreparationEvent
     if (preparation.navigationType !== 'traverse') return
+    // Entries with a query (timeline order) reload normally.
+    if (preparation.to.search || preparation.from.search) return
     const tab = matchAnimeTabHref(preparation.to.pathname, target)
     if (!tab || !matchAnimeTabHref(preparation.from.pathname, target)) return
     const defaultLoader = preparation.loader

@@ -14,6 +14,7 @@ export { default as AnimeDetails } from './anime-details.astro'
 export { default as AnimeDetailPanel } from './panel.astro'
 export { formatSeasonYear, isKnownValue } from './format'
 export { getDetailSections } from './helpers'
+export { filterOverviewRelated } from './overview-related'
 export type {
   AnimeDetailPanelProps,
   AnimeDetailsProps,

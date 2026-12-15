@@ -11,7 +11,10 @@ import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { CacheTtl } from '@lib/cache/config'
 import { getAnimeMedia } from '@media/services/get-anime-media'
-import { assertAnimeExists } from '../anime-episodes/helpers'
+import {
+  assertAnimeExists,
+  type AnimeKnownOptions,
+} from '../anime-episodes/helpers'
 import type { AnimeMediaPage, AnimeMediaPageInput } from './types'
 
 /**
@@ -20,12 +23,16 @@ import type { AnimeMediaPage, AnimeMediaPageInput } from './types'
  * @remarks
  * The existence check (which also applies the parental `safe` floor) runs on
  * a cache miss only. A missing or adult anime throws inside `compute` and is
- * never cached.
+ * never cached. `animeKnown` skips the check for a caller that already
+ * resolved the anime.
  *
  * @throws {AnimeNotFoundError} When the anime is missing or adult
  * @throws {InfraError} On database/cache failure with no stale copy
  */
-const getAllMedia = (malId: number): Promise<StaleResult<AnimeMediaItem[]>> => {
+const getAllMedia = (
+  malId: number,
+  options?: AnimeKnownOptions
+): Promise<StaleResult<AnimeMediaItem[]>> => {
   const key = animeMediaCache.key(malId)
   return withStaleCache({
     key,
@@ -36,7 +43,7 @@ const getAllMedia = (malId: number): Promise<StaleResult<AnimeMediaItem[]>> => {
     setStaleCache: (staleKey, value) =>
       cacheSet(staleKey, value, { ttlSeconds: CacheTtl.Stale }),
     compute: async () => {
-      await assertAnimeExists(malId)
+      if (!options?.animeKnown) await assertAnimeExists(malId)
       const assets = await getAnimeMedia(malId)
       return mapAnimeMediaItems(malId, assets)
     },
@@ -74,8 +81,9 @@ export const animeMediaService = {
     type,
     page,
     limit,
+    animeKnown,
   }: AnimeMediaPageInput): Promise<StaleResult<AnimeMediaPage>> {
-    const { value: media, isStale } = await getAllMedia(malId)
+    const { value: media, isStale } = await getAllMedia(malId, { animeKnown })
     const filtered = type
       ? media.filter(({ mediaType }) => mediaType === type)
       : media

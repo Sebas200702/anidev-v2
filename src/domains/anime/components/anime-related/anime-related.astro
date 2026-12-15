@@ -11,7 +11,8 @@
  * The page route resolves and deduplicates the cards; titles missing
  * from the catalog or under the parental floor never reach this component.
  * Overview passes `limit` + `viewAllHref`; the Related tab omits `limit` and
- * auto-fills columns ({@link getDetailCardGrid}).
+ * auto-fills columns ({@link getDetailCardGrid}). `compact` swaps the cards
+ * for {@link RelatedCompact}, used when the Overview has few titles left.
  *
  * @example
  * ```astro
@@ -24,6 +25,7 @@ import {
   getDetailCardGrid,
   summarizeItems,
 } from '@anime/utils/anime-detail-tab'
+import RelatedCompact from './related-compact.astro'
 import { DetailSection } from '@anime/components/detail-section'
 import type { AnimeRelatedCard } from '@anime/types'
 
@@ -33,9 +35,11 @@ interface Props {
   limit?: number
   /** Related tab URL; shown as "View all N" when cards are cut. */
   viewAllHref?: string
+  /** Overview only: one small row instead of poster cards. */
+  compact?: boolean
 }
 
-const { related, limit, viewAllHref } = Astro.props as Props
+const { related, limit, viewAllHref, compact = false } = Astro.props as Props
 const { shown, total, hasMore } = summarizeItems(related, limit)
 const isFull = limit === undefined
 ---
@@ -47,6 +51,7 @@ const isFull = limit === undefined
   viewAllLabel={`View all ${total}`}
 >
   {isFull && <p slot="meta" class="plate-label">{total} titles</p>}
+  {compact ? <RelatedCompact related={related} /> : (
   <div class="@container">
     <ul class:list={['grid gap-x-4 gap-y-8', getDetailCardGrid('poster', isFull)]}>
       {
@@ -59,4 +64,5 @@ const isFull = limit === undefined
       }
     </ul>
   </div>
+  )}
 </DetailSection>
