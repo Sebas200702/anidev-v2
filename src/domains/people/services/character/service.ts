@@ -29,6 +29,7 @@ import type {
   CharacterSearchQuery,
   PeoplePage,
 } from '@people/types'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 type Page<T> = { list: T[]; total: number }
 /** Coordinates the cached character reads. */
@@ -87,7 +88,11 @@ export const characterService = {
    */
   getProfile(malId: number): Promise<StaleResult<CharacterProfile>> {
     return withPeopleCache(
-      peopleCacheKey('character', 'profile:v2', malId),
+      peopleCacheKey(
+        'character',
+        `profile:v${CACHE_VERSIONS.characterProfile}`,
+        malId
+      ),
       CacheTtl.Long,
       async () => {
         const row = await characterProfileRepository.getCharacter(malId)
@@ -113,7 +118,11 @@ export const characterService = {
   ): Promise<StaleResult<Page<CharacterAppearance>>> {
     await characterService.getProfile(malId)
     return withPeopleCache(
-      peopleCacheKey('character', 'appearances:v2', { malId, ...page }),
+      peopleCacheKey(
+        'character',
+        `appearances:v${CACHE_VERSIONS.characterAppearances}`,
+        { malId, ...page }
+      ),
       CacheTtl.Medium,
       async () => {
         const [rows, total] = await Promise.all([

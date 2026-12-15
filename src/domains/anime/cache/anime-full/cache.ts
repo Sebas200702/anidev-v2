@@ -18,6 +18,7 @@
 import type { AnimeFullDetails } from '@anime/types'
 import { cacheDel, cacheGet, cacheSet } from '@lib/cache'
 import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 /**
  * Read-through cache for {@link AnimeFullDetails} keyed by MAL ID.
@@ -37,7 +38,7 @@ export const animeFullCache = {
    * Bumping it keeps payloads of an older shape from being served.
    */
   key(malId: number) {
-    return `${CacheKeyPrefix.AnimeFull}:v6:${malId}`
+    return `${CacheKeyPrefix.AnimeFull}:v${CACHE_VERSIONS.animeFull}:${malId}`
   },
 
   /**

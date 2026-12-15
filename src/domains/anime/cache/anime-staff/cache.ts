@@ -17,6 +17,7 @@
 import { cacheGet, cacheSet } from '@lib/cache'
 import type { AnimeStaff } from '@anime/types'
 import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 /**
  * Read-through cache for anime staff collections keyed by MAL ID.
@@ -29,7 +30,7 @@ export const animeStaffCache = {
    * @returns `anime:staff:v2:{malId}`
    */
   key(malId: number) {
-    return `${CacheKeyPrefix.AnimeStaff}:v2:${malId}`
+    return `${CacheKeyPrefix.AnimeStaff}:v${CACHE_VERSIONS.animeStaff}:${malId}`
   },
 
   /**

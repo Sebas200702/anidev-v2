@@ -19,6 +19,7 @@ import { artistDetailRepository } from '@music/repositories/artist-detail'
 import { musicListService } from '@music/services/music-list'
 import type { ArtistDetail, MusicCard } from '@music/types'
 import type { ArtistAnimePage, ArtistPageRequest } from './types'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 /** Songs are listed from the most popular anime down. */
 const SONGS_SORT = 'popularity'
@@ -52,7 +53,7 @@ export const artistDetailService = {
    */
   getDetail(id: number): Promise<StaleResult<ArtistDetail>> {
     return withArtistDetailCache(
-      artistDetailCacheKey('detail:v2', id),
+      artistDetailCacheKey(`detail:v${CACHE_VERSIONS.artistDetail}`, id),
       CacheTtl.Medium,
       () => loadDetail(id)
     )

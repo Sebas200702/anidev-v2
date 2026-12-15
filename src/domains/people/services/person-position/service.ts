@@ -9,6 +9,7 @@ import { peopleCacheKey, withPeopleCache } from '@people/cache/people-cache'
 import { mapPersonCredit } from '@people/mappers/person'
 import { personPositionCreditsRepository } from '@people/repositories/person-position-credits'
 import type { PersonCredit } from '@people/types'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 /** Coordinates the cached position drill-down. */
 export const personPositionService = {
@@ -30,12 +31,16 @@ export const personPositionService = {
     offset = 0
   ): Promise<StaleResult<PersonCredit[]>> {
     return withPeopleCache(
-      peopleCacheKey('person', 'position-credits:v2', {
-        malId,
-        position,
-        limit,
-        offset,
-      }),
+      peopleCacheKey(
+        'person',
+        `position-credits:v${CACHE_VERSIONS.personPositionCredits}`,
+        {
+          malId,
+          position,
+          limit,
+          offset,
+        }
+      ),
       CacheTtl.Medium,
       async () =>
         (

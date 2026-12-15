@@ -21,6 +21,7 @@
 import { cacheGet, cacheSet } from '@lib/cache'
 import type { AnimeCharacter } from '@anime/types'
 import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 /**
  * Read-through cache for anime character collections keyed by MAL ID.
@@ -38,7 +39,7 @@ export const animeCharacterCache = {
    * ```
    */
   key(malId: number) {
-    return `${CacheKeyPrefix.AnimeCharacters}:v2:${malId}`
+    return `${CacheKeyPrefix.AnimeCharacters}:v${CACHE_VERSIONS.animeCharacters}:${malId}`
   },
 
   /**
