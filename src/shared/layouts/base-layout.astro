@@ -1,8 +1,9 @@
 ---
 /**
  * BaseLayout — the document shell of every page: head metadata (SEO, Open
- * Graph, canonical, robots), fonts, header, footer, toolbar and the
- * navigation progress bar, and the persistent media shell (outside `<main>`).
+ * Graph, canonical, robots), fonts, header, footer, the mobile tab bar, the
+ * scroll-top button and the navigation progress bar, and the persistent media
+ * shell (outside `<main>`).
  *
  * @module shared/layouts/base-layout
  * @remarks
@@ -13,9 +14,10 @@ import '@styles/global.css'
 import { Font } from 'astro:assets'
 import { ClientRouter } from 'astro:transitions'
 import { IconSprite } from '@components/icon'
+import { BottomNav } from '@components/bottom-nav'
 import { Footer, Header } from '@components/index'
 import { NavigationProgress } from '@components/navigation-progress'
-import { Toolbar } from '@components/toolbar'
+import { ScrollTop } from '@components/scroll-top'
 import { config } from '@config/index'
 import { MediaShell } from '@player/components/MediaShell'
 import { META_CONTENT_SECURITY_POLICY } from '@config/security-headers'
@@ -108,7 +110,8 @@ const canonicalUrl = new URL(url, `${config.baseUrl}/`).toString()
       class="bg-surface text-on-surface no-scrollbar max-w-dvw overflow-x-hidden overflow-y-scroll [overflow-anchor:none]"
     >
       <Header />
-      <Toolbar />
+      <ScrollTop />
+      <BottomNav />
       <main
         id="layout-player-container"
         class="relative flex max-w-dvw flex-col transition-opacity duration-200 [grid-area:main] in-data-navigating:opacity-50 in-data-navigating:delay-100 motion-reduce:transition-none"
