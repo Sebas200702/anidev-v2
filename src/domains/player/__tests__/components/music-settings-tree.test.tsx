@@ -1,6 +1,6 @@
 /**
  * The music settings tree: this song (view as, version, video quality),
- * listening (sound, sleep timer, loop A–B), values on the rows.
+ * listening (sound, sleep timer), values on the rows.
  *
  * @module domains/player/__tests__/components/music-settings-tree
  */
@@ -26,7 +26,6 @@ const input: MusicSettingsInput = {
   crossfadeSeconds: 0,
   isNormalized: true,
   sleepLabel: 'Off',
-  loopStep: 'off',
   onMode: vi.fn(),
   onVersion: vi.fn(),
   onResolution: vi.fn(),
@@ -34,8 +33,6 @@ const input: MusicSettingsInput = {
   onToggleNormalize: vi.fn(),
   onSleep: vi.fn(),
   onCancelSleep: vi.fn(),
-  onMarkLoop: vi.fn(),
-  onClearLoop: vi.fn(),
 }
 
 const rowsOf = (tree: ReturnType<typeof buildMusicSettingsTree>) =>
@@ -55,7 +52,6 @@ describe('buildMusicSettingsTree', () => {
       ['quality', '720p'],
       ['sound', 'No crossfade · levelled'],
       ['sleep', 'Off'],
-      ['loop', 'Off'],
     ])
   })
 
@@ -69,7 +65,6 @@ describe('buildMusicSettingsTree', () => {
       'mode',
       'sound',
       'sleep',
-      'loop',
     ])
   })
 

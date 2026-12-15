@@ -56,7 +56,6 @@ export const activate = async (
   ctx.activeNonce = state.queue.restartNonce
   ctx.preloadedUid = undefined
   ctx.crossfadeUid = undefined
-  ctx.extras.reset()
   ctx.gapless.reset()
   discardWarmed(ctx)
   ctx.hasStarted = false
@@ -121,7 +120,6 @@ export const adopt = (
   ctx.activeUid = uid
   ctx.activeNonce = ctx.store.getState().queue.restartNonce
   ctx.preloadedUid = undefined
-  ctx.extras.reset()
   ctx.gapless.reset()
   discardWarmed(ctx)
   ctx.hasStarted = false

@@ -12,7 +12,6 @@ import { CastButton } from '@player/components/CastButton'
 import { FullscreenQueuePanel } from '@player/components/EpisodeFullscreenBar/FullscreenQueuePanel'
 import { QueueColumn } from '@player/components/QueueColumn'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
-import { MusicLoopMarkers } from '@player/components/MusicExtras'
 import { dispatch } from '@player/commands'
 import { playbackControls } from '@player/services/coordinator'
 import { useSettingsAside } from '@player/services/settings-aside'
@@ -88,7 +87,6 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
           </FullscreenQueuePanel>
         ) : null
       }
-      timelineOverlay={<MusicLoopMarkers />}
       cast={<CastButton />}
       onToggle={playbackControls.toggle}
       onSeek={playbackControls.seek}

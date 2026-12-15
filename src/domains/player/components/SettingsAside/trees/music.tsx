@@ -4,7 +4,7 @@
  * @module domains/player/components/SettingsAside/trees/music
  * @remarks This song: view as (audio / video), version and video quality
  * when there is more than one; Listening: sound (crossfade, levelling),
- * sleep timer and loop A–B; in audio mode, the lyrics level (languages,
+ * sleep timer; in audio mode, the lyrics level (languages,
  * word sync, offset). The lyrics toggle and the queue stay on the bar.
  */
 import { ShortcutsSection } from '@player/components/PrefsPanel/OtherSections'
@@ -14,7 +14,6 @@ import {
   IconTypography,
   IconMoon,
   IconMovie,
-  IconRepeat,
   IconVersions,
   IconVolume,
 } from '@tabler/icons-react'
@@ -25,7 +24,6 @@ import { popSettingsView } from '@player/services/settings-aside'
 import { LyricsView } from './LyricsView'
 import type { MusicSettingsInput } from './music-types'
 import {
-  LoopView,
   ModeView,
   SleepView,
   SoundView,
@@ -34,8 +32,6 @@ import {
 } from './music-views'
 
 export type { MusicSettingsInput } from './music-types'
-
-const LOOP_VALUE = { off: 'Off', a: 'A marked', on: 'On' } as const
 
 const songRows = (input: MusicSettingsInput): SettingsRowSpec[] => {
   const mode = input.pendingMode ?? input.mode
@@ -95,9 +91,6 @@ export const buildMusicSettingsTree = (
           row('sleep', IconMoon, 'Sleep timer', input.sleepLabel, {
             isActive: input.sleep !== undefined,
           }),
-          row('loop', IconRepeat, 'Loop A–B', LOOP_VALUE[input.loopStep], {
-            isActive: input.loopStep !== 'off',
-          }),
         ],
       },
     ],
@@ -133,7 +126,6 @@ export const buildMusicSettingsTree = (
         title: 'Sleep timer',
         render: () => <SleepView input={input} />,
       },
-      loop: { title: 'Loop A–B', render: () => <LoopView input={input} /> },
       shortcuts: {
         title: 'Keyboard shortcuts',
         render: () => <ShortcutsSection />,

@@ -9,7 +9,6 @@ import {
   isMobileViewport,
   openKaraoke,
 } from '@player/components/KaraokeSheet/open-karaoke'
-import { MusicLoopMarkers } from '@player/components/MusicExtras'
 import {
   setVolume,
   toggleMute,
@@ -70,7 +69,6 @@ export function AudioDockBar() {
       isLyricsVisible={music.isLyricsVisible}
       onToggleLyrics={music.onToggleLyrics}
       isSettingsOpen={isSettingsOpen}
-      timelineOverlay={<MusicLoopMarkers />}
       onFullscreen={() =>
         isMobileViewport() ? openKaraoke() : toggleFullscreen()
       }

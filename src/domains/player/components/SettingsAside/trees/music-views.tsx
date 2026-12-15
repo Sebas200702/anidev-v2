@@ -7,7 +7,6 @@ import {
   IconBadgeHd,
   IconClock,
   IconMoon,
-  IconRepeat,
   IconMovie,
   IconTransitionRight,
   IconVersions,
@@ -136,29 +135,5 @@ export function SleepView({ input }: Props) {
         />
       ) : null}
     </>
-  )
-}
-
-const LOOP_STEP = {
-  off: ['Mark A here', 'Then mark B where the loop should end'],
-  a: ['Mark B here', 'The part between A and B repeats'],
-  on: ['Clear the loop', 'Playback goes on normally'],
-} as const
-
-/** Repeat a part of the song: mark A, then B. */
-export function LoopView({ input }: Props) {
-  const [label, hint] = LOOP_STEP[input.loopStep]
-  return (
-    <OptionGroup
-      title="Loop A–B"
-      icon={IconRepeat}
-      caption="Marks are taken at the current position."
-    >
-      <SettingsOption
-        label={label}
-        hint={hint}
-        onPick={input.loopStep === 'on' ? input.onClearLoop : input.onMarkLoop}
-      />
-    </OptionGroup>
   )
 }

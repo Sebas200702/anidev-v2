@@ -25,7 +25,7 @@ beforeEach(() => {
   vi.useFakeTimers()
   engines = []
   failPrepare = false
-  patchMusicExtras({ sleep: undefined, sleepStatus: undefined, loop: {} })
+  patchMusicExtras({ sleep: undefined, sleepStatus: undefined })
   playerStore.setState(createInitialState(), true)
   playerStore.setState((current) => ({
     prefs: { ...current.prefs, crossfadeSeconds: 0 },
@@ -108,17 +108,6 @@ describe('gapless hand-over', () => {
     await tick(0)
     expect(state().queue.history).toEqual(['a'])
     expect(outgoing.loaded.map((item) => item.uid)).toEqual(['a', 'b'])
-  })
-
-  it('does not overlap while an A-B loop runs', async () => {
-    const outgoing = await setup()
-    outgoing.snapshot = { ...outgoing.snapshot, position: 90 }
-    controls.setLoopPoint('a')
-    outgoing.snapshot = { ...outgoing.snapshot, position: 95 }
-    controls.setLoopPoint('b')
-    at(outgoing, 91)
-    await tick(0)
-    expect(engines).toHaveLength(1)
   })
 
   it('does not overlap when the sleep timer stops at the end of the track', async () => {

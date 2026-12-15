@@ -52,7 +52,6 @@ export const onEvent = (
     maybePreload(ctx, item)
     maybeCrossfade(ctx, item)
     ctx.gapless.onTimeUpdate(item)
-    ctx.extras.onTimeUpdate()
   } else if (event.type === 'infochange' && ctx.engine)
     ctx.patch({ details: pickDetails(ctx.engine.getSnapshot()) })
   else if (event.type === 'switching')

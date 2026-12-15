@@ -38,7 +38,6 @@ export interface MusicSettingsInput {
   sleep?: SleepMode
   /** `Off`, a countdown or the end-of-track wording. */
   sleepLabel: string
-  loopStep: 'off' | 'a' | 'on'
   /** Audio mode with a track: the lyrics level. */
   lyrics?: LyricsSettingsInput
   onMode: (mode: 'audio' | 'video') => void
@@ -48,6 +47,4 @@ export interface MusicSettingsInput {
   onToggleNormalize: () => void
   onSleep: (choice: SleepChoice) => void
   onCancelSleep: () => void
-  onMarkLoop: () => void
-  onClearLoop: () => void
 }

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * Wiring of the music extras (sleep, A-B loop), the lyric view (line seek,
+ * Wiring of the music extras (sleep timer), the lyric view (line seek,
  * offset) and the karaoke sheet, rendered with the real components.
  *
  * @module domains/player/__tests__/components/music-extras-lyrics-wiring
@@ -20,8 +20,6 @@ const spies = vi.hoisted(() => ({
   seek: vi.fn(),
   setSleep: vi.fn(),
   cancelSleep: vi.fn(),
-  markLoop: vi.fn(),
-  clearLoop: vi.fn(),
 }))
 
 vi.mock('@player/services/coordinator', () => ({
@@ -32,8 +30,6 @@ vi.mock('@player/services/music-extras', async (original) => ({
   musicExtrasControls: {
     setSleep: spies.setSleep,
     cancelSleep: spies.cancelSleep,
-    markLoop: spies.markLoop,
-    clearLoop: spies.clearLoop,
     setLoopPoint: vi.fn(),
   },
 }))
@@ -92,7 +88,7 @@ beforeEach(() => {
   host = document.createElement('div')
   document.body.append(host)
   root = createRoot(host)
-  patchMusicExtras({ sleep: undefined, sleepStatus: undefined, loop: {} })
+  patchMusicExtras({ sleep: undefined, sleepStatus: undefined })
   lyricsPrefsStore.setState({ isVisible: true, offsetMs: 0 })
 })
 
@@ -135,17 +131,6 @@ describe('music extras wiring', () => {
     await render(<MusicView id="sleep" />)
     await click(byText('Turn the timer off'))
     expect(spies.cancelSleep).toHaveBeenCalledOnce()
-  })
-
-  it('the loop view marks A, then B, then clears', async () => {
-    await render(<MusicView id="loop" />)
-    await click(byText('Mark A here'))
-    expect(spies.markLoop).toHaveBeenCalledOnce()
-    await act(async () => patchMusicExtras({ loop: { a: 10 } }))
-    expect(byText('Mark B here')).toBeTruthy()
-    await act(async () => patchMusicExtras({ loop: { a: 10, b: 20 } }))
-    await click(byText('Clear the loop'))
-    expect(spies.clearLoop).toHaveBeenCalledOnce()
   })
 })
 

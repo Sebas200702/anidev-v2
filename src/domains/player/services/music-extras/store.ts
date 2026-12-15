@@ -1,29 +1,25 @@
 /**
- * State of the sleep timer and the A-B loop.
+ * State of the sleep timer.
  *
  * @module domains/player/services/music-extras/store
  * @remarks
  * The coordinator writes it (see `coordinator/extras.ts`); the tickets, the
- * active chips and the timeline markers read it. Nothing is persisted: a
- * timer or a loop never outlives the page.
+ * active chips read it. Nothing is persisted: a timer never outlives the
+ * page.
  */
-import type { AbLoop } from '@player/utils/ab-loop'
 import type { SleepMode, SleepStatus } from '@player/utils/sleep-timer'
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
 
-/** Sleep timer and loop state. */
+/** Sleep timer state. */
 export interface MusicExtras {
   sleep?: SleepMode
   /** Derived countdown, refreshed while a timed sleep runs. */
   sleepStatus?: SleepStatus
-  loop: AbLoop
 }
 
 /** Singleton store. */
-export const musicExtrasStore = createStore<MusicExtras>()(() => ({
-  loop: {},
-}))
+export const musicExtrasStore = createStore<MusicExtras>()(() => ({}))
 
 /** Merges a change. */
 export const patchMusicExtras = (change: Partial<MusicExtras>): void =>
