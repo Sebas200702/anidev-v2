@@ -54,7 +54,7 @@ const toCards = async (
  * Coordinates repository access, mapping, and caching for music list pages.
  *
  * @remarks
- * **Pipeline:** `mapMusicListFilters(params)` → `music:list:v3:{JSON}` → list +
+ * **Pipeline:** `mapMusicListFilters(params)` → `music:list:v4:{JSON}` → list +
  * count repos → one batch query each for the page's artists, store links and
  * first anime → `mapMusicListToCards` → `{ list, total }`
  *

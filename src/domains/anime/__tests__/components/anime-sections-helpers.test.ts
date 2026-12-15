@@ -76,12 +76,15 @@ describe('buildMusicRows', () => {
     expect(rows.map(({ badge }) => badge)).toEqual(['OP', 'ED', 'ED'])
   })
 
-  it('links a theme to its song page only when its track is known', () => {
+  it('keeps a theme with no audio listed, linked and marked not playable', () => {
     const [row] = buildMusicRows({
-      openings: [theme({ audioUrl: undefined })],
+      openings: [
+        theme({ audioUrl: undefined, url: 'https://anidev.app/music/1/again' }),
+      ],
       endings: [],
     })
-    expect(row?.href).toBeUndefined()
+    expect(row).toMatchObject({ href: '/music/1/again', isPlayable: false })
+    expect(row?.audioUrl).toBeUndefined()
   })
 
   it('omits missing episodes and prefers linked artists over the title', () => {

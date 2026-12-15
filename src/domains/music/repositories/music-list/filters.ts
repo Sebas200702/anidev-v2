@@ -10,6 +10,7 @@ import { musicArtist } from '@db/schemas/music-relations'
 import { musicStream } from '@db/schemas/music-stream'
 import { safeAnimeIdsByTitle } from '@anime/repositories/anime-title-match'
 import { safeMusicFilter } from '@music/repositories/safe-music'
+import { playableTrackFilter } from '../system-playlist-tracks/playable'
 import { containsLike } from '@shared/utils/string'
 import { normalizeString } from '@utils/string/normalize-string-util'
 import { eq, gte, inArray, lt, sql, type SQL } from 'drizzle-orm'
@@ -77,6 +78,7 @@ const releaseEraSql = (from?: number, to?: number): SQL[] => [
  * | `yearFrom` / `yearTo` | `music.release_date` | `[from-01-01, to+1-01-01)` era range, either end open |
  * | `provider` | `music_stream.provider` | `IN` subquery: a link on **any** given store; `[]` is ignored |
  * | parental floor | `anime_music` → `anime.rating` | always on: excludes themes whose anime are all adult |
+ * | playable floor | `music_version` | `EXISTS`, unless scoped to `artistIds`: search and shelves list only songs that can play; the artist page keeps every song |
  *
  * @see {@link mapMusicListFilters}
  * @see {@link musicListRepository.getMusicList}
@@ -93,7 +95,10 @@ export const buildMusicListFilters = ({
   // Parental floor: themes exclusive to adult anime are never listed.
   const filters: SQL[] = [safeMusicFilter()]
 
-  if (artistIds) {
+  // Playable floor (a song plays only with a theme version), except on the
+  // artist page (`artistIds`), which lists every song, marked if unplayable.
+  if (!artistIds) filters.push(playableTrackFilter())
+  else {
     filters.push(
       artistIds.length
         ? inArray(

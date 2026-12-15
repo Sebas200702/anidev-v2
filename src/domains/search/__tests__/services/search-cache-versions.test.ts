@@ -37,7 +37,7 @@ describe('relevance-ranked search cache keys', () => {
 
   it('versions the music list', () => {
     expect(musicListCache.key({ ...page, query: 'yuusha' })).toMatch(
-      /^music:list:v3:/
+      /^music:list:v4:/
     )
   })
 

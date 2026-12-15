@@ -7,9 +7,11 @@
  * Same `data-theme-play` contract as a song card: the delegated theme-player
  * script plays the song and opens its player page (`/music/:id/play`); Shift+click
  * enqueues; Cmd/Ctrl/middle click opens the player page in a new tab.
+ * A song with no theme version (`isPlayable` false) renders a disabled
+ * `<button>` labelled "Audio not available" instead: nothing to click.
  */
 import { getMusicRoute, parseMusicId } from '@player/utils/music-item'
-import { IconPlayerPlayFilled } from '@tabler/icons-react'
+import { IconPlayerPlayFilled, IconVolumeOff } from '@tabler/icons-react'
 
 interface Props {
   audioUrl: string
@@ -19,15 +21,33 @@ interface Props {
   animeId?: number
   animeTitle?: string
   themeLabel?: string
+  /** `false` when the song has no theme version (default `true`). */
+  isPlayable?: boolean
 }
 
-const { audioUrl, title, artist, coverUrl, animeId, animeTitle, themeLabel } =
-  Astro.props as Props
+const {
+  audioUrl,
+  title,
+  artist,
+  coverUrl,
+  animeId,
+  animeTitle,
+  themeLabel,
+  isPlayable = true,
+} = Astro.props as Props
 const musicId = parseMusicId(audioUrl)
 ---
 
 {
-  musicId !== undefined && (
+  !isPlayable && (
+    <button type="button" disabled class="button-primary justify-center disabled:cursor-not-allowed disabled:opacity-50">
+      <IconVolumeOff className="size-5" aria-hidden="true" />
+      Audio not available
+    </button>
+  )
+}
+{
+  isPlayable && musicId !== undefined && (
     <a
       href={getMusicRoute(musicId)}
       data-theme-play={audioUrl}

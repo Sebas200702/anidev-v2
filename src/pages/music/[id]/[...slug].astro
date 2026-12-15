@@ -59,6 +59,8 @@ const coverUrl = buildSongCoverUrl(musicId, HERO_COVER_WIDTH)
 const audioUrl = buildMediaUrl({ entity: 'music', type: 'audio', entity_id: musicId })
 const artist = view.subtitle
 const themeLabel = details.typeCode === 'UNK' ? undefined : details.typeCode
+// Playable iff the song has a theme version: its files resolve from it.
+const isPlayable = details.versions.length > 0
 ---
 
 <Base
@@ -84,11 +86,16 @@ const themeLabel = details.typeCode === 'UNK' ? undefined : details.typeCode
         animeId={relations.anime?.malId}
         animeTitle={relations.anime?.title}
         themeLabel={themeLabel}
+        isPlayable={isPlayable}
       />
-      <QueueAddButton
-        request={{ kind: 'music', audioUrl, title: details.title, artist, artworkUrl: coverUrl }}
-        variant="hero"
-      />
+      {
+        isPlayable && (
+          <QueueAddButton
+            request={{ kind: 'music', audioUrl, title: details.title, artist, artworkUrl: coverUrl }}
+            variant="hero"
+          />
+        )
+      }
       <ShareButton url={new URL(canonical, Astro.url).href} title={details.title} />
     </Fragment>
   </SongDetails>

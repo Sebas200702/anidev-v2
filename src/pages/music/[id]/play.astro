@@ -25,7 +25,7 @@ import { ItemContext } from '@player/components/ItemContext'
 import { ParentEntityCard } from '@player/components/ParentEntityCard'
 import { PlayerPageLayout } from '@player/components/PlayerPageLayout'
 import { createMusicItem } from '@player/utils/music-item'
-import { parseEntityId } from '@utils/entity-route'
+import { buildCatalogHref, parseEntityId } from '@utils/entity-route'
 
 const musicId = parseEntityId(Astro.params.id)
 if (musicId === undefined) {
@@ -38,6 +38,10 @@ const details = await musicService
   .catch(() => null)
 if (!details) {
   return Astro.rewrite('/404')
+}
+// No theme version, nothing to play: the details page says so.
+if (details.versions.length === 0) {
+  return Astro.redirect(buildCatalogHref('music', musicId, details.title), 302)
 }
 const { blocks, anime, coverUrl } = await loadSongPage(musicId, details)
 

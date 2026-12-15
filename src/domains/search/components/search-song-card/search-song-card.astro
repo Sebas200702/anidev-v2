@@ -22,6 +22,7 @@ import {
   getSongStores,
   SongArt,
   SongBadge,
+  SongNoAudio,
   SongNowPlaying,
   SongPlay,
   SongStores,
@@ -56,6 +57,7 @@ const queueRequest = getRowQueueRequest(row)
   <div class="flex min-w-0 flex-col gap-1">
     <p class="flex min-w-0 items-center gap-2">
       {row.badge && <SongBadge badge={row.badge} />}
+      {row.isPlayable === false && <SongNoAudio />}
       <Title href={row.href} class="font-heading text-on-surface relative z-1 hover:text-focus focus-visible:outline-focus truncate text-sm font-bold focus-visible:outline-2 sm:text-[15px]">
         {row.title}
       </Title>

@@ -15,6 +15,17 @@ const THEME_BADGE: Record<AnimeMusic['type'], 'OP' | 'ED'> = {
   ending: 'ED',
 }
 
+/** The song page: from the track id, else from the theme's page URL. */
+const toHref = (
+  musicId: number | undefined,
+  title: string,
+  url: string
+): { href?: string } => {
+  if (musicId !== undefined) return { href: buildSongHref(musicId, title) }
+  const path = URL.canParse(url) ? new URL(url).pathname : ''
+  return path.startsWith('/music/') ? { href: path } : {}
+}
+
 const toRow = ({
   order,
   title,
@@ -24,6 +35,7 @@ const toRow = ({
   streams,
   audioUrl,
   coverUrl,
+  url,
 }: AnimeMusic): SearchResultRow => {
   const separatorIndex = title.indexOf(ARTIST_SEPARATOR)
   const hasTitleArtist = separatorIndex > 0
@@ -46,9 +58,9 @@ const toRow = ({
     imageUrl: coverUrl,
     thumb: 'square',
     audioUrl,
-    ...(musicId === undefined
-      ? {}
-      : { href: buildSongHref(musicId, songTitle) }),
+    // No audio (no theme version): still listed and linked, but not playable.
+    ...(audioUrl ? {} : { isPlayable: false as const }),
+    ...toHref(musicId, songTitle, url),
     streams: streams.map(({ provider, url }) => ({ provider, url })),
   }
 }

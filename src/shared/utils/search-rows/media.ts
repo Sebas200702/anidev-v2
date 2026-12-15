@@ -92,6 +92,8 @@ export const toMusicRow = (raw: Raw): QuickSearchRow | null => {
     : []
   const anime = isRaw(raw.anime) ? raw.anime : undefined
   const code = text(raw.typeCode)
+  // A song with no theme version stays listed but cannot play.
+  const isPlayable = raw.isPlayable !== false
   return {
     id: `music-${raw.id}`,
     type: 'music',
@@ -101,7 +103,8 @@ export const toMusicRow = (raw: Raw): QuickSearchRow | null => {
     badge: code === 'OP' || code === 'ED' ? code : undefined,
     imageUrl: text(raw.coverUrl) || undefined,
     thumb: 'square',
-    audioUrl: text(raw.audioUrl) || undefined,
+    audioUrl: isPlayable ? text(raw.audioUrl) || undefined : undefined,
+    ...(isPlayable ? {} : { isPlayable: false as const }),
     streams: toStreams(raw.streams),
     // The song's details page; its anime stays one click away there.
     href: buildCatalogHref('music', raw.id, title),
