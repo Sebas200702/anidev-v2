@@ -111,10 +111,36 @@
   @apply text-[10px] font-normal xl:text-[12px];
 }
 
-/* Keeps page content clear of the player's mobile bottom bar (below `md`). */
+/*
+ * Mobile bottom stack (below `md`): the tab bar (`[data-bottom-nav]`, 3.625rem
+ * = 56 px + 2 px border, plus the device safe area) with the player's mobile
+ * bar (`[data-mobile-bar]`, 3.8125rem) above it and the scroll-top FAB above
+ * both. `initBottomNav` sets `html[data-bottom-nav="hidden"]` while the tab bar
+ * is tucked away: the stack drops to the edge and the safe area moves to
+ * whatever is lowest.
+ *  --bottom-nav-lift  bottom offset of the player bar (the tab bar's height)
+ *  --bottom-safe      bottom padding of the player bar (safe area, once alone)
+ *  --fab-bottom       bottom offset of the scroll-top FAB
+ */
 @media (max-width: 767px) {
+  :root {
+    --bottom-nav-lift: calc(3.625rem + env(safe-area-inset-bottom));
+    --bottom-safe: 0px;
+    --fab-bottom: calc(var(--bottom-nav-lift) + var(--bottom-safe) + 1rem);
+  }
+  :root[data-bottom-nav="hidden"] {
+    --bottom-nav-lift: 0px;
+    --bottom-safe: env(safe-area-inset-bottom);
+  }
   body:has([data-mobile-bar]) {
-    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+    --fab-bottom: calc(var(--bottom-nav-lift) + var(--bottom-safe) + 4.8125rem);
+  }
+  /* Keeps page content clear of the tab bar and the player's bar. */
+  body:has([data-bottom-nav]) {
+    padding-bottom: calc(3.625rem + env(safe-area-inset-bottom));
+  }
+  body:has([data-bottom-nav]):has([data-mobile-bar]) {
+    padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));
   }
 }
 
