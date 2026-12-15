@@ -13,13 +13,17 @@ import { useEffect } from 'react'
 /** Element that scrolls the document (`#app` in the base layout). */
 export const PAGE_SCROLLER_ID = 'app'
 
+/** Pixels per line of a line-mode wheel (`deltaMode` 1, Firefox). */
+const LINE_PX = 16
+
 /** Scrolls `scroller` by a wheel nobody handled (no Ctrl zoom). */
 export const forwardWheel = (
   event: WheelEvent,
   scroller: Pick<HTMLElement, 'scrollBy'>
 ): void => {
   if (event.defaultPrevented || event.ctrlKey) return
-  scroller.scrollBy({ left: 0, top: event.deltaY })
+  const top = event.deltaMode === 1 ? event.deltaY * LINE_PX : event.deltaY
+  scroller.scrollBy({ left: 0, top })
 }
 
 /** Forwards the layer's unhandled wheels to the page scroller. */

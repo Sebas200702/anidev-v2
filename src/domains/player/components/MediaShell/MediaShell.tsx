@@ -19,8 +19,8 @@ import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
 import { readDockLinks } from '@player/utils/dock-links'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { KindSettings } from './lazy-surfaces'
 import { MediaLayer } from './MediaLayer'
-import { KindSettings } from '@player/components/SettingsAside'
 import { EpisodeDockPortal, EpisodePortals } from './EpisodePortals'
 import {
   MangaPortals,

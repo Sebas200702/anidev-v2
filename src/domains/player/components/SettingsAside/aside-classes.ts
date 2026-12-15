@@ -30,5 +30,6 @@ export const scrimClass = (isSheet?: boolean, isClosing?: boolean): string => {
   const motion = isClosing
     ? 'animate-scrim-out pointer-events-none'
     : 'animate-scrim-in'
-  return `pointer-events-auto bg-black/35 backdrop-blur-[3px] ${layer} ${motion}`
+  // The blur is static and desktop-only: costly on phone GPUs.
+  return `pointer-events-auto bg-black/35 md:backdrop-blur-[3px] ${layer} ${motion}`
 }

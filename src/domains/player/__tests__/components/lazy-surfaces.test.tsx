@@ -50,6 +50,9 @@ vi.mock('@player/components/KaraokeSheet', () => ({
 vi.mock('@player/components/SubtitleOverlay', () => ({
   SubtitleOverlay: stub('SubtitleOverlay'),
 }))
+vi.mock('@player/components/SettingsAside/KindSettings', () => ({
+  KindSettings: stub('KindSettings'),
+}))
 vi.mock('@player/components/SubtitleStylePanel', () => ({
   SubtitleStylePanel: stub('SubtitleStylePanel'),
 }))
@@ -71,8 +74,8 @@ const html = async (Surface: ComponentType) => {
 describe('lazy surfaces', () => {
   const entries = Object.entries(lazy) as [string, ComponentType][]
 
-  it('exposes the twelve surfaces of the shell', () => {
-    expect(entries).toHaveLength(12)
+  it('exposes the thirteen surfaces of the shell', () => {
+    expect(entries).toHaveLength(13)
   })
 
   it.each(entries)('%s loads its own module', async (name, Surface) => {

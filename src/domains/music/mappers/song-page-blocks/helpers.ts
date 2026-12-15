@@ -3,6 +3,7 @@
  *
  * @module domains/music/mappers/song-page-blocks/helpers
  */
+import { buildCatalogHref } from '@utils/entity-route'
 import type { AnimeThemeWithCredits } from '@music/types/music-db-types'
 import type { ItemNav, ItemNavCard } from '@player/components/ItemContext/types'
 import type { MetaItem } from '@player/components/MetaList/types'
@@ -32,7 +33,7 @@ const toCard = (
   return {
     label: isNext ? `${code} · Next` : code,
     title: artists ? `${title} — ${artists}` : title,
-    href: `/music/${theme.id}`,
+    href: buildCatalogHref('music', theme.id, theme.title),
     imageUrl: coverFor(theme.id),
   }
 }
