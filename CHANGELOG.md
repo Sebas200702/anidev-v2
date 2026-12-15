@@ -3,6 +3,55 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.48.0](https://github.com/Sebas200702/anidev-v2/compare/v0.47.0...v0.48.0) (2026-12-15)
+
+### Features
+
+- **anime:** Add to menu holds queue and list in the hero ([9993998](https://github.com/Sebas200702/anidev-v2/commit/9993998bb9056d55fef6f9ea515a1d4e57ee2f08))
+- **media:** song covers fall back to the anime poster when no store has art ([f8fec0a](https://github.com/Sebas200702/anidev-v2/commit/f8fec0a3e1d1c698d0500221007a47b12a78d0ac))
+- **music:** richer song page with anime and artist cards, more songs and icons ([31108bc](https://github.com/Sebas200702/anidev-v2/commit/31108bcc26209c06c6d179af72bdb5dfacfd5e77))
+- **music:** song details page on the entity layout at /music/:id/:slug ([25503bf](https://github.com/Sebas200702/anidev-v2/commit/25503bf7f7a115de1bd53ebbe9ca2076818a2a46))
+- **music:** songs with no audio stay visible but cannot play ([d8ef383](https://github.com/Sebas200702/anidev-v2/commit/d8ef383c0f2f027cc8ea3975b87fa0f47e3d0c03))
+- **people:** add-to-queue button on character work cards ([53bc926](https://github.com/Sebas200702/anidev-v2/commit/53bc9261565d6011a5c81c69ed52149536ab9a5d))
+- **player:** add one episode or chapter from the episodes and chapters tabs ([1e1becb](https://github.com/Sebas200702/anidev-v2/commit/1e1becbcf96a1260531e6710fc3931110d10612d))
+- **player:** add-to-queue request, window event and queue item builders ([8efe83c](https://github.com/Sebas200702/anidev-v2/commit/8efe83cb092201144cd7888e586f5321db419783))
+- **player:** hero add-to-queue opens the picker; song page adds directly ([c440bbb](https://github.com/Sebas200702/anidev-v2/commit/c440bbb024677e0f8a3eb2d5c940741d021ed8cf))
+- **player:** queue add picker, toast and shell listener ([7e77dd1](https://github.com/Sebas200702/anidev-v2/commit/7e77dd162358b5b7c84ed0e489e1242bfdc50c4e))
+- **search:** add-to-queue buttons on anime, manga and song cards ([00f477c](https://github.com/Sebas200702/anidev-v2/commit/00f477c0545d20379529e048ade6e1d352eae27a))
+
+### Bug Fixes
+
+- **ci:** tolerate release write-backs when deploying the CI-validated commit ([cba04de](https://github.com/Sebas200702/anidev-v2/commit/cba04defc92d562c045a0fb70f83338b1d08ea3a))
+- **player:** clear the SonarCloud findings on the add-to-queue work ([534ec04](https://github.com/Sebas200702/anidev-v2/commit/534ec0486bfe6c051d2f8cdb059e33289cd4c927))
+- **player:** keep shift ranges and early clicks in the queue picker ([3ee3e21](https://github.com/Sebas200702/anidev-v2/commit/3ee3e2109eda0b15d3ef62d16ea91802cbea5851))
+- **player:** song player at /music/:id/play opens without a mini-player flash ([e845f2c](https://github.com/Sebas200702/anidev-v2/commit/e845f2c38d190fb775708222f3c25542d59c380e))
+- **search:** song rows and the top result open the song page, not the anime ([9b46de4](https://github.com/Sebas200702/anidev-v2/commit/9b46de4f1b731738651f5ff347ad85b7bdaef5bf))
+
+### Performance Improvements
+
+- **music:** responsive song row covers, canonical share link and parallel episode pages ([6bd4093](https://github.com/Sebas200702/anidev-v2/commit/6bd4093835163dc3ea77720aae7c44fecdb0932b))
+
+### Code Refactoring
+
+- split the entity hero, the manga page actions and the long tests under 150 lines ([07f3b52](https://github.com/Sebas200702/anidev-v2/commit/07f3b528986cb848c58232a8abdfbf4b64d53f4f))
+- **music:** drop the song details page; /music/:id/:slug is the player again ([889d35a](https://github.com/Sebas200702/anidev-v2/commit/889d35a1fa7a5e6a3056c6ed28ef220093dff801))
+
+### Tests
+
+- **e2e:** open the hero's Add to menu before Add to list ([e1be6e4](https://github.com/Sebas200702/anidev-v2/commit/e1be6e422fd2efccd2dd378002ac57c716368563))
+- seed theme versions now that lists only show playable songs ([979ffbe](https://github.com/Sebas200702/anidev-v2/commit/979ffbe727ed5dd9ae6578f33c06c6472942ca56))
+- **e2e:** give the fixture themes a theme version ([d3ab68e](https://github.com/Sebas200702/anidev-v2/commit/d3ab68ef5b23eca2cff52ca33700fcb57926a8d3))
+- **e2e:** insert theme versions after their music rows ([186663b](https://github.com/Sebas200702/anidev-v2/commit/186663bcf893bdd7faeed005e8ab8fd0875c50e1))
+
+### Documentation
+
+- **music:** record the player route commit ([77d5d3b](https://github.com/Sebas200702/anidev-v2/commit/77d5d3b73ca3338f46311db04e0e3bd4171d22db))
+- **music:** record the song details page commits ([0cb09a8](https://github.com/Sebas200702/anidev-v2/commit/0cb09a88f42253a0122487b6da483ddc52f4c0a3))
+- **music:** record the song page redesign commit ([b9ca1d3](https://github.com/Sebas200702/anidev-v2/commit/b9ca1d354733ab7ebae0513f91859281b6c97b4e))
+- **player:** record the add-to-queue commits and testing log ([6e9e73b](https://github.com/Sebas200702/anidev-v2/commit/6e9e73ba10d0ff9e3c31c125efb253197119ef9d))
+- **player:** showcase entries for the queue button and picker ([3f01a50](https://github.com/Sebas200702/anidev-v2/commit/3f01a501ca3eeb76acb9e184222cf1c60e0797f7))
+- **player:** testing log for the add-to-queue menu and song page ([1a3ceac](https://github.com/Sebas200702/anidev-v2/commit/1a3ceac992ffbfb0534966858abf162eabb6f029))
+
 ## [0.47.0](https://github.com/Sebas200702/anidev-v2/compare/v0.46.0...v0.47.0) (2026-12-15)
 
 ### Features
