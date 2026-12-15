@@ -18,6 +18,7 @@ import { SongBreadcrumb } from '@music/components/song-breadcrumb'
 import { SongTitleBlock } from '@music/components/song-title-block'
 import { animeMusicRepository } from '@music/repositories/anime-music'
 import { musicService } from '@music/services/music'
+import { buildCatalogHref } from '@utils/entity-route'
 import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
 import { createMusicItem } from '@player/utils/music-item'
 
@@ -60,7 +61,9 @@ const item = createMusicItem({
 if (!item) {
   return Astro.rewrite('/404')
 }
-const animeHref = anime ? `/anime/${anime.malId}` : undefined
+const animeHref = anime
+  ? buildCatalogHref('anime', anime.malId, anime.title)
+  : undefined
 const heading = artist ? `${details.title} · ${artist}` : details.title
 ---
 

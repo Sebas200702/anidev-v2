@@ -78,7 +78,7 @@ describe('magazine hero and information', () => {
     expect(rows.Finished.value).toBe('1,061')
     expect(rows['Top series']).toEqual({
       value: 'Chainsaw Man',
-      href: '/manga/116778',
+      href: '/manga/116778/chainsaw-man',
     })
   })
 

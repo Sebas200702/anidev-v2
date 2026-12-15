@@ -25,7 +25,7 @@ describe('mapSearchResultRows', () => {
         },
       ],
     })
-    expect(studio.href).toBe('/studio/11')
+    expect(studio.href).toBe('/studio/11/madhouse')
     const [magazine] = rows({
       type: 'magazines',
       total: 1,
@@ -39,7 +39,7 @@ describe('mapSearchResultRows', () => {
         },
       ],
     })
-    expect(magazine.href).toBe('/magazine/83')
+    expect(magazine.href).toBe('/magazine/83/shounen-jump-weekly')
   })
 
   it('links staff to their page and marks people round', () => {

@@ -7,6 +7,7 @@ import { animeWatchOrderService } from '@anime/services/anime-watch-order'
 import { PlayerDock } from '@player/components/PlayerDock'
 import { UPCOMING_EPISODES_LIMIT } from '@player/utils/next-episode'
 import Base from '@layouts/base-layout.astro'
+import { buildCatalogHref } from '@utils/entity-route'
 
 const malIdRaw = Astro.params.malId
 const numberRaw = Astro.params.number
@@ -78,7 +79,7 @@ const pageTitle = episode.title
       >
         <a href="/anime" class="hover:text-neutral-50">Anime</a>
         <span aria-hidden="true" class="text-neutral-600">›</span>
-        <a href={`/anime/${malId}`} class="hover:text-neutral-50">{anime.title}</a>
+        <a href={buildCatalogHref('anime', malId, anime.title)} class="hover:text-neutral-50">{anime.title}</a>
         <span aria-hidden="true" class="text-neutral-600">›</span>
         <b class="font-normal text-neutral-50" aria-current="page">Episode {episode.number}</b>
       </nav>

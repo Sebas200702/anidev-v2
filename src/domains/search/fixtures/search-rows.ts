@@ -37,7 +37,7 @@ export const searchSongRowFixture: SearchResultRow = {
     { provider: 'spotify', url: 'https://open.spotify.com/' },
     { provider: 'apple', url: 'https://music.apple.com/' },
   ],
-  href: '/anime/52991',
+  href: '/anime/52991/sousou-no-frieren',
   isRound: false,
 }
 

@@ -34,7 +34,7 @@ describe('toQuickRows — media catalogs', () => {
         score: '9.24',
         imageUrl: '/media/s.jpg',
         thumb: 'poster',
-        href: '/anime/52991',
+        href: '/anime/52991/frieren-beyond-journeys-end',
       },
     ])
   })
@@ -66,7 +66,7 @@ describe('toQuickRows — media catalogs', () => {
       thumb: 'book',
       meta: 'MANGA · 2020 · 147 CH',
       status: 'on_hiatus',
-      href: '/manga/126287',
+      href: '/manga/126287/sousou-no-frieren',
     })
   })
 
@@ -99,7 +99,7 @@ describe('toQuickRows — media catalogs', () => {
       imageUrl: '/media/music/12476/cover',
       audioUrl: '/media/music/12476/audio',
       streams: [{ provider: 'spotify', url: 'https://open.spotify.com/x' }],
-      href: '/anime/52991',
+      href: '/anime/52991/sousou-no-frieren',
     })
   })
 

@@ -45,7 +45,7 @@ describe('mapSearchResultRows', () => {
       thumb: 'book',
       imageUrl: '/media/a-s.jpg',
     })
-    expect(row.href).toBe('/manga/2')
+    expect(row.href).toBe('/manga/2/berserk')
   })
 
   it('maps music with its badge, artists, playback and anime link', () => {
@@ -72,7 +72,7 @@ describe('mapSearchResultRows', () => {
       subtitle: 'Seatbelts',
       meta: 'Cowboy Bebop',
       audioUrl: '/a.mp3',
-      href: '/anime/1',
+      href: '/anime/1/cowboy-bebop',
     })
   })
 
@@ -99,7 +99,7 @@ describe('mapAnimeListRows', () => {
     expect(row).toMatchObject({
       key: 'anime-52991',
       title: 'Sousou no Frieren',
-      href: '/anime/52991',
+      href: '/anime/52991/sousou-no-frieren',
       thumb: 'poster',
       score: '9.24',
     })
@@ -126,7 +126,7 @@ describe('mapMangaListRows', () => {
     expect(row).toMatchObject({
       key: 'manga-2',
       title: 'Berserk',
-      href: '/manga/2',
+      href: '/manga/2/berserk',
       thumb: 'book',
       isRound: false,
       imageUrl: '/media/manga/2/image/small/1',
