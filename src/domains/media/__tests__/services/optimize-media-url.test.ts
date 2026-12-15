@@ -8,6 +8,9 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+vi.mock('@utils/logger-util', () => ({
+  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
+}))
 vi.mock('@media/config', () => ({
   mediaServiceConfig: {
     defaultPlaceholderUrl: 'http://localhost/placeholder.webp',

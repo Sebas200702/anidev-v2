@@ -2,8 +2,11 @@
  * @module domains/media/cache/media-cache/disk-store
  * @remarks Bounded local-disk LRU for optimized image bytes. Entries are raw
  * bytes plus a JSON sidecar (`<sha256>.meta` with `{ mimeType }`); when the
- * directory (bytes + sidecars) exceeds {@link OPTIMIZED_DISK_BUDGET_BYTES} the
- * least recently used entries are evicted first (reads refresh `mtime`).
+ * directory (bytes + sidecars) exceeds the budget (`MEDIA_CACHE_BUDGET_MB`,
+ * default {@link OPTIMIZED_DISK_BUDGET_BYTES}) the least recently used entries
+ * are evicted in the background (reads refresh `mtime`). The directory
+ * (`MEDIA_CACHE_DIR`, default `<tmpdir>/anidev-optimized`) should be a mounted
+ * volume in production so the cache survives deploys.
  * Writes are atomic (temp file + `rename`, sidecar first) so a concurrent
  * reader never sees bytes without metadata. All operations are best-effort:
  * disk failures degrade to cache misses (logged) and never break responses.
@@ -11,27 +14,38 @@
 import { createHash, randomUUID } from 'node:crypto'
 import {
   mkdir,
-  readdir,
   readFile,
   rename,
-  stat,
   unlink,
   utimes,
   writeFile,
 } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
+import { env } from '@config/env'
 import { logger } from '@utils/logger-util'
+import { ensureDiskTotal, trackDiskWrite } from './disk-budget'
+import { META_SUFFIX, TEMP_SUFFIX } from './disk-evict'
+import {
+  isDiskWriteBackedOff,
+  noteDiskWriteFailure,
+} from './disk-write-backoff'
 import type { OptimizedMedia } from '@media/types/media-types'
 
 /** Maximum optimized-image disk usage in bytes (512 MiB). */
 export const OPTIMIZED_DISK_BUDGET_BYTES = 512 * 1024 * 1024
 
-const META_SUFFIX = '.meta'
-const TEMP_SUFFIX = '.tmp'
+export { enforceDiskBudget, waitForDiskEviction } from './disk-budget'
 
 /** Directory holding cached optimized images. */
-const optimizedDiskDir = (): string => join(tmpdir(), 'anidev-optimized')
+const optimizedDiskDir = (): string =>
+  env.MEDIA_CACHE_DIR ?? join(tmpdir(), 'anidev-optimized')
+
+/** Byte budget of the cache directory. */
+const diskBudgetBytes = (): number =>
+  env.MEDIA_CACHE_BUDGET_MB
+    ? env.MEDIA_CACHE_BUDGET_MB * 1024 * 1024
+    : OPTIMIZED_DISK_BUDGET_BYTES
 
 const fileFor = (dir: string, cacheKey: string): string =>
   join(dir, createHash('sha256').update(cacheKey).digest('hex'))
@@ -94,65 +108,7 @@ export const readOptimizedDisk = async (
 }
 
 /**
- * Evicts least-recently-modified entries until the directory fits the budget.
- *
- * @param dir - Cache directory
- * @param budgetBytes - Maximum total bytes retained
- */
-export const enforceDiskBudget = async (
-  dir: string,
-  budgetBytes: number = OPTIMIZED_DISK_BUDGET_BYTES
-): Promise<void> => {
-  try {
-    const names = await readdir(dir)
-    const candidates = names.filter(
-      (name) => !name.endsWith(META_SUFFIX) && !name.endsWith(TEMP_SUFFIX)
-    )
-    const settled = await Promise.all(
-      candidates.map(async (name) => {
-        try {
-          const [info, metaInfo] = await Promise.all([
-            stat(join(dir, name)),
-            stat(join(dir, `${name}${META_SUFFIX}`)).catch(() => undefined),
-          ])
-          if (!info.isFile()) return null
-          return {
-            name,
-            size: info.size + (metaInfo?.size ?? 0),
-            mtimeMs: info.mtimeMs,
-          }
-        } catch {
-          // Skip unreadable entries; eviction is best-effort.
-          return null
-        }
-      })
-    )
-    const entries = settled.filter(
-      (entry): entry is NonNullable<typeof entry> => entry !== null
-    )
-    let total = entries.reduce((sum, entry) => sum + entry.size, 0)
-    entries.sort((a, b) => a.mtimeMs - b.mtimeMs)
-    const toEvict: typeof entries = []
-    for (const entry of entries) {
-      if (total <= budgetBytes) break
-      toEvict.push(entry)
-      total -= entry.size
-    }
-    if (toEvict.length > 0) {
-      await Promise.all(
-        toEvict.flatMap((entry) => [
-          unlink(join(dir, entry.name)).catch(() => {}),
-          unlink(join(dir, `${entry.name}${META_SUFFIX}`)).catch(() => {}),
-        ])
-      )
-    }
-  } catch (error) {
-    logger.warn({ err: error, dir }, 'Optimized disk cache eviction failed')
-  }
-}
-
-/**
- * Writes an optimized image to disk and enforces the byte budget.
+ * Writes an optimized image to disk; over-budget eviction runs in the background.
  *
  * @param cacheKey - Pre-built cache key
  * @param image - Optimized image to cache
@@ -163,17 +119,22 @@ export const writeOptimizedDisk = async (
   image: OptimizedMedia,
   dir: string = optimizedDiskDir()
 ): Promise<void> => {
+  if (isDiskWriteBackedOff()) return
   try {
     await mkdir(dir, { recursive: true })
+    await ensureDiskTotal(dir)
     const file = fileFor(dir, cacheKey)
+    const meta = JSON.stringify({ mimeType: image.mimeType })
     // Sidecar first: a reader that finds the bytes is guaranteed its metadata.
-    await writeAtomic(
-      `${file}${META_SUFFIX}`,
-      JSON.stringify({ mimeType: image.mimeType })
-    )
+    await writeAtomic(`${file}${META_SUFFIX}`, meta)
     await writeAtomic(file, image.buffer)
-    await enforceDiskBudget(dir)
+    trackDiskWrite(
+      dir,
+      image.buffer.byteLength + Buffer.byteLength(meta),
+      diskBudgetBytes()
+    )
   } catch (error) {
+    noteDiskWriteFailure(error)
     logger.warn({ err: error }, 'Optimized disk cache write skipped')
   }
 }

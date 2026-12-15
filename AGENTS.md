@@ -113,6 +113,16 @@ add a Traefik domain for the storage compose (host `media.anidev.app`, service
 `minio`, port `9000`, HTTPS). No CSP edit is required — `policy.ts` adds
 `new URL(S3_PUBLIC_URL).origin` to `img-src` at runtime.
 
+### Optimized image cache volume
+
+`/media` keeps optimized images on disk (`@media/cache/media-cache`). The image
+sets `MEDIA_CACHE_DIR=/var/cache/anidev-media` (created and owned by `astro` in
+the `Dockerfile`), so the cache survives deploys only if the Dokploy app has a
+**Volume Mount** named `anidev-media-cache` at `/var/cache/anidev-media`. An
+empty named volume is seeded with the image directory's ownership, which keeps
+it writable by the non-root user. Set `MEDIA_CACHE_DIR` / `MEDIA_CACHE_BUDGET_MB`
+(MiB, default 512) in the app environment to override the path or the budget.
+
 ## Commands
 
 | Script                     | Purpose                                                                                                                                                                                                         |

@@ -20,19 +20,41 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
-}))
+const mockEnv = vi.hoisted(
+  () => ({ NODE_ENV: 'test', LOG_LEVEL: 'silent' }) as Record<string, unknown>
+)
+vi.mock('@config/env', () => ({ env: mockEnv }))
 
+const readdirSpy = vi.hoisted(() => ({ calls: 0 }))
+vi.mock('node:fs/promises', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs/promises')>()
+  return {
+    ...actual,
+    readdir: ((...args: Parameters<typeof actual.readdir>) => {
+      readdirSpy.calls += 1
+      return actual.readdir(...args)
+    }) as typeof actual.readdir,
+  }
+})
+
+import {
+  resetDiskBudgetState,
+  trackDiskWrite,
+} from '@media/cache/media-cache/disk-budget'
 import {
   enforceDiskBudget,
   readOptimizedDisk,
+  waitForDiskEviction,
   writeOptimizedDisk,
 } from '@media/cache/media-cache/disk-store'
 
 let dir: string
 
 beforeEach(async () => {
+  resetDiskBudgetState()
+  readdirSpy.calls = 0
+  delete mockEnv.MEDIA_CACHE_DIR
+  delete mockEnv.MEDIA_CACHE_BUDGET_MB
   dir = await mkdtemp(join(tmpdir(), 'anidev-disk-test-'))
 })
 
@@ -152,5 +174,64 @@ describe('disk-store', () => {
     }
     expect((await readdir(dir)).filter((n) => n.endsWith('.tmp'))).toEqual([])
     expect(await readOptimizedDisk('race', dir)).not.toBeNull()
+  })
+})
+
+describe('disk-store accounting and background eviction', () => {
+  const img = (c: string, n = 40) => ({
+    buffer: Buffer.from(c.repeat(n)),
+    mimeType: 'image/webp',
+  })
+
+  it('scans the directory once, not on every write under budget', async () => {
+    await writeOptimizedDisk('a', img('a'), dir)
+    const afterFirst = readdirSpy.calls
+    await writeOptimizedDisk('b', img('b'), dir)
+    await writeOptimizedDisk('c', img('c'), dir)
+    expect(afterFirst).toBe(1)
+    expect(readdirSpy.calls).toBe(1)
+  })
+
+  it('evicts LRU entries in the background once over budget', async () => {
+    mockEnv.MEDIA_CACHE_DIR = dir
+    mockEnv.MEDIA_CACHE_BUDGET_MB = 1
+    const big = 400 * 1024
+    await writeOptimizedDisk('old', img('a', big))
+    const hashed = (key: string) =>
+      join(dir, createHash('sha256').update(key).digest('hex'))
+    const older = new Date(Date.now() - 120_000)
+    await utimes(hashed('old'), older, older)
+    await writeOptimizedDisk('mid', img('b', big))
+    await writeOptimizedDisk('new', img('c', big))
+    await waitForDiskEviction()
+
+    expect(await readOptimizedDisk('old')).toBeNull()
+    expect(await readOptimizedDisk('new')).not.toBeNull()
+  })
+
+  it('starts one eviction for synchronous over-budget writes', async () => {
+    await writeOptimizedDisk('seed', img('s', 10), dir)
+    const scansBefore = readdirSpy.calls
+    trackDiskWrite(dir, 2000, 1000)
+    trackDiskWrite(dir, 2000, 1000)
+    trackDiskWrite(dir, 2000, 1000)
+    await waitForDiskEviction()
+    // One eviction rescan (single-run guard), not one per write.
+    expect(readdirSpy.calls - scansBefore).toBe(1)
+  })
+
+  it('uses MEDIA_CACHE_DIR when set and the tmpdir default otherwise', async () => {
+    mockEnv.MEDIA_CACHE_DIR = dir
+    await writeOptimizedDisk('k', img('k'))
+    expect(await readdir(dir)).toHaveLength(2)
+    expect(await readOptimizedDisk('k')).not.toBeNull()
+  })
+
+  it('defaults the budget to 512 MiB (no eviction for small writes)', async () => {
+    mockEnv.MEDIA_CACHE_DIR = dir
+    await writeOptimizedDisk('k1', img('a', 1024))
+    await writeOptimizedDisk('k2', img('b', 1024))
+    await waitForDiskEviction()
+    expect(await readdir(dir)).toHaveLength(4)
   })
 })
