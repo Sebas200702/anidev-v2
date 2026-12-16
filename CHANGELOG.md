@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.52.2](https://github.com/Sebas200702/anidev-v2/compare/v0.52.1...v0.52.2) (2026-12-16)
+
+### Bug Fixes
+
+- **search:** fold stored text like the query before comparing ([3aa81f5](https://github.com/Sebas200702/anidev-v2/commit/3aa81f587101360dfe65f4967ae6ac8e5d957ec6))
+
 ## [0.52.1](https://github.com/Sebas200702/anidev-v2/compare/v0.52.0...v0.52.1) (2026-12-16)
 
 ### Bug Fixes
