@@ -18,9 +18,6 @@ import type { OgSource } from './types'
 const hasAny = (names: string[], banned: readonly string[]) =>
   names.some((name) => banned.includes(name))
 
-const score = (value: number | null) =>
-  value ? `Score ${value.toFixed(2)}` : undefined
-
 /** Anime card data; adult titles are flagged unsafe. */
 export const loadAnimeSource = async (id: number): Promise<OgSource> => {
   const { value: anime } = await orNotFound(() =>
@@ -37,8 +34,15 @@ export const loadAnimeSource = async (id: number): Promise<OgSource> => {
       anime.type,
       anime.year,
       countFact(anime.episodes, 'episode'),
-      score(anime.score),
+      anime.rank ? `Rank #${anime.rank}` : undefined,
     ]),
+    genres: genres.slice(0, 3),
+    score: anime.score ? anime.score.toFixed(2) : undefined,
+    stats: {
+      episodes: anime.episodes ?? 0,
+      openings: anime.music.openings.length,
+      endings: anime.music.endings.length,
+    },
     posterUrl: buildMediaUrl({
       entity: 'anime',
       type: 'poster',
@@ -62,8 +66,10 @@ export const loadMangaSource = async (id: number): Promise<OgSource> => {
       manga.type,
       manga.year,
       countFact(manga.chapters, 'chapter'),
-      score(manga.score),
     ]),
+    genres: genres.slice(0, 3),
+    score: manga.score ? manga.score.toFixed(2) : undefined,
+    stats: { chapters: manga.chapters ?? 0 },
     posterUrl: buildMediaUrl({
       entity: 'manga',
       type: 'cover',

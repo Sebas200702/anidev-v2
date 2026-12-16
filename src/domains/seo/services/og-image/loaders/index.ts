@@ -11,6 +11,8 @@ import { loadCharacterSource, loadStaffSource } from './people'
 import type { OgSource } from './types'
 
 export { OgNotFoundError } from './helpers'
+export { loadOgExtraSource } from './extras'
+export type { OgExtraSource } from './extras'
 export type { OgSource } from './types'
 
 const LOADERS: Record<OgSection, (id: number) => Promise<OgSource>> = {

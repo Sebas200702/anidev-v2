@@ -6,7 +6,7 @@
 
 /** Font sizes tried from the largest, in px. */
 const FONT_SIZES = [84, 72, 62, 54, 46] as const
-const MAX_LINES = 3
+const DEFAULT_MAX_LINES = 3
 /** Average glyph width of Nunito Sans ExtraBold, as a share of the size. */
 const GLYPH_WIDTH = 0.55
 
@@ -38,24 +38,26 @@ const truncate = (words: string[], limit: number): string => {
 }
 
 /**
- * Picks the largest size that fits in three lines; when even the smallest
+ * Picks the largest size that fits in `maxLines` (3 by default); when even the smallest
  * does not, cuts the title on a word boundary and adds an ellipsis.
  *
  * @param title - Raw entity title
  * @param widthPx - Width of the text column in px
+ * @param maxLines - Lines the title may take
  * @returns Normalized text and the font size to render it at
  */
 export const clampTitle = (
   title: string,
-  widthPx: number
+  widthPx: number,
+  maxLines: number = DEFAULT_MAX_LINES
 ): { text: string; fontSize: number } => {
   const text = title.replace(/\s+/g, ' ').trim()
   const words = text.split(' ').filter(Boolean)
   for (const fontSize of FONT_SIZES) {
     const charsPerLine = Math.floor(widthPx / (fontSize * GLYPH_WIDTH))
-    if (countLines(words, charsPerLine) <= MAX_LINES) return { text, fontSize }
+    if (countLines(words, charsPerLine) <= maxLines) return { text, fontSize }
   }
   const fontSize = FONT_SIZES[FONT_SIZES.length - 1]
-  const budget = Math.floor(widthPx / (fontSize * GLYPH_WIDTH)) * MAX_LINES
+  const budget = Math.floor(widthPx / (fontSize * GLYPH_WIDTH)) * maxLines
   return { text: truncate(words, budget - 6), fontSize }
 }

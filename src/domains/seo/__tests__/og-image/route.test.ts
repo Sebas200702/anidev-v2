@@ -11,7 +11,7 @@ vi.mock('@config/env', () => ({
 
 const mocks = vi.hoisted(() => ({
   loadOgSource: vi.fn(),
-  loadOgPoster: vi.fn(),
+  loadOgArt: vi.fn(),
   renderOgImage: vi.fn(),
   charge: vi.fn(),
 }))
@@ -21,7 +21,8 @@ vi.mock('@seo/services/og-image/loaders', async (original) => ({
   loadOgSource: mocks.loadOgSource,
 }))
 vi.mock('@seo/services/og-image/poster', () => ({
-  loadOgPoster: mocks.loadOgPoster,
+  loadOgAvatars: vi.fn().mockResolvedValue([]),
+  loadOgArt: mocks.loadOgArt,
 }))
 vi.mock('@seo/services/og-image/render', () => ({
   renderOgImage: mocks.renderOgImage,
@@ -69,7 +70,7 @@ describe('GET /og/*', () => {
   it('serves the PNG with the public cache header and charges the miss', async () => {
     mocks.charge.mockClear()
     mocks.loadOgSource.mockResolvedValueOnce(source)
-    mocks.loadOgPoster.mockResolvedValueOnce(null)
+    mocks.loadOgArt.mockResolvedValueOnce(null)
     mocks.renderOgImage.mockResolvedValueOnce(Buffer.from('png'))
     const response = await call('anime/10.png')
     expect(response.status).toBe(200)
@@ -81,14 +82,25 @@ describe('GET /og/*', () => {
   })
 
   it('renders the default card for an adult entity, never its poster', async () => {
-    mocks.loadOgPoster.mockClear()
+    mocks.loadOgArt.mockClear()
     mocks.renderOgImage.mockClear()
     mocks.loadOgSource.mockResolvedValueOnce({ ...source, unsafe: true })
     mocks.renderOgImage.mockResolvedValueOnce(Buffer.from('png'))
     const response = await call('anime/11.png')
     expect(response.status).toBe(200)
-    expect(mocks.loadOgPoster).not.toHaveBeenCalled()
+    expect(mocks.loadOgArt).not.toHaveBeenCalled()
     expect(mocks.renderOgImage).toHaveBeenCalledWith(DEFAULT_OG_CARD)
+  })
+
+  it('keys the disk cache by the v2 template so v1 cards are not served', async () => {
+    const { mediaCache } = await import('@media/cache')
+    mocks.loadOgSource.mockResolvedValueOnce(source)
+    mocks.renderOgImage.mockResolvedValueOnce(Buffer.from('png'))
+    await call('anime/13.png')
+    expect(mediaCache.getFromUrl).toHaveBeenCalledWith(
+      'og:v2:anime/13/-',
+      expect.anything()
+    )
   })
 
   it('503s with Retry-After and no-store on an infrastructure error', async () => {

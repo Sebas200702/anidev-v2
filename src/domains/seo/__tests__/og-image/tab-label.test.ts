@@ -51,3 +51,10 @@ describe('buildOgKicker', () => {
     expect(buildOgKicker('studio')).toBe('STUDIO')
   })
 })
+
+describe('template version', () => {
+  it('is v2 after the redesign', async () => {
+    const { OG_TEMPLATE_VERSION } = await import('@seo/constants/og-image')
+    expect(OG_TEMPLATE_VERSION).toBe('v2')
+  })
+})

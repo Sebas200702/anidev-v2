@@ -1,24 +1,24 @@
 /**
- * Art panel (poster, cover, logo or brand mark) with the hard shadow.
+ * Tilted art panel with the hard shadow, record and score badge.
  *
  * @module domains/seo/services/og-image/template/art
  */
 import {
   OG_COLORS,
   OG_FONT_FAMILY,
+  OG_LAYOUT,
   OG_LOGO_DATA_URI,
   OG_SHADOW_OFFSET,
+  OG_VINYL_DATA_URI,
 } from '@seo/constants/og-image'
-import type { OgCard, OgShape } from '../types'
-import { box, img, type OgElement } from './h'
+import type { OgCard } from '../types'
+import { badge, sticker } from './badges'
+import { OG_ART_SIZE } from './art-size'
+import { abs, box, img, type OgElement } from './h'
 
-/** Panel size per shape, in px. */
-export const OG_ART_SIZE: Record<OgShape, { width: number; height: number }> = {
-  portrait: { width: 330, height: 470 },
-  square: { width: 440, height: 440 },
-  logo: { width: 440, height: 300 },
-  brand: { width: 400, height: 400 },
-}
+const { artCenter: C, artTilt } = OG_LAYOUT
+
+export { OG_ART_SIZE } from './art-size'
 
 const monogram = (title: string): string =>
   title
@@ -31,7 +31,7 @@ const monogram = (title: string): string =>
 
 const content = ({ shape, poster, title }: OgCard): OgElement => {
   const { width, height } = OG_ART_SIZE[shape]
-  if (shape === 'brand') return img(OG_LOGO_DATA_URI, 240, 240)
+  if (shape === 'brand') return img(OG_LOGO_DATA_URI, 230, 230)
   if (poster) return img(poster, width, height)
   return box(
     {
@@ -44,23 +44,50 @@ const content = ({ shape, poster, title }: OgCard): OgElement => {
   )
 }
 
-/** The framed art panel, offset-shadowed in the brand accent. */
-export const artPanel = (card: OgCard): OgElement => {
+/** Record peeking out from behind the art (songs and music tabs). */
+const record = (card: OgCard): OgElement | null => {
+  if (card.section !== 'music' && card.extra?.kind !== 'disc') return null
+  const { width } = OG_ART_SIZE[card.shape]
+  return abs(
+    {
+      left: C.x + width / 2 - 20 - 170,
+      top: C.y - 170 + 30,
+      transform: 'rotate(18deg)',
+    },
+    img(OG_VINYL_DATA_URI, 340, 340)
+  )
+}
+
+/** The framed art panel, tilted, offset-shadowed in the brand accent. */
+const panel = (card: OgCard): OgElement => {
   const { width, height } = OG_ART_SIZE[card.shape]
   const bare = card.poster !== null && card.shape !== 'logo'
-  return box(
+  return abs(
     {
+      left: C.x - width / 2,
+      top: C.y - height / 2,
       width,
       height,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: OG_COLORS.surfaceRaised,
-      border: `2px solid ${OG_COLORS.border}`,
+      border: `3px solid ${OG_COLORS.text}`,
       borderRadius: 6,
-      boxShadow: `${OG_SHADOW_OFFSET}px ${OG_SHADOW_OFFSET}px 0 0 ${OG_COLORS.accent}`,
+      boxShadow: `${OG_SHADOW_OFFSET}px ${OG_SHADOW_OFFSET}px 0 0 ${OG_COLORS.surface}`,
       overflow: 'hidden',
       padding: bare ? 0 : 24,
+      transform: `rotate(${artTilt}deg)`,
     },
     content(card)
   )
 }
+
+/** Art, record, badge and sticker layers (absolute, over the slab). */
+export const artLayers = (card: OgCard): OgNodeList => [
+  record(card),
+  panel(card),
+  badge(card),
+  sticker(card),
+]
+
+type OgNodeList = Array<OgElement | null>

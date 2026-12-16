@@ -24,7 +24,21 @@ export interface OgCard {
   /** Data URI of the art, already cropped to the panel; `null` draws a monogram. */
   poster: string | null
   shape: OgShape
+  /** Darkened, blurred copy of the art used as background texture. */
+  backdrop?: string | null
+  /** Up to three genre chips (anime, manga). */
+  genres?: readonly string[]
+  /** Score for the starburst badge, already formatted (`8.75`). */
+  score?: string
+  /** Tab-specific detail (avatars, big numeral, record). */
+  extra?: OgExtra
 }
+
+/** Tab-specific detail of a card; each one degrades to nothing. */
+export type OgExtra =
+  | { kind: 'avatars'; images: readonly string[]; label: string }
+  | { kind: 'numeral'; value: string; label: string }
+  | { kind: 'disc'; value: string; label: string }
 
 /** Hooks of the card service. */
 export interface OgImageHooks {

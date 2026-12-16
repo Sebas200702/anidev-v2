@@ -10,6 +10,7 @@ export const DEFAULT_OG_CARD: OgCard = {
   kicker: 'ANIDEV · THE ANIME CATALOG',
   title: 'Discover Anime, Manga & Anime Music',
   facts: ['Characters', 'Voice actors', 'Openings & endings'],
+  genres: ['Anime', 'Manga', 'Music'],
   poster: null,
   shape: 'brand',
 }

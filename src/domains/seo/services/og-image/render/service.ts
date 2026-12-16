@@ -10,6 +10,7 @@ import satori from 'satori'
 import { OG_SIZE } from '@seo/constants/og-image'
 import { sharp } from '@media/utils/sharp'
 import { loadOgFonts } from '../fonts'
+import { warmBackdrop } from '../template/backdrop'
 import { buildOgCard } from '../template'
 import type { OgCard } from '../types'
 
@@ -22,6 +23,7 @@ type SatoriNode = Parameters<typeof satori>[0]
  * @returns 1200x630 PNG bytes
  */
 export const renderOgImage = async (card: OgCard): Promise<Buffer> => {
+  await warmBackdrop()
   const svg = await satori(buildOgCard(card) as unknown as SatoriNode, {
     ...OG_SIZE,
     fonts: loadOgFonts(),

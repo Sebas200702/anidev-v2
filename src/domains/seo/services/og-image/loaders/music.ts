@@ -24,6 +24,12 @@ export const loadArtistSource = async (id: number): Promise<OgSource> => {
       countFact(artist.anime, 'anime', 'anime'),
     ]),
     posterUrl: artist.imageUrl,
+    stats: {
+      themes: artist.themes,
+      openings: artist.openings,
+      endings: artist.endings,
+      anime: artist.anime,
+    },
     shape: 'portrait',
   }
 }

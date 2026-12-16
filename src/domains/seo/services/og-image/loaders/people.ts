@@ -21,6 +21,9 @@ export const loadCharacterSource = async (id: number): Promise<OgSource> => {
       countFact(profile.voiceActors.length, 'voice language'),
     ]),
     posterUrl: profile.imageUrl,
+    avatarUrls: profile.voiceActors.flatMap(({ actors }) =>
+      actors.slice(0, 1).map(({ imageUrl }) => imageUrl)
+    ),
     shape: 'portrait',
   }
 }
@@ -37,6 +40,7 @@ export const loadStaffSource = async (id: number): Promise<OgSource> => {
       countFact(person.favorites, 'favorite'),
     ]),
     posterUrl: person.imageUrl,
+    stats: { credits, voices: person.counts.voices },
     shape: 'portrait',
   }
 }

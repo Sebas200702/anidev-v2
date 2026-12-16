@@ -24,6 +24,8 @@ export const OG_COLORS = {
   accentBright: '#4a89ff',
   ink: '#a1c2ff',
   onAccent: '#ffffff',
+  accentDeep: '#103c8d',
+  highlight: '#f4d35e',
 } as const
 
 /** Offset of the hard shadow (`--shadow-hard`, scaled up for 1200 px). */
@@ -46,4 +48,18 @@ export const OG_CACHE_CONTROL =
  * Template version. It is part of the disk-cache key: bump it whenever the
  * design changes so old cards are not served from `MEDIA_CACHE_DIR`.
  */
-export const OG_TEMPLATE_VERSION = 'v1'
+export const OG_TEMPLATE_VERSION = 'v2'
+
+/** Geometry of the dynamic layout (px, on the 1200x630 canvas). */
+export const OG_LAYOUT = {
+  /** Left of the text column and the lockup. */
+  padLeft: 64,
+  /** Width of the text column (the title may graze the slab edge). */
+  textWidth: 600,
+  /** Centre of the tilted art; speed lines radiate from here. */
+  artCenter: { x: 912, y: 292 },
+  /** Tilt of the art panel, in degrees. */
+  artTilt: 4,
+  /** Diagonal slab: x at the top edge and at the bottom edge. */
+  slab: { top: 730, bottom: 560 },
+} as const

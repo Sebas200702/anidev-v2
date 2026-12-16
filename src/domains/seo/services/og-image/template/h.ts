@@ -35,3 +35,7 @@ export const img = (
   type: 'img',
   props: { src, width, height, style: { width, height, ...style } },
 })
+
+/** Absolutely positioned flex box. */
+export const abs = (style: CSSProperties, ...children: OgNode[]): OgElement =>
+  box({ position: 'absolute', ...style }, ...children)

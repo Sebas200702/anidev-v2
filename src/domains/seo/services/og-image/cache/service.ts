@@ -17,10 +17,10 @@ import { OG_TEMPLATE_VERSION } from '@seo/constants/og-image'
 import type { OgImageTarget } from '@seo/utils/og-image/params'
 import { buildOgKicker, getOgTabLabel } from '@seo/utils/og-image/tab-label'
 import { logger } from '@utils/logger-util'
-import { loadOgSource } from '../loaders'
-import { loadOgPoster } from '../poster'
+import { loadOgExtraSource, loadOgSource } from '../loaders'
+import { loadOgArt, loadOgAvatars } from '../poster'
 import { renderOgImage } from '../render'
-import type { OgCard, OgImageHooks } from '../types'
+import type { OgCard, OgExtra, OgImageHooks } from '../types'
 import { DEFAULT_OG_CARD } from './default-card'
 
 const CACHE_OPTIONS = { width: 1200, quality: 100 } as const
@@ -31,19 +31,38 @@ const cacheKey = (target: OgImageTarget): string =>
     ? `og:${OG_TEMPLATE_VERSION}:default`
     : `og:${OG_TEMPLATE_VERSION}:${target.section}/${target.id}/${target.tab ?? '-'}`
 
+const resolveExtra = async (
+  extra: Awaited<ReturnType<typeof loadOgExtraSource>>
+): Promise<OgExtra | undefined> => {
+  if (!extra) return undefined
+  if (extra.kind !== 'avatars') return extra
+  const images = await loadOgAvatars(extra.urls)
+  return images.length >= 2
+    ? { kind: 'avatars', images, label: extra.label }
+    : undefined
+}
+
 const buildCard = async (target: OgImageTarget): Promise<OgCard> => {
   if (target.kind === 'default') return DEFAULT_OG_CARD
   const { section, id, tab } = target
   const source = await loadOgSource(section, id)
   if (source.unsafe) return DEFAULT_OG_CARD
+  const [art, extraSource] = await Promise.all([
+    loadOgArt(source.posterUrl, source.shape),
+    loadOgExtraSource(section, id, tab, source),
+  ])
   return {
     section,
     kicker: buildOgKicker(section, tab),
     title: source.title,
     facts: source.facts,
     tabLabel: getOgTabLabel(section, tab),
-    poster: await loadOgPoster(source.posterUrl, source.shape),
+    poster: art?.panel ?? null,
+    backdrop: art?.backdrop ?? null,
     shape: source.shape,
+    genres: tab ? undefined : source.genres,
+    score: source.score,
+    extra: await resolveExtra(extraSource),
   }
 }
 

@@ -22,6 +22,7 @@ export const loadStudioSource = async (id: number): Promise<OgSource> => {
       establishedFact(studio.established),
     ]),
     posterUrl: studio.logoUrl,
+    stats: { anime },
     shape: 'logo',
   }
 }
@@ -38,6 +39,7 @@ export const loadMagazineSource = async (id: number): Promise<OgSource> => {
       establishedFact(magazine.established),
     ]),
     posterUrl: magazine.logoUrl,
+    stats: { series: magazine.series },
     shape: 'logo',
   }
 }

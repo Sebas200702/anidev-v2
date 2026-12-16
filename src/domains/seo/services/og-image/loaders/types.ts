@@ -13,4 +13,11 @@ export interface OgSource {
   shape: OgShape
   /** Adult content: the card falls back to the branded default. */
   unsafe?: boolean
+  genres?: string[]
+  /** Formatted score for the badge. */
+  score?: string
+  /** Counts the tab details are made of (`episodes`, `openings`, ...). */
+  stats?: Record<string, number>
+  /** `/media/...` URLs of avatars the entity already carries. */
+  avatarUrls?: string[]
 }

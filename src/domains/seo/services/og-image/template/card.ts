@@ -2,25 +2,23 @@
  * Element tree of a 1200x630 Open Graph card.
  *
  * @module domains/seo/services/og-image/template/card
- * @remarks Editorial dark layout: top rule in the brand accent, text column
- * (kicker, title, facts) on the left, framed art on the right, footer with
- * the AniDev mark and host.
+ * @remarks Dynamic editorial layout, all absolutely positioned layers: art
+ * texture, diagonal brand slab with halftone and speed lines, bleeding logo
+ * watermark, text column on the left, tilted art with badge and sticker on
+ * the right, and a large logo lockup bottom-left.
  */
 import {
   OG_COLORS,
   OG_FONT_FAMILY,
-  OG_HOST_LABEL,
-  OG_LOGO_DATA_URI,
+  OG_LAYOUT,
   OG_SIZE,
 } from '@seo/constants/og-image'
 import { clampTitle } from '@seo/utils/og-image/clamp-title'
 import type { OgCard } from '../types'
-import { OG_ART_SIZE, artPanel } from './art'
-import { box, img, type OgElement } from './h'
-
-const PAD_LEFT = 64
-const PAD_RIGHT = 84
-const GAP = 56
+import { artLayers } from './art'
+import { avatarRow } from './extras'
+import { abs, box, type OgElement } from './h'
+import { backgroundLayers, lockup } from './layers'
 
 const label = (text: string, color: string, size: number) =>
   box(
@@ -55,11 +53,33 @@ const kicker = (card: OgCard): OgElement =>
       : null
   )
 
+const chips = (card: OgCard): OgElement | null =>
+  card.genres?.length
+    ? box(
+        { gap: 10, marginTop: 22, flexWrap: 'wrap' },
+        ...card.genres.map((genre) =>
+          box(
+            {
+              fontFamily: OG_FONT_FAMILY.label,
+              fontWeight: 700,
+              fontSize: 18,
+              color: OG_COLORS.ink,
+              border: `2px solid ${OG_COLORS.accentBright}`,
+              borderRadius: 4,
+              padding: '3px 12px',
+              textTransform: 'uppercase',
+            },
+            genre
+          )
+        )
+      )
+    : null
+
 const facts = (card: OgCard): OgElement | null =>
   card.facts.length
     ? box(
         {
-          marginTop: 28,
+          marginTop: 22,
           fontFamily: OG_FONT_FAMILY.body,
           fontWeight: 400,
           fontSize: 28,
@@ -71,65 +91,50 @@ const facts = (card: OgCard): OgElement | null =>
       )
     : null
 
-const footer = (): OgElement =>
-  box(
+const textColumn = (card: OgCard): OgElement => {
+  const crowded = Boolean(card.genres?.length) || card.extra?.kind === 'avatars'
+  const title = clampTitle(card.title, OG_LAYOUT.textWidth, crowded ? 2 : 3)
+  return abs(
     {
-      alignItems: 'center',
-      gap: 14,
-      borderTop: `2px solid ${OG_COLORS.border}`,
-      paddingTop: 22,
-    },
-    img(OG_LOGO_DATA_URI, 44, 44),
-    label(OG_HOST_LABEL, OG_COLORS.textMuted, 26)
-  )
-
-/** Builds the satori tree of a card. */
-export const buildOgCard = (card: OgCard): OgElement => {
-  const art = OG_ART_SIZE[card.shape]
-  const textWidth = OG_SIZE.width - PAD_LEFT - PAD_RIGHT - art.width - GAP
-  const title = clampTitle(card.title, textWidth)
-  return box(
-    {
-      width: OG_SIZE.width,
-      height: OG_SIZE.height,
+      left: OG_LAYOUT.padLeft,
+      top: 40,
+      width: OG_LAYOUT.textWidth,
+      height: 450,
       flexDirection: 'column',
-      backgroundColor: OG_COLORS.surface,
-      backgroundImage: `radial-gradient(circle at 88% 8%, ${OG_COLORS.glow} 0%, ${OG_COLORS.surface} 55%)`,
-      borderTop: `8px solid ${OG_COLORS.accent}`,
+      justifyContent: 'center',
     },
+    kicker(card),
     box(
       {
-        flex: 1,
-        alignItems: 'center',
-        padding: `0 ${PAD_RIGHT}px 0 ${PAD_LEFT}px`,
-        gap: GAP,
+        marginTop: 20,
+        fontFamily: OG_FONT_FAMILY.body,
+        fontWeight: 800,
+        fontSize: title.fontSize,
+        lineHeight: 1.04,
+        letterSpacing: -1,
+        color: OG_COLORS.text,
+        lineClamp: crowded ? 2 : 3,
       },
-      box(
-        { flex: 1, flexDirection: 'column', justifyContent: 'center' },
-        kicker(card),
-        box(
-          {
-            marginTop: 22,
-            fontFamily: OG_FONT_FAMILY.body,
-            fontWeight: 800,
-            fontSize: title.fontSize,
-            lineHeight: 1.04,
-            letterSpacing: -1,
-            color: OG_COLORS.text,
-            lineClamp: 3,
-          },
-          title.text
-        ),
-        facts(card)
-      ),
-      artPanel(card)
+      title.text
     ),
-    box(
-      {
-        padding: `0 ${PAD_RIGHT}px 34px ${PAD_LEFT}px`,
-        flexDirection: 'column',
-      },
-      footer()
-    )
+    chips(card),
+    facts(card),
+    avatarRow(card)
   )
 }
+
+/** Builds the satori tree of a card. */
+export const buildOgCard = (card: OgCard): OgElement =>
+  box(
+    {
+      position: 'relative',
+      width: OG_SIZE.width,
+      height: OG_SIZE.height,
+      backgroundColor: OG_COLORS.surface,
+      overflow: 'hidden',
+    },
+    ...backgroundLayers(card),
+    textColumn(card),
+    ...artLayers(card),
+    lockup()
+  )
