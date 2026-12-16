@@ -3,6 +3,26 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.52.0](https://github.com/Sebas200702/anidev-v2/compare/v0.51.0...v0.52.0) (2026-12-16)
+
+### Features
+
+- **manga:** add a spoiler-safe media tab with volume covers ([1eb2816](https://github.com/Sebas200702/anidev-v2/commit/1eb28169193356b7582061bcef48301cc1038e86))
+- **manga:** list catalog chapters on load and find their source on open ([596ed12](https://github.com/Sebas200702/anidev-v2/commit/596ed128e58648dfd43c016ce601b171af069a3b))
+- **manga:** show every volume cover without a spoiler filter ([c5b826d](https://github.com/Sebas200702/anidev-v2/commit/c5b826d1b28fda0ef5bc1deaee16ed9c8347fc48))
+- **media:** swipe between images in the viewer ([3d0d1d3](https://github.com/Sebas200702/anidev-v2/commit/3d0d1d3da8e4f53d18bd809c702f704956c22f0a))
+- **media:** turn the gallery into a full bento grid and reuse loaded images in the viewer ([5186b23](https://github.com/Sebas200702/anidev-v2/commit/5186b2306a78be4f11a6231a3d0a0355658e509b))
+
+### Bug Fixes
+
+- **anime:** close the gallery hole a lone banner leaves ([d268c19](https://github.com/Sebas200702/anidev-v2/commit/d268c19dbf71aa1dacb91fc9d455384690e2555b))
+- **media:** name the client when fetching MangaDex covers ([e4c6c6b](https://github.com/Sebas200702/anidev-v2/commit/e4c6c6bd53120ef7b51781e9439de3661aacfdfa))
+
+### Code Refactoring
+
+- **manga:** show every image in the shared media gallery ([c657ab5](https://github.com/Sebas200702/anidev-v2/commit/c657ab57a69ff2fefe1a9f620276e00cc2d8ebb7))
+- **media:** keep the viewer files within the size limit ([2c312a7](https://github.com/Sebas200702/anidev-v2/commit/2c312a7e87fd5813e977b15bfefa6e531134a960))
+
 ## [0.51.0](https://github.com/Sebas200702/anidev-v2/compare/v0.50.0...v0.51.0) (2026-12-15)
 
 ### Features
