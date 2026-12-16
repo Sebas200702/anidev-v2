@@ -19,7 +19,7 @@ import {
   usePlayerStore,
 } from '@player/stores/use-player-store'
 import { playerStore } from '@player/stores/use-player-store/store'
-import { formatClock } from '@player/utils/format-time'
+import { formatClock, formatDuration } from '@player/utils/format-time'
 import { getPositionAt } from '@player/utils/playback-position'
 import { getSwipeAction } from '@player/utils/swipe'
 import { type PointerEvent, useEffect, useRef } from 'react'
@@ -62,7 +62,7 @@ export function KaraokeSheet() {
       position={position}
       duration={duration}
       positionLabel={formatClock(position)}
-      durationLabel={formatClock(duration)}
+      durationLabel={formatDuration(duration)}
       onClose={closeKaraoke}
       onToggle={playbackControls.toggle}
       onSeek={playbackControls.seek}

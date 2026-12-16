@@ -7,7 +7,8 @@
  * media list only holds proxy URLs. The item carries our own artwork (the
  * anime banner): the dock shows it before play, so nothing reaches YouTube
  * until the user presses play. The uid is the resource id (one trailer dock
- * per page).
+ * per page). The title already names the anime, so the item has no subtitle:
+ * the dock joins title and subtitle into one caption.
  */
 import type { TrailerItem } from '@player/types'
 import { parseYouTubeRef } from '@player/utils/youtube-ref'
@@ -38,7 +39,6 @@ export const mapAnimeTrailerToMediaItem = ({
     kind: 'trailer',
     resourceId,
     title: `${animeTitle} · Trailer`,
-    subtitle: animeTitle,
     artworkUrl: artworkUrl || undefined,
     transition: { crossfadeSeconds: 0, autoAdvance: true },
     payload: { youtubeId: ref.id, startSeconds: ref.startSeconds },

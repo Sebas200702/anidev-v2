@@ -5,6 +5,7 @@
  */
 export { buildSearchPath, canonicalSearchPath } from './build'
 export { legacyQueryToSearchState } from './legacy'
+export { mergeQueryIntoSearchState } from './merge'
 export { parseSearchPath } from './parse'
 export type {
   SearchParseResult,
