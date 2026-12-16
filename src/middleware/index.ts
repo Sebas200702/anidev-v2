@@ -14,4 +14,5 @@
  * @see {@link module:middleware/auth-middleware} for session resolution logic
  * @see {@link module:config/public-routes} for public route allowlist used by auth middleware
  */
-export { onRequest, requestSessionMiddleware } from './auth-middleware'
+export { requestSessionMiddleware } from './auth-middleware'
+export { onRequest } from './sequence'
