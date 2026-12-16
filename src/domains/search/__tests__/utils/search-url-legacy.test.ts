@@ -110,4 +110,11 @@ describe('legacyQueryToSearchState — score slider', () => {
     expect(state.scoreMin).toBeUndefined()
     expect(state.format).toEqual(['tv'])
   })
+
+  it('reads the From / To form fields as a year range', () => {
+    const state = legacyQueryToSearchState(
+      new URLSearchParams('type=manga&from=2013&to=2019')
+    )
+    expect(state).toMatchObject({ type: 'manga', yearFrom: 2013, yearTo: 2019 })
+  })
 })

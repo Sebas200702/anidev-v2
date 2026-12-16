@@ -14,6 +14,7 @@ import type { SearchUrlState } from '@search/utils/search-url'
 import { buildCompanyGroup, buildScoreRange } from './group-controls'
 import { buildChecksGroup, buildLongChecksGroup } from './group-helpers'
 import { buildPublishedGroup, buildSeasonYearGroup } from './group-when'
+import { buildYearRangeGroup } from './group-year-range'
 import type { FilterGroup, FilterVocabulary } from './types'
 
 /**
@@ -46,5 +47,6 @@ export const buildTitleGroups = (
     buildLongChecksGroup(state, 'genre', 'Genres', genres),
     buildChecksGroup(state, 'demo', 'Demographic', demographics),
     isAnime ? buildSeasonYearGroup(state) : buildPublishedGroup(state),
+    buildYearRangeGroup(state),
   ]
 }

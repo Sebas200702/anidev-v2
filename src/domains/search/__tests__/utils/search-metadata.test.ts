@@ -23,6 +23,11 @@ describe('buildSearchMetadata', () => {
     expect(meta.description).toContain('24')
   })
 
+  it('names the year range', () => {
+    const meta = buildSearchMetadata({ ...base, yearFrom: 2020 }, {}, 3)
+    expect(meta.heading).toBe('Anime: 2020–Now')
+  })
+
   it('names resolved facet labels, not slugs', () => {
     const meta = buildSearchMetadata(
       { ...base, genre: ['slice-of-life'], status: ['finished-airing'] },

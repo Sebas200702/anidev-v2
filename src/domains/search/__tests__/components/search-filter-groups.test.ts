@@ -32,6 +32,7 @@ describe('buildFilterGroups', () => {
       'genre',
       'demo',
       'season',
+      'from',
     ])
     expect(names(state({ type: 'characters' }))).toEqual(['role', 'lang'])
     expect(names(state({ type: 'staff' }))).toEqual(['kind', 'lang', 'decade'])
@@ -80,6 +81,22 @@ describe('buildFilterGroups', () => {
     expect(
       when?.children?.[1].options.find(({ isChecked }) => isChecked)?.value
     ).toBe('2023')
+  })
+
+  it('offers From / To year selects for anime, manga and music', () => {
+    for (const type of ['anime', 'manga', 'music'] as const) {
+      const range = group(state({ type, yearFrom: 2013, yearTo: 2019 }), 'from')
+      expect(range?.kind).toBe('pair')
+      expect(range?.children?.map(({ name }) => name)).toEqual(['from', 'to'])
+      const [from, to] = range?.children ?? []
+      expect(from.options.find(({ isChecked }) => isChecked)?.value).toBe(
+        '2013'
+      )
+      expect(to.options.find(({ isChecked }) => isChecked)?.value).toBe('2019')
+      expect(range?.clearHref).toBe(`/search/${type}`)
+    }
+    expect(group(state({ type: 'staff' }), 'from')).toBeUndefined()
+    expect(group(state({}), 'from')?.clearHref).toBeUndefined()
   })
 
   it('links a clear for active groups only', () => {
