@@ -12,11 +12,14 @@ Branch: `fix/prod-e2e-bugs` (worktree `../anidev-v2-e2e-fixes`). Delivery: ask-o
 
 ## Tasks
 
-- T1 S2,S4 — /docs interactive console — delegated (parallel unit A) — pending
-- T2 S3,S4 — content pages redesign (faq, contact, privacy, terms + shared layout) — delegated (parallel unit B) — pending
-- T3 S1 — browser review of all pages, full gate, commit — inline — pending
+- T1 S2,S4 — /docs interactive console — delegated (parallel unit A) — done, 2eb90c45 + 70ac8ee9
+- T2 S3,S4 — content pages redesign (faq, contact, privacy, terms + shared layout) — delegated (parallel unit B) — done, 2eb90c45
+- T3 S1 — browser review of all pages, full gate, commit — inline — done, gate green before 2eb90c45
 
 ## Log
 
 - L1 (2026-12-16, user): "la documentacion de la api le podemos meter mas esfuerzo a todas las paginas estan muy basicas estan muy sencillas vamos a darle una mejora exponecial"
 - L2: /docs direction chosen: Interactive console. Writer reason: two independent units with disjoint surfaces, each several hundred lines.
+- L3 (2026-12-16, user): "usa mas los inconos y las ilustraciones"
+- L4 (2026-12-16, user): "Te pasastes tene en cuenta el sistema de diseño la distribucion los layouts no se parece a anidev" → pages rebuilt on EntityPage (91803c6d, 7acd244b).
+- L5 (2026-12-16, user): "vuelve a como estaba antes el mensaje era para otra sesion" → both commits reverted in f23076a7; tree identical to 70ac8ee9.
