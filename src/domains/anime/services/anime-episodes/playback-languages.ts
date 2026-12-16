@@ -39,6 +39,32 @@ const addOption = (
   if (!existing.sources.includes(sourceId)) existing.sources.push(sourceId)
 }
 
+/**
+ * Sources that can play a subtitle language, those with their own track first.
+ *
+ * @remarks A track belongs to the source of its provider (its timing matches
+ * that video); one no source owns (OpenSubtitles) fits any of them, but a
+ * borrowed track can drift, so the borrowing sources go last.
+ */
+const carriersOf = (
+  language: string,
+  sources: PlaybackSources['sub'],
+  subtitles: PlaybackSources['subtitles']
+): PlaybackSources['sub'] => {
+  const providers = new Set(sources.map(({ provider }) => provider))
+  const owners = new Set(
+    subtitles
+      .filter((track) => track.language === language)
+      .map(({ provider }) => provider)
+  )
+  const isShared = [...owners].some(
+    (provider) => !provider || !providers.has(provider)
+  )
+  const own = sources.filter(({ provider }) => owners.has(provider))
+  const borrowing = sources.filter(({ provider }) => !owners.has(provider))
+  return isShared ? [...own, ...borrowing] : own
+}
+
 const buildSubOptions = (
   { sub, subtitles }: PlaybackSources,
   options: Map<string, PlaybackLanguageOption>
@@ -47,30 +73,9 @@ const buildSubOptions = (
   const trackSources = sub.filter(
     ({ subtitleType }) => subtitleType !== 'hardsub'
   )
-  // A track belongs to the source of its provider (its timing matches that
-  // video); one no source owns (OpenSubtitles) fits any of them.
-  const providers = new Set(trackSources.map(({ provider }) => provider))
-  const carriers = new Map<string, Set<string>>()
-  for (const { language, provider } of subtitles) {
-    const ids = carriers.get(language) ?? new Set<string>()
-    for (const source of trackSources)
-      if (!provider || !providers.has(provider) || source.provider === provider)
-        ids.add(source.id)
-    carriers.set(language, ids)
-  }
-  for (const [language, ids] of carriers) {
-    const owners = new Set(
-      subtitles
-        .filter((track) => track.language === language)
-        .map(({ provider }) => provider)
-    )
-    const carrying = trackSources.filter(({ id }) => ids.has(id))
-    // Sources with their own track first: a borrowed one can drift.
-    for (const isOwner of [true, false])
-      for (const { id, provider } of carrying)
-        if (owners.has(provider) === isOwner)
-          addOption(options, 'sub', language, id)
-  }
+  for (const language of new Set(subtitles.map((track) => track.language)))
+    for (const { id } of carriersOf(language, trackSources, subtitles))
+      addOption(options, 'sub', language, id)
   const reachable = new Set(
     [...options.values()].flatMap(({ sources }) => sources)
   )
