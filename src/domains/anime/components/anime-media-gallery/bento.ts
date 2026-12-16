@@ -44,7 +44,8 @@ const isEven = (count: number) => count % 2 === 0
  * Orders tiles in `tall, wide, tall, wide` bands — the only mix that packs a
  * 4-column (and the 2-column mobile) grid without holes: two posters flank
  * two stacked wide tiles. A lone leftover poster becomes a 2×2 block beside
- * two stacked wide tiles; other leftover wide tiles pair up per row, leftover
+ * two stacked wide tiles, a lone leftover wide tile one beside two posters;
+ * other leftover wide tiles pair up per row, leftover
  * posters close the grid, base tiles go last.
  */
 const orderInBands = (tiles: BentoTile[]): BentoTile[] => {
@@ -67,13 +68,16 @@ const orderInBands = (tiles: BentoTile[]): BentoTile[] => {
     !isEven(restTall.length) && restWide.length >= 2
       ? [{ ...restTall[0], shape: 'block' as const }, ...restWide.splice(0, 2)]
       : []
-  return [
-    ...banded,
-    ...lone,
-    ...restWide,
-    ...(lone.length > 0 ? restTall.slice(1) : restTall),
-    ...base,
-  ]
+  const spareTall = lone.length > 0 ? restTall.slice(1) : restTall
+  // Likewise a lone wide tile: as a block beside two posters.
+  const loneWide =
+    !isEven(restWide.length) && spareTall.length >= 2
+      ? restWide.pop()
+      : undefined
+  const closing = loneWide
+    ? [{ ...loneWide, shape: 'block' as const }, ...spareTall.splice(0, 2)]
+    : []
+  return [...banded, ...lone, ...restWide, ...closing, ...spareTall, ...base]
 }
 
 /** Longest prefix of at most `limit` tiles that leaves no grid holes. */

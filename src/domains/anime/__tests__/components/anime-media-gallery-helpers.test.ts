@@ -53,6 +53,18 @@ describe('buildBentoTiles', () => {
     ])
   })
 
+  it('blocks a lone wide tile beside two covers (manga with two banners)', () => {
+    const covers = Array.from({ length: 4 }, (_, id) => item(id + 3, 'volume'))
+    expect(kinds([item(1, 'banner'), item(2, 'banner'), ...covers])).toEqual([
+      'featured',
+      'block',
+      'tall',
+      'tall',
+      'tall',
+      'tall',
+    ])
+  })
+
   it('blocks a lone leftover poster next to two stacked wide tiles', () => {
     const tiles = buildBentoTiles([
       ...posters([1, 2, 3]),
