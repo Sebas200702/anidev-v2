@@ -17,7 +17,14 @@ import type {
   ReadState,
 } from './types'
 
+/** Sources rarely carry the 0.x chapters a catalog starts with. */
+const skipPrologues = (catalog: readonly ReadChapter[]) => {
+  const numbered = catalog.filter(({ number }) => number >= 1)
+  return numbered.length > 0 ? numbered : catalog
+}
+
 /**
+ * @param input.catalog - Chapters known to exist, used while none has a source
  * @param input.pending - `true` while providers still hydrate the list; a
  *   partial list is then not trusted to hold the first chapter.
  * @param input.progress - Saved page per chapter id (browser only)
@@ -27,14 +34,20 @@ export const resolveReadState = ({
   chapters,
   pending,
   progress = new Map(),
+  catalog = [],
 }: {
   malId: number
   chapters: readonly ReadChapter[]
   pending: boolean
   progress?: ReadonlyMap<number, number>
+  catalog?: readonly ReadChapter[]
 }): ReadState => {
-  if (pending) return { kind: 'unknown' }
-  const choice = pickStartChapter(chapters, progress)
+  const isCatalog = chapters.length === 0 && catalog.length > 0
+  if (pending && !isCatalog) return { kind: 'unknown' }
+  const choice = pickStartChapter(
+    isCatalog ? skipPrologues(catalog) : chapters,
+    progress
+  )
   const { chapter } = choice
   if (!chapter) return { kind: 'empty' }
   return {

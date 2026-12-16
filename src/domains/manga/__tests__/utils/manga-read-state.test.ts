@@ -42,6 +42,24 @@ describe('resolveReadState', () => {
     ).toBe('unknown')
   })
 
+  it('opens a catalog chapter while nothing has a source', () => {
+    const catalog = [
+      { id: 'n2', number: 2 },
+      { id: 'n1', number: 1 },
+      { id: 'n0.1', number: 0.1 },
+    ]
+    const base = { malId: 7, pending: true, catalog }
+    expect(resolveReadState({ ...base, chapters: [] })).toMatchObject({
+      kind: 'ready',
+      chapterId: 'n1',
+      href: '/manga/7/chapter/n1',
+      label: 'Start reading',
+    })
+    expect(
+      resolveReadState({ ...base, chapters, pending: false })
+    ).toMatchObject({ chapterId: 10 })
+  })
+
   it('is empty when nothing is coming', () => {
     expect(
       resolveReadState({ malId: 7, chapters: [], pending: false }).kind

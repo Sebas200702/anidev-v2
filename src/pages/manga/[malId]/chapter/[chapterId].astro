@@ -10,7 +10,9 @@
  * itself through `/api/manga`. Silent by design: a chapter nothing can serve
  * shows a quiet hint inside the reader, never an error page. Without JS the
  * dock keeps the cover and the plain navigation. The page is `noindex` and
- * `no-store` because the page URLs are signed.
+ * `no-store` because the page URLs are signed. A numbered id (`n12`) is a
+ * catalog chapter with no stored source yet: the page opens at once and the
+ * reader finds the source, or says there is none.
  */
 import Base from '@layouts/base-layout.astro'
 import { mangaChapterRepository } from '@manga/repositories/manga-chapter'
@@ -18,6 +20,11 @@ import { mangaChaptersService } from '@manga/services/manga-chapters'
 import { mangaFullService } from '@manga/services/manga-full'
 import { mapChapterPageBlocks } from '@manga/mappers/chapter-page-blocks'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
+import { parseChapterId } from '@manga/utils/manga-chapter-id'
+import {
+  MANGA_LANGUAGE_COOKIE,
+  parseLanguagePreference,
+} from '@manga/utils/manga-language-preference'
 import { ItemContext } from '@player/components/ItemContext'
 import { ParentEntityCard } from '@player/components/ParentEntityCard'
 import { PlayerPageLayout } from '@player/components/PlayerPageLayout'
@@ -29,27 +36,40 @@ import {
 } from '@player/utils/next-chapter'
 
 const malId = Number(Astro.params.malId)
-const chapterId = Number(Astro.params.chapterId)
-if (
-  !Number.isSafeInteger(malId) ||
-  !Number.isSafeInteger(chapterId) ||
-  malId <= 0 ||
-  chapterId <= 0
-) {
+const parsedId = parseChapterId(Astro.params.chapterId)
+if (!Number.isSafeInteger(malId) || malId <= 0 || !parsedId) {
   return Astro.rewrite('/404')
 }
 
-const found = await mangaChapterRepository
-  .getChapterSources(malId, chapterId)
-  .catch(() => null)
+const isStored = parsedId.kind === 'stored'
+const found = isStored
+  ? await mangaChapterRepository
+      .getChapterSources(malId, parsedId.id)
+      .catch(() => null)
+  : {
+      number: parsedId.number,
+      language:
+        parseLanguagePreference(
+          Astro.cookies.get(MANGA_LANGUAGE_COOKIE)?.value
+        ) ?? '',
+    }
 if (!found) {
   return Astro.rewrite('/404')
 }
+const chapterId = isStored ? parsedId.id : (Astro.params.chapterId as string)
 const chapter = { number: Number(found.number), language: found.language }
-const [state, full] = await Promise.all([
-  mangaChaptersService.list(malId, chapter.language).catch(() => null),
+const [chapters, full] = await Promise.all([
+  isStored
+    ? mangaChaptersService
+        .list(malId, chapter.language)
+        .then((state) => state.chapters)
+        .catch(() => [])
+    : mangaChaptersService.listCatalog(malId).catch(() => []),
   mangaFullService.getMangaFullByMalId(malId).catch(() => null),
 ])
+if (!isStored && !full) {
+  return Astro.rewrite('/404')
+}
 const title = full?.value.title ?? 'Manga'
 Astro.response.headers.set('Cache-Control', 'private, no-store')
 
@@ -67,10 +87,10 @@ const item = createMangaItem({
 // them in the first HTML instead of waiting for the reader's chapter fetch.
 const seed = buildChapterSeed(
   item,
-  (state?.chapters ?? []).map((entry) => ({
+  chapters.map((entry) => ({
     chapterId: String(entry.id),
     number: entry.number,
-    language: entry.language,
+    language: chapter.language,
     title: entry.title,
     pageCount: entry.pageCount,
   }))
@@ -82,7 +102,7 @@ const { context, entity } = mapChapterPageBlocks({
   chapterId,
   number: chapter.number,
   language: chapter.language,
-  chapters: state?.chapters ?? [],
+  chapters,
   manga: full?.value ?? null,
   hrefFor: (id) => buildChapterHref(malId, id),
 })

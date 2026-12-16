@@ -6,7 +6,7 @@
 
 /** The fields of a chapter the read button needs. */
 export interface ReadChapter {
-  id: number
+  id: number | string
   number: number
   pageCount?: number | null
 }
@@ -15,7 +15,7 @@ export interface ReadChapter {
 export type ReadState =
   | {
       kind: 'ready'
-      chapterId: number
+      chapterId: number | string
       chapterNumber: number
       href: string
       label: string

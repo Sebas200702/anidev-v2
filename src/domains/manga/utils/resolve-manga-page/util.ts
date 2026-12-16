@@ -30,12 +30,26 @@ const parseMalId = (raw: string | undefined): number | undefined => {
   return Number.isSafeInteger(malId) && malId > 0 ? malId : undefined
 }
 
+/** What the scraper needs to look for the chapters of `manga`. */
+export const toRefreshTarget = ({
+  malId,
+  title,
+  titles,
+}: Pick<MangaFullDetails, 'malId' | 'title' | 'titles'>) => ({
+  malId,
+  title,
+  synonyms: titles
+    .filter((entry) => entry.type === 'synonym')
+    .map((entry) => entry.title),
+})
+
 /**
  * Stored chapters of a manga, requesting the silent background refresh.
  *
  * @param manga - Manga whose chapters to load
  * @param language - Optional language filter
- * @returns The chapter state; `refreshing` is set when nothing is stored yet
+ * @returns The chapter state; with nothing stored yet, `refreshing` is
+ * set and `catalog` lists the chapters known to exist
  */
 export const loadMangaChapters = async (
   manga: Pick<MangaFullDetails, 'malId' | 'title' | 'titles'>,
@@ -44,16 +58,16 @@ export const loadMangaChapters = async (
   const { malId } = manga
   // Fire-and-forget: the refresher never throws, the catch is a safety net.
   void mangaRefresher
-    .refreshInBackground({
-      malId,
-      title: manga.title,
-      synonyms: manga.titles
-        .filter((entry) => entry.type === 'synonym')
-        .map((entry) => entry.title),
-    })
+    .refreshInBackground(toRefreshTarget(manga))
     .catch(() => false)
   const state = await mangaChaptersService.list(malId, language)
-  return state.chapters.length === 0 ? { ...state, refreshing: true } : state
+  if (state.chapters.length > 0) return state
+  const catalog = await mangaChaptersService.listCatalog(malId).catch(() => [])
+  return {
+    ...state,
+    refreshing: true,
+    ...(catalog.length > 0 ? { catalog } : {}),
+  }
 }
 
 /**

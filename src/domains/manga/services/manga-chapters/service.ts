@@ -11,9 +11,13 @@ import { isMangaPending } from '../../cache/manga-source-state'
 import { mangaCatalogRepository } from '../../repositories/manga-catalog'
 import { mangaChapterRepository } from '../../repositories/manga-chapter'
 import type { MangaChapterSourceRow } from '../../repositories/manga-chapter'
-import { withCatalog } from './catalog'
+import { toCatalogItems, withCatalog } from './catalog'
 import { orderLanguages, pickLanguage } from './language'
-import type { MangaChapterItem, MangaChaptersState } from './types'
+import type {
+  MangaCatalogItem,
+  MangaChapterItem,
+  MangaChaptersState,
+} from './types'
 
 /** Folds provider rows into one item per chapter, providers by priority. */
 const groupChapters = (rows: MangaChapterSourceRow[]): MangaChapterItem[] => {
@@ -53,6 +57,20 @@ const groupChapters = (rows: MangaChapterSourceRow[]): MangaChapterItem[] => {
 }
 
 export const mangaChaptersService = {
+  /**
+   * Lists the chapters the metadata catalog knows, readable or not.
+   *
+   * @param malId - MyAnimeList id of the work
+   * @returns Newest first; `[]` when the work was not ingested
+   * @throws {InfraError} On database failure
+   */
+  async listCatalog(malId: number): Promise<MangaCatalogItem[]> {
+    return toCatalogItems(
+      malId,
+      await mangaCatalogRepository.getChapters(malId)
+    )
+  },
+
   /**
    * Lists the chapters of one language.
    *

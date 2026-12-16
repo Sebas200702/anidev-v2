@@ -8,17 +8,24 @@ import type { MangaFullDetails } from '@manga/types'
 import type { ItemNav } from '@player/components/ItemContext/types'
 import type { MetaItem } from '@player/components/MetaList/types'
 
+/** A chapter of the list, stored or known only from the catalog. */
+export type PageChapter = Pick<
+  MangaChapterItem,
+  'number' | 'title' | 'pageCount'
+> & { id: number | string }
+
 /** What the chapter page knows when it builds its blocks. */
 export interface ChapterPageBlocksInput {
   malId: number
-  chapterId: number
+  /** Stored id, or a numbered one (`n12`). */
+  chapterId: number | string
   number: number
   language: string
   /** Chapters of the same language, any order. */
-  chapters: readonly MangaChapterItem[]
+  chapters: readonly PageChapter[]
   manga: MangaFullDetails | null
   /** Reader URL of a chapter id. */
-  hrefFor: (chapterId: number) => string
+  hrefFor: (chapterId: number | string) => string
 }
 
 /** Props of the chapter's `ItemContext`. */
