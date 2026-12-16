@@ -6,7 +6,9 @@
  * a landscape image whose `trace.moe` has not answered after
  * {@link HEDGE_DELAY_MS} starts them too, and a confident `trace.moe` arriving
  * first aborts them. The paid LLM needs a configured key and
- * {@link LLM_MIN_REMAINING_MS} of budget.
+ * {@link LLM_MIN_REMAINING_MS} of budget. With `IMAGE_SEARCH_SCENE_ENABLED`
+ * the screenshot slot runs the own scene index first (S21), then `trace.moe`
+ * unless `IMAGE_SEARCH_TRACE_MOE_ENABLED` is off.
  *
  * @module domains/search/services/image-search/cascade
  */
@@ -19,6 +21,7 @@ import {
   traceMoeStep,
 } from './layers'
 import { visionLlmStep } from './llm-step'
+import { sceneStep } from './scene-step'
 import type { ImageSearchMode } from './types'
 
 /** Wait for `trace.moe` this long before also starting `AnimeTrace`. */
@@ -27,7 +30,7 @@ export const HEDGE_DELAY_MS = 1_500
 /** Minimum remaining budget required to call the Vision LLM. */
 export const LLM_MIN_REMAINING_MS = 2_500
 
-const PRIORITY = ['trace_moe', 'animetrace', 'vision_llm']
+const PRIORITY = ['scene', 'trace_moe', 'animetrace', 'vision_llm']
 
 /** Candidates ordered by layer priority. */
 export function orderCandidates(candidates: LayerCandidates[]) {
@@ -42,6 +45,10 @@ export type CascadeOptions = {
   hedgeDelayMs: number
   llmConfigured: boolean
   animeTraceEnabled: boolean
+  /** Own scene index in the screenshot slot (S21); default off. */
+  sceneEnabled?: boolean
+  /** `trace.moe` in the screenshot slot; default on. */
+  traceMoeEnabled?: boolean
 }
 
 /** Creates an empty cascade state. */
@@ -50,6 +57,7 @@ export function createCascadeState(): CascadeState {
     layersTried: [],
     candidates: [],
     traceMoeMeta: null,
+    sceneMeta: null,
     detections: [],
     llmHint: null,
     clean: true,
@@ -75,6 +83,21 @@ function startExtras(
   return Promise.all(runs)
 }
 
+/**
+ * The episode-screenshot slot (S21): the scene index first, then `trace.moe`
+ * when the scene layer is off or did not answer. Resolves `true` on a
+ * confident answer. With the defaults it is exactly `traceMoeStep`.
+ */
+async function screenshotSlot(
+  env: LayerEnv,
+  options: CascadeOptions,
+  signal: AbortSignal
+): Promise<boolean> {
+  if (options.sceneEnabled && (await sceneStep(env, signal))) return true
+  if (options.traceMoeEnabled === false) return false
+  return traceMoeStep(env, signal)
+}
+
 /** `auto` mode: hedged `trace.moe`, then LLM / AnimeTrace as described above. */
 async function runAuto(env: LayerEnv, options: CascadeOptions) {
   const { deadline, input } = env
@@ -86,7 +109,7 @@ async function runAuto(env: LayerEnv, options: CascadeOptions) {
     input.height > input.width
   if (portrait) return startExtras(env, options, signal)
 
-  const traceP = traceMoeStep(env, deadline.signal())
+  const traceP = screenshotSlot(env, options, deadline.signal())
   let timer: ReturnType<typeof setTimeout> | undefined
   const hedge = new Promise<'hedge'>((resolve) => {
     timer = setTimeout(() => resolve('hedge'), options.hedgeDelayMs)

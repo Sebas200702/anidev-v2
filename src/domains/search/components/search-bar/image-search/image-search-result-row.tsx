@@ -8,7 +8,10 @@
  * romaji / facts, status chip and score. `action` sits beside the link (the
  * candidates' "This one" button) so it never navigates.
  */
-import type { ImageSearchResult } from '@search/schemas/image-search-schema'
+import type {
+  ImageSearchResult,
+  ImageSearchSceneMeta,
+} from '@search/schemas/image-search-schema'
 import { IconChevronRight, IconStarFilled } from '@tabler/icons-react'
 import { toQuickRows } from '@utils/search-rows'
 import {
@@ -18,6 +21,7 @@ import {
   STATUS_CROSS_GLYPH,
 } from '@utils/status'
 import type { ReactNode } from 'react'
+import { formatSceneMoment } from './format'
 import { ImageSearchThumb } from './image-search-thumb'
 
 type Card = ImageSearchResult['results'][number]
@@ -35,13 +39,18 @@ function StatusChip({ status }: { status?: string }) {
   )
 }
 
-/** `<li>` with the row link and an optional trailing `action`. */
+/**
+ * `<li>` with the row link and an optional trailing `action`. `scene` adds
+ * the episode and time of a scene-index answer as an accent tag (S21).
+ */
 export function ImageSearchResultRow({
   card,
   action,
+  scene,
 }: {
   card: Card
   action?: ReactNode
+  scene?: ImageSearchSceneMeta
 }) {
   const row = toQuickRows('anime', [card])[0]
   if (!row) return null
@@ -62,6 +71,13 @@ export function ImageSearchResultRow({
             </span>
           ) : null}
           <span className="font-label text-on-surface-muted flex min-w-0 items-center gap-2 text-[11px] tracking-[0.08em] uppercase">
+            {scene ? (
+              <span
+                className={`${STATUS_CHIP_CLASSES.root} border-editorial-accent text-editorial-ink`}
+              >
+                {formatSceneMoment(scene)}
+              </span>
+            ) : null}
             <StatusChip status={row.status} />
             {row.meta ? <span className="truncate">{row.meta}</span> : null}
           </span>

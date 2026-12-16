@@ -90,6 +90,10 @@ import {
  *   `auto` image search cascade; defaults to `false`.
  * @property IMAGE_SEARCH_BUDGET_MS - End-to-end image search budget in
  *   milliseconds (1000-30000); defaults to `5000`.
+ * @property IMAGE_SEARCH_SCENE_ENABLED - Own scene-index layer (S21) in the
+ *   episode-screenshot slot of the `auto` cascade; defaults to `false`.
+ * @property IMAGE_SEARCH_TRACE_MOE_ENABLED - trace.moe layer in the `auto`
+ *   cascade; defaults to `true` (production behavior unchanged).
  */
 /**
  * Miruro `PUBLIC_PROXY_OBF_KEY` verbatim from the watch SSR bootstrap env,
@@ -171,6 +175,8 @@ const envSchema = z
       (value) => (value === '' ? undefined : value),
       z.coerce.number().int().min(1_000).max(30_000).default(5_000)
     ),
+    IMAGE_SEARCH_SCENE_ENABLED: optionalBoolean(false),
+    IMAGE_SEARCH_TRACE_MOE_ENABLED: optionalBoolean(true),
   })
   .refine(
     ({ GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET }) =>
@@ -245,4 +251,6 @@ export const env = envSchema.parse({
   IMAGE_SEARCH_LLM_MODEL: process.env.IMAGE_SEARCH_LLM_MODEL,
   IMAGE_SEARCH_ANIMETRACE_ENABLED: process.env.IMAGE_SEARCH_ANIMETRACE_ENABLED,
   IMAGE_SEARCH_BUDGET_MS: process.env.IMAGE_SEARCH_BUDGET_MS,
+  IMAGE_SEARCH_SCENE_ENABLED: process.env.IMAGE_SEARCH_SCENE_ENABLED,
+  IMAGE_SEARCH_TRACE_MOE_ENABLED: process.env.IMAGE_SEARCH_TRACE_MOE_ENABLED,
 })

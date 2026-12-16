@@ -4,7 +4,8 @@
  * @module domains/search/showcase/entries-image-search
  * @remarks
  * The results column of the "Search by image" dialog, with presets for each
- * state it can be in: a confident match, hash candidates grouped by franchise
+ * state it can be in: a confident match, a scene-index answer with episode and
+ * time (S21), hash candidates grouped by franchise
  * (S19), no match and a request error. The fixtures are the props: nothing is
  * fetched, since a result depends on an uploaded image.
  *
@@ -16,6 +17,7 @@ import {
   imageSearchConfidentFixture,
   imageSearchNoMatchFixture,
   imageSearchSceneFixture,
+  imageSearchSceneIndexFixture,
 } from '@search/fixtures'
 import type { ShowcaseEntry } from '@components/showcase'
 
@@ -41,6 +43,10 @@ export const searchImageShowcaseEntries: readonly ShowcaseEntry[] = [
         values: { result: json(imageSearchConfidentFixture) },
       },
       { label: 'scene', values: { result: json(imageSearchSceneFixture) } },
+      {
+        label: 'scene index',
+        values: { result: json(imageSearchSceneIndexFixture) },
+      },
       {
         label: 'candidates',
         values: { result: json(imageSearchCandidatesFixture) },

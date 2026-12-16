@@ -1,6 +1,6 @@
 ## Purpose
 
-Documents the hash layer (layer 0) answer of `POST /api/search/image` when one image matches several catalog anime (S19). The rest of the image search cascade (trace.moe, AnimeTrace, Vision LLM) is out of scope here.
+Documents the hash layer (layer 0) answer of `POST /api/search/image` when one image matches several catalog anime (S19). It also documents the scene layer (S21), the own frame index that answers episode screenshots. The rest of the image search cascade (trace.moe, AnimeTrace, Vision LLM) is out of scope here.
 
 ## ADDED Requirements
 
@@ -37,3 +37,62 @@ On a multi-anime token a `correct` verdict MAY name an anime outside the candida
 
 - **WHEN** the user presses "This one" on a candidate card of the search image modal
 - **THEN** a `confirm` with that `malId` is posted as a pending vote; after a second distinct user picks the same anime, later uploads of the image resolve to that anime
+
+### Requirement: A scene layer answers episode screenshots from the own frame index
+
+When `IMAGE_SEARCH_SCENE_ENABLED` is true, the `auto` cascade runs the scene
+layer in the episode-screenshot slot, after the hash layer and before
+`trace.moe`. It hashes the query like the hash layer (`computeQueryHashes`:
+the original and, when borders or letterbox bars matter, the trimmed variant),
+looks the hashes up in `scene_frame` with the banded Hamming lookup (a frame is
+a candidate when it equals the query on any of its eight 16-bit band columns;
+top 1000 candidates, exact `bit_count` re-rank, adult anime excluded) and groups
+the hits per anime and episode within 5 s, like `trace.moe`.
+
+A frame is accepted when its combined pHash+dHash distance is at most
+`SCENE_MAX_DISTANCE` (12, the 0-false-positive point of the 100-anime pilot,
+`docs/research/scene-index-pilot-100.md`). An accepted answer has
+`layer: "scene"`, `confident: true`, the anime in `results` (best distance
+first, one entry per anime) and `scene: { malId, episode, from, to, at,
+similarity }` (seconds into the episode; `similarity = 1 - distance / 128`).
+The search modal shows `EP <episode> · <m:ss>` on the answering row.
+
+Portrait images and URL inputs without bytes skip the layer. The layer shares
+the 5 s search budget and has its own 2 s cap; a failure or timeout falls
+through to the next layer and the result is not cached.
+
+#### Scenario: A screenshot within the threshold
+
+- GIVEN a frame of an indexed episode and `IMAGE_SEARCH_SCENE_ENABLED=true`
+- WHEN the image is searched in `auto` mode
+- THEN the answer is `layer: "scene"`, `confident: true`, with the episode and time
+- AND `trace.moe` is not called
+
+#### Scenario: Nothing within the threshold
+
+- GIVEN a frame whose closest indexed frame is farther than 12
+- WHEN the image is searched
+- THEN the scene layer gives no candidate and the cascade continues (`trace.moe` if enabled)
+
+### Requirement: The scene and trace.moe layers are switched by flags
+
+| `IMAGE_SEARCH_SCENE_ENABLED` | `IMAGE_SEARCH_TRACE_MOE_ENABLED` | Screenshot slot |
+| --- | --- | --- |
+| `false` (default) | `true` (default) | `trace.moe` only: behavior and response identical to before (no `scene` field) |
+| `true` | `true` | scene first, `trace.moe` when the scene layer gives no answer |
+| `true` | `false` | scene layer alone |
+| `false` | `false` | no screenshot layer (the cascade continues with the art layers) |
+
+The forced `trace_moe` mode ignores the flags. The result cache key does not
+include the flags, so cached answers survive a flag change until they expire.
+
+### Requirement: The scene index is loaded from the local index files, incrementally
+
+`bun scripts/scene-index/load-db.ts --data-dir <dir> [--db <url>]` reads the
+finished episodes (those with a sidecar) that are not yet in `scene_frame` and
+inserts their frames in bulk (`ON CONFLICT DO NOTHING` on `(anime_id, episode,
+pts_ms)`), so it can run repeatedly while indexing continues. Before inserting
+it applies the index-time filter of the pilot (flat frames, and frames within
+pHash+dHash distance 4 of a frame of another anime) over the batch and the rows
+already stored; stored rows that become shared are deleted. Anime missing from
+the `anime` table are skipped and reported.

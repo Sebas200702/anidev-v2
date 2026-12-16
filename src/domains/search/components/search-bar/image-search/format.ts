@@ -12,6 +12,14 @@ export function formatTimestamp(seconds: number): string {
   return `${mins}:${secs.toString().padStart(2, '0')}`
 }
 
+/** `{ episode: 5, at: 754 }` → `EP 5 · 12:34` (a scene-index answer). */
+export function formatSceneMoment(scene: {
+  episode: number
+  at: number
+}): string {
+  return `EP ${scene.episode} · ${formatTimestamp(scene.at)}`
+}
+
 /** `2048` → `2.0 KB`. */
 export function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`

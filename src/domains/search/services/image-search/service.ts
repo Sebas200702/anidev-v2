@@ -12,12 +12,11 @@ import type { AnimeSearchCard } from '@search/services/catalog-search/types'
 import { imageSearchRepository } from '@search/repositories/image-search'
 import type { ImageSearchResult } from '@search/schemas/image-search-schema'
 import { searchAnimeTrace } from './animetrace'
+import { createCascadeState, orderCandidates, runCascade } from './cascade'
 import {
-  createCascadeState,
-  HEDGE_DELAY_MS,
-  orderCandidates,
-  runCascade,
-} from './cascade'
+  type CascadeOptionOverrides,
+  resolveCascadeOptions,
+} from './cascade-options'
 import { createDeadline, IMAGE_SEARCH_BUDGET_MS } from './deadline'
 import { HASH_MODES } from './hash-config'
 import { attachFeedbackToken } from './feedback'
@@ -32,6 +31,8 @@ import type { LayerEnv } from './layers'
 import { type LearnedMemoryDeps, writeBackLearned } from './learned-memory'
 import { mergeLayerResults } from './merge'
 import { normalizeImageInput } from './normalize-image'
+import { buildCascadeResult } from './result-build'
+import { defaultSceneProviders, type SceneProviders } from './scene-step'
 import {
   buildImageSearchCacheKey,
   type ImageSearchCacheDeps,
@@ -43,26 +44,23 @@ import type { ImageInput, ImageSearchMode } from './types'
 import { searchWithVisionLlm } from './vision-llm'
 
 /** Optional dependency overrides for {@link imageSearchService.searchByImage}. */
-export type ImageSearchDeps = ImageSearchCacheDeps & {
-  searchTraceMoe?: typeof searchTraceMoe
-  searchAnimeTrace?: typeof searchAnimeTrace
-  searchWithVisionLlm?: typeof searchWithVisionLlm
-  findByAnilistIds?: typeof imageSearchRepository.findByAnilistIds
-  findByTitles?: typeof imageSearchRepository.findByTitles
-  hydrate?: (rows: AnimeDB[]) => Promise<AnimeSearchCard[]>
-  /** Overrides `IMAGE_SEARCH_BUDGET_MS` (env, default {@link IMAGE_SEARCH_BUDGET_MS}). */
-  budgetMs?: number
-  /** Overrides {@link HEDGE_DELAY_MS}. */
-  hedgeDelayMs?: number
-  /** Overrides the `IMAGE_SEARCH_LLM_API_KEY` check. */
-  llmConfigured?: boolean
-  /** Overrides `IMAGE_SEARCH_ANIMETRACE_ENABLED`. */
-  animeTraceEnabled?: boolean
-  /** Overrides the layer 0 (hash) collaborators. */
-  hash?: Partial<HashDeps>
-  /** Overrides the learned write-back collaborators. */
-  learned?: LearnedMemoryDeps
-}
+export type ImageSearchDeps = ImageSearchCacheDeps &
+  CascadeOptionOverrides & {
+    searchTraceMoe?: typeof searchTraceMoe
+    searchAnimeTrace?: typeof searchAnimeTrace
+    searchWithVisionLlm?: typeof searchWithVisionLlm
+    findByAnilistIds?: typeof imageSearchRepository.findByAnilistIds
+    findByTitles?: typeof imageSearchRepository.findByTitles
+    hydrate?: (rows: AnimeDB[]) => Promise<AnimeSearchCard[]>
+    /** Overrides `IMAGE_SEARCH_BUDGET_MS` (env, default {@link IMAGE_SEARCH_BUDGET_MS}). */
+    budgetMs?: number
+    /** Overrides the scene layer collaborators (S21). */
+    scene?: Partial<SceneProviders>
+    /** Overrides the layer 0 (hash) collaborators. */
+    hash?: Partial<HashDeps>
+    /** Overrides the learned write-back collaborators. */
+    learned?: LearnedMemoryDeps
+  }
 
 /**
  * Cascade orchestrator service for reverse anime image search.
@@ -99,6 +97,7 @@ export const imageSearchService = {
         deps?.findByAnilistIds ?? imageSearchRepository.findByAnilistIds,
       findByTitles: deps?.findByTitles ?? imageSearchRepository.findByTitles,
       hydrate: deps?.hydrate ?? hydrateAnimeCards,
+      scene: { ...defaultSceneProviders(), ...deps?.scene },
     }
     const deadline = createDeadline(
       deps?.budgetMs ?? appEnv.IMAGE_SEARCH_BUDGET_MS ?? IMAGE_SEARCH_BUDGET_MS
@@ -122,26 +121,10 @@ export const imageSearchService = {
 
       const state = createCascadeState()
       const env: LayerEnv = { input, deadline, providers, state }
-      await runCascade(env, {
-        mode,
-        hedgeDelayMs: deps?.hedgeDelayMs ?? HEDGE_DELAY_MS,
-        llmConfigured:
-          deps?.llmConfigured ?? Boolean(appEnv.IMAGE_SEARCH_LLM_API_KEY),
-        animeTraceEnabled:
-          deps?.animeTraceEnabled ??
-          Boolean(appEnv.IMAGE_SEARCH_ANIMETRACE_ENABLED),
-      })
+      await runCascade(env, resolveCascadeOptions(mode, deps))
 
       const merged = mergeLayerResults(orderCandidates(state.candidates))
-      const result: ImageSearchResult = {
-        layer: merged?.layer ?? 'none',
-        confident: merged?.confident ?? false,
-        layersTried: state.layersTried,
-        results: merged?.results ?? [],
-        traceMoe: state.traceMoeMeta,
-        detections: state.detections,
-        llmHint: state.llmHint,
-      }
+      const result = buildCascadeResult(state, merged)
       if (state.clean && !deadline.expired()) {
         await writeCachedResult(cacheKey, result, deps)
       }

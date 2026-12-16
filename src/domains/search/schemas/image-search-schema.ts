@@ -17,6 +17,7 @@ export const imageSearchModeSchema = z.enum([
 /** Winning or attempted layer reported in image search results. */
 export const imageSearchLayerSchema = z.enum([
   'hash',
+  'scene',
   'trace_moe',
   'animetrace',
   'vision_llm',
@@ -59,6 +60,20 @@ export const imageSearchTraceMoeMetaSchema = z.object({
   imageUrl: z.string().nullable(),
 })
 
+/**
+ * Scene-index match (S21): the episode and time of the indexed frame that
+ * answered. `from` / `to` / `at` are seconds into the episode, like trace.moe.
+ */
+export const imageSearchSceneMetaSchema = z.object({
+  malId: z.number(),
+  episode: z.number(),
+  from: z.number(),
+  to: z.number(),
+  at: z.number(),
+  /** `1 - distance / 128` of the best frame, 0-1. */
+  similarity: z.number(),
+})
+
 /** Kind of hash-layer match: binary identity or probable perceptual match. */
 export const imageSearchMatchTypeSchema = z.enum([
   'exact_match',
@@ -90,10 +105,12 @@ export const imageSearchResultSchema = z.object({
   layer: imageSearchLayerSchema,
   confident: z.boolean(),
   layersTried: z.array(
-    z.enum(['hash', 'trace_moe', 'animetrace', 'vision_llm'])
+    z.enum(['hash', 'scene', 'trace_moe', 'animetrace', 'vision_llm'])
   ),
   results: z.array(animeSearchCardSchema),
   traceMoe: imageSearchTraceMoeMetaSchema.nullable(),
+  /** Present only on a scene-index answer (S21). */
+  scene: imageSearchSceneMetaSchema.optional(),
   detections: z.array(imageSearchAnimeTraceDetectionSchema),
   llmHint: z
     .object({
@@ -141,6 +158,9 @@ export type ImageSearchAnimeTraceDetection = z.infer<
 export type ImageSearchTraceMoeMeta = z.infer<
   typeof imageSearchTraceMoeMetaSchema
 >
+
+/** Scene-index match metadata. */
+export type ImageSearchSceneMeta = z.infer<typeof imageSearchSceneMetaSchema>
 
 /** One franchise group of a multi-anime hash match. */
 export type ImageSearchCandidateGroup = z.infer<

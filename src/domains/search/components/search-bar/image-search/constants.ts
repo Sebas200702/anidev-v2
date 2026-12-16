@@ -18,6 +18,7 @@ export const ACCEPTED_MIME_TYPES = new Set([
 /** Display name of the layer that answered. */
 export const LAYER_LABELS: Record<ImageSearchLayer, string> = {
   hash: 'Catalog image',
+  scene: 'Scene index',
   trace_moe: 'trace.moe',
   animetrace: 'AnimeTrace',
   vision_llm: 'Gemini Vision',

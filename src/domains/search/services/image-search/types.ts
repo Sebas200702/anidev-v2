@@ -10,6 +10,7 @@ export type ImageSearchMode = 'auto' | 'trace_moe' | 'animetrace' | 'vision_llm'
 /** Layer that produced the final match (or `'none'` when no layer matched). */
 export type ImageSearchLayer =
   | 'hash'
+  | 'scene'
   | 'trace_moe'
   | 'animetrace'
   | 'vision_llm'

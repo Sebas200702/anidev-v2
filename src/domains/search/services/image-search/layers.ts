@@ -10,6 +10,7 @@ import type { AnimeDB } from '@anime/types'
 import type { imageSearchRepository } from '@search/repositories/image-search'
 import type {
   ImageSearchResult,
+  ImageSearchSceneMeta,
   ImageSearchTraceMoeMeta,
 } from '@search/schemas/image-search-schema'
 import type { AnimeSearchCard } from '@search/services/catalog-search/types'
@@ -18,6 +19,7 @@ import type { Deadline } from './deadline'
 import type { LayerCandidates } from './merge'
 import type { NormalizedImage } from './normalize-image'
 import { toTraceMoeMeta } from './result-meta'
+import type { SceneProviders } from './scene-step'
 import { type searchTraceMoe, TRACE_MOE_MIN_SIMILARITY } from './trace-moe'
 import type { searchWithVisionLlm } from './vision-llm'
 
@@ -29,6 +31,8 @@ export type CascadeProviders = {
   findByAnilistIds: typeof imageSearchRepository.findByAnilistIds
   findByTitles: typeof imageSearchRepository.findByTitles
   hydrate: (rows: AnimeDB[]) => Promise<AnimeSearchCard[]>
+  /** Scene layer collaborators (S21). */
+  scene: SceneProviders
 }
 
 /** Mutable outcome of one cascade run. */
@@ -36,6 +40,8 @@ export type CascadeState = {
   layersTried: ImageSearchResult['layersTried']
   candidates: LayerCandidates[]
   traceMoeMeta: ImageSearchTraceMoeMeta | null
+  /** Moment of the best scene-index match (S21). */
+  sceneMeta: ImageSearchSceneMeta | null
   detections: ImageSearchResult['detections']
   llmHint: ImageSearchResult['llmHint']
   /** `false` once a called layer failed (not cacheable). */

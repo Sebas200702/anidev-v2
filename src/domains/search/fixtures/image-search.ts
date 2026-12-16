@@ -77,6 +77,22 @@ export const imageSearchSceneFixture: ImageSearchResult = {
   ],
 }
 
+/** Own scene index answered: anime + episode 5 at 12:34 (S21). */
+export const imageSearchSceneIndexFixture: ImageSearchResult = {
+  ...baseResult,
+  layer: 'scene',
+  layersTried: ['hash', 'scene'],
+  matchType: undefined,
+  scene: {
+    malId: 52991,
+    episode: 5,
+    from: 752,
+    to: 756,
+    at: 754,
+    similarity: 0.953,
+  },
+}
+
 const candidateGroups: ImageSearchCandidateGroup[] = [
   {
     franchise: 'Fullmetal Alchemist',

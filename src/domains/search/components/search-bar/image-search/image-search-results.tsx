@@ -81,7 +81,7 @@ export function ImageSearchResults({
     )
   }
 
-  const { candidateGroups, feedbackToken, results } = result
+  const { candidateGroups, feedbackToken, results, scene } = result
   return (
     <div className="flex flex-col pb-3">
       {alert}
@@ -102,7 +102,11 @@ export function ImageSearchResults({
         <>
           <ul className="mt-2 flex flex-col gap-1.5 px-1">
             {results.map((card) => (
-              <ImageSearchResultRow key={card.malId} card={card} />
+              <ImageSearchResultRow
+                key={card.malId}
+                card={card}
+                scene={scene?.malId === card.malId ? scene : undefined}
+              />
             ))}
           </ul>
           {feedbackToken ? (
