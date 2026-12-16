@@ -24,7 +24,7 @@ export type FeedbackDeps = {
   cacheGet?: <T>(key: string) => Promise<T | null>
   repo?: Pick<
     typeof learnedImageHashRepository,
-    'confirm' | 'correct' | 'reject' | 'isEligibleAnime'
+    'confirm' | 'pick' | 'correct' | 'reject' | 'isEligibleAnime'
   >
 }
 
@@ -61,8 +61,9 @@ const confirmTarget = (payload: FeedbackPayload, malId?: number): number => {
 }
 
 /**
- * Applies a verdict: `confirm` stores a `user_confirmed` entry (for the picked candidate of a
- * multi-anime answer), `reject`
+ * Applies a verdict: `confirm` stores a `user_confirmed` entry (for the picked
+ * candidate of a multi-anime answer it is `pending` until two distinct users
+ * pick the same anime, S20), `reject`
  * disables the automatic entries, `correct` stores a `pending`
  * `user_corrected` entry that is served once two distinct users agree.
  *
@@ -109,6 +110,11 @@ export async function submitFeedback(
     // A picked candidate may have become ineligible since the token was issued.
     if (animeId !== payload.malId && !(await repo.isEligibleAnime(animeId))) {
       throw new DomainError(ErrorCodes.ANIME_NOT_FOUND, 'Anime not found')
+    }
+    // A pick on a multi-anime answer needs a 2nd distinct user (S20).
+    if (payload.candidateMalIds && input.malId !== undefined) {
+      const { activated } = await repo.pick({ ...image, animeId, userId })
+      return { verdict, pending: !activated }
     }
     await repo.confirm({ ...image, animeId, userId })
     return { verdict, pending: false }

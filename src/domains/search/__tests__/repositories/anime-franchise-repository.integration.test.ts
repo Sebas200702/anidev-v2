@@ -94,4 +94,50 @@ describe.skipIf(!enabled)('animeFranchiseRepository (integration)', () => {
       await repo.groupByFranchise([first, CHAIN[7] as number, BASE + 999])
     ).toEqual([[first], [CHAIN[7] as number]])
   })
+
+  it('returns the same groups as the former per-seed recursive walk', async () => {
+    const { sql } = await import('drizzle-orm')
+    const { db } = await import('@db/client')
+    const { FRANCHISE_RELATION_TYPES, FRANCHISE_MAX_DEPTH, toComponents } =
+      await import('@search/repositories/anime-franchise/components')
+    const types = sql.join(
+      FRANCHISE_RELATION_TYPES.map((t) => sql`${t}`),
+      sql`, `
+    )
+    const former = async (ids: number[]) => {
+      const list = sql.join(
+        ids.map((id) => sql`${id}`),
+        sql`, `
+      )
+      const { rows } = await db.execute<{ seed: number; reached: number }>(sql`
+        WITH RECURSIVE walk(seed, node, depth) AS (
+          SELECT a.mal_id, a.mal_id, 0 FROM anime a
+          WHERE a.mal_id IN (${list}) AND NOT a.is_adult
+          UNION
+          SELECT w.seed, n.mal_id, w.depth + 1 FROM walk w
+          CROSS JOIN LATERAL (
+            SELECT r.related_anime_id AS next_id FROM anime_relation r
+              WHERE r.anime_id = w.node AND r.relation_type IN (${types})
+            UNION
+            SELECT r.anime_id FROM anime_relation r
+              WHERE r.related_anime_id = w.node AND r.relation_type IN (${types})
+          ) e
+          JOIN anime n ON n.mal_id = e.next_id AND NOT n.is_adult
+          WHERE w.depth < ${FRANCHISE_MAX_DEPTH}
+        )
+        SELECT DISTINCT seed, node AS reached FROM walk WHERE node IN (${list})`)
+      return toComponents(
+        rows.map((r) => ({ seed: Number(r.seed), reached: Number(r.reached) }))
+      )
+    }
+    for (const ids of [
+      ALL,
+      [A, B, C, D, E],
+      [F, ADULT, G],
+      [CHAIN[0] as number, CHAIN[6] as number, CHAIN[7] as number],
+      [CHAIN[1] as number, CHAIN[7] as number, BASE + 999],
+    ]) {
+      expect(await repo.groupByFranchise(ids)).toEqual(await former(ids))
+    }
+  })
 })

@@ -1,6 +1,6 @@
 /**
  * Unit tests for feedback on a multi-anime hash answer (S19): the user's pick
- * is a `confirm` for one candidate; nothing is learned automatically.
+ * is a quorum vote for one candidate; nothing is learned automatically.
  *
  * @module domains/search/__tests__/services/image-search-feedback-multi
  */
@@ -54,6 +54,7 @@ describe('feedback on a multi-anime answer (S19)', () => {
   const cacheGet = vi.fn()
   const repo = {
     confirm: vi.fn(),
+    pick: vi.fn(),
     correct: vi.fn(),
     reject: vi.fn(),
     isEligibleAnime: vi.fn(),
@@ -63,6 +64,7 @@ describe('feedback on a multi-anime answer (S19)', () => {
     cacheSet.mockResolvedValue(undefined)
     cacheGet.mockResolvedValue(payload)
     repo.confirm.mockResolvedValue(undefined)
+    repo.pick.mockResolvedValue({ activated: false })
   })
 
   it('stores no single anime and the candidate ids in the token payload', async () => {
@@ -81,15 +83,16 @@ describe('feedback on a multi-anime answer (S19)', () => {
     )
   })
 
-  it('confirms the picked candidate', async () => {
+  it('records the picked candidate as a quorum vote, not a confirm', async () => {
     repo.isEligibleAnime.mockResolvedValue(true)
     await submitFeedback(
       { token: 't', verdict: 'confirm', malId: 2, userId: 'u' },
       { cacheGet, repo }
     )
-    expect(repo.confirm).toHaveBeenCalledWith(
+    expect(repo.pick).toHaveBeenCalledWith(
       expect.objectContaining({ animeId: 2, userId: 'u' })
     )
+    expect(repo.confirm).not.toHaveBeenCalled()
   })
 
   it('rejects a pick outside the candidates and a confirm without a pick', async () => {
@@ -105,7 +108,7 @@ describe('feedback on a multi-anime answer (S19)', () => {
         { cacheGet, repo }
       )
     ).rejects.toThrow('no result')
-    expect(repo.confirm).not.toHaveBeenCalled()
+    expect(repo.pick).not.toHaveBeenCalled()
   })
 
   it('keeps confirming the single result when a malId is sent without candidates', async () => {
@@ -131,7 +134,7 @@ describe('feedback on a multi-anime answer (S19)', () => {
       )
     ).rejects.toMatchObject({ code: 'ANIME_NOT_FOUND' })
     expect(repo.isEligibleAnime).toHaveBeenCalledWith(2)
-    expect(repo.confirm).not.toHaveBeenCalled()
+    expect(repo.pick).not.toHaveBeenCalled()
   })
 
   it('confirms an eligible candidate after re-checking eligibility', async () => {
@@ -141,7 +144,7 @@ describe('feedback on a multi-anime answer (S19)', () => {
       { cacheGet, repo }
     )
     expect(repo.isEligibleAnime).toHaveBeenCalledWith(1)
-    expect(repo.confirm).toHaveBeenCalledTimes(1)
+    expect(repo.pick).toHaveBeenCalledTimes(1)
   })
 
   it('rejects a reject verdict on a multi-anime token (400) without touching the repo', async () => {

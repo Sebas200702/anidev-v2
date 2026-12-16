@@ -113,6 +113,7 @@ describe('submitFeedback', () => {
   const cacheGet = vi.fn()
   const repo = {
     confirm: vi.fn(),
+    pick: vi.fn(),
     correct: vi.fn(),
     reject: vi.fn(),
     isEligibleAnime: vi.fn(),

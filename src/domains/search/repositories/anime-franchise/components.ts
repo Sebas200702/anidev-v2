@@ -4,7 +4,7 @@
  * @module domains/search/repositories/anime-franchise/components
  */
 
-import type { FranchiseLink } from './types'
+import type { FranchiseEdge, FranchiseLink } from './types'
 
 /**
  * `anime_relation` types that mean "same franchise" (adaptations, characters
@@ -55,4 +55,47 @@ export function toComponents(links: FranchiseLink[]): number[][] {
   return [...groups.values()]
     .map((ids) => ids.sort((a, b) => a - b))
     .sort((a, b) => (a[0] ?? 0) - (b[0] ?? 0))
+}
+
+/**
+ * Per-seed reachability over the edges of one set-based walk: a link
+ * `seed -> reached` for every seed within `maxDepth` hops of `seed`
+ * (itself included). Seeds missing from `nodes` (adult or unknown) are
+ * dropped.
+ */
+export function seedLinks(
+  seeds: number[],
+  nodes: number[],
+  edges: FranchiseEdge[],
+  maxDepth: number
+): FranchiseLink[] {
+  const known = new Set(nodes)
+  const adjacent = new Map<number, number[]>()
+  for (const [a, b] of edges) {
+    adjacent.set(a, [...(adjacent.get(a) ?? []), b])
+    adjacent.set(b, [...(adjacent.get(b) ?? []), a])
+  }
+  const wanted = new Set(seeds)
+  const links: FranchiseLink[] = []
+  for (const seed of new Set(seeds)) {
+    if (!known.has(seed)) continue
+    const seen = new Set([seed])
+    let frontier = [seed]
+    for (let hop = 0; hop < maxDepth && frontier.length > 0; hop++) {
+      const next: number[] = []
+      for (const node of frontier) {
+        for (const other of adjacent.get(node) ?? []) {
+          if (!seen.has(other)) {
+            seen.add(other)
+            next.push(other)
+          }
+        }
+      }
+      frontier = next
+    }
+    for (const reached of seen) {
+      if (wanted.has(reached)) links.push({ seed, reached })
+    }
+  }
+  return links
 }
