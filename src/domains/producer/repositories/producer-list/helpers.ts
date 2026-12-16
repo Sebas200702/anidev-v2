@@ -7,7 +7,7 @@
  */
 import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
 import type { ProducerListQuery } from '@producer/types'
-import { containsLike } from '@shared/utils/string'
+import { searchContainsSql } from '@lib/db/text-rank'
 import { sql, type SQL } from 'drizzle-orm'
 import { safeCreditsSql } from '@producer/repositories/producer-credits'
 
@@ -20,17 +20,17 @@ const namesSql = sql`SELECT DISTINCT ON (producer_id) producer_id, title
  * `FROM … WHERE …` shared by the page and the count queries.
  *
  * @param filters - `role` keeps producers with ≥ 1 credit in it; `query`
- *   matches any title (`ILIKE`)
+ *   matches any title (folded `LIKE`: accents, case, punctuation)
  */
 export const producerListFromSql = ({
   role,
   query,
 }: Pick<ProducerListQuery, 'role' | 'query'>): SQL => {
   const byRole = role ? sql`AND COALESCE(w.works, 0) > 0` : sql``
-  const pattern = containsLike(query ?? '')
   const byQuery = query
     ? sql`AND EXISTS (SELECT 1 FROM producer_title t
-        WHERE t.producer_id = p.mal_id AND t.title ILIKE ${pattern})`
+        WHERE t.producer_id = p.mal_id
+          AND ${searchContainsSql(sql.raw('t.title'), query)})`
     : sql``
   return sql`FROM producer p
     LEFT JOIN (${namesSql}) n ON n.producer_id = p.mal_id

@@ -110,7 +110,7 @@ describe('characterService cache wiring', () => {
     m.count.mockResolvedValue(0)
     await characterService.search({ query: 'gu', page: 1, limit: 20 })
     await expectStaleCacheWiring(cache.withStaleCache, cache, {
-      key: 'people:character:search:v3:{"limit":20,"page":1,"query":"gu"}',
+      key: 'people:character:search:v4:{"limit":20,"page":1,"query":"gu"}',
       ttlSeconds: CacheTtl.Medium,
       staleTtlSeconds: CacheTtl.Stale,
     })

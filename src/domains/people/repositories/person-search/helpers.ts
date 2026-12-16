@@ -4,43 +4,34 @@
  * @module domains/people/repositories/person-search/helpers
  * @remarks
  * MAL stores names as "Family, Given" ("Hanazawa, Kana"), so a plain
- * `ILIKE '%kana hanazawa%'` never hits. The query is split into words and a
- * name matches when it contains every word, in any order; each word is its
- * own `ILIKE`, which the `pg_trgm` index on `staff.name` still serves.
+ * `ILIKE '%kana hanazawa%'` never hits. The query is split into folded words
+ * and a name matches when its folded form (`search_fold()`) contains every
+ * word, in any order; each word is its own `LIKE`, which the `pg_trgm` index
+ * on `search_fold(staff.name)` still serves.
  */
 import { staff } from '@db/schemas/staff'
 import { characterVoiceActor } from '@db/schemas/character-relations'
 import { animeStaff } from '@db/schemas/anime-entity-relations'
 import {
-  SEARCH_MAX_WORDS,
   relevanceOrderSql,
+  searchContainsSql,
+  splitSearchWords,
   textMatchTierSql,
   textSimilaritySql,
 } from '@lib/db/text-rank'
-import { containsLike } from '@shared/utils/string'
-import { and, eq, ilike, sql, type SQL } from 'drizzle-orm'
-
-/** Lower-cased, de-duplicated words of the query (commas are separators). */
-const nameWords = (query: string): string[] =>
-  [
-    ...new Set(
-      query
-        .toLowerCase()
-        .split(/[\s,]+/)
-        .filter(Boolean)
-    ),
-  ].slice(0, SEARCH_MAX_WORDS)
+import { and, eq, sql, type SQL } from 'drizzle-orm'
 
 /**
- * Names containing every word of `query`, in any order.
+ * Names containing every word of `query`, in any order, accent-, case- and
+ * punctuation-insensitive.
  *
  * @param query - Raw search term (`LIKE` wildcards are escaped)
  */
 export const personNameMatchSql = (query: string): SQL => {
-  const words = nameWords(query)
-  if (!words.length) return ilike(staff.name, containsLike(query.trim()))
+  const words = splitSearchWords(query)
+  if (!words.length) return searchContainsSql(staff.name, query)
   return (
-    and(...words.map((word) => ilike(staff.name, containsLike(word)))) ??
+    and(...words.map((word) => searchContainsSql(staff.name, word))) ??
     sql`FALSE`
   )
 }

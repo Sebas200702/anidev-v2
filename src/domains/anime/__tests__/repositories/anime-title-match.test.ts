@@ -1,5 +1,5 @@
 /**
- * LIKE-escaping of the anime title match conditions.
+ * Folding and LIKE-escaping of the anime title match conditions.
  *
  * @module domains/anime/__tests__/repositories/anime-title-match
  */
@@ -15,9 +15,23 @@ const { animeTitleMatch, safeAnimeIdsByTitle } = await import(
 )
 
 describe('anime title match', () => {
-  it('escapes %, _ and \\ in animeTitleMatch', () => {
+  it('folds the titles and the query alike (accents, case, punctuation)', () => {
+    const { sql, params } = renderWhere(animeTitleMatch(' Pokémon: ÔTOME '))
+    expect(sql).toContain('search_fold("anime"."title")')
+    expect(sql).toContain('search_fold("anime"."title_english")')
+    expect(sql).toContain('search_fold("anime_title_synonym"."title")')
+    expect(params).toContain('%pokemon otome%')
+  })
+
+  it('never lets %, _ or \\ act as wildcards in animeTitleMatch', () => {
     const { params } = renderWhere(animeTitleMatch(' 100%_a\\b '))
-    expect(params).toContain('%100\\%\\_a\\\\b%')
+    expect(params).toContain('%100 a b%')
+  })
+
+  it('falls back to an escaped ILIKE for a query that folds to nothing', () => {
+    const { sql, params } = renderWhere(animeTitleMatch('%_%'))
+    expect(sql).toContain('ILIKE')
+    expect(params).toContain('%\\%\\_\\%%')
   })
 
   it('applies the stored adult floor in safeAnimeIdsByTitle', () => {
@@ -26,8 +40,8 @@ describe('anime title match', () => {
     expect(sql).not.toContain('anime_genre')
   })
 
-  it('escapes %, _ and \\ in safeAnimeIdsByTitle', () => {
+  it('never lets %, _ or \\ act as wildcards in safeAnimeIdsByTitle', () => {
     const { params } = renderWhere(safeAnimeIdsByTitle('50%'))
-    expect(params).toContain('%50\\%%')
+    expect(params).toContain('%50%')
   })
 })

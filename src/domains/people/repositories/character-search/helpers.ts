@@ -4,32 +4,34 @@
  * @module domains/people/repositories/character-search/helpers
  * @remarks
  * MAL stores names as "Family, Given" ("Roronoa, Zoro"), so the query is
- * split into words and a name matches when it holds every word, in any
- * order. Each word is its own `ILIKE`, which the `pg_trgm` index on
- * `character.name` still serves. Results are ordered by how closely the name
+ * split into folded words and a name matches when its folded form
+ * (`search_fold()`: accents, case, punctuation) holds every word, in any
+ * order. Each word is its own `LIKE`, which the `pg_trgm` index on
+ * `search_fold(character.name)` still serves. Results are ordered by how closely the name
  * reads like the query ({@link characterMatchTierSql}), never by a raw
  * substring hit.
  */
 import { CHARACTER_SEARCH_MAX_TOKENS } from '@people/constants'
 import { character } from '@db/schemas/character'
+import {
+  foldSearchText,
+  searchContainsSql,
+  searchFoldSql,
+} from '@lib/db/text-rank'
 import { containsLike, escapeLike } from '@shared/utils/string'
 import { and, ilike, or, sql, type SQL } from 'drizzle-orm'
 
-/** Lower-cased, de-duplicated words of the query (commas are separators). */
+/** Folded, de-duplicated words of the query (`foldSearchText`). */
 export const splitNameTokens = (query: string): string[] =>
-  [
-    ...new Set(
-      query
-        .toLowerCase()
-        .split(/[\s,.]+/)
-        .filter(Boolean)
-    ),
-  ].slice(0, CHARACTER_SEARCH_MAX_TOKENS)
+  [...new Set(foldSearchText(query).split(' ').filter(Boolean))].slice(
+    0,
+    CHARACTER_SEARCH_MAX_TOKENS
+  )
 
 /** Every word in the name (any order), or the whole query in the kanji name. */
 export const characterNameMatchSql = (query: string): SQL => {
   const words = splitNameTokens(query).map((word) =>
-    ilike(character.name, containsLike(word))
+    searchContainsSql(character.name, word)
   )
   const kanji = ilike(character.nameKanji, containsLike(query))
   return (words.length ? or(and(...words), kanji) : kanji) ?? sql`FALSE`
@@ -42,16 +44,17 @@ export const isShortQuery = (query: string) =>
 const escapeRegex = (value: string) =>
   value.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 
-/** Every query word starts a word of the name (regex, case-insensitive). */
+/** Every query word starts a word of the folded name (regex). */
 export const characterWordStartSql = (query: string): SQL => {
   const words = splitNameTokens(query).map((word) => {
-    const pattern = `(^|[[:space:],.])${escapeRegex(word)}`
-    return sql`${character.name} ~* ${pattern}`
+    const pattern = `(^| )${escapeRegex(word)}`
+    return sql`${searchFoldSql(character.name)} ~ ${pattern}`
   })
   return words.length ? sql.join(words, sql` AND `) : sql`FALSE`
 }
 
-const nameWordsSql = sql`array_remove(regexp_split_to_array(lower(${character.name}), '[[:space:],.]+'), '')`
+/** Words of the folded name (`search_fold()` joins them by one space). */
+const nameWordsSql = sql`string_to_array(${searchFoldSql(character.name)}, ' ')`
 
 const tokenArraySql = (tokens: string[]) => {
   const items = sql.join(
