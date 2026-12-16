@@ -5,8 +5,16 @@
  * Usage (repo root, env loaded, dev server up):
  *   bun scripts/scene-index/run.ts [--manifest path] [--window-min 8]
  *     [--max-mb 600] [--max-episodes N] [--neg-frames N] [--no-negatives]
+ *     [--shard k/n]
  *   Env: SCENE_PILOT_DIR, CONCURRENCY (2), FFMPEG_THREADS (1), SCENE_SEED,
- *   WINDOW_MIN, MAX_MB, SEGMENT_CONCURRENCY (4).
+ *   WINDOW_MIN, MAX_MB, SEGMENT_CONCURRENCY (4), SHARD (same as --shard).
+ *
+ * Sharding: start n processes with `--shard 0/n` .. `--shard n-1/n`; shard k
+ * takes the tasks whose index in the full task list is `index % n === k`.
+ * Shards write disjoint episode/query files; `skipped.log` is shared
+ * (append-only lines). Segment and playback-API pacing are multiplied by n so
+ * the shards together respect the proxy caps, and `--max-mb` is divided by n
+ * (each shard budgets its own downloads).
  *
  * Dev server prerequisites (it signs and proxies the streams; set these only
  * for the process, never commit them):
@@ -19,11 +27,12 @@
  */
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { dirname } from 'node:path'
-import { CONCURRENCY, DATA_DIR, MAX_MB, WINDOW_MIN, paths } from './config'
+import { CONCURRENCY, MAX_MB, SHARD, WINDOW_MIN, paths } from './config'
 import { BudgetError, budget } from './hls'
 import { indexEpisode, readSidecar } from './index-episode'
 import { durationOf, saveNegative } from './queries'
 import { resolveSources } from './resolve-source'
+import { runSummary, selectShard } from './run-shard'
 import type { EpisodeSidecar, Manifest } from './types'
 
 const arg = (name: string): string | undefined => {
@@ -36,7 +45,7 @@ const manifest: Manifest = JSON.parse(
 const maxEps = Number(arg('max-episodes') ?? Number.POSITIVE_INFINITY)
 const negFrames = Number(arg('neg-frames') ?? Number.POSITIVE_INFINITY)
 const windowSec = Number(arg('window-min') ?? WINDOW_MIN) * 60
-budget.limitBytes = Number(arg('max-mb') ?? MAX_MB) * 1024 * 1024
+budget.limitBytes = (Number(arg('max-mb') ?? MAX_MB) * 1024 * 1024) / SHARD.n
 
 const results: EpisodeSidecar[] = []
 const failures: string[] = []
@@ -109,7 +118,7 @@ const negativeTask = (n: Manifest['negatives'][number]) => async () => {
   })
 }
 
-const tasks = [
+const allTasks = [
   ...manifest.full.flatMap((a) =>
     a.episodes.slice(0, maxEps).map((ep) => episodeTask(a.malId, ep, 'full'))
   ),
@@ -120,6 +129,7 @@ const tasks = [
     ? []
     : manifest.negatives.map(negativeTask)),
 ]
+const tasks = selectShard(allTasks, SHARD)
 const started = Date.now()
 const queue = [...tasks]
 await Promise.all(
@@ -127,24 +137,13 @@ await Promise.all(
     for (let t = queue.shift(); t && !stopped; t = queue.shift()) await t()
   })
 )
-const sum = (f: (r: EpisodeSidecar) => number) =>
-  results.reduce((s, r) => s + f(r), 0)
 console.log(
-  JSON.stringify(
-    {
-      dataDir: DATA_DIR,
-      tasks: tasks.length,
-      indexedNow: results.length,
-      framesDecoded: sum((r) => r.framesDecoded),
-      framesKept: sum((r) => r.framesKept),
-      indexBytes: sum((r) => r.bytes),
-      downloadedMB: Number(mb(budget.usedBytes)),
-      budgetReached: stopped,
-      wallSec: Math.round((Date.now() - started) / 1000),
-      failures,
-    },
-    null,
-    2
-  )
+  runSummary({
+    results,
+    tasks: tasks.length,
+    budgetReached: stopped,
+    startedAt: started,
+    failures,
+  })
 )
 process.exit(failures.length ? 1 : 0)

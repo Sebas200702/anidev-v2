@@ -22,6 +22,22 @@ export const FFMPEG_THREADS = Number(process.env.FFMPEG_THREADS ?? 1)
 /** Indexed minutes per episode and data budget (bandwidth is limited). */
 export const WINDOW_MIN = Number(process.env.WINDOW_MIN ?? 8)
 export const MAX_MB = Number(process.env.MAX_MB ?? 600)
+/** `--shard k/n` (or `SHARD=k/n`): this process is shard k of n (0-based). */
+export const parseShard = (
+  raw: string | undefined
+): { k: number; n: number } => {
+  if (!raw) return { k: 0, n: 1 }
+  const m = /^(\d+)\/(\d+)$/.exec(raw.trim())
+  const k = Number(m?.[1])
+  const n = Number(m?.[2])
+  if (!m || n < 1 || k >= n)
+    throw new Error(`invalid shard "${raw}" (expected k/n with 0 <= k < n)`)
+  return { k, n }
+}
+const shardArg = process.argv.indexOf('--shard')
+export const SHARD = parseShard(
+  shardArg >= 0 ? process.argv[shardArg + 1] : process.env.SHARD
+)
 export const SEED = Number(process.env.SCENE_SEED ?? 1)
 
 /** Trace.moe dedup: drop an exact Color Layout repeat among the last 50 within 2 s. */

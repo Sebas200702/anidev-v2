@@ -11,11 +11,12 @@
  * every fetch of the process shares one pacing gate and a 429 is retried.
  * Encrypted playlists are not handled (callers fall back to ffmpeg + URL).
  */
+import { SHARD } from './config'
 import { type Playlist, parsePlaylist } from './playlist'
 
 const SEGMENT_CONCURRENCY = Number(process.env.SEGMENT_CONCURRENCY ?? 4)
-/** Minimum gap between segment requests process-wide (600/min limit). */
-const SEGMENT_GAP_MS = 105
+/** Minimum gap between segment requests process-wide (600/min limit), scaled by the shard count so all shards together stay under the cap. */
+const SEGMENT_GAP_MS = 105 * SHARD.n
 
 /** Process-wide data budget; every byte fetched here counts against it. */
 export const budget = { limitBytes: Number.POSITIVE_INFINITY, usedBytes: 0 }

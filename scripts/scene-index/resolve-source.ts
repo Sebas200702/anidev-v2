@@ -10,7 +10,7 @@
  * Needs the dev server with `PROVIDER_SERVICE_URL`, `REDIS_URL` and
  * `STREAM_SIGNING_SECRET` set (see the usage block of `run.ts`).
  */
-import { APP_URL } from './config'
+import { APP_URL, SHARD } from './config'
 import { pickVariant } from './playlist'
 import type { PlayableSource } from './types'
 
@@ -28,7 +28,7 @@ interface Playback {
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
-const MIN_GAP_MS = 1100 // app API bucket: 60 req/min per IP
+const MIN_GAP_MS = 1100 * SHARD.n // app API bucket: 60 req/min per IP, shared by all shards
 let nextSlot = 0
 const paced = async (): Promise<void> => {
   const at = Math.max(Date.now(), nextSlot)
