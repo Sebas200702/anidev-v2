@@ -12,6 +12,7 @@
  */
 import { AnimeDetails } from '@anime/components/anime-details'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
+import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 import {
   buildAnimeTabHref,
@@ -20,7 +21,7 @@ import {
 } from '@anime/utils/anime-detail-tab'
 import { loadAnimeDetailSections } from '@anime/utils/load-anime-detail-sections'
 import { parseAnimeTimelineOrder } from '@anime/utils/anime-timeline-order'
-import { buildAnimePageMeta } from '@anime/utils/page-meta'
+import { buildAnimePageJsonLd, buildAnimePageMeta } from '@anime/utils/page-meta'
 import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
 import { ShareButton } from '@shared/components'
 import { AddToList } from '@user/components'
@@ -92,6 +93,16 @@ if (userId) {
         tab: resolution.tab,
         format: sections?.full.type,
       })}
+      jsonLd={
+        sections
+          ? buildAnimePageJsonLd({
+              baseUrl: config.baseUrl,
+              anime: resolution.anime,
+              full: sections.full,
+              tab: resolution.tab,
+            })
+          : undefined
+      }
     >
       {sections && listState && (
         <AnimeDetails

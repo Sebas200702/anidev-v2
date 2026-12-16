@@ -10,6 +10,20 @@ import { buildOgImageUrl } from '@seo/utils/og-image/build-url'
 import { buildSongTitle, type SongTitleInput } from '@seo/utils/page-title'
 import { buildEntityMeta } from '@seo/utils/tab-meta'
 
+/** Meta description of an artist. */
+export const buildArtistDescription = (name: string) =>
+  buildMetaDescription(
+    `${name}: anime songs, anime and voice roles on AniDev.`,
+    `${name} on AniDev.`
+  )
+
+/** Meta description of a song page. */
+export const buildSongDescription = (song: SongTitleInput) =>
+  buildMetaDescription(
+    '',
+    `Listen to ${song.title}${song.artist ? ` by ${song.artist}` : ''}${song.animeTitle ? ` from ${song.animeTitle}` : ''} on AniDev.`
+  )
+
 /** Title, description, card, canonical and `og:type` of an artist page. */
 export const buildArtistPageMeta = (
   artist: { id: number; name: string },
@@ -21,10 +35,7 @@ export const buildArtistPageMeta = (
     id: artist.id,
     name: artist.name,
     tab,
-    description: buildMetaDescription(
-      `${artist.name}: anime songs, anime and voice roles on AniDev.`,
-      `${artist.name} on AniDev.`
-    ),
+    description: buildArtistDescription(artist.name),
     href: buildArtistTabHref({ id: artist.id, slug, tab }),
   })
 
@@ -34,10 +45,7 @@ export const buildSongPageMeta = (
   href: string
 ) => ({
   title: buildSongTitle(song),
-  description: buildMetaDescription(
-    '',
-    `Listen to ${song.title}${song.artist ? ` by ${song.artist}` : ''}${song.animeTitle ? ` from ${song.animeTitle}` : ''} on AniDev.`
-  ),
+  description: buildSongDescription(song),
   imageUrl: buildOgImageUrl('music', song.id),
   imageAlt: `${song.title} - Song on AniDev`,
   url: href,

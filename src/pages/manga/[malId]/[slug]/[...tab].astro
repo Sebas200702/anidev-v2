@@ -34,7 +34,8 @@ import {
   buildReaderProps,
 } from '@manga/utils/manga-page'
 import type { MangaPageTab } from '@manga/utils/manga-page'
-import { buildMangaPageMeta } from '@manga/utils/page-meta'
+import { buildMangaPageJsonLd, buildMangaPageMeta } from '@manga/utils/page-meta'
+import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 import { ShareButton } from '@shared/components'
 import {
@@ -98,7 +99,14 @@ const target = page && {
 
 {
   page && target && chapters && resolved.kind === 'ok' ? (
-    <Base {...buildMangaPageMeta(page.full, resolved.tab)}>
+    <Base
+      {...buildMangaPageMeta(page.full, resolved.tab)}
+      jsonLd={buildMangaPageJsonLd({
+        baseUrl: config.baseUrl,
+        manga: page.full,
+        tab: resolved.tab,
+      })}
+    >
       <MangaPage
         page={page}
         tab={resolved.tab as MangaPageTab}

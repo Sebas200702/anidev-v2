@@ -12,8 +12,12 @@
  * studios (a magazine namesake or a producer-only company is a 404).
  */
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
+import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
-import { buildStudioPageMeta } from '@producer/utils/page-meta'
+import {
+  buildStudioPageJsonLd,
+  buildStudioPageMeta,
+} from '@producer/utils/page-meta'
 import { StudioPage } from '@producer/components/studio-page'
 import { producerStudioService } from '@producer/services/producer-studio'
 import type { StudioAnimePage } from '@producer/services/producer-studio'
@@ -84,7 +88,14 @@ const target = page && { section: STUDIO_PAGE_SECTION, malId: page.malId, slug: 
 
 {
   page && target && resolved.kind === 'ok' && !isDegraded ? (
-    <Base {...buildStudioPageMeta(page, resolved.tab)}>
+    <Base
+      {...buildStudioPageMeta(page, resolved.tab)}
+      jsonLd={buildStudioPageJsonLd({
+        baseUrl: config.baseUrl,
+        page,
+        tab: resolved.tab,
+      })}
+    >
       <StudioPage
         page={page}
         tab={resolved.tab as StudioPageTab}

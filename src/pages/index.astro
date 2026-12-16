@@ -20,6 +20,10 @@
  * @see {@link homeSectionsService}
  */
 import { config } from '@config/index'
+import {
+  buildJsonLdGraph,
+  buildWebSiteJsonLd,
+} from '@seo/utils/json-ld'
 import { HOME_TITLE } from '@seo/utils/page-title'
 import { AnimeCarousel } from '@anime/components'
 import {
@@ -87,7 +91,12 @@ const heroSlide = carousel.items[0]
 const posterWall = pickHomePosterWall(sections, HOME_SEARCH_CTA_POSTERS)
 ---
 
-<Base {...metadata}>
+<Base
+  {...metadata}
+  jsonLd={buildJsonLdGraph([
+    buildWebSiteJsonLd({ baseUrl: config.baseUrl, name: 'AniDev' }),
+  ])}
+>
   {
     heroSlide && (
       <Fragment slot="head">

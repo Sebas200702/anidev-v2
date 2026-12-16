@@ -24,7 +24,11 @@ import { loadPersonSections } from '@people/utils/load-person-sections'
 import { buildPersonHref } from '@people/utils/people-href'
 import { getFilterHref, parsePersonFilter } from '@people/utils/person-filter'
 import { resolvePersonPage } from '@people/utils/resolve-people-page'
-import { buildPersonPageMeta } from '@people/utils/page-meta'
+import {
+  buildPersonPageJsonLd,
+  buildPersonPageMeta,
+} from '@people/utils/page-meta'
+import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 import { ShareButton } from '@shared/components'
 import { formatPersonName } from '@utils/person-name'
@@ -80,7 +84,14 @@ const url = ok ? new URL(buildPersonHref(ok.profile, ok.tab), Astro.url).href : 
 
 {
   ok && sections ? (
-    <Base {...buildPersonPageMeta(ok.profile, ok.tab)}>
+    <Base
+      {...buildPersonPageMeta(ok.profile, ok.tab)}
+      jsonLd={buildPersonPageJsonLd({
+        baseUrl: config.baseUrl,
+        profile: ok.profile,
+        tab: ok.tab,
+      })}
+    >
       <PersonDetails
         tab={ok.tab}
         profile={ok.profile}

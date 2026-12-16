@@ -86,7 +86,7 @@ const upcomingItems = getSeedItems({ upcoming }, item)
   url={Astro.url.pathname}
   noIndex
 >
-  <main class="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8">
+  <div class="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8">
     <ChapterBreadcrumb
       title={title}
       mangaHref={backHref}
@@ -104,5 +104,5 @@ const upcomingItems = getSeedItems({ upcoming }, item)
         totalChapters={state?.chapters.length}
       />
     </PlayerDock>
-  </main>
+  </div>
 </Base>

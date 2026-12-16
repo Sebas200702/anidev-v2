@@ -19,7 +19,11 @@ import { buildCharacterHref } from '@people/utils/people-href'
 import { parseAbout } from '@people/utils/about-facts'
 import { descriptionLinksService } from '@people/services/description-links'
 import { resolveCharacterPage } from '@people/utils/resolve-people-page'
-import { buildCharacterPageMeta } from '@people/utils/page-meta'
+import {
+  buildCharacterPageJsonLd,
+  buildCharacterPageMeta,
+} from '@people/utils/page-meta'
+import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 import { ShareButton } from '@shared/components'
 import { formatPersonName } from '@utils/person-name'
@@ -64,7 +68,14 @@ const url = ok ? new URL(buildCharacterHref(ok.profile, ok.tab), Astro.url).href
 
 {
   ok && sections ? (
-    <Base {...buildCharacterPageMeta(ok.profile, ok.tab)}>
+    <Base
+      {...buildCharacterPageMeta(ok.profile, ok.tab)}
+      jsonLd={buildCharacterPageJsonLd({
+        baseUrl: config.baseUrl,
+        profile: ok.profile,
+        tab: ok.tab,
+      })}
+    >
       <CharacterDetails
         tab={ok.tab}
         profile={ok.profile}

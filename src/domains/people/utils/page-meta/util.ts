@@ -15,6 +15,20 @@ interface Profile {
   about: string | null
 }
 
+/** Meta description of a character: the about prose, or a template. */
+export const buildCharacterDescription = (profile: Profile) =>
+  buildMetaDescription(
+    parseAbout(profile.about).prose,
+    `${formatPersonName(profile.name)}: appearances, voice actors and profile of the character on AniDev.`
+  )
+
+/** Meta description of a staff member: the about prose, or a template. */
+export const buildPersonDescription = (profile: Profile) =>
+  buildMetaDescription(
+    parseAbout(profile.about).prose,
+    `${formatPersonName(profile.name)}: credits, voice roles and profile on AniDev.`
+  )
+
 /** Title, description, card, canonical and `og:type` of a character page. */
 export const buildCharacterPageMeta = (profile: Profile, tab: string) => {
   const name = formatPersonName(profile.name)
@@ -23,10 +37,7 @@ export const buildCharacterPageMeta = (profile: Profile, tab: string) => {
     id: profile.malId,
     name,
     tab,
-    description: buildMetaDescription(
-      parseAbout(profile.about).prose,
-      `${name}: appearances, voice actors and profile of the character on AniDev.`
-    ),
+    description: buildCharacterDescription(profile),
     href: buildCharacterHref(profile, tab),
   })
 }
@@ -39,10 +50,7 @@ export const buildPersonPageMeta = (profile: Profile, tab: string) => {
     id: profile.malId,
     name,
     tab,
-    description: buildMetaDescription(
-      parseAbout(profile.about).prose,
-      `${name}: credits, voice roles and profile on AniDev.`
-    ),
+    description: buildPersonDescription(profile),
     href: buildPersonHref(profile, tab),
   })
 }

@@ -19,6 +19,7 @@ import { Toolbar } from '@components/toolbar'
 import { config } from '@config/index'
 import { MediaShell } from '@player/components/MediaShell'
 import { META_CONTENT_SECURITY_POLICY } from '@config/security-headers'
+import { type JsonLdGraph, serializeJsonLd } from '@seo/utils/json-ld'
 import { type OgType, resolveSocialMeta } from '@utils/social-meta'
 
 interface Props {
@@ -37,6 +38,8 @@ interface Props {
   ogType?: OgType
   /** Alt text of the social image; defaults to the title. */
   imageAlt?: string
+  /** schema.org graph, emitted as one `application/ld+json` script. */
+  jsonLd?: JsonLdGraph
 }
 const {
   title,
@@ -49,6 +52,7 @@ const {
   nextUrl,
   ogType,
   imageAlt,
+  jsonLd,
 } = Astro.props
 
 // Canonical/og:url must be absolute even when a page passes a pathname.
@@ -111,6 +115,7 @@ const social = resolveSocialMeta({
     <Font cssVariable="--font-kode-mono" preload />
     {!noIndex && <link rel="canonical" href={canonicalUrl} />}
     <title>{title}</title>
+    {jsonLd && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
     <slot name="head" />
     <ClientRouter />
   </head>

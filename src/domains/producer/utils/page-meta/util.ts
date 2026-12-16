@@ -21,6 +21,20 @@ interface MagazineInput {
   series: number
 }
 
+/** Meta description of a studio: its about text, or a template. */
+export const buildStudioDescription = (studio: StudioInput) =>
+  buildMetaDescription(
+    studio.about,
+    `${studio.name}: anime produced by the studio, on AniDev.`
+  )
+
+/** Meta description of a magazine. */
+export const buildMagazineDescription = (magazine: MagazineInput) =>
+  buildMetaDescription(
+    `${magazine.name}: ${magazine.series.toLocaleString('en-US')} manga series serialized in the magazine.`,
+    `${magazine.name}: manga series serialized in the magazine, on AniDev.`
+  )
+
 /** Title, description, card, canonical and `og:type` of a studio page. */
 export const buildStudioPageMeta = (studio: StudioInput, tab: string) =>
   buildEntityMeta({
@@ -28,10 +42,7 @@ export const buildStudioPageMeta = (studio: StudioInput, tab: string) =>
     id: studio.malId,
     name: studio.name,
     tab,
-    description: buildMetaDescription(
-      studio.about,
-      `${studio.name}: anime produced by the studio, on AniDev.`
-    ),
+    description: buildStudioDescription(studio),
     href: buildEntityHref(
       { section: 'studio', malId: studio.malId, slug: studio.slug },
       tab
@@ -45,10 +56,7 @@ export const buildMagazinePageMeta = (magazine: MagazineInput, tab: string) =>
     id: magazine.malId,
     name: magazine.name,
     tab,
-    description: buildMetaDescription(
-      `${magazine.name}: ${magazine.series.toLocaleString('en-US')} manga series serialized in the magazine.`,
-      `${magazine.name}: manga series serialized in the magazine, on AniDev.`
-    ),
+    description: buildMagazineDescription(magazine),
     href: buildEntityHref(
       { section: 'magazine', malId: magazine.malId, slug: magazine.slug },
       tab

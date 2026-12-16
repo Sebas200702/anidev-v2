@@ -12,8 +12,12 @@
  * manga are magazines (an anime-studio namesake is a 404).
  */
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
+import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
-import { buildMagazinePageMeta } from '@producer/utils/page-meta'
+import {
+  buildMagazinePageJsonLd,
+  buildMagazinePageMeta,
+} from '@producer/utils/page-meta'
 import { MagazinePage } from '@producer/components/magazine-page'
 import { producerMagazineService } from '@producer/services/producer-magazine'
 import type { MagazineSeriesPage } from '@producer/services/producer-magazine'
@@ -84,7 +88,14 @@ const target = page && { section: MAGAZINE_PAGE_SECTION, malId: page.malId, slug
 
 {
   page && target && resolved.kind === 'ok' && !isDegraded ? (
-    <Base {...buildMagazinePageMeta(page, resolved.tab)}>
+    <Base
+      {...buildMagazinePageMeta(page, resolved.tab)}
+      jsonLd={buildMagazinePageJsonLd({
+        baseUrl: config.baseUrl,
+        page,
+        tab: resolved.tab,
+      })}
+    >
       <MagazinePage
         page={page}
         tab={resolved.tab as MagazinePageTab}
