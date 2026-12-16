@@ -5,7 +5,7 @@
  * @remarks
  * Only says which images exist; the files are served by `/media`. Plain
  * covers of `manga_media` are left out: they repeat the hero cover or a
- * volume cover, with no volume to tell whether one is a spoiler.
+ * volume cover.
  */
 import { db } from '@db/client'
 import { mangaMedia } from '@db/schemas/manga-media'

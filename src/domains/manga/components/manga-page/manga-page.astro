@@ -123,14 +123,7 @@ const taxonomy = [
   }
   {
     tab === 'media' && (
-      <MangaMediaGallery
-        malId={full.malId}
-        title={full.title}
-        gallery={page.gallery}
-        chapterVolumes={chapters.chapters.flatMap(({ id, volume }) =>
-          volume ? [[id, volume]] : []
-        )}
-      />
+      <MangaMediaGallery title={full.title} gallery={page.gallery} />
     )
   }
   {

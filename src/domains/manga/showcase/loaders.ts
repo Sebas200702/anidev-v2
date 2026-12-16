@@ -32,6 +32,5 @@ export const loadMangaGallery = async ({ recordId }: ShowcaseLoadOptions) => {
   const { value } = await mangaPageService.getMangaPage(
     recordId ?? DEFAULT_MANGA_ID
   )
-  const { malId, title } = value.full
-  return { malId, title, gallery: value.gallery }
+  return { title: value.full.title, gallery: value.gallery }
 }

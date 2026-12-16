@@ -1,15 +1,13 @@
 ---
 /**
- * CoverTile — one volume cover of the manga gallery, blurred while locked.
+ * CoverTile — one volume cover of the manga gallery.
  *
  * @module domains/manga/components/manga-media-gallery/cover-tile
  * @remarks
- * The link opens the full image, so it works without JS. A locked cover only
- * shows its blurred copy and is not an image viewer item yet.
+ * An image viewer item; without JS the link opens the full image.
  */
 import Picture from '@components/picture/picture.astro'
 import type { MangaVolumeCover } from '@manga/mappers/manga-gallery'
-import { IconEyeOff } from '@tabler/icons-react'
 import {
   MEDIA_CARD_SIZES,
   MEDIA_CARD_WIDTHS,
@@ -21,20 +19,17 @@ import { VIEWER_GROUP } from './constants'
 interface Props {
   cover: MangaVolumeCover
   title: string
-  isLocked: boolean
 }
 
-const { cover, title, isLocked } = Astro.props as Props
+const { cover, title } = Astro.props as Props
 const label = `Volume ${cover.volume} cover — ${title}`
 ---
 
 <li class="min-w-0">
   <a
     href={cover.url}
-    aria-label={isLocked ? `Reveal volume ${cover.volume} cover, possible spoiler` : label}
-    data-volume={cover.volume}
-    data-locked={isLocked ? '' : undefined}
-    data-viewer-group={isLocked ? undefined : VIEWER_GROUP}
+    aria-label={label}
+    data-viewer-group={VIEWER_GROUP}
     data-viewer-title={label}
     data-viewer-download-name={`${slugify(title) || 'manga'}-volume-${cover.volume}`}
     class="group border-border hover:border-border-strong focus-visible:outline-focus bg-surface-raised relative block aspect-2/3 cursor-pointer overflow-hidden rounded-lg border focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -44,15 +39,9 @@ const label = `Volume ${cover.volume} cover — ${title}`
       smallImageUrl={toLqipUrl(cover.url)}
       sizes={MEDIA_CARD_SIZES}
       widths={[...MEDIA_CARD_WIDTHS]}
-      imageStyles="h-full w-full transition-[filter,scale] duration-300 group-hover:scale-[1.03] group-data-locked:scale-125 group-data-locked:blur-2xl motion-reduce:transition-none"
+      imageStyles="h-full w-full transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
       alt=""
     />
-    <span
-      aria-hidden="true"
-      class="bg-surface/40 absolute inset-0 hidden place-items-center group-data-locked:grid"
-    >
-      <IconEyeOff className="text-on-surface size-6" strokeWidth={2} />
-    </span>
     <span
       class="plate-label text-on-surface bg-surface/85 rounded-editorial absolute bottom-2 left-2 px-2 py-1 before:hidden"
     >

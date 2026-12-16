@@ -12,11 +12,9 @@ export const mangaGalleryEntries: readonly ShowcaseEntry[] = [
     slug: 'manga-media-gallery',
     title: 'MangaMediaGallery',
     owner: 'manga',
-    summary:
-      'Volume covers, blurred past the reading progress, and the banner.',
+    summary: 'Volume covers and the banner of a manga.',
     component: MangaMediaGallery,
     fixture: {
-      malId: 2,
       title: 'Berserk',
       gallery: {
         covers: [1, 2, 3, 4].map((volume) => ({

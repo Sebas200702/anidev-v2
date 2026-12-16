@@ -4,7 +4,6 @@
  * @module domains/manga/utils/manga-reading-plan
  */
 export { PROGRESS_KEY_PREFIX, QUEUE_CHAPTER_LIMIT } from './constants'
-export { readProgress } from './storage'
 export {
   collectProgress,
   getFollowingChapters,

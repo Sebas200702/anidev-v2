@@ -8,7 +8,10 @@
  * `manga-read-button` and works on every tab; "Add to queue" goes through
  * the player's picker (`QueueAddButton`).
  */
-import { pickStartChapter, readProgress } from '@manga/utils/manga-reading-plan'
+import {
+  collectProgress,
+  pickStartChapter,
+} from '@manga/utils/manga-reading-plan'
 
 /** `[id, number, pageCount]`, newest first, as the server embeds it. */
 export type ChapterIndex = [number, number, number][]
@@ -19,6 +22,19 @@ const readIndex = (root: HTMLElement): ChapterIndex => {
     return raw ? (JSON.parse(raw) as ChapterIndex) : []
   } catch {
     return []
+  }
+}
+
+const readProgress = (malId: number): Map<number, number> => {
+  try {
+    const entries: [string, string | null][] = []
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i)
+      if (key) entries.push([key, localStorage.getItem(key)])
+    }
+    return collectProgress(entries, malId)
+  } catch {
+    return new Map()
   }
 }
 
