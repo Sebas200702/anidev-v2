@@ -15,12 +15,14 @@ import { loadIndex } from './eval-index'
 import { loadQueries } from './eval-query'
 import { renderReport, type EvalResults } from './eval-report'
 import { runConfig } from './eval-run'
+import type { PgBench } from './pg-bench-types'
 
 const arg = (name: string): string | undefined => {
   const i = process.argv.indexOf(name)
   return i >= 0 ? process.argv[i + 1] : undefined
 }
 const resultsFile = join(DATA_DIR, 'eval', 'results.json')
+const pgFile = join(DATA_DIR, 'eval', 'pg-bench.json')
 const out = resolve(arg('--out') ?? 'docs/research/scene-index-pilot.md')
 
 const evaluate = async (): Promise<EvalResults> => {
@@ -58,7 +60,10 @@ const main = async () => {
     console.log(`results: ${resultsFile}`)
   }
   mkdirSync(dirname(out), { recursive: true })
-  writeFileSync(out, renderReport(results))
+  const pg: PgBench | null = existsSync(pgFile)
+    ? JSON.parse(readFileSync(pgFile, 'utf8'))
+    : null
+  writeFileSync(out, renderReport(results, pg))
   console.log(`report: ${out}`)
 }
 

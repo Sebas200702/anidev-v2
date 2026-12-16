@@ -118,7 +118,8 @@ export const saveNegative = async (
   episode: number,
   n: number,
   t: number,
-  src: PlayableSource
+  src: PlayableSource,
+  negative?: QueryTruth['negative']
 ) => {
   const id = `${malId}-${episode}-${n}`
   const file = queryFile('negative', id)
@@ -130,5 +131,6 @@ export const saveNegative = async (
     truth: null,
     source: { malId, episode, provider: src.provider, role: 'primary' },
     height: src.height,
+    ...(negative ? { negative } : {}),
   })
 }

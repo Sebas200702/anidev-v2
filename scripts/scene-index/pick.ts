@@ -1,23 +1,24 @@
 /**
  * Picks the pilot anime and query slots; writes `manifest.json` (seeded).
  *
- * Usage (from the repo root, env loaded). Defaults are the bandwidth-limited
- * "lite" pilot: 5 full x 2 episodes, 10 distractors x 1, 3 negative anime.
+ * Usage (repo root, env loaded). Defaults = the bandwidth-limited "lite" pilot.
  *   bun scripts/scene-index/pick.ts [--full 5] [--eps-per-full 2]
  *     [--distractors 10] [--distractor-eps 1] [--negatives 3] [--positives 20]
- *     [--neg-frames 10] [--max-episodes 30] [--smoke]
- * Full scale: --full 10 --eps-per-full 0 --distractors 40 --distractor-eps 3
- *   --negatives 12 (then run.ts with --window-min 24 --max-mb 100000).
- *
- * - full: popular non-adult TV anime (12..max-episodes eps), every picked episode playable.
+ *     [--neg-frames 10] [--max-episodes 30] [--hard-negatives 0] [--smoke]
+ * - full: popular non-adult TV anime (12..max-episodes eps), all picks playable.
  * - distractors: next popular ones; negatives: next ones, never indexed.
- * `--smoke` = 1 full, 1 distractor, 1 negative anime, to a smoke manifest.
+ * - `--hard-negatives N`: N non-indexed anime tied to an indexed one by a
+ *   franchise relation (`anime_relation`), seeded; the manifest records which.
+ * - `--smoke`: 1 full, 1 distractor, 1 negative, to a smoke manifest.
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { DATA_DIR, SEED, paths } from './config'
 import { type Candidate, candidates, episodeNumbers } from './pick-db'
 import { rng, tFraction } from './rng'
+import { pickHardNegatives } from './pick-hard'
+import { positiveSlots } from './pick-positives'
+import { allResolve } from './pick-resolve'
 import { hasSource } from './resolve-source'
 import type { Manifest, PilotAnime } from './types'
 
@@ -29,22 +30,12 @@ const smoke = process.argv.includes('--smoke')
 const nFull = smoke ? 1 : flag('full', 5)
 const nDist = smoke ? 1 : flag('distractors', 10)
 const nNeg = smoke ? 1 : flag('negatives', 3)
+const nHard = smoke ? 0 : flag('hard-negatives', 0)
 const epsPerFull = flag('eps-per-full', 2)
 const distEps = flag('distractor-eps', 1)
 const maxEps = flag('max-episodes', 30)
 const POSITIVES = flag('positives', 20)
 const NEG_FRAMES = flag('neg-frames', 10)
-
-/** Every episode must resolve; runs a few checks at a time. */
-const allResolve = async (malId: number, eps: number[]): Promise<boolean> => {
-  for (let i = 0; i < eps.length; i += 3) {
-    const ok = await Promise.all(
-      eps.slice(i, i + 3).map((e) => hasSource(malId, e))
-    )
-    if (ok.includes(false)) return false
-  }
-  return true
-}
 
 const log = (msg: string) => console.error(`[pick] ${msg}`)
 const pool = await candidates(3, 600)
@@ -113,17 +104,16 @@ for (const c of pool) {
   }
 }
 
-const positives = full.flatMap((a) => {
-  const next = rng(SEED, `pos:${a.malId}`)
-  return Array.from({ length: POSITIVES }, (_, i) => ({
-    malId: a.malId,
-    episode:
-      a.episodes[
-        (i + Math.floor(next() * a.episodes.length)) % a.episodes.length
-      ],
-    tFrac: tFraction(next),
-  }))
-})
+negatives.push(
+  ...(await pickHardNegatives(
+    [...full, ...distractors].map((a) => a.malId),
+    taken,
+    nHard,
+    NEG_FRAMES,
+    log
+  ))
+)
+const positives = positiveSlots(full, POSITIVES)
 
 const manifest: Manifest = {
   createdAt: new Date().toISOString(),
@@ -132,6 +122,7 @@ const manifest: Manifest = {
     nFull,
     nDist,
     nNeg,
+    nHard,
     maxEps,
     positivesPerFull: POSITIVES,
     negFrames: NEG_FRAMES,

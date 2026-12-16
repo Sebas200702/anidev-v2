@@ -10,10 +10,12 @@ import type { TrimMode } from './eval-query'
 export interface EvalConfig {
   id: string
   /** Which setting this row varies from the baseline. */
-  axis: 'baseline' | 'fps' | 'descriptor' | 'trim'
+  axis: 'baseline' | 'fps' | 'descriptor' | 'trim' | 'combo'
   fps: number | null
   desc: Descriptor
   trim: TrimMode
+  /** Also searched with every degraded query variant (costly: only key rows). */
+  degraded: boolean
 }
 
 export const BASELINE = {
@@ -21,6 +23,16 @@ export const BASELINE = {
   desc: 'cl-l2',
   trim: 'cut',
 } as const satisfies Pick<EvalConfig, 'fps' | 'desc' | 'trim'>
+
+/** Descriptors crossed with the sampling rates (the fps x descriptor grid). */
+export const COMBO_DESCRIPTORS: Descriptor[] = ['phash+dhash', 'phash', 'cl-l2']
+export const COMBO_FPS = [1, 3]
+
+const isDegraded = (c: Pick<EvalConfig, 'fps' | 'desc' | 'trim'>): boolean =>
+  c.trim === 'cut' &&
+  (c.fps === null
+    ? c.desc === 'cl-l2' || c.desc === 'phash+dhash'
+    : COMBO_DESCRIPTORS.includes(c.desc))
 
 const make = (
   axis: EvalConfig['axis'],
@@ -31,6 +43,7 @@ const make = (
     id: `${c.desc}|fps=${c.fps ?? 'pass'}|trim=${c.trim}`,
     axis,
     ...c,
+    degraded: isDegraded(c),
   }
 }
 
@@ -51,6 +64,9 @@ export const buildConfigs = (): EvalConfig[] => {
       (['off', 'hashTrim'] as TrimMode[]).map((trim) =>
         make('trim', { desc, trim })
       )
+    ),
+    ...COMBO_DESCRIPTORS.flatMap((desc) =>
+      COMBO_FPS.map((fps) => make('combo', { desc, fps }))
     ),
   ]
   return [...new Map(all.map((c) => [c.id, c])).values()]

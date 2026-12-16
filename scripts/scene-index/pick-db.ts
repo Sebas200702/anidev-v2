@@ -43,3 +43,62 @@ export const episodeNumbers = async (malId: number): Promise<number[]> => {
   )
   return rows.map((r) => Number(r.number))
 }
+
+/** Relation types that mean "same franchise" (adaptations and loose links excluded). */
+const FRANCHISE_TYPES = [
+  'Sequel',
+  'Prequel',
+  'Side Story',
+  'Alternative Setting',
+  'Alternative Version',
+  'Parent Story',
+  'Full Story',
+  'Spin-off',
+  'Summary',
+]
+
+export interface RelatedCandidate {
+  malId: number
+  title: string
+  /** Indexed anime it is tied to, with the relation seen from the indexed side. */
+  relatedTo: { malId: number; relationType: string }[]
+}
+
+const list = (xs: (string | number)[]) =>
+  sql.join(
+    xs.map((x) => sql`${x}`),
+    sql`, `
+  )
+
+/**
+ * Non-adult anime NOT in `indexed` linked to an indexed one through a
+ * franchise relation (either direction of the `anime_relation` row).
+ * Sorted by mal_id so the caller's seeded shuffle is reproducible.
+ */
+export const relatedCandidates = async (
+  indexed: number[]
+): Promise<RelatedCandidate[]> => {
+  if (indexed.length === 0) return []
+  const { rows } = await db.execute<Row>(sql`
+    SELECT x.mal_id, a.title, x.indexed_id, x.relation_type FROM (
+      SELECT related_anime_id AS mal_id, anime_id AS indexed_id, relation_type
+        FROM anime_relation WHERE anime_id IN (${list(indexed)})
+      UNION
+      SELECT anime_id, related_anime_id, relation_type
+        FROM anime_relation WHERE related_anime_id IN (${list(indexed)})
+    ) x JOIN anime a ON a.mal_id = x.mal_id
+    WHERE x.relation_type IN (${list(FRANCHISE_TYPES)})
+      AND x.mal_id NOT IN (${list(indexed)}) AND NOT a.is_adult
+    ORDER BY x.mal_id, x.indexed_id`)
+  const by = new Map<number, RelatedCandidate>()
+  for (const r of rows) {
+    const malId = Number(r.mal_id)
+    const c = by.get(malId) ?? { malId, title: String(r.title), relatedTo: [] }
+    c.relatedTo.push({
+      malId: Number(r.indexed_id),
+      relationType: String(r.relation_type),
+    })
+    by.set(malId, c)
+  }
+  return [...by.values()]
+}

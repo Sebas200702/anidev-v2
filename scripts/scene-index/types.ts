@@ -19,12 +19,21 @@ export interface PositiveSlot {
   tFrac: number
 }
 
+/** An indexed anime a hard negative is tied to (sequel, prequel, side story...). */
+export interface RelatedLink {
+  malId: number
+  relationType: string
+}
+
 /** Negatives: frames of one episode of an anime that is NOT indexed. */
 export interface NegativeEntry {
   malId: number
   title: string
   episode: number
   tFracs: number[]
+  /** Hard negative: shares a franchise with these indexed anime. */
+  hard?: boolean
+  relatedTo?: RelatedLink[]
 }
 
 /** Deterministic pilot selection written by `pick.ts`. */
@@ -81,4 +90,8 @@ export interface QueryTruth {
   source: { malId: number; episode: number; provider: string; role: string }
   height: number | null
   file: string
+  /** Degraded query variant name; absent on the original frame. */
+  variant?: string
+  /** Negatives only: the hard-negative link to the index. */
+  negative?: { hard: boolean; relatedTo: number[] }
 }

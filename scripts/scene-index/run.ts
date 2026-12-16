@@ -100,7 +100,10 @@ const negativeTask = (n: Manifest['negatives'][number]) => async () => {
         n.episode,
         i,
         Math.round(f * dur * 1000) / 1000,
-        sources.primary
+        sources.primary,
+        n.hard
+          ? { hard: true, relatedTo: (n.relatedTo ?? []).map((r) => r.malId) }
+          : { hard: false, relatedTo: [] }
       )
     console.error(`[neg] ${n.malId} ep${n.episode}`)
   })

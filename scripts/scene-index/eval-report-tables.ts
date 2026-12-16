@@ -10,7 +10,7 @@ export const pct = (v: number | null | undefined, d = 1): string =>
 export const num = (v: number, d = 1): string => v.toFixed(d)
 export const mb = (bytes: number): string => `${(bytes / 1e6).toFixed(2)} MB`
 
-const table = (head: string[], rows: string[][]): string =>
+export const table = (head: string[], rows: string[][]): string =>
   [
     `| ${head.join(' | ')} |`,
     `|${head.map(() => '---').join('|')}|`,

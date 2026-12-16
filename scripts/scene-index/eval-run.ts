@@ -4,30 +4,35 @@
  * @module scripts/scene-index/eval-run
  */
 import {
-  groupMatches,
+  operatingThreshold,
   percentile,
   scoreQuery,
   sweepThresholds,
-  topK,
   zeroFpPoint,
-  type Hit,
 } from '@lib/scene-fingerprint'
 import type { Scored, SweepPoint } from '@lib/scene-fingerprint/search-metrics'
 import type { EvalConfig } from './eval-configs'
-import { DESCRIPTOR_BYTES, distances } from './eval-distance'
+import { DESCRIPTOR_BYTES } from './eval-distance'
 import { subsample, type SceneIndex } from './eval-index'
+import {
+  type NegativeSplit,
+  type NegativeTop,
+  splitNegatives,
+} from './eval-negatives'
 import type { LoadedQuery } from './eval-query'
+import { search } from './eval-search'
+import {
+  byVariant,
+  rates,
+  type Rates,
+  type ScoredPositive,
+  type VariantRates,
+} from './eval-rates'
 
-const TOP_FRAMES = 1000
+/** Share of the correct positives the operating threshold accepts. */
+const OPERATING_COVERAGE = 0.95
 
-/** Share of queries scoring true on one criterion. */
-export interface Rates {
-  n: number
-  anime: number
-  episode: number
-  time: number
-  recall10: number
-}
+export type { Rates }
 
 export interface ConfigResult {
   config: EvalConfig
@@ -39,46 +44,26 @@ export interface ConfigResult {
   inPass: Rates
   secondary: Rates
   negatives: { n: number; top1Min: number | null }
+  /** Distance accepting 95 % of the correct original positives. */
+  operatingThreshold: number | null
+  negativeSplit: NegativeSplit
+  /** Per query variant; only `original` unless the config is `degraded`. */
+  byVariant: Record<string, VariantRates>
   sweep: SweepPoint[]
   zeroFp: SweepPoint | null
   latencyMs: { p50: number; p95: number; nsPerRow: number }
 }
 
-const rates = (scores: ReturnType<typeof scoreQuery>[]): Rates => {
-  const share = (k: keyof (typeof scores)[number]) =>
-    scores.length ? scores.filter((s) => s[k]).length / scores.length : 0
-  return {
-    n: scores.length,
-    anime: share('anime'),
-    episode: share('episode'),
-    time: share('time'),
-    recall10: share('recall10'),
-  }
-}
-
-/** Searches one query: min distance over its variants, top 1000, 5 s groups. */
-const search = (ix: SceneIndex, cfg: EvalConfig, q: LoadedQuery) => {
-  const variants = q.desc[cfg.trim]
-  const d = distances(ix, cfg.desc, variants[0])
-  for (const v of variants.slice(1)) {
-    const e = distances(ix, cfg.desc, v)
-    for (let r = 0; r < d.length; r++) if (e[r] < d[r]) d[r] = e[r]
-  }
-  const hits: Hit[] = Array.from(topK(d, TOP_FRAMES), (r) => ({
-    file: ix.file[r],
-    ptsMs: ix.ptsMs[r],
-    distance: d[r],
-  }))
-  return groupMatches(hits, 5000, 10)
-}
-
 export const runConfig = (
   full: SceneIndex,
   cfg: EvalConfig,
-  queries: LoadedQuery[]
+  allQueries: LoadedQuery[]
 ): ConfigResult => {
   const ix = subsample(full, cfg.fps)
   const secs = ix.files.reduce((s, f) => s + f.windowSec, 0)
+  const queries = cfg.degraded
+    ? allQueries
+    : allQueries.filter((q) => !q.truth.variant)
   const run = (q: LoadedQuery) => {
     const t0 = performance.now()
     const m = search(ix, cfg, q)
@@ -86,31 +71,45 @@ export const runConfig = (
   }
   for (const q of queries.slice(0, 3)) run(q) // warm-up (JIT)
   const times: number[] = []
-  const scores: {
-    q: LoadedQuery
-    s: ReturnType<typeof scoreQuery>
-    d: number
-  }[] = []
-  const negTop: number[] = []
+  const scores: (ScoredPositive & { d: number })[] = []
+  const negTop: NegativeTop[] = []
   for (const q of queries) {
     const { m, ms } = run(q)
-    times.push(ms)
-    const ranked = m.map((x) => ({
-      malId: ix.files[x.file].malId,
-      episode: ix.files[x.file].episode,
-      tSec: x.ptsMs / 1000,
-    }))
-    const d = m[0]?.distance ?? Number.POSITIVE_INFINITY
-    if (q.truth.truth)
-      scores.push({ q, s: scoreQuery(ranked, q.truth.truth), d })
-    else negTop.push(d)
+    if (!q.truth.variant) times.push(ms)
+    const top = m[0]
+    const d = top?.distance ?? Number.POSITIVE_INFINITY
+    if (q.truth.truth) {
+      const ranked = m.map((x) => ({
+        malId: ix.files[x.file].malId,
+        episode: ix.files[x.file].episode,
+        tSec: x.ptsMs / 1000,
+      }))
+      scores.push({
+        variant: q.truth.variant ?? 'original',
+        role: q.truth.source.role,
+        score: scoreQuery(ranked, q.truth.truth),
+        d,
+      })
+    } else
+      negTop.push({
+        distance: d,
+        top1MalId: top ? ix.files[top.file].malId : undefined,
+        hard: q.truth.negative?.hard ?? false,
+        relatedTo: q.truth.negative?.relatedTo ?? [],
+      })
   }
-  const pos: Scored[] = scores.map((x) => ({
+  const base = scores.filter((x) => x.variant === 'original')
+  const pos: Scored[] = base.map((x) => ({
     distance: x.d,
-    correct: x.s.anime,
+    correct: x.score.anime,
   }))
+  const negD = negTop.map((x) => x.distance)
+  const op = operatingThreshold(
+    pos.filter((p) => p.correct).map((p) => p.distance),
+    OPERATING_COVERAGE
+  )
   const role = (r: string) =>
-    rates(scores.filter((x) => x.q.truth.source.role === r).map((x) => x.s))
+    rates(base.filter((x) => x.role === r).map((x) => x.score))
   const bytes = ix.n * (4 + DESCRIPTOR_BYTES[cfg.desc])
   const p50 = percentile(times, 50)
   return {
@@ -118,15 +117,18 @@ export const runConfig = (
     rows: ix.n,
     bytes,
     rowsPerSec: secs ? ix.n / secs : 0,
-    positives: rates(scores.map((x) => x.s)),
+    positives: rates(base.map((x) => x.score)),
     inPass: role('primary'),
     secondary: role('secondary'),
     negatives: {
-      n: negTop.length,
-      top1Min: negTop.length ? Math.min(...negTop) : null,
+      n: negD.length,
+      top1Min: negD.length ? Math.min(...negD) : null,
     },
-    sweep: sweepThresholds(pos, negTop, 25),
-    zeroFp: zeroFpPoint(pos, negTop),
+    operatingThreshold: op,
+    negativeSplit: splitNegatives(negTop, op),
+    byVariant: byVariant(scores),
+    sweep: sweepThresholds(pos, negD, 25),
+    zeroFp: zeroFpPoint(pos, negD),
     latencyMs: {
       p50,
       p95: percentile(times, 95),

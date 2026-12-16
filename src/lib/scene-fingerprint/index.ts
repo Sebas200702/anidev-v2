@@ -18,3 +18,13 @@ export {
   zeroFpPoint,
 } from './search-metrics'
 export { topK } from './top-k'
+export {
+  centerCropBox,
+  letterboxCanvas,
+  scaledSize,
+  subtitleBand,
+  subtitleSegments,
+} from './degrade-geometry'
+export type { Box } from './degrade-geometry'
+export { negativeOutcome, operatingThreshold } from './negative-metrics'
+export type { NegativeOutcome } from './negative-metrics'

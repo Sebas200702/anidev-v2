@@ -21,6 +21,12 @@ export interface DatasetSummary {
   positivesSecondary: number
   negatives: number
   negativeAnime: number
+  /** Negatives from a not-indexed anime of an indexed franchise. */
+  negativesHard: number
+  negativeAnimeHard: number
+  /** Degraded variant queries (positives only) and their names. */
+  variantQueries: number
+  variants: string[]
   /** Whether the index sidecars carry scene-change scores. */
   sceneScores: boolean
 }
@@ -43,8 +49,12 @@ export const summarizeDataset = (
     const h = String(s.variantHeight ?? 'n/a')
     heights[h] = (heights[h] ?? 0) + 1
   }
-  const pos = queries.filter((q) => q.truth.kind === 'positive')
+  const pos = queries.filter(
+    (q) => q.truth.kind === 'positive' && !q.truth.variant
+  )
+  const variantOf = queries.filter((q) => q.truth.variant)
   const neg = queries.filter((q) => q.truth.kind === 'negative')
+  const hard = neg.filter((q) => q.truth.negative?.hard)
   return {
     fullAnime: anime('full'),
     distractorAnime: anime('distractor'),
@@ -60,6 +70,10 @@ export const summarizeDataset = (
       .length,
     negatives: neg.length,
     negativeAnime: new Set(neg.map((q) => q.truth.source.malId)).size,
+    negativesHard: hard.length,
+    negativeAnimeHard: new Set(hard.map((q) => q.truth.source.malId)).size,
+    variantQueries: variantOf.length,
+    variants: [...new Set(variantOf.map((q) => q.truth.variant as string))],
     sceneScores: sidecars.some((s) => 'sceneScores' in s),
   }
 }
