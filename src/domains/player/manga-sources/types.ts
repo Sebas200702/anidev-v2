@@ -42,4 +42,8 @@ export interface MangaSource {
   listChapters(mangaId: string, language: string): Promise<MangaChapterInfo[]>
   /** Resolves the pages of a chapter now; `[]` when nothing is readable. */
   getPages(ref: ChapterRef): Promise<MangaPage[]>
+  /**
+   * Stored chapter behind a numbered one (`n12`), once its pages were loaded.
+   */
+  getStoredRef?(ref: ChapterRef): ChapterRef | undefined
 }

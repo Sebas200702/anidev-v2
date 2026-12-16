@@ -114,7 +114,7 @@ describe('EmptyChapter', () => {
         onNext={noop}
       />
     )
-    expect(html).toContain('isn&#x27;t available right now.')
+    expect(html).toContain('No sources found for this chapter.')
     expect(html).toContain('Prev. ch.')
     expect(html).toMatch(/disabled=""[^>]*>Next ch\./)
   })

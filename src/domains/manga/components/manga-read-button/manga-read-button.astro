@@ -38,6 +38,7 @@ const read = resolveReadState({
   malId,
   chapters: state.chapters,
   pending: state.pending,
+  catalog: state.catalog,
 })
 const active =
   state.activeLanguage ?? language ?? state.chapters[0]?.language ?? ''

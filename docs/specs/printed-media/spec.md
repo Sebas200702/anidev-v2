@@ -157,6 +157,28 @@ fails is skipped and replaced by editing the scraper resolver.
 - THEN the best available language is shown with the notice
   "No chapters in <language> yet. Showing <language>."
 
+### Requirement: Chapters known before any source
+
+The metadata catalog (`manga_chapter_info`) lists the chapters of a work before
+any provider was asked. Such a chapter is addressed by number, `n<number>`
+(`/manga/656/chapter/n5`), anywhere a stored chapter id is accepted.
+
+#### Scenario: Manga page without stored chapters
+
+- WHEN a work has catalog chapters and no stored source
+- THEN the page lists the catalog chapters at once (number, title, date, volume
+  cover) and the hero button reads "Start reading"
+- AND the rows are replaced by the readable ones when a provider answers
+
+#### Scenario: Opening a catalog chapter
+
+- WHEN a reader opens a numbered chapter
+- THEN the reader opens immediately and
+  `GET /api/manga/:malId/chapters/n<number>/pages` searches the providers for up
+  to 15 s (at most one search per manga every 30 s)
+- AND when no source has it, the reader stays open and says "No sources found
+  for this chapter.", with "Try again" and the neighbouring chapters
+
 ### Requirement: Page image proxy hosts
 
 Page images are fetched server-side through `GET /api/manga/image/:token`

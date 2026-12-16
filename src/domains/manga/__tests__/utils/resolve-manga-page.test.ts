@@ -10,13 +10,14 @@ vi.mock('@config/env', () => ({ env: { NODE_ENV: 'test' } }))
 const mocks = vi.hoisted(() => ({
   getFull: vi.fn(),
   list: vi.fn(),
+  listCatalog: vi.fn(),
   refreshInBackground: vi.fn(async () => false),
 }))
 vi.mock('../../services/manga-full', () => ({
   mangaFullService: { getMangaFullByMalId: mocks.getFull },
 }))
 vi.mock('../../services/manga-chapters', () => ({
-  mangaChaptersService: { list: mocks.list },
+  mangaChaptersService: { list: mocks.list, listCatalog: mocks.listCatalog },
 }))
 vi.mock('../../services/manga-refresh', () => ({
   MANGA_REFRESH_WAIT_MS: 6_000,
@@ -50,6 +51,7 @@ const filled = {
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.getFull.mockResolvedValue({ value: full, isStale: false })
+  mocks.listCatalog.mockResolvedValue([])
 })
 
 describe('resolveMangaPage', () => {
@@ -110,6 +112,19 @@ describe('resolveMangaPage', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('lists the catalog chapters while nothing is readable', async () => {
+    const catalog = [{ number: 1, title: 'One' }]
+    mocks.list.mockResolvedValue(empty)
+    mocks.listCatalog.mockResolvedValue(catalog)
+    const result = await resolveMangaPage({ malId: '2', slug: 'berserk' })
+    expect(result).toMatchObject({ state: { refreshing: true, catalog } })
+
+    mocks.listCatalog.mockRejectedValue(new Error('down'))
+    expect(
+      await resolveMangaPage({ malId: '2', slug: 'berserk' })
+    ).not.toHaveProperty('state.catalog')
   })
 
   it('does not flag refreshing when chapters are stored', async () => {

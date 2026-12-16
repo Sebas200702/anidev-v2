@@ -27,7 +27,8 @@ import { formatChapterDate } from './format'
 interface Props {
   malId: number
   chapters: {
-    id: number
+    /** Stored id, or `n12` for a chapter known only from the catalog. */
+    id: number | string
     number: number
     title: string | null
     pageCount: number | null

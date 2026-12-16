@@ -38,7 +38,11 @@ export function MangaReader() {
   const status = usePlaybackStatus()
   const controls = getMangaControls()
   const item = useCurrentItem()
-  const currentChapterId = item?.kind === 'manga' ? item.payload.chapterId : ''
+  const itemChapterId = item?.kind === 'manga' ? item.payload.chapterId : ''
+  // A numbered item (`n12`) is listed under the stored chapter it resolved to.
+  const currentChapterId =
+    state.chapters.find(({ number }) => number === state.chapterNumber)
+      ?.chapterId ?? itemChapterId
   useImmersiveSync()
   const hasPages = state.pages.length > 0
   useFirstZoneHelp(hasPages)

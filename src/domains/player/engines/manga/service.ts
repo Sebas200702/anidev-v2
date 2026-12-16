@@ -43,10 +43,12 @@ export class MangaEngine implements MediaEngine<MangaItem> {
 
   async load(item: MangaItem, options: EngineLoadOptions): Promise<void> {
     const { mangaId, chapterId, language } = item.payload
-    const ref = { mangaId, chapterId, language }
+    const opened = { mangaId, chapterId, language }
     this.status = 'loading'
-    const pages = await this.deps.source.getPages(ref)
+    const pages = await this.deps.source.getPages(opened)
     if (options.signal.aborted) return
+    // Progress, context and language switches follow the stored chapter.
+    const ref = this.deps.source.getStoredRef?.(opened) ?? opened
     this.ref = ref
     this.pages = pages
     const saved = this.deps.progress?.read(this.deps.source.id, ref)
