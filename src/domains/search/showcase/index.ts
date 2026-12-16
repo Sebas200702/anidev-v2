@@ -6,6 +6,7 @@
 import { searchCardShowcaseEntries } from './entries-cards'
 import { searchShowcaseEntries as searchViewEntries } from './entries'
 import { searchHomeShowcaseEntries } from './entries-home'
+import { searchImageShowcaseEntries } from './entries-image-search'
 import { searchPageShowcaseEntries } from './entries-page'
 import { searchResultsShowcaseEntries } from './entries-results'
 import { searchRowShowcaseEntries } from './entries-rows'
@@ -18,4 +19,5 @@ export const searchShowcaseEntries = [
   ...searchCardShowcaseEntries,
   ...searchRowShowcaseEntries,
   ...searchHomeShowcaseEntries,
+  ...searchImageShowcaseEntries,
 ]

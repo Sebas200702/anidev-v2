@@ -1,0 +1,19 @@
+---
+/**
+ * ImageSearchTriggerIsland — the trigger island with the shared illustrations.
+ *
+ * @module domains/search/components/search-bar/image-search/image-search-trigger-island
+ * @remarks
+ * The React island cannot render Astro components, so the quick-search plate
+ * ("Start your search") and the no-results plate go in as named slots (`idle`,
+ * `empty`) and reach the dialog as props.
+ */
+import { NoResultsIllustration } from '@components/no-results-illustration'
+import QuickSearchIllustration from '@components/quick-search/quick-search-illustration.astro'
+import { ImageSearchTrigger } from './image-search-trigger'
+---
+
+<ImageSearchTrigger client:idle>
+  <QuickSearchIllustration slot="idle" />
+  <NoResultsIllustration slot="empty" patternId="image-search-hatch-empty" />
+</ImageSearchTrigger>

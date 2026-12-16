@@ -1,24 +1,19 @@
 /**
  * Confirm / reject buttons under the top result of an image search (S14).
  *
- * @module domains/search/components/search-bar/image-search-feedback
+ * @module domains/search/components/search-bar/image-search/image-search-feedback
  *
  * Posts the response's `feedbackToken` to `POST /api/search/image/feedback`.
  * Keyed by the token in the modal, so a new search starts from a clean state.
  */
 import { useState } from 'react'
+import { DEFAULT_FAILURE, FAILURE_MESSAGES } from './constants'
 
 type Verdict = 'confirm' | 'reject'
 type FeedbackState = {
   status: 'idle' | 'sending' | 'done'
   message: string | null
 }
-
-export const FAILURE_MESSAGES: Record<number, string> = {
-  401: 'Sign in to send feedback.',
-  404: 'This result expired. Search again to send feedback.',
-}
-export const DEFAULT_FAILURE = 'Could not send feedback. Please try again.'
 
 /** Two small buttons ("Correct" / "Not this anime") and a status line. */
 export function ImageSearchFeedback({ token }: { token: string }) {
@@ -49,7 +44,7 @@ export function ImageSearchFeedback({ token }: { token: string }) {
   }
 
   return (
-    <div className="text-on-surface-subtle flex flex-wrap items-center gap-2 text-xs">
+    <div className="text-on-surface-muted flex flex-wrap items-center gap-2 px-3 text-xs">
       {state.status === 'done' ? null : (
         <>
           <button

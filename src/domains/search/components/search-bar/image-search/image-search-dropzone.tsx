@@ -1,0 +1,103 @@
+/**
+ * Upload zone of the image-search dialog: drop target, picker and preview.
+ *
+ * @module domains/search/components/search-bar/image-search/image-search-dropzone
+ */
+import { IconUpload } from '@tabler/icons-react'
+import type { ChangeEvent, DragEvent, RefObject } from 'react'
+import { formatFileSize } from './format'
+
+type Props = {
+  file: File | null
+  previewUrl: string | null
+  isDragging: boolean
+  inputRef: RefObject<HTMLInputElement | null>
+  onDragState: (isDragging: boolean) => void
+  onDrop: (event: DragEvent<HTMLElement>) => void
+  onFileChange: (event: ChangeEvent<HTMLInputElement>) => void
+  onClear: () => void
+}
+
+/** Dashed plate that takes a dropped or picked image and previews it. */
+export function ImageSearchDropzone({
+  file,
+  previewUrl,
+  isDragging,
+  inputRef,
+  onDragState,
+  onDrop,
+  onFileChange,
+  onClear,
+}: Props) {
+  return (
+    <section
+      aria-label="Image upload dropzone"
+      onDragOver={(event) => {
+        event.preventDefault()
+        onDragState(true)
+      }}
+      onDragLeave={() => onDragState(false)}
+      onDrop={onDrop}
+      className={`rounded-editorial border-2 border-dashed p-3 transition-colors ${
+        isDragging
+          ? 'border-brand-700 bg-brand-950'
+          : 'border-border-strong bg-surface hover:border-on-surface-subtle'
+      }`}
+    >
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onChange={onFileChange}
+        className="sr-only"
+        aria-label="Upload anime screenshot or character image"
+      />
+
+      {file && previewUrl ? (
+        <div className="flex flex-col gap-3">
+          <img
+            src={previewUrl}
+            alt={file.name}
+            className="border-border-strong rounded-editorial aspect-video w-full border object-cover"
+          />
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="font-heading text-on-surface truncate text-sm font-semibold">
+                {file.name}
+              </p>
+              <p className="plate-label text-[10px]">
+                {formatFileSize(file.size)}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClear}
+              className="button-ghost px-3! py-1.5!"
+            >
+              Remove
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-col items-center gap-2 py-6 text-center">
+          <IconUpload
+            aria-hidden="true"
+            className="text-editorial-ink size-6"
+            strokeWidth={1.5}
+          />
+          <p className="text-on-surface text-sm">
+            Drop an image here, or{' '}
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              className="text-editorial-ink focus-visible:outline-focus font-semibold underline underline-offset-4 hover:cursor-pointer focus-visible:outline-2"
+            >
+              browse files
+            </button>
+          </p>
+          <p className="plate-label text-[10px]">JPEG, PNG, or WebP</p>
+        </div>
+      )}
+    </section>
+  )
+}

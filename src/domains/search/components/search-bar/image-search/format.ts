@@ -1,0 +1,20 @@
+/**
+ * Small formatters of the image-search dialog.
+ *
+ * @module domains/search/components/search-bar/image-search/format
+ */
+
+/** `75` → `1:15` (a trace.moe scene bound). */
+export function formatTimestamp(seconds: number): string {
+  const total = Math.max(0, Math.floor(seconds))
+  const mins = Math.floor(total / 60)
+  const secs = total % 60
+  return `${mins}:${secs.toString().padStart(2, '0')}`
+}
+
+/** `2048` → `2.0 KB`. */
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}

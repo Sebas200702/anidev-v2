@@ -17,7 +17,7 @@
 import { IconArrowRight, IconSearch } from '@tabler/icons-react'
 import { SEARCH_TYPE_LABELS } from '@search/constants'
 import type { SearchType } from '@search/utils/search-url'
-import { ImageSearchTrigger } from './image-search-modal'
+import ImageSearchTrigger from './image-search/image-search-trigger-island.astro'
 
 interface Props {
   /** `id` other controls reference with `form="…"`. */
@@ -50,7 +50,7 @@ const placeholder =
       placeholder={placeholder}
       class="font-label min-w-0 flex-1 bg-transparent text-base text-neutral-50 outline-none placeholder:text-on-surface-subtle md:text-[22px]"
     />
-    <ImageSearchTrigger client:idle />
+    <ImageSearchTrigger />
     <kbd class="font-label rounded-editorial hidden border border-b-2 border-neutral-700 bg-neutral-950 px-1.5 py-0.5 text-[11px] text-neutral-300 md:inline">/</kbd>
     <button type="submit" class="button-primary h-11 py-0! px-4! md:px-5!">
       <span class="max-sm:sr-only">Search</span>
