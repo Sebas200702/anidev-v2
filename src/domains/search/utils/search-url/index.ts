@@ -15,4 +15,5 @@ export type {
   SearchUrlKey,
   SearchUrlState,
 } from './types'
+export { getYearRangeLabel } from './year-range'
 export { normalizeFacet, slugify } from './slug'
