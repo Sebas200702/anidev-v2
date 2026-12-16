@@ -26,9 +26,11 @@ const repo = vi.hoisted(() => ({
 vi.mock('@seo/repositories/sitemap', () => ({ sitemapRepository: repo }))
 
 vi.mock('@seo/repositories/sitemap-entities', () => {
+  const row = { id: 7, name: 'Berserk' }
   const source = () => ({
-    count: vi.fn().mockResolvedValue(1),
-    page: vi.fn().mockResolvedValue([{ id: 7, name: 'Berserk' }]),
+    layout: vi.fn().mockResolvedValue({ boundaries: [], hasTail: true }),
+    after: vi.fn().mockResolvedValue([row]),
+    all: vi.fn().mockResolvedValue([row]),
   })
   return {
     sitemapEntitiesRepository: {

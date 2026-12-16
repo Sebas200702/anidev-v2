@@ -39,6 +39,19 @@ describe.skipIf(!enabled)('entity sitemap segments (integration)', () => {
   let repo: typeof import('@seo/repositories/sitemap-entities')['sitemapEntitiesRepository']
   let pool: import('pg').Pool
 
+  /** Every eligible row of a family, whatever its source kind. */
+  const allRows = async (name: string) => {
+    const source = repo[name as keyof typeof repo]
+    if ('all' in source) return source.all()
+    const rows: { id: number; name: string | null }[] = []
+    for (let after: number | null = null; ; ) {
+      const page: typeof rows = await source.after(after, 5_000)
+      rows.push(...page)
+      if (page.length < 5_000) return rows
+      after = page[page.length - 1].id
+    }
+  }
+
   beforeAll(async () => {
     await import('dotenv/config')
     const { Pool } = await import('pg')
@@ -59,7 +72,7 @@ describe.skipIf(!enabled)('entity sitemap segments (integration)', () => {
       const t1 = performance.now()
       const urls = (await segment?.getPage(1)) ?? []
       const t2 = performance.now()
-      const rows = await repo[name as keyof typeof repo].count()
+      const rows = (await allRows(name)).length
       console.info(
         `[sitemap:${name}] rows=${rows} pages=${pages} ` +
           `countPages=${Math.round(t1 - t0)}ms getPage1=${Math.round(t2 - t1)}ms ` +
@@ -77,9 +90,7 @@ describe.skipIf(!enabled)('entity sitemap segments (integration)', () => {
       async () => {
         const unsafe = await pool.query<{ id: number }>(UNSAFE[name])
         if (unsafe.rowCount === 0) return
-        const source = repo[name as keyof typeof repo]
-        const total = await source.count()
-        const ids = (await source.page(0, total + 1000)).map((row) => row.id)
+        const ids = (await allRows(name)).map((row) => row.id)
         expect(ids).not.toContain(unsafe.rows[0].id)
       },
       60_000

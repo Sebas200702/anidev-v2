@@ -4,16 +4,24 @@ vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
 
+vi.mock('@lib/cache', () =>
+  import('@shared/__tests__/helpers/cache-mock').then((m) =>
+    m.computeOnlyStaleCacheModule()
+  )
+)
+vi.mock('@lib/cache/config', () => ({ CacheTtl: { Long: 1, Stale: 2 } }))
+
 const m = vi.hoisted(() => {
-  const source = () => ({ count: vi.fn(), page: vi.fn() })
+  const keyset = () => ({ layout: vi.fn(), after: vi.fn() })
+  const list = () => ({ all: vi.fn() })
   return {
-    manga: source(),
-    character: source(),
-    staff: source(),
-    studio: source(),
-    magazine: source(),
-    artist: source(),
-    music: source(),
+    manga: keyset(),
+    character: keyset(),
+    staff: keyset(),
+    music: keyset(),
+    studio: list(),
+    magazine: list(),
+    artist: list(),
   }
 })
 vi.mock('@seo/repositories/sitemap-entities', () => ({
@@ -42,34 +50,70 @@ const CASES: [keyof typeof m, { id: number; name: string | null }, string][] = [
   ['music', { id: 9, name: 'Tank!' }, '/music/9/tank'],
 ]
 
+const KEYSET = ['manga', 'character', 'staff', 'music'] as const
+const LISTS = ['studio', 'magazine', 'artist'] as const
+
 describe('entity sitemap segments', () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    for (const name of KEYSET) {
+      m[name].layout.mockResolvedValue({ boundaries: [], hasTail: true })
+      m[name].after.mockResolvedValue([])
+    }
+    for (const name of LISTS) m[name].all.mockResolvedValue([])
+  })
 
   it.each(CASES)(
     'registers %s and lists its canonical slug URL',
     async (name, row, path) => {
       const entry = segment(name)
       expect(entry).toBeDefined()
-      m[name].page.mockResolvedValue([row])
+      const source = m[name]
+      if ('all' in source) source.all.mockResolvedValue([row])
+      else source.after.mockResolvedValue([row])
       expect(await entry?.getPage(1)).toEqual([{ path }])
     }
   )
 
-  it('pages with the shared 10k page size', async () => {
-    m.manga.page.mockResolvedValue([])
+  it('pages by id range with the shared 10k page size', async () => {
+    m.manga.layout.mockResolvedValue({ boundaries: [100, 200], hasTail: true })
     await segment('manga')?.getPage(3)
-    expect(m.manga.page).toHaveBeenCalledWith(20_000, 10_000)
+    expect(m.manga.after).toHaveBeenCalledWith(200, 10_000)
+    await segment('manga')?.getPage(1)
+    expect(m.manga.after).toHaveBeenCalledWith(null, 10_000)
+    expect(m.manga.layout).toHaveBeenCalledWith(10_000)
   })
 
-  it('counts pages, with at least one', async () => {
-    m.staff.count.mockResolvedValue(25_001)
+  it('lists nothing for a page past the layout', async () => {
+    m.staff.layout.mockResolvedValue({ boundaries: [100], hasTail: false })
+    expect(await segment('staff')?.getPage(3)).toEqual([])
+    expect(m.staff.after).not.toHaveBeenCalled()
+  })
+
+  it('counts pages from the layout, with at least one', async () => {
+    m.staff.layout.mockResolvedValue({ boundaries: [1, 2], hasTail: true })
     expect(await segment('staff')?.countPages()).toBe(3)
-    m.staff.count.mockResolvedValue(0)
+    m.staff.layout.mockResolvedValue({ boundaries: [], hasTail: false })
     expect(await segment('staff')?.countPages()).toBe(1)
   })
 
+  it('slices a small family from one cached list', async () => {
+    const rows = Array.from({ length: 10_001 }, (_, i) => ({
+      id: i + 1,
+      name: `Artist ${i + 1}`,
+    }))
+    m.artist.all.mockResolvedValue(rows)
+    expect(await segment('artist')?.countPages()).toBe(2)
+    expect(await segment('artist')?.getPage(2)).toHaveLength(1)
+    expect(await segment('artist')?.getPage(3)).toEqual([])
+  })
+
+  it('has one page when a small family is empty', async () => {
+    expect(await segment('studio')?.countPages()).toBe(1)
+  })
+
   it('falls back to the bare id when the music title is missing', async () => {
-    m.music.page.mockResolvedValue([{ id: 9, name: null }])
+    m.music.after.mockResolvedValue([{ id: 9, name: null }])
     expect(await segment('music')?.getPage(1)).toEqual([{ path: '/music/9' }])
   })
 })

@@ -16,56 +16,107 @@ const { sitemapEntitiesRepository: repo } = await import(
 const dialect = new PgDialect()
 const lastQuery = () => dialect.sqlToQuery(execute.mock.calls.at(-1)?.[0])
 
-describe('sitemapEntitiesRepository', () => {
+describe('keyset sources', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it('counts rows', async () => {
-    execute.mockResolvedValue({ rows: [{ value: 7 }] })
-    expect(await repo.manga.count()).toBe(7)
+  it('reads the boundaries and the tail flag in one query', async () => {
+    execute.mockResolvedValue({
+      rows: [{ boundaries: [10, 20], has_tail: true }],
+    })
+    expect(await repo.manga.layout(10)).toEqual({
+      boundaries: [10, 20],
+      hasTail: true,
+    })
+    const { sql, params } = lastQuery()
+    expect(sql).toMatch(/with recursive/i)
+    expect(params).toContain(9)
+  })
+
+  it('treats a layout without boundaries as empty', async () => {
+    execute.mockResolvedValue({
+      rows: [{ boundaries: null, has_tail: false }],
+    })
+    expect(await repo.staff.layout(10)).toEqual({
+      boundaries: [],
+      hasTail: false,
+    })
+  })
+
+  it('pages by id range, never by OFFSET', async () => {
+    execute.mockResolvedValue({ rows: [{ id: 11, name: 'x' }] })
+    expect(await repo.manga.after(10, 5)).toEqual([{ id: 11, name: 'x' }])
+    const { sql, params } = lastQuery()
+    expect(sql).toMatch(/"?mal_id"? > \$/)
+    expect(sql).not.toMatch(/offset/i)
+    expect(params).toEqual(expect.arrayContaining([10, 5]))
+  })
+
+  it('starts the first page without a lower bound', async () => {
+    execute.mockResolvedValue({ rows: [] })
+    await repo.music.after(null, 5)
+    expect(lastQuery().sql).not.toMatch(/ > \$/)
   })
 
   it('floors manga on the stored adult flag', async () => {
     execute.mockResolvedValue({ rows: [] })
-    await repo.manga.page(0, 10)
+    await repo.manga.after(null, 10)
     expect(lastQuery().sql).toMatch(/not .*is_adult/i)
   })
 
   it('floors music on the stored is_safe flag', async () => {
     execute.mockResolvedValue({ rows: [] })
-    await repo.music.page(0, 10)
+    await repo.music.after(null, 10)
     expect(lastQuery().sql).toMatch(/is_safe/)
   })
 
-  it('floors characters (provisional names and all-adult appearances)', async () => {
+  it('floors characters on the stored flag and the provisional name', async () => {
     execute.mockResolvedValue({ rows: [] })
-    await repo.character.page(0, 10)
+    await repo.character.after(null, 10)
     const { sql, params } = lastQuery()
+    expect(sql).toMatch(/is_safe/)
     expect(sql).toMatch(/not like/i)
-    expect(sql).toMatch(/anime_character/)
-    expect(params).toContain(10)
+    expect(sql).not.toMatch(/anime_character/)
+    expect(params).toContain('Personaje %')
+  })
+
+  it('wraps database failures in InfraError', async () => {
+    execute.mockRejectedValue(new Error('boom'))
+    await expect(repo.staff.layout(10)).rejects.toBeInstanceOf(InfraError)
+    await expect(repo.staff.after(null, 10)).rejects.toBeInstanceOf(InfraError)
+  })
+})
+
+describe('list sources', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('reads the whole ordered list in one query', async () => {
+    execute.mockResolvedValue({ rows: [{ id: 1, name: 'a' }] })
+    expect(await repo.studio.all()).toEqual([{ id: 1, name: 'a' }])
+    expect(execute).toHaveBeenCalledTimes(1)
+    expect(lastQuery().sql).not.toMatch(/offset/i)
   })
 
   it('only lists studios with a visible studio credit', async () => {
     execute.mockResolvedValue({ rows: [] })
-    await repo.studio.page(0, 10)
+    await repo.studio.all()
     expect(lastQuery().sql).toMatch(/anime_producer/)
   })
 
   it('only lists magazines with a visible serialized manga', async () => {
     execute.mockResolvedValue({ rows: [] })
-    await repo.magazine.page(0, 10)
+    await repo.magazine.all()
     expect(lastQuery().sql).toMatch(/manga_producer/)
   })
 
   it('only lists artists with a visible theme', async () => {
     execute.mockResolvedValue({ rows: [] })
-    await repo.artist.page(0, 10)
+    await repo.artist.all()
     expect(lastQuery().sql).toMatch(/music_artist/)
     expect(lastQuery().sql).toMatch(/is_safe/)
   })
 
   it('wraps database failures in InfraError', async () => {
     execute.mockRejectedValue(new Error('boom'))
-    await expect(repo.staff.count()).rejects.toBeInstanceOf(InfraError)
+    await expect(repo.artist.all()).rejects.toBeInstanceOf(InfraError)
   })
 })

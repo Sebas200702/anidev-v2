@@ -3,24 +3,24 @@
  *
  * @module domains/seo/repositories/sitemap-entities/repository
  */
-import { createEntitySource } from './source'
+import { createKeysetSource, createListSource } from './source'
 import {
   artistFrom,
-  characterFrom,
+  characterKeyset,
   magazineFrom,
-  mangaFrom,
-  musicFrom,
-  staffFrom,
+  mangaKeyset,
+  musicKeyset,
+  staffKeyset,
   studioFrom,
 } from './sources'
 
-/** One count/page source per entity family listed in the sitemap. */
+/** One keyset (large) or list (small) source per family in the sitemap. */
 export const sitemapEntitiesRepository = {
-  manga: createEntitySource('MANGA', mangaFrom),
-  character: createEntitySource('CHARACTER', characterFrom),
-  staff: createEntitySource('STAFF', staffFrom),
-  studio: createEntitySource('STUDIO', studioFrom()),
-  magazine: createEntitySource('MAGAZINE', magazineFrom()),
-  artist: createEntitySource('ARTIST', artistFrom),
-  music: createEntitySource('MUSIC', musicFrom),
+  manga: createKeysetSource('MANGA', mangaKeyset),
+  character: createKeysetSource('CHARACTER', characterKeyset),
+  staff: createKeysetSource('STAFF', staffKeyset),
+  music: createKeysetSource('MUSIC', musicKeyset),
+  studio: createListSource('STUDIO', studioFrom()),
+  magazine: createListSource('MAGAZINE', magazineFrom()),
+  artist: createListSource('ARTIST', artistFrom),
 }

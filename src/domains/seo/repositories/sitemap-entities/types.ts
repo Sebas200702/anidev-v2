@@ -10,10 +10,31 @@ export type SitemapEntityRow = {
   name: string | null
 }
 
-/** Count and paged read of one entity family. */
-export interface SitemapEntitySource {
-  /** Number of eligible rows. */
-  count: () => Promise<number>
-  /** Rows `offset..offset+limit`, ordered by id. */
-  page: (offset: number, limit: number) => Promise<SitemapEntityRow[]>
+/**
+ * Where each page of an id-ordered family starts.
+ *
+ * `boundaries[k]` is the id of the row that closes page `k + 1` (every
+ * `pageSize`-th eligible id); `hasTail` tells whether rows remain after the
+ * last boundary (one more, partial page).
+ */
+export type SitemapPageLayout = {
+  boundaries: number[]
+  hasTail: boolean
+}
+
+/**
+ * A large family read by id range over an index, so no page costs more than
+ * the previous one (no `OFFSET`).
+ */
+export interface SitemapKeysetSource {
+  /** One index-only pass: the id that closes each page of `pageSize` rows. */
+  layout: (pageSize: number) => Promise<SitemapPageLayout>
+  /** Up to `limit` rows with `id > afterId` (from the start when `null`), by id. */
+  after: (afterId: number | null, limit: number) => Promise<SitemapEntityRow[]>
+}
+
+/** A small family (producers, artists) read whole, ordered by id. */
+export interface SitemapListSource {
+  /** Every eligible row, ordered by id. */
+  all: () => Promise<SitemapEntityRow[]>
 }
