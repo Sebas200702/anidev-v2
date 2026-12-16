@@ -181,4 +181,48 @@ describe('POST /api/search/image', () => {
     expect(imageSearchResponseSchema.safeParse(body).success).toBe(true)
     expect(body.data).toEqual(hashResult)
   })
+  it('passes a multi-anime answer (candidateGroups) through the response schema', async () => {
+    const card = (malId: number) => ({
+      malId,
+      title: `Anime ${malId}`,
+      year: 2020,
+      status: 'Finished Airing',
+      score: null,
+      type: 'TV',
+      imageUrl: 'https://example.com/a.jpg',
+      smallImageUrl: 'https://example.com/a.jpg',
+      altImageText: `Anime ${malId}`,
+      titleEnglish: null,
+      season: null,
+      episodes: null,
+      rank: null,
+      studio: null,
+    })
+    const multiResult = {
+      ...mockResult,
+      layer: 'hash' as const,
+      confident: false,
+      layersTried: ['hash' as const],
+      traceMoe: null,
+      results: [card(1), card(2)],
+      candidateGroups: [
+        { franchise: 'Anime 1', results: [card(1)] },
+        { franchise: 'Anime 2', results: [card(2)] },
+      ],
+      feedbackToken: 'tok',
+    }
+    searchByImage.mockResolvedValue(multiResult)
+    const response = await call(
+      new Request('http://localhost/api/search/image', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ url: 'https://example.com/frame.png' }),
+      })
+    )
+    expect(response.status).toBe(200)
+    const body = await response.json()
+    const parsed = imageSearchResponseSchema.safeParse(body)
+    expect(parsed.success).toBe(true)
+    expect(body.data.candidateGroups).toHaveLength(2)
+  })
 })

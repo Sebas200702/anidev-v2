@@ -82,6 +82,7 @@ describe('feedback on a multi-anime answer (S19)', () => {
   })
 
   it('confirms the picked candidate', async () => {
+    repo.isEligibleAnime.mockResolvedValue(true)
     await submitFeedback(
       { token: 't', verdict: 'confirm', malId: 2, userId: 'u' },
       { cacheGet, repo }
@@ -120,5 +121,72 @@ describe('feedback on a multi-anime answer (S19)', () => {
     expect(repo.confirm).toHaveBeenCalledWith(
       expect.objectContaining({ animeId: 20 })
     )
+  })
+  it('rejects a confirm for a candidate that became ineligible', async () => {
+    repo.isEligibleAnime.mockResolvedValue(false)
+    await expect(
+      submitFeedback(
+        { token: 't', verdict: 'confirm', malId: 2, userId: 'u' },
+        { cacheGet, repo }
+      )
+    ).rejects.toMatchObject({ code: 'ANIME_NOT_FOUND' })
+    expect(repo.isEligibleAnime).toHaveBeenCalledWith(2)
+    expect(repo.confirm).not.toHaveBeenCalled()
+  })
+
+  it('confirms an eligible candidate after re-checking eligibility', async () => {
+    repo.isEligibleAnime.mockResolvedValue(true)
+    await submitFeedback(
+      { token: 't', verdict: 'confirm', malId: 1, userId: 'u' },
+      { cacheGet, repo }
+    )
+    expect(repo.isEligibleAnime).toHaveBeenCalledWith(1)
+    expect(repo.confirm).toHaveBeenCalledTimes(1)
+  })
+
+  it('rejects a reject verdict on a multi-anime token (400) without touching the repo', async () => {
+    await expect(
+      submitFeedback(
+        { token: 't', verdict: 'reject', userId: 'u' },
+        { cacheGet, repo }
+      )
+    ).rejects.toMatchObject({
+      name: 'ValidationError',
+      code: 'VALIDATION_ERROR',
+    })
+    expect(repo.reject).not.toHaveBeenCalled()
+  })
+
+  it('routes a correct on a multi-anime token through repo.correct and the quorum', async () => {
+    repo.isEligibleAnime.mockResolvedValue(true)
+    repo.correct.mockResolvedValue({ activated: false })
+    await expect(
+      submitFeedback(
+        { token: 't', verdict: 'correct', malId: 2, userId: 'u' },
+        { cacheGet, repo }
+      )
+    ).resolves.toEqual({ verdict: 'correct', pending: true })
+    expect(repo.correct).toHaveBeenCalledWith(
+      expect.objectContaining({ animeId: 2, userId: 'u' })
+    )
+    expect(repo.confirm).not.toHaveBeenCalled()
+    repo.correct.mockResolvedValue({ activated: true })
+    await expect(
+      submitFeedback(
+        { token: 't', verdict: 'correct', malId: 2, userId: 'u2' },
+        { cacheGet, repo }
+      )
+    ).resolves.toEqual({ verdict: 'correct', pending: false })
+  })
+
+  it('treats a forged or expired token as MEDIA_NOT_FOUND', async () => {
+    cacheGet.mockResolvedValue(null)
+    await expect(
+      submitFeedback(
+        { token: 'forged', verdict: 'confirm', malId: 1, userId: 'u' },
+        { cacheGet, repo }
+      )
+    ).rejects.toMatchObject({ code: 'MEDIA_NOT_FOUND' })
+    expect(repo.confirm).not.toHaveBeenCalled()
   })
 })

@@ -105,11 +105,12 @@ export async function submitFeedback(
     return { verdict, pending: false }
   }
   if (verdict === 'confirm') {
-    await repo.confirm({
-      ...image,
-      animeId: confirmTarget(payload, input.malId),
-      userId,
-    })
+    const animeId = confirmTarget(payload, input.malId)
+    // A picked candidate may have become ineligible since the token was issued.
+    if (animeId !== payload.malId && !(await repo.isEligibleAnime(animeId))) {
+      throw new DomainError(ErrorCodes.ANIME_NOT_FOUND, 'Anime not found')
+    }
+    await repo.confirm({ ...image, animeId, userId })
     return { verdict, pending: false }
   }
   if (input.malId === undefined) {
