@@ -10,50 +10,26 @@ import {
   sweepThresholds,
   zeroFpPoint,
 } from '@lib/scene-fingerprint'
-import type { Scored, SweepPoint } from '@lib/scene-fingerprint/search-metrics'
+import type { Scored } from '@lib/scene-fingerprint/search-metrics'
 import type { EvalConfig } from './eval-configs'
+import type { ConfigResult } from './eval-run-types'
 import { DESCRIPTOR_BYTES } from './eval-distance'
 import { subsample, type SceneIndex } from './eval-index'
-import {
-  type NegativeSplit,
-  type NegativeTop,
-  splitNegatives,
-} from './eval-negatives'
+import { type NegativeTop, splitNegatives } from './eval-negatives'
 import type { LoadedQuery } from './eval-query'
 import { search } from './eval-search'
-import {
-  byVariant,
-  rates,
-  type Rates,
-  type ScoredPositive,
-  type VariantRates,
-} from './eval-rates'
+import { byVariant, rates, type ScoredPositive } from './eval-rates'
 
 /** Share of the correct positives the operating threshold accepts. */
 const OPERATING_COVERAGE = 0.95
 
-export type { Rates }
+export type { ConfigResult } from './eval-run-types'
 
-export interface ConfigResult {
-  config: EvalConfig
-  rows: number
-  bytes: number
-  /** Index rows per second of indexed video. */
-  rowsPerSec: number
-  positives: Rates
-  inPass: Rates
-  secondary: Rates
-  negatives: { n: number; top1Min: number | null }
-  /** Distance accepting 95 % of the correct original positives. */
-  operatingThreshold: number | null
-  negativeSplit: NegativeSplit
-  /** Per query variant; only `original` unless the config is `degraded`. */
-  byVariant: Record<string, VariantRates>
-  sweep: SweepPoint[]
-  zeroFp: SweepPoint | null
-  latencyMs: { p50: number; p95: number; nsPerRow: number }
-}
-
+/**
+ * `full` is searched on the filtered `full` index passed by the caller; its
+ * rejected queries count as misses in the positive rates but are left out of
+ * the threshold and false-positive analysis (they get no answer at all).
+ */
 export const runConfig = (
   full: SceneIndex,
   cfg: EvalConfig,
@@ -71,11 +47,16 @@ export const runConfig = (
   }
   for (const q of queries.slice(0, 3)) run(q) // warm-up (JIT)
   const times: number[] = []
-  const scores: (ScoredPositive & { d: number })[] = []
+  const scores: (ScoredPositive & { d: number; rejected: boolean })[] = []
   const negTop: NegativeTop[] = []
+  const rejected = { positives: 0, negatives: 0 }
   for (const q of queries) {
-    const { m, ms } = run(q)
-    if (!q.truth.variant) times.push(ms)
+    const reject = cfg.filter === 'full' && q.lowInformation
+    const { m, ms } = reject ? { m: [], ms: 0 } : run(q)
+    if (!q.truth.variant && !reject) times.push(ms)
+    if (reject && !q.truth.variant)
+      rejected[q.truth.truth ? 'positives' : 'negatives']++
+    if (reject && !q.truth.truth) continue
     const top = m[0]
     const d = top?.distance ?? Number.POSITIVE_INFINITY
     if (q.truth.truth) {
@@ -89,6 +70,7 @@ export const runConfig = (
         role: q.truth.source.role,
         score: scoreQuery(ranked, q.truth.truth),
         d,
+        rejected: reject,
       })
     } else
       negTop.push({
@@ -99,10 +81,12 @@ export const runConfig = (
       })
   }
   const base = scores.filter((x) => x.variant === 'original')
-  const pos: Scored[] = base.map((x) => ({
-    distance: x.d,
-    correct: x.score.anime,
-  }))
+  const pos: Scored[] = base
+    .filter((x) => !x.rejected)
+    .map((x) => ({
+      distance: x.d,
+      correct: x.score.anime,
+    }))
   const negD = negTop.map((x) => x.distance)
   const op = operatingThreshold(
     pos.filter((p) => p.correct).map((p) => p.distance),
@@ -124,6 +108,7 @@ export const runConfig = (
       n: negD.length,
       top1Min: negD.length ? Math.min(...negD) : null,
     },
+    rejected,
     operatingThreshold: op,
     negativeSplit: splitNegatives(negTop, op),
     byVariant: byVariant(scores),

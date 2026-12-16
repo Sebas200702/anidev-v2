@@ -17,8 +17,8 @@ export const table = (head: string[], rows: string[][]): string =>
     ...rows.map((r) => `| ${r.join(' | ')} |`),
   ].join('\n')
 
-const label = (r: ConfigResult): string =>
-  `${r.config.desc}, ${r.config.fps === null ? 'passthrough' : `${r.config.fps} fps`}, trim ${r.config.trim}`
+export const label = (r: ConfigResult): string =>
+  `${r.config.desc}, ${r.config.fps === null ? 'passthrough' : `${r.config.fps} fps`}, trim ${r.config.trim}${r.config.filter && r.config.filter !== 'off' ? `, filter ${r.config.filter}` : ''}`
 
 /** Accuracy, latency and size of each config. */
 export const mainTable = (rs: ConfigResult[]): string =>

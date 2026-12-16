@@ -4,6 +4,7 @@
  * @module scripts/scene-index/eval-report
  */
 import type { DatasetSummary } from './eval-dataset'
+import type { DiagnosedNegative } from './eval-diagnose'
 import type { ConfigResult } from './eval-run'
 import { FULL_SECONDS, recommendation } from './eval-recommend'
 import {
@@ -11,7 +12,10 @@ import {
   negativeSection,
   variantSections,
 } from './eval-report-extra'
+import { bandedSection } from './eval-report-banded'
+import { filterSection } from './eval-report-filter'
 import { pgSection } from './eval-report-pg'
+import type { PgBenchBanded } from './pg-bench-banded-types'
 import type { PgBench } from './pg-bench-types'
 import {
   mainTable,
@@ -26,6 +30,8 @@ export interface EvalResults {
   createdAt: string
   dataset: DatasetSummary
   configs: ConfigResult[]
+  /** Negatives accepted at the operating thresholds, with their cause. */
+  diagnosis?: DiagnosedNegative[]
 }
 
 /** Rows of the extrapolated full index at the measured rows/s. */
@@ -39,8 +45,9 @@ const descriptorRows = (rs: ConfigResult[]) =>
   byAxis(rs, 'baseline', 'descriptor').filter((r) => r.config.trim === 'cut')
 
 export const renderReport = (
-  { createdAt, dataset: d, configs }: EvalResults,
-  pg: PgBench | null = null
+  { createdAt, dataset: d, configs, diagnosis }: EvalResults,
+  pg: PgBench | null = null,
+  banded: PgBenchBanded | null = null
 ): string => {
   const base = configs.find((c) => c.config.axis === 'baseline') as ConfigResult
   const desc = descriptorRows(configs)
@@ -60,7 +67,10 @@ the full lite run; every number below comes from \`<data dir>/eval/results.json\
   setting (frame sampling, descriptor, query trim).
 - Query trim: \`off\` hashes the fitted frame; \`cut\` crops with \`cutBorders\`;
   \`hashTrim\` uses \`computeQueryHashes\` of \`@lib/image-hash\` (original + trimmed
-  variant, minimum distance), hash descriptors only.
+  variant, minimum distance), hash descriptors only. **Default of the hash pipeline
+  (S20b): \`hashTrim\`**; \`cutBorders\` stays available as the trace.moe parity option
+  (the baseline rows keep it on purpose). Plain \`off\` is not a safe default: it loses
+  letterboxed queries (see the degraded variants).
 - Positive columns below use the original saved frames; degraded variants have their
   own section. The false-positive split uses an operating threshold per config (the
   distance accepting 95 % of correct original positives).
@@ -108,6 +118,7 @@ Baseline sweep (${base.config.desc}; trace.moe similarity = (255 - distance) / 2
 ${sweepTable(base)}
 
 ${negativeSection(configs, d)}
+${filterSection(configs, diagnosis)}
 ${variantSections(configs)}
 ${comboSection(configs, fullRows)}
 ## Storage, latency and extrapolation (ESTIMATES)
@@ -120,6 +131,7 @@ not a Postgres measurement.
 ${sizeTable(configs, fullRows)}
 
 ${pgSection(pg)}
+${bandedSection(banded)}
 ${recommendation(configs, d)}
 
 Top-1 anime of the baseline: ${pct(base.positives.anime)} (n = ${base.positives.n}). Small

@@ -54,7 +54,7 @@ const realQueries = async (): Promise<[string, string][]> => {
   for (const f of readdirSync(dir).sort()) {
     if (!f.endsWith('.jpg') || f.includes('~') || out.length >= N_QUERIES)
       continue
-    const [d] = (await describeQuery(readFileSync(join(dir, f)))).off
+    const [d] = (await describeQuery(readFileSync(join(dir, f)))).desc.off
     out.push([signed(d.phashHi, d.phashLo), signed(d.dhashHi, d.dhashLo)])
   }
   return out

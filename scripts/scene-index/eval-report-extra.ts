@@ -6,11 +6,8 @@
  */
 import { COMBO_DESCRIPTORS } from './eval-configs'
 import type { DatasetSummary } from './eval-dataset'
-import { num, pct, table } from './eval-report-tables'
+import { label, num, pct, table } from './eval-report-tables'
 import type { ConfigResult } from './eval-run'
-
-const label = (r: ConfigResult): string =>
-  `${r.config.desc}, ${r.config.fps === null ? 'passthrough' : `${r.config.fps} fps`}`
 
 /** Config rows searched with every variant (`byVariant` has more than `original`). */
 const degradedRows = (rs: ConfigResult[]) =>
@@ -125,7 +122,7 @@ ${table(
   rows.map((r) => {
     const { random, hard } = r.negativeSplit
     return [
-      `${label(r)}, trim ${r.config.trim}`,
+      label(r),
       num(r.operatingThreshold as number, 2),
       rate(random),
       random.top1Min === null ? 'n/a' : num(random.top1Min, 2),

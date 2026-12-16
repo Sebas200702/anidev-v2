@@ -28,3 +28,6 @@ export {
 export type { Box } from './degrade-geometry'
 export { negativeOutcome, operatingThreshold } from './negative-metrics'
 export type { NegativeOutcome } from './negative-metrics'
+export { colorLayoutFlatness, isFlatFrame } from './flat-frame'
+export { flagSharedFrames } from './shared-frames'
+export type { FrameHashColumns, SharedFrameOptions } from './shared-frames'

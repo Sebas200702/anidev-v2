@@ -88,7 +88,7 @@ export const loadIndex = (dir = DATA_DIR): SceneIndex => {
 }
 
 /** New index with only the rows at `rows` (in order). */
-const pick = (ix: SceneIndex, rows: number[]): SceneIndex => {
+export const pick = (ix: SceneIndex, rows: number[]): SceneIndex => {
   const out = alloc(ix.files, rows.length)
   rows.forEach((s, i) => {
     out.file[i] = ix.file[s]

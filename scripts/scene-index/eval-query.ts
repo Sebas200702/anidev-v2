@@ -25,6 +25,8 @@ export interface LoadedQuery {
   truth: QueryTruth
   /** Descriptors per trim mode; `hashTrim` has its variants as alternatives. */
   desc: Record<TrimMode, QueryDescriptor[]>
+  /** Near-uniform query image (`computeQueryHashes().lowInformation`). */
+  lowInformation: boolean
 }
 
 const split = (h: bigint) => ({
@@ -85,9 +87,12 @@ export const describeQuery = async (bytes: Uint8Array) => {
     }
   })
   return {
-    off: [await describeFrame(raw, info.width, info.height)],
-    cut: [await describeFrame(cut, box.width, box.height)],
-    hashTrim: trimmed,
+    desc: {
+      off: [await describeFrame(raw, info.width, info.height)],
+      cut: [await describeFrame(cut, box.width, box.height)],
+      hashTrim: trimmed,
+    },
+    lowInformation: qh.lowInformation,
   }
 }
 
@@ -104,7 +109,7 @@ export const loadQueries = async (dir = DATA_DIR): Promise<LoadedQuery[]> => {
         ) as QueryTruth
         const jpg = join(dir, 'queries', kind, f.replace(/\.json$/, '.jpg'))
         if (!existsSync(jpg)) continue
-        out.push({ truth, desc: await describeQuery(readFileSync(jpg)) })
+        out.push({ truth, ...(await describeQuery(readFileSync(jpg))) })
       }
   return out
 }
