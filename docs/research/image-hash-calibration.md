@@ -47,6 +47,60 @@ a scratch directory outside the repo.
 - Machine: the backfill kept running during every measurement (CPU and
   Postgres shared with it), so all latencies are "loaded dev box" numbers.
 
+## 0. Re-run on the full index (T14, 523 823 hashed rows)
+
+Re-run after T15 (query hashes with a border-trimmed variant, low-information
+flag) and T16 (learned memory). The script now builds the step with
+`defaultHashDeps` (production deps) and aborts non-zero when more than 2 % of
+queries or step collaborator calls fail (0 of 5 310 failed). Adult anime are
+excluded from every sample (positives, other-negatives and, since this run,
+episode negatives). Sections 1-4 below are the earlier partial-index run
+(L18) and are kept for comparison.
+
+**Download cache bug fixed.** Sample files were named by position, so a re-run
+in the same directory silently queried stale images of other anime. They are
+now named by the SHA-1 of the source URL.
+
+Positives (n = 344 per variant), thresholds 8 / 10:
+
+| Variant | Hit % | Wrong % | Fall-through % | Core types only (poster, banner, background) hit % |
+|---|---|---|---|---|
+| identical | 50.6 | 5.8 | 43.6 | 57.2 |
+| PNG | 43.0 | 0 | 57.0 | 49.5 |
+| JPEG q50 | 43.3 | 0 | 56.7 | 49.8 |
+| resize 50 % | 43.0 | 0 | 57.0 | 49.5 |
+| watermark 5 % | 41.9 | 0 | 58.1 | 48.2 |
+| subtitle band | 42.7 | 0 | 57.3 | 49.2 |
+| crop 95 % | 36.3 | 0.3 | 63.4 | 41.8 |
+| crop 90 % | 10.5 | 0.3 | 89.2 | 12.0 |
+| crop 80 % | 0 | 0 | 100 | 0 |
+| letterbox 16:9 | 21.5 | 0.3 | 78.2 | 24.7 |
+| border 5 % | 40.1 | 0 | 59.9 | 46.2 |
+| flip | 0 | 0 | 100 | 0 |
+
+- **Border 5 %: 6.1 % -> 40.1 %** (46.2 % core): the trimmed variant works.
+- Hit rate fell against section 1 because the full index holds the same
+  artwork under several anime entries (shared TVDB/TMDB/MAL images). For core
+  types, 114 of 299 identical queries and about 148 of 299 per transform fall
+  through because pHash <= 8 / dHash <= 10 returns two or more distinct anime
+  (the "one anime" rule). Few have no row at all (0-7), except crop >= 90 %,
+  letterbox, border and flip. This is the rule working, not a regression.
+- Hit by media type (all variants): poster 37.1 %, banner 42.4 %, background
+  29.0 %, icon 0.4 %, clearart 0.9 %, clearlogo 0 % (excluded by design).
+- Wrong anime on positives: 23 of 5 160 (14 on identical bytes, mostly SHA-256
+  matches of an image shared by sibling entries, e.g. 10740 -> 14093 on two
+  TVDB posters; 21881 -> 11757 clear art).
+- Negatives, 150 episode thumbnails of indexed anime: 0 false positives
+  (was 0); nearest indexed pHash median 14, 7 with no row within 14.
+  **Other-anime negatives: 0 samples**: the backfill is complete, so no
+  non-adult, un-hashed catalog image exists any more (previous run: 90).
+- Sweep over all variants: 8/10 -> 30.5 % hit, 0.23 % wrong, 0 false
+  positives; 10/12 -> 31.8 % / 0.35 % / 0; 10/64 -> 1.84 % wrong, 2 FPs;
+  12/64 -> 5.7 % wrong, 32 FPs. 8/10 stays.
+- Latency (index 513k bench table, scan = `findNearest`): cold p50 25.9 /
+  p95 40.5 ms; warm p50 28.7 / p95 31.1 ms. Real `hashStep` on 50 images
+  (sequential): p50 28.2, p95 75.3, max 172.8 ms.
+
 ## 1. Positives (real `hashStep`, thresholds 8/10)
 
 n = 344 images per variant. Distances are the Hamming distance between the

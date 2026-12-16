@@ -1,14 +1,57 @@
 import { imageHashRepository } from '../../src/domains/search/repositories/image-hash'
 import { createDeadline } from '../../src/domains/search/services/image-search/deadline'
-import { hashStep } from '../../src/domains/search/services/image-search/hash-step'
-import type { HashDeps } from '../../src/domains/search/services/image-search/hash-step'
+import {
+  defaultHashDeps,
+  type HashDeps,
+  hashStep,
+} from '../../src/domains/search/services/image-search/hash-step'
 import { computeImageHashes, hammingDistance } from '../../src/lib/image-hash'
 import { type QueryResult, type Sample, SWEEP_MAX } from './types'
 
+/** Collaborator calls that rejected: `hashStep` swallows them (cascade falls through). */
+export const depFailures = { count: 0, first: null as unknown }
+
+const counted = <A extends unknown[], R>(fn: (...a: A) => R) =>
+  ((...args: A): R => {
+    const fail = (err: unknown) => {
+      depFailures.count++
+      depFailures.first ??= err
+      throw err
+    }
+    try {
+      const out = fn(...args)
+      return out instanceof Promise ? (out.catch(fail) as R) : out
+    } catch (err) {
+      return fail(err)
+    }
+  }) as (...a: A) => R
+
 /**
- * Runs `bytes` through the real `hashStep` (real repository; only the anime
- * hydration is stubbed, to the bare `malId`) and also records the nearest
- * rows within SWEEP_MAX for the offline sweep.
+ * The production deps (`defaultHashDeps`: query hashes with trimmed variant,
+ * catalog repository, learned memory), each call wrapped to count failures.
+ * Only the anime hydration is reduced to the bare row (`malId`).
+ */
+export const buildDeps = (): HashDeps => {
+  const d = defaultHashDeps(async (rows) => rows as never)
+  return {
+    computeQueryHashes: counted(d.computeQueryHashes),
+    findBySha256: counted(d.findBySha256),
+    findBySrc: counted(d.findBySrc),
+    findNearest: counted(d.findNearest),
+    learned: {
+      findBySha256: counted(d.learned.findBySha256),
+      findNearest: counted(d.learned.findNearest),
+      incrementHit: d.learned.incrementHit,
+    },
+    findAnimeByMalIds: counted(d.findAnimeByMalIds),
+    hydrate: d.hydrate,
+  }
+}
+
+/**
+ * Runs `bytes` through the real `hashStep` (production deps) and also records
+ * the nearest rows of the original hashes within SWEEP_MAX for the offline
+ * sweep.
  */
 export const decide = async (
   sample: Sample,
@@ -16,16 +59,8 @@ export const decide = async (
   bytes: Uint8Array
 ): Promise<QueryResult> => {
   const hashes = await computeImageHashes(bytes)
-  const deps = {
-    computeImageHashes: async () => hashes,
-    findBySha256: imageHashRepository.findBySha256,
-    findBySrc: imageHashRepository.findBySrc,
-    findNearest: imageHashRepository.findNearest,
-    findAnimeByMalIds: async (ids: number[]) => ids.map((malId) => ({ malId })),
-    hydrate: async (rows: { malId: number }[]) => rows,
-  } as unknown as HashDeps
   const deadline = createDeadline(5_000)
-  const step = await hashStep({ bytes }, deps, deadline)
+  const step = await hashStep({ bytes }, buildDeps(), deadline)
   deadline.dispose()
   const rows = await imageHashRepository.findNearest({
     phash: hashes.phash,

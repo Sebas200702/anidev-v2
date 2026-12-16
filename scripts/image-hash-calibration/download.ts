@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pool } from './stats'
@@ -14,8 +15,12 @@ export const downloadAll = async (
   mkdirSync(dir, { recursive: true })
   const ok: Sample[] = []
   let failed = 0
-  await pool(samples, CONCURRENCY, async (s, i) => {
-    const file = join(dir, `${s.group}-${i}.bin`)
+  await pool(samples, CONCURRENCY, async (s) => {
+    // Keyed by URL: an index-keyed name served stale bytes from earlier runs.
+    const file = join(
+      dir,
+      `${s.group}-${createHash('sha1').update(s.src).digest('hex')}.bin`
+    )
     try {
       if (!existsSync(file)) {
         const res = await fetch(s.src, {

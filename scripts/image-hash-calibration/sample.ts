@@ -61,6 +61,7 @@ export const sampleEpisodeNegatives = async (n: number) => {
   const { rows } = await db.execute<NegRow>(sql`
     SELECT e.anime_id, em.src, 'thumbnail' AS media_type
     FROM episode_media em JOIN episode e ON e.id = em.episode_id
+    JOIN anime a ON a.mal_id = e.anime_id AND NOT a.is_adult
     WHERE em.media_type = 'thumbnail' AND e.anime_id IN (
       SELECT DISTINCT anime_id FROM anime_media_hash WHERE status = 'ok')
     ORDER BY random() LIMIT ${n}`)

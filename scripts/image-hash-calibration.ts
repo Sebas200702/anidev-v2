@@ -10,7 +10,7 @@
  * `tmp_hash_bench*`; never writes `anime_media_hash`. Helpers live in
  * `./image-hash-calibration/`.
  */
-import { readFileSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   benchExact,
@@ -18,7 +18,7 @@ import {
   createBench,
   dropBench,
 } from './image-hash-calibration/bench'
-import { decide } from './image-hash-calibration/decide'
+import { createRunner } from './image-hash-calibration/run-queries'
 import { downloadAll } from './image-hash-calibration/download'
 import { benchStep } from './image-hash-calibration/e2e'
 import {
@@ -34,9 +34,8 @@ import {
 } from './image-hash-calibration/sample'
 import { pool } from './image-hash-calibration/stats'
 import { crossPairs, sweepRow } from './image-hash-calibration/sweep'
-import type { QueryResult, Sample } from './image-hash-calibration/types'
+import type { QueryResult } from './image-hash-calibration/types'
 import { VARIANTS } from './image-hash-calibration/variants'
-import sharp, { type Metadata } from 'sharp'
 
 const dir = process.argv[2]
 if (!dir)
@@ -99,29 +98,13 @@ out.step = await benchStep(pos.ok.slice(0, 50))
 save()
 log('step latency done')
 
-const results: QueryResult[] = []
-const runSample = async (s: Sample, variants: typeof VARIANTS) => {
-  const bytes = new Uint8Array(readFileSync(s.file))
-  let meta: Metadata
-  try {
-    meta = await sharp(bytes).metadata()
-  } catch {
-    return
-  }
-  for (const v of variants) {
-    try {
-      const made = await v.make(bytes, meta.width ?? 1, meta.height ?? 1)
-      results.push(await decide(s, v.name, made))
-    } catch {
-      /* undecodable / failed variant: skipped */
-    }
-  }
-}
+const { results, runSample, assertHealthy } = createRunner()
 await pool(pos.ok, 4, (s) => runSample(s, VARIANTS))
 log(`positives done (${results.length} queries)`)
 await pool([...epi.ok, ...oth.ok], 4, (s) => runSample(s, [VARIANTS[0]]))
 log(`negatives done (${results.length} queries total)`)
 out.indexRowsAtEnd = await indexCount()
+out.queryErrors = assertHealthy(save)
 
 out.results = results
 out.perVariant = perVariant(results)
