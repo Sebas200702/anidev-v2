@@ -25,6 +25,7 @@ import {
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
+import { searchFoldIndex } from './search-fold-index'
 
 /**
  * Primary anime catalog record (`anime` table) keyed by MyAnimeList ID.
@@ -110,6 +111,9 @@ export const anime = pgTable(
         t.popularityRank
       )
       .where(sql`${t.popularityRank} > 0`),
+    searchFoldIndex('anime_title_fold_trgm_idx', t.title),
+    searchFoldIndex('anime_title_english_fold_trgm_idx', t.titleEnglish),
+    searchFoldIndex('anime_title_japanese_fold_trgm_idx', t.titleJapanese),
   ]
 )
 
@@ -136,9 +140,6 @@ export const animeTitleSynonym = pgTable(
       t.animeId,
       t.title
     ),
-    index('anime_title_synonym_title_trgm_idx').using(
-      'gin',
-      t.title.op('gin_trgm_ops')
-    ),
+    searchFoldIndex('anime_title_synonym_title_fold_trgm_idx', t.title),
   ]
 )

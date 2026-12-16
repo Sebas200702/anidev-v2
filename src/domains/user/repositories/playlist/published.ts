@@ -5,7 +5,8 @@
  */
 import { db } from '@db/client'
 import { playlist } from '@db/schemas/playlist'
-import { and, desc, eq, inArray, sql } from 'drizzle-orm'
+import { compactFoldedContainsSql, searchContainsSql } from '@lib/db/text-rank'
+import { and, desc, eq, inArray } from 'drizzle-orm'
 import { MAX_PUBLISHED_PAGE_SIZE } from '@user/constants'
 import { dbError } from '@shared/errors/db-errors'
 import { SHARED_VISIBILITIES, summaryColumns } from './helpers'
@@ -60,9 +61,11 @@ export const playlistPublishedRepository = {
     offset,
   }: FindPublishedParams): Promise<PlaylistSummaryRow[]> {
     try {
-      const fragment = query?.toLowerCase().replace(/\s+/g, '')
-      const escaped = fragment?.replace(/[\\%_]/g, (char) => `\\${char}`)
-      const likePattern = escaped ? `%${escaped}%` : undefined
+      // Folded on both sides, spaces ignored (`playlist_name_fold_trgm_idx`).
+      const byName = query?.trim()
+        ? (compactFoldedContainsSql(playlist.name, query) ??
+          searchContainsSql(playlist.name, query))
+        : undefined
       return await db
         .select(summaryColumns)
         .from(playlist)
@@ -70,9 +73,7 @@ export const playlistPublishedRepository = {
           and(
             eq(playlist.visibility, 'published'),
             ownerKind ? eq(playlist.ownerKind, ownerKind) : undefined,
-            escaped
-              ? sql`replace(lower(${playlist.name}), ' ', '') like ${likePattern}`
-              : undefined
+            byName
           )
         )
         .orderBy(
