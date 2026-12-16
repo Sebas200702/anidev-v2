@@ -32,7 +32,6 @@ import {
 import { useDock } from './use-dock'
 import { useEpisodeShortcuts } from './use-episode-shortcuts'
 import { useGlobalShortcuts } from './use-global-shortcuts'
-import { useToolbarPlay } from './use-toolbar-play'
 import { useIsFullscreen } from './use-fullscreen'
 import { readUpcomingEpisodes } from '@player/utils/next-episode'
 import { readChapterSeed } from '@player/utils/next-chapter'
@@ -54,7 +53,6 @@ export function MediaShell() {
   useShellRuntime(surfaceRef)
   useEpisodeShortcuts()
   useGlobalShortcuts()
-  useToolbarPlay()
   useTrailerMetaLookup()
   const dock = useDock()
   const isFullscreen = useIsFullscreen()

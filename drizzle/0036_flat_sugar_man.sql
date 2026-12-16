@@ -1,0 +1,1 @@
+CREATE INDEX "manga_list_score_idx" ON "manga" USING btree ("score" DESC NULLS LAST,"ranking","mal_id") WHERE NOT "manga"."is_adult";

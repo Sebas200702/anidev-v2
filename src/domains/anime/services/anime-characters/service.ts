@@ -40,7 +40,6 @@ export const animeCharacterService = {
    * @returns `{ value, isStale }` — {@link AnimeCharacter}[] ordered by join
    * table iteration, plus a stale flag
    *
-   * @throws {Error} From mapper if a join references a missing character row
    * @throws {InfraError} On repository failures
    *
    * @example
@@ -68,7 +67,7 @@ export const animeCharacterService = {
           await animeCharacterRepository.getCharacterRefsByAnimeId(animeId)
 
         const [allCharacters, voiceRelations] = await Promise.all([
-          characterRepository.getManyByMalIds(
+          characterRepository.getCastByMalIds(
             allRefs.map((r) => r.characterId)
           ),
           characterStaffRepository.getVoicesByCharacterIds(

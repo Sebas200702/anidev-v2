@@ -88,16 +88,16 @@ describe('mapAnimeToFullDetails', () => {
     const result = mapAnimeToFullDetails(baseInput())
     expect(result).toMatchObject({
       year: 0,
-      score: 0,
+      score: null,
       scoredBy: 0,
-      popularityRank: 0,
-      rating: 'Unknown',
-      season: 'Unknown',
+      popularityRank: null,
+      rating: null,
+      season: null,
       background: '',
       status: 'Unknown',
       type: 'Unknown',
-      episodes: 0,
-      synopsis: 'No synopsis available.',
+      episodes: null,
+      synopsis: null,
     })
   })
 

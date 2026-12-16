@@ -11,6 +11,7 @@
 import { cacheGet, cacheSet } from '@lib/cache'
 import { stableStringify } from '@lib/cache/stable-stringify'
 import { CacheTtl } from '@lib/cache/config'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 import type { MangaCard, MangaFilters } from '@manga/types'
 
 /** Cached payload for a filtered printed-media list query. */
@@ -32,7 +33,7 @@ export const mangaListCache = {
    * @returns `manga:list:v3:` + stable JSON of filters
    */
   key(filters: MangaFilters) {
-    return `manga:list:v3:${stableStringify(filters)}`
+    return `manga:list:v${CACHE_VERSIONS.mangaList}:${stableStringify(filters)}`
   },
 
   /**

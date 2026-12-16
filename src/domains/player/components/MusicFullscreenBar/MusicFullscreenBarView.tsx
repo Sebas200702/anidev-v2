@@ -34,92 +34,94 @@ export function MusicFullscreenBarView(
 ) {
   const isPlaying = props.status === 'playing'
   return (
-    <div
-      data-player-region
-      data-music-fullscreen-bar
-      data-hidden={props.isHidden}
-      className="from-black/85 pointer-events-auto absolute inset-x-0 bottom-0 z-10 flex flex-col gap-1 bg-linear-to-t to-transparent px-4 pt-10 pb-2 transition-opacity duration-150 data-[hidden=true]:pointer-events-none data-[hidden=true]:opacity-0 max-sm:px-3 motion-reduce:transition-none"
-    >
-      <Timeline
-        position={props.position}
-        duration={props.duration}
-        overlay={props.timelineOverlay}
-        onSeek={props.onSeek}
-      />
-      <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          aria-label={isPlaying ? 'Pause' : 'Play'}
-          className={QUIET_CLASS}
-          onClick={props.onToggle}
-        >
-          {isPlaying ? (
-            <IconPlayerPauseFilled {...ICON} />
-          ) : (
-            <IconPlayerPlayFilled {...ICON} />
-          )}
-        </button>
-        <button
-          type="button"
-          aria-label="Previous"
-          className={QUIET_CLASS}
-          onClick={props.onPrevious}
-        >
-          <IconPlayerSkipBackFilled {...ICON} />
-        </button>
-        <button
-          type="button"
-          aria-label="Next"
-          disabled={props.canNext === false}
-          className={QUIET_CLASS}
-          onClick={props.onNext}
-        >
-          <IconPlayerSkipForwardFilled {...ICON} />
-        </button>
-        <FullscreenVolume
-          isMuted={props.isMuted}
-          volume={props.volume}
-          onToggleMute={props.onToggleMute}
-          onVolume={props.onVolume}
+    <>
+      <div
+        data-player-region
+        data-music-fullscreen-bar
+        data-hidden={props.isHidden}
+        className="from-black/85 pointer-events-auto absolute inset-x-0 bottom-0 z-10 flex flex-col gap-1 bg-linear-to-t to-transparent px-4 pt-10 pb-2 transition-opacity duration-150 data-[hidden=true]:pointer-events-none data-[hidden=true]:opacity-0 max-sm:px-3 motion-reduce:transition-none"
+      >
+        <Timeline
+          position={props.position}
+          duration={props.duration}
+          overlay={props.timelineOverlay}
+          onSeek={props.onSeek}
         />
-        <span className="font-label mx-2 truncate text-xs text-neutral-200 tabular-nums">
-          {props.positionLabel}{' '}
-          <span className="text-neutral-400">/ {props.durationLabel}</span>
-        </span>
-        <span
-          aria-hidden="true"
-          data-bar-divider
-          className="mx-1 ml-auto h-6 w-px bg-white/25"
-        />
-        <button
-          type="button"
-          aria-label="Lyrics"
-          aria-pressed={props.isLyricsVisible === true}
-          data-on={props.isLyricsVisible === true}
-          className={`${QUIET_CLASS} data-[on=true]:border-b-brand-300 data-[on=true]:text-brand-300 border-b-2 border-transparent`}
-          onClick={props.onToggleLyrics}
-        >
-          <IconMicrophone2 {...ICON} />
-        </button>
-        {props.onQueue ? (
-          <FullscreenQueueTicket
-            count={props.queueCount ?? 0}
-            isOpen={props.isQueueOpen === true}
-            onClick={props.onQueue}
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            aria-label={isPlaying ? 'Pause' : 'Play'}
+            className={QUIET_CLASS}
+            onClick={props.onToggle}
+          >
+            {isPlaying ? (
+              <IconPlayerPauseFilled {...ICON} />
+            ) : (
+              <IconPlayerPlayFilled {...ICON} />
+            )}
+          </button>
+          <button
+            type="button"
+            aria-label="Previous"
+            className={QUIET_CLASS}
+            onClick={props.onPrevious}
+          >
+            <IconPlayerSkipBackFilled {...ICON} />
+          </button>
+          <button
+            type="button"
+            aria-label="Next"
+            disabled={props.canNext === false}
+            className={QUIET_CLASS}
+            onClick={props.onNext}
+          >
+            <IconPlayerSkipForwardFilled {...ICON} />
+          </button>
+          <FullscreenVolume
+            isMuted={props.isMuted}
+            volume={props.volume}
+            onToggleMute={props.onToggleMute}
+            onVolume={props.onVolume}
           />
-        ) : null}
-        <SettingsGear />
-        {props.cast}
-        <button
-          type="button"
-          aria-label="Exit fullscreen"
-          className={QUIET_CLASS}
-          onClick={props.onExit}
-        >
-          <IconArrowsMinimize {...ICON} />
-        </button>
+          <span className="font-label mx-2 truncate text-xs text-neutral-200 tabular-nums">
+            {props.positionLabel}{' '}
+            <span className="text-neutral-400">/ {props.durationLabel}</span>
+          </span>
+          <span
+            aria-hidden="true"
+            data-bar-divider
+            className="mx-1 ml-auto h-6 w-px bg-white/25"
+          />
+          <button
+            type="button"
+            aria-label="Lyrics"
+            aria-pressed={props.isLyricsVisible === true}
+            data-on={props.isLyricsVisible === true}
+            className={`${QUIET_CLASS} data-[on=true]:border-b-brand-300 data-[on=true]:text-brand-300 border-b-2 border-transparent`}
+            onClick={props.onToggleLyrics}
+          >
+            <IconMicrophone2 {...ICON} />
+          </button>
+          {props.onQueue ? (
+            <FullscreenQueueTicket
+              count={props.queueCount ?? 0}
+              isOpen={props.isQueueOpen === true}
+              onClick={props.onQueue}
+            />
+          ) : null}
+          <SettingsGear />
+          {props.cast}
+          <button
+            type="button"
+            aria-label="Exit fullscreen"
+            className={QUIET_CLASS}
+            onClick={props.onExit}
+          >
+            <IconArrowsMinimize {...ICON} />
+          </button>
+        </div>
       </div>
       {props.queuePanel}
-    </div>
+    </>
   )
 }

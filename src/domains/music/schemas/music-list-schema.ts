@@ -6,6 +6,7 @@
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 import { musicCardSchema } from '@music/schemas/music-card-schema'
 import {
+  MUSIC_FILTER_TEXT_MAX_LENGTH,
   MUSIC_LIST_SORTS,
   MUSIC_MAX_RELEASE_YEAR,
   MUSIC_MIN_RELEASE_YEAR,
@@ -65,7 +66,7 @@ export const musicListFiltersParamsSchema = z.object({
       { message: 'type must be OP, ED, UNK, opening, ending or unknown' }
     )
     .optional(),
-  query: z.string().optional(),
+  query: z.string().trim().max(MUSIC_FILTER_TEXT_MAX_LENGTH).optional(),
   year: queryNumber(releaseYearSchema.optional()),
   yearFrom: queryNumber(releaseYearSchema.optional()),
   yearTo: queryNumber(releaseYearSchema.optional()),

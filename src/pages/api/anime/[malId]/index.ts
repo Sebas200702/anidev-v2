@@ -55,7 +55,6 @@ import {
  *     url: string
  *     slug: string
  *     shareText: string
- *     watchUrl: string
  *     altImageText: string
  *   }
  *   status: 200

@@ -52,7 +52,7 @@ export const animeGenreSchema = z.object({
 export const animeMusicSchema = z.object({
   order: z.number(),
   title: z.string(),
-  type: z.enum(['opening', 'ending']),
+  type: z.enum(['opening', 'ending', 'unknown']),
   /** Rango de episodios que cubre el tema (`1-30`), tal como lo publica MAL. */
   episodes: z.string().nullable(),
   url: z.url(),
@@ -84,9 +84,10 @@ export const animeFullDetailsSchema = z.object({
   title: z.string(),
   titles: z.array(animeTitleSchema),
   year: z.number(),
-  score: z.number(),
+  /** `null` when MAL has no score yet (same as the card payloads). */
+  score: z.number().nullable(),
   scoredBy: z.number(),
-  popularityRank: z.number(),
+  popularityRank: z.number().nullable(),
   /** Miembros con el anime en su lista. */
   members: z.number(),
   /** Miembros que lo marcaron como favorito (dato de MAL, solo en su web). */
@@ -117,14 +118,17 @@ export const animeFullDetailsSchema = z.object({
   source: z.string().nullable(),
   /** Global score rank (MAL). */
   rank: z.number().nullable(),
-  rating: z.string(),
-  season: z.string(),
+  /** `null` when the source has no age rating. */
+  rating: z.string().nullable(),
+  /** `null` when the source has no season. */
+  season: z.string().nullable(),
   background: z.string(),
   status: z.string(),
   genres: z.array(animeGenreSchema),
   themes: z.array(animeGenreSchema),
   demographics: z.array(animeGenreSchema),
-  synopsis: z.string(),
+  /** `null` when the source has no synopsis (the UI shows its own copy). */
+  synopsis: z.string().nullable(),
   /** YouTube id of the official trailer (the media list only carries proxy URLs). */
   trailerYoutubeId: z.string().nullable().optional(),
   media: z.array(animeMediaSchema),
@@ -135,7 +139,8 @@ export const animeFullDetailsSchema = z.object({
     })
   ),
   type: z.string(),
-  episodes: z.number(),
+  /** `null` while the episode count is unknown (e.g. airing). */
+  episodes: z.number().nullable(),
   music: z.object({
     openings: z.array(animeMusicSchema),
     endings: z.array(animeMusicSchema),

@@ -28,7 +28,7 @@ sha256sum anidev-dump-2026-12-15.dump
 docker compose up -d            # Postgres 18 + Dragonfly (+ Rustrak)
 docker compose cp anidev-dump-2026-12-15.dump postgres:/tmp/d.dump
 docker compose exec postgres pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner -j4 /tmp/d.dump
-bun run db:migrate              # no-op if the dump already has 0036/0037
+bun run db:migrate              # no-op if the dump already has 0036-0039
 ```
 
 Use the compose service name shown by `docker compose ps` if it is not `postgres`.
@@ -42,7 +42,7 @@ State in the dump:
 | `anime_media_hash` ok / failed | 512 648 / 519 |
 | still without a hash row | 11 137 (MAL 4 842, TheTVDB 3 504, AniList 2 120, TMDB 304, minor hosts 367) |
 | `image_search_learned_hash` | 0 rows |
-| Drizzle migrations applied | 38 (includes 0036, 0037) |
+| Drizzle migrations applied | 40 (includes 0036-0039; 0038/0039 are this feature's migrations, after master's 0036/0037) |
 
 ## 3. Finish the hash backfill
 

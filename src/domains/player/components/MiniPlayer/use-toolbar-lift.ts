@@ -1,10 +1,10 @@
 /**
- * Lifts the floating site toolbar while the mini-player sits on top of it.
+ * Lifts the scroll-top button while the mini-player sits on top of it.
  *
  * @module domains/player/components/MiniPlayer/use-toolbar-lift
  * @remarks
- * Publishes `--player-mini-lift` (px from the viewport bottom the toolbar must
- * clear) on `<html>`; the toolbar reads it in its `bottom`. It is `0px` when the
+ * Publishes `--player-mini-lift` (px from the viewport bottom the button must
+ * clear) on `<html>`; the button reads it in its `bottom`. It is `0px` when the
  * card is hidden, away from the bottom-right corner or replaced by the bar.
  */
 import { getToolbarLift } from '@player/utils/toolbar-lift'

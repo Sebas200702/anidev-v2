@@ -15,6 +15,12 @@ export interface MangaChapterItem {
   pageCount: number | null
   /** Provider ids in preference order. */
   providers: string[]
+  /** Collected volume from the metadata catalog, when known. */
+  volume?: number | null
+  /** First release date (`YYYY-MM-DD`) from the metadata catalog. */
+  publishedAt?: string | null
+  /** `/media` URL of the volume cover, else the manga cover. */
+  thumbnailUrl?: string
 }
 
 /** Chapter list of one language plus the hydration flag. */

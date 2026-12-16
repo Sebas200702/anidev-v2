@@ -14,6 +14,11 @@ import { config } from '@/config'
 import { buildCatalogHref } from '@utils/entity-route/catalog-href'
 import { MUSIC_COVER_WIDTH } from '@music/constants'
 
+const THEME_TYPE_BY_CODE: Record<string, AnimeMusic['type']> = {
+  OP: 'opening',
+  ED: 'ending',
+}
+
 const toThemeArtist = ({ name, malId }: AnimeThemeArtist) => ({
   name,
   imageUrl:
@@ -34,7 +39,8 @@ const toThemeArtist = ({ name, malId }: AnimeThemeArtist) => ({
  * @returns {@link AnimeMusic}[] with the theme `order` and site URLs
  *
  * @remarks
- * **Type mapping:** DB `OP` → `'opening'`, `ED` → `'ending'`.
+ * **Type mapping:** DB `OP` → `'opening'`, `ED` → `'ending'`, anything else (`UNK`) →
+ * `'unknown'` (same labels as the music cards).
  *
  * **Edge cases:**
  * - Missing title → `'Unknown Title'` for display and slug base
@@ -59,7 +65,7 @@ export const mapMusicListToAnimeMusic = (
   >
 ): AnimeMusic[] => {
   return musicList.map((m, index) => {
-    const type: AnimeMusic['type'] = m.type === 'ED' ? 'ending' : 'opening'
+    const type: AnimeMusic['type'] = THEME_TYPE_BY_CODE[m.type] ?? 'unknown'
     const url = `${config.baseUrl}${buildCatalogHref('music', m.id, m.title)}`
 
     return {

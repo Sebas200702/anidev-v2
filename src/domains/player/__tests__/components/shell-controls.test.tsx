@@ -6,7 +6,7 @@
  */
 import { dispatch, resetTransport } from '@player/commands'
 import { clearUpcoming } from '@player/components/QueueColumn/clear-upcoming'
-import { QueueControls } from '@player/components/QueueColumn/QueueControls'
+import { QueueCrossfade } from '@player/components/QueueColumn/QueueControls'
 import { MiniPlayerView } from '@player/components/MiniPlayer/MiniPlayerView'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -57,15 +57,7 @@ describe('queue "Up next" clear', () => {
 describe('English copy', () => {
   it('labels the queue crossfade slider in English', () => {
     const html = renderToStaticMarkup(
-      <QueueControls
-        isShuffle={false}
-        repeat="off"
-        crossfadeSeconds={0}
-        canCrossfade
-        onShuffle={vi.fn()}
-        onRepeat={vi.fn()}
-        onCrossfade={vi.fn()}
-      />
+      <QueueCrossfade crossfadeSeconds={0} onCrossfade={vi.fn()} />
     )
     expect(html).toContain('Crossfade')
     expect(html).not.toContain('Fundido')

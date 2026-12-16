@@ -9,6 +9,7 @@
 import EpisodeDockBarShowcase from '@player/components/EpisodeDockBar/EpisodeDockBarShowcase.astro'
 import EpisodeFullscreenBarShowcase from '@player/components/EpisodeFullscreenBar/EpisodeFullscreenBarShowcase.astro'
 import EpisodeOverlayShowcase from '@player/components/EpisodeOverlay/EpisodeOverlayShowcase.astro'
+import TouchControlsShowcase from '@player/components/TouchControls/TouchControlsShowcase.astro'
 import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
 import type { ShowcaseEntry } from '@components/showcase'
 import {
@@ -104,6 +105,47 @@ export const episodeShowcaseEntries: readonly ShowcaseEntry[] = [
       statusControl,
       { name: 'position', label: 'Position (s)', kind: 'number' },
       { name: 'isMuted', label: 'Muted', kind: 'boolean' },
+    ],
+    stageClass: 'max-w-4xl',
+  },
+  {
+    slug: 'touch-controls',
+    title: 'TouchControls',
+    owner: 'player',
+    summary:
+      'Fullscreen controls for touch screens: transport at the center, timeline at the bottom, exit and panels at the top. A tap shows or hides them, a double tap on a side seeks 10 s.',
+    component: TouchControlsShowcase,
+    fixture: {
+      title: episodeBarFixture.headline,
+      status: 'paused',
+      position: episodeBarFixture.position,
+      duration: episodeBarFixture.duration,
+      sections: episodeBarFixture.sections,
+      skippable: episodeBarFixture.skippable,
+      activeSection: episodeBarFixture.activeSection,
+      canPrevious: true,
+      canNext: true,
+      isMuted: false,
+      hasOwnCenter: false,
+      orientation: 'landscape',
+      artworkUrl: episodeItemFixture.artworkUrl,
+    },
+    controls: [
+      { name: 'title', label: 'Title', kind: 'text' },
+      statusControl,
+      {
+        name: 'orientation',
+        label: 'Orientation',
+        kind: 'select',
+        options: ['landscape', 'portrait'],
+      },
+      { name: 'position', label: 'Position (s)', kind: 'number' },
+      { name: 'isMuted', label: 'Muted', kind: 'boolean' },
+      {
+        name: 'hasOwnCenter',
+        label: 'Frame has its own center',
+        kind: 'boolean',
+      },
     ],
     stageClass: 'max-w-4xl',
   },

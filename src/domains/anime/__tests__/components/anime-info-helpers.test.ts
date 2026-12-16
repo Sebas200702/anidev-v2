@@ -81,6 +81,22 @@ describe('buildInfoRows', () => {
     expect(rows).toEqual([])
   })
 
+  it('hides every row whose value is null', () => {
+    const rows = buildInfoRows({
+      ...animeFullFixture,
+      type: 'Unknown',
+      episodes: null,
+      duration: null,
+      status: '',
+      airedFrom: null,
+      season: null,
+      source: null,
+      rating: null,
+      producers: [],
+    })
+    expect(rows).toEqual([])
+  })
+
   it('shows duration alone while the episode count is unknown', () => {
     const rows = buildInfoRows({ ...animeFullFixture, episodes: 0 })
     expect(rows).toContainEqual({ label: 'Episodes', value: '24 min per ep' })

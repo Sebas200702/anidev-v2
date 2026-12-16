@@ -1,6 +1,6 @@
 /**
  * AsideFooter — the keys of the settings aside as chips (Esc closes, ⌫ goes
- * back) and the shortcuts link; hidden below `md`.
+ * back) and the shortcuts link; hidden below `md` and on touch screens.
  *
  * @module domains/player/components/SettingsAside/AsideFooter
  */
@@ -26,7 +26,7 @@ export interface AsideFooterProps {
 /** Footer of the settings aside. */
 export function AsideFooter(props: Readonly<AsideFooterProps>) {
   return (
-    <footer className="font-label flex items-center gap-4 border-t border-border px-4 py-2.5 text-[10px] tracking-[0.14em] text-neutral-400 uppercase max-md:hidden">
+    <footer className="font-label flex items-center gap-4 border-t border-border px-3 py-2 text-[10px] tracking-[0.14em] text-neutral-400 uppercase max-md:hidden pointer-coarse:hidden">
       <span className="flex items-center gap-1.5">
         <Key>Esc</Key> close
       </span>

@@ -48,7 +48,7 @@ test.describe('character endpoints', () => {
       expect.objectContaining({
         medium: 'anime',
         malId: SEED_ANIME_MAL_ID,
-        role: 'main',
+        role: 'Main',
       })
     )
   })

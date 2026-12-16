@@ -62,6 +62,7 @@ describe('formatScore', () => {
 
   it('returns undefined for an unscored anime', () => {
     expect(formatScore(0)).toBeUndefined()
+    expect(formatScore(null)).toBeUndefined()
   })
 })
 

@@ -5,6 +5,7 @@
  */
 import type { CHARACTER_PAGE_TABS } from '@people/constants'
 import type { CharacterProfile } from '@people/types'
+import type { ResolvedLinks } from '@utils/rich-text'
 import type { CharacterSections } from '@people/utils/load-character-sections'
 
 /** One tab of the character page. */
@@ -19,4 +20,6 @@ export interface CharacterDetailsProps {
   tab: CharacterPageTab
   profile: CharacterProfile
   sections: CharacterSections
+  /** AniDev pages of the catalog links of the profile text, resolved by the page. */
+  descriptionLinks?: ResolvedLinks
 }

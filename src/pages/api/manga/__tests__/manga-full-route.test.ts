@@ -84,6 +84,20 @@ describe('GET /api/manga/:malId/full', () => {
     expect(getFull).toHaveBeenCalledWith(2)
   })
 
+  it('is edge-cacheable: user-independent, even with a language cookie', async () => {
+    const response = await fullRoute({
+      request: new Request('http://localhost/api/manga/2/full', {
+        headers: { cookie: 'manga-language=es' },
+      }),
+      params: { malId: '2' },
+      locals: {},
+    } as never)
+
+    expect(response.headers.get('cache-control')).toBe(
+      'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
+    )
+  })
+
   it('answers 404 for an unknown work', async () => {
     getFull.mockRejectedValue(
       new DomainError('MANGA_NOT_FOUND', 'Manga not found', { malId: 9 })

@@ -3,6 +3,8 @@
  *
  * @module domains/search/__tests__/repositories/home-trending-repository
  */
+import type { SQL } from 'drizzle-orm'
+import { PgDialect } from 'drizzle-orm/pg-core'
 import { InfraError } from '@shared/errors/app-error'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -31,6 +33,21 @@ const picks = [
   ['getMagazine', '[HOME_TRENDING]', () => repo.getMagazine()],
   ['getStaff', '[HOME_TRENDING]', () => repo.getStaff()],
 ] as const
+
+describe('homeTrendingRepository character pick', () => {
+  beforeEach(() => execute.mockReset())
+
+  it('applies the parental floor to the picked character', async () => {
+    execute.mockResolvedValueOnce({ rows: [] })
+    await repo.getCharacter()
+    const { sql } = new PgDialect().sqlToQuery(
+      execute.mock.calls[0]?.[0] as SQL
+    )
+    expect(sql).toContain('FROM manga_character mc')
+    expect(sql).toContain('ch.mal_id')
+    expect(sql).not.toContain('"character"."mal_id"')
+  })
+})
 
 describe('homeTrendingRepository', () => {
   beforeEach(() => execute.mockReset())

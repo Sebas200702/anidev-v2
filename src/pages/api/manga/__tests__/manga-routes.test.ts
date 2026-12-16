@@ -96,6 +96,20 @@ describe('GET /api/manga/:malId', () => {
     expect(getDetails).toHaveBeenCalledWith(1)
   })
 
+  it('is edge-cacheable: user-independent, even with a language cookie', async () => {
+    const response = await detailRoute({
+      request: new Request('http://localhost/api/manga/1', {
+        headers: { cookie: 'manga-language=es' },
+      }),
+      params: { malId: '1' },
+      locals: {},
+    } as never)
+
+    expect(response.headers.get('cache-control')).toBe(
+      'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
+    )
+  })
+
   it('answers 404 for an unknown work', async () => {
     getDetails.mockRejectedValue(
       new (await import('@shared/errors/app-error')).DomainError(

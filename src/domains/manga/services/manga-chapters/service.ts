@@ -1,5 +1,6 @@
 /**
- * Chapter list of a manga, grouped by chapter across providers.
+ * Chapter list of a manga, grouped by chapter across providers and enriched
+ * with the batch metadata catalog (title, volume, date, thumbnail).
  *
  * @module domains/manga/services/manga-chapters/service
  * @remarks
@@ -7,8 +8,10 @@
  * it is safe for the hydration polling endpoint. The pending flag fails open.
  */
 import { isMangaPending } from '../../cache/manga-source-state'
+import { mangaCatalogRepository } from '../../repositories/manga-catalog'
 import { mangaChapterRepository } from '../../repositories/manga-chapter'
 import type { MangaChapterSourceRow } from '../../repositories/manga-chapter'
+import { withCatalog } from './catalog'
 import { orderLanguages, pickLanguage } from './language'
 import type { MangaChapterItem, MangaChaptersState } from './types'
 
@@ -68,9 +71,12 @@ export const mangaChaptersService = {
     if (!pick) return { chapters: [], languages: [], pending }
 
     const languages = orderLanguages(summary, pick.chosen)
-    const rows = await mangaChapterRepository.getChapters(malId, pick.chosen)
+    const [rows, catalog] = await Promise.all([
+      mangaChapterRepository.getChapters(malId, pick.chosen),
+      mangaCatalogRepository.getChapters(malId),
+    ])
     return {
-      chapters: groupChapters(rows),
+      chapters: withCatalog(malId, groupChapters(rows), catalog),
       languages,
       pending,
       activeLanguage: pick.chosen,

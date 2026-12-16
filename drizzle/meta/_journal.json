@@ -257,15 +257,29 @@
     {
       "idx": 36,
       "version": "7",
-      "when": 1797365590690,
-      "tag": "0036_anime_media_hash",
+      "when": 1797306168596,
+      "tag": "0036_flat_sugar_man",
       "breakpoints": true
     },
     {
       "idx": 37,
       "version": "7",
-      "when": 1797368684111,
-      "tag": "0037_image_search_learned_hash",
+      "when": 1797357926962,
+      "tag": "0037_manga_chapter_metadata",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797430937491,
+      "tag": "0038_anime_media_hash",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797430938491,
+      "tag": "0039_image_search_learned_hash",
       "breakpoints": true
     }
   ]

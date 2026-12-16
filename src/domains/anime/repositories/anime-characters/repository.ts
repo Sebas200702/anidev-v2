@@ -7,7 +7,7 @@ import { db } from '@db/client'
 import { animeCharacter } from '@db/schemas/anime-relations'
 import { dbError } from '@shared/errors/db-errors'
 import type { AnimeCharacterDB } from '@anime/types'
-import { eq } from 'drizzle-orm'
+import { asc, eq, sql } from 'drizzle-orm'
 
 /**
  * Repository for querying anime-character relations.
@@ -15,7 +15,7 @@ import { eq } from 'drizzle-orm'
  * @remarks
  * **Table:** `anime_character` (`anime_id`, `character_id`, `role`)
  *
- * **SQL:** `SELECT * WHERE anime_id = ?`
+ * **SQL:** `SELECT * WHERE anime_id = ? ORDER BY role rank, character_id`
  *
  * **Empty vs null:** `[]` when no cast entries; character bodies come from
  * {@link characterRepository}.
@@ -40,6 +40,10 @@ export const animeCharacterRepository = {
         .select()
         .from(animeCharacter)
         .where(eq(animeCharacter.animeId, animeId))
+        .orderBy(
+          sql`CASE ${animeCharacter.role} WHEN 'Main' THEN 0 WHEN 'Supporting' THEN 1 ELSE 2 END`,
+          asc(animeCharacter.characterId)
+        )
     } catch (error) {
       throw dbError('[GET_CHARACTER_REFS_BY_ANIME_ID]', { animeId }, error)
     }

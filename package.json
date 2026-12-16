@@ -1,7 +1,7 @@
 {
   "name": "anidev-v2",
   "type": "module",
-  "version": "0.48.1",
+  "version": "0.51.0",
   "engines": {
     "node": ">=22.12.0"
   },

@@ -6,7 +6,7 @@
 import { db } from '@db/client'
 import { manga } from '@db/schemas/manga'
 import { dbError } from '@shared/errors/db-errors'
-import { and, countDistinct } from 'drizzle-orm'
+import { and, count } from 'drizzle-orm'
 import type { MangaDB, MangaFilters } from '@manga/types'
 import { buildMangaListConditions } from './filters'
 import { buildMangaListSort } from './sort'
@@ -18,8 +18,9 @@ import { buildMangaListSort } from './sort'
  * **Table:** `manga` (taxonomy filters are `IN` subqueries, so rows never
  * multiply and no `DISTINCT` is needed)
  *
- * The list mirrors the anime list: `LIMIT`/`OFFSET` pagination, a distinct
- * count for the total, and a whitelist of sortable fields. Taxonomy filters
+ * The list mirrors the anime list: `LIMIT`/`OFFSET` pagination, a plain
+ * `count(*)` for the total (`malId` is the primary key and filters are
+ * subqueries, so it equals a distinct count), and a whitelist of sortable fields. Taxonomy filters
  * arrive as **names** ("Action") and are resolved to the MAL ids of the
  * junction through a subquery.
  */
@@ -65,7 +66,7 @@ export const mangaListRepository = {
       const conditions = buildMangaListConditions(filters)
 
       const result = await db
-        .select({ value: countDistinct(manga.malId) })
+        .select({ value: count() })
         .from(manga)
         .where(conditions.length > 0 ? and(...conditions) : undefined)
 

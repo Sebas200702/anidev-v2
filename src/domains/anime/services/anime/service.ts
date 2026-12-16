@@ -42,7 +42,7 @@ export const animeService = {
    * @example
    * ```typescript
    * const { value: details, isStale } = await animeService.getAnimeDetails(5114)
-   * // { malId, title, genres, imageUrl, slug, watchUrl, ... }
+   * // { malId, title, genres, imageUrl, slug, ... }
    * ```
    */
   async getAnimeDetails(malId: number): Promise<StaleResult<AnimeDetails>> {

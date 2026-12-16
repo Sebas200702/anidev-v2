@@ -35,7 +35,7 @@ import {
 import { PERSON_TAB_ICONS } from './tab-icons'
 import type { PersonDetailsProps as Props } from './types'
 
-const { tab, profile, sections } = Astro.props as Props
+const { tab, profile, sections, descriptionLinks } = Astro.props as Props
 const { stats } = sections
 const name = formatPersonName(profile.name)
 const { facts, prose } = getPersonAbout(profile)
@@ -85,5 +85,5 @@ const languages = (stats?.languages ?? []).map(({ language }) => ({
       )
     }
   </Fragment>
-  <PersonPanel tab={tab} profile={profile} sections={sections} prose={prose} />
+  <PersonPanel tab={tab} profile={profile} sections={sections} prose={prose} links={descriptionLinks} />
 </EntityPage>

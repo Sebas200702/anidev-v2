@@ -59,4 +59,34 @@ describe('renderPage', () => {
       '/manga/2/chapter/9'
     )
   })
+
+  it('shows the volume thumbnail and the release date', () => {
+    const root = mount()
+    renderPage(
+      root,
+      [
+        {
+          id: 7,
+          number: 1,
+          title: 'Dog & Chainsaw',
+          pageCount: 55,
+          volume: 1,
+          publishedAt: '2018-12-03',
+          thumbnailUrl: '/media/manga/2/volume/1?w=96',
+        },
+        { id: 6, number: 2, title: null, pageCount: null },
+      ],
+      1
+    )
+    const [first, second] = [...root.querySelectorAll('li a')]
+    const image = first?.querySelector('img')
+    expect(image?.getAttribute('src')).toBe('/media/manga/2/volume/1?w=96')
+    expect(image?.getAttribute('alt')).toBe('')
+    expect(image?.getAttribute('loading')).toBe('lazy')
+    const time = first?.querySelector('time')
+    expect(time?.getAttribute('datetime')).toBe('2018-12-03')
+    expect(time?.textContent).toBe('Dec 3, 2018')
+    expect(second?.querySelector('img')).toBeNull()
+    expect(second?.querySelector('time')).toBeNull()
+  })
 })

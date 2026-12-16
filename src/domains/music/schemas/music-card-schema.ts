@@ -14,11 +14,13 @@ import { z } from 'zod'
  * | Field | Rule |
  * |-------|------|
  * | `name` | `z.string()` |
- * | `malId` | `z.number()` |
+ * | `id` | `z.number()` — internal artist id (the `/artist/:id` key) |
+ * | `malId` | `z.number().nullable()` — linked MAL staff id |
  */
 export const musicCardArtistSchema = z.object({
+  id: z.number(),
   name: z.string(),
-  malId: z.number(),
+  malId: z.number().nullable(),
 })
 
 /**

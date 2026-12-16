@@ -8,12 +8,19 @@
  */
 import { useClickGesture } from '@player/components/EpisodeOverlay/use-click-gesture'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
+import { useIsTouch } from '@player/components/TouchControls'
 import { playbackControls } from '@player/services/coordinator'
 import { createPortal } from 'react-dom'
 
 /** Play-or-pause button covering the picture, portalled into `target`. */
-export function MusicVideoSurface({ target }: { target: HTMLElement }) {
+export function MusicVideoSurface({
+  target,
+  isFullscreen,
+}: Readonly<{ target: HTMLElement; isFullscreen?: boolean }>) {
+  const isTouch = useIsTouch()
   const onClick = useClickGesture(playbackControls.toggle, toggleFullscreen)
+  // Fullscreen on touch: TouchControls owns the taps and never pauses.
+  if (isFullscreen && isTouch) return null
   return createPortal(
     <button
       type="button"

@@ -32,10 +32,10 @@ export const HEADER_MAX_SHRINK = 96
 
 /** Catalog links in the main bar, in display order. */
 export const HEADER_NAV = [
-  { label: 'Anime', href: '/search/anime' },
-  { label: 'Manga', href: '/search/manga' },
-  { label: 'Music', href: '/search/music' },
-  { label: 'Characters', href: '/search/characters' },
+  { label: 'Anime', href: '/search/anime', icon: 'anime' },
+  { label: 'Manga', href: '/search/manga', icon: 'manga' },
+  { label: 'Music', href: '/search/music', icon: 'music' },
+  { label: 'Characters', href: '/search/characters', icon: 'characters' },
 ] as const
 
 /** Keyboard focus ring shared by the header's links and account button. */

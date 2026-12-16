@@ -8,7 +8,7 @@ import { Header } from '@components/header'
 import type { ShowcaseEntry } from './types'
 
 /**
- * Masthead, footer, toolbar and the shell's overlays.
+ * Masthead, footer, tab bar, scroll-top button and the shell's overlays.
  *
  * @remarks
  * All flagged `renderedByShell`: the page already renders them, and a second
@@ -46,10 +46,21 @@ export const shellShowcaseEntries: readonly ShowcaseEntry[] = [
     renderedByShell: true,
   },
   {
-    slug: 'toolbar',
-    title: 'Toolbar',
+    slug: 'bottom-nav',
+    title: 'BottomNav',
     owner: 'shared',
-    summary: 'Zero-JS shell actions; already live in the corner of this page.',
+    summary:
+      'Mobile tab bar (below md): hides on scroll down. Resize the window to see it.',
+    fixture: {},
+    controls: [],
+    renderedByShell: true,
+  },
+  {
+    slug: 'scroll-top',
+    title: 'ScrollTop',
+    owner: 'shared',
+    summary:
+      'Back-to-top button with a reading-progress rail; scroll this page a viewport.',
     fixture: {},
     controls: [],
     renderedByShell: true,

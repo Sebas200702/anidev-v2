@@ -27,3 +27,6 @@ export const isMagazineIdsInRange = (value: string): boolean =>
 
 /** Synopsis the mapper uses when the catalog has none; pages hide it. */
 export const MANGA_NO_SYNOPSIS = 'No synopsis available.'
+
+/** Longest free-text filter value (`query`, `genre`, `theme`…). */
+export const MANGA_FILTER_TEXT_MAX_LENGTH = 100
