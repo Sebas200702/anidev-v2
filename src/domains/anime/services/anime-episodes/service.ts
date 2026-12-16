@@ -31,6 +31,7 @@ import {
 } from './helpers'
 import { loadEpisodeMeta } from './episode-meta'
 import { buildPlaybackLanguages } from './playback-languages'
+import { startResolveIfEmpty } from './playback-resolve'
 
 const setStale = <T>(key: string, value: T) =>
   cacheSet(key, value, { ttlSeconds: CacheTtl.Stale })
@@ -164,7 +165,9 @@ export const animeEpisodesService = {
    * endpoint when it activates, and polls while they hydrate. The page only
    * keeps that endpoint fed: when the episode has no sources a provider
    * refresh starts (not awaited), otherwise the usual cooldown-gated
-   * background refresh runs.
+   * background refresh runs. The page HTML is edge-cached, so this is only a
+   * best-effort warm-up: the playback endpoint also starts a resolve for an
+   * episode without sources.
    *
    * @param malId - Parent anime MAL ID
    * @param number - Episode number
@@ -191,10 +194,13 @@ export const animeEpisodesService = {
    * Loads only the playback of one episode, for the player's polling.
    *
    * @remarks
-   * Cheap on purpose: no metadata cache and it never forces a refresh. It only
-   * follows a resolve that is still running (`pending`), asking the scraper
-   * for its latest snapshot. Signed URLs are minted fresh, so callers must
-   * not cache it.
+   * Cheap on purpose: no metadata cache. It follows a resolve that is still
+   * running (`pending`), asking the scraper for its latest snapshot. When the
+   * episode has no sources and nothing is pending it starts the resolve itself
+   * (cooldown-gated, never awaited) and answers `pending: true` so the player
+   * polls: the edge-cached watch page may never reach the app, so this
+   * endpoint is the reliable trigger. Signed URLs are minted fresh, so callers must not cache
+   * it.
    *
    * @param malId - Parent anime MAL ID
    * @param number - Episode number
@@ -231,13 +237,20 @@ export const animeEpisodesService = {
         PRIMARY_SOURCE_WAIT_MS
       )
     }
+    const started =
+      !wasPending &&
+      (await startResolveIfEmpty({
+        malId,
+        episodeNumber: number,
+        episodeId: row.id,
+      }))
     const [playback, pending] = await Promise.all([
       streamingService.getEpisodePlayback(row.id),
       wasPending ? isPlaybackPending(row.id) : false,
     ])
     return {
       playback: { ...playback, languages: buildPlaybackLanguages(playback) },
-      pending,
+      pending: pending || started,
     }
   },
 }
