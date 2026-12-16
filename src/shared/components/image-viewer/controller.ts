@@ -40,8 +40,8 @@ export const openViewer = (options: OpenViewerOptions): void => {
   if (!refs) return
   const { frame, stage, image } = refs
   const view = createViewState(refs)
+  const onResize = () => view.set({})
   let current = options.index
-
   const announce = (message: string) => {
     refs.status.textContent = message
   }
@@ -51,7 +51,7 @@ export const openViewer = (options: OpenViewerOptions): void => {
     setState: (state) => {
       frame.dataset.state = state
     },
-    onResize: () => view.set({}),
+    onResize,
     onError: () => announce(VIEWER_MESSAGES.error),
   })
 
@@ -69,7 +69,6 @@ export const openViewer = (options: OpenViewerOptions): void => {
   }
 
   const close = () => dialog.close()
-
   const zoomBy = (direction: 1 | -1) => {
     view.set({ zoom: stepZoom(view.get().zoom, direction) })
     announce(`Zoom ${formatZoom(view.get().zoom)}`)
@@ -115,7 +114,6 @@ export const openViewer = (options: OpenViewerOptions): void => {
     event.preventDefault()
     actions[action]()
   }
-  const onResize = () => view.set({})
 
   const disposeGestures = bindGestures({
     stage,

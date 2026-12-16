@@ -86,8 +86,7 @@ export const bindGestures = (host: GestureHost): (() => void) => {
       // A mostly vertical move is not a swipe, unless one already started.
       if (swipeX === undefined && Math.abs(dx) <= Math.abs(dy)) return
       swipeX = dx
-      host.swipe(dx)
-      return
+      return host.swipe(dx)
     }
     setDragging(true)
     setView({ pan: { x: drag.origin.x + dx, y: drag.origin.y + dy } })
