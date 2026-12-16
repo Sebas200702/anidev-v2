@@ -84,9 +84,8 @@ Related. Overview is `/anime/{malId}/{slug}`; every other tab is
 #### Scenario: Full media gallery
 
 - **WHEN** the Media tab renders
-- **THEN** every asset of the anime is rendered, revealed about 24 at a time
-  by a "Show more (N)" button (each page ends on a whole bento row; hidden
-  tiles download nothing), with filter chips "All · Posters · Backgrounds ·
+- **THEN** every asset of the anime is shown in one bento grid of mixed sizes
+  (images download as they near the viewport), with filter chips "All · Posters · Backgrounds ·
   Banners · Art & logos · Videos" (only types present, each with its count);
   clear art, logos and icons are shown whole (`object-contain`), not cropped
 

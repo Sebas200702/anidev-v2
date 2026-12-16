@@ -10,7 +10,8 @@
  * also keeps twin posters apart.
  */
 import { isVideoMedia } from './helpers'
-import { hasWholeRows } from './pages'
+import { buildMosaic } from './mosaic'
+import { hasWholeRows } from './packing'
 import type { BentoTile, GalleryItem, TileShape } from './types'
 
 const kindOf = ({ mediaType }: GalleryItem): string => mediaType.toLowerCase()
@@ -41,12 +42,12 @@ const findFeatured = (items: GalleryItem[]): GalleryItem | undefined =>
 const isEven = (count: number) => count % 2 === 0
 
 /**
- * Orders tiles in `tall, wide, tall, wide` bands — the only mix that packs a
- * 4-column (and the 2-column mobile) grid without holes: two posters flank
- * two stacked wide tiles. A lone leftover poster becomes a 2×2 block beside
- * two stacked wide tiles, a lone leftover wide tile one beside two posters;
- * other leftover wide tiles pair up per row, leftover
- * posters close the grid, base tiles go last.
+ * Orders tiles in `tall, wide, tall, wide` bands: two posters flank two
+ * stacked wide tiles, which packs a 4-column (and the 2-column mobile) grid
+ * without holes. A lone leftover poster becomes a 2×2 block beside two stacked
+ * wide tiles, a lone leftover wide tile a full-width strip. Other wide tiles
+ * pair up per row, the remaining posters form a {@link buildMosaic}, base
+ * tiles go last.
  */
 const orderInBands = (tiles: BentoTile[]): BentoTile[] => {
   const tall = tiles.filter(({ shape }) => shape === 'tall')
@@ -62,22 +63,26 @@ const orderInBands = (tiles: BentoTile[]): BentoTile[] => {
   ]).flat()
   const restWide = wide.slice(bands * 2)
   const restTall = tall.slice(bands * 2)
-  // A lone poster cannot pair: as a 2×2 block beside two stacked wide tiles
-  // it still closes a band.
-  const lone =
+  const block =
     !isEven(restTall.length) && restWide.length >= 2
-      ? [{ ...restTall[0], shape: 'block' as const }, ...restWide.splice(0, 2)]
+      ? [
+          { ...restTall.splice(0, 1)[0], shape: 'block' as const },
+          ...restWide.splice(0, 2),
+        ]
       : []
-  const spareTall = lone.length > 0 ? restTall.slice(1) : restTall
-  // Likewise a lone wide tile: as a block beside two posters.
-  const loneWide =
-    !isEven(restWide.length) && spareTall.length >= 2
-      ? restWide.pop()
-      : undefined
-  const closing = loneWide
-    ? [{ ...loneWide, shape: 'block' as const }, ...spareTall.splice(0, 2)]
-    : []
-  return [...banded, ...lone, ...restWide, ...closing, ...spareTall, ...base]
+  const strip = isEven(restWide.length)
+    ? []
+    : restWide.splice(-1).map((tile) => ({ ...tile, shape: 'strip' as const }))
+  const [firstBand = [], ...otherBands] = buildMosaic(restTall)
+  return [
+    ...banded,
+    ...block,
+    ...restWide,
+    ...firstBand,
+    ...strip,
+    ...otherBands.flat(),
+    ...base,
+  ]
 }
 
 /** Longest prefix of at most `limit` tiles that leaves no grid holes. */

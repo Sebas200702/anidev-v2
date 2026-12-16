@@ -18,8 +18,9 @@ import {
   stepZoom,
   wrapIndex,
 } from './helpers'
+import { createImageLoader } from './loader'
 import { getViewerRefs } from './refs'
-import type { StageState, ViewerAction, ViewerItem } from './types'
+import type { ViewerAction, ViewerItem } from './types'
 import { createViewState, FITTED_VIEW } from './view'
 
 /** What the trigger hands over when an anchor is clicked. */
@@ -39,37 +40,30 @@ export const openViewer = (options: OpenViewerOptions): void => {
   const { frame, stage, image } = refs
   const view = createViewState(refs)
   let current = options.index
-  let loadToken = 0
 
   const announce = (message: string) => {
     refs.status.textContent = message
   }
 
-  const setState = (state: StageState) => {
-    frame.dataset.state = state
-  }
+  const loader = createImageLoader({
+    image,
+    setState: (state) => {
+      frame.dataset.state = state
+    },
+    onResize: () => view.set({}),
+    onError: () => announce(VIEWER_MESSAGES.error),
+  })
 
   const show = (index: number) => {
     current = wrapIndex(index, items.length)
     const item = items[current]
     if (!item) return
-    const token = ++loadToken
     view.set(FITTED_VIEW)
-    setState('loading')
     refs.heading.textContent = item.title
     refs.counter.textContent = formatCounter(current, items.length)
     refs.fallback.href = item.src
-    image.onload = () => {
-      if (token === loadToken) setState('ready')
-    }
-    image.onerror = () => {
-      if (token !== loadToken) return
-      setState('error')
-      announce(VIEWER_MESSAGES.error)
-    }
     image.alt = item.title
-    image.src = item.src
-    if (image.complete && image.naturalWidth > 0) setState('ready')
+    loader.load(item)
     announce(`${item.title}, image ${current + 1} of ${items.length}`)
   }
 
@@ -134,8 +128,7 @@ export const openViewer = (options: OpenViewerOptions): void => {
     window.removeEventListener('resize', onResize)
     document.removeEventListener('astro:before-swap', onSwap)
     document.documentElement.classList.remove(SCROLL_LOCK_CLASS)
-    loadToken += 1
-    image.removeAttribute('src')
+    loader.stop()
     opener.focus()
   }
   dialog.addEventListener('close', onClose, { once: true })

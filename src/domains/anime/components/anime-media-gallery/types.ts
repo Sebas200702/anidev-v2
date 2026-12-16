@@ -30,9 +30,16 @@ export interface GalleryFilter {
 
 /**
  * Bento tile shape, in grid cells (columns × rows):
- * `featured` 2×2, `tall` 1×2, `wide` 2×1, `base` 1×1.
+ * `featured` 4×2, `strip` 4×1, `big` 2×4, `block` 2×2, `tall` 1×2, `wide` 2×1, `base` 1×1.
  */
-export type TileShape = 'featured' | 'block' | 'tall' | 'wide' | 'base'
+export type TileShape =
+  | 'featured'
+  | 'strip'
+  | 'big'
+  | 'block'
+  | 'tall'
+  | 'wide'
+  | 'base'
 
 /** One gallery item with the shape it takes in the bento grid. */
 export interface BentoTile {

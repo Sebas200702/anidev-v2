@@ -16,6 +16,8 @@ export interface ImageViewerProps {
 export interface ViewerItem {
   /** Full-size image URL (the anchor's `href`). */
   src: string
+  /** Copy the page already loaded, shown until the full size arrives. */
+  previewSrc?: string
   title: string
   downloadName: string
 }
@@ -25,6 +27,7 @@ export interface ViewerAnchorDescriptor {
   href: string
   title?: string
   downloadName?: string
+  previewSrc?: string
   /** False when the anchor is inside `[hidden]` or has no client rects. */
   isRendered: boolean
 }

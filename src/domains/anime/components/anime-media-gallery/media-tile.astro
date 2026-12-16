@@ -6,8 +6,7 @@
  * @remarks
  * `shape` sets the grid span ({@link TILE_SPAN_CLASSES}); the image fills the
  * cell with `object-cover` (transparent clear art, logos and icons use
- * `object-contain` with padding so they are not cropped). Tiles past the first
- * `page` render `hidden`; the gallery script reveals them. Images are viewer items (`data-viewer-group`) whose `href` is the
+ * `object-contain` with padding so they are not cropped). Images are viewer items (`data-viewer-group`) whose `href` is the
  * full-size file, so without JS the link still opens it. Videos have no
  * thumbnail, so they reuse the anime banner under a play glyph. A YouTube
  * trailer is a launcher: the click plays it in the persistent player (Shift
@@ -19,7 +18,7 @@ import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
 import { IconExternalLink, IconPlayerPlay } from '@tabler/icons-react'
 import { getDownloadName } from './bento'
-import { MEDIA_TYPE_LABELS, TILE_SPAN_CLASSES, VIEWER_GROUP } from './constants'
+import { MEDIA_TYPE_LABELS, TILE_SIZES, TILE_SPAN_CLASSES, VIEWER_GROUP } from './constants'
 import {
   getMediaCategory,
   getTileTrailerId,
@@ -33,13 +32,13 @@ interface Props {
   shape: TileShape
   title: string
   backdropUrl: string
-  /** 1-based reveal page; tiles past page 1 start hidden. */
-  page: number
+  /** Show a blurred preview while the image loads. */
+  hasPreview: boolean
   /** The anime's catalog trailer id (the media list only has proxy URLs). */
   trailerYoutubeId?: string | null
 }
 
-const { item, shape, title, backdropUrl, page, trailerYoutubeId } =
+const { item, shape, title, backdropUrl, hasPreview, trailerYoutubeId } =
   Astro.props as Props
 const isVideo = isVideoMedia(item)
 const kindLabel = isVideo
@@ -77,9 +76,7 @@ const linkProps = trailerRef
 
 <li
   data-media-kind={getMediaCategory(item)}
-  data-media-page={page}
   data-tile-shape={shape}
-  hidden={page > 1}
   class:list={['relative min-w-0', TILE_SPAN_CLASSES[shape]]}
 >
   <Tag
@@ -89,9 +86,9 @@ const linkProps = trailerRef
   >
     <Picture
       imageUrl={imageUrl}
-      smallImageUrl={toLqipUrl(imageUrl)}
-      sizes="(min-width: 768px) 33vw, 50vw"
-      widths={[320, 480, 640, 960]}
+      smallImageUrl={hasPreview ? toLqipUrl(imageUrl) : ''}
+      sizes={TILE_SIZES[shape] ?? '(min-width: 768px) 33vw, 50vw'}
+      widths={[320, 480, 640, 960, 1280]}
       imageStyles={`h-full w-full transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none ${isArt ? '*:object-contain! *:p-4' : ''}`}
       alt=""
     />
