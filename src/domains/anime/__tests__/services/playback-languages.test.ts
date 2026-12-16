@@ -186,6 +186,19 @@ describe('buildPlaybackLanguages', () => {
       ])
     })
 
+    it('puts the sources with their own track before those that borrow one', () => {
+      const languages = buildPlaybackLanguages({
+        sub: sources,
+        dub: [],
+        subtitles: [
+          track(1, 'pl', 'Polski', 'bee'),
+          track(2, 'pl', 'Polski', 'opensubtitles'),
+        ],
+      })
+
+      expect(languages[0]?.sources).toEqual(['3', '1', '2'])
+    })
+
     it('lets a track no source owns play on every softsub source', () => {
       const languages = buildPlaybackLanguages({
         sub: sources,
