@@ -3,6 +3,21 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.52.4](https://github.com/Sebas200702/anidev-v2/compare/v0.52.3...v0.52.4) (2026-12-16)
+
+### Bug Fixes
+
+- **media:** throttle upstream streams and recover playback on seek ([60668f6](https://github.com/Sebas200702/anidev-v2/commit/60668f68773100853a80b70b6f15d7dcdffae617))
+- **search:** carry the shelf era into View all with a year range filter ([c2d5759](https://github.com/Sebas200702/anidev-v2/commit/c2d575921bfb7c7264be65ea516d7bf8d852345c))
+
+### Continuous Integration
+
+- publish images to GHCR and pull base images from mirror.gcr.io ([1d87602](https://github.com/Sebas200702/anidev-v2/commit/1d87602f1950d34c2aa0c6f0002f768afd1385aa))
+- pull the e2e postgres image from mirror.gcr.io ([4013317](https://github.com/Sebas200702/anidev-v2/commit/4013317e8c306fb524d4f0311f378018bdf8ce6e))
+- pull the e2e postgres image from mirror.gcr.io ([3103610](https://github.com/Sebas200702/anidev-v2/commit/31036108050c0c92045575168ca761ed265102a3))
+- pull the e2e postgres image from the ECR Public mirror ([47e4010](https://github.com/Sebas200702/anidev-v2/commit/47e401052be211d0a8650a268a59ac5a8ada074a))
+- pull the e2e postgres image from the ECR Public mirror ([dece431](https://github.com/Sebas200702/anidev-v2/commit/dece431326589cad1d7956dc163bb7680d5affaa))
+
 ## [0.52.3](https://github.com/Sebas200702/anidev-v2/compare/v0.52.2...v0.52.3) (2026-12-16)
 
 ### Bug Fixes
