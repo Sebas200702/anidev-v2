@@ -175,6 +175,8 @@ Look-alike hosts (`movietop.cc.evil.com`) never inherit a profile.
 
 ### Requirement: Media gallery
 
-`/manga/:malId/:slug/media` shows every volume cover (`manga_volume_info`) and
-the banner of a work; each opens in the image viewer. The tab exists only when
-there is an image to show, and adult works have no page at all.
+`/manga/:malId/:slug/media` shows every image of a work in the same "Media
+gallery" as the anime page: banners, volume covers (`manga_volume_info`,
+labelled `Vol. N`) and the other covers of `manga_media`. An image stored twice
+is shown once. The tab exists only when there is an image to show, and adult
+works have no page at all.

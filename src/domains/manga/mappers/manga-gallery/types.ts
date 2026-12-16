@@ -4,16 +4,7 @@
  * @module domains/manga/mappers/manga-gallery/types
  */
 
-/** Cover of one collected volume. */
-export interface MangaVolumeCover {
-  volume: number
-  url: string
-}
+import type { AnimeMediaItem } from '@anime/types'
 
-/** Images of the manga page's Media tab. */
-export interface MangaGallery {
-  /** Ascending by volume. */
-  covers: MangaVolumeCover[]
-  /** The largest banner; absent when none is stored. */
-  bannerUrl?: string
-}
+/** One image of the gallery; `label` names its volume. */
+export type MangaGalleryItem = AnimeMediaItem & { label?: string }

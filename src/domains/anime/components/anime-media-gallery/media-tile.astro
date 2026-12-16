@@ -17,7 +17,6 @@
  */
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
-import type { AnimeMediaItem } from '@anime/types'
 import { IconExternalLink, IconPlayerPlay } from '@tabler/icons-react'
 import { getDownloadName } from './bento'
 import { MEDIA_TYPE_LABELS, TILE_SPAN_CLASSES, VIEWER_GROUP } from './constants'
@@ -27,10 +26,10 @@ import {
   isTransparentArt,
   isVideoMedia,
 } from './helpers'
-import type { TileShape } from './types'
+import type { GalleryItem, TileShape } from './types'
 
 interface Props {
-  item: AnimeMediaItem
+  item: GalleryItem
   shape: TileShape
   title: string
   backdropUrl: string
@@ -45,7 +44,8 @@ const { item, shape, title, backdropUrl, page, trailerYoutubeId } =
 const isVideo = isVideoMedia(item)
 const kindLabel = isVideo
   ? 'Trailer'
-  : (MEDIA_TYPE_LABELS[item.mediaType.toLowerCase()] ??
+  : (item.label ??
+    MEDIA_TYPE_LABELS[item.mediaType.toLowerCase()] ??
     `${item.mediaType.charAt(0).toUpperCase()}${item.mediaType.slice(1)}`)
 const isArt = isTransparentArt(item)
 const imageUrl = isVideo ? backdropUrl : item.url

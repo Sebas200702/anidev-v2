@@ -27,6 +27,7 @@ export const VIEWER_GROUP = 'anime-media'
 /** Chip labels, in the order the chips render. */
 export const MEDIA_CATEGORY_LABELS: Record<MediaCategory, string> = {
   posters: 'Posters',
+  covers: 'Covers',
   backgrounds: 'Backgrounds',
   banners: 'Banners',
   art: 'Art & logos',
@@ -36,6 +37,8 @@ export const MEDIA_CATEGORY_LABELS: Record<MediaCategory, string> = {
 /** Asset types with their own category; any other image type is `art`. */
 export const MEDIA_TYPE_CATEGORIES: Record<string, MediaCategory> = {
   poster: 'posters',
+  cover: 'covers',
+  volume: 'covers',
   background: 'backgrounds',
   banner: 'banners',
   trailer: 'videos',

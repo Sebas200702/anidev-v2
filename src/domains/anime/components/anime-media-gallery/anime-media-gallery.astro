@@ -4,10 +4,10 @@
  *
  * @module domains/anime/components/anime-media-gallery
  * @remarks
- * Bento grid (2 → 4 columns, fixed row height, `grid-flow-dense`): the
+ * Used by the anime and the manga pages. Bento grid (2 → 4 columns, fixed row height, `grid-flow-dense`): the
  * featured item is 2×2, posters tall, banners/videos wide — shapes come from
  * {@link buildBentoTiles}. Image tiles open the shared image viewer; videos
- * open the trailer externally. Filter chips (All, Posters, Backgrounds,
+ * open the trailer externally. Filter chips (All, Posters, Covers, Backgrounds,
  * Banners, Art & logos, Videos) only appear in the full gallery (no `limit`)
  * and only for types that have items.
  * `limit` trims the grid (Overview summary) and `viewAllHref` links to the
@@ -23,16 +23,16 @@
  */
 import ImageViewer from '@components/image-viewer/image-viewer.astro'
 import { DetailSection } from '@anime/components/detail-section'
-import type { AnimeMediaItem } from '@anime/types'
 import { buildBentoTiles } from './bento'
 import { getGalleryFilters } from './helpers'
 import MediaTile from './media-tile.astro'
 import { MEDIA_PAGE_SIZE, VIEWER_GROUP } from './constants'
 import { assignPages } from './pages'
+import type { GalleryItem } from './types'
 
 interface Props {
-  media: AnimeMediaItem[]
-  /** Anime title, for tile labels. */
+  media: GalleryItem[]
+  /** Work title, for tile labels. */
   title: string
   /** Image shown behind video tiles (they carry no thumbnail). */
   backdropUrl: string

@@ -5,9 +5,13 @@
  */
 import type { AnimeMediaItem } from '@anime/types'
 
+/** A gallery image; `label` replaces the type name (`Vol. 3`). */
+export type GalleryItem = AnimeMediaItem & { label?: string }
+
 /** Gallery category of an asset; also the `data-media-kind` of its tile. */
 export type MediaCategory =
   | 'posters'
+  | 'covers'
   | 'backgrounds'
   | 'banners'
   | 'art'
@@ -32,6 +36,6 @@ export type TileShape = 'featured' | 'block' | 'tall' | 'wide' | 'base'
 
 /** One gallery item with the shape it takes in the bento grid. */
 export interface BentoTile {
-  item: AnimeMediaItem
+  item: GalleryItem
   shape: TileShape
 }

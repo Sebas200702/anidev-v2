@@ -6,7 +6,6 @@
 import type { ShowcaseLoadOptions } from '@components/showcase'
 import { mangaChaptersService } from '../services/manga-chapters'
 import { mangaFullService } from '../services/manga-full'
-import { mangaPageService } from '../services/manga-page'
 
 const DEFAULT_MANGA_ID = 2
 
@@ -25,12 +24,4 @@ export const loadMangaChapterList = async ({
   const malId = recordId ?? DEFAULT_MANGA_ID
   const state = await mangaChaptersService.list(malId)
   return { malId, state, language: state.chapters[0]?.language }
-}
-
-/** Volume covers and banner of a real manga, honoring `?id=`. */
-export const loadMangaGallery = async ({ recordId }: ShowcaseLoadOptions) => {
-  const { value } = await mangaPageService.getMangaPage(
-    recordId ?? DEFAULT_MANGA_ID
-  )
-  return { title: value.full.title, gallery: value.gallery }
 }

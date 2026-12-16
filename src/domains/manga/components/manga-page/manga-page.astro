@@ -8,8 +8,8 @@
  * {@link EntityPage} layout: hero (cover, score box), tab bar, the active
  * tab and the aside (Information, Genres, Themes, Demographics), which stays
  * on every tab. Overview summarises every section with a "View all" link to
- * its tab; the other tabs render one section complete. Synopsis, cast, staff
- * and related reuse the anime detail page's sections, fed by the manga
+ * its tab; the other tabs render one section complete. Synopsis, media, cast,
+ * staff and related reuse the anime detail page's sections, fed by the manga
  * mappers. A section without data renders nothing.
  *
  * Slot: `actions` (hero action row).
@@ -22,6 +22,7 @@
  * ```
  */
 import { AnimeCast } from '@anime/components/anime-cast'
+import { AnimeMediaGallery } from '@anime/components/anime-media-gallery'
 import { AnimeStaffList } from '@anime/components/anime-staff-list'
 import { AnimeSynopsis } from '@anime/components/anime-synopsis'
 import {
@@ -32,7 +33,6 @@ import {
 } from '@components/entity-page'
 import { MANGA_NO_SYNOPSIS } from '@manga/constants'
 import { MangaChapterList } from '@manga/components/manga-chapter-list'
-import { MangaMediaGallery } from '@manga/components/manga-media-gallery'
 import { MangaRelated } from '@manga/components/manga-related'
 import { buildPublicationRows } from '@manga/utils/manga-detail-view'
 import {
@@ -123,7 +123,11 @@ const taxonomy = [
   }
   {
     tab === 'media' && (
-      <MangaMediaGallery title={full.title} gallery={page.gallery} />
+      <AnimeMediaGallery
+        media={page.media}
+        title={full.title}
+        backdropUrl={page.backdropUrl ?? ''}
+      />
     )
   }
   {

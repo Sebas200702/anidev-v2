@@ -5,18 +5,17 @@
  * @remarks
  * Shapes follow each image's real aspect so crops stay small: the featured
  * item (first trailer, else first banner) is a wide hero (4×2 from md),
- * posters (2:3) are tall, backgrounds, banners and videos (16:9 or wider) are
+ * posters and manga covers (2:3) are tall, backgrounds, banners and videos (16:9 or wider) are
  * wide. The rest is ordered in bands that pack the grid without holes, which
  * also keeps twin posters apart.
  */
-import type { AnimeMediaItem } from '@anime/types'
 import { isVideoMedia } from './helpers'
 import { hasWholeRows } from './pages'
-import type { BentoTile, TileShape } from './types'
+import type { BentoTile, GalleryItem, TileShape } from './types'
 
-const kindOf = ({ mediaType }: AnimeMediaItem): string =>
-  mediaType.toLowerCase()
+const kindOf = ({ mediaType }: GalleryItem): string => mediaType.toLowerCase()
 
+const TALL_KINDS = new Set(['poster', 'cover', 'volume'])
 const WIDE_KINDS = new Set(['background', 'banner'])
 
 /**
@@ -29,14 +28,14 @@ const WIDE_KINDS = new Set(['background', 'banner'])
  * getTileShape(poster) // 'tall'
  * ```
  */
-export const getTileShape = (item: AnimeMediaItem): TileShape => {
+export const getTileShape = (item: GalleryItem): TileShape => {
   if (isVideoMedia(item)) return 'wide'
   const kind = kindOf(item)
-  if (kind === 'poster') return 'tall'
+  if (TALL_KINDS.has(kind)) return 'tall'
   return WIDE_KINDS.has(kind) ? 'wide' : 'base'
 }
 
-const findFeatured = (items: AnimeMediaItem[]): AnimeMediaItem | undefined =>
+const findFeatured = (items: GalleryItem[]): GalleryItem | undefined =>
   items.find(isVideoMedia) ?? items.find((item) => kindOf(item) === 'banner')
 
 const isEven = (count: number) => count % 2 === 0
@@ -96,7 +95,7 @@ const trimToWholeRows = (tiles: BentoTile[], limit: number): BentoTile[] => {
  * are never shrunk to squares
  */
 export const buildBentoTiles = (
-  items: AnimeMediaItem[],
+  items: GalleryItem[],
   limit?: number
 ): BentoTile[] => {
   const featured = findFeatured(items)
@@ -118,10 +117,7 @@ export const buildBentoTiles = (
  * @param title - Anime title
  * @returns `<title-slug>-<kind>-<id>`, e.g. `cowboy-bebop-poster-42`
  */
-export const getDownloadName = (
-  item: AnimeMediaItem,
-  title: string
-): string => {
+export const getDownloadName = (item: GalleryItem, title: string): string => {
   const slug =
     title
       .toLowerCase()

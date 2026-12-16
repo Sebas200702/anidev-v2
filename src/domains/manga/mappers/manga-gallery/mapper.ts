@@ -1,33 +1,74 @@
 /**
- * Turns the stored gallery rows into `/media` URLs.
+ * Builds the media gallery of a printed work.
  *
  * @module domains/manga/mappers/manga-gallery/mapper
+ * @remarks
+ * Same item shape as the anime gallery, which renders it. An image stored
+ * twice (a volume cover also listed as a work cover, or the sizes and formats
+ * of one MyAnimeList file) is shown once.
  */
+import { mapMediaItems } from '@media/mappers/media-items'
 import { buildMediaUrl } from '@media/mappers/media-url'
-import type { MangaGalleryRows } from '@manga/repositories/manga-gallery'
-import type { MangaGallery } from './types'
+import type { MediaAsset } from '@media/types/media-types'
+import { MediaSize, MediaType } from '@media/types/media-types'
+import { isProviderPlaceholderUrl } from '@media/utils/provider-placeholder'
+import type { MangaVolumeCoverRow } from '@manga/repositories/manga-catalog'
+import type { MangaGalleryItem } from './types'
+
+/** `…/manga/3/249658l.webp` and `…/manga/3/249658.jpg` are one picture. */
+const toPictureKey = (src: string): string =>
+  src.includes('myanimelist.net')
+    ? src.replace(/[lt]?\.(?:jpe?g|webp|png)$/i, '')
+    : src
+
+const toVolumeItems = (
+  malId: number,
+  volumes: readonly MangaVolumeCoverRow[]
+): MangaGalleryItem[] =>
+  volumes
+    .map(({ volume }) => Number(volume))
+    // `/media` serves whole volumes from 1 up.
+    .filter((volume) => Number.isInteger(volume) && volume > 0)
+    .map((volume) => ({
+      id: volume,
+      mediaType: MediaType.VOLUME,
+      size: MediaSize.DEFAULT,
+      source: 'custom',
+      label: `Vol. ${volume}`,
+      url: buildMediaUrl({
+        entity: 'manga',
+        entity_id: malId,
+        type: MediaType.VOLUME,
+        index: volume,
+      }),
+    }))
 
 /**
  * @param malId - MyAnimeList id of the work
- * @param rows - Volumes with a cover and whether a banner exists
- * @returns The gallery; `/media` only serves whole volumes from 1 up, so the
- * rest are left out
+ * @param volumes - Volumes with a cover, ascending
+ * @param assets - Every image of the work, ordered by priority then id
+ * @returns Banners, then volume covers, then the other images
  */
 export const mapMangaGallery = (
   malId: number,
-  { volumes, hasBanner }: MangaGalleryRows
-): MangaGallery => {
-  const base = { entity: 'manga', entity_id: malId }
-  return {
-    covers: volumes
-      .map(Number)
-      .filter((volume) => Number.isInteger(volume) && volume > 0)
-      .map((volume) => ({
-        volume,
-        url: buildMediaUrl({ ...base, type: 'volume', index: volume }),
-      })),
-    ...(hasBanner
-      ? { bannerUrl: buildMediaUrl({ ...base, type: 'banner' }) }
-      : {}),
-  }
+  volumes: readonly MangaVolumeCoverRow[],
+  assets: MediaAsset[]
+): MangaGalleryItem[] => {
+  const usable = assets.filter(({ src }) => !isProviderPlaceholderUrl(src))
+  const items = mapMediaItems('manga', malId, usable)
+  const seen = new Set(volumes.map(({ coverUrl }) => coverUrl))
+  const unique = usable.flatMap(({ src }, index) => {
+    const key = toPictureKey(src)
+    const item = items[index]
+    if (!item || seen.has(key)) return []
+    seen.add(key)
+    return [item]
+  })
+  const isBanner = ({ mediaType }: MangaGalleryItem) =>
+    mediaType === MediaType.BANNER
+  return [
+    ...unique.filter(isBanner),
+    ...toVolumeItems(malId, volumes),
+    ...unique.filter((item) => !isBanner(item)),
+  ]
 }
