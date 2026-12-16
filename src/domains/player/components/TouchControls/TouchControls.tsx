@@ -14,7 +14,7 @@
  * below the two bars.
  */
 import { Timeline } from '@player/components/Timeline'
-import { formatClock } from '@player/utils/format-time'
+import { formatClock, formatDuration } from '@player/utils/format-time'
 import { SeekFlash } from './SeekFlash'
 import { FADE } from './styles'
 import { TouchTopBar } from './TouchTopBar'
@@ -92,7 +92,7 @@ export function TouchControls(props: Readonly<TouchControlsProps>) {
           renderPreview={props.renderPreview}
           onSeek={props.onSeek}
         />
-        <span className={TIME}>{formatClock(duration)}</span>
+        <span className={TIME}>{formatDuration(duration)}</span>
       </div>
       {props.queuePanel}
     </>
