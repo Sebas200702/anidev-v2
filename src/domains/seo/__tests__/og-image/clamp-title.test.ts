@@ -7,20 +7,20 @@ describe('clampTitle', () => {
   it('keeps a short title at the largest size', () => {
     const { text, fontSize } = clampTitle('Cowboy Bebop', WIDTH)
     expect(text).toBe('Cowboy Bebop')
-    expect(fontSize).toBe(84)
+    expect(fontSize).toBe(64)
   })
 
   it('shrinks a long title', () => {
     const long = 'Mobile Suit Gundam: The Witch from Mercury Season Two'
-    expect(clampTitle(long, WIDTH).fontSize).toBeLessThan(84)
+    expect(clampTitle(long, WIDTH).fontSize).toBeLessThan(64)
   })
 
-  it('never keeps more than three lines worth of text', () => {
+  it('never keeps more than two lines worth of text', () => {
     const huge = 'word '.repeat(200)
     const { text, fontSize } = clampTitle(huge, WIDTH)
     expect(text.endsWith('…')).toBe(true)
     expect(text.length).toBeLessThan(huge.length)
-    expect(fontSize).toBe(46)
+    expect(fontSize).toBe(38)
   })
 
   it('collapses whitespace and trims', () => {

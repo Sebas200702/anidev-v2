@@ -1,14 +1,14 @@
 /**
- * Title fitting for the cards.
+ * Title fitting for the cards: the page's `h1`, Kode Mono Bold uppercase.
  *
  * @module domains/seo/utils/og-image/clamp-title
  */
 
-/** Font sizes tried from the largest, in px. */
-const FONT_SIZES = [84, 72, 62, 54, 46] as const
-const DEFAULT_MAX_LINES = 3
-/** Average glyph width of Nunito Sans ExtraBold, as a share of the size. */
-const GLYPH_WIDTH = 0.55
+/** Font sizes tried from the largest, in px (page `xl:text-[56px]` x1.15). */
+const FONT_SIZES = [64, 56, 50, 44, 38] as const
+const DEFAULT_MAX_LINES = 2
+/** Advance of Kode Mono Bold (monospace), as a share of the size. */
+const GLYPH_WIDTH = 0.6
 
 const countLines = (words: string[], charsPerLine: number): number => {
   let lines = 1
@@ -38,7 +38,7 @@ const truncate = (words: string[], limit: number): string => {
 }
 
 /**
- * Picks the largest size that fits in `maxLines` (3 by default); when even the smallest
+ * Picks the largest size that fits in `maxLines` (2 by default); when even the smallest
  * does not, cuts the title on a word boundary and adds an ellipsis.
  *
  * @param title - Raw entity title

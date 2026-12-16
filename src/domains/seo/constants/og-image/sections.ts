@@ -5,7 +5,7 @@
  * @remarks Tab ids mirror the page tab constants of each domain (a test
  * keeps them in sync). `overview` is the bare URL and has no entry: it is
  * the entity card itself. Every other tab lists distinct content, so each
- * gets its own kicker.
+ * gets its own section heading.
  */
 
 /** Entity sections served by `/og/<section>/<id>`. */
@@ -22,7 +22,7 @@ export const OG_SECTIONS = [
 
 export type OgSection = (typeof OG_SECTIONS)[number]
 
-/** Entity name shown in the kicker. */
+/** Entity name: the kicker when the page builder has none. */
 export const OG_SECTION_LABELS: Record<OgSection, string> = {
   anime: 'Anime',
   manga: 'Manga',
@@ -34,7 +34,7 @@ export const OG_SECTION_LABELS: Record<OgSection, string> = {
   music: 'Song',
 }
 
-/** Tab ids that get their own card, with the label printed in the kicker. */
+/** Tab ids that get their own card, with the heading of their panel. */
 export const OG_TAB_LABELS: Record<
   OgSection,
   Readonly<Record<string, string>>

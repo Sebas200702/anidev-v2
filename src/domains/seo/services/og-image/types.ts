@@ -6,39 +6,80 @@
 import type { OgSection } from '@seo/constants/og-image'
 
 /**
- * Frame of the art panel: `portrait` (posters, portraits), `square`
- * (covers), `logo` (contained on a raised panel), `brand` (the AniDev mark).
+ * Frame of the hero image, as the entity page draws it: `poster` (2:3
+ * covers), `portrait` (3:4 characters), `round` (people), `square` (song
+ * covers), `logo` (contained on a plate), `brand` (the AniDev mark).
  */
-export type OgShape = 'portrait' | 'square' | 'logo' | 'brand'
+export type OgShape =
+  | 'poster'
+  | 'portrait'
+  | 'round'
+  | 'square'
+  | 'logo'
+  | 'brand'
+
+/** Figure of the hero stat box (`EntityStat` of the page). */
+export interface OgStat {
+  label: string
+  value: string
+  note?: string
+  /** Draws the warning star before the value (scores). */
+  isScore?: boolean
+}
+
+/** One entry of the tab strip. */
+export interface OgNavTab {
+  id: string
+  label: string
+  count?: number
+}
 
 /** Everything the template needs to draw one card. */
 export interface OgCard {
   section: OgSection | 'default'
-  /** Uppercase kicker, e.g. `ANIME · CHARACTERS & VOICE ACTORS`. */
+  /** Kicker above the title, the page's own (`TV · Spring 1998 · …`). */
   kicker: string
   title: string
-  /** Short facts joined with a separator, e.g. `TV`, `1998`, `26 episodes`. */
+  /** Line under the title (page subtitle, or the facts joined). */
+  subtitle?: string
+  /** Short facts; the subtitle falls back to them. */
   facts: readonly string[]
-  /** Tab label; set only on tab cards (drawn as a chip). */
+  /** Active tab id; `undefined` is the overview. */
+  tab?: string
+  /** Long label of the active tab (section heading of the panel). */
   tabLabel?: string
-  /** Data URI of the art, already cropped to the panel; `null` draws a monogram. */
+  /** Tab strip of the page; empty draws none. */
+  nav?: readonly OgNavTab[]
+  /** Data URI of the hero image, cropped to its frame; `null` draws a plate. */
   poster: string | null
   shape: OgShape
-  /** Darkened, blurred copy of the art used as background texture. */
+  /** Data URI of the banner art; `null` draws the brand gradient. */
   backdrop?: string | null
-  /** Up to three genre chips (anime, manga). */
+  /** The banner is the entity's own art enlarged (drawn at 60 % opacity). */
+  backdropIsArt?: boolean
+  /** Genre tiles of the actions row (overview only). */
   genres?: readonly string[]
-  /** Score for the starburst badge, already formatted (`8.75`). */
-  score?: string
-  /** Tab-specific detail (avatars, big numeral, record). */
+  /** Primary button label of the actions row (`Watch Now`). */
+  cta?: string
+  /** Stat box of the hero. */
+  stat?: OgStat
+  /** Tab-specific detail (avatars, figure, songs). */
   extra?: OgExtra
+}
+
+/** One theme row of a songs detail. */
+export interface OgSong {
+  badge: 'OP' | 'ED'
+  title: string
+  artist: string
 }
 
 /** Tab-specific detail of a card; each one degrades to nothing. */
 export type OgExtra =
   | { kind: 'avatars'; images: readonly string[]; label: string }
-  | { kind: 'numeral'; value: string; label: string }
+  | { kind: 'numeral'; value: string; label: string; note?: string }
   | { kind: 'disc'; value: string; label: string }
+  | { kind: 'songs'; songs: readonly OgSong[]; label: string }
 
 /** Hooks of the card service. */
 export interface OgImageHooks {

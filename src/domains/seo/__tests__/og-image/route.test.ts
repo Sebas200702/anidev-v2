@@ -23,6 +23,7 @@ vi.mock('@seo/services/og-image/loaders', async (original) => ({
 vi.mock('@seo/services/og-image/poster', () => ({
   loadOgAvatars: vi.fn().mockResolvedValue([]),
   loadOgArt: mocks.loadOgArt,
+  loadOgBanner: vi.fn().mockResolvedValue(null),
 }))
 vi.mock('@seo/services/og-image/render', () => ({
   renderOgImage: mocks.renderOgImage,
@@ -52,7 +53,7 @@ const call = (path: string) =>
     request: new Request(`http://localhost/og/${path}`),
   } as never) as Promise<Response>
 
-const source = { title: 'T', facts: [], posterUrl: null, shape: 'portrait' }
+const source = { title: 'T', facts: [], posterUrl: null, shape: 'poster' }
 
 describe('GET /og/*', () => {
   it('404s an unknown section without touching services', async () => {
@@ -92,13 +93,13 @@ describe('GET /og/*', () => {
     expect(mocks.renderOgImage).toHaveBeenCalledWith(DEFAULT_OG_CARD)
   })
 
-  it('keys the disk cache by the v2 template so v1 cards are not served', async () => {
+  it('keys the disk cache by the v3 template so v2 cards are not served', async () => {
     const { mediaCache } = await import('@media/cache')
     mocks.loadOgSource.mockResolvedValueOnce(source)
     mocks.renderOgImage.mockResolvedValueOnce(Buffer.from('png'))
     await call('anime/13.png')
     expect(mediaCache.getFromUrl).toHaveBeenCalledWith(
-      'og:v2:anime/13/-',
+      'og:v3:anime/13/-',
       expect.anything()
     )
   })

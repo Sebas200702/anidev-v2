@@ -10,6 +10,7 @@ import { animeCharacterService } from '@anime/services/anime-characters'
 import { animeStaffService } from '@anime/services/anime-staff'
 import { mangaPageService } from '@manga/services/manga-page'
 import { logger } from '@utils/logger-util'
+import type { OgSong } from '../types'
 import type { OgSource } from './types'
 
 /** Raw detail: image URLs are still `/media/...` paths. */
@@ -17,8 +18,12 @@ export type OgExtraSource =
   | { kind: 'avatars'; urls: string[]; label: string }
   | { kind: 'numeral'; value: string; label: string }
   | { kind: 'disc'; value: string; label: string }
+  | { kind: 'songs'; songs: OgSong[]; label: string }
 
-const AVATARS = 5
+/** Avatars of a cast row (`PersonAvatar`), as many as fit the hero. */
+const AVATARS = 6
+/** Song rows the hero has room for. */
+const SONGS = 2
 
 const urls = (list: ReadonlyArray<string | null | undefined>): string[] =>
   list.filter((url): url is string => Boolean(url)).slice(0, AVATARS)
@@ -41,18 +46,16 @@ const safely = async <T>(load: () => Promise<T>): Promise<T | null> => {
 const animeExtra = async (
   id: number,
   tab: string,
-  { stats }: OgSource
+  { stats, songs }: OgSource
 ): Promise<OgExtraSource | null> => {
-  if (tab === 'episodes') return numeral(stats?.episodes, 'EPISODES')
+  if (tab === 'episodes') return numeral(stats?.episodes, 'Episodes')
   if (tab === 'music') {
     const { openings = 0, endings = 0 } = stats ?? {}
-    return openings + endings
-      ? {
-          kind: 'disc',
-          value: String(openings + endings),
-          label: `${openings} OP · ${endings} ED`,
-        }
-      : null
+    if (!(openings + endings)) return null
+    const label = `${openings} OP · ${endings} ED`
+    return songs?.length
+      ? { kind: 'songs', songs: songs.slice(0, SONGS), label }
+      : { kind: 'disc', value: String(openings + endings), label }
   }
   if (tab === 'characters') {
     const cast = await safely(() =>
@@ -60,7 +63,7 @@ const animeExtra = async (
     )
     return avatarsOf(
       cast?.value.map((c) => c.imageUrl),
-      'CAST'
+      'Characters'
     )
   }
   if (tab === 'staff') {
@@ -69,7 +72,7 @@ const animeExtra = async (
     )
     return avatarsOf(
       staff?.value.map((s) => s.person.imageUrl),
-      'CREW'
+      'Staff'
     )
   }
   return null
@@ -88,18 +91,18 @@ const mangaExtra = async (
   tab: string,
   { stats }: OgSource
 ): Promise<OgExtraSource | null> => {
-  if (tab === 'chapters') return numeral(stats?.chapters, 'CHAPTERS')
+  if (tab === 'chapters') return numeral(stats?.chapters, 'Chapters')
   if (tab !== 'characters' && tab !== 'staff') return null
   const page = await safely(() => mangaPageService.getMangaPage(id))
   if (!page) return null
   return tab === 'characters'
     ? avatarsOf(
         page.value.characters.map((c) => c.imageUrl),
-        'CAST'
+        'Characters'
       )
     : avatarsOf(
         page.value.staff.map((s) => s.person.imageUrl),
-        'CREW'
+        'Staff'
       )
 }
 
@@ -125,23 +128,21 @@ export const loadOgExtraSource = async (
     case 'manga':
       return mangaExtra(id, tab, source)
     case 'character':
-      return tab === 'voices' ? avatarsOf(source.avatarUrls, 'VOICES') : null
+      return tab === 'voices'
+        ? avatarsOf(source.avatarUrls, 'Voice actors')
+        : null
     case 'staff':
       return tab === 'credits'
-        ? numeral(stats.credits, 'CREDITS')
-        : numeral(stats.voices, 'VOICE ROLES')
+        ? numeral(stats.credits, 'Credits')
+        : numeral(stats.voices, 'Roles')
     case 'studio':
-      return numeral(stats.anime, 'ANIME')
+      return numeral(stats.anime, 'Anime')
     case 'magazine':
-      return numeral(stats.series, 'SERIES')
+      return numeral(stats.series, 'Series')
     case 'artist':
       return tab === 'songs' && stats.themes
-        ? {
-            kind: 'disc',
-            value: String(stats.themes),
-            label: 'THEME SONGS',
-          }
-        : numeral(stats.anime, 'ANIME')
+        ? { kind: 'disc', value: String(stats.themes), label: 'Themes' }
+        : numeral(stats.anime, 'Anime')
     default:
       return null
   }

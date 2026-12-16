@@ -6,4 +6,4 @@
 export * from './tokens'
 export * from './sections'
 export * from './logo'
-export * from './illustrations'
+export * from './patterns'

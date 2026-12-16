@@ -13,12 +13,13 @@ import { singleFlight } from '@lib/cache/single-flight'
 import { mediaCache } from '@media/cache'
 import { runOptimization } from '@media/utils/image/concurrency-limit'
 import type { OptimizedMedia } from '@media/types/media-types'
-import { OG_TEMPLATE_VERSION } from '@seo/constants/og-image'
+import { OG_SECTION_LABELS, OG_TEMPLATE_VERSION } from '@seo/constants/og-image'
 import type { OgImageTarget } from '@seo/utils/og-image/params'
-import { buildOgKicker, getOgTabLabel } from '@seo/utils/og-image/tab-label'
+import { getOgTabLabel } from '@seo/utils/og-image/tab-label'
+import { buildOgNav } from '@seo/utils/og-image/nav'
 import { logger } from '@utils/logger-util'
 import { loadOgExtraSource, loadOgSource } from '../loaders'
-import { loadOgArt, loadOgAvatars } from '../poster'
+import { loadOgArt, loadOgAvatars, loadOgBanner } from '../poster'
 import { renderOgImage } from '../render'
 import type { OgCard, OgExtra, OgImageHooks } from '../types'
 import { DEFAULT_OG_CARD } from './default-card'
@@ -47,21 +48,27 @@ const buildCard = async (target: OgImageTarget): Promise<OgCard> => {
   const { section, id, tab } = target
   const source = await loadOgSource(section, id)
   if (source.unsafe) return DEFAULT_OG_CARD
-  const [art, extraSource] = await Promise.all([
+  const [art, banner, extraSource] = await Promise.all([
     loadOgArt(source.posterUrl, source.shape),
+    loadOgBanner(source.backdropUrl),
     loadOgExtraSource(section, id, tab, source),
   ])
   return {
     section,
-    kicker: buildOgKicker(section, tab),
+    kicker: source.kicker ?? OG_SECTION_LABELS[section],
     title: source.title,
+    subtitle: source.subtitle,
     facts: source.facts,
+    tab,
     tabLabel: getOgTabLabel(section, tab),
+    nav: buildOgNav(section, source.stats),
     poster: art?.panel ?? null,
-    backdrop: art?.backdrop ?? null,
+    backdrop: banner ?? art?.backdrop ?? null,
+    backdropIsArt: !banner && Boolean(art?.backdrop),
     shape: source.shape,
     genres: tab ? undefined : source.genres,
-    score: source.score,
+    cta: tab ? undefined : source.cta,
+    stat: source.stat,
     extra: await resolveExtra(extraSource),
   }
 }

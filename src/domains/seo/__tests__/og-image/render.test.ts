@@ -7,12 +7,17 @@ const { sharp } = await import('@media/utils/sharp')
 
 const card = {
   section: 'anime',
-  kicker: 'ANIME · CHARACTERS & VOICE ACTORS',
+  kicker: 'TV · Spring 1998 · Finished Airing',
   title: 'Cowboy Bebop',
-  facts: ['TV', '1998', '26 episodes', 'Score 8.75'],
+  facts: ['26 episodes', 'Sunrise'],
+  tab: 'characters',
   tabLabel: 'Characters & Voice Actors',
+  nav: [
+    { id: 'overview', label: 'Overview' },
+    { id: 'characters', label: 'Characters', count: 142 },
+  ],
   poster: null,
-  shape: 'portrait',
+  shape: 'poster',
 } as const
 
 describe('renderOgImage', () => {
@@ -22,6 +27,14 @@ describe('renderOgImage', () => {
     expect(meta.format).toBe('png')
     expect(meta.width).toBe(1200)
     expect(meta.height).toBe(630)
+  })
+
+  it('renders every frame shape without an image (media plates)', async () => {
+    for (const shape of ['portrait', 'round', 'square', 'logo'] as const) {
+      const png = await renderOgImage({ ...card, shape, tabLabel: undefined })
+      const meta = await sharp(png).metadata()
+      expect([meta.width, meta.height]).toEqual([1200, 630])
+    }
   })
 
   it('renders a square card with a very long title', async () => {
@@ -37,28 +50,36 @@ describe('renderOgImage', () => {
   it('renders the branded default', async () => {
     const png = await renderOgImage({
       section: 'default',
-      kicker: 'ANIDEV',
-      title: 'Discover Anime, Manga & Anime Music',
+      kicker: 'Anime · Manga · Anime music',
+      title: 'Discover anime, manga & anime music',
       facts: [],
+      genres: ['Anime', 'Manga', 'Music'],
       poster: null,
       shape: 'brand',
     })
     expect((await sharp(png).metadata()).width).toBe(1200)
   })
 
-  it('renders every detail at once (badge, chips, avatars, sticker)', async () => {
+  it('renders every detail (stat, actions, avatars, figures, songs)', async () => {
     const dot =
       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
     for (const extra of [
-      { kind: 'avatars', images: [dot, dot, dot], label: 'CAST' },
-      { kind: 'numeral', value: '26', label: 'EPISODES' },
+      { kind: 'avatars', images: [dot, dot, dot], label: 'Characters' },
+      { kind: 'numeral', value: '26', label: 'Episodes' },
       { kind: 'disc', value: '5', label: '1 OP · 4 ED' },
+      {
+        kind: 'songs',
+        songs: [{ badge: 'OP', title: 'Tank!', artist: 'The Seatbelts' }],
+        label: '1 OP · 4 ED',
+      },
     ] as const) {
       const png = await renderOgImage({
         ...card,
         genres: ['Action', 'Sci-Fi', 'Space'],
-        score: '8.75',
+        cta: 'Watch Now',
+        stat: { label: 'Anime', value: '291', note: 'Avg score ★ 6.82' },
         backdrop: dot,
+        backdropIsArt: true,
         poster: dot,
         extra,
       })

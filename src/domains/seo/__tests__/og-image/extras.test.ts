@@ -33,7 +33,7 @@ const base: OgSource = {
   title: 'T',
   facts: [],
   posterUrl: null,
-  shape: 'portrait',
+  shape: 'poster',
 }
 const withStats = (stats: Record<string, number>): OgSource => ({
   ...base,
@@ -54,7 +54,7 @@ describe('loadOgExtraSource', () => {
         'episodes',
         withStats({ episodes: 26 })
       )
-    ).toEqual({ kind: 'numeral', value: '26', label: 'EPISODES' })
+    ).toEqual({ kind: 'numeral', value: '26', label: 'Episodes' })
   })
 
   it('degrades when the count is missing', async () => {
@@ -87,15 +87,33 @@ describe('loadOgExtraSource', () => {
     ).toEqual({ kind: 'disc', value: '5', label: '1 OP · 4 ED' })
   })
 
-  it('collects up to five avatars of the cast', async () => {
+  it('lists the first two themes as song rows when they are known', async () => {
+    const songs = [
+      { badge: 'OP', title: 'Tank!', artist: 'The Seatbelts' },
+      { badge: 'ED', title: 'The Real Folk Blues', artist: 'The Seatbelts' },
+      { badge: 'ED', title: 'Blue', artist: 'The Seatbelts' },
+    ] as const
+    expect(
+      await loadOgExtraSource('anime', 1, 'music', {
+        ...withStats({ openings: 1, endings: 2 }),
+        songs: [...songs],
+      })
+    ).toEqual({
+      kind: 'songs',
+      songs: songs.slice(0, 2),
+      label: '1 OP · 2 ED',
+    })
+  })
+
+  it('collects up to six avatars of the cast', async () => {
     mocks.characters.mockResolvedValue({
       value: Array.from({ length: 8 }, (_, i) => ({
         imageUrl: `/media/character/${i + 1}/poster/small`,
       })),
     })
     const extra = await loadOgExtraSource('anime', 1, 'characters', base)
-    expect(extra).toMatchObject({ kind: 'avatars', label: 'CAST' })
-    expect(extra && 'urls' in extra && extra.urls).toHaveLength(5)
+    expect(extra).toMatchObject({ kind: 'avatars', label: 'Characters' })
+    expect(extra && 'urls' in extra && extra.urls).toHaveLength(6)
   })
 
   it('degrades when the cast service fails or has too few images', async () => {
@@ -110,10 +128,10 @@ describe('loadOgExtraSource', () => {
   it('uses the counts of studios, magazines and staff', async () => {
     expect(
       await loadOgExtraSource('studio', 1, 'anime', withStats({ anime: 291 }))
-    ).toEqual({ kind: 'numeral', value: '291', label: 'ANIME' })
+    ).toEqual({ kind: 'numeral', value: '291', label: 'Anime' })
     expect(
       await loadOgExtraSource('staff', 1, 'credits', withStats({ credits: 63 }))
-    ).toEqual({ kind: 'numeral', value: '63', label: 'CREDITS' })
+    ).toEqual({ kind: 'numeral', value: '63', label: 'Credits' })
     expect(await loadOgExtraSource('magazine', 1, 'series', base)).toBeNull()
   })
 })

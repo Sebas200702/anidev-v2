@@ -6,7 +6,7 @@ import { CHARACTER_PAGE_TABS, PERSON_PAGE_TABS } from '@people/constants'
 import { MAGAZINE_PAGE_TABS } from '@producer/utils/magazine-page/constants'
 import { STUDIO_PAGE_TABS } from '@producer/utils/studio-page/constants'
 import { OG_TAB_LABELS } from '@seo/constants/og-image'
-import { buildOgKicker, getOgTabLabel } from '@seo/utils/og-image/tab-label'
+import { getOgTabLabel } from '@seo/utils/og-image/tab-label'
 
 const withoutOverview = (tabs: readonly string[]) =>
   tabs.filter((tab) => tab !== 'overview').sort()
@@ -40,21 +40,9 @@ describe('getOgTabLabel', () => {
   })
 })
 
-describe('buildOgKicker', () => {
-  it('prints the entity and the tab in uppercase', () => {
-    expect(buildOgKicker('anime', 'characters')).toBe(
-      'ANIME · CHARACTERS & VOICE ACTORS'
-    )
-  })
-
-  it('prints only the entity on the overview', () => {
-    expect(buildOgKicker('studio')).toBe('STUDIO')
-  })
-})
-
 describe('template version', () => {
-  it('is v2 after the redesign', async () => {
+  it('is v3 after the hero redesign', async () => {
     const { OG_TEMPLATE_VERSION } = await import('@seo/constants/og-image')
-    expect(OG_TEMPLATE_VERSION).toBe('v2')
+    expect(OG_TEMPLATE_VERSION).toBe('v3')
   })
 })
