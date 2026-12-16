@@ -9,6 +9,9 @@ import { MEDIA_FETCH_HANDSHAKE_TIMEOUT_MS } from '@media/constants'
 import { upstreamHeaders } from './headers'
 import { clampRange } from './range'
 import { fetchFollowingSafeRedirects } from './redirects'
+import { THROTTLED_STATUSES } from './limits'
+import { requestWithRetry } from './upstream-request'
+import { UpstreamThrottledError } from '@media/errors'
 import type {
   FetchMediaOptions,
   FetchedMediaAsset,
@@ -17,11 +20,6 @@ import type {
 
 /** Maximum proxied raw payload in bytes (25 MiB). */
 const MAX_RAW_MEDIA_BYTES = 25 * 1024 * 1024
-
-/** Upstream statuses worth one retry. */
-const TRANSIENT_STATUSES = new Set([502, 503, 504])
-
-const RETRY_DELAY_MS = 250
 
 const RANGE_SPEC = String.raw`(?:\d+-\d*|-\d+)`
 
@@ -58,7 +56,7 @@ export const assertValidRangeHeader = (range: string): void => {
  *
  * @remarks `AbortSignal.timeout` would also cut a long body stream. Here the
  * timer is cleared once headers arrive, so slow-but-healthy streams finish.
- * A caller-provided signal is used as-is.
+ * A caller-provided signal is combined with the timer (either aborts).
  * @internal
  */
 const fetchWithHandshakeTimeout = async (
@@ -66,20 +64,30 @@ const fetchWithHandshakeTimeout = async (
   init: RequestInit,
   signal?: AbortSignal
 ): Promise<Response> => {
-  if (signal) return fetchFollowingSafeRedirects(mediaUrl, { ...init, signal })
-
   const controller = new AbortController()
   const timer = setTimeout(
     () => controller.abort(),
     MEDIA_FETCH_HANDSHAKE_TIMEOUT_MS
   )
   try {
+    // The client's abort still reaches the body stream after the timer is cleared.
     return await fetchFollowingSafeRedirects(mediaUrl, {
       ...init,
-      signal: controller.signal,
+      signal: signal
+        ? AbortSignal.any([signal, controller.signal])
+        : controller.signal,
     })
   } finally {
     clearTimeout(timer)
+  }
+}
+
+/** Limiter key; an unparsable URL falls through to the safety checks later. */
+const hostKey = (mediaUrl: string): string => {
+  try {
+    return new URL(mediaUrl).host
+  } catch {
+    return mediaUrl
   }
 }
 
@@ -258,14 +266,9 @@ export const fetchMediaStream = async (
         },
         signal
       )
-    let response = await request()
-    // Anime CDNs shed load with a short 502/503/504 now and then; one quick
-    // retry keeps a seek or a mode switch from failing for good.
-    if (TRANSIENT_STATUSES.has(response.status)) {
-      await response.body?.cancel().catch(() => {})
-      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS))
-      response = await request()
-    }
+    // At most HOST_MAX_CONCURRENT handshakes per host; 429/502/503/504 are
+    // retried with jittered backoff (the slot is free while waiting).
+    const response = await requestWithRetry(hostKey(mediaUrl), request, signal)
 
     if (response.status === 416) {
       throw new DomainError(
@@ -275,7 +278,16 @@ export const fetchMediaStream = async (
       )
     }
 
+    if (THROTTLED_STATUSES.has(response.status)) {
+      await response.body?.cancel().catch(() => {})
+      throw new UpstreamThrottledError('Upstream media host is throttling', {
+        status: response.status,
+        url: mediaUrl,
+      })
+    }
+
     if (!response.ok) {
+      await response.body?.cancel().catch(() => {})
       throw new InfraError(
         ErrorCodes.EXTERNAL_API_ERROR,
         `Failed to fetch media: ${response.statusText}`,
