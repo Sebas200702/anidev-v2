@@ -46,8 +46,23 @@ const needsResult = (payload: FeedbackPayload): number => {
   return payload.malId
 }
 
+/** The anime a `confirm` applies to: the picked candidate (S19) or the result. */
+const confirmTarget = (payload: FeedbackPayload, malId?: number): number => {
+  if (malId === undefined || !payload.candidateMalIds) {
+    return needsResult(payload)
+  }
+  if (!payload.candidateMalIds.includes(malId)) {
+    throw new ValidationError(
+      ErrorCodes.VALIDATION_ERROR,
+      'malId is not one of the candidates of this search'
+    )
+  }
+  return malId
+}
+
 /**
- * Applies a verdict: `confirm` stores a `user_confirmed` entry, `reject`
+ * Applies a verdict: `confirm` stores a `user_confirmed` entry (for the picked candidate of a
+ * multi-anime answer), `reject`
  * disables the automatic entries, `correct` stores a `pending`
  * `user_corrected` entry that is served once two distinct users agree.
  *
@@ -90,7 +105,11 @@ export async function submitFeedback(
     return { verdict, pending: false }
   }
   if (verdict === 'confirm') {
-    await repo.confirm({ ...image, animeId: needsResult(payload), userId })
+    await repo.confirm({
+      ...image,
+      animeId: confirmTarget(payload, input.malId),
+      userId,
+    })
     return { verdict, pending: false }
   }
   if (input.malId === undefined) {

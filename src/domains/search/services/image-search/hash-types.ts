@@ -6,6 +6,7 @@
 
 import type { AnimeDB } from '@anime/types'
 import type { QueryHashes, computeQueryHashes } from '@lib/image-hash'
+import type { animeFranchiseRepository } from '@search/repositories/anime-franchise'
 import type { imageHashRepository } from '@search/repositories/image-hash'
 import type { learnedImageHashRepository } from '@search/repositories/learned-image-hash'
 import type { AnimeSearchCard } from '@search/services/catalog-search/types'
@@ -20,6 +21,11 @@ export type HashDeps = {
     typeof learnedImageHashRepository,
     'findBySha256' | 'findNearest' | 'incrementHit'
   >
+  /**
+   * Franchise components of matched anime ids (S19); without it every anime
+   * of a multi answer is its own group.
+   */
+  groupByFranchise?: typeof animeFranchiseRepository.groupByFranchise
   findAnimeByMalIds: (malIds: number[]) => Promise<AnimeDB[]>
   hydrate: (rows: AnimeDB[]) => Promise<AnimeSearchCard[]>
 }

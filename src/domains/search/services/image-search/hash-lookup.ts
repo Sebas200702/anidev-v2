@@ -1,7 +1,7 @@
 /**
  * Hash lookups of the hash layer 0 (S13, S14): catalog and learned memory,
  * exact and perceptual (original and trimmed variants), reduced to one
- * decision by {@link decideHash}.
+ * decision by {@link decideHashOutcome}.
  *
  * @module domains/search/services/image-search/hash-lookup
  */
@@ -9,11 +9,8 @@
 import type { LearnedRef } from '@search/repositories/learned-image-hash'
 import { logger } from '@utils/logger-util'
 import { HASH_MAX_PHASH_DISTANCE, HASH_NEAREST_LIMIT } from './hash-config'
-import {
-  type HashCandidate,
-  type HashDecision,
-  decideHash,
-} from './hash-decide'
+import type { HashCandidate } from './hash-decide'
+import { type HashOutcome, decideHashOutcome } from './hash-decide-multi'
 import type { HashContext, HashDeps } from './hash-types'
 import type { ImageInput } from './types'
 
@@ -59,17 +56,18 @@ const learnedCandidate = (
 })
 
 /**
- * Finds the one anime the catalog and the learned memory agree on for `input`,
- * leaving the computed query hashes in `ctx`.
+ * Finds the anime the catalog and the learned memory agree on for `input`
+ * (one, or several to choose from: S19), leaving the computed query hashes in
+ * `ctx`.
  */
 export async function lookupHash(
   input: ImageInput,
   deps: HashDeps,
   ctx: HashContext
-): Promise<HashDecision | null> {
+): Promise<HashOutcome | null> {
   if (input.url && !input.bytes) {
-    const [bySrc] = await deps.findBySrc(input.url)
-    return bySrc ? decideHash([catalogExact(bySrc)]) : null
+    const bySrc = await deps.findBySrc(input.url)
+    return decideHashOutcome(bySrc.map(catalogExact))
   }
   if (!input.bytes) return null
   const hashes = await deps.computeQueryHashes(input.bytes)
@@ -78,7 +76,7 @@ export async function lookupHash(
     deps.findBySha256(hashes.sha256),
     safe(deps.learned.findBySha256(hashes.sha256)),
   ])
-  const exact = decideHash([
+  const exact = decideHashOutcome([
     ...catalog.map(catalogExact),
     ...learned.map((r) => learnedCandidate(r, 'exact')),
   ])
@@ -94,7 +92,7 @@ export async function lookupHash(
     Promise.all(queries.map((q) => deps.findNearest(q))),
     Promise.all(queries.map((q) => safe(deps.learned.findNearest(q)))),
   ])
-  return decideHash([
+  return decideHashOutcome([
     ...nearCatalog.flat().map(catalogNear),
     ...nearLearned.flat().map((r) => learnedCandidate(r, 'perceptual', r)),
   ])

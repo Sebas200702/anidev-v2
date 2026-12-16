@@ -11,14 +11,16 @@
 
 import { animeRepository } from '@anime/repositories/anime'
 import { computeQueryHashes } from '@lib/image-hash'
+import { animeFranchiseRepository } from '@search/repositories/anime-franchise'
 import { imageHashRepository } from '@search/repositories/image-hash'
 import { learnedImageHashRepository } from '@search/repositories/learned-image-hash'
 import type { ImageSearchResult } from '@search/schemas/image-search-schema'
 import { logger } from '@utils/logger-util'
 import type { Deadline } from './deadline'
 import { HASH_STEP_TIMEOUT_MS } from './hash-config'
-import type { HashDecision } from './hash-decide'
 import { lookupHash } from './hash-lookup'
+import { resolveMulti } from './hash-multi'
+import { singleResult } from './hash-result'
 import type { HashContext, HashDeps } from './hash-types'
 import type { ImageInput } from './types'
 
@@ -30,29 +32,32 @@ export const defaultHashDeps = (hydrate: HashDeps['hydrate']): HashDeps => ({
   findBySha256: imageHashRepository.findBySha256,
   findBySrc: imageHashRepository.findBySrc,
   findNearest: imageHashRepository.findNearest,
+  groupByFranchise: animeFranchiseRepository.groupByFranchise,
   learned: learnedImageHashRepository,
   findAnimeByMalIds: animeRepository.getManyAnimeByMalIds,
   hydrate,
 })
 
-async function resolve(input: ImageInput, deps: HashDeps, ctx: HashContext) {
-  const found = await lookupHash(input, deps, ctx)
-  if (!found) return null
+type Resolved = { result: ImageSearchResult; learnedId?: number }
+
+async function resolve(
+  input: ImageInput,
+  deps: HashDeps,
+  ctx: HashContext
+): Promise<Resolved | null> {
+  const outcome = await lookupHash(input, deps, ctx)
+  if (!outcome) return null
+  if (outcome.kind === 'multi') {
+    const result = await resolveMulti(outcome.decisions, deps)
+    return result ? { result } : null
+  }
+  const found = outcome.decision
   const rows = await deps.findAnimeByMalIds([found.animeId])
   const results = await deps.hydrate(rows)
-  return results.length > 0 ? { found, results } : null
+  return results.length > 0
+    ? { result: singleResult(found, results), learnedId: found.learnedId }
+    : null
 }
-
-const toHashMatch = (
-  d: HashDecision
-): NonNullable<ImageSearchResult['hashMatch']> => ({
-  mediaType: d.mediaType,
-  origin: d.origin,
-  ...(d.learnedSource ? { learnedSource: d.learnedSource } : {}),
-  ...(d.matchType === 'perceptual_match'
-    ? { phashDistance: d.phashDistance, dhashDistance: d.dhashDistance }
-    : {}),
-})
 
 /**
  * Runs layer 0 on the raw input. Never throws; returns the finished
@@ -78,23 +83,12 @@ export async function hashStep(
       return null
     }
     if (!hit) return null
-    const { found } = hit
-    if (found.learnedId !== undefined) {
-      deps.learned.incrementHit(found.learnedId).catch((err) => {
+    if (hit.learnedId !== undefined) {
+      deps.learned.incrementHit(hit.learnedId).catch((err) => {
         logger.warn({ err }, 'Learned hash hit count failed')
       })
     }
-    return {
-      layer: 'hash',
-      confident: true,
-      layersTried: ['hash'],
-      results: hit.results,
-      traceMoe: null,
-      detections: [],
-      llmHint: null,
-      matchType: found.matchType,
-      hashMatch: toHashMatch(found),
-    }
+    return hit.result
   } catch (err) {
     logger.warn({ err }, 'Image hash step failed; continuing with cascade')
     return null

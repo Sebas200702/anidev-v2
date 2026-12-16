@@ -14,11 +14,11 @@ type FeedbackState = {
   message: string | null
 }
 
-const FAILURE_MESSAGES: Record<number, string> = {
+export const FAILURE_MESSAGES: Record<number, string> = {
   401: 'Sign in to send feedback.',
   404: 'This result expired. Search again to send feedback.',
 }
-const DEFAULT_FAILURE = 'Could not send feedback. Please try again.'
+export const DEFAULT_FAILURE = 'Could not send feedback. Please try again.'
 
 /** Two small buttons ("Correct" / "Not this anime") and a status line. */
 export function ImageSearchFeedback({ token }: { token: string }) {

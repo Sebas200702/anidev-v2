@@ -3,3 +3,4 @@
  */
 export * from './image-hash'
 export * from './learned-image-hash'
+export * from './anime-franchise'

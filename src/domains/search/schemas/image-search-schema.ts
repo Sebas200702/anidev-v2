@@ -78,6 +78,13 @@ export const imageSearchHashMatchSchema = z.object({
     .optional(),
 })
 
+/** Anime that share one franchise among the candidates of a multi-anime hash match (S19). */
+export const imageSearchCandidateGroupSchema = z.object({
+  /** Title of the most popular anime of the group. */
+  franchise: z.string(),
+  results: z.array(animeSearchCardSchema),
+})
+
 /** Result payload for `POST /api/search/image`. */
 export const imageSearchResultSchema = z.object({
   layer: imageSearchLayerSchema,
@@ -98,6 +105,12 @@ export const imageSearchResultSchema = z.object({
   /** Present only on a hash-layer match (S13). */
   matchType: imageSearchMatchTypeSchema.optional(),
   hashMatch: imageSearchHashMatchSchema.optional(),
+  /**
+   * Present only when the hash layer matched more than one anime (S19): the
+   * candidates grouped by franchise, best group first. `results` is the same
+   * list flattened and `confident` is `false`.
+   */
+  candidateGroups: z.array(imageSearchCandidateGroupSchema).optional(),
   /** Opaque token for `POST /api/search/image/feedback` (bytes inputs, S14). */
   feedbackToken: z.string().optional(),
 })
@@ -127,6 +140,11 @@ export type ImageSearchAnimeTraceDetection = z.infer<
 /** trace.moe match metadata. */
 export type ImageSearchTraceMoeMeta = z.infer<
   typeof imageSearchTraceMoeMetaSchema
+>
+
+/** One franchise group of a multi-anime hash match. */
+export type ImageSearchCandidateGroup = z.infer<
+  typeof imageSearchCandidateGroupSchema
 >
 
 /** Image search cascade result payload. */

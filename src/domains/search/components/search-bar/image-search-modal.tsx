@@ -33,6 +33,7 @@ import {
   useState,
 } from 'react'
 import { createPortal } from 'react-dom'
+import { ImageSearchCandidates } from './image-search-candidates'
 import { ImageSearchFeedback } from './image-search-feedback'
 
 const ACCEPTED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
@@ -496,14 +497,25 @@ export function ImageSearchTrigger() {
                       </p>
                     ) : null}
 
-                    {result.feedbackToken && result.results.length > 0 ? (
+                    {result.candidateGroups ? (
+                      <ImageSearchCandidates
+                        key={result.feedbackToken ?? 'candidates'}
+                        groups={result.candidateGroups}
+                        token={result.feedbackToken}
+                      />
+                    ) : null}
+
+                    {result.feedbackToken &&
+                    result.results.length > 0 &&
+                    !result.candidateGroups ? (
                       <ImageSearchFeedback
                         key={result.feedbackToken}
                         token={result.feedbackToken}
                       />
                     ) : null}
 
-                    {result.results.length === 0 ? (
+                    {result.candidateGroups ? null : result.results.length ===
+                      0 ? (
                       <p className="text-on-surface-subtle py-4 text-center text-sm">
                         No matching anime found in catalog.
                       </p>

@@ -188,14 +188,6 @@ describe('hash layer 0', () => {
     expect(providersCalled()).toBe(0)
   })
 
-  it('falls through when two animes are within thresholds', async () => {
-    findNearest.mockResolvedValue([near(9, 3, 4), near(10, 5, 6)])
-    const r = await imageSearchService.searchByImage({ bytes }, deps())
-    expect(r.layer).toBe('none')
-    expect(r.layersTried).not.toContain('hash')
-    expect(traceMoe).toHaveBeenCalled()
-  })
-
   it('falls through when the best row exceeds a threshold', async () => {
     findNearest.mockResolvedValue([near(9, 9, 4)])
     expect(

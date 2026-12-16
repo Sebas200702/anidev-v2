@@ -25,6 +25,8 @@ export type FeedbackPayload = {
   phash: string
   dhash: string
   malId: number | null
+  /** Anime a user may confirm on a multi-anime answer (S19). */
+  candidateMalIds?: number[]
   layer: string
   /** Near-uniform image: never stored as a vote. */
   lowInformation: boolean
@@ -55,7 +57,11 @@ async function storePayload(
       sha256: hashes.sha256,
       phash: original.phash.toString(),
       dhash: original.dhash.toString(),
-      malId: result.results[0]?.malId ?? null,
+      // A multi-anime answer has no single result to vote on (S19).
+      malId: result.candidateGroups ? null : (result.results[0]?.malId ?? null),
+      ...(result.candidateGroups
+        ? { candidateMalIds: result.results.map((c) => c.malId) }
+        : {}),
       layer: result.layer,
       lowInformation: hashes.lowInformation,
     }

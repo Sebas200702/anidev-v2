@@ -55,10 +55,10 @@ const TIER: Record<LearnedSource, number> = {
 }
 const CATALOG_TIER = 1
 
-const tierOf = (c: HashCandidate): number =>
+export const tierOf = (c: HashCandidate): number =>
   c.origin === 'catalog' || !c.source ? CATALOG_TIER : TIER[c.source]
 
-const usable = (c: HashCandidate): boolean => {
+export const usable = (c: HashCandidate): boolean => {
   if (c.origin === 'learned' && c.status !== 'active') return false
   if (c.kind === 'exact') return true
   return (
@@ -67,7 +67,7 @@ const usable = (c: HashCandidate): boolean => {
   )
 }
 
-const toDecision = (c: HashCandidate): HashDecision => ({
+export const toDecision = (c: HashCandidate): HashDecision => ({
   animeId: c.animeId,
   matchType: c.kind === 'exact' ? 'exact_match' : 'perceptual_match',
   origin: c.origin,
