@@ -5,7 +5,7 @@
  * @module pages/manga/[malId]/[slug]/[...tab]
  * @remarks
  * `/manga/:malId/:slug` is Overview; `/manga/:malId/:slug/:tab` the other
- * tabs (chapters, characters, staff, related). A stale slug 301s to the canonical slug
+ * tabs (chapters, media, characters, staff, related). A stale slug 301s to the canonical slug
  * keeping the tab, `/overview` 301s to the bare URL, an unknown tab is a 404,
  * a known tab with no data 302s to Overview and a failing main source renders
  * a 503. Tabs are plain server-rendered links.

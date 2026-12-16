@@ -16,6 +16,11 @@ const m = vi.hoisted(() => ({
   getMangaFullByMalId: vi.fn(),
   withMangaDetailCache: vi.fn(),
   classify: vi.fn(),
+  getGallery: vi.fn(),
+}))
+
+vi.mock('@manga/repositories/manga-gallery', () => ({
+  mangaGalleryRepository: { getGallery: m.getGallery },
 }))
 
 vi.mock('@anime/services/anime-related', () => ({
@@ -57,6 +62,7 @@ beforeEach(() => {
   vi.resetAllMocks()
   m.getMangaFullByMalId.mockResolvedValue({ value: full, isStale: true })
   m.getWorkBackdropUrl.mockResolvedValue('https://img/bg.jpg')
+  m.getGallery.mockResolvedValue({ volumes: [], hasBanner: false })
 })
 
 describe('mangaPageService.getMangaPage', () => {

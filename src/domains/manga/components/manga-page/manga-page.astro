@@ -32,6 +32,7 @@ import {
 } from '@components/entity-page'
 import { MANGA_NO_SYNOPSIS } from '@manga/constants'
 import { MangaChapterList } from '@manga/components/manga-chapter-list'
+import { MangaMediaGallery } from '@manga/components/manga-media-gallery'
 import { MangaRelated } from '@manga/components/manga-related'
 import { buildPublicationRows } from '@manga/utils/manga-detail-view'
 import {
@@ -117,6 +118,18 @@ const taxonomy = [
         page={chapterPage}
         basePath={chapterBasePath}
         {...buildReaderProps(full)}
+      />
+    )
+  }
+  {
+    tab === 'media' && (
+      <MangaMediaGallery
+        malId={full.malId}
+        title={full.title}
+        gallery={page.gallery}
+        chapterVolumes={chapters.chapters.flatMap(({ id, volume }) =>
+          volume ? [[id, volume]] : []
+        )}
       />
     )
   }

@@ -6,6 +6,7 @@
  */
 import type { ShowcaseEntry } from '@components/showcase'
 import { mangaChapterEntries } from './entries-chapters'
+import { mangaGalleryEntries } from './entries-gallery'
 import { mangaHeroEntries } from './entries-hero'
 import { mangaReaderEntries } from './entries-reader'
 
@@ -13,5 +14,6 @@ import { mangaReaderEntries } from './entries-reader'
 export const mangaShowcaseEntries: readonly ShowcaseEntry[] = [
   ...mangaHeroEntries,
   ...mangaChapterEntries,
+  ...mangaGalleryEntries,
   ...mangaReaderEntries,
 ]

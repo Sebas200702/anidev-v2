@@ -157,6 +157,20 @@ fails is skipped and replaced by editing the scraper resolver.
 - THEN the best available language is shown with the notice
   "No chapters in <language> yet. Showing <language>."
 
+### Requirement: Media gallery
+
+`/manga/:malId/:slug/media` shows the volume covers (`manga_volume_info`) and
+the banner of a work. The tab exists only when there is an image to show, and
+adult works have no page at all.
+
+#### Scenario: Covers past the reader's progress
+
+- WHEN the tab opens
+- THEN the first cover is clear and the rest are blurred, including without JS
+- AND covers up to the furthest volume with saved progress become clear
+- AND a click on a blurred cover clears it, "Reveal all" clears every one, and
+  the image viewer only steps through clear images
+
 ### Requirement: Page image proxy hosts
 
 Page images are fetched server-side through `GET /api/manga/image/:token`

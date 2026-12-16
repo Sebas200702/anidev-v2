@@ -1,0 +1,95 @@
+---
+/**
+ * MangaMediaGallery — volume covers and banner of a manga.
+ *
+ * @module domains/manga/components/manga-media-gallery
+ * @remarks
+ * Covers give the plot away, so only the first one is clear at first; the
+ * script clears those up to the reader's progress, and a click (or "Reveal
+ * all") clears the rest. Adult works have no page at all, so they never get
+ * here. Clear images open the shared image viewer. Receives props only.
+ *
+ * @example
+ * ```astro
+ * <MangaMediaGallery malId={656} title="Vagabond" gallery={page.gallery} />
+ * ```
+ */
+import { EntitySection } from '@components/entity-page'
+import ImageViewer from '@components/image-viewer/image-viewer.astro'
+import Picture from '@components/picture/picture.astro'
+import { toLqipUrl } from '@utils/media-variant'
+import { slugify } from '@utils/string'
+import { VIEWER_GROUP } from './constants'
+import CoverTile from './cover-tile.astro'
+import type { MangaMediaGalleryProps as Props } from './types'
+
+const { malId, title, gallery, chapterVolumes = [] } = Astro.props as Props
+const { covers, bannerUrl } = gallery
+---
+
+<script>
+  import { initMangaGallery } from './script'
+
+  initMangaGallery()
+  document.addEventListener('astro:page-load', initMangaGallery)
+</script>
+
+<div
+  data-manga-gallery
+  data-mal-id={malId}
+  data-chapter-volumes={JSON.stringify(chapterVolumes)}
+  class="flex flex-col gap-10"
+>
+  {
+    covers.length > 0 && (
+      <EntitySection id="covers" title="Volume covers" kanji="表紙">
+        <p slot="meta" class="plate-label">{covers.length}</p>
+        <div
+          data-manga-gallery-lock
+          hidden
+          class="flex flex-wrap items-center justify-between gap-3"
+        >
+          <p class="text-on-surface-muted text-sm">
+            Covers past your reading progress are blurred to avoid spoilers.
+          </p>
+          <button
+            type="button"
+            data-manga-gallery-reveal
+            class="button-secondary min-h-11"
+          >
+            Reveal all
+          </button>
+        </div>
+        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+          {covers.map((cover, index) => (
+            <CoverTile cover={cover} title={title} isLocked={index > 0} />
+          ))}
+        </ul>
+      </EntitySection>
+    )
+  }
+  {
+    bannerUrl && (
+      <EntitySection id="banner" title="Banner" kanji="画像">
+        <a
+          href={bannerUrl}
+          aria-label={`Banner — ${title}`}
+          data-viewer-group={VIEWER_GROUP}
+          data-viewer-title={`Banner — ${title}`}
+          data-viewer-download-name={`${slugify(title) || 'manga'}-banner`}
+          class="group border-border hover:border-border-strong focus-visible:outline-focus bg-surface-raised block aspect-3/1 cursor-pointer overflow-hidden rounded-lg border focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          <Picture
+            imageUrl={bannerUrl}
+            smallImageUrl={toLqipUrl(bannerUrl)}
+            sizes="(min-width: 1024px) 60vw, 100vw"
+            widths={[480, 640, 960, 1280]}
+            imageStyles="h-full w-full"
+            alt=""
+          />
+        </a>
+      </EntitySection>
+    )
+  }
+  <ImageViewer group={VIEWER_GROUP} />
+</div>

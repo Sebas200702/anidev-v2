@@ -37,10 +37,12 @@ export const getMangaTabs = ({
   staff,
   relatedAnime,
   relatedWorks,
+  gallery,
 }: MangaPage): EntityTabInput[] => {
   const counts: Record<MangaPageTab, number | undefined> = {
     overview: undefined,
     chapters: undefined,
+    media: gallery.covers.length + (gallery.bannerUrl ? 1 : 0),
     characters: characters.length,
     staff: staff.length,
     related: relatedAnime.length + relatedWorks.length,
