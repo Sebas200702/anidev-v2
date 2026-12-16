@@ -1,0 +1,24 @@
+---
+/**
+ * AboutFeatureDemo — an {@link AboutFeature} with placeholder tiles, for `/showcase`.
+ *
+ * @module shared/components/about/showcase-demo
+ * @remarks The feature takes its visual as slot children, which the playground cannot pass, so this wrapper fills the slot with poster placeholders.
+ */
+import { MediaPlaceholder } from '@components/media-placeholder'
+import AboutFeature from './about-feature.astro'
+import type { AboutFeatureProps } from './types'
+
+const props = Astro.props as AboutFeatureProps
+---
+
+<AboutFeature {...props}>
+  <ul class="grid grid-cols-4 gap-3">
+    {[1, 2, 3, 4].map((n) => (
+      <li class="border-border rounded-editorial relative aspect-2/3 overflow-hidden border">
+        <MediaPlaceholder kind="anime-poster" />
+        <span class="sr-only">Sample card {n}</span>
+      </li>
+    ))}
+  </ul>
+</AboutFeature>

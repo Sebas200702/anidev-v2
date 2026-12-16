@@ -1,0 +1,19 @@
+---
+/**
+ * AboutSectionTitle — kicker + title row that opens a plain About section.
+ *
+ * @module shared/components/about/about-section-title
+ * @remarks Presentational; wraps {@link SectionHeading} so every About section shares the home's heading.
+ */
+import { SectionHeading } from '@components/section-heading'
+
+interface Props {
+  headingId: string
+  title: string
+  kanji: string
+}
+
+const { headingId, title, kanji } = Astro.props as Props
+---
+
+<SectionHeading headingId={headingId} title={title} kanji={kanji} />

@@ -1,0 +1,38 @@
+---
+/**
+ * AboutCreators — the people behind AniDev.
+ *
+ * @module shared/components/about/about-creators
+ * @remarks
+ * Presentational. Each card shows an initials avatar (GitHub avatars are not
+ * in the CSP `img-src`), the role and a link to the GitHub profile.
+ */
+import { Icon } from '@components/icon'
+import { IconBrandGithub } from '@tabler/icons-react'
+import AboutSectionTitle from './about-section-title.astro'
+import type { AboutCreator } from './types'
+
+interface Props {
+  creators: readonly AboutCreator[]
+}
+
+const { creators } = Astro.props as Props
+---
+
+<section aria-labelledby="about-creators-heading" class="flex flex-col gap-6 py-8">
+  <AboutSectionTitle headingId="about-creators-heading" title="Who makes it" kanji="制作" />
+  <ul class="grid gap-4 sm:grid-cols-2">
+    {creators.map(({ name, handle, role, initials }) => (
+      <li class="border-border bg-surface-raised rounded-editorial shadow-hard-sm flex items-center gap-4 border-2 p-5">
+        <span aria-hidden="true" class="bg-editorial-accent font-heading grid size-16 shrink-0 place-items-center rounded-full text-xl font-bold text-neutral-50">{initials}</span>
+        <div class="flex min-w-0 flex-col gap-1">
+          <h3 class="font-heading text-on-surface text-xl font-bold">{name}</h3>
+          <p class="text-on-surface-muted text-sm">{role}</p>
+          <a href={`https://github.com/${handle}`} target="_blank" rel="noopener noreferrer" class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus inline-flex min-h-11 items-center gap-2 text-xs tracking-[0.12em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">
+            <Icon icon={IconBrandGithub} aria-hidden="true" class="size-4" />@{handle}
+          </a>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>

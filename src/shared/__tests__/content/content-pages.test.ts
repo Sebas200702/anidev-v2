@@ -7,7 +7,6 @@ import { describe, expect, it } from 'vitest'
 import { buildToc } from '@components/content-page/toc'
 import { isExternalHref, parseInline } from '@components/prose/inline'
 import {
-  ABOUT_SECTIONS,
   CONTACT_SECTIONS,
   DOCS_SECTIONS,
   FAQ_SECTIONS,
@@ -17,7 +16,6 @@ import {
 import { resolveHtmlCacheProfile } from '@middleware/html-cache'
 
 const pages = {
-  about: ABOUT_SECTIONS,
   faq: FAQ_SECTIONS,
   docs: DOCS_SECTIONS,
   contact: CONTACT_SECTIONS,
