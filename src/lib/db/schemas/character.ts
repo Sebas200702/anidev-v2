@@ -16,7 +16,9 @@
  * @see {@link module:lib/db/schemas/character-media} for character images
  * @see {@link module:lib/db/schemas/character-relations} for voice actor links
  */
+import { sql } from 'drizzle-orm'
 import {
+  boolean,
   index,
   integer,
   pgTable,
@@ -35,6 +37,11 @@ import {
  * - `name` — Primary display name (required).
  * - `nameKanji` — Optional Japanese script name.
  * - `about` — Biography or description text.
+ * - `isSafe` — Stored parental floor, maintained by database triggers (never
+ *   written by the app): `true` unless the character has appearances and every
+ *   one of them is an adult anime or manga (`anime.is_adult` /
+ *   `manga.is_adult`). A character with no appearance is safe. The provisional
+ *   `Personaje <id>` name rule is NOT part of the flag; callers add it.
  */
 export const character = pgTable(
   'character',
@@ -60,12 +67,17 @@ export const character = pgTable(
     age: text('age'),
     /** Puestos como favorito en AniList (mide popularidad del personaje). */
     favorites: integer('favorites'),
+    isSafe: boolean('is_safe').default(true).notNull(),
   },
   (t) => [
     index('character_favorites_mal_id_idx').on(
       t.favorites.desc().nullsLast(),
       t.malId
     ),
+    /** Sitemap shape: visible, non-provisional characters in id order. */
+    index('character_safe_mal_id_idx')
+      .on(t.malId)
+      .where(sql`${t.isSafe} AND ${t.name} NOT LIKE 'Personaje %'`),
     index('character_name_trgm_idx').using('gin', t.name.op('gin_trgm_ops')),
     index('character_name_kanji_trgm_idx').using(
       'gin',
