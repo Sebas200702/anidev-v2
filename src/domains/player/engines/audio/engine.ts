@@ -63,6 +63,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     async load(target: MusicItem, { startAt, signal }: EngineLoadOptions) {
       item = target
       isLoading = true
+      hub.cancelRecovery()
       const { mode } = changes.begin(target)
       const element = elements.get(mode)
       const previous = elements.getActive()
