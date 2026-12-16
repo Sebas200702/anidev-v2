@@ -84,7 +84,8 @@ jobs:
       S3_FORCE_PATH_STYLE: "true"
     services:
       postgres:
-        image: postgres:18-alpine
+        # Docker Hub rate-limits anonymous pulls on shared runners; ECR Public mirrors the official image.
+        image: public.ecr.aws/docker/library/postgres:18-alpine
         env:
           POSTGRES_USER: anidev
           POSTGRES_PASSWORD: ${{ secrets.CI_POSTGRES_PASSWORD || 'ci-throwaway-pg-password' }}
