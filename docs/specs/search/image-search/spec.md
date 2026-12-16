@@ -31,6 +31,8 @@ Anime are grouped into connected components over `anime_relation` rows of type S
 
 A multi-anime answer SHALL NOT write learned memory. The `feedbackToken` of such a response carries the candidate ids; `POST /api/search/image/feedback` with `{ token, verdict: 'confirm', malId }` stores a `pending` `user_confirmed` vote for that candidate and answers `pending: true`; the vote is served (tier 0) only once 2 distinct users picked the same anime for the same image hash, and until then the hash layer keeps answering with the candidate list (pending rows are never read). A `malId` outside the candidates is rejected with `400`. A `confirm` on a single-result answer is unchanged (active at once, `pending: false`). The answer is not cached (like every hash answer).
 
+On a multi-anime token a `correct` verdict MAY name an anime outside the candidates ("none of these, it's X"); it still goes through the same 2-distinct-user quorum before being served.
+
 #### Scenario: A signed-in user picks a candidate
 
 - **WHEN** the user presses "This one" on a candidate card of the search image modal

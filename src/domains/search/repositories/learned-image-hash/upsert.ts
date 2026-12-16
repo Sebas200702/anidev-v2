@@ -49,14 +49,19 @@ export async function vote(
   source: 'user_corrected' | 'user_confirmed'
 ): Promise<LearnedCorrectionResult> {
   await upsert({ ...input, source, status: 'pending' }, false)
-  const { rows } = await db.execute(sql`
+  await db.execute(sql`
     UPDATE image_search_learned_hash SET status = 'active', updated_at = now()
     WHERE sha256 = ${input.sha256} AND anime_id = ${input.animeId}
       AND source = ${source} AND status = 'pending'
       AND (SELECT count(DISTINCT user_id) FROM image_search_learned_hash
            WHERE sha256 = ${input.sha256} AND anime_id = ${input.animeId}
              AND source = ${source} AND status <> 'rejected'
-          ) >= ${LEARNED_CORRECTION_QUORUM}
-    RETURNING id`)
+          ) >= ${LEARNED_CORRECTION_QUORUM}`)
+  // Read the caller's own row: a concurrent caller may have activated it first.
+  const { rows } = await db.execute(sql`
+    SELECT 1 FROM image_search_learned_hash
+    WHERE sha256 = ${input.sha256} AND anime_id = ${input.animeId}
+      AND source = ${source} AND coalesce(user_id, '') = ${input.userId ?? ''}
+      AND status = 'active'`)
   return { activated: rows.length > 0 }
 }

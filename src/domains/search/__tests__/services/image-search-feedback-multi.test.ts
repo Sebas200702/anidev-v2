@@ -111,6 +111,16 @@ describe('feedback on a multi-anime answer (S19)', () => {
     expect(repo.pick).not.toHaveBeenCalled()
   })
 
+  it('rejects a confirm without malId on a multi token as a ValidationError', async () => {
+    await expect(
+      submitFeedback(
+        { token: 't', verdict: 'confirm', userId: 'u' },
+        { cacheGet, repo }
+      )
+    ).rejects.toMatchObject({ name: 'ValidationError' })
+    expect(repo.pick).not.toHaveBeenCalled()
+  })
+
   it('keeps confirming the single result when a malId is sent without candidates', async () => {
     cacheGet.mockResolvedValue({
       ...payload,

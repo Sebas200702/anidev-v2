@@ -7,6 +7,7 @@
  */
 import { db } from '@db/client'
 import { dbError } from '@shared/errors/db-errors'
+import { logger } from '@utils/logger-util'
 import { sql } from 'drizzle-orm'
 import {
   FRANCHISE_MAX_DEPTH,
@@ -15,6 +16,13 @@ import {
   toComponents,
 } from './components'
 import type { FranchiseEdge } from './types'
+
+/**
+ * Row cap of the walk query. A franchise graph reachable from a handful of
+ * seeds is far smaller; hitting it means a runaway graph, so the caller
+ * degrades (one group per anime) instead of loading it all.
+ */
+export const FRANCHISE_MAX_ROWS = 5000
 
 interface WalkRow extends Record<string, unknown> {
   a: number
@@ -31,7 +39,9 @@ export const animeFranchiseRepository = {
    * resolved in code over the walked edges, so hop counts are per seed.
    *
    * @returns Components of ids, sorted (ids inside, then by smallest id)
-   * @throws {InfraError} On database failure (operation `ANIME_FRANCHISE_GROUPS`)
+   * @throws {InfraError} On database failure or when the walk exceeds
+   * {@link FRANCHISE_MAX_ROWS} rows (operation `ANIME_FRANCHISE_GROUPS`); the
+   * caller then degrades to one group per anime
    */
   async groupByFranchise(malIds: number[]): Promise<number[][]> {
     if (malIds.length === 0) return []
@@ -68,7 +78,15 @@ export const animeFranchiseRepository = {
         SELECT r.anime_id, r.related_anime_id FROM anime_relation r
         WHERE r.relation_type IN (${types})
           AND r.anime_id IN (SELECT node FROM reach)
-          AND r.related_anime_id IN (SELECT node FROM reach)`)
+          AND r.related_anime_id IN (SELECT node FROM reach)
+        LIMIT ${FRANCHISE_MAX_ROWS + 1}`)
+      if (rows.length > FRANCHISE_MAX_ROWS) {
+        logger.warn(
+          { seeds: malIds.length, limit: FRANCHISE_MAX_ROWS },
+          'Franchise walk hit the row cap; degrading'
+        )
+        throw new Error('Franchise walk exceeded the row cap')
+      }
       const nodes = rows.filter((r) => r.b === null).map((r) => Number(r.a))
       const edges = rows
         .filter((r) => r.b !== null)

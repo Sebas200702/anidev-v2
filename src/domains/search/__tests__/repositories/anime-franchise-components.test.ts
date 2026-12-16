@@ -96,3 +96,50 @@ describe('seedLinks', () => {
     ])
   })
 })
+
+/** Deterministic PRNG (mulberry32). */
+const rng = (seed: number) => () => {
+  seed = (seed + 0x6d2b79f5) | 0
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+}
+
+describe('seedLinks (seeded random graphs)', () => {
+  const key = (l: { seed: number; reached: number }) => `${l.seed}>${l.reached}`
+
+  it('matches the reference on random graphs, including seeds at depth 6 and 7', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      const rand = rng(seed)
+      const size = 10 + Math.floor(rand() * 20)
+      const nodes = Array.from({ length: size }, (_, i) => i + 1)
+      const edges: [number, number][] = []
+      for (let i = 0; i < size * 1.2; i++) {
+        edges.push([
+          1 + Math.floor(rand() * size),
+          1 + Math.floor(rand() * size),
+        ])
+      }
+      const seeds = nodes.filter(() => rand() < 0.5)
+      const got = seedLinks(seeds, nodes, edges, 6)
+      expect(got.map(key).sort()).toEqual(
+        reference(seeds, edges, 6).map(key).sort()
+      )
+    }
+  })
+
+  it('links seeds exactly 6 hops apart and not 7 on a path', () => {
+    const nodes = Array.from({ length: 8 }, (_, i) => i + 1)
+    const edges = nodes.slice(0, -1).map((n): [number, number] => [n, n + 1])
+    expect(toComponents(seedLinks([1, 7], nodes, edges, 6))).toEqual([[1, 7]])
+    expect(toComponents(seedLinks([1, 8], nodes, edges, 6))).toEqual([[1], [8]])
+    for (const seeds of [
+      [1, 7],
+      [1, 8],
+    ]) {
+      expect(seedLinks(seeds, nodes, edges, 6).map(key).sort()).toEqual(
+        reference(seeds, edges, 6).map(key).sort()
+      )
+    }
+  })
+})
