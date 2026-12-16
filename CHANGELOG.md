@@ -3,6 +3,16 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.52.3](https://github.com/Sebas200702/anidev-v2/compare/v0.52.2...v0.52.3) (2026-12-16)
+
+### Bug Fixes
+
+- **anime:** stop repeating the anime title in the trailer caption ([814de0a](https://github.com/Sebas200702/anidev-v2/commit/814de0af167ee45f0f1e8da09e9a04390510956f))
+- **observability:** log expected 4xx at debug and warn on provider resolve failures ([cff0186](https://github.com/Sebas200702/anidev-v2/commit/cff0186d3d16b725c68f5c4cd488d449684272af))
+- **player:** skip account progress for anonymous viewers and retry failed items on page entry ([2ca3faf](https://github.com/Sebas200702/anidev-v2/commit/2ca3faf1223e8dfa37974d8d1797800cd1d98937))
+- **player:** suspend video enhancement while Document PiP is open ([35f880d](https://github.com/Sebas200702/anidev-v2/commit/35f880df44fb871f65da23fa509d012dfb8c64f1))
+- **search:** fold query params on catalog paths into the canonical URL ([894d455](https://github.com/Sebas200702/anidev-v2/commit/894d45559cdf1a388491069153fad4216613650c))
+
 ## [0.52.2](https://github.com/Sebas200702/anidev-v2/compare/v0.52.1...v0.52.2) (2026-12-16)
 
 ### Bug Fixes
