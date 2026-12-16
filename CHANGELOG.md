@@ -3,6 +3,38 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.54.0](https://github.com/Sebas200702/anidev-v2/compare/v0.53.0...v0.54.0) (2026-12-16)
+
+### Features
+
+- **db:** store character.is_safe maintained by triggers ([ca88e88](https://github.com/Sebas200702/anidev-v2/commit/ca88e8855e2cb0b96fe425cfeed145606b376513))
+- **seo:** 301 trailing-slash page URLs and require image alt text ([10d2cff](https://github.com/Sebas200702/anidev-v2/commit/10d2cff547287f0ab8a096710dfc602a689b6f19))
+- **seo:** emit JSON-LD graphs and answer 503 on music and bare manga outages ([3195ee1](https://github.com/Sebas200702/anidev-v2/commit/3195ee188a9386603f6ae0973281487ffa9ef054))
+- **seo:** give every entity tab its own title, description and canonical ([3c53b60](https://github.com/Sebas200702/anidev-v2/commit/3c53b6084c438c020775148de8ef1118d2085594))
+- **seo:** list manga, people, studios, artists and music in the sitemap ([81bb34b](https://github.com/Sebas200702/anidev-v2/commit/81bb34be0fd266b0ca3e179a0ef933308536decf))
+- **seo:** make Open Graph cards bolder with tab-specific details ([0d5d60c](https://github.com/Sebas200702/anidev-v2/commit/0d5d60cba311b3bbacfe99f51cb156c20c979f55))
+- **seo:** rebuild Open Graph cards as each entity page's own hero ([dffe4f8](https://github.com/Sebas200702/anidev-v2/commit/dffe4f8e337cb3fe877a4521028493d618c064c5))
+- **seo:** render branded Open Graph cards per entity and tab ([a52757d](https://github.com/Sebas200702/anidev-v2/commit/a52757ddae96b6eada2604a83132dbf1e187de1e))
+- **seo:** switch Open Graph cards to a standalone poster layout ([e852ce7](https://github.com/Sebas200702/anidev-v2/commit/e852ce71abf3d51688cb3ebf0cede49af9c4df34))
+
+### Bug Fixes
+
+- **seo:** make the is_safe backfill race-free and bound sitemap pages ([d47b757](https://github.com/Sebas200702/anidev-v2/commit/d47b75703103d1e23f1938e5e48e00ab92ba8bcb))
+
+### Performance Improvements
+
+- **seo:** load only what Open Graph cards render ([49dbbbf](https://github.com/Sebas200702/anidev-v2/commit/49dbbbf185202948b106268a2bebbe8e1d0acc7f))
+- **seo:** page entity sitemaps by id range and cache small segments ([f36d4de](https://github.com/Sebas200702/anidev-v2/commit/f36d4def61557dd1716fd6bb9e0adfea54b05299))
+
+### Tests
+
+- **seo:** build sitemap paging fixtures inside the late-insert probe ([3775bd8](https://github.com/Sebas200702/anidev-v2/commit/3775bd8e543d6157a5b0ef8e2113dcd5ff1d1d2b))
+
+### Documentation
+
+- **odd:** record SEO improvements plan, evidence and follow-ups ([e58a2e3](https://github.com/Sebas200702/anidev-v2/commit/e58a2e35d4c80e655f3f7f46b952cc0adc7f0d0e))
+- **odd:** record SEO performance ledger and prod rollout order ([763c9f9](https://github.com/Sebas200702/anidev-v2/commit/763c9f9af48024908c1093a19a85a19e4b68c3c6))
+
 ## [0.53.0](https://github.com/Sebas200702/anidev-v2/compare/v0.52.4...v0.53.0) (2026-12-16)
 
 ### Features
