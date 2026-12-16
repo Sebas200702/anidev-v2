@@ -25,7 +25,7 @@ export interface JsonToken {
 }
 
 const TOKEN =
-  /("(?:\\.|[^"\\])*")(\s*:)?|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false)\b|\b(null)\b|([{}[\],:])|(\s+)|([^\s{}[\],:"]+|")/gy
+  /("(?:\\.|[^"\\])*")(\s*:)?|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false)\b|\b(null)\b|([{}[\],:])|(\s+)|([^\s{}[\],:"]+|")/y
 
 /**
  * Splits JSON text into classified tokens. Lossless and total: text that is
