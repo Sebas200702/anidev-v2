@@ -41,7 +41,7 @@ initAstroSentry()
 const REQUEST_ID_PATTERN = /^[A-Za-z0-9._-]{1,64}$/
 
 /** Paths that never need a session, so no auth lookup is spent on them. */
-const SESSION_FREE_PREFIXES = ['/media/', '/api/health', '/showcase']
+const SESSION_FREE_PREFIXES = ['/media/', '/og/', '/api/health', '/showcase']
 
 /**
  * Populates `locals.user` and `locals.session` from auth cookies when present.

@@ -21,6 +21,8 @@ import { ScrollTop } from '@components/scroll-top'
 import { config } from '@config/index'
 import { MediaShell } from '@player/components/MediaShell'
 import { META_CONTENT_SECURITY_POLICY } from '@config/security-headers'
+import { type JsonLdGraph, serializeJsonLd } from '@seo/utils/json-ld'
+import { type OgType, resolveSocialMeta } from '@utils/social-meta'
 
 interface Props {
   title: string
@@ -34,6 +36,12 @@ interface Props {
   /** Previous / next page of a paginated listing (`rel=prev` / `rel=next`). */
   prevUrl?: string
   nextUrl?: string
+  /** Open Graph object type (`og:type`); defaults to `website`. */
+  ogType?: OgType
+  /** Alt text of the social image; defaults to the title. */
+  imageAlt?: string
+  /** schema.org graph, emitted as one `application/ld+json` script. */
+  jsonLd?: JsonLdGraph
 }
 const {
   title,
@@ -44,10 +52,21 @@ const {
   shouldFollowLinks = false,
   prevUrl,
   nextUrl,
+  ogType,
+  imageAlt,
+  jsonLd,
 } = Astro.props
 
 // Canonical/og:url must be absolute even when a page passes a pathname.
 const canonicalUrl = new URL(url, `${config.baseUrl}/`).toString()
+const social = resolveSocialMeta({
+  baseUrl: config.baseUrl,
+  defaultImage: config.baseImage,
+  title,
+  imageUrl,
+  imageAlt,
+  ogType,
+})
 ---
 
 <html lang="en">
@@ -75,15 +94,20 @@ const canonicalUrl = new URL(url, `${config.baseUrl}/`).toString()
     {prevUrl && <link rel="prev" href={new URL(prevUrl, `${config.baseUrl}/`).toString()} />}
     {nextUrl && <link rel="next" href={new URL(nextUrl, `${config.baseUrl}/`).toString()} />}
     <meta name="description" content={description} />
-    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    <meta property="og:site_name" content={social.siteName} />
+    <meta property="og:image" content={social.image} />
+    <meta property="og:image:alt" content={social.imageAlt} />
+    {social.imageWidth && <meta property="og:image:width" content={String(social.imageWidth)} />}
+    {social.imageHeight && <meta property="og:image:height" content={String(social.imageHeight)} />}
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:type" content={social.ogType} />
+    <meta name="twitter:card" content={social.twitterCard} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:title" content={title} />
-    {imageUrl && <meta name="twitter:image" content={imageUrl} />}
+    <meta name="twitter:image" content={social.image} />
+    <meta name="twitter:image:alt" content={social.imageAlt} />
     <meta
       http-equiv="Content-Security-Policy"
       content={META_CONTENT_SECURITY_POLICY}
@@ -91,8 +115,9 @@ const canonicalUrl = new URL(url, `${config.baseUrl}/`).toString()
 
     <Font cssVariable="--font-nunito-sans" preload />
     <Font cssVariable="--font-kode-mono" preload />
-    <link rel="canonical" href={canonicalUrl} />
+    {!noIndex && <link rel="canonical" href={canonicalUrl} />}
     <title>{title}</title>
+    {jsonLd && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
     <slot name="head" />
     <ClientRouter />
   </head>

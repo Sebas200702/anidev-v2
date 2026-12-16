@@ -20,6 +20,11 @@
  * @see {@link homeSectionsService}
  */
 import { config } from '@config/index'
+import {
+  buildJsonLdGraph,
+  buildWebSiteJsonLd,
+} from '@seo/utils/json-ld'
+import { HOME_TITLE } from '@seo/utils/page-title'
 import { AnimeCarousel } from '@anime/components'
 import {
   CAROUSEL_BANNER_SIZES,
@@ -46,8 +51,9 @@ import { toMediaSrcSet } from '@utils/media-variant'
 import Base from '@layouts/base-layout.astro'
 
 const metadata = {
-  title: config.baseTitle,
-  description: config.baseDescription,
+  title: HOME_TITLE,
+  description:
+    'Discover anime, manga and anime music on AniDev. Watch episodes, read manga, track your lists and listen to openings and endings.',
   imageUrl: config.baseImage,
   url: config.baseUrl,
 }
@@ -85,7 +91,12 @@ const heroSlide = carousel.items[0]
 const posterWall = pickHomePosterWall(sections, HOME_SEARCH_CTA_POSTERS)
 ---
 
-<Base {...metadata}>
+<Base
+  {...metadata}
+  jsonLd={buildJsonLdGraph([
+    buildWebSiteJsonLd({ baseUrl: config.baseUrl, name: 'AniDev' }),
+  ])}
+>
   {
     heroSlide && (
       <Fragment slot="head">

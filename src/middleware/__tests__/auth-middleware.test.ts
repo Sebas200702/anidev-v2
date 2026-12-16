@@ -120,6 +120,7 @@ describe('onRequest', () => {
     '/api/health',
     '/api/health/readiness',
     '/showcase',
+    '/og/anime/1.png',
   ])('skips session resolution on %s', async (pathname) => {
     const context = ctx(pathname, 'session_token=abc')
 

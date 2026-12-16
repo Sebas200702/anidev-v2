@@ -34,6 +34,8 @@ import {
   buildReaderProps,
 } from '@manga/utils/manga-page'
 import type { MangaPageTab } from '@manga/utils/manga-page'
+import { buildMangaPageJsonLd, buildMangaPageMeta } from '@manga/utils/page-meta'
+import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 import {
   buildEntityHref,
@@ -97,10 +99,12 @@ const target = page && {
 {
   page && target && chapters && resolved.kind === 'ok' ? (
     <Base
-      title={`${page.full.title} - AniDev`}
-      description={page.full.synopsis}
-      imageUrl={page.full.imageUrl}
-      url={buildEntityHref(target, resolved.tab)}
+      {...buildMangaPageMeta(page.full, resolved.tab)}
+      jsonLd={buildMangaPageJsonLd({
+        baseUrl: config.baseUrl,
+        manga: page.full,
+        tab: resolved.tab,
+      })}
     >
       <MangaPage
         page={page}

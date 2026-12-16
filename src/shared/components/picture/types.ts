@@ -34,7 +34,7 @@ export interface PictureProps {
   imageStyles?: string
   smallImageUrl: string
   imageUrl: string
-  alt?: string
+  alt: string
   isBanner?: boolean
   width?: number
   height?: number

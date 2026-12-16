@@ -21,6 +21,8 @@ import { PlayerPageLayout } from '@player/components/PlayerPageLayout'
 import { watchProgressService } from '@user/services/watch-progress'
 import { UPCOMING_EPISODES_LIMIT } from '@player/utils/next-episode'
 import Base from '@layouts/base-layout.astro'
+import { buildMetaDescription } from '@seo/utils/meta-description'
+import { buildOgImageUrl } from '@seo/utils/og-image/build-url'
 import { buildCatalogHref } from '@utils/entity-route'
 
 const malIdRaw = Astro.params.malId
@@ -103,15 +105,21 @@ const crumbs = [
 ]
 
 const pageTitle = episode.title
-  ? `Episode ${episode.number}: ${episode.title} - AniDev`
-  : `Episode ${episode.number} - AniDev`
+  ? `${anime.title} Episode ${episode.number}: ${episode.title} - AniDev`
+  : `${anime.title} Episode ${episode.number} - AniDev`
+const pageDescription = buildMetaDescription(
+  episode.synopsis,
+  `Watch ${anime.title} episode ${episode.number} online on AniDev.`
+)
 ---
 
 <Base
   title={pageTitle}
-  description={episode.synopsis ?? `Watch episode ${episode.number} on AniDev.`}
-  imageUrl=""
-  url={Astro.url.pathname}
+  description={pageDescription}
+  imageUrl={buildOgImageUrl('anime', malId)}
+  imageAlt={`${anime.title} - Anime on AniDev`}
+  ogType="video.episode"
+  url={episodeHref(episodeNumber)}
 >
   <PlayerPageLayout
     crumbs={crumbs}

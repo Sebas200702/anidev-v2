@@ -14,25 +14,25 @@
  * `/music/:id/:slug` is canonical; the bare id and a stale slug 301 to it
  * (`/music/:id` stays canonical for a title with no slug).
  */
+import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
+import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { musicService } from '@music/services/music'
 import { loadSongPage } from '@music/utils/load-song-page'
-import { resolveMusicPage } from '@music/utils/resolve-music-page'
+import { resolveSongPage } from '@music/utils/music-page'
+import { buildSongPageJsonLd, buildSongPageMeta } from '@music/utils/page-meta'
 import { ItemContext } from '@player/components/ItemContext'
 import { ParentEntityCard } from '@player/components/ParentEntityCard'
 import { PlayerPageLayout } from '@player/components/PlayerPageLayout'
+import { INFRA_RETRY_AFTER_SECONDS } from '@shared/errors/error-http-maps'
 import { createMusicItem } from '@player/utils/music-item'
 import { isSongPlayable } from '@music/utils/song-playable'
 
-const resolved = await resolveMusicPage({
+const resolved = await resolveSongPage({
   id: Astro.params.id,
   slug: Astro.params.slug,
-  load: (id) =>
-    musicService
-      .getMusicDetailsById(id)
-      .then(({ value }) => value)
-      .catch(() => null),
+  load: (id) => musicService.getMusicDetailsById(id).then(({ value }) => value),
 })
 if (resolved.kind === 'not-found') {
   return Astro.rewrite('/404')
@@ -40,49 +40,93 @@ if (resolved.kind === 'not-found') {
 if (resolved.kind === 'redirect') {
   return Astro.redirect(`${resolved.location}${Astro.url.search}`, 301)
 }
-const { data: details, href: canonicalHref } = resolved
+if (resolved.kind === 'degraded') {
+  Astro.response.status = 503
+  Astro.response.headers.set('Retry-After', String(INFRA_RETRY_AFTER_SECONDS))
+}
+const details = resolved.kind === 'ok' ? resolved.data : undefined
+const canonicalHref = resolved.kind === 'ok' ? resolved.href : ''
 const musicId = Number(Astro.params.id)
-const { blocks, anime, coverUrl } = await loadSongPage(musicId, details)
-
-const artist = details.artist.map(({ name }) => name).join(', ')
-const item = createMusicItem({
-  audioUrl: buildMediaUrl({
-    entity: 'music',
-    type: 'audio',
-    entity_id: musicId,
-  }),
-  title: details.title,
-  artist: artist || undefined,
-  artworkUrl: coverUrl,
-  animeId: anime?.malId,
-  animeTitle: anime?.title,
-  themeLabel: details.typeCode === 'UNK' ? undefined : details.typeCode,
-})
-if (!item) {
+const [loaded, artist] = details
+  ? [await loadSongPage(musicId, details), details.artist.map(({ name }) => name).join(', ')]
+  : [undefined, '']
+const blocks = loaded?.blocks
+const anime = loaded?.anime
+const coverUrl = loaded?.coverUrl ?? ''
+const item =
+  details &&
+  createMusicItem({
+    audioUrl: buildMediaUrl({
+      entity: 'music',
+      type: 'audio',
+      entity_id: musicId,
+    }),
+    title: details.title,
+    artist: artist || undefined,
+    artworkUrl: coverUrl,
+    animeId: anime?.malId,
+    animeTitle: anime?.title,
+    themeLabel: details.typeCode === 'UNK' ? undefined : details.typeCode,
+  })
+if (details && !item) {
   return Astro.rewrite('/404')
 }
-const heading = artist ? `${details.title} · ${artist}` : details.title
-const crumbs = [
-  { label: 'Music', href: '/search/music' },
-  anime
-    ? { label: anime.title, href: anime.href }
-    : { label: artist, href: blocks.entity?.href },
-  { label: details.title },
-]
+const crumbs = details
+  ? [
+      { label: 'Music', href: '/search/music' },
+      anime
+        ? { label: anime.title, href: anime.href }
+        : { label: artist, href: blocks?.entity?.href },
+      { label: details.title },
+    ]
+  : []
 ---
 
-<Base
-  title={`${heading} - AniDev`}
-  description={`Listen to ${details.title}${artist ? ` by ${artist}` : ''}${anime ? ` from ${anime.title}` : ''} on AniDev.`}
-  imageUrl={coverUrl}
-  url={canonicalHref}
->
-  <PlayerPageLayout
-    crumbs={crumbs}
-    item={item}
-    isUnavailable={!isSongPlayable(details)}
-  >
-    <ItemContext {...blocks.context} />
-    {blocks.entity && <ParentEntityCard slot="entity" {...blocks.entity} />}
-  </PlayerPageLayout>
-</Base>
+{
+  details && item && blocks ? (
+    <Base
+      {...buildSongPageMeta(
+        {
+          id: musicId,
+          title: details.title,
+          artist: artist || undefined,
+          animeTitle: anime?.title,
+          typeCode: details.typeCode,
+        },
+        canonicalHref
+      )}
+      jsonLd={buildSongPageJsonLd({
+        baseUrl: config.baseUrl,
+        href: canonicalHref,
+        title: details.title,
+        coverPath: coverUrl,
+        artists: details.artist,
+      })}
+    >
+      <PlayerPageLayout
+        crumbs={crumbs}
+        item={item}
+        isUnavailable={!isSongPlayable(details)}
+      >
+        <ItemContext {...blocks.context} />
+        {blocks.entity && (
+          <ParentEntityCard slot="entity" {...blocks.entity} />
+        )}
+      </PlayerPageLayout>
+    </Base>
+  ) : (
+    <Base
+      title="Service unavailable - AniDev"
+      description="AniDev is temporarily unavailable. Please retry shortly."
+      imageUrl=""
+      url={Astro.url.pathname}
+      noIndex
+    >
+      <ServiceUnavailable
+        title="We could not load this song right now"
+        message="Something went wrong on our side. Please retry in a moment."
+        retryHref={Astro.url.pathname}
+      />
+    </Base>
+  )
+}
