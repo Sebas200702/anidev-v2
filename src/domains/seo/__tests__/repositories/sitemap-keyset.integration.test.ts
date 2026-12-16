@@ -3,7 +3,7 @@
  *
  * @module domains/seo/__tests__/repositories/sitemap-keyset.integration
  * @remarks
- * Opt-in (`RUN_DB_TESTS`); read-only. With a small page size the pages must
+ * Opt-in (`RUN_DB_TESTS`); the paging checks are read-only, the late-insert case creates and removes its own `character` rows. With a small page size the pages must
  * partition the eligible rows exactly: no gap, no duplicate, in id order, and
  * the layout must agree with a plain count.
  */
@@ -65,40 +65,56 @@ describe.skipIf(!enabled)(
       const { Pool } = await import('pg')
       const pool = new Pool({ connectionString: process.env.DATABASE_URL })
       const source = repo.character
-      const layout = await source.layout(PAGE)
-      const [first] = layout.boundaries as [number]
-      expect(first).toBeDefined()
-      const gap = await pool.query<{ id: number }>(
-        `SELECT g AS id FROM generate_series(
-           (SELECT min(mal_id) FROM character WHERE is_safe) + 1, $1::int - 1) g
-         WHERE NOT EXISTS (SELECT 1 FROM character WHERE mal_id = g) LIMIT 1`,
-        [first]
-      )
-      const id = gap.rows[0]?.id as number
-      expect(id).toBeDefined()
-      await pool.query(
-        `INSERT INTO character (mal_id, name) VALUES ($1, 'Qkeyset')`,
-        [id]
-      )
+      // Own fixture: sparse high ids (every other id free) so a gap exists on
+      // any database, however small its seed is.
+      const base = 2_000_000_000
+      const fixture = Array.from({ length: 12 }, (_, i) => base + i * 2)
+      const all = [...fixture]
       try {
-        const one = await source.after(
-          paging.afterIdOf(layout, 1) ?? null,
-          50_000,
-          paging.untilIdOf(layout, 1)
+        await pool.query(
+          `INSERT INTO character (mal_id, name)
+           SELECT unnest($1::int[]), 'Qkeyset'`,
+          [fixture]
         )
-        const two = await source.after(
-          paging.afterIdOf(layout, 2) ?? null,
-          50_000,
-          paging.untilIdOf(layout, 2)
+        const layout = await source.layout(3)
+        const first = layout.boundaries.find((b) => fixture.includes(b))
+        expect(first).toBeDefined()
+        const page = layout.boundaries.indexOf(first as number) + 1
+        const id = (first as number) - 1
+        all.push(id)
+        await pool.query(
+          `INSERT INTO character (mal_id, name) VALUES ($1, 'Qkeyset')`,
+          [id]
         )
-        const ids = [...one, ...two].map((row) => row.id)
+        const read = async (n: number) =>
+          (
+            await source.after(
+              paging.afterIdOf(layout, n) ?? null,
+              50_000,
+              paging.untilIdOf(layout, n)
+            )
+          ).map((row) => row.id)
+        const one = await read(page)
+        const two = await read(page + 1)
+        const ids = [...one, ...two]
         expect(new Set(ids).size).toBe(ids.length)
-        expect(one.map((row) => row.id)).toContain(id)
-        expect(one.map((row) => row.id)).toContain(first)
-        expect(two.map((row) => row.id)).not.toContain(first)
-        expect(Math.max(...one.map((row) => row.id))).toBe(first)
+        expect(one).toContain(id)
+        expect(one).toContain(first)
+        expect(two).not.toContain(first)
+        expect(Math.max(...one)).toBe(first)
+        const lower = paging.afterIdOf(layout, page) ?? 0
+        const upper = paging.untilIdOf(layout, page + 1) ?? 2_147_483_647
+        const expected = await pool.query<{ id: number }>(
+          `SELECT mal_id AS id FROM character
+           WHERE is_safe AND mal_id > $1 AND mal_id <= $2 ORDER BY mal_id`,
+          [lower, upper]
+        )
+        expect(ids).toEqual(expected.rows.map((row) => row.id))
       } finally {
-        await pool.query('DELETE FROM character WHERE mal_id = $1', [id])
+        await pool.query(
+          'DELETE FROM character WHERE mal_id = ANY($1::int[])',
+          [all]
+        )
         await pool.end()
       }
     })
