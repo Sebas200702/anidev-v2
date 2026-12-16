@@ -9,6 +9,7 @@
  * - distractors: next popular ones; negatives: next ones, never indexed.
  * - `--hard-negatives N`: N non-indexed anime tied to an indexed one by a
  *   franchise relation (`anime_relation`), seeded; the manifest records which.
+ * - `--top N --exclude-over-episodes N (default 50)`: top-N index manifest (see `pick-top.ts`).
  * - `--smoke`: 1 full, 1 distractor, 1 negative, to a smoke manifest.
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -21,6 +22,11 @@ import { positiveSlots } from './pick-positives'
 import { allResolve } from './pick-resolve'
 import { hasSource } from './resolve-source'
 import type { Manifest, PilotAnime } from './types'
+
+if (process.argv.includes('--top')) {
+  await (await import('./pick-top')).pickTop()
+  process.exit(0)
+}
 
 const flag = (name: string, fallback: number): number => {
   const at = process.argv.indexOf(`--${name}`)

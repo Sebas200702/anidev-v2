@@ -44,10 +44,12 @@ export const indexOnce = async (
   let pl = src.format === 'hls' ? await loadPlaylist(src.url) : null
   if (pl?.encrypted) pl = null
   const total = pl ? pl.durationSec : (await probe(src.url)).durationSec
-  const start = windowStart(malId, ep, total, job.windowSec)
-  const win = pl ? windowOf(pl, start, job.windowSec) : null
+  // `windowSec <= 0` indexes the whole episode.
+  const windowSec = job.windowSec > 0 ? job.windowSec : total
+  const start = job.windowSec > 0 ? windowStart(malId, ep, total, windowSec) : 0
+  const win = pl ? windowOf(pl, start, windowSec) : null
   const firstStart = win ? win.firstStart : start
-  const spanSec = win ? win.spanSec : Math.min(job.windowSec, total - start)
+  const spanSec = win ? win.spanSec : Math.min(windowSec, total - start)
 
   const head: Uint8Array[] = []
   let fps: number
@@ -58,21 +60,31 @@ export const indexOnce = async (
   } else fps = (await probe(src.url)).fps
 
   const plan = planPositives(
-    alt ? [] : job.slots,
+    job.slots,
     firstStart,
     spanSec,
     fps,
     job.secondary !== null
   )
   // Cheap and idempotent: done first so a budget stop never wastes a window.
-  for (const p of plan.filter((x) => x.secondary && job.secondary))
-    await saveSecondary(p.id, malId, ep, p.t, job.secondary as PlayableSource)
-  const inPass = plan.filter((p) => !p.secondary)
+  // Alt decode modes cut no frames in the pass, so every positive is a still.
+  for (const p of plan.filter((x) => alt || (x.secondary && job.secondary))) {
+    const second = p.secondary && job.secondary
+    await saveSecondary(
+      p.id,
+      malId,
+      ep,
+      p.t,
+      second ? (job.secondary as PlayableSource) : src,
+      second ? 'secondary' : 'primary'
+    )
+  }
+  const inPass = alt ? [] : plan.filter((p) => !p.secondary)
   const frameSet = [...new Set(inPass.map((p) => p.frame))].sort(
     (a, b) => a - b
   )
   const tmp = mkdtempSync(join(tmpdir(), 'scene-pass-'))
-  const seek = win ? undefined : { start, len: job.windowSec }
+  const seek = win ? undefined : { start, len: windowSec }
   const dec = decodeSetup(win ? null : src.url, hw, frameSet, tmp, seek)
   const proc = spawnFfmpeg(dec.args)
   const errText = proc.stderr

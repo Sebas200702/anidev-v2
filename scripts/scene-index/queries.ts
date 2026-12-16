@@ -92,13 +92,14 @@ export const adoptPositive = (
   })
 }
 
-/** A secondary-provider positive at absolute time `t`. */
+/** A positive still at absolute time `t` (secondary provider by default). */
 export const saveSecondary = async (
   id: string,
   malId: number,
   episode: number,
   t: number,
-  src: PlayableSource
+  src: PlayableSource,
+  role: 'primary' | 'secondary' = 'secondary'
 ) => {
   const file = queryFile('positive', id)
   if (existsSync(file)) return
@@ -107,7 +108,7 @@ export const saveSecondary = async (
     id,
     kind: 'positive',
     truth: { malId, episode, t },
-    source: { malId, episode, provider: src.provider, role: 'secondary' },
+    source: { malId, episode, provider: src.provider, role },
     height: src.height,
   })
 }

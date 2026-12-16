@@ -3,23 +3,23 @@
  * query frames. Bandwidth-limited: only a window of each episode is fetched.
  *
  * Usage (repo root, env loaded, dev server up):
- *   bun scripts/scene-index/run.ts [--manifest path] [--window-min 8]
+ *   bun scripts/scene-index/run.ts [--manifest path] [--window-min 8|0=full episode]
  *     [--max-mb 600] [--max-episodes N] [--neg-frames N] [--no-negatives]
  *     [--shard k/n] [--decode all|keyframe|sample:N] [--hwaccel vaapi]
  *   Env: SCENE_PILOT_DIR, CONCURRENCY (2), FFMPEG_THREADS (1), SCENE_SEED,
  *   WINDOW_MIN, MAX_MB, SEGMENT_CONCURRENCY (4), SHARD, DECODE, HWACCEL (as flags).
  *
- * Sharding: start n processes with `--shard 0/n` .. `--shard n-1/n`; shard k
- * takes the tasks whose index in the full task list is `index % n === k`.
- * Shards write disjoint episode/query files; `skipped.log` is shared
- * (append-only lines). Segment and playback-API pacing are multiplied by n so
- * the shards together respect the proxy caps, and `--max-mb` is divided by n
- * (each shard budgets its own downloads).
+ * Sharding: start n processes `--shard 0/n` .. `--shard n-1/n`; shard k takes
+ * tasks whose index in the full list is `index % n === k`. Shards write
+ * disjoint files (`skipped.log` is append-only). Segment and playback-API
+ * pacing are multiplied by n (proxy caps) and `--max-mb` is divided by n.
  *
- * Dev server prerequisites (it signs and proxies the streams; set these only
- * for the process, never commit them):
- *   PROVIDER_SERVICE_URL=<scraper /v1/resolve host>  REDIS_URL=redis://localhost:6379
- *   STREAM_SIGNING_SECRET=<any random string>        (then `bun run dev`)
+ * Dev server (signs and proxies the streams; env set only for the process):
+ *   PROVIDER_SERVICE_URL, REDIS_URL=redis://localhost:6379, STREAM_SIGNING_SECRET
+ *
+ * Top-N manifests (`pick.ts --top`): whole episodes (default `--window-min 0`)
+ * and no `--max-mb` cap unless given. A failing episode is logged and the shard
+ * continues; each finished task prints a `[progress]` line (done/total, ETA).
  *
  * Resumable: finished episodes (JSON sidecar) are skipped, existing query
  * JPEGs are kept; reaching `--max-mb` stops cleanly, rerun to continue.
@@ -31,8 +31,9 @@ import { CONCURRENCY, MAX_MB, SHARD, WINDOW_MIN, paths } from './config'
 import { BudgetError, budget } from './hls'
 import { indexEpisode } from './index-episode'
 import { readSidecar } from './throughput-job'
-import { durationOf, saveNegative } from './queries'
 import { resolveSources } from './resolve-source'
+import { negativeTask } from './run-negative'
+import { progress } from './run-progress'
 import { runSummary, selectShard } from './run-shard'
 import type { EpisodeSidecar, Manifest } from './types'
 
@@ -45,8 +46,15 @@ const manifest: Manifest = JSON.parse(
 )
 const maxEps = Number(arg('max-episodes') ?? Number.POSITIVE_INFINITY)
 const negFrames = Number(arg('neg-frames') ?? Number.POSITIVE_INFINITY)
-const windowSec = Number(arg('window-min') ?? WINDOW_MIN) * 60
-budget.limitBytes = (Number(arg('max-mb') ?? MAX_MB) * 1024 * 1024) / SHARD.n
+// Top-N manifests (pick --top): whole episodes and no data cap unless given.
+const topMode = manifest.params.top !== undefined
+// `--window-min 0` indexes the whole episode.
+const windowSec = Number(arg('window-min') ?? (topMode ? 0 : WINDOW_MIN)) * 60
+const maxMb = arg('max-mb') ?? (topMode ? undefined : String(MAX_MB))
+budget.limitBytes =
+  maxMb === undefined
+    ? Number.POSITIVE_INFINITY
+    : (Number(maxMb) * 1024 * 1024) / SHARD.n
 
 const results: EpisodeSidecar[] = []
 const failures: string[] = []
@@ -74,9 +82,15 @@ const guard = async (label: string, work: () => Promise<void>) => {
 const episodeTask =
   (malId: number, ep: number, kind: 'full' | 'distractor') => async () => {
     const label = `${malId} ep${ep}`
-    if (readSidecar(malId, ep)) return console.error(`[have] ${label}`)
+    if (readSidecar(malId, ep)) {
+      console.error(`[have] ${label}`)
+      return false
+    }
     const sources = await resolveSources(malId, ep)
-    if (!sources) return skip(`${label}: no playable source`)
+    if (!sources) {
+      skip(`${label}: no playable source`)
+      return true
+    }
     await guard(label, async () => {
       const slots = manifest.positives
         .map((slot, n) => ({ slot, n }))
@@ -96,28 +110,8 @@ const episodeTask =
           `${side.framesDecoded}->${side.framesKept} frames ${mb(side.networkBytes)} MB ${(side.wallMs / 1000).toFixed(0)}s`
       )
     })
+    return true
   }
-
-const negativeTask = (n: Manifest['negatives'][number]) => async () => {
-  const sources = await resolveSources(n.malId, n.episode)
-  if (!sources)
-    return skip(`negative ${n.malId} ep${n.episode}: no playable source`)
-  await guard(`negative ${n.malId}`, async () => {
-    const dur = await durationOf(sources.primary)
-    for (const [i, f] of n.tFracs.slice(0, negFrames).entries())
-      await saveNegative(
-        n.malId,
-        n.episode,
-        i,
-        Math.round(f * dur * 1000) / 1000,
-        sources.primary,
-        n.hard
-          ? { hard: true, relatedTo: (n.relatedTo ?? []).map((r) => r.malId) }
-          : { hard: false, relatedTo: [] }
-      )
-    console.error(`[neg] ${n.malId} ep${n.episode}`)
-  })
-}
 
 const allTasks = [
   ...manifest.full.flatMap((a) =>
@@ -128,14 +122,25 @@ const allTasks = [
   ),
   ...(process.argv.includes('--no-negatives')
     ? []
-    : manifest.negatives.map(negativeTask)),
+    : manifest.negatives.map(negativeTask(negFrames, guard, skip))),
 ]
 const tasks = selectShard(allTasks, SHARD)
 const started = Date.now()
 const queue = [...tasks]
+const prog = progress(tasks.length, started)
 await Promise.all(
   Array.from({ length: CONCURRENCY }, async () => {
-    for (let t = queue.shift(); t && !stopped; t = queue.shift()) await t()
+    for (let t = queue.shift(); t && !stopped; t = queue.shift()) {
+      let worked = true
+      try {
+        worked = await t()
+      } catch (e) {
+        // A failing episode never stops the shard: log it and move on.
+        failures.push(`task: ${(e as Error).message}`)
+        console.error(`[fail] task: ${(e as Error).message}`)
+      }
+      prog.tick(worked)
+    }
   })
 )
 console.log(

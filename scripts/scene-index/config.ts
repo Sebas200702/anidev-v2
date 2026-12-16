@@ -15,8 +15,20 @@ export const DATA_DIR =
   process.env.SCENE_PILOT_DIR ?? join(homedir(), 'anidev-scene-pilot')
 /** Local dev server that signs and proxies the streams. */
 export const APP_URL = process.env.SCENE_APP_URL ?? 'http://localhost:4321'
-/** Episodes processed in parallel. */
-export const CONCURRENCY = Number(process.env.CONCURRENCY ?? 2)
+const numFlag = (name: string): number | undefined => {
+  const at = process.argv.indexOf(`--${name}`)
+  return at >= 0 ? Number(process.argv[at + 1]) : undefined
+}
+/** `--direct`: fetch segments straight from the upstream CDN (see `direct-fetch.ts`). */
+export const DIRECT = process.argv.includes('--direct')
+/** Episodes processed in parallel (`--episode-concurrency`, 4 with `--direct`). */
+export const CONCURRENCY =
+  numFlag('episode-concurrency') ??
+  Number(process.env.CONCURRENCY ?? (DIRECT ? 4 : 2))
+/** Segments in flight per episode (`--segment-concurrency`, 8 with `--direct`). */
+export const SEGMENT_CONCURRENCY =
+  numFlag('segment-concurrency') ??
+  Number(process.env.SEGMENT_CONCURRENCY ?? (DIRECT ? 8 : 4))
 /** `-threads` of every ffmpeg process. */
 export const FFMPEG_THREADS = Number(process.env.FFMPEG_THREADS ?? 1)
 /** Indexed minutes per episode and data budget (bandwidth is limited). */

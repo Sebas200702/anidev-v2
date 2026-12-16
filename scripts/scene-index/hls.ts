@@ -11,10 +11,10 @@
  * every fetch of the process shares one pacing gate and a 429 is retried.
  * Encrypted playlists are not handled (callers fall back to ffmpeg + URL).
  */
-import { SHARD } from './config'
+import { DIRECT, SEGMENT_CONCURRENCY, SHARD } from './config'
+import { directBytes } from './direct-fetch'
 import { type Playlist, parsePlaylist } from './playlist'
 
-const SEGMENT_CONCURRENCY = Number(process.env.SEGMENT_CONCURRENCY ?? 4)
 /** Minimum gap between segment requests process-wide (600/min limit), scaled by the shard count so all shards together stay under the cap. */
 const SEGMENT_GAP_MS = Number(process.env.SEGMENT_GAP_MS ?? 105) * SHARD.n
 
@@ -47,6 +47,19 @@ export const fetchBytes = async (
 ): Promise<Uint8Array> => {
   for (let attempt = 0; ; attempt++) {
     if (budget.usedBytes >= budget.limitBytes) throw new BudgetError()
+    if (DIRECT && attempt === 0) {
+      const direct = await directBytes(url).catch((e) => {
+        if (process.env.DIRECT_DEBUG) console.error('[direct] err', e.message)
+        return null
+      })
+      if (direct) {
+        budget.usedBytes += direct.length
+        if (counter) counter.bytes += direct.length
+        return direct
+      }
+      if (process.env.DIRECT_DEBUG)
+        console.error('[direct] null', url.slice(-40))
+    }
     await gate()
     try {
       const res = await fetch(url, { signal: AbortSignal.timeout(60_000) })
