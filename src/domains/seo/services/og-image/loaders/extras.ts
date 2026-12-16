@@ -6,9 +6,8 @@
  * service or an unknown tab simply leaves the card without the detail.
  */
 import type { OgSection } from '@seo/constants/og-image'
-import { animeCharacterService } from '@anime/services/anime-characters'
-import { animeStaffService } from '@anime/services/anime-staff'
-import { mangaPageService } from '@manga/services/manga-page'
+import { ogAnimeCastService } from '@anime/services/og-anime-cast'
+import { ogMangaCastService } from '@manga/services/og-manga-cast'
 import { logger } from '@utils/logger-util'
 import type { OgSong } from '../types'
 import type { OgSource } from './types'
@@ -59,21 +58,15 @@ const animeExtra = async (
   }
   if (tab === 'characters') {
     const cast = await safely(() =>
-      animeCharacterService.getAnimeCharacters(id, { animeKnown: true })
+      ogAnimeCastService.getCharacterAvatars(id, AVATARS)
     )
-    return avatarsOf(
-      cast?.value.map((c) => c.imageUrl),
-      'Characters'
-    )
+    return avatarsOf(cast ?? undefined, 'Characters')
   }
   if (tab === 'staff') {
     const staff = await safely(() =>
-      animeStaffService.getAnimeStaff(id, { animeKnown: true })
+      ogAnimeCastService.getStaffAvatars(id, AVATARS)
     )
-    return avatarsOf(
-      staff?.value.map((s) => s.person.imageUrl),
-      'Staff'
-    )
+    return avatarsOf(staff ?? undefined, 'Staff')
   }
   return null
 }
@@ -93,17 +86,13 @@ const mangaExtra = async (
 ): Promise<OgExtraSource | null> => {
   if (tab === 'chapters') return numeral(stats?.chapters, 'Chapters')
   if (tab !== 'characters' && tab !== 'staff') return null
-  const page = await safely(() => mangaPageService.getMangaPage(id))
-  if (!page) return null
-  return tab === 'characters'
-    ? avatarsOf(
-        page.value.characters.map((c) => c.imageUrl),
-        'Characters'
-      )
-    : avatarsOf(
-        page.value.staff.map((s) => s.person.imageUrl),
-        'Staff'
-      )
+  const isCast = tab === 'characters'
+  const avatars = await safely(() =>
+    isCast
+      ? ogMangaCastService.getCharacterAvatars(id, AVATARS)
+      : ogMangaCastService.getStaffAvatars(id, AVATARS)
+  )
+  return avatarsOf(avatars ?? undefined, isCast ? 'Characters' : 'Staff')
 }
 
 /**

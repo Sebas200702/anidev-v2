@@ -7,7 +7,7 @@
  * the top work's banner.
  */
 import { producerMagazineService } from '@producer/services/producer-magazine'
-import { producerStudioService } from '@producer/services/producer-studio'
+import { ogStudioCardService } from '@producer/services/og-studio-card'
 import {
   buildMagazineHeroImage,
   buildMagazineStat,
@@ -36,9 +36,7 @@ const heroImage = (
 
 /** Studio card data. */
 export const loadStudioSource = async (id: number): Promise<OgSource> => {
-  const { value: studio } = await orNotFound(() =>
-    producerStudioService.getStudioPage(id)
-  )
+  const studio = await orNotFound(() => ogStudioCardService.getCard(id))
   const { anime, avgScore } = studio.summary
   return {
     title: studio.name,

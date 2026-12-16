@@ -11,16 +11,28 @@ vi.mock('@config/env', () => ({
 const mocks = vi.hoisted(() => ({
   characters: vi.fn(),
   staff: vi.fn(),
-  manga: vi.fn(),
+  mangaCharacters: vi.fn(),
+  mangaStaff: vi.fn(),
+  fullCharacters: vi.fn(),
+  mangaPage: vi.fn(),
+}))
+vi.mock('@anime/services/og-anime-cast', () => ({
+  ogAnimeCastService: {
+    getCharacterAvatars: mocks.characters,
+    getStaffAvatars: mocks.staff,
+  },
+}))
+vi.mock('@manga/services/og-manga-cast', () => ({
+  ogMangaCastService: {
+    getCharacterAvatars: mocks.mangaCharacters,
+    getStaffAvatars: mocks.mangaStaff,
+  },
 }))
 vi.mock('@anime/services/anime-characters', () => ({
-  animeCharacterService: { getAnimeCharacters: mocks.characters },
-}))
-vi.mock('@anime/services/anime-staff', () => ({
-  animeStaffService: { getAnimeStaff: mocks.staff },
+  animeCharacterService: { getAnimeCharacters: mocks.fullCharacters },
 }))
 vi.mock('@manga/services/manga-page', () => ({
-  mangaPageService: { getMangaPage: mocks.manga },
+  mangaPageService: { getMangaPage: mocks.mangaPage },
 }))
 
 import type { OgSource } from '@seo/services/og-image/loaders'
@@ -105,23 +117,41 @@ describe('loadOgExtraSource', () => {
     })
   })
 
-  it('collects up to six avatars of the cast', async () => {
-    mocks.characters.mockResolvedValue({
-      value: Array.from({ length: 8 }, (_, i) => ({
-        imageUrl: `/media/character/${i + 1}/poster/small`,
-      })),
-    })
+  it('asks for at most six avatars, never the whole cast', async () => {
+    mocks.characters.mockResolvedValue(
+      Array.from({ length: 6 }, (_, i) => `/media/character/${i + 1}/poster`)
+    )
     const extra = await loadOgExtraSource('anime', 1, 'characters', base)
+    expect(mocks.characters).toHaveBeenCalledWith(1, 6)
+    expect(mocks.fullCharacters).not.toHaveBeenCalled()
     expect(extra).toMatchObject({ kind: 'avatars', label: 'Characters' })
     expect(extra && 'urls' in extra && extra.urls).toHaveLength(6)
+  })
+
+  it('caps a service that returns more than six', async () => {
+    mocks.staff.mockResolvedValue(
+      Array.from({ length: 9 }, (_, i) => `/media/staff/${i + 1}/poster`)
+    )
+    const extra = await loadOgExtraSource('anime', 1, 'staff', base)
+    expect(mocks.staff).toHaveBeenCalledWith(1, 6)
+    expect(extra && 'urls' in extra && extra.urls).toHaveLength(6)
+  })
+
+  it('loads only the getter of the tab (manga cast)', async () => {
+    mocks.mangaCharacters.mockResolvedValue(['/media/a', '/media/b'])
+    mocks.mangaStaff.mockResolvedValue(['/media/c', '/media/d'])
+    await loadOgExtraSource('manga', 2, 'characters', base)
+    expect(mocks.mangaCharacters).toHaveBeenCalledWith(2, 6)
+    expect(mocks.mangaStaff).not.toHaveBeenCalled()
+    expect(mocks.mangaPage).not.toHaveBeenCalled()
+    await loadOgExtraSource('manga', 2, 'staff', base)
+    expect(mocks.mangaStaff).toHaveBeenCalledWith(2, 6)
   })
 
   it('degrades when the cast service fails or has too few images', async () => {
     mocks.characters.mockRejectedValueOnce(new Error('down'))
     expect(await loadOgExtraSource('anime', 1, 'characters', base)).toBeNull()
-    mocks.staff.mockResolvedValueOnce({
-      value: [{ person: { imageUrl: '/media/staff/1/poster/small' } }],
-    })
+    mocks.staff.mockResolvedValueOnce(['/media/staff/1/poster/small'])
     expect(await loadOgExtraSource('anime', 1, 'staff', base)).toBeNull()
   })
 

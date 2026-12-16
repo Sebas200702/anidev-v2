@@ -45,7 +45,7 @@ const resolveExtra = async (
 const buildCard = async (target: OgImageTarget): Promise<OgCard> => {
   if (target.kind === 'default') return DEFAULT_OG_CARD
   const { section, id, tab } = target
-  const source = await loadOgSource(section, id)
+  const source = await loadOgSource(section, id, tab)
   if (source.unsafe) return DEFAULT_OG_CARD
   const [art, banner, extraSource] = await Promise.all([
     loadOgArt(source.posterUrl, source.shape),

@@ -8,9 +8,9 @@ vi.mock('@config/env', () => ({
     APP_BASE_URL: 'http://localhost',
   },
 }))
-const getStudioPage = vi.hoisted(() => vi.fn())
-vi.mock('@producer/services/producer-studio', () => ({
-  producerStudioService: { getStudioPage },
+const getStudioCard = vi.hoisted(() => vi.fn())
+vi.mock('@producer/services/og-studio-card', () => ({
+  ogStudioCardService: { getCard: getStudioCard },
 }))
 vi.mock('@producer/services/producer-magazine', () => ({
   producerMagazineService: { getMagazinePage: vi.fn() },
@@ -25,13 +25,11 @@ const { ErrorCodes } = await import('@shared/errors/codes')
 
 describe('loadStudioSource', () => {
   it('keeps the facts on one line (year only) and uses the logo', async () => {
-    getStudioPage.mockResolvedValue({
-      value: {
-        name: 'Pierrot',
-        established: 'May 1979',
-        logoUrl: '/media/studio/1/logo',
-        summary: { anime: 291, avgScore: 6.824 },
-      },
+    getStudioCard.mockResolvedValue({
+      name: 'Pierrot',
+      established: 'May 1979',
+      logoUrl: '/media/studio/1/logo',
+      summary: { anime: 291, avgScore: 6.824 },
     })
     const source = await loadStudioSource(1)
     expect(source.facts).toEqual(['291 anime', 'Avg score 6.82', 'Est. 1979'])
@@ -46,12 +44,12 @@ describe('loadStudioSource', () => {
   })
 
   it('maps a missing studio to OgNotFoundError', async () => {
-    getStudioPage.mockRejectedValue(new Error('missing'))
+    getStudioCard.mockRejectedValue(new Error('missing'))
     await expect(loadStudioSource(9)).rejects.toBeInstanceOf(OgNotFoundError)
   })
 
   it('lets infrastructure failures through', async () => {
-    getStudioPage.mockRejectedValue(new InfraError(ErrorCodes.DB_ERROR, 'down'))
+    getStudioCard.mockRejectedValue(new InfraError(ErrorCodes.DB_ERROR, 'down'))
     await expect(loadStudioSource(9)).rejects.toBeInstanceOf(InfraError)
   })
 })

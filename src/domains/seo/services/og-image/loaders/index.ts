@@ -15,7 +15,10 @@ export { loadOgExtraSource } from './extras'
 export type { OgExtraSource } from './extras'
 export type { OgSource } from './types'
 
-const LOADERS: Record<OgSection, (id: number) => Promise<OgSource>> = {
+const LOADERS: Record<
+  OgSection,
+  (id: number, tab?: string) => Promise<OgSource>
+> = {
   anime: loadAnimeSource,
   manga: loadMangaSource,
   character: loadCharacterSource,
@@ -29,10 +32,13 @@ const LOADERS: Record<OgSection, (id: number) => Promise<OgSource>> = {
 /**
  * Loads the data behind a card through the domain services.
  *
+ * @param tab - Tab id; lets a loader skip data only another tab draws
+ *
  * @throws {OgNotFoundError} The entity does not exist
  * @throws {InfraError} The catalog is unavailable
  */
 export const loadOgSource = (
   section: OgSection,
-  id: number
-): Promise<OgSource> => LOADERS[section](id)
+  id: number,
+  tab?: string
+): Promise<OgSource> => LOADERS[section](id, tab)
