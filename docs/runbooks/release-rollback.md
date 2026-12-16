@@ -10,9 +10,9 @@ reverting migrations.
 ## Roll back a deploy
 
 ```bash
-# Tags are :vX.Y.Z, :latest, :<sha> (see deploy.yml)
-docker pull <user>/anidev-v2:<previous-version>
-# point the runtime at <previous-version> and restart
+# Tags on GHCR are :vX.Y.Z, :latest, :<sha> (see deploy.yml)
+docker pull ghcr.io/<owner>/anidev-v2:<previous-version>
+# point the Dokploy app's image (Docker source) at that tag and redeploy
 ```
 
 ## Migrations

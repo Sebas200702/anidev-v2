@@ -12,7 +12,7 @@
 # `mc` for the one-shot bucket init job, which runs them via /bin/sh -c so the
 # alias, bucket creation and policy land in one session (see
 # docker-compose.yml).
-FROM golang:1.25-alpine AS build
+FROM mirror.gcr.io/library/golang:1.25-alpine AS build
 
 ARG MINIO_TAG=RELEASE.2025-10-15T17-29-55Z
 ARG MC_TAG=RELEASE.2025-08-13T08-35-41Z
@@ -44,7 +44,7 @@ RUN go build -mod=readonly -trimpath -o /out/mc \
         -X github.com/minio/mc/cmd.ReleaseTag=${MC_TAG}" \
       .
 
-FROM alpine:3.22
+FROM mirror.gcr.io/library/alpine:3.22
 
 RUN apk add --no-cache ca-certificates \
   && addgroup -S minio \
