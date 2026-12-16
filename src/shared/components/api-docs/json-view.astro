@@ -1,0 +1,19 @@
+---
+/**
+ * JsonView — colored, scrollable JSON block.
+ *
+ * @module shared/components/api-docs/json-view
+ * @remarks
+ * Presentational. Tokenizes the text with the same pure function the Try-it
+ * island uses, so both color JSON alike. `tabindex="0"` lets keyboard users
+ * scroll the region.
+ */
+import { tokenizeJson } from '@shared/content/api-docs/json-tokens'
+import { coalesceTokens } from './token-classes'
+import type { JsonViewProps as Props } from './types'
+
+const { text, label } = Astro.props as Props
+const segments = coalesceTokens(tokenizeJson(text))
+---
+
+<pre tabindex="0" role="region" aria-label={label} class="border-border bg-surface rounded-editorial font-label max-h-96 overflow-auto border p-4 text-xs leading-relaxed focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2"><code class="text-on-surface-subtle">{segments.map((segment) => segment.className ? <span class={segment.className}>{segment.text}</span> : segment.text)}</code></pre>

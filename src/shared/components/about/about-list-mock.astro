@@ -1,0 +1,39 @@
+---
+/**
+ * AboutListMock — a still of a watch list, drawn with real titles.
+ *
+ * @module shared/components/about/about-list-mock
+ * @remarks
+ * Presentational and decorative (`aria-hidden`): rows with a poster, the title
+ * and a status chip, plus an "Import from MyAnimeList / AniList" tab. No
+ * JavaScript. Renders nothing without items.
+ */
+import Picture from '@components/picture/picture.astro'
+import type { AboutListMockProps as Props } from './types'
+
+const { items } = Astro.props as Props
+const statuses = ['Watching', 'Completed', 'Plan to watch', 'Completed']
+---
+
+{items.length > 0 && (
+  <div aria-hidden="true" class="border-border-strong bg-surface-raised rounded-editorial shadow-hard flex flex-col gap-3 border-2 p-4 md:p-6">
+    <div class="border-border flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+      <p class="font-heading text-on-surface text-sm font-bold tracking-[0.12em] uppercase">My list</p>
+      <span class="font-label border-border-strong text-on-surface-muted rounded-editorial border border-dashed px-2.5 py-1 text-[10px] tracking-[0.16em] uppercase">Import MyAnimeList / AniList</span>
+    </div>
+    <ul class="grid gap-2.5">
+      {items.slice(0, 4).map((item, i) => (
+        <li class="bg-surface flex items-center gap-3 rounded-lg p-2">
+          <div class="border-border relative aspect-2/3 w-10 shrink-0 overflow-hidden rounded border">
+            <Picture imageUrl={item.imageUrl} smallImageUrl={item.smallImageUrl} alt="" imageStyles="size-full" />
+          </div>
+          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <p class="text-on-surface truncate text-sm font-bold">{item.title}</p>
+            {item.meta && <p class="text-on-surface-subtle truncate text-xs">{item.meta}</p>}
+          </div>
+          <span class="font-label text-editorial-ink border-border-strong rounded-editorial shrink-0 border px-2 py-1 text-[10px] tracking-[0.12em] uppercase">{statuses[i % statuses.length]}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}

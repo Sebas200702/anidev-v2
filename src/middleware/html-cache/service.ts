@@ -18,6 +18,7 @@ import {
   HOME_PATH,
   MANGA_DETAIL_PATH,
   MANGA_VARY_COOKIE,
+  STATIC_PAGE_PATHS,
 } from './constants'
 import type { HtmlCacheRequest } from './types'
 
@@ -41,6 +42,9 @@ export const resolveHtmlCacheProfile = (
   pathname: string
 ): PublicCacheProfile | undefined => {
   if (pathname === HOME_PATH) return HOME_HTML_CACHE_PROFILE
+  if ((STATIC_PAGE_PATHS as readonly string[]).includes(pathname)) {
+    return PUBLIC_CACHE_PROFILES[CATALOG_HTML_PROFILE_NAME]
+  }
   if (isCatalogPath(pathname)) {
     return PUBLIC_CACHE_PROFILES[CATALOG_HTML_PROFILE_NAME]
   }

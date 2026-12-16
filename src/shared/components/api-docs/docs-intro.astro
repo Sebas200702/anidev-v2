@@ -1,0 +1,83 @@
+---
+/**
+ * DocsIntro — conventions that apply to every endpoint: base URL, envelope,
+ * errors, rate limits and caching.
+ *
+ * @module shared/components/api-docs/docs-intro
+ * @remarks Presentational and static; the facts live in `@shared/content/api-docs/conventions`.
+ */
+import {
+  CACHE_PROFILES,
+  DOCS_BASE_URL,
+  ENVELOPE_EXAMPLE,
+  ENVELOPE_FIELDS,
+  ERROR_CODES,
+  RATE_LIMITS,
+} from '@shared/content/api-docs/conventions'
+import { prettyJson } from '@shared/content/api-docs/json-tokens'
+import { SectionHeading } from '@components/section-heading'
+import { Icon } from '@components/icon'
+import { TOPIC_ICONS } from './doc-icons'
+import JsonView from './json-view.astro'
+
+const title = 'plate-label flex items-center gap-2.5'
+const tile = 'border-border-strong text-editorial-ink rounded-editorial grid size-8 shrink-0 place-items-center border'
+const card = 'border-border bg-surface-raised rounded-editorial flex flex-col gap-3 border p-5'
+const th = 'plate-label px-3 py-2 text-left font-normal'
+const td = 'px-3 py-2 align-top'
+---
+
+<section id="overview" aria-labelledby="overview-heading" class="scroll-mt-28">
+  <SectionHeading headingId="overview-heading" title="Conventions" kanji="概要" />
+  <div class="grid items-start gap-5 pt-5 xl:grid-cols-2">
+    <div class="flex flex-col gap-5">
+    <div class={card}>
+      <h3 class={title}><span class={tile}><Icon icon={TOPIC_ICONS.baseUrl} aria-hidden="true" class="size-4.5" /></span>Base URL</h3>
+      <code class="border-border bg-surface rounded-editorial font-label block overflow-x-auto border px-3 py-2 text-sm">{DOCS_BASE_URL}</code>
+      <p class="text-on-surface-muted text-sm">Public and read-only. No key, no account. Provided as is, without an uptime guarantee; cache what you fetch and stay inside the rate limit.</p>
+    </div>
+    <div class={card}>
+      <h3 class={title}><span class={tile}><Icon icon={TOPIC_ICONS.limits} aria-hidden="true" class="size-4.5" /></span>Rate limits</h3>
+      <p class="text-on-surface-muted text-sm">Limits apply per IP in one-minute windows. Going over answers <code class="font-label">429</code> with a <code class="font-label">Retry-After</code> header.</p>
+      <ul class="text-sm flex flex-col gap-1.5">
+        {RATE_LIMITS.map(([scope, limit]) => (
+          <li class="flex flex-wrap justify-between gap-x-4"><span>{scope}</span><span class="font-label text-on-surface-muted">{limit}</span></li>
+        ))}
+      </ul>
+      <h3 class={`${title} border-border mt-2 border-t pt-4`}><span class={tile}><Icon icon={TOPIC_ICONS.caching} aria-hidden="true" class="size-4.5" /></span>Caching</h3>
+      <p class="text-on-surface-muted text-sm">Catalog responses that do not depend on who asks are <code class="font-label">Cache-Control: public</code>. Honor the header instead of polling. Error responses are never cached.</p>
+      <ul class="text-sm flex flex-col gap-1.5">
+        {CACHE_PROFILES.map(([name, text]) => (
+          <li class="flex gap-3"><span class="font-label text-editorial-ink w-14 shrink-0">{name}</span><span class="text-on-surface-muted">{text}</span></li>
+        ))}
+      </ul>
+    </div>
+    </div>
+    <div class="flex flex-col gap-5">
+    <div class={card}>
+      <h3 class={title}><span class={tile}><Icon icon={TOPIC_ICONS.envelope} aria-hidden="true" class="size-4.5" /></span>Response envelope</h3>
+      <JsonView text={prettyJson(ENVELOPE_EXAMPLE)} label="Envelope example" />
+      <dl class="text-sm grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5">
+        {ENVELOPE_FIELDS.map(([name, text]) => (
+          <><dt class="font-label text-editorial-ink">{name}</dt><dd class="text-on-surface-muted">{text}</dd></>
+        ))}
+      </dl>
+    </div>
+    <div class={card}>
+      <h3 class={title}><span class={tile}><Icon icon={TOPIC_ICONS.errors} aria-hidden="true" class="size-4.5" /></span>Errors</h3>
+      <p class="text-on-surface-muted text-sm">A failure keeps the envelope: <code class="font-label">data</code> is <code class="font-label">null</code> and <code class="font-label">error</code> plus <code class="font-label">code</code> say why.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <caption class="sr-only">Common error codes</caption>
+          <thead><tr><th scope="col" class={th}>Status</th><th scope="col" class={th}>Code</th><th scope="col" class={th}>Meaning</th></tr></thead>
+          <tbody class="divide-border divide-y">
+            {ERROR_CODES.map(([status, code, meaning]) => (
+              <tr><td class={`${td} font-label`}>{status}</td><td class={`${td} font-label text-editorial-ink`}>{code}</td><td class={`${td} text-on-surface-muted`}>{meaning}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    </div>
+  </div>
+</section>

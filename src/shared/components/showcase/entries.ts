@@ -3,6 +3,9 @@
  *
  * @module shared/components/showcase/entries
  */
+import { aboutShowcaseEntries } from './entries-about'
+import { apiDocsShowcaseEntries } from './entries-api-docs'
+import { contentShowcaseEntries } from './entries-content'
 import { designSystemShowcaseEntries } from './entries-design-system'
 import { genreShowcaseEntries } from './entries-genre'
 import { headingShowcaseEntries } from './entries-heading'
@@ -29,6 +32,9 @@ import type { ShowcaseEntry } from './types'
  */
 export const sharedShowcaseEntries: readonly ShowcaseEntry[] = [
   ...primitiveShowcaseEntries,
+  ...contentShowcaseEntries,
+  ...aboutShowcaseEntries,
+  ...apiDocsShowcaseEntries,
   ...designSystemShowcaseEntries,
   ...mediaShowcaseEntries,
   ...placeholderShowcaseEntries,

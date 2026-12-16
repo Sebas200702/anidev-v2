@@ -1,0 +1,69 @@
+---
+/**
+ * Frequently asked questions page: static content rendered by the shared content layout.
+ *
+ * @module pages/faq
+ * @remarks
+ * Container route with no data reads. The hero carries a category navigation
+ * built from the sections, the head carries `FAQPage` JSON-LD built from the
+ * same content, and a closing card points to /contact and the issue tracker.
+ * The anonymous HTML edge cache covers it (see `@middleware/html-cache`).
+ */
+import { config } from '@config/index'
+import { CategoryNav, HelpCard } from '@components/content-blocks'
+import { ContentPage } from '@components/content-page'
+import { FaqArt } from '@components/illustrations'
+import { HelpArt } from '@components/illustrations'
+import { buildFaqJsonLd } from '@components/faq-list'
+import { FAQ_SECTIONS, ISSUES_URL } from '@shared/content'
+import Base from '@layouts/base-layout.astro'
+
+const metadata = {
+  title: 'Frequently asked questions - AniDev',
+  description:
+    'Answers about accounts, playback, sources, adult content and your data on AniDev.',
+  imageUrl: config.baseImage,
+  url: '/faq',
+}
+
+const categories = FAQ_SECTIONS.map(({ id, title, icon, blocks }) => ({
+  id,
+  title,
+  icon,
+  count: blocks.reduce(
+    (total, block) => total + (block.type === 'faq' ? block.items.length : 0),
+    0
+  ),
+}))
+// Serialized data only: `<` is escaped so no answer can close the script tag.
+const jsonLd = JSON.stringify(buildFaqJsonLd(FAQ_SECTIONS)).replace(
+  /</g,
+  '\\u003c'
+)
+---
+
+<Base {...metadata}>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={jsonLd} />
+  </Fragment>
+  <ContentPage
+    eyebrow="Project"
+    title="Frequently asked questions"
+    lede="Quick answers about accounts, playback and your data."
+    kanji="質問"
+    related="/faq"
+    sections={FAQ_SECTIONS}
+  >
+    <FaqArt slot="art" class="w-full max-w-md" />
+    <CategoryNav slot="hero" label="Question topics" noun="question" items={categories} />
+    <HelpCard
+      slot="outro"
+      title="Still stuck?"
+      text="If the answer is not here, write to us or open an issue. Say which page you were on and what you expected."
+      primary={{ label: 'Contact us', href: '/contact' }}
+      secondary={{ label: 'GitHub issues', href: ISSUES_URL, external: true }}
+    >
+      <HelpArt slot="art" class="w-56" />
+    </HelpCard>
+  </ContentPage>
+</Base>

@@ -1,0 +1,44 @@
+---
+/**
+ * CodeTabs — curl / JavaScript / Python samples switched without JavaScript.
+ *
+ * @module shared/components/api-docs/code-tabs
+ * @remarks
+ * Radio inputs plus Tailwind `peer` variants: the checked radio shows its
+ * panel and styles its label. Arrow keys move between tabs natively. The
+ * class names are spelled out per language because Tailwind scans for literals.
+ */
+import type { CodeTabsProps as Props } from './types'
+
+const { id, samples } = Astro.props as Props
+
+const peers = {
+  curl: {
+    label: 'peer-checked/curl:border-editorial-accent peer-checked/curl:text-on-surface peer-focus-visible/curl:outline-2',
+    panel: 'hidden peer-checked/curl:block',
+    input: 'peer/curl',
+  },
+  javascript: {
+    label: 'peer-checked/javascript:border-editorial-accent peer-checked/javascript:text-on-surface peer-focus-visible/javascript:outline-2',
+    panel: 'hidden peer-checked/javascript:block',
+    input: 'peer/javascript',
+  },
+  python: {
+    label: 'peer-checked/python:border-editorial-accent peer-checked/python:text-on-surface peer-focus-visible/python:outline-2',
+    panel: 'hidden peer-checked/python:block',
+    input: 'peer/python',
+  },
+} as const
+---
+
+<div role="radiogroup" aria-label="Code sample language" class="flex flex-wrap items-end">
+  {samples.map((sample, index) => (
+    <input type="radio" name={`${id}-lang`} id={`${id}-${sample.language}`} checked={index === 0} class={`${peers[sample.language].input} sr-only`} aria-label={sample.label} />
+  ))}
+  {samples.map((sample) => (
+    <label for={`${id}-${sample.language}`} aria-hidden="true" class={`${peers[sample.language].label} outline-focus font-label text-on-surface-subtle hover:text-on-surface cursor-pointer border-b-2 border-transparent px-4 py-2.5 text-xs tracking-[0.14em] uppercase transition-colors`}>{sample.label}</label>
+  ))}
+  {samples.map((sample) => (
+    <pre class={`${peers[sample.language].panel} border-border bg-surface rounded-editorial font-label basis-full overflow-x-auto border p-4 text-xs leading-relaxed`}><code>{sample.code}</code></pre>
+  ))}
+</div>

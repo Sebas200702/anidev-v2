@@ -1,0 +1,39 @@
+---
+/**
+ * AboutPartyMock — a still of an AniParty room, drawn with a real title.
+ *
+ * @module shared/components/about/about-party-mock
+ * @remarks
+ * Presentational and decorative (`aria-hidden`): the playing title, a "Synced"
+ * chip, the member avatars (initials) and the queue. No JavaScript.
+ */
+import { Icon } from '@components/icon'
+import Picture from '@components/picture/picture.astro'
+import { IconRefresh, IconUsers } from '@tabler/icons-react'
+import type { AboutMockProps as Props } from './types'
+
+const { anime } = Astro.props as Props
+const members = ['A', 'K', 'M', 'R']
+---
+
+<div aria-hidden="true" class="border-border-strong bg-surface-raised rounded-editorial shadow-hard grid gap-4 border-2 p-4 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)] md:p-6">
+  <div class="border-border relative aspect-2/3 overflow-hidden rounded-lg border">
+    <Picture imageUrl={anime.imageUrl} smallImageUrl={anime.smallImageUrl} alt="" imageStyles="size-full" />
+  </div>
+  <div class="flex min-w-0 flex-col justify-between gap-4">
+    <div class="flex flex-col gap-2">
+      <span class="font-label border-border-strong text-editorial-ink rounded-editorial inline-flex items-center gap-1.5 self-start border px-2 py-1 text-[10px] tracking-[0.18em] uppercase"><Icon icon={IconRefresh} class="size-3.5" />Synced</span>
+      <p class="plate-label">Now playing</p>
+      <p class="font-heading text-on-surface text-lg leading-tight font-bold md:text-2xl">{anime.title}</p>
+      {anime.meta && <p class="text-on-surface-muted text-sm">{anime.meta}</p>}
+    </div>
+    <div class="flex items-center gap-3">
+      <ul class="flex -space-x-2">
+        {members.map((initial, i) => (
+          <li class:list={['font-heading border-surface-raised grid size-9 place-items-center rounded-full border-2 text-xs font-bold text-neutral-50', i % 2 ? 'bg-brand-600' : 'bg-brand-800']}>{initial}</li>
+        ))}
+      </ul>
+      <span class="text-on-surface-muted inline-flex items-center gap-1.5 text-sm"><Icon icon={IconUsers} class="size-4" />4 watching</span>
+    </div>
+  </div>
+</div>

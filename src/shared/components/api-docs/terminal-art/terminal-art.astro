@@ -1,0 +1,67 @@
+---
+/**
+ * TerminalArt — retro terminal showing a request and its JSON answer.
+ *
+ * @module shared/components/api-docs/terminal-art/terminal-art
+ * @remarks
+ * Decorative inline SVG for the /docs hero. Square corners, one 1.5 stroke
+ * weight and the same brand offset shadow on both plates, all laid on an
+ * 8-unit grid. The request is `GET /api/anime/1` and the response mirrors the
+ * real envelope (`{ data: { malId, title, year, genres } }`). Tokens only, so
+ * it follows the theme. Hidden from assistive tech. The cursor blinks only
+ * under `motion-safe`.
+ */
+---
+
+<svg aria-hidden="true" viewBox="0 0 520 400" fill="none" class="h-auto w-full max-w-xl" xmlns="http://www.w3.org/2000/svg">
+  <!-- registration marks -->
+  <g class="stroke-border-strong" stroke-width="1.5">
+    <path d="M1 11 V1 H11" />
+    <path d="M509 1 H519 V11" />
+    <path d="M1 389 V399 H11" />
+    <path d="M509 399 H519 V389" />
+  </g>
+
+  <!-- response plate -->
+  <rect x="184" y="176" width="328" height="212" class="fill-editorial-accent" />
+  <rect x="176" y="168" width="328" height="212" class="fill-surface-raised stroke-border-strong" stroke-width="1.5" />
+  <rect x="176" y="168" width="328" height="24" class="fill-surface-overlay stroke-border-strong" stroke-width="1.5" />
+  <text x="192" y="184" class="fill-success font-label" font-size="9" letter-spacing="2">200 OK</text>
+  <text x="488" y="184" text-anchor="end" class="fill-on-surface-subtle font-label" font-size="9" letter-spacing="2">RESPONSE</text>
+  <g font-size="12" class="font-label fill-on-surface-subtle">
+    <text x="192" y="216" class="fill-editorial-ink">{"{"}</text>
+    <text x="208" y="234"><tspan class="fill-editorial-ink">"data"</tspan>: <tspan class="fill-editorial-ink">{"{"}</tspan></text>
+    <text x="224" y="252"><tspan class="fill-editorial-ink">"malId"</tspan>: <tspan class="fill-warning">1</tspan>,</text>
+    <text x="224" y="270"><tspan class="fill-editorial-ink">"title"</tspan>: <tspan class="fill-success">"Cowboy Bebop"</tspan>,</text>
+    <text x="224" y="288"><tspan class="fill-editorial-ink">"year"</tspan>: <tspan class="fill-warning">1998</tspan>,</text>
+    <text x="224" y="306"><tspan class="fill-editorial-ink">"genres"</tspan>: [<tspan class="fill-success">"Action"</tspan>, <tspan class="fill-success">"Sci-Fi"</tspan>]</text>
+    <text x="208" y="324" class="fill-editorial-ink">{"}"}</text>
+    <text x="192" y="342" class="fill-editorial-ink">{"}"}</text>
+  </g>
+  <path d="M176 352 H504" class="stroke-border-strong" stroke-width="1.5" />
+  <text x="192" y="370" class="fill-on-surface-subtle font-label" font-size="9" letter-spacing="1">application/json · 1.2 KB</text>
+
+  <!-- request plate -->
+  <rect x="24" y="24" width="328" height="88" class="fill-editorial-accent" />
+  <rect x="16" y="16" width="328" height="88" class="fill-surface stroke-border-strong" stroke-width="1.5" />
+  <rect x="16" y="16" width="328" height="24" class="fill-surface-overlay stroke-border-strong" stroke-width="1.5" />
+  <g class="stroke-border-strong fill-surface" stroke-width="1.5">
+    <rect x="26" y="24" width="8" height="8" />
+    <rect x="40" y="24" width="8" height="8" />
+    <rect x="54" y="24" width="8" height="8" class="fill-editorial-ink" />
+  </g>
+  <text x="328" y="32" text-anchor="end" class="fill-on-surface-subtle font-label" font-size="9" letter-spacing="2">REQUEST</text>
+  <g class="font-label" font-size="12">
+    <text x="32" y="76" class="fill-editorial-ink">$</text>
+    <text x="48" y="76" textLength="252" lengthAdjust="spacing" class="fill-on-surface">curl <tspan class="fill-on-surface-subtle">https://anidev.app</tspan>/api/anime/<tspan class="fill-warning">1</tspan></text>
+  </g>
+  <rect x="304" y="64" width="7" height="14" class="fill-editorial-ink motion-safe:animate-pulse" />
+
+  <!-- request -> response -->
+  <g class="stroke-editorial-ink" stroke-width="1.5" stroke-linecap="square">
+    <path d="M56 112 V224 H168" />
+    <path d="M160 216 L168 224 L160 232" />
+  </g>
+  <rect x="53" y="112" width="6" height="6" class="fill-editorial-ink" />
+  <text x="68" y="216" class="fill-on-surface-subtle font-label" font-size="9" letter-spacing="1">200 · 38 ms</text>
+</svg>

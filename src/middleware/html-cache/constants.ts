@@ -20,6 +20,16 @@ export const CATALOG_HTML_ROOTS = [
   '/music',
 ] as const
 
+/** Static content pages (footer links), matched exactly. */
+export const STATIC_PAGE_PATHS = [
+  '/about',
+  '/faq',
+  '/docs',
+  '/contact',
+  '/privacy',
+  '/terms',
+] as const
+
 /** The home page path, matched exactly. */
 export const HOME_PATH = '/'
 
