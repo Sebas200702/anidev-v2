@@ -13,9 +13,12 @@ import { ErrorCodes } from '@shared/errors/codes'
 
 vi.mock('@config/env', () => ({ env: { NODE_ENV: 'test' } }))
 
-const { loggerError } = vi.hoisted(() => ({ loggerError: vi.fn() }))
+const { loggerError, loggerInfo } = vi.hoisted(() => ({
+  loggerError: vi.fn(),
+  loggerInfo: vi.fn(),
+}))
 vi.mock('@utils/logger-util', () => ({
-  logger: { error: loggerError, warn: vi.fn(), info: vi.fn() },
+  logger: { error: loggerError, warn: vi.fn(), info: loggerInfo },
 }))
 vi.mock('@shared/errors/capture-error', () => ({ captureError: vi.fn() }))
 
@@ -37,14 +40,18 @@ describe('withErrorHandling error logging', () => {
 
     expect(res.status).toBe(400)
     // No error line — mapper or wrapper — may carry PII, payloads, or headers.
-    for (const [logged] of loggerError.mock.calls) {
+    for (const [logged] of [
+      ...loggerError.mock.calls,
+      ...loggerInfo.mock.calls,
+    ]) {
       const serialized = JSON.stringify(logged)
       expect(serialized).not.toContain('user@example.com')
       expect(serialized).not.toContain('secret-token')
       expect(serialized).not.toContain('payload')
       expect(serialized).not.toContain('headers')
     }
-    const wrapperCall = loggerError.mock.calls.find(
+    // A 400 is a client error: logged at info, not error.
+    const wrapperCall = loggerInfo.mock.calls.find(
       ([, message]) => message === 'Error in API route'
     )
     expect(wrapperCall?.[0]).toMatchObject({

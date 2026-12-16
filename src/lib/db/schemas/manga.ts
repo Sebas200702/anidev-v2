@@ -28,6 +28,7 @@ import {
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
+import { searchFoldIndex } from './search-fold-index'
 
 /**
  * Printed media root (`manga` table) keyed by MyAnimeList id.
@@ -98,15 +99,9 @@ export const manga = pgTable(
         t.popularityRank
       )
       .where(sql`${t.popularityRank} > 0`),
-    index('manga_title_trgm_idx').using('gin', t.title.op('gin_trgm_ops')),
-    index('manga_title_english_trgm_idx').using(
-      'gin',
-      t.titleEnglish.op('gin_trgm_ops')
-    ),
-    index('manga_title_japanese_trgm_idx').using(
-      'gin',
-      t.titleJapanese.op('gin_trgm_ops')
-    ),
+    searchFoldIndex('manga_title_fold_trgm_idx', t.title),
+    searchFoldIndex('manga_title_english_fold_trgm_idx', t.titleEnglish),
+    searchFoldIndex('manga_title_japanese_fold_trgm_idx', t.titleJapanese),
   ]
 )
 
@@ -131,9 +126,6 @@ export const mangaTitleSynonym = pgTable(
       t.mangaId,
       t.title
     ),
-    index('manga_title_synonym_title_trgm_idx').using(
-      'gin',
-      t.title.op('gin_trgm_ops')
-    ),
+    searchFoldIndex('manga_title_synonym_title_fold_trgm_idx', t.title),
   ]
 )

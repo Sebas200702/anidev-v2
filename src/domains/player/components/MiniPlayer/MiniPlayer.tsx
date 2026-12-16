@@ -25,7 +25,7 @@ import { getItemRoute } from '@player/utils/item-route'
 import { stepMangaPage } from '@player/utils/manga-item'
 import { formatPageCounter } from '@player/utils/mini-variant'
 import { getPositionAt } from '@player/utils/playback-position'
-import { formatClock } from '@player/utils/format-time'
+import { formatClock, formatDuration } from '@player/utils/format-time'
 import { useRef } from 'react'
 import { goToRoute } from '../MobileBar/go-to-route'
 import { MiniMangaView } from './MiniMangaView'
@@ -102,7 +102,7 @@ export function MiniPlayer() {
       status={status}
       progress={duration > 0 ? Math.min(position / duration, 1) : 0}
       positionLabel={formatClock(position)}
-      durationLabel={formatClock(duration)}
+      durationLabel={formatDuration(duration)}
       announcement={announcement}
       onKeyDown={onKeyDown}
       onToggle={playbackControls.toggle}

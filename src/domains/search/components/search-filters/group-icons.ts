@@ -32,6 +32,7 @@ export const FILTER_GROUP_ICONS: Readonly<Record<string, Icon>> = {
   demo: IconUsers,
   season: IconCalendar,
   year: IconCalendar,
+  from: IconCalendar,
   listen: IconHeadphones,
   min: IconHash,
   role: IconMasksTheater,

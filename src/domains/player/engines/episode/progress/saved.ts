@@ -3,6 +3,7 @@
  *
  * @module domains/player/engines/episode/progress/saved
  */
+import { isSignedIn, markUnauthorized } from './auth-state'
 import { readLocalProgress } from './local'
 import type { FetchLike } from './tracker'
 
@@ -31,11 +32,13 @@ const fetchServerProgress = async (
   fetchImpl: FetchLike,
   signal?: AbortSignal
 ): Promise<SavedProgress | undefined> => {
+  if (!isSignedIn()) return undefined
   try {
     const response = await fetchImpl(
       `/api/user/watch-progress?animeId=${malId}`,
       { credentials: 'same-origin', signal }
     )
+    if (response.status === 401) markUnauthorized()
     if (!response.ok) return undefined
     const body = (await response.json()) as { data?: unknown }
     const entries = Array.isArray(body.data) ? body.data : []

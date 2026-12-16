@@ -28,7 +28,7 @@ import {
   usePlayerStore,
 } from '@player/stores/use-player-store'
 import { playerStore } from '@player/stores/use-player-store/store'
-import { formatClock } from '@player/utils/format-time'
+import { formatClock, formatDuration } from '@player/utils/format-time'
 import { buildYouTubeWatchUrl } from '@player/utils/trailer-item'
 import { IconExternalLink } from '@tabler/icons-react'
 import { useState } from 'react'
@@ -104,7 +104,7 @@ export function TrailerFullscreenBar({ target }: TrailerFullscreenBarProps) {
       position={position}
       duration={duration}
       positionLabel={formatClock(position)}
-      durationLabel={formatClock(duration)}
+      durationLabel={formatDuration(duration)}
       isMuted={isMuted}
       youtubeUrl={youtubeUrl}
       isHidden={

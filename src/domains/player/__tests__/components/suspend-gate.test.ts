@@ -25,6 +25,29 @@ describe('createSuspendGate', () => {
     expect(apply).toHaveBeenLastCalledWith(false)
   })
 
+  it('suspends while the Document PiP window is open and resumes on close', () => {
+    const apply = vi.fn()
+    const gate = createSuspendGate(apply)
+    gate.setPip(true)
+    expect(apply).toHaveBeenLastCalledWith(true)
+    gate.setPip(false)
+    expect(apply).toHaveBeenLastCalledWith(false)
+  })
+
+  it('keeps casting or remote playback suspended after PiP closes', () => {
+    const apply = vi.fn()
+    const gate = createSuspendGate(apply)
+    gate.setCasting(true)
+    gate.setPip(true)
+    gate.setPip(false)
+    expect(apply).toHaveBeenLastCalledWith(true)
+    gate.setCasting(false)
+    gate.setRemote(true)
+    gate.setPip(true)
+    gate.setPip(false)
+    expect(apply).toHaveBeenLastCalledWith(true)
+  })
+
   it('suspends the enhancer when a cast session starts and resumes on stop', async () => {
     const google = fakeBackend('google', async (_t, hooks) => {
       hooks.onConnected('Living room')

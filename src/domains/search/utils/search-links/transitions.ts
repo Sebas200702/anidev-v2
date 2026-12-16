@@ -16,6 +16,7 @@ export type SearchIdFacet = 'producer' | 'magazine'
 /** Single-valued facets. */
 export type SearchScalarFacet =
   | 'year'
+  | 'yearRange'
   | 'season'
   | 'decade'
   | 'scoreMin'
@@ -34,6 +35,9 @@ export const removeSearchFacet = (
   if (key === 'producer' || key === 'magazine') {
     const ids = state[key]?.filter((id) => String(id) !== value)
     return { ...state, [key]: ids?.length ? ids : undefined, page: 1 }
+  }
+  if (key === 'yearRange') {
+    return { ...state, yearFrom: undefined, yearTo: undefined, page: 1 }
   }
   const current = state[key]
   if (Array.isArray(current)) {

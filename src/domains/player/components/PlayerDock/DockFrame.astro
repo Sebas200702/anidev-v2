@@ -40,6 +40,7 @@ const isManga = item.kind === 'manga'
   data-player-dock
   data-item={serializeDockItem(item)}
   data-state="none"
+  data-signed-in={Astro.locals.user ? 'true' : 'false'}
   data-previous-href={previousHref}
   data-next-href={next?.href}
   data-next-number={next?.number}

@@ -62,6 +62,8 @@ export const SEARCH_URL_KEYS = [
   'producer',
   'magazine',
   'year',
+  'from',
+  'to',
   'season',
   'decade',
   'score',

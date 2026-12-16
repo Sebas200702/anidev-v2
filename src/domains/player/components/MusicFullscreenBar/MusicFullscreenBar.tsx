@@ -29,7 +29,7 @@ import {
 } from '@player/stores/use-player-store'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { lyricsPrefsStore, useLyricsPrefs } from '@player/services/lyrics'
-import { formatClock } from '@player/utils/format-time'
+import { formatClock, formatDuration } from '@player/utils/format-time'
 import { getPositionAt } from '@player/utils/playback-position'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -115,7 +115,7 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
     <MusicFullscreenBarView
       {...shared}
       positionLabel={formatClock(position)}
-      durationLabel={formatClock(duration)}
+      durationLabel={formatDuration(duration)}
       volume={volume}
       isLyricsVisible={isLyricsVisible}
       isHidden={

@@ -3,6 +3,7 @@
  *
  * @module domains/player/engines/episode/progress
  */
+export * from './auth-state'
 export * from './local'
 export * from './recorder'
 export * from './saved'

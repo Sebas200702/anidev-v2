@@ -19,7 +19,7 @@ import {
   usePlayerStore,
 } from '@player/stores/use-player-store'
 import { useTrailerMeta } from '@player/services/trailer-meta'
-import { formatClock } from '@player/utils/format-time'
+import { formatClock, formatDuration } from '@player/utils/format-time'
 import {
   buildYouTubeWatchUrl,
   isTrailerConnected,
@@ -53,7 +53,7 @@ export function TrailerDockBar() {
       position={position}
       duration={duration}
       positionLabel={formatClock(position)}
-      durationLabel={formatClock(duration)}
+      durationLabel={formatDuration(duration)}
       summary={buildTrailerSummary(settings)}
       youtubeUrl={buildYouTubeWatchUrl(item.payload.youtubeId, position)}
       isMuted={isMuted}

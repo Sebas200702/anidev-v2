@@ -3,6 +3,7 @@
  *
  * @module domains/player/engines/episode/progress/tracker
  */
+import { markUnauthorized } from './auth-state'
 import {
   buildWatchProgressPayload,
   type FetchLike,
@@ -64,6 +65,7 @@ export function createProgressTracker(
     lastSavedSeconds = payload.progressSeconds
     const result = await saveWatchProgress(payload, fetchImpl)
     if (result.ignored && result.status !== null) rejected = true
+    if (result.status === 401) markUnauthorized()
   }
 
   return {

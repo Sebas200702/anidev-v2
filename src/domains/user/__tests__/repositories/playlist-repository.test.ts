@@ -144,11 +144,11 @@ describe('findPublished', () => {
   const render = (clause: unknown) =>
     new PgDialect().sqlToQuery(clause as never)
 
-  it('filters published rows, escapes the name fragment and caps the page', async () => {
+  it('filters published rows, folds the name fragment and caps the page', async () => {
     const [calls] = queue(dbMock.select, [{ id: 1 }])
 
     await playlistRepository.findPublished({
-      query: '  100% Op_s ',
+      query: '  100% Óp_s ',
       sort: 'likes',
       limit: 500,
       offset: 10,
@@ -157,7 +157,11 @@ describe('findPublished', () => {
     const where = render(calls.where?.[0])
     expect(where.sql).toContain('"visibility" = $1')
     expect(where.params).toContain('published')
-    expect(where.params).toContain('%100\\%op\\_s%')
+    // Folded like `search_fold(name)`: no accents, separators, wildcards.
+    expect(where.sql).toContain(
+      `replace(search_fold("playlist"."name"), ' ', '') LIKE`
+    )
+    expect(where.params).toContain('%100ops%')
     expect(calls.limit).toEqual([50])
     expect(calls.offset).toEqual([10])
   })

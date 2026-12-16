@@ -4,7 +4,10 @@
  * @module domains/search/utils/search-metadata/metadata
  */
 import { SEARCH_TYPE_LABELS } from '@search/constants'
-import type { SearchUrlState } from '@search/utils/search-url'
+import {
+  getYearRangeLabel,
+  type SearchUrlState,
+} from '@search/utils/search-url'
 
 /** Human labels of the facets, resolved from the catalog vocabulary. */
 export interface SearchFacetLabels {
@@ -41,6 +44,7 @@ export const buildSearchMetadata = (
     ...(labels.format ?? []),
     ...(state.producer ?? []).map((id) => `Studio #${id}`),
     ...(state.year ? [String(state.year)] : []),
+    ...[getYearRangeLabel(state.yearFrom, state.yearTo) ?? []].flat(),
     ...(state.season ? [state.season] : []),
     ...(state.scoreMin !== undefined ? [`score ${state.scoreMin}+`] : []),
   ]

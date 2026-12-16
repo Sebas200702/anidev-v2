@@ -165,7 +165,7 @@ describe.skipIf(!enabled)('public playlist API (real database)', () => {
     expect((await del(row.id, viewer)).status).toBe(404)
   })
 
-  it('search lists published only and treats % and _ literally', async () => {
+  it('search lists published only and never treats % or _ as wildcards', async () => {
     const search = async (q: string) => {
       const res = await call(collection.GET, {
         search: `?q=${encodeURIComponent(q)}`,
@@ -178,8 +178,12 @@ describe.skipIf(!enabled)('public playlist API (real database)', () => {
     expect(all).toContain(ids.published)
     expect(all).not.toContain(ids.unlisted)
     expect(all).not.toContain(ids.private)
-    expect(await search(`${tag}a%b`)).toEqual([named[0]])
-    expect(await search(`${tag}a_b`)).toEqual([named[2]])
+    // `%` and `_` are separators: folded away on both sides, never wildcards.
+    const separated = [named[0], named[2]].sort()
+    expect((await search(`${tag}a%b`)).sort()).toEqual(separated)
+    expect((await search(`${tag}a_b`)).sort()).toEqual(separated)
+    expect(await search(`${tag}a%b`)).not.toContain(named[1])
+    expect(await search(`${tag.toUpperCase()}AXB`)).toEqual([named[1]])
     expect(await search('%')).not.toContain(ids.private)
   })
 

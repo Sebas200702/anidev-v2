@@ -70,6 +70,8 @@ export const musicShelfService = {
         genre: [],
         status: [],
         format: format ? [format] : [],
+        yearFrom,
+        yearTo,
         sort: 'popularity',
         page: 1,
       }),

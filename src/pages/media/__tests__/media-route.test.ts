@@ -37,6 +37,9 @@ vi.mock('@config/env', () => ({
   },
 }))
 
+import { InfraError } from '@shared/errors/app-error'
+import { ErrorCodes } from '@shared/errors/codes'
+import { UpstreamThrottledError } from '@media/errors'
 import { GET } from '../[...path]'
 
 const createContext = (path: string, headers?: Record<string, string>) =>
@@ -208,5 +211,56 @@ describe('GET /media/[...path]', () => {
     expect(response.status).toBe(200)
     expect(mediaServiceMock.optimizeMedia).toHaveBeenCalled()
     expect(mediaServiceMock.fetchRawMedia).not.toHaveBeenCalled()
+  })
+
+  it('passes the client abort signal to the raw media fetch', async () => {
+    mediaServiceMock.parsePath.mockReturnValue({
+      entityType: 'music',
+      entityId: 3435,
+      mediaType: 'video',
+    })
+    mediaServiceMock.fetchRawMedia.mockResolvedValue(
+      streamResult('video/webm', 206)
+    )
+    const context = createContext('music/3435/video', { range: 'bytes=0-9' })
+
+    await GET(context)
+
+    expect(mediaServiceMock.fetchRawMedia).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ signal: context.request.signal })
+    )
+  })
+
+  it('answers 503 with Retry-After: 2 when the upstream host throttles', async () => {
+    mediaServiceMock.parsePath.mockReturnValue({
+      entityType: 'music',
+      entityId: 3435,
+      mediaType: 'video',
+    })
+    mediaServiceMock.fetchRawMedia.mockRejectedValue(
+      new UpstreamThrottledError('throttled')
+    )
+
+    const response = await GET(createContext('music/3435/video'))
+
+    expect(response.status).toBe(503)
+    expect(response.headers.get('retry-after')).toBe('2')
+  })
+
+  it('keeps the generic Retry-After for other infra failures', async () => {
+    mediaServiceMock.parsePath.mockReturnValue({
+      entityType: 'music',
+      entityId: 3435,
+      mediaType: 'video',
+    })
+    mediaServiceMock.fetchRawMedia.mockRejectedValue(
+      new InfraError(ErrorCodes.EXTERNAL_API_ERROR, 'down')
+    )
+
+    const response = await GET(createContext('music/3435/video'))
+
+    expect(response.status).toBe(503)
+    expect(response.headers.get('retry-after')).toBe('30')
   })
 })

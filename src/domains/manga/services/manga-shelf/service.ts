@@ -61,6 +61,8 @@ export const mangaShelfService = {
         genre: genre ? [genre] : [],
         status: [],
         format: [],
+        yearFrom,
+        yearTo,
         sort: 'popularity',
         page: 1,
       }),

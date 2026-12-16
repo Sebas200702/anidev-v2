@@ -67,6 +67,8 @@ export const animeShelfService = {
         genre: genre ? [genre] : [],
         status: [],
         format: [],
+        yearFrom,
+        yearTo,
         sort: 'popularity',
         page: 1,
       }),

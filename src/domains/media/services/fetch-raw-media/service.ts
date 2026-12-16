@@ -44,7 +44,13 @@ const isPlaceholderSrc = (src: string): boolean =>
  */
 export const fetchRawMedia = async (
   params: SemanticMediaPath | null,
-  overrides?: { version?: string; resolution?: string; range?: string }
+  overrides?: {
+    version?: string
+    resolution?: string
+    range?: string
+    /** Client abort: stops queued, backing-off and in-flight upstream work. */
+    signal?: AbortSignal
+  }
 ): Promise<RawMediaStream> => {
   if (!params) {
     throw new DomainError(ErrorCodes.INVALID_IMAGE_PATH, 'Invalid media path', {
@@ -80,6 +86,7 @@ export const fetchRawMedia = async (
 
   const fetched = await fetchMediaStream(media.src, {
     range: overrides?.range,
+    signal: overrides?.signal,
   })
 
   const allowedRawMime = isAllowedRawMime(fetched.mimeType)

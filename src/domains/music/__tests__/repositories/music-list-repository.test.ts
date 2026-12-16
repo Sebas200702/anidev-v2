@@ -31,18 +31,22 @@ describe('buildMusicListFilters — query', () => {
 
   it('does not widen the anime-title branch with raw % or _', () => {
     const { params } = toSql(buildMusicListFilters({ query: 'a%b_c' }))
-    expect(params).toContain('%a\\%b\\_c%')
+    expect(params).toContain('%abc%')
+    expect(params).toContain('%a b c%')
     expect(params).not.toContain('%a%b_c%')
+  })
+
+  it('folds the query like the title (accents, punctuation, spaces)', () => {
+    const { params } = toSql(buildMusicListFilters({ query: 'Re: Zéro' }))
+    expect(params).toContain('%rezero%')
   })
 
   it('matches through one id UNION served by the title expression index', () => {
     const { sql } = toSql(buildMusicListFilters({ query: 'Yuu sha' }))
     expect(sql).toMatch(/"music"\."id" in \(\s*select/i)
     expect(sql.toLowerCase()).toContain('union')
-    // Same expression as `music_title_search_trgm_idx`.
-    expect(sql).toContain(
-      `REPLACE(LOWER(COALESCE("music"."title", '')), ' ', '') LIKE`
-    )
+    // Same expression as `music_title_fold_trgm_idx`.
+    expect(sql).toContain(`replace(search_fold("music"."title"), ' ', '') LIKE`)
   })
 })
 
