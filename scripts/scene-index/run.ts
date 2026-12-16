@@ -5,9 +5,9 @@
  * Usage (repo root, env loaded, dev server up):
  *   bun scripts/scene-index/run.ts [--manifest path] [--window-min 8]
  *     [--max-mb 600] [--max-episodes N] [--neg-frames N] [--no-negatives]
- *     [--shard k/n]
+ *     [--shard k/n] [--decode all|keyframe|sample:N] [--hwaccel vaapi]
  *   Env: SCENE_PILOT_DIR, CONCURRENCY (2), FFMPEG_THREADS (1), SCENE_SEED,
- *   WINDOW_MIN, MAX_MB, SEGMENT_CONCURRENCY (4), SHARD (same as --shard).
+ *   WINDOW_MIN, MAX_MB, SEGMENT_CONCURRENCY (4), SHARD, DECODE, HWACCEL (as flags).
  *
  * Sharding: start n processes with `--shard 0/n` .. `--shard n-1/n`; shard k
  * takes the tasks whose index in the full task list is `index % n === k`.
@@ -29,7 +29,8 @@ import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { CONCURRENCY, MAX_MB, SHARD, WINDOW_MIN, paths } from './config'
 import { BudgetError, budget } from './hls'
-import { indexEpisode, readSidecar } from './index-episode'
+import { indexEpisode } from './index-episode'
+import { readSidecar } from './throughput-job'
 import { durationOf, saveNegative } from './queries'
 import { resolveSources } from './resolve-source'
 import { runSummary, selectShard } from './run-shard'

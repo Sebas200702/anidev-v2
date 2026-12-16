@@ -38,6 +38,35 @@ const shardArg = process.argv.indexOf('--shard')
 export const SHARD = parseShard(
   shardArg >= 0 ? process.argv[shardArg + 1] : process.env.SHARD
 )
+
+/** What is decoded: every frame, keyframes only, or N fps (default `all`). */
+export type DecodeMode =
+  | { kind: 'all' }
+  | { kind: 'keyframe' }
+  | { kind: 'sample'; fps: number }
+export const parseDecode = (raw: string | undefined): DecodeMode => {
+  if (!raw || raw === 'all') return { kind: 'all' }
+  if (raw === 'keyframe') return { kind: 'keyframe' }
+  const m = /^sample:(\d+(?:\.\d+)?)$/.exec(raw)
+  if (!m || Number(m[1]) <= 0)
+    throw new Error(
+      `invalid decode mode "${raw}" (all | keyframe | sample:<fps>)`
+    )
+  return { kind: 'sample', fps: Number(m[1]) }
+}
+const flag = (name: string): string | undefined => {
+  const at = process.argv.indexOf(`--${name}`)
+  return at >= 0 ? process.argv[at + 1] : undefined
+}
+/** `--decode all|keyframe|sample:N` (or `DECODE`): throughput lever 1. */
+export const DECODE = parseDecode(flag('decode') ?? process.env.DECODE)
+/** `--hwaccel vaapi` (or `HWACCEL`): throughput lever 2; falls back to software. */
+export const HWACCEL: 'none' | 'vaapi' =
+  (flag('hwaccel') ?? process.env.HWACCEL ?? 'none') === 'vaapi'
+    ? 'vaapi'
+    : 'none'
+/** Render node used by VAAPI. */
+export const VAAPI_DEVICE = process.env.VAAPI_DEVICE ?? '/dev/dri/renderD128'
 export const SEED = Number(process.env.SCENE_SEED ?? 1)
 
 /** Trace.moe dedup: drop an exact Color Layout repeat among the last 50 within 2 s. */

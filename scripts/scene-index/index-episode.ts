@@ -15,47 +15,31 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
-  readFileSync,
   rmSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { FRAME_H, FRAME_W, paths } from './config'
-import { decodeArgs, spawnFfmpeg } from './ffmpeg'
+import { DECODE, paths } from './config'
+import { spawnFfmpeg } from './ffmpeg'
 import { probe, probeFps } from './probe'
 import { FrameWriter, RECORD_BYTES } from './frame-store'
-import { fingerprintFrames } from './fingerprint-frames'
 import { fetchBytes, hlsBytes, loadPlaylist } from './hls'
 import { windowOf } from './playlist'
 import { adoptPositive, saveSecondary } from './queries'
-import type { EpisodeSidecar, PlayableSource, PositiveSlot } from './types'
+import type { EpisodeSidecar, PlayableSource } from './types'
+import { type Job, withHwFallback } from './throughput-job'
+import { decodeSetup, isAltMode } from './throughput-decode'
 import { planPositives, windowStart } from './window'
 
-export const readSidecar = (
-  malId: number,
-  ep: number
-): EpisodeSidecar | null =>
-  existsSync(paths.episodeJson(malId, ep))
-    ? (JSON.parse(
-        readFileSync(paths.episodeJson(malId, ep), 'utf8')
-      ) as EpisodeSidecar)
-    : null
-
-interface Job {
-  malId: number
-  ep: number
-  kind: 'full' | 'distractor'
-  primary: PlayableSource
-  secondary: PlayableSource | null
-  slots: { slot: PositiveSlot; n: number }[]
-  windowSec: number
-}
-
 /** Indexes one window; throws on failure (no sidecar is written). */
-export const indexEpisode = async (job: Job): Promise<EpisodeSidecar> => {
+export const indexOnce = async (
+  job: Job,
+  hw: boolean
+): Promise<EpisodeSidecar> => {
   const t0 = Date.now()
   const { malId, ep, primary: src } = job
+  const alt = isAltMode(hw)
   const counter = { bytes: 0 }
   let pl = src.format === 'hls' ? await loadPlaylist(src.url) : null
   if (pl?.encrypted) pl = null
@@ -74,7 +58,7 @@ export const indexEpisode = async (job: Job): Promise<EpisodeSidecar> => {
   } else fps = (await probe(src.url)).fps
 
   const plan = planPositives(
-    job.slots,
+    alt ? [] : job.slots,
     firstStart,
     spanSec,
     fps,
@@ -89,9 +73,8 @@ export const indexEpisode = async (job: Job): Promise<EpisodeSidecar> => {
   )
   const tmp = mkdtempSync(join(tmpdir(), 'scene-pass-'))
   const seek = win ? undefined : { start, len: job.windowSec }
-  const proc = spawnFfmpeg(
-    decodeArgs(win ? null : src.url, FRAME_W, FRAME_H, frameSet, tmp, seek)
-  )
+  const dec = decodeSetup(win ? null : src.url, hw, frameSet, tmp, seek)
+  const proc = spawnFfmpeg(dec.args)
   const errText = proc.stderr
   const feeder = win
     ? (async () => {
@@ -107,7 +90,7 @@ export const indexEpisode = async (job: Job): Promise<EpisodeSidecar> => {
     : Promise.resolve(proc.end())
 
   const writer = new FrameWriter()
-  const decoded = await fingerprintFrames(proc.stdout, firstStart, fps, writer)
+  const decoded = await dec.fingerprint(proc, firstStart, fps, writer)
   const [code] = await Promise.all([proc.exited, feeder])
   if (code !== 0 || decoded === 0) {
     rmSync(tmp, { recursive: true, force: true })
@@ -140,8 +123,13 @@ export const indexEpisode = async (job: Job): Promise<EpisodeSidecar> => {
     windowStartSec: firstStart,
     windowSec: spanSec,
     networkBytes: counter.bytes,
+    ...(alt && { decode: DECODE, hwaccel: hw ? 'vaapi' : 'none' }),
   }
   mkdirSync(dirname(paths.episodeJson(malId, ep)), { recursive: true })
   writeFileSync(paths.episodeJson(malId, ep), JSON.stringify(sidecar))
   return sidecar
 }
+
+/** Indexes one window; a failing hardware decode is retried in software. */
+export const indexEpisode = (job: Job): Promise<EpisodeSidecar> =>
+  withHwFallback(job, indexOnce)

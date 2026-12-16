@@ -16,7 +16,7 @@ import { type Playlist, parsePlaylist } from './playlist'
 
 const SEGMENT_CONCURRENCY = Number(process.env.SEGMENT_CONCURRENCY ?? 4)
 /** Minimum gap between segment requests process-wide (600/min limit), scaled by the shard count so all shards together stay under the cap. */
-const SEGMENT_GAP_MS = 105 * SHARD.n
+const SEGMENT_GAP_MS = Number(process.env.SEGMENT_GAP_MS ?? 105) * SHARD.n
 
 /** Process-wide data budget; every byte fetched here counts against it. */
 export const budget = { limitBytes: Number.POSITIVE_INFINITY, usedBytes: 0 }
