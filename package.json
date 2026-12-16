@@ -24,6 +24,7 @@
     "preview": "astro preview",
     "scene:index": "bun scripts/scene-index/run.ts",
     "scene:pick": "bun scripts/scene-index/pick.ts",
+    "scene:eval": "bun scripts/scene-index/eval.ts",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
