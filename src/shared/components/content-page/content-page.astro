@@ -1,0 +1,103 @@
+---
+/**
+ * ContentPage — shared layout of the long-form pages (About, FAQ, Docs,
+ * Contact, Privacy, Terms).
+ *
+ * @module shared/components/content-page
+ * @remarks
+ * Zero JS, presentational only: the page route supplies typed content. A
+ * header (kicker, the only `<h1>`, lede, last-updated stamp) sits over a
+ * readable ~65ch column of sections, each under a {@link SectionHeading}.
+ * From `xl` a sticky "On this page" rail lists the sections; below it the same
+ * list collapses into a native `<details>`.
+ *
+ * @see {@link Prose}
+ * @see {@link buildToc}
+ */
+import { Prose } from '@components/prose'
+import { SectionHeading } from '@components/section-heading'
+import { buildToc } from './toc'
+import type { ContentPageProps as Props } from './types'
+
+const { eyebrow, title, lede, kanji, updated, sections, footnote } =
+  Astro.props as Props
+const toc = buildToc(sections)
+const tocLink =
+  'text-on-surface-muted hover:text-on-surface focus-visible:outline-focus block py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
+---
+
+<div class="page-gutter py-10 md:py-16">
+  <header class="border-border relative isolate mb-10 flex max-w-4xl flex-col gap-4 border-b pb-8">
+    {
+      kanji && (
+        <span
+          aria-hidden="true"
+          lang="ja"
+          class="text-editorial-accent pointer-events-none absolute -top-4 right-0 -z-10 text-8xl font-black whitespace-nowrap opacity-[0.12] select-none md:text-9xl"
+        >
+          {kanji}
+        </span>
+      )
+    }
+    <p class="kicker">{eyebrow}</p>
+    <h1 class="font-heading text-on-surface text-3xl font-bold tracking-tight text-balance md:text-5xl">
+      {title}
+    </h1>
+    <p class="text-on-surface-muted max-w-[65ch] text-lg leading-relaxed text-pretty">
+      {lede}
+    </p>
+    {updated && <p class="plate-label">Last updated: {updated}</p>}
+  </header>
+
+  <div class="xl:grid xl:grid-cols-[minmax(0,1fr)_16rem] xl:gap-16">
+    <article class="max-w-[65ch] min-w-0 xl:max-w-none">
+      {
+        toc.length > 0 && (
+          <details class="border-border rounded-editorial mb-8 border xl:hidden">
+            <summary class="plate-label focus-visible:outline-focus min-h-11 cursor-pointer px-4 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2">
+              On this page
+            </summary>
+            <ol class="px-4 pb-3">
+              {toc.map((entry) => (
+                <li><a href={`#${entry.id}`} class={tocLink}>{entry.title}</a></li>
+              ))}
+            </ol>
+          </details>
+        )
+      }
+      <div class="flex max-w-[65ch] flex-col gap-12">
+        {
+          sections.map((section) => (
+            <section aria-labelledby={`${section.id}-heading`} id={section.id} class="scroll-mt-28">
+              <SectionHeading
+                headingId={`${section.id}-heading`}
+                title={section.title}
+                kanji={section.kanji}
+              />
+              <div class="pt-5">
+                <Prose blocks={section.blocks} />
+              </div>
+            </section>
+          ))
+        }
+      </div>
+      {footnote && (
+        <p class="text-on-surface-subtle border-border mt-14 max-w-[65ch] border-t pt-4 text-xs leading-relaxed">{footnote}</p>
+      )}
+    </article>
+    {
+      toc.length > 0 && (
+        <nav aria-label="On this page" class="hidden xl:block">
+          <div class="sticky top-28 flex flex-col gap-3">
+            <p class="plate-label">On this page</p>
+            <ol class="border-border border-l pl-4">
+              {toc.map((entry) => (
+                <li><a href={`#${entry.id}`} class={tocLink}>{entry.title}</a></li>
+              ))}
+            </ol>
+          </div>
+        </nav>
+      )
+    }
+  </div>
+</div>

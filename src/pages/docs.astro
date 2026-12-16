@@ -1,0 +1,33 @@
+---
+/**
+ * API documentation page: static content rendered by the shared content layout.
+ *
+ * @module pages/docs
+ * @remarks
+ * Container route with no data reads. The anonymous HTML edge cache covers it
+ * (see `@middleware/html-cache`).
+ */
+import { config } from '@config/index'
+import { ContentPage } from '@components/content-page'
+import { DOCS_SECTIONS, LAST_UPDATED } from '@shared/content'
+import Base from '@layouts/base-layout.astro'
+
+const metadata = {
+  title: 'API documentation - AniDev',
+  description:
+    'Public read-only JSON API of the AniDev catalog: envelope, endpoints, errors and rate limits.',
+  imageUrl: config.baseImage,
+  url: '/docs',
+}
+---
+
+<Base {...metadata}>
+  <ContentPage
+    eyebrow="Developers"
+    title="API documentation"
+    lede="A public, read-only JSON API for the catalog. No key, no account."
+    kanji="資料"
+    updated={LAST_UPDATED}
+    sections={DOCS_SECTIONS}
+  />
+</Base>

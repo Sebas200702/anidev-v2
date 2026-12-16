@@ -1,0 +1,32 @@
+---
+/**
+ * Contact page: static content rendered by the shared content layout.
+ *
+ * @module pages/contact
+ * @remarks
+ * Container route with no data reads. The anonymous HTML edge cache covers it
+ * (see `@middleware/html-cache`).
+ */
+import { config } from '@config/index'
+import { ContentPage } from '@components/content-page'
+import { CONTACT_SECTIONS } from '@shared/content'
+import Base from '@layouts/base-layout.astro'
+
+const metadata = {
+  title: 'Contact - AniDev',
+  description:
+    'Reach the AniDev team by email, GitHub or community channels.',
+  imageUrl: config.baseImage,
+  url: '/contact',
+}
+---
+
+<Base {...metadata}>
+  <ContentPage
+    eyebrow="Project"
+    title="Contact"
+    lede="Questions, bugs or ideas: here is how to reach us."
+    kanji="連絡"
+    sections={CONTACT_SECTIONS}
+  />
+</Base>

@@ -1,0 +1,32 @@
+---
+/**
+ * About AniDev page: static content rendered by the shared content layout.
+ *
+ * @module pages/about
+ * @remarks
+ * Container route with no data reads. The anonymous HTML edge cache covers it
+ * (see `@middleware/html-cache`).
+ */
+import { config } from '@config/index'
+import { ContentPage } from '@components/content-page'
+import { ABOUT_SECTIONS } from '@shared/content'
+import Base from '@layouts/base-layout.astro'
+
+const metadata = {
+  title: 'About AniDev - AniDev',
+  description:
+    'An open catalog to discover anime, manga and music, with a built-in player. Where the data comes from and who makes it.',
+  imageUrl: config.baseImage,
+  url: '/about',
+}
+---
+
+<Base {...metadata}>
+  <ContentPage
+    eyebrow="Project"
+    title="About AniDev"
+    lede="An open catalog to discover anime, manga and the music around them."
+    kanji="概要"
+    sections={ABOUT_SECTIONS}
+  />
+</Base>

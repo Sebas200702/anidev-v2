@@ -1,0 +1,32 @@
+---
+/**
+ * Frequently asked questions page: static content rendered by the shared content layout.
+ *
+ * @module pages/faq
+ * @remarks
+ * Container route with no data reads. The anonymous HTML edge cache covers it
+ * (see `@middleware/html-cache`).
+ */
+import { config } from '@config/index'
+import { ContentPage } from '@components/content-page'
+import { FAQ_SECTIONS } from '@shared/content'
+import Base from '@layouts/base-layout.astro'
+
+const metadata = {
+  title: 'Frequently asked questions - AniDev',
+  description:
+    'Answers about accounts, playback, sources, adult content and your data on AniDev.',
+  imageUrl: config.baseImage,
+  url: '/faq',
+}
+---
+
+<Base {...metadata}>
+  <ContentPage
+    eyebrow="Project"
+    title="Frequently asked questions"
+    lede="Quick answers about accounts, playback and your data."
+    kanji="質問"
+    sections={FAQ_SECTIONS}
+  />
+</Base>

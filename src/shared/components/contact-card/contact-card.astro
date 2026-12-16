@@ -1,0 +1,40 @@
+---
+/**
+ * ContactCard — one way to reach the project, as a single link card.
+ *
+ * @module shared/components/contact-card
+ * @remarks
+ * The whole card is the link, so the hit area is generous. External
+ * destinations open in a new tab with `noopener noreferrer`. The hard brand
+ * offset shadow and mono label follow the editorial button language.
+ *
+ * @example
+ * ```astro
+ * <ContactCard title="Email" description="General questions."
+ *   label="contact@anidev.app" href="mailto:contact@anidev.app" />
+ * ```
+ */
+import { IconArrowUpRight } from '@tabler/icons-react'
+import type { ContactCardProps as Props } from '../prose/types'
+
+const { title, description, label, href, external = false } =
+  Astro.props as Props
+---
+
+<a
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+  class="group/card border-border bg-surface-raised hover:border-focus hover:shadow-hard-sm focus-visible:outline-focus rounded-editorial flex h-full flex-col gap-3 border p-5 transition-[border-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
+>
+  <span class="flex items-center justify-between gap-3">
+    <span class="plate-label">{title}</span>
+    <IconArrowUpRight
+      aria-hidden="true"
+      className="text-editorial-ink size-4 transition-transform duration-200 group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5 motion-reduce:transition-none"
+      strokeWidth={2}
+    />
+  </span>
+  <span class="text-on-surface-muted text-sm leading-relaxed text-pretty">{description}</span>
+  <span class="font-label text-on-surface mt-auto text-sm font-bold break-all">{label}</span>
+</a>

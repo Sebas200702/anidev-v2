@@ -24,7 +24,16 @@ export interface SitemapSegment {
   getPage: (page: number) => Promise<SitemapUrl[]>
 }
 
-const STATIC_PATHS = ['/', '/search/anime']
+const STATIC_PATHS = [
+  '/',
+  '/search/anime',
+  '/about',
+  '/faq',
+  '/docs',
+  '/contact',
+  '/privacy',
+  '/terms',
+]
 
 const toAnimePath = ({ malId, title }: { malId: number; title: string }) =>
   buildCatalogHref('anime', malId, title)
