@@ -12,6 +12,9 @@ vi.mock('@components/image-viewer/download', () => ({
 vi.mock('@components/image-viewer/gestures', () => ({
   bindGestures: vi.fn(),
 }))
+vi.mock('@components/image-viewer/slider', () => ({
+  createSlider: () => ({ drag: vi.fn(), release: vi.fn(), slide: vi.fn() }),
+}))
 vi.mock('@components/image-viewer/refs', () => ({
   getViewerRefs: vi.fn(),
 }))

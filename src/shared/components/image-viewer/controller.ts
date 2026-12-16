@@ -20,6 +20,7 @@ import {
 } from './helpers'
 import { createImageLoader } from './loader'
 import { getViewerRefs } from './refs'
+import { createSlider } from './slider'
 import type { ViewerAction, ViewerItem } from './types'
 import { createViewState, FITTED_VIEW } from './view'
 
@@ -67,17 +68,27 @@ export const openViewer = (options: OpenViewerOptions): void => {
     announce(`${item.title}, image ${current + 1} of ${items.length}`)
   }
 
+  const close = () => dialog.close()
+
   const zoomBy = (direction: 1 | -1) => {
     view.set({ zoom: stepZoom(view.get().zoom, direction) })
     announce(`Zoom ${formatZoom(view.get().zoom)}`)
   }
 
   const step = (direction: 1 | -1) => {
-    if (items.length > 1) show(current + direction)
+    if (items.length < 2) return
+    slider.slide(direction)
+    show(current + direction)
   }
+  const slider = createSlider({
+    stage,
+    image,
+    isEnabled: items.length > 1,
+    step,
+  })
 
   const actions: Record<ViewerAction, () => void> = {
-    close: () => dialog.close(),
+    close,
     download: () => {
       const item = items[current]
       if (item) void downloadItem(item)
@@ -105,7 +116,6 @@ export const openViewer = (options: OpenViewerOptions): void => {
     actions[action]()
   }
   const onResize = () => view.set({})
-  const onSwap = () => dialog.close()
 
   const disposeGestures = bindGestures({
     stage,
@@ -114,19 +124,21 @@ export const openViewer = (options: OpenViewerOptions): void => {
     setView: view.set,
     setDragging: (isDragging) =>
       image.toggleAttribute('data-dragging', isDragging),
-    close: () => dialog.close(),
+    swipe: slider.drag,
+    swipeEnd: slider.release,
+    close,
   })
   dialog.addEventListener('click', onButton)
   dialog.addEventListener('keydown', onKey)
   window.addEventListener('resize', onResize)
-  document.addEventListener('astro:before-swap', onSwap)
+  document.addEventListener('astro:before-swap', close)
 
   const onClose = () => {
     disposeGestures()
     dialog.removeEventListener('click', onButton)
     dialog.removeEventListener('keydown', onKey)
     window.removeEventListener('resize', onResize)
-    document.removeEventListener('astro:before-swap', onSwap)
+    document.removeEventListener('astro:before-swap', close)
     document.documentElement.classList.remove(SCROLL_LOCK_CLASS)
     loader.stop()
     opener.focus()
