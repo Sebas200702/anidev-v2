@@ -1,33 +1,91 @@
 ---
 /**
- * API documentation page: static content rendered by the shared content layout.
+ * API documentation: a developer portal generated from the real routes.
  *
  * @module pages/docs
  * @remarks
- * Container route with no data reads. The anonymous HTML edge cache covers it
- * (see `@middleware/html-cache`).
+ * Container route. The registry derives each parameter table from the route's
+ * Zod schema; the example responses come from running the routes in process
+ * (see `_docs-registry/load-example`), in parallel, each degrading to a static
+ * fixture on failure. The only client JS is the Try-it island per endpoint.
+ * The anonymous HTML edge cache covers the page (see `@middleware/html-cache`).
+ *
+ * @see {@link module:pages/_docs-registry}
  */
 import { config } from '@config/index'
-import { ContentPage } from '@components/content-page'
-import { DOCS_SECTIONS, LAST_UPDATED } from '@shared/content'
+import {
+  DocsHeader,
+  DocsIntro,
+  DocsNav,
+  EndpointCard,
+} from '@components/api-docs'
+import { groupIcon } from '@components/api-docs/doc-icons'
+import { Icon } from '@components/icon'
+import { SectionHeading } from '@components/section-heading'
+import { LAST_UPDATED } from '@shared/content/constants'
+import { DOCS_BASE_URL } from '@shared/content/api-docs/conventions'
 import Base from '@layouts/base-layout.astro'
+import { API_GROUPS, API_REGISTRY } from './_docs-registry'
+import { loadExample } from './_docs-registry/load-example'
 
 const metadata = {
   title: 'API documentation - AniDev',
   description:
-    'Public read-only JSON API of the AniDev catalog: envelope, endpoints, errors and rate limits.',
+    'Public read-only JSON API of the AniDev catalog: endpoints, parameters, live example responses and a console to try them.',
   imageUrl: config.baseImage,
   url: '/docs',
 }
+
+const KANJI: Record<string, string> = {
+  Anime: 'アニメ',
+  Search: '検索',
+  Manga: '漫画',
+  Music: '音楽',
+  People: '人物',
+  Health: '状態',
+}
+
+const examples = await Promise.allSettled(
+  API_REGISTRY.map((entry) => loadExample(entry, Astro.url.origin))
+)
+const groups = API_GROUPS.map((name) => ({
+  name,
+  id: `group-${name.toLowerCase()}`,
+  entries: API_REGISTRY.flatMap((entry, index) => {
+    const result = examples[index]
+    return entry.doc.group === name && result
+      ? [{ doc: entry.doc, example: result.status === 'fulfilled' ? result.value : { body: entry.spec.fixture, source: 'fixture' as const } }]
+      : []
+  }),
+}))
+const nav = groups.map((group) => ({
+  name: group.name,
+  endpoints: group.entries.map(({ doc }) => ({ id: doc.id, path: doc.path })),
+}))
 ---
 
 <Base {...metadata}>
-  <ContentPage
-    eyebrow="Developers"
-    title="API documentation"
-    lede="A public, read-only JSON API for the catalog. No key, no account."
-    kanji="資料"
-    updated={LAST_UPDATED}
-    sections={DOCS_SECTIONS}
-  />
+  <div class="page-gutter py-10 md:py-16">
+    <DocsHeader baseUrl={DOCS_BASE_URL} endpointCount={API_REGISTRY.length} updated={LAST_UPDATED} />
+    <div class="pt-10 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-12">
+      <aside class="lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:pr-2"><DocsNav groups={nav} /></aside>
+      <div class="flex min-w-0 flex-col gap-14">
+        <DocsIntro />
+        {
+          groups.map((group) => (
+            <section id={group.id} aria-labelledby={`${group.id}-heading`} class="scroll-mt-28">
+              <SectionHeading headingId={`${group.id}-heading`} title={group.name} kanji={KANJI[group.name]}>
+                <span slot="meta" class="text-on-surface-subtle font-label flex items-center gap-2 text-xs tracking-[0.14em] uppercase"><Icon icon={groupIcon(group.name)} aria-hidden="true" class="text-editorial-ink size-5" />{group.entries.length} {group.entries.length === 1 ? 'endpoint' : 'endpoints'}</span>
+              </SectionHeading>
+              <div class="flex flex-col gap-8 pt-6">
+                {group.entries.map(({ doc, example }) => (
+                  <EndpointCard endpoint={doc} example={example} baseUrl={DOCS_BASE_URL} />
+                ))}
+              </div>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </div>
 </Base>

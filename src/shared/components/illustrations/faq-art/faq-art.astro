@@ -1,0 +1,47 @@
+---
+/**
+ * FaqArt — decorative illustration: question and answer bubbles with sparks, the FAQ hero.
+ *
+ * @module shared/components/illustrations/faq-art
+ * @remarks
+ * Presentational, zero JS, static (no animation). Inline SVG drawn only with
+ * theme tokens (Tailwind `fill-*`/`stroke-*` classes, no raw colours), square
+ * joins and one 2px stroke to match the editorial look. Hidden from assistive
+ * tech; size it from the parent with a width class.
+ *
+ * @example
+ * ```astro
+ * <FaqArt class="w-full max-w-md" />
+ * ```
+ */
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props as Props
+---
+
+<svg
+  aria-hidden="true"
+  focusable="false"
+  viewBox="0 0 400 300"
+  fill="none"
+  stroke-width="2"
+  stroke-linecap="square"
+  stroke-linejoin="miter"
+  class:list={['h-auto', className]}
+>
+  <path d="M74 74h188v118H154l-40 34v-34H74z" class="fill-brand-700 stroke-none" />
+  <path d="M66 66h188v118H146l-40 34v-34H66z" class="fill-surface-raised stroke-border-strong" />
+  <path d="M134 108q0-26 26-26t26 22q0 14-26 28v10" class="stroke-editorial-ink" stroke-width="5" />
+  <rect x="156" y="150" width="8" height="8" class="fill-editorial-ink stroke-none" />
+  <path d="M222 158h140v84h-26v26l-34-26h-80z" class="fill-brand-700 stroke-none" transform="translate(8 8)" />
+  <path d="M222 158h140v84h-26v26l-34-26h-80z" class="fill-surface-raised stroke-border-strong" />
+  <path d="M240 184h104M240 204h80M240 224h56" class="stroke-border-strong" />
+  <path d="M300 38v28M286 52h28" class="stroke-editorial-ink" />
+  <path d="M352 96v16M344 104h16" class="stroke-editorial-ink" />
+  <path d="M40 238v20M30 248h20" class="stroke-editorial-ink" />
+  <rect x="332" y="40" width="8" height="8" class="fill-editorial-accent stroke-none" />
+  <rect x="38" y="140" width="8" height="8" class="fill-editorial-accent stroke-none" />
+  <rect x="86" y="256" width="8" height="8" class="fill-editorial-ink stroke-none" />
+</svg>

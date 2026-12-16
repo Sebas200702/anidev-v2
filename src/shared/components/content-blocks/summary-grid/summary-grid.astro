@@ -1,0 +1,39 @@
+---
+/**
+ * SummaryGrid — "at a glance" points as a bordered grid of icon + one-liner.
+ *
+ * @module shared/components/content-blocks/summary-grid
+ * @remarks Presentational, zero JS. Cells share hairlines (`gap-px` over the
+ * border colour) like the About principles.
+ *
+ * @example
+ * ```astro
+ * <SummaryGrid items={[{ icon: IconUserOff, title: 'No account needed', text: '…' }]} />
+ * ```
+ */
+import { Icon } from '@components/icon'
+import InlineText from '@components/prose/inline-text.astro'
+import type { SummaryItem } from '@components/prose/types'
+
+interface Props {
+  items: readonly SummaryItem[]
+}
+
+const { items } = Astro.props as Props
+---
+
+<ul class="border-border bg-border rounded-editorial grid gap-px overflow-hidden border sm:grid-cols-2">
+  {
+    items.map(({ icon, title, text }) => (
+      <li class="bg-surface-raised flex gap-4 p-5">
+        <span aria-hidden="true" class="border-border-strong text-brand-300 rounded-editorial bg-surface grid size-11 shrink-0 place-items-center border-2">
+          <Icon icon={icon} class="size-5.5" />
+        </span>
+        <div class="flex min-w-0 flex-col gap-1.5">
+          <h3 class="font-heading text-on-surface text-sm font-bold tracking-[0.08em] uppercase">{title}</h3>
+          <p class="text-on-surface-muted text-sm leading-relaxed text-pretty"><InlineText text={text} /></p>
+        </div>
+      </li>
+    ))
+  }
+</ul>

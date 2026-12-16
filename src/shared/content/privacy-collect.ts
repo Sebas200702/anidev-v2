@@ -4,26 +4,62 @@
  * @module shared/content/privacy-collect
  */
 import type { ContentSection } from '@components/prose'
+import {
+  IconCoinOff,
+  IconCookie,
+  IconDatabase,
+  IconDeviceDesktop,
+  IconDeviceFloppy,
+  IconKey,
+  IconLanguage,
+  IconListCheck,
+  IconListDetails,
+  IconMusic,
+  IconPhoto,
+  IconSearch,
+  IconUserCircle,
+  IconUserOff,
+  IconUsersGroup,
+  IconVideo,
+} from '@tabler/icons-react'
 
 export const PRIVACY_COLLECT_SECTIONS: readonly ContentSection[] = [
   {
     id: 'summary',
+    icon: IconListDetails,
     title: 'In short',
     kanji: '要約',
     blocks: [
       {
-        type: 'list',
+        type: 'summary',
         items: [
-          'You can browse and watch without an account.',
-          'With an account we store what its features need: your profile, lists, progress, recent searches and uploaded images.',
-          'We do not sell your data and AniDev shows no ads.',
-          'AniDev does not host video. Episodes come from third-party providers and are delivered through our proxy.',
+          {
+            icon: IconUserOff,
+            title: 'No account needed',
+            text: 'You can browse and watch without an account.',
+          },
+          {
+            icon: IconDatabase,
+            title: 'What an account stores',
+            text: 'With an account we store what its features need: your profile, lists, progress, recent searches and uploaded images.',
+          },
+          {
+            icon: IconCoinOff,
+            title: 'Never sold, no ads',
+            text: 'We do not sell your data and AniDev shows no ads.',
+          },
+          {
+            icon: IconVideo,
+            title: 'Video is not ours',
+            text: 'AniDev does not host video. Episodes come from third-party providers and are delivered through our proxy.',
+          },
         ],
       },
     ],
   },
   {
     id: 'what-we-store',
+    icon: IconDatabase,
     title: 'What we store',
     kanji: '保管',
     blocks: [
@@ -36,6 +72,16 @@ export const PRIVACY_COLLECT_SECTIONS: readonly ContentSection[] = [
       {
         type: 'table',
         caption: 'Data stored for signed-in users',
+        icons: [
+          IconKey,
+          IconDeviceDesktop,
+          IconUserCircle,
+          IconListCheck,
+          IconMusic,
+          IconSearch,
+          IconUsersGroup,
+          IconPhoto,
+        ],
         head: ['Data', 'Why'],
         rows: [
           [
@@ -77,6 +123,7 @@ export const PRIVACY_COLLECT_SECTIONS: readonly ContentSection[] = [
   },
   {
     id: 'cookies-and-storage',
+    icon: IconCookie,
     title: 'Cookies and local storage',
     kanji: '記憶',
     blocks: [
@@ -87,6 +134,7 @@ export const PRIVACY_COLLECT_SECTIONS: readonly ContentSection[] = [
       {
         type: 'table',
         caption: 'Cookies and browser storage',
+        icons: [IconCookie, IconLanguage, IconDeviceFloppy],
         head: ['Name', 'Purpose'],
         rows: [
           [

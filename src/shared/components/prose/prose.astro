@@ -5,16 +5,22 @@
  * @module shared/components/prose
  * @remarks
  * Zero JS, presentational only. Paragraphs, subheadings, lists, code samples,
- * data tables, callouts, the FAQ accordion and contact cards share one
+ * data tables, callouts, the FAQ accordion, contact cards, summary grids and
+ * checklists share one
  * vertical rhythm. Wide code and tables scroll inside their own box so the
  * reading column never overflows on phones.
  *
  * @see {@link FaqList}
  * @see {@link ContactCard}
  */
+import { Checklist } from '@components/content-blocks/checklist'
+import { SummaryGrid } from '@components/content-blocks/summary-grid'
 import { ContactCard } from '@components/contact-card'
 import { FaqList } from '@components/faq-list'
+import { ExpectArt } from '@components/illustrations'
 import InlineText from './inline-text.astro'
+import ProseList from './prose-list.astro'
+import ProseTable from './prose-table.astro'
 import type { ContentBlock } from './types'
 
 interface Props {
@@ -30,7 +36,7 @@ const { blocks } = Astro.props as Props
       switch (block.type) {
         case 'p':
           return (
-            <p class="text-on-surface-muted text-base leading-[1.75] text-pretty">
+            <p class="text-on-surface-muted max-w-[70ch] text-base leading-[1.75] text-pretty">
               <InlineText text={block.text} />
             </p>
           )
@@ -40,23 +46,8 @@ const { blocks } = Astro.props as Props
               {block.text}
             </h3>
           )
-        case 'list': {
-          const Tag = block.ordered ? 'ol' : 'ul'
-          return (
-            <Tag
-              class:list={[
-                'text-on-surface-muted marker:text-editorial-ink flex flex-col gap-2 pl-6 leading-[1.7]',
-                block.ordered ? 'list-decimal' : 'list-disc',
-              ]}
-            >
-              {block.items.map((item) => (
-                <li class="pl-1 text-pretty">
-                  <InlineText text={item} />
-                </li>
-              ))}
-            </Tag>
-          )
-        }
+        case 'list':
+          return <ProseList items={block.items} ordered={block.ordered} icons={block.icons} />
         case 'code':
           return (
             <figure class="border-border bg-surface-raised rounded-editorial overflow-hidden border">
@@ -70,52 +61,36 @@ const { blocks } = Astro.props as Props
           )
         case 'note':
           return (
-            <aside class="border-editorial-accent bg-surface-raised rounded-editorial border-l-4 px-4 py-3 text-sm leading-relaxed text-on-surface-muted">
+            <aside class="border-editorial-accent bg-surface-raised rounded-editorial text-on-surface-muted max-w-[70ch] border-l-4 px-4 py-3 text-sm leading-relaxed">
               <InlineText text={block.text} />
             </aside>
           )
         case 'table':
-          return (
-            <div
-              class="border-border rounded-editorial overflow-x-auto border"
-              role="region"
-              aria-label={block.caption}
-              tabindex="0"
-            >
-              <table class="w-full min-w-md border-collapse text-left text-sm">
-                <caption class="sr-only">{block.caption}</caption>
-                <thead>
-                  <tr class="border-border bg-surface-raised border-b">
-                    {block.head.map((cell) => (
-                      <th scope="col" class="plate-label px-4 py-2.5 font-normal">{cell}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {block.rows.map((row) => (
-                    <tr class="border-border border-b last:border-b-0">
-                      {row.map((cell) => (
-                        <td class="text-on-surface-muted px-4 py-2.5 align-top">
-                          <InlineText text={cell} />
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )
+          return <ProseTable caption={block.caption} head={block.head} rows={block.rows} icons={block.icons} />
         case 'faq':
-          return <FaqList items={block.items} />
+          return <FaqList items={block.items} icon={block.icon} />
         case 'cards':
           return (
-            <ul class="grid gap-3 sm:grid-cols-2">
+            <ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {block.items.map((card) => (
                 <li class="contents">
                   <ContactCard {...card} />
                 </li>
               ))}
             </ul>
+          )
+        case 'summary':
+          return <SummaryGrid items={block.items} />
+        case 'checklist':
+          return <Checklist items={block.items} />
+        case 'illustrated':
+          return (
+            <div class="border-border bg-surface-raised rounded-editorial flex flex-col items-center gap-6 border p-6 sm:flex-row">
+              <ExpectArt class="w-40 shrink-0" />
+              <p class="text-on-surface-muted text-base leading-[1.75] text-pretty">
+                <InlineText text={block.text} />
+              </p>
+            </div>
           )
       }
     })

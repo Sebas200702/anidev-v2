@@ -11,8 +11,11 @@ export { default as InlineText } from './inline-text.astro'
 export { isExternalHref, parseInline } from './inline'
 export type { InlineToken } from './inline'
 export type {
+  ChecklistItem,
+  IllustrationName,
   ContactCardProps,
   ContentBlock,
   ContentSection,
   FaqItem,
+  SummaryItem,
 } from './types'

@@ -1,0 +1,37 @@
+---
+/**
+ * DocsHeader — opening band of /docs: kicker, the only `<h1>`, lede and the
+ * base URL.
+ *
+ * @module shared/components/api-docs/docs-header
+ * @remarks Presentational and static.
+ */
+import { TerminalArt } from './terminal-art'
+
+interface Props {
+  baseUrl: string
+  endpointCount: number
+  updated: string
+}
+
+const { baseUrl, endpointCount, updated } = Astro.props as Props
+---
+
+<header class="border-border relative isolate grid items-center gap-10 border-b pb-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
+  <span aria-hidden="true" lang="ja" class="text-editorial-accent pointer-events-none absolute -top-6 right-0 -z-10 text-[clamp(120px,20vw,280px)] leading-none font-black whitespace-nowrap opacity-[0.08] select-none">資料</span>
+  <div class="flex min-w-0 flex-col gap-5">
+  <p class="kicker">Developers</p>
+  <h1 class="font-heading text-on-surface text-[clamp(34px,5vw,64px)] leading-[1.04] font-bold tracking-tight text-balance">
+    A public API for the catalog.
+    <span class="text-editorial-ink block">No key. No account.</span>
+  </h1>
+  <p class="text-on-surface-muted max-w-[60ch] text-lg leading-relaxed text-pretty">
+    Read-only JSON over HTTPS. Every endpoint below shows its real parameters, a live response and a console to try it.
+  </p>
+  <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+    <code class="border-border bg-surface-raised rounded-editorial shadow-hard-sm font-label border px-3 py-2 text-sm">GET {baseUrl}</code>
+    <p class="plate-label">{endpointCount} endpoints · Last updated {updated}</p>
+  </div>
+  </div>
+  <div class="flex justify-center lg:justify-end"><TerminalArt /></div>
+</header>

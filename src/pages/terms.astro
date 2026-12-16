@@ -9,6 +9,7 @@
  */
 import { config } from '@config/index'
 import { ContentPage } from '@components/content-page'
+import { TermsArt } from '@components/illustrations'
 import { TERMS_SECTIONS, LAST_UPDATED, LEGAL_FOOTNOTE } from '@shared/content'
 import Base from '@layouts/base-layout.astro'
 
@@ -27,8 +28,13 @@ const metadata = {
     title="Terms of use"
     lede="The ground rules for using AniDev."
     kanji="規約"
+    layout="reading"
+    numbered
     updated={LAST_UPDATED}
     footnote={LEGAL_FOOTNOTE}
+    related="/terms"
     sections={TERMS_SECTIONS}
-  />
+  >
+    <TermsArt slot="art" class="w-full max-w-md" />
+  </ContentPage>
 </Base>

@@ -1,0 +1,47 @@
+---
+/**
+ * TermsArt — decorative illustration: document with checkmarks and a seal, the Terms hero.
+ *
+ * @module shared/components/illustrations/terms-art
+ * @remarks
+ * Presentational, zero JS, static (no animation). Inline SVG drawn only with
+ * theme tokens (Tailwind `fill-*`/`stroke-*` classes, no raw colours), square
+ * joins and one 2px stroke to match the editorial look. Hidden from assistive
+ * tech; size it from the parent with a width class.
+ *
+ * @example
+ * ```astro
+ * <TermsArt class="w-full max-w-md" />
+ * ```
+ */
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props as Props
+---
+
+<svg
+  aria-hidden="true"
+  focusable="false"
+  viewBox="0 0 400 300"
+  fill="none"
+  stroke-width="2"
+  stroke-linecap="square"
+  stroke-linejoin="miter"
+  class:list={['h-auto', className]}
+>
+  <path d="M126 38h120l50 50v170H126z" class="fill-brand-700 stroke-none" />
+  <path d="M118 30h120l50 50v170H118z" class="fill-surface-raised stroke-border-strong" />
+  <path d="M238 30v50h50" class="stroke-border-strong" />
+  <path d="M138 70h70" class="stroke-editorial-ink" stroke-width="4" />
+  <path d="M138 118l8 8 16-16M138 154l8 8 16-16M138 190l8 8 16-16" class="stroke-editorial-ink" />
+  <path d="M176 120h90M176 156h74M176 192h82" class="stroke-border-strong" />
+  <circle cx="290" cy="222" r="42" class="fill-brand-700 stroke-none" transform="translate(6 6)" />
+  <circle cx="290" cy="222" r="42" class="fill-surface-raised stroke-editorial-ink" />
+  <circle cx="290" cy="222" r="32" class="stroke-border-strong" stroke-dasharray="4 4" />
+  <path d="M274 222l12 12 22-24" class="stroke-editorial-ink" stroke-width="4" />
+  <path d="M60 90v24M48 102h24" class="stroke-editorial-ink" />
+  <rect x="56" y="200" width="8" height="8" class="fill-editorial-accent stroke-none" />
+  <rect x="334" y="64" width="8" height="8" class="fill-editorial-ink stroke-none" />
+</svg>

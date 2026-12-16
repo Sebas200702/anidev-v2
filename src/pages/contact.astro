@@ -9,6 +9,7 @@
  */
 import { config } from '@config/index'
 import { ContentPage } from '@components/content-page'
+import { ContactArt } from '@components/illustrations'
 import { CONTACT_SECTIONS } from '@shared/content'
 import Base from '@layouts/base-layout.astro'
 
@@ -27,6 +28,11 @@ const metadata = {
     title="Contact"
     lede="Questions, bugs or ideas: here is how to reach us."
     kanji="連絡"
+    layout="wide"
+    numbered
+    related="/contact"
     sections={CONTACT_SECTIONS}
-  />
+  >
+    <ContactArt slot="art" class="w-full max-w-md" />
+  </ContentPage>
 </Base>

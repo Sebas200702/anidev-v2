@@ -1,0 +1,78 @@
+---
+/**
+ * TerminalArt — retro terminal showing a request and its JSON answer.
+ *
+ * @module shared/components/api-docs/terminal-art/terminal-art
+ * @remarks
+ * Decorative inline SVG for the /docs hero. Square corners, hairline strokes
+ * and the brand offset shadow, like the rest of the editorial language. Tokens
+ * only (Tailwind stroke/fill utilities), so it follows the theme. Hidden from
+ * assistive tech. Static: no animation.
+ */
+---
+
+<svg aria-hidden="true" viewBox="0 0 520 400" fill="none" class="h-auto w-full max-w-xl" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="docs-art-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" class="stroke-border" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <!-- registration marks -->
+  <g class="stroke-border-strong" stroke-width="1">
+    <path d="M1 11 V1 H11" />
+    <path d="M509 1 H519 V11" />
+    <path d="M1 389 V399 H11" />
+    <path d="M509 399 H519 V389" />
+  </g>
+
+  <!-- back plate: the response -->
+  <g transform="translate(0 60)">
+  <rect x="236" y="120" width="260" height="190" class="fill-surface-raised stroke-border-strong" stroke-width="1.5" />
+  <rect x="236" y="120" width="260" height="22" class="fill-surface-overlay stroke-border-strong" stroke-width="1.5" />
+  <text x="248" y="135" class="fill-on-surface-subtle font-label" font-size="9" letter-spacing="2">200 OK</text>
+  <g class="stroke-border-strong" stroke-width="1.5">
+    <path d="M252 162 h14 M252 162 v-8 h8" />
+  </g>
+  <text x="252" y="166" class="fill-editorial-ink font-label" font-size="13">{"{"}</text>
+  <g font-size="12" class="font-label">
+    <text x="268" y="186" class="fill-editorial-ink">"data"</text><text x="312" y="186" class="fill-on-surface-subtle">:</text>
+    <text x="268" y="208" class="fill-editorial-ink">"title"</text><text x="316" y="208" class="fill-on-surface-subtle">:</text><text x="326" y="208" class="fill-success">"Cowboy Bebop"</text>
+    <text x="268" y="230" class="fill-editorial-ink">"year"</text><text x="308" y="230" class="fill-on-surface-subtle">:</text><text x="318" y="230" class="fill-warning">1998</text>
+    <text x="268" y="252" class="fill-editorial-ink">"genres"</text><text x="324" y="252" class="fill-on-surface-subtle">:</text><text x="334" y="252" class="fill-on-surface-subtle">[ … ]</text>
+    <text x="252" y="278" class="fill-editorial-ink" font-size="13">{"}"}</text>
+  </g>
+  <rect x="252" y="288" width="228" height="10" fill="url(#docs-art-hatch)" />
+  </g>
+
+  <!-- front plate: the request, with the brand offset shadow -->
+  <rect x="44" y="50" width="244" height="120" class="fill-editorial-accent" />
+  <rect x="32" y="38" width="244" height="120" class="fill-surface stroke-border-strong" stroke-width="1.5" />
+  <rect x="32" y="38" width="244" height="22" class="fill-surface-overlay stroke-border-strong" stroke-width="1.5" />
+  <g class="stroke-border-strong fill-surface" stroke-width="1.5">
+    <rect x="42" y="45" width="8" height="8" />
+    <rect x="56" y="45" width="8" height="8" />
+    <rect x="70" y="45" width="8" height="8" class="fill-editorial-ink" />
+  </g>
+  <text x="196" y="53" class="fill-on-surface-subtle font-label" font-size="9" letter-spacing="2">REQUEST</text>
+  <g class="font-label" font-size="13">
+    <text x="46" y="92" class="fill-editorial-ink">$</text>
+    <text x="62" y="92" class="fill-on-surface">curl</text>
+    <text x="46" y="116" class="fill-editorial-ink">GET</text>
+    <text x="80" y="116" class="fill-on-surface">/api/anime/</text><text x="170" y="116" class="fill-warning">1</text>
+  </g>
+  <rect x="46" y="130" width="9" height="14" class="fill-editorial-ink" />
+
+  <!-- request -> response -->
+  <g class="stroke-editorial-ink" stroke-width="2" stroke-linecap="square">
+    <path d="M150 158 V236 H220" />
+    <path d="M212 228 L222 236 L212 244" />
+  </g>
+
+  <!-- brackets -->
+  <g class="stroke-border-strong" stroke-width="2" stroke-linecap="square">
+    <path d="M24 254 l-14 24 l14 24" />
+    <path d="M70 254 l14 24 l-14 24" />
+    <path d="M44 320 l10 -36" class="stroke-editorial-ink" />
+  </g>
+</svg>

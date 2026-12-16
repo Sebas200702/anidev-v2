@@ -7,3 +7,4 @@
  */
 
 export { default as FaqList } from './faq-list.astro'
+export { buildFaqJsonLd } from './json-ld'

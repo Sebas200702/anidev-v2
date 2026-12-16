@@ -4,16 +4,24 @@
  * @module shared/content/faq
  */
 import type { ContentSection } from '@components/prose'
+import {
+  IconDatabase,
+  IconLifebuoy,
+  IconPlayerPlay,
+  IconSparkles,
+} from '@tabler/icons-react'
 import { CONTACT_EMAIL, ISSUES_URL } from './constants'
 
 export const FAQ_SECTIONS: readonly ContentSection[] = [
   {
     id: 'using-anidev',
+    icon: IconSparkles,
     title: 'Using AniDev',
     kanji: '使い方',
     blocks: [
       {
         type: 'faq',
+        icon: IconSparkles,
         items: [
           {
             question: 'Do I need an account?',
@@ -33,7 +41,7 @@ export const FAQ_SECTIONS: readonly ContentSection[] = [
           {
             question: 'What is AniParty?',
             answer:
-              'AniParty rooms let signed-in users watch together: playback and the queue stay synchronized for everyone in the room. A room can be public, invite-only (by code) or protected by a password.',
+              'AniParty rooms let signed-in users watch together: playback and the queue stay synchronized for everyone in the room. See [About](/about) for a look. A room can be public, invite-only (by code) or protected by a password.',
           },
         ],
       },
@@ -41,11 +49,13 @@ export const FAQ_SECTIONS: readonly ContentSection[] = [
   },
   {
     id: 'playback',
+    icon: IconPlayerPlay,
     title: 'Playback and sources',
     kanji: '再生',
     blocks: [
       {
         type: 'faq',
+        icon: IconPlayerPlay,
         items: [
           {
             question: 'Why does an episode not play?',
@@ -68,11 +78,13 @@ export const FAQ_SECTIONS: readonly ContentSection[] = [
   },
   {
     id: 'content-and-data',
+    icon: IconDatabase,
     title: 'Content and data',
     kanji: '情報',
     blocks: [
       {
         type: 'faq',
+        icon: IconDatabase,
         items: [
           {
             question: 'Where does the catalog data come from?',
@@ -99,11 +111,13 @@ export const FAQ_SECTIONS: readonly ContentSection[] = [
   },
   {
     id: 'help',
+    icon: IconLifebuoy,
     title: 'Getting help',
     kanji: '支援',
     blocks: [
       {
         type: 'faq',
+        icon: IconLifebuoy,
         items: [
           {
             question: 'How do I report a bug or suggest something?',

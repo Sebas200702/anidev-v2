@@ -4,11 +4,69 @@
  * @module shared/content/terms
  */
 import type { ContentSection } from '@components/prose'
+import {
+  IconAlertTriangle,
+  IconBrandOpenSource,
+  IconGavel,
+  IconGiftOff,
+  IconLink,
+  IconListDetails,
+  IconRefresh,
+  IconRocket,
+  IconShieldCheck,
+  IconTrash,
+  IconUser,
+  IconUserCheck,
+} from '@tabler/icons-react'
 import { CONTACT_EMAIL, ISSUES_URL, REPO_URL } from './constants'
 
 export const TERMS_SECTIONS: readonly ContentSection[] = [
   {
+    id: 'summary',
+    icon: IconListDetails,
+    title: 'At a glance',
+    kanji: '要約',
+    blocks: [
+      {
+        type: 'summary',
+        items: [
+          {
+            icon: IconGiftOff,
+            title: 'Free, as is',
+            text: 'AniDev is a free catalog and player for anime, manga and music, offered as is.',
+          },
+          {
+            icon: IconShieldCheck,
+            title: 'Use it in good faith',
+            text: 'Do not break it, overload it or scrape it beyond the documented [API](/docs) and its rate limits.',
+          },
+          {
+            icon: IconUserCheck,
+            title: 'Accounts are personal',
+            text: 'An account is optional. Keep your password safe and your content respectful; you can ask to delete it any time.',
+          },
+          {
+            icon: IconLink,
+            title: 'Content is third-party',
+            text: 'AniDev does not host video. Episodes and catalog data belong to their providers and owners.',
+          },
+          {
+            icon: IconGavel,
+            title: 'No warranties',
+            text: 'Made by volunteers, it can be slow or go offline, and the authors are not liable to the extent the law allows.',
+          },
+          {
+            icon: IconBrandOpenSource,
+            title: 'Open source',
+            text: 'The code is public and governed by the license in its repository, not by these terms.',
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: 'using-the-service',
+    icon: IconRocket,
     title: 'Using AniDev',
     kanji: '利用',
     blocks: [
@@ -24,11 +82,13 @@ export const TERMS_SECTIONS: readonly ContentSection[] = [
   },
   {
     id: 'accounts',
+    icon: IconUser,
     title: 'Accounts',
     kanji: '口座',
     blocks: [
       {
         type: 'list',
+        icons: [IconUserCheck, IconShieldCheck, IconTrash],
         items: [
           'An account is optional and personal. Give accurate details and keep your password safe; you are responsible for what happens under your account.',
           'Keep your profile images and names lawful and respectful. We may remove content or close an account that abuses the service or other people.',
@@ -39,6 +99,7 @@ export const TERMS_SECTIONS: readonly ContentSection[] = [
   },
   {
     id: 'third-party-content',
+    icon: IconLink,
     title: 'Third-party content',
     kanji: '外部',
     blocks: [
@@ -58,6 +119,7 @@ export const TERMS_SECTIONS: readonly ContentSection[] = [
   },
   {
     id: 'availability-and-liability',
+    icon: IconAlertTriangle,
     title: 'Availability and liability',
     kanji: '責任',
     blocks: [
@@ -69,6 +131,7 @@ export const TERMS_SECTIONS: readonly ContentSection[] = [
   },
   {
     id: 'open-source',
+    icon: IconBrandOpenSource,
     title: 'Open source',
     kanji: '公開',
     blocks: [
@@ -80,6 +143,7 @@ export const TERMS_SECTIONS: readonly ContentSection[] = [
   },
   {
     id: 'changes',
+    icon: IconRefresh,
     title: 'Changes',
     kanji: '更新',
     blocks: [

@@ -5,10 +5,14 @@
  */
 import { describe, expect, it } from 'vitest'
 import { buildToc } from '@components/content-page/toc'
+import {
+  countWords,
+  readingMinutes,
+} from '@components/content-page/reading-time'
+import { buildFaqJsonLd } from '@components/faq-list/json-ld'
 import { isExternalHref, parseInline } from '@components/prose/inline'
 import {
   CONTACT_SECTIONS,
-  DOCS_SECTIONS,
   FAQ_SECTIONS,
   PRIVACY_SECTIONS,
   TERMS_SECTIONS,
@@ -17,7 +21,6 @@ import { resolveHtmlCacheProfile } from '@middleware/html-cache'
 
 const pages = {
   faq: FAQ_SECTIONS,
-  docs: DOCS_SECTIONS,
   contact: CONTACT_SECTIONS,
   privacy: PRIVACY_SECTIONS,
   terms: TERMS_SECTIONS,
@@ -64,6 +67,80 @@ describe('buildToc', () => {
     expect(() => buildToc(['a', 'a', 'b'].map(section))).toThrow(
       'Duplicate section id: a'
     )
+  })
+})
+
+describe('readingTime', () => {
+  const words = (n: number) => Array(n).fill('word').join(' ')
+  const page = (text: string) => [
+    { id: 'a', title: 'Title', blocks: [{ type: 'p' as const, text }] },
+  ]
+
+  it('counts titles and prose, ignoring markup and code samples', () => {
+    const sections = [
+      {
+        id: 'a',
+        title: 'Two words',
+        blocks: [
+          { type: 'p' as const, text: 'see [the docs](/docs) now' },
+          { type: 'code' as const, code: 'curl /api a b c d' },
+        ],
+      },
+    ]
+    expect(countWords(sections)).toBe(2 + 4)
+  })
+
+  it('rounds up and never drops below one minute', () => {
+    expect(readingMinutes(page('short'))).toBe(1)
+    expect(readingMinutes(page(words(221)))).toBe(2)
+  })
+})
+
+describe('buildFaqJsonLd', () => {
+  const json = buildFaqJsonLd(FAQ_SECTIONS)
+  const total = FAQ_SECTIONS.flatMap((s) => s.blocks).reduce(
+    (n, b) => n + (b.type === 'faq' ? b.items.length : 0),
+    0
+  )
+
+  it('is a FAQPage with one Question per item', () => {
+    expect(json['@type']).toBe('FAQPage')
+    expect(json.mainEntity).toHaveLength(total)
+    expect(json.mainEntity[0]['@type']).toBe('Question')
+  })
+
+  it('strips inline markup from answers', () => {
+    const text = JSON.stringify(json)
+    expect(text).not.toMatch(/\]\(|\*\*/)
+    expect(text).toContain('code is public on GitHub')
+  })
+})
+
+describe('page structure', () => {
+  it('privacy and terms open with an at-a-glance summary', () => {
+    for (const sections of [PRIVACY_SECTIONS, TERMS_SECTIONS]) {
+      expect(sections[0].blocks[0].type).toBe('summary')
+    }
+  })
+
+  it('privacy lists third parties and retention as tables', () => {
+    const tables = PRIVACY_SECTIONS.flatMap((s) => s.blocks)
+      .filter((b) => b.type === 'table')
+      .map((b) => b.caption)
+    expect(tables).toContain('Third parties involved in running AniDev')
+    expect(tables).toContain('How long data is kept and how to remove it')
+  })
+
+  it('every faq section has an icon for the category navigation', () => {
+    for (const section of FAQ_SECTIONS) expect(section.icon).toBeDefined()
+  })
+
+  it('contact has channel cards with icons and a checklist', () => {
+    const blocks = CONTACT_SECTIONS.flatMap((s) => s.blocks)
+    const cards = blocks.flatMap((b) => (b.type === 'cards' ? b.items : []))
+    expect(cards.length).toBeGreaterThanOrEqual(6)
+    expect(cards.every((card) => card.icon)).toBe(true)
+    expect(blocks.some((b) => b.type === 'checklist')).toBe(true)
   })
 })
 
