@@ -14,8 +14,6 @@ export interface OgSource {
   subtitle?: string
   /** Stat box of the page hero. */
   stat?: OgStat
-  /** Primary action of the page hero (`Watch Now`). */
-  cta?: string
   /** Origin-relative `/media/...` URL of the art. */
   posterUrl: string | null
   /** Origin-relative `/media/...` URL of a real banner, when the page has one. */

@@ -2,8 +2,8 @@
  * Branded default card (also the fallback for unsafe entities).
  *
  * @module domains/seo/services/og-image/cache/default-card
- * @remarks The hero of an entity page with the AniDev mark on its plate,
- * the catalogs as genre tiles and the header's catalog nav as tabs.
+ * @remarks Logo-led: the frame holds the AniDev lockup where entity art would
+ * be, the catalogs are the chips.
  */
 import type { OgCard } from '../types'
 
@@ -14,13 +14,6 @@ export const DEFAULT_OG_CARD: OgCard = {
   subtitle: 'Characters, voice actors, openings & endings',
   facts: [],
   genres: ['Anime', 'Manga', 'Music'],
-  nav: [
-    { id: 'anime', label: 'Anime' },
-    { id: 'manga', label: 'Manga' },
-    { id: 'music', label: 'Music' },
-    { id: 'characters', label: 'Characters' },
-  ],
-  tab: 'anime',
   poster: null,
   shape: 'brand',
 }

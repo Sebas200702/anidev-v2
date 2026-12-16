@@ -31,12 +31,11 @@ export const OG_COLORS = {
 } as const
 
 /**
- * Hard shadows (`--shadow-hard`, `--shadow-hard-sm`), scaled with the card:
- * the hero is drawn at ~1.25x the page's `md` size so it reads as a
- * thumbnail.
+ * Hard shadows (`--shadow-hard`, `--shadow-hard-sm`) of the badge, the stat
+ * box and the chips; the art frame casts a deeper one (`OG_LAYOUT`).
  */
 export const OG_SHADOW = {
-  hard: `5px 5px 0 0 ${OG_COLORS.accent}`,
+  hard: `4px 4px 0 0 ${OG_COLORS.accent}`,
   hardSm: `3px 3px 0 0 ${OG_COLORS.accent}`,
 } as const
 
@@ -60,27 +59,20 @@ export const OG_CACHE_CONTROL =
  * Template version. It is part of the disk-cache key: bump it whenever the
  * design changes so old cards are not served from `MEDIA_CACHE_DIR`.
  */
-export const OG_TEMPLATE_VERSION = 'v3'
+export const OG_TEMPLATE_VERSION = 'v4'
 
-/**
- * Geometry of the hero (px, on the 1200x630 canvas): the page's header,
- * banner, overlapping content row and tab strip, top to bottom.
- */
+/** Geometry of the poster card (px, on the 1200x630 canvas). */
 export const OG_LAYOUT = {
-  /** Page gutter (left and right). */
-  gutter: 56,
-  /** Height of the header bar (logo lockup and catalog nav). */
-  headerHeight: 92,
-  /** Bottom of the banner. */
-  bannerBottom: 384,
-  /** Bottom edge of the content row (image, title block, stat box). */
-  rowBottom: 522,
-  /** Top of the tab strip. */
-  tabsTop: 544,
-  /** Height of the tab strip (its hairline sits at the bottom). */
-  tabsHeight: 50,
-  /** Width of the hero image frame. */
-  imageWidth: 196,
-  /** Gap between the frame and the title block. */
-  rowGap: 30,
+  /** Outer margin (left and right). */
+  gutter: 64,
+  /** Gap between the art frame and the text column. */
+  textGap: 72,
+  /** Top and bottom limits of the text column (clear of the badge). */
+  textTop: 132,
+  textBottom: 56,
+  /** Offset of the art's hard shadow. */
+  artShadow: 14,
+  /** Logo badge position (top-right corner). */
+  badgeTop: 40,
+  badgeRight: 52,
 } as const

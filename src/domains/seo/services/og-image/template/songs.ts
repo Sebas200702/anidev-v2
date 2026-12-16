@@ -2,7 +2,7 @@
  * Theme rows of the music tab, as `SearchSongCard` draws them.
  *
  * @module domains/seo/services/og-image/template/songs
- * @remarks `border bg-surface-raised/40 rounded-editorial`, the square cover
+ * @remarks `border bg-surface-raised rounded-editorial`, the square cover
  * tile (the music plate), the `OP` / `ED` badge before the mono title and
  * the artists in Nunito under it.
  */
@@ -10,7 +10,7 @@ import { OG_COLORS, OG_FONT_FAMILY, OG_RADIUS } from '@seo/constants/og-image'
 import type { OgSong } from '../types'
 import { box, img, type OgElement } from './h'
 import { SONG_PLATE_URI } from './plates'
-import { mono } from './text'
+import { ONE_LINE, mono } from './text'
 
 const TILE = 60
 
@@ -34,7 +34,7 @@ const row = (song: OgSong): OgElement =>
       padding: 10,
       border: `1px solid ${OG_COLORS.border}`,
       borderRadius: OG_RADIUS.editorial,
-      backgroundColor: 'rgba(28,28,28,0.4)',
+      backgroundColor: OG_COLORS.surfaceRaised,
     },
     box(
       {
@@ -52,25 +52,16 @@ const row = (song: OgSong): OgElement =>
       box(
         { alignItems: 'center', gap: 10 },
         badge(song.badge),
-        box(
-          mono(18, OG_COLORS.text, 0, {
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-          }),
-          song.title
-        )
+        box(mono(20, OG_COLORS.text, 0, ONE_LINE), song.title)
       ),
       song.artist
         ? box(
             {
               fontFamily: OG_FONT_FAMILY.body,
               fontWeight: 400,
-              fontSize: 16,
+              fontSize: 17,
               color: OG_COLORS.textMuted,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
+              ...ONE_LINE,
             },
             song.artist
           )
@@ -78,6 +69,10 @@ const row = (song: OgSong): OgElement =>
     )
   )
 
-/** Up to two theme rows, stacked. */
-export const songRows = (songs: readonly OgSong[]): OgElement =>
-  box({ flexDirection: 'column', gap: 8 }, ...songs.map(row))
+/**
+ * Up to two theme rows, stacked.
+ *
+ * @param width - Width of the text column, in px
+ */
+export const songRows = (songs: readonly OgSong[], width: number): OgElement =>
+  box({ flexDirection: 'column', gap: 10, width }, ...songs.map(row))

@@ -8,20 +8,7 @@
  */
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import {
-  IconBook,
-  IconDeviceTv,
-  IconMusic,
-  IconPlayerPlay,
-  IconStarFilled,
-  IconVinyl,
-  type TablerIcon,
-} from '@tabler/icons-react'
-import { getDetailSectionIcon } from '@anime/components/detail-section/icons'
-import { getGenreIcon } from '@components/genre-tag/helpers'
-import { MANGA_TAB_ICONS } from '@manga/components/manga-page/tab-icons'
-import { PERSON_TAB_ICONS } from '@people/components/person-details/tab-icons'
-import type { OgCard } from '../types'
+import { IconStarFilled, type TablerIcon } from '@tabler/icons-react'
 
 const cache = new Map<string, string>()
 
@@ -49,20 +36,4 @@ export const iconUri = (
   return uri
 }
 
-/** Glyph of a page tab, as its tab bar draws it (some pages draw none). */
-export const tabIcon = (
-  section: OgCard['section'],
-  id: string
-): TablerIcon | undefined => {
-  if (section === 'anime') return getDetailSectionIcon(id)
-  if (section === 'manga') return MANGA_TAB_ICONS[id]
-  if (section === 'staff') return PERSON_TAB_ICONS[id]
-  return undefined
-}
-
-/** Glyph of a genre tile (`GenreTag`); catalogs on the branded default. */
-export const genreIcon = (name: string): TablerIcon =>
-  ({ Anime: IconDeviceTv, Manga: IconBook, Music: IconMusic })[name] ??
-  getGenreIcon(name)
-
-export { IconPlayerPlay, IconStarFilled, IconVinyl, IconBook }
+export { IconStarFilled }

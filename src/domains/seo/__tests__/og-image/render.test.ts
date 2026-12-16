@@ -12,10 +12,6 @@ const card = {
   facts: ['26 episodes', 'Sunrise'],
   tab: 'characters',
   tabLabel: 'Characters & Voice Actors',
-  nav: [
-    { id: 'overview', label: 'Overview' },
-    { id: 'characters', label: 'Characters', count: 142 },
-  ],
   poster: null,
   shape: 'poster',
 } as const
@@ -31,7 +27,12 @@ describe('renderOgImage', () => {
 
   it('renders every frame shape without an image (media plates)', async () => {
     for (const shape of ['portrait', 'round', 'square', 'logo'] as const) {
-      const png = await renderOgImage({ ...card, shape, tabLabel: undefined })
+      const png = await renderOgImage({
+        ...card,
+        shape,
+        tab: undefined,
+        tabLabel: undefined,
+      })
       const meta = await sharp(png).metadata()
       expect([meta.width, meta.height]).toEqual([1200, 630])
     }
@@ -60,7 +61,18 @@ describe('renderOgImage', () => {
     expect((await sharp(png).metadata()).width).toBe(1200)
   })
 
-  it('renders every detail (stat, actions, avatars, figures, songs)', async () => {
+  it('renders the overview row (score box and genre chips)', async () => {
+    const png = await renderOgImage({
+      ...card,
+      tab: undefined,
+      tabLabel: undefined,
+      genres: ['Action', 'Sci-Fi', 'Space'],
+      stat: { label: 'Score', value: '8.75', isScore: true, note: 'Rank #51' },
+    })
+    expect((await sharp(png).metadata()).width).toBe(1200)
+  })
+
+  it('renders every tab detail (avatars, figures, songs)', async () => {
     const dot =
       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
     for (const extra of [
@@ -75,11 +87,8 @@ describe('renderOgImage', () => {
     ] as const) {
       const png = await renderOgImage({
         ...card,
-        genres: ['Action', 'Sci-Fi', 'Space'],
-        cta: 'Watch Now',
         stat: { label: 'Anime', value: '291', note: 'Avg score ★ 6.82' },
         backdrop: dot,
-        backdropIsArt: true,
         poster: dot,
         extra,
       })

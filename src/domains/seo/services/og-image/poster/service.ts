@@ -6,28 +6,27 @@
  * the path is parsed to a semantic media path and optimized by
  * {@link mediaService.optimizeMedia}, so the SSRF guard, source resolution
  * and the on-disk cache of `/media` apply. Arbitrary URLs are never fetched.
- * The banner follows `EntityHero`: the entity's own banner when it has one,
- * else its image enlarged, cropped to the top and blurred (the template
- * draws it at 60 % opacity), else nothing (the brand gradient). Song covers
- * keep the gradient: the song page draws no banner.
+ * The backdrop is the entity's own banner when it has one, else its art,
+ * both blurred at half the card size (the template draws them faint and
+ * stretched); logos make no backdrop.
  */
-import { OG_BANNER_HEIGHT, OG_SIZE } from '@seo/constants/og-image'
 import { sharp } from '@media/utils/sharp'
 import { logger } from '@utils/logger-util'
 import type { OgShape } from '../types'
-import { OG_FRAME_SIZE } from '../template/frame-size'
+import { OG_FRAME_BORDER, OG_FRAME_SIZE } from '../template/frame-size'
 import { optimizeSemantic, toSemanticPath } from './source'
 
 export { loadOgAvatars } from './avatars'
 
-/** Source width requested from the pipeline (>= twice the frame). */
+/** Source width requested from the pipeline (~twice the frame). */
 const SOURCE_WIDTH = 720
-const BANNER_SOURCE_WIDTH = 1280
-const BANNER = { width: OG_SIZE.width, height: OG_BANNER_HEIGHT } as const
-/** `scale-125` of the backdrop art. */
-const ART_SCALE = 1.25
-/** Logo inset inside its plate (`p-4` at the card's scale). */
-const LOGO_INSET = 20
+const BANNER_SOURCE_WIDTH = 640
+/** Backdrop raster: half the card, blurred, so a stretch costs nothing. */
+const BACKDROP = { width: 600, height: 315 } as const
+const BANNER_BLUR = 1
+const ART_BLUR = 12
+/** Logo inset inside its plate. */
+const LOGO_INSET = 40
 
 const dataUri = (mime: string, bytes: Buffer): string =>
   `data:${mime};base64,${bytes.toString('base64')}`
@@ -37,25 +36,22 @@ const load = async (url: string | null | undefined, width: number) => {
   return parsed ? optimizeSemantic(parsed, width) : null
 }
 
-/** Frame crop plus the banner made from the same art. */
+/** Frame crop plus the backdrop made from the same art. */
 export interface OgArt {
   panel: string
   backdrop: string | null
 }
 
-/** The image enlarged, cropped to the top and blurred, as the banner. */
-const artBanner = async (buffer: Buffer): Promise<string> => {
-  const width = Math.round(BANNER.width * ART_SCALE)
-  const height = Math.round(BANNER.height * ART_SCALE)
+/** The image cropped to the card's ratio and blurred, as the backdrop. */
+const blurred = async (
+  buffer: Buffer,
+  sigma: number,
+  position: string
+): Promise<string> => {
   const bytes = await sharp(buffer)
-    .resize(width, height, { fit: 'cover', position: 'top' })
-    .extract({
-      left: Math.round((width - BANNER.width) / 2),
-      top: Math.round((height - BANNER.height) / 2),
-      ...BANNER,
-    })
-    .blur(10)
-    .jpeg({ quality: 72 })
+    .resize(BACKDROP.width, BACKDROP.height, { fit: 'cover', position })
+    .blur(sigma)
+    .jpeg({ quality: 70 })
     .toBuffer()
   return dataUri('image/jpeg', bytes)
 }
@@ -78,10 +74,12 @@ export const loadOgArt = async (
     if (!media) return null
     const { width, height } = OG_FRAME_SIZE[shape]
     const isLogo = shape === 'logo'
-    const inset = isLogo ? LOGO_INSET * 2 : 0
+    const inset = OG_FRAME_BORDER * 2 + (isLogo ? LOGO_INSET : 0)
+    const position =
+      shape === 'portrait' || shape === 'round' ? 'north' : 'centre'
     const panel = sharp(media.buffer).resize(width - inset, height - inset, {
       fit: isLogo ? 'inside' : 'cover',
-      position: shape === 'portrait' || shape === 'round' ? 'north' : 'centre',
+      position,
     })
     const bytes = await (isLogo
       ? panel.png()
@@ -89,8 +87,7 @@ export const loadOgArt = async (
     ).toBuffer()
     return {
       panel: dataUri(isLogo ? 'image/png' : 'image/jpeg', bytes),
-      backdrop:
-        isLogo || shape === 'square' ? null : await artBanner(media.buffer),
+      backdrop: isLogo ? null : await blurred(media.buffer, ART_BLUR, position),
     }
   } catch (error) {
     logger.warn({ err: error, url }, 'og image art unavailable')
@@ -99,10 +96,10 @@ export const loadOgArt = async (
 }
 
 /**
- * Loads a real banner (anime banners, a studio's top work).
+ * Loads a real banner (anime banners, a studio's top work) as the backdrop.
  *
  * @param url - Origin-relative `/media/...` URL of the banner
- * @returns The banner cropped to the card, or `null` without a real image
+ * @returns The banner, lightly blurred, or `null` without a real image
  */
 export const loadOgBanner = async (
   url: string | null | undefined
@@ -110,11 +107,7 @@ export const loadOgBanner = async (
   try {
     const media = await load(url, BANNER_SOURCE_WIDTH)
     if (!media) return null
-    const bytes = await sharp(media.buffer)
-      .resize(BANNER.width, BANNER.height, { fit: 'cover', position: 'top' })
-      .jpeg({ quality: 80 })
-      .toBuffer()
-    return dataUri('image/jpeg', bytes)
+    return await blurred(media.buffer, BANNER_BLUR, 'top')
   } catch (error) {
     logger.warn({ err: error, url }, 'og image banner unavailable')
     return null

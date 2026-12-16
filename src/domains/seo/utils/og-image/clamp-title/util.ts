@@ -4,8 +4,8 @@
  * @module domains/seo/utils/og-image/clamp-title
  */
 
-/** Font sizes tried from the largest, in px (page `xl:text-[56px]` x1.15). */
-const FONT_SIZES = [64, 56, 50, 44, 38] as const
+/** Font sizes tried from the largest, in px (the card's poster title). */
+const FONT_SIZES = [92, 80, 68, 58, 50, 44] as const
 const DEFAULT_MAX_LINES = 2
 /** Advance of Kode Mono Bold (monospace), as a share of the size. */
 const GLYPH_WIDTH = 0.6

@@ -2,11 +2,17 @@
  * Text roles of the pages (`utilities.css`), as satori styles.
  *
  * @module domains/seo/services/og-image/template/text
- * @remarks Sizes are the page's at ~1.25x, like the rest of the hero.
  */
 import type { CSSProperties } from 'react'
-import { OG_COLORS, OG_FONT_FAMILY } from '@seo/constants/og-image'
+import { OG_COLORS, OG_FONT_FAMILY, OG_RADIUS } from '@seo/constants/og-image'
 import { box, type OgElement } from './h'
+
+/** One line, cut with an ellipsis. */
+export const ONE_LINE: CSSProperties = {
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+}
 
 /** Kode Mono bold, uppercase, tracked (`font-label … uppercase`). */
 export const mono = (
@@ -27,15 +33,33 @@ export const mono = (
 export const plateLabel = (text: string, size = 14): OgElement =>
   box(mono(size, OG_COLORS.textSubtle, 0.2), text.toUpperCase())
 
-/** `.kicker`: hairline plus accent-ink label above a title. */
-export const kicker = (text: string): OgElement =>
+/** `.kicker`: hairline plus accent-ink label above a title, one line. */
+export const kicker = (text: string, width: number): OgElement =>
   box(
-    { alignItems: 'center', gap: 12 },
-    box({ width: 30, height: 2, backgroundColor: OG_COLORS.ink }),
-    box(
-      mono(16, OG_COLORS.ink, 0.2, { whiteSpace: 'nowrap' }),
-      text.toUpperCase()
-    )
+    { alignItems: 'center', gap: 12, width },
+    box({
+      width: 34,
+      height: 2,
+      flexShrink: 0,
+      backgroundColor: OG_COLORS.ink,
+    }),
+    box(mono(17, OG_COLORS.ink, 0.2, ONE_LINE), text.toUpperCase())
+  )
+
+/**
+ * Editorial chip: the accent-filled tab label, or the quiet brand-950 genre
+ * chip.
+ */
+export const chip = (text: string, filled = false): OgElement =>
+  box(
+    mono(16, filled ? OG_COLORS.onAccent : OG_COLORS.ink, 0.16, {
+      flexShrink: 0,
+      padding: '7px 14px',
+      border: `2px solid ${filled ? OG_COLORS.accent : OG_COLORS.brand900}`,
+      borderRadius: OG_RADIUS.editorial,
+      backgroundColor: filled ? OG_COLORS.accent : OG_COLORS.brand950,
+    }),
+    text.toUpperCase()
   )
 
 /** Body copy in Nunito Sans (muted line under a title). */

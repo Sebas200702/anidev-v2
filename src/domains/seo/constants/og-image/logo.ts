@@ -22,8 +22,3 @@ export const OG_LOGO_SVG = mark('#f6f6f6', '#4a89ff')
 
 /** The mark as a data URI, ready for an `<img src>`. */
 export const OG_LOGO_DATA_URI = toDataUri(OG_LOGO_SVG)
-
-/** The muted mark of the media placeholder plates (top-right corner). */
-export const OG_PLATE_MARK_DATA_URI = toDataUri(
-  mark('#888888', '#4a89ff', 0.55)
-)

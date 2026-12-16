@@ -93,13 +93,13 @@ describe('GET /og/*', () => {
     expect(mocks.renderOgImage).toHaveBeenCalledWith(DEFAULT_OG_CARD)
   })
 
-  it('keys the disk cache by the v3 template so v2 cards are not served', async () => {
+  it('keys the disk cache by the v4 template so v3 cards are not served', async () => {
     const { mediaCache } = await import('@media/cache')
     mocks.loadOgSource.mockResolvedValueOnce(source)
     mocks.renderOgImage.mockResolvedValueOnce(Buffer.from('png'))
     await call('anime/13.png')
     expect(mediaCache.getFromUrl).toHaveBeenCalledWith(
-      'og:v3:anime/13/-',
+      'og:v4:anime/13/-',
       expect.anything()
     )
   })

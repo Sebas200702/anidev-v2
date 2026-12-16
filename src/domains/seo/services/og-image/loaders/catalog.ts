@@ -70,7 +70,6 @@ export const loadAnimeSource = async (id: number): Promise<OgSource> => {
       anime.source && anime.source !== 'Unknown' ? anime.source : undefined,
     ]),
     stat: animeStat(anime),
-    cta: 'Watch Now',
     genres: genres.slice(0, 3),
     stats: {
       episodes: anime.episodes ?? 0,
@@ -109,7 +108,6 @@ export const loadMangaSource = async (id: number): Promise<OgSource> => {
       manga.titleEnglish !== manga.title ? manga.titleEnglish : undefined,
     ]),
     stat: buildMangaStat(manga),
-    cta: 'Start Reading',
     genres: genres.slice(0, 3),
     stats: { chapters: manga.chapters ?? 0 },
     posterUrl: buildMediaUrl({

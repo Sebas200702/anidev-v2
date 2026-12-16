@@ -16,7 +16,6 @@ import type { OptimizedMedia } from '@media/types/media-types'
 import { OG_SECTION_LABELS, OG_TEMPLATE_VERSION } from '@seo/constants/og-image'
 import type { OgImageTarget } from '@seo/utils/og-image/params'
 import { getOgTabLabel } from '@seo/utils/og-image/tab-label'
-import { buildOgNav } from '@seo/utils/og-image/nav'
 import { logger } from '@utils/logger-util'
 import { loadOgExtraSource, loadOgSource } from '../loaders'
 import { loadOgArt, loadOgAvatars, loadOgBanner } from '../poster'
@@ -61,13 +60,10 @@ const buildCard = async (target: OgImageTarget): Promise<OgCard> => {
     facts: source.facts,
     tab,
     tabLabel: getOgTabLabel(section, tab),
-    nav: buildOgNav(section, source.stats),
     poster: art?.panel ?? null,
     backdrop: banner ?? art?.backdrop ?? null,
-    backdropIsArt: !banner && Boolean(art?.backdrop),
     shape: source.shape,
     genres: tab ? undefined : source.genres,
-    cta: tab ? undefined : source.cta,
     stat: source.stat,
     extra: await resolveExtra(extraSource),
   }
