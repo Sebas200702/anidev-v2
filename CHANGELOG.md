@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.52.1](https://github.com/Sebas200702/anidev-v2/compare/v0.52.0...v0.52.1) (2026-12-16)
+
+### Bug Fixes
+
+- **streaming:** start the source resolve from the playback endpoint ([40b3ef2](https://github.com/Sebas200702/anidev-v2/commit/40b3ef2ec40c2ecb4411a5c5c7f5aabb643baf62))
+
 ## [0.52.0](https://github.com/Sebas200702/anidev-v2/compare/v0.51.0...v0.52.0) (2026-12-16)
 
 ### Features
