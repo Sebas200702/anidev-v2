@@ -3,6 +3,16 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.54.1](https://github.com/Sebas200702/anidev-v2/compare/v0.54.0...v0.54.1) (2026-12-16)
+
+### Bug Fixes
+
+- **player:** list servers with their own subtitles first ([581200c](https://github.com/Sebas200702/anidev-v2/commit/581200c2e716f828738bcaac8d0736fb0e9098a5))
+
+### Code Refactoring
+
+- **player:** extract the subtitle carrier lookup ([e435363](https://github.com/Sebas200702/anidev-v2/commit/e4353638bb19c9e7758330d1e644a1ec88f88feb))
+
 ## [0.54.0](https://github.com/Sebas200702/anidev-v2/compare/v0.53.0...v0.54.0) (2026-12-16)
 
 ### Features
