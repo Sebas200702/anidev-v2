@@ -7,7 +7,8 @@
  * so the default headers mimic a browser coming from MyAnimeList. Wikimedia
  * (Commons logos stored from Wikidata) does the opposite: its robot policy
  * answers a spoofed browser User-Agent with `429 We suspect this request is
- * automated`, and only serves clients that name themselves.
+ * automated`, and only serves clients that name themselves. MangaDex covers
+ * answer a spoofed browser with an HTML page, so they get the honest name too.
  *
  * @see https://w.wiki/4wJS (Wikimedia User-Agent policy)
  */
@@ -20,7 +21,12 @@ const BROWSER_USER_AGENT =
 export const MEDIA_BOT_USER_AGENT = 'AniDevMediaProxy/1.0 (image optimizer)'
 
 /** Domains (and their subdomains) that require {@link MEDIA_BOT_USER_AGENT}. */
-const BOT_ONLY_DOMAINS = ['wikimedia.org', 'wikipedia.org', 'wikidata.org']
+const BOT_ONLY_DOMAINS = [
+  'wikimedia.org',
+  'wikipedia.org',
+  'wikidata.org',
+  'mangadex.org',
+]
 
 const hostOf = (url: string): string => {
   try {
