@@ -34,6 +34,7 @@ import {
   buildReaderProps,
 } from '@manga/utils/manga-page'
 import type { MangaPageTab } from '@manga/utils/manga-page'
+import { buildMangaPageMeta } from '@manga/utils/page-meta'
 import Base from '@layouts/base-layout.astro'
 import { ShareButton } from '@shared/components'
 import {
@@ -97,12 +98,7 @@ const target = page && {
 
 {
   page && target && chapters && resolved.kind === 'ok' ? (
-    <Base
-      title={`${page.full.title} - AniDev`}
-      description={page.full.synopsis}
-      imageUrl={page.full.imageUrl}
-      url={buildEntityHref(target, resolved.tab)}
-    >
+    <Base {...buildMangaPageMeta(page.full, resolved.tab)}>
       <MangaPage
         page={page}
         tab={resolved.tab as MangaPageTab}

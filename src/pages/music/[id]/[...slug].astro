@@ -20,6 +20,7 @@ import { SongBreadcrumb } from '@music/components/song-breadcrumb'
 import { SongTitleBlock } from '@music/components/song-title-block'
 import { animeMusicRepository } from '@music/repositories/anime-music'
 import { musicService } from '@music/services/music'
+import { buildSongPageMeta } from '@music/utils/page-meta'
 import { resolveMusicPage } from '@music/utils/resolve-music-page'
 import { buildCatalogHref } from '@utils/entity-route'
 import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
@@ -72,14 +73,19 @@ if (!item) {
 const animeHref = anime
   ? buildCatalogHref('anime', anime.malId, anime.title)
   : undefined
-const heading = artist ? `${details.title} · ${artist}` : details.title
 ---
 
 <Base
-  title={`${heading} - AniDev`}
-  description={`Listen to ${details.title}${artist ? ` by ${artist}` : ''}${anime ? ` from ${anime.title}` : ''} on AniDev.`}
-  imageUrl={coverUrl}
-  url={canonicalHref}
+  {...buildSongPageMeta(
+    {
+      id: musicId,
+      title: details.title,
+      artist: artist || undefined,
+      animeTitle: anime?.title,
+      typeCode: details.typeCode,
+    },
+    canonicalHref
+  )}
 >
   <main class="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8">
     <SongBreadcrumb

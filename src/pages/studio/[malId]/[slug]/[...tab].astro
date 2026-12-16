@@ -13,6 +13,7 @@
  */
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import Base from '@layouts/base-layout.astro'
+import { buildStudioPageMeta } from '@producer/utils/page-meta'
 import { StudioPage } from '@producer/components/studio-page'
 import { producerStudioService } from '@producer/services/producer-studio'
 import type { StudioAnimePage } from '@producer/services/producer-studio'
@@ -83,15 +84,7 @@ const target = page && { section: STUDIO_PAGE_SECTION, malId: page.malId, slug: 
 
 {
   page && target && resolved.kind === 'ok' && !isDegraded ? (
-    <Base
-      title={`${page.name} - AniDev`}
-      description={
-        page.about?.slice(0, 200) ??
-        `${page.name}: anime produced by the studio.`
-      }
-      imageUrl={page.logoUrl ?? page.popular[0]?.imageUrl ?? ''}
-      url={buildEntityHref(target, resolved.tab)}
-    >
+    <Base {...buildStudioPageMeta(page, resolved.tab)}>
       <StudioPage
         page={page}
         tab={resolved.tab as StudioPageTab}

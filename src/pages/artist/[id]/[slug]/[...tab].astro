@@ -20,6 +20,7 @@ import {
   getPageCount,
   parseArtistPage,
 } from '@music/utils/artist-page-tab'
+import { buildArtistPageMeta } from '@music/utils/page-meta'
 import { loadArtistPage } from '@music/utils/load-artist-page'
 import { resolveArtistPage } from '@music/utils/resolve-artist-page'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
@@ -72,12 +73,7 @@ if (resolved.kind === 'ok' && sections) {
 
 {
   resolved.kind === 'ok' && sections ? (
-    <Base
-      title={`${resolved.artist.name} - AniDev`}
-      description={`${resolved.artist.name}: anime songs, anime and voice roles on AniDev.`}
-      imageUrl={resolved.artist.imageUrl ?? ''}
-      url={Astro.url.pathname}
-    >
+    <Base {...buildArtistPageMeta(resolved.artist, resolved.slug, resolved.tab)}>
       <ArtistDetails
         tab={resolved.tab}
         slug={resolved.slug}

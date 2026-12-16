@@ -20,6 +20,7 @@ import {
 } from '@anime/utils/anime-detail-tab'
 import { loadAnimeDetailSections } from '@anime/utils/load-anime-detail-sections'
 import { parseAnimeTimelineOrder } from '@anime/utils/anime-timeline-order'
+import { buildAnimePageMeta } from '@anime/utils/page-meta'
 import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
 import { ShareButton } from '@shared/components'
 import { AddToList } from '@user/components'
@@ -86,10 +87,11 @@ if (userId) {
     </Base>
   ) : (
     <Base
-      title={`${resolution.anime.title} - AniDev`}
-      description={resolution.anime.synopsis}
-      imageUrl={resolution.anime.imageUrl}
-      url={resolution.anime.url}
+      {...buildAnimePageMeta({
+        anime: resolution.anime,
+        tab: resolution.tab,
+        format: sections?.full.type,
+      })}
     >
       {sections && listState && (
         <AnimeDetails
