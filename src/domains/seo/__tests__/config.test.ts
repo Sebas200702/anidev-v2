@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+vi.mock('@config/env', () => ({
+  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
+}))
+vi.mock('@seo/repositories/sitemap-entities', () => ({
+  sitemapEntitiesRepository: {},
+}))
+
 const m = vi.hoisted(() => ({ getAnimePage: vi.fn() }))
 vi.mock('@seo/repositories/sitemap', () => ({
   sitemapRepository: {

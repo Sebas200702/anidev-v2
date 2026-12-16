@@ -25,6 +25,24 @@ const repo = vi.hoisted(() => ({
 }))
 vi.mock('@seo/repositories/sitemap', () => ({ sitemapRepository: repo }))
 
+vi.mock('@seo/repositories/sitemap-entities', () => {
+  const source = () => ({
+    count: vi.fn().mockResolvedValue(1),
+    page: vi.fn().mockResolvedValue([{ id: 7, name: 'Berserk' }]),
+  })
+  return {
+    sitemapEntitiesRepository: {
+      manga: source(),
+      character: source(),
+      staff: source(),
+      studio: source(),
+      magazine: source(),
+      artist: source(),
+      music: source(),
+    },
+  }
+})
+
 const { sitemapService } = await import('@seo/services/sitemap')
 
 describe('sitemapService', () => {
@@ -49,6 +67,23 @@ describe('sitemapService', () => {
     expect(value).toContain(
       '<loc>https://anidev.example/anime/1/cowboy-bebop</loc>'
     )
+  })
+
+  it('indexes and renders the entity segments', async () => {
+    const index = (await sitemapService.getIndex()).value
+    for (const name of [
+      'manga',
+      'character',
+      'staff',
+      'studio',
+      'magazine',
+      'artist',
+      'music',
+    ]) {
+      expect(index).toContain(`/sitemaps/${name}-1.xml`)
+    }
+    const { value } = await sitemapService.getPage('manga', 1)
+    expect(value).toContain('<loc>https://anidev.example/manga/7/berserk</loc>')
   })
 
   it('lists genres as composed search URLs', async () => {
