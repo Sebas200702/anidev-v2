@@ -175,6 +175,27 @@ export const sourceRefresher = {
   },
 
   /**
+   * Starts the cooldown-gated resolve without waiting for its result.
+   *
+   * @remarks
+   * Same gate as {@link sourceRefresher.refreshInBackground} (an in-flight
+   * refresh is joined, otherwise the shared cooldown is claimed), but the
+   * scraper's answer is never awaited: only the claim is. Meant for the
+   * playback endpoint, which answers at once and lets the player poll. Never
+   * throws; a failed resolve clears its own pending flag.
+   *
+   * @param target - Episode coordinates
+   * @returns `true` when a resolve is now running (started or joined);
+   * `false` when the cooldown blocked it
+   */
+  async startInBackground(target: SourceRefreshTarget): Promise<boolean> {
+    if (inFlight.has(target.episodeId)) return true
+    if (!(await claimRefreshCooldown(target.episodeId))) return false
+    this.refresh(target).catch(() => false)
+    return true
+  },
+
+  /**
    * Complete resolve for a ref that is not in the cache.
    *
    * @remarks

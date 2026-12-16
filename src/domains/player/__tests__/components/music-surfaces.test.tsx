@@ -1,29 +1,14 @@
 /**
- * Static-markup tests for the music tickets and the lyric view.
+ * Static-markup tests for the lyric view.
  *
  * @module domains/player/__tests__/components/music-surfaces
  */
 import { LyricsStageView } from '@player/components/LyricsStage'
-import { MusicTickets } from '@player/components/MusicTickets'
-import { lyricsStageFixture, musicTicketsFixture } from '@player/fixtures'
+import { lyricsStageFixture } from '@player/fixtures'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 const noop = vi.fn()
-
-const tickets = (change: object = {}) =>
-  renderToStaticMarkup(
-    <MusicTickets
-      {...musicTicketsFixture}
-      {...change}
-      onMode={noop}
-      onVersion={noop}
-      onResolution={noop}
-      onCrossfade={noop}
-      onToggleLyrics={noop}
-      onToggleNormalize={noop}
-    />
-  )
 
 const stage = (change: object = {}) =>
   renderToStaticMarkup(
@@ -38,64 +23,25 @@ const stage = (change: object = {}) =>
     />
   )
 
-describe('MusicTickets', () => {
-  it('offers mode, version, lyrics, crossfade and normalisation in audio mode', () => {
-    const html = tickets()
-    for (const label of [
-      'Audio',
-      'Video',
-      'Version',
-      'Lyrics',
-      'Crossfade',
-      'Normalize',
-    ])
-      expect(html).toContain(label)
-    expect(html).not.toContain('Quality')
-  })
-
-  it('adds the quality ticket in video mode and drops the lyrics one', () => {
-    const html = tickets({ mode: 'video' })
-    expect(html).toContain('Quality')
-    expect(html).toContain('720p')
-    expect(html).not.toContain('Lyrics')
-  })
-
-  it('shows the picked mode at once, busy, and keeps the segment usable', () => {
-    const html = tickets({
-      mode: 'audio',
-      pendingMode: 'video',
-      isSwitching: true,
-    })
-    const video = html.match(/<button[^>]*aria-label="Video"[^>]*>/)?.[0] ?? ''
-    const audio = html.match(/<button[^>]*aria-label="Audio"[^>]*>/)?.[0] ?? ''
-    expect(video).toContain('aria-pressed="true"')
-    expect(video).toContain('aria-busy="true"')
-    expect(video).not.toContain('disabled=""')
-    expect(audio).toContain('aria-pressed="false"')
-  })
-
-  it('disables VIDEO with the reason when the track has no video', () => {
-    expect(tickets({ hasVideo: false })).toContain('No video for this song')
-  })
-
-  it('hides version and quality menus when there is a single choice', () => {
-    const html = tickets({
-      versions: [1],
-      resolutions: ['720p'],
-      mode: 'video',
-    })
-    expect(html).not.toContain('Version')
-    expect(html).not.toContain('Quality')
-  })
-})
-
 describe('LyricsStageView', () => {
   it('marks the active line and shows the layers that are on', () => {
     const html = stage()
     expect(html).toContain('aria-current="true"')
     expect(html).not.toContain('data-lyric-word')
     expect(html).toContain('romaji de la línea activa')
-    expect(html).toContain('Lyrics offset')
+  })
+
+  it('shows only the lyrics: no toolbar, chips or banners over them', () => {
+    for (const html of [
+      stage(),
+      stage({ isSynced: false, activeIndex: -1 }),
+      stage({ isPending: true }),
+      stage({ syncQuality: 'partial', onToggleFit: noop }),
+    ]) {
+      expect(html).not.toContain('Lyrics languages')
+      expect(html).not.toContain('Lyrics offset')
+      expect(html).not.toMatch(/Synced|Not synced|Syncing|Fit to this version/)
+    }
   })
 
   it('fills words of the active line only when a word plan says so', () => {
@@ -109,62 +55,54 @@ describe('LyricsStageView', () => {
     expect(html).not.toContain('data-lyric-syl')
   })
 
-  it('shows plain unsynced text with no offset', () => {
+  it('shows plain unsynced text with no word fill', () => {
     const html = stage({ isSynced: false, activeIndex: -1 })
-    expect(html).toContain('Not synced')
-    expect(html).not.toContain('role="status"')
-    expect(html).not.toContain('Lyrics offset')
+    expect(html).not.toContain('aria-current="true"')
     expect(html).not.toContain('data-lyric-word')
   })
 
-  it('never shows a loader once the lines are available', () => {
-    const html = stage({ isPending: true })
-    expect(html).not.toContain('Syncing')
-    expect(html).not.toContain('animate-spin')
-    expect(html).toContain('aria-current="true"')
-  })
-
-  it('titles the language toggles the track has no data for', () => {
-    const html = stage({ lines: [{ timeMs: 0, text: 'a' }] })
-    expect(html).toContain('title="No Romaji lyrics for this song"')
-    expect(html).toContain('title="No Spanish lyrics for this song"')
-    expect(html).not.toContain('title="No Original lyrics')
-  })
-
-  it('warns about full-song lyrics on a shorter cut and offers the fit', () => {
-    const html = stage({ syncQuality: 'partial', onToggleFit: noop })
-    expect(html).toContain('Full-song lyrics · timing may drift')
-    expect(html).toContain('Fit to this version')
-    expect(html).toContain('aria-pressed="false"')
-    const fitted = stage({
-      syncQuality: 'partial',
-      isFitted: true,
-      onToggleFit: noop,
-    })
-    expect(fitted).toContain('Fitted to this version')
-    expect(stage({ syncQuality: 'full' })).not.toContain('Fit to this version')
-  })
-
-  it('explains latin lyrics and enables the stored languages', () => {
-    const latin = stage({
-      lines: [{ timeMs: 0, text: 'Naga sugiru' }],
-      romajiStatus: 'latin',
-    })
-    expect(latin).toContain('title="Already in Latin script"')
+  it('puts the cover, title and artist · series beside the lyrics when docked (MusicAudio)', () => {
     const html = stage({
-      languages: [{ code: 'es', label: 'Spanish' }],
-      layers: ['original', 'es'],
+      cover: {
+        title: 'Idol',
+        artist: 'YOASOBI',
+        series: '[Oshi no Ko]',
+        artworkUrl: '/media/music/1/cover?w=160',
+      },
     })
-    expect(html).not.toContain('title="No Spanish lyrics')
+    expect(html).toContain('data-lyrics-cover')
+    expect(html).toContain('alt="Cover of Idol"')
+    expect(html).toContain('/media/music/1/cover?w=640')
+    expect(html).toContain('YOASOBI · [Oshi no Ko]')
+  })
+
+  it('keeps the cover and title while lyrics load, fail or are missing', () => {
+    const cover = { title: 'Idol', artist: 'YOASOBI', artworkUrl: '/c' }
+    for (const status of ['loading', 'empty', 'error'] as const) {
+      const html = stage({ status, lines: [], cover })
+      expect(html).toContain('data-lyrics-cover')
+      expect(html).toContain('Idol')
+      // No lyrics to read: phones keep the cover too.
+      expect(html).not.toContain('max-sm:hidden')
+    }
+    expect(stage({ cover })).toContain('max-sm:hidden')
+  })
+
+  it('names the song when it has no lyrics (MusicAudio)', () => {
+    const html = stage({ status: 'empty', lines: [], trackTitle: 'Idol' })
+    expect(html).toContain('>Lyrics<')
+    expect(html).toContain('We don’t have the lyrics for “Idol” yet.')
+    expect(html).toContain('>Retry<')
   })
 
   it('shows the empty and the error states in product language', () => {
     const empty = stage({ status: 'empty', lines: [] })
-    expect(empty).toContain('This track doesn&#x27;t have lyrics yet')
+    expect(empty).toContain('We don’t have the lyrics for this song yet.')
     expect(empty).toContain('Retry')
-    expect(stage({ status: 'error', lines: [] })).toContain(
-      'Couldn&#x27;t load the lyrics'
-    )
+    // A failed lookup reads like a missing song, never "couldn't load".
+    const failed = stage({ status: 'error', lines: [], trackTitle: 'Idol' })
+    expect(failed).toContain('We don’t have the lyrics for “Idol” yet.')
+    expect(failed).not.toContain('Couldn')
     for (const html of [empty, stage({ status: 'error', lines: [] })])
       expect(html).not.toMatch(/api|caché|cache|request|token|timer/i)
   })

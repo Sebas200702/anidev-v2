@@ -1,0 +1,63 @@
+---
+/**
+ * AddToMenu — one "Add to" button that holds "Queue" and "List".
+ *
+ * @module shared/components/add-to-menu
+ * @remarks
+ * A native `<details>` disclosure, like the song stores menu: the summary is
+ * a secondary button, the panel drops under it. "Queue" is the
+ * add-to-queue item (it asks which episodes); the default slot holds the
+ * list control the page passes (`AddToList`, signed in or not). A press
+ * outside, Escape or the queue pick closes it (`script.ts`); the list form
+ * keeps it open while a status is chosen.
+ *
+ * @example
+ * ```astro
+ * <AddToMenu queue={{ kind: 'anime', malId: 1, title: 'Bebop' }}>
+ *   <AddToList malId={1} isAuthenticated={false} entry={null} />
+ * </AddToMenu>
+ * ```
+ */
+import { QueueAddButton, type QueueAddRequest } from '@components/queue-add-button'
+import { IconChevronDown, IconPlus } from '@tabler/icons-react'
+
+interface Props {
+  queue: QueueAddRequest
+  class?: string
+}
+
+const { queue, class: className } = Astro.props as Props
+---
+
+<details data-add-to-menu class:list={['group/addto relative', className]}>
+  <summary
+    class="button-secondary min-h-11.5 w-full list-none justify-center group-open/addto:border-on-surface [&::-webkit-details-marker]:hidden"
+  >
+    <IconPlus aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.5} />
+    Add to
+    <IconChevronDown
+      aria-hidden="true"
+      className="size-4 shrink-0 transition-transform group-open/addto:rotate-180 motion-reduce:transition-none"
+    />
+  </summary>
+  <div
+    class="border-border-strong bg-surface rounded-editorial shadow-hard absolute top-full left-0 z-30 mt-2 flex w-[min(20rem,calc(100vw-2rem))] flex-col border py-1"
+  >
+    <span class="font-label text-on-surface-subtle px-3 py-1.5 text-[10px] tracking-[0.18em] uppercase">
+      Add to
+    </span>
+    <QueueAddButton request={queue} variant="menu" label="Queue" />
+    <div class="border-border mt-1 flex flex-col gap-2 border-t px-3 pt-3 pb-2">
+      <span class="font-label text-on-surface-subtle text-[10px] tracking-[0.18em] uppercase">
+        List
+      </span>
+      <slot />
+    </div>
+  </div>
+</details>
+
+<script>
+  import { initAddToMenus } from './script'
+
+  initAddToMenus()
+</script>

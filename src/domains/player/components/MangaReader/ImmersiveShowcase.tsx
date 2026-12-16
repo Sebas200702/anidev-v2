@@ -24,15 +24,8 @@ export function ImmersiveShowcase(
       <ImmersiveTopBar
         title="Sousou no Frieren"
         chapterLabel="Ch. 118"
-        language="es"
-        isLanguageOpen={false}
-        isReadingOpen={false}
         isSettingsOpen={false}
-        languageMenu={null}
-        readingMenu={null}
         onExit={noop}
-        onLanguage={noop}
-        onReading={noop}
         onSettings={noop}
         onQueue={noop}
       />
@@ -41,9 +34,7 @@ export function ImmersiveShowcase(
         total={48}
         counter="07 / 48"
         direction={props.direction}
-        fitLabel="Height"
         isTrayOpen={props.isTrayOpen}
-        isFitOpen={false}
         tray={
           props.isTrayOpen ? (
             <ThumbnailTray
@@ -55,12 +46,10 @@ export function ImmersiveShowcase(
             />
           ) : null
         }
-        fitMenu={null}
         onSeek={noop}
         onNext={noop}
         onPrevious={noop}
         onTray={noop}
-        onFit={noop}
       />
     </>
   )

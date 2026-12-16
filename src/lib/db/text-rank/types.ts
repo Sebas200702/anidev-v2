@@ -5,11 +5,9 @@
  */
 import type { SQL } from 'drizzle-orm'
 
-/** Normalized forms of a search query. */
+/** Folded forms of a search query. */
 export type SearchTerms = {
-  /** Accent- and case-folded query */
-  text: string
-  /** Words of the query joined by one space, in query order */
+  /** Folded query: its words joined by one space, in query order */
   key: string
   /** Distinct words of the query */
   words: string[]

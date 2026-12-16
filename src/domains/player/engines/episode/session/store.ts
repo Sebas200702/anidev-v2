@@ -21,6 +21,8 @@ import type { EpisodeSubtitle, PlaybackLanguageOption } from '../types'
 export interface ServerEntry {
   id: string
   name: string
+  /** Its subtitles are burned into the video (hardsub). */
+  isBuiltIn?: boolean
 }
 
 /** State of the episode being played. */

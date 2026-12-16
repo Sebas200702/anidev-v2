@@ -27,6 +27,8 @@ export interface MiniTransportProps {
   onToggle: () => void
   onPrevious: () => void
   onNext: () => void
+  /** Something follows the current item (default `true`). */
+  canNext?: boolean
   onQueue: () => void
 }
 
@@ -63,6 +65,7 @@ export function MiniTransport(props: Readonly<MiniTransportProps>) {
       <button
         type="button"
         aria-label="Next"
+        disabled={props.canNext === false}
         className={BUTTON}
         onClick={props.onNext}
       >

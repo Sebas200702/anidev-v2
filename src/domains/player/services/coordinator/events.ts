@@ -6,25 +6,14 @@
 import { getCurrentUid } from '@player/services/queue'
 import type { EngineEvent, MediaItem } from '@player/types'
 import type { CoordinatorContext } from './context'
-import { MAX_AUTO_SKIPS } from './constants'
 import { pickDetails } from './details'
 import { maybeCrossfade, maybePreload } from './lookahead'
 
 /**
- * Marks the item failed and skips it, unless the viewer was not playing it
- * (a page-entry load stays put, so nothing navigates on its own), the skips
- * hit {@link MAX_AUTO_SKIPS} or every item failed in a row.
+ * Marks the item failed and stays on it: a failure never advances the queue,
+ * so the page does not navigate and the viewer decides to retry or move on.
  */
-export const fail = (ctx: CoordinatorContext) => {
-  const wasPaused = ctx.store.getState().playback.status === 'paused'
-  ctx.errorStreak += 1
-  ctx.setStatus('error')
-  const { queue } = ctx.store.getState()
-  if (wasPaused) return
-  const limit = Math.min(Math.max(queue.playOrder.length, 1), MAX_AUTO_SKIPS)
-  if (ctx.errorStreak >= limit) return
-  ctx.send({ type: 'next', reason: 'user' })
-}
+export const fail = (ctx: CoordinatorContext) => ctx.setStatus('error')
 
 const handleEnded = (ctx: CoordinatorContext, item: MediaItem) => {
   ctx.syncPosition()
@@ -47,12 +36,10 @@ export const onEvent = (
   item: MediaItem
 ) => {
   if (event.type === 'timeupdate') {
-    ctx.errorStreak = 0
     ctx.syncPosition()
     maybePreload(ctx, item)
     maybeCrossfade(ctx, item)
     ctx.gapless.onTimeUpdate(item)
-    ctx.extras.onTimeUpdate()
   } else if (event.type === 'infochange' && ctx.engine)
     ctx.patch({ details: pickDetails(ctx.engine.getSnapshot()) })
   else if (event.type === 'switching')

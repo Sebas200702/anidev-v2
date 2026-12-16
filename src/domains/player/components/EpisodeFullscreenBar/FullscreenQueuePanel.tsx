@@ -1,13 +1,20 @@
 /**
- * FullscreenQueuePanel — the queue as a popover over the fullscreen picture.
+ * FullscreenQueuePanel — the queue as a side panel over the fullscreen picture.
  *
  * @module domains/player/components/EpisodeFullscreenBar/FullscreenQueuePanel
  * @remarks
  * The queue drawer lives outside the media layer, so it cannot show while the
- * layer is fullscreen. This panel is rendered inside the fullscreen bar (which
- * is inside the layer) and frames the same queue list. Escape and the close
- * button dismiss it. Presentational: the list comes as `children`.
+ * layer is fullscreen. This panel frames the same list inside the layer, with
+ * the placement of the settings: full height on the right, above the
+ * controls, or a bottom sheet on an upright phone. Render it next to the
+ * bars, not inside them. Escape, ✕ and a press outside dismiss it.
  */
+import {
+  FULLSCREEN_PANEL,
+  FULLSCREEN_SCRIM,
+  PANEL_BUTTON,
+  PANEL_SURFACE,
+} from '@player/components/SettingsAside/aside-classes'
 import { IconX } from '@tabler/icons-react'
 import { type KeyboardEvent, type ReactNode, useEffect, useRef } from 'react'
 
@@ -17,7 +24,7 @@ export interface FullscreenQueuePanelProps {
   onClose: () => void
 }
 
-/** Popover that frames the queue above the fullscreen bar. */
+/** Panel that frames the queue over the fullscreen picture. */
 export function FullscreenQueuePanel({
   children,
   onClose,
@@ -32,25 +39,36 @@ export function FullscreenQueuePanel({
     onClose()
   }
   return (
-    <aside
-      ref={panelRef}
-      tabIndex={-1}
-      aria-label="Queue"
-      data-fullscreen-queue
-      onKeyDown={onKeyDown}
-      className="border-border-strong bg-surface-raised shadow-lift focus-visible:outline-focus rounded-editorial absolute right-4 bottom-full mb-2 flex max-h-[60dvh] w-[400px] max-w-[calc(100%-2rem)] flex-col border-2 focus-visible:outline-2 max-sm:right-3"
-    >
-      <div className="flex justify-end px-2 pt-2">
+    <>
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden="true"
+        data-queue-scrim
+        onClick={onClose}
+        className={`${FULLSCREEN_SCRIM} animate-scrim-in`}
+      />
+      <aside
+        ref={panelRef}
+        tabIndex={-1}
+        aria-label="Queue"
+        data-player-region
+        data-fullscreen-queue
+        onKeyDown={onKeyDown}
+        className={`${PANEL_SURFACE} ${FULLSCREEN_PANEL} animate-aside-in`}
+      >
         <button
           type="button"
           aria-label="Close queue"
           onClick={onClose}
-          className="focus-visible:outline-focus rounded-editorial grid size-9 cursor-pointer place-items-center text-neutral-300 hover:bg-white/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2"
+          className={`${PANEL_BUTTON} absolute top-1 right-1 z-20 pointer-coarse:top-0.5`}
         >
-          <IconX aria-hidden="true" className="size-5" strokeWidth={2} />
+          <IconX aria-hidden="true" className="size-5" />
         </button>
-      </div>
-      <div className="flex-1 overflow-y-auto px-4 pb-4">{children}</div>
-    </aside>
+        <div className="scrollbar-plain flex-1 overflow-y-auto overscroll-contain px-3 pb-3 [&_[data-queue-head]]:sticky [&_[data-queue-head]]:top-0 [&_[data-queue-head]]:z-10 [&_[data-queue-head]]:bg-surface [&_[data-queue-head]]:pr-9">
+          {children}
+        </div>
+      </aside>
+    </>
   )
 }

@@ -17,6 +17,7 @@
  * @see {@link HeaderUtilityStrip}
  */
 import { Isotipo } from '@components/logos'
+import { NavIcon } from '@components/nav-icon'
 import { QuickSearch } from '@components/quick-search'
 import { IconChevronDown, IconLogin2, IconSearch } from '@tabler/icons-react'
 import { HEADER_FOCUS_RING, HEADER_NAV } from './constants'
@@ -88,10 +89,11 @@ const initials = user?.name
                 href={item.href}
                 aria-current={pathname.startsWith(item.href) ? 'page' : undefined}
                 class:list={[
-                  'text-on-surface hover:text-focus aria-[current=page]:text-editorial-ink transition-colors',
+                  'text-on-surface hover:text-focus aria-[current=page]:text-editorial-ink inline-flex items-center gap-2 transition-colors',
                   HEADER_FOCUS_RING,
                 ]}
               >
+                <NavIcon name={item.icon} class="size-4" />
                 {item.label}
               </a>
             </li>

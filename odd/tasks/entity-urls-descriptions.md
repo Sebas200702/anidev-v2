@@ -19,19 +19,19 @@ Branch: `fix/entity-urls-descriptions` · Delivery: single PR · Test runner: Vi
 
 ## Tasks
 
-| ID  | Specs      | Route                                                                                                                                                    | Status                | Commit   |
-| --- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | -------- |
-| U1  | S1         | delegated (writer A, parallel with U2)                                                                                                                   | done                  | b5d217ee |
-| W1  | S6, S7     | delegated (after U2) — anime: A1, A2, A4–A8, A10–A12 (A11 security item 2)                                                                               | todo                  | —        |
-| W2  | S6, S7     | delegated (after U2) — people/search: B1–B5, B8, G1                                                                                                      | todo                  | —        |
-| W3  | S6, S7     | delegated — music/manga/user: C1–C4, D1, D3, E1 (privacy, item 2), E2, F2                                                                                | todo                  | —        |
-| W4  | S5, S6     | delegated — legacy redirects (`/characters`, `/people`, `/artists`, `/producers`, `/studios`, `/magazines`, `/watch`), F1 schema bounds, H1 sitemap path | todo                  | —        |
-| U2  | S2, S3, S4 | delegated (writer B, parallel with U1) — Risk item 2 (rendering external text as HTML)                                                                   | todo                  | —        |
-| U4  | S5         | delegated (after U2: shares `src/pages/**`)                                                                                                              | todo                  | —        |
-| U5  | S6         | delegated: read-only audit (explorer) → fixes by writers per finding group                                                                               | in progress (audit)   | —        |
-| U6  | S7         | delegated: API perf profile (prod timings + snapshot EXPLAIN) → fixes grouped with U5                                                                    | in progress (profile) | —        |
-| V1  | S8         | delegated (after the security correction batch: shares cache files)                                                                                      | todo                  | —        |
-| U3  | S1–S8      | gate + independent verifier (XSS, redirects)                                                                                                             | todo                  | —        |
+| ID  | Specs      | Route                                                                                                                                                    | Status | Commit                       |
+| --- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------------------- |
+| U1  | S1         | delegated (writer A, parallel with U2)                                                                                                                   | done   | b5d217ee                     |
+| W1  | S6, S7     | delegated (after U2) — anime: A1, A2, A4–A8, A10–A12 (A11 security item 2)                                                                               | done   | 0e92db5f, 57f2098c           |
+| W2  | S6, S7     | delegated (after U2) — people/search: B1–B5, B8, G1                                                                                                      | done   | 32f50558, b2a7416b           |
+| W3  | S6, S7     | delegated — music/manga/user: C1–C4, D1, D3, E1 (privacy, item 2), E2, F2                                                                                | done   | 81dde7af, 7cd5f9ff, 08d0dde3 |
+| W4  | S5, S6     | delegated — legacy redirects (`/characters`, `/people`, `/artists`, `/producers`, `/studios`, `/magazines`, `/watch`), F1 schema bounds, H1 sitemap path | done   | cdb2be13, ebae7c9d           |
+| U2  | S2, S3, S4 | delegated (writer B, parallel with U1) — Risk item 2 (rendering external text as HTML)                                                                   | done   | 5d44bfd1                     |
+| U4  | S5         | delegated (after U2: shares `src/pages/**`)                                                                                                              | done   | cdb2be13                     |
+| U5  | S6         | delegated: read-only audit (explorer) → fixes by writers per finding group                                                                               | done   | b41577e5                     |
+| U6  | S7         | delegated: API perf profile (prod timings + snapshot EXPLAIN) → fixes grouped with U5                                                                    | done   | b41577e5                     |
+| V1  | S8         | delegated (after the security correction batch: shares cache files)                                                                                      | done   | 6e1240ca                     |
+| U3  | S1–S8      | gate + independent verifier (XSS, redirects) + CI/SonarCloud fixes                                                                                       | done   | HEAD                         |
 
 ## Log
 

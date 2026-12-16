@@ -1,5 +1,6 @@
 /**
- * Chapter list of a manga, grouped by chapter across providers.
+ * Chapter list of a manga, grouped by chapter across providers and enriched
+ * with the batch metadata catalog (title, volume, date, thumbnail).
  *
  * @module domains/manga/services/manga-chapters/service
  * @remarks
@@ -7,10 +8,16 @@
  * it is safe for the hydration polling endpoint. The pending flag fails open.
  */
 import { isMangaPending } from '../../cache/manga-source-state'
+import { mangaCatalogRepository } from '../../repositories/manga-catalog'
 import { mangaChapterRepository } from '../../repositories/manga-chapter'
 import type { MangaChapterSourceRow } from '../../repositories/manga-chapter'
+import { toCatalogItems, withCatalog } from './catalog'
 import { orderLanguages, pickLanguage } from './language'
-import type { MangaChapterItem, MangaChaptersState } from './types'
+import type {
+  MangaCatalogItem,
+  MangaChapterItem,
+  MangaChaptersState,
+} from './types'
 
 /** Folds provider rows into one item per chapter, providers by priority. */
 const groupChapters = (rows: MangaChapterSourceRow[]): MangaChapterItem[] => {
@@ -51,6 +58,20 @@ const groupChapters = (rows: MangaChapterSourceRow[]): MangaChapterItem[] => {
 
 export const mangaChaptersService = {
   /**
+   * Lists the chapters the metadata catalog knows, readable or not.
+   *
+   * @param malId - MyAnimeList id of the work
+   * @returns Newest first; `[]` when the work was not ingested
+   * @throws {InfraError} On database failure
+   */
+  async listCatalog(malId: number): Promise<MangaCatalogItem[]> {
+    return toCatalogItems(
+      malId,
+      await mangaCatalogRepository.getChapters(malId)
+    )
+  },
+
+  /**
    * Lists the chapters of one language.
    *
    * @param malId - MyAnimeList id of the work
@@ -68,9 +89,12 @@ export const mangaChaptersService = {
     if (!pick) return { chapters: [], languages: [], pending }
 
     const languages = orderLanguages(summary, pick.chosen)
-    const rows = await mangaChapterRepository.getChapters(malId, pick.chosen)
+    const [rows, catalog] = await Promise.all([
+      mangaChapterRepository.getChapters(malId, pick.chosen),
+      mangaCatalogRepository.getChapters(malId),
+    ])
     return {
-      chapters: groupChapters(rows),
+      chapters: withCatalog(malId, groupChapters(rows), catalog),
       languages,
       pending,
       activeLanguage: pick.chosen,

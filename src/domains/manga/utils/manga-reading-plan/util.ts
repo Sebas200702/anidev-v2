@@ -10,7 +10,8 @@
 import { PROGRESS_KEY_PREFIX } from './constants'
 
 interface ChapterRef {
-  id: number
+  /** Stored id, or a numbered one (`n12`) for a catalog chapter. */
+  id: number | string
   number: number
 }
 
@@ -20,7 +21,7 @@ export type StartChoice<T extends ChapterRef> =
   | { kind: 'continue'; chapter: T; page: number }
 
 const byReadingOrder = <T extends ChapterRef>(a: T, b: T): number =>
-  a.number - b.number || a.id - b.id
+  a.number - b.number || Number(a.id) - Number(b.id) || 0
 
 /**
  * The first chapter to read: the lowest finite number, ties by lowest id.
@@ -38,7 +39,7 @@ export const pickFirstChapter = <T extends ChapterRef>(
 /** Chooses the chapter the primary action opens. */
 export const pickStartChapter = <T extends ChapterRef>(
   chapters: readonly T[],
-  progress: ReadonlyMap<number, number>
+  progress: ReadonlyMap<number | string, number>
 ): StartChoice<T> => {
   const read = chapters
     .filter(
@@ -54,7 +55,7 @@ export const pickStartChapter = <T extends ChapterRef>(
 /** Up to `limit` chapters after `fromId`, in reading order (oldest first). */
 export const getFollowingChapters = <T extends ChapterRef>(
   chapters: readonly T[],
-  fromId: number,
+  fromId: number | string,
   limit: number
 ): T[] => {
   const ordered = chapters

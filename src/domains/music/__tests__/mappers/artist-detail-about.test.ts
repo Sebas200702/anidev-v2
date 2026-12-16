@@ -4,7 +4,11 @@
  * @module domains/music/__tests__/mappers/artist-detail-about
  */
 import { describe, expect, it } from 'vitest'
-import { formatBirthday, parseArtistAbout } from '@music/mappers/artist-detail'
+import {
+  extractArtistBio,
+  formatBirthday,
+  parseArtistAbout,
+} from '@music/mappers/artist-detail'
 
 const ABOUT = [
   'Birth name: Nana Kondou (近藤奈々)',
@@ -82,4 +86,25 @@ describe('formatBirthday', () => {
     expect(formatBirthday('1980')).toBeUndefined()
     expect(formatBirthday(null)).toBeUndefined()
   })
+})
+
+describe('extractArtistBio', () => {
+  it('keeps the free text and drops the fact and social lines', () => {
+    expect(extractArtistBio(ABOUT)).toBe(
+      'Her singing style comes from singing Enka: since she was young.'
+    )
+  })
+
+  it('joins several paragraphs with a space', () => {
+    expect(
+      extractArtistBio('Twitter: @x\n\nA duo.\n\nThey met at night.')
+    ).toBe('A duo. They met at night.')
+  })
+
+  it.each([null, '', 'X: @only_links'])(
+    'is null without free text (%s)',
+    (about) => {
+      expect(extractArtistBio(about)).toBeNull()
+    }
+  )
 })

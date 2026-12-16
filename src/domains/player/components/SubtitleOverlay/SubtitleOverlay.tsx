@@ -14,7 +14,7 @@ import { layoutCues, renderCues } from '@player/utils/subtitle-cues'
 import { useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { SAMPLE_CUE } from './constants'
-import { useSubtitlePanelOpen } from './panel-store'
+import { useSettingsAside } from '@player/services/settings-aside'
 
 /** Props of {@link SubtitleOverlay}. */
 export interface SubtitleOverlayProps {
@@ -27,7 +27,10 @@ export function SubtitleOverlay({ target }: SubtitleOverlayProps) {
   const hostRef = useRef<HTMLDivElement>(null)
   const cues = useEpisodeSession((state) => state.cues)
   const style = usePlayerStore((state) => state.prefs.subtitles)
-  const isPreview = useSubtitlePanelOpen()
+  // A sample cue shows while the aside's subtitle style level is open.
+  const isPreview = useSettingsAside(
+    (state) => state.isOpen && state.stack.at(-1) === 'subtitle-style'
+  )
   const laidOut = useMemo(
     () => layoutCues(isPreview ? [SAMPLE_CUE] : cues, style),
     [cues, isPreview, style]
@@ -40,7 +43,7 @@ export function SubtitleOverlay({ target }: SubtitleOverlayProps) {
       ref={hostRef}
       data-subtitle-overlay
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-y-0 left-0 z-10 ${isPreview ? 'right-[300px] max-md:right-0' : 'right-0'}`}
+      className={`pointer-events-none absolute inset-y-0 left-0 z-10 ${isPreview ? 'right-85 max-md:portrait:right-0' : 'right-0'}`}
     />,
     target
   )

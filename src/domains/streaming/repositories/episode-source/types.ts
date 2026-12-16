@@ -69,6 +69,8 @@ export interface EpisodePlaybackSourceRow {
 export interface EpisodeSubtitleRow {
   /** Position of the track in the cached list (1-based). */
   id: number
+  /** Source the track belongs to, when the scraper said so. */
+  provider?: string
   /** Subtitle language code or label. */
   language: string
   /** Upstream subtitle URL; sealed into a signed `/api/stream/.../vtt/{blob}` path. */

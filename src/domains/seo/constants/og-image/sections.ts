@@ -50,6 +50,7 @@ export const OG_TAB_LABELS: Record<
   },
   manga: {
     chapters: 'Chapters',
+    media: 'Media',
     characters: 'Characters',
     staff: 'Authors & Staff',
     related: 'Related Works',

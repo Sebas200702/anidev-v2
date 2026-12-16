@@ -5,16 +5,20 @@
  * @remarks
  * Portaled into the media layer's overlay slot, so it is inside the
  * fullscreen element, over the video or the lyric view. It hides after 3 s
- * without pointer movement while playing and stays visible when paused.
+ * without pointer movement while playing and stays visible when paused. A
+ * music video on a touch screen gets {@link TouchControls}; the lyric view
+ * keeps this bar, because its lines take the taps.
  */
+import { selectCanNext } from '@player/stores/use-player-store/selectors'
 import { CastButton } from '@player/components/CastButton'
 import { FullscreenQueuePanel } from '@player/components/EpisodeFullscreenBar/FullscreenQueuePanel'
 import { QueueColumn } from '@player/components/QueueColumn'
+import { TouchControls, useIsTouch } from '@player/components/TouchControls'
+import { useMusicSession } from '@player/engines/audio/session'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
-import { MusicLoopMarkers } from '@player/components/MusicExtras'
 import { dispatch } from '@player/commands'
-import { musicControls, useMusicSession } from '@player/engines/audio/session'
 import { playbackControls } from '@player/services/coordinator'
+import { useSettingsAside } from '@player/services/settings-aside'
 import {
   selectUpcomingUids,
   useCurrentItem,
@@ -25,7 +29,7 @@ import {
 } from '@player/stores/use-player-store'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { lyricsPrefsStore, useLyricsPrefs } from '@player/services/lyrics'
-import { formatClock } from '@player/utils/format-time'
+import { formatClock, formatDuration } from '@player/utils/format-time'
 import { getPositionAt } from '@player/utils/playback-position'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -49,64 +53,78 @@ const toggleMute = () =>
     prefs: { ...state.prefs, isMuted: !state.prefs.isMuted },
   }))
 
+const goPrevious = () =>
+  dispatch({
+    type: 'previous',
+    positionSeconds: getPositionAt(playerStore.getState().playback, Date.now()),
+  })
+
+const goNext = () => dispatch({ type: 'next', reason: 'user' })
+
 /** Compact bar over the fullscreen music picture. */
 export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
   const item = useCurrentItem()
+  const canNext = usePlayerStore(selectCanNext)
   const status = usePlaybackStatus()
   const position = usePlaybackPosition()
   const duration = usePlaybackDuration()
-  const session = useMusicSession((state) => state)
   const isMuted = usePlayerStore((state) => state.prefs.isMuted)
   const volume = usePlayerStore((state) => state.prefs.volume)
   const isLyricsVisible = useLyricsPrefs((state) => state.isVisible)
   const upcoming = usePlayerStore((state) => selectUpcomingUids(state).length)
   const [isQueueOpen, setIsQueueOpen] = useState(false)
   const isIdle = useIdle(IDLE_MS)
+  const isTouch = useIsTouch()
+  const isVideo = useMusicSession((state) => state.mode === 'video')
+  const isSettingsOpen = useSettingsAside((state) => state.isOpen)
   if (item?.kind !== 'music') return null
+  const isTouchVideo = isTouch && isVideo
+  const toggleQueue = () => setIsQueueOpen((isOpen) => !isOpen)
+  const shared = {
+    status,
+    position,
+    duration,
+    isMuted,
+    canNext,
+    isQueueOpen,
+    onQueue: toggleQueue,
+    queuePanel: isQueueOpen ? (
+      <FullscreenQueuePanel onClose={toggleQueue}>
+        <QueueColumn />
+      </FullscreenQueuePanel>
+    ) : null,
+    onToggle: playbackControls.toggle,
+    onSeek: playbackControls.seek,
+    onPrevious: goPrevious,
+    onNext: goNext,
+    onToggleMute: toggleMute,
+    onExit: toggleFullscreen,
+  }
+  if (isTouchVideo)
+    return createPortal(
+      <TouchControls
+        {...shared}
+        title={[item.subtitle, item.title].filter(Boolean).join(' — ')}
+        actions={<CastButton />}
+        isHeld={isSettingsOpen}
+        hasOwnCenter={status === 'loading' || status === 'error'}
+      />,
+      target
+    )
   return createPortal(
     <MusicFullscreenBarView
-      status={status}
-      position={position}
-      duration={duration}
+      {...shared}
       positionLabel={formatClock(position)}
-      durationLabel={formatClock(duration)}
-      mode={session.mode}
-      hasVideo={session.hasVideo}
-      isSwitching={session.isSwitching}
-      pendingMode={session.pendingMode}
-      isMuted={isMuted}
+      durationLabel={formatDuration(duration)}
       volume={volume}
       isLyricsVisible={isLyricsVisible}
-      isHidden={isIdle && status === 'playing' && !isQueueOpen}
+      isHidden={
+        isIdle && status === 'playing' && !isQueueOpen && !isSettingsOpen
+      }
       queueCount={upcoming + 1}
-      isQueueOpen={isQueueOpen}
-      onQueue={() => setIsQueueOpen((isOpen) => !isOpen)}
-      queuePanel={
-        isQueueOpen ? (
-          <FullscreenQueuePanel onClose={() => setIsQueueOpen(false)}>
-            <QueueColumn />
-          </FullscreenQueuePanel>
-        ) : null
-      }
-      timelineOverlay={<MusicLoopMarkers />}
-      cast={session.mode === 'video' ? <CastButton /> : undefined}
-      onToggle={playbackControls.toggle}
-      onSeek={playbackControls.seek}
-      onPrevious={() =>
-        dispatch({
-          type: 'previous',
-          positionSeconds: getPositionAt(
-            playerStore.getState().playback,
-            Date.now()
-          ),
-        })
-      }
-      onNext={() => dispatch({ type: 'next', reason: 'user' })}
-      onToggleMute={toggleMute}
+      cast={<CastButton />}
       onVolume={setVolume}
       onToggleLyrics={() => lyricsPrefsStore.getState().toggleVisible()}
-      onMode={(mode) => void musicControls.setMode(mode)}
-      onExit={toggleFullscreen}
     />,
     target
   )

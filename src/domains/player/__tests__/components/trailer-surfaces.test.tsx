@@ -4,6 +4,7 @@
  * @module domains/player/__tests__/components/trailer-surfaces
  */
 import { TrailerDockBarView } from '@player/components/TrailerDockBar'
+import { FullscreenQueuePanel } from '@player/components/EpisodeFullscreenBar/FullscreenQueuePanel'
 import { TrailerFullscreenBarView } from '@player/components/TrailerFullscreenBar'
 import { TrailerLinkPanelView } from '@player/components/TrailerLinkPanel'
 import { TrailerStageView } from '@player/components/TrailerStage'
@@ -22,44 +23,23 @@ describe('TrailerDockBarView', () => {
     duration: 90,
     positionLabel: '00:48',
     durationLabel: '01:30',
-    queueCount: 2,
+    summary: 'Sub ES / 1× / 720p',
     isMuted: false,
-    rate: 1,
-    rates: [1, 2],
     youtubeUrl: 'https://www.youtube.com/watch?v=tR8YH0G67Rk',
     onToggle: noop,
     onSeek: noop,
-    onPrevious: noop,
-    onNext: noop,
     onToggleMute: noop,
-    onQueue: noop,
-    onSetRate: noop,
-    onSetCaptions: noop,
+    onSettings: noop,
   }
 
-  it('offers speed, an informational quality chip and the way out', () => {
-    const html = renderToStaticMarkup(
-      <TrailerDockBarView {...base} qualityHeight={720} />
-    )
-    expect(html).toContain('YouTube · 720p')
-    expect(html).toContain('Open on YouTube')
+  it('orders volume │ gear, YouTube, as the trailer figure', () => {
+    const html = renderToStaticMarkup(<TrailerDockBarView {...base} />)
     expect(html).toContain('href="https://www.youtube.com/watch?v=tR8YH0G67Rk"')
-    expect(html).toContain('Speed')
-    expect(html).not.toMatch(/aria-label="Quality"/)
-  })
-
-  it('disables subtitles with a reason when YouTube offers none', () => {
-    const html = renderToStaticMarkup(<TrailerDockBarView {...base} />)
-    expect(html).toContain('Subs')
-    expect(html).toContain('aria-disabled="true"')
-    expect(html).toContain('This video has no subtitles')
-  })
-
-  it('keeps the tickets reachable on small screens through "More"', () => {
-    const html = renderToStaticMarkup(<TrailerDockBarView {...base} />)
-    expect(html).toContain('More')
-    expect(html).toContain('aria-haspopup="menu"')
-    expect(html).toContain('max-sm:hidden')
+    expect(html.indexOf('aria-label="Settings"')).toBeLessThan(
+      html.indexOf('Open in YouTube')
+    )
+    expect(html).toContain('Sub ES / 1× / 720p')
+    expect(html).not.toContain('aria-haspopup="menu"')
   })
 
   it('shows the fullscreen button last only when it can be used', () => {
@@ -69,9 +49,8 @@ describe('TrailerDockBarView', () => {
     const html = renderToStaticMarkup(
       <TrailerDockBarView {...base} onFullscreen={noop} />
     )
-    expect(html).toContain('aria-label="Fullscreen"')
     expect(html.lastIndexOf('Fullscreen')).toBeGreaterThan(
-      html.lastIndexOf('Queue, 2')
+      html.lastIndexOf('aria-label="Settings"')
     )
   })
 })
@@ -171,5 +150,44 @@ describe('TrailerLinkPanelView', () => {
     expect(html).toContain('ID tR8YH0G67Rk')
     expect(html).toContain('Starts at 00:15')
     expect(html).not.toContain('disabled=""')
+  })
+})
+
+describe('fullscreen queue on every kind', () => {
+  it('the trailer fullscreen bar opens the queue panel', () => {
+    const html = renderToStaticMarkup(
+      <TrailerFullscreenBarView
+        status="playing"
+        position={10}
+        duration={90}
+        positionLabel="00:10"
+        durationLabel="01:30"
+        isMuted={false}
+        youtubeUrl="https://www.youtube.com/watch?v=x"
+        isHidden={false}
+        isQueueOpen
+        onQueue={noop}
+        queuePanel={<aside data-fullscreen-queue />}
+        onToggle={noop}
+        onSeek={noop}
+        onToggleMute={noop}
+        onFullscreen={noop}
+      />
+    )
+    expect(html).toContain('aria-label="Queue"')
+    expect(html).toContain('aria-expanded="true"')
+    expect(html).toContain('data-fullscreen-queue')
+  })
+
+  it('the panel covers the controls and a press outside closes it', () => {
+    const html = renderToStaticMarkup(
+      <FullscreenQueuePanel onClose={noop}>
+        <p />
+      </FullscreenQueuePanel>
+    )
+    expect(html).toContain('data-queue-scrim')
+    // Above the bars, which sit at z-30.
+    expect(html).toContain('z-40')
+    expect(html).toContain('inset-y-0')
   })
 })

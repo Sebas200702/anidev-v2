@@ -13,7 +13,7 @@ import { FakeVideo } from '../../helpers/video'
 const m = vi.hoisted(() => ({
   applyQuality: vi.fn(),
   finishOpen: vi.fn(),
-  candidatesOf: vi.fn(),
+  serversOf: vi.fn(),
   subtitlesOf: vi.fn(),
   switchSource: vi.fn(),
   pickLanguage: vi.fn(),
@@ -28,7 +28,7 @@ vi.mock('@player/engines/episode/finish-open', () => ({
   finishOpen: m.finishOpen,
 }))
 vi.mock('@player/engines/episode/selection', () => ({
-  candidatesOf: m.candidatesOf,
+  serversOf: m.serversOf,
   subtitlesOf: m.subtitlesOf,
 }))
 vi.mock('@player/engines/episode/switch', () => ({
@@ -59,6 +59,19 @@ beforeEach(() => {
   resetSession()
 })
 
+const soft = {
+  kind: 'sub' as const,
+  language: 'es',
+  label: 'Español',
+  sources: ['s2'],
+}
+const builtIn = {
+  kind: 'hardsub' as const,
+  language: 'es',
+  label: 'Español',
+  sources: ['h1'],
+}
+
 describe('createEpisodeControls', () => {
   it('delegates the language pick to the switcher', () => {
     const { ctx, public: controls } = setup()
@@ -68,7 +81,10 @@ describe('createEpisodeControls', () => {
 
   it('switches to the chosen server through failover', () => {
     const { ctx, public: controls } = setup()
-    m.candidatesOf.mockReturnValue([{ id: 's2', serverName: 'Beta' }])
+    ctx.option = soft
+    m.serversOf.mockReturnValue([
+      { source: { id: 's2', serverName: 'Beta' }, option: soft },
+    ])
     controls.selectServer('s2')
     const request = m.switchSource.mock.calls[0][0]
     expect(request.label).toBe('Beta')
@@ -76,9 +92,26 @@ describe('createEpisodeControls', () => {
     expect(ctx.failover.select).toHaveBeenCalledWith('s2')
   })
 
+  it('moves to the built-in option when a hardsub server is picked', () => {
+    const { ctx, public: controls } = setup()
+    ctx.option = soft as never
+    ctx.failover.reset = vi.fn()
+    m.serversOf.mockReturnValue([
+      { source: { id: 'h1', serverName: 'Tio' }, option: builtIn },
+    ])
+    controls.selectServer('h1')
+    const request = m.switchSource.mock.calls[0][0]
+    request.apply()
+    expect(ctx.option).toBe(builtIn)
+    expect(ctx.failover.reset).toHaveBeenCalled()
+    expect(ctx.failover.select).toHaveBeenCalledWith('h1')
+    request.undo()
+    expect(ctx.option).toBe(soft)
+  })
+
   it('ignores an unknown server', () => {
     const { public: controls } = setup()
-    m.candidatesOf.mockReturnValue([])
+    m.serversOf.mockReturnValue([])
     controls.selectServer('ghost')
     expect(m.switchSource).not.toHaveBeenCalled()
   })

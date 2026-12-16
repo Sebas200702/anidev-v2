@@ -4,7 +4,6 @@
  * @module domains/player/fixtures/manga
  */
 import type { MediaItem } from '@player/types'
-import { enhanceTicketFixture } from './enhance'
 
 /** Manga chapter item; the page API serves the chapter `118` of manga `2`. */
 export const mangaItemFixture: MediaItem = {
@@ -37,15 +36,8 @@ export const mangaBarFixture = {
   position: 13,
   total: 48,
   direction: 'rtl',
-  mode: 'single',
-  language: 'es',
-  languages: ['es', 'en'],
-  fit: 'height',
-  zoomLabel: '100%',
-  metaLine: 'CH. 118 · ES · RTL',
-  hasNextChapter: true,
+  item: 'Ch. 118 — Sousou no Frieren',
+  summary: 'ES / Single page / Right to left / Height',
   isTrayOpen: false,
   isImmersive: false,
-  enhance: enhanceTicketFixture,
-  openMenu: null,
 }

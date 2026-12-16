@@ -15,12 +15,11 @@ import {
   IconChevronRight,
   IconChevronUp,
   IconLayoutGrid,
-  IconZoomIn,
 } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { DirectionPill } from './DirectionPill'
 import { ImmersiveSlider } from './ImmersiveSlider'
-import { BOTTOM_SCRIM, ICON_BUTTON, LABEL_BUTTON } from './immersive-styles'
+import { BOTTOM_SCRIM, ICON_BUTTON } from './immersive-styles'
 
 /** Props of {@link ImmersiveBottomBar}. */
 export interface ImmersiveBottomBarProps {
@@ -29,16 +28,12 @@ export interface ImmersiveBottomBarProps {
   /** Counter text such as `07 / 48`. */
   counter: string
   direction: ReadingDirection
-  fitLabel: string
   isTrayOpen: boolean
-  isFitOpen: boolean
   tray: ReactNode
-  fitMenu: ReactNode
   onSeek: (page: number) => void
   onNext: () => void
   onPrevious: () => void
   onTray: () => void
-  onFit: () => void
 }
 
 /** Bottom chrome of the fullscreen reader. */
@@ -103,20 +98,6 @@ export function ImmersiveBottomBar(props: Readonly<ImmersiveBottomBarProps>) {
         >
           <IconLayoutGrid aria-hidden="true" className="size-5" />
         </button>
-        <div className="relative max-sm:hidden">
-          <button
-            type="button"
-            aria-haspopup="menu"
-            aria-expanded={props.isFitOpen}
-            aria-label="Fit"
-            className={LABEL_BUTTON}
-            onClick={props.onFit}
-          >
-            <IconZoomIn aria-hidden="true" className="size-4" />
-            Fit <b className="font-normal text-neutral-50">{props.fitLabel}</b>
-          </button>
-          {props.fitMenu}
-        </div>
       </div>
     </div>
   )

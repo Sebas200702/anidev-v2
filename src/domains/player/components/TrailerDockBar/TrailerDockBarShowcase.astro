@@ -10,14 +10,7 @@ import type { TrailerDockBarViewProps } from './TrailerDockBarView'
 
 type Props = Omit<
   TrailerDockBarViewProps,
-  | 'onToggle'
-  | 'onSeek'
-  | 'onPrevious'
-  | 'onNext'
-  | 'onToggleMute'
-  | 'onQueue'
-  | 'onSetRate'
-  | 'onSetCaptions'
+  'onToggle' | 'onSeek' | 'onToggleMute' | 'onFullscreen' | 'onSettings'
 >
 
 const props = Astro.props as Props
@@ -28,10 +21,7 @@ const noop = () => {}
   {...props}
   onToggle={noop}
   onSeek={noop}
-  onPrevious={noop}
-  onNext={noop}
   onToggleMute={noop}
-  onQueue={noop}
-  onSetRate={noop}
-  onSetCaptions={noop}
+  onFullscreen={noop}
+  onSettings={noop}
 />

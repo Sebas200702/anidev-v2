@@ -32,6 +32,8 @@ const scrapedSourceSchema = z.object({
 })
 
 const scrapedSubtitleSchema = z.object({
+  /** Source the track belongs to; older scrapers do not send it. */
+  provider: z.string().min(1).optional().catch(undefined),
   language: z.string().min(1),
   src: z.string().min(1),
 })

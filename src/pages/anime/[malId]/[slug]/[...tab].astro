@@ -25,6 +25,7 @@ import { buildAnimePageJsonLd, buildAnimePageMeta } from '@anime/utils/page-meta
 import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
 import { ShareButton } from '@shared/components'
 import { AddToList } from '@user/components'
+import { AddToMenu } from '@components/add-to-menu'
 import { getAnimeListState } from '@user/utils/anime-list-state'
 import { buildCatalogHref } from '@utils/entity-route'
 
@@ -126,11 +127,20 @@ if (userId) {
           }
         >
           <Fragment slot="actions">
-            <AddToList
-              malId={resolution.anime.malId}
-              isAuthenticated={listState.isAuthenticated}
-              entry={listState.entry}
-            />
+            <AddToMenu
+              queue={{
+                kind: 'anime',
+                malId: resolution.anime.malId,
+                title: resolution.anime.title,
+                artworkUrl: resolution.anime.imageUrl,
+              }}
+            >
+              <AddToList
+                malId={resolution.anime.malId}
+                isAuthenticated={listState.isAuthenticated}
+                entry={listState.entry}
+              />
+            </AddToMenu>
             <ShareButton
               url={resolution.anime.url}
               title={resolution.anime.title}

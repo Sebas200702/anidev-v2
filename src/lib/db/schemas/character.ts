@@ -27,6 +27,7 @@ import {
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
+import { searchFoldIndex } from './search-fold-index'
 
 /**
  * Character profile (`character` table) keyed by the internal character id.
@@ -78,7 +79,7 @@ export const character = pgTable(
     index('character_safe_mal_id_idx')
       .on(t.malId)
       .where(sql`${t.isSafe} AND ${t.name} NOT LIKE 'Personaje %'`),
-    index('character_name_trgm_idx').using('gin', t.name.op('gin_trgm_ops')),
+    searchFoldIndex('character_name_fold_trgm_idx', t.name),
     index('character_name_kanji_trgm_idx').using(
       'gin',
       t.nameKanji.op('gin_trgm_ops')

@@ -87,7 +87,9 @@ const mockMangaApi = async (page: Page) => {
   })
 }
 
-const counter = (page: Page) => page.locator('[data-manga-counter]')
+/** The dock bar's page track: its value is the shown page (1-based). */
+const counter = (page: Page) =>
+  page.getByRole('slider', { name: 'Chapter pages' })
 const shownPage = (page: Page) => page.locator('[data-manga-viewport] img')
 
 test.describe('manga reader in the shell', () => {
@@ -101,36 +103,43 @@ test.describe('manga reader in the shell', () => {
     await page.goto(DOCK)
     await expect(page.locator('[data-manga-dock-bar]')).toBeVisible()
     await expect(shownPage(page)).toHaveAttribute('src', /\/es\/1\.svg/)
-    await expect(counter(page)).toContainText('001')
+    await expect(counter(page)).toHaveAttribute('aria-valuenow', '1')
 
     // The hero button turns the page; RTL arrows turn it as well.
     await page.getByRole('button', { name: 'Next page' }).click()
-    await expect(counter(page)).toContainText('002')
+    await expect(counter(page)).toHaveAttribute('aria-valuenow', '2')
     await page.locator('[data-manga-reader]').focus()
     await page.keyboard.press('ArrowLeft')
     await page.keyboard.press('ArrowLeft')
-    await expect(counter(page)).toContainText('004')
+    await expect(counter(page)).toHaveAttribute('aria-valuenow', '4')
     await page.keyboard.press('ArrowRight')
-    await expect(counter(page)).toContainText('003')
+    await expect(counter(page)).toHaveAttribute('aria-valuenow', '3')
     await expect(shownPage(page)).toHaveAttribute('src', /\/es\/3\.svg/)
 
-    // Language switch is silent: same page, other language.
-    await page.getByRole('button', { name: 'ES', exact: true }).click()
-    await page.getByRole('menuitemradio', { name: /English/ }).click()
+    // Language switch through the settings aside is silent: same page,
+    // other language.
+    await page
+      .locator('[data-manga-dock-bar]')
+      .getByRole('button', { name: 'Settings', exact: true })
+      .click()
+    const aside = page.getByRole('dialog', { name: 'Settings' })
+    await aside.getByRole('button', { name: /^Language/ }).click()
+    await aside.getByRole('radio', { name: /English/ }).click()
     await expect(shownPage(page)).toHaveAttribute('src', /\/en\/3\.svg/)
-    await expect(counter(page)).toContainText('003')
-    await expect(
-      page.getByRole('button', { name: 'EN', exact: true })
-    ).toBeVisible()
+    await expect(counter(page)).toHaveAttribute('aria-valuenow', '3')
+    await expect(aside.getByRole('radio', { name: /English/ })).toHaveAttribute(
+      'aria-checked',
+      'true'
+    )
   })
 
   test('floats the current page in the mini-player when the dock is left', async ({
     page,
   }) => {
     await page.goto(DOCK)
-    await expect(counter(page)).toContainText('001')
+    await expect(counter(page)).toHaveAttribute('aria-valuenow', '1')
     await page.getByRole('button', { name: 'Next page' }).click()
-    await expect(counter(page)).toContainText('002')
+    await expect(counter(page)).toHaveAttribute('aria-valuenow', '2')
 
     await page.getByRole('link', { name: /All components/ }).click()
     await expect(page.locator('[data-mini-player]')).toBeVisible()

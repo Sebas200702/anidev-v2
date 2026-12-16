@@ -42,6 +42,14 @@ const getStoreHref = (state = playerStore.getState()): string | undefined => {
 export const willQueueFollow = (href: string): boolean =>
   getStoreHref() === href
 
+/**
+ * The page is on its way to the current item's player page: the queue
+ * advanced within the work (episode, chapter) or to the next track on a
+ * track page (next, crossfade). Going from one player page to another keeps
+ * the layer docked; it never detours through the mini-player.
+ */
+export const isQueueFollowing = (): boolean => getStoreHref() !== undefined
+
 /** Subscribes the follow rule to the store; returns the unsubscribe. */
 export const startQueueFollow = (
   navigate: (href: string) => unknown = navigateLazily

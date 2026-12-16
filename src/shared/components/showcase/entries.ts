@@ -12,6 +12,7 @@ import { placeholderShowcaseEntries } from './entries-placeholder'
 import { primitiveShowcaseEntries } from './entries-primitives'
 import { richTextShowcaseEntries } from './entries-rich-text'
 import { shareShowcaseEntries } from './entries-share'
+import { queueShowcaseEntries } from './entries-queue'
 import { shelfShowcaseEntries } from './entries-shelf'
 import { shellShowcaseEntries } from './entries-shell'
 import { statusShowcaseEntries } from './entries-status'
@@ -33,6 +34,7 @@ export const sharedShowcaseEntries: readonly ShowcaseEntry[] = [
   ...placeholderShowcaseEntries,
   ...richTextShowcaseEntries,
   ...shareShowcaseEntries,
+  ...queueShowcaseEntries,
   ...statusShowcaseEntries,
   ...genreShowcaseEntries,
   ...headingShowcaseEntries,

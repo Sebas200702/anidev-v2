@@ -7,6 +7,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { MediaEntity, MediaSize } from '@media/types/media-types'
 
 const producerGet = vi.fn()
+vi.mock('@music/services/music-sources', () => ({
+  musicSourceService: { getSources: vi.fn(async () => []) },
+}))
 vi.mock('@media/repositories/producer-media', () => ({
   producerMediaRepository: {
     getMediaByEntityAndType: (args: unknown) => producerGet(args),
@@ -18,6 +21,9 @@ vi.mock('@media/repositories/character-media', () => ({}))
 vi.mock('@media/repositories/staff-media', () => ({}))
 vi.mock('@media/repositories/episode-media', () => ({}))
 vi.mock('@media/repositories/music-media', () => ({}))
+vi.mock('@music/repositories/anime-music', () => ({
+  animeMusicRepository: { findFirstAnimeByMusicIds: vi.fn() },
+}))
 vi.mock('@music/services/music-cover', () => ({
   musicCoverService: { resolveCoverUrl: vi.fn() },
 }))

@@ -9,16 +9,21 @@ vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
 
-const { getEpisodeForPage, getEpisodes, getAnimeDetails } = vi.hoisted(() => ({
-  getEpisodeForPage: vi.fn(),
-  getEpisodes: vi.fn(),
-  getAnimeDetails: vi.fn(),
-}))
+const { getEpisodeForPage, getEpisodes, getAnimeDetails, getAnimeFullByMalId } =
+  vi.hoisted(() => ({
+    getEpisodeForPage: vi.fn(),
+    getEpisodes: vi.fn(),
+    getAnimeDetails: vi.fn(),
+    getAnimeFullByMalId: vi.fn(),
+  }))
 vi.mock('../../services/anime-episodes/service', () => ({
   animeEpisodesService: { getEpisodeForPage, getEpisodes },
 }))
 vi.mock('../../services/anime', () => ({
   animeService: { getAnimeDetails },
+}))
+vi.mock('../../services/anime-full', () => ({
+  animeFullService: { getAnimeFullByMalId },
 }))
 
 const { animeNotFound } = await import('../../errors')
@@ -32,6 +37,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   getEpisodeForPage.mockResolvedValue({ value: { id: 9, number: 2 } })
   getAnimeDetails.mockResolvedValue({ value: { title: 'A' } })
+  getAnimeFullByMalId.mockResolvedValue({ value: { score: 9 } })
   getEpisodes.mockImplementation(async ({ page }: { page: number }) => ({
     value: {
       list:
@@ -51,11 +57,18 @@ describe('loadEpisodePage', () => {
       kind: 'ok',
       episode: { id: 9, number: 2 },
       anime: { title: 'A' },
+      full: { score: 9 },
       episodeWindow: {
         list: [{ number: 2 }, { number: 3 }, { number: 102 }],
         total: 12,
       },
     })
+  })
+
+  it('still renders when the full anime record fails', async () => {
+    getAnimeFullByMalId.mockRejectedValue(new Error('db down'))
+    const result = await loadEpisodePage(input)
+    expect(result).toMatchObject({ kind: 'ok', full: null })
   })
 
   it('reads the following 100 episodes with API-sized pages', async () => {

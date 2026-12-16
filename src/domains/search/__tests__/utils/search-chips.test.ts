@@ -29,6 +29,26 @@ describe('buildSearchChips', () => {
     ])
   })
 
+  it('shows one removable chip for a year range', () => {
+    const labelOf = (over: Partial<SearchUrlState>) =>
+      buildSearchChips(state(over), {})[0]
+    expect(labelOf({ yearFrom: 2020 })).toMatchObject({
+      label: '2020–Now',
+      facet: 'Years',
+      href: '/search/anime',
+    })
+    expect(
+      labelOf({ yearFrom: 2013, yearTo: 2019, genre: ['drama'] }).label
+    ).toBe('Drama')
+    expect(labelOf({ yearTo: 2012 }).label).toBe('…–2012')
+    const both = buildSearchChips(
+      state({ type: 'manga', yearFrom: 2013, yearTo: 2019, year: 2015 }),
+      {}
+    )
+    expect(both.map(({ label }) => label)).toEqual(['2015', '2013–2019'])
+    expect(both[1].href).toBe('/search/manga/year-2015')
+  })
+
   it('labels closed vocabularies and numbers', () => {
     const chips = buildSearchChips(
       state({

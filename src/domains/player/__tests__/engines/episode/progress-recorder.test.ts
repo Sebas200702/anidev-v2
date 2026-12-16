@@ -63,4 +63,27 @@ describe('progress recorder', () => {
     recorder.flush(0, 1440)
     expect(sendBeacon).toHaveBeenCalledTimes(1)
   })
+
+  it('skips the account endpoint and beacon for anonymous viewers', () => {
+    const tracker = {
+      onTimeUpdate: vi.fn(async () => {}),
+      onPause: vi.fn(async () => {}),
+      onEnded: vi.fn(async () => {}),
+    }
+    const sendBeacon = vi.fn(() => true)
+    const recorder = createProgressRecorder(target, {
+      tracker,
+      sendBeacon,
+      isSignedIn: () => false,
+    })
+    recorder.onTimeUpdate(30, 1440)
+    recorder.onPause(31, 1440)
+    recorder.onEnded(1439, 1440)
+    recorder.flush(300, 1440)
+    expect(tracker.onTimeUpdate).not.toHaveBeenCalled()
+    expect(tracker.onPause).not.toHaveBeenCalled()
+    expect(tracker.onEnded).not.toHaveBeenCalled()
+    expect(sendBeacon).not.toHaveBeenCalled()
+    expect(readLocalProgress(7, 2)?.seconds).toBe(300)
+  })
 })

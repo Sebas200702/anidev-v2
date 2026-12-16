@@ -78,6 +78,8 @@ describe('createVideoEnhance', () => {
     const { flow, host, canvas, backend, clock, onActiveChange } = setup()
     await flow.sync(on())
     expect(host.append).toHaveBeenCalledWith(canvas)
+    // Letterbox bars must be opaque, or the poster shows behind the picture.
+    expect(canvas.className).toContain('bg-black')
     expect(onActiveChange).toHaveBeenLastCalledWith(true)
     expect(enhanceStore.getState().isActive).toBe(true)
     const before = vi.mocked(backend.render).mock.calls.length

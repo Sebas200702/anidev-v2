@@ -24,9 +24,7 @@ import { ThumbnailTray } from './ThumbnailTray'
 import { ProgressRail } from './ProgressRail'
 import { ReaderOverlays } from './ReaderOverlays'
 import { useImmersiveSync } from './immersive'
-import { useReducedMotion } from './use-element-size'
 import { useFirstZoneHelp } from './use-first-zone-help'
-import { useEnhanceToggle } from './use-enhance-toggle'
 import { getMangaControls, useMangaSession } from './use-manga-session'
 
 const getPageInset = (isChromeShown: boolean, isTrayOpen: boolean) => {
@@ -38,11 +36,13 @@ const getPageInset = (isChromeShown: boolean, isTrayOpen: boolean) => {
 export function MangaReader() {
   const state = useMangaSession((s) => s)
   const status = usePlaybackStatus()
-  const isReduced = useReducedMotion()
   const controls = getMangaControls()
-  const enhance = useEnhanceToggle()
   const item = useCurrentItem()
-  const currentChapterId = item?.kind === 'manga' ? item.payload.chapterId : ''
+  const itemChapterId = item?.kind === 'manga' ? item.payload.chapterId : ''
+  // A numbered item (`n12`) is listed under the stored chapter it resolved to.
+  const currentChapterId =
+    state.chapters.find(({ number }) => number === state.chapterNumber)
+      ?.chapterId ?? itemChapterId
   useImmersiveSync()
   const hasPages = state.pages.length > 0
   useFirstZoneHelp(hasPages)
@@ -93,10 +93,8 @@ export function MangaReader() {
       <ReaderOverlays
         state={state}
         controls={controls}
-        enhance={enhance}
         currentChapterId={currentChapterId}
         hasPages={hasPages}
-        isReducedMotion={isReduced}
       />
       <DirectionToast direction={state.reading.direction} />
       {isChromeShown ? <ImmersiveBars /> : null}

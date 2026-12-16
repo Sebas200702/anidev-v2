@@ -8,6 +8,7 @@
  * resizable from its corner (see `useMiniResize`); from `md` down the bottom
  * bar replaces it.
  */
+import { selectCanNext } from '@player/stores/use-player-store/selectors'
 import { dispatch } from '@player/commands'
 import { SEEK_SHORT_SECONDS } from '@player/constants'
 import { openQueue } from '@player/components/QueueDrawer'
@@ -24,7 +25,7 @@ import { getItemRoute } from '@player/utils/item-route'
 import { stepMangaPage } from '@player/utils/manga-item'
 import { formatPageCounter } from '@player/utils/mini-variant'
 import { getPositionAt } from '@player/utils/playback-position'
-import { formatClock } from '@player/utils/format-time'
+import { formatClock, formatDuration } from '@player/utils/format-time'
 import { useRef } from 'react'
 import { goToRoute } from '../MobileBar/go-to-route'
 import { MiniMangaView } from './MiniMangaView'
@@ -37,6 +38,7 @@ import { useToolbarLift } from './use-toolbar-lift'
 /** Floating card with the current item's controls. */
 export function MiniPlayer() {
   const mode = usePlayerStore((state) => state.ui.layerMode)
+  const canNext = usePlayerStore(selectCanNext)
   const item = useCurrentItem()
   const status = usePlaybackStatus()
   const position = usePlaybackPosition()
@@ -100,7 +102,7 @@ export function MiniPlayer() {
       status={status}
       progress={duration > 0 ? Math.min(position / duration, 1) : 0}
       positionLabel={formatClock(position)}
-      durationLabel={formatClock(duration)}
+      durationLabel={formatDuration(duration)}
       announcement={announcement}
       onKeyDown={onKeyDown}
       onToggle={playbackControls.toggle}
@@ -114,6 +116,7 @@ export function MiniPlayer() {
         })
       }
       onNext={() => dispatch({ type: 'next', reason: 'user' })}
+      canNext={canNext}
       onSeek={(fraction) => playbackControls.seek(fraction * duration)}
       onSeekBy={(direction) => seekBy(direction * SEEK_SHORT_SECONDS)}
       onClose={onClose}

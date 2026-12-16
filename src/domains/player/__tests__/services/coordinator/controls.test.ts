@@ -71,30 +71,20 @@ describe('playbackControls', () => {
 describe('musicExtrasControls', () => {
   it('does nothing before the shell installs a coordinator', () => {
     expect(() => {
-      musicExtrasControls.markLoop()
       musicExtrasControls.cancelSleep()
     }).not.toThrow()
   })
 
-  it('forwards sleep and loop commands', () => {
+  it('forwards sleep commands', () => {
     const active: ExtrasControls = {
       setSleep: vi.fn(),
       cancelSleep: vi.fn(),
-      markLoop: vi.fn(),
-      setLoopPoint: vi.fn(),
-      clearLoop: vi.fn(),
     }
     setActiveExtrasControls(active)
     const choice = { kind: 'track' } as never
     musicExtrasControls.setSleep(choice)
     musicExtrasControls.cancelSleep()
-    musicExtrasControls.markLoop()
-    musicExtrasControls.setLoopPoint('b')
-    musicExtrasControls.clearLoop()
     expect(active.setSleep).toHaveBeenCalledWith(choice)
     expect(active.cancelSleep).toHaveBeenCalledOnce()
-    expect(active.markLoop).toHaveBeenCalledOnce()
-    expect(active.setLoopPoint).toHaveBeenCalledWith('b')
-    expect(active.clearLoop).toHaveBeenCalledOnce()
   })
 })

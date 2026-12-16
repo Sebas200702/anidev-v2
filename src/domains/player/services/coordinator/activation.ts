@@ -56,7 +56,6 @@ export const activate = async (
   ctx.activeNonce = state.queue.restartNonce
   ctx.preloadedUid = undefined
   ctx.crossfadeUid = undefined
-  ctx.extras.reset()
   ctx.gapless.reset()
   discardWarmed(ctx)
   ctx.hasStarted = false
@@ -116,12 +115,14 @@ export const adopt = (
   const item = ctx.store.getState().queue.items[uid]
   const outgoing = ctx.engine
   ctx.abort?.abort()
-  ctx.abort = undefined
+  // The adopted track owns a fresh controller: without one the lookahead
+  // never warms or crossfades from it, so every other transition was a cut.
+  ctx.abort = new AbortController()
   ctx.stopEngine()
   ctx.activeUid = uid
   ctx.activeNonce = ctx.store.getState().queue.restartNonce
   ctx.preloadedUid = undefined
-  ctx.extras.reset()
+  ctx.crossfadeUid = undefined
   ctx.gapless.reset()
   discardWarmed(ctx)
   ctx.hasStarted = false

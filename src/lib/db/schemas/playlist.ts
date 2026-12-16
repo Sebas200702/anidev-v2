@@ -25,6 +25,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
 import { user } from '@db/schemas/auth-schema'
+import { compactSearchFoldIndex } from './search-fold-index'
 
 /**
  * A user's playlist (`playlist` table).
@@ -99,10 +100,8 @@ export const playlist = pgTable(
     index('playlist_source_playlist_id_idx').on(t.sourcePlaylistId),
     index('playlist_user_id_idx').on(t.userId),
     index('playlist_visibility_likes_idx').on(t.visibility, t.likeCount.desc()),
-    // Backs published-playlist search: lower-cased name, spaces removed.
-    index('playlist_name_search_trgm_idx').using(
-      'gin',
-      sql`replace(lower(${t.name}), ' ', '') gin_trgm_ops`
-    ),
+    // Backs published-playlist search: folded name, spaces removed
+    // (`compactFoldedContainsSql`): the expression must stay equal.
+    compactSearchFoldIndex('playlist_name_fold_trgm_idx', t.name),
   ]
 )

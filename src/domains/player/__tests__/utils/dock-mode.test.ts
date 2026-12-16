@@ -3,7 +3,7 @@
  *
  * @module domains/player/__tests__/utils/dock-mode
  */
-import { formatClock } from '@player/utils/format-time'
+import { formatClock, formatDuration } from '@player/utils/format-time'
 import { resolveDockMode } from '@player/utils/dock-mode'
 import { describe, expect, it } from 'vitest'
 import { makeItem } from '../helpers/queue'
@@ -12,10 +12,32 @@ const playing = makeItem('a')
 const other = makeItem('b')
 
 describe('resolveDockMode', () => {
+  it('stays docked while the page follows the queue to the next item', () => {
+    // Episode 2 is current, the page still shows episode 1 and is on its way
+    // to episode 2: no mini-player in between.
+    expect(resolveDockMode(other, playing, false, false, true)).toEqual({
+      layerMode: 'docked',
+      dockState: 'active',
+    })
+  })
+
   it('hides the layer with no dock and nothing queued', () => {
     expect(resolveDockMode(undefined, null)).toEqual({
       layerMode: 'hidden',
       dockState: 'none',
+    })
+  })
+
+  it('shows no mini-player while a click is on its way to the player page', () => {
+    // A song card was pressed: the song plays at once, but its player page
+    // has not arrived yet. No mini-player flashes in between.
+    expect(resolveDockMode(playing, null, false, false, false, true)).toEqual({
+      layerMode: 'hidden',
+      dockState: 'none',
+    })
+    expect(resolveDockMode(playing, other, false, false, false, true)).toEqual({
+      layerMode: 'hidden',
+      dockState: 'idle',
     })
   })
 
@@ -113,5 +135,18 @@ describe('formatClock', () => {
     [-4, '00:00'],
   ])('formats %s as %s', (seconds, expected) => {
     expect(formatClock(seconds)).toBe(expected)
+  })
+})
+
+describe('formatDuration', () => {
+  it.each([
+    [0, '--:--'],
+    [Number.NaN, '--:--'],
+    [Number.POSITIVE_INFINITY, '--:--'],
+    [-4, '--:--'],
+    [65.9, '01:05'],
+    [3600, '1:00:00'],
+  ])('formats %s as %s', (seconds, expected) => {
+    expect(formatDuration(seconds)).toBe(expected)
   })
 })

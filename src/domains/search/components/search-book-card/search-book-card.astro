@@ -6,7 +6,9 @@
  * @remarks
  * Same anatomy as `AnimeCard` (status chip top-left, score bottom-right,
  * title, mono facts) on a book-shaped cover. The card links to the manga page
- * (and stays a plain tile only when a row has no destination).
+ * (and stays a plain tile only when a row has no destination). A manga with
+ * an id gets the add-to-queue button on the cover's bottom-left corner,
+ * which asks which chapters to queue.
  */
 import { Icon } from '@components/icon'
 import { MediaPlaceholder } from '@components/media-placeholder'
@@ -14,6 +16,8 @@ import Picture from '@components/picture/picture.astro'
 import { mediaWidthsUpTo, toLargeMediaUrl, toLqipUrl } from '@utils/media-variant'
 import { StatusChip } from '@components/status-chip'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
+import { QueueAddButton } from '@components/queue-add-button'
+import { getRowQueueRequest } from '@search/utils/row-queue-request'
 import { IconStarFilled } from '@tabler/icons-react'
 
 interface Props {
@@ -24,9 +28,10 @@ interface Props {
 
 const { row, sizes } = Astro.props as Props
 const Tag = row.href ? 'a' : 'div'
+const queueRequest = getRowQueueRequest(row)
 ---
 
-<article class="flex w-full max-w-60 min-w-0">
+<article class="group/queue relative flex w-full max-w-60 min-w-0">
   <Tag
     href={row.href}
     class="group focus-visible:outline-focus flex w-full min-w-0 flex-col gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
@@ -65,4 +70,11 @@ const Tag = row.href ? 'a' : 'div'
       {row.meta && <p class="font-label text-on-surface-muted truncate text-[11px] tracking-wider uppercase">{row.meta}</p>}
     </div>
   </Tag>
+  {
+    queueRequest && (
+      <div class="pointer-events-none absolute inset-x-0 top-0 aspect-2/3">
+        <QueueAddButton request={queueRequest} variant="overlay" class="pointer-events-auto absolute bottom-2 left-2" />
+      </div>
+    )
+  }
 </article>

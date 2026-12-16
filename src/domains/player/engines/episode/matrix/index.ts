@@ -6,3 +6,5 @@
 export * from './types'
 export { pickMode } from './pick-mode'
 export { buildLanguageMatrix } from './util'
+export { buildLanguageChoices } from './choices'
+export type { LanguageChoices } from './choices'

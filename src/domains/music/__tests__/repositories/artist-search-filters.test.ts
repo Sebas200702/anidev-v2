@@ -28,10 +28,10 @@ describe('artistNameMatchSql', () => {
     expect(artistNameMatchSql('   ')).toBeUndefined()
   })
 
-  it('matches the name with an escaped contains pattern', () => {
-    const query = render(artistNameMatchSql('a%b'))
-    expect(query?.sql).toMatch(/"artist"\."name" ilike \$1/)
-    expect(query?.params).toEqual(['%a\\%b%'])
+  it('matches the folded name against the folded query', () => {
+    const query = render(artistNameMatchSql('Aimér a%b'))
+    expect(query?.sql).toBe('search_fold("artist"."name") LIKE $1')
+    expect(query?.params).toEqual(['%aimer a b%'])
   })
 })
 

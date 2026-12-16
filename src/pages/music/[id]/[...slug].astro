@@ -1,15 +1,16 @@
 ---
 /**
- * Song page — hosts the docked music player of one theme song.
+ * Song page — the docked music player on the shared player page layout.
  *
  * @module pages/music/[id]/[...slug]
  * @remarks
- * Container: reads the song (and the anime it belongs to) through the music
- * domain and describes it to the shell as a `PlayerDock`. The dock item shares
- * its `resourceId` with the one `playMusic` builds, so arriving from a song
- * card (same track already current) only docks the player: playback keeps
- * going. Direct visits show the cover with a "Play" overlay. Audio, lyrics and
- * karaoke belong to the persistent shell (see `domains/player`).
+ * Container: reads the song through the music domain and `loadSongPage`
+ * (anime, its themes, the staff-backed artist and the artist's songs), then
+ * renders `PlayerPageLayout` with the song as the item context and the
+ * artist as the parent entity. The dock item shares its `resourceId` with
+ * the one `playMusic` builds, so arriving from a song card (same track
+ * already current) only docks the player: playback keeps going. Audio,
+ * lyrics and karaoke belong to the persistent shell (see `domains/player`).
  * `/music/:id/:slug` is canonical; the bare id and a stale slug 301 to it
  * (`/music/:id` stays canonical for a title with no slug).
  */
@@ -17,17 +18,16 @@ import ServiceUnavailable from '@components/service-unavailable/service-unavaila
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 import { buildMediaUrl } from '@media/mappers/media-url'
-import { MUSIC_COVER_WIDTH } from '@music/constants'
-import { SongBreadcrumb } from '@music/components/song-breadcrumb'
-import { SongTitleBlock } from '@music/components/song-title-block'
-import { animeMusicRepository } from '@music/repositories/anime-music'
 import { musicService } from '@music/services/music'
+import { loadSongPage } from '@music/utils/load-song-page'
 import { resolveSongPage } from '@music/utils/music-page'
 import { buildSongPageJsonLd, buildSongPageMeta } from '@music/utils/page-meta'
+import { ItemContext } from '@player/components/ItemContext'
+import { ParentEntityCard } from '@player/components/ParentEntityCard'
+import { PlayerPageLayout } from '@player/components/PlayerPageLayout'
 import { INFRA_RETRY_AFTER_SECONDS } from '@shared/errors/error-http-maps'
-import { buildCatalogHref } from '@utils/entity-route'
-import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
 import { createMusicItem } from '@player/utils/music-item'
+import { isSongPlayable } from '@music/utils/song-playable'
 
 const resolved = await resolveSongPage({
   id: Astro.params.id,
@@ -47,17 +47,12 @@ if (resolved.kind === 'degraded') {
 const details = resolved.kind === 'ok' ? resolved.data : undefined
 const canonicalHref = resolved.kind === 'ok' ? resolved.href : ''
 const musicId = Number(Astro.params.id)
-const [anime] = details
-  ? await animeMusicRepository.findFirstAnimeByMusicIds([musicId]).catch(() => [])
-  : []
-
-const artist = details?.artist.map(({ name }) => name).join(', ') ?? ''
-const coverUrl = buildMediaUrl({
-  entity: 'music',
-  type: 'cover',
-  entity_id: musicId,
-  width: MUSIC_COVER_WIDTH,
-})
+const [loaded, artist] = details
+  ? [await loadSongPage(musicId, details), details.artist.map(({ name }) => name).join(', ')]
+  : [undefined, '']
+const blocks = loaded?.blocks
+const anime = loaded?.anime
+const coverUrl = loaded?.coverUrl ?? ''
 const item =
   details &&
   createMusicItem({
@@ -76,13 +71,19 @@ const item =
 if (details && !item) {
   return Astro.rewrite('/404')
 }
-const animeHref = anime
-  ? buildCatalogHref('anime', anime.malId, anime.title)
-  : undefined
+const crumbs = details
+  ? [
+      { label: 'Music', href: '/search/music' },
+      anime
+        ? { label: anime.title, href: anime.href }
+        : { label: artist, href: blocks?.entity?.href },
+      { label: details.title },
+    ]
+  : []
 ---
 
 {
-  details && item ? (
+  details && item && blocks ? (
     <Base
       {...buildSongPageMeta(
         {
@@ -102,23 +103,16 @@ const animeHref = anime
         artists: details.artist,
       })}
     >
-      <div class="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8">
-        <SongBreadcrumb
-          contextLabel={anime?.title ?? (artist || undefined)}
-          contextHref={animeHref}
-          title={details.title}
-        />
-        <PlayerDock item={item} class="lg:gap-8">
-          <SongTitleBlock
-            title={details.title}
-            typeCode={details.typeCode}
-            artist={artist || undefined}
-            animeTitle={anime?.title}
-            animeHref={animeHref}
-            coverUrl={coverUrl}
-          />
-        </PlayerDock>
-      </div>
+      <PlayerPageLayout
+        crumbs={crumbs}
+        item={item}
+        isUnavailable={!isSongPlayable(details)}
+      >
+        <ItemContext {...blocks.context} />
+        {blocks.entity && (
+          <ParentEntityCard slot="entity" {...blocks.entity} />
+        )}
+      </PlayerPageLayout>
     </Base>
   ) : (
     <Base

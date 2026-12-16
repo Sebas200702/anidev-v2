@@ -4,11 +4,14 @@
  * @module domains/player/components/TrailerFullscreenBar/TrailerFullscreenBarView
  * @remarks
  * The fullscreen variant of the trailer bar (shared-patterns 15.6): one row
- * over a bottom scrim with play, mute, the time, "Open on YouTube" and the
- * way out of fullscreen, above the timeline. Presentational; the connected
+ * over a bottom scrim with play, mute, the time │ the settings gear, "Open
+ * on YouTube" and the way out of fullscreen, above the timeline. Presentational; the connected
  * wrapper hides it three seconds after the last pointer movement while the
  * trailer plays.
  */
+import type { ReactNode } from 'react'
+import { SettingsGear } from '@player/components/ControlBar'
+import { FullscreenQueueButton } from '@player/components/EpisodeFullscreenBar/FullscreenQueueButton'
 import { Timeline } from '@player/components/Timeline'
 import type { PlaybackStatus } from '@player/types'
 import {
@@ -35,6 +38,11 @@ export interface TrailerFullscreenBarViewProps {
   onSeek: (seconds: number) => void
   onToggleMute: () => void
   onFullscreen: () => void
+  /** The queue popover is showing. */
+  isQueueOpen?: boolean
+  onQueue?: () => void
+  /** The queue panel, rendered next to the bar while open. */
+  queuePanel?: ReactNode
 }
 
 const BUTTON =
@@ -48,64 +56,80 @@ export function TrailerFullscreenBarView(
 ) {
   const isPlaying = props.status === 'playing'
   return (
-    <div
-      data-player-region
-      data-hidden={props.isHidden}
-      className="pointer-events-auto from-black/85 from-40% absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-linear-to-t to-transparent px-4 pt-10 pb-2 transition-opacity duration-150 data-[hidden=true]:pointer-events-none data-[hidden=true]:opacity-0 max-sm:px-3 motion-reduce:transition-none"
-    >
-      <Timeline
-        position={props.position}
-        duration={props.duration}
-        onSeek={props.onSeek}
-      />
-      <div className="flex h-11 items-center gap-0.5">
-        <button
-          type="button"
-          aria-label={isPlaying ? 'Pause' : 'Play'}
-          className={BUTTON}
-          onClick={props.onToggle}
-        >
-          {isPlaying ? (
-            <IconPlayerPauseFilled {...ICON} />
-          ) : (
-            <IconPlayerPlayFilled {...ICON} />
-          )}
-        </button>
-        <button
-          type="button"
-          aria-label={props.isMuted ? 'Unmute' : 'Mute'}
-          aria-pressed={props.isMuted}
-          className={BUTTON}
-          onClick={props.onToggleMute}
-        >
-          {props.isMuted ? (
-            <IconVolumeOff {...ICON} />
-          ) : (
-            <IconVolume {...ICON} />
-          )}
-        </button>
-        <span className="font-label mx-3 truncate text-xs text-neutral-200 tabular-nums">
-          {props.positionLabel}{' '}
-          <span className="text-neutral-400">/ {props.durationLabel}</span>
-        </span>
-        <a
-          href={props.youtubeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Open on YouTube"
-          className={`${BUTTON} ml-auto`}
-        >
-          <IconExternalLink {...ICON} />
-        </a>
-        <button
-          type="button"
-          aria-label="Exit fullscreen"
-          className={BUTTON}
-          onClick={props.onFullscreen}
-        >
-          <IconMinimize {...ICON} />
-        </button>
+    <>
+      <div
+        data-player-region
+        data-hidden={props.isHidden}
+        className="pointer-events-auto from-black/85 from-40% absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-linear-to-t to-transparent px-4 pt-10 pb-2 transition-opacity duration-150 data-[hidden=true]:pointer-events-none data-[hidden=true]:opacity-0 max-sm:px-3 motion-reduce:transition-none"
+      >
+        <Timeline
+          position={props.position}
+          duration={props.duration}
+          onSeek={props.onSeek}
+        />
+        <div className="flex h-11 items-center gap-0.5">
+          <button
+            type="button"
+            aria-label={isPlaying ? 'Pause' : 'Play'}
+            className={BUTTON}
+            onClick={props.onToggle}
+          >
+            {isPlaying ? (
+              <IconPlayerPauseFilled {...ICON} />
+            ) : (
+              <IconPlayerPlayFilled {...ICON} />
+            )}
+          </button>
+          <button
+            type="button"
+            aria-label={props.isMuted ? 'Unmute' : 'Mute'}
+            aria-pressed={props.isMuted}
+            className={BUTTON}
+            onClick={props.onToggleMute}
+          >
+            {props.isMuted ? (
+              <IconVolumeOff {...ICON} />
+            ) : (
+              <IconVolume {...ICON} />
+            )}
+          </button>
+          <span className="font-label mx-3 truncate text-xs text-neutral-200 tabular-nums">
+            {props.positionLabel}{' '}
+            <span className="text-neutral-400">/ {props.durationLabel}</span>
+          </span>
+          <span
+            aria-hidden="true"
+            data-bar-divider
+            className="mx-1 ml-auto h-6 w-px bg-white/25"
+          />
+          <SettingsGear className="size-11!" />
+          {props.onQueue ? (
+            <FullscreenQueueButton
+              isOpen={props.isQueueOpen ?? false}
+              className={BUTTON}
+              onClick={props.onQueue}
+            />
+          ) : null}
+          <a
+            href={props.youtubeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open on YouTube"
+            className={BUTTON}
+          >
+            <IconExternalLink {...ICON} />
+          </a>
+          <button
+            type="button"
+            aria-label="Exit fullscreen"
+            className={BUTTON}
+            onClick={props.onFullscreen}
+          >
+            <IconMinimize {...ICON} />
+          </button>
+        </div>
       </div>
-    </div>
+      {props.queuePanel}
+    </>
   )
 }

@@ -10,9 +10,8 @@
  *   preference: a second engine starts the next track at zero gain and both
  *   gains ramp (see `crossfade.ts`). The next item is warmed when
  *   `remaining < max(crossfade + 10 s, 20 s)` (see `lookahead.ts`).
- * - **Errors**: a fatal engine error marks the item and skips it; after every
- *   item of the queue failed in a row it stops, so `repeat: all` cannot loop
- *   (see `events.ts`).
+ * - **Errors**: a fatal engine error marks the item and stays on it; the queue
+ *   never advances because of a failure (see `events.ts`).
  * The store is the source of truth for play/pause: surfaces write the status
  * (through the controls) and the coordinator drives the engine from it.
  */
@@ -30,7 +29,7 @@ export type { CoordinatorDeps } from './context'
 /** Running coordinator. */
 export interface Coordinator {
   controls: PlaybackControls
-  /** Sleep timer and A-B loop commands. */
+  /** Sleep timer commands. */
   extras: ExtrasControls
   /** Begins reacting to the store; returns the stop function. */
   start(): () => void
@@ -113,7 +112,6 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
     retry() {
       const uid = getCurrentUid(store.getState().queue)
       if (uid === undefined) return
-      ctx.errorStreak = 0
       void activate(ctx, uid, false)
     },
   }

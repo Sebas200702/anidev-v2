@@ -5,6 +5,8 @@
  */
 export * from './best'
 export * from './constants'
+export * from './fold'
+export * from './fold-sql'
 export * from './helpers'
 export * from './types'
 export * from './util'

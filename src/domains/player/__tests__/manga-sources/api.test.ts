@@ -70,6 +70,28 @@ describe('ApiMangaSource', () => {
     expect(result.map((p) => p.index)).toEqual([0, 1])
   })
 
+  it('remembers the stored chapter behind a numbered one', async () => {
+    const fetchFn = vi.fn().mockResolvedValue(
+      envelope({
+        chapter: { id: 77, number: 3, language: 'es' },
+        provider: 'x',
+        pages: [{ index: 0, url: '/a' }],
+      })
+    )
+    const source = make(fetchFn)
+    const numbered = { mangaId: '13', chapterId: 'n3', language: 'en' }
+    expect(source.getStoredRef(numbered)).toBeUndefined()
+    await source.getPages(numbered)
+    expect(fetchFn).toHaveBeenCalledWith(
+      '/api/manga/13/chapters/n3/pages?lang=en'
+    )
+    expect(source.getStoredRef(numbered)).toEqual({
+      mangaId: '13',
+      chapterId: '77',
+      language: 'es',
+    })
+  })
+
   it('returns empty lists, never errors, on empty pages, failures and junk', async () => {
     const empty = vi
       .fn()

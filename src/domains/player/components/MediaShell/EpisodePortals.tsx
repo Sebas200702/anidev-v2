@@ -10,7 +10,6 @@ import {
   EpisodeFullscreenBar,
   EpisodeOverlay,
   SubtitleOverlay,
-  SubtitleStylePanel,
 } from './lazy-surfaces'
 import type { ShellPortalsProps } from './ShellPortals'
 
@@ -40,9 +39,6 @@ export function EpisodePortals({
         />
       ) : null}
       {overlay && hasMounted ? <SubtitleOverlay target={overlay} /> : null}
-      {hasTarget && hasMounted ? (
-        <SubtitleStylePanel target={overlayTarget} />
-      ) : null}
       {isFullscreen && overlayRef.current ? (
         <EpisodeFullscreenBar target={overlayRef.current} links={links} />
       ) : null}

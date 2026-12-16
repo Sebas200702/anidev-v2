@@ -1,10 +1,24 @@
 ---
-import EpisodeWatchAside from '@anime/components/episode-watch-aside.astro'
-import { WatchEpisodeHeader } from '@anime/components/watch-episode-header'
+/**
+ * Episode page — the anime episode player on the shared player page layout.
+ *
+ * @module pages/anime/[malId]/episode/[number]
+ * @remarks
+ * Container: loads the episode, the anime (light and full records) and the
+ * episode window, then renders `PlayerPageLayout` with the episode as the
+ * item context and the anime as the parent entity, with the franchise watch
+ * order under the context. The upcoming episodes go to the shell as the queue
+ * seed; the title lives in the dock meta line.
+ */
 import { mapEpisodeToMediaItem } from '@anime/mappers/episode-media-item'
+import { mapEpisodePageBlocks } from '@anime/mappers/episode-page-blocks'
 import { loadEpisodePage } from '@anime/services/anime-episodes/page-loader'
+import { AnimeWatchOrder } from '@anime/components/anime-watch-order'
 import { animeWatchOrderService } from '@anime/services/anime-watch-order'
-import { PlayerDock } from '@player/components/PlayerDock'
+import { ItemContext } from '@player/components/ItemContext'
+import { ParentEntityCard } from '@player/components/ParentEntityCard'
+import { PlayerPageLayout } from '@player/components/PlayerPageLayout'
+import { watchProgressService } from '@user/services/watch-progress'
 import { UPCOMING_EPISODES_LIMIT } from '@player/utils/next-episode'
 import Base from '@layouts/base-layout.astro'
 import { buildMetaDescription } from '@seo/utils/meta-description'
@@ -33,7 +47,7 @@ const [loaded, watchOrder] = await Promise.all([
   animeWatchOrderService.getWatchOrder(malId).catch(() => []),
 ])
 if (loaded.kind === 'not-found') return Astro.rewrite('/404')
-const { episode, anime, episodeWindow } = loaded
+const { episode, anime, full, episodeWindow } = loaded
 
 const episodeHref = (number: number) => `/anime/${malId}/episode/${number}`
 const previousEpisodeHref =
@@ -62,6 +76,34 @@ const playerItem = mapEpisodeToMediaItem({
   episode,
 })
 
+const userId = Astro.locals.user?.id
+const watched = userId
+  ? await watchProgressService
+      .list(userId, malId)
+      .then((rows) => rows.find((row) => row.episodeId === episode.id))
+      .catch(() => undefined)
+  : undefined
+const progress =
+  watched?.durationSeconds && watched.durationSeconds > 0
+    ? watched.progressSeconds / watched.durationSeconds
+    : undefined
+const previousEpisode = episodeWindow.list.find(
+  ({ number }) => number === episodeNumber - 1
+)
+const { context, entity } = mapEpisodePageBlocks({
+  episode,
+  anime,
+  full,
+  progress,
+  neighbours: { previous: previousEpisode, next: nextEpisode },
+  hrefFor: episodeHref,
+})
+const crumbs = [
+  { label: 'Anime', href: '/search/anime' },
+  { label: anime.title, href: buildCatalogHref('anime', malId, anime.title) },
+  { label: `Episode ${episode.number}` },
+]
+
 const pageTitle = episode.title
   ? `${anime.title} Episode ${episode.number}: ${episode.title} - AniDev`
   : `${anime.title} Episode ${episode.number} - AniDev`
@@ -79,64 +121,24 @@ const pageDescription = buildMetaDescription(
   ogType="video.episode"
   url={episodeHref(episodeNumber)}
 >
-  <div class="page-gutter flex w-full flex-col gap-8 py-7 lg:flex-row">
-    <div class="flex min-w-0 flex-1 flex-col gap-6">
-      <nav
-        aria-label="Breadcrumb"
-        class="font-label flex flex-wrap items-center gap-2 text-[11px] tracking-[0.2em] text-neutral-400 uppercase"
-      >
-        <a href="/anime" class="hover:text-neutral-50">Anime</a>
-        <span aria-hidden="true" class="text-neutral-600">›</span>
-        <a href={buildCatalogHref('anime', malId, anime.title)} class="hover:text-neutral-50">{anime.title}</a>
-        <span aria-hidden="true" class="text-neutral-600">›</span>
-        <b class="font-normal text-neutral-50" aria-current="page">Episode {episode.number}</b>
-      </nav>
-      <section class="flex min-w-0 flex-col gap-5">
-        <WatchEpisodeHeader
-          animeTitle={anime.title}
-          episodeNumber={episode.number}
-          title={episode.title || `Episode ${episode.number}`}
-          duration={episode.duration}
-          aired={episode.aired}
-          previousEpisodeHref={previousEpisodeHref}
-          nextEpisodeHref={nextEpisodeHref}
-        />
-        <PlayerDock
-          item={playerItem}
-          previousHref={previousEpisodeHref}
-          upcoming={upcoming}
-          next={
-            nextEpisodeHref
-              ? {
-                  href: nextEpisodeHref,
-                  number: episodeNumber + 1,
-                  title: nextEpisode?.title || `Episode ${episodeNumber + 1}`,
-                  imageUrl: nextEpisode?.imageUrl,
-                }
-              : undefined
+  <PlayerPageLayout
+    crumbs={crumbs}
+    item={playerItem}
+    previousHref={previousEpisodeHref}
+    upcoming={upcoming}
+    next={
+      nextEpisodeHref
+        ? {
+            href: nextEpisodeHref,
+            number: episodeNumber + 1,
+            title: nextEpisode?.title || `Episode ${episodeNumber + 1}`,
+            imageUrl: nextEpisode?.imageUrl,
           }
-        />
-      </section>
-
-      {
-        episode.synopsis && (
-          <section class="flex flex-col gap-2">
-            <h2 class="font-label text-[10px] uppercase tracking-[0.2em] text-neutral-400">
-              Synopsis
-            </h2>
-            <p class="max-w-3xl text-sm leading-relaxed text-neutral-300">
-              {episode.synopsis}
-            </p>
-          </section>
-        )
-      }
-    </div>
-
-    <EpisodeWatchAside
-      malId={malId}
-      currentNumber={episode.number}
-      episodes={episodeWindow.list}
-      watchOrder={watchOrder}
-    />
-  </div>
+        : undefined
+    }
+  >
+    <ItemContext {...context} />
+    <AnimeWatchOrder entries={watchOrder} variant="compact" />
+    <ParentEntityCard slot="entity" {...entity} />
+  </PlayerPageLayout>
 </Base>

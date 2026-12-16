@@ -17,3 +17,4 @@ export {
   zoomAround,
 } from './util'
 export type { FitMode, FractionRect, Point, Size, ZoomState } from './util'
+export { getWheelPan } from './wheel'

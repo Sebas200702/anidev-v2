@@ -30,7 +30,7 @@ export interface LinkSite {
 
 const numeric = (kind: LinkKind, path: string): LinkRule => ({
   kind,
-  pattern: new RegExp(`^/${path}/(\\d{1,10})(?:[/?-]|$)`),
+  pattern: new RegExp(String.raw`^/${path}/(\d{1,10})(?:[/?-]|$)`),
 })
 
 const withWww = (host: string): string[] => [host, `www.${host}`]
@@ -96,7 +96,7 @@ export const LINK_SITES: readonly LinkSite[] = [
     rules: [
       {
         kind: 'anime',
-        pattern: /^\/anime\/([A-Za-z0-9_]{1,100})(?:[/?]|$)/,
+        pattern: /^\/anime\/(\w{1,100})(?:[/?]|$)/,
         slug: true,
       },
     ],

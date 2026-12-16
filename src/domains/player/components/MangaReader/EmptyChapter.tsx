@@ -8,6 +8,7 @@
  * it never names a source.
  */
 import { TICKET_CLASS } from '@player/components/TicketMenu'
+import { playbackControls } from '@player/services/coordinator'
 
 /** Props of {@link EmptyChapter}. */
 export interface EmptyChapterProps {
@@ -28,8 +29,15 @@ export function EmptyChapter(props: Readonly<EmptyChapterProps>) {
     >
       <div className="flex w-[min(480px,100%)] flex-col items-center gap-3.5 text-center">
         <p className="text-[15px] text-neutral-300">
-          This chapter isn't available right now. Try again in a moment.
+          No sources found for this chapter. Try again in a moment.
         </p>
+        <button
+          type="button"
+          onClick={playbackControls.retry}
+          className={TICKET_CLASS}
+        >
+          Try again
+        </button>
         <div className="flex gap-2.5">
           <button
             type="button"

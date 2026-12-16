@@ -13,8 +13,12 @@ const staffGet = vi.fn()
 const episodeGet = vi.fn()
 const musicGet = vi.fn()
 const mangaGet = vi.fn()
+const volumeGet = vi.fn()
 const resolveCoverUrl = vi.fn()
 
+vi.mock('@music/services/music-sources', () => ({
+  musicSourceService: { getSources: vi.fn(async () => []) },
+}))
 vi.mock('@media/repositories/anime-media', () => ({
   animeMediaRepository: {
     getMediaByEntityAndType: (args: unknown) => animeGet(args),
@@ -43,6 +47,9 @@ vi.mock('@media/repositories/music-media', () => ({
     getMediaByEntityAndType: (args: unknown) => musicGet(args),
   },
 }))
+vi.mock('@music/repositories/anime-music', () => ({
+  animeMusicRepository: { findFirstAnimeByMusicIds: vi.fn() },
+}))
 vi.mock('@music/services/music-cover', () => ({
   musicCoverService: {
     resolveCoverUrl: (id: number) => resolveCoverUrl(id),
@@ -51,12 +58,39 @@ vi.mock('@music/services/music-cover', () => ({
 vi.mock('@media/repositories/manga-media', () => ({
   mangaMediaRepository: {
     getMediaByEntityAndType: (args: unknown) => mangaGet(args),
+    getVolumeCover: (id: number, volume: number) => volumeGet(id, volume),
   },
 }))
 
 describe('resolveMediaAssets', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+  })
+
+  const volumePath = (mediaId?: number) => ({
+    entityType: MediaEntity.MANGA,
+    entityId: 13,
+    mediaType: MediaType.VOLUME,
+    mediaSize: MediaSize.DEFAULT,
+    ...(mediaId === undefined ? {} : { mediaId }),
+  })
+
+  it('serves the cover of the volume named by the index segment', async () => {
+    volumeGet.mockResolvedValue(['volume-3'])
+    expect(await resolveMediaAssets(volumePath(3))).toEqual(['volume-3'])
+    expect(volumeGet).toHaveBeenCalledWith(13, 3)
+    expect(mangaGet).not.toHaveBeenCalled()
+  })
+
+  it('falls back to the manga covers when the volume has no art', async () => {
+    volumeGet.mockResolvedValue([])
+    mangaGet.mockResolvedValue(['cover'])
+    expect(await resolveMediaAssets(volumePath(99))).toEqual(['cover'])
+    expect(mangaGet).toHaveBeenCalledWith({
+      mangaId: 13,
+      mediaType: MediaType.COVER,
+    })
+    expect(await resolveMediaAssets(volumePath())).toEqual(['cover'])
   })
 
   it('dispatches manga paths to the manga repository', async () => {

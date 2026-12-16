@@ -5,3 +5,4 @@
  */
 export * from './util'
 export * from './info-rows'
+export * from './publication-rows'

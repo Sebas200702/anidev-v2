@@ -11,8 +11,9 @@
  * resume card from the saved progress, wires the hero actions, and while
  * providers still hydrate (`state.pending`) polls
  * `GET /api/manga/:malId/chapters` and swaps the rows in silently — no
- * error UI. While nothing is stored it shows `chapter-loader.astro` (skeleton
- * rows, a status line, a "Try again" state once polling gives up). The
+ * error UI. While nothing is stored it lists the catalog chapters, whose source
+ * the reader finds when one is opened; a work the catalog does not know shows
+ * `chapter-loader.astro` (skeleton rows, a status line, a "Try again" state once polling gives up). The
  * language `<select>` navigates with `?lang=`.
  *
  * @example
@@ -21,8 +22,14 @@
  * ```
  */
 import { SectionHeading } from '@components/section-heading'
+import { QueueAddButton } from '@components/queue-add-button'
+import { CHAPTER_QUEUE_CLASS } from './constants'
 import { getLanguageLabel } from '../../../streaming/languages'
-import type { MangaChaptersState } from '@manga/services/manga-chapters'
+import type {
+  MangaCatalogItem,
+  MangaChapterItem,
+  MangaChaptersState,
+} from '@manga/services/manga-chapters'
 import {
   buildChapterPageHrefs,
   paginateChapters,
@@ -69,20 +76,24 @@ const active =
 const missingLabel = state.requestedLanguage
   ? getLanguageLabel(state.requestedLanguage)
   : undefined
-const paged = paginateChapters(state.chapters, page)
+const chapters: readonly (MangaChapterItem | MangaCatalogItem)[] =
+  state.chapters.length > 0 ? state.chapters : (state.catalog ?? [])
+const paged = paginateChapters(chapters, page)
 const hrefs = buildChapterPageHrefs(basePath, paged.pageCount, language)
-const oldest = pickFirstChapter(state.chapters)
-const chapterIndex = state.chapters.map(({ id, number, pageCount }) => [
+const oldest = pickFirstChapter(chapters)
+const chapterIndex = chapters.map(({ id, number, pageCount }) => [
   id,
   number,
   pageCount ?? 0,
 ])
 const count = [
-  `${state.chapters.length} chapters`,
+  `${chapters.length} chapters`,
   volumes ? `${volumes} volumes` : '',
 ]
   .filter(Boolean)
   .join(' · ')
+// What every row's add-to-queue button shares; rows add id and number.
+const queue = { title: title ?? 'Manga', language: active, artworkUrl, mangaType }
 ---
 
 <section
@@ -100,7 +111,7 @@ const count = [
 >
   <SectionHeading headingId="chapters-heading" title="Chapters">
     <Fragment slot="meta">
-      {state.chapters.length > 0 && <p class="plate-label">{count}</p>}
+      {chapters.length > 0 && <p class="plate-label">{count}</p>}
       <LanguagePicker languages={state.languages} active={active} />
     </Fragment>
   </SectionHeading>
@@ -112,9 +123,15 @@ const count = [
     )
   }
   <ResumeCard malId={malId} oldest={oldest} />
-  <ChapterRows malId={malId} chapters={paged.items} />
+  <ChapterRows malId={malId} chapters={paged.items} queue={queue} />
+  <template data-chapter-queue>
+    <QueueAddButton
+      request={{ kind: 'chapter', malId, chapterId: '0', number: 0, ...queue }}
+      class={CHAPTER_QUEUE_CLASS}
+    />
+  </template>
   <MangaChapterPager page={paged.page} pageCount={paged.pageCount} hrefs={hrefs} />
-  {state.chapters.length === 0 && <ChapterLoader phase={loaderPhase} />}
+  {chapters.length === 0 && <ChapterLoader phase={loaderPhase} />}
   <script
     type="application/json"
     data-manga-chapter-index

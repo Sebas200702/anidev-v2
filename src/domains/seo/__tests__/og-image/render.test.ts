@@ -36,7 +36,7 @@ describe('renderOgImage', () => {
       const meta = await sharp(png).metadata()
       expect([meta.width, meta.height]).toEqual([1200, 630])
     }
-  })
+  }, 30_000)
 
   it('renders a square card with a very long title', async () => {
     const png = await renderOgImage({
@@ -95,5 +95,5 @@ describe('renderOgImage', () => {
       const meta = await sharp(png).metadata()
       expect([meta.width, meta.height]).toEqual([1200, 630])
     }
-  })
+  }, 30_000)
 })

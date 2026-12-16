@@ -24,6 +24,12 @@ export const DOUBLE_TAP_MS = 300
 /** Pointer travel (px) under which a press still counts as a tap. */
 export const TAP_SLOP_PX = 8
 
+/** Horizontal travel (px) of a swipe that changes the image. */
+export const SWIPE_PX = 60
+
+/** Duration of the slide between images. */
+export const SLIDE_MS = 250
+
 /** Degrees per rotate press. */
 export const ROTATION_STEP = 90
 

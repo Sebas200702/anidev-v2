@@ -1,5 +1,5 @@
 -- SEO improvements: `character.is_safe` stored parental floor (production).
--- Same statements as drizzle/0037_blushing_alex_wilder.sql (local migration).
+-- Same statements as drizzle/0039_character_is_safe.sql (local migration).
 -- Production has no migration command: run this file by hand, in three steps
 -- (A, B, C), with `psql -v ON_ERROR_STOP=1 -f odd/tasks/seo-improvements-prod.sql`
 -- (no --single-transaction: step A opens its own, B must autocommit per batch,

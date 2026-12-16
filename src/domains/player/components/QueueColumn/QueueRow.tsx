@@ -3,9 +3,10 @@
  *
  * @module domains/player/components/QueueColumn/QueueRow
  * @remarks
- * Thumbnail, kind label and title; the current row is highlighted, history
- * rows are dimmed. Upcoming rows add a drag grip and the "play next" and
- * "remove" actions (visible on hover, focus and touch); Alt+Up / Alt+Down on
+ * A slim line: thumbnail, kind label and title; the current row has a brand
+ * edge, history rows are dimmed. Upcoming rows add a drag grip and the "play next" and
+ * "remove" actions (visible on hover, focus and touch; under a finger only
+ * "remove", so the title keeps its room); Alt+Up / Alt+Down on
  * the row or the grip move it. While dragged the row leaves the flow
  * (`fixed`) and a placeholder holds its slot.
  */
@@ -80,8 +81,8 @@ export function QueueRow({
       className="group/row relative data-dragging:fixed data-dragging:top-(--y) data-dragging:left-(--x) data-dragging:z-40 data-dragging:w-(--w) data-dragging:translate-y-(--dy) data-dragging:shadow-lift"
     >
       <div
-        className={`flex items-center gap-1 rounded-editorial border p-2 transition-colors hover:bg-white/5 group-data-dragging/row:border-brand-400 group-data-dragging/row:bg-surface-overlay ${
-          isCurrent ? 'border-neutral-700 bg-white/5' : 'border-transparent'
+        className={`flex items-center gap-0.5 rounded-editorial border border-transparent py-1 pr-0.5 pl-1.5 transition-colors hover:bg-white/5 group-data-dragging/row:border-brand-400 group-data-dragging/row:bg-surface-overlay ${
+          isCurrent ? 'border-l-brand-300 bg-brand-300/10' : ''
         } ${isHistory ? 'opacity-70' : ''}`}
       >
         {editing ? (
@@ -91,7 +92,7 @@ export function QueueRow({
             aria-label={`Reorder ${title}`}
             onPointerDown={(event) => editing.onGripDown(event, uid)}
             onKeyDown={onKeyDown}
-            className={`${ICON_BUTTON} -ml-1 w-6 cursor-grab touch-none active:cursor-grabbing ${REVEAL}`}
+            className={`${ICON_BUTTON} -ml-1.5 w-6! cursor-grab touch-none active:cursor-grabbing ${REVEAL}`}
           >
             <IconGripVertical aria-hidden="true" className="size-4" />
           </button>
@@ -102,30 +103,34 @@ export function QueueRow({
           aria-label={isCurrent ? undefined : `Play ${title}`}
           onClick={() => onSelect(uid)}
           onKeyDown={onKeyDown}
-          className="focus-visible:outline-focus flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-editorial text-left focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="focus-visible:outline-focus flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-editorial text-left focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <QueueThumb kind={kind} artworkUrl={artworkUrl} />
-          <span className="flex min-w-0 flex-col gap-1">
+          <span className="flex min-w-0 flex-col gap-0.5">
             <span
-              className={`font-label truncate text-[11px] tracking-[0.16em] uppercase ${
+              className={`font-label truncate text-[10px] tracking-[0.06em] ${
                 isCurrent ? 'text-brand-300' : 'text-neutral-400'
               }`}
             >
               {label}
             </span>
-            <span className="truncate text-sm text-neutral-200">{title}</span>
+            <span className="truncate text-[13px] leading-tight text-neutral-50">
+              {title}
+            </span>
           </span>
         </button>
         {editing ? (
-          <span className={`flex shrink-0 ${REVEAL}`}>
+          <span
+            className={`bg-surface-overlay pointer-coarse:bg-transparent absolute inset-y-px right-px flex items-center rounded-editorial pointer-coarse:static ${REVEAL}`}
+          >
             {editing.onPlayNext ? (
               <button
                 type="button"
                 aria-label={`Play ${title} next`}
-                className={ICON_BUTTON}
+                className={`${ICON_BUTTON} pointer-coarse:hidden`}
                 onClick={() => editing.onPlayNext?.(uid)}
               >
-                <IconPlayerTrackNext aria-hidden="true" className="size-5" />
+                <IconPlayerTrackNext aria-hidden="true" className="size-4" />
               </button>
             ) : null}
             <button
@@ -134,7 +139,7 @@ export function QueueRow({
               className={ICON_BUTTON}
               onClick={() => editing.onRemove(uid)}
             >
-              <IconX aria-hidden="true" className="size-5" />
+              <IconX aria-hidden="true" className="size-4" />
             </button>
           </span>
         ) : null}

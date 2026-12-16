@@ -3,12 +3,15 @@
  *
  * @module domains/player/components/TrailerDockBar/TrailerDockBar
  */
-import { dispatch } from '@player/commands'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
-import { openQueue } from '@player/components/QueueDrawer/open-queue'
-import { playbackControls } from '@player/services/coordinator'
+import { useTrailerSettings } from '@player/components/SettingsAside/use-trailer-settings'
 import {
-  selectUpcomingUids,
+  setVolume,
+  toggleMute,
+} from '@player/components/VolumeControl/volume-actions'
+import { playbackControls } from '@player/services/coordinator'
+import { useSettingsAside } from '@player/services/settings-aside'
+import {
   useCurrentItem,
   usePlaybackDuration,
   usePlaybackPosition,
@@ -16,25 +19,13 @@ import {
   usePlayerStore,
 } from '@player/stores/use-player-store'
 import { useTrailerMeta } from '@player/services/trailer-meta'
-import { playerStore } from '@player/stores/use-player-store/store'
-import { formatClock } from '@player/utils/format-time'
-import { getPositionAt } from '@player/utils/playback-position'
+import { formatClock, formatDuration } from '@player/utils/format-time'
 import {
   buildYouTubeWatchUrl,
   isTrailerConnected,
 } from '@player/utils/trailer-item'
-import { FALLBACK_RATES } from './constants'
+import { buildTrailerSummary } from './helpers'
 import { TrailerDockBarView } from './TrailerDockBarView'
-
-const toggleMute = () =>
-  playerStore.setState((state) => ({
-    prefs: { ...state.prefs, isMuted: !state.prefs.isMuted },
-  }))
-
-const getDetail = (isPaused: boolean, next?: string) => {
-  if (isPaused) return 'Paused'
-  return next ? `Next · ${next}` : undefined
-}
 
 /** Docked control block of the current trailer. */
 export function TrailerDockBar() {
@@ -43,13 +34,9 @@ export function TrailerDockBar() {
   const position = usePlaybackPosition()
   const duration = usePlaybackDuration()
   const isMuted = usePlayerStore((state) => state.prefs.isMuted)
-  const rate = usePlayerStore((state) => state.playback.rate)
-  const details = usePlayerStore((state) => state.playback.details)
-  const upcoming = usePlayerStore((state) => selectUpcomingUids(state).length)
-  const nextTitle = usePlayerStore((state) => {
-    const uid = selectUpcomingUids(state)[0]
-    return uid === undefined ? undefined : state.queue.items[uid]?.title
-  })
+  const volume = usePlayerStore((state) => state.prefs.volume)
+  const settings = useTrailerSettings()
+  const isSettingsOpen = useSettingsAside((state) => state.isOpen)
   const meta = useTrailerMeta((state) =>
     item?.kind === 'trailer' ? state.byId[item.payload.youtubeId] : undefined
   )
@@ -66,31 +53,16 @@ export function TrailerDockBar() {
       position={position}
       duration={duration}
       positionLabel={formatClock(position)}
-      durationLabel={formatClock(duration)}
-      detail={getDetail(status === 'paused', nextTitle)}
-      queueCount={upcoming + 1}
-      isMuted={isMuted}
-      rate={rate}
-      rates={details?.rates ?? FALLBACK_RATES}
-      captions={details?.captions}
-      qualityHeight={details?.qualityHeight}
+      durationLabel={formatDuration(duration)}
+      summary={buildTrailerSummary(settings)}
       youtubeUrl={buildYouTubeWatchUrl(item.payload.youtubeId, position)}
+      isMuted={isMuted}
+      volume={volume}
+      onVolume={setVolume}
       onToggle={playbackControls.toggle}
       onSeek={playbackControls.seek}
-      onSetRate={playbackControls.setRate}
-      onSetCaptions={playbackControls.setCaptions}
-      onPrevious={() =>
-        dispatch({
-          type: 'previous',
-          positionSeconds: getPositionAt(
-            playerStore.getState().playback,
-            Date.now()
-          ),
-        })
-      }
-      onNext={() => dispatch({ type: 'next', reason: 'user' })}
       onToggleMute={toggleMute}
-      onQueue={openQueue}
+      isSettingsOpen={isSettingsOpen}
       onFullscreen={toggleFullscreen}
     />
   )

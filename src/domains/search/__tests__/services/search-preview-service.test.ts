@@ -61,7 +61,7 @@ describe('searchPreviewService', () => {
       scoredBy: 951697,
     })
     expect(withStaleCache.mock.calls[0]?.[0].key).toBe(
-      'search:preview:v2:anime:52991'
+      'search:preview:v3:anime:52991'
     )
   })
 
@@ -146,7 +146,7 @@ describe('searchPreviewService', () => {
     ).rejects.toMatchObject({ code: 'PERSON_NOT_FOUND' })
 
     expect(cacheSet).toHaveBeenCalledWith(
-      'search:preview:v2:staff:1:miss',
+      'search:preview:v3:staff:1:miss',
       true,
       { ttlSeconds: 300 }
     )

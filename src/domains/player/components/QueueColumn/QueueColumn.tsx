@@ -11,9 +11,10 @@ import {
   getQueueRemainingVersion,
   subscribeQueueRemaining,
 } from '@player/utils/queue-window'
-import { useLayoutEffect, useMemo, useSyncExternalStore } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 import { getQueueRows } from './helpers'
-import { removeQueuePrerender } from './prerender'
+import { PRERENDER_SELECTOR } from './prerender'
+import { useHandOver } from './use-hand-over'
 import { QueueColumnView } from './QueueColumnView'
 import { useQueueActions } from './use-queue-actions'
 
@@ -32,15 +33,9 @@ export function QueueColumn() {
   )
   const rows = useMemo(() => getQueueRows(queue), [queue])
   const { actions, announcement } = useQueueActions()
-  // The static first paint (see `prerender.ts`) gives way once the live rows
-  // are there; an empty live queue keeps it up (the page's seed is still being
-  // queued by the shell's effects) and drops it after a grace period.
-  const upcomingCount = rows.upcoming.length
-  useLayoutEffect(() => {
-    if (upcomingCount > 0) return removeQueuePrerender(document)
-    const timer = setTimeout(() => removeQueuePrerender(document), 1500)
-    return () => clearTimeout(timer)
-  }, [upcomingCount])
+  // The page's static column (same view, see `page-queue.ts`) stays until
+  // the live queue holds the page's seed.
+  const isLive = useHandOver(PRERENDER_SELECTOR, rows.upcoming.length > 0)
   useSyncExternalStore(
     subscribeQueueRemaining,
     getQueueRemainingVersion,
@@ -54,6 +49,7 @@ export function QueueColumn() {
     remaining > 0
       ? `Loading more as you watch · ${remaining} more ${getNoun(currentItem?.kind, remaining)}`
       : undefined
+  if (!isLive) return null
   return (
     <QueueColumnView
       {...rows}

@@ -14,7 +14,6 @@
  * @see {@link module:lib/db/schemas/anime-relations.animeStaff} for production credits
  */
 import {
-  index,
   integer,
   pgTable,
   serial,
@@ -22,6 +21,7 @@ import {
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
+import { searchFoldIndex } from './search-fold-index'
 
 /**
  * Staff member profile (`staff` table) keyed by MyAnimeList ID.
@@ -52,7 +52,7 @@ export const staff = pgTable(
     /** Id de persona en AniList cuando el rol es de voz (distingue del actor). */
     voiceActorMalId: integer('voice_actor_mal_id'),
   },
-  (t) => [index('staff_name_trgm_idx').using('gin', t.name.op('gin_trgm_ops'))]
+  (t) => [searchFoldIndex('staff_name_fold_trgm_idx', t.name)]
 )
 
 /**

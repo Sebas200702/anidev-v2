@@ -11,6 +11,7 @@ import {
   mangaChaptersResponseSchema,
   mangaPagesResponseSchema,
 } from '@manga/schemas/manga-chapters-schema'
+import { parseChapterId } from '@manga/utils/manga-chapter-id'
 import type {
   ChapterRef,
   MangaChapterInfo,
@@ -34,6 +35,10 @@ export interface ApiMangaSourceOptions {
 const defaultSleep = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms))
 
+/** Without a language the server picks the best one. */
+const toLanguageQuery = (language: string): string =>
+  language ? `?lang=${encodeURIComponent(language)}` : ''
+
 /** Reads chapters and pages from the manga API of this app. */
 export class ApiMangaSource implements MangaSource {
   readonly id = API_MANGA_SOURCE_ID
@@ -41,6 +46,7 @@ export class ApiMangaSource implements MangaSource {
   private readonly sleep: (ms: number) => Promise<void>
   private readonly maxRetries: number
   private readonly retryDelayMs: number
+  private readonly storedRefs = new Map<string, ChapterRef>()
 
   constructor(options: ApiMangaSourceOptions = {}) {
     this.request = options.fetch ?? ((...args) => fetch(...args))
@@ -58,7 +64,7 @@ export class ApiMangaSource implements MangaSource {
     mangaId: string,
     language: string
   ): Promise<MangaChapterInfo[]> {
-    const query = `?lang=${encodeURIComponent(language)}`
+    const query = toLanguageQuery(language)
     const state = await this.fetchChapters(
       `/api/manga/${mangaId}/chapters${query}`
     )
@@ -74,12 +80,26 @@ export class ApiMangaSource implements MangaSource {
   }
 
   async getPages(ref: ChapterRef): Promise<MangaPage[]> {
+    const isNumbered = parseChapterId(ref.chapterId)?.kind === 'numbered'
+    const query = isNumbered ? toLanguageQuery(ref.language) : ''
     const json = await this.getJson(
-      `/api/manga/${ref.mangaId}/chapters/${ref.chapterId}/pages`
+      `/api/manga/${ref.mangaId}/chapters/${ref.chapterId}/pages${query}`
     )
     const parsed = mangaPagesResponseSchema.safeParse(json)
     if (!parsed.success || !parsed.data.data) return []
+    const { chapter } = parsed.data.data
+    if (isNumbered && chapter) {
+      this.storedRefs.set(`${ref.mangaId}:${ref.chapterId}`, {
+        mangaId: ref.mangaId,
+        chapterId: String(chapter.id),
+        language: chapter.language,
+      })
+    }
     return [...parsed.data.data.pages].sort((a, b) => a.index - b.index)
+  }
+
+  getStoredRef(ref: ChapterRef): ChapterRef | undefined {
+    return this.storedRefs.get(`${ref.mangaId}:${ref.chapterId}`)
   }
 
   private async fetchChapters(url: string) {

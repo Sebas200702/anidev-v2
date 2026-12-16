@@ -3,6 +3,7 @@
  *
  * @module domains/manga/schemas/manga-chapters-schema
  */
+import { parseChapterId } from '@manga/utils/manga-chapter-id'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 import { int32IdSchema } from '@shared/schemas/query-schema'
 import { z } from 'zod'
@@ -15,6 +16,9 @@ export const mangaChapterItemSchema = z.object({
   title: z.string().nullable(),
   pageCount: z.number().nullable(),
   providers: z.array(z.string()),
+  volume: z.number().nullable().optional(),
+  publishedAt: z.string().nullable().optional(),
+  thumbnailUrl: z.string().optional(),
 })
 
 /** Chapter list of one language plus the hydration flag. */
@@ -52,10 +56,25 @@ export const mangaPagesStateSchema = z.object({
   pages: z.array(z.object({ index: z.number(), url: z.string() })),
 })
 
-/** **Request schema** for `GET /api/manga/:malId/chapters/:chapterId/pages`. */
+const chapterIdSchema = z.string().transform((value, context) => {
+  const parsed = parseChapterId(value)
+  if (parsed) return parsed
+  context.addIssue({ code: 'custom', message: 'Invalid chapter id' })
+  return z.NEVER
+})
+
+/**
+ * **Request schema** for `GET /api/manga/:malId/chapters/:chapterId/pages`.
+ *
+ * `chapterId` is a stored id or a numbered one (`n12`); `lang` is the language
+ * preferred for a numbered one.
+ */
 export const getMangaPagesSchema = z.object({
-  params: z.object({ malId: int32IdSchema, chapterId: int32IdSchema }),
-  query: z.object({}).optional().default({}),
+  params: z.object({ malId: int32IdSchema, chapterId: chapterIdSchema }),
+  query: z
+    .object({ lang: z.string().trim().min(2).max(12).optional() })
+    .optional()
+    .default({}),
   body: z.unknown().optional(),
 })
 

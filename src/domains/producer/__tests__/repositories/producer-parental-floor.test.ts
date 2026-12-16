@@ -38,11 +38,12 @@ describe('safeCreditsSql', () => {
 })
 
 describe('producerListFromSql', () => {
-  it('escapes LIKE wildcards of the title search', () => {
-    const { params } = renderWhere(
-      producerListFromSql({ query: '100%_x\\' } as never)
+  it('folds the title search and never lets wildcards through', () => {
+    const { sql, params } = renderWhere(
+      producerListFromSql({ query: 'Gainax 100%_x\\' } as never)
     )
-    expect(params).toContain('%100\\%\\_x\\\\%')
+    expect(sql).toContain('search_fold(t.title) LIKE')
+    expect(params).toContain('%gainax 100 x%')
   })
 
   it('applies the floor to the credits it counts', () => {

@@ -5,6 +5,7 @@
  */
 export { buildSearchPath, canonicalSearchPath } from './build'
 export { legacyQueryToSearchState } from './legacy'
+export { mergeQueryIntoSearchState } from './merge'
 export { parseSearchPath } from './parse'
 export type {
   SearchParseResult,
@@ -14,4 +15,5 @@ export type {
   SearchUrlKey,
   SearchUrlState,
 } from './types'
+export { getYearRangeLabel } from './year-range'
 export { normalizeFacet, slugify } from './slug'

@@ -6,7 +6,9 @@
  * @module domains/player/__tests__/components/fullscreen-episode-bar
  */
 import { EpisodeFullscreenBar } from '@player/components/EpisodeFullscreenBar'
-import { prefsPanelStore } from '@player/services/prefs-panel'
+import { EpisodeOverlay } from '@player/components/EpisodeOverlay'
+import { playbackControls } from '@player/services/coordinator'
+import { settingsAsideStore } from '@player/services/settings-aside'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { MediaItem } from '@player/types'
 import { act } from 'react'
@@ -55,7 +57,7 @@ beforeEach(async () => {
     ]),
     prefs: { ...state.prefs, volume: 0.8, isMuted: false },
   }))
-  prefsPanelStore.setState({ isOpen: false })
+  settingsAsideStore.setState({ isOpen: false, stack: [] })
   await act(async () => root.render(<EpisodeFullscreenBar target={host} />))
 })
 
@@ -103,8 +105,36 @@ describe('EpisodeFullscreenBar', () => {
     expect(host.querySelector('[data-fullscreen-queue]')).toBeNull()
   })
 
-  it('Preferences opens the preferences panel', async () => {
-    await press('Preferences')
-    expect(prefsPanelStore.getState().isOpen).toBe(true)
+  it('Settings opens the settings aside', async () => {
+    await press('Settings')
+    expect(settingsAsideStore.getState().isOpen).toBe(true)
+  })
+
+  it('on a phone, a tap on the picture never pauses', async () => {
+    vi.spyOn(window, 'matchMedia').mockReturnValue({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    } as unknown as MediaQueryList)
+    playerStore.setState((s) => ({
+      playback: { ...s.playback, status: 'playing' },
+    }))
+    await act(async () => root.unmount())
+    root = createRoot(host)
+    await act(async () =>
+      root.render(
+        <>
+          <EpisodeOverlay target={host} links={{}} isFullscreen />
+          <EpisodeFullscreenBar target={host} />
+        </>
+      )
+    )
+    expect(host.querySelector('[aria-label="Play or pause"]')).toBeNull()
+    await press('Hide controls')
+    expect(playbackControls.toggle).not.toHaveBeenCalled()
+    await press('Show controls')
+    await press('Pause')
+    expect(playbackControls.toggle).toHaveBeenCalledOnce()
+    vi.restoreAllMocks()
   })
 })

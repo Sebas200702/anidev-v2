@@ -33,12 +33,12 @@ const textNode = (value: string, marks: Marks): RichTextNode => ({
 const mergeText = (nodes: RichInline[]): RichInline[] => {
   const merged: RichInline[] = []
   for (const node of nodes) {
-    const last = merged[merged.length - 1]
+    const last = merged.at(-1)
     if (
       node.type === 'text' &&
       last?.type === 'text' &&
-      !node.bold === !last.bold &&
-      !node.italic === !last.italic
+      Boolean(node.bold) === Boolean(last.bold) &&
+      Boolean(node.italic) === Boolean(last.italic)
     ) {
       last.value += node.value
     } else {
@@ -107,6 +107,131 @@ const toLink = (
   return { type: 'link', href: safe.href, internal: safe.internal, children }
 }
 
+type Delimiter = '**' | '*' | '_'
+
+interface ParseCtx {
+  src: string
+  marks: Marks
+  depth: number
+  inLink: boolean
+  closers: Record<Delimiter, number[]>
+  brackets: Map<number, number>
+  cursor: Record<Delimiter, number>
+  spoilerOpen: boolean
+  out: RichInline[]
+  buffer: string
+}
+
+const flushText = (ctx: ParseCtx): void => {
+  if (ctx.buffer !== '') ctx.out.push(textNode(ctx.buffer, ctx.marks))
+  ctx.buffer = ''
+}
+
+/** First closer of `delimiter` at or after `min`. */
+const nextCloser = (
+  ctx: ParseCtx,
+  delimiter: Delimiter,
+  min: number
+): number => {
+  const list = ctx.closers[delimiter]
+  while (
+    ctx.cursor[delimiter] < list.length &&
+    list[ctx.cursor[delimiter]] < min
+  ) {
+    ctx.cursor[delimiter] += 1
+  }
+  return list[ctx.cursor[delimiter]] ?? -1
+}
+
+const tryParseBold = (ctx: ParseCtx, i: number): number | undefined => {
+  if (ctx.src[i] !== '*' || ctx.src[i + 1] !== '*') return undefined
+  const end = isSpace(ctx.src[i + 2]) ? -1 : nextCloser(ctx, '**', i + 3)
+  if (end > 0) {
+    flushText(ctx)
+    ctx.out.push(
+      ...parseInline(
+        ctx.src.slice(i + 2, end),
+        { ...ctx.marks, bold: true },
+        ctx.depth + 1,
+        ctx.inLink
+      )
+    )
+    return end + 2
+  }
+  ctx.buffer += '**'
+  return i + 2
+}
+
+const tryParseItalic = (ctx: ParseCtx, i: number): number | undefined => {
+  const char = ctx.src[i]
+  const next = ctx.src[i + 1]
+  const prev = ctx.src[i - 1]
+  const isStar = char === '*' && !isSpace(next) && prev !== '*'
+  const isUnder = char === '_' && !isSpace(next) && !isWord(prev)
+  if (!isStar && !isUnder) return undefined
+  const end = nextCloser(ctx, char as '*' | '_', i + 2)
+  if (end <= 0) return undefined
+  flushText(ctx)
+  ctx.out.push(
+    ...parseInline(
+      ctx.src.slice(i + 1, end),
+      { ...ctx.marks, italic: true },
+      ctx.depth + 1,
+      ctx.inLink
+    )
+  )
+  return end + 1
+}
+
+const tryParseSpoiler = (ctx: ParseCtx, i: number): number | undefined => {
+  if (ctx.src[i] !== '~' || ctx.src[i + 1] !== '!' || !ctx.spoilerOpen) {
+    return undefined
+  }
+  const end = ctx.src.indexOf('!~', i + 2)
+  if (end >= 0) return end + 2
+  ctx.spoilerOpen = false
+  return undefined
+}
+
+const tryParseLink = (ctx: ParseCtx, i: number): number | undefined => {
+  if (ctx.src[i] !== '[' || ctx.inLink) return undefined
+  const close = ctx.brackets.get(i)
+  if (close === undefined || ctx.src[close + 1] !== '(') return undefined
+  const targetEnd = findTargetEnd(ctx.src, close + 1)
+  if (targetEnd <= 0) return undefined
+  const link = toLink(
+    parseInline(
+      ctx.src.slice(i + 1, close),
+      { ...ctx.marks },
+      ctx.depth + 1,
+      true
+    ),
+    ctx.src.slice(close + 2, targetEnd)
+  )
+  if (!link) return undefined
+  flushText(ctx)
+  ctx.out.push(link)
+  return targetEnd + 1
+}
+
+const stepInline = (ctx: ParseCtx, i: number): number => {
+  if (ctx.src[i] === '\n') {
+    flushText(ctx)
+    ctx.out.push(ctx.inLink ? textNode(' ', ctx.marks) : { type: 'break' })
+    return i + 1
+  }
+  if (ctx.depth < RICH_TEXT_MAX_DEPTH) {
+    const next =
+      tryParseBold(ctx, i) ??
+      tryParseItalic(ctx, i) ??
+      tryParseSpoiler(ctx, i) ??
+      tryParseLink(ctx, i)
+    if (next !== undefined) return next
+  }
+  ctx.buffer += ctx.src[i]
+  return i + 1
+}
+
 /**
  * Parses the inline syntax of one paragraph.
  *
@@ -121,92 +246,22 @@ export const parseInline = (
   depth = 0,
   inLink = false
 ): RichInline[] => {
-  const out: RichInline[] = []
-  const closers = indexClosers(src)
-  const brackets = indexBrackets(src)
-  const cursor = { '**': 0, '*': 0, _: 0 }
-  let spoilerOpen = true
-  let buffer = ''
-  const flush = () => {
-    if (buffer !== '') out.push(textNode(buffer, marks))
-    buffer = ''
+  const ctx: ParseCtx = {
+    src,
+    marks,
+    depth,
+    inLink,
+    closers: indexClosers(src),
+    brackets: indexBrackets(src),
+    cursor: { '**': 0, '*': 0, _: 0 },
+    spoilerOpen: true,
+    out: [],
+    buffer: '',
   }
-  /** First closer of `delimiter` at or after `min`. */
-  const closer = (delimiter: keyof typeof cursor, min: number): number => {
-    const list = closers[delimiter]
-    while (cursor[delimiter] < list.length && list[cursor[delimiter]] < min)
-      cursor[delimiter] += 1
-    return list[cursor[delimiter]] ?? -1
-  }
-  const nested = (slice: string, extra: Marks, link = inLink) =>
-    parseInline(slice, { ...marks, ...extra }, depth + 1, link)
-
   let i = 0
   while (i < src.length) {
-    const char = src[i]
-    const next = src[i + 1]
-    if (char === '\n') {
-      flush()
-      out.push(inLink ? textNode(' ', marks) : { type: 'break' })
-      i += 1
-      continue
-    }
-    if (depth < RICH_TEXT_MAX_DEPTH) {
-      if (char === '*' && next === '*') {
-        const end = isSpace(src[i + 2]) ? -1 : closer('**', i + 3)
-        if (end > 0) {
-          flush()
-          out.push(...nested(src.slice(i + 2, end), { bold: true }))
-          i = end + 2
-        } else {
-          buffer += '**'
-          i += 2
-        }
-        continue
-      }
-      if (
-        (char === '*' && !isSpace(next) && src[i - 1] !== '*') ||
-        (char === '_' && !isSpace(next) && !isWord(src[i - 1]))
-      ) {
-        const end = closer(char, i + 2)
-        if (end > 0) {
-          flush()
-          out.push(...nested(src.slice(i + 1, end), { italic: true }))
-          i = end + 1
-          continue
-        }
-      }
-      if (char === '~' && next === '!' && spoilerOpen) {
-        const end = src.indexOf('!~', i + 2)
-        if (end >= 0) {
-          i = end + 2
-          continue
-        }
-        spoilerOpen = false
-      }
-      if (char === '[' && !inLink) {
-        const close = brackets.get(i)
-        if (close !== undefined && src[close + 1] === '(') {
-          const targetEnd = findTargetEnd(src, close + 1)
-          const link =
-            targetEnd > 0
-              ? toLink(
-                  nested(src.slice(i + 1, close), {}, true),
-                  src.slice(close + 2, targetEnd)
-                )
-              : undefined
-          if (link) {
-            flush()
-            out.push(link)
-            i = targetEnd + 1
-            continue
-          }
-        }
-      }
-    }
-    buffer += char
-    i += 1
+    i = stepInline(ctx, i)
   }
-  flush()
-  return mergeText(out)
+  flushText(ctx)
+  return mergeText(ctx.out)
 }

@@ -4,9 +4,12 @@
  *
  * @module domains/player/__tests__/engines/episode
  */
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   createDocumentPip,
+  createEpisodePip,
+  PIP_ENTER_EVENT,
+  PIP_LEAVE_EVENT,
   getPipWindowSize,
   hasDocumentPip,
   type PipWindowLike,
@@ -25,12 +28,12 @@ const fakeWindow = () => {
 const setup = (isPlaying = true) => {
   const { win, handlers } = fakeWindow()
   const calls: string[] = []
-  const video = {
+  const video = Object.assign(new EventTarget(), {
     paused: !isPlaying,
     videoWidth: 1920,
     videoHeight: 1080,
     play: vi.fn(async () => calls.push('play')),
-  }
+  })
   const requestWindow = vi.fn(async () => win)
   const pip = createDocumentPip({
     api: { requestWindow },
@@ -106,5 +109,53 @@ describe('createDocumentPip', () => {
     requestWindow.mockRejectedValueOnce(new Error('no gesture'))
     await expect(pip.open()).resolves.toBe(false)
     expect(pip.isOpen()).toBe(false)
+  })
+})
+
+describe('createDocumentPip events', () => {
+  it('announces on the video when the window opens and when it closes', async () => {
+    const { pip, video, handlers } = setup()
+    const seen: string[] = []
+    video.addEventListener(PIP_ENTER_EVENT, () => seen.push('enter'))
+    video.addEventListener(PIP_LEAVE_EVENT, () => seen.push('leave'))
+    await pip.open()
+    expect(seen).toEqual(['enter'])
+    handlers.get('pagehide')?.()
+    expect(seen).toEqual(['enter', 'leave'])
+  })
+})
+
+vi.mock('@player/engines/episode/pip/ui', () => ({
+  buildPipUi: () => ({
+    stage: { prepend: (node: Element) => stageNodes.push(node) },
+    dispose: () => undefined,
+  }),
+}))
+const stageNodes: Element[] = []
+
+describe('createEpisodePip', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('never moves the video into the window hidden by the enhancer', async () => {
+    const { win } = fakeWindow()
+    vi.stubGlobal('window', {
+      documentPictureInPicture: { requestWindow: async () => win },
+    })
+    const classes = new Set(['opacity-0', 'size-full'])
+    const el = Object.assign(new EventTarget(), {
+      paused: true,
+      videoWidth: 0,
+      videoHeight: 0,
+      play: async () => undefined,
+      classList: {
+        remove: (name: string) => classes.delete(name),
+        contains: (name: string) => classes.has(name),
+      },
+    })
+    const pip = createEpisodePip(el as never, () => null)
+    await pip?.open()
+    expect(stageNodes).toContain(el)
+    expect(classes.has('opacity-0')).toBe(false)
+    expect(classes.has('size-full')).toBe(true)
   })
 })

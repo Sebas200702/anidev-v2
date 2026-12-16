@@ -18,6 +18,7 @@ import {
   mapFilteredMediaAssets,
   mapIndexedMediaAsset,
 } from '@media/mappers/media-assets'
+import { MediaType } from '@media/types/media-types'
 import type { MediaAsset, SemanticMediaPath } from '@media/types/media-types'
 import { isProviderPlaceholderUrl } from '@media/utils/provider-placeholder'
 import {
@@ -70,7 +71,10 @@ export const resolveMediaCandidates = async (
     mediaSize: params.mediaSize,
     source,
   })
-  const picked = mapIndexedMediaAsset(filtered, params.mediaId)
+  // A `volume` index is the volume number, already resolved to its cover.
+  const index =
+    params.mediaType === MediaType.VOLUME ? undefined : params.mediaId
+  const picked = mapIndexedMediaAsset(filtered, index)
   if (!picked) return [toPlaceholderAsset(params, width)]
 
   const seen = new Set<string>()

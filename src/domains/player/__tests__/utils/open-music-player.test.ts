@@ -9,6 +9,10 @@ import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { getItemRoute } from '@player/utils/item-route'
 import { createMusicItem } from '@player/utils/music-item'
+import {
+  endDockHandoff,
+  isDockHandoffPending,
+} from '@player/utils/dock-handoff'
 import { openMusicPlayer } from '@player/utils/open-music-player'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -22,9 +26,20 @@ beforeEach(() => {
   playerStore.setState(createInitialState(), true)
   vi.restoreAllMocks()
   navigate.mockClear()
+  endDockHandoff()
 })
 
 describe('openMusicPlayer', () => {
+  it('hands the song to its player page, with no mini-player in between', () => {
+    openMusicPlayer(song, at('/anime/1/x/music'))
+    expect(isDockHandoffPending()).toBe(true)
+  })
+
+  it('starts no handoff when already on the song page', () => {
+    openMusicPlayer(song, at('/music/7/yuusha'))
+    expect(isDockHandoffPending()).toBe(false)
+  })
+
   it('plays the song now and navigates to its page', () => {
     expect(openMusicPlayer(song, at('/anime/1/x/music'))).toBe(true)
     expect(current()).toMatchObject({ kind: 'music', resourceId: 'music:7' })

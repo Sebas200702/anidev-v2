@@ -107,3 +107,21 @@ export const buildYearBars = (
   }))
   return { years, undatedThemes }
 }
+
+/**
+ * Free-text biography of a staff `about`: every line that is not a
+ * `Key: value` fact (birth name, social handles…), joined with spaces.
+ *
+ * @returns The text, or `null` when the about only holds facts
+ * @example
+ * extractArtistBio('X: @duo\n\nA duo.') // 'A duo.'
+ */
+export const extractArtistBio = (about: string | null): string | null => {
+  if (!about) return null
+  const text = about
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== '' && !ABOUT_FACT_LINE.test(line))
+    .join(' ')
+  return text || null
+}

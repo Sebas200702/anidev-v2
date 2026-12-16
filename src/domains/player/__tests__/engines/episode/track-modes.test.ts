@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   enforceSingleSubtitleTrack,
+  guardSingleSubtitleTrack,
   swapSubtitleMode,
 } from '@player/engines/episode/languages/track-modes'
 
@@ -70,5 +71,74 @@ describe('swapSubtitleMode', () => {
     ])
     swapSubtitleMode(tracks, 'showing', 'hidden')
     expect(tracks[0]?.mode).toBe('hidden')
+  })
+})
+
+describe('guardSingleSubtitleTrack', () => {
+  const list = (tracks: ReturnType<typeof track>[]) => {
+    const listeners = new Map<string, () => void>()
+    return Object.assign([...tracks], {
+      addEventListener: (type: string, fn: () => void) =>
+        void listeners.set(type, fn),
+      removeEventListener: (type: string) => void listeners.delete(type),
+      fire: (type: string) => listeners.get(type)?.(),
+      has: (type: string) => listeners.has(type),
+    })
+  }
+
+  it('disables a track the browser turned on by itself', () => {
+    const tracks = list([
+      track('subtitles', 'Español', 'hidden'),
+      track('subtitles', 'English', 'disabled'),
+    ])
+    guardSingleSubtitleTrack(
+      tracks,
+      () => 'Español',
+      () => false
+    )
+    tracks[1]!.mode = 'showing'
+    tracks.fire('change')
+    expect(tracks.map(({ mode }) => mode)).toEqual(['hidden', 'disabled'])
+  })
+
+  it('keeps the chosen track hidden so only our overlay draws it', () => {
+    const tracks = list([track('subtitles', 'Español', 'disabled')])
+    guardSingleSubtitleTrack(
+      tracks,
+      () => 'Español',
+      () => false
+    )
+    tracks[0]!.mode = 'showing'
+    tracks.fire('change')
+    expect(tracks[0]?.mode).toBe('hidden')
+  })
+
+  it('lets the browser draw the chosen track while native picture-in-picture runs', () => {
+    const tracks = list([track('subtitles', 'Español', 'showing')])
+    guardSingleSubtitleTrack(
+      tracks,
+      () => 'Español',
+      () => true
+    )
+    tracks.fire('change')
+    expect(tracks[0]?.mode).toBe('showing')
+  })
+
+  it('follows the label as it changes and stops when disposed', () => {
+    const tracks = list([
+      track('subtitles', 'Español', 'disabled'),
+      track('subtitles', 'English', 'showing'),
+    ])
+    let label: string | null = 'Español'
+    const stop = guardSingleSubtitleTrack(
+      tracks,
+      () => label,
+      () => false
+    )
+    label = 'English'
+    tracks.fire('addtrack')
+    expect(tracks.map(({ mode }) => mode)).toEqual(['disabled', 'hidden'])
+    stop()
+    expect(tracks.has('change')).toBe(false)
   })
 })

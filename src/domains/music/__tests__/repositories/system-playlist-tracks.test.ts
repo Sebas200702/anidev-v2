@@ -33,18 +33,19 @@ const awaitedQueue = (results: unknown[]) => () => {
   return chain
 }
 const { POPULAR_MIN_PLAYED_TRACKS } = await import('@music/play-constants')
-const { musicResolution } = await import('@db/schemas/music')
+const { musicVersion } = await import('@db/schemas/music')
 const { systemPlaylistTracksRepository, playableTrackFilter } = await import(
   '@music/repositories/system-playlist-tracks'
 )
 
 describe('system-playlist-tracks repository', () => {
-  it('only lists tracks that have a music_resolution row', () => {
+  it('lists tracks that have a theme version (files resolve on demand)', () => {
     const { chain, calls } = chainRecording([])
     select.mockReturnValueOnce(chain)
     playableTrackFilter()
     expect(select).toHaveBeenCalled()
-    expect(calls.innerJoin?.[0]).toBe(musicResolution)
+    expect(calls.from?.[0]).toBe(musicVersion)
+    expect(calls.innerJoin).toBeUndefined()
   })
 
   it('maps rows to ordered music ids', async () => {

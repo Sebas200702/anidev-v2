@@ -43,10 +43,7 @@ import {
   isUpstreamHostAllowed,
   mergeRowHeaders,
 } from '../../hosts'
-import {
-  normalizeSubtitleLanguage,
-  resolveSourceLanguageMetadata,
-} from '../../languages'
+import { resolveSourceLanguageMetadata } from '../../languages'
 import {
   classifyStreamKind,
   normalizeToWebVtt,
@@ -60,7 +57,6 @@ import {
 import {
   mintStoryboardUrl,
   mintStreamUrl,
-  mintSubtitleUrl,
   verifyStreamSignature,
 } from '../../signing'
 import { streamNotConfigured, streamSourceNotFound } from '../../errors'
@@ -86,6 +82,7 @@ import {
   loadSubRequestSourceRow,
   serveWithSourceRefresh,
 } from './source-row'
+import { mintEpisodeSubtitles } from './subtitles'
 import { rankWithAlternatives } from './util'
 
 const MANIFEST_SEGMENTS = 3
@@ -306,33 +303,6 @@ const collectPlayableSources = async (
   }
 }
 
-const mintEpisodeSubtitles = (
-  primarySourceId: string | undefined,
-  subtitleRows: Awaited<
-    ReturnType<typeof episodeSourceRepository.getEpisodeSubtitlesByEpisodeId>
-  >
-): EpisodePlaybackSubtitle[] => {
-  if (primarySourceId === undefined) return []
-  const seen = new Set<string>()
-  const subtitles: EpisodePlaybackSubtitle[] = []
-
-  for (const row of subtitleRows) {
-    const normalized = normalizeSubtitleLanguage(row.language)
-    if (!normalized) continue
-    const { code, label } = normalized
-    if (seen.has(code)) continue
-    seen.add(code)
-    subtitles.push({
-      id: row.id,
-      language: code,
-      label,
-      url: mintSubtitleUrl(primarySourceId, row.src),
-    })
-  }
-
-  return subtitles
-}
-
 /**
  * Public streaming operations consumed by the API route.
  */
@@ -419,7 +389,11 @@ export const streamingService = {
         sourceRows,
         subtitleRows.length > 0
       )
-      const subtitles = mintEpisodeSubtitles(primarySourceId, subtitleRows)
+      const subtitles = mintEpisodeSubtitles(
+        [...sub, ...dub],
+        primarySourceId,
+        subtitleRows
+      )
       return { sub, dub, subtitles }
     } catch (error) {
       if (

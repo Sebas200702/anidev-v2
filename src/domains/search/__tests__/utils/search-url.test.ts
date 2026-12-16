@@ -69,6 +69,19 @@ describe('parseSearchPath', () => {
     })
   })
 
+  it('parses an inclusive year range and keeps the single year', () => {
+    const range = parse('/search/manga/genre-mystery/from-2020/to-2025')
+    expect(range.ok && range.state).toMatchObject({
+      yearFrom: 2020,
+      yearTo: 2025,
+    })
+    const open = parse('/search/music/from-2013')
+    expect(open.ok && open.state).toMatchObject({ yearFrom: 2013 })
+    const single = parse('/search/anime/year-2002')
+    expect(single.ok && single.state).toMatchObject({ year: 2002 })
+    expect(single.ok && single.state.yearFrom).toBeUndefined()
+  })
+
   it.each([
     ['unknown type', '/search/podcasts/q-a'],
     ['unknown key', '/search/anime/mood-sad'],
@@ -77,6 +90,9 @@ describe('parseSearchPath', () => {
     ['bad page', '/search/anime/page-0'],
     ['bad score', '/search/anime/score-11'],
     ['bad season', '/search/anime/season-monsoon'],
+    ['range start after its end', '/search/anime/from-2020/to-2010'],
+    ['bad range year', '/search/anime/from-1800'],
+    ['range on a catalog without years', '/search/staff/from-2000'],
     ['relevance sort without query', '/search/anime/sort-relevance'],
     [
       'facet a catalog does not filter on',

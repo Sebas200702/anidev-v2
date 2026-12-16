@@ -13,7 +13,7 @@ import { buildChapterHref } from '@manga/utils/manga-chapter-href'
 interface Props {
   malId: number
   /** Oldest chapter, target of "Start at chapter N". */
-  oldest?: { id: number; number: number }
+  oldest?: { id: number | string; number: number }
 }
 
 const { malId, oldest } = Astro.props as Props

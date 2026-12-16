@@ -8,7 +8,7 @@
  * characters, people, artists, studios, magazines). The content row overlaps
  * the banner; the banner is the LCP image and decorative (`alt=""`) because
  * the title is the page's only `h1`. `imageShape` picks the crop: `poster`
- * (2:3 covers), `portrait` (3:4), `round` (avatars) or `logo` (contained on a
+ * (2:3 covers), `portrait` (3:4), `square` (song art), `round` (avatars) or `logo` (contained on a
  * plate). The `actions` slot holds the buttons; the stat box hides without a
  * `stat`. Without a `backdropUrl` (callers pass a URL only for an image that
  * exists) the entity's own `imageUrl` is enlarged, cropped to the top and
@@ -24,16 +24,14 @@
  * ```
  */
 import Picture from '@components/picture/picture.astro'
-import { IconStarFilled } from '@tabler/icons-react'
 import { toLqipUrl, toMediaSrcSet } from '@utils/media-variant'
 import {
-  ENTITY_BANNER_ART_WIDTHS,
-  ENTITY_BANNER_SIZES,
-  ENTITY_BANNER_WIDTHS,
   ENTITY_IMAGE_SHAPES,
   ENTITY_IMAGE_SIZES,
   ENTITY_IMAGE_WIDTHS,
 } from './constants'
+import EntityHeroBanner from './entity-hero-banner.astro'
+import EntityHeroStat from './entity-hero-stat.astro'
 import type { EntityHeroProps as Props } from './types'
 
 const {
@@ -51,24 +49,8 @@ const {
 const shape = ENTITY_IMAGE_SHAPES[imageShape]
 const isBackdropArt = !backdropUrl && !!imageUrl && imageShape !== 'logo'
 const bannerUrl = backdropUrl ?? (isBackdropArt ? imageUrl : undefined)
-const bannerWidths = isBackdropArt ? ENTITY_BANNER_ART_WIDTHS : ENTITY_BANNER_WIDTHS
 ---
 
-{
-  /* Same candidates as the <Picture>s below, so the preloaded copy is the one drawn. */
-}
-{
-  bannerUrl && (
-    <link
-      rel="preload"
-      as="image"
-      href={bannerUrl}
-      imagesrcset={toMediaSrcSet(bannerUrl, bannerWidths)}
-      imagesizes={ENTITY_BANNER_SIZES}
-      fetchpriority="high"
-    />
-  )
-}
 {
   imageUrl && (
     <link
@@ -82,43 +64,7 @@ const bannerWidths = isBackdropArt ? ENTITY_BANNER_ART_WIDTHS : ENTITY_BANNER_WI
   )
 }
 <header class="relative">
-  <div
-    class:list={[
-      'relative h-56 w-full overflow-hidden md:h-[340px]',
-      bannerUrl
-        ? 'bg-surface-raised'
-        : 'from-brand-900/50 via-surface-raised to-surface-raised bg-linear-to-br',
-    ]}
-  >
-    {
-      bannerUrl ? (
-        <Picture
-          imageUrl={bannerUrl}
-          smallImageUrl={toLqipUrl(bannerUrl)}
-          sizes={ENTITY_BANNER_SIZES}
-          widths={bannerWidths}
-          imageStyles={
-            isBackdropArt
-              ? 'h-full w-full scale-125 opacity-60 blur-md'
-              : 'h-full w-full'
-          }
-          fit={isBackdropArt ? 'object-cover object-top' : undefined}
-          alt=""
-          isBanner
-        />
-      ) : (
-        <div
-          aria-hidden="true"
-          class="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0_14px,color-mix(in_oklab,var(--color-brand-400)_9%,transparent)_14px_15px)] mask-[linear-gradient(to_bottom_right,black,transparent_75%)]"
-        />
-      )
-    }
-    <div
-      aria-hidden="true"
-      class="from-surface via-surface/70 absolute inset-0 bg-linear-to-t to-transparent"
-    >
-    </div>
-  </div>
+  <EntityHeroBanner bannerUrl={bannerUrl} isBackdropArt={isBackdropArt} />
   <div
     class="page-gutter relative -mt-10 flex flex-col gap-6 md:-mt-40 md:flex-row md:items-end"
   >
@@ -163,26 +109,6 @@ const bannerWidths = isBackdropArt ? ENTITY_BANNER_ART_WIDTHS : ENTITY_BANNER_WI
         <slot name="actions" />
       </div>
     </div>
-    {
-      stat && (
-        <div class="border-border-strong bg-surface-raised shadow-hard-sm rounded-editorial flex shrink-0 flex-col items-end gap-1 border-2 px-4 py-2.5 md:self-end md:px-5 md:py-3">
-          <p class="plate-label">{stat.label}</p>
-          <p class="font-heading text-on-surface flex items-center gap-2 text-3xl leading-none font-bold md:text-4xl">
-            {stat.isScore && (
-              <IconStarFilled
-                aria-hidden="true"
-                className="text-warning size-7 shrink-0"
-              />
-            )}
-            {stat.value}
-          </p>
-          {stat.note && (
-            <p class="font-label text-editorial-ink text-xs font-bold tracking-[0.2em] uppercase">
-              {stat.note}
-            </p>
-          )}
-        </div>
-      )
-    }
+    {stat && <EntityHeroStat stat={stat} />}
   </div>
 </header>

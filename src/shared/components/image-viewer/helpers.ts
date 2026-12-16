@@ -52,6 +52,13 @@ export const pinchZoom = (
   return clampZoom(startZoom * (distance / startDistance))
 }
 
+/** Distance between the first two pointers (px), 0 with fewer. */
+export const spread = (points: Point[]): number => {
+  const [first, second] = points
+  if (!first || !second) return 0
+  return Math.hypot(first.x - second.x, first.y - second.y)
+}
+
 /** Double click / tap: fitted → close-up, anything zoomed → fitted. */
 export const toggleZoom = (zoom: number): number =>
   zoom > MIN_ZOOM ? MIN_ZOOM : DOUBLE_TAP_ZOOM

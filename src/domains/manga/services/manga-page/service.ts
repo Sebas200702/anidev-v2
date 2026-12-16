@@ -6,13 +6,17 @@
 import { animeRelatedService } from '@anime/services/anime-related'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { mangaDetailCacheKeys } from '@manga/cache/manga-detail'
+import { mapMangaGallery } from '@manga/mappers/manga-gallery'
+import type { MangaGalleryItem } from '@manga/mappers/manga-gallery'
 import { classifyMangaRelations } from '@manga/mappers/manga-related'
 import type { MangaRelatedWork } from '@manga/mappers/manga-related'
 import { mapMangaCharacters, mapMangaStaff } from '@manga/mappers/manga-page'
+import { mangaCatalogRepository } from '@manga/repositories/manga-catalog'
 import { mangaRelatedRepository } from '@manga/repositories/manga-related'
 import { mangaBackdropService } from '@manga/services/manga-backdrop'
 import { mangaFullService } from '@manga/services/manga-full'
 import { withMangaDetailCache } from '@manga/services/manga-detail-rows'
+import { mangaMediaRepository } from '@media/repositories/manga-media'
 import type { AnimeCard } from '@anime/types'
 import type { MangaFullDetails } from '@manga/types'
 import type { MangaPage } from './types'
@@ -23,6 +27,14 @@ interface RelatedSection {
 }
 
 const NO_RELATED: RelatedSection = { relatedAnime: [], relatedWorks: [] }
+
+const loadMedia = async (malId: number): Promise<MangaGalleryItem[]> => {
+  const [volumes, assets] = await Promise.all([
+    mangaCatalogRepository.getVolumeCovers(malId),
+    mangaMediaRepository.getMediaByMangaId(malId),
+  ])
+  return mapMangaGallery(malId, volumes, assets)
+}
 
 const loadRelated = async (full: MangaFullDetails): Promise<RelatedSection> => {
   const rows = await mangaRelatedRepository.getRelationRows(full.malId)
@@ -54,10 +66,15 @@ export const mangaPageService = {
       mangaDetailCacheKeys.related(mangaId),
       () => loadRelated(full)
     ).catch(() => ({ value: NO_RELATED }))
-    const backdropUrl = await mangaBackdropService.getWorkBackdropUrl(
-      mangaId,
-      related.relatedAnime.map(({ malId }) => malId)
-    )
+    const [backdropUrl, publication, media] = await Promise.all([
+      mangaBackdropService.getWorkBackdropUrl(
+        mangaId,
+        related.relatedAnime.map(({ malId }) => malId)
+      ),
+      // Secondary as well: a failure only hides the publication rows.
+      mangaCatalogRepository.getPublication(mangaId).catch(() => undefined),
+      loadMedia(mangaId).catch(() => []),
+    ])
     return {
       value: {
         full,
@@ -65,6 +82,8 @@ export const mangaPageService = {
         characters: mapMangaCharacters(full.characters),
         staff: mapMangaStaff(full.staff),
         ...related,
+        media,
+        ...(publication ? { publication } : {}),
       },
       isStale,
     }

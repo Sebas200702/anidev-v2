@@ -1,0 +1,31 @@
+/**
+ * The image enhancement levels every tree that offers enhancement shares:
+ * the quick choice and, one level deeper, fine-tuning.
+ *
+ * @module domains/player/components/SettingsAside/views/enhance-views
+ */
+import type { EnhanceTicketProps } from '@player/components/EnhanceTicket'
+import { pushSettingsView } from '@player/services/settings-aside'
+import type { SettingsViewSpec } from '../types'
+import { EnhanceTune } from './EnhanceTune'
+import { EnhanceView } from './EnhanceView'
+
+export const buildEnhanceViews = (
+  enhance: Pick<EnhanceTicketProps, 'menu' | 'notice' | 'onChoose'>
+): Record<'enhance' | 'enhance-tune', SettingsViewSpec> => ({
+  enhance: {
+    title: 'Image enhancement',
+    render: () => (
+      <EnhanceView
+        menu={enhance.menu}
+        notice={enhance.notice}
+        onChoose={enhance.onChoose}
+        onTune={() => pushSettingsView('enhance-tune')}
+      />
+    ),
+  },
+  'enhance-tune': {
+    title: 'Fine-tune image',
+    render: () => <EnhanceTune />,
+  },
+})

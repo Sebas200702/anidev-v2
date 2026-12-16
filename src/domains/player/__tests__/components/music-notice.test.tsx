@@ -4,7 +4,7 @@
  * @module domains/player/__tests__/components/music-notice
  */
 import { AudioDockBarView } from '@player/components/AudioDockBar'
-import { getMusicNotice } from '@player/components/AudioDockBar/use-music-tickets'
+import { getMusicNotice } from '@player/components/AudioDockBar/use-music-bar'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -37,15 +37,15 @@ describe('music notices', () => {
     expect(getMusicNotice('video-failed')).toBe('Could not load video')
   })
 
-  it('offers Retry next to the notice when there is an action', () => {
+  it('announces the notice on the frame, not in the meta line', () => {
     const html = renderToStaticMarkup(
       <AudioDockBarView
         {...props}
         detail="Could not load video"
-        onDetailAction={{ label: 'Retry', run: noop }}
+        summary="OP · Frieren"
       />
     )
-    expect(html).toContain('Could not load video')
-    expect(html).toContain('>Retry<')
+    expect(html).toMatch(/<output[^>]*>Could not load video/)
+    expect(html).toContain('OP · Frieren')
   })
 })

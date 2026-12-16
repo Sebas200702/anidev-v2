@@ -5,15 +5,21 @@
  * @remarks
  * Portaled into the media layer's overlay slot, so it is inside the
  * fullscreen element. It hides after 3 s without pointer movement while the
- * episode plays and stays visible when paused or when a control has focus.
+ * episode plays and stays visible when paused, while the queue or the
+ * settings aside is open. Touch screens get {@link TouchControls} instead:
+ * the same model, spread over the picture.
  */
 import { CastButton } from '@player/components/CastButton'
 import {
   type EpisodeDockLinks,
   useBarModel,
 } from '@player/components/EpisodeDockBar'
+import { useIdle } from '@player/components/MusicFullscreenBar/use-idle'
 import { QueueColumn } from '@player/components/QueueColumn'
-import { useEffect, useRef, useState } from 'react'
+import { TouchControls, useIsTouch } from '@player/components/TouchControls'
+import { useEpisodeSession } from '@player/engines/episode/session'
+import { useSettingsAside } from '@player/services/settings-aside'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { EpisodeFullscreenBarView } from './EpisodeFullscreenBarView'
 import { FullscreenQueuePanel } from './FullscreenQueuePanel'
@@ -32,42 +38,46 @@ export function EpisodeFullscreenBar({
   links,
 }: EpisodeFullscreenBarProps) {
   const model = useBarModel(links)
-  const [isIdle, setIsIdle] = useState(false)
+  const isIdle = useIdle(IDLE_MS)
+  const isTouch = useIsTouch()
+  const isAsking = useEpisodeSession((state) => state.resume.prompt === 'ask')
   const [isQueueOpen, setIsQueueOpen] = useState(false)
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-
-  useEffect(() => {
-    const wake = () => {
-      setIsIdle(false)
-      clearTimeout(timer.current)
-      timer.current = setTimeout(() => setIsIdle(true), IDLE_MS)
-    }
-    wake()
-    document.addEventListener('pointermove', wake)
-    document.addEventListener('keydown', wake)
-    return () => {
-      clearTimeout(timer.current)
-      document.removeEventListener('pointermove', wake)
-      document.removeEventListener('keydown', wake)
-    }
-  }, [])
+  const isSettingsOpen = useSettingsAside((state) => state.isOpen)
 
   if (!model) return null
-  const isHidden = isIdle && model.status === 'playing' && !isQueueOpen
+  const isHidden =
+    isIdle && model.status === 'playing' && !isQueueOpen && !isSettingsOpen
+  const toggleQueue = () => setIsQueueOpen((isOpen) => !isOpen)
+  const queuePanel = isQueueOpen ? (
+    <FullscreenQueuePanel onClose={() => setIsQueueOpen(false)}>
+      <QueueColumn />
+    </FullscreenQueuePanel>
+  ) : null
+  if (isTouch)
+    return createPortal(
+      <TouchControls
+        {...model}
+        title={model.headline}
+        actions={<CastButton />}
+        isHeld={isSettingsOpen}
+        hasOwnCenter={
+          isAsking || model.status === 'loading' || model.status === 'error'
+        }
+        isQueueOpen={isQueueOpen}
+        onQueue={toggleQueue}
+        queuePanel={queuePanel}
+        onExit={model.onFullscreen}
+      />,
+      target
+    )
   return createPortal(
     <EpisodeFullscreenBarView
       {...model}
       cast={<CastButton />}
       isHidden={isHidden}
       isQueueOpen={isQueueOpen}
-      onQueue={() => setIsQueueOpen((isOpen) => !isOpen)}
-      queuePanel={
-        isQueueOpen ? (
-          <FullscreenQueuePanel onClose={() => setIsQueueOpen(false)}>
-            <QueueColumn />
-          </FullscreenQueuePanel>
-        ) : null
-      }
+      onQueue={toggleQueue}
+      queuePanel={queuePanel}
     />,
     target
   )

@@ -1,10 +1,8 @@
 /**
- * Public exports for the preferences panel.
+ * Settings sections shared by the settings aside's trees: subtitle style,
+ * shortcuts and the manga page display.
  *
  * @module domains/player/components/PrefsPanel
  */
-export { PrefsPanel } from './PrefsPanel'
-export { PrefsPanelView } from './PrefsPanelView'
-export type { PrefsPanelViewProps } from './PrefsPanelView'
-export { SectionBody } from './SectionBody'
-export type { SectionBodyProps } from './SectionBody'
+export { ShortcutsSection, SubtitlesSection } from './OtherSections'
+export { ReaderSection } from './ReaderSection'

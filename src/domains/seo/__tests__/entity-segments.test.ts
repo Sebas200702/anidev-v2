@@ -75,12 +75,14 @@ describe('entity sitemap segments', () => {
     }
   )
 
-  it('pages by id range with the shared 10k page size', async () => {
+  it('pages by id range, each closed by its boundary', async () => {
     m.manga.layout.mockResolvedValue({ boundaries: [100, 200], hasTail: true })
     await segment('manga')?.getPage(3)
-    expect(m.manga.after).toHaveBeenCalledWith(200, 10_000)
+    expect(m.manga.after).toHaveBeenCalledWith(200, 50_000, null)
+    await segment('manga')?.getPage(2)
+    expect(m.manga.after).toHaveBeenCalledWith(100, 50_000, 200)
     await segment('manga')?.getPage(1)
-    expect(m.manga.after).toHaveBeenCalledWith(null, 10_000)
+    expect(m.manga.after).toHaveBeenCalledWith(null, 50_000, 100)
     expect(m.manga.layout).toHaveBeenCalledWith(10_000)
   })
 

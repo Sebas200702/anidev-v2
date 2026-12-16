@@ -32,7 +32,12 @@ export const createEpisodePip = (
       stage = ui.stage
       return ui
     },
-    moveVideo: () => stage?.prepend(video),
+    moveVideo: () => {
+      // The enhancer hides the plain video under its canvas; the canvas stays
+      // on the page, so inside the window the video must always be visible.
+      video.classList.remove('opacity-0')
+      stage?.prepend(video)
+    },
     restoreVideo: () => getHome()?.append(video),
   })
 }

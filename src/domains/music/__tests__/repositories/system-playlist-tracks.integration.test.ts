@@ -83,16 +83,8 @@ describe.skipIf(!enabled)('system playlist tracks (integration)', () => {
         `INSERT INTO music_version (music_id, version, version_id) VALUES ($1,1,$2)`,
         [id, versionId]
       )
-      await pool.query(
-        `INSERT INTO music_resolution (music_version_id, song_id, resolution) VALUES ($1,$1,'720')`,
-        [versionId]
-      )
     }
-    // M3 has a version but no resolution: not playable.
-    await pool.query(
-      `INSERT INTO music_version (music_id, version, version_id) VALUES ($1,1,$2)`,
-      [M3, M3 + 100_000]
-    )
+    // M3 has no theme version: not playable (files resolve on demand).
     const { rows } = await pool.query(
       `INSERT INTO artist (name) VALUES ('T6d Artist') RETURNING id`
     )

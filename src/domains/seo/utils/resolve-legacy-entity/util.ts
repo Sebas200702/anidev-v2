@@ -32,12 +32,11 @@ type PageResolution = { kind: string; location?: string }
 const toLegacy = ({
   kind,
   location,
-}: PageResolution): LegacyEntityResolution =>
-  kind === 'redirect' && location
-    ? { kind: 'redirect', location }
-    : kind === 'degraded'
-      ? { kind: 'degraded' }
-      : { kind: 'not-found' }
+}: PageResolution): LegacyEntityResolution => {
+  if (kind === 'redirect' && location) return { kind: 'redirect', location }
+  if (kind === 'degraded') return { kind: 'degraded' }
+  return { kind: 'not-found' }
+}
 
 const studio = (id: string) =>
   resolveEntityPage({

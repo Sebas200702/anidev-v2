@@ -6,18 +6,22 @@
  */
 import { dispatch } from '@player/commands'
 import { applyDockMode } from '@player/components/MediaShell/use-dock'
+import {
+  playbackControls,
+  setActiveControls,
+} from '@player/services/coordinator/controls'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { serializeDockItem } from '@player/utils/dock-item'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeItem } from '../helpers/queue'
 
 const dockFor = (uid: string) => {
   const item = { ...makeItem(uid), resourceId: `music:${uid}` }
   const element = document.createElement('div')
   element.dataset.item = serializeDockItem(item)
-  return { element, item, bar: null, queue: null }
+  return { element, item, bar: null, queue: null, peek: null, artwork: null }
 }
 const state = () => playerStore.getState()
 
@@ -104,7 +108,7 @@ describe('applyDockMode trailer facade', () => {
     } as unknown as ReturnType<typeof makeItem>
     const element = document.createElement('div')
     element.dataset.item = serializeDockItem(item)
-    return { element, item, bar: null, queue: null }
+    return { element, item, bar: null, queue: null, peek: null, artwork: null }
   }
 
   it('entering the page leaves the playing item and queue untouched', () => {
@@ -183,7 +187,7 @@ describe('applyDockMode context purge', () => {
   const dockOf = (item: ReturnType<typeof episode>) => {
     const element = document.createElement('div')
     element.dataset.item = serializeDockItem(item)
-    return { element, item, bar: null, queue: null }
+    return { element, item, bar: null, queue: null, peek: null, artwork: null }
   }
 
   it('drops the upcoming items of the previous anime when the page changes', () => {
@@ -202,5 +206,34 @@ describe('applyDockMode context purge', () => {
     applyDockMode(dockOf(episode(1, 2)), true)
     expect(selectCurrentItem(state())?.uid).toBe('ep:1:2')
     expect(state().queue.order).toEqual(['ep:1:1', 'ep:1:2', 'ep:1:3'])
+  })
+})
+
+describe('applyDockMode failed item', () => {
+  const setup = () => {
+    const retry = vi.fn()
+    setActiveControls({ ...playbackControls, retry })
+    const dock = dockFor('a')
+    dispatch({ type: 'playNow', item: dock.item })
+    playerStore.setState((s) => ({
+      playback: { ...s.playback, status: 'error' },
+    }))
+    return { dock, retry }
+  }
+
+  it('asks the player to load a failed item again on page entry, paused', () => {
+    const { dock, retry } = setup()
+    applyDockMode(dock, true)
+    expect(retry).toHaveBeenCalledTimes(1)
+    expect(state().playback.status).toBe('paused')
+    setActiveControls(undefined)
+  })
+
+  it('leaves a failed item alone when the page did not just appear', () => {
+    const { dock, retry } = setup()
+    applyDockMode(dock, false)
+    expect(retry).not.toHaveBeenCalled()
+    expect(state().playback.status).toBe('error')
+    setActiveControls(undefined)
   })
 })

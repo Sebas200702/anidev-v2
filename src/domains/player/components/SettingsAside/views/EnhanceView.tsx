@@ -1,0 +1,88 @@
+/**
+ * EnhanceView — the image enhancement level of the settings aside.
+ *
+ * @module domains/player/components/SettingsAside/views/EnhanceView
+ * @remarks Off and the quick presets, then the filters, as the aside's
+ * radio options; why the original picture is shown, the low-resolution
+ * hint, and a way into fine-tuning (a deeper level, not a dialog).
+ */
+import type { UpscalerId } from '@player/filters/types'
+import type {
+  EnhanceChoice,
+  EnhanceMenuModel,
+} from '@player/utils/enhance-menu'
+import {
+  IconAdjustmentsHorizontal,
+  IconFilters,
+  IconSparkles,
+} from '@tabler/icons-react'
+import { SettingsOption } from '../pieces'
+import { OptionGroup } from '../trees/OptionGroup'
+
+export interface EnhanceViewProps {
+  menu: EnhanceMenuModel
+  /** Why the original picture is shown, when it is. */
+  notice?: string | null
+  onChoose: (choice: EnhanceChoice) => void
+  onTune: () => void
+}
+
+export function EnhanceView({
+  menu,
+  notice,
+  onChoose,
+  onTune,
+}: Readonly<EnhanceViewProps>) {
+  return (
+    <>
+      <OptionGroup
+        title="Enhancement"
+        icon={IconSparkles}
+        note={notice ?? undefined}
+      >
+        <SettingsOption
+          label="Off"
+          hint="The picture as the source sends it."
+          isChosen={menu.offChecked}
+          onPick={() => onChoose({ kind: 'off' })}
+        />
+        {menu.presets.map((row) => (
+          <SettingsOption
+            key={row.id}
+            label={row.label}
+            hint={row.reason}
+            isChosen={row.isChecked}
+            isDisabled={row.isDisabled}
+            onPick={() => onChoose({ kind: 'preset', preset: row.id })}
+          />
+        ))}
+      </OptionGroup>
+      <OptionGroup
+        title="Filter"
+        icon={IconFilters}
+        caption={menu.hint ?? undefined}
+      >
+        {menu.filters.map((row) => (
+          <SettingsOption
+            key={row.id}
+            label={row.label}
+            hint={row.reason}
+            isChosen={row.isChecked}
+            isDisabled={row.isDisabled}
+            onPick={() =>
+              onChoose({ kind: 'filter', upscaler: row.id as UpscalerId })
+            }
+          />
+        ))}
+      </OptionGroup>
+      <div className="border-t border-border pt-2">
+        <SettingsOption
+          label="Fine-tune"
+          hint="Upscaler, pre-cleaning, output and performance."
+          icon={IconAdjustmentsHorizontal}
+          onPick={onTune}
+        />
+      </div>
+    </>
+  )
+}
