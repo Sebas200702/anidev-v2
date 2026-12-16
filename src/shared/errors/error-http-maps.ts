@@ -94,9 +94,9 @@ export const buildAppErrorBody = (error: BaseError): HttpErrorBody => {
  * @returns HTTP response for recognized auth codes, or `undefined` if the code is not handled here
  *
  * @remarks
- * - **401**: `AUTH_REQUIRED`, `AUTH_INVALID_TOKEN`, `AUTH_SESSION_EXPIRED` — logged at `warn`.
- * - **400**: `VALIDATION_ERROR` (e.g. {@link RegistrationFailedError}) — logged at `warn`.
- * - **403**: `AUTH_FORBIDDEN`, `USER_UNAUTHORIZED` — logged at `warn`.
+ * - **401**: `AUTH_REQUIRED`, `AUTH_INVALID_TOKEN`, `AUTH_SESSION_EXPIRED` — logged at `debug`.
+ * - **400**: `VALIDATION_ERROR` (e.g. {@link RegistrationFailedError}) — logged at `debug`.
+ * - **403**: `AUTH_FORBIDDEN`, `USER_UNAUTHORIZED` — logged at `debug`.
  * - Unrecognized {@link AuthError} codes return `undefined` so {@link mapErrorToHttp} can fall through
  *   to generic unknown-error handling.
  *
@@ -106,7 +106,7 @@ export const mapAuthErrorToHttp = (
   error: AuthError
 ): HttpErrorResponse | undefined => {
   if (error.code === ErrorCodes.VALIDATION_ERROR) {
-    logger.warn({ err: toLoggableError(error) }, 'Auth error - validation')
+    logger.debug({ err: toLoggableError(error) }, 'Auth error - validation')
     return {
       status: 400,
       body: buildAppErrorBody(error),
@@ -114,7 +114,7 @@ export const mapAuthErrorToHttp = (
   }
 
   if (UNAUTHORIZED_AUTH_CODES.has(error.code)) {
-    logger.warn({ err: toLoggableError(error) }, 'Auth error - unauthorized')
+    logger.debug({ err: toLoggableError(error) }, 'Auth error - unauthorized')
     return {
       status: 401,
       body: buildAppErrorBody(error),
@@ -122,7 +122,7 @@ export const mapAuthErrorToHttp = (
   }
 
   if (FORBIDDEN_AUTH_CODES.has(error.code)) {
-    logger.warn({ err: toLoggableError(error) }, 'Auth error - forbidden')
+    logger.debug({ err: toLoggableError(error) }, 'Auth error - forbidden')
     return {
       status: 403,
       body: buildAppErrorBody(error),
