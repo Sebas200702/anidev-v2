@@ -36,7 +36,9 @@ test('/faq has category cards, accordions and FAQPage JSON-LD', async ({
   await expect(
     page.getByRole('navigation', { name: 'Question topics' }).getByRole('link')
   ).toHaveCount(4)
-  await expect(page.locator('main details').first()).toBeVisible()
+  await expect(
+    page.locator('main details:not(.xl\\:hidden)').first()
+  ).toBeVisible()
   const ld = await page
     .locator('script[type="application/ld+json"]')
     .first()
