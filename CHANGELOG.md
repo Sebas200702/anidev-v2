@@ -3,6 +3,27 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.53.0](https://github.com/Sebas200702/anidev-v2/compare/v0.52.4...v0.53.0) (2026-12-16)
+
+### Features
+
+- **site:** add about, faq, docs, contact, privacy and terms pages ([ea2167f](https://github.com/Sebas200702/anidev-v2/commit/ea2167f9669405efbb3463937497e05819ab7400))
+- **site:** interactive API docs and illustrated content pages ([4044426](https://github.com/Sebas200702/anidev-v2/commit/4044426eb254079d5e4023a77c26c901b34ac968))
+- **site:** rebuild the about page as a product showcase ([dc61283](https://github.com/Sebas200702/anidev-v2/commit/dc6128310ae137aa3f27a21b0b3e85e30f516ddb))
+
+### Bug Fixes
+
+- **site:** drop the regex g flag shadowed by y in the JSON tokenizer ([6de0584](https://github.com/Sebas200702/anidev-v2/commit/6de0584670b5105169e1cb8a8ebcbe06ac534148))
+- **site:** polish the API docs hero illustration ([e45e704](https://github.com/Sebas200702/anidev-v2/commit/e45e7040b20a525a5ca46d04c6727812f3dbe78b))
+
+### Tests
+
+- **e2e:** assert the FAQ accordion, not the xl-hidden mobile topics menu ([095e54d](https://github.com/Sebas200702/anidev-v2/commit/095e54d9a3be916d2d1909628d1d4bac559da4bf))
+
+### Documentation
+
+- **odd:** log the reverted entity page rebuild ([2c5df26](https://github.com/Sebas200702/anidev-v2/commit/2c5df264c73d24d79c1616c4d522859abb297055))
+
 ## [0.52.4](https://github.com/Sebas200702/anidev-v2/compare/v0.52.3...v0.52.4) (2026-12-16)
 
 ### Bug Fixes
