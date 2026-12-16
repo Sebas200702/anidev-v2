@@ -50,7 +50,7 @@ export const createKeysetSource = (
             ORDER BY ${id} OFFSET ${skip} LIMIT 1)
           FROM b WHERE b.id IS NOT NULL
         )
-        SELECT array_agg(b.id) FILTER (WHERE b.id IS NOT NULL) AS boundaries,
+        SELECT array_agg(b.id ORDER BY b.id) FILTER (WHERE b.id IS NOT NULL) AS boundaries,
           EXISTS (
             SELECT 1 FROM ${table} WHERE ${where}
               AND ${id} > COALESCE((SELECT max(b2.id) FROM b b2), -2147483648)
@@ -63,8 +63,10 @@ export const createKeysetSource = (
     }
   },
 
-  async after(afterId, limit) {
-    const bound = afterId === null ? sql`` : sql` AND ${id} > ${afterId}`
+  async after(afterId, limit, untilId = null) {
+    const lower = afterId === null ? sql`` : sql` AND ${id} > ${afterId}`
+    const upper = untilId === null ? sql`` : sql` AND ${id} <= ${untilId}`
+    const bound = sql`${lower}${upper}`
     try {
       const result = await db.execute<SitemapEntityRow>(
         sql`SELECT ${id} AS id, ${name} AS name FROM ${table}
@@ -72,7 +74,11 @@ export const createKeysetSource = (
       )
       return result.rows
     } catch (error) {
-      throw dbError(`[GET_SITEMAP_${label}]`, { afterId, limit }, error)
+      throw dbError(
+        `[GET_SITEMAP_${label}]`,
+        { afterId, untilId, limit },
+        error
+      )
     }
   },
 })

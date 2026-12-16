@@ -202,11 +202,15 @@ CREATE TRIGGER manga_character_truncate AFTER TRUNCATE ON manga_character
 COMMIT;
 
 -- === Step B: batched backfill (autocommit, ~19k rows scanned per batch) =======
--- Only rows that must become false are written. Batches are rank-based
--- (ntile) because character ids are sparse (MAL ids plus 1.0e9+ internal ids).
+-- Each batch recomputes with `character_refresh_safe` (lock the rows, then
+-- recompute from committed data, both directions), the same routine the
+-- triggers use: a scraper link committed while the batch runs can never be
+-- overwritten by a stale decision. Re-running step B repairs any row.
+-- Batches are rank-based (ntile) because character ids are sparse (MAL ids
+-- plus 1.0e9+ internal ids).
 SET lock_timeout = '0';
 SELECT format(
-  'UPDATE "character" SET is_safe = false WHERE is_safe AND mal_id BETWEEN %s AND %s AND NOT character_safe_value(mal_id);',
+  'SELECT character_refresh_safe(ARRAY(SELECT mal_id FROM "character" WHERE mal_id BETWEEN %s AND %s));',
   min(mal_id), max(mal_id))
 FROM (SELECT mal_id, ntile(15) OVER (ORDER BY mal_id) AS batch FROM "character") t
 GROUP BY batch ORDER BY batch

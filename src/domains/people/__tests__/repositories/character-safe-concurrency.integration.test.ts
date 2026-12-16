@@ -16,6 +16,7 @@ import {
   expect,
   it,
 } from 'vitest'
+import { readFileSync } from 'node:fs'
 import type { Pool as PgPool, PoolClient } from 'pg'
 
 const enabled = !!process.env.RUN_DB_TESTS
@@ -108,6 +109,33 @@ describe.skipIf(!enabled)(
       await link
       await b.query('COMMIT')
       expect(await safe()).toBe(false)
+    })
+
+    it('a prod backfill batch racing a safe link keeps the character safe', async () => {
+      const file = readFileSync('odd/tasks/seo-improvements-prod.sql', 'utf8')
+      const template = /'(SELECT character_refresh_safe[^']+)'/.exec(file)?.[1]
+      expect(template).toBeDefined()
+      const batch = (template ?? '').replaceAll('%s', String(CH))
+
+      // Pre-backfill state: only an adult appearance, flag still the default.
+      await pool.query(`INSERT INTO anime_character VALUES ($1, $2, 'Main')`, [
+        ANIME_ADULT,
+        CH,
+      ])
+      await pool.query(
+        'UPDATE character SET is_safe = true WHERE mal_id = $1',
+        [CH]
+      )
+      await a.query('BEGIN')
+      await a.query(`INSERT INTO anime_character VALUES ($1, $2, 'Main')`, [
+        ANIME_SAFE,
+        CH,
+      ])
+      const run = b.query(batch)
+      await settle()
+      await a.query('COMMIT')
+      await run
+      expect(await safe()).toBe(true)
     })
   }
 )

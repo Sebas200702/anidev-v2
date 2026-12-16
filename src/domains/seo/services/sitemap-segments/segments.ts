@@ -27,7 +27,14 @@ import { SITEMAP_CACHE_PREFIX, SITEMAP_PAGE_SIZE } from '@seo/constants'
 import { cachedValue } from '@seo/services/sitemap-cache'
 import type { SitemapSegment } from '@seo/types'
 import { buildCatalogHref, buildNamedEntityHref } from '@utils/entity-route'
-import { afterIdOf, pageCountOf, sliceRows } from './paging'
+import { afterIdOf, pageCountOf, sliceRows, untilIdOf } from './paging'
+
+/**
+ * Row cap of a keyset read: the sitemap protocol maximum. A page is closed by
+ * its boundary id, not by a row count, so rows inserted since the layout was
+ * cached stay inside their page instead of pushing its last row out.
+ */
+const KEYSET_ROW_CAP = 50_000
 
 type ToPath = (row: SitemapEntityRow) => string
 
@@ -49,9 +56,11 @@ const keysetSegment = (
     name,
     countPages: async () => pageCountOf(await layout()),
     getPage: async (page) => {
-      const after = afterIdOf(await layout(), page)
+      const current = await layout()
+      const after = afterIdOf(current, page)
       if (after === undefined) return []
-      return toUrls(await source.after(after, SITEMAP_PAGE_SIZE), toPath)
+      const until = untilIdOf(current, page)
+      return toUrls(await source.after(after, KEYSET_ROW_CAP, until), toPath)
     },
   }
 }

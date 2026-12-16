@@ -49,12 +49,58 @@ describe.skipIf(!enabled)(
         for (let page = 1; page <= pages; page++) {
           const after = paging.afterIdOf(layout, page)
           expect(after).not.toBeUndefined()
-          const rows = await source.after(after ?? null, PAGE)
+          const rows = await source.after(
+            after ?? null,
+            50_000,
+            paging.untilIdOf(layout, page)
+          )
           if (page < pages) expect(rows).toHaveLength(PAGE)
           seen.push(...rows.map((row) => row.id))
         }
         expect(seen).toEqual(everything)
       })
+    })
+
+    it('keeps a row inserted since the layout was cached inside its page', async () => {
+      const { Pool } = await import('pg')
+      const pool = new Pool({ connectionString: process.env.DATABASE_URL })
+      const source = repo.character
+      const layout = await source.layout(PAGE)
+      const [first] = layout.boundaries as [number]
+      expect(first).toBeDefined()
+      const gap = await pool.query<{ id: number }>(
+        `SELECT g AS id FROM generate_series(
+           (SELECT min(mal_id) FROM character WHERE is_safe) + 1, $1::int - 1) g
+         WHERE NOT EXISTS (SELECT 1 FROM character WHERE mal_id = g) LIMIT 1`,
+        [first]
+      )
+      const id = gap.rows[0]?.id as number
+      expect(id).toBeDefined()
+      await pool.query(
+        `INSERT INTO character (mal_id, name) VALUES ($1, 'Qkeyset')`,
+        [id]
+      )
+      try {
+        const one = await source.after(
+          paging.afterIdOf(layout, 1) ?? null,
+          50_000,
+          paging.untilIdOf(layout, 1)
+        )
+        const two = await source.after(
+          paging.afterIdOf(layout, 2) ?? null,
+          50_000,
+          paging.untilIdOf(layout, 2)
+        )
+        const ids = [...one, ...two].map((row) => row.id)
+        expect(new Set(ids).size).toBe(ids.length)
+        expect(one.map((row) => row.id)).toContain(id)
+        expect(one.map((row) => row.id)).toContain(first)
+        expect(two.map((row) => row.id)).not.toContain(first)
+        expect(Math.max(...one.map((row) => row.id))).toBe(first)
+      } finally {
+        await pool.query('DELETE FROM character WHERE mal_id = $1', [id])
+        await pool.end()
+      }
     })
   }
 )

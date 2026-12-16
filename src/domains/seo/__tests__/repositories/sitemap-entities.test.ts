@@ -51,6 +51,20 @@ describe('keyset sources', () => {
     expect(params).toEqual(expect.arrayContaining([10, 5]))
   })
 
+  it('bounds a page above by its closing id', async () => {
+    execute.mockResolvedValue({ rows: [] })
+    await repo.manga.after(10, 5, 20)
+    const { sql, params } = lastQuery()
+    expect(sql).toMatch(/"?mal_id"? <= \$/)
+    expect(params).toEqual(expect.arrayContaining([10, 20, 5]))
+  })
+
+  it('orders the aggregated boundaries', async () => {
+    execute.mockResolvedValue({ rows: [{ boundaries: [], has_tail: false }] })
+    await repo.manga.layout(10)
+    expect(lastQuery().sql).toMatch(/array_agg\(b\.id order by b\.id\)/i)
+  })
+
   it('starts the first page without a lower bound', async () => {
     execute.mockResolvedValue({ rows: [] })
     await repo.music.after(null, 5)

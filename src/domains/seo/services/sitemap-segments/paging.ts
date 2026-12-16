@@ -26,3 +26,9 @@ export const afterIdOf = (
 /** Window of page `page` (1-based) of an in-memory list. */
 export const sliceRows = <T>(rows: T[], page: number, size: number): T[] =>
   rows.slice((page - 1) * size, page * size)
+
+/** Last id of page `page` (1-based); `null` for the open-ended last page. */
+export const untilIdOf = (
+  { boundaries }: SitemapPageLayout,
+  page: number
+): number | null => (page >= 1 ? (boundaries[page - 1] ?? null) : null)

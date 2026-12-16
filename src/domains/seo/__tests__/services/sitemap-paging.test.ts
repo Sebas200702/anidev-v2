@@ -3,6 +3,7 @@ import {
   afterIdOf,
   pageCountOf,
   sliceRows,
+  untilIdOf,
 } from '@seo/services/sitemap-segments/paging'
 
 describe('pageCountOf', () => {
@@ -48,5 +49,18 @@ describe('sliceRows', () => {
 
   it('returns nothing past the end', () => {
     expect(sliceRows(rows, 4, 2)).toEqual([])
+  })
+})
+
+describe('untilIdOf', () => {
+  const layout = { boundaries: [10, 20], hasTail: true }
+
+  it('closes page n at its own boundary', () => {
+    expect(untilIdOf(layout, 1)).toBe(10)
+    expect(untilIdOf(layout, 2)).toBe(20)
+  })
+
+  it('leaves the last page open-ended', () => {
+    expect(untilIdOf(layout, 3)).toBeNull()
   })
 })

@@ -29,8 +29,16 @@ export type SitemapPageLayout = {
 export interface SitemapKeysetSource {
   /** One index-only pass: the id that closes each page of `pageSize` rows. */
   layout: (pageSize: number) => Promise<SitemapPageLayout>
-  /** Up to `limit` rows with `id > afterId` (from the start when `null`), by id. */
-  after: (afterId: number | null, limit: number) => Promise<SitemapEntityRow[]>
+  /**
+   * Up to `limit` rows with `afterId < id <= untilId`, by id. `null` leaves a
+   * side open (start / end of the family); the upper bound keeps a page inside
+   * its range when the cached layout is older than the data.
+   */
+  after: (
+    afterId: number | null,
+    limit: number,
+    untilId?: number | null
+  ) => Promise<SitemapEntityRow[]>
 }
 
 /** A small family (producers, artists) read whole, ordered by id. */
