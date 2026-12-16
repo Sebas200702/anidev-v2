@@ -1,0 +1,61 @@
+/**
+ * Title fitting for the cards.
+ *
+ * @module domains/seo/utils/og-image/clamp-title
+ */
+
+/** Font sizes tried from the largest, in px. */
+const FONT_SIZES = [84, 72, 62, 54, 46] as const
+const MAX_LINES = 3
+/** Average glyph width of Nunito Sans ExtraBold, as a share of the size. */
+const GLYPH_WIDTH = 0.55
+
+const countLines = (words: string[], charsPerLine: number): number => {
+  let lines = 1
+  let used = 0
+  for (const word of words) {
+    const needed = used === 0 ? word.length : used + 1 + word.length
+    if (needed <= charsPerLine || used === 0) {
+      used = needed
+    } else {
+      lines += 1
+      used = word.length
+    }
+  }
+  return lines
+}
+
+const truncate = (words: string[], limit: number): string => {
+  const kept: string[] = []
+  let length = 0
+  for (const word of words) {
+    const next = length + (kept.length ? 1 : 0) + word.length
+    if (next > limit - 1) break
+    kept.push(word)
+    length = next
+  }
+  return `${kept.length ? kept.join(' ') : words[0]?.slice(0, limit - 1)}…`
+}
+
+/**
+ * Picks the largest size that fits in three lines; when even the smallest
+ * does not, cuts the title on a word boundary and adds an ellipsis.
+ *
+ * @param title - Raw entity title
+ * @param widthPx - Width of the text column in px
+ * @returns Normalized text and the font size to render it at
+ */
+export const clampTitle = (
+  title: string,
+  widthPx: number
+): { text: string; fontSize: number } => {
+  const text = title.replace(/\s+/g, ' ').trim()
+  const words = text.split(' ').filter(Boolean)
+  for (const fontSize of FONT_SIZES) {
+    const charsPerLine = Math.floor(widthPx / (fontSize * GLYPH_WIDTH))
+    if (countLines(words, charsPerLine) <= MAX_LINES) return { text, fontSize }
+  }
+  const fontSize = FONT_SIZES[FONT_SIZES.length - 1]
+  const budget = Math.floor(widthPx / (fontSize * GLYPH_WIDTH)) * MAX_LINES
+  return { text: truncate(words, budget - 6), fontSize }
+}

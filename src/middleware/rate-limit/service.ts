@@ -81,7 +81,7 @@ export const enforceRateLimit = async (
  * @param pathname - Request path
  * @param ip - Client IP
  * @param method - HTTP method; only `PUT` uploads and `POST` imports get their own bucket
- * @remarks `/media` only gets the loose request ceiling here; the strict miss
+ * @remarks `/media` and `/og` (rendered cards) only get the loose request ceiling here; the strict miss
  * budget is charged by the route ({@link chargeMediaMiss}), where a cache hit
  * can be told apart from origin work.
  * @returns Keys and limit, or `null` for paths that are not limited
@@ -92,10 +92,12 @@ export const resolveRateLimit = (
   method = 'GET'
 ): { keys: string[]; limit: number } | null => {
   if (pathname.startsWith('/api/health')) return null
-  if (!(pathname.startsWith('/api/') || pathname.startsWith('/media/'))) {
+  const isMediaLike =
+    pathname.startsWith('/media/') || pathname.startsWith('/og/')
+  if (!(pathname.startsWith('/api/') || isMediaLike)) {
     return null
   }
-  if (pathname.startsWith('/media/')) {
+  if (isMediaLike) {
     return {
       keys: [`rl:media-hit:${ip}`],
       limit: MEDIA_CACHE_HIT_RATE_LIMIT,
