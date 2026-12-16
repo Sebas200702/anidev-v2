@@ -79,12 +79,17 @@ const hostFilter = ({ hosts, otherHosts }: HostSelection) => {
   return parts.length ? sql`AND (${sql.join(parts, sql` OR `)})` : sql``
 }
 
-/** Builds the "pending rows" predicate plus the media type and host filters. */
+/**
+ * Builds the "pending rows" predicate plus the media type, host and adult
+ * filters (`includeAdult` drops the default `NOT is_adult` restriction).
+ */
 export const pendingFilter = (
   types: string[],
   retryFailed: boolean,
-  selection: HostSelection = { hosts: [], otherHosts: false }
+  selection: HostSelection = { hosts: [], otherHosts: false },
+  includeAdult = false
 ) => ({
+  adultFilter: includeAdult ? sql`` : sql`AND NOT a.is_adult`,
   hostFilter: hostFilter(selection),
   typeFilter: types.length
     ? sql`AND m.media_type IN (${sql.join(
@@ -103,7 +108,7 @@ export const countPending = async (f: Filter) => {
   const [{ total }] = (
     await db.execute<{ total: string }>(sql`
     SELECT count(*) AS total FROM anime_media m
-    JOIN anime a ON a.mal_id = m.anime_id AND NOT a.is_adult
+    JOIN anime a ON a.mal_id = m.anime_id ${f.adultFilter}
     LEFT JOIN anime_media_hash h ON h.media_id = m.id
     WHERE ${f.pending} ${f.typeFilter} ${f.hostFilter}`)
   ).rows
@@ -117,7 +122,7 @@ export const selectBatch = async (f: Filter, cursor: number, take: number) => {
     src: string
   }>(sql`
     SELECT m.id, m.anime_id, m.src FROM anime_media m
-    JOIN anime a ON a.mal_id = m.anime_id AND NOT a.is_adult
+    JOIN anime a ON a.mal_id = m.anime_id ${f.adultFilter}
     LEFT JOIN anime_media_hash h ON h.media_id = m.id
     WHERE m.id > ${cursor}
       AND ${f.pending} ${f.typeFilter} ${f.hostFilter}

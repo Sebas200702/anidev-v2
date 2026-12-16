@@ -61,7 +61,9 @@ bun scripts/backfill-media-hashes.ts --retry-failed
 ```
 
 Flags: media types as args, `--limit N`, `--retry-failed`, repeatable `--host`,
-`--other-hosts`, `--original` (disable reduced TMDB `w500` / TheTVDB `_t`
+`--other-hosts`, `--include-adult` (also hash adult anime; default skips
+them, search filters `NOT is_adult` at query time in every lookup),
+`--original` (disable reduced TMDB `w500` / TheTVDB `_t`
 variants). Env: `CONCURRENCY` (default 64). Proxies are not needed: no `429`
 was seen. Measured speed: ~86 img/s across hosts.
 

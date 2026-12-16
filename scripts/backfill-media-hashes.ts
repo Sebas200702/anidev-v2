@@ -11,6 +11,8 @@
  *       variants (see below)
  *   bun scripts/backfill-media-hashes.ts --other-hosts    # all hosts but the
  *       five big ones (MAJOR_HOSTS in ./backfill-media-hashes/store.ts)
+ *   bun scripts/backfill-media-hashes.ts --include-adult  # also adult anime
+ *       (default skips them; search excludes adult rows at query time anyway)
  *
  * Variants: image.tmdb.org (`/t/p/w500/`) and artworks.thetvdb.com (`_t` thumbs)
  * are downloaded reduced (SHA-256 is then of the reduced bytes; falls back to
@@ -22,8 +24,8 @@
  * Env: `CONCURRENCY` (default 64), `PROXY_FILE` (optional `user:pass@host:port`
  * lines, round-robin).
  *
- * @remarks Resumable and idempotent: it reads non-adult `anime_media` rows with
- * no hash row, a stale `src`, an older `hash_version` (and, with
+ * @remarks Resumable and idempotent: it reads non-adult (unless `--include-adult`)
+ * `anime_media` rows with no hash row, a stale `src`, an older `hash_version` (and, with
  * `--retry-failed`, status `failed`), so a restart continues where it stopped.
  * Targets whatever `DATABASE_URL` points to: use the local database.
  * Helpers live in `./backfill-media-hashes/`.
@@ -46,6 +48,7 @@ const retryFailed = args.includes('--retry-failed')
 const limitAt = args.indexOf('--limit')
 const limit = limitAt >= 0 ? Number(args[limitAt + 1]) : Infinity
 const otherHosts = args.includes('--other-hosts')
+const includeAdult = args.includes('--include-adult')
 const reduced = !args.includes('--original')
 const hosts = args.flatMap((a, i) => (a === '--host' ? [args[i + 1]] : []))
 const valueAt = new Set(
@@ -64,11 +67,16 @@ const pool = async <T>(items: T[], task: (item: T) => Promise<void>) => {
   await Promise.all(Array.from({ length: CONCURRENCY }, worker))
 }
 
-const filter = pendingFilter(types, retryFailed, { hosts, otherHosts })
+const filter = pendingFilter(
+  types,
+  retryFailed,
+  { hosts, otherHosts },
+  includeAdult
+)
 const total = await countPending(filter)
 const target = Math.min(Number(total), limit)
 console.log(
-  `backfill hashes: ${total} pending (target ${target}) | types ${types.join(',') || 'all'} | hosts ${[...hosts, ...(otherHosts ? ['(other)'] : [])].join(',') || 'all'} | concurrency ${CONCURRENCY} | variant: ${reduced ? 'reduced' : 'original'} | ${proxies.length} proxies`
+  `backfill hashes: ${total} pending (target ${target}) | types ${types.join(',') || 'all'} | hosts ${[...hosts, ...(otherHosts ? ['(other)'] : [])].join(',') || 'all'} | concurrency ${CONCURRENCY} | ${includeAdult ? 'incl. adult' : 'non-adult only'} | variant: ${reduced ? 'reduced' : 'original'} | ${proxies.length} proxies`
 )
 
 const started = Date.now()
