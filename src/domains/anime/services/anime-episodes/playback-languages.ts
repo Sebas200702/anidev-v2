@@ -5,7 +5,8 @@
  * @remarks
  * The player offers languages, not servers. Each option carries its ordered
  * candidate source ids; the order of `playback.sub` / `playback.dub` (already
- * health-ranked by the streaming service) is preserved inside every option.
+ * health-ranked by the streaming service) is preserved inside every option,
+ * except that a `sub` option lists the sources with their own track first.
  */
 import type {
   AnimeEpisodePlayback,
@@ -57,9 +58,19 @@ const buildSubOptions = (
         ids.add(source.id)
     carriers.set(language, ids)
   }
-  for (const [language, ids] of carriers)
-    for (const { id } of trackSources)
-      if (ids.has(id)) addOption(options, 'sub', language, id)
+  for (const [language, ids] of carriers) {
+    const owners = new Set(
+      subtitles
+        .filter((track) => track.language === language)
+        .map(({ provider }) => provider)
+    )
+    const carrying = trackSources.filter(({ id }) => ids.has(id))
+    // Sources with their own track first: a borrowed one can drift.
+    for (const isOwner of [true, false])
+      for (const { id, provider } of carrying)
+        if (owners.has(provider) === isOwner)
+          addOption(options, 'sub', language, id)
+  }
   const reachable = new Set(
     [...options.values()].flatMap(({ sources }) => sources)
   )
