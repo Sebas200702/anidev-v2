@@ -4,6 +4,7 @@ import {
   getDownloadName,
   getTileShape,
 } from '@anime/components/anime-media-gallery/bento'
+import { hasWholeRows } from '@anime/components/anime-media-gallery/packing'
 import { animeMediaFixture } from '@anime/fixtures'
 import type { AnimeMediaItem } from '@anime/types'
 
@@ -53,6 +54,19 @@ describe('buildBentoTiles', () => {
     ])
   })
 
+  it('mixes large covers on alternate sides and leaves no holes', () => {
+    const covers = Array.from({ length: 14 }, (_, id) => item(id + 3, 'volume'))
+    const shapes = kinds([item(1, 'banner'), item(2, 'banner'), ...covers])
+    expect(shapes).toEqual([
+      'featured',
+      ...['big', 'tall', 'tall', 'tall', 'tall'],
+      'strip',
+      ...['tall', 'tall', 'big', 'tall', 'tall'],
+      ...['tall', 'tall', 'tall', 'tall'],
+    ])
+    expect(hasWholeRows(shapes)).toBe(true)
+  })
+
   it('blocks a lone leftover poster next to two stacked wide tiles', () => {
     const tiles = buildBentoTiles([
       ...posters([1, 2, 3]),
@@ -82,7 +96,7 @@ describe('buildBentoTiles', () => {
       ...posters([1, 2, 3]),
       ...backgrounds([4, 5, 6, 7, 8]),
     ]
-    // hero + P W P W + block W W = 8 tiles; a 9th (lone wide) opens a hole
+    // hero + P W P W + block W W, then the lone wide as a full-width strip
     expect(kinds(media, 9)).toEqual([
       'featured',
       'tall',
@@ -92,6 +106,7 @@ describe('buildBentoTiles', () => {
       'block',
       'wide',
       'wide',
+      'strip',
     ])
   })
 

@@ -16,6 +16,13 @@ export interface MangaCatalogChapterRow {
   publishedOfficial: boolean
 }
 
+/** A collected volume that has a cover (`manga_volume_info`). */
+export interface MangaVolumeCoverRow {
+  /** Exact decimal as stored (`'3.00'`). */
+  volume: string
+  coverUrl: string
+}
+
 /** Publication facts of a work (`manga_publication_info`). */
 export interface MangaPublicationRow {
   latestChapter: string | null

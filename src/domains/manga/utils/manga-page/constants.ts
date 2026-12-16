@@ -11,6 +11,7 @@ export const MANGA_PAGE_SECTION = 'manga'
 export const MANGA_PAGE_TABS = [
   'overview',
   'chapters',
+  'media',
   'characters',
   'staff',
   'related',
@@ -20,6 +21,7 @@ export const MANGA_PAGE_TABS = [
 export const MANGA_PAGE_TAB_LABELS = {
   overview: 'Overview',
   chapters: 'Chapters',
+  media: 'Media',
   characters: 'Characters',
   staff: 'Staff',
   related: 'Related',

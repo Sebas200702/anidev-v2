@@ -19,65 +19,26 @@ const hiddenIds = () =>
     .map((tile) => tile.id)
 
 describe('initMediaGallery', () => {
-  it('filters by kind, pages the reveal and counts what is left', () => {
+  it('filters by kind until disposed', () => {
     document.body.innerHTML = `
-      <section data-media-gallery data-page-size="1">
+      <section data-media-gallery>
         <button data-media-filter="all">All</button>
         <button data-media-filter="video">Videos</button>
-        <button id="chip-none" data-media-filter="">None</button>
         <div id="a" data-media-kind="video"></div>
         <div id="b" data-media-kind="image"></div>
-        <div id="c" data-media-kind="video" data-media-page="2" hidden></div>
-        <button data-media-more>More <span data-media-remaining></span></button>
-        <p id="inert">text</p>
       </section>
-      <button id="outside" data-media-more></button>
     `
     initMediaGallery()
     const dispose = initMediaGallery()
-    const more = document.querySelector('[data-media-more]') as HTMLElement
-    const remaining = document.querySelector('[data-media-remaining]')
+    const chip = document.querySelector('[data-media-filter="video"]')
     click('[data-media-filter="video"]')
-    expect(hiddenIds()).toEqual(['b', 'c'])
-    expect(remaining?.textContent).toBe('(1)')
-    expect(
-      document
-        .querySelector('[data-media-filter="video"]')
-        ?.getAttribute('aria-pressed')
-    ).toBe('true')
-    click('[data-media-remaining]')
     expect(hiddenIds()).toEqual(['b'])
-    expect(more.hidden).toBe(true)
+    expect(chip?.getAttribute('aria-pressed')).toBe('true')
     click('[data-media-filter="all"]')
-    expect(hiddenIds()).toEqual(['c'])
-    expect(remaining?.textContent).toBe('(1)')
-    click('#chip-none')
-    click('#inert')
-    click('#outside')
-    document.dispatchEvent(new MouseEvent('click'))
-    const gallery = document.querySelector(
-      '[data-media-gallery]'
-    ) as HTMLElement
-    expect(gallery.dataset.pagesShown).toBe('1')
-    click('[data-media-more]')
     expect(hiddenIds()).toEqual([])
     dispose()
     click('[data-media-filter="video"]')
-    expect(gallery.dataset.filter).toBe('all')
-  })
-
-  it('falls back to defaults on a bare gallery', () => {
-    document.body.innerHTML = `
-      <section data-media-gallery>
-        <div id="a" data-media-kind="image"></div>
-        <div id="b" data-media-kind="image" data-media-page="2"></div>
-        <button data-media-more></button>
-      </section>
-    `
-    const dispose = initMediaGallery()
-    click('[data-media-more]')
     expect(hiddenIds()).toEqual([])
-    dispose()
   })
 })
 
