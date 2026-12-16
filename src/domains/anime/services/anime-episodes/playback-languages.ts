@@ -22,7 +22,7 @@ const addOption = (
   options: Map<string, PlaybackLanguageOption>,
   kind: PlaybackLanguageOption['kind'],
   language: string,
-  sourceId: number
+  sourceId: string
 ): void => {
   const key = optionKey(kind, language)
   const existing = options.get(key)
@@ -46,9 +46,20 @@ const buildSubOptions = (
   const trackSources = sub.filter(
     ({ subtitleType }) => subtitleType !== 'hardsub'
   )
-  for (const { language } of subtitles) {
-    for (const { id } of trackSources) addOption(options, 'sub', language, id)
+  // A track belongs to the source of its provider (its timing matches that
+  // video); one no source owns (OpenSubtitles) fits any of them.
+  const providers = new Set(trackSources.map(({ provider }) => provider))
+  const carriers = new Map<string, Set<string>>()
+  for (const { language, provider } of subtitles) {
+    const ids = carriers.get(language) ?? new Set<string>()
+    for (const source of trackSources)
+      if (!provider || !providers.has(provider) || source.provider === provider)
+        ids.add(source.id)
+    carriers.set(language, ids)
   }
+  for (const [language, ids] of carriers)
+    for (const { id } of trackSources)
+      if (ids.has(id)) addOption(options, 'sub', language, id)
   const reachable = new Set(
     [...options.values()].flatMap(({ sources }) => sources)
   )

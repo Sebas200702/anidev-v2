@@ -56,14 +56,11 @@ export const seedFixture = async (pool: Pool): Promise<FixtureArtists> => {
   await link(ANIME_B, [ADULT_TRACK])
   await link(ANIME_C, Z_TRACKS)
   for (const id of ALL_TRACKS) {
-    await pool.query(
-      `INSERT INTO music_version (music_id, version, version_id) VALUES ($1,1,$2)`,
-      [id, id + 100_000]
-    )
+    // The unplayable track has no theme version (files resolve on demand).
     if (id !== UNPLAYABLE_TRACK)
       await pool.query(
-        `INSERT INTO music_resolution (music_version_id, song_id, resolution) VALUES ($1,$1,'720')`,
-        [id + 100_000]
+        `INSERT INTO music_version (music_id, version, version_id) VALUES ($1,1,$2)`,
+        [id, id + 100_000]
       )
   }
   const artists: number[] = []

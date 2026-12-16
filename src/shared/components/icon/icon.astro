@@ -1,0 +1,32 @@
+---
+/**
+ * Icon — draws a Tabler icon from the page's SVG sprite when it is there.
+ *
+ * @module shared/components/icon
+ * @remarks
+ * A sprite icon ({@link SPRITE_ICONS}) is a two-node `<svg><use/></svg>`
+ * pointing at its `<symbol>` in {@link IconSprite}; any other icon renders
+ * inline through the Tabler React component, as before. The `tabler-icon`
+ * class keeps the global stroke width and sizing classes work unchanged.
+ *
+ * @example
+ * ```astro
+ * <Icon icon={IconStarFilled} class="size-3.5" aria-hidden="true" />
+ * ```
+ */
+import { getSpriteIconId } from './util'
+import type { IconProps as Props } from './types'
+
+const { icon: Component, class: className, strokeWidth, ...rest } = Astro.props as Props
+const id = getSpriteIconId(Component)
+---
+
+{
+  id ? (
+    <svg class:list={['tabler-icon', className]} width="24" height="24" viewBox="0 0 24 24" {...rest}>
+      <use href={`#${id}`} />
+    </svg>
+  ) : (
+    <Component className={className} strokeWidth={strokeWidth} {...rest} />
+  )
+}

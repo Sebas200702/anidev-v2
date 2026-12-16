@@ -1,0 +1,92 @@
+/**
+ * MiniTransport — transport row of the mini-player card, presentational.
+ *
+ * @module domains/player/components/MiniPlayer/MiniTransport
+ */
+import {
+  IconList,
+  IconPlayerPauseFilled,
+  IconPlayerPlayFilled,
+  IconPlayerSkipBack,
+  IconPlayerSkipForward,
+} from '@tabler/icons-react'
+import type { PlaybackStatus } from '@player/types'
+
+/** Classes of the 36px icon buttons of the card. */
+export const MINI_BUTTON =
+  'focus-visible:outline-focus grid size-9 shrink-0 cursor-pointer place-items-center rounded-editorial text-neutral-50 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent'
+
+/** Tooltip of the expand button of an item that has no page of its own. */
+export const NO_PAGE_HINT = 'This item has no page to expand to yet'
+
+/** Props of {@link MiniTransport}. */
+export interface MiniTransportProps {
+  status: PlaybackStatus
+  positionLabel: string
+  durationLabel: string
+  onToggle: () => void
+  onPrevious: () => void
+  onNext: () => void
+  /** Something follows the current item (default `true`). */
+  canNext?: boolean
+  onQueue: () => void
+}
+
+/** Previous, play/pause, next, time and the optional queue button. */
+export function MiniTransport(props: Readonly<MiniTransportProps>) {
+  const BUTTON = MINI_BUTTON
+  const isPlaying = props.status === 'playing'
+  return (
+    <div className="flex items-center gap-0.5 pr-[18px] pb-1 pl-1">
+      <button
+        type="button"
+        aria-label="Previous"
+        className={BUTTON}
+        onClick={props.onPrevious}
+      >
+        <IconPlayerSkipBack
+          aria-hidden="true"
+          className="size-5"
+          strokeWidth={2}
+        />
+      </button>
+      <button
+        type="button"
+        aria-label={isPlaying ? 'Pause' : 'Play'}
+        className={BUTTON}
+        onClick={props.onToggle}
+      >
+        {isPlaying ? (
+          <IconPlayerPauseFilled aria-hidden="true" className="size-5" />
+        ) : (
+          <IconPlayerPlayFilled aria-hidden="true" className="size-5" />
+        )}
+      </button>
+      <button
+        type="button"
+        aria-label="Next"
+        disabled={props.canNext === false}
+        className={BUTTON}
+        onClick={props.onNext}
+      >
+        <IconPlayerSkipForward
+          aria-hidden="true"
+          className="size-5"
+          strokeWidth={2}
+        />
+      </button>
+      <span className="font-label ml-2 text-[11px] text-neutral-300 tabular-nums">
+        {props.positionLabel} / {props.durationLabel}
+      </span>
+      <span className="flex-1" />
+      <button
+        type="button"
+        aria-label="View queue"
+        className={BUTTON}
+        onClick={props.onQueue}
+      >
+        <IconList aria-hidden="true" className="size-5" strokeWidth={2} />
+      </button>
+    </div>
+  )
+}

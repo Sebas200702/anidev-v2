@@ -1,0 +1,46 @@
+---
+/**
+ * LanguagePicker — chapter language `<select>` that navigates with `?lang=`.
+ *
+ * @module domains/manga/components/manga-chapter-list/language-picker
+ * @remarks
+ * Renders nothing when only one language exists. Works without JS through a
+ * `<noscript>` submit button; `script.ts` auto-submits on change.
+ */
+import { getLanguageLabel } from '../../../streaming/languages'
+
+interface Props {
+  languages: { language: string; count: number }[]
+  /** Language currently selected. */
+  active: string
+}
+
+const { languages, active } = Astro.props as Props
+---
+
+{
+  languages.length > 1 && (
+    <form method="get" action="#chapters" class="flex items-center gap-2">
+      <label class="plate-label" for="manga-language">
+        Language
+      </label>
+      <select
+        id="manga-language"
+        name="lang"
+        data-manga-language
+        class="font-label text-on-surface-muted border-border-strong rounded-editorial min-h-9 border-2 border-dashed bg-transparent px-3 text-[11px] tracking-[0.18em] uppercase"
+      >
+        {languages.map(({ language: code, count: total }) => (
+          <option value={code} selected={code === active}>
+            {getLanguageLabel(code)} ({total})
+          </option>
+        ))}
+      </select>
+      <noscript>
+        <button type="submit" class="button-primary">
+          Go
+        </button>
+      </noscript>
+    </form>
+  )
+}

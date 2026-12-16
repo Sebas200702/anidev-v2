@@ -1,0 +1,57 @@
+/**
+ * Constants of the shelf rail.
+ *
+ * @module shared/components/shelf-rail/constants
+ */
+
+/**
+ * Share of the visible track one prev/next click scrolls: a whole page, so
+ * (with snap points) the next set of cards lands fully in view.
+ */
+export const SHELF_RAIL_SCROLL_RATIO = 1
+
+/**
+ * Whole cards per page by breakpoint, per card shape. The track splits its
+ * width into exactly that many columns, so no card is ever cut at the edge.
+ */
+export const SHELF_RAIL_COLUMNS = {
+  poster:
+    '[--rail-cols:2] sm:[--rail-cols:3] md:[--rail-cols:4] lg:[--rail-cols:5] xl:[--rail-cols:6] 2xl:[--rail-cols:7]',
+  square:
+    '[--rail-cols:2] md:[--rail-cols:3] lg:[--rail-cols:4] xl:[--rail-cols:5] 2xl:[--rail-cols:6]',
+} as const
+
+/**
+ * `<img sizes>` of one card per shape, mirroring {@link SHELF_RAIL_COLUMNS}:
+ * the viewport minus the `page-gutter` of both sides (16 / 24 / 40 / 64 / 80 /
+ * 128 px; past 1920px the content is a fixed 1600px) and the rail gaps
+ * (`gap-4` / `md:gap-5`), split by columns.
+ */
+export const SHELF_RAIL_SIZES = {
+  poster: [
+    '(min-width: 1920px) calc((1600px - 120px) / 7)',
+    '(min-width: 1536px) calc((100vw - 376px) / 7)',
+    '(min-width: 1280px) calc((100vw - 260px) / 6)',
+    '(min-width: 1024px) calc((100vw - 208px) / 5)',
+    '(min-width: 768px) calc((100vw - 140px) / 4)',
+    '(min-width: 640px) calc((100vw - 80px) / 3)',
+    'calc((100vw - 48px) / 2)',
+  ].join(', '),
+  square: [
+    '(min-width: 1920px) calc((1600px - 100px) / 6)',
+    '(min-width: 1536px) calc((100vw - 356px) / 6)',
+    '(min-width: 1280px) calc((100vw - 240px) / 5)',
+    '(min-width: 1024px) calc((100vw - 188px) / 4)',
+    '(min-width: 768px) calc((100vw - 120px) / 3)',
+    'calc((100vw - 48px) / 2)',
+  ].join(', '),
+} as const
+
+/** Selector of a rail's prev/next button. */
+export const SHELF_RAIL_BUTTON_SELECTOR = '[data-rail-scroll]'
+
+/** Selector of a rail (the root holding the track). */
+export const SHELF_RAIL_SELECTOR = '[data-shelf-rail]'
+
+/** Selector of a rail's scrolling track. */
+export const SHELF_RAIL_TRACK_SELECTOR = '[data-rail-track]'

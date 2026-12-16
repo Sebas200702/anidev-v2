@@ -11,7 +11,8 @@
  * (`script.ts`) flips the rest. A missing voice shows "Unknown" and a
  * silhouette placeholder.
  */
-import { formatPersonName } from '@anime/utils/person-name'
+import { formatPersonName } from '@utils/person-name'
+import { buildCharacterHref, buildPersonHref } from '@people/utils/people-href'
 import type { AnimeCharacter } from '@anime/types'
 import CastPortrait from './cast-portrait.astro'
 import { pickVoiceActor } from './helpers'
@@ -25,11 +26,17 @@ interface Props {
 }
 
 const { character, languages, active } = Astro.props as Props
-const { name, role, imageUrl, voiceActors } = character
+const { malId, name, role, imageUrl, voiceActors } = character
 const characterName = name ? formatPersonName(name) : 'Unknown character'
+const characterHref = name ? buildCharacterHref({ malId, name }) : undefined
 const voices = languages.map((language) => {
   const actor = pickVoiceActor(voiceActors, language.id)
-  return { ...language, actor, actorName: actor && formatPersonName(actor.name) }
+  return {
+    ...language,
+    actor,
+    actorName: actor && formatPersonName(actor.name),
+    actorHref: actor && buildPersonHref(actor),
+  }
 })
 ---
 
@@ -45,6 +52,11 @@ const voices = languages.map((language) => {
       class="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-black via-black/75 via-35% to-transparent"
     >
     </div>
+    {
+      characterHref && (
+        <a href={characterHref} tabindex="-1" aria-hidden="true" class="absolute inset-0" />
+      )
+    }
     <div class="absolute right-16 bottom-3 left-3 flex flex-col gap-1.5">
       {
         role && (
@@ -54,12 +66,23 @@ const voices = languages.map((language) => {
         )
       }
       <p class="font-heading line-clamp-2 text-sm font-bold text-white md:text-base">
-        {characterName}
+        {
+          characterHref ? (
+            <a
+              href={characterHref}
+              class="focus-visible:outline-focus hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              {characterName}
+            </a>
+          ) : (
+            characterName
+          )
+        }
       </p>
     </div>
   </div>
   {
-    voices.map(({ id, label, actor, actorName }) => (
+    voices.map(({ id, label, actor, actorName, actorHref }) => (
       <div
         data-cast-voice={id}
         hidden={id !== active}
@@ -73,11 +96,20 @@ const voices = languages.map((language) => {
               actor ? 'text-on-surface' : 'text-on-surface-muted',
             ]}
           >
-            {actorName ?? 'Unknown'}
+            {actorHref ? (
+              <a
+                href={actorHref}
+                class="hover:text-editorial-ink focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                {actorName}
+              </a>
+            ) : (
+              'Unknown'
+            )}
           </p>
         </div>
         <span class="border-editorial-accent ring-surface-raised relative -mt-7 size-14 shrink-0 overflow-hidden rounded-full border-[3px] ring-[3px]">
-          <CastPortrait imageUrl={actor?.imageUrl} width={56} height={56} />
+          <CastPortrait imageUrl={actor?.imageUrl} width={56} height={56} placeholder="staff-photo" />
         </span>
       </div>
     ))

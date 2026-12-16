@@ -3,6 +3,7 @@
  *
  * @module domains/search/fixtures
  */
+export * from './home-shelf'
 export * from './search-state'
 export * from './search-character-card'
 export * from './search-page'

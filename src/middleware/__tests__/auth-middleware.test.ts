@@ -66,6 +66,35 @@ beforeEach(() => {
 })
 
 describe('onRequest', () => {
+  it('adds a Server-Timing header with the app entry', async () => {
+    const response = (await (onRequest as Middleware)(
+      ctx('/api/anime', null),
+      () => new Response('ok')
+    )) as Response
+
+    expect(response.headers.get('Server-Timing')).toMatch(/^app;dur=\d+\.\d$/)
+  })
+
+  it('edge-caches anonymous catalog HTML but never a session request', async () => {
+    const page = () =>
+      new Response('<html></html>', {
+        headers: { 'content-type': 'text/html' },
+      })
+    resolveAuthActor.mockResolvedValue({ user: { id: 1 }, session: {} })
+
+    const anonymous = (await (onRequest as Middleware)(
+      ctx('/', null),
+      page
+    )) as Response
+    const signedIn = (await (onRequest as Middleware)(
+      ctx('/', 'session_token=abc'),
+      page
+    )) as Response
+
+    expect(anonymous.headers.get('Cache-Control')).toContain('s-maxage=3600')
+    expect(signedIn.headers.get('Cache-Control')).toBeNull()
+  })
+
   it('clears the session and skips resolution on login', async () => {
     const context = ctx('/api/auth/login', 'session_token=abc')
 

@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 
 /** One playable source of a music track. */
-export const musicSourceSchema = z.object({
+const musicSourceSchema = z.object({
   provider: z.string(),
   audioUrl: z.string().optional(),
   videoUrl: z.string().optional(),

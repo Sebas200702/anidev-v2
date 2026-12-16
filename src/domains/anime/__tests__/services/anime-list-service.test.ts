@@ -19,7 +19,12 @@ vi.mock('@lib/cache', () =>
 )
 vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Medium: 2 } }))
 vi.mock('@anime/cache/anime-list', () => ({
-  animeListCache: { key: () => 'k', get: vi.fn(), set: vi.fn() },
+  animeListCache: {
+    key: () => 'k',
+    totalKey: () => 'tk',
+    get: vi.fn(),
+    set: vi.fn(),
+  },
 }))
 vi.mock('@anime/mappers/anime-filters', () => ({
   mapAnimeFilters: (p: Record<string, unknown>) => ({ ...p, mapped: true }),

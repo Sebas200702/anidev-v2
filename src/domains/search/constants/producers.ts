@@ -3,8 +3,6 @@
  *
  * @module domains/search/constants/producers
  */
-import { SEARCH_PREVIEW_PUBLISHING_STATUSES } from './cards'
-
 /**
  * `sort` values of the studios search. `relevance` ranks the closest title
  * first when a query is given and falls back to `titles` when browsing.
@@ -32,5 +30,4 @@ export const SEARCH_PRODUCER_DECADE_SPAN = 10
  * Statuses (lowercased) that make a magazine `active`: at least one of its
  * manga is still publishing.
  */
-export const SEARCH_MAGAZINE_ACTIVE_STATUSES =
-  SEARCH_PREVIEW_PUBLISHING_STATUSES
+export { SEARCH_PREVIEW_PUBLISHING_STATUSES as SEARCH_MAGAZINE_ACTIVE_STATUSES } from './cards'

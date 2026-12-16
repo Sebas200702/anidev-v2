@@ -1,0 +1,66 @@
+---
+/**
+ * AboutText — the biography of a character or person with a read-more toggle.
+ *
+ * @module domains/people/components/about-text
+ * @remarks
+ * Keeps the measure near 72ch and renders the text as safe markdown (bold,
+ * italic, links; see `RichText`), with paragraph breaks preserved. Long texts clamp
+ * to five lines behind a "Read more" toggle — a visually hidden checkbox, so
+ * it works without JavaScript — and the clamp animates open with
+ * `interpolate-size` (browsers without it just snap; reduced motion never
+ * animates). `id` keeps the toggle unique when a page renders several texts.
+ *
+ * @example
+ * ```astro
+ * <AboutText id="about" text={prose} />
+ * ```
+ */
+import { RichText } from '@components/rich-text'
+import type { ResolvedLinks } from '@utils/rich-text'
+import { ABOUT_CLAMP_LENGTH } from './constants'
+
+interface Props {
+  id: string
+  text: string
+  /** AniDev pages of the catalog links of `text`, resolved by the page. */
+  links?: ResolvedLinks
+}
+
+const { id, text, links } = Astro.props as Props
+const isLong = text.length > ABOUT_CLAMP_LENGTH
+---
+
+<div class="group relative isolate flex max-w-[72ch] flex-col items-start gap-3">
+  {
+    isLong && (
+      <input
+        id={`${id}-toggle`}
+        type="checkbox"
+        class="peer sr-only"
+        aria-controls={`${id}-body`}
+      />
+    )
+  }
+  <div
+    id={`${id}-body`}
+    class:list={[
+      'font-body text-on-surface-muted text-base leading-relaxed',
+      isLong &&
+        'h-[5lh] overflow-hidden mask-b-from-40% [interpolate-size:allow-keywords] group-has-checked:h-auto group-has-checked:mask-none motion-safe:transition-[height] motion-safe:duration-500 motion-safe:ease-in-out',
+    ]}
+  >
+    <RichText text={text} links={links} />
+  </div>
+  {
+    isLong && (
+      <label
+        for={`${id}-toggle`}
+        class="font-label text-editorial-ink peer-focus-visible:outline-focus cursor-pointer text-xs font-bold tracking-[0.18em] uppercase peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4"
+      >
+        <span class="group-has-checked:hidden">Read more</span>
+        <span class="hidden group-has-checked:inline">Read less</span>
+      </label>
+    )
+  }
+</div>

@@ -7,6 +7,8 @@
 /** Tabs of the detail page, in nav order; `overview` is the bare URL. */
 export const ANIME_DETAIL_TABS = [
   'overview',
+  'timeline',
+  'episodes',
   'characters',
   'staff',
   'music',
@@ -20,6 +22,8 @@ export const DEFAULT_ANIME_DETAIL_TAB = 'overview'
 /** Visible nav label per tab. */
 export const ANIME_DETAIL_TAB_LABELS = {
   overview: 'Overview',
+  timeline: 'Timeline',
+  episodes: 'Episodes',
   characters: 'Characters',
   staff: 'Staff',
   music: 'Music',

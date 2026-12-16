@@ -1,0 +1,116 @@
+/**
+ * Finds the page's dock and keeps the layer mode in step with it.
+ *
+ * @module domains/player/components/MediaShell/use-dock
+ * @remarks
+ * Runs on mount (the island hydrates after the first page load) and on every
+ * `astro:page-load`. `astro:before-swap` freezes the layer's rect and drops
+ * the portal targets before the old page's DOM is replaced. With the
+ * `floatOnScroll` preference an IntersectionObserver on the dock sends the
+ * media to the mini-player while the dock is out of view.
+ */
+import { dispatch } from '@player/commands'
+import { playerStore } from '@player/stores/use-player-store/store'
+import { parseDockItem } from '@player/utils/dock-item'
+import { endDockHandoff, onDockHandoffEnd } from '@player/utils/dock-handoff'
+import { useEffect, useState } from 'react'
+import { applyDockMode } from './apply-dock-mode'
+import { type DockRefs, EMPTY, readInitialDock, scanDock } from './dock-scan'
+import { freezeLayer, unfreezeLayer } from './layer-sync'
+import { startQueueFollow } from './use-queue-follow'
+
+export { applyDockMode } from './apply-dock-mode'
+export type { DockRefs } from './dock-scan'
+
+/** A page swapped part of its content (the anime tabs): the dock may have changed. */
+const TAB_SWAPPED_EVENT = 'anime:tab-swapped'
+
+/** Tracks the dock of the page being shown. */
+export const useDock = (): DockRefs => {
+  const [dock, setDock] = useState<DockRefs>(readInitialDock)
+
+  useEffect(() => {
+    let current = EMPTY
+    let isOffscreen = false
+    let observer: IntersectionObserver | undefined
+    const isFloating = () =>
+      isOffscreen && playerStore.getState().prefs.floatOnScroll
+    const apply = (allowLoad: boolean) =>
+      applyDockMode(
+        current.element ? current : scanDock(),
+        allowLoad,
+        isFloating()
+      )
+    const watch = (element: HTMLElement | null) => {
+      observer?.disconnect()
+      isOffscreen = false
+      if (!element || typeof IntersectionObserver === 'undefined') return
+      observer = new IntersectionObserver(([entry]) => {
+        isOffscreen = !entry.isIntersecting
+        apply(false)
+      })
+      observer.observe(element)
+    }
+    const scan = (isPageEntry: boolean) => {
+      const previous = current
+      current = scanDock()
+      setDock(current)
+      watch(current.element)
+      // A tab swap keeps what the user played unless the dock's item changed.
+      apply(
+        isPageEntry || previous.item?.resourceId !== current.item?.resourceId
+      )
+      unfreezeLayer()
+    }
+    const onPageLoad = () => {
+      endDockHandoff()
+      scan(true)
+    }
+    const stopHandoff = onDockHandoffEnd(() => apply(false))
+    const onTabSwapped = () => scan(false)
+    const onBeforeSwap = () => {
+      freezeLayer()
+      current = EMPTY
+      watch(null)
+      setDock(EMPTY)
+    }
+    const onDockPlay = (event: Event) => {
+      const button = (event.target as Element).closest(
+        '[data-player-dock-play]'
+      )
+      const item = parseDockItem(
+        button?.closest<HTMLElement>('[data-player-dock]')?.dataset.item
+      )
+      if (item) dispatch({ type: 'playNow', item })
+    }
+    const unsubscribe = playerStore.subscribe((state, previous) => {
+      if (
+        state.queue.playOrder === previous.queue.playOrder &&
+        state.queue.cursor === previous.queue.cursor &&
+        state.prefs.floatOnScroll === previous.prefs.floatOnScroll
+      )
+        return
+      apply(false)
+    })
+
+    const stopFollow = startQueueFollow()
+
+    scan(true)
+    document.addEventListener('astro:page-load', onPageLoad)
+    document.addEventListener(TAB_SWAPPED_EVENT, onTabSwapped)
+    document.addEventListener('astro:before-swap', onBeforeSwap)
+    document.addEventListener('click', onDockPlay)
+    return () => {
+      unsubscribe()
+      stopFollow()
+      stopHandoff()
+      observer?.disconnect()
+      document.removeEventListener('astro:page-load', onPageLoad)
+      document.removeEventListener(TAB_SWAPPED_EVENT, onTabSwapped)
+      document.removeEventListener('astro:before-swap', onBeforeSwap)
+      document.removeEventListener('click', onDockPlay)
+    }
+  }, [])
+
+  return dock
+}

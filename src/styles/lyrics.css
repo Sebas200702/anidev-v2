@@ -1,0 +1,156 @@
+/* Lyric lines. Every line has the same layout box: size, line height,
+   wrapping and translation rows never depend on the state. The sung line is
+   emphasised with transform: scale(), colour and opacity only, so activating
+   a line cannot move its neighbours. `--lyrics-*` are written on the stage
+   root by the viewer's style (services/lyrics/style.ts). */
+.lyric-line {
+  --lyric-size: 38px;
+  --lyric-scale: 1;
+  --lyric-opacity: 1;
+  --lyric-tr-ratio: 0.47;
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: var(--lyrics-font-family, var(--font-body));
+  font-weight: var(--lyrics-weight, 800);
+}
+.lyric-line[data-fullscreen] {
+  --lyric-size: 42px;
+  text-align: center;
+}
+@media (width < 40rem) {
+  .lyric-line:not([data-fullscreen]) {
+    --lyric-size: 28px;
+  }
+}
+.lyric-line[data-state="plain"] {
+  --lyric-size: 20px;
+  --lyric-tr-ratio: 0.7;
+  --lyric-opacity: 0.85;
+}
+.lyric-line[data-state="plain"][data-fullscreen] {
+  --lyric-size: 26px;
+}
+.lyric-line[data-state="past"] {
+  --lyric-scale: 0.5;
+  --lyric-opacity: 0.55;
+}
+.lyric-line[data-state="next"] {
+  --lyric-scale: 0.62;
+  --lyric-opacity: 0.8;
+}
+.lyric-line[data-seekable] {
+  cursor: pointer;
+}
+.lyric-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: calc(var(--lyric-size) * var(--lyrics-scale, 1));
+  line-height: 1.2;
+  color: var(--lyrics-inactive-color, var(--color-neutral-400));
+  opacity: var(--lyric-opacity);
+  transform: scale(var(--lyric-scale));
+  transform-origin: left center;
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease,
+    color 0.3s ease;
+}
+.lyric-line[data-fullscreen] .lyric-body {
+  transform-origin: center;
+}
+.lyric-line[data-state="active"] .lyric-body,
+.lyric-line[data-state="plain"] .lyric-body,
+.lyric-line[data-seekable]:hover .lyric-body {
+  color: var(--lyrics-active-color, var(--color-neutral-50));
+  --lyric-opacity: 1;
+}
+.lyric-tr {
+  display: block;
+  font-style: normal;
+  font-weight: 600;
+  font-size: calc(
+    var(--lyric-size) *
+    var(--lyric-tr-ratio) *
+    var(--lyrics-scale, 1) *
+    var(--lyrics-tr-scale, 1)
+  );
+  line-height: 1.4;
+  color: var(--lyrics-tr-color, var(--color-neutral-50));
+}
+@media (prefers-reduced-motion: reduce) {
+  .lyric-body {
+    transition: none;
+  }
+}
+
+/* Word-sync lyrics: a continuous left-to-right fill per word, nothing moves.
+   `--p` (0-100%) is written by `useKaraokeFill`; `data-state` is
+   past | active | future. Colours come from @theme tokens. */
+.lyric-word {
+  --rest: var(--lyrics-inactive-color, var(--color-neutral-400));
+  --fill: var(--lyrics-active-color, var(--color-neutral-50));
+  --dir: 90deg;
+  display: inline-block;
+  color: var(--rest);
+}
+.lyric-word:dir(rtl) {
+  --dir: 270deg;
+}
+.lyric-fill {
+  background-image: linear-gradient(
+    var(--dir),
+    var(--fill) calc(var(--p, 0%) * 1.12 - 12%),
+    var(--rest) calc(var(--p, 0%) * 1.12)
+  );
+  background-clip: text;
+  color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lyric-fill {
+    background-image: none;
+    color: var(--rest);
+  }
+  .lyric-word[data-state="active"],
+  .lyric-word[data-state="past"] {
+    color: var(--lyrics-active-color, var(--color-neutral-50));
+  }
+}
+
+/* Karaoke backdrop: the blurred cover fades in once per track. */
+@keyframes karaoke-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+.karaoke-backdrop-img {
+  animation: karaoke-backdrop-in 500ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .karaoke-backdrop-img {
+    animation: none;
+  }
+}
+
+/* Over a backdrop picture the lines get a soft dark halo for contrast. */
+[data-karaoke-stage][data-backdrop] .lyric-body {
+  text-shadow: 0 1px 10px
+    color-mix(in oklab, var(--color-surface) 70%, transparent);
+}
+
+/* Dim lines are lifted toward white and fade less, so they stay legible
+   over a picture (large text: 3:1). */
+[data-karaoke-stage][data-backdrop] .lyric-line:not([data-state="active"]) {
+  --lyrics-inactive-color: color-mix(
+    in oklab,
+    var(--lyrics-inactive-pref, var(--color-neutral-400)),
+    var(--color-neutral-50) 45%
+  );
+}
+[data-karaoke-stage][data-backdrop] .lyric-line[data-state="past"] {
+  --lyric-opacity: 0.85;
+}
+[data-karaoke-stage][data-backdrop] .lyric-line[data-state="next"] {
+  --lyric-opacity: 0.9;
+}

@@ -1,0 +1,24 @@
+---
+/**
+ * TrailerStageShowcase — the facade states over a 16:9 frame for `/showcase`.
+ *
+ * @module domains/player/components/TrailerStage/TrailerStageShowcase
+ * @remarks
+ * The real stage lives inside the media layer (`group/layer`); the wrapper
+ * recreates that context in flow with fixture data.
+ */
+import { TrailerStageView } from './TrailerStageView'
+import type { TrailerStageViewProps } from './TrailerStageView'
+
+type Props = Omit<TrailerStageViewProps, 'onPlay' | 'onRestart' | 'onNext'>
+
+const props = Astro.props as Props
+const noop = () => {}
+---
+
+<div
+  data-mode="docked"
+  class="group/layer bg-surface-raised relative aspect-video w-full overflow-hidden rounded-lg"
+>
+  <TrailerStageView {...props} onPlay={noop} onRestart={noop} onNext={noop} />
+</div>

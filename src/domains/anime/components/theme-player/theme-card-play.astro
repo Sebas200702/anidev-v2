@@ -1,0 +1,55 @@
+---
+/**
+ * ThemeCardPlay — the play surface of a music card: a link to the song's
+ * page stretched over the whole card.
+ *
+ * @module domains/anime/components/theme-player/theme-card-play
+ * @remarks
+ * A real `<a href="/music/<id>/<slug>">`, so Cmd/Ctrl/middle click opens the page in
+ * a new tab. A plain click is intercepted by the delegated `script.ts`
+ * (`data-theme-play`): it plays the full song and opens that page with the
+ * big player (Shift+click enqueues instead). Without a track id there is no
+ * page, so nothing renders. The card must be `relative`; its links and the
+ * preview button sit above with `relative z-1`, so they stay separate
+ * controls instead of nesting inside this link. The script mirrors the player
+ * on `aria-pressed`.
+ */
+import { getMusicRoute, parseMusicId } from '@player/utils/music-item'
+
+interface Props {
+  audioUrl: string
+  title: string
+  /** Artist line shown by the player. */
+  artist?: string
+  /** Cover shown by the player. */
+  coverUrl?: string
+  /** Anime of the theme: lets the karaoke show its backdrop. */
+  animeId?: number
+  animeTitle?: string
+  /** `OP` / `ED 1`. */
+  themeLabel?: string
+}
+
+const { audioUrl, title, artist, coverUrl, animeId, animeTitle, themeLabel } =
+  Astro.props as Props
+const musicId = parseMusicId(audioUrl)
+---
+
+{
+  musicId !== undefined && (
+<a
+  href={getMusicRoute(musicId, title)}
+  data-theme-play={audioUrl}
+  data-theme-title={title}
+  data-theme-artist={artist}
+  data-theme-cover={coverUrl}
+  data-theme-anime={animeId}
+  data-theme-anime-title={animeTitle}
+  data-theme-label={themeLabel}
+  aria-pressed="false"
+  aria-label={`Play ${title}`}
+  class="focus-visible:outline-focus absolute inset-0 z-0 cursor-pointer rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2 aria-disabled:cursor-not-allowed"
+>
+</a>
+  )
+}

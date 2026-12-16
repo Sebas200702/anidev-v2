@@ -3,11 +3,15 @@
  * @remarks Resolves and optimizes media for a semantic path with read-through caching.
  * Full pipeline: resolve candidates → fetch the first live one → optimize → cache.
  * An upstream that answers 403/404/410 falls through to the next candidate, then to
- * the placeholder (never cached).
+ * the entity's own placeholder (never cached). The preferred title logo is
+ * swapped for a lighter variant when it would vanish on a dark surface, and
+ * the preferred background for its highest-resolution variant; both picks
+ * are cached per slot, so every other width fetches a single image.
  */
 import { withCache } from '@lib/cache'
+import { singleFlight } from '@lib/cache/single-flight'
 import { ErrorCodes } from '@shared/errors/codes'
-import { DomainError } from '@shared/errors/app-error'
+import { DomainError, RateLimitedError } from '@shared/errors/app-error'
 import {
   normalizeOptimizeOptions,
   type OptimizeOptions,
@@ -17,12 +21,14 @@ import { mediaCache } from '@media/cache/media-cache'
 import { optimizeMediaImageBuffer } from '@media/services/image-optimizer'
 import { resolveMediaCandidates } from '@media/services/resolve-media'
 import { fetchImageBuffer } from '@media/services/fetch-image-buffer'
+import { isMediaPlaceholderUrl } from '@utils/media-placeholder'
 import type {
   OptimizedMedia,
   SemanticMediaPath,
 } from '@media/types/media-types'
 import type { OptimizeMediaHooks } from './types'
-import { fetchFirstAvailable } from './helpers'
+import { fetchPreferred } from './pick'
+import { degradeIfQueueFull, isUncacheable, writeInBackground } from './degrade'
 
 /**
  * Resolves and optimizes media for a semantic path with caching.
@@ -61,27 +67,64 @@ export const optimizeMedia = async (
 
   const normalizedOptions = normalizeOptimizeOptions(options)
   const resolvedParams = params
-  let isPlaceholder = false
+  const key = mediaCache.key(resolvedParams, normalizedOptions)
 
-  const optimized = await withCache({
-    key: mediaCache.key(resolvedParams, normalizedOptions),
-    getCache: () => mediaCache.get(resolvedParams, normalizedOptions),
-    setCache: (_, value) =>
-      mediaCache.set(resolvedParams, normalizedOptions, value),
-    compute: async () => {
-      await hooks.onCacheMiss?.()
-      const candidates = await resolveMediaCandidates(
-        resolvedParams,
-        normalizedOptions.source
-      )
-      const placeholderUrl = mediaServiceConfig.defaultPlaceholderUrl
-      const fetched = await fetchFirstAvailable(candidates, fetchImageBuffer)
-      const buffer = fetched?.buffer ?? (await fetchImageBuffer(placeholderUrl))
-      isPlaceholder = !fetched || fetched.asset.src === placeholderUrl
-      return optimizeMediaImageBuffer(buffer, normalizedOptions)
-    },
-    shouldCache: () => !isPlaceholder,
-  })
+  // Concurrent identical requests share one cache read + compute + write.
+  // Only the leader charges `onCacheMiss`: waiters cause no origin work.
+  const run = (): Promise<OptimizedMedia> => {
+    let isLeader = false
+    return singleFlight(key, () => {
+      isLeader = true
+      return load()
+    }).catch((error: unknown) => {
+      // A leader's own rate limit must not fail its waiters: they retry once
+      // through the flight, are charged their own budget and may lead.
+      if (!isLeader && !retried && error instanceof RateLimitedError) {
+        retried = true
+        return run()
+      }
+      throw error
+    })
+  }
+  let retried = false
 
-  return isPlaceholder ? { ...optimized, isPlaceholder } : optimized
+  const load = () =>
+    withCache<OptimizedMedia>({
+      key,
+      getCache: () => mediaCache.get(resolvedParams, normalizedOptions),
+      setCache: (_, value) => {
+        writeInBackground(() =>
+          mediaCache.set(resolvedParams, normalizedOptions, value)
+        )
+        return Promise.resolve()
+      },
+      compute: async () => {
+        await hooks.onCacheMiss?.()
+        const candidates = await resolveMediaCandidates(
+          resolvedParams,
+          normalizedOptions.source,
+          normalizedOptions.width
+        )
+        const placeholderUrl = mediaServiceConfig.defaultPlaceholderUrl
+        const fetched = await fetchPreferred(
+          resolvedParams,
+          normalizedOptions.source,
+          candidates,
+          fetchImageBuffer
+        )
+        const buffer =
+          fetched?.buffer ?? (await fetchImageBuffer(placeholderUrl))
+        const isPlaceholder =
+          !fetched ||
+          fetched.asset.src === placeholderUrl ||
+          isMediaPlaceholderUrl(fetched.asset.src)
+        const media =
+          degradeIfQueueFull(buffer) ??
+          (await optimizeMediaImageBuffer(buffer, normalizedOptions))
+        return isPlaceholder ? { ...media, isPlaceholder } : media
+      },
+      shouldCache: (value) => !isUncacheable(value),
+    })
+
+  return run()
 }

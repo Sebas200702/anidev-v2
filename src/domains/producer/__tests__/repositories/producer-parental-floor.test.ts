@@ -23,11 +23,9 @@ describe('safeCreditsSql', () => {
 
     expect(sql).toContain('JOIN anime a ON a.mal_id = ap.anime_id')
     expect(sql).toContain('JOIN manga m ON m.mal_id = mp.manga_id')
-    expect(sql).toContain('a.rating IS NULL')
-    expect(sql).toContain('manga_genre')
-    expect(params).toEqual(
-      expect.arrayContaining(['Rx - Hentai', 'Hentai', 'Erotica', 14])
-    )
+    expect(sql).toContain('NOT a.is_adult')
+    expect(sql).toContain('NOT m.is_adult')
+    expect(params).toEqual(expect.arrayContaining([14]))
   })
 
   it('narrows both branches by role', () => {
@@ -40,16 +38,17 @@ describe('safeCreditsSql', () => {
 })
 
 describe('producerListFromSql', () => {
-  it('escapes LIKE wildcards of the title search', () => {
-    const { params } = renderWhere(
-      producerListFromSql({ query: '100%_x\\' } as never)
+  it('folds the title search and never lets wildcards through', () => {
+    const { sql, params } = renderWhere(
+      producerListFromSql({ query: 'Gainax 100%_x\\' } as never)
     )
-    expect(params).toContain('%100\\%\\_x\\\\%')
+    expect(sql).toContain('search_fold(t.title) LIKE')
+    expect(params).toContain('%gainax 100 x%')
   })
 
   it('applies the floor to the credits it counts', () => {
-    const { sql, params } = renderWhere(producerListFromSql({} as never))
+    const { sql } = renderWhere(producerListFromSql({} as never))
     expect(sql).toContain('JOIN anime a')
-    expect(params).toContain('Rx - Hentai')
+    expect(sql).toContain('NOT a.is_adult')
   })
 })

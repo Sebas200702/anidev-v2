@@ -4,6 +4,7 @@
  * @module domains/manga/mappers/manga-full/helpers
  */
 import { config } from '@/config'
+import { buildCatalogHref } from '@utils/entity-route'
 import type { MangaDB, MangaFullDetails } from '@manga/types'
 
 type MangaTitle = MangaFullDetails['titles'][number]
@@ -44,7 +45,7 @@ export const groupMangaRelations = (
       entry: entries.map(({ relatedMangaId, title }) => ({
         mangaId: relatedMangaId,
         title,
-        url: `${config.baseUrl}/manga/${relatedMangaId}`,
+        url: `${config.baseUrl}${buildCatalogHref('manga', relatedMangaId, title)}`,
       })),
     })
   )

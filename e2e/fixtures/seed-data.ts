@@ -92,6 +92,21 @@ export const SEED_MUSIC: SeedMusic[] = [
   { id: 999_000_001, title: 'E2E Seed Song', type: 'OP' },
 ]
 
+/**
+ * Rows behind the theme links of `animeFullFixture` (music ids 1, 2 and 3).
+ *
+ * @remarks
+ * `/showcase?component=anime-music` falls back to that fixture when the
+ * default anime (MAL id 1) is not in the database, as in CI. Its theme cards
+ * open `/music/<id>`, which answers 404 without a row. Inserted with
+ * `DO NOTHING`, so a populated dev database keeps its real tracks.
+ */
+export const SEED_FIXTURE_THEMES: SeedMusic[] = [
+  { id: 1, title: 'Tank!', type: 'OP' },
+  { id: 2, title: 'The Real Folk Blues', type: 'ED' },
+  { id: 3, title: 'Blue', type: 'ED' },
+]
+
 /** A minimal episode row for the episode catalog API specs. */
 export interface SeedEpisode {
   number: number

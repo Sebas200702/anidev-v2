@@ -53,7 +53,13 @@ export const isProducerIdsInRange = (value: string): boolean =>
   value.split(',').every((id) => Number(id) <= PRODUCER_ID_MAX)
 
 /** Whitelisted sort fields for the anime list/search query. */
-export const animeSortFields = ['score', 'year', 'title', 'relevance'] as const
+export const animeSortFields = [
+  'score',
+  'year',
+  'title',
+  'popularity',
+  'relevance',
+] as const
 
 /**
  * Query fields that mark a request as a real *search* (vs. plain pagination).
@@ -76,3 +82,9 @@ export const ANIME_SEARCH_INTENT_KEYS = [
   'producer',
   'producerRole',
 ] as const
+
+/** Longest free-text filter value (`query`, `season`, one facet value). */
+export const FILTER_TEXT_MAX_LENGTH = 100
+
+/** Most values a repeated or comma-joined facet may carry (`genre`…). */
+export const FILTER_FACET_MAX_ITEMS = 10

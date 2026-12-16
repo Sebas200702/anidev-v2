@@ -1,15 +1,16 @@
 /**
  * @module styles/__tests__/contrast
  *
- * Ties the contrast figures quoted in `DESIGN.md` and `global.css` to the real
- * token values, so a palette change cannot silently break the 4.5:1 floor.
+ * Ties the contrast figures quoted in `DESIGN.md` and the styles to the real
+ * token values (`tokens.css`), so a palette change cannot silently break the
+ * 4.5:1 floor.
  */
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const css = readFileSync(
-  fileURLToPath(new URL('../global.css', import.meta.url)),
+  fileURLToPath(new URL('../tokens.css', import.meta.url)),
   'utf8'
 )
 

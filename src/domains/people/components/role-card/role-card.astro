@@ -1,0 +1,63 @@
+---
+/**
+ * RoleCard — a character a person voices, as a portrait card.
+ *
+ * @module domains/people/components/role-card
+ * @remarks
+ * 3:4 portrait of the character with a bottom fade carrying `Main · Anime
+ * title` and the character name; the whole card links to the character page.
+ * `showLanguage` adds the dub language to the top line for people who voice in
+ * several languages. The role and title come from the character's best-known
+ * anime.
+ *
+ * @example
+ * ```astro
+ * <RoleCard voice={voice} />
+ * ```
+ */
+import Picture from '@components/picture/picture.astro'
+import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
+import type { PersonVoice } from '@people/types'
+import { buildCharacterHref } from '@people/utils/people-href'
+import { formatPersonName } from '@utils/person-name'
+import { getRoleLine } from './helpers'
+
+interface Props {
+  voice: PersonVoice
+  showLanguage?: boolean
+}
+
+const { voice, showLanguage = false } = Astro.props as Props
+const { character } = voice
+const name = formatPersonName(character.name)
+const line = getRoleLine(voice, showLanguage)
+---
+
+<li class="min-w-0">
+  <a
+    href={buildCharacterHref(character)}
+    class="group border-border hover:border-focus hover:shadow-hard focus-visible:outline-focus focus-visible:border-focus relative block aspect-3/4 overflow-hidden rounded-lg border transition-[border-color,box-shadow] duration-300 focus-visible:outline-2 focus-visible:outline-offset-4"
+  >
+    <Picture
+      imageUrl={character.imageUrl}
+      smallImageUrl={toLqipUrl(character.imageUrl)}
+ sizes={MEDIA_CARD_SIZES}
+ widths={MEDIA_CARD_WIDTHS}
+      fit="portrait-crop-tall"
+      imageStyles="size-full transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
+      width={240}
+      height={320}
+      alt=""
+    />
+    <span
+      aria-hidden="true"
+      class="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-black via-black/75 via-35% to-transparent"
+    ></span>
+    <span class="absolute inset-x-3 bottom-3 flex flex-col gap-1">
+      {line && <span class="plate-label line-clamp-2">{line}</span>}
+      <span class="font-heading line-clamp-2 text-sm font-bold text-white md:text-base">
+        {name}
+      </span>
+    </span>
+  </a>
+</li>

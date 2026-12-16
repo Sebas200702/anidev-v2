@@ -10,8 +10,10 @@ import type {
   AnimeMediaItem,
   AnimeRelatedCard,
   AnimeStaff,
+  AnimeTimeline,
 } from '@anime/types'
 import type { AnimeDetailTab } from '@anime/utils/anime-detail-tab'
+import type { AnimeEpisodesSection } from '@anime/utils/load-anime-detail-sections'
 
 /**
  * Everything the detail page renders.
@@ -26,10 +28,18 @@ export interface AnimeDetailsProps {
   details: AnimeDetails
   /** Expanded DTO: titles, score, taxonomy, synopsis, relations, music. */
   full: AnimeFullDetails
+  episodes: AnimeEpisodesSection | null
   characters: AnimeCharacter[] | null
   staff: AnimeStaff[] | null
   media: AnimeMediaItem[] | null
   related: AnimeRelatedCard[] | null
+  /**
+   * Franchise timeline: summarized on Overview, complete on the Timeline tab;
+   * omitted or empty hides both.
+   */
+  timeline?: AnimeTimeline
+  /** Manga page this anime adapts, when the catalog knows it. */
+  sourceMangaHref?: string
   /** Active tab; defaults to `overview` (the summary). */
   tab?: AnimeDetailTab
 }
@@ -42,5 +52,11 @@ export type AnimeDetailPanelProps = Omit<AnimeDetailsProps, 'tab'> & {
 /** Inputs that decide which sections render. */
 export type DetailSectionInput = Pick<
   AnimeDetailsProps,
-  'full' | 'characters' | 'staff' | 'media' | 'related'
+  | 'full'
+  | 'episodes'
+  | 'characters'
+  | 'staff'
+  | 'media'
+  | 'related'
+  | 'timeline'
 >

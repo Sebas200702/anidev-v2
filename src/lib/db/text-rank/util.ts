@@ -4,32 +4,18 @@
  * @module lib/db/text-rank/util
  * @remarks
  * A result's **tier** says how it matches: `0` its text *is* the query
- * (case/accent-insensitive, or the same words in any order — "Hanazawa,
- * Kana" for "kana hanazawa"), `1` every query word is a whole word of it,
+ * (once both are folded by `search_fold()`), or has the same words in any
+ * order ("Hanazawa, Kana" for "kana hanazawa"), `1` every query word is a whole word of it,
  * `2` every query word starts one of its words, `3` it merely contains the
  * query, `4` it was found only indirectly. Tiers are purely match-based;
  * {@link relevanceOrderSql} breaks ties by popularity, then `pg_trgm`
  * similarity, then length. Every value is a bound parameter.
  */
 import { sql, type SQL } from 'drizzle-orm'
-import {
-  ACCENTED_CHARACTERS,
-  CONTAINS_MATCH_TIER,
-  UNACCENTED_CHARACTERS,
-  WORD_END,
-  WORD_SEPARATOR_PATTERN,
-  WORD_START,
-} from './constants'
+import { CONTAINS_MATCH_TIER, WORD_END, WORD_START } from './constants'
+import { searchFoldSql } from './fold-sql'
 import { accentTolerantPattern, buildSearchTerms } from './helpers'
 import type { RelevanceOrderParts } from './types'
-
-/** `text` lower-cased with its common diacritics folded. */
-export const normalizedTextSql = (text: SQL): SQL =>
-  sql`translate(lower(${text}), ${ACCENTED_CHARACTERS}, ${UNACCENTED_CHARACTERS})`
-
-/** Words of a normalized text joined by one space. */
-const wordKeySql = (normalized: SQL): SQL =>
-  sql`btrim(regexp_replace(${normalized}, ${WORD_SEPARATOR_PATTERN}, ' ', 'g'))`
 
 /** Every `pattern` matches the raw text, case-insensitively (`~*`). */
 const allMatchSql = (text: SQL, patterns: string[]): SQL =>
@@ -51,15 +37,16 @@ const allMatchSql = (text: SQL, patterns: string[]): SQL =>
  * ```
  */
 export const textMatchTierSql = (text: SQL, query: string): SQL => {
-  const { text: folded, key, words } = buildSearchTerms(query)
-  const normalized = normalizedTextSql(text)
+  const { key, words } = buildSearchTerms(query)
 
+  // Nothing folds to a word (`!!!`): only a case-insensitive equal is exact.
   if (!words.length) {
-    return sql`(CASE WHEN ${normalized} = ${folded} THEN 0
+    return sql`(CASE WHEN lower(${text}) = ${query.trim().toLowerCase()} THEN 0
       ELSE ${CONTAINS_MATCH_TIER} END)`
   }
 
-  const wordKey = wordKeySql(normalized)
+  // `search_fold()` already joins the words of the text by single spaces.
+  const wordKey = searchFoldSql(text)
   const patterns = words.map(accentTolerantPattern)
   const allWhole = allMatchSql(
     text,
@@ -71,26 +58,29 @@ export const textMatchTierSql = (text: SQL, query: string): SQL => {
   )
 
   // Hot path: the prefix test runs first on the raw text (accent-tolerant
-  // `~*`, no `translate()`); whole words and an equal word key both imply
-  // it, so most rows (plain "contains" hits) stop there.
+  // `~*`, no folding); whole words and an equal word key both imply it, so
+  // most rows (plain "contains" hits) stop there.
   return sql`(CASE
     WHEN ${text} IS NULL OR NOT (${allPrefix})
       THEN ${CONTAINS_MATCH_TIER}
     WHEN ${wordKey} = ${key} OR (${allWhole}
-      AND cardinality(regexp_split_to_array(${wordKey}, ' ')) = ${words.length})
+      AND cardinality(string_to_array(${wordKey}, ' ')) = ${words.length})
       THEN 0
     WHEN ${allWhole} THEN 1
     ELSE 2 END)`
 }
 
 /**
- * `pg_trgm` similarity of `text` to the normalized query (`0` for `NULL`).
+ * `pg_trgm` similarity of the folded `text` to the folded query (`0` for
+ * `NULL`).
  *
  * @param text - Column or expression holding the text
  * @param query - Raw search term
  */
-export const textSimilaritySql = (text: SQL, query: string): SQL =>
-  sql`similarity(coalesce(${text}, ''), ${buildSearchTerms(query).text})`
+export const textSimilaritySql = (text: SQL, query: string): SQL => {
+  const { key } = buildSearchTerms(query)
+  return sql`similarity(coalesce(${searchFoldSql(text)}, ''), ${key || query.trim().toLowerCase()})`
+}
 
 /**
  * ORDER BY fragments of a relevance-ranked search: tier ASC, popularity DESC

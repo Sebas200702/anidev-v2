@@ -6,7 +6,7 @@
  */
 import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
 import { alias, safeMangaSql } from '@people/repositories/shared/sql'
-import { containsLike } from '@shared/utils/string'
+import { searchContainsSql } from '@lib/db/text-rank'
 import { sql, type SQL } from 'drizzle-orm'
 import { magazineActiveSql, magazineWhereSql, searchTermOf } from './filters'
 import { rankedTitlesSql, titleHitsSql } from './rank'
@@ -21,9 +21,17 @@ const namesSql = (where: SQL): SQL => sql`
   FROM magazine_titles mt ${where}
   ORDER BY producer_id, (type <> ${DEFAULT_PRODUCER_TITLE_TYPE}), id`
 
+/** `magazine_titles`, `ranked` and `matched` CTEs of a term search. */
+const matchedCtesSql = (term: string): SQL => {
+  const titleLike = sql`WHERE ${searchContainsSql(sql.raw('mt.title'), term)}`
+  return sql`magazine_titles AS (${magazineTitlesSql(titleHitsSql(term))}),
+      ranked AS (${rankedTitlesSql(sql.raw('magazine_titles'), term)}),
+      matched AS (${namesSql(titleLike)}),`
+}
+
 /**
  * Producers with ≥ 1 visible (non-adult) `manga_producer` credit whose
- * magazine titles contain the query (`ILIKE`), or every such producer when
+ * magazine titles contain the query (folded `LIKE`), or every such producer when
  * the query is blank (browse).
  *
  * @param query - Search request (term, filters)
@@ -45,15 +53,17 @@ export const magazinesQuerySql = (
   tail: SQL = sql``
 ): SQL => {
   const term = searchTermOf(query)
-  const matched = term
-    ? sql`magazine_titles AS (${magazineTitlesSql(titleHitsSql(term))}),
-      ranked AS (${rankedTitlesSql(sql.raw('magazine_titles'), term)}),
-      matched AS (${namesSql(sql`WHERE mt.title ILIKE ${containsLike(term)}`)}),`
-    : sql``
+  const matched = term ? matchedCtesSql(term) : sql``
+  const empty = sql``
+  const titlesCte = magazineTitlesSql(worksScope)
+  const namesCte = namesSql(empty)
   const browsed = term
-    ? sql``
-    : sql`magazine_titles AS (${magazineTitlesSql(worksScope)}),
-      matched AS (${namesSql(sql``)}),`
+    ? empty
+    : sql`magazine_titles AS (${titlesCte}),
+      matched AS (${namesCte}),`
+  const creditsScope = term
+    ? sql`AND mp.producer_id IN (SELECT producer_id FROM matched)`
+    : sql``
   return sql`
   WITH ${matched}
   credits AS (
@@ -61,7 +71,7 @@ export const magazinesQuerySql = (
     FROM manga_producer mp
     JOIN manga m ON m.mal_id = mp.manga_id
     WHERE ${safeMangaSql(alias('m'))}
-      ${term ? sql`AND mp.producer_id IN (SELECT producer_id FROM matched)` : sql``}
+      ${creditsScope}
   ),
   works AS (
     SELECT producer_id, count(*)::int AS works, ${magazineActiveSql()}

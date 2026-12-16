@@ -17,12 +17,12 @@ const {
 
 describe('normalizeCastRole', () => {
   it.each([
-    ['MAIN', 'main'],
-    ['Main', 'main'],
-    [' Supporting ', 'supporting'],
-    ['BACKGROUND', 'background'],
-    ['Cameo', 'supporting'],
-    [null, 'supporting'],
+    ['MAIN', 'Main'],
+    ['Main', 'Main'],
+    [' Supporting ', 'Supporting'],
+    ['BACKGROUND', 'Background'],
+    ['Cameo', 'Supporting'],
+    [null, 'Supporting'],
   ])('%s → %s', (raw, expected) => {
     expect(normalizeCastRole(raw)).toBe(expected)
   })
@@ -71,7 +71,7 @@ describe('character mappers', () => {
       medium: 'manga',
       malId: 9,
       title: 'X',
-      role: 'main',
+      role: 'Main',
       imageUrl: 'https://cdn.test/manga/9',
     })
   })
@@ -114,6 +114,8 @@ describe('person mappers', () => {
         medium: 'anime',
         malId: 1,
         title: 'Bebop',
+        year: 1998,
+        score: 8.75,
         positions: ['Director', 'Storyboard'],
       }).positions
     ).toEqual(['Director', 'Storyboard'])

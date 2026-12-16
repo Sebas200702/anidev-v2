@@ -17,6 +17,7 @@ interface FakeAnchor {
   rects: number
   closest: (selector: string) => unknown
   getClientRects: () => unknown[]
+  querySelectorAll: () => unknown[]
 }
 
 const anchor = (
@@ -34,6 +35,7 @@ const anchor = (
       return group ? self : null
     },
     getClientRects: () => new Array(self.rects),
+    querySelectorAll: () => [],
     ...extra,
   }
   return self
@@ -131,6 +133,28 @@ describe('delegated click', () => {
       'https://x.test/b.jpg',
     ])
     expect(options?.items[0]?.title).toBe('T https://x.test/a.jpg')
+  })
+
+  it('hands over the loaded thumbnail, not its blurred placeholder', async () => {
+    const image = (currentSrc: string, isBlur: boolean, complete = true) => ({
+      currentSrc,
+      complete,
+      naturalWidth: complete ? 10 : 0,
+      matches: () => isBlur,
+    })
+    const ready = anchor('g', 'https://x.test/a.jpg', {
+      querySelectorAll: () => [image('blur', true), image('a-320', false)],
+    })
+    const waiting = anchor('g', 'https://x.test/b.jpg', {
+      querySelectorAll: () => [image('b-320', false, false)],
+    })
+    anchors = [ready, waiting]
+    await clickOn(target(ready))
+    const options = vi.mocked(openViewer).mock.calls[0]?.[0]
+    expect(options?.items.map((item) => item.previewSrc)).toEqual([
+      'a-320',
+      undefined,
+    ])
   })
 
   it('skips anchors that are hidden or not laid out', async () => {

@@ -54,6 +54,12 @@ export const mangaDetailsSchema = z.object({
   countryOfOrigin: z.string().nullable(),
   publishedFrom: z.string().nullable(),
   publishedTo: z.string().nullable(),
+  // Optional so payloads cached before these facts existed still validate.
+  source: z.string().nullable().optional(),
+  members: z.number().nullable().optional(),
+  favorites: z.number().nullable().optional(),
+  scoredBy: z.number().nullable().optional(),
+  popularityRank: z.number().nullable().optional(),
   genres: z.array(z.string()),
   themes: z.array(z.string()),
   demographics: z.array(z.string()),

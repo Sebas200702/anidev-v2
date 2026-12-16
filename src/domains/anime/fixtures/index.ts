@@ -11,8 +11,12 @@
 
 export { animeCardFixture } from './anime-card'
 export { animeDetailsFixture } from './anime-details'
+export { animeEpisodesFixture } from './anime-episodes'
 export { animeFullFixture } from './anime-full'
 export { animeMediaFixture } from './anime-media'
 export { animeCharactersFixture, animeStaffFixture } from './anime-people'
 export { carouselItemFixture } from './carousel-item'
+export { animeFeatureFixture } from './anime-feature'
 export { animeRelatedFixture } from './anime-related'
+export { animeWatchOrderFixture } from './anime-watch-order'
+export { animeTimelineFixture } from './anime-timeline'

@@ -7,8 +7,7 @@ import type {
   animeEpisodeDetailSchema,
   animeEpisodeItemSchema,
   animeEpisodePlaybackSchema,
-  animeEpisodePlaybackSourceSchema,
-  animeEpisodeSubtitleSchema,
+  animeEpisodePlaybackStateSchema,
   playbackLanguageOptionSchema,
 } from '@anime/schemas/anime-episode-schema'
 import type { z } from 'zod'
@@ -19,18 +18,6 @@ import type { z } from 'zod'
  * @see {@link animeEpisodesService.getEpisodes}
  */
 export type AnimeEpisodeItem = z.infer<typeof animeEpisodeItemSchema>
-
-/**
- * One signed playback source on an episode detail payload.
- */
-export type AnimeEpisodePlaybackSource = z.infer<
-  typeof animeEpisodePlaybackSourceSchema
->
-
-/**
- * One signed subtitle track on an episode detail payload.
- */
-export type AnimeEpisodeSubtitle = z.infer<typeof animeEpisodeSubtitleSchema>
 
 /**
  * One selectable language of an episode with its ordered candidate source ids.
@@ -50,3 +37,12 @@ export type AnimeEpisodePlayback = z.infer<typeof animeEpisodePlaybackSchema>
  * @see {@link animeEpisodesService.getEpisode}
  */
 export type AnimeEpisodeDetail = z.infer<typeof animeEpisodeDetailSchema>
+
+/**
+ * Playback-only state served by the polling endpoint.
+ *
+ * @see {@link animeEpisodesService.getEpisodePlayback}
+ */
+export type AnimeEpisodePlaybackState = z.infer<
+  typeof animeEpisodePlaybackStateSchema
+>

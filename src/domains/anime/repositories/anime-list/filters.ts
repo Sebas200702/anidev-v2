@@ -8,15 +8,10 @@
  */
 import { anime } from '@db/schemas/anime'
 import { animeTitleMatch } from '@anime/repositories/anime-title-match'
-import {
-  demographic as demographicTable,
-  genre as genreTable,
-} from '@db/schemas/anime-taxonomy'
-import { animeDemographic } from '@db/schemas/anime-taxonomy-relations'
-import { animeProducer } from '@db/schemas/anime-entity-relations'
 import { safeAnimeFloor } from '@anime/repositories/parental-floor'
-import { eq, gte, inArray, lte, sql, type SQL } from 'drizzle-orm'
+import { eq, gte, inArray, lte, type SQL } from 'drizzle-orm'
 import type { AnimeListFilterParams } from './filters.types'
+import { buildRelationFilters } from './relation-filters'
 
 export type { AnimeListFilterParams } from './filters.types'
 
@@ -30,22 +25,25 @@ export type { AnimeListFilterParams } from './filters.types'
  * | Filter | Column(s) | Behavior |
  * |--------|-----------|----------|
  * | `year` | `anime.year` | equality |
+ * | `yearFrom` / `yearTo` | `anime.year` | inclusive range |
  * | `status` | `anime.status` | `IN` |
  * | `rating` | `anime.rating` | `IN` |
  * | `type` | `anime.type` | `IN` |
- * | `genre` | `genre.name` via joins | `IN` on genre names |
+ * | `genreIds` | `anime_genre.genre_id` | `EXISTS` on ids resolved from `genre` names (ANY of them) |
  * | `query` | `title`, `title_english`, `title_japanese` | normalized `LIKE` (spaces stripped, lowercased) |
  *
  * @see {@link mapAnimeFilters}
  * @see {@link animeListRepository.getAnimeList}
  */
 export const buildAnimeListFilters = ({
-  genre,
+  genreIds,
   demographic,
   status,
   rating,
   type,
   year,
+  yearFrom,
+  yearTo,
   query,
   season,
   scoreMin,
@@ -65,6 +63,9 @@ export const buildAnimeListFilters = ({
   if (year) {
     filters.push(eq(anime.year, year))
   }
+
+  if (yearFrom) filters.push(gte(anime.year, yearFrom))
+  if (yearTo) filters.push(lte(anime.year, yearTo))
 
   if (season) {
     filters.push(eq(anime.season, season))
@@ -90,33 +91,9 @@ export const buildAnimeListFilters = ({
     filters.push(inArray(anime.type, type))
   }
 
-  if (genre?.length) {
-    filters.push(inArray(genreTable.name, genre))
-  }
-
-  if (demographic?.length) {
-    // EXISTS, not a join: an anime tagged twice must not be listed twice.
-    filters.push(
-      sql`EXISTS (
-        SELECT 1 FROM ${animeDemographic}
-        JOIN ${demographicTable}
-          ON ${demographicTable.malId} = ${animeDemographic.demographicId}
-        WHERE ${animeDemographic.animeId} = ${anime.malId}
-        AND ${inArray(demographicTable.name, demographic)}
-      )`
-    )
-  }
-
-  if (producer?.length) {
-    filters.push(
-      sql`EXISTS (
-        SELECT 1 FROM ${animeProducer}
-        WHERE ${animeProducer.animeId} = ${anime.malId}
-        AND ${inArray(animeProducer.producerId, producer)}
-        ${producerRole ? sql`AND ${animeProducer.role} = ${producerRole}` : sql``}
-      )`
-    )
-  }
+  filters.push(
+    ...buildRelationFilters(genreIds, demographic, producer, producerRole)
+  )
 
   if (query?.trim()) {
     // Ranking by similarity happens in the sort builder (relevance sort).

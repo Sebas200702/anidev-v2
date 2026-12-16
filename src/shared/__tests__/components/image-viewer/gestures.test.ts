@@ -25,6 +25,8 @@ const setup = (zoom = 1) => {
       view = { ...view, ...patch }
     }),
     setDragging: vi.fn(),
+    swipe: vi.fn(),
+    swipeEnd: vi.fn(),
     close: vi.fn(),
   }
   const dispose = bindGestures(host)
@@ -132,6 +134,37 @@ describe('bindGestures', () => {
     fire('pointerdown', { target: image })
     fire('pointermove', { clientX: 80, clientY: 80 })
     expect(host.setDragging).not.toHaveBeenCalled()
+  })
+
+  it('swipes sideways at the fitted zoom', () => {
+    const { host, image, fire } = setup(1)
+    fire('pointerdown', { target: image })
+    fire('pointermove', { clientX: -70, clientY: 10 })
+    expect(host.swipe).toHaveBeenCalledWith(-70)
+    fire('pointerup')
+    expect(host.swipeEnd).toHaveBeenCalledWith(-70)
+  })
+
+  it('does not swipe on a vertical move or while zoomed', () => {
+    for (const [zoom, move] of [
+      [1, { clientX: 20, clientY: 90 }],
+      [2, { clientX: 90, clientY: 0 }],
+    ] as const) {
+      const { host, image, fire } = setup(zoom)
+      fire('pointerdown', { target: image })
+      fire('pointermove', move)
+      fire('pointerup')
+      expect(host.swipe).not.toHaveBeenCalled()
+      expect(host.swipeEnd).not.toHaveBeenCalled()
+    }
+  })
+
+  it('drops the swipe when a second finger lands', () => {
+    const { host, image, fire } = setup(1)
+    fire('pointerdown', { target: image })
+    fire('pointermove', { clientX: -90 })
+    fire('pointerdown', { target: image, pointerId: 2, clientX: 50 })
+    expect(host.swipeEnd).toHaveBeenCalledExactlyOnceWith(0)
   })
 
   it('pinches with two pointers', () => {

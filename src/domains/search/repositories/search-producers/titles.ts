@@ -32,13 +32,17 @@ export const isMagazineTitleSql = (title: SQL): SQL => sql`EXISTS (
  * classification is per producer, so scoping never changes a result, and it
  * skips the per-title serialization lookups of every other producer.
  */
-const classifiedTitlesSql = (scope?: SQL): SQL => sql`
+const classifiedTitlesSql = (scope?: SQL): SQL => {
+  const isMagazine = isMagazineTitleSql(sql.raw('t'))
+  const scopeFilter = scope ? sql`WHERE t.producer_id IN ${scope}` : sql``
+  return sql`
   SELECT c.*, bool_or(c.is_magazine) OVER (PARTITION BY c.producer_id)
     AS has_magazine
   FROM (SELECT t.producer_id, t.id, t.type, t.title,
-    ${isMagazineTitleSql(sql.raw('t'))} AS is_magazine
+    ${isMagazine} AS is_magazine
     FROM producer_title t
-    ${scope ? sql`WHERE t.producer_id IN ${scope}` : sql``}) c`
+    ${scopeFilter}) c`
+}
 
 /**
  * `producer_id, id, type, title` of the titles naming an anime company.

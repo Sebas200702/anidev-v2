@@ -21,6 +21,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
 import { staff } from '@db/schemas/staff'
+import { searchFoldIndex } from './search-fold-index'
 
 /**
  * Music artist record (`artist` table) with optional staff cross-reference.
@@ -44,7 +45,6 @@ export const artist = pgTable(
   (t) => [
     uniqueIndex('artist_name_unique').on(t.name),
     index('artist_mal_id_idx').on(t.malId),
-    // Backs the artist name search (`ILIKE '%q%'`).
-    index('artist_name_trgm_idx').using('gin', t.name.op('gin_trgm_ops')),
+    searchFoldIndex('artist_name_fold_trgm_idx', t.name),
   ]
 )

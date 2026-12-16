@@ -1,0 +1,89 @@
+---
+/**
+ * PersonDetails — presentational composer of the staff / voice actor page.
+ *
+ * @module domains/people/components/person-details
+ * @remarks
+ * Receives everything from the page route and fetches nothing. One page
+ * serves both kinds of person: the kicker, hero figure and sections follow
+ * what the person does (see `isVoiceActor`). The shared {@link EntityPage}
+ * layout draws hero, tab bar, content column and aside; the hero and aside
+ * stay on every tab and only the panel changes. The aside holds the
+ * information facts and, for people who voice, the dub languages.
+ *
+ * Slot: `actions` (hero action row).
+ *
+ * @example
+ * ```astro
+ * <PersonDetails tab="overview" profile={profile} sections={sections}>
+ *   <ShareButton slot="actions" … />
+ * </PersonDetails>
+ * ```
+ */
+import { toCastLanguageId } from '@anime/components/anime-cast/helpers'
+import { EntityInfo, EntityPage, EntitySection, EntityTags } from '@components/entity-page'
+import { buildSearchPath } from '@search/utils/search-url'
+import { formatPersonName } from '@utils/person-name'
+import PersonPanel from './panel.astro'
+import { getPersonAbout, getPersonInfoRows } from './facts'
+import {
+  getPersonKicker,
+  getPersonStat,
+  getPersonSubtitle,
+  getPersonTabs,
+} from './helpers'
+import { PERSON_TAB_ICONS } from './tab-icons'
+import type { PersonDetailsProps as Props } from './types'
+
+const { tab, profile, sections, descriptionLinks } = Astro.props as Props
+const { stats } = sections
+const name = formatPersonName(profile.name)
+const { facts, prose } = getPersonAbout(profile)
+const infoRows = getPersonInfoRows(profile, facts, stats)
+const subtitle = getPersonSubtitle(profile, stats)
+const languages = (stats?.languages ?? []).map(({ language }) => ({
+  name: language,
+  href: buildSearchPath({
+    type: 'staff',
+    genre: [],
+    status: [],
+    format: [],
+    lang: [toCastLanguageId(language)],
+    page: 1,
+  }),
+}))
+---
+
+<EntityPage
+  title={name}
+  kicker={getPersonKicker(profile, stats)}
+  subtitle={subtitle?.text}
+  subtitleLang={subtitle?.lang}
+  imageUrl={profile.imageUrl}
+  imageAlt={name}
+  imageShape="round"
+  backdropUrl={sections.backdropUrl}
+  stat={getPersonStat(profile, stats)}
+  tabs={getPersonTabs(profile).map((entry) => ({ ...entry, Icon: PERSON_TAB_ICONS[entry.id] }))}
+  activeTab={tab}
+  label="Person"
+>
+  <slot name="actions" slot="actions" />
+  <Fragment slot="aside">
+    {
+      infoRows.some(({ value }) => value !== '') && (
+        <EntitySection id="information" title="Information" kanji="情報">
+          <EntityInfo rows={infoRows} />
+        </EntitySection>
+      )
+    }
+    {
+      languages.length > 0 && (
+        <EntitySection id="language" title="Language" kanji="言語">
+          <EntityTags tags={languages} />
+        </EntitySection>
+      )
+    }
+  </Fragment>
+  <PersonPanel tab={tab} profile={profile} sections={sections} prose={prose} links={descriptionLinks} />
+</EntityPage>

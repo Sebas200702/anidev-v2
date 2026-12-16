@@ -10,6 +10,7 @@ import {
   isKnownValue,
 } from '@anime/components/anime-details/format'
 import type { AnimeFullDetails } from '@anime/types'
+import { buildNamedEntityHref } from '@utils/entity-route'
 import { slugify } from '@utils/string'
 import { MONTHS } from './constants'
 import type { InfoLink, InfoRow } from './types'
@@ -51,10 +52,10 @@ const formatEpisodes = ({
     .join(' · ')
 
 /**
- * Links every animation studio to its producer search.
+ * Links every animation studio to its studio page.
  *
  * @param producers - Companies with their role
- * @returns Studios only, as `/search/anime/producer-{malId}` links
+ * @returns Studios only, as canonical `/studio/{malId}/{slug}` links
  */
 export const getStudioLinks = (
   producers: AnimeFullDetails['producers']
@@ -63,24 +64,25 @@ export const getStudioLinks = (
     .filter(({ role }) => role === 'studio')
     .map(({ name, malId }) => ({
       name,
-      href: `/search/anime/producer-${malId}`,
+      href: buildNamedEntityHref('studio', malId, name),
     }))
 
 /**
- * Links genres and themes to their genre search.
+ * Links taxonomy tags (genres, themes or demographics) to their search.
  *
- * @param full - Full DTO
- * @returns Genres then themes, as `/search/anime/genre-{slug}` links; a theme
- * that repeats a genre (same `malId`) appears once
+ * @param tags - Tags with their MAL id
+ * @param facet - Search facet the tag filters by: themes share the `genre`
+ * facet, demographics use `demo`
+ * @returns `/search/anime/{facet}-{slug}` links, repeated `malId`s once
  */
-export const getGenreLinks = ({
-  genres,
-  themes,
-}: Pick<AnimeFullDetails, 'genres' | 'themes'>): InfoLink[] => {
-  const unique = new Map([...genres, ...themes].map((tag) => [tag.malId, tag]))
+export const getTagLinks = (
+  tags: AnimeFullDetails['genres'],
+  facet: 'genre' | 'demo'
+): InfoLink[] => {
+  const unique = new Map(tags.map((tag) => [tag.malId, tag]))
   return [...unique.values()].map(({ name }) => ({
     name,
-    href: `/search/anime/genre-${slugify(name)}`,
+    href: `/search/anime/${facet}-${slugify(name)}`,
   }))
 }
 
@@ -88,9 +90,14 @@ export const getGenreLinks = ({
  * Builds the information rows in display order.
  *
  * @param full - Full DTO
- * @returns Known rows only; `Studio` carries producer-search links
+ * @param options - `sourceMangaHref`: page of the manga this anime adapts
+ * @returns Known rows only; `Studio` carries studio-page links, `Source` the
+ * manga page when `sourceMangaHref` is given
  */
-export const buildInfoRows = (full: AnimeFullDetails): InfoRow[] => {
+export const buildInfoRows = (
+  full: AnimeFullDetails,
+  { sourceMangaHref }: { sourceMangaHref?: string } = {}
+): InfoRow[] => {
   const { type, status, airedFrom, airedTo, season, year, source, rating } =
     full
   const studios = getStudioLinks(full.producers)
@@ -108,8 +115,15 @@ export const buildInfoRows = (full: AnimeFullDetails): InfoRow[] => {
       value: studios.map(({ name }) => name).join(', '),
       links: studios,
     },
-    { label: 'Source', value: source ?? '' },
-    { label: 'Rating', value: rating },
+    {
+      label: 'Source',
+      value: source ?? '',
+      links:
+        sourceMangaHref && source
+          ? [{ name: source, href: sourceMangaHref }]
+          : undefined,
+    },
+    { label: 'Rating', value: rating ?? '' },
   ]
   return rows.filter(({ value }) => isKnownValue(value))
 }

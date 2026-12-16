@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   getGalleryFilters,
   getMediaCategory,
+  getTileTrailerId,
   isTransparentArt,
 } from '@anime/components/anime-media-gallery/helpers'
 import type { AnimeMediaItem } from '@anime/types'
@@ -61,5 +62,36 @@ describe('getGalleryFilters', () => {
 
   it('returns nothing for an empty gallery', () => {
     expect(getGalleryFilters([])).toEqual([])
+  })
+})
+
+describe('getTileTrailerId', () => {
+  const video = (url: string, source = 'youtube'): AnimeMediaItem => ({
+    id: 2,
+    mediaType: 'trailer',
+    size: 'default',
+    source,
+    url,
+  })
+
+  it('uses the catalog id for the proxied YouTube trailer', () => {
+    expect(
+      getTileTrailerId(
+        video('/media/anime/1/trailer/default/1?source=youtube'),
+        'tR8YH0G67Rk'
+      )
+    ).toBe('tR8YH0G67Rk')
+  })
+
+  it('reads a direct YouTube URL and ignores images and other sources', () => {
+    expect(getTileTrailerId(video('https://youtu.be/aB3xY9kLm2Q'), null)).toBe(
+      'aB3xY9kLm2Q'
+    )
+    expect(
+      getTileTrailerId(video('/media/anime/1/trailer/default/1', 'vimeo'), 'x')
+    ).toBeUndefined()
+    expect(
+      getTileTrailerId({ ...video('/p.jpg'), mediaType: 'poster' }, 'x')
+    ).toBeUndefined()
   })
 })

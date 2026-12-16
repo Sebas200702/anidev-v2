@@ -16,8 +16,17 @@ const group = (name: string) =>
 const toggle = (target: Element) => target.dispatchEvent(new Event('toggle'))
 const stored = () => localStorage.getItem(SEARCH_FILTERS_COLLAPSED_KEY)
 
+// Node >= 25 ships a global `localStorage` getter that is undefined without
+// `--localstorage-file` and shadows happy-dom's, so storage is stubbed.
+const memory = new Map<string, string>()
+const storage = {
+  getItem: (key: string) => memory.get(key) ?? null,
+  setItem: (key: string, value: string) => void memory.set(key, value),
+}
+
 beforeEach(() => {
-  localStorage.clear()
+  memory.clear()
+  vi.stubGlobal('localStorage', storage)
   document.body.innerHTML = `
     <details data-filter-group="genre" open></details>
     <details data-filter-group="status" open></details>
@@ -27,7 +36,10 @@ beforeEach(() => {
   `
 })
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 describe('initFilterCollapse', () => {
   it('folds the remembered groups on init and after a swap', () => {

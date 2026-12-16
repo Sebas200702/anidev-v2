@@ -4,7 +4,7 @@
  * @module domains/anime/schemas/anime-carousel-schema
  * @remarks
  * **Response schema** — validates the slides produced by
- * {@link animeCarouselService.getCarouselItems}.
+ * {@link animeCarouselService.getCarousel}.
  */
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 import { z } from 'zod'
@@ -28,6 +28,8 @@ export const carouselItemSchema = z.object({
   title: z.string(),
   clearLogo: z.string(),
   bannerImage: z.string(),
+  /** Rotation candidates for `bannerImage`; consumed (and dropped) per request. */
+  bannerPool: z.array(z.string()).optional(),
   description: z.string(),
   genres: z.array(carouselGenreSchema),
   score: z.number(),

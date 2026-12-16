@@ -68,6 +68,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          # Tags are needed to compute the version this build will release.
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Require the checked-out commit to be the CI-validated one
@@ -76,9 +78,68 @@ jobs:
         # match the commit CI validated. A newer master commit has its own run.
         run: |
           if [ "$(git rev-parse HEAD)" != "$BUILD_SHA" ]; then
-            echo "::error::master moved past the CI-validated commit $BUILD_SHA; the newer commit deploys from its own CI run"
-            exit 1
+            # The release job of an earlier run pushes `chore(release): vX.Y.Z
+            # [skip ci]` write-backs to master. They have no CI run, so they
+            # are never validated nor deployed on their own: when CI for
+            # $BUILD_SHA finishes after one landed, tolerate them (and only
+            # them) ahead of $BUILD_SHA. Any other newer commit has its own run.
+            if ! git merge-base --is-ancestor "$BUILD_SHA" HEAD; then
+              echo "::error::$BUILD_SHA is not an ancestor of master"
+              exit 1
+            fi
+            newer="$(git log --format=%s "$BUILD_SHA..HEAD" | grep -Ev '^chore\(release\): v[0-9]+\.[0-9]+\.[0-9]+ \[skip ci\]$' || true)"
+            if [ -n "$newer" ]; then
+              echo "::error::master moved past the CI-validated commit $BUILD_SHA; the newer commit deploys from its own CI run"
+              exit 1
+            fi
+            echo "::notice::master only gained release write-back commits after $BUILD_SHA; building $BUILD_SHA"
           fi
+
+      - name: Build the CI-validated commit
+        # HEAD may be a release write-back ahead of it (see above); the image
+        # is tagged `:$BUILD_SHA`, so it must contain exactly that commit.
+        run: git checkout --detach "$BUILD_SHA"
+
+      - name: Compute the version this build will release
+        id: next-version
+        uses: mathieudutour/github-tag-action@af99e60ce8132224b8e6ebab5023449fe256ed46 # v7
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          commit_sha: ${{ env.BUILD_SHA }}
+          default_bump: false
+          release_branches: ^master$
+          tag_prefix: v
+          dry_run: true
+
+      - name: Bake the release version into the image
+        # The header/footer read `version` from package.json at build time, but
+        # the release job only commits the bump after the image is built. Write
+        # the same version the release job will compute into this checkout
+        # (never committed) so the image shows it. No releasable commit → the
+        # current version is kept.
+        env:
+          NEW_TAG: ${{ steps.next-version.outputs.new_tag }}
+        run: |
+          set -euo pipefail
+          tag="$NEW_TAG"
+          if [ -z "$tag" ]; then
+            tag="$(git tag --points-at "$BUILD_SHA" --list 'v*' | sort -V | tail -n 1)"
+          fi
+          if [ -z "$tag" ]; then
+            echo "No release for this commit — keeping the package.json version"
+            exit 0
+          fi
+          VERSION="${tag#v}" node -e '
+            const fs = require("fs")
+            const source = fs.readFileSync("package.json", "utf8")
+            const pattern = /^(  "version": ")[^"]*(")/m
+            if (!pattern.test(source)) process.exit(1)
+            fs.writeFileSync(
+              "package.json",
+              source.replace(pattern, (_, open, close) => open + process.env.VERSION + close)
+            )
+          '
+          echo "Image will report version ${tag#v}"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
@@ -185,8 +246,21 @@ jobs:
         # match the commit CI validated. A newer master commit has its own run.
         run: |
           if [ "$(git rev-parse HEAD)" != "$BUILD_SHA" ]; then
-            echo "::error::master moved past the CI-validated commit $BUILD_SHA; the newer commit deploys from its own CI run"
-            exit 1
+            # The release job of an earlier run pushes `chore(release): vX.Y.Z
+            # [skip ci]` write-backs to master. They have no CI run, so they
+            # are never validated nor deployed on their own: when CI for
+            # $BUILD_SHA finishes after one landed, tolerate them (and only
+            # them) ahead of $BUILD_SHA. Any other newer commit has its own run.
+            if ! git merge-base --is-ancestor "$BUILD_SHA" HEAD; then
+              echo "::error::$BUILD_SHA is not an ancestor of master"
+              exit 1
+            fi
+            newer="$(git log --format=%s "$BUILD_SHA..HEAD" | grep -Ev '^chore\(release\): v[0-9]+\.[0-9]+\.[0-9]+ \[skip ci\]$' || true)"
+            if [ -n "$newer" ]; then
+              echo "::error::master moved past the CI-validated commit $BUILD_SHA; the newer commit deploys from its own CI run"
+              exit 1
+            fi
+            echo "::notice::master only gained release write-back commits after $BUILD_SHA; building $BUILD_SHA"
           fi
 
       - name: Compute next version from Conventional Commits

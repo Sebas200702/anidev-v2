@@ -81,6 +81,7 @@ const card = {
   audioUrl: '/a',
   streams: [],
   anime: null,
+  isPlayable: true,
 }
 
 beforeEach(() => vi.resetAllMocks())

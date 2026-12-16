@@ -188,7 +188,7 @@ BEGIN
       WHEN status IN ('FINISHED','Finished') THEN 'finished'
       WHEN status = 'RELEASING' THEN 'currently_publishing'
       WHEN status = 'CANCELLED' THEN 'discontinued'
-      WHEN status = '' THEN NULL END
+      WHEN length(status) = 0 THEN NULL END
   WHERE status IN ('FINISHED','Finished','RELEASING','CANCELLED','')
     AND mal_id NOT BETWEEN 999000000 AND 999999999;
   GET DIAGNOSTICS n = ROW_COUNT;

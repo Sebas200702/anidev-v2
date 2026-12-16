@@ -1,0 +1,48 @@
+/**
+ * QueuePeekView — the phone queue card: next item, count, opens the drawer.
+ *
+ * @module domains/player/components/QueueColumn/QueuePeekView
+ * @remarks Rendered statically by the page and live by the shell. The button
+ * carries `data-queue-peek-open`: one delegated listener in the base layout
+ * opens the drawer, so the server card works before hydration too.
+ */
+import { getPeekKicker, getPeekThumbClass, type QueuePeekData } from './peek'
+
+export function QueuePeekView({ next, count }: Readonly<QueuePeekData>) {
+  return (
+    <button
+      type="button"
+      data-queue-peek-open
+      aria-label="Open the queue"
+      className="focus-visible:outline-focus flex w-full cursor-pointer items-center gap-3 rounded-editorial border-2 border-border-strong p-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      {next ? (
+        <span
+          className={`relative shrink-0 overflow-hidden rounded-editorial bg-neutral-900 ${getPeekThumbClass(next.kind)}`}
+        >
+          {next.artworkUrl ? (
+            <img
+              src={next.artworkUrl}
+              alt=""
+              className="size-full object-cover"
+            />
+          ) : null}
+        </span>
+      ) : null}
+      <span className="flex min-w-0 flex-col">
+        <span className="font-label text-[10px] tracking-[0.18em] text-neutral-400 uppercase">
+          {getPeekKicker(count)}
+        </span>
+        <span className="truncate text-sm font-semibold text-neutral-100">
+          {next ? `${next.label} · ${next.title}` : 'Nothing up next'}
+        </span>
+      </span>
+      <span
+        aria-hidden="true"
+        className="font-label ml-auto grid h-6 min-w-6 shrink-0 place-items-center rounded-editorial bg-neutral-50 px-1.5 text-[11px] text-surface"
+      >
+        {count}
+      </span>
+    </button>
+  )
+}

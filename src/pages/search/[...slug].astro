@@ -7,8 +7,10 @@
  * @remarks
  * Container route. The path *is* the query: segments are parsed into a state
  * ({@link parseSearchPath}); anything non-canonical (order, case, the GET
- * filter form, legacy `?query=`) is 301-redirected to {@link buildSearchPath},
- * and an invalid or unknown-facet path is a real 404 so crawlers cannot mint
+ * filter form, legacy `?query=`) is 301-redirected to {@link buildSearchPath};
+ * query parameters on a catalog path (`/search/characters?q=levi`) are merged
+ * into the path state ({@link mergeQueryIntoSearchState}) and redirected the
+ * same way; and an invalid or unknown-facet path is a real 404 so crawlers cannot mint
  * junk URLs. Data comes from {@link searchPageService}; executions are
  * counted and recorded by {@link recordSearchExecution}.
  */
@@ -42,6 +44,7 @@ import { buildSearchMetadata, buildSearchSummary } from '@search/utils/search-me
 import {
   buildSearchPath,
   legacyQueryToSearchState,
+  mergeQueryIntoSearchState,
   parseSearchPath,
 } from '@search/utils/search-url'
 import { ServiceUnavailable } from '@shared/components/service-unavailable'
@@ -59,7 +62,9 @@ if (!segments.length && !isLanding) {
 
 const parsed = isLanding ? null : parseSearchPath(segments)
 if (parsed && !parsed.ok) return Astro.rewrite('/404')
-const state = parsed?.ok ? parsed.state : null
+const pathState = parsed?.ok ? parsed.state : null
+// Query params on a composed path are folded into it, then 301 to the canonical URL.
+const state = pathState ? mergeQueryIntoSearchState(pathState, Astro.url.searchParams) : null
 if (state?.type === 'all' && !state.q) return Astro.redirect('/search', 301)
 const canonicalPath = state ? buildSearchPath(state) : '/search'
 if (state && Astro.url.pathname.replace(/\/+$/, '') !== canonicalPath) {
@@ -119,7 +124,7 @@ const topView = featured && buildTopResultView(featured, state?.type === 'all' ?
     hasInfraError ? (
       <ServiceUnavailable title="We could not search right now" message="Something went wrong on our side. Please retry in a moment." retryHref={canonicalPath} />
     ) : (
-      <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pt-10 pb-14 md:px-10">
+      <div class="page-gutter flex w-full flex-col gap-6 pt-10 pb-14">
         <SearchHeader eyebrow={eyebrow} heading={landing ? 'Find anything in AniDev' : meta.heading} summary={summary} isCentered={!state} />
         <div class:list={[!state && 'mx-auto w-full max-w-170']}><SearchBar formId="search-form" type={state?.type ?? 'all'} q={state?.q} /></div>
         {state && <SearchTabs state={state} counts={tabCounts} />}

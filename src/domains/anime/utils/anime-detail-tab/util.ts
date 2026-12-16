@@ -7,6 +7,7 @@
  * `/anime/:malId/:slug/:tab`. The client swaps panels from
  * `/partials/anime/:malId/:slug/:tab` (overview included).
  */
+import type { AnimeTimeline } from '@anime/types'
 import type { AnimeDetailSections } from '@anime/utils/load-anime-detail-sections'
 import {
   ANIME_DETAIL_TAB_LABELS,
@@ -92,6 +93,17 @@ export const matchAnimeTabHref = (
 }
 
 /**
+ * Whether a timeline has anything to show: a main path of two or more titles
+ * or at least one branch. `undefined` (failed or not loaded) counts as empty.
+ */
+export const hasAnimeTimeline = (
+  timeline: AnimeTimeline | undefined
+): boolean =>
+  Boolean(
+    timeline && (timeline.main.length >= 2 || timeline.branches.length > 0)
+  )
+
+/**
  * Tabs that have content, in nav order. Overview is always available: it is
  * the bare detail page.
  *
@@ -99,14 +111,20 @@ export const matchAnimeTabHref = (
  */
 export const getAvailableTabs = ({
   full,
+  timeline,
+  episodes,
   characters,
   staff,
   media,
   related,
-}: AnimeDetailSections): AnimeDetailTabLink[] => {
+}: Omit<AnimeDetailSections, 'timeline' | 'sourceManga'> & {
+  timeline?: AnimeTimeline
+}): AnimeDetailTabLink[] => {
   const { openings, endings } = full.music
   const hasData: Record<AnimeDetailTab, boolean> = {
     overview: true,
+    timeline: hasAnimeTimeline(timeline),
+    episodes: Boolean(episodes?.list.length),
     characters: Boolean(characters?.length),
     staff: Boolean(staff?.length),
     music: openings.length + endings.length > 0,

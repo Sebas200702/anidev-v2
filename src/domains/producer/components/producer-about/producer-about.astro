@@ -1,0 +1,64 @@
+---
+/**
+ * ProducerAbout — the "About" section of a studio page.
+ *
+ * @module domains/producer/components/producer-about
+ * @remarks
+ * Same read-more clamp as the anime synopsis (a visually hidden checkbox, so
+ * it works without JavaScript; five lines faded at the bottom, animated open
+ * with `interpolate-size` where supported), on the shared
+ * {@link EntitySection}. The text splits with the synopsis helper, so MAL's
+ * trailing `[Written by …]` credit renders apart from the prose.
+ *
+ * @example
+ * ```astro
+ * <ProducerAbout about={studio.about} />
+ * ```
+ */
+import { splitSynopsis } from '@anime/components/anime-synopsis/helpers'
+import { EntitySection } from '@components/entity-page'
+
+interface Props {
+  about: string
+}
+
+const { about } = Astro.props as Props
+const { body, credit, isLong } = splitSynopsis(about)
+---
+
+<EntitySection id="about" title="About" kanji="紹介">
+  <div class="group relative isolate flex max-w-[72ch] flex-col items-start gap-3">
+    {
+      isLong && (
+        <input
+          id="about-toggle"
+          type="checkbox"
+          class="peer sr-only"
+          aria-controls="about-body"
+        />
+      )
+    }
+    <p
+      id="about-body"
+      class:list={[
+        'font-body text-on-surface-muted text-base leading-relaxed whitespace-pre-line',
+        isLong &&
+          'h-[5lh] overflow-hidden mask-b-from-40% [interpolate-size:allow-keywords] group-has-checked:h-auto group-has-checked:mask-none motion-safe:transition-[height] motion-safe:duration-500 motion-safe:ease-in-out',
+      ]}
+    >
+      {body}
+    </p>
+    {
+      isLong && (
+        <label
+          for="about-toggle"
+          class="font-label text-editorial-ink peer-focus-visible:outline-focus cursor-pointer text-xs font-bold tracking-[0.18em] uppercase peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4"
+        >
+          <span class="group-has-checked:hidden">Read more</span>
+          <span class="hidden group-has-checked:inline">Read less</span>
+        </label>
+      )
+    }
+    {credit && <p class="plate-label">{credit}</p>}
+  </div>
+</EntitySection>

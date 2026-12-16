@@ -15,7 +15,7 @@ const music = (over: Partial<MusicDB>): MusicDB =>
   ({ id: 1, title: 'Blue Bird', type: 'OP', ...over }) as MusicDB
 
 const artist = (over: Partial<MusicArtistDB>): MusicArtistDB =>
-  ({ malId: 10, name: 'Ikimono-gakari', ...over }) as MusicArtistDB
+  ({ id: 7, malId: 10, name: 'Ikimono-gakari', ...over }) as MusicArtistDB
 
 describe('mapMusicCard', () => {
   it('maps OP to opening', () => {
@@ -43,6 +43,19 @@ describe('mapMusicCard', () => {
     const card = mapMusicCard({ music: music({ id: 12476 }), artists: [] })
     expect(card.coverUrl).toBe('/media/music/12476/cover?w=160')
     expect(card.audioUrl).toBe('/media/music/12476/audio')
+  })
+
+  it('carries the track duration so the card can preview its own audio', () => {
+    expect(
+      mapMusicCard({ music: music({ duration: 212 }), artists: [] }).duration
+    ).toBe(212)
+  })
+
+  it('sends a null duration when the track has none', () => {
+    expect(
+      mapMusicCard({ music: music({ duration: null }), artists: [] }).duration
+    ).toBeNull()
+    expect(mapMusicCard({ music: music({}), artists: [] }).duration).toBeNull()
   })
 
   it('defaults streams to [] and anime to null', () => {
@@ -75,7 +88,10 @@ describe('mapMusicCard', () => {
       ],
     })
     expect(card.title).toBe('Unknown Title')
-    expect(card.artists).toEqual([{ name: 'Unknown Artist', malId: 0 }])
+    // A missing MAL link is `null` (never a fake id 0); `id` is the /artist/:id key.
+    expect(card.artists).toEqual([
+      { id: 7, name: 'Unknown Artist', malId: null },
+    ])
   })
 })
 
@@ -85,7 +101,7 @@ describe('mapMusicListToCards', () => {
       musicList: [music({ id: 1 }), music({ id: 2 })],
       artistsByMusicId: { 1: [artist({ name: 'A' })] },
     })
-    expect(cards[0].artists).toEqual([{ name: 'A', malId: 10 }])
+    expect(cards[0].artists).toEqual([{ id: 7, name: 'A', malId: 10 }])
     expect(cards[1].artists).toEqual([])
   })
 

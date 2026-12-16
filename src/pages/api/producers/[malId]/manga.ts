@@ -7,6 +7,7 @@
  *
  * @see {@link producerWorksService.getManga}
  */
+import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
@@ -29,26 +30,28 @@ type Validated = {
  * curl "http://localhost:4321/api/producers/83/manga"
  * ```
  */
-export const GET: APIRoute = withZodValidation(producerMangaRequestSchema)(
-  withErrorHandling(
-    async ({ validated }: APIContext & { validated: Validated }) => {
-      const { params, query } = validated
-      const {
-        value: { list, total },
-        isStale,
-      } = await producerWorksService.getManga(params.malId, query)
+export const GET: APIRoute = withPublicCache('LONG')(
+  withZodValidation(producerMangaRequestSchema)(
+    withErrorHandling(
+      async ({ validated }: APIContext & { validated: Validated }) => {
+        const { params, query } = validated
+        const {
+          value: { list, total },
+          isStale,
+        } = await producerWorksService.getManga(params.malId, query)
 
-      return {
-        data: list,
-        status: 200,
-        meta: {
-          stale: isStale,
-          page: query.page,
-          total,
-          hasNext: query.page * query.limit < total,
-        },
-      }
-    },
-    { responseSchema: mangaListResponseSchema }
+        return {
+          data: list,
+          status: 200,
+          meta: {
+            stale: isStale,
+            page: query.page,
+            total,
+            hasNext: query.page * query.limit < total,
+          },
+        }
+      },
+      { responseSchema: mangaListResponseSchema }
+    )
   )
 )

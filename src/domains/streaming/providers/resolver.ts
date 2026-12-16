@@ -1,11 +1,11 @@
 /**
- * Provider strategy map for resolving `episode_source.src` into an upstream URL.
+ * Provider strategy map for resolving the cached source `src` into an upstream URL.
  *
  * @module domains/streaming/providers/resolver
  * @remarks
  * Keeps `/api/stream` decoupled from any single upstream scraper. Miruro
  * providers (`sun`, `bee`, `hop`, `knob`, `miruro*`) store XOR-sealed tokens in
- * `episode_source.src` and ride the keeply proxy (`s1` -> `s2`). Providers
+ * the cached source `src` and ride the keeply proxy (`s1` -> `s2`). Providers
  * that store direct `https://` HLS/MP4 URLs (`direct`, `jkanime`, and the
  * Toko-backed `tatakai`) register `directUrlStrategy` here without touching
  * the Episode API or the React player.
@@ -22,7 +22,7 @@ export interface StreamProviderStrategy {
   readonly name: string
   /** Whether upstream HLS fetches must route through the keeply proxy (`s1`/`s2`). */
   readonly usesKeeplyProxy: boolean
-  /** Resolves `episode_source.src` into an absolute `http(s):` upstream URL. */
+  /** Resolves the cached source `src` into an absolute `http(s):` upstream URL. */
   resolveSourceUrl(rawSrc: string): string
 }
 
@@ -76,7 +76,7 @@ const directUrlStrategy: StreamProviderStrategy = {
 
 /**
  * Known provider -> strategy map. Add new providers here without modifying the
- * Episode API or `episode-player`.
+ * Episode API or the player.
  */
 const PROVIDER_STRATEGIES: Readonly<Record<string, StreamProviderStrategy>> = {
   sun: miruroSealedStrategy,
@@ -90,7 +90,7 @@ const PROVIDER_STRATEGIES: Readonly<Record<string, StreamProviderStrategy>> = {
 }
 
 /**
- * Selects the upstream resolution strategy for an `episode_source.provider`.
+ * Selects the upstream resolution strategy for a cached source provider.
  *
  * @remarks Defaults to `miruro-sealed` when `provider` is omitted (legacy row
  * shape), and falls back to `direct-url` for unknown providers whose `src` is

@@ -12,11 +12,20 @@ vi.mock('@config/env', () => ({
 const { db } = await import('@db/client')
 const { manga } = await import('@db/schemas/manga')
 const { mangaRelation } = await import('@db/schemas/manga-relations')
-const { buildMangaDetailFilter, buildRelatedFilter } = await import(
-  '@manga/repositories/manga-details'
-)
+const { buildMangaDetailFilter, buildRelatedFilter, isAdultMangaCondition } =
+  await import('@manga/repositories/manga-details')
 
 describe('manga detail floor', () => {
+  it('classifies a row through the stored flag', () => {
+    const { sql } = db
+      .select({ adult: isAdultMangaCondition() })
+      .from(manga)
+      .toSQL()
+
+    expect(sql).toContain('"is_adult"')
+    expect(sql).not.toContain('"manga_genre"')
+  })
+
   it('excludes works tagged with an adult genre from the detail', () => {
     const { sql, params } = db
       .select()
@@ -24,9 +33,9 @@ describe('manga detail floor', () => {
       .where(buildMangaDetailFilter(7))
       .toSQL()
 
-    expect(sql).toContain('"manga_genre"')
-    expect(sql).toContain('not in')
-    expect(params).toEqual(expect.arrayContaining([7, 'Hentai', 'Erotica']))
+    expect(sql).toContain('not "manga"."is_adult"')
+    expect(sql).not.toContain('"manga_genre"')
+    expect(params).toEqual([7])
   })
 
   it('excludes adult works from the related list', () => {
@@ -36,7 +45,8 @@ describe('manga detail floor', () => {
       .where(buildRelatedFilter(7))
       .toSQL()
 
-    expect(sql).toContain('"related_manga_id" not in')
-    expect(params).toEqual(expect.arrayContaining([7, 'Hentai', 'Erotica']))
+    expect(sql).toContain('not "manga"."is_adult"')
+    expect(sql).not.toContain('"manga_genre"')
+    expect(params).toEqual([7])
   })
 })

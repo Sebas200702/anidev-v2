@@ -7,8 +7,10 @@
  * by the showcase only when the service yields nothing — never by a component.
  */
 import type { AnimeFullDetails } from '@anime/types'
+import { buildCatalogHref } from '@utils/entity-route/catalog-href'
 
-const themeUrl = (id: number) => `https://anidev.app/music/${id}`
+const themeUrl = (id: number, title: string) =>
+  `https://anidev.app${buildCatalogHref('music', id, title)}`
 
 /** Cowboy Bebop with every section the detail page renders. */
 export const animeFullFixture: AnimeFullDetails = {
@@ -32,6 +34,10 @@ export const animeFullFixture: AnimeFullDetails = {
   ],
   airedFrom: '1998-04-03T00:00:00.000Z',
   airedTo: '1999-04-24T00:00:00.000Z',
+  trailer: {
+    youtubeId: 'OhNwckCLzis',
+    embedUrl: 'https://www.youtube-nocookie.com/embed/OhNwckCLzis',
+  },
   duration: '24 min per ep',
   source: 'Original',
   rank: 46,
@@ -59,7 +65,7 @@ export const animeFullFixture: AnimeFullDetails = {
         {
           relatedId: 5,
           title: 'Cowboy Bebop: Tengoku no Tobira',
-          url: 'https://anidev.app/anime/5',
+          url: 'https://anidev.app/anime/5/cowboy-bebop-tengoku-no-tobira',
         },
       ],
     },
@@ -69,7 +75,7 @@ export const animeFullFixture: AnimeFullDetails = {
         {
           relatedId: 4037,
           title: 'Cowboy Bebop: Yose Atsume Blues',
-          url: 'https://anidev.app/anime/4037',
+          url: 'https://anidev.app/anime/4037/cowboy-bebop-yose-atsume-blues',
         },
       ],
     },
@@ -83,7 +89,7 @@ export const animeFullFixture: AnimeFullDetails = {
         title: '"Tank!" by The Seatbelts',
         type: 'opening',
         episodes: '1-25',
-        url: themeUrl(1),
+        url: themeUrl(1, '"Tank!" by The Seatbelts'),
         artists: [],
         streams: [],
         audioUrl: '/media/music/1/audio',
@@ -96,7 +102,10 @@ export const animeFullFixture: AnimeFullDetails = {
         title: '"The Real Folk Blues" by The Seatbelts feat. Mai Yamane',
         type: 'ending',
         episodes: '1-12, 14-25',
-        url: themeUrl(2),
+        url: themeUrl(
+          2,
+          '"The Real Folk Blues" by The Seatbelts feat. Mai Yamane'
+        ),
         artists: [],
         streams: [],
         audioUrl: '/media/music/2/audio',
@@ -107,7 +116,7 @@ export const animeFullFixture: AnimeFullDetails = {
         title: '"Blue" by The Seatbelts feat. Mai Yamane',
         type: 'ending',
         episodes: '26',
-        url: themeUrl(3),
+        url: themeUrl(3, '"Blue" by The Seatbelts feat. Mai Yamane'),
         artists: [],
         streams: [],
         audioUrl: '/media/music/3/audio',

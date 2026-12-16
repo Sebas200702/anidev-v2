@@ -1,0 +1,20 @@
+---
+/**
+ * `/manga/:malId` — redirects to the canonical `/manga/:malId/:slug`.
+ *
+ * @module pages/manga/[malId]/index
+ */
+import { buildMangaHref } from '@manga/utils/manga-chapter-href'
+import { mangaFullService } from '@manga/services/manga-full'
+
+const malId = Number(Astro.params.malId)
+if (!Number.isSafeInteger(malId) || malId <= 0) {
+  return Astro.rewrite('/404')
+}
+try {
+  const { value } = await mangaFullService.getMangaFullByMalId(malId)
+  return Astro.redirect(buildMangaHref(malId, value.slug), 301)
+} catch {
+  return Astro.rewrite('/404')
+}
+---

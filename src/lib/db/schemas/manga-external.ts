@@ -11,7 +11,7 @@
  * @see {@link module:lib/db/schemas/manga} for parent MAL-keyed row
  * @see {@link module:lib/db/schemas/anime-external} for the anime counterpart
  */
-import { integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
+import { bigint, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
 
 import { manga } from '@db/schemas/manga'
 
@@ -23,6 +23,9 @@ import { manga } from '@db/schemas/manga'
  * - `anilistId` — AniList media id.
  * - `kitsuId` — Kitsu numeric id.
  * - `tvdbId` — TheTVDB numeric id.
+ * - `mangadexId` — MangaDex series UUID (metadata ingest).
+ * - `mangaupdatesId` — MangaUpdates numeric series id (base-36 in its URLs).
+ * - `mangabakaId` — MangaBaka series id (crosswalk source).
  * - `malId` — Legacy alias kept for parity with {@link module:lib/db/schemas/anime-external}.
  */
 export const mangaExternalIds = pgTable('manga_external_ids', {
@@ -35,6 +38,9 @@ export const mangaExternalIds = pgTable('manga_external_ids', {
   kitsuId: integer('kitsu_id'),
   tvdbId: integer('tvdb_id'),
   anilistSiteId: text('anilist_site_id'),
+  mangadexId: text('mangadex_id'),
+  mangaupdatesId: bigint('mangaupdates_id', { mode: 'number' }),
+  mangabakaId: integer('mangabaka_id'),
 
   createdAt: timestamp('created_at')
     .notNull()

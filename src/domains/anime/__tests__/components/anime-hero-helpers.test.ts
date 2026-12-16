@@ -62,13 +62,12 @@ describe('formatScore', () => {
 
   it('returns undefined for an unscored anime', () => {
     expect(formatScore(0)).toBeUndefined()
+    expect(formatScore(null)).toBeUndefined()
   })
 })
 
 describe('buildWatchHref', () => {
-  it('points at the watch route under the canonical detail URL', () => {
-    expect(buildWatchHref({ malId: 1, slug: 'cowboy-bebop' })).toBe(
-      '/anime/1/cowboy-bebop/watch'
-    )
+  it('points at the first episode, the route that plays it', () => {
+    expect(buildWatchHref({ malId: 1 })).toBe('/anime/1/episode/1')
   })
 })

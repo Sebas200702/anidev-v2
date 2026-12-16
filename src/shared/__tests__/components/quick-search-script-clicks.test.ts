@@ -28,7 +28,7 @@ const mocks = vi.hoisted(() => ({
   loadHistory: vi.fn(),
   runTrend: vi.fn(),
   toggleAudio: vi.fn(),
-  stopAudio: vi.fn(),
+  syncAudioButtons: vi.fn(),
 }))
 vi.mock('@components/modal/script', () => ({ openModal: mocks.openModal }))
 vi.mock('astro:transitions/client', () => ({ navigate: mocks.navigate }))
@@ -44,7 +44,7 @@ vi.mock('@components/quick-search/idle/trending', () => ({
 }))
 vi.mock('@components/quick-search/render/audio', () => ({
   toggleAudio: mocks.toggleAudio,
-  stopAudio: mocks.stopAudio,
+  syncAudioButtons: mocks.syncAudioButtons,
 }))
 
 const mount = (isOpen = true) => {
@@ -97,7 +97,7 @@ describe('quick-search clicks', () => {
   it('routes play, tab and trend buttons', () => {
     const { get } = mount()
     click(get('[data-qs-play]'))
-    expect(mocks.toggleAudio).toHaveBeenCalledWith(get('[data-qs-play]'))
+    expect(mocks.toggleAudio).toHaveBeenCalledWith(get('[data-qs-play]'), false)
     click(get('[data-qs-tab] b'))
     expect(state.scope).toBe('manga')
     expect(mocks.search).toHaveBeenCalledOnce()

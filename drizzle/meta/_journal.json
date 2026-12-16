@@ -197,6 +197,83 @@
       "when": 1797015972895,
       "tag": "0027_open_kronos",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797093689607,
+      "tag": "0028_easy_storm",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797111579859,
+      "tag": "0029_gigantic_orphan",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797115765835,
+      "tag": "0030_robust_lady_mastermind",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797121210543,
+      "tag": "0031_soft_dreaming_celestial",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797295215673,
+      "tag": "0032_keen_cerise",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797295615658,
+      "tag": "0033_smooth_fixer",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797296635916,
+      "tag": "0034_adult_flag_concurrency",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797299482399,
+      "tag": "0035_marvelous_azazel",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797306168596,
+      "tag": "0036_flat_sugar_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797357926962,
+      "tag": "0037_manga_chapter_metadata",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797438577214,
+      "tag": "0038_search_fold",
+      "breakpoints": true
     }
   ]
 }

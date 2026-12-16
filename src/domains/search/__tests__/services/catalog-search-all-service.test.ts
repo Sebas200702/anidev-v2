@@ -89,6 +89,20 @@ describe('catalogSearchAllService.search', () => {
     expect(shouldCache(value)).toBe(false)
   })
 
+  it('flags a partial answer stale so the edge never caches it', async () => {
+    search.mockImplementation(async ({ type }: { type: string }) => {
+      if (type === 'music') throw new Error('down')
+      return pageOf(type)
+    })
+
+    const { isStale } = await catalogSearchAllService.search({
+      q: 'frieren',
+      limit: 2,
+    })
+
+    expect(isStale).toBe(true)
+  })
+
   it('caches a complete answer under the versioned All key', async () => {
     const { value } = await catalogSearchAllService.search({
       q: 'frieren',
@@ -96,7 +110,7 @@ describe('catalogSearchAllService.search', () => {
     })
 
     const { key, shouldCache } = cache.withStaleCache.mock.calls[0][0]
-    expect(key).toBe('search:all:v1:{"limit":2,"q":"frieren"}')
+    expect(key).toBe('search:all:v3:{"limit":2,"q":"frieren"}')
     expect(shouldCache(value)).toBe(true)
   })
 

@@ -29,6 +29,7 @@ test.describe('anime detail page', () => {
     const tabs = page.getByRole('navigation', { name: 'Anime sections' })
     await expect(tabs.getByRole('link')).toHaveText([
       'Overview',
+      'Episodes',
       'Characters',
       'Staff',
     ])
@@ -36,9 +37,11 @@ test.describe('anime detail page', () => {
     await expect(page.getByRole('button', { name: 'Share' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Watch Now' })).toHaveAttribute(
       'href',
-      new RegExp(`/anime/${SEED_ANIME_MAL_ID}/[^/]+/watch$`)
+      `/anime/${SEED_ANIME_MAL_ID}/episode/1`
     )
 
+    // List and queue share the hero's "Add to" menu.
+    await page.locator('[data-add-to-menu] summary').click()
     const addToList = page.getByRole('button', { name: /add to list/i })
     await addToList.click()
     await expect(

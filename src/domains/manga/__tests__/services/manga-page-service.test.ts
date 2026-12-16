@@ -1,0 +1,134 @@
+/**
+ * Printed-media page: composition and fault-tolerant relations.
+ *
+ * @module domains/manga/__tests__/services/manga-page-service
+ */
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('@config/env', () => ({
+  env: { NODE_ENV: 'test', REDIS_URL: 'redis://localhost:6379' },
+}))
+
+const m = vi.hoisted(() => ({
+  getRelatedCards: vi.fn(),
+  getRelationRows: vi.fn(),
+  getWorkBackdropUrl: vi.fn(),
+  getMangaFullByMalId: vi.fn(),
+  withMangaDetailCache: vi.fn(),
+  classify: vi.fn(),
+  getVolumeCovers: vi.fn(),
+  getPublication: vi.fn(),
+  getMedia: vi.fn(),
+}))
+
+vi.mock('@manga/repositories/manga-catalog', () => ({
+  mangaCatalogRepository: {
+    getVolumeCovers: m.getVolumeCovers,
+    getPublication: m.getPublication,
+  },
+}))
+vi.mock('@media/repositories/manga-media', () => ({
+  mangaMediaRepository: { getMediaByMangaId: m.getMedia },
+}))
+
+vi.mock('@anime/services/anime-related', () => ({
+  animeRelatedService: { getRelatedCards: m.getRelatedCards },
+}))
+vi.mock('@manga/repositories/manga-related', () => ({
+  mangaRelatedRepository: { getRelationRows: m.getRelationRows },
+}))
+vi.mock('@manga/services/manga-backdrop', () => ({
+  mangaBackdropService: { getWorkBackdropUrl: m.getWorkBackdropUrl },
+}))
+vi.mock('@manga/services/manga-full', () => ({
+  mangaFullService: { getMangaFullByMalId: m.getMangaFullByMalId },
+}))
+vi.mock('@manga/services/manga-detail-rows', () => ({
+  withMangaDetailCache: m.withMangaDetailCache,
+}))
+vi.mock('@manga/cache/manga-detail', () => ({
+  mangaDetailCacheKeys: { related: (id: number) => `related:${id}` },
+}))
+vi.mock('@manga/mappers/manga-related', () => ({
+  classifyMangaRelations: m.classify,
+}))
+vi.mock('@manga/mappers/manga-page', () => ({
+  mapMangaCharacters: (rows: unknown[]) => ({ characters: rows }),
+  mapMangaStaff: (rows: unknown[]) => ({ staff: rows }),
+}))
+
+const { mangaPageService } = await import('@manga/services/manga-page')
+
+const full = {
+  malId: 9,
+  titles: [{ title: 'Berserk' }, { title: 'Berserk JP' }],
+  characters: ['c'],
+  staff: ['s'],
+}
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  m.getMangaFullByMalId.mockResolvedValue({ value: full, isStale: true })
+  m.getWorkBackdropUrl.mockResolvedValue('https://img/bg.jpg')
+  m.getVolumeCovers.mockResolvedValue([])
+  m.getPublication.mockResolvedValue(undefined)
+  m.getMedia.mockResolvedValue([])
+})
+
+describe('mangaPageService.getMangaPage', () => {
+  it('composes the page and keeps the stale flag of the full payload', async () => {
+    const related = {
+      relatedAnime: [{ malId: 33 }],
+      relatedWorks: [{ title: 'Spin-off' }],
+    }
+    m.withMangaDetailCache.mockResolvedValue({ value: related })
+
+    const page = await mangaPageService.getMangaPage(9)
+
+    expect(page.isStale).toBe(true)
+    expect(page.value).toMatchObject({
+      full,
+      backdropUrl: 'https://img/bg.jpg',
+      characters: { characters: ['c'] },
+      staff: { staff: ['s'] },
+      ...related,
+    })
+    expect(m.withMangaDetailCache.mock.calls[0][0]).toBe('related:9')
+    expect(m.getWorkBackdropUrl).toHaveBeenCalledWith(9, [33])
+  })
+
+  it('classifies relations by title and resolves anime cards', async () => {
+    m.withMangaDetailCache.mockImplementation(
+      async (_key: string, compute: () => Promise<unknown>) => ({
+        value: await compute(),
+      })
+    )
+    m.getRelationRows.mockResolvedValue(['row'])
+    m.classify.mockReturnValue({ animeIds: [1, 2], works: ['work'] })
+    m.getRelatedCards.mockResolvedValue([{ malId: 1 }, { malId: 2 }])
+
+    const { value } = await mangaPageService.getMangaPage(9)
+
+    expect(m.getRelationRows).toHaveBeenCalledWith(9)
+    expect(m.classify).toHaveBeenCalledWith(['Berserk', 'Berserk JP'], ['row'])
+    expect(m.getRelatedCards).toHaveBeenCalledWith([1, 2])
+    expect(value.relatedWorks).toEqual(['work'])
+    expect(value.relatedAnime).toEqual([{ malId: 1 }, { malId: 2 }])
+  })
+
+  it('hides the relations, not the page, when they fail', async () => {
+    m.withMangaDetailCache.mockRejectedValue(new Error('db down'))
+
+    const { value } = await mangaPageService.getMangaPage(9)
+
+    expect(value.relatedAnime).toEqual([])
+    expect(value.relatedWorks).toEqual([])
+    expect(value.full).toBe(full)
+    expect(m.getWorkBackdropUrl).toHaveBeenCalledWith(9, [])
+  })
+
+  it('propagates a failure of the main payload', async () => {
+    m.getMangaFullByMalId.mockRejectedValue(new Error('not found'))
+    await expect(mangaPageService.getMangaPage(9)).rejects.toThrow('not found')
+  })
+})

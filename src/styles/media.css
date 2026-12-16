@@ -1,0 +1,46 @@
+/* Media: the readable logo outline and the hatch placeholder plate shown
+   under a Picture while it loads. Imported by global.css. */
+
+/* logo-outline: a thin light contour around a transparent title logo (on a
+   Picture), so dark logos still read on the dark surfaces. Four 1px offset
+   shadows draw it; only the image gets it, never the loading plate. */
+.logo-outline img {
+  --logo-outline: color-mix(in oklab, var(--color-neutral-50) 70%, transparent);
+  filter: drop-shadow(1px 0 0 var(--logo-outline))
+    drop-shadow(-1px 0 0 var(--logo-outline))
+    drop-shadow(0 1px 0 var(--logo-outline))
+    drop-shadow(0 -1px 0 var(--logo-outline));
+}
+
+/* media-plate: the entity's hatch placeholder under a Picture (variant B).
+   Wipes in diagonally while the image loads, fades once it has loaded, and
+   stays when it fails. Its glyph pencils itself in (inside the SVG). After
+   the fade it leaves the render tree, so its animated SVG and mask stop
+   costing paint under a loaded image. It also leaves once the blur layer
+   has loaded (is-blurred): it sits under that layer, unseen. */
+.media-plate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--plate) center / cover no-repeat;
+  mask: linear-gradient(135deg, black 50%, transparent 50%) 0 0 / 300% 300%;
+  animation: plate-reveal 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
+}
+.media-plate.is-loaded::before,
+.media-plate.is-blurred::before {
+  opacity: 0;
+  visibility: hidden;
+  animation: none;
+}
+/* Under the blur layer the fade would only animate unseen. */
+.media-plate.is-blurred::before {
+  transition: none;
+}
+@keyframes plate-reveal {
+  from {
+    mask-position: 100% 100%;
+  }
+}

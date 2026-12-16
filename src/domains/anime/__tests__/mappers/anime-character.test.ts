@@ -12,6 +12,9 @@ import { describe, expect, it, vi } from 'vitest'
 vi.mock('@/config', () => ({
   config: { baseUrl: 'https://anidev.test' },
 }))
+vi.mock('@utils/logger-util', () => ({
+  logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
+}))
 vi.mock('@media/mappers/media-url', () => ({
   buildMediaUrl: ({
     entity,
@@ -23,8 +26,6 @@ vi.mock('@media/mappers/media-url', () => ({
 }))
 
 import { mapAnimeCharacters } from '@anime/mappers/anime-character'
-import { DomainError } from '@shared/errors/app-error'
-import { ErrorCodes } from '@shared/errors/codes'
 import type {
   AnimeCharacterDB,
   CharacterDB,
@@ -67,9 +68,8 @@ describe('mapAnimeCharacters', () => {
       malId: 100,
       name: 'Naruto',
       role: 'Main',
-      url: 'https://anidev.test/characters/100',
+      url: 'https://anidev.test/character/100/naruto',
       imageUrl: 'img:character:100',
-      about: 'A ninja.',
       nameKanji: 'ナルト',
       voiceActors: [],
     })
@@ -86,7 +86,7 @@ describe('mapAnimeCharacters', () => {
       {
         person: {
           malId: 500,
-          url: 'https://anidev.test/people/500',
+          url: 'https://anidev.test/staff/500/junko-takeuchi',
           name: 'Junko Takeuchi',
           imageUrl: 'img:staff:500',
         },
@@ -105,31 +105,55 @@ describe('mapAnimeCharacters', () => {
     expect(entry.voiceActors).toEqual([])
   })
 
-  it('defaults about and nameKanji to null', () => {
+  it('defaults nameKanji to null and does not emit about', () => {
     const [entry] = mapAnimeCharacters({
       refs: [ref({})],
-      characters: [character({ about: null, nameKanji: null })],
+      characters: [character({ about: 'long bio', nameKanji: null })],
       voiceRelations: [],
       staff: [],
     })
-    expect(entry.about).toBeNull()
     expect(entry.nameKanji).toBeNull()
+    expect(entry).not.toHaveProperty('about')
   })
 
-  it('throws a DomainError when a referenced character is missing', () => {
-    try {
-      mapAnimeCharacters({
-        refs: [ref({ characterId: 404 })],
-        characters: [],
-        voiceRelations: [],
-        staff: [],
-      })
-      expect.unreachable('should have thrown')
-    } catch (error) {
-      expect(error).toBeInstanceOf(DomainError)
-      expect((error as DomainError).code).toBe(
-        ErrorCodes.ANIME_CHARACTER_NOT_FOUND
-      )
-    }
+  it('skips a ref whose character row is missing instead of throwing', () => {
+    const result = mapAnimeCharacters({
+      refs: [ref({ characterId: 404 }), ref({ characterId: 100 })],
+      characters: [character({})],
+      voiceRelations: [],
+      staff: [],
+    })
+    expect(result.map((c) => c.malId)).toEqual([100])
+  })
+
+  it('dedupes a character listed under several roles, keeping the best', () => {
+    const result = mapAnimeCharacters({
+      refs: [
+        ref({ characterId: 100, role: 'Background' }),
+        ref({ characterId: 100, role: 'Main' }),
+        ref({ characterId: 100, role: 'Supporting' }),
+      ],
+      characters: [character({})],
+      voiceRelations: [voice({})],
+      staff: [staff({})],
+    })
+    expect(result).toHaveLength(1)
+    expect(result[0].role).toBe('Main')
+    expect(result[0].voiceActors).toHaveLength(1)
+  })
+
+  it('orders by role rank (Main, Supporting, Background) then id', () => {
+    const result = mapAnimeCharacters({
+      refs: [
+        ref({ characterId: 3, role: 'Background' }),
+        ref({ characterId: 2, role: 'Supporting' }),
+        ref({ characterId: 9, role: 'Main' }),
+        ref({ characterId: 1, role: 'Supporting' }),
+      ],
+      characters: [1, 2, 3, 9].map((malId) => character({ malId })),
+      voiceRelations: [],
+      staff: [],
+    })
+    expect(result.map((c) => c.malId)).toEqual([9, 1, 2, 3])
   })
 })

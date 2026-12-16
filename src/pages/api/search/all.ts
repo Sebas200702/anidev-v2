@@ -17,6 +17,7 @@
  * @see {@link catalogSearchAllResponseSchema} — response validation schema
  * @see {@link catalogSearchAllService.search} — search service
  */
+import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
@@ -63,15 +64,17 @@ import { catalogSearchAllService } from '@search/services/catalog-search-all'
  * curl "http://localhost:4321/api/search/all?q=madhouse&limit=2"
  * ```
  */
-export const GET: APIRoute = withZodValidation(catalogSearchAllRequestSchema)(
-  withErrorHandling(
-    async ({
-      validated,
-    }: APIContext & { validated: { query: CatalogSearchAllQuery } }) => {
-      const { value, isStale } =
-        await catalogSearchAllService.searchWithPlaylists(validated.query)
-      return { data: value, status: 200, meta: { stale: isStale } }
-    },
-    { responseSchema: catalogSearchAllResponseSchema }
+export const GET: APIRoute = withPublicCache('SHORT')(
+  withZodValidation(catalogSearchAllRequestSchema)(
+    withErrorHandling(
+      async ({
+        validated,
+      }: APIContext & { validated: { query: CatalogSearchAllQuery } }) => {
+        const { value, isStale } =
+          await catalogSearchAllService.searchWithPlaylists(validated.query)
+        return { data: value, status: 200, meta: { stale: isStale } }
+      },
+      { responseSchema: catalogSearchAllResponseSchema }
+    )
   )
 )

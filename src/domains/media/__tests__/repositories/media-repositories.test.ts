@@ -7,6 +7,8 @@
  * the music version/resolution filtering + null-src drop, empty-id guards, and each `dbError` catch
  * branch. Follows the repo TDD/unit-test layout.
  */
+import { PgDialect } from 'drizzle-orm/pg-core'
+import type { SQL } from 'drizzle-orm'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { InfraError } from '@shared/errors/app-error'
 import {
@@ -28,7 +30,6 @@ const { characterMediaRepository } = await import(
 const { episodeMediaRepository } = await import(
   '@media/repositories/episode-media'
 )
-const { musicMediaRepository } = await import('@media/repositories/music-media')
 const { mangaMediaRepository } = await import('@media/repositories/manga-media')
 const { staffMediaRepository } = await import('@media/repositories/staff-media')
 
@@ -50,6 +51,32 @@ describe('animeMediaRepository', () => {
         animeId: 1,
       })
     ).toEqual([{ id: 1 }])
+  })
+
+  it('adds a media_type filter only when mediaTypes is given', async () => {
+    const where = vi.fn()
+    const chain = (): unknown =>
+      new Proxy(() => {}, {
+        get: (_t, prop: string) =>
+          prop === 'then'
+            ? (resolve: (v: unknown) => void) => resolve([])
+            : (...args: unknown[]) => {
+                if (prop === 'where') where(...args)
+                return chain()
+              },
+      })
+    select.mockImplementation(chain)
+
+    await animeMediaRepository.getMediaByAnimeIds([1])
+    await animeMediaRepository.getMediaByAnimeIds([1], ['banner'])
+    await animeMediaRepository.getMediaByAnimeIds([1], [])
+
+    const render = (i: number) =>
+      new PgDialect().sqlToQuery(where.mock.calls[i][0] as SQL)
+    expect(render(0).sql).not.toContain('media_type')
+    expect(render(1).sql).toContain('"media_type" in')
+    expect(render(1).params).toContain('banner')
+    expect(render(2).sql).not.toContain('media_type')
   })
 
   it('wraps errors', async () => {
@@ -115,26 +142,17 @@ describe('episodeMediaRepository', () => {
     ).toEqual([{ id: 7, mediaType: 'thumbnail', src: 'thumb.jpg', size: null }])
   })
 
-  it('falls back to episode_source when episode_media has no rows', async () => {
-    select.mockReturnValueOnce(chainResolving([]))
-    select.mockReturnValueOnce(chainResolving([{ id: 3, src: 'ep.mp4' }]))
-    expect(
-      await episodeMediaRepository.getMediaByEntityAndType({
-        mediaType: 'video',
-        episodeId: 1,
-      })
-    ).toEqual([{ id: 3, mediaType: 'video', src: 'ep.mp4', size: null }])
-  })
-
-  it('does not fall back to episode_source for non-video types', async () => {
-    select.mockReturnValueOnce(chainResolving([]))
-    expect(
-      await episodeMediaRepository.getMediaByEntityAndType({
-        mediaType: 'foo',
-        episodeId: 1,
-      })
-    ).toEqual([])
-    expect(select).toHaveBeenCalledTimes(1)
+  it('returns an empty list when episode_media has no rows, whatever the type', async () => {
+    select.mockReturnValue(chainResolving([]))
+    for (const mediaType of ['video', 'foo']) {
+      expect(
+        await episodeMediaRepository.getMediaByEntityAndType({
+          mediaType,
+          episodeId: 1,
+        })
+      ).toEqual([])
+    }
+    expect(select).toHaveBeenCalledTimes(2)
   })
 
   it('wraps errors', async () => {
@@ -143,67 +161,6 @@ describe('episodeMediaRepository', () => {
       episodeMediaRepository.getMediaByEntityAndType({
         mediaType: 'video',
         episodeId: 1,
-      })
-    ).rejects.toBeInstanceOf(InfraError)
-  })
-})
-
-describe('musicMediaRepository', () => {
-  it('filters by version and resolution and drops null src', async () => {
-    select.mockReturnValue(
-      chainResolving([
-        {
-          id: 1,
-          resolution: '1080p',
-          audioUrl: 'a.mp3',
-          videoUrl: 'v.mp4',
-          dbVersion: 1,
-        },
-        {
-          id: 2,
-          resolution: '720p',
-          audioUrl: null,
-          videoUrl: null,
-          dbVersion: 2,
-        },
-      ])
-    )
-
-    const audio = await musicMediaRepository.getMediaByEntityAndType({
-      mediaType: 'audio',
-      musicId: 1,
-    })
-    expect(audio).toEqual([
-      { id: 1, mediaType: 'audio', src: 'a.mp3', size: '1080p' },
-    ])
-
-    const video = await musicMediaRepository.getMediaByEntityAndType({
-      mediaType: 'video',
-      musicId: 1,
-      version: '1',
-      resolution: '1080',
-    })
-    expect(video).toEqual([
-      { id: 1, mediaType: 'video', src: 'v.mp4', size: '1080p' },
-    ])
-  })
-
-  it('returns no assets (and no query) for unsupported music types', async () => {
-    expect(
-      await musicMediaRepository.getMediaByEntityAndType({
-        mediaType: 'foo',
-        musicId: 1,
-      })
-    ).toEqual([])
-    expect(select).not.toHaveBeenCalled()
-  })
-
-  it('wraps errors', async () => {
-    select.mockImplementation(throwOnQuery)
-    await expect(
-      musicMediaRepository.getMediaByEntityAndType({
-        mediaType: 'audio',
-        musicId: 1,
       })
     ).rejects.toBeInstanceOf(InfraError)
   })

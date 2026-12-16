@@ -71,8 +71,8 @@ export const fetchMalList = async (
 ): Promise<ImportedList> => {
   const deadline = createImportDeadline()
   const entries: ImportedListEntry[] = []
-  let url: string | undefined = firstPageUrl(username)
-  while (url && entries.length < limit) {
+  // Reads one page and returns the URL of the next one, if any.
+  const readPage = async (url: string): Promise<string | undefined> => {
     const body = await requestProviderJson({
       provider: 'mal',
       username,
@@ -99,8 +99,16 @@ export const fetchMalList = async (
     if (next && !isTrustedNext(next)) {
       throw listImportUpstreamError('mal', 'untrusted paging url')
     }
-    url = next
+    return next
   }
+  // Sequential by nature: each page URL comes from the previous response.
+  const followPages = async (
+    url: string | undefined
+  ): Promise<string | undefined> => {
+    if (!url || entries.length >= limit) return url
+    return followPages(await readPage(url))
+  }
+  const url = await followPages(firstPageUrl(username))
   const capped = capByRecency(entries, limit)
   return {
     entries: capped.entries,

@@ -34,7 +34,7 @@ const DISPLAY_NAMES = new Intl.DisplayNames(['en'], {
 const cldrAlias = (language: string): string | undefined => {
   try {
     const [base] = Intl.getCanonicalLocales(language)
-    return base && base.length === 2 ? base : undefined
+    return base?.length === 2 ? base : undefined
   } catch {
     return undefined
   }

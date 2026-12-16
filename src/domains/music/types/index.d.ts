@@ -10,6 +10,7 @@
  * ```
  */
 export * from './artist-card-types'
+export * from './artist-detail-types'
 export * from './music-card-types'
 export * from './music-db-types'
 export * from './music-details-types'

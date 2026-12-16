@@ -43,6 +43,19 @@ import { toLoggableError } from '@shared/errors/error-http-maps'
 import { logger } from '@utils/logger-util'
 
 /**
+ * Log level of a handled error by HTTP status.
+ *
+ * @remarks
+ * 5xx stay `error` (something broke on our side). 401/403/404 are routine
+ * client outcomes (anonymous calls, probes, stale links) and go to `debug` so
+ * they do not flood production logs; every other 4xx is `info`.
+ */
+const logLevelFor = (status: number): 'error' | 'info' | 'debug' => {
+  if (status >= 500) return 'error'
+  return status === 401 || status === 403 || status === 404 ? 'debug' : 'info'
+}
+
+/**
  * Wraps an Astro API handler with standardized success and error JSON envelopes.
  *
  * @param handler - Route logic returning {@link HandlerResult}; may throw {@link BaseError} subclasses
@@ -92,7 +105,8 @@ export const withErrorHandling = <TContext extends APIContext>(
       return response
     } catch (error) {
       const { payload, headers } = createErrorResponse(error)
-      logger.error(
+      const level = logLevelFor(payload.status)
+      logger[level](
         {
           err: toLoggableError(error),
           status: payload.status,

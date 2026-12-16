@@ -1,0 +1,97 @@
+/**
+ * Source switch: loading state first, same position and playing state after,
+ * and a way back when the new source cannot play.
+ *
+ * @module domains/player/engines/episode/switch/switch-source
+ * @remarks
+ * Mirrors the music engine's `isSwitching`: the session and the player store
+ * show the loading cover (poster + spinner) synchronously, the old source is
+ * replaced through failover at the same position, playback resumes if it was
+ * playing, and the cover leaves at the first painted frame. A failure
+ * reopens the previous source and leaves a notice (never a black frame).
+ */
+import type { EngineEvent } from '@player/types'
+import type { EpisodeContext } from '../context'
+import { finishOpen } from '../finish-open'
+import { patchSession } from '../session'
+import { waitForPaintedFrame } from './paint'
+
+/** How long the "Could not switch" notice stays in the session. */
+const SWITCH_NOTICE_MS = 4000
+
+/** One change of the playing source. */
+export interface SourceSwitch {
+  /** Names the target in the failure notice, e.g. `DUB`. */
+  label: string
+  /** Applies the pick (selection, failover target); runs after the cover. */
+  apply: () => void
+  /** Restores what `apply` changed beyond the playing source. */
+  undo?: () => void
+}
+
+const isAbort = (error: unknown) =>
+  error instanceof DOMException && error.name === 'AbortError'
+
+/** Builds the switcher of one engine. */
+export const createSourceSwitch = (
+  ctx: EpisodeContext,
+  emit: (event: EngineEvent) => void
+) => {
+  let current: object | undefined
+  let noticeTimer: ReturnType<typeof setTimeout> | undefined
+  const { video } = ctx
+  const setSwitching = (isSwitching: boolean) => {
+    patchSession({ isSwitching })
+    emit({ type: 'switching', isSwitching })
+  }
+  const reopen = async (position: number, wasPlaying: boolean) => {
+    await ctx.failover.open(position)
+    await finishOpen(ctx, position)
+    if (wasPlaying) await video.play().catch(() => undefined)
+    await waitForPaintedFrame(video)
+  }
+  const revert = async (
+    { label, undo }: SourceSwitch,
+    previousId: string | undefined,
+    position: number,
+    wasPlaying: boolean
+  ) => {
+    undo?.()
+    ctx.failover.reset()
+    if (previousId) ctx.failover.select(previousId)
+    try {
+      await reopen(position, wasPlaying)
+      patchSession({ notice: `Could not switch to ${label}` })
+      clearTimeout(noticeTimer)
+      noticeTimer = setTimeout(
+        () => patchSession({ notice: undefined }),
+        SWITCH_NOTICE_MS
+      )
+    } catch (error) {
+      if (!isAbort(error) && !ctx.controller.signal.aborted)
+        emit({ type: 'error', message: 'sources-exhausted', fatal: true })
+    }
+  }
+
+  return async (change: SourceSwitch): Promise<void> => {
+    const mine = {}
+    current = mine
+    const wasPlaying = !video.paused
+    const position = video.currentTime
+    const previousId = ctx.playing?.id
+    clearTimeout(noticeTimer)
+    patchSession({ notice: undefined })
+    setSwitching(true)
+    try {
+      change.apply()
+      await reopen(position, wasPlaying)
+    } catch (error) {
+      if (isAbort(error) || current !== mine) return
+      await revert(change, previousId, position, wasPlaying)
+    } finally {
+      if (current === mine) setSwitching(false)
+    }
+  }
+}
+
+export type SourceSwitcher = ReturnType<typeof createSourceSwitch>

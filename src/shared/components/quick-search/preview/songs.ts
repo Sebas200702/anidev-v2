@@ -12,17 +12,21 @@ import type { PreviewSong } from '@utils/preview-facts'
 import { makeIcon, STORE_ICONS } from '../render'
 import type { QuickSearchStream } from '@utils/search-rows'
 
-/** Makes `button` a play toggle of `audioUrl`. */
+/** Makes `button` a play toggle of `audioUrl`; the labels reach the player. */
 export const asPlayButton = (
   button: HTMLElement,
   title: string,
-  audioUrl: string
+  audioUrl: string,
+  details: { artist?: string; coverUrl?: string } = {}
 ) => {
   button.setAttribute('type', 'button')
   button.setAttribute('tabindex', '-1')
   button.setAttribute('aria-label', `Play ${title}`)
   button.setAttribute('aria-pressed', 'false')
   button.dataset.qsPlay = audioUrl
+  button.dataset.qsTitle = title
+  if (details.artist) button.dataset.qsArtist = details.artist
+  if (details.coverUrl) button.dataset.qsCover = details.coverUrl
   return button
 }
 
@@ -33,7 +37,8 @@ const makeSongRow = (song: PreviewSong) => {
       'group/play hover:bg-surface-overlay rounded-editorial text-on-surface flex h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 text-left transition-colors'
     ),
     song.title,
-    song.audioUrl
+    song.audioUrl,
+    { coverUrl: song.coverUrl }
   )
   const text = make('span', 'flex min-w-0 flex-1 flex-col gap-0.5')
   text.append(

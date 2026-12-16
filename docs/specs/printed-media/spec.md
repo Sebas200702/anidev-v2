@@ -109,3 +109,96 @@ API SHALL accept a media-type filter.
 
 - **WHEN** a client filters by `type=manga`
 - **THEN** only printed media are returned
+
+## ADDED Requirements
+
+### Requirement: Popularity sort and year range on the manga list
+
+`GET /api/manga` SHALL accept `sort=popularity` next to `score`, `year` and
+`title` (ordering by MyAnimeList `members`, honouring `order`, unknown last,
+ties broken by `malId`) and an inclusive publication-year range `yearFrom` /
+`yearTo` (same bounds as `year`, either end optional). `yearFrom` greater than
+`yearTo` SHALL be rejected with `400 VALIDATION_ERROR`. Requests without these
+parameters SHALL behave exactly as before.
+
+#### Scenario: Most popular manga of an era
+
+- **WHEN** a client requests `GET /api/manga?sort=popularity&yearFrom=2013&yearTo=2019`
+- **THEN** only works whose `year` is within `[2013, 2019]` are returned, most
+  `members` first
+
+#### Scenario: Inverted year range
+
+- **WHEN** a client requests `GET /api/manga?yearFrom=2020&yearTo=2010`
+- **THEN** the response is `400 VALIDATION_ERROR` and no query runs
+
+### Requirement: Multilingual chapter sources
+
+The scraper resolves chapters from many providers; the first provider that
+serves a language wins per chapter, in this chain order: `mangadex` (en, es,
+es-419, pt-BR, fr, it, id, ru, de, pl, tr, ar, vi, th, zh-Hans, zh-Hant, ko, ja,
+uk, ro, hu, bg, el, hi, fa, ca, he, cs), `novelcool` (en, es, pt-BR, fr, it, de),
+`mangakatana` (en), `mangapill` (en), `inmanga` (es), `mangaflix` (pt-BR),
+`mangalivre` (pt-BR), `weebcentral` (en), `manhwaweb` (es). A provider that
+fails is skipped and replaced by editing the scraper resolver.
+
+#### Scenario: Language picker
+
+- WHEN a work has chapters in several languages
+- THEN the chapter list `<select>` lists only languages that have stored
+  chapters, labelled by name with the chapter count, the remembered language
+  (`manga-language` cookie, set on change) first and the rest by chapter count
+- AND `languages[]` from `POST /v1/resolve-manga` is passed through additively
+  and may be absent; the stored chapters stay the source of truth
+
+#### Scenario: Preferred language without chapters
+
+- WHEN the remembered or requested language has no chapters
+- THEN the best available language is shown with the notice
+  "No chapters in <language> yet. Showing <language>."
+
+### Requirement: Chapters known before any source
+
+The metadata catalog (`manga_chapter_info`) lists the chapters of a work before
+any provider was asked. Such a chapter is addressed by number, `n<number>`
+(`/manga/656/chapter/n5`), anywhere a stored chapter id is accepted.
+
+#### Scenario: Manga page without stored chapters
+
+- WHEN a work has catalog chapters and no stored source
+- THEN the page lists the catalog chapters at once (number, title, date, volume
+  cover) and the hero button reads "Start reading"
+- AND the rows are replaced by the readable ones when a provider answers
+
+#### Scenario: Opening a catalog chapter
+
+- WHEN a reader opens a numbered chapter
+- THEN the reader opens immediately and
+  `GET /api/manga/:malId/chapters/n<number>/pages` searches the providers for up
+  to 15 s (at most one search per manga every 30 s)
+- AND when no source has it, the reader stays open and says "No sources found
+  for this chapter.", with "Try again" and the neighbouring chapters
+
+### Requirement: Page image proxy hosts
+
+Page images are fetched server-side through `GET /api/manga/image/:token`
+(HMAC-signed, expiring). The host guard accepts only `https` URLs on public DNS
+names (no IP literals, `localhost` or internal suffixes; every redirect hop is
+re-validated). Known CDNs get a default `Referer`, overridden by the headers the
+scraper returns with the pages: `*.mangakatana.com`, `cdn.readdetectiveconan.com`
+(`https://mangapill.com/`), `cdn1.intomanga.com`, `static.mangaflix.net`,
+`*.movietop.cc` (NovelCool), `uploads.mangadex.org`, `*.mangadex.network`.
+Look-alike hosts (`movietop.cc.evil.com`) never inherit a profile.
+
+#### Scenario: Expiring image URLs
+
+- WHEN an image comes from a MangaDex@Home node (`*.mangadex.network`)
+- THEN it is cached for 10 minutes, while other hosts keep the 30 minute TTL
+
+### Requirement: Media gallery
+
+`/manga/:malId/:slug/media` shows every image of a work in the same "Media
+gallery" as the anime page: banners, volume covers (`manga_volume_info`,
+labelled `Vol. N`) and the other covers of `manga_media`. An image stored twice
+is shown once. The tab exists only when there is an image to show, and adult
+works have no page at all.

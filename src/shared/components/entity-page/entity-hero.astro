@@ -1,0 +1,114 @@
+---
+/**
+ * EntityHero — banner, image, title block and headline figure of an entity page.
+ *
+ * @module shared/components/entity-page/entity-hero
+ * @remarks
+ * The hero of the anime detail page generalised for every entity (manga,
+ * characters, people, artists, studios, magazines). The content row overlaps
+ * the banner; the banner is the LCP image and decorative (`alt=""`) because
+ * the title is the page's only `h1`. `imageShape` picks the crop: `poster`
+ * (2:3 covers), `portrait` (3:4), `square` (song art), `round` (avatars) or `logo` (contained on a
+ * plate). The `actions` slot holds the buttons; the stat box hides without a
+ * `stat`. Without a `backdropUrl` (callers pass a URL only for an image that
+ * exists) the entity's own `imageUrl` is enlarged, cropped to the top and
+ * softened as the banner; with neither, the banner is a brand-tinted gradient
+ * with a faint diagonal hatch. Logos stay on their plate (no banner art).
+ *
+ * @example
+ * ```astro
+ * <EntityHero title="Berserk" kicker="Manga · 1989" imageUrl={cover}
+ *   stat={{ label: 'Score', value: '9.46', isScore: true }}>
+ *   <AddToList slot="actions" … />
+ * </EntityHero>
+ * ```
+ */
+import Picture from '@components/picture/picture.astro'
+import { toLqipUrl, toMediaSrcSet } from '@utils/media-variant'
+import {
+  ENTITY_IMAGE_SHAPES,
+  ENTITY_IMAGE_SIZES,
+  ENTITY_IMAGE_WIDTHS,
+} from './constants'
+import EntityHeroBanner from './entity-hero-banner.astro'
+import EntityHeroStat from './entity-hero-stat.astro'
+import type { EntityHeroProps as Props } from './types'
+
+const {
+  title,
+  kicker,
+  subtitle,
+  subtitleLang,
+  imageUrl,
+  smallImageUrl,
+  imageAlt = '',
+  imageShape = 'poster',
+  backdropUrl,
+  stat,
+} = Astro.props as Props
+const shape = ENTITY_IMAGE_SHAPES[imageShape]
+const isBackdropArt = !backdropUrl && !!imageUrl && imageShape !== 'logo'
+const bannerUrl = backdropUrl ?? (isBackdropArt ? imageUrl : undefined)
+---
+
+{
+  imageUrl && (
+    <link
+      rel="preload"
+      as="image"
+      href={imageUrl}
+      imagesrcset={toMediaSrcSet(imageUrl, ENTITY_IMAGE_WIDTHS)}
+      imagesizes={ENTITY_IMAGE_SIZES}
+      fetchpriority="high"
+    />
+  )
+}
+<header class="relative">
+  <EntityHeroBanner bannerUrl={bannerUrl} isBackdropArt={isBackdropArt} />
+  <div
+    class="page-gutter relative -mt-10 flex flex-col gap-6 md:-mt-40 md:flex-row md:items-end"
+  >
+    {
+      imageUrl ? (
+        <Picture
+          imageUrl={imageUrl}
+          smallImageUrl={toLqipUrl(smallImageUrl ?? imageUrl)}
+          sizes={ENTITY_IMAGE_SIZES}
+          widths={ENTITY_IMAGE_WIDTHS}
+          fetchPriority="high"
+          imageStyles={shape.styles}
+          aspectRatio={shape.ratio}
+          width={shape.width}
+          height={shape.height}
+          fit={shape.fit}
+          alt={imageAlt}
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          class={shape.styles}
+          style={`aspect-ratio: ${shape.ratio}`}
+        />
+      )
+    }
+    <div class="flex min-w-0 flex-1 flex-col gap-3">
+      {kicker && <p class="kicker">{kicker}</p>}
+      <h1
+        class="font-heading text-on-surface text-3xl leading-[1.05] font-bold text-balance uppercase md:text-5xl xl:text-[56px]"
+      >
+        {title}
+      </h1>
+      {
+        subtitle && (
+          <p lang={subtitleLang} class="text-on-surface-muted text-base md:text-lg">
+            {subtitle}
+          </p>
+        )
+      }
+      <div class="mt-3 flex flex-wrap items-start gap-3 empty:hidden">
+        <slot name="actions" />
+      </div>
+    </div>
+    {stat && <EntityHeroStat stat={stat} />}
+  </div>
+</header>

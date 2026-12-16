@@ -1,0 +1,100 @@
+---
+/**
+ * AnimeEpisodes — "Episodes" section of the detail page.
+ *
+ * @module domains/anime/components/anime-episodes
+ * @remarks
+ * One card per episode: thumbnail, number, title, air date and length, each
+ * linking to the watch page. Lives only in the Episodes tab and lists the
+ * whole loaded catalog page. Thumbnails go through `Picture`, so the episode placeholder
+ * shows while they load or when the pipeline has none. The thumbnail's
+ * top-right corner holds a button that adds that one episode to the queue.
+ *
+ * @example
+ * ```astro
+ * <AnimeEpisodes malId={1} animeTitle="Cowboy Bebop" episodes={list} total={26} />
+ * ```
+ */
+import { DetailSection } from '@anime/components/detail-section'
+import type { AnimeEpisodeItem } from '@anime/types'
+import Picture from '@components/picture/picture.astro'
+import { QueueAddButton } from '@components/queue-add-button'
+import { toLqipUrl } from '@utils/media-variant'
+
+interface Props {
+  malId: number
+  /** Shown under the episode in the queue. */
+  animeTitle: string
+  episodes: AnimeEpisodeItem[]
+  /** Episodes in the catalog, which may exceed `episodes.length`. */
+  total: number
+}
+
+const { malId, animeTitle, episodes, total } = Astro.props as Props
+const hasMore = episodes.length < total
+---
+
+<DetailSection id="episodes" title="Episodes">
+  <p slot="meta" class="plate-label">{total} episodes</p>
+  <ol
+    class="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-x-5 gap-y-6"
+  >
+    {
+      episodes.map((episode) => (
+        <li class="group/queue relative min-w-0">
+          <a
+            href={`/anime/${malId}/episode/${episode.number}`}
+            class="group flex flex-col gap-2.5"
+          >
+            <div class="relative aspect-video w-full overflow-hidden rounded-[2px] bg-neutral-900">
+              <Picture
+                imageUrl={episode.imageUrl}
+                smallImageUrl={toLqipUrl(episode.imageUrl)}
+                sizes="(min-width: 768px) 320px, 100vw"
+                widths={[320, 480, 640, 960]}
+                alt={episode.altImageText}
+                imageStyles="size-full transition-opacity group-hover:opacity-80"
+              />
+              {episode.duration && (
+                <span class="font-label absolute bottom-2 left-2 bg-black/75 px-1.5 py-0.5 text-[11px] text-neutral-50">
+                  {episode.duration}
+                </span>
+              )}
+            </div>
+            <span class="font-label text-brand-300 text-[11px] tracking-[0.18em]">
+              EP {episode.number}
+              {episode.aired && (
+                <span class="text-on-surface-muted"> · {episode.aired}</span>
+              )}
+            </span>
+            <span class="group-hover:text-brand-300 line-clamp-2 text-[15px] leading-snug font-semibold text-neutral-50">
+              {episode.title || `Episode ${episode.number}`}
+            </span>
+          </a>
+          <div class="pointer-events-none absolute inset-x-0 top-0 aspect-video">
+            <QueueAddButton
+              request={{
+                kind: 'episode',
+                malId,
+                number: episode.number,
+                title: episode.title || undefined,
+                animeTitle,
+                artworkUrl: episode.imageUrl || undefined,
+              }}
+              variant="overlay"
+              class="pointer-events-auto absolute top-2 right-2"
+            />
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  {
+    hasMore && (
+      <p class="text-on-surface-muted text-sm">
+        Showing the first {episodes.length} of {total} episodes. Pick the rest from
+        the watch page.
+      </p>
+    )
+  }
+</DetailSection>

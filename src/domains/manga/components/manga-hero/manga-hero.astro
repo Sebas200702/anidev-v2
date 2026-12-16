@@ -1,0 +1,140 @@
+---
+/**
+ * MangaHero — banner, cover, title block and score of the manga detail page.
+ *
+ * @module domains/manga/components/manga-hero
+ * @remarks
+ * Presentational twin of `AnimeHero`, drawn after the manga mockup (FIG. 01/02):
+ * the cover blurred as banner, cover + kicker + title + Japanese title, the
+ * primary "Start reading" link and the secondary "Add to queue" button, and the
+ * score box with the volume count. `data-manga-read` is wired by the chapter
+ * list script, which owns the chapter data (it turns "Read now" into
+ * "Continue ch. N" from the saved progress); "Add to queue" asks which
+ * chapters (see `QueueAddButton`). The `actions` slot holds page-level
+ * buttons (share).
+ *
+ * @example
+ * ```astro
+ * <MangaHero details={full} readHref="/manga/2/chapter/7" />
+ * ```
+ */
+import Picture from '@components/picture/picture.astro'
+import { QueueAddButton } from '@components/queue-add-button'
+import { IconBook2, IconStarFilled } from '@tabler/icons-react'
+import type { MangaFullDetails } from '@manga/types'
+
+interface Props {
+  details: MangaFullDetails
+  /** First chapter link; the read and queue buttons are hidden without it. */
+  readHref?: string
+  /** Reading language of the chapters the queue button offers. */
+  language?: string
+}
+
+const { details, readHref, language } = Astro.props as Props
+const meta = [
+  details.type,
+  details.status,
+  details.year > 0 ? String(details.year) : null,
+].filter((item): item is string => Boolean(item))
+const score = details.score ? details.score.toFixed(2) : null
+const volumes = details.volumes ? `${details.volumes} volumes` : null
+---
+
+<header class="relative">
+  <div
+    class="bg-surface relative h-36 w-full overflow-hidden md:h-[300px]"
+  >
+    <Picture
+      imageUrl={details.imageUrl}
+      smallImageUrl={details.smallImageUrl}
+      imageStyles="h-full w-full scale-110 object-cover object-[center_20%] opacity-50 blur-lg saturate-90"
+      alt=""
+      isBanner
+    />
+    <div
+      aria-hidden="true"
+      class="from-surface via-surface/55 absolute inset-0 bg-linear-to-t to-transparent"
+    >
+    </div>
+  </div>
+  <div
+    class="relative mx-auto -mt-[70px] flex max-w-[100rem] flex-col items-start gap-4 px-4 md:-mt-[110px] md:flex-row md:items-end md:gap-7 md:px-8"
+  >
+    <Picture
+      imageUrl={details.imageUrl}
+      smallImageUrl={details.smallImageUrl}
+      imageStyles="w-[130px] shrink-0 rounded-lg border-2 border-border-strong bg-surface-raised shadow-hard md:w-[210px]"
+      aspectRatio="2 / 3"
+      width={210}
+      height={315}
+      alt={details.altImageText}
+    />
+    <div class="flex min-w-0 flex-1 flex-col gap-2.5">
+      {meta.length > 0 && <p class="kicker">{meta.join(' · ')}</p>}
+      <h1
+        class="font-heading text-on-surface text-3xl leading-[1.05] font-bold text-balance uppercase md:text-5xl xl:text-[52px]"
+      >
+        {details.title}
+      </h1>
+      {
+        details.titleJapanese && (
+          <p lang="ja" class="text-on-surface-muted text-base md:text-lg">
+            {details.titleJapanese}
+          </p>
+        )
+      }
+      <div class="mt-1.5 flex flex-wrap items-center gap-3">
+        {
+          readHref && (
+            <>
+              <a
+                href={readHref}
+                data-manga-read
+                class="button-primary justify-center"
+              >
+                <IconBook2
+                  className="size-5"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+                <span data-manga-read-label>Start reading</span>
+              </a>
+              <QueueAddButton
+                request={{
+                  kind: 'manga',
+                  malId: details.malId,
+                  title: details.title,
+                  artworkUrl: details.imageUrl,
+                  mangaType: details.type,
+                  language,
+                }}
+                variant="hero"
+              />
+            </>
+          )
+        }
+        <slot name="actions" />
+      </div>
+    </div>
+    {
+      score && (
+        <div class="border-border-strong bg-surface-raised shadow-hard-sm rounded-editorial flex shrink-0 flex-row items-center gap-3 border-2 px-3.5 py-2 md:flex-col md:items-end md:gap-1 md:self-end md:px-5 md:py-3">
+          <p class="plate-label">Score</p>
+          <p class="font-heading text-on-surface flex items-center gap-2 text-[22px] leading-none font-bold md:text-4xl">
+            <IconStarFilled
+              aria-hidden="true"
+              className="text-warning size-6 shrink-0 md:size-7"
+            />
+            {score}
+          </p>
+          {volumes && (
+            <p class="font-label text-brand-300 text-xs font-bold tracking-[0.2em] uppercase">
+              {volumes}
+            </p>
+          )}
+        </div>
+      )
+    }
+  </div>
+</header>

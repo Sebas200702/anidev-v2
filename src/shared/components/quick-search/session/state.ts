@@ -71,15 +71,17 @@ export const showView = (
   parts.input.setAttribute('aria-expanded', String(view === 'results'))
 }
 
+const getFooterLabel = (q: string, total?: number) => {
+  if (!q) return 'Advanced search'
+  if (total) return `See all ${total} results`
+  return 'See all results'
+}
+
 export const updateFooter = (
   parts: QuickSearchParts,
   q: string,
   total?: number
 ) => {
   parts.all.setAttribute('href', getFullSearchHref(q))
-  parts.allLabel.textContent = !q
-    ? 'Advanced search'
-    : total
-      ? `See all ${total} results`
-      : 'See all results'
+  parts.allLabel.textContent = getFooterLabel(q, total)
 }

@@ -3,7 +3,8 @@
  *
  * @module shared/utils/search-rows/media
  */
-import { buildFullSearchHref, isRaw, joinMeta, positive, text } from './guards'
+import { buildCatalogHref } from '@utils/entity-route'
+import { isRaw, joinMeta, positive, text } from './guards'
 import type { Raw } from './guards'
 import type { QuickSearchRow, QuickSearchStream } from './types'
 
@@ -67,10 +68,7 @@ export const toTitleRow = (
     note: rank ? `#${rank} RANKED` : undefined,
     imageUrl: text(raw.smallImageUrl) || undefined,
     thumb: type === 'anime' ? 'poster' : 'book',
-    href:
-      type === 'anime'
-        ? `/anime/${raw.malId}`
-        : buildFullSearchHref(romaji, type),
+    href: buildCatalogHref(type, raw.malId, romaji),
   }
 }
 
@@ -85,7 +83,7 @@ const toStreams = (value: unknown): QuickSearchStream[] =>
         .filter(({ provider, url }) => provider && url)
     : []
 
-/** Music: OP/ED badge, artists, the anime it belongs to and playback. */
+/** Music: OP/ED badge, artists, the anime it belongs to, playback and the song page link. */
 export const toMusicRow = (raw: Raw): QuickSearchRow | null => {
   const title = text(raw.title)
   if (!title || typeof raw.id !== 'number') return null
@@ -94,6 +92,8 @@ export const toMusicRow = (raw: Raw): QuickSearchRow | null => {
     : []
   const anime = isRaw(raw.anime) ? raw.anime : undefined
   const code = text(raw.typeCode)
+  // A song with no theme version stays listed but cannot play.
+  const isPlayable = raw.isPlayable !== false
   return {
     id: `music-${raw.id}`,
     type: 'music',
@@ -103,11 +103,10 @@ export const toMusicRow = (raw: Raw): QuickSearchRow | null => {
     badge: code === 'OP' || code === 'ED' ? code : undefined,
     imageUrl: text(raw.coverUrl) || undefined,
     thumb: 'square',
-    audioUrl: text(raw.audioUrl) || undefined,
+    audioUrl: isPlayable ? text(raw.audioUrl) || undefined : undefined,
+    ...(isPlayable ? {} : { isPlayable: false as const }),
     streams: toStreams(raw.streams),
-    href:
-      typeof anime?.malId === 'number'
-        ? `/anime/${anime.malId}`
-        : buildFullSearchHref(title, 'music'),
+    // The song's page (its player); its anime stays one click away there.
+    href: buildCatalogHref('music', raw.id, title),
   }
 }

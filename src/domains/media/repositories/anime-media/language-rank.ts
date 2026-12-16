@@ -13,11 +13,13 @@ import { asc, sql } from 'drizzle-orm'
  * @returns A `CASE ... END` expression, lower = preferred
  */
 export const buildLanguageRank = () => {
-  const branches = MEDIA_LANGUAGE_PREFERENCE.map(
-    (code, rank) =>
-      sql`when ${animeMedia.language} = ${sql.raw(`'${code}'`)} then ${sql.raw(String(rank))}`
-  )
-  return sql`case ${sql.join(branches, sql` `)} else ${sql.raw(String(MEDIA_LANGUAGE_PREFERENCE.length))} end`
+  const branches = MEDIA_LANGUAGE_PREFERENCE.map((code, rank) => {
+    const quotedCode = sql.raw(`'${code}'`)
+    return sql`when ${animeMedia.language} = ${quotedCode} then ${sql.raw(String(rank))}`
+  })
+  const fallbackRank = sql.raw(String(MEDIA_LANGUAGE_PREFERENCE.length))
+  const separator = sql` `
+  return sql`case ${sql.join(branches, separator)} else ${fallbackRank} end`
 }
 
 /**

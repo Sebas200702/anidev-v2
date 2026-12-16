@@ -34,7 +34,7 @@ describe('toQuickRows — media catalogs', () => {
         score: '9.24',
         imageUrl: '/media/s.jpg',
         thumb: 'poster',
-        href: '/anime/52991',
+        href: '/anime/52991/frieren-beyond-journeys-end',
       },
     ])
   })
@@ -49,7 +49,7 @@ describe('toQuickRows — media catalogs', () => {
     expect(row.imageUrl).toBeUndefined()
   })
 
-  it('maps manga to a book row with chapters, sent to its search tab', () => {
+  it('maps manga to a book row with chapters, sent to its page', () => {
     const [row] = toQuickRows('manga', [
       {
         malId: 126287,
@@ -66,7 +66,7 @@ describe('toQuickRows — media catalogs', () => {
       thumb: 'book',
       meta: 'MANGA · 2020 · 147 CH',
       status: 'on_hiatus',
-      href: '/search?q=Sousou+no+Frieren&type=manga',
+      href: '/manga/126287/sousou-no-frieren',
     })
   })
 
@@ -99,17 +99,17 @@ describe('toQuickRows — media catalogs', () => {
       imageUrl: '/media/music/12476/cover',
       audioUrl: '/media/music/12476/audio',
       streams: [{ provider: 'spotify', url: 'https://open.spotify.com/x' }],
-      href: '/anime/52991',
+      href: '/music/12476/yuusha',
     })
   })
 
-  it('keeps a music row without anime, cover or stores', () => {
+  it('keeps a music row without anime, cover or stores, linked to its page', () => {
     const [row] = toQuickRows('music', [
       { id: 7, title: 'Tank!', typeCode: 'UNK', artists: [] },
     ])
     expect(row.badge).toBeUndefined()
     expect(row.streams).toEqual([])
-    expect(row.href).toBe('/search?q=Tank%21&type=music')
+    expect(row.href).toBe('/music/7/tank')
   })
 })
 

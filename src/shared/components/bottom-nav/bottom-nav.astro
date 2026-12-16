@@ -1,0 +1,70 @@
+---
+/**
+ * BottomNav — mobile tab bar (below `md`), the nav the header only has from `md`.
+ *
+ * @module shared/components/bottom-nav
+ * @remarks
+ * Presentational Astro component: Home, the three catalog sections and a
+ * Search button that opens the quick search through the shared
+ * `data-quick-search-open` hook. The current section is marked with
+ * `aria-current` (a top accent bar and `editorial-ink` label). The bar hides
+ * while scrolling down; {@link initBottomNav} drives `data-hidden` and the
+ * stylesheet lowers the player's mobile bar in step. It is `fixed` at the
+ * viewport bottom and respects the device safe area.
+ *
+ * @see {@link NavIcon}
+ */
+import { NavIcon } from '@components/nav-icon'
+import { BOTTOM_NAV_ITEMS } from './constants'
+import { isNavTabActive } from './state'
+
+const { pathname } = Astro.url
+
+const TAB =
+  'group focus-visible:outline-focus text-on-surface-muted aria-[current=page]:text-editorial-ink font-label relative flex h-14 w-full cursor-pointer flex-col items-center justify-center gap-1 bg-transparent text-[10px] font-bold tracking-[0.12em] uppercase transition-colors hover:text-on-surface focus-visible:outline-2 focus-visible:-outline-offset-4'
+---
+
+<script>
+  import { initBottomNav } from './script'
+
+  let controls = initBottomNav()
+  document.addEventListener('astro:page-load', () => {
+    controls?.destroy()
+    controls = initBottomNav()
+  })
+</script>
+
+<nav
+  data-bottom-nav
+  data-hidden="false"
+  aria-label="Primary"
+  class="bg-surface-raised border-border-strong fixed inset-x-0 bottom-0 z-30 border-t-2 pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-out data-[hidden=true]:translate-y-full motion-reduce:transition-none md:hidden"
+>
+  <ul class="grid grid-cols-5">
+    {
+      BOTTOM_NAV_ITEMS.map((item) => (
+        <li>
+          {item.kind === 'link' ? (
+            <a
+              href={item.href}
+              aria-current={isNavTabActive(pathname, item.match, item.exact) ? 'page' : undefined}
+              class={TAB}
+            >
+              <span
+                aria-hidden="true"
+                class="group-aria-[current=page]:bg-editorial-accent absolute inset-x-3.5 -top-0.5 h-0.5 bg-transparent"
+              />
+              <NavIcon name={item.icon} class="size-5.5" />
+              {item.label}
+            </a>
+          ) : (
+            <button type="button" data-quick-search-open aria-haspopup="dialog" class={TAB}>
+              <NavIcon name={item.icon} class="size-5.5" />
+              {item.label}
+            </button>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</nav>

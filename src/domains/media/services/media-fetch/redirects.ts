@@ -12,7 +12,7 @@ import { InfraError } from '@shared/errors/app-error'
 import { assertSafeExternalUrlResolved } from '@shared/utils/safe-external-url'
 
 /** Maximum redirect hops followed before giving up. */
-export const MAX_REDIRECTS = 3
+const MAX_REDIRECTS = 3
 
 /**
  * Fetches `mediaUrl`, following at most {@link MAX_REDIRECTS} validated hops.

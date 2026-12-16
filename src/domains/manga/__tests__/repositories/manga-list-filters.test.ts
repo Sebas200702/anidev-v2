@@ -42,9 +42,9 @@ describe('buildMangaListConditions', () => {
     expect(params).toContain(9)
   })
 
-  it('emits free-text ILIKE on titles and synonym subquery', () => {
+  it('emits a folded free-text LIKE on titles and synonym subquery', () => {
     const conditions = buildMangaListConditions({
-      query: 'zqxw',
+      query: 'ZQXW',
       parentalVariant: 'full',
     } as any)
     const { sql, params } = db
@@ -52,15 +52,15 @@ describe('buildMangaListConditions', () => {
       .from(manga)
       .where(and(...conditions))
       .toSQL()
-    expect(sql.toLowerCase()).toContain('ilike')
+    expect(sql).toContain('search_fold("manga"."title")')
+    expect(sql).toContain('search_fold("manga_title_synonym"."title")')
     expect(params).toContain('%zqxw%')
-    expect(sql).toContain('manga_title_synonym')
     // One id UNION, so each branch keeps its own trigram index.
     expect(sql.toLowerCase()).toMatch(/"manga"\."mal_id" in \(\s*select/)
     expect(sql.toLowerCase()).toContain('union')
   })
 
-  it('escapes LIKE wildcards in the free-text term', () => {
+  it('never lets LIKE wildcards of the term act as wildcards', () => {
     const conditions = buildMangaListConditions({
       query: '100%_a\\b',
       parentalVariant: 'full',
@@ -70,8 +70,27 @@ describe('buildMangaListConditions', () => {
       .from(manga)
       .where(and(...conditions))
       .toSQL()
-    expect(params).toContain('%100\\%\\_a\\\\b%')
+    // `%`, `_` and `\\` are separators: folding turns them into spaces.
+    expect(params).toContain('%100 a b%')
     expect(params).not.toContain('%100%_a\\b%')
+  })
+
+  it('matches accented titles from a plain query and vice versa', () => {
+    const paramsOf = (query: string) =>
+      db
+        .select()
+        .from(manga)
+        .where(
+          and(
+            ...buildMangaListConditions({
+              query,
+              parentalVariant: 'full',
+            } as any)
+          )
+        )
+        .toSQL().params
+    expect(paramsOf('Pokémon')).toContain('%pokemon%')
+    expect(paramsOf('pokemon')).toContain('%pokemon%')
   })
 
   it('safe parental variant excludes adult genres', () => {
@@ -83,11 +102,9 @@ describe('buildMangaListConditions', () => {
       .from(manga)
       .where(and(...conditions))
       .toSQL()
-    // Correlated anti-join: a search probes only its few candidate ids.
-    expect(sql.toLowerCase()).toContain('not exists')
-    expect(sql.toLowerCase()).toContain(
-      '"manga_genre"."manga_id" = "manga"."mal_id"'
-    )
+    // Stored flag (database triggers keep it equal to "has an adult genre").
+    expect(sql).toContain('"manga"."is_adult" = $')
+    expect(sql).not.toContain('manga_genre')
   })
 
   it('filters by genre, theme, demographic, status and year', () => {

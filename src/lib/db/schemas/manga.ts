@@ -17,6 +17,7 @@
  */
 import { sql } from 'drizzle-orm'
 import {
+  boolean,
   check,
   index,
   integer,
@@ -27,6 +28,7 @@ import {
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
+import { searchFoldIndex } from './search-fold-index'
 
 /**
  * Printed media root (`manga` table) keyed by MyAnimeList id.
@@ -64,6 +66,11 @@ export const manga = pgTable(
     duration: text('duration'),
     publishedFrom: timestamp('published_from', { withTimezone: true }),
     publishedTo: timestamp('published_to', { withTimezone: true }),
+    /**
+     * Adult-content flag kept by database triggers (`manga_adult_value`):
+     * the work has an adult genre. Never written by the application.
+     */
+    isAdult: boolean('is_adult').notNull().default(false),
   },
   (t) => [
     index('manga_year_idx').on(t.year),
@@ -74,15 +81,27 @@ export const manga = pgTable(
       'manga_status_check',
       sql`${t.status} IS NULL OR ${t.status} IN ('currently_publishing', 'discontinued', 'finished', 'not_yet_published', 'on_hiatus')`
     ),
-    index('manga_title_trgm_idx').using('gin', t.title.op('gin_trgm_ops')),
-    index('manga_title_english_trgm_idx').using(
-      'gin',
-      t.titleEnglish.op('gin_trgm_ops')
-    ),
-    index('manga_title_japanese_trgm_idx').using(
-      'gin',
-      t.titleJapanese.op('gin_trgm_ops')
-    ),
+    // Magazine lookups: `serialization = producer_title.title` (correlated EXISTS).
+    index('manga_serialization_idx').on(t.serialization),
+    index('manga_title_lower_idx').on(sql`lower(${t.title})`),
+    index('manga_title_english_lower_idx').on(sql`lower(${t.titleEnglish})`),
+    // Index-only scans of the `safe` catalog (`NOT is_adult`), e.g. its counts.
+    index('manga_safe_mal_id_idx').on(t.malId).where(sql`NOT ${t.isAdult}`),
+    // Default safe list (`NOT is_adult ORDER BY score DESC NULLS LAST,
+    // ranking ASC NULLS LAST, mal_id LIMIT n`): index-ordered, no sort.
+    index('manga_list_score_idx')
+      .on(t.score.desc().nullsLast(), t.ranking.asc().nullsLast(), t.malId)
+      .where(sql`NOT ${t.isAdult}`),
+    index('manga_members_mal_id_idx').on(t.members.desc().nullsLast(), t.malId),
+    index('manga_publishing_popularity_rank_idx')
+      .on(
+        sql`((${t.status} = 'currently_publishing')) DESC NULLS LAST`,
+        t.popularityRank
+      )
+      .where(sql`${t.popularityRank} > 0`),
+    searchFoldIndex('manga_title_fold_trgm_idx', t.title),
+    searchFoldIndex('manga_title_english_fold_trgm_idx', t.titleEnglish),
+    searchFoldIndex('manga_title_japanese_fold_trgm_idx', t.titleJapanese),
   ]
 )
 
@@ -107,9 +126,6 @@ export const mangaTitleSynonym = pgTable(
       t.mangaId,
       t.title
     ),
-    index('manga_title_synonym_title_trgm_idx').using(
-      'gin',
-      t.title.op('gin_trgm_ops')
-    ),
+    searchFoldIndex('manga_title_synonym_title_fold_trgm_idx', t.title),
   ]
 )

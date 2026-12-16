@@ -4,9 +4,19 @@
  *
  * @module shared/components/picture
  * @remarks
- * Renders the small variant blurred underneath and fades it out once the full
- * image loads (inline `onload`, no island). Pass `aspectRatio` or explicit
- * `width`/`height` so the layout never shifts.
+ * Renders the small variant blurred underneath and hides it once the full
+ * image loads (one delegated listener in `./script`, no island, no inline
+ * handler per image). Under both sits the entity's hatch
+ * placeholder plate (derived from `/media` URLs, small tier when `width` is
+ * under 80px, or `placeholder`): it wipes
+ * in while nothing has loaded, hides once the image loads (so transparent art
+ * never shows it) and stays when the image fails. Settled layers leave the
+ * render tree (`visibility: hidden`), so a loaded image paints once. Pass
+ * `aspectRatio` or explicit `width`/`height` so the layout never shifts.
+ * With `sizes`, a `/media` image also gets a `srcset` of resized copies so
+ * the browser downloads only the pixels its slot draws. The blur layer stays
+ * eager (a 16px copy is ~100 bytes), so an image scrolled into view faster
+ * than its lazy full copy arrives still shows its blurred colours.
  *
  * @example
  * ```astro
@@ -17,6 +27,13 @@
  * @see {@link PictureProps}
  */
 import { isSafeAspectRatio } from '@utils/css-safe'
+import {
+  getMediaPlaceholderSlotTier,
+  getMediaPlaceholderUrl,
+  isMediaPlaceholderUrl,
+} from '@utils/media-placeholder'
+import { toMediaSrcSet } from '@utils/media-variant'
+import { HIDE_ON_ERROR_ATTRIBUTE, PICTURE_ATTRIBUTE } from './script'
 import type { PictureProps as Props } from './types'
 
 const {
@@ -29,28 +46,47 @@ const {
   height,
   aspectRatio,
   sizing = 'fill',
+  fit = 'object-cover object-center',
+  loading,
+  fetchPriority,
+  placeholder,
+  sizes,
+  widths,
+  hideOnError = false,
 } = Astro.props as Props
 
 const hasPlaceholder = smallImageUrl && smallImageUrl !== imageUrl
+const plateUrl =
+  typeof placeholder === 'string'
+    ? isMediaPlaceholderUrl(placeholder) ? placeholder : undefined
+    : placeholder === false
+      ? undefined
+      : getMediaPlaceholderUrl(imageUrl, getMediaPlaceholderSlotTier(width))
+const styles = [
+  aspectRatio && isSafeAspectRatio(aspectRatio) && `aspect-ratio: ${aspectRatio}`,
+  plateUrl && `--plate: url('${plateUrl}')`,
+].filter(Boolean)
 
 const imageWidth = width ?? (isBanner ? 1920 : undefined)
+const imageLoading = loading ?? (isBanner ? 'eager' : 'lazy')
+const srcset = sizes ? toMediaSrcSet(imageUrl, widths) : undefined
 const imageHeight = height ?? (isBanner ? 1080 : undefined)
 ---
 
 <figure
-  class={`${imageStyles ?? ''} overflow-hidden relative`}
-  style={
-    aspectRatio && isSafeAspectRatio(aspectRatio)
-      ? `aspect-ratio: ${aspectRatio}`
-      : undefined
-  }
+  class:list={[imageStyles, 'relative overflow-hidden', plateUrl && 'media-plate']}
+  style={styles.length > 0 ? styles.join('; ') : undefined}
+  {...(hideOnError ? { [HIDE_ON_ERROR_ATTRIBUTE]: '' } : {})}
 >
   {
     hasPlaceholder && (
       <img
-        class="js-placeholder pointer-events-none absolute inset-0 h-full w-full object-cover object-center blur-lg filter transition-opacity duration-300"
+        class:list={[
+          'js-placeholder pointer-events-none absolute inset-0 h-full w-full blur-lg filter',
+          fit,
+        ]}
         src={smallImageUrl}
-        alt={alt}
+        alt=""
         aria-hidden="true"
         decoding="async"
         fetchpriority="low"
@@ -59,17 +95,24 @@ const imageHeight = height ?? (isBanner ? 1080 : undefined)
     )
   }
   <img
-    class:list={{
-      'relative h-full w-full object-cover object-center': sizing === 'fill',
-      'block w-full h-auto': sizing === 'intrinsic',
-    }}
+    class:list={[
+      sizing === 'fill' ? ['relative h-full w-full', fit] : 'block h-auto w-full',
+    ]}
     src={imageUrl}
+    srcset={srcset}
+    sizes={srcset ? sizes : undefined}
     alt={alt}
     width={imageWidth}
     height={imageHeight}
-    loading={isBanner ? 'eager' : 'lazy'}
-    fetchpriority={isBanner ? 'high' : 'low'}
+    loading={imageLoading}
+    fetchpriority={fetchPriority ?? (isBanner ? 'high' : 'low')}
     decoding="async"
-    onload="var p = this.previousElementSibling; if (p && p.classList.contains('js-placeholder')) p.classList.add('opacity-0');"
+    {...{ [PICTURE_ATTRIBUTE]: '' }}
   />
 </figure>
+
+<script>
+  import { initPictures } from './script'
+
+  initPictures()
+</script>

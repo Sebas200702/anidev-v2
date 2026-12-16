@@ -89,6 +89,19 @@ describe('mapCarouselItem', () => {
     expect(slide.clearLogo).toBe('url:clearlogo:default:kitsu')
   })
 
+  it('prefers the 16:9 background over the banner strip', () => {
+    const slide = mapCarouselItem({
+      anime: anime(),
+      media: [
+        asset({ mediaType: 'banner', src: 'anilist:/b.jpg', size: 'large' }),
+        asset({ mediaType: 'background', src: 'thetvdb:/f.jpg', size: null }),
+      ],
+      genres,
+    })
+
+    expect(slide.bannerImage).toBe('url:background:default:thetvdb')
+  })
+
   it('leaves missing artwork as an empty string', () => {
     const slide = mapCarouselItem({ anime: anime(), media: [], genres: [] })
     expect(slide.bannerImage).toBe('')

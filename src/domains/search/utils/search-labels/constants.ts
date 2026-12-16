@@ -8,6 +8,7 @@
 export const SORT_LABELS: Readonly<Record<string, string>> = {
   relevance: 'Best match',
   score: 'Highest score',
+  popularity: 'Most popular',
   year: 'Newest',
   title: 'Title A–Z',
   favorites: 'Most favorited',

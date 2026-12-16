@@ -1,0 +1,1 @@
+CREATE INDEX "manga_serialization_idx" ON "manga" USING btree ("serialization");

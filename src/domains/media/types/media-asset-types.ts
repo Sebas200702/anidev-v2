@@ -29,6 +29,11 @@ export interface OptimizedMedia {
   mimeType: string
   /** `true` when the default placeholder was served instead of a real asset. */
   isPlaceholder?: boolean
+  /**
+   * `true` when the original bytes were served unoptimized because the
+   * optimization queue was full (never cached, short Cache-Control).
+   */
+  isDegraded?: boolean
 }
 
 /**
@@ -94,4 +99,10 @@ export interface MediaAsset {
   src: string
   /** Size label stored in the database, normalized during filtering. */
   size: string | null
+  /** ISO 639-2 language of the artwork (e.g. `eng`), `null` when unknown. */
+  language?: string | null
+  /** Pixel width of the artwork, `null`/absent when not measured yet. */
+  width?: number | null
+  /** Pixel height of the artwork, `null`/absent when not measured yet. */
+  height?: number | null
 }

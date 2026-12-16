@@ -1,0 +1,53 @@
+/**
+ * QueueThumb — artwork of a queue row with its media-kind badge.
+ *
+ * @module domains/player/components/QueueColumn/QueueThumb
+ * @remarks
+ * 36px tall: video rows (episodes, trailers) are 64 wide, songs and manga are
+ * square; a 14px badge in the bottom-right corner tells the kind.
+ */
+import type { MediaKind } from '@player/types'
+import {
+  IconBook2,
+  IconMovie,
+  IconMusic,
+  IconPlayerPlay,
+} from '@tabler/icons-react'
+import { getQueueThumbWidthClass } from './thumb-size'
+
+const BADGE = {
+  episode: IconMovie,
+  trailer: IconPlayerPlay,
+  music: IconMusic,
+  manga: IconBook2,
+} satisfies Record<MediaKind, unknown>
+
+/** Props of {@link QueueThumb}. */
+export interface QueueThumbProps {
+  kind: MediaKind
+  artworkUrl?: string
+}
+
+/** Thumbnail box with artwork (or a placeholder) and the kind badge. */
+export function QueueThumb({ kind, artworkUrl }: Readonly<QueueThumbProps>) {
+  const Badge = BADGE[kind]
+  return (
+    <span
+      className={`bg-neutral-900 relative grid h-9 shrink-0 place-items-center overflow-hidden rounded-editorial ${getQueueThumbWidthClass(kind)}`}
+    >
+      {artworkUrl ? (
+        <img
+          src={artworkUrl}
+          alt=""
+          decoding="async"
+          className="size-full object-cover"
+        />
+      ) : (
+        <IconMusic aria-hidden="true" className="size-4 text-neutral-400" />
+      )}
+      <span className="text-brand-300 absolute right-0 bottom-0 grid size-3.5 place-items-center bg-[rgb(18_18_18/0.85)]">
+        <Badge aria-hidden="true" className="size-2.5" />
+      </span>
+    </span>
+  )
+}

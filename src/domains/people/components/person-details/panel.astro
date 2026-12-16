@@ -1,0 +1,145 @@
+---
+/**
+ * PersonPanel — the content of one person-page tab.
+ *
+ * @module domains/people/components/person-details/panel
+ * @remarks
+ * Overview is a summary: biography, positions held, the best-known voice
+ * roles, the latest credits and, for people who voice, the anime per decade.
+ * Credits lists every credited work (anime, then manga) and Roles every voice
+ * role; both are paged (`?page=N`). With a decade or position filter the tab
+ * shows the filtered list instead (see `filtered-panel.astro`); Overview never
+ * lists the works behind a chart bar or position, it only links to them. A
+ * section without data renders nothing.
+ */
+import { EntitySection } from '@components/entity-page'
+import { AboutText } from '@people/components/about-text'
+import { CreditRow } from '@people/components/credit-row'
+import { DecadeChart } from '@people/components/decade-chart'
+import { PageNav } from '@people/components/page-nav'
+import { PositionList } from '@people/components/position-list'
+import { RoleCard } from '@people/components/role-card'
+import { PEOPLE_OVERVIEW_LIMITS, PEOPLE_PAGE_SIZE } from '@people/constants'
+import type { ResolvedLinks } from '@utils/rich-text'
+import type { PersonProfile } from '@people/types'
+import type { PersonSections } from '@people/utils/load-person-sections'
+import { buildPersonHref } from '@people/utils/people-href'
+import { getFilterHref } from '@people/utils/person-filter'
+import FilteredPanel from './filtered-panel.astro'
+import { getDecadeBars } from './facts'
+import { isVoiceActor } from './helpers'
+import type { PersonPageTab } from './types'
+
+interface Props {
+  tab: PersonPageTab
+  profile: PersonProfile
+  sections: PersonSections
+  prose: string
+  links?: ResolvedLinks
+}
+
+const { tab, profile, sections, prose, links } = Astro.props as Props
+const { stats, voices, animeCredits, mangaCredits, page } = sections
+const isOverview = tab === 'overview'
+const credits = animeCredits.list.length > 0 ? animeCredits : mangaCredits
+const creditTotal = Math.max(animeCredits.total, mangaCredits.total)
+const bars = getDecadeBars(stats).map((bar, index) => ({
+  ...bar,
+  href: getFilterHref(profile, {
+    kind: 'decade',
+    decade: stats?.animeByDecade[index]?.decade ?? 0,
+  }),
+}))
+const { filtered } = sections
+const showLanguage = (stats?.languages.length ?? 0) > 1
+const hrefOf = (id: PersonPageTab) => buildPersonHref(profile, id)
+const positions = (stats?.positions ?? []).slice(0, PEOPLE_OVERVIEW_LIMITS.positions)
+---
+
+{
+  isOverview && prose !== '' && (
+    <EntitySection id="about" title="About" kanji="紹介">
+      <AboutText id="about" text={prose} links={links} />
+    </EntitySection>
+  )
+}
+{
+  isOverview && positions.length > 0 && (
+    <EntitySection id="positions" title="Positions" kanji="役職">
+      <p slot="meta" class="plate-label">{stats?.positions.length}</p>
+      <PositionList
+        positions={positions.map((position) => ({
+          ...position,
+          href: getFilterHref(profile, { kind: 'position', position: position.name }),
+        }))}
+      />
+    </EntitySection>
+  )
+}
+{filtered && <FilteredPanel tab={tab} profile={profile} filtered={filtered} page={page} />}
+{
+  (isOverview || tab === 'roles') && voices.list.length > 0 && (
+    <EntitySection
+      id="roles"
+      title={isOverview ? 'Top roles' : 'Voice roles'}
+      kanji="出演キャラクター"
+      viewAllHref={isOverview && voices.total > voices.list.length ? hrefOf('roles') : undefined}
+      viewAllLabel={`View all ${voices.total}`}
+    >
+      {!isOverview && <p slot="meta" class="plate-label">{voices.total} characters</p>}
+      <div class="flex flex-col gap-8">
+        <ul class="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 xl:grid-cols-5">
+          {voices.list.map((voice) => <RoleCard voice={voice} showLanguage={showLanguage} />)}
+        </ul>
+        {!isOverview && (
+          <PageNav path={hrefOf('roles')} page={page} total={voices.total} pageSize={PEOPLE_PAGE_SIZE} />
+        )}
+      </div>
+    </EntitySection>
+  )
+}
+{
+  isOverview && credits.list.length > 0 && (
+    <EntitySection
+      id="credits"
+      title="Recent credits"
+      kanji="作品"
+      viewAllHref={credits.total > credits.list.length ? hrefOf('credits') : undefined}
+      viewAllLabel={`View all ${credits.total}`}
+    >
+      <ul class="grid grid-cols-[minmax(0,1fr)] gap-x-10 xl:grid-cols-2">
+        {credits.list.map((credit) => <CreditRow credit={credit} />)}
+      </ul>
+    </EntitySection>
+  )
+}
+{
+  tab === 'credits' && !filtered && (
+    <>
+      {[
+        { id: 'anime', title: 'Anime', kanji: 'アニメ', data: animeCredits },
+        { id: 'manga', title: 'Manga', kanji: '漫画', data: mangaCredits },
+      ]
+        .filter(({ data }) => data.list.length > 0)
+        .map(({ id, title, kanji, data }) => (
+          <EntitySection id={`credits-${id}`} title={title} kanji={kanji}>
+            <p slot="meta" class="plate-label">{data.total} works</p>
+            <ul class="grid grid-cols-[minmax(0,1fr)] gap-x-10 xl:grid-cols-2">
+              {data.list.map((credit) => <CreditRow credit={credit} />)}
+            </ul>
+          </EntitySection>
+        ))}
+      <PageNav path={hrefOf('credits')} page={page} total={creditTotal} pageSize={PEOPLE_PAGE_SIZE} />
+    </>
+  )
+}
+{
+  isOverview && isVoiceActor(profile.counts) && bars.length > 0 && (
+    <EntitySection id="decades" title="Anime by decade" kanji="活動">
+      <p slot="meta" class="plate-label">
+        {(stats?.voicedAnime ?? 0).toLocaleString('en-US')} anime
+      </p>
+      <DecadeChart bars={bars} unit="anime" />
+    </EntitySection>
+  )
+}

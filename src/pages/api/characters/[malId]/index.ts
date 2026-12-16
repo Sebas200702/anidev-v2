@@ -7,6 +7,7 @@
  *
  * @see {@link characterService.getProfile}
  */
+import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
@@ -28,16 +29,18 @@ import { characterService } from '@people/services/character'
  * curl "http://localhost:4321/api/characters/417"
  * ```
  */
-export const GET: APIRoute = withZodValidation(getCharacterSchema)(
-  withErrorHandling(
-    async ({
-      validated,
-    }: APIContext & { validated: { params: { malId: number } } }) => {
-      const { value, isStale } = await characterService.getProfile(
-        validated.params.malId
-      )
-      return { data: value, status: 200, meta: { stale: isStale } }
-    },
-    { responseSchema: characterProfileResponseSchema }
+export const GET: APIRoute = withPublicCache('LONG')(
+  withZodValidation(getCharacterSchema)(
+    withErrorHandling(
+      async ({
+        validated,
+      }: APIContext & { validated: { params: { malId: number } } }) => {
+        const { value, isStale } = await characterService.getProfile(
+          validated.params.malId
+        )
+        return { data: value, status: 200, meta: { stale: isStale } }
+      },
+      { responseSchema: characterProfileResponseSchema }
+    )
   )
 )

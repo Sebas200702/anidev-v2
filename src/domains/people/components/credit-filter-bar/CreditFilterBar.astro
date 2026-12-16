@@ -1,0 +1,60 @@
+---
+/**
+ * CreditFilterBar — header of a Credits / Roles tab narrowed to a decade or a
+ * position.
+ *
+ * @module domains/people/components/credit-filter-bar/CreditFilterBar
+ * @remarks
+ * Presentational. An active-filter chip (`2010s ×`, a link that removes the
+ * filter), the size of the filtered list and a `Clear` link back to the
+ * unfiltered tab. Both links are plain URLs, so the state is shareable and
+ * works without JS. The count is `aria-live` so a client-side navigation
+ * announces what changed.
+ *
+ * @example
+ * ```astro
+ * <CreditFilterBar label="2010s" noun="anime" total={211} clearHref="/staff/65/x/roles" />
+ * ```
+ */
+import { DecadeLabel } from '@people/components/decade-chart'
+
+interface Props {
+  /** Decade (`2010s`) or position name. */
+  label: string
+  /** What the total counts (`anime`, `works`). */
+  noun: string
+  total: number
+  /** Link to the same tab without the filter. */
+  clearHref: string
+}
+
+const { label, noun, total, clearHref } = Astro.props as Props
+const focus =
+  'focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2'
+---
+
+<div
+  class="border-border-strong flex flex-wrap items-center gap-x-4 gap-y-2 border border-dashed p-3"
+>
+  <a
+    href={clearHref}
+    aria-current="true"
+    aria-label={`Remove filter: ${label}`}
+    class={`font-label text-brand-300 border-brand-700 hover:border-brand-400 inline-flex min-h-8 items-center gap-2 border px-3 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-150 ${focus}`}
+  >
+    <span aria-hidden="true"><DecadeLabel label={label} /></span>
+    <span aria-hidden="true">×</span>
+  </a>
+  <p
+    aria-live="polite"
+    class="font-label text-editorial-ink text-xs tracking-[0.18em] uppercase"
+  >
+    {`${total.toLocaleString('en-US')} ${noun}`}
+  </p>
+  <a
+    href={clearHref}
+    class={`font-label text-on-surface-muted hover:text-on-surface ml-auto text-[11px] tracking-[0.18em] uppercase ${focus}`}
+  >
+    Clear
+  </a>
+</div>

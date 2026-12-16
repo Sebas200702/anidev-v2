@@ -52,7 +52,9 @@ describe('makeBlock', () => {
       'BebopAnime adaptation',
       'Drama',
     ])
-    expect((adapted[1] as HTMLElement).getAttribute('href')).toBe('/anime/5')
+    expect((adapted[1] as HTMLElement).getAttribute('href')).toBe(
+      '/anime/5/bebop'
+    )
     const plain = makeBlock('manga', {
       type: 'manga',
       adaptation: null,

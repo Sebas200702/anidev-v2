@@ -12,8 +12,9 @@ vi.mock('@config/env', () => ({
 
 const m = vi.hoisted(() => ({
   getMusicById: vi.fn(),
-  findVersions: vi.fn(),
   findResolutions: vi.fn(),
+  getCached: vi.fn(),
+  setCached: vi.fn(),
   post: vi.fn(),
   has: vi.fn(),
   mark: vi.fn(),
@@ -23,10 +24,10 @@ vi.mock('@music/repositories/music', () => ({
   musicRepository: { getMusicById: m.getMusicById },
 }))
 vi.mock('@music/repositories/music-version', () => ({
-  musicVersionRepository: {
-    findVersionsByMusicId: m.findVersions,
-    findResolutionsByVersionIds: m.findResolutions,
-  },
+  musicVersionRepository: { findResolutionsByVersionIds: m.findResolutions },
+}))
+vi.mock('@music/cache/music-sources', () => ({
+  musicSourcesCache: { get: m.getCached, set: m.setCached },
 }))
 vi.mock('@music/services/music-provider-client', () => ({
   musicProviderClient: { post: m.post },
@@ -37,40 +38,31 @@ vi.mock('@music/cache/music-source-failure', () => ({
 
 const { musicSourceService } = await import('@music/services/music-sources')
 
-const stored = {
-  id: 1,
-  musicVersionId: 7,
-  songId: 3,
-  resolution: '720',
-  audioUrl: 'https://a.animethemes.moe/x.ogg',
-  videoUrl: null,
-}
-
 beforeEach(() => {
   vi.resetAllMocks()
   m.getMusicById.mockResolvedValue({ id: 42 })
-  m.findVersions.mockResolvedValue([{ versionId: 7, version: 1 }])
-  m.findResolutions.mockResolvedValue([])
+  m.getCached.mockResolvedValue(null)
   m.has.mockResolvedValue(false)
 })
 
 describe('musicSourceService.getSources', () => {
-  it('returns stored sources first without calling the scraper', async () => {
-    m.findResolutions.mockResolvedValue([stored])
-    const sources = await musicSourceService.getSources(42)
-    expect(sources).toEqual([
-      {
-        provider: 'stored',
-        audioUrl: stored.audioUrl,
-        resolution: '720',
-        versionId: 7,
-        version: 1,
-      },
-    ])
+  it('never reads stored files', async () => {
+    m.post.mockResolvedValue({ status: 'ok', data: { sources: [] } })
+    await musicSourceService.getSources(42)
+    expect(m.findResolutions).not.toHaveBeenCalled()
+    expect(m.post).toHaveBeenCalledOnce()
+  })
+
+  it('serves a cached resolve without calling the scraper', async () => {
+    const cached = [
+      { provider: 'animethemes', audioUrl: 'https://a.moe/1.ogg' },
+    ]
+    m.getCached.mockResolvedValue(cached)
+    expect(await musicSourceService.getSources(42)).toEqual(cached)
     expect(m.post).not.toHaveBeenCalled()
   })
 
-  it('resolves through the scraper when nothing is stored', async () => {
+  it('resolves through the scraper and caches the result', async () => {
     m.post.mockResolvedValue({
       status: 'ok',
       data: {
@@ -93,6 +85,7 @@ describe('musicSourceService.getSources', () => {
     expect(sources).toEqual([
       { provider: 'animethemes', audioUrl: 'https://a.moe/1.ogg' },
     ])
+    expect(m.setCached).toHaveBeenCalledWith(42, sources)
   })
 
   it('never returns YouTube or Spotify sources', async () => {

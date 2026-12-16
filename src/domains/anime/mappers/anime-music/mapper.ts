@@ -11,8 +11,13 @@ import type {
 import type { AnimeMusic } from '@anime/types'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { config } from '@/config'
-import { normalizeString } from '@utils/string/normalize-string-util'
+import { buildCatalogHref } from '@utils/entity-route/catalog-href'
 import { MUSIC_COVER_WIDTH } from '@music/constants'
+
+const THEME_TYPE_BY_CODE: Record<string, AnimeMusic['type']> = {
+  OP: 'opening',
+  ED: 'ending',
+}
 
 const toThemeArtist = ({ name, malId }: AnimeThemeArtist) => ({
   name,
@@ -34,7 +39,8 @@ const toThemeArtist = ({ name, malId }: AnimeThemeArtist) => ({
  * @returns {@link AnimeMusic}[] with the theme `order` and site URLs
  *
  * @remarks
- * **Type mapping:** DB `OP` → `'opening'`, `ED` → `'ending'`.
+ * **Type mapping:** DB `OP` → `'opening'`, `ED` → `'ending'`, anything else (`UNK`) →
+ * `'unknown'` (same labels as the music cards).
  *
  * **Edge cases:**
  * - Missing title → `'Unknown Title'` for display and slug base
@@ -42,7 +48,8 @@ const toThemeArtist = ({ name, malId }: AnimeThemeArtist) => ({
  *   MAL) when present; only falls back to the array index for rows without it.
  *
  * - `artists`/`streams` may be absent on rows cached before they were
- *   joined → `[]`. `audioUrl` is the `/media/music/{id}/audio` preview and
+ *   joined → `[]`. `audioUrl` is the `/media/music/{id}/audio` preview (omitted when
+ *   `hasAudio` is false: the proxy would answer 400) and
  *   `coverUrl` the song art (`/media/music/{id}/cover`, 2x an 80px square).
  *   An artist with a MAL id gets its staff portrait (`/media/staff/{id}`).
  *
@@ -58,13 +65,8 @@ export const mapMusicListToAnimeMusic = (
   >
 ): AnimeMusic[] => {
   return musicList.map((m, index) => {
-    const type: AnimeMusic['type'] = m.type === 'ED' ? 'ending' : 'opening'
-    const slug = normalizeString({
-      string: m.title?.trim() || 'Unknown Title',
-      separator: '-',
-    })
-
-    const url = `${config.baseUrl}/music/${m.id}/${slug}`
+    const type: AnimeMusic['type'] = THEME_TYPE_BY_CODE[m.type] ?? 'unknown'
+    const url = `${config.baseUrl}${buildCatalogHref('music', m.id, m.title)}`
 
     return {
       order: m.sequence ?? index + 1,
@@ -74,11 +76,14 @@ export const mapMusicListToAnimeMusic = (
       url,
       artists: (m.artists ?? []).map(toThemeArtist),
       streams: m.streams ?? [],
-      audioUrl: buildMediaUrl({
-        entity: 'music',
-        type: 'audio',
-        entity_id: m.id,
-      }),
+      audioUrl:
+        m.hasAudio === false
+          ? undefined
+          : buildMediaUrl({
+              entity: 'music',
+              type: 'audio',
+              entity_id: m.id,
+            }),
       coverUrl: buildMediaUrl({
         entity: 'music',
         type: 'cover',

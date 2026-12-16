@@ -1,0 +1,61 @@
+---
+/**
+ * VoiceRoleCard — a character the artist voices, as a portrait card.
+ *
+ * @module domains/music/components/artist-details/voice-role-card
+ * @remarks
+ * 3:4 character portrait with the anime and the character name over a bottom
+ * fade; a dub that is not Japanese is tagged with its language. The card
+ * links to the character page.
+ */
+import Picture from '@components/picture/picture.astro'
+import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
+import type { PersonVoice } from '@people/types'
+import { buildCharacterHref } from '@people/utils/people-href'
+import { formatPersonName } from '@utils/person-name'
+
+interface Props {
+  voice: PersonVoice
+}
+
+const { voice } = Astro.props as Props
+const { character, language, anime } = voice
+const name = formatPersonName(character.name)
+const work = anime[0]?.title
+const isDub = language !== 'Japanese'
+---
+
+<li class="min-w-0">
+  <a
+    href={buildCharacterHref(character)}
+    class="group/voice border-border bg-surface-raised hover:border-border-strong focus-visible:outline-focus relative block aspect-3/4 overflow-hidden rounded-lg border transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
+  >
+    <Picture
+      imageUrl={character.imageUrl}
+      smallImageUrl={toLqipUrl(character.imageUrl)}
+ sizes={MEDIA_CARD_SIZES}
+ widths={MEDIA_CARD_WIDTHS}
+      fit="portrait-crop-tall"
+      imageStyles="size-full transition-transform duration-500 ease-out group-hover/voice:scale-105 motion-reduce:transition-none"
+      width={240}
+      height={320}
+      alt=""
+    />
+    <span
+      aria-hidden="true"
+      class="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-black via-black/75 via-35% to-transparent"
+    >
+    </span>
+    {
+      isDub && (
+        <span class="font-label bg-editorial-accent absolute top-2 left-2 rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-neutral-50 uppercase">
+          {language}
+        </span>
+      )
+    }
+    <span class="absolute inset-x-3 bottom-3 flex flex-col gap-0.5">
+      {work && <span class="font-label line-clamp-1 text-[10px] tracking-[0.16em] text-neutral-300 uppercase">{work}</span>}
+      <span class="font-heading line-clamp-2 text-sm font-bold text-white md:text-base">{name}</span>
+    </span>
+  </a>
+</li>

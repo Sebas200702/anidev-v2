@@ -60,7 +60,7 @@ describe('openModal', () => {
     dialog.setAttribute('open', '')
     const calls = vi.mocked(dialog.showModal).mock.calls.length
     openModal(dialog)
-    expect(vi.mocked(dialog.showModal).mock.calls.length).toBe(calls)
+    expect(vi.mocked(dialog.showModal).mock.calls).toHaveLength(calls)
     expect(root.classList.contains('overflow-hidden')).toBe(false)
   })
 })

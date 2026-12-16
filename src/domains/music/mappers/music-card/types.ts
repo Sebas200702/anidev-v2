@@ -11,7 +11,8 @@ import type { MusicArtistDB, MusicDB } from '@music/types/music-db-types'
 
 /** Input for mapping a single music row to a card. */
 export interface MapMusicCardInput {
-  music: MusicDB
+  /** The row; `isPlayable` comes from the list query (absent → playable). */
+  music: MusicDB & { isPlayable?: boolean }
   artists: MusicArtistDB[]
   /** Store links, already one per provider and Spotify first (default `[]`). */
   streams?: MusicCardStream[]

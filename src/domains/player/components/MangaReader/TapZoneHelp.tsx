@@ -1,0 +1,83 @@
+/**
+ * TapZoneHelp — overlay explaining the tap zones.
+ *
+ * @module domains/player/components/MangaReader/TapZoneHelp
+ * @remarks
+ * Mockup FIG. 16: a 30 / 40 / 30 split that flips with the reading
+ * direction (top / bottom in vertical reading). Any click dismisses it.
+ */
+import type { ReadingDirection } from '@player/engines/manga'
+import {
+  IconArrowDown,
+  IconArrowLeft,
+  IconArrowRight,
+  IconArrowUp,
+  IconLayoutGrid,
+} from '@tabler/icons-react'
+import type { ReactNode } from 'react'
+
+/** Props of {@link TapZoneHelp}. */
+export interface TapZoneHelpProps {
+  direction: ReadingDirection
+  onClose: () => void
+}
+
+const ZONE =
+  'font-label flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-brand-300 bg-brand-700/35 text-center text-[11px] tracking-[0.16em] text-neutral-50 uppercase'
+const CONTROLS = 'border-neutral-300 bg-surface/55 max-sm:border-x-0'
+
+const icon = (node: ReactNode) => (
+  <span aria-hidden="true" className="size-5">
+    {node}
+  </span>
+)
+
+/** Zone help overlay. */
+export function TapZoneHelp({
+  direction,
+  onClose,
+}: Readonly<TapZoneHelpProps>) {
+  const isVertical = direction === 'vertical'
+  const zones: Array<[string, string, ReactNode]> = isVertical
+    ? [
+        ['Scroll up', 'tap top', icon(<IconArrowUp />)],
+        ['Controls', 'show / hide', icon(<IconLayoutGrid />)],
+        ['Scroll down', 'tap bottom', icon(<IconArrowDown />)],
+      ]
+    : [
+        direction === 'rtl'
+          ? ['Next page', 'tap left', icon(<IconArrowLeft />)]
+          : ['Previous page', 'tap left', icon(<IconArrowLeft />)],
+        ['Controls', 'show / hide', icon(<IconLayoutGrid />)],
+        direction === 'rtl'
+          ? ['Previous page', 'tap right', icon(<IconArrowRight />)]
+          : ['Next page', 'tap right', icon(<IconArrowRight />)],
+      ]
+  return (
+    <div
+      role="dialog"
+      aria-label="Tap zones"
+      onKeyDown={(event) => event.key === 'Escape' && onClose()}
+      className={`absolute inset-0 z-30 grid ${isVertical ? 'grid-rows-[30%_1fr_30%]' : 'grid-cols-[30%_1fr_30%]'}`}
+    >
+      <button
+        type="button"
+        data-manga-zone-help
+        aria-label="Close tap zone help"
+        onClick={onClose}
+        className="focus-visible:outline-focus absolute inset-0 z-10 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2"
+      />
+      {zones.map(([label, hint, glyph], index) => (
+        <div
+          key={label}
+          data-zone
+          className={`${ZONE} ${index === 1 ? CONTROLS : ''}`}
+        >
+          {glyph}
+          <b>{label}</b>
+          <span className="text-neutral-300">{hint}</span>
+        </div>
+      ))}
+    </div>
+  )
+}

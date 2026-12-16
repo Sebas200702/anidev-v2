@@ -11,7 +11,9 @@
  */
 
 import { mediaServiceConfig } from '@media/config'
-import sharp from 'sharp'
+import { OPTIMIZE_WIDTH_BUCKETS } from '@media/constants'
+import { runOptimization } from './concurrency-limit'
+import { sharp } from '@media/utils/sharp'
 import type { OptimizeOptions } from './optimize-util-types'
 
 export type {
@@ -76,6 +78,8 @@ export class EmptyImageError extends Error {
  * 3. Create Sharp pipeline with `limitInputPixels` and `sequentialRead`.
  * 4. Optionally resize to `width` with `withoutEnlargement: true` (never upscale).
  * 5. Encode to `format` with `quality` and `effort: 3`.
+ * Steps 3–5 run through {@link runOptimization}, which queues work beyond the
+ * concurrency cap instead of running it all at once.
  *
  * @example
  * ```typescript
@@ -95,25 +99,37 @@ export const optimizeImageBuffer = async (
     throw new ImageTooLargeError(MAX_SIZE_BYTES)
   }
 
-  let sharpInstance = sharp(buffer, {
-    limitInputPixels: MAX_PIXELS,
-    sequentialRead: true,
-  })
-
-  if (width && width > 0) {
-    sharpInstance = sharpInstance.resize({
-      width,
-      withoutEnlargement: true,
+  const optimizedBuffer = await runOptimization(() => {
+    let sharpInstance = sharp(buffer, {
+      limitInputPixels: MAX_PIXELS,
+      sequentialRead: true,
     })
-  }
 
-  const optimizedBuffer = await sharpInstance
-    .toFormat(format, { quality, effort: 3 })
-    .toBuffer()
+    if (width && width > 0) {
+      sharpInstance = sharpInstance.resize({
+        width,
+        withoutEnlargement: true,
+      })
+    }
+
+    return sharpInstance.toFormat(format, { quality, effort: 3 }).toBuffer()
+  })
 
   const mimeType = format === 'avif' ? 'image/avif' : 'image/webp'
 
   return { buffer: optimizedBuffer, mimeType }
+}
+
+/**
+ * Rounds a requested width up to the next {@link OPTIMIZE_WIDTH_BUCKETS} entry.
+ *
+ * @param width - Requested width in pixels, if any
+ * @returns The bucketed width; `undefined`/non-positive pass through, widths
+ * beyond the largest bucket are kept as is
+ */
+export const snapWidth = (width?: number): number | undefined => {
+  if (!width || width <= 0) return width
+  return OPTIMIZE_WIDTH_BUCKETS.find((bucket) => bucket >= width) ?? width
 }
 
 /**
@@ -130,7 +146,7 @@ export const optimizeImageBuffer = async (
 export const normalizeOptimizeOptions = (
   options: OptimizeOptions = {}
 ): OptimizeOptions => ({
-  width: options.width,
+  width: snapWidth(options.width),
   quality: options.quality ?? mediaServiceConfig.defaultQuality,
   format: options.format ?? mediaServiceConfig.defaultFormat,
   source: options.source,

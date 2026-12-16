@@ -23,7 +23,7 @@ export const musicDetailsFixture = {
       ],
     },
   ],
-  artist: [{ name: 'The Seatbelts', malId: 11 }],
+  artist: [{ id: 5, name: 'The Seatbelts', malId: 11 }],
   streams: [
     {
       provider: 'spotify',
@@ -39,9 +39,10 @@ export const musicCardFixture = {
   title: 'Tank!',
   type: 'opening',
   typeCode: 'OP',
-  artists: [{ name: 'The Seatbelts', malId: 11 }],
+  artists: [{ id: 5, name: 'The Seatbelts', malId: 11 }],
   coverUrl: '/media/music/7/cover?w=160',
   audioUrl: '/media/music/7/audio',
   streams: [{ provider: 'spotify', url: 'https://open.spotify.com/track/1' }],
   anime: { malId: 1, title: 'Cowboy Bebop' },
+  isPlayable: true,
 }

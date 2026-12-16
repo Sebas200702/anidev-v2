@@ -16,6 +16,8 @@ import { makeLink, makePlayIcons } from './parts'
 import { asPlayButton } from './songs'
 import type { QuickSearchPreview } from '@utils/preview-facts'
 import { buildFullSearchHref } from '@utils/search-rows'
+import { buildCatalogHref } from '@utils/entity-route'
+import { slugify } from '@utils/string'
 import type { QuickSearchRow } from '@utils/search-rows'
 
 const action = (href: string, label: string, className: string) => {
@@ -48,43 +50,59 @@ const playTop = (preview?: QuickSearchPreview) => {
   return button
 }
 
+const mangaActions = (
+  row: QuickSearchRow,
+  preview?: QuickSearchPreview
+): HTMLElement[] => {
+  const anime = getOwnPreview('manga', preview)?.adaptation
+  return [
+    openAction(row),
+    ...(anime
+      ? [
+          action(
+            buildCatalogHref('anime', anime.malId, anime.title),
+            'Watch anime',
+            QUICK_SEARCH_PREVIEW_SECONDARY_ACTION
+          ),
+        ]
+      : []),
+  ]
+}
+
+const musicActions = (
+  row: QuickSearchRow,
+  preview?: QuickSearchPreview
+): HTMLElement[] => {
+  const loaded = getOwnPreview('music', preview)?.artist
+  const artist = loaded?.name ?? row.subtitle
+  const artistLink = loaded
+    ? action(
+        `/artist/${loaded.id}/${slugify(loaded.name) || 'artist'}`,
+        'Artist page',
+        QUICK_SEARCH_PREVIEW_SECONDARY_ACTION
+      )
+    : artist &&
+      action(
+        buildFullSearchHref(artist, 'music'),
+        'All by artist',
+        QUICK_SEARCH_PREVIEW_SECONDARY_ACTION
+      )
+  return [
+    openAction(row, row.href.startsWith('/anime/') ? 'Open anime' : 'Open'),
+    ...(artistLink ? [artistLink] : []),
+  ]
+}
+
 /** Primary (and optional secondary) action of the previewed row. */
 export const makeActions = (
   row: QuickSearchRow,
   preview?: QuickSearchPreview
 ): HTMLElement[] => {
   switch (row.type) {
-    case 'manga': {
-      const anime = getOwnPreview('manga', preview)?.adaptation
-      return [
-        openAction(row),
-        ...(anime
-          ? [
-              action(
-                `/anime/${anime.malId}`,
-                'Watch anime',
-                QUICK_SEARCH_PREVIEW_SECONDARY_ACTION
-              ),
-            ]
-          : []),
-      ]
-    }
-    case 'music': {
-      const artist =
-        getOwnPreview('music', preview)?.artist?.name ?? row.subtitle
-      return [
-        openAction(row, row.href.startsWith('/anime/') ? 'Open anime' : 'Open'),
-        ...(artist
-          ? [
-              action(
-                buildFullSearchHref(artist, 'music'),
-                'All by artist',
-                QUICK_SEARCH_PREVIEW_SECONDARY_ACTION
-              ),
-            ]
-          : []),
-      ]
-    }
+    case 'manga':
+      return mangaActions(row, preview)
+    case 'music':
+      return musicActions(row, preview)
     case 'artists': {
       const play = playTop(preview)
       return play

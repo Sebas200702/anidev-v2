@@ -10,13 +10,13 @@ import type {
 } from '@search/constants'
 
 /** An `anime_producer.role` a studios search can be scoped to. */
-export type StudioSearchRole = (typeof ANIME_PRODUCER_ROLES)[number]
+type StudioSearchRole = (typeof ANIME_PRODUCER_ROLES)[number]
 
 /** Sort of a studios search. */
-export type StudioSearchSort = (typeof SEARCH_STUDIO_SORTS)[number]
+type StudioSearchSort = (typeof SEARCH_STUDIO_SORTS)[number]
 
 /** Sort of a magazines search. */
-export type MagazineSearchSort = (typeof SEARCH_MAGAZINE_SORTS)[number]
+type MagazineSearchSort = (typeof SEARCH_MAGAZINE_SORTS)[number]
 
 /**
  * A page request of a producer search.

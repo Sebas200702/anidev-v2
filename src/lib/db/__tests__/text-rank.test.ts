@@ -12,7 +12,6 @@ import { sql } from 'drizzle-orm'
 import {
   accentTolerantPattern,
   buildSearchTerms,
-  normalizeSearchText,
   relevanceOrderSql,
   splitSearchWords,
   textMatchTierSql,
@@ -22,12 +21,6 @@ import {
 const dialect = new PgDialect()
 const render = (fragment: ReturnType<typeof sql>) =>
   dialect.sqlToQuery(fragment)
-
-describe('normalizeSearchText', () => {
-  it('lower-cases and strips accents', () => {
-    expect(normalizeSearchText('  Pokémon ÔTOME  ')).toBe('pokemon otome')
-  })
-})
 
 describe('splitSearchWords', () => {
   it('splits on whitespace, commas and punctuation, deduplicated', () => {
@@ -43,7 +36,7 @@ describe('splitSearchWords', () => {
   })
 
   it('caps the number of words', () => {
-    expect(splitSearchWords('a b c d e f g h i j k l').length).toBe(8)
+    expect(splitSearchWords('a b c d e f g h i j k l')).toHaveLength(8)
   })
 })
 
@@ -56,15 +49,32 @@ describe('accentTolerantPattern', () => {
     expect(pattern.test('pokamon')).toBe(false)
   })
 
-  it('keeps letters without accented forms literal', () => {
-    expect(accentTolerantPattern('zt9')).toBe('zt9')
+  it('matches upper-case accented forms too', () => {
+    const pattern = new RegExp(`^${accentTolerantPattern('okami')}$`)
+
+    // Upper-case forms are in the class, so `~*` needs no locale case folding.
+    expect(pattern.test('ōkami')).toBe(true)
+    expect(pattern.test('Ōkami')).toBe(true)
+  })
+
+  it('lets an apostrophe sit between letters, as folding drops it', () => {
+    const pattern = new RegExp(`^${accentTolerantPattern('hells')}$`)
+
+    expect(pattern.test("hell's")).toBe(true)
+    expect(pattern.test('hell’s')).toBe(true)
+    expect(pattern.test('hells')).toBe(true)
+  })
+
+  it('keeps letters and digits without accented forms literal', () => {
+    expect(accentTolerantPattern('q9ガ').replaceAll(/\[[^\]]*\]\?/g, '')).toBe(
+      'q9ガ'
+    )
   })
 })
 
 describe('buildSearchTerms', () => {
   it('keeps the word-joined key in query order', () => {
     expect(buildSearchTerms('Kana, Hanazawa!')).toEqual({
-      text: 'kana, hanazawa!',
       key: 'kana hanazawa',
       words: ['kana', 'hanazawa'],
     })
@@ -79,6 +89,7 @@ describe('textMatchTierSql', () => {
 
     expect(text.toLowerCase()).toContain('case')
     expect(text).toContain('t.name')
+    expect(text).toContain('search_fold(t.name)')
     expect(params).toContain('kana hanazawa')
     expect(params).toContain(String.raw`\m${accentTolerantPattern('kana')}\M`)
     expect(params).toContain(String.raw`\m${accentTolerantPattern('hanazawa')}`)
@@ -105,7 +116,7 @@ describe('textSimilaritySql', () => {
       textSimilaritySql(sql`t.name`, 'Pokémon')
     )
 
-    expect(text).toContain('similarity(')
+    expect(text).toContain('similarity(coalesce(search_fold(t.name)')
     expect(params).toContain('pokemon')
   })
 })

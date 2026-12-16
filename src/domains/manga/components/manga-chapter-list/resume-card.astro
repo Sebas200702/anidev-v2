@@ -1,0 +1,56 @@
+---
+/**
+ * ResumeCard — "Continue reading" card, revealed by `script.ts`.
+ *
+ * @module domains/manga/components/manga-chapter-list/resume-card
+ * @remarks
+ * Hidden on the server; the script fills the title and the continue link from
+ * the saved progress. The "Start at" link points at the oldest chapter.
+ */
+import { IconBook2 } from '@tabler/icons-react'
+import { buildChapterHref } from '@manga/utils/manga-chapter-href'
+
+interface Props {
+  malId: number
+  /** Oldest chapter, target of "Start at chapter N". */
+  oldest?: { id: number | string; number: number }
+}
+
+const { malId, oldest } = Astro.props as Props
+---
+
+<div
+  data-manga-resume
+  hidden
+  class="border-border bg-surface-raised mt-4 flex flex-wrap items-center gap-3 rounded-lg border p-4"
+>
+  <div class="min-w-48 flex-1">
+    <p class="plate-label">Continue reading</p>
+    <p
+      data-manga-resume-title
+      class="font-heading text-on-surface mt-0.5 text-base font-bold"
+    >
+    </p>
+    <p class="text-on-surface-muted text-[13px]">Saved progress</p>
+  </div>
+  <a
+    href="#chapters"
+    data-manga-resume-continue
+    class="button-primary px-3 py-1.5 text-[11px]"
+  >
+    <IconBook2 className="size-4" strokeWidth={2} aria-hidden="true" />
+    Continue
+  </a>
+  {
+    oldest && (
+      <a
+        href={buildChapterHref(malId, oldest.id)}
+        data-chapter-id={oldest.id}
+        data-chapter-number={oldest.number}
+        class="button-secondary px-3 py-1.5 text-[11px]"
+      >
+        Start at chapter {oldest.number}
+      </a>
+    )
+  }
+</div>

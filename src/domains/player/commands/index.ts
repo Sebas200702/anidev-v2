@@ -1,0 +1,14 @@
+/**
+ * Public command API of the player domain.
+ *
+ * @module domains/player/commands
+ */
+export { addToQueue } from './add-to-queue'
+export { dispatch, resetTransport, setTransport } from './dispatch'
+export { playMangaChapter } from './play-manga'
+export { playMusic } from './play-music'
+export { playMusicList, queueMusicFollowing } from './play-music-list'
+export type { PlayMusicOptions } from './play-music'
+export { playTrailer } from './play-trailer'
+export type { PlayTrailerInput, PlayTrailerOptions } from './play-trailer'
+export type { CommandInput } from './envelope'

@@ -14,6 +14,7 @@
  * @see {@link animeMediaItemResponseSchema} — response validation schema
  * @see {@link animeMediaService.getMediaItem} — detail query service
  */
+import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import {
   animeMediaItemResponseSchema,
@@ -47,17 +48,19 @@ type MediaItemContext = APIContext & {
  * curl "http://localhost:4321/api/anime/1/media/3"
  * ```
  */
-export const GET: APIRoute = withZodValidation(getAnimeMediaItemSchema)(
-  withErrorHandling(
-    async ({ validated }: MediaItemContext) => {
-      const { malId, mediaId } = validated.params
-      const { value: item, isStale } = await animeMediaService.getMediaItem(
-        malId,
-        mediaId
-      )
+export const GET: APIRoute = withPublicCache('LONG')(
+  withZodValidation(getAnimeMediaItemSchema)(
+    withErrorHandling(
+      async ({ validated }: MediaItemContext) => {
+        const { malId, mediaId } = validated.params
+        const { value: item, isStale } = await animeMediaService.getMediaItem(
+          malId,
+          mediaId
+        )
 
-      return { data: item, status: 200, meta: { stale: isStale } }
-    },
-    { responseSchema: animeMediaItemResponseSchema }
+        return { data: item, status: 200, meta: { stale: isStale } }
+      },
+      { responseSchema: animeMediaItemResponseSchema }
+    )
   )
 )

@@ -10,6 +10,10 @@ export interface LrcLine {
   translation?: string
 }
 
+/** Credit rows some providers put on the timeline (`作词 : x`, `Composer: x`). */
+const CREDIT =
+  /^(?:作词|作詞|作曲|编曲|編曲|词|詞|曲|歌|Lyrics|Composer|Arranger|Music|Words)\s*[:：]/i
+
 const TIMESTAMP = /\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g
 
 const toMs = (minutes: string, seconds: string, fraction?: string): number => {
@@ -29,7 +33,7 @@ export const parseLrc = (lrc: string): LrcLine[] => {
     const stamps = [...rawLine.matchAll(TIMESTAMP)]
     if (stamps.length === 0) continue
     const text = rawLine.replace(TIMESTAMP, '').trim()
-    if (!text) continue
+    if (!text || CREDIT.test(text)) continue
     for (const [, minutes, seconds, fraction] of stamps) {
       lines.push({ timeMs: toMs(minutes, seconds, fraction), text })
     }

@@ -31,18 +31,22 @@ describe('buildMusicListFilters — query', () => {
 
   it('does not widen the anime-title branch with raw % or _', () => {
     const { params } = toSql(buildMusicListFilters({ query: 'a%b_c' }))
-    expect(params).toContain('%a\\%b\\_c%')
+    expect(params).toContain('%abc%')
+    expect(params).toContain('%a b c%')
     expect(params).not.toContain('%a%b_c%')
+  })
+
+  it('folds the query like the title (accents, punctuation, spaces)', () => {
+    const { params } = toSql(buildMusicListFilters({ query: 'Re: Zéro' }))
+    expect(params).toContain('%rezero%')
   })
 
   it('matches through one id UNION served by the title expression index', () => {
     const { sql } = toSql(buildMusicListFilters({ query: 'Yuu sha' }))
     expect(sql).toMatch(/"music"\."id" in \(\s*select/i)
     expect(sql.toLowerCase()).toContain('union')
-    // Same expression as `music_title_search_trgm_idx`.
-    expect(sql).toContain(
-      `REPLACE(LOWER(COALESCE("music"."title", '')), ' ', '') LIKE`
-    )
+    // Same expression as `music_title_fold_trgm_idx`.
+    expect(sql).toContain(`replace(search_fold("music"."title"), ' ', '') LIKE`)
   })
 })
 
@@ -97,7 +101,7 @@ describe('buildMusicListSort', () => {
   it('ranks a search by title tier (anime-only hits last) then popularity', async () => {
     const { sql, params } = await toOrderSql({ query: 'Yuusha' })
     expect(sql).toMatch(/order by \(case when [\s\S]* else 4 end\) asc/i)
-    expect(sql).toMatch(/max\("anime"\."members"\)[\s\S]*desc nulls last/)
+    expect(sql).toMatch(/"music"\."popularity"[\s\S]*desc nulls last/)
     expect(sql).toMatch(/length\("music"\."title"\) asc, "music"\."id" asc$/)
     expect(params).toContain('%yuusha%')
   })

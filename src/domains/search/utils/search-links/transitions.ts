@@ -10,14 +10,8 @@ import type {
   SearchUrlState,
 } from '@search/utils/search-url'
 
-/** The original anime list facets (kept for existing callers). */
-export type SearchListFacet = 'genre' | 'status' | 'format'
-
 /** Facets holding MAL ids. */
 export type SearchIdFacet = 'producer' | 'magazine'
-
-/** @deprecated Use {@link SearchIdFacet}. */
-export type SearchProducerFacet = 'producer'
 
 /** Single-valued facets. */
 export type SearchScalarFacet =

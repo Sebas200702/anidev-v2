@@ -35,7 +35,7 @@ vi.mock('@anime/repositories/anime-characters', () => ({
   animeCharacterRepository: { getCharacterRefsByAnimeId: getCharacterRefs },
 }))
 vi.mock('@anime/repositories/character', () => ({
-  characterRepository: { getManyByMalIds: getCharacters },
+  characterRepository: { getCastByMalIds: getCharacters },
 }))
 vi.mock('@anime/repositories/character-staff', () => ({
   characterStaffRepository: { getVoicesByCharacterIds: getVoices },
@@ -116,5 +116,18 @@ describe('animeCharacterService — missing or adult anime', () => {
 
     expect(assertExists).toHaveBeenCalledWith(9)
     expect(getCharacterRefs).not.toHaveBeenCalled()
+  })
+
+  it('skips the existence check when the caller already resolved the anime', async () => {
+    getCharacterRefs.mockResolvedValue([])
+    getCharacters.mockResolvedValue([])
+    getVoices.mockResolvedValue([])
+    getStaff.mockResolvedValue([])
+    mapCharacters.mockReturnValue([])
+
+    await animeCharacterService.getAnimeCharacters(9, { animeKnown: true })
+
+    expect(assertExists).not.toHaveBeenCalled()
+    expect(getCharacterRefs).toHaveBeenCalledWith(9)
   })
 })

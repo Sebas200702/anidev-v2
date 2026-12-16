@@ -1,0 +1,261 @@
+/* Shared global utility classes built with @apply: editorial motifs, the
+   button roles and the type scale. Imported by global.css. */
+
+/* ── Page gutter — the one horizontal padding every page edge follows ───────
+   Header, utility strip, footer and page bodies share it so their content
+   lines up at every width. Only designed bleeds (hero backdrops) skip it.
+   --page-gutter steps up with the viewport (phone → ultrawide); past 120rem
+   the padding grows instead, so content stops stretching on huge screens. */
+.page-gutter {
+  --page-gutter: 1rem;
+  padding-inline: max(var(--page-gutter), calc((100vw - 120rem) / 2));
+}
+@media (min-width: 40rem) {
+  .page-gutter {
+    --page-gutter: 1.5rem;
+  }
+}
+@media (min-width: 48rem) {
+  .page-gutter {
+    --page-gutter: 2.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  .page-gutter {
+    --page-gutter: 4rem;
+  }
+}
+@media (min-width: 80rem) {
+  .page-gutter {
+    --page-gutter: 5rem;
+  }
+}
+@media (min-width: 96rem) {
+  .page-gutter {
+    --page-gutter: 8rem;
+  }
+}
+@media (min-width: 120rem) {
+  .page-gutter {
+    --page-gutter: 10rem;
+  }
+}
+
+/* ── Editorial motifs — structure that informs, never decorates catalog art ──
+   plate-label: mono micro-label (Fig. 01, Plate Nº 08). kicker: hairline +
+   accent-ink label above a title. corner-ticks: bottom corner registration
+   marks on a positioned box. rail-vertical: vertical mono text on page rails. */
+.plate-label {
+  @apply font-label text-on-surface-subtle text-[11px] tracking-[0.2em] uppercase;
+}
+.kicker {
+  @apply font-label text-editorial-ink flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase before:h-px before:w-6 before:bg-current;
+}
+.corner-ticks {
+  @apply before:border-border after:border-border relative before:absolute before:bottom-0 before:left-0 before:size-3 before:border-b before:border-l after:absolute after:right-0 after:bottom-0 after:size-3 after:border-r after:border-b;
+}
+.rail-vertical {
+  @apply font-label text-on-surface-subtle text-[11px] tracking-[0.3em] uppercase [writing-mode:vertical-rl];
+}
+
+/* ── Buttons — hard language in the five semantic roles ──────────────────────
+   2px border, radius-editorial, Kode Mono uppercase, brand offset.
+   A/C/D below stay as situational extras. Contrast: primary 5.83
+   (hover brand-800 9.47), secondary 17.33, tertiary 15.77, ghost 8.64,
+   destructive 4.65 via --color-on-danger. */
+.button-primary {
+  @apply font-label bg-editorial-accent border-border-strong text-neutral-50 shadow-hard-sm hover:shadow-hard md:hover:bg-brand-800 flex gap-2 hover:cursor-pointer items-center justify-center rounded-editorial border-2 px-5 py-2.5 text-xs tracking-[0.18em] uppercase transition-all duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+}
+.button-secondary {
+  @apply font-label bg-transparent border-on-surface-muted text-on-surface hover:border-on-surface hover:bg-neutral-300/10 hover:shadow-hard-sm flex gap-2 hover:cursor-pointer items-center justify-center rounded-editorial border-2 px-5 py-2.5 text-xs tracking-[0.18em] uppercase transition-all duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+}
+.button-tertiary {
+  @apply font-label bg-on-surface border-border-strong text-surface hover:bg-neutral-100 hover:shadow-hard shadow-hard-sm flex gap-2 hover:cursor-pointer items-center justify-center rounded-editorial border-2 px-5 py-2.5 text-xs tracking-[0.18em] uppercase transition-all duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+}
+.button-ghost {
+  @apply font-label bg-transparent border-border-strong text-on-surface-muted hover:text-on-surface hover:border-on-surface hover:border-solid hover:bg-neutral-300/10 flex gap-2 hover:cursor-pointer items-center justify-center rounded-editorial border-2 border-dashed px-5 py-2.5 text-xs tracking-[0.18em] uppercase transition-all duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50;
+}
+.button-destructive {
+  @apply font-label bg-danger border-border-strong text-on-danger shadow-hard-danger-sm hover:shadow-hard-danger md:hover:bg-danger/90 flex gap-2 hover:cursor-pointer items-center justify-center rounded-editorial border-2 px-5 py-2.5 text-xs tracking-[0.18em] uppercase transition-all duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+}
+
+/* ── Situational extras (mono voice, outside the five roles) ────────────────
+   terminal 17.33, rule 10.42, manifesto 17.33 (hover 5.83). */
+.button-terminal {
+  @apply font-label bg-transparent border-border-strong text-on-surface hover:bg-on-surface hover:text-surface hover:border-on-surface flex gap-2 hover:cursor-pointer items-center justify-center rounded-editorial border px-5 py-2.5 text-xs tracking-[0.18em] uppercase transition-all duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50;
+}
+.button-rule {
+  @apply font-label bg-transparent border-brand-600 text-brand-300 hover:text-on-surface hover:border-on-surface hover:bg-neutral-300/10 flex gap-2 hover:cursor-pointer items-center justify-center border-b-2 px-2 py-2 text-xs tracking-[0.18em] uppercase transition-all duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50;
+}
+.button-manifesto {
+  @apply font-label bg-on-surface text-surface hover:bg-editorial-accent hover:text-neutral-50 flex gap-2 hover:cursor-pointer items-center justify-center rounded-editorial px-5 py-2.5 text-xs tracking-[0.18em] uppercase transition-all duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-95 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+/* ── Type scale ─────────────────────────────────────────────────────────── */
+.title {
+  @apply font-display text-[32px] font-bold tracking-tight uppercase md:text-start xl:text-[50px];
+}
+.subtitle {
+  @apply font-display text-[24px] font-bold tracking-tight uppercase md:text-[32px];
+}
+.text-l {
+  @apply text-[16px] font-medium xl:text-[20px];
+}
+.text-m {
+  @apply text-[14px] font-normal xl:text-[16px];
+}
+.text-s {
+  @apply text-[12px] font-normal xl:text-[14px];
+}
+.text-sx {
+  @apply text-[10px] font-normal xl:text-[12px];
+}
+
+/*
+ * Mobile bottom stack (below `md`): the tab bar (`[data-bottom-nav]`, 3.625rem
+ * = 56 px + 2 px border, plus the device safe area) with the player's mobile
+ * bar (`[data-mobile-bar]`, 3.8125rem) above it and the scroll-top FAB above
+ * both. `initBottomNav` sets `html[data-bottom-nav="hidden"]` while the tab bar
+ * is tucked away: the stack drops to the edge and the safe area moves to
+ * whatever is lowest.
+ *  --bottom-nav-lift  bottom offset of the player bar (the tab bar's height)
+ *  --bottom-safe      bottom padding of the player bar (safe area, once alone)
+ *  --fab-bottom       bottom offset of the scroll-top FAB
+ */
+@media (max-width: 767px) {
+  :root {
+    --bottom-nav-lift: calc(3.625rem + env(safe-area-inset-bottom));
+    --bottom-safe: 0px;
+    --fab-bottom: calc(var(--bottom-nav-lift) + var(--bottom-safe) + 1rem);
+  }
+  :root[data-bottom-nav="hidden"] {
+    --bottom-nav-lift: 0px;
+    --bottom-safe: env(safe-area-inset-bottom);
+  }
+  body:has([data-mobile-bar]) {
+    --fab-bottom: calc(var(--bottom-nav-lift) + var(--bottom-safe) + 4.8125rem);
+  }
+  /* Keeps page content clear of the tab bar and the player's bar. */
+  body:has([data-bottom-nav]) {
+    padding-bottom: calc(3.625rem + env(safe-area-inset-bottom));
+  }
+  body:has([data-bottom-nav]):has([data-mobile-bar]) {
+    padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/*
+ * The docked media layer is moved by the page's own scroll timeline
+ * (`#app { scroll-timeline: --scrollApp }`), so it follows the scroll on the
+ * compositor with no JavaScript in the loop. See
+ * `domains/player/components/MediaShell/scroll-link`.
+ *
+ * Longhands on purpose, with `animation-duration` left at its default
+ * (`auto`): when every longhand is present the minifier merges them into
+ * `animation: ... --scrollApp`, a form some Chromium builds reject (the whole
+ * declaration drops).
+ */
+/*
+ * Preferred placement: CSS anchor positioning. The dock frame is the anchor
+ * and the fixed layer takes its box, so the browser keeps both glued on the
+ * compositor with no JS in the scroll path. Between a page swap and the new
+ * dock the `anchor()` fallbacks keep the last published rect (never 0,0).
+ */
+@supports (anchor-name: --a) and (top: anchor(top)) {
+  [data-player-dock] {
+    anchor-name: --media-dock;
+  }
+
+  [data-media-layer][data-anchored] {
+    position-anchor: --media-dock;
+    top: anchor(top, var(--layer-y, 0px));
+    left: anchor(left, var(--layer-x, 0px));
+    width: anchor-size(width, var(--layer-w, 0px));
+    height: anchor-size(height, var(--layer-h, 0px));
+    transform: none;
+  }
+}
+
+@supports (animation-timeline: scroll()) and (timeline-scope: --a) {
+  body {
+    timeline-scope: --scrollApp;
+  }
+
+  [data-media-layer][data-scroll-linked] {
+    animation-name: media-layer-scroll;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: --scrollApp;
+  }
+}
+
+@keyframes media-layer-scroll {
+  from {
+    transform: translate3d(var(--layer-x), var(--layer-y), 0);
+  }
+  to {
+    transform: translate3d(
+      var(--layer-x),
+      calc(var(--layer-y) - var(--layer-scroll-max)),
+      0
+    );
+  }
+}
+
+/*
+ * Touch targets: on coarse pointers a 36px control gets an invisible 48px hit
+ * area (pseudo-element), so bars keep their layout and taps stay >= 44px.
+ */
+@media (pointer: coarse) {
+  .tap-target:not(.absolute, .fixed, .sticky) {
+    position: relative;
+  }
+
+  .tap-target::after {
+    content: "";
+    position: absolute;
+    inset: -0.375rem;
+  }
+}
+
+/*
+ * Media layer mode change: fade out in place, snap while invisible (no
+ * transition at all), fade in. See `MediaShell/layer-transition`. Only opacity
+ * is ever transitioned, so the box never animates through intermediate sizes.
+ */
+[data-media-layer] {
+  transition: opacity 180ms ease-out;
+}
+
+[data-media-layer][data-phase="fading-out"] {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 140ms;
+}
+
+[data-media-layer][data-phase="snapping"] {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-media-layer] {
+    transition: none;
+  }
+}
+
+/* ── Portrait crop — frame the face of person and character photos ───────────
+   A centred cover crop slices the forehead off head-and-shoulders shots, so
+   the focal point sits near the top instead. Pass it as Picture's `fit`
+   (it must land on the <img>, not the figure). portrait-crop-tall is for
+   tall slots (3:4 cards) where only the width is cropped, so it keeps the
+   head clear of the top edge without drifting down onto the torso. */
+.portrait-crop {
+  object-fit: cover;
+  object-position: 50% 18%;
+}
+.portrait-crop-tall {
+  object-fit: cover;
+  object-position: 50% 12%;
+}

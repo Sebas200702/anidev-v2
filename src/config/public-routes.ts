@@ -46,6 +46,7 @@ export const publicRoutes = [
   '/api/health',
   '/api/stream',
   '/media',
+  '/music',
   '/showcase',
   '/design-system',
   '/sitemap.xml',

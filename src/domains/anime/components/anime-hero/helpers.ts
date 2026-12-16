@@ -45,27 +45,21 @@ export const buildHeroMeta = ({
 /**
  * Formats the score for the hero score box.
  *
- * @param score - MAL score, `0` when unscored
+ * @param score - MAL score, `null` (or `0`) when unscored
  * @returns Two-decimal score, or `undefined` to hide the box
  */
-export const formatScore = (score: number): string | undefined =>
-  score > 0 ? score.toFixed(2) : undefined
+export const formatScore = (score: number | null): string | undefined =>
+  score != null && score > 0 ? score.toFixed(2) : undefined
 
 /**
- * URL of the future player page for an anime.
- *
- * @remarks
- * The watch route ships in a later phase; until then the link resolves to the
- * detail route's 404 for unknown tabs.
+ * URL the hero's "Watch Now" opens: the first episode's player page.
  *
  * @example
  * ```typescript
- * buildWatchHref({ malId: 1, slug: 'cowboy-bebop' })
- * // → '/anime/1/cowboy-bebop/watch'
+ * buildWatchHref({ malId: 1 })
+ * // → '/anime/1/episode/1'
  * ```
  */
 export const buildWatchHref = ({
   malId,
-  slug,
-}: Pick<AnimeDetails, 'malId' | 'slug'>): string =>
-  `/anime/${malId}/${slug}/watch`
+}: Pick<AnimeDetails, 'malId'>): string => `/anime/${malId}/episode/1`

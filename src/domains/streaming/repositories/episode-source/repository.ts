@@ -1,26 +1,29 @@
 /**
- * `episode_source` lookup for the streaming proxy.
+ * Source lookups for the streaming proxy, backed by the playback cache.
  *
  * @module domains/streaming/repositories/episode-source/repository
  * @remarks
- * One query, by the serial `id` — the stable key the HMAC authorizes. The
- * `headers` jsonb is normalized defensively at the mapping boundary (string
- * values only, empty → `null`) so downstream header merging never sees DB
- * noise. Failures wrap in the shared `dbError` factory (500 `DB_ERROR`).
+ * Sources are no longer rows: the scraper resolves them on demand and
+ * {@linkcode module:domains/streaming/cache/episode-playback} keeps them for a
+ * day. A source is addressed by its ref (`{episodeId}.{provider}.{audio}`),
+ * the stable key the HMAC authorizes. A miss is a plain `undefined`; callers
+ * decide whether to resolve again. `headers` are normalized defensively (string
+ * values only, empty → `null`) so downstream header merging never sees noise.
  */
-import { db } from '@db/client'
-import { episode, episodeSource, episodeSubtitle } from '@db/schemas/episode'
-import { dbError } from '@shared/errors/db-errors'
+import {
+  type CachedEpisodePlayback,
+  getCachedEpisodePlayback,
+} from '../../cache/episode-playback'
+import { parseSourceRef } from '../../source-ref'
 import type { UpstreamHeaders } from '../../types/streaming-types'
 import type {
   EpisodePlaybackSourceRow,
   EpisodeSourceRow,
   EpisodeSubtitleRow,
 } from './types'
-import { asc, eq } from 'drizzle-orm'
 
 /**
- * Keeps only string-valued keys from the raw jsonb; `null` when absent.
+ * Keeps only string-valued keys from the raw headers; `null` when absent.
  *
  * @internal
  */
@@ -37,115 +40,82 @@ const normalizeRowHeaders = (raw: unknown): UpstreamHeaders | null => {
   return hasAny ? headers : null
 }
 
-/**
- * Loads the streaming source row the signature authorized.
- *
- * @param id - Serial `episode_source.id` from the signed URL
- * @returns The narrow row plus its episode coordinates (for the on-demand
- * refresh), or `undefined` when the id is unknown
- * @throws {DbError} When the database query fails
- */
-export const episodeSourceRepository = {
-  async getEpisodeSourceById(
-    id: number
-  ): Promise<EpisodeSourceRow | undefined> {
-    try {
-      const rows = await db
-        .select({
-          id: episodeSource.id,
-          src: episodeSource.src,
-          provider: episodeSource.provider,
-          headers: episodeSource.headers,
-          episodeId: episodeSource.episodeId,
-          malId: episode.animeId,
-          episodeNumber: episode.number,
-        })
-        .from(episodeSource)
-        .innerJoin(episode, eq(episode.id, episodeSource.episodeId))
-        .where(eq(episodeSource.id, id))
-        .limit(1)
+const loadPlayback = (
+  episodeId: number
+): Promise<CachedEpisodePlayback | undefined> =>
+  getCachedEpisodePlayback(episodeId)
 
-      const row = rows[0]
-      if (!row) return undefined
-      const { provider, headers, ...rest } = row
-      return {
-        ...rest,
-        ...(provider ? { provider } : {}),
-        headers: normalizeRowHeaders(headers),
-      }
-    } catch (error) {
-      throw dbError(
-        'getEpisodeSourceById',
-        { table: 'episode_source', id },
-        error
-      )
+export const episodeSourceRepository = {
+  /**
+   * Loads the cached source a signed URL authorized.
+   *
+   * @param ref - Source ref from the signed URL
+   * @returns The narrow row plus its episode coordinates (for the on-demand
+   * refresh), or `undefined` when the ref is malformed or no longer cached
+   */
+  async getEpisodeSourceById(
+    ref: string
+  ): Promise<EpisodeSourceRow | undefined> {
+    const parts = parseSourceRef(ref)
+    if (!parts) return undefined
+    const playback = await loadPlayback(parts.episodeId)
+    const source = playback?.sources.find((candidate) => candidate.ref === ref)
+    if (!playback || !source) return undefined
+    return {
+      id: ref,
+      src: source.src,
+      provider: source.provider,
+      headers: normalizeRowHeaders(source.headers),
+      episodeId: playback.episodeId,
+      malId: playback.malId,
+      episodeNumber: playback.episodeNumber,
     }
   },
 
   /**
-   * Loads all playback source metadata rows for one episode, ordered by
-   * `priority ASC, id ASC`.
+   * Loads the cached playback source metadata of one episode, ordered by
+   * `priority ASC, ref ASC`.
    *
    * @param episodeId - Surrogate `episode.id`
-   * @returns Narrow playback metadata rows including `src` for server-side
+   * @returns Narrow playback metadata including `src` for server-side
    * playability filtering (omits `headers`; `src` is never exposed to clients)
-   * @throws {InfraError} When the database query fails
    */
   async getEpisodeSourcesByEpisodeId(
     episodeId: number
   ): Promise<EpisodePlaybackSourceRow[]> {
-    try {
-      return await db
-        .select({
-          id: episodeSource.id,
-          provider: episodeSource.provider,
-          serverName: episodeSource.serverName,
-          format: episodeSource.format,
-          quality: episodeSource.quality,
-          audio: episodeSource.audio,
-          priority: episodeSource.priority,
-          src: episodeSource.src,
-          audioLanguage: episodeSource.audioLanguage,
-          hardsubLanguage: episodeSource.hardsubLanguage,
-        })
-        .from(episodeSource)
-        .where(eq(episodeSource.episodeId, episodeId))
-        .orderBy(asc(episodeSource.priority), asc(episodeSource.id))
-    } catch (error) {
-      throw dbError(
-        'getEpisodeSourcesByEpisodeId',
-        { table: 'episode_source', episodeId },
-        error
-      )
-    }
+    const playback = await loadPlayback(episodeId)
+    if (!playback) return []
+    return playback.sources.map((source) => ({
+      id: source.ref,
+      provider: source.provider,
+      serverName: source.serverName,
+      format: source.format,
+      quality: source.quality,
+      audio: source.audio,
+      priority: source.priority,
+      src: source.src,
+      audioLanguage: source.audioLanguage,
+      hardsubLanguage: source.hardsubLanguage,
+      ...(source.thumbnails ? { thumbnailsUrl: source.thumbnails.url } : {}),
+    }))
   },
 
   /**
-   * Loads all subtitle tracks for one episode, ordered by `id ASC`.
+   * Loads the cached subtitle tracks of one episode, in resolve order.
    *
    * @param episodeId - Surrogate `episode.id`
    * @returns Subtitle rows whose `src` will be sealed into signed VTT paths
-   * @throws {InfraError} When the database query fails
    */
   async getEpisodeSubtitlesByEpisodeId(
     episodeId: number
   ): Promise<EpisodeSubtitleRow[]> {
-    try {
-      return await db
-        .select({
-          id: episodeSubtitle.id,
-          language: episodeSubtitle.language,
-          src: episodeSubtitle.src,
-        })
-        .from(episodeSubtitle)
-        .where(eq(episodeSubtitle.episodeId, episodeId))
-        .orderBy(asc(episodeSubtitle.id))
-    } catch (error) {
-      throw dbError(
-        'getEpisodeSubtitlesByEpisodeId',
-        { table: 'episode_subtitle', episodeId },
-        error
-      )
-    }
+    const playback = await loadPlayback(episodeId)
+    if (!playback) return []
+    return playback.subtitles.map((track, index) => ({
+      id: index + 1,
+      ...(track.provider ? { provider: track.provider } : {}),
+      language: track.language,
+      src: track.src,
+    }))
   },
 }

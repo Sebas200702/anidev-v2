@@ -4,6 +4,7 @@
  * @module domains/anime/repositories/character/repository
  */
 import { db } from '@db/client'
+import { dbConfig } from '@db/config'
 import { character } from '@db/schemas/character'
 import { eq, inArray } from 'drizzle-orm'
 import type { CharacterDB } from '@anime/types'
@@ -56,6 +57,41 @@ export const characterRepository = {
         .where(inArray(character.malId, malIds))
     } catch (error) {
       throw dbError('[GET_MANY_BY_MAL_IDS]', { malIds }, error)
+    }
+  },
+
+  /**
+   * Loads only the columns the cast list needs (no `about` bio).
+   *
+   * @param malIds - Character MAL IDs from the cast join rows
+   * @returns `malId`, `name`, `nameKanji` rows, chunked `IN` lookups
+   *
+   * @throws {InfraError} (`[GET_CAST_BY_MAL_IDS]`)
+   */
+  async getCastByMalIds(
+    malIds: number[]
+  ): Promise<Pick<CharacterDB, 'malId' | 'name' | 'nameKanji'>[]> {
+    try {
+      if (!malIds.length) return []
+      const chunks: number[][] = []
+      for (let i = 0; i < malIds.length; i += dbConfig.chunkSize) {
+        chunks.push(malIds.slice(i, i + dbConfig.chunkSize))
+      }
+      const rows = await Promise.all(
+        chunks.map((chunk) =>
+          db
+            .select({
+              malId: character.malId,
+              name: character.name,
+              nameKanji: character.nameKanji,
+            })
+            .from(character)
+            .where(inArray(character.malId, chunk))
+        )
+      )
+      return rows.flat()
+    } catch (error) {
+      throw dbError('[GET_CAST_BY_MAL_IDS]', { malIds }, error)
     }
   },
 }

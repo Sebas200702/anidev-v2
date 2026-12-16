@@ -15,6 +15,7 @@
  */
 import { sql } from 'drizzle-orm'
 import {
+  boolean,
   index,
   integer,
   real,
@@ -24,6 +25,7 @@ import {
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
+import { searchFoldIndex } from './search-fold-index'
 
 /**
  * Primary anime catalog record (`anime` table) keyed by MyAnimeList ID.
@@ -72,6 +74,12 @@ export const anime = pgTable(
     rank: integer('rank'),
     members: integer('members'),
     favorites: integer('favorites'),
+    /**
+     * Adult-content flag kept by database triggers (`anime_adult_value`):
+     * adult rating, an adult genre, or an unrated entry with an adult-when-
+     * unrated genre. Never written by the application.
+     */
+    isAdult: boolean('is_adult').notNull().default(false),
   },
   (t) => [
     index('anime_year_idx').on(t.year),
@@ -88,6 +96,24 @@ export const anime = pgTable(
     // Case-insensitive title equality (manga preview adaptation lookup).
     index('anime_title_lower_idx').on(sql`lower(${t.title})`),
     index('anime_title_english_lower_idx').on(sql`lower(${t.titleEnglish})`),
+    // Keyset/ordered lists: most members, best score/rank, airing-first popularity.
+    // Index-only scans of the `safe` catalog (`NOT is_adult`), e.g. its counts.
+    index('anime_safe_mal_id_idx').on(t.malId).where(sql`NOT ${t.isAdult}`),
+    index('anime_members_mal_id_idx').on(t.members.desc().nullsLast(), t.malId),
+    index('anime_score_rank_mal_id_idx').on(
+      t.score.desc().nullsLast(),
+      t.rank.asc().nullsLast(),
+      t.malId
+    ),
+    index('anime_airing_popularity_rank_idx')
+      .on(
+        sql`((${t.status} = 'Currently Airing')) DESC NULLS LAST`,
+        t.popularityRank
+      )
+      .where(sql`${t.popularityRank} > 0`),
+    searchFoldIndex('anime_title_fold_trgm_idx', t.title),
+    searchFoldIndex('anime_title_english_fold_trgm_idx', t.titleEnglish),
+    searchFoldIndex('anime_title_japanese_fold_trgm_idx', t.titleJapanese),
   ]
 )
 
@@ -114,9 +140,6 @@ export const animeTitleSynonym = pgTable(
       t.animeId,
       t.title
     ),
-    index('anime_title_synonym_title_trgm_idx').using(
-      'gin',
-      t.title.op('gin_trgm_ops')
-    ),
+    searchFoldIndex('anime_title_synonym_title_fold_trgm_idx', t.title),
   ]
 )

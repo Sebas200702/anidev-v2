@@ -15,9 +15,9 @@ describe('characterSearchQuerySchema', () => {
       page: 1,
       limit: 20,
     })
-    expect(characterSearchQuerySchema.parse({ query: '  ' }).query).toBe(
-      undefined
-    )
+    expect(
+      characterSearchQuerySchema.parse({ query: '  ' }).query
+    ).toBeUndefined()
   })
 
   it('keeps the minimum length only when a query is present', () => {

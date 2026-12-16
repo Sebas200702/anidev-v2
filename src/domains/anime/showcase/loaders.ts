@@ -28,12 +28,12 @@ export const loadCard = async ({ recordId }: ShowcaseLoadOptions) => {
 
 /** The live featured slides, plus the one matching `?id=`. */
 export const loadCarousel = async ({ recordId }: ShowcaseLoadOptions) => {
-  const items = await animeCarouselService.getCarouselItems()
+  const { theme, items } = await animeCarouselService.getCarousel()
   if (items.length === 0) return undefined
 
   const match = recordId
     ? items.find((item) => item.malId === recordId)
     : undefined
 
-  return { items, item: match ?? items[0] }
+  return { items, theme, item: match ?? items[0] }
 }

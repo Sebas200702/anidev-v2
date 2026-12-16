@@ -16,14 +16,18 @@
  *
  * @see {@link personService.getMusic}
  */
+import type { APIRoute } from 'astro'
+import { withPublicCache } from '@http/public-cache'
 import { personMusicRequestSchema } from '@people/schemas/person-schema'
 import { musicListResponseSchema } from '@music/schemas/music-list-schema'
 import { personService } from '@people/services/person'
 import { createPagedPeopleRoute } from '@people/utils/paged-route'
 
 /** Paginated list; see the module docs. */
-export const GET = createPagedPeopleRoute(
-  personMusicRequestSchema,
-  musicListResponseSchema,
-  personService.getMusic
+export const GET: APIRoute = withPublicCache('LONG')(
+  createPagedPeopleRoute(
+    personMusicRequestSchema,
+    musicListResponseSchema,
+    personService.getMusic
+  )
 )

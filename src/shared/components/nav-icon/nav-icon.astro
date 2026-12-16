@@ -1,0 +1,45 @@
+---
+/**
+ * NavIcon — the icon of a navigation item, one place for header and tab bar.
+ *
+ * @module shared/components/nav-icon
+ * @remarks
+ * Presentational and decorative: the item's visible label names it, so the
+ * icon is `aria-hidden`. Stroke width matches the rest of the shell (2).
+ *
+ * @example
+ * ```astro
+ * <NavIcon name="anime" class="size-4" />
+ * ```
+ */
+import {
+  IconBook,
+  IconDeviceTv,
+  IconHome,
+  IconMusic,
+  IconSearch,
+  IconUsers,
+} from '@tabler/icons-react'
+import type { NavIconName } from './constants'
+
+interface Props {
+  /** Which icon to draw. */
+  name: NavIconName
+  /** Size and colour utilities (`size-4`, `size-5.5`). */
+  class?: string
+}
+
+const ICONS = {
+  home: IconHome,
+  anime: IconDeviceTv,
+  manga: IconBook,
+  music: IconMusic,
+  characters: IconUsers,
+  search: IconSearch,
+} satisfies Record<NavIconName, unknown>
+
+const { name, class: className } = Astro.props
+const Icon = ICONS[name]
+---
+
+<Icon className={className} strokeWidth={2} aria-hidden="true" />

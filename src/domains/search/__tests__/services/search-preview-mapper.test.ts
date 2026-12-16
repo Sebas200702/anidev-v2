@@ -104,17 +104,18 @@ describe('searchPreviewService cache wiring', () => {
 
     await searchPreviewService.getPreview({ type: 'magazines', id: 11 })
 
-    expect(cacheGet).toHaveBeenCalledTimes(2)
+    expect(cacheGet).toHaveBeenCalledTimes(3) // key, miss marker, stale key
     expect(cacheSet).toHaveBeenCalledTimes(2)
     expect(cacheSet.mock.calls[1]?.[0]).toMatch(/magazines:11:stale$/)
   })
 
-  it('does not cache a missing record', async () => {
+  it('never stores a missing record as a preview (only the miss marker)', async () => {
     getPreviewRow.mockResolvedValue(undefined)
 
     await expect(
       searchPreviewService.getPreview({ type: 'staff', id: 1 })
     ).rejects.toThrow('Preview not found')
-    expect(cacheSet).not.toHaveBeenCalled()
+    expect(cacheSet).toHaveBeenCalledTimes(1)
+    expect(cacheSet.mock.calls[0]?.[0]).toMatch(/staff:1:miss$/)
   })
 })

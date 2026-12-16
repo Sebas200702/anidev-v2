@@ -20,16 +20,18 @@ import {
 import { characterAppearancesRepository } from '@people/repositories/character-appearances'
 import { characterProfileRepository } from '@people/repositories/character-profile'
 import { characterSearchRepository } from '@people/repositories/character-search'
+import { searchTotal } from './search-total'
 import type {
+  AppearanceCounts,
   CharacterAppearance,
   CharacterCard,
   CharacterProfile,
   CharacterSearchQuery,
   PeoplePage,
 } from '@people/types'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 type Page<T> = { list: T[]; total: number }
-
 /** Coordinates the cached character reads. */
 export const characterService = {
   /**
@@ -58,7 +60,7 @@ export const characterService = {
       async () => {
         const [rows, total] = await Promise.all([
           characterSearchRepository.search(query),
-          characterSearchRepository.count({ query: text, role, language }),
+          searchTotal({ query: text, role, language }),
         ])
         return { list: rows.map(mapCharacterCard), total }
       }
@@ -86,7 +88,11 @@ export const characterService = {
    */
   getProfile(malId: number): Promise<StaleResult<CharacterProfile>> {
     return withPeopleCache(
-      peopleCacheKey('character', 'profile', malId),
+      peopleCacheKey(
+        'character',
+        `profile:v${CACHE_VERSIONS.characterProfile}`,
+        malId
+      ),
       CacheTtl.Long,
       async () => {
         const row = await characterProfileRepository.getCharacter(malId)
@@ -112,7 +118,11 @@ export const characterService = {
   ): Promise<StaleResult<Page<CharacterAppearance>>> {
     await characterService.getProfile(malId)
     return withPeopleCache(
-      peopleCacheKey('character', 'appearances', { malId, ...page }),
+      peopleCacheKey(
+        'character',
+        `appearances:v${CACHE_VERSIONS.characterAppearances}`,
+        { malId, ...page }
+      ),
       CacheTtl.Medium,
       async () => {
         const [rows, total] = await Promise.all([
@@ -121,6 +131,25 @@ export const characterService = {
         ])
         return { list: rows.map(mapCharacterAppearance), total }
       }
+    )
+  },
+
+  /**
+   * Counts the works a character appears in, per medium.
+   *
+   * @param malId - MyAnimeList character id
+   * @returns `{ value: { anime, manga }, isStale }`
+   * @throws {DomainError} `CHARACTER_NOT_FOUND`
+   * @throws {InfraError} On database failure with no cached copy
+   */
+  async getAppearanceCounts(
+    malId: number
+  ): Promise<StaleResult<AppearanceCounts>> {
+    await characterService.getProfile(malId)
+    return withPeopleCache(
+      peopleCacheKey('character', 'appearance-counts', malId),
+      CacheTtl.Medium,
+      () => characterAppearancesRepository.countByMedium(malId)
     )
   },
 }

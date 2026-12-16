@@ -146,4 +146,35 @@ describe('fetchRawMedia', () => {
     })
     expect(result.src).toBe('https://cdn/cached.mp3')
   })
+
+  it.each([
+    '/placeholders/music-cover.svg',
+    '/placeholders/music-cover-small.svg',
+  ])(
+    'treats the entity placeholder %s as not found without caching it',
+    async (src) => {
+      getRawMeta.mockResolvedValue(null)
+      resolveMedia.mockResolvedValue({ src })
+
+      await expect(fetchRawMedia(path)).rejects.toMatchObject({
+        code: ErrorCodes.MEDIA_NOT_FOUND,
+      })
+      expect(setRawMeta).not.toHaveBeenCalled()
+      expect(fetchMediaStream).not.toHaveBeenCalled()
+    }
+  )
+
+  it('ignores a cached placeholder src and resolves again', async () => {
+    getRawMeta.mockResolvedValue({ src: '/placeholders/music-cover.svg' })
+    resolveMedia.mockResolvedValue({ src: 'https://cdn/song.mp3' })
+    fetchMediaStream.mockResolvedValue(streamResult('audio/mpeg'))
+
+    const result = await fetchRawMedia(path)
+
+    expect(resolveMedia).toHaveBeenCalledTimes(1)
+    expect(result.src).toBe('https://cdn/song.mp3')
+    expect(fetchMediaStream).toHaveBeenCalledWith('https://cdn/song.mp3', {
+      range: undefined,
+    })
+  })
 })

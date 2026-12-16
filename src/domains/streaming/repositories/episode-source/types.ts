@@ -1,12 +1,12 @@
 /**
- * Row shape for the streaming `episode_source` lookup.
+ * Row shape for the cached-source lookup.
  *
  * @module domains/streaming/repositories/episode-source/types
  */
 import type { UpstreamHeaders } from '../../types/streaming-types'
 
 /**
- * Narrow projection of an `episode_source` row for the playback proxy.
+ * Narrow projection of a cached source for the playback proxy.
  *
  * @remarks Deliberately excludes `format`, `priority`, … — the proxy consumes
  * the SEALED token (`src`), the per-request header overrides (`headers`), the
@@ -15,8 +15,8 @@ import type { UpstreamHeaders } from '../../types/streaming-types'
  * stored here: it exists only transiently at serve time, unsealed from `src`.
  */
 export interface EpisodeSourceRow {
-  /** Serial id — the stable signed reference minted into `/api/stream` URLs. */
-  id: number
+  /** Source ref (`{episodeId}.{provider}.{audio}`) — the stable signed reference. */
+  id: string
   /** Opaque SEALED token or direct URL written by the provider; resolved via strategy map. */
   src: string
   /** Optional provider key used to select the upstream URL resolver strategy. */
@@ -32,15 +32,15 @@ export interface EpisodeSourceRow {
 }
 
 /**
- * Metadata projection of an `episode_source` row for episode playback listing.
+ * Metadata projection of a cached source for episode playback listing.
  *
  * @remarks `src` is included optionally for server-side playability filtering
  * (allow-list validation) and MUST NEVER be serialized into
  * `EpisodePlaybackSource` responses returned to clients. `headers` is omitted.
  */
 export interface EpisodePlaybackSourceRow {
-  /** Serial id — the stable signed reference minted into `/api/stream` URLs. */
-  id: number
+  /** Source ref (`{episodeId}.{provider}.{audio}`) — the stable signed reference. */
+  id: string
   /** Upstream provider key. */
   provider: string
   /** Optional upstream server label. */
@@ -59,14 +59,18 @@ export interface EpisodePlaybackSourceRow {
   hardsubLanguage: string | null
   /** Server-side opaque SEALED token or direct URL used only for playability filtering. */
   src?: string
+  /** Provider storyboard VTT URL; sealed into a signed path before it leaves the server. */
+  thumbnailsUrl?: string
 }
 
 /**
- * Projection of an `episode_subtitle` row for per-request VTT URL minting.
+ * Projection of a cached subtitle for per-request VTT URL minting.
  */
 export interface EpisodeSubtitleRow {
-  /** Serial `episode_subtitle.id`. */
+  /** Position of the track in the cached list (1-based). */
   id: number
+  /** Source the track belongs to, when the scraper said so. */
+  provider?: string
   /** Subtitle language code or label. */
   language: string
   /** Upstream subtitle URL; sealed into a signed `/api/stream/.../vtt/{blob}` path. */

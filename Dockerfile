@@ -44,6 +44,12 @@ COPY --from=build /app/package.json /app/bun.lock* ./
 RUN bun install --production --frozen-lockfile --ignore-scripts
 COPY --from=build --chown=astro:bunjs /app/dist ./dist
 
+# Optimized /media image cache. Production mounts an empty named volume here;
+# Docker seeds it with this directory's ownership, so the non-root user can write.
+RUN mkdir -p /var/cache/anidev-media \
+  && chown astro:bunjs /var/cache/anidev-media
+ENV MEDIA_CACHE_DIR=/var/cache/anidev-media
+
 USER astro
 
 EXPOSE 3000

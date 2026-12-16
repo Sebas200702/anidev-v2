@@ -1,35 +1,14 @@
 {
-  "notes": "Totals vary by build environment: with PUBLIC_SENTRY_DSN set (local .env), the Sentry browser SDK ships in page.* (~+45KB gzip); without it (CI/prod builds) page.* is ~empty. Chunk hashes are unstable across builds. Fase 5 introduces the first client:only=\"react\" island (Video.js 10 + hls.js on /anime/[malId]/episode/[number], ~250KB gzip, loaded only on the watch route). The gate therefore enforces (a) at most maxReactRuntimeChunks dedicated *react* runtime chunks and (b) total gzip <= maxTotalGzip, and prints the baseline below for human comparison only.",
+  "notes": "Totals vary by build environment: with PUBLIC_SENTRY_DSN set (local .env), the Sentry browser SDK ships in page.* (~+45KB gzip); without it (CI/prod builds) page.* is ~empty. Chunk hashes are unstable across builds. The total sums EVERY emitted chunk, including lazy ones that load only on specific routes or interactions: the unified player (persistent MediaShell island, the only client:load island), hls.js (dynamic import, HLS sources only), MangaReader, LyricsStage, Anime4K shaders and quick-search. Only the shell plus the shared react-runtime chunk load eagerly. The gate enforces (a) at most maxReactRuntimeChunks chunks with 'react' in the name: astro.config.mjs bundles react, react-dom and scheduler into one 'react-runtime' chunk and renames zustand ('zustand-store') and the Tabler icon factory ('tabler-icon-base') so they do not count as duplicate runtimes, and (b) total gzip <= maxTotalGzip (CI measured 615182 on the unified-player branch; ceiling = that + ~5%). The baseline below is the CI measurement for human comparison only.",
   "maxReactRuntimeChunks": 1,
-  "maxTotalGzip": 420000,
+  "maxTotalGzip": 650000,
   "baseline": {
-    "totalGzip": 111884,
+    "totalGzip": 615182,
     "chunks": [
-      {
-        "name": "client.-OkkxjIQ.js",
-        "raw": 191940,
-        "gzip": 60477
-      },
-      {
-        "name": "page.Btyk0Ks3.js",
-        "raw": 130349,
-        "gzip": 44363
-      },
-      {
-        "name": "client.CgolrBFj.js",
-        "raw": 12764,
-        "gzip": 4515
-      },
-      {
-        "name": "ClientRouter.astro_astro_type_script_index_0_lang.kz3mjXqo.js",
-        "raw": 4487,
-        "gzip": 1955
-      },
-      {
-        "name": "showcase-controls.astro_astro_type_script_index_0_lang.DmVDtwh1.js",
-        "raw": 983,
-        "gzip": 574
-      }
+      { "name": "hls.js", "gzip": 180000, "lazy": true },
+      { "name": "client.js", "gzip": 107000 },
+      { "name": "singleton.js", "gzip": 28000 },
+      { "name": "index.js", "gzip": 26000 }
     ]
   }
 }

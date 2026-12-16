@@ -1,0 +1,28 @@
+---
+/**
+ * TrailerLinkPanelShowcase — the link field with fixture feedback for
+ * `/showcase`.
+ *
+ * @module domains/player/components/TrailerLinkPanel/TrailerLinkPanelShowcase
+ * @remarks
+ * `value` drives the feedback through `getTrailerLinkFeedback`, so typing a
+ * link in the control shows the real parser's states.
+ */
+import { getTrailerLinkFeedback } from '@player/utils/trailer-item'
+import { TrailerLinkPanelView } from './TrailerLinkPanelView'
+
+interface Props {
+  value: string
+}
+
+const { value } = Astro.props as Props
+const noop = () => {}
+---
+
+<TrailerLinkPanelView
+  value={value}
+  feedback={getTrailerLinkFeedback(value)}
+  onChange={noop}
+  onPlayNow={noop}
+  onEnqueue={noop}
+/>

@@ -1,0 +1,89 @@
+---
+/**
+ * AnimeTimeline — the full vertical-line view of the franchise timeline.
+ *
+ * @module domains/anime/components/anime-timeline
+ * @remarks
+ * Every main-path title sits on a vertical rail (one dot each, in airing
+ * order); the side stories and alternative versions of a title hang to its
+ * right, solid gold for side stories and dashed neutral for alternatives
+ * ({@link groupTimelineByAnchor}). The current title carries "Now viewing".
+ * The main path follows `timeline.order.active` (release or story); the
+ * "Release / Story" toggle renders only when the two differ. Fetches nothing: the page route passes the
+ * timeline from `animeTimelineService`.
+ *
+ * @example
+ * ```astro
+ * <AnimeTimeline timeline={timeline} />
+ * ```
+ */
+import { DetailSection } from '@anime/components/detail-section'
+import type { AnimeTimeline } from '@anime/types'
+import { groupTimelineByAnchor } from './helpers'
+import TimelineOrderToggle from './order-toggle.astro'
+import TimelineBranch from './timeline-branch.astro'
+import TimelineMainEntry from './timeline-main-entry.astro'
+
+interface Props {
+  timeline: AnimeTimeline
+}
+
+const { timeline } = Astro.props as Props
+const groups = groupTimelineByAnchor(timeline)
+const total = timeline.main.length + timeline.branches.length
+const current = timeline.main.find((entry) => entry.isCurrent)
+const isStory = timeline.order.active === 'story'
+---
+
+{
+  groups.length > 0 && (
+    <DetailSection id="timeline" title="Timeline">
+      <div slot="meta" class="flex flex-wrap items-center gap-3">
+        {current && (
+          <TimelineOrderToggle
+            order={timeline.order}
+            baseHref={`${current.href}/timeline`}
+          />
+        )}
+        <p class="plate-label">
+          {total} titles, in {isStory ? 'story' : 'airing'} order
+        </p>
+      </div>
+      <div class="@container">
+      <ol class="flex flex-col">
+        {groups.map(({ entry, branches }) => (
+          <li class="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-4 @3xl:grid-cols-[1.25rem_minmax(0,1fr)_minmax(0,22rem)]">
+            <div
+              aria-hidden="true"
+              class="flex flex-col items-center @max-3xl:row-span-2"
+            >
+              <span class="bg-border-strong h-5 w-0.5" />
+              <span
+                class:list={[
+                  'size-4 shrink-0 rounded-full border-2',
+                  entry.isCurrent
+                    ? 'border-editorial-ink bg-editorial-accent'
+                    : 'border-border-strong bg-surface',
+                ]}
+              />
+              <span class="bg-border-strong w-0.5 flex-1" />
+            </div>
+            <div class="pt-3 pb-6">
+              <TimelineMainEntry entry={entry} total={timeline.main.length} />
+            </div>
+            {branches.length > 0 && (
+              <ul class="col-start-2 flex flex-col gap-2 pb-6 @3xl:col-start-3 @3xl:pt-[3.1rem]">
+                {branches.map((branch) => (
+                  <li>
+                    <TimelineBranch branch={branch} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ol>
+      </div>
+    </DetailSection>
+  )
+}

@@ -31,6 +31,13 @@ const corner = (position: 'tl' | 'tr' | 'br', ...children: Node[]) => {
   return box
 }
 
+const getHeroShape = (row: QuickSearchRow) => {
+  if (row.type === 'music') return 'cover'
+  if (row.thumb === 'round') return 'disc'
+  if (row.thumb === 'book') return 'book'
+  return 'poster'
+}
+
 /** Hero of the row, upgraded to the large image once the extras load. */
 export const makeHero = (row: QuickSearchRow, preview?: QuickSearchPreview) => {
   if (row.type === 'studios' || row.type === 'magazines')
@@ -39,14 +46,7 @@ export const makeHero = (row: QuickSearchRow, preview?: QuickSearchPreview) => {
   const small = row.imageUrl ?? large
   const hero = make('div', QUICK_SEARCH_PREVIEW_HERO)
   if (!small) return decorate(hero, row, preview)
-  const shape =
-    row.type === 'music'
-      ? 'cover'
-      : row.thumb === 'round'
-        ? 'disc'
-        : row.thumb === 'book'
-          ? 'book'
-          : 'poster'
+  const shape = getHeroShape(row)
   hero.append(
     makeImage(
       small,

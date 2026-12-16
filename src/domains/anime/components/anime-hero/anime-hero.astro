@@ -8,8 +8,10 @@
  * is the LCP image (`isBanner` → eager, high priority) and decorative (`alt=""`),
  * since the title is the page's only `h1`. The score box hides for unscored
  * anime; on mobile it sits beside the poster's bottom-right corner and the
- * actions take the full width (Watch Now on its own row). Watch Now always leads the actions row and links to the future
- * player route; the `actions` slot is filled by the page (Add to list, Share).
+ * actions take the full width (Watch Now on its own row). Watch Now always
+ * leads the actions row and links to the player route; the `actions` slot is
+ * filled by the page (the "Add to" menu with queue and list, Share).
+ * The optional `shortcut` slot (the watch-order jump link) follows Watch Now.
  *
  * @example
  * ```astro
@@ -19,6 +21,7 @@
  * ```
  */
 import Picture from '@components/picture/picture.astro'
+import { toLqipUrl, toMediaSrcSet } from '@utils/media-variant'
 import { IconPlayerPlay, IconStarFilled } from '@tabler/icons-react'
 import type { AnimeDetails, AnimeFullDetails } from '@anime/types'
 import {
@@ -39,11 +42,20 @@ const japaneseTitle = pickJapaneseTitle(full.titles)
 const score = formatScore(full.score)
 ---
 
+<link
+  rel="preload"
+  as="image"
+  href={details.bannerImageUrl}
+  imagesrcset={toMediaSrcSet(details.bannerImageUrl)}
+  imagesizes="100vw"
+  fetchpriority="high"
+/>
 <header class="relative">
   <div class="relative h-56 w-full overflow-hidden md:h-[340px]">
     <Picture
       imageUrl={details.bannerImageUrl}
-      smallImageUrl={details.bannerImageUrl}
+      smallImageUrl={toLqipUrl(details.bannerImageUrl)}
+      sizes="100vw"
       imageStyles="h-full w-full"
       alt=""
       isBanner
@@ -55,7 +67,7 @@ const score = formatScore(full.score)
     </div>
   </div>
   <div
-    class="relative mx-auto -mt-10 flex max-w-[100rem] flex-col gap-6 px-4 md:-mt-40 md:flex-row md:items-end md:px-8"
+    class="page-gutter relative -mt-10 flex flex-col gap-6 md:-mt-40 md:flex-row md:items-end"
   >
     <Picture
       imageUrl={details.imageUrl}
@@ -90,6 +102,7 @@ const score = formatScore(full.score)
           <IconPlayerPlay className="size-5" strokeWidth={2} aria-hidden="true" />
           <span class="text-sm font-medium">Watch Now</span>
         </a>
+        <slot name="shortcut" />
         <slot name="actions" />
       </div>
     </div>

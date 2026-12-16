@@ -11,7 +11,7 @@ const rows = (result: unknown) =>
   mapSearchResultRows(result as CatalogSearchResult)
 
 describe('mapSearchResultRows', () => {
-  it('links studios to their anime and magazines to their manga', () => {
+  it('links studios and magazines to their own pages', () => {
     const [studio] = rows({
       type: 'studios',
       total: 1,
@@ -25,7 +25,7 @@ describe('mapSearchResultRows', () => {
         },
       ],
     })
-    expect(studio.href).toBe('/search/anime/producer-11')
+    expect(studio.href).toBe('/studio/11/madhouse')
     const [magazine] = rows({
       type: 'magazines',
       total: 1,
@@ -39,10 +39,10 @@ describe('mapSearchResultRows', () => {
         },
       ],
     })
-    expect(magazine.href).toBe('/search/manga/magazine-83')
+    expect(magazine.href).toBe('/magazine/83/shounen-jump-weekly')
   })
 
-  it('drops links back into the same catalog and marks people round', () => {
+  it('links staff to their page and marks people round', () => {
     const [staff] = rows({
       type: 'staff',
       total: 1,
@@ -60,6 +60,6 @@ describe('mapSearchResultRows', () => {
       ],
     })
     expect(staff).toMatchObject({ tag: 'VOICE ACTOR', isRound: true })
-    expect(staff.href).toBeUndefined()
+    expect(staff.href).toBe('/staff/5/atsumi-tanezaki')
   })
 })

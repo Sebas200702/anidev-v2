@@ -28,7 +28,7 @@ const mocks = vi.hoisted(() => ({
   loadHistory: vi.fn(),
   runTrend: vi.fn(),
   toggleAudio: vi.fn(),
-  stopAudio: vi.fn(),
+  syncAudioButtons: vi.fn(),
 }))
 vi.mock('@components/modal/script', () => ({ openModal: mocks.openModal }))
 vi.mock('astro:transitions/client', () => ({ navigate: mocks.navigate }))
@@ -44,7 +44,7 @@ vi.mock('@components/quick-search/idle/trending', () => ({
 }))
 vi.mock('@components/quick-search/render/audio', () => ({
   toggleAudio: mocks.toggleAudio,
-  stopAudio: mocks.stopAudio,
+  syncAudioButtons: mocks.syncAudioButtons,
 }))
 
 const mount = (isOpen = true) => {
@@ -121,10 +121,8 @@ describe('quick-search typing, Enter and close', () => {
     state.request = request
     input.dispatchEvent(new win.Event('close') as never)
     document.dispatchEvent(new win.Event('close') as never)
-    expect(mocks.stopAudio).not.toHaveBeenCalled()
     dialog.dispatchEvent(new win.Event('close') as never)
     expect(request.signal.aborted).toBe(true)
-    expect(mocks.stopAudio).toHaveBeenCalledOnce()
     expect((get('[data-qs-loader]') as HTMLElement).dataset.active).toBe(
       'false'
     )
@@ -133,7 +131,8 @@ describe('quick-search typing, Enter and close', () => {
   it('closes a dialog whose parts are gone without failing', () => {
     document.body.innerHTML = '<dialog id="quick-search"></dialog>'
     const dialog = document.querySelector('dialog') as Element
-    dialog.dispatchEvent(new win.Event('close') as never)
-    expect(mocks.stopAudio).toHaveBeenCalledOnce()
+    expect(() =>
+      dialog.dispatchEvent(new win.Event('close') as never)
+    ).not.toThrow()
   })
 })

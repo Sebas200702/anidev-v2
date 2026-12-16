@@ -38,7 +38,7 @@ describe('makeActions', () => {
     } as never)
     expect(describeActions(actions)).toEqual([
       ['Open↵', '/manga/2'],
-      ['Watch anime', '/anime/9'],
+      ['Watch anime', '/anime/9/a'],
     ])
   })
 
@@ -51,7 +51,7 @@ describe('makeActions', () => {
       type: 'music',
       artist: { id: 1, name: 'Seatbelts' },
     } as never)
-    expect(loaded[1].getAttribute('href')).toContain('q=Seatbelts')
+    expect(loaded[1].getAttribute('href')).toBe('/artist/1/seatbelts')
     const bare = makeActions(row({ type: 'music', href: '/music/1' }))
     expect(describeActions(bare)).toEqual([['Open↵', '/music/1']])
   })

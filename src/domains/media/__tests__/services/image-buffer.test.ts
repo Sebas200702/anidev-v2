@@ -82,6 +82,13 @@ describe('fetchImageBuffer', () => {
     expect(fetchMediaAsset).not.toHaveBeenCalled()
   })
 
+  it('reads an entity placeholder from local disk without fetching', async () => {
+    const result = await fetchImageBuffer('/placeholders/anime-poster.svg')
+
+    expect(result.toString()).toContain('<svg')
+    expect(fetchMediaAsset).not.toHaveBeenCalled()
+  })
+
   it('serves the placeholder for blank URLs without fetching', async () => {
     const result = await fetchImageBuffer('   ')
 

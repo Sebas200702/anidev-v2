@@ -47,15 +47,15 @@ export const primitiveShowcaseEntries: readonly ShowcaseEntry[] = [
     slug: 'isotipo',
     title: 'Isotipo',
     owner: 'shared',
-    summary: 'The brand mark; takes its color from the accent tokens.',
+    summary: 'The brand mark (A + >_); the prompt takes the accent color.',
     component: Isotipo,
-    fixture: { className: 'w-24' },
+    fixture: { className: 'h-20 w-auto' },
     controls: [
       {
         name: 'className',
         label: 'Size class',
         kind: 'select',
-        options: ['w-8', 'w-12', 'w-24', 'w-40'],
+        options: ['h-6 w-auto', 'h-9 w-auto', 'h-20 w-auto', 'h-32 w-auto'],
       },
     ],
     stageClass: 'flex justify-center',

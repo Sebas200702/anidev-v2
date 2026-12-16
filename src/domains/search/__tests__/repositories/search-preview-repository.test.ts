@@ -34,8 +34,8 @@ describe('searchPreviewRepository', () => {
   beforeEach(() => execute.mockReset())
 
   it.each([
-    ['anime', 'anime_genre', 'rating NOT IN'],
-    ['manga', 'manga_staff', 'mg.manga_id = m.mal_id'],
+    ['anime', 'anime_genre', 'NOT a.is_adult'],
+    ['manga', 'manga_staff', 'NOT m.is_adult'],
     ['music', 'music_stream', 'anime_music'],
     ['characters', 'character_voice_actor', 'anime_character'],
     ['artists', 'music_artist', '"opCount"'],
@@ -55,6 +55,16 @@ describe('searchPreviewRepository', () => {
     expect(params).toContain(52991)
   })
 
+  it('applies the parental floor to the character preview', async () => {
+    execute.mockResolvedValueOnce({ rows: [] })
+
+    await repo.getPreviewRow('characters', 1)
+
+    const { sql } = lastQuery()
+    expect(sql).toContain('FROM manga_character mc')
+    expect(sql).toContain('NOT EXISTS')
+  })
+
   it('returns undefined when the record is missing or filtered', async () => {
     execute.mockResolvedValueOnce({ rows: [] })
 
@@ -65,9 +75,18 @@ describe('searchPreviewRepository', () => {
     execute.mockResolvedValue({ rows: [] })
 
     await repo.getPreviewRow('characters', 1)
-    expect(lastQuery().params).toContain('Rx - Hentai')
+    expect(lastQuery().sql).toContain('NOT a.is_adult')
     await repo.getPreviewRow('music', 1)
     expect(lastQuery().sql).toContain('safe_music_floor')
+  })
+
+  it('lists only playable songs in the artist strips', async () => {
+    execute.mockResolvedValue({ rows: [] })
+
+    await repo.getPreviewRow('artists', 1)
+    expect(lastQuery().sql).toContain('FROM music_version')
+    await repo.getPreviewRow('music', 1)
+    expect(lastQuery().sql).toContain('FROM music_version')
   })
 
   it('wraps database failures in an InfraError', async () => {

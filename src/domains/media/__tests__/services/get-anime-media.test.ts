@@ -45,6 +45,14 @@ describe('getAnimeMedia', () => {
 })
 
 describe('getAnimeMediaByIds', () => {
+  it('passes the optional media type filter to the repository', async () => {
+    getMediaByAnimeIds.mockResolvedValue([])
+
+    await getAnimeMediaByIds([1], ['banner'])
+
+    expect(getMediaByAnimeIds).toHaveBeenCalledWith([1], ['banner'])
+  })
+
   it('groups flat rows by anime id', async () => {
     getMediaByAnimeIds.mockResolvedValue([
       { id: 1, animeId: 5114, mediaType: 'banner', src: 'b', size: null },

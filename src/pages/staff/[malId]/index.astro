@@ -1,0 +1,34 @@
+---
+/**
+ * `/staff/:malId` without a slug: redirects to the canonical URL.
+ *
+ * @module pages/staff/[malId]/index
+ */
+import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
+import Base from '@layouts/base-layout.astro'
+import { resolvePersonPage } from '@people/utils/resolve-people-page'
+
+const resolution = await resolvePersonPage({ malId: Astro.params.malId })
+
+if (resolution.kind === 'redirect') {
+  return Astro.redirect(resolution.location, 301)
+}
+if (resolution.kind !== 'degraded') {
+  return Astro.rewrite('/404')
+}
+Astro.response.status = 503
+---
+
+<Base
+  title="Service unavailable - AniDev"
+  description="AniDev is temporarily unavailable. Please retry shortly."
+  imageUrl=""
+  url={Astro.url.pathname}
+  noIndex
+>
+  <ServiceUnavailable
+    title="We could not load this person right now"
+    message="Something went wrong on our side. Please retry in a moment."
+    retryHref={Astro.url.pathname}
+  />
+</Base>

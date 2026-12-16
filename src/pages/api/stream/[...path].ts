@@ -11,7 +11,7 @@
  *
  * **Authentication:** Public route with a signed URL. The HMAC over
  * `sourceId|expiry` (`STREAM_SIGNING_SECRET`, optional all-or-none) authorizes
- * the `episode_source` lookup; the per-host allow-list is the SSRF boundary.
+ * the cached-source lookup; the per-host allow-list is the SSRF boundary.
  * When the secret is unset the deployment serves `404 STREAM_NOT_CONFIGURED`
  * instead of crashing.
  *
@@ -32,6 +32,11 @@ import { jsonResponse } from '@shared/http/api-response-serialize-util'
 import { InfraError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import { logger } from '@utils/logger-util'
+import { STREAM_NO_STORE_CACHE_CONTROL } from '../../../domains/streaming/constants'
+import {
+  createStreamPreflightResponse,
+  withStreamCors,
+} from '../../../domains/streaming/cors'
 import { recordSourceFailure } from '../../../domains/streaming/services/source-health'
 import { streamRequestSchema } from '../../../domains/streaming/schemas/stream-request'
 import { streamingService } from '../../../domains/streaming/services/streaming'
@@ -49,7 +54,7 @@ const markManifestFailure = (error: unknown, path: string): void => {
     error instanceof InfraError &&
     error.code === ErrorCodes.STREAM_UPSTREAM_ERROR
   if (!isUpstreamFailure || segments.length !== MANIFEST_SEGMENTS) return
-  recordSourceFailure(Number(segments[0])).catch((markError: unknown) => {
+  recordSourceFailure(segments[0] ?? '').catch((markError: unknown) => {
     logger.warn({ err: markError }, 'Source failure mark skipped')
   })
 }
@@ -79,7 +84,8 @@ const markManifestFailure = (error: unknown, path: string): void => {
  * | 400 | `STREAM_HOST_NOT_ALLOWED` | Upstream host outside the per-host allow-list (SSRF guard) |
  * | 401 | `SIGNATURE_INVALID` | HMAC mismatch, foreign source, or expired URL |
  * | 404 | `STREAM_NOT_CONFIGURED` | `STREAM_SIGNING_SECRET` is not configured |
- * | 404 | `STREAM_SOURCE_NOT_FOUND` | No `episode_source` row for the signed id |
+ * | 404 | `STREAM_SOURCE_NOT_FOUND` | No cached source for the signed ref |
+ * | 404 | `STREAM_SUBTITLE_UNAVAILABLE` | A subtitle (`vtt`) answered 4xx upstream; retrying cannot help |
  * | 500 | `DB_ERROR` | Database lookup failed |
  * | 503 | `STREAM_UPSTREAM_ERROR` | Upstream fetch failed after the s1→s2 fallback |
  *
@@ -89,7 +95,7 @@ const markManifestFailure = (error: unknown, path: string): void => {
  *   "http://localhost:4321/api/stream/42/1700086400/<hmac>/seg/<blob>"
  * ```
  */
-export const GET: APIRoute = withZodValidation(streamRequestSchema)(
+const handleGet: APIRoute = withZodValidation(streamRequestSchema)(
   async ({ request, validated }) => {
     try {
       return await streamingService.handleStreamRequest(
@@ -103,3 +109,19 @@ export const GET: APIRoute = withZodValidation(streamRequestSchema)(
     }
   }
 )
+
+/**
+ * `GET` with CORS and edge-cache policy: the Cast receiver reads manifests, segments and keys from
+ * its own origin, so every answer (errors included) is readable cross-origin.
+ */
+export const GET: APIRoute = async (context) => {
+  const response = await handleGet(context)
+  // Only a full 200 may be shared: errors and partials never reach the edge cache.
+  if (response.status !== 200) {
+    response.headers.set('Cache-Control', STREAM_NO_STORE_CACHE_CONTROL)
+  }
+  return withStreamCors(response)
+}
+
+/** CORS preflight for partial (`Range`) reads by a media receiver. */
+export const OPTIONS: APIRoute = () => createStreamPreflightResponse()

@@ -1,0 +1,60 @@
+---
+/**
+ * MangaChapterPager — previous / next links of the paged chapter list.
+ *
+ * @module domains/manga/components/manga-chapter-pager
+ * @remarks
+ * Plain links to `?chapters=N#chapters` (no JS needed). Renders nothing for a
+ * single page. `buildHref` is resolved by the container so the pager stays
+ * unaware of the other query parameters (language).
+ *
+ * @example
+ * ```astro
+ * <MangaChapterPager page={2} pageCount={5} hrefs={hrefs} />
+ * ```
+ */
+import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react'
+
+interface Props {
+  page: number
+  pageCount: number
+  /** Link of every page, index 0 = page 1. */
+  hrefs: string[]
+}
+
+const { page, pageCount, hrefs } = Astro.props as Props
+const previous = page > 1 ? hrefs[page - 2] : undefined
+const next = page < pageCount ? hrefs[page] : undefined
+const linkClass = 'button-secondary px-3 py-2'
+const idleClass =
+  'font-label text-on-surface-subtle inline-flex items-center gap-2 border-2 border-transparent px-3 py-2 text-xs tracking-[0.18em] uppercase'
+---
+
+{
+  pageCount > 1 && (
+    <nav
+      aria-label="Chapter pages"
+      class="mt-4 flex items-center justify-between gap-3"
+    >
+      {previous ? (
+        <a href={previous} rel="prev" class={linkClass}>
+          <IconChevronLeft className="size-4" aria-hidden="true" />
+          Newer
+        </a>
+      ) : (
+        <span class={idleClass} />
+      )}
+      <p class="plate-label" aria-live="polite">
+        Page {page} of {pageCount}
+      </p>
+      {next ? (
+        <a href={next} rel="next" class={linkClass}>
+          Older
+          <IconChevronRight className="size-4" aria-hidden="true" />
+        </a>
+      ) : (
+        <span class={idleClass} />
+      )}
+    </nav>
+  )
+}

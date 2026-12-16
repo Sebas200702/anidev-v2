@@ -11,6 +11,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DomainError, InfraError } from '@shared/errors/app-error'
 import { MediaEntity, MediaSize, MediaType } from '@media/types'
 
+vi.mock('@utils/logger-util', () => ({
+  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
+}))
 vi.mock('@media/config', () => ({
   mediaServiceConfig: {
     defaultPlaceholderUrl: 'http://localhost/placeholder.webp',
@@ -25,12 +28,12 @@ vi.mock('@lib/cache', () => ({
     getCache: () => Promise<unknown>
     setCache: (k: string, v: unknown) => Promise<unknown>
     compute: () => Promise<unknown>
-    shouldCache?: (key: unknown, value: unknown) => boolean
+    shouldCache?: (value: unknown) => boolean
   }) => {
     await opts.getCache()
     const value = await opts.compute()
     await opts.setCache(opts.key, value)
-    shouldCacheSpy(opts.shouldCache?.('k', value))
+    shouldCacheSpy(opts.shouldCache?.(value))
     return value
   },
 }))
@@ -158,16 +161,37 @@ describe('optimizeMedia', () => {
     expect(result.isPlaceholder).toBe(true)
   })
 
-  it('still fails on an upstream outage (5xx)', async () => {
+  it.each([429, 502])(
+    'moves past an upstream outage (%i) to the next candidate',
+    async (status) => {
+      resolveMediaCandidates.mockResolvedValue([
+        { src: 'https://cdn/down.jpg' },
+        { src: 'https://cdn/alive.jpg' },
+      ])
+      fetchImageBuffer
+        .mockRejectedValueOnce(upstreamError(status))
+        .mockResolvedValueOnce(Buffer.from('bytes'))
+      optimize.mockReturnValue({ buffer: Buffer.from('opt'), mimeType: 'x' })
+
+      const result = await optimizeMedia(path)
+
+      expect(fetchImageBuffer).toHaveBeenLastCalledWith('https://cdn/alive.jpg')
+      expect(result.isPlaceholder).toBeUndefined()
+    }
+  )
+
+  it('fails on an outage when no candidate loads, caching nothing', async () => {
     resolveMediaCandidates.mockResolvedValue([
       { src: 'https://cdn/down.jpg' },
-      { src: 'https://cdn/alive.jpg' },
+      { src: 'https://cdn/gone.jpg' },
     ])
-    fetchImageBuffer.mockRejectedValueOnce(upstreamError(502))
+    fetchImageBuffer
+      .mockRejectedValueOnce(upstreamError(502))
+      .mockRejectedValueOnce(upstreamError(404))
 
     await expect(optimizeMedia(path)).rejects.toMatchObject({
       code: 'EXTERNAL_API_ERROR',
     })
-    expect(fetchImageBuffer).toHaveBeenCalledTimes(1)
+    expect(fetchImageBuffer).toHaveBeenCalledTimes(2)
   })
 })

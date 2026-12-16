@@ -45,7 +45,7 @@ describe('animeFiltersParamsSchema — new fields', () => {
       false
     )
     expect(
-      animeFiltersParamsSchema.safeParse({ sort: 'popularity' }).success
+      animeFiltersParamsSchema.safeParse({ sort: 'members' }).success
     ).toBe(false)
     expect(animeFiltersParamsSchema.safeParse({ order: 'up' }).success).toBe(
       false

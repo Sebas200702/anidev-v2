@@ -25,7 +25,10 @@
  */
 import { mapUserProfile } from '@user/mappers/user'
 import { userPolicies } from '@user/policies/user'
-import { userProfileSchema } from '@user/schemas/user-schema'
+import {
+  publicUserProfileSchema,
+  userProfileSchema,
+} from '@user/schemas/user-schema'
 import {
   mapProfileIdentityPatchToDb,
   mapProfileIdentityToDb,
@@ -45,6 +48,7 @@ import {
   userProfileConflict,
   userUnauthorized,
 } from '@user/errors'
+import type { UserProfile } from '@user/types'
 import type {
   CreateUserProfileParams,
   GetUserProfileParams,
@@ -108,6 +112,10 @@ export const userService = {
     }
     if (!userPolicies.canViewUserHistory({ userId, targetId })) {
       delete projection.history
+    }
+    // Everyone but the owner gets the public fields only.
+    if (!userPolicies.canViewUserIdentity({ userId, targetId })) {
+      return publicUserProfileSchema.parse(projection)
     }
     return projection
   },
@@ -196,7 +204,8 @@ export const userService = {
         userId,
         targetId: userId,
       })
-      return resolveProfileStatus(profile)
+      // Own read (`userId === targetId`): the full owner payload.
+      return resolveProfileStatus(profile as UserProfile)
     } catch (error) {
       if (
         error instanceof DomainError &&

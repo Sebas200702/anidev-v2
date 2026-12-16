@@ -8,7 +8,7 @@
  * decision #2): when unset the signer refuses with the typed
  * `400→404 STREAM_NOT_CONFIGURED` error — the deployment never crashes at
  * import, and the route answers `404 STREAM_NOT_CONFIGURED` for every
- * request. The signature authorizes the DB lookup of the `episode_source` row
+ * request. The signature authorizes the cache lookup of the source
  * by its serial `id`; it does NOT cover the sealed blob, which is opaque and
  * additionally guarded by the per-host allow-list at serve time.
  *
@@ -20,6 +20,7 @@ import { env } from '@config/env'
 import { STREAM_URL_TTL_SECONDS } from '../constants'
 import { parseProxyPath, seal } from '../crypto'
 import { streamNotConfigured, streamSignatureInvalid } from '../errors'
+import { quantizedExpiry } from './expiry'
 
 /** Computes the hex HMAC over `sourceId|expiry` with the configured secret. */
 const hmacHex = (sourceId: string, expiry: string, secret: string): string =>
@@ -28,7 +29,7 @@ const hmacHex = (sourceId: string, expiry: string, secret: string): string =>
 /**
  * Signs a stream source reference.
  *
- * @param sourceId - Serial `episode_source.id` as it appears in the URL
+ * @param sourceId - Source ref as it appears in the URL
  * @param expiry - Unix-seconds expiry as it appears in the URL
  * @returns 64-char hex HMAC
  * @throws {DomainError} `STREAM_NOT_CONFIGURED` when the secret is unset
@@ -67,24 +68,24 @@ export const verifyStreamSignature = (
 }
 
 /**
- * Mints a signed manifest path for an `episode_source` row.
+ * Mints a signed manifest path for a cached source.
  *
  * @remarks Used by the episode API (S-C) to emit `playbackUrl`s minted
  * per-request, never stored.
  *
- * @param sourceId - Serial `episode_source.id`
+ * @param sourceId - Source ref
  * @param ttlSeconds - Lifetime of the minted URL; defaults to
  * {@linkcode STREAM_URL_TTL_SECONDS} (one full playback)
  * @returns Origin-relative path `/api/stream/{sourceId}/{expiry}/{hmac}`
  * @throws {DomainError} `STREAM_NOT_CONFIGURED` when the secret is unset
  */
 export const mintStreamUrl = (
-  sourceId: number,
+  sourceId: string,
   ttlSeconds = STREAM_URL_TTL_SECONDS
 ): string => {
-  const expiry = Math.floor(Date.now() / 1000) + ttlSeconds
-  const sourceIdText = String(sourceId)
+  const expiry = quantizedExpiry(ttlSeconds)
   const expiryText = String(expiry)
+  const sourceIdText = sourceId
   return `/api/stream/${sourceIdText}/${expiryText}/${signStreamSource(
     sourceIdText,
     expiryText
@@ -92,26 +93,26 @@ export const mintStreamUrl = (
 }
 
 /**
- * Mints a signed VTT subtitle proxy path anchored to an `episode_source` row.
+ * Mints a signed VTT subtitle proxy path anchored to a cached source.
  *
  * @remarks Reuses the `/api/stream/{sourceId}/{expiry}/{hmac}/vtt/{sealedBlob}`
  * contract handled by {@linkcode streamingService.handleStreamRequest} so
  * upstream `.jpeg`-disguised subtitle tracks are fetched with per-host headers
  * and normalized to `text/vtt`.
  *
- * @param sourceId - Serial `episode_source.id` authorizing the proxy lookup
- * @param subtitleSrc - Upstream subtitle URL from `episode_subtitle.src`
+ * @param sourceId - Source ref authorizing the proxy lookup
+ * @param subtitleSrc - Upstream subtitle URL from the cached subtitle `src`
  * @param ttlSeconds - Lifetime of the minted URL; defaults to
  * {@linkcode STREAM_URL_TTL_SECONDS}
  * @returns Origin-relative signed VTT path
  * @throws {DomainError} `STREAM_NOT_CONFIGURED` when the secret is unset
  */
 export const mintSubtitleUrl = (
-  sourceId: number,
+  sourceId: string,
   subtitleSrc: string,
   ttlSeconds = STREAM_URL_TTL_SECONDS
 ): string => {
-  const expiry = Math.floor(Date.now() / 1000) + ttlSeconds
+  const expiry = quantizedExpiry(ttlSeconds)
   const sourceIdText = String(sourceId)
   const expiryText = String(expiry)
   const hmac = signStreamSource(sourceIdText, expiryText)

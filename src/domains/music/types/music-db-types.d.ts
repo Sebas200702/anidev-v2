@@ -94,6 +94,8 @@ export type AnimeThemeDB = {
   type: string
   sequence: number | null
   episodes: string | null
+  /** False when no audio file is stored; absent on rows cached before. */
+  hasAudio?: boolean
 }
 
 /** Artist credited on an anime theme; `malId` links to the staff portrait. */

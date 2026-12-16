@@ -60,7 +60,12 @@ export type MusicStreamProvider = (typeof MUSIC_STREAM_PROVIDERS)[number]
  * Sorts of the music list: `relevance` (search ranking; id order without a
  * query), `year` (newest release first) and `title` (alphabetical).
  */
-export const MUSIC_LIST_SORTS = ['relevance', 'year', 'title'] as const
+export const MUSIC_LIST_SORTS = [
+  'relevance',
+  'year',
+  'title',
+  'popularity',
+] as const
 
 /** Sorts of the artist search: `relevance`, `songs` (most first) and `name`. */
 export const ARTIST_SEARCH_SORTS = ['relevance', 'songs', 'name'] as const
@@ -74,14 +79,11 @@ export const MUSIC_MAX_RELEASE_YEAR = 2100
 /** Scraper endpoint that resolves the playable sources of one music track. */
 export const MUSIC_RESOLVE_PATH = '/v1/resolve-music'
 
-/** Scraper endpoint that resolves 30 s previews of one music track. */
-export const MUSIC_PREVIEW_PATH = '/v1/resolve-preview'
-
-/** Key prefix of the cached preview list of a track (never persisted). */
-export const MUSIC_PREVIEW_KEY_PREFIX = 'music-preview'
-
 /** Key prefix of the short-lived marker left when a source resolve fails. */
 export const MUSIC_SOURCE_FAILURE_KEY_PREFIX = 'music-src-fail'
+
+/** Cache key prefix of the sources a track resolved on demand. */
+export const MUSIC_SOURCES_KEY_PREFIX = 'music-src'
 
 /**
  * Providers whose media can never be a player source (S2).
@@ -98,9 +100,6 @@ export const MUSIC_BLOCKED_SOURCE_HOSTS = [
   'scdn.co',
 ] as const
 
-/** Provider label of sources read from `music_resolution`. */
-export const MUSIC_STORED_SOURCE_PROVIDER = 'stored'
-
 /** Scraper endpoint that resolves the raw lyrics of one music track. */
 export const MUSIC_LYRICS_PATH = '/v1/resolve-lyrics'
 
@@ -109,3 +108,6 @@ export const MUSIC_LYRICS_FAILURE_KEY_PREFIX = 'music-lyrics-fail'
 
 /** Accepted `cut` query values: `version:<int>` or `episode:<int>:<int>:<int>`. */
 export const MUSIC_LYRIC_CUT_KEY_PATTERN = /^(version:\d+|episode:\d+:\d+:\d+)$/
+
+/** Longest free-text `query` of the music list. */
+export const MUSIC_FILTER_TEXT_MAX_LENGTH = 100

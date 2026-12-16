@@ -13,6 +13,7 @@ import type {
   AnimeTitleSynonymDB,
 } from '@anime/types'
 import { config } from '@/config'
+import { buildCatalogHref } from '@utils/entity-route'
 import type { RelationGroup } from './helpers.types'
 
 export type { RelationGroup } from './helpers.types'
@@ -59,7 +60,8 @@ export const buildAnimeTitles = (
  *
  * @param relations - Relation join rows
  * @param relationData - Related anime rows used to resolve titles
- * @returns Relations grouped by `relationType`
+ * @returns Relations grouped by `relationType`; related rows without a resolved
+ * title (hidden by the parental floor or missing) are dropped
  */
 export const groupAnimeRelations = (
   relations: AnimeRelationsDB[],
@@ -68,14 +70,15 @@ export const groupAnimeRelations = (
   return Object.values(
     relations.reduce<Record<string, RelationGroup>>((acc, rel) => {
       const key = rel.relationType
-      if (!acc[key]) {
-        acc[key] = { relation: key, entry: [] }
-      }
+      const title = relationData.find(
+        (a) => a.malId === rel.relatedAnimeId
+      )?.title
+      if (!title) return acc
+      if (!acc[key]) acc[key] = { relation: key, entry: [] }
       acc[key].entry.push({
         relatedId: rel.relatedAnimeId,
-        title:
-          relationData.find((a) => a.malId === rel.relatedAnimeId)?.title ?? '',
-        url: `${config.baseUrl}/anime/${rel.relatedAnimeId}`,
+        title,
+        url: `${config.baseUrl}${buildCatalogHref('anime', rel.relatedAnimeId, title)}`,
       })
       return acc
     }, {})

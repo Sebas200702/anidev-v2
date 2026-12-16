@@ -15,9 +15,8 @@ import {
   genre as genreTable,
   theme as themeTable,
 } from '@db/schemas/anime-taxonomy'
-import { ADULT_MANGA_GENRES } from '@manga/constants'
-import { containsLike } from '@shared/utils/string'
-import { and, eq, inArray, notExists, sql, type SQL } from 'drizzle-orm'
+import { searchContainsSql } from '@lib/db/text-rank'
+import { eq, gte, inArray, lte, sql, type SQL } from 'drizzle-orm'
 import type { MangaFilters } from '@manga/types'
 import { buildMangaProducerConditions } from './producer-scope'
 
@@ -34,23 +33,10 @@ export const buildMangaListConditions = (
 
   // Parental floor: exclude adult genres unless explicitly `full`. Fail-closed —
   // an unset variant is treated as `safe`. Works with no genre rows are kept.
-  // `NOT EXISTS` (anti-join) instead of `NOT IN`: a search then probes only
-  // its candidate ids instead of scanning every work against the adult set.
+  // Reads the stored `manga.is_adult` flag (database triggers keep it equal to
+  // "has a Hentai/Erotica genre"), so no per-row genre lookup remains.
   if (filters.parentalVariant !== 'full') {
-    conditions.push(
-      notExists(
-        db
-          .select({ one: sql`1` })
-          .from(mangaGenre)
-          .innerJoin(genreTable, eq(genreTable.malId, mangaGenre.genreId))
-          .where(
-            and(
-              eq(mangaGenre.mangaId, manga.malId),
-              inArray(genreTable.name, [...ADULT_MANGA_GENRES])
-            )
-          )
-      )
-    )
+    conditions.push(eq(manga.isAdult, false))
   }
 
   conditions.push(...buildMangaProducerConditions(filters))
@@ -103,6 +89,9 @@ export const buildMangaListConditions = (
   if (filters.year !== undefined) {
     conditions.push(eq(manga.year, filters.year))
   }
+  const { yearFrom, yearTo } = filters
+  if (yearFrom) conditions.push(gte(manga.year, yearFrom))
+  if (yearTo) conditions.push(lte(manga.year, yearTo))
   if (filters.scoreMin !== undefined) {
     conditions.push(
       sql`${manga.score} IS NOT NULL AND ${manga.score} >= ${filters.scoreMin}`
@@ -114,17 +103,18 @@ export const buildMangaListConditions = (
     )
   }
   if (filters.query?.trim()) {
-    const term = containsLike(filters.query.trim())
+    const query = filters.query
     // `mal_id IN (… UNION …)` keeps each branch on its own trigram index; an
     // OR across the columns and the synonym subquery scanned every work.
+    // Both sides are folded (`search_fold()`): accents, case, punctuation.
     conditions.push(sql`${manga.malId} IN (
       SELECT ${manga.malId} FROM ${manga}
-      WHERE ${manga.title} ILIKE ${term}
-        OR ${manga.titleEnglish} ILIKE ${term}
-        OR ${manga.titleJapanese} ILIKE ${term}
+      WHERE ${searchContainsSql(manga.title, query)}
+        OR ${searchContainsSql(manga.titleEnglish, query)}
+        OR ${searchContainsSql(manga.titleJapanese, query)}
       UNION
       SELECT ${mangaTitleSynonym.mangaId} FROM ${mangaTitleSynonym}
-      WHERE ${mangaTitleSynonym.title} ILIKE ${term}
+      WHERE ${searchContainsSql(mangaTitleSynonym.title, query)}
     )`)
   }
 

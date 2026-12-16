@@ -20,18 +20,20 @@ export const settleWithConcurrency = async <Item, Result>(
 ): Promise<PromiseSettledResult<Result>[]> => {
   const results: PromiseSettledResult<Result>[] = new Array(items.length)
   let next = 0
-  const worker = async () => {
-    while (next < items.length) {
-      const index = next++
-      try {
-        results[index] = {
-          status: 'fulfilled',
-          value: await task(items[index]),
-        }
-      } catch (reason) {
-        results[index] = { status: 'rejected', reason }
+  // Recursive rather than a loop: each worker claims the next index when its
+  // current task settles, so at most `concurrency` tasks are in flight.
+  const worker = async (): Promise<void> => {
+    if (next >= items.length) return
+    const index = next++
+    try {
+      results[index] = {
+        status: 'fulfilled',
+        value: await task(items[index]),
       }
+    } catch (reason) {
+      results[index] = { status: 'rejected', reason }
     }
+    return worker()
   }
   const workers = Math.max(1, Math.min(concurrency, items.length))
   await Promise.all(Array.from({ length: workers }, worker))

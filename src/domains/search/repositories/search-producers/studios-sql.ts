@@ -16,7 +16,7 @@ const worksScope = sql`(SELECT producer_id FROM works)`
 
 /**
  * Producers with ≥ 1 visible (non-adult) `anime_producer` credit (in the
- * requested roles) whose company titles contain the query (`ILIKE`), or
+ * requested roles) whose company titles contain the query (folded `LIKE`), or
  * every such producer when the query is blank (browse).
  *
  * @param query - Search request (term, roles, filters)

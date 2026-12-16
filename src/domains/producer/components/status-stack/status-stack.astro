@@ -1,0 +1,53 @@
+---
+/**
+ * StatusStack — a magazine's series split by publication state.
+ *
+ * @module domains/producer/components/status-stack
+ * @remarks
+ * One stacked bar sized by `flex` (every non-empty state keeps a visible
+ * sliver) over a legend that carries the numbers, so the colour is never the
+ * only signal. The bar has a text summary as its accessible name.
+ *
+ * @example
+ * ```astro
+ * <StatusStack segments={page.segments} />
+ * ```
+ */
+import type { StatusSegment } from '@producer/mappers/producer-page'
+import { STATUS_FILL } from './constants'
+import { getStatusSummary } from './helpers'
+
+interface Props {
+  segments: StatusSegment[]
+}
+
+const { segments } = Astro.props as Props
+const visible = segments.filter(({ count }) => count > 0)
+---
+
+{
+  visible.length > 0 && (
+    <div class="flex flex-col gap-4">
+      <div
+        role="img"
+        aria-label={getStatusSummary(segments)}
+        class="flex h-3 w-full gap-0.5 overflow-hidden rounded-full"
+      >
+        {visible.map(({ key, count }) => (
+          <span class:list={['block h-full min-w-1', STATUS_FILL[key]]} style={`flex: ${count}`} />
+        ))}
+      </div>
+      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+        {visible.map(({ key, label, count }) => (
+          <li class="text-on-surface-muted flex items-center gap-2 text-sm">
+            <span aria-hidden="true" class:list={['size-2.5 rounded-full', STATUS_FILL[key]]} />
+            {label}
+            <span class="font-label text-on-surface text-xs tabular-nums">
+              {count.toLocaleString('en-US')}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

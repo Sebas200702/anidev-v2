@@ -7,6 +7,7 @@
  *
  * @see {@link personService.getProfile}
  */
+import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
@@ -27,16 +28,18 @@ import { personService } from '@people/services/person'
  * curl "http://localhost:4321/api/people/118"
  * ```
  */
-export const GET: APIRoute = withZodValidation(getPersonSchema)(
-  withErrorHandling(
-    async ({
-      validated,
-    }: APIContext & { validated: { params: { malId: number } } }) => {
-      const { value, isStale } = await personService.getProfile(
-        validated.params.malId
-      )
-      return { data: value, status: 200, meta: { stale: isStale } }
-    },
-    { responseSchema: personProfileResponseSchema }
+export const GET: APIRoute = withPublicCache('LONG')(
+  withZodValidation(getPersonSchema)(
+    withErrorHandling(
+      async ({
+        validated,
+      }: APIContext & { validated: { params: { malId: number } } }) => {
+        const { value, isStale } = await personService.getProfile(
+          validated.params.malId
+        )
+        return { data: value, status: 200, meta: { stale: isStale } }
+      },
+      { responseSchema: personProfileResponseSchema }
+    )
   )
 )

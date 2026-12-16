@@ -50,7 +50,7 @@ describe('musicListRequestSchema — advanced params', () => {
   })
 
   it('rejects an unknown sort', () => {
-    expect(parse({ sort: 'popularity' }).success).toBe(false)
+    expect(parse({ sort: 'members' }).success).toBe(false)
   })
 })
 

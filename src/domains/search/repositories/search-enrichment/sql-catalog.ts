@@ -18,21 +18,28 @@ import { inArray, sql, type SQL } from 'drizzle-orm'
  * (`11` = `Madhouse` + `LaLa`); titles that are the serialization of a linked
  * manga are magazine names and are skipped ({@link isMagazineTitleSql}).
  */
-export const animeEnrichmentSql = (ids: number[]): SQL => sql`
+export const animeEnrichmentSql = (ids: number[]): SQL => {
+  const malIds = inArray(sql`a.mal_id`, ids)
+  const magazineTitle = isMagazineTitleSql(sql.raw('t'))
+  return sql`
   SELECT a.mal_id AS "malId", a.title_english AS "titleEnglish",
     a.season, a.episodes, a.rank,
     (SELECT t.title FROM anime_producer ap
       JOIN producer_title t ON t.producer_id = ap.producer_id
       WHERE ap.anime_id = a.mal_id AND ap.role = 'studio'
-        AND NOT ${isMagazineTitleSql(sql.raw('t'))}
+        AND NOT ${magazineTitle}
       ORDER BY ap.producer_id, (t.type <> ${DEFAULT_PRODUCER_TITLE_TYPE}), t.id
       LIMIT 1) AS studio
   FROM anime a
-  WHERE ${inArray(sql`a.mal_id`, ids)}`
+  WHERE ${malIds}`
+}
 
 /** English title, volumes and magazine of each printed-media work. */
-export const mangaEnrichmentSql = (ids: number[]): SQL => sql`
+export const mangaEnrichmentSql = (ids: number[]): SQL => {
+  const malIds = inArray(sql`m.mal_id`, ids)
+  return sql`
   SELECT m.mal_id AS "malId", m.title_english AS "titleEnglish",
     m.volumes, m.serialization
   FROM manga m
-  WHERE ${inArray(sql`m.mal_id`, ids)}`
+  WHERE ${malIds}`
+}

@@ -15,6 +15,8 @@ The self-hosted stack above is the live configuration — the application runs o
 PostgreSQL (`DATABASE_URL`), Dragonfly (`REDIS_URL`), and Rustrak (`SENTRY_DSN`).
 Rustrak operations live in `.opencode/skills/rustrak/`.
 
+**Server-Timing:** every response carries `Server-Timing: db;dur=…;desc="N queries", cache;dur=…;desc="N ops", app;dur=…` (DevTools → Network → Timing). `db`/`cache` are accumulated per request with `AsyncLocalStorage` (`@lib/observability/request-timing`) by instrumenting the shared `pg` pool and ioredis `sendCommand` once at client creation; they are omitted when zero and are no-ops outside a request. `app` runs from middleware entry until the `Response` is returned (streamed HTML afterwards is not counted). `db`/`cache` are sums of operation durations (can exceed wall time with parallel queries); DB/cache calls in components streamed after the response returns are not captured. The header is not emitted under `/api/auth/` and `/api/user/` (counts could leak whether an email exists) nor when `Cache-Control` contains `public` (an edge cache would replay MISS timings). A route-set `Server-Timing` header is appended to, not replaced.
+
 ## Setup
 
 1. Copy `.env.example` → `.env` (Windows: `Copy-Item .env.example .env`) and fill every variable required by `src/config/env.ts`.
@@ -110,6 +112,16 @@ create the DNS record `media.anidev.app` → the VPS (Cloudflare, proxied) and
 add a Traefik domain for the storage compose (host `media.anidev.app`, service
 `minio`, port `9000`, HTTPS). No CSP edit is required — `policy.ts` adds
 `new URL(S3_PUBLIC_URL).origin` to `img-src` at runtime.
+
+### Optimized image cache volume
+
+`/media` keeps optimized images on disk (`@media/cache/media-cache`). The image
+sets `MEDIA_CACHE_DIR=/var/cache/anidev-media` (created and owned by `astro` in
+the `Dockerfile`), so the cache survives deploys only if the Dokploy app has a
+**Volume Mount** named `anidev-media-cache` at `/var/cache/anidev-media`. An
+empty named volume is seeded with the image directory's ownership, which keeps
+it writable by the non-root user. Set `MEDIA_CACHE_DIR` / `MEDIA_CACHE_BUDGET_MB`
+(MiB, default 512) in the app environment to override the path or the budget.
 
 ## Commands
 
@@ -238,13 +250,13 @@ Pick the lowest layer that proves the behavior: default to unit; reach for integ
 
 **Unit (Vitest + TDD):** logic is test-first. `vitest.config.ts` maps the `@`-aliases and includes `src/**/__tests__/**/*.test.{ts,tsx}` (no `passWithNoTests`, so Vitest fails when no tests are discovered). Put new tests under `__tests__/` mirroring the layer under test (e.g. `src/domains/<domain>/__tests__/services/`, `src/shared/__tests__/http/`). Follow the `test-driven-development` skill; a failing test precedes the fix. Modules that import `src/config/env.ts` (eager Zod validation) must mock it in tests with `vi.mock('@config/env')` — the runner does not load `.env`.
 
-**Integration (Vitest + real Postgres):** repository specs named `*.integration.test.ts` live beside their unit siblings but are gated by `describe.skipIf(!process.env.RUN_DB_TESTS)`, so the unit `gate` (no DB) auto-skips them and they never need a mock. `bun run test:integration` sets `RUN_DB_TESTS=1` and runs only those files (`vitest run integration`) against the live `DATABASE_URL` — so the docker stack must be up and `db:migrate` + `db:seed:e2e` applied first (the anime-search spec asserts against seeded rows like "Cowboy Bebop" / an `Rx - Hentai` row; the search-history spec manages its own throwaway user). Add one only when the value is genuinely in the SQL/index/persistence behavior; otherwise prefer a unit test.
+**Integration (Vitest + real Postgres):** repository specs named `*.integration.test.ts` live beside their unit siblings but are gated by `describe.skipIf(!process.env.RUN_DB_TESTS)`, so the unit `gate` (no DB) auto-skips them and they never need a mock. `bun run test:integration` sets `RUN_DB_TESTS=1` and runs only those files serially (`vitest run integration --no-file-parallelism`, since they share one database) against the live `DATABASE_URL` — so the docker stack must be up and `db:migrate` + `db:seed:e2e` applied first (the anime-search spec asserts against seeded rows like "Cowboy Bebop" / an `Rx - Hentai` row; the search-history spec manages its own throwaway user). Add one only when the value is genuinely in the SQL/index/persistence behavior; otherwise prefer a unit test.
 
 **E2E (Playwright):** a separate layer that proves the app _actually runs_, not just that the logic is correct. Playwright boots the real self-host artifact (Bun standalone, `ASTRO_ADAPTER=bun` → `dist/server/entry.mjs`) against a real Postgres + Dragonfly stack and asserts over HTTP (`api` project) and a browser (`ui` project) — the wiring Vitest skips: middleware, auth cookies, the response wrapper, Astro's CSRF `checkOrigin`, real DB/cache effects. Layout: `e2e/{api,ui,fixtures}`, config in `playwright.config.ts` (dedicated port `4331`; `webServer` builds+serves locally and readiness-gates on `/api/health/readiness`; `e2e/global-setup.ts` serially warms the server to avoid cold-start races). `REDIS_URL` is pinned to `localhost:6379` (the `.env` `dragonfly` hostname is Docker-network only). Run locally: `docker compose up -d` → `bun run db:migrate` → `bun run db:seed:e2e` → `bun run test:e2e:install` (once) → `bun run test:e2e`. **Scope guard:** E2E covers critical paths and cross-layer wiring, not exhaustive inputs — prefer a Vitest unit test unless the value is specifically the _integration of running parts_. Keep this layer lean. See `e2e/README.md`.
 
 **CI/CD:** Two workflows. `.github/workflows/ci.yml` runs two blocking jobs on PRs and pushes to `master`: `gate` (code quality — `check`, `check:types`, `test`, `test:coverage`, `build`; see Verification gate for the local sequence) and `e2e` (real-stack layers against Postgres + Dragonfly service containers — migrates, builds the Bun artifact, seeds, then runs `test:integration` followed by `test:e2e`, uploading the HTML report). Both must pass to merge. CI does not run `format` or `astro sync` directly, so `bun run format` must be run locally before pushing to keep CI green. `.github/workflows/deploy.yml` is CD-only — builds the Docker image and pushes it to GHCR (`ghcr.io/<owner>/anidev-v2`, `:latest` + `:<sha>`) on pushes to `master`, then pins the Dokploy app to that `:<sha>` (`application.update` + `application.deploy`, over Tailscale). Auth to GHCR uses the workflow `GITHUB_TOKEN` (`packages: write`); no registry secrets are needed. Base images (`oven/bun`, `golang`, `alpine`, `postgres`, BuildKit) are pulled from `mirror.gcr.io` so Docker Hub auth outages never block CI or deploys. Vercel adapter handles the serverless build.
 
-**Skills:** Prefer the installed skills for domain tasks — `development-lifecycle` (the universal workflow), `better-auth-best-practices` (auth), `context7`/`find-docs` (library docs), `code-review` (two-axis diff review), `astro` (Astro framework), `impeccable` (UI craft), `frontend` / `presentational-container` (UI architecture), `tailwind-css-patterns` (Tailwind styling), `web-quality-audit` / `webapp-testing` (UI verification), `jsdoc-typescript-docs` (code documentation), `test-driven-development`, `doubt-driven-development`. Load them via the `skill` tool.
+**Skills:** Prefer the installed skills for domain tasks — `development-lifecycle` (the universal workflow), `better-auth-best-practices` (auth), `context7`/`find-docs` (library docs), `code-review` (two-axis diff review), `astro` (Astro framework), `impeccable` (UI craft), `frontend` / `presentational-container` (UI architecture), `tailwind-css-patterns` (Tailwind styling), `web-quality-audit` / `webapp-testing` (UI verification), `jsdoc-typescript-docs` (code documentation), `test-driven-development`, `doubt-driven-development`, `anidev-performance` (measured performance budget for every feature). Load them via the `skill` tool.
 
 ## Architecture (Domain-Driven + Presentational-Container)
 
@@ -253,7 +265,7 @@ Pick the lowest layer that proves the behavior: default to unit; reach for integ
 ```
 src/config/     → env validation (Zod, eager at import), site config, public routes
 src/lib/        → infrastructure: auth, db, cache, monitoring
-src/domains/    → business slices: anime/ auth/ media/ music/ user/
+src/domains/    → business slices: anime/ auth/ manga/ media/ music/ party/ people/ producer/ search/ seo/ streaming/ user/
 src/pages/      → Astro pages + API routes (file-based routing)
 src/middleware/  → session middleware (auth-middleware.ts, registered in astro.config.mjs)
 src/shared/     → cross-cutting: http/ errors/ schemas/ layouts/ components/ utils/
@@ -268,6 +280,8 @@ Each domain has: `cache/ components/ errors/ mappers/ repositories/ schemas/ ser
 - `media` — image proxy/optimization (`sharp`) + Redis cache
 - `auth` — Better Auth plumbing, login/register/session
 - `user` — user resources, policies
+- `manga`, `people`, `producer`, `search`, `seo`, `streaming` — catalog, taxonomy, search, sitemaps and the stream/provider pipeline
+- `party` — AniParty synchronized rooms: room/member persistence, live playback + queue state in Dragonfly, command sequencer, SSE (spec in `docs/specs/party/`)
 
 Strict barrel exports at every level.
 
@@ -344,7 +358,8 @@ flujo completo está en la skill `frontend`; aquí están las reglas vinculantes
   directorios de reserva aún, crearlos con la primera feature que los use).
 - **Estilos**: Tailwind v4, sin `<style>` inline en componentes; `@apply` solo
   está permitido para utility classes globales compartidas en
-  `src/styles/global.css`, mientras que los estilos de componentes componen
+  `src/styles/global.css` y las hojas que importa (`src/styles/*.css`),
+  mientras que los estilos de componentes componen
   utilities directamente y evitan `@apply`. Color solo desde tokens `@theme`
   (`brand`/`neutral`), nunca hex en crudo. La propuesta es diseño solo-dark
   (`color-scheme: dark`).
@@ -399,7 +414,7 @@ los props vive en la URL** — cada combinación es un link compartible y el bot
 
 ## Path Aliases (tsconfig + Vite)
 
-`@`, `@styles`, `@anime`, `@auth`, `@media`, `@music`, `@search`, `@producer`, `@seo`, `@people`, `@user`, `@shared`, `@lib`, `@config`, `@middleware`, `@layouts`, `@http`, `@components`, `@hooks`, `@stores`, `@utils`, `@db` — all map to `src/` subdirectories (confirmed in `tsconfig.json`, `astro.config.mjs`, and `vitest.config.ts`). Use these instead of relative imports. Each domain has its own alias (`@anime`, `@auth`, `@manga`, `@media`, `@music`, `@people`, `@producer`, `@search`, `@seo`, `@user` → `src/domains/*`); the old generic `@domains/*` is removed and blocked by Biome's `noRestrictedImports` (along with `@/shared/*`, `@/domains/*`, `@/lib/*`). `@hooks` (`src/shared/hooks/`) and `@stores` (`src/shared/stores/`) are reserved for client-side React hooks and Zustand stores — the directories do not exist yet; create them with the first feature that needs them.
+`@`, `@styles`, `@anime`, `@auth`, `@media`, `@music`, `@party`, `@search`, `@producer`, `@seo`, `@people`, `@user`, `@shared`, `@lib`, `@config`, `@middleware`, `@layouts`, `@http`, `@components`, `@hooks`, `@stores`, `@utils`, `@db` — all map to `src/` subdirectories (confirmed in `tsconfig.json`, `astro.config.mjs`, and `vitest.config.ts`). Use these instead of relative imports. Each domain has its own alias (`@anime`, `@auth`, `@manga`, `@media`, `@music`, `@party`, `@people`, `@producer`, `@search`, `@seo`, `@user` → `src/domains/*`); the old generic `@domains/*` is removed and blocked by Biome's `noRestrictedImports` (along with `@/shared/*`, `@/domains/*`, `@/lib/*`). `@hooks` (`src/shared/hooks/`) and `@stores` (`src/shared/stores/`) are reserved for client-side React hooks and Zustand stores — the directories do not exist yet; create them with the first feature that needs them.
 
 ## API Route Patterns
 
@@ -408,160 +423,16 @@ Two composition styles:
 1. `withZodValidation(schema)(handler)` — validates `{ params, query, body }` as single Zod object, returns 400 on failure
 2. Error handling: `withErrorHandling(handler)` (try/catch wrapper) OR manual try/catch + `mapErrorToHttp(error)`
 
-`withZodValidation` reads JSON only (1 MiB cap). File uploads skip it: profile image routes (`PUT /api/user/:userId/avatar|banner`, `multipart/form-data`) call `readImageUpload(request)` from `@user/utils/image-upload` inside `withErrorHandling`, after the session/owner/storage checks, so rejected callers never make the server buffer the body (5 MiB cap, `413 REQUEST_TOO_LARGE`, `415 UNSUPPORTED_MEDIA_TYPE`). Uploads are rate-limited separately (`rl:upload:<ip>`, 10/min), and so is the list import (`POST /api/user/lists/import`, `rl:import:<ip>`, 5/min). `/media` has two buckets: the middleware applies a loose `rl:media-hit:<ip>` ceiling (3000/min) to every request, and the route charges the strict `rl:media:<ip>` budget (300/min) only on cache misses, streamed media and `400`s (`chargeMediaMiss` / `withMediaMissBudget` in `@middleware/rate-limit`). Uploaded objects live in `@lib/storage` under server-generated keys and are served from `S3_PUBLIC_URL`, not `/media`.
+`withZodValidation` reads JSON only (1 MiB cap). File uploads skip it: profile image routes (`PUT /api/user/:userId/avatar|banner`, `multipart/form-data`) call `readImageUpload(request)` from `@user/utils/image-upload` inside `withErrorHandling`, after the session/owner/storage checks, so rejected callers never make the server buffer the body (5 MiB cap, `413 REQUEST_TOO_LARGE`, `415 UNSUPPORTED_MEDIA_TYPE`). Uploads are rate-limited separately (`rl:upload:<ip>`, 10/min), and so is the list import (`POST /api/user/lists/import`, `rl:import:<ip>`, 5/min). `/api/party-rooms/**` shares one bucket (`rl:party:<ip>`, 300/min; `PARTY_PATH` in `@middleware/rate-limit`). `/media` has two buckets: the middleware applies a loose `rl:media-hit:<ip>` ceiling (3000/min) to every request, and the route charges the strict `rl:media:<ip>` budget (300/min) only on cache misses, streamed media and `400`s (`chargeMediaMiss` / `withMediaMissBudget` in `@middleware/rate-limit`). Uploaded objects live in `@lib/storage` under server-generated keys and are served from `S3_PUBLIC_URL`, not `/media`.
 
-Response envelope: `{ data, status, error?, code?, meta? }`. Error codes in `src/shared/errors/codes.ts`. HTTP mapping in `src/shared/errors/map-error-to-http.ts`. `InfraError` maps to 503 with a `Retry-After` header and the original `code` preserved (e.g. `DB_ERROR`); stale-serve responses surface `meta.stale === true` as an `x-stale: true` header via `jsonResponse`. Dependencies are probed per-component by `GET /api/health/readiness` (200 when all up, 503 under the `/api/health` public prefix).
+**Stored safety/popularity columns:** `anime.is_adult`, `manga.is_adult`, `music.is_safe` and `music.popularity` are derived columns, never written by the app. PostgreSQL triggers (migration `0033`, functions `anime_adult_value`, `manga_adult_value`, `music_safe_value`, `music_popularity_value`) keep them correct for any writer, the external scraper included, when genres, ratings, `members` or `anime_music` links change. The parental-floor helpers (`safeAnimeFloor`, `safeAnimeSql`, `safeMangaSql`, `safeMusicFilter`) and the music popularity sort read these columns. The adult genre/rating names live as literals inside those SQL functions and must stay in sync with `ADULT_RATINGS`, `ADULT_GENRES`, `ADULT_GENRES_WHEN_UNRATED` and `ADULT_MANGA_GENRES`; renaming a `genre` row does not recompute the flags. Production applies the SQL by hand: `odd/tasks/db-query-optimization-prod-t4.sql`.
 
-## Monitoring & Error Capture (Rustrak / Sentry SDK)
+**Cache versions:** every versioned Dragonfly payload reads its `:vN` from the `CACHE_VERSIONS` map (`src/lib/cache/versions.ts`, re-exported by `@lib/cache/config`); key builders interpolate it (`` `anime:full:v${CACHE_VERSIONS.animeFull}:${id}` ``), never a literal. We bump the version instead of invalidating keys: start-first deploys run old and new containers together and a rollback must find its own keys, so new code writes fresh keys and old ones expire by TTL. Bump an entry whenever the cached payload changes shape or content. `src/lib/cache/__tests__/cache-versions.test.ts` fingerprints each payload's shape (key paths + value types, built from committed fixtures) against `__tests__/support/cache-fingerprints.ts` and fails with the cache name when a shape changed without a bump (then bump the version **and** update the row). It cannot see content-only changes (same shape, e.g. a new href format) or optional fields a fixture omits; those still need a manual bump, as do the caches listed in `UNGUARDED`. Emergency only, never in a deploy: `bun scripts/cache/purge-prefix.ts --prefix anime:full:v5` is a dry run that counts matches (all origins and `:stale` copies); add `--yes` to `UNLINK` them (prefix must be 8+ chars, contain `:`, no glob characters).
 
-- **Server capture is total**: `mapErrorToHttp` reports **every** handled application error to the backend before building the response — `ValidationError`, `AuthError`, `DomainError`, `InfraError`, and unknown throwables. Severity follows the HTTP class via `captureError` (`@shared/errors/capture-error`): client-caused 4xx are captured at `warning` (groupable and excludable from alerts), server 5xx at `error`. `captureException` never throws and Rustrak no-ops when `SENTRY_DSN` is unset.
-- **Browser capture**: `sentryAstro` runs with `enabled: { server: true, client: true }`. The client SDK (`sentry.client.config.ts`, auto-injected on every page by `@sentry/astro`) reports `window.onerror` / `unhandledrejection` when `PUBLIC_SENTRY_DSN` is set, and no-ops otherwise (zero client capture without it). `tracesSampleRate: 0` — errors only, no browser tracing/replay. React islands can additionally use `wrapReactComponentWithSentry` per-component.
-- **Route error logs reach the app logger**: `withErrorHandling` logs caught errors via `@utils/logger-util` (pino → Sentry log bridge), never Better Auth's logger.
-- **Malformed media paths are client errors**: `GET /media` returns `400 INVALID_IMAGE_PATH` (not a 503 infra error) for unparseable or oversized paths — guarded in `src/pages/media/[...path].ts` before the optimize/fetch pipeline so `optimizeMedia` never receives `null`.
-- **Validation hand-off avoids proxy warnings**: `withZodValidation` attaches `validated` via `Object.defineProperty` instead of spreading `context`, so Astro's `session`/`csp` accessors are never evaluated per request (no config warnings, no leaks).
-- **Noise policy**: 4xx capture at `warning` — Rustrak `new_issue`/`regression` alerts should target `error` only (`INFRA_*`, `UNKNOWN_ERROR`) to avoid bot/scraper 400s. For full browser coverage set `PUBLIC_SENTRY_DSN` mirroring `SENTRY_DSN`, and make sure the page CSP `connect-src` allows the Rustrak host.
+**Public edge cache:** user-independent `GET` routes are wrapped with `withPublicCache(profile)` from `@http/public-cache` (outermost, around `withZodValidation`), which sets `Cache-Control: public, max-age, s-maxage, stale-while-revalidate` so Cloudflare (cookie-less requests only) can cache them. Profiles in `PUBLIC_CACHE_PROFILES`: `SHORT` (60/300/3600 — lists, search, carousel, trending) and `LONG` (300/3600/86400 — per-id details); the edge TTL must not exceed the route's Dragonfly TTL. Only a fresh `200` is public: stale serves (`x-stale: true`), responses setting cookies and non-200s get `no-store` (a non-200 keeps a `Cache-Control` the route set). Use it **only** for routes whose body never depends on `locals.user`/cookies/headers and whose anonymous requests have no side effect a cache hit would skip; never on `/api/stream`, `/api/auth`, `/api/user`, `/api/party-rooms`, `/api/search-history`, `/api/health`, signed/lazy-resolved routes (manga chapters/pages/image, music `sources`/`preview`/`lyrics`) or any non-`GET`.
 
-## Auth & Middleware
+**Entity page URLs:** every entity page is `/<section>/:id/:slug[/:tab]` (`src/pages/<section>/[id]/[slug]/[...tab].astro`) and the bare `/<section>/:id` 301s to it. Songs are the exception in layout only: `src/pages/music/[id]/[...slug].astro` serves `/music/:id/:slug` (title slug via `buildCatalogHref('music', …)`; `/music/:id` is canonical for a title with no slug). Link emitters must use the slug URL (`buildCatalogHref`, `getMusicRoute(id, title)`, `buildArtistTabHref`).
 
-- **Public routes** (prefix-matched): `/`, `/api/auth/login`, `/api/auth/register`, `/api/auth/sign-in/google`, `/api/auth/callback/google`, `/api/anime`, `/api/manga`, `/api/music`, `/api/search`, `/api/producers`, `/api/characters`, `/api/people`, `/api/health`, `/media`, `/showcase`, `/sitemap.xml`, `/sitemaps`, `/robots.txt`
-- Middleware populates `locals.user` / `locals.session` via `resolveAuthActor()` (swallows errors, returns null)
-- For strict auth in API routes: `sessionService.getSession()` throws typed errors
+**Anonymous HTML edge cache:** `applyHtmlCache` (`@middleware/html-cache`, called from `auth-middleware.ts`) stamps public `Cache-Control` on catalog page HTML — `/` and `/anime|character|staff|studio|magazine|artist|music/**` and manga detail/tab pages (`/manga/:malId[/:slug[/:tab]]`) — only for `GET`, no `session_token`/`session_data` cookie, `200`, `text/html`. Pages use `LONG` (`max-age=300, s-maxage=3600, stale-while-revalidate=86400`: 1 h edge, 24 h stale); the randomized home uses `HOME_HTML_CACHE_PROFILE` (`max-age=60, s-maxage=3600, stale-while-revalidate=300`, so all anonymous visitors share one layout for ~1 h). `/search/**` is excluded because search pages count executions for indexing; manga chapter pages (`/manga/:malId/chapter/**`, signed URLs) and any manga request carrying the `manga-language` cookie are excluded (the page varies by it; `?lang=` is part of the cache key). A `Cache-Control` the route already set wins (e.g. the anime tab's `private, no-store` for a user); `Set-Cookie` responses get `no-store`. Cloudflare needs a Cache Rule making these HTML paths cache-eligible (respect origin `Cache-Control`) when no session cookie is present — it does not cache HTML by default. The rule must also exclude requests carrying the `manga-language` cookie.
 
-## Environment (matches `src/config/env.ts`)
-
-Validated eagerly at import via Zod in `src/config/env.ts` — missing required vars = immediate crash.
-
-- **Required**: `DATABASE_URL`, `REDIS_URL`, `APP_BASE_URL`, `BETTER_AUTH_SECRET` (≥32 chars)
-- **Optional**: `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` (both or neither; enable Google sign-in, redirect URI `${APP_BASE_URL}/api/auth/callback/google`; without them the Google routes answer `404 PROVIDER_NOT_CONFIGURED`), `S3_ENDPOINT` + `S3_BUCKET` + `S3_ACCESS_KEY_ID` + `S3_SECRET_ACCESS_KEY` + `S3_PUBLIC_URL` (all or none; S3-compatible storage for profile avatar/banner uploads — Cloudflare R2 or self-hosted MinIO, see `.env.example`; `S3_REGION` defaults to `auto`, `S3_FORCE_PATH_STYLE` to `true` (set `false` for R2); without them the upload routes answer `404 STORAGE_NOT_CONFIGURED` and `S3_PUBLIC_URL`'s origin is not added to the CSP `img-src`), `MAL_CLIENT_ID` (MyAnimeList API client id for list import; without it `POST /api/user/lists/import` with `provider: 'mal'` answers `404 PROVIDER_NOT_CONFIGURED`; AniList needs no credential), `SENTRY_DSN` (monitoring no-ops when absent), `PUBLIC_SENTRY_DSN` (client-exposed mirror of `SENTRY_DSN` for browser error capture; no-op when unset, not validated by `env.ts` — read via `import.meta.env` in `sentry.client.config.ts`), `LOG_LEVEL` (trace|debug|info|warn|error|fatal), `NODE_ENV` (defaults to `development`)
-- **Note**: `BETTER_AUTH_URL` is NOT a separate variable — the base URL is `APP_BASE_URL`.
-
-## Skills & Key Guidelines
-
-| Skill                           | Key rules for this repo                                                                                                                                                                                                                                                                       |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Clean Code**                  | Small functions (≤1 screen), single responsibility, meaningful names, no side effects, no boolean params in signatures                                                                                                                                                                        |
-| **Composition Patterns**        | Avoid boolean prop proliferation → compound components; prefer `children` over render props                                                                                                                                                                                                   |
-| **React Best Practices**        | No barrel imports from large modules; `Promise.all()` for parallel fetches; Suspense boundaries; hoist static I/O; minimize serialization; `React.cache()` for data                                                                                                                           |
-| **Zod**                         | `safeParse()` for user input; `z.infer` for type inference; `z.unknown()` not `z.any()`; validate at boundary; `strict()` for incoming data                                                                                                                                                   |
-| **Drizzle ORM**                 | Schema-first with `$inferSelect`/`$inferInsert`; drizzle-kit for migrations; relations for joins                                                                                                                                                                                              |
-| **Better Auth**                 | Config: `src/lib/auth/server.ts`; client: `authClient` from `src/lib/auth/client.ts`; email/password + optional Google (no implicit account linking — email is unverified; link only from a session via `/api/auth/link/google`). No Better Auth catch-all route: expose endpoints one by one |
-| **tailwind-css-patterns**       | Mobile-first; component styles compose utilities directly; `@apply` is reserved for shared global utility classes in `global.css`; extract repeating patterns as components; CSS variables for themes                                                                                         |
-| **TypeScript**                  | `z.infer` over manual types; branded types for IDs; discriminated unions for states; `unknown` over `any`                                                                                                                                                                                     |
-| **JSDoc**                       | Follow the installed `jsdoc-typescript-docs` skill and the existing style (`@module`, `@remarks`, `@see`, `@example`, `@throws`) — codebase is heavily documented; keep it single-quote/no-semicolon                                                                                          |
-| **Frontend Design**             | Avoid generic AI aesthetics (no Inter/Roboto, no purple gradients); distinctive typography, asymmetric layouts, CSS variables                                                                                                                                                                 |
-| **Accessibility**               | Semantic HTML, ARIA labels, focus management, skip links, color contrast ≥4.5:1, prefers-reduced-motion                                                                                                                                                                                       |
-| **SEO**                         | Structured JSON-LD, OG tags in `base-layout.astro`, canonical URLs, meta descriptions                                                                                                                                                                                                         |
-| **Core Web Vitals**             | Preload LCP image; `aspect-ratio` for CLS; no tasks >50ms for INP; `font-display: optional`                                                                                                                                                                                                   |
-| **astro**                       | `astro:middleware` for session; `src/pages/` file-based routing; adapter configures output target                                                                                                                                                                                             |
-| **Frontend flow**               | Load the repo skill `frontend` (rendering, composition, styling, living docs) and `presentational-container` (separation of concerns) before any UI task; see "Frontend & UI" above                                                                                                           |
-| **UI/UX craft (impeccable)**    | Load `impeccable` for design/layout/motion decisions; global tokens in `global.css` are the only source of color/typography                                                                                                                                                                   |
-| **Web quality (audit/testing)** | `web-quality-audit` for perf/a11y/SEO on new pages; `webapp-testing` (Playwright) to verify UI against a browser                                                                                                                                                                              |
-| **Component showcase**          | Every presentational component needs an entry on `/showcase` — controls per prop, presets, `load` from the real domain service, `fixtures/` as fallback — plus JSDoc; see "Living documentation" above                                                                                        |
-
-When a task references a library/framework, fetch its current docs first via `context7` or `find-docs` — do not rely on memory for API details.
-
-## Code Style & Naming
-
-Formatting is enforced by **Biome** (`bun run format`) and lint by **Biome** (`bun run check`). Prettier is kept only for `.astro` files (`bun run format:astro`). Ink any new code to match the existing style below — do not reformat files that already comply.
-
-### Variables
-
-- Full names, no abbreviations except where context makes the trick obvious:
-
-  ```ts
-  const selectedAnime
-  const workspacePermissions
-  for (const user of users)
-  ```
-- Booleans use a prefix: `isLoading`, `isAuthenticated`, `hasPermission`, `canEdit`, `shouldRedirect`
-
-### Functions
-
-- Verb first: `getWorkspace()`, `createSubmission()`, `updateParticipant()`, `validatePermissions()`
-
-### Constants
-
-- Real global constants → `UPPER_SNAKE_CASE`: `DEFAULT_PAGE_SIZE`, `MAX_RETRIES`
-- Everything else → `camelCase`
-- **Define constants in a dedicated module, then import them** — a domain/unit
-  `constants.ts` (or `config.ts` for config objects). Never inline constant
-  definitions in logic files (repositories, services, mappers, routes). Examples:
-  `@anime/constants` (`ADULT_RATINGS`, `RELEVANCE_RANK_ALIAS`, `animeSortFields`),
-  `@search/constants` (`SEARCH_HISTORY_PER_USER_CAP`), `@lib/cache/config`,
-  `@shared/errors/codes`.
-
-### Naming by element
-
-| Element                         | Style                            |
-| ------------------------------- | -------------------------------- |
-| Variables / functions           | `camelCase`                      |
-| Components / types / interfaces | `PascalCase` (no `I` prefix)     |
-| Global constants                | `UPPER_SNAKE_CASE`               |
-| Files / folders                 | `kebab-case`                     |
-| React hooks                     | `use` + `PascalCase` (`useAuth`) |
-| Zustand stores                  | `use[Nombre]Store`               |
-
-### Nullability
-
-Explicit, never assumed: `if (!workspace)`, `if (participant == null)`. In repositories the pattern is to return `undefined`, never `null`.
-
-### Conditionals — early return
-
-```ts
-if (!user) return
-if (!workspace) throw errorFactory.notFound()
-```
-Over nesting ifs.
-
-### Destructuring & strings
-
-- Prefer destructuring over repeated access: `const { id, email, role } = user`
-- Use template strings, not concatenation: `` `${workspaceId}/${participantId}` ``
-
-### Comments
-
-Few. When present they explain the **why**, not the **what**. Follow the JSDoc conventions in the skills table.
-
-### Error handling
-
-Never `throw new Error(...)` generic, never `console.log(error)` as handling. Use `AppError` subclasses / the domain error factories and `mapErrorToHttp` (see API Route Patterns); repositories use `try/catch` + the error factory obligatorily. See `src/shared/errors/`.
-
-## Formatting/Lint Config
-
-- **Biome** (`biome.json`): semi:false, **single quotes**, trailing commas `es5`, 80 col, 2-space indent, LF enforced via `.gitattributes`. Lint = recommended preset (import sorting disabled; `noSvgWithoutTitle`, `noImplicitAnyLet` relaxed). Config is authoritative — edit `biome.json`, do not reformat to tabs/double quotes.
-- **Prettier** (`.prettierignore` + `prettier.config.cjs`): only for `.astro` files; keep `prettier-plugin-astro`, `prettier-plugin-tailwindcss`.
-
-## Important Constraints
-
-- Better Auth CLI commands are preconfigured with correct path: `--config src/lib/auth/server.ts` — do not change it
-- Cache TTL values in **seconds** (`CacheTtl` enum in `src/lib/cache/config.ts`)
-- No `.tsx` React components exist yet (React is configured but unused) — keep it that way unless a change requires it
-- **Migrations are local-only for agents** — `bun run db:migrate` / `db:generate` target the local dev database (`drizzle.config.ts` reads `.env`). Never run migrations against, connect to, or point DB tooling at a production/remote database. Production schema changes are performed manually by the maintainer, outside this repo — there is no production migration command here, and agents must not create one.
-- Auth middleware uses cookie markers (`session_token=`, `session_data=`) — do not rename without updating middleware
-- Sentry no-ops when `SENTRY_DSN` is absent — safe to call `init*` unconditionally
-- Don't add scripts to `package.json` that don't exist
-
-## Releases & Versioning
-
-**Scheme:** SemVer computed automatically from Conventional Commits on every merge to `master`. **Git tags (`vX.Y.Z`) and GitHub Releases are the source of truth** for the version; `package.json` `version` and `CHANGELOG.md` are kept in sync with them by a `chore(release): vX.Y.Z` bot commit that CI pushes to `master` after each release.
-
-- `fix(scope):` / `perf(scope):` / `revert:` → **patch** (`X.Y.Z` → `X.Y.(Z+1)`)
-- `feat(scope):` → **minor** (`X.Y.Z` → `X.(Y+1).0`)
-- `BREAKING CHANGE:` footer / `!` on the type → **major**
-- Only `chore`/`docs`/`test`/`ci`/`refactor`/… since the last tag → **no release** (the image still deploys as `:latest`).
-- `[skip-release]` or `[no-release]` in a commit message excludes that commit from the bump.
-
-**Release flow (automatic — `.github/workflows/deploy.yml`):**
-
-1. Merge the PR to `master` (protected — PR required). Use Conventional Commits (or a conventional squash title): they decide the bump.
-2. `build-and-push` always builds the Docker image once and pushes `:latest` + `:<sha>` to GHCR. It does not depend on the release, so a release failure never blocks a deploy, and it is serialized (`build-master`, non-cancelling) so `:latest` only moves forward.
-3. `release` (after the build, serialized with `concurrency: release-master`) computes the next `vX.Y.Z` from the commits since the last tag (`mathieudutour/github-tag-action`, pinned by SHA, `dry_run`). No releasable commit → it stops there.
-4. It creates the tag on the built commit together with the GitHub Release, then retags the already-pushed `:<sha>` image as `:vX.Y.Z` on GHCR (no rebuild).
-5. It inserts the release notes into `CHANGELOG.md`, sets `package.json` `version`, and pushes `chore(release): vX.Y.Z [skip ci]` to `master` as `github-actions[bot]`. The push uses the **`RELEASE_DEPLOY_KEY` deploy key**, loaded only in that final step (write access, stored as an Actions secret): deploy keys are the only bypass actor of the `master` ruleset, because a personal repository cannot list the GitHub Actions app there. `[skip ci]` keeps it from triggering a rebuild, and `chore` never bumps. Rotate it by replacing the deploy key and the secret together.
-6. Every step is idempotent: "Re-run failed jobs" reuses the tag already on the commit and finishes a half-done release.
-
-Do **not** create version tags, bump `package.json`, edit `CHANGELOG.md` releases, or write `chore(release):` commits by hand. `release.yml` remains only as the fallback path for a tag pushed manually by a maintainer (a tag created with `GITHUB_TOKEN` never triggers it).
-
-## Commit Convention
-
-Conventional Commits with scopes: `type(scope): summary` (e.g., `fix(auth): Handle expired token`). See `.changeset/commit-all.md`.
+Stream edge caching: `/api/stream` signed URLs use an expiry rounded up to 6h windows (`quantizedExpiry`), so every viewer of a source gets identical URLs. Full `200` segments, keys, mp4 and vtt are sent `public, max-age=86400, s-maxage=86400, immutable`, playlists `public, max-age=60, s-maxage=300`, and `206` or any error is `no-store`. Cloudflare needs a Cache Rule for path `/api/stream/*` with 'Eligible for cache' and 'Use cache-control header if present, bypass cache if not'; without that rule nothing here is cached.

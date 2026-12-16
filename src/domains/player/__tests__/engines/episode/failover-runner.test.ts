@@ -1,0 +1,62 @@
+import { createFailover } from '@player/engines/episode/failover'
+import { describe, expect, it, vi } from 'vitest'
+import { hlsSource } from '../../helpers/episode'
+
+const sources = ['10', '40', '50'].map((id) => ({
+  ...hlsSource,
+  id,
+  priority: Number(id),
+}))
+
+const setup = (broken: string[]) => {
+  const attached: Array<[string, number]> = []
+  const report = vi.fn()
+  const failover = createFailover({
+    getCandidates: () => sources,
+    attach: async (source, startAt) => {
+      attached.push([source.id, startAt])
+      if (broken.includes(source.id)) throw new Error('dead')
+    },
+    report,
+    onExhausted: () => new Error('exhausted'),
+  })
+  return { failover, attached, report }
+}
+
+describe('failover', () => {
+  it('opens the first source when it works', async () => {
+    const { failover, attached } = setup([])
+    expect((await failover.open(0)).id).toBe('10')
+    expect(attached).toEqual([['10', 0]])
+  })
+
+  it('silently moves to the next source, keeping the position', async () => {
+    const { failover, attached, report } = setup(['10'])
+    expect((await failover.open(321)).id).toBe('40')
+    expect(attached).toEqual([
+      ['10', 321],
+      ['40', 321],
+    ])
+    expect(report).toHaveBeenCalledTimes(1)
+  })
+
+  it('recovers a source that dies while playing', async () => {
+    const { failover, attached } = setup([])
+    await failover.open(0)
+    expect((await failover.recover(700)).id).toBe('40')
+    expect(attached.at(-1)).toEqual(['40', 700])
+  })
+
+  it('rejects once every source failed, and retries after a reset', async () => {
+    const { failover } = setup(['10', '40', '50'])
+    await expect(failover.open(5)).rejects.toThrow('exhausted')
+    failover.reset()
+    expect(failover.getActive()?.id).toBe('10')
+  })
+
+  it('lets a manual pick win', async () => {
+    const { failover } = setup([])
+    failover.select('50')
+    expect((await failover.open(0)).id).toBe('50')
+  })
+})

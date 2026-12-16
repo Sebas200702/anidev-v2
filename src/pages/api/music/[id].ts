@@ -15,6 +15,7 @@
  * @see {@link mapErrorToHttp} — error-to-HTTP mapping
  */
 
+import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
@@ -83,21 +84,23 @@ import {
  * // data: MusicDetails
  * ```
  */
-export const GET: APIRoute = withZodValidation(getMusicSchema)(
-  withErrorHandling(
-    async ({
-      validated,
-    }: APIContext & { validated: { params: { id: string } } }) => {
-      const { id } = validated.params
-      const { value: musicDetails, isStale } =
-        await musicService.getMusicDetailsById(Number(id))
+export const GET: APIRoute = withPublicCache('LONG')(
+  withZodValidation(getMusicSchema)(
+    withErrorHandling(
+      async ({
+        validated,
+      }: APIContext & { validated: { params: { id: string } } }) => {
+        const { id } = validated.params
+        const { value: musicDetails, isStale } =
+          await musicService.getMusicDetailsById(Number(id))
 
-      return {
-        data: musicDetails,
-        status: 200,
-        meta: { stale: isStale },
-      }
-    },
-    { responseSchema: musicDetailsResponseSchema }
+        return {
+          data: musicDetails,
+          status: 200,
+          meta: { stale: isStale },
+        }
+      },
+      { responseSchema: musicDetailsResponseSchema }
+    )
   )
 )

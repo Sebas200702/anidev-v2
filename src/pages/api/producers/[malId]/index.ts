@@ -7,6 +7,7 @@
  *
  * @see {@link producerDetailsService.getProducerDetails} — detail service
  */
+import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
@@ -29,16 +30,20 @@ import { producerDetailsService } from '@producer/services/producer-details'
  * curl "http://localhost:4321/api/producers/14"
  * ```
  */
-export const GET: APIRoute = withZodValidation(getProducerSchema)(
-  withErrorHandling(
-    async ({
-      validated,
-    }: APIContext & { validated: { params: { malId: number } } }) => {
-      const { value, isStale } =
-        await producerDetailsService.getProducerDetails(validated.params.malId)
+export const GET: APIRoute = withPublicCache('LONG')(
+  withZodValidation(getProducerSchema)(
+    withErrorHandling(
+      async ({
+        validated,
+      }: APIContext & { validated: { params: { malId: number } } }) => {
+        const { value, isStale } =
+          await producerDetailsService.getProducerDetails(
+            validated.params.malId
+          )
 
-      return { data: value, status: 200, meta: { stale: isStale } }
-    },
-    { responseSchema: producerDetailsResponseSchema }
+        return { data: value, status: 200, meta: { stale: isStale } }
+      },
+      { responseSchema: producerDetailsResponseSchema }
+    )
   )
 )

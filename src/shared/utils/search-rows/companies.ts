@@ -6,9 +6,13 @@
  * MAL reuses one numeric id for an anime company and a manga magazine, so
  * the API splits them into two catalogs; each row links to its own medium.
  */
-import { buildFullSearchHref, isRaw, joinMeta, positive, text } from './guards'
+import { buildNamedEntityHref } from '@utils/entity-route'
+import { isRaw, joinMeta, positive, text } from './guards'
 import type { Raw } from './guards'
 import type { QuickSearchRow } from './types'
+
+/** `role` of a company credited mostly as an animation studio. */
+const STUDIO_ROLE = 'studio'
 
 const count = (value: unknown, unit: string) => {
   const amount = positive(value)
@@ -22,8 +26,9 @@ const upper = (value: unknown) =>
   undefined
 
 /**
- * Studio row: role tag, founding year and title count; links to the
- * studio's anime.
+ * Studio row: role tag, founding year and title count. A company that
+ * mostly works as a studio opens its studio page; any other role has no page
+ * (it may hold no studio credit) and links to its anime.
  *
  * @returns `null` when the card has no name or MAL id
  */
@@ -42,13 +47,15 @@ export const toStudioRow = (raw: Raw): QuickSearchRow | null => {
     ]),
     imageUrl: text(raw.imageUrl) || undefined,
     thumb: 'logo',
-    href: `/search/anime/producer-${raw.malId}`,
+    href:
+      text(raw.role) === STUDIO_ROLE
+        ? buildNamedEntityHref('studio', raw.malId, name)
+        : `/search/anime/producer-${raw.malId}`,
   }
 }
 
 /**
- * Magazine row: top serialized manga and title count; links to a manga
- * search of its name.
+ * Magazine row: top serialized manga and title count; opens the magazine page.
  *
  * @returns `null` when the card has no name or MAL id
  */
@@ -65,6 +72,6 @@ export const toMagazineRow = (raw: Raw): QuickSearchRow | null => {
     meta: joinMeta([count(raw.works, 'MANGA')]),
     imageUrl: text(raw.imageUrl) || undefined,
     thumb: 'logo',
-    href: buildFullSearchHref(name, 'manga'),
+    href: buildNamedEntityHref('magazine', raw.malId, name),
   }
 }

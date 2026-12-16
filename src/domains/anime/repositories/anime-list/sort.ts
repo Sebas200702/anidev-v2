@@ -22,6 +22,7 @@ const sortColumn = {
   score: anime.score,
   year: anime.year,
   title: anime.title,
+  popularity: anime.members,
 } satisfies Record<Exclude<AnimeSortField, 'relevance'>, unknown>
 
 /**

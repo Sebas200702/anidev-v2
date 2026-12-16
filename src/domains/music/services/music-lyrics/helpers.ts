@@ -5,6 +5,7 @@
 import type { MusicLyricCutRow, MusicLyricsRow } from '@db/schemas/music-lyrics'
 import { mergeTranslation, parseLrc } from './lrc-parser'
 import type { MusicLyrics, MusicLyricLine } from './types'
+import { cleanAlignedLines } from './word-timing'
 
 /** Builds the raw (unaligned) lyrics from a stored row. */
 export const mapRawLyrics = (row: MusicLyricsRow): MusicLyrics => {
@@ -43,5 +44,5 @@ export const mapAlignedCut = (
   synced: true,
   aligned: true,
   ...(cut.confidence != null ? { confidence: cut.confidence } : {}),
-  lines: cut.lines ?? [],
+  lines: cleanAlignedLines(cut.lines ?? []),
 })

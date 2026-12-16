@@ -17,7 +17,7 @@ const el = (found: Record<string, unknown>, isDialog = false) => {
 
 describe('getModalAction', () => {
   it('opens the modal an opener names', () => {
-    const opener = { getAttribute: () => 'filters' }
+    const opener = { dataset: { modalOpen: 'filters' } }
     expect(getModalAction(el({ '[data-modal-open]': opener }))).toEqual({
       type: 'open',
       id: 'filters',

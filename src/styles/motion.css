@@ -1,0 +1,217 @@
+/* Motion: animation tokens and their keyframes, the loading bar and the
+   reduced-motion overrides. Imported by global.css. */
+
+@theme static {
+  /* Isotipo motion: the prompt slides out of the A on load, nudges on hover,
+     and the cursor blinks. Reduced motion collapses all three (see below). */
+  --animate-prompt-slide: prompt-slide 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-prompt-nudge: prompt-nudge 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-cursor-blink: cursor-blink 1.06s steps(1) infinite;
+  /* Song card equalizer: bars bounce while the card is hovered. */
+  --animate-equalizer: equalizer 0.9s ease-in-out infinite alternate;
+  /* Trending dossier illustrations: slow orbits and a spinning vinyl. */
+  --animate-orbit: orbit 40s linear infinite;
+  --animate-orbit-reverse: orbit 70s linear infinite reverse;
+  --animate-vinyl: orbit 9s linear infinite;
+
+  /* Player settings aside: slides in from the right (a sheet rises on
+     phones) over a dim, slightly blurred scrim; a new level slides in from
+     the side it came from. Out runs the same paths backwards, faster. */
+  --animate-aside-in: aside-in 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-aside-out: aside-in 160ms cubic-bezier(0.4, 0, 1, 1) reverse both;
+  --animate-sheet-in: sheet-in 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-sheet-out: sheet-in 160ms cubic-bezier(0.4, 0, 1, 1) reverse both;
+  --animate-scrim-in: scrim-in 220ms ease-out both;
+  --animate-scrim-out: scrim-in 160ms ease-in reverse both;
+  --animate-view-forward: view-forward 200ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-view-back: view-back 200ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes aside-in {
+    from {
+      opacity: 0;
+      transform: translateX(32px);
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  /* Opacity only: animating backdrop-filter re-composites the blur every
+     frame over a playing video. */
+  @keyframes scrim-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes view-forward {
+    from {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+  }
+  @keyframes view-back {
+    from {
+      opacity: 0;
+      transform: translateX(-16px);
+    }
+  }
+
+  /* Centered play button: the glyph swap and the fade-in on (re)appearing. */
+  --animate-center-swap: center-swap 120ms ease-out both;
+
+  /* Entity-page charts: bars grow from their baseline (columns upwards, rows
+     rightwards), then their numbers fade in. Delay is set per bar. */
+  --animate-bar-grow-y: bar-grow-y 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-bar-grow-x: bar-grow-x 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-bar-fade: bar-fade 300ms ease-out 350ms both;
+
+  @keyframes bar-grow-y {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes bar-grow-x {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes bar-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes center-swap {
+    0% {
+      transform: scale(0.8);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes prompt-slide {
+    0% {
+      transform: translateX(-35%);
+      opacity: 0;
+    }
+    60% {
+      transform: translateX(8%);
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+  @keyframes prompt-nudge {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    40% {
+      transform: translateX(12%);
+    }
+  }
+  /* Carousel tab progress; its duration comes from --carousel-interval. */
+  @keyframes carousel-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes orbit {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @keyframes equalizer {
+    from {
+      transform: scaleY(0.2);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes cursor-blink {
+    0%,
+    49% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+}
+
+/* ── Loading bar — progress rule (see shared/components/loading-bar)
+   data-active: "false" idle · "true" fill grows left to right and holds near
+   the end · "done" fill completes to 100%, then the bar fades out. */
+.loading-bar {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  opacity: 0;
+  background: var(--color-border-strong);
+  transition: opacity 150ms ease-out;
+}
+.loading-bar-absolute {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+}
+.loading-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--brand-500);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.loading-bar[data-active="true"] {
+  opacity: 1;
+}
+.loading-bar[data-active="true"]::after {
+  transform: scaleX(0.92);
+  transition: transform 6s cubic-bezier(0.1, 0.7, 0.2, 1);
+}
+.loading-bar[data-active="done"] {
+  opacity: 0;
+  transition: opacity 250ms ease-out 200ms;
+}
+.loading-bar[data-active="done"]::after {
+  transform: scaleX(1);
+  transition: transform 200ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-bar[data-active="true"]::after {
+    transform: none;
+    opacity: 0.6;
+  }
+}
+
+/* Respect users who prefer reduced motion (WCAG 2.3.3 / a11y) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

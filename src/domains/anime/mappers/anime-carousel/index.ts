@@ -7,5 +7,10 @@
  * @see {@link pickBestAsset}
  */
 
-export { mapCarouselItem, pickBestAsset } from './mapper'
+export {
+  buildAnimeAssetUrl,
+  buildArtworkPool,
+  mapCarouselItem,
+  pickBestAsset,
+} from './mapper'
 export type { MapCarouselItemInput } from './types'

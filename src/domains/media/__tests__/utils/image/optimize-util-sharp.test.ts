@@ -23,6 +23,7 @@ vi.mock('@media/config', () => ({
 import {
   ImageTooLargeError,
   normalizeOptimizeOptions,
+  snapWidth,
   optimizeImageBuffer,
 } from '@media/utils/image/optimize-util'
 
@@ -80,16 +81,30 @@ describe('normalizeOptimizeOptions', () => {
   it('preserves explicitly provided options', () => {
     expect(
       normalizeOptimizeOptions({
-        width: 200,
+        width: 240,
         quality: 90,
         format: 'avif',
         source: 'myanimelist',
       })
     ).toEqual({
-      width: 200,
+      width: 240,
       quality: 90,
       format: 'avif',
       source: 'myanimelist',
     })
+  })
+})
+
+describe('snapWidth', () => {
+  it('rounds up to the next bucket', () => {
+    expect(snapWidth(200)).toBe(240)
+    expect(snapWidth(16)).toBe(16)
+    expect(snapWidth(641)).toBe(960)
+  })
+
+  it('passes through missing, non-positive and oversized widths', () => {
+    expect(snapWidth(undefined)).toBeUndefined()
+    expect(snapWidth(0)).toBe(0)
+    expect(snapWidth(4000)).toBe(4000)
   })
 })

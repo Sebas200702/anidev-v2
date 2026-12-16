@@ -7,9 +7,6 @@
 /** Bars drawn in the list row's waveform lane. */
 export const WAVEFORM_BARS = 56
 
-/** Bars drawn on a phone, where the lane is narrower. */
-export const WAVEFORM_BARS_COMPACT = 36
-
 /** Height classes of a waveform bar, from shortest to tallest. */
 export const WAVEFORM_HEIGHT_CLASSES = [
   'h-1',

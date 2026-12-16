@@ -27,11 +27,22 @@ export const streamSignatureInvalid = (details?: unknown) =>
     details
   )
 
-/** No `episode_source` row exists for the signed serial id. */
+/** No cached source exists for the signed source ref. */
 export const streamSourceNotFound = (details?: unknown) =>
   new DomainError(
     ErrorCodes.STREAM_SOURCE_NOT_FOUND,
     'Stream source not found',
+    details
+  )
+
+/**
+ * The upstream subtitle file answered 4xx. Unlike a 5xx it will not recover on
+ * retry, so it maps to 404 and the player stops asking.
+ */
+export const streamSubtitleUnavailable = (details?: unknown) =>
+  new DomainError(
+    ErrorCodes.STREAM_SUBTITLE_UNAVAILABLE,
+    'Subtitle file is unavailable upstream',
     details
   )
 

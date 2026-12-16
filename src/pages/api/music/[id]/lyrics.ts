@@ -9,7 +9,9 @@
  *
  * Returns the aligned lyrics of the requested cut when the worker has produced
  * them; otherwise the raw lyrics (resolved once, then persisted) and queues the
- * cut for alignment. `lyrics` is `null` when none exist.
+ * cut for alignment. `lyrics` is `null` when none exist. Lines carry `romaji`
+ * (kana only); `translations` holds each stored language aligned by line
+ * index.
  *
  * | Status | Code | When |
  * |--------|------|------|
@@ -32,7 +34,10 @@ export const GET: APIRoute = withZodValidation(getMusicLyricsSchema)(
     async ({
       validated,
     }: APIContext & {
-      validated: { params: { id: string }; query: { cut?: string } }
+      validated: {
+        params: { id: string }
+        query: { cut?: string }
+      }
     }) => {
       const result = await musicLyricsService.getLyrics(
         Number(validated.params.id),

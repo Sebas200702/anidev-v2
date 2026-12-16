@@ -18,6 +18,7 @@
 import type { AnimeFullDetails } from '@anime/types'
 import { cacheDel, cacheGet, cacheSet } from '@lib/cache'
 import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 /**
  * Read-through cache for {@link AnimeFullDetails} keyed by MAL ID.
@@ -27,15 +28,17 @@ export const animeFullCache = {
    * Builds the Redis cache key for a full anime detail entry.
    *
    * @param malId - MyAnimeList identifier
-   * @returns `anime:full:v3:{malId}`
+   * @returns `anime:full:v6:{malId}`
    *
    * @remarks
    * `v2` added the coverage fields (aired, duration, source, rank, producer
-   * `malId`); `v3` the theme artists, store links, audio and cover URLs.
+   * `malId`); `v3` the theme artists, store links, audio and cover URLs; `v4` the YouTube
+   * trailer; `v5` the trailer YouTube id (`trailerYoutubeId`) next to it; `v6` the
+   * canonical slug urls of the relations.
    * Bumping it keeps payloads of an older shape from being served.
    */
   key(malId: number) {
-    return `${CacheKeyPrefix.AnimeFull}:v3:${malId}`
+    return `${CacheKeyPrefix.AnimeFull}:v${CACHE_VERSIONS.animeFull}:${malId}`
   },
 
   /**

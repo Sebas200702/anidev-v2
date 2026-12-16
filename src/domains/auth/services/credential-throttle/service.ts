@@ -6,9 +6,9 @@
 import { redis } from '@lib/cache/client'
 import { logger } from '@utils/logger-util'
 
-export const CREDENTIAL_MAX_FAILURES = 5
-export const CREDENTIAL_WINDOW_SECONDS = 15 * 60
-export const CREDENTIAL_LOCKOUT_SECONDS = 15 * 60
+const CREDENTIAL_MAX_FAILURES = 5
+const CREDENTIAL_WINDOW_SECONDS = 15 * 60
+const CREDENTIAL_LOCKOUT_SECONDS = 15 * 60
 
 const failKey = (kind: 'ip' | 'email', value: string) =>
   `auth:fail:${kind}:${value}`

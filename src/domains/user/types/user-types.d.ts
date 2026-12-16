@@ -9,7 +9,10 @@
  * @see {@link userProfileSchema} for runtime validation
  * @see {@link mapUserProfile} for DB-to-type mapping
  */
-import { userProfileSchema } from '@user/schemas/user-schema'
+import {
+  publicUserProfileSchema,
+  userProfileSchema,
+} from '@user/schemas/user-schema'
 import {
   preferencesSchema,
   historySchema,
@@ -65,6 +68,9 @@ import { z } from 'zod'
  * ```
  */
 export type UserProfile = z.infer<typeof userProfileSchema>
+
+/** Profile fields served to everyone but the owner (see {@link publicUserProfileSchema}). */
+export type PublicUserProfile = z.infer<typeof publicUserProfileSchema>
 
 /**
  * Nested user preference fields on a profile.

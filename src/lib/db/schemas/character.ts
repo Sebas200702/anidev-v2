@@ -25,6 +25,7 @@ import {
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
+import { searchFoldIndex } from './search-fold-index'
 
 /**
  * Character profile (`character` table) keyed by the internal character id.
@@ -62,7 +63,11 @@ export const character = pgTable(
     favorites: integer('favorites'),
   },
   (t) => [
-    index('character_name_trgm_idx').using('gin', t.name.op('gin_trgm_ops')),
+    index('character_favorites_mal_id_idx').on(
+      t.favorites.desc().nullsLast(),
+      t.malId
+    ),
+    searchFoldIndex('character_name_fold_trgm_idx', t.name),
     index('character_name_kanji_trgm_idx').using(
       'gin',
       t.nameKanji.op('gin_trgm_ops')

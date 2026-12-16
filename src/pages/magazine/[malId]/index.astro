@@ -1,0 +1,44 @@
+---
+/**
+ * `/magazine/:malId` without a slug: 301 to the canonical magazine page.
+ *
+ * @module pages/magazine/[malId]/index
+ */
+import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
+import Base from '@layouts/base-layout.astro'
+import {
+  loadMagazinePage,
+  MAGAZINE_PAGE_SECTION,
+  MAGAZINE_PAGE_TABS,
+} from '@producer/utils/magazine-page'
+import { resolveEntityPage } from '@utils/entity-route'
+
+const resolved = await resolveEntityPage({
+  section: MAGAZINE_PAGE_SECTION,
+  malId: Astro.params.malId,
+  knownTabs: MAGAZINE_PAGE_TABS,
+  load: loadMagazinePage,
+})
+
+if (resolved.kind === 'not-found' || resolved.kind === 'ok') {
+  return Astro.rewrite('/404')
+}
+if (resolved.kind === 'redirect') {
+  return Astro.redirect(resolved.location, 301)
+}
+Astro.response.status = 503
+---
+
+<Base
+  title="Service unavailable - AniDev"
+  description="AniDev is temporarily unavailable. Please retry shortly."
+  imageUrl=""
+  url={Astro.url.pathname}
+  noIndex
+>
+  <ServiceUnavailable
+    title="We could not load this magazine right now"
+    message="Something went wrong on our side. Please retry in a moment."
+    retryHref={Astro.url.pathname}
+  />
+</Base>

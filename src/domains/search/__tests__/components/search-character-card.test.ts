@@ -28,10 +28,12 @@ describe('getCharacterVoiceLine', () => {
 })
 
 describe('getCharacterCardHref', () => {
-  it('links to the best-known anime, or nowhere', () => {
-    expect(getCharacterCardHref({ malId: 52991, title: 'Frieren' })).toBe(
-      '/anime/52991'
+  it('links to the character page with its slug', () => {
+    expect(getCharacterCardHref({ malId: 422, name: 'Guts' })).toBe(
+      '/character/422/guts'
     )
-    expect(getCharacterCardHref(null)).toBeUndefined()
+    expect(getCharacterCardHref({ malId: 27, name: 'Zoldyck, Killua' })).toBe(
+      '/character/27/killua-zoldyck'
+    )
   })
 })

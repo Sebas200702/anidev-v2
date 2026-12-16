@@ -26,6 +26,8 @@ import {
   SEED_PRODUCER_MAL_ID,
   SEED_PRODUCER_NAME,
 } from './seed-data'
+import { seedCarousel } from './seed-carousel'
+import { seedMusic } from './seed-music'
 import { seedPeople } from './seed-people'
 import { seedProfileImages } from './seed-profile-images'
 
@@ -129,19 +131,10 @@ export async function seedE2eDatabase(): Promise<void> {
       [SEED_MANGA_MAL_ID, SEED_PRODUCER_MAL_ID]
     )
 
-    await Promise.all(
-      SEED_MUSIC.map((music) =>
-        pool.query(
-          `INSERT INTO music (id, title, type)
-           VALUES ($1, $2, $3)
-           ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, type = EXCLUDED.type`,
-          [music.id, music.title, music.type]
-        )
-      )
-    )
-
+    await seedMusic(pool)
     await seedPeople(pool)
     await seedProfileImages(pool)
+    await seedCarousel(pool)
   } finally {
     await pool.end()
   }

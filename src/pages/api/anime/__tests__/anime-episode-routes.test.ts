@@ -20,16 +20,20 @@ vi.mock('@config/env', () => ({
   },
 }))
 
-const { getEpisodes, getEpisode } = vi.hoisted(() => ({
+const { getEpisodes, getEpisode, getEpisodePlayback } = vi.hoisted(() => ({
   getEpisodes: vi.fn(),
   getEpisode: vi.fn(),
+  getEpisodePlayback: vi.fn(),
 }))
 vi.mock('@anime/services/anime-episodes', () => ({
-  animeEpisodesService: { getEpisodes, getEpisode },
+  animeEpisodesService: { getEpisodes, getEpisode, getEpisodePlayback },
 }))
 
 const { GET: listRoute } = await import('../[malId]/episodes/index')
 const { GET: detailRoute } = await import('../[malId]/episodes/[number]')
+const { GET: playbackRoute } = await import(
+  '../[malId]/episodes/[number]/playback'
+)
 const { animeNotFound, episodeNotFound } = await import('@anime/errors')
 
 type RouteFn = (ctx: unknown) => Promise<Response>
@@ -42,10 +46,24 @@ const callList = (malId: string, search = '') =>
     params: { malId },
   })
 
-const callDetail = (malId: string, number: string, search = '') =>
+const callDetail = (
+  malId: string,
+  number: string,
+  search = '',
+  locals: { user?: { id: string } } = {}
+) =>
   (detailRoute as RouteFn)({
     request: new Request(
       `http://localhost:4321/api/anime/${malId}/episodes/${number}${search}`
+    ),
+    params: { malId, number },
+    locals,
+  })
+
+const callPlayback = (malId: string, number: string) =>
+  (playbackRoute as RouteFn)({
+    request: new Request(
+      `http://localhost:4321/api/anime/${malId}/episodes/${number}/playback`
     ),
     params: { malId, number },
   })
@@ -121,13 +139,13 @@ describe('GET /api/anime/[malId]/episodes/[number]', () => {
     const playback = {
       sub: [
         {
-          id: 42,
+          id: '42.sun.sub',
           provider: 'sun',
           serverName: 'VidSrc',
           format: 'hls',
           quality: '1080p',
           priority: 10,
-          url: `/api/stream/42/1700086400/${hmac}`,
+          url: `/api/stream/42.sun.sub/1700086400/${hmac}`,
           audioLanguage: 'ja',
           subtitleType: 'softsub',
           hardsubLanguage: null,
@@ -140,11 +158,16 @@ describe('GET /api/anime/[malId]/episodes/[number]', () => {
           id: 7,
           language: 'en',
           label: 'English',
-          url: `/api/stream/42/1700086400/${hmac}/vtt/zTlM7GtoUrCgk4IJEESVkQ`,
+          url: `/api/stream/42.sun.sub/1700086400/${hmac}/vtt/zTlM7GtoUrCgk4IJEESVkQ`,
         },
       ],
       languages: [
-        { kind: 'sub', language: 'en', label: 'English', sources: [42] },
+        {
+          kind: 'sub',
+          language: 'en',
+          label: 'English',
+          sources: ['42.sun.sub'],
+        },
       ],
     }
     getEpisode.mockResolvedValue({
@@ -162,7 +185,23 @@ describe('GET /api/anime/[malId]/episodes/[number]', () => {
     expect(body.meta.stale).toBe(true)
   })
 
-  it('passes refresh: true to the service when ?refresh=1 is provided', async () => {
+  it('is never publicly cached: the body carries signed stream URLs', async () => {
+    getEpisode.mockResolvedValue({
+      value: {
+        ...item,
+        synopsis: 'Tijuana.',
+        playback: { sub: [], dub: [], subtitles: [], languages: [] },
+      },
+      isStale: false,
+    })
+
+    const res = await callDetail('1', '1')
+
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
+  })
+
+  it('ignores ?refresh=1 for anonymous callers', async () => {
     getEpisode.mockResolvedValue({
       value: {
         ...item,
@@ -173,6 +212,24 @@ describe('GET /api/anime/[malId]/episodes/[number]', () => {
     })
 
     const res = await callDetail('1', '1', '?refresh=1')
+
+    expect(res.status).toBe(200)
+    expect(getEpisode).toHaveBeenCalledWith(1, 1, { refresh: false })
+  })
+
+  it('passes refresh: true to the service for a signed-in user with ?refresh=1', async () => {
+    getEpisode.mockResolvedValue({
+      value: {
+        ...item,
+        synopsis: 'Tijuana.',
+        playback: { sub: [], dub: [], subtitles: [], languages: [] },
+      },
+      isStale: false,
+    })
+
+    const res = await callDetail('1', '1', '?refresh=1', {
+      user: { id: 'u1' },
+    })
 
     expect(res.status).toBe(200)
     expect(getEpisode).toHaveBeenCalledWith(1, 1, { refresh: true })
@@ -220,5 +277,55 @@ describe('GET /api/anime/[malId]/episodes/[number]', () => {
 
     expect(res.status).toBe(404)
     expect(body.code).toBe('EPISODE_NOT_FOUND')
+  })
+})
+
+describe('GET /api/anime/[malId]/episodes/[number]/playback', () => {
+  const state = {
+    playback: { sub: [], dub: [], subtitles: [], languages: [] },
+    pending: true,
+  }
+
+  it('returns playback and the pending flag with Cache-Control: no-store', async () => {
+    getEpisodePlayback.mockResolvedValue(state)
+
+    const res = await callPlayback('1', '2')
+    const body = await res.json()
+
+    expect(res.status).toBe(200)
+    expect(getEpisodePlayback).toHaveBeenCalledWith(1, 2)
+    expect(body.data).toEqual(state)
+    expect(body.status).toBe(200)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
+  })
+
+  it('rejects a non-integer episode number with 400', async () => {
+    const res = await callPlayback('1', 'abc')
+    expect(res.status).toBe(400)
+    expect(getEpisodePlayback).not.toHaveBeenCalled()
+  })
+
+  it('rejects an invalid malId with 400', async () => {
+    const res = await callPlayback('abc', '1')
+    expect(res.status).toBe(400)
+    expect(getEpisodePlayback).not.toHaveBeenCalled()
+  })
+
+  it('maps a missing episode to 404 EPISODE_NOT_FOUND', async () => {
+    getEpisodePlayback.mockRejectedValue(episodeNotFound(1, 99))
+
+    const res = await callPlayback('1', '99')
+    const body = await res.json()
+
+    expect(res.status).toBe(404)
+    expect(body.code).toBe('EPISODE_NOT_FOUND')
+  })
+
+  it('maps a missing anime to 404 ANIME_NOT_FOUND', async () => {
+    getEpisodePlayback.mockRejectedValue(animeNotFound(999))
+
+    const res = await callPlayback('999', '1')
+    expect((await res.json()).code).toBe('ANIME_NOT_FOUND')
+    expect(res.status).toBe(404)
   })
 })

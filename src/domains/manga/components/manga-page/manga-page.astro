@@ -1,0 +1,161 @@
+---
+/**
+ * MangaPage — presentational composer of the manga detail page.
+ *
+ * @module domains/manga/components/manga-page
+ * @remarks
+ * Receives the loaded page and fetches nothing. It fills the shared
+ * {@link EntityPage} layout: hero (cover, score box), tab bar, the active
+ * tab and the aside (Information, Genres, Themes, Demographics), which stays
+ * on every tab. Overview summarises every section with a "View all" link to
+ * its tab; the other tabs render one section complete. Synopsis, media, cast,
+ * staff and related reuse the anime detail page's sections, fed by the manga
+ * mappers. A section without data renders nothing.
+ *
+ * Slot: `actions` (hero action row).
+ *
+ * @example
+ * ```astro
+ * <MangaPage page={page} tab="staff" tabs={tabs}>
+ *   <ShareButton slot="actions" … />
+ * </MangaPage>
+ * ```
+ */
+import { AnimeCast } from '@anime/components/anime-cast'
+import { AnimeMediaGallery } from '@anime/components/anime-media-gallery'
+import { AnimeStaffList } from '@anime/components/anime-staff-list'
+import { AnimeSynopsis } from '@anime/components/anime-synopsis'
+import {
+  EntityInfo,
+  EntityPage,
+  EntitySection,
+  EntityTags,
+} from '@components/entity-page'
+import { MANGA_NO_SYNOPSIS } from '@manga/constants'
+import { MangaChapterList } from '@manga/components/manga-chapter-list'
+import { MangaRelated } from '@manga/components/manga-related'
+import { buildPublicationRows } from '@manga/utils/manga-detail-view'
+import {
+  buildMangaInfoRows,
+  buildMangaKicker,
+  buildMangaStat,
+  buildMangaTags,
+  buildReaderProps,
+  MANGA_OVERVIEW_LIMITS,
+  MANGA_PAGE_SECTION,
+} from '@manga/utils/manga-page'
+import { buildEntityHref } from '@utils/entity-route'
+import { MANGA_TAB_ICONS } from './tab-icons'
+import type { MangaPageProps as Props } from './types'
+
+const { page, tab, tabs, chapters, language, chapterPage, chapterBasePath } =
+  Astro.props as Props
+const { full, characters, staff, relatedAnime, relatedWorks } = page
+const target = {
+  section: MANGA_PAGE_SECTION,
+  malId: full.malId,
+  slug: full.slug,
+}
+const isOverview = tab === 'overview'
+const shows = (section: typeof tab) => isOverview || tab === section
+const limitOf = (section: keyof typeof MANGA_OVERVIEW_LIMITS) =>
+  isOverview ? MANGA_OVERVIEW_LIMITS[section] : undefined
+const hrefOf = (section: typeof tab) =>
+  isOverview ? buildEntityHref(target, section) : undefined
+const hasSynopsis =
+  full.synopsis.trim() !== '' && full.synopsis !== MANGA_NO_SYNOPSIS
+const hasRelated = relatedAnime.length + relatedWorks.length > 0
+const infoRows = [
+  ...buildMangaInfoRows(full),
+  ...buildPublicationRows(page.publication),
+]
+const taxonomy = [
+  { id: 'genres', title: 'Genres', kanji: 'ジャンル', tags: buildMangaTags(full.genres, 'genre') },
+  { id: 'themes', title: 'Themes', kanji: 'テーマ', tags: buildMangaTags(full.themes, 'genre') },
+  { id: 'demographics', title: 'Demographics', kanji: '読者層', tags: buildMangaTags(full.demographics, 'demo') },
+].filter(({ tags }) => tags.length > 0)
+---
+
+<EntityPage
+  title={full.title}
+  kicker={buildMangaKicker(full)}
+  subtitle={full.titleJapanese ?? undefined}
+  subtitleLang="ja"
+  imageUrl={full.imageUrl}
+  smallImageUrl={full.smallImageUrl}
+  imageAlt={full.altImageText}
+  backdropUrl={page.backdropUrl}
+  stat={buildMangaStat(full)}
+  tabs={tabs.map((entry) => ({ ...entry, Icon: MANGA_TAB_ICONS[entry.id] }))}
+  activeTab={tab}
+  label="Manga"
+>
+  <slot name="actions" slot="actions" />
+  <Fragment slot="aside">
+    {
+      infoRows.some(({ value }) => value !== '') && (
+        <EntitySection id="information" title="Information" kanji="情報">
+          <EntityInfo rows={infoRows} />
+        </EntitySection>
+      )
+    }
+    {
+      taxonomy.map(({ id, title, kanji, tags }) => (
+        <EntitySection id={id} title={title} kanji={kanji}>
+          <p slot="meta" class="plate-label">{tags.length}</p>
+          <EntityTags tags={tags} />
+        </EntitySection>
+      ))
+    }
+  </Fragment>
+  {isOverview && hasSynopsis && <AnimeSynopsis synopsis={full.synopsis} />}
+  {
+    tab === 'chapters' && (
+      <MangaChapterList
+        malId={full.malId}
+        state={chapters}
+        language={language}
+        page={chapterPage}
+        basePath={chapterBasePath}
+        {...buildReaderProps(full)}
+      />
+    )
+  }
+  {
+    tab === 'media' && (
+      <AnimeMediaGallery
+        media={page.media}
+        title={full.title}
+        backdropUrl={page.backdropUrl ?? ''}
+      />
+    )
+  }
+  {
+    shows('characters') && characters.length > 0 && (
+      <AnimeCast
+        characters={characters}
+        limit={limitOf('characters')}
+        viewAllHref={hrefOf('characters')}
+      />
+    )
+  }
+  {
+    shows('staff') && staff.length > 0 && (
+      <AnimeStaffList
+        staff={staff}
+        limit={limitOf('staff')}
+        viewAllHref={hrefOf('staff')}
+      />
+    )
+  }
+  {
+    shows('related') && hasRelated && (
+      <MangaRelated
+        anime={relatedAnime}
+        works={relatedWorks}
+        limit={limitOf('related')}
+        viewAllHref={hrefOf('related')}
+      />
+    )
+  }
+</EntityPage>

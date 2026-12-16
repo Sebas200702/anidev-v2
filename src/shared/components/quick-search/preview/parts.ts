@@ -7,16 +7,14 @@
  * panel is `aria-hidden` (the row carries the same facts), so its links and
  * buttons stay out of the tab order (`tabindex=-1`).
  */
-import { make } from '../dom'
-import { makePicture } from '../dom'
+import { make, makePicture } from '../dom'
 import {
   QUICK_SEARCH_PREVIEW_CHIP,
   QUICK_SEARCH_PREVIEW_GENRE_LIMIT,
   QUICK_SEARCH_PREVIEW_STRIP_IMAGES,
 } from './constants'
 import type { StripShape } from './types'
-import { ICON_PATHS } from '../render'
-import { makeIcon } from '../render'
+import { ICON_PATHS, makeIcon } from '../render'
 
 /** Link kept out of the tab order. */
 export const makeLink = (href: string, className: string) => {
@@ -104,7 +102,7 @@ export const makeStrip = (items: StripItem[], shape: StripShape) => {
 /** Placeholder lines while the extras load. */
 export const makeSkeleton = () => {
   const lines = make('div', 'flex shrink-0 flex-col gap-2 pt-1')
-  lines.setAttribute('data-qsp-skeleton', '')
+  lines.dataset.qspSkeleton = ''
   for (const width of ['w-full', 'w-11/12', 'w-2/3'])
     lines.append(
       make(

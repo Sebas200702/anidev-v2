@@ -45,6 +45,17 @@ describe('buildKey', () => {
       'optimized:anime:5114:poster:large:2:w300:qauto:fwebp:s'
     )
   })
+
+  it('tags picked media keys so pre-pick images are recomputed', () => {
+    const logo = { ...path, mediaType: MediaType.CLEARLOGO }
+    const backdrop = { ...path, mediaType: MediaType.BACKGROUND }
+    expect(buildKey(logo, { width: 300 })).toBe(
+      'optimized:anime:5114:clearlogo:large:2:w300:qauto:fwebp:s:readable1'
+    )
+    expect(buildKey(backdrop, { width: 300 })).toBe(
+      'optimized:anime:5114:background:large:2:w300:qauto:fwebp:s:largest1'
+    )
+  })
 })
 
 describe('buildRawKey / buildRawMetaKey', () => {

@@ -49,6 +49,11 @@ describe('toQuickRows — characters', () => {
 })
 
 describe('toQuickRows — artists, staff, studios', () => {
+  it('builds the artist href with the canonical page slug, fallback included', () => {
+    const [row] = toQuickRows('artists', [{ id: 9, name: '♪♪' }])
+    expect(row.href).toBe('/artist/9/artist')
+  })
+
   it('maps artists with their best-known song and counts', () => {
     const [row] = toQuickRows('artists', [
       {
@@ -66,7 +71,7 @@ describe('toQuickRows — artists, staff, studios', () => {
       thumb: 'round',
       subtitle: 'Yuusha — Sousou no Frieren',
       meta: '20 SONGS · 11 ANIME',
-      href: '/search?q=YOASOBI&type=music',
+      href: '/artist/5088/yoasobi',
     })
   })
 
@@ -111,6 +116,7 @@ describe('toQuickRows — artists, staff, studios', () => {
       thumb: 'logo',
       tag: 'STUDIO',
       meta: 'EST. OCT 17, 1972 · 381 TITLES',
+      href: '/studio/11/madhouse',
     })
   })
 
@@ -118,7 +124,11 @@ describe('toQuickRows — artists, staff, studios', () => {
     const [row] = toQuickRows('studios', [
       { malId: 17, name: 'Aniplex', works: 900, role: 'producer' },
     ])
-    expect(row).toMatchObject({ tag: 'PRODUCER', meta: '900 TITLES' })
+    expect(row).toMatchObject({
+      tag: 'PRODUCER',
+      meta: '900 TITLES',
+      href: '/search/anime/producer-17',
+    })
   })
 
   it('skips malformed entries instead of throwing', () => {

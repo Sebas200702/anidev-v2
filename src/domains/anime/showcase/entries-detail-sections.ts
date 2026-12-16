@@ -15,7 +15,10 @@ import { getDetailSections } from '@anime/components/anime-details/helpers'
 import AnimeSectionNav from '@anime/components/anime-section-nav/anime-section-nav.astro'
 import AnimeStaffList from '@anime/components/anime-staff-list/anime-staff-list.astro'
 import AnimeSynopsis from '@anime/components/anime-synopsis/anime-synopsis.astro'
-import AnimeThemes from '@anime/components/anime-themes/anime-themes.astro'
+import AnimeMusic from '@anime/components/anime-music/anime-music.astro'
+import AnimeTimeline from '@anime/components/anime-timeline/anime-timeline.astro'
+import AnimeTimelineSummary from '@anime/components/anime-timeline-summary/anime-timeline-summary.astro'
+import AnimeWatchOrder from '@anime/components/anime-watch-order/anime-watch-order.astro'
 import {
   ANIME_DETAIL_TABS as TABS,
   buildAnimeTabHref,
@@ -24,10 +27,13 @@ import {
 import {
   animeCharactersFixture,
   animeDetailsFixture,
+  animeEpisodesFixture,
   animeFullFixture,
   animeMediaFixture,
   animeRelatedFixture,
   animeStaffFixture,
+  animeTimelineFixture,
+  animeWatchOrderFixture,
 } from '@anime/fixtures'
 import type { ShowcaseControl, ShowcaseEntry } from '@components/showcase'
 import { loadFromDetailPage } from './loaders-details'
@@ -36,6 +42,7 @@ import { charactersSchema, staffSchema } from './schemas'
 const { malId, slug } = animeDetailsFixture
 const fixtureSections = getDetailSections({
   full: animeFullFixture,
+  episodes: animeEpisodesFixture,
   characters: animeCharactersFixture,
   staff: animeStaffFixture,
   media: animeMediaFixture,
@@ -130,11 +137,11 @@ export const detailSectionEntries: readonly ShowcaseEntry[] = [
     presets: [summaryOf('staff')],
   },
   {
-    slug: 'anime-themes',
-    title: 'AnimeThemes',
+    slug: 'anime-music',
+    title: 'AnimeMusic',
     owner: 'anime',
     summary: 'Openings & endings; Overview links "View all" to the Music tab.',
-    component: AnimeThemes,
+    component: AnimeMusic,
     fixture: { music: animeFullFixture.music },
     load: loadFromDetailPage(({ full }) => ({ music: full.music })),
     controls: [
@@ -142,5 +149,64 @@ export const detailSectionEntries: readonly ShowcaseEntry[] = [
       { name: 'music', label: 'Music (JSON)', kind: 'json' },
     ],
     presets: [summaryOf('music')],
+  },
+  {
+    slug: 'anime-watch-order',
+    title: 'AnimeWatchOrder',
+    owner: 'anime',
+    summary:
+      'Franchise seasons/parts/movies in airing order, labeled by premiere; compact disclosure on the watch page (the detail page uses the timeline).',
+    component: AnimeWatchOrder,
+    fixture: { entries: animeWatchOrderFixture },
+    controls: [
+      {
+        name: 'variant',
+        label: 'Variant',
+        kind: 'select',
+        options: ['section', 'compact'],
+      },
+      { name: 'open', label: 'Open (compact)', kind: 'boolean' },
+      { name: 'entries', label: 'Entries (JSON)', kind: 'json' },
+    ],
+    presets: [
+      { label: 'watch page', values: { variant: 'compact', open: 'true' } },
+    ],
+  },
+  {
+    slug: 'anime-timeline-summary',
+    title: 'AnimeTimelineSummary',
+    owner: 'anime',
+    summary:
+      'Overview block: progress bar, three rows around the current title, branches and a link to the Timeline tab.',
+    component: AnimeTimelineSummary,
+    fixture: {
+      timeline: animeTimelineFixture,
+      fullHref: buildAnimeTabHref({ malId, slug, tab: 'timeline' }),
+    },
+    load: loadFromDetailPage(({ timeline }) =>
+      timeline
+        ? {
+            timeline,
+            fullHref: buildAnimeTabHref({ malId, slug, tab: 'timeline' }),
+          }
+        : undefined
+    ),
+    controls: [
+      { name: 'timeline', label: 'Timeline (JSON)', kind: 'json' },
+      { name: 'fullHref', label: 'Full timeline href', kind: 'text' },
+    ],
+  },
+  {
+    slug: 'anime-timeline',
+    title: 'AnimeTimeline',
+    owner: 'anime',
+    summary:
+      'Timeline tab: vertical rail of the main path with side stories (solid) and alternatives (dashed) attached to their anchor.',
+    component: AnimeTimeline,
+    fixture: { timeline: animeTimelineFixture },
+    load: loadFromDetailPage(({ timeline }) =>
+      timeline ? { timeline } : undefined
+    ),
+    controls: [{ name: 'timeline', label: 'Timeline (JSON)', kind: 'json' }],
   },
 ]

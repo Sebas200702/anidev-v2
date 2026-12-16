@@ -20,6 +20,8 @@ import type { MapMusicCardInput, MapMusicListToCardsInput } from './types'
  * - Missing titles default to `'Unknown Title'`
  * - `coverUrl` / `audioUrl` are the same `/media/music/{id}/…` URLs the anime
  *   theme rows use (cover at {@link MUSIC_COVER_WIDTH}px)
+ * - `duration` is the track length in seconds (`null` when unknown); with
+ *   `audioUrl` it lets the card preview its own audio without any request
  * - `streams` defaults to `[]` and `anime` to `null`
  *
  * @see {@link musicCardSchema}
@@ -45,8 +47,9 @@ export const mapMusicCard = ({
     type,
     typeCode,
     artists: artists.map((a) => ({
+      id: a.id,
       name: a.name ?? 'Unknown Artist',
-      malId: a.malId ?? 0,
+      malId: a.malId ?? null,
     })),
     coverUrl: buildMediaUrl({
       entity: 'music',
@@ -59,8 +62,10 @@ export const mapMusicCard = ({
       type: 'audio',
       entity_id: music.id,
     }),
+    duration: music.duration ?? null,
     streams,
     anime,
+    isPlayable: music.isPlayable ?? true,
   }
 }
 

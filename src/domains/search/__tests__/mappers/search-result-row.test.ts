@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   mapAnimeListRows,
+  mapMangaListRows,
   mapSearchResultRows,
 } from '@search/mappers/search-result-row'
 import type { CatalogSearchResult } from '@search/services/catalog-search'
@@ -14,7 +15,7 @@ const rows = (result: unknown) =>
   mapSearchResultRows(result as CatalogSearchResult)
 
 describe('mapSearchResultRows', () => {
-  it('keeps the quick-search facts of a manga, without a self link', () => {
+  it('keeps the quick-search facts of a manga and links its page', () => {
     const [row] = rows({
       type: 'manga',
       total: 1,
@@ -44,10 +45,10 @@ describe('mapSearchResultRows', () => {
       thumb: 'book',
       imageUrl: '/media/a-s.jpg',
     })
-    expect(row.href).toBeUndefined()
+    expect(row.href).toBe('/manga/2/berserk')
   })
 
-  it('maps music with its badge, artists, playback and anime link', () => {
+  it('maps music with its badge, artists, playback and song page link', () => {
     const [row] = rows({
       type: 'music',
       total: 1,
@@ -71,7 +72,7 @@ describe('mapSearchResultRows', () => {
       subtitle: 'Seatbelts',
       meta: 'Cowboy Bebop',
       audioUrl: '/a.mp3',
-      href: '/anime/1',
+      href: '/music/7/tank',
     })
   })
 
@@ -98,9 +99,41 @@ describe('mapAnimeListRows', () => {
     expect(row).toMatchObject({
       key: 'anime-52991',
       title: 'Sousou no Frieren',
-      href: '/anime/52991',
+      href: '/anime/52991/sousou-no-frieren',
       thumb: 'poster',
       score: '9.24',
     })
+  })
+})
+
+describe('mapMangaListRows', () => {
+  it('turns manga list cards into book rows linking the manga page', () => {
+    const [row] = mapMangaListRows([
+      {
+        malId: 2,
+        title: 'Berserk',
+        type: 'Manga',
+        year: 1989,
+        status: 'Publishing',
+        score: 9.47,
+        chapters: null,
+        imageUrl: '/media/manga/2/image/default/1',
+        smallImageUrl: '/media/manga/2/image/small/1',
+        altImageText: 'Berserk',
+      },
+    ])
+
+    expect(row).toMatchObject({
+      key: 'manga-2',
+      title: 'Berserk',
+      href: '/manga/2/berserk',
+      thumb: 'book',
+      isRound: false,
+      imageUrl: '/media/manga/2/image/small/1',
+    })
+  })
+
+  it('returns no rows for an empty shelf', () => {
+    expect(mapMangaListRows([])).toEqual([])
   })
 })

@@ -21,7 +21,7 @@ describe('makePicture', () => {
     const frame = makePicture('/media/anime/1/poster', 'size-full', 96)
     const [lqip, image] = frame.querySelectorAll('img')
     expect(frame.className).toContain('relative block overflow-hidden')
-    expect(lqip.getAttribute('src')).toBe('/media/anime/1/poster?w=24&q=30')
+    expect(lqip.getAttribute('src')).toBe('/media/anime/1/poster?w=16&q=1')
     expect(lqip.getAttribute('aria-hidden')).toBe('true')
     expect(image.getAttribute('src')).toBe('/media/anime/1/poster?w=96')
     expect(image.getAttribute('loading')).toBe('lazy')

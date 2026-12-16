@@ -1,0 +1,118 @@
+---
+/**
+ * Magazine page and its tabs.
+ *
+ * @module pages/magazine/[malId]/[slug]/[...tab]
+ * @remarks
+ * `/magazine/:malId/:slug` is Overview; `/magazine/:malId/:slug/series` the
+ * full series list, paged with `?page=`. A stale slug 301s to the canonical
+ * slug keeping the tab and query, `/overview` 301s to the bare URL, an
+ * unknown tab is a 404, a page past the end 302s to the last page and a
+ * failing main source renders a 503. Only ids that serialize at least one
+ * manga are magazines (an anime-studio namesake is a 404).
+ */
+import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
+import Base from '@layouts/base-layout.astro'
+import { MagazinePage } from '@producer/components/magazine-page'
+import { producerMagazineService } from '@producer/services/producer-magazine'
+import type { MagazineSeriesPage } from '@producer/services/producer-magazine'
+import {
+  getMagazineTabs,
+  loadMagazinePage,
+  MAGAZINE_PAGE_SECTION,
+  MAGAZINE_PAGE_TABS,
+} from '@producer/utils/magazine-page'
+import type { MagazinePageTab } from '@producer/utils/magazine-page'
+import { buildPageHref, PAGE_QUERY_PARAM, parsePageParam } from '@producer/utils/producer-pagination'
+import { InfraError } from '@shared/errors/app-error'
+import { ShareButton } from '@shared/components'
+import {
+  buildEntityHref,
+  buildEntityTabs,
+  isTabAvailable,
+  resolveEntityPage,
+} from '@utils/entity-route'
+
+const resolved = await resolveEntityPage({
+  section: MAGAZINE_PAGE_SECTION,
+  malId: Astro.params.malId,
+  slug: Astro.params.slug,
+  tab: Astro.params.tab,
+  knownTabs: MAGAZINE_PAGE_TABS,
+  load: loadMagazinePage,
+})
+
+if (resolved.kind === 'not-found') {
+  return Astro.rewrite('/404')
+}
+if (resolved.kind === 'redirect') {
+  return Astro.redirect(`${resolved.location}${Astro.url.search}`, 301)
+}
+
+const page = resolved.kind === 'ok' ? resolved.data : undefined
+const tabInputs = page ? getMagazineTabs(page) : []
+let isDegraded = resolved.kind === 'degraded'
+let seriesPage: MagazineSeriesPage | undefined
+
+if (page && resolved.kind === 'ok') {
+  const target = { section: MAGAZINE_PAGE_SECTION, malId: page.malId, slug: page.slug }
+  if (!isTabAvailable(resolved.tab, tabInputs.map(({ id }) => id))) {
+    return Astro.redirect(buildEntityHref(target), 302)
+  }
+  if (resolved.tab === 'series') {
+    const requested = parsePageParam(Astro.url.searchParams.get(PAGE_QUERY_PARAM))
+    try {
+      seriesPage = await producerMagazineService.getSeriesPage(page.malId, requested)
+    } catch (error) {
+      if (!(error instanceof InfraError)) throw error
+      isDegraded = true
+    }
+    if (seriesPage && seriesPage.pageCount > 0 && requested > seriesPage.pageCount) {
+      return Astro.redirect(
+        buildPageHref(buildEntityHref(target, 'series'), seriesPage.pageCount),
+        302
+      )
+    }
+  }
+}
+if (isDegraded) {
+  Astro.response.status = 503
+}
+const target = page && { section: MAGAZINE_PAGE_SECTION, malId: page.malId, slug: page.slug }
+---
+
+{
+  page && target && resolved.kind === 'ok' && !isDegraded ? (
+    <Base
+      title={`${page.name} - AniDev`}
+      description={`${page.name}: ${page.series.toLocaleString('en-US')} manga series serialized in the magazine.`}
+      imageUrl={page.logoUrl ?? page.popular[0]?.imageUrl ?? ''}
+      url={buildEntityHref(target, resolved.tab)}
+    >
+      <MagazinePage
+        page={page}
+        tab={resolved.tab as MagazinePageTab}
+        tabs={buildEntityTabs(target, tabInputs)}
+        seriesPage={seriesPage}
+      >
+        <Fragment slot="actions">
+          <ShareButton url={Astro.url.href} title={page.name} />
+        </Fragment>
+      </MagazinePage>
+    </Base>
+  ) : (
+    <Base
+      title="Service unavailable - AniDev"
+      description="AniDev is temporarily unavailable. Please retry shortly."
+      imageUrl=""
+      url={Astro.url.pathname}
+      noIndex
+    >
+      <ServiceUnavailable
+        title="We could not load this magazine right now"
+        message="Something went wrong on our side. Please retry in a moment."
+        retryHref={Astro.url.pathname}
+      />
+    </Base>
+  )
+}

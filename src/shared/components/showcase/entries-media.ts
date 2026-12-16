@@ -5,7 +5,7 @@
  */
 import ImageViewerDemo from '../image-viewer/showcase-demo.astro'
 import Overlay from '../overlay/overlay.astro'
-import Picture from '../picture/picture.astro'
+import { pictureShowcaseEntries } from './entries-picture'
 import { SHOWCASE_SAMPLE_IMAGE } from './constants'
 import type { ShowcaseEntry } from './types'
 
@@ -100,44 +100,5 @@ export const mediaShowcaseEntries: readonly ShowcaseEntry[] = [
     ],
     stageClass: 'max-w-xl',
   },
-  {
-    slug: 'picture',
-    title: 'Picture',
-    owner: 'shared',
-    summary: 'LQIP blur-up image with explicit intrinsics; no layout shift.',
-    component: Picture,
-    fixture: {
-      imageUrl: SHOWCASE_SAMPLE_IMAGE,
-      smallImageUrl: SHOWCASE_SAMPLE_IMAGE,
-      alt: 'Sample artwork',
-      imageStyles: 'w-full h-full rounded-md',
-      aspectRatio: '427/600',
-    },
-    controls: [
-      { name: 'imageUrl', label: 'Image URL', kind: 'text' },
-      { name: 'smallImageUrl', label: 'Placeholder URL', kind: 'text' },
-      { name: 'alt', label: 'Alt text', kind: 'text' },
-      {
-        name: 'aspectRatio',
-        label: 'Aspect ratio',
-        kind: 'text',
-        placeholder: '427/600',
-      },
-      {
-        name: 'sizing',
-        label: 'Sizing',
-        kind: 'select',
-        options: ['fill', 'intrinsic'],
-      },
-      { name: 'isBanner', label: 'Banner (eager, 1920×1080)', kind: 'boolean' },
-    ],
-    presets: [
-      { label: 'poster', values: { aspectRatio: '427/600', sizing: 'fill' } },
-      {
-        label: 'banner',
-        values: { aspectRatio: '1920/1080', isBanner: 'true' },
-      },
-    ],
-    stageClass: 'max-w-xs',
-  },
+  ...pictureShowcaseEntries,
 ]

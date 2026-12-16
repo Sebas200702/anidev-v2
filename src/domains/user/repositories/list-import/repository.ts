@@ -7,6 +7,7 @@ import { db } from '@db/client'
 import { userAnimeList } from '@db/schemas/user-media'
 import { sql } from 'drizzle-orm'
 import { dbError } from '@shared/errors/db-errors'
+import { mapSequentially } from '@utils/sequential'
 import { IMPORT_CHUNK_SIZE } from '@user/constants'
 import type { ImportListResult, ImportListRow } from './types'
 
@@ -40,8 +41,17 @@ export const importListRepository = {
     try {
       return await db.transaction(async (tx) => {
         const result = { created: 0, updated: 0 }
-        for (let start = 0; start < rows.length; start += IMPORT_CHUNK_SIZE) {
-          const chunk = rows.slice(start, start + IMPORT_CHUNK_SIZE)
+        const chunks = Array.from(
+          { length: Math.ceil(rows.length / IMPORT_CHUNK_SIZE) },
+          (_, index) =>
+            rows.slice(
+              index * IMPORT_CHUNK_SIZE,
+              (index + 1) * IMPORT_CHUNK_SIZE
+            )
+        )
+        // Sequential on purpose: one transaction is one connection, and
+        // statements on it must not interleave.
+        await mapSequentially(chunks, async (chunk) => {
           const written = await tx
             .insert(userAnimeList)
             .values(
@@ -70,7 +80,7 @@ export const importListRepository = {
             if (inserted) result.created += 1
             else result.updated += 1
           }
-        }
+        })
         return result
       })
     } catch (error) {

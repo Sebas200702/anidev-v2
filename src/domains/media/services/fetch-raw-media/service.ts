@@ -7,6 +7,7 @@
 import { ErrorCodes } from '@shared/errors/codes'
 import { DomainError } from '@shared/errors/app-error'
 import { mediaServiceConfig } from '@media/config'
+import { isMediaPlaceholderUrl } from '@shared/utils/media-placeholder'
 import { isAllowedRawMime } from './allowed-mime'
 import { fetchMediaStream } from '@media/services/media-fetch'
 import { resolveMedia } from '@media/services/resolve-media'
@@ -17,6 +18,10 @@ import type { FetchedMediaStream } from '@media/services/media-fetch'
 export interface RawMediaStream extends FetchedMediaStream {
   src: string
 }
+
+/** Any placeholder (default or `/placeholders/{kind}.svg`) means no raw media. */
+const isPlaceholderSrc = (src: string): boolean =>
+  src === mediaServiceConfig.defaultPlaceholderUrl || isMediaPlaceholderUrl(src)
 
 /**
  * Resolves and streams raw media bytes for a semantic path.
@@ -54,19 +59,20 @@ export const fetchRawMedia = async (
   }
 
   const cachedMeta = await mediaCache.getRawMeta(mergedParams)
-  const src = cachedMeta?.src ?? null
+  const cachedSrc = cachedMeta?.src ?? null
+  const src = cachedSrc && !isPlaceholderSrc(cachedSrc) ? cachedSrc : null
 
   let media: MediaAsset
   if (src) {
     media = { id: 0, mediaType: params.mediaType, src, size: null }
   } else {
     media = await resolveMedia(mergedParams)
-    if (media.src !== mediaServiceConfig.defaultPlaceholderUrl) {
+    if (!isPlaceholderSrc(media.src)) {
       await mediaCache.setRawMeta(mergedParams, { src: media.src })
     }
   }
 
-  if (media.src === mediaServiceConfig.defaultPlaceholderUrl) {
+  if (isPlaceholderSrc(media.src)) {
     throw new DomainError(ErrorCodes.MEDIA_NOT_FOUND, 'Media not found', {
       params,
     })

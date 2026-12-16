@@ -92,6 +92,9 @@ describe('search-url catalogs', () => {
   it('validates sort per catalog', () => {
     expect(parse('/search/characters/sort-favorites').ok).toBe(true)
     expect(parse('/search/artists/sort-songs').ok).toBe(true)
+    for (const type of ['anime', 'manga', 'music']) {
+      expect(parse(`/search/${type}/sort-popularity`).ok).toBe(true)
+    }
     expect(parse('/search/characters/sort-score').ok).toBe(false)
     expect(parse('/search/staff/sort-relevance').ok).toBe(false)
   })

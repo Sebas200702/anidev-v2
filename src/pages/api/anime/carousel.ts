@@ -7,13 +7,15 @@
  *
  * **Authentication:** Public — no session required ({@link isPublicRoute} allowlists `/api/anime`).
  *
- * Returns the slides rendered by the home hero: the most popular anime that
- * have both a banner and a clear logo.
+ * Returns the slides rendered by the home hero: a random sample of popular
+ * anime that have both a banner and a clear logo, themed by a genre drawn on
+ * each request (sometimes narrowed to a year window). Two calls rarely match.
  *
  * @see {@link getAnimeCarouselSchema} — request validation schema
  * @see {@link animeCarouselResponseSchema} — response validation schema
- * @see {@link animeCarouselService.getCarouselItems} — slide builder
+ * @see {@link animeCarouselService.getCarousel} — slide builder
  */
+import { withPublicCache } from '@http/public-cache'
 import {
   animeCarouselResponseSchema,
   getAnimeCarouselSchema,
@@ -45,7 +47,8 @@ import type { APIRoute } from 'astro'
  *     season: string
  *   }>
  *   status: 200
- *   meta: {}
+ *   // Effective draw theme; `{}` when it fell back to plain popularity
+ *   meta: { theme: { genre?: string; years?: { from: number; to?: number } } }
  * }
  * ```
  *
@@ -63,17 +66,19 @@ import type { APIRoute } from 'astro'
  * curl "http://localhost:4321/api/anime/carousel"
  * ```
  */
-export const GET: APIRoute = withZodValidation(getAnimeCarouselSchema)(
-  withErrorHandling(
-    async () => {
-      const items = await animeCarouselService.getCarouselItems()
+export const GET: APIRoute = withPublicCache('SHORT')(
+  withZodValidation(getAnimeCarouselSchema)(
+    withErrorHandling(
+      async () => {
+        const { theme, items } = await animeCarouselService.getCarousel()
 
-      return {
-        data: items,
-        status: 200,
-        meta: {},
-      }
-    },
-    { responseSchema: animeCarouselResponseSchema }
+        return {
+          data: items,
+          status: 200,
+          meta: { theme },
+        }
+      },
+      { responseSchema: animeCarouselResponseSchema }
+    )
   )
 )

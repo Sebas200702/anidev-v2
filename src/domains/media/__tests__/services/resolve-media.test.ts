@@ -63,7 +63,7 @@ describe('resolveMedia', () => {
     expect(result).toEqual({ id: 1, src: 'real.jpg' })
   })
 
-  it('returns a placeholder asset when nothing matches', async () => {
+  it("returns the entity's placeholder when nothing matches", async () => {
     resolveAssets.mockResolvedValue([])
     mapFiltered.mockReturnValue([])
     mapIndexed.mockReturnValue(undefined)
@@ -73,7 +73,7 @@ describe('resolveMedia', () => {
     expect(result).toEqual({
       id: 0,
       mediaType: 'poster',
-      src: 'http://localhost/placeholder.webp',
+      src: '/placeholders/anime-poster.svg',
       size: MediaSize.LARGE,
     })
   })
@@ -94,6 +94,18 @@ describe('resolveMediaCandidates', () => {
     expect(result).toEqual([picked, first, last])
   })
 
+  it('appends the assets the source filter left out as last resort', async () => {
+    const tvdb = { id: 1, src: 'https://artworks.thetvdb.com/a.png' }
+    const custom = { id: 2, src: 'https://commons.wikimedia.org/b.png' }
+    resolveAssets.mockResolvedValue([tvdb, custom])
+    mapFiltered.mockReturnValue([custom])
+    mapIndexed.mockReturnValue(custom)
+
+    const result = await resolveMediaCandidates(path, 'custom')
+
+    expect(result).toEqual([custom, tvdb])
+  })
+
   it('returns only the placeholder when nothing matches', async () => {
     resolveAssets.mockResolvedValue([])
     mapFiltered.mockReturnValue([])
@@ -102,7 +114,7 @@ describe('resolveMediaCandidates', () => {
     const result = await resolveMediaCandidates(path)
 
     expect(result).toEqual([
-      expect.objectContaining({ src: 'http://localhost/placeholder.webp' }),
+      expect.objectContaining({ src: '/placeholders/anime-poster.svg' }),
     ])
   })
 })

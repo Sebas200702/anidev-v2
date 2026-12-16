@@ -4,7 +4,7 @@
  * @module domains/anime/__tests__/mappers/anime-details
  * @remarks
  * Covers taxonomy name flattening, poster/banner URL construction, the trailer fallback, and the
- * slug/url/watchUrl derivation. {@link buildMediaUrl} and `@/config` are mocked so the mapper is
+ * slug/url derivation. {@link buildMediaUrl} and `@/config` are mocked so the mapper is
  * exercised without loading the env-validated config. Follows the repo TDD/unit-test layout.
  */
 import { describe, expect, it, vi } from 'vitest'
@@ -54,11 +54,16 @@ describe('mapAnimeDetails', () => {
     expect(d.altImageText).toBe('Image for Naruto')
   })
 
-  it('derives slug, canonical url, and watch url', () => {
+  it('derives slug and canonical url, and emits no watch url', () => {
     const d = mapAnimeDetails(baseInput())
     expect(d.slug).toBe('naruto')
     expect(d.url).toBe('https://anidev.test/anime/20/naruto')
-    expect(d.watchUrl).toBe('https://anidev.test/anime/20/watch')
+    expect(d).not.toHaveProperty('watchUrl')
+  })
+
+  it('emits the slugless canonical url without a trailing slash', () => {
+    const d = mapAnimeDetails(baseInput({ title: '!!!' }))
+    expect(d.url).toBe('https://anidev.test/anime/20')
   })
 
   it('applies defaults for missing year, status, and synopsis', () => {

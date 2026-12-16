@@ -3,6 +3,10 @@
  *
  * @module domains/anime/utils
  */
+export {
+  buildAnimeFeatureView,
+  type AnimeFeatureView,
+} from './anime-feature-view'
 export { hasSearchIntent } from './search-intent'
 export {
   type AnimeDetailSections,
@@ -13,7 +17,7 @@ export {
   type AnimePageResolution,
   resolveAnimePage,
 } from './resolve-anime-page'
-export { formatPersonName } from './person-name'
+export { rotateCarouselItem, rotateFeature } from './rotate-artwork'
 export {
   ANIME_DETAIL_TABS,
   ANIME_TAB_SWAPPED_EVENT,

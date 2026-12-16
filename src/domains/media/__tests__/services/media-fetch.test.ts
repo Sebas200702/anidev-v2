@@ -282,7 +282,7 @@ describe('fetchMediaStream', () => {
     }
   )
 
-  it.each(['bytes=0-99', 'bytes=100-', 'bytes=-500', 'bytes=0-9,20-29'])(
+  it.each(['bytes=0-99', 'bytes=-500', 'bytes=0-9,20-29'])(
     'forwards valid Range %s',
     async (range) => {
       fetchMock.mockResolvedValue({
@@ -296,6 +296,66 @@ describe('fetchMediaStream', () => {
       expect(fetchMock.mock.calls[0][1].headers.Range).toBe(range)
     }
   )
+
+  it('narrows an open-ended Range to the byte budget and relays the 206', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 206,
+      url: 'https://cdn.example/clip.mp4',
+      headers: new Headers({
+        'content-type': 'video/mp4',
+        'content-range': 'bytes 0-8388607/52000000',
+        'content-length': '8388608',
+      }),
+      body: streamOf([1]),
+    })
+
+    const result = await fetchMediaStream('https://cdn.example/clip.mp4', {
+      range: 'bytes=0-',
+    })
+
+    expect(fetchMock.mock.calls[0][1].headers.Range).toBe('bytes=0-8388607')
+    expect(result.status).toBe(206)
+    expect(result.contentRange).toBe('bytes 0-8388607/52000000')
+  })
+
+  it('retries a transient upstream 503 once before failing', async () => {
+    const ok = {
+      ok: true,
+      status: 206,
+      url: 'https://cdn.example/clip.mp4',
+      headers: new Headers({ 'content-type': 'video/mp4' }),
+      body: streamOf([1]),
+    }
+    fetchMock
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 503,
+        statusText: 'Service Unavailable',
+        url: 'https://cdn.example/clip.mp4',
+        headers: new Headers(),
+      })
+      .mockResolvedValueOnce(ok)
+    const result = await fetchMediaStream('https://cdn.example/clip.mp4', {
+      range: 'bytes=0-99',
+    })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(result.status).toBe(206)
+  })
+
+  it('gives up after the single retry', async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 503,
+      statusText: 'Service Unavailable',
+      url: 'https://cdn.example/clip.mp4',
+      headers: new Headers(),
+    })
+    await expect(
+      fetchMediaStream('https://cdn.example/clip.mp4', { range: 'bytes=0-99' })
+    ).rejects.toMatchObject({ code: ErrorCodes.EXTERNAL_API_ERROR })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
 
   it('propagates an upstream 416 as RANGE_NOT_SATISFIABLE', async () => {
     fetchMock.mockResolvedValue({

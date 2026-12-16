@@ -114,13 +114,13 @@ describe('episode payload schemas', () => {
   const validPlayback = {
     sub: [
       {
-        id: 42,
+        id: '42.sun.sub',
         provider: 'sun',
         serverName: 'VidSrc',
         format: 'hls',
         quality: '1080p',
         priority: 10,
-        url: `/api/stream/42/1700086400/${validHmac}`,
+        url: `/api/stream/42.sun.sub/1700086400/${validHmac}`,
         audioLanguage: 'ja',
         subtitleType: 'softsub',
         hardsubLanguage: null,
@@ -133,11 +133,16 @@ describe('episode payload schemas', () => {
         id: 7,
         language: 'en',
         label: 'English',
-        url: `/api/stream/42/1700086400/${validHmac}/vtt/zTlM7GtoUrCgk4IJEESVkQ`,
+        url: `/api/stream/42.sun.sub/1700086400/${validHmac}/vtt/zTlM7GtoUrCgk4IJEESVkQ`,
       },
     ],
     languages: [
-      { kind: 'sub', language: 'en', label: 'English', sources: [42] },
+      {
+        kind: 'sub',
+        language: 'en',
+        label: 'English',
+        sources: ['42.sun.sub'],
+      },
     ],
   }
 
@@ -194,15 +199,33 @@ describe('episode payload schemas', () => {
       kind: 'dub',
       language: 'es-419',
       label: 'Español',
-      sources: [1],
+      sources: ['1.sun.sub'],
     }
 
     expect(parse([valid])).toBe(true)
     expect(parse([{ ...valid, kind: 'hardsub' }])).toBe(true)
     expect(parse([{ ...valid, kind: 'sub' }])).toBe(true)
     expect(parse([{ ...valid, kind: 'raw' }])).toBe(false)
-    expect(parse([{ ...valid, sources: [0] }])).toBe(false)
+    expect(parse([{ ...valid, sources: [''] }])).toBe(false)
     expect(parse([{ ...valid, label: '' }])).toBe(false)
+  })
+
+  it('accepts only a signed same-origin storyboard URL on a source', () => {
+    const parse = (thumbnailsUrl: string) =>
+      animeEpisodeDetailSchema.safeParse({
+        ...base,
+        synopsis: null,
+        playback: {
+          ...emptyPlayback,
+          sub: [{ ...validPlayback.sub[0], thumbnailsUrl }],
+        },
+      }).success
+    expect(
+      parse(
+        `/api/stream/42.sun.sub/1700086400/${validHmac}/sb/zTlM7GtoUrCgk4IJEESVkQ`
+      )
+    ).toBe(true)
+    expect(parse('https://echomeadow.glowmoon.top/a/x.jpeg')).toBe(false)
   })
 
   it('rejects raw upstream URLs in playback sources and subtitles', () => {

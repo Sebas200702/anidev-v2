@@ -78,6 +78,19 @@ export const userProfileSchema = z.object({
 })
 
 /**
+ * Public view of a profile served to everyone but its owner: no last name,
+ * birthday, gender, preferences or history.
+ *
+ * @see {@link userPolicies.canViewUserIdentity}
+ */
+export const publicUserProfileSchema = userProfileSchema.pick({
+  id: true,
+  avatar: true,
+  banner: true,
+  name: true,
+})
+
+/**
  * Validates the API response wrapping a user profile.
  *
  * @returns A Zod schema for `{ data: UserProfile, ... }` API envelope
@@ -93,8 +106,12 @@ export const userProfileSchema = z.object({
  * })
  * ```
  */
-export const userProfileResponseSchema =
-  createApiResponseSchema(userProfileSchema)
+export const userProfileResponseSchema = createApiResponseSchema(
+  // Owner payload first: the public view fails it (no `lastName`) and falls
+  // through to the narrower schema, strict so that an invalid owner payload
+  // (extra identity fields) is rejected rather than silently stripped.
+  z.union([userProfileSchema, publicUserProfileSchema.strict()])
+)
 
 /**
  * Validates route parameters for user profile requests.

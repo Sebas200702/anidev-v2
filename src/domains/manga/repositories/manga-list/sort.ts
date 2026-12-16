@@ -24,6 +24,7 @@ const sortColumn = {
   score: manga.score,
   year: manga.year,
   title: manga.title,
+  popularity: manga.members,
 } satisfies Record<MangaSortField, unknown>
 
 const titles = (): SQL[] => [

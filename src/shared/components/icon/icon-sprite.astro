@@ -1,0 +1,14 @@
+---
+/**
+ * IconSprite — the `<symbol>` definitions every {@link Icon} references.
+ *
+ * @module shared/components/icon/icon-sprite
+ * @remarks Rendered once per page by the base layout, hidden and out of
+ * the layout flow (not `display: none`, which some engines skip for `<use>`).
+ */
+import { renderSpriteSymbols } from './util'
+---
+
+<svg aria-hidden="true" focusable="false" class="pointer-events-none absolute size-0 overflow-hidden">
+  <Fragment set:html={renderSpriteSymbols()} />
+</svg>

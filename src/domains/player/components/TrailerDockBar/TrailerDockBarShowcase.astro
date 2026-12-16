@@ -1,0 +1,27 @@
+---
+/**
+ * TrailerDockBarShowcase — static render of the docked trailer bar for
+ * `/showcase`.
+ *
+ * @module domains/player/components/TrailerDockBar/TrailerDockBarShowcase
+ */
+import { TrailerDockBarView } from './TrailerDockBarView'
+import type { TrailerDockBarViewProps } from './TrailerDockBarView'
+
+type Props = Omit<
+  TrailerDockBarViewProps,
+  'onToggle' | 'onSeek' | 'onToggleMute' | 'onFullscreen' | 'onSettings'
+>
+
+const props = Astro.props as Props
+const noop = () => {}
+---
+
+<TrailerDockBarView
+  {...props}
+  onToggle={noop}
+  onSeek={noop}
+  onToggleMute={noop}
+  onFullscreen={noop}
+  onSettings={noop}
+/>

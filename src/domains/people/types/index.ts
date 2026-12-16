@@ -6,10 +6,8 @@
 import type { z } from 'zod'
 import type {
   CAST_ROLES,
-  CHARACTER_SEARCH_ROLES,
   PEOPLE_MEDIA,
   PEOPLE_SEARCH_SORTS,
-  PERSON_SEARCH_KINDS,
 } from '@people/constants'
 import type {
   characterAppearanceSchema,
@@ -34,8 +32,6 @@ export type PeopleSearchQuery = z.infer<typeof peopleSearchQuerySchema>
 export type PeoplePage = { page: number; limit: number }
 
 export type PeopleSearchSort = (typeof PEOPLE_SEARCH_SORTS)[number]
-export type CharacterSearchRole = (typeof CHARACTER_SEARCH_ROLES)[number]
-export type PersonSearchKind = (typeof PERSON_SEARCH_KINDS)[number]
 /** Character search: optional `query` (browse) plus filters and sort. */
 export type CharacterSearchQuery = z.infer<typeof characterSearchQuerySchema>
 /** Staff search: optional `query` (browse) plus filters and sort. */
@@ -59,4 +55,17 @@ export type PersonCard = z.infer<typeof personCardSchema>
 export type PersonProfile = z.infer<typeof personProfileSchema>
 export type PersonVoice = z.infer<typeof personVoiceSchema>
 export type PersonCredit = z.infer<typeof personCreditSchema>
+/** Anime of a person per decade (`decade` is its first year: 2010). */
+type PersonDecade = { decade: number; count: number }
+/** Aggregates behind a person page, from the catalog. */
+export type PersonStats = {
+  /** Distinct anime where the voiced characters appear. */
+  voicedAnime: number
+  animeByDecade: PersonDecade[]
+  positions: { name: string; count: number }[]
+  languages: { language: string; count: number }[]
+  alternativeNames: string[]
+}
+/** Works a character appears in, per medium. */
+export type AppearanceCounts = Record<PeopleMedium, number>
 export type * from './rows'

@@ -4,9 +4,9 @@
  * @module domains/user/repositories/playlist/types
  */
 
-export type PlaylistOwnerKind = 'user' | 'system'
+type PlaylistOwnerKind = 'user' | 'system'
 
-export type PlaylistVisibility = 'private' | 'unlisted' | 'published'
+type PlaylistVisibility = 'private' | 'unlisted' | 'published'
 
 export interface PlaylistRow {
   id: number

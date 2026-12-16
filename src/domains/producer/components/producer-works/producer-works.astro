@@ -1,0 +1,65 @@
+---
+/**
+ * ProducerWorks — the paged full list of a studio's anime or a magazine's
+ * series (the Anime / Series tab).
+ *
+ * @module domains/producer/components/producer-works
+ * @remarks
+ * Anime render as {@link AnimeCard}s and manga as {@link SearchBookCard}s in
+ * one auto-fill grid. Paging is server-side: every page is a real link
+ * (`?page=N`, crawlable, no JavaScript), the current one carries
+ * `aria-current`.
+ *
+ * @example
+ * ```astro
+ * <ProducerWorks title="Anime" kind="anime" anime={list} page={2}
+ *   pageCount={6} total={142} path="/studio/2/kyoto-animation/anime" />
+ * ```
+ */
+import AnimeCard from '@anime/components/anime-card/anime-card.astro'
+import { DETAIL_CARD_GRID } from '@anime/utils/anime-detail-tab'
+import type { AnimeCard as AnimeCardData } from '@anime/types'
+import { EntitySection } from '@components/entity-page'
+import type { MangaCard } from '@manga/types'
+import { SearchBookCard } from '@search/components/search-book-card'
+import { mapMangaListRows } from '@search/mappers/search-result-row'
+import ProducerPagination from './producer-pagination.astro'
+
+interface Props {
+  title: string
+  kind: 'anime' | 'manga'
+  anime?: AnimeCardData[]
+  manga?: MangaCard[]
+  /** Current 1-based page. */
+  page: number
+  pageCount: number
+  /** Works of every page, for the count. */
+  total: number
+  /** Tab path without query, the base of the page links. */
+  path: string
+}
+
+const { title, kind, anime = [], manga = [], page, pageCount, total, path } =
+  Astro.props as Props
+const rows = mapMangaListRows(manga)
+---
+
+<EntitySection id="works" title={title}>
+  <p slot="meta" class="plate-label">{total.toLocaleString('en-US')} {kind === 'anime' ? 'anime' : 'series'}</p>
+  <ul class:list={['grid gap-x-4 gap-y-8', DETAIL_CARD_GRID.poster.full]}>
+    {
+      kind === 'anime'
+        ? anime.map((card) => (
+            <li class="min-w-0 [&>article]:max-w-none">
+              <AnimeCard anime={card} />
+            </li>
+          ))
+        : rows.map((row) => (
+            <li class="min-w-0 [&>article]:max-w-none">
+              <SearchBookCard row={row} />
+            </li>
+          ))
+    }
+  </ul>
+  <ProducerPagination page={page} pageCount={pageCount} total={total} path={path} />
+</EntitySection>

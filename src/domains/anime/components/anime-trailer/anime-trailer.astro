@@ -1,0 +1,36 @@
+---
+/**
+ * AnimeTrailer — the overview's trailer section, a docked player.
+ *
+ * @module domains/anime/components/anime-trailer
+ * @remarks
+ * Renders a {@link PlayerDock} with the anime's own banner as the facade, so
+ * the page makes no request to YouTube until the user presses play (the
+ * caption at the bottom of the frame says so). The persistent shell docks the trailer here; a
+ * trailer playing elsewhere keeps going and shows the plain "Play trailer" overlay. The
+ * queue is not a side column on this page: it opens as the drawer.
+ *
+ * The frame is capped at 53rem wide (16:9 gives about 480px tall) and
+ * centered, so a wide column never makes the player taller than that.
+ *
+ * @example
+ * ```astro
+ * <AnimeTrailer item={trailerItem} />
+ * ```
+ */
+import { DetailSection } from '@anime/components/detail-section'
+import { PlayerDock } from '@player/components/PlayerDock'
+import type { TrailerItem } from '@player/types'
+
+interface Props {
+  item: TrailerItem
+}
+
+const { item } = Astro.props as Props
+---
+
+<DetailSection id="trailer" title="Trailer">
+  <div class="mx-auto flex w-full max-w-[53rem] flex-col gap-3">
+    <PlayerDock item={item} isQueueHidden />
+  </div>
+</DetailSection>

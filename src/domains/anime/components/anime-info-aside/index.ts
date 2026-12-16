@@ -8,7 +8,7 @@ export { default as AnimeInfoAside } from './anime-info-aside.astro'
 export {
   buildInfoRows,
   formatAiredRange,
-  getGenreLinks,
+  getTagLinks,
   getStudioLinks,
 } from './helpers'
 export type { InfoLink, InfoRow } from './types'

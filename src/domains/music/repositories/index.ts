@@ -11,6 +11,8 @@
  */
 
 export { animeMusicRepository } from './anime-music'
+export { artistAnimeRepository } from './artist-anime'
+export { artistDetailRepository } from './artist-detail'
 export { artistSearchRepository } from './artist-search'
 export { buildMusicListFilters, musicListRepository } from './music-list'
 export { musicRelationRepository } from './music-relation'

@@ -90,6 +90,7 @@ export const makeMusicTrail = (
     play.setAttribute('aria-label', `Play ${title}`)
     play.setAttribute('aria-pressed', 'false')
     play.dataset.qsPlay = audioUrl
+    play.dataset.qsTitle = title
     play.append(
       makeIcon(
         ICON_PATHS.play,

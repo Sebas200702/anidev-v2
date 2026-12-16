@@ -4,8 +4,9 @@
  * @module domains/manga/mappers
  */
 import { config } from '@/config'
-import { normalizeString } from '@utils/string/normalize-string-util'
+import { buildCatalogHref, buildCatalogSlug } from '@utils/entity-route'
 import { buildMediaUrl } from '@media/mappers/media-url'
+import { MANGA_NO_SYNOPSIS } from '@manga/constants'
 import type { MangaCard, MangaDB, MangaDetails } from '@manga/types'
 import {
   mapMangaCast,
@@ -78,11 +79,7 @@ export const mapMangaDetails = ({
   related,
   externalLinks,
 }: MapMangaDetailsInput): MangaDetails => {
-  const slug = normalizeString({
-    string: work.title,
-    separator: '-',
-    toLowerCase: true,
-  })
+  const slug = buildCatalogSlug(work.title)
   return {
     malId: work.malId,
     title: work.title,
@@ -94,7 +91,7 @@ export const mapMangaDetails = ({
     chapters: work.chapters ?? null,
     volumes: work.volumes ?? null,
     score: work.score ?? null,
-    synopsis: work.synopsis ?? 'No synopsis available.',
+    synopsis: work.synopsis ?? MANGA_NO_SYNOPSIS,
     background: work.background ?? '',
     serialization: work.serialization ?? null,
     countryOfOrigin: work.countryOfOrigin ?? null,
@@ -104,6 +101,11 @@ export const mapMangaDetails = ({
     publishedTo: work.publishedTo
       ? work.publishedTo.toISOString().slice(0, 10)
       : null,
+    source: work.source ?? null,
+    members: work.members ?? null,
+    favorites: work.favorites ?? null,
+    scoredBy: work.scoredBy ?? null,
+    popularityRank: work.popularityRank ?? null,
     genres: genres.map((g) => g.name),
     themes: themes.map((t) => t.name),
     demographics: demographics.map((d) => d.name),
@@ -152,7 +154,7 @@ export const mapMangaDetails = ({
       type: l.type,
     })),
     slug,
-    url: `${config.baseUrl}/manga/${work.malId}/${slug}`,
+    url: `${config.baseUrl}${buildCatalogHref('manga', work.malId, work.title)}`,
     altImageText: work.title,
   }
 }

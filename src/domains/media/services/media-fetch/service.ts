@@ -1,11 +1,13 @@
 /**
  * @module domains/media/services/media-fetch/service
- * @remarks Fetches remote media assets over HTTP with browser-like headers for upstream CDN
- * compatibility. Used by {@link mediaService.fetchImageBuffer} in the optimization pipeline.
+ * @remarks Fetches remote media assets over HTTP with per-host headers
+ * ({@link upstreamHeaders}) for upstream CDN compatibility. Used by {@link mediaService.fetchImageBuffer} in the optimization pipeline.
  */
 import { ErrorCodes } from '@shared/errors/codes'
 import { DomainError, InfraError } from '@shared/errors/app-error'
 import { MEDIA_FETCH_HANDSHAKE_TIMEOUT_MS } from '@media/constants'
+import { upstreamHeaders } from './headers'
+import { clampRange } from './range'
 import { fetchFollowingSafeRedirects } from './redirects'
 import type {
   FetchMediaOptions,
@@ -14,7 +16,12 @@ import type {
 } from './types'
 
 /** Maximum proxied raw payload in bytes (25 MiB). */
-export const MAX_RAW_MEDIA_BYTES = 25 * 1024 * 1024
+const MAX_RAW_MEDIA_BYTES = 25 * 1024 * 1024
+
+/** Upstream statuses worth one retry. */
+const TRANSIENT_STATUSES = new Set([502, 503, 504])
+
+const RETRY_DELAY_MS = 250
 
 const RANGE_SPEC = String.raw`(?:\d+-\d*|-\d+)`
 
@@ -176,13 +183,7 @@ export const fetchMediaAsset = async (
   try {
     const response = await fetchFollowingSafeRedirects(mediaUrl, {
       signal: signal ?? AbortSignal.timeout(8000),
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        Accept: accept,
-        'Accept-Encoding': 'gzip, deflate, br',
-        Referer: 'https://myanimelist.net/',
-      },
+      headers: upstreamHeaders(mediaUrl, accept),
     })
 
     if (!response.ok) {
@@ -220,8 +221,10 @@ export const fetchMediaAsset = async (
 /**
  * Streams a remote media resource without buffering the full payload.
  *
- * @remarks Forwards an optional `Range` header upstream and propagates a `206`
- * partial response (status, `Content-Range`, `Content-Length`). Enforces
+ * @remarks Forwards an optional `Range` header upstream, narrowed to
+ * `MEDIA_RANGE_BUDGET_BYTES` (`clampRange`) so a large file streams as a
+ * chain of `206` chunks, and propagates the partial response (status,
+ * `Content-Range`, `Content-Length`). Enforces
  * {@link MAX_RAW_MEDIA_BYTES} twice: a declared `content-length` over budget
  * aborts with a typed {@link InfraError} before streaming, and a counting
  * transform aborts mid-stream when an unknown-length body exceeds it.
@@ -244,20 +247,25 @@ export const fetchMediaStream = async (
 ): Promise<FetchedMediaStream> => {
   if (range) assertValidRangeHeader(range)
   try {
-    const response = await fetchWithHandshakeTimeout(
-      mediaUrl,
-      {
-        headers: {
-          'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-          Accept: accept,
-          'Accept-Encoding': 'gzip, deflate, br',
-          Referer: 'https://myanimelist.net/',
-          ...(range ? { Range: range } : {}),
+    const request = () =>
+      fetchWithHandshakeTimeout(
+        mediaUrl,
+        {
+          headers: {
+            ...upstreamHeaders(mediaUrl, accept),
+            ...(range ? { Range: clampRange(range) } : {}),
+          },
         },
-      },
-      signal
-    )
+        signal
+      )
+    let response = await request()
+    // Anime CDNs shed load with a short 502/503/504 now and then; one quick
+    // retry keeps a seek or a mode switch from failing for good.
+    if (TRANSIENT_STATUSES.has(response.status)) {
+      await response.body?.cancel().catch(() => {})
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS))
+      response = await request()
+    }
 
     if (response.status === 416) {
       throw new DomainError(

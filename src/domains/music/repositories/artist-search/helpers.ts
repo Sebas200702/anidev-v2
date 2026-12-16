@@ -7,24 +7,25 @@ import { artist } from '@db/schemas/artist'
 import { music } from '@db/schemas/music'
 import {
   relevanceOrderSql,
+  searchContainsSql,
   textMatchTierSql,
   textSimilaritySql,
 } from '@lib/db/text-rank'
 import { musicIdsOnProvidersSql } from '@music/repositories/music-list/filters'
 import type { ArtistSearchFilters } from '@music/types'
-import { containsLike } from '@shared/utils/string'
-import { and, asc, ilike, inArray, sql, type SQL } from 'drizzle-orm'
+import { and, asc, inArray, sql, type SQL } from 'drizzle-orm'
 
 /**
  * Name condition of the search.
  *
  * @param query - Raw search term
- * @returns `ILIKE` contains (wildcards escaped), or `undefined` in browse
- *   mode (absent or blank term)
+ * @returns Folded contains (`search_fold()` on both sides: accents, case,
+ *   punctuation; wildcards escaped), or `undefined` in browse mode (absent
+ *   or blank term)
  */
 export const artistNameMatchSql = (query?: string): SQL | undefined => {
   const term = query?.trim()
-  return term ? ilike(artist.name, containsLike(term)) : undefined
+  return term ? searchContainsSql(artist.name, term) : undefined
 }
 
 /**

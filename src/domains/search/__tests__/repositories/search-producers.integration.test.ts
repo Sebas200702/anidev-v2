@@ -27,24 +27,33 @@ describe.skipIf(!enabled)('searchProducersRepository (integration)', () => {
   const magazines = async (query: string) =>
     (await repo.getMagazines({ query, ...page })).map(({ name }) => name)
 
-  it('names a merged id after its anime company, never its magazine', async () => {
+  it('names a merged id after its anime company, never its magazine', async (context) => {
     const mappa = await studios('mappa')
-    if (mappa.length === 0) return
+    if (mappa.length === 0) {
+      context.skip()
+      return
+    }
     expect(mappa).toContain('MAPPA')
     expect(mappa).not.toContain('Comic Unreal')
     expect(await studios('big comic original')).toEqual([])
   })
 
-  it('finds magazines by magazine titles only', async () => {
+  it('finds magazines by magazine titles only', async (context) => {
     const lala = await magazines('lala')
-    if (lala.length === 0) return
+    if (lala.length === 0) {
+      context.skip()
+      return
+    }
     expect(lala).toContain('LaLa')
     expect(await magazines('madhouse')).toEqual([])
   })
 
-  it('browses studios by title count and narrows them with filters', async () => {
+  it('browses studios by title count and narrows them with filters', async (context) => {
     // The E2E seed holds a few studios but not MAPPA's catalog.
-    if ((await studios('mappa')).length === 0) return
+    if ((await studios('mappa')).length === 0) {
+      context.skip()
+      return
+    }
     const browse = await repo.getStudios(page)
     const works = browse.map((row) => row.works)
     expect(works).toEqual([...works].sort((a, b) => b - a))
@@ -62,9 +71,12 @@ describe.skipIf(!enabled)('searchProducersRepository (integration)', () => {
     expect(total).toBeGreaterThanOrEqual(filtered.length)
   })
 
-  it('scopes studio titles and role to the requested roles', async () => {
+  it('scopes studio titles and role to the requested roles', async (context) => {
     const [studio] = await repo.getStudios({ ...page, query: 'mappa' })
-    if (!studio) return
+    if (!studio) {
+      context.skip()
+      return
+    }
     const scoped = await repo.getStudios({
       ...page,
       query: 'mappa',
@@ -76,9 +88,12 @@ describe.skipIf(!enabled)('searchProducersRepository (integration)', () => {
     ).toBeLessThan(studio.works)
   })
 
-  it('browses magazines and keeps only active ones on request', async () => {
+  it('browses magazines and keeps only active ones on request', async (context) => {
     // The E2E seed holds no active magazine; only the MAL catalog does.
-    if ((await magazines('lala')).length === 0) return
+    if ((await magazines('lala')).length === 0) {
+      context.skip()
+      return
+    }
     const all = await repo.countMagazines(page)
     const active = await repo.countMagazines({ ...page, active: true })
     expect(active).toBeGreaterThan(0)

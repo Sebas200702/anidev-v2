@@ -1,0 +1,1 @@
+export { mapSequentially } from './util'

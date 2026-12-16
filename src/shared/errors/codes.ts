@@ -105,6 +105,15 @@ export const ErrorCodes = {
   /** Reorder ids are not a permutation of the playlist tracks — HTTP 400. */
   PLAYLIST_REORDER_INVALID: 'PLAYLIST_REORDER_INVALID',
 
+  /** Party room does not exist (or its code is unknown) — HTTP 404. */
+  PARTY_ROOM_NOT_FOUND: 'PARTY_ROOM_NOT_FOUND',
+  /** Party room was closed and no longer accepts members — HTTP 409. */
+  PARTY_ROOM_CLOSED: 'PARTY_ROOM_CLOSED',
+  PARTY_MEMBER_NOT_FOUND: 'PARTY_MEMBER_NOT_FOUND',
+  PARTY_STALE_REVISION: 'PARTY_STALE_REVISION',
+  PARTY_COMMAND_IN_PROGRESS: 'PARTY_COMMAND_IN_PROGRESS',
+  PARTY_QUEUE_INVALID: 'PARTY_QUEUE_INVALID',
+
   /** Character referenced by anime join table does not exist — HTTP 400. */
   ANIME_CHARACTER_NOT_FOUND: 'ANIME_CHARACTER_NOT_FOUND',
 
@@ -119,8 +128,10 @@ export const ErrorCodes = {
   SIGNATURE_INVALID: 'SIGNATURE_INVALID',
   /** Streaming not configured on this deployment (no signing secret) — HTTP 404. */
   STREAM_NOT_CONFIGURED: 'STREAM_NOT_CONFIGURED',
-  /** No `episode_source` row for the signed serial id — HTTP 404. */
+  /** No cached source for the signed source ref — HTTP 404. */
   STREAM_SOURCE_NOT_FOUND: 'STREAM_SOURCE_NOT_FOUND',
+  /** Upstream subtitle file answered 4xx (gone or forbidden); retrying cannot help — HTTP 404. */
+  STREAM_SUBTITLE_UNAVAILABLE: 'STREAM_SUBTITLE_UNAVAILABLE',
   /** Sealed stream payload is corrupt or not an absolute http(s) URL — HTTP 400. */
   STREAM_SOURCE_INVALID: 'STREAM_SOURCE_INVALID',
   /** Upstream host is not in the streaming allow-list (SSRF guard) — HTTP 400. */

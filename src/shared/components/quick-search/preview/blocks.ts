@@ -8,6 +8,7 @@
  * skipped, so whatever is left moves up.
  */
 import { make } from '../dom'
+import { buildCatalogHref } from '@utils/entity-route'
 import { flipName } from '@utils/preview-facts'
 import {
   makeChevron,
@@ -33,7 +34,8 @@ type Block<Type extends QuickSearchType> = (
   preview: PreviewOf<Type>
 ) => (Node | false | null | undefined | '')[]
 
-const animeHref = ({ malId }: PreviewWork) => `/anime/${malId}`
+const animeHref = ({ malId, title }: PreviewWork) =>
+  buildCatalogHref('anime', malId, title)
 const mangaHref = ({ title }: PreviewWork) =>
   buildFullSearchHref(title, 'manga')
 const toItems = (works: PreviewWork[], href: (work: PreviewWork) => string) =>
@@ -120,7 +122,7 @@ export const makeBlock = (
   extra: QuickSearchPreview | 'loading' | undefined
 ): Node[] => {
   if (extra === 'loading') return [makeSkeleton()]
-  if (!extra || extra.type !== type) return []
+  if (extra?.type !== type) return []
   return (blocksByType[type] as Block<typeof type>)(extra as never).filter(
     (node): node is Node => node instanceof Node
   )

@@ -3,8 +3,6 @@
  *
  * @module domains/music/repositories/music-list/sort
  */
-import { anime } from '@db/schemas/anime'
-import { animeMusic } from '@db/schemas/anime-entity-relations'
 import { music } from '@db/schemas/music'
 import {
   INDIRECT_MATCH_TIER,
@@ -16,11 +14,11 @@ import type { MusicListFilters } from '@music/types'
 import { asc, sql, type SQL } from 'drizzle-orm'
 import { musicTitleMatchSql } from './filters'
 
-/** Members of the most popular anime the theme belongs to. */
-const themePopularitySql = (): SQL =>
-  sql`(SELECT max(${anime.members}) FROM ${animeMusic}
-    INNER JOIN ${anime} ON ${anime.malId} = ${animeMusic.animeId}
-    WHERE ${animeMusic.musicId} = ${music.id})`
+/**
+ * Members of the most popular anime the theme belongs to: the stored
+ * `music.popularity` (`music_popularity_value`, kept by database triggers).
+ */
+const themePopularitySql = (): SQL => sql`${music.popularity}`
 
 /** Search ranking of `term`, or `undefined` when nothing searchable is left. */
 const relevanceSql = (term: string): SQL[] | undefined => {
@@ -49,6 +47,7 @@ const relevanceSql = (term: string): SQL[] | undefined => {
  * |--------|-------|
  * | `year` | newest `release_date` first, undated themes last |
  * | `title` | alphabetical title, blank or untitled themes last |
+ * | `popularity` | members of the theme's most popular anime, unknown last |
  * | `relevance` / absent | search ranking with a query, else stable `id` |
  *
  * The search ranking puts themes whose title matches by their tier
@@ -63,6 +62,9 @@ export const buildMusicListSort = ({
 }: Pick<MusicListFilters, 'query' | 'sort'>): SQL[] => {
   if (sort === 'year') {
     return [sql`${music.releaseDate} desc nulls last`, asc(music.id)]
+  }
+  if (sort === 'popularity') {
+    return [sql`${themePopularitySql()} desc nulls last`, asc(music.id)]
   }
   if (sort === 'title') {
     // Blank titles sort with the untitled ones, after every real title.

@@ -7,6 +7,7 @@
  *
  * @see {@link characterService.getAppearances}
  */
+import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
@@ -25,7 +26,7 @@ type Validated = { params: { malId: number }; query: PeoplePage }
  * main roles first.
  *
  * @remarks
- * **Item:** `{ medium: 'anime' | 'manga', malId, title, role: 'main' | 'supporting' | 'background', imageUrl }`
+ * **Item:** `{ medium: 'anime' | 'manga', malId, title, role: 'Main' | 'Supporting' | 'Background', imageUrl }`
  *
  * **Errors:** `400 VALIDATION_ERROR`, `404 CHARACTER_NOT_FOUND`.
  *
@@ -34,22 +35,22 @@ type Validated = { params: { malId: number }; query: PeoplePage }
  * curl "http://localhost:4321/api/characters/417/appearances?page=1"
  * ```
  */
-export const GET: APIRoute = withZodValidation(
-  characterAppearancesRequestSchema
-)(
-  withErrorHandling(
-    async ({ validated }: APIContext & { validated: Validated }) => {
-      const { params, query } = validated
-      const { value, isStale } = await characterService.getAppearances(
-        params.malId,
-        query
-      )
-      return {
-        data: value.list,
-        status: 200,
-        meta: buildPageMeta(query, value.total, isStale),
-      }
-    },
-    { responseSchema: characterAppearancesResponseSchema }
+export const GET: APIRoute = withPublicCache('LONG')(
+  withZodValidation(characterAppearancesRequestSchema)(
+    withErrorHandling(
+      async ({ validated }: APIContext & { validated: Validated }) => {
+        const { params, query } = validated
+        const { value, isStale } = await characterService.getAppearances(
+          params.malId,
+          query
+        )
+        return {
+          data: value.list,
+          status: 200,
+          meta: buildPageMeta(query, value.total, isStale),
+        }
+      },
+      { responseSchema: characterAppearancesResponseSchema }
+    )
   )
 )
