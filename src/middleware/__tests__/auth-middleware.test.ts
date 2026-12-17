@@ -92,7 +92,7 @@ describe('onRequest', () => {
     )) as Response
 
     expect(anonymous.headers.get('Cache-Control')).toContain('s-maxage=3600')
-    expect(signedIn.headers.get('Cache-Control')).toBeNull()
+    expect(signedIn.headers.get('Cache-Control')).toBe('private, no-store')
   })
 
   it('clears the session and skips resolution on login', async () => {

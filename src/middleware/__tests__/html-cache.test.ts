@@ -26,19 +26,19 @@ const anon = (
 const cacheControl = (res: Response) => res.headers.get('Cache-Control')
 
 describe('applyHtmlCache', () => {
-  it('makes an anonymous catalog page public with the LONG profile', () => {
+  it('makes an anonymous catalog page edge-cacheable without browser caching', () => {
     const res = applyHtmlCache(html(), anon('/anime/1/naruto'))
 
     expect(cacheControl(res)).toBe(
-      'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
+      'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400'
     )
   })
 
   it.each(['/manga/123', '/manga/123/slug', '/manga/123/slug/characters'])(
-    'caches the manga detail path %s with the LONG profile',
+    'caches the manga detail path %s at the edge without browser caching',
     (pathname) => {
       expect(cacheControl(applyHtmlCache(html(), anon(pathname)))).toBe(
-        'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
+        'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400'
       )
     }
   )
@@ -93,17 +93,53 @@ describe('applyHtmlCache', () => {
     )
   })
 
-  it('gives the home page its own longer edge window', () => {
+  it('gives the home page its own edge window without browser caching', () => {
     const res = applyHtmlCache(html(), anon('/'))
 
     expect(cacheControl(res)).toBe(
-      'public, max-age=60, s-maxage=3600, stale-while-revalidate=300'
+      'public, max-age=0, s-maxage=3600, stale-while-revalidate=300'
     )
   })
 
-  it('leaves an authenticated request untouched', () => {
-    const res = applyHtmlCache(html(), {
-      ...anon('/anime/1/x'),
+  it('caches static pages at the edge without browser caching', () => {
+    const res = applyHtmlCache(html(), anon('/about'))
+
+    expect(cacheControl(res)).toBe(
+      'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400'
+    )
+  })
+
+  it.each(['/anime/1/x', '/', '/search'])(
+    'stamps private, no-store on authenticated HTML for %s',
+    (pathname) => {
+      const res = applyHtmlCache(html(), {
+        ...anon(pathname),
+        hasAuthCookie: true,
+      })
+
+      expect(cacheControl(res)).toBe('private, no-store')
+    }
+  )
+
+  it('keeps an existing Cache-Control on authenticated HTML responses', () => {
+    const res = applyHtmlCache(
+      html(200, { 'Cache-Control': 'private, max-age=30' }),
+      {
+        ...anon('/anime/1/x'),
+        hasAuthCookie: true,
+      }
+    )
+
+    expect(cacheControl(res)).toBe('private, max-age=30')
+  })
+
+  it('leaves authenticated non-HTML responses untouched', () => {
+    const json = new Response('{}', {
+      headers: { 'content-type': 'application/json' },
+    })
+
+    const res = applyHtmlCache(json, {
+      ...anon('/api/user/profile'),
       hasAuthCookie: true,
     })
 
