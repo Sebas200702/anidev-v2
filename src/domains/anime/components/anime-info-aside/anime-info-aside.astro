@@ -49,9 +49,9 @@ const linkClass =
 {
   rows.length > 0 && (
     <DetailSection id="information" title="Information">
-      <dl class="divide-border flex flex-col divide-y">
+      <dl class="divide-border grid grid-cols-[auto_minmax(0,1fr)] divide-y">
         {rows.map(({ label, value, links, RowIcon }) => (
-          <div class="grid grid-cols-[6.75rem_minmax(0,1fr)] gap-3 py-2.5">
+          <div class="col-span-2 grid grid-cols-subgrid gap-x-3 py-2.5">
             <dt class="plate-label flex items-start gap-2 pt-0.5">
               {RowIcon && (
                 <RowIcon

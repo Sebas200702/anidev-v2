@@ -21,4 +21,9 @@ export {
   getChartSummary,
   getInfoRowIcon,
 } from './helpers'
+export {
+  ENTITY_TAB_FALLBACK_ICON,
+  ENTITY_TAB_ICONS,
+  getEntityTabIcon,
+} from './tab-icons'
 export type * from './types'
