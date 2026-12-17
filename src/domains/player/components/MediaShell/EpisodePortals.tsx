@@ -43,7 +43,10 @@ export function EpisodePortals({
         <EpisodeFullscreenBar target={overlayRef.current} links={links} />
       ) : null}
       {surface && hasMounted ? (
-        <EnhanceHost surface={surface} overlay={overlayRef.current} />
+        <EnhanceHost
+          surface={surface}
+          overlay={hasTarget ? overlayTarget : overlayRef.current}
+        />
       ) : null}
     </>
   )

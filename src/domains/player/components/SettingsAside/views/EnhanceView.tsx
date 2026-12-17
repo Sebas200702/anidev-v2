@@ -78,7 +78,7 @@ export function EnhanceView({
       <div className="border-t border-border pt-2">
         <SettingsOption
           label="Fine-tune"
-          hint="Upscaler, pre-cleaning, output and performance."
+          hint="Every quality and performance setting."
           icon={IconAdjustmentsHorizontal}
           onPick={onTune}
         />
