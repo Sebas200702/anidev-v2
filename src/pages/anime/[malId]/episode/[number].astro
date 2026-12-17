@@ -18,7 +18,6 @@ import { animeWatchOrderService } from '@anime/services/anime-watch-order'
 import { ItemContext } from '@player/components/ItemContext'
 import { ParentEntityCard } from '@player/components/ParentEntityCard'
 import { PlayerPageLayout } from '@player/components/PlayerPageLayout'
-import { watchProgressService } from '@user/services/watch-progress'
 import { UPCOMING_EPISODES_LIMIT } from '@player/utils/next-episode'
 import Base from '@layouts/base-layout.astro'
 import { buildMetaDescription } from '@seo/utils/meta-description'
@@ -76,17 +75,6 @@ const playerItem = mapEpisodeToMediaItem({
   episode,
 })
 
-const userId = Astro.locals.user?.id
-const watched = userId
-  ? await watchProgressService
-      .list(userId, malId)
-      .then((rows) => rows.find((row) => row.episodeId === episode.id))
-      .catch(() => undefined)
-  : undefined
-const progress =
-  watched?.durationSeconds && watched.durationSeconds > 0
-    ? watched.progressSeconds / watched.durationSeconds
-    : undefined
 const previousEpisode = episodeWindow.list.find(
   ({ number }) => number === episodeNumber - 1
 )
@@ -94,7 +82,6 @@ const { context, entity } = mapEpisodePageBlocks({
   episode,
   anime,
   full,
-  progress,
   neighbours: { previous: previousEpisode, next: nextEpisode },
   hrefFor: episodeHref,
 })
@@ -137,7 +124,7 @@ const pageDescription = buildMetaDescription(
         : undefined
     }
   >
-    <ItemContext {...context} />
+    <ItemContext {...context} malId={malId} episodeId={episode.id} />
     <AnimeWatchOrder entries={watchOrder} variant="compact" />
     <ParentEntityCard slot="entity" {...entity} />
   </PlayerPageLayout>

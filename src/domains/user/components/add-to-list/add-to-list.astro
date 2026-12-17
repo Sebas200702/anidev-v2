@@ -26,19 +26,28 @@ const { malId, isAuthenticated, entry, variant = 'default' } = Astro.props as Pr
 ---
 
 <script>
+  import { mountOnPage } from '@utils/mount-on-page'
   import { initAddToList } from './script'
 
-  let dispose = initAddToList()
-  document.addEventListener('astro:page-load', () => {
-    dispose()
-    dispose = initAddToList()
-  })
+  mountOnPage('[data-add-to-list-root]', initAddToList)
 </script>
 
-{
-  isAuthenticated ? (
-    <ListForm malId={malId} entry={entry} variant={variant} />
-  ) : (
-    <SignInPrompt variant={variant} />
-  )
-}
+<div
+  class="contents"
+  data-add-to-list-root
+  data-mal-id={malId}
+  data-variant={variant}
+>
+  {
+    isAuthenticated ? (
+      <ListForm malId={malId} entry={entry} variant={variant} />
+    ) : (
+      <>
+        <SignInPrompt variant={variant} />
+        <template data-add-to-list-form-template>
+          <ListForm malId={malId} entry={null} variant={variant} />
+        </template>
+      </>
+    )
+  }
+</div>

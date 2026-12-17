@@ -13,37 +13,14 @@
  * column on the right from `lg`, a two-card row under the text below it; a
  * missing neighbour shows a disabled card. A chapter's frame is the
  * `[data-item-artwork]` slot the shell fills with the reader's second page (the first is usually credits).
- * @example
- * ```astro
- * <ItemContext kind="episode" aspect="video" kicker="This episode · E07" title="Like a Fairy Tale" />
- * ```
  */
 import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
 import { MetaList } from '@player/components/MetaList'
-import type { MetaItem } from '@player/components/MetaList'
 import { toLqipUrl } from '@utils/media-variant'
 import { getArtworkFrame, getItemDescription, getNavFallback } from './helpers'
 import NavCard from './NavCard.astro'
-import type { ArtworkAspect, ContextItemKind, ItemNav } from './types'
-
-interface Props {
-  kind: ContextItemKind
-  aspect: ArtworkAspect
-  kicker: string
-  title: string
-  imageUrl?: string
-  /** Short label over a borrowed image, e.g. "From the anime". */
-  artworkBadge?: string
-  meta?: readonly MetaItem[]
-  description?: string | null
-  /** Watched fraction, 0–1. */
-  progress?: number
-  /** Previous / next neighbours; omit to hide the navigation column. */
-  nav?: ItemNav
-  /** Heading id, for `aria-labelledby`. */
-  headingId?: string
-}
+import type { ItemContextProps as Props } from './types'
 
 const {
   kind,
@@ -55,6 +32,8 @@ const {
   meta = [],
   description,
   progress,
+  malId,
+  episodeId,
   nav,
   headingId = 'item-context-title',
 } = Astro.props as Props
@@ -64,6 +43,7 @@ const watched =
   typeof progress === 'number' && Number.isFinite(progress)
     ? Math.min(Math.max(progress, 0), 1)
     : undefined
+const canHydrateProgress = malId !== undefined && episodeId !== undefined
 ---
 
 <section
@@ -100,9 +80,20 @@ const watched =
       )
     }
     {
-      watched !== undefined && (
-        <span aria-hidden="true" class="bg-surface/70 absolute inset-x-0 bottom-0 h-[3px]">
-          <span class="bg-editorial-ink block h-full" style={`width: ${watched * 100}%`} />
+      (watched !== undefined || canHydrateProgress) && (
+        <span
+          aria-hidden="true"
+          class="bg-surface/70 absolute inset-x-0 bottom-0 h-[3px]"
+          hidden={watched === undefined}
+          data-episode-progress-bar={canHydrateProgress ? '' : undefined}
+          data-mal-id={malId}
+          data-episode-id={episodeId}
+        >
+          <span
+            class="bg-editorial-ink block h-full"
+            data-episode-progress-fill
+            style={`width: ${watched !== undefined ? watched * 100 : 0}%`}
+          />
         </span>
       )
     }
@@ -148,3 +139,10 @@ const watched =
     )
   }
 </section>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initEpisodeProgress } from './progress-script'
+
+  mountOnPage('[data-episode-progress-bar]', initEpisodeProgress)
+</script>
