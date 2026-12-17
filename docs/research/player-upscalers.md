@@ -167,14 +167,14 @@ replace; that is the price of redrawing the lines.
 two rounds averaged, plugged in). Latency is the median from copying the frame to the GPU finishing
 it. At normal speed every preset of both versions holds 24 fps, so only latency differs:
 
-| Latency at 24 fps    | 902x678 (page) | 1440x1080 | 2880x2160 |
-| -------------------- | -------------- | --------- | --------- |
-| Saver, before        | 7 ms           | 7 ms      | 11 ms     |
-| Performance, now     | 9 ms           | 14 ms     | 20 ms     |
-| Balanced, before     | 8 ms           | 10 ms     | 17 ms     |
-| Medium, now          | 11 ms          | 16 ms     | 23 ms     |
-| Max, before          | 21 ms          | 21 ms     | 38 ms     |
-| Ultra, now           | 13 ms          | 19 ms     | 33 ms     |
+| Latency at 24 fps | 902x678 (page) | 1440x1080 | 2880x2160 |
+| ----------------- | -------------- | --------- | --------- |
+| Saver, before     | 7 ms           | 7 ms      | 11 ms     |
+| Performance, now  | 9 ms           | 14 ms     | 20 ms     |
+| Balanced, before  | 8 ms           | 10 ms     | 17 ms     |
+| Medium, now       | 11 ms          | 16 ms     | 23 ms     |
+| Max, before       | 21 ms          | 21 ms     | 38 ms     |
+| Ultra, now        | 13 ms          | 19 ms     | 33 ms     |
 
 Played 2.5 times faster (60 fps) to find the ceiling, at 2880x2160:
 
