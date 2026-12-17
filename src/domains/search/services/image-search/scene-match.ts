@@ -7,7 +7,10 @@
  */
 
 import { groupMatches } from '@lib/scene-fingerprint'
-import type { SceneFrameHit } from '@search/repositories/scene-frame'
+import type {
+  SceneFrameHit,
+  SceneSegment,
+} from '@search/repositories/scene-frame'
 import {
   SCENE_GROUP_WINDOW_MS,
   SCENE_HASH_BITS,
@@ -25,6 +28,8 @@ export interface SceneMatch {
   /** Time of the closest frame, ms. */
   ptsMs: number
   distance: number
+  /** The best frame is an opening / ending frame (S22): the answer carries no episode or time. */
+  segment?: SceneSegment
 }
 
 /** Keeps the smaller distance of rows that are the same indexed frame. */
@@ -50,6 +55,7 @@ export const pickSceneMatches = (
   maxDistance = SCENE_MAX_DISTANCE
 ): SceneMatch[] => {
   const files = new Map<string, number>()
+  const segments = new Map<string, SceneSegment>()
   const owners: { animeId: number; episode: number }[] = []
   const grouped = groupMatches(
     hits.map((h) => {
@@ -58,6 +64,7 @@ export const pickSceneMatches = (
         files.set(key, owners.length)
         owners.push({ animeId: h.animeId, episode: h.episode })
       }
+      if (h.segment) segments.set(`${files.get(key)}:${h.ptsMs}`, h.segment)
       return {
         file: files.get(key) as number,
         ptsMs: h.ptsMs,
@@ -81,6 +88,9 @@ export const pickSceneMatches = (
       toMs: m.toMs,
       ptsMs: m.ptsMs,
       distance: m.distance,
+      ...(segments.has(`${m.file}:${m.ptsMs}`) && {
+        segment: segments.get(`${m.file}:${m.ptsMs}`),
+      }),
     })
   }
   return out

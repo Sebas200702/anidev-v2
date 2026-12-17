@@ -8,7 +8,9 @@ import { formatSceneMoment } from '@search/components/search-bar/image-search/fo
 import {
   imageSearchConfidentFixture,
   imageSearchSceneIndexFixture,
+  imageSearchSceneOpeningFixture,
 } from '@search/fixtures'
+import { imageSearchSceneMetaSchema } from '@search/schemas/image-search-schema'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -36,5 +38,37 @@ describe('ImageSearchResults, scene answer', () => {
       <ImageSearchResults result={imageSearchConfidentFixture} />
     )
     expect(html).not.toMatch(/EP \d+ · /)
+  })
+})
+
+describe('opening / ending answer (S22)', () => {
+  it('writes Opening and Ending instead of episode and time', () => {
+    expect(formatSceneMoment({ segment: 'op' })).toBe('Opening')
+    expect(formatSceneMoment({ segment: 'ed' })).toBe('Ending')
+  })
+
+  it('shows the Opening tag on the answering row and no EP chip', () => {
+    const html = renderToStaticMarkup(
+      <ImageSearchResults result={imageSearchSceneOpeningFixture} />
+    )
+    expect(html).toContain('Opening')
+    expect(html).not.toMatch(/EP \d+ · /)
+  })
+
+  it('the scene meta schema accepts a segment without episode or time', () => {
+    expect(
+      imageSearchSceneMetaSchema.safeParse({
+        malId: 1,
+        segment: 'ed',
+        similarity: 0.9,
+      }).success
+    ).toBe(true)
+    expect(
+      imageSearchSceneMetaSchema.safeParse({
+        malId: 1,
+        segment: 'xx',
+        similarity: 0.9,
+      }).success
+    ).toBe(false)
   })
 })

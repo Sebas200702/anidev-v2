@@ -10,26 +10,28 @@
  * within 2 s is dropped (trace.moe dedup); kept frames get pHash and dHash.
  * Primary positives are cut from the same pass. Resumable: the JSON sidecar
  * is written last.
+ *
+ * Op/ed (S22, whole HLS episodes only): AniSkip intervals are probed against
+ * the themes already indexed for the anime; a known theme's segments are
+ * neither downloaded nor decoded (one ffmpeg pass per run of kept segments),
+ * a new theme is indexed whole, tagged in the sidecar and registered.
  */
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
-import { DECODE, paths } from './config'
-import { spawnFfmpeg } from './ffmpeg'
-import { probe, probeFps } from './probe'
-import { FrameWriter, RECORD_BYTES } from './frame-store'
-import { fetchBytes, hlsBytes, loadPlaylist } from './hls'
+import { join } from 'node:path'
+import { paths } from './config'
+import { FrameWriter } from './frame-store'
+import { fetchBytes, loadPlaylist } from './hls'
+import { prepareSkip } from './skip-state'
+import { decodeRun } from './index-run'
+import { writeSidecar } from './index-sidecar'
 import { windowOf } from './playlist'
-import { adoptPositive, saveSecondary } from './queries'
-import type { EpisodeSidecar, PlayableSource } from './types'
+import { probe, probeFps } from './probe'
+import { adoptPositive } from './queries'
+import { saveStills } from './index-stills'
+import { isAltMode } from './throughput-decode'
 import { type Job, withHwFallback } from './throughput-job'
-import { decodeSetup, isAltMode } from './throughput-decode'
+import type { EpisodeSidecar } from './types'
 import { planPositives, windowStart } from './window'
 
 /** Indexes one window; throws on failure (no sidecar is written). */
@@ -66,80 +68,76 @@ export const indexOnce = async (
     fps,
     job.secondary !== null
   )
-  // Cheap and idempotent: done first so a budget stop never wastes a window.
-  // Alt decode modes cut no frames in the pass, so every positive is a still.
-  for (const p of plan.filter((x) => alt || (x.secondary && job.secondary))) {
-    const second = p.secondary && job.secondary
-    await saveSecondary(
-      p.id,
-      malId,
-      ep,
-      p.t,
-      second ? (job.secondary as PlayableSource) : src,
-      second ? 'secondary' : 'primary'
-    )
-  }
+  await saveStills(plan, alt, job)
   const inPass = alt ? [] : plan.filter((p) => !p.secondary)
   const frameSet = [...new Set(inPass.map((p) => p.frame))].sort(
     (a, b) => a - b
   )
   const tmp = mkdtempSync(join(tmpdir(), 'scene-pass-'))
-  const seek = win ? undefined : { start, len: windowSec }
-  const dec = decodeSetup(win ? null : src.url, hw, frameSet, tmp, seek)
-  const proc = spawnFfmpeg(dec.args)
-  const errText = proc.stderr
-  const feeder = win
-    ? (async () => {
-        for (const b of head) await proc.write(b)
-        for await (const b of hlsBytes(win.pl, counter, head.length))
-          await proc.write(b)
-      })()
-        .catch((e) => {
-          proc.kill()
-          throw e
-        })
-        .finally(() => proc.end())
-    : Promise.resolve(proc.end())
 
-  const writer = new FrameWriter()
-  const decoded = await dec.fingerprint(proc, firstStart, fps, writer)
-  const [code] = await Promise.all([proc.exited, feeder])
-  if (code !== 0 || decoded === 0) {
-    rmSync(tmp, { recursive: true, force: true })
-    throw new Error(
-      `ffmpeg exit ${code}, ${decoded} frames: ${(await errText).slice(0, 300)}`
-    )
-  }
-  for (const p of inPass) {
-    const jpg = join(tmp, `p${frameSet.indexOf(p.frame) + 1}.jpg`)
-    if (!existsSync(jpg)) continue
-    adoptPositive(jpg, p.id, { malId, episode: ep, t: p.t }, src)
-  }
-  rmSync(tmp, { recursive: true, force: true })
-
-  const bytes = writer.finish(paths.episodeBin(malId, ep))
-  const sidecar: EpisodeSidecar = {
+  // Op/ed handling: only whole HLS episodes without in-pass positives.
+  const skip = await prepareSkip({
     malId,
-    episode: ep,
-    kind: job.kind,
-    provider: src.provider,
-    hardsub: src.hardsub,
-    variantHeight: src.height,
+    ep,
+    win,
+    whole: job.windowSec <= 0 && job.slots.length === 0,
+    total,
     fps,
-    durationSec: total,
-    framesDecoded: decoded,
-    framesKept: writer.count,
-    bytes,
-    wallMs: Date.now() - t0,
-    recordBytes: RECORD_BYTES,
-    windowStartSec: firstStart,
-    windowSec: spanSec,
-    networkBytes: counter.bytes,
-    ...(alt && { decode: DECODE, hwaccel: hw ? 'vaapi' : 'none' }),
+    hw,
+    url: src.url,
+  })
+  const writer = new FrameWriter()
+  const sink = skip.sink(writer)
+  const run = (o: Partial<Parameters<typeof decodeRun>[0]>) =>
+    decodeRun({
+      pl: null,
+      url: src.url,
+      hw,
+      frameSet,
+      tmp,
+      head: [],
+      counter,
+      firstStart,
+      fps,
+      sink,
+      ...o,
+    })
+
+  let decoded = 0
+  try {
+    if (win)
+      for (const [n, c] of skip.plan.chunks.entries())
+        decoded += await run({
+          pl: { ...win.pl, segments: win.pl.segments.slice(c.from, c.to + 1) },
+          head: n === 0 && c.from === 0 ? head : [],
+          firstStart: skip.segs[c.from].start,
+        })
+    else decoded = await run({ seek: { start, len: windowSec } })
+    for (const p of inPass) {
+      const jpg = join(tmp, `p${frameSet.indexOf(p.frame) + 1}.jpg`)
+      if (!existsSync(jpg)) continue
+      adoptPositive(jpg, p.id, { malId, episode: ep, t: p.t }, src)
+    }
+  } finally {
+    rmSync(tmp, { recursive: true, force: true })
   }
-  mkdirSync(dirname(paths.episodeJson(malId, ep)), { recursive: true })
-  writeFileSync(paths.episodeJson(malId, ep), JSON.stringify(sidecar))
-  return sidecar
+  const tags = await skip.finish()
+  return writeSidecar({
+    job,
+    hw,
+    alt,
+    t0,
+    fps,
+    total,
+    decoded,
+    kept: writer.count,
+    bytes: writer.finish(paths.episodeBin(malId, ep)),
+    firstStart,
+    spanSec,
+    networkBytes: counter.bytes,
+    skip,
+    tags,
+  })
 }
 
 /** Indexes one window; a failing hardware decode is retried in software. */

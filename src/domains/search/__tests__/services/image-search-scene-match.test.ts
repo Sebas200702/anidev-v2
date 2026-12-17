@@ -92,3 +92,37 @@ describe('sceneSimilarity', () => {
     expect(sceneSimilarity(128)).toBe(0)
   })
 })
+
+describe('opening / ending frames (S22)', () => {
+  const tagged = (
+    animeId: number,
+    episode: number,
+    ptsMs: number,
+    distance: number,
+    segment: 'op' | 'ed'
+  ): SceneFrameHit => ({ animeId, episode, ptsMs, distance, segment })
+
+  it('marks the match when its best frame is tagged', () => {
+    const [match] = pickSceneMatches([
+      tagged(1, 1, 30_000, 2, 'op'),
+      hit(1, 1, 31_000, 4),
+    ])
+    expect(match).toMatchObject({ animeId: 1, segment: 'op' })
+  })
+
+  it('adds no segment key to an ordinary match', () => {
+    const [match] = pickSceneMatches([hit(1, 1, 30_000, 2)])
+    expect('segment' in match).toBe(false)
+  })
+
+  it('tells an ending from an opening of another anime in the ranking', () => {
+    const matches = pickSceneMatches([
+      tagged(1, 1, 5000, 3, 'ed'),
+      tagged(2, 4, 8000, 1, 'op'),
+    ])
+    expect(matches.map((m) => [m.animeId, m.segment])).toEqual([
+      [2, 'op'],
+      [1, 'ed'],
+    ])
+  })
+})

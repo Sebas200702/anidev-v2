@@ -44,6 +44,7 @@ const frame = (
   dhash,
   source: 'hop',
   cl,
+  segment: null,
 })
 
 const empty = { ids: [], animeIds: [], phash: [], dhash: [] }
@@ -130,5 +131,37 @@ describe('filterBatch', () => {
     const { keep, deleteIds } = filterBatch(existing, [frame(1, 2000, P, D)])
     expect(keep).toHaveLength(1)
     expect(deleteIds).toEqual([])
+  })
+})
+
+describe('op/ed tagged frames (S22)', () => {
+  const P = 0x0123456789abcdefn
+  const D = 0xfedcba9876543210n
+  const tagged = (animeId: number, ptsMs: number, p = P, d = D) => ({
+    ...frame(animeId, ptsMs, p, d),
+    segment: 'op' as const,
+  })
+
+  it('keeps tagged frames that two themes of the same anime share', () => {
+    const { keep, deleteIds } = filterBatch(empty, [
+      tagged(1, 0),
+      tagged(1, 30_000, P ^ 0b1n, D), // op2 reuses a shot of op1
+    ])
+    expect(keep.map((f) => f.segment)).toEqual(['op', 'op'])
+    expect(deleteIds).toEqual([])
+  })
+
+  it('keeps tagged stored rows that only the same anime matches', () => {
+    const existing = { ids: [10], animeIds: [1], phash: [P], dhash: [D] }
+    const { keep, deleteIds } = filterBatch(existing, [tagged(1, 5000)])
+    expect(keep).toHaveLength(1)
+    expect(deleteIds).toEqual([])
+  })
+
+  it('still drops a theme shared with another anime (existing rule)', () => {
+    const existing = { ids: [10], animeIds: [1], phash: [P], dhash: [D] }
+    const { keep, deleteIds } = filterBatch(existing, [tagged(2, 5000)])
+    expect(keep).toEqual([])
+    expect(deleteIds).toEqual([10])
   })
 })

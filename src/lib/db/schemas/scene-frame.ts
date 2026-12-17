@@ -19,6 +19,7 @@ import { sql } from 'drizzle-orm'
 import {
   bigint,
   bigserial,
+  check,
   index,
   integer,
   pgTable,
@@ -43,6 +44,8 @@ const bandColumn = (name: string, i: number) =>
  * - `animeId` — FK to {@link anime.malId}; cascade on delete.
  * - `ptsMs` — frame time in the episode, milliseconds.
  * - `source` — provider/variant the frame was decoded from (optional).
+ * - `segment` — `op` / `ed` for a frame of an opening / ending theme (S22);
+ *   `null` for every other frame.
  */
 export const sceneFrame = pgTable(
   'scene_frame',
@@ -56,6 +59,7 @@ export const sceneFrame = pgTable(
     phash: bigint('phash', { mode: 'bigint' }).notNull(),
     dhash: bigint('dhash', { mode: 'bigint' }).notNull(),
     source: text('source'),
+    segment: text('segment'),
     b0: bandColumn('b0', 0),
     b1: bandColumn('b1', 1),
     b2: bandColumn('b2', 2),
@@ -71,6 +75,7 @@ export const sceneFrame = pgTable(
       t.episode,
       t.ptsMs
     ),
+    check('scene_frame_segment_chk', sql`${t.segment} in ('op', 'ed')`),
     index('scene_frame_b0_idx').on(t.b0),
     index('scene_frame_b1_idx').on(t.b1),
     index('scene_frame_b2_idx').on(t.b2),

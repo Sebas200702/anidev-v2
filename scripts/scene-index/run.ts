@@ -5,9 +5,15 @@
  * Usage (repo root, env loaded, dev server up):
  *   bun scripts/scene-index/run.ts [--manifest path] [--window-min 8|0=full episode]
  *     [--max-mb 600] [--max-episodes N] [--neg-frames N] [--no-negatives]
- *     [--shard k/n] [--decode all|keyframe|sample:N] [--hwaccel vaapi]
+ *     [--shard k/n] [--decode all|keyframe|sample:N] [--hwaccel vaapi] [--no-aniskip]
  *   Env: SCENE_PILOT_DIR, CONCURRENCY (2), FFMPEG_THREADS (1), SCENE_SEED,
  *   WINDOW_MIN, MAX_MB, SEGMENT_CONCURRENCY (4), SHARD, DECODE, HWACCEL (as flags).
+ *
+ * Op/ed (S22): on whole HLS episodes the AniSkip op/ed intervals are probed
+ * against the themes already indexed for the anime (`<dir>/oped/<malId>.json`);
+ * a known theme's segments are not downloaded, a new theme is indexed once and
+ * tagged in the sidecar. The dev server must serve
+ * `/api/anime/:malId/episodes/:n/skip-times`. `--no-aniskip` indexes whole.
  *
  * Sharding: start n processes `--shard 0/n` .. `--shard n-1/n`; shard k takes
  * tasks whose index in the full list is `index % n === k`. Shards write

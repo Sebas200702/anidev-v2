@@ -3,4 +3,4 @@
  */
 export { SCENE_BANDS, sceneBandValues } from './bands'
 export { sceneFrameRepository } from './repository'
-export type { FindSceneFramesInput, SceneFrameHit } from './types'
+export type { FindSceneFramesInput, SceneFrameHit, SceneSegment } from './types'

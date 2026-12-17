@@ -6,7 +6,7 @@
 import { colorLayout, frameHashes } from '@lib/scene-fingerprint'
 import { DEDUP_SECONDS, DEDUP_WINDOW, FRAME_H, FRAME_W } from './config'
 import { frames } from './frame-reader'
-import type { FrameWriter } from './frame-store'
+import type { FrameSink } from './frame-store'
 import type { Proc } from './proc'
 
 /** Seconds of every `showinfo` line, in frame order. */
@@ -20,7 +20,7 @@ export const parsePts = (stderr: string): number[] =>
 export const fingerprintKeyframes = async (
   proc: Proc,
   firstStart: number,
-  writer: FrameWriter
+  writer: FrameSink
 ): Promise<number> => {
   const rows: { cl: number[]; phash: bigint; dhash: bigint }[] = []
   for await (const data of frames(proc.stdout)) {

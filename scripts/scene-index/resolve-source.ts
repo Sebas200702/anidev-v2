@@ -36,11 +36,11 @@ const paced = async (): Promise<void> => {
   await sleep(at - Date.now())
 }
 
-const getJson = async <T>(path: string, timeoutMs = 60_000): Promise<T> => {
+export const getJson = async <T>(path: string, ms = 60_000): Promise<T> => {
   for (let attempt = 0; ; attempt++) {
     await paced()
     const res = await fetch(`${APP_URL}${path}`, {
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: AbortSignal.timeout(ms),
     })
     if (res.status === 429 && attempt < 6) {
       await sleep((Number(res.headers.get('retry-after')) || 20) * 1000)

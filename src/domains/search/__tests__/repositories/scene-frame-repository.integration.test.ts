@@ -29,12 +29,13 @@ describe.skipIf(!enabled)('sceneFrameRepository (integration)', () => {
     episode: number,
     ptsMs: number,
     p: bigint,
-    d: bigint
+    d: bigint,
+    segment: string | null = null
   ) =>
     pool.query(
-      `insert into scene_frame (anime_id, episode, pts_ms, phash, dhash)
-       values ($1,$2,$3,$4,$5)`,
-      [animeId, episode, ptsMs, signed(p), signed(d)]
+      `insert into scene_frame (anime_id, episode, pts_ms, phash, dhash, segment)
+       values ($1,$2,$3,$4,$5,$6)`,
+      [animeId, episode, ptsMs, signed(p), signed(d), segment]
     )
 
   beforeAll(async () => {
@@ -59,6 +60,7 @@ describe.skipIf(!enabled)('sceneFrameRepository (integration)', () => {
     await addFrame(OTHER, 4, 9000, ~P & ALL, D ^ 0x0000ffffffffffffn) // far
     // No band in common with the query.
     await addFrame(OTHER, 5, 100, ~P & ALL, ~D & ALL)
+    await addFrame(OTHER, 6, 7000, P ^ 0b111111n, D, 'op') // opening frame, 6
     await addFrame(ADULT, 1, 1000, P, D) // exact, but adult
     repo = (await import('@search/repositories/scene-frame'))
       .sceneFrameRepository
@@ -93,12 +95,30 @@ describe.skipIf(!enabled)('sceneFrameRepository (integration)', () => {
   })
 
   it('returns a farther row only when it shares a band, and never a row with none', async () => {
-    const hits = await repo.findNearest({ phash: P, dhash: D, limit: 100 })
+    const hits = await repo.findNearest({
+      phash: P,
+      dhash: D,
+      limit: 1_000_000,
+    })
     const pts = hits.filter((h) => h.animeId === OTHER).map((h) => h.ptsMs)
     expect(pts).toContain(9000)
     expect(pts).not.toContain(100)
     const far = hits.find((h) => h.ptsMs === 9000)
     expect(far?.distance).toBeGreaterThan(7)
+  })
+
+  it('returns the op/ed tag of a frame and omits it on the others (S22)', async () => {
+    const hits = await repo.findNearest({ phash: P, dhash: D, limit: 100 })
+    expect(hits.find((h) => h.ptsMs === 7000)?.segment).toBe('op')
+    const plain = hits.find((h) => h.ptsMs === 1000 && h.animeId === SAFE)
+    expect(plain).toBeDefined()
+    expect('segment' in (plain as object)).toBe(false)
+  })
+
+  it('rejects a segment other than op / ed', async () => {
+    await expect(addFrame(SAFE, 9, 1, P, D, 'xx')).rejects.toThrow(
+      /scene_frame_segment_chk/
+    )
   })
 
   it('excludes adult anime', async () => {

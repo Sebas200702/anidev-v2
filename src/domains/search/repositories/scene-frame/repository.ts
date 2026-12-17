@@ -22,6 +22,7 @@ interface HitRow extends Record<string, unknown> {
   episode: number
   pts_ms: number
   distance: number
+  segment: 'op' | 'ed' | null
 }
 
 const bandMatch = (bands: number[]) =>
@@ -47,7 +48,7 @@ export const sceneFrameRepository = {
     const bands = sceneBandValues(input.phash, input.dhash)
     try {
       const { rows } = await db.execute<HitRow>(sql`
-        SELECT f.anime_id, f.episode, f.pts_ms,
+        SELECT f.anime_id, f.episode, f.pts_ms, f.segment,
                (bit_count((f.phash # ${phash}::bigint)::bit(64))
                 + bit_count((f.dhash # ${dhash}::bigint)::bit(64)))::int
                  AS distance
@@ -61,6 +62,7 @@ export const sceneFrameRepository = {
         episode: r.episode,
         ptsMs: r.pts_ms,
         distance: r.distance,
+        ...(r.segment && { segment: r.segment }),
       }))
     } catch (error) {
       throw dbError('SCENE_FRAME_NEAREST', undefined, error)

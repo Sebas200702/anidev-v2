@@ -56,14 +56,22 @@ export async function searchScene(
 }
 
 /** Metadata of the best match, in seconds like trace.moe. */
-export const toSceneMeta = (match: SceneMatch): ImageSearchSceneMeta => ({
-  malId: match.animeId,
-  episode: match.episode,
-  from: match.fromMs / 1000,
-  to: match.toMs / 1000,
-  at: match.ptsMs / 1000,
-  similarity: sceneSimilarity(match.distance),
-})
+export const toSceneMeta = (match: SceneMatch): ImageSearchSceneMeta =>
+  match.segment
+    ? // An opening / ending repeats in many episodes: no episode or time (S22).
+      {
+        malId: match.animeId,
+        segment: match.segment,
+        similarity: sceneSimilarity(match.distance),
+      }
+    : {
+        malId: match.animeId,
+        episode: match.episode,
+        from: match.fromMs / 1000,
+        to: match.toMs / 1000,
+        at: match.ptsMs / 1000,
+        similarity: sceneSimilarity(match.distance),
+      }
 
 const withTimeout = <T>(run: Promise<T>, ms: number): Promise<T | null> => {
   let timer: ReturnType<typeof setTimeout> | undefined

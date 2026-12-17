@@ -188,6 +188,21 @@ describe('scene layer in the cascade', () => {
     expect(traceMoe).not.toHaveBeenCalled()
   })
 
+  it('answers an opening frame with the anime and the segment, no episode or time (S22)', async () => {
+    findNearest.mockResolvedValue([
+      { ...hit(7, 1, 30_000, 2), segment: 'op' },
+      hit(7, 1, 31_000, 4),
+    ])
+    const result = await imageSearchService.searchByImage(
+      { bytes: landscape },
+      deps({ sceneEnabled: true })
+    )
+    expect(imageSearchResultSchema.parse(result)).toEqual(result)
+    expect(result.layer).toBe('scene')
+    expect(result.results.map((r) => r.malId)).toEqual([7])
+    expect(result.scene).toEqual({ malId: 7, segment: 'op', similarity: 0.984 })
+  })
+
   it('rejects frames above the threshold and continues to trace.moe', async () => {
     findNearest.mockResolvedValue([hit(7, 5, 1000, 20)])
     const result = await imageSearchService.searchByImage(

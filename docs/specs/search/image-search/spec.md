@@ -96,3 +96,59 @@ it applies the index-time filter of the pilot (flat frames, and frames within
 pHash+dHash distance 4 of a frame of another anime) over the batch and the rows
 already stored; stored rows that become shared are deleted. Anime missing from
 the `anime` table are skipped and reported.
+
+### Requirement: Openings and endings are indexed once per theme and answered as "Opening" / "Ending" (S22)
+
+A series can have several openings and endings (OP1 in episodes 1-13, OP2
+afterwards, an episode-specific ED, an episode without OP). The indexer
+(`scripts/scene-index/run.ts`, whole HLS episodes; `--no-aniskip` turns it
+off) asks the app's skip-times service for the `op` / `ed` intervals of each
+episode (`mixed-*` are folded into Opening / Ending by the service, `recap` is
+ignored) and decides per interval by content, never by episode number:
+
+1. Segments entirely inside the interval shrunk by 1 s are the interior; an
+   interval with no whole segment inside is indexed like any other part.
+2. A probe of 1-2 segments from the middle of the interior (about 4-8 s) is
+   downloaded and hashed (pHash + dHash; the T22 radius 4 and a strict
+   majority miss fast-cut themes because the probe is sampled at another phase
+   of the 3 fps grid, measured: 0 % of unrelated frames within 20, 61 % of a
+   same-theme probe). When at least 40 % of its frames
+   lie within combined Hamming distance 20 of a frame of a
+   theme registered for that anime (`<dataDir>/oped/<malId>.json`), the theme
+   is known: the rest of the interval is neither downloaded nor decoded and
+   frames of its partial edge segments are dropped.
+3. Otherwise it is a new theme: the whole interval is indexed, the frames are
+   registered as `op<n>` / `ed<n>` (in order of discovery) and the sidecar gets
+   `tags` (the interval and its theme) and a `skip` report (intervals,
+   decisions, segments skipped, probe bytes, estimated bytes saved).
+4. Without AniSkip data the episode is indexed whole, as before.
+
+The registry is merged under a lock file and replaced with tmp + rename, so no
+theme is lost. Two shards that meet a new theme at the same time both index it
+(a cost, not an error); the second registration reuses the first theme's id.
+
+`scene_frame.segment` (`op` | `ed` | null, check constraint, migration `0041`)
+is set by the loader for frames inside a tagged interval. Frames shared with
+another anime are still dropped by the T22 rule; sharing within one anime
+(two themes reusing a shot) never drops a frame. When the best frame of an
+answer is tagged, `scene` is `{ malId, segment: "op" | "ed", similarity }`
+(no episode or time; fields stay absent on every other answer) and the row
+shows `Opening` / `Ending` instead of `EP n · m:ss`.
+
+#### Scenario: Episode of a known theme
+
+- GIVEN OP1 is registered for the anime
+- WHEN an episode whose OP probe matches OP1 is indexed
+- THEN the OP segments are not downloaded and the episode has no `op` frames
+
+#### Scenario: Second opening
+
+- GIVEN OP1 is registered and episode 14 has a different OP
+- WHEN episode 14 is indexed
+- THEN its OP is indexed whole, tagged `op` and registered as `op2`
+
+#### Scenario: A query at the opening
+
+- GIVEN a frame of a tagged opening
+- WHEN the image is searched
+- THEN the answer is the anime with `scene.segment: "op"` and no episode or time

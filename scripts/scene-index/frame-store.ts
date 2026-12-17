@@ -20,6 +20,9 @@ export interface FrameRecord {
   dhash: bigint
 }
 
+/** Anything that takes kept frames (a writer, or a filter in front of one). */
+export type FrameSink = { add(r: FrameRecord): void }
+
 /** Growable writer; call {@link FrameWriter.finish} once. */
 export class FrameWriter {
   private buf = Buffer.alloc(RECORD_BYTES * 4096)

@@ -18,6 +18,7 @@ import {
   imageSearchNoMatchFixture,
   imageSearchSceneFixture,
   imageSearchSceneIndexFixture,
+  imageSearchSceneOpeningFixture,
 } from '@search/fixtures'
 import type { ShowcaseEntry } from '@components/showcase'
 
@@ -46,6 +47,10 @@ export const searchImageShowcaseEntries: readonly ShowcaseEntry[] = [
       {
         label: 'scene index',
         values: { result: json(imageSearchSceneIndexFixture) },
+      },
+      {
+        label: 'scene opening',
+        values: { result: json(imageSearchSceneOpeningFixture) },
       },
       {
         label: 'candidates',

@@ -21,7 +21,7 @@ import {
 } from './config'
 import { decodeArgs, INPUT } from './ffmpeg'
 import { fingerprintFrames } from './fingerprint-frames'
-import type { FrameWriter } from './frame-store'
+import type { FrameSink } from './frame-store'
 import type { Proc } from './proc'
 import { fingerprintKeyframes } from './throughput-keyframes'
 
@@ -32,7 +32,7 @@ export interface DecodeSetup {
     proc: Proc,
     firstStart: number,
     fps: number,
-    writer: FrameWriter
+    writer: FrameSink
   ) => Promise<number>
 }
 

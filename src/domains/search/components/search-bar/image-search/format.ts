@@ -12,12 +12,17 @@ export function formatTimestamp(seconds: number): string {
   return `${mins}:${secs.toString().padStart(2, '0')}`
 }
 
-/** `{ episode: 5, at: 754 }` → `EP 5 · 12:34` (a scene-index answer). */
+/**
+ * `{ episode: 5, at: 754 }` → `EP 5 · 12:34` (a scene-index answer);
+ * `{ segment: 'op' }` → `Opening`, `{ segment: 'ed' }` → `Ending` (S22).
+ */
 export function formatSceneMoment(scene: {
-  episode: number
-  at: number
+  episode?: number
+  at?: number
+  segment?: 'op' | 'ed'
 }): string {
-  return `EP ${scene.episode} · ${formatTimestamp(scene.at)}`
+  if (scene.segment) return scene.segment === 'op' ? 'Opening' : 'Ending'
+  return `EP ${scene.episode} · ${formatTimestamp(scene.at ?? 0)}`
 }
 
 /** `2048` → `2.0 KB`. */

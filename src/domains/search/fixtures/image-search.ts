@@ -37,7 +37,7 @@ const frieren = card({
   titleEnglish: 'Frieren: Beyond Journey’s End',
 })
 
-const baseResult: ImageSearchResult = {
+export const baseResult: ImageSearchResult = {
   layer: 'hash',
   confident: true,
   layersTried: ['hash'],
@@ -75,22 +75,6 @@ export const imageSearchSceneFixture: ImageSearchResult = {
       characters: [{ work: 'Sousou no Frieren', character: 'Frieren' }],
     },
   ],
-}
-
-/** Own scene index answered: anime + episode 5 at 12:34 (S21). */
-export const imageSearchSceneIndexFixture: ImageSearchResult = {
-  ...baseResult,
-  layer: 'scene',
-  layersTried: ['hash', 'scene'],
-  matchType: undefined,
-  scene: {
-    malId: 52991,
-    episode: 5,
-    from: 752,
-    to: 756,
-    at: 754,
-    similarity: 0.953,
-  },
 }
 
 const candidateGroups: ImageSearchCandidateGroup[] = [

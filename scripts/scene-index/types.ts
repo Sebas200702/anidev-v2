@@ -3,6 +3,8 @@
  *
  * @module scripts/scene-index/types
  */
+import type { SegmentType, SkipInterval } from './segment-skip'
+import type { SegmentTag } from './segment-tags'
 
 /** One anime of the pilot with the episodes the pilot touches. */
 export interface PilotAnime {
@@ -79,6 +81,29 @@ export interface EpisodeSidecar {
   windowSec: number
   /** Bytes downloaded through the app proxy for this episode. */
   networkBytes: number
+  /** Tagged op/ed intervals (frames inside are tagged `op`/`ed` by the loader). */
+  tags?: SegmentTag[]
+  /** What the AniSkip op/ed handling did (S22); absent when it was off. */
+  skip?: SkipReport
+}
+
+/** Per-episode record of the op/ed skip (S22). */
+export interface SkipReport {
+  intervals: SkipInterval[]
+  decisions: {
+    type: SegmentType
+    startSec: number
+    endSec: number
+    action: 'skip' | 'index' | 'plain'
+    theme?: string
+  }[]
+  segmentsTotal: number
+  segmentsSkipped: number
+  secondsSkipped: number
+  /** Bytes of the probe segments (the overhead of the content check). */
+  probeBytes: number
+  /** Estimate: skipped seconds times the average byte rate of kept ones. */
+  bytesSavedEst: number
 }
 
 /** Ground truth of one saved query frame. */

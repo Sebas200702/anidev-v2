@@ -63,13 +63,16 @@ export const imageSearchTraceMoeMetaSchema = z.object({
 /**
  * Scene-index match (S21): the episode and time of the indexed frame that
  * answered. `from` / `to` / `at` are seconds into the episode, like trace.moe.
+ * An opening / ending answer (S22) carries `segment` (`op` | `ed`) instead of
+ * an episode and time: the theme airs in many episodes.
  */
 export const imageSearchSceneMetaSchema = z.object({
   malId: z.number(),
-  episode: z.number(),
-  from: z.number(),
-  to: z.number(),
-  at: z.number(),
+  episode: z.number().optional(),
+  from: z.number().optional(),
+  to: z.number().optional(),
+  at: z.number().optional(),
+  segment: z.enum(['op', 'ed']).optional(),
   /** `1 - distance / 128` of the best frame, 0-1. */
   similarity: z.number(),
 })

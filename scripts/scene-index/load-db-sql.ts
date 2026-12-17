@@ -77,9 +77,9 @@ export const insertFrames = async (
   for (let at = 0; at < frames.length; at += INSERT_ROWS) {
     const part = frames.slice(at, at + INSERT_ROWS)
     const res = await c.query(
-      `INSERT INTO scene_frame (anime_id, episode, pts_ms, phash, dhash, source)
+      `INSERT INTO scene_frame (anime_id, episode, pts_ms, phash, dhash, source, segment)
        SELECT * FROM unnest($1::int[], $2::int[], $3::int[], $4::bigint[],
-                            $5::bigint[], $6::text[])
+                            $5::bigint[], $6::text[], $7::text[])
        ON CONFLICT DO NOTHING`,
       [
         part.map((f) => f.animeId),
@@ -88,6 +88,7 @@ export const insertFrames = async (
         part.map((f) => signed(f.phash)),
         part.map((f) => signed(f.dhash)),
         part.map((f) => f.source),
+        part.map((f) => f.segment),
       ]
     )
     inserted += res.rowCount ?? 0

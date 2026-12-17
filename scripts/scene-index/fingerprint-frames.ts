@@ -6,7 +6,7 @@
 import { colorLayout, frameHashes } from '@lib/scene-fingerprint'
 import { DEDUP_SECONDS, DEDUP_WINDOW, FRAME_H, FRAME_W } from './config'
 import { frames } from './frame-reader'
-import type { FrameWriter } from './frame-store'
+import type { FrameSink } from './frame-store'
 
 const BATCH = 64
 
@@ -19,7 +19,7 @@ export const fingerprintFrames = async (
   stream: ReadableStream<Uint8Array>,
   firstStart: number,
   fps: number,
-  writer: FrameWriter
+  writer: FrameSink
 ): Promise<number> => {
   const recent: { key: string; ptsMs: number }[] = []
   let decoded = 0

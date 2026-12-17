@@ -19,6 +19,8 @@ const numFlag = (name: string): number | undefined => {
   const at = process.argv.indexOf(`--${name}`)
   return at >= 0 ? Number(process.argv[at + 1]) : undefined
 }
+/** `--no-aniskip` turns the op/ed handling (S22) off: every episode is indexed whole. */
+export const ANISKIP = !process.argv.includes('--no-aniskip')
 /** `--direct`: fetch segments straight from the upstream CDN (see `direct-fetch.ts`). */
 export const DIRECT = process.argv.includes('--direct')
 /** Episodes processed in parallel (`--episode-concurrency`, 4 with `--direct`). */

@@ -12,6 +12,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { RECORD_BYTES, readFrames } from './frame-store'
+import type { SegmentType } from './segment-skip'
+import { type SegmentTag, segmentOf } from './segment-tags'
 import type { EpisodeSidecar } from './types'
 
 /** A finished episode on disk. */
@@ -23,6 +25,8 @@ export interface EpisodeRef {
   /** Frame records in the `.bin` file. */
   rows: number
   binPath: string
+  /** Op/ed intervals indexed as a theme (S22); frames inside are tagged. */
+  tags?: SegmentTag[]
 }
 
 /** One frame of an episode, ready for the filter and the insert. */
@@ -36,6 +40,8 @@ export interface LoadedFrame {
   source: string
   /** Color Layout descriptor, used by the flat-frame filter. */
   cl: number[]
+  /** `op` / `ed` inside a tagged theme interval, else `null` (S22). */
+  segment: SegmentType | null
 }
 
 const numeric = (name: string): number | null =>
@@ -63,6 +69,7 @@ export const listEpisodes = (dataDir: string): EpisodeRef[] => {
         source: sidecar.provider,
         rows: Math.floor(readFileSync(binPath).length / RECORD_BYTES),
         binPath,
+        ...(sidecar.tags && { tags: sidecar.tags }),
       })
     }
   }
@@ -79,4 +86,5 @@ export const readEpisode = (ref: EpisodeRef): LoadedFrame[] =>
     dhash: f.dhash,
     source: ref.source,
     cl: f.cl,
+    segment: segmentOf(ref.tags, f.ptsMs),
   }))
