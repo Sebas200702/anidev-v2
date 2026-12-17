@@ -77,7 +77,7 @@ export const saveProfile = async ({
     if (!(await saveIdentity(userId, hasProfile, identity))) return FAILED
     for (const kind of ['avatar', 'banner'] as const) {
       const pick = picks[kind]
-      if (!pick) continue
+      if (!pick || (!pick.key && !pick.file)) continue
       if (!(await sendImage(userId, kind, pick)).ok) return IMAGE_FAILED[kind]
       delete picks[kind]
     }

@@ -28,12 +28,18 @@ vi.mock('drizzle-orm', async (orig) => ({
   notInArray: (column: { name: string }, values: unknown[]) => ({
     notInArray: [column.name, values],
   }),
+  notLike: (column: { name: string }, pattern: unknown) => ({
+    notLike: [column.name, pattern],
+  }),
 }))
 
-const { profileGalleryRepository } = await import(
+const { profileGalleryCastRepository, profileGalleryRepository } = await import(
   '@user/repositories/profile-gallery'
 )
 const { PROFILE_BANNER_MEDIA_TYPE } = await import('@user/constants')
+const { PROVISIONAL_NAME_PATTERN } = await import(
+  '@people/repositories/shared/sql'
+)
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -66,6 +72,21 @@ describe('profileGalleryRepository.hasSafeAnimeBanner', () => {
     expect(calls.limit?.[0]).toBe(1)
   })
 
+  it('checks background media when requested for gallery banner variants', async () => {
+    const { chain, calls } = chainRecording([{ id: 7 }])
+    select.mockReturnValue(chain)
+
+    expect(
+      await profileGalleryRepository.hasSafeAnimeBanner(5114, 'background')
+    ).toBe(true)
+
+    const { and: conditions } = (calls.where ?? [])[0] as { and: unknown[] }
+    expect(conditions.slice(0, 2)).toEqual([
+      { eq: ['mal_id', 5114] },
+      { eq: ['media_type', 'background'] },
+    ])
+  })
+
   it('also excludes adult genres through the shared floor', async () => {
     const { chain, calls } = chainRecording([])
     select.mockReturnValue(chain)
@@ -82,6 +103,34 @@ describe('profileGalleryRepository.hasSafeAnimeBanner', () => {
     select.mockImplementation(throwOnQuery)
     await expect(
       profileGalleryRepository.hasSafeAnimeBanner(1)
+    ).rejects.toBeInstanceOf(InfraError)
+  })
+})
+
+describe('profileGalleryCastRepository.getCast', () => {
+  it('returns empty immediately when no anime ids are given', async () => {
+    expect(await profileGalleryCastRepository.getCast([])).toEqual([])
+    expect(select).not.toHaveBeenCalled()
+  })
+
+  it('filters out unsafe characters and provisional character names', async () => {
+    const { chain, calls } = chainRecording([])
+    const inner = chainRecording([]).chain
+    select.mockReturnValueOnce(chain).mockReturnValueOnce(inner)
+
+    await profileGalleryCastRepository.getCast([5114])
+
+    const { and: conditions } = (calls.where ?? [])[0] as { and: unknown[] }
+    expect(conditions).toContainEqual({ eq: ['is_safe', true] })
+    expect(conditions).toContainEqual({
+      notLike: ['name', PROVISIONAL_NAME_PATTERN],
+    })
+  })
+
+  it('wraps database failures in an InfraError', async () => {
+    select.mockImplementation(throwOnQuery)
+    await expect(
+      profileGalleryCastRepository.getCast([1])
     ).rejects.toBeInstanceOf(InfraError)
   })
 })

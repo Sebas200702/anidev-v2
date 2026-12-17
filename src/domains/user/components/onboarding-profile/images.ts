@@ -10,9 +10,11 @@ import type { ImagePick, ImagePicks } from './types'
 
 const KINDS: readonly ProfileImageKind[] = ['avatar', 'banner']
 
-/** A file cannot be kept over a reload. */
+/** Only gallery picks survive a reload; uploads and keyless entries do not. */
 const withoutUploads = (picks: ImagePicks): ImagePicks =>
-  Object.fromEntries(Object.entries(picks).filter(([, { file }]) => !file))
+  Object.fromEntries(
+    Object.entries(picks).filter(([, { file, key }]) => !file && Boolean(key))
+  )
 
 /** Shows the small copy at once and the full image when it is ready. */
 const showImage = (image: HTMLImageElement, { src, thumb }: ImagePick) => {
@@ -47,7 +49,7 @@ export const bindImages = (
     const { key } = image.dataset
     if (key) picks[kind] = { key, ...saved }
     const keptPick = kept?.[kind]
-    if (keptPick) {
+    if (keptPick?.key) {
       picks[kind] = keptPick
       showImage(image, keptPick)
     }
@@ -56,6 +58,7 @@ export const bindImages = (
       dialog,
       signal,
       onSave: (pick) => {
+        if (!pick.key && !pick.file) return
         picks[kind] = pick
         draft.write(withoutUploads(picks))
         showImage(image, pick)

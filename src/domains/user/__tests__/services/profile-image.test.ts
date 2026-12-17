@@ -217,6 +217,7 @@ describe('profileImageService gallery picks', () => {
   it('sets a safe anime banner', async () => {
     m.hasSafeAnimeBanner.mockResolvedValue(true)
     await profileImageService.pickAnimeBanner({ ...owner, animeId: 1 })
+    expect(m.hasSafeAnimeBanner).toHaveBeenCalledWith(1, 'banner')
     expect(m.replaceProfileImage).toHaveBeenCalledWith(
       'u1',
       {
@@ -227,11 +228,14 @@ describe('profileImageService gallery picks', () => {
     )
   })
 
-  it('sets a numbered background, and rejects one that does not exist', async () => {
-    m.hasSafeAnimeBanner.mockResolvedValue(true)
+  it('sets a numbered background even when the anime has no banner media, and rejects one that does not exist', async () => {
+    m.hasSafeAnimeBanner.mockImplementation(
+      async (_id, mediaType) => mediaType === 'background'
+    )
     m.getBannerUrl.mockResolvedValueOnce('/media/anime/1/background/default/2')
     const pick = { ...owner, animeId: 1, variant: 2 }
     await profileImageService.pickAnimeBanner(pick)
+    expect(m.hasSafeAnimeBanner).toHaveBeenCalledWith(1, 'background')
     expect(m.replaceProfileImage.mock.calls[0][1]).toMatchObject({
       banner: '/media/anime/1/background/default/2',
     })

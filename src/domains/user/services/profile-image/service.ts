@@ -140,7 +140,11 @@ export const profileImageService = {
     variant,
     ...actor
   }: ProfileImageActor & { animeId: number; variant?: number }) {
-    const isSafe = await profileGalleryRepository.hasSafeAnimeBanner(animeId)
+    const mediaType = variant === undefined ? 'banner' : 'background'
+    const isSafe = await profileGalleryRepository.hasSafeAnimeBanner(
+      animeId,
+      mediaType
+    )
     const url = isSafe ? await resolveBannerUrl(animeId, variant) : undefined
     if (!url) {
       throw invalidPick('Anime has no usable banner', { animeId, variant })

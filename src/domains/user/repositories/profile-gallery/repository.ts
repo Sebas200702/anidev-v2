@@ -16,13 +16,17 @@ const safeAnime = safeAnimeFloor(anime.malId, anime.rating)
 /** Repository of the catalog lookups used to validate gallery picks. */
 export const profileGalleryRepository = {
   /**
-   * Whether the anime exists, is not adult-rated and has banner media.
+   * Whether the anime exists, is not adult-rated and has usable banner art.
    *
    * @param animeId - MyAnimeList anime id
-   * @returns `true` when its banner can be used as a profile banner
+   * @param mediaType - `banner` for the anime's own banner, or `background` for gallery variants
+   * @returns `true` when its art can be used as a profile banner
    * @throws {InfraError} On database failure
    */
-  async hasSafeAnimeBanner(animeId: number): Promise<boolean> {
+  async hasSafeAnimeBanner(
+    animeId: number,
+    mediaType: 'banner' | 'background' = PROFILE_BANNER_MEDIA_TYPE
+  ): Promise<boolean> {
     try {
       const rows = await db
         .select({ id: animeMedia.id })
@@ -31,14 +35,14 @@ export const profileGalleryRepository = {
         .where(
           and(
             eq(anime.malId, animeId),
-            eq(animeMedia.mediaType, PROFILE_BANNER_MEDIA_TYPE),
+            eq(animeMedia.mediaType, mediaType),
             safeAnime
           )
         )
         .limit(1)
       return rows.length > 0
     } catch (error) {
-      throw dbError('[HAS_SAFE_ANIME_BANNER]', { animeId }, error)
+      throw dbError('[HAS_SAFE_ANIME_BANNER]', { animeId, mediaType }, error)
     }
   },
 }
