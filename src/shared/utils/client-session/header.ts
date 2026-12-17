@@ -216,6 +216,7 @@ const buildSignInLink = (
     'href',
     `/login?callbackURL=${encodeURIComponent(returnTo)}`
   )
+  link.dataset.astroReload = ''
   link.setAttribute('aria-label', 'Sign in')
   link.className =
     'button-primary transition-[padding] max-lg:p-2! group-data-[state=condensed]/header:p-2!'

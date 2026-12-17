@@ -126,6 +126,7 @@ const signInHref = `/login?callbackURL=${encodeURIComponent(currentPath)}`
           ) : (
             <a
               href={signInHref}
+              data-astro-reload
               aria-label="Sign in"
               class="button-primary transition-[padding] max-lg:p-2! group-data-[state=condensed]/header:p-2!"
             >

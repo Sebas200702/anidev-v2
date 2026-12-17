@@ -12,6 +12,7 @@ import {
 } from '@utils/client-session'
 import { syncHeaderAuth, syncPlayerDock } from '@utils/client-session/header'
 import {
+  hasConfirmedAnonymous,
   hasSessionHintCookie,
   readCachedAppearance,
   SESSION_HINT_COOKIE,
@@ -166,13 +167,23 @@ describe('client-session storage', () => {
 })
 
 describe('loadClientShell', () => {
-  it('skips /api/user/me when anonymous (no hint cookie and no cached shell)', async () => {
-    const fetchMock = vi.fn()
+  it('skips /api/user/me when anonymous, then fetches once anidev_signed_in cookie appears', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(jsonResponse({ data: SAMPLE_SHELL }))
     vi.stubGlobal('fetch', fetchMock)
 
-    const result = await loadClientShell()
-    expect(result).toBeNull()
+    const initial = await loadClientShell()
+    expect(initial).toBeNull()
     expect(fetchMock).not.toHaveBeenCalled()
+    expect(hasConfirmedAnonymous()).toBe(true)
+
+    setSessionHintCookie()
+    expect(hasConfirmedAnonymous()).toBe(false)
+
+    const reconciled = await loadClientShell()
+    expect(reconciled).toEqual(SAMPLE_SHELL)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
   it('fetches /api/user/me when session hint cookie is set and deduplicates concurrent calls', async () => {
@@ -433,6 +444,7 @@ describe('syncHeaderAuth and syncPlayerDock', () => {
     expect(link?.getAttribute('href')).toBe(
       '/login?callbackURL=%2Fsearch%3Fq%3Deva'
     )
+    expect(link?.dataset.astroReload).toBe('')
     expect(link?.textContent).toContain('Sign in')
   })
 
