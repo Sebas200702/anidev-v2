@@ -24,6 +24,8 @@ declare namespace App {
   interface Locals {
     /** Style sheet with the signed-in user's theme; unset for the stock look. */
     themeCss?: string
+    /** Profile picture of the signed-in user. */
+    avatar?: string
 
     /**
      * Authenticated user record, or `null` when the request is anonymous or

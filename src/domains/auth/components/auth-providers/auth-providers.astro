@@ -17,9 +17,11 @@ import type { AuthProviderLink } from './types'
 
 interface Props {
   providers: AuthProviderLink[]
+  /** One row of icons; the names stay for screen readers and on hover. */
+  isCompact?: boolean
 }
 
-const { providers } = Astro.props
+const { providers, isCompact = false } = Astro.props
 const ICONS = {
   google: IconBrandGoogleFilled,
   discord: IconBrandDiscordFilled,
@@ -28,27 +30,34 @@ const ICONS = {
 } as const
 /** One row up to three; four make two rows of two. */
 const COLUMNS = ['grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-2']
+const columns = isCompact ? 'grid-flow-col auto-cols-fr' : COLUMNS[providers.length - 1]
 ---
 
 {
   providers.length > 0 && (
     <div>
-      <p class="font-label text-on-surface-subtle before:bg-border after:bg-border my-5 flex items-center gap-3.5 text-[11px] tracking-[0.2em] uppercase before:h-px before:flex-1 after:h-px after:flex-1">
+      <p
+        class:list={[
+          'font-label text-on-surface-subtle before:bg-border after:bg-border flex items-center gap-3.5 text-[11px] tracking-[0.2em] uppercase before:h-px before:flex-1 after:h-px after:flex-1',
+          isCompact ? 'my-3.5' : 'my-5',
+        ]}
+      >
         or continue with
       </p>
-      <ul class:list={['grid gap-2.5', COLUMNS[providers.length - 1]]}>
+      <ul class:list={['grid gap-2.5', columns]}>
         {providers.map(({ id, label, href }) => {
           const ProviderIcon = ICONS[id]
           return (
             <li>
               <a
                 href={href}
+                title={isCompact ? label : undefined}
                 data-astro-prefetch="false"
                 data-astro-reload
                 class="font-label rounded-editorial border-border-strong text-on-surface hover:border-on-surface hover:shadow-hard-sm focus-visible:outline-focus flex min-h-12 items-center justify-center gap-2.5 border-2 text-[13px] transition-[border-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 <ProviderIcon aria-hidden="true" className="size-4.5" />
-                {label}
+                <span class:list={[isCompact && 'sr-only']}>{label}</span>
               </a>
             </li>
           )

@@ -16,21 +16,19 @@
  * @see {@link Isotipo}
  * @see {@link HeaderUtilityStrip}
  */
+import { AccountMenu } from '@components/account-menu'
 import { Isotipo } from '@components/logos'
 import { NavIcon } from '@components/nav-icon'
 import { QuickSearch } from '@components/quick-search'
-import { IconChevronDown, IconLogin2, IconSearch } from '@tabler/icons-react'
+import { isEmailEnabled } from '@lib/email'
+import { IconLogin2, IconSearch } from '@tabler/icons-react'
 import { HEADER_FOCUS_RING, HEADER_NAV } from './constants'
 import HeaderUtilityStrip from './header-utility-strip.astro'
 
 const { pathname } = Astro.url
 const user = Astro.locals.user
-const signInHref = `/login?callbackURL=${encodeURIComponent(pathname + Astro.url.search)}`
-const initials = user?.name
-  ?.split(/\s+/)
-  .slice(0, 2)
-  .map((part) => part.charAt(0).toUpperCase())
-  .join('')
+const currentPath = pathname + Astro.url.search
+const signInHref = `/login?callbackURL=${encodeURIComponent(currentPath)}`
 ---
 
 <script>
@@ -117,21 +115,13 @@ const initials = user?.name
       <div class="bg-border hidden h-6 w-px md:block"></div>
       {
         user ? (
-          <button
-            type="button"
-            aria-label={`Account — ${user.name}`}
-            class:list={[
-              'border-border-strong text-on-surface-muted hover:border-on-surface hover:text-on-surface rounded-editorial flex items-center gap-2 border-2 p-0.5 pr-2 transition-colors hover:cursor-pointer',
-              HEADER_FOCUS_RING,
-            ]}
-          >
-            <span
-              class="bg-editorial-accent grid size-7.5 place-items-center rounded-full text-xs font-bold text-on-brand transition-[width,height] duration-300 group-data-[state=condensed]/header:size-6"
-            >
-              {initials}
-            </span>
-            <IconChevronDown className="size-3.5" aria-hidden="true" />
-          </button>
+          <AccountMenu
+            name={user.name}
+            email={user.email}
+            avatar={Astro.locals.avatar ?? user.image ?? undefined}
+            returnTo={currentPath}
+            canVerifyEmail={!user.emailVerified && isEmailEnabled()}
+          />
         ) : (
           <a
             href={signInHref}

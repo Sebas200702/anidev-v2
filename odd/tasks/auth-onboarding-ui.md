@@ -58,3 +58,7 @@ Branch: `claude/nostalgic-tereshkova-805053`. No push or PR until the user tests
 - L25: the verification uses a code and not a link, so the person stays in the onboarding tab. It can be left for later, and there is no way yet to correct a mistyped address.
 - L26: a form sent before its script listened reloaded the page and lost the answers (found by the E2E). `SubmitButton` now starts disabled and the script enables it.
 - L27: Astro's dev server answers 403 to pictures requested from another site. Mailpit on localhost shows them; a real inbox needs a public `APP_BASE_URL`.
+- L28: "el boton de perfil est bug, no me deja abrirlo": the header button of a signed-in user never had an action. It now opens `AccountMenu` (edit profile, change theme, verify email, sign out) and shows the profile picture ("no se ve mi imagen de perfil").
+- L29: "trata de acerlo mas compacto en altura" (the registration): logo beside the name, tighter gaps and one row of provider icons; it fits 650 px of height.
+- L30: Twitch sign-in confirmed by the user with real credentials.
+- L31: a page with every preference of the app was requested for a separate PR ("ES PARA OTRA PR").

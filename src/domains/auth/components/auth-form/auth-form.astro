@@ -39,7 +39,7 @@ const isRegister = mode === 'register'
 <form
   method="post"
   novalidate
-  class="group/form flex flex-col gap-4.5"
+  class:list={['group/form flex flex-col', isRegister ? 'gap-3' : 'gap-4.5']}
   data-auth-form={mode}
   data-next={nextHref}
 >

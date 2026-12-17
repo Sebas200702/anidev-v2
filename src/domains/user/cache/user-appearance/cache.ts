@@ -1,5 +1,5 @@
 /**
- * Cached look of a user, read on every page they open.
+ * Cached look and picture of a user, read on every page they open.
  *
  * @module domains/user/cache/user-appearance/cache
  */
@@ -10,6 +10,7 @@ import type { Appearance } from '@utils/theme'
 /** Wrapped, so "never chose one" is cached too. */
 export interface StoredAppearance {
   appearance: Appearance | null
+  avatar: string | null
 }
 
 export const userAppearanceCache = {

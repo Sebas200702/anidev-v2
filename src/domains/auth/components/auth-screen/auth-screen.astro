@@ -31,6 +31,8 @@ const TABS = [
   { mode: 'login', label: 'Sign in', path: '/login' },
   { mode: 'register', label: 'Create account', path: '/register' },
 ] as const
+/** Registration has twice the fields: it gives up height to fit a laptop. */
+const isCompact = mode === 'register'
 ---
 
 <div class="relative flex min-h-dvh flex-col">
@@ -42,15 +44,31 @@ const TABS = [
       <a
         href="/"
         aria-label="AniDev home"
-        class="focus-visible:outline-focus rounded-editorial flex flex-col items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-4"
+        class:list={[
+          'focus-visible:outline-focus rounded-editorial flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-4',
+          !isCompact && 'flex-col',
+        ]}
       >
-        <Isotipo className="h-18 w-auto lg:h-21 lg:[@media(max-height:800px)]:h-15" />
-        <span class="font-heading text-[28px] leading-none font-bold tracking-tight lg:text-[32px]">
+        <Isotipo
+          className={isCompact
+            ? 'h-10 w-auto'
+            : 'h-18 w-auto lg:h-21 lg:[@media(max-height:800px)]:h-15'}
+        />
+        <span class:list={[
+            'font-heading text-[28px] leading-none font-bold tracking-tight',
+            !isCompact && 'lg:text-[32px]',
+          ]}>
           AniDev
         </span>
       </a>
     </h1>
-    <nav aria-label="Account access" class="border-border my-6 lg:[@media(max-height:800px)]:my-4 grid grid-cols-2 border-b">
+    <nav
+      aria-label="Account access"
+      class:list={[
+        'border-border grid grid-cols-2 border-b',
+        isCompact ? 'mt-3 mb-4' : 'my-6 lg:[@media(max-height:800px)]:my-4',
+      ]}
+    >
       {
         TABS.map((tab) => (
           <a
@@ -64,6 +82,6 @@ const TABS = [
       }
     </nav>
     <AuthForm mode={mode} nextHref={nextHref} error={error} />
-    <AuthProviders providers={providers} />
+    <AuthProviders providers={providers} isCompact={isCompact} />
   </div>
 </div>

@@ -60,7 +60,10 @@ export const authShowcaseEntries: readonly ShowcaseEntry[] = [
         href: '#',
       })),
     },
-    controls: [{ name: 'providers', label: 'Providers', kind: 'json' }],
+    controls: [
+      { name: 'providers', label: 'Providers', kind: 'json' },
+      { name: 'isCompact', label: 'Compact', kind: 'boolean' },
+    ],
     stageClass: 'mx-auto max-w-98',
   },
   {
