@@ -47,6 +47,18 @@ describe('listArtworkCandidates', () => {
     expect(indexes).toEqual([1, 1, 2])
   })
 
+  it('uses backgrounds with a printed title only when there is no clean one', () => {
+    const titled = asset({ id: 1, language: 'eng' })
+    const clean = asset({ id: 2, language: null })
+    const list = (media: MediaAsset[]) =>
+      listArtworkCandidates(media, ['background'], min).map(
+        ({ asset: { id }, index }) => [id, index]
+      )
+    // Its slot still counts the titled sibling: the media route does.
+    expect(list([titled, clean])).toEqual([[2, 2]])
+    expect(list([titled])).toEqual([[1, 1]])
+  })
+
   it('returns nothing when every variant is too small', () => {
     const media = [asset({ width: 300, height: 200 })]
     expect(listArtworkCandidates(media, ['background'], min)).toEqual([])

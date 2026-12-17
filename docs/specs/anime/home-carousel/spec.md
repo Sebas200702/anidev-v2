@@ -123,6 +123,17 @@ when its language is known.
 - **WHEN** none of the anime's assets come from a preferred provider
 - **THEN** one of the available assets of that type is still used
 
+### Requirement: Backgrounds without a printed title come first
+
+The slide writes its own logo over the artwork, so the rotation SHALL draw only
+from backgrounds with no language (no text on them) when the anime has any, and
+SHALL use the ones with a language only when there is no other.
+
+#### Scenario: Clean and titled backgrounds
+
+- **WHEN** an anime has an English background and one without a language
+- **THEN** only the one without a language is drawn
+
 ### Requirement: The candidate pool is cached per theme
 
 Each theme's pool (its slides plus the criteria that actually built it, after
