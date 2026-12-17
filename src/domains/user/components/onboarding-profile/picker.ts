@@ -103,7 +103,7 @@ export const createPicker = ({
   find('save')?.addEventListener(
     'click',
     () => {
-      if (draft) onSave(draft)
+      if (draft && (draft.key || draft.file)) onSave(draft)
       close()
     },
     { signal }

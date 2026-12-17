@@ -13,6 +13,8 @@ const m = vi.hoisted(() => ({
   createVerificationOTP: vi.fn(),
   verifyEmailOTP: vi.fn(),
   store: new Map<string, number>(),
+  ttls: new Map<string, number>(),
+  evalSpy: vi.fn(),
 }))
 vi.mock('@lib/email', () => ({
   isEmailEnabled: m.isEmailEnabled,
@@ -27,18 +29,49 @@ vi.mock('@lib/auth/server', () => ({
     },
   },
 }))
-// `store` holds the TTL of a code key and the value of a counter.
+// `store` holds the TTL of a code key and the value of a counter; `ttls` holds counter TTLs.
 vi.mock('@lib/cache/client', () => ({
   redis: {
     ttl: async (key: string) => m.store.get(key) ?? -2,
-    incr: async (key: string) => {
-      m.store.set(key, (m.store.get(key) ?? 0) + 1)
-      return m.store.get(key)
-    },
-    expire: async () => 1,
-    set: async (key: string, _: string, __: string, ttl: number) =>
-      m.store.set(key, ttl),
     del: async (key: string) => m.store.delete(key),
+    eval: async (
+      script: string,
+      numKeys: number,
+      codeKey: string,
+      countKey: string,
+      codeLifetime: number,
+      cooldown: number,
+      maxPerHour: number,
+      hourSeconds: number
+    ) => {
+      m.evalSpy(
+        script,
+        numKeys,
+        codeKey,
+        countKey,
+        codeLifetime,
+        cooldown,
+        maxPerHour,
+        hourSeconds
+      )
+      const codeTtl = m.store.get(codeKey) ?? -2
+      if (codeTtl > 0) {
+        const retryAfter = cooldown - (codeLifetime - codeTtl)
+        if (retryAfter > 0) return [0, retryAfter]
+      }
+      const count = (m.store.get(countKey) ?? 0) + 1
+      m.store.set(countKey, count)
+      let countTtl = m.ttls.get(countKey) ?? -2
+      if (count === 1 || countTtl < 0) {
+        countTtl = hourSeconds
+        m.ttls.set(countKey, hourSeconds)
+      }
+      if (count > maxPerHour) {
+        return [0, Math.max(1, countTtl)]
+      }
+      m.store.set(codeKey, codeLifetime)
+      return [1, cooldown]
+    },
   },
 }))
 
@@ -47,11 +80,18 @@ const { emailVerificationService: service } = await import(
 )
 
 const user = { id: 'u1', email: 'hana@example.com', emailVerified: false }
+const verifiedUser = {
+  id: 'u1',
+  email: 'hana@example.com',
+  emailVerified: true,
+}
 const CODE_KEY = 'auth:email-code:u1'
+const COUNT_KEY = 'auth:email-code:count:u1'
 
 beforeEach(() => {
   vi.resetAllMocks()
   m.store.clear()
+  m.ttls.clear()
   m.isEmailEnabled.mockReturnValue(true)
   m.createVerificationOTP.mockResolvedValue('482913')
 })
@@ -104,6 +144,50 @@ describe('send', () => {
       retryAfter: 0,
     })
   })
+
+  it('allows only one of two concurrent sends via atomic reservation', async () => {
+    const results = await Promise.allSettled([
+      service.send(user),
+      service.send(user),
+    ])
+    const fulfilled = results.filter((r) => r.status === 'fulfilled')
+    const rejected = results.filter((r) => r.status === 'rejected')
+    expect(fulfilled).toHaveLength(1)
+    expect(rejected).toHaveLength(1)
+    expect((rejected[0] as PromiseRejectedResult).reason).toMatchObject({
+      code: 'RATE_LIMITED',
+    })
+    expect(m.sendEmail).toHaveBeenCalledTimes(1)
+    expect(m.evalSpy).toHaveBeenCalledTimes(2)
+    expect(m.evalSpy.mock.calls[0]?.[0]).toContain('ttl < 0')
+  })
+
+  it('does not leave cooldown blocking when hourly limit is exceeded', async () => {
+    m.store.set(COUNT_KEY, 5)
+    m.ttls.set(COUNT_KEY, 1200)
+    await expect(service.send(user)).rejects.toMatchObject({
+      code: 'RATE_LIMITED',
+      retryAfterSeconds: 1200,
+    })
+    expect(await service.getStatus('u1')).toEqual({
+      isSent: false,
+      retryAfter: 0,
+    })
+  })
+
+  it('repairs missing expiry on the hourly counter atomically', async () => {
+    m.store.set(COUNT_KEY, 2)
+    m.ttls.set(COUNT_KEY, -1)
+    expect(await service.send(user)).toBe(60)
+    expect(m.ttls.get(COUNT_KEY)).toBe(3600)
+  })
+
+  it('short-circuits when the account email is already verified', async () => {
+    expect(await service.send(verifiedUser)).toBe(0)
+    expect(m.evalSpy).not.toHaveBeenCalled()
+    expect(m.createVerificationOTP).not.toHaveBeenCalled()
+    expect(m.sendEmail).not.toHaveBeenCalled()
+  })
 })
 
 describe('verify', () => {
@@ -123,5 +207,12 @@ describe('verify', () => {
     expect(m.verifyEmailOTP).toHaveBeenCalledWith({
       body: { email: 'hana@example.com', otp: '482913' },
     })
+  })
+
+  it('short-circuits when the account email is already verified', async () => {
+    await expect(
+      service.verify(verifiedUser, '000000')
+    ).resolves.toBeUndefined()
+    expect(m.verifyEmailOTP).not.toHaveBeenCalled()
   })
 })

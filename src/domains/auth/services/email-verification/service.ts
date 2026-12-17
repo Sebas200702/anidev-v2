@@ -40,7 +40,8 @@ export const emailVerificationService = {
    * @throws {RateLimitedError} Asked too soon or too often
    * @throws {InfraError} The email could not be sent
    */
-  async send({ id, email }: Account): Promise<number> {
+  async send({ id, email, emailVerified }: Account): Promise<number> {
+    if (emailVerified) return 0
     if (!isEmailEnabled()) {
       throw new DomainError(
         ErrorCodes.EMAIL_NOT_CONFIGURED,
@@ -72,7 +73,11 @@ export const emailVerificationService = {
    * @throws {ValidationError} `VERIFICATION_CODE_INVALID`, or
    * `VERIFICATION_CODE_EXPIRED` when a new code is needed
    */
-  async verify({ id, email }: Account, code: string): Promise<void> {
+  async verify(
+    { id, email, emailVerified }: Account,
+    code: string
+  ): Promise<void> {
+    if (emailVerified) return
     try {
       await auth.api.verifyEmailOTP({ body: { email, otp: code } })
     } catch (error) {

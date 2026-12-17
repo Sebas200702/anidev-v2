@@ -156,10 +156,10 @@ describe.each(Object.entries(pages))('%s content', (_name, sections) => {
 
 describe('static page edge cache', () => {
   it.each(['/about', '/faq', '/docs', '/contact', '/privacy', '/terms'])(
-    'caches %s with the LONG profile',
+    'caches %s at the edge without browser caching',
     (path) => {
       expect(resolveHtmlCacheProfile(path)).toEqual({
-        browser: 300,
+        browser: 0,
         edge: 3600,
         swr: 86400,
       })

@@ -6,7 +6,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { InfraError } from '@shared/errors/app-error'
 
-const lightness: Record<string, number> = {
+const lightness: Record<string, number | null> = {
+  blank: null,
   dark: 0.1,
   dim: 0.2,
   light: 0.9,
@@ -69,6 +70,14 @@ describe('fetchReadableLogo', () => {
     expect(result?.asset.src).toBe('light')
   })
 
+  it('swaps a blank transparent logo for a visible lighter variant', async () => {
+    const result = await fetchReadableLogo(
+      [asset('blank'), asset('light')],
+      fetchBuffer
+    )
+    expect(result?.asset.src).toBe('light')
+  })
+
   it('rethrows an outage instead of falling back', async () => {
     const outage = new InfraError('EXTERNAL_API_ERROR', 'down', { status: 502 })
     await expect(
@@ -95,6 +104,20 @@ describe('fetchLogoOnLight', () => {
       fetchBuffer
     )
     expect(result?.asset.src).toBe('mid')
+  })
+
+  it('does not pick a blank transparent logo over a visible logo', async () => {
+    const withDark = await fetchLogoOnLight(
+      [asset('blank'), asset('mid')],
+      fetchBuffer
+    )
+    expect(withDark?.asset.src).toBe('mid')
+
+    const withLightOnly = await fetchLogoOnLight(
+      [asset('blank'), asset('light')],
+      fetchBuffer
+    )
+    expect(withLightOnly?.asset.src).toBe('light')
   })
 
   it('moves on when the compared ones are gone', async () => {
