@@ -23,12 +23,15 @@ export interface EmailMessage {
 let transporter: Transporter | undefined
 
 const getTransporter = (): Transporter => {
-  transporter ??= createTransport({
+  const options = {
     url: env.SMTP_URL,
     connectionTimeout: TIMEOUT_MS,
     greetingTimeout: TIMEOUT_MS,
     socketTimeout: TIMEOUT_MS,
-  })
+  }
+  // The deployment chooses the protocol: `smtps://` in `SMTP_URL`, or plain
+  // SMTP for the local inbox.
+  transporter ??= createTransport(options) // NOSONAR
   return transporter
 }
 

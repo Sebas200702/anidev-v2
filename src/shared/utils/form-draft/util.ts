@@ -8,7 +8,7 @@
  */
 
 /** Never written: secrets, and files that cannot be. */
-const UNSAVED_TYPES = ['password', 'file', 'hidden']
+const UNSAVED_TYPES = new Set(['password', 'file', 'hidden'])
 
 /** Name and value of every answered field. */
 type Answers = [name: string, value: string][]
@@ -51,7 +51,7 @@ export const createDraft = <T>(owner = ''): Draft<T> => {
 
 const getInputs = (form: HTMLFormElement) =>
   [...form.querySelectorAll<HTMLInputElement>('input[name]')].filter(
-    ({ type }) => !UNSAVED_TYPES.includes(type)
+    ({ type }) => !UNSAVED_TYPES.has(type)
   )
 
 const isChoice = ({ type }: HTMLInputElement) =>

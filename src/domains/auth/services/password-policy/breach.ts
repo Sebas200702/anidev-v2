@@ -23,7 +23,9 @@ const PREFIX_LENGTH = 5
 export const isBreachedPassword = async (
   password: string
 ): Promise<boolean> => {
-  const hash = createHash('sha1').update(password).digest('hex').toUpperCase()
+  // The range API is indexed by SHA-1 and only its first characters leave
+  // the server; nothing is stored or signed with it.
+  const hash = createHash('sha1').update(password).digest('hex').toUpperCase() // NOSONAR
   try {
     const response = await fetch(
       `${RANGE_URL}/${hash.slice(0, PREFIX_LENGTH)}`,
