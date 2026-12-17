@@ -9,6 +9,7 @@ import { animeCharacter } from '@db/schemas/anime-entity-relations'
 import { character } from '@db/schemas/character'
 import { dbError } from '@shared/errors/db-errors'
 import { and, inArray, sql } from 'drizzle-orm'
+import { mainCharacters } from './main-characters'
 
 /** Most names considered per lookup. */
 export const MAX_CHARACTER_NAMES = 8
@@ -31,6 +32,9 @@ export function nameVariants(names: string[]): string[] {
 
 /** Repository of character-name matches per anime. */
 export const animeCharacterMatchRepository = {
+  /** Main character names per anime (S24); see {@link mainCharacters}. */
+  mainCharacters,
+
   /**
    * Distinct characters of each anime in `animeIds` whose name (or kanji
    * name) equals one of `names` (case-insensitive).

@@ -7,4 +7,6 @@ export type {
   FindNearestInput,
   HashMatchRow,
   HashMediaRef,
+  NearestPerAnimeRow,
+  QueryHashPair,
 } from './types'

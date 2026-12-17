@@ -10,7 +10,9 @@ import type { AnimeDB } from '@anime/types'
 import type { ImageSearchCandidateGroup } from '@search/schemas/image-search-schema'
 import type { AnimeSearchCard } from '@search/services/catalog-search/types'
 import { resolveEntries } from './entry-resolve'
+import { groundedOverlay, queryHashPairs } from './grounded-overlay'
 import { type LayerEnv, settle } from './layers'
+import { withLlmRetry } from './llm-retry'
 import { downscaleForLlm } from './normalize-image'
 import { toLlmHint } from './result-meta'
 import type { LlmIdentification } from './vision-llm'
@@ -76,7 +78,11 @@ export async function visionLlmStep(
   state.layersTried.push('vision_llm')
   const small = await downscaleForLlm(env.input)
   const res = await settle(env, () =>
-    providers.searchWithVisionLlm(small, { signal })
+    withLlmRetry(
+      () => providers.searchWithVisionLlm(small, { signal }),
+      env.deadline,
+      signal
+    )
   )
   if (signal.aborted) return
   if (!res || res.error) state.clean = false
@@ -94,7 +100,8 @@ export async function visionLlmStep(
       rows,
       identification,
       res.confident,
-      providers.entries
+      providers.entries,
+      queryHashPairs(env.hashes)
     )
     const cards = await providers.hydrate(entries.groups.flat())
     return { found: { entries, cards } }
@@ -106,11 +113,20 @@ export async function visionLlmStep(
   }
   const { found } = resolved
   if (!found) return
-  const groups = toGroups(found.entries.groups, found.cards)
-  if (!found.entries.confident) state.llmGroups = groups
+  const grounded = await groundedOverlay(
+    env,
+    found.entries,
+    small,
+    signal,
+    res.confident
+  )
+  if (signal.aborted) return
+  if (grounded.degraded) state.clean = false
+  const groups = toGroups(grounded.resolution.groups, found.cards)
+  if (!grounded.resolution.confident) state.llmGroups = groups
   state.candidates.push({
     layer: 'vision_llm',
-    confident: found.entries.confident,
+    confident: grounded.resolution.confident,
     results: groups.flatMap((g) => g.results),
   })
 }

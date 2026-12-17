@@ -24,3 +24,18 @@ export interface FindNearestInput {
   maxPhashDistance: number
   limit: number
 }
+
+/** One query hash variant (unsigned 64-bit hashes). */
+export interface QueryHashPair {
+  phash: bigint
+  dhash: bigint
+}
+
+/** The catalog image of one anime closest to the query hashes (S24). */
+export interface NearestPerAnimeRow {
+  animeId: number
+  mediaId: number
+  src: string
+  phashDistance: number
+  dhashDistance: number
+}

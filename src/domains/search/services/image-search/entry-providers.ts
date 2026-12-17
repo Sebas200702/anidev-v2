@@ -7,6 +7,7 @@
 import { animeRepository } from '@anime/repositories/anime'
 import { animeCharacterMatchRepository } from '@search/repositories/anime-character-match'
 import { animeFranchiseRepository } from '@search/repositories/anime-franchise'
+import { imageHashRepository } from '@search/repositories/image-hash'
 import type { EntryProviders } from './entry-resolve'
 
 export type { EntryProviders } from './entry-resolve'
@@ -17,5 +18,6 @@ export function defaultEntryProviders(): EntryProviders {
     franchiseComponents: animeFranchiseRepository.franchiseComponents,
     findAnimeByMalIds: animeRepository.getManyAnimeByMalIds,
     countCharacterMatches: animeCharacterMatchRepository.countCharacterMatches,
+    nearestHashes: imageHashRepository.findNearestPerAnime,
   }
 }

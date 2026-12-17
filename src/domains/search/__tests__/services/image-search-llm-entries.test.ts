@@ -7,6 +7,7 @@
 
 import type { AnimeDB } from '@anime/types'
 import type { AnimeSearchCard } from '@search/services/catalog-search/types'
+import type { GroundedProviders } from '@search/services/image-search/grounded-providers'
 import type { ImageSearchDeps } from '@search/services/image-search/service'
 import sharp from 'sharp'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -82,6 +83,10 @@ async function png(): Promise<Uint8Array> {
 describe('S23 LLM entry resolution through the service', () => {
   const llm = vi.fn<NonNullable<ImageSearchDeps['searchWithVisionLlm']>>()
   const record = vi.fn(async () => undefined)
+  const ask = vi.fn<GroundedProviders['ask']>()
+  const cacheSet = vi.fn<NonNullable<ImageSearchDeps['cacheSet']>>(
+    async () => {}
+  )
 
   const deps = (): ImageSearchDeps => ({
     searchTraceMoe: async () => ({ topHit: null, confident: false, hits: [] }),
@@ -104,7 +109,19 @@ describe('S23 LLM entry resolution through the service', () => {
       countCharacterMatches: async () => new Map(),
     },
     cacheGet: async () => null,
-    cacheSet: async () => {},
+    cacheSet,
+    grounded: {
+      pickVisuals: async (ids) =>
+        new Map(
+          ids.map((id) => [
+            id,
+            { src: `https://x/${id}.jpg`, mediaType: 'poster' },
+          ])
+        ),
+      mainCharacters: async () => new Map(),
+      thumbnail: async () => ({ mimeType: 'image/jpeg', base64: 'AA' }),
+      ask,
+    },
     llmConfigured: true,
     hash: { computeQueryHashes: undefined },
     learned: {
@@ -120,6 +137,9 @@ describe('S23 LLM entry resolution through the service', () => {
   beforeEach(() => {
     llm.mockReset()
     record.mockClear()
+    ask.mockReset()
+    ask.mockResolvedValue(null)
+    cacheSet.mockClear()
   })
 
   it('franchise_only answers with grouped candidates and does not learn', async () => {
@@ -158,5 +178,78 @@ describe('S23 LLM entry resolution through the service', () => {
     expect(record).toHaveBeenCalledWith(
       expect.objectContaining({ animeId: 61967, source: 'llm' })
     )
+  })
+
+  const verdict = (malId: number | null, confidence: number) => ({
+    verdict: { malId, confidence, reason: 'designs' },
+    promptTokens: 900,
+    completionTokens: 20,
+  })
+
+  it('S24: a franchise-only answer triggers one grounded call that can pick the entry', async () => {
+    llm.mockResolvedValue(llmAnswer({}))
+    ask.mockResolvedValue(verdict(61967, 0.9))
+    const result = await imageSearchService.searchByImage(
+      { bytes: await png() },
+      deps()
+    )
+    await new Promise((r) => setTimeout(r, 20))
+    expect(ask).toHaveBeenCalledTimes(1)
+    expect(result.confident).toBe(true)
+    expect(result.results[0]?.malId).toBe(61967)
+    expect(result.candidateGroups).toBeUndefined()
+    expect(record).toHaveBeenCalledWith(
+      expect.objectContaining({ animeId: 61967, source: 'llm' })
+    )
+  })
+
+  it('S24: a "none" or low-confidence verdict keeps the grouped list and does not learn', async () => {
+    llm.mockResolvedValue(llmAnswer({}))
+    for (const v of [verdict(null, 0.9), verdict(61967, 0.5)]) {
+      ask.mockResolvedValue(v)
+      record.mockClear()
+      const result = await imageSearchService.searchByImage(
+        { bytes: await png() },
+        deps()
+      )
+      await new Promise((r) => setTimeout(r, 20))
+      expect(result.confident).toBe(false)
+      expect(result.candidateGroups).toHaveLength(1)
+      expect(record).not.toHaveBeenCalled()
+    }
+  })
+
+  it('S24: a failing grounded call keeps the grouped list and is not cached', async () => {
+    llm.mockResolvedValue(llmAnswer({}))
+    ask.mockRejectedValue(new Error('boom'))
+    const result = await imageSearchService.searchByImage(
+      { bytes: await png() },
+      deps()
+    )
+    expect(result.confident).toBe(false)
+    expect(result.candidateGroups).toHaveLength(1)
+    const cachedKeys = cacheSet.mock.calls.map((c) => String(c[0]))
+    expect(cachedKeys.some((k) => !k.includes(':feedback:'))).toBe(false)
+  })
+
+  it('S24: no grounded call for a confident exact entry', async () => {
+    llm.mockResolvedValue(
+      llmAnswer({
+        entryCertainty: 'exact_entry',
+        seasonNumber: 2,
+        seasonOrYear: 'Winter 2026',
+      })
+    )
+    await imageSearchService.searchByImage({ bytes: await png() }, deps())
+    expect(ask).not.toHaveBeenCalled()
+  })
+
+  it('S24: no grounded call when the first answer is not confident', async () => {
+    llm.mockResolvedValue({
+      ...llmAnswer({ confidence: 0.4 }),
+      confident: false,
+    })
+    await imageSearchService.searchByImage({ bytes: await png() }, deps())
+    expect(ask).not.toHaveBeenCalled()
   })
 })

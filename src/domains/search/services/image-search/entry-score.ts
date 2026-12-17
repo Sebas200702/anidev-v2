@@ -64,6 +64,8 @@ export type EntryCues = {
   season: string | null
   characters: number
   titleMatched: boolean
+  /** Nearest-hash bonus of the entry (S24); absent counts as 0. */
+  hashBonus?: number
 }
 
 const norm = (v: string | null | undefined) => v?.trim().toLowerCase() ?? null
@@ -95,5 +97,5 @@ export function scoreEntry(
   if (cues.year !== null && row.year) score += row.year === cues.year ? 3 : -1
   const season = norm(cues.season)
   if (season && norm(row.season) === season) score += 1
-  return score + Math.min(cues.characters, 2) * 1.5
+  return score + Math.min(cues.characters, 2) * 1.5 + (cues.hashBonus ?? 0)
 }

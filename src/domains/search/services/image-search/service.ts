@@ -26,6 +26,10 @@ import {
   type HashDeps,
   hashStep,
 } from './hash-step'
+import {
+  defaultGroundedProviders,
+  type GroundedProviders,
+} from './grounded-providers'
 import { hydrateAnimeCards } from './hydrate'
 import type { LayerEnv } from './layers'
 import { type LearnedMemoryDeps, writeBackLearned } from './learned-memory'
@@ -53,10 +57,12 @@ export type ImageSearchDeps = ImageSearchCacheDeps &
     findByAnilistIds?: typeof imageSearchRepository.findByAnilistIds
     findByTitles?: typeof imageSearchRepository.findByTitles
     hydrate?: (rows: AnimeDB[]) => Promise<AnimeSearchCard[]>
-    /** Overrides `IMAGE_SEARCH_BUDGET_MS` (env, default {@link IMAGE_SEARCH_BUDGET_MS}). */
+    /** Overrides `IMAGE_SEARCH_BUDGET_MS` (env). */
     budgetMs?: number
     /** Overrides the LLM entry resolution lookups (S23). */
     entries?: Partial<EntryProviders>
+    /** Overrides the grounded disambiguation collaborators (S24). */
+    grounded?: Partial<GroundedProviders>
     /** Overrides the scene layer collaborators (S21). */
     scene?: Partial<SceneProviders>
     /** Overrides the layer 0 (hash) collaborators. */
@@ -102,6 +108,7 @@ export const imageSearchService = {
       hydrate: deps?.hydrate ?? hydrateAnimeCards,
       scene: { ...defaultSceneProviders(), ...deps?.scene },
       entries: { ...defaultEntryProviders(), ...deps?.entries },
+      grounded: { ...defaultGroundedProviders(), ...deps?.grounded },
     }
     const deadline = createDeadline(
       deps?.budgetMs ?? appEnv.IMAGE_SEARCH_BUDGET_MS ?? IMAGE_SEARCH_BUDGET_MS
@@ -124,7 +131,8 @@ export const imageSearchService = {
       if (cached) return cached
 
       const state = createCascadeState()
-      const env: LayerEnv = { input, deadline, providers, state }
+      const hashes = ctx.hashes
+      const env: LayerEnv = { input, deadline, providers, state, hashes }
       await runCascade(env, resolveCascadeOptions(mode, deps))
 
       const merged = mergeLayerResults(orderCandidates(state.candidates))

@@ -10,6 +10,7 @@ import { dbError } from '@shared/errors/db-errors'
 import { sql } from 'drizzle-orm'
 import { toSignedInt64 } from '@lib/image-hash'
 import { PERCEPTUAL_EXCLUDED_MEDIA_TYPES } from './excluded-media-types'
+import { findNearestPerAnime } from './nearest-per-anime'
 import type { FindNearestInput, HashMatchRow, HashMediaRef } from './types'
 
 interface RefRow extends Record<string, unknown> {
@@ -31,6 +32,9 @@ const toRef = (r: RefRow): HashMediaRef => ({
 
 /** Repository for hash-based image-search lookups. */
 export const imageHashRepository = {
+  /** Nearest hashed image per anime (S24); see {@link findNearestPerAnime}. */
+  findNearestPerAnime,
+
   /**
    * Catalog images whose raw bytes hash to `sha256`.
    *

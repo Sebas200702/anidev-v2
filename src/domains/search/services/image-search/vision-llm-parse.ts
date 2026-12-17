@@ -69,13 +69,22 @@ export function stripJsonFences(raw: string): string {
   return trimmed
 }
 
+/** `JSON.parse` of a (possibly fenced) model answer; `null` when malformed. */
+export function parseJsonObject(content: string): unknown {
+  try {
+    return JSON.parse(stripJsonFences(content))
+  } catch {
+    return null
+  }
+}
+
 /** Parses the model's JSON `content`; `null` when it does not match. */
 export function parseIdentification(content: string): {
   identification: LlmIdentification
   confident: boolean
   candidate: VisionLlmCandidate | null
 } | null {
-  const raw: unknown = JSON.parse(stripJsonFences(content))
+  const raw = parseJsonObject(content)
   const payload = identificationSchema.safeParse(raw)
   if (!payload.success) return null
   const d = payload.data

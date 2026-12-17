@@ -178,3 +178,35 @@ The title matches are widened to every non-adult entry of their franchise (the S
 
 - **WHEN** the franchise, catalog or character lookup fails or times out
 - **THEN** the title rows are scored as one group; no error reaches the response
+
+### Requirement: A grounded second LLM call disambiguates a franchise with our catalog data (S24)
+
+The model alone does not know every entry (a season newer than its training data is invisible to it), but the catalog does. When the open answer (S23) is confident, resolves to a franchise with at least two entries and has no clear winner (the answer would be the grouped list), a second call shows the model the query image next to up to 8 franchise entries (`GROUNDED_MAX_ENTRIES`; entries with a catalog image first, TV seasons and movies before the rest, then by score). Each entry is sent as a labelled pair: a metadata line (`Entry A: mal_id | title | english | type | aired year season | episodes | main characters`, the 3 most favourited `Main` characters) followed by one catalog image (`Image A`), a poster (else banner, else background) by `anime_media.priority`. Images are 256 px JPEG thumbnails (q 70) built through the media pipeline (`optimizeMediaByUrl`, so private or hotlink-protected sources work and the media cache is used). The prompt tells the model to judge only from the supplied images and metadata, not from lore, and to answer `{mal_id|null, confidence 0..1, reason}`. Parsing is tolerant (`mal_id` may be a string; `none`, `null` or an id outside the offered entries mean none; confidence is clamped).
+
+The call runs only inside the S8 budget: it is skipped when less than `GROUNDED_MIN_REMAINING_MS` (2 s) remains, has its own timeout (`GROUNDED_TIMEOUT_MS`, 4 s, cut by the remaining budget), thumbnails wait at most 1.2 s and an entry whose thumbnail fails is sent without an image. Any failure keeps the S23 grouped answer; such a degraded answer is not cached.
+
+A free extra cue feeds the entry score (no LLM): the nearest catalog image per entry by pHash + dHash Hamming distance from every query hash variant (`findNearestPerAnime`, one SQL with `bit_count`, adult excluded, icon / clearart / clearlogo skipped). The bonus is linear from `HASH_CUE_MAX_BONUS` (3) at distance 0 to 0 at a mean distance of `HASH_CUE_MAX_DISTANCE` (14 bits) and nothing beyond. Entries whose nearest image is the same `src` (one artwork shared by several entries) get no bonus because the image cannot tell them apart. Low-information query images skip the cue.
+
+#### Scenario: The grounded verdict overrides the score
+
+- **WHEN** the model picks an offered entry that is not the best scored one, with confidence at least `GROUNDED_OVERRIDE_CONFIDENCE` (0.85), and that entry scores within `ENTRY_SCORE_MARGIN` of the best
+- **THEN** the answer is that entry, `confident: true`, without `candidateGroups`, and it is learned (`source: 'llm'`)
+
+#### Scenario: The grounded verdict agrees with the score
+
+- **WHEN** the model picks the best scored entry with confidence at least `GROUNDED_CONFIDENCE_THRESHOLD` (0.7) and its nearest-hash bonus beats every other entry's by at least `GROUNDED_AGREE_MIN_HASH_LEAD` (1)
+- **THEN** the answer is that entry, `confident: true`; without that catalog evidence the answer stays grouped with the entry first (the season, year and type cues come from the same model's memory, and the grounded model tends to repeat its default entry)
+
+#### Scenario: None, low confidence or failure
+
+- **WHEN** the model answers none, an entry that was not offered, a confidence below the threshold, or the call is skipped, times out or fails
+- **THEN** the answer is the S23 grouped list unchanged and nothing is learned
+
+#### Scenario: The grounded call is not worth it
+
+- **WHEN** the open answer is already confident, the franchise has one entry, or the open model itself was not confident
+- **THEN** no second call is made
+
+### Requirement: A transient failure of the open LLM call is retried once (S24)
+
+A Vision LLM call that fails with an HTTP 5xx, an empty completion or malformed JSON (Flash-Lite does this on a few percent of calls and the search answered `layer: none`) is retried once while at least 2.5 s of the S8 budget remain. HTTP 429 (quota), 4xx, timeouts and aborts are not retried. A malformed completion is a failed parse, never a thrown error.

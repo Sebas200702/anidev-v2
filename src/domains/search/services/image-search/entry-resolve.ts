@@ -7,12 +7,17 @@
  */
 
 import type { AnimeDB } from '@anime/types'
+import type {
+  NearestPerAnimeRow,
+  QueryHashPair,
+} from '@search/repositories/image-hash'
 import { logger } from '@utils/logger-util'
-import { ENTRY_SCORE_MARGIN, scoreEntry, tvOrder } from './entry-score'
-import type { LlmIdentification } from './vision-llm'
+import { hashCueBonuses } from './entry-hash-cue'
+import { rankComponents, type ScoredEntry } from './entry-rank'
+import { ENTRY_SCORE_MARGIN } from './entry-score'
 
-const YEAR = /\b(?:19|20)\d{2}\b/
-const SEASON = /\b(winter|spring|summer|fall|autumn)\b/i
+export type { ScoredEntry } from './entry-rank'
+import type { LlmIdentification } from './vision-llm'
 
 /** Most franchises / entries per franchise returned as candidates. */
 export const MAX_GROUPS = 4
@@ -28,6 +33,11 @@ export type EntryProviders = {
     ids: number[],
     names: string[]
   ) => Promise<Map<number, number>>
+  /** Nearest catalog image per anime to the query hashes (S24). */
+  nearestHashes?: (
+    ids: number[],
+    pairs: QueryHashPair[]
+  ) => Promise<NearestPerAnimeRow[]>
 }
 
 /** Franchise groups of entries (best group and entry first). */
@@ -35,6 +45,10 @@ export type EntryResolution = {
   /** One entry beat the runner-up with exact-entry certainty. */
   confident: boolean
   groups: AnimeDB[][]
+  /** Every entry of every group with its score, best first (S24). */
+  ranked: ScoredEntry[]
+  /** Entries of the best group with their scores, best first (S24). */
+  topGroup: ScoredEntry[]
 }
 
 async function attempt<T>(run: () => Promise<T>, fallback: T): Promise<T> {
@@ -57,7 +71,8 @@ export async function resolveEntries(
   titleRows: AnimeDB[],
   id: LlmIdentification,
   llmConfident: boolean,
-  providers: EntryProviders
+  providers: EntryProviders,
+  queryHashes: QueryHashPair[] = []
 ): Promise<EntryResolution> {
   const seeds = titleRows.map((r) => r.malId)
   const walked = await attempt(() => providers.franchiseComponents(seeds), [])
@@ -78,38 +93,16 @@ export async function resolveEntries(
           new Map<number, number>()
         )
       : new Map<number, number>()
-  const year = YEAR.exec(id.seasonOrYear ?? '')
-  const season = SEASON.exec(id.seasonOrYear ?? '')
-  const scored = components
-    .map((ids) => ids.flatMap((m) => known.get(m) ?? []))
-    .filter((rows) => rows.length > 0)
-    .map((rows) => {
-      const order = tvOrder(rows)
-      return rows
-        .map((row) => ({
-          row,
-          score: scoreEntry(
-            row,
-            {
-              seasonNumber: id.seasonNumber ?? null,
-              part: id.part ?? null,
-              entryType: id.entryType ?? null,
-              year: year ? Number(year[0]) : null,
-              season: season ? (season[1] as string) : null,
-              characters: hits.get(row.malId) ?? 0,
-              titleMatched: matched.has(row.malId),
-            },
-            order.get(row.malId)
-          ),
-        }))
-        .sort(
-          (a, b) =>
-            b.score - a.score ||
-            (b.row.members ?? 0) - (a.row.members ?? 0) ||
-            a.row.malId - b.row.malId
-        )
-    })
-    .sort((a, b) => (b[0]?.score ?? 0) - (a[0]?.score ?? 0))
+  const nearest = providers.nearestHashes
+  const bonus =
+    nearest && queryHashes.length > 0 && allIds.length > 1
+      ? hashCueBonuses(await attempt(() => nearest(allIds, queryHashes), []))
+      : new Map<number, number>()
+  const scored = rankComponents(components, known, id, {
+    matched,
+    characters: hits,
+    hashBonus: bonus,
+  })
   const pool = scored.flat().sort((a, b) => b.score - a.score)
   const lead = (pool[0]?.score ?? 0) - (pool[1]?.score ?? 0)
   const confident =
@@ -119,6 +112,8 @@ export async function resolveEntries(
       (id.entryCertainty === 'exact_entry' && lead >= ENTRY_SCORE_MARGIN))
   return {
     confident,
+    ranked: pool,
+    topGroup: scored[0] ?? [],
     groups: scored
       .slice(0, MAX_GROUPS)
       .map((g) => g.slice(0, MAX_ENTRIES_PER_GROUP).map((e) => e.row)),

@@ -7,6 +7,7 @@
  */
 
 import type { AnimeDB } from '@anime/types'
+import type { QueryHashes } from '@lib/image-hash'
 import type { imageSearchRepository } from '@search/repositories/image-search'
 import type {
   ImageSearchCandidateGroup,
@@ -18,6 +19,7 @@ import type { AnimeSearchCard } from '@search/services/catalog-search/types'
 import type { searchAnimeTrace } from './animetrace'
 import type { Deadline } from './deadline'
 import type { EntryProviders } from './entry-resolve'
+import type { GroundedProviders } from './grounded-providers'
 import type { LayerCandidates } from './merge'
 import type { NormalizedImage } from './normalize-image'
 import { toTraceMoeMeta } from './result-meta'
@@ -37,6 +39,8 @@ export type CascadeProviders = {
   scene: SceneProviders
   /** Franchise / character lookups of the LLM entry resolution (S23). */
   entries: EntryProviders
+  /** Catalog-grounded disambiguation collaborators (S24); off when absent. */
+  grounded?: GroundedProviders
 }
 
 /** Mutable outcome of one cascade run. */
@@ -63,6 +67,8 @@ export type LayerEnv = {
   deadline: Deadline
   providers: CascadeProviders
   state: CascadeState
+  /** Query hashes the hash layer computed (S24 nearest-hash cue). */
+  hashes?: QueryHashes
 }
 
 /** Runs `run` bounded by the deadline; failures and expiry become `null`. */
