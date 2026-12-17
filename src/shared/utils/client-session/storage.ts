@@ -105,9 +105,9 @@ export const hasSessionHintCookie = (): boolean => {
   })
 }
 
-/** True when `/api/user/me` confirmed the visitor is anonymous (`data: null`). */
+/** True when `/api/user/me` confirmed the visitor is anonymous (`data: null`) and no session hint cookie has appeared since. */
 export const hasConfirmedAnonymous = (): boolean =>
-  hasFetched && cachedShell === null
+  hasFetched && cachedShell === null && !hasSessionHintCookie()
 
 /**
  * Single-flight loader for `/api/user/me`.
@@ -118,8 +118,11 @@ export const loadClientShell = (options?: {
 }): Promise<ClientShellData | null> => {
   if (!options?.force) {
     if (inFlight) return inFlight
-    if (hasFetched) return Promise.resolve(cachedShell ?? null)
-    if (!hasSessionHintCookie() && !readCachedShell()) {
+    const hasHint = hasSessionHintCookie()
+    if (hasFetched && (cachedShell !== null || !hasHint)) {
+      return Promise.resolve(cachedShell ?? null)
+    }
+    if (!hasHint && !readCachedShell()) {
       cachedShell = null
       hasFetched = true
       return Promise.resolve(null)
