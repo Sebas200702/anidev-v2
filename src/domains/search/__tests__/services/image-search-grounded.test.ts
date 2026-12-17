@@ -131,6 +131,8 @@ describe('nearest-hash cue', () => {
     expect(without.ranked[0]?.row.malId).toBe(1)
     expect(withCue.ranked[0]?.row.malId).toBe(2)
     expect(withCue.confident).toBe(false)
+    expect(without.probableId ?? null).toBeNull()
+    expect(withCue.probableId).toBe(2)
   })
 
   it('survives a failing hash lookup', async () => {
@@ -157,6 +159,55 @@ describe('nearest-hash cue', () => {
       [{ phash: 1n, dhash: 2n }]
     )
     expect(res.groups[0]).toHaveLength(2)
+  })
+})
+
+describe('probable entry (S25)', () => {
+  const offered = [1, 2, 3]
+  const base = resolution([
+    [1, 5],
+    [2, 4],
+    [3, 0],
+  ])
+
+  it('stays unset when the grounded choice is just the top entry', () => {
+    const out = combineGrounded(
+      base,
+      { malId: 1, confidence: 0.95, reason: '' },
+      offered
+    )
+    expect(out.probableId ?? null).toBeNull()
+  })
+
+  it('is the grounded choice when it is not the top entry and strong', () => {
+    const out = combineGrounded(
+      base,
+      { malId: 2, confidence: GROUNDED_CONFIDENCE_THRESHOLD, reason: '' },
+      offered
+    )
+    expect(out.probableId).toBe(2)
+  })
+
+  it('ignores a grounded choice below the threshold', () => {
+    const out = combineGrounded(
+      base,
+      { malId: 2, confidence: 0.69, reason: '' },
+      offered
+    )
+    expect(out.probableId ?? null).toBeNull()
+  })
+
+  it('is the entry the nearest-hash cue separates', () => {
+    const backed = resolution([
+      [1, 5, GROUNDED_AGREE_MIN_HASH_LEAD],
+      [2, 4, 0],
+    ])
+    const out = combineGrounded(
+      backed,
+      { malId: 1, confidence: 0.95, reason: '' },
+      [1, 2]
+    )
+    expect(out.probableId).toBe(1)
   })
 })
 

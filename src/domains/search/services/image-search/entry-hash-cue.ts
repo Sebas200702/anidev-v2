@@ -47,3 +47,26 @@ export function hashCueBonuses(
     ])
   )
 }
+
+/** Hash-bonus lead over every rival that singles an entry out (S25). */
+export const PROBABLE_MIN_HASH_LEAD = 1
+
+/**
+ * The entry the nearest-hash cue separates from all the others (its bonus
+ * leads every rival's by {@link PROBABLE_MIN_HASH_LEAD}), else `null`. With no
+ * such lead the image cannot tell the entries apart (S25).
+ */
+export function hashSeparated(
+  ranked: { row: { malId: number }; hashBonus?: number }[]
+): number | null {
+  const bonus = (e: (typeof ranked)[number]) => e.hashBonus ?? 0
+  const best = ranked.reduce<(typeof ranked)[number] | undefined>(
+    (top, e) => (top === undefined || bonus(e) > bonus(top) ? e : top),
+    undefined
+  )
+  if (!best || ranked.length < 2) return null
+  const rival = Math.max(
+    ...ranked.filter((e) => e !== best).map((e) => bonus(e))
+  )
+  return bonus(best) - rival >= PROBABLE_MIN_HASH_LEAD ? best.row.malId : null
+}

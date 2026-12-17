@@ -9,6 +9,7 @@ import {
   imageSearchConfidentFixture,
   imageSearchExactSequelFixture,
   imageSearchFranchiseEntryFixture,
+  imageSearchFranchiseLikelyFixture,
   imageSearchFranchiseUnsureFixture,
 } from '@search/fixtures'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -39,8 +40,14 @@ describe('ImageSearchResults, franchise answer', () => {
     expect(html).not.toContain('This image belongs to the')
   })
 
-  it('lists the watch order chronologically with the probable entry tagged', () => {
+  it('tags no entry when nothing points at one', () => {
     const html = render(imageSearchFranchiseUnsureFixture)
+    expect(html).toContain('Watch order')
+    expect(html).not.toContain('Likely this image')
+  })
+
+  it('lists the watch order chronologically with the probable entry tagged', () => {
+    const html = render(imageSearchFranchiseLikelyFixture)
     expect(html).toContain('Watch order')
     const at = (t: string) => html.indexOf(`>${t}<`)
     expect(at('Black Clover')).toBeLessThan(
@@ -52,11 +59,28 @@ describe('ImageSearchResults, franchise answer', () => {
     expect(html.match(/Likely this image/g)).toHaveLength(1)
   })
 
-  it('keeps the feedback and pick actions', () => {
+  it('keeps the feedback actions and hides the per-row picks by default', () => {
     const html = render(imageSearchFranchiseUnsureFixture)
     expect(html).toContain('Correct')
     expect(html).toContain('Not this anime')
-    expect(html).toContain('This one')
+    expect(html).not.toContain('This one')
+  })
+
+  it('offers a collapsed "Know which one it is?" action', () => {
+    const html = render(imageSearchFranchiseUnsureFixture)
+    expect(html).toContain('Know which one it is?')
+    expect(html).toContain('aria-expanded="false"')
+  })
+
+  it('says "Series match" instead of "Low confidence" and keeps the layer chip', () => {
+    const html = render(imageSearchFranchiseUnsureFixture)
+    expect(html).toContain('Series match')
+    expect(html).not.toContain('Low confidence')
+    expect(html).toContain('Layer:')
+  })
+
+  it('keeps "Low confidence" for answers without a franchise block', () => {
+    expect(render(imageSearchCandidatesFixture)).toContain('Low confidence')
   })
 
   it('an exact sequel keeps its row and adds the start-with line', () => {

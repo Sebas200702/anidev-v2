@@ -17,6 +17,15 @@ import { chronological, startingPoint } from './franchise-order'
 /** Most entries a watch order lists. */
 export const WATCH_ORDER_MAX = 30
 
+/** Types a watch order lists; Specials, Music, CM, PV and the like are left out. */
+const WATCH_TYPES = new Set(['tv', 'movie', 'ova', 'ona'])
+
+/** Fewer entries than this after the type filter: list them all. */
+const WATCH_MIN_ENTRIES = 2
+
+const isWatchType = (type: string | null | undefined): boolean =>
+  WATCH_TYPES.has(type?.trim().toLowerCase() ?? '')
+
 /** Catalog lookups of the franchise block (injectable). */
 export type FranchiseProviders = {
   franchiseComponents: (ids: number[]) => Promise<number[][]>
@@ -57,9 +66,16 @@ export async function buildFranchise(
     const [card] = await providers.hydrate([primary])
     if (!card) return null
     const probable = req.probableId ?? null
-    const keep = ordered.filter(
+    const typed = ordered.filter((r) => isWatchType(r.type))
+    const listed = typed.length >= WATCH_MIN_ENTRIES ? typed : ordered
+    const keep = listed.filter(
       (r, i) => i < WATCH_ORDER_MAX || r.malId === probable
     )
+    if (probable !== null && !keep.some((r) => r.malId === probable)) {
+      const own = ordered.find((r) => r.malId === probable)
+      if (own) keep.push(own)
+      keep.sort((a, b) => ordered.indexOf(a) - ordered.indexOf(b))
+    }
     return {
       name: req.name ?? card.title,
       primary: card,

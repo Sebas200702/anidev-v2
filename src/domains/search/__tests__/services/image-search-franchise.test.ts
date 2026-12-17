@@ -56,7 +56,12 @@ const MOVIE = row(2, 'BC Movie', 'Movie', '2023-06-16', 2023)
 const S2 = row(3, 'BC 2nd Season', 'TV', '2026-10-01', 2026)
 const S1 = row(1, 'BC', 'TV', '2017-10-03', 2017, 5000)
 const SPECIAL = row(4, 'BC Recap', 'Special', '2016-01-01', 2016)
-const ALL = [MOVIE, S2, S1, SPECIAL]
+const OVA = row(5, 'BC OVA', 'OVA', '2018-01-01', 2018)
+const ONA = row(6, 'BC ONA', 'ONA', '2019-01-01', 2019)
+const MUSIC = row(7, 'BC Song', 'Music', '2017-05-01', 2017)
+const PV = row(8, 'BC PV', 'PV', '2017-01-01', 2017)
+const CM = row(9, 'BC CM', 'CM', '2017-02-01', 2017)
+const ALL = [MOVIE, S2, S1, SPECIAL, OVA, ONA, MUSIC, PV, CM]
 
 const card = (r: AnimeDB) =>
   ({
@@ -80,11 +85,40 @@ describe('buildFranchise', () => {
     )
     expect(f?.primary.malId).toBe(1)
     expect(f?.name).toBe('Black Clover')
-    expect(f?.watchOrder.map((e) => e.malId)).toEqual([4, 1, 2, 3])
+    expect(f?.watchOrder.map((e) => e.malId)).toEqual([1, 2, 3])
     expect(f?.watchOrder.filter((e) => e.probable).map((e) => e.malId)).toEqual(
       [3]
     )
     expect(f?.imageEntry).toEqual({ malId: 3, confident: false })
+  })
+
+  it('lists only TV, Movie, OVA and ONA entries in the watch order', async () => {
+    const f = await buildFranchise(
+      { seeds: [1] },
+      providers([[1, 2, 3, 4, 5, 6, 7, 8, 9]])
+    )
+    expect(f?.watchOrder.map((e) => e.type)).toEqual([
+      'TV',
+      'OVA',
+      'ONA',
+      'Movie',
+      'TV',
+    ])
+  })
+
+  it('falls back to every entry when fewer than 2 are TV/Movie/OVA/ONA', async () => {
+    const f = await buildFranchise({ seeds: [1] }, providers([[1, 4, 7, 8]]))
+    expect(f?.watchOrder.map((e) => e.malId)).toEqual([4, 8, 7, 1])
+    const g = await buildFranchise({ seeds: [4] }, providers([[4, 7, 8, 9]]))
+    expect(g?.watchOrder).toHaveLength(4)
+  })
+
+  it('keeps a probable entry even when its type is filtered out', async () => {
+    const f = await buildFranchise(
+      { seeds: [1], probableId: 4 },
+      providers([[1, 2, 3, 4]])
+    )
+    expect(f?.watchOrder.map((e) => e.malId)).toContain(4)
   })
 
   it('falls back to the earliest entry when no TV entry exists', async () => {
@@ -239,8 +273,9 @@ describe('franchise block through the service', () => {
     expect(r.confident).toBe(false)
     expect(r.franchise?.primary.malId).toBe(1)
     expect(r.franchise?.name).toBe('BC')
-    expect(r.franchise?.watchOrder).toHaveLength(4)
-    expect(r.franchise?.watchOrder.some((e) => e.probable)).toBe(true)
+    expect(r.franchise?.watchOrder.map((e) => e.malId)).toEqual([1, 2, 3])
+    expect(r.franchise?.watchOrder.some((e) => e.probable)).toBe(false)
+    expect(r.franchise?.imageEntry).toBeNull()
     expect(r.candidateGroups).toBeDefined()
   })
 
@@ -269,7 +304,32 @@ describe('franchise block through the service', () => {
     expect(r.confident).toBe(false)
     expect(r.franchise?.primary.malId).toBe(1)
     expect(r.franchise?.imageEntry).toEqual({ malId: 1, confident: false })
-    expect(r.franchise?.watchOrder.map((e) => e.malId)).toEqual([4, 1, 2, 3])
+    expect(r.franchise?.watchOrder.map((e) => e.malId)).toEqual([1, 2, 3])
+  })
+
+  it('hash matches that tie leave the probable entry unset', async () => {
+    findNearest.mockResolvedValue([
+      {
+        mediaId: 1,
+        animeId: 1,
+        mediaType: 'poster',
+        phashDistance: 2,
+        dhashDistance: 3,
+      },
+      {
+        mediaId: 2,
+        animeId: 3,
+        mediaType: 'poster',
+        phashDistance: 3,
+        dhashDistance: 3,
+      },
+    ])
+    const r = await imageSearchService.searchByImage(
+      { bytes: await png() },
+      deps()
+    )
+    expect(r.franchise?.imageEntry).toBeNull()
+    expect(r.franchise?.watchOrder.some((e) => e.probable)).toBe(false)
   })
 
   it('an exact sequel answer carries the franchise line', async () => {

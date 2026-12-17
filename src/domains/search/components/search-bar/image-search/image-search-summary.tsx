@@ -16,6 +16,7 @@ const TAG = `${STATUS_CHIP_CLASSES.root} text-on-surface`
 /** Layer + confidence tags, trace.moe scene, detections and LLM hint. */
 export function ImageSearchSummary({ result }: { result: ImageSearchResult }) {
   const hint = result.llmHint
+  const seriesMatch = !result.confident && result.franchise !== undefined
   return (
     <div className="flex flex-col gap-3 px-3 pt-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -26,7 +27,11 @@ export function ImageSearchSummary({ result }: { result: ImageSearchResult }) {
               result.confident ? TAG_ACCENT_CLASS : STATUS_CHIP_CLASSES.root
             }
           >
-            {result.confident ? 'High confidence' : 'Low confidence'}
+            {result.confident
+              ? 'High confidence'
+              : seriesMatch
+                ? 'Series match'
+                : 'Low confidence'}
           </span>
         ) : null}
         {result.traceMoe ? (

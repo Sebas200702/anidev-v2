@@ -12,7 +12,7 @@ import type {
   QueryHashPair,
 } from '@search/repositories/image-hash'
 import { logger } from '@utils/logger-util'
-import { hashCueBonuses } from './entry-hash-cue'
+import { hashCueBonuses, hashSeparated } from './entry-hash-cue'
 import { rankComponents, type ScoredEntry } from './entry-rank'
 import { ENTRY_SCORE_MARGIN } from './entry-score'
 
@@ -49,6 +49,11 @@ export type EntryResolution = {
   ranked: ScoredEntry[]
   /** Entries of the best group with their scores, best first (S24). */
   topGroup: ScoredEntry[]
+  /**
+   * Entry an independent signal singles out (S25): the nearest-hash cue, or a
+   * grounded choice that is not the top entry. Unset when none does.
+   */
+  probableId?: number | null
 }
 
 async function attempt<T>(run: () => Promise<T>, fallback: T): Promise<T> {
@@ -113,6 +118,7 @@ export async function resolveEntries(
   return {
     confident,
     ranked: pool,
+    probableId: hashSeparated(pool),
     topGroup: scored[0] ?? [],
     groups: scored
       .slice(0, MAX_GROUPS)

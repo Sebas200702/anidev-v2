@@ -27,6 +27,20 @@ const byCandidate = (a: Candidate, b: Candidate) =>
   popularity(b) - popularity(a) ||
   a.decision.animeId - b.decision.animeId
 
+/** Phash bits the best match must lead the runner-up by to be "likely" (S25). */
+const PROBABLE_PHASH_LEAD = 2
+
+/** The best candidate is singled out by the hash, not just sorted first. */
+function separated(group: Candidate[]): boolean {
+  const [a, b] = group
+  if (!a || !b) return false
+  const ra = matchRank(a.decision)
+  const rb = matchRank(b.decision)
+  return (
+    ra[0] < rb[0] || (ra[0] === rb[0] && rb[1] - ra[1] >= PROBABLE_PHASH_LEAD)
+  )
+}
+
 const bestOf = (g: Candidate[]): Candidate => g[0] as Candidate
 
 /** Groups by their best member's match, then their most popular member. */
@@ -98,7 +112,9 @@ export async function resolveMulti(
         {
           seeds: groups[0]?.map((c) => c.decision.animeId) ?? [],
           name: candidateGroups[0]?.franchise,
-          probableId: first.decision.animeId,
+          probableId: separated(groups[0] ?? [])
+            ? first.decision.animeId
+            : null,
         },
         deps
       )

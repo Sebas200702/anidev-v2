@@ -125,7 +125,7 @@ export async function visionLlmStep(
   const groups = toGroups(grounded.resolution.groups, found.cards)
   if (!grounded.resolution.confident) {
     state.llmGroups = groups
-    state.llmProbableId = grounded.resolution.groups[0]?.[0]?.malId ?? null
+    state.llmProbableId = grounded.resolution.probableId ?? null
   }
   state.candidates.push({
     layer: 'vision_llm',

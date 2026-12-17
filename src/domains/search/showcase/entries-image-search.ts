@@ -18,6 +18,7 @@ import {
   imageSearchConfidentFixture,
   imageSearchExactSequelFixture,
   imageSearchFranchiseEntryFixture,
+  imageSearchFranchiseLikelyFixture,
   imageSearchFranchiseUnsureFixture,
   imageSearchNoMatchFixture,
   imageSearchSceneFixture,
@@ -35,7 +36,7 @@ export const searchImageShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'ImageSearchResults',
     owner: 'search',
     summary:
-      'Results column of the Search by Image dialog: quick-search rows, franchise groups with a "This one" pick, no-match plate and error alert.',
+      'Results column of the Search by Image dialog: quick-search rows, franchise groups with a "This one" pick, franchise-first answers, no-match plate and error alert.',
     component: ImageSearchResultsView,
     fixture: { result: imageSearchConfidentFixture, error: null },
     controls: [
@@ -63,6 +64,10 @@ export const searchImageShowcaseEntries: readonly ShowcaseEntry[] = [
       {
         label: 'franchise unsure',
         values: { result: json(imageSearchFranchiseUnsureFixture) },
+      },
+      {
+        label: 'franchise likely',
+        values: { result: json(imageSearchFranchiseLikelyFixture) },
       },
       {
         label: 'franchise entry',

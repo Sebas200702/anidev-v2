@@ -18,10 +18,15 @@
  *   below the threshold is ignored. A strong but rejected choice still moves
  *   its entry first in the grouped list.
  *
+ * The probable entry (S25) is set only on independent evidence: a strong
+ * grounded choice that is not the top scored entry (the model's default), or
+ * the entry the nearest-hash cue separates from the rest.
+ *
  * @module domains/search/services/image-search/grounded-combine
  */
 
 import type { AnimeDB } from '@anime/types'
+import { hashSeparated } from './entry-hash-cue'
 import type { EntryResolution } from './entry-resolve'
 import { ENTRY_SCORE_MARGIN } from './entry-score'
 import type { GroundedVerdict } from './grounded-types'
@@ -72,5 +77,6 @@ export function combineGrounded(
     own !== undefined &&
     best !== undefined &&
     best.score - own.score < ENTRY_SCORE_MARGIN
-  return { ...resolution, groups, confident: agrees || overrides }
+  const probableId = isBest ? hashSeparated(resolution.ranked) : chosen
+  return { ...resolution, groups, confident: agrees || overrides, probableId }
 }

@@ -6,8 +6,10 @@
  * @remarks
  * Replaces the bare candidate list: the primary entry is the answer (the
  * normal result row), the watch order is a guide, not a question. The pick
- * ("This one") stays on every entry so the S19 pick + quorum path still works.
+ * ("This one") is hidden behind "Know which one it is?" so the S19 pick +
+ * quorum path still works without framing the answer as a choice.
  */
+import { useState } from 'react'
 import type { ImageSearchFranchise } from '@search/schemas/image-search-schema'
 import { ImageSearchFeedback } from './image-search-feedback'
 import { ImageSearchEntryLine } from './image-search-franchise-lines'
@@ -15,6 +17,8 @@ import { ImageSearchGroupLabel } from './image-search-group-label'
 import { ImageSearchResultRow } from './image-search-result-row'
 import { ImageSearchWatchRow } from './image-search-watch-row'
 import { useImagePick } from './use-image-pick'
+
+const LIST_ID = 'image-search-watch-order'
 
 type Props = {
   franchise: ImageSearchFranchise
@@ -26,6 +30,8 @@ type Props = {
 export function ImageSearchFranchiseAnswer({ franchise, token }: Props) {
   const { picked, message, sending, pick } = useImagePick(token)
   const { name, primary, watchOrder } = franchise
+  const [picking, setPicking] = useState(false)
+  const canPick = token !== undefined
   return (
     <section aria-label={name}>
       <ImageSearchGroupLabel label={name} total={watchOrder.length} />
@@ -35,14 +41,14 @@ export function ImageSearchFranchiseAnswer({ franchise, token }: Props) {
       <ImageSearchEntryLine franchise={franchise} />
       <section aria-label="Watch order">
         <ImageSearchGroupLabel label="Watch order" total={watchOrder.length} />
-        <ol className="flex flex-col gap-1.5 px-1">
+        <ol id={LIST_ID} className="flex flex-col gap-1.5 px-1">
           {watchOrder.map((entry, index) => (
             <ImageSearchWatchRow
               key={entry.malId}
               entry={entry}
               position={index + 1}
               action={
-                token ? (
+                canPick && picking ? (
                   <button
                     type="button"
                     className="button-ghost shrink-0 px-3! py-1.5!"
@@ -57,6 +63,17 @@ export function ImageSearchFranchiseAnswer({ franchise, token }: Props) {
             />
           ))}
         </ol>
+        {canPick ? (
+          <button
+            type="button"
+            className="button-ghost mx-3 mt-2 px-3! py-1.5! text-sm"
+            aria-expanded={picking}
+            aria-controls={LIST_ID}
+            onClick={() => setPicking((open) => !open)}
+          >
+            Know which one it is?
+          </button>
+        ) : null}
       </section>
       {message ? (
         <p role="status" className="text-on-surface-muted px-3 pt-3 text-xs">

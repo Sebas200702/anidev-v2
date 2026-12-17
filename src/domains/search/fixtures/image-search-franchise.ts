@@ -82,8 +82,19 @@ const base: ImageSearchResult = {
   matchType: undefined,
 }
 
-/** The franchise is known, the entry is not: franchise-first answer. */
+/**
+ * The franchise is known, the entry is not and nothing points at one: no entry
+ * is tagged.
+ */
 export const imageSearchFranchiseUnsureFixture: ImageSearchResult = {
+  ...base,
+  confident: false,
+  results: [primary, secondSeason],
+  franchise: franchise(null, null),
+}
+
+/** An independent signal (hash cue, grounded choice) points at one entry. */
+export const imageSearchFranchiseLikelyFixture: ImageSearchResult = {
   ...base,
   confident: false,
   results: [primary, secondSeason],
