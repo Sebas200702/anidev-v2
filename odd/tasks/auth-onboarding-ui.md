@@ -66,3 +66,4 @@ Branch: `claude/nostalgic-tereshkova-805053`. No push or PR until the user tests
 - L33: "los modos claro se ven feos, sobretodo en los degradados, mejoralos mas aya de solo invertir colores": the light scheme has its own neutral scale, accent tints, short multi-stop fades (`--fade-*`) and soft shadows (`@utils/theme/light`).
 - L34: "recargar la pagina me borra los capos que iba llenado": the registration and every onboarding step keep their answers in `sessionStorage` (`@utils/form-draft`) until they are saved. Passwords and uploaded files are never stored.
 - L35: Discord, Google and GitHub credentials are real now; all four providers accept the client id and redirect.
+- L36: "unos placeholders claros faltan tambien": the files of `public/placeholders` are translucent greys now, so the same one fits a light and a dark surface.
