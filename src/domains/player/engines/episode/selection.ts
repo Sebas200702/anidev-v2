@@ -4,6 +4,7 @@
  * @module domains/player/engines/episode/selection
  */
 import { getLanguageLabel } from '@/domains/streaming/languages'
+import { readPrefs } from '@player/services/persistence'
 import { type EpisodeContext, allSources } from './context'
 import { readLanguagePref, resolvePreferredOption } from './language-pref'
 import {
@@ -31,8 +32,14 @@ export const chooseOption = (ctx: EpisodeContext): void => {
   const pref = ctx.item ? readLanguagePref(ctx.item.payload.malId) : undefined
   const saved = resolvePreferredOption(ctx.data.languages, pref)
   ctx.isSubtitleOff = saved ? pref?.isSubtitleOff : false
+  const { preferred, fallback, audio } = readPrefs().language
   ctx.option =
-    saved ?? chooseInitialLanguage(ctx.data.languages, preferredLanguages())
+    saved ??
+    chooseInitialLanguage(
+      ctx.data.languages,
+      preferredLanguages([preferred, fallback]),
+      audio
+    )
 }
 
 /** Soft subtitles of the chosen option; hardsub and dub get none. */

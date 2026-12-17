@@ -39,6 +39,14 @@ const writeJson = (
   }
 }
 
+const forget = (storage: () => Storage, key: string): void => {
+  try {
+    storage().removeItem(key)
+  } catch {
+    // Blocked storage has nothing to forget.
+  }
+}
+
 /** Reads stored prefs, falling back to defaults field by field. */
 export const readPrefs = (): PlayerPrefs => {
   const stored = readJson(() => localStorage, PREFS_STORAGE_KEY)
@@ -52,15 +60,21 @@ export const writePrefs = (prefs: PlayerPrefs): void =>
 /** Reads the stored queue snapshot, or `undefined` if absent or invalid. */
 export const readQueueSnapshot = (): QueueSnapshot | undefined => {
   const snapshot = parseSnapshot(
-    readJson(() => sessionStorage, QUEUE_STORAGE_KEY)
+    readJson(() => sessionStorage, QUEUE_STORAGE_KEY) ??
+      // Only there when the viewer keeps the queue after closing.
+      readJson(() => localStorage, QUEUE_STORAGE_KEY)
   )
   return snapshot && migrateLegacyOrigins(snapshot, readPageDockItem())
 }
 
 /** Stores `queue` with the current playback `position` (seconds). */
-export const writeQueueSnapshot = (queue: QueueState, position: number): void =>
-  writeJson(
-    () => sessionStorage,
-    QUEUE_STORAGE_KEY,
-    createSnapshot(queue, position)
-  )
+export const writeQueueSnapshot = (
+  queue: QueueState,
+  position: number,
+  isKept = false
+): void => {
+  const snapshot = createSnapshot(queue, position)
+  writeJson(() => sessionStorage, QUEUE_STORAGE_KEY, snapshot)
+  if (isKept) writeJson(() => localStorage, QUEUE_STORAGE_KEY, snapshot)
+  else forget(() => localStorage, QUEUE_STORAGE_KEY)
+}

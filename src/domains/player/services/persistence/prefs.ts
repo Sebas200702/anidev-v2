@@ -15,6 +15,11 @@ import {
 import type { PlayerPrefs } from '@player/types'
 import { sanitizeSubtitleStyle } from '@player/utils/subtitle-style'
 import { sanitizeEnhance } from './enhance-prefs'
+import {
+  sanitizeLanguagePrefs,
+  sanitizeMiniUse,
+  sanitizeQueuePrefs,
+} from './extra-prefs'
 
 type Raw = Record<string, unknown>
 
@@ -86,7 +91,10 @@ export const sanitizePrefs = (input: unknown): PlayerPrefs => {
       ),
     },
     subtitles: sanitizeSubtitleStyle(subtitles),
+    queue: sanitizeQueuePrefs(asRecord(raw.queue)),
+    language: sanitizeLanguagePrefs(asRecord(raw.language)),
     mini: {
+      ...sanitizeMiniUse(mini),
       x: pickNumber(mini.x, defaults.mini.x, 0, 100),
       y: pickNumber(mini.y, defaults.mini.y, 0, 100),
       width: pickNumber(

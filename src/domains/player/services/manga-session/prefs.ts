@@ -92,3 +92,13 @@ export const saveLanguage = (
     // Blocked or full storage only loses the preference.
   }
 }
+
+/** Runs when another tab or the preferences page changes them. */
+export const onPrefsChange = (
+  storage: Storage | undefined,
+  run: (prefs: MangaReaderPrefs) => void
+): void => {
+  globalThis.addEventListener?.('storage', (event) => {
+    if (event.key === MANGA_PREFS_KEY) run(loadPrefs(storage))
+  })
+}

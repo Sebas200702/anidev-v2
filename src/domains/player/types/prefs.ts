@@ -4,6 +4,7 @@
  * @module domains/player/types/prefs
  */
 import type { FilterSettings } from '@player/filters/types'
+import type { LanguagePrefs, MiniUsePrefs, QueuePrefs } from './extra-prefs'
 
 /**
  * Preferred video quality: automatic ABR, the highest one available, or a
@@ -25,7 +26,7 @@ export type SkipSegmentsPref = 'never' | 'button' | 'auto'
 export type MiniSnap = 'corners' | 'edges' | 'free'
 
 /** Mini-player placement (viewport percentages, 0-100) and card width. */
-interface MiniPrefs {
+interface MiniPrefs extends MiniUsePrefs {
   x: number
   y: number
   /** Card width in px, between the mini minimum and maximum. */
@@ -86,6 +87,8 @@ export interface PlayerPrefs {
   video: VideoPrefs
   subtitles: SubtitleStyle
   mini: MiniPrefs
+  queue: QueuePrefs
+  language: LanguagePrefs
   /** Image enhancement (MEJORA); everything is off by default. */
   enhance: FilterSettings
 }

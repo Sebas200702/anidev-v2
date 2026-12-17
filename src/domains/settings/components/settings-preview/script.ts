@@ -116,7 +116,10 @@ const drawReader = (find: Find) => {
 
 const drawMini = (find: Find) => {
   const mini = find('mini')
-  if (mini) mini.style.width = `${(readPrefs().mini.width / SCREEN_PX) * 100}%`
+  const { isEnabled, width } = readPrefs().mini
+  if (!mini) return
+  mini.hidden = !isEnabled
+  mini.style.width = `${(width / SCREEN_PX) * 100}%`
 }
 
 /** Redraws the preview on the page, if it has one. */

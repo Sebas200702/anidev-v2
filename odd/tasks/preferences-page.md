@@ -126,7 +126,7 @@ The page is public at `/preferences/:page`. Each phase ends with the page workin
 | P2  | Page: categories, search, controls, previews, links from the account menu and the footer                          | done, waiting for the user's test |
 | P3  | What already exists: player, subtitles, music, lyrics, manga reader, theme (also for visitors), profile, searches | done, waiting for the user's test |
 | P4  | Password, open sessions and unlinking accounts                                                                    | done, waiting for the user's test |
-| P5  | Preferred language, subtitled or dubbed, queue and mini player                                                    | pending                           |
+| P5  | Preferred language, subtitled or dubbed, queue and mini player                                                    | done, waiting for the user's test |
 | P6  | Controls, shortcuts, data and battery, endings and recaps                                                         | pending                           |
 | P7  | Home sections, cards, spoilers, hidden titles, lists, titles in other languages                                   | pending                           |
 
@@ -146,3 +146,7 @@ The page is public at `/preferences/:page`. Each phase ends with the page workin
 - L12: migration `0042_profile_settings` adds `profile.settings`; production has to apply it before this code is deployed.
 - L13: shown only when it works, so P1 to P4 leave out every preference marked `*` except text size, high contrast, reduced motion, the mode by hour, the password and the sessions. Lyrics keep "Show lyrics" as its own switch.
 - L14: unlinking an account and setting a first password ask for a session of less than a day (`SESSION_NOT_FRESH`).
+- L15 (2026-12-17): "Sí, sigue" (P5). The preferred language decides the audio and subtitles of the episodes; titles wait for P7, and manga and lyrics keep their own choice.
+- L16: without the mini player, only what the viewer leaves behind by changing page is hidden. Something started from a card still shows it: it has no other controls.
+- L17: with one queue per kind, the queues put aside last until the page is reloaded. Keeping the queue after closing is off by default, so a new tab still starts empty.
+- L18: left out of the queue until they do something: repeats, what playing something else does, the wait before an episode, "still there" and what happens when nothing is left.

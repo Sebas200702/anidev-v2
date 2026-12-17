@@ -64,7 +64,17 @@ export const DEFAULT_PREFS: PlayerPrefs = {
   },
   subtitles: DEFAULT_SUBTITLE_STYLE,
   floatOnScroll: false,
-  mini: { x: 100, y: 100, width: 320, snap: 'corners' },
+  mini: {
+    x: 100,
+    y: 100,
+    width: 320,
+    snap: 'corners',
+    isEnabled: true,
+    kinds: ['episode', 'music', 'manga'],
+    onLeave: 'stop',
+  },
+  queue: { isCombined: true, addAs: 'last', isKept: false },
+  language: { preferred: 'auto', fallback: 'auto', audio: 'sub' },
   enhance: DEFAULT_FILTER_SETTINGS,
 }
 

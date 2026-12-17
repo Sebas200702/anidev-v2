@@ -9,14 +9,18 @@
 import { createPlayback } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { applyCommand, getCurrentUid } from '@player/services/queue'
+import { createQueueFamilies } from '@player/services/queue-families'
 import { LocalTransport, type QueueTransport } from '@player/services/transport'
 import type { PlayerCommand } from '@player/types'
 import { type CommandInput, createCommand } from './envelope'
 
 /** Applies a confirmed command to the store, keeping playback in step. */
+const applyToFamily = createQueueFamilies()
+
 const applyToStore = (command: PlayerCommand): void => {
   playerStore.setState((state) => {
-    const queue = applyCommand(state.queue, command)
+    const apply = state.prefs.queue.isCombined ? applyCommand : applyToFamily
+    const queue = apply(state.queue, command)
     if (queue === state.queue) return state
     const uid = getCurrentUid(queue) ?? null
     if (uid === state.playback.uid) return { queue }

@@ -15,8 +15,12 @@ import { playerStore } from './store'
 type Store = typeof playerStore
 
 const saveQueue = (store: Store) => {
-  const { queue, playback } = store.getState()
-  writeQueueSnapshot(queue, getPositionAt(playback, Date.now()))
+  const { queue, playback, prefs } = store.getState()
+  writeQueueSnapshot(
+    queue,
+    getPositionAt(playback, Date.now()),
+    prefs.queue.isKept
+  )
 }
 
 /**

@@ -9,8 +9,11 @@ import { playerStore } from '@player/stores/use-player-store/store'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { isDockHandoffPending } from '@player/utils/dock-handoff'
 import { resolveDockMode } from '@player/utils/dock-mode'
+import { createMiniPolicy } from '@player/utils/mini-policy'
 import type { DockRefs } from './dock-scan'
 import { isQueueFollowing } from './use-queue-follow'
+
+const applyMiniPolicy = createMiniPolicy()
 
 /**
  * Applies the layer mode and the dock's `data-state`.
@@ -27,7 +30,7 @@ export const applyDockMode = (
   isFloating = false
 ): void => {
   const current = selectCurrentItem(playerStore.getState())
-  const { layerMode, dockState } = resolveDockMode(
+  const resolved = resolveDockMode(
     current,
     dock.item,
     isFloating,
@@ -35,6 +38,16 @@ export const applyDockMode = (
     !allowLoad && isQueueFollowing(),
     isDockHandoffPending()
   )
+  const { dockState } = resolved
+  const { prefs, ui } = playerStore.getState()
+  const { layerMode, shouldPause } = applyMiniPolicy({
+    wanted: resolved.layerMode,
+    shown: ui.layerMode,
+    current,
+    mini: prefs.mini,
+    isFloating: isFloating && dockState === 'active',
+  })
+  if (shouldPause) playbackControls.pause()
   if (
     allowLoad &&
     dockState === 'idle' &&

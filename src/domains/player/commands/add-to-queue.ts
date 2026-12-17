@@ -18,11 +18,14 @@ import { dispatch } from './dispatch'
  */
 export const addToQueue = (items: readonly MediaItem[]): number => {
   if (items.length === 0) return 0
-  const { queue } = playerStore.getState()
+  const { queue, prefs } = playerStore.getState()
   const known = new Set(queue.order.map((uid) => queue.items[uid]?.resourceId))
   const fresh = new Set(
     items.map((item) => item.resourceId).filter((id) => !known.has(id))
   )
-  dispatch({ type: 'enqueueMany', items: [...items] })
+  if (prefs.queue.addAs === 'next' && queue.order.length > 0) {
+    // Each one goes right after the current item, so the first is sent last.
+    for (const item of items.toReversed()) dispatch({ type: 'playNext', item })
+  } else dispatch({ type: 'enqueueMany', items: [...items] })
   return fresh.size
 }
