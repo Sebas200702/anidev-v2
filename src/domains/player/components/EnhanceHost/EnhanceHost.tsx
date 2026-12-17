@@ -5,7 +5,7 @@
  * @remarks
  * Mounted by the shell only while an episode is current, so music and
  * manga pages never load the filters. Renders nothing itself: the readout and
- * the notice go into the media layer's overlay slot.
+ * the notice go into the same element as the episode controls, above them.
  */
 import {
   patchEnhance,
@@ -21,7 +21,10 @@ import { useVideoEnhance } from './use-video-enhance'
 export interface EnhanceHostProps {
   /** Element the engine's video is attached to. */
   surface: HTMLElement | null
-  /** Overlay slot of the media layer. */
+  /**
+   * Element the overlays go into: the one that holds the episode controls, so
+   * their click area does not cover the notice.
+   */
   overlay: HTMLElement | null
 }
 
@@ -29,14 +32,12 @@ export interface EnhanceHostProps {
 export function EnhanceHost({ surface, overlay }: EnhanceHostProps) {
   useVideoEnhance(surface)
   const showFrameTime = usePlayerStore((s) => s.prefs.enhance.showFrameTime)
-  const frameMs = useEnhanceRuntime((state) => state.frameMs)
-  const droppedFrames = useEnhanceRuntime((state) => state.droppedFrames)
+  const stats = useEnhanceRuntime((state) => state.stats)
   const notice = useEnhanceRuntime((state) => state.notice)
   if (!overlay) return null
   return createPortal(
     <EnhanceOverlays
-      frameMs={showFrameTime ? frameMs : null}
-      droppedFrames={droppedFrames}
+      stats={showFrameTime ? stats : null}
       notice={notice}
       onTurnOff={() => {
         patchEnhance({ notice: null })

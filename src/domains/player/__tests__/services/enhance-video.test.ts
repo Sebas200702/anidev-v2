@@ -179,13 +179,17 @@ describe('createVideoEnhance', () => {
     expect(onAutoDisable).not.toHaveBeenCalled()
   })
 
-  it('publishes frame times only when the overlay is on', async () => {
-    const { flow, clock } = setup()
+  it('publishes live figures only while the overlay is on', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    const { flow } = setup()
     await flow.sync(on())
-    for (let i = 0; i < 30; i++) clock.tick(i)
-    expect(enhanceStore.getState().frameMs).toBeNull()
+    vi.advanceTimersByTime(2000)
+    expect(enhanceStore.getState().stats).toBeNull()
     await flow.sync(on({ showFrameTime: true }))
-    for (let i = 0; i < 30; i++) clock.tick(i)
-    expect(enhanceStore.getState().frameMs).not.toBeNull()
+    vi.advanceTimersByTime(2000)
+    expect(enhanceStore.getState().stats).not.toBeNull()
+    await flow.sync(on())
+    expect(enhanceStore.getState().stats).toBeNull()
+    vi.useRealTimers()
   })
 })
