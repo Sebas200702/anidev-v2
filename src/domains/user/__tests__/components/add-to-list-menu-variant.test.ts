@@ -33,4 +33,9 @@ describe('AddToList menu variant', () => {
     expect(source).toContain('data-list-submit')
     expect(source).toContain('data-list-remove')
   })
+
+  it('keeps the "Add to list" accessible name on the menu trigger', () => {
+    const source = read('sign-in-prompt.astro')
+    expect(source).toContain('aria-label={SUBMIT_LABELS.add}')
+  })
 })
