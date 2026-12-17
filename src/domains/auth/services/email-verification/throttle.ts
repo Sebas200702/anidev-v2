@@ -19,6 +19,40 @@ const HOUR_SECONDS = 3600
 const codeKey = (userId: string) => `auth:email-code:${userId}`
 const countKey = (userId: string) => `auth:email-code:count:${userId}`
 
+/**
+ * Atomically checks cooldown, increments the hourly counter (repairing a
+ * missing expiry), and reserves the code key when allowed.
+ * Returns `{ 1, cooldown }` when allowed, or `{ 0, retryAfter }` when blocked.
+ */
+const RESERVE_SEND_SCRIPT = `
+local codeTtl = redis.call('TTL', KEYS[1])
+local codeLifetime = tonumber(ARGV[1])
+local cooldown = tonumber(ARGV[2])
+local maxPerHour = tonumber(ARGV[3])
+local hourSeconds = tonumber(ARGV[4])
+
+if codeTtl > 0 then
+  local retryAfter = cooldown - (codeLifetime - codeTtl)
+  if retryAfter > 0 then
+    return { 0, retryAfter }
+  end
+end
+
+local count = redis.call('INCR', KEYS[2])
+local ttl = redis.call('TTL', KEYS[2])
+if count == 1 or ttl < 0 then
+  redis.call('EXPIRE', KEYS[2], hourSeconds)
+  ttl = hourSeconds
+end
+
+if count > maxPerHour then
+  return { 0, math.max(1, ttl) }
+end
+
+redis.call('SET', KEYS[1], '1', 'EX', codeLifetime)
+return { 1, cooldown }
+`
+
 const failOpen = async <T>(run: () => Promise<T>, fallback: T): Promise<T> => {
   try {
     return await run()
@@ -45,22 +79,22 @@ export const readSentCode = async (userId: string) => {
  * @throws {RateLimitedError} Too soon, or too many in the last hour
  */
 export const reserveSend = async (userId: string): Promise<number> => {
-  const { retryAfter } = await readSentCode(userId)
-  if (retryAfter > 0) throw new RateLimitedError(retryAfter)
-  const count = await failOpen(async () => {
-    const value = await redis.incr(countKey(userId))
-    if (value === 1) await redis.expire(countKey(userId), HOUR_SECONDS)
-    return value
-  }, 0)
-  if (count > MAX_PER_HOUR) {
-    const ttl = await failOpen(() => redis.ttl(countKey(userId)), HOUR_SECONDS)
-    throw new RateLimitedError(Math.max(1, ttl))
-  }
-  await failOpen(
-    () => redis.set(codeKey(userId), '1', 'EX', EMAIL_CODE_TTL_SECONDS),
-    null
+  const [allowed, retryAfter] = await failOpen(
+    () =>
+      redis.eval(
+        RESERVE_SEND_SCRIPT,
+        2,
+        codeKey(userId),
+        countKey(userId),
+        EMAIL_CODE_TTL_SECONDS,
+        COOLDOWN_SECONDS,
+        MAX_PER_HOUR,
+        HOUR_SECONDS
+      ) as Promise<[number, number]>,
+    [1, COOLDOWN_SECONDS] as [number, number]
   )
-  return COOLDOWN_SECONDS
+  if (allowed !== 1) throw new RateLimitedError(Math.max(1, retryAfter))
+  return retryAfter
 }
 
 /** Forgets the code: it was not delivered, or no longer works. */
