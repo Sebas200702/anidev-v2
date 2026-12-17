@@ -46,7 +46,7 @@ Layout A: the index at the left, and a wide live preview centred above the setti
 | Appearance | Theme | Mode (dark, light, system, by hour *); Theme; Accent; Tint each page with its artwork * |
 | Appearance | Text and motion | Text size *; Space between things *; High contrast *; Animations *; Artwork behind pages *; Anime titles as * |
 | Language | Language | Preferred language *; If it is not available *; I watch episodes *; Titles *; Episodes *; Manga; Lyrics |
-| Discover | Home | AniDev opens on *; Shuffle the sections on each visit *; Order and visibility of each section * |
+| Discover | Home | AniDev opens on *; Order and visibility of each section * |
 | Discover | Cards and search | Size *; They show *; More details on hover *; Show as *; Start with *; Per page * |
 | Discover | Spoilers | In episodes, cover *; Cover who is who in the cast *; Cover seasons I have not reached * |
 | Discover | Hidden titles | Mature titles *; Genres *; Formats *; From my list * |
@@ -77,6 +77,14 @@ Merged after the second review, so that no two rows decide the same thing:
 
 Left out because they could not work: skipping filler episodes (no such data), turning manga pages with the volume keys (browsers do not expose them) and alerts of new episodes (there is no notification system). List sync has its own feature document.
 
+## Edge cache
+
+Cloudflare stores anonymous pages and the public API routes, so preferences must not add requests or make shared copies personal:
+
+- Anonymous visitors always get the stock page. Preferences only change pages of signed-in users, which `applyHtmlCache` already leaves out of the edge cache.
+- The routes wrapped in `withPublicCache` (search, lists, details) never read the preferences of the user. What differs per user (title language, hidden titles, covered spoilers) is decided on the page or in the browser, or travels as a query parameter that is part of the cache key.
+- No preference asks for new content on every visit; shuffling the home sections was dropped for that reason.
+
 ## Open questions
 
 - The user still has to approve the catalog.
@@ -93,3 +101,4 @@ Written once the catalog is approved.
 - L3 (2026-12-17): "si el codigo no lo soporta se implementa la idea es hacer las preferencias enseguida"
 - L4 (2026-12-17): "la a, pero siento que me faltan mas preferencias algunas como activar o no el reproductor miniatura, permitir la fila de reproducion convinada y siento que no estan organizadas ni categorizadas de la mejor forma evalua esas y otras posibles y categoriza correctamente todas las preferencias"
 - L5 (2026-12-17): "me gusta pero me quedas a deber los iconos en los imput, que las previwes de arriba no estan centrada y son muy pequeñas y que siento que hay preferencias redundantes y mal organizadas todavia"
+- L6 (2026-12-17), about "Shuffle the sections on each visit": "este no se puede, ya que la pagina se cachea en cloufare para reducir peticiones y que cargue todo mas rapido"
