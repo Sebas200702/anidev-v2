@@ -74,32 +74,14 @@ const bindForm = (root: HTMLElement): (() => void) | undefined => {
   }
 }
 
-const bindSignIn = (root: HTMLElement): (() => void) | undefined => {
-  const trigger = root.querySelector<HTMLButtonElement>(
-    '[data-sign-in-trigger]'
-  )
-  const note = root.querySelector<HTMLElement>('[data-sign-in-note]')
-  if (!trigger || !note) return
-
-  // Isolated on purpose: when a login page exists, swap this for a redirect.
-  const onClick = () => {
-    note.textContent = LIST_MESSAGES.signIn
-    trigger.setAttribute('aria-expanded', 'true')
-  }
-  trigger.addEventListener('click', onClick)
-  return () => trigger.removeEventListener('click', onClick)
-}
-
 /**
- * Wires every add-to-list control currently in the DOM.
+ * Wires every add-to-list form currently in the DOM.
  *
  * @returns A disposer; call it before re-initialising on `astro:page-load`
  */
 export const initAddToList = (): (() => void) => {
   const roots = document.querySelectorAll<HTMLElement>('[data-add-to-list]')
-  const disposers = Array.from(roots, (root) =>
-    root.dataset.addToList === 'anonymous' ? bindSignIn(root) : bindForm(root)
-  )
+  const disposers = Array.from(roots, bindForm)
   return () => {
     for (const dispose of disposers) dispose?.()
   }

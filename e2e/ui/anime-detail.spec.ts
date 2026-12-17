@@ -42,11 +42,9 @@ test.describe('anime detail page', () => {
 
     // List and queue share the hero's "Add to" menu.
     await page.locator('[data-add-to-menu] summary').click()
-    const addToList = page.getByRole('button', { name: /add to list/i })
-    await addToList.click()
     await expect(
-      page.getByText('Sign in to add this anime to your lists.')
-    ).toBeVisible()
+      page.getByRole('link', { name: /add to list/i })
+    ).toHaveAttribute('href', /^\/login\?callbackURL=%2Fanime%2F/)
 
     expect(errors, `page errors:\n${errors.join('\n')}`).toEqual([])
   })

@@ -25,6 +25,7 @@ import HeaderUtilityStrip from './header-utility-strip.astro'
 
 const { pathname } = Astro.url
 const user = Astro.locals.user
+const signInHref = `/login?callbackURL=${encodeURIComponent(pathname + Astro.url.search)}`
 const initials = user?.name
   ?.split(/\s+/)
   .slice(0, 2)
@@ -132,14 +133,14 @@ const initials = user?.name
             <IconChevronDown className="size-3.5" aria-hidden="true" />
           </button>
         ) : (
-          <button
-            type="button"
+          <a
+            href={signInHref}
             aria-label="Sign in"
             class="button-primary transition-[padding] max-lg:p-2! group-data-[state=condensed]/header:p-2!"
           >
             <IconLogin2 className="size-4" aria-hidden="true" />
             <span class="max-lg:hidden group-data-[state=condensed]/header:hidden">Sign in</span>
-          </button>
+          </a>
         )
       }
     </div>

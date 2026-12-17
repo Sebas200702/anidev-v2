@@ -55,21 +55,6 @@ const createFormRoot = (dataset: Record<string, string>, omit?: string) => {
   }
 }
 
-const createAnonymousRoot = (omit?: string) => {
-  const trigger = createControl()
-  const note = createControl()
-  const root = {
-    dataset: { addToList: 'anonymous' },
-    querySelector: (selector: string) => {
-      if (selector === omit) return null
-      if (selector === '[data-sign-in-trigger]') return trigger
-      if (selector === '[data-sign-in-note]') return note
-      return null
-    },
-  }
-  return { root, trigger, note }
-}
-
 const stubDocument = (roots: unknown[], activeElement: unknown = null) =>
   vi.stubGlobal('document', {
     activeElement,
@@ -256,48 +241,5 @@ describe('initAddToList (authenticated form)', () => {
 
     expect(ui.form.listeners.size).toBe(0)
     expect(ui.remove.listeners.size).toBe(0)
-  })
-})
-
-describe('initAddToList (anonymous)', () => {
-  it('shows the sign-in note and expands the trigger on click', () => {
-    const ui = createAnonymousRoot()
-    stubDocument([ui.root])
-
-    initAddToList()
-    ui.trigger.listeners.get('click')?.()
-
-    expect(ui.note.textContent).toBe('Sign in to add this anime to your lists.')
-    expect(ui.trigger.attributes['aria-expanded']).toBe('true')
-  })
-
-  it('binds nothing when the note is missing', () => {
-    const ui = createAnonymousRoot('[data-sign-in-note]')
-    stubDocument([ui.root])
-
-    const dispose = initAddToList()
-
-    expect(ui.trigger.listeners.size).toBe(0)
-    expect(() => dispose()).not.toThrow()
-  })
-
-  it('binds nothing when the trigger is missing', () => {
-    const ui = createAnonymousRoot('[data-sign-in-trigger]')
-    stubDocument([ui.root])
-
-    initAddToList()
-
-    expect(ui.note.textContent).toBe('')
-  })
-
-  it('removes the click listener when the disposer runs', () => {
-    const ui = createAnonymousRoot()
-    stubDocument([ui.root])
-
-    const dispose = initAddToList()
-    expect(ui.trigger.listeners.size).toBe(1)
-    dispose()
-
-    expect(ui.trigger.listeners.size).toBe(0)
   })
 })

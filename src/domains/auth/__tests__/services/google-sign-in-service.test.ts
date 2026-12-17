@@ -66,6 +66,27 @@ describe('googleSignInService', () => {
     )
   })
 
+  it('sends failures to their own sanitized path', async () => {
+    m.signInSocial.mockImplementation(async () =>
+      json({ url: 'https://accounts.google.com/x' })
+    )
+    const start = (error: string) =>
+      googleSignInService.start(
+        req(
+          `/api/auth/sign-in/google?callbackURL=/music&errorCallbackURL=${error}`
+        )
+      )
+    await start('/login')
+    await start('//evil.example')
+    const urls = m.signInSocial.mock.calls.map(
+      ([{ body }]) => body.errorCallbackURL
+    )
+    expect(urls).toEqual([
+      'https://anidev.example/login',
+      'https://anidev.example/',
+    ])
+  })
+
   it('rejects every step when Google is not configured', async () => {
     m.enabled.mockReturnValue(false)
     const calls = [

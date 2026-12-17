@@ -1,0 +1,47 @@
+---
+/**
+ * AuthProviders — sign-in with another account. Renders nothing without one.
+ *
+ * @module domains/auth/components/auth-providers
+ * @remarks
+ * Plain links: the route answers with a redirect to the provider. Prefetch is
+ * off because requesting the route already starts a sign-in attempt.
+ */
+import { IconBrandGoogleFilled } from '@tabler/icons-react'
+import type { AuthProviderLink } from './types'
+
+interface Props {
+  providers: AuthProviderLink[]
+}
+
+const { providers } = Astro.props
+const ICONS = { google: IconBrandGoogleFilled } as const
+---
+
+{
+  providers.length > 0 && (
+    <div>
+      <p class="font-label text-on-surface-subtle before:bg-border after:bg-border my-5 flex items-center gap-3.5 text-[11px] tracking-[0.2em] uppercase before:h-px before:flex-1 after:h-px after:flex-1">
+        or continue with
+      </p>
+      <ul class="grid auto-cols-fr grid-flow-col gap-2.5">
+        {providers.map(({ id, label, href }) => {
+          const ProviderIcon = ICONS[id]
+          return (
+            <li>
+              <a
+                href={href}
+                data-astro-prefetch="false"
+                data-astro-reload
+                class="font-label rounded-editorial border-border-strong text-on-surface hover:border-on-surface hover:shadow-hard-sm focus-visible:outline-focus flex min-h-12 items-center justify-center gap-2.5 border-2 text-[13px] transition-[border-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                <ProviderIcon aria-hidden="true" className="size-4.5" />
+                {label}
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}

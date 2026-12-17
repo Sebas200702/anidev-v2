@@ -18,6 +18,7 @@
  * @see {@link resolveShowcaseProps}
  */
 import { animeShowcaseEntries } from '@anime/showcase'
+import { authShowcaseEntries } from '@auth/showcase'
 import { mangaShowcaseEntries } from '@manga/showcase'
 import { peopleShowcaseEntries } from '@people/showcase'
 import { playerShowcaseEntries } from '@player/showcase'
@@ -45,6 +46,7 @@ const entries = [
   ...playerShowcaseEntries,
   ...searchShowcaseEntries,
   ...userShowcaseEntries,
+  ...authShowcaseEntries,
 ]
 
 const params = Astro.url.searchParams

@@ -1,39 +1,27 @@
 ---
 /**
- * The anonymous state of {@link AddToList}.
+ * The anonymous state of {@link AddToList}: a link to the sign-in page that
+ * comes back here.
  *
  * @module domains/user/components/add-to-list/sign-in-prompt
- * @remarks
- * Kept separate so it can become a link to the login page once one exists
- * (decision L3) without touching the authenticated form.
  */
 import { IconPlus } from '@tabler/icons-react'
+import { buildAuthHref } from '@auth/utils/auth-href'
 import { SUBMIT_LABELS } from './constants'
 
-interface Props {
-  malId: number
-}
-
-const { malId } = Astro.props
-const noteId = `list-sign-in-${malId}`
+const signInHref = buildAuthHref(
+  '/login',
+  `${Astro.url.pathname}${Astro.url.search}`
+)
 ---
 
-<div class="flex flex-col gap-2" data-add-to-list="anonymous">
-  <button
-    type="button"
-    class="button-secondary min-h-11.5 justify-center self-stretch opacity-70 md:self-start"
-    aria-expanded="false"
-    aria-controls={noteId}
-    data-sign-in-trigger
+<div class="flex flex-col gap-2">
+  <a
+    href={signInHref}
+    class="button-secondary min-h-11.5 justify-center self-stretch md:self-start"
   >
     <IconPlus aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.5} />
     {SUBMIT_LABELS.add}
-  </button>
-  <p
-    id={noteId}
-    class="text-on-surface-muted text-sm empty:sr-only"
-    aria-live="polite"
-    data-sign-in-note
-    set:text=""
-  />
+    <span class="sr-only">(sign in first)</span>
+  </a>
 </div>

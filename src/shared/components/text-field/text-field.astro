@@ -1,0 +1,99 @@
+---
+/**
+ * TextField — one labelled input with a leading icon and its states.
+ *
+ * @module shared/components/text-field
+ * @remarks
+ * The state lives in `data-state` on the root (`idle`, `valid`, `error`) and
+ * every part styles itself from it, so a script flips one attribute. The
+ * error text is linked to the input with `aria-describedby`. The default slot
+ * adds a hint under the box (the password meter).
+ *
+ * @example
+ * ```astro
+ * <TextField id="email" name="email" label="Email" type="email" icon={IconMail} />
+ * ```
+ */
+import {
+  IconAlertCircle,
+  IconAlertTriangle,
+  IconCircleCheck,
+  IconEye,
+  IconEyeOff,
+} from '@tabler/icons-react'
+import type { TextFieldProps as Props } from './types'
+
+const {
+  id,
+  name,
+  label,
+  icon: LeadingIcon,
+  type = 'text',
+  value,
+  placeholder,
+  error,
+  isRevealable = false,
+  ...rest
+} = Astro.props as Props
+const errorId = `${id}-error`
+---
+
+<div
+  class="group/field flex flex-col gap-2"
+  data-field={name}
+  data-state={error ? 'error' : 'idle'}
+>
+  <label
+    for={id}
+    class="font-label text-on-surface-muted text-[11px] leading-tight tracking-[0.18em] uppercase"
+  >
+    {label}
+  </label>
+  <div
+    class="rounded-editorial bg-surface-raised border-border-strong focus-within:border-brand-700! focus-within:shadow-hard group-data-[state=error]/field:border-danger! group-data-[state=error]/field:focus-within:shadow-hard-danger flex h-12 items-center border-2 transition-[border-color,box-shadow] duration-200 hover:border-neutral-500 motion-reduce:transition-none"
+  >
+    <LeadingIcon
+      aria-hidden="true"
+      className="text-on-surface-muted group-focus-within/field:text-editorial-ink group-data-[state=error]/field:text-danger ml-3.5 size-5 shrink-0 transition-colors"
+    />
+    <input
+      id={id}
+      name={name}
+      type={type}
+      value={value}
+      placeholder={placeholder}
+      aria-invalid={error ? 'true' : undefined}
+      aria-describedby={errorId}
+      class="font-label text-on-surface placeholder:text-on-surface-subtle h-full min-w-0 flex-1 bg-transparent px-3 text-base outline-none disabled:cursor-not-allowed"
+      {...rest}
+    />
+    <IconCircleCheck
+      aria-hidden="true"
+      className="text-success mr-3.5 hidden size-5 shrink-0 group-data-[state=valid]/field:block"
+    />
+    <IconAlertCircle
+      aria-hidden="true"
+      className="text-danger mr-3.5 hidden size-5 shrink-0 group-data-[state=error]/field:block"
+    />
+    {
+      isRevealable && (
+        <button
+          type="button"
+          data-password-toggle
+          aria-label="Show password"
+          aria-pressed="false"
+          aria-controls={id}
+          class="group/eye text-on-surface-muted hover:text-on-surface focus-visible:outline-focus rounded-editorial grid size-11 shrink-0 cursor-pointer place-items-center focus-visible:outline-2"
+        >
+          <IconEye aria-hidden="true" className="size-5 group-aria-pressed/eye:hidden" />
+          <IconEyeOff aria-hidden="true" className="hidden size-5 group-aria-pressed/eye:block" />
+        </button>
+      )
+    }
+  </div>
+  <slot />
+  <p class="text-on-surface hidden items-center gap-2 text-sm group-data-[state=error]/field:flex">
+    <IconAlertTriangle aria-hidden="true" className="text-danger size-4 shrink-0" />
+    <span id={errorId} data-field-error>{error}</span>
+  </p>
+</div>

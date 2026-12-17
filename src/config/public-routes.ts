@@ -31,6 +31,8 @@
  */
 export const publicRoutes = [
   '/',
+  '/login',
+  '/register',
   '/api/auth/login',
   '/api/auth/register',
   '/api/auth/sign-in/google',

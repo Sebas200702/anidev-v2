@@ -1,0 +1,36 @@
+---
+/**
+ * Sign in page. A signed-in visitor goes straight to the destination.
+ *
+ * @module pages/login
+ */
+import { getProviderErrorMessage } from '@auth/components/auth-form'
+import { AuthScreen } from '@auth/components/auth-screen'
+import { loadAuthPage } from '@auth/services/auth-page'
+import { config } from '@config/index'
+import Base from '@layouts/base-layout.astro'
+
+const { callbackURL, providers, slides, errorCode } = await loadAuthPage(
+  '/login',
+  Astro.url
+)
+if (Astro.locals.user) return Astro.redirect(callbackURL)
+Astro.response.headers.set('Cache-Control', 'private, no-store')
+---
+
+<Base
+  title="Sign in - AniDev"
+  description="Sign in to AniDev to keep your anime and manga lists, progress and playlists."
+  imageUrl={config.baseImage}
+  url="/login"
+  noIndex
+  isBare
+>
+  <AuthScreen
+    mode="login"
+    slides={slides}
+    providers={providers}
+    callbackURL={callbackURL}
+    error={getProviderErrorMessage(errorCode)}
+  />
+</Base>

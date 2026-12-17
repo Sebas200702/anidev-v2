@@ -1,0 +1,66 @@
+---
+/**
+ * AuthScreen — full-screen sign-in or registration: form on the left, artwork
+ * to the edges on the right (above the form on phones).
+ *
+ * @module domains/auth/components/auth-screen
+ */
+import { AuthArtwork } from '@auth/components/auth-artwork'
+import { AuthForm, type AuthMode } from '@auth/components/auth-form'
+import {
+  type AuthProviderLink,
+  AuthProviders,
+} from '@auth/components/auth-providers'
+import type { AuthArtworkSlide } from '@auth/mappers/auth-artwork'
+import { buildAuthHref } from '@auth/utils/auth-href'
+import { Isotipo } from '@components/logos'
+
+interface Props {
+  mode: AuthMode
+  slides: AuthArtworkSlide[]
+  providers: AuthProviderLink[]
+  callbackURL: string
+  error?: string
+}
+
+const { mode, slides, providers, callbackURL, error } = Astro.props
+const TABS = [
+  { mode: 'login', label: 'Sign in', path: '/login' },
+  { mode: 'register', label: 'Create account', path: '/register' },
+] as const
+---
+
+<div class="relative flex min-h-dvh flex-col">
+  <AuthArtwork slides={slides} />
+  <div
+    class="relative z-1 mx-auto -mt-24 w-full max-w-118 px-5 pb-10 md:-mt-30 lg:mx-0 lg:mt-0 lg:flex lg:min-h-dvh lg:w-[max(40vw,440px)] lg:max-w-none lg:flex-col lg:justify-center lg:px-6 lg:py-10 lg:[@media(max-height:800px)]:py-4 lg:*:mx-auto lg:*:w-full lg:*:max-w-98"
+  >
+    <h1 class="flex justify-center">
+      <a
+        href="/"
+        aria-label="AniDev home"
+        class="focus-visible:outline-focus rounded-editorial flex flex-col items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-4"
+      >
+        <Isotipo className="h-18 w-auto lg:h-21 lg:[@media(max-height:800px)]:h-15" />
+        <span class="font-heading text-[28px] leading-none font-bold tracking-tight lg:text-[32px]">
+          AniDev
+        </span>
+      </a>
+    </h1>
+    <nav aria-label="Account access" class="border-border my-6 lg:[@media(max-height:800px)]:my-4 grid grid-cols-2 border-b">
+      {
+        TABS.map((tab) => (
+          <a
+            href={buildAuthHref(tab.path, callbackURL)}
+            aria-current={tab.mode === mode ? 'page' : undefined}
+            class="font-label text-on-surface-muted hover:text-on-surface aria-[current=page]:text-on-surface aria-[current=page]:border-brand-500 focus-visible:outline-focus -mb-px flex min-h-12 items-center justify-center border-b-2 border-transparent text-xs tracking-[0.16em] uppercase transition-colors focus-visible:outline-2 aria-[current=page]:font-bold"
+          >
+            {tab.label}
+          </a>
+        ))
+      }
+    </nav>
+    <AuthForm mode={mode} callbackURL={callbackURL} error={error} />
+    <AuthProviders providers={providers} />
+  </div>
+</div>

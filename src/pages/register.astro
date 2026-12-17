@@ -1,0 +1,36 @@
+---
+/**
+ * Create account page. A signed-in visitor goes straight to the destination.
+ *
+ * @module pages/register
+ */
+import { getProviderErrorMessage } from '@auth/components/auth-form'
+import { AuthScreen } from '@auth/components/auth-screen'
+import { loadAuthPage } from '@auth/services/auth-page'
+import { config } from '@config/index'
+import Base from '@layouts/base-layout.astro'
+
+const { callbackURL, providers, slides, errorCode } = await loadAuthPage(
+  '/register',
+  Astro.url
+)
+if (Astro.locals.user) return Astro.redirect(callbackURL)
+Astro.response.headers.set('Cache-Control', 'private, no-store')
+---
+
+<Base
+  title="Create account - AniDev"
+  description="Create an AniDev account to track anime, read manga and save your music."
+  imageUrl={config.baseImage}
+  url="/register"
+  noIndex
+  isBare
+>
+  <AuthScreen
+    mode="register"
+    slides={slides}
+    providers={providers}
+    callbackURL={callbackURL}
+    error={getProviderErrorMessage(errorCode)}
+  />
+</Base>

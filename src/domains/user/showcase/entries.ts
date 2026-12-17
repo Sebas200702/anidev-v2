@@ -22,7 +22,7 @@ export const userShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'AddToList',
     owner: 'user',
     summary:
-      'Status select + optimistic PUT/DELETE; anonymous viewers get a note.',
+      'Status select + optimistic PUT/DELETE; anonymous viewers get a sign-in link.',
     component: AddToList,
     fixture: { ...addToListFixture },
     controls: [

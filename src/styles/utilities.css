@@ -128,7 +128,8 @@
     --bottom-safe: 0px;
     --fab-bottom: calc(var(--bottom-nav-lift) + var(--bottom-safe) + 1rem);
   }
-  :root[data-bottom-nav="hidden"] {
+  :root[data-bottom-nav="hidden"],
+  :root:not(:has([data-bottom-nav])) {
     --bottom-nav-lift: 0px;
     --bottom-safe: env(safe-area-inset-bottom);
   }
@@ -138,6 +139,9 @@
   /* Keeps page content clear of the tab bar and the player's bar. */
   body:has([data-bottom-nav]) {
     padding-bottom: calc(3.625rem + env(safe-area-inset-bottom));
+  }
+  body:has([data-mobile-bar]):not(:has([data-bottom-nav])) {
+    padding-bottom: calc(3.875rem + env(safe-area-inset-bottom));
   }
   body:has([data-bottom-nav]):has([data-mobile-bar]) {
     padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));

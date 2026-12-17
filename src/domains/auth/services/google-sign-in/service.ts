@@ -31,20 +31,23 @@ export const googleSignInService = {
   /**
    * Starts the consent flow.
    *
-   * @param request - Incoming request (`?callbackURL=` read from it)
+   * @param request - Incoming request; `?callbackURL=` and the optional
+   * `?errorCallbackURL=` (where a failed sign-in lands) are read from it
    * @returns `302` to Google with the OAuth state cookie
    * @throws {DomainError} `PROVIDER_NOT_CONFIGURED`
    */
   async start(request: Request): Promise<Response> {
     assertEnabled()
-    const target = destination(
-      new URL(request.url).searchParams.get('callbackURL')
-    )
+    const params = new URL(request.url).searchParams
+    const target = destination(params.get('callbackURL'))
+    const errorTarget = params.has('errorCallbackURL')
+      ? destination(params.get('errorCallbackURL'))
+      : target
     const response = await auth.api.signInSocial({
       body: {
         provider: PROVIDER,
         callbackURL: target,
-        errorCallbackURL: target,
+        errorCallbackURL: errorTarget,
       },
       headers: request.headers,
       asResponse: true,

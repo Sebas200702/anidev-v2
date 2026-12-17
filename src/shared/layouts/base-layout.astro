@@ -31,6 +31,8 @@ interface Props {
   url: string
   /** Keep the page out of search results (documentation surfaces). */
   noIndex?: boolean
+  /** Full-screen pages (sign-in): no header, tab bar or footer. */
+  isBare?: boolean
   /** With `noIndex`: still let crawlers follow links (`noindex, follow`). */
   shouldFollowLinks?: boolean
   /** Previous / next page of a paginated listing (`rel=prev` / `rel=next`). */
@@ -49,6 +51,7 @@ const {
   description,
   url,
   noIndex = false,
+  isBare = false,
   shouldFollowLinks = false,
   prevUrl,
   nextUrl,
@@ -134,16 +137,22 @@ const social = resolveSocialMeta({
       id="app"
       class="bg-surface text-on-surface no-scrollbar max-w-dvw overflow-x-hidden overflow-y-scroll [overflow-anchor:none]"
     >
-      <Header />
-      <ScrollTop />
-      <BottomNav />
+      {
+        !isBare && (
+          <>
+            <Header />
+            <ScrollTop />
+            <BottomNav />
+          </>
+        )
+      }
       <main
         id="layout-player-container"
         class="relative flex max-w-dvw flex-col transition-opacity duration-200 [grid-area:main] in-data-navigating:opacity-50 in-data-navigating:delay-100 motion-reduce:transition-none"
       >
         <slot />
       </main>
-      <Footer />
+      {!isBare && <Footer />}
     </div>
     <MediaShell client:load transition:persist="media-shell" />
     <script>
