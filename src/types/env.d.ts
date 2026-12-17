@@ -28,6 +28,12 @@ declare namespace App {
     themeMode?: import('@utils/theme').ThemeMode
     /** Profile picture of the signed-in user. */
     avatar?: string
+    /** Settings of the signed-in user; `null` when they could not be read. */
+    accountSettings?: {
+      userId: string
+      hasLook: boolean
+      settings: import('@settings/schemas').AccountSettings | null
+    } | null
 
     /**
      * Authenticated user record, or `null` when the request is anonymous or
@@ -52,4 +58,9 @@ declare namespace App {
      */
     requestId: string
   }
+}
+
+interface Window {
+  /** Applies the stored settings to the page; set by `SettingsBoot`. */
+  applySettings?: () => void
 }

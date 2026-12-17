@@ -1,0 +1,48 @@
+---
+/**
+ * Preferences, one address per page; `/preferences` alone is the index.
+ *
+ * @module pages/preferences/[...page]
+ * @remarks
+ * Public: a visitor keeps the settings in the browser.
+ */
+import { config } from '@config/index'
+import Base from '@layouts/base-layout.astro'
+import { findSettingsPage, SETTINGS_CATEGORIES } from '@settings/catalog'
+import { DataPanel } from '@settings/components/data-panel'
+import { PrivacyPanel } from '@settings/components/privacy-panel'
+import { ProfilePanel } from '@settings/components/profile-panel'
+import { SecurityPanel } from '@settings/components/security-panel'
+import { SettingsPage } from '@settings/components/settings-page'
+import { ThemePanel } from '@settings/components/theme-panel'
+import { loadPanel } from '@settings/services/settings-panel'
+
+const { page: slug } = Astro.params
+const { user } = Astro.locals
+const found = slug ? findSettingsPage(slug) : undefined
+if (slug && !found) return Astro.redirect('/preferences')
+
+// The index opens on something everyone can use.
+const first = SETTINGS_CATEGORIES[user ? 0 : 1]
+const { category, page } = found ?? { category: first, page: first.pages[0] }
+const panel = await loadPanel(page.panel, Astro.locals, Astro.request.headers)
+Astro.response.headers.set('Cache-Control', 'private, no-store')
+---
+
+<Base
+  title={`${page.title} · Preferences - AniDev`}
+  description="Make AniDev look, sound and play the way you like."
+  imageUrl={config.baseImage}
+  url={Astro.url.pathname}
+  noIndex
+>
+  <SettingsPage page={page} category={category.title} isSignedIn={Boolean(user)} isIndex={!slug}>
+    <Fragment slot="panel">
+      {panel?.kind === 'theme' && <ThemePanel {...panel.props} />}
+      {panel?.kind === 'profile' && <ProfilePanel {...panel.props} />}
+      {panel?.kind === 'security' && <SecurityPanel {...panel.props} />}
+      {panel?.kind === 'privacy' && <PrivacyPanel {...panel.props} />}
+      {panel?.kind === 'data' && <DataPanel {...panel.props} />}
+    </Fragment>
+  </SettingsPage>
+</Base>

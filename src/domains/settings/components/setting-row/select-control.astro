@@ -1,0 +1,31 @@
+---
+/**
+ * SelectControl — one answer out of many.
+ *
+ * @module domains/settings/components/setting-row/select-control
+ */
+import type { IconComponent } from '@components/icon'
+import { IconChevronDown } from '@tabler/icons-react'
+import type { OptionsProps } from './types'
+
+interface Props extends OptionsProps {
+  icon: IconComponent
+}
+
+const { name, options, icon: LeadingIcon } = Astro.props
+const ICON = 'text-on-surface-muted pointer-events-none absolute top-1/2 -translate-y-1/2'
+---
+
+<div
+  class="rounded-editorial border-border-strong bg-surface-raised focus-within:border-brand-700! focus-within:shadow-hard relative w-68 border-2 transition-[border-color,box-shadow] hover:border-neutral-400 max-sm:w-full"
+>
+  <LeadingIcon aria-hidden="true" className={`${ICON} left-3 size-5`} />
+  <select
+    name={name}
+    aria-labelledby={`${name}-label`}
+    class="text-on-surface [&>option]:bg-surface-raised h-11 w-full cursor-pointer appearance-none truncate bg-transparent pr-10 pl-11 text-[15px] outline-none disabled:cursor-not-allowed"
+  >
+    {options.map(({ value, label }) => <option value={JSON.stringify(value)}>{label}</option>)}
+  </select>
+  <IconChevronDown aria-hidden="true" className={`${ICON} right-3 size-4.5`} />
+</div>

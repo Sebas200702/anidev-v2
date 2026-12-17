@@ -19,7 +19,8 @@ export interface Theme extends ThemeColors {
 
 export type ColorScheme = 'dark' | 'light'
 
-export type ThemeMode = ColorScheme | 'system'
+/** `system` follows the device and `hour` is light from 7:00 to 20:00. */
+export type ThemeMode = ColorScheme | 'system' | 'hour'
 
 /** How a user wants AniDev to look. */
 export interface Appearance {

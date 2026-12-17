@@ -7,6 +7,7 @@
  * zoom/pan/rotation that {@link createViewState} writes to `transform`.
  */
 import { SLIDE_MS, SWIPE_PX } from './constants'
+import { isMotionReduced } from '@utils/reduced-motion'
 
 interface SliderOptions {
   stage: HTMLElement
@@ -27,9 +28,6 @@ export interface Slider {
 }
 
 const TIMING = { duration: SLIDE_MS, easing: 'ease-out' }
-
-const isMotionReduced = () =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** A still copy of the image, exactly over it, to slide out. */
 const createGhost = (image: HTMLImageElement): HTMLImageElement => {

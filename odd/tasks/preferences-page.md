@@ -15,55 +15,55 @@ Branch: `feat/preferences-page`, cut from `feat/auth-onboarding` (PR 279). No pu
 
 ## What exists today
 
-| Setting | Stored in | Can be changed at |
-| --- | --- | --- |
-| Name, birthday, gender, picture, banner | account (`profile`) | onboarding |
-| Mode, theme, accent, custom themes | account (`profile.appearance`) | onboarding |
-| Interests, genres, favorites, habits | account (`profile`) | onboarding |
-| Email verification | account (`user`) | onboarding |
-| Linked accounts | account (`account`) | linking endpoint only, no screen and no unlinking |
-| Password, open sessions | account (`account`, `session`) | nowhere: no endpoint |
-| Search history | account (`search_history`) | `DELETE /api/search-history`, no screen |
-| Quality, resume, auto-play, skip, float, mini player, volume, crossfade, enhancement, subtitle style | **browser only** (`anidev:player:prefs`) | player settings |
-| Same volume, audio or video mode | **browser only** (`anidev:player:music-prefs`) | player settings |
-| Lyrics: layers, visibility, sync, style | **browser only** (`anidev:player:lyrics-prefs`) | player settings |
-| Lyrics: offset and fit per song | **browser only** (`anidev:lyrics:*`) | player settings |
-| Manga reader: mode, direction, fit, animation, background, brightness, night, margins | **browser only** (`anidev:manga:reader-prefs`) | reader settings |
-| Audio and subtitles per anime | **browser only** (`anidev:player:episode-language:*`) | player settings |
-| Chapter language per manga | **browser only** (`anidev:manga:language:*`) | reader settings |
-| Chapter language everywhere | **browser only** (cookie `manga-language`) | chapter list |
-| Folded search filters | **browser only** (`anidev:search-filters:collapsed`) | search page |
+| Setting                                                                                              | Stored in                                             | Can be changed at                                 |
+| ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------- |
+| Name, birthday, gender, picture, banner                                                              | account (`profile`)                                   | onboarding                                        |
+| Mode, theme, accent, custom themes                                                                   | account (`profile.appearance`)                        | onboarding                                        |
+| Interests, genres, favorites, habits                                                                 | account (`profile`)                                   | onboarding                                        |
+| Email verification                                                                                   | account (`user`)                                      | onboarding                                        |
+| Linked accounts                                                                                      | account (`account`)                                   | linking endpoint only, no screen and no unlinking |
+| Password, open sessions                                                                              | account (`account`, `session`)                        | nowhere: no endpoint                              |
+| Search history                                                                                       | account (`search_history`)                            | `DELETE /api/search-history`, no screen           |
+| Quality, resume, auto-play, skip, float, mini player, volume, crossfade, enhancement, subtitle style | **browser only** (`anidev:player:prefs`)              | player settings                                   |
+| Same volume, audio or video mode                                                                     | **browser only** (`anidev:player:music-prefs`)        | player settings                                   |
+| Lyrics: layers, visibility, sync, style                                                              | **browser only** (`anidev:player:lyrics-prefs`)       | player settings                                   |
+| Lyrics: offset and fit per song                                                                      | **browser only** (`anidev:lyrics:*`)                  | player settings                                   |
+| Manga reader: mode, direction, fit, animation, background, brightness, night, margins                | **browser only** (`anidev:manga:reader-prefs`)        | reader settings                                   |
+| Audio and subtitles per anime                                                                        | **browser only** (`anidev:player:episode-language:*`) | player settings                                   |
+| Chapter language per manga                                                                           | **browser only** (`anidev:manga:language:*`)          | reader settings                                   |
+| Chapter language everywhere                                                                          | **browser only** (cookie `manga-language`)            | chapter list                                      |
+| Folded search filters                                                                                | **browser only** (`anidev:search-filters:collapsed`)  | search page                                       |
 
 ## Catalog
 
 Layout A: the index at the left, and a wide live preview centred above the settings. Every control has an icon. Each preference has one home. What every kind of media shares is under Player; what only one kind has is under Anime, Music or Manga. A row that depends on another one is disabled with it. `*` does not exist yet.
 
-| Category | Page | Preferences |
-| --- | --- | --- |
-| You | Profile | Picture; Banner; Name; Birthday; Gender |
-| You | Lists and progress | New titles go to *; Move them as I watch or read *; An episode counts from *; New playlists are * |
-| Appearance | Theme | Mode (dark, light, system, by hour *); Theme; Accent; Tint each page with its artwork * |
-| Appearance | Text and motion | Text size *; Space between things *; High contrast *; Animations *; Artwork behind pages *; Anime titles as * |
-| Language | Language | Preferred language *; If it is not available *; I watch episodes *; Titles *; Episodes *; Manga; Lyrics |
-| Discover | Home | AniDev opens on *; Order and visibility of each section * |
-| Discover | Cards and search | Size *; They show *; More details on hover *; Show as *; Start with *; Per page * |
-| Discover | Spoilers | In episodes, cover *; Cover who is who in the cast *; Cover seasons I have not reached * |
-| Discover | Hidden titles | Mature titles *; Genres *; Formats *; From my list * |
-| Player | Queue | One queue for everything *; Keep it *; What I add goes *; Playing something else *; Allow repeats *; Go on to the next; Wait before an episode *; Ask if I am still there *; When nothing is left * |
-| Player | Mini player | Use the mini player *; When I leave the player *; For *; Also when I scroll past the video; Place; Size |
-| Player | Controls | Volume when I arrive *; Speed *; Jump *; Hold to play at 2× *; Hide controls after *; Start in full screen *; When I change tabs *; Remember my changes in each title * |
-| Player | Shortcuts | Use keyboard shortcuts *; One key per action * |
-| Player | Data and battery | Video *; Songs *; Manga pages *; Pause the image enhancement *; Let the screen sleep while I read * |
-| Anime | Episodes | When I come back; Openings; Endings; Recaps *; Start the list from * |
-| Anime | Picture | Quality; Image enhancement; Turn it off if the video stutters |
-| Anime | Subtitles | Font; Size; Color; Height; Edge; Thickness; Background; Show signs and songs * |
-| Music | Sound | Crossfade; Same volume for every song; Equalizer *; Play the; Length * |
-| Music | Lyrics | Show; Highlight by; Font; Size; Weight; Current line; Other lines; Karaoke background |
-| Manga | Pages | Show; Direction; Always scroll webtoons *; Fit to; Trim margins; Effect; Where I tap * |
-| Manga | Light | Background; Brightness; Warmth |
-| Account | Sign-in and security | Email; Password *; Linked accounts; Open sessions * |
-| Account | Privacy | Remember what I *; Use it for my suggestions *; Watched and read *; Songs *; Searches |
-| Account | Your preferences | The same on all my devices *; Copy *; Choices in each title *; All preferences * |
+| Category   | Page                 | Preferences                                                                                                                                                                                         |
+| ---------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| You        | Profile              | Picture; Banner; Name; Birthday; Gender                                                                                                                                                             |
+| You        | Lists and progress   | New titles go to *; Move them as I watch or read *; An episode counts from *; New playlists are *                                                                                                   |
+| Appearance | Theme                | Mode (dark, light, system, by hour *); Theme; Accent; Tint each page with its artwork *                                                                                                             |
+| Appearance | Text and motion      | Text size *; Space between things *; High contrast *; Animations *; Artwork behind pages *; Anime titles as *                                                                                       |
+| Language   | Language             | Preferred language *; If it is not available *; I watch episodes *; Titles *; Episodes *; Manga; Lyrics                                                                                             |
+| Discover   | Home                 | AniDev opens on *; Order and visibility of each section *                                                                                                                                           |
+| Discover   | Cards and search     | Size *; They show *; More details on hover *; Show as *; Start with *; Per page *                                                                                                                   |
+| Discover   | Spoilers             | In episodes, cover *; Cover who is who in the cast *; Cover seasons I have not reached *                                                                                                            |
+| Discover   | Hidden titles        | Mature titles *; Genres *; Formats *; From my list *                                                                                                                                                |
+| Player     | Queue                | One queue for everything *; Keep it *; What I add goes *; Playing something else *; Allow repeats *; Go on to the next; Wait before an episode *; Ask if I am still there *; When nothing is left * |
+| Player     | Mini player          | Use the mini player *; When I leave the player *; For *; Also when I scroll past the video; Place; Size                                                                                             |
+| Player     | Controls             | Volume when I arrive *; Speed *; Jump *; Hold to play at 2× *; Hide controls after *; Start in full screen *; When I change tabs *; Remember my changes in each title *                             |
+| Player     | Shortcuts            | Use keyboard shortcuts *; One key per action *                                                                                                                                                      |
+| Player     | Data and battery     | Video *; Songs *; Manga pages *; Pause the image enhancement *; Let the screen sleep while I read *                                                                                                 |
+| Anime      | Episodes             | When I come back; Openings; Endings; Recaps *; Start the list from *                                                                                                                                |
+| Anime      | Picture              | Quality; Image enhancement; Turn it off if the video stutters                                                                                                                                       |
+| Anime      | Subtitles            | Font; Size; Color; Height; Edge; Thickness; Background; Show signs and songs *                                                                                                                      |
+| Music      | Sound                | Crossfade; Same volume for every song; Equalizer *; Play the; Length *                                                                                                                              |
+| Music      | Lyrics               | Show; Highlight by; Font; Size; Weight; Current line; Other lines; Karaoke background                                                                                                               |
+| Manga      | Pages                | Show; Direction; Always scroll webtoons *; Fit to; Trim margins; Effect; Where I tap *                                                                                                              |
+| Manga      | Light                | Background; Brightness; Warmth                                                                                                                                                                      |
+| Account    | Sign-in and security | Email; Password *; Linked accounts; Open sessions *                                                                                                                                                 |
+| Account    | Privacy              | Remember what I *; Use it for my suggestions *; Watched and read *; Songs *; Searches                                                                                                               |
+| Account    | Your preferences     | The same on all my devices *; Copy *; Choices in each title *; All preferences *                                                                                                                    |
 
 Merged after the second review, so that no two rows decide the same thing:
 
@@ -82,16 +82,16 @@ Left out because they could not work: skipping filler episodes (no such data), t
 
 The rule: what changes how AniDev looks or plays in this browser works for everyone. An account is needed for who the person is, for lists, for what the server has to keep and for more than one device.
 
-| Needs an account | Why |
-| --- | --- |
-| Own photos, birthday, gender | They are uploaded or personal. The name and the pictures of the gallery work without one |
-| My list: where new titles go, moving them, hiding them, marking them on cards | The list lives in the account |
-| Playlists and who sees them | They live in the account |
-| Mature titles | The stored birthday decides. Anonymous pages never contain them |
-| For you and Manga you follow (home) | They come from the taste and the list of the account |
-| Queue on all my devices, preferences on all my devices | There is nobody to sync with |
-| Remembering and clearing songs and searches, use for suggestions | Only recorded for signed-in users. Watched and read works, it is already kept in the browser |
-| Sign-in and security | There is no sign-in |
+| Needs an account                                                              | Why                                                                                          |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Own photos, birthday, gender                                                  | They are uploaded or personal. The name and the pictures of the gallery work without one     |
+| My list: where new titles go, moving them, hiding them, marking them on cards | The list lives in the account                                                                |
+| Playlists and who sees them                                                   | They live in the account                                                                     |
+| Mature titles                                                                 | The stored birthday decides. Anonymous pages never contain them                              |
+| For you and Manga you follow (home)                                           | They come from the taste and the list of the account                                         |
+| Queue on all my devices, preferences on all my devices                        | There is nobody to sync with                                                                 |
+| Remembering and clearing songs and searches, use for suggestions              | Only recorded for signed-in users. Watched and read works, it is already kept in the browser |
+| Sign-in and security                                                          | There is no sign-in                                                                          |
 
 Everything else in the catalog works without an account.
 
@@ -114,17 +114,26 @@ Cloudflare stores anonymous pages and the public API routes, so preferences must
 
 ## Open questions
 
-- The user still has to approve the catalog.
 - Titles: the database has Romaji, English and Japanese titles. Synonyms carry no language, so Spanish and the other languages need a source of labelled titles; until then they fall back to the second language.
 
 ## Tasks
 
-Written once the catalog is approved.
+The page is public at `/preferences/:page`. Each phase ends with the page working; a preference appears on it only once it does something.
+
+| ID  | Work                                                                                                              | Status |
+| --- | ----------------------------------------------------------------------------------------------------------------- | ------ |
+| P1  | Settings kept in the browser and synced with the account (`profile.settings`), applied before the first paint     | done, waiting for the user's test |
+| P2  | Page: categories, search, controls, previews, links from the account menu and the footer                          | done, waiting for the user's test |
+| P3  | What already exists: player, subtitles, music, lyrics, manga reader, theme (also for visitors), profile, searches | done, waiting for the user's test |
+| P4  | Password, open sessions and unlinking accounts                                                                    | done, waiting for the user's test |
+| P5  | Preferred language, subtitled or dubbed, queue and mini player                                                    | pending |
+| P6  | Controls, shortcuts, data and battery, endings and recaps                                                         | pending |
+| P7  | Home sections, cards, spoilers, hidden titles, lists, titles in other languages                                   | pending |
 
 ## Log
 
 - L1 (2026-12-17), from the session that started this one: "Design and build a complete preferences page for signed-in users of AniDev, covering every preference of the app, and deliver it as its own PR (not inside PR 279)."
-- L2 (2026-12-17): "que preferencias debe haber, el idioma preferido, por ahora este solo cambia el ideoma de los titulos de anime y  los subtitulos de los episodios, preferir doblaje o subtitulado, cambiar el tema, la calidad de reproduccion, la configuracion de video de anime y de musica crosfade, entre otras propon mas la idea es que anidev sea completamente customizable evalua muchas mas preferencias para aplicarlas"
+- L2 (2026-12-17): "que preferencias debe haber, el idioma preferido, por ahora este solo cambia el ideoma de los titulos de anime y los subtitulos de los episodios, preferir doblaje o subtitulado, cambiar el tema, la calidad de reproduccion, la configuracion de video de anime y de musica crosfade, entre otras propon mas la idea es que anidev sea completamente customizable evalua muchas mas preferencias para aplicarlas"
 - L3 (2026-12-17): "si el codigo no lo soporta se implementa la idea es hacer las preferencias enseguida"
 - L4 (2026-12-17): "la a, pero siento que me faltan mas preferencias algunas como activar o no el reproductor miniatura, permitir la fila de reproducion convinada y siento que no estan organizadas ni categorizadas de la mejor forma evalua esas y otras posibles y categoriza correctamente todas las preferencias"
 - L5 (2026-12-17): "me gusta pero me quedas a deber los iconos en los imput, que las previwes de arriba no estan centrada y son muy pequeñas y que siento que hay preferencias redundantes y mal organizadas todavia"
@@ -133,3 +142,7 @@ Written once the catalog is approved.
 - L8 (2026-12-17): "si, pero hay que definir que puede hacerse sin cuenta y que no"
 - L9: the home has no "Continue watching" nor sections from the list today, and its shelves have no fixed identity. Both have to be built before they can be ordered.
 - L10 (2026-12-17): "todo el taste hace parte del onboarding cuando se crea cuenta yo lo sacaria"
+- L11 (2026-12-17): "Sí, constrúyela".
+- L12: migration `0042_profile_settings` adds `profile.settings`; production has to apply it before this code is deployed.
+- L13: shown only when it works, so P1 to P4 leave out every preference marked `*` except text size, high contrast, reduced motion, the mode by hour, the password and the sessions. Lyrics keep "Show lyrics" as its own switch.
+- L14: unlinking an account and setting a first password ask for a session of less than a day (`SESSION_NOT_FRESH`).

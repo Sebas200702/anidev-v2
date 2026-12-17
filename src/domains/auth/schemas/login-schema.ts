@@ -139,3 +139,16 @@ export const passwordStrengthSchema = z.object({
 export type PasswordStrengthInput = z.infer<
   typeof passwordStrengthSchema
 >['body']
+
+/** A new password; the current one is only missing when there is none. */
+export const changePasswordSchema = z.object({
+  body: z.strictObject({
+    currentPassword: z.string().min(1).max(PASSWORD_MAX_LENGTH).optional(),
+    newPassword: z.string().min(1).max(PASSWORD_MAX_LENGTH),
+  }),
+})
+
+/** One session of the account. */
+export const sessionIdSchema = z.object({
+  params: z.object({ sessionId: z.string().min(1).max(100) }),
+})

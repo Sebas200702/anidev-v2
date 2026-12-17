@@ -93,6 +93,11 @@ export const buildThemeCss = (colors: ThemeColors, mode: ThemeMode): string => {
     return isStock(colors) ? '' : toRule(ROOT, colors, 'dark')
   }
   const light = toRule(ROOT, colors, 'light')
+  if (mode === 'hour') {
+    // The boot script of the settings writes `data-daytime`.
+    const day = `${ROOT}[data-daytime='day']`
+    return `${toRule(ROOT, colors, 'dark')}${toRule(day, colors, 'light')}${toRule(`${day} .on-media`, colors, 'dark')}.on-media{color:var(--color-on-surface)}`
+  }
   const overMedia = `${toRule('.on-media', colors, 'dark')}.on-media{color:var(--color-on-surface)}`
   return mode === 'light'
     ? light + overMedia

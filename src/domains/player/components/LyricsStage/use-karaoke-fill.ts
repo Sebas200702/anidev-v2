@@ -12,6 +12,7 @@
 import { type RefObject, useEffect } from 'react'
 import { collectKaraoke, paintKaraoke } from './karaoke-paint'
 import { getClockMs } from './use-active-line'
+import { isMotionReduced } from '@utils/reduced-motion'
 
 /** Keeps the fill of the words under `rootRef` in step with the clock. */
 export const useKaraokeFill = (
@@ -24,9 +25,7 @@ export const useKaraokeFill = (
     const root = rootRef.current
     if (!root || activeIndex < 0) return
     const track = collectKaraoke(root)
-    const isReduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches
+    const isReduced = isMotionReduced()
     const paint = () => paintKaraoke(track, getClockMs() + offsetMs, isReduced)
     paint()
     if (!isPlaying) return

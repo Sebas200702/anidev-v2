@@ -22,6 +22,7 @@ import {
   SWIPE_THRESHOLD_PX,
 } from './consts'
 import type { CarouselControls } from './types'
+import { isMotionReduced } from '@utils/reduced-motion'
 
 const pad = (value: number) => String(value).padStart(2, '0')
 
@@ -49,8 +50,7 @@ export const initCarousel = (): CarouselControls | undefined => {
   const tabs = getTabs()
   const counter = getCounter()
   const pauseButton = getPauseButton()
-  const canAutoplay =
-    total > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const canAutoplay = total > 1 && !isMotionReduced()
   let current = 0
   let isUserPaused = false
   let touchStartX: number | undefined

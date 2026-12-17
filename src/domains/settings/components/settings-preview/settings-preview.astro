@@ -1,0 +1,40 @@
+---
+/**
+ * SettingsPreview — shows what the settings of the page do, above them.
+ *
+ * @module domains/settings/components/settings-preview
+ * @remarks
+ * `./script` redraws it with each change. On tall screens it stays in sight
+ * while the settings scroll.
+ */
+import type { SettingsPreviewKind } from '@settings/catalog'
+import CrossfadePreview from './crossfade-preview.astro'
+import EpisodePreview from './episode-preview.astro'
+import LyricsPreview from './lyrics-preview.astro'
+import MiniPreview from './mini-preview.astro'
+import ReaderPreview from './reader-preview.astro'
+import SubtitlesPreview from './subtitles-preview.astro'
+
+interface Props {
+  kind: SettingsPreviewKind
+}
+
+const PREVIEWS = {
+  crossfade: CrossfadePreview,
+  episode: EpisodePreview,
+  lyrics: LyricsPreview,
+  mini: MiniPreview,
+  reader: ReaderPreview,
+  subtitles: SubtitlesPreview,
+} as const
+const Preview = PREVIEWS[Astro.props.kind]
+---
+
+<div
+  data-settings-preview
+  aria-label="Preview"
+  role="group"
+  class="bg-surface-raised border-border relative mb-8 h-[clamp(14.5rem,40vw,25rem)] overflow-hidden rounded-lg border max-md:-mx-4 max-md:rounded-none max-md:border-x-0 [@media(min-height:62rem)]:sticky [@media(min-height:62rem)]:top-18 [@media(min-height:62rem)]:z-1"
+>
+  <Preview />
+</div>

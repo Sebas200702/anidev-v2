@@ -13,6 +13,7 @@ import { createStore } from 'zustand/vanilla'
 import {
   LYRICS_FIT_KEY_PREFIX,
   LYRICS_OFFSET_KEY_PREFIX,
+  LYRICS_PREFS_KEY,
   MAX_OFFSET_MS,
 } from './constants'
 import { readPrefs, writePrefs } from './prefs-storage'
@@ -122,6 +123,13 @@ const getBrowserStorage = (): PrefsStorage | undefined => {
 
 /** Singleton store of the shell. */
 export const lyricsPrefsStore = createLyricsPrefsStore(getBrowserStorage())
+
+// Changed in another tab or in the preferences page.
+globalThis.addEventListener?.('storage', (event) => {
+  if (event.key === LYRICS_PREFS_KEY) {
+    lyricsPrefsStore.setState(readPrefs(getBrowserStorage()))
+  }
+})
 
 /** Subscribes a component to a slice of the lyric preferences. */
 export const useLyricsPrefs = <T>(selector: (state: LyricsPrefs) => T): T =>

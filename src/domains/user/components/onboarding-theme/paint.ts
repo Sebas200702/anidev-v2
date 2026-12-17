@@ -32,6 +32,9 @@ export const paintPage = (colors: ThemeColors, mode: ThemeMode) => {
 }
 
 const getScheme = (mode: ThemeMode): ColorScheme => {
+  if (mode === 'hour') {
+    return document.documentElement.dataset.daytime === 'day' ? 'light' : 'dark'
+  }
   if (mode !== 'system') return mode
   return matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
 }

@@ -13,7 +13,7 @@ import type { PageAnimation } from '@player/utils/manga-animation'
 import type { VisualSettings } from '@player/utils/manga-visual'
 import type { FitMode } from '@player/utils/manga-zoom'
 import { refreshChapterContext } from './context'
-import { loadLanguage, loadPrefs, savePrefs } from './prefs'
+import { loadLanguage, loadPrefs, MANGA_PREFS_KEY, savePrefs } from './prefs'
 import { switchSessionLanguage } from './switch-language'
 import { createSessionStore } from './store'
 import type { SessionStore } from './store'
@@ -78,6 +78,15 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
     contextKey = key
     void refreshChapterContext(deps, store, engine, ref.language, ref.chapterId)
   }
+
+  // Changed in another tab or in the preferences page.
+  globalThis.addEventListener?.('storage', (event) => {
+    if (event.key !== MANGA_PREFS_KEY) return
+    const { reading, ...prefs } = loadPrefs(deps.storage)
+    chosenReading = reading
+    store.setState(prefs)
+    if (reading) engine?.setReading(reading)
+  })
 
   const savePreference = (change: Partial<MangaSessionState>) => {
     store.setState(change)

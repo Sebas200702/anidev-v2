@@ -64,6 +64,12 @@ export const ErrorCodes = {
   PASSWORD_TOO_WEAK: 'PASSWORD_TOO_WEAK',
   /** New password appears in a known data breach — HTTP 400. */
   PASSWORD_BREACHED: 'PASSWORD_BREACHED',
+  /** Current password typed to change it is wrong — HTTP 400. */
+  PASSWORD_INCORRECT: 'PASSWORD_INCORRECT',
+  /** The session is too old for this change; sign in again — HTTP 409. */
+  SESSION_NOT_FRESH: 'SESSION_NOT_FRESH',
+  /** The only way left to sign in cannot be removed — HTTP 409. */
+  LAST_SIGN_IN_METHOD: 'LAST_SIGN_IN_METHOD',
   /** Email delivery is not configured on this deployment — HTTP 404. */
   EMAIL_NOT_CONFIGURED: 'EMAIL_NOT_CONFIGURED',
   /** Email verification code does not match — HTTP 400. */

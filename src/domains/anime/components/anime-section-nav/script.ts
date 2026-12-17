@@ -24,6 +24,7 @@ import {
 import { bindTabIndicator } from './indicator'
 import { slidePanel } from './slide'
 import { bindTabTraversal } from './traversal'
+import { isMotionReduced } from '@utils/reduced-motion'
 
 const panelCache = new Map<string, string>()
 
@@ -46,9 +47,6 @@ const fetchPanel = async (href: string): Promise<string | undefined> => {
     return undefined
   }
 }
-
-const prefersReducedMotion = () =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const bindTabs = (nav: HTMLElement, panel: HTMLElement) => {
   const target: AnimeTabTarget = {
@@ -78,7 +76,7 @@ const bindTabs = (nav: HTMLElement, panel: HTMLElement) => {
     heading.focus({ preventScroll: true })
     // A "View all" deep in Overview: bring the new tab's top into view.
     if (nav.getBoundingClientRect().top < 0) {
-      const behavior = prefersReducedMotion() ? 'auto' : 'smooth'
+      const behavior = isMotionReduced() ? 'auto' : 'smooth'
       nav.scrollIntoView({ block: 'start', behavior })
     }
   }

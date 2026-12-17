@@ -57,4 +57,7 @@ export const watchProgressService = {
     )
     return mapWatchProgressEntry(row)
   },
+  /** Forgets where the user left every episode. */
+  clear: (userId: string): Promise<number> =>
+    watchProgressRepository.clearWatchProgress(userId),
 }

@@ -156,4 +156,16 @@ export const watchProgressRepository = {
       )
     }
   },
+  /** Deletes every progress row of a user. */
+  async clearWatchProgress(userId: string): Promise<number> {
+    try {
+      const rows = await db
+        .delete(watchProgress)
+        .where(eq(watchProgress.userId, userId))
+        .returning({ episodeId: watchProgress.episodeId })
+      return rows.length
+    } catch (error) {
+      throw dbError('[CLEAR_WATCH_PROGRESS]', { userId }, error)
+    }
+  },
 }

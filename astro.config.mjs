@@ -125,6 +125,7 @@ export default defineConfig({
         '@music': srcPath('domains/music'),
         '@player': srcPath('domains/player'),
         '@user': srcPath('domains/user'),
+        '@settings': srcPath('domains/settings'),
         '@party': srcPath('domains/party'),
         '@search': srcPath('domains/search'),
         '@producer': srcPath('domains/producer'),

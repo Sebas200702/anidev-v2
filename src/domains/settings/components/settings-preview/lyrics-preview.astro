@@ -1,0 +1,33 @@
+---
+/**
+ * LyricsPreview — three lines of a song over its artwork.
+ *
+ * @module domains/settings/components/settings-preview/lyrics-preview
+ */
+import { LYRICS_SAMPLE as SAMPLE, PREVIEW_ART } from './constants'
+---
+
+<div data-preview-lyrics class="on-media bg-surface absolute inset-0 overflow-hidden">
+  <img
+    src={PREVIEW_ART.song}
+    alt=""
+    data-preview-backdrop
+    class="absolute inset-0 size-full scale-125 object-cover blur-3xl transition-opacity"
+  />
+  <div
+    data-preview-lines
+    class="absolute inset-0 flex flex-col items-center justify-center gap-4 px-5 text-center text-[calc(1.35rem*var(--lyrics-scale,1))] leading-tight [font-family:var(--lyrics-font-family)] [font-weight:var(--lyrics-weight)] [[hidden]]:hidden"
+  >
+    <p class="text-(--lyrics-inactive-color)" data-preview-layer="original">{SAMPLE.before}</p>
+    <div class="text-(--lyrics-active-color)">
+      <p class="text-[1.35em]" data-preview-layer="original">{SAMPLE.original}</p>
+      <p class="mt-1.5 text-[0.75em]" data-preview-layer="romaji">{SAMPLE.romaji}</p>
+      <p class="mt-1.5 text-[0.75em]" data-preview-layer="es">{SAMPLE.es}</p>
+      <p class="mt-1.5 text-[0.75em]" data-preview-layer="en">{SAMPLE.en}</p>
+    </div>
+    <p class="text-(--lyrics-inactive-color)" data-preview-layer="original">{SAMPLE.after}</p>
+  </div>
+  <p data-preview-no-lyrics class="absolute inset-0 grid place-items-center text-lg font-semibold [[hidden]]:hidden">
+    The artwork shows alone
+  </p>
+</div>

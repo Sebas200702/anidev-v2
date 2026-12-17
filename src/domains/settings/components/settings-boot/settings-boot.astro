@@ -1,0 +1,123 @@
+---
+/**
+ * SettingsBoot — applies the settings of this browser before the first paint.
+ *
+ * @module domains/settings/components/settings-boot
+ * @remarks
+ * Inline in `<head>`, so it is the same for every visitor and the cached page
+ * stays shared. For a signed-in user it first takes the settings of the
+ * account; the ones of the visitor are put aside and come back after signing
+ * out. `account` is `undefined` for a visitor and `null` when it could not be
+ * read, which leaves the browser as it is.
+ */
+import {
+  ACCOUNT_ELEMENT_ID,
+  OWNER_KEY,
+  SETTINGS_KEYS,
+  SYNC_MODE_KEY,
+  SYNCED_KEY,
+  THEME_CSS_KEY,
+  VISITOR_KEY,
+} from '@settings/constants'
+import type { AccountSettings } from '@settings/schemas'
+
+interface Props {
+  account?: { userId: string; hasLook: boolean; settings: AccountSettings | null } | null
+}
+
+const { account } = Astro.props
+const isVisitor = account === undefined
+// `<` would let a value close the element.
+const json = JSON.stringify(account ?? null).replaceAll('<', '\\u003c')
+const names = {
+  keys: SETTINGS_KEYS,
+  owner: OWNER_KEY,
+  visitor: VISITOR_KEY,
+  synced: SYNCED_KEY,
+  mode: SYNC_MODE_KEY,
+  css: THEME_CSS_KEY,
+  element: ACCOUNT_ELEMENT_ID,
+}
+---
+
+{!isVisitor && <script is:inline type="application/json" id={ACCOUNT_ELEMENT_ID} set:html={json} />}
+<script is:inline define:vars={{ names }}>
+  (() => {
+    const root = document.documentElement
+    const parse = (text) => {
+      try {
+        return JSON.parse(text) ?? {}
+      } catch {
+        return {}
+      }
+    }
+    const snapshot = () =>
+      JSON.stringify(
+        Object.fromEntries(
+          Object.entries(names.keys).flatMap(([group, key]) => {
+            const value = localStorage.getItem(key)
+            return value ? [[group, parse(value)]] : []
+          })
+        )
+      )
+    const restore = (settings) => {
+      for (const [group, key] of Object.entries(names.keys)) {
+        if (settings[group]) localStorage.setItem(key, JSON.stringify(settings[group]))
+        else localStorage.removeItem(key)
+      }
+    }
+    const adopt = () => {
+      const element = document.getElementById(names.element)
+      const owner = localStorage.getItem(names.owner)
+      if (!element) {
+        if (!owner) return
+        restore(parse(localStorage.getItem(names.visitor)))
+        for (const key of [names.owner, names.visitor, names.synced]) localStorage.removeItem(key)
+        return
+      }
+      const account = JSON.parse(element.textContent)
+      if (!account) return
+      const isNew = owner !== account.userId
+      if (isNew) {
+        if (owner) restore(parse(localStorage.getItem(names.visitor)))
+        else localStorage.setItem(names.visitor, snapshot())
+        localStorage.setItem(names.owner, account.userId)
+        localStorage.removeItem(names.synced)
+      }
+      // An account without settings takes the ones already chosen here.
+      if (!account.settings || localStorage.getItem(names.mode) === 'off') return
+      const synced = localStorage.getItem(names.synced)
+      if (!isNew && synced && synced !== snapshot()) return
+      restore(account.settings)
+      localStorage.setItem(names.synced, snapshot())
+    }
+    const apply = () => {
+      const { display = {} } = parse(localStorage.getItem(names.keys.site))
+      const size = Number(display.textSize)
+      root.style.fontSize = size >= 85 && size <= 130 && size !== 100 ? `${size}%` : ''
+      root.toggleAttribute('data-high-contrast', display.highContrast === true)
+      root.toggleAttribute('data-reduced-motion', display.reducedMotion === true)
+      const hour = new Date().getHours()
+      root.dataset.daytime = hour >= 7 && hour < 20 ? 'day' : 'night'
+      const css = localStorage.getItem(names.css)
+      if (css && !document.getElementById(names.element) && !document.getElementById('user-theme')) {
+        const style = document.createElement('style')
+        style.id = 'user-theme'
+        style.textContent = css
+        document.head.append(style)
+      }
+    }
+    const run = (step) => {
+      try {
+        step()
+      } catch {
+        // Blocked storage: the stock settings stay.
+      }
+    }
+    run(adopt)
+    run(apply)
+    window.applySettings = () => run(apply)
+    // A client navigation brings a new `<html>` and `<head>`.
+    document.addEventListener('astro:after-swap', () => run(apply))
+  })()
+</script>

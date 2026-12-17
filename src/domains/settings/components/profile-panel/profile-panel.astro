@@ -1,0 +1,72 @@
+---
+/**
+ * ProfilePanel — picture, banner, name, birthday and gender.
+ *
+ * @module domains/settings/components/profile-panel
+ * @remarks
+ * The form and the pickers of the first onboarding step; its script finds
+ * them by the same `data-*`.
+ */
+import ImagePicker from '@user/components/onboarding-profile/image-picker.astro'
+import ProfileForm from '@user/components/onboarding-profile/profile-form.astro'
+import type { OnboardingProfileProps } from '@user/components/onboarding-profile/types'
+import { IconPencil } from '@tabler/icons-react'
+
+type Props = Omit<OnboardingProfileProps, 'links' | 'joined'>
+
+const { userId, hasProfile, identity, images, gallery, canUpload } = Astro.props
+---
+
+<div
+  data-onboarding-profile
+  data-user-id={userId}
+  data-has-profile={String(hasProfile)}
+  data-next="/preferences/profile"
+>
+  <div class="relative mb-16 h-56 max-md:-mx-4 md:h-64">
+    <img
+      src={images.banner.src}
+      alt=""
+      data-profile-image="banner"
+      data-key={images.banner.key}
+      class="size-full object-cover object-[50%_35%] md:rounded-lg"
+    />
+    <button
+      type="button"
+      data-edit-image="banner"
+      class="font-label bg-surface/90 rounded-editorial hover:border-on-surface hover:bg-surface-raised focus-visible:outline-focus absolute top-3 right-3 flex min-h-11 cursor-pointer items-center gap-2 border-2 border-neutral-400 px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      <IconPencil aria-hidden="true" className="size-4.5" />
+      Edit banner
+    </button>
+    <button
+      type="button"
+      data-edit-image="avatar"
+      aria-label="Edit picture"
+      class="group/edit bg-surface border-surface focus-visible:outline-focus absolute -bottom-12 left-5 size-32 cursor-pointer rounded-full border-5 focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      <img
+        src={images.avatar.src}
+        alt=""
+        data-profile-image="avatar"
+        data-key={images.avatar.key}
+        class="portrait-crop size-full rounded-full"
+      />
+      <span
+        class="bg-surface group-hover/edit:border-on-surface group-hover/edit:bg-surface-raised absolute -right-1 bottom-0 grid size-11 place-items-center rounded-full border-2 border-neutral-400 transition-colors"
+      >
+        <IconPencil aria-hidden="true" className="size-5" />
+      </span>
+    </button>
+  </div>
+  <div class="max-w-112"><ProfileForm identity={identity} submitLabel="Save profile" /></div>
+  <ImagePicker kind="avatar" groups={gallery} canUpload={canUpload} />
+  <ImagePicker kind="banner" groups={gallery} canUpload={canUpload} />
+</div>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initOnboardingProfile } from '@user/components/onboarding-profile/script'
+
+  mountOnPage('[data-onboarding-profile]', initOnboardingProfile)
+</script>

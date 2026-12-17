@@ -11,6 +11,7 @@ import {
   USER_INTERESTS,
   WATCH_FREQUENCIES,
 } from '@user/constants'
+import { accountSettingsSchema } from '@settings/schemas'
 import { appearanceSchema } from './appearance-schema'
 
 /** Unique positive catalog ids, at most {@link MAX_FAVORITES_PER_LIST}. */
@@ -39,6 +40,7 @@ export const preferencesUpdateSchema = z
       .array(z.enum(USER_INTERESTS))
       .transform((values) => [...new Set(values)]),
     appearance: appearanceSchema,
+    settings: accountSettingsSchema,
     favoriteGenres: idList,
     favoriteStudios: idList,
     favoriteAnimes: idList,

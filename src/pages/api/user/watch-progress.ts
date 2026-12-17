@@ -56,3 +56,17 @@ export const PUT: APIRoute = withZodValidation(putWatchProgressRequestSchema)(
 )
 
 export const POST: APIRoute = PUT
+
+/** Clears the progress of the caller. */
+export const DELETE: APIRoute = withErrorHandling(
+  async ({ locals }: APIContext) => {
+    const userId = requireAuthSession(locals)
+    const removed = await watchProgressService.clear(userId)
+    return {
+      data: { removed },
+      status: 200,
+      meta: {},
+      headers: new Headers({ 'Cache-Control': 'private, no-store' }),
+    }
+  }
+)

@@ -4,6 +4,7 @@
  * @module domains/player/components/LyricsStage/use-dissolve
  */
 import { useEffect, useRef, useState } from 'react'
+import { isMotionReduced } from '@utils/reduced-motion'
 
 interface DissolveState<T> {
   key: string
@@ -47,8 +48,7 @@ export const fadeElement = (
   durationMs: number
 ) => {
   if (!element?.animate) return
-  if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
-    return
+  if (isMotionReduced()) return
   element.animate([{ opacity: from }, { opacity: to }], {
     duration: durationMs,
     easing: 'linear',
