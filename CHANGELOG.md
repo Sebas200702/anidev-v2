@@ -3,6 +3,40 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.57.0](https://github.com/Sebas200702/anidev-v2/compare/v0.56.0...v0.57.0) (2026-12-17)
+
+### Features
+
+- **auth:** add the sign-in and registration pages ([0d69472](https://github.com/Sebas200702/anidev-v2/commit/0d69472352275f3e155391acde731457b0899f11))
+- **auth:** verify emails, harden passwords and add sign-in providers ([ed3c128](https://github.com/Sebas200702/anidev-v2/commit/ed3c128324b51aa42bcf4ae961ec5968653dcfe8))
+- **header:** open an account menu and make the registration shorter ([b6ab655](https://github.com/Sebas200702/anidev-v2/commit/b6ab655617f95691eb2562e0ed91d35a717b2fea))
+- **media:** make the placeholders fit light surfaces too ([da50eb3](https://github.com/Sebas200702/anidev-v2/commit/da50eb3533aa5759fcbd2e3b14703743affe8655))
+- **theme:** redesign the light scheme, fit logos to it and keep form answers on reload ([c304f53](https://github.com/Sebas200702/anidev-v2/commit/c304f535589c4029dfcd6b41348d506a6b9843bc))
+- **user:** add the profile step of the onboarding ([c781d17](https://github.com/Sebas200702/anidev-v2/commit/c781d1751499a4a3cc1526e56d7b8a54347d8f8e))
+- **user:** add the taste, favorites and habits steps of the onboarding ([0c2a33e](https://github.com/Sebas200702/anidev-v2/commit/0c2a33eb5779b78dbd51e6a9147d2055a67b5ac2))
+- **user:** add themes and the last onboarding step ([1362a4e](https://github.com/Sebas200702/anidev-v2/commit/1362a4ecbe05733509e4381f485d5f0820198af5))
+
+### Bug Fixes
+
+- **anime:** prefer backgrounds without a printed title ([d76a876](https://github.com/Sebas200702/anidev-v2/commit/d76a87622bb38a25047ce42d67b837ec25346e08))
+- **auth:** prevent password draft leaks and harden email verification throttle ([3f2bb0c](https://github.com/Sebas200702/anidev-v2/commit/3f2bb0cbfb6dc2942bfd990a3412fe6f63723713))
+- **cache:** revalidate anonymous HTML in browser and mark authenticated HTML private no-store ([afae0a6](https://github.com/Sebas200702/anidev-v2/commit/afae0a689d85a9753e2744cb0df8c48c8a505cb5))
+- **media:** handle blank light logos, version carousel cache, and fix light UI polish ([3986213](https://github.com/Sebas200702/anidev-v2/commit/39862132d45c19a4c537836523a77622c0c2a722))
+- **user:** validate background banners, filter unsafe cast, and guard keyless image picks ([b9afa30](https://github.com/Sebas200702/anidev-v2/commit/b9afa30dfac0a27fe9e5fc4cfca8d7aa32e098fe))
+
+### Code Refactoring
+
+- **form-draft:** use dataset instead of hasAttribute for no-draft check ([e6a8751](https://github.com/Sebas200702/anidev-v2/commit/e6a8751c4e1c3cd830bd601219463c7ed2c0a4be))
+
+### Tests
+
+- **onboarding:** cover the form scripts and the step services ([570a8bc](https://github.com/Sebas200702/anidev-v2/commit/570a8bca0e2bb619ed273646aa6dad45ed6dba81))
+
+### Documentation
+
+- **db:** add the production step of migrations 0040 and 0041 ([714e951](https://github.com/Sebas200702/anidev-v2/commit/714e951b2fc99ac89f96c859e3bc91d5b89e15aa))
+- **env:** show the shape and redirect of each sign-in variable ([70cf074](https://github.com/Sebas200702/anidev-v2/commit/70cf074db5d68d487dc2f7ef8278f2baf1600899))
+
 ## [0.56.0](https://github.com/Sebas200702/anidev-v2/compare/v0.55.0...v0.56.0) (2026-12-17)
 
 ### Features
