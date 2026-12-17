@@ -281,6 +281,13 @@
       "when": 1797457210318,
       "tag": "0039_character_is_safe",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797479744240,
+      "tag": "0040_profile_interests",
+      "breakpoints": true
     }
   ]
 }

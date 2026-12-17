@@ -10,6 +10,7 @@
  * Continue; a plain script sends the answers and the chosen images.
  */
 import { Isotipo } from '@components/logos'
+import { OnboardingProgress } from '@user/components/onboarding-step'
 import ImagePicker from './image-picker.astro'
 import ProfileForm from './profile-form.astro'
 import ProfilePreview from './profile-preview.astro'
@@ -23,7 +24,7 @@ const {
   joined,
   gallery,
   canUpload,
-  nextHref,
+  links,
 } = Astro.props as Props
 ---
 
@@ -32,7 +33,7 @@ const {
   data-onboarding-profile
   data-user-id={userId}
   data-has-profile={String(hasProfile)}
-  data-next={nextHref}
+  data-next={links.nextHref}
 >
   <ProfilePreview images={images} name={identity.name} joined={joined} />
   <ImagePicker kind="avatar" groups={gallery} canUpload={canUpload} />
@@ -54,6 +55,9 @@ const {
       Edit your picture and banner, then tell us about you.
     </p>
     <ProfileForm identity={identity} />
+    <div class="mt-6">
+      <OnboardingProgress number={links.number} total={links.total} />
+    </div>
   </div>
 </div>
 

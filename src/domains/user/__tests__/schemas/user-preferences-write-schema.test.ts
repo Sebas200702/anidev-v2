@@ -23,6 +23,7 @@ describe('updateUserPreferencesSchema', () => {
     { fanaticLevel: 'extreme' },
     { frequency: 'yearly' },
     { preferredFormat: 'manga' },
+    { interests: ['news'] },
     { favoriteStudios: [0] },
     { favoriteStudios: ['14'] },
     { favoriteGenres: Array.from({ length: 51 }, (_, i) => i + 1) },

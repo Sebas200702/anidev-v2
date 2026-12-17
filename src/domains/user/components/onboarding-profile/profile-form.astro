@@ -13,6 +13,7 @@ import {
   IconGenderMale,
   IconUser,
 } from '@tabler/icons-react'
+import { ChoiceOption } from '@components/choice-option'
 import { FormAlert } from '@components/form-alert'
 import { SubmitButton } from '@components/submit-button'
 import { TextField } from '@components/text-field'
@@ -26,9 +27,9 @@ interface Props {
 const { identity } = Astro.props
 const today = new Date().toISOString().slice(0, 10)
 const GENDERS = [
-  { value: 'female', label: 'Female', Icon: IconGenderFemale },
-  { value: 'male', label: 'Male', Icon: IconGenderMale },
-  { value: 'other', label: 'Other', Icon: IconGenderBigender },
+  { value: 'female', label: 'Female', icon: IconGenderFemale },
+  { value: 'male', label: 'Male', icon: IconGenderMale },
+  { value: 'other', label: 'Other', icon: IconGenderBigender },
 ] as const
 ---
 
@@ -68,18 +69,14 @@ const GENDERS = [
     </legend>
     <div class="grid grid-cols-3 gap-2.5">
       {
-        GENDERS.map(({ value, label, Icon }) => (
-          <label class="font-label rounded-editorial border-border-strong bg-surface-raised has-checked:border-brand-300 has-checked:bg-brand-700 has-checked:text-on-brand has-focus-visible:outline-focus group-data-[state=error]/field:border-danger flex min-h-12 cursor-pointer items-center justify-center gap-2 border-2 text-sm transition-colors not-has-checked:hover:border-neutral-400 has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
-            <input
-              type="radio"
-              name="gender"
-              value={value}
-              checked={identity.gender === value}
-              class="sr-only"
-            />
-            <Icon aria-hidden="true" className="size-4.5" />
-            {label}
-          </label>
+        GENDERS.map(({ value, label, icon }) => (
+          <ChoiceOption
+            name="gender"
+            value={value}
+            label={label}
+            icon={icon}
+            isChecked={identity.gender === value}
+          />
         ))
       }
     </div>

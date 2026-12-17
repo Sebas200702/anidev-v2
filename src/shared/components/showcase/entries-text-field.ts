@@ -7,6 +7,7 @@ import { IconArrowRight, IconMail } from '@tabler/icons-react'
 import FormAlert from '../form-alert/form-alert.astro'
 import SubmitButton from '../submit-button/submit-button.astro'
 import TextField from '../text-field/text-field.astro'
+import ChoiceOption from '@components/choice-option/choice-option.astro'
 import type { ShowcaseEntry } from './types'
 
 /** TextField and its states, the form alert and the submit button. */
@@ -40,6 +41,25 @@ export const textFieldShowcaseEntries: readonly ShowcaseEntry[] = [
       { label: 'disabled', values: { disabled: 'true' } },
     ],
     stageClass: 'mx-auto max-w-98',
+  },
+  {
+    slug: 'choice-option',
+    title: 'ChoiceOption',
+    owner: 'shared',
+    summary: 'Button-sized radio or checkbox with an icon beside its label.',
+    component: ChoiceOption,
+    fixture: {
+      name: 'showcase-choice',
+      value: 'email',
+      label: 'Email',
+      icon: IconMail,
+    },
+    controls: [
+      { name: 'label', label: 'Label', kind: 'text' },
+      { name: 'isChecked', label: 'Checked', kind: 'boolean' },
+    ],
+    presets: [{ label: 'checked', values: { isChecked: 'true' } }],
+    stageClass: 'mx-auto max-w-40',
   },
   {
     slug: 'form-alert',

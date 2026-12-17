@@ -13,6 +13,7 @@ import ProfileForm from '@user/components/onboarding-profile/profile-form.astro'
 import { addToListFixture } from '@user/fixtures'
 import type { ShowcaseEntry } from '@components/showcase'
 import { listEntrySchema } from './schemas'
+import { onboardingShowcaseEntries } from './onboarding-entries'
 
 const WATCHING_ENTRY = JSON.stringify(addToListFixture.entry)
 
@@ -79,4 +80,5 @@ export const userShowcaseEntries: readonly ShowcaseEntry[] = [
     ],
     stageClass: 'mx-auto max-w-98',
   },
+  ...onboardingShowcaseEntries,
 ]

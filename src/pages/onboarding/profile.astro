@@ -10,6 +10,7 @@ import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 import { OnboardingProfile } from '@user/components/onboarding-profile'
 import { loadProfileStep } from '@user/services/onboarding'
+import { getOnboardingStep } from '@user/utils/onboarding-steps'
 
 const { user } = Astro.locals
 const callbackURL = sanitizeCallbackURL(
@@ -30,5 +31,5 @@ Astro.response.headers.set('Cache-Control', 'private, no-store')
   noIndex
   isBare
 >
-  <OnboardingProfile {...step} nextHref={callbackURL} />
+  <OnboardingProfile {...step} links={getOnboardingStep('profile', callbackURL)} />
 </Base>

@@ -23,6 +23,8 @@ describe('catalogIdsRepository.findMissing', () => {
       genres: [],
       studios: [],
       animes: [],
+      mangas: [],
+      music: [],
     })
     expect(select).not.toHaveBeenCalled()
   })

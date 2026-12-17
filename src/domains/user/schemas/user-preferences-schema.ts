@@ -10,7 +10,11 @@
  * @see {@link userProfileSchema}
  */
 import { z } from 'zod'
-import { FANATIC_LEVELS, WATCH_FREQUENCIES } from '@user/constants'
+import {
+  FANATIC_LEVELS,
+  USER_INTERESTS,
+  WATCH_FREQUENCIES,
+} from '@user/constants'
 
 /**
  * Optional fan engagement level for user preferences.
@@ -82,6 +86,9 @@ export const preferencesSchema = z.object({
   favoriteGenres: z.array(z.number()).optional(),
   favoriteStudios: z.array(z.number()).optional(),
   favoriteAnimes: z.array(z.number()).optional(),
+  favoriteMangas: z.array(z.number()).optional(),
+  favoriteMusic: z.array(z.number()).optional(),
+  interests: z.array(z.enum(USER_INTERESTS)).optional(),
 })
 
 /**

@@ -15,8 +15,10 @@ non-empty subset of:
 - `fanaticLevel` (`low | medium | high`);
 - `frequency` (`daily | weekly | monthly`);
 - `preferredFormat` (`tv | movie | ova | ona | special | music`);
-- `favoriteGenres`, `favoriteStudios`, `favoriteAnimes`: arrays of positive
-  MAL ids, unique, at most 50 each.
+- `interests`: what the user comes for (`anime | manga | music`);
+- `favoriteGenres`, `favoriteStudios`, `favoriteAnimes`, `favoriteMangas`:
+  arrays of positive MAL ids, unique, at most 50 each;
+- `favoriteMusic`: array of song ids, unique, at most 50.
 
 Only the profile owner SHALL be allowed. The response SHALL be the updated
 profile, and later reads SHALL not be served from a stale cache.
@@ -35,7 +37,8 @@ profile, and later reads SHALL not be served from a stale cache.
 #### Scenario: Unknown catalog ids
 
 - **WHEN** `favoriteStudios` contains an id with no `producer` row (or
-  `favoriteGenres` with no `genre` row, or `favoriteAnimes` with no `anime`)
+  `favoriteGenres` with no `genre` row, `favoriteAnimes` with no `anime`,
+  `favoriteMangas` with no `manga`, or `favoriteMusic` with no `music`)
 - **THEN** the API answers `400 VALIDATION_ERROR` listing the unknown ids
 
 #### Scenario: Empty body

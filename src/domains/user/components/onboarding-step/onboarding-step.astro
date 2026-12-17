@@ -1,0 +1,109 @@
+---
+/**
+ * OnboardingStep — frame of the steps that fill the preferences: the question
+ * at the left, what there is to choose from at the right.
+ *
+ * @module domains/user/components/onboarding-step
+ * @remarks
+ * The default slot goes under the heading and the `panel` slot fills the rest
+ * of the screen. On phones the panel sits between the two parts of the form
+ * and Continue stays at the bottom edge. Each step wires the form with
+ * `bindOnboardingForm` from `./script`.
+ */
+import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react'
+import { FormAlert } from '@components/form-alert'
+import { Isotipo } from '@components/logos'
+import { SubmitButton } from '@components/submit-button'
+import type { OnboardingStepLinks } from '@user/utils/onboarding-steps'
+import OnboardingProgress from './onboarding-progress.astro'
+
+interface Props {
+  title: string
+  description: string
+  userId: string
+  links: OnboardingStepLinks
+  /** Whether nothing is answered yet, which offers to skip the step. */
+  isEmpty: boolean
+  /** Scrolls on its own beside the form from `lg`. */
+  isPanelScrollable?: boolean
+  /** Leaves the panel out on phones. */
+  isPanelWide?: boolean
+}
+
+const {
+  title,
+  description,
+  userId,
+  links,
+  isEmpty,
+  isPanelScrollable = false,
+  isPanelWide = false,
+} = Astro.props
+const LINK =
+  'font-label text-on-surface-muted hover:text-on-surface focus-visible:outline-focus inline-flex min-h-11 items-center gap-2 text-sm transition-colors focus-visible:outline-2 [[hidden]]:hidden'
+---
+
+<form
+  method="post"
+  novalidate
+  class="group/form relative mx-auto flex w-full max-w-190 flex-col px-5 pt-6.5 pb-7 lg:block lg:min-h-dvh lg:max-w-none lg:p-0"
+  data-onboarding-step
+  data-user-id={userId}
+  data-next={links.nextHref}
+>
+  <div
+    class="contents lg:flex lg:min-h-dvh lg:w-[max(40vw,440px)] lg:flex-col lg:justify-center lg:px-6 lg:py-5 lg:*:mx-auto lg:*:w-full lg:*:max-w-98"
+  >
+    <div>
+      <a
+        href="/"
+        class="font-heading focus-visible:outline-focus rounded-editorial mb-8 hidden w-fit items-center gap-2.5 text-[22px] leading-none font-bold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 lg:flex"
+      >
+        <Isotipo className="h-8 w-auto" />
+        AniDev
+      </a>
+      <h1 class="font-heading text-3xl leading-tight font-bold tracking-tight text-balance">
+        {title}
+      </h1>
+      <p class="text-on-surface-muted mt-2 text-base">{description}</p>
+      <slot />
+    </div>
+    <div
+      class:list={[
+        'order-2 mt-7 flex flex-col gap-4 lg:mt-6',
+        !isPanelWide &&
+          'bg-surface max-lg:border-border max-lg:sticky max-lg:bottom-0 max-lg:z-2 max-lg:-mx-5 max-lg:border-t max-lg:px-5 max-lg:py-3.5',
+      ]}
+    >
+      <FormAlert />
+      <SubmitButton label="Continue" busyLabel="Saving" icon={IconArrowRight} isIconLast />
+    </div>
+    <div class="order-3 mt-3.5">
+      <div class="flex justify-between">
+        {
+          links.backHref && (
+            <a href={links.backHref} class={LINK}>
+              <IconArrowLeft aria-hidden="true" className="size-4.5" />
+              Back
+            </a>
+          )
+        }
+        <a href={links.nextHref} class={LINK} hidden={!isEmpty} data-step-skip>
+          Skip for now
+        </a>
+      </div>
+      <div class="mt-4">
+        <OnboardingProgress number={links.number} total={links.total} />
+      </div>
+    </div>
+  </div>
+  <div
+    class:list={[
+      'order-1 min-w-0 lg:absolute lg:inset-y-0 lg:right-0 lg:left-[max(40vw,440px)]',
+      isPanelWide && 'hidden lg:block',
+      isPanelScrollable && 'scrollbar-plain lg:border-border lg:overflow-y-auto lg:border-l',
+    ]}
+  >
+    <slot name="panel" />
+  </div>
+</form>

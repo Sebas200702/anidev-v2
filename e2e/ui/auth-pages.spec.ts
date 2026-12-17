@@ -8,7 +8,7 @@
  */
 import { expect, test } from '../fixtures/auth'
 
-test('a visitor registers, creates a profile and returns to the page', async ({
+test('a visitor registers, completes the onboarding and returns to the page', async ({
   page,
   authedUser,
 }) => {
@@ -42,6 +42,28 @@ test('a visitor registers, creates a profile and returns to the page', async ({
   )
   await page.getByLabel('Birthday').fill('2001-05-04')
   await page.getByText('Female', { exact: true }).click()
+  await page.getByRole('button', { name: 'Continue' }).click()
+
+  await expect(page).toHaveURL(/\/onboarding\/taste\?/)
+  await page.getByText('Manga', { exact: true }).click()
+  await page.getByRole('button', { name: 'Continue' }).click()
+
+  // The tab of the first interest opens, and search finds a favourite.
+  await expect(page).toHaveURL(/\/onboarding\/favorites\?/)
+  await expect(page.getByLabel('Search manga')).toBeVisible()
+  await page.getByRole('button', { name: 'Anime', exact: true }).click()
+  await page.getByLabel('Search anime').fill('cowboy bebop')
+  await page
+    .locator('[data-search-list]')
+    .getByRole('button', { name: /Cowboy Bebop/ })
+    .first()
+    .click()
+  await page.getByRole('button', { name: 'Continue' }).click()
+
+  // What was picked before is on the profile of the last step.
+  await expect(page).toHaveURL(/\/onboarding\/habits\?/)
+  await expect(page.getByAltText('Cowboy Bebop')).toBeVisible()
+  await page.getByText('Weekly', { exact: true }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page).toHaveURL(/\/search\/anime$/)
   await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCount(0)

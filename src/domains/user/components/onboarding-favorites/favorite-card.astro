@@ -1,0 +1,66 @@
+---
+/**
+ * FavoriteCard — an anime, manga or song to mark as a favourite. Same anatomy
+ * as the catalog cards, as a toggle.
+ *
+ * @module domains/user/components/onboarding-favorites/favorite-card
+ * @remarks
+ * Without an `item` it is the blank copy the script fills with search results.
+ */
+import { IconCheck, IconStarFilled } from '@tabler/icons-react'
+import type { FavoriteItem } from '@user/mappers/favorite-item'
+
+interface Props {
+  item?: FavoriteItem
+  isPicked?: boolean
+  /** Square cover (songs) instead of a poster. */
+  isSquare?: boolean
+}
+
+const { item, isPicked = false, isSquare = false } = Astro.props
+---
+
+<button
+  type="button"
+  data-favorite={item?.key ?? ''}
+  aria-pressed={isPicked ? 'true' : 'false'}
+  class="group/card focus-visible:outline-focus block w-full min-w-0 cursor-pointer self-start rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-8"
+>
+  <span
+    class:list={[
+      'bg-surface-raised border-border group-hover/card:border-focus group-hover/card:shadow-hard group-aria-pressed/card:ring-brand-500 group-aria-pressed/card:ring-offset-surface relative block overflow-hidden rounded-lg border transition-[border-color,box-shadow] group-aria-pressed/card:border-transparent group-aria-pressed/card:ring-3 group-aria-pressed/card:ring-offset-2',
+      isSquare ? 'aspect-square' : 'aspect-2/3',
+    ]}
+  >
+    <img src={item?.imageUrl} alt="" loading="lazy" decoding="async" class="size-full object-cover" />
+    <span
+      aria-hidden="true"
+      class="bg-brand-500 absolute top-2 right-2 hidden size-8 place-items-center rounded-full text-neutral-950 group-aria-pressed/card:grid"
+    >
+      <IconCheck className="size-5" strokeWidth={2.5} />
+    </span>
+    <span
+      class="font-label rounded-editorial border-border-strong bg-surface/90 absolute right-2 bottom-2 hidden items-center gap-1 border px-1.5 py-1 text-[11px] leading-none font-semibold md:flex [[hidden]]:hidden"
+      hidden={!item?.score}
+      data-card-score-box
+    >
+      <IconStarFilled aria-hidden="true" className="text-editorial-ink size-3" />
+      <span data-card-score>{item?.score}</span>
+    </span>
+  </span>
+  <span
+    data-card-title
+    class="font-heading group-hover/card:text-focus group-aria-pressed/card:text-focus mt-2.5 line-clamp-2 text-[13px] leading-tight font-bold transition-colors md:text-sm"
+    set:text={item?.title ?? ''}
+  />
+  <span
+    data-card-artist
+    class="text-on-surface-muted mt-1 block truncate text-[13px] empty:hidden md:text-sm"
+    set:text={item?.artist ?? ''}
+  />
+  <span
+    data-card-meta
+    class="font-label text-on-surface-muted mt-1 hidden truncate text-[11px] tracking-wider uppercase md:block"
+    set:text={item?.meta ?? ''}
+  />
+</button>

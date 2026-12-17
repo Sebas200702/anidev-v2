@@ -20,6 +20,8 @@ const assertCatalogIds = async (input: PreferencesUpdate) => {
     genres: input.favoriteGenres,
     studios: input.favoriteStudios,
     animes: input.favoriteAnimes,
+    mangas: input.favoriteMangas,
+    music: input.favoriteMusic,
   })
   if (Object.values(unknownIds).some((ids) => ids.length)) {
     throw new ValidationError(

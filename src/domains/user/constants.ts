@@ -21,7 +21,10 @@ export const PREFERRED_FORMATS = [
   'music',
 ] as const
 
-/** Maximum ids per favorite list (genres, studios, anime). */
+/** What the user comes to AniDev for (one value per existing section). */
+export const USER_INTERESTS = ['anime', 'manga', 'music'] as const
+
+/** Maximum ids per favorite list (genres, studios, anime, manga, music). */
 export const MAX_FAVORITES_PER_LIST = 50
 
 /** Profile images an owner can set. */

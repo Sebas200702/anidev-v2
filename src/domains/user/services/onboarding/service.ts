@@ -10,8 +10,7 @@ import { pickDefaultImages } from '@user/mappers/profile-gallery'
 import { userRepository } from '@user/repositories/user'
 import { profileGalleryService } from '@user/services/profile-gallery'
 import { logger } from '@utils/logger-util'
-
-const PLACEHOLDER_IMAGE = '/placeholder.webp'
+import { PLACEHOLDER_IMAGE } from './constants'
 
 /** The pickers are optional: without them a name and an upload still work. */
 const loadGallery = async () => {
@@ -33,7 +32,7 @@ const loadGallery = async () => {
  */
 export const loadProfileStep = async (
   user: User
-): Promise<Omit<OnboardingProfileProps, 'nextHref'>> => {
+): Promise<Omit<OnboardingProfileProps, 'links'>> => {
   const [profile, gallery] = await Promise.all([
     userRepository.getUserProfileById(user.id),
     loadGallery(),

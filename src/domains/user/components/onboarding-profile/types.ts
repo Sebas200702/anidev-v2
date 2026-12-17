@@ -2,6 +2,7 @@
  * @module domains/user/components/onboarding-profile/types
  */
 import type { GalleryGroup } from '@user/mappers/profile-gallery'
+import type { OnboardingStepLinks } from '@user/utils/onboarding-steps'
 import type { ProfileImageKind } from '@user/utils/profile-image'
 
 export type ProfileFieldName = 'name' | 'birthday' | 'gender'
@@ -40,6 +41,5 @@ export interface OnboardingProfileProps {
   gallery: GalleryGroup[]
   /** Uploads need object storage. */
   canUpload: boolean
-  /** Page opened once saved. */
-  nextHref: string
+  links: OnboardingStepLinks
 }
