@@ -6,6 +6,7 @@
 import type { CarouselCriteria, CarouselPool } from '@anime/types'
 import { cacheGet, cacheSet } from '@lib/cache'
 import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 /** Serialises a theme into a stable key segment (`g22:y2013-2019`). */
 export const carouselThemeSegment = ({ genreId, years }: CarouselCriteria) =>
@@ -15,7 +16,7 @@ export const carouselThemeSegment = ({ genreId, years }: CarouselCriteria) =>
  * Read/write access to the candidate pool of each carousel theme.
  *
  * @remarks
- * **Key:** `anime:carousel:pool:g{genre}:y{from}-{to}` — one entry per theme
+ * **Key:** `anime:carousel:pool:v2:g{genre}:y{from}-{to}` — one entry per theme
  * (genre × year window), global (no per-user variants). The pool is cached,
  * (tagged with the criteria that built it after any relaxing), not the
  * slides: the service samples it on every request, so reloads vary
@@ -28,7 +29,7 @@ export const carouselThemeSegment = ({ genreId, years }: CarouselCriteria) =>
 export const animeCarouselCache = {
   /** Returns the cache key of a theme. */
   key(criteria: CarouselCriteria) {
-    return `${CacheKeyPrefix.AnimeCarousel}:pool:${carouselThemeSegment(criteria)}`
+    return `${CacheKeyPrefix.AnimeCarousel}:pool:v${CACHE_VERSIONS.animeCarousel}:${carouselThemeSegment(criteria)}`
   },
 
   /** Reads a theme's cached pool, or `null` on a miss. */

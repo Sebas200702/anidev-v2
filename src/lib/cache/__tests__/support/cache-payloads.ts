@@ -45,6 +45,7 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
 export const UNGUARDED: readonly CacheVersionName[] = [
   'profileGallery',
   'userAppearance',
+  'animeCarousel',
   'animeSourceManga',
   'musicByAnime',
   'musicArtistSearch',
