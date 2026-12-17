@@ -13,27 +13,27 @@ const SHOWN = 10
 const HEADING = 'font-heading mb-3 text-base leading-tight font-semibold'
 ---
 
-<section aria-label="Your profile" class="relative h-full min-h-160 overflow-hidden">
-  <div class="fade-out-bottom absolute inset-x-0 top-0 h-[62%]">
-    <div class="fade-in-right absolute inset-0">
+<section aria-label="Your profile" class="relative overflow-hidden lg:h-full lg:min-h-160">
+  <div class="fade-out-bottom h-52 lg:absolute lg:inset-x-0 lg:top-0 lg:h-[62%]">
+    <div class="lg:fade-in-right size-full">
       <img src={profile.banner} alt="" class="size-full object-cover object-[50%_35%]" />
     </div>
   </div>
-  <div class="absolute right-12 bottom-[max(32px,calc(50%-368px))] left-18">
-    <div class="flex items-end gap-6">
+  <div class="relative -mt-21 px-5 lg:absolute lg:right-12 lg:bottom-[max(32px,calc(50%-368px))] lg:left-18 lg:mt-0 lg:px-0">
+    <div class="flex items-end gap-3.5 lg:gap-6">
       <img
         src={profile.avatar}
         alt=""
-        class="portrait-crop border-surface bg-surface -ml-1.5 size-42 shrink-0 rounded-full border-6"
+        class="portrait-crop border-surface bg-surface -ml-1.5 size-29 shrink-0 lg:size-42 rounded-full border-6"
       />
-      <div class="min-w-0 pb-3.5">
+      <div class="min-w-0 pb-2 lg:pb-3.5">
         <p
-          class="font-heading line-clamp-2 text-5xl leading-tight font-bold tracking-tighter wrap-anywhere xl:text-6xl"
+          class="font-heading line-clamp-2 text-3xl lg:text-5xl leading-tight font-bold tracking-tighter wrap-anywhere xl:text-6xl"
         >
           {profile.name}
         </p>
         <p
-          class="font-label text-on-surface-muted mt-2 min-h-5 text-sm"
+          class="font-label text-on-surface-muted mt-1 min-h-5 text-[13px] lg:mt-2 lg:text-sm"
           data-habits-summary
           set:text={describeHabits(habits)}
         />
@@ -41,7 +41,7 @@ const HEADING = 'font-heading mb-3 text-base leading-tight font-semibold'
     </div>
     {
       profile.favorites.length > 0 && (
-        <div class="mt-7">
+        <div class="mt-5 lg:mt-7">
           <h2 class={HEADING}>Favorites</h2>
           <ul class="flex h-28 flex-wrap gap-3 overflow-hidden">
             {profile.favorites.slice(0, SHOWN).map(({ key, title, imageUrl }) => (
@@ -62,7 +62,7 @@ const HEADING = 'font-heading mb-3 text-base leading-tight font-semibold'
     }
     {
       profile.genres.length > 0 && (
-        <div class="mt-5.5">
+        <div class="mt-5.5 max-lg:hidden">
           <h2 class={HEADING}>Genres</h2>
           <p class="line-clamp-2 text-base">{profile.genres.join(', ')}</p>
         </div>

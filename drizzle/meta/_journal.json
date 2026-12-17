@@ -288,6 +288,13 @@
       "when": 1797479744240,
       "tag": "0040_profile_interests",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797481436531,
+      "tag": "0041_profile_appearance",
+      "breakpoints": true
     }
   ]
 }

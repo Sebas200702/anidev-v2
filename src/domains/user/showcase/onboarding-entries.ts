@@ -8,6 +8,7 @@ import { FavoriteCard } from '@user/components/onboarding-favorites'
 import { ProfileCard } from '@user/components/onboarding-habits'
 import { OnboardingProgress } from '@user/components/onboarding-step'
 import { GenreTile } from '@user/components/onboarding-taste'
+import { ThemeOption } from '@user/components/onboarding-theme'
 
 export const onboardingShowcaseEntries: readonly ShowcaseEntry[] = [
   {
@@ -92,5 +93,30 @@ export const onboardingShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'profile.avatar', label: 'Picture', kind: 'text' },
       { name: 'profile.banner', label: 'Banner', kind: 'text' },
     ],
+  },
+  {
+    slug: 'theme-option',
+    title: 'ThemeOption',
+    owner: 'user',
+    summary: 'Theme to choose, with its background and accent.',
+    component: ThemeOption,
+    fixture: {
+      theme: {
+        id: 'showcase',
+        name: 'Sakura',
+        hue: 350,
+        intensity: 70,
+        accent: '#ff7eb6',
+      },
+    },
+    controls: [
+      { name: 'theme.name', label: 'Name', kind: 'text' },
+      { name: 'theme.hue', label: 'Hue', kind: 'number' },
+      { name: 'theme.intensity', label: 'Intensity', kind: 'number' },
+      { name: 'theme.accent', label: 'Accent', kind: 'color' },
+      { name: 'isChecked', label: 'Chosen', kind: 'boolean' },
+    ],
+    presets: [{ label: 'chosen', values: { isChecked: 'true' } }],
+    stageClass: 'mx-auto max-w-40',
   },
 ]

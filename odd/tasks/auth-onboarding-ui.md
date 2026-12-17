@@ -17,14 +17,14 @@ Branch: `claude/nostalgic-tereshkova-805053`. No push or PR until the user tests
 
 ## Tasks
 
-| ID  | Specs      | Work                                                                                                                 | Status                              | Commit                                               |
-| --- | ---------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------- |
-| T1  | S1, S2, S3 | `/login` and `/register`: bare layout, artwork rotation, form, Google, header link, provider errors back on the form | done, waiting for the user's test | `feat(auth): add the sign-in and registration pages` |
-| T2  | S4         | Onboarding shell, guard by `profileStatus`, step 1 with gallery and uploads                                          | done, waiting for the user's test   | `feat(user): add the profile step of the onboarding` |
-| T3  | S6, S7, S8 | Storage for interests and for manga and song favourites; steps 3, 4 and 5                                            | done, waiting for the user's test | `feat(user): add the taste, favorites and habits steps of the onboarding` |
-| T4  | S9         | Theme engine, storage, step 6 and light-mode review of the site                                                      | pending                             |                                                      |
-| T5  | S5         | Step 2, after the list-sync branch is merged; manga lists need backend work there                                    | blocked by `odd/tasks/list-sync.md` |                                                      |
-| T6  | S3         | Discord and Twitch sign-in; needs an app registered on each provider                                                 | blocked by credentials              |                                                      |
+| ID  | Specs      | Work                                                                                                                 | Status                              | Commit                                                                    |
+| --- | ---------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------- |
+| T1  | S1, S2, S3 | `/login` and `/register`: bare layout, artwork rotation, form, Google, header link, provider errors back on the form | done, waiting for the user's test   | `feat(auth): add the sign-in and registration pages`                      |
+| T2  | S4         | Onboarding shell, guard by `profileStatus`, step 1 with gallery and uploads                                          | done, waiting for the user's test   | `feat(user): add the profile step of the onboarding`                      |
+| T3  | S6, S7, S8 | Storage for interests and for manga and song favourites; steps 3, 4 and 5                                            | done, waiting for the user's test   | `feat(user): add the taste, favorites and habits steps of the onboarding` |
+| T4  | S9         | Theme engine, storage, step 6 and light-mode review of the site                                                      | done, waiting for the user's test   | `feat(user): add themes and the last onboarding step`                     |
+| T5  | S5         | Step 2, after the list-sync branch is merged; manga lists need backend work there                                    | blocked by `odd/tasks/list-sync.md` |                                                                           |
+| T6  | S3         | Discord and Twitch sign-in; needs an app registered on each provider                                                 | blocked by credentials              |                                                                           |
 
 ## Log
 
@@ -45,3 +45,6 @@ Branch: `claude/nostalgic-tereshkova-805053`. No push or PR until the user tests
 - L15: the order and the count of the steps live in `@user/utils/onboarding-steps`, so the bar says "of 4" until the list and theme steps are added there.
 - L16: the favourites tab that opens first is the first interest chosen. The mockup group "You rated these highest" needs an imported list, so it waits for T5; the shelves are the most popular titles and up to three liked genres.
 - L17: gate passes except the four Windows-only failures of L8. E2E on a temporary seeded database: 14 passed, 3 skipped (storage). `origin/master` (v0.55.0) is merged; "Add to list" keeps its sign-in link and takes the menu variant of master.
+- L18 (2026-12-17): "Sí, sigue" (T4). `@utils/theme` computes every colour token from hue, intensity and accent; the middleware adds the style sheet of the signed-in user to each page. Anonymous pages stay dark because the edge caches them. Migration `0041_profile_appearance` adds `profile.appearance`.
+- L19: in light mode both scales are reversed, so components follow without changes. Two rules came out of the review: text on an accent fill is `on-brand`, and what sits on video or photographs goes inside `.on-media` (both in `DESIGN.md`).
+- L20: the copy "You can change it later" is left out until a settings page exists; `/onboarding/theme` can be opened again meanwhile.

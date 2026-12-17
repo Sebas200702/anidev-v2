@@ -30,6 +30,7 @@ export const mapPreferencesPatchToDb = ({
   favoriteMangas,
   favoriteMusic,
   interests,
+  appearance,
 }: PreferencesUpdate): Partial<NewUserProfileDB> => {
   const patch: Partial<NewUserProfileDB> = {}
   if (fanaticLevel) patch.fanaticLevel = fanaticLevel
@@ -41,5 +42,6 @@ export const mapPreferencesPatchToDb = ({
   if (favoriteMangas) patch.favoriteMangas = toCsv(favoriteMangas)
   if (favoriteMusic) patch.favoriteMusic = toCsv(favoriteMusic)
   if (interests) patch.interests = toCsv(interests)
+  if (appearance) patch.appearance = appearance
   return patch
 }

@@ -13,4 +13,5 @@
  * ```
  */
 export { profileGalleryCache } from './profile-gallery'
+export { userAppearanceCache } from './user-appearance'
 export { userProfileCache } from './user-profile'

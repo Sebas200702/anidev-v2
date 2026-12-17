@@ -6,7 +6,16 @@
 import { buildOnboardingHref } from '@auth/utils/auth-href'
 
 /** Route names in order; the count shown on every step comes from here. */
-const ONBOARDING_STEPS = ['profile', 'taste', 'favorites', 'habits'] as const
+const ONBOARDING_STEPS = [
+  'profile',
+  'taste',
+  'favorites',
+  'habits',
+  'theme',
+] as const
+
+/** Closing page, after the last step. */
+const DONE_PAGE = 'done'
 
 export type OnboardingStepName = (typeof ONBOARDING_STEPS)[number]
 
@@ -21,7 +30,7 @@ export interface OnboardingStepLinks {
 /**
  * Places a step in the flow.
  *
- * @param callbackURL - Same-site page opened after the last step
+ * @param callbackURL - Same-site page offered once everything is done
  */
 export const getOnboardingStep = (
   step: OnboardingStepName,
@@ -34,6 +43,6 @@ export const getOnboardingStep = (
     number: index + 1,
     total: ONBOARDING_STEPS.length,
     backHref: previous && buildOnboardingHref(callbackURL, previous),
-    nextHref: next ? buildOnboardingHref(callbackURL, next) : callbackURL,
+    nextHref: buildOnboardingHref(callbackURL, next ?? DONE_PAGE),
   }
 }

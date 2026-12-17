@@ -24,7 +24,7 @@ const { creators } = Astro.props as Props
   <ul class="grid gap-4 sm:grid-cols-2">
     {creators.map(({ name, handle, role, initials }) => (
       <li class="border-border bg-surface-raised rounded-editorial shadow-hard-sm flex items-center gap-4 border-2 p-5">
-        <span aria-hidden="true" class="bg-editorial-accent font-heading grid size-16 shrink-0 place-items-center rounded-full text-xl font-bold text-neutral-50">{initials}</span>
+        <span aria-hidden="true" class="bg-editorial-accent font-heading grid size-16 shrink-0 place-items-center rounded-full text-xl font-bold text-on-brand">{initials}</span>
         <div class="flex min-w-0 flex-col gap-1">
           <h3 class="font-heading text-on-surface text-xl font-bold">{name}</h3>
           <p class="text-on-surface-muted text-sm">{role}</p>

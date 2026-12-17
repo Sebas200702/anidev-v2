@@ -22,6 +22,9 @@ declare namespace App {
    * pages, endpoints, and `Astro.locals`.
    */
   interface Locals {
+    /** Style sheet with the signed-in user's theme; unset for the stock look. */
+    themeCss?: string
+
     /**
      * Authenticated user record, or `null` when the request is anonymous or
      * session resolution failed on a protected route.

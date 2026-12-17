@@ -17,15 +17,15 @@ import type { AboutMockProps as Props } from './types'
 const { anime } = Astro.props as Props
 ---
 
-<div aria-hidden="true" class="border-border-strong rounded-editorial shadow-hard relative aspect-video overflow-hidden border-2 bg-surface-raised">
+<div aria-hidden="true" class="on-media border-border-strong rounded-editorial shadow-hard relative aspect-video overflow-hidden border-2 bg-surface-raised">
   <Picture imageUrl={anime.imageUrl} smallImageUrl={anime.smallImageUrl} alt="" imageStyles="size-full scale-110 blur-[2px]" />
   <span class="absolute inset-0 bg-linear-to-t from-neutral-950/95 via-neutral-950/30 to-neutral-950/50"></span>
   <div class="absolute top-3 left-3 flex gap-2 md:top-4 md:left-4">
-    <span class="font-label bg-brand-700 rounded-editorial inline-flex items-center gap-1.5 px-2 py-1 text-[10px] tracking-[0.18em] text-neutral-50 uppercase"><Icon icon={IconLanguage} class="size-3.5" />Sub</span>
+    <span class="font-label bg-brand-700 rounded-editorial inline-flex items-center gap-1.5 px-2 py-1 text-[10px] tracking-[0.18em] text-on-brand uppercase"><Icon icon={IconLanguage} class="size-3.5" />Sub</span>
     <span class="font-label border-border-strong text-on-surface rounded-editorial border bg-neutral-950/70 px-2 py-1 text-[10px] tracking-[0.18em] uppercase">Dub</span>
     <span class="font-label border-border-strong text-on-surface rounded-editorial border bg-neutral-950/70 px-2 py-1 text-[10px] tracking-[0.18em] uppercase">1080p</span>
   </div>
-  <span class="bg-brand-700 shadow-hard-sm absolute top-1/2 left-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-neutral-50 md:size-20">
+  <span class="bg-brand-700 shadow-hard-sm absolute top-1/2 left-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-on-brand md:size-20">
     <Icon icon={IconPlayerPlayFilled} class="size-7 md:size-9" />
   </span>
   <div class="absolute inset-x-0 bottom-0 flex flex-col gap-2.5 p-3 md:p-5">

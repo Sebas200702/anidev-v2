@@ -27,6 +27,7 @@ const { genre, isChecked = false } = Astro.props
     class="sr-only"
   />
   {genre.imageUrl && <img src={genre.imageUrl} alt="" class="size-full object-cover" />}
+  <span class="on-media contents">
   <span
     aria-hidden="true"
     class="absolute inset-0 bg-linear-to-b from-transparent from-30% via-neutral-950/50 via-70% to-neutral-950/90"
@@ -41,5 +42,6 @@ const { genre, isChecked = false } = Astro.props
     class="bg-brand-500 absolute top-2.5 right-2.5 hidden size-8 place-items-center rounded-full text-neutral-950 group-has-checked/tile:grid"
   >
     <IconCheck className="size-5" strokeWidth={2.5} />
+  </span>
   </span>
 </label>

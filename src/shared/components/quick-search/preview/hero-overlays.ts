@@ -70,7 +70,7 @@ export const makeMusicPlay = (row: QuickSearchRow) => {
   const button = asPlayButton(
     make(
       'button',
-      'group/play bg-editorial-accent hover:bg-brand-800 focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2 border-border-strong grid size-12 cursor-pointer place-items-center rounded-full border-2 [@media(max-height:820px)]:size-10 text-neutral-50 shadow-hard-sm transition-colors'
+      'group/play bg-editorial-accent hover:bg-brand-800 focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2 border-border-strong grid size-12 cursor-pointer place-items-center rounded-full border-2 [@media(max-height:820px)]:size-10 text-on-brand shadow-hard-sm transition-colors'
     ),
     row.title,
     row.audioUrl

@@ -5,15 +5,15 @@ describe('getOnboardingStep', () => {
   it('links each step to the ones around it and keeps the destination', () => {
     expect(getOnboardingStep('profile', '/music')).toEqual({
       number: 1,
-      total: 4,
+      total: 5,
       backHref: undefined,
       nextHref: '/onboarding/taste?callbackURL=%2Fmusic',
     })
-    expect(getOnboardingStep('habits', '/music')).toEqual({
-      number: 4,
-      total: 4,
-      backHref: '/onboarding/favorites?callbackURL=%2Fmusic',
-      nextHref: '/music',
+    expect(getOnboardingStep('theme', '/music')).toEqual({
+      number: 5,
+      total: 5,
+      backHref: '/onboarding/habits?callbackURL=%2Fmusic',
+      nextHref: '/onboarding/done?callbackURL=%2Fmusic',
     })
   })
 })

@@ -4,7 +4,7 @@
 /* Global stylesheet entry (imported once by base-layout). Tailwind comes
    first; the rest is split by responsibility and inlined by Tailwind's
    import handling, so @theme and @apply work in every file:
-   - tokens.css     brand scale, @theme tokens, light theme
+   - tokens.css     brand scale, @theme tokens
    - motion.css     animation tokens + keyframes, loading bar, reduced motion
    - base.css       scrollbars, scroll helpers, icon stroke, app shell grid
    - utilities.css  shared @apply classes: motifs, buttons, type scale
@@ -14,6 +14,7 @@
 @import "./base.css";
 @import "./utilities.css";
 @import "./media.css";
+@import "./theme-range.css";
 @import "./preview.css";
 @import "./song-wave.css";
 @import "./lyrics.css";

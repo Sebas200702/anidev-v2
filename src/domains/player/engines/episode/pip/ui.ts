@@ -30,7 +30,7 @@ export const buildPipUi = (
 ): { stage: HTMLElement; dispose: () => void } => {
   const doc = win.document
   copyStyles(document, doc)
-  doc.body.className = 'm-0 overflow-hidden bg-black'
+  doc.body.className = 'on-media m-0 overflow-hidden bg-black'
   const stage = doc.createElement('div')
   stage.className = 'group relative h-screen w-screen bg-black'
   const subtitles = doc.createElement('div')

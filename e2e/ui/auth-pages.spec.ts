@@ -65,7 +65,16 @@ test('a visitor registers, completes the onboarding and returns to the page', as
   await expect(page.getByAltText('Cowboy Bebop')).toBeVisible()
   await page.getByText('Weekly', { exact: true }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
+
+  // The look is stored and comes with the next page.
+  await expect(page).toHaveURL(/\/onboarding\/theme\?/)
+  await page.getByText('Light', { exact: true }).first().click()
+  await page.getByText('Sakura', { exact: true }).click()
+  await page.getByRole('button', { name: 'Finish' }).click()
+  await expect(page).toHaveURL(/\/onboarding\/done\?/)
+  await page.getByRole('link', { name: 'Back to where you were' }).click()
   await expect(page).toHaveURL(/\/search\/anime$/)
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light')
   await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCount(0)
 
   // Signed in already: the page has nothing to offer.

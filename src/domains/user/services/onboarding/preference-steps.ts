@@ -13,27 +13,13 @@ import type { OnboardingTasteProps } from '@user/components/onboarding-taste/typ
 import { PREFERRED_FORMATS } from '@user/constants'
 import type { FavoriteItem } from '@user/mappers/favorite-item'
 import { buildBannerVariants } from '@user/mappers/profile-gallery'
-import { mapUserProfile } from '@user/mappers/user'
 import { favoritesRepository } from '@user/repositories/favorites'
-import { userRepository } from '@user/repositories/user'
 import { favoritesService } from '@user/services/favorites'
-import type { UserProfile } from '@user/types'
 import { toSizedMediaUrl } from '@utils/media-variant'
 import { GENRE_TILES, PLACEHOLDER_IMAGE } from './constants'
+import { getFavorites, loadProfile } from './helpers'
 
 const TILE_WIDTH = 640
-
-const loadProfile = async (userId: string) => {
-  const row = await userRepository.getUserProfileById(userId)
-  return row ? mapUserProfile({ userProfile: row }) : undefined
-}
-
-const getFavorites = (profile: UserProfile) =>
-  favoritesService.getFavorites({
-    anime: profile.preferences?.favoriteAnimes ?? [],
-    manga: profile.preferences?.favoriteMangas ?? [],
-    music: profile.preferences?.favoriteMusic ?? [],
-  })
 
 const getGenreNames = async (ids: number[] = []): Promise<string[]> => {
   const names = await favoritesRepository.getGenreNames(ids)

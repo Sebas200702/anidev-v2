@@ -4,6 +4,15 @@
 
 export const PLACEHOLDER_IMAGE = '/placeholder.webp'
 
+/** Anime on the banner of the theme preview. */
+export const PREVIEW_HERO = {
+  animeId: 33352,
+  title: 'Violet Evergarden',
+  meta: 'TV · 2018 · 13 episodes',
+} as const
+
+export const PREVIEW_POSTERS = 5
+
 /**
  * Genres offered, each with the anime background that stands for it
  * (`variant` counts from 1, like the banners of the profile gallery).

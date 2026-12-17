@@ -18,7 +18,10 @@ non-empty subset of:
 - `interests`: what the user comes for (`anime | manga | music`);
 - `favoriteGenres`, `favoriteStudios`, `favoriteAnimes`, `favoriteMangas`:
   arrays of positive MAL ids, unique, at most 50 each;
-- `favoriteMusic`: array of song ids, unique, at most 50.
+- `favoriteMusic`: array of song ids, unique, at most 50;
+- `appearance`: `{ mode: dark | light | system, themeId, accent?, customThemes }`.
+  `themeId` is a preset or one of `customThemes` (at most 12, each with `id`,
+  `name`, `hue`, `intensity` and a hex `accent`).
 
 Only the profile owner SHALL be allowed. The response SHALL be the updated
 profile, and later reads SHALL not be served from a stale cache.
@@ -45,3 +48,20 @@ profile, and later reads SHALL not be served from a stale cache.
 
 - **WHEN** the body has no fields
 - **THEN** the API answers `400 VALIDATION_ERROR`
+
+### Requirement: The chosen look follows the user
+
+Every page a signed-in user opens SHALL carry a style sheet with the colours of
+their `appearance`, in the first response (no flash of the stock look). Text
+SHALL keep a contrast of 4.5:1 with its background in any theme, custom ones
+included. Content over video and photographs stays dark in light mode.
+
+#### Scenario: Light theme
+
+- **WHEN** the owner saves `{ appearance: { mode: 'light', themeId: 'sakura', customThemes: [] } }`
+- **THEN** the next page they open is light with the Sakura colours
+
+#### Scenario: System mode
+
+- **WHEN** the mode is `system`
+- **THEN** the page follows `prefers-color-scheme` without any script

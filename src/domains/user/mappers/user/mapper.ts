@@ -96,6 +96,7 @@ export const mapUserProfile = ({
     favoriteMangas: parseIdList(userProfile.favoriteMangas),
     favoriteMusic: parseIdList(userProfile.favoriteMusic),
     interests: parseInterests(userProfile.interests),
+    appearance: userProfile.appearance ?? undefined,
   }
 
   return {

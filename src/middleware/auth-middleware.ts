@@ -30,6 +30,7 @@ import { applySecurityHeaders } from '@middleware/security-headers'
 import { clearSession, hasAuthCookie } from '@middleware/session-cookies'
 import { initAstroSentry } from '@lib/monitoring/sentry'
 import { runWithRequestTiming } from '@lib/observability/request-timing'
+import { userAppearanceService } from '@user/services/user-appearance'
 import { logger } from '@utils/logger-util'
 
 // Init at load: `@sentry/astro` only injects its server config on page renders,
@@ -130,6 +131,11 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
   if (!actor.user && !isPublicRoute(pathname)) {
     clearSession(context.locals)
   }
+  if (actor.user && !pathname.startsWith('/api/')) {
+    context.locals.themeCss = await userAppearanceService.getThemeCss(
+      actor.user.id
+    )
+  }
 
   return finish(await next())
 }
@@ -138,13 +144,5 @@ export const onRequest = defineMiddleware((context, next) =>
   runWithRequestTiming(() => handleRequest(context, next))
 )
 
-/**
- * Legacy alias for {@link onRequest}.
- *
- * @remarks
- * Retained for backward-compatible imports. New code should import
- * `onRequest` directly.
- *
- * @see {@link onRequest}
- */
+/** Legacy alias for {@link onRequest}; new code should import that one. */
 export const requestSessionMiddleware = onRequest

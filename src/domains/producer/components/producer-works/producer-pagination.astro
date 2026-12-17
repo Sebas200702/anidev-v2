@@ -45,7 +45,7 @@ const linkClass =
               href={buildPageHref(path, item)}
               aria-current={item === page ? 'page' : undefined}
               aria-label={`Page ${item}`}
-              class:list={[linkClass, item === page && 'border-brand-700 bg-brand-700 text-neutral-50']}
+              class:list={[linkClass, item === page && 'border-brand-700 bg-brand-700 text-on-brand']}
             >
               {item}
             </a>
