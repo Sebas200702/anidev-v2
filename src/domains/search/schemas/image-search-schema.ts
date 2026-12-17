@@ -5,6 +5,7 @@
  */
 import { z } from 'zod'
 import { animeSearchCardSchema } from './catalog-search-card-schema'
+import { imageSearchFranchiseSchema } from './image-search-franchise-schema'
 
 /** Supported image search cascade modes. */
 export const imageSearchModeSchema = z.enum([
@@ -132,6 +133,11 @@ export const imageSearchResultSchema = z.object({
    * list flattened and `confident` is `false`.
    */
   candidateGroups: z.array(imageSearchCandidateGroupSchema).optional(),
+  /**
+   * Franchise-first answer (S25): starting point, the image's entry and the
+   * watch order. Absent when the answer is not part of a multi-entry franchise.
+   */
+  franchise: imageSearchFranchiseSchema.optional(),
   /** Opaque token for `POST /api/search/image/feedback` (bytes inputs, S14). */
   feedbackToken: z.string().optional(),
 })
@@ -170,6 +176,11 @@ export type ImageSearchSceneMeta = z.infer<typeof imageSearchSceneMetaSchema>
 export type ImageSearchCandidateGroup = z.infer<
   typeof imageSearchCandidateGroupSchema
 >
+
+export type {
+  ImageSearchFranchise,
+  ImageSearchWatchEntry,
+} from './image-search-franchise-schema'
 
 /** Image search cascade result payload. */
 export type ImageSearchResult = z.infer<typeof imageSearchResultSchema>

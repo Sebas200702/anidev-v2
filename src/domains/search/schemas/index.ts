@@ -54,9 +54,11 @@ export {
   imageSearchTraceMoeMetaSchema,
   type ImageSearchAnimeTraceDetection,
   type ImageSearchJsonRequest,
+  type ImageSearchFranchise,
   type ImageSearchLayer,
   type ImageSearchMode,
   type ImageSearchResponse,
+  type ImageSearchWatchEntry,
   type ImageSearchResult,
   type ImageSearchTraceMoeMeta,
 } from './image-search-schema'

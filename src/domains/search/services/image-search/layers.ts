@@ -57,6 +57,8 @@ export type CascadeState = {
    * is then the grouped candidate list.
    */
   llmGroups?: ImageSearchCandidateGroup[] | null
+  /** Best-scored entry of that answer: the probable entry (S25). */
+  llmProbableId?: number | null
   /** `false` once a called layer failed (not cacheable). */
   clean: boolean
 }

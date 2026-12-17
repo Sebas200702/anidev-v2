@@ -31,3 +31,18 @@ export function formatFileSize(bytes: number): string {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
+
+/** `TV · 2017 · 170 EP`: the facts line of a watch-order entry. */
+export function formatWatchMeta(entry: {
+  type: string | null
+  year: number | null
+  episodes: number | null
+}): string {
+  return [
+    entry.type,
+    entry.year,
+    entry.episodes ? `${entry.episodes} EP` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}

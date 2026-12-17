@@ -6,7 +6,8 @@
  * The results column of the "Search by image" dialog, with presets for each
  * state it can be in: a confident match, a scene-index answer with episode and
  * time (S21), hash candidates grouped by franchise
- * (S19), no match and a request error. The fixtures are the props: nothing is
+ * (S19), franchise-first answers (S25: franchise unsure, known entry, exact
+ * sequel), no match and a request error. The fixtures are the props: nothing is
  * fetched, since a result depends on an uploaded image.
  *
  * @see {@link module:pages/showcase}
@@ -15,6 +16,9 @@ import ImageSearchResultsView from '@search/components/search-bar/image-search/i
 import {
   imageSearchCandidatesFixture,
   imageSearchConfidentFixture,
+  imageSearchExactSequelFixture,
+  imageSearchFranchiseEntryFixture,
+  imageSearchFranchiseUnsureFixture,
   imageSearchNoMatchFixture,
   imageSearchSceneFixture,
   imageSearchSceneIndexFixture,
@@ -55,6 +59,18 @@ export const searchImageShowcaseEntries: readonly ShowcaseEntry[] = [
       {
         label: 'candidates',
         values: { result: json(imageSearchCandidatesFixture) },
+      },
+      {
+        label: 'franchise unsure',
+        values: { result: json(imageSearchFranchiseUnsureFixture) },
+      },
+      {
+        label: 'franchise entry',
+        values: { result: json(imageSearchFranchiseEntryFixture) },
+      },
+      {
+        label: 'exact sequel',
+        values: { result: json(imageSearchExactSequelFixture) },
       },
       {
         label: 'no match',

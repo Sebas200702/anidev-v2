@@ -9,10 +9,10 @@
  * Groups render like the quick-search catalog sections.
  */
 import type { ImageSearchCandidateGroup } from '@search/schemas/image-search-schema'
-import { useId, useState } from 'react'
-import { DEFAULT_FAILURE, FAILURE_MESSAGES } from './constants'
+import { useId } from 'react'
 import { ImageSearchGroupLabel } from './image-search-group-label'
 import { ImageSearchResultRow } from './image-search-result-row'
+import { useImagePick } from './use-image-pick'
 
 type Props = {
   groups: ImageSearchCandidateGroup[]
@@ -23,31 +23,7 @@ type Props = {
 /** Franchise groups of candidate anime with a "This one" pick button. */
 export function ImageSearchCandidates({ groups, token }: Props) {
   const headingId = useId()
-  const [picked, setPicked] = useState<number | null>(null)
-  const [message, setMessage] = useState<string | null>(null)
-  const [sending, setSending] = useState(false)
-
-  const pick = async (malId: number) => {
-    setSending(true)
-    setMessage(null)
-    try {
-      const response = await fetch('/api/search/image/feedback', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, verdict: 'confirm', malId }),
-      })
-      if (response.ok) setPicked(malId)
-      setMessage(
-        response.ok
-          ? 'Thanks, saved your pick.'
-          : (FAILURE_MESSAGES[response.status] ?? DEFAULT_FAILURE)
-      )
-    } catch {
-      setMessage(DEFAULT_FAILURE)
-    } finally {
-      setSending(false)
-    }
-  }
+  const { picked, message, sending, pick } = useImagePick(token)
 
   return (
     <section aria-labelledby={headingId}>

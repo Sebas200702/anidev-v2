@@ -8,11 +8,10 @@
  */
 import type { ImageSearchResult } from '@search/schemas/image-search-schema'
 import { STATUS_CHIP_CLASSES } from '@utils/status'
-import { LAYER_LABELS } from './constants'
+import { LAYER_LABELS, TAG_ACCENT_CLASS } from './constants'
 import { formatTimestamp } from './format'
 
 const TAG = `${STATUS_CHIP_CLASSES.root} text-on-surface`
-const TAG_ACCENT = `${STATUS_CHIP_CLASSES.root} border-editorial-accent text-editorial-ink`
 
 /** Layer + confidence tags, trace.moe scene, detections and LLM hint. */
 export function ImageSearchSummary({ result }: { result: ImageSearchResult }) {
@@ -23,7 +22,9 @@ export function ImageSearchSummary({ result }: { result: ImageSearchResult }) {
         <span className={TAG}>Layer: {LAYER_LABELS[result.layer]}</span>
         {result.layer !== 'none' ? (
           <span
-            className={result.confident ? TAG_ACCENT : STATUS_CHIP_CLASSES.root}
+            className={
+              result.confident ? TAG_ACCENT_CLASS : STATUS_CHIP_CLASSES.root
+            }
           >
             {result.confident ? 'High confidence' : 'Low confidence'}
           </span>

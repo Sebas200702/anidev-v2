@@ -10,6 +10,7 @@ import type { ImageSearchResult } from '@search/schemas/image-search-schema'
 import { logger } from '@utils/logger-util'
 import { compareRank, matchRank } from './hash-decide-multi'
 import type { HashDecision } from './hash-decide'
+import { withFranchise } from './hash-franchise'
 import { multiResult, singleResult } from './hash-result'
 import type { HashDeps } from './hash-types'
 
@@ -89,5 +90,17 @@ export async function resolveMulti(
       .card.title,
     results: g.map((c) => c.card),
   }))
-  return multiResult(first.decision, candidateGroups)
+  const answer = multiResult(first.decision, candidateGroups)
+  // One franchise, several entries: the franchise is the answer (S25).
+  return groups.length === 1
+    ? withFranchise(
+        answer,
+        {
+          seeds: groups[0]?.map((c) => c.decision.animeId) ?? [],
+          name: candidateGroups[0]?.franchise,
+          probableId: first.decision.animeId,
+        },
+        deps
+      )
+    : answer
 }

@@ -30,6 +30,7 @@ import {
   defaultGroundedProviders,
   type GroundedProviders,
 } from './grounded-providers'
+import { attachFranchise } from './franchise-attach'
 import { hydrateAnimeCards } from './hydrate'
 import type { LayerEnv } from './layers'
 import { type LearnedMemoryDeps, writeBackLearned } from './learned-memory'
@@ -136,7 +137,16 @@ export const imageSearchService = {
       await runCascade(env, resolveCascadeOptions(mode, deps))
 
       const merged = mergeLayerResults(orderCandidates(state.candidates))
-      const result = buildCascadeResult(state, merged)
+      const result = await attachFranchise(
+        buildCascadeResult(state, merged),
+        state,
+        merged,
+        {
+          franchiseComponents: providers.entries.franchiseComponents,
+          findAnimeByMalIds: providers.entries.findAnimeByMalIds,
+          hydrate: providers.hydrate,
+        }
+      )
       if (state.clean && !deadline.expired()) {
         await writeCachedResult(cacheKey, result, deps)
       }

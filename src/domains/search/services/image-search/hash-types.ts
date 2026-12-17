@@ -26,6 +26,11 @@ export type HashDeps = {
    * of a multi answer is its own group.
    */
   groupByFranchise?: typeof animeFranchiseRepository.groupByFranchise
+  /**
+   * Every franchise entry of the given ids (S25 watch order); falls back to
+   * {@link HashDeps.groupByFranchise} (matched ids only).
+   */
+  franchiseComponents?: typeof animeFranchiseRepository.franchiseComponents
   findAnimeByMalIds: (malIds: number[]) => Promise<AnimeDB[]>
   hydrate: (rows: AnimeDB[]) => Promise<AnimeSearchCard[]>
 }

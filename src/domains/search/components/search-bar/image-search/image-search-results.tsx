@@ -14,6 +14,8 @@ import { IconAlertCircle } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { ImageSearchCandidates } from './image-search-candidates'
 import { ImageSearchFeedback } from './image-search-feedback'
+import { ImageSearchFranchiseAnswer } from './image-search-franchise-answer'
+import { ImageSearchSequelLine } from './image-search-franchise-lines'
 import { ImageSearchResultRow } from './image-search-result-row'
 import { ImageSearchSummary } from './image-search-summary'
 
@@ -81,12 +83,25 @@ export function ImageSearchResults({
     )
   }
 
-  const { candidateGroups, feedbackToken, results, scene } = result
+  const {
+    candidateGroups,
+    confident,
+    feedbackToken,
+    franchise,
+    results,
+    scene,
+  } = result
   return (
     <div className="flex flex-col pb-3">
       {alert}
       <ImageSearchSummary result={result} />
-      {candidateGroups ? (
+      {franchise && !confident ? (
+        <ImageSearchFranchiseAnswer
+          key={feedbackToken ?? 'franchise'}
+          franchise={franchise}
+          token={feedbackToken}
+        />
+      ) : candidateGroups ? (
         <ImageSearchCandidates
           key={feedbackToken ?? 'candidates'}
           groups={candidateGroups}
@@ -109,6 +124,7 @@ export function ImageSearchResults({
               />
             ))}
           </ul>
+          {franchise ? <ImageSearchSequelLine franchise={franchise} /> : null}
           {feedbackToken ? (
             <div className="pt-3">
               <ImageSearchFeedback key={feedbackToken} token={feedbackToken} />

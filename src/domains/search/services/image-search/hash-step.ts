@@ -20,6 +20,7 @@ import type { Deadline } from './deadline'
 import { HASH_STEP_TIMEOUT_MS } from './hash-config'
 import { lookupHash } from './hash-lookup'
 import { resolveMulti } from './hash-multi'
+import { withFranchise } from './hash-franchise'
 import { singleResult } from './hash-result'
 import type { HashContext, HashDeps } from './hash-types'
 import type { ImageInput } from './types'
@@ -33,6 +34,7 @@ export const defaultHashDeps = (hydrate: HashDeps['hydrate']): HashDeps => ({
   findBySrc: imageHashRepository.findBySrc,
   findNearest: imageHashRepository.findNearest,
   groupByFranchise: animeFranchiseRepository.groupByFranchise,
+  franchiseComponents: animeFranchiseRepository.franchiseComponents,
   learned: learnedImageHashRepository,
   findAnimeByMalIds: animeRepository.getManyAnimeByMalIds,
   hydrate,
@@ -54,9 +56,13 @@ async function resolve(
   const found = outcome.decision
   const rows = await deps.findAnimeByMalIds([found.animeId])
   const results = await deps.hydrate(rows)
-  return results.length > 0
-    ? { result: singleResult(found, results), learnedId: found.learnedId }
-    : null
+  if (results.length === 0) return null
+  const result = await withFranchise(
+    singleResult(found, results),
+    { seeds: [found.animeId], probableId: found.animeId, exact: true },
+    deps
+  )
+  return { result, learnedId: found.learnedId }
 }
 
 /**

@@ -1,6 +1,6 @@
 ## Purpose
 
-Documents the hash layer (layer 0) answer of `POST /api/search/image` when one image matches several catalog anime (S19). It also documents the scene layer (S21), the own frame index that answers episode screenshots. It also documents how the Vision LLM layer resolves an identification to one catalog entry or to grouped candidates (S23). The rest of the image search cascade (trace.moe, AnimeTrace) is out of scope here.
+Documents the franchise-first answer (S25). It also documents the hash layer (layer 0) answer of `POST /api/search/image` when one image matches several catalog anime (S19). It also documents the scene layer (S21), the own frame index that answers episode screenshots. It also documents how the Vision LLM layer resolves an identification to one catalog entry or to grouped candidates (S23). The rest of the image search cascade (trace.moe, AnimeTrace) is out of scope here.
 
 ## ADDED Requirements
 
@@ -76,12 +76,12 @@ through to the next layer and the result is not cached.
 
 ### Requirement: The scene and trace.moe layers are switched by flags
 
-| `IMAGE_SEARCH_SCENE_ENABLED` | `IMAGE_SEARCH_TRACE_MOE_ENABLED` | Screenshot slot |
-| --- | --- | --- |
-| `false` (default) | `true` (default) | `trace.moe` only: behavior and response identical to before (no `scene` field) |
-| `true` | `true` | scene first, `trace.moe` when the scene layer gives no answer |
-| `true` | `false` | scene layer alone |
-| `false` | `false` | no screenshot layer (the cascade continues with the art layers) |
+| `IMAGE_SEARCH_SCENE_ENABLED` | `IMAGE_SEARCH_TRACE_MOE_ENABLED` | Screenshot slot                                                                |
+| ---------------------------- | -------------------------------- | ------------------------------------------------------------------------------ |
+| `false` (default)            | `true` (default)                 | `trace.moe` only: behavior and response identical to before (no `scene` field) |
+| `true`                       | `true`                           | scene first, `trace.moe` when the scene layer gives no answer                  |
+| `true`                       | `false`                          | scene layer alone                                                              |
+| `false`                      | `false`                          | no screenshot layer (the cascade continues with the art layers)                |
 
 The forced `trace_moe` mode ignores the flags. The result cache key does not
 include the flags, so cached answers survive a flag change until they expire.
@@ -210,3 +210,24 @@ A free extra cue feeds the entry score (no LLM): the nearest catalog image per e
 ### Requirement: A transient failure of the open LLM call is retried once (S24)
 
 A Vision LLM call that fails with an HTTP 5xx, an empty completion or malformed JSON (Flash-Lite does this on a few percent of calls and the search answered `layer: none`) is retried once while at least 2.5 s of the S8 budget remain. HTTP 429 (quota), 4xx, timeouts and aborts are not retried. A malformed completion is a failed parse, never a thrown error.
+
+### Requirement: The answer is the franchise, never a bare list to choose from (S25)
+
+When an answer identifies a franchise but not the exact entry (the grouped Vision LLM answer of S23/S24, or a hash match whose candidates all belong to one franchise group, S19), the result gains an optional `franchise` block: `{ name, primary, imageEntry, watchOrder }`. `primary` is the franchise's starting point: the earliest TV entry by air date (`anime.aired_from`, else year then season), else the earliest entry. `watchOrder` lists every non-adult entry of the franchise (the S19 walk, at most 30) in the same chronological order with `malId`, `title`, `type`, `year`, `season`, `episodes` and `probable`; `probable` marks the best scored entry of S23/S24 (the first candidate of a hash match). `imageEntry` is `{ malId, confident }` or `null` when the entry is unknown. An exact answer (scene layer, a single confident entry) gets the block only when its entry is part of a multi-entry franchise and is not the primary one. A result without a franchise is byte-identical to before (the field is absent). `confident` keeps its meaning for learning (S23): a franchise answer is `confident: false`, never auto-learned, and the S19 pick and the two-user quorum are unchanged.
+
+The result column shows, for a not-confident answer with a `franchise`: the franchise name as the section label, the primary entry as the answer row (link to its page), one line ("This image is from <entry>" only when `imageEntry.confident`, else "This image belongs to the <franchise> series"), a "Watch order" list in chronological order with the probable entry tagged "Likely this image", and the existing feedback actions (Correct / Not this anime, and "This one" on every watch-order entry, which posts the same confirm with the picked `malId`). No "pick the right one" framing. For an exact answer with a `franchise` the normal row is kept and a line "Part of <franchise> · Start with <primary>" links to the primary entry.
+
+#### Scenario: Franchise known, entry not
+
+- **WHEN** the Vision LLM names a franchise of several entries without a confident entry
+- **THEN** `franchise.primary` is the earliest TV entry, `watchOrder` is chronological with one `probable` entry, and the UI answers with the franchise and its watch order
+
+#### Scenario: Exact sequel
+
+- **WHEN** the scene layer (or a single confident match) answers season 2
+- **THEN** the row is unchanged and the result carries a `franchise` block whose `primary` is season 1, shown as "Part of <franchise> · Start with <primary>"
+
+#### Scenario: No franchise
+
+- **WHEN** the answer is a single-entry anime or the first entry of its franchise
+- **THEN** the `franchise` field is absent

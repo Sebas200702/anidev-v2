@@ -7,6 +7,7 @@ import type {
   ImageSearchLayer,
   ImageSearchMode,
 } from '@search/schemas/image-search-schema'
+import { STATUS_CHIP_CLASSES } from '@utils/status'
 
 /** MIME types the upload accepts (same set the endpoint validates). */
 export const ACCEPTED_MIME_TYPES = new Set([
@@ -54,3 +55,6 @@ export const FAILURE_MESSAGES: Record<number, string> = {
 
 /** Feedback failure with no specific message. */
 export const DEFAULT_FAILURE = 'Could not send feedback. Please try again.'
+
+/** Accent-outlined tag (the quick-search status chip frame). */
+export const TAG_ACCENT_CLASS = `${STATUS_CHIP_CLASSES.root} border-editorial-accent text-editorial-ink`
