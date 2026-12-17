@@ -7,6 +7,7 @@ import {
   bindOnboardingForm,
   findOnboardingForm,
 } from '@user/components/onboarding-step/script'
+import { createDraft } from '@utils/form-draft'
 import { type Appearance, resolveTheme, type ThemeMode } from '@utils/theme'
 import { createEditor } from './editor'
 import { pickAccent, pickTheme, removeTheme, saveTheme } from './helpers'
@@ -39,12 +40,20 @@ export const initOnboardingTheme = (): (() => void) | undefined => {
   if (!form || !stored) return
   const controller = new AbortController()
   const { signal } = controller
-  let appearance: Appearance = JSON.parse(stored.dataset.appearance ?? '')
+  const draft = createDraft<Appearance>(form.dataset.userId)
+  const kept = draft.read()
+  let appearance: Appearance =
+    kept ?? JSON.parse(stored.dataset.appearance ?? '')
 
   const set = (next: Appearance) => {
     appearance = next
     paintPage(resolveTheme(appearance), appearance.mode)
     paintControls(form, appearance)
+  }
+
+  const change = (next: Appearance) => {
+    draft.write(next)
+    set(next)
   }
 
   const find = (name: string) =>
@@ -63,7 +72,7 @@ export const initOnboardingTheme = (): (() => void) | undefined => {
       appearance = removeTheme(appearance, id)
     },
     onClose: () => {
-      set(appearance)
+      change(appearance)
       const target = opener?.hidden ? create : opener
       target?.focus({ preventScroll: true })
     },
@@ -72,11 +81,11 @@ export const initOnboardingTheme = (): (() => void) | undefined => {
   const onInput = (event: Event) => {
     const input = event.target as HTMLInputElement
     if (input.name === 'mode') {
-      set({ ...appearance, mode: input.value as ThemeMode })
+      change({ ...appearance, mode: input.value as ThemeMode })
     } else if (input.name === 'theme') {
-      set(pickTheme(appearance, input.value))
+      change(pickTheme(appearance, input.value))
     } else if (input.name === 'accent' || 'accentColor' in input.dataset) {
-      set(pickAccent(appearance, input.value))
+      change(pickAccent(appearance, input.value))
     }
   }
 
@@ -98,8 +107,8 @@ export const initOnboardingTheme = (): (() => void) | undefined => {
     () => paintControls(form, appearance),
     { signal }
   )
-  bindOnboardingForm(form, () => ({ appearance }), signal)
+  bindOnboardingForm(form, () => ({ appearance }), signal, draft)
   // Something may have been chosen before this script was ready.
-  set(readChoices(form, appearance))
+  set(kept ?? readChoices(form, appearance))
   return () => controller.abort()
 }

@@ -24,6 +24,8 @@ declare namespace App {
   interface Locals {
     /** Style sheet with the signed-in user's theme; unset for the stock look. */
     themeCss?: string
+    /** Colour scheme that user chose; unset for the stock dark one. */
+    themeMode?: import('@utils/theme').ThemeMode
     /** Profile picture of the signed-in user. */
     avatar?: string
 

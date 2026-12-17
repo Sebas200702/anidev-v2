@@ -11,13 +11,16 @@ const lightness: Record<string, number> = {
   dim: 0.2,
   light: 0.9,
   mid: 0.5,
+  white: 1,
 }
 vi.mock('@lib/cache', () => ({ cacheGet: vi.fn(), cacheSet: vi.fn() }))
 vi.mock('@media/utils/logo-lightness', () => ({
   measureLogoLightness: async (buffer: Buffer) => lightness[buffer.toString()],
 }))
 
-const { fetchReadableLogo } = await import('@media/services/readable-logo')
+const { fetchLogoOnLight, fetchReadableLogo } = await import(
+  '@media/services/readable-logo'
+)
 
 const asset = (src: string) => ({
   id: 1,
@@ -74,5 +77,15 @@ describe('fetchReadableLogo', () => {
         throw missing()
       })
     ).rejects.toBe(outage)
+  })
+})
+
+describe('fetchLogoOnLight', () => {
+  it.each([
+    ['the first one dark enough', ['light', 'mid', 'dark'], 'mid'],
+    ['the darkest when none is', ['white', 'light'], 'light'],
+  ])('picks %s', async (_, sources, expected) => {
+    const result = await fetchLogoOnLight(sources.map(asset), fetchBuffer)
+    expect(result?.asset.src).toBe(expected)
   })
 })

@@ -11,6 +11,7 @@ import {
   setFieldError,
   setFieldValid,
 } from '@components/text-field/script'
+import { keepFormDraft } from '@utils/form-draft'
 import { getFieldNames, isFieldValid, validateAuthFields } from './helpers'
 import { createMeter } from './meter'
 import { sendCredentials } from './request'
@@ -87,6 +88,7 @@ export const initAuthForm = (): (() => void) | undefined => {
     const failure = await sendCredentials(mode, values)
     if (signal.aborted) return
     if (failure === undefined) {
+      draft.clear()
       window.location.assign(form.dataset.next || '/')
       return
     }
@@ -102,6 +104,7 @@ export const initAuthForm = (): (() => void) | undefined => {
   form.addEventListener('input', onInput, { signal })
   form.addEventListener('focusout', onLeave, { signal })
   form.addEventListener('submit', onSubmit, { signal })
+  const draft = keepFormDraft(form, signal)
   setFormPending(form, false)
   initPasswordToggles(form, signal)
   return () => controller.abort()

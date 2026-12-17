@@ -35,9 +35,10 @@ const eyebrow = 'font-label text-[10px] tracking-[0.16em] uppercase'
   aria-label={`${view.label}: ${view.title}`}
   class="border-border-strong relative isolate grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 overflow-hidden rounded-editorial border @3xl:grid-cols-[200px_minmax(0,1fr)_220px] @3xl:gap-x-0"
 >
+  <div aria-hidden="true" class="absolute inset-0 -z-30 isolate opacity-(--art-wash)">
   {
     view.backdropUrl && (
-      <div aria-hidden="true" class="absolute inset-0 -z-40 scale-125 blur-md brightness-70 contrast-135 grayscale">
+      <div aria-hidden="true" class="absolute inset-0 scale-125 blur-md brightness-70 contrast-135 grayscale">
         <Picture
           imageUrl={toLargeMediaUrl(view.backdropUrl)}
           smallImageUrl={toLqipUrl(view.backdropUrl)}
@@ -47,8 +48,9 @@ const eyebrow = 'font-label text-[10px] tracking-[0.16em] uppercase'
       </div>
     )
   }
-  <span aria-hidden="true" class="bg-brand-600 absolute inset-0 -z-30 mix-blend-multiply"></span>
-  <span aria-hidden="true" class="bg-brand-700/45 absolute inset-0 -z-30 mix-blend-color"></span>
+  <span aria-hidden="true" class="bg-brand-600 absolute inset-0 mix-blend-multiply"></span>
+  <span aria-hidden="true" class="bg-brand-700/45 absolute inset-0 mix-blend-color"></span>
+  </div>
   <span
     aria-hidden="true"
     class="absolute inset-0 -z-20 bg-[radial-gradient(var(--color-brand-950)_1px,transparent_1.6px)] bg-size-[5px_5px] opacity-55"

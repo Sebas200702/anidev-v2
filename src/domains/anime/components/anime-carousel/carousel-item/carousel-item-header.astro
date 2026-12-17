@@ -68,6 +68,7 @@ const genres = Array.isArray(item.genres) ? item.genres : []
     loading="eager"
     fetchPriority={priority ? 'high' : 'low'}
     hideOnError
+    isTitleLogo
   />
   <h4 class="font-heading text-base font-bold md:text-lg">{item.title}</h4>
   <div

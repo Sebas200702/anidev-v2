@@ -29,6 +29,8 @@
  *   source's own width so no candidate asks for upscaled pixels.
  * - `hideOnError` collapses the figure (plate included) when the image
  *   fails, for optional art such as title logos whose text sits nearby.
+ * - `isTitleLogo` asks `/media` for the variant that reads on the visitor's
+ *   theme (`Astro.locals.themeMode`), light or dark.
  */
 export interface PictureProps {
   imageStyles?: string
@@ -47,4 +49,5 @@ export interface PictureProps {
   sizes?: string
   widths?: readonly number[]
   hideOnError?: boolean
+  isTitleLogo?: boolean
 }

@@ -97,12 +97,15 @@ combinación que incumpla el contraste.
 **The Accent Ink Rule.** El texto de acento (kickers, línea de acento del
 display, enlaces de regla) usa `editorial-ink`, nunca `editorial-accent`:
 `brand-700` como texto sobre `#121212` da 2.98:1, `brand-300` da 10.42:1. En
-modo claro las dos escalas se invierten y ambos pasan 4.5:1. `editorial-accent` queda para rellenos y
+modo claro ambos pasan 4.5:1. `editorial-accent` queda para rellenos y
 hairlines.
 
 **The Reversible Scale Rule.** Los temas (`@utils/theme`) sustituyen las escalas
-completas. En claro se invierten: `neutral-50` sigue siendo el texto y
-`neutral-950` el fondo. Consecuencias: el texto sobre un relleno de acento es
+completas. Los nombres conservan su papel (`neutral-50` es el texto y
+`neutral-950` el fondo), pero el claro tiene escala propia: papel casi blanco
+con un matiz del acento, tarjetas blancas, líneas suaves y tinta. Las fotos se
+funden con `--fade-*`, cortos en claro porque un velo largo sobre papel parece
+niebla, y los logos piden su versión para fondo claro (`isTitleLogo`). Consecuencias: el texto sobre un relleno de acento es
 siempre `on-brand`, nunca `neutral-50`; y lo que se dibuja sobre video o foto
 lleva `.on-media` en su contenedor, que lo mantiene oscuro.
 

@@ -10,14 +10,12 @@ import {
   setFieldError,
   setFieldValid,
 } from '@components/text-field/script'
-import type { ProfileImageKind } from '@user/utils/profile-image'
+import { createDraft, keepFormDraft } from '@utils/form-draft'
 import { PROFILE_FIELDS } from './constants'
 import { isAnswerValid, validateProfile } from './helpers'
-import { createPicker } from './picker'
+import { bindImages } from './images'
 import { saveProfile } from './requests'
-import type { ImagePick, ImagePicks, ProfileIdentity } from './types'
-
-const KINDS: readonly ProfileImageKind[] = ['avatar', 'banner']
+import type { ImagePicks, ProfileIdentity } from './types'
 
 const getToday = () => new Date().toISOString().slice(0, 10)
 
@@ -28,52 +26,6 @@ const readIdentity = (form: HTMLFormElement): ProfileIdentity => {
     name: read('name'),
     birthday: read('birthday'),
     gender: read('gender'),
-  }
-}
-
-/** Shows the small copy at once and the full image when it is ready. */
-const showImage = (image: HTMLImageElement, { src, thumb }: ImagePick) => {
-  image.src = thumb ?? src
-  if (!thumb) return
-  const full = new Image()
-  full.onload = () => {
-    if (image.src === thumb) image.src = src
-  }
-  full.src = src
-}
-
-/** Connects each edit button, its picker and the image it changes. */
-const bindImages = (
-  root: HTMLElement,
-  picks: ImagePicks,
-  signal: AbortSignal
-) => {
-  for (const kind of KINDS) {
-    const image = root.querySelector<HTMLImageElement>(
-      `[data-profile-image="${kind}"]`
-    )
-    const dialog = root.querySelector<HTMLElement>(
-      `[data-image-picker="${kind}"]`
-    )
-    const edit = root.querySelector<HTMLElement>(`[data-edit-image="${kind}"]`)
-    if (!image || !dialog || !edit) continue
-    const saved = { src: image.getAttribute('src') ?? '' }
-    // A suggested image has a key: it still has to be saved.
-    const { key } = image.dataset
-    if (key) picks[kind] = { key, ...saved }
-
-    const picker = createPicker({
-      dialog,
-      signal,
-      onSave: (pick) => {
-        picks[kind] = pick
-        showImage(image, pick)
-      },
-      onClose: () => edit.focus({ preventScroll: true }),
-    })
-    edit.addEventListener('click', () => picker.open(picks[kind] ?? saved), {
-      signal,
-    })
   }
 }
 
@@ -90,7 +42,9 @@ export const initOnboardingProfile = (): (() => void) | undefined => {
   const controller = new AbortController()
   const { signal } = controller
   const picks: ImagePicks = {}
-  bindImages(root, picks, signal)
+  const { userId } = root.dataset
+  const pickDraft = createDraft<ImagePicks>(`${userId}:images`)
+  bindImages(root, picks, pickDraft, signal)
 
   const onInput = (event: Event) => {
     const input = event.target as HTMLInputElement
@@ -119,13 +73,15 @@ export const initOnboardingProfile = (): (() => void) | undefined => {
     }
     setFormPending(form, true)
     const failure = await saveProfile({
-      userId: root.dataset.userId ?? '',
+      userId: userId ?? '',
       hasProfile: root.dataset.hasProfile === 'true',
       identity,
       picks,
     })
     if (signal.aborted) return
     if (failure === undefined) {
+      draft.clear()
+      pickDraft.clear()
       window.location.assign(root.dataset.next || '/')
       return
     }
@@ -135,6 +91,7 @@ export const initOnboardingProfile = (): (() => void) | undefined => {
 
   form.addEventListener('input', onInput, { signal })
   form.addEventListener('submit', onSubmit, { signal })
+  const draft = keepFormDraft(form, signal, userId)
   setFormPending(form, false)
   return () => controller.abort()
 }

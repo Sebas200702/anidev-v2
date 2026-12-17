@@ -46,6 +46,8 @@
   --color-neutral-200: #d1d1d1;
   --color-neutral-100: #e7e7e7;
   --color-neutral-50: #f6f6f6;
+  /* Plate under a company logo, drawn for paper: light in every theme. */
+  --color-logo-plate: #f6f6f6;
   --color-complementary: #1c1c1c;
 
   /* Brand scale → resolves to the swappable --brand-* vars above */
@@ -125,4 +127,40 @@
   --color-paper-edge: #d6d2c8;
 
   --radius-editorial: 2px;
+
+  /* Dims a page behind a dialog or the edge of a photograph: dark in every
+     theme, unlike the neutral scale. */
+  --color-scrim: #121212;
+
+  /* Photographs melting into the page. The light scheme has its own
+     (`@utils/theme/light`), since a long fade to paper reads as fog. */
+  --fade-hero: linear-gradient(
+    to top in oklab,
+    var(--color-surface),
+    color-mix(in oklab, var(--color-surface) 70%, transparent) 50%,
+    transparent
+  );
+  --fade-slide-top: linear-gradient(
+    to bottom,
+    var(--color-surface),
+    transparent 60%
+  );
+  --fade-slide-bottom: linear-gradient(
+    to top,
+    var(--color-surface),
+    transparent 60%
+  );
+  --fade-slide-side: linear-gradient(
+    to right,
+    var(--color-surface) 35%,
+    transparent
+  );
+  /* Strength of the tinted art behind the top search result. */
+  --art-wash: 1;
+  --fade-ticket: linear-gradient(
+    to right in oklab,
+    color-mix(in oklab, var(--color-neutral-950) 25%, transparent),
+    color-mix(in oklab, var(--color-neutral-950) 55%, transparent) 60%,
+    var(--color-surface)
+  );
 }

@@ -3,8 +3,9 @@
  *
  * @module shared/utils/theme/scales
  * @remarks
- * Light reverses both scales: `neutral-50` is the text and `neutral-950` the
- * page in either scheme. Components written for dark follow without changes.
+ * Names keep their role in either scheme: `neutral-50` is the text and
+ * `neutral-950` the page. The light values are their own scale, not the dark
+ * one reversed: near-white paper, white cards, soft hairlines and inked text.
  */
 import { fromOklch, toOklch } from './color'
 import type { ColorScheme, ThemeColors } from './types'
@@ -35,21 +36,24 @@ const NEUTRALS: Record<ColorScheme, Scale> = {
     ['neutral-50', 0.973, 0.012],
   ],
   light: [
-    ['neutral-950', 0.928, 0.03],
-    ['complementary', 0.99, 0.012],
-    ['surface-overlay', 0.965, 0.018],
-    ['neutral-900', 0.84, 0.035],
-    ['neutral-800', 0.76, 0.04],
-    ['neutral-700', 0.68, 0.045],
-    ['neutral-600', 0.62, 0.045],
-    ['neutral-500', 0.56, 0.04],
-    ['neutral-400', 0.49, 0.035],
-    ['neutral-300', 0.455, 0.03],
-    ['neutral-200', 0.36, 0.03],
-    ['neutral-100', 0.26, 0.03],
-    ['neutral-50', 0.183, 0.03],
+    ['neutral-950', 0.972, 0.014],
+    ['complementary', 1, 0],
+    ['surface-overlay', 0.948, 0.02],
+    ['neutral-900', 0.925, 0.024],
+    ['neutral-800', 0.885, 0.028],
+    ['neutral-700', 0.79, 0.035],
+    ['neutral-600', 0.68, 0.04],
+    ['neutral-500', 0.6, 0.045],
+    ['neutral-400', 0.52, 0.045],
+    ['neutral-300', 0.43, 0.045],
+    ['neutral-200', 0.35, 0.045],
+    ['neutral-100', 0.27, 0.045],
+    ['neutral-50', 0.21, 0.045],
   ],
 }
+
+/** Intensity of the accent left in the greys of a light theme without one. */
+const LIGHT_TINT = 30
 
 /** Stops that only tint or outline; chroma is a share of the accent's. */
 const BRAND_DARK: Scale = [
@@ -63,8 +67,8 @@ const BRAND_LIGHT: Scale = [
   ['brand-50', 0.25, 0.6],
   ['brand-100', 0.33, 0.8],
   ['brand-200', 0.4, 0.9],
-  ['brand-900', 0.86, 0.35],
-  ['brand-950', 0.9, 0.22],
+  ['brand-900', 0.915, 0.28],
+  ['brand-950', 0.955, 0.14],
 ]
 
 const MID_DARK: Scale = [
@@ -90,7 +94,7 @@ const INK = '#121212'
 const WHITE = '#ffffff'
 
 const midLight = (isGray: boolean): Scale => {
-  const base = isGray ? 0.28 : 0.46
+  const base = isGray ? 0.28 : 0.5
   return [
     ['brand-300', base, 1.1],
     ['brand-400', base, 1.1],
@@ -110,9 +114,17 @@ const build = (scale: Scale, chroma: number, hue: number): Tokens =>
   )
 
 export const buildNeutrals = (
-  { hue, intensity }: ThemeColors,
+  { hue, intensity, accent }: ThemeColors,
   scheme: ColorScheme
-): Tokens => build(NEUTRALS[scheme], intensity / 100, hue)
+): Tokens => {
+  if (scheme === 'light' && intensity === 0) {
+    // Plain grey reads as dirty paper: it takes a hint of the accent.
+    const [, chroma, accentHue] = toOklch(accent)
+    const tint = chroma < GRAY_BELOW ? 0 : LIGHT_TINT / 100
+    return build(NEUTRALS.light, tint, accentHue)
+  }
+  return build(NEUTRALS[scheme], intensity / 100, hue)
+}
 
 export const buildBrand = (accent: string, scheme: ColorScheme): Tokens => {
   const [lightness, chroma, hue] = toOklch(accent)

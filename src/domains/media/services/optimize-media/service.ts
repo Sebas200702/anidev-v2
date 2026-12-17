@@ -108,7 +108,7 @@ export const optimizeMedia = async (
         const placeholderUrl = mediaServiceConfig.defaultPlaceholderUrl
         const fetched = await fetchPreferred(
           resolvedParams,
-          normalizedOptions.source,
+          normalizedOptions,
           candidates,
           fetchImageBuffer
         )

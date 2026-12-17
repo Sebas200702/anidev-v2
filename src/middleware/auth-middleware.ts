@@ -134,6 +134,7 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
   if (actor.user && !pathname.startsWith('/api/')) {
     const look = await userAppearanceService.getLook(actor.user.id)
     context.locals.themeCss = look.themeCss
+    context.locals.themeMode = look.themeMode
     context.locals.avatar = look.avatar
   }
 

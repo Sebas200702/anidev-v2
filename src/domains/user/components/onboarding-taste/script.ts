@@ -9,6 +9,7 @@ import {
   setStepEmpty,
 } from '@user/components/onboarding-step/script'
 import { USER_INTERESTS } from '@user/constants'
+import { keepFormDraft } from '@utils/form-draft'
 import { describeGenres } from './helpers'
 
 const readAnswers = (form: HTMLFormElement) => {
@@ -48,7 +49,8 @@ export const initOnboardingTaste = (): (() => void) | undefined => {
   }
 
   form.addEventListener('change', update, { signal })
-  bindOnboardingForm(form, () => readAnswers(form), signal)
+  const draft = keepFormDraft(form, signal, form.dataset.userId)
+  bindOnboardingForm(form, () => readAnswers(form), signal, draft)
   // The browser may restore boxes the server did not check.
   update()
   return () => controller.abort()

@@ -4,6 +4,7 @@
  * @module shared/utils/theme/util
  */
 import { DEFAULT_THEME, THEME_PRESETS } from './constants'
+import { LIGHT_LOOK } from './light'
 import { buildBrand, buildNeutrals, type Tokens } from './scales'
 import type {
   Appearance,
@@ -45,7 +46,7 @@ const FEEDBACK: Record<ColorScheme, Tokens> = {
   },
   light: {
     '--color-success': '#2b6b2f',
-    '--color-warning': '#7a5200',
+    '--color-warning': '#8f5600',
     '--color-danger': '#b71c1c',
     '--color-white': '#000000',
     '--color-black': '#ffffff',
@@ -66,7 +67,11 @@ export const buildThemeTokens = (
 const ROOT = ':root:root'
 
 const toRule = (selector: string, colors: ThemeColors, scheme: ColorScheme) => {
-  const tokens = { ...buildThemeTokens(colors, scheme), ...ALIASES }
+  const tokens = {
+    ...buildThemeTokens(colors, scheme),
+    ...ALIASES,
+    ...(scheme === 'light' ? LIGHT_LOOK : {}),
+  }
   const body = Object.entries(tokens).map(([name, value]) => `${name}:${value}`)
   return `${selector}{color-scheme:${scheme};${body.join(';')}}`
 }

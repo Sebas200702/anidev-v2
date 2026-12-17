@@ -8,7 +8,7 @@ import { userAppearanceCache } from '@user/cache'
 import type { StoredAppearance } from '@user/cache/user-appearance/cache'
 import { userRepository } from '@user/repositories/user'
 import { logger } from '@utils/logger-util'
-import { buildAppearanceCss } from '@utils/theme'
+import { buildAppearanceCss, type ThemeMode } from '@utils/theme'
 
 const load = (userId: string): Promise<StoredAppearance> =>
   withCache({
@@ -31,11 +31,12 @@ export const userAppearanceService = {
    */
   async getLook(
     userId: string
-  ): Promise<{ themeCss: string; avatar?: string }> {
+  ): Promise<{ themeCss: string; themeMode?: ThemeMode; avatar?: string }> {
     try {
       const { appearance, avatar } = await load(userId)
       return {
         themeCss: buildAppearanceCss(appearance ?? undefined),
+        themeMode: appearance?.mode,
         avatar: avatar ?? undefined,
       }
     } catch (error) {

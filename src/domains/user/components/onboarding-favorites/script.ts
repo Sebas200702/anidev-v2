@@ -11,6 +11,7 @@ import {
 } from '@user/components/onboarding-step/script'
 import { MAX_FAVORITES_PER_LIST } from '@user/constants'
 import type { FavoriteType } from '@user/mappers/favorite-item'
+import { createDraft } from '@utils/form-draft'
 import { bindBrowser } from './browser'
 import { readCard } from './cards'
 import { groupKeys } from './helpers'
@@ -33,7 +34,11 @@ export const initOnboardingFavorites = (): (() => void) | undefined => {
   if (!form || !stored) return
   const controller = new AbortController()
   const { signal } = controller
-  const picked = new Map(readStored(stored).map((item) => [item.key, item]))
+  const draft = createDraft<PickedItem[]>(form.dataset.userId)
+  const kept = draft.read()
+  const picked = new Map(
+    (kept ?? readStored(stored)).map((item) => [item.key, item])
+  )
 
   const draw = () => {
     drawPicked(form, picked)
@@ -49,6 +54,7 @@ export const initOnboardingFavorites = (): (() => void) | undefined => {
       picked.set(item.key, item)
     }
     setFormAlert(form, '')
+    draft.write([...picked.values()])
     draw()
   }
 
@@ -73,6 +79,7 @@ export const initOnboardingFavorites = (): (() => void) | undefined => {
 
   form.addEventListener('click', onClick, { signal })
   bindBrowser(form, draw, signal)
-  bindOnboardingForm(form, readAnswers, signal)
+  bindOnboardingForm(form, readAnswers, signal, draft)
+  if (kept) draw()
   return () => controller.abort()
 }

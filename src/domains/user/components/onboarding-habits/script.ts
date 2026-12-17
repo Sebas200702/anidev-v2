@@ -8,6 +8,7 @@ import {
   findOnboardingForm,
   setStepEmpty,
 } from '@user/components/onboarding-step/script'
+import { keepFormDraft } from '@utils/form-draft'
 import { describeHabits } from './helpers'
 import type { Habits } from './types'
 
@@ -34,7 +35,8 @@ export const initOnboardingHabits = (): (() => void) | undefined => {
   }
 
   form.addEventListener('change', update, { signal })
-  bindOnboardingForm(form, () => readHabits(form), signal)
+  const draft = keepFormDraft(form, signal, form.dataset.userId)
+  bindOnboardingForm(form, () => readHabits(form), signal, draft)
   // The browser may restore answers the server did not check.
   update()
   return () => controller.abort()

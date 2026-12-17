@@ -5,6 +5,7 @@
  */
 import { setFormAlert } from '@components/form-alert/script'
 import { isFormPending, setFormPending } from '@components/submit-button/script'
+import type { Draft } from '@utils/form-draft'
 import type { PreferencesUpdate } from '@user/schemas/user-preferences-write-schema'
 
 const FAILED = 'We could not save your answers. Try again in a moment.'
@@ -45,11 +46,13 @@ export const setStepEmpty = (form: HTMLFormElement, isEmpty: boolean) => {
  * Saves the step on Continue and opens the next one.
  *
  * @param read - Reads the answers when the form is sent
+ * @param draft - Answers kept for a reload, dropped once they are saved
  */
 export const bindOnboardingForm = (
   form: HTMLFormElement,
   read: () => PreferencesUpdate,
-  signal: AbortSignal
+  signal: AbortSignal,
+  draft?: Pick<Draft<unknown>, 'clear'>
 ) => {
   const onSubmit = async (event: SubmitEvent) => {
     event.preventDefault()
@@ -59,6 +62,7 @@ export const bindOnboardingForm = (
     const isSaved = await savePreferences(form.dataset.userId ?? '', read())
     if (signal.aborted) return
     if (isSaved) {
+      draft?.clear()
       window.location.assign(form.dataset.next || '/')
       return
     }

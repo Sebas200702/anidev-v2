@@ -86,6 +86,11 @@ export const paintControls = (form: HTMLElement, appearance: Appearance) => {
   )) {
     input.checked = input.value === theme.accent
   }
+  for (const input of form.querySelectorAll<HTMLInputElement>(
+    '[name="mode"]'
+  )) {
+    input.checked = input.value === appearance.mode
+  }
   const isOther = !THEME_ACCENTS.some(({ color }) => color === theme.accent)
   form
     .querySelector('[data-other-accent]')

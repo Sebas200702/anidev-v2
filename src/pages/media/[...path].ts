@@ -127,10 +127,10 @@ export const GET: APIRoute = withMediaMissBudget(
           : toRawMediaResponse(rawMedia)
       }
 
-      const { w: width, q: quality, source } = validated.query
+      const { w: width, q: quality, source, on: surface } = validated.query
       const optimizedImage = await mediaService.optimizeMedia(
         parsed,
-        { width, quality, source },
+        { width, quality, source, surface },
         { onCacheMiss: chargeMiss }
       )
 

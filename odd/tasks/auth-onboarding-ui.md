@@ -62,3 +62,7 @@ Branch: `claude/nostalgic-tereshkova-805053`. No push or PR until the user tests
 - L29: "trata de acerlo mas compacto en altura" (the registration): logo beside the name, tighter gaps and one row of provider icons; it fits 650 px of height.
 - L30: Twitch sign-in confirmed by the user with real credentials.
 - L31: a page with every preference of the app was requested for a separate PR ("ES PARA OTRA PR").
+- L32: "ahora que los logos carguen la version para fondo claro si estoy en modo claro": `/media/.../clearlogo?on=light` measures the stored variants and serves the first dark enough one in English or Japanese (`fetchLogoOnLight`); `Picture` asks for it with `isTitleLogo`. With the system scheme the browser picks through `<source media>`. Company logos sit on `--color-logo-plate`, light in every theme.
+- L33: "los modos claro se ven feos, sobretodo en los degradados, mejoralos mas aya de solo invertir colores": the light scheme has its own neutral scale, accent tints, short multi-stop fades (`--fade-*`) and soft shadows (`@utils/theme/light`).
+- L34: "recargar la pagina me borra los capos que iba llenado": the registration and every onboarding step keep their answers in `sessionStorage` (`@utils/form-draft`) until they are saved. Passwords and uploaded files are never stored.
+- L35: Discord, Google and GitHub credentials are real now; all four providers accept the client id and redirect.
