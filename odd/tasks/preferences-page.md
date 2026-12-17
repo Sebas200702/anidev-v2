@@ -5,7 +5,7 @@ Branch: `feat/preferences-page`, cut from `feat/auth-onboarding` (PR 279). No pu
 
 ## Specs
 
-- **S1** One page with every preference: profile, look, taste, account security, player, manga reader, languages and search history. It works in dark, light and custom themes and on phones.
+- **S1** One page with every preference except taste (L10): profile, look, account security, player, manga reader, languages and search history. It works in dark, light and custom themes and on phones.
 - **S2** "el idioma preferido, por ahora este solo cambia el ideoma de los titulos de anime y los subtitulos de los episodios".
 - **S3** "preferir doblaje o subtitulado".
 - **S4** "cambiar el tema, la calidad de reproduccion, la configuracion de video de anime y de musica crosfade".
@@ -41,7 +41,6 @@ Layout A: the index at the left, and a wide live preview centred above the setti
 | Category | Page | Preferences |
 | --- | --- | --- |
 | You | Profile | Picture; Banner; Name; Birthday; Gender |
-| You | Taste | Interests; Genres; Favorites; How often you watch; How big a fan you are; What you watch most |
 | You | Lists and progress | New titles go to *; Move them as I watch or read *; An episode counts from *; New playlists are * |
 | Appearance | Theme | Mode (dark, light, system, by hour *); Theme; Accent; Tint each page with its artwork * |
 | Appearance | Text and motion | Text size *; Space between things *; High contrast *; Animations *; Artwork behind pages *; Anime titles as * |
@@ -75,6 +74,8 @@ Merged after the second review, so that no two rows decide the same thing:
 - Several switches about one thing are one group: what cards show, what spoilers cover, which lyrics show, what is remembered.
 - Page transitions and the moving banner follow Animations; songs without silence are Crossfade at 0.
 
+Taste (interests, genres, favorites and habits) is not here: it belongs to the onboarding of a new account, whose steps stay reachable at `/onboarding/taste`, `/onboarding/favorites` and `/onboarding/habits`.
+
 Left out because they could not work: skipping filler episodes (no such data), turning manga pages with the volume keys (browsers do not expose them) and alerts of new episodes (there is no notification system). List sync has its own feature document.
 
 ## With and without an account
@@ -84,11 +85,10 @@ The rule: what changes how AniDev looks or plays in this browser works for every
 | Needs an account | Why |
 | --- | --- |
 | Own photos, birthday, gender | They are uploaded or personal. The name and the pictures of the gallery work without one |
-| Favorites and habits | They feed the suggestions made by the server. Interests and genres work without one |
 | My list: where new titles go, moving them, hiding them, marking them on cards | The list lives in the account |
 | Playlists and who sees them | They live in the account |
 | Mature titles | The stored birthday decides. Anonymous pages never contain them |
-| Manga you follow (home) | It comes from the list |
+| For you and Manga you follow (home) | They come from the taste and the list of the account |
 | Queue on all my devices, preferences on all my devices | There is nobody to sync with |
 | Remembering and clearing songs and searches, use for suggestions | Only recorded for signed-in users. Watched and read works, it is already kept in the browser |
 | Sign-in and security | There is no sign-in |
@@ -132,3 +132,4 @@ Written once the catalog is approved.
 - L7 (2026-12-17): "esta son secciones para el usuario logueado verdad, pero la idea tambien es hacer perfiles locales no pelearia con la cache o se construyen con una cookie no se?"
 - L8 (2026-12-17): "si, pero hay que definir que puede hacerse sin cuenta y que no"
 - L9: the home has no "Continue watching" nor sections from the list today, and its shelves have no fixed identity. Both have to be built before they can be ordered.
+- L10 (2026-12-17): "todo el taste hace parte del onboarding cuando se crea cuenta yo lo sacaria"
