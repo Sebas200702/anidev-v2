@@ -14,9 +14,11 @@
  * render tree (`visibility: hidden`), so a loaded image paints once. Pass
  * `aspectRatio` or explicit `width`/`height` so the layout never shifts.
  * With `sizes`, a `/media` image also gets a `srcset` of resized copies so
- * the browser downloads only the pixels its slot draws. The blur layer stays
- * eager (a 16px copy is ~100 bytes), so an image scrolled into view faster
- * than its lazy full copy arrives still shows its blurred colours.
+ * the browser downloads only the pixels its slot draws. The blur layer shares
+ * the main image's `loading` (lazy by default, eager for banners/LCP): an
+ * eager blur on a long grid fires one `/media` request per card at once and
+ * exhausts the per-IP media budget (429). The lazy blur still loads with the
+ * lazy full copy, one viewport ahead of the scroll.
  *
  * @example
  * ```astro
@@ -90,7 +92,7 @@ const imageHeight = height ?? (isBanner ? 1080 : undefined)
         aria-hidden="true"
         decoding="async"
         fetchpriority="low"
-        loading="eager"
+        loading={imageLoading}
       />
     )
   }
