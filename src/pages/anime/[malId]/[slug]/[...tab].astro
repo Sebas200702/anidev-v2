@@ -26,7 +26,6 @@ import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
 import { ShareButton } from '@shared/components'
 import { AddToList } from '@user/components'
 import { AddToMenu } from '@components/add-to-menu'
-import { getAnimeListState } from '@user/utils/anime-list-state'
 import { buildCatalogHref } from '@utils/entity-route'
 
 const resolved = await resolveAnimePage({
@@ -34,17 +33,13 @@ const resolved = await resolveAnimePage({
   slug: Astro.params.slug,
   tab: Astro.params.tab,
 })
-const userId = Astro.locals.user?.id
-const [sections, listState] =
+const sections =
   resolved.kind === 'ok'
-    ? await Promise.all([
-        loadAnimeDetailSections(
-          resolved.anime.malId,
-          parseAnimeTimelineOrder(Astro.url.searchParams.get('order'))
-        ),
-        getAnimeListState(userId, resolved.anime.malId),
-      ])
-    : [null, null]
+    ? await loadAnimeDetailSections(
+        resolved.anime.malId,
+        parseAnimeTimelineOrder(Astro.url.searchParams.get('order'))
+      )
+    : null
 // The full aggregate carries the page metadata: without it, degrade to 503.
 const resolution =
   resolved.kind === 'ok' && !sections ? { kind: 'degraded' as const } : resolved
@@ -65,10 +60,6 @@ if (
 ) {
   const { malId, slug } = resolution.anime
   return Astro.redirect(buildAnimeTabHref({ malId, slug, tab: 'overview' }), 302)
-}
-if (userId) {
-  // Personalized list state: never let a shared cache store this HTML.
-  Astro.response.headers.set('Cache-Control', 'private, no-store')
 }
 ---
 
@@ -105,7 +96,7 @@ if (userId) {
           : undefined
       }
     >
-      {sections && listState && (
+      {sections && (
         <AnimeDetails
           tab={resolution.tab}
           details={resolution.anime}
@@ -138,8 +129,8 @@ if (userId) {
               <AddToList
                 variant="menu"
                 malId={resolution.anime.malId}
-                isAuthenticated={listState.isAuthenticated}
-                entry={listState.entry}
+                isAuthenticated={false}
+                entry={null}
               />
             </AddToMenu>
             <ShareButton

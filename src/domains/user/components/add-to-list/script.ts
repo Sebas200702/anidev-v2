@@ -9,6 +9,7 @@
  */
 import { LIST_MESSAGES } from './constants'
 import { getSubmitLabel, submitListChange, toListStatus } from './helpers'
+import { hydrateAddToListRoots, invalidateUserListsCache } from './hydrate'
 import type { ListAction, ListFetcher } from './types'
 
 const browserFetch: ListFetcher = (url, init) => fetch(url, init)
@@ -54,6 +55,7 @@ const bindForm = (root: HTMLElement): (() => void) | undefined => {
       toListStatus(select.value)
     )
     setPending(false)
+    if (result.ok) invalidateUserListsCache()
     hasEntry = result.ok ? optimistic : previous
     root.dataset.hasEntry = String(hasEntry)
     render(hasEntry)
@@ -81,8 +83,26 @@ const bindForm = (root: HTMLElement): (() => void) | undefined => {
  */
 export const initAddToList = (): (() => void) => {
   const roots = document.querySelectorAll<HTMLElement>('[data-add-to-list]')
-  const disposers = Array.from(roots, bindForm)
+  const disposers: ((() => void) | undefined)[] = Array.from(roots, bindForm)
+  let cancelled = false
+
+  const hydrateRoots = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-add-to-list-root]')
+  )
+  if (hydrateRoots.length > 0) {
+    void hydrateAddToListRoots(hydrateRoots, bindForm, () => cancelled).then(
+      (hydratedDisposers) => {
+        if (cancelled) {
+          for (const dispose of hydratedDisposers) dispose()
+          return
+        }
+        disposers.push(...hydratedDisposers)
+      }
+    )
+  }
+
   return () => {
+    cancelled = true
     for (const dispose of disposers) dispose?.()
   }
 }
