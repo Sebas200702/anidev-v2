@@ -35,19 +35,28 @@ export const HOME_PATH = '/'
 
 /**
  * Home is randomized per request, so every anonymous visitor shares one
- * layout for the edge window (user decision: 1 hour).
+ * layout for the edge window (user decision: 1 hour). `browser: 0` keeps
+ * browsers revalidating after login/logout instead of serving stale HTML.
  */
 export const HOME_HTML_CACHE_PROFILE: PublicCacheProfile = {
-  browser: 60,
+  browser: 0,
   edge: 3600,
   swr: 300,
 }
 
 /**
- * Catalog pages use the `LONG` profile (edge 1 h): catalog data rarely
- * changes and the detail services cache it for at least that long.
+ * Catalog and static HTML pages share a 1-hour edge window with 24-hour SWR.
+ * `browser: 0` keeps browsers revalidating after login/logout instead of
+ * serving stale anonymous HTML.
  */
-export const CATALOG_HTML_PROFILE_NAME = 'LONG'
+export const CATALOG_HTML_CACHE_PROFILE: PublicCacheProfile = {
+  browser: 0,
+  edge: 3600,
+  swr: 86400,
+}
+
+/** `Cache-Control` for authenticated HTML responses. */
+export const PRIVATE_HTML_CACHE_CONTROL = 'private, no-store'
 
 /**
  * Manga detail and tab pages (`/manga/:malId[/:slug[/:tab]]`). The chapter

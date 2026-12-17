@@ -43,7 +43,11 @@ export const buildKey = (
     return `optimized:url:${params}:w${options.width ?? 'auto'}:q${options.quality ?? 'auto'}:f${options.format ?? 'webp'}:s${options.source ?? ''}`
   }
 
-  const tag = PICK_TAGS[params.mediaType] ?? ''
+  const isPickedLogo =
+    params.mediaType === READABLE_LOGO.mediaType && (params.mediaId ?? 1) === 1
+  const surface =
+    isPickedLogo && options.surface ? `:on-${options.surface}` : ''
+  const tag = `${PICK_TAGS[params.mediaType] ?? ''}${surface}`
   return `optimized:${params.entityType}:${params.entityId}:${params.mediaType}:${params.mediaSize}:${params.mediaId ?? 1}:w${options.width ?? 'auto'}:q${options.quality ?? 'auto'}:f${options.format ?? 'webp'}:s${options.source ?? ''}${tag}`
 }
 

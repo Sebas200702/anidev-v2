@@ -1,0 +1,32 @@
+/* ── Colour slider — a range input whose track shows what it picks ──────────
+   The track image comes from `--track`. */
+.theme-range::-webkit-slider-runnable-track {
+  height: 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 7px;
+  background: var(--track);
+}
+.theme-range::-moz-range-track {
+  height: 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 7px;
+  background: var(--track);
+}
+.theme-range::-webkit-slider-thumb {
+  width: 28px;
+  height: 28px;
+  margin-top: -8px;
+  border: 3px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-on-surface);
+  box-shadow: 0 0 0 2px var(--color-on-surface);
+  appearance: none;
+}
+.theme-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-on-surface);
+  box-shadow: 0 0 0 2px var(--color-on-surface);
+}

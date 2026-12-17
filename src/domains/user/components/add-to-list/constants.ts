@@ -37,5 +37,4 @@ export const LIST_MESSAGES = {
   pending: 'Saving…',
   sessionExpired: 'Your session expired. Sign in again.',
   failed: 'Could not update your list. Try again.',
-  signIn: 'Sign in to add this anime to your lists.',
 } as const

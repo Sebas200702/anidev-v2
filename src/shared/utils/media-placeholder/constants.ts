@@ -12,7 +12,12 @@
 /** Public folder of the placeholder files. */
 export const MEDIA_PLACEHOLDER_DIR = '/placeholders'
 
-/** Placeholder files, named `{kind}.svg` and `{kind}-small.svg`. */
+/**
+ * Placeholder files, named `{kind}.svg` and `{kind}-small.svg`.
+ *
+ * @remarks They are translucent greys without a background, so one file fits
+ * the surface of any theme, also when `/media` serves it as an image.
+ */
 export const MEDIA_PLACEHOLDER_KINDS = [
   'anime-poster',
   'anime-banner',

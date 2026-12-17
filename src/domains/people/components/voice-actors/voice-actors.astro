@@ -73,7 +73,7 @@ const hasMore = !isFull && total > (limit ?? 0) && Boolean(viewAllHref)
                 class={CAST_CHIP_CLASS}
               >
                 {label}
-                <span class="text-on-surface-subtle ml-1 font-normal">{count}</span>
+                <span class="text-on-surface-subtle in-aria-pressed:text-on-brand/80 ml-1 font-normal">{count}</span>
               </button>
             ))}
           </div>

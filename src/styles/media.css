@@ -44,3 +44,57 @@
     mask-position: 100% 100%;
   }
 }
+
+/* Artwork fades: the image is masked, so it dissolves into the surface of any
+   theme. The stops follow a smootherstep curve (no slope at either end), so
+   no edge shows where the fade starts or stops. */
+@utility fade-out-down {
+  mask-image: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 1) 0%,
+    rgb(0 0 0 / 0.991) 10%,
+    rgb(0 0 0 / 0.942) 20%,
+    rgb(0 0 0 / 0.837) 30%,
+    rgb(0 0 0 / 0.683) 40%,
+    rgb(0 0 0 / 0.5) 50%,
+    rgb(0 0 0 / 0.317) 60%,
+    rgb(0 0 0 / 0.163) 70%,
+    rgb(0 0 0 / 0.058) 80%,
+    rgb(0 0 0 / 0.009) 90%,
+    rgb(0 0 0 / 0) 100%
+  );
+}
+@utility fade-in-right {
+  mask-image: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 0) 0%,
+    rgb(0 0 0 / 0.009) 10%,
+    rgb(0 0 0 / 0.058) 20%,
+    rgb(0 0 0 / 0.163) 30%,
+    rgb(0 0 0 / 0.317) 40%,
+    rgb(0 0 0 / 0.5) 50%,
+    rgb(0 0 0 / 0.683) 60%,
+    rgb(0 0 0 / 0.837) 70%,
+    rgb(0 0 0 / 0.942) 80%,
+    rgb(0 0 0 / 0.991) 90%,
+    rgb(0 0 0 / 1) 100%
+  );
+}
+
+/* Same curve, only over the lower half: the subject stays fully visible. */
+@utility fade-out-bottom {
+  mask-image: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 1) 45%,
+    rgb(0 0 0 / 0.991) 50.5%,
+    rgb(0 0 0 / 0.942) 56%,
+    rgb(0 0 0 / 0.837) 61.5%,
+    rgb(0 0 0 / 0.683) 67%,
+    rgb(0 0 0 / 0.5) 72.5%,
+    rgb(0 0 0 / 0.317) 78%,
+    rgb(0 0 0 / 0.163) 83.5%,
+    rgb(0 0 0 / 0.058) 89%,
+    rgb(0 0 0 / 0.009) 94.5%,
+    rgb(0 0 0 / 0) 100%
+  );
+}

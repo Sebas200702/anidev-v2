@@ -178,7 +178,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--brand-500);
+  background: var(--color-brand-500);
   transform: scaleX(0);
   transform-origin: left center;
 }

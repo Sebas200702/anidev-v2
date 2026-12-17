@@ -16,7 +16,7 @@ export interface AddToListEntry {
 export interface AddToListProps {
   /** MyAnimeList id of the anime; sent as `animeId`. */
   malId: number
-  /** Whether a session exists; anonymous viewers get the sign-in note. */
+  /** Whether a session exists; anonymous viewers get the sign-in link. */
   isAuthenticated: boolean
   /** Current entry, or `null` when the anime is not in any list. */
   entry: AddToListEntry | null

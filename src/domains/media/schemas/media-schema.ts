@@ -33,7 +33,8 @@ export const mediaUrlSchema = z.union([z.url(), z.string().regex(/^\/(?!\/)/)])
  *
  * @remarks The catch-all `path` param is parsed by {@link parseMediaPath} into a
  * {@link SemanticMediaPath}. Query params `w` (width) and `q` (quality) map to
- * {@link OptimizeOptions}; `source` filters upstream asset hosts.
+ * {@link OptimizeOptions}; `source` filters upstream asset hosts and
+ * `on=light` asks for a title logo that reads on a light surface.
  * @see {@link mediaService.optimizeMedia} for the optimization pipeline entry point
  * @see {@link MediaRequest} for the inferred request interface
  * @example
@@ -70,6 +71,7 @@ export const mediaRequestSchema = z.object({
           'youtube',
         ])
         .optional(),
+      on: z.literal('light').optional(),
       version: z.string().max(MEDIA_LABEL_MAX_LENGTH).optional(),
       resolution: z.string().max(MEDIA_LABEL_MAX_LENGTH).optional(),
     })

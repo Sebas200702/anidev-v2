@@ -9,7 +9,7 @@ import type { FingerprintEntry } from './shape-fingerprint'
 export const CACHE_FINGERPRINTS: Record<string, FingerprintEntry> = {
   animeCharacters: { version: 2, fingerprint: '9cd4ad8a5efc' },
   animeDetails: { version: 2, fingerprint: 'b27780ddd614' },
-  animeFeature: { version: 2, fingerprint: '23788cb31078' },
+  animeFeature: { version: 3, fingerprint: '23788cb31078' },
   animeFull: { version: 6, fingerprint: 'fdc226164ba3' },
   animeList: { version: 4, fingerprint: '826b7b3492cf' },
   animeStaff: { version: 2, fingerprint: 'ced1ec941619' },

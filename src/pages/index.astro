@@ -47,7 +47,7 @@ import {
 } from '@search/services/home-sections'
 import { ServiceUnavailable } from '@shared/components/service-unavailable'
 import { InfraError } from '@shared/errors/app-error'
-import { toMediaSrcSet } from '@utils/media-variant'
+import { toLightSurfaceUrl, toMediaSrcSet } from '@utils/media-variant'
 import Base from '@layouts/base-layout.astro'
 
 const metadata = {
@@ -88,6 +88,17 @@ if (infraError) {
 }
 
 const heroSlide = carousel.items[0]
+// Same logo the slide draws; with the system scheme only the browser knows.
+const heroLogo = heroSlide?.clearLogo
+  ? Astro.locals.themeMode === 'light'
+    ? toLightSurfaceUrl(heroSlide.clearLogo)
+    : heroSlide.clearLogo
+  : undefined
+const heroLogoMedia = Astro.locals.themeMode === 'system' ? '(prefers-color-scheme: dark)' : undefined
+const heroLogoLight =
+  Astro.locals.themeMode === 'system' && heroSlide?.clearLogo
+    ? toLightSurfaceUrl(heroSlide.clearLogo)
+    : undefined
 const posterWall = pickHomePosterWall(sections, HOME_SEARCH_CTA_POSTERS)
 ---
 
@@ -108,14 +119,28 @@ const posterWall = pickHomePosterWall(sections, HOME_SEARCH_CTA_POSTERS)
           imagesizes={CAROUSEL_BANNER_SIZES}
           fetchpriority="high"
         />
-        <link
-          rel="preload"
-          as="image"
-          href={heroSlide.clearLogo}
-          imagesrcset={toMediaSrcSet(heroSlide.clearLogo, CAROUSEL_LOGO_WIDTHS)}
-          imagesizes={CAROUSEL_LOGO_SIZES}
-          fetchpriority="high"
-        />
+        {heroLogo && (
+          <link
+            rel="preload"
+            as="image"
+            href={heroLogo}
+            media={heroLogoMedia}
+            imagesrcset={toMediaSrcSet(heroLogo, CAROUSEL_LOGO_WIDTHS)}
+            imagesizes={CAROUSEL_LOGO_SIZES}
+            fetchpriority="high"
+          />
+        )}
+        {heroLogoLight && (
+          <link
+            rel="preload"
+            as="image"
+            href={heroLogoLight}
+            media="(prefers-color-scheme: light)"
+            imagesrcset={toMediaSrcSet(heroLogoLight, CAROUSEL_LOGO_WIDTHS)}
+            imagesizes={CAROUSEL_LOGO_SIZES}
+            fetchpriority="high"
+          />
+        )}
       </Fragment>
     )
   }

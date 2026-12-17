@@ -85,7 +85,7 @@ const decorate = (
         'tr',
         make(
           'span',
-          'font-label bg-editorial-accent rounded-editorial block px-1.5 py-0.5 text-[11px] font-bold tracking-[0.2em] text-neutral-50',
+          'font-label bg-editorial-accent rounded-editorial block px-1.5 py-0.5 text-[11px] font-bold tracking-[0.2em] text-on-brand',
           sequence ? `${row.badge} ${sequence}` : row.badge
         )
       )

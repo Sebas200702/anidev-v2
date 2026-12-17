@@ -13,7 +13,8 @@
  * @see {@link module:lib/db/schemas/auth-schema.user} for auth user root
  * @see {@link module:lib/cache/config.CacheKeyPrefix.UserProfile} for profile cache keys
  */
-import { text, pgTable, uniqueIndex } from 'drizzle-orm/pg-core'
+import type { Appearance } from '@utils/theme'
+import { jsonb, text, pgTable, uniqueIndex } from 'drizzle-orm/pg-core'
 import { user } from '@db/schemas/auth-schema'
 
 /**
@@ -46,12 +47,17 @@ export const profile = pgTable(
     birthday: text('birthday'),
     gender: text('gender'),
     favoriteAnimes: text('favorite_animes'),
+    favoriteMangas: text('favorite_mangas'),
+    favoriteMusic: text('favorite_music'),
     favoriteGenres: text('favorite_genres'),
     favoriteStudios: text('favorite_studios'),
+    interests: text('interests'),
     frequency: text('frequency'),
     fanaticLevel: text('fanatic_level'),
     preferredFormat: text('preferred_format'),
     watchedAnimes: text('watched_animes'),
+    // Colour mode, theme and the user's own themes; null = stock look.
+    appearance: jsonb('appearance').$type<Appearance>(),
   },
   (t) => [uniqueIndex('profile_user_id_unique').on(t.userId)]
 )

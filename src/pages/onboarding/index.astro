@@ -1,0 +1,26 @@
+---
+/**
+ * Where every sign-in lands: a finished profile goes on to its destination,
+ * anyone else to the first onboarding step.
+ *
+ * @module pages/onboarding
+ */
+import { buildAuthHref, buildOnboardingHref } from '@auth/utils/auth-href'
+import { sanitizeCallbackURL } from '@auth/utils/callback-url'
+import { config } from '@config/index'
+import { userService } from '@user/services/user'
+
+const { user } = Astro.locals
+const callbackURL = sanitizeCallbackURL(
+  Astro.url.searchParams.get('callbackURL'),
+  config.baseUrl
+)
+if (!user) return Astro.redirect(buildAuthHref('/login', callbackURL))
+
+const status = await userService.getProfileStatus(user.id)
+return Astro.redirect(
+  status === 'complete'
+    ? callbackURL
+    : buildOnboardingHref(callbackURL, 'profile')
+)
+---

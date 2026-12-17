@@ -57,7 +57,7 @@ const makeText = (row: QuickSearchRow) => {
     head.append(
       make(
         'span',
-        'font-label bg-editorial-accent rounded-editorial shrink-0 px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-neutral-50',
+        'font-label bg-editorial-accent rounded-editorial shrink-0 px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-on-brand',
         row.badge
       )
     )

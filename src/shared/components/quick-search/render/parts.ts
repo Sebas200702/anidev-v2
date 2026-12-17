@@ -84,7 +84,7 @@ export const makeMusicTrail = (
   if (audioUrl) {
     const play = make(
       'button',
-      'group/play bg-editorial-accent hover:bg-brand-800 focus-visible:outline-focus ml-0.5 grid size-8 cursor-pointer place-items-center rounded-full text-neutral-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40'
+      'group/play bg-editorial-accent hover:bg-brand-800 focus-visible:outline-focus ml-0.5 grid size-8 cursor-pointer place-items-center rounded-full text-on-brand transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40'
     )
     play.setAttribute('type', 'button')
     play.setAttribute('aria-label', `Play ${title}`)

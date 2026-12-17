@@ -8,11 +8,13 @@ import {
   FANATIC_LEVELS,
   MAX_FAVORITES_PER_LIST,
   PREFERRED_FORMATS,
+  USER_INTERESTS,
   WATCH_FREQUENCIES,
 } from '@user/constants'
+import { appearanceSchema } from './appearance-schema'
 
-/** Unique positive MAL ids, at most {@link MAX_FAVORITES_PER_LIST}. */
-const malIdList = z
+/** Unique positive catalog ids, at most {@link MAX_FAVORITES_PER_LIST}. */
+const idList = z
   .array(z.number().int().positive())
   .max(MAX_FAVORITES_PER_LIST)
   .transform((ids) => [...new Set(ids)])
@@ -33,9 +35,15 @@ export const preferencesUpdateSchema = z
     fanaticLevel: z.enum(FANATIC_LEVELS),
     frequency: z.enum(WATCH_FREQUENCIES),
     preferredFormat: z.enum(PREFERRED_FORMATS),
-    favoriteGenres: malIdList,
-    favoriteStudios: malIdList,
-    favoriteAnimes: malIdList,
+    interests: z
+      .array(z.enum(USER_INTERESTS))
+      .transform((values) => [...new Set(values)]),
+    appearance: appearanceSchema,
+    favoriteGenres: idList,
+    favoriteStudios: idList,
+    favoriteAnimes: idList,
+    favoriteMangas: idList,
+    favoriteMusic: idList,
   })
   .partial()
   .refine((value) => Object.keys(value).length > 0, {

@@ -30,6 +30,7 @@ const { animeStaffCache } = await import('@anime/cache/anime-staff')
 const { animeDetailsCache } = await import('@anime/cache/anime')
 const { animeListCache } = await import('@anime/cache/anime-list')
 const { animeTimelineCache } = await import('@anime/cache/anime-timeline')
+const { animeCarouselCache } = await import('@anime/cache/anime-carousel')
 const { animeFeatureCache } = await import('@anime/cache/anime-feature')
 const { animeSourceMangaCache } = await import(
   '@anime/cache/anime-source-manga'
@@ -55,8 +56,11 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
     expect(animeListCache.totalKey({ page: 1 } as never)).toMatch(
       /^anime:list:v4:total:\{/
     )
+    expect(animeCarouselCache.key({})).toBe(
+      'anime:carousel:pool:v2:gany:yany-now'
+    )
     expect(animeFeatureCache.key('banner', {})).toMatch(
-      /^anime:carousel:feature:v2:banner:/
+      /^anime:carousel:feature:v3:banner:/
     )
   })
 

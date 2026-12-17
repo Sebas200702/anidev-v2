@@ -20,6 +20,7 @@
  */
 import { cacheDel, cacheGet, cacheSet } from '@lib/cache'
 import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
+import { userAppearanceCache } from '@user/cache/user-appearance'
 import type { UserProfile } from '@user/types/user-types'
 
 /**
@@ -114,6 +115,10 @@ export const userProfileCache = {
    * ```
    */
   async invalidate(userId: string) {
-    return cacheDel(this.key(userId))
+    // The look is a part of the profile with a key of its own.
+    await Promise.all([
+      cacheDel(this.key(userId)),
+      userAppearanceCache.invalidate(userId),
+    ])
   },
 }

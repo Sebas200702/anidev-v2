@@ -10,6 +10,7 @@ export const SHOWCASE_OWNERS = [
   { id: 'anime', label: 'Anime' },
   { id: 'player', label: 'Player' },
   { id: 'user', label: 'User' },
+  { id: 'auth', label: 'Auth' },
 ] as const
 
 /** Query parameters the route owns; a control may not claim these names. */

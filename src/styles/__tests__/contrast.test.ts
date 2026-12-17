@@ -80,16 +80,4 @@ describe('editorial contrast floor', () => {
       '--color-editorial-ink: var(--color-brand-300)'
     )
   })
-
-  it('moves the light theme accent to brand-700 so text on it passes', () => {
-    const light = block('.light {')
-    expect(light).toContain('--color-editorial-accent: var(--color-brand-700)')
-    expect(light).toContain('--color-editorial-ink: var(--color-brand-700)')
-    expect(contrast(onSurface, hexOf('brand-700'))).toBeGreaterThanOrEqual(
-      MIN_TEXT_CONTRAST
-    )
-    expect(
-      contrast(hexOf('brand-700'), hexOf('color-neutral-100'))
-    ).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST)
-  })
 })

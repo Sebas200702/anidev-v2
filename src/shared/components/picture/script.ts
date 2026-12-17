@@ -23,17 +23,18 @@ export const HIDE_ON_ERROR_ATTRIBUTE = 'data-hide-on-error'
 const BLUR_CLASS = 'js-placeholder'
 
 const settle = (image: HTMLImageElement, failed: boolean) => {
-  const blur = image.previousElementSibling
-  if (blur?.classList.contains(BLUR_CLASS)) blur.classList.add('invisible')
+  // A themed logo has a `<picture>` between the figure and the image.
+  const figure = image.closest('figure')
+  figure?.querySelector(`.${BLUR_CLASS}`)?.classList.add('invisible')
   if (failed) {
     image.style.visibility = 'hidden'
-    image.parentElement?.classList.remove('is-blurred')
-    if (image.parentElement?.hasAttribute(HIDE_ON_ERROR_ATTRIBUTE)) {
-      image.parentElement.hidden = true
+    figure?.classList.remove('is-blurred')
+    if (figure?.hasAttribute(HIDE_ON_ERROR_ATTRIBUTE)) {
+      figure.hidden = true
     }
     return
   }
-  image.parentElement?.classList.add('is-loaded')
+  figure?.classList.add('is-loaded')
 }
 
 const isPicture = (target: EventTarget | null): target is HTMLImageElement =>

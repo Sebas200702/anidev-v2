@@ -34,7 +34,7 @@ import {
   getMediaPlaceholderUrl,
   isMediaPlaceholderUrl,
 } from '@utils/media-placeholder'
-import { toMediaSrcSet } from '@utils/media-variant'
+import { toLightSurfaceUrl, toMediaSrcSet } from '@utils/media-variant'
 import { HIDE_ON_ERROR_ATTRIBUTE, PICTURE_ATTRIBUTE } from './script'
 import type { PictureProps as Props } from './types'
 
@@ -42,8 +42,8 @@ const {
   imageStyles,
   alt,
   isBanner,
-  imageUrl,
-  smallImageUrl,
+  imageUrl: originalUrl,
+  smallImageUrl: originalSmallUrl,
   width,
   height,
   aspectRatio,
@@ -55,7 +55,13 @@ const {
   sizes,
   widths,
   hideOnError = false,
+  isTitleLogo = false,
 } = Astro.props as Props
+
+const themeMode = isTitleLogo ? Astro.locals.themeMode : undefined
+const toThemed = themeMode === 'light' ? toLightSurfaceUrl : (url: string) => url
+const imageUrl = toThemed(originalUrl)
+const smallImageUrl = toThemed(originalSmallUrl)
 
 const hasPlaceholder = smallImageUrl && smallImageUrl !== imageUrl
 const plateUrl =
@@ -72,6 +78,11 @@ const styles = [
 const imageWidth = width ?? (isBanner ? 1920 : undefined)
 const imageLoading = loading ?? (isBanner ? 'eager' : 'lazy')
 const srcset = sizes ? toMediaSrcSet(imageUrl, widths) : undefined
+// The system scheme is only known by the browser, so it picks the logo.
+const lightUrl = themeMode === 'system' ? toLightSurfaceUrl(imageUrl) : undefined
+const lightSrcset = lightUrl && (sizes ? toMediaSrcSet(lightUrl, widths) : lightUrl)
+const Wrapper = lightSrcset ? 'picture' : Fragment
+const wrapperProps = lightSrcset ? { class: 'contents' } : {}
 const imageHeight = height ?? (isBanner ? 1080 : undefined)
 ---
 
@@ -96,21 +107,24 @@ const imageHeight = height ?? (isBanner ? 1080 : undefined)
       />
     )
   }
-  <img
-    class:list={[
-      sizing === 'fill' ? ['relative h-full w-full', fit] : 'block h-auto w-full',
-    ]}
-    src={imageUrl}
-    srcset={srcset}
-    sizes={srcset ? sizes : undefined}
-    alt={alt}
-    width={imageWidth}
-    height={imageHeight}
-    loading={imageLoading}
-    fetchpriority={fetchPriority ?? (isBanner ? 'high' : 'low')}
-    decoding="async"
-    {...{ [PICTURE_ATTRIBUTE]: '' }}
-  />
+  <Wrapper {...wrapperProps}>
+    {lightSrcset && <source media="(prefers-color-scheme: light)" srcset={lightSrcset} sizes={sizes} />}
+    <img
+      class:list={[
+        sizing === 'fill' ? ['relative h-full w-full', fit] : 'block h-auto w-full',
+      ]}
+      src={imageUrl}
+      srcset={srcset}
+      sizes={srcset ? sizes : undefined}
+      alt={alt}
+      width={imageWidth}
+      height={imageHeight}
+      loading={imageLoading}
+      fetchpriority={fetchPriority ?? (isBanner ? 'high' : 'low')}
+      decoding="async"
+      {...{ [PICTURE_ATTRIBUTE]: '' }}
+    />
+  </Wrapper>
 </figure>
 
 <script>

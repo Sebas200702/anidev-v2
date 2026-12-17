@@ -22,6 +22,13 @@ declare namespace App {
    * pages, endpoints, and `Astro.locals`.
    */
   interface Locals {
+    /** Style sheet with the signed-in user's theme; unset for the stock look. */
+    themeCss?: string
+    /** Colour scheme that user chose; unset for the stock dark one. */
+    themeMode?: import('@utils/theme').ThemeMode
+    /** Profile picture of the signed-in user. */
+    avatar?: string
+
     /**
      * Authenticated user record, or `null` when the request is anonymous or
      * session resolution failed on a protected route.

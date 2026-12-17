@@ -1,9 +1,9 @@
 /**
- * Fetches the most readable title logo for a dark surface.
+ * Fetches the most readable title logo for a dark or a light surface.
  *
  * @module domains/media/services/readable-logo/service
  */
-import { READABLE_LOGO } from '@media/constants'
+import { MEDIA_LANGUAGE_PREFERENCE, READABLE_LOGO } from '@media/constants'
 // Deep import on purpose: the optimize-media barrel imports this unit back.
 import {
   fetchCandidateHead,
@@ -15,9 +15,11 @@ import type { MediaAsset } from '@media/types/media-types'
 
 type Fetched = FetchedMedia
 
-/** Lightness of a fetched logo; an unreadable image counts as dark. */
+/** Lightness of a fetched logo; an unreadable or blank image counts as dark. */
 const getLightnessScore = (fetched: Fetched) =>
-  measureLogoLightness(fetched.buffer).catch(() => 0)
+  measureLogoLightness(fetched.buffer)
+    .then((score) => score ?? 0)
+    .catch(() => 0)
 
 /**
  * Fetches the preferred logo, or a lighter variant when it is too dark.
@@ -50,4 +52,42 @@ export const fetchReadableLogo = async (
   return scores[bestIndex] - preferred >= READABLE_LOGO.minGain
     ? live[bestIndex]
     : live[0]
+}
+
+/**
+ * Fetches the first logo dark enough for a light surface, or the darkest of
+ * the compared ones when none is.
+ *
+ * @param candidates - Logo assets in preference order
+ * @param fetchBuffer - Fetch stage, injected for the pipeline
+ * @returns The chosen asset and its bytes, or `undefined` when all are gone
+ */
+export const fetchLogoOnLight = async (
+  candidates: MediaAsset[],
+  fetchBuffer: (src: string) => Promise<Buffer>
+): Promise<Fetched | undefined> => {
+  const { maxCandidates, maxLightness } = READABLE_LOGO.onLight
+  // A darker logo is not worth a title in a language nobody asked for.
+  const isKnown = ({ language }: MediaAsset) =>
+    !language || MEDIA_LANGUAGE_PREFERENCE.some((code) => code === language)
+  const ordered = [
+    ...candidates.filter(isKnown),
+    ...candidates.filter((candidate) => !isKnown(candidate)),
+  ]
+  const known = candidates.filter(isKnown).length
+  const head = ordered.slice(0, Math.min(maxCandidates, known || maxCandidates))
+  const { live, outage } = await fetchCandidateHead(head, fetchBuffer)
+  if (live.length === 0) {
+    return fetchFirstAvailable(ordered.slice(head.length), fetchBuffer, outage)
+  }
+  // An image that cannot be measured or has no visible pixels is the last resort.
+  const scores = await Promise.all(
+    live.map(({ buffer }) =>
+      measureLogoLightness(buffer)
+        .then((score) => score ?? 1)
+        .catch(() => 1)
+    )
+  )
+  const firstDark = scores.findIndex((score) => score <= maxLightness)
+  return live[firstDark >= 0 ? firstDark : scores.indexOf(Math.min(...scores))]
 }

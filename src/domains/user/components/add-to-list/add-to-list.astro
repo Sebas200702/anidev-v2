@@ -7,9 +7,9 @@
  * Presentational: the page route resolves the session and the current entry
  * and passes them down. Authenticated viewers get a status `<select>` and a
  * submit button wired to `PUT/DELETE /api/user/lists` by a plain script;
- * anonymous viewers get a muted primary control that reveals a sign-in note
- * (no login page exists yet, so nothing navigates). `variant="menu"` swaps
- * the boxed buttons for menu rows matching the "Queue" item of `AddToMenu`.
+ * anonymous viewers get a link to the sign-in page, which comes back here.
+ * `variant="menu"` swaps the boxed buttons for menu rows matching the "Queue"
+ * item of `AddToMenu`.
  *
  * @example
  * ```astro
@@ -39,6 +39,6 @@ const { malId, isAuthenticated, entry, variant = 'default' } = Astro.props as Pr
   isAuthenticated ? (
     <ListForm malId={malId} entry={entry} variant={variant} />
   ) : (
-    <SignInPrompt malId={malId} variant={variant} />
+    <SignInPrompt variant={variant} />
   )
 }

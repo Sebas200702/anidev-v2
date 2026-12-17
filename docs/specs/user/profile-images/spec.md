@@ -56,7 +56,8 @@ and an optional crop box (`x`, `y`, `width`, `height`). The server SHALL:
 ### Requirement: Gallery picks
 
 The system SHALL serve `PUT /api/user/:userId/avatar/character`
-(`{ characterId }`) and `PUT /api/user/:userId/banner/anime` (`{ animeId }`)
+(`{ characterId }`) and `PUT /api/user/:userId/banner/anime`
+(`{ animeId, variant? }`)
 for the owner. They SHALL set the image to the catalog's `/media` URL of that
 character portrait or anime banner. The id SHALL exist; a character with a
 provisional name, an adult-rated anime or an anime without banner media
@@ -67,6 +68,13 @@ SHALL answer `400 VALIDATION_ERROR`.
 - **WHEN** the owner picks character 417
 - **THEN** `avatar` becomes `${APP_BASE_URL}/media/character/417/poster/large`
   and any previously uploaded avatar object is deleted
+
+#### Scenario: Numbered background as banner
+
+- **WHEN** the owner picks `{ animeId, variant: 2 }`
+- **THEN** `banner` becomes the second background the profile gallery offers for
+  that anime, and a `variant` the anime does not have answers
+  `400 VALIDATION_ERROR`
 
 ### Requirement: Reset
 

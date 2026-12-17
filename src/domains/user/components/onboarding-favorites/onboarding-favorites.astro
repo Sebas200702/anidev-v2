@@ -1,0 +1,45 @@
+---
+/**
+ * OnboardingFavorites — third onboarding step: the anime, manga and songs the
+ * user loves most.
+ *
+ * @module domains/user/components/onboarding-favorites
+ */
+import { OnboardingStep } from '@user/components/onboarding-step'
+import type { OnboardingStepLinks } from '@user/utils/onboarding-steps'
+import FavoritesBrowser from './favorites-browser.astro'
+import FavoritesTray from './favorites-tray.astro'
+import type { OnboardingFavoritesProps } from './types'
+
+interface Props extends OnboardingFavoritesProps {
+  userId: string
+  links: OnboardingStepLinks
+}
+
+const { userId, links, picked, groups, initialType } = Astro.props
+// Everything picked: the tray only draws the first ones.
+const stored = JSON.stringify(
+  picked.map(({ key, title, imageUrl }) => ({ key, title, imageUrl }))
+)
+---
+
+<OnboardingStep
+  title="Pick your favorites"
+  description="Choose the anime, manga and songs you love most. They shape what AniDev suggests to you."
+  userId={userId}
+  links={links}
+  isEmpty={picked.length === 0}
+  isPanelScrollable
+>
+  <div data-favorites={stored}>
+    <FavoritesTray picked={picked} />
+  </div>
+  <FavoritesBrowser slot="panel" picked={picked} groups={groups} initialType={initialType} />
+</OnboardingStep>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initOnboardingFavorites } from './script'
+
+  mountOnPage('[data-onboarding-step]', initOnboardingFavorites)
+</script>

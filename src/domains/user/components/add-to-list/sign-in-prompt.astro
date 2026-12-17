@@ -1,61 +1,51 @@
 ---
 /**
- * The anonymous state of {@link AddToList}.
+ * The anonymous state of {@link AddToList}: a link to the sign-in page that
+ * comes back here.
  *
  * @module domains/user/components/add-to-list/sign-in-prompt
  * @remarks
- * Kept separate so it can become a link to the login page once one exists
- * (decision L3) without touching the authenticated form. The `menu` variant
- * renders the trigger as a menu row, like the "Queue" item of `AddToMenu`.
+ * The `menu` variant renders the link as a menu row, like the "Queue" item of
+ * `AddToMenu`.
  */
 import { IconPlaylistAdd, IconPlus } from '@tabler/icons-react'
+import { buildAuthHref } from '@auth/utils/auth-href'
 import { SUBMIT_LABELS } from './constants'
 
 interface Props {
-  malId: number
   variant?: 'default' | 'menu'
 }
 
-const { malId, variant = 'default' } = Astro.props
+const { variant = 'default' } = Astro.props
 const isMenu = variant === 'menu'
-const noteId = `list-sign-in-${malId}`
+const signInHref = buildAuthHref(
+  '/login',
+  `${Astro.url.pathname}${Astro.url.search}`
+)
 ---
 
-<div class="flex flex-col gap-2" data-add-to-list="anonymous">
-  {
-    isMenu ? (
-      <button
-        type="button"
-        class="text-on-surface-muted hover:bg-brand-950 hover:text-editorial-ink focus-visible:outline-focus flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-3 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2"
-        aria-label={SUBMIT_LABELS.add}
-        aria-expanded="false"
-        aria-controls={noteId}
-        data-sign-in-trigger
-      >
-        <IconPlaylistAdd aria-hidden="true" className="size-[18px] shrink-0" />
-        List
-      </button>
-    ) : (
-      <button
-        type="button"
-        class="button-secondary min-h-11.5 justify-center self-stretch opacity-70 md:self-start"
-        aria-expanded="false"
-        aria-controls={noteId}
-        data-sign-in-trigger
+{
+  isMenu ? (
+    <a
+      href={signInHref}
+      class="text-on-surface-muted hover:bg-brand-950 hover:text-editorial-ink focus-visible:outline-focus flex min-h-11 w-full items-center gap-2.5 px-3 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2"
+      aria-label={`${SUBMIT_LABELS.add} (sign in first)`}
+      data-sign-in-link
+    >
+      <IconPlaylistAdd aria-hidden="true" className="size-[18px] shrink-0" />
+      List
+    </a>
+  ) : (
+    <div class="flex flex-col gap-2">
+      <a
+        href={signInHref}
+        class="button-secondary min-h-11.5 justify-center self-stretch md:self-start"
+        data-sign-in-link
       >
         <IconPlus aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.5} />
         {SUBMIT_LABELS.add}
-      </button>
-    )
-  }
-  <p
-    id={noteId}
-    class:list={[
-      'text-on-surface-muted text-sm empty:sr-only',
-      isMenu && 'px-3 pb-2',
-    ]}
-    aria-live="polite"
-    data-sign-in-note
-    set:text=""
-  />
-</div>
+        <span class="sr-only">(sign in first)</span>
+      </a>
+    </div>
+  )
+}

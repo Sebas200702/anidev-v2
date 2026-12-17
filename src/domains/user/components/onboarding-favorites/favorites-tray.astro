@@ -1,0 +1,60 @@
+---
+/**
+ * FavoritesTray — what is picked so far, each with its remove button, and the
+ * empty places left.
+ *
+ * @module domains/user/components/onboarding-favorites/favorites-tray
+ */
+import { IconX } from '@tabler/icons-react'
+import { TRAY_SLOTS } from './constants'
+import { describeCount } from './helpers'
+import type { PickedItem } from './types'
+
+interface Props {
+  picked: PickedItem[]
+}
+
+const { picked } = Astro.props
+const extra = picked.length - TRAY_SLOTS
+const slots = Array.from({ length: TRAY_SLOTS }, (_, index) => picked[index])
+---
+
+<div class="mt-6.5">
+  <p role="status" class="font-label flex justify-between gap-4 text-[13px]">
+    <b class="font-semibold">Your favorites</b>
+    <span class="text-on-surface-muted" data-tray-count>{describeCount(picked.length)}</span>
+  </p>
+  <ul
+    class="mt-3 flex [scrollbar-width:none] gap-2.5 overflow-x-auto pb-1 lg:grid lg:grid-cols-5 lg:overflow-visible lg:pb-0"
+  >
+    {
+      slots.map((item) => (
+        <li
+          class="group/slot relative aspect-2/3 w-14.5 shrink-0 lg:w-auto"
+          data-tray-slot={item?.key ?? ''}
+          data-empty={item ? undefined : ''}
+        >
+          <span class="rounded-editorial border-border-strong hidden size-full border-2 border-dashed group-data-empty/slot:block" />
+          <button
+            type="button"
+            data-tray-remove
+            aria-label={item && `Remove ${item.title}`}
+            class="bg-surface-raised focus-visible:outline-focus group/remove rounded-editorial block size-full cursor-pointer overflow-hidden group-data-empty/slot:hidden focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            <img src={item?.imageUrl} alt="" class="size-full object-contain" />
+            <span class="bg-surface/90 group-hover/remove:bg-danger absolute top-1 right-1 grid size-6 place-items-center rounded-full transition-colors">
+              <IconX aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
+            </span>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+  <p
+    class="text-on-surface-muted mt-2.5 text-sm [[hidden]]:hidden"
+    data-tray-extra
+    hidden={extra <= 0}
+  >
+    And {extra} more
+  </p>
+</div>

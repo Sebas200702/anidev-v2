@@ -150,4 +150,5 @@ export const normalizeOptimizeOptions = (
   quality: options.quality ?? mediaServiceConfig.defaultQuality,
   format: options.format ?? mediaServiceConfig.defaultFormat,
   source: options.source,
+  surface: options.surface,
 })

@@ -18,12 +18,12 @@ describe('AddToList menu variant', () => {
     expect(source).toContain('variant={variant}')
   })
 
-  it('renders the sign-in trigger as a menu row', () => {
+  it('renders the sign-in link as a menu row', () => {
     const source = read('sign-in-prompt.astro')
     expect(source).toContain("variant === 'menu'")
     expect(source).toContain('min-h-11')
     expect(source).toContain('hover:bg-brand-950')
-    expect(source).toContain('data-sign-in-trigger')
+    expect(source).toContain('data-sign-in-link')
   })
 
   it('renders the list form under a menu-row header', () => {
@@ -34,8 +34,8 @@ describe('AddToList menu variant', () => {
     expect(source).toContain('data-list-remove')
   })
 
-  it('keeps the "Add to list" accessible name on the menu trigger', () => {
+  it('keeps the "Add to list" accessible name on the menu link', () => {
     const source = read('sign-in-prompt.astro')
-    expect(source).toContain('aria-label={SUBMIT_LABELS.add}')
+    expect(source).toContain('aria-label={`${SUBMIT_LABELS.add}')
   })
 })

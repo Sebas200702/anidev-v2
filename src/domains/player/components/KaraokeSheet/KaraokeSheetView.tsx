@@ -68,7 +68,7 @@ export function KaraokeSheetView(props: Readonly<KaraokeSheetViewProps>) {
       aria-label="Fullscreen lyrics"
       data-karaoke-sheet
       onKeyDown={onKeyDown}
-      className={`bg-surface flex flex-col outline-none pb-[env(safe-area-inset-bottom)] ${
+      className={`on-media bg-surface flex flex-col outline-none pb-[env(safe-area-inset-bottom)] ${
         props.isPreview
           ? 'border-border-strong relative h-[640px] w-[390px] max-w-full overflow-hidden border-2'
           : 'fixed inset-0 z-110 md:hidden'

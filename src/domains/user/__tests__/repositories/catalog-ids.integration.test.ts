@@ -24,6 +24,8 @@ describe.skipIf(!enabled)('catalog ids (integration)', () => {
     })
     expect(missing).toEqual({
       animes: [2_147_480_000],
+      mangas: [],
+      music: [],
       genres: [],
       studios: [2_147_480_000],
     })

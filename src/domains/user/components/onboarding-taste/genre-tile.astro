@@ -1,0 +1,47 @@
+---
+/**
+ * GenreTile — one genre to like, over the artwork of an anime of that genre.
+ *
+ * @module domains/user/components/onboarding-taste/genre-tile
+ */
+import { IconCheck } from '@tabler/icons-react'
+import type { GenreOption } from './types'
+
+interface Props {
+  genre: GenreOption
+  isChecked?: boolean
+}
+
+const { genre, isChecked = false } = Astro.props
+---
+
+<label
+  class="group/tile has-checked:ring-brand-500 has-checked:ring-offset-surface has-focus-visible:outline-focus bg-surface-raised not-has-checked:hover:shadow-hard relative block aspect-16/10 cursor-pointer overflow-hidden rounded-lg transition-shadow has-checked:ring-3 has-checked:ring-offset-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-8"
+>
+  <input
+    type="checkbox"
+    name="genre"
+    value={genre.id}
+    checked={isChecked}
+    data-name={genre.name}
+    class="sr-only"
+  />
+  {genre.imageUrl && <img src={genre.imageUrl} alt="" class="size-full object-cover" />}
+  <span class="on-media contents">
+  <span
+    aria-hidden="true"
+    class="absolute inset-0 bg-linear-to-b from-transparent from-30% via-neutral-950/50 via-70% to-neutral-950/90"
+  ></span>
+  <span
+    class="font-heading absolute inset-x-3 bottom-2.5 text-base leading-tight font-bold tracking-tight text-neutral-50 md:inset-x-4 md:bottom-3.5 md:text-xl"
+  >
+    {genre.name}
+  </span>
+  <span
+    aria-hidden="true"
+    class="bg-brand-500 absolute top-2.5 right-2.5 hidden size-8 place-items-center rounded-full text-neutral-950 group-has-checked/tile:grid"
+  >
+    <IconCheck className="size-5" strokeWidth={2.5} />
+  </span>
+  </span>
+</label>

@@ -19,6 +19,7 @@ import { queueShowcaseEntries } from './entries-queue'
 import { shelfShowcaseEntries } from './entries-shelf'
 import { shellShowcaseEntries } from './entries-shell'
 import { statusShowcaseEntries } from './entries-status'
+import { textFieldShowcaseEntries } from './entries-text-field'
 import type { ShowcaseEntry } from './types'
 
 /**
@@ -32,6 +33,7 @@ import type { ShowcaseEntry } from './types'
  */
 export const sharedShowcaseEntries: readonly ShowcaseEntry[] = [
   ...primitiveShowcaseEntries,
+  ...textFieldShowcaseEntries,
   ...contentShowcaseEntries,
   ...aboutShowcaseEntries,
   ...apiDocsShowcaseEntries,

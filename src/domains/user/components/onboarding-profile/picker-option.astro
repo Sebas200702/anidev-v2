@@ -1,0 +1,82 @@
+---
+/**
+ * PickerOption — one image of {@link ImagePicker}.
+ *
+ * @module domains/user/components/onboarding-profile/picker-option
+ * @remarks
+ * Pictures follow the round character tile of the search grid
+ * (`SearchCharacterCard`): 96 px portrait, name and role.
+ */
+import { IconCheck } from '@tabler/icons-react'
+import { toSizedMediaUrl } from '@utils/media-variant'
+import type { ProfileImageKind } from '@user/utils/profile-image'
+
+interface Props {
+  kind: ProfileImageKind
+  imageKey: string
+  /** Absent for an upload, which a script fills in. */
+  src?: string
+  name: string
+  /** Second line of the selection: the anime or the banner number. */
+  from: string
+  role?: string
+}
+
+const { kind, imageKey, src, name, from, role } = Astro.props
+const isAvatar = kind === 'avatar'
+/** Twice the drawn width, for dense screens. */
+const THUMB_WIDTH = isAvatar ? 192 : 640
+---
+
+<button
+  type="button"
+  data-picker-option={imageKey}
+  data-src={src}
+  data-name={name}
+  data-from={from}
+  aria-label={isAvatar ? name : `${name}, ${from}`}
+  aria-pressed="false"
+  class="group/opt focus-visible:outline-focus flex min-w-0 cursor-pointer flex-col items-center gap-1.5 self-start rounded-md text-center focus-visible:outline-2 focus-visible:outline-offset-4"
+>
+  <span
+    class:list={[
+      'group-hover/opt:shadow-hard group-aria-pressed/opt:ring-brand-500 group-aria-pressed/opt:ring-offset-surface relative block transition-shadow group-aria-pressed/opt:shadow-none! group-aria-pressed/opt:ring-3 group-aria-pressed/opt:ring-offset-3',
+      isAvatar ? 'mb-1 size-24 rounded-full' : 'rounded-editorial aspect-video w-full',
+    ]}
+  >
+    <img
+      src={src && toSizedMediaUrl(src, THUMB_WIDTH)}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      class:list={[
+        'bg-surface-raised size-full',
+        isAvatar
+          ? 'portrait-crop border-border-strong group-hover/opt:border-focus rounded-full border-2'
+          : 'rounded-editorial object-cover',
+      ]}
+    />
+    <span
+      class:list={[
+        'bg-brand-500 absolute hidden size-7 place-items-center rounded-full text-neutral-950 group-aria-pressed/opt:grid',
+        isAvatar ? 'right-0.5 bottom-0.5' : 'right-2 bottom-2',
+      ]}
+    >
+      <IconCheck aria-hidden="true" className="size-4.5" strokeWidth={3} />
+    </span>
+  </span>
+  {
+    isAvatar && (
+      <span class="font-heading group-hover/opt:text-focus group-aria-pressed/opt:text-focus line-clamp-2 max-w-full text-sm leading-tight font-bold transition-colors">
+        {name}
+      </span>
+    )
+  }
+  {
+    role && (
+      <span class="border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-[10px] leading-none tracking-[0.14em] uppercase">
+        {role}
+      </span>
+    )
+  }
+</button>

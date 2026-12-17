@@ -31,10 +31,14 @@
  */
 export const publicRoutes = [
   '/',
+  '/login',
+  '/register',
+  '/onboarding',
   '/api/auth/login',
   '/api/auth/register',
-  '/api/auth/sign-in/google',
-  '/api/auth/callback/google',
+  '/api/auth/password-strength',
+  '/api/auth/sign-in',
+  '/api/auth/callback',
   '/api/anime',
   '/api/manga',
   '/api/music',

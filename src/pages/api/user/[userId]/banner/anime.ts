@@ -4,8 +4,9 @@
  * @module pages/api/user/[userId]/banner/anime
  *
  * **Route:** `PUT /api/user/:userId/banner/anime` — authenticated, owner
- * only. Body `{ animeId }`. Sets the banner to the catalog's `/media` anime
- * banner and deletes any uploaded banner. Works without storage.
+ * only. Body `{ animeId, variant? }`. Sets the banner to the catalog's
+ * `/media` anime banner, or to background number `variant` of the profile
+ * gallery, and deletes any uploaded banner. Works without storage.
  *
  * | Status | Code | When |
  * |--------|------|------|
@@ -22,7 +23,7 @@ import { userProfileResponseSchema } from '@user/schemas/user-schema'
 import { profileImageService } from '@user/services/profile-image'
 import { profileResult, requireOwner } from '../_profile-image-handlers'
 
-type Validated = { body: { animeId: number } }
+type Validated = { body: { animeId: number; variant?: number } }
 
 /** Picks an anime banner (see module docs). */
 export const PUT: (context: APIContext) => Promise<Response> =
@@ -32,7 +33,7 @@ export const PUT: (context: APIContext) => Promise<Response> =
         profileResult(
           await profileImageService.pickAnimeBanner({
             ...requireOwner(context),
-            animeId: context.validated.body.animeId,
+            ...context.validated.body,
           })
         ),
       { responseSchema: userProfileResponseSchema }

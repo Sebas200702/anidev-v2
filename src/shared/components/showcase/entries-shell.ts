@@ -3,6 +3,7 @@
  *
  * @module shared/components/showcase/entries-shell
  */
+import { AccountMenu } from '@components/account-menu'
 import { Footer } from '@components/footer'
 import { Header } from '@components/header'
 import type { ShowcaseEntry } from './types'
@@ -24,6 +25,24 @@ export const shellShowcaseEntries: readonly ShowcaseEntry[] = [
     fixture: {},
     controls: [],
     renderedByShell: true,
+  },
+  {
+    slug: 'account-menu',
+    title: 'AccountMenu',
+    owner: 'shared',
+    summary: 'Header menu of a signed-in user: profile, theme and sign-out.',
+    component: AccountMenu,
+    fixture: {
+      name: 'Hana Sato',
+      email: 'hana@example.com',
+      returnTo: '/',
+    },
+    controls: [
+      { name: 'name', label: 'Name', kind: 'text' },
+      { name: 'email', label: 'Email', kind: 'text' },
+      { name: 'avatar', label: 'Avatar', kind: 'text' },
+      { name: 'canVerifyEmail', label: 'Can verify email', kind: 'boolean' },
+    ],
   },
   {
     slug: 'footer',

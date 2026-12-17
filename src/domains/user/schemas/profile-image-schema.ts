@@ -4,7 +4,10 @@
  * @module domains/user/schemas/profile-image-schema
  */
 import { z } from 'zod'
-import { PROFILE_IMAGE_MIN_CROP_SIDE } from '@user/constants'
+import {
+  GALLERY_BANNERS_PER_ANIME,
+  PROFILE_IMAGE_MIN_CROP_SIDE,
+} from '@user/constants'
 
 /** Multipart text field: a missing or empty field counts as unset. */
 const formInteger = (min: number) =>
@@ -35,9 +38,15 @@ export const pickCharacterAvatarSchema = z.strictObject({
   query: noQuery,
 })
 
-/** `PUT /api/user/:userId/banner/anime` — `{ animeId }`. */
+/**
+ * `PUT /api/user/:userId/banner/anime` — `{ animeId, variant? }`. With
+ * `variant`, one of the backgrounds the profile gallery offers.
+ */
 export const pickAnimeBannerSchema = z.strictObject({
   params: ownerParams,
-  body: z.strictObject({ animeId: catalogId }),
+  body: z.strictObject({
+    animeId: catalogId,
+    variant: z.number().int().min(1).max(GALLERY_BANNERS_PER_ANIME).optional(),
+  }),
   query: noQuery,
 })

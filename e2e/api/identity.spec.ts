@@ -30,16 +30,18 @@ test.describe('Google sign-in without credentials', () => {
 
   test('answers 404 PROVIDER_NOT_CONFIGURED', async ({ request }) => {
     const responses = await Promise.all(
-      ['/api/auth/sign-in/google', '/api/auth/callback/google'].map((path) =>
-        request.get(path, { maxRedirects: 0 })
-      )
+      [
+        '/api/auth/sign-in/google',
+        '/api/auth/callback/google',
+        '/api/auth/sign-in/discord',
+        '/api/auth/sign-in/github',
+      ].map((path) => request.get(path, { maxRedirects: 0 }))
     )
     const bodies = await Promise.all(responses.map((res) => res.json()))
-    expect(responses.map((res) => res.status())).toEqual([404, 404])
-    expect(bodies.map((body) => body.code)).toEqual([
-      'PROVIDER_NOT_CONFIGURED',
-      'PROVIDER_NOT_CONFIGURED',
-    ])
+    expect(responses.map((res) => res.status())).toEqual([404, 404, 404, 404])
+    expect(bodies.map((body) => body.code)).toEqual(
+      Array(4).fill('PROVIDER_NOT_CONFIGURED')
+    )
   })
 
   test('linking requires a session', async ({ request }) => {

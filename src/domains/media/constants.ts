@@ -95,6 +95,11 @@ export const READABLE_LOGO = {
   minLightness: 0.35,
   /** Lightness gain a variant needs to replace the preferred one. */
   minGain: 0.15,
+  /**
+   * On a light surface the first variant at most this light is taken. More
+   * are compared: most of the stored logos are drawn for dark backgrounds.
+   */
+  onLight: { maxCandidates: 8, maxLightness: 0.55 },
   /** Width the logo is shrunk to before measuring. */
   sampleWidth: 64,
   /** Cache key tag, so logos cached before the pick are recomputed. */

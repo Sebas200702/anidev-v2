@@ -60,6 +60,17 @@ export const ErrorCodes = {
   /** Social sign-in email already has a password account; link instead — HTTP 409. */
   ACCOUNT_EXISTS_USE_PASSWORD: 'ACCOUNT_EXISTS_USE_PASSWORD',
 
+  /** New password is short or easy to guess — HTTP 400. */
+  PASSWORD_TOO_WEAK: 'PASSWORD_TOO_WEAK',
+  /** New password appears in a known data breach — HTTP 400. */
+  PASSWORD_BREACHED: 'PASSWORD_BREACHED',
+  /** Email delivery is not configured on this deployment — HTTP 404. */
+  EMAIL_NOT_CONFIGURED: 'EMAIL_NOT_CONFIGURED',
+  /** Email verification code does not match — HTTP 400. */
+  VERIFICATION_CODE_INVALID: 'VERIFICATION_CODE_INVALID',
+  /** Verification code expired or used up its attempts — HTTP 400. */
+  VERIFICATION_CODE_EXPIRED: 'VERIFICATION_CODE_EXPIRED',
+
   /** Zod or manual request validation failed — HTTP 400. */
   VALIDATION_ERROR: 'VALIDATION_ERROR',
   /** Requested byte range cannot be served — HTTP 416. */

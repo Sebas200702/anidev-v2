@@ -44,7 +44,7 @@ const voices = languages.map((language) => {
   class="group/cast border-border bg-surface-raised hover:border-border-strong flex min-w-0 flex-col rounded-lg border transition-colors duration-200"
 >
   <div
-    class="relative aspect-3/4 overflow-hidden rounded-t-[calc(var(--radius-lg)-1px)]"
+    class="on-media relative aspect-3/4 overflow-hidden rounded-t-[calc(var(--radius-lg)-1px)]"
   >
     <CastPortrait imageUrl={imageUrl} width={240} height={320} />
     <div
@@ -60,7 +60,7 @@ const voices = languages.map((language) => {
     <div class="absolute right-16 bottom-3 left-3 flex flex-col gap-1.5">
       {
         role && (
-          <p class="font-label bg-editorial-accent self-start rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-neutral-50 uppercase">
+          <p class="font-label bg-editorial-accent self-start rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-on-brand uppercase">
             {role}
           </p>
         )

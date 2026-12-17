@@ -14,7 +14,7 @@ import { CACHE_VERSIONS } from '@lib/cache/versions'
  * Read/write access to the candidate pool of each feature block and theme.
  *
  * @remarks
- * **Key:** `anime:carousel:feature:v2:{kind}:g{genre}:y{from}-{to}` — beside the
+ * **Key:** `anime:carousel:feature:v3:{kind}:g{genre}:y{from}-{to}` — beside the
  * carousel pools, so clearing `anime:carousel:*` resets both. The pool is
  * cached; the pick is drawn per request.
  *

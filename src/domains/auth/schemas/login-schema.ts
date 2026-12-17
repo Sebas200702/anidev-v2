@@ -14,6 +14,7 @@
  * @see {@link withZodValidation} — HTTP wrapper that applies these schemas
  */
 import { z } from 'zod'
+import { PASSWORD_MAX_LENGTH } from '@auth/constants'
 
 // sessionResponseSchema is re-exported via the barrel at `@auth/schemas`.
 // Import it from there or from `@auth/schemas/session-schema` directly.
@@ -54,7 +55,8 @@ export const loginSchema = z.object({
  * @remarks
  * **Fields** (`body`):
  * - `email` — `string`, must be a valid email address (`z.email()`)
- * - `password` — `string`, minimum 8 characters (`z.string().min(8)`)
+ * - `password` — `string`, at most 128 characters; its strength is checked by
+ *   `assertPasswordPolicy`
  * - `name` — `string`, minimum 1 non-empty character (`z.string().min(1)`)
  *
  * Wraps fields in a top-level `body` key to match API route validation conventions.
@@ -74,8 +76,8 @@ export const registerSchema = z.object({
   body: z.object({
     /** Account email address; validated as RFC-style email string. */
     email: z.email(),
-    /** Account password; 8–128 characters (Better Auth's limits). */
-    password: z.string().min(8).max(128),
+    /** New password; `assertPasswordPolicy` also checks how strong it is. */
+    password: z.string().max(PASSWORD_MAX_LENGTH),
     /** Display name; required, at least one character. */
     name: z.string().min(1),
   }),
@@ -118,3 +120,22 @@ export type LoginInput = z.infer<typeof loginSchema>['body']
  * ```
  */
 export type RegisterInput = z.infer<typeof registerSchema>['body']
+
+/** Code sent to the email of the account. */
+export const verifyEmailSchema = z.object({
+  body: z.object({ code: z.string().regex(/^\d{6}$/) }),
+})
+
+/** Password being typed, with what is known of the account so far. */
+export const passwordStrengthSchema = z.object({
+  body: z.object({
+    password: z.string().min(1).max(PASSWORD_MAX_LENGTH),
+    name: z.string().max(200).default(''),
+    email: z.string().max(320).default(''),
+  }),
+})
+
+/** Validated body of the password strength route. */
+export type PasswordStrengthInput = z.infer<
+  typeof passwordStrengthSchema
+>['body']

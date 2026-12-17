@@ -35,9 +35,10 @@ const eyebrow = 'font-label text-[10px] tracking-[0.16em] uppercase'
   aria-label={`${view.label}: ${view.title}`}
   class="border-border-strong relative isolate grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 overflow-hidden rounded-editorial border @3xl:grid-cols-[200px_minmax(0,1fr)_220px] @3xl:gap-x-0"
 >
+  <div aria-hidden="true" class="absolute inset-0 -z-30 isolate opacity-(--art-wash)">
   {
     view.backdropUrl && (
-      <div aria-hidden="true" class="absolute inset-0 -z-40 scale-125 blur-md brightness-70 contrast-135 grayscale">
+      <div aria-hidden="true" class="absolute inset-0 scale-125 blur-md brightness-70 contrast-135 grayscale">
         <Picture
           imageUrl={toLargeMediaUrl(view.backdropUrl)}
           smallImageUrl={toLqipUrl(view.backdropUrl)}
@@ -47,8 +48,9 @@ const eyebrow = 'font-label text-[10px] tracking-[0.16em] uppercase'
       </div>
     )
   }
-  <span aria-hidden="true" class="bg-brand-600 absolute inset-0 -z-30 mix-blend-multiply"></span>
-  <span aria-hidden="true" class="bg-brand-700/45 absolute inset-0 -z-30 mix-blend-color"></span>
+  <span aria-hidden="true" class="bg-brand-600 absolute inset-0 mix-blend-multiply"></span>
+  <span aria-hidden="true" class="bg-brand-700/45 absolute inset-0 mix-blend-color"></span>
+  </div>
   <span
     aria-hidden="true"
     class="absolute inset-0 -z-20 bg-[radial-gradient(var(--color-brand-950)_1px,transparent_1.6px)] bg-size-[5px_5px] opacity-55"
@@ -69,7 +71,7 @@ const eyebrow = 'font-label text-[10px] tracking-[0.16em] uppercase'
     </p>
     <div class="flex min-w-0 flex-col gap-1">
       <h2 class="font-label text-on-surface flex flex-wrap items-center gap-2 text-lg leading-tight uppercase @3xl:text-[22px]">
-        {view.badge && <span class="bg-editorial-accent font-label rounded-editorial text-neutral-50 px-1.5 py-0.5 text-[11px]">{view.badge}</span>}
+        {view.badge && <span class="bg-editorial-accent font-label rounded-editorial text-on-brand px-1.5 py-0.5 text-[11px]">{view.badge}</span>}
         {view.tag && <span class="border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-[10px] tracking-[0.14em] uppercase">{view.tag}</span>}
         <a href={view.href} class="hover:text-focus focus-visible:outline-focus min-w-0 focus-visible:outline-2">{view.title}</a>
       </h2>
