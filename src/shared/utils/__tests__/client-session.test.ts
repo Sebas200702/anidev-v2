@@ -11,7 +11,11 @@ import {
   updateCachedAppearance,
 } from '@utils/client-session'
 import { syncHeaderAuth, syncPlayerDock } from '@utils/client-session/header'
-import { readCachedAppearance } from '@utils/client-session/storage'
+import {
+  hasSessionHintCookie,
+  readCachedAppearance,
+  SESSION_HINT_COOKIE,
+} from '@utils/client-session/storage'
 import { applyThemeToDocument } from '@utils/client-session/theme'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -35,19 +39,31 @@ const jsonResponse = (body: unknown, status = 200) =>
     headers: { 'Content-Type': 'application/json' },
   })
 
-const stubMatchMedia = (matches: boolean) => {
+const createMediaController = (initialMatches = false) => {
+  let matches = initialMatches
   const listeners = new Set<() => void>()
+  const mql = {
+    get matches() {
+      return matches
+    },
+    addEventListener: (_event: string, cb: () => void) => {
+      listeners.add(cb)
+    },
+    removeEventListener: (_event: string, cb: () => void) => {
+      listeners.delete(cb)
+    },
+  }
   vi.stubGlobal(
     'matchMedia',
-    vi.fn(() => ({
-      matches,
-      addEventListener: (_event: string, cb: () => void) => listeners.add(cb),
-      removeEventListener: (_event: string, cb: () => void) =>
-        listeners.delete(cb),
-    }))
+    vi.fn(() => mql)
   )
-  return () => {
-    for (const cb of listeners) cb()
+  return {
+    setMatches: (next: boolean) => {
+      matches = next
+    },
+    triggerChange: () => {
+      for (const cb of listeners) cb()
+    },
   }
 }
 
@@ -67,6 +83,10 @@ const createMemoryStorage = (): Storage => {
       store.set(key, String(value))
     },
   }
+}
+
+const setSessionHintCookie = () => {
+  document.cookie = `${SESSION_HINT_COOKIE}=1; Path=/`
 }
 
 beforeEach(() => {
@@ -91,6 +111,7 @@ afterEach(() => {
 describe('client-session storage', () => {
   it('returns null when storage is empty or malformed', () => {
     expect(readCachedShell()).toBeNull()
+    expect(readCachedAppearance()).toBeNull()
 
     localStorage.setItem(SHELL_STORAGE_KEY, '{not-json')
     expect(readCachedShell()).toBeNull()
@@ -102,6 +123,7 @@ describe('client-session storage', () => {
   it('reads a valid cached shell from localStorage', () => {
     localStorage.setItem(SHELL_STORAGE_KEY, JSON.stringify(SAMPLE_SHELL))
     expect(readCachedShell()).toEqual(SAMPLE_SHELL)
+    expect(readCachedAppearance()).toEqual(SAMPLE_SHELL.appearance)
   })
 
   it('updates cached appearance when a shell is cached or when empty', () => {
@@ -124,7 +146,10 @@ describe('client-session storage', () => {
     expect(readCachedShell()?.user).toEqual(SAMPLE_SHELL.user)
   })
 
-  it('clears memory, localStorage, #user-theme, and dataset.themeMode', () => {
+  it('clears memory, localStorage, cookie, #user-theme, and dataset.themeMode', () => {
+    setSessionHintCookie()
+    expect(hasSessionHintCookie()).toBe(true)
+
     localStorage.setItem(SHELL_STORAGE_KEY, JSON.stringify(SAMPLE_SHELL))
     applyThemeToDocument(document, SAMPLE_SHELL.appearance)
     expect(document.getElementById('user-theme')).not.toBeNull()
@@ -132,6 +157,7 @@ describe('client-session storage', () => {
 
     clearCachedShell()
 
+    expect(hasSessionHintCookie()).toBe(false)
     expect(readCachedShell()).toBeNull()
     expect(localStorage.getItem(SHELL_STORAGE_KEY)).toBeNull()
     expect(document.getElementById('user-theme')).toBeNull()
@@ -140,7 +166,17 @@ describe('client-session storage', () => {
 })
 
 describe('loadClientShell', () => {
-  it('deduplicates concurrent calls (single-flight) and caches for the tab', async () => {
+  it('skips /api/user/me when anonymous (no hint cookie and no cached shell)', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await loadClientShell()
+    expect(result).toBeNull()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('fetches /api/user/me when session hint cookie is set and deduplicates concurrent calls', async () => {
+    setSessionHintCookie()
     const fetchMock = vi
       .fn()
       .mockResolvedValue(jsonResponse({ data: SAMPLE_SHELL }))
@@ -181,6 +217,7 @@ describe('loadClientShell', () => {
   })
 
   it('refetches after invalidateCachedShell() or with force: true', async () => {
+    setSessionHintCookie()
     const updated: ClientShellData = {
       ...SAMPLE_SHELL,
       user: { ...SAMPLE_SHELL.user, name: 'Yuki' },
@@ -202,16 +239,26 @@ describe('loadClientShell', () => {
     expect(fetchMock).toHaveBeenCalledTimes(3)
   })
 
-  it('swallows network errors and falls back to cached shell', async () => {
+  it('falls back to cached shell on network errors, non-OK responses, or invalid payloads', async () => {
     localStorage.setItem(SHELL_STORAGE_KEY, JSON.stringify(SAMPLE_SHELL))
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
+    expect(await loadClientShell()).toEqual(SAMPLE_SHELL)
 
-    const result = await loadClientShell()
-    expect(result).toEqual(SAMPLE_SHELL)
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({}, 500)))
+    expect(await loadClientShell({ force: true })).toEqual(SAMPLE_SHELL)
+
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse('bad')))
+    expect(await loadClientShell({ force: true })).toEqual(SAMPLE_SHELL)
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(jsonResponse({ data: { bad: true } }))
+    )
+    expect(await loadClientShell({ force: true })).toEqual(SAMPLE_SHELL)
   })
 })
 
-describe('applyTitleLogos', () => {
+describe('applyThemeToDocument and applyTitleLogos', () => {
   const mountLogo = () => {
     document.body.innerHTML = `
       <img
@@ -229,6 +276,30 @@ describe('applyTitleLogos', () => {
     ) as HTMLImageElement
   }
 
+  it('creates, updates, preserves, and removes #user-theme', () => {
+    applyThemeToDocument(document, SAMPLE_SHELL.appearance)
+    const style = document.getElementById('user-theme')
+    expect(style?.textContent).toBe(SAMPLE_SHELL.appearance.themeCss)
+
+    // Same CSS is a no-op
+    applyThemeToDocument(document, SAMPLE_SHELL.appearance)
+    expect(document.getElementById('user-theme')).toBe(style)
+
+    // Updated CSS replaces textContent in place
+    applyThemeToDocument(document, {
+      themeCss: ':root:root{color-scheme:dark}',
+      themeMode: 'dark',
+    })
+    expect(document.getElementById('user-theme')?.textContent).toBe(
+      ':root:root{color-scheme:dark}'
+    )
+    expect(document.documentElement.dataset.themeMode).toBe('dark')
+
+    // Empty CSS removes the style element
+    applyThemeToDocument(document, { themeCss: '', themeMode: 'dark' })
+    expect(document.getElementById('user-theme')).toBeNull()
+  })
+
   it('swaps to light src/srcset for light mode and reverts for dark mode', () => {
     const img = mountLogo()
     applyTitleLogos(document, 'light')
@@ -244,11 +315,11 @@ describe('applyTitleLogos', () => {
 
   it('respects prefers-color-scheme in system mode', () => {
     const img = mountLogo()
-    stubMatchMedia(true)
+    createMediaController(true)
     applyTitleLogos(document, 'system')
     expect(img.getAttribute('src')).toBe('/light.png')
 
-    stubMatchMedia(false)
+    createMediaController(false)
     applyTitleLogos(document, 'system')
     expect(img.getAttribute('src')).toBe('/dark.png')
   })
@@ -299,29 +370,60 @@ describe('syncHeaderAuth and syncPlayerDock', () => {
     )
   })
 
-  it('accepts safe relative and https avatar URLs and rejects protocol-relative URLs', () => {
+  it('handles missing avatar, canVerifyEmail: false, open preservation, and safe URL checks', () => {
+    // No slot is a no-op
+    syncHeaderAuth(document, SAMPLE_SHELL.user)
+
     document.body.innerHTML = '<div data-auth-slot></div>'
 
+    // Null avatar -> initials, canVerifyEmail: false -> 2 links
+    syncHeaderAuth(document, { ...SAMPLE_SHELL.user, avatar: null })
+    const initialMenu = document.querySelector<HTMLDetailsElement>(
+      'details[data-account-menu]'
+    )
+    expect(initialMenu?.querySelectorAll('a')).toHaveLength(2)
+    expect(initialMenu?.querySelector('summary')?.textContent).toBe('HS')
+
+    // Re-syncing identical user is a no-op (keeps exact node)
+    syncHeaderAuth(document, { ...SAMPLE_SHELL.user, avatar: null })
+    expect(document.querySelector('details[data-account-menu]')).toBe(
+      initialMenu
+    )
+
+    // Opening menu is preserved when user updates to relative avatar
+    if (initialMenu) initialMenu.open = true
     syncHeaderAuth(document, {
       ...SAMPLE_SHELL.user,
       avatar: '/media/avatar.webp',
     })
-    expect(
-      document.querySelector('[data-account-menu] img')?.getAttribute('src')
-    ).toBe('/media/avatar.webp')
+    const updatedMenu = document.querySelector<HTMLDetailsElement>(
+      'details[data-account-menu]'
+    )
+    expect(updatedMenu?.open).toBe(true)
+    expect(updatedMenu?.querySelector('img')?.getAttribute('src')).toBe(
+      '/media/avatar.webp'
+    )
 
+    // Protocol-relative and malformed URLs fall back to initials
     syncHeaderAuth(document, {
       ...SAMPLE_SHELL.user,
       avatar: '//evil.example/a.png',
     })
     expect(document.querySelector('[data-account-menu] img')).toBeNull()
-    expect(
-      document.querySelector('[data-account-menu] summary')?.textContent
-    ).toBe('HS')
+
+    syncHeaderAuth(document, {
+      ...SAMPLE_SHELL.user,
+      avatar: 'not a valid url',
+    })
+    expect(document.querySelector('[data-account-menu] img')).toBeNull()
   })
 
-  it('reverts account menu back to Sign in link when signed out', () => {
-    document.body.innerHTML = '<div data-auth-slot></div>'
+  it('reverts account menu back to Sign in link and keeps existing Sign in untouched', () => {
+    document.body.innerHTML =
+      '<div data-auth-slot><a id="existing" href="/login">Sign in</a></div>'
+    syncHeaderAuth(document, null, '/search?q=eva')
+    expect(document.getElementById('existing')).not.toBeNull()
+
     syncHeaderAuth(document, SAMPLE_SHELL.user, '/search?q=eva')
     expect(document.querySelector('details[data-account-menu]')).not.toBeNull()
 
@@ -334,7 +436,9 @@ describe('syncHeaderAuth and syncPlayerDock', () => {
     expect(link?.textContent).toContain('Sign in')
   })
 
-  it('syncs data-signed-in on [data-player-dock]', () => {
+  it('syncs data-signed-in on [data-player-dock] and no-ops when absent', () => {
+    syncPlayerDock(document, true)
+
     document.body.innerHTML =
       '<div data-player-dock data-signed-in="false"></div>'
     const dock = document.querySelector<HTMLElement>(
@@ -350,8 +454,8 @@ describe('syncHeaderAuth and syncPlayerDock', () => {
 })
 
 describe('initClientShell', () => {
-  it('applies cached shell, injects into astro:before-swap, and reconciles expiry', async () => {
-    stubMatchMedia(false)
+  it('applies cached shell, handles view transitions, page-load, and OS scheme changes', async () => {
+    const media = createMediaController(false)
     localStorage.setItem(SHELL_STORAGE_KEY, JSON.stringify(SAMPLE_SHELL))
     document.body.innerHTML = `
       <div data-auth-slot><a href="/login">Sign in</a></div>
@@ -371,6 +475,8 @@ describe('initClientShell', () => {
     )
 
     initClientShell()
+    // Idempotent second call
+    initClientShell()
 
     // Immediately hydrated from localStorage before /api/user/me resolves
     expect(document.getElementById('user-theme')?.textContent).toBe(
@@ -386,7 +492,10 @@ describe('initClientShell', () => {
       document.querySelector('[data-title-logo]')?.getAttribute('src')
     ).toBe('/light.png')
 
-    // Preserves shell into incoming document on astro:before-swap
+    // astro:before-swap without newDocument is a no-op
+    document.dispatchEvent(new Event('astro:before-swap'))
+
+    // Preserves shell into incoming document on astro:before-swap with `to`
     const incoming = document.implementation.createHTMLDocument('next')
     incoming.body.innerHTML = `
       <div data-auth-slot><a href="/login">Sign in</a></div>
@@ -427,5 +536,90 @@ describe('initClientShell', () => {
     expect(
       document.querySelector('[data-title-logo]')?.getAttribute('src')
     ).toBe('/dark.png')
+
+    // astro:page-load when confirmed anonymous keeps page anonymous
+    document.body.innerHTML = `
+      <div data-auth-slot><details data-account-menu></details></div>
+      <div data-player-dock data-signed-in="true"></div>
+      <img data-title-logo src="/light.png" data-dark-src="/dark.png" data-light-src="/light.png" />
+    `
+    document.dispatchEvent(new Event('astro:page-load'))
+    expect(document.querySelector('details[data-account-menu]')).toBeNull()
+    expect(
+      document.querySelector<HTMLElement>('[data-player-dock]')?.dataset
+        .signedIn
+    ).toBe('false')
+
+    // astro:before-swap & astro:page-load with appearance-only cache (no full shell)
+    clearCachedShell()
+    updateCachedAppearance({
+      themeCss: ':root:root{color-scheme:light}',
+      themeMode: 'system',
+    })
+    const appearanceDoc = document.implementation.createHTMLDocument('theme')
+    appearanceDoc.body.innerHTML =
+      '<img data-title-logo src="/dark.png" data-dark-src="/dark.png" data-light-src="/light.png" />'
+    const swapAppearance = new Event('astro:before-swap') as Event & {
+      newDocument: Document
+    }
+    swapAppearance.newDocument = appearanceDoc
+    document.dispatchEvent(swapAppearance)
+    expect(appearanceDoc.getElementById('user-theme')?.textContent).toBe(
+      ':root:root{color-scheme:light}'
+    )
+
+    // astro:page-load applies appearance-only cache when not confirmed anonymous
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
+    setSessionHintCookie()
+    document.body.innerHTML =
+      '<img data-title-logo src="/dark.png" data-dark-src="/dark.png" data-light-src="/light.png" />'
+    document.dispatchEvent(new Event('astro:page-load'))
+    expect(document.getElementById('user-theme')?.textContent).toBe(
+      ':root:root{color-scheme:light}'
+    )
+
+    // matchMedia change swaps title logos when themeMode === 'system'
+    media.setMatches(true)
+    media.triggerChange()
+    expect(
+      document.querySelector('[data-title-logo]')?.getAttribute('src')
+    ).toBe('/light.png')
+
+    // matchMedia change does NOT swap when themeMode === 'dark'
+    updateCachedAppearance({
+      themeCss: ':root:root{color-scheme:dark}',
+      themeMode: 'dark',
+    })
+    media.setMatches(false)
+    media.triggerChange()
+    expect(
+      document.querySelector('[data-title-logo]')?.getAttribute('src')
+    ).toBe('/light.png')
+
+    // astro:page-load reconciles fresh shell from server when signed in
+    clearCachedShell()
+    setSessionHintCookie()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(jsonResponse({ data: SAMPLE_SHELL }))
+    )
+    document.body.innerHTML = `
+      <div data-auth-slot><a href="/login">Sign in</a></div>
+      <div data-player-dock data-signed-in="false"></div>
+    `
+    document.dispatchEvent(new Event('astro:page-load'))
+    await vi.waitFor(() => {
+      expect(
+        document.querySelector('details[data-account-menu]')
+      ).not.toBeNull()
+    })
+
+    // astro:page-load with cached shell hydrates synchronously
+    document.body.innerHTML = `
+      <div data-auth-slot><a href="/login">Sign in</a></div>
+      <div data-player-dock data-signed-in="false"></div>
+    `
+    document.dispatchEvent(new Event('astro:page-load'))
+    expect(document.querySelector('details[data-account-menu]')).not.toBeNull()
   })
 })

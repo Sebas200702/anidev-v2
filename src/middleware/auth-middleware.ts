@@ -27,7 +27,14 @@ import {
 import { applyHtmlCache, isCacheableHtmlRequest } from '@middleware/html-cache'
 import { applyServerTiming } from '@middleware/request-timing'
 import { applySecurityHeaders } from '@middleware/security-headers'
-import { clearSession, hasAuthCookie } from '@middleware/session-cookies'
+import {
+  buildSessionHintCookie,
+  clearSession,
+  clearsSessionCookie,
+  hasAuthCookie,
+  hasSessionHintCookie,
+  setsSessionCookie,
+} from '@middleware/session-cookies'
 import { initAstroSentry } from '@lib/monitoring/sentry'
 import { runWithRequestTiming } from '@lib/observability/request-timing'
 import { userAppearanceService } from '@user/services/user-appearance'
@@ -43,6 +50,17 @@ const REQUEST_ID_PATTERN = /^[A-Za-z0-9._-]{1,64}$/
 
 /** Paths that never need a session, so no auth lookup is spent on them. */
 const SESSION_FREE_PREFIXES = ['/media/', '/og/', '/api/health', '/showcase']
+
+const appendSetCookie = <T>(response: T, cookie: string): T => {
+  if (!(response instanceof Response)) return response
+  const headers = new Headers(response.headers)
+  headers.append('Set-Cookie', cookie)
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  }) as T
+}
 
 /**
  * Populates `locals.user` and `locals.session` from auth cookies when present.
@@ -73,6 +91,33 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
   const startedAt = Date.now()
   const cookieHeader = context.request.headers.get('cookie')
   const hasCookie = hasAuthCookie(cookieHeader)
+  const hasHint = hasSessionHintCookie(cookieHeader)
+  const isCacheableHtml =
+    context.request.method === 'GET' &&
+    isCacheableHtmlRequest(pathname, cookieHeader)
+  const isSessionFree =
+    SESSION_FREE_PREFIXES.some((prefix) => pathname.startsWith(prefix)) ||
+    isCacheableHtml
+  let authChecked = false
+
+  const applySessionHint = <T>(response: T): T => {
+    if (!(response instanceof Response) || isCacheableHtml) return response
+    const secure = context.url.protocol === 'https:'
+    const setsNewSession = setsSessionCookie(response.headers)
+    if (setsNewSession) {
+      return appendSetCookie(response, buildSessionHintCookie(true, secure))
+    }
+    if (clearsSessionCookie(response.headers)) {
+      return appendSetCookie(response, buildSessionHintCookie(false, secure))
+    }
+    if (context.locals.user && !hasHint) {
+      return appendSetCookie(response, buildSessionHintCookie(true, secure))
+    }
+    if (hasHint && authChecked && !isSessionFree && !context.locals.user) {
+      return appendSetCookie(response, buildSessionHintCookie(false, secure))
+    }
+    return response
+  }
 
   const finish = <T>(response: T): T => {
     const status = response instanceof Response ? response.status : 'unknown'
@@ -87,7 +132,8 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
       },
       'request'
     )
-    const cached = applyHtmlCache(response, {
+    const hinted = applySessionHint(response)
+    const cached = applyHtmlCache(hinted, {
       method: context.request.method,
       pathname,
       hasAuthCookie: hasCookie,
@@ -116,11 +162,13 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
     return finish(await next())
   }
 
-  const isSessionFree =
-    SESSION_FREE_PREFIXES.some((prefix) => pathname.startsWith(prefix)) ||
-    (context.request.method === 'GET' &&
-      isCacheableHtmlRequest(pathname, cookieHeader))
-  if (isSessionFree || !hasCookie) {
+  if (isSessionFree) {
+    clearSession(context.locals)
+    return finish(await next())
+  }
+
+  authChecked = true
+  if (!hasCookie) {
     clearSession(context.locals)
     return finish(await next())
   }

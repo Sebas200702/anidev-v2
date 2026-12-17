@@ -11,6 +11,7 @@ import type {
 } from './types'
 
 export const SHELL_STORAGE_KEY = 'anidev:shell:v1'
+export const SESSION_HINT_COOKIE = 'anidev_signed_in'
 const THEME_STYLE_ID = 'user-theme'
 
 let cachedShell: ClientShellData | null | undefined
@@ -95,6 +96,15 @@ export const readCachedAppearance = (): ClientShellAppearance | null => {
   return null
 }
 
+/** True when the lightweight `anidev_signed_in` session hint cookie is set. */
+export const hasSessionHintCookie = (): boolean => {
+  if (typeof document === 'undefined') return false
+  return document.cookie.split(';').some((entry) => {
+    const [name, value] = entry.trim().split('=')
+    return name === SESSION_HINT_COOKIE && Boolean(value)
+  })
+}
+
 /** True when `/api/user/me` confirmed the visitor is anonymous (`data: null`). */
 export const hasConfirmedAnonymous = (): boolean =>
   hasFetched && cachedShell === null
@@ -109,6 +119,11 @@ export const loadClientShell = (options?: {
   if (!options?.force) {
     if (inFlight) return inFlight
     if (hasFetched) return Promise.resolve(cachedShell ?? null)
+    if (!hasSessionHintCookie() && !readCachedShell()) {
+      cachedShell = null
+      hasFetched = true
+      return Promise.resolve(null)
+    }
   }
 
   const request = (async (): Promise<ClientShellData | null> => {
@@ -152,6 +167,11 @@ export const clearCachedShell = (): void => {
   if (typeof document !== 'undefined') {
     document.getElementById(THEME_STYLE_ID)?.remove()
     delete document.documentElement.dataset.themeMode
+    try {
+      document.cookie = `${SESSION_HINT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`
+    } catch {
+      // Ignore cookie write errors in restricted contexts.
+    }
   }
 }
 

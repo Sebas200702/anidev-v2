@@ -98,7 +98,7 @@ const buildAccountMenu = (
 ): HTMLDetailsElement => {
   const query = `?callbackURL=${encodeURIComponent(returnTo)}`
   const details = doc.createElement('details')
-  details.setAttribute('data-account-menu', '')
+  details.dataset.accountMenu = ''
   details.dataset.accountUserKey = userKey
   details.className = 'group/account relative'
 
@@ -188,11 +188,11 @@ const buildAccountMenu = (
 
   const signOutBtn = doc.createElement('button')
   signOutBtn.type = 'button'
-  signOutBtn.setAttribute('data-sign-out', '')
+  signOutBtn.dataset.signOut = ''
   signOutBtn.className = ITEM_CLASS
 
   const signOutLabel = doc.createElement('span')
-  signOutLabel.setAttribute('data-sign-out-label', '')
+  signOutLabel.dataset.signOutLabel = ''
   signOutLabel.setAttribute('aria-live', 'polite')
   signOutLabel.textContent = 'Sign out'
 
