@@ -3,6 +3,7 @@
  *
  * @module domains/player/utils/prefs-sections/constants
  */
+import type { KeyAction } from '@player/types'
 
 /** Identifier of a preferences section. */
 export type PrefsSectionId =
@@ -33,6 +34,8 @@ export const PREFS_SECTIONS: readonly PrefsSection[] = [
 export interface ShortcutRow {
   label: string
   keys: readonly string[]
+  /** Actions of the last keys, in order: the viewer may have changed them. */
+  actions?: readonly KeyAction[]
 }
 
 /** Shortcuts of the episode player, mirroring `engines/episode/shortcuts`. */
@@ -43,28 +46,40 @@ export const SHORTCUT_GROUPS: readonly {
   {
     title: 'Playback',
     rows: [
-      { label: 'Play / pause', keys: ['Space', 'K'] },
-      { label: 'Rewind / forward 10 s', keys: ['J', 'L'] },
+      { label: 'Play / pause', keys: ['Space', 'K'], actions: ['toggle'] },
+      {
+        label: 'Jump back / forward',
+        keys: ['J', 'L'],
+        actions: ['back', 'forward'],
+      },
       { label: 'Rewind / forward 5 s', keys: ['←', '→'] },
       { label: 'Volume', keys: ['↑', '↓'] },
-      { label: 'Mute', keys: ['M'] },
-      { label: 'Speed − / +', keys: ['<', '>'] },
+      { label: 'Mute', keys: ['M'], actions: ['mute'] },
+      {
+        label: 'Speed − / +',
+        keys: ['<', '>'],
+        actions: ['slower', 'faster'],
+      },
       { label: 'Jump to %', keys: ['0 – 9'] },
     ],
   },
   {
     title: 'Queue and tracks',
     rows: [
-      { label: 'Next / previous', keys: ['N', 'Shift+N'] },
-      { label: 'Skip segment', keys: ['S'] },
-      { label: 'Subtitles', keys: ['C'] },
+      {
+        label: 'Next / previous',
+        keys: ['N', 'Shift+N'],
+        actions: ['next', 'previous'],
+      },
+      { label: 'Skip segment', keys: ['S'], actions: ['skip'] },
+      { label: 'Subtitles', keys: ['C'], actions: ['subtitles'] },
     ],
   },
   {
     title: 'Window',
     rows: [
-      { label: 'Fullscreen', keys: ['F'] },
-      { label: 'Picture in picture', keys: ['P'] },
+      { label: 'Fullscreen', keys: ['F'], actions: ['fullscreen'] },
+      { label: 'Picture in picture', keys: ['P'], actions: ['pip'] },
       { label: 'Move mini player', keys: ['Alt+arrows'] },
       { label: 'Reorder in queue', keys: ['Alt+↑↓'] },
     ],

@@ -58,7 +58,10 @@ export const useGlobalShortcuts = (): void => {
     const onKeyDown = (event: KeyboardEvent) => {
       const kind = selectCurrentItem(playerStore.getState())?.kind
       if (!kind || !KINDS.has(kind)) return
-      const action = resolveShortcut(event)
+      const action = resolveShortcut(
+        event,
+        playerStore.getState().prefs.controls
+      )
       if (!action) return
       event.preventDefault()
       runShortcut(action, buildContext())

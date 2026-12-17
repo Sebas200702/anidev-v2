@@ -1,0 +1,68 @@
+---
+/**
+ * ShortcutsPanel — the key of each action of the player.
+ *
+ * @module domains/settings/components/shortcuts-panel
+ */
+import { DEFAULT_KEYS } from '@player/default-extras'
+import type { KeyAction } from '@player/types'
+import { formatKey } from '@player/utils/prefs-sections'
+import { PanelRow } from '@settings/components/panel-row'
+import {
+  IconBadgeCc,
+  IconGauge,
+  IconMaximize,
+  IconPictureInPicture,
+  IconPlayerPlay,
+  IconPlayerSkipForward,
+  IconPlayerTrackNext,
+  IconPlayerTrackPrev,
+  IconRewindBackward10,
+  IconRewindForward10,
+  IconPlayerTrackPrevFilled,
+  IconVolumeOff,
+} from '@tabler/icons-react'
+
+const ROWS = [
+  ['toggle', 'Play or pause', IconPlayerPlay],
+  ['back', 'Jump back', IconRewindBackward10],
+  ['forward', 'Jump forward', IconRewindForward10],
+  ['next', 'Next', IconPlayerTrackNext],
+  ['previous', 'Previous', IconPlayerTrackPrev],
+  ['skip', 'Skip the opening or ending', IconPlayerSkipForward],
+  ['subtitles', 'Subtitles', IconBadgeCc],
+  ['mute', 'Mute', IconVolumeOff],
+  ['fullscreen', 'Full screen', IconMaximize],
+  ['pip', 'Floating window', IconPictureInPicture],
+  ['slower', 'Slower', IconPlayerTrackPrevFilled],
+  ['faster', 'Faster', IconGauge],
+] as const satisfies readonly (readonly [KeyAction, string, unknown])[]
+---
+
+<section data-shortcuts-panel class="mt-9">
+  <h2 class="font-heading border-border-strong border-b-2 pb-2 text-lg font-bold">Keys</h2>
+  {
+    ROWS.map(([action, label, icon]) => (
+      <PanelRow icon={icon} title={label}>
+        <button
+          type="button"
+          data-shortcut={action}
+          aria-label={`${label}: change the key`}
+          class="font-label rounded-editorial border-border-strong bg-surface-raised hover:border-focus focus-visible:outline-focus data-listening:border-focus data-listening:text-focus min-h-11 min-w-28 cursor-pointer border-2 border-b-4 px-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          {formatKey(DEFAULT_KEYS[action])}
+        </button>
+      </PanelRow>
+    ))
+  }
+  <p class="text-on-surface-muted mt-4 text-sm">
+    Space, the arrows and the numbers always work. A key you give to another action changes places with it.
+  </p>
+</section>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initShortcutsPanel } from './script'
+
+  mountOnPage('[data-shortcuts-panel]', initShortcutsPanel)
+</script>

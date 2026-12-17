@@ -3,6 +3,11 @@
  *
  * @module domains/player/constants
  */
+import {
+  DEFAULT_CONTROLS,
+  DEFAULT_LANGUAGE_PREFS,
+  DEFAULT_QUEUE_PREFS,
+} from './default-extras'
 import { DEFAULT_FILTER_SETTINGS } from './filters/constants'
 import type { PlayerPrefs, SubtitleStyle } from './types'
 
@@ -61,6 +66,9 @@ export const DEFAULT_PREFS: PlayerPrefs = {
     resume: 'auto',
     autoEnqueueNext: true,
     skipSegments: 'button',
+    skipEndings: 'button',
+    skipRecaps: 'button',
+    mobileQuality: 'same',
   },
   subtitles: DEFAULT_SUBTITLE_STYLE,
   floatOnScroll: false,
@@ -73,8 +81,9 @@ export const DEFAULT_PREFS: PlayerPrefs = {
     kinds: ['episode', 'music', 'manga'],
     onLeave: 'stop',
   },
-  queue: { isCombined: true, addAs: 'last', isKept: false },
-  language: { preferred: 'auto', fallback: 'auto', audio: 'sub' },
+  queue: DEFAULT_QUEUE_PREFS,
+  language: DEFAULT_LANGUAGE_PREFS,
+  controls: DEFAULT_CONTROLS,
   enhance: DEFAULT_FILTER_SETTINGS,
 }
 

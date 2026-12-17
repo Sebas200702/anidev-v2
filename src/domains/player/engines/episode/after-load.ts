@@ -3,6 +3,7 @@
  *
  * @module domains/player/engines/episode/after-load
  */
+import { isOnMobileData } from '@player/utils/connection'
 import type { EpisodeContext } from './context'
 import { buildChapterCues } from './chapters'
 import { mergeQualityOptions, resolveQuality } from './quality'
@@ -38,7 +39,9 @@ export const applyQuality = (
   if (ctx.heights.length > 0) known = ctx.heights
   else if (own) known = [own]
   const options = mergeQualityOptions(known, ctx.playing?.alternativeQualities)
-  const pref = ctx.getPrefs().video.quality
+  const { quality, mobileQuality } = ctx.getPrefs().video
+  const pref =
+    mobileQuality !== 'same' && isOnMobileData() ? mobileQuality : quality
   const resolved = choice ?? resolveQuality(pref, options)
   patchSession({
     qualityOptions: options,

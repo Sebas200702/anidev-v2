@@ -7,7 +7,6 @@
  * go through the playback controls; previous and next are queue commands.
  */
 import { dispatch } from '@player/commands'
-import { SEEK_LONG_SECONDS } from '@player/constants'
 import type { PlaybackControls } from '@player/services/coordinator'
 import { getCurrentUid } from '@player/services/queue'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -45,6 +44,7 @@ export const createMediaSession = (deps: MediaSessionDeps): (() => void) => {
   const createMetadata =
     deps.createMetadata ?? ((init) => new MediaMetadata(init))
   const { controls } = deps
+  const getJump = () => playerStore.getState().prefs.controls.jumpSeconds
   const seekBy = (seconds: number) =>
     controls.seek(
       Math.max(
@@ -61,9 +61,8 @@ export const createMediaSession = (deps: MediaSessionDeps): (() => void) => {
     seekto: ({ seekTime }) => {
       if (seekTime !== undefined && seekTime !== null) controls.seek(seekTime)
     },
-    seekbackward: ({ seekOffset }) =>
-      seekBy(-(seekOffset ?? SEEK_LONG_SECONDS)),
-    seekforward: ({ seekOffset }) => seekBy(seekOffset ?? SEEK_LONG_SECONDS),
+    seekbackward: ({ seekOffset }) => seekBy(-(seekOffset ?? getJump())),
+    seekforward: ({ seekOffset }) => seekBy(seekOffset ?? getJump()),
     nexttrack: () => dispatch({ type: 'next', reason: 'user' }),
     previoustrack: () =>
       dispatch({

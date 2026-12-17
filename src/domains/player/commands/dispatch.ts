@@ -24,8 +24,16 @@ const applyToStore = (command: PlayerCommand): void => {
     if (queue === state.queue) return state
     const uid = getCurrentUid(queue) ?? null
     if (uid === state.playback.uid) return { queue }
-    const playback = createPlayback(uid ?? undefined, 0, 'loading')
-    return { queue, playback: { ...playback, rate: state.playback.rate } }
+    const kind = queue.items[uid ?? '']?.kind
+    // Songs and trailers do not inherit the speed of an episode.
+    const isSameKind =
+      kind === state.queue.items[state.playback.uid ?? '']?.kind
+    const startRate = kind === 'episode' ? state.prefs.controls.rate : 1
+    const rate = isSameKind ? state.playback.rate : startRate
+    return {
+      queue,
+      playback: createPlayback(uid ?? undefined, 0, 'loading', rate),
+    }
   })
 }
 

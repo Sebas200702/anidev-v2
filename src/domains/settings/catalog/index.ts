@@ -16,6 +16,7 @@ import {
   IconUserCircle,
 } from '@tabler/icons-react'
 import { episodesPage, picturePage } from './pages/anime'
+import { controlsPage, shortcutsPage } from './pages/controls'
 import { languagePage } from './pages/language'
 import { lyricsPage } from './pages/lyrics'
 import { lightPage, pagesPage } from './pages/manga'
@@ -38,7 +39,11 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
   { title: 'You', icon: IconUserCircle, pages: [profilePage] },
   { title: 'Appearance', icon: IconPalette, pages: [themePage, displayPage] },
   { title: 'Language', icon: IconLanguage, pages: [languagePage] },
-  { title: 'Player', icon: IconPlayerPlay, pages: [queuePage, miniPage] },
+  {
+    title: 'Player',
+    icon: IconPlayerPlay,
+    pages: [queuePage, miniPage, controlsPage, shortcutsPage],
+  },
   {
     title: 'Anime',
     icon: IconDeviceTv,

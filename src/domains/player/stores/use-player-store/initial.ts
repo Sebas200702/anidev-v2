@@ -26,6 +26,8 @@ export const createPlayback = (
 
 /** Builds the state from `localStorage` (defaults when unavailable). */
 export const createInitialState = (): PlayerState => {
+  const prefs = readPrefs()
+  const { startVolume, rate } = prefs.controls
   const snapshot = readQueueSnapshot()
   const queue = snapshot?.queue ?? createQueueState()
   return {
@@ -33,9 +35,11 @@ export const createInitialState = (): PlayerState => {
     playback: createPlayback(
       getCurrentUid(queue),
       snapshot?.position ?? 0,
-      'paused'
+      'paused',
+      // Songs and trailers start at the normal speed.
+      queue.items[getCurrentUid(queue) ?? '']?.kind === 'episode' ? rate : 1
     ),
     ui: { layerMode: 'hidden', isQueueOpen: false },
-    prefs: readPrefs(),
+    prefs: startVolume === 'last' ? prefs : { ...prefs, volume: startVolume },
   }
 }

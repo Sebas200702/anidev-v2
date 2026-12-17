@@ -16,9 +16,13 @@ import type { PlayerPrefs } from '@player/types'
 import { sanitizeSubtitleStyle } from '@player/utils/subtitle-style'
 import { sanitizeEnhance } from './enhance-prefs'
 import {
+  sanitizeControls,
   sanitizeLanguagePrefs,
   sanitizeMiniUse,
+  sanitizeMobileQuality,
+  sanitizeQuality,
   sanitizeQueuePrefs,
+  sanitizeSkips,
 } from './extra-prefs'
 
 type Raw = Record<string, unknown>
@@ -62,19 +66,10 @@ export const sanitizePrefs = (input: unknown): PlayerPrefs => {
     ),
     floatOnScroll: pickBoolean(raw.floatOnScroll, defaults.floatOnScroll),
     video: {
-      quality: {
-        mode: pickOneOf(
-          quality.mode,
-          ['auto', 'max', 'fixed'],
-          defaults.video.quality.mode
-        ),
-        height: pickNumber(
-          quality.height,
-          defaults.video.quality.height,
-          1,
-          8640
-        ),
-      },
+      quality: sanitizeQuality(quality),
+      mobileQuality: video.mobileQuality
+        ? sanitizeMobileQuality(video.mobileQuality)
+        : defaults.video.mobileQuality,
       resume: pickOneOf(
         video.resume,
         ['auto', 'start', 'ask'],
@@ -84,13 +79,10 @@ export const sanitizePrefs = (input: unknown): PlayerPrefs => {
         video.autoEnqueueNext,
         defaults.video.autoEnqueueNext
       ),
-      skipSegments: pickOneOf(
-        video.skipSegments,
-        ['never', 'button', 'auto'],
-        defaults.video.skipSegments
-      ),
+      ...sanitizeSkips(video),
     },
     subtitles: sanitizeSubtitleStyle(subtitles),
+    controls: sanitizeControls(asRecord(raw.controls)),
     queue: sanitizeQueuePrefs(asRecord(raw.queue)),
     language: sanitizeLanguagePrefs(asRecord(raw.language)),
     mini: {

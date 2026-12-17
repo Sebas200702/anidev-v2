@@ -32,3 +32,34 @@ export interface LanguagePrefs {
   /** What an episode starts with when it has both. */
   audio: 'sub' | 'dub'
 }
+
+/** Actions of the keyboard whose key can be chosen. */
+export type KeyAction =
+  | 'toggle'
+  | 'back'
+  | 'forward'
+  | 'next'
+  | 'previous'
+  | 'skip'
+  | 'subtitles'
+  | 'mute'
+  | 'fullscreen'
+  | 'pip'
+  | 'slower'
+  | 'faster'
+
+/** Controls shared by episodes, songs and trailers. */
+export interface ControlsPrefs {
+  /** Speed an episode starts with. */
+  rate: number
+  /** Seconds of a jump. */
+  jumpSeconds: number
+  /** Idle time before the fullscreen controls hide; 0 keeps them. */
+  hideAfterSeconds: number
+  /** `last`, or the volume (0-1) of each visit. */
+  startVolume: 'last' | number
+  pauseOnHidden: boolean
+  hasShortcuts: boolean
+  /** Keys the viewer changed, by action. */
+  keys: Partial<Record<KeyAction, string>>
+}

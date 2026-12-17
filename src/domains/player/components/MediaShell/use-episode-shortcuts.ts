@@ -67,7 +67,10 @@ export const useEpisodeShortcuts = (): void => {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (selectCurrentItem(playerStore.getState())?.kind !== 'episode') return
-      const action = resolveShortcut(event)
+      const action = resolveShortcut(
+        event,
+        playerStore.getState().prefs.controls
+      )
       if (!action) return
       event.preventDefault()
       runShortcut(action, buildContext())

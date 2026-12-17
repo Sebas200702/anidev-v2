@@ -127,7 +127,7 @@ The page is public at `/preferences/:page`. Each phase ends with the page workin
 | P3  | What already exists: player, subtitles, music, lyrics, manga reader, theme (also for visitors), profile, searches | done, waiting for the user's test |
 | P4  | Password, open sessions and unlinking accounts                                                                    | done, waiting for the user's test |
 | P5  | Preferred language, subtitled or dubbed, queue and mini player                                                    | done, waiting for the user's test |
-| P6  | Controls, shortcuts, data and battery, endings and recaps                                                         | pending                           |
+| P6  | Controls, shortcuts, data and battery, endings and recaps                                                         | done, waiting for the user's test |
 | P7  | Home sections, cards, spoilers, hidden titles, lists, titles in other languages                                   | pending                           |
 
 ## Log
@@ -150,3 +150,5 @@ The page is public at `/preferences/:page`. Each phase ends with the page workin
 - L16: without the mini player, only what the viewer leaves behind by changing page is hidden. Something started from a card still shows it: it has no other controls.
 - L17: with one queue per kind, the queues put aside last until the page is reloaded. Keeping the queue after closing is off by default, so a new tab still starts empty.
 - L18: left out of the queue until they do something: repeats, what playing something else does, the wait before an episode, "still there" and what happens when nothing is left.
+- L19 (2026-12-17): "Sigue con controles" (P6). Endings and recaps take the choice the openings had until now. A song or trailer starts at normal speed; the chosen speed is for episodes.
+- L20: left out of P6 until they do something: holding to play faster, starting in full screen, a floating window on changing tabs, the wait before the next episode and, for songs and manga, mobile data and battery.

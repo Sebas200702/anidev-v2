@@ -65,6 +65,7 @@ export type SettingsPreviewKind =
 export type SettingsPanel =
   | 'profile'
   | 'theme'
+  | 'shortcuts'
   | 'security'
   | 'privacy'
   | 'data'

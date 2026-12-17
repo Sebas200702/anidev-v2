@@ -35,6 +35,7 @@ import { useGlobalShortcuts } from './use-global-shortcuts'
 import { useIsFullscreen } from './use-fullscreen'
 import { readUpcomingEpisodes } from '@player/utils/next-episode'
 import { readChapterSeed } from '@player/utils/next-chapter'
+import { usePauseOnHidden } from './use-pause-on-hidden'
 import { useNextChapterEnqueue } from './use-next-chapter-enqueue'
 import { useNextEpisodeEnqueue } from './use-next-enqueue'
 import { useTrailerMetaLookup } from './use-trailer-meta'
@@ -53,6 +54,7 @@ export function MediaShell() {
   useShellRuntime(surfaceRef)
   useEpisodeShortcuts()
   useGlobalShortcuts()
+  usePauseOnHidden()
   useTrailerMetaLookup()
   const dock = useDock()
   const isFullscreen = useIsFullscreen()

@@ -26,6 +26,7 @@ export const loadPanel = async (
     const props = await loadThemeSettings(user?.id)
     return { kind, props: { ...props, userId: user?.id } } as const
   }
+  if (kind === 'shortcuts') return { kind } as const
   if (kind === 'data') {
     return { kind, props: { isSignedIn: Boolean(user) } } as const
   }

@@ -4,7 +4,12 @@
  * @module domains/player/types/prefs
  */
 import type { FilterSettings } from '@player/filters/types'
-import type { LanguagePrefs, MiniUsePrefs, QueuePrefs } from './extra-prefs'
+import type {
+  ControlsPrefs,
+  LanguagePrefs,
+  MiniUsePrefs,
+  QueuePrefs,
+} from './extra-prefs'
 
 /**
  * Preferred video quality: automatic ABR, the highest one available, or a
@@ -71,8 +76,12 @@ interface VideoPrefs {
   resume: ResumePref
   /** Enqueue the next episode when an episode starts (E14). */
   autoEnqueueNext: boolean
-  /** Behaviour at openings and endings. */
+  /** Behaviour at openings, at endings and at recaps. */
   skipSegments: SkipSegmentsPref
+  skipEndings: SkipSegmentsPref
+  skipRecaps: SkipSegmentsPref
+  /** Replaces `quality` on mobile data. */
+  mobileQuality: QualityPref | 'same'
 }
 
 /** All persisted player preferences. */
@@ -89,6 +98,7 @@ export interface PlayerPrefs {
   mini: MiniPrefs
   queue: QueuePrefs
   language: LanguagePrefs
+  controls: ControlsPrefs
   /** Image enhancement (MEJORA); everything is off by default. */
   enhance: FilterSettings
 }

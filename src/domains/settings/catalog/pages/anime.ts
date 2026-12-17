@@ -11,15 +11,43 @@ import {
   IconHistory,
   IconPlayerPlay,
   IconPlayerSkipForward,
+  IconPlayerTrackNext,
+  IconRepeat,
+  IconAntennaBars3,
   IconWand,
 } from '@tabler/icons-react'
 import { option, segments, select, toggle } from '../build'
-import type { SettingsPage } from '../types'
+import type { IconComponent } from '@components/icon'
+import type { Setting, SettingsPage } from '../types'
 
 const { video, enhance } = DEFAULT_PREFS
 
 const preset = (id: string, label: string) =>
   option({ enabled: true, preset: id }, label)
+
+const skip = (
+  key: 'skipSegments' | 'skipEndings' | 'skipRecaps',
+  label: string,
+  icon: IconComponent
+): Setting => ({
+  path: `player.video.${key}`,
+  label,
+  icon,
+  control: segments(
+    option('never', 'Play', IconPlayerPlay),
+    option('button', 'Button', IconHandClick),
+    option('auto', 'Skip', IconPlayerSkipForward)
+  ),
+  fallback: video[key],
+})
+
+const QUALITIES = [
+  option({ mode: 'auto' }, 'Auto'),
+  option({ mode: 'max' }, 'Highest'),
+  ...[1080, 720, 480, 360].map((height) =>
+    option({ mode: 'fixed', height }, `${height}p`)
+  ),
+]
 
 export const episodesPage: SettingsPage = {
   slug: 'episodes',
@@ -40,17 +68,9 @@ export const episodesPage: SettingsPage = {
           ),
           fallback: video.resume,
         },
-        {
-          path: 'player.video.skipSegments',
-          label: 'Openings and endings',
-          icon: IconPlayerSkipForward,
-          control: segments(
-            option('never', 'Play', IconPlayerPlay),
-            option('button', 'Button', IconHandClick),
-            option('auto', 'Skip', IconPlayerSkipForward)
-          ),
-          fallback: video.skipSegments,
-        },
+        skip('skipSegments', 'Openings', IconPlayerSkipForward),
+        skip('skipEndings', 'Endings', IconPlayerTrackNext),
+        skip('skipRecaps', 'Recaps', IconRepeat),
       ],
     },
   ],
@@ -68,14 +88,16 @@ export const picturePage: SettingsPage = {
           path: 'player.video.quality',
           label: 'Quality',
           icon: IconBadgeHd,
-          control: select(
-            option({ mode: 'auto' }, 'Auto'),
-            option({ mode: 'max' }, 'Highest'),
-            ...[1080, 720, 480, 360].map((height) =>
-              option({ mode: 'fixed', height }, `${height}p`)
-            )
-          ),
+          control: select(...QUALITIES),
           fallback: { ...video.quality },
+        },
+        {
+          path: 'player.video.mobileQuality',
+          label: 'On mobile data',
+          hint: 'Only where the browser tells it, such as Chrome on Android.',
+          icon: IconAntennaBars3,
+          control: select(option('same', 'The same'), ...QUALITIES),
+          fallback: 'same',
         },
         {
           path: 'player.enhance',

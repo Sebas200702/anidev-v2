@@ -14,6 +14,7 @@ import { PrivacyPanel } from '@settings/components/privacy-panel'
 import { ProfilePanel } from '@settings/components/profile-panel'
 import { SecurityPanel } from '@settings/components/security-panel'
 import { SettingsPage } from '@settings/components/settings-page'
+import { ShortcutsPanel } from '@settings/components/shortcuts-panel'
 import { ThemePanel } from '@settings/components/theme-panel'
 import { loadPanel } from '@settings/services/settings-panel'
 
@@ -42,6 +43,7 @@ Astro.response.headers.set('Cache-Control', 'private, no-store')
       {panel?.kind === 'profile' && <ProfilePanel {...panel.props} />}
       {panel?.kind === 'security' && <SecurityPanel {...panel.props} />}
       {panel?.kind === 'privacy' && <PrivacyPanel {...panel.props} />}
+      {panel?.kind === 'shortcuts' && <ShortcutsPanel />}
       {panel?.kind === 'data' && <DataPanel {...panel.props} />}
     </Fragment>
   </SettingsPage>
