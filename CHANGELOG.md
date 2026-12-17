@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.58.1](https://github.com/Sebas200702/anidev-v2/compare/v0.58.0...v0.58.1) (2026-12-17)
+
+### Bug Fixes
+
+- **auth:** re-fetch /api/user/me when session hint cookie appears and reload on sign-in link ([76f8992](https://github.com/Sebas200702/anidev-v2/commit/76f8992d2ab81bc9e6a56dcbc93a13968f85a98e))
+
 ## [0.58.0](https://github.com/Sebas200702/anidev-v2/compare/v0.57.0...v0.58.0) (2026-12-17)
 
 ### Features
