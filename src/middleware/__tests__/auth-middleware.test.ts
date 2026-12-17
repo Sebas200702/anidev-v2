@@ -24,9 +24,10 @@ vi.mock('@config/env', () => ({
   },
 }))
 
-const { resolveAuthActor, isPublicRoute } = vi.hoisted(() => ({
+const { resolveAuthActor, isPublicRoute, getLook } = vi.hoisted(() => ({
   resolveAuthActor: vi.fn(),
   isPublicRoute: vi.fn(),
+  getLook: vi.fn(),
 }))
 const { redis } = vi.hoisted(() => ({
   redis: {
@@ -41,6 +42,9 @@ vi.mock('@lib/cache/client', () => ({ redis }))
 
 vi.mock('@auth/middleware', () => ({ resolveAuthActor }))
 vi.mock('@config/public-routes', () => ({ isPublicRoute }))
+vi.mock('@user/services/user-appearance', () => ({
+  userAppearanceService: { getLook },
+}))
 
 const { loggerInfo } = vi.hoisted(() => ({ loggerInfo: vi.fn() }))
 vi.mock('@utils/logger-util', () => ({
@@ -63,6 +67,7 @@ const ctx = (pathname: string, cookie: string | null) => ({
 
 beforeEach(() => {
   vi.clearAllMocks()
+  getLook.mockResolvedValue({ themeCss: '', themeMode: 'dark' })
 })
 
 describe('onRequest', () => {
@@ -75,24 +80,87 @@ describe('onRequest', () => {
     expect(response.headers.get('Server-Timing')).toMatch(/^app;dur=\d+\.\d$/)
   })
 
-  it('edge-caches anonymous catalog HTML but never a session request', async () => {
+  it('edge-caches catalog HTML for both anonymous and signed-in requests and skips session resolution', async () => {
     const page = () =>
       new Response('<html></html>', {
         headers: { 'content-type': 'text/html' },
       })
-    resolveAuthActor.mockResolvedValue({ user: { id: 1 }, session: {} })
 
     const anonymous = (await (onRequest as Middleware)(
       ctx('/', null),
       page
     )) as Response
-    const signedIn = (await (onRequest as Middleware)(
-      ctx('/', 'session_token=abc'),
+    const signedInHomeCtx = ctx('/', 'session_token=abc')
+    const signedInHome = (await (onRequest as Middleware)(
+      signedInHomeCtx,
+      page
+    )) as Response
+    const signedInAnimeCtx = ctx('/anime/1', 'session_token=abc')
+    const signedInAnime = (await (onRequest as Middleware)(
+      signedInAnimeCtx,
       page
     )) as Response
 
     expect(anonymous.headers.get('Cache-Control')).toContain('s-maxage=3600')
-    expect(signedIn.headers.get('Cache-Control')).toBe('private, no-store')
+    expect(signedInHome.headers.get('Cache-Control')).toContain('s-maxage=3600')
+    expect(signedInAnime.headers.get('Cache-Control')).toContain(
+      's-maxage=3600'
+    )
+    expect(signedInHomeCtx.locals.user).toBeNull()
+    expect(signedInAnimeCtx.locals.user).toBeNull()
+    expect(resolveAuthActor).not.toHaveBeenCalled()
+    expect(getLook).not.toHaveBeenCalled()
+  })
+
+  it.each(['/search/anime', '/onboarding/profile', '/manga/1/chapter/1'])(
+    'resolves session and stamps private, no-store for signed-in %s',
+    async (pathname) => {
+      const page = () =>
+        new Response('<html></html>', {
+          headers: { 'content-type': 'text/html' },
+        })
+      resolveAuthActor.mockResolvedValue({
+        user: { id: 'u1' },
+        session: { id: 's1' },
+      })
+      getLook.mockResolvedValue({
+        themeCss: ':root{}',
+        themeMode: 'light',
+        avatar: '/media/a.webp',
+      })
+      const context = ctx(pathname, 'session_token=abc')
+
+      const response = (await (onRequest as Middleware)(
+        context,
+        page
+      )) as Response
+
+      expect(resolveAuthActor).toHaveBeenCalled()
+      expect(getLook).toHaveBeenCalledWith('u1')
+      expect(context.locals.user).toEqual({ id: 'u1' })
+      expect(response.headers.get('Cache-Control')).toBe('private, no-store')
+    }
+  )
+
+  it('resolves session and does not public-cache manga detail with manga-language cookie', async () => {
+    const page = () =>
+      new Response('<html></html>', {
+        headers: { 'content-type': 'text/html' },
+      })
+    resolveAuthActor.mockResolvedValue({
+      user: { id: 'u1' },
+      session: { id: 's1' },
+    })
+    const context = ctx('/manga/1/slug', 'session_token=abc; manga-language=en')
+
+    const response = (await (onRequest as Middleware)(
+      context,
+      page
+    )) as Response
+
+    expect(resolveAuthActor).toHaveBeenCalled()
+    expect(context.locals.user).toEqual({ id: 'u1' })
+    expect(response.headers.get('Cache-Control')).toBe('private, no-store')
   })
 
   it('clears the session and skips resolution on login', async () => {

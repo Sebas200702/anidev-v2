@@ -24,7 +24,7 @@ import {
   getClientIp,
   resolveRateLimit,
 } from '@middleware/rate-limit'
-import { applyHtmlCache } from '@middleware/html-cache'
+import { applyHtmlCache, isCacheableHtmlRequest } from '@middleware/html-cache'
 import { applyServerTiming } from '@middleware/request-timing'
 import { applySecurityHeaders } from '@middleware/security-headers'
 import { clearSession, hasAuthCookie } from '@middleware/session-cookies'
@@ -116,9 +116,10 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
     return finish(await next())
   }
 
-  const isSessionFree = SESSION_FREE_PREFIXES.some((prefix) =>
-    pathname.startsWith(prefix)
-  )
+  const isSessionFree =
+    SESSION_FREE_PREFIXES.some((prefix) => pathname.startsWith(prefix)) ||
+    (context.request.method === 'GET' &&
+      isCacheableHtmlRequest(pathname, cookieHeader))
   if (isSessionFree || !hasCookie) {
     clearSession(context.locals)
     return finish(await next())
