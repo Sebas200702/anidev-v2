@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.54.2](https://github.com/Sebas200702/anidev-v2/compare/v0.54.1...v0.54.2) (2026-12-17)
+
+### Bug Fixes
+
+- **media:** load the blur placeholder with its image's loading mode ([d6ece15](https://github.com/Sebas200702/anidev-v2/commit/d6ece15504b569161aac9db89645cb3ceb3f8545))
+
 ## [0.54.1](https://github.com/Sebas200702/anidev-v2/compare/v0.54.0...v0.54.1) (2026-12-16)
 
 ### Bug Fixes
