@@ -3,6 +3,20 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.54.3](https://github.com/Sebas200702/anidev-v2/compare/v0.54.2...v0.54.3) (2026-12-17)
+
+### Bug Fixes
+
+- **db:** delete false manga chapters when loading the metadata export ([72e1bc0](https://github.com/Sebas200702/anidev-v2/commit/72e1bc0a1ac02b53af30d5d5d273bb6ba523e54e))
+
+### Styles
+
+- **docs:** format the manga audit tables ([e8b0bf2](https://github.com/Sebas200702/anidev-v2/commit/e8b0bf208b4ffae3a4d0005deb278182cf0e9af1))
+
+### Documentation
+
+- **manga:** record the metadata repair results ([0dfe7b2](https://github.com/Sebas200702/anidev-v2/commit/0dfe7b2ed74c1e5161cdfb7656e6899fa5e45957))
+
 ## [0.54.2](https://github.com/Sebas200702/anidev-v2/compare/v0.54.1...v0.54.2) (2026-12-17)
 
 ### Bug Fixes
