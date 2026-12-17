@@ -6,6 +6,8 @@
  * Listens on the document, so it keeps working when a client navigation
  * replaces the header.
  */
+import { clearCachedShell } from '@utils/client-session'
+
 const OPEN_MENU = 'details[data-account-menu][open]'
 const FAILED = 'Could not sign out. Try again'
 const HTTP_UNAUTHORIZED = 401
@@ -16,6 +18,7 @@ const signOut = async (button: HTMLButtonElement) => {
     const response = await fetch('/api/auth/logout', { method: 'POST' })
     // Without a session there is nothing left to close.
     if (response.ok || response.status === HTTP_UNAUTHORIZED) {
+      clearCachedShell()
       window.location.reload()
       return
     }

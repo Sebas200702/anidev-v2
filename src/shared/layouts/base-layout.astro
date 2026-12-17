@@ -123,6 +123,31 @@ const social = resolveSocialMeta({
     {jsonLd && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
     {Astro.locals.themeCss && <style is:inline id="user-theme" set:html={Astro.locals.themeCss} />}
     <slot name="head" />
+    {
+      !Astro.locals.themeCss && (
+        <script is:inline>
+          try {
+            var s = localStorage.getItem('anidev:shell:v1')
+            if (s) {
+              var d = JSON.parse(s)
+              var a = d && d.appearance
+              if (a && typeof a.themeMode === 'string') {
+                document.documentElement.dataset.themeMode = a.themeMode
+              }
+              if (a && typeof a.themeCss === 'string' && a.themeCss) {
+                var el = document.getElementById('user-theme')
+                if (!el) {
+                  el = document.createElement('style')
+                  el.id = 'user-theme'
+                  document.head.appendChild(el)
+                }
+                el.textContent = a.themeCss
+              }
+            }
+          } catch (e) {}
+        </script>
+      )
+    }
     <ClientRouter />
   </head>
   <body>
@@ -158,6 +183,9 @@ const social = resolveSocialMeta({
     <MediaShell client:load transition:persist="media-shell" />
     <script>
       import { openQueue } from '@player/components/QueueDrawer/open-queue'
+      import { initClientShell } from '@utils/client-session'
+
+      initClientShell()
 
       // The phone queue peek (server card and live one) opens the drawer.
       document.addEventListener('click', (event) => {

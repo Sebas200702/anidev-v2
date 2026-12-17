@@ -7,8 +7,17 @@ import {
   bindOnboardingForm,
   findOnboardingForm,
 } from '@user/components/onboarding-step/script'
+import {
+  invalidateCachedShell,
+  updateCachedAppearance,
+} from '@utils/client-session'
 import { createDraft } from '@utils/form-draft'
-import { type Appearance, resolveTheme, type ThemeMode } from '@utils/theme'
+import {
+  type Appearance,
+  buildThemeCss,
+  resolveTheme,
+  type ThemeMode,
+} from '@utils/theme'
 import { createEditor } from './editor'
 import { pickAccent, pickTheme, removeTheme, saveTheme } from './helpers'
 import { paintControls, paintPage } from './paint'
@@ -107,7 +116,16 @@ export const initOnboardingTheme = (): (() => void) | undefined => {
     () => paintControls(form, appearance),
     { signal }
   )
-  bindOnboardingForm(form, () => ({ appearance }), signal, draft)
+  bindOnboardingForm(form, () => ({ appearance }), signal, {
+    clear: () => {
+      draft.clear()
+      updateCachedAppearance({
+        themeCss: buildThemeCss(resolveTheme(appearance), appearance.mode),
+        themeMode: appearance.mode,
+      })
+      invalidateCachedShell()
+    },
+  })
   // Something may have been chosen before this script was ready.
   set(kept ?? readChoices(form, appearance))
   return () => controller.abort()
