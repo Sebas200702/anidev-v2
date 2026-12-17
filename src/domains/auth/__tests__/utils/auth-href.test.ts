@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildAuthHref, buildGoogleHref } from '@auth/utils/auth-href'
+import { buildAuthHref, buildProviderHref } from '@auth/utils/auth-href'
 
 describe('buildAuthHref', () => {
   it('carries the destination, and omits it for the home page', () => {
@@ -10,10 +10,10 @@ describe('buildAuthHref', () => {
   })
 })
 
-describe('buildGoogleHref', () => {
+describe('buildProviderHref', () => {
   it('lands on the onboarding and sends failures back to the form', () => {
     const params = new URL(
-      buildGoogleHref('/login', '/music'),
+      buildProviderHref('google', '/login', '/music'),
       'https://anidev.example'
     ).searchParams
     expect(params.get('callbackURL')).toBe('/onboarding?callbackURL=%2Fmusic')

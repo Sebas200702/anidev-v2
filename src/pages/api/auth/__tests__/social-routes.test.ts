@@ -1,7 +1,7 @@
 /**
- * Route tests for the Google sign-in, callback and link endpoints.
+ * Route tests for the provider sign-in, callback and link endpoints.
  *
- * @module pages/api/auth/__tests__/google-routes
+ * @module pages/api/auth/__tests__/social-routes
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -18,11 +18,11 @@ const m = vi.hoisted(() => ({
   callback: vi.fn(),
   link: vi.fn(),
 }))
-vi.mock('@auth/services/google-sign-in', () => ({ googleSignInService: m }))
+vi.mock('@auth/services/social-sign-in', () => ({ socialSignInService: m }))
 
-const { GET: startRoute } = await import('../sign-in/google')
-const { GET: callbackRoute } = await import('../callback/google')
-const { POST: linkRoute, ...linkModule } = await import('../link/google')
+const { GET: startRoute } = await import('../sign-in/[provider]')
+const { GET: callbackRoute } = await import('../callback/[provider]')
+const { POST: linkRoute, ...linkModule } = await import('../link/[provider]')
 
 const redirect = new Response(null, {
   status: 302,
@@ -31,6 +31,7 @@ const redirect = new Response(null, {
 const ctx = (user: unknown = null) =>
   ({
     request: new Request('http://localhost/api/auth/x'),
+    params: { provider: 'discord' },
     locals: { user, session: null },
   }) as never
 
@@ -41,7 +42,7 @@ beforeEach(() => {
   m.link.mockResolvedValue(redirect)
 })
 
-describe('Google auth routes', () => {
+describe('provider auth routes', () => {
   it('exposes link only as POST (CSRF-protected by checkOrigin)', () => {
     expect('GET' in linkModule).toBe(false)
   })
@@ -60,6 +61,6 @@ describe('Google auth routes', () => {
   it('links for a signed-in user', async () => {
     const res = await linkRoute(ctx({ id: 'u1' }))
     expect(res.status).toBe(302)
-    expect(m.link).toHaveBeenCalled()
+    expect(m.link).toHaveBeenCalledWith('discord', expect.any(Request))
   })
 })

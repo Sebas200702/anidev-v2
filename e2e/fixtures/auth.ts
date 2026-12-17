@@ -36,7 +36,7 @@ export const test = base.extend<AuthFixtures>({
     const unique = `${testInfo.workerIndex}-${userCounter}-${Date.now()}`
     await use({
       email: `e2e-${unique}@example.test`,
-      password: 'e2e-password-1234',
+      password: 'lantern-orbit-walnut-47',
       name: `E2E User ${unique}`,
     })
   },

@@ -66,6 +66,7 @@ export const bindOnboardingForm = (
     setFormAlert(form, FAILED)
   }
   form.addEventListener('submit', onSubmit, { signal })
+  setFormPending(form, false)
   // Coming back with the browser may restore the page as it was left: busy.
   window.addEventListener('pageshow', () => setFormPending(form, false), {
     signal,

@@ -1,0 +1,41 @@
+---
+/**
+ * Onboarding, after the last step: confirms the email with a code. Skipped when
+ * it is already verified (provider accounts) or email cannot be sent.
+ *
+ * @module pages/onboarding/verify-email
+ */
+import { emailVerificationService } from '@auth/services/email-verification'
+import { buildAuthHref, buildOnboardingHref } from '@auth/utils/auth-href'
+import { sanitizeCallbackURL } from '@auth/utils/callback-url'
+import { config } from '@config/index'
+import Base from '@layouts/base-layout.astro'
+import { OnboardingVerifyEmail } from '@user/components/onboarding-verify-email'
+import { loadHabitsStep } from '@user/services/onboarding'
+
+const { user } = Astro.locals
+const callbackURL = sanitizeCallbackURL(
+  Astro.url.searchParams.get('callbackURL'),
+  config.baseUrl
+)
+if (!user) return Astro.redirect(buildAuthHref('/login', callbackURL))
+
+const nextHref = buildOnboardingHref(callbackURL, 'done')
+if (!emailVerificationService.isNeeded(user)) return Astro.redirect(nextHref)
+
+const step = await loadHabitsStep(user.id)
+if (!step) return Astro.redirect(buildOnboardingHref(callbackURL, 'profile'))
+const status = await emailVerificationService.getStatus(user.id)
+Astro.response.headers.set('Cache-Control', 'private, no-store')
+---
+
+<Base
+  title="Check your email - AniDev"
+  description="Confirm the email of your AniDev account."
+  imageUrl={config.baseImage}
+  url="/onboarding/verify-email"
+  noIndex
+  isBare
+>
+  <OnboardingVerifyEmail {...step} {...status} email={user.email} nextHref={nextHref} />
+</Base>

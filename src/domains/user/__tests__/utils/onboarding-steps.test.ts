@@ -13,7 +13,7 @@ describe('getOnboardingStep', () => {
       number: 5,
       total: 5,
       backHref: '/onboarding/habits?callbackURL=%2Fmusic',
-      nextHref: '/onboarding/done?callbackURL=%2Fmusic',
+      nextHref: '/onboarding/verify-email?callbackURL=%2Fmusic',
     })
   })
 })

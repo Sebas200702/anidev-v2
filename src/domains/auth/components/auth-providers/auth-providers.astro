@@ -7,7 +7,12 @@
  * Plain links: the route answers with a redirect to the provider. Prefetch is
  * off because requesting the route already starts a sign-in attempt.
  */
-import { IconBrandGoogleFilled } from '@tabler/icons-react'
+import {
+  IconBrandDiscordFilled,
+  IconBrandGithubFilled,
+  IconBrandGoogleFilled,
+  IconBrandTwitch,
+} from '@tabler/icons-react'
 import type { AuthProviderLink } from './types'
 
 interface Props {
@@ -15,7 +20,14 @@ interface Props {
 }
 
 const { providers } = Astro.props
-const ICONS = { google: IconBrandGoogleFilled } as const
+const ICONS = {
+  google: IconBrandGoogleFilled,
+  discord: IconBrandDiscordFilled,
+  twitch: IconBrandTwitch,
+  github: IconBrandGithubFilled,
+} as const
+/** One row up to three; four make two rows of two. */
+const COLUMNS = ['grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-2']
 ---
 
 {
@@ -24,7 +36,7 @@ const ICONS = { google: IconBrandGoogleFilled } as const
       <p class="font-label text-on-surface-subtle before:bg-border after:bg-border my-5 flex items-center gap-3.5 text-[11px] tracking-[0.2em] uppercase before:h-px before:flex-1 after:h-px after:flex-1">
         or continue with
       </p>
-      <ul class="grid auto-cols-fr grid-flow-col gap-2.5">
+      <ul class:list={['grid gap-2.5', COLUMNS[providers.length - 1]]}>
         {providers.map(({ id, label, href }) => {
           const ProviderIcon = ICONS[id]
           return (

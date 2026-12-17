@@ -79,8 +79,15 @@ export const GALLERY_ANIME_POOL = 80
 export const GALLERY_CHARACTERS_PER_ANIME = 10
 export const GALLERY_BANNERS_PER_ANIME = 4
 
-/** Google profile pictures (`profile.avatar` from Google sign-in). */
-export const GOOGLE_AVATAR_URL_PREFIX = 'https://lh3.googleusercontent.com/'
+/** Pictures of the sign-in providers (first `profile.avatar` of their users). */
+export const PROVIDER_AVATAR_URL_PREFIXES = [
+  'https://lh3.googleusercontent.com/',
+  // Not the whole host: it also serves files that anyone attaches.
+  'https://cdn.discordapp.com/avatars/',
+  'https://cdn.discordapp.com/embed/avatars/',
+  'https://static-cdn.jtvnw.net/',
+  'https://avatars.githubusercontent.com/',
+] as const
 
 /** External list providers a user can import from (by public username). */
 export const LIST_IMPORT_PROVIDERS = ['anilist', 'mal'] as const

@@ -3,13 +3,14 @@
  *
  * @module domains/auth/utils/auth-href/util
  */
+import type { SocialProviderId } from '@lib/auth/social-providers'
 
 /** The two credential pages. */
 export type AuthPath = '/login' | '/register'
 
 const HOME_PATH = '/'
 const ONBOARDING_PATH = '/onboarding'
-const GOOGLE_SIGN_IN_PATH = '/api/auth/sign-in/google'
+const PROVIDER_SIGN_IN_PATH = '/api/auth/sign-in'
 
 /**
  * Builds a link to a credential page.
@@ -42,11 +43,15 @@ export const buildOnboardingHref = (
 }
 
 /**
- * Builds the link that starts Google sign-in from a credential page. A failed
+ * Builds the link that starts a provider sign-in from a credential page. A failed
  * attempt returns to that same page, which explains it.
  */
-export const buildGoogleHref = (path: AuthPath, callbackURL: string): string =>
-  `${GOOGLE_SIGN_IN_PATH}?${new URLSearchParams({
+export const buildProviderHref = (
+  provider: SocialProviderId,
+  path: AuthPath,
+  callbackURL: string
+): string =>
+  `${PROVIDER_SIGN_IN_PATH}/${provider}?${new URLSearchParams({
     callbackURL: buildOnboardingHref(callbackURL),
     errorCallbackURL: buildAuthHref(path, callbackURL),
   })}`

@@ -1,23 +1,23 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-const load = async (google: Record<string, string | undefined>) => {
-  vi.resetModules()
-  vi.doMock('@config/env', () => ({ env: google }))
-  return import('@auth/config')
-}
+vi.mock('@config/env', () => ({
+  env: {
+    GITHUB_CLIENT_ID: 'id',
+    GITHUB_CLIENT_SECRET: 's',
+    DISCORD_CLIENT_ID: 'id',
+    DISCORD_CLIENT_SECRET: 's',
+    TWITCH_CLIENT_ID: 'id',
+  },
+}))
 
-afterEach(() => {
-  vi.doUnmock('@config/env')
-})
+const { getEnabledProviders, isProviderEnabled } = await import('@auth/config')
 
-describe('isGoogleEnabled', () => {
-  it('is true only with both credentials', async () => {
-    const both = await load({
-      GOOGLE_CLIENT_ID: 'id',
-      GOOGLE_CLIENT_SECRET: 's',
-    })
-    expect(both.isGoogleEnabled()).toBe(true)
-    const none = await load({})
-    expect(none.isGoogleEnabled()).toBe(false)
+describe('sign-in providers', () => {
+  it('offers only those with both credentials', () => {
+    expect(getEnabledProviders().map(({ id }) => id)).toEqual([
+      'discord',
+      'github',
+    ])
+    expect(isProviderEnabled('twitch')).toBe(false)
   })
 })

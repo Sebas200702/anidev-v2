@@ -6,8 +6,7 @@
  * @module domains/user/components/onboarding-done
  */
 import { IconArrowRight, IconBook, IconDeviceTv, IconMusic } from '@tabler/icons-react'
-import { Isotipo } from '@components/logos'
-import { ProfileCard } from '@user/components/onboarding-habits'
+import { OnboardingClosing } from '@user/components/onboarding-closing'
 import type { OnboardingHabitsProps } from '@user/components/onboarding-habits'
 
 interface Props extends OnboardingHabitsProps {
@@ -23,52 +22,39 @@ const PLACES = [
 ] as const
 ---
 
-<div class="relative lg:min-h-dvh">
-  <div class="lg:absolute lg:inset-y-0 lg:right-0 lg:left-[max(40vw,440px)]">
-    <ProfileCard habits={habits} profile={profile} />
+<OnboardingClosing habits={habits} profile={profile}>
+<h1 class="font-heading text-3xl leading-tight font-bold tracking-tight text-balance wrap-anywhere">
+    You’re all set, {profile.name}
+  </h1>
+  <p class="text-on-surface-muted mt-2 text-base">
+    Your profile is ready. Where do you want to start?
+  </p>
+  <ul class="border-border mt-6 border-t">
+    {
+      PLACES.map(({ href, label, Icon }) => (
+        <li>
+          <a
+            href={href}
+            class="group/place border-border font-label hover:text-focus focus-visible:outline-focus flex min-h-15 items-center gap-3.5 border-b text-base font-semibold transition-colors focus-visible:outline-2"
+          >
+            <Icon
+              aria-hidden="true"
+              className="text-on-surface-muted group-hover/place:text-focus size-5.5 transition-colors"
+            />
+            {label}
+            <IconArrowRight
+              aria-hidden="true"
+              className="text-on-surface-muted group-hover/place:text-focus ml-auto size-5 transition group-hover/place:translate-x-1 motion-reduce:transform-none"
+            />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="mt-6">
+    <a href={returnHref} class="button-primary min-h-12 w-full">
+      {returnHref === '/' ? 'Go to home' : 'Back to where you were'}
+      <IconArrowRight aria-hidden="true" className="size-4.5" />
+    </a>
   </div>
-  <div
-    class="animate-view-forward mx-auto w-full max-w-190 px-5 py-7 motion-reduce:animate-none lg:mx-0 lg:flex lg:min-h-dvh lg:w-[max(40vw,440px)] lg:max-w-none lg:flex-col lg:justify-center lg:px-6 lg:py-5 lg:*:mx-auto lg:*:w-full lg:*:max-w-98"
-  >
-    <div class="mb-8 max-lg:hidden">
-      <span class="font-heading flex items-center gap-2.5 text-[22px] leading-none font-bold tracking-tight">
-        <Isotipo className="h-8 w-auto" />
-        AniDev
-      </span>
-    </div>
-    <h1 class="font-heading text-3xl leading-tight font-bold tracking-tight text-balance wrap-anywhere">
-      You’re all set, {profile.name}
-    </h1>
-    <p class="text-on-surface-muted mt-2 text-base">
-      Your profile is ready. Where do you want to start?
-    </p>
-    <ul class="border-border mt-6 border-t">
-      {
-        PLACES.map(({ href, label, Icon }) => (
-          <li>
-            <a
-              href={href}
-              class="group/place border-border font-label hover:text-focus focus-visible:outline-focus flex min-h-15 items-center gap-3.5 border-b text-base font-semibold transition-colors focus-visible:outline-2"
-            >
-              <Icon
-                aria-hidden="true"
-                className="text-on-surface-muted group-hover/place:text-focus size-5.5 transition-colors"
-              />
-              {label}
-              <IconArrowRight
-                aria-hidden="true"
-                className="text-on-surface-muted group-hover/place:text-focus ml-auto size-5 transition group-hover/place:translate-x-1 motion-reduce:transform-none"
-              />
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-    <div class="mt-6">
-      <a href={returnHref} class="button-primary min-h-12 w-full">
-        {returnHref === '/' ? 'Go to home' : 'Back to where you were'}
-        <IconArrowRight aria-hidden="true" className="size-4.5" />
-      </a>
-    </div>
-  </div>
-</div>
+</OnboardingClosing>

@@ -8,6 +8,7 @@ import AuthArtwork from '@auth/components/auth-artwork/auth-artwork.astro'
 import AuthForm from '@auth/components/auth-form/auth-form.astro'
 import AuthProviders from '@auth/components/auth-providers/auth-providers.astro'
 import { authArtworkService } from '@auth/services/auth-artwork'
+import { SOCIAL_PROVIDERS } from '@lib/auth/social-providers'
 import type { ShowcaseEntry } from '@components/showcase'
 
 const SLIDE = {
@@ -53,7 +54,12 @@ export const authShowcaseEntries: readonly ShowcaseEntry[] = [
     owner: 'auth',
     summary: 'Sign-in with another account; one button per provider.',
     component: AuthProviders,
-    fixture: { providers: [{ id: 'google', label: 'Google', href: '#' }] },
+    fixture: {
+      providers: SOCIAL_PROVIDERS.map((provider) => ({
+        ...provider,
+        href: '#',
+      })),
+    },
     controls: [{ name: 'providers', label: 'Providers', kind: 'json' }],
     stageClass: 'mx-auto max-w-98',
   },

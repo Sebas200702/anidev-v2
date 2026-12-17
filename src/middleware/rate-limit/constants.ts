@@ -45,3 +45,9 @@ export const MANGA_IMAGE_PATH = '/api/manga/image/'
 export const PARTY_RATE_LIMIT = 300
 /** Party room API: `/api/party-rooms` and everything below it. */
 export const PARTY_PATH = '/api/party-rooms'
+/** Password strength meter: one request per pause while typing. */
+export const PASSWORD_STRENGTH_RATE_LIMIT = 60
+export const PASSWORD_STRENGTH_PATH = '/api/auth/password-strength'
+/** Email verification codes, sent or checked (`rl:verify-email:<ip>`). */
+export const VERIFY_EMAIL_RATE_LIMIT = 10
+export const VERIFY_EMAIL_PATH = '/api/auth/verify-email'

@@ -14,7 +14,7 @@ const m = vi.hoisted(() => ({
   linkSocialAccount: vi.fn(),
   handler: vi.fn(),
 }))
-vi.mock('@auth/config', () => ({ isGoogleEnabled: m.enabled }))
+vi.mock('@auth/config', () => ({ isProviderEnabled: m.enabled }))
 vi.mock('@lib/auth/server', () => ({
   auth: {
     api: {
@@ -25,7 +25,7 @@ vi.mock('@lib/auth/server', () => ({
   },
 }))
 
-const { googleSignInService } = await import('@auth/services/google-sign-in')
+const { socialSignInService } = await import('@auth/services/social-sign-in')
 
 const json = (body: unknown) => new Response(JSON.stringify(body))
 const req = (path: string) => new Request(`https://anidev.example${path}`)
@@ -39,9 +39,10 @@ beforeEach(() => {
   m.linkSocialAccount.mockResolvedValue(json({ url: '' }))
 })
 
-describe('googleSignInService', () => {
+describe('socialSignInService', () => {
   it('starts sign-in with a sanitized absolute destination', async () => {
-    const res = await googleSignInService.start(
+    const res = await socialSignInService.start(
+      'google',
       req('/api/auth/sign-in/google?callbackURL=//evil.example')
     )
     expect(res.status).toBe(302)
@@ -58,7 +59,8 @@ describe('googleSignInService', () => {
   })
 
   it('keeps a same-site callback path', async () => {
-    await googleSignInService.start(
+    await socialSignInService.start(
+      'google',
       req('/api/auth/sign-in/google?callbackURL=/profile')
     )
     expect(m.signInSocial.mock.calls[0][0].body.callbackURL).toBe(
@@ -71,7 +73,8 @@ describe('googleSignInService', () => {
       json({ url: 'https://accounts.google.com/x' })
     )
     const start = (error: string) =>
-      googleSignInService.start(
+      socialSignInService.start(
+        'google',
         req(
           `/api/auth/sign-in/google?callbackURL=/music&errorCallbackURL=${error}`
         )
@@ -87,12 +90,12 @@ describe('googleSignInService', () => {
     ])
   })
 
-  it('rejects every step when Google is not configured', async () => {
+  it('rejects every step when the provider is not configured', async () => {
     m.enabled.mockReturnValue(false)
     const calls = [
-      googleSignInService.start(req('/')),
-      googleSignInService.callback(req('/')),
-      googleSignInService.link(req('/')),
+      socialSignInService.start('google', req('/')),
+      socialSignInService.callback('google', req('/')),
+      socialSignInService.link('google', req('/')),
     ]
     const results = await Promise.allSettled(calls)
     expect(
@@ -104,6 +107,12 @@ describe('googleSignInService', () => {
     expect(m.signInSocial).not.toHaveBeenCalled()
   })
 
+  it('rejects a provider it does not know', async () => {
+    await expect(
+      socialSignInService.start('myspace', req('/'))
+    ).rejects.toMatchObject({ code: 'PROVIDER_NOT_CONFIGURED' })
+  })
+
   it('maps the callback not-linked error', async () => {
     m.handler.mockResolvedValue(
       new Response(null, {
@@ -113,14 +122,16 @@ describe('googleSignInService', () => {
         },
       })
     )
-    const res = await googleSignInService.callback(
+    const res = await socialSignInService.callback(
+      'google',
       req('/api/auth/callback/google')
     )
     expect(res.headers.get('location')).toContain('ACCOUNT_EXISTS_USE_PASSWORD')
   })
 
   it('links and falls back to the destination when already linked', async () => {
-    const res = await googleSignInService.link(
+    const res = await socialSignInService.link(
+      'google',
       req('/api/auth/link/google?callbackURL=/settings')
     )
     expect(res.headers.get('location')).toBe('https://anidev.example/settings')

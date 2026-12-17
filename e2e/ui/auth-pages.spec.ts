@@ -30,9 +30,12 @@ test('a visitor registers, completes the onboarding and returns to the page', as
   await page.getByLabel('Email').fill(authedUser.email)
   await page.getByLabel('Password', { exact: true }).fill('short')
   await page.getByRole('button', { name: 'Create account' }).click()
-  await expect(page.getByText('Use at least 8 characters.')).toBeVisible()
+  await expect(
+    page.getByText('Use at least 12 characters that are hard to guess.')
+  ).toBeVisible()
 
   await page.getByLabel('Password', { exact: true }).fill(authedUser.password)
+  await page.getByLabel('Confirm password').fill(authedUser.password)
   await page.getByRole('button', { name: 'Create account' }).click()
 
   // A new account goes through the onboarding first.
@@ -63,7 +66,13 @@ test('a visitor registers, completes the onboarding and returns to the page', as
   // What was picked before is on the profile of the last step.
   await expect(page).toHaveURL(/\/onboarding\/habits\?/)
   await expect(page.getByAltText('Cowboy Bebop')).toBeVisible()
-  await page.getByText('Weekly', { exact: true }).click()
+  // A click during the page transition lands on its snapshot and is lost.
+  await expect(async () => {
+    await page.getByText('Weekly', { exact: true }).click()
+    await expect(page.getByRole('radio', { name: 'Weekly' })).toBeChecked({
+      timeout: 500,
+    })
+  }).toPass()
   await page.getByRole('button', { name: 'Continue' }).click()
 
   // The look is stored and comes with the next page.

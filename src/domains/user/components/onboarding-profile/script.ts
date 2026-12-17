@@ -135,5 +135,6 @@ export const initOnboardingProfile = (): (() => void) | undefined => {
 
   form.addEventListener('input', onInput, { signal })
   form.addEventListener('submit', onSubmit, { signal })
+  setFormPending(form, false)
   return () => controller.abort()
 }

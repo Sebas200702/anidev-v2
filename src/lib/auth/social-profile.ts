@@ -1,7 +1,7 @@
 /**
- * Profile bootstrap for users created through Google sign-in.
+ * Profile bootstrap for users created through a sign-in provider.
  *
- * @module lib/auth/google-profile
+ * @module lib/auth/social-profile
  * @remarks
  * Runs from the Better Auth `account.create.after` hook. Lives in `lib/auth`
  * (not the user domain) because `src/lib` may not import from `src/domains`;
@@ -11,26 +11,24 @@
 import { db } from '@db/client'
 import { user } from '@db/schemas/auth-schema'
 import { profile } from '@db/schemas/profile'
+import { isSocialProviderId } from '@lib/auth/social-providers'
 import { logger } from '@utils/logger-util'
 import { eq } from 'drizzle-orm'
 
-/** Better Auth provider id of Google accounts. */
-const GOOGLE_PROVIDER_ID = 'google'
-
 /**
- * Builds the initial profile of a Google user.
+ * Builds the initial profile of a provider's user.
  *
  * @param account - New user's `{ id, name, image }`
  * @returns Profile insert values: first word as name, the rest as last name,
- *   the Google picture as avatar
+ *   the provider's picture as avatar
  *
  * @example
  * ```ts
- * buildGoogleProfile({ id: 'u1', name: 'Ada Lovelace', image: null })
+ * buildSocialProfile({ id: 'u1', name: 'Ada Lovelace', image: null })
  * // { id: 'u1', userId: 'u1', name: 'Ada', lastName: 'Lovelace', avatar: null }
  * ```
  */
-export const buildGoogleProfile = ({
+export const buildSocialProfile = ({
   id,
   name,
   image,
@@ -50,17 +48,17 @@ export const buildGoogleProfile = ({
 }
 
 /**
- * Creates the profile of a Google user unless one already exists.
+ * Creates the profile of a provider's user unless one already exists.
  *
  * @remarks Never throws: a failure is logged and the client recovers through
  * `profileStatus: 'missing'` in the session.
  * @param account - The account row Better Auth just created
  */
-export const bootstrapGoogleProfile = async (account: {
+export const bootstrapSocialProfile = async (account: {
   providerId: string
   userId: string
 }): Promise<void> => {
-  if (account.providerId !== GOOGLE_PROVIDER_ID) return
+  if (!isSocialProviderId(account.providerId)) return
   try {
     const [owner] = await db
       .select({ id: user.id, name: user.name, image: user.image })
@@ -70,12 +68,12 @@ export const bootstrapGoogleProfile = async (account: {
     if (!owner) return
     await db
       .insert(profile)
-      .values(buildGoogleProfile(owner))
+      .values(buildSocialProfile(owner))
       .onConflictDoNothing({ target: profile.id })
   } catch (error) {
     logger.error(
       { err: error, userId: account.userId },
-      'Google profile bootstrap failed'
+      'Provider profile bootstrap failed'
     )
   }
 }

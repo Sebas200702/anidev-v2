@@ -5,11 +5,11 @@
  * @remarks
  * A profile avatar is shown to every visitor, so an arbitrary URL would let
  * a user embed a tracking pixel. Only the app's own `/media` catalog art,
- * the storage bucket and Google profile pictures are accepted. URLs are
+ * the storage bucket and the pictures of the sign-in providers are accepted. URLs are
  * normalized first, so `..` segments cannot escape `/media/`.
  */
 import { env } from '@config/env'
-import { GOOGLE_AVATAR_URL_PREFIX } from '@user/constants'
+import { PROVIDER_AVATAR_URL_PREFIXES } from '@user/constants'
 import { stripTrailingSlashes } from '@utils/string/trailing-slash-util'
 
 const withTrailingSlash = (url: string) => `${stripTrailingSlashes(url)}/`
@@ -18,7 +18,7 @@ const allowedPrefixes = () =>
   [
     `${withTrailingSlash(env.APP_BASE_URL)}media/`,
     env.S3_PUBLIC_URL && withTrailingSlash(env.S3_PUBLIC_URL),
-    GOOGLE_AVATAR_URL_PREFIX,
+    ...PROVIDER_AVATAR_URL_PREFIXES,
   ].filter((prefix): prefix is string => Boolean(prefix))
 
 /**

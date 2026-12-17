@@ -20,11 +20,11 @@ const { select, insert, values, onConflictDoNothing, error } = vi.hoisted(
 vi.mock('@db/client', () => ({ db: { select, insert } }))
 vi.mock('@utils/logger-util', () => ({ logger: { error } }))
 
-const { buildGoogleProfile, bootstrapGoogleProfile } = await import(
-  '@lib/auth/google-profile'
+const { buildSocialProfile, bootstrapSocialProfile } = await import(
+  '@lib/auth/social-profile'
 )
 
-describe('buildGoogleProfile', () => {
+describe('buildSocialProfile', () => {
   it.each([
     ['Ada Lovelace', 'Ada', 'Lovelace'],
     ['  María José  de la Cruz ', 'María', 'José de la Cruz'],
@@ -32,7 +32,7 @@ describe('buildGoogleProfile', () => {
     ['   ', 'User', ''],
   ])('splits %j', (name, first, last) => {
     expect(
-      buildGoogleProfile({ id: 'u1', name, image: 'https://lh3/x' })
+      buildSocialProfile({ id: 'u1', name, image: 'https://lh3/x' })
     ).toEqual({
       id: 'u1',
       userId: 'u1',
@@ -43,33 +43,36 @@ describe('buildGoogleProfile', () => {
   })
 })
 
-describe('bootstrapGoogleProfile', () => {
+describe('bootstrapSocialProfile', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
 
-  it('ignores non-Google accounts', async () => {
-    await bootstrapGoogleProfile({ providerId: 'credential', userId: 'u1' })
+  it('ignores password accounts', async () => {
+    await bootstrapSocialProfile({ providerId: 'credential', userId: 'u1' })
     expect(select).not.toHaveBeenCalled()
   })
 
-  it('inserts the profile idempotently for a Google account', async () => {
-    select.mockReturnValue(
-      chainResolving([{ id: 'u1', name: 'Ada Lovelace', image: null }])
-    )
-    await bootstrapGoogleProfile({ providerId: 'google', userId: 'u1' })
-    expect(values).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'u1', name: 'Ada', lastName: 'Lovelace' })
-    )
-    expect(onConflictDoNothing).toHaveBeenCalled()
-  })
+  it.each(['google', 'discord', 'twitch', 'github'])(
+    'inserts the profile idempotently for a %s account',
+    async (providerId) => {
+      select.mockReturnValue(
+        chainResolving([{ id: 'u1', name: 'Ada Lovelace', image: null }])
+      )
+      await bootstrapSocialProfile({ providerId, userId: 'u1' })
+      expect(values).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'u1', name: 'Ada', lastName: 'Lovelace' })
+      )
+      expect(onConflictDoNothing).toHaveBeenCalled()
+    }
+  )
 
   it('logs instead of throwing on failure', async () => {
     select.mockImplementation(() => {
       throw new Error('db down')
     })
     await expect(
-      bootstrapGoogleProfile({ providerId: 'google', userId: 'u1' })
+      bootstrapSocialProfile({ providerId: 'google', userId: 'u1' })
     ).resolves.toBeUndefined()
     expect(error).toHaveBeenCalled()
   })

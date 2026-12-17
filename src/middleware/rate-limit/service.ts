@@ -17,10 +17,14 @@ import {
   MANGA_IMAGE_RATE_LIMIT,
   PARTY_PATH,
   PARTY_RATE_LIMIT,
+  PASSWORD_STRENGTH_PATH,
+  PASSWORD_STRENGTH_RATE_LIMIT,
   STREAM_FAILURE_PATH,
   STREAM_FAILURE_RATE_LIMIT,
   UPLOAD_PATH,
   UPLOAD_RATE_LIMIT,
+  VERIFY_EMAIL_PATH,
+  VERIFY_EMAIL_RATE_LIMIT,
 } from './constants'
 
 /**
@@ -108,6 +112,15 @@ export const resolveRateLimit = (
     pathname.startsWith('/api/auth/register')
   ) {
     return { keys: [`rl:auth:ip:${ip}`], limit: AUTH_RATE_LIMIT }
+  }
+  if (pathname.startsWith(PASSWORD_STRENGTH_PATH)) {
+    return {
+      keys: [`rl:password:${ip}`],
+      limit: PASSWORD_STRENGTH_RATE_LIMIT,
+    }
+  }
+  if (pathname.startsWith(VERIFY_EMAIL_PATH)) {
+    return { keys: [`rl:verify-email:${ip}`], limit: VERIFY_EMAIL_RATE_LIMIT }
   }
   if (method === 'PUT' && UPLOAD_PATH.test(pathname)) {
     return { keys: [`rl:upload:${ip}`], limit: UPLOAD_RATE_LIMIT }

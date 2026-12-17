@@ -4,10 +4,10 @@
  * @module domains/auth/services/auth-page/service
  */
 import { config } from '@config/index'
-import { isGoogleEnabled } from '@auth/config'
+import { getEnabledProviders } from '@auth/config'
 import type { AuthProviderLink } from '@auth/components/auth-providers/types'
 import { authArtworkService } from '@auth/services/auth-artwork'
-import { type AuthPath, buildGoogleHref } from '@auth/utils/auth-href'
+import { type AuthPath, buildProviderHref } from '@auth/utils/auth-href'
 import { sanitizeCallbackURL } from '@auth/utils/callback-url'
 
 /**
@@ -21,15 +21,13 @@ export const loadAuthPage = async (path: AuthPath, url: URL) => {
     url.searchParams.get('callbackURL'),
     config.baseUrl
   )
-  const providers: AuthProviderLink[] = isGoogleEnabled()
-    ? [
-        {
-          id: 'google',
-          label: 'Google',
-          href: buildGoogleHref(path, callbackURL),
-        },
-      ]
-    : []
+  const providers: AuthProviderLink[] = getEnabledProviders().map(
+    ({ id, label }) => ({
+      id,
+      label,
+      href: buildProviderHref(id, path, callbackURL),
+    })
+  )
   return {
     callbackURL,
     providers,

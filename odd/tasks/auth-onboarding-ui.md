@@ -14,6 +14,7 @@ Branch: `claude/nostalgic-tereshkova-805053`. No push or PR until the user tests
 - **S7** Onboarding 4, favourites: anime, manga and songs in tabs, with search ("aqui si pon buscador").
 - **S8** Onboarding 5, habits: frequency, fan level and preferred format; icons sit beside the label in every option.
 - **S9** Onboarding 6, interface: "cambiar el color de enfasis, el modo claro u oscuro, y selecionar un tema por ahora solo temas preestablecidos y la capacidad de que el usuario cree sus propios temas customs".
+- **S10** Account security: "una verificacion de correo unaa ves que se termine el onboarding"; passwords checked like Kana "tanto en el frontend como backed", with "el indicador … con la estetica de anidev"; "el backen de gateway con las otras apps discord y twich y tambien con github"; "un campo para confirmar la contraseña"; "un mockup de correo para usarlo".
 
 ## Tasks
 
@@ -24,7 +25,9 @@ Branch: `claude/nostalgic-tereshkova-805053`. No push or PR until the user tests
 | T3  | S6, S7, S8 | Storage for interests and for manga and song favourites; steps 3, 4 and 5                                            | done, waiting for the user's test   | `feat(user): add the taste, favorites and habits steps of the onboarding` |
 | T4  | S9         | Theme engine, storage, step 6 and light-mode review of the site                                                      | done, waiting for the user's test   | `feat(user): add themes and the last onboarding step`                     |
 | T5  | S5         | Step 2, after the list-sync branch is merged; manga lists need backend work there                                    | blocked by `odd/tasks/list-sync.md` |                                                                           |
-| T6  | S3         | Discord and Twitch sign-in; needs an app registered on each provider                                                 | blocked by credentials              |                                                                           |
+| T6  | S3, S10    | Discord, Twitch and GitHub sign-in; each needs its app registered to be switched on                                  | done, waiting for the user's test   | `feat(auth): verify emails, harden passwords and add sign-in providers`   |
+| T7  | S10        | Password policy on the server, strength meter and repeated password                                                  | done, waiting for the user's test   | same commit as T6                                                         |
+| T8  | S10        | Email verification after the onboarding and the email template                                                       | done, waiting for the user's test   | same commit as T6                                                         |
 
 ## Log
 
@@ -48,3 +51,10 @@ Branch: `claude/nostalgic-tereshkova-805053`. No push or PR until the user tests
 - L18 (2026-12-17): "Sí, sigue" (T4). `@utils/theme` computes every colour token from hue, intensity and accent; the middleware adds the style sheet of the signed-in user to each page. Anonymous pages stay dark because the edge caches them. Migration `0041_profile_appearance` adds `profile.appearance`.
 - L19: in light mode both scales are reversed, so components follow without changes. Two rules came out of the review: text on an accent fill is `on-brand`, and what sits on video or photographs goes inside `.on-media` (both in `DESIGN.md`).
 - L20: the copy "You can change it later" is left out until a settings page exists; `/onboarding/theme` can be opened again meanwhile.
+- L21 (2026-12-17): "hay dos cosa, necesito que hagas una verificacion de correo unaa ves que se termine el onboarding y tambien que leas el repo de kana y mires como esta verifica la seguridad de las contraseñas tanto en el frontend como backed ademas de que crees el backen de gateway con las otras apps discord y twich y tambien con github"
+- L22: "osea solo copia la estructura de verificacion el indicador dejalo con la estetica de anidev"
+- L23: "coloca un campo para confirmar la contraseña"
+- L24: "y diseñate un mockup de correo para usarlo, te puedes basar en los de kana". The structure follows Kana (card, picture, code, facts, safety note); colours, type and offset frame are AniDev's.
+- L25: the verification uses a code and not a link, so the person stays in the onboarding tab. It can be left for later, and there is no way yet to correct a mistyped address.
+- L26: a form sent before its script listened reloaded the page and lost the answers (found by the E2E). `SubmitButton` now starts disabled and the script enables it.
+- L27: Astro's dev server answers 403 to pictures requested from another site. Mailpit on localhost shows them; a real inbox needs a public `APP_BASE_URL`.

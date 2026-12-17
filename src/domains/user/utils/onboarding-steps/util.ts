@@ -14,8 +14,8 @@ const ONBOARDING_STEPS = [
   'theme',
 ] as const
 
-/** Closing page, after the last step. */
-const DONE_PAGE = 'done'
+/** Page after the last step; it goes on to `done` when there is nothing to ask. */
+const AFTER_STEPS = 'verify-email'
 
 export type OnboardingStepName = (typeof ONBOARDING_STEPS)[number]
 
@@ -43,6 +43,6 @@ export const getOnboardingStep = (
     number: index + 1,
     total: ONBOARDING_STEPS.length,
     backHref: previous && buildOnboardingHref(callbackURL, previous),
-    nextHref: buildOnboardingHref(callbackURL, next ?? DONE_PAGE),
+    nextHref: buildOnboardingHref(callbackURL, next ?? AFTER_STEPS),
   }
 }

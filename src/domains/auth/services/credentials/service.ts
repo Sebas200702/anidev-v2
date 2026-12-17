@@ -19,6 +19,7 @@
  */
 import { auth } from '@lib/auth/server'
 import type { LoginInput, RegisterInput } from '@auth/schemas'
+import { assertPasswordPolicy } from '@auth/services/password-policy'
 import { mapBetterAuthError } from '@auth/utils/map-better-auth-error'
 import type { AuthResult } from './types'
 
@@ -127,6 +128,7 @@ export const credentialsService = {
     input: RegisterInput,
     requestHeaders: Headers
   ): Promise<AuthResult<unknown>> {
+    await assertPasswordPolicy(input.password, [input.name, input.email])
     try {
       const result = await auth.api.signUpEmail({
         body: input,

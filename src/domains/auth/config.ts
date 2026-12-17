@@ -1,14 +1,18 @@
 /**
- * Auth provider configuration derived from the environment.
+ * Sign-in methods available on this deployment.
  *
  * @module domains/auth/config
  */
-import { env } from '@config/env'
+import {
+  getSocialCredentials,
+  SOCIAL_PROVIDERS,
+  type SocialProviderId,
+} from '@lib/auth/social-providers'
 
-/**
- * Whether Google sign-in is configured (`GOOGLE_CLIENT_ID` + secret).
- *
- * @returns `true` when both credentials are present
- */
-export const isGoogleEnabled = (): boolean =>
-  Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)
+/** Whether a provider has its credentials set. */
+export const isProviderEnabled = (id: SocialProviderId): boolean =>
+  getSocialCredentials()[id] !== undefined
+
+/** Providers to offer, in display order. */
+export const getEnabledProviders = () =>
+  SOCIAL_PROVIDERS.filter(({ id }) => isProviderEnabled(id))

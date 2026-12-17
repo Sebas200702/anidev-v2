@@ -3,11 +3,14 @@
  *
  * @module domains/auth/components/auth-form/helpers
  */
+import { PASSWORD_MIN_LENGTH } from '@auth/constants'
+import type { PasswordStrength } from '@auth/services/password-policy'
 import {
   FIELD_ERRORS,
-  PASSWORD_MIN_LENGTH,
+  PASSWORD_ERRORS,
   PROVIDER_ERROR_FALLBACK,
   PROVIDER_ERRORS,
+  STRENGTH_LABELS,
 } from './constants'
 import type {
   AuthFieldErrors,
@@ -17,21 +20,37 @@ import type {
   PasswordStatus,
 } from './types'
 
+/** Highest zxcvbn score. */
+const MAX_SCORE = 4
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-const IS_VALID: Record<AuthFieldName, (value: string) => boolean> = {
-  name: (value) => value.trim() !== '',
-  email: (value) => EMAIL_PATTERN.test(value.trim()),
-  password: (value) => value.length >= PASSWORD_MIN_LENGTH,
+/** Whether one field can be sent as it is. */
+export const isFieldValid = (
+  mode: AuthMode,
+  name: AuthFieldName,
+  values: AuthValues
+): boolean => {
+  const value = values[name]
+  if (name === 'confirmPassword') {
+    return value !== '' && value === values.password
+  }
+  if (name === 'name') return value.trim() !== ''
+  if (name === 'email') return EMAIL_PATTERN.test(value.trim())
+  // Accounts older than the current rules sign in with what they have.
+  return value.length >= (mode === 'register' ? PASSWORD_MIN_LENGTH : 1)
 }
 
-/** Whether one field can be sent as it is. */
-export const isFieldValid = (name: AuthFieldName, value: string): boolean =>
-  IS_VALID[name](value)
+const getFieldError = (mode: AuthMode, name: AuthFieldName) =>
+  mode === 'register' && name === 'password'
+    ? PASSWORD_ERRORS.PASSWORD_TOO_WEAK
+    : FIELD_ERRORS[name]
 
 /** Fields of a form, in display order. */
 export const getFieldNames = (mode: AuthMode): AuthFieldName[] =>
-  mode === 'register' ? ['name', 'email', 'password'] : ['email', 'password']
+  mode === 'register'
+    ? ['name', 'email', 'password', 'confirmPassword']
+    : ['email', 'password']
 
 /**
  * Checks what the visitor typed before it is sent.
@@ -44,8 +63,8 @@ export const validateAuthFields = (
 ): AuthFieldErrors =>
   Object.fromEntries(
     getFieldNames(mode)
-      .filter((name) => !isFieldValid(name, values[name]))
-      .map((name) => [name, FIELD_ERRORS[name]])
+      .filter((name) => !isFieldValid(mode, name, values))
+      .map((name) => [name, getFieldError(mode, name)])
   )
 
 /**
@@ -62,7 +81,10 @@ export const getAuthErrorMessage = (
   if (code === 'RATE_LIMITED') {
     return 'Too many attempts. Wait a few minutes and try again.'
   }
-  if (mode === 'login' && code === 'AUTH_INVALID_TOKEN') {
+  if (
+    mode === 'login' &&
+    (code === 'AUTH_INVALID_TOKEN' || code === 'VALIDATION_ERROR')
+  ) {
     return 'Invalid email or password. Try again.'
   }
   if (mode === 'register' && code === 'VALIDATION_ERROR') {
@@ -71,7 +93,7 @@ export const getAuthErrorMessage = (
   return 'Something went wrong on our side. Try again in a moment.'
 }
 
-/** Explains a Google sign-in that came back with `?error=`. */
+/** Explains a provider sign-in that came back with `?error=`. */
 export const getProviderErrorMessage = (
   code: string | null
 ): string | undefined =>
@@ -79,16 +101,36 @@ export const getProviderErrorMessage = (
 
 const pad = (value: number) => String(value).padStart(2, '0')
 
-const describeLength = (length: number): string => {
-  if (length === 0) return `${PASSWORD_MIN_LENGTH} characters minimum`
+/**
+ * Describes a new password for the meter under its field.
+ *
+ * @param strength - Rating of the server; unset while it is not known
+ */
+export const describePassword = (
+  { length }: string,
+  strength?: PasswordStrength
+): PasswordStatus => {
   const missing = PASSWORD_MIN_LENGTH - length
-  return missing > 0 ? `${missing} more to go` : 'Long enough'
+  if (missing > 0) {
+    return {
+      filled: length,
+      isStrong: false,
+      label: `${pad(length)} / ${PASSWORD_MIN_LENGTH}`,
+      note:
+        length === 0
+          ? `${PASSWORD_MIN_LENGTH} characters minimum`
+          : `${missing} more to go`,
+    }
+  }
+  if (!strength) {
+    const note = 'Checking how strong it is'
+    return { filled: PASSWORD_MIN_LENGTH, isStrong: false, label: '', note }
+  }
+  const { score, isStrong, hint } = strength
+  return {
+    filled: Math.round((Math.max(1, score) / MAX_SCORE) * PASSWORD_MIN_LENGTH),
+    isStrong,
+    label: STRENGTH_LABELS[score] ?? '',
+    note: isStrong ? 'Hard to guess' : (hint ?? 'Easy to guess'),
+  }
 }
-
-/** Describes a password for the meter under its field. */
-export const describePassword = ({ length }: string): PasswordStatus => ({
-  filled: Math.min(length, PASSWORD_MIN_LENGTH),
-  isLongEnough: length >= PASSWORD_MIN_LENGTH,
-  note: describeLength(length),
-  count: `${pad(length)} / ${pad(PASSWORD_MIN_LENGTH)}`,
-})
