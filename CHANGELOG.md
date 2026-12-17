@@ -3,6 +3,18 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.56.0](https://github.com/Sebas200702/anidev-v2/compare/v0.55.0...v0.56.0) (2026-12-17)
+
+### Features
+
+- **player:** sharper video enhancement with five presets and full tuning ([06765e1](https://github.com/Sebas200702/anidev-v2/commit/06765e1c60ce12d05fd9475b42c61086c13eec8d))
+- **player:** show live enhancement figures and keep notices clickable ([db8ff13](https://github.com/Sebas200702/anidev-v2/commit/db8ff1351f8081d291178e3e86a7bb6fd01fe053))
+
+### Documentation
+
+- **player:** format the live comparison table ([8bdddf2](https://github.com/Sebas200702/anidev-v2/commit/8bdddf26cd33af70ff136aafd068b3714ef676a1))
+- **player:** record live frame rate and latency against the previous version ([1829502](https://github.com/Sebas200702/anidev-v2/commit/18295023b65d7ce0ea3e6a04b3d67412fb3a8c6f))
+
 ## [0.55.0](https://github.com/Sebas200702/anidev-v2/compare/v0.54.3...v0.55.0) (2026-12-17)
 
 ### Features

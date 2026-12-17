@@ -13,11 +13,11 @@ describe('resolveSettings', () => {
 
   it('applies the preset values over the stored ones', () => {
     const resolved = resolveSettings(
-      { ...DEFAULT_FILTER_SETTINGS, enabled: true, preset: 'balanced' },
+      { ...DEFAULT_FILTER_SETTINGS, enabled: true, preset: 'medium' },
       caps
     )
-    expect(resolved.upscaler).toBe('fsr1')
-    expect(resolved.deband).not.toBe('off')
+    expect(resolved.upscaler).toBe('anime4k-light')
+    expect(resolved.deband).toBeGreaterThan(0)
   })
 
   it('keeps hand-tuned values for the custom preset', () => {
@@ -27,17 +27,17 @@ describe('resolveSettings', () => {
         enabled: true,
         preset: 'custom',
         upscaler: 'cas',
-        deband: 'strong',
+        deband: 90,
       },
       caps
     )
     expect(resolved.upscaler).toBe('cas')
-    expect(resolved.deband).toBe('strong')
+    expect(resolved.deband).toBe(90)
   })
 
-  it('uses Anime4K Quality for the max preset', () => {
+  it('uses Anime4K Quality for the ultra preset', () => {
     const resolved = resolveSettings(
-      { ...DEFAULT_FILTER_SETTINGS, enabled: true, preset: 'max' },
+      { ...DEFAULT_FILTER_SETTINGS, enabled: true, preset: 'ultra' },
       caps
     )
     expect(resolved.upscaler).toBe('anime4k-quality')
@@ -53,7 +53,7 @@ describe('resolveSettings', () => {
       },
     } as typeof caps
     const resolved = resolveSettings(
-      { ...DEFAULT_FILTER_SETTINGS, enabled: true, preset: 'max' },
+      { ...DEFAULT_FILTER_SETTINGS, enabled: true, preset: 'ultra' },
       noAnime4k
     )
     expect(resolved.upscaler).toBe('fsr1')
@@ -70,7 +70,7 @@ describe('resolveSettings', () => {
   it('turns everything off when the device is unsupported', () => {
     const none = detectCapabilities({ webgpu: false, webgl2: false })
     const resolved = resolveSettings(
-      { ...DEFAULT_FILTER_SETTINGS, enabled: true, preset: 'balanced' },
+      { ...DEFAULT_FILTER_SETTINGS, enabled: true, preset: 'medium' },
       none
     )
     expect(resolved.enabled).toBe(false)

@@ -42,6 +42,33 @@ describe('planRender', () => {
     ])
   })
 
+  it('shrinks first when the player box is smaller than the video', () => {
+    const large = { width: 1440, height: 1080 }
+    const box = { width: 902, height: 678 }
+    const passes = [
+      pass('denoise', 'source'),
+      pass('anime4k-restore-m', 'source'),
+      pass('anime4k-upscale-m', 'double'),
+      pass('fit', 'output'),
+    ]
+    const plan = planRender(passes, large, box)
+    expect(plan.steps.map((s) => s.pass?.id)).toEqual([
+      undefined,
+      'denoise',
+      'anime4k-restore-m',
+      'fit',
+    ])
+    expect(plan.steps.map((s) => s.target)).toEqual([0, 1, 0, null])
+    expect(plan.steps.every((s) => s.width === box.width)).toBe(true)
+  })
+
+  it('keeps the full size when deblocking, which needs the block grid', () => {
+    const large = { width: 1440, height: 1080 }
+    const passes = [pass('deblock', 'source'), pass('rcas', 'output')]
+    const plan = planRender(passes, large, { width: 902, height: 678 })
+    expect(plan.steps[0]).toMatchObject({ width: 1440, height: 1080 })
+  })
+
   it('never reads and writes the same target in one step', () => {
     const plan = planRender(
       [
@@ -79,11 +106,51 @@ describe('planRender with the Anime4K passes', () => {
     expect(plan.steps[2].target).toBeNull()
   })
 
+  it('resizes the x2 image with EASU when the output is another size', () => {
+    const plan = planRender(cnn, source, { width: 1920, height: 1080 })
+    expect(plan.steps.at(-1)?.pass?.id).toBe('easu')
+  })
+
   it('never reads the target it writes', () => {
     const plan = planRender(cnn, source, { width: 1920, height: 1080 })
     const [restore, upscale] = plan.steps
     expect(restore.target).not.toBeNull()
     expect(upscale.target).not.toBe(restore.target)
+  })
+
+  it('restores again at twice the size only for SD sources', () => {
+    const again = { ...pass('anime4k-restore-s', 'double'), sdOnly: true }
+    const passes = [cnn[0], cnn[1], again, cnn[2]]
+    const idsFor = (height: number) =>
+      planRender(
+        passes,
+        { width: (height * 16) / 9, height },
+        { width: 3840, height: 2160 }
+      ).steps.map((s) => s.pass?.id)
+    expect(idsFor(576)).toHaveLength(4)
+    expect(idsFor(720)).toHaveLength(3)
+  })
+
+  it('upscales twice only when the output is far above the source', () => {
+    const passes = [cnn[0], cnn[1], pass('anime4k-upscale-s', 'quad'), cnn[2]]
+    const sizesFor = (out: { width: number; height: number }) =>
+      planRender(passes, source, out).steps.map((s) => [s.pass?.id, s.width])
+    expect(sizesFor({ width: 3840, height: 2160 })).toEqual([
+      ['anime4k-restore-s', 640],
+      ['anime4k-upscale-s', 1280],
+      ['anime4k-upscale-s', 2560],
+      ['easu', 3840],
+    ])
+    expect(sizesFor({ width: 1280, height: 720 })).toHaveLength(3)
+  })
+
+  it('still smooths the lines when the x2 stage is dropped', () => {
+    const passes = [cnn[0], cnn[1], pass('line-smooth', 'double'), cnn[2]]
+    const plan = planRender(passes, source, { width: 700, height: 400 })
+    expect(plan.steps[1]).toMatchObject({
+      pass: { id: 'line-smooth' },
+      width: 640,
+    })
   })
 
   it('drops the x2 stage when the output is not above 1.2x the source', () => {

@@ -48,6 +48,30 @@ describe('createFrameLoop', () => {
     expect(durations).toEqual([4])
   })
 
+  it('drops frames while the GPU is busy, then draws the newest one', async () => {
+    const clock = new FakeVideoClock()
+    let finish = () => {}
+    const render = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve
+        })
+    )
+    const onFrame = vi.fn()
+    const loop = createFrameLoop({ clock, render, onFrame })
+    loop.start()
+    clock.tick(0)
+    clock.tick(1)
+    clock.tick(2)
+    expect(render).toHaveBeenCalledTimes(1)
+    expect(onFrame).not.toHaveBeenCalled()
+    finish()
+    await Promise.resolve()
+    expect(onFrame).toHaveBeenCalledTimes(1)
+    expect(render).toHaveBeenLastCalledWith(2)
+    expect(render).toHaveBeenCalledTimes(2)
+  })
+
   it('stays stopped when render stops the loop itself', () => {
     const clock = new FakeVideoClock()
     const loop = createFrameLoop({ clock, render: () => loop.stop() })

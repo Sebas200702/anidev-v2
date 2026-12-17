@@ -11,11 +11,13 @@ import type {
   PresetId,
   UpscalerId,
 } from '@player/filters/types'
+import { withUpscaler } from './tuning'
 import {
   CHECKING_COPY,
   LOW_RES_HEIGHT,
   MENU_FILTERS,
   MENU_PRESETS,
+  PRESET_HINTS,
   PRESET_LABELS,
   UPSCALER_LABELS,
   UPSCALER_SHORT,
@@ -66,7 +68,12 @@ export const applyEnhanceChoice = (
     settings.preset === 'custom'
       ? settings
       : { ...settings, ...PRESET_SETTINGS[settings.preset] }
-  return { ...base, enabled: true, preset: 'custom', upscaler: choice.upscaler }
+  return {
+    ...base,
+    enabled: true,
+    preset: 'custom',
+    ...withUpscaler(choice.upscaler),
+  }
 }
 
 /** Why an option is blocked, or `undefined` when it is available. */
@@ -95,7 +102,7 @@ export const buildEnhanceMenu = (input: {
       label: PRESET_LABELS[id],
       isChecked: isOn && settings.preset === id,
       isDisabled: presetReason !== undefined,
-      reason: presetReason,
+      reason: presetReason ?? PRESET_HINTS[id],
     })),
     filters: MENU_FILTERS.map((id) => {
       const reason = reasonOf(caps?.upscalers[id])
@@ -113,38 +120,4 @@ export const buildEnhanceMenu = (input: {
         ? `This video is ${sourceHeight}p; you can enhance it on your device.`
         : undefined,
   }
-}
-
-/** Options a viewer tunes by hand in the image settings. */
-export type EnhanceTuning = Partial<
-  Pick<
-    FilterSettings,
-    | 'upscaler'
-    | 'deblock'
-    | 'denoise'
-    | 'temporalDenoise'
-    | 'deband'
-    | 'sharpen'
-    | 'output'
-  >
->
-
-/**
- * Settings after a change in the image settings panel.
- *
- * @remarks Tuning an option keeps the values of the preset it leaves, turns
- * the preset into `custom` and switches the filters on, so the change is
- * visible at once. Choosing a preset does the same without going custom.
- */
-export const applyPanelChange = (
-  settings: FilterSettings,
-  change: EnhanceTuning | { preset: Exclude<PresetId, 'custom'> }
-): FilterSettings => {
-  if ('preset' in change)
-    return { ...settings, enabled: true, preset: change.preset }
-  const base =
-    settings.preset === 'custom'
-      ? settings
-      : { ...settings, ...PRESET_SETTINGS[settings.preset] }
-  return { ...base, ...change, enabled: true, preset: 'custom' }
 }

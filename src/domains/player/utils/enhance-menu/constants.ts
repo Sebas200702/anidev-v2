@@ -7,10 +7,21 @@ import type { PresetId, UpscalerId } from '@player/filters/types'
 
 /** Preset names. */
 export const PRESET_LABELS: Record<PresetId, string> = {
-  saver: 'Saver',
-  balanced: 'Balanced',
-  max: 'Max quality',
+  performance: 'Performance',
+  medium: 'Medium',
+  high: 'High quality',
+  ultra: 'Ultra quality',
+  'ultra-plus': 'Ultra+ quality',
   custom: 'Custom',
+}
+
+/** Who each preset is for. */
+export const PRESET_HINTS: Record<Exclude<PresetId, 'custom'>, string> = {
+  performance: 'Lightest. Laptops on battery and phones.',
+  medium: 'Cleaner, smoother lines. Most computers.',
+  high: 'Finer lines and detail. Good integrated graphics.',
+  ultra: 'Also redraws the lines of old SD anime twice.',
+  'ultra-plus': 'Everything on. For RTX-class graphics cards.',
 }
 
 /** Full names of the upscalers. */
@@ -34,7 +45,13 @@ export const UPSCALER_SHORT: Record<UpscalerId, string> = {
 }
 
 /** Presets listed in the menu, in order. */
-export const MENU_PRESETS = ['saver', 'balanced', 'max'] as const
+export const MENU_PRESETS = [
+  'performance',
+  'medium',
+  'high',
+  'ultra',
+  'ultra-plus',
+] as const
 
 /** Filters listed in the menu, in order. */
 export const MENU_FILTERS: readonly UpscalerId[] = [

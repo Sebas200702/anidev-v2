@@ -16,6 +16,8 @@ const FILES = {
   'anime4k-upscale-s': 'Anime4K_Upscale_CNN_x2_S.glsl',
   'anime4k-restore-m': 'Anime4K_Restore_CNN_M.glsl',
   'anime4k-upscale-m': 'Anime4K_Upscale_CNN_x2_M.glsl',
+  'anime4k-restore-soft-s': 'Anime4K_Restore_CNN_Soft_S.glsl',
+  'anime4k-restore-soft-m': 'Anime4K_Restore_CNN_Soft_M.glsl',
 } as const
 
 const read = (id: keyof typeof FILES) =>
@@ -40,6 +42,8 @@ describe('vendored Anime4K shaders', () => {
       'anime4k-upscale-s': () => load('anime4k-upscale-s'),
       'anime4k-restore-m': () => load('anime4k-restore-m'),
       'anime4k-upscale-m': () => load('anime4k-upscale-m'),
+      'anime4k-restore-soft-s': () => load('anime4k-restore-soft-s'),
+      'anime4k-restore-soft-m': () => load('anime4k-restore-soft-m'),
     })
     expect(hooks).toHaveLength(4)
   })
@@ -61,6 +65,8 @@ describe('buildGraph', () => {
   it.each([
     ['anime4k-restore-s', 4],
     ['anime4k-restore-m', 8],
+    ['anime4k-restore-soft-s', 4],
+    ['anime4k-restore-soft-m', 8],
     ['anime4k-upscale-s', 5],
     ['anime4k-upscale-m', 9],
   ] as const)('%s has %i passes in file order', (id, count) => {
@@ -141,16 +147,30 @@ describe('shader translation', () => {
     }
   )
 
-  it('applies the WGSL vec4 fix only to the ReLU accessors, never to weights', () => {
-    const [first, second] = hooksOf('anime4k-restore-s')
-    expect(hookToWgsl(second)).toContain('vec4f(0.0))')
-    expect(hookToWgsl(second)).not.toMatch(/, vec4f\(0\.0\)\) \*|-1\.0, vec4f/)
-    // The weights of the first layer end in `0.0)`: they must stay scalars.
-    expect(hookToWgsl(first)).not.toContain('vec4f(0.0)')
+  it('reads every texel once and shares it between the ReLU halves', () => {
+    const [, second] = hooksOf('anime4k-restore-s')
+    const glsl = hookToGlsl(second)
+    expect(glsl.match(/= conv2d_tf_texOff\(/g)).toHaveLength(9)
+    expect(glsl).toContain('* relu(t0)')
+    expect(glsl).toContain('* relu(-t0)')
+    expect(glsl).not.toMatch(/go_[01]/)
   })
 
-  it('keeps the CNN weights byte for byte in the GLSL body', () => {
-    const [first] = hooksOf('anime4k-restore-s')
-    expect(hookToGlsl(first)).toContain(first.body)
+  it('keeps the CNN weights byte for byte, in order', () => {
+    const weights = (text: string) => text.match(/mat4\([^)]*\)/g)
+    for (const id of ANIME4K_PASS_IDS)
+      for (const hook of hooksOf(id))
+        expect(weights(hookToGlsl(hook))).toEqual(weights(hook.body))
+  })
+
+  it('runs the convolutions in half precision when the device can', () => {
+    const hooks = hooksOf('anime4k-upscale-s')
+    const conv = hookToWgsl(hooks[0], { half: true })
+    expect(conv).toMatch(/^enable f16;/)
+    expect(conv).toContain('mat4x4h(')
+    expect(hookToWgsl(hooks[0])).not.toContain('f16')
+    // Depth-to-space is position math and stays in full precision.
+    const last = hooks[hooks.length - 1]
+    expect(hookToWgsl(last, { half: true })).not.toContain('f16')
   })
 })

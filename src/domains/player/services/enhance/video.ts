@@ -17,9 +17,9 @@ import {
   resolveSettings,
   type VideoEnhancer,
 } from '@player/filters'
-import { FRAME_TIME_SAMPLES } from './constants'
 import { createPictureGate } from './picture-gate'
 import { enhanceStore, loadCapabilities } from './runtime'
+import { createStatsMeter } from './stats'
 import type { VideoEnhance, VideoEnhanceDeps } from './video-types'
 
 export type { VideoEnhance, VideoEnhanceDeps } from './video-types'
@@ -33,9 +33,7 @@ export function createVideoEnhance(deps: VideoEnhanceDeps): VideoEnhance {
   const makeEnhancer = deps.createEnhancer ?? createVideoEnhancer
   let enhancer: VideoEnhancer | undefined
   let canvas: HTMLCanvasElement | undefined
-  let showFrameTime = false
   let ticket = 0
-  let samples: number[] = []
   let resolvedSettings: FilterSettings | undefined
 
   const gate = createPictureGate({
@@ -50,30 +48,29 @@ export function createVideoEnhance(deps: VideoEnhanceDeps): VideoEnhance {
     },
   })
 
+  const meter = createStatsMeter({
+    video: deps.video,
+    canvas: () => canvas,
+    onStats: (stats) => runtime.setState({ stats }),
+  })
+
   const teardown = () => {
+    meter.stop()
     gate.watch(false)
     enhancer?.dispose()
     canvas?.remove()
     enhancer = undefined
     canvas = undefined
-    samples = []
     gate.reset()
     resolvedSettings = undefined
     deps.onActiveChange(false)
-    runtime.setState({ isActive: false, frameMs: null })
+    runtime.setState({ isActive: false, stats: null })
   }
 
-  const onFrameTime = (ms: number) => {
-    if (!showFrameTime) return
-    samples.push(ms)
-    if (samples.length < FRAME_TIME_SAMPLES) return
-    const frameMs = samples.reduce((a, b) => a + b, 0) / samples.length
-    samples = []
-    runtime.setState({
-      frameMs,
-      droppedFrames:
-        deps.video.getVideoPlaybackQuality?.().droppedVideoFrames ?? 0,
-    })
+  const showStats = (isShown: boolean) => {
+    if (isShown) return meter.start()
+    meter.stop()
+    runtime.setState({ stats: null })
   }
 
   const build = async (caps: FilterCapabilities, mine: number) => {
@@ -107,7 +104,7 @@ export function createVideoEnhance(deps: VideoEnhanceDeps): VideoEnhance {
         runtime.setState({ notice: 'auto-disabled' })
         deps.onAutoDisable()
       },
-      onFrameTime,
+      onFrameTime: meter.record,
       ...deps.enhancer,
     })
     gate.watch(true)
@@ -118,7 +115,6 @@ export function createVideoEnhance(deps: VideoEnhanceDeps): VideoEnhance {
     async sync(settings) {
       ticket += 1
       const mine = ticket
-      showFrameTime = settings.showFrameTime
       if (!settings.enabled) {
         runtime.setState({ notice: null })
         return teardown()
@@ -127,9 +123,16 @@ export function createVideoEnhance(deps: VideoEnhanceDeps): VideoEnhance {
       if (mine !== ticket) return
       const resolved = resolveSettings(settings, caps)
       if (!resolved.enabled) return teardown()
-      if (!enhancer) await build(caps, mine)
+      if (!enhancer) {
+        // A new try (other episode, other source) drops the old failure.
+        if (runtime.getState().notice === 'failed')
+          runtime.setState({ notice: null })
+        await build(caps, mine)
+      }
       resolvedSettings = resolved
-      if (mine === ticket) enhancer?.update(resolved)
+      if (mine !== ticket || !enhancer) return
+      enhancer.update(resolved)
+      showStats(resolved.showFrameTime)
     },
     suspend(suspended) {
       runtime.setState({ isRemote: suspended })

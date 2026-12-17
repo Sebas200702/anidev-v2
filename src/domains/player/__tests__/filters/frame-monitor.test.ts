@@ -22,7 +22,7 @@ describe('createFrameMonitor', () => {
   it('warns once per slow window', () => {
     const onSlow = vi.fn()
     const monitor = createFrameMonitor({ intervalMs: 42, window: 4, onSlow })
-    feed(monitor, 40, 8)
+    feed(monitor, 45, 8)
     expect(onSlow).toHaveBeenCalledTimes(2)
   })
 
@@ -35,7 +35,7 @@ describe('createFrameMonitor', () => {
       slowWindows: 2,
       onDisable,
     })
-    feed(allowed, 40, 4)
+    feed(allowed, 45, 4)
     expect(onDisable).toHaveBeenCalledTimes(1)
 
     const denied = vi.fn()
@@ -46,7 +46,7 @@ describe('createFrameMonitor', () => {
       slowWindows: 2,
       onDisable: denied,
     })
-    feed(blocked, 40, 10)
+    feed(blocked, 45, 10)
     expect(denied).not.toHaveBeenCalled()
   })
 
@@ -59,9 +59,9 @@ describe('createFrameMonitor', () => {
       slowWindows: 2,
       onDisable,
     })
-    feed(monitor, 40, 2)
+    feed(monitor, 45, 2)
     feed(monitor, 5, 2)
-    feed(monitor, 40, 2)
+    feed(monitor, 45, 2)
     expect(onDisable).not.toHaveBeenCalled()
   })
 })
