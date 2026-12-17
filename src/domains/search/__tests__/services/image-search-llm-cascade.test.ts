@@ -93,6 +93,11 @@ describe('S12 cascade', () => {
     findByTitles: async () => [{ malId: 9 } as unknown as AnimeDB],
     hydrate: async (rows) =>
       rows.map((r) => ({ malId: r.malId }) as unknown as AnimeSearchCard),
+    entries: {
+      franchiseComponents: async (ids) => [ids],
+      findAnimeByMalIds: async () => [],
+      countCharacterMatches: async () => new Map(),
+    },
     cacheGet: async () => null,
     cacheSet: async () => {},
     llmConfigured: true,

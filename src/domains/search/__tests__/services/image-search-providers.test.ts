@@ -481,11 +481,12 @@ describe('searchWithVisionLlm', () => {
     expect(result.configured).toBe(true)
     expect(result.confident).toBe(true)
     expect(result.hint).toBe('Bocchi the Rock!')
-    expect(result.identification).toEqual({
+    expect(result.identification).toMatchObject({
       titleRomaji: 'Bocchi the Rock!',
       titleEnglish: 'Bocchi the Rock!',
       titleNative: 'ぼっち・ざ・ろっく！',
       seasonOrYear: '2022',
+      entryCertainty: 'franchise_only',
       confidence: 0.92,
     })
     expect(result.candidates).toEqual([

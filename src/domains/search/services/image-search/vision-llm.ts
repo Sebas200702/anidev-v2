@@ -1,7 +1,7 @@
 /**
- * Layer 3 image search provider client: OpenAI-compatible Vision LLM fallback
- * (Gemini 3.5 Flash-Lite by default) that identifies the anime openly
- * (romaji / English / native title, season or year, confidence).
+ * Layer 3 image search provider client (S12, S23): OpenAI-compatible Vision
+ * LLM fallback (Gemini 3.5 Flash-Lite by default) that identifies the anime
+ * entry openly (titles, franchise, season, type, year, characters, certainty).
  *
  * @module domains/search/services/image-search/vision-llm
  */

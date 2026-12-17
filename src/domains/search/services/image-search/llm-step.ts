@@ -1,5 +1,5 @@
 /**
- * Vision LLM cascade step (S12): sends a small copy of the image, resolves
+ * Vision LLM cascade step (S12, S23): sends a small copy of the image, resolves
  * the open identification against the catalog (native title exact first, then
  * romaji and English, then fuzzy) and lets the year break franchise ties.
  *
@@ -7,6 +7,9 @@
  */
 
 import type { AnimeDB } from '@anime/types'
+import type { ImageSearchCandidateGroup } from '@search/schemas/image-search-schema'
+import type { AnimeSearchCard } from '@search/services/catalog-search/types'
+import { resolveEntries } from './entry-resolve'
 import { type LayerEnv, settle } from './layers'
 import { downscaleForLlm } from './normalize-image'
 import { toLlmHint } from './result-meta'
@@ -44,7 +47,27 @@ export async function resolveIdentification(
   return []
 }
 
-/** Vision LLM step, sent a small (512 px) copy of the image. */
+/** Hydrated cards of `rows` as franchise groups (`franchise` = most popular). */
+function toGroups(
+  groups: AnimeDB[][],
+  cards: AnimeSearchCard[]
+): ImageSearchCandidateGroup[] {
+  const cardOf = new Map(cards.map((c) => [c.malId, c]))
+  return groups.flatMap((rows) => {
+    const results = rows.flatMap((r) => cardOf.get(r.malId) ?? [])
+    const top = rows.reduce((a, b) =>
+      (b.members ?? 0) > (a.members ?? 0) ? b : a
+    )
+    const franchise = cardOf.get(top.malId)?.title ?? top.title ?? ''
+    return results.length > 0 ? [{ franchise, results }] : []
+  })
+}
+
+/**
+ * Vision LLM step, sent a small (512 px) copy of the image. The title matches
+ * are widened to their franchise and scored with the model's cues (S23): one
+ * confident entry, or the grouped candidate list and no auto-learning.
+ */
 export async function visionLlmStep(
   env: LayerEnv,
   signal: AbortSignal
@@ -61,19 +84,33 @@ export async function visionLlmStep(
   state.llmHint = toLlmHint(res)
   if (!res.configured || !res.identification) return
   const identification = res.identification
-  const results = await settle(env, async () =>
-    providers.hydrate(
-      await resolveIdentification(providers.findByTitles, identification)
+  const resolved = await settle(env, async () => {
+    const rows = await resolveIdentification(
+      providers.findByTitles,
+      identification
     )
-  )
+    if (rows.length === 0) return { found: null }
+    const entries = await resolveEntries(
+      rows,
+      identification,
+      res.confident,
+      providers.entries
+    )
+    const cards = await providers.hydrate(entries.groups.flat())
+    return { found: { entries, cards } }
+  })
   if (signal.aborted) return
-  if (!results) {
+  if (!resolved) {
     state.clean = false
     return
   }
+  const { found } = resolved
+  if (!found) return
+  const groups = toGroups(found.entries.groups, found.cards)
+  if (!found.entries.confident) state.llmGroups = groups
   state.candidates.push({
     layer: 'vision_llm',
-    confident: res.confident,
-    results,
+    confident: found.entries.confident,
+    results: groups.flatMap((g) => g.results),
   })
 }

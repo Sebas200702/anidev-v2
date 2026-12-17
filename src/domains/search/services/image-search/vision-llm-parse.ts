@@ -1,42 +1,19 @@
 /**
- * Prompt, response schema and parsing of the Vision LLM identification (S12).
+ * Parsing and types of the Vision LLM identification (S12, S23).
  *
  * @module domains/search/services/image-search/vision-llm-parse
  */
 
-import { z } from 'zod'
+import {
+  identificationSchema,
+  LLM_CONFIDENT_THRESHOLD,
+} from './vision-llm-prompt'
 
-export const SYSTEM_PROMPT =
-  'You are an expert anime visual identifier. Identify which anime this image is from. ' +
-  'Respond ONLY with a JSON object: ' +
-  '{"title_romaji":string|null,"title_english":string|null,"title_native":string|null,' +
-  '"season_or_year":string|null,"confidence":number}. ' +
-  'confidence is between 0 and 1. If you are unsure, return null titles and a low confidence.'
-
-/** Minimum confidence for the identification to count as confident. */
-export const LLM_CONFIDENT_THRESHOLD = 0.7
-
-const titleField = z.string().nullable().optional().default(null)
-
-const identificationSchema = z.object({
-  title_romaji: titleField,
-  title_english: titleField,
-  title_native: titleField,
-  season_or_year: titleField,
-  confidence: z.coerce.number().min(0).max(1).default(0),
-})
-
-export const chatCompletionResponseSchema = z.object({
-  choices: z
-    .array(
-      z.object({
-        message: z.object({
-          content: z.string().nullable().optional(),
-        }),
-      })
-    )
-    .default([]),
-})
+export {
+  chatCompletionResponseSchema,
+  LLM_CONFIDENT_THRESHOLD,
+  SYSTEM_PROMPT,
+} from './vision-llm-prompt'
 
 /** Open anime identification returned by the Vision LLM. */
 export type LlmIdentification = {
@@ -44,6 +21,21 @@ export type LlmIdentification = {
   titleEnglish: string | null
   titleNative: string | null
   seasonOrYear: string | null
+  /** Franchise name as the model sees it (S23). */
+  franchise?: string | null
+  /** Season number the model claims (S23); `null` when unknown. */
+  seasonNumber?: number | null
+  /** Part or cour label (S23). */
+  part?: string | null
+  /** `TV` / `Movie` / `OVA` / `ONA` / `Special` (S23). */
+  entryType?: string | null
+  /** Recognised character names (S23). */
+  characters?: string[]
+  studio?: string | null
+  /** Visual cues the model says it used (S23). */
+  visualCues?: string[]
+  /** `exact_entry` only when the model is sure of the season / entry (S23). */
+  entryCertainty?: 'exact_entry' | 'franchise_only'
   confidence: number
 }
 
@@ -83,22 +75,30 @@ export function parseIdentification(content: string): {
   confident: boolean
   candidate: VisionLlmCandidate | null
 } | null {
-  const payload = identificationSchema.safeParse(
-    JSON.parse(stripJsonFences(content))
-  )
+  const raw: unknown = JSON.parse(stripJsonFences(content))
+  const payload = identificationSchema.safeParse(raw)
   if (!payload.success) return null
   const d = payload.data
   const identification: LlmIdentification = {
-    titleRomaji: d.title_romaji?.trim() || null,
-    titleEnglish: d.title_english?.trim() || null,
-    titleNative: d.title_native?.trim() || null,
-    seasonOrYear: d.season_or_year?.trim() || null,
+    titleRomaji: d.title_romaji,
+    titleEnglish: d.title_english,
+    titleNative: d.title_native,
+    seasonOrYear: d.season_or_year,
+    franchise: d.franchise,
+    seasonNumber: d.season_number,
+    part: d.part,
+    entryType: d.entry_type,
+    characters: d.characters,
+    studio: d.studio,
+    visualCues: d.visual_cues,
+    entryCertainty: d.entry_certainty,
     confidence: d.confidence,
   }
   const animeTitle =
     identification.titleRomaji ??
     identification.titleEnglish ??
-    identification.titleNative
+    identification.titleNative ??
+    identification.franchise
   if (!animeTitle) return { identification, confident: false, candidate: null }
   const level =
     d.confidence >= LLM_CONFIDENT_THRESHOLD
@@ -113,7 +113,7 @@ export function parseIdentification(content: string): {
       animeTitle:
         identification.titleRomaji ?? identification.titleEnglish ?? animeTitle,
       nativeTitle: identification.titleNative,
-      characterName: null,
+      characterName: identification.characters?.[0] ?? null,
       confidence: level,
     },
   }

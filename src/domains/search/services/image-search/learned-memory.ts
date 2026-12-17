@@ -41,7 +41,7 @@ const SOURCE_OF_LAYER = { vision_llm: 'llm', trace_moe: 'trace_moe' } as const
 /**
  * Records the top anime of a confident `vision_llm` / `trace_moe` result for
  * a bytes input (never a hash hit, a URL-only input or a low-information
- * image). Resolves once done and never rejects; errors are logged.
+ * image, nor a grouped franchise-only answer, S23). Resolves once done and never rejects; errors are logged.
  */
 export async function writeBackLearned(
   result: ImageSearchResult,
@@ -54,7 +54,11 @@ export async function writeBackLearned(
       ? SOURCE_OF_LAYER[result.layer]
       : null
   const animeId = result.results[0]?.malId
-  if (!(source && result.confident && input.bytes) || animeId === undefined) {
+  if (
+    !(source && result.confident && input.bytes) ||
+    result.candidateGroups ||
+    animeId === undefined
+  ) {
     return
   }
   try {

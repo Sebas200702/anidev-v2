@@ -1,6 +1,6 @@
 ## Purpose
 
-Documents the hash layer (layer 0) answer of `POST /api/search/image` when one image matches several catalog anime (S19). It also documents the scene layer (S21), the own frame index that answers episode screenshots. The rest of the image search cascade (trace.moe, AnimeTrace, Vision LLM) is out of scope here.
+Documents the hash layer (layer 0) answer of `POST /api/search/image` when one image matches several catalog anime (S19). It also documents the scene layer (S21), the own frame index that answers episode screenshots. It also documents how the Vision LLM layer resolves an identification to one catalog entry or to grouped candidates (S23). The rest of the image search cascade (trace.moe, AnimeTrace) is out of scope here.
 
 ## ADDED Requirements
 
@@ -152,3 +152,29 @@ shows `Opening` / `Ending` instead of `EP n · m:ss`.
 - GIVEN a frame of a tagged opening
 - WHEN the image is searched
 - THEN the answer is the anime with `scene.segment: "op"` and no episode or time
+
+### Requirement: The Vision LLM identifies the entry, not only the name (S23)
+
+The Vision LLM is asked for more than a title: romaji / English / native titles, franchise, season number, part or cour, entry type (`TV`, `Movie`, `OVA`, `ONA`, `Special`), season or year (for example "Winter 2026"), recognised character names, studio, the visual cues it used, an overall `confidence` and an explicit `entry_certainty` (`exact_entry` or `franchise_only`). The prompt tells the model to answer `franchise_only` when it cannot tell the season or entry and never to guess a season it is unsure of. Parsing is tolerant: a missing or malformed field becomes `null` (or `[]`), and a missing `entry_certainty` counts as `franchise_only`.
+
+The title matches are widened to every non-adult entry of their franchise (the S19 walk over `anime_relation`) and each entry is scored with the cues: season number (parsed from catalog titles such as "2nd Season", "Season 2", "Third Season", else the entry's chronological position among the franchise's TV entries as the sequel-order proxy), part or cour, type, year, season, recognised characters present in the entry's cast (`anime_character`) and whether the title matched directly. Scores are deterministic; ties order by popularity, then id.
+
+#### Scenario: One entry wins clearly
+
+- **WHEN** the model says `exact_entry`, its `confidence` passes the LLM threshold (0.7) and the best entry's score leads the runner-up by at least `ENTRY_SCORE_MARGIN` (3), or the franchise has a single entry
+- **THEN** the answer is that entry, `confident: true`, without `candidateGroups`, and it is learned (`source: 'llm'`) as before
+
+#### Scenario: Franchise only, or a tie
+
+- **WHEN** the model says `franchise_only`, or two entries score within the margin, or the confidence is below the threshold
+- **THEN** the answer is `confident: false` with `candidateGroups` (franchise groups, entries ordered by score, at most 4 groups of 10) and `results` is the same list flattened
+
+#### Scenario: Grouped answers are never learned
+
+- **WHEN** the answer carries `candidateGroups`
+- **THEN** nothing is written to `image_search_learned_hash`; the user's pick goes through the feedback endpoint and its 2-user quorum (S14, S19)
+
+#### Scenario: A lookup fails
+
+- **WHEN** the franchise, catalog or character lookup fails or times out
+- **THEN** the title rows are scored as one group; no error reaches the response

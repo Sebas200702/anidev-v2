@@ -126,8 +126,9 @@ export const imageSearchResultSchema = z.object({
   matchType: imageSearchMatchTypeSchema.optional(),
   hashMatch: imageSearchHashMatchSchema.optional(),
   /**
-   * Present only when the hash layer matched more than one anime (S19): the
-   * candidates grouped by franchise, best group first. `results` is the same
+   * Present only when the hash layer matched more than one anime (S19) or the
+   * Vision LLM could not name one entry of a franchise (S23): the candidates
+   * grouped by franchise, best group first. `results` is the same
    * list flattened and `confident` is `false`.
    */
   candidateGroups: z.array(imageSearchCandidateGroupSchema).optional(),

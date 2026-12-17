@@ -39,3 +39,29 @@ describe('groupByFranchise row cap', () => {
     expect(warn).not.toHaveBeenCalled()
   })
 })
+
+describe('franchiseComponents (S23)', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('returns every walked node, not only the seeds', async () => {
+    execute.mockResolvedValue({
+      rows: [
+        { a: 1, b: null },
+        { a: 2, b: null },
+        { a: 3, b: null },
+        { a: 1, b: 2 },
+        { a: 2, b: 3 },
+      ],
+    })
+    await expect(
+      animeFranchiseRepository.franchiseComponents([1])
+    ).resolves.toEqual([[1, 2, 3]])
+  })
+
+  it('returns nothing for no seeds without querying', async () => {
+    await expect(
+      animeFranchiseRepository.franchiseComponents([])
+    ).resolves.toEqual([])
+    expect(execute).not.toHaveBeenCalled()
+  })
+})

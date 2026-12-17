@@ -9,6 +9,7 @@
 import type { AnimeDB } from '@anime/types'
 import type { imageSearchRepository } from '@search/repositories/image-search'
 import type {
+  ImageSearchCandidateGroup,
   ImageSearchResult,
   ImageSearchSceneMeta,
   ImageSearchTraceMoeMeta,
@@ -16,6 +17,7 @@ import type {
 import type { AnimeSearchCard } from '@search/services/catalog-search/types'
 import type { searchAnimeTrace } from './animetrace'
 import type { Deadline } from './deadline'
+import type { EntryProviders } from './entry-resolve'
 import type { LayerCandidates } from './merge'
 import type { NormalizedImage } from './normalize-image'
 import { toTraceMoeMeta } from './result-meta'
@@ -33,6 +35,8 @@ export type CascadeProviders = {
   hydrate: (rows: AnimeDB[]) => Promise<AnimeSearchCard[]>
   /** Scene layer collaborators (S21). */
   scene: SceneProviders
+  /** Franchise / character lookups of the LLM entry resolution (S23). */
+  entries: EntryProviders
 }
 
 /** Mutable outcome of one cascade run. */
@@ -44,6 +48,11 @@ export type CascadeState = {
   sceneMeta: ImageSearchSceneMeta | null
   detections: ImageSearchResult['detections']
   llmHint: ImageSearchResult['llmHint']
+  /**
+   * Franchise groups of a not-confident Vision LLM answer (S23); the answer
+   * is then the grouped candidate list.
+   */
+  llmGroups?: ImageSearchCandidateGroup[] | null
   /** `false` once a called layer failed (not cacheable). */
   clean: boolean
 }

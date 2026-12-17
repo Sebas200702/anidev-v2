@@ -27,5 +27,10 @@ export function buildCascadeResult(
       : {}),
     detections: state.detections,
     llmHint: state.llmHint,
+    ...(merged?.layer === 'vision_llm' &&
+    !merged.confident &&
+    state.llmGroups?.length
+      ? { candidateGroups: state.llmGroups }
+      : {}),
   }
 }

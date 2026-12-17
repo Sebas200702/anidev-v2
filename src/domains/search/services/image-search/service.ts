@@ -39,6 +39,7 @@ import {
   readCachedResult,
   writeCachedResult,
 } from './result-cache'
+import { defaultEntryProviders, type EntryProviders } from './entry-providers'
 import { searchTraceMoe } from './trace-moe'
 import type { ImageInput, ImageSearchMode } from './types'
 import { searchWithVisionLlm } from './vision-llm'
@@ -54,6 +55,8 @@ export type ImageSearchDeps = ImageSearchCacheDeps &
     hydrate?: (rows: AnimeDB[]) => Promise<AnimeSearchCard[]>
     /** Overrides `IMAGE_SEARCH_BUDGET_MS` (env, default {@link IMAGE_SEARCH_BUDGET_MS}). */
     budgetMs?: number
+    /** Overrides the LLM entry resolution lookups (S23). */
+    entries?: Partial<EntryProviders>
     /** Overrides the scene layer collaborators (S21). */
     scene?: Partial<SceneProviders>
     /** Overrides the layer 0 (hash) collaborators. */
@@ -98,6 +101,7 @@ export const imageSearchService = {
       findByTitles: deps?.findByTitles ?? imageSearchRepository.findByTitles,
       hydrate: deps?.hydrate ?? hydrateAnimeCards,
       scene: { ...defaultSceneProviders(), ...deps?.scene },
+      entries: { ...defaultEntryProviders(), ...deps?.entries },
     }
     const deadline = createDeadline(
       deps?.budgetMs ?? appEnv.IMAGE_SEARCH_BUDGET_MS ?? IMAGE_SEARCH_BUDGET_MS
