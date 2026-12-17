@@ -3,6 +3,19 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.58.0](https://github.com/Sebas200702/anidev-v2/compare/v0.57.0...v0.58.0) (2026-12-17)
+
+### Features
+
+- **anime:** hydrate add-to-list and episode progress on client for edge caching ([73afd84](https://github.com/Sebas200702/anidev-v2/commit/73afd8410a2a92f7dda437391655db5863222903))
+- **cache:** serve session-free edge-cached catalog HTML and add /api/user/me ([85a2fa0](https://github.com/Sebas200702/anidev-v2/commit/85a2fa0efde0c98ba918b4e0e48d479a4e07dfe4))
+- **media:** swap light title logos on client and sync player auth state ([1895d49](https://github.com/Sebas200702/anidev-v2/commit/1895d490da07de09b6c34735dbf88423e6d5da46))
+- **ui:** hydrate user theme and account menu on client across view transitions ([c60e3c3](https://github.com/Sebas200702/anidev-v2/commit/c60e3c3e38a4e678d120dceed9d995cfc2d33cae))
+
+### Bug Fixes
+
+- **cache:** gate /api/user/me on session hint cookie, raise client-session coverage, and fix Sonar dataset hints ([bae9319](https://github.com/Sebas200702/anidev-v2/commit/bae931977a39200178161b1c95cd358cb3b29727))
+
 ## [0.57.0](https://github.com/Sebas200702/anidev-v2/compare/v0.56.0...v0.57.0) (2026-12-17)
 
 ### Features
