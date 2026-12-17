@@ -88,4 +88,21 @@ describe('fetchLogoOnLight', () => {
     const result = await fetchLogoOnLight(sources.map(asset), fetchBuffer)
     expect(result?.asset.src).toBe(expected)
   })
+
+  it('prefers a language of the site over a darker logo', async () => {
+    const result = await fetchLogoOnLight(
+      [{ ...asset('dark'), language: 'ita' }, asset('mid')],
+      fetchBuffer
+    )
+    expect(result?.asset.src).toBe('mid')
+  })
+
+  it('moves on when the compared ones are gone', async () => {
+    const only = { ...asset('dark'), language: 'ita' }
+    const result = await fetchLogoOnLight([asset('mid'), only], async (src) => {
+      if (src === 'mid') throw missing()
+      return Buffer.from(src)
+    })
+    expect(result?.asset.src).toBe('dark')
+  })
 })
