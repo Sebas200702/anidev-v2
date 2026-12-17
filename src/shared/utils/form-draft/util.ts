@@ -52,7 +52,7 @@ export const createDraft = <T>(owner = ''): Draft<T> => {
 const getInputs = (form: HTMLFormElement) =>
   [...form.querySelectorAll<HTMLInputElement>('input[name]')].filter(
     (input) =>
-      !UNSAVED_TYPES.has(input.type) && !input.hasAttribute('data-no-draft')
+      !UNSAVED_TYPES.has(input.type) && input.dataset.noDraft === undefined
   )
 
 const isChoice = ({ type }: HTMLInputElement) =>
