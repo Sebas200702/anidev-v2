@@ -77,11 +77,38 @@ Merged after the second review, so that no two rows decide the same thing:
 
 Left out because they could not work: skipping filler episodes (no such data), turning manga pages with the volume keys (browsers do not expose them) and alerts of new episodes (there is no notification system). List sync has its own feature document.
 
+## With and without an account
+
+The rule: what changes how AniDev looks or plays in this browser works for everyone. An account is needed for who the person is, for lists, for what the server has to keep and for more than one device.
+
+| Needs an account | Why |
+| --- | --- |
+| Own photos, birthday, gender | They are uploaded or personal. The name and the pictures of the gallery work without one |
+| Favorites and habits | They feed the suggestions made by the server. Interests and genres work without one |
+| My list: where new titles go, moving them, hiding them, marking them on cards | The list lives in the account |
+| Playlists and who sees them | They live in the account |
+| Mature titles | The stored birthday decides. Anonymous pages never contain them |
+| Manga you follow (home) | It comes from the list |
+| Queue on all my devices, preferences on all my devices | There is nobody to sync with |
+| Remembering and clearing songs and searches, use for suggestions | Only recorded for signed-in users. Watched and read works, it is already kept in the browser |
+| Sign-in and security | There is no sign-in |
+
+Everything else in the catalog works without an account.
+
+How it works for a visitor:
+
+- There is nothing to create: the first change starts the local profile. It is kept in `localStorage`, never in a cookie, so every visitor still gets the same cached page.
+- A short script in the `<head>` applies it before the first paint. Signed-in users go through the same script; the account only syncs.
+- The page says that the choices are only in this browser. Clearing its data deletes them, and some browsers do it on their own after a while without visits.
+- Creating an account uploads the local profile and the progress. Signing in to an account that already has preferences keeps those of the account and adds the progress, with the newest position of each episode.
+- Signing out returns to the local profile of the browser, not to the choices of the account.
+
 ## Edge cache
 
 Cloudflare stores anonymous pages and the public API routes, so preferences must not add requests or make shared copies personal:
 
-- Anonymous visitors always get the stock page. Preferences only change pages of signed-in users, which `applyHtmlCache` already leaves out of the edge cache.
+- The HTML of anonymous visitors is the same for all of them. Their local profile is applied in the browser, after the cached page arrives.
+- The HTML of signed-in users is already left out of the edge cache by `applyHtmlCache`.
 - The routes wrapped in `withPublicCache` (search, lists, details) never read the preferences of the user. What differs per user (title language, hidden titles, covered spoilers) is decided on the page or in the browser, or travels as a query parameter that is part of the cache key.
 - No preference asks for new content on every visit; shuffling the home sections was dropped for that reason.
 
@@ -102,3 +129,6 @@ Written once the catalog is approved.
 - L4 (2026-12-17): "la a, pero siento que me faltan mas preferencias algunas como activar o no el reproductor miniatura, permitir la fila de reproducion convinada y siento que no estan organizadas ni categorizadas de la mejor forma evalua esas y otras posibles y categoriza correctamente todas las preferencias"
 - L5 (2026-12-17): "me gusta pero me quedas a deber los iconos en los imput, que las previwes de arriba no estan centrada y son muy pequeñas y que siento que hay preferencias redundantes y mal organizadas todavia"
 - L6 (2026-12-17), about "Shuffle the sections on each visit": "este no se puede, ya que la pagina se cachea en cloufare para reducir peticiones y que cargue todo mas rapido"
+- L7 (2026-12-17): "esta son secciones para el usuario logueado verdad, pero la idea tambien es hacer perfiles locales no pelearia con la cache o se construyen con una cookie no se?"
+- L8 (2026-12-17): "si, pero hay que definir que puede hacerse sin cuenta y que no"
+- L9: the home has no "Continue watching" nor sections from the list today, and its shelves have no fixed identity. Both have to be built before they can be ordered.
