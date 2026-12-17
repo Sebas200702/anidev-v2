@@ -3,7 +3,6 @@
  *
  * @module scripts/scene-index/probe
  */
-import { INPUT } from './ffmpeg'
 import { run } from './proc'
 
 export interface Probe {
@@ -30,7 +29,6 @@ export const probe = async (url: string): Promise<Probe> => {
   const p = run('ffprobe', [
     '-v',
     'error',
-    ...INPUT,
     '-select_streams',
     'v:0',
     '-show_entries',

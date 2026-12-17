@@ -92,6 +92,7 @@ export const indexOnce = async (
     decodeRun({
       pl: null,
       url: src.url,
+      hls: src.format === 'hls',
       hw,
       frameSet,
       tmp,

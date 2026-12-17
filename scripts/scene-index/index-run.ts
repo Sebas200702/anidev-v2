@@ -18,6 +18,8 @@ export interface RunOptions {
   frameSet: number[]
   tmp: string
   seek?: { start: number; len: number }
+  /** `url` is an HLS playlist (encrypted, so not piped): adds HLS input flags. */
+  hls?: boolean
   /** Bytes already fetched at the start of `pl` (init + first segment). */
   head: Uint8Array[]
   counter: ByteCounter
@@ -28,7 +30,14 @@ export interface RunOptions {
 
 /** Decodes and fingerprints one pass; returns the frames decoded. */
 export const decodeRun = async (o: RunOptions): Promise<number> => {
-  const dec = decodeSetup(o.pl ? null : o.url, o.hw, o.frameSet, o.tmp, o.seek)
+  const dec = decodeSetup(
+    o.pl ? null : o.url,
+    o.hw,
+    o.frameSet,
+    o.tmp,
+    o.seek,
+    o.hls
+  )
   const proc = spawnFfmpeg(dec.args)
   const errText = proc.stderr
   const pl = o.pl

@@ -19,7 +19,7 @@ import {
   FRAME_W,
   VAAPI_DEVICE,
 } from './config'
-import { decodeArgs, INPUT } from './ffmpeg'
+import { decodeArgs, inputFlags } from './ffmpeg'
 import { fingerprintFrames } from './fingerprint-frames'
 import type { FrameSink } from './frame-store'
 import type { Proc } from './proc'
@@ -44,7 +44,8 @@ const altArgs = (
   url: string | null,
   mode: DecodeMode,
   hw: boolean,
-  seek?: { start: number; len: number }
+  seek?: { start: number; len: number },
+  hls = false
 ): string[] => {
   const pre = hw
     ? [
@@ -64,7 +65,7 @@ const altArgs = (
           ...(seek
             ? ['-ss', seek.start.toFixed(3), '-t', seek.len.toFixed(3)]
             : []),
-          ...INPUT,
+          ...inputFlags(hls),
           '-i',
           url,
         ]
@@ -103,16 +104,17 @@ export const decodeSetup = (
   hw: boolean,
   holdOut: number[],
   tmp: string,
-  seek?: { start: number; len: number }
+  seek?: { start: number; len: number },
+  hls = false
 ): DecodeSetup => {
   if (!isAltMode(hw))
     return {
-      args: decodeArgs(url, FRAME_W, FRAME_H, holdOut, tmp, seek),
+      args: decodeArgs(url, FRAME_W, FRAME_H, holdOut, tmp, seek, hls),
       fingerprint: (p, start, fps, w) =>
         fingerprintFrames(p.stdout, start, fps, w),
     }
   return {
-    args: altArgs(url, DECODE, hw, seek),
+    args: altArgs(url, DECODE, hw, seek, hls),
     fingerprint: (p, start, fps, w) =>
       DECODE.kind === 'keyframe'
         ? fingerprintKeyframes(p, start, w)

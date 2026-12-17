@@ -12,6 +12,12 @@ import { run } from './proc'
  */
 export const INPUT = ['-allowed_extensions', 'ALL', '-extension_picky', '0']
 
+/**
+ * Input flags for a URL: the HLS-demuxer options only when the URL is an HLS
+ * playlist (other containers reject them with "Option not found").
+ */
+export const inputFlags = (hls: boolean): string[] => (hls ? INPUT : [])
+
 /** Spawn ffmpeg with the shared quiet flags; stdin is piped for HLS feeds. */
 export const spawnFfmpeg = (args: string[]) =>
   run('ffmpeg', [
@@ -26,7 +32,8 @@ export const spawnFfmpeg = (args: string[]) =>
 /** `-i` of a URL, or of piped bytes when `url` is `null`. */
 const input = (
   url: string | null,
-  seek?: { start: number; len: number }
+  seek?: { start: number; len: number },
+  hls = false
 ): string[] =>
   url === null
     ? ['-i', 'pipe:0']
@@ -34,7 +41,7 @@ const input = (
         ...(seek
           ? ['-ss', seek.start.toFixed(3), '-t', seek.len.toFixed(3)]
           : []),
-        ...INPUT,
+        ...inputFlags(hls),
         '-i',
         url,
       ]
@@ -50,7 +57,8 @@ export const decodeArgs = (
   h: number,
   holdOut: number[],
   dir: string,
-  seek?: { start: number; len: number }
+  seek?: { start: number; len: number },
+  hls = false
 ): string[] => {
   const raw = [
     '-f',
@@ -62,11 +70,18 @@ export const decodeArgs = (
     'pipe:1',
   ]
   if (holdOut.length === 0)
-    return [...input(url, seek), '-an', '-sn', '-vf', `scale=${w}:${h}`, ...raw]
+    return [
+      ...input(url, seek, hls),
+      '-an',
+      '-sn',
+      '-vf',
+      `scale=${w}:${h}`,
+      ...raw,
+    ]
   const pick = holdOut.map((n) => `eq(n\\,${n})`).join('+')
   const graph = `[0:v]split=2[a][b];[a]scale=${w}:${h}[s];[b]select='${pick}'[p]`
   return [
-    ...input(url, seek),
+    ...input(url, seek, hls),
     '-an',
     '-sn',
     '-filter_complex',
@@ -89,7 +104,8 @@ export const decodeArgs = (
 export const stillArgs = (
   url: string | null,
   t: number,
-  out: string
+  out: string,
+  hls = false
 ): string[] =>
   url === null
     ? [
@@ -106,7 +122,7 @@ export const stillArgs = (
         out,
       ]
     : [
-        ...INPUT,
+        ...inputFlags(hls),
         '-ss',
         t.toFixed(3),
         '-i',

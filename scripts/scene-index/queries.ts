@@ -50,7 +50,7 @@ const stillAt = async (
     ]
     feed = Buffer.concat(parts)
     args = stillArgs(null, t - start, out)
-  } else args = stillArgs(src.url, t, out)
+  } else args = stillArgs(src.url, t, out, false)
   const proc = spawnFfmpeg(args)
   if (feed) await proc.write(feed)
   proc.end()
