@@ -12,20 +12,23 @@ export type PassId =
   | 'temporal-denoise'
   | 'anime4k-restore-s'
   | 'anime4k-restore-m'
+  | 'anime4k-restore-soft-s'
+  | 'anime4k-restore-soft-m'
   | 'deband'
   | 'cas'
   | 'easu'
   | 'rcas'
   | 'anime4k-upscale-s'
   | 'anime4k-upscale-m'
+  | 'line-smooth'
   | 'fit'
   | 'sharpen'
 
 /**
- * Resolution a pass renders at: the source, twice the source (the Anime4K x2
- * stage) or the output canvas.
+ * Resolution a pass renders at: the source, twice or four times the source (the
+ * Anime4K x2 stages) or the output canvas.
  */
-export type PassScale = 'source' | 'double' | 'output'
+export type PassScale = 'source' | 'double' | 'quad' | 'output'
 
 /** One concrete step of the pipeline. */
 export interface Pass {
@@ -33,6 +36,8 @@ export interface Pass {
   /** 0-1 strength, already resolved from the user level. */
   strength: number
   scale: PassScale
+  /** Runs only for sources up to `SD_MAX_HEIGHT`. */
+  sdOnly?: boolean
 }
 
 /** Which GPU API powers the pipeline; never shown to users. */
@@ -83,5 +88,7 @@ export interface FilterBackend {
   prepare?(passes: readonly Pass[]): Promise<void>
   /** Draws one frame of `source` through the configured passes. */
   render(source: FilterSource): void
+  /** Resolves when the GPU has finished the frames drawn so far. */
+  settled?(): Promise<void>
   dispose(): void
 }

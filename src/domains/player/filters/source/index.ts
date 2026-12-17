@@ -3,4 +3,4 @@
  *
  * @module domains/player/filters/source
  */
-export { sourceSize } from './util'
+export { hasPicture, sourceSize } from './util'

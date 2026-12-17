@@ -4,7 +4,12 @@
  * @module domains/player/filters/webgpu/hook-pipelines
  */
 import { type HookPass, hookToWgsl } from '../anime4k'
-import type { GpuDevice, GpuHandle, GpuPipeline } from './types'
+import {
+  type GpuDevice,
+  type GpuHandle,
+  type GpuPipeline,
+  HALF_PRECISION,
+} from './types'
 
 const FRAGMENT = 0x2
 
@@ -17,6 +22,7 @@ export interface HookPipelines {
 
 /** Creates the caches; layouts are shared by binding count. */
 export function createHookPipelines(device: GpuDevice): HookPipelines {
+  const half = device.features.has(HALF_PRECISION)
   const layouts = new Map<number, { bind: GpuHandle; pipeline: GpuHandle }>()
   const pipelines = new Map<HookPass, Map<string, GpuPipeline>>()
   const layoutFor = (count: number) => {
@@ -50,7 +56,9 @@ export function createHookPipelines(device: GpuDevice): HookPipelines {
       }
       let pipeline = byFormat.get(format)
       if (!pipeline) {
-        const module = device.createShaderModule({ code: hookToWgsl(hook) })
+        const module = device.createShaderModule({
+          code: hookToWgsl(hook, { half }),
+        })
         pipeline = device.createRenderPipeline({
           layout: layoutFor(hook.binds.length).pipeline,
           vertex: { module, entryPoint: 'vs' },

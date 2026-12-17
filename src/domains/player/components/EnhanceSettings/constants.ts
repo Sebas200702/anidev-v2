@@ -4,7 +4,7 @@
  * @module domains/player/components/EnhanceSettings/constants
  */
 import type {
-  FilterLevel,
+  NetSize,
   OutputResolution,
   UpscalerId,
 } from '@player/filters/types'
@@ -31,7 +31,7 @@ export const UPSCALER_CARDS: ReadonlyArray<{
   {
     id: 'fsr1',
     name: 'FSR 1.0',
-    hint: 'Sharpness and fast upscaling. Balanced.',
+    hint: 'Cleaner lines and fast upscaling.',
     cost: 'Medium',
   },
   {
@@ -54,12 +54,11 @@ export const UPSCALER_CARDS: ReadonlyArray<{
   },
 ]
 
-/** Four-step strength choices. */
-export const LEVEL_OPTIONS: ReadonlyArray<[FilterLevel, string]> = [
+/** Sizes of the line-redrawing networks. */
+export const NET_OPTIONS: ReadonlyArray<[NetSize, string]> = [
   ['off', 'Off'],
-  ['soft', 'Soft'],
-  ['medium', 'Medium'],
-  ['strong', 'Strong'],
+  ['light', 'Light'],
+  ['quality', 'Quality'],
 ]
 
 /** Output resolution choices. */

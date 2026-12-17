@@ -22,6 +22,7 @@ import {
   type StepGraph,
 } from './anime4k'
 import { createPassDrawer } from './draw'
+import { waitForGpu } from './fence'
 import { freeTarget, makeTarget, makeTexture, type Target } from './texture'
 
 /** Creates the backend, or `null` when WebGL2 is not available. */
@@ -86,8 +87,9 @@ export function createWebGl2Backend(
     configure(next, size) {
       passes = next
       output = size
-      canvas.width = size.width
-      canvas.height = size.height
+      // Assigning a size clears the canvas, even when it is the same one.
+      if (canvas.width !== size.width) canvas.width = size.width
+      if (canvas.height !== size.height) canvas.height = size.height
       plan = null
     },
     render(source: FilterSource) {
@@ -127,6 +129,7 @@ export function createWebGl2Backend(
         }
       }
     },
+    settled: () => waitForGpu(gl),
     dispose() {
       freeTargets()
       drawer.dispose()
