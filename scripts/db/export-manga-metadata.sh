@@ -16,6 +16,11 @@
 # Rows the target refreshed after the export, and stored ids, are kept. Works
 # the target does not have are skipped.
 #
+# Chapters the target has and the export lacks are deleted when they are older
+# than the local run of their manga: the scraper only deletes the chapters it
+# proved false. Deploy the scraper with that fix before loading the file, or
+# its next run stores them again.
+#
 # Env: CONTAINER (default anidev-v2-postgres-1), PGUSER and PGDATABASE (default
 # anidev): the local database to read.
 set -euo pipefail
@@ -110,6 +115,15 @@ SQL
 
   staged s_task 'task_type text, entity_id text, payload jsonb, priority int, last_scraped_at timestamptz, refresh_after timestamptz' \
     "SELECT task_type, entity_id, payload, priority, last_scraped_at, refresh_after FROM ingest.task WHERE source = 'mangaMetadata' AND status = 'completed' ORDER BY id"
+  cat <<'SQL'
+DELETE FROM manga_chapter_info t USING s_task s
+WHERE t.manga_id = (s.payload->>'mangaId')::int
+  AND t.updated_at < s.last_scraped_at
+  AND NOT EXISTS (SELECT 1 FROM s_manga_chapter_info c
+                  WHERE c.manga_id = t.manga_id AND c.number = t.number);
+
+SQL
+
   cat <<'SQL'
 INSERT INTO ingest.task AS t (source, task_type, entity_id, payload, priority, status, last_scraped_at, refresh_after)
 SELECT 'mangaMetadata', s.task_type, s.entity_id, s.payload, s.priority, 'completed', s.last_scraped_at, s.refresh_after

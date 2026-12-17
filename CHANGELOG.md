@@ -3,6 +3,33 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.55.0](https://github.com/Sebas200702/anidev-v2/compare/v0.54.3...v0.55.0) (2026-12-17)
+
+### Features
+
+- **entity-page:** give every entity tab an icon ([7736bb2](https://github.com/Sebas200702/anidev-v2/commit/7736bb2d220231af3815ac31a3b17050e1df64f8))
+
+### Bug Fixes
+
+- **add-to-list:** name the menu List row Add to list ([ed14764](https://github.com/Sebas200702/anidev-v2/commit/ed14764ede4b6e458fd35853fb9a77775568428f))
+- **add-to-menu:** render List as a menu row like Queue ([e515ded](https://github.com/Sebas200702/anidev-v2/commit/e515dedc7ea0d91fa1d13052830ef5c6f98d63a4))
+- **entity-page:** size the info label column to its longest label ([ba66d50](https://github.com/Sebas200702/anidev-v2/commit/ba66d50252f9561af2acf88bc8a6bfa745eefbe6))
+- **people:** drop the facts table repeated in the character overview ([ad6b8a4](https://github.com/Sebas200702/anidev-v2/commit/ad6b8a4fe8795725a5c645377f0ea1fe2ffdf41b))
+
+## [0.54.3](https://github.com/Sebas200702/anidev-v2/compare/v0.54.2...v0.54.3) (2026-12-17)
+
+### Bug Fixes
+
+- **db:** delete false manga chapters when loading the metadata export ([72e1bc0](https://github.com/Sebas200702/anidev-v2/commit/72e1bc0a1ac02b53af30d5d5d273bb6ba523e54e))
+
+### Styles
+
+- **docs:** format the manga audit tables ([e8b0bf2](https://github.com/Sebas200702/anidev-v2/commit/e8b0bf208b4ffae3a4d0005deb278182cf0e9af1))
+
+### Documentation
+
+- **manga:** record the metadata repair results ([0dfe7b2](https://github.com/Sebas200702/anidev-v2/commit/0dfe7b2ed74c1e5161cdfb7656e6899fa5e45957))
+
 ## [0.54.2](https://github.com/Sebas200702/anidev-v2/compare/v0.54.1...v0.54.2) (2026-12-17)
 
 ### Bug Fixes

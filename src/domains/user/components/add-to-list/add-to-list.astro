@@ -8,6 +8,8 @@
  * and passes them down. Authenticated viewers get a status `<select>` and a
  * submit button wired to `PUT/DELETE /api/user/lists` by a plain script;
  * anonymous viewers get a link to the sign-in page, which comes back here.
+ * `variant="menu"` swaps the boxed buttons for menu rows matching the "Queue"
+ * item of `AddToMenu`.
  *
  * @example
  * ```astro
@@ -20,7 +22,7 @@ import ListForm from './list-form.astro'
 import SignInPrompt from './sign-in-prompt.astro'
 import type { AddToListProps as Props } from './types'
 
-const { malId, isAuthenticated, entry } = Astro.props as Props
+const { malId, isAuthenticated, entry, variant = 'default' } = Astro.props as Props
 ---
 
 <script>
@@ -35,8 +37,8 @@ const { malId, isAuthenticated, entry } = Astro.props as Props
 
 {
   isAuthenticated ? (
-    <ListForm malId={malId} entry={entry} />
+    <ListForm malId={malId} entry={entry} variant={variant} />
   ) : (
-    <SignInPrompt />
+    <SignInPrompt variant={variant} />
   )
 }
