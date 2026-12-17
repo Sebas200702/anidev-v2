@@ -138,6 +138,8 @@ export const CacheKeyPrefix = {
 
   /** Extended user profile preferences and display fields. Value: `'user:profile'`. */
   UserProfile: 'user:profile',
+  /** Characters and banners offered as profile images. Value: `'user:gallery'`. */
+  ProfileGallery: 'user:gallery',
 } as const
 
 /** Any value of {@link CacheKeyPrefix}. */

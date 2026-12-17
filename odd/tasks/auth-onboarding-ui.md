@@ -20,7 +20,7 @@ Branch: `claude/nostalgic-tereshkova-805053`. No push or PR until the user tests
 | ID  | Specs      | Work                                                                                                                 | Status                              | Commit |
 | --- | ---------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------ |
 | T1  | S1, S2, S3 | `/login` and `/register`: bare layout, artwork rotation, form, Google, header link, provider errors back on the form | in progress                         |        |
-| T2  | S4         | Onboarding shell, guard by `profileStatus`, step 1 with gallery and uploads                                          | pending                             |        |
+| T2  | S4         | Onboarding shell, guard by `profileStatus`, step 1 with gallery and uploads                                          | done, waiting for the user's test | `feat(user): add the profile step of the onboarding` |
 | T3  | S6, S7, S8 | Storage for interests and for manga and song favourites; steps 3, 4 and 5                                            | pending                             |        |
 | T4  | S9         | Theme engine, storage, step 6 and light-mode review of the site                                                      | pending                             |        |
 | T5  | S5         | Step 2, after the list-sync branch is merged; manga lists need backend work there                                    | blocked by `odd/tasks/list-sync.md` |        |
@@ -36,3 +36,8 @@ Branch: `claude/nostalgic-tereshkova-805053`. No push or PR until the user tests
 - L6: banners with a printed logo looked wrong under the form. The artwork pool listed English backgrounds first, which are the ones with text; it now prefers those without a language. This also changes the home carousel and features (cache `animeFeature` bumped to 3).
 - L7: "Add to list" for anonymous visitors now links to `/login` and returns, as its own comment asked for once the page existed.
 - L8: gate: format, check, check:types, build and the auth/smoke E2E pass. `bun run test` has 4 failures in `media/__tests__/cache/disk-store.test.ts`; they also fail on Windows in the main checkout without this change.
+- L9 (2026-12-17): "Sí, sigue" (T2). Every sign-in lands on `/onboarding`: a complete profile goes on to its destination, the rest to `/onboarding/profile`.
+- L10: the API could only set one banner per anime (a 1900x400 strip). `PUT /api/user/:userId/banner/anime` now takes an optional `variant`, one of the four backgrounds the gallery shows.
+- L11: the "Step 1 of 6" bar is left out until a second step exists.
+- L12: scripts waited for `astro:page-load`, which waits for every image, so a fast visitor could submit a form before it was wired. `mountOnPage` starts them at once (sign-in included).
+- L13: gate passes except the four Windows-only failures of L8. E2E ran on a temporary seeded database: 18 passed, 3 skipped (they need storage credentials).

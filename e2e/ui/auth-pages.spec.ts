@@ -4,11 +4,11 @@
  * @module e2e/ui/auth-pages
  * @remarks
  * Proves the wiring a unit test cannot: the form script, the JSON endpoint,
- * the session cookie and the return to the page the visitor came from.
+ * the session cookie, the onboarding and the return to the page the visitor came from.
  */
 import { expect, test } from '../fixtures/auth'
 
-test('a visitor registers from a page and returns to it signed in', async ({
+test('a visitor registers, creates a profile and returns to the page', async ({
   page,
   authedUser,
 }) => {
@@ -34,6 +34,15 @@ test('a visitor registers from a page and returns to it signed in', async ({
 
   await page.getByLabel('Password', { exact: true }).fill(authedUser.password)
   await page.getByRole('button', { name: 'Create account' }).click()
+
+  // A new account goes through the onboarding first.
+  await expect(page).toHaveURL(/\/onboarding\/profile\?/)
+  await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue(
+    authedUser.name
+  )
+  await page.getByLabel('Birthday').fill('2001-05-04')
+  await page.getByText('Female', { exact: true }).click()
+  await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page).toHaveURL(/\/search\/anime$/)
   await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCount(0)
 

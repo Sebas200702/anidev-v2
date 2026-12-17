@@ -27,7 +27,7 @@ export const authShowcaseEntries: readonly ShowcaseEntry[] = [
     owner: 'auth',
     summary: 'Email and password form, for signing in or creating an account.',
     component: AuthForm,
-    fixture: { mode: 'login', callbackURL: '/showcase' },
+    fixture: { mode: 'login', nextHref: '/showcase' },
     controls: [
       {
         name: 'mode',

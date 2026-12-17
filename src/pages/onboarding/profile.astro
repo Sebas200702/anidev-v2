@@ -1,0 +1,34 @@
+---
+/**
+ * Onboarding, first step: the profile.
+ *
+ * @module pages/onboarding/profile
+ */
+import { buildAuthHref } from '@auth/utils/auth-href'
+import { sanitizeCallbackURL } from '@auth/utils/callback-url'
+import { config } from '@config/index'
+import Base from '@layouts/base-layout.astro'
+import { OnboardingProfile } from '@user/components/onboarding-profile'
+import { loadProfileStep } from '@user/services/onboarding'
+
+const { user } = Astro.locals
+const callbackURL = sanitizeCallbackURL(
+  Astro.url.searchParams.get('callbackURL'),
+  config.baseUrl
+)
+if (!user) return Astro.redirect(buildAuthHref('/login', callbackURL))
+
+const step = await loadProfileStep(user)
+Astro.response.headers.set('Cache-Control', 'private, no-store')
+---
+
+<Base
+  title="Create your profile - AniDev"
+  description="Choose your picture and banner and tell AniDev about you."
+  imageUrl={config.baseImage}
+  url="/onboarding/profile"
+  noIndex
+  isBare
+>
+  <OnboardingProfile {...step} nextHref={callbackURL} />
+</Base>

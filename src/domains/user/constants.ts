@@ -66,6 +66,16 @@ export const PROFILE_IMAGE_CONTENT_TYPE = 'image/webp'
 /** `anime_media.media_type` of the art a profile banner can be picked from. */
 export const PROFILE_BANNER_MEDIA_TYPE = 'banner'
 
+/** Anime offered by the profile image pickers. */
+export const GALLERY_GROUPS = 24
+
+/** Popular anime read to fill {@link GALLERY_GROUPS} once sequels are out. */
+export const GALLERY_ANIME_POOL = 80
+
+/** Characters and banners offered per anime. */
+export const GALLERY_CHARACTERS_PER_ANIME = 10
+export const GALLERY_BANNERS_PER_ANIME = 4
+
 /** Google profile pictures (`profile.avatar` from Google sign-in). */
 export const GOOGLE_AVATAR_URL_PREFIX = 'https://lh3.googleusercontent.com/'
 

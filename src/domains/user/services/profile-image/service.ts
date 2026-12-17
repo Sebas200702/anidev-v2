@@ -23,6 +23,7 @@ import {
   imagePatch,
   KEY_COLUMN,
   loadOwnProfile,
+  resolveBannerUrl,
 } from '@user/services/profile-image/helpers'
 import type {
   ProfileImageActor,
@@ -136,16 +137,14 @@ export const profileImageService = {
    */
   async pickAnimeBanner({
     animeId,
+    variant,
     ...actor
-  }: ProfileImageActor & { animeId: number }) {
-    if (!(await profileGalleryRepository.hasSafeAnimeBanner(animeId))) {
-      throw invalidPick('Anime has no usable banner', { animeId })
+  }: ProfileImageActor & { animeId: number; variant?: number }) {
+    const isSafe = await profileGalleryRepository.hasSafeAnimeBanner(animeId)
+    const url = isSafe ? await resolveBannerUrl(animeId, variant) : undefined
+    if (!url) {
+      throw invalidPick('Anime has no usable banner', { animeId, variant })
     }
-    const url = buildMediaUrl({
-      entity: 'anime',
-      entity_id: animeId,
-      type: 'banner',
-    })
     return setImage(actor, 'banner', url)
   },
 

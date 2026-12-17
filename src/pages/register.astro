@@ -8,6 +8,7 @@ import { getProviderErrorMessage } from '@auth/components/auth-form'
 import { AuthScreen } from '@auth/components/auth-screen'
 import { loadAuthPage } from '@auth/services/auth-page'
 import { config } from '@config/index'
+import { buildOnboardingHref } from '@auth/utils/auth-href'
 import Base from '@layouts/base-layout.astro'
 
 const { callbackURL, providers, slides, errorCode } = await loadAuthPage(
@@ -31,6 +32,7 @@ Astro.response.headers.set('Cache-Control', 'private, no-store')
     slides={slides}
     providers={providers}
     callbackURL={callbackURL}
+    nextHref={buildOnboardingHref(callbackURL)}
     error={getProviderErrorMessage(errorCode)}
   />
 </Base>

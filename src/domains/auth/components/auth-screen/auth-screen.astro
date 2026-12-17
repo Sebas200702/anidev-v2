@@ -19,11 +19,14 @@ interface Props {
   mode: AuthMode
   slides: AuthArtworkSlide[]
   providers: AuthProviderLink[]
+  /** Page the visitor came from; both tabs keep it. */
   callbackURL: string
+  /** Where a successful sign-in goes. */
+  nextHref: string
   error?: string
 }
 
-const { mode, slides, providers, callbackURL, error } = Astro.props
+const { mode, slides, providers, callbackURL, nextHref, error } = Astro.props
 const TABS = [
   { mode: 'login', label: 'Sign in', path: '/login' },
   { mode: 'register', label: 'Create account', path: '/register' },
@@ -60,7 +63,7 @@ const TABS = [
         ))
       }
     </nav>
-    <AuthForm mode={mode} callbackURL={callbackURL} error={error} />
+    <AuthForm mode={mode} nextHref={nextHref} error={error} />
     <AuthProviders providers={providers} />
   </div>
 </div>

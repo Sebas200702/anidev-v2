@@ -53,11 +53,8 @@ const { slides } = Astro.props
 </div>
 
 <script>
+  import { mountOnPage } from '@utils/mount-on-page'
   import { initAuthArtwork } from './script'
 
-  let dispose: ReturnType<typeof initAuthArtwork>
-  document.addEventListener('astro:page-load', () => {
-    dispose?.()
-    dispose = initAuthArtwork()
-  })
+  mountOnPage('[data-auth-artwork]', initAuthArtwork)
 </script>

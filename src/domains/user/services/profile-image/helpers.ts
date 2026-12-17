@@ -4,10 +4,12 @@
  * @module domains/user/services/profile-image/helpers
  */
 import { randomUUID } from 'node:crypto'
+import { buildMediaUrl } from '@media/mappers/media-url'
 import { deleteObject, isStorageEnabled } from '@lib/storage'
 import { userNotFound, userUnauthorized } from '@user/errors'
 import { userPolicies } from '@user/policies/user'
 import { userRepository } from '@user/repositories/user'
+import { profileGalleryService } from '@user/services/profile-gallery'
 import type { ProfileImageActor } from '@user/services/profile-image/types'
 import type { NewUserProfileDB } from '@user/types/user-db-types'
 import type { ProfileImageKind } from '@user/utils/profile-image'
@@ -76,3 +78,9 @@ export const deleteQuietly = async (key: string | null) => {
     logger.warn({ err: error, key }, 'Profile image delete failed')
   }
 }
+
+/** The anime's own banner, or one background of the profile gallery. */
+export const resolveBannerUrl = async (animeId: number, variant?: number) =>
+  variant === undefined
+    ? buildMediaUrl({ entity: 'anime', entity_id: animeId, type: 'banner' })
+    : profileGalleryService.getBannerUrl(animeId, variant)

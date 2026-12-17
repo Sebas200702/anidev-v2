@@ -14,6 +14,10 @@ const m = vi.hoisted(() => ({
   processProfileImage: vi.fn(),
   getCharacter: vi.fn(),
   hasSafeAnimeBanner: vi.fn(),
+  getBannerUrl: vi.fn(),
+}))
+vi.mock('@user/services/profile-gallery', () => ({
+  profileGalleryService: { getBannerUrl: m.getBannerUrl },
 }))
 vi.mock('@user/repositories/user', () => ({
   userRepository: {
@@ -221,6 +225,20 @@ describe('profileImageService gallery picks', () => {
       },
       'bannerKey'
     )
+  })
+
+  it('sets a numbered background, and rejects one that does not exist', async () => {
+    m.hasSafeAnimeBanner.mockResolvedValue(true)
+    m.getBannerUrl.mockResolvedValueOnce('/media/anime/1/background/default/2')
+    const pick = { ...owner, animeId: 1, variant: 2 }
+    await profileImageService.pickAnimeBanner(pick)
+    expect(m.replaceProfileImage.mock.calls[0][1]).toMatchObject({
+      banner: '/media/anime/1/background/default/2',
+    })
+    m.getBannerUrl.mockResolvedValueOnce(undefined)
+    await expect(
+      profileImageService.pickAnimeBanner(pick)
+    ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' })
   })
 
   it('rejects an adult anime or one without banner with 400', async () => {

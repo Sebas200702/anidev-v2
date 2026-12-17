@@ -43,6 +43,7 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
 
 /** Versioned caches with no fixture yet: bump them by hand on any change. */
 export const UNGUARDED: readonly CacheVersionName[] = [
+  'profileGallery',
   'animeSourceManga',
   'musicByAnime',
   'musicArtistSearch',

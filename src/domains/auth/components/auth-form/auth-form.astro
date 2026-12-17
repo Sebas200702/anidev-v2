@@ -5,18 +5,18 @@
  * @module domains/auth/components/auth-form
  * @remarks
  * A plain script validates, posts JSON to the auth endpoint and follows
- * `callbackURL` with a full navigation, so the header is rendered again with
+ * `nextHref` with a full navigation, so the header is rendered again with
  * the new session.
  */
 import {
-  IconAlertTriangle,
-  IconLoader2,
   IconLock,
   IconLogin2,
   IconMail,
   IconUser,
   IconUserPlus,
 } from '@tabler/icons-react'
+import { FormAlert } from '@components/form-alert'
+import { SubmitButton } from '@components/submit-button'
 import { TextField } from '@components/text-field'
 import { PASSWORD_MAX_LENGTH, SUBMIT_LABELS } from './constants'
 import PasswordMeter from './password-meter.astro'
@@ -25,14 +25,13 @@ import type { AuthMode } from './types'
 interface Props {
   mode: AuthMode
   /** Same-site path to open once signed in. */
-  callbackURL: string
+  nextHref: string
   /** Error shown on first paint (a failed Google sign-in). */
   error?: string
 }
 
-const { mode, callbackURL, error } = Astro.props
+const { mode, nextHref, error } = Astro.props
 const isRegister = mode === 'register'
-const SubmitIcon = isRegister ? IconUserPlus : IconLogin2
 ---
 
 <form
@@ -40,17 +39,9 @@ const SubmitIcon = isRegister ? IconUserPlus : IconLogin2
   novalidate
   class="group/form flex flex-col gap-4.5"
   data-auth-form={mode}
-  data-callback={callbackURL}
+  data-next={nextHref}
 >
-  <div role="alert" data-form-alert>
-    <p
-      class="border-danger bg-danger/15 rounded-editorial flex items-center gap-3 border-2 px-3.5 py-3 text-[15px] leading-snug [[hidden]]:hidden"
-      hidden={!error}
-    >
-      <IconAlertTriangle aria-hidden="true" className="size-5 shrink-0" />
-      <span data-form-error>{error}</span>
-    </p>
-  </div>
+  <FormAlert message={error} />
   {
     isRegister && (
       <TextField
@@ -86,22 +77,16 @@ const SubmitIcon = isRegister ? IconUserPlus : IconLogin2
   >
     {isRegister && <PasswordMeter />}
   </TextField>
-  <button type="submit" class="button-primary min-h-12 w-full">
-    <SubmitIcon aria-hidden="true" className="size-4.5 group-aria-busy/form:hidden" />
-    <IconLoader2
-      aria-hidden="true"
-      className="hidden size-4.5 animate-spin group-aria-busy/form:block motion-reduce:animate-none"
-    />
-    <span data-submit-label>{SUBMIT_LABELS[mode].idle}</span>
-  </button>
+  <SubmitButton
+    label={SUBMIT_LABELS[mode].idle}
+    busyLabel={SUBMIT_LABELS[mode].busy}
+    icon={isRegister ? IconUserPlus : IconLogin2}
+  />
 </form>
 
 <script>
+  import { mountOnPage } from '@utils/mount-on-page'
   import { initAuthForm } from './script'
 
-  let dispose: ReturnType<typeof initAuthForm>
-  document.addEventListener('astro:page-load', () => {
-    dispose?.()
-    dispose = initAuthForm()
-  })
+  mountOnPage('[data-auth-form]', initAuthForm)
 </script>

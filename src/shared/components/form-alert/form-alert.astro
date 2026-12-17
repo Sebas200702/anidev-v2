@@ -1,0 +1,27 @@
+---
+/**
+ * FormAlert — the general error of a form, announced when it changes.
+ *
+ * @module shared/components/form-alert
+ * @remarks
+ * Scripts show and clear it with `setFormAlert` from `./script`.
+ */
+import { IconAlertTriangle } from '@tabler/icons-react'
+
+interface Props {
+  /** Error shown on first paint. */
+  message?: string
+}
+
+const { message } = Astro.props
+---
+
+<div role="alert" class="contents">
+  <p
+    class="border-danger bg-danger/15 rounded-editorial flex items-center gap-3 border-2 px-3.5 py-3 text-[15px] leading-snug [[hidden]]:hidden"
+    hidden={!message}
+  >
+    <IconAlertTriangle aria-hidden="true" className="size-5 shrink-0" />
+    <span data-form-error>{message}</span>
+  </p>
+</div>

@@ -1,0 +1,92 @@
+---
+/**
+ * ProfileForm — name, birthday and gender.
+ *
+ * @module domains/user/components/onboarding-profile/profile-form
+ */
+import {
+  IconAlertTriangle,
+  IconArrowRight,
+  IconCake,
+  IconGenderBigender,
+  IconGenderFemale,
+  IconGenderMale,
+  IconUser,
+} from '@tabler/icons-react'
+import { FormAlert } from '@components/form-alert'
+import { SubmitButton } from '@components/submit-button'
+import { TextField } from '@components/text-field'
+import { OLDEST_BIRTHDAY } from './constants'
+import type { ProfileIdentity } from './types'
+
+interface Props {
+  identity: ProfileIdentity
+}
+
+const { identity } = Astro.props
+const today = new Date().toISOString().slice(0, 10)
+const GENDERS = [
+  { value: 'female', label: 'Female', Icon: IconGenderFemale },
+  { value: 'male', label: 'Male', Icon: IconGenderMale },
+  { value: 'other', label: 'Other', Icon: IconGenderBigender },
+] as const
+---
+
+<form method="post" novalidate class="group/form mt-6 flex flex-col gap-5" data-profile-form>
+  <FormAlert />
+  <TextField
+    id="profile-name"
+    name="name"
+    label="Name"
+    icon={IconUser}
+    value={identity.name}
+    placeholder="How we should call you"
+    autocomplete="name"
+    maxlength="80"
+  />
+  <TextField
+    id="profile-birthday"
+    name="birthday"
+    label="Birthday"
+    type="date"
+    icon={IconCake}
+    value={identity.birthday}
+    autocomplete="bday"
+    min={OLDEST_BIRTHDAY}
+    max={today}
+  />
+  <fieldset
+    class="group/field min-w-0"
+    data-field="gender"
+    data-state="idle"
+    aria-describedby="profile-gender-error"
+  >
+    <legend
+      class="font-label text-on-surface-muted mb-2 text-[11px] leading-tight tracking-[0.18em] uppercase"
+    >
+      Gender
+    </legend>
+    <div class="grid grid-cols-3 gap-2.5">
+      {
+        GENDERS.map(({ value, label, Icon }) => (
+          <label class="font-label rounded-editorial border-border-strong bg-surface-raised has-checked:border-brand-300 has-checked:bg-brand-700 has-checked:text-on-brand has-focus-visible:outline-focus group-data-[state=error]/field:border-danger flex min-h-12 cursor-pointer items-center justify-center gap-2 border-2 text-sm transition-colors not-has-checked:hover:border-neutral-400 has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+            <input
+              type="radio"
+              name="gender"
+              value={value}
+              checked={identity.gender === value}
+              class="sr-only"
+            />
+            <Icon aria-hidden="true" className="size-4.5" />
+            {label}
+          </label>
+        ))
+      }
+    </div>
+    <p class="mt-2 hidden items-center gap-2 text-sm group-data-[state=error]/field:flex">
+      <IconAlertTriangle aria-hidden="true" className="text-danger size-4 shrink-0" />
+      <span id="profile-gender-error" data-field-error></span>
+    </p>
+  </fieldset>
+  <SubmitButton label="Continue" busyLabel="Saving" icon={IconArrowRight} isIconLast />
+</form>

@@ -11,12 +11,12 @@ describe('buildAuthHref', () => {
 })
 
 describe('buildGoogleHref', () => {
-  it('sends failures back to the form with its destination', () => {
+  it('lands on the onboarding and sends failures back to the form', () => {
     const params = new URL(
       buildGoogleHref('/login', '/music'),
       'https://anidev.example'
     ).searchParams
-    expect(params.get('callbackURL')).toBe('/music')
+    expect(params.get('callbackURL')).toBe('/onboarding?callbackURL=%2Fmusic')
     expect(params.get('errorCallbackURL')).toBe('/login?callbackURL=%2Fmusic')
   })
 })

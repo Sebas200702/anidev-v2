@@ -12,4 +12,5 @@
  * const cached = await userProfileCache.get('user-123')
  * ```
  */
+export { profileGalleryCache } from './profile-gallery'
 export { userProfileCache } from './user-profile'

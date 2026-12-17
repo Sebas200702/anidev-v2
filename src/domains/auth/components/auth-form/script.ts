@@ -3,13 +3,14 @@
  *
  * @module domains/auth/components/auth-form/script
  */
+import { setFormAlert } from '@components/form-alert/script'
+import { isFormPending, setFormPending } from '@components/submit-button/script'
 import {
   clearFieldState,
   initPasswordToggles,
   setFieldError,
   setFieldValid,
 } from '@components/text-field/script'
-import { SUBMIT_LABELS } from './constants'
 import { getFieldNames, isFieldValid, validateAuthFields } from './helpers'
 import { renderMeter } from './meter'
 import { sendCredentials } from './request'
@@ -35,30 +36,14 @@ export const initAuthForm = (): (() => void) | undefined => {
   if (!form) return
   const mode = form.dataset.authForm as AuthMode
   const fields = getFieldNames(mode)
-  const submit = form.querySelector<HTMLButtonElement>('[type="submit"]')
-  const label = form.querySelector('[data-submit-label]')
-  const alert = form.querySelector('[data-form-error]')
   const controller = new AbortController()
   const { signal } = controller
-
-  const setPending = (isPending: boolean) => {
-    form.setAttribute('aria-busy', String(isPending))
-    if (submit) submit.disabled = isPending
-    if (label) {
-      label.textContent = SUBMIT_LABELS[mode][isPending ? 'busy' : 'idle']
-    }
-  }
-  const setAlert = (message: string) => {
-    if (!alert) return
-    alert.textContent = message
-    alert.parentElement?.toggleAttribute('hidden', message === '')
-  }
 
   const onInput = (event: Event) => {
     const { name, value } = event.target as HTMLInputElement
     const field = fields.find((candidate) => candidate === name)
     if (!field) return
-    setAlert('')
+    setFormAlert(form, '')
     // Only a new account earns the check: on sign-in it would read as
     // "this password is right", which nobody knows yet.
     if (mode === 'register' && isFieldValid(field, value)) {
@@ -69,8 +54,8 @@ export const initAuthForm = (): (() => void) | undefined => {
 
   const onSubmit = async (event: SubmitEvent) => {
     event.preventDefault()
-    if (form.getAttribute('aria-busy') === 'true') return
-    setAlert('')
+    if (isFormPending(form)) return
+    setFormAlert(form, '')
     const values = readValues(form)
     const errors = validateAuthFields(mode, values)
     const invalid = fields.filter((name) => errors[name])
@@ -79,15 +64,15 @@ export const initAuthForm = (): (() => void) | undefined => {
       form.querySelector<HTMLElement>(`[name="${invalid[0]}"]`)?.focus()
       return
     }
-    setPending(true)
+    setFormPending(form, true)
     const failure = await sendCredentials(mode, values)
     if (signal.aborted) return
     if (failure === undefined) {
-      window.location.assign(form.dataset.callback || '/')
+      window.location.assign(form.dataset.next || '/')
       return
     }
-    setPending(false)
-    setAlert(failure)
+    setFormPending(form, false)
+    setFormAlert(form, failure)
   }
 
   form.addEventListener('input', onInput, { signal })
