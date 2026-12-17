@@ -1,6 +1,6 @@
 # Manga chapter and metadata audit (2026-12-16)
 
-Read-only audit, no data changed. Metadata comes from the local copy of production; chapters and pages were
+The audit itself changed no data; the repair is at the end. Metadata comes from the local copy of production; chapters and pages were
 read live through proxies with the scraper's own provider code.
 
 Sample: 30 works drawn with a fixed seed (10 random, 10 popular, 10 with under 1,500 members), limited to
@@ -51,3 +51,23 @@ the first or last 4 pages. On the sample it finds 28 groups in 54 of 260 copies 
 
 - The whole-number condition matters: split chapters (1 and 1.2) repeat real story pages.
 - Limit: it needs at least two chapters of the same source, so a page used only once is not detected.
+
+## Repair (2026-12-16)
+
+M1-M4 are fixed in the scraper (anime-scraper-v2 PR 42), which also found that MangaUpdates answers with the
+releases of the whole site for a series missing from its index: 8 unrelated works shared the same 424 chapters.
+M5 and every source defect (S1-S8) are still open.
+
+The local catalog was repaired in full (39,431 works, no failures, 30 tasks in flight):
+
+| | Before | After |
+| - | ------ | ----- |
+| Chapters | 1,095,049 | 1,065,215 |
+| Decimals | 93,580 | 66,362 |
+| English titles | 18,926 | 313,279 |
+| Placeholder dates | 10,415 | 0 |
+| Works with chapters | 39,431 | 39,376 |
+
+Production loads it with the file from `scripts/db/export-manga-metadata.sh`, after the scraper is deployed.
+Tested on a copy holding the previous backfill: the chapters end identical to local, a second load changes no
+chapter, and a row refreshed after the export is kept.
