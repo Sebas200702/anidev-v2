@@ -120,15 +120,15 @@ Cloudflare stores anonymous pages and the public API routes, so preferences must
 
 The page is public at `/preferences/:page`. Each phase ends with the page working; a preference appears on it only once it does something.
 
-| ID  | Work                                                                                                              | Status |
-| --- | ----------------------------------------------------------------------------------------------------------------- | ------ |
+| ID  | Work                                                                                                              | Status                            |
+| --- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------- |
 | P1  | Settings kept in the browser and synced with the account (`profile.settings`), applied before the first paint     | done, waiting for the user's test |
 | P2  | Page: categories, search, controls, previews, links from the account menu and the footer                          | done, waiting for the user's test |
 | P3  | What already exists: player, subtitles, music, lyrics, manga reader, theme (also for visitors), profile, searches | done, waiting for the user's test |
 | P4  | Password, open sessions and unlinking accounts                                                                    | done, waiting for the user's test |
-| P5  | Preferred language, subtitled or dubbed, queue and mini player                                                    | pending |
-| P6  | Controls, shortcuts, data and battery, endings and recaps                                                         | pending |
-| P7  | Home sections, cards, spoilers, hidden titles, lists, titles in other languages                                   | pending |
+| P5  | Preferred language, subtitled or dubbed, queue and mini player                                                    | pending                           |
+| P6  | Controls, shortcuts, data and battery, endings and recaps                                                         | pending                           |
+| P7  | Home sections, cards, spoilers, hidden titles, lists, titles in other languages                                   | pending                           |
 
 ## Log
 
