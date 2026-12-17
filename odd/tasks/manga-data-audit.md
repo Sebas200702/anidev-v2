@@ -16,28 +16,28 @@ checked 9 more well-known works with odd numbers, and two middle chapters of 18 
 
 ## Metadata defects
 
-| # | Defect | Size | Cause |
-| - | ------ | ---- | ----- |
-| M1 | Phantom split chapters (1.1, 1.2, 1.3) with nothing to read | 27,349 rows; 26,102 from Manga UP! | MangaDex `/aggregate` also lists links to paid sites |
-| M2 | Missing titles and dates | 18,926 titles for 708,333 MangaDex rows | `fetchFeed` sends `includeExternalUrl=1`, which returns only external links |
-| M3 | Date `1111-11-11` | 10,415 rows in 1,116 works; 374 works in `latest_chapter_at` | MangaUpdates placeholder; the merge keeps the earliest date |
-| M4 | A year stored as a chapter number (Black Bird 2019, Nichijou 2015, Suzuka 2005) | 15 works with a jump over 1,000 | MangaUpdates release label |
-| M5 | Two works sharing one MangaUpdates id | 48 ids | Crosswalk |
+| #   | Defect                                                                          | Size                                                         | Cause                                                                       |
+| --- | ------------------------------------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| M1  | Phantom split chapters (1.1, 1.2, 1.3) with nothing to read                     | 27,349 rows; 26,102 from Manga UP!                           | MangaDex `/aggregate` also lists links to paid sites                        |
+| M2  | Missing titles and dates                                                        | 18,926 titles for 708,333 MangaDex rows                      | `fetchFeed` sends `includeExternalUrl=1`, which returns only external links |
+| M3  | Date `1111-11-11`                                                               | 10,415 rows in 1,116 works; 374 works in `latest_chapter_at` | MangaUpdates placeholder; the merge keeps the earliest date                 |
+| M4  | A year stored as a chapter number (Black Bird 2019, Nichijou 2015, Suzuka 2005) | 15 works with a jump over 1,000                              | MangaUpdates release label                                                  |
+| M5  | Two works sharing one MangaUpdates id                                           | 48 ids                                                       | Crosswalk                                                                   |
 
 Not every 0.x is wrong: Berserk 0.01-0.16 is the real prologue.
 
 ## Source defects
 
-| # | Source | Defect |
-| - | ------ | ------ |
-| S1 | NovelCool | 20 of 51 sampled copies have no images: hosts `wpimg` and `wimg.movietop.cc` answer 502 (15), or no page list (5) |
-| S2 | MangaLivre | Numbers extras in sequence. Akame ga Kill! 1 is "Extra 2", 79 is 75, 80 is 76, 82 is the final chapter (78) |
-| S3 | ManhwaWeb | One Punch-Man 120 and 219 are other chapters; the Berserk prologue is shifted by one; announcements stored as chapters (The Breaker 203.5) |
-| S4 | InManga | Berserk 1 and 2 are the prologue (0.01 and 0.02) |
-| S5 | WeebCentral | Content is right, but 420 chapters are dropped for their label: `Episode N` (Kimi ni Todoke, all 127), `Mag Version N` (One Punch-Man), `Prologue N` (Berserk), `Volume N` (Devilman) |
-| S6 | MangaPill | Never returns chapters (0 of 23 works): the page now puts `class` before `href` and the parser misses it |
-| S7 | MangaKatana | Never matches a work (0 of 39) although its search returns results |
-| S8 | MangaDex | The list stops at 4,000 rows over all languages: Tomo-chan has 986 readable chapters and about 405 are listed |
+| #   | Source      | Defect                                                                                                                                                                                |
+| --- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1  | NovelCool   | 20 of 51 sampled copies have no images: hosts `wpimg` and `wimg.movietop.cc` answer 502 (15), or no page list (5)                                                                     |
+| S2  | MangaLivre  | Numbers extras in sequence. Akame ga Kill! 1 is "Extra 2", 79 is 75, 80 is 76, 82 is the final chapter (78)                                                                           |
+| S3  | ManhwaWeb   | One Punch-Man 120 and 219 are other chapters; the Berserk prologue is shifted by one; announcements stored as chapters (The Breaker 203.5)                                            |
+| S4  | InManga     | Berserk 1 and 2 are the prologue (0.01 and 0.02)                                                                                                                                      |
+| S5  | WeebCentral | Content is right, but 420 chapters are dropped for their label: `Episode N` (Kimi ni Todoke, all 127), `Mag Version N` (One Punch-Man), `Prologue N` (Berserk), `Volume N` (Devilman) |
+| S6  | MangaPill   | Never returns chapters (0 of 23 works): the page now puts `class` before `href` and the parser misses it                                                                              |
+| S7  | MangaKatana | Never matches a work (0 of 39) although its search returns results                                                                                                                    |
+| S8  | MangaDex    | The list stops at 4,000 rows over all languages: Tomo-chan has 986 readable chapters and about 405 are listed                                                                         |
 
 The same extra also gets different numbers: Akame 23.5 is 23.1 on InManga and 23.05 on NovelCool.
 
@@ -60,13 +60,13 @@ M5 and every source defect (S1-S8) are still open.
 
 The local catalog was repaired in full (39,431 works, no failures, 30 tasks in flight):
 
-| | Before | After |
-| - | ------ | ----- |
-| Chapters | 1,095,049 | 1,065,215 |
-| Decimals | 93,580 | 66,362 |
-| English titles | 18,926 | 313,279 |
-| Placeholder dates | 10,415 | 0 |
-| Works with chapters | 39,431 | 39,376 |
+|                     | Before    | After     |
+| ------------------- | --------- | --------- |
+| Chapters            | 1,095,049 | 1,065,215 |
+| Decimals            | 93,580    | 66,362    |
+| English titles      | 18,926    | 313,279   |
+| Placeholder dates   | 10,415    | 0         |
+| Works with chapters | 39,431    | 39,376    |
 
 Production loads it with the file from `scripts/db/export-manga-metadata.sh`, after the scraper is deployed.
 Tested on a copy holding the previous backfill: the chapters end identical to local, a second load changes no
