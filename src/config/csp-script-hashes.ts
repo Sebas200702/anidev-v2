@@ -1,0 +1,36 @@
+/**
+ * SHA-256 sources of every static inline script, for the report-only CSP.
+ *
+ * @module config/csp-script-hashes
+ * @remarks
+ * Each value is the hash of the exact bytes Astro renders between
+ * `<script>` and `</script>`. `__tests__/csp-script-hashes.test.ts` rebuilds
+ * those bytes from the sources and fails when a body changes without its hash
+ * here. `<ClientRouter />` runs a later page's inline scripts under the first
+ * page's policy, so every page carries the union of all of them.
+ *
+ * To refresh after editing one of the scripts: run that test, copy the hash
+ * it expects into the matching entry, and check a `bun run build` page.
+ *
+ * JSON-LD and `application/json` data scripts are never executed and need no
+ * hash.
+ */
+import { createHash } from 'node:crypto'
+import { FIRST_LOAD_SCRIPT } from '@components/navigation-progress/first-load'
+
+/** `'sha256-<base64>'` CSP source for a script body. */
+export const hashScriptSource = (body: string) =>
+  `'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`
+
+export const CSP_SCRIPT_HASHES: readonly string[] = [
+  // base-layout.astro: theme boot, rendered when no user theme CSS is inlined.
+  "'sha256-PRyC5o2TlUXjVkTUXXWgA+2a0p7nwwDkgcUibxuD/6M='",
+  // settings-boot/settings-boot.astro: main boot script (define:vars).
+  "'sha256-Wep0BXzMDM53eYrsazO9TKyiU46WCN5h2IohWLaIfiA='",
+  // settings-boot/discover-marks.astro (define:vars).
+  "'sha256-iZj9jm8zBXm/MmNi0rf/x6/QBJp0JvVurs3EpD5qmhs='",
+  // settings-boot/display-marks.astro (define:vars).
+  "'sha256-rQFuAWpqZjeaHucbz6oQJWEVAW4joOnqr/oGQiKrzhU='",
+  // navigation-progress.astro: serialized function, hashed where it renders.
+  hashScriptSource(FIRST_LOAD_SCRIPT),
+]

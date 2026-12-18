@@ -10,6 +10,8 @@ import {
   ANONYMOUS_SIGN_IN_PATH,
   ANONYMOUS_SIGN_IN_RATE_LIMIT,
   AUTH_RATE_LIMIT,
+  CSP_REPORT_ROUTE,
+  CSP_REPORT_RATE_LIMIT,
   GENERAL_RATE_LIMIT,
   IMPORT_PATH,
   IMPORT_RATE_LIMIT,
@@ -137,6 +139,9 @@ export const resolveRateLimit = (
   }
   if (method === 'POST' && IMPORT_PATH.test(pathname)) {
     return { keys: [`rl:import:${ip}`], limit: IMPORT_RATE_LIMIT }
+  }
+  if (method === 'POST' && CSP_REPORT_ROUTE.test(pathname)) {
+    return { keys: [`rl:csp-report:${ip}`], limit: CSP_REPORT_RATE_LIMIT }
   }
   if (method === 'POST' && STREAM_FAILURE_PATH.test(pathname)) {
     return {

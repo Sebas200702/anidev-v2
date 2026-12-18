@@ -50,6 +50,7 @@ export const publicRoutes = [
   '/api/people',
   '/api/playlists',
   '/api/health',
+  '/api/csp-report',
   '/api/stream',
   '/media',
   '/og',
