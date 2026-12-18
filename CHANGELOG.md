@@ -3,6 +3,24 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.60.0](https://github.com/Sebas200702/anidev-v2/compare/v0.59.0...v0.60.0) (2026-12-18)
+
+### Features
+
+- **home:** continue where you left off for anime and manga ([6750e36](https://github.com/Sebas200702/anidev-v2/commit/6750e36ffdd975d28ff503f067e14246eae72c5c))
+- **user:** add the continue list and manga progress on the account ([8d5b2c1](https://github.com/Sebas200702/anidev-v2/commit/8d5b2c1b24a4f12dfad1815ba49216b110935db0))
+
+### Bug Fixes
+
+- **user:** apply the parental filter to the continue list ([09c2cad](https://github.com/Sebas200702/anidev-v2/commit/09c2cadc2b90c3f1b03d6c527d96364ba651e9de))
+- **user:** keep adult progress rows and make the parental floor optional ([2fdd9c3](https://github.com/Sebas200702/anidev-v2/commit/2fdd9c30e558efa6f9c3d7c45fead6dc659a8e95))
+- **user:** tighten manga progress input and page thumb load ([a87d1f0](https://github.com/Sebas200702/anidev-v2/commit/a87d1f02e88429c82c5a8644c2a22a11467d35f4))
+
+### Documentation
+
+- **continue:** plan the continue section ([b07f846](https://github.com/Sebas200702/anidev-v2/commit/b07f846c627cf9fa908cfcf64dcf630b4ffbfe9c))
+- **continue:** record the tasks and checks ([cdaec65](https://github.com/Sebas200702/anidev-v2/commit/cdaec65aa684bedead36ab6f367dd12a3c626705))
+
 ## [0.59.0](https://github.com/Sebas200702/anidev-v2/compare/v0.58.1...v0.59.0) (2026-12-18)
 
 ### Features
