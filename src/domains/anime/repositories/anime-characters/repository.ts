@@ -5,7 +5,7 @@
  */
 import { db } from '@db/client'
 import { animeCharacter } from '@db/schemas/anime-relations'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type { AnimeCharacterDB } from '@anime/types'
 import { asc, eq, sql } from 'drizzle-orm'
 
@@ -35,7 +35,7 @@ export const animeCharacterRepository = {
   async getCharacterRefsByAnimeId(
     animeId: number
   ): Promise<AnimeCharacterDB[]> {
-    try {
+    return wrapDb('[GET_CHARACTER_REFS_BY_ANIME_ID]', { animeId }, async () => {
       return await db
         .select()
         .from(animeCharacter)
@@ -44,8 +44,6 @@ export const animeCharacterRepository = {
           sql`CASE ${animeCharacter.role} WHEN 'Main' THEN 0 WHEN 'Supporting' THEN 1 ELSE 2 END`,
           asc(animeCharacter.characterId)
         )
-    } catch (error) {
-      throw dbError('[GET_CHARACTER_REFS_BY_ANIME_ID]', { animeId }, error)
-    }
+    })
   },
 }

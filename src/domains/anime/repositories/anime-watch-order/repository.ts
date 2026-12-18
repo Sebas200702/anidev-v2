@@ -5,7 +5,7 @@
  */
 import { db } from '@db/client'
 import { WATCH_ORDER_MAX_ENTRIES } from '@anime/constants'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { sql } from 'drizzle-orm'
 import type { WatchOrderRow } from './types'
 
@@ -35,7 +35,7 @@ export const animeWatchOrderRepository = {
    * {@link WATCH_ORDER_MAX_ENTRIES}.
    */
   async getSequelChain(malId: number): Promise<WatchOrderRow[]> {
-    try {
+    return wrapDb('[GET_SEQUEL_CHAIN]', { malId }, async () => {
       const { rows } = await db.execute<WatchOrderRow>(sql`
         WITH RECURSIVE chain(mal_id) AS (
           SELECT ${malId}::integer
@@ -66,8 +66,6 @@ export const animeWatchOrderRepository = {
         LIMIT ${WATCH_ORDER_MAX_ENTRIES}
       `)
       return rows
-    } catch (error) {
-      throw dbError('[GET_SEQUEL_CHAIN]', { malId }, error)
-    }
+    })
   },
 }

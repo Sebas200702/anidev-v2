@@ -6,7 +6,7 @@
 import { genre, demographic, theme } from '@db/schemas/anime-taxonomy'
 import { db } from '@db/client'
 import { eq, inArray } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import {
   animeGenre,
   animeDemographic,
@@ -37,7 +37,7 @@ export const animeTaxonomyRepository = {
    * @throws {InfraError} (`[GET_GENRES_BY_ANIME_ID]`)
    */
   async getGenresByAnimeId(animeId: number): Promise<GenreDB[]> {
-    try {
+    return wrapDb('[GET_GENRES_BY_ANIME_ID]', { animeId }, async () => {
       return await db
         .select({
           malId: genre.malId,
@@ -46,9 +46,7 @@ export const animeTaxonomyRepository = {
         .from(genre)
         .innerJoin(animeGenre, eq(animeGenre.genreId, genre.malId))
         .where(eq(animeGenre.animeId, animeId))
-    } catch (error) {
-      throw dbError('[GET_GENRES_BY_ANIME_ID]', { animeId }, error)
-    }
+    })
   },
   /**
    * Loads genres for several anime in one query.
@@ -61,7 +59,7 @@ export const animeTaxonomyRepository = {
   async getGenresByAnimeIds(
     animeIds: number[]
   ): Promise<(GenreDB & { animeId: number })[]> {
-    try {
+    return wrapDb('[GET_GENRES_BY_ANIME_IDS]', { animeIds }, async () => {
       if (animeIds.length === 0) return []
       return await db
         .select({
@@ -72,9 +70,7 @@ export const animeTaxonomyRepository = {
         .from(genre)
         .innerJoin(animeGenre, eq(animeGenre.genreId, genre.malId))
         .where(inArray(animeGenre.animeId, animeIds))
-    } catch (error) {
-      throw dbError('[GET_GENRES_BY_ANIME_IDS]', { animeIds }, error)
-    }
+    })
   },
 
   /**
@@ -86,7 +82,7 @@ export const animeTaxonomyRepository = {
    * @throws {InfraError} (`[GET_DEMOGRAPHICS_BY_ANIME_ID]`)
    */
   async getDemographicsByAnimeId(animeId: number): Promise<DemographicDB[]> {
-    try {
+    return wrapDb('[GET_DEMOGRAPHICS_BY_ANIME_ID]', { animeId }, async () => {
       return await db
         .select({
           malId: demographic.malId,
@@ -98,9 +94,7 @@ export const animeTaxonomyRepository = {
           eq(animeDemographic.demographicId, demographic.malId)
         )
         .where(eq(animeDemographic.animeId, animeId))
-    } catch (error) {
-      throw dbError('[GET_DEMOGRAPHICS_BY_ANIME_ID]', { animeId }, error)
-    }
+    })
   },
 
   /**
@@ -112,7 +106,7 @@ export const animeTaxonomyRepository = {
    * @throws {InfraError} (`[GET_THEMES_BY_ANIME_ID]`)
    */
   async getThemesByAnimeId(animeId: number): Promise<ThemeDB[]> {
-    try {
+    return wrapDb('[GET_THEMES_BY_ANIME_ID]', { animeId }, async () => {
       return await db
         .select({
           malId: theme.malId,
@@ -121,8 +115,6 @@ export const animeTaxonomyRepository = {
         .from(theme)
         .innerJoin(animeTheme, eq(animeTheme.themeId, theme.malId))
         .where(eq(animeTheme.animeId, animeId))
-    } catch (error) {
-      throw dbError('[GET_THEMES_BY_ANIME_ID]', { animeId }, error)
-    }
+    })
   },
 }

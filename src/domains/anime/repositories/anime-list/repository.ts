@@ -7,7 +7,7 @@ import { db } from '@db/client'
 import { anime } from '@db/schemas/anime'
 import { genre as genreTable } from '@db/schemas/anime-taxonomy'
 import { ADULT_GENRES } from '@anime/constants'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type { AnimeCardRow, AnimeFilters } from '@anime/types'
 import { buildAnimeListFilters, type AnimeListFilterParams } from './filters'
 import { relevanceColumns } from './relevance'
@@ -107,7 +107,7 @@ export const animeListRepository = {
     limit,
     ...filterParams
   }: AnimeFilters): Promise<AnimeCardRow[]> {
-    try {
+    return wrapDb('[GET_ANIME_LIST]', {}, async () => {
       if (isEmptyUnderSafeFloor(filterParams)) return []
       const whereConditions = buildAnimeListFilters(
         await withGenreIds(filterParams)
@@ -131,9 +131,7 @@ export const animeListRepository = {
         .offset((page - 1) * limit)
 
       return result.map(({ anime: animeRow }) => animeRow)
-    } catch (error) {
-      throw dbError('[GET_ANIME_LIST]', {}, error)
-    }
+    })
   },
 
   /**
@@ -147,7 +145,7 @@ export const animeListRepository = {
   async getAnimeListCount(
     filterParams: AnimeListFilterParams
   ): Promise<number> {
-    try {
+    return wrapDb('[GET_ANIME_LIST_COUNT]', {}, async () => {
       if (isEmptyUnderSafeFloor(filterParams)) return 0
       const whereConditions = buildAnimeListFilters(
         await withGenreIds(filterParams)
@@ -159,8 +157,6 @@ export const animeListRepository = {
         .where(whereConditions.length > 0 ? and(...whereConditions) : undefined)
 
       return result[0]?.count ?? 0
-    } catch (error) {
-      throw dbError('[GET_ANIME_LIST_COUNT]', {}, error)
-    }
+    })
   },
 }

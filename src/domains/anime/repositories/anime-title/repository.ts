@@ -4,7 +4,7 @@
  * @module domains/anime/repositories/anime-title/repository
  */
 import type { AnimeTitleSynonymDB } from '@anime/types'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { db } from '@db/client'
 import { animeTitleSynonym } from '@db/schemas/anime'
 import { eq } from 'drizzle-orm'
@@ -32,7 +32,7 @@ export const animeTitleRepository = {
   async getTitleSynonymsByAnimeId(
     malId: number
   ): Promise<AnimeTitleSynonymDB[]> {
-    try {
+    return wrapDb('[GET_TITLE_SYNONYMS_BY_ANIME_ID]', { malId }, async () => {
       return await db
         .select({
           id: animeTitleSynonym.id,
@@ -41,8 +41,6 @@ export const animeTitleRepository = {
         })
         .from(animeTitleSynonym)
         .where(eq(animeTitleSynonym.animeId, malId))
-    } catch (error) {
-      throw dbError('[GET_TITLE_SYNONYMS_BY_ANIME_ID]', { malId }, error)
-    }
+    })
   },
 }

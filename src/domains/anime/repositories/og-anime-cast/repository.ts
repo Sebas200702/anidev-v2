@@ -5,7 +5,7 @@
  */
 import { db } from '@db/client'
 import { PROVISIONAL_CHARACTER_NAME_PREFIX } from '@anime/constants'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { sql } from 'drizzle-orm'
 
 /** Candidates read per avatar, so placeholders cannot starve the row. */
@@ -26,7 +26,7 @@ export const ogAnimeCastRepository = {
    * @throws {InfraError} (`[GET_OG_ANIME_CHARACTER_IDS]`)
    */
   async getCharacterIds(animeId: number, limit: number): Promise<number[]> {
-    try {
+    return wrapDb('[GET_OG_ANIME_CHARACTER_IDS]', { animeId }, async () => {
       // Rank on the link table alone (index-only), keep a short candidate
       // list, then probe `character` for those few rows: reading the names
       // of the whole cast just to drop a rare placeholder cost ~150 lookups.
@@ -46,9 +46,7 @@ export const ogAnimeCastRepository = {
         ORDER BY t.rank, t.id
         LIMIT ${limit}`)
       return result.rows.map(({ id }) => id)
-    } catch (error) {
-      throw dbError('[GET_OG_ANIME_CHARACTER_IDS]', { animeId }, error)
-    }
+    })
   },
 
   /**
@@ -59,7 +57,7 @@ export const ogAnimeCastRepository = {
    * @throws {InfraError} (`[GET_OG_ANIME_STAFF_IDS]`)
    */
   async getStaffIds(animeId: number, limit: number): Promise<number[]> {
-    try {
+    return wrapDb('[GET_OG_ANIME_STAFF_IDS]', { animeId }, async () => {
       const result = await db.execute<IdRow>(sql`
         SELECT s.mal_id AS id
         FROM staff s
@@ -68,8 +66,6 @@ export const ogAnimeCastRepository = {
         ORDER BY s.mal_id
         LIMIT ${limit}`)
       return result.rows.map(({ id }) => id)
-    } catch (error) {
-      throw dbError('[GET_OG_ANIME_STAFF_IDS]', { animeId }, error)
-    }
+    })
   },
 }

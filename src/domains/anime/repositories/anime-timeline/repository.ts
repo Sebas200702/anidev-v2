@@ -4,7 +4,7 @@
  * @module domains/anime/repositories/anime-timeline/repository
  */
 import { db } from '@db/client'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { sql } from 'drizzle-orm'
 import type { TimelineBranchRow, TimelineStoryEdge } from './types'
 
@@ -40,8 +40,11 @@ export const animeTimelineRepository = {
       chainMalIds.map((id) => sql`${id}`),
       sql`, `
     )
-    try {
-      const { rows } = await db.execute<TimelineBranchRow>(sql`
+    return wrapDb(
+      '[GET_TIMELINE_BRANCHES]',
+      { anchors: chainMalIds.length },
+      async () => {
+        const { rows } = await db.execute<TimelineBranchRow>(sql`
         WITH links(anchor_id, branch_id, relation_type) AS (
           SELECT r.anime_id, r.related_anime_id, r.relation_type
           FROM anime_relation r
@@ -73,14 +76,9 @@ export const animeTimelineRepository = {
         ORDER BY a.aired_from ASC NULLS LAST, a.year ASC NULLS LAST, a.mal_id ASC
         LIMIT ${BRANCH_ROW_LIMIT}
       `)
-      return rows
-    } catch (error) {
-      throw dbError(
-        '[GET_TIMELINE_BRANCHES]',
-        { anchors: chainMalIds.length },
-        error
-      )
-    }
+        return rows
+      }
+    )
   },
   /**
    * Loads the reciprocal Sequel/Prequel edges among `chainMalIds`.
@@ -102,8 +100,11 @@ export const animeTimelineRepository = {
       chainMalIds.map((id) => sql`${id}`),
       sql`, `
     )
-    try {
-      const { rows } = await db.execute<TimelineStoryEdge>(sql`
+    return wrapDb(
+      '[GET_TIMELINE_STORY_EDGES]',
+      { titles: chainMalIds.length },
+      async () => {
+        const { rows } = await db.execute<TimelineStoryEdge>(sql`
         SELECT s.anime_id AS "fromMalId", s.related_anime_id AS "toMalId"
         FROM anime_relation s
         WHERE s.relation_type = 'Sequel'
@@ -116,13 +117,8 @@ export const animeTimelineRepository = {
               AND p.related_anime_id = s.anime_id
           )
       `)
-      return rows
-    } catch (error) {
-      throw dbError(
-        '[GET_TIMELINE_STORY_EDGES]',
-        { titles: chainMalIds.length },
-        error
-      )
-    }
+        return rows
+      }
+    )
   },
 }

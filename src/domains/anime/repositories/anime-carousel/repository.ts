@@ -6,7 +6,7 @@
 import { db } from '@db/client'
 import { anime } from '@db/schemas/anime'
 import type { AnimeDB, CarouselCriteria } from '@anime/types'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { asc } from 'drizzle-orm'
 import { buildCarouselFilters } from './filters'
 
@@ -46,19 +46,17 @@ export const animeCarouselRepository = {
     criteria: CarouselCriteria = {},
     requiredMedia?: readonly string[]
   ): Promise<AnimeDB[]> {
-    try {
-      return await db
-        .select()
-        .from(anime)
-        .where(buildCarouselFilters(criteria, requiredMedia))
-        .orderBy(asc(anime.popularityRank))
-        .limit(limit)
-    } catch (error) {
-      throw dbError(
-        '[GET_POPULAR_WITH_MEDIA]',
-        { limit, criteria, requiredMedia },
-        error
-      )
-    }
+    return wrapDb(
+      '[GET_POPULAR_WITH_MEDIA]',
+      { limit, criteria, requiredMedia },
+      async () => {
+        return await db
+          .select()
+          .from(anime)
+          .where(buildCarouselFilters(criteria, requiredMedia))
+          .orderBy(asc(anime.popularityRank))
+          .limit(limit)
+      }
+    )
   },
 }
