@@ -5,10 +5,15 @@
  * @remarks
  * The server renders `data-signed-in` on the page's player dock (from
  * `locals.user`), so the client never probes the API to learn it: anonymous
- * viewers skip the account endpoints and use the local fallback only. A 401
- * answer (expired session) latches the same state off until the next full
- * page load, so a rejected endpoint is never called again.
+ * viewers skip the account endpoints and use the local fallback only. On
+ * edge-cached pages `data-signed-in` starts as `"false"` until client shell
+ * hydration flips it, so `readCachedShell()?.user` serves as a synchronous
+ * fallback if playback starts before `astro:page-load`. A 401 answer (expired
+ * session) latches the same state off until the next full page load, so a
+ * rejected endpoint is never called again.
  */
+import { readCachedShell } from '@utils/client-session'
+
 const DOCK_SELECTOR = '[data-player-dock][data-signed-in]'
 
 let isRejected = false
@@ -24,12 +29,15 @@ export const resetAuthState = (): void => {
 }
 
 /**
- * `true` when account sync may be attempted: the dock says signed in, or no
- * dock is on the page (unknown keeps the previous behaviour).
+ * `true` when account sync may be attempted: the dock says signed in, the
+ * cached client shell holds a user, or no dock is on the page (unknown keeps
+ * the previous behaviour).
  */
 export const isSignedIn = (): boolean => {
   if (isRejected) return false
   if (typeof document === 'undefined') return true
   const dock = document.querySelector<HTMLElement>(DOCK_SELECTOR)
-  return dock ? dock.dataset.signedIn === 'true' : true
+  if (!dock) return true
+  if (dock.dataset.signedIn === 'true') return true
+  return readCachedShell()?.user != null
 }

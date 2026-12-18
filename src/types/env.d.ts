@@ -63,4 +63,6 @@ declare namespace App {
 interface Window {
   /** Applies the stored settings to the page; set by `SettingsBoot`. */
   applySettings?: () => void
+  /** Takes the settings of an account the page did not carry; set by `SettingsBoot`. */
+  adoptAccountSettings?: (account: unknown) => void
 }

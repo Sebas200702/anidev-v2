@@ -125,6 +125,31 @@ const social = resolveSocialMeta({
     {Astro.locals.themeCss && <style is:inline id="user-theme" set:html={Astro.locals.themeCss} />}
     <SettingsBoot account={Astro.locals.accountSettings} />
     <slot name="head" />
+    {
+      !Astro.locals.themeCss && (
+        <script is:inline>
+          try {
+            var s = localStorage.getItem('anidev:shell:v1')
+            if (s) {
+              var d = JSON.parse(s)
+              var a = d && d.appearance
+              if (a && typeof a.themeMode === 'string') {
+                document.documentElement.dataset.themeMode = a.themeMode
+              }
+              if (a && typeof a.themeCss === 'string' && a.themeCss) {
+                var el = document.getElementById('user-theme')
+                if (!el) {
+                  el = document.createElement('style')
+                  el.id = 'user-theme'
+                  document.head.appendChild(el)
+                }
+                el.textContent = a.themeCss
+              }
+            }
+          } catch (e) {}
+        </script>
+      )
+    }
     <ClientRouter />
   </head>
   <body>
@@ -160,8 +185,13 @@ const social = resolveSocialMeta({
     <MediaShell client:load transition:persist="media-shell" />
     <script>
       import { mountArtTint } from '@settings/components/art-tint/script'
+      import { bindAccountHydration } from '@settings/utils/account-hydrate'
       import { startAccountSync } from '@settings/utils/account-sync'
       import { openQueue } from '@player/components/QueueDrawer/open-queue'
+      import { initClientShell } from '@utils/client-session'
+
+      bindAccountHydration()
+      initClientShell()
 
       startAccountSync()
       mountArtTint()

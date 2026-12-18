@@ -47,6 +47,7 @@ export const UNGUARDED: readonly CacheVersionName[] = [
   'userAppearance',
   'queueNext',
   'queueSimilar',
+  'animeCarousel',
   'animeSourceManga',
   'musicByAnime',
   'musicArtistSearch',

@@ -15,6 +15,7 @@ import {
   stubFetch,
   stubNavigation,
 } from '@shared/__tests__/support/form-page'
+import { saveProfile } from '@user/components/onboarding-profile/requests'
 import { initOnboardingProfile } from '@user/components/onboarding-profile/script'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
@@ -143,4 +144,55 @@ it('updates a profile created meanwhile, and says when it fails', async () => {
   dispose?.()
   document.body.innerHTML = ''
   expect(initOnboardingProfile()).toBeUndefined()
+})
+
+it('does not save or submit a keyless pick when saving an unchanged image', async () => {
+  render(true)
+  fill()
+  get('[data-edit-image="avatar"]').click()
+  inPicker('avatar', 'save').click()
+  expect(
+    sessionStorage.getItem(`draft:${window.location.pathname}:u1:images`)
+  ).toBeNull()
+
+  const fetchMock = stubFetch({})
+  const assign = stubNavigation()
+  submit()
+  await settle()
+  const sent = fetchMock.mock.calls.map(([url, init]) => [init?.method, url])
+  expect(sent).toEqual([['PATCH', '/api/user/u1']])
+  expect(assign).toHaveBeenCalledWith('/next')
+})
+
+it('ignores a stale keyless image pick left in sessionStorage', async () => {
+  sessionStorage.setItem(
+    `draft:${window.location.pathname}:u1:images`,
+    JSON.stringify({ avatar: { src: '/old-avatar.webp' } })
+  )
+  render(true)
+  fill()
+  const fetchMock = stubFetch({})
+  const assign = stubNavigation()
+  submit()
+  await settle()
+  const sent = fetchMock.mock.calls.map(([url, init]) => [init?.method, url])
+  expect(sent).toEqual([['PATCH', '/api/user/u1']])
+  expect(assign).toHaveBeenCalledWith('/next')
+})
+
+it('skips keyless picks inside saveProfile directly', async () => {
+  const fetchMock = stubFetch({})
+  const failure = await saveProfile({
+    userId: 'u1',
+    hasProfile: true,
+    identity: { name: 'Hana', birthday: '2001-02-03', gender: 'female' },
+    picks: {
+      avatar: { src: '/old-avatar.webp' },
+      banner: { src: '/old-banner.webp' },
+    },
+  })
+  expect(failure).toBeUndefined()
+  expect(
+    fetchMock.mock.calls.map(([url, init]) => [init?.method, url])
+  ).toEqual([['PATCH', '/api/user/u1']])
 })

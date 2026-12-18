@@ -24,9 +24,10 @@ vi.mock('@config/env', () => ({
   },
 }))
 
-const { resolveAuthActor, isPublicRoute } = vi.hoisted(() => ({
+const { resolveAuthActor, isPublicRoute, getLook } = vi.hoisted(() => ({
   resolveAuthActor: vi.fn(),
   isPublicRoute: vi.fn(),
+  getLook: vi.fn(),
 }))
 const { redis } = vi.hoisted(() => ({
   redis: {
@@ -41,6 +42,9 @@ vi.mock('@lib/cache/client', () => ({ redis }))
 
 vi.mock('@auth/middleware', () => ({ resolveAuthActor }))
 vi.mock('@config/public-routes', () => ({ isPublicRoute }))
+vi.mock('@user/services/user-appearance', () => ({
+  userAppearanceService: { getLook },
+}))
 
 const { loggerInfo } = vi.hoisted(() => ({ loggerInfo: vi.fn() }))
 vi.mock('@utils/logger-util', () => ({
@@ -63,6 +67,7 @@ const ctx = (pathname: string, cookie: string | null) => ({
 
 beforeEach(() => {
   vi.clearAllMocks()
+  getLook.mockResolvedValue({ themeCss: '', themeMode: 'dark' })
 })
 
 describe('onRequest', () => {
@@ -75,24 +80,87 @@ describe('onRequest', () => {
     expect(response.headers.get('Server-Timing')).toMatch(/^app;dur=\d+\.\d$/)
   })
 
-  it('edge-caches anonymous catalog HTML but never a session request', async () => {
+  it('edge-caches catalog HTML for both anonymous and signed-in requests and skips session resolution', async () => {
     const page = () =>
       new Response('<html></html>', {
         headers: { 'content-type': 'text/html' },
       })
-    resolveAuthActor.mockResolvedValue({ user: { id: 1 }, session: {} })
 
     const anonymous = (await (onRequest as Middleware)(
       ctx('/', null),
       page
     )) as Response
-    const signedIn = (await (onRequest as Middleware)(
-      ctx('/', 'session_token=abc'),
+    const signedInHomeCtx = ctx('/', 'session_token=abc')
+    const signedInHome = (await (onRequest as Middleware)(
+      signedInHomeCtx,
+      page
+    )) as Response
+    const signedInAnimeCtx = ctx('/anime/1', 'session_token=abc')
+    const signedInAnime = (await (onRequest as Middleware)(
+      signedInAnimeCtx,
       page
     )) as Response
 
     expect(anonymous.headers.get('Cache-Control')).toContain('s-maxage=3600')
-    expect(signedIn.headers.get('Cache-Control')).toBeNull()
+    expect(signedInHome.headers.get('Cache-Control')).toContain('s-maxage=3600')
+    expect(signedInAnime.headers.get('Cache-Control')).toContain(
+      's-maxage=3600'
+    )
+    expect(signedInHomeCtx.locals.user).toBeNull()
+    expect(signedInAnimeCtx.locals.user).toBeNull()
+    expect(resolveAuthActor).not.toHaveBeenCalled()
+    expect(getLook).not.toHaveBeenCalled()
+  })
+
+  it.each(['/search/anime', '/onboarding/profile', '/manga/1/chapter/1'])(
+    'resolves session and stamps private, no-store for signed-in %s',
+    async (pathname) => {
+      const page = () =>
+        new Response('<html></html>', {
+          headers: { 'content-type': 'text/html' },
+        })
+      resolveAuthActor.mockResolvedValue({
+        user: { id: 'u1' },
+        session: { id: 's1' },
+      })
+      getLook.mockResolvedValue({
+        themeCss: ':root{}',
+        themeMode: 'light',
+        avatar: '/media/a.webp',
+      })
+      const context = ctx(pathname, 'session_token=abc')
+
+      const response = (await (onRequest as Middleware)(
+        context,
+        page
+      )) as Response
+
+      expect(resolveAuthActor).toHaveBeenCalled()
+      expect(getLook).toHaveBeenCalledWith('u1')
+      expect(context.locals.user).toEqual({ id: 'u1' })
+      expect(response.headers.get('Cache-Control')).toBe('private, no-store')
+    }
+  )
+
+  it('resolves session and does not public-cache manga detail with manga-language cookie', async () => {
+    const page = () =>
+      new Response('<html></html>', {
+        headers: { 'content-type': 'text/html' },
+      })
+    resolveAuthActor.mockResolvedValue({
+      user: { id: 'u1' },
+      session: { id: 's1' },
+    })
+    const context = ctx('/manga/1/slug', 'session_token=abc; manga-language=en')
+
+    const response = (await (onRequest as Middleware)(
+      context,
+      page
+    )) as Response
+
+    expect(resolveAuthActor).toHaveBeenCalled()
+    expect(context.locals.user).toEqual({ id: 'u1' })
+    expect(response.headers.get('Cache-Control')).toBe('private, no-store')
   })
 
   it('clears the session and skips resolution on login', async () => {
@@ -242,4 +310,180 @@ describe('onRequest access logging', () => {
       'request'
     )
   })
+})
+
+describe('onRequest session hint cookie', () => {
+  it('appends anidev_signed_in=1 when a login/OAuth response sets session_token', async () => {
+    const context = ctx('/api/auth/login', null)
+    const loginResponse = () =>
+      new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: {
+          'content-type': 'application/json',
+          'set-cookie': 'better-auth.session_token=tok123; Path=/; HttpOnly',
+        },
+      })
+
+    const res = (await (onRequest as Middleware)(
+      context,
+      loginResponse
+    )) as Response
+
+    const cookies = res.headers.getSetCookie()
+    expect(cookies).toContain(
+      'better-auth.session_token=tok123; Path=/; HttpOnly'
+    )
+    expect(cookies).toContain('anidev_signed_in=1; Path=/; SameSite=Lax')
+  })
+
+  it('adds Secure attribute over HTTPS when setting the hint cookie', async () => {
+    const context = {
+      url: new URL('https://anidev.app/api/auth/callback/google'),
+      request: new Request('https://anidev.app/api/auth/callback/google'),
+      locals: {} as Record<string, unknown>,
+    }
+    const oauthResponse = () =>
+      new Response(null, {
+        status: 302,
+        headers: {
+          location: '/',
+          'set-cookie':
+            '__Secure-better-auth.session_token=tok123; Path=/; HttpOnly; Secure',
+        },
+      })
+
+    const res = (await (onRequest as Middleware)(
+      context,
+      oauthResponse
+    )) as Response
+
+    expect(res.headers.getSetCookie()).toContain(
+      'anidev_signed_in=1; Path=/; SameSite=Lax; Secure'
+    )
+  })
+
+  it('appends anidev_signed_in=1 on an authenticated non-catalog route when hint is missing', async () => {
+    resolveAuthActor.mockResolvedValue({
+      user: { id: 'u1' },
+      session: { id: 's1' },
+    })
+    const context = ctx('/api/user/me', 'better-auth.session_token=tok123')
+    const ok = () =>
+      new Response(JSON.stringify({ data: {} }), {
+        headers: { 'content-type': 'application/json' },
+      })
+
+    const res = (await (onRequest as Middleware)(context, ok)) as Response
+
+    expect(res.headers.getSetCookie()).toContain(
+      'anidev_signed_in=1; Path=/; SameSite=Lax'
+    )
+  })
+
+  it('does not re-send anidev_signed_in when authenticated user already has the hint', async () => {
+    resolveAuthActor.mockResolvedValue({
+      user: { id: 'u1' },
+      session: { id: 's1' },
+    })
+    const context = ctx(
+      '/api/user/me',
+      'better-auth.session_token=tok123; anidev_signed_in=1'
+    )
+    const ok = () =>
+      new Response(JSON.stringify({ data: {} }), {
+        headers: { 'content-type': 'application/json' },
+      })
+
+    const res = (await (onRequest as Middleware)(context, ok)) as Response
+
+    expect(res.headers.getSetCookie()).toEqual([])
+  })
+
+  it('clears anidev_signed_in when session is expired on a checked route', async () => {
+    resolveAuthActor.mockResolvedValue({ user: null, session: null })
+    isPublicRoute.mockReturnValue(true)
+    const context = ctx(
+      '/api/user/me',
+      'better-auth.session_token=expired; anidev_signed_in=1'
+    )
+    const ok = () =>
+      new Response(JSON.stringify({ data: null }), {
+        headers: { 'content-type': 'application/json' },
+      })
+
+    const res = (await (onRequest as Middleware)(context, ok)) as Response
+
+    expect(res.headers.getSetCookie()).toContain(
+      'anidev_signed_in=; Path=/; Max-Age=0; SameSite=Lax'
+    )
+  })
+
+  it('clears anidev_signed_in when hint is present without any auth cookie on /api/user/me', async () => {
+    const context = ctx('/api/user/me', 'anidev_signed_in=1')
+    const ok = () =>
+      new Response(JSON.stringify({ data: null }), {
+        headers: { 'content-type': 'application/json' },
+      })
+
+    const res = (await (onRequest as Middleware)(context, ok)) as Response
+
+    expect(res.headers.getSetCookie()).toContain(
+      'anidev_signed_in=; Path=/; Max-Age=0; SameSite=Lax'
+    )
+  })
+
+  it('clears anidev_signed_in when logout clears session_token', async () => {
+    resolveAuthActor.mockResolvedValue({
+      user: { id: 'u1' },
+      session: { id: 's1' },
+    })
+    const context = ctx(
+      '/api/auth/logout',
+      'better-auth.session_token=tok123; anidev_signed_in=1'
+    )
+    const logoutResponse = () =>
+      new Response(JSON.stringify({ ok: true }), {
+        headers: {
+          'content-type': 'application/json',
+          'set-cookie': 'better-auth.session_token=; Path=/; Max-Age=0',
+        },
+      })
+
+    const res = (await (onRequest as Middleware)(
+      context,
+      logoutResponse
+    )) as Response
+
+    expect(res.headers.getSetCookie()).toContain(
+      'anidev_signed_in=; Path=/; Max-Age=0; SameSite=Lax'
+    )
+  })
+
+  it.each(['/', '/anime/1'])(
+    'never appends Set-Cookie on cacheable catalog HTML %s',
+    async (pathname) => {
+      const page = () =>
+        new Response('<html></html>', {
+          headers: { 'content-type': 'text/html' },
+        })
+
+      const withSessionOnly = (await (onRequest as Middleware)(
+        ctx(pathname, 'better-auth.session_token=tok123'),
+        page
+      )) as Response
+      const withHintOnly = (await (onRequest as Middleware)(
+        ctx(pathname, 'anidev_signed_in=1'),
+        page
+      )) as Response
+
+      expect(withSessionOnly.headers.getSetCookie()).toEqual([])
+      expect(withSessionOnly.headers.get('Cache-Control')).toContain(
+        's-maxage=3600'
+      )
+      expect(withHintOnly.headers.getSetCookie()).toEqual([])
+      expect(withHintOnly.headers.get('Cache-Control')).toContain(
+        's-maxage=3600'
+      )
+    }
+  )
 })

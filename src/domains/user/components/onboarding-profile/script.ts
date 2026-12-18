@@ -10,6 +10,7 @@ import {
   setFieldError,
   setFieldValid,
 } from '@components/text-field/script'
+import { invalidateCachedShell } from '@utils/client-session'
 import { createDraft, keepFormDraft } from '@utils/form-draft'
 import { PROFILE_FIELDS } from './constants'
 import { isAnswerValid, validateProfile } from './helpers'
@@ -82,6 +83,7 @@ export const initOnboardingProfile = (): (() => void) | undefined => {
     if (failure === undefined) {
       draft.clear()
       pickDraft.clear()
+      invalidateCachedShell()
       window.location.assign(root.dataset.next || '/')
       return
     }

@@ -7,8 +7,12 @@ import {
   bindOnboardingForm,
   findOnboardingForm,
 } from '@user/components/onboarding-step/script'
+import {
+  invalidateCachedShell,
+  updateCachedAppearance,
+} from '@utils/client-session'
 import { createDraft } from '@utils/form-draft'
-import type { Appearance } from '@utils/theme'
+import { type Appearance, buildThemeCss, resolveTheme } from '@utils/theme'
 import { bindThemeControls } from './controls'
 
 /**
@@ -29,11 +33,16 @@ export const initOnboardingTheme = (): (() => void) | undefined => {
     onChange: (appearance) => draft.write(appearance),
   })
   if (!getAppearance) return
-  bindOnboardingForm(
-    form,
-    () => ({ appearance: getAppearance() }),
-    signal,
-    draft
-  )
+  bindOnboardingForm(form, () => ({ appearance: getAppearance() }), signal, {
+    clear: () => {
+      draft.clear()
+      const appearance = getAppearance()
+      updateCachedAppearance({
+        themeCss: buildThemeCss(resolveTheme(appearance), appearance.mode),
+        themeMode: appearance.mode,
+      })
+      invalidateCachedShell()
+    },
+  })
   return () => controller.abort()
 }

@@ -73,6 +73,11 @@ const attempt = (task: () => Promise<void>) =>
   // Offline or blocked storage: the next change tries again.
   void task().catch(() => {})
 
+/** Sends what is pending now; for an account that arrived after the page. */
+export const syncAccountNow = (): void => {
+  syncAccountNow()
+}
+
 /** Starts the sync on a page of a signed-in user; does nothing otherwise. */
 export const startAccountSync = (): void => {
   let timer: number | undefined
@@ -87,6 +92,5 @@ export const startAccountSync = (): void => {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') attempt(send)
   })
-  attempt(send)
-  attempt(sendLook)
+  syncAccountNow()
 }

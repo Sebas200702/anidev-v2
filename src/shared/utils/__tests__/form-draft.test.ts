@@ -49,3 +49,36 @@ it('keeps the answers of each account apart', () => {
   keepFormDraft(other, signal, 'u2')
   expect(get(other, 'email').value).toBe('')
 })
+
+it('never saves or restores an input marked data-no-draft even when type becomes text', () => {
+  const renderWithNoDraft = () => {
+    document.body.innerHTML = `<form>
+      <input name="email" />
+      <input name="password" type="password" data-no-draft />
+    </form>`
+    return document.querySelector('form') as HTMLFormElement
+  }
+
+  const first = renderWithNoDraft()
+  keepFormDraft(first, signal, 'u1')
+  const password = get(first, 'password')
+  password.type = 'text'
+  password.value = 'revealed-secret'
+  get(first, 'email').value = 'hana@example.com'
+  first.dispatchEvent(new Event('input'))
+
+  expect(JSON.stringify(sessionStorage)).not.toContain('revealed-secret')
+
+  sessionStorage.setItem(
+    `draft:${window.location.pathname}:u1`,
+    JSON.stringify([
+      ['email', 'hana@example.com'],
+      ['password', 'injected-secret'],
+    ])
+  )
+  const reloaded = renderWithNoDraft()
+  get(reloaded, 'password').type = 'text'
+  keepFormDraft(reloaded, signal, 'u1')
+  expect(get(reloaded, 'email').value).toBe('hana@example.com')
+  expect(get(reloaded, 'password').value).toBe('')
+})

@@ -9,8 +9,19 @@ import { anime } from '@db/schemas/anime'
 import { animeCharacter } from '@db/schemas/anime-entity-relations'
 import { character } from '@db/schemas/character'
 import { characterMedia } from '@db/schemas/character-media'
+import { PROVISIONAL_NAME_PATTERN } from '@people/repositories/shared/sql'
 import { dbError } from '@shared/errors/db-errors'
-import { and, asc, desc, eq, exists, inArray, ne, sql } from 'drizzle-orm'
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  exists,
+  inArray,
+  ne,
+  notLike,
+  sql,
+} from 'drizzle-orm'
 
 /** Anime and cast the pickers are built from. */
 export const profileGalleryCastRepository = {
@@ -66,6 +77,8 @@ export const profileGalleryCastRepository = {
             inArray(animeCharacter.animeId, animeIds),
             ne(animeCharacter.role, 'Background'),
             ne(character.name, 'Narrator'),
+            eq(character.isSafe, true),
+            notLike(character.name, PROVISIONAL_NAME_PATTERN),
             exists(
               db
                 .select({ id: characterMedia.id })

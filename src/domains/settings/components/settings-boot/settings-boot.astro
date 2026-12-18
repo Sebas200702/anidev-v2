@@ -70,16 +70,19 @@ const names = {
         else localStorage.removeItem(key)
       }
     }
-    const adopt = () => {
+    // Edge-cached pages carry no account: the hint cookie tells a signed-in
+    // viewer, and the client shell hands the account over once it is loaded.
+    const hasHint = () => /(?:^|;\s*)anidev_signed_in=1/.test(document.cookie)
+    const adopt = (fresh) => {
       const element = document.getElementById(names.element)
       const owner = localStorage.getItem(names.owner)
-      if (!element) {
-        if (!owner) return
+      if (!element && !fresh) {
+        if (!owner || hasHint()) return
         restore(parse(localStorage.getItem(names.visitor)))
         for (const key of [names.owner, names.visitor, names.synced]) localStorage.removeItem(key)
         return
       }
-      const account = JSON.parse(element.textContent)
+      const account = fresh ?? JSON.parse(element.textContent)
       if (!account) return
       const isNew = owner !== account.userId
       if (isNew) {
@@ -119,7 +122,8 @@ const names = {
       const hour = new Date().getHours()
       root.dataset.daytime = hour >= 7 && hour < 20 ? 'day' : 'night'
       const css = localStorage.getItem(names.css)
-      if (css && !document.getElementById(names.element) && !document.getElementById('user-theme')) {
+      const isSignedIn = document.getElementById(names.element) || hasHint()
+      if (css && !isSignedIn && !document.getElementById('user-theme')) {
         const style = document.createElement('style')
         style.id = 'user-theme'
         style.textContent = css
@@ -136,6 +140,7 @@ const names = {
     run(adopt)
     run(apply)
     window.applySettings = () => run(apply)
+    window.adoptAccountSettings = (account) => run(() => adopt(account))
     // A client navigation brings a new `<html>` and `<head>`.
     document.addEventListener('astro:after-swap', () => run(apply))
   })()

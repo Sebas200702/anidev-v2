@@ -113,26 +113,29 @@ const signInHref = `/login?callbackURL=${encodeURIComponent(currentPath)}`
         <IconSearch className="size-4" aria-hidden="true" />
       </button>
       <div class="bg-border hidden h-6 w-px md:block"></div>
-      {
-        user ? (
-          <AccountMenu
-            name={user.name}
-            email={user.email}
-            avatar={Astro.locals.avatar ?? user.image ?? undefined}
-            returnTo={currentPath}
-            canVerifyEmail={!user.emailVerified && isEmailEnabled()}
-          />
-        ) : (
-          <a
-            href={signInHref}
-            aria-label="Sign in"
-            class="button-primary transition-[padding] max-lg:p-2! group-data-[state=condensed]/header:p-2!"
-          >
-            <IconLogin2 className="size-4" aria-hidden="true" />
-            <span class="max-lg:hidden group-data-[state=condensed]/header:hidden">Sign in</span>
-          </a>
-        )
-      }
+      <div data-auth-slot class="contents">
+        {
+          user ? (
+            <AccountMenu
+              name={user.name}
+              email={user.email}
+              avatar={Astro.locals.avatar ?? user.image ?? undefined}
+              returnTo={currentPath}
+              canVerifyEmail={!user.emailVerified && isEmailEnabled()}
+            />
+          ) : (
+            <a
+              href={signInHref}
+              data-astro-reload
+              aria-label="Sign in"
+              class="button-primary transition-[padding] max-lg:p-2! group-data-[state=condensed]/header:p-2!"
+            >
+              <IconLogin2 className="size-4" aria-hidden="true" />
+              <span class="max-lg:hidden group-data-[state=condensed]/header:hidden">Sign in</span>
+            </a>
+          )
+        }
+      </div>
     </div>
   </div>
 </header>

@@ -7,6 +7,10 @@ import { announce } from '@settings/components/settings-page/script'
 import { APPEARANCE_KEY, THEME_CSS_KEY } from '@settings/constants'
 import { savePreferences } from '@user/components/onboarding-step/script'
 import { bindThemeControls } from '@user/components/onboarding-theme/controls'
+import {
+  invalidateCachedShell,
+  updateCachedAppearance,
+} from '@utils/client-session'
 import { type Appearance, buildAppearanceCss } from '@utils/theme'
 
 /** The colour field fires with every move of the pointer. */
@@ -46,6 +50,14 @@ export const initThemePanel = (): (() => void) | undefined => {
     const isSaved = userId
       ? await savePreferences(userId, { appearance })
       : saveVisitor(appearance)
+    // Cached pages take the look of the signed-in user from the shell.
+    if (userId && isSaved) {
+      updateCachedAppearance({
+        themeCss: buildAppearanceCss(appearance),
+        themeMode: appearance.mode,
+      })
+      invalidateCachedShell()
+    }
     announce(isSaved ? 'Saved' : 'Could not save it')
   }
 
