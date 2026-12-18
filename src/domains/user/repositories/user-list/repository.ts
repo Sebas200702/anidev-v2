@@ -6,7 +6,7 @@
 import { db } from '@db/client'
 import { userAnimeList } from '@db/schemas/user-media'
 import { and, desc, eq, notInArray, sql } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { dbError, wrapDb } from '@shared/errors/db-errors'
 import { referencedAnimeNotFound } from '@user/errors'
 import { getForeignKeyTarget } from '@user/utils/foreign-key-violation'
 import type { UserListEntry } from '@user/schemas/user-list-schema'
@@ -29,7 +29,7 @@ export const userListRepository = {
     userId: string,
     filters: { status?: string; isFavorite?: boolean } = {}
   ): Promise<UserListRow[]> {
-    try {
+    return wrapDb('[GET_USER_LIST]', { userId }, async () => {
       const conditions = [eq(userAnimeList.userId, userId)]
       if (filters.status)
         conditions.push(eq(userAnimeList.status, filters.status))
@@ -41,9 +41,7 @@ export const userListRepository = {
         .where(and(...conditions))
         .orderBy(desc(userAnimeList.updatedAt))
       return rows as UserListRow[]
-    } catch (error) {
-      throw dbError('[GET_USER_LIST]', { userId }, error)
-    }
+    })
   },
 
   /**
@@ -129,7 +127,7 @@ export const userListRepository = {
     userId: string,
     animeId: number
   ): Promise<UserListRow | null> {
-    try {
+    return wrapDb('[DELETE_USER_LIST]', { userId, animeId }, async () => {
       const rows = await db
         .delete(userAnimeList)
         .where(
@@ -140,8 +138,6 @@ export const userListRepository = {
         )
         .returning()
       return (rows[0] as UserListRow) ?? null
-    } catch (error) {
-      throw dbError('[DELETE_USER_LIST]', { userId, animeId }, error)
-    }
+    })
   },
 }
