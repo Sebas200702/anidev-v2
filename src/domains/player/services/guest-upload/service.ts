@@ -10,8 +10,13 @@
  * upload; failures (403/429/offline) leave the flag unset and are not retried
  * within the same page, so nothing loops.
  */
-import { readLocalProgressEntries } from '@player/engines/episode/progress/local'
-import { readLocalMangaRecords } from '@player/engines/manga/progress/local-records'
+import { LOCAL_PROGRESS_KEY } from '@player/constants'
+import { PROGRESS_META_PREFIX } from '@player/engines/manga/constants'
+import {
+  migrateLegacyProgress,
+  scopedKeyPrefix,
+  scopedStorageKey,
+} from '@player/utils/storage-scope'
 import { withSessionRecovery } from '@utils/ensure-session'
 
 const ENDPOINT = '/api/user/import-local'
@@ -37,29 +42,53 @@ const markDone = (userId: string): void => {
   }
 }
 
-const buildBody = () => ({
-  episodes: readLocalProgressEntries(null)
-    .slice(0, MAX_ITEMS)
-    .map(({ malId, number, seconds, duration, updatedAt }) => ({
-      animeId: malId,
-      episodeNumber: number,
-      seconds,
-      ...(duration > 0 ? { duration } : {}),
-      updatedAt,
-    })),
-  manga: readLocalMangaRecords(null)
-    .filter((record) => typeof record.chapterNumber === 'number')
-    .slice(0, MAX_ITEMS)
-    .map((record) => ({
-      mangaId: record.mangaId,
-      source: record.source,
-      chapterId: record.chapterId,
-      chapterNumber: record.chapterNumber,
-      page: record.page,
-      pageCount: record.pageCount,
-      updatedAt: record.updatedAt,
-    })),
-})
+type Row = Record<string, unknown> & { updatedAt: number }
+
+const read = (key: string): Record<string, Row> => {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? '{}') ?? {}
+  } catch {
+    return {}
+  }
+}
+
+const newest = (rows: Row[]): Row[] =>
+  rows.sort((a, b) => b.updatedAt - a.updatedAt).slice(0, MAX_ITEMS)
+
+/**
+ * Guest positions of this device, read straight from the `:guest` keys. The
+ * server bounds and validates every field; only rows that cannot be sent at
+ * all (no numeric id, position or time) are dropped here.
+ */
+const buildBody = () => {
+  migrateLegacyProgress()
+  const episodes = Object.entries(
+    read(scopedStorageKey(LOCAL_PROGRESS_KEY, null))
+  ).flatMap(([key, { seconds, duration, updatedAt }]) => {
+    const [animeId, episodeNumber] = key.split(':').map(Number)
+    return Number.isInteger(animeId) &&
+      Number.isInteger(episodeNumber) &&
+      typeof seconds === 'number' &&
+      typeof updatedAt === 'number'
+      ? [
+          {
+            animeId,
+            episodeNumber,
+            seconds,
+            ...(typeof duration === 'number' && duration > 0 && { duration }),
+            updatedAt,
+          },
+        ]
+      : []
+  })
+  const prefix = scopedKeyPrefix(PROGRESS_META_PREFIX, null)
+  const manga = Object.keys(localStorage)
+    .filter((key) => key.startsWith(prefix))
+    .map((key) => read(key) as unknown as Row)
+    .filter((r) => typeof r.chapterNumber === 'number')
+    .filter((r) => typeof r.updatedAt === 'number')
+  return { episodes: newest(episodes as Row[]), manga: newest(manga) }
+}
 
 /**
  * Uploads the guest progress for `userId` unless it already went up. Never

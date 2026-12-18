@@ -76,16 +76,11 @@ const writeStorageValue = (value: unknown): void => {
 /** Fired on `document` whenever the cached shell changes (guest created, account loaded, cleared). */
 export const SHELL_CHANGED_EVENT = 'anidev:shell-changed'
 
-const notifyShellChanged = (): void => {
-  if (typeof document === 'undefined') return
-  document.dispatchEvent(new CustomEvent(SHELL_CHANGED_EVENT))
-}
-
 const persistShell = (shell: ClientShellData | null): void => {
   cachedShell = shell
   pendingAppearance = null
   writeStorageValue(shell)
-  notifyShellChanged()
+  globalThis.document?.dispatchEvent(new CustomEvent(SHELL_CHANGED_EVENT))
 }
 
 /** Reads the cached shell from memory or `localStorage`, returning `null` if absent or malformed. */
@@ -198,11 +193,6 @@ export const loadClientShell = (options?: {
   return request
 }
 
-const GUEST_APPEARANCE: ClientShellAppearance = {
-  themeCss: '',
-  themeMode: 'dark',
-}
-
 /**
  * Caches the anonymous user the server just created, so the shell sees a
  * session without another `/api/user/me` round trip. Keeps any look already
@@ -218,7 +208,7 @@ export const storeAnonymousShell = (userId: string): ClientShellData => {
       canVerifyEmail: false,
       isAnonymous: true,
     },
-    appearance: readCachedAppearance() ?? GUEST_APPEARANCE,
+    appearance: readCachedAppearance() ?? { themeCss: '', themeMode: 'dark' },
   }
   persistShell(shell)
   hasFetched = true

@@ -1,6 +1,11 @@
 // @vitest-environment happy-dom
-import { initAnonymousNotice } from '@components/anonymous-notice/script'
-import { clearCachedShell, SHELL_STORAGE_KEY } from '@utils/client-session'
+import { syncGuestNotice } from '@components/anonymous-notice/script'
+import {
+  clearCachedShell,
+  initClientShell,
+  SHELL_STORAGE_KEY,
+} from '@utils/client-session'
+import { storeAnonymousShell } from '@utils/client-session/storage'
 import { installMemoryStorage } from '@utils/__tests__/memory-storage'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -40,18 +45,18 @@ describe('anonymous notice', () => {
   it('shows only when the shell user is anonymous', () => {
     localStorage.setItem(SHELL_STORAGE_KEY, shell(true))
     const el = render()
-    initAnonymousNotice()
+    syncGuestNotice()
     expect(el.hidden).toBe(false)
   })
 
   it('stays hidden for a real user and for a visitor', () => {
     localStorage.setItem(SHELL_STORAGE_KEY, shell(undefined))
     const el = render()
-    initAnonymousNotice()
+    syncGuestNotice()
     expect(el.hidden).toBe(true)
     clearCachedShell()
     const el2 = render()
-    initAnonymousNotice()
+    syncGuestNotice()
     expect(el2.hidden).toBe(true)
   })
 
@@ -62,7 +67,7 @@ describe('anonymous notice', () => {
       'beforeend',
       '<div data-hide-for-guest>Saved only here</div>'
     )
-    initAnonymousNotice()
+    syncGuestNotice()
     expect(el.hidden).toBe(false)
     expect(
       document.querySelector<HTMLElement>('[data-hide-for-guest]')?.hidden
@@ -71,12 +76,9 @@ describe('anonymous notice', () => {
 
   it('appears when a guest session is created later on the same page', () => {
     const el = render()
-    const dispose = initAnonymousNotice()
+    initClientShell()
     expect(el.hidden).toBe(true)
-    clearCachedShell()
-    localStorage.setItem(SHELL_STORAGE_KEY, shell(true))
-    document.dispatchEvent(new CustomEvent('anidev:shell-changed'))
+    storeAnonymousShell('anon-1')
     expect(el.hidden).toBe(false)
-    dispose()
   })
 })

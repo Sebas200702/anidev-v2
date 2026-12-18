@@ -4,35 +4,21 @@
  * @module shared/components/anonymous-notice/script
  * @remarks
  * Pages are edge-cached and the same for everybody, so the notice ships
- * hidden and this script reveals it from the client shell: on load, after
- * `/api/user/me` answers and when a guest session is created later on the
- * same page (`SHELL_CHANGED_EVENT`). Anything marked `data-hide-for-guest`
- * is hidden meanwhile.
+ * hidden and the client shell runtime calls this whenever the shell is
+ * applied or changes (page load, `/api/user/me` answer, guest session created
+ * on the same page). Anything marked `data-hide-for-guest` is hidden meanwhile.
+ * It lives in the shell boot, not in its own script, to keep the client small.
  */
-import { loadClientShell, readCachedShell } from '@utils/client-session'
-import { SHELL_CHANGED_EVENT } from '@utils/client-session/storage'
+import { readCachedShell } from '@utils/client-session/storage'
 
-const SELECTOR = '[data-anonymous-notice]'
-
-const sync = (): void => {
+/** Reveals the notice in `root` for a guest session, hides it otherwise. */
+export const syncGuestNotice = (root: ParentNode = document): void => {
   const isGuest = readCachedShell()?.user.isAnonymous === true
-  for (const notice of document.querySelectorAll<HTMLElement>(SELECTOR)) {
-    notice.hidden = !isGuest
-  }
-  // Elements that say the same thing for a plain visitor give way to it.
-  for (const other of document.querySelectorAll<HTMLElement>(
-    '[data-hide-for-guest]'
+  // The notice shows for a guest; whatever says the same thing to a plain
+  // visitor (`data-hide-for-guest`) gives way to it.
+  for (const el of root.querySelectorAll<HTMLElement>(
+    '[data-anonymous-notice],[data-hide-for-guest]'
   )) {
-    other.hidden = isGuest
+    el.hidden = el.hasAttribute('data-anonymous-notice') !== isGuest
   }
-}
-
-/** Wires every notice in the DOM; returns a disposer. */
-export const initAnonymousNotice = (): (() => void) => {
-  sync()
-  document.addEventListener(SHELL_CHANGED_EVENT, sync)
-  void loadClientShell()
-    .then(sync)
-    .catch(() => {})
-  return () => document.removeEventListener(SHELL_CHANGED_EVENT, sync)
 }

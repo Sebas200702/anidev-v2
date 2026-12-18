@@ -5,7 +5,8 @@
  * @module shared/components/anonymous-notice
  * @remarks
  * Ships hidden: edge-cached pages are the same for everybody, so `./script`
- * reveals it only when the client shell says the session is anonymous.
+ * reveals it only when the client shell says the session is anonymous
+ * (the shell runtime calls it; this component has no script of its own).
  * Compact, one line, no icon library: it sits above content, not over it.
  */
 import { buildAuthHref } from '@auth/utils/auth-href'
@@ -21,13 +22,6 @@ const registerHref = buildAuthHref(
   `${Astro.url.pathname}${Astro.url.search}`
 )
 ---
-
-<script>
-  import { mountOnPage } from '@utils/mount-on-page'
-  import { initAnonymousNotice } from './script'
-
-  mountOnPage('[data-anonymous-notice]', initAnonymousNotice)
-</script>
 
 <aside
   data-anonymous-notice

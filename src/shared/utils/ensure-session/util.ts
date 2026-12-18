@@ -33,30 +33,17 @@ type AnonymousSessionListener = (userId: string) => void | Promise<void>
 const listeners = new Set<AnonymousSessionListener>()
 
 const notify = (userId: string): void => {
+  // A listener never breaks the write that needed the session.
   for (const listener of listeners) {
-    try {
-      void Promise.resolve(listener(userId)).catch(() => {})
-    } catch {
-      // A listener never breaks the write that needed the session.
-    }
+    void Promise.resolve()
+      .then(() => listener(userId))
+      .catch(() => {})
   }
 }
 
 let inFlight: Promise<boolean> | null = null
 let failedAt: number | null = null
 let recovery: Promise<boolean> | null = null
-
-const readCreatedUser = async (
-  response: Response
-): Promise<{ id: string; isAnonymous: boolean } | null> => {
-  const body: unknown = await response.json().catch(() => null)
-  const user = (body as { data?: { user?: unknown } } | null)?.data?.user
-  if (typeof user !== 'object' || user === null) return null
-  const { id, isAnonymous } = user as { id?: unknown; isAnonymous?: unknown }
-  return typeof id === 'string' && id
-    ? { id, isAnonymous: isAnonymous === true }
-    : null
-}
 
 const create = async (): Promise<boolean> => {
   try {
@@ -65,14 +52,14 @@ const create = async (): Promise<boolean> => {
       credentials: 'same-origin',
     })
     if (!response.ok) return false
-    const user = await readCreatedUser(response)
-    if (!user) return false
-    if (!user.isAnonymous) {
+    const { id, isAnonymous } = (await response.json()).data.user
+    if (typeof id !== 'string' || !id) return false
+    if (isAnonymous !== true) {
       // The server already had a real session: adopt it as it is.
       return (await loadClientShell({ force: true })) !== null
     }
-    storeAnonymousShell(user.id)
-    notify(user.id)
+    storeAnonymousShell(id)
+    notify(id)
     return true
   } catch {
     return false
@@ -127,32 +114,13 @@ export const resetEnsureSession = (): void => {
 }
 
 /**
- * After a write answered `401` while the cached shell says "anonymous": the
- * server session is gone, so drop the stale guest shell and let
- * {@link ensureSession} create or adopt one.
+ * Sends a server write and, on a `401` with a stale guest shell, drops that
+ * shell, creates or adopts a session and sends the write once more.
  *
  * @remarks
  * Single-flight (concurrent 401s share one recovery) and bound by the same
  * cooldown as creation, so a refused creation is not retried in a loop. A real
  * account's shell is never touched: its 401 is a sign-in matter, not ours.
- *
- * @returns `true` when a session is ready and the write can be retried
- */
-const recoverSession = (): Promise<boolean> => {
-  if (recovery) return recovery
-  if (!readCachedShell()?.user.isAnonymous) return Promise.resolve(false)
-  clearCachedShell()
-  const attempt = ensureSession().then((ok) => {
-    recovery = null
-    return ok
-  })
-  recovery = attempt
-  return attempt
-}
-
-/**
- * Sends a server write and, on a `401` with a stale guest shell, recovers the
- * session and sends it once more.
  *
  * @param send - Performs the request; called at most twice
  * @returns The first response, or the retry's when a session was recovered
@@ -162,5 +130,12 @@ export const withSessionRecovery = async (
 ): Promise<Response> => {
   const first = await send()
   if (first.status !== 401) return first
-  return (await recoverSession()) ? send() : first
+  if (!recovery) {
+    if (!readCachedShell()?.user.isAnonymous) return first
+    clearCachedShell()
+    recovery = ensureSession().finally(() => {
+      recovery = null
+    })
+  }
+  return (await recovery) ? send() : first
 }

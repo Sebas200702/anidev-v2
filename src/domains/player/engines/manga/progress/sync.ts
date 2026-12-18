@@ -57,34 +57,27 @@ export const createMangaProgressSync = (
   let unsent: { record: MangaProgressRecord; owner: string | null } | null =
     null
 
-  const sendRecord = (record: MangaProgressRecord, keepalive: boolean) =>
-    send(MANGA_PROGRESS_ENDPOINT, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
-      keepalive,
-      body: toBody(record),
-    })
-
-  const request = (record: MangaProgressRecord, keepalive: boolean) =>
-    // The exit beacon (keepalive) cannot wait for a recovery, so it is sent once.
-    (keepalive
-      ? sendRecord(record, true)
-      : withSessionRecovery(() => sendRecord(record, false))
-    ).then((response) => {
-      if (response.status === 401) markUnauthorized()
-    })
-
   const put = (record: MangaProgressRecord, keepalive: boolean): void => {
     lastSentAt = record.updatedAt
     unsent = null
-    if (keepalive) {
-      // The page is closing: no time to create a session, send what is known.
-      void request(record, true).catch(() => {})
-      return
-    }
-    void ensure()
-      .then((ok) => (ok ? request(record, false) : undefined))
+    const sendRecord = () =>
+      send(MANGA_PROGRESS_ENDPOINT, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        keepalive,
+        body: toBody(record),
+      })
+    // The page is closing on a keepalive flush: no time to create a session
+    // or recover one, so it is sent once as is.
+    void (
+      keepalive
+        ? sendRecord()
+        : ensure().then((ok) => (ok ? withSessionRecovery(sendRecord) : null))
+    )
+      .then((response) => {
+        if (response?.status === 401) markUnauthorized()
+      })
       .catch(() => {})
   }
 

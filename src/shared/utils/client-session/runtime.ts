@@ -5,6 +5,7 @@
  * @module shared/utils/client-session/runtime
  */
 import { initAccountMenu } from '@components/account-menu/script'
+import { syncGuestNotice } from '@components/anonymous-notice/script'
 import { syncHeaderAuth, syncPlayerDock } from './header'
 import { isRealUser } from './real-user'
 import {
@@ -12,6 +13,7 @@ import {
   loadClientShell,
   readCachedAppearance,
   readCachedShell,
+  SHELL_CHANGED_EVENT,
 } from './storage'
 import { applyThemeToDocument, applyTitleLogos } from './theme'
 import type { ClientShellData, ClientThemeMode } from './types'
@@ -28,6 +30,7 @@ const applyShellToDocument = (
   shell: ClientShellData,
   returnToOverride?: string
 ): void => {
+  syncGuestNotice(doc)
   // A guest session is not an account: the page looks like a visitor's.
   if (!isRealUser(shell.user)) {
     revertDocumentToAnonymous(doc, returnToOverride)
@@ -83,6 +86,8 @@ export const initClientShell = (): void => {
 
   initAccountMenu()
   syncFromCache(document)
+  // A guest session created on this page reveals the notice at once.
+  document.addEventListener(SHELL_CHANGED_EVENT, () => syncGuestNotice())
   reconcileWithServer()
 
   document.addEventListener('astro:before-swap', (event) => {
