@@ -130,7 +130,13 @@ test.describe('episode in the persistent shell', () => {
       document.body.focus()
     })
     await page.keyboard.press('Space')
-    await page.waitForTimeout(500)
+    // Let the key event and two frames settle before asserting nothing moved.
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+        )
+    )
     expect(await isPlaying(page)).toBe(true)
   })
 })

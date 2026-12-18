@@ -22,7 +22,7 @@ export const pickTitle = (
   lang: TitleLang,
   { main, en, ja }: Titles
 ): string => {
-  const chosen = lang === 'en' ? en : lang === 'ja' ? ja : null
+  const chosen = { romaji: null, en, ja }[lang]
   return chosen?.trim() ? chosen : main
 }
 

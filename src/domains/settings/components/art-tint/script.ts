@@ -75,9 +75,10 @@ const paint = async (images: HTMLImageElement[]) => {
 
 /** Tints the page now, or takes the tint off. */
 export const updateTint = () => {
-  const images = document.documentElement.hasAttribute('data-tint')
-    ? findArtImages(document)
-    : []
+  const images =
+    document.documentElement.dataset.tint !== undefined
+      ? findArtImages(document)
+      : []
   if (images.length === 0) return clear()
   void paint(images)
 }

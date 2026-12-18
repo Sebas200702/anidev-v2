@@ -30,7 +30,10 @@ export const fetchAccountQueue = async (
   if (!isSignedIn()) return undefined
   try {
     const response = await fetcher(ENDPOINT, { credentials: 'same-origin' })
-    if (response.status === 401) return void markUnauthorized()
+    if (response.status === 401) {
+      markUnauthorized()
+      return undefined
+    }
     if (!response.ok) return undefined
     const body = (await response.json()) as {
       data?: { snapshot?: unknown }

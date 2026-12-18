@@ -22,6 +22,12 @@ export const similarRequestSchema = z.object({
   body: z.unknown().optional(),
 })
 
+const SIMILAR_METHOD = {
+  music: 'forMusic',
+  manga: 'forManga',
+  anime: 'forAnime',
+} as const
+
 export const GET: APIRoute = withZodValidation(similarRequestSchema)(
   withErrorHandling(
     async ({
@@ -30,14 +36,7 @@ export const GET: APIRoute = withZodValidation(similarRequestSchema)(
       validated: { query: { kind: 'music' | 'anime' | 'manga'; id: number } }
     }) => {
       const { kind, id } = validated.query
-      const items =
-        await queueSimilarService[
-          kind === 'music'
-            ? 'forMusic'
-            : kind === 'manga'
-              ? 'forManga'
-              : 'forAnime'
-        ](id)
+      const items = await queueSimilarService[SIMILAR_METHOD[kind]](id)
       return {
         data: { kind, items },
         status: 200,

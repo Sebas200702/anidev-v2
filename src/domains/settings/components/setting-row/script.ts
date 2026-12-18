@@ -67,13 +67,13 @@ export const drawRow = (row: HTMLElement) => {
       needs.off,
       readSetting(String(needs.path)) ?? findFallback(String(needs.path))
     )
-  const isLocked = row.hasAttribute('data-locked')
+  const isLocked = row.dataset.locked !== undefined
   row.toggleAttribute('data-off', isOff)
   if (row.dataset.kind === 'order') drawOrder(row, value)
   for (const input of getInputs(row)) {
     if (row.dataset.kind !== 'order') drawInput(row, input, value)
     input.disabled =
-      isOff || isLocked || input.hasAttribute('data-locked-option')
+      isOff || isLocked || input.dataset.lockedOption !== undefined
   }
   for (const button of row.querySelectorAll<HTMLButtonElement>(
     '[data-setting-step]'

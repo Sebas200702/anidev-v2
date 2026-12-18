@@ -15,10 +15,12 @@ export const asRepeat = (
   item: MediaItem,
   taken: ReadonlySet<string> = new Set()
 ): MediaItem => {
-  let uid = item.uid
-  for (let count = 1; state.items[uid] || taken.has(uid); count += 1)
-    uid = `${item.uid}~${state.revision}.${count}`
-  return uid === item.uid ? item : { ...item, uid }
+  const isTaken = (uid: string) => Boolean(state.items[uid]) || taken.has(uid)
+  if (!isTaken(item.uid)) return item
+  const next = (count: number) => `${item.uid}~${state.revision}.${count}`
+  let count = 1
+  while (isTaken(next(count))) count += 1
+  return { ...item, uid: next(count) }
 }
 
 /** Appends every item, even the ones already queued. */

@@ -26,7 +26,11 @@ export const findPreferredSortHref = (
   toolbar: Element,
   sort: string | undefined
 ): string | undefined => {
-  if (!sort || sort === 'default' || toolbar.hasAttribute('data-has-query'))
+  if (
+    !sort ||
+    sort === 'default' ||
+    (toolbar as HTMLElement).dataset.hasQuery !== undefined
+  )
     return
   const links = [
     ...toolbar.querySelectorAll<HTMLAnchorElement>('[data-sort-key]'),

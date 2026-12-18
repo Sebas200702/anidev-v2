@@ -52,6 +52,15 @@ export const useFullscreenStart = (): void => {
       document.removeEventListener('keydown', retry)
       retry = undefined
     }
+    const retryOnce = () => {
+      clearRetry()
+      request()?.catch(() => undefined)
+    }
+    const armRetry = () => {
+      retry = retryOnce
+      document.addEventListener('pointerdown', retryOnce, { once: true })
+      document.addEventListener('keydown', retryOnce, { once: true })
+    }
     const check = () => {
       const state = playerStore.getState()
       const item = selectCurrentItem(state)
@@ -68,14 +77,7 @@ export const useFullscreenStart = (): void => {
       )
         return
       handledUid = item?.uid
-      request()?.catch(() => {
-        retry = () => {
-          clearRetry()
-          request()?.catch(() => undefined)
-        }
-        document.addEventListener('pointerdown', retry, { once: true })
-        document.addEventListener('keydown', retry, { once: true })
-      })
+      request()?.catch(armRetry)
     }
     check()
     const unsubscribe = playerStore.subscribe(check)

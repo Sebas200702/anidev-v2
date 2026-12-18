@@ -123,7 +123,10 @@ export const getArtColor = (data: Uint8ClampedArray): string | undefined => {
     group.sum[1] += g * weight
     group.sum[2] += b * weight
   }
-  const best = groups.reduce((a, b) => (b.weight > a.weight ? b : a))
+  const best = groups.reduce((a, b) => (b.weight > a.weight ? b : a), {
+    weight: 0,
+    sum: [0, 0, 0] as Rgb,
+  })
   if (best.weight === 0) return undefined
   const average = best.sum.map((sum) => sum / best.weight) as Rgb
   const [hue, saturation, lightness] = toHsl(average)

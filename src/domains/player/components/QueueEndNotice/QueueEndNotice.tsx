@@ -30,7 +30,7 @@ export interface QueueEndNoticeProps {
 function PendingNotice({
   title,
   timing,
-}: Readonly<{ title: string; timing?: PendingNext['timing'] }>) {
+}: Readonly<{ title: string; timing?: NonNullable<PendingNext['timing']> }>) {
   const waitSeconds = usePlayerStore((state) => state.prefs.queue.waitSeconds)
   const count = useCountdown(
     Math.max(waitSeconds, 1) * 1000,

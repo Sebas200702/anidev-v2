@@ -26,7 +26,10 @@ const FAILED = 'We could not save your password. Try again in a moment.'
 
 const read = (form: HTMLFormElement) => {
   const data = new FormData(form)
-  const get = (name: string) => String(data.get(name) ?? '')
+  const get = (name: string) => {
+    const value = data.get(name)
+    return typeof value === 'string' ? value : ''
+  }
   return {
     hasCurrent: data.has('currentPassword'),
     currentPassword: get('currentPassword'),

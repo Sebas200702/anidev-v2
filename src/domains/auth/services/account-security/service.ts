@@ -11,7 +11,7 @@ import { DomainError, ValidationError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import type { AccountSecurity } from './types'
 
-const PASSWORD_PROVIDER = 'credential'
+const CREDENTIAL_PROVIDER_ID = 'credential'
 /** Same age Better Auth asks for to unlink an account. */
 const FRESH_MS = 24 * 60 * 60 * 1000
 
@@ -33,7 +33,7 @@ export const accountSecurityService = {
     ])
     const linked = new Set(accounts.map(({ providerId }) => providerId))
     return {
-      hasPassword: linked.has(PASSWORD_PROVIDER),
+      hasPassword: linked.has(CREDENTIAL_PROVIDER_ID),
       canUnlink: linked.size > 1,
       providers: getEnabledProviders().map(({ id, label }) => ({
         id,

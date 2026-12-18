@@ -41,6 +41,9 @@ export function NextEpisodeCard({
   onPlay,
   onCancel,
 }: Readonly<NextEpisodeCardProps>) {
+  let playLabel = 'Play next'
+  if (isAsking) playLabel = 'Keep watching'
+  else if (isAuto) playLabel = `Play now · ${seconds} s`
   return (
     <CardShell>
       <div className="flex items-center gap-2.5">
@@ -71,11 +74,7 @@ export function NextEpisodeCard({
           className={`${LIGHT_TICKET} ${COMPACT_TICKET} flex-1 justify-center`}
           onClick={onPlay}
         >
-          {isAsking
-            ? 'Keep watching'
-            : isAuto
-              ? `Play now · ${seconds} s`
-              : 'Play next'}
+          {playLabel}
         </button>
         <button
           type="button"

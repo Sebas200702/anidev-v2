@@ -32,7 +32,9 @@ export const getPendingChoice = (): ChoiceRequest | undefined => pending
 
 export const subscribeChoice = (listener: () => void): (() => void) => {
   listeners.add(listener)
-  return () => void listeners.delete(listener)
+  return () => {
+    listeners.delete(listener)
+  }
 }
 
 /** Answers the open question; `null` dismisses it. Unknown ids are ignored. */

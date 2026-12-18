@@ -51,7 +51,7 @@ export const getCoveredKinds = (root: HTMLElement): string[] =>
 /** Whether the part is covered right now. */
 export const isCovered = (element: HTMLElement, kinds: readonly string[]) =>
   kinds.includes(element.dataset.spoiler ?? '') &&
-  !element.hasAttribute('data-revealed')
+  element.dataset.revealed === undefined
 
 /** Whether the part can be a button without nesting interactive content. */
 const canBeButton = (element: HTMLElement) =>
@@ -68,7 +68,7 @@ export const markSpoilers = (scope: ParentNode = document) => {
       element.setAttribute('aria-label', SPOILER_LABEL)
       element.title = SPOILER_LABEL
       element.dataset.spoilerArmed = ''
-    } else if (element.hasAttribute('data-spoiler-armed')) {
+    } else if (element.dataset.spoilerArmed !== undefined) {
       element.removeAttribute('role')
       element.removeAttribute('tabindex')
       element.removeAttribute('aria-label')

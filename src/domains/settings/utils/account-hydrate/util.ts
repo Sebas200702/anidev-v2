@@ -19,7 +19,10 @@ const addElement = (account: unknown) => {
   const element = document.createElement('script')
   element.type = 'application/json'
   element.id = ACCOUNT_ELEMENT_ID
-  element.textContent = JSON.stringify(account).replaceAll('<', '\\u003c')
+  element.textContent = JSON.stringify(account).replaceAll(
+    '<',
+    String.raw`\u003c`
+  )
   document.head.append(element)
   return true
 }
