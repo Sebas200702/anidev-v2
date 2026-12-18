@@ -6,7 +6,7 @@ anime-discovery experience (search, collections, watch progress, schedules,
 profiles, optimized streaming) served by a fast edge backend.
 
 ```text
-Astro 6 (SSR) · Drizzle ORM · Better Auth · Tailwind v4 · Zod 4 · Biome · Vitest
+Astro 7 (SSR) · Drizzle ORM · Better Auth · Tailwind v4 · Zod 4 · Biome · Vitest
 ```
 
 > **Intro**: AniDev v2 re-does the original AniDev from zero on a new stack
@@ -47,10 +47,10 @@ arrive incrementally, each tracked as an ODD feature (`odd/tasks/<feature>.md`):
 ## Stack
 
 - **Runtime**: Bun (primary), Node.js ≥ 22.12.0
-- **Framework**: Astro 6 SSR with the `@astrojs/vercel` adapter (`output: 'server'`)
+- **Framework**: Astro 7 SSR with the `@astrojs/node` adapter in standalone mode (`output: 'server'`)
 - **Database**: PostgreSQL via Drizzle ORM (`pg` dialect)
 - **Cache**: Dragonfly (Redis-compatible)
-- **Auth**: Better Auth 1.5.5 (email/password, Drizzle Postgres adapter)
+- **Auth**: Better Auth 1.7 (email/password, Drizzle Postgres adapter)
 - **Monitoring**: Rustrak (self-hosted, Sentry-SDK compatible; no-ops when DSN unset)
 - **Styling**: Tailwind CSS v4 (`@tailwindcss/vite` plugin)
 - **Validation / Logging**: Zod 4, Pino (`LOG_LEVEL`)
@@ -100,7 +100,7 @@ Dragonfly + Rustrak) run `docker compose up -d` and copy `.env.local.example`
 | Script                                                  | Purpose                                                                                               |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `bun run dev`                                           | Astro dev server                                                                                      |
-| `bun run build`                                         | Production build (Vercel output)                                                                      |
+| `bun run build`                                         | Production build (Node standalone server, `dist/server/entry.mjs`)                                   |
 | `bun run preview`                                       | Run the built output locally                                                                          |
 | `bun run format`                                        | Biome format (excludes `.astro`)                                                                      |
 | `bun run format:astro`                                  | Prettier on `.astro`                                                                                  |
@@ -153,7 +153,7 @@ src/
 ├── config/       env validation (Zod, eager), site config, public routes
 ├── lib/          auth (Better Auth), db (Drizzle), cache, monitoring
 ├── domains/      business slices: anime/ auth/ manga/ media/ music/ party/ people/
-│                 producer/ search/ seo/ streaming/ user/
+│                 player/ producer/ search/ seo/ settings/ streaming/ user/
 ├── pages/        Astro pages + API routes (file-based routing)
 │   ├── anime/ manga/ search/    pages
 │   └── api/                     one folder per capability (see API routes)
