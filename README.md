@@ -130,7 +130,7 @@ Dragonfly + Rustrak) run `docker compose up -d` and copy `.env.local.example`
 | Script                                                  | Purpose                                                                                               |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `bun run dev`                                           | Astro dev server                                                                                      |
-| `bun run build`                                         | Production build (Node standalone server, `dist/server/entry.mjs`)                                   |
+| `bun run build`                                         | Production build (Node standalone server, `dist/server/entry.mjs`)                                    |
 | `bun run preview`                                       | Run the built output locally                                                                          |
 | `bun run format`                                        | Biome format (excludes `.astro`)                                                                      |
 | `bun run format:astro`                                  | Prettier on `.astro`                                                                                  |
