@@ -3,6 +3,56 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.59.0](https://github.com/Sebas200702/anidev-v2/compare/v0.58.1...v0.59.0) (2026-12-18)
+
+### Features
+
+- **player:** add global audio preferences with equalizer and per-kind volume ([a373967](https://github.com/Sebas200702/anidev-v2/commit/a373967335086bdbf87ca4048df7df0b1c0813dc))
+- **player:** add next season and exit when the queue ends ([0151137](https://github.com/Sebas200702/anidev-v2/commit/0151137ac7e6cb377436c057f58d9aef15ad6093))
+- **player:** announce the next season before it starts ([6313277](https://github.com/Sebas200702/anidev-v2/commit/6313277709d83a6116e783beeae2ab95bcbfde0a))
+- **player:** apply the player, language and data preferences ([ed8a112](https://github.com/Sebas200702/anidev-v2/commit/ed8a112ee50a8cfd09b4456581003f514103968d))
+- **player:** show the next season notice before the episode ends ([6cc8b4a](https://github.com/Sebas200702/anidev-v2/commit/6cc8b4a59bba84265fe264817a7d9154acf43e6e))
+- **settings:** add card, search and title language preferences ([be8564b](https://github.com/Sebas200702/anidev-v2/commit/be8564bf5f8e4f0d2ba9d65c40b6bf1ebff8f6a1))
+- **settings:** add controls, own shortcut keys and skips for endings and recaps ([2bd5aaa](https://github.com/Sebas200702/anidev-v2/commit/2bd5aaad0b456b53debcf02b9f89cd715d3f2cdd))
+- **settings:** add the language, queue and mini player preferences ([a591c20](https://github.com/Sebas200702/anidev-v2/commit/a591c203d0eef60cc4a6b70660b23a143ba030ff))
+- **settings:** add the preferences page with synced settings and account security ([67de42b](https://github.com/Sebas200702/anidev-v2/commit/67de42ba7237657d171d47e2c7fe05014c3f1c69))
+- **settings:** cover spoilers, hide formats and order the home sections ([c832a77](https://github.com/Sebas200702/anidev-v2/commit/c832a77c1a25b828fe77a8f8301ce171f5541257))
+- **settings:** match the preferences pages to the mockup (P8) ([cce371b](https://github.com/Sebas200702/anidev-v2/commit/cce371bea649e1f3e3055b321ae3e4bbdff7c969))
+- **settings:** move titles in the list as episodes are watched ([23481e2](https://github.com/Sebas200702/anidev-v2/commit/23481e24873ee091cbe7e1c7bba824e45f3a5948))
+- **settings:** show anime titles as text when chosen ([215c574](https://github.com/Sebas200702/anidev-v2/commit/215c57420952c720b6fceb946e998894caf626d1))
+- **settings:** show the settings components in the showcase ([23e817b](https://github.com/Sebas200702/anidev-v2/commit/23e817b6088e447597390268dacaa23694a4a961))
+- **settings:** tint detail pages from the banner when the portrait has no colour ([89f27dd](https://github.com/Sebas200702/anidev-v2/commit/89f27dd5f44bfd3c22662a2fd09b4aa2577d5013))
+- **user:** sync the play queue to the account ([452e679](https://github.com/Sebas200702/anidev-v2/commit/452e679de2754aebf685be4f8e7f362b896c2c96))
+
+### Bug Fixes
+
+- **player:** keep episode metadata on the next season and similar items ([328b7a6](https://github.com/Sebas200702/anidev-v2/commit/328b7a6f7e8b4a289e749acb331587d383657316))
+- **settings:** stop the account sync recursion after the master merge ([982db3e](https://github.com/Sebas200702/anidev-v2/commit/982db3e6496ddb21cac7cc523838fa6051274557))
+- resolve SonarCloud findings on the preferences branch ([13e7fff](https://github.com/Sebas200702/anidev-v2/commit/13e7fff26679836757afd0fdd864a0149662420a))
+- **player:** apply the mini player preferences while it is open ([cef2003](https://github.com/Sebas200702/anidev-v2/commit/cef20037ec68afc5e33af52bbcef8866a3407a48))
+- **player:** clear the media session and playback when the player closes ([65f15c4](https://github.com/Sebas200702/anidev-v2/commit/65f15c4709a35c02edb749c2943f4692fbc97641))
+- **player:** keep the mini player off after a reload ([5f27cdc](https://github.com/Sebas200702/anidev-v2/commit/5f27cdce8e3fb0864455ba5788580f071d0c660b))
+
+### Performance Improvements
+
+- **client:** stop injecting Sentry debug ids without a sourcemap upload ([5c948d8](https://github.com/Sebas200702/anidev-v2/commit/5c948d84210378fe66b960cf0aae71327e27df9c))
+
+### Tests
+
+- **e2e:** follow the Space shortcut, the es-419 default and slow tab hydration ([86cf467](https://github.com/Sebas200702/anidev-v2/commit/86cf46731ff7da7460258cfb38ed41ec8b3cdced))
+- cover the preferences branch to the CI thresholds ([69292e9](https://github.com/Sebas200702/anidev-v2/commit/69292e9b904c7d68eb02c9c8cdccad7db18bc119))
+
+### Documentation
+
+- **preferences:** choose the layout and sort every preference into one page ([6a34ae5](https://github.com/Sebas200702/anidev-v2/commit/6a34ae50bbfcadd2e07541ce504d5b342d64846b))
+- **preferences:** define what works without an account ([f13539d](https://github.com/Sebas200702/anidev-v2/commit/f13539dff0150faf7cc050d90fdbe7ff73b22efb))
+- **preferences:** drop the section shuffle and set the edge cache rules ([e5de82c](https://github.com/Sebas200702/anidev-v2/commit/e5de82c62a08c7e58edfcbea910d233f5d26e08d))
+- **preferences:** leave taste to the onboarding ([dfc752e](https://github.com/Sebas200702/anidev-v2/commit/dfc752e2c86d4601b29ad88a4dd2fe5d2480a86c))
+- **preferences:** merge the overlapping preferences and record the second review ([286fdfd](https://github.com/Sebas200702/anidev-v2/commit/286fdfda54ee8697a5863cffd41d22fc15941470))
+- **preferences:** plan the global audio preferences ([575a9b9](https://github.com/Sebas200702/anidev-v2/commit/575a9b9621cca61600fa0e754fc5d83d7bcb0f7d))
+- **preferences:** record the inventory and specs of the preferences page ([b5787d5](https://github.com/Sebas200702/anidev-v2/commit/b5787d5043f827dc28f1ade36264f760467659c2))
+- **preferences:** record the master merge and the verification ([e01b628](https://github.com/Sebas200702/anidev-v2/commit/e01b628111a269fb541290305b5dd928aeb3228a))
+
 ## [0.58.1](https://github.com/Sebas200702/anidev-v2/compare/v0.58.0...v0.58.1) (2026-12-17)
 
 ### Bug Fixes
