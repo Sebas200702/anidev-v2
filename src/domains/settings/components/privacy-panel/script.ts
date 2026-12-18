@@ -4,7 +4,15 @@
  * @module domains/settings/components/privacy-panel/script
  */
 import { LOCAL_PROGRESS_KEY } from '@player/constants'
-import { PROGRESS_STORAGE_PREFIX } from '@player/engines/manga/constants'
+import {
+  PROGRESS_META_PREFIX,
+  PROGRESS_STORAGE_PREFIX,
+} from '@player/engines/manga/constants'
+import {
+  currentScopedKey,
+  isLegacyKey,
+  scopedKeyPrefix,
+} from '@player/utils/storage-scope'
 import { announce } from '@settings/components/settings-page/script'
 import { ACCOUNT_ELEMENT_ID } from '@settings/constants'
 import { confirmPress } from '@settings/utils/confirm-button'
@@ -18,13 +26,19 @@ const clearStored = async (url: string) => {
 const clearEpisodes = async () => {
   const isSignedIn = document.getElementById(ACCOUNT_ELEMENT_ID) !== null
   if (isSignedIn) await clearStored('/api/user/watch-progress')
+  // Only this account's history (and the unowned legacy copy), never another's.
+  localStorage.removeItem(currentScopedKey(LOCAL_PROGRESS_KEY))
   localStorage.removeItem(LOCAL_PROGRESS_KEY)
 }
 
+const isOwnChapterKey = (key: string): boolean =>
+  [PROGRESS_STORAGE_PREFIX, PROGRESS_META_PREFIX].some(
+    (base) => key.startsWith(scopedKeyPrefix(base)) || isLegacyKey(key, base)
+  )
+
 const CLEAR: Record<string, () => void | Promise<void>> = {
   episodes: clearEpisodes,
-  chapters: () =>
-    removeStored((key) => key.startsWith(PROGRESS_STORAGE_PREFIX)),
+  chapters: () => removeStored(isOwnChapterKey),
   searches: () => clearStored('/api/search-history'),
 }
 

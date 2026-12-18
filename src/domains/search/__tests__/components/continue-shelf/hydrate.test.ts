@@ -6,7 +6,7 @@ vi.mock('@config/env')
 const shell = vi.hoisted(() => ({ value: null as unknown }))
 vi.mock('@utils/client-session', () => ({
   loadClientShell: () => Promise.resolve(shell.value),
-  readCachedShell: () => null,
+  readCachedShell: () => shell.value,
 }))
 
 import { SYNC_MODE_KEY } from '@settings/constants'
@@ -61,13 +61,14 @@ const setMode = (mode: string) =>
 const localAnime = (id: number, seconds: number, updatedAt = NOW) => ({
   [`${id}:3`]: { seconds, duration: 1000, updatedAt },
 })
-const writeLocal = () => {
+const writeLocal = (userId: string | null = null) => {
+  const scope = userId ? `user:${userId}` : 'guest'
   storage.setItem(
-    'anidev:player:progress',
+    `anidev:player:progress:${scope}`,
     JSON.stringify({ ...localAnime(1, 300) })
   )
   storage.setItem(
-    'anidev:manga:progress-meta:api:7:9',
+    `anidev:manga:progress-meta:${scope}:api:7:9`,
     JSON.stringify({
       mangaId: 7,
       source: 'api',
@@ -128,7 +129,7 @@ describe('hydrateContinue', () => {
   })
 
   it('merges the account for a signed-in viewer; newest wins, device-only kept', async () => {
-    writeLocal()
+    writeLocal('u')
     shell.value = { user: { id: 'u' } }
     const fetchImpl = server([
       anime(1, {
@@ -142,11 +143,11 @@ describe('hydrateContinue', () => {
     // The account already covers anime 1: its title is not fetched again.
     expect(fetchImpl).not.toHaveBeenCalledWith('/api/anime/1')
     // Account page seeded for the reader of this device.
-    expect(storage.getItem('anidev:manga:progress:api:8:42')).toBe('6')
+    expect(storage.getItem('anidev:manga:progress:user:u:api:8:42')).toBe('6')
   })
 
   it('uses the device entry when it is newer than the account one', async () => {
-    writeLocal()
+    writeLocal('u')
     shell.value = { user: { id: 'u' } }
     await hydrateContinue(
       server([
@@ -161,7 +162,7 @@ describe('hydrateContinue', () => {
   })
 
   it('uses only the device when signed in with sync off', async () => {
-    writeLocal()
+    writeLocal('u')
     storage.setItem(SYNC_MODE_KEY, 'off')
     shell.value = { user: { id: 'u' } }
     const fetchImpl = server([anime(5)])
@@ -175,7 +176,7 @@ describe('hydrateContinue', () => {
 
   it('drops finished titles', async () => {
     storage.setItem(
-      'anidev:player:progress',
+      'anidev:player:progress:guest',
       JSON.stringify(localAnime(1, 990))
     )
     expect(await hydrateContinue(server())).toBe(false)
@@ -195,7 +196,7 @@ describe('hydrateContinue', () => {
   })
 
   it('shows only anime or only manga, and reads nothing of the other', async () => {
-    writeLocal()
+    writeLocal('u')
     shell.value = { user: { id: 'u' } }
     setMode('anime')
     const fetchImpl = server([manga(8)])
@@ -209,7 +210,7 @@ describe('hydrateContinue', () => {
   })
 
   it('draws nothing and fetches or reads nothing when off', async () => {
-    writeLocal()
+    writeLocal('u')
     shell.value = { user: { id: 'u' } }
     setMode('off')
     const fetchImpl = server([anime(5)])
@@ -217,7 +218,7 @@ describe('hydrateContinue', () => {
     vi.stubGlobal('localStorage', { getItem })
     expect(await hydrateContinue(fetchImpl)).toBe(false)
     expect(fetchImpl).not.toHaveBeenCalled()
-    expect(getItem).not.toHaveBeenCalledWith('anidev:player:progress')
+    expect(getItem).not.toHaveBeenCalledWith('anidev:player:progress:guest')
     expect(root().hidden).toBe(true)
   })
 
@@ -530,13 +531,13 @@ describe('parental floor on device entries', () => {
 
   it('hides an adult local entry on the page without touching storage', async () => {
     storage.setItem(
-      'anidev:player:progress',
+      'anidev:player:progress:guest',
       JSON.stringify({ '9:1': { seconds: 5, duration: 100, updatedAt: NOW } })
     )
-    const before = storage.getItem('anidev:player:progress')
+    const before = storage.getItem('anidev:player:progress:guest')
     expect(await hydrateContinue(adult)).toBe(false)
     expect(root().hidden).toBe(true)
-    expect(storage.getItem('anidev:player:progress')).toBe(before)
+    expect(storage.getItem('anidev:player:progress:guest')).toBe(before)
   })
 
   it('knows the genres of each catalog', () => {

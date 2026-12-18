@@ -23,14 +23,14 @@ describe('MangaProgressStore', () => {
     const storage = memoryStorage()
     const store = new MangaProgressStore(storage)
     store.save('api', ref, 9.411)
-    expect(storage.getItem('anidev:manga:progress:api:13:42')).toBe('9')
-    storage.setItem('anidev:manga:progress:api:13:42', '24.952')
+    expect(storage.getItem('anidev:manga:progress:guest:api:13:42')).toBe('9')
+    storage.setItem('anidev:manga:progress:guest:api:13:42', '24.952')
     expect(store.read('api', ref)).toBe(24)
   })
 
   it('ignores corrupt values and unusable storage', () => {
     const storage = memoryStorage()
-    storage.setItem('anidev:manga:progress:api:13:42', 'garbage')
+    storage.setItem('anidev:manga:progress:guest:api:13:42', 'garbage')
     expect(new MangaProgressStore(storage).read('api', ref)).toBeNull()
     const broken = new MangaProgressStore({
       getItem: () => {
@@ -52,9 +52,11 @@ describe('MangaProgressStore details', () => {
     const storage = memoryStorage()
     const store = new MangaProgressStore(storage, undefined, () => 5000)
     store.save('api', ref, 7, meta)
-    expect(storage.getItem('anidev:manga:progress:api:13:42')).toBe('7')
+    expect(storage.getItem('anidev:manga:progress:guest:api:13:42')).toBe('7')
     expect(
-      JSON.parse(storage.getItem('anidev:manga:progress-meta:api:13:42') ?? '')
+      JSON.parse(
+        storage.getItem('anidev:manga:progress-meta:guest:api:13:42') ?? ''
+      )
     ).toEqual({
       mangaId: 13,
       source: 'api',
@@ -72,8 +74,12 @@ describe('MangaProgressStore details', () => {
     const store = new MangaProgressStore(storage)
     store.save('api', ref, 1)
     store.save('api', { ...ref, mangaId: 'abc' }, 1, meta)
-    expect(storage.getItem('anidev:manga:progress-meta:api:13:42')).toBeNull()
-    expect(storage.getItem('anidev:manga:progress-meta:api:abc:42')).toBeNull()
+    expect(
+      storage.getItem('anidev:manga:progress-meta:guest:api:13:42')
+    ).toBeNull()
+    expect(
+      storage.getItem('anidev:manga:progress-meta:guest:api:abc:42')
+    ).toBeNull()
   })
 
   it('hands the record to the account sender even when storage fails', () => {
@@ -97,7 +103,7 @@ describe('MangaProgressStore details', () => {
 
   it('still resumes the plain page-index values older builds wrote', () => {
     const storage = memoryStorage()
-    storage.setItem('anidev:manga:progress:api:13:42', '4')
+    storage.setItem('anidev:manga:progress:guest:api:13:42', '4')
     expect(new MangaProgressStore(storage).read('api', ref)).toBe(4)
   })
 })

@@ -12,6 +12,7 @@ import {
   canSyncProgress,
   markUnauthorized,
 } from '../../episode/progress/auth-state'
+import { currentUserId } from '@player/utils/storage-scope'
 import { MANGA_PROGRESS_ENDPOINT, MANGA_SYNC_INTERVAL_MS } from '../constants'
 import type { MangaProgressRecord } from './types'
 
@@ -19,6 +20,8 @@ import type { MangaProgressRecord } from './types'
 export interface MangaSyncDeps {
   fetchImpl?: (input: string, init?: RequestInit) => Promise<Response>
   canSync?: () => boolean
+  /** Account on this device right now; a held position only goes to its owner. */
+  userId?: () => string | null
   intervalMs?: number
 }
 
@@ -41,8 +44,10 @@ export const createMangaProgressSync = (
   const send = deps.fetchImpl ?? ((url, init) => fetch(url, init))
   const canSync = deps.canSync ?? canSyncProgress
   const interval = deps.intervalMs ?? MANGA_SYNC_INTERVAL_MS
+  const userId = deps.userId ?? currentUserId
   let lastSentAt = Number.NEGATIVE_INFINITY
-  let unsent: MangaProgressRecord | null = null
+  let unsent: { record: MangaProgressRecord; owner: string | null } | null =
+    null
 
   const put = (record: MangaProgressRecord, keepalive: boolean): void => {
     lastSentAt = record.updatedAt
@@ -64,13 +69,19 @@ export const createMangaProgressSync = (
     record(record) {
       if (!canSync()) return
       if (record.updatedAt - lastSentAt < interval) {
-        unsent = record
+        unsent = { record, owner: userId() }
         return
       }
       put(record, false)
     },
     flush() {
-      if (unsent && canSync()) put(unsent, true)
+      if (!unsent) return
+      // A position held for account A is dropped if B is signed in by now.
+      if (unsent.owner !== userId()) {
+        unsent = null
+        return
+      }
+      if (canSync()) put(unsent.record, true)
     },
   }
 }
