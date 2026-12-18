@@ -20,20 +20,20 @@ import type { APIContext, APIRoute } from 'astro'
 import { accountSecurityService } from '@auth/services/account-security'
 import { withErrorHandling } from '@http/with-error-handling'
 import { socialSignInService } from '@auth/services/social-sign-in'
-import { requireAuthSession } from '@auth/utils'
+import { requireRealUser } from '@auth/utils'
 import { withOAuthErrors } from '@auth/utils/oauth-redirect'
 
 /** Starts the linking flow for the current user. */
 export const POST: APIRoute = ({ params, request, locals }) =>
   withOAuthErrors(async () => {
-    requireAuthSession(locals)
+    requireRealUser(locals)
     return socialSignInService.link(params.provider, request)
   })
 
 /** Removes a provider from the current user, if another way in is left. */
 export const DELETE: APIRoute = withErrorHandling(
   async ({ params, request, locals }: APIContext) => {
-    requireAuthSession(locals)
+    requireRealUser(locals)
     await accountSecurityService.unlink(request.headers, params.provider ?? '')
     return { data: { isUnlinked: true }, status: 200, meta: {} }
   }

@@ -4,10 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const uploadGuestProgress = vi.fn(async (_userId: string) => undefined)
 import { installMemoryStorage } from '@utils/__tests__/memory-storage'
 import { clearCachedShell, readCachedShell } from '@utils/client-session'
+import { storeAnonymousShell } from '@utils/client-session/storage'
 import {
   ensureSession,
   onAnonymousSessionCreated,
   resetEnsureSession,
+  withSessionRecovery,
 } from '@utils/ensure-session'
 
 const json = (body: unknown, status = 200) =>
@@ -176,5 +178,120 @@ describe('onAnonymousSessionCreated', () => {
     expect(await ensureSession()).toBe(true)
     expect(bad).toHaveBeenCalledWith('anon-1')
     expect(good).not.toHaveBeenCalled()
+  })
+})
+
+describe('withSessionRecovery', () => {
+  const ok = () => new Response('{}', { status: 200 })
+  const unauthorized = () => new Response('{}', { status: 401 })
+
+  beforeEach(() => {
+    installMemoryStorage()
+    clearCachedShell()
+    resetEnsureSession()
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('returns a non-401 response untouched, without a second send', async () => {
+    storeAnonymousShell('anon-1')
+    const send = vi.fn(async () => ok())
+    const fetcher = vi.fn()
+    vi.stubGlobal('fetch', fetcher)
+
+    expect((await withSessionRecovery(send)).status).toBe(200)
+    expect(send).toHaveBeenCalledTimes(1)
+    expect(fetcher).not.toHaveBeenCalled()
+  })
+
+  it('drops the stale guest shell on 401, adopts a new session and retries once', async () => {
+    storeAnonymousShell('anon-stale')
+    const fetcher = vi.fn(async () =>
+      json({ data: { user: { id: 'anon-2', isAnonymous: true } } })
+    )
+    vi.stubGlobal('fetch', fetcher)
+    const send = vi
+      .fn()
+      .mockResolvedValueOnce(unauthorized())
+      .mockResolvedValue(ok())
+
+    const response = await withSessionRecovery(send)
+
+    expect(response.status).toBe(200)
+    expect(send).toHaveBeenCalledTimes(2)
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(readCachedShell()?.user.id).toBe('anon-2')
+  })
+
+  it('retries only once: a second 401 is returned as is', async () => {
+    storeAnonymousShell('anon-stale')
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        json({ data: { user: { id: 'anon-2', isAnonymous: true } } })
+      )
+    )
+    const send = vi.fn(async () => unauthorized())
+
+    expect((await withSessionRecovery(send)).status).toBe(401)
+    expect(send).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps the shell and does not retry when the cached user is a real account', async () => {
+    localStorage.setItem(
+      'anidev:shell:v1',
+      JSON.stringify({
+        user: {
+          id: 'u1',
+          name: 'A',
+          email: 'a@b.c',
+          avatar: null,
+          canVerifyEmail: false,
+        },
+        appearance: { themeCss: '', themeMode: 'dark' },
+      })
+    )
+    const fetcher = vi.fn()
+    vi.stubGlobal('fetch', fetcher)
+    const send = vi.fn(async () => unauthorized())
+
+    expect((await withSessionRecovery(send)).status).toBe(401)
+    expect(send).toHaveBeenCalledTimes(1)
+    expect(fetcher).not.toHaveBeenCalled()
+    expect(readCachedShell()?.user.id).toBe('u1')
+  })
+
+  it('is single-flight across concurrent 401s', async () => {
+    storeAnonymousShell('anon-stale')
+    const fetcher = vi.fn(async () =>
+      json({ data: { user: { id: 'anon-2', isAnonymous: true } } })
+    )
+    vi.stubGlobal('fetch', fetcher)
+    let calls = 0
+    const send = async () => (calls++ < 3 ? unauthorized() : ok())
+
+    const results = await Promise.all([
+      withSessionRecovery(send),
+      withSessionRecovery(send),
+      withSessionRecovery(send),
+    ])
+
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(results.map((r) => r.status)).toEqual([200, 200, 200])
+  })
+
+  it('respects the failure cooldown: a refused creation returns the 401 without retrying', async () => {
+    storeAnonymousShell('anon-stale')
+    const fetcher = vi.fn(async () => json({ error: 'no' }, 429))
+    vi.stubGlobal('fetch', fetcher)
+    const send = vi.fn(async () => unauthorized())
+
+    expect((await withSessionRecovery(send)).status).toBe(401)
+    expect(send).toHaveBeenCalledTimes(1)
+
+    storeAnonymousShell('anon-stale-2')
+    expect((await withSessionRecovery(send)).status).toBe(401)
+    expect(fetcher).toHaveBeenCalledTimes(1)
   })
 })

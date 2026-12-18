@@ -12,8 +12,13 @@
  * `:guest` progress over; this layer knows nothing about it). A refusal (403 bot guard, 429 rate limit) or a network error fails
  * soft: the caller keeps its local-only behaviour and nothing retries until
  * {@link FAILURE_COOLDOWN_MS} has passed, so there are no error loops.
+ *
+ * A write that answers `401` while the cached shell is anonymous means the
+ * server session is gone: {@link withSessionRecovery} drops the stale guest
+ * shell, recreates the session once and retries the write once.
  */
 import {
+  clearCachedShell,
   loadClientShell,
   readCachedShell,
   storeAnonymousShell,
@@ -39,6 +44,7 @@ const notify = (userId: string): void => {
 
 let inFlight: Promise<boolean> | null = null
 let failedAt: number | null = null
+let recovery: Promise<boolean> | null = null
 
 const readCreatedUser = async (
   response: Response
@@ -116,5 +122,45 @@ export const onAnonymousSessionCreated = (
 export const resetEnsureSession = (): void => {
   inFlight = null
   failedAt = null
+  recovery = null
   listeners.clear()
+}
+
+/**
+ * After a write answered `401` while the cached shell says "anonymous": the
+ * server session is gone, so drop the stale guest shell and let
+ * {@link ensureSession} create or adopt one.
+ *
+ * @remarks
+ * Single-flight (concurrent 401s share one recovery) and bound by the same
+ * cooldown as creation, so a refused creation is not retried in a loop. A real
+ * account's shell is never touched: its 401 is a sign-in matter, not ours.
+ *
+ * @returns `true` when a session is ready and the write can be retried
+ */
+const recoverSession = (): Promise<boolean> => {
+  if (recovery) return recovery
+  if (!readCachedShell()?.user.isAnonymous) return Promise.resolve(false)
+  clearCachedShell()
+  const attempt = ensureSession().then((ok) => {
+    recovery = null
+    return ok
+  })
+  recovery = attempt
+  return attempt
+}
+
+/**
+ * Sends a server write and, on a `401` with a stale guest shell, recovers the
+ * session and sends it once more.
+ *
+ * @param send - Performs the request; called at most twice
+ * @returns The first response, or the retry's when a session was recovered
+ */
+export const withSessionRecovery = async (
+  send: () => Promise<Response>
+): Promise<Response> => {
+  const first = await send()
+  if (first.status !== 401) return first
+  return (await recoverSession()) ? send() : first
 }

@@ -18,7 +18,7 @@ import type {
   getUserProfileSchema,
   updateUserProfileSchema,
 } from '@user/schemas'
-import { requireAuthSession } from '@auth/utils'
+import { requireRealUser } from '@auth/utils'
 import { authForbidden } from '@shared/errors/auth-errors'
 import type { User } from '@lib/auth/server'
 
@@ -65,7 +65,7 @@ export const writeUserProfile = async (
 ) => {
   const { locals, validated } = context
   const user = locals.user as User | null
-  const sessionId = requireAuthSession({ user })
+  const sessionId = requireRealUser({ user })
   const { userId: targetId } = validated.params
   if (targetId !== sessionId) {
     throw authForbidden({ targetId })

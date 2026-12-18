@@ -18,7 +18,8 @@ export interface LinkAccountData {
  * @remarks
  * Throws on failure: Better Auth then skips deleting the anonymous user, so
  * nothing is lost and the visitor can retry the sign-in. Nothing happens when
- * the new user is the same one or is anonymous itself.
+ * the new user is the same one or is anonymous itself, or when the source
+ * user is not anonymous (checked again inside the transaction).
  */
 export const linkAnonymousAccount = async ({
   anonymousUser,
@@ -27,6 +28,13 @@ export const linkAnonymousAccount = async ({
   const anonymousId = anonymousUser.user.id
   const newId = newUser.user.id
   if (anonymousId === newId || newUser.user.isAnonymous) return
-  await moveAllUserData(anonymousId, newId)
+  const moved = await moveAllUserData(anonymousId, newId)
+  if (!moved) {
+    logger.warn(
+      { anonymousId, newId },
+      'Link skipped: the source user is not anonymous'
+    )
+    return
+  }
   logger.info({ anonymousId, newId }, 'Anonymous data moved to the account')
 }

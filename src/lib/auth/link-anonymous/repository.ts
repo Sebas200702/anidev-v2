@@ -9,6 +9,7 @@
  */
 import { getTableName, sql, type SQL } from 'drizzle-orm'
 import { db } from '@db/client'
+import { user } from '@db/schemas/auth-schema'
 import { mangaProgress } from '@db/schemas/manga-progress'
 import { musicPlay } from '@db/schemas/music-play'
 import { partyMember } from '@db/schemas/party-member'
@@ -99,15 +100,27 @@ const buildStatements = (anonymousId: string, newId: string): SQL[] => [
 /**
  * Re-parents every row of `anonymousId` to `newId` in one transaction.
  *
+ * @remarks
+ * The source row is locked first and must be an anonymous user: the plugin
+ * hook guarantees it today, but this function must never be able to drain a
+ * real account, so it checks for itself.
+ *
+ * @returns `true` when the data moved, `false` when the source is missing or
+ * is not anonymous (nothing was touched)
  * @throws Whatever the database throws; the transaction rolls back, so the
  * anonymous rows stay untouched.
  */
 export const moveAllUserData = (
   anonymousId: string,
   newId: string
-): Promise<void> =>
+): Promise<boolean> =>
   db.transaction(async (tx) => {
+    const source = await tx.execute<{ is_anonymous: boolean | null }>(
+      sql`select is_anonymous from ${t(user)} where id = ${anonymousId} for update`
+    )
+    if (source?.rows?.[0]?.is_anonymous !== true) return false
     for (const statement of buildStatements(anonymousId, newId)) {
       await tx.execute(statement)
     }
+    return true
   })

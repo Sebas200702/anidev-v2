@@ -21,7 +21,9 @@ import { resolveAuthActor } from '@auth/middleware'
 import { isRealUser } from '@auth/utils/is-real-user'
 import {
   createAccountOnlyResponse,
+  createMalformedPathResponse,
   isAccountOnlyRoute,
+  normalizeRoutePath,
 } from '@middleware/anonymous-gate'
 import {
   ANONYMOUS_SIGN_IN_PATH,
@@ -196,12 +198,13 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
   if (!actor.user && !isPublicRoute(pathname)) {
     clearSession(context.locals)
   }
-  if (
-    actor.user &&
-    !isRealUser(actor.user) &&
-    isAccountOnlyRoute(pathname, context.request.method)
-  ) {
-    return finish(createAccountOnlyResponse())
+  if (actor.user && !isRealUser(actor.user)) {
+    if (normalizeRoutePath(pathname) === null) {
+      return finish(createMalformedPathResponse())
+    }
+    if (isAccountOnlyRoute(pathname, context.request.method)) {
+      return finish(createAccountOnlyResponse())
+    }
   }
   // Anonymous sessions keep their preferences on the device: no look lookup.
   if (actor.user && isRealUser(actor.user) && !pathname.startsWith('/api/')) {

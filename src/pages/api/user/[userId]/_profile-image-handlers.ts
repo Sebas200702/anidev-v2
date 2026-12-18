@@ -9,7 +9,7 @@
  * buffer a file.
  */
 import type { APIContext } from 'astro'
-import { requireAuthSession } from '@auth/utils'
+import { requireRealUser } from '@auth/utils'
 import type { User } from '@lib/auth/server'
 import { isStorageEnabled } from '@lib/storage'
 import { authForbidden } from '@shared/errors/auth-errors'
@@ -21,7 +21,7 @@ import type { ProfileImageKind } from '@user/utils/profile-image'
 
 /** Session user id and target profile id, once ownership is proven. */
 export const requireOwner = ({ locals, params }: APIContext) => {
-  const sessionId = requireAuthSession({ user: locals.user as User | null })
+  const sessionId = requireRealUser({ user: locals.user as User | null })
   const targetId = String(params.userId)
   if (targetId !== sessionId) throw authForbidden({ targetId })
   return { userId: sessionId, targetId }

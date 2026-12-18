@@ -21,10 +21,12 @@ vi.mock('@db/client', () => ({ db: dbMock }))
 const { moveAllUserData } = await import('@lib/auth/link-anonymous/repository')
 
 const dialect = new PgDialect()
-const statements = (): Array<{ sql: string; params: unknown[] }> =>
+const allStatements = (): Array<{ sql: string; params: unknown[] }> =>
   tx.execute.mock.calls.map(([chunk]) =>
     dialect.sqlToQuery(chunk as Parameters<PgDialect['sqlToQuery']>[0])
   )
+/** The moves only: the first statement is the source-user guard. */
+const statements = () => allStatements().slice(1)
 const sqlText = () =>
   statements()
     .map((s) => s.sql.replace(/"/g, '').replace(/\s+/g, ' ').toLowerCase())
@@ -53,7 +55,9 @@ const tablesWithUserFk = (): string[] => {
 
 beforeEach(() => {
   vi.resetAllMocks()
-  tx.execute.mockResolvedValue(undefined)
+  tx.execute
+    .mockResolvedValue(undefined)
+    .mockResolvedValueOnce({ rows: [{ is_anonymous: true }] })
   dbMock.transaction.mockImplementation((cb) => cb(tx))
 })
 
@@ -79,6 +83,31 @@ describe('moveAllUserData', () => {
     expect([...new Set(moved)].sort()).toEqual(tablesWithUserFk())
   })
 
+  it('locks the source user and moves nothing unless it is anonymous', async () => {
+    tx.execute
+      .mockReset()
+      .mockResolvedValueOnce({ rows: [{ is_anonymous: false }] })
+
+    await expect(moveAllUserData('real-1', 'new-1')).resolves.toBe(false)
+
+    expect(tx.execute).toHaveBeenCalledTimes(1)
+    const [guard] = allStatements()
+    expect(guard.sql.replace(/"/g, '').toLowerCase()).toMatch(
+      /select is_anonymous from user where id = \$1 for update/
+    )
+    expect(guard.params).toEqual(['real-1'])
+  })
+
+  it('moves nothing when the source user row does not exist', async () => {
+    tx.execute.mockReset().mockResolvedValueOnce({ rows: [] })
+    await expect(moveAllUserData('ghost', 'new-1')).resolves.toBe(false)
+    expect(tx.execute).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports true after moving an anonymous source user', async () => {
+    await expect(moveAllUserData('anon-1', 'new-1')).resolves.toBe(true)
+  })
+
   it('runs every statement in a single transaction with both ids bound', async () => {
     await moveAllUserData('anon-1', 'new-1')
 
@@ -91,6 +120,8 @@ describe('moveAllUserData', () => {
 
   it('propagates a failure so the transaction rolls back', async () => {
     tx.execute
+      .mockReset()
+      .mockResolvedValueOnce({ rows: [{ is_anonymous: true }] })
       .mockResolvedValueOnce(undefined)
       .mockRejectedValueOnce(new Error('boom'))
 

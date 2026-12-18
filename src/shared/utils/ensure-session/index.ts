@@ -7,4 +7,5 @@ export {
   ensureSession,
   onAnonymousSessionCreated,
   resetEnsureSession,
+  withSessionRecovery,
 } from './util'

@@ -209,3 +209,53 @@ describe('account-only routes', () => {
     expect(response.status).toBe(200)
   })
 })
+
+describe('account-only routes: encoded spellings', () => {
+  it.each([
+    ['GET', '/api/auth/s%65ssions'],
+    ['PUT', '/api/auth/passw%6Frd'],
+    ['PATCH', '/api/user/%75%31'],
+    ['PATCH', '/api/user/u1/pref%65rences'],
+    ['PUT', '//api/auth/password'],
+    ['PUT', '/API/auth/password/'],
+  ])('rejects an anonymous session on %s %s with 401', async (method, path) => {
+    resolveAuthActor.mockResolvedValue({
+      user: anonymous,
+      session: { id: 's' },
+    })
+    const next = vi.fn(() => new Response('ok'))
+    const response = (await (onRequest as Middleware)(
+      ctx(path, SESSION, method),
+      next
+    )) as Response
+
+    expect(response.status).toBe(401)
+    expect(next).not.toHaveBeenCalled()
+  })
+
+  it('answers 400 to an anonymous session with a malformed path', async () => {
+    resolveAuthActor.mockResolvedValue({
+      user: anonymous,
+      session: { id: 's' },
+    })
+    const next = vi.fn(() => new Response('ok'))
+    const response = (await (onRequest as Middleware)(
+      ctx('/api/user/%zz', SESSION, 'PATCH'),
+      next
+    )) as Response
+
+    expect(response.status).toBe(400)
+    expect(next).not.toHaveBeenCalled()
+  })
+
+  it('lets a real account through on an encoded account-only path', async () => {
+    resolveAuthActor.mockResolvedValue({ user: account, session: { id: 's' } })
+    const next = vi.fn(() => new Response('ok'))
+    const response = (await (onRequest as Middleware)(
+      ctx('/api/auth/s%65ssions', SESSION, 'GET'),
+      next
+    )) as Response
+
+    expect(response.status).toBe(200)
+  })
+})

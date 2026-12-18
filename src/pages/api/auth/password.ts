@@ -18,6 +18,7 @@ import { changePasswordSchema } from '@auth/schemas'
 import { accountSecurityService } from '@auth/services/account-security'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
+import { requireRealUser } from '@auth/utils'
 import { authRequired } from '@shared/errors/auth-errors'
 import type { APIContext, APIRoute } from 'astro'
 import type { z } from 'zod'
@@ -31,6 +32,7 @@ export const PUT: APIRoute = withZodValidation(changePasswordSchema)(
       request,
       validated,
     }: APIContext & { validated: Validated }) => {
+      requireRealUser({ user })
       if (!user || !session) throw authRequired({ route: 'password' })
       const headers = await accountSecurityService.changePassword(
         request.headers,

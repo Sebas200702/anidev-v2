@@ -9,17 +9,20 @@ vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
 
-const { moveAllUserData } = vi.hoisted(() => ({ moveAllUserData: vi.fn() }))
+const { moveAllUserData, warn } = vi.hoisted(() => ({
+  moveAllUserData: vi.fn(),
+  warn: vi.fn(),
+}))
 vi.mock('@lib/auth/link-anonymous/repository', () => ({ moveAllUserData }))
 vi.mock('@utils/logger-util', () => ({
-  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+  logger: { info: vi.fn(), warn, error: vi.fn() },
 }))
 
 const { linkAnonymousAccount } = await import('@lib/auth/link-anonymous')
 
 beforeEach(() => {
   vi.resetAllMocks()
-  moveAllUserData.mockResolvedValue(undefined)
+  moveAllUserData.mockResolvedValue(true)
 })
 
 describe('linkAnonymousAccount', () => {
@@ -30,6 +33,22 @@ describe('linkAnonymousAccount', () => {
     } as never)
 
     expect(moveAllUserData).toHaveBeenCalledWith('anon-1', 'new-1')
+  })
+
+  it('logs and moves nothing when the source user is not anonymous', async () => {
+    moveAllUserData.mockResolvedValue(false)
+
+    await expect(
+      linkAnonymousAccount({
+        anonymousUser: { user: { id: 'real-1' } },
+        newUser: { user: { id: 'new-1' } },
+      } as never)
+    ).resolves.toBeUndefined()
+
+    expect(warn).toHaveBeenCalledWith(
+      { anonymousId: 'real-1', newId: 'new-1' },
+      expect.stringContaining('not anonymous')
+    )
   })
 
   it('does nothing when both ids are the same user', async () => {
