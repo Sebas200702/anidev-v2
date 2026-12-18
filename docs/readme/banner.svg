@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-labelledby="t d">
+  <title id="t">AniDev</title>
+  <desc id="d">Every anime, manga and song, in one open catalog.</desc>
+  <defs>
+    <pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="14" height="14" fill="#121212"/>
+      <rect width="1" height="14" fill="#1c1c1c"/>
+    </pattern>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="-6" y="-2" width="76" height="56">
+      <rect x="-6" y="-2" width="76" height="56" fill="white"/>
+      <path d="m27 10 15 15-15 15" stroke="black" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <rect width="1280" height="360" rx="12" fill="url(#hatch)"/>
+  <rect x="0.5" y="0.5" width="1279" height="359" rx="11.5" fill="none" stroke="#454545"/>
+  <text x="1230" y="300" text-anchor="end" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="260" font-weight="900" fill="#1858cf" opacity="0.08">探索</text>
+  <!-- logo card with hard offset -->
+  <rect x="76" y="52" width="260" height="260" rx="2" fill="#1858cf"/>
+  <rect x="64" y="40" width="260" height="260" rx="2" fill="#1c1c1c" stroke="#4f4f4f" stroke-width="2"/>
+  <g transform="translate(112 73) scale(2.5)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path mask="url(#cut)" d="M3 45 21 6l18 39M8.5 33h25" stroke="#f6f6f6" stroke-width="10.5"/>
+    <path d="m27 10 15 15-15 15" stroke="#4a89ff" stroke-width="7.5"/>
+    <path d="M48 45h16" stroke="#4a89ff" stroke-width="7.5"/>
+  </g>
+  <text x="194" y="270" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="36" font-weight="700" fill="#f6f6f6">AniDev</text>
+  <!-- copy -->
+  <rect x="404" y="86" width="28" height="2" fill="#a1c2ff"/>
+  <text x="444" y="92" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="700" letter-spacing="3.5" fill="#a1c2ff">ANIME · MANGA · ANIME MUSIC</text>
+  <text x="404" y="150" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="38" font-weight="700" letter-spacing="-0.5" fill="#f6f6f6">EVERY ANIME, MANGA AND SONG,</text>
+  <text x="404" y="200" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="38" font-weight="700" letter-spacing="-0.5" fill="#a1c2ff">IN ONE OPEN CATALOG.</text>
+  <text x="404" y="244" font-family="'Nunito Sans','Segoe UI',system-ui,sans-serif" font-size="18" fill="#b0b0b0">Discover what to watch, read and listen to, then play it without leaving the page.</text>
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="700" letter-spacing="2.4" fill="#d1d1d1">
+    <rect x="404.5" y="272.5" width="62" height="28" rx="2" fill="#1c1c1c" stroke="#454545"/>
+    <text x="435.500" y="291" text-anchor="middle">FREE</text>
+    <rect x="478.5" y="272.5" width="82" height="28" rx="2" fill="#1c1c1c" stroke="#454545"/>
+    <text x="519.500" y="291" text-anchor="middle">AD-FREE</text>
+    <rect x="572.5" y="272.5" width="128" height="28" rx="2" fill="#1c1c1c" stroke="#454545"/>
+    <text x="636.500" y="291" text-anchor="middle">OPEN SOURCE</text>
+  </g>
+</svg>
