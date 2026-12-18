@@ -13,8 +13,12 @@ vi.mock('@config/env', () => ({
 }))
 vi.mock('@lib/cache/client', () => ({ redis: { eval: vi.fn() } }))
 
-const { resolveRateLimit, MANGA_IMAGE_RATE_LIMIT, GENERAL_RATE_LIMIT } =
-  await import('@middleware/rate-limit')
+const {
+  resolveRateLimit,
+  MANGA_IMAGE_RATE_LIMIT,
+  MANGA_THUMB_RATE_LIMIT,
+  GENERAL_RATE_LIMIT,
+} = await import('@middleware/rate-limit')
 
 describe('resolveRateLimit for /api/manga/image', () => {
   it('puts page images in their own per-IP bucket with the high budget', () => {
@@ -25,11 +29,12 @@ describe('resolveRateLimit for /api/manga/image', () => {
     expect(MANGA_IMAGE_RATE_LIMIT).toBeGreaterThan(GENERAL_RATE_LIMIT)
   })
 
-  it('shares the bucket with the page thumbnail redirect', () => {
+  it('puts the page thumbnail redirect in its own, smaller bucket', () => {
     expect(resolveRateLimit('/api/manga/13/page-thumb', '1.2.3.4')).toEqual({
-      keys: ['rl:manga-img:1.2.3.4'],
-      limit: MANGA_IMAGE_RATE_LIMIT,
+      keys: ['rl:manga-thumb:1.2.3.4'],
+      limit: MANGA_THUMB_RATE_LIMIT,
     })
+    expect(MANGA_THUMB_RATE_LIMIT).toBeLessThan(MANGA_IMAGE_RATE_LIMIT)
   })
 
   it('keeps the other manga API routes in the general bucket', () => {

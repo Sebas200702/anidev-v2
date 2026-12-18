@@ -8,7 +8,7 @@ The "Continue where you left off" list of an account: the latest unfinished epis
 
 ### Requirement: Manga reading position is stored per account
 
-`PUT /api/user/manga-progress` (session user only, also `POST` for `sendBeacon`) MUST upsert one `manga_progress` row per `(user_id, manga_id)` from `{ mangaId, source, chapterId, chapterNumber|null, page (0-based), pageCount }` and answer `204` with `Cache-Control: private, no-store`. The body is strict: a `userId` in it is a `400`. Without a session the answer is `401`; an unknown manga is `404 MANGA_NOT_FOUND`. Rows cascade when the user or the manga is deleted.
+`PUT /api/user/manga-progress` (session user only, also `POST` for `sendBeacon`) MUST upsert one `manga_progress` row per `(user_id, manga_id)` from `{ mangaId, source, chapterId, chapterNumber|null, page (0-based), pageCount }` and answer `204` with `Cache-Control: private, no-store`. The body is strict: a `userId` in it is a `400`. `chapterId` MUST be a stored id (`1234`) or a numbered one (`n12.5`), and `page` MUST be lower than `pageCount` unless `pageCount` is `0` (unknown); anything else is a `400`. Without a session the answer is `401`; an unknown manga is `404 MANGA_NOT_FOUND`. Rows cascade when the user or the manga is deleted.
 
 ### Requirement: The continue list merges anime and manga, newest first
 
@@ -19,4 +19,4 @@ The "Continue where you left off" list of an account: the latest unfinished epis
 
 ### Requirement: The page thumbnail is signed fresh on every load
 
-`GET /api/manga/:malId/page-thumb?source=&chapter=&page=` (public, no user data) MUST answer `302` to the page signed at `size=light` (`/api/manga/image/:token?size=light`), or to the manga cover when the chapter has no stored source, the page is not in the list or resolving fails, with `Cache-Control: private, max-age=300`. Malformed params are a `400`. It shares the `rl:manga-img:<ip>` rate-limit bucket with the page images.
+`GET /api/manga/:malId/page-thumb?source=&chapter=&page=` (public, no user data) MUST answer `302` to the page signed at `size=light` (`/api/manga/image/:token?size=light`), or to the manga cover when the chapter has no stored source, the page is not in the list or resolving fails, with `Cache-Control: private, max-age=300`. The `Location` is always under `/api/manga/image/` or `/media/manga/`. Malformed params are a `400`. The upstream page list of a chapter is cached in Dragonfly for 10 minutes (`manga:pages:v1:<malId>:<chapterId>`, never the signed token), so cards do not call a provider per request. It has its own rate-limit bucket, `rl:manga-thumb:<ip>` (120/min).

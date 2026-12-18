@@ -60,6 +60,18 @@ describe('PUT /api/user/manga-progress', () => {
     expect(response.status).toBe(204)
   })
 
+  it('accepts the contract chapter ids and an unknown page count', async () => {
+    save.mockResolvedValue(undefined)
+    for (const input of [
+      body({ chapterId: 'n12.5' }),
+      body({ chapterId: '1234' }),
+      body({ page: 5, pageCount: 0 }),
+      body({ page: 19, pageCount: 20 }),
+    ]) {
+      expect((await call(PUT, { method: 'PUT', body: input })).status).toBe(204)
+    }
+  })
+
   it('refuses invalid bodies and a body-supplied user', async () => {
     for (const bad of [
       body({ mangaId: 0 }),
@@ -68,6 +80,10 @@ describe('PUT /api/user/manga-progress', () => {
       body({ pageCount: 1.5 }),
       body({ source: '' }),
       body({ chapterId: '' }),
+      body({ chapterId: '../x' }),
+      body({ chapterId: '1?a=b' }),
+      body({ page: 20, pageCount: 20 }),
+      body({ page: 25, pageCount: 20 }),
       body({ userId: 'u2' }),
       {},
     ]) {
