@@ -25,3 +25,21 @@
 :root[data-art-off] [data-art] {
   opacity: 0 !important;
 }
+
+/* "Anime titles as": logos give way to the text title (`data-anime-title`).
+   Logos carry `data-title-logo`; a text title that is always drawn carries
+   `data-title-text` and grows; one drawn only in this mode carries
+   `data-title-fallback`. */
+[data-title-fallback] {
+  display: none;
+}
+:root[data-anime-title="text"] [data-title-logo] {
+  display: none !important;
+}
+:root[data-anime-title="text"] [data-title-fallback] {
+  display: flex;
+}
+:root[data-anime-title="text"] [data-title-text] {
+  font-size: 1.875rem;
+  line-height: 1.1;
+}
