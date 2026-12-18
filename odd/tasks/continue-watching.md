@@ -29,11 +29,9 @@ Branch `feat/continue-watching` (from master 71e3d52e). Delivery: ask-on-risk, o
 
 ## Tasks
 
-| ID | S# | Route | Status | Commit |
-| --- | --- | --- | --- | --- |
-| T1 | S1-S3 | delegated (writer A: DB + API, contract above; parallel with T2) | open | |
-| T2 | S1-S5 | delegated (writer B: client stores, sync, section UI, home wiring; parallel with T1) | open | |
-| T3 | S1-S4 | parent: seam check (gate), security verifier on T1 (auth/user data), browser check | open | |
+- T1 (S1-S3), delegated writer A (DB + API, parallel with T2): done, 8d5b2c1b, a87d1f02, 09c2cadc, 2fdd9c30.
+- T2 (S1-S5), delegated writer B (client stores, sync, section UI, home wiring): done, 6750e36f.
+- T3 (S1-S5), parent: security verifier on T1 PASS (no blockers, notes fixed in a87d1f02); gate (check:types, test:coverage 8993 passed, build, client budget 682073 <= 690000) pass; browser check on :4323 (anime episode still + manga page card, progress, resume links) pass.
 
 Risk: T1 item 1 (new table + migration 0044) and item 2 (per-user routes).
 
