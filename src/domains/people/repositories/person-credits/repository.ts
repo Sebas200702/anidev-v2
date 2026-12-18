@@ -4,7 +4,7 @@
  * @module domains/people/repositories/person-credits/repository
  */
 import { db } from '@db/client'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import {
   alias,
   pageSql,
@@ -48,16 +48,14 @@ export const personCreditsRepository = {
     malId: number,
     { medium, ...page }: PeoplePage & { medium: PeopleMedium }
   ): Promise<PersonCreditRow[]> {
-    try {
+    return wrapDb('[GET_PERSON_CREDITS]', { malId, medium }, async () => {
       const result = await db.execute<PersonCreditRow>(sql`
         SELECT medium, "malId", title, year, score, positions
         FROM (${creditedWorksSql(malId, medium)}) works
         ORDER BY year DESC NULLS LAST, title, "malId"
         ${pageSql(page)}`)
       return result.rows
-    } catch (error) {
-      throw dbError('[GET_PERSON_CREDITS]', { malId, medium }, error)
-    }
+    })
   },
 
   /**
@@ -69,14 +67,12 @@ export const personCreditsRepository = {
    * @throws {InfraError} On database failure
    */
   async count(malId: number, medium: PeopleMedium): Promise<number> {
-    try {
+    return wrapDb('[COUNT_PERSON_CREDITS]', { malId, medium }, async () => {
       const result = await db.execute<{ total: number }>(
         sql`SELECT count(*)::int AS total FROM (${creditedWorksSql(malId, medium)}) works`
       )
       return result.rows[0]?.total ?? 0
-    } catch (error) {
-      throw dbError('[COUNT_PERSON_CREDITS]', { malId, medium }, error)
-    }
+    })
   },
 
   /**
@@ -87,13 +83,11 @@ export const personCreditsRepository = {
    * @throws {InfraError} On database failure
    */
   async getArtistIds(malId: number): Promise<number[]> {
-    try {
+    return wrapDb('[GET_PERSON_ARTISTS]', { malId }, async () => {
       const result = await db.execute<{ id: number }>(
         sql`SELECT id FROM artist WHERE mal_id = ${malId}`
       )
       return result.rows.map(({ id }) => id)
-    } catch (error) {
-      throw dbError('[GET_PERSON_ARTISTS]', { malId }, error)
-    }
+    })
   },
 }

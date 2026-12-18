@@ -5,7 +5,7 @@
  */
 import { db } from '@db/client'
 import { character } from '@db/schemas/character'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type {
   CharacterCardRow,
   CharacterSearchFilters,
@@ -61,16 +61,14 @@ export const characterSearchRepository = {
    */
   async search(query: CharacterSearchQuery): Promise<CharacterCardRow[]> {
     const { page, limit } = query
-    try {
+    return wrapDb('[SEARCH_CHARACTERS]', { page, limit }, async () => {
       const result = await db.execute<CharacterCardRow>(
         query.query
           ? textPageSql(query.query, query)
           : characterBrowsePageSql(query)
       )
       return result.rows
-    } catch (error) {
-      throw dbError('[SEARCH_CHARACTERS]', { page, limit }, error)
-    }
+    })
   },
 
   /**
@@ -83,15 +81,13 @@ export const characterSearchRepository = {
   async count(filters: CharacterSearchFilters | string): Promise<number> {
     const { query, role, language }: CharacterSearchFilters =
       typeof filters === 'string' ? { query: filters } : filters
-    try {
+    return wrapDb('[COUNT_CHARACTERS]', {}, async () => {
       const result = await db.execute<{ total: number }>(
         query
           ? characterCountSql(query, { role, language })
           : characterBrowseCountSql({ role, language })
       )
       return result.rows[0]?.total ?? 0
-    } catch (error) {
-      throw dbError('[COUNT_CHARACTERS]', {}, error)
-    }
+    })
   },
 }

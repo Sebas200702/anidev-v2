@@ -4,7 +4,7 @@
  * @module domains/people/repositories/description-links/repository
  */
 import { db } from '@db/client'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type { EntityLinkRef, LinkKind, LinkProvider } from '@utils/rich-text'
 import { sql, type SQL } from 'drizzle-orm'
 import { LINK_SOURCES } from './sources'
@@ -63,41 +63,39 @@ export const descriptionLinksRepository = {
    */
   async resolveRefs(refs: EntityLinkRef[]): Promise<LinkTargetRow[]> {
     const kinds = [...new Set(refs.map(({ kind }) => kind))]
-    try {
-      const batches = await Promise.all(
-        kinds.map(async (kind) => {
-          const byProvider = new Map<LinkProvider, (number | string)[]>()
-          for (const ref of refs.filter((r) => r.kind === kind)) {
-            byProvider.set(ref.provider, [
-              ...(byProvider.get(ref.provider) ?? []),
-              ref.id,
-            ])
-          }
-          const parts = [...byProvider]
-            .map(([provider, ids]) => part(provider, kind, ids))
-            .filter((query): query is SQL => query !== undefined)
-          if (parts.length === 0) return []
-          const { rows } = await db.execute<RawRow>(
-            sql.join(parts, sql` UNION ALL `)
-          )
-          return rows.map(
-            (row): LinkTargetRow => ({
-              kind,
-              provider: row.provider,
-              refId: row.ref_id,
-              id: Number(row.id),
-              name: row.name,
-            })
-          )
-        })
-      )
-      return batches.flat()
-    } catch (error) {
-      throw dbError(
-        '[RESOLVE_DESCRIPTION_LINKS]',
-        { count: refs.length },
-        error
-      )
-    }
+    return wrapDb(
+      '[RESOLVE_DESCRIPTION_LINKS]',
+      { count: refs.length },
+      async () => {
+        const batches = await Promise.all(
+          kinds.map(async (kind) => {
+            const byProvider = new Map<LinkProvider, (number | string)[]>()
+            for (const ref of refs.filter((r) => r.kind === kind)) {
+              byProvider.set(ref.provider, [
+                ...(byProvider.get(ref.provider) ?? []),
+                ref.id,
+              ])
+            }
+            const parts = [...byProvider]
+              .map(([provider, ids]) => part(provider, kind, ids))
+              .filter((query): query is SQL => query !== undefined)
+            if (parts.length === 0) return []
+            const { rows } = await db.execute<RawRow>(
+              sql.join(parts, sql` UNION ALL `)
+            )
+            return rows.map(
+              (row): LinkTargetRow => ({
+                kind,
+                provider: row.provider,
+                refId: row.ref_id,
+                id: Number(row.id),
+                name: row.name,
+              })
+            )
+          })
+        )
+        return batches.flat()
+      }
+    )
   },
 }

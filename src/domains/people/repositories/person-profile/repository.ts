@@ -5,7 +5,7 @@
  */
 import { db } from '@db/client'
 import { staff } from '@db/schemas/staff'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { voicedCharactersSql } from '@people/repositories/person-voices'
 import { creditedWorksSql } from '@people/repositories/person-credits'
 import type { PersonCountsRow, PersonProfileRow } from '@people/types'
@@ -21,7 +21,7 @@ export const personProfileRepository = {
    * @throws {InfraError} On database failure
    */
   async getPerson(malId: number): Promise<PersonProfileRow | undefined> {
-    try {
+    return wrapDb('[GET_PERSON]', { malId }, async () => {
       const rows = await db
         .select({
           malId: staff.malId,
@@ -37,9 +37,7 @@ export const personProfileRepository = {
         .where(eq(staff.malId, malId))
         .limit(1)
       return rows[0]
-    } catch (error) {
-      throw dbError('[GET_PERSON]', { malId }, error)
-    }
+    })
   },
 
   /**
@@ -51,7 +49,7 @@ export const personProfileRepository = {
    * @throws {InfraError} On database failure
    */
   async getCounts(malId: number): Promise<PersonCountsRow> {
-    try {
+    return wrapDb('[GET_PERSON_COUNTS]', { malId }, async () => {
       const result = await db.execute<PersonCountsRow>(sql`SELECT
         (SELECT count(*) FROM (${voicedCharactersSql(malId)}) v)::int AS voices,
         (SELECT count(*) FROM (${creditedWorksSql(malId, 'anime')}) a)::int AS "animeCredits",
@@ -66,8 +64,6 @@ export const personProfileRepository = {
           music: 0,
         }
       )
-    } catch (error) {
-      throw dbError('[GET_PERSON_COUNTS]', { malId }, error)
-    }
+    })
   },
 }

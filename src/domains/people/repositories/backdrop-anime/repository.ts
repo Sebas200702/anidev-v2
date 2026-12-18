@@ -6,7 +6,7 @@
  */
 import { ANIME_BACKDROP_CANDIDATE_LIMIT } from '@anime/constants'
 import { db } from '@db/client'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { alias, safeAnimeSql } from '@people/repositories/shared/sql'
 import { sql } from 'drizzle-orm'
 
@@ -22,7 +22,7 @@ export const backdropAnimeRepository = {
    * @throws {InfraError} On database failure
    */
   async getCharacterAnimeIds(malId: number): Promise<number[]> {
-    try {
+    return wrapDb('[GET_CHARACTER_BACKDROP_ANIME]', { malId }, async () => {
       const result = await db.execute<{ malId: number }>(sql`
         SELECT DISTINCT a.mal_id AS "malId", a.members
         FROM anime_character ac JOIN anime a ON a.mal_id = ac.anime_id
@@ -30,9 +30,7 @@ export const backdropAnimeRepository = {
         ORDER BY a.members DESC NULLS LAST, a.mal_id
         LIMIT ${ANIME_BACKDROP_CANDIDATE_LIMIT}`)
       return result.rows.map(({ malId: animeId }) => animeId)
-    } catch (error) {
-      throw dbError('[GET_CHARACTER_BACKDROP_ANIME]', { malId }, error)
-    }
+    })
   },
 
   /**
@@ -44,7 +42,7 @@ export const backdropAnimeRepository = {
    * @throws {InfraError} On database failure
    */
   async getPersonAnimeIds(malId: number): Promise<number[]> {
-    try {
+    return wrapDb('[GET_PERSON_BACKDROP_ANIME]', { malId }, async () => {
       const result = await db.execute<{ malId: number }>(sql`
         SELECT a.mal_id AS "malId", a.members FROM (
           SELECT anime_id FROM anime_staff WHERE staff_id = ${malId}
@@ -57,8 +55,6 @@ export const backdropAnimeRepository = {
         ORDER BY a.members DESC NULLS LAST, a.mal_id
         LIMIT ${ANIME_BACKDROP_CANDIDATE_LIMIT}`)
       return result.rows.map(({ malId: animeId }) => animeId)
-    } catch (error) {
-      throw dbError('[GET_PERSON_BACKDROP_ANIME]', { malId }, error)
-    }
+    })
   },
 }

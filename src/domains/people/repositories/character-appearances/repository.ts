@@ -4,7 +4,7 @@
  * @module domains/people/repositories/character-appearances/repository
  */
 import { db } from '@db/client'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import {
   alias,
   castRoleRankSql,
@@ -55,15 +55,13 @@ export const characterAppearancesRepository = {
     malId: number,
     page: PeoplePage
   ): Promise<AppearanceRow[]> {
-    try {
+    return wrapDb('[GET_CHARACTER_APPEARANCES]', { malId }, async () => {
       const result = await db.execute<AppearanceRow>(sql`
         SELECT * FROM (${appearancesSql(malId)}) works
         ORDER BY ${roleRank}, title, medium, "malId"
         ${pageSql(page)}`)
       return result.rows
-    } catch (error) {
-      throw dbError('[GET_CHARACTER_APPEARANCES]', { malId }, error)
-    }
+    })
   },
 
   /**
@@ -74,14 +72,12 @@ export const characterAppearancesRepository = {
    * @throws {InfraError} On database failure
    */
   async count(malId: number): Promise<number> {
-    try {
+    return wrapDb('[COUNT_CHARACTER_APPEARANCES]', { malId }, async () => {
       const result = await db.execute<{ total: number }>(
         sql`SELECT count(*)::int AS total FROM (${appearancesSql(malId)}) works`
       )
       return result.rows[0]?.total ?? 0
-    } catch (error) {
-      throw dbError('[COUNT_CHARACTER_APPEARANCES]', { malId }, error)
-    }
+    })
   },
 
   /**
@@ -92,15 +88,20 @@ export const characterAppearancesRepository = {
    * @throws {InfraError} On database failure
    */
   async countByMedium(malId: number): Promise<AppearanceCounts> {
-    try {
-      const result = await db.execute<{ medium: PeopleMedium; total: number }>(
-        sql`SELECT medium, count(*)::int AS total FROM (${appearancesSql(malId)}) works GROUP BY medium`
-      )
-      const totals = { anime: 0, manga: 0 }
-      for (const { medium, total } of result.rows) totals[medium] = total
-      return totals
-    } catch (error) {
-      throw dbError('[COUNT_CHARACTER_APPEARANCES_BY_MEDIUM]', { malId }, error)
-    }
+    return wrapDb(
+      '[COUNT_CHARACTER_APPEARANCES_BY_MEDIUM]',
+      { malId },
+      async () => {
+        const result = await db.execute<{
+          medium: PeopleMedium
+          total: number
+        }>(
+          sql`SELECT medium, count(*)::int AS total FROM (${appearancesSql(malId)}) works GROUP BY medium`
+        )
+        const totals = { anime: 0, manga: 0 }
+        for (const { medium, total } of result.rows) totals[medium] = total
+        return totals
+      }
+    )
   },
 }

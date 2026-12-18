@@ -27,7 +27,7 @@ export {
   authForbidden,
 } from './auth-errors'
 export { ErrorCodes, type ErrorCode } from './codes'
-export { dbError } from './db-errors'
+export { dbError, wrapDb } from './db-errors'
 export type { HttpErrorBody, HttpErrorResponse } from './http-error-types'
 export { mapErrorToHttp } from './map-error-to-http'
 // error-http-maps functions are internal to mapErrorToHttp

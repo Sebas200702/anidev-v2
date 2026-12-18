@@ -4,7 +4,7 @@
  * @module domains/people/repositories/person-decade-anime/repository
  */
 import { db } from '@db/client'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import {
   alias,
   PROVISIONAL_NAME_PATTERN,
@@ -35,7 +35,7 @@ export const personDecadeAnimeRepository = {
     limit: number,
     offset = 0
   ): Promise<PersonCreditRow[]> {
-    try {
+    return wrapDb('[GET_PERSON_DECADE_ANIME]', { malId, decade }, async () => {
       const result = await db.execute<PersonCreditRow>(sql`
         SELECT 'anime' AS medium, a.mal_id AS "malId", a.title, a.year, a.score,
           (array_agg(DISTINCT regexp_replace(c.name, '^(.*), (.*)$', '\\2 \\1')))[1:3] AS positions
@@ -50,8 +50,6 @@ export const personDecadeAnimeRepository = {
         ORDER BY a.year DESC, a.score DESC NULLS LAST, a.mal_id
         LIMIT ${limit} OFFSET ${offset}`)
       return result.rows
-    } catch (error) {
-      throw dbError('[GET_PERSON_DECADE_ANIME]', { malId, decade }, error)
-    }
+    })
   },
 }
