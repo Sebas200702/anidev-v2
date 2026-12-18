@@ -36,10 +36,16 @@ export const buildTopResultView = (
   const previewImage =
     ownPreview && 'imageUrl' in ownPreview ? ownPreview.imageUrl : undefined
   const imageUrl = previewImage ?? row.imageUrl
+  const previewTitleJapanese =
+    ownPreview && 'titleJapanese' in ownPreview
+      ? ownPreview.titleJapanese
+      : undefined
   return {
     label,
     why,
     title: row.title,
+    titleEnglish: row.titleEnglish,
+    titleJapanese: row.titleJapanese ?? previewTitleJapanese,
     subtitle: row.subtitle,
     href: row.href,
     imageUrl,

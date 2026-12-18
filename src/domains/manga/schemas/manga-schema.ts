@@ -35,6 +35,8 @@ export const mangaSortFields = ['score', 'year', 'title', 'popularity'] as const
 export const mangaCardSchema = z.object({
   malId: z.number(),
   title: z.string(),
+  titleEnglish: z.string().nullable().optional(),
+  titleJapanese: z.string().nullable().optional(),
   type: z.string(),
   year: z.number(),
   status: z.string(),

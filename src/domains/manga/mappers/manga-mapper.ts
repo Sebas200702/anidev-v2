@@ -36,6 +36,8 @@ export const mapMangaCard = (work: MangaDB): MangaCard => {
   return {
     malId: work.malId,
     title: work.title,
+    titleEnglish: work.titleEnglish || null,
+    titleJapanese: work.titleJapanese || null,
     type: work.type,
     year: work.year ?? 0,
     status: work.status ?? 'Unknown',

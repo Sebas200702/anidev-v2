@@ -76,13 +76,19 @@ const volumes = details.volumes ? `${details.volumes} volumes` : null
     <div class="flex min-w-0 flex-1 flex-col gap-2.5">
       {meta.length > 0 && <p class="kicker">{meta.join(' · ')}</p>}
       <h1
+        data-title-en={details.titleEnglish || undefined}
+        data-title-ja={details.titleJapanese || undefined}
         class="font-heading text-on-surface text-3xl leading-[1.05] font-bold text-balance uppercase md:text-5xl xl:text-[52px]"
       >
         {details.title}
       </h1>
       {
         details.titleJapanese && (
-          <p lang="ja" class="text-on-surface-muted text-base md:text-lg">
+          <p
+            lang="ja"
+            data-title-ja-subtitle
+            class="text-on-surface-muted text-base md:text-lg"
+          >
             {details.titleJapanese}
           </p>
         )

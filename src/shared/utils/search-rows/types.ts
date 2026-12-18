@@ -34,6 +34,8 @@ export interface QuickSearchRow {
   id: string
   type: QuickSearchType
   title: string
+  titleEnglish?: string | null
+  titleJapanese?: string | null
   /** Second line: artist, kanji name, works… */
   subtitle?: string
   /** Mono caps facts joined with " · ". */

@@ -62,7 +62,13 @@ const thumbSize = row.isRound
   </span>
   <div class="flex min-w-0 flex-1 flex-col gap-1">
     <p class="flex min-w-0 items-center gap-2">
-      <span class="font-heading text-on-surface group-hover:text-focus truncate text-sm font-semibold">{row.title}</span>
+      <span
+        data-title-en={row.titleEnglish || undefined}
+        data-title-ja={row.titleJapanese || undefined}
+        class="font-heading text-on-surface group-hover:text-focus truncate text-sm font-semibold"
+      >
+        {row.title}
+      </span>
       {
         row.tag && (
           <span class="border-border-strong text-on-surface-muted font-label rounded-editorial shrink-0 border px-1.5 py-0.5 text-[10px] leading-none tracking-[0.14em] uppercase">

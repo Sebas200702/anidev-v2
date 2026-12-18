@@ -52,6 +52,10 @@ export interface EntityBar {
 /** Props of the hero block. */
 export interface EntityHeroProps {
   title: string
+  /** English title variant for the user's title language preference (`data-title-en`). */
+  titleEnglish?: string | null
+  /** Japanese title variant for the user's title language preference (`data-title-ja`). */
+  titleJapanese?: string | null
   /** Mono line above the title (`Manga · 1989 · Publishing`). */
   kicker?: string
   /** Line under the title (native name, birth date…). */
