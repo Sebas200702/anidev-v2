@@ -5,7 +5,7 @@
 import { db } from '@db/client'
 import { mangaMedia } from '@db/schemas/manga-media'
 import { mangaVolumeInfo } from '@db/schemas/manga-volume-info'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type { MediaAsset } from '@media/types/media-types'
 import { and, asc, eq, isNotNull } from 'drizzle-orm'
 
@@ -14,7 +14,7 @@ import { and, asc, eq, isNotNull } from 'drizzle-orm'
  *
  * @remarks All queries return {@link MediaAsset} rows consumed by
  * {@link resolveMediaAssets} during semantic path resolution. Failures are
- * wrapped in {@link dbError}.
+ * wrapped in {@link wrapDb}.
  */
 export const mangaMediaRepository = {
   /**
@@ -25,16 +25,14 @@ export const mangaMediaRepository = {
    * @throws {DbError} When the database query fails
    */
   async getMediaByMangaId(mangaId: number): Promise<MediaAsset[]> {
-    try {
+    return wrapDb('[GET_MEDIA_BY_MANGA_ID]', { mangaId }, async () => {
       return await db
         .select()
         .from(mangaMedia)
         .where(eq(mangaMedia.mangaId, mangaId))
         // `priority` manda: la variante preferida queda primero.
         .orderBy(asc(mangaMedia.priority), asc(mangaMedia.id))
-    } catch (error) {
-      throw dbError('[GET_MEDIA_BY_MANGA_ID]', { mangaId }, error)
-    }
+    })
   },
 
   /**
@@ -52,20 +50,22 @@ export const mangaMediaRepository = {
     mangaId: number
     mediaType: string
   }): Promise<MediaAsset[]> {
-    try {
-      return await db
-        .select()
-        .from(mangaMedia)
-        .where(
-          and(
-            eq(mangaMedia.mangaId, mangaId),
-            eq(mangaMedia.mediaType, mediaType)
+    return wrapDb(
+      '[GET_MANGA_MEDIA_BY_TYPE]',
+      { mangaId, mediaType },
+      async () => {
+        return await db
+          .select()
+          .from(mangaMedia)
+          .where(
+            and(
+              eq(mangaMedia.mangaId, mangaId),
+              eq(mangaMedia.mediaType, mediaType)
+            )
           )
-        )
-        .orderBy(asc(mangaMedia.priority), asc(mangaMedia.id))
-    } catch (error) {
-      throw dbError('[GET_MANGA_MEDIA_BY_TYPE]', { mangaId, mediaType }, error)
-    }
+          .orderBy(asc(mangaMedia.priority), asc(mangaMedia.id))
+      }
+    )
   },
 
   /**
@@ -77,7 +77,7 @@ export const mangaMediaRepository = {
    * @throws {DbError} When the database query fails
    */
   async getVolumeCover(mangaId: number, volume: number): Promise<MediaAsset[]> {
-    try {
+    return wrapDb('[GET_MANGA_VOLUME_COVER]', { mangaId, volume }, async () => {
       const rows = await db
         .select({ id: mangaVolumeInfo.id, src: mangaVolumeInfo.coverUrl })
         .from(mangaVolumeInfo)
@@ -92,8 +92,6 @@ export const mangaMediaRepository = {
       return rows.flatMap(({ id, src }) =>
         src ? [{ id, mediaType: 'volume', src, size: 'default' }] : []
       )
-    } catch (error) {
-      throw dbError('[GET_MANGA_VOLUME_COVER]', { mangaId, volume }, error)
-    }
+    })
   },
 }
