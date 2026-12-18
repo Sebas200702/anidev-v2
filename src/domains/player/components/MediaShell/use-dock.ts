@@ -17,6 +17,7 @@ import { useEffect, useState } from 'react'
 import { applyDockMode } from './apply-dock-mode'
 import { type DockRefs, EMPTY, readInitialDock, scanDock } from './dock-scan'
 import { freezeLayer, unfreezeLayer } from './layer-sync'
+import { startMiniPrefsWatch } from './mini-prefs-watch'
 import { startQueueFollow } from './use-queue-follow'
 
 export { applyDockMode } from './apply-dock-mode'
@@ -35,11 +36,12 @@ export const useDock = (): DockRefs => {
     let observer: IntersectionObserver | undefined
     const isFloating = () =>
       isOffscreen && playerStore.getState().prefs.floatOnScroll
-    const apply = (allowLoad: boolean) =>
+    const apply = (allowLoad: boolean, isRetuned = false) =>
       applyDockMode(
         current.element ? current : scanDock(),
         allowLoad,
-        isFloating()
+        isFloating(),
+        isRetuned
       )
     const watch = (element: HTMLElement | null) => {
       observer?.disconnect()
@@ -96,6 +98,9 @@ export const useDock = (): DockRefs => {
     })
 
     const stopFollow = startQueueFollow()
+    const stopMiniWatch = startMiniPrefsWatch((isRetuned) =>
+      apply(false, isRetuned)
+    )
 
     scan(true)
     document.addEventListener('astro:page-load', onPageLoad)
@@ -105,6 +110,7 @@ export const useDock = (): DockRefs => {
     return () => {
       unsubscribe()
       stopFollow()
+      stopMiniWatch()
       stopHandoff()
       observer?.disconnect()
       document.removeEventListener('astro:page-load', onPageLoad)

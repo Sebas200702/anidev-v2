@@ -16,6 +16,8 @@ export interface MiniPolicyInput {
   mini: PlayerPrefs['mini']
   /** The page's own player scrolled out of view. */
   isFloating: boolean
+  /** The preferences changed while the mini player was showing. */
+  isRetuned?: boolean
 }
 
 export interface MiniPolicy {
@@ -40,13 +42,15 @@ export const createMiniPolicy = () => {
     current,
     mini,
     isFloating,
+    isRetuned = false,
   }: MiniPolicyInput): MiniPolicy => {
     if (wanted !== 'mini' || !current || isAllowed(mini, current)) {
       left = undefined
       return { layerMode: wanted, shouldPause: false }
     }
     if (isFloating) return { layerMode: 'docked', shouldPause: false }
-    if (shown === 'docked') {
+    // Turning it off with the mini open leaves it like leaving the page.
+    if (shown === 'docked' || (isRetuned && shown === 'mini')) {
       left = { uid: current.uid, isSound: mini.onLeave === 'sound' }
       return { layerMode: 'hidden', shouldPause: !left.isSound }
     }

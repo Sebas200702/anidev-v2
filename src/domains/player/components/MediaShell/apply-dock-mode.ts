@@ -22,12 +22,14 @@ const applyMiniPolicy = createMiniPolicy()
  * dock's, paused; without it the current item was played on purpose (a song
  * card) and stays, as the mini-player. A page entry for the current item that
  * is in the `error` state loads it again (paused) instead of keeping the
- * stale failure until "Retry" is pressed.
+ * stale failure until "Retry" is pressed. `isRetuned` marks a re-run caused
+ * by the mini player preferences changing.
  */
 export const applyDockMode = (
   dock: DockRefs,
   allowLoad: boolean,
-  isFloating = false
+  isFloating = false,
+  isRetuned = false
 ): void => {
   const current = selectCurrentItem(playerStore.getState())
   const resolved = resolveDockMode(
@@ -46,6 +48,7 @@ export const applyDockMode = (
     current,
     mini: prefs.mini,
     isFloating: isFloating && dockState === 'active',
+    isRetuned,
   })
   if (shouldPause) playbackControls.pause()
   if (
