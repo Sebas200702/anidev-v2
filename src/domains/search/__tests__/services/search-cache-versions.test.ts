@@ -31,7 +31,7 @@ describe('relevance-ranked search cache keys', () => {
 
   it('versions the manga list', () => {
     expect(mangaListCache.key({ ...page, query: 'berserk' })).toMatch(
-      /^manga:list:v4:/
+      /^manga:list:v5:/
     )
   })
 
