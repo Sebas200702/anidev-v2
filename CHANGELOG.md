@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.63.2](https://github.com/Sebas200702/anidev-v2/compare/v0.63.1...v0.63.2) (2026-12-18)
+
+### Bug Fixes
+
+- **progress:** keep device-local watch and read history per account ([6b2aceb](https://github.com/Sebas200702/anidev-v2/commit/6b2aceba2455abe02c04a2aa5e0b639789146148))
+
 ## [0.63.1](https://github.com/Sebas200702/anidev-v2/compare/v0.63.0...v0.63.1) (2026-12-18)
 
 ### Bug Fixes
