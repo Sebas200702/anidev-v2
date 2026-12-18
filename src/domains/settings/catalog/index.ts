@@ -55,14 +55,21 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
   {
     title: 'Player',
     icon: IconPlayerPlay,
-    pages: [queuePage, miniPage, controlsPage, shortcutsPage, savingPage],
+    pages: [
+      queuePage,
+      miniPage,
+      controlsPage,
+      soundPage,
+      shortcutsPage,
+      savingPage,
+    ],
   },
   {
     title: 'Anime',
     icon: IconDeviceTv,
     pages: [episodesPage, picturePage, subtitlesPage],
   },
-  { title: 'Music', icon: IconMusic, pages: [soundPage, lyricsPage] },
+  { title: 'Music', icon: IconMusic, pages: [lyricsPage] },
   { title: 'Manga', icon: IconBook, pages: [pagesPage, lightPage] },
   {
     title: 'Account',

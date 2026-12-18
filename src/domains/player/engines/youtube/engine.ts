@@ -31,8 +31,9 @@ export class YouTubeEngine implements MediaEngine<TrailerItem> {
   private item?: TrailerItem
   private surface?: HTMLElement
   private channel?: FrameChannel
-  private readonly volume = new VolumeControl((func, args) =>
-    this.send(func, args)
+  private readonly volume = new VolumeControl(
+    (func, args) => this.send(func, args),
+    () => this.getScale()
   )
   private rate = 1
   private readonly send = (func: string, args?: unknown[]) =>
@@ -41,8 +42,20 @@ export class YouTubeEngine implements MediaEngine<TrailerItem> {
   private snapshot: EngineSnapshot = EMPTY_SNAPSHOT
   private readonly events = new EngineEmitter()
 
-  /** @param environment - Browser bindings; injected by tests. */
-  constructor(private readonly environment: YouTubeEnvironment) {}
+  /**
+   * @param environment - Browser bindings; injected by tests.
+   * @param getScale - Trailer volume of the preferences, 0-1 (see
+   * {@link VolumeControl}).
+   */
+  constructor(
+    private readonly environment: YouTubeEnvironment,
+    private readonly getScale: () => number = () => 1
+  ) {}
+
+  /** Sends the volume again, after the preferences changed it. */
+  refreshVolume(): void {
+    if (this.volume.isCustom) this.volume.set(this.volume.current)
+  }
 
   async load(item: TrailerItem, options: EngineLoadOptions): Promise<void> {
     this.teardown()

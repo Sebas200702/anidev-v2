@@ -10,7 +10,7 @@
  */
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
-import { readMusicPrefs } from './prefs'
+import { readPrefs } from '@player/services/persistence'
 
 /** Why the last change was refused, for the surface to word. */
 export type MusicNotice = 'no-video' | 'video-failed' | 'switch-failed'
@@ -44,7 +44,7 @@ const createEmptyMusicSession = (): MusicSession => ({
   versionIds: {},
   resolutions: [],
   hasVideo: true,
-  normalize: readMusicPrefs().normalize,
+  normalize: readPrefs().audio.normalize,
   isSwitching: false,
 })
 

@@ -6,6 +6,7 @@
 import {
   fetchAccountQueue,
   flushAccountQueue,
+  migrateLegacyNormalize,
   readPrefs,
   scheduleAccountQueueSave,
   writePrefs,
@@ -58,6 +59,7 @@ const restoreFromAccount = async (store: Store): Promise<void> => {
  */
 export const startPlayerPersistence = (store: Store = playerStore) => {
   let isAdoptingPrefs = false
+  migrateLegacyNormalize()
   void restoreFromAccount(store)
   const unsubscribe = store.subscribe((state, previous) => {
     if (state.prefs !== previous.prefs && !isAdoptingPrefs)

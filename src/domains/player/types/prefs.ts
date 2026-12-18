@@ -4,6 +4,7 @@
  * @module domains/player/types/prefs
  */
 import type { FilterSettings } from '@player/filters/types'
+import type { AudioPrefs } from './audio-prefs'
 import type {
   ControlsPrefs,
   LanguagePrefs,
@@ -104,6 +105,8 @@ export interface PlayerPrefs {
   language: LanguagePrefs
   controls: ControlsPrefs
   saving: SavingPrefs
+  /** Volumes, normalizer and equalizer, for everything that plays. */
+  audio: AudioPrefs
   /** Image enhancement (MEJORA); everything is off by default. */
   enhance: FilterSettings
 }

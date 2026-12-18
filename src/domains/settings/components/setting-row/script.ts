@@ -9,6 +9,7 @@ import {
   readSetting,
   writeSetting,
 } from '@settings/utils/settings-store'
+import { writeAudioRow } from './audio-rows'
 import { drawOrder, readOrder } from './order'
 
 const parse = (text: string | undefined): unknown => JSON.parse(text ?? 'null')
@@ -118,6 +119,7 @@ export const storeRow = (
   input: HTMLInputElement | HTMLSelectElement
 ) => {
   const chosen = readInputs(row, input)
+  if (writeAudioRow(row.dataset.setting ?? '', chosen)) return
   const current = getRowValue(row)
   writeSetting(
     row.dataset.setting ?? '',
@@ -129,5 +131,6 @@ export const storeRow = (
 /** Forgets the choice of a row. */
 export const resetRow = (row: HTMLElement) => {
   const fallback = parse(row.dataset.fallback)
+  if (writeAudioRow(row.dataset.setting ?? '', fallback)) return
   writeSetting(row.dataset.setting ?? '', fallback)
 }

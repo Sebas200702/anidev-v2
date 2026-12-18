@@ -71,6 +71,7 @@ export const settingsShowcaseEntries: readonly ShowcaseEntry[] = [
           'episode',
           'subtitles',
           'crossfade',
+          'sound',
           'lyrics',
           'reader',
           'mini',

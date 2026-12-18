@@ -1,0 +1,26 @@
+---
+/**
+ * SoundPreview — the response curve of the equalizer, and the crossfade
+ * caption.
+ *
+ * @module domains/settings/components/settings-preview/sound-preview
+ * @remarks
+ * `./draw-sound` draws the curve in the browser, from the stored bands.
+ */
+const LINES = [-12, -6, 0, 6, 12]
+const MARKS = [
+  { hertz: '100', x: 75 },
+  { hertz: '1k', x: 181 },
+  { hertz: '10k', x: 288 },
+]
+---
+
+<div class="absolute inset-0 flex flex-col justify-center gap-3 px-4 md:px-7">
+  <svg viewBox="0 0 320 120" role="img" aria-label="Equalizer response" class="h-auto max-h-60 w-full">
+    {LINES.map((db) => <line x1="0" x2="320" y1={60 - (db / 18) * 56} y2={60 - (db / 18) * 56} class:list={['stroke-border', db === 0 && 'stroke-border-strong']} stroke-width="1" vector-effect="non-scaling-stroke" />)}
+    <path data-preview-curve fill="none" class="stroke-brand-500" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+    {MARKS.map(({ hertz, x }) => <text x={x} y="116" text-anchor="middle" class="fill-on-surface-muted text-[8px]">{hertz}</text>)}
+  </svg>
+  <p class="text-center font-semibold" data-preview-eq-text></p>
+  <p class="text-on-surface-muted text-center text-sm" data-preview-fade-text></p>
+</div>

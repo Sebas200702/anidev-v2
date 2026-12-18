@@ -33,10 +33,9 @@ afterEach(() => {
 })
 
 describe('music mode preference', () => {
-  it('keeps normalize and mode apart when one is written', () => {
-    writeMusicPrefs({ normalize: true })
+  it('keeps the mode when it is written', () => {
     writeMusicPrefs({ mode: 'video' })
-    expect(readMusicPrefs()).toEqual({ normalize: true, mode: 'video' })
+    expect(readMusicPrefs()).toEqual({ mode: 'video' })
   })
 
   it('defaults to audio', () => {

@@ -15,6 +15,7 @@ import { buildVisualFilter } from '@player/utils/manga-visual'
 import { drawLanguage } from './draw-language'
 import { drawMini } from './draw-mini'
 import { drawQueue } from './draw-queue'
+import { drawSound } from './draw-sound'
 import { type Find, setText } from './helpers'
 
 const RESUME = {
@@ -123,4 +124,5 @@ export const drawPreview = () => {
   if (find('reader')) drawReader(find)
   if (find('mini')) drawMini(find)
   if (find('queue-end')) drawQueue(find)
+  if (find('curve')) drawSound(find)
 }

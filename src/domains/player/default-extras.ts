@@ -8,6 +8,7 @@ import {
   DEFAULT_PREFERRED_LANGUAGE,
 } from '@settings/utils/languages'
 import type {
+  AudioPrefs,
   ControlsPrefs,
   KeyAction,
   LanguagePrefs,
@@ -69,4 +70,30 @@ export const DEFAULT_KEYS: Record<KeyAction, string> = {
   faster: '>',
   /** Opens the quick search; the search box handles it, not the player. */
   search: '/',
+}
+
+const FLAT_BANDS = {
+  f31: 0,
+  f62: 0,
+  f125: 0,
+  f250: 0,
+  f500: 0,
+  f1k: 0,
+  f2k: 0,
+  f4k: 0,
+  f8k: 0,
+  f16k: 0,
+}
+
+export const DEFAULT_AUDIO: AudioPrefs = {
+  volume: { general: 100, music: 100, anime: 100, trailer: 100 },
+  normalize: true,
+  profile: 'flat',
+  preamp: 0,
+  bands: FLAT_BANDS,
+  custom: FLAT_BANDS,
+  isNightMode: false,
+  isDialogueBoost: false,
+  balance: 0,
+  isMono: false,
 }

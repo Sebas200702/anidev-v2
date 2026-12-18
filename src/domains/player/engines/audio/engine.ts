@@ -13,17 +13,16 @@ import { MUSIC_CAPABILITIES } from './constants'
 import { createEngineChanges } from './engine-changes'
 import { createMusicElements, type ElementFactories } from './elements'
 import { createEventHub } from './events'
-import { type ContextFactory, createAudioGraph } from './graph'
+import { createAudioChain } from '@player/engines/audio-chain/chain'
+import { sharedAudioChain } from '@player/engines/audio-chain/shared-chain'
+import type { ContextFactory } from '@player/engines/audio-chain/types'
+import { createAudioGraph } from './graph'
 import { getItemUrl, getStorage, readSnapshot } from './helpers'
 import { waitForLoad } from './fallback'
 import { createLoudnessTracker } from './loudness-tracker'
 import { createPictureFade } from './picture-fade'
 import { createPreloader } from './preloader'
-import {
-  isActiveMusicControls,
-  setMusicControls,
-  writeMusicPrefs,
-} from './session'
+import { isActiveMusicControls, setMusicControls } from './session'
 import type { MusicEngine } from './types'
 
 /** Injection points, replaced by fakes in tests. */
@@ -36,7 +35,11 @@ export interface AudioEngineDeps extends ElementFactories {
 export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
   const hub = createEventHub()
   const elements = createMusicElements(deps, hub)
-  const graph = createAudioGraph(deps.createContext)
+  // A context given by a test is the engine's own; otherwise the page's.
+  const chain = deps.createContext
+    ? createAudioChain(deps.createContext)
+    : sharedAudioChain
+  const graph = createAudioGraph(chain)
   const loudness = createLoudnessTracker({
     graph,
     storage: deps.storage ?? getStorage(),
@@ -131,7 +134,6 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     setResolution: (resolution) => changes.change({ resolution }),
     setNormalize(isEnabled) {
       changes.setNormalize(isEnabled)
-      writeMusicPrefs({ normalize: isEnabled })
       if (!item) return
       loudness.begin(item.payload.musicId, isEnabled)
       loudness.attach(elements.getActive())
@@ -141,6 +143,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
       preloader.release()
       loudness.stop()
       graph.close()
+      if (deps.createContext) chain.close()
       hub.clear()
       if (isActiveMusicControls(engine)) setMusicControls(undefined)
     },

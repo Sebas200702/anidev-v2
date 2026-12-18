@@ -6,6 +6,7 @@
 export { sanitizePrefs } from './prefs'
 export {
   isRememberingTitles,
+  migrateLegacyNormalize,
   readPrefs,
   readQueueSnapshot,
   writePrefs,

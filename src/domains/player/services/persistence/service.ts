@@ -18,6 +18,9 @@ import { migrateLegacyOrigins, readPageDockItem } from './origins'
 import { sanitizePrefs } from './prefs'
 import { createSnapshot, parseSnapshot, type QueueSnapshot } from './snapshot'
 
+/** Where the music engine kept its own choices. */
+const MUSIC_PREFS_KEY = 'anidev:player:music-prefs'
+
 const readJson = (storage: () => Storage, key: string): unknown => {
   try {
     const raw = storage().getItem(key)
@@ -47,10 +50,35 @@ const forget = (storage: () => Storage, key: string): void => {
   }
 }
 
+/** "Same volume for every song", before the normalizer became global. */
+const readLegacyNormalize = (): unknown => {
+  const music = readJson(() => localStorage, MUSIC_PREFS_KEY)
+  return typeof music === 'object' && music !== null
+    ? (music as Record<string, unknown>).normalize
+    : undefined
+}
+
 /** Reads stored prefs, falling back to defaults field by field. */
 export const readPrefs = (): PlayerPrefs => {
   const stored = readJson(() => localStorage, PREFS_STORAGE_KEY)
-  return stored === undefined ? DEFAULT_PREFS : sanitizePrefs(stored)
+  const legacy = readLegacyNormalize()
+  return stored === undefined && legacy === undefined
+    ? DEFAULT_PREFS
+    : sanitizePrefs(stored, legacy)
+}
+
+/**
+ * Moves "Same volume for every song" to the global normalizer, once: the
+ * choice is stored with the other audio preferences and forgotten here.
+ */
+export const migrateLegacyNormalize = (): void => {
+  if (readLegacyNormalize() === undefined) return
+  writePrefs(readPrefs())
+  const { normalize: _moved, ...music } = readJson(
+    () => localStorage,
+    MUSIC_PREFS_KEY
+  ) as Record<string, unknown>
+  writeJson(() => localStorage, MUSIC_PREFS_KEY, music)
 }
 
 /** Whether choices are kept for each title (language and the like). */

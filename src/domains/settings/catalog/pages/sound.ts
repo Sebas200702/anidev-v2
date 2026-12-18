@@ -1,25 +1,32 @@
 /**
- * Page of how songs sound and follow each other.
+ * Page of how everything sounds: volumes, equalizer and how songs follow
+ * each other.
  *
  * @module domains/settings/catalog/pages/sound
  */
 import { DEFAULT_PREFS, MAX_CROSSFADE_SECONDS } from '@player/constants'
 import {
-  IconAdjustmentsHorizontal,
   IconMovie,
   IconMusic,
+  IconRipple,
   IconTransitionRight,
 } from '@tabler/icons-react'
-import { option, range, segments, toggle } from '../build'
+import { option, range, segments } from '../build'
 import type { SettingsPage } from '../types'
+import { equalizerBlock, extrasBlock } from './sound-equalizer'
+import { volumeBlock } from './sound-volume'
 
 export const soundPage: SettingsPage = {
   slug: 'sound',
   title: 'Sound',
-  description: 'How one song leads to the next.',
-  preview: 'crossfade',
+  description: 'Volume and equalizer for everything AniDev plays.',
+  preview: 'sound',
   blocks: [
+    volumeBlock,
+    equalizerBlock,
+    extrasBlock,
     {
+      title: 'Songs',
       settings: [
         {
           path: 'player.crossfadeSeconds',
@@ -30,16 +37,9 @@ export const soundPage: SettingsPage = {
           fallback: DEFAULT_PREFS.crossfadeSeconds,
         },
         {
-          path: 'music.normalize',
-          label: 'Same volume for every song',
-          icon: IconAdjustmentsHorizontal,
-          control: toggle,
-          fallback: false,
-        },
-        {
           path: 'music.mode',
           label: 'Openings and endings play the',
-          icon: IconMusic,
+          icon: IconRipple,
           control: segments(
             option('audio', 'Song', IconMusic),
             option('video', 'Video', IconMovie)

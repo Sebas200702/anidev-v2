@@ -9,6 +9,7 @@ import {
   storeRow,
 } from '@settings/components/setting-row/script'
 import { moveOrder } from '@settings/components/setting-row/order'
+import { migrateLegacyNormalize } from '@player/services/persistence'
 import { drawPreview } from '@settings/components/settings-preview/script'
 
 const SAVED_MS = 1400
@@ -39,6 +40,7 @@ export const initSettingsPage = (): (() => void) | undefined => {
   if (!root) return
   const controller = new AbortController()
   const { signal } = controller
+  migrateLegacyNormalize()
 
   const draw = () => {
     for (const row of root.querySelectorAll<HTMLElement>('[data-setting]')) {

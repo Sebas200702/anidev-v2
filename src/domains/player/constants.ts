@@ -4,6 +4,7 @@
  * @module domains/player/constants
  */
 import {
+  DEFAULT_AUDIO,
   DEFAULT_CONTROLS,
   DEFAULT_LANGUAGE_PREFS,
   DEFAULT_QUEUE_PREFS,
@@ -85,6 +86,7 @@ export const DEFAULT_PREFS: PlayerPrefs = {
   language: DEFAULT_LANGUAGE_PREFS,
   controls: DEFAULT_CONTROLS,
   saving: DEFAULT_SAVING,
+  audio: DEFAULT_AUDIO,
   enhance: DEFAULT_FILTER_SETTINGS,
 }
 

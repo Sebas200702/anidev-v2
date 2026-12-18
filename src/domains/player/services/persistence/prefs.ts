@@ -14,6 +14,7 @@ import {
 } from '@player/constants'
 import type { PlayerPrefs } from '@player/types'
 import { sanitizeSubtitleStyle } from '@player/utils/subtitle-style'
+import { sanitizeAudio } from './audio-prefs'
 import { sanitizeEnhance } from './enhance-prefs'
 import {
   sanitizeControls,
@@ -49,7 +50,10 @@ const pickOneOf = <T extends string>(
 ): T => (options.includes(value as T) ? (value as T) : fallback)
 
 /** Builds valid {@link PlayerPrefs} from any parsed JSON value. */
-export const sanitizePrefs = (input: unknown): PlayerPrefs => {
+export const sanitizePrefs = (
+  input: unknown,
+  legacyNormalize?: unknown
+): PlayerPrefs => {
   const raw = asRecord(input)
   const video = asRecord(raw.video)
   const quality = asRecord(video.quality)
@@ -97,6 +101,7 @@ export const sanitizePrefs = (input: unknown): PlayerPrefs => {
         defaults.mini.place
       ),
     },
+    audio: sanitizeAudio(raw.audio, legacyNormalize),
     enhance: sanitizeEnhance(raw.enhance),
   }
 }

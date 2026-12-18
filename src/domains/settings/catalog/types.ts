@@ -72,6 +72,7 @@ export type SettingsPreviewKind =
   | 'episode'
   | 'subtitles'
   | 'crossfade'
+  | 'sound'
   | 'lyrics'
   | 'reader'
   | 'mini'
