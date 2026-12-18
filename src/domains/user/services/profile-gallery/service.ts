@@ -3,7 +3,6 @@
  *
  * @module domains/user/services/profile-gallery/service
  */
-import { withCache } from '@lib/cache'
 import { getAnimeMediaByIds } from '@media/services/get-anime-media'
 import { profileGalleryCache } from '@user/cache'
 import { GALLERY_ANIME_POOL } from '@user/constants'
@@ -34,12 +33,7 @@ export const profileGalleryService = {
    * @throws {InfraError} On repository failures
    */
   async getGallery(): Promise<GalleryGroup[]> {
-    return withCache({
-      key: profileGalleryCache.key(),
-      getCache: () => profileGalleryCache.get(),
-      setCache: (_, groups) => profileGalleryCache.set(groups),
-      compute: computeGallery,
-    })
+    return profileGalleryCache.wrap(computeGallery)
   },
 
   /**

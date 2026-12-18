@@ -8,7 +8,7 @@ import { playlist } from '@db/schemas/playlist'
 import { playlistTrack } from '@db/schemas/playlist-track'
 import { eq } from 'drizzle-orm'
 import { MAX_TRACKS_PER_PLAYLIST } from '@user/constants'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type { SystemPlaylistInput } from './types'
 
 export const playlistSystemRepository = {
@@ -27,47 +27,45 @@ export const playlistSystemRepository = {
       0,
       MAX_TRACKS_PER_PLAYLIST
     )
-    try {
-      return await db.transaction(async (tx) => {
-        const now = new Date()
-        const [row] = await tx
-          .insert(playlist)
-          .values({
-            userId: null,
-            ownerKind: 'system',
-            generatorKey: input.generatorKey,
-            name: input.name,
-            description: input.description ?? null,
-            visibility: 'published',
-            publishedAt: now,
-          })
-          .onConflictDoUpdate({
-            target: playlist.generatorKey,
-            set: {
+    return wrapDb(
+      '[UPSERT_SYSTEM_PLAYLIST]',
+      { generatorKey: input.generatorKey },
+      async () => {
+        return await db.transaction(async (tx) => {
+          const now = new Date()
+          const [row] = await tx
+            .insert(playlist)
+            .values({
+              userId: null,
+              ownerKind: 'system',
+              generatorKey: input.generatorKey,
               name: input.name,
               description: input.description ?? null,
-              updatedAt: now,
-            },
-          })
-          .returning({ id: playlist.id })
-        const id = (row as { id: number }).id
-        await tx.delete(playlistTrack).where(eq(playlistTrack.playlistId, id))
-        if (musicIds.length > 0)
-          await tx.insert(playlistTrack).values(
-            musicIds.map((musicId, position) => ({
-              playlistId: id,
-              musicId,
-              position,
-            }))
-          )
-        return { id, trackCount: musicIds.length }
-      })
-    } catch (error) {
-      throw dbError(
-        '[UPSERT_SYSTEM_PLAYLIST]',
-        { generatorKey: input.generatorKey },
-        error
-      )
-    }
+              visibility: 'published',
+              publishedAt: now,
+            })
+            .onConflictDoUpdate({
+              target: playlist.generatorKey,
+              set: {
+                name: input.name,
+                description: input.description ?? null,
+                updatedAt: now,
+              },
+            })
+            .returning({ id: playlist.id })
+          const id = (row as { id: number }).id
+          await tx.delete(playlistTrack).where(eq(playlistTrack.playlistId, id))
+          if (musicIds.length > 0)
+            await tx.insert(playlistTrack).values(
+              musicIds.map((musicId, position) => ({
+                playlistId: id,
+                musicId,
+                position,
+              }))
+            )
+          return { id, trackCount: musicIds.length }
+        })
+      }
+    )
   },
 }

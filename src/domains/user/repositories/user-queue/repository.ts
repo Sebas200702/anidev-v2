@@ -6,7 +6,7 @@
 import { db } from '@db/client'
 import { userQueue } from '@db/schemas/user-queue'
 import { eq } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 
 export interface UserQueueRow {
   snapshot: unknown
@@ -15,7 +15,7 @@ export interface UserQueueRow {
 
 export const userQueueRepository = {
   async find(userId: string): Promise<UserQueueRow | undefined> {
-    try {
+    return wrapDb('[GET_USER_QUEUE]', { userId }, async () => {
       const [row] = await db
         .select({
           snapshot: userQueue.snapshot,
@@ -25,14 +25,12 @@ export const userQueueRepository = {
         .where(eq(userQueue.userId, userId))
         .limit(1)
       return row
-    } catch (error) {
-      throw dbError('[GET_USER_QUEUE]', { userId }, error)
-    }
+    })
   },
 
   /** Replaces the whole queue of the user: the last device to save wins. */
   async upsert(userId: string, snapshot: unknown): Promise<Date> {
-    try {
+    return wrapDb('[PUT_USER_QUEUE]', { userId }, async () => {
       const updatedAt = new Date()
       await db
         .insert(userQueue)
@@ -42,8 +40,6 @@ export const userQueueRepository = {
           set: { snapshot, updatedAt },
         })
       return updatedAt
-    } catch (error) {
-      throw dbError('[PUT_USER_QUEUE]', { userId }, error)
-    }
+    })
   },
 }

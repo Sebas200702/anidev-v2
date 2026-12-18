@@ -11,7 +11,7 @@
 import { db } from '@db/client'
 import { partyRoom } from '@db/schemas/party-room'
 import { and, eq, sql } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 
 export const roomRevisionRepository = {
   /**
@@ -21,38 +21,38 @@ export const roomRevisionRepository = {
    * or already past `expected` (a stale command).
    */
   async advance(roomId: number, expected: number): Promise<number | undefined> {
-    try {
-      const [updated] = await db
-        .update(partyRoom)
-        .set({
-          revision: sql`${partyRoom.revision} + 1`,
-          lastActivityAt: sql`now()`,
-        })
-        .where(
-          and(
-            eq(partyRoom.id, roomId),
-            eq(partyRoom.revision, expected),
-            eq(partyRoom.isActive, true)
+    return wrapDb(
+      '[ADVANCE_PARTY_REVISION]',
+      { roomId, expected },
+      async () => {
+        const [updated] = await db
+          .update(partyRoom)
+          .set({
+            revision: sql`${partyRoom.revision} + 1`,
+            lastActivityAt: sql`now()`,
+          })
+          .where(
+            and(
+              eq(partyRoom.id, roomId),
+              eq(partyRoom.revision, expected),
+              eq(partyRoom.isActive, true)
+            )
           )
-        )
-        .returning({ revision: partyRoom.revision })
-      return updated?.revision
-    } catch (error) {
-      throw dbError('[ADVANCE_PARTY_REVISION]', { roomId, expected }, error)
-    }
+          .returning({ revision: partyRoom.revision })
+        return updated?.revision
+      }
+    )
   },
 
   /** The room's current revision, or `undefined` when it does not exist. */
   async current(roomId: number): Promise<number | undefined> {
-    try {
+    return wrapDb('[READ_PARTY_REVISION]', { roomId }, async () => {
       const [row] = await db
         .select({ revision: partyRoom.revision })
         .from(partyRoom)
         .where(eq(partyRoom.id, roomId))
         .limit(1)
       return row?.revision
-    } catch (error) {
-      throw dbError('[READ_PARTY_REVISION]', { roomId }, error)
-    }
+    })
   },
 }

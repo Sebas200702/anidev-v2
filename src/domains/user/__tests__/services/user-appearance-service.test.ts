@@ -9,24 +9,10 @@ const mocks = vi.hoisted(() => ({
   css: vi.fn(),
   warn: vi.fn(),
 }))
-vi.mock('@lib/cache', () => ({
-  withCache: async ({ getCache, setCache, compute }: never) => {
-    const hit = await (getCache as () => Promise<unknown>)()
-    if (hit) return hit
-    const value = await (compute as () => Promise<unknown>)()
-    await (setCache as (k: unknown, v: unknown) => Promise<void>)(
-      undefined,
-      value
-    )
-    return value
-  },
-}))
-vi.mock('@user/cache', () => ({
-  userAppearanceCache: {
-    key: (id: string) => `k:${id}`,
-    get: mocks.get,
-    set: mocks.set,
-  },
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: mocks.get,
+  cacheSet: mocks.set,
+  cacheDel: vi.fn(),
 }))
 vi.mock('@user/repositories/user', () => ({
   userRepository: { getUserProfileById: mocks.getProfile },
@@ -34,6 +20,7 @@ vi.mock('@user/repositories/user', () => ({
 vi.mock('@utils/logger-util', () => ({ logger: { warn: mocks.warn } }))
 vi.mock('@utils/theme', () => ({ buildAppearanceCss: mocks.css }))
 
+import { CacheTtl } from '@lib/cache/config'
 import { userAppearanceService } from '@user/services/user-appearance'
 
 beforeEach(() => {
@@ -58,11 +45,12 @@ describe('userAppearanceService.getLook', () => {
       account: { userId: 'u1', hasLook: true, settings: { x: 1 } },
     })
     expect(mocks.css).toHaveBeenCalledWith(appearance)
-    expect(mocks.set).toHaveBeenCalledWith('u1', {
-      appearance,
-      avatar: 'a.png',
-      settings: { x: 1 },
-    })
+    expect(mocks.get).toHaveBeenCalledWith('user:appearance:v3:u1')
+    expect(mocks.set).toHaveBeenCalledWith(
+      'user:appearance:v3:u1',
+      { appearance, avatar: 'a.png', settings: { x: 1 } },
+      { ttlSeconds: CacheTtl.Medium }
+    )
   })
 
   it('treats a user who never chose a look as stock', async () => {

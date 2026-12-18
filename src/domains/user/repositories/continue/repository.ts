@@ -19,7 +19,7 @@ import { manga } from '@db/schemas/manga'
 import { mangaProgress } from '@db/schemas/manga-progress'
 import { watchProgress } from '@db/schemas/user-media'
 import { and, desc, eq, isNull, lt, lte, or, sql } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type { ContinueAnimeRow, ContinueMangaRow } from './types'
 
 /** Percent of an episode that counts it as finished (integer math in SQL). */
@@ -31,7 +31,7 @@ export const continueRepository = {
     limit: number,
     includeAdult = false
   ): Promise<ContinueAnimeRow[]> {
-    try {
+    return wrapDb('[CONTINUE_ANIME]', { userId }, async () => {
       const latest = db
         .selectDistinctOn([watchProgress.animeId])
         .from(watchProgress)
@@ -67,9 +67,7 @@ export const continueRepository = {
         )
         .orderBy(desc(latest.updatedAt))
         .limit(limit)
-    } catch (error) {
-      throw dbError('[CONTINUE_ANIME]', { userId }, error)
-    }
+    })
   },
 
   async findManga(
@@ -77,7 +75,7 @@ export const continueRepository = {
     limit: number,
     includeAdult = false
   ): Promise<ContinueMangaRow[]> {
-    try {
+    return wrapDb('[CONTINUE_MANGA]', { userId }, async () => {
       return await db
         .select({
           mangaId: mangaProgress.mangaId,
@@ -103,8 +101,6 @@ export const continueRepository = {
         )
         .orderBy(desc(mangaProgress.updatedAt))
         .limit(limit)
-    } catch (error) {
-      throw dbError('[CONTINUE_MANGA]', { userId }, error)
-    }
+    })
   },
 }

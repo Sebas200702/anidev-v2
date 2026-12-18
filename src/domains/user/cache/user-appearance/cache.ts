@@ -3,8 +3,9 @@
  *
  * @module domains/user/cache/user-appearance/cache
  */
-import { cacheDel, cacheGet, cacheSet } from '@lib/cache'
-import { CACHE_VERSIONS, CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
+import { cacheDel } from '@lib/cache/cache-primitives'
+import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
+import { defineCache } from '@lib/cache/define-cache'
 import type { AccountSettings } from '@settings/schemas'
 import type { Appearance } from '@utils/theme'
 
@@ -15,21 +16,14 @@ export interface StoredAppearance {
   settings: AccountSettings | null
 }
 
+const appearanceCache = defineCache<StoredAppearance>({
+  prefix: CacheKeyPrefix.UserAppearance,
+  version: 'userAppearance',
+  ttl: CacheTtl.Medium,
+})
+
+/** Appearance of a user per id, plus `invalidate`. */
 export const userAppearanceCache = {
-  key: (userId: string) =>
-    `${CacheKeyPrefix.UserAppearance}:v${CACHE_VERSIONS.userAppearance}:${userId}`,
-
-  async get(userId: string): Promise<StoredAppearance | null> {
-    return cacheGet<StoredAppearance>(this.key(userId))
-  },
-
-  async set(userId: string, value: StoredAppearance): Promise<void> {
-    return cacheSet<StoredAppearance>(this.key(userId), value, {
-      ttlSeconds: CacheTtl.Medium,
-    })
-  },
-
-  async invalidate(userId: string) {
-    return cacheDel(this.key(userId))
-  },
+  ...appearanceCache,
+  invalidate: (userId: string) => cacheDel(appearanceCache.key(userId)),
 }

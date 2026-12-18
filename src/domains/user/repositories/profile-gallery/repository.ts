@@ -8,7 +8,7 @@ import { anime } from '@db/schemas/anime'
 import { animeMedia } from '@db/schemas/anime-media'
 import { safeAnimeFloor } from '@anime/repositories/parental-floor'
 import { PROFILE_BANNER_MEDIA_TYPE } from '@user/constants'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { and, eq } from 'drizzle-orm'
 
 const safeAnime = safeAnimeFloor(anime.malId, anime.rating)
@@ -27,22 +27,24 @@ export const profileGalleryRepository = {
     animeId: number,
     mediaType: 'banner' | 'background' = PROFILE_BANNER_MEDIA_TYPE
   ): Promise<boolean> {
-    try {
-      const rows = await db
-        .select({ id: animeMedia.id })
-        .from(anime)
-        .innerJoin(animeMedia, eq(animeMedia.animeId, anime.malId))
-        .where(
-          and(
-            eq(anime.malId, animeId),
-            eq(animeMedia.mediaType, mediaType),
-            safeAnime
+    return wrapDb(
+      '[HAS_SAFE_ANIME_BANNER]',
+      { animeId, mediaType },
+      async () => {
+        const rows = await db
+          .select({ id: animeMedia.id })
+          .from(anime)
+          .innerJoin(animeMedia, eq(animeMedia.animeId, anime.malId))
+          .where(
+            and(
+              eq(anime.malId, animeId),
+              eq(animeMedia.mediaType, mediaType),
+              safeAnime
+            )
           )
-        )
-        .limit(1)
-      return rows.length > 0
-    } catch (error) {
-      throw dbError('[HAS_SAFE_ANIME_BANNER]', { animeId, mediaType }, error)
-    }
+          .limit(1)
+        return rows.length > 0
+      }
+    )
   },
 }

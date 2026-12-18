@@ -6,7 +6,7 @@
 import { db } from '@db/client'
 import { partyRoom } from '@db/schemas/party-room'
 import { and, eq, sql } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 
 export const roomIdleRepository = {
   /**
@@ -18,7 +18,7 @@ export const roomIdleRepository = {
    * @returns The codes of the rooms that were closed by this call.
    */
   async closeIdle(idleSeconds: number): Promise<string[]> {
-    try {
+    return wrapDb('[CLOSE_IDLE_PARTY_ROOMS]', { idleSeconds }, async () => {
       const closed = await db
         .update(partyRoom)
         .set({ isActive: false })
@@ -30,8 +30,6 @@ export const roomIdleRepository = {
         )
         .returning({ code: partyRoom.code })
       return closed.map(({ code }) => code)
-    } catch (error) {
-      throw dbError('[CLOSE_IDLE_PARTY_ROOMS]', { idleSeconds }, error)
-    }
+    })
   },
 }

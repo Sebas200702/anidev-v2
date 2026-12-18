@@ -7,11 +7,10 @@ const background = (src: string) => ({
   size: 'default',
 })
 
-vi.mock('@lib/cache', () => ({
-  withCache: ({ compute }: { compute: () => unknown }) => compute(),
-}))
-vi.mock('@user/cache', () => ({
-  profileGalleryCache: { key: () => 'k', get: vi.fn(), set: vi.fn() },
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: vi.fn(async () => null),
+  cacheSet: vi.fn(async () => undefined),
+  cacheDel: vi.fn(async () => undefined),
 }))
 vi.mock('@media/services/get-anime-media', () => ({
   getAnimeMediaByIds: async () => ({
