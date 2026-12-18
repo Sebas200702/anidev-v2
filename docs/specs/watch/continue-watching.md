@@ -1,0 +1,22 @@
+# watch/continue-watching Specification
+
+## Purpose
+
+The "Continue where you left off" list of an account: the latest unfinished episode per anime and the manga in progress, so every device shows the same list.
+
+## Requirements
+
+### Requirement: Manga reading position is stored per account
+
+`PUT /api/user/manga-progress` (session user only, also `POST` for `sendBeacon`) MUST upsert one `manga_progress` row per `(user_id, manga_id)` from `{ mangaId, source, chapterId, chapterNumber|null, page (0-based), pageCount }` and answer `204` with `Cache-Control: private, no-store`. The body is strict: a `userId` in it is a `400`. Without a session the answer is `401`; an unknown manga is `404 MANGA_NOT_FOUND`. Rows cascade when the user or the manga is deleted.
+
+### Requirement: The continue list merges anime and manga, newest first
+
+`GET /api/user/continue` (session user only, `private, no-store`) MUST answer `{ data: ContinueItem[] }`, newest `updatedAt` first, at most 20.
+
+- Anime: the latest `watch_progress` row per anime. It is dropped when that row is `completed` or its progress is at least 95 % of a known duration. `thumbnailUrl` is `/media/episode/{episodeId}/thumbnail`; `href` is `/anime/{animeId}/episode/{episodeNumber}` (the player resumes at the saved second).
+- Manga: the `manga_progress` rows, dropped when `page >= pageCount - 1` (the last page was reached). An unknown `pageCount` (`0`) stays listed. `href` is `/manga/{mangaId}/chapter/{chapterId}`; `pageImageUrl` is `/api/manga/{mangaId}/page-thumb?source=&chapter=&page=`.
+
+### Requirement: The page thumbnail is signed fresh on every load
+
+`GET /api/manga/:malId/page-thumb?source=&chapter=&page=` (public, no user data) MUST answer `302` to the page signed at `size=light` (`/api/manga/image/:token?size=light`), or to the manga cover when the chapter has no stored source, the page is not in the list or resolving fails, with `Cache-Control: private, max-age=300`. Malformed params are a `400`. It shares the `rl:manga-img:<ip>` rate-limit bucket with the page images.

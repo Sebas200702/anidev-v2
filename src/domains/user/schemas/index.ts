@@ -93,3 +93,10 @@ export {
   userQueueResponseSchema,
   userQueueSavedResponseSchema,
 } from './user-queue-schema'
+export {
+  getContinueRequestSchema,
+  continueResponseSchema,
+} from './continue-schema'
+export type { ContinueItem } from './continue-schema'
+export { putMangaProgressRequestSchema } from './manga-progress-schema'
+export type { MangaProgressEntry } from './manga-progress-schema'

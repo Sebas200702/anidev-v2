@@ -56,7 +56,7 @@ export const mangaPagesStateSchema = z.object({
   pages: z.array(z.object({ index: z.number(), url: z.string() })),
 })
 
-const chapterIdSchema = z.string().transform((value, context) => {
+export const chapterIdSchema = z.string().transform((value, context) => {
   const parsed = parseChapterId(value)
   if (parsed) return parsed
   context.addIssue({ code: 'custom', message: 'Invalid chapter id' })

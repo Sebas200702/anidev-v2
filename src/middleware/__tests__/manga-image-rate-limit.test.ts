@@ -25,6 +25,13 @@ describe('resolveRateLimit for /api/manga/image', () => {
     expect(MANGA_IMAGE_RATE_LIMIT).toBeGreaterThan(GENERAL_RATE_LIMIT)
   })
 
+  it('shares the bucket with the page thumbnail redirect', () => {
+    expect(resolveRateLimit('/api/manga/13/page-thumb', '1.2.3.4')).toEqual({
+      keys: ['rl:manga-img:1.2.3.4'],
+      limit: MANGA_IMAGE_RATE_LIMIT,
+    })
+  })
+
   it('keeps the other manga API routes in the general bucket', () => {
     expect(resolveRateLimit('/api/manga/13/chapters', '1.2.3.4')).toEqual({
       keys: ['rl:gen:1.2.3.4'],

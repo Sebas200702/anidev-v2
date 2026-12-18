@@ -309,6 +309,13 @@
       "when": 1797558536852,
       "tag": "0043_user_queue",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797569922162,
+      "tag": "0044_manga_progress",
+      "breakpoints": true
     }
   ]
 }
