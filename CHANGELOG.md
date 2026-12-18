@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.63.1](https://github.com/Sebas200702/anidev-v2/compare/v0.63.0...v0.63.1) (2026-12-18)
+
+### Bug Fixes
+
+- **player:** stop the silent freeze on Android hidden and restored tabs ([2e8a369](https://github.com/Sebas200702/anidev-v2/commit/2e8a3693ba562842549b290fcbc29d851efe6f99)), closes [#185](https://github.com/Sebas200702/anidev-v2/issues/185)
+
 ## [0.63.0](https://github.com/Sebas200702/anidev-v2/compare/v0.62.0...v0.63.0) (2026-12-18)
 
 ### Features
