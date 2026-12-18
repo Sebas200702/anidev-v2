@@ -22,6 +22,8 @@ test('a visitor registers, completes the onboarding and returns to the page', as
     })
   )
   await page.goto('/search/anime')
+  // A visitor has a local profile menu; the sign-in link lives inside it.
+  await page.getByLabel('Account — Guest').click()
   await page.getByRole('link', { name: 'Sign in' }).click()
   await page.getByRole('link', { name: 'Create account' }).click()
   await expect(page).toHaveURL(/\/register\?callbackURL=%2Fsearch%2Fanime/)
@@ -91,6 +93,9 @@ test('a visitor registers, completes the onboarding and returns to the page', as
   await page.getByRole('link', { name: 'Back to where you were' }).click()
   await expect(page).toHaveURL(/\/search\/anime$/)
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'light')
+  // The local profile menu gave way to the signed-in account menu.
+  await expect(page.locator('[data-account-guest]')).toHaveCount(0)
+  await expect(page.getByLabel(`Account — ${authedUser.name}`)).toBeVisible()
   await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCount(0)
 
   // Signed in already: the page has nothing to offer.
