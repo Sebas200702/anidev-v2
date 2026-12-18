@@ -18,3 +18,15 @@ export const MAX_LABEL_HEIGHT = 4320
 
 /** Recent failures above which a peer is not offered as an alternative. */
 export const ALTERNATIVE_MAX_FAILURES = 0
+
+/** Path segment that selects the cacheable whole-object variant of an mp4. */
+export const FULL_VARIANT_SEGMENT = 'full'
+
+/**
+ * Width of the fixed windows the `full` variant's expiry is rounded up to
+ * (7 days), so its URL, and therefore its CDN cache key, stays stable for days.
+ */
+export const FULL_VARIANT_WINDOW_SECONDS = 604_800
+
+/** Shortest lifetime a freshly minted `full` URL is guaranteed to have. */
+export const FULL_VARIANT_MIN_TTL_SECONDS = 86_400

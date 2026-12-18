@@ -10,7 +10,9 @@
  *    optional all-or-none, the deployment never crashes at import).
  * 2. **Path parse** — the catch-all segments must be the manifest shape
  *    (`{sourceId}/{expiry}/{hmac}`) or a rewritten sub-request
- *    (`…/{kind}/{sealedBlob}` with `kind` `pl`/`seg`/`vtt`).
+ *    (`…/{kind}/{sealedBlob}` with `kind` `pl`/`seg`/`vtt`), or the cacheable
+ *    mp4 variant (`{sourceId}/{expiry}/{hmac}/full`, signed over
+ *    `sourceId|expiry|full`, upstream fetched without the client's `Range`).
  * 3. **Signature gate** — HMAC-SHA256 over `sourceId|expiry`, constant-time
  *    compared, with expiry enforcement; failures are `401 SIGNATURE_INVALID`.
  * 4. **Cache lookup** — the signature authorizes the cached source by its
@@ -54,11 +56,7 @@ import {
   type EpisodeSourceRow,
   episodeSourceRepository,
 } from '../../repositories/episode-source'
-import {
-  mintStoryboardUrl,
-  mintStreamUrl,
-  verifyStreamSignature,
-} from '../../signing'
+import { mintStoryboardUrl, verifyStreamSignature } from '../../signing'
 import { streamNotConfigured, streamSourceNotFound } from '../../errors'
 import type {
   EpisodePlayback,
@@ -70,6 +68,8 @@ import type {
 import { getFailureCounts } from '../../cache/source-health'
 import { fetchUpstreamStream } from '../upstream-fetch'
 import { cacheControlFor } from './cache-control'
+import { FULL_VARIANT_SEGMENT } from './constants'
+import { verifyFullStreamSignature } from './full-variant'
 import { normalizerFor } from './helpers'
 import { readBoundedText } from './read-text'
 import {
@@ -82,10 +82,12 @@ import {
   loadSubRequestSourceRow,
   serveWithSourceRefresh,
 } from './source-row'
+import { mintPlaybackUrl } from './playback-url'
 import { mintEpisodeSubtitles } from './subtitles'
 import { rankWithAlternatives } from './util'
 
 const MANIFEST_SEGMENTS = 3
+const FULL_VARIANT_SEGMENTS = 4
 const SUB_REQUEST_SEGMENTS = 5
 const EXPIRY_PATTERN = /^\d+$/
 const HMAC_PATTERN = /^[0-9a-f]{64}$/
@@ -113,7 +115,9 @@ export const parseStreamPath = (path: string): StreamPathParts => {
   const parts = path.split('/')
   const isManifest = parts.length === MANIFEST_SEGMENTS
   const isSubRequest = parts.length === SUB_REQUEST_SEGMENTS
-  if (!isManifest && !isSubRequest) throw invalidPath()
+  const isFull =
+    parts.length === FULL_VARIANT_SEGMENTS && parts[3] === FULL_VARIANT_SEGMENT
+  if (!isManifest && !isSubRequest && !isFull) throw invalidPath()
 
   const [sourceId = '', expiry = '', hmac = ''] = parts
   if (
@@ -125,6 +129,9 @@ export const parseStreamPath = (path: string): StreamPathParts => {
   }
   if (isManifest) {
     return { sourceId, expiry, hmac, kind: null, blob: null }
+  }
+  if (isFull) {
+    return { sourceId, expiry, hmac, kind: null, blob: null, variant: 'full' }
   }
 
   const [kindText = '', blob = ''] = parts.slice(3)
@@ -279,7 +286,7 @@ const collectPlayableSources = async (
       format: row.format,
       quality: row.quality,
       priority: row.priority,
-      url: mintStreamUrl(row.id),
+      url: await mintPlaybackUrl(row),
       ...languageMeta,
       ...storyboardOf(row),
     }
@@ -323,9 +330,14 @@ export const streamingService = {
     if (!env.STREAM_SIGNING_SECRET) throw streamNotConfigured()
 
     const parts = parseStreamPath(path)
-    verifyStreamSignature(parts.sourceId, parts.expiry, parts.hmac)
+    if (parts.variant === 'full') {
+      verifyFullStreamSignature(parts.sourceId, parts.expiry, parts.hmac)
+    } else {
+      verifyStreamSignature(parts.sourceId, parts.expiry, parts.hmac)
+    }
 
     const { sourceId } = parts
+    const isFull = parts.variant === 'full'
     const row = parts.blob
       ? await loadSubRequestSourceRow(sourceId)
       : await loadManifestSourceRow(sourceId)
@@ -341,12 +353,16 @@ export const streamingService = {
         source.headers
       )
       const kind = parts.kind ?? classifyStreamKind(upstreamUrl)
+      // The `full` variant only exists for progressive bytes.
+      if (isFull && kind !== 'seg') throw invalidPath()
 
       const response = await fetchUpstreamStream({
         url: upstreamUrl,
         kind,
         headers,
-        range: request.headers.get('range') ?? undefined,
+        // The `full` variant always asks for the whole object: the client's
+        // Range is the edge's business, never the origin's.
+        range: isFull ? undefined : (request.headers.get('range') ?? undefined),
         ...(strategy.usesKeeplyProxy && !isStoryboardKind(kind)
           ? {}
           : { direct: true }),

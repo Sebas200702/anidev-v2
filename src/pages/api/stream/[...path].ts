@@ -7,7 +7,9 @@
  * request minted by the episode API — plus the rewritten sub-request shape
  * `GET /api/stream/{sourceId}/{expiry}/{hmac}/{kind}/{sealedBlob}` the
  * rewritten playlists emit (`kind`: `pl` playlist, `seg` segment/key, `vtt`
- * subtitle track).
+ * subtitle track), or `GET /api/stream/{sourceId}/{expiry}/{hmac}/full` — the
+ * cacheable whole-object variant of an mp4 (always `200` from a full upstream
+ * `200`, public only then; the client `Range` is not forwarded).
  *
  * **Authentication:** Public route with a signed URL. The HMAC over
  * `sourceId|expiry` (`STREAM_SIGNING_SECRET`, optional all-or-none) authorizes
