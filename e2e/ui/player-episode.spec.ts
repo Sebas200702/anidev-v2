@@ -110,14 +110,27 @@ test.describe('episode in the persistent shell', () => {
     await dockPlay(page).click()
     await expect.poll(() => isPlaying(page)).toBe(true)
 
-    // Focus a control inside the player, then press K: it pauses.
-    await page
-      .locator('[data-episode-dock-bar]')
-      .getByRole('button', { name: 'Pause', exact: true })
-      .focus()
-    await page.keyboard.press('k')
+    // Focus the player region itself (not a control that owns Space): Space
+    // is the default play/pause key and must not scroll the page.
+    const region = page.locator('[data-player-region]').first()
+    await region.evaluate((element) => {
+      element.setAttribute('tabindex', '-1')
+      ;(element as HTMLElement).focus()
+    })
+    const scrollBefore = await page.evaluate(() => window.scrollY)
+    await page.keyboard.press('Space')
     await expect.poll(() => isPlaying(page)).toBe(false)
-    await page.keyboard.press('k')
+    await page.keyboard.press('Space')
     await expect.poll(() => isPlaying(page)).toBe(true)
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore)
+
+    // Outside the player the key is not ours: nothing toggles.
+    await page.evaluate(() => {
+      ;(document.activeElement as HTMLElement | null)?.blur()
+      document.body.focus()
+    })
+    await page.keyboard.press('Space')
+    await page.waitForTimeout(500)
+    expect(await isPlaying(page)).toBe(true)
   })
 })
