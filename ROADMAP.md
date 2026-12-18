@@ -52,11 +52,11 @@ e i18n.
 Orden acordado el 18 de diciembre de 2026, tras contrastar el código con un
 análisis externo del ecosistema (Tatakai, Seanime, Hayase, Shiru, Miruro).
 
-1. **Higiene documental y licencia.** `README.md` y `AGENTS.md` aún describen
-   Astro 6, `@astrojs/vercel` y Better Auth 1.5.5; `ARCHITECTURE.md` nombra
-   `@astrojs/node` en modo `standalone`. El código corre Astro 7 con `@astrojs/node`
-   (`standalone`) y Better Auth 1.7. Falta un archivo `LICENSE` y el campo
-   `license` en `package.json`.
+1. **Higiene documental y licencia.** ✅ hecho el 18 de diciembre de 2026:
+   `README.md`, `AGENTS.md` y `ARCHITECTURE.md` quedaron alineados con el código
+   (Astro 7, `@astrojs/node` en modo `standalone`, Better Auth 1.7, PostgreSQL
+   18) y se añadió la licencia MIT (`LICENSE` y el campo `license` en
+   `package.json`).
 2. **Medir el egress del proxy de stream.** Hoy `/api/stream/*` pasa todos los
    bytes HLS por el VPS y la única descarga es la caché edge de Cloudflare. No
    hay métrica de bytes servidos ni de ratio HIT/MISS; `docs/alerts.md` no cubre
@@ -64,8 +64,7 @@ análisis externo del ecosistema (Tatakai, Seanime, Hayase, Shiru, Miruro).
    falta sacar el proxy del VPS (ver D8).
 3. **UI de AniParty** (`unified-media-player` F11). El backend ya está pagado;
    es la mayor palanca de producto. Incluye `PartyTransport`, reloj y deriva,
-   sala, cola compartida en el cliente y chat. La fila F11 del documento ODD
-   dice "WS backend": el backend entregado es SSE + `POST`, hay que corregirla.
+   sala, cola compartida en el cliente y chat.
 4. **Corrida de datos del Track D** (fase 3 del scraper). Destraba el filtro por
    día de emisión, el Schedule y los datos completos de estudios.
 5. **Recomendaciones — Nivel 1** (determinista + `pgvector`, sin Gemini). El
