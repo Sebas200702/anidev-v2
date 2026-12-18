@@ -9,12 +9,21 @@ const listGenreNames = vi.fn()
 const listDemographicNames = vi.fn()
 const listProducerNames = vi.fn()
 
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.computeOnlyStaleCacheModule()
-  )
-)
-vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Long: 3 } }))
+const cache = vi.hoisted(() => ({
+  cacheGet: vi.fn(),
+  cacheSet: vi.fn(),
+  withStaleCache: vi.fn(async (opts: { compute: () => Promise<unknown> }) => ({
+    value: await opts.compute(),
+    isStale: false,
+  })),
+}))
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: cache.cacheGet,
+  cacheSet: cache.cacheSet,
+}))
+vi.mock('@lib/cache/cache-store', () => ({
+  withStaleCache: cache.withStaleCache,
+}))
 vi.mock('@utils/logger-util', () => ({ logger: { warn: vi.fn() } }))
 vi.mock('@search/repositories/search-facets', () => ({
   searchFacetsRepository: {

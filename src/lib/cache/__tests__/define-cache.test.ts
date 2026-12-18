@@ -125,3 +125,52 @@ describe('defineCache wrapStale', () => {
     expect(result).toEqual({ value: ['old'], isStale: true })
   })
 })
+
+describe('defineCache with({ schema, shouldCache })', () => {
+  const schema = {
+    safeParse: (v: unknown) => ({ success: Array.isArray(v) }),
+  }
+
+  it('treats a schema-invalid cached entry as a miss and recomputes', async () => {
+    cacheGet.mockResolvedValue('bad')
+    const compute = vi.fn(async () => ['c'])
+    await expect(versioned.with({ schema }).wrap(1, compute)).resolves.toEqual([
+      'c',
+    ])
+    expect(compute).toHaveBeenCalledOnce()
+  })
+
+  it('serves a schema-valid cached entry without computing', async () => {
+    cacheGet.mockResolvedValue(['hit'])
+    const compute = vi.fn()
+    await expect(
+      versioned.with({ schema }).wrapStale(1, compute)
+    ).resolves.toEqual({ value: ['hit'], isStale: false })
+    expect(compute).not.toHaveBeenCalled()
+  })
+
+  it('does not store a schema-invalid computed value', async () => {
+    await versioned.with({ schema }).wrap(1, async () => 'bad' as never)
+    expect(cacheSet).not.toHaveBeenCalled()
+  })
+
+  it('skips both writes when shouldCache returns false', async () => {
+    const result = await versioned
+      .with({ shouldCache: () => false })
+      .wrapStale(1, async () => ['c'])
+    expect(result).toEqual({ value: ['c'], isStale: false })
+    expect(cacheSet).not.toHaveBeenCalled()
+  })
+
+  it('skips the write of wrap when shouldCache returns false', async () => {
+    await versioned
+      .with({ shouldCache: () => false })
+      .wrap(1, async () => ['c'])
+    expect(cacheSet).not.toHaveBeenCalled()
+  })
+
+  it('still stores when shouldCache returns true', async () => {
+    await versioned.with({ shouldCache: () => true }).wrap(1, async () => ['c'])
+    expect(cacheSet).toHaveBeenCalledOnce()
+  })
+})

@@ -9,6 +9,8 @@ import { withCache, withStaleCache } from './cache-store'
 import type {
   CacheDefinition,
   CacheIdArgs,
+  CacheWrapOptions,
+  CacheWrappers,
   KeyedCacheConfig,
   PrefixedCacheConfig,
 } from './define-cache-types'
@@ -59,14 +61,13 @@ export function defineCache<T>(
     return cacheSet<T>(key(...ids), last as T, { ttlSeconds: config.ttl })
   }
 
-  return {
-    key,
-    staleKey,
-    get,
-    set,
+  const wrappers = (
+    options: CacheWrapOptions<T>
+  ): CacheWrappers<T, unknown[]> => ({
     wrap: (...args) => {
       const { ids, last } = split(args)
       return withCache<T>({
+        ...options,
         key: key(...ids),
         getCache: () => get(...ids),
         setCache: (_, value) => set(...ids, value),
@@ -76,6 +77,7 @@ export function defineCache<T>(
     wrapStale: (...args) => {
       const { ids, last } = split(args)
       return withStaleCache<T>({
+        ...options,
         key: key(...ids),
         staleKey: staleKey(...ids),
         getCache: () => get(...ids),
@@ -86,5 +88,7 @@ export function defineCache<T>(
         compute: last as () => Promise<T>,
       })
     },
-  }
+  })
+
+  return { key, staleKey, get, set, ...wrappers({}), with: wrappers }
 }

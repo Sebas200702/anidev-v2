@@ -38,8 +38,15 @@ const { animeSourceMangaCache } = await import(
 const { animeMusicCache } = await import('@music/cache/anime-music-cache')
 const { musicListCache } = await import('@music/cache/music-list')
 const { musicCache } = await import('@music/cache/music')
-const { mangaDetailCacheKeys } = await import('@manga/cache/manga-detail')
+const { mangaDetailCache, mangaFullCache, mangaRelatedCache } = await import(
+  '@manga/cache/manga-detail'
+)
 const { mangaListCache } = await import('@manga/cache/manga-list/cache')
+const { catalogSearchAllCache } = await import('@search/cache/search-all')
+const { searchPreviewCache } = await import('@search/cache/search-preview')
+const { searchTrendingCache } = await import('@search/cache/search-trending')
+const { homeTrendingCache } = await import('@search/cache/home-trending')
+const { userProfileCache } = await import('@user/cache')
 const { producerCacheKeys } = await import('@producer/cache/producer-cache')
 
 describe('versioned cache keys are byte-identical to the legacy literals', () => {
@@ -76,9 +83,9 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
   })
 
   it('manga and producer payload keys', () => {
-    expect(mangaDetailCacheKeys.detail(1)).toBe('manga:detail:v2:1')
-    expect(mangaDetailCacheKeys.full(1)).toBe('manga:full:v2:1')
-    expect(mangaDetailCacheKeys.related(1)).toBe('manga:related:v2:1')
+    expect(mangaDetailCache.key(1)).toBe('manga:detail:v2:1')
+    expect(mangaFullCache.key(1)).toBe('manga:full:v2:1')
+    expect(mangaRelatedCache.key(1)).toBe('manga:related:v2:1')
     expect(mangaListCache.key({ page: 1 } as never)).toMatch(
       /^manga:list:v4:\{/
     )
@@ -128,5 +135,22 @@ describe('literal-suffix caches keep their legacy version', () => {
     expect(people.PERSON_SEARCH_CACHE_VIEW).toBe('search:v3')
     const cards = await import('@search/constants/cards')
     expect(cards.SEARCH_PRODUCERS_CACHE_SCOPE).toBe('search:v4')
+  })
+})
+
+describe('search and user cache keys are byte-identical to the legacy literals', () => {
+  it('search payload keys', () => {
+    expect(catalogSearchAllCache.key({ q: 'frieren', limit: 2 })).toBe(
+      'search:all:v4:{"limit":2,"q":"frieren"}'
+    )
+    expect(catalogSearchAllCache.staleKey({ q: 'frieren', limit: 2 })).toBe(
+      'search:all:v4:{"limit":2,"q":"frieren"}:stale'
+    )
+    expect(searchPreviewCache.key({ type: 'anime', id: 52991 })).toBe(
+      'search:preview:v3:anime:52991'
+    )
+    expect(searchTrendingCache.key(8)).toBe('search:trending:v1:8')
+    expect(homeTrendingCache.key()).toBe('search:home-trending:v3')
+    expect(userProfileCache.key('bob')).toBe('user:profile:bob')
   })
 })

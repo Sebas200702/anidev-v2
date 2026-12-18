@@ -16,13 +16,26 @@ const repository = vi.hoisted(() => ({
   getMagazines: vi.fn(),
   countMagazines: vi.fn(),
 }))
-const { withProducerCache } = vi.hoisted(() => ({
-  withProducerCache: vi.fn(),
+const cache = vi.hoisted(() => ({
+  cacheGet: vi.fn(),
+  cacheSet: vi.fn(),
+  withStaleCache: vi.fn(
+    async (opts: { key: string; compute: () => Promise<unknown> }) => ({
+      value: await opts.compute(),
+      isStale: false,
+    })
+  ),
+}))
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: cache.cacheGet,
+  cacheSet: cache.cacheSet,
+}))
+vi.mock('@lib/cache/cache-store', () => ({
+  withStaleCache: cache.withStaleCache,
 }))
 vi.mock('@search/repositories/search-producers', () => ({
   searchProducersRepository: repository,
 }))
-vi.mock('@producer/cache/producer-cache', () => ({ withProducerCache }))
 
 const { searchProducersService } = await import(
   '@search/services/search-producers'
@@ -33,10 +46,6 @@ const query = { query: 'pierrot', page: 1, limit: 10 }
 describe('searchProducersService', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    withProducerCache.mockImplementation(async (_key, compute) => ({
-      value: await compute(),
-      isStale: false,
-    }))
     for (const list of [repository.getStudios, repository.getMagazines])
       list.mockResolvedValue([])
     for (const count of [repository.countStudios, repository.countMagazines])
@@ -72,7 +81,9 @@ describe('searchProducersService', () => {
     }
     expect(repository.getStudios).toHaveBeenNthCalledWith(1, normalized)
     expect(repository.countStudios).toHaveBeenNthCalledWith(1, normalized)
-    const [first, second] = withProducerCache.mock.calls.map(([key]) => key)
+    const [first, second] = cache.withStaleCache.mock.calls.map(
+      ([opts]) => opts.key
+    )
     expect(first).toBe(second)
     expect(first).toMatch(/studios.*decade.*1990/)
   })
@@ -85,7 +96,7 @@ describe('searchProducersService', () => {
     await searchProducersService.searchMagazines({ ...query, active: false })
     await searchProducersService.searchMagazines(query)
 
-    const keys = withProducerCache.mock.calls.map(([key]) => key)
+    const keys = cache.withStaleCache.mock.calls.map(([opts]) => opts.key)
     expect(keys[0]).toBe(keys[1])
     expect(keys[2]).not.toBe(keys[1])
     expect(keys[3]).not.toBe(keys[4])

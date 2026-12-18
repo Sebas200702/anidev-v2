@@ -7,19 +7,37 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const countTitleFacets = vi.fn()
 
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.staleCacheModule()
-  )
-)
-vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Long: 3 } }))
+const cache = vi.hoisted(() => ({
+  cacheGet: vi.fn(),
+  cacheSet: vi.fn(),
+  withStaleCache: vi.fn(
+    async (opts: {
+      key: string
+      staleKey: string
+      getCache: () => Promise<unknown>
+      setCache: (key: string, value: unknown) => Promise<unknown>
+      setStaleCache: (key: string, value: unknown) => Promise<unknown>
+      compute: () => Promise<unknown>
+    }) => {
+      await opts.getCache()
+      const value = await opts.compute()
+      await opts.setCache(opts.key, value)
+      await opts.setStaleCache(opts.staleKey, value)
+      return { value, isStale: false }
+    }
+  ),
+}))
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: cache.cacheGet,
+  cacheSet: cache.cacheSet,
+}))
+vi.mock('@lib/cache/cache-store', () => ({
+  withStaleCache: cache.withStaleCache,
+}))
 vi.mock('@utils/logger-util', () => ({ logger: { warn: vi.fn() } }))
 vi.mock('@search/repositories/search-facets', () => ({
   searchFacetsRepository: { countTitleFacets },
 }))
-
-import * as cacheModule from '@lib/cache'
-import { asStaleCacheMock } from '@shared/__tests__/helpers/cache-mock'
 
 const { countFilterOptions, resetFilterOptionCounts } = await import(
   '@search/services/search-facets/option-counts'
@@ -45,18 +63,17 @@ describe('countFilterOptions', () => {
     expect(await countFilterOptions('manga')).toEqual({})
   })
 
-  it('shares the counts through the cache for CacheTtl.Long', async () => {
+  it('shares the counts through the cache for a day', async () => {
     countTitleFacets.mockResolvedValue({ format: { TV: 1 } })
     await countFilterOptions('anime')
 
-    const cache = asStaleCacheMock(cacheModule)
     expect(cache.withStaleCache.mock.calls[0][0].key).toBe(
       'search:facet-counts:v1:anime'
     )
     expect(cache.cacheSet).toHaveBeenCalledWith(
       'search:facet-counts:v1:anime',
       { format: { TV: 1 } },
-      { ttlSeconds: 3 }
+      { ttlSeconds: 86400 }
     )
   })
 })

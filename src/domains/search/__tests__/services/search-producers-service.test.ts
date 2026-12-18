@@ -15,13 +15,26 @@ const repository = vi.hoisted(() => ({
   getMagazines: vi.fn(),
   countMagazines: vi.fn(),
 }))
-const { withProducerCache } = vi.hoisted(() => ({
-  withProducerCache: vi.fn(),
+const cache = vi.hoisted(() => ({
+  cacheGet: vi.fn(),
+  cacheSet: vi.fn(),
+  withStaleCache: vi.fn(
+    async (opts: { key: string; compute: () => Promise<unknown> }) => ({
+      value: await opts.compute(),
+      isStale: false,
+    })
+  ),
+}))
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: cache.cacheGet,
+  cacheSet: cache.cacheSet,
+}))
+vi.mock('@lib/cache/cache-store', () => ({
+  withStaleCache: cache.withStaleCache,
 }))
 vi.mock('@search/repositories/search-producers', () => ({
   searchProducersRepository: repository,
 }))
-vi.mock('@producer/cache/producer-cache', () => ({ withProducerCache }))
 
 const { searchProducersService } = await import(
   '@search/services/search-producers'
@@ -32,10 +45,6 @@ const query = { query: 'pierrot', page: 1, limit: 10 }
 describe('searchProducersService', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    withProducerCache.mockImplementation(async (_key, compute) => ({
-      value: await compute(),
-      isStale: false,
-    }))
     for (const list of [repository.getStudios, repository.getMagazines])
       list.mockResolvedValue([])
     for (const count of [repository.countStudios, repository.countMagazines])
@@ -69,7 +78,9 @@ describe('searchProducersService', () => {
       },
       isStale: false,
     })
-    expect(withProducerCache.mock.calls[0]?.[0]).toMatch(/studios.*pierrot/)
+    expect(cache.withStaleCache.mock.calls[0]?.[0].key).toMatch(
+      /studios.*pierrot/
+    )
   })
 
   it('maps magazines with their top manga and no publisher', async () => {
@@ -119,6 +130,8 @@ describe('searchProducersService', () => {
       ],
       total: 2,
     })
-    expect(withProducerCache.mock.calls[0]?.[0]).toMatch(/magazines.*lala/)
+    expect(cache.withStaleCache.mock.calls[0]?.[0].key).toMatch(
+      /magazines.*lala/
+    )
   })
 })

@@ -3,7 +3,7 @@
  *
  * @module lib/cache/define-cache-types
  */
-import type { StaleResult } from './cache-store-types'
+import type { StaleResult, WithCacheOptions } from './cache-store-types'
 import type { CacheVersionName } from './versions'
 import type { CacheTtl } from './ttl'
 
@@ -32,6 +32,22 @@ export interface KeyedCacheConfig<A extends unknown[]> extends CacheTiming {
   key: (...args: A) => string
 }
 
+/** Read-through options forwarded as-is to `withCache` / `withStaleCache`. */
+export interface CacheWrapOptions<T> {
+  /** Invalid cached or stale entries count as a miss; an invalid computed value is not stored. */
+  schema?: WithCacheOptions<T>['schema']
+  /** When it returns `false` the computed value is returned but not stored. */
+  shouldCache?: (result: T) => boolean
+}
+
+/** The read-through helpers of a definition. */
+export interface CacheWrappers<T, A extends unknown[]> {
+  /** Read-through via `withCache`. */
+  wrap: (...args: [...A, () => Promise<T>]) => Promise<T>
+  /** Read-through via `withStaleCache`, serving the stale snapshot on infra failure. */
+  wrapStale: (...args: [...A, () => Promise<T>]) => Promise<StaleResult<T>>
+}
+
 /** Typed accessors of one cached payload. Key arguments come first, the payload or compute last. */
 export interface CacheDefinition<T, A extends unknown[]> {
   key: (...args: A) => string
@@ -40,7 +56,12 @@ export interface CacheDefinition<T, A extends unknown[]> {
   get: (...args: A) => Promise<T | null>
   set: (...args: [...A, T]) => Promise<void>
   /** Read-through via `withCache`. */
-  wrap: (...args: [...A, () => Promise<T>]) => Promise<T>
+  wrap: CacheWrappers<T, A>['wrap']
   /** Read-through via `withStaleCache`, serving the stale snapshot on infra failure. */
-  wrapStale: (...args: [...A, () => Promise<T>]) => Promise<StaleResult<T>>
+  wrapStale: CacheWrappers<T, A>['wrapStale']
+  /**
+   * `wrap` / `wrapStale` with `schema` / `shouldCache` applied; options may close over
+   * per-call state (build them inside the call).
+   */
+  with: (options: CacheWrapOptions<T>) => CacheWrappers<T, A>
 }
