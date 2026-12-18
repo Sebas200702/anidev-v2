@@ -60,3 +60,26 @@ describe('countFilterOptions', () => {
     )
   })
 })
+
+describe('countFilterOptions restricted to candidates (S27)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    resetFilterOptionCounts()
+  })
+
+  it('counts within the ids, never cached nor memoized', async () => {
+    countTitleFacets.mockResolvedValue({ format: { TV: 2 } })
+    expect(await countFilterOptions('anime', [5, 9])).toEqual({
+      format: { TV: 2 },
+    })
+    await countFilterOptions('anime', [5, 9])
+    expect(countTitleFacets).toHaveBeenCalledTimes(2)
+    expect(countTitleFacets).toHaveBeenCalledWith('anime', [5, 9])
+    expect(cacheModule.withStaleCache).not.toHaveBeenCalled()
+  })
+
+  it('hides the counts when the restricted query fails', async () => {
+    countTitleFacets.mockRejectedValue(new Error('down'))
+    expect(await countFilterOptions('anime', [5])).toEqual({})
+  })
+})

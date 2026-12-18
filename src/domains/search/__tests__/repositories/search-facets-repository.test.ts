@@ -132,3 +132,23 @@ describe('searchFacetsRepository', () => {
     )
   })
 })
+
+describe('countTitleFacets restricted to candidates (S27)', () => {
+  it('counts within the candidate ids under the safe floor', async () => {
+    execute.mockResolvedValueOnce({ rows: [{ f: 'format', v: 'TV', n: '2' }] })
+    await expect(repo.countTitleFacets('anime', [5, 9])).resolves.toEqual({
+      format: { TV: 2 },
+    })
+    const { sql, params } = lastQuery()
+    expect(sql).toContain('mal_id IN')
+    expect(sql).toContain('is_adult')
+    expect(params).toEqual(expect.arrayContaining([5, 9]))
+  })
+
+  it('leaves the catalog-wide query untouched without candidates', async () => {
+    execute.mockResolvedValueOnce({ rows: [] })
+    await repo.countTitleFacets('anime')
+    expect(lastQuery().sql).not.toContain('is_adult')
+    expect(lastQuery().params).toEqual([])
+  })
+})

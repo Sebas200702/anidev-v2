@@ -28,6 +28,9 @@ const hasFilters = ({ type, q, sort, page, ...facets }: SearchUrlState) =>
  * Only searches with results are counted — a no-result query can never be
  * indexed, and skipping it bounds the counter table against junk queries.
  *
+ * An image search (`state.img`, S27) is never counted nor kept in history:
+ * its id is a content hash, not something the user typed.
+ *
  * @returns How many times the query has run (indexing input), `0` if unknown
  */
 export const recordSearchExecution = async ({
@@ -35,6 +38,7 @@ export const recordSearchExecution = async ({
   total,
   userId,
 }: RecordSearchExecutionInput): Promise<number> => {
+  if (state.img) return 0
   const searchPath = buildSearchPath({ ...state, page: 1 })
   let runs = 0
   if (state.q && total > 0) {

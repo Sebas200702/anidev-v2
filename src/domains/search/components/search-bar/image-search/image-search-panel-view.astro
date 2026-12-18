@@ -1,0 +1,25 @@
+---
+/**
+ * ImageSearchPanelView — the search bar with its image panel, for the showcase.
+ *
+ * @module domains/search/components/search-bar/image-search/image-search-panel-view
+ * @remarks
+ * `closed` is the live bar (click the camera, drop a file, paste); the other
+ * states pin the panel open under the bar's frame with a fixed state.
+ */
+import SearchBar from '../search-bar.astro'
+import {
+  ImageSearchPanelPreview,
+  type PanelPreviewState,
+} from './image-search-panel-preview'
+
+interface Props {
+  state?: 'closed' | PanelPreviewState
+  error?: string
+}
+
+const { state = 'closed', error } = Astro.props as Props
+---
+
+<SearchBar formId="showcase-image-search" type="anime" />
+{state !== 'closed' && <ImageSearchPanelPreview client:load state={state} error={error} />}

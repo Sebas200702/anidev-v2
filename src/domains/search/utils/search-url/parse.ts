@@ -24,6 +24,7 @@ import {
   isOneOf,
   parseFacet,
   parseIds,
+  parseImageId,
   parseQuery,
   splitSegment,
 } from './values'
@@ -110,6 +111,13 @@ export const parseSearchPath = (
     const pair = splitSegment(segment)
     if (!pair) return INVALID_SEARCH_PATH
     const [key, value] = pair
+    if (key === 'img') {
+      const img = parseImageId(value)
+      if (state.type !== 'anime' || state.img || !img)
+        return INVALID_SEARCH_PATH
+      state.img = img
+      continue
+    }
     if (!isOneOf(SEARCH_URL_KEYS, key) || seen.has(key) || !value) {
       return INVALID_SEARCH_PATH
     }
@@ -118,6 +126,9 @@ export const parseSearchPath = (
     if (!applySegment(state, key, value)) return INVALID_SEARCH_PATH
   }
 
-  if (state.sort === 'relevance' && !state.q) return INVALID_SEARCH_PATH
+  if (state.q && state.img) return INVALID_SEARCH_PATH
+  if (state.sort === 'relevance' && !state.q && !state.img) {
+    return INVALID_SEARCH_PATH
+  }
   return { ok: true, state }
 }

@@ -10,12 +10,16 @@
  * filter form, legacy `?query=`) is 301-redirected to {@link buildSearchPath},
  * and an invalid or unknown-facet path is a real 404 so crawlers cannot mint
  * junk URLs. Data comes from {@link searchPageService}; executions are
- * counted and recorded by {@link recordSearchExecution}.
+ * counted and recorded by {@link recordSearchExecution}. An `img-<id>`
+ * segment (S27) makes the stored image answer the query source of the same
+ * page ({@link loadImagePage}): never indexed, counted, recorded or cached.
  */
 import { config } from '@config/index'
 import {
   SearchAllSections,
   SearchEmpty,
+  SearchImageEmpty,
+  SearchImageFact,
   SearchBar,
   SearchChips,
   SearchFilters,
@@ -27,6 +31,7 @@ import {
   SearchToolbar,
   SearchTopResult,
 } from '@search/components'
+import { buildImageFact } from '@search/components/search-image-fact/view'
 import { splitResults } from '@search/components/search-results'
 import { buildTopResultView } from '@search/components/search-top-result'
 import { SEARCH_PAGE_SIZE, SEARCH_TYPE_LABELS } from '@search/constants'
@@ -36,6 +41,7 @@ import {
   recordSearchExecution,
   searchPageService,
 } from '@search/services/search-page'
+import { loadImagePage } from '@search/services/search-page/image-page'
 import { getSearchIndexing } from '@search/policies/search-indexing'
 import { buildSearchChips } from '@search/utils/search-links'
 import { buildSearchMetadata, buildSearchSummary } from '@search/utils/search-metadata'
@@ -74,10 +80,12 @@ try {
   if (!state) landing = await searchPageService.loadLanding(userId)
   else if (state.type === 'all') all = await searchPageService.loadAll(state.q ?? '')
   else {
-    catalog = await searchPageService.loadCatalog({ ...state, type: state.type })
+    catalog = state.img
+      ? await loadImagePage({ ...state, type: 'anime', img: state.img })
+      : await searchPageService.loadCatalog({ ...state, type: state.type })
     if (!catalog.ok) return Astro.rewrite('/404')
     if (state.type === 'anime' || state.type === 'manga') {
-      const [genres, demographics, counts] = await Promise.all([searchFacetsService.listGenres(), searchFacetsService.listDemographics(), countFilterOptions(state.type)])
+      const [genres, demographics, counts] = await Promise.all([searchFacetsService.listGenres(), searchFacetsService.listDemographics(), countFilterOptions(state.type, catalog.image?.malIds)])
       vocabulary = { genres, demographics, counts }
     }
   }
@@ -89,8 +97,12 @@ try {
 const result = catalog?.ok ? catalog.result : undefined
 const total = result?.total ?? all?.groups.reduce((sum, { total }) => sum + total, 0) ?? 0
 const labels = catalog?.ok ? catalog.labels : {}
-const runs = state && !hasInfraError ? await recordSearchExecution({ state, total, userId }) : 0
-const indexing = !state ? { shouldIndex: true } : hasInfraError ? { shouldIndex: false } : getSearchIndexing({ state, total, runs })
+const isImage = !!state?.img
+const imageView = catalog?.ok ? catalog.image : undefined
+const imageFact = imageView?.result && state?.page === 1 ? buildImageFact(imageView.result) : null
+if (isImage) Astro.response.headers.set('Cache-Control', 'private, no-store')
+const runs = state && !hasInfraError && !isImage ? await recordSearchExecution({ state, total, userId }) : 0
+const indexing = !state ? { shouldIndex: true } : hasInfraError || isImage ? { shouldIndex: false } : getSearchIndexing({ state, total, runs })
 if (hasInfraError) Astro.response.status = 503
 
 // Phones list anime, manga and music as rows, without the top card
@@ -100,7 +112,9 @@ const tabCounts = all
   ? { all: total, ...Object.fromEntries(all.groups.map(({ type, total }) => [type, total])) }
   : state && result ? { [state.type]: result.total } : {}
 const chips = state ? buildSearchChips(state, labels) : []
-const meta = state
+const meta = isImage
+  ? { heading: 'Anime results for your image', title: 'Anime results for your image - AniDev', description: 'Anime matching an image on AniDev.' }
+  : state
   ? buildSearchMetadata(state, { all: chips.map(({ label }) => label) }, total)
   : { heading: 'Search everything', title: 'Search anime, manga, music and people - AniDev', description: 'Search and filter every AniDev catalog: anime, manga, music, characters, artists, staff, studios and magazines.' }
 const pageCount = Math.max(1, Math.ceil((result?.total ?? 0) / SEARCH_PAGE_SIZE))
@@ -111,7 +125,7 @@ const buildPagePath = (target: number): string | undefined => (state ? buildSear
 const prevUrl = state && state.page > 1 ? buildPagePath(state.page - 1) : undefined
 const nextUrl = state && result && state.page < pageCount ? buildPagePath(state.page + 1) : undefined
 const featured = catalog?.ok ? catalog.featured : all?.featured
-const topView = featured && buildTopResultView(featured, state?.type === 'all' ? 'Top match' : state?.q ? '#1 result' : 'Top of this list', `${SEARCH_TYPE_LABELS[featured.type]} · ${state?.q ? 'best match' : 'leads these filters'}`)
+const topView = featured && buildTopResultView(featured, state?.type === 'all' ? 'Top match' : isImage ? 'Best match' : state?.q ? '#1 result' : 'Top of this list', `${SEARCH_TYPE_LABELS[featured.type]} · ${isImage ? 'from your image' : state?.q ? 'best match' : 'leads these filters'}`)
 ---
 
 <Base title={meta.title} description={meta.description} imageUrl={config.baseImage} url={canonicalPath} noIndex={!indexing.shouldIndex} shouldFollowLinks prevUrl={prevUrl} nextUrl={nextUrl}>
@@ -122,7 +136,7 @@ const topView = featured && buildTopResultView(featured, state?.type === 'all' ?
       <div class="page-gutter flex w-full flex-col gap-6 pt-10 pb-14">
         <SearchHeader eyebrow={eyebrow} heading={landing ? 'Find anything in AniDev' : meta.heading} summary={summary} isCentered={!state} />
         <div class:list={[!state && 'mx-auto w-full max-w-170']}><SearchBar formId="search-form" type={state?.type ?? 'all'} q={state?.q} /></div>
-        {state && <SearchTabs state={state} counts={tabCounts} />}
+        {state && <SearchTabs state={state} counts={tabCounts} types={isImage ? ['anime'] : undefined} />}
         {landing && <SearchLanding view={landing} />}
         {state && (
           <div class="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
@@ -130,10 +144,11 @@ const topView = featured && buildTopResultView(featured, state?.type === 'all' ?
             <section aria-label="Results" class="group/results flex min-w-0 flex-1 flex-col gap-5">
               {result && total > 0 && <SearchToolbar state={state} total={total} pageSize={SEARCH_PAGE_SIZE} canToggleView={canList} />}
               <SearchChips state={state} labels={labels} />
+              {imageFact && total > 0 && <SearchImageFact fact={imageFact} />}
               {topView && <div class="max-md:hidden"><SearchTopResult view={topView} /></div>}
               {all && <SearchAllSections q={state.q ?? ''} groups={all.groups} />}
               {result && (total === 0 ? (
-                <SearchEmpty state={state} filterCount={chips.length} />
+                isImage ? <SearchImageEmpty state={state} filterCount={chips.length} isExpired={!imageView?.result} /> : <SearchEmpty state={state} filterCount={chips.length} />
               ) : (
                 <>
                   <SearchResults heading={meta.heading} {...splitResults(result)} canList />

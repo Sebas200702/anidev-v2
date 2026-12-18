@@ -11,6 +11,7 @@ import {
   SEARCH_MIN_DECADE,
   SEARCH_QUERY_MAX_LENGTH,
 } from '@search/constants'
+import { imageSearchModeSchema } from '@search/schemas/image-search-schema'
 import { normalizeFacet, slugify } from './slug'
 
 /** Type guard: `value` is one of `list`. */
@@ -58,6 +59,16 @@ export const parseQuery = (value: string): string | null => {
   if (!slug) return null
   const q = slug.replaceAll('-', ' ')
   return q.length > SEARCH_QUERY_MAX_LENGTH ? null : q
+}
+
+const IMAGE_ID_RE = /^([a-z_]+)-[0-9a-f]{64}$/
+
+/** Image result id (`<mode>-<64 hex>`) as is; `null` when malformed. */
+export const parseImageId = (value: string): string | null => {
+  const match = IMAGE_ID_RE.exec(value)
+  return match && imageSearchModeSchema.safeParse(match[1]).success
+    ? value
+    : null
 }
 
 /** Release/birth year, up to a few years ahead. */

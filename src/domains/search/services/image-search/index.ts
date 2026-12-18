@@ -17,6 +17,7 @@ export {
   parseProxyLine,
 } from './proxy-pool'
 export { hydrateAnimeCards } from './hydrate'
+export { buildImageCandidates } from './image-candidates'
 export { submitFeedback } from './feedback'
 export { readResultById, storeResultForPage } from './cached-result'
 export { buildResultId, parseResultId } from './result-id'

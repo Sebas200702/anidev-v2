@@ -49,6 +49,7 @@ const groups = buildFilterGroups(state, vocabulary, labels)
 const clearHref = buildSearchPath({
   type: state.type,
   q: state.q,
+  img: state.img,
   genre: [],
   status: [],
   format: [],
@@ -56,6 +57,7 @@ const clearHref = buildSearchPath({
 })
 // The sort lives in the results toolbar; applying filters keeps it.
 const hidden = [
+  ['img', state.img],
   ['sort', state.sort],
   ['producer', state.producer?.join(',')],
   ['magazine', state.magazine?.join(',')],

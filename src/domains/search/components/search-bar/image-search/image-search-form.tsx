@@ -1,10 +1,9 @@
 /**
- * Query column of the image-search dialog: dropzone, URL and layer.
+ * Query form of the image search: dropzone and image link.
  *
  * @module domains/search/components/search-bar/image-search/image-search-form
  * @remarks
- * The submit button lives in the dialog footer (like quick search's "Advanced
- * search"), tied to this form through `form={FORM_ID}`.
+ * The submit button lives outside, tied to this form through `form={formId}`.
  */
 import type { useImageSearch } from './use-image-search'
 import { FORM_ID } from './constants'
@@ -13,7 +12,7 @@ import { ImageSearchFields } from './image-search-fields'
 
 type Search = ReturnType<typeof useImageSearch>
 
-/** `<form id>` with the three inputs, stacked. */
+/** `<form id>` with the two inputs, stacked. */
 export function ImageSearchForm({
   search,
   formId = FORM_ID,
@@ -38,9 +37,7 @@ export function ImageSearchForm({
       />
       <ImageSearchFields
         imageUrl={search.imageUrl}
-        mode={search.mode}
         onUrlChange={search.onUrlChange}
-        onModeChange={search.setMode}
       />
     </form>
   )

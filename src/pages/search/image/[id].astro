@@ -1,33 +1,14 @@
 ---
 /**
- * Image search result page — `/search/image/<id>` (S26).
+ * Old image search result URL — `/search/image/<id>` (S26) — kept as a 301 to
+ * the image search inside the search page (S27).
  *
  * @module pages/search/image/[id]
- * @remarks
- * Container route. Renders the stored result of {@link readResultById}
- * without re-running the cascade; an unknown or expired id keeps the page
- * with an "expired" state and the uploader. Never indexed, never edge-cached
- * (`/search/**` is excluded from `applyHtmlCache`; the response also sets
- * `Cache-Control: private, no-store`).
  */
-import { config } from '@config/index'
-import { SearchBar, SearchHeader } from '@search/components'
-import { ImageSearchPageView } from '@search/components/image-search-page'
-import { parseResultId, readResultById } from '@search/services/image-search'
-import Base from '@layouts/base-layout.astro'
+import { parseResultId } from '@search/services/image-search/result-id'
+import { imageSearchHref } from '@search/utils/search-url'
 
-const rawId = Astro.params.id ?? ''
-const id = parseResultId(rawId) ? rawId : null
-const result = id ? await readResultById(id) : null
-
-Astro.response.headers.set('Cache-Control', 'private, no-store')
-if (!result) Astro.response.status = 404
+const id = Astro.params.id ?? ''
+if (!parseResultId(id)) return Astro.rewrite('/404')
+return Astro.redirect(imageSearchHref(id), 301)
 ---
-
-<Base title="Image search - AniDev" description="Anime found from an image on AniDev." imageUrl={config.baseImage} url="/search" noIndex>
-  <div class="page-gutter flex w-full flex-col gap-6 pt-10 pb-14">
-    <SearchHeader eyebrow="Search / Image" heading={result ? 'Image search' : 'This search expired'} summary={result ? undefined : 'This search expired. Upload the image again.'} />
-    <SearchBar formId="search-form" type="all" />
-    <ImageSearchPageView client:load result={result} id={id} />
-  </div>
-</Base>

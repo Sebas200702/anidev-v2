@@ -27,6 +27,11 @@ export interface SearchUrlState {
   type: SearchType
   /** Normalized free text (words separated by one space). */
   q?: string
+  /**
+   * Result id of an image search (`<mode>-<64 hex>`, S27): the image is the
+   * query source instead of text. Exclusive with `q`; anime only.
+   */
+  img?: string
   genre: string[]
   status: string[]
   format: string[]

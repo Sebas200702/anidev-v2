@@ -45,18 +45,37 @@ export const popularGenresSql = (
  * Title count of every format, status, genre and demographic of one
  * catalog, as `(f, v, n)` rows.
  */
-export const titleFacetCountsSql = (catalog: 'anime' | 'manga'): SQL => {
+export const titleFacetCountsSql = (
+  catalog: 'anime' | 'manga',
+  malIds?: readonly number[]
+): SQL => {
   const table = sql.raw(catalog)
   const genres = sql.raw(`${catalog}_genre`)
   const demographics = sql.raw(`${catalog}_demographic`)
   const id = sql.raw(`${catalog}_id`)
+  // Image search (S27): only the safe candidates of one anime result count.
+  const inCandidates = (column: SQL): SQL | undefined =>
+    malIds?.length
+      ? sql`${column} IN (SELECT mal_id FROM anime WHERE mal_id IN (${sql.join(
+          malIds.map((malId) => sql`${malId}`),
+          sql`, `
+        )}) AND NOT is_adult)`
+      : undefined
+  const and = (column: SQL): SQL => {
+    const filter = inCandidates(column)
+    return filter ? sql` AND ${filter}` : sql``
+  }
+  const where = (column: SQL): SQL => {
+    const filter = inCandidates(column)
+    return filter ? sql` WHERE ${filter}` : sql``
+  }
   return sql`SELECT 'format' AS f, type AS v, count(*) AS n FROM ${table}
-            WHERE type IS NOT NULL GROUP BY type
+            WHERE type IS NOT NULL${and(sql`mal_id`)} GROUP BY type
           UNION ALL SELECT 'status', status, count(*) FROM ${table}
-            WHERE status IS NOT NULL GROUP BY status
+            WHERE status IS NOT NULL${and(sql`mal_id`)} GROUP BY status
           UNION ALL SELECT 'genre', g.name, count(DISTINCT x.${id})
-            FROM ${genres} x JOIN genre g ON g.mal_id = x.genre_id GROUP BY g.name
+            FROM ${genres} x JOIN genre g ON g.mal_id = x.genre_id${where(sql`x.${id}`)} GROUP BY g.name
           UNION ALL SELECT 'demo', d.name, count(DISTINCT x.${id})
             FROM ${demographics} x JOIN demographic d
-            ON d.mal_id = x.demographic_id GROUP BY d.name`
+            ON d.mal_id = x.demographic_id${where(sql`x.${id}`)} GROUP BY d.name`
 }

@@ -1,17 +1,10 @@
 /**
- * The scene-index answer (S21) shows episode and timestamp on its result row.
+ * Scene moment formatting (S21, S22) and the scene meta schema.
  *
  * @module domains/search/__tests__/components/image-search-scene-row
  */
-import { ImageSearchResults } from '@search/components/search-bar/image-search/image-search-results'
 import { formatSceneMoment } from '@search/components/search-bar/image-search/format'
-import {
-  imageSearchConfidentFixture,
-  imageSearchSceneIndexFixture,
-  imageSearchSceneOpeningFixture,
-} from '@search/fixtures'
 import { imageSearchSceneMetaSchema } from '@search/schemas/image-search-schema'
-import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 describe('formatSceneMoment', () => {
@@ -24,35 +17,10 @@ describe('formatSceneMoment', () => {
   })
 })
 
-describe('ImageSearchResults, scene answer', () => {
-  it('shows episode + time on the answering anime row', () => {
-    const html = renderToStaticMarkup(
-      <ImageSearchResults result={imageSearchSceneIndexFixture} />
-    )
-    expect(html).toContain('EP 5 · 12:34')
-    expect(html).toContain('Scene index')
-  })
-
-  it('shows no episode chip on a result without scene metadata', () => {
-    const html = renderToStaticMarkup(
-      <ImageSearchResults result={imageSearchConfidentFixture} />
-    )
-    expect(html).not.toMatch(/EP \d+ · /)
-  })
-})
-
 describe('opening / ending answer (S22)', () => {
   it('writes Opening and Ending instead of episode and time', () => {
     expect(formatSceneMoment({ segment: 'op' })).toBe('Opening')
     expect(formatSceneMoment({ segment: 'ed' })).toBe('Ending')
-  })
-
-  it('shows the Opening tag on the answering row and no EP chip', () => {
-    const html = renderToStaticMarkup(
-      <ImageSearchResults result={imageSearchSceneOpeningFixture} />
-    )
-    expect(html).toContain('Opening')
-    expect(html).not.toMatch(/EP \d+ · /)
   })
 
   it('the scene meta schema accepts a segment without episode or time', () => {

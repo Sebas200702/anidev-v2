@@ -75,3 +75,34 @@ describe('getPaginationItems', () => {
     expect(getPaginationItems(page, count)).toEqual(expected)
   })
 })
+
+describe('image search links (S27)', () => {
+  const img =
+    'auto-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
+  const imageState: SearchUrlState = {
+    type: 'anime',
+    img,
+    genre: ['action'],
+    status: [],
+    format: ['tv'],
+    sort: 'score',
+    page: 3,
+  }
+
+  it('the anime tab keeps the image', () => {
+    expect(switchSearchCatalog(imageState, 'anime')).toMatchObject({
+      type: 'anime',
+      img,
+      genre: [],
+      page: 1,
+    })
+  })
+
+  it('another catalog leaves the image behind', () => {
+    expect(switchSearchCatalog(imageState, 'manga').img).toBeUndefined()
+  })
+
+  it('chip removal keeps the image', () => {
+    expect(removeSearchFacet(imageState, 'genre', 'action').img).toBe(img)
+  })
+})

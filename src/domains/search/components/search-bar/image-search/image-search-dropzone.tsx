@@ -1,5 +1,5 @@
 /**
- * Upload zone of the image-search dialog: drop target, picker and preview.
+ * Upload zone of the image search: drop target, picker and preview.
  *
  * @module domains/search/components/search-bar/image-search/image-search-dropzone
  */
@@ -13,7 +13,7 @@ type Props = {
   previewUrl: string | null
   isDragging: boolean
   inputRef: RefObject<HTMLInputElement | null>
-  dropHandlers: DropHandlers
+  dropHandlers?: DropHandlers
   onFileChange: (event: ChangeEvent<HTMLInputElement>) => void
   onClear: () => void
 }
@@ -86,9 +86,10 @@ export function ImageSearchDropzone({
             </p>
           ) : (
             <p className="text-on-surface text-sm">
-              Drop an image here, or{' '}
+              Drag an image here, or{' '}
               <button
                 type="button"
+                data-panel-focus
                 onClick={() => inputRef.current?.click()}
                 className="text-editorial-ink focus-visible:outline-focus font-semibold underline underline-offset-4 hover:cursor-pointer focus-visible:outline-2"
               >

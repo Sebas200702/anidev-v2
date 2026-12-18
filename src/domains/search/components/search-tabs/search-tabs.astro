@@ -24,9 +24,11 @@ interface Props {
   state: SearchUrlState
   /** Result count per catalog, when known (the All page knows them all). */
   counts?: Partial<Record<SearchType, number>>
+  /** Tabs to show; all of them by default (an image search only has anime). */
+  types?: readonly SearchType[]
 }
 
-const { state, counts = {} } = Astro.props as Props
+const { state, counts = {}, types = SEARCH_PAGE_TYPES } = Astro.props as Props
 
 // `all` groups a query; without one its tab leads to the search landing.
 const buildTabHref = (type: SearchType) =>
@@ -38,7 +40,7 @@ const buildTabHref = (type: SearchType) =>
 <nav aria-label="Catalog" class="border-b border-neutral-800">
   <ul class="font-label no-scrollbar flex overflow-x-auto overflow-y-hidden text-[13px] tracking-[0.04em] [scrollbar-width:none]">
     {
-      SEARCH_PAGE_TYPES.map((type) => {
+      types.map((type) => {
         const Icon = QUICK_SEARCH_TAB_ICONS[type]
         const count = counts[type]
         const isActive = type === state.type

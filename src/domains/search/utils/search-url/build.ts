@@ -33,9 +33,11 @@ const buildNumberSegment = (key: string, value: number | undefined) =>
  */
 export const buildSearchPath = (state: SearchUrlState): string => {
   const q = state.q ? slugify(state.q) : ''
-  const isDefaultSort = !state.sort || (state.sort === 'relevance' && !!q)
+  const hasSource = !!q || !!state.img
+  const isDefaultSort = !state.sort || (state.sort === 'relevance' && hasSource)
   const segments = [
     ...(q ? [`q-${encode(q)}`] : []),
+    ...(state.img ? [`img-${state.img}`] : []),
     ...buildFacetSegment('genre', state.genre),
     ...buildFacetSegment('status', state.status),
     ...buildFacetSegment('format', state.format),
@@ -67,3 +69,17 @@ export const canonicalSearchPath = (
   const result = parseSearchPath(segments)
   return result.ok ? buildSearchPath(result.state) : null
 }
+
+/**
+ * Canonical path of the image search page for a result id (S27):
+ * `/search/anime/img-<id>`.
+ */
+export const imageSearchHref = (id: string): string =>
+  buildSearchPath({
+    type: 'anime',
+    img: id,
+    genre: [],
+    status: [],
+    format: [],
+    page: 1,
+  })

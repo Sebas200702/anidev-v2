@@ -1,0 +1,51 @@
+---
+/**
+ * SearchImageEmpty — empty state of an image search page.
+ *
+ * @module domains/search/components/search-image-fact
+ * @remarks
+ * Same plate as {@link SearchEmpty} (the shared one speaks about text
+ * queries); copy and links come from {@link buildImageEmptyView}, every link
+ * keeps the image.
+ */
+import { NoResultsIllustration } from '@components/no-results-illustration'
+import type { SearchUrlState } from '@search/utils/search-url'
+import { IconArrowRight } from '@tabler/icons-react'
+import { buildImageEmptyView } from './view'
+
+interface Props {
+  state: SearchUrlState
+  /** Applied filters (the chips on screen). */
+  filterCount: number
+  /** The stored answer is gone (unknown or expired id). */
+  isExpired: boolean
+}
+
+const { state, filterCount, isExpired } = Astro.props as Props
+const { title, text, actions } = buildImageEmptyView(state, filterCount, isExpired)
+---
+
+<div
+  role="status"
+  class="rounded-editorial flex flex-col items-center gap-3 border border-dashed border-neutral-800 px-6 py-12 text-center"
+>
+  <NoResultsIllustration patternId="search-empty-hatch" />
+  <h2
+    class="font-display mt-2 max-w-full text-xl tracking-[0.04em] break-words text-neutral-50 uppercase"
+  >
+    {title}
+  </h2>
+  <p class="max-w-sm text-sm text-neutral-400">{text}</p>
+  {
+    actions.length > 0 && (
+      <div class="mt-3 flex flex-wrap justify-center gap-2.5">
+        {actions.map(({ label, href }) => (
+          <a href={href} class="button-primary h-10 px-4! py-0! text-[11px]! tracking-[0.16em]!">
+            {label}
+            <IconArrowRight aria-hidden="true" className="size-3.5" />
+          </a>
+        ))}
+      </div>
+    )
+  }
+</div>

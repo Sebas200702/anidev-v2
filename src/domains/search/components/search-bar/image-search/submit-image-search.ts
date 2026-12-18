@@ -1,5 +1,5 @@
 /**
- * Request of the image-search dialog.
+ * Request of the image search (the server picks the default cascade mode).
  *
  * @module domains/search/components/search-bar/image-search/submit-image-search
  * @remarks
@@ -7,7 +7,6 @@
  * `POST /api/search/image` and folds every failure into one message.
  */
 import type {
-  ImageSearchMode,
   ImageSearchResponse,
   ImageSearchResult,
 } from '@search/schemas/image-search-schema'
@@ -31,14 +30,12 @@ function readResultId(payload: object): string | undefined {
 export async function submitImageSearch(input: {
   file: File | null
   url: string
-  mode: ImageSearchMode
 }): Promise<SubmitOutcome> {
   try {
     let response: Response
     if (input.file) {
       const formData = new FormData()
       formData.append('image', input.file)
-      formData.append('mode', input.mode)
       response = await fetch('/api/search/image', {
         method: 'POST',
         body: formData,
@@ -47,7 +44,7 @@ export async function submitImageSearch(input: {
       response = await fetch('/api/search/image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: input.url, mode: input.mode }),
+        body: JSON.stringify({ url: input.url }),
       })
     }
 

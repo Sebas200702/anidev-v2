@@ -95,19 +95,21 @@ export const searchFacetsRepository = {
   /**
    * Catalog-wide title count of every format, status, genre and
    * demographic of anime or manga, keyed by the stored value (one query,
-   * a few dozen rows).
+   * a few dozen rows). With `malIds` (anime only) it counts just those
+   * candidates that pass the parental floor (image search, S27).
    *
    * @throws {InfraError} On database failure (`[COUNT_SEARCH_TITLE_FACETS]`)
    */
   async countTitleFacets(
-    catalog: 'anime' | 'manga'
+    catalog: 'anime' | 'manga',
+    malIds?: readonly number[]
   ): Promise<TitleFacetCounts> {
     try {
       const { rows } = await db.execute<{
         f: TitleFacet
         v: string
         n: string
-      }>(titleFacetCountsSql(catalog))
+      }>(titleFacetCountsSql(catalog, malIds))
       const counts: TitleFacetCounts = {}
       for (const { f, v, n } of rows) {
         counts[f] = { ...counts[f], [v]: Number(n) }

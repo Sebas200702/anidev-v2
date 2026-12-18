@@ -3,7 +3,11 @@
  *
  * @module domains/search/utils/search-url
  */
-export { buildSearchPath, canonicalSearchPath } from './build'
+export {
+  buildSearchPath,
+  canonicalSearchPath,
+  imageSearchHref,
+} from './build'
 export { legacyQueryToSearchState } from './legacy'
 export { parseSearchPath } from './parse'
 export type {
