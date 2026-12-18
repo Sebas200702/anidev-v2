@@ -1,10 +1,10 @@
 /**
- * Tests for {@link splitRoles} and {@link splitUniqueRoles}.
+ * Tests for {@link splitRoles}.
  *
  * @module shared/__tests__/utils/split-roles
  */
 import { describe, expect, it } from 'vitest'
-import { splitRoles, splitUniqueRoles } from '@utils/split-roles'
+import { splitRoles } from '@utils/split-roles'
 
 describe('splitRoles', () => {
   it('splits on top-level commas', () => {
@@ -25,13 +25,5 @@ describe('splitRoles', () => {
   it('drops empty parts and tolerates unbalanced parentheses', () => {
     expect(splitRoles(' , Director,, ')).toEqual(['Director'])
     expect(splitRoles('Art) , Music')).toEqual(['Art)', 'Music'])
-  })
-})
-
-describe('splitUniqueRoles', () => {
-  it('dedupes across texts keeping first-seen order', () => {
-    expect(
-      splitUniqueRoles(['Director, Script', 'Script (1, 2)', 'Script'])
-    ).toEqual(['Director', 'Script', 'Script (1, 2)'])
   })
 })

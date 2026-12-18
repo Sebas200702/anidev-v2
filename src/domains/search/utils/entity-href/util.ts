@@ -50,7 +50,3 @@ export const buildDemographicHref = (name: string): string =>
 /** Manga catalog filtered by a serialization magazine. */
 export const buildMagazineHref = (magazineId: number): string =>
   open({ type: 'manga', magazine: [magazineId] })
-
-/** Anime catalog filtered by a studio, licensor or producer. */
-export const buildStudioHref = (producerId: number): string =>
-  open({ type: 'anime', producer: [producerId] })

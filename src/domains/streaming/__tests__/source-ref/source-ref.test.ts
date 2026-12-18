@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildSourceRef,
-  isSourceRef,
   parseSourceRef,
   SOURCE_REF_PATTERN,
 } from '../../source-ref'
@@ -41,7 +40,6 @@ describe('source ref', () => {
     '-1.sun.sub',
   ])('rejects %j', (value) => {
     expect(parseSourceRef(value)).toBeUndefined()
-    expect(isSourceRef(value)).toBe(false)
     expect(SOURCE_REF_PATTERN.test(value)).toBe(false)
   })
 

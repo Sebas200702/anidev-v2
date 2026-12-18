@@ -1,35 +1,13 @@
 /**
- * Unit tests for fatal-error classification and the startup stall watch.
+ * Unit tests for the startup stall watch.
  *
  * @module domains/player/__tests__/engines/episode
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   createStartupStallWatch,
-  isFatalPlaybackError,
   STARTUP_STALL_TIMEOUT_MS,
 } from '@player/engines/episode/failover/stall'
-
-describe('isFatalPlaybackError', () => {
-  it('treats hls.js non-fatal errors as recoverable', () => {
-    expect(isFatalPlaybackError({ fatal: false })).toBe(false)
-  })
-
-  it('treats hls.js fatal network errors as failures', () => {
-    expect(isFatalPlaybackError({ fatal: true, type: 'networkError' })).toBe(
-      true
-    )
-  })
-
-  it('treats MEDIA_ERR_NETWORK and MEDIA_ERR_SRC_NOT_SUPPORTED as failures', () => {
-    expect(isFatalPlaybackError({ code: 2 })).toBe(true)
-    expect(isFatalPlaybackError({ code: 4 })).toBe(true)
-  })
-
-  it('ignores a missing error', () => {
-    expect(isFatalPlaybackError(null)).toBe(false)
-  })
-})
 
 describe('createStartupStallWatch', () => {
   beforeEach(() => vi.useFakeTimers())
