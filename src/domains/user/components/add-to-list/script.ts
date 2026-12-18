@@ -8,7 +8,12 @@
  * previous state and announces the API's message in the live region.
  */
 import { LIST_MESSAGES } from './constants'
-import { getSubmitLabel, submitListChange, toListStatus } from './helpers'
+import {
+  getSubmitLabel,
+  readChosenListStatus,
+  submitListChange,
+  toListStatus,
+} from './helpers'
 import type { ListAction, ListFetcher } from './types'
 
 const browserFetch: ListFetcher = (url, init) => fetch(url, init)
@@ -24,6 +29,8 @@ const bindForm = (root: HTMLElement): (() => void) | undefined => {
   if (!Number.isInteger(malId)) return
 
   let hasEntry = root.dataset.hasEntry === 'true'
+  // A title not in a list yet starts on the status the viewer chose.
+  if (!hasEntry) select.value = readChosenListStatus() ?? select.value
 
   const render = (isInList: boolean) => {
     submit.toggleAttribute('data-in-list', isInList)

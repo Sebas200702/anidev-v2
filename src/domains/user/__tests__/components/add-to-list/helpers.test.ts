@@ -3,6 +3,7 @@ import {
   buildListRequest,
   getSubmitLabel,
   parseListResponse,
+  readDefaultListStatus,
   submitListChange,
   toListStatus,
 } from '@user/components/add-to-list/helpers'
@@ -128,5 +129,16 @@ describe('toListStatus', () => {
 
   it('falls back to plan to watch for anything else', () => {
     expect(toListStatus('binge')).toBe('plan_to_watch')
+  })
+})
+
+describe('readDefaultListStatus', () => {
+  it('uses the status the user chose', () => {
+    expect(readDefaultListStatus(() => 'watching')).toBe('watching')
+  })
+
+  it('falls back to plan to watch when nothing valid is stored', () => {
+    expect(readDefaultListStatus(() => undefined)).toBe('plan_to_watch')
+    expect(readDefaultListStatus(() => 'nonsense')).toBe('plan_to_watch')
   })
 })

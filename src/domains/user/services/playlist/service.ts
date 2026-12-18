@@ -23,6 +23,7 @@ import { mapPlaylist } from '@user/mappers/playlist'
 import {
   playlistRepository,
   type PlaylistPatch,
+  type PlaylistVisibility,
 } from '@user/repositories/playlist'
 import { withTracks } from './detail'
 import { playlistSharedService } from './shared'
@@ -42,11 +43,12 @@ export const playlistService = {
   },
 
   /** @throws 409 `PLAYLIST_LIMIT_EXCEEDED` past {@link MAX_PLAYLISTS_PER_USER}. */
-  async create(userId: string, name: string) {
+  async create(userId: string, name: string, visibility?: PlaylistVisibility) {
     const result = await playlistRepository.createWithinCap(
       userId,
       name,
-      MAX_PLAYLISTS_PER_USER
+      MAX_PLAYLISTS_PER_USER,
+      ...(visibility ? [visibility] : [])
     )
     if (result.status === 'limit')
       throw playlistLimitExceeded('playlists', MAX_PLAYLISTS_PER_USER)

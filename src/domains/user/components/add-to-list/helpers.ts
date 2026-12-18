@@ -6,9 +6,11 @@
  * Kept free of DOM access so the request shape and the envelope parsing are
  * unit-tested; `script.ts` only wires these to the markup.
  */
+import { readSetting } from '@settings/utils/settings-store'
 import type { UserListStatus } from '@user/schemas/user-list-schema'
 import {
   DEFAULT_LIST_STATUS,
+  DEFAULT_STATUS_SETTING,
   HTTP_UNAUTHORIZED,
   LIST_ENDPOINT,
   LIST_MESSAGES,
@@ -35,6 +37,23 @@ export const getSubmitLabel = (hasEntry: boolean): string =>
 export const toListStatus = (value: string): UserListStatus =>
   LIST_STATUS_OPTIONS.find((option) => option.value === value)?.value ??
   DEFAULT_LIST_STATUS
+
+/**
+ * The status the viewer chose for new titles ("New titles go to"), if any.
+ *
+ * @param read - Reads a stored setting; injected so tests need no browser
+ */
+export const readChosenListStatus = (
+  read: (path: string) => unknown = readSetting
+): UserListStatus | undefined =>
+  LIST_STATUS_OPTIONS.find(
+    ({ value }) => value === read(DEFAULT_STATUS_SETTING)
+  )?.value
+
+/** Same as {@link readChosenListStatus}, with the default when none. */
+export const readDefaultListStatus = (
+  read: (path: string) => unknown = readSetting
+): UserListStatus => readChosenListStatus(read) ?? DEFAULT_LIST_STATUS
 
 /**
  * Builds the `fetch` call for a list mutation.

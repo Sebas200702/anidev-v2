@@ -13,6 +13,7 @@ import type {
   PlaylistPatch,
   PlaylistRow,
   PlaylistSummaryRow,
+  PlaylistVisibility,
 } from './types'
 
 export const playlistOwnerRepository = {
@@ -77,7 +78,8 @@ export const playlistOwnerRepository = {
   async createWithinCap(
     userId: string,
     name: string,
-    maxPlaylists: number
+    maxPlaylists: number,
+    visibility: PlaylistVisibility = 'private'
   ): Promise<CreateResult> {
     try {
       return await db.transaction(async (tx) => {
@@ -89,7 +91,12 @@ export const playlistOwnerRepository = {
         if ((owned?.total ?? 0) >= maxPlaylists) return { status: 'limit' }
         const rows = await tx
           .insert(playlist)
-          .values({ userId, name })
+          .values({
+            userId,
+            name,
+            visibility,
+            ...(visibility === 'published' && { publishedAt: new Date() }),
+          })
           .returning()
         return { status: 'created', row: rows[0] as PlaylistRow }
       })
