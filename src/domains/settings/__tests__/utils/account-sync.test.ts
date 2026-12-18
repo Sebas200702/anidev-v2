@@ -21,6 +21,48 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+describe('syncAccountNow for an anonymous session', () => {
+  it('never uploads preferences: they stay on the device', async () => {
+    const { clearCachedShell } = await import('@utils/client-session')
+    localStorage.setItem(
+      'anidev:shell:v1',
+      JSON.stringify({
+        user: {
+          id: 'anon',
+          name: 'Guest',
+          email: '',
+          avatar: null,
+          canVerifyEmail: false,
+          isAnonymous: true,
+        },
+        appearance: { themeCss: '', themeMode: 'dark' },
+      })
+    )
+    clearCachedShell()
+    localStorage.setItem(
+      'anidev:shell:v1',
+      JSON.stringify({
+        user: {
+          id: 'anon',
+          name: 'Guest',
+          email: '',
+          avatar: null,
+          canVerifyEmail: false,
+          isAnonymous: true,
+        },
+        appearance: { themeCss: '', themeMode: 'dark' },
+      })
+    )
+    store.set('anidev:appearance', '{"mode":"dark"}')
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true })
+    vi.stubGlobal('fetch', fetchMock)
+    syncAccountNow()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(fetchMock).not.toHaveBeenCalled()
+    clearCachedShell()
+  })
+})
+
 describe('syncAccountNow', () => {
   it('sends the pending settings and the look without recursing', async () => {
     store.set('anidev:appearance', '{"mode":"dark"}')

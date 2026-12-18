@@ -13,6 +13,7 @@
 import '@styles/global.css'
 import { Font } from 'astro:assets'
 import { ClientRouter } from 'astro:transitions'
+import { AnonymousNotice } from '@components/anonymous-notice'
 import { IconSprite } from '@components/icon'
 import { BottomNav } from '@components/bottom-nav'
 import { Footer, Header } from '@components/index'
@@ -178,6 +179,7 @@ const social = resolveSocialMeta({
         id="layout-player-container"
         class="relative flex max-w-dvw flex-col transition-opacity duration-200 [grid-area:main] in-data-navigating:opacity-50 in-data-navigating:delay-100 motion-reduce:transition-none"
       >
+        {!isBare && <AnonymousNotice class="mx-4 mt-4 sm:mx-6 md:mx-10 lg:mx-16" />}
         <slot />
       </main>
       {!isBare && <Footer />}
@@ -189,6 +191,7 @@ const social = resolveSocialMeta({
       import { bindAccountHydration } from '@settings/utils/account-hydrate'
       import { startAccountSync } from '@settings/utils/account-sync'
       import { openQueue } from '@player/components/QueueDrawer/open-queue'
+      import '@player/services/guest-upload/register'
       import { initClientShell } from '@utils/client-session'
 
       bindAccountHydration()

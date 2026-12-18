@@ -36,6 +36,7 @@ export const publicRoutes = [
   '/onboarding',
   '/preferences',
   '/api/auth/login',
+  '/api/auth/anonymous',
   '/api/auth/register',
   '/api/auth/password-strength',
   '/api/auth/sign-in',

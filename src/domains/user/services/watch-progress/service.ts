@@ -10,28 +10,10 @@ import {
 } from '@user/mappers/watch-progress'
 import { referencedEpisodeNotFound } from '@user/errors'
 import type { WatchProgressRequest } from '@user/schemas/watch-progress-schema'
+import { computeCompleted } from './completion'
 import { moveInList } from './move-in-list'
 
 type WatchProgressEntry = WatchProgressRequest
-
-const DEFAULT_THRESHOLD = 0.9
-const MIN_THRESHOLD = 0.7
-const MAX_THRESHOLD = 1
-
-const clampThreshold = (value: number | undefined): number =>
-  value === undefined
-    ? DEFAULT_THRESHOLD
-    : Math.min(MAX_THRESHOLD, Math.max(MIN_THRESHOLD, value))
-
-const computeCompleted = (
-  entry: WatchProgressEntry,
-  threshold: number | undefined
-): boolean => {
-  if (!entry.durationSeconds || entry.durationSeconds <= 0) return false
-  return (
-    entry.progressSeconds / entry.durationSeconds >= clampThreshold(threshold)
-  )
-}
 
 export const watchProgressService = {
   async list(userId: string, animeId?: number) {

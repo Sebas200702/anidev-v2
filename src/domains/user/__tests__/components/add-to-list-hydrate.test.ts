@@ -83,10 +83,11 @@ afterEach(() => {
 })
 
 describe('hydrateAddToListRoots', () => {
-  it('leaves the sign-in prompt untouched for anonymous visitors', async () => {
+  it('swaps in the empty form for a visitor without asking the lists API', async () => {
     loadClientShellMock.mockResolvedValue(null)
     const fetcher = vi.fn()
-    const bindForm = vi.fn()
+    const dispose = vi.fn()
+    const bindForm = vi.fn(() => dispose)
     const ui = createAnonymousRoot('21')
 
     const disposers = await hydrateAddToListRoots(
@@ -96,10 +97,27 @@ describe('hydrateAddToListRoots', () => {
       fetcher
     )
 
-    expect(disposers).toEqual([])
     expect(fetcher).not.toHaveBeenCalled()
-    expect(ui.replaceChildren).not.toHaveBeenCalled()
-    expect(bindForm).not.toHaveBeenCalled()
+    expect(ui.formRoot.dataset.hasEntry).toBe('false')
+    expect(ui.replaceChildren).toHaveBeenCalledWith(ui.fragment)
+    expect(bindForm).toHaveBeenCalledWith(ui.formRoot)
+    expect(disposers).toEqual([dispose])
+  })
+
+  it('loads the lists of an anonymous (guest) session like an account', async () => {
+    loadClientShellMock.mockResolvedValue({
+      ...signedInShell,
+      user: { ...signedInShell.user, isAnonymous: true },
+    })
+    const fetcher = vi
+      .fn()
+      .mockResolvedValue(
+        okJson({ data: [{ animeId: 21, status: 'watching' }], status: 200 })
+      )
+    const ui = createAnonymousRoot('21')
+    await hydrateAddToListRoots([ui.root], vi.fn(), () => false, fetcher)
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(ui.formRoot.dataset.hasEntry).toBe('true')
   })
 
   it('hydrates an existing list entry and binds the form', async () => {

@@ -120,11 +120,15 @@ describe('manga progress per account', () => {
     expect(readLocalManga(10)).toHaveLength(1)
   })
 
-  it('never flushes the held position of A into the session of B', () => {
+  it('never flushes the held position of A into the session of B', async () => {
     const fetchImpl = vi.fn(() =>
       Promise.resolve(new Response(null, { status: 204 }))
     )
-    const sync = createMangaProgressSync({ fetchImpl, canSync: () => true })
+    const sync = createMangaProgressSync({
+      fetchImpl,
+      canSync: () => true,
+      ensureSession: async () => true,
+    })
     const record = (updatedAt: number, page: number) => ({
       mangaId: 13,
       source: 'api',
@@ -137,6 +141,7 @@ describe('manga progress per account', () => {
     shell.id = 'a'
     sync.record(record(10_000, 1))
     sync.record(record(11_000, 2))
+    await new Promise((resolve) => setTimeout(resolve, 0))
     expect(fetchImpl).toHaveBeenCalledTimes(1)
     shell.id = 'b'
     sync.flush()

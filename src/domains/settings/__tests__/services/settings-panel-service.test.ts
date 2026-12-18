@@ -29,6 +29,8 @@ const locals = (withUser: boolean) =>
     user: withUser ? user : undefined,
     session: withUser ? { id: 's1' } : undefined,
   }) as never
+const guestLocals = () =>
+  ({ user: { ...user, isAnonymous: true }, session: { id: 's2' } }) as never
 const headers = new Headers()
 
 beforeEach(() => vi.clearAllMocks())
@@ -110,6 +112,36 @@ describe('loadPanel', () => {
       },
     })
     expect(mocks.getOverview).toHaveBeenCalledWith(headers, 's1')
+  })
+
+  describe('anonymous (guest) sessions are visitors', () => {
+    it('the data and privacy panels are not signed in, and no searches are counted', async () => {
+      expect(await loadPanel('data', guestLocals(), headers)).toEqual({
+        kind: 'data',
+        props: { isSignedIn: false },
+      })
+      expect(await loadPanel('privacy', guestLocals(), headers)).toEqual({
+        kind: 'privacy',
+        props: { searches: undefined, isSignedIn: false },
+      })
+      expect(mocks.list).not.toHaveBeenCalled()
+    })
+
+    it.each(['profile', 'security'] as const)(
+      '%s needs a real account',
+      async (kind) => {
+        expect(await loadPanel(kind, guestLocals(), headers)).toBeUndefined()
+      }
+    )
+
+    it('does not hand the guest id to the theme settings', async () => {
+      mocks.loadThemeSettings.mockResolvedValue({})
+      expect(await loadPanel('theme', guestLocals(), headers)).toEqual({
+        kind: 'theme',
+        props: { userId: undefined },
+      })
+      expect(mocks.loadThemeSettings).toHaveBeenCalledWith(undefined)
+    })
   })
 
   it('returns nothing without a panel', async () => {

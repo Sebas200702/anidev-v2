@@ -10,6 +10,7 @@
  * what is not a list of preferences.
  */
 import type { SettingsPage } from '@settings/catalog'
+import { isRealUser } from '@utils/client-session/real-user'
 import { getSettingsHref } from '@settings/catalog'
 import { SettingRow } from '@settings/components/setting-row'
 import { SettingsNav } from '@settings/components/settings-nav'
@@ -24,7 +25,9 @@ interface Props {
   isIndex?: boolean
 }
 
-const { page, category, isSignedIn, isIndex = false } = Astro.props
+const { page, category, isIndex = false } = Astro.props
+// A guest (anonymous) session is a visitor here: account-only rows stay locked.
+const isSignedIn = Astro.props.isSignedIn && isRealUser(Astro.locals.user)
 const isLocked = page.needsAccount === true && !isSignedIn
 const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref(page.slug))}`
 ---
@@ -37,7 +40,7 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
     <p class="font-heading mb-5 text-[32px] leading-tight font-bold tracking-tight">Preferences</p>
     {
       !isSignedIn && (
-        <div class="bg-surface-raised border-border-strong rounded-editorial mb-5 border-2 p-4">
+        <div data-hide-for-guest class="bg-surface-raised border-border-strong rounded-editorial mb-5 border-2 p-4">
           <p class="text-[15px]">Saved only in this browser. If you clear its data, they go too.</p>
           <a href={registerHref} class="button-primary mt-3 min-h-11">
             <IconUserPlus aria-hidden="true" className="size-4.5" />

@@ -28,7 +28,7 @@
 import type { APIContext, APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
-import { requireAuthSession } from '@auth/utils'
+import { requireRealUser } from '@auth/utils'
 import { enforceRateLimit, IMPORT_RATE_LIMIT } from '@middleware/rate-limit'
 import { RateLimitedError } from '@shared/errors/rate-limited-error'
 import {
@@ -44,7 +44,7 @@ export const POST: APIRoute = withZodValidation(listImportRequestSchema)(
       locals,
       validated,
     }: APIContext & { validated: { body: ListImportRequest } }) => {
-      const userId = requireAuthSession(locals)
+      const userId = requireRealUser(locals)
       // The middleware bucket is per IP; this one stops a single account
       // from spreading imports across addresses.
       const limit = await enforceRateLimit(

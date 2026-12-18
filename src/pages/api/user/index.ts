@@ -6,7 +6,7 @@
  * **Route:** `POST /api/user`
  *
  * **Authentication:** Required — only the session user may create their own
- * profile. {@link requireAuthSession} throws `AUTH_REQUIRED` (401) when the
+ * profile. {@link requireRealUser} throws `AUTH_REQUIRED` (401) when the
  * middleware did not populate an actor.
  *
  * Creates a profile row for the authenticated actor and returns the mapped
@@ -15,7 +15,7 @@
  *
  * @see {@link createUserProfileSchema} — request validation schema
  * @see {@link userService.createUserProfile} — write service
- * @see {@link requireAuthSession} — auth gate
+ * @see {@link requireRealUser} — auth gate
  * @see {@link withErrorHandling} — route wrapper
  */
 
@@ -27,7 +27,7 @@ import {
   createUserProfileSchema,
   userProfileResponseSchema,
 } from '@user/schemas'
-import { requireAuthSession } from '@auth/utils'
+import { requireRealUser } from '@auth/utils'
 import type { User } from '@lib/auth/server'
 
 /**
@@ -78,7 +78,7 @@ export const POST: (context: APIContext) => Promise<Response> =
     withErrorHandling(
       async ({ locals, validated }) => {
         const user = locals.user as User | null
-        const userId = requireAuthSession({ user })
+        const userId = requireRealUser({ user })
         const profile = await userService.createUserProfile({
           userId,
           input: validated,

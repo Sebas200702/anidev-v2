@@ -4,6 +4,7 @@
  *
  * @module shared/utils/client-session
  */
+export { isRealUser } from './real-user'
 export { initClientShell } from './runtime'
 export {
   ACCOUNT_LOADED_EVENT,

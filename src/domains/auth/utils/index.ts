@@ -24,7 +24,8 @@
  */
 
 export { mapBetterAuthError } from './map-better-auth-error'
-export { requireAuthSession } from './require-auth'
+export { requireAuthSession, requireRealUser } from './require-auth'
+export { isRealUser } from './is-real-user'
 export type { AuthLocals } from './require-auth'
 export { sanitizeCallbackURL } from './callback-url'
 export { toPublicSession } from './public-session'

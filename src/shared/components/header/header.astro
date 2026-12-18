@@ -16,6 +16,7 @@
  * @see {@link Isotipo}
  * @see {@link HeaderUtilityStrip}
  */
+import { isRealUser } from '@auth/utils/is-real-user'
 import { AccountMenu } from '@components/account-menu'
 import { Isotipo } from '@components/logos'
 import { NavIcon } from '@components/nav-icon'
@@ -26,7 +27,8 @@ import { HEADER_FOCUS_RING, HEADER_NAV } from './constants'
 import HeaderUtilityStrip from './header-utility-strip.astro'
 
 const { pathname } = Astro.url
-const user = Astro.locals.user
+// A guest (anonymous) session gets the visitor menu.
+const user = isRealUser(Astro.locals.user) ? Astro.locals.user : null
 const currentPath = pathname + Astro.url.search
 ---
 

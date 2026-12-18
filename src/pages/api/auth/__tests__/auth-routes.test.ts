@@ -201,6 +201,28 @@ describe('POST /api/auth/logout', () => {
     expect(logout).not.toHaveBeenCalled()
   })
 
+  it('returns 401 AUTH_REQUIRED for an anonymous session: guests link, they do not log out', async () => {
+    getSession.mockResolvedValue({
+      headers: new Headers(),
+      data: {
+        user: { id: 'a1', isAnonymous: true },
+        session: { id: 's1' },
+      },
+    })
+
+    const res = await (logoutRoute as RouteFn)({
+      request: new Request('http://localhost:4321/api/auth/logout', {
+        method: 'POST',
+      }),
+      params: {},
+    })
+    const body = await res.json()
+
+    expect(res.status).toBe(401)
+    expect(body.code).toBe('AUTH_REQUIRED')
+    expect(logout).not.toHaveBeenCalled()
+  })
+
   it('returns 200 and forwards cleared cookie headers when authenticated', async () => {
     getSession.mockResolvedValue({
       headers: new Headers(),
