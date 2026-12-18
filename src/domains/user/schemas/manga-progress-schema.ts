@@ -12,20 +12,23 @@ import { parseChapterId } from '@manga/utils/manga-chapter-id'
 
 const MAX_PAGES = 10_000
 
+/** Field schemas, shared with the guest-progress import. */
+export const mangaProgressFields = {
+  mangaId: z.number().int().positive().max(2_147_483_647),
+  source: z.string().trim().min(1).max(50),
+  chapterId: z
+    .string()
+    .max(20)
+    .refine((value) => parseChapterId(value) !== undefined, {
+      message: 'Invalid chapter id',
+    }),
+  chapterNumber: z.number().finite().min(0).max(100_000).nullable(),
+  page: z.number().int().min(0).max(MAX_PAGES),
+  pageCount: z.number().int().min(0).max(MAX_PAGES),
+}
+
 export const mangaProgressEntrySchema = z
-  .object({
-    mangaId: z.number().int().positive().max(2_147_483_647),
-    source: z.string().trim().min(1).max(50),
-    chapterId: z
-      .string()
-      .max(20)
-      .refine((value) => parseChapterId(value) !== undefined, {
-        message: 'Invalid chapter id',
-      }),
-    chapterNumber: z.number().finite().min(0).max(100_000).nullable(),
-    page: z.number().int().min(0).max(MAX_PAGES),
-    pageCount: z.number().int().min(0).max(MAX_PAGES),
-  })
+  .object(mangaProgressFields)
   .strict()
   .refine((entry) => entry.pageCount === 0 || entry.page < entry.pageCount, {
     message: 'page must be lower than pageCount',

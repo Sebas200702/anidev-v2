@@ -7,6 +7,8 @@ import { getClientIpFromHeaders } from '@http/client-ip'
 import { redis } from '@lib/cache/client'
 import { logger } from '@utils/logger-util'
 import {
+  ANONYMOUS_SIGN_IN_PATH,
+  ANONYMOUS_SIGN_IN_RATE_LIMIT,
   AUTH_RATE_LIMIT,
   GENERAL_RATE_LIMIT,
   IMPORT_PATH,
@@ -114,6 +116,12 @@ export const resolveRateLimit = (
     pathname.startsWith('/api/auth/register')
   ) {
     return { keys: [`rl:auth:ip:${ip}`], limit: AUTH_RATE_LIMIT }
+  }
+  if (pathname.startsWith(ANONYMOUS_SIGN_IN_PATH)) {
+    return {
+      keys: [`rl:anon:${ip}`],
+      limit: ANONYMOUS_SIGN_IN_RATE_LIMIT,
+    }
   }
   if (pathname.startsWith(PASSWORD_STRENGTH_PATH)) {
     return {

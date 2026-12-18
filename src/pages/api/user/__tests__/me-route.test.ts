@@ -73,6 +73,7 @@ describe('GET /api/user/me', () => {
           email: 'sebas@example.com',
           avatar: '/media/avatars/u1.webp',
           canVerifyEmail: true,
+          isAnonymous: false,
         },
         appearance: {
           themeCss: ':root { --accent: #fff; }',
@@ -110,6 +111,7 @@ describe('GET /api/user/me', () => {
         email: 'ada@example.com',
         avatar: 'https://fallback.example/ada.png',
         canVerifyEmail: false,
+        isAnonymous: false,
       },
       appearance: {
         themeCss: '',
