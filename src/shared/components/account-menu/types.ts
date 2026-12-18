@@ -6,6 +6,8 @@ export type AccountMenuIcon =
   | 'palette'
   | 'adjustments'
   | 'mailCheck'
+  | 'login2'
+  | 'userPlus'
 
 export interface AccountMenuEntry {
   readonly label: string

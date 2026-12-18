@@ -430,23 +430,65 @@ describe('syncHeaderAuth and syncPlayerDock', () => {
     expect(document.querySelector('[data-account-menu] img')).toBeNull()
   })
 
-  it('reverts account menu back to Sign in link and keeps existing Sign in untouched', () => {
+  it('shows the local profile menu for visitors and swaps it on sign-in', () => {
     document.body.innerHTML =
       '<div data-auth-slot><a id="existing" href="/login">Sign in</a></div>'
     syncHeaderAuth(document, null, '/search?q=eva')
-    expect(document.getElementById('existing')).not.toBeNull()
+    const guest = document.querySelector<HTMLDetailsElement>(
+      'details[data-account-menu][data-account-guest]'
+    )
+    expect(guest).not.toBeNull()
+    expect(document.getElementById('existing')).toBeNull()
+    expect(document.querySelectorAll('[data-auth-slot] > *')).toHaveLength(1)
+    expect(guest?.textContent).toContain('Guest')
+    expect(guest?.textContent).toContain('Saved on this device')
+    expect(guest?.querySelector('[data-sign-out]')).toBeNull()
+    expect(
+      [...(guest?.querySelectorAll('a') ?? [])].map((a) =>
+        a.getAttribute('href')
+      )
+    ).toEqual([
+      '/preferences/profile',
+      '/preferences/theme',
+      '/preferences',
+      '/login?callbackURL=%2Fsearch%3Fq%3Deva',
+      '/register?callbackURL=%2Fsearch%3Fq%3Deva',
+    ])
+
+    // Same input keeps the node.
+    syncHeaderAuth(document, null, '/search?q=eva')
+    expect(document.querySelector('details[data-account-menu]')).toBe(guest)
 
     syncHeaderAuth(document, SAMPLE_SHELL.user, '/search?q=eva')
-    expect(document.querySelector('details[data-account-menu]')).not.toBeNull()
+    const account = document.querySelector('details[data-account-menu]')
+    expect(account?.hasAttribute('data-account-guest')).toBe(false)
+    expect(account?.querySelector('[data-sign-out]')).not.toBeNull()
+    expect(document.querySelectorAll('[data-auth-slot] > *')).toHaveLength(1)
 
     syncHeaderAuth(document, null, '/search?q=eva')
-    expect(document.querySelector('details[data-account-menu]')).toBeNull()
-    const link = document.querySelector<HTMLAnchorElement>('[data-auth-slot] a')
-    expect(link?.getAttribute('href')).toBe(
-      '/login?callbackURL=%2Fsearch%3Fq%3Deva'
+    expect(document.querySelector('details[data-account-guest]')).not.toBeNull()
+  })
+
+  it('uses the name and avatar saved on this device', () => {
+    localStorage.setItem(
+      'anidev:settings',
+      JSON.stringify({
+        profile: { name: 'Hana', avatar: { src: '/media/h.webp', key: 'k' } },
+      })
     )
-    expect(link?.dataset.astroReload).toBe('')
-    expect(link?.textContent).toContain('Sign in')
+    document.body.innerHTML = '<div data-auth-slot></div>'
+    syncHeaderAuth(document, null, '/')
+    const menu = document.querySelector('details[data-account-guest]')
+    expect(menu?.textContent).toContain('Hana')
+    expect(menu?.querySelector('img')?.getAttribute('src')).toBe(
+      '/media/h.webp'
+    )
+    expect(
+      [...(menu?.querySelectorAll('a') ?? [])]
+        .slice(3)
+        .map((a) => a.getAttribute('href'))
+    ).toEqual(['/login', '/register'])
+    localStorage.clear()
   })
 
   it('syncs data-signed-in on [data-player-dock] and no-ops when absent', () => {
@@ -539,7 +581,11 @@ describe('initClientShell', () => {
     // Reverts to anonymous when /api/user/me returns { data: null }
     resolveFetch(jsonResponse({ data: null }))
     await vi.waitFor(() => {
-      expect(document.querySelector('details[data-account-menu]')).toBeNull()
+      expect(
+        document.querySelector(
+          'details[data-account-menu]:not([data-account-guest])'
+        )
+      ).toBeNull()
     })
     expect(document.getElementById('user-theme')).toBeNull()
     expect(
@@ -557,7 +603,11 @@ describe('initClientShell', () => {
       <img data-title-logo src="/light.png" data-dark-src="/dark.png" data-light-src="/light.png" />
     `
     document.dispatchEvent(new Event('astro:page-load'))
-    expect(document.querySelector('details[data-account-menu]')).toBeNull()
+    expect(
+      document.querySelector(
+        'details[data-account-menu]:not([data-account-guest])'
+      )
+    ).toBeNull()
     expect(
       document.querySelector<HTMLElement>('[data-player-dock]')?.dataset
         .signedIn

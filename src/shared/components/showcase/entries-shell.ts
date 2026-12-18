@@ -30,7 +30,8 @@ export const shellShowcaseEntries: readonly ShowcaseEntry[] = [
     slug: 'account-menu',
     title: 'AccountMenu',
     owner: 'shared',
-    summary: 'Header menu of a signed-in user: profile, theme and sign-out.',
+    summary:
+      'Header menu: a signed-in user, or the local profile of a visitor.',
     component: AccountMenu,
     fixture: {
       name: 'Hana Sato',
@@ -38,6 +39,7 @@ export const shellShowcaseEntries: readonly ShowcaseEntry[] = [
       returnTo: '/',
     },
     controls: [
+      { name: 'guest', label: 'Local profile (no account)', kind: 'boolean' },
       { name: 'name', label: 'Name', kind: 'text' },
       { name: 'email', label: 'Email', kind: 'text' },
       { name: 'avatar', label: 'Avatar', kind: 'text' },

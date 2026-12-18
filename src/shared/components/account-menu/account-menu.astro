@@ -8,12 +8,29 @@
  * A native `<details>` disclosure that opens without JavaScript; `./script`
  * closes it and signs out.
  */
-import { accountMenuEntries } from './entries'
-import { IconAdjustments, IconChevronDown, IconLogout2, IconMailCheck, IconPalette, IconUserEdit } from '@tabler/icons-react'
+import {
+  accountMenuEntries,
+  GUEST_NAME,
+  GUEST_NOTE,
+  guestAuthEntries,
+  guestMenuEntries,
+} from './entries'
+import {
+  IconAdjustments,
+  IconChevronDown,
+  IconLogin2,
+  IconLogout2,
+  IconMailCheck,
+  IconPalette,
+  IconUserEdit,
+  IconUserPlus,
+} from '@tabler/icons-react'
 
 interface Props {
-  name: string
-  email: string
+  /** Local profile of a visitor: no account, nothing to sign out of. */
+  guest?: boolean
+  name?: string
+  email?: string
   /** Picture; without one the initials are shown. */
   avatar?: string
   /** Page to come back to after changing something. */
@@ -22,7 +39,9 @@ interface Props {
   canVerifyEmail?: boolean
 }
 
-const { name, email, avatar, returnTo, canVerifyEmail = false } = Astro.props
+const { guest = false, avatar, returnTo, canVerifyEmail = false } = Astro.props
+const name = Astro.props.name ?? (guest ? GUEST_NAME : '')
+const email = guest ? GUEST_NOTE : (Astro.props.email ?? '')
 const initials = name
   .split(/\s+/)
   .slice(0, 2)
@@ -33,16 +52,21 @@ const ICONS = {
   palette: IconPalette,
   adjustments: IconAdjustments,
   mailCheck: IconMailCheck,
+  login2: IconLogin2,
+  userPlus: IconUserPlus,
 }
-const LINKS = accountMenuEntries(returnTo, canVerifyEmail).map((entry) => ({
-  ...entry,
-  icon: ICONS[entry.icon],
-}))
+const toLinks = (entries: ReturnType<typeof guestMenuEntries>) =>
+  entries.map((entry) => ({
+    ...entry,
+    icon: ICONS[entry.icon],
+  }))
+const LINKS = toLinks(guest ? guestMenuEntries() : accountMenuEntries(returnTo, canVerifyEmail))
+const AUTH_LINKS = guest ? toLinks(guestAuthEntries(returnTo)) : []
 const ITEM =
   'font-label text-on-surface hover:bg-surface-raised focus-visible:outline-focus flex min-h-11 w-full cursor-pointer items-center gap-3 px-4 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-wait disabled:opacity-50'
 ---
 
-<details data-account-menu class="group/account relative">
+<details data-account-menu data-account-guest={guest ? '' : undefined} class="group/account relative">
   <summary
     aria-label={`Account — ${name}`}
     class="border-border-strong text-on-surface-muted hover:border-on-surface hover:text-on-surface focus-visible:outline-focus rounded-editorial flex cursor-pointer list-none items-center gap-2 border-2 p-0.5 pr-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden"
@@ -77,10 +101,21 @@ const ITEM =
       }
     </ul>
     <div class="border-border border-t py-1">
-      <button type="button" data-sign-out class={ITEM}>
-        <IconLogout2 aria-hidden="true" className="text-on-surface-muted size-4.5" />
-        <span data-sign-out-label aria-live="polite">Sign out</span>
-      </button>
+      {
+        guest ? (
+          AUTH_LINKS.map(({ label, href, icon: LinkIcon }) => (
+            <a href={href} data-astro-reload class={ITEM}>
+              <LinkIcon aria-hidden="true" className="text-on-surface-muted size-4.5" />
+              {label}
+            </a>
+          ))
+        ) : (
+          <button type="button" data-sign-out class={ITEM}>
+            <IconLogout2 aria-hidden="true" className="text-on-surface-muted size-4.5" />
+            <span data-sign-out-label aria-live="polite">Sign out</span>
+          </button>
+        )
+      }
     </div>
   </div>
 </details>

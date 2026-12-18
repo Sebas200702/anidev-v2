@@ -8,6 +8,18 @@ import type { AccountMenuEntry } from './types'
 
 export type { AccountMenuEntry, AccountMenuIcon } from './types'
 
+/** Label of the local profile of someone who is not signed in. */
+export const GUEST_NAME = 'Guest'
+/** Line under the name of a local profile. */
+export const GUEST_NOTE = 'Saved on this device'
+
+/** Pages every menu offers, with or without an account. */
+const PREFERENCE_ENTRIES: readonly AccountMenuEntry[] = [
+  { label: 'Edit profile', href: '/preferences/profile', icon: 'userEdit' },
+  { label: 'Change theme', href: '/preferences/theme', icon: 'palette' },
+  { label: 'Preferences', href: '/preferences', icon: 'adjustments' },
+]
+
 /**
  * @param returnTo Page to come back to after verifying the email.
  * @param canVerifyEmail Adds the verify-email entry.
@@ -16,9 +28,7 @@ export const accountMenuEntries = (
   returnTo: string,
   canVerifyEmail: boolean
 ): readonly AccountMenuEntry[] => [
-  { label: 'Edit profile', href: '/preferences/profile', icon: 'userEdit' },
-  { label: 'Change theme', href: '/preferences/theme', icon: 'palette' },
-  { label: 'Preferences', href: '/preferences', icon: 'adjustments' },
+  ...PREFERENCE_ENTRIES,
   ...(canVerifyEmail
     ? [
         {
@@ -28,4 +38,25 @@ export const accountMenuEntries = (
         },
       ]
     : []),
+]
+
+/** Entries of the local profile menu of a visitor. */
+export const guestMenuEntries = (): readonly AccountMenuEntry[] =>
+  PREFERENCE_ENTRIES
+
+const authHref = (path: '/login' | '/register', returnTo: string): string =>
+  returnTo === '/'
+    ? path
+    : `${path}?callbackURL=${encodeURIComponent(returnTo)}`
+
+/** Sign in / Create account entries at the bottom of the local profile menu. */
+export const guestAuthEntries = (
+  returnTo: string
+): readonly AccountMenuEntry[] => [
+  { label: 'Sign in', href: authHref('/login', returnTo), icon: 'login2' },
+  {
+    label: 'Create account',
+    href: authHref('/register', returnTo),
+    icon: 'userPlus',
+  },
 ]

@@ -21,14 +21,13 @@ import { Isotipo } from '@components/logos'
 import { NavIcon } from '@components/nav-icon'
 import { QuickSearch } from '@components/quick-search'
 import { isEmailEnabled } from '@lib/email'
-import { IconLogin2, IconSearch } from '@tabler/icons-react'
+import { IconSearch } from '@tabler/icons-react'
 import { HEADER_FOCUS_RING, HEADER_NAV } from './constants'
 import HeaderUtilityStrip from './header-utility-strip.astro'
 
 const { pathname } = Astro.url
 const user = Astro.locals.user
 const currentPath = pathname + Astro.url.search
-const signInHref = `/login?callbackURL=${encodeURIComponent(currentPath)}`
 ---
 
 <script>
@@ -124,15 +123,7 @@ const signInHref = `/login?callbackURL=${encodeURIComponent(currentPath)}`
               canVerifyEmail={!user.emailVerified && isEmailEnabled()}
             />
           ) : (
-            <a
-              href={signInHref}
-              data-astro-reload
-              aria-label="Sign in"
-              class="button-primary transition-[padding] max-lg:p-2! group-data-[state=condensed]/header:p-2!"
-            >
-              <IconLogin2 className="size-4" aria-hidden="true" />
-              <span class="max-lg:hidden group-data-[state=condensed]/header:hidden">Sign in</span>
-            </a>
+            <AccountMenu guest returnTo={currentPath} />
           )
         }
       </div>
