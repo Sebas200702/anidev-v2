@@ -8,21 +8,18 @@
  * 1-based index per (type, size, source) group over the whole anime, never per page.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { expectStaleCacheWiring } from '@shared/__tests__/helpers/stale-cache'
-import { asStaleCacheMock } from '@shared/__tests__/helpers/cache-mock'
-import * as cacheModule from '@lib/cache'
 import { CacheTtl } from '@lib/cache/config'
 import { ErrorCodes } from '@shared/errors/codes'
 
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.computeOnlyStaleCacheModule()
-  )
-)
-const cache = asStaleCacheMock(cacheModule)
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: vi.fn(async () => null),
+  cacheSet: vi.fn(async () => undefined),
+  cacheDel: vi.fn(async () => undefined),
+}))
+const { cacheGet, cacheSet } = await import('@lib/cache/cache-primitives')
 
 const { getMedia, getAnime } = vi.hoisted(() => ({
   getMedia: vi.fn(),
@@ -203,11 +200,15 @@ describe('animeMediaService cache wiring', () => {
 
     await animeMediaService.getMediaPage({ malId: 1, page: 1, limit: 24 })
 
-    await expectStaleCacheWiring(cache.withStaleCache, cache, {
-      key: 'anime:media:1',
+    expect(cacheGet).toHaveBeenCalledWith('anime:media:1')
+    expect(cacheSet).toHaveBeenCalledWith('anime:media:1', expect.any(Array), {
       ttlSeconds: CacheTtl.Long,
-      staleTtlSeconds: CacheTtl.Stale,
     })
+    expect(cacheSet).toHaveBeenCalledWith(
+      'anime:media:1:stale',
+      expect.any(Array),
+      { ttlSeconds: CacheTtl.Stale }
+    )
   })
 })
 

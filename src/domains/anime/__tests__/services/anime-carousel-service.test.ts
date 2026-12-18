@@ -3,7 +3,7 @@
  *
  * @module domains/anime/__tests__/services/anime-carousel-service
  * @remarks
- * `withCache` is mocked to run through; the cache, eligibility repository,
+ * The cache wrapper runs through; the eligibility repository,
  * batched fan-outs, and mapper are mocked. Proves that each call draws a
  * theme (genre ± years), caches the pool per theme, relaxes a thin theme,
  * and samples the slides outside the cache so every reload differs.
@@ -13,20 +13,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache', () => ({
-  withCache: async (opts: {
-    key: string
-    getCache: () => Promise<unknown>
-    setCache: (k: string, v: unknown) => Promise<unknown>
-    compute: () => Promise<unknown>
-  }) => {
-    const cached = await opts.getCache()
-    if (cached !== null) return cached
-    const value = await opts.compute()
-    await opts.setCache(opts.key, value)
-    return value
-  },
-}))
 
 const { cacheGet, cacheSet, cacheKey } = vi.hoisted(() => ({
   cacheGet: vi.fn(),
@@ -34,7 +20,22 @@ const { cacheGet, cacheSet, cacheKey } = vi.hoisted(() => ({
   cacheKey: vi.fn(),
 }))
 vi.mock('@anime/cache/anime-carousel', () => ({
-  animeCarouselCache: { key: cacheKey, get: cacheGet, set: cacheSet },
+  animeCarouselCache: {
+    key: cacheKey,
+    get: cacheGet,
+    set: cacheSet,
+    wrap: async (
+      criteria: unknown,
+      compute: () => Promise<unknown>
+    ): Promise<unknown> => {
+      cacheKey(criteria)
+      const cached = await cacheGet(criteria)
+      if (cached !== null) return cached
+      const value = await compute()
+      await cacheSet(criteria, value)
+      return value
+    },
+  },
 }))
 
 const { getPopularWithMedia, getGenresByAnimeIds } = vi.hoisted(() => ({

@@ -3,7 +3,7 @@
  *
  * @module domains/anime/__tests__/services/anime-full-service
  * @remarks
- * Exercises the compute pipeline in isolation ({@link withStaleCache} mocked to run `compute`).
+ * Exercises the compute pipeline in isolation (the cache wrapper mocked to run `compute`).
  * Covers the not-found path, parallel fan-out into the full mapper, and propagation of the music
  * stale flag into the result. Follows the repo TDD/unit-test layout.
  */
@@ -18,27 +18,16 @@ const { runCompute, cachedValue, isDegraded } = vi.hoisted(() => ({
   cachedValue: vi.fn(() => ({ malId: 5114 })),
   isDegraded: vi.fn(async () => false),
 }))
-vi.mock('@lib/cache', async () => {
-  const { runStaleCacheLifecycle, staleCacheModule } = await import(
-    '@shared/__tests__/helpers/cache-mock'
-  )
-  return staleCacheModule(async (opts) => {
-    if (runCompute()) return runStaleCacheLifecycle(opts)
-    await opts.getCache()
-    await opts.getStaleCache(opts.staleKey)
-    return { value: cachedValue(), isStale: false }
-  })
-})
-vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Medium: 2 } }))
 const { markDegraded, clearDegraded } = vi.hoisted(() => ({
   markDegraded: vi.fn(),
   clearDegraded: vi.fn(),
 }))
 vi.mock('@anime/cache/anime-full', () => ({
   animeFullCache: {
-    key: () => 'k',
-    get: vi.fn(),
-    set: vi.fn(),
+    wrapStale: async (_malId: number, compute: () => Promise<unknown>) =>
+      runCompute()
+        ? { value: await compute(), isStale: false }
+        : { value: cachedValue(), isStale: false },
     markDegraded,
     clearDegraded,
     isDegraded: isDegraded,

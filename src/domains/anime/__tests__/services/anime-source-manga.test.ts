@@ -11,18 +11,12 @@ vi.mock('@config/env', () => ({
 }))
 
 const store = new Map<string, unknown>()
-vi.mock('@lib/cache', async () => {
-  const { withCache } = await vi.importActual<
-    typeof import('@lib/cache/cache-store')
-  >('@lib/cache/cache-store')
-  return {
-    withCache,
-    cacheGet: async (key: string) => store.get(key) ?? null,
-    cacheSet: async (key: string, value: unknown) => {
-      store.set(key, value)
-    },
-  }
-})
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: async (key: string) => store.get(key) ?? null,
+  cacheSet: async (key: string, value: unknown) => {
+    store.set(key, value)
+  },
+}))
 
 const findSourceManga = vi.fn()
 vi.mock('@anime/repositories/anime-source-manga', () => ({

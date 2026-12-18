@@ -8,7 +8,6 @@ import {
   animeSourceMangaRepository,
   type SourceManga,
 } from '@anime/repositories/anime-source-manga'
-import { withCache } from '@lib/cache'
 
 /**
  * Read-through cache over {@link animeSourceMangaRepository}.
@@ -25,14 +24,9 @@ export const animeSourceMangaService = {
    * @throws {InfraError} On database failure
    */
   async findSourceManga(animeId: number): Promise<SourceManga | null> {
-    const entry = await withCache({
-      key: animeSourceMangaCache.key(animeId),
-      getCache: () => animeSourceMangaCache.get(animeId),
-      setCache: (_, value) => animeSourceMangaCache.set(animeId, value),
-      compute: async () => {
-        const manga = await animeSourceMangaRepository.findSourceManga(animeId)
-        return { mangaId: manga?.malId ?? null, title: manga?.title }
-      },
+    const entry = await animeSourceMangaCache.wrap(animeId, async () => {
+      const manga = await animeSourceMangaRepository.findSourceManga(animeId)
+      return { mangaId: manga?.malId ?? null, title: manga?.title }
     })
     return entry.mangaId === null || entry.title === undefined
       ? null

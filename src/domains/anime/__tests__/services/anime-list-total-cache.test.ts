@@ -14,36 +14,12 @@ vi.mock('@config/env', () => ({
 }))
 
 const store = vi.hoisted(() => new Map<string, unknown>())
-vi.mock('@lib/cache', async () => {
-  const { stableStringify } = await import('@lib/cache/stable-stringify')
-  const { CacheKeyPrefix, CacheTtl } = await import('@lib/cache/config')
-  return {
-    stableStringify,
-    CacheKeyPrefix,
-    CacheTtl,
-    cacheGet: async (key: string) => store.get(key) ?? null,
-    cacheSet: async (key: string, value: unknown) => {
-      store.set(key, value)
-    },
-    withStaleCache: async (o: {
-      getCache: () => Promise<unknown>
-      setCache: (k: string, v: unknown) => Promise<unknown>
-      setStaleCache: (k: string, v: unknown) => Promise<unknown>
-      compute: () => Promise<unknown>
-      key: string
-      staleKey: string
-    }) => {
-      const hit = await o.getCache()
-      if (hit !== null && hit !== undefined) {
-        return { value: hit, isStale: false }
-      }
-      const value = await o.compute()
-      await o.setCache(o.key, value)
-      await o.setStaleCache(o.staleKey, value)
-      return { value, isStale: false }
-    },
-  }
-})
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: async (key: string) => store.get(key) ?? null,
+  cacheSet: async (key: string, value: unknown) => {
+    store.set(key, value)
+  },
+}))
 
 const { getAnimeList, getAnimeListCount } = vi.hoisted(() => ({
   getAnimeList: vi.fn(),

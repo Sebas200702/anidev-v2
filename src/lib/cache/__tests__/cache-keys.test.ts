@@ -16,11 +16,10 @@ const { cacheGet, cacheSet } = vi.hoisted(() => ({
   cacheGet: vi.fn(),
   cacheSet: vi.fn(),
 }))
-vi.mock('@lib/cache', () => ({
+vi.mock('@lib/cache/cache-primitives', () => ({
   cacheGet,
   cacheSet,
   cacheDel: vi.fn(),
-  withStaleCache: vi.fn(),
 }))
 
 const { CacheKeyPrefix } = await import('@lib/cache/config')
@@ -28,7 +27,8 @@ const { animeFullCache } = await import('@anime/cache/anime-full')
 const { animeCharacterCache } = await import('@anime/cache/anime-character')
 const { animeStaffCache } = await import('@anime/cache/anime-staff')
 const { animeDetailsCache } = await import('@anime/cache/anime')
-const { animeListCache } = await import('@anime/cache/anime-list')
+const { animeListCache, animeListTotalCache, animeListItemsCache } =
+  await import('@anime/cache/anime-list')
 const { animeTimelineCache } = await import('@anime/cache/anime-timeline')
 const { animeCarouselCache } = await import('@anime/cache/anime-carousel')
 const { animeFeatureCache } = await import('@anime/cache/anime-feature')
@@ -53,8 +53,11 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
     expect(animeListCache.key({ page: 1 } as never)).toMatch(
       /^anime:list:v5:\{/
     )
-    expect(animeListCache.totalKey({ page: 1 } as never)).toMatch(
+    expect(animeListTotalCache.key({ page: 1 } as never)).toMatch(
       /^anime:list:v5:total:\{/
+    )
+    expect(animeListItemsCache.key({ page: 1 } as never)).toMatch(
+      /^anime:list:v5:\{.*\}:items$/
     )
     expect(animeCarouselCache.key({})).toBe(
       'anime:carousel:pool:v2:gany:yany-now'

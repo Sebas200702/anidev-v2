@@ -30,3 +30,9 @@ export { redis } from './client'
 export { singleFlight } from './single-flight'
 export { stableStringify } from './stable-stringify'
 export { CacheKeyPrefix, CacheTtl } from './config'
+export { defineCache } from './define-cache'
+export type {
+  CacheDefinition,
+  KeyedCacheConfig,
+  PrefixedCacheConfig,
+} from './define-cache-types'

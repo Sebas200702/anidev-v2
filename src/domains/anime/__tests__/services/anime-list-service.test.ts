@@ -12,19 +12,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.staleCacheModule()
-  )
-)
-vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Medium: 2 } }))
-vi.mock('@anime/cache/anime-list', () => ({
-  animeListCache: {
-    key: () => 'k',
-    totalKey: () => 'tk',
-    get: vi.fn(),
-    set: vi.fn(),
-  },
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: vi.fn(async () => null),
+  cacheSet: vi.fn(async () => undefined),
+  cacheDel: vi.fn(async () => undefined),
 }))
 vi.mock('@anime/mappers/anime-filters', () => ({
   mapAnimeFilters: (p: Record<string, unknown>) => ({ ...p, mapped: true }),
