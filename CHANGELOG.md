@@ -3,6 +3,24 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.63.0](https://github.com/Sebas200702/anidev-v2/compare/v0.62.0...v0.63.0) (2026-12-18)
+
+### Features
+
+- **streaming:** warm the CDN with a full mp4 copy and serve it once cached ([e0edadd](https://github.com/Sebas200702/anidev-v2/commit/e0edadd5e7ddc012724add509600e37482c86722))
+
+### Styles
+
+- **docs:** format the changed docs with Biome ([dfa14ef](https://github.com/Sebas200702/anidev-v2/commit/dfa14ef38a57f47a6f07efcbdcaa7376ac6e4719))
+
+### Documentation
+
+- **roadmap:** refresh the status and set the next priorities ([ffa9f33](https://github.com/Sebas200702/anidev-v2/commit/ffa9f33308bfe6057fb589910b12a9cf5d57ce20))
+- align the stack description with the code ([49c05f4](https://github.com/Sebas200702/anidev-v2/commit/49c05f49590d7f57337f27e7e2fbaad3798d4111))
+- credit both creators in the license and the README ([38d4dff](https://github.com/Sebas200702/anidev-v2/commit/38d4dffa9336f837b58bd1236077bcba6d6e9302))
+- fix the remaining stale stack and party notes ([4157f5e](https://github.com/Sebas200702/anidev-v2/commit/4157f5edf443dbcd1499d55c64c596f7f67432cc))
+- **readme:** restyle the README with the app's visual language ([7ae533b](https://github.com/Sebas200702/anidev-v2/commit/7ae533be627ceab8cbdfa4521dca4dae71c241a4))
+
 ## [0.62.0](https://github.com/Sebas200702/anidev-v2/compare/v0.61.0...v0.62.0) (2026-12-18)
 
 ### Features
