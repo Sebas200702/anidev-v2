@@ -41,6 +41,13 @@ describe('animeSequelRepository.getDirectSequel', () => {
     expect(text()).toContain('NOT a.is_adult')
   })
 
+  it('joins the first episode so its title and thumbnail id come along', async () => {
+    execute.mockResolvedValue({ rows: [] })
+    await animeSequelRepository.getDirectSequel(1)
+    expect(text()).toContain('LEFT JOIN episode e')
+    expect(text()).toContain('e.number = 1')
+  })
+
   it('wraps a database failure', async () => {
     execute.mockImplementation(() => {
       throw new Error('down')

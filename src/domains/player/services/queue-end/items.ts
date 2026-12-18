@@ -13,6 +13,9 @@ import {
 interface Title {
   malId: number
   title: string
+  artworkUrl?: string
+  episodeTitle?: string
+  episodeImageUrl?: string
 }
 
 /** A chapter known only by its number: the reader finds the source on open. */
@@ -28,11 +31,14 @@ const firstOf = (kind: 'episode' | 'manga', row: Title, language: string) =>
         number: 1,
         title: String(row.title),
         language,
+        artworkUrl: row.artworkUrl,
       })
     : createEpisodeQueueItem({
         malId: Number(row.malId),
         number: 1,
+        title: row.episodeTitle,
         animeTitle: String(row.title),
+        artworkUrl: row.episodeImageUrl || row.artworkUrl,
       })
 
 /** The items a "similar" answer stands for. */

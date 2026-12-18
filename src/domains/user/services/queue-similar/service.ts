@@ -10,27 +10,27 @@
  */
 import { db } from '@db/client'
 import { anime } from '@db/schemas/anime'
+import { episode } from '@db/schemas/episode'
 import { animeMusic } from '@db/schemas/anime-entity-relations'
 import { animeGenre } from '@db/schemas/anime-taxonomy-relations'
 import { manga } from '@db/schemas/manga'
 import { mangaGenre } from '@db/schemas/manga-relations'
 import { music } from '@db/schemas/music'
 import { findTracksBySimilarAnime } from '@music/repositories/for-you'
+import {
+  type QueueTitle,
+  toAnimeQueueTitle,
+  toMangaQueueTitle,
+} from '@user/services/queue-next/artwork'
 import { cachedQueueAnswer } from '@user/services/queue-next/cache'
 import { dbError } from '@shared/errors/db-errors'
 import { and, desc, eq, inArray, ne, sql } from 'drizzle-orm'
 
 /** An anime with the genres of another one. */
-export interface SimilarAnime {
-  malId: number
-  title: string
-}
+export type SimilarAnime = QueueTitle
 
 /** A manga with the genres of another one. */
-export interface SimilarManga {
-  malId: number
-  title: string
-}
+export type SimilarManga = QueueTitle
 
 /** A song of an anime with the genres of the one the last song came from. */
 export interface SimilarTrack {
@@ -51,9 +51,15 @@ const loadAnime = async (malId: number): Promise<SimilarAnime[]> => {
         malId: anime.malId,
         title: anime.title,
         score: anime.score,
+        episodeId: episode.id,
+        episodeTitle: episode.title,
       })
       .from(animeGenre)
       .innerJoin(anime, eq(anime.malId, animeGenre.animeId))
+      .leftJoin(
+        episode,
+        and(eq(episode.animeId, anime.malId), eq(episode.number, 1))
+      )
       .where(
         and(
           inArray(animeGenre.genreId, shared),
@@ -63,7 +69,7 @@ const loadAnime = async (malId: number): Promise<SimilarAnime[]> => {
       )
       .orderBy(sql`${anime.score} desc nulls last`, desc(anime.malId))
       .limit(MAX)
-      .then((rows) => rows.map(({ malId, title }) => ({ malId, title })))
+      .then((rows) => rows.map(toAnimeQueueTitle))
   } catch (error) {
     throw dbError('[QUEUE_SIMILAR_ANIME]', { malId }, error)
   }
@@ -92,7 +98,7 @@ const loadManga = async (malId: number): Promise<SimilarManga[]> => {
       )
       .orderBy(sql`${manga.score} desc nulls last`, desc(manga.malId))
       .limit(MAX)
-      .then((rows) => rows.map(({ malId, title }) => ({ malId, title })))
+      .then((rows) => rows.map(toMangaQueueTitle))
   } catch (error) {
     throw dbError('[QUEUE_SIMILAR_MANGA]', { malId }, error)
   }

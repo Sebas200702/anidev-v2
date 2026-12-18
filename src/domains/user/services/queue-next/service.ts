@@ -10,27 +10,28 @@
  */
 import { animeSequelRepository } from '@anime/repositories/anime-sequel'
 import { mangaSequelRepository } from '@manga/repositories/manga-sequel'
+import {
+  type QueueTitle,
+  toAnimeQueueTitle,
+  toMangaQueueTitle,
+} from './artwork'
 import { cachedQueueAnswer } from './cache'
 
 /** The title that continues another one. */
-export interface NextTitle {
-  malId: number
-  title: string
-}
-
-const pick = (row: NextTitle | null): NextTitle | null =>
-  row && { malId: row.malId, title: row.title }
+export type NextTitle = QueueTitle
 
 export const queueNextService = {
   /** The sequel of `malId`, or `null`. */
   forAnime: (malId: number): Promise<NextTitle | null> =>
-    cachedQueueAnswer('queueNext', 'anime', malId, async () =>
-      pick(await animeSequelRepository.getDirectSequel(malId))
-    ),
+    cachedQueueAnswer('queueNext', 'anime', malId, async () => {
+      const row = await animeSequelRepository.getDirectSequel(malId)
+      return row && toAnimeQueueTitle(row)
+    }),
 
   /** The sequel of the manga `malId`, or `null`. */
   forManga: (malId: number): Promise<NextTitle | null> =>
-    cachedQueueAnswer('queueNext', 'manga', malId, async () =>
-      pick(await mangaSequelRepository.getDirectSequel(malId))
-    ),
+    cachedQueueAnswer('queueNext', 'manga', malId, async () => {
+      const row = await mangaSequelRepository.getDirectSequel(malId)
+      return row && toMangaQueueTitle(row)
+    }),
 }

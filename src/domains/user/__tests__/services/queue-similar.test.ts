@@ -63,12 +63,34 @@ beforeEach(() => {
 describe('queueSimilarService.forAnime', () => {
   it('answers the id and title of each anime, nothing else', async () => {
     m.queue.push([
-      { malId: 9, title: 'Naruto', score: 8.1 },
-      { malId: 4, title: 'Bleach', score: 7.9 },
+      {
+        malId: 9,
+        title: 'Naruto',
+        score: 8.1,
+        episodeId: 70,
+        episodeTitle: 'Homecoming',
+      },
+      {
+        malId: 4,
+        title: 'Bleach',
+        score: 7.9,
+        episodeId: null,
+        episodeTitle: null,
+      },
     ])
     await expect(queueSimilarService.forAnime(21)).resolves.toEqual([
-      { malId: 9, title: 'Naruto' },
-      { malId: 4, title: 'Bleach' },
+      {
+        malId: 9,
+        title: 'Naruto',
+        artworkUrl: '/media/anime/9/poster/large?source=myanimelist',
+        episodeTitle: 'Homecoming',
+        episodeImageUrl: '/media/episode/70/thumbnail',
+      },
+      {
+        malId: 4,
+        title: 'Bleach',
+        artworkUrl: '/media/anime/4/poster/large?source=myanimelist',
+      },
     ])
   })
 
@@ -82,7 +104,11 @@ describe('queueSimilarService.forManga', () => {
   it('answers the id and title of each manga, nothing else', async () => {
     m.queue.push([{ malId: 11, title: 'Vagabond', score: 9 }])
     await expect(queueSimilarService.forManga(2)).resolves.toEqual([
-      { malId: 11, title: 'Vagabond' },
+      {
+        malId: 11,
+        title: 'Vagabond',
+        artworkUrl: '/media/manga/11/cover/large',
+      },
     ])
   })
 
@@ -97,8 +123,16 @@ describe('queueSimilarService cache', () => {
     m.queue.push([{ malId: 11, title: 'Vagabond', score: 9 }])
     await queueSimilarService.forManga(2)
     expect(m.cacheSet).toHaveBeenCalledWith(
-      'queue:similar:v1:manga:2',
-      { value: [{ malId: 11, title: 'Vagabond' }] },
+      'queue:similar:v2:manga:2',
+      {
+        value: [
+          {
+            malId: 11,
+            title: 'Vagabond',
+            artworkUrl: '/media/manga/11/cover/large',
+          },
+        ],
+      },
       { ttlSeconds: 300 }
     )
   })

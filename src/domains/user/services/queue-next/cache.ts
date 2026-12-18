@@ -3,7 +3,7 @@
  *
  * @module domains/user/services/queue-next/cache
  * @remarks
- * **Key format:** `queue:next:v1:{kind}:{id}` / `queue:similar:v1:{kind}:{id}`
+ * **Key format:** `queue:next:v{n}:{kind}:{id}` / `queue:similar:v{n}:{kind}:{id}`
  * (versions from `CACHE_VERSIONS`). The endpoints are public and cost a
  * database query per call, so repeated calls for one title reuse the answer
  * for {@link CacheTtl.VeryShort} seconds. An answer of "nothing" is cached too:

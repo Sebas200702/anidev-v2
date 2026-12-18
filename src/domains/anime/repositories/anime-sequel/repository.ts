@@ -11,6 +11,10 @@ import { sql } from 'drizzle-orm'
 export type SequelRow = {
   malId: number
   title: string
+  /** Surrogate id of episode 1, `null` while the catalog has none. */
+  episodeId: number | null
+  /** Title of episode 1, `null` while the catalog has none. */
+  episodeTitle: string | null
 }
 
 /**
@@ -41,9 +45,11 @@ export const animeSequelRepository = {
           SELECT r.anime_id FROM anime_relation r
           WHERE r.related_anime_id = ${malId} AND r.relation_type = 'Prequel'
         )
-        SELECT a.mal_id AS "malId", a.title AS "title"
+        SELECT a.mal_id AS "malId", a.title AS "title",
+               e.id AS "episodeId", e.title AS "episodeTitle"
         FROM links l
         INNER JOIN anime a ON a.mal_id = l.sequel_id
+        LEFT JOIN episode e ON e.anime_id = a.mal_id AND e.number = 1
         WHERE NOT a.is_adult AND a.mal_id <> ${malId}
         ORDER BY a.aired_from ASC NULLS LAST, a.year ASC NULLS LAST, a.mal_id ASC
         LIMIT 1
