@@ -14,17 +14,17 @@ documentation, with no behavior delta.
 
 ## Tasks
 
-| ID  | Specs  | Task                                                                                         | Route  | Commit   |
-| --- | ------ | -------------------------------------------------------------------------------------------- | ------ | -------- |
-| T0  | S1     | Strategy document, this feature document and the roadmap entry                               | inline | f9df175f |
-| T1  | S1     | Model evaluation: query set, recall@1 / recall@10 for the candidate models, licence check    | —      | —        |
-| T2  | S3     | PostgreSQL image with pgvector (dev, CI, production) and the `vector` extension migration    | —      | —        |
-| T3  | S2, S3 | `anime_media_embedding` schema and HNSW index; mirror in the scraper                         | —      | —        |
-| T4  | S2     | Scraper `imageEmbedding` source: task generator, ONNX inference on CPU, upsert               | —      | —        |
-| T5  | S2, S3 | `POST /api/search/image`: validation, vector query, cards, rate limit, parental floor        | —      | —        |
-| T6  | S2     | Client: image panel in search, Web Worker inference, CSP and client-budget changes           | —      | —        |
-| T7  | S1     | Gate, parity test, E2E and resource readings on the VPS                                      | —      | —        |
-| T8  | S4     | Episodes: index `episode_media` thumbnails with the same pipeline (after T1–T7)              | —      | —        |
+| ID  | Specs  | Task                                                                                      | Route  | Commit   |
+| --- | ------ | ----------------------------------------------------------------------------------------- | ------ | -------- |
+| T0  | S1     | Strategy document, this feature document and the roadmap entry                            | inline | f9df175f |
+| T1  | S1     | Model evaluation: query set, recall@1 / recall@10 for the candidate models, licence check | —      | —        |
+| T2  | S3     | PostgreSQL image with pgvector (dev, CI, production) and the `vector` extension migration | —      | —        |
+| T3  | S2, S3 | `anime_media_embedding` schema and HNSW index; mirror in the scraper                      | —      | —        |
+| T4  | S2     | Scraper `imageEmbedding` source: task generator, ONNX inference on CPU, upsert            | —      | —        |
+| T5  | S2, S3 | `POST /api/search/image`: validation, vector query, cards, rate limit, parental floor     | —      | —        |
+| T6  | S2     | Client: image panel in search, Web Worker inference, CSP and client-budget changes        | —      | —        |
+| T7  | S1     | Gate, parity test, E2E and resource readings on the VPS                                   | —      | —        |
+| T8  | S4     | Episodes: index `episode_media` thumbnails with the same pipeline (after T1–T7)           | —      | —        |
 
 ## Log
 

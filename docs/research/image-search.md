@@ -23,12 +23,12 @@ The browser computes the image embedding; the server only compares vectors.
 The stack uses about 20 % of the CPU and 2.5 GB of RAM today (reported by the owner). Estimated
 additions:
 
-| Piece                                             | RAM                        | CPU                        |
-| ------------------------------------------------- | -------------------------- | -------------------------- |
-| Inference per search                              | none on the VPS (browser)  | none on the VPS            |
-| HNSW index, `halfvec(384)`, about 150 000 images  | about 200 MB of page cache | 1 to 5 ms per query        |
-| Initial indexing (ONNX on CPU, 2 threads)         | about 400 MB while it runs | about 2 h on 2 cores, once |
-| Incremental indexing                              | same, minutes per day      | low                        |
+| Piece                                            | RAM                        | CPU                        |
+| ------------------------------------------------ | -------------------------- | -------------------------- |
+| Inference per search                             | none on the VPS (browser)  | none on the VPS            |
+| HNSW index, `halfvec(384)`, about 150 000 images | about 200 MB of page cache | 1 to 5 ms per query        |
+| Initial indexing (ONNX on CPU, 2 threads)        | about 400 MB while it runs | about 2 h on 2 cores, once |
+| Incremental indexing                             | same, minutes per day      | low                        |
 
 The 150 000 figure assumes about 30 000 anime with up to 5 images each. The result is about 3 GB
 in normal use, so **no VPS upgrade is needed for this delivery**. Reasons to revisit that:
@@ -44,14 +44,14 @@ becomes relevant when one index passes about 1 million vectors.
 
 ## 3. Decisions
 
-| Topic          | Decision                                         | Reason                                                                                       |
-| -------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| First scope    | Anime only                                       | Smallest slice that validates the model, the index and the API                               |
-| Index          | `pgvector` in PostgreSQL                         | Specialised HNSW index, no vectors held in the app's memory, room to grow                    |
-| Episodes       | Thumbnails from `episode_media`, in a later step | Video is not on the VPS (D8); a thumbnail per episode gives an approximate match at no cost  |
-| Inference      | Browser (WASM, WebGPU when present)              | The VPS pays nothing per search                                                              |
-| Staff          | Text search only                                 | Identifying real people by face is biometric processing with strong legal limits             |
-| Episode frames | Not planned                                      | Needs the video files and the right to process them                                          |
+| Topic          | Decision                                         | Reason                                                                                      |
+| -------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| First scope    | Anime only                                       | Smallest slice that validates the model, the index and the API                              |
+| Index          | `pgvector` in PostgreSQL                         | Specialised HNSW index, no vectors held in the app's memory, room to grow                   |
+| Episodes       | Thumbnails from `episode_media`, in a later step | Video is not on the VPS (D8); a thumbnail per episode gives an approximate match at no cost |
+| Inference      | Browser (WASM, WebGPU when present)              | The VPS pays nothing per search                                                             |
+| Staff          | Text search only                                 | Identifying real people by face is biometric processing with strong legal limits            |
+| Episode frames | Not planned                                      | Needs the video files and the right to process them                                         |
 
 Alternatives weighed for the index: vectors as `bytea` scanned in the app's memory (lowest
 maintenance, but the app holds the index and burns CPU per search), and an index downloaded by
