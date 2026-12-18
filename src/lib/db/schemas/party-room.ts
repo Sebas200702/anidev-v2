@@ -12,7 +12,6 @@
  * projection.
  *
  * @see {@link module:lib/db/schemas/party-member} members
- * @see {@link module:lib/db/schemas/party-relations} relations
  */
 import { sql } from 'drizzle-orm'
 import {
