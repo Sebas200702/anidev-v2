@@ -5,7 +5,9 @@
  * @remarks
  * A tiny external store: the notice component subscribes to it. Nothing is
  * queued until {@link playPendingNext} runs (Play now or the countdown ending);
- * {@link cancelPendingNext} drops it and the player stops.
+ * {@link cancelPendingNext} drops it and the player stops. A notice that
+ * carries `timing` is driven by the playhead (shown before the episode ends):
+ * its owner plays it when the video ends, so it runs no timer of its own.
  */
 import type { dispatch } from '@player/commands'
 import { markAuto } from '@player/services/queue'
@@ -18,6 +20,10 @@ export interface PendingNext {
   /** Episode 1 or chapter 1 of the sequel. */
   items: MediaItem[]
   send: typeof dispatch
+  /** Set when the countdown follows the playhead instead of a timer. */
+  timing?: { seconds: number; remaining: number }
+  /** Called when the viewer cancels (not when it is only hidden). */
+  onCancel?: () => void
 }
 
 let pending: PendingNext | undefined
@@ -43,6 +49,20 @@ export const setPendingNext = (next: PendingNext): void => {
   set(next)
 }
 
+/** Shows or refreshes a playhead-driven notice. */
+export const schedulePendingNext = (
+  next: PendingNext,
+  timing: NonNullable<PendingNext['timing']>
+): void => {
+  const same = pending?.items[0]?.uid === next.items[0]?.uid
+  set({ ...(same && pending ? pending : next), timing })
+}
+
+/** Hides the notice without it counting as a cancel. */
+export const clearPendingNext = (): void => {
+  if (pending) set(undefined)
+}
+
 /** Queues the sequel and plays it. */
 export const playPendingNext = (): void => {
   const current = pending
@@ -54,5 +74,8 @@ export const playPendingNext = (): void => {
 
 /** Drops the notice: nothing is queued. */
 export const cancelPendingNext = (): void => {
-  if (pending) set(undefined)
+  const current = pending
+  if (!current) return
+  set(undefined)
+  current.onCancel?.()
 }

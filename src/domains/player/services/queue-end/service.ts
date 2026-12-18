@@ -70,6 +70,28 @@ const titleHref = (item: MediaItem): string | undefined => {
   return undefined
 }
 
+const ask = async <T>(
+  path: 'similar' | 'next',
+  item: MediaItem,
+  fetchJson: (url: string) => Promise<unknown>,
+  read: (body: unknown) => T
+): Promise<T | undefined> => {
+  const url = endpoint(path, item)
+  if (!url) return undefined
+  try {
+    return read(await fetchJson(url))
+  } catch {
+    // Nothing to offer is the same as stopping.
+    return undefined
+  }
+}
+
+/** The direct sequel of an episode or manga, ready to be announced. */
+export const findSequel = (
+  item: MediaItem,
+  fetchJson: (url: string) => Promise<unknown> = getJson
+) => ask('next', item, fetchJson, (body) => toNextNotice(item, body))
+
 /**
  * Applies the choice for the item that ended last.
  *
@@ -96,29 +118,18 @@ export const runQueueEnd = async (
     if (href) await go(href)
     return true
   }
-  const ask = async <T>(
-    path: 'similar' | 'next',
-    read: (body: unknown) => T
-  ): Promise<T | undefined> => {
-    const url = endpoint(path, item)
-    if (!url) return undefined
-    try {
-      return read(await fetchJson(url))
-    } catch {
-      // Nothing to offer is the same as stopping.
-      return undefined
-    }
-  }
   // A song has no season. The sequel waits for the viewer's go-ahead.
   if (onEnd === 'next' && item.kind !== 'music') {
-    const notice = await ask('next', (body) => toNextNotice(item, body))
+    const notice = await findSequel(item, fetchJson)
     if (notice) {
       announce({ ...notice, send })
       return true
     }
   }
   const items =
-    (await ask('similar', (body) => toSimilarItems(item, body))) ?? []
+    (await ask('similar', item, fetchJson, (body) =>
+      toSimilarItems(item, body)
+    )) ?? []
   if (items.length === 0) return false
   send({ type: 'enqueueMany', items: items.map(markAuto) })
   send({ type: 'next', reason: 'user' })

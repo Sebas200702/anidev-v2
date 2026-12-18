@@ -3,9 +3,11 @@
  */
 export {
   cancelPendingNext,
+  clearPendingNext,
   getPendingNext,
   playPendingNext,
+  schedulePendingNext,
   type PendingNext,
   subscribePendingNext,
 } from './pending'
-export { runQueueEnd } from './service'
+export { findSequel, runQueueEnd } from './service'

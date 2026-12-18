@@ -72,7 +72,7 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
       duration,
     })
 
-  useEpisodeQueueEnd(links, status)
+  useEpisodeQueueEnd(links, status, position, duration, session.chapters)
 
   const label = segment ? chapterLabel(segment.title) : undefined
   const action = segment

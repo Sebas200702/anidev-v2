@@ -5,10 +5,13 @@
  * @remarks
  * Connected to the pending sequel and to "Wait before an episode". The
  * countdown ending or Play now queues the sequel; Cancel or Escape stops.
+ * A notice with `timing` follows the playhead and its owner plays it.
  */
 import {
   cancelPendingNext,
+  clearPendingNext,
   getPendingNext,
+  type PendingNext,
   playPendingNext,
   subscribePendingNext,
 } from '@player/services/queue-end'
@@ -24,16 +27,19 @@ export interface QueueEndNoticeProps {
 }
 
 /** The countdown and card of a sequel that is waiting. */
-function PendingNotice({ title }: Readonly<{ title: string }>) {
+function PendingNotice({
+  title,
+  timing,
+}: Readonly<{ title: string; timing?: PendingNext['timing'] }>) {
   const waitSeconds = usePlayerStore((state) => state.prefs.queue.waitSeconds)
   const count = useCountdown(
     Math.max(waitSeconds, 1) * 1000,
-    true,
+    timing === undefined,
     playPendingNext
   )
   useEffect(() => {
-    if (waitSeconds === 0) playPendingNext()
-  }, [waitSeconds])
+    if (waitSeconds === 0 && timing === undefined) playPendingNext()
+  }, [waitSeconds, timing])
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') cancelPendingNext()
@@ -44,8 +50,8 @@ function PendingNotice({ title }: Readonly<{ title: string }>) {
   return (
     <NextSeasonCard
       title={title}
-      seconds={count.seconds}
-      remaining={count.remaining}
+      seconds={timing?.seconds ?? count.seconds}
+      remaining={timing?.remaining ?? count.remaining}
       waitSeconds={waitSeconds}
       onPlay={playPendingNext}
       onCancel={cancelPendingNext}
@@ -63,10 +69,10 @@ export function QueueEndNotice({ kind }: Readonly<QueueEndNoticeProps>) {
   // Leaving the player drops a sequel nobody confirmed.
   useEffect(
     () => () => {
-      if (getPendingNext()?.kind === kind) cancelPendingNext()
+      if (getPendingNext()?.kind === kind) clearPendingNext()
     },
     [kind]
   )
   if (pending?.kind !== kind) return null
-  return <PendingNotice title={pending.title} />
+  return <PendingNotice title={pending.title} timing={pending.timing} />
 }
