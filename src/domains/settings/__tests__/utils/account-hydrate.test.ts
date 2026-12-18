@@ -45,4 +45,20 @@ describe('account hydration of a cached page', () => {
 
     expect(document.getElementById('account-settings')).not.toBeNull()
   })
+
+  it('forgets the account when the shell turns anonymous', () => {
+    load(account)
+    document.dispatchEvent(
+      new CustomEvent(ACCOUNT_LOADED_EVENT, { detail: null })
+    )
+    expect(document.getElementById('account-settings')).toBeNull()
+
+    document.head.innerHTML = ''
+    document.dispatchEvent(new Event('astro:page-load'))
+    expect(document.getElementById('account-settings')).toBeNull()
+
+    const next = { userId: 'u2', hasLook: false, settings: null }
+    load(next)
+    expect(adopt).toHaveBeenLastCalledWith(next)
+  })
 })

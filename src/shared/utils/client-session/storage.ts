@@ -143,8 +143,16 @@ export const loadClientShell = (options?: {
       const body: unknown = await response.json()
       if (!isRecord(body)) return readCachedShell()
       if (body.data === null) {
+        // An expired session leaves its hint cookie behind: cached pages
+        // would keep showing the old account.
+        if (hasSessionHintCookie()) clearCachedShell()
         persistShell(null)
         hasFetched = true
+        if (typeof document !== 'undefined') {
+          document.dispatchEvent(
+            new CustomEvent(ACCOUNT_LOADED_EVENT, { detail: null })
+          )
+        }
         return null
       }
       if (isValidShellData(body.data)) {

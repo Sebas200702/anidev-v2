@@ -26,7 +26,12 @@ const addElement = (account: unknown) => {
 
 const onAccount = (event: Event) => {
   const { detail } = event as CustomEvent<unknown>
-  if (!detail) return
+  if (!detail) {
+    // Signed out: a later sign-in by client navigation must adopt its own.
+    current = undefined
+    document.getElementById(ACCOUNT_ELEMENT_ID)?.remove()
+    return
+  }
   current = detail
   // A page that came with its account (not cached) already took it.
   if (!addElement(detail)) return

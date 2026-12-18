@@ -75,7 +75,8 @@ const attempt = (task: () => Promise<void>) =>
 
 /** Sends what is pending now; for an account that arrived after the page. */
 export const syncAccountNow = (): void => {
-  syncAccountNow()
+  attempt(send)
+  attempt(sendLook)
 }
 
 /** Starts the sync on a page of a signed-in user; does nothing otherwise. */
