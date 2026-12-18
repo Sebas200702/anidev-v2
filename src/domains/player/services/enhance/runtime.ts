@@ -14,6 +14,7 @@ import {
   type FilterCapabilities,
   probeEnvironment,
 } from '@player/filters'
+import { useMemo } from 'react'
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
 import type { EnhanceStats } from './stats'
@@ -59,11 +60,23 @@ export const useEnhanceRuntime = <T>(
   selector: (state: EnhanceRuntime) => T
 ): T => useStore(enhanceStore, selector)
 
-/** Capabilities with Remote Playback applied, `null` before the check. */
-export const useEnhanceCaps = (): FilterCapabilities | null =>
-  useEnhanceRuntime((state) =>
-    state.caps ? applyRemotePlayback(state.caps, state.isRemote) : null
+/**
+ * Capabilities with Remote Playback applied, `null` before the check.
+ *
+ * @remarks
+ * `applyRemotePlayback` builds a new object while casting, so it must not run
+ * inside the store selector: a selector that returns a new reference on every
+ * call never settles and React stops it with "Maximum update depth exceeded"
+ * (#185). The raw slices are selected and the result is memoized.
+ */
+export const useEnhanceCaps = (): FilterCapabilities | null => {
+  const caps = useEnhanceRuntime((state) => state.caps)
+  const isRemote = useEnhanceRuntime((state) => state.isRemote)
+  return useMemo(
+    () => (caps ? applyRemotePlayback(caps, isRemote) : null),
+    [caps, isRemote]
   )
+}
 
 let pending: Promise<FilterCapabilities> | null = null
 
