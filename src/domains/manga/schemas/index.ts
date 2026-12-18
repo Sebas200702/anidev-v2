@@ -32,3 +32,4 @@ export {
   mangaChaptersResponseSchema,
   mangaChaptersStateSchema,
 } from './manga-chapters-schema'
+export { getMangaPageThumbSchema } from './manga-page-thumb-schema'

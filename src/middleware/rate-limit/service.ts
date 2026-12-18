@@ -15,6 +15,8 @@ import {
   REQUEST_LIMIT_WINDOW_SECONDS,
   MANGA_IMAGE_PATH,
   MANGA_IMAGE_RATE_LIMIT,
+  MANGA_PAGE_THUMB_PATH,
+  MANGA_THUMB_RATE_LIMIT,
   PARTY_PATH,
   PARTY_RATE_LIMIT,
   PASSWORD_STRENGTH_PATH,
@@ -132,6 +134,12 @@ export const resolveRateLimit = (
     return {
       keys: [`rl:stream-fail:${ip}`],
       limit: STREAM_FAILURE_RATE_LIMIT,
+    }
+  }
+  if (MANGA_PAGE_THUMB_PATH.test(pathname)) {
+    return {
+      keys: [`rl:manga-thumb:${ip}`],
+      limit: MANGA_THUMB_RATE_LIMIT,
     }
   }
   if (pathname.startsWith(MANGA_IMAGE_PATH)) {

@@ -28,6 +28,7 @@ export const HOME_SHELF_KEYS: readonly string[] = HOME_SHELF_LAYOUT.map(
 /** Every home section below the hero, in the order they have by default. */
 export const HOME_SECTION_KEYS: readonly string[] = [
   'spotlight',
+  'continue',
   'banner',
   'dossier',
   ...HOME_SHELF_KEYS,

@@ -39,6 +39,13 @@ export const MANGA_IMAGE_RATE_LIMIT = 600
 /** Manga page image: `GET /api/manga/image/:token`. */
 export const MANGA_IMAGE_PATH = '/api/manga/image/'
 /**
+ * Manga page thumbnails (`rl:manga-thumb:<ip>`): one redirect per "continue
+ * reading" card, apart from the image bucket because each can reach a provider.
+ */
+export const MANGA_THUMB_RATE_LIMIT = 120
+/** Manga page thumbnail redirect: `GET /api/manga/:malId/page-thumb`. */
+export const MANGA_PAGE_THUMB_PATH = /^\/api\/manga\/\d+\/page-thumb\/?$/
+/**
  * Party rooms (`rl:party:<ip>`): heartbeats, commands and SSE reconnects of
  * every member behind one address, apart from the general API budget.
  */

@@ -1,0 +1,1 @@
+export { mangaProgressRepository } from './repository'

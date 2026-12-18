@@ -12,11 +12,11 @@ import {
   APPEARANCE_KEY,
   SETTINGS_GROUPS,
   SETTINGS_KEYS,
-  SYNC_MODE_KEY,
   SYNCED_KEY,
 } from '@settings/constants'
 import type { AccountSettings } from '@settings/schemas'
 import { readGroup } from '@settings/utils/settings-store'
+import { isAccountSyncOn } from '@settings/utils/sync-mode'
 
 const DEBOUNCE_MS = 1500
 
@@ -53,7 +53,7 @@ const patch = (userId: string, body: string) =>
 
 const send = async () => {
   const account = getAccount()
-  if (!account || localStorage.getItem(SYNC_MODE_KEY) === 'off') return
+  if (!account || !isAccountSyncOn()) return
   const snapshot = takeSnapshot()
   if (snapshot === (localStorage.getItem(SYNCED_KEY) ?? '{}')) return
   const response = await patch(account.userId, `{"settings":${snapshot}}`)
