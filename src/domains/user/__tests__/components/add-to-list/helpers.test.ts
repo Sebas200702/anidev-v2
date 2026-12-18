@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   buildListRequest,
   getSubmitLabel,
+  isAskingListStatus,
   parseListResponse,
   readDefaultListStatus,
   submitListChange,
@@ -140,5 +141,13 @@ describe('readDefaultListStatus', () => {
   it('falls back to plan to watch when nothing valid is stored', () => {
     expect(readDefaultListStatus(() => undefined)).toBe('plan_to_watch')
     expect(readDefaultListStatus(() => 'nonsense')).toBe('plan_to_watch')
+  })
+})
+
+describe('isAskingListStatus', () => {
+  it('is on only for "Ask me"', () => {
+    expect(isAskingListStatus(() => 'ask')).toBe(true)
+    expect(isAskingListStatus(() => 'watching')).toBe(false)
+    expect(isAskingListStatus(() => undefined)).toBe(false)
   })
 })

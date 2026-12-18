@@ -5,7 +5,8 @@
  * @remarks
  * Appends items to the end of the queue with one `enqueueMany`. The reducer
  * skips resources that are already queued (and turns an auto-queued one into
- * a user item), so the caller only learns how many were new.
+ * a user item) unless the viewer allows repeats, so the caller only learns how
+ * many were added.
  */
 import type { MediaItem } from '@player/types'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -23,9 +24,10 @@ export const addToQueue = (items: readonly MediaItem[]): number => {
   const fresh = new Set(
     items.map((item) => item.resourceId).filter((id) => !known.has(id))
   )
+  const added = prefs.queue.allowRepeats ? items.length : fresh.size
   if (prefs.queue.addAs === 'next' && queue.order.length > 0) {
     // Each one goes right after the current item, so the first is sent last.
     for (const item of items.toReversed()) dispatch({ type: 'playNext', item })
   } else dispatch({ type: 'enqueueMany', items: [...items] })
-  return fresh.size
+  return added
 }

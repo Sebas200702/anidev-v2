@@ -50,6 +50,11 @@ export const readChosenListStatus = (
     ({ value }) => value === read(DEFAULT_STATUS_SETTING)
   )?.value
 
+/** Whether "New titles go to" is "Ask me": the viewer picks the status each time. */
+export const isAskingListStatus = (
+  read: (path: string) => unknown = readSetting
+): boolean => read(DEFAULT_STATUS_SETTING) === 'ask'
+
 /** Same as {@link readChosenListStatus}, with the default when none. */
 export const readDefaultListStatus = (
   read: (path: string) => unknown = readSetting

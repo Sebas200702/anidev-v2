@@ -40,7 +40,10 @@ import { createErrorResponse } from '@shared/http/create-api-response-util'
 export const GET: APIRoute = withZodValidation(mangaImageRequestSchema)(
   async ({ validated }) => {
     try {
-      return await mangaImageService.fetchImage(validated.params.token)
+      return await mangaImageService.fetchImage(
+        validated.params.token,
+        validated.query?.size
+      )
     } catch (error) {
       const { payload, headers } = createErrorResponse(error)
       return jsonResponse(payload, headers, payload.status)

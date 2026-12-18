@@ -55,6 +55,7 @@ const selectId = `list-status-${malId}`
         class:list={['font-label rounded-editorial border-border-strong bg-surface-raised text-on-surface focus-visible:outline-focus min-h-11.5 border-2 px-3 text-xs tracking-[0.18em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50', isMenu && 'w-full']}
         data-list-select
       >
+        <option value="" disabled hidden>Choose a status</option>
         {
           LIST_STATUS_OPTIONS.map(({ value, label }) => (
             <option value={value} selected={value === selected}>

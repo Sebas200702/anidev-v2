@@ -163,12 +163,38 @@ describe('manga session layout persistence', () => {
   })
 })
 
+describe('manga session layout per title', () => {
+  it('remembers the layout of each manga on its own', async () => {
+    const { session } = await setup()
+    session.controls.setReading({ mode: 'vertical', direction: 'ltr' })
+    expect(session.getTitleReading('1')).toEqual({
+      mode: 'vertical',
+      direction: 'ltr',
+    })
+    expect(session.getTitleReading('2')).toBeUndefined()
+  })
+
+  it('opens a title in the layout it remembers', async () => {
+    const source = new FixtureMangaSource()
+    const engine = new MangaReaderEngine({
+      source,
+      preloadImage: () => () => {},
+      readingFor: () => ({ mode: 'horizontal', direction: 'ltr' }),
+    })
+    await engine.load(item(), { signal: new AbortController().signal })
+    expect(engine.reading.state).toEqual({
+      mode: 'horizontal',
+      direction: 'ltr',
+    })
+  })
+})
+
 describe('manga session language persistence', () => {
   it('remembers the chosen language per manga', async () => {
     const { session } = await setup()
     await session.controls.switchLanguage('es')
     expect(session.getPreferredLanguage('1')).toBe('es')
-    expect(session.getPreferredLanguage('2')).toBeUndefined()
+    expect(session.getPreferredLanguage('2')).toBe('es-419')
   })
 
   it('survives a reload and opens the next chapter in that language', async () => {

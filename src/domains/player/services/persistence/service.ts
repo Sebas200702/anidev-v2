@@ -53,6 +53,10 @@ export const readPrefs = (): PlayerPrefs => {
   return stored === undefined ? DEFAULT_PREFS : sanitizePrefs(stored)
 }
 
+/** Whether choices are kept for each title (language and the like). */
+export const isRememberingTitles = (): boolean =>
+  readPrefs().controls.isRemembered
+
 /** Stores `prefs`. */
 export const writePrefs = (prefs: PlayerPrefs): void =>
   writeJson(() => localStorage, PREFS_STORAGE_KEY, prefs)

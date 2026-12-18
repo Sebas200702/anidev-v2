@@ -51,9 +51,12 @@ export const useNextChapterEnqueue = (
   const autoUpcoming = usePlayerStore((state) =>
     countAutoUpcoming(state.queue, selectCurrentItem(state))
   )
+  const isEnabled = usePlayerStore((state) =>
+    state.prefs.queue.autoNext.includes('manga')
+  )
   useEffect(() => {
     // The next page of chapters waits until the auto ones run low.
-    if (!isManga || !isTopUpDue(autoUpcoming)) return
+    if (!isEnabled || !isManga || !isTopUpDue(autoUpcoming)) return
     const { items, order } = playerStore.getState().queue
     const queuedResourceIds = order.flatMap((uid) =>
       items[uid] ? [items[uid].resourceId] : []
@@ -66,5 +69,5 @@ export const useNextChapterEnqueue = (
     })
     if (picked.length > 0)
       dispatch({ type: 'enqueueMany', items: picked.map(markAuto) })
-  }, [isManga, current, chapters, pageMangaId, autoUpcoming])
+  }, [isEnabled, isManga, current, chapters, pageMangaId, autoUpcoming])
 }

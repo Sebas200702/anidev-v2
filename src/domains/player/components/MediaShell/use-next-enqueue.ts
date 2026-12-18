@@ -22,8 +22,8 @@ const NO_UPCOMING: readonly UpcomingEpisode[] = []
 /**
  * While the dock on screen belongs to the current episode, queues the
  * episodes the page embedded right behind it as soon as the dock is known
- * (paused or playing: the list must come with the page, `prefs.video
- * .autoEnqueueNext`, on by default). The queue rule ignores an episode that
+ * (paused or playing: the list must come with the page, `prefs.queue
+ * .autoNext`, on by default). The queue rule ignores an episode that
  * is already queued, so the effect is safe to repeat.
  *
  * @param links - The dock's previous and next episode data
@@ -40,7 +40,9 @@ export const useNextEpisodeEnqueue = (
   upcoming: readonly UpcomingEpisode[] = NO_UPCOMING
 ): void => {
   const current = useCurrentItem()
-  const isEnabled = usePlayerStore((state) => state.prefs.video.autoEnqueueNext)
+  const isEnabled = usePlayerStore((state) =>
+    state.prefs.queue.autoNext.includes('episode')
+  )
   const autoUpcoming = usePlayerStore((state) =>
     countAutoUpcoming(state.queue, selectCurrentItem(state))
   )

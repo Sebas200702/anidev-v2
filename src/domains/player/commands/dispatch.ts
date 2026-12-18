@@ -37,6 +37,23 @@ const applyToStore = (command: PlayerCommand): void => {
   })
 }
 
+/** What the viewer adds on purpose may repeat; what the player adds may not. */
+const allowRepeatsIf = (
+  input: CommandInput,
+  isAllowed: boolean
+): CommandInput => {
+  if (!isAllowed) return input
+  if (input.type === 'enqueue' || input.type === 'playNext')
+    return input.item.origin === 'auto'
+      ? input
+      : { ...input, allowRepeats: true }
+  if (input.type === 'enqueueMany')
+    return input.items.some((item) => item.origin === 'auto')
+      ? input
+      : { ...input, allowRepeats: true }
+  return input
+}
+
 let stopRemote: () => void = () => {}
 let transport: QueueTransport = new LocalTransport(applyToStore)
 
@@ -62,7 +79,11 @@ export const resetTransport = (): void =>
  * dispatch({ type: 'playNow', item })
  */
 export const dispatch = (input: CommandInput): PlayerCommand => {
-  const command = createCommand(input, playerStore.getState().queue.revision)
+  const { queue, prefs } = playerStore.getState()
+  const command = createCommand(
+    allowRepeatsIf(input, prefs.queue.allowRepeats),
+    queue.revision
+  )
   transport.send(command)
   return command
 }

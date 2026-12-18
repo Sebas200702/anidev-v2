@@ -89,10 +89,10 @@ describe('completionThreshold', () => {
     )
   })
 
-  it('clamps it between 0.5 and 1', async () => {
+  it('clamps it between 0.7 and 1', async () => {
     await watchProgressService.upsert(
       'u1',
-      entry({ progressSeconds: 400, completionThreshold: 0.1 }) as never
+      entry({ progressSeconds: 600, completionThreshold: 0.1 }) as never
     )
     expect(progress.upsertWatchProgress).toHaveBeenLastCalledWith(
       'u1',

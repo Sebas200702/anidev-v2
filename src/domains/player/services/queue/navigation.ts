@@ -27,17 +27,18 @@ export const jumpTo = (state: QueueState, uid: string): QueueState => {
  * Advances to the next item.
  *
  * @param reason - `ended` (natural end) replays the item under `repeat: one`;
- * `user` skips it. At the end of the queue it wraps under `repeat: all` and
- * otherwise changes nothing.
+ * `user` skips it. At the end of the queue it wraps under `repeat: all` (or
+ * when `wrap` asks for it once) and otherwise changes nothing.
  */
 export const next = (
   state: QueueState,
-  reason: 'user' | 'ended'
+  reason: 'user' | 'ended',
+  wrap = false
 ): QueueState => {
   if (getCurrentUid(state) === undefined) return state
   if (reason === 'ended' && state.repeat === 'one') return restart(state)
   const isLast = state.cursor + 1 >= state.playOrder.length
-  if (isLast && state.repeat !== 'all') return state
+  if (isLast && state.repeat !== 'all' && !wrap) return state
   const target = isLast ? 0 : state.cursor + 1
   if (target === state.cursor) return restart(state)
   return { ...archiveCurrent(state), cursor: target }

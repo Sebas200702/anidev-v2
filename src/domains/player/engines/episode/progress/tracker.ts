@@ -3,7 +3,6 @@
  *
  * @module domains/player/engines/episode/progress/tracker
  */
-import { readSetting } from '@settings/utils/settings-store'
 import { markUnauthorized } from './auth-state'
 import {
   buildWatchProgressPayload,
@@ -12,6 +11,7 @@ import {
   saveWatchProgress,
   WATCH_PROGRESS_INTERVAL_MS,
 } from './payload'
+import { readStoredProgressSettings } from './stored-settings'
 
 export type { FetchLike } from './payload'
 
@@ -32,27 +32,13 @@ export interface ProgressTracker {
   onEnded: (currentTime: number, duration: number) => Promise<void>
 }
 
-const SETTINGS_BOUNDS = { min: 0.5, max: 1 }
-
-/** "Move them as I watch" and "An episode counts from", as stored. */
-const readStoredSettings = (): WatchProgressSettings => {
-  const move = readSetting('site.lists.moveAsIWatch')
-  const from = readSetting('site.lists.completionThreshold')
-  return {
-    ...(typeof move === 'boolean' && { moveInList: move }),
-    ...(typeof from === 'number' &&
-      from >= SETTINGS_BOUNDS.min &&
-      from <= SETTINGS_BOUNDS.max && { completionThreshold: from }),
-  }
-}
-
 export function createProgressTracker(
   options: ProgressTrackerOptions
 ): ProgressTracker {
   const intervalMs = options.intervalMs ?? WATCH_PROGRESS_INTERVAL_MS
   const now = options.now ?? Date.now
   const fetchImpl = options.fetchImpl ?? fetch
-  const readSettings = options.readSettings ?? readStoredSettings
+  const readSettings = options.readSettings ?? readStoredProgressSettings
 
   let lastSavedAt = Number.NEGATIVE_INFINITY
   let lastSavedSeconds = -1

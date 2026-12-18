@@ -7,7 +7,10 @@ import { DEFAULT_KEYS } from '@player/default-extras'
 import type { ControlsPrefs, KeyAction } from '@player/types'
 import type { ShortcutAction } from './util'
 
-const toAction = (id: KeyAction, jumpSeconds: number): ShortcutAction => {
+const toAction = (
+  id: Exclude<KeyAction, 'search'>,
+  jumpSeconds: number
+): ShortcutAction => {
   switch (id) {
     case 'back':
       return { type: 'seek-by', seconds: -jumpSeconds }
@@ -31,7 +34,8 @@ export const findByKey = (
   const id = (Object.keys(chosen) as KeyAction[]).find(
     (action) => chosen[action] === key
   )
-  return id && toAction(id, jumpSeconds)
+  // The quick search owns its key: the player must not act on it.
+  return id && id !== 'search' ? toAction(id, jumpSeconds) : undefined
 }
 
 /**

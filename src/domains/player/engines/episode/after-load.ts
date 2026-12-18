@@ -40,8 +40,7 @@ export const applyQuality = (
   else if (own) known = [own]
   const options = mergeQualityOptions(known, ctx.playing?.alternativeQualities)
   const { quality, mobileQuality } = ctx.getPrefs().video
-  const pref =
-    mobileQuality !== 'same' && isOnMobileData() ? mobileQuality : quality
+  const pref = isOnMobileData() ? mobileQuality : quality
   const resolved = choice ?? resolveQuality(pref, options)
   patchSession({
     qualityOptions: options,

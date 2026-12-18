@@ -86,6 +86,9 @@ export const mangaPagesResponseSchema = createApiResponseSchema(
 /** **Request schema** for `GET /api/manga/image/:token`. */
 export const mangaImageRequestSchema = z.object({
   params: z.object({ token: z.string().min(10).max(4096) }),
-  query: z.object({}).optional().default({}),
+  query: z
+    .object({ size: z.enum(['original', 'light']).optional() })
+    .optional()
+    .default({}),
   body: z.unknown().optional(),
 })

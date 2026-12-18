@@ -15,7 +15,7 @@ import { moveInList } from './move-in-list'
 type WatchProgressEntry = WatchProgressRequest
 
 const DEFAULT_THRESHOLD = 0.9
-const MIN_THRESHOLD = 0.5
+const MIN_THRESHOLD = 0.7
 const MAX_THRESHOLD = 1
 
 const clampThreshold = (value: number | undefined): number =>

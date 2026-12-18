@@ -46,7 +46,7 @@ export const SHORTCUT_GROUPS: readonly {
   {
     title: 'Playback',
     rows: [
-      { label: 'Play / pause', keys: ['Space', 'K'], actions: ['toggle'] },
+      { label: 'Play / pause', keys: ['Space'], actions: ['toggle'] },
       {
         label: 'Jump back / forward',
         keys: ['J', 'L'],

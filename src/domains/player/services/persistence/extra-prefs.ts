@@ -13,14 +13,17 @@ import type {
   PlayerPrefs,
   QualityPref,
   QueuePrefs,
+  SavingPrefs,
   SkipSegmentsPref,
 } from '@player/types'
 
 type Raw = Record<string, unknown>
 
 const MINI_KINDS = ['episode', 'music', 'manga'] as const
-const TAG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,4})?$|^auto$/
+const TAG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,4})?$|^auto$|^ask$/
 
+const num = (value: unknown, min: number, max: number, fallback: number) =>
+  typeof value === 'number' && value >= min && value <= max ? value : fallback
 const bool = (value: unknown, fallback: boolean) =>
   typeof value === 'boolean' ? value : fallback
 const tag = (value: unknown, fallback: string) =>
@@ -38,20 +41,46 @@ export const sanitizeMiniUse = (raw: Raw): MiniUsePrefs => {
   }
 }
 
-export const sanitizeQueuePrefs = (raw: Raw): QueuePrefs => ({
-  isCombined: bool(raw.isCombined, DEFAULT_PREFS.queue.isCombined),
-  addAs: raw.addAs === 'next' ? 'next' : 'last',
-  isKept: bool(raw.isKept, DEFAULT_PREFS.queue.isKept),
-})
+const oneOf = <T extends string | number>(
+  value: unknown,
+  options: readonly T[],
+  fallback: T
+): T => options.find((option) => option === value) ?? fallback
+
+const AUTO_NEXT = ['episode', 'manga', 'music'] as const
+
+export const sanitizeQueuePrefs = (raw: Raw): QueuePrefs => {
+  const defaults = DEFAULT_PREFS.queue
+  return {
+    isCombined: bool(raw.isCombined, defaults.isCombined),
+    addAs: raw.addAs === 'next' ? 'next' : 'last',
+    keep: oneOf(raw.keep, ['session', 'device', 'account'], defaults.keep),
+    onPlay: oneOf(raw.onPlay, ['keep', 'replace', 'ask'], defaults.onPlay),
+    allowRepeats: bool(raw.allowRepeats, defaults.allowRepeats),
+    autoNext: Array.isArray(raw.autoNext)
+      ? AUTO_NEXT.filter((kind) => (raw.autoNext as unknown[]).includes(kind))
+      : defaults.autoNext,
+    waitSeconds: Math.round(num(raw.waitSeconds, 0, 15, defaults.waitSeconds)),
+    stillThereAfter: oneOf(raw.stillThereAfter, [0, 3, 5], 3),
+    onEnd: oneOf(raw.onEnd, ['stop', 'restart', 'similar'], defaults.onEnd),
+  }
+}
+
+export const sanitizeSaving = (raw: Raw): SavingPrefs => {
+  const defaults = DEFAULT_PREFS.saving
+  return {
+    songs: oneOf(raw.songs, ['high', 'light'], defaults.songs),
+    manga: oneOf(raw.manga, ['original', 'light'], defaults.manga),
+    isEnhancePaused: bool(raw.isEnhancePaused, defaults.isEnhancePaused),
+    isSleepAllowed: bool(raw.isSleepAllowed, defaults.isSleepAllowed),
+  }
+}
 
 export const sanitizeLanguagePrefs = (raw: Raw): LanguagePrefs => ({
   preferred: tag(raw.preferred, DEFAULT_PREFS.language.preferred),
   fallback: tag(raw.fallback, DEFAULT_PREFS.language.fallback),
   audio: raw.audio === 'dub' ? 'dub' : 'sub',
 })
-
-const num = (value: unknown, min: number, max: number, fallback: number) =>
-  typeof value === 'number' && value >= min && value <= max ? value : fallback
 
 export const sanitizeControls = (raw: Raw): ControlsPrefs => {
   const keys = (raw.keys ?? {}) as Raw
@@ -62,7 +91,18 @@ export const sanitizeControls = (raw: Raw): ControlsPrefs => {
     hideAfterSeconds: num(raw.hideAfterSeconds, 0, 30, 3),
     startVolume:
       typeof startVolume === 'number' ? num(startVolume, 0, 1, 1) : 'last',
-    pauseOnHidden: bool(raw.pauseOnHidden, false),
+    // Before there was a third choice, the switch only knew pause or not.
+    onTabChange: oneOf(
+      raw.onTabChange ?? (raw.pauseOnHidden === true ? 'pause' : undefined),
+      ['play', 'pause', 'float'],
+      DEFAULT_CONTROLS.onTabChange
+    ),
+    isHoldFast: bool(raw.isHoldFast, DEFAULT_CONTROLS.isHoldFast),
+    isFullscreenStart: bool(
+      raw.isFullscreenStart,
+      DEFAULT_CONTROLS.isFullscreenStart
+    ),
+    isRemembered: bool(raw.isRemembered, DEFAULT_CONTROLS.isRemembered),
     hasShortcuts: bool(raw.hasShortcuts, true),
     keys: Object.fromEntries(
       Object.keys(DEFAULT_KEYS).flatMap((action) =>
@@ -101,7 +141,8 @@ export const sanitizeQuality = (raw: Raw): QualityPref => {
   }
 }
 
-export const sanitizeMobileQuality = (value: unknown): QualityPref | 'same' =>
+/** Before the choice of the mobile quality had its own page, `same` meant none. */
+export const sanitizeMobileQuality = (value: unknown): QualityPref =>
   typeof value === 'object' && value !== null
     ? sanitizeQuality(value as Raw)
-    : 'same'
+    : DEFAULT_PREFS.video.mobileQuality

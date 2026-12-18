@@ -10,6 +10,7 @@
 import { LIST_MESSAGES } from './constants'
 import {
   getSubmitLabel,
+  isAskingListStatus,
   readChosenListStatus,
   submitListChange,
   toListStatus,
@@ -29,8 +30,13 @@ const bindForm = (root: HTMLElement): (() => void) | undefined => {
   if (!Number.isInteger(malId)) return
 
   let hasEntry = root.dataset.hasEntry === 'true'
-  // A title not in a list yet starts on the status the viewer chose.
-  if (!hasEntry) select.value = readChosenListStatus() ?? select.value
+  // A title not in a list yet starts on the status the viewer chose, or on
+  // none when they want to be asked.
+  let mustChoose = !hasEntry && isAskingListStatus()
+  if (mustChoose) {
+    select.value = ''
+    submit.disabled = true
+  } else if (!hasEntry) select.value = readChosenListStatus() ?? select.value
 
   const render = (isInList: boolean) => {
     submit.toggleAttribute('data-in-list', isInList)
@@ -42,9 +48,8 @@ const bindForm = (root: HTMLElement): (() => void) | undefined => {
   }
 
   const setPending = (isPending: boolean) => {
-    for (const control of [select, submit, remove]) {
-      control.disabled = isPending
-    }
+    for (const control of [select, remove]) control.disabled = isPending
+    submit.disabled = isPending || mustChoose
     root.setAttribute('aria-busy', String(isPending))
   }
 
@@ -69,14 +74,21 @@ const bindForm = (root: HTMLElement): (() => void) | undefined => {
 
   const onSubmit = (event: SubmitEvent) => {
     event.preventDefault()
-    void run('save')
+    if (!mustChoose) void run('save')
+  }
+  const onChoose = () => {
+    if (select.value === '') return
+    mustChoose = false
+    submit.disabled = false
   }
   const onRemove = () => void run('remove')
 
   form.addEventListener('submit', onSubmit)
+  select.addEventListener('change', onChoose)
   remove.addEventListener('click', onRemove)
   return () => {
     form.removeEventListener('submit', onSubmit)
+    select.removeEventListener('change', onChoose)
     remove.removeEventListener('click', onRemove)
   }
 }

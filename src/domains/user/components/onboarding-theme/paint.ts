@@ -65,8 +65,13 @@ const syncOptions = (form: HTMLElement, themes: readonly Theme[]) => {
   })
   const kept = new Set(options)
   for (const option of current.values()) if (!kept.has(option)) option.remove()
-  for (const option of options)
-    if (option && !option.parentElement) list.append(option)
+  // The button that makes a new theme closes the list, so new ones go before it.
+  const create = list.querySelector('[data-theme-create]')
+  for (const option of options) {
+    if (!option || option.parentElement) continue
+    if (create) create.before(option)
+    else list.append(option)
+  }
   return options
 }
 

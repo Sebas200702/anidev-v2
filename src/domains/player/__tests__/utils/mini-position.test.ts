@@ -6,7 +6,7 @@
 import {
   describePosition,
   moveByKey,
-  snapPosition,
+  placePosition,
   toPercent,
   toPixels,
 } from '@player/utils/mini-position'
@@ -45,18 +45,17 @@ describe('toPixels / toPercent', () => {
   })
 })
 
-describe('snapPosition', () => {
-  it('snaps to the nearest corner', () => {
-    expect(snapPosition({ x: 70, y: 20 }, 'corners')).toEqual({ x: 100, y: 0 })
-  })
-
-  it('snaps to the nearest edge, centred on it', () => {
-    expect(snapPosition({ x: 95, y: 40 }, 'edges')).toEqual({ x: 100, y: 40 })
-    expect(snapPosition({ x: 40, y: 3 }, 'edges')).toEqual({ x: 40, y: 0 })
+describe('placePosition', () => {
+  it('puts the card in the chosen corner wherever it was dropped', () => {
+    expect(placePosition({ x: 70, y: 20 }, 'top-left')).toEqual({ x: 0, y: 0 })
+    expect(placePosition({ x: 70, y: 20 }, 'bottom-right')).toEqual({
+      x: 100,
+      y: 100,
+    })
   })
 
   it('leaves a free position untouched', () => {
-    expect(snapPosition({ x: 33, y: 44 }, 'free')).toEqual({ x: 33, y: 44 })
+    expect(placePosition({ x: 33, y: 44 }, 'free')).toEqual({ x: 33, y: 44 })
   })
 })
 

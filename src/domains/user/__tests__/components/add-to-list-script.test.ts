@@ -78,6 +78,47 @@ const authDataset = (hasEntry: string) => ({
 })
 
 describe('initAddToList (authenticated form)', () => {
+  it('waits for a choice when "New titles go to" is "Ask me"', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, {}))
+    vi.stubGlobal('fetch', fetchMock)
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) =>
+        key === 'anidev:settings'
+          ? JSON.stringify({ lists: { defaultStatus: 'ask' } })
+          : null,
+      setItem: vi.fn(),
+    })
+    const ui = createFormRoot(authDataset('false'))
+    ui.select.value = 'plan_to_watch'
+    stubDocument([ui.root])
+
+    initAddToList()
+    expect(ui.select.value).toBe('')
+    expect(ui.submit.disabled).toBe(true)
+    ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    ui.select.value = 'watching'
+    ui.select.listeners.get('change')?.()
+    expect(ui.submit.disabled).toBe(false)
+    ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
+    await flush()
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).status).toBe('watching')
+  })
+
+  it('does not ask a title that is already in a list', () => {
+    vi.stubGlobal('localStorage', {
+      getItem: () => JSON.stringify({ lists: { defaultStatus: 'ask' } }),
+      setItem: vi.fn(),
+    })
+    const ui = createFormRoot(authDataset('true'))
+    ui.select.value = 'dropped'
+    stubDocument([ui.root])
+    initAddToList()
+    expect(ui.select.value).toBe('dropped')
+    expect(ui.submit.disabled).toBe(false)
+  })
+
   it('PUTs the selected status and flips to the update state on success', async () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, {}))
     vi.stubGlobal('fetch', fetchMock)

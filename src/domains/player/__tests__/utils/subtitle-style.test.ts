@@ -100,15 +100,19 @@ describe('stored subtitle style', () => {
   })
 })
 
-describe('autoEnqueueNext preference', () => {
-  it('is on by default and falls back when the stored value is not a boolean', () => {
-    expect(DEFAULT_PREFS.video.autoEnqueueNext).toBe(true)
-    expect(sanitizePrefs({}).video.autoEnqueueNext).toBe(true)
+describe('queue autoNext preference', () => {
+  it('goes on for every kind by default and keeps only known kinds', () => {
+    expect(DEFAULT_PREFS.queue.autoNext).toEqual(['episode', 'manga', 'music'])
+    expect(sanitizePrefs({}).queue.autoNext).toEqual([
+      'episode',
+      'manga',
+      'music',
+    ])
     expect(
-      sanitizePrefs({ video: { autoEnqueueNext: 'no' } }).video.autoEnqueueNext
-    ).toBe(true)
-    expect(
-      sanitizePrefs({ video: { autoEnqueueNext: false } }).video.autoEnqueueNext
-    ).toBe(false)
+      sanitizePrefs({ queue: { autoNext: ['music', 'x'] } }).queue.autoNext
+    ).toEqual(['music'])
+    expect(sanitizePrefs({ queue: { autoNext: 'no' } }).queue.autoNext).toEqual(
+      ['episode', 'manga', 'music']
+    )
   })
 })

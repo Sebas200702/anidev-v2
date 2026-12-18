@@ -23,6 +23,38 @@ describe('queue editing', () => {
     expect(state.order).toEqual(['a'])
   })
 
+  it('enqueue adds a title that is already queued when repeats are allowed', () => {
+    const state = run(
+      [{ type: 'enqueue', item: makeItem('a'), allowRepeats: true }],
+      queueOf('a')
+    )
+    expect(state.order).toHaveLength(2)
+    expect(state.order[0]).toBe('a')
+    expect(state.items[state.order[1] as string]?.resourceId).toBe('music:a')
+    expect(new Set(state.order).size).toBe(2)
+  })
+
+  it('enqueueMany with repeats keeps every copy under its own uid', () => {
+    const state = run([
+      {
+        type: 'enqueueMany',
+        items: [makeItem('a'), makeItem('a')],
+        allowRepeats: true,
+      },
+    ])
+    expect(state.order).toHaveLength(2)
+    expect(new Set(state.order).size).toBe(2)
+  })
+
+  it('playNext puts a queued title right after the current one when repeats are allowed', () => {
+    const state = run(
+      [{ type: 'playNext', item: makeItem('b'), allowRepeats: true }],
+      queueOf('a', 'b')
+    )
+    expect(state.order).toHaveLength(3)
+    expect(state.items[state.order[1] as string]?.resourceId).toBe('music:b')
+  })
+
   it('enqueue turns an auto-queued resource into a user item once', () => {
     const auto = { ...makeItem('b'), origin: 'auto' as const }
     const base = run([{ type: 'enqueueMany', items: [makeItem('a'), auto] }])

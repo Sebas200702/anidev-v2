@@ -9,7 +9,7 @@
  * `floatOnScroll` preference an IntersectionObserver on the dock sends the
  * media to the mini-player while the dock is out of view.
  */
-import { dispatch } from '@player/commands'
+import { dispatch, prepareToPlay } from '@player/commands'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { parseDockItem } from '@player/utils/dock-item'
 import { endDockHandoff, onDockHandoffEnd } from '@player/utils/dock-handoff'
@@ -81,7 +81,9 @@ export const useDock = (): DockRefs => {
       const item = parseDockItem(
         button?.closest<HTMLElement>('[data-player-dock]')?.dataset.item
       )
-      if (item) dispatch({ type: 'playNow', item })
+      if (item) {
+        void prepareToPlay(item, () => dispatch({ type: 'playNow', item }))
+      }
     }
     const unsubscribe = playerStore.subscribe((state, previous) => {
       if (

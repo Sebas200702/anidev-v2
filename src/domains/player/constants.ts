@@ -7,6 +7,7 @@ import {
   DEFAULT_CONTROLS,
   DEFAULT_LANGUAGE_PREFS,
   DEFAULT_QUEUE_PREFS,
+  DEFAULT_SAVING,
 } from './default-extras'
 import { DEFAULT_FILTER_SETTINGS } from './filters/constants'
 import type { PlayerPrefs, SubtitleStyle } from './types'
@@ -64,19 +65,18 @@ export const DEFAULT_PREFS: PlayerPrefs = {
   video: {
     quality: { mode: 'auto', height: 1080 },
     resume: 'auto',
-    autoEnqueueNext: true,
     skipSegments: 'button',
     skipEndings: 'button',
     skipRecaps: 'button',
-    mobileQuality: 'same',
+    mobileQuality: { mode: 'fixed', height: 720 },
   },
   subtitles: DEFAULT_SUBTITLE_STYLE,
   floatOnScroll: false,
   mini: {
     x: 100,
     y: 100,
-    width: 320,
-    snap: 'corners',
+    width: 400,
+    place: 'bottom-right',
     isEnabled: true,
     kinds: ['episode', 'music', 'manga'],
     onLeave: 'stop',
@@ -84,6 +84,7 @@ export const DEFAULT_PREFS: PlayerPrefs = {
   queue: DEFAULT_QUEUE_PREFS,
   language: DEFAULT_LANGUAGE_PREFS,
   controls: DEFAULT_CONTROLS,
+  saving: DEFAULT_SAVING,
   enhance: DEFAULT_FILTER_SETTINGS,
 }
 

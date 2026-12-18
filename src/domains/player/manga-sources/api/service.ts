@@ -11,6 +11,9 @@ import {
   mangaChaptersResponseSchema,
   mangaPagesResponseSchema,
 } from '@manga/schemas/manga-chapters-schema'
+import { readPrefs } from '@player/services/persistence'
+import { isOnMobileData } from '@player/utils/connection'
+import { sizePageUrl } from '@player/utils/manga-page-size'
 import { parseChapterId } from '@manga/utils/manga-chapter-id'
 import type {
   ChapterRef,
@@ -95,7 +98,11 @@ export class ApiMangaSource implements MangaSource {
         language: chapter.language,
       })
     }
-    return [...parsed.data.data.pages].sort((a, b) => a.index - b.index)
+    const { manga: size } = readPrefs().saving
+    const isMobile = isOnMobileData()
+    return [...parsed.data.data.pages]
+      .sort((a, b) => a.index - b.index)
+      .map((page) => ({ ...page, url: sizePageUrl(page.url, size, isMobile) }))
   }
 
   getStoredRef(ref: ChapterRef): ChapterRef | undefined {

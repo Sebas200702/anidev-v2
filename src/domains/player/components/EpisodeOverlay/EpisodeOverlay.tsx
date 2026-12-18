@@ -15,9 +15,11 @@ import { useIsTouch } from '@player/components/TouchControls'
 import { playbackControls } from '@player/services/coordinator'
 import { usePlaybackStatus } from '@player/stores/use-player-store'
 import { CenterPlay } from './CenterPlay'
-import { useEffect } from 'react'
+import { playerStore } from '@player/stores/use-player-store/store'
+import { type MouseEvent, useEffect, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { EpisodeOverlayView } from './EpisodeOverlayView'
+import { createHoldFast } from './hold-fast'
 import { useClickGesture } from './use-click-gesture'
 import { useOverlayModel } from './use-overlay-model'
 
@@ -42,7 +44,20 @@ export function EpisodeOverlay({
   const isTouchFullscreen = isTouch && isFullscreen === true
   const isClickable =
     !isTouchFullscreen && status !== 'loading' && status !== 'error'
-  const onClick = useClickGesture(playbackControls.toggle, toggleFullscreen)
+  const onGesture = useClickGesture(playbackControls.toggle, toggleFullscreen)
+  const hold = useMemo(
+    () =>
+      createHoldFast({
+        isEnabled: () => playerStore.getState().prefs.controls.isHoldFast,
+        getRate: () => playerStore.getState().playback.rate,
+        setRate: playbackControls.setRate,
+      }),
+    []
+  )
+  useEffect(() => () => hold.release(), [hold])
+  const onClick = (event: MouseEvent) => {
+    if (!hold.takeClick()) onGesture(event)
+  }
   // Those taps land outside this layer, but still bring the skip ticket back.
   useEffect(() => {
     if (!isTouchFullscreen) return
@@ -62,6 +77,10 @@ export function EpisodeOverlay({
           type="button"
           aria-label="Play or pause"
           onClick={onClick}
+          onPointerDown={(event) => event.button === 0 && hold.press()}
+          onPointerUp={hold.release}
+          onPointerLeave={hold.release}
+          onPointerCancel={hold.release}
           className="focus-visible:outline-focus pointer-events-auto absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4"
         />
       ) : null}

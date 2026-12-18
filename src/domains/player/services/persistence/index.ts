@@ -5,9 +5,15 @@
  */
 export { sanitizePrefs } from './prefs'
 export {
+  isRememberingTitles,
   readPrefs,
   readQueueSnapshot,
   writePrefs,
   writeQueueSnapshot,
 } from './service'
 export type { QueueSnapshot } from './snapshot'
+export {
+  fetchAccountQueue,
+  flushAccountQueue,
+  scheduleAccountQueueSave,
+} from './account-queue'

@@ -22,6 +22,7 @@ import {
   sanitizeMobileQuality,
   sanitizeQuality,
   sanitizeQueuePrefs,
+  sanitizeSaving,
   sanitizeSkips,
 } from './extra-prefs'
 
@@ -67,17 +68,11 @@ export const sanitizePrefs = (input: unknown): PlayerPrefs => {
     floatOnScroll: pickBoolean(raw.floatOnScroll, defaults.floatOnScroll),
     video: {
       quality: sanitizeQuality(quality),
-      mobileQuality: video.mobileQuality
-        ? sanitizeMobileQuality(video.mobileQuality)
-        : defaults.video.mobileQuality,
+      mobileQuality: sanitizeMobileQuality(video.mobileQuality),
       resume: pickOneOf(
         video.resume,
         ['auto', 'start', 'ask'],
         defaults.video.resume
-      ),
-      autoEnqueueNext: pickBoolean(
-        video.autoEnqueueNext,
-        defaults.video.autoEnqueueNext
       ),
       ...sanitizeSkips(video),
     },
@@ -85,6 +80,7 @@ export const sanitizePrefs = (input: unknown): PlayerPrefs => {
     controls: sanitizeControls(asRecord(raw.controls)),
     queue: sanitizeQueuePrefs(asRecord(raw.queue)),
     language: sanitizeLanguagePrefs(asRecord(raw.language)),
+    saving: sanitizeSaving(asRecord(raw.saving)),
     mini: {
       ...sanitizeMiniUse(mini),
       x: pickNumber(mini.x, defaults.mini.x, 0, 100),
@@ -95,10 +91,10 @@ export const sanitizePrefs = (input: unknown): PlayerPrefs => {
         MINI_MIN_WIDTH_PX,
         MINI_MAX_WIDTH_PX
       ),
-      snap: pickOneOf(
-        mini.snap,
-        ['corners', 'edges', 'free'],
-        defaults.mini.snap
+      place: pickOneOf(
+        mini.place,
+        ['bottom-right', 'bottom-left', 'top-right', 'top-left', 'free'],
+        defaults.mini.place
       ),
     },
     enhance: sanitizeEnhance(raw.enhance),

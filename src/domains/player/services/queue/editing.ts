@@ -18,6 +18,7 @@ import {
   pruneItems,
 } from './helpers'
 import { purgeStaleContext } from './context'
+import { appendRepeats, asRepeat } from './repeats'
 import { jumpTo } from './navigation'
 
 /** Uid of the queued item that plays the same resource as `item`. */
@@ -37,8 +38,10 @@ const findQueuedUid = (
  */
 export const enqueueMany = (
   state: QueueState,
-  items: readonly MediaItem[]
+  items: readonly MediaItem[],
+  allowRepeats = false
 ): QueueState => {
+  if (allowRepeats && items.length > 0) return appendRepeats(state, items)
   const promoted: MediaItem[] = []
   const fresh: MediaItem[] = []
   for (const item of items) {
@@ -64,12 +67,27 @@ export const enqueueMany = (
 }
 
 /** Appends one item. */
-export const enqueue = (state: QueueState, item: MediaItem): QueueState =>
-  enqueueMany(state, [item])
+export const enqueue = (
+  state: QueueState,
+  item: MediaItem,
+  allowRepeats = false
+): QueueState => enqueueMany(state, [item], allowRepeats)
 
-/** Inserts `item` right after the current one; ignored when already queued. */
-export const playNext = (state: QueueState, item: MediaItem): QueueState => {
+/**
+ * Inserts `item` right after the current one; ignored when already queued
+ * unless repeats are allowed.
+ */
+export const playNext = (
+  state: QueueState,
+  item: MediaItem,
+  allowRepeats = false
+): QueueState => {
+  if (allowRepeats) return insertAfterCurrent(state, asRepeat(state, item))
   if (findQueuedUid(state, item)) return state
+  return insertAfterCurrent(state, item)
+}
+
+const insertAfterCurrent = (state: QueueState, item: MediaItem): QueueState => {
   const current = getCurrentUid(state)
   if (current === undefined) return enqueue(state, item)
   return {

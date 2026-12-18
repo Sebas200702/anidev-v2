@@ -28,7 +28,7 @@ export const resetSection = (
         video: DEFAULT_PREFS.video,
         mini: {
           ...prefs.mini,
-          snap: DEFAULT_PREFS.mini.snap,
+          place: DEFAULT_PREFS.mini.place,
           width: DEFAULT_PREFS.mini.width,
         },
       }

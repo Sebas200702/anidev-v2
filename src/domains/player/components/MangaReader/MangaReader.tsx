@@ -25,6 +25,7 @@ import { ProgressRail } from './ProgressRail'
 import { ReaderOverlays } from './ReaderOverlays'
 import { useImmersiveSync } from './immersive'
 import { useFirstZoneHelp } from './use-first-zone-help'
+import { useReadingWakeLock } from './use-reading-wake-lock'
 import { getMangaControls, useMangaSession } from './use-manga-session'
 
 const getPageInset = (isChromeShown: boolean, isTrayOpen: boolean) => {
@@ -44,6 +45,7 @@ export function MangaReader() {
     state.chapters.find(({ number }) => number === state.chapterNumber)
       ?.chapterId ?? itemChapterId
   useImmersiveSync()
+  useReadingWakeLock()
   const hasPages = state.pages.length > 0
   useFirstZoneHelp(hasPages)
   const isContinuous =

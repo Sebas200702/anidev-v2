@@ -61,7 +61,7 @@ describe('global shortcuts for music', () => {
     dispatch({ type: 'playNow', item: makeItem('a') })
     dispatch({ type: 'enqueue', item: makeItem('b') })
     act(() => {
-      press(inside, 'k')
+      press(inside, ' ')
       press(inside, 'm')
       press(inside, 'n')
     })
@@ -76,7 +76,7 @@ describe('global shortcuts for music', () => {
     const outside = document.createElement('button')
     document.body.append(outside)
     act(() => {
-      press(outside, 'k')
+      press(outside, ' ')
     })
     expect(controls.toggle).not.toHaveBeenCalled()
   })

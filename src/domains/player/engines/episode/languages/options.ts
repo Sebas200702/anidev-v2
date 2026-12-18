@@ -48,6 +48,12 @@ const findForLanguage = (
   )
 }
 
+/** Whether some option is in `tag` (exact, then the same base language). */
+export const hasLanguage = (
+  options: readonly PlaybackLanguageOption[],
+  tag: string
+): boolean => findForLanguage(options, tag) !== undefined
+
 /**
  * Picks the option the viewer should start on.
  *
@@ -116,4 +122,6 @@ export const preferredLanguages = (
     ? []
     : (navigator.languages ?? [])
 ): string[] =>
-  [...chosen, ...browserLanguages].filter((tag) => tag && tag !== 'auto')
+  [...chosen, ...browserLanguages].filter(
+    (tag) => tag && tag !== 'auto' && tag !== 'ask'
+  )

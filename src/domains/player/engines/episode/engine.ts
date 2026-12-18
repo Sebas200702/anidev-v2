@@ -25,6 +25,7 @@ import { CAPABILITIES } from './capabilities'
 import type { EpisodeContext } from './context'
 import { createSourceDriver } from './driver'
 import { createFailover, createFailureReporter } from './failover'
+import { askLanguage } from './language-choice'
 import { createEpisodeControls } from './episode-controls'
 import { candidatesOf } from './selection'
 import { loadEpisode } from './load-episode'
@@ -87,6 +88,10 @@ export const createEpisodeEngine = (
   const controls = createEpisodeControls(ctx, store, emit)
   const unbind = bindVideoEvents(ctx, emit, store)
   setEpisodeControls(controls.public)
+  ctx.askLanguage = () =>
+    void askLanguage(ctx, store.getState().prefs.language, (key) =>
+      controls.public.selectLanguage(key)
+    )
 
   return {
     kind: 'episode',

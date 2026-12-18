@@ -35,6 +35,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { EpisodeOverlayViewProps } from './EpisodeOverlayView'
 import { useNextCard } from './use-next-card'
+import { useEpisodeQueueEnd } from './use-queue-end'
 import { useResumePrompt } from './use-resume-prompt'
 
 /** Props for the overlay view plus the pointer hook of its wrapper. */
@@ -63,12 +64,15 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
 
   const { prompt, savedAt } = session.resume
   const { ask, setIsAskHeld } = useResumePrompt(prompt)
-  const { hasNextCard, next, isAutoNext, goNext, dismiss } = useNextCard({
-    links,
-    status,
-    position,
-    duration,
-  })
+  const { hasNextCard, next, isAutoNext, isAsking, goNext, dismiss } =
+    useNextCard({
+      links,
+      status,
+      position,
+      duration,
+    })
+
+  useEpisodeQueueEnd(links, status)
 
   const label = segment ? chapterLabel(segment.title) : undefined
   const action = segment
@@ -122,6 +126,7 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
             seconds: next.seconds,
             remaining: next.remaining,
             isAuto: isAutoNext,
+            isAsking,
             onPlay: goNext,
             onCancel: dismiss,
           }

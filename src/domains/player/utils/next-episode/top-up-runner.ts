@@ -21,7 +21,7 @@ const requested = new Set<string>()
 
 /** Options of {@link topUpEpisodes}. */
 export interface TopUpEpisodesOptions {
-  /** `prefs.video.autoEnqueueNext`. */
+  /** `prefs.queue.autoNext` has `episode`. */
   isEnabled: boolean
   /** Anime of the dock on screen. */
   malId: number
