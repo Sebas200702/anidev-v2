@@ -32,7 +32,7 @@ const CONTROL =
   class="border-border-strong bg-surface/85 rounded-editorial absolute top-3 left-3 z-3 flex max-w-[calc(100%-1.5rem)] items-center overflow-hidden border backdrop-blur-md lg:top-auto lg:right-8 lg:bottom-8 lg:left-auto lg:h-27 lg:w-80 lg:in-[body:has([data-mini-player])]:top-8 lg:in-[body:has([data-mini-player])]:bottom-auto"
 >
   {
-    slides.map(({ title, href, posterUrl, score, season }, index) => (
+    slides.map(({ title, titleEnglish, titleJapanese, href, posterUrl, score, season }, index) => (
       <a
         href={href}
         hidden={index > 0}
@@ -49,7 +49,11 @@ const CONTROL =
           class="h-14.25 w-10 shrink-0 object-cover lg:h-full lg:w-19"
         />
         <span class="min-w-0 pr-3 lg:pt-2.5">
-          <span class="font-heading group-hover/card:text-editorial-ink line-clamp-1 text-sm leading-tight font-bold transition-colors lg:line-clamp-2 lg:text-[15px]">
+          <span
+            data-title-en={titleEnglish || undefined}
+            data-title-ja={titleJapanese || undefined}
+            class="font-heading group-hover/card:text-editorial-ink line-clamp-1 text-sm leading-tight font-bold transition-colors lg:line-clamp-2 lg:text-[15px]"
+          >
             {title}
           </span>
           <span class="font-label text-on-surface-muted mt-1 flex items-center gap-2.5 text-xs whitespace-nowrap">

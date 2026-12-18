@@ -38,7 +38,7 @@ const backdrop = entry.backdropUrl ?? entry.imageUrl ?? entry.workUrls[0]
         <Icon icon={KindIcon} aria-hidden="true" class="size-4" />#1 {label}
       </span>
       <h3 class="font-heading text-on-surface text-[clamp(26px,3.2vw,40px)] leading-[1.05] font-bold">
-        <a href={entry.href} class="hover:text-brand-300 focus-visible:outline-focus transition-colors focus-visible:outline-2">{entry.title}</a>
+        <a href={entry.href} data-title-en={entry.titleEnglish || undefined} data-title-ja={entry.titleJapanese || undefined} class="hover:text-brand-300 focus-visible:outline-focus transition-colors focus-visible:outline-2">{entry.title}</a>
       </h3>
       {entry.altTitle && (
         <p class="text-on-surface-muted -mt-2 inline-flex items-center gap-1.5 text-sm">

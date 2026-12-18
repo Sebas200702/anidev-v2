@@ -26,6 +26,8 @@ export const carouselGenreSchema = z.object({
 export const carouselItemSchema = z.object({
   malId: z.number(),
   title: z.string(),
+  titleEnglish: z.string().nullable().optional(),
+  titleJapanese: z.string().nullable().optional(),
   clearLogo: z.string(),
   bannerImage: z.string(),
   /** Rotation candidates for `bannerImage`; consumed (and dropped) per request. */

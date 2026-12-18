@@ -18,6 +18,8 @@ export const mapAuthArtwork = (
   item: Omit<CarouselItem, 'bannerPool'>
 ): AuthArtworkSlide => ({
   title: item.title,
+  titleEnglish: item.titleEnglish || null,
+  titleJapanese: item.titleJapanese || null,
   href: buildCatalogHref('anime', item.malId, item.title),
   bannerUrl: item.bannerImage,
   posterUrl: toSizedMediaUrl(
