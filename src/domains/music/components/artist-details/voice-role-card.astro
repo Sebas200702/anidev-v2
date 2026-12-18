@@ -21,7 +21,7 @@ interface Props {
 const { voice } = Astro.props as Props
 const { character, language, anime } = voice
 const name = formatPersonName(character.name)
-const work = anime[0]?.title
+const firstAnime = anime[0]
 const isDub = language !== 'Japanese'
 ---
 
@@ -54,7 +54,17 @@ const isDub = language !== 'Japanese'
       )
     }
     <span class="absolute inset-x-3 bottom-3 flex flex-col gap-0.5">
-      {work && <span class="font-label line-clamp-1 text-[10px] tracking-[0.16em] text-neutral-300 uppercase">{work}</span>}
+      {
+        firstAnime?.title && (
+          <span
+            data-title-en={firstAnime.titleEnglish || undefined}
+            data-title-ja={firstAnime.titleJapanese || undefined}
+            class="font-label line-clamp-1 text-[10px] tracking-[0.16em] text-neutral-300 uppercase"
+          >
+            {firstAnime.title}
+          </span>
+        )
+      }
       <span class="font-heading line-clamp-2 text-sm font-bold text-white md:text-base">{name}</span>
     </span>
   </a>

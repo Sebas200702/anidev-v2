@@ -50,6 +50,10 @@ describe('continueRepository', () => {
     select.mockReturnValue(chain)
     await expect(continueRepository.findAnime('u1', 20)).resolves.toBe(rows)
     expect(calls.limit).toEqual([20])
+    expect(select.mock.calls[0]?.[0]).toMatchObject({
+      titleEnglish: expect.anything(),
+      titleJapanese: expect.anything(),
+    })
   })
 
   it('reads the manga still in progress', async () => {
@@ -58,6 +62,10 @@ describe('continueRepository', () => {
     select.mockReturnValue(chain)
     await expect(continueRepository.findManga('u1', 20)).resolves.toBe(rows)
     expect(calls.limit).toEqual([20])
+    expect(select.mock.calls[0]?.[0]).toMatchObject({
+      titleEnglish: expect.anything(),
+      titleJapanese: expect.anything(),
+    })
   })
 
   it('wraps database failures', async () => {

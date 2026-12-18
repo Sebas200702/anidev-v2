@@ -5,7 +5,10 @@ import {
   getPageHref,
   parsePage,
 } from '@people/components/page-nav/helpers'
-import { getRoleLine } from '@people/components/role-card/helpers'
+import {
+  getRoleLine,
+  getRolePrefix,
+} from '@people/components/role-card/helpers'
 
 describe('card and list helpers', () => {
   it('splits and dedupes the joined positions of a credit', () => {
@@ -31,6 +34,10 @@ describe('card and list helpers', () => {
     expect(getRoleLine(voice, false)).toBe('Main · Steins;Gate')
     expect(getRoleLine(voice, true)).toBe('English · Main · Steins;Gate')
     expect(getRoleLine({ ...voice, anime: [] }, false)).toBe('')
+    expect(getRolePrefix(voice, false)).toBe('Main')
+    expect(getRolePrefix(voice, true)).toBe('English · Main')
+    expect(getRolePrefix({ ...voice, anime: [] }, false)).toBe('')
+    expect(getRolePrefix({ ...voice, anime: [] }, true)).toBe('English')
   })
 
   it('pages with ?page and clamps bad input to page 1', () => {

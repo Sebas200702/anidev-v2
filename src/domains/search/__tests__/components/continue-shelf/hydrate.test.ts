@@ -324,6 +324,65 @@ describe('renderContinue', () => {
     renderContinue(root(), [anime(3)], rails)
     expect(titles('all')).toEqual(['Anime 3'])
   })
+
+  it('sets data-title-en/ja and applies the active title language on render', () => {
+    const rails = [{ id: 'all', kinds: ['anime', 'manga'] }] as const
+    document.documentElement.dataset.titleLang = 'en'
+    renderContinue(
+      root(),
+      [
+        anime(1, {
+          title: 'Sousou no Frieren',
+          titleEnglish: "Frieren: Beyond Journey's End",
+          titleJapanese: '葬送のフリーレン',
+        }),
+      ],
+      rails
+    )
+    const node = root().querySelector<HTMLElement>('[data-continue-title]')
+    expect(node?.dataset.titleEn).toBe("Frieren: Beyond Journey's End")
+    expect(node?.dataset.titleJa).toBe('葬送のフリーレン')
+    expect(node?.textContent).toBe("Frieren: Beyond Journey's End")
+    delete document.documentElement.dataset.titleLang
+  })
+
+  it('preserves titleEnglish and titleJapanese from local detail fetches', async () => {
+    const items = await resolveLocalItems(
+      {
+        anime: [
+          { malId: 52991, number: 1, seconds: 10, duration: 100, updatedAt: 1 },
+        ],
+        manga: [
+          {
+            mangaId: 126287,
+            source: 'api',
+            chapterId: '1',
+            chapterNumber: 1,
+            page: 0,
+            pageCount: 10,
+            updatedAt: 1,
+          },
+        ],
+      },
+      (url) =>
+        url.includes('/episodes')
+          ? json({ data: [] })
+          : json({
+              data: {
+                title: 'Sousou no Frieren',
+                titleEnglish: "Frieren: Beyond Journey's End",
+                titleJapanese: '葬送のフリーレン',
+              },
+            })
+    )
+    expect(items).toHaveLength(2)
+    for (const item of items) {
+      expect(item).toMatchObject({
+        titleEnglish: "Frieren: Beyond Journey's End",
+        titleJapanese: '葬送のフリーレン',
+      })
+    }
+  })
 })
 
 describe('episode thumbnail', () => {

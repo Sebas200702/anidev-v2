@@ -5,4 +5,4 @@
  */
 
 export { default as RoleCard } from './role-card.astro'
-export { getRoleLine } from './helpers'
+export { getRoleLine, getRolePrefix } from './helpers'

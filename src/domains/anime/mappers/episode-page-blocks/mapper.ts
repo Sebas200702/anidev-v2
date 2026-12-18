@@ -60,6 +60,10 @@ export const mapEpisodePageBlocks = ({
     entity: {
       kind: 'anime',
       title: anime.title,
+      titleEnglish:
+        full?.titles.find(({ type }) => type === 'english')?.title ?? null,
+      titleJapanese:
+        full?.titles.find(({ type }) => type === 'japanese')?.title ?? null,
       altTitle: pickAltTitle(full),
       href: buildAnimeTabHref({
         malId: anime.malId,

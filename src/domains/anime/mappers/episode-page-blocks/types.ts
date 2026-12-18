@@ -49,6 +49,8 @@ export interface EpisodeContextBlock {
 export interface AnimeEntityBlock {
   kind: 'anime'
   title: string
+  titleEnglish?: string | null
+  titleJapanese?: string | null
   altTitle?: string
   href: string
   imageUrl?: string

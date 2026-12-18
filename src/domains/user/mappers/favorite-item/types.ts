@@ -12,6 +12,10 @@ export interface FavoriteItem {
   /** `<type>:<id>`. */
   key: string
   title: string
+  /** Optional English title variant for the user's title language preference (`data-title-en`). */
+  titleEnglish?: string | null
+  /** Optional Japanese title variant for the user's title language preference (`data-title-ja`). */
+  titleJapanese?: string | null
   /** Performers of a song, empty for the rest. */
   artist: string
   meta: string
@@ -28,11 +32,27 @@ export interface FavoriteGroup {
 /** The card fields used, so list, search and stored rows all fit. */
 export type AnimeFavoriteInput = Pick<
   AnimeCard,
-  'malId' | 'title' | 'imageUrl' | 'score' | 'type' | 'year' | 'episodes'
+  | 'malId'
+  | 'title'
+  | 'titleEnglish'
+  | 'titleJapanese'
+  | 'imageUrl'
+  | 'score'
+  | 'type'
+  | 'year'
+  | 'episodes'
 >
 export type MangaFavoriteInput = Pick<
   MangaCard,
-  'malId' | 'title' | 'imageUrl' | 'score' | 'type' | 'year' | 'chapters'
+  | 'malId'
+  | 'title'
+  | 'titleEnglish'
+  | 'titleJapanese'
+  | 'imageUrl'
+  | 'score'
+  | 'type'
+  | 'year'
+  | 'chapters'
 >
 export interface MusicFavoriteInput {
   id: number

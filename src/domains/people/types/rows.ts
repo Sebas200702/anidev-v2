@@ -29,6 +29,8 @@ export type AppearanceRow = {
   medium: PeopleMedium
   malId: number
   title: string
+  titleEnglish?: string | null
+  titleJapanese?: string | null
   role: string
 }
 
@@ -57,13 +59,23 @@ export type PersonVoiceRow = {
   characterId: number
   characterName: string
   language: string
-  anime: { malId: number; title: string; role: string | null }[] | null
+  anime:
+    | {
+        malId: number
+        title: string
+        titleEnglish?: string | null
+        titleJapanese?: string | null
+        role: string | null
+      }[]
+    | null
 }
 
 export type PersonCreditRow = {
   medium: PeopleMedium
   malId: number
   title: string
+  titleEnglish?: string | null
+  titleJapanese?: string | null
   year: number | null
   score: number | null
   positions: string[]

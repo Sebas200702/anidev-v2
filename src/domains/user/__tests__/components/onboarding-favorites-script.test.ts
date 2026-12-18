@@ -46,7 +46,10 @@ const render = (stored: unknown[] = []) => {
 const getCount = () => get('[data-tray-count]').textContent
 const wait = (ms = 0) => vi.advanceTimersByTimeAsync(ms)
 
-beforeEach(() => sessionStorage.clear())
+beforeEach(() => {
+  sessionStorage.clear()
+  delete document.documentElement.dataset.titleLang
+})
 afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
@@ -123,4 +126,31 @@ it('says when search is down, and stops when disposed', async () => {
   dispose?.()
   document.body.innerHTML = ''
   expect(initOnboardingFavorites()).toBeUndefined()
+})
+
+it('applies title language preference to dynamically rendered search results', async () => {
+  vi.useFakeTimers()
+  document.documentElement.dataset.titleLang = 'en'
+  const anime = {
+    malId: 52991,
+    title: 'Sousou no Frieren',
+    titleEnglish: "Frieren: Beyond Journey's End",
+    titleJapanese: '葬送のフリーレン',
+    imageUrl: '/frieren.webp',
+    score: 9.3,
+    type: 'TV',
+    year: 2023,
+    episodes: 28,
+  }
+  stubFetch({ body: { data: [anime] } })
+  render()
+  type('[data-favorite-search]', 'frieren')
+  press('[data-favorite-search]', 'Enter')
+  await wait()
+  const titleEl = get('[data-search-list] [data-card-title]')
+  expect(titleEl.getAttribute('data-title-en')).toBe(
+    "Frieren: Beyond Journey's End"
+  )
+  expect(titleEl.getAttribute('data-title-ja')).toBe('葬送のフリーレン')
+  expect(titleEl.textContent).toBe("Frieren: Beyond Journey's End")
 })

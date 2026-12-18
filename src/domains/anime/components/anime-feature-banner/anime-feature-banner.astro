@@ -43,7 +43,7 @@ const facts = [
       <span aria-hidden="true" class="absolute inset-0 bg-(image:--fade-ticket)"></span>
       <a href={feature.href} class="focus-visible:outline-focus absolute bottom-6 left-7 z-1 block h-[55%] w-[75%] focus-visible:outline-2">
         <span data-title-logo class="contents"><Picture imageUrl={feature.clearLogo} smallImageUrl={feature.clearLogo} alt={feature.title} imageStyles="logo-outline size-full drop-shadow-logo" fit="object-contain object-left-bottom" sizes="(min-width: 768px) 36vw, 75vw" widths={mediaWidthsUpTo(960)} hideOnError /></span>
-        <span data-title-fallback class="font-heading text-on-surface size-full items-end text-2xl leading-tight font-bold drop-shadow-logo">{feature.title}</span>
+        <span data-title-fallback data-title-en={feature.titleEnglish || undefined} data-title-ja={feature.titleJapanese || undefined} class="font-heading text-on-surface size-full items-end text-2xl leading-tight font-bold drop-shadow-logo">{feature.title}</span>
       </a>
     </div>
     <div class="relative grid content-center gap-3 p-5 md:py-7 md:pr-8 md:pl-3">

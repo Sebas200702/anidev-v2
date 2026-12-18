@@ -57,10 +57,10 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
       /^anime:list:v5:total:\{/
     )
     expect(animeCarouselCache.key({})).toBe(
-      'anime:carousel:pool:v2:gany:yany-now'
+      'anime:carousel:pool:v3:gany:yany-now'
     )
     expect(animeFeatureCache.key('banner', {})).toMatch(
-      /^anime:carousel:feature:v3:banner:/
+      /^anime:carousel:feature:v4:banner:/
     )
   })
 
@@ -75,9 +75,9 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
   it('manga and producer payload keys', () => {
     expect(mangaDetailCacheKeys.detail(1)).toBe('manga:detail:v2:1')
     expect(mangaDetailCacheKeys.full(1)).toBe('manga:full:v2:1')
-    expect(mangaDetailCacheKeys.related(1)).toBe('manga:related:v2:1')
+    expect(mangaDetailCacheKeys.related(1)).toBe('manga:related:v3:1')
     expect(mangaListCache.key({ page: 1 } as never)).toMatch(
-      /^manga:list:v4:\{/
+      /^manga:list:v5:\{/
     )
     expect(producerCacheKeys.studioPage(1)).toBe(
       'producer:details:studio-page:v3:1'
@@ -98,7 +98,7 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
     expect(CacheKeyPrefix.SearchAll).toBe('search:all:v4')
     expect(CacheKeyPrefix.SearchTrending).toBe('search:trending:v1')
     expect(CacheKeyPrefix.SearchPreview).toBe('search:preview:v3')
-    expect(CacheKeyPrefix.HomeTrending).toBe('search:home-trending:v3')
+    expect(CacheKeyPrefix.HomeTrending).toBe('search:home-trending:v4')
   })
 })
 
@@ -112,11 +112,11 @@ describe('literal-suffix caches keep their legacy version', () => {
       characterBrowseCount: 2,
       personSearch: 3,
       characterProfile: 2,
-      characterAppearances: 2,
-      personVoices: 2,
-      personCredits: 2,
-      personDecadeAnime: 2,
-      personPositionCredits: 2,
+      characterAppearances: 3,
+      personVoices: 3,
+      personCredits: 3,
+      personDecadeAnime: 3,
+      personPositionCredits: 3,
       artistDetail: 4,
     })
     const people = await import('@people/constants')

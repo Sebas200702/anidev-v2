@@ -8,6 +8,7 @@
  * hooks, so the cards carry the same markup and classes as the rest of the
  * design system.
  */
+import { applyCardTitles } from '@anime/components/anime-card/titles'
 import { clampPercent } from '@components/progress-bar/percent'
 import { CONTINUE_LIMIT } from './constants'
 import { toCardView } from './view-model'
@@ -16,8 +17,15 @@ import type { ContinueCardView, ContinueItem, ContinueRail } from './types'
 const fill = (card: HTMLElement, view: ContinueCardView): void => {
   const link = card.querySelector<HTMLAnchorElement>('[data-continue-link]')
   if (link) link.href = view.href
-  const title = card.querySelector('[data-continue-title]')
-  if (title) title.textContent = view.title
+  const title = card.querySelector<HTMLElement>('[data-continue-title]')
+  if (title) {
+    title.textContent = view.title
+    delete title.dataset.titleMain
+    if (view.titleEnglish) title.dataset.titleEn = view.titleEnglish
+    else delete title.dataset.titleEn
+    if (view.titleJapanese) title.dataset.titleJa = view.titleJapanese
+    else delete title.dataset.titleJa
+  }
   const meta = card.querySelector('[data-continue-meta]')
   if (meta)
     meta.textContent = [view.label, view.detail].filter(Boolean).join(' · ')
@@ -89,5 +97,6 @@ export const renderContinue = (
     shown ||= cards.length > 0
   }
   root.hidden = !shown
+  applyCardTitles(root)
   return shown
 }

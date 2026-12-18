@@ -31,6 +31,8 @@ import type { EntityThumb, ParentEntityKind } from './types'
 interface Props {
   kind: ParentEntityKind
   title: string
+  titleEnglish?: string | null
+  titleJapanese?: string | null
   href: string
   altTitle?: string
   imageUrl?: string
@@ -44,6 +46,8 @@ interface Props {
 const {
   kind,
   title,
+  titleEnglish,
+  titleJapanese,
   href,
   altTitle,
   imageUrl,
@@ -84,7 +88,11 @@ const genreLine = genres.join(' · ')
     <div class="flex min-w-0 flex-1 flex-col gap-2">
       <div class="max-sm:hidden"><p class="kicker">{copy.kicker}</p></div>
       <h2 id={headingId} class="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2.5">
-        <span class="font-label text-on-surface text-lg leading-tight font-bold uppercase sm:truncate sm:text-xl">
+        <span
+          data-title-en={titleEnglish || undefined}
+          data-title-ja={titleJapanese || undefined}
+          class="font-label text-on-surface text-lg leading-tight font-bold uppercase sm:truncate sm:text-xl"
+        >
           {title}
         </span>
         {altTitle && <span class="truncate text-xs font-normal text-neutral-400 sm:text-[13px]">{altTitle}</span>}

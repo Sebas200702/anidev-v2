@@ -124,6 +124,8 @@ export const mapCarouselItem = ({
 }: MapCarouselItemInput): CarouselItem => ({
   malId: anime.malId,
   title: anime.title,
+  titleEnglish: anime.titleEnglish || null,
+  titleJapanese: anime.titleJapanese || null,
   clearLogo: buildAnimeAssetUrl(
     anime.malId,
     'clearlogo',

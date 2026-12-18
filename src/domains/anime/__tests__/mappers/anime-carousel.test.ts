@@ -27,6 +27,7 @@ vi.mock('@media/mappers/media-assets', () => ({
 }))
 
 import { mapCarouselItem, pickBestAsset } from '@anime/mappers/anime-carousel'
+import { carouselItemSchema } from '@anime/schemas/anime-carousel-schema'
 import type { AnimeDB, GenreDB } from '@anime/types'
 import type { MediaAsset } from '@media/types'
 
@@ -128,6 +129,52 @@ describe('mapCarouselItem', () => {
       score: 0,
       year: 0,
       season: 'Unknown',
+    })
+  })
+
+  it('maps English and Japanese titles with null fallback', () => {
+    const withTitles = mapCarouselItem({
+      anime: anime({
+        titleEnglish: 'Cowboy Bebop',
+        titleJapanese: 'カウボーイビバップ',
+      }),
+      media: [],
+      genres: [],
+    })
+    expect(withTitles.titleEnglish).toBe('Cowboy Bebop')
+    expect(withTitles.titleJapanese).toBe('カウボーイビバップ')
+
+    const withoutTitles = mapCarouselItem({
+      anime: anime({ titleEnglish: '', titleJapanese: null }),
+      media: [],
+      genres: [],
+    })
+    expect(withoutTitles.titleEnglish).toBeNull()
+    expect(withoutTitles.titleJapanese).toBeNull()
+  })
+
+  it('validates cached slides with or without localized titles', () => {
+    const base = {
+      malId: 1,
+      title: 'Cowboy Bebop',
+      clearLogo: '',
+      bannerImage: '',
+      description: '',
+      genres: [],
+      score: 8.75,
+      year: 1998,
+      season: 'spring',
+    }
+    expect(carouselItemSchema.safeParse(base).success).toBe(true)
+    expect(
+      carouselItemSchema.parse({
+        ...base,
+        titleEnglish: 'Cowboy Bebop',
+        titleJapanese: 'カウボーイビバップ',
+      })
+    ).toMatchObject({
+      titleEnglish: 'Cowboy Bebop',
+      titleJapanese: 'カウボーイビバップ',
     })
   })
 })

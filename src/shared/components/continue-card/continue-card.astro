@@ -22,8 +22,18 @@ import { MediaPlaceholder } from '@components/media-placeholder'
 import { ProgressBar } from '@components/progress-bar'
 import type { ContinueCardProps as Props } from './types'
 
-const { kind, href, title, imageUrl, label, detail, percent, sizes } =
-  Astro.props as Props
+const {
+  kind,
+  href,
+  title,
+  titleEnglish,
+  titleJapanese,
+  imageUrl,
+  label,
+  detail,
+  percent,
+  sizes,
+} = Astro.props as Props
 const meta = [label, detail].filter(Boolean).join(' · ')
 ---
 
@@ -56,6 +66,8 @@ const meta = [label, detail].filter(Boolean).join(' · ')
     <div class="flex min-w-0 flex-col gap-1 px-0.5">
       <h3
         data-continue-title
+        data-title-en={titleEnglish || undefined}
+        data-title-ja={titleJapanese || undefined}
         class="font-heading text-on-surface group-hover:text-focus group-focus-visible:text-focus line-clamp-2 text-sm leading-tight font-bold transition-colors duration-200"
       >
         {title}

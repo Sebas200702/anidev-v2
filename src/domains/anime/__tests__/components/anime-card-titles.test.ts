@@ -2,7 +2,12 @@
 /**
  * @module domains/anime/__tests__/components/anime-card-titles
  */
-import { applyCardTitles, pickTitle } from '@anime/components/anime-card/titles'
+import {
+  applyCardTitles,
+  pickTitle,
+  watchCardTitles,
+} from '@anime/components/anime-card/titles'
+import { ANIME_TAB_SWAPPED_EVENT } from '@anime/utils/anime-detail-tab'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 describe('pickTitle', () => {
@@ -46,5 +51,36 @@ describe('applyCardTitles', () => {
     document.documentElement.dataset.titleLang = 'ja'
     applyCardTitles(document)
     expect(title.textContent).toBe('Sousou no Frieren')
+  })
+})
+
+describe('watchCardTitles', () => {
+  beforeEach(() => {
+    document.documentElement.removeAttribute('data-title-lang')
+    document.body.innerHTML = ''
+  })
+
+  it('swaps titles on anime:tab-swapped for newly inserted DOM', () => {
+    document.documentElement.dataset.titleLang = 'en'
+    watchCardTitles()
+
+    document.body.innerHTML =
+      '<span data-title-en="Frieren: Beyond Journey\'s End">Sousou no Frieren</span>'
+    document.dispatchEvent(new CustomEvent(ANIME_TAB_SWAPPED_EVENT))
+
+    const span = document.querySelector('span') as HTMLElement
+    expect(span.textContent).toBe("Frieren: Beyond Journey's End")
+  })
+
+  it('swaps titles on settings:applied', () => {
+    document.body.innerHTML =
+      '<h1 data-title-en="Frieren" data-title-ja="葬送のフリーレン">Sousou no Frieren</h1>'
+    watchCardTitles()
+
+    document.documentElement.dataset.titleLang = 'ja'
+    document.dispatchEvent(new CustomEvent('settings:applied'))
+
+    const h1 = document.querySelector('h1') as HTMLElement
+    expect(h1.textContent).toBe('葬送のフリーレン')
   })
 })

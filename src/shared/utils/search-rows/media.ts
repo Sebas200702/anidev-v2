@@ -49,7 +49,7 @@ export const toTitleRow = (
   const romaji = text(raw.title)
   if (!romaji || typeof raw.malId !== 'number') return null
   const english = text(raw.titleEnglish)
-  const title = english || romaji
+  const japanese = text(raw.titleJapanese)
   const rank = positive(raw.rank)
   const subtitle = [
     english && english !== romaji ? romaji : '',
@@ -60,7 +60,9 @@ export const toTitleRow = (
   return {
     id: `${type}-${raw.malId}`,
     type,
-    title,
+    title: romaji,
+    ...(english ? { titleEnglish: english } : {}),
+    ...(japanese ? { titleJapanese: japanese } : {}),
     subtitle: subtitle || undefined,
     meta: joinMeta(type === 'anime' ? animeFacts(raw) : mangaFacts(raw)),
     status: text(raw.status) || undefined,

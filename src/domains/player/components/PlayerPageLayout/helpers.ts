@@ -16,8 +16,14 @@ export const buildBreadcrumbTrail = (
   crumbs: readonly Crumb[]
 ): TrailCrumb[] => {
   const kept = crumbs.filter(({ label }) => label.trim() !== '')
-  return kept.map(({ label, href }, index) => {
+  return kept.map(({ label, href, titleEnglish, titleJapanese }, index) => {
     const isCurrent = index === kept.length - 1
-    return { label, href: isCurrent ? undefined : href, isCurrent }
+    return {
+      label,
+      href: isCurrent ? undefined : href,
+      ...(titleEnglish !== undefined && { titleEnglish }),
+      ...(titleJapanese !== undefined && { titleJapanese }),
+      isCurrent,
+    }
   })
 }

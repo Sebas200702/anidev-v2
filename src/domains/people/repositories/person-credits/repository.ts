@@ -19,20 +19,25 @@ const safeMangaWork = safeMangaSql(alias('w'))
 
 /**
  * One row per credited work with every position held (`safe` floor applied).
- * Columns: `medium`, `malId`, `title`, `year`, `score`, `positions`.
+ * Columns: `medium`, `malId`, `title`, `titleEnglish`, `titleJapanese`,
+ * `year`, `score`, `positions`.
  */
 export const creditedWorksSql = (malId: number, medium: PeopleMedium): SQL =>
   medium === 'anime'
-    ? sql`SELECT 'anime' AS medium, w.mal_id AS "malId", w.title, w.year, w.score,
+    ? sql`SELECT 'anime' AS medium, w.mal_id AS "malId", w.title,
+        w.title_english AS "titleEnglish", w.title_japanese AS "titleJapanese",
+        w.year, w.score,
         array_agg(DISTINCT s.role ORDER BY s.role) AS positions
       FROM anime_staff s JOIN anime w ON w.mal_id = s.anime_id
       WHERE s.staff_id = ${malId} AND ${safeAnimeWork}
-      GROUP BY w.mal_id, w.title, w.year, w.score`
-    : sql`SELECT 'manga' AS medium, w.mal_id AS "malId", w.title, w.year, w.score,
+      GROUP BY w.mal_id, w.title, w.title_english, w.title_japanese, w.year, w.score`
+    : sql`SELECT 'manga' AS medium, w.mal_id AS "malId", w.title,
+        w.title_english AS "titleEnglish", w.title_japanese AS "titleJapanese",
+        w.year, w.score,
         array_agg(DISTINCT s.role ORDER BY s.role) AS positions
       FROM manga_staff s JOIN manga w ON w.mal_id = s.manga_id
       WHERE s.staff_id = ${malId} AND ${safeMangaWork}
-      GROUP BY w.mal_id, w.title, w.year, w.score`
+      GROUP BY w.mal_id, w.title, w.title_english, w.title_japanese, w.year, w.score`
 
 /** Repository of a person's staff credits. */
 export const personCreditsRepository = {
@@ -50,7 +55,7 @@ export const personCreditsRepository = {
   ): Promise<PersonCreditRow[]> {
     try {
       const result = await db.execute<PersonCreditRow>(sql`
-        SELECT medium, "malId", title, year, score, positions
+        SELECT medium, "malId", title, "titleEnglish", "titleJapanese", year, score, positions
         FROM (${creditedWorksSql(malId, medium)}) works
         ORDER BY year DESC NULLS LAST, title, "malId"
         ${pageSql(page)}`)

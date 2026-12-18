@@ -46,6 +46,8 @@ export const mapChapterPageBlocks = ({
       ? {
           kind: 'manga',
           title: manga.title,
+          titleEnglish: manga.titleEnglish ?? null,
+          titleJapanese: manga.titleJapanese ?? null,
           href: buildMangaHref(malId, manga.slug),
           altTitle:
             manga.titleEnglish && manga.titleEnglish !== manga.title

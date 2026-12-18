@@ -3,6 +3,7 @@
  *
  * @module domains/user/components/onboarding-favorites/browser
  */
+import { applyCardTitles } from '@anime/components/anime-card/titles'
 import type { FavoriteType } from '@user/mappers/favorite-item'
 import { createCards } from './cards'
 import { searchFavorites } from './search'
@@ -54,6 +55,7 @@ export const bindBrowser = (
       const items = await searchFavorites(type, query, stale)
       if (stale.aborted) return
       list.replaceChildren(...createCards(root, items, type === 'music'))
+      applyCardTitles(list)
       status.textContent = items.length
         ? `Results for “${query}”`
         : `Nothing found for “${query}”. Check the spelling or try another title.`

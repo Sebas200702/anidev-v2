@@ -5,6 +5,8 @@
 /** One background of the sign-in pages and the anime it comes from. */
 export interface AuthArtworkSlide {
   title: string
+  titleEnglish?: string | null
+  titleJapanese?: string | null
   href: string
   bannerUrl: string
   posterUrl: string
