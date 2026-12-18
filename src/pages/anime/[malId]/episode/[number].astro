@@ -88,7 +88,12 @@ const { context, entity } = mapEpisodePageBlocks({
 })
 const crumbs = [
   { label: 'Anime', href: '/search/anime' },
-  { label: anime.title, href: buildCatalogHref('anime', malId, anime.title) },
+  {
+    label: anime.title,
+    href: buildCatalogHref('anime', malId, anime.title),
+    titleEnglish: entity.titleEnglish,
+    titleJapanese: entity.titleJapanese,
+  },
   { label: `Episode ${episode.number}` },
 ]
 

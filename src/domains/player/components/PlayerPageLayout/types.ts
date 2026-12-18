@@ -8,11 +8,15 @@
 export interface Crumb {
   label: string
   href?: string
+  titleEnglish?: string | null
+  titleJapanese?: string | null
 }
 
 /** A crumb ready to render. */
 export interface TrailCrumb {
   label: string
   href?: string
+  titleEnglish?: string | null
+  titleJapanese?: string | null
   isCurrent: boolean
 }

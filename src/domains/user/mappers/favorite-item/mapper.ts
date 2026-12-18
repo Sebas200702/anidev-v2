@@ -25,6 +25,8 @@ const toScore = (score: number | null | undefined) =>
 export const toAnimeFavorite = (card: AnimeFavoriteInput): FavoriteItem => ({
   key: `anime:${card.malId}`,
   title: card.title,
+  titleEnglish: card.titleEnglish ?? null,
+  titleJapanese: card.titleJapanese ?? null,
   artist: '',
   meta: toMeta(
     card.type,
@@ -38,6 +40,8 @@ export const toAnimeFavorite = (card: AnimeFavoriteInput): FavoriteItem => ({
 export const toMangaFavorite = (card: MangaFavoriteInput): FavoriteItem => ({
   key: `manga:${card.malId}`,
   title: card.title,
+  titleEnglish: card.titleEnglish ?? null,
+  titleJapanese: card.titleJapanese ?? null,
   artist: '',
   meta: toMeta(card.type, card.year, card.chapters && `${card.chapters} CH`),
   imageUrl: toSizedMediaUrl(card.imageUrl, COVER_WIDTH),

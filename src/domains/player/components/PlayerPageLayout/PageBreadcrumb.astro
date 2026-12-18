@@ -21,21 +21,38 @@ const link = 'hover:text-on-surface transition-colors'
   class="font-label text-on-surface-subtle flex flex-wrap items-center gap-2 text-[11px] tracking-[0.18em] uppercase"
 >
   {
-    trail.map(({ label, href, isCurrent }, index) => (
-      <>
-        {index > 0 && <span aria-hidden="true">›</span>}
-        {isCurrent ? (
-          <b class="text-on-surface font-normal" aria-current="page">
-            {label}
-          </b>
-        ) : href ? (
-          <a href={href} class={link}>
-            {label}
-          </a>
-        ) : (
-          <span>{label}</span>
-        )}
-      </>
-    ))
+    trail.map(
+      ({ label, href, isCurrent, titleEnglish, titleJapanese }, index) => (
+        <>
+          {index > 0 && <span aria-hidden="true">›</span>}
+          {isCurrent ? (
+            <b
+              class="text-on-surface font-normal"
+              aria-current="page"
+              data-title-en={titleEnglish || undefined}
+              data-title-ja={titleJapanese || undefined}
+            >
+              {label}
+            </b>
+          ) : href ? (
+            <a
+              href={href}
+              class={link}
+              data-title-en={titleEnglish || undefined}
+              data-title-ja={titleJapanese || undefined}
+            >
+              {label}
+            </a>
+          ) : (
+            <span
+              data-title-en={titleEnglish || undefined}
+              data-title-ja={titleJapanese || undefined}
+            >
+              {label}
+            </span>
+          )}
+        </>
+      )
+    )
   }
 </nav>

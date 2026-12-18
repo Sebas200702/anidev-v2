@@ -37,7 +37,9 @@ export const personDecadeAnimeRepository = {
   ): Promise<PersonCreditRow[]> {
     try {
       const result = await db.execute<PersonCreditRow>(sql`
-        SELECT 'anime' AS medium, a.mal_id AS "malId", a.title, a.year, a.score,
+        SELECT 'anime' AS medium, a.mal_id AS "malId", a.title,
+          a.title_english AS "titleEnglish", a.title_japanese AS "titleJapanese",
+          a.year, a.score,
           (array_agg(DISTINCT regexp_replace(c.name, '^(.*), (.*)$', '\\2 \\1')))[1:3] AS positions
         FROM character_voice_actor cva
         JOIN anime_character ac ON ac.character_id = cva.character_id
@@ -46,7 +48,7 @@ export const personDecadeAnimeRepository = {
         WHERE cva.staff_id = ${malId} AND ${safeAnime}
           AND a.year >= ${decade} AND a.year < ${decade + 10}
           AND c.name NOT LIKE ${PROVISIONAL_NAME_PATTERN}
-        GROUP BY a.mal_id, a.title, a.year, a.score
+        GROUP BY a.mal_id, a.title, a.title_english, a.title_japanese, a.year, a.score
         ORDER BY a.year DESC, a.score DESC NULLS LAST, a.mal_id
         LIMIT ${limit} OFFSET ${offset}`)
       return result.rows

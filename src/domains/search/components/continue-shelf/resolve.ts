@@ -16,6 +16,8 @@ import type { ContinueItem, LocalAnimeEntry, LocalMangaEntry } from './types'
 
 interface Basics {
   title: string
+  titleEnglish: string | null
+  titleJapanese: string | null
   imageUrl: string | null
   genres: string[]
 }
@@ -34,11 +36,21 @@ const fetchBasics = async (
     const response = await fetchImpl(url)
     if (!response.ok) return null
     const { data } = (await response.json()) as {
-      data?: { title?: unknown; imageUrl?: unknown; genres?: unknown }
+      data?: {
+        title?: unknown
+        titleEnglish?: unknown
+        titleJapanese?: unknown
+        imageUrl?: unknown
+        genres?: unknown
+      }
     }
     if (typeof data?.title !== 'string') return null
     return {
       title: data.title,
+      titleEnglish:
+        typeof data.titleEnglish === 'string' ? data.titleEnglish : null,
+      titleJapanese:
+        typeof data.titleJapanese === 'string' ? data.titleJapanese : null,
       imageUrl: typeof data.imageUrl === 'string' ? data.imageUrl : null,
       genres: Array.isArray(data.genres)
         ? data.genres.filter((genre) => typeof genre === 'string')
@@ -67,6 +79,8 @@ const resolveAnime = async (
     kind: 'anime',
     animeId: entry.malId,
     title: basics.title,
+    titleEnglish: basics.titleEnglish,
+    titleJapanese: basics.titleJapanese,
     posterUrl: basics.imageUrl,
     episodeId: still?.id ?? 0,
     episodeNumber: entry.number,
@@ -100,6 +114,8 @@ const resolveManga = async (
     kind: 'manga',
     mangaId: entry.mangaId,
     title: basics.title,
+    titleEnglish: basics.titleEnglish,
+    titleJapanese: basics.titleJapanese,
     coverUrl: getMangaCoverUrl(entry.mangaId),
     source: entry.source,
     chapterId: entry.chapterId,

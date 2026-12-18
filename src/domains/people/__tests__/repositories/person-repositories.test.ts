@@ -68,7 +68,10 @@ describe('person repositories', () => {
       limit: 10,
       language: 'English',
     })
-    expect(lastSql().params).toEqual(expect.arrayContaining([5, 'English']))
+    const { sql, params } = lastSql()
+    expect(params).toEqual(expect.arrayContaining([5, 'English']))
+    expect(sql).toContain("'titleEnglish', t.title_english")
+    expect(sql).toContain("'titleJapanese', t.title_japanese")
   })
 
   it('groups manga credits from manga_staff', async () => {
@@ -78,7 +81,10 @@ describe('person repositories', () => {
       page: 1,
       limit: 10,
     })
-    expect(lastSql().sql).toContain('manga_staff')
+    const creditsSql = lastSql().sql
+    expect(creditsSql).toContain('manga_staff')
+    expect(creditsSql).toContain('w.title_english AS "titleEnglish"')
+    expect(creditsSql).toContain('w.title_japanese AS "titleJapanese"')
     execute.mockResolvedValue({ rows: [{ id: 3 }] })
     expect(await personCreditsRepository.getArtistIds(5)).toEqual([3])
   })

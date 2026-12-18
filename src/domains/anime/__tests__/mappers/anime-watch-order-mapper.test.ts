@@ -6,6 +6,8 @@
  * The watch order labels each entry by its premiere (`Spring 2014`) so two
  * entries with near-identical names (Part 3 of 2014 and of 2015) stay apart.
  */
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@media/mappers/media-url', () => ({
@@ -21,6 +23,7 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   malId: 20899,
   title: 'JoJo no Kimyou na Bouken Part 3: Stardust Crusaders',
   titleEnglish: "JoJo's Bizarre Adventure: Stardust Crusaders",
+  titleJapanese: 'ジョジョの奇妙な冒険 スターダストクルセイダース',
   type: 'TV',
   episodes: 24,
   status: 'Finished Airing',
@@ -70,6 +73,7 @@ describe('mapWatchOrderEntries', () => {
           title:
             'JoJo no Kimyou na Bouken Part 3: Stardust Crusaders 2nd Season',
           titleEnglish: null,
+          titleJapanese: null,
           season: 'winter',
           year: 2015,
           airedFrom: new Date('2015-01-10T00:00:00Z'),
@@ -84,6 +88,7 @@ describe('mapWatchOrderEntries', () => {
         malId: 20899,
         title: 'JoJo no Kimyou na Bouken Part 3: Stardust Crusaders',
         titleEnglish: "JoJo's Bizarre Adventure: Stardust Crusaders",
+        titleJapanese: 'ジョジョの奇妙な冒険 スターダストクルセイダース',
         type: 'TV',
         episodes: 24,
         status: 'Finished Airing',
@@ -97,6 +102,7 @@ describe('mapWatchOrderEntries', () => {
         malId: 26055,
         title: 'JoJo no Kimyou na Bouken Part 3: Stardust Crusaders 2nd Season',
         titleEnglish: null,
+        titleJapanese: null,
         type: 'TV',
         episodes: 24,
         status: 'Finished Airing',
@@ -115,5 +121,17 @@ describe('mapWatchOrderEntries', () => {
     )
     expect(entry.type).toBeNull()
     expect(entry.titleEnglish).toBeNull()
+  })
+
+  it('emits data-title-en and data-title-ja in watch-order-list.astro', () => {
+    const source = readFileSync(
+      resolve(
+        process.cwd(),
+        'src/domains/anime/components/anime-watch-order/watch-order-list.astro'
+      ),
+      'utf8'
+    )
+    expect(source).toContain('data-title-en={entry.titleEnglish || undefined}')
+    expect(source).toContain('data-title-ja={entry.titleJapanese || undefined}')
   })
 })

@@ -50,6 +50,8 @@ const { item, isPicked = false, isSquare = false } = Astro.props
   </span>
   <span
     data-card-title
+    data-title-en={item?.titleEnglish || undefined}
+    data-title-ja={item?.titleJapanese || undefined}
     class="font-heading group-hover/card:text-focus group-aria-pressed/card:text-focus mt-2.5 line-clamp-2 text-[13px] leading-tight font-bold transition-colors md:text-sm"
     set:text={item?.title ?? ''}
   />

@@ -3,6 +3,8 @@
  *
  * @module domains/player/__tests__/components/parent-entity-card
  */
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import {
   getEntityCopy,
   getEntitySynopsis,
@@ -30,4 +32,18 @@ describe('getEntitySynopsis', () => {
       expect(getEntitySynopsis(text)).toBeUndefined()
     }
   )
+})
+
+describe('ParentEntityCard title language hooks', () => {
+  it('emits data-title-en and data-title-ja on its title element', () => {
+    const source = readFileSync(
+      resolve(
+        process.cwd(),
+        'src/domains/player/components/ParentEntityCard/ParentEntityCard.astro'
+      ),
+      'utf8'
+    )
+    expect(source).toContain('data-title-en={titleEnglish || undefined}')
+    expect(source).toContain('data-title-ja={titleJapanese || undefined}')
+  })
 })

@@ -3,6 +3,8 @@
  *
  * @module domains/player/__tests__/components/player-page-layout
  */
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { buildBreadcrumbTrail } from '@player/components/PlayerPageLayout/helpers'
 import { describe, expect, it } from 'vitest'
 
@@ -28,5 +30,39 @@ describe('buildBreadcrumbTrail', () => {
       { label: 'Idol' },
     ])
     expect(trail.map(({ label }) => label)).toEqual(['Music', 'Idol'])
+  })
+
+  it('preserves titleEnglish and titleJapanese on crumbs', () => {
+    const trail = buildBreadcrumbTrail([
+      { label: 'Anime', href: '/search/anime' },
+      {
+        label: 'Sousou no Frieren',
+        href: '/anime/52991',
+        titleEnglish: "Frieren: Beyond Journey's End",
+        titleJapanese: '葬送のフリーレン',
+      },
+      { label: 'Episode 7' },
+    ])
+    expect(trail[1]).toEqual({
+      label: 'Sousou no Frieren',
+      href: '/anime/52991',
+      titleEnglish: "Frieren: Beyond Journey's End",
+      titleJapanese: '葬送のフリーレン',
+      isCurrent: false,
+    })
+  })
+})
+
+describe('PageBreadcrumb title language hooks', () => {
+  it('emits data-title-en and data-title-ja on breadcrumb elements', () => {
+    const source = readFileSync(
+      resolve(
+        process.cwd(),
+        'src/domains/player/components/PlayerPageLayout/PageBreadcrumb.astro'
+      ),
+      'utf8'
+    )
+    expect(source).toContain('data-title-en={titleEnglish || undefined}')
+    expect(source).toContain('data-title-ja={titleJapanese || undefined}')
   })
 })

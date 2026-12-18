@@ -60,6 +60,10 @@ export const mapWatchOrderEntries = (
       row.titleEnglish && row.titleEnglish !== row.title
         ? row.titleEnglish
         : null,
+    titleJapanese:
+      row.titleJapanese && row.titleJapanese !== row.title
+        ? row.titleJapanese
+        : null,
     type: row.type && row.type !== 'Unknown' ? row.type : null,
     episodes: row.episodes ?? null,
     status: row.status ?? null,
