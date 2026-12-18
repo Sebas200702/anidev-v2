@@ -21,6 +21,8 @@ import {
   SETTINGS_BOOT_NAMES,
 } from '@settings/components/settings-boot/boot-names'
 import { FIRST_LOAD_SCRIPT } from '@components/navigation-progress/first-load'
+import { getDefaultClientDirectives } from '@astrojs/runtime/_internal/core/client-directive/default.js'
+import astroIslandPrebuilt from '@astrojs/runtime/_internal/server/astro-island.prebuilt.js'
 
 const hash = (body: string) =>
   `'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`
@@ -61,13 +63,33 @@ const rendered = {
   'FIRST_LOAD_SCRIPT (navigation-progress)': FIRST_LOAD_SCRIPT,
 }
 
+const astroRuntime = {
+  'astro-island element': astroIslandPrebuilt,
+  ...Object.fromEntries(
+    [...getDefaultClientDirectives()].map(([name, body]) => [
+      `client:${name} directive`,
+      body,
+    ])
+  ),
+}
+
 describe('inline script hashes', () => {
+  it.each(Object.entries(astroRuntime))(
+    'lists the hash of the Astro %s script',
+    (_name, body) => {
+      expect(CSP_SCRIPT_HASHES).toContain(hash(body))
+    }
+  )
+
   it.each(Object.entries(rendered))('lists the hash of %s', (_name, body) => {
     expect(CSP_SCRIPT_HASHES).toContain(hash(body))
   })
 
   it('lists nothing else and nothing twice', () => {
-    expect(CSP_SCRIPT_HASHES).toHaveLength(Object.keys(rendered).length)
+    // + the development island script, which never ships in a build.
+    expect(CSP_SCRIPT_HASHES).toHaveLength(
+      Object.keys(rendered).length + Object.keys(astroRuntime).length + 1
+    )
     expect(new Set(CSP_SCRIPT_HASHES).size).toBe(CSP_SCRIPT_HASHES.length)
   })
 

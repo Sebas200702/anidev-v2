@@ -91,6 +91,14 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     build: {
+      // Never inline script chunks into the HTML: the report-only CSP
+      // (`src/config/security-headers.ts`) allows only hashed inline scripts,
+      // and Astro inlines any entry script under the limit. Astro's script
+      // plugin calls this with the chunk file name; `undefined` keeps Vite's
+      // default (4 KiB) for CSS, images and fonts. See Vite
+      // `build.assetsInlineLimit` and Astro `plugin-scripts`/`shouldInlineAsset`.
+      assetsInlineLimit: (filePath) =>
+        filePath.endsWith('.js') ? false : undefined,
       rolldownOptions: {
         output: {
           // One shared React runtime chunk (react + react-dom + scheduler) so
