@@ -1,0 +1,1 @@
+export { userQueueService } from './service'
