@@ -94,6 +94,7 @@ análisis externo del ecosistema (Tatakai, Seanime, Hayase, Shiru, Miruro).
 - `continue-watching` — sección _Continue Watching_ del home.
 - `hybrid-taste-and-ai-recommendations` — sin documento ODD ni código; ver Fase 4.
 - `ingest-queue-postgres` / `isolated-provider-service` — Track D; sin documento ODD.
+- `image-search` _(planificada; estrategia en `docs/research/image-search.md`)_ — Búsqueda por imagen: embedding en el navegador (modelo base único, WASM/WebGPU) + índice `pgvector` en PostgreSQL alimentado por el scraper. Primera entrega solo anime (`anime_media`); después miniaturas de `episode_media`, manga, música y personajes. Sin coste de inferencia en el VPS (D8).
 
 ## Cómo se entrega cada feature
 
@@ -256,6 +257,7 @@ _(Changes: `resilient-playback-and-aniskip`, `relational-lists-and-watch-progres
 - [ ] **Notificaciones** — nuevos episodios de la watch list (push/email), recordatorios de estreno ligados al schedule e invitaciones a salas AniParty.
 - [ ] **Gamificación** — logros/insignias (maratones, joyas ocultas), retos de visualización.
 - [ ] **AniDev Wrapped** — estadísticas anuales personalizadas calculadas sobre `watch_progress` y `user_anime_list`.
+- [ ] **Búsqueda por imagen** _(feature `image-search`)_ — subir, pegar o arrastrar una imagen en `/search` y encontrar el anime; el navegador calcula el vector y PostgreSQL (`pgvector`, D3 etapa 3) busca los más parecidos. Primero anime; luego episodios por miniatura, manga, música y personajes. Staff queda solo por texto (sin reconocimiento facial).
 - [ ] **PWA / offline** — música descargada y listas.
 - [ ] **i18n** — unificar UI (inglés) y prompts (español); múltiples idiomas.
 
