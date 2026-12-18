@@ -18,6 +18,7 @@ import {
 import { ACCEPTED_MIME_TYPES } from './constants'
 import { navigateToHref } from './navigate-to-result'
 import { searchAndNavigate } from './panel-logic'
+import { makeThumbnail, saveThumbnail } from './thumbnail-store'
 import { submitImageSearch } from './submit-image-search'
 import { useImageDrop } from './use-image-drop'
 
@@ -56,7 +57,13 @@ export function useImageSearch() {
   const run = useCallback(async (input: { file: File | null; url: string }) => {
     setLoading(true)
     setError(null)
-    const outcome = await searchAndNavigate(input, DEPS)
+    const outcome = await searchAndNavigate(input, {
+      ...DEPS,
+      saveThumbnail: async (id) => {
+        const thumb = input.file ? await makeThumbnail(input.file) : null
+        if (thumb) saveThumbnail(id, thumb)
+      },
+    })
     if ('error' in outcome) setError(outcome.error)
     setLoading(false)
   }, [])

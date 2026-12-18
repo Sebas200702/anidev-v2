@@ -7,15 +7,12 @@
  * Real `<a href>`s to the composed URL of each catalog, so crawlers and
  * "open in new tab" both work. Each tab carries the catalog's glyph (the
  * same ones as the quick-search modal) and, when the page knows it, its
- * result count; a catalog known to have no matches is dimmed, still a link.
+ * result count; a catalog known to have no matches is dimmed, still a link. `disabled`
+ * catalogs are dimmed `aria-disabled` spans with no href.
  */
 import { SEARCH_PAGE_TYPES, SEARCH_TYPE_LABELS } from '@search/constants'
-import { switchSearchCatalog } from '@search/utils/search-links'
-import {
-  buildSearchPath,
-  type SearchType,
-  type SearchUrlState,
-} from '@search/utils/search-url'
+import type { SearchType, SearchUrlState } from '@search/utils/search-url'
+import { buildTabHref } from './tab-links'
 import { QUICK_SEARCH_TAB_ICONS } from '@utils/search-tab-icons'
 import { formatTabCount } from '@search/utils/format-count'
 
@@ -24,36 +21,35 @@ interface Props {
   state: SearchUrlState
   /** Result count per catalog, when known (the All page knows them all). */
   counts?: Partial<Record<SearchType, number>>
-  /** Tabs to show; all of them by default (an image search only has anime). */
-  types?: readonly SearchType[]
+  /** Tabs shown dimmed and without a link (an image search only has anime). */
+  disabled?: readonly SearchType[]
 }
 
-const { state, counts = {}, types = SEARCH_PAGE_TYPES } = Astro.props as Props
+const { state, counts = {}, disabled = [] } = Astro.props as Props
 
-// `all` groups a query; without one its tab leads to the search landing.
-const buildTabHref = (type: SearchType) =>
-  type === 'all' && !state.q
-    ? '/search'
-    : buildSearchPath(switchSearchCatalog(state, type))
 ---
 
 <nav aria-label="Catalog" class="border-b border-neutral-800">
   <ul class="font-label no-scrollbar flex overflow-x-auto overflow-y-hidden text-[13px] tracking-[0.04em] [scrollbar-width:none]">
     {
-      types.map((type) => {
+      SEARCH_PAGE_TYPES.map((type) => {
         const Icon = QUICK_SEARCH_TAB_ICONS[type]
         const count = counts[type]
         const isActive = type === state.type
+        const href = buildTabHref(state, type, disabled)
+        const Tag = href ? 'a' : 'span'
         return (
           <li class="flex-1 shrink-0">
-            <a
-              href={buildTabHref(type)}
+            <Tag
+              href={href}
               aria-current={isActive ? 'page' : undefined}
+              aria-disabled={href ? undefined : 'true'}
               class:list={[
                 '-mb-px flex h-12 items-center justify-center gap-2 border-b-2 px-3.5 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus',
                 isActive
                   ? 'border-brand-700 text-editorial-ink'
-                  : 'border-transparent hover:text-neutral-50',
+                  : href ? 'border-transparent hover:text-neutral-50' : 'border-transparent',
+                !href && 'cursor-not-allowed opacity-40',
                 !isActive && (count === 0 ? 'text-on-surface-subtle' : 'text-neutral-300'),
               ]}
             >
@@ -69,7 +65,7 @@ const buildTabHref = (type: SearchType) =>
                   {formatTabCount(count)}
                 </span>
               )}
-            </a>
+            </Tag>
           </li>
         )
       })

@@ -3,20 +3,13 @@
  *
  * @module domains/search/showcase/entries-image-search
  * @remarks
- * The search bar's inline image panel (closed, open, dragging, searching,
- * error). Nothing is fetched: a result depends on an uploaded image.
+ * The search bar's inline image panel (closed, open, dragging, error, and the
+ * query chip of the results page). Nothing is fetched: a result depends on an uploaded image.
  *
  * @see {@link module:pages/showcase}
  */
 import ImageSearchPanelView from '@search/components/search-bar/image-search/image-search-panel-view.astro'
-import {
-  imageSearchCandidatesFixture,
-  imageSearchFranchiseUnsureFixture,
-  imageSearchSceneIndexFixture,
-} from '@search/fixtures'
 import type { ShowcaseEntry } from '@components/showcase'
-
-const json = (value: unknown) => JSON.stringify(value)
 
 /** Search bar image panel and the image result page. */
 export const searchImageShowcaseEntries: readonly ShowcaseEntry[] = [
@@ -25,7 +18,7 @@ export const searchImageShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'ImageSearchPanel',
     owner: 'search',
     summary:
-      'Inline panel under the search bar (Google Lens style): drop zone, browse files and a pasted image link. Opens from the camera button or when an image file is dragged over the page; Esc, a click outside or the camera closes it.',
+      'Compact popover under the camera button: a small drop area, browse and a pasted image link. Dropping a file on the bar searches; the bar shows a small chip (thumbnail, spinner, clear) instead of covering the page. Esc, a click outside or the camera closes it.',
     component: ImageSearchPanelView,
     fixture: { state: 'closed' },
     controls: [
@@ -33,7 +26,7 @@ export const searchImageShowcaseEntries: readonly ShowcaseEntry[] = [
         name: 'state',
         label: 'State',
         kind: 'select',
-        options: ['closed', 'open', 'dragging', 'searching', 'error'],
+        options: ['closed', 'open', 'dragging', 'error', 'query chip'],
       },
       { name: 'error', label: 'Error message', kind: 'text' },
     ],
@@ -41,8 +34,8 @@ export const searchImageShowcaseEntries: readonly ShowcaseEntry[] = [
       { label: 'closed', values: { state: 'closed' } },
       { label: 'open', values: { state: 'open' } },
       { label: 'dragging', values: { state: 'dragging' } },
-      { label: 'searching', values: { state: 'searching' } },
       { label: 'error', values: { state: 'error' } },
+      { label: 'query chip', values: { state: 'query chip' } },
     ],
     stageClass: 'max-w-3xl',
   },

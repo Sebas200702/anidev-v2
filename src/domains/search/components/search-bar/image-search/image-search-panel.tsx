@@ -1,12 +1,11 @@
 /**
- * Inline panel under the search bar: drop zone, image link and status (S27 b).
+ * Compact popover under the camera button: drop zone, image link and status.
  *
  * @module domains/search/components/search-bar/image-search/image-search-panel
  * @remarks
- * Attached to the bottom edge of the bar (same width, same frame, no
- * overlay). The loading rule on its top edge reuses the shared `loading-bar`.
+ * Anchored by its host (`POPOVER_HOST_CLASS`): right-aligned under the bar,
+ * about 22rem wide, same border, radius and surface as the bar; no backdrop. The loading rule on its top edge reuses the shared `loading-bar`.
  */
-import { IconLoader2 } from '@tabler/icons-react'
 import type { RefObject } from 'react'
 import { ImageSearchDropzone } from './image-search-dropzone'
 import { ImageSearchFields } from './image-search-fields'
@@ -38,21 +37,14 @@ type Props = {
 /** Search-by-image panel; closes from the trigger hook, not from here. */
 export function ImageSearchPanel({ id, search, dragging, panelRef }: Props) {
   return (
-    <div
+    <section
       ref={panelRef}
       id={id}
-      role="region"
       aria-label="Search by image"
       aria-busy={search.loading}
       data-dragging={dragging ? 'true' : 'false'}
-      className="bg-surface-raised border-border-strong shadow-hard rounded-b-editorial relative flex flex-col gap-4 border-2 border-t-0 p-4"
+      className="bg-surface-raised border-border-strong shadow-hard rounded-editorial relative flex flex-col gap-3 overflow-hidden border-2 p-3"
     >
-      <div
-        aria-hidden="true"
-        data-loading-bar
-        data-active={search.loading ? 'true' : 'false'}
-        className="loading-bar loading-bar-absolute"
-      />
       <ImageSearchDropzone
         file={search.file}
         previewUrl={search.previewUrl}
@@ -80,18 +72,6 @@ export function ImageSearchPanel({ id, search, dragging, panelRef }: Props) {
           </button>
         }
       />
-      {search.loading ? (
-        <p
-          role="status"
-          className="text-on-surface-muted flex items-center gap-2 text-sm"
-        >
-          <IconLoader2
-            aria-hidden="true"
-            className="size-4 motion-safe:animate-spin"
-          />
-          Searching…
-        </p>
-      ) : null}
       {search.error ? (
         <p
           role="alert"
@@ -100,6 +80,6 @@ export function ImageSearchPanel({ id, search, dragging, panelRef }: Props) {
           {search.error}
         </p>
       ) : null}
-    </div>
+    </section>
   )
 }

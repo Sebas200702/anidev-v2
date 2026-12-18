@@ -6,8 +6,8 @@
  * @remarks
  * A plain GET form to `/search`: the route turns the submitted fields into
  * the canonical composed URL (301), so it works with JavaScript disabled.
- * The camera button opens an inline image-search panel in the host element
- * under the bar (Google Lens style). Filter controls elsewhere on the page join this form through its `id`
+ * The camera button opens a compact image-search popover under it; an image
+ * query shows as a small chip inside the bar (Google style). Filter controls elsewhere on the page join this form through its `id`
  * (`form` attribute), so one submit carries the keyword and every facet.
  *
  * @example
@@ -18,6 +18,8 @@
 import { IconArrowRight, IconSearch } from '@tabler/icons-react'
 import { SEARCH_TYPE_LABELS } from '@search/constants'
 import type { SearchType } from '@search/utils/search-url'
+import { POPOVER_HOST_CLASS } from './image-search/chip-logic'
+import { ImageSearchChip } from './image-search/image-search-chip'
 import ImageSearchTrigger from './image-search/image-search-trigger-island.astro'
 
 interface Props {
@@ -27,9 +29,11 @@ interface Props {
   type: SearchType
   /** Current keyword, if any. */
   q?: string
+  /** Result id of the image the page searches by (S27), when there is one. */
+  img?: string
 }
 
-const { formId, type, q = '' } = Astro.props as Props
+const { formId, type, q = '', img } = Astro.props as Props
 const placeholder =
   type === 'all'
     ? 'Try “frieren”, “madhouse” or “yoasobi”…'
@@ -40,8 +44,9 @@ const placeholder =
 <form id={formId} action="/search" method="get" role="search">
   <input type="hidden" name="type" value={type} />
   <label for={`${formId}-q`} class="sr-only">Search {type}</label>
-  <div class="bg-surface-raised border-border-strong focus-within:border-brand-700 focus-within:shadow-hard rounded-editorial flex h-14 items-center gap-3.5 border-2 pr-2.5 pl-5 transition-shadow md:h-16">
+  <div data-image-drop data-dropping="false" class="bg-surface-raised border-border-strong focus-within:border-brand-700 focus-within:shadow-hard data-[dropping=true]:border-brand-700 data-[dropping=true]:shadow-hard rounded-editorial flex h-14 items-center gap-3.5 border-2 pr-2.5 pl-5 transition-shadow md:h-16">
     <IconSearch className="text-editorial-ink size-5.5 shrink-0" aria-hidden="true" />
+    <ImageSearchChip client:load imageId={img} />
     <input
       id={`${formId}-q`}
       name="q"
@@ -60,5 +65,5 @@ const placeholder =
     </button>
   </div>
 </form>
-<div id={`${formId}-image-panel`} class="absolute inset-x-0 top-full z-30 empty:hidden"></div>
+<div id={`${formId}-image-panel`} class={POPOVER_HOST_CLASS}></div>
 </div>

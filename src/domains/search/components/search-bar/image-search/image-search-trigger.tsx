@@ -1,11 +1,11 @@
 /**
- * ImageSearchTrigger — camera button of the search bar and its inline panel.
+ * ImageSearchTrigger — camera button of the search bar and its popover.
  *
  * @module domains/search/components/search-bar/image-search/image-search-trigger
  * @remarks
- * Toggles {@link ImageSearchPanel}, which renders into the host element the
- * search bar leaves under its frame (`hostId`), so it reads as part of the
- * bar. Dropping an image anywhere on the page opens it as a drop target.
+ * Toggles {@link ImageSearchPanel}, a compact popover rendered into the host the
+ * search bar leaves under the camera (`hostId`). Only the bar takes a drop:
+ * no overlay, no page-wide drop target.
  */
 import { IconCamera } from '@tabler/icons-react'
 import { useEffect, useId, useState } from 'react'

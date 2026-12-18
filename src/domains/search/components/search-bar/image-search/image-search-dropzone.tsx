@@ -74,7 +74,7 @@ export function ImageSearchDropzone({
           </div>
         </div>
       ) : (
-        <div className="flex flex-col items-center gap-2 py-6 text-center">
+        <div className="flex flex-col items-center gap-1.5 py-4 text-center">
           <IconUpload
             aria-hidden="true"
             className="text-editorial-ink size-6"

@@ -3,24 +3,25 @@
  *
  * @module domains/search/components/search-bar/image-search/use-image-panel
  * @remarks
- * Open state, Esc / outside click / camera button, focus in and back, a page
- * wide drop target for image files and Ctrl+V of an image. The decisions live
+ * Open state, Esc / outside click / camera button, focus in and back, the
+ * search bar as the only drop target for image files (a subtle `data-dropping`
+ * state, no overlay), the state event the chip listens to and Ctrl+V. The decisions live
  * in `panel-logic`; this hook only binds them to the DOM.
  */
 import { useEffect, useMemo, useReducer, useRef } from 'react'
 import {
   type ClipboardLike,
+  createDropRouter,
   isOutsidePanel,
   panelReducer,
   readPastedImage,
 } from './panel-logic'
-import { createDropHandlers } from './use-image-drop'
+import { IMAGE_STATE_EVENT, type ImageStateDetail } from './chip-logic'
 import type { useImageSearch } from './use-image-search'
 
 type Search = ReturnType<typeof useImageSearch>
 
-const carriesFiles = (event: DragEvent) =>
-  Array.from(event.dataTransfer?.types ?? []).includes('Files')
+const BAR_SELECTOR = '[data-image-drop]'
 
 /** Panel state, refs to wire and the toggle handler. */
 export function useImagePanel(search: Search) {
@@ -36,23 +37,26 @@ export function useImagePanel(search: Search) {
 
   const drop = useMemo(
     () =>
-      createDropHandlers({
-        setDragging: (on) => dispatch(on ? 'dragStart' : 'dragEnd'),
-        onFile: (file) => latest.current.searchFile(file),
-        onReject: (message) => latest.current.reject(message),
-      }),
+      createDropRouter(
+        () => [
+          triggerRef.current?.closest(BAR_SELECTOR) ?? null,
+          panelRef.current,
+        ],
+        {
+          setDragging: (on) => dispatch(on ? 'dragStart' : 'dragEnd'),
+          onFile: (file) => latest.current.searchFile(file),
+          onReject: (message) => latest.current.reject(message),
+        }
+      ),
     []
   )
 
   useEffect(() => {
-    const guarded = (handler: (event: DragEvent) => void) => (event: Event) => {
-      if (carriesFiles(event as DragEvent)) handler(event as DragEvent)
-    }
     const listeners = {
-      dragenter: guarded(drop.onDragEnter),
-      dragover: guarded(drop.onDragOver),
-      dragleave: guarded(drop.onDragLeave),
-      drop: guarded(drop.onDrop),
+      dragenter: (event: Event) => drop.onDragEnter(event as DragEvent),
+      dragover: (event: Event) => drop.onDragOver(event as DragEvent),
+      dragleave: (event: Event) => drop.onDragLeave(event as DragEvent),
+      drop: (event: Event) => drop.onDrop(event as DragEvent),
     }
     for (const [name, fn] of Object.entries(listeners)) {
       window.addEventListener(name, fn)
@@ -63,6 +67,26 @@ export function useImagePanel(search: Search) {
       }
     }
   }, [drop])
+
+  const { loading, error, previewUrl } = search
+  useEffect(() => {
+    const bar = triggerRef.current?.closest(BAR_SELECTOR)
+    bar?.setAttribute('data-dropping', state.dragging ? 'true' : 'false')
+    const detail: ImageStateDetail = {
+      dropping: state.dragging,
+      loading,
+      previewUrl: loading ? previewUrl : null,
+    }
+    window.dispatchEvent(new CustomEvent(IMAGE_STATE_EVENT, { detail }))
+  }, [state.dragging, loading, previewUrl])
+
+  // The popover closes on submit and comes back to show a failure.
+  useEffect(() => {
+    if (loading) dispatch('close')
+  }, [loading])
+  useEffect(() => {
+    if (error) dispatch('open')
+  }, [error])
 
   useEffect(() => {
     if (!state.open) return

@@ -7,7 +7,7 @@ import { createRef } from 'react'
 import { ImageSearchPanel, type PanelSearch } from './image-search-panel'
 
 /** States the showcase can force. */
-export type PanelPreviewState = 'open' | 'dragging' | 'searching' | 'error'
+export type PanelPreviewState = 'open' | 'dragging' | 'error'
 
 type Props = {
   state?: PanelPreviewState
@@ -22,7 +22,7 @@ export function ImageSearchPanelPreview({ state = 'open', error }: Props) {
     file: null,
     previewUrl: null,
     imageUrl: '',
-    loading: state === 'searching',
+    loading: false,
     error:
       state === 'error'
         ? error || 'Network error while searching by image. Please try again.'

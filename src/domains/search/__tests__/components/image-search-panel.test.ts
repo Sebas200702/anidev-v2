@@ -33,9 +33,9 @@ describe('panelReducer', () => {
     )
   })
 
-  it('opens in drop-target state when files are dragged over the page', () => {
+  it('only marks the drop state when files are dragged (no popover)', () => {
     expect(panelReducer(closed, 'dragStart')).toEqual({
-      open: true,
+      open: false,
       dragging: true,
     })
     expect(panelReducer({ open: true, dragging: true }, 'dragEnd')).toEqual({

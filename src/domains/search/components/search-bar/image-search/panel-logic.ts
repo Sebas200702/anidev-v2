@@ -8,6 +8,11 @@
  */
 import { ACCEPTED_MIME_TYPES } from './constants'
 import type { SubmitOutcome } from './submit-image-search'
+import {
+  type DropEventLike,
+  type DropHandlers,
+  createDropHandlers,
+} from './use-image-drop'
 
 /** Shown when the submit has neither a file nor a link. */
 export const EMPTY_INPUT_MESSAGE =
@@ -36,7 +41,7 @@ export function panelReducer(
     case 'close':
       return { open: false, dragging: false }
     case 'dragStart':
-      return { open: true, dragging: true }
+      return { ...state, dragging: true }
     case 'dragEnd':
       return { ...state, dragging: false }
   }
@@ -79,6 +84,8 @@ export type SearchDeps = {
   submit: (input: { file: File | null; url: string }) => Promise<SubmitOutcome>
   navigate: (href: string) => Promise<void> | void
   href: (id: string) => string
+  /** Keeps the query thumbnail under the result id before navigating. */
+  saveThumbnail?: (id: string) => Promise<void> | void
 }
 
 /** Searches, then opens the results page; otherwise returns the message. */
@@ -92,9 +99,50 @@ export async function searchAndNavigate(
   if ('error' in outcome) return { error: outcome.error }
   if (!outcome.id) return { error: NO_RESULT_PAGE_MESSAGE }
   try {
+    await deps.saveThumbnail?.(outcome.id)
+  } catch {
+    // the chip falls back to the camera icon
+  }
+  try {
     await deps.navigate(deps.href(outcome.id))
   } catch {
     return { error: NO_RESULT_PAGE_MESSAGE }
   }
   return { ok: true }
+}
+
+/** What {@link createDropRouter} needs from the drop state. */
+type RouterOptions = Parameters<typeof createDropHandlers>[0]
+
+const carriesFiles = (event: DropEventLike) =>
+  Array.from(event.dataTransfer?.types ?? []).includes('Files')
+
+/**
+ * Drop handlers for `window`: only a drop on the bar (or the popover)
+ * searches; anywhere else is ignored, but a file drag is still cancelled so
+ * the browser does not open the image in the tab.
+ */
+export function createDropRouter(
+  getTargets: () => ReadonlyArray<{
+    contains: (node: never) => boolean
+  } | null>,
+  options: RouterOptions
+): DropHandlers {
+  const inner = createDropHandlers(options)
+  const route =
+    (name: keyof DropHandlers) =>
+    (event: DropEventLike & { target?: unknown }) => {
+      if (!carriesFiles(event)) return
+      if (isOutsidePanel(event.target, getTargets())) {
+        if (name === 'onDragOver' || name === 'onDrop') event.preventDefault()
+        return
+      }
+      inner[name](event)
+    }
+  return {
+    onDragEnter: route('onDragEnter'),
+    onDragOver: route('onDragOver'),
+    onDragLeave: route('onDragLeave'),
+    onDrop: route('onDrop'),
+  }
 }
