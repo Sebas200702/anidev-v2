@@ -35,7 +35,8 @@ export const needsLanguageChoice = (
   languages.length > 1 &&
   !hasLanguage(languages, preferred)
 
-const dubLabel = (option: PlaybackLanguageOption): string =>
+/** Chooser label of an option, e.g. `Dubbed: Español`. */
+export const dubLabel = (option: PlaybackLanguageOption): string =>
   `${option.kind === 'dub' ? 'Dubbed' : 'Subtitled'}: ${optionLabel(option)}`
 
 /** Asks which language to use; a dismissed question keeps the start option. */

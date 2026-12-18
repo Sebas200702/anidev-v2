@@ -8,6 +8,7 @@ import type { EpisodeItem } from '@player/types'
 import type { EpisodeContext } from './context'
 import type { EpisodeEngineDeps } from './deps'
 import { finishOpen } from './finish-open'
+import { handleLateLanguage } from './late-language'
 import { getPlaybackUrl, pollPlayback } from './playback'
 import { createProgressRecorder, loadSavedProgress } from './progress'
 import { resolveResume } from './resume'
@@ -36,13 +37,25 @@ const waitForSources = (
       fetchImpl: deps.fetchImpl,
       onData: (data) => {
         ctx.data = data
-        if (isSettled) return publishSelection(ctx)
+        if (isSettled) {
+          publishSelection(ctx)
+          return handleLateLanguage(ctx, signal)
+        }
         if (!hasSources(data)) return
         isSettled = true
+        ctx.isPlaybackPending = true
         resolve()
       },
     }).then(() => {
-      if (isSettled) return
+      // A replaced load must not touch the state of the one that follows.
+      const isCurrent = ctx.controller.signal === signal && !signal.aborted
+      if (isCurrent) ctx.isPlaybackPending = false
+      if (isSettled) {
+        // Polling ended: "Ask me" can be judged on every language there is.
+        if (isCurrent && ctx.isTitleOpen && !ctx.isLanguageManual)
+          ctx.askLanguage?.()
+        return
+      }
       isSettled = true
       reject(
         signal.aborted
@@ -64,6 +77,10 @@ export const openPlayback = async (
   deps: EpisodeEngineDeps
 ): Promise<void> => {
   const { malId, number, episodeId } = item.payload
+  ctx.isPlaybackPending = false
+  ctx.isLanguageManual = false
+  ctx.hasOfferedLateLanguage = false
+  ctx.lateLanguageKey = undefined
   const saved =
     startAt > 0
       ? Promise.resolve(undefined)
@@ -95,5 +112,7 @@ export const openPlayback = async (
   const { rate } = readTitlePref(malId)
   if (rate) ctx.video.playbackRate = rate
   ctx.isTitleOpen = true
-  ctx.askLanguage?.()
+  // Polls that landed while opening are judged now; "Ask me" waits for them.
+  handleLateLanguage(ctx, ctx.controller.signal)
+  if (!ctx.isPlaybackPending) ctx.askLanguage?.()
 }

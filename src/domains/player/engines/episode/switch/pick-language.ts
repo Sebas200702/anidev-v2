@@ -22,20 +22,28 @@ export const rememberLanguage = (ctx: EpisodeContext): void => {
   })
 }
 
-/** Selects the option `key`; switches the source only when it must. */
+/**
+ * Selects the option `key`; switches the source only when it must.
+ *
+ * @param isAuto - The player moves by itself: nothing is remembered per anime
+ */
 export const pickLanguage = (
   ctx: EpisodeContext,
   key: string,
-  switchSource: SourceSwitcher
+  switchSource: SourceSwitcher,
+  isAuto = false
 ): void => {
   const option = ctx.data?.languages.find((o) => languageKey(o) === key)
   if (!option) return
   const playingId = ctx.playing?.id
   const previous = { option: ctx.option, isOff: ctx.isSubtitleOff }
+  const remember = () => {
+    if (!isAuto) rememberLanguage(ctx)
+  }
   const choose = () => {
     ctx.option = option
     ctx.isSubtitleOff = false
-    rememberLanguage(ctx)
+    remember()
     ctx.failover.reset()
     patchSession({ selectedKey: key })
   }
@@ -46,7 +54,7 @@ export const pickLanguage = (
       undo() {
         ctx.option = previous.option
         ctx.isSubtitleOff = previous.isOff
-        rememberLanguage(ctx)
+        remember()
       },
     })
   choose()

@@ -25,6 +25,8 @@ export interface EpisodeControlsBundle {
   public: EpisodeControls
   /** Runs after failover reopened a source; resumes playback if it was. */
   afterReopen: (wasPlaying: boolean) => Promise<void>
+  /** Moves to a language by itself: same position, nothing remembered. */
+  autoSelectLanguage: (key: string) => void
 }
 
 /** Builds the controls of an engine over its context. */
@@ -48,11 +50,16 @@ export const createEpisodeControls = (
       await finishOpen(ctx, video.currentTime)
       await resumeIf(wasPlaying)
     },
+    autoSelectLanguage: (key) => pickLanguage(ctx, key, switchSource, true),
     public: {
-      selectLanguage: (key) => pickLanguage(ctx, key, switchSource),
+      selectLanguage(key) {
+        ctx.isLanguageManual = true
+        pickLanguage(ctx, key, switchSource)
+      },
       selectServer(id) {
         const choice = serversOf(ctx).find(({ source }) => source.id === id)
         if (!choice) return
+        ctx.isLanguageManual = true
         const { source, option } = choice
         const previous = { option: ctx.option, isOff: ctx.isSubtitleOff }
         void switchSource({

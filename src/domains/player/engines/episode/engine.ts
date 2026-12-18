@@ -91,6 +91,8 @@ export const createEpisodeEngine = (
   const controls = createEpisodeControls(ctx, store, emit)
   const unbind = bindVideoEvents(ctx, emit, store)
   setEpisodeControls(controls.public)
+  ctx.selectLanguage = controls.public.selectLanguage
+  ctx.autoSelectLanguage = controls.autoSelectLanguage
   ctx.askLanguage = () =>
     void askLanguage(ctx, store.getState().prefs.language, (key) =>
       controls.public.selectLanguage(key)
