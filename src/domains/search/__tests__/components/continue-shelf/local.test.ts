@@ -96,9 +96,9 @@ describe('readLocalManga', () => {
 
 describe('seedLocalManga', () => {
   const read = () => ({
-    page: storage.getItem('anidev:manga:progress:api:2:42'),
+    page: storage.getItem('anidev:manga:progress:guest:api:2:42'),
     meta: JSON.parse(
-      storage.getItem('anidev:manga:progress-meta:api:2:42') ?? 'null'
+      storage.getItem('anidev:manga:progress-meta:guest:api:2:42') ?? 'null'
     ),
   })
 

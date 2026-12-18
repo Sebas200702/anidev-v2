@@ -3,9 +3,7 @@
  *
  * @module middleware/session-cookies/service
  */
-
-/** Cookie names that indicate a Better Auth session may be present. */
-export const authCookieNames = ['session_token', 'session_data']
+import { getSessionCookie } from 'better-auth/cookies'
 
 /** Non-HttpOnly hint cookie read by the client before calling `/api/user/me`. */
 export const SESSION_HINT_COOKIE = 'anidev_signed_in'
@@ -22,22 +20,14 @@ export const clearSession = (locals: App.Locals) => {
  * Detects whether the raw `Cookie` header carries a Better Auth session cookie.
  *
  * @remarks
- * Names are matched exactly, with the `__Secure-` prefix Better Auth adds over
- * HTTPS, so `x_session_token=` or a value containing `session_token=` do not
- * count.
+ * Optimistic presence check only (no signature or expiry validation), done
+ * with Better Auth's `getSessionCookie`, which handles the `__Secure-` prefix
+ * and exact cookie names. `session_data` is not checked: cookieCache is not
+ * enabled in `lib/auth/server`.
  */
-export const hasAuthCookie = (cookieHeader: string | null) => {
-  if (!cookieHeader) return false
-  return cookieHeader.split(';').some((pair) => {
-    const name = pair
-      .split('=', 1)[0]
-      .trim()
-      .replace(/^__Secure-/, '')
-    return authCookieNames.some(
-      (authName) => name === authName || name.endsWith(`.${authName}`)
-    )
-  })
-}
+export const hasAuthCookie = (cookieHeader: string | null): boolean =>
+  cookieHeader !== null &&
+  getSessionCookie(new Headers({ cookie: cookieHeader })) !== null
 
 /**
  * Detects whether the raw `Cookie` header carries the non-HttpOnly session hint

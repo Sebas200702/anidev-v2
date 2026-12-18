@@ -33,13 +33,3 @@ export const splitRoles = (text: string): string[] => {
   parts.push(current)
   return parts.map((part) => part.trim()).filter(Boolean)
 }
-
-/**
- * Splits several role texts and dedupes the positions.
- *
- * @param texts - Raw role texts of one person's credits
- * @returns Each position once, in first-seen order
- */
-export const splitUniqueRoles = (texts: string[]): string[] => [
-  ...new Set(texts.flatMap(splitRoles)),
-]

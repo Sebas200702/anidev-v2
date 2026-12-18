@@ -100,7 +100,7 @@ describe('ready button', () => {
 
   it('shows "Continue ch. N" from saved progress', () => {
     build('ready', 'data-chapter-id="10" data-chapter-number="1"')
-    localStorage.setItem('anidev:manga:progress:mangadex:7:30', '2')
+    localStorage.setItem('anidev:manga:progress:guest:mangadex:7:30', '2')
     syncReadButton()
     const link = document.querySelector('[data-manga-read]')
     expect(link?.getAttribute('href')).toBe('/manga/7/chapter/30')

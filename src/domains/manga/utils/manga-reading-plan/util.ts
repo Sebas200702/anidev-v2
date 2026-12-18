@@ -66,17 +66,19 @@ export const getFollowingChapters = <T extends ChapterRef>(
   return ordered.slice(index + 1, index + 1 + limit)
 }
 
-/** Saved pages (by chapter id) of one manga from raw storage entries. */
+/**
+ * Saved pages (by chapter id) of one manga from raw storage entries.
+ * `prefix` is the key prefix of the account whose progress is wanted.
+ */
 export const collectProgress = (
   entries: Iterable<readonly [string, string | null]>,
-  malId: number
+  malId: number,
+  prefix: string = PROGRESS_KEY_PREFIX
 ): Map<number, number> => {
   const progress = new Map<number, number>()
   for (const [key, value] of entries) {
-    if (!key.startsWith(PROGRESS_KEY_PREFIX)) continue
-    const [, mangaId, chapterId] = key
-      .slice(PROGRESS_KEY_PREFIX.length)
-      .split(':')
+    if (!key.startsWith(prefix)) continue
+    const [, mangaId, chapterId] = key.slice(prefix.length).split(':')
     const page = Number(value)
     if (mangaId !== String(malId) || !Number.isInteger(page)) continue
     if (page < 0 || value === null || value === '') continue

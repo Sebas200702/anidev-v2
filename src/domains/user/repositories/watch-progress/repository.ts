@@ -139,7 +139,6 @@ export const watchProgressRepository = {
             // Sticky: a completed episode stays completed.
             completed: sql`${watchProgress.completed} OR ${completed}`,
             watchedAt: now,
-            updatedAt: now,
           },
           setWhere: or(
             lt(watchProgress.updatedAt, windowStart),

@@ -42,7 +42,8 @@ export const mangaProgress = pgTable(
     pageCount: integer('page_count').notNull().default(0),
     updatedAt: timestamp('updated_at', { withTimezone: true })
       .notNull()
-      .defaultNow(),
+      .defaultNow()
+      .$onUpdate(() => new Date()),
   },
   (t) => [
     primaryKey({ columns: [t.userId, t.mangaId] }),

@@ -5,6 +5,10 @@ import { installEnumerableStorage } from '../support/enumerable-storage'
 vi.mock('@config/env')
 const announce = vi.hoisted(() => vi.fn())
 vi.mock('@settings/components/settings-page/script', () => ({ announce }))
+const shell = vi.hoisted(() => ({ id: null as string | null }))
+vi.mock('@utils/client-session', () => ({
+  readCachedShell: () => (shell.id ? { user: { id: shell.id } } : null),
+}))
 
 import { LOCAL_PROGRESS_KEY } from '@player/constants'
 import { PROGRESS_STORAGE_PREFIX } from '@player/engines/manga/constants'
@@ -24,6 +28,7 @@ let dispose: (() => void) | undefined
 
 beforeEach(() => {
   installEnumerableStorage()
+  shell.id = null
   vi.clearAllMocks()
   vi.stubGlobal('fetch', fetchMock)
   fetchMock.mockResolvedValue({ ok: true })
@@ -59,9 +64,11 @@ describe('initPrivacyPanel', () => {
 
   it('clears local episode progress for a visitor', async () => {
     dispose = initPrivacyPanel()
+    localStorage.setItem(`${LOCAL_PROGRESS_KEY}:guest`, '1')
     localStorage.setItem(LOCAL_PROGRESS_KEY, '1')
     press('episodes')
     await flush()
+    expect(localStorage.getItem(`${LOCAL_PROGRESS_KEY}:guest`)).toBeNull()
     expect(localStorage.getItem(LOCAL_PROGRESS_KEY)).toBeNull()
     expect(fetchMock).not.toHaveBeenCalled()
     expect(announce).toHaveBeenCalledWith('Cleared')
@@ -82,12 +89,39 @@ describe('initPrivacyPanel', () => {
 
   it('removes stored chapter progress only', async () => {
     dispose = initPrivacyPanel()
-    localStorage.setItem(`${PROGRESS_STORAGE_PREFIX}1`, 'x')
+    localStorage.setItem(`${PROGRESS_STORAGE_PREFIX}:guest:api:1:2`, 'x')
+    localStorage.setItem(`${PROGRESS_STORAGE_PREFIX}:api:1:3`, 'x')
     localStorage.setItem('other', 'y')
     press('chapters')
     await flush()
-    expect(localStorage.getItem(`${PROGRESS_STORAGE_PREFIX}1`)).toBeNull()
+    expect(
+      localStorage.getItem(`${PROGRESS_STORAGE_PREFIX}:guest:api:1:2`)
+    ).toBeNull()
+    expect(
+      localStorage.getItem(`${PROGRESS_STORAGE_PREFIX}:api:1:3`)
+    ).toBeNull()
     expect(localStorage.getItem('other')).toBe('y')
+  })
+
+  it('clears only the current account, never another one', async () => {
+    shell.id = 'a'
+    dispose = initPrivacyPanel()
+    const keys = [
+      `${LOCAL_PROGRESS_KEY}:user:a`,
+      `${LOCAL_PROGRESS_KEY}:user:b`,
+      `${PROGRESS_STORAGE_PREFIX}:user:a:api:1:2`,
+      `${PROGRESS_STORAGE_PREFIX}:user:b:api:1:2`,
+    ]
+    for (const key of keys) localStorage.setItem(key, '1')
+    press('episodes')
+    press('chapters')
+    await flush()
+    expect(keys.map((key) => localStorage.getItem(key))).toEqual([
+      null,
+      '1',
+      null,
+      '1',
+    ])
   })
 
   it('clears the search history through the API', async () => {

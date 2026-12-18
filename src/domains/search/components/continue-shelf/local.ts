@@ -3,12 +3,18 @@
  *
  * @module domains/search/components/continue-shelf/local
  * @remarks
- * Reads the stores the players write: the anime map under
- * `anidev:player:progress` and the reader's `anidev:manga:progress-meta:*`
- * details. One entry per title, the newest; storage that is blocked or
+ * Reads the stores the players write for the account on this device (or the
+ * guest): the anime map under `anidev:player:progress:<scope>` and the
+ * reader's `anidev:manga:progress-meta:<scope>:*` details. One entry per title, the newest; storage that is blocked or
  * corrupt just means nothing to continue.
  */
 import { LOCAL_PROGRESS_KEY } from '@player/constants'
+import {
+  currentUserId,
+  migrateLegacyProgress,
+  scopedKeyPrefix,
+  scopedStorageKey,
+} from '@player/utils/storage-scope'
 import {
   PROGRESS_META_PREFIX,
   PROGRESS_STORAGE_PREFIX,
@@ -39,8 +45,11 @@ const newestPerTitle = <T extends { updatedAt: number }>(
 /** Anime positions of this device, newest per anime first. */
 export const readLocalAnime = (limit: number): LocalAnimeEntry[] => {
   try {
+    migrateLegacyProgress()
     const map: unknown = JSON.parse(
-      localStorage.getItem(LOCAL_PROGRESS_KEY) ?? '{}'
+      localStorage.getItem(
+        scopedStorageKey(LOCAL_PROGRESS_KEY, currentUserId())
+      ) ?? '{}'
     )
     if (typeof map !== 'object' || map === null) return []
     const entries: LocalAnimeEntry[] = []
@@ -90,8 +99,10 @@ const toMangaEntry = (raw: string | null): LocalMangaEntry | null => {
 /** Reading positions of this device, newest per manga first. */
 export const readLocalManga = (limit: number): LocalMangaEntry[] => {
   try {
+    migrateLegacyProgress()
+    const prefix = scopedKeyPrefix(PROGRESS_META_PREFIX)
     const entries = Object.keys(localStorage)
-      .filter((key) => key.startsWith(`${PROGRESS_META_PREFIX}:`))
+      .filter((key) => key.startsWith(prefix))
       .map((key) => toMangaEntry(localStorage.getItem(key)))
       .filter((entry): entry is LocalMangaEntry => entry !== null)
     return newestPerTitle(entries, ({ mangaId }) => mangaId).slice(0, limit)
@@ -107,15 +118,16 @@ export const readLocalManga = (limit: number): LocalMangaEntry[] => {
  */
 export const seedLocalManga = (item: ContinueMangaItem): void => {
   try {
+    migrateLegacyProgress()
     const suffix = `${item.source}:${item.mangaId}:${item.chapterId}`
-    const metaKey = `${PROGRESS_META_PREFIX}:${suffix}`
+    const metaKey = `${scopedKeyPrefix(PROGRESS_META_PREFIX)}${suffix}`
     const local = toMangaEntry(localStorage.getItem(metaKey))
     const updatedAt = Date.parse(item.updatedAt)
     if (Number.isNaN(updatedAt) || (local && local.updatedAt >= updatedAt)) {
       return
     }
     localStorage.setItem(
-      `${PROGRESS_STORAGE_PREFIX}:${suffix}`,
+      `${scopedKeyPrefix(PROGRESS_STORAGE_PREFIX)}${suffix}`,
       String(item.page)
     )
     const record: LocalMangaEntry = {

@@ -87,22 +87,3 @@ export const buildChapterCues = (
 
   return cues
 }
-
-/**
- * Returns a WebVTT chapters document covering `[0, durationSeconds]`, or an
- * empty string when there are no usable segments (no chapters track needed).
- */
-export const buildChaptersVtt = (
-  segments: readonly SkipSegment[],
-  durationSeconds: number
-): string => {
-  const cues = buildChapterCues(segments, durationSeconds)
-  if (cues.length === 0) return ''
-  const body = cues
-    .map(
-      (cue) =>
-        `${formatVttTime(cue.start)} --> ${formatVttTime(cue.end)}\n${cue.title}`
-    )
-    .join('\n\n')
-  return `WEBVTT\n\n${body}\n`
-}

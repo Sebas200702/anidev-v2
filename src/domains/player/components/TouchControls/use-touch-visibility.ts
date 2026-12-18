@@ -7,7 +7,8 @@
  * explicit. They hide on their own only while `canHide` (playing, with no
  * panel open) and come back whenever that stops being true.
  */
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useIdleTimer } from '@hooks/use-idle-timer'
+import { useCallback, useState } from 'react'
 
 const HIDE_MS = 3500
 
@@ -16,22 +17,23 @@ const HIDE_MS = 3500
  * @returns `isVisible`, `toggle` (a tap) and `wake` (a control was used)
  */
 export const useTouchVisibility = (canHide: boolean) => {
-  const [isVisible, setIsVisible] = useState(true)
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const [isShown, setIsShown] = useState(true)
+  const [couldHide, setCouldHide] = useState(canHide)
+  const { isIdle, restart, reset } = useIdleTimer(HIDE_MS, {
+    enabled: canHide,
+  })
 
-  const wake = useCallback(() => {
-    clearTimeout(timer.current)
-    if (canHide) timer.current = setTimeout(() => setIsVisible(false), HIDE_MS)
-  }, [canHide])
+  // Derived from props during render: losing `canHide` shows the controls.
+  if (couldHide !== canHide) {
+    setCouldHide(canHide)
+    if (!canHide) setIsShown(true)
+  }
 
-  useEffect(() => {
-    if (!canHide) setIsVisible(true)
-  }, [canHide])
-  useEffect(() => {
-    if (isVisible) wake()
-    return () => clearTimeout(timer.current)
-  }, [isVisible, wake])
+  const isVisible = isShown && !isIdle
+  const toggle = useCallback(() => {
+    setIsShown(!isVisible)
+    if (!isVisible) reset()
+  }, [isVisible, reset])
 
-  const toggle = useCallback(() => setIsVisible((current) => !current), [])
-  return { isVisible, toggle, wake }
+  return { isVisible, toggle, wake: restart }
 }

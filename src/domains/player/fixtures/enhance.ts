@@ -16,12 +16,6 @@ export const enhanceCapsFixture = detectCapabilities({
   webgl2: true,
 })
 
-/** A device without graphics acceleration. */
-export const enhanceNoCapsFixture = detectCapabilities({
-  webgpu: false,
-  webgl2: false,
-})
-
 /** The ticket while the filters are off, on a 720p source. */
 export const enhanceTicketFixture: EnhanceTicketProps = {
   value: 'Off',

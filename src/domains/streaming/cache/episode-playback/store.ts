@@ -133,15 +133,3 @@ export const getCachedEpisodePlayback = async (
   }
   return recall(episodeId)
 }
-
-/** Drops an episode's cached playback (forced refresh). Never throws. */
-export const deleteEpisodePlayback = async (
-  episodeId: number
-): Promise<void> => {
-  memory.delete(episodeId)
-  try {
-    await redis.del(buildEpisodePlaybackKey(episodeId))
-  } catch (error) {
-    logger.warn({ err: error }, 'Episode playback delete degraded (fail-open)')
-  }
-}

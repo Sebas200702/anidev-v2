@@ -8,6 +8,7 @@
  * server) is reported so the engine can fail over. Before the first frame
  * that is a rejection of `attach`, after it a call to `onFatal`.
  */
+import type { PageLifecycleEnv } from '../failover'
 import { waitUntilPlayable } from './ready'
 import type {
   AttachOptions,
@@ -23,6 +24,8 @@ const MAX_MEDIA_RECOVERIES = 1
 export interface DriverDeps {
   loadHls?: () => Promise<HlsConstructorLike>
   stallMs?: number
+  /** Tab lifecycle for the startup stall watch (tests). */
+  lifecycle?: PageLifecycleEnv
 }
 
 const defaultLoadHls = async (): Promise<HlsConstructorLike> =>
@@ -56,7 +59,16 @@ export const createSourceDriver = (
       const Hls = isHls(source.format) ? await loadHls() : undefined
       if (signal.aborted) throw new DOMException('Load aborted', 'AbortError')
 
-      const ready = waitUntilPlayable(video, signal, release, deps.stallMs)
+      // Set by the branch below: the tab returned before the media loaded.
+      let reload = () => {}
+      const ready = waitUntilPlayable(
+        video,
+        signal,
+        release,
+        deps.stallMs,
+        () => reload(),
+        deps.lifecycle
+      )
       if (Hls?.isSupported()) {
         const instance = new Hls({ startPosition: startAt || -1 })
         hls = instance
@@ -83,6 +95,12 @@ export const createSourceDriver = (
           if (isReady) onFatal()
           else video.dispatchEvent(new Event('error'))
         }) as never)
+        reload = () => {
+          // A manifest parsed again lists its levels again.
+          heights.length = 0
+          instance.loadSource(source.url)
+          instance.startLoad(startAt || -1)
+        }
         instance.loadSource(source.url)
         instance.attachMedia(video)
       } else {
@@ -92,6 +110,7 @@ export const createSourceDriver = (
         }
         video.addEventListener('loadedmetadata', seekWhenKnown, { once: true })
         video.load()
+        reload = () => video.load()
       }
       await ready
       // A server without range support may ignore the early seek: retry it now

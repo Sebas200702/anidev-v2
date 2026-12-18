@@ -4,13 +4,12 @@
  * Named re-exports of all Drizzle ORM schema definitions for the AniDev
  * PostgreSQL database. Tables cover authentication (Better Auth), anime catalog
  * metadata, related media entities, junction relations, and extended user
- * profiles. Relation graphs are re-exported from their own modules (e.g.
- * `./auth-relations`) to avoid circular imports with the table definitions.
+ * profiles.
  *
  * @remarks
  * Import from `@db/schemas` when repositories need multiple table symbols.
  * Import individual schema files (e.g. `@db/schemas/anime`) when isolating
- * dependencies or avoiding circular imports between relation modules.
+ * dependencies or avoiding circular imports.
  *
  * @see {@link module:lib/db/client} for query execution
  * @see {@link module:lib/auth/server} for auth table adapter mapping
@@ -52,11 +51,6 @@ export {
 export { genre, theme, demographic } from './anime-taxonomy'
 export { artist } from './artist'
 export { user, session, account, verification } from './auth-schema'
-export {
-  userRelations,
-  sessionRelations,
-  accountRelations,
-} from './auth-relations'
 export { character, characterNickname } from './character'
 export { characterExternal } from './character-external'
 export { characterMedia } from './character-media'
@@ -80,11 +74,9 @@ export { producer, producerTitle } from './producer'
 export { producerMedia } from './producer-media'
 export { partyRoom } from './party-room'
 export { partyMember } from './party-member'
-export { partyRoomRelations, partyMemberRelations } from './party-relations'
 export { playlist } from './playlist'
 export { playlistTrack } from './playlist-track'
 export { playlistLike } from './playlist-like'
-export { playlistRelations, playlistTrackRelations } from './playlist-relations'
 export { profile } from './profile'
 export { searchHistory } from './search-history'
 export { searchQueryStats } from './search-query-stats'

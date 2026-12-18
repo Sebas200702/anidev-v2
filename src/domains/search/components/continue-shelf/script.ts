@@ -37,11 +37,12 @@ export const hydrateContinue = async (
   if (rails.length === 0) return false
   const kinds = new Set(rails.flatMap((rail) => rail.kinds))
 
+  // The shell first: the device entries belong to the account it names.
+  const shell = await loadClientShell().catch(() => null)
   const local = {
     anime: kinds.has('anime') ? readLocalAnime(CONTINUE_LIMIT) : [],
     manga: kinds.has('manga') ? readLocalManga(CONTINUE_LIMIT) : [],
   }
-  const shell = await loadClientShell().catch(() => null)
   const account =
     shell?.user && isAccountSyncOn()
       ? (await fetchAccountItems(fetchImpl)).filter(({ kind }) =>

@@ -38,10 +38,6 @@ export const buildSourceRef = (
   return SOURCE_REF_PATTERN.test(ref) ? ref : undefined
 }
 
-/** Whether `value` has the shape of a source ref. */
-export const isSourceRef = (value: string): boolean =>
-  SOURCE_REF_PATTERN.test(value)
-
 /** Parses a ref; `undefined` when malformed. */
 export const parseSourceRef = (value: string): SourceRefParts | undefined => {
   if (!SOURCE_REF_PATTERN.test(value)) return undefined
