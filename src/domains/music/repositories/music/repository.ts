@@ -5,7 +5,7 @@
 import { db } from '@db/client'
 import { music } from '@db/schemas/music'
 import type { MusicDB } from '@music/types/music-db-types'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { and, eq, inArray } from 'drizzle-orm'
 import { safeMusicFilter } from '@music/repositories/safe-music'
 
@@ -37,15 +37,13 @@ export const musicRepository = {
    * ```
    */
   async getMusicById(id: number): Promise<MusicDB> {
-    try {
+    return wrapDb('getMusicById', { id }, async () => {
       const [result] = await db
         .select()
         .from(music)
         .where(and(eq(music.id, id), safeMusicFilter()))
       return result
-    } catch (error) {
-      throw dbError('getMusicById', { id }, error)
-    }
+    })
   },
 
   /**
@@ -62,13 +60,11 @@ export const musicRepository = {
    * ```
    */
   async findManyByIds(ids: number[]): Promise<MusicDB[]> {
-    try {
+    return wrapDb('findManyByIds', { ids }, async () => {
       if (ids.length === 0) return []
 
       return await db.select().from(music).where(inArray(music.id, ids))
-    } catch (error) {
-      throw dbError('findManyByIds', { ids }, error)
-    }
+    })
   },
 
   /**
@@ -86,14 +82,12 @@ export const musicRepository = {
    * ```
    */
   async findByType(type: string, limit = 50): Promise<MusicDB[]> {
-    try {
+    return wrapDb('findByType', { type, limit }, async () => {
       return await db
         .select()
         .from(music)
         .where(eq(music.type, type))
         .limit(limit)
-    } catch (error) {
-      throw dbError('findByType', { type, limit }, error)
-    }
+    })
   },
 }

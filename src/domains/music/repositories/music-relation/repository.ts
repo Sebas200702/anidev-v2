@@ -8,7 +8,7 @@ import { musicArtist } from '@db/schemas/music-relations'
 import type { MusicArtistDB } from '@music/types/music-db-types'
 import { eq, inArray } from 'drizzle-orm'
 import type { PgColumn } from 'drizzle-orm/pg-core'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 
 /**
  * Builds the shared `musicArtist` × `artist` join projection.
@@ -55,7 +55,7 @@ export const musicRelationRepository = {
    * ```
    */
   async findArtistsByMusicId(musicId: number): Promise<MusicArtistDB[]> {
-    try {
+    return wrapDb('[ARTISTS_BY_MUSIC_ID]', { musicId }, async () => {
       const rows = await baseArtistQuery({
         id: musicArtist.artistId,
         name: artist.name,
@@ -63,9 +63,7 @@ export const musicRelationRepository = {
       }).where(eq(musicArtist.musicId, musicId))
 
       return rows
-    } catch (error) {
-      throw dbError('[ARTISTS_BY_MUSIC_ID]', { musicId }, error)
-    }
+    })
   },
 
   /**
@@ -85,7 +83,7 @@ export const musicRelationRepository = {
   ): Promise<Array<MusicArtistDB & { musicId: number }>> {
     if (musicIds.length === 0) return []
 
-    try {
+    return wrapDb('[ARTISTS_BY_MUSIC_IDS]', { musicIds }, async () => {
       const rows = await baseArtistQuery({
         id: musicArtist.artistId,
         name: artist.name,
@@ -94,8 +92,6 @@ export const musicRelationRepository = {
       }).where(inArray(musicArtist.musicId, musicIds))
 
       return rows
-    } catch (error) {
-      throw dbError('[ARTISTS_BY_MUSIC_IDS]', { musicIds }, error)
-    }
+    })
   },
 }

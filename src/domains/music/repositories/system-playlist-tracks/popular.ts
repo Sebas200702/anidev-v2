@@ -9,7 +9,7 @@ import { animeMusic } from '@db/schemas/anime-entity-relations'
 import { music } from '@db/schemas/music'
 import { musicPlay } from '@db/schemas/music-play'
 import { and, asc, count, desc, eq, gte, sql } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import {
   POPULAR_MIN_PLAYED_TRACKS,
   POPULAR_PLAYS_WINDOW_DAYS,
@@ -58,7 +58,7 @@ const findMostFollowedTracks = async (limit: number): Promise<number[]> => {
  * play-ranked tracks first, so the list never shrinks.
  */
 export const findPopularTracks = async (limit: number): Promise<number[]> => {
-  try {
+  return wrapDb('[FIND_POPULAR_TRACKS]', { limit }, async () => {
     const played = await findMostPlayedTracks(limit)
     if (played.length < Math.min(POPULAR_MIN_PLAYED_TRACKS, limit)) {
       return await findMostFollowedTracks(limit)
@@ -69,7 +69,5 @@ export const findPopularTracks = async (limit: number): Promise<number[]> => {
     const followed = await findMostFollowedTracks(limit + played.length)
     const topUp = followed.filter((id) => !alreadyIncluded.has(id))
     return [...played, ...topUp].slice(0, limit)
-  } catch (error) {
-    throw dbError('[FIND_POPULAR_TRACKS]', { limit }, error)
-  }
+  })
 }

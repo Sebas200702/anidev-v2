@@ -15,14 +15,12 @@ import type {
   MusicResolutionDB,
   MusicVersionDB,
 } from '@music/types/music-db-types'
-import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
-import { CacheTtl } from '@lib/cache/config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 
 /**
  * Coordinates repository access, mapping, and caching for music details.
  *
- * @remarks Uses {@link withStaleCache} with {@link musicCache} keys so repeated detail
+ * @remarks Uses {@link musicCache}`.wrapStale` so repeated detail
  * requests avoid redundant database round-trips and resolution fan-out queries. On
  * infra failure serves last-known-good cached data tagged stale.
  * @see {@link mapMusicDetail} for payload assembly
@@ -47,7 +45,7 @@ export const musicService = {
    * payload plus a stale flag
    * @throws {MusicNotFoundError} When no music record exists for the ID
    * @throws {InfraError} When the database fails and no stale value exists
-   * @see {@link musicCache.key} for the cache key used by {@link withStaleCache}
+   * @see {@link musicCache.key} for the cache key used by `wrapStale`
    * @example
    * ```typescript
    * try {
@@ -61,51 +59,42 @@ export const musicService = {
    * ```
    */
   async getMusicDetailsById(id: number): Promise<StaleResult<MusicDetails>> {
-    return withStaleCache({
-      key: musicCache.key(id),
-      staleKey: `${musicCache.key(id)}:stale`,
-      getCache: () => musicCache.get(id),
-      getStaleCache: (key) => cacheGet<MusicDetails>(key),
-      setCache: (_, value) => musicCache.set(id, value),
-      setStaleCache: (key, value) =>
-        cacheSet(key, value, { ttlSeconds: CacheTtl.Stale }),
-      compute: async () => {
-        const [music, versions, relations, streams] = await Promise.all([
-          musicRepository.getMusicById(id),
-          musicVersionRepository.findVersionsByMusicId(id),
-          musicRelationRepository.findArtistsByMusicId(id),
-          musicStreamRepository.findStreamsByMusicId(id),
-        ])
+    return musicCache.wrapStale(id, async () => {
+      const [music, versions, relations, streams] = await Promise.all([
+        musicRepository.getMusicById(id),
+        musicVersionRepository.findVersionsByMusicId(id),
+        musicRelationRepository.findArtistsByMusicId(id),
+        musicStreamRepository.findStreamsByMusicId(id),
+      ])
 
-        if (!music) {
-          throw musicNotFound(id)
-        }
+      if (!music) {
+        throw musicNotFound(id)
+      }
 
-        const resolutionRows =
-          versions.length > 0
-            ? await musicVersionRepository.findResolutionsByVersionIds(
-                versions.map((version: MusicVersionDB) => version.versionId)
-              )
-            : []
-        const resolutionsByVersionId: Record<number, MusicResolutionDB[]> = {}
-        for (const resolution of resolutionRows) {
-          const { musicVersionId } = resolution
-          if (musicVersionId == null) continue
-          const group = resolutionsByVersionId[musicVersionId] ?? []
-          group.push(resolution)
-          resolutionsByVersionId[musicVersionId] = group
-        }
+      const resolutionRows =
+        versions.length > 0
+          ? await musicVersionRepository.findResolutionsByVersionIds(
+              versions.map((version: MusicVersionDB) => version.versionId)
+            )
+          : []
+      const resolutionsByVersionId: Record<number, MusicResolutionDB[]> = {}
+      for (const resolution of resolutionRows) {
+        const { musicVersionId } = resolution
+        if (musicVersionId == null) continue
+        const group = resolutionsByVersionId[musicVersionId] ?? []
+        group.push(resolution)
+        resolutionsByVersionId[musicVersionId] = group
+      }
 
-        const details = mapMusicDetail({
-          music,
-          artists: relations,
-          versions,
-          resolutionsByVersionId,
-          streams,
-        })
+      const details = mapMusicDetail({
+        music,
+        artists: relations,
+        versions,
+        resolutionsByVersionId,
+        streams,
+      })
 
-        return details
-      },
+      return details
     })
   },
 }

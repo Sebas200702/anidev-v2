@@ -3,18 +3,18 @@
  *
  * @module domains/music/__tests__/services/artist-search-service
  * @remarks
- * `withStaleCache` is mocked to run `compute`; the repository is mocked.
+ * The cache primitives are mocked to always miss; the repository is mocked.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.staleCacheModule()
-  )
-)
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: vi.fn(async () => null),
+  cacheSet: vi.fn(async () => undefined),
+  cacheDel: vi.fn(async () => undefined),
+}))
 vi.mock('@media/mappers/media-url', () =>
   import('@shared/__tests__/helpers/media-url-mock').then((m) =>
     m.mediaUrlModule()
@@ -108,7 +108,7 @@ describe('artistSearchService.search', () => {
   })
 
   it('caches each filter combination under its own key', async () => {
-    const { withStaleCache } = await import('@lib/cache')
+    const { cacheSet } = await import('@lib/cache/cache-primitives')
     search.mockResolvedValue([])
     count.mockResolvedValue(0)
 
@@ -121,8 +121,9 @@ describe('artistSearchService.search', () => {
     })
 
     const keys = vi
-      .mocked(withStaleCache)
-      .mock.calls.map(([options]) => options.key)
+      .mocked(cacheSet)
+      .mock.calls.map(([key]) => key)
+      .filter((key) => !key.endsWith(':stale'))
     expect(new Set(keys).size).toBe(3)
   })
 })

@@ -3,7 +3,7 @@
  *
  * @module domains/music/__tests__/services/music-list-service
  * @remarks
- * Exercises the compute pipeline in isolation: {@link withStaleCache} is mocked to run `compute`,
+ * Exercises the compute pipeline in isolation: the cache primitives are mocked to always miss,
  * repositories and mappers are mocked. Covers the empty-list short-circuit and the page-wide batch of
  * artists, store links (Spotify first) and first anime grouped by music id. Follows the repo TDD/unit-test layout.
  */
@@ -16,14 +16,10 @@ vi.mock('@config/env', () => ({
     APP_BASE_URL: 'http://localhost',
   },
 }))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.staleCacheModule()
-  )
-)
-vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Medium: 2 } }))
-vi.mock('@music/cache/music-list', () => ({
-  musicListCache: { key: () => 'k', get: vi.fn(), set: vi.fn() },
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: vi.fn(async () => null),
+  cacheSet: vi.fn(async () => undefined),
+  cacheDel: vi.fn(async () => undefined),
 }))
 vi.mock('@music/mappers/music-filters', () => ({
   mapMusicListFilters: (p: unknown) => p,

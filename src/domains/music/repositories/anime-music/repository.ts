@@ -10,7 +10,7 @@ import { music } from '@db/schemas/music'
 import { ADULT_RATINGS } from '@anime/constants'
 import type { AnimeThemeDB } from '@music/types/music-db-types'
 import { asc, eq, inArray, sql } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { playableTrackFilter } from '../system-playlist-tracks/playable'
 import type { MusicFirstAnimeDB } from './types'
 
@@ -42,7 +42,7 @@ export const animeMusicRepository = {
    * ```
    */
   async findMusicByAnimeId(animeId: number): Promise<AnimeThemeDB[]> {
-    try {
+    return wrapDb('[MUSIC_BY_ANIME_ID]', { animeId }, async () => {
       const rows = await db
         .select({
           id: music.id,
@@ -60,9 +60,7 @@ export const animeMusicRepository = {
         .orderBy(sql`${animeMusic.sequence} ASC NULLS LAST`, asc(music.id))
 
       return rows
-    } catch (error) {
-      throw dbError('[MUSIC_BY_ANIME_ID]', { animeId }, error)
-    }
+    })
   },
 
   /**
@@ -88,7 +86,7 @@ export const animeMusicRepository = {
   ): Promise<MusicFirstAnimeDB[]> {
     if (musicIds.length === 0) return []
 
-    try {
+    return wrapDb('[FIRST_ANIME_BY_MUSIC_IDS]', { musicIds }, async () => {
       return await db
         .selectDistinctOn([animeMusic.musicId], {
           musicId: animeMusic.musicId,
@@ -103,8 +101,6 @@ export const animeMusicRepository = {
           sql`${inArray(anime.rating, [...ADULT_RATINGS])} IS TRUE`,
           asc(anime.malId)
         )
-    } catch (error) {
-      throw dbError('[FIRST_ANIME_BY_MUSIC_IDS]', { musicIds }, error)
-    }
+    })
   },
 }

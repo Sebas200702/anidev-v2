@@ -1,46 +1,29 @@
 /**
- * Stale-while-error cache of the artist page reads.
+ * Stale-while-error caches of the artist page reads.
  *
  * @module domains/music/cache/artist-detail/cache
- * @remarks
- * **Key format:** `music:artist-detail:<view>:<stable args>`. Fresh for the
- * given TTL; on an infra failure the last good copy (`:stale`) is served.
+ * @remarks Key `music:artist-detail:<view>:<stable args>`, fresh for {@link CacheTtl.Medium}.
  */
-import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
-import type { StaleResult } from '@lib/cache/cache-store-types'
+import { defineCache } from '@lib/cache/define-cache'
 import { stableStringify } from '@lib/cache/stable-stringify'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
+import type { ArtistAnimePage } from '@music/services/artist-detail/types'
+import type { ArtistDetail } from '@music/types'
 
-/**
- * Builds an artist cache key.
- *
- * @example
- * ```ts
- * artistDetailCacheKey('detail', 4214) // 'music:artist-detail:detail:4214'
- * ```
- */
+/** Builds an artist cache key, e.g. `music:artist-detail:detail:4214`. */
 export const artistDetailCacheKey = (view: string, args: unknown): string =>
   `${CacheKeyPrefix.MusicArtistDetail}:${view}:${stableStringify(args)}`
 
-/**
- * Serves a payload from cache with a stale fallback.
- *
- * @param key - Fresh key (stale copy under `${key}:stale`)
- * @param ttlSeconds - Fresh TTL
- * @param compute - Builds the payload on a miss
- */
-export const withArtistDetailCache = <T>(
-  key: string,
-  ttlSeconds: CacheTtl,
-  compute: () => Promise<T>
-): Promise<StaleResult<T>> =>
-  withStaleCache({
-    key,
-    staleKey: `${key}:stale`,
-    getCache: () => cacheGet<T>(key),
-    getStaleCache: (staleKey) => cacheGet<T>(staleKey),
-    setCache: (_, value) => cacheSet(key, value, { ttlSeconds }),
-    setStaleCache: (staleKey, value) =>
-      cacheSet(staleKey, value, { ttlSeconds: CacheTtl.Stale }),
-    compute,
-  })
+/** Cache of the artist profile per artist id. */
+export const artistDetailCache = defineCache<ArtistDetail, [id: number]>({
+  key: (id) =>
+    artistDetailCacheKey(`detail:v${CACHE_VERSIONS.artistDetail}`, id),
+  ttl: CacheTtl.Medium,
+})
+
+/** Cache of one page of an artist's anime per `{ id, page, limit }`. */
+export const artistAnimeCache = defineCache<ArtistAnimePage, [args: object]>({
+  key: (args) => artistDetailCacheKey('anime', args),
+  ttl: CacheTtl.Medium,
+})

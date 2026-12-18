@@ -6,7 +6,7 @@ import { db } from '@db/client'
 import { musicStream } from '@db/schemas/music-stream'
 import type { MusicStreamDB } from '@music/types/music-db-types'
 import { eq, inArray } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 
 const STREAM_COLUMNS = {
   id: musicStream.id,
@@ -45,16 +45,14 @@ export const musicStreamRepository = {
    * ```
    */
   async findStreamsByMusicId(musicId: number): Promise<MusicStreamDB[]> {
-    try {
+    return wrapDb('[STREAMS_BY_MUSIC_ID]', { musicId }, async () => {
       const rows = await db
         .select(STREAM_COLUMNS)
         .from(musicStream)
         .where(eq(musicStream.musicId, musicId))
 
       return rows
-    } catch (error) {
-      throw dbError('[STREAMS_BY_MUSIC_ID]', { musicId }, error)
-    }
+    })
   },
 
   /**
@@ -72,13 +70,11 @@ export const musicStreamRepository = {
   async findStreamsByMusicIds(musicIds: number[]): Promise<MusicStreamDB[]> {
     if (musicIds.length === 0) return []
 
-    try {
+    return wrapDb('[STREAMS_BY_MUSIC_IDS]', { musicIds }, async () => {
       return await db
         .select(STREAM_COLUMNS)
         .from(musicStream)
         .where(inArray(musicStream.musicId, musicIds))
-    } catch (error) {
-      throw dbError('[STREAMS_BY_MUSIC_IDS]', { musicIds }, error)
-    }
+    })
   },
 }
