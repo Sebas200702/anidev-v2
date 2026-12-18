@@ -14,6 +14,8 @@
  * so a dead scraper tunnel is visible instead of silent.
  */
 import { env } from '@config/env'
+import { postProvider } from '@shared/http/provider-post'
+import type { ProviderPostFailureReason } from '@shared/http/provider-post-types'
 import { logger } from '@utils/logger-util'
 import {
   parseScrapedSources,
@@ -43,8 +45,6 @@ export interface ResolveEpisodeResult {
   subtitles: ScrapedSubtitle[]
 }
 
-const DEFAULT_RESOLVE_TIMEOUT_MS = 12_000
-
 const FAILED_RESOLVE: ResolveEpisodeResult = {
   resolved: false,
   complete: true,
@@ -52,7 +52,7 @@ const FAILED_RESOLVE: ResolveEpisodeResult = {
   subtitles: [],
 }
 
-type ResolveFailureReason = 'timeout' | 'network' | 'empty' | `http_${number}`
+type ResolveFailureReason = ProviderPostFailureReason | 'empty'
 
 const warnResolve = (
   fields: { malId: number; episodeNumber: number; mode: string },
@@ -91,62 +91,44 @@ export const providerClient = {
     const existing = inFlight.get(key)
     if (existing) return existing
 
-    const url = `${baseUrl.replace(/\/$/, '')}/v1/resolve`
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    }
-    if (env.PROVIDER_SERVICE_SECRET) {
-      headers.Authorization = `Bearer ${env.PROVIDER_SERVICE_SECRET}`
-    }
-
     const logFields = {
       malId: input.malId,
       episodeNumber: input.episodeNumber,
       mode,
     }
     const requestPromise = (async (): Promise<ResolveEpisodeResult> => {
-      try {
-        const response = await fetch(url, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            malId: input.malId,
-            episodeNumber: input.episodeNumber,
-            episodeId: input.episodeId,
-            forceRefresh: Boolean(input.forceRefresh),
-            mode,
-          }),
-          signal: AbortSignal.timeout(
-            env.PROVIDER_SERVICE_TIMEOUT_MS ?? DEFAULT_RESOLVE_TIMEOUT_MS
-          ),
-        })
-        if (!response.ok) {
-          warnResolve(logFields, `http_${response.status}`)
-          return FAILED_RESOLVE
-        }
-        const payload = (await response.json()) as {
-          resolved?: unknown
-          complete?: unknown
-          sources?: unknown
-          subtitles?: unknown
-        }
-        const result = {
-          resolved: payload?.resolved === true,
-          complete: payload?.complete !== false,
-          sources: parseScrapedSources(payload?.sources),
-          subtitles: parseScrapedSubtitles(payload?.subtitles),
-        }
-        if (result.complete && !result.sources.length) {
-          warnResolve(logFields, 'empty')
-        }
-        return result
-      } catch (error) {
-        const isTimeout =
-          error instanceof Error &&
-          (error.name === 'TimeoutError' || error.name === 'AbortError')
-        warnResolve(logFields, isTimeout ? 'timeout' : 'network')
+      const response = await postProvider<{
+        resolved?: unknown
+        complete?: unknown
+        sources?: unknown
+        subtitles?: unknown
+      } | null>('/v1/resolve', {
+        malId: input.malId,
+        episodeNumber: input.episodeNumber,
+        episodeId: input.episodeId,
+        forceRefresh: Boolean(input.forceRefresh),
+        mode,
+      })
+      if (response.status === 'not-found') {
+        warnResolve(logFields, 'http_404')
         return FAILED_RESOLVE
       }
+      if (response.status !== 'ok') {
+        if (response.status === 'failed')
+          warnResolve(logFields, response.reason)
+        return FAILED_RESOLVE
+      }
+      const payload = response.data
+      const result = {
+        resolved: payload?.resolved === true,
+        complete: payload?.complete !== false,
+        sources: parseScrapedSources(payload?.sources),
+        subtitles: parseScrapedSubtitles(payload?.subtitles),
+      }
+      if (result.complete && !result.sources.length) {
+        warnResolve(logFields, 'empty')
+      }
+      return result
     })().finally(() => {
       inFlight.delete(key)
     })

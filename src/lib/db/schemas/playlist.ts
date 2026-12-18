@@ -9,7 +9,6 @@
  *
  * @see {@link module:lib/db/schemas/playlist-track} tracks
  * @see {@link module:lib/db/schemas/playlist-like} likes
- * @see {@link module:lib/db/schemas/playlist-relations} relations
  * @see {@link module:lib/db/schemas/auth-schema.user}
  */
 import { sql } from 'drizzle-orm'

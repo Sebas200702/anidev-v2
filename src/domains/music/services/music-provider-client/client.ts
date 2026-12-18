@@ -7,10 +7,8 @@
  * Authenticates with the same Bearer `PROVIDER_SERVICE_SECRET` as the
  * streaming client. Never throws: every failure becomes a result status.
  */
-import { env } from '@config/env'
+import { postProvider } from '@shared/http/provider-post'
 import type { MusicProviderResult } from './types'
-
-const DEFAULT_TIMEOUT_MS = 12_000
 
 export const musicProviderClient = {
   /**
@@ -25,30 +23,7 @@ export const musicProviderClient = {
     path: string,
     musicId: number
   ): Promise<MusicProviderResult<T>> {
-    const baseUrl = env.PROVIDER_SERVICE_URL
-    if (!baseUrl) return { status: 'disabled' }
-
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    }
-    if (env.PROVIDER_SERVICE_SECRET) {
-      headers.Authorization = `Bearer ${env.PROVIDER_SERVICE_SECRET}`
-    }
-
-    try {
-      const response = await fetch(`${baseUrl.replace(/\/$/, '')}${path}`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ musicId }),
-        signal: AbortSignal.timeout(
-          env.PROVIDER_SERVICE_TIMEOUT_MS ?? DEFAULT_TIMEOUT_MS
-        ),
-      })
-      if (response.status === 404) return { status: 'not-found' }
-      if (!response.ok) return { status: 'failed' }
-      return { status: 'ok', data: (await response.json()) as T }
-    } catch {
-      return { status: 'failed' }
-    }
+    const result = await postProvider<T>(path, { musicId })
+    return result.status === 'failed' ? { status: 'failed' } : result
   },
 }

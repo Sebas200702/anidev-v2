@@ -10,7 +10,6 @@ import {
   buildGenreHref,
   buildMagazineHref,
   buildPersonHref,
-  buildStudioHref,
   buildThemeHref,
 } from '@search/utils/entity-href'
 
@@ -40,9 +39,8 @@ describe('entity-href', () => {
     expect(buildDemographicHref('Seinen')).toBe('/search/manga/demo-seinen')
   })
 
-  it('links magazines and studios by id', () => {
+  it('links magazines by id', () => {
     expect(buildMagazineHref(83)).toBe('/search/manga/magazine-83')
-    expect(buildStudioHref(21)).toBe('/search/anime/producer-21')
   })
 
   it('returns nothing for a blank name', () => {

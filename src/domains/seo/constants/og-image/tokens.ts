@@ -48,9 +48,6 @@ export const OG_FONT_FAMILY = {
   label: 'Kode Mono',
 } as const
 
-/** Public host of the site. */
-export const OG_HOST_LABEL = 'anidev.app'
-
 /** `Cache-Control` of a successful card (edge 7 d, stale 1 d). */
 export const OG_CACHE_CONTROL =
   'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400'

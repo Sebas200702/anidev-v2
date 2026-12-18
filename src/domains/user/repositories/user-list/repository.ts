@@ -73,7 +73,6 @@ export const userListRepository = {
           set: {
             status,
             episodesWatched: sql`greatest(coalesce(${userAnimeList.episodesWatched}, 0), ${watched}::int)`,
-            updatedAt: new Date(),
           },
           setWhere: notInArray(userAnimeList.status, ['completed', 'dropped']),
         })
@@ -111,7 +110,6 @@ export const userListRepository = {
             ...(entry.episodesWatched !== undefined && {
               episodesWatched: entry.episodesWatched,
             }),
-            updatedAt: new Date(),
           },
         })
         .returning()

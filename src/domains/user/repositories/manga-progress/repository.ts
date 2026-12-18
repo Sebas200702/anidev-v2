@@ -19,13 +19,12 @@ export const mangaProgressRepository = {
   async upsert(userId: string, entry: MangaProgressEntry): Promise<void> {
     const { mangaId, ...position } = entry
     try {
-      const updatedAt = new Date()
       await db
         .insert(mangaProgress)
-        .values({ userId, mangaId, ...position, updatedAt })
+        .values({ userId, mangaId, ...position })
         .onConflictDoUpdate({
           target: [mangaProgress.userId, mangaProgress.mangaId],
-          set: { ...position, updatedAt },
+          set: position,
         })
     } catch (error) {
       if (getForeignKeyTarget(error)) throw mangaNotFound(mangaId)

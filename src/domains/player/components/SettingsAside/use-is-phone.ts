@@ -3,19 +3,6 @@
  *
  * @module domains/player/components/SettingsAside/use-is-phone
  */
-import { useSyncExternalStore } from 'react'
+import { useMediaQuery } from '@hooks/use-media-query'
 
-const QUERY = '(max-width: 767px)'
-
-const subscribe = (onChange: () => void) => {
-  const media = window.matchMedia(QUERY)
-  media.addEventListener('change', onChange)
-  return () => media.removeEventListener('change', onChange)
-}
-
-export const useIsPhone = (): boolean =>
-  useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(QUERY).matches,
-    () => false
-  )
+export const useIsPhone = (): boolean => useMediaQuery('(max-width: 767px)')

@@ -90,12 +90,12 @@ describe('onRequest', () => {
       ctx('/', null),
       page
     )) as Response
-    const signedInHomeCtx = ctx('/', 'session_token=abc')
+    const signedInHomeCtx = ctx('/', 'better-auth.session_token=abc')
     const signedInHome = (await (onRequest as Middleware)(
       signedInHomeCtx,
       page
     )) as Response
-    const signedInAnimeCtx = ctx('/anime/1', 'session_token=abc')
+    const signedInAnimeCtx = ctx('/anime/1', 'better-auth.session_token=abc')
     const signedInAnime = (await (onRequest as Middleware)(
       signedInAnimeCtx,
       page
@@ -128,7 +128,7 @@ describe('onRequest', () => {
         themeMode: 'light',
         avatar: '/media/a.webp',
       })
-      const context = ctx(pathname, 'session_token=abc')
+      const context = ctx(pathname, 'better-auth.session_token=abc')
 
       const response = (await (onRequest as Middleware)(
         context,
@@ -151,7 +151,10 @@ describe('onRequest', () => {
       user: { id: 'u1' },
       session: { id: 's1' },
     })
-    const context = ctx('/manga/1/slug', 'session_token=abc; manga-language=en')
+    const context = ctx(
+      '/manga/1/slug',
+      'better-auth.session_token=abc; manga-language=en'
+    )
 
     const response = (await (onRequest as Middleware)(
       context,
@@ -164,7 +167,7 @@ describe('onRequest', () => {
   })
 
   it('clears the session and skips resolution on login', async () => {
-    const context = ctx('/api/auth/login', 'session_token=abc')
+    const context = ctx('/api/auth/login', 'better-auth.session_token=abc')
 
     await (onRequest as Middleware)(context, next)
 
@@ -190,7 +193,7 @@ describe('onRequest', () => {
     '/showcase',
     '/og/anime/1.png',
   ])('skips session resolution on %s', async (pathname) => {
-    const context = ctx(pathname, 'session_token=abc')
+    const context = ctx(pathname, 'better-auth.session_token=abc')
 
     await (onRequest as Middleware)(context, next)
 
@@ -221,7 +224,7 @@ describe('onRequest', () => {
       user: { id: 1 },
       session: { id: 's' },
     })
-    const context = ctx('/dashboard', 'session_token=abc')
+    const context = ctx('/dashboard', 'better-auth.session_token=abc')
 
     await (onRequest as Middleware)(context, next)
 
@@ -232,7 +235,7 @@ describe('onRequest', () => {
   it('clears the session for an unauthenticated private route', async () => {
     resolveAuthActor.mockResolvedValue({ user: null, session: null })
     isPublicRoute.mockReturnValue(false)
-    const context = ctx('/dashboard', 'session_data=abc')
+    const context = ctx('/dashboard', 'better-auth.session_token=abc')
 
     await (onRequest as Middleware)(context, next)
 
@@ -301,7 +304,7 @@ describe('onRequest access logging', () => {
       user: { id: 1 },
       session: { id: 's' },
     })
-    const context = ctx('/dashboard', 'session_token=abc')
+    const context = ctx('/dashboard', 'better-auth.session_token=abc')
 
     await (onRequest as Middleware)(context, next)
 

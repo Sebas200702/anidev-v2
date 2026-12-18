@@ -72,6 +72,10 @@ export default defineConfig({
   output: 'server',
   adapter,
 
+  // On-demand pages with a trailing slash get a permanent redirect to the
+  // slashless URL (301 for GET, 308 otherwise) in production.
+  trailingSlash: 'never',
+
   // The dev toolbar's Vite-managed entrypoint intermittently 504s with
   // "Outdated Optimize Dep" in long-lived daemon sessions before any fix lands
   // in Astro. It is a dev-only overlay — disabled while that module graph keeps
