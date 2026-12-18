@@ -282,3 +282,20 @@ describe('coordinator preload and controls', () => {
     expect(engine.setVolume).toHaveBeenLastCalledWith(0.3)
   })
 })
+
+describe('coordinator close', () => {
+  it('releases the engine, and a late play does not resume anything', async () => {
+    const { controls } = start()
+    dispatch({ type: 'playNow', item: makeItem('a') })
+    await flush()
+    engine.play.mockClear()
+    dispatch({ type: 'clear' })
+    await flush()
+    expect(engine.pause).toHaveBeenCalled()
+    expect(engine.destroy).toHaveBeenCalled()
+    controls.play()
+    await flush()
+    expect(engine.play).not.toHaveBeenCalled()
+    expect(state().playback.status).toBe('idle')
+  })
+})

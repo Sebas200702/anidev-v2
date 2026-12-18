@@ -43,6 +43,13 @@ beforeEach(() => {
   vi.clearAllMocks()
   vi.stubGlobal('MediaMetadata', FakeMetadata)
   playerStore.setState(createInitialState(), true)
+  // The handlers are only bound while something is current.
+  playerStore.setState((state) => ({
+    queue: applyCommand(
+      state.queue,
+      command({ type: 'playNow', item: makeItem('base') })
+    ),
+  }))
   stop = createMediaSession({
     session: session as unknown as MediaSession,
     controls,

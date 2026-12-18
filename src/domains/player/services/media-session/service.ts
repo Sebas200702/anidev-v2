@@ -70,13 +70,20 @@ export const createMediaSession = (deps: MediaSessionDeps): (() => void) => {
         positionSeconds: getPositionAt(store.getState().playback, Date.now()),
       }),
   }
-  for (const action of ACTIONS)
-    session.setActionHandler(action, handlers[action] ?? null)
+  let isBound = false
+  const bind = (isOn: boolean) => {
+    if (isOn === isBound) return
+    isBound = isOn
+    for (const action of ACTIONS)
+      session.setActionHandler(action, isOn ? (handlers[action] ?? null) : null)
+  }
 
   const render = () => {
     const { queue, playback } = store.getState()
     const uid = getCurrentUid(queue)
     const item = uid === undefined ? undefined : queue.items[uid]
+    // Closed: the OS must not keep controls for what is no longer there.
+    bind(Boolean(item))
     session.metadata = item
       ? createMetadata({
           title: item.title,
@@ -108,7 +115,8 @@ export const createMediaSession = (deps: MediaSessionDeps): (() => void) => {
   })
   return () => {
     unsubscribe()
-    for (const action of ACTIONS) session.setActionHandler(action, null)
+    bind(false)
     session.metadata = null
+    session.playbackState = 'none'
   }
 }

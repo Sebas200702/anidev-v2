@@ -130,3 +130,23 @@ describe('media session', () => {
     expect(handlers.get('play')).toBeNull()
   })
 })
+
+describe('media session when the player closes', () => {
+  it('clears the metadata, the state and every handler', () => {
+    dispatch({ type: 'playNow', item: makeItem('a') })
+    expect(session.metadata).not.toBeNull()
+    expect(handlers.get('play')).toBeTypeOf('function')
+    dispatch({ type: 'clear' })
+    expect(session.metadata).toBeNull()
+    expect(session.playbackState).toBe('none')
+    for (const handler of handlers.values()) expect(handler).toBeNull()
+  })
+
+  it('takes the handlers again when something plays next', () => {
+    dispatch({ type: 'playNow', item: makeItem('a') })
+    dispatch({ type: 'clear' })
+    dispatch({ type: 'playNow', item: makeItem('b') })
+    expect(handlers.get('play')).toBeTypeOf('function')
+    expect(session.metadata).not.toBeNull()
+  })
+})
