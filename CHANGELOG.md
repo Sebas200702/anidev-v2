@@ -3,6 +3,20 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.61.0](https://github.com/Sebas200702/anidev-v2/compare/v0.60.0...v0.61.0) (2026-12-18)
+
+### Features
+
+- **shell:** add a local profile menu for guests ([26fed0f](https://github.com/Sebas200702/anidev-v2/commit/26fed0f701e98d38eca408578ad25b2eecb188f4))
+
+### Bug Fixes
+
+- **shell:** link the account menu to the preferences pages ([665c44c](https://github.com/Sebas200702/anidev-v2/commit/665c44ce2bc4bc7292aa57b55155a520a8c71b05))
+
+### Tests
+
+- **e2e:** open the local profile menu before signing in ([cea3807](https://github.com/Sebas200702/anidev-v2/commit/cea380761682458bb8aedb904afef8d849caa357))
+
 ## [0.60.0](https://github.com/Sebas200702/anidev-v2/compare/v0.59.0...v0.60.0) (2026-12-18)
 
 ### Features
