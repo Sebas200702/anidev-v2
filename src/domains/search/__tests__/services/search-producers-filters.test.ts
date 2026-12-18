@@ -16,23 +16,11 @@ const repository = vi.hoisted(() => ({
   getMagazines: vi.fn(),
   countMagazines: vi.fn(),
 }))
-const cache = vi.hoisted(() => ({
-  cacheGet: vi.fn(),
-  cacheSet: vi.fn(),
-  withStaleCache: vi.fn(
-    async (opts: { key: string; compute: () => Promise<unknown> }) => ({
-      value: await opts.compute(),
-      isStale: false,
-    })
-  ),
-}))
-vi.mock('@lib/cache/cache-primitives', () => ({
-  cacheGet: cache.cacheGet,
-  cacheSet: cache.cacheSet,
-}))
-vi.mock('@lib/cache/cache-store', () => ({
-  withStaleCache: cache.withStaleCache,
-}))
+const cache = await vi.hoisted(() =>
+  import('@/test-utils/cache-store-mock').then((m) => m.computeOnlyCacheStore())
+)
+vi.mock('@lib/cache/cache-primitives', () => cache.primitives)
+vi.mock('@lib/cache/cache-store', () => cache.store)
 vi.mock('@search/repositories/search-producers', () => ({
   searchProducersRepository: repository,
 }))

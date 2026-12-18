@@ -7,21 +7,11 @@ vi.mock('@config/env', () => ({
     APP_BASE_URL: 'https://anidev.example',
   },
 }))
-const cache = vi.hoisted(() => ({
-  cacheGet: vi.fn(),
-  cacheSet: vi.fn(),
-  withStaleCache: vi.fn(async (opts: { compute: () => Promise<unknown> }) => ({
-    value: await opts.compute(),
-    isStale: false,
-  })),
-}))
-vi.mock('@lib/cache/cache-primitives', () => ({
-  cacheGet: cache.cacheGet,
-  cacheSet: cache.cacheSet,
-}))
-vi.mock('@lib/cache/cache-store', () => ({
-  withStaleCache: cache.withStaleCache,
-}))
+const cache = await vi.hoisted(() =>
+  import('@/test-utils/cache-store-mock').then((m) => m.computeOnlyCacheStore())
+)
+vi.mock('@lib/cache/cache-primitives', () => cache.primitives)
+vi.mock('@lib/cache/cache-store', () => cache.store)
 vi.mock('@seo/constants', async (orig) => ({
   ...(await orig<typeof import('@seo/constants')>()),
   SITEMAP_PAGE_SIZE: 2,

@@ -52,7 +52,7 @@ export function defineCache<T>(
   const staleTtl = config.staleTtl ?? CacheTtl.Stale
   const split = (args: unknown[]) => ({
     ids: args.slice(0, -1),
-    last: args[args.length - 1],
+    last: args.at(-1),
   })
 
   const get = (...args: unknown[]) => cacheGet<T>(key(...args))

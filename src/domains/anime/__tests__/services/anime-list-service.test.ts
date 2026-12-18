@@ -12,11 +12,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache/cache-primitives', () => ({
-  cacheGet: vi.fn(async () => null),
-  cacheSet: vi.fn(async () => undefined),
-  cacheDel: vi.fn(async () => undefined),
-}))
+vi.mock('@lib/cache/cache-primitives', () =>
+  import('@/test-utils/cache-store-mock').then((m) =>
+    m.missingCachePrimitives()
+  )
+)
 vi.mock('@anime/mappers/anime-filters', () => ({
   mapAnimeFilters: (p: Record<string, unknown>) => ({ ...p, mapped: true }),
 }))

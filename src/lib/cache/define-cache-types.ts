@@ -35,7 +35,7 @@ export interface KeyedCacheConfig<A extends unknown[]> extends CacheTiming {
 /** Read-through options forwarded as-is to `withCache` / `withStaleCache`. */
 export interface CacheWrapOptions<T> {
   /** Invalid cached or stale entries count as a miss; an invalid computed value is not stored. */
-  schema?: WithCacheOptions<T>['schema']
+  schema?: NonNullable<WithCacheOptions<T>['schema']>
   /** When it returns `false` the computed value is returned but not stored. */
   shouldCache?: (result: T) => boolean
 }

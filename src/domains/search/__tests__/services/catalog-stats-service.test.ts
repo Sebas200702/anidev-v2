@@ -7,33 +7,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const getCounts = vi.fn()
 
-const cache = vi.hoisted(() => ({
-  cacheGet: vi.fn(),
-  cacheSet: vi.fn(),
-  withStaleCache: vi.fn(
-    async (opts: {
-      key: string
-      staleKey: string
-      getCache: () => Promise<unknown>
-      setCache: (key: string, value: unknown) => Promise<unknown>
-      setStaleCache: (key: string, value: unknown) => Promise<unknown>
-      compute: () => Promise<unknown>
-    }) => {
-      await opts.getCache()
-      const value = await opts.compute()
-      await opts.setCache(opts.key, value)
-      await opts.setStaleCache(opts.staleKey, value)
-      return { value, isStale: false }
-    }
-  ),
-}))
-vi.mock('@lib/cache/cache-primitives', () => ({
-  cacheGet: cache.cacheGet,
-  cacheSet: cache.cacheSet,
-}))
-vi.mock('@lib/cache/cache-store', () => ({
-  withStaleCache: cache.withStaleCache,
-}))
+const cache = await vi.hoisted(() =>
+  import('@/test-utils/cache-store-mock').then((m) => m.lifecycleCacheStore())
+)
+vi.mock('@lib/cache/cache-primitives', () => cache.primitives)
+vi.mock('@lib/cache/cache-store', () => cache.store)
 vi.mock('@search/repositories/catalog-stats', () => ({
   catalogStatsRepository: { getCounts },
 }))

@@ -16,11 +16,11 @@ vi.mock('@config/env', () => ({
     APP_BASE_URL: 'http://localhost',
   },
 }))
-vi.mock('@lib/cache/cache-primitives', () => ({
-  cacheGet: vi.fn(async () => null),
-  cacheSet: vi.fn(async () => undefined),
-  cacheDel: vi.fn(async () => undefined),
-}))
+vi.mock('@lib/cache/cache-primitives', () =>
+  import('@/test-utils/cache-store-mock').then((m) =>
+    m.missingCachePrimitives()
+  )
+)
 vi.mock('@music/mappers/music-filters', () => ({
   mapMusicListFilters: (p: unknown) => p,
 }))
