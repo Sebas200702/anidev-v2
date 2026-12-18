@@ -8,7 +8,7 @@
  * failure, a non-2xx answer or a timeout becomes a neutral result, so manga
  * pages never crash and the reader stays silent (no error UI).
  */
-import { env } from '@config/env'
+import { postProvider } from '@shared/http/provider-post'
 import type {
   ResolveChaptersRequest,
   ResolveChaptersResult,
@@ -16,7 +16,6 @@ import type {
   ResolvePagesResult,
 } from './types'
 
-const DEFAULT_TIMEOUT_MS = 12_000
 const FAILED_CHAPTERS: ResolveChaptersResult = {
   resolved: false,
   complete: true,
@@ -28,28 +27,8 @@ const postJson = async (
   path: string,
   body: unknown
 ): Promise<Record<string, unknown> | undefined> => {
-  const baseUrl = env.PROVIDER_SERVICE_URL
-  if (!baseUrl) return undefined
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  }
-  if (env.PROVIDER_SERVICE_SECRET) {
-    headers.Authorization = `Bearer ${env.PROVIDER_SERVICE_SECRET}`
-  }
-  try {
-    const response = await fetch(`${baseUrl.replace(/\/$/, '')}${path}`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(
-        env.PROVIDER_SERVICE_TIMEOUT_MS ?? DEFAULT_TIMEOUT_MS
-      ),
-    })
-    if (!response.ok) return undefined
-    return (await response.json()) as Record<string, unknown>
-  } catch {
-    return undefined
-  }
+  const result = await postProvider<Record<string, unknown>>(path, body)
+  return result.status === 'ok' ? result.data : undefined
 }
 
 const toStringRecord = (value: unknown): Record<string, string> => {
