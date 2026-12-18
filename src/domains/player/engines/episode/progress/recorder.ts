@@ -8,7 +8,7 @@
  * resume too. `flush` is the `pagehide` path: a beacon to the same endpoint
  * (the `POST` alias of the `PUT` route).
  */
-import { canSyncProgress } from './auth-state'
+import { canSyncProgress, canUploadProgress } from './auth-state'
 import { writeLocalProgress } from './local'
 import { buildWatchProgressPayload, WATCH_PROGRESS_ENDPOINT } from './payload'
 import { createProgressTracker, type ProgressTracker } from './tracker'
@@ -56,7 +56,9 @@ export const createProgressRecorder = (
       typeof navigator !== 'undefined' &&
       typeof navigator.sendBeacon === 'function' &&
       navigator.sendBeacon(url, body))
-  const canSync = deps.isSignedIn ?? canSyncProgress
+  // Writes may create the guest session; the exit beacon needs one already.
+  const canSync = deps.isSignedIn ?? canUploadProgress
+  const canBeacon = deps.isSignedIn ?? canSyncProgress
   let lastLocalAt = Number.NEGATIVE_INFINITY
 
   const saveLocal = (position: number, duration: number, force: boolean) => {
@@ -91,7 +93,7 @@ export const createProgressRecorder = (
         currentTime: position,
         duration,
       })
-      if (!payload || !canSync()) return
+      if (!payload || !canBeacon()) return
       sendBeacon(
         WATCH_PROGRESS_ENDPOINT,
         new Blob([JSON.stringify(payload)], { type: 'application/json' })

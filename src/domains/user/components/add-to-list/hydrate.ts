@@ -4,8 +4,9 @@
  * @module domains/user/components/add-to-list/hydrate
  * @remarks
  * Catalog HTML renders `<SignInPrompt>` plus an inert `<template>` holding the
- * empty `<ListForm>`. When `loadClientShell()` confirms a signed-in viewer,
- * this module fetches `GET /api/user/lists` (single-flight cached in memory
+ * empty `<ListForm>`. Once `loadClientShell()` answers, the form replaces the
+ * prompt for everybody (a visitor's first save creates a guest session). For
+ * a viewer with a session this module fetches `GET /api/user/lists` (single-flight cached in memory
  * per tab, invalidated on list mutations), clones the template, populates the
  * current status and button state, swaps it in, and binds the form handlers.
  */
@@ -93,8 +94,8 @@ const populateForm = (
 }
 
 /**
- * Hydrates any anonymous `[data-add-to-list-root]` wrappers that contain a
- * form `<template>` once the client session resolves as authenticated.
+ * Hydrates any `[data-add-to-list-root]` wrapper that still holds the form
+ * `<template>` once the client session has resolved (account, guest or none).
  */
 export const hydrateAddToListRoots = async (
   roots: HTMLElement[],
@@ -111,9 +112,12 @@ export const hydrateAddToListRoots = async (
   if (pending.length === 0) return []
 
   const shell = await loadClientShell().catch(() => null)
-  if (isCancelled() || !shell?.user) return []
+  if (isCancelled()) return []
 
-  const lists = await fetchUserLists(fetcher)
+  // A visitor gets the form too: their first save creates a guest session
+  // (`ensureSession`), so there is nothing to look up yet. A guest session or
+  // an account has lists to read.
+  const lists = shell?.user ? await fetchUserLists(fetcher) : []
   if (isCancelled() || !lists) return []
 
   const disposers: (() => void)[] = []

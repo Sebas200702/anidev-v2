@@ -6,6 +6,7 @@
  */
 import { initAccountMenu } from '@components/account-menu/script'
 import { syncHeaderAuth, syncPlayerDock } from './header'
+import { isRealUser } from './real-user'
 import {
   hasConfirmedAnonymous,
   loadClientShell,
@@ -27,6 +28,11 @@ const applyShellToDocument = (
   shell: ClientShellData,
   returnToOverride?: string
 ): void => {
+  // A guest session is not an account: the page looks like a visitor's.
+  if (!isRealUser(shell.user)) {
+    revertDocumentToAnonymous(doc, returnToOverride)
+    return
+  }
   applyThemeToDocument(doc, shell.appearance)
   applyTitleLogos(doc, shell.appearance.themeMode)
   syncHeaderAuth(doc, shell.user, returnToOverride)

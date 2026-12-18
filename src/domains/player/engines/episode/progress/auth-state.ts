@@ -30,9 +30,10 @@ export const resetAuthState = (): void => {
 }
 
 /**
- * `true` when account sync may be attempted: the dock says signed in, the
- * cached client shell holds a user, or no dock is on the page (unknown keeps
- * the previous behaviour).
+ * `true` when a server session is known to exist (a real account or an
+ * anonymous one): the dock says signed in, the cached client shell holds a
+ * user, or no dock is on the page (unknown keeps the previous behaviour).
+ * The dock's `data-signed-in` is real-account only; guests come from the shell.
  */
 export const isSignedIn = (): boolean => {
   if (isRejected) return false
@@ -48,3 +49,10 @@ export const isSignedIn = (): boolean => {
  * "same on all my devices" switch is not off. Local progress never asks.
  */
 export const canSyncProgress = (): boolean => isSignedIn() && isAccountSyncOn()
+
+/**
+ * `true` when progress may be *written* to the server: nothing rejected it and
+ * the sync switch is not off. A visitor passes too, because the first write
+ * creates their guest session (`ensureSession`) before it is sent.
+ */
+export const canUploadProgress = (): boolean => !isRejected && isAccountSyncOn()

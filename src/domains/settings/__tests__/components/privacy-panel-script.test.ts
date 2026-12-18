@@ -45,6 +45,18 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+describe('initPrivacyPanel with a guest session', () => {
+  it('clears the server copy of the episodes of an anonymous session too', async () => {
+    shell.id = 'anon'
+    dispose = initPrivacyPanel()
+    press('episodes')
+    await flush()
+    expect(fetchMock).toHaveBeenCalledWith('/api/user/watch-progress', {
+      method: 'DELETE',
+    })
+  })
+})
+
 describe('initPrivacyPanel', () => {
   it('does nothing on another page', () => {
     document.body.innerHTML = ''

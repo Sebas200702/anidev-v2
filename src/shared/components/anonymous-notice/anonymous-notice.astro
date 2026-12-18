@@ -1,0 +1,47 @@
+---
+/**
+ * AnonymousNotice — a quiet reminder for guest sessions to create an account.
+ *
+ * @module shared/components/anonymous-notice
+ * @remarks
+ * Ships hidden: edge-cached pages are the same for everybody, so `./script`
+ * reveals it only when the client shell says the session is anonymous.
+ * Compact, one line, no icon library: it sits above content, not over it.
+ */
+import { buildAuthHref } from '@auth/utils/auth-href'
+
+interface Props {
+  /** Extra classes for the placement (spacing) chosen by the page. */
+  class?: string
+}
+
+const { class: className } = Astro.props
+const registerHref = buildAuthHref(
+  '/register',
+  `${Astro.url.pathname}${Astro.url.search}`
+)
+---
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initAnonymousNotice } from './script'
+
+  mountOnPage('[data-anonymous-notice]', initAnonymousNotice)
+</script>
+
+<aside
+  data-anonymous-notice
+  hidden
+  class:list={[
+    'border-border-strong bg-surface-raised rounded-editorial flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-2 px-4 py-3 text-sm',
+    className,
+  ]}
+>
+  <p class="text-on-surface">Create an account so you don't lose your data</p>
+  <a
+    href={registerHref}
+    class="font-label text-on-surface hover:text-editorial-accent focus-visible:outline-focus min-h-11 content-center font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+  >
+    Create account
+  </a>
+</aside>

@@ -3,6 +3,7 @@
  *
  * @module shared/utils/client-session/storage
  */
+import { isRealUser } from './real-user'
 import type {
   ClientShellAppearance,
   ClientShellData,
@@ -36,7 +37,8 @@ const isValidUser = (value: unknown): value is ClientShellUser =>
   typeof value.name === 'string' &&
   typeof value.email === 'string' &&
   (value.avatar === null || typeof value.avatar === 'string') &&
-  typeof value.canVerifyEmail === 'boolean'
+  typeof value.canVerifyEmail === 'boolean' &&
+  (value.isAnonymous === undefined || typeof value.isAnonymous === 'boolean')
 
 const isValidAppearance = (value: unknown): value is ClientShellAppearance =>
   isRecord(value) &&
@@ -71,10 +73,19 @@ const writeStorageValue = (value: unknown): void => {
   }
 }
 
+/** Fired on `document` whenever the cached shell changes (guest created, account loaded, cleared). */
+export const SHELL_CHANGED_EVENT = 'anidev:shell-changed'
+
+const notifyShellChanged = (): void => {
+  if (typeof document === 'undefined') return
+  document.dispatchEvent(new CustomEvent(SHELL_CHANGED_EVENT))
+}
+
 const persistShell = (shell: ClientShellData | null): void => {
   cachedShell = shell
   pendingAppearance = null
   writeStorageValue(shell)
+  notifyShellChanged()
 }
 
 /** Reads the cached shell from memory or `localStorage`, returning `null` if absent or malformed. */
@@ -162,7 +173,12 @@ export const loadClientShell = (options?: {
         }
         persistShell(shell)
         hasFetched = true
-        if (account && typeof document !== 'undefined') {
+        // Preferences of a guest stay on the device: never hand them over.
+        if (
+          isRealUser(shell.user) &&
+          account &&
+          typeof document !== 'undefined'
+        ) {
           document.dispatchEvent(
             new CustomEvent(ACCOUNT_LOADED_EVENT, { detail: account })
           )
@@ -180,6 +196,33 @@ export const loadClientShell = (options?: {
     if (inFlight === request) inFlight = null
   })
   return request
+}
+
+const GUEST_APPEARANCE: ClientShellAppearance = {
+  themeCss: '',
+  themeMode: 'dark',
+}
+
+/**
+ * Caches the anonymous user the server just created, so the shell sees a
+ * session without another `/api/user/me` round trip. Keeps any look already
+ * cached for this browser.
+ */
+export const storeAnonymousShell = (userId: string): ClientShellData => {
+  const shell: ClientShellData = {
+    user: {
+      id: userId,
+      name: 'Guest',
+      email: '',
+      avatar: null,
+      canVerifyEmail: false,
+      isAnonymous: true,
+    },
+    appearance: readCachedAppearance() ?? GUEST_APPEARANCE,
+  }
+  persistShell(shell)
+  hasFetched = true
+  return shell
 }
 
 /** Clears memory, `localStorage`, `#user-theme`, and `dataset.themeMode`. */

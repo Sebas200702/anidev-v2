@@ -7,6 +7,7 @@
  * disabled while the request is in flight, and a failure restores the
  * previous state and announces the API's message in the live region.
  */
+import { ensureSession } from '@utils/ensure-session'
 import { LIST_MESSAGES } from './constants'
 import {
   getSubmitLabel,
@@ -60,12 +61,16 @@ const bindForm = (root: HTMLElement): (() => void) | undefined => {
     render(optimistic)
     status.textContent = LIST_MESSAGES.pending
     setPending(true)
-    const result = await submitListChange(
-      browserFetch,
-      action,
-      malId,
-      toListStatus(select.value)
-    )
+    // A visitor's first save creates their guest session; a refusal keeps
+    // the previous state and says it failed.
+    const result = (await ensureSession())
+      ? await submitListChange(
+          browserFetch,
+          action,
+          malId,
+          toListStatus(select.value)
+        )
+      : { ok: false as const, message: LIST_MESSAGES.failed }
     setPending(false)
     if (result.ok) invalidateUserListsCache()
     hasEntry = result.ok ? optimistic : previous

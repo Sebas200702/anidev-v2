@@ -12,6 +12,8 @@ export interface ClientShellUser {
   readonly email: string
   readonly avatar: string | null
   readonly canVerifyEmail: boolean
+  /** `true` for a guest session created by the server on demand; missing means a real account. */
+  readonly isAnonymous?: boolean
 }
 
 export interface ClientShellAppearance {

@@ -1,4 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+const ensureSession = vi.hoisted(() => vi.fn(async () => true))
+vi.mock('@utils/ensure-session', () => ({ ensureSession }))
 import { SUBMIT_LABELS } from '@user/components/add-to-list/constants'
 import { initAddToList } from '@user/components/add-to-list/script'
 
@@ -282,5 +285,43 @@ describe('initAddToList (authenticated form)', () => {
 
     expect(ui.form.listeners.size).toBe(0)
     expect(ui.remove.listeners.size).toBe(0)
+  })
+})
+
+describe('initAddToList lazy session', () => {
+  it('creates the guest session before the first PUT', async () => {
+    const order: string[] = []
+    ensureSession.mockImplementationOnce(async () => {
+      order.push('ensure')
+      return true
+    })
+    const fetchMock = vi.fn(async () => {
+      order.push('put')
+      return jsonResponse(200, {})
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const ui = createFormRoot(authDataset('false'))
+    ui.select.value = 'watching'
+    stubDocument([ui.root])
+    initAddToList()
+    ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
+    await flush()
+    expect(order).toEqual(['ensure', 'put'])
+  })
+
+  it('restores the form and says it failed when no session could be created', async () => {
+    ensureSession.mockResolvedValueOnce(false)
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    const ui = createFormRoot(authDataset('false'))
+    ui.select.value = 'watching'
+    stubDocument([ui.root])
+    initAddToList()
+    ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
+    await flush()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(ui.status.textContent).toBe('Could not update your list. Try again.')
+    expect(ui.root.dataset.hasEntry).toBe('false')
+    expect(ui.submit.disabled).toBe(false)
   })
 })
