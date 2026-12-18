@@ -13,7 +13,11 @@ const mocks = vi.hoisted(() => ({
   characterIds: vi.fn(),
   staffIds: vi.fn(),
 }))
-vi.mock('@lib/cache', () => ({ cacheGet: mocks.cacheGet }))
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: mocks.cacheGet,
+  cacheSet: vi.fn(),
+  cacheDel: vi.fn(),
+}))
 vi.mock('@manga/repositories/og-manga-cast', () => ({
   ogMangaCastRepository: {
     getCharacterIds: mocks.characterIds,

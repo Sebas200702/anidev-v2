@@ -9,7 +9,7 @@ import { character } from '@db/schemas/character'
 import { characterVoiceActor } from '@db/schemas/character-relations'
 import { staff } from '@db/schemas/staff'
 import { PROVISIONAL_CHARACTER_NAME_PREFIX } from '@anime/constants'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { and, asc, eq, inArray, notLike } from 'drizzle-orm'
 import type { MangaCharacterDB } from '@manga/types'
 import type { MangaVoiceActorRow } from './types'
@@ -33,7 +33,7 @@ export const mangaCastRepository = {
   async getCharacters(
     mangaId: number
   ): Promise<(MangaCharacterDB & { name: string })[]> {
-    try {
+    return wrapDb('[GET_MANGA_CHARACTERS]', { mangaId }, async () => {
       return await db
         .select({
           mangaId: mangaCharacter.mangaId,
@@ -50,9 +50,7 @@ export const mangaCastRepository = {
           )
         )
         .orderBy(asc(mangaCharacter.role), asc(character.name))
-    } catch (error) {
-      throw dbError('[GET_MANGA_CHARACTERS]', { mangaId }, error)
-    }
+    })
   },
 
   /**
@@ -64,7 +62,7 @@ export const mangaCastRepository = {
    */
   async getVoiceActors(characterIds: number[]): Promise<MangaVoiceActorRow[]> {
     if (!characterIds.length) return []
-    try {
+    return wrapDb('[GET_MANGA_VOICE_ACTORS]', { characterIds }, async () => {
       return await db
         .select({
           characterId: characterVoiceActor.characterId,
@@ -76,8 +74,6 @@ export const mangaCastRepository = {
         .innerJoin(staff, eq(staff.malId, characterVoiceActor.staffId))
         .where(inArray(characterVoiceActor.characterId, characterIds))
         .orderBy(asc(characterVoiceActor.language), asc(staff.name))
-    } catch (error) {
-      throw dbError('[GET_MANGA_VOICE_ACTORS]', { characterIds }, error)
-    }
+    })
   },
 }

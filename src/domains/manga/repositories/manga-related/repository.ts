@@ -9,7 +9,7 @@ import { anime } from '@db/schemas/anime'
 import { manga } from '@db/schemas/manga'
 import { mangaRelation } from '@db/schemas/manga-relations'
 import { isAdultMangaCondition } from '@manga/repositories/manga-details'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { eq, sql } from 'drizzle-orm'
 import type { MangaRelationRow } from './types'
 
@@ -33,7 +33,7 @@ export const mangaRelatedRepository = {
    * @throws {InfraError} On database failure
    */
   async getRelationRows(mangaId: number): Promise<MangaRelationRow[]> {
-    try {
+    return wrapDb('[GET_MANGA_RELATION_ROWS]', { mangaId }, async () => {
       const rows = await db
         .select({
           relationType: mangaRelation.relationType,
@@ -57,8 +57,6 @@ export const mangaRelatedRepository = {
               : { title: animeTitle, titleEnglish: animeTitleEnglish },
         })
       )
-    } catch (error) {
-      throw dbError('[GET_MANGA_RELATION_ROWS]', { mangaId }, error)
-    }
+    })
   },
 }

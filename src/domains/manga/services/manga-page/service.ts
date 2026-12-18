@@ -5,28 +5,21 @@
  */
 import { animeRelatedService } from '@anime/services/anime-related'
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { mangaDetailCacheKeys } from '@manga/cache/manga-detail'
+import { mangaRelatedCache } from '@manga/cache/manga-detail'
+import type { MangaRelatedSection } from '@manga/cache/manga-detail'
 import { mapMangaGallery } from '@manga/mappers/manga-gallery'
 import type { MangaGalleryItem } from '@manga/mappers/manga-gallery'
 import { classifyMangaRelations } from '@manga/mappers/manga-related'
-import type { MangaRelatedWork } from '@manga/mappers/manga-related'
 import { mapMangaCharacters, mapMangaStaff } from '@manga/mappers/manga-page'
 import { mangaCatalogRepository } from '@manga/repositories/manga-catalog'
 import { mangaRelatedRepository } from '@manga/repositories/manga-related'
 import { mangaBackdropService } from '@manga/services/manga-backdrop'
 import { mangaFullService } from '@manga/services/manga-full'
-import { withMangaDetailCache } from '@manga/services/manga-detail-rows'
 import { mangaMediaRepository } from '@media/repositories/manga-media'
-import type { AnimeCard } from '@anime/types'
 import type { MangaFullDetails } from '@manga/types'
 import type { MangaPage } from './types'
 
-interface RelatedSection {
-  relatedAnime: AnimeCard[]
-  relatedWorks: MangaRelatedWork[]
-}
-
-const NO_RELATED: RelatedSection = { relatedAnime: [], relatedWorks: [] }
+const NO_RELATED: MangaRelatedSection = { relatedAnime: [], relatedWorks: [] }
 
 const loadMedia = async (malId: number): Promise<MangaGalleryItem[]> => {
   const [volumes, assets] = await Promise.all([
@@ -36,7 +29,9 @@ const loadMedia = async (malId: number): Promise<MangaGalleryItem[]> => {
   return mapMangaGallery(malId, volumes, assets)
 }
 
-const loadRelated = async (full: MangaFullDetails): Promise<RelatedSection> => {
+const loadRelated = async (
+  full: MangaFullDetails
+): Promise<MangaRelatedSection> => {
   const rows = await mangaRelatedRepository.getRelationRows(full.malId)
   const { animeIds, works } = classifyMangaRelations(
     full.titles.map(({ title }) => title),
@@ -62,10 +57,9 @@ export const mangaPageService = {
     const { value: full, isStale } =
       await mangaFullService.getMangaFullByMalId(mangaId)
     // Relations are secondary: a failure hides the section, not the page.
-    const { value: related } = await withMangaDetailCache(
-      mangaDetailCacheKeys.related(mangaId),
-      () => loadRelated(full)
-    ).catch(() => ({ value: NO_RELATED }))
+    const { value: related } = await mangaRelatedCache
+      .wrapStale(mangaId, () => loadRelated(full))
+      .catch(() => ({ value: NO_RELATED }))
     const [backdropUrl, publication, media] = await Promise.all([
       mangaBackdropService.getWorkBackdropUrl(
         mangaId,

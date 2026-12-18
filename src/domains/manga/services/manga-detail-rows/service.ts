@@ -4,9 +4,6 @@
  *
  * @module domains/manga/services/manga-detail-rows/service
  */
-import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
-import { CacheTtl } from '@lib/cache/config'
-import type { StaleResult } from '@lib/cache/cache-store-types'
 import { mangaNotFound } from '@manga/errors/manga-not-found-error'
 import type { MapMangaFullInput } from '@manga/mappers/manga-full'
 import { mangaCastRepository } from '@manga/repositories/manga-cast'
@@ -69,26 +66,3 @@ export const loadMangaDetailRows = async (
     synonyms,
   }
 }
-
-/**
- * Serves a detail payload through the stale-while-error cache.
- *
- * @param key - Fresh cache key (the stale copy uses `${key}:stale`)
- * @param compute - Builds the payload on a cache miss
- * @returns `{ value, isStale }`
- */
-export const withMangaDetailCache = <T>(
-  key: string,
-  compute: () => Promise<T>
-): Promise<StaleResult<T>> =>
-  withStaleCache({
-    key,
-    staleKey: `${key}:stale`,
-    getCache: () => cacheGet<T>(key),
-    getStaleCache: (staleKey) => cacheGet<T>(staleKey),
-    setCache: (_, value) =>
-      cacheSet(key, value, { ttlSeconds: CacheTtl.Medium }),
-    setStaleCache: (staleKey, value) =>
-      cacheSet(staleKey, value, { ttlSeconds: CacheTtl.Stale }),
-    compute,
-  })

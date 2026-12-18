@@ -5,7 +5,7 @@
  */
 import { db } from '@db/client'
 import { manga } from '@db/schemas/manga'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { and, count } from 'drizzle-orm'
 import type { MangaDB, MangaFilters } from '@manga/types'
 import { buildMangaListConditions } from './filters'
@@ -37,7 +37,7 @@ export const mangaListRepository = {
     limit,
     ...filters
   }: MangaFilters): Promise<MangaDB[]> {
-    try {
+    return wrapDb('[GET_MANGA_LIST]', { page, limit }, async () => {
       const conditions = buildMangaListConditions(filters)
 
       const rows = await db
@@ -49,9 +49,7 @@ export const mangaListRepository = {
         .offset((page - 1) * limit)
 
       return rows.map((row) => row.manga)
-    } catch (error) {
-      throw dbError('[GET_MANGA_LIST]', { page, limit }, error)
-    }
+    })
   },
 
   /**
@@ -62,7 +60,7 @@ export const mangaListRepository = {
    * @throws {InfraError} On database failure
    */
   async countMangaList(filters: MangaFilters): Promise<number> {
-    try {
+    return wrapDb('[COUNT_MANGA_LIST]', {}, async () => {
       const conditions = buildMangaListConditions(filters)
 
       const result = await db
@@ -71,8 +69,6 @@ export const mangaListRepository = {
         .where(conditions.length > 0 ? and(...conditions) : undefined)
 
       return result[0]?.value ?? 0
-    } catch (error) {
-      throw dbError('[COUNT_MANGA_LIST]', {}, error)
-    }
+    })
   },
 }

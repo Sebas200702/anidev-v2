@@ -14,7 +14,7 @@ import {
 import { staff } from '@db/schemas/staff'
 import { producerTitle } from '@db/schemas/producer'
 import { isMagazineNameSql } from '@producer/repositories/producer-names'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { buildMangaDetailFilter, buildRelatedFilter } from './filters'
 import { and, asc, eq, sql } from 'drizzle-orm'
 import type {
@@ -42,23 +42,21 @@ export const mangaDetailsRepository = {
    * @throws {InfraError} On database failure
    */
   async getManga(mangaId: number): Promise<MangaDB | null> {
-    try {
+    return wrapDb('[GET_MANGA]', { mangaId }, async () => {
       const rows = await db
         .select({ manga })
         .from(manga)
         .where(buildMangaDetailFilter(mangaId))
         .limit(1)
       return rows[0]?.manga ?? null
-    } catch (error) {
-      throw dbError('[GET_MANGA]', { mangaId }, error)
-    }
+    })
   },
 
   /** Loads the staff of a work (authors, artists, editors) with their names. */
   async getStaff(
     mangaId: number
   ): Promise<(MangaStaffDB & { name: string })[]> {
-    try {
+    return wrapDb('[GET_MANGA_STAFF]', { mangaId }, async () => {
       return await db
         .select({
           mangaId: mangaStaff.mangaId,
@@ -70,16 +68,14 @@ export const mangaDetailsRepository = {
         .innerJoin(staff, eq(staff.malId, mangaStaff.staffId))
         .where(eq(mangaStaff.mangaId, mangaId))
         .orderBy(asc(mangaStaff.role), asc(staff.name))
-    } catch (error) {
-      throw dbError('[GET_MANGA_STAFF]', { mangaId }, error)
-    }
+    })
   },
 
   /** Loads the publishers of a work with the company names. */
   async getPublishers(
     mangaId: number
   ): Promise<(MangaProducerDB & { name: string })[]> {
-    try {
+    return wrapDb('[GET_MANGA_PUBLISHERS]', { mangaId }, async () => {
       // El nombre de la editorial no está en `producer` (ahí van sus metadatos)
       // sino en `producer_title`: se toma el título por defecto que nombra una
       // revista. Un mismo id puede ser también un estudio de anime (id 2 =
@@ -110,16 +106,14 @@ export const mangaDetailsRepository = {
           return true
         })
         .map((row) => ({ ...row, name: row.name ?? '' }))
-    } catch (error) {
-      throw dbError('[GET_MANGA_PUBLISHERS]', { mangaId }, error)
-    }
+    })
   },
 
   /** Loads the related works (id + title + relation type). */
   async getRelated(
     mangaId: number
   ): Promise<(MangaRelationsDB & { title: string })[]> {
-    try {
+    return wrapDb('[GET_MANGA_RELATED]', { mangaId }, async () => {
       return await db
         .select({
           mangaId: mangaRelation.mangaId,
@@ -130,20 +124,16 @@ export const mangaDetailsRepository = {
         .from(mangaRelation)
         .innerJoin(manga, eq(manga.malId, mangaRelation.relatedMangaId))
         .where(buildRelatedFilter(mangaId))
-    } catch (error) {
-      throw dbError('[GET_MANGA_RELATED]', { mangaId }, error)
-    }
+    })
   },
 
   /** Loads the external links of a work. */
   async getExternalLinks(mangaId: number): Promise<MangaExternalLinkDB[]> {
-    try {
+    return wrapDb('[GET_MANGA_EXTERNAL_LINKS]', { mangaId }, async () => {
       return await db
         .select()
         .from(mangaExternalLink)
         .where(eq(mangaExternalLink.mangaId, mangaId))
-    } catch (error) {
-      throw dbError('[GET_MANGA_EXTERNAL_LINKS]', { mangaId }, error)
-    }
+    })
   },
 }

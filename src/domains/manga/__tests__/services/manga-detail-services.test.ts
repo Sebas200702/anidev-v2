@@ -4,9 +4,7 @@
  * @module domains/manga/__tests__/services/manga-detail-services
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { expectStaleCacheWiring } from '@shared/__tests__/helpers/stale-cache'
-import { asStaleCacheMock } from '@shared/__tests__/helpers/cache-mock'
-import * as cacheModule from '@lib/cache'
+import { cacheSet } from '@lib/cache/cache-primitives'
 import { CacheTtl } from '@lib/cache/config'
 
 vi.mock('@config/env', () => ({
@@ -16,13 +14,11 @@ vi.mock('@config/env', () => ({
     APP_BASE_URL: 'http://localhost:4321',
   },
 }))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.computeOnlyStaleCacheModule()
-  )
-)
-const cache = asStaleCacheMock(cacheModule)
-vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Medium: 2 } }))
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: vi.fn(async () => null),
+  cacheSet: vi.fn(async () => undefined),
+  cacheDel: vi.fn(async () => undefined),
+}))
 
 const repo = vi.hoisted(() => ({
   getManga: vi.fn(),
@@ -128,19 +124,33 @@ describe('manga detail cache wiring', () => {
 
   it('caches the detail under manga:detail:v2:<id>', async () => {
     await mangaDetailsService.getMangaDetails(2)
-    await expectStaleCacheWiring(cache.withStaleCache, cache, {
-      key: 'manga:detail:v2:2',
-      ttlSeconds: CacheTtl.Medium,
-      staleTtlSeconds: CacheTtl.Stale,
-    })
+    expect(cacheSet).toHaveBeenCalledWith(
+      'manga:detail:v2:2',
+      expect.anything(),
+      {
+        ttlSeconds: CacheTtl.Medium,
+      }
+    )
+    expect(cacheSet).toHaveBeenCalledWith(
+      'manga:detail:v2:2:stale',
+      expect.anything(),
+      { ttlSeconds: CacheTtl.Stale }
+    )
   })
 
-  it('caches the full payload under manga:full:<id>', async () => {
+  it('caches the full payload under manga:full:v2:<id>', async () => {
     await mangaFullService.getMangaFullByMalId(2)
-    await expectStaleCacheWiring(cache.withStaleCache, cache, {
-      key: 'manga:full:v2:2',
-      ttlSeconds: CacheTtl.Medium,
-      staleTtlSeconds: CacheTtl.Stale,
-    })
+    expect(cacheSet).toHaveBeenCalledWith(
+      'manga:full:v2:2',
+      expect.anything(),
+      {
+        ttlSeconds: CacheTtl.Medium,
+      }
+    )
+    expect(cacheSet).toHaveBeenCalledWith(
+      'manga:full:v2:2:stale',
+      expect.anything(),
+      { ttlSeconds: CacheTtl.Stale }
+    )
   })
 })

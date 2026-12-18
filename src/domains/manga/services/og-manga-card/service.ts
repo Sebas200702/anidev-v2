@@ -3,8 +3,7 @@
  *
  * @module domains/manga/services/og-manga-card/service
  */
-import { cacheGet } from '@lib/cache'
-import { mangaDetailCacheKeys } from '@manga/cache/manga-detail'
+import { mangaFullCache } from '@manga/cache/manga-detail'
 import { mangaNotFound } from '@manga/errors/manga-not-found-error'
 import { mapMangaToFullDetails } from '@manga/mappers/manga-full'
 import { mangaDetailsRepository } from '@manga/repositories/manga-details'
@@ -32,9 +31,7 @@ export const ogMangaCardService = {
     mangaId: number,
     { withGenres = true }: { withGenres?: boolean } = {}
   ): Promise<MangaFullDetails> {
-    const cached = await cacheGet<MangaFullDetails>(
-      mangaDetailCacheKeys.full(mangaId)
-    )
+    const cached = await mangaFullCache.get(mangaId)
     if (cached) return cached
     const work = await mangaDetailsRepository.getManga(mangaId)
     if (!work) throw mangaNotFound(mangaId)

@@ -5,7 +5,7 @@
  */
 import { db } from '@db/client'
 import { mangaChapter, mangaChapterSource } from '@db/schemas/manga-chapter'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { and, asc, count, desc, eq } from 'drizzle-orm'
 import { findByNumber } from './find-by-number'
 import type {
@@ -24,16 +24,14 @@ export const mangaChapterRepository = {
    * @throws {InfraError} On database failure
    */
   async getLanguageSummary(mangaId: number): Promise<MangaLanguageCount[]> {
-    try {
+    return wrapDb('[GET_MANGA_CHAPTER_LANGUAGES]', { mangaId }, async () => {
       return await db
         .select({ language: mangaChapter.language, count: count() })
         .from(mangaChapter)
         .where(eq(mangaChapter.mangaId, mangaId))
         .groupBy(mangaChapter.language)
         .orderBy(desc(count()), asc(mangaChapter.language))
-    } catch (error) {
-      throw dbError('[GET_MANGA_CHAPTER_LANGUAGES]', { mangaId }, error)
-    }
+    })
   },
 
   /**
@@ -48,7 +46,7 @@ export const mangaChapterRepository = {
     mangaId: number,
     language: string
   ): Promise<MangaChapterSourceRow[]> {
-    try {
+    return wrapDb('[GET_MANGA_CHAPTERS]', { mangaId, language }, async () => {
       return await db
         .select({
           id: mangaChapter.id,
@@ -75,9 +73,7 @@ export const mangaChapterRepository = {
           asc(mangaChapterSource.priority),
           asc(mangaChapterSource.provider)
         )
-    } catch (error) {
-      throw dbError('[GET_MANGA_CHAPTERS]', { mangaId, language }, error)
-    }
+    })
   },
 
   findByNumber,
@@ -95,46 +91,47 @@ export const mangaChapterRepository = {
     mangaId: number,
     chapterId: number
   ): Promise<MangaChapterSources | undefined> {
-    try {
-      const rows = await db
-        .select({
-          id: mangaChapter.id,
-          language: mangaChapter.language,
-          number: mangaChapter.number,
-          provider: mangaChapterSource.provider,
-          ref: mangaChapterSource.ref,
-          priority: mangaChapterSource.priority,
-        })
-        .from(mangaChapter)
-        .innerJoin(
-          mangaChapterSource,
-          eq(mangaChapterSource.chapterId, mangaChapter.id)
-        )
-        .where(
-          and(eq(mangaChapter.id, chapterId), eq(mangaChapter.mangaId, mangaId))
-        )
-        .orderBy(
-          asc(mangaChapterSource.priority),
-          asc(mangaChapterSource.provider)
-        )
-      const [first] = rows
-      if (!first) return undefined
-      return {
-        id: first.id,
-        language: first.language,
-        number: first.number,
-        sources: rows.map(({ provider, ref, priority }) => ({
-          provider,
-          ref,
-          priority,
-        })),
+    return wrapDb(
+      '[GET_MANGA_CHAPTER_SOURCES]',
+      { mangaId, chapterId },
+      async () => {
+        const rows = await db
+          .select({
+            id: mangaChapter.id,
+            language: mangaChapter.language,
+            number: mangaChapter.number,
+            provider: mangaChapterSource.provider,
+            ref: mangaChapterSource.ref,
+            priority: mangaChapterSource.priority,
+          })
+          .from(mangaChapter)
+          .innerJoin(
+            mangaChapterSource,
+            eq(mangaChapterSource.chapterId, mangaChapter.id)
+          )
+          .where(
+            and(
+              eq(mangaChapter.id, chapterId),
+              eq(mangaChapter.mangaId, mangaId)
+            )
+          )
+          .orderBy(
+            asc(mangaChapterSource.priority),
+            asc(mangaChapterSource.provider)
+          )
+        const [first] = rows
+        if (!first) return undefined
+        return {
+          id: first.id,
+          language: first.language,
+          number: first.number,
+          sources: rows.map(({ provider, ref, priority }) => ({
+            provider,
+            ref,
+            priority,
+          })),
+        }
       }
-    } catch (error) {
-      throw dbError(
-        '[GET_MANGA_CHAPTER_SOURCES]',
-        { mangaId, chapterId },
-        error
-      )
-    }
+    )
   },
 }
