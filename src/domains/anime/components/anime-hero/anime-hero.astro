@@ -28,6 +28,7 @@ import {
   buildHeroMeta,
   buildWatchHref,
   formatScore,
+  pickEnglishTitle,
   pickJapaneseTitle,
 } from './helpers'
 
@@ -38,6 +39,7 @@ interface Props {
 
 const { details, full } = Astro.props as Props
 const meta = buildHeroMeta(full)
+const englishTitle = pickEnglishTitle(full.titles)
 const japaneseTitle = pickJapaneseTitle(full.titles)
 const score = formatScore(full.score)
 ---
@@ -83,13 +85,19 @@ const score = formatScore(full.score)
     <div class="flex min-w-0 flex-1 flex-col gap-3">
       {meta.length > 0 && <p class="kicker">{meta.join(' · ')}</p>}
       <h1
+        data-title-en={englishTitle}
+        data-title-ja={japaneseTitle}
         class="font-heading text-on-surface text-3xl leading-[1.05] font-bold text-balance uppercase md:text-5xl xl:text-[56px]"
       >
         {details.title}
       </h1>
       {
         japaneseTitle && (
-          <p lang="ja" class="text-on-surface-muted text-base md:text-lg">
+          <p
+            lang="ja"
+            data-title-ja-subtitle
+            class="text-on-surface-muted text-base md:text-lg"
+          >
             {japaneseTitle}
           </p>
         )

@@ -43,3 +43,9 @@
   font-size: 1.875rem;
   line-height: 1.1;
 }
+
+/* Title language: when Japanese is already the main heading, hide the
+   redundant Japanese subtitle beneath it (`data-title-ja-subtitle`). */
+:root[data-title-lang="ja"] [data-title-ja-subtitle] {
+  display: none;
+}

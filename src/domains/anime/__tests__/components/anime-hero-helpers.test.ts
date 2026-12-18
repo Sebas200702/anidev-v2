@@ -3,6 +3,7 @@ import {
   buildHeroMeta,
   buildWatchHref,
   formatScore,
+  pickEnglishTitle,
   pickJapaneseTitle,
 } from '@anime/components/anime-hero/helpers'
 import { animeFullFixture } from '@anime/fixtures'
@@ -24,6 +25,22 @@ describe('pickJapaneseTitle', () => {
     expect(
       pickJapaneseTitle([{ title: ' ', type: 'japanese' }])
     ).toBeUndefined()
+  })
+})
+
+describe('pickEnglishTitle', () => {
+  it('returns the english title variant', () => {
+    expect(pickEnglishTitle(animeFullFixture.titles)).toBe('Cowboy Bebop')
+  })
+
+  it('returns undefined when there is no english variant', () => {
+    expect(
+      pickEnglishTitle([{ title: 'Cowboy Bebop', type: 'main' }])
+    ).toBeUndefined()
+  })
+
+  it('ignores a blank english variant', () => {
+    expect(pickEnglishTitle([{ title: ' ', type: 'english' }])).toBeUndefined()
   })
 })
 
