@@ -9,6 +9,7 @@ import { applyQuality } from './after-load'
 import type { EpisodeContext } from './context'
 import { finishOpen } from './finish-open'
 import type { QualityChoice } from './quality'
+import { writeTitlePref } from './title-pref'
 import { serversOf, subtitlesOf } from './selection'
 import {
   type EpisodeControls,
@@ -67,6 +68,11 @@ export const createEpisodeControls = (
               patchSession({ selectedKey: languageKey(option) })
             }
             ctx.failover.select(id)
+            ctx.titleServer = source.serverName ?? undefined
+            if (ctx.item && source.serverName)
+              writeTitlePref(ctx.item.payload.malId, {
+                server: source.serverName,
+              })
           },
           undo() {
             ctx.option = previous.option
@@ -112,6 +118,9 @@ export const createEpisodeControls = (
       setRate(rate) {
         video.playbackRate = rate
         store.setState((state) => ({ playback: { ...state.playback, rate } }))
+        // Before the episode is open this is the player restoring a speed.
+        if (ctx.isTitleOpen && ctx.item)
+          writeTitlePref(ctx.item.payload.malId, { rate })
       },
       restartFromStart() {
         video.currentTime = 0

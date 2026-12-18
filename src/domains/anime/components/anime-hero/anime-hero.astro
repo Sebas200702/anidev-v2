@@ -51,7 +51,7 @@ const score = formatScore(full.score)
   fetchpriority="high"
 />
 <header class="relative">
-  <div class="relative h-56 w-full overflow-hidden md:h-[340px]">
+  <div data-art class="relative h-56 w-full overflow-hidden transition-opacity md:h-[340px]">
     <Picture
       imageUrl={details.bannerImageUrl}
       smallImageUrl={toLqipUrl(details.bannerImageUrl)}
@@ -69,6 +69,7 @@ const score = formatScore(full.score)
   <div
     class="page-gutter relative -mt-10 flex flex-col gap-6 md:-mt-40 md:flex-row md:items-end"
   >
+    <div class="contents" data-tint-art>
     <Picture
       imageUrl={details.imageUrl}
       smallImageUrl={details.smallImageUrl}
@@ -78,6 +79,7 @@ const score = formatScore(full.score)
       height={315}
       alt={details.altImageText}
     />
+    </div>
     <div class="flex min-w-0 flex-1 flex-col gap-3">
       {meta.length > 0 && <p class="kicker">{meta.join(' · ')}</p>}
       <h1

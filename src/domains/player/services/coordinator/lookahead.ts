@@ -4,6 +4,7 @@
  * @module domains/player/services/coordinator/lookahead
  */
 import type { MediaItem } from '@player/types'
+import { canAdvanceByItself } from './auto-advance'
 import type { CoordinatorContext } from './context'
 import type { Incoming } from './crossfade'
 import {
@@ -68,7 +69,8 @@ export const maybeCrossfade = (ctx: CoordinatorContext, item: MediaItem) => {
     !upcoming ||
     nextUid === ctx.crossfadeUid ||
     ctx.extras.blocksOverlap() ||
-    playback.status !== 'playing'
+    playback.status !== 'playing' ||
+    !canAdvanceByItself(item, prefs)
   )
     return
   const seconds = getCrossfadeSeconds(prefs.crossfadeSeconds, item, upcoming)

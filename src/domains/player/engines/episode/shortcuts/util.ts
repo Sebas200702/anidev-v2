@@ -7,11 +7,10 @@
  * or the shell has focus and never inside text inputs; a control that owns a
  * key (the Space of a focused button, the arrows of a slider) keeps it.
  */
-import {
-  SEEK_LONG_SECONDS,
-  SEEK_SHORT_SECONDS,
-  VOLUME_STEP,
-} from '@player/constants'
+import { SEEK_SHORT_SECONDS, VOLUME_STEP } from '@player/constants'
+import { DEFAULT_CONTROLS } from '@player/default-extras'
+import type { ControlsPrefs } from '@player/types'
+import { findByKey } from './keys'
 
 /** What a shortcut asks the player to do. */
 export type ShortcutAction =
@@ -78,30 +77,18 @@ const ownsSpace = (target: unknown): boolean => {
   return OWNS_SPACE.has(element?.tagName ?? '') || OWNING_ROLES.has(role)
 }
 
-const SIMPLE: Record<string, ShortcutAction> = {
-  k: { type: 'toggle' },
-  j: { type: 'seek-by', seconds: -SEEK_LONG_SECONDS },
-  l: { type: 'seek-by', seconds: SEEK_LONG_SECONDS },
+const FIXED: Record<string, ShortcutAction> = {
   ArrowLeft: { type: 'seek-by', seconds: -SEEK_SHORT_SECONDS },
   ArrowRight: { type: 'seek-by', seconds: SEEK_SHORT_SECONDS },
   ArrowUp: { type: 'volume-by', delta: VOLUME_STEP },
   ArrowDown: { type: 'volume-by', delta: -VOLUME_STEP },
-  m: { type: 'mute' },
-  f: { type: 'fullscreen' },
-  p: { type: 'pip' },
-  c: { type: 'subtitles' },
-  '<': { type: 'rate-by', direction: -1 },
-  '>': { type: 'rate-by', direction: 1 },
-  n: { type: 'next' },
-  N: { type: 'previous' },
-  s: { type: 'skip' },
 }
 
-/**
- * @returns The action for the event, or `undefined` when it is not ours
- * (modifier chords, inputs, outside the player, a control owns the key)
- */
-export const resolveShortcut = (event: KeyLike): ShortcutAction | undefined => {
+export const resolveShortcut = (
+  event: KeyLike,
+  controls: ControlsPrefs = DEFAULT_CONTROLS
+): ShortcutAction | undefined => {
+  if (!controls.hasShortcuts) return undefined
   if (event.ctrlKey || event.altKey || event.metaKey || event.defaultPrevented)
     return undefined
   if (isEditableTarget(event.target) || !isInPlayerRegion(event.target))
@@ -110,7 +97,7 @@ export const resolveShortcut = (event: KeyLike): ShortcutAction | undefined => {
     return ownsSpace(event.target) ? undefined : { type: 'toggle' }
   if (/^\d$/.test(event.key))
     return { type: 'seek-percent', percent: Number(event.key) * 10 }
-  return SIMPLE[event.key]
+  return FIXED[event.key] ?? findByKey(event.key, controls)
 }
 
 /**

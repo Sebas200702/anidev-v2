@@ -157,6 +157,26 @@ describe('GET /api/manga/image/:token', () => {
     expect(response.headers.get('content-type')).toBe('image/webp')
   })
 
+  it('asks for the light size only when the query says so', async () => {
+    mocks.fetchImage.mockResolvedValue(new Response(new Uint8Array([1])))
+    await call(imageRoute, { token: 'abcdefghijk.sig' }, '?size=light')
+    expect(mocks.fetchImage).toHaveBeenLastCalledWith(
+      'abcdefghijk.sig',
+      'light'
+    )
+    await call(imageRoute, { token: 'abcdefghijk.sig' })
+    expect(mocks.fetchImage).toHaveBeenLastCalledWith(
+      'abcdefghijk.sig',
+      undefined
+    )
+    const bad = await call(
+      imageRoute,
+      { token: 'abcdefghijk.sig' },
+      '?size=huge'
+    )
+    expect(bad.status).toBe(400)
+  })
+
   it('maps an invalid token to a 401 JSON error', async () => {
     mocks.fetchImage.mockRejectedValue(streamSignatureInvalid())
     const response = await call(imageRoute, { token: 'abcdefghijk.sig' })

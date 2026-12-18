@@ -6,7 +6,7 @@
 export {
   describePosition,
   moveByKey,
-  snapPosition,
+  placePosition,
   toPercent,
   toPixels,
 } from './util'

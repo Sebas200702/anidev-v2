@@ -8,6 +8,7 @@ import {
   IconAlertTriangle,
   IconArrowRight,
   IconCake,
+  IconCheck,
   IconGenderBigender,
   IconGenderFemale,
   IconGenderMale,
@@ -22,9 +23,10 @@ import type { ProfileIdentity } from './types'
 
 interface Props {
   identity: ProfileIdentity
+  submitLabel?: string
 }
 
-const { identity } = Astro.props
+const { identity, submitLabel } = Astro.props
 const today = new Date().toISOString().slice(0, 10)
 const GENDERS = [
   { value: 'female', label: 'Female', icon: IconGenderFemale },
@@ -85,5 +87,10 @@ const GENDERS = [
       <span id="profile-gender-error" data-field-error></span>
     </p>
   </fieldset>
-  <SubmitButton label="Continue" busyLabel="Saving" icon={IconArrowRight} isIconLast />
+  <SubmitButton
+    label={submitLabel ?? 'Continue'}
+    busyLabel="Saving"
+    icon={submitLabel ? IconCheck : IconArrowRight}
+    isIconLast={!submitLabel}
+  />
 </form>

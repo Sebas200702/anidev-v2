@@ -40,7 +40,8 @@ vi.mock('@player/services/manga-session', () => ({
 }))
 vi.mock('@player/stores/use-player-store', () => ({
   useCurrentItem: () => m.current,
-  usePlayerStore: (select: (state: unknown) => unknown) => select({}),
+  usePlayerStore: (select: (state: unknown) => unknown) =>
+    select({ prefs: { queue: { autoNext: ['manga'] } } }),
 }))
 vi.mock('@player/stores/use-player-store/selectors', () => ({
   selectCurrentItem: () => m.current,

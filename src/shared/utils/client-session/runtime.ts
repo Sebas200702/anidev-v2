@@ -41,6 +41,8 @@ const revertDocumentToAnonymous = (
   applyTitleLogos(doc, 'dark')
   syncHeaderAuth(doc, null, returnToOverride)
   syncPlayerDock(doc, false)
+  // A visitor's own look, if they chose one, shares `#user-theme`.
+  if (doc === document) window.applySettings?.()
 }
 
 const syncFromCache = (doc: Document, returnToOverride?: string): void => {

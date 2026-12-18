@@ -21,6 +21,7 @@ import { ScrollTop } from '@components/scroll-top'
 import { config } from '@config/index'
 import { MediaShell } from '@player/components/MediaShell'
 import { META_CONTENT_SECURITY_POLICY } from '@config/security-headers'
+import { SettingsBoot } from '@settings/components/settings-boot'
 import { type JsonLdGraph, serializeJsonLd } from '@seo/utils/json-ld'
 import { type OgType, resolveSocialMeta } from '@utils/social-meta'
 
@@ -122,6 +123,7 @@ const social = resolveSocialMeta({
     <title>{title}</title>
     {jsonLd && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
     {Astro.locals.themeCss && <style is:inline id="user-theme" set:html={Astro.locals.themeCss} />}
+    <SettingsBoot account={Astro.locals.accountSettings} />
     <slot name="head" />
     {
       !Astro.locals.themeCss && (
@@ -182,10 +184,17 @@ const social = resolveSocialMeta({
     </div>
     <MediaShell client:load transition:persist="media-shell" />
     <script>
+      import { mountArtTint } from '@settings/components/art-tint/script'
+      import { bindAccountHydration } from '@settings/utils/account-hydrate'
+      import { startAccountSync } from '@settings/utils/account-sync'
       import { openQueue } from '@player/components/QueueDrawer/open-queue'
       import { initClientShell } from '@utils/client-session'
 
+      bindAccountHydration()
       initClientShell()
+
+      startAccountSync()
+      mountArtTint()
 
       // The phone queue peek (server card and live one) opens the drawer.
       document.addEventListener('click', (event) => {

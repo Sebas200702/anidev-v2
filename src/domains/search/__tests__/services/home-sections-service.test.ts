@@ -5,7 +5,7 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 
-const getShelves = vi.fn(async () => [{ kind: 'anime', items: [1] }])
+const getShelves = vi.fn(async () => [{ kind: 'anime', slot: 0, items: [1] }])
 const getFeatures = vi.fn(async () => ({
   spotlight: { malId: 7 },
   banner: undefined,
@@ -33,6 +33,32 @@ describe('homeSectionsService.getSections', () => {
       'shelf',
       'spotlight',
     ])
+  })
+
+  it('gives every section a key that does not depend on the shuffle', async () => {
+    const sections = await homeSectionsService.getSections([], () => 0.7)
+
+    expect(sections.map(({ key }) => key).sort()).toEqual([
+      'dossier',
+      'shelf-anime-1',
+      'spotlight',
+    ])
+  })
+
+  it('keys a shelf by its slot, so a failed one does not shift the next', async () => {
+    getShelves.mockResolvedValueOnce([
+      { kind: 'anime', slot: 2, items: [1] },
+      { kind: 'music', slot: 3, items: [1] },
+    ] as never)
+
+    const sections = await homeSectionsService.getSections([], () => 0)
+
+    expect(
+      sections
+        .filter(({ group }) => group === 'shelf')
+        .map(({ key }) => key)
+        .sort()
+    ).toEqual(['shelf-anime-2', 'shelf-music'])
   })
 
   it('keeps the shelves when a feature block fails', async () => {

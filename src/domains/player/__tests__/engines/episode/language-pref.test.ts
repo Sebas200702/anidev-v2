@@ -38,6 +38,20 @@ describe('language preference', () => {
     expect(readLanguagePref(11)).toBeUndefined()
   })
 
+  it('keeps nothing for a title when the viewer asked not to', () => {
+    store.set(
+      'anidev:player:prefs',
+      JSON.stringify({ controls: { isRemembered: false } })
+    )
+    writeLanguagePref(10, { key: 'dub:en', isSubtitleOff: false })
+    expect(store.has('anidev:player:episode-language:10')).toBe(false)
+    store.set(
+      'anidev:player:episode-language:11',
+      JSON.stringify({ key: 'dub:en', isSubtitleOff: false })
+    )
+    expect(readLanguagePref(11)).toBeUndefined()
+  })
+
   it('ignores corrupt storage', () => {
     store.set('anidev:player:episode-language:5', '{nope')
     expect(readLanguagePref(5)).toBeUndefined()

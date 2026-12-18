@@ -40,7 +40,12 @@ vi.mock('@player/stores/use-player-store', () => ({
   useCurrentItem: () => item,
   usePlaybackStatus: () => 'playing',
   usePlayerStore: (select: (s: unknown) => unknown) =>
-    select({ prefs: { enhance: { enabled: false } } }),
+    select({
+      prefs: {
+        enhance: { enabled: false },
+        saving: { isSleepAllowed: true },
+      },
+    }),
 }))
 vi.mock(
   '@player/components/MangaReader/use-element-size',

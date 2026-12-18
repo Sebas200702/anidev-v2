@@ -6,6 +6,7 @@
  */
 export { initClientShell } from './runtime'
 export {
+  ACCOUNT_LOADED_EVENT,
   clearCachedShell,
   invalidateCachedShell,
   loadClientShell,

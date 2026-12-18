@@ -1,0 +1,54 @@
+/**
+ * What starting something that is not in the queue does to the queue.
+ *
+ * @module domains/player/commands/prepare-to-play
+ * @remarks
+ * "Playing something else" is `keep` (the queue stays and the new item joins
+ * it), `replace` (the queue is emptied first) or `ask`. Only the viewer's own
+ * plays go through here: a page that merely loads its item in the dock is
+ * not "playing something else". `ask` opens the in-app chooser; dismissing
+ * it plays nothing.
+ */
+import { askChoice } from '@player/services/ask-choice'
+import { playerStore } from '@player/stores/use-player-store/store'
+import type { MediaItem } from '@player/types'
+import { dispatch } from './dispatch'
+
+type Ask = () => Promise<string | null>
+
+const askInApp: Ask = () =>
+  askChoice({
+    title: 'Replace your queue with this?',
+    description: 'Something is already in your queue.',
+    choices: [
+      { id: 'replace', label: 'Replace queue', isPrimary: true },
+      { id: 'keep', label: 'Keep queue' },
+    ],
+  })
+
+/**
+ * Settles the queue for a `playNow` of `item`, then runs `play`.
+ *
+ * @param play - Starts the item; not called when the viewer dismisses the question
+ * @param ask - Asks the viewer: `replace`, `keep` or `null` (dismissed)
+ */
+export const prepareToPlay = async (
+  item: Pick<MediaItem, 'resourceId'>,
+  play: () => void,
+  ask: Ask = askInApp
+): Promise<void> => {
+  const { queue, prefs } = playerStore.getState()
+  const { onPlay } = prefs.queue
+  const isQueued = queue.order.some(
+    (uid) => queue.items[uid]?.resourceId === item.resourceId
+  )
+  if (onPlay === 'keep' || queue.order.length === 0 || isQueued) return play()
+  if (onPlay === 'ask') {
+    const answer = await ask()
+    if (answer === null) return
+    if (answer === 'replace') dispatch({ type: 'clear' })
+    return play()
+  }
+  dispatch({ type: 'clear' })
+  play()
+}

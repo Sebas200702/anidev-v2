@@ -14,6 +14,7 @@ import { playerStore } from '@player/stores/use-player-store/store'
 import { createMangaItem } from '@player/utils/manga-item'
 import type { MangaItemInput } from '@player/utils/manga-item'
 import { dispatch } from './dispatch'
+import { prepareToPlay } from './prepare-to-play'
 
 /** Starts reading `input`; `false` when it was already the current chapter. */
 export const playMangaChapter = (input: MangaItemInput): boolean => {
@@ -25,9 +26,11 @@ export const playMangaChapter = (input: MangaItemInput): boolean => {
     (uid) => queue.items[uid]?.resourceId === item.resourceId
   )
   // playNow jumps to a queued item and then purges the old context.
-  dispatch({
-    type: 'playNow',
-    item: queuedUid ? { ...item, uid: queuedUid } : item,
-  })
+  void prepareToPlay(item, () =>
+    dispatch({
+      type: 'playNow',
+      item: queuedUid ? { ...item, uid: queuedUid } : item,
+    })
+  )
   return true
 }

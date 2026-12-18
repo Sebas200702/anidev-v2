@@ -14,7 +14,7 @@ import {
   type EpisodeDockLinks,
   useBarModel,
 } from '@player/components/EpisodeDockBar'
-import { useIdle } from '@player/components/MusicFullscreenBar/use-idle'
+import { useControlsIdle } from '@player/components/MusicFullscreenBar/use-idle'
 import { QueueColumn } from '@player/components/QueueColumn'
 import { TouchControls, useIsTouch } from '@player/components/TouchControls'
 import { useEpisodeSession } from '@player/engines/episode/session'
@@ -23,8 +23,6 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { EpisodeFullscreenBarView } from './EpisodeFullscreenBarView'
 import { FullscreenQueuePanel } from './FullscreenQueuePanel'
-
-const IDLE_MS = 3000
 
 /** Props of {@link EpisodeFullscreenBar}. */
 export interface EpisodeFullscreenBarProps {
@@ -38,7 +36,7 @@ export function EpisodeFullscreenBar({
   links,
 }: EpisodeFullscreenBarProps) {
   const model = useBarModel(links)
-  const isIdle = useIdle(IDLE_MS)
+  const isIdle = useControlsIdle()
   const isTouch = useIsTouch()
   const isAsking = useEpisodeSession((state) => state.resume.prompt === 'ask')
   const [isQueueOpen, setIsQueueOpen] = useState(false)

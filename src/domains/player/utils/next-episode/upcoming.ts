@@ -40,7 +40,7 @@ export const readUpcomingEpisodes = (
 
 /** Inputs of {@link pickUpcomingEpisodesToEnqueue}. */
 export interface UpcomingEnqueueInput {
-  /** `prefs.video.autoEnqueueNext`. */
+  /** `prefs.queue.autoNext` has `episode`. */
   isEnabled: boolean
   current: MediaItem | undefined
   upcoming: readonly UpcomingEpisode[]

@@ -8,7 +8,7 @@
  * A native `<details>` disclosure that opens without JavaScript; `./script`
  * closes it and signs out.
  */
-import { IconChevronDown, IconLogout2, IconMailCheck, IconPalette, IconUserEdit } from '@tabler/icons-react'
+import { IconAdjustments, IconChevronDown, IconLogout2, IconMailCheck, IconPalette, IconUserEdit } from '@tabler/icons-react'
 
 interface Props {
   name: string
@@ -29,10 +29,11 @@ const initials = name
   .join('')
 const query = `?callbackURL=${encodeURIComponent(returnTo)}`
 const LINKS = [
-  { label: 'Edit profile', path: '/onboarding/profile', icon: IconUserEdit },
-  { label: 'Change theme', path: '/onboarding/theme', icon: IconPalette },
+  { label: 'Edit profile', href: '/preferences/profile', icon: IconUserEdit },
+  { label: 'Change theme', href: '/preferences/theme', icon: IconPalette },
+  { label: 'Preferences', href: '/preferences', icon: IconAdjustments },
   ...(canVerifyEmail
-    ? [{ label: 'Verify email', path: '/onboarding/verify-email', icon: IconMailCheck }]
+    ? [{ label: 'Verify email', href: `/onboarding/verify-email${query}`, icon: IconMailCheck }]
     : []),
 ]
 const ITEM =
@@ -63,9 +64,9 @@ const ITEM =
     </div>
     <ul class="py-1">
       {
-        LINKS.map(({ label, path, icon: LinkIcon }) => (
+        LINKS.map(({ label, href, icon: LinkIcon }) => (
           <li>
-            <a href={`${path}${query}`} class={ITEM}>
+            <a href={href} class={ITEM}>
               <LinkIcon aria-hidden="true" className="text-on-surface-muted size-4.5" />
               {label}
             </a>

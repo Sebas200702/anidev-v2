@@ -7,4 +7,4 @@ export {
   loadTasteStep,
 } from './preference-steps'
 export { loadProfileStep } from './service'
-export { loadThemeStep } from './theme-step'
+export { loadThemeSettings, loadThemeStep } from './theme-step'

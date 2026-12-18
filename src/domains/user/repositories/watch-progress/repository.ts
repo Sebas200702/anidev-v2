@@ -4,6 +4,7 @@
  * @module domains/user/repositories/watch-progress/repository
  */
 import { db } from '@db/client'
+import { anime } from '@db/schemas/anime'
 import { episode } from '@db/schemas/episode'
 import { watchProgress } from '@db/schemas/user-media'
 import { and, eq, gte, lt, lte, or, sql } from 'drizzle-orm'
@@ -77,6 +78,20 @@ export const watchProgressRepository = {
       return rows[0]?.number
     } catch (error) {
       throw dbError('[FIND_EPISODE]', { animeId, episodeId }, error)
+    }
+  },
+
+  /** Total episodes of an anime, `null` while unknown (airing). */
+  async findEpisodeCount(animeId: number): Promise<number | null> {
+    try {
+      const rows = await db
+        .select({ total: anime.episodes })
+        .from(anime)
+        .where(eq(anime.malId, animeId))
+        .limit(1)
+      return rows[0]?.total ?? null
+    } catch (error) {
+      throw dbError('[FIND_EPISODE_COUNT]', { animeId }, error)
     }
   },
 
@@ -154,6 +169,18 @@ export const watchProgressRepository = {
         { userId, animeId: entry.animeId },
         error
       )
+    }
+  },
+  /** Deletes every progress row of a user. */
+  async clearWatchProgress(userId: string): Promise<number> {
+    try {
+      const rows = await db
+        .delete(watchProgress)
+        .where(eq(watchProgress.userId, userId))
+        .returning({ episodeId: watchProgress.episodeId })
+      return rows.length
+    } catch (error) {
+      throw dbError('[CLEAR_WATCH_PROGRESS]', { userId }, error)
     }
   },
 }

@@ -9,6 +9,11 @@ const THEME_STYLE_ID = 'user-theme'
 
 const isLightScheme = (themeMode: ClientThemeMode | undefined): boolean => {
   if (themeMode === 'light') return true
+  if (themeMode === 'hour') {
+    // Same window as the settings boot script's `data-daytime`.
+    const hour = new Date().getHours()
+    return hour >= 7 && hour < 20
+  }
   if (themeMode === 'system') {
     return Boolean(
       typeof window !== 'undefined' &&

@@ -65,4 +65,9 @@ export interface ItemContextProps {
   nav?: ItemNav
   /** Heading id, for `aria-labelledby`. */
   headingId?: string
+  /**
+   * Marks the artwork, title and description (and the neighbours) with
+   * `data-spoiler`, so the preferences can cover them. For episodes only.
+   */
+  spoilers?: boolean
 }

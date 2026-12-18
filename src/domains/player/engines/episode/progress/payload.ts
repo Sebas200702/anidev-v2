@@ -15,6 +15,16 @@ export interface WatchProgressPayload {
   episodeNumber?: number
   progressSeconds: number
   durationSeconds?: number
+  /** Move the anime in the list when the episode is completed. */
+  moveInList?: boolean
+  /** Share of the episode that counts it as watched. */
+  completionThreshold?: number
+}
+
+/** Settings the player sends along with the progress. */
+export interface WatchProgressSettings {
+  moveInList?: boolean
+  completionThreshold?: number
 }
 
 export interface WatchProgressInput {

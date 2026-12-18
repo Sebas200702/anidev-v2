@@ -9,6 +9,7 @@
  * Smooth scrolling honors `prefers-reduced-motion`.
  */
 import { getScrollTopState } from './state'
+import { isMotionReduced } from '@utils/reduced-motion'
 
 export interface ScrollTopControls {
   destroy: () => void
@@ -35,9 +36,7 @@ export const initScrollTop = (): ScrollTopControls | undefined => {
   if (!(button instanceof HTMLElement) || !(app instanceof HTMLElement)) {
     return undefined
   }
-  const reduceMotion = globalThis.matchMedia(
-    '(prefers-reduced-motion: reduce)'
-  ).matches
+  const reduceMotion = isMotionReduced()
   let frame = 0
   let isScheduled = false
 

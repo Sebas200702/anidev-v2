@@ -7,9 +7,11 @@ import { markUnauthorized } from './auth-state'
 import {
   buildWatchProgressPayload,
   type FetchLike,
+  type WatchProgressSettings,
   saveWatchProgress,
   WATCH_PROGRESS_INTERVAL_MS,
 } from './payload'
+import { readStoredProgressSettings } from './stored-settings'
 
 export type { FetchLike } from './payload'
 
@@ -20,6 +22,8 @@ export interface ProgressTrackerOptions {
   intervalMs?: number
   now?: () => number
   fetchImpl?: FetchLike
+  /** The chosen settings sent with each save; the stored ones by default. */
+  readSettings?: () => WatchProgressSettings
 }
 
 export interface ProgressTracker {
@@ -34,6 +38,7 @@ export function createProgressTracker(
   const intervalMs = options.intervalMs ?? WATCH_PROGRESS_INTERVAL_MS
   const now = options.now ?? Date.now
   const fetchImpl = options.fetchImpl ?? fetch
+  const readSettings = options.readSettings ?? readStoredProgressSettings
 
   let lastSavedAt = Number.NEGATIVE_INFINITY
   let lastSavedSeconds = -1
@@ -54,6 +59,8 @@ export function createProgressTracker(
       duration,
     })
     if (!payload || rejected) return
+
+    Object.assign(payload, readSettings())
 
     const timestamp = now()
     if (!force) {

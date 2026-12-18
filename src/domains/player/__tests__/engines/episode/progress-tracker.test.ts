@@ -207,3 +207,31 @@ describe('createProgressTracker', () => {
     expect(fetchFail).toHaveBeenCalledTimes(2)
   })
 })
+
+describe('createProgressTracker settings', () => {
+  const sent = async (options: object) => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response('{}'))
+    const tracker = createProgressTracker({
+      malId: 1,
+      episodeId: 2,
+      episodeNumber: 3,
+      fetchImpl,
+      ...options,
+    })
+    await tracker.onPause(10, 100)
+    return JSON.parse(String(fetchImpl.mock.calls[0]?.[1]?.body))
+  }
+
+  it('sends the two chosen settings', async () => {
+    const body = await sent({
+      readSettings: () => ({ moveInList: true, completionThreshold: 0.8 }),
+    })
+    expect(body).toMatchObject({ moveInList: true, completionThreshold: 0.8 })
+  })
+
+  it('sends neither when nothing was chosen', async () => {
+    const body = await sent({ readSettings: () => ({}) })
+    expect(body).not.toHaveProperty('moveInList')
+    expect(body).not.toHaveProperty('completionThreshold')
+  })
+})

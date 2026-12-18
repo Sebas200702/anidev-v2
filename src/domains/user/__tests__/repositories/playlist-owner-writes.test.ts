@@ -64,6 +64,23 @@ describe('createWithinCap', () => {
     })
   })
 
+  it('stamps publishedAt only when created as published', async () => {
+    const valuesOf = async (visibility?: 'unlisted' | 'published') => {
+      const { chain, calls } = chainRecording([{ id: 6 }])
+      results.push([{ total: 0 }])
+      builders.insert.mockReturnValueOnce(chain)
+      await repo.createWithinCap('u1', 'Mix', 2, visibility)
+      return calls.values?.[0] as Record<string, unknown>
+    }
+    expect(await valuesOf()).toMatchObject({ visibility: 'private' })
+    expect(await valuesOf()).not.toHaveProperty('publishedAt')
+    expect(await valuesOf('unlisted')).not.toHaveProperty('publishedAt')
+    expect(await valuesOf('published')).toMatchObject({
+      visibility: 'published',
+      publishedAt: expect.any(Date),
+    })
+  })
+
   it('refuses at the cap without inserting', async () => {
     results.push([{ total: 2 }])
     await expect(repo.createWithinCap('u1', 'Mix', 2)).resolves.toEqual({

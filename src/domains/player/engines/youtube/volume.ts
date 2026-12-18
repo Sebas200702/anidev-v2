@@ -12,9 +12,14 @@ export class VolumeControl {
   private muted = false
   private cancelFade?: () => void
 
-  /** @param send - Sends a command to the embed (queued until ready). */
+  /**
+   * @param send - Sends a command to the embed (queued until ready).
+   * @param getScale - What the preferences multiply the volume by, 0-1: the
+   * embed cannot be boosted, so a boost stops at its full volume.
+   */
   constructor(
-    private readonly send: (func: string, args?: unknown[]) => void
+    private readonly send: (func: string, args?: unknown[]) => void,
+    private readonly getScale: () => number = () => 1
   ) {}
 
   /** Last chosen volume, 0-1. */
@@ -22,16 +27,18 @@ export class VolumeControl {
     return this.level
   }
 
-  /** `true` once the user moved off the embed's default full volume. */
+  /** `true` once the volume is not the embed's default full one. */
   get isCustom(): boolean {
-    return this.level !== 1
+    return this.level !== 1 || this.getScale() !== 1
   }
 
   /** Sets the volume (0-1); zero also mutes, anything above unmutes. */
   set(volume: number): void {
     this.level = volume
     if (volume > 0 && this.muted) this.send('unMute')
-    this.send('setVolume', [Math.round(volume * YOUTUBE_MAX_VOLUME)])
+    this.send('setVolume', [
+      Math.round(volume * this.getScale() * YOUTUBE_MAX_VOLUME),
+    ])
     if (volume <= 0 && !this.muted) this.send('mute')
     this.muted = volume <= 0
   }

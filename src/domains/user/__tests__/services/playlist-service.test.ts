@@ -117,6 +117,23 @@ describe('create', () => {
     })
   })
 
+  it('creates with the visibility the user chose', async () => {
+    repo.createWithinCap.mockResolvedValue({
+      status: 'created',
+      row: { ...owned, visibility: 'unlisted', trackCount: undefined },
+    })
+
+    const created = await playlistService.create('u1', 'Openings', 'unlisted')
+
+    expect(repo.createWithinCap).toHaveBeenCalledWith(
+      'u1',
+      'Openings',
+      MAX_PLAYLISTS_PER_USER,
+      'unlisted'
+    )
+    expect(created.visibility).toBe('unlisted')
+  })
+
   it('maps the atomic cap result to 409 PLAYLIST_LIMIT_EXCEEDED', async () => {
     repo.createWithinCap.mockResolvedValue({ status: 'limit' })
 

@@ -8,7 +8,7 @@ import type { SearchRowLayout } from './types'
 
 /** Anime posters and manga covers. */
 export const POSTER_GRID =
-  'grid grid-cols-2 gap-x-4.5 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6'
+  'poster-grid grid grid-cols-2 gap-x-4.5 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6'
 
 /** Round portraits of characters, artists and staff. */
 export const PORTRAIT_GRID =

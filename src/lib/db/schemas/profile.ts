@@ -13,6 +13,7 @@
  * @see {@link module:lib/db/schemas/auth-schema.user} for auth user root
  * @see {@link module:lib/cache/config.CacheKeyPrefix.UserProfile} for profile cache keys
  */
+import type { AccountSettings } from '@shared/schemas/account-settings-schema'
 import type { Appearance } from '@utils/theme'
 import { jsonb, text, pgTable, uniqueIndex } from 'drizzle-orm/pg-core'
 import { user } from '@db/schemas/auth-schema'
@@ -58,6 +59,8 @@ export const profile = pgTable(
     watchedAnimes: text('watched_animes'),
     // Colour mode, theme and the user's own themes; null = stock look.
     appearance: jsonb('appearance').$type<Appearance>(),
+    // Player, reader and site settings, synced from the browser.
+    settings: jsonb('settings').$type<AccountSettings>(),
   },
   (t) => [uniqueIndex('profile_user_id_unique').on(t.userId)]
 )

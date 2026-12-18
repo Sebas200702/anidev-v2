@@ -17,6 +17,7 @@ import { loadHistory } from './idle/history'
 import { loadTrending, runTrend } from './idle/trending'
 import { getMinQueryLength, type QuickSearchScope } from '@utils/search-rows'
 import { search } from './request'
+import { getSearchKey } from './search-key'
 import {
   getFullSearchHref,
   rememberSearch,
@@ -84,7 +85,7 @@ const onKeydown = (event: KeyboardEvent) => {
   if (!parts) return
   const isOpenShortcut =
     (event.key === 'k' && (event.metaKey || event.ctrlKey)) ||
-    (event.key === '/' &&
+    (event.key === getSearchKey() &&
       !isTyping(event.target) &&
       !event.metaKey &&
       !event.ctrlKey)

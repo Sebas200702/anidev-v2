@@ -11,7 +11,8 @@
  * watched bar on the artwork; `artworkBadge` labels a borrowed image (a song
  * shown with its anime poster). `nav` adds the previous / next cards: a
  * column on the right from `lg`, a two-card row under the text below it; a
- * missing neighbour shows a disabled card. A chapter's frame is the
+ * missing neighbour shows a disabled card. With `spoilers` the artwork, title and
+ * description carry `data-spoiler` (`thumb`, `title`, `synopsis`). A chapter's frame is the
  * `[data-item-artwork]` slot the shell fills with the reader's second page (the first is usually credits).
  */
 import { MediaPlaceholder } from '@components/media-placeholder'
@@ -36,6 +37,7 @@ const {
   episodeId,
   nav,
   headingId = 'item-context-title',
+  spoilers = false,
 } = Astro.props as Props
 const frame = getArtworkFrame(aspect)
 const body = getItemDescription(description, kind)
@@ -53,6 +55,7 @@ const canHydrateProgress = malId !== undefined && episodeId !== undefined
   <div class="flex min-w-0 flex-1 items-start gap-4 sm:gap-5">
   <div
     data-item-artwork={kind === 'chapter' ? '' : undefined}
+    data-spoiler={spoilers ? 'thumb' : undefined}
     class:list={[
       'bg-surface-raised relative flex-none overflow-hidden rounded-editorial',
       frame.sizeClass,
@@ -102,12 +105,14 @@ const canHydrateProgress = malId !== undefined && episodeId !== undefined
     <p class="kicker">{kicker}</p>
     <h1
       id={headingId}
+      data-spoiler={spoilers ? 'title' : undefined}
       class="font-label text-on-surface text-lg leading-tight font-bold uppercase sm:text-[22px]"
     >
       {title}
     </h1>
     <MetaList items={meta} />
     <p
+      data-spoiler={spoilers ? 'synopsis' : undefined}
       class:list={[
         'line-clamp-3 max-w-2xl text-sm leading-relaxed sm:line-clamp-2',
         body.isEmpty ? 'text-neutral-400' : 'text-neutral-300',
@@ -128,12 +133,14 @@ const canHydrateProgress = malId !== undefined && episodeId !== undefined
           aspect={aspect}
           card={nav.previous}
           fallback={getNavFallback(kind, 'previous')}
+          spoilers={spoilers}
         />
         <NavCard
           side="next"
           aspect={aspect}
           card={nav.next}
           fallback={getNavFallback(kind, 'next')}
+          spoilers={spoilers}
         />
       </nav>
     )

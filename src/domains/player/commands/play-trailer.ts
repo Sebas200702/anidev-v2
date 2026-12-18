@@ -14,6 +14,7 @@ import { PASTED_TRAILER_TITLE } from '@player/utils/trailer-item/constants'
 import { createTrailerItem } from '@player/utils/trailer-item'
 import { parseYouTubeRef } from '@player/utils/youtube-ref'
 import { dispatch } from './dispatch'
+import { prepareToPlay } from './prepare-to-play'
 
 /** Trailer to play: a catalog id or any YouTube link. */
 export type PlayTrailerInput = {
@@ -57,6 +58,9 @@ export const playTrailer = (
     artworkUrl: input.artworkUrl,
     startSeconds: input.startSeconds ?? ref?.startSeconds,
   })
-  dispatch({ type: isEnqueue ? 'enqueue' : 'playNow', item })
+  const start = () =>
+    dispatch({ type: isEnqueue ? 'enqueue' : 'playNow', item })
+  if (isEnqueue) start()
+  else void prepareToPlay(item, start)
   return true
 }

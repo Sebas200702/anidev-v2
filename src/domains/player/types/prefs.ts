@@ -4,6 +4,14 @@
  * @module domains/player/types/prefs
  */
 import type { FilterSettings } from '@player/filters/types'
+import type { AudioPrefs } from './audio-prefs'
+import type {
+  ControlsPrefs,
+  LanguagePrefs,
+  MiniUsePrefs,
+  QueuePrefs,
+  SavingPrefs,
+} from './extra-prefs'
 
 /**
  * Preferred video quality: automatic ABR, the highest one available, or a
@@ -21,16 +29,21 @@ export type ResumePref = 'auto' | 'start' | 'ask'
 /** What to do at an opening or ending: nothing, offer the button, or skip. */
 export type SkipSegmentsPref = 'never' | 'button' | 'auto'
 
-/** Mini-player snapping behaviour. */
-export type MiniSnap = 'corners' | 'edges' | 'free'
+/** Where the mini player sits: a corner, or wherever it was dropped. */
+export type MiniPlace =
+  | 'bottom-right'
+  | 'bottom-left'
+  | 'top-right'
+  | 'top-left'
+  | 'free'
 
 /** Mini-player placement (viewport percentages, 0-100) and card width. */
-interface MiniPrefs {
+interface MiniPrefs extends MiniUsePrefs {
   x: number
   y: number
   /** Card width in px, between the mini minimum and maximum. */
   width: number
-  snap: MiniSnap
+  place: MiniPlace
 }
 
 /** Font of the subtitle overlay. */
@@ -68,10 +81,12 @@ export interface SubtitleStyle {
 interface VideoPrefs {
   quality: QualityPref
   resume: ResumePref
-  /** Enqueue the next episode when an episode starts (E14). */
-  autoEnqueueNext: boolean
-  /** Behaviour at openings and endings. */
+  /** Behaviour at openings, at endings and at recaps. */
   skipSegments: SkipSegmentsPref
+  skipEndings: SkipSegmentsPref
+  skipRecaps: SkipSegmentsPref
+  /** Replaces `quality` on mobile data. */
+  mobileQuality: QualityPref
 }
 
 /** All persisted player preferences. */
@@ -86,6 +101,12 @@ export interface PlayerPrefs {
   video: VideoPrefs
   subtitles: SubtitleStyle
   mini: MiniPrefs
+  queue: QueuePrefs
+  language: LanguagePrefs
+  controls: ControlsPrefs
+  saving: SavingPrefs
+  /** Volumes, normalizer and equalizer, for everything that plays. */
+  audio: AudioPrefs
   /** Image enhancement (MEJORA); everything is off by default. */
   enhance: FilterSettings
 }

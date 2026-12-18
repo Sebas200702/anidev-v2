@@ -185,6 +185,7 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
     context.locals.themeCss = look.themeCss
     context.locals.themeMode = look.themeMode
     context.locals.avatar = look.avatar
+    context.locals.accountSettings = look.account
   }
 
   return finish(await next())

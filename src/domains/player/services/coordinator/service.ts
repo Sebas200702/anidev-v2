@@ -57,10 +57,16 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
     const uid = getCurrentUid(state.queue)
     if (uid === undefined) {
       if (ctx.activeUid !== undefined) {
+        // Closed: nothing may resume what is no longer on screen.
         ctx.abort?.abort()
-        ctx.engine?.pause()
+        ctx.stopEngine()
+        ctx.stopEngine = () => {}
+        const { engine } = ctx
+        engine?.pause()
         ctx.crossfader.dispose()
+        ctx.engine = undefined
         ctx.activeUid = undefined
+        if (engine) void registry.release(engine.kind)
       }
     } else if (uid !== ctx.activeUid) {
       const taken = ctx.incoming?.uid === uid ? ctx.incoming : undefined
@@ -87,9 +93,13 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
   }
 
   const controls: PlaybackControls = {
-    play: () => ctx.setStatus('playing'),
+    play() {
+      if (getCurrentUid(store.getState().queue) === undefined) return
+      ctx.setStatus('playing')
+    },
     pause: () => ctx.setStatus('paused'),
     toggle() {
+      if (getCurrentUid(store.getState().queue) === undefined) return
       const { status } = store.getState().playback
       if (status === 'idle' || status === 'error') return
       if (status === 'ended') controls.seek(0)

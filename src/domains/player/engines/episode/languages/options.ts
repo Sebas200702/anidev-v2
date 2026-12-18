@@ -48,11 +48,18 @@ const findForLanguage = (
   )
 }
 
+/** Whether some option is in `tag` (exact, then the same base language). */
+export const hasLanguage = (
+  options: readonly PlaybackLanguageOption[],
+  tag: string
+): boolean => findForLanguage(options, tag) !== undefined
+
 /**
  * Picks the option the viewer should start on.
  *
  * @param languages - Options sent by the server
  * @param preferred - Preferred BCP-47 tags, most wanted first
+ * @param audio - `dub` tries every tag dubbed before any subtitled one
  * @returns Original audio with subtitles by default: for each preferred tag,
  * in order, a `sub` option (exact, then base language: `es-MX` → `es-419` or
  * `es`, `es-ES` → `es` or `es-419`, `en-US` → `en`), then a `hardsub` one.
@@ -61,7 +68,8 @@ const findForLanguage = (
  */
 export const chooseInitialLanguage = (
   languages: readonly PlaybackLanguageOption[],
-  preferred: readonly string[]
+  preferred: readonly string[],
+  audio: 'sub' | 'dub' = 'sub'
 ): PlaybackLanguageOption | undefined => {
   const ofKind = (wanted: PlaybackLanguageOption['kind']) =>
     languages.filter(({ kind }) => kind === wanted)
@@ -71,13 +79,15 @@ export const chooseInitialLanguage = (
     ofKind('dub'),
   ]
   const tags = preferred.filter(Boolean)
-  for (const tag of tags) {
-    const match = findForLanguage(subs, tag) ?? findForLanguage(hardsubs, tag)
-    if (match) return match
-  }
-  for (const tag of tags) {
-    const match = findForLanguage(dubs, tag)
-    if (match) return match
+  const findSub = (tag: string) =>
+    findForLanguage(subs, tag) ?? findForLanguage(hardsubs, tag)
+  const findDub = (tag: string) => findForLanguage(dubs, tag)
+  const order = audio === 'dub' ? [findDub, findSub] : [findSub, findDub]
+  for (const find of order) {
+    for (const tag of tags) {
+      const match = find(tag)
+      if (match) return match
+    }
   }
   return subs[0] ?? hardsubs[0] ?? languages[0]
 }
@@ -103,15 +113,15 @@ export const resolveOptionSources = <T extends { id: string }>(
 /**
  * Preferred BCP-47 tags: the explicit preference first, then the browser's.
  *
- * @param preferredLanguage - Optional explicit preference (no persistence yet)
+ * @param chosen - Languages of the preferences; `auto` leaves the browser's
  * @param browserLanguages - Defaults to `navigator.languages`
  */
 export const preferredLanguages = (
-  preferredLanguage?: string,
+  chosen: readonly string[] = [],
   browserLanguages: readonly string[] = typeof navigator === 'undefined'
     ? []
     : (navigator.languages ?? [])
 ): string[] =>
-  [preferredLanguage, ...browserLanguages].filter((tag): tag is string =>
-    Boolean(tag)
+  [...chosen, ...browserLanguages].filter(
+    (tag) => tag && tag !== 'auto' && tag !== 'ask'
   )

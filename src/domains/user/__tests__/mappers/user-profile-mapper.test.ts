@@ -20,6 +20,7 @@ const row = (overrides: Partial<UserProfileDB> = {}): UserProfileDB => ({
   favoriteMusic: null,
   interests: null,
   appearance: null,
+  settings: null,
   frequency: null,
   fanaticLevel: null,
   preferredFormat: null,

@@ -5,7 +5,7 @@
  */
 import { db } from '@db/client'
 import { userAnimeList } from '@db/schemas/user-media'
-import { and, desc, eq } from 'drizzle-orm'
+import { and, desc, eq, notInArray, sql } from 'drizzle-orm'
 import { dbError } from '@shared/errors/db-errors'
 import { referencedAnimeNotFound } from '@user/errors'
 import { getForeignKeyTarget } from '@user/utils/foreign-key-violation'
@@ -43,6 +43,44 @@ export const userListRepository = {
       return rows as UserListRow[]
     } catch (error) {
       throw dbError('[GET_USER_LIST]', { userId }, error)
+    }
+  },
+
+  /**
+   * Advances a title after an episode was completed, in ONE statement.
+   *
+   * @remarks
+   * `episodesWatched` only grows (`GREATEST`), `completed` and `dropped`
+   * rows are left untouched (`setWhere`), and anything else becomes
+   * `watching`, or `completed` on the last episode. A missing row is inserted
+   * the same way. `total` null or 0 means the last episode is unknown.
+   */
+  async advanceFromProgress(
+    userId: string,
+    animeId: number,
+    episodeNumber: number,
+    total: number | null
+  ): Promise<void> {
+    const known = total !== null && total > 0
+    const watched = known ? Math.min(episodeNumber, total) : episodeNumber
+    const status = known && episodeNumber >= total ? 'completed' : 'watching'
+    try {
+      await db
+        .insert(userAnimeList)
+        .values({ userId, animeId, status, episodesWatched: watched })
+        .onConflictDoUpdate({
+          target: [userAnimeList.userId, userAnimeList.animeId],
+          set: {
+            status,
+            episodesWatched: sql`greatest(coalesce(${userAnimeList.episodesWatched}, 0), ${watched}::int)`,
+            updatedAt: new Date(),
+          },
+          setWhere: notInArray(userAnimeList.status, ['completed', 'dropped']),
+        })
+    } catch (error) {
+      if (getForeignKeyTarget(error) === 'anime')
+        throw referencedAnimeNotFound(animeId, error)
+      throw dbError('[ADVANCE_USER_LIST]', { userId, animeId }, error)
     }
   },
 

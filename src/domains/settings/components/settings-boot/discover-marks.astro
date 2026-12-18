@@ -1,0 +1,64 @@
+---
+/**
+ * DiscoverMarks — marks `<html>` with the Discover choices, before first paint.
+ *
+ * @module domains/settings/components/settings-boot/discover-marks
+ * @remarks
+ * Defines `window.applyDiscoverMarks(site)`, which the boot script calls with
+ * the `site` group on every apply. Spoilers and hidden formats become
+ * `data-spoilers` and `data-hide-format` on `<html>`; the sections of the home
+ * become a small style sheet, written only when they are hidden or moved, so
+ * a home left as it is keeps the shuffled order of the visit. Values come from
+ * storage, so only plain tokens reach the markup and the style sheet.
+ */
+import { HOME_SECTION_KEYS } from '@utils/home-sections'
+
+const names = { homeKeys: HOME_SECTION_KEYS, style: 'home-prefs' }
+---
+
+<script is:inline define:vars={{ names }}>
+  (() => {
+    const root = document.documentElement
+    const TOKEN = /^[A-Za-z0-9-]+$/
+    const EPISODE_PARTS = ['thumb', 'title', 'synopsis']
+    const tokens = (value) => (Array.isArray(value) ? value.filter((item) => typeof item === 'string' && TOKEN.test(item)) : [])
+    const setData = (name, value) => {
+      if (value) root.dataset[name] = value
+      else delete root.dataset[name]
+    }
+    // Stored entries that still exist, then the sections the value lacks.
+    const homeEntries = (stored) => {
+      const seen = new Set()
+      const entries = []
+      for (const item of Array.isArray(stored) ? stored : []) {
+        if (!item || !names.homeKeys.includes(item.key) || seen.has(item.key)) continue
+        seen.add(item.key)
+        entries.push({ key: item.key, on: item.on !== false })
+      }
+      for (const key of names.homeKeys) if (!seen.has(key)) entries.push({ key, on: true })
+      return entries
+    }
+    const applyHome = (stored) => {
+      const entries = homeEntries(stored)
+      const moved = entries.some(({ key }, index) => key !== names.homeKeys[index])
+      const css = entries
+        .map(({ key, on }, index) => (!moved && on ? '' : `[data-home-section="${key}"]{${moved ? `order:${index};` : ''}${on ? '' : 'display:none'}}`))
+        .join('')
+      let style = document.getElementById(names.style)
+      if (!css) return style?.remove()
+      if (!style) {
+        style = document.createElement('style')
+        style.id = names.style
+        document.head.append(style)
+      }
+      style.textContent = css
+    }
+    window.applyDiscoverMarks = ({ spoilers = {}, hidden = {}, home = {} }) => {
+      const covered = tokens(spoilers.episodes).filter((part) => EPISODE_PARTS.includes(part))
+      if (spoilers.cast === true) covered.push('cast')
+      setData('spoilers', covered.join(' '))
+      setData('hideFormat', tokens(hidden.formats).join(' '))
+      applyHome(home.sections)
+    }
+  })()
+</script>

@@ -23,9 +23,11 @@
  */
 
 export {
+  changePasswordSchema,
   loginSchema,
   passwordStrengthSchema,
   registerSchema,
+  sessionIdSchema,
   verifyEmailSchema,
 } from './login-schema'
 export type {

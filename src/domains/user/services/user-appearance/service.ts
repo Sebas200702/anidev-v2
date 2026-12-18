@@ -1,5 +1,5 @@
 /**
- * Look and picture of a user, for the page layout.
+ * Look, picture and settings of a user, for the page layout.
  *
  * @module domains/user/services/user-appearance/service
  */
@@ -20,6 +20,7 @@ const load = (userId: string): Promise<StoredAppearance> =>
       return {
         appearance: profile?.appearance ?? null,
         avatar: profile?.avatar ?? null,
+        settings: profile?.settings ?? null,
       }
     },
   })
@@ -29,19 +30,23 @@ export const userAppearanceService = {
    * CSS of the chosen theme and the profile picture. A failure shows the
    * stock look, never an error page.
    */
-  async getLook(
-    userId: string
-  ): Promise<{ themeCss: string; themeMode?: ThemeMode; avatar?: string }> {
+  async getLook(userId: string): Promise<{
+    themeCss: string
+    themeMode?: ThemeMode
+    avatar?: string
+    account: App.Locals['accountSettings']
+  }> {
     try {
-      const { appearance, avatar } = await load(userId)
+      const { appearance, avatar, settings } = await load(userId)
       return {
         themeCss: buildAppearanceCss(appearance ?? undefined),
         themeMode: appearance?.mode,
         avatar: avatar ?? undefined,
+        account: { userId, hasLook: appearance !== null, settings },
       }
     } catch (error) {
       logger.warn({ err: error, userId }, 'User look unavailable')
-      return { themeCss: '' }
+      return { themeCss: '', account: null }
     }
   },
 }

@@ -1,0 +1,51 @@
+/* Choices of the Discover pages, put on <html> by `SettingsBoot`. */
+/* Formats the person hid (`data-hide-format` lists them). The card goes, and
+   so does the list item around it, so the grid closes the gap. */
+:root[data-hide-format~="TV"] [data-format="TV"],
+:root[data-hide-format~="TV"] li:has(> [data-format="TV"]),
+:root[data-hide-format~="Movie"] [data-format="Movie"],
+:root[data-hide-format~="Movie"] li:has(> [data-format="Movie"]),
+:root[data-hide-format~="OVA"] [data-format="OVA"],
+:root[data-hide-format~="OVA"] li:has(> [data-format="OVA"]),
+:root[data-hide-format~="ONA"] [data-format="ONA"],
+:root[data-hide-format~="ONA"] li:has(> [data-format="ONA"]),
+:root[data-hide-format~="Special"] [data-format="Special"],
+:root[data-hide-format~="Special"] li:has(> [data-format="Special"]),
+:root[data-hide-format~="Music"] [data-format="Music"],
+:root[data-hide-format~="Music"] li:has(> [data-format="Music"]) {
+  display: none;
+}
+
+/* Spoilers the person covers (`data-spoilers` lists the kinds). A veil blurs
+   what is behind it, so the focus ring of the part stays sharp. Pressing a
+   covered part sets `data-revealed`; see `spoiler-cover/script.ts`. */
+:root[data-spoilers~="thumb"] [data-spoiler="thumb"]:not([data-revealed]),
+:root[data-spoilers~="title"] [data-spoiler="title"]:not([data-revealed]),
+:root[data-spoilers~="synopsis"] [data-spoiler="synopsis"]:not([data-revealed]),
+:root[data-spoilers~="cast"] [data-spoiler="cast"]:not([data-revealed]) {
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+}
+:root[data-spoilers~="thumb"]
+  [data-spoiler="thumb"]:not([data-revealed])::after,
+:root[data-spoilers~="title"]
+  [data-spoiler="title"]:not([data-revealed])::after,
+:root[data-spoilers~="synopsis"]
+  [data-spoiler="synopsis"]:not([data-revealed])::after,
+:root[data-spoilers~="cast"] [data-spoiler="cast"]:not([data-revealed])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: color-mix(in oklab, var(--color-surface) 45%, transparent);
+  backdrop-filter: blur(12px);
+}
+/* What is covered cannot be followed: only the cover answers. */
+[data-spoiler][data-spoiler-armed]:not([data-revealed]) * {
+  pointer-events: none;
+}
+[data-spoiler][data-spoiler-armed]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

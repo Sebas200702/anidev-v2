@@ -11,7 +11,7 @@
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { playbackControls } from '@player/services/coordinator'
 import { FullscreenQueuePanel } from '@player/components/EpisodeFullscreenBar/FullscreenQueuePanel'
-import { useIdle } from '@player/components/MusicFullscreenBar/use-idle'
+import { useControlsIdle } from '@player/components/MusicFullscreenBar/use-idle'
 import { QueueColumn } from '@player/components/QueueColumn'
 import {
   TOUCH_BUTTON,
@@ -35,8 +35,6 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { TrailerFullscreenBarView } from './TrailerFullscreenBarView'
 
-const IDLE_MS = 3000
-
 /** Props of {@link TrailerFullscreenBar}. */
 export interface TrailerFullscreenBarProps {
   target: HTMLElement
@@ -54,7 +52,7 @@ export function TrailerFullscreenBar({ target }: TrailerFullscreenBarProps) {
   const position = usePlaybackPosition()
   const duration = usePlaybackDuration()
   const isMuted = usePlayerStore((state) => state.prefs.isMuted)
-  const isIdle = useIdle(IDLE_MS)
+  const isIdle = useControlsIdle()
   const isTouch = useIsTouch()
   const isSettingsOpen = useSettingsAside((state) => state.isOpen)
   const [isQueueOpen, setIsQueueOpen] = useState(false)

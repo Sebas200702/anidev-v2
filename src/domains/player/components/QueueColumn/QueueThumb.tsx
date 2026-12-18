@@ -43,7 +43,7 @@ export function QueueThumb({ kind, artworkUrl }: Readonly<QueueThumbProps>) {
           className="size-full object-cover"
         />
       ) : (
-        <IconMusic aria-hidden="true" className="size-4 text-neutral-400" />
+        <Badge aria-hidden="true" className="size-4 text-neutral-400" />
       )}
       <span className="text-brand-300 absolute right-0 bottom-0 grid size-3.5 place-items-center bg-[rgb(18_18_18/0.85)]">
         <Badge aria-hidden="true" className="size-2.5" />

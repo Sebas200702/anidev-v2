@@ -38,6 +38,9 @@ export const GET: APIRoute = withErrorHandling(async ({ locals }) => {
         themeCss: look.themeCss,
         themeMode: look.themeMode ?? 'dark',
       },
+      // Pages are cached without it: the browser takes the account's settings
+      // from here.
+      account: look.account,
     },
     status: 200,
     meta: {},

@@ -5,6 +5,7 @@
  */
 import type { Size } from '@player/utils/manga-zoom'
 import { type RefObject, useEffect, useState } from 'react'
+import { isMotionReduced } from '@utils/reduced-motion'
 
 /** Current content-box size of `ref` (zero until measured). */
 export const useElementSize = (ref: RefObject<HTMLElement | null>): Size => {
@@ -28,8 +29,8 @@ export const useReducedMotion = (): boolean => {
   const [isReduced, setIsReduced] = useState(false)
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)')
-    setIsReduced(query.matches)
-    const onChange = () => setIsReduced(query.matches)
+    setIsReduced(isMotionReduced())
+    const onChange = () => setIsReduced(isMotionReduced())
     query.addEventListener('change', onChange)
     return () => query.removeEventListener('change', onChange)
   }, [])

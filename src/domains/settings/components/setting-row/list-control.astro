@@ -1,0 +1,28 @@
+---
+/**
+ * ListControl — any number of answers at once.
+ *
+ * @module domains/settings/components/setting-row/list-control
+ */
+import { FOCUS } from './constants'
+import type { OptionsProps as Props } from './types'
+
+const { name, options } = Astro.props
+---
+
+<div role="group" aria-labelledby={`${name}-label`} class="flex flex-wrap gap-2.5">
+  {
+    options.map(({ value, label, icon: OptionIcon }) => (
+      <label
+        class:list={[
+          'rounded-editorial border-border-strong bg-surface-raised has-checked:border-brand-300 has-checked:bg-brand-700 has-checked:text-on-brand relative flex min-h-11 cursor-pointer items-center gap-2 border-2 px-3.5 text-[15px] transition-colors not-has-checked:hover:border-neutral-400 has-disabled:cursor-not-allowed',
+          FOCUS,
+        ]}
+      >
+        <input type="checkbox" name={name} value={JSON.stringify(value)} class="sr-only" />
+        {OptionIcon && <OptionIcon aria-hidden="true" className="size-4.5 shrink-0" />}
+        {label}
+      </label>
+    ))
+  }
+</div>

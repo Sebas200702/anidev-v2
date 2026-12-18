@@ -29,6 +29,8 @@ export const loadEpisode = async (
   })
   resetSession()
   ctx.item = item
+  ctx.isTitleOpen = false
+  ctx.titleServer = undefined
   ctx.option = undefined
   ctx.playing = undefined
   ctx.isLoading = true

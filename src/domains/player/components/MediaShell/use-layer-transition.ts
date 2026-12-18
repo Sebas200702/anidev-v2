@@ -11,9 +11,7 @@ import {
   type LayerTransition,
   type LayerTransitionState,
 } from './layer-transition'
-
-const isReducedMotion = () =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches
+import { isMotionReduced } from '@utils/reduced-motion'
 
 /** Mode the layer shows and its phase, lagging behind the store's `mode`. */
 export const useLayerTransition = (mode: LayerMode): LayerTransitionState => {
@@ -26,7 +24,7 @@ export const useLayerTransition = (mode: LayerMode): LayerTransitionState => {
   useEffect(() => {
     const created = createLayerTransition({
       initial: mode,
-      isReducedMotion,
+      isReducedMotion: isMotionReduced,
       onChange: setState,
     })
     machine.current = created

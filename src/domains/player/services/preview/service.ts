@@ -14,6 +14,8 @@
  * the preview steps aside and nothing is resumed. Each start is reported with
  * `source: 'preview'`.
  */
+import type { AudioChain } from '@player/engines/audio-chain/types'
+import { sharedAudioChain } from '@player/engines/audio-chain/shared-chain'
 import { playbackControls } from '@player/services/coordinator'
 import { playerStore as defaultPlayerStore } from '@player/stores/use-player-store/store'
 import type { StoreApi } from 'zustand/vanilla'
@@ -36,6 +38,7 @@ import { markPreviewUnavailable } from './unavailable'
 export interface PreviewDeps {
   store?: StoreApi<PreviewState>
   createAudio?: () => HTMLAudioElement
+  chain?: AudioChain
   logPlay?: (musicId: number) => void
   controls?: Pick<typeof playbackControls, 'play' | 'pause'>
   playerStore?: typeof defaultPlayerStore
@@ -145,7 +148,11 @@ export const createPreviewSlot = (deps: PreviewDeps = {}): PreviewSlot => {
       { once: true }
     )
     // No await before `play()`: it must run inside the click's activation.
-    return element.play().then(
+    const playing = element.play()
+    // Through the shared chain once playing, so the preview follows the
+    // viewer's volume and equalizer; a source it cannot read plays as it is.
+    void (deps.chain ?? sharedAudioChain).route(element, 'music')
+    return playing.then(
       () => {
         if (mine.signal.aborted) return
         // The viewer pressed play on the main player while this one buffered.

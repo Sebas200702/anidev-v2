@@ -54,7 +54,14 @@ test('a visitor registers, completes the onboarding and returns to the page', as
   // The tab of the first interest opens, and search finds a favourite.
   await expect(page).toHaveURL(/\/onboarding\/favorites\?/)
   await expect(page.getByLabel('Search manga')).toBeVisible()
-  await page.getByRole('button', { name: 'Anime', exact: true }).click()
+  // The tab is server-rendered before its script binds: retry until it takes.
+  const animeTab = page.getByRole('button', { name: 'Anime', exact: true })
+  await expect(async () => {
+    await animeTab.click()
+    await expect(animeTab).toHaveAttribute('aria-pressed', 'true', {
+      timeout: 1000,
+    })
+  }).toPass()
   await page.getByLabel('Search anime').fill('cowboy bebop')
   await page
     .locator('[data-search-list]')

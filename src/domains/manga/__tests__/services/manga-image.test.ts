@@ -23,6 +23,9 @@ const cache = vi.hoisted(() => ({
 }))
 vi.mock('../../cache/manga-image-cache', () => cache)
 
+const optimizer = vi.hoisted(() => ({ optimizeImageBuffer: vi.fn() }))
+vi.mock('@media/utils/image/optimize-util', () => optimizer)
+
 const upstream = vi.hoisted(() => ({ fetchUpstreamStream: vi.fn() }))
 vi.mock('../../../streaming/services/upstream-fetch', () => upstream)
 
@@ -267,5 +270,54 @@ describe('mangaImageService.fetchImage', () => {
     expect(new Uint8Array(await a.arrayBuffer())).toEqual(
       new Uint8Array(await b.arrayBuffer())
     )
+  })
+})
+
+describe('mangaImageService.fetchImage light size', () => {
+  const token = () =>
+    mintMangaImageToken({ url: 'https://img.example.com/p/1.png' })
+
+  it('serves a smaller webp and keeps it next to the original', async () => {
+    upstream.fetchUpstreamStream.mockResolvedValue(imageResponse('image/png'))
+    optimizer.optimizeImageBuffer.mockResolvedValue({
+      buffer: Buffer.from([9]),
+      mimeType: 'image/webp',
+    })
+    const response = await mangaImageService.fetchImage(token(), 'light')
+    expect(optimizer.optimizeImageBuffer).toHaveBeenCalledWith(
+      expect.any(Buffer),
+      expect.objectContaining({ width: 960, format: 'webp' })
+    )
+    expect(response.headers.get('content-type')).toBe('image/webp')
+    expect(cache.cacheMangaImage).toHaveBeenCalledWith(
+      'https://img.example.com/p/1.png#light',
+      'image/webp',
+      Buffer.from([9]),
+      expect.any(Number)
+    )
+  })
+
+  it('answers the kept light copy without fetching anything', async () => {
+    cache.getCachedMangaImage.mockImplementation(async (key: string) =>
+      key.endsWith('#light')
+        ? { contentType: 'image/webp', body: Buffer.from([9]) }
+        : undefined
+    )
+    const response = await mangaImageService.fetchImage(token(), 'light')
+    expect(response.headers.get('x-manga-cache')).toBe('hit')
+    expect(upstream.fetchUpstreamStream).not.toHaveBeenCalled()
+  })
+
+  it('serves the original when it cannot be made smaller', async () => {
+    upstream.fetchUpstreamStream.mockResolvedValue(imageResponse('image/png'))
+    optimizer.optimizeImageBuffer.mockRejectedValue(new Error('corrupt'))
+    const response = await mangaImageService.fetchImage(token(), 'light')
+    expect(response.headers.get('content-type')).toBe('image/png')
+  })
+
+  it('leaves the original alone without the size', async () => {
+    upstream.fetchUpstreamStream.mockResolvedValue(imageResponse('image/png'))
+    await mangaImageService.fetchImage(token())
+    expect(optimizer.optimizeImageBuffer).not.toHaveBeenCalled()
   })
 })

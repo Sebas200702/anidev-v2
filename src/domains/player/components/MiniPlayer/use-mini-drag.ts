@@ -5,7 +5,7 @@
  * @remarks
  * Pointer Events with `setPointerCapture`; while dragging only `transform`
  * changes, in `requestAnimationFrame`, with no React re-render. On release
- * the position is clamped, snapped per `prefs.mini.snap` and stored as
+ * the position is clamped, put in `prefs.mini.place` and stored as
  * viewport percentages. The media layer follows through `requestLayerSync`.
  */
 import { MINI_DRAG_THRESHOLD_PX } from '@player/constants'
@@ -14,7 +14,7 @@ import {
   describePosition,
   type MoveKey,
   moveByKey,
-  snapPosition,
+  placePosition,
   toPercent,
   toPixels,
 } from '@player/utils/mini-position'
@@ -85,8 +85,8 @@ export const useMiniDrag = (
       frame = 0
       if (!pending) return
       const frameInfo = readFrame(card)
-      const { snap } = playerStore.getState().prefs.mini
-      const position = snapPosition(toPercent(pending, frameInfo), snap)
+      const { place } = playerStore.getState().prefs.mini
+      const position = placePosition(toPercent(pending, frameInfo), place)
       pending = undefined
       savePosition(position)
       settleCard(card, position)
@@ -114,11 +114,15 @@ export const useMiniDrag = (
       const card = cardRef.current
       if (!card || !event.altKey || !ARROWS.has(event.key)) return
       event.preventDefault()
-      const position = moveByKey(
-        savedPosition(),
-        event.key as MoveKey,
-        event.shiftKey,
-        readFrame(card)
+      const { place } = playerStore.getState().prefs.mini
+      const position = placePosition(
+        moveByKey(
+          savedPosition(),
+          event.key as MoveKey,
+          event.shiftKey,
+          readFrame(card)
+        ),
+        place
       )
       savePosition(position)
       settleCard(card, position)

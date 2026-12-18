@@ -6,13 +6,22 @@
  * The card shows in the episode's last seconds; its countdown is the time
  * left in the episode, and the next episode starts as soon as this one ends —
  * only with auto-play next on, and not after the viewer cancelled the card.
+ * "Wait before an episode" holds it back for that many seconds after the end,
+ * and after the chosen number of episodes in a row the card asks if the
+ * viewer is still there instead of going on.
  */
 import type { EpisodeDockLinks } from '@player/components/EpisodeDockBar'
 import { playNextEpisode } from '@player/components/EpisodeDockBar/next-episode'
-import { usePlayerStore } from '@player/stores/use-player-store'
+import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
+import {
+  enterEpisode,
+  markAutoAdvance,
+  resetChain,
+  shouldAskStillThere,
+} from '@player/utils/episode-chain'
 import type { PlaybackStatus } from '@player/types'
 import { isNextCardDue, nextCardCountdown } from '@player/utils/next-card'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 /** Playback snapshot the card reads. */
 interface NextCardInput {
@@ -48,22 +57,65 @@ export const useNextCard = ({
   const isStaleEnd = useRef(status === 'ended')
   if (status !== 'ended') isStaleEnd.current = false
   const hasNextCard = isNextDue && !isNextDismissed && !isStaleEnd.current
-  const goNext = () => playNextEpisode(links)
   const next = nextCardCountdown(position, duration)
   const isEnded = status === 'ended'
-  const isAutoNext = usePlayerStore(
-    (state) => state.prefs.video.autoEnqueueNext
+  const isAutoNext = usePlayerStore((state) =>
+    state.prefs.queue.autoNext.includes('episode')
   )
+  const waitSeconds = usePlayerStore((state) => state.prefs.queue.waitSeconds)
+  const askAfter = usePlayerStore((state) => state.prefs.queue.stillThereAfter)
+  const uid = useCurrentItem()?.uid ?? ''
+  const chain = useMemo(() => enterEpisode(uid), [uid])
+  const isAsking = shouldAskStillThere(chain, askAfter)
   // Advance on the end seen here, not on mounting into an `ended` status:
   // the next page's overlay mounts while the store still reports the last
   // episode's end, and advancing then would chain episode after episode.
   const wasEnded = useRef(isEnded)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: fires on the end, once
+  const [isEndSeen, setIsEndSeen] = useState(false)
+  const [waitLeft, setWaitLeft] = useState<number | undefined>(undefined)
   useEffect(() => {
-    const hasJustEnded = isEnded && !wasEnded.current
+    if (isEnded && !wasEnded.current) setIsEndSeen(true)
+    if (!isEnded) setIsEndSeen(false)
     wasEnded.current = isEnded
-    if (hasJustEnded && hasNextCard && isAutoNext) goNext()
   }, [isEnded])
+  const goNextByItself = () => {
+    markAutoAdvance()
+    playNextEpisode(links)
+  }
+  const isWaiting = isEndSeen && hasNextCard && isAutoNext && !isAsking
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per end
+  useEffect(() => {
+    if (!isWaiting) return setWaitLeft(undefined)
+    if (waitSeconds === 0) return goNextByItself()
+    const start = Date.now()
+    setWaitLeft(waitSeconds)
+    const timer = setInterval(() => {
+      const left = waitSeconds - (Date.now() - start) / 1000
+      if (left > 0) return setWaitLeft(left)
+      clearInterval(timer)
+      goNextByItself()
+    }, 200)
+    return () => clearInterval(timer)
+  }, [isWaiting, waitSeconds])
+  // The viewer pressed the card: they are there, the count starts over.
+  const goNext = () => {
+    resetChain()
+    playNextEpisode(links)
+  }
   const dismiss = () => setIsNextDismissed(true)
-  return { hasNextCard, next, isAutoNext, goNext, dismiss }
+  const shown =
+    waitLeft === undefined
+      ? next
+      : {
+          seconds: Math.ceil(waitLeft),
+          remaining: Math.min(waitLeft / Math.max(waitSeconds, 1), 1),
+        }
+  return {
+    hasNextCard,
+    next: shown,
+    isAutoNext: isAutoNext && !isAsking,
+    isAsking: isAsking && hasNextCard,
+    goNext,
+    dismiss,
+  }
 }

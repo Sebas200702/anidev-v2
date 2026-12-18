@@ -59,6 +59,26 @@ describe('createEngineRegistry', () => {
     expect(engine.capabilities.quality).toBe(false)
   })
 
+  it('keeps the trailer volume on the audio preferences', async () => {
+    const { playerStore } = await import(
+      '@player/stores/use-player-store/store'
+    )
+    vi.stubGlobal('window', { location: { origin: 'https://anidev.test' } })
+    const engine = (await defaultEngineLoaders.trailer?.()) as unknown as {
+      refreshVolume: () => void
+    }
+    vi.unstubAllGlobals()
+    const refresh = vi.spyOn(engine, 'refreshVolume')
+    playerStore.setState((state) => ({
+      prefs: { ...state.prefs, volume: 0.2 },
+    }))
+    expect(refresh).not.toHaveBeenCalled()
+    playerStore.setState((state) => ({
+      prefs: { ...state.prefs, audio: { ...state.prefs.audio, preamp: 2 } },
+    }))
+    expect(refresh).toHaveBeenCalledTimes(1)
+  })
+
   it('destroys every loaded engine', async () => {
     const engine = fakeEngine()
     const registry = createEngineRegistry({ music: async () => engine })

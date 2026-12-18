@@ -139,4 +139,18 @@ describe('GET /api/user/me', () => {
     expect(body.data.user.avatar).toBeNull()
     expect(body.data.user.canVerifyEmail).toBe(false)
   })
+
+  it('carries the account settings, so cached pages can take them', async () => {
+    const account = { userId: 'u1', hasLook: true, settings: null }
+    getLook.mockResolvedValue({ themeCss: '', account })
+
+    const res = await call(GET, {
+      locals: {
+        user: { id: 'u1', name: 'S', email: 's@example.com', image: null },
+      },
+    })
+    const body = await res.json()
+
+    expect(body.data.account).toEqual(account)
+  })
 })

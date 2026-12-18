@@ -1,0 +1,58 @@
+---
+/**
+ * SitePreview — a small AniDev: a banner with its title and six episodes.
+ *
+ * @module domains/settings/components/settings-preview/site-preview
+ * @remarks
+ * Made of the same tokens as the page, so the mode, the theme, the accent and
+ * the tint show in it. The text size and the space between things come from
+ * `<html>`; the banner carries `data-art`, so the choice of artwork and the
+ * tint of the page read it too.
+ */
+import { IconPlayerPlay } from '@tabler/icons-react'
+import { PREVIEW_ART } from './constants'
+
+const EPISODES = [
+  { number: 2, art: PREVIEW_ART.landscape },
+  { number: 5, art: PREVIEW_ART.closeUp },
+  { number: 8, art: PREVIEW_ART.landscape },
+  { number: 11, art: PREVIEW_ART.closeUp },
+  { number: 14, art: PREVIEW_ART.landscape },
+  { number: 17, art: PREVIEW_ART.closeUp },
+]
+---
+
+<div class="absolute inset-0 flex flex-col" data-preview-site>
+  <div class="relative min-h-0 flex-1">
+    <img
+      src={PREVIEW_ART.closeUp}
+      alt=""
+      data-art
+      class="absolute inset-0 size-full object-cover transition-opacity"
+    />
+    <span class="from-surface via-surface/50 absolute inset-0 bg-linear-to-t via-35% to-transparent"></span>
+    <div class="absolute bottom-4 left-7 max-sm:left-5">
+      <p class="font-heading text-[1.9em] leading-tight font-bold">Violet Evergarden</p>
+      <div class="mt-3 flex gap-3">
+        <span class="button-primary">
+          <IconPlayerPlay aria-hidden="true" className="size-4.5" />
+          Watch
+        </span>
+        <span class="button-secondary">My list</span>
+      </div>
+    </div>
+  </div>
+  <div
+    data-preview-dense
+    class="grid shrink-0 grid-cols-6 gap-3.5 px-7 pt-2 pb-5 max-sm:grid-cols-3 max-sm:px-5"
+  >
+    {
+      EPISODES.map(({ number, art }, index) => (
+        <div class:list={[index > 2 && 'max-sm:hidden']}>
+          <img src={art} alt="" class="aspect-video w-full rounded-md object-cover" />
+          <p class="text-on-surface-muted mt-1.5 text-[.9em]">Episode {number}</p>
+        </div>
+      ))
+    }
+  </div>
+</div>

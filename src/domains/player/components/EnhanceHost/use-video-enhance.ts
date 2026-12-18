@@ -24,6 +24,8 @@ import {
   type VideoEnhance,
 } from '@player/services/enhance'
 import { usePlayerStore } from '@player/stores/use-player-store'
+import { playerStore } from '@player/stores/use-player-store/store'
+import { watchOnBattery } from '@player/utils/battery'
 import { useEffect, useRef } from 'react'
 import { createSuspendGate } from './suspend-gate'
 
@@ -60,6 +62,23 @@ export const useVideoEnhance = (surface: HTMLElement | null): void => {
       })
       const onPipEnter = () => suspendGate.setPip(true)
       const onPipLeave = () => suspendGate.setPip(false)
+      // On battery the enhancement waits, if the viewer chose so.
+      let isOnBattery = false
+      const syncBattery = () =>
+        suspendGate.setBattery(
+          isOnBattery && playerStore.getState().prefs.saving.isEnhancePaused
+        )
+      const stopBattery = watchOnBattery((value) => {
+        isOnBattery = value
+        syncBattery()
+      })
+      const stopSaving = playerStore.subscribe((state, previous) => {
+        if (
+          state.prefs.saving.isEnhancePaused !==
+          previous.prefs.saving.isEnhancePaused
+        )
+          syncBattery()
+      })
       video.addEventListener(PIP_ENTER_EVENT, onPipEnter)
       video.addEventListener(PIP_LEAVE_EVENT, onPipLeave)
       const resync = () => void created.sync(latest.current)
@@ -88,6 +107,8 @@ export const useVideoEnhance = (surface: HTMLElement | null): void => {
         video.removeEventListener(PIP_ENTER_EVENT, onPipEnter)
         video.removeEventListener(PIP_LEAVE_EVENT, onPipLeave)
         stopCast()
+        stopBattery()
+        stopSaving()
         created.dispose()
         flow.current = null
       }

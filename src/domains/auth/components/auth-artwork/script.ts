@@ -10,6 +10,7 @@
 import { createAutoplay } from '@anime/components/anime-carousel/autoplay'
 import { bindPauseSources } from '@anime/components/anime-carousel/pause-sources'
 import { ROTATION_MS } from './constants'
+import { isMotionReduced } from '@utils/reduced-motion'
 
 /** Starts the download of an image that did not load with the page. */
 const loadSlide = (image: HTMLImageElement | undefined) => {
@@ -40,9 +41,7 @@ export const initAuthArtwork = (): (() => void) | undefined => {
     slides.findIndex(({ dataset }) => dataset.state === 'active'),
     0
   )
-  let isUserPaused = window.matchMedia(
-    '(prefers-reduced-motion: reduce)'
-  ).matches
+  let isUserPaused = isMotionReduced()
 
   const at = (index: number) => (index + slides.length) % slides.length
   const show = (index: number) => {

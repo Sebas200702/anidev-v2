@@ -4,7 +4,7 @@
  * @module shared/utils/client-session/types
  */
 
-export type ClientThemeMode = 'dark' | 'light' | 'system'
+export type ClientThemeMode = 'dark' | 'light' | 'system' | 'hour'
 
 export interface ClientShellUser {
   readonly id: string

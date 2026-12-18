@@ -5,12 +5,14 @@
  */
 import {
   IconArrowsShuffle,
+  IconPlaylistAdd,
   IconRepeat,
   IconRepeatOff,
   IconRepeatOnce,
 } from '@tabler/icons-react'
 import { MAX_CROSSFADE_SECONDS } from '@player/constants'
 import type { RepeatMode } from '@player/types'
+import type { SaveAsPlaylist } from './use-save-as-playlist'
 
 /** Props of {@link QueueModes} and {@link QueueCrossfade}. */
 export interface QueueControlsProps {
@@ -102,5 +104,25 @@ export function QueueCrossfade({
         {crossfadeSeconds === 0 ? 'Off' : `${crossfadeSeconds} s`}
       </span>
     </label>
+  )
+}
+
+/** "Save as playlist": the queue's songs become a playlist of the account. */
+export function SaveButton({
+  playlist,
+}: Readonly<{ playlist: SaveAsPlaylist }>) {
+  const isBusy = playlist.status === 'saving'
+  return (
+    <button
+      type="button"
+      aria-label="Save as playlist"
+      title="Save as playlist"
+      disabled={isBusy}
+      aria-busy={isBusy}
+      className={`${BUTTON} disabled:cursor-wait disabled:opacity-60`}
+      onClick={playlist.onSave}
+    >
+      <IconPlaylistAdd aria-hidden="true" className="size-[18px]" />
+    </button>
   )
 }

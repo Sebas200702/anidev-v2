@@ -10,7 +10,8 @@
  * and the facts row only prints data the item carries (score, year,
  * season). The clear logo loads eagerly; `priority` lifts the first slide's
  * logo to high fetch priority. A logo that fails collapses, leaving the
- * title below it.
+ * title below it. With "Anime titles as: Text" (`data-anime-title="text"` on
+ * `<html>`, see `settings-display.css`) the logo hides and the title grows.
  */
 import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
@@ -56,6 +57,7 @@ const genres = Array.isArray(item.genres) ? item.genres : []
     )
   }
 
+  <div data-title-logo class="contents">
   <Picture
     imageUrl={item.clearLogo}
     smallImageUrl={item.clearLogo}
@@ -70,7 +72,13 @@ const genres = Array.isArray(item.genres) ? item.genres : []
     hideOnError
     isTitleLogo
   />
-  <h4 class="font-heading text-base font-bold md:text-lg">{item.title}</h4>
+  </div>
+  <h4
+    data-title-text
+    class="font-heading text-base font-bold md:text-lg"
+  >
+    {item.title}
+  </h4>
   <div
     class="text-on-surface-muted font-heading flex flex-wrap items-center gap-2.5 text-xs tracking-[0.12em] uppercase"
   >

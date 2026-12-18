@@ -18,58 +18,27 @@ import {
   pruneItems,
 } from './helpers'
 import { purgeStaleContext } from './context'
+import { enqueue, findQueuedUid } from './enqueue'
+import { asRepeat } from './repeats'
 import { jumpTo } from './navigation'
 
-/** Uid of the queued item that plays the same resource as `item`. */
-const findQueuedUid = (
-  state: QueueState,
-  item: MediaItem
-): string | undefined =>
-  state.order.find(
-    (uid) =>
-      uid === item.uid || state.items[uid]?.resourceId === item.resourceId
-  )
+export { enqueue, enqueueMany } from './enqueue'
 
 /**
- * Appends the not-yet-queued `items` at the end of both orders. A resource
- * already queued is never added twice; when it was queued by the player
- * (auto) and the caller asks for it explicitly, it becomes a user item.
+ * Inserts `item` right after the current one; ignored when already queued
+ * unless repeats are allowed.
  */
-export const enqueueMany = (
+export const playNext = (
   state: QueueState,
-  items: readonly MediaItem[]
+  item: MediaItem,
+  allowRepeats = false
 ): QueueState => {
-  const promoted: MediaItem[] = []
-  const fresh: MediaItem[] = []
-  for (const item of items) {
-    const queuedUid = findQueuedUid(state, item)
-    const queued = queuedUid ? state.items[queuedUid] : undefined
-    if (queued && queuedUid) {
-      if (queued.origin === 'auto' && item.origin !== 'auto')
-        promoted.push({ ...queued, origin: 'user' })
-      continue
-    }
-    if (!fresh.some((entry) => entry.resourceId === item.resourceId))
-      fresh.push(item)
-  }
-  if (fresh.length === 0 && promoted.length === 0) return state
-  const uids = fresh.map((item) => item.uid)
-  return {
-    ...state,
-    items: mergeItems(state, [...promoted, ...fresh]),
-    order: [...state.order, ...uids],
-    playOrder: [...state.playOrder, ...uids],
-    cursor: Math.max(state.cursor, 0),
-  }
+  if (allowRepeats) return insertAfterCurrent(state, asRepeat(state, item))
+  if (findQueuedUid(state, item)) return state
+  return insertAfterCurrent(state, item)
 }
 
-/** Appends one item. */
-export const enqueue = (state: QueueState, item: MediaItem): QueueState =>
-  enqueueMany(state, [item])
-
-/** Inserts `item` right after the current one; ignored when already queued. */
-export const playNext = (state: QueueState, item: MediaItem): QueueState => {
-  if (findQueuedUid(state, item)) return state
+const insertAfterCurrent = (state: QueueState, item: MediaItem): QueueState => {
   const current = getCurrentUid(state)
   if (current === undefined) return enqueue(state, item)
   return {

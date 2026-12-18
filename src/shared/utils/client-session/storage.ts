@@ -12,6 +12,8 @@ import type {
 
 export const SHELL_STORAGE_KEY = 'anidev:shell:v1'
 export const SESSION_HINT_COOKIE = 'anidev_signed_in'
+/** Fired on `document` with the account's settings once `/api/user/me` answers. */
+export const ACCOUNT_LOADED_EVENT = 'anidev:account-loaded'
 const THEME_STYLE_ID = 'user-theme'
 
 let cachedShell: ClientShellData | null | undefined
@@ -23,7 +25,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
 
 const isThemeMode = (value: unknown): value is ClientThemeMode =>
-  value === 'dark' || value === 'light' || value === 'system'
+  value === 'dark' ||
+  value === 'light' ||
+  value === 'system' ||
+  value === 'hour'
 
 const isValidUser = (value: unknown): value is ClientShellUser =>
   isRecord(value) &&
@@ -138,14 +143,31 @@ export const loadClientShell = (options?: {
       const body: unknown = await response.json()
       if (!isRecord(body)) return readCachedShell()
       if (body.data === null) {
+        // An expired session leaves its hint cookie behind: cached pages
+        // would keep showing the old account.
+        if (hasSessionHintCookie()) clearCachedShell()
         persistShell(null)
         hasFetched = true
+        if (typeof document !== 'undefined') {
+          document.dispatchEvent(
+            new CustomEvent(ACCOUNT_LOADED_EVENT, { detail: null })
+          )
+        }
         return null
       }
       if (isValidShellData(body.data)) {
-        persistShell(body.data)
+        // The settings are the settings module's, not part of the shell.
+        const { account, ...shell } = body.data as ClientShellData & {
+          account?: unknown
+        }
+        persistShell(shell)
         hasFetched = true
-        return body.data
+        if (account && typeof document !== 'undefined') {
+          document.dispatchEvent(
+            new CustomEvent(ACCOUNT_LOADED_EVENT, { detail: account })
+          )
+        }
+        return shell
       }
       return readCachedShell()
     } catch {

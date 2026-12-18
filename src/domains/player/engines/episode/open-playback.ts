@@ -12,6 +12,7 @@ import { getPlaybackUrl, pollPlayback } from './playback'
 import { createProgressRecorder, loadSavedProgress } from './progress'
 import { resolveResume } from './resume'
 import { chooseOption, publishSelection } from './selection'
+import { readTitlePref } from './title-pref'
 import { patchSession } from './session'
 import type { PlaybackData } from './types'
 
@@ -91,4 +92,8 @@ export const openPlayback = async (
     episodeId: Number(episodeId) || undefined,
     number,
   })
+  const { rate } = readTitlePref(malId)
+  if (rate) ctx.video.playbackRate = rate
+  ctx.isTitleOpen = true
+  ctx.askLanguage?.()
 }

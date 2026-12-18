@@ -34,9 +34,7 @@ import { getPositionAt } from '@player/utils/playback-position'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { MusicFullscreenBarView } from './MusicFullscreenBarView'
-import { useIdle } from './use-idle'
-
-const IDLE_MS = 3000
+import { useControlsIdle } from './use-idle'
 
 /** Props of {@link MusicFullscreenBar}. */
 export interface MusicFullscreenBarProps {
@@ -73,7 +71,7 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
   const isLyricsVisible = useLyricsPrefs((state) => state.isVisible)
   const upcoming = usePlayerStore((state) => selectUpcomingUids(state).length)
   const [isQueueOpen, setIsQueueOpen] = useState(false)
-  const isIdle = useIdle(IDLE_MS)
+  const isIdle = useControlsIdle()
   const isTouch = useIsTouch()
   const isVideo = useMusicSession((state) => state.mode === 'video')
   const isSettingsOpen = useSettingsAside((state) => state.isOpen)

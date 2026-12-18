@@ -43,6 +43,12 @@ export interface EpisodeContext {
   refreshPreview?: () => void
   /** The viewer turned the soft subtitle track off (remembered per anime). */
   isSubtitleOff?: boolean
+  /** Server the viewer chose for this anime; its sources go first. */
+  titleServer?: string
+  /** The episode is open: a speed change now is the viewer's. */
+  isTitleOpen?: boolean
+  /** Opens the "Ask me" language chooser once the episode is open. */
+  askLanguage?: () => void
   /** Builds track elements (injected in tests). */
   createTrack?: (tag: 'track') => HTMLTrackElement
 }

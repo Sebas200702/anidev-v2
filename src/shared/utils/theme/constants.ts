@@ -3,7 +3,7 @@
  */
 import type { Appearance, Theme } from './types'
 
-export const THEME_MODES = ['dark', 'light', 'system'] as const
+export const THEME_MODES = ['dark', 'light', 'system', 'hour'] as const
 
 export const DEFAULT_THEME: Theme = {
   id: 'anidev',

@@ -10,11 +10,9 @@
  * users land on the list too. Without JavaScript the link stays a plain
  * anchor.
  */
+import { isMotionReduced } from '@utils/reduced-motion'
 
 const LINK = '[data-watch-order-link]'
-
-const prefersReducedMotion = () =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const onClick = (event: MouseEvent) => {
   const link = (event.target as Element | null)?.closest<HTMLAnchorElement>(
@@ -26,7 +24,7 @@ const onClick = (event: MouseEvent) => {
   event.preventDefault()
   target.scrollIntoView({
     block: 'start',
-    behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    behavior: isMotionReduced() ? 'auto' : 'smooth',
   })
   const heading = target.querySelector<HTMLElement>('h2') ?? target
   heading.tabIndex = -1

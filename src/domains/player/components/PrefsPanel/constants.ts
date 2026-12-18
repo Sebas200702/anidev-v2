@@ -3,7 +3,7 @@
  *
  * @module domains/player/components/PrefsPanel/constants
  */
-import type { MiniSnap, ResumePref, SkipSegmentsPref } from '@player/types'
+import type { MiniPlace, ResumePref, SkipSegmentsPref } from '@player/types'
 import type { PageAnimation } from '@player/utils/manga-animation'
 import type { ReaderBackground } from '@player/utils/manga-visual'
 import type { FitMode } from '@player/utils/manga-zoom'
@@ -20,10 +20,12 @@ export const SKIP_LABEL: Record<SkipSegmentsPref, string> = {
   auto: 'Auto',
 }
 
-export const SNAP_LABEL: Record<MiniSnap, string> = {
-  corners: 'Corners',
-  edges: 'Edges',
-  free: 'Free',
+export const PLACE_LABEL: Record<MiniPlace, string> = {
+  'bottom-right': 'Bottom right',
+  'bottom-left': 'Bottom left',
+  'top-right': 'Top right',
+  'top-left': 'Top left',
+  free: 'Where I drop it',
 }
 
 export const ANIMATION_LABEL: Record<PageAnimation, string> = {
@@ -47,7 +49,13 @@ export const BACKGROUND_LABEL: Record<ReaderBackground, string> = {
 
 export const RESUME_OPTIONS = ['auto', 'start', 'ask'] as const
 export const SKIP_OPTIONS = ['never', 'button', 'auto'] as const
-export const SNAP_OPTIONS = ['corners', 'edges', 'free'] as const
+export const PLACE_OPTIONS = [
+  'bottom-right',
+  'bottom-left',
+  'top-right',
+  'top-left',
+  'free',
+] as const
 export const ANIMATION_OPTIONS = ['none', 'slide', 'fade', 'curl'] as const
 export const FIT_OPTIONS = ['width', 'height', 'original'] as const
 export const BACKGROUND_OPTIONS = ['black', 'white', 'sepia'] as const

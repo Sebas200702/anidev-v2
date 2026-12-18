@@ -17,6 +17,7 @@ export const createMangaEngine = (): MangaReaderEngine => {
     source: mangaSource,
     progress: new MangaProgressStore(globalThis.localStorage),
     preferredLanguage: session.getPreferredLanguage,
+    readingFor: session.getTitleReading,
   })
   session.bind(engine)
   return engine

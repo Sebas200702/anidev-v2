@@ -55,6 +55,20 @@ describe('player store', () => {
     stop()
   })
 
+  it('keeps the queue on this device by default and only in the tab when asked', () => {
+    const store = createPlayerStore()
+    const stop = startPlayerPersistence(store)
+    store.setState({ queue: queueOf('a') })
+    expect(localStorage.getItem(QUEUE_STORAGE_KEY)).toContain('"order":["a"]')
+    const { prefs } = store.getState()
+    store.setState({
+      prefs: { ...prefs, queue: { ...prefs.queue, keep: 'session' } },
+    })
+    expect(localStorage.getItem(QUEUE_STORAGE_KEY)).toBeNull()
+    expect(sessionStorage.getItem(QUEUE_STORAGE_KEY)).toContain('"order":["a"]')
+    stop()
+  })
+
   it('adopts prefs written by another tab without writing them back', () => {
     const listeners: Record<string, (event: unknown) => void> = {}
     vi.stubGlobal('addEventListener', (type: string, fn: never) => {

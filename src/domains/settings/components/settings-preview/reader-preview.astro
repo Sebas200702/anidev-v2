@@ -1,0 +1,26 @@
+---
+/**
+ * ReaderPreview — the pages of a chapter as the reader would set them.
+ *
+ * @module domains/settings/components/settings-preview/reader-preview
+ */
+import { IconArrowDown, IconArrowLeft, IconArrowRight } from '@tabler/icons-react'
+import { PREVIEW_ART } from './constants'
+
+const ARROW = 'size-8 shrink-0 [[hidden]]:invisible'
+---
+
+<div
+  data-preview-reader
+  class="absolute inset-0 flex items-center justify-center gap-3 transition-colors data-[background=black]:bg-[black] data-[background=black]:text-[white] data-[background=sepia]:bg-paper data-[background=sepia]:text-[black] data-[background=white]:bg-[white] data-[background=white]:text-[black] md:gap-6"
+>
+  <span data-preview-turn="rtl" class={ARROW}><IconArrowLeft aria-hidden="true" className="size-8" /></span>
+  <div data-preview-pages class="flex h-[88%] gap-1">
+    <img src={PREVIEW_ART.page} alt="" class="h-full w-auto" />
+    <img src={PREVIEW_ART.nextPage} alt="" class="h-full w-auto [[hidden]]:hidden" />
+  </div>
+  <span data-preview-turn="ltr" class={ARROW}><IconArrowRight aria-hidden="true" className="size-8" /></span>
+  <span data-preview-turn="vertical" class="absolute bottom-3 [[hidden]]:hidden">
+    <IconArrowDown aria-hidden="true" className="size-8" />
+  </span>
+</div>

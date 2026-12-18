@@ -1,0 +1,130 @@
+---
+/**
+ * ProfilePanel — picture, banner, name and, with an account, birthday and gender.
+ *
+ * @module domains/settings/components/profile-panel
+ * @remarks
+ * Everything is kept as it changes, so there is no save button. The pickers
+ * are the ones of the first onboarding step. Without an account only the
+ * name and the pictures of the gallery work, and they stay in the browser;
+ * the rest says it needs one.
+ */
+import { IconCake, IconGenderBigender, IconGenderFemale, IconGenderMale, IconLock, IconPencil, IconUser } from '@tabler/icons-react'
+import { ChoiceOption } from '@components/choice-option'
+import { OLDEST_BIRTHDAY } from '@user/components/onboarding-profile/constants'
+import ImagePicker from '@user/components/onboarding-profile/image-picker.astro'
+import type { ProfilePanelProps } from './types'
+
+type Props = ProfilePanelProps
+
+const { userId, hasProfile, identity, images, gallery, canUpload } = Astro.props
+const isSignedIn = Boolean(userId)
+const today = new Date().toISOString().slice(0, 10)
+const GENDERS = [
+  { value: 'female', label: 'Female', icon: IconGenderFemale },
+  { value: 'male', label: 'Male', icon: IconGenderMale },
+  { value: 'other', label: 'Other', icon: IconGenderBigender },
+] as const
+const FIELD =
+  'rounded-editorial bg-surface-raised border-border-strong focus-within:border-brand-700! focus-within:shadow-hard flex h-12 items-center border-2 transition-[border-color,box-shadow] hover:border-neutral-500'
+const INPUT = 'h-full w-full min-w-0 bg-transparent px-3.5 text-base outline-none'
+const ICON = 'text-on-surface-muted ml-3.5 size-5 shrink-0'
+---
+
+<div data-profile-panel data-user-id={userId} data-has-profile={String(hasProfile)}>
+  <div class="relative mb-16 aspect-[7/2] min-h-44 max-md:-mx-4">
+    <img
+      src={images.banner.src}
+      alt=""
+      data-profile-image="banner"
+      class="size-full object-cover object-[50%_35%] md:rounded-lg"
+    />
+    <button
+      type="button"
+      data-edit-image="banner"
+      class="font-label bg-surface/90 rounded-editorial hover:border-on-surface hover:bg-surface-raised focus-visible:outline-focus absolute top-3 right-3 flex min-h-11 cursor-pointer items-center gap-2 border-2 border-neutral-400 px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      <IconPencil aria-hidden="true" className="size-4.5" />
+      Edit banner
+    </button>
+    <button
+      type="button"
+      data-edit-image="avatar"
+      aria-label="Edit picture"
+      class="group/edit bg-surface border-surface focus-visible:outline-focus absolute -bottom-12 left-5 size-32 cursor-pointer rounded-full border-5 focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      <img
+        src={images.avatar.src}
+        alt=""
+        data-profile-image="avatar"
+        class="portrait-crop size-full rounded-full"
+      />
+      <span
+        class="bg-surface group-hover/edit:border-on-surface group-hover/edit:bg-surface-raised absolute -right-1 bottom-0 grid size-11 place-items-center rounded-full border-2 border-neutral-400 transition-colors"
+      >
+        <IconPencil aria-hidden="true" className="size-5" />
+      </span>
+    </button>
+  </div>
+  <div class="grid gap-5 pb-2 md:grid-cols-2">
+    <div class:list={['flex flex-col gap-2', !isSignedIn && 'md:col-span-2']}>
+      <label class="font-semibold" for="profile-name">Name</label>
+      <div class={FIELD}>
+        <IconUser aria-hidden="true" className={ICON} />
+        <input
+          id="profile-name"
+          type="text"
+          name="name"
+          value={identity.name}
+          maxlength="80"
+          autocomplete="name"
+          class={INPUT}
+        />
+      </div>
+    </div>
+    {
+      isSignedIn ? (
+        <>
+          <div class="flex flex-col gap-2">
+            <label class="font-semibold" for="profile-birthday">Birthday</label>
+            <div class={FIELD}>
+              <IconCake aria-hidden="true" className={ICON} />
+              <input
+                id="profile-birthday"
+                type="date"
+                name="birthday"
+                value={identity.birthday}
+                min={OLDEST_BIRTHDAY}
+                max={today}
+                autocomplete="bday"
+                class={INPUT}
+              />
+            </div>
+          </div>
+          <fieldset class="min-w-0 md:col-span-2">
+            <legend class="mb-2 font-semibold">Gender</legend>
+            <div class="grid grid-cols-3 gap-2.5">
+              {GENDERS.map(({ value, label, icon }) => (
+                <ChoiceOption name="gender" value={value} label={label} icon={icon} isChecked={identity.gender === value} />
+              ))}
+            </div>
+          </fieldset>
+        </>
+      ) : (
+        <p class="text-on-surface-muted flex items-center gap-2 text-sm md:col-span-2">
+          <IconLock aria-hidden="true" className="size-4.5" />
+          Your own photos, birthday and gender need an account.
+        </p>
+      )
+    }
+  </div>
+  <ImagePicker kind="avatar" groups={gallery} canUpload={canUpload} />
+  <ImagePicker kind="banner" groups={gallery} canUpload={canUpload} />
+</div>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initProfilePanel } from './script'
+
+  mountOnPage('[data-profile-panel]', initProfilePanel)
+</script>

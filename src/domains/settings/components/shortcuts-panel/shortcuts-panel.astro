@@ -1,0 +1,34 @@
+---
+/**
+ * ShortcutsPanel — the key of each action of the player.
+ *
+ * @module domains/settings/components/shortcuts-panel
+ */
+import { formatKey } from '@player/utils/prefs-sections'
+import { PanelRow } from '@settings/components/panel-row'
+import { PANEL_DEFAULT_KEYS, ROWS } from './rows'
+---
+
+<section data-shortcuts-panel>
+  {
+    ROWS.map(([action, label, icon]) => (
+      <PanelRow icon={icon} title={label}>
+        <button
+          type="button"
+          data-shortcut={action}
+          aria-label={`${label}: change the key`}
+          class="font-label rounded-editorial border-border-strong bg-surface-raised hover:border-focus focus-visible:outline-focus data-listening:border-focus data-listening:text-focus min-h-11 min-w-28 cursor-pointer border-2 border-b-4 px-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          {formatKey(PANEL_DEFAULT_KEYS[action])}
+        </button>
+      </PanelRow>
+    ))
+  }
+</section>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initShortcutsPanel } from './script'
+
+  mountOnPage('[data-shortcuts-panel]', initShortcutsPanel)
+</script>

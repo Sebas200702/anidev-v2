@@ -65,7 +65,9 @@ export const userPreferencesService = {
 
     await Promise.all([
       userProfileCache.invalidate(targetId),
-      ...(input.appearance ? [userAppearanceCache.invalidate(targetId)] : []),
+      ...(input.appearance || input.settings
+        ? [userAppearanceCache.invalidate(targetId)]
+        : []),
     ])
     return mapUserProfile({ userProfile: updated })
   },

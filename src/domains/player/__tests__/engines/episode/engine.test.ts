@@ -19,9 +19,16 @@ interface SetupOptions {
   levels?: number[]
   quality?: { mode: 'auto' | 'max' | 'fixed'; height: number }
   resume?: 'auto' | 'start' | 'ask'
+  chain?: unknown
 }
 
-const setup = ({ broken = [], levels, quality, resume }: SetupOptions = {}) => {
+const setup = ({
+  broken = [],
+  levels,
+  quality,
+  resume,
+  chain,
+}: SetupOptions = {}) => {
   const video = new FakeVideo()
   const hls = createFakeHls(levels, (instance) => {
     if (broken.includes(instance.url ?? ''))
@@ -44,6 +51,7 @@ const setup = ({ broken = [], levels, quality, resume }: SetupOptions = {}) => {
     createVideo: () => video as unknown as HTMLVideoElement,
     createTrack: () => ({ dataset: {} }) as never,
     store,
+    chain: chain as never,
     report,
     driver: { loadHls: async () => hls.Hls, stallMs: 1000 },
     fetchImpl: (async () => new Response('{}', { status: 401 })) as never,
@@ -68,6 +76,20 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('episode engine', () => {
+  it('sends the sound through the chain when it plays, and the volume with it', async () => {
+    const route = { setVolume: vi.fn() }
+    const chain = { route: vi.fn(async () => route) }
+    const { engine, video, load } = setup({ chain })
+    await load()
+    engine.setVolume(0.6)
+    expect(video.volume).toBe(0.6)
+    await engine.play()
+    expect(chain.route).toHaveBeenCalledWith(video, 'anime')
+    engine.setVolume(0.2)
+    expect(route.setVolume).toHaveBeenCalledWith(0.2)
+    expect(video.play).toHaveBeenCalled()
+  })
+
   it('loads the first source and publishes the languages', async () => {
     const { engine, hls, load } = setup()
     await load()

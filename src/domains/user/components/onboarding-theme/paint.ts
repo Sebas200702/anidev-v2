@@ -32,6 +32,9 @@ export const paintPage = (colors: ThemeColors, mode: ThemeMode) => {
 }
 
 const getScheme = (mode: ThemeMode): ColorScheme => {
+  if (mode === 'hour') {
+    return document.documentElement.dataset.daytime === 'day' ? 'light' : 'dark'
+  }
   if (mode !== 'system') return mode
   return matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
 }
@@ -62,8 +65,13 @@ const syncOptions = (form: HTMLElement, themes: readonly Theme[]) => {
   })
   const kept = new Set(options)
   for (const option of current.values()) if (!kept.has(option)) option.remove()
-  for (const option of options)
-    if (option && !option.parentElement) list.append(option)
+  // The button that makes a new theme closes the list, so new ones go before it.
+  const create = list.querySelector('[data-theme-create]')
+  for (const option of options) {
+    if (!option || option.parentElement) continue
+    if (create) create.before(option)
+    else list.append(option)
+  }
   return options
 }
 

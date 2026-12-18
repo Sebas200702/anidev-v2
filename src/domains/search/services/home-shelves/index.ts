@@ -5,4 +5,4 @@
  */
 
 export { homeShelvesService } from './service'
-export type { AnyHomeShelf } from './types'
+export type { AnyHomeShelf, LoadedHomeShelf } from './types'

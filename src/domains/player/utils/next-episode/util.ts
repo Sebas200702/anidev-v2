@@ -35,7 +35,7 @@ export const createNextEpisodeItem = (
 
 /** Inputs of {@link pickNextEpisodeToEnqueue}. */
 export interface NextEnqueueInput {
-  /** `prefs.video.autoEnqueueNext`. */
+  /** `prefs.queue.autoNext` has `episode`. */
   isEnabled: boolean
   current: MediaItem | undefined
   /** What the episode page says about the next episode. */
