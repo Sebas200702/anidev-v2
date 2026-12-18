@@ -14,10 +14,16 @@ import { ImageSearchFields } from './image-search-fields'
 type Search = ReturnType<typeof useImageSearch>
 
 /** `<form id>` with the three inputs, stacked. */
-export function ImageSearchForm({ search }: { search: Search }) {
+export function ImageSearchForm({
+  search,
+  formId = FORM_ID,
+}: {
+  search: Search
+  formId?: string
+}) {
   return (
     <form
-      id={FORM_ID}
+      id={formId}
       onSubmit={search.onSubmit}
       className="flex flex-col gap-4 p-4"
     >
@@ -26,8 +32,7 @@ export function ImageSearchForm({ search }: { search: Search }) {
         previewUrl={search.previewUrl}
         isDragging={search.isDragging}
         inputRef={search.fileInputRef}
-        onDragState={search.setIsDragging}
-        onDrop={search.onDrop}
+        dropHandlers={search.dropHandlers}
         onFileChange={search.onFileChange}
         onClear={search.clearFile}
       />

@@ -140,6 +140,11 @@ export const imageSearchResultSchema = z.object({
   franchise: imageSearchFranchiseSchema.optional(),
   /** Opaque token for `POST /api/search/image/feedback` (bytes inputs, S14). */
   feedbackToken: z.string().optional(),
+  /** Page id `<mode>-<sha256 hex>` of `/search/image/<id>` (S26). */
+  id: z
+    .string()
+    .regex(/^[a-z_]+-[0-9a-f]{64}$/)
+    .optional(),
 })
 
 /** **Response schema** for `POST /api/search/image`. */

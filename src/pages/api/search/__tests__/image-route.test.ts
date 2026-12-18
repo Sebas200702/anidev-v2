@@ -17,9 +17,13 @@ vi.mock('@config/env', () => ({
   },
 }))
 
-const { searchByImage } = vi.hoisted(() => ({ searchByImage: vi.fn() }))
+const { searchByImage, storeResultForPage } = vi.hoisted(() => ({
+  searchByImage: vi.fn(),
+  storeResultForPage: vi.fn(),
+}))
 vi.mock('@search/services/image-search', () => ({
   imageSearchService: { searchByImage },
+  storeResultForPage,
 }))
 
 const { POST, MAX_IMAGE_BYTES } = await import('../image')
@@ -54,6 +58,30 @@ describe('POST /api/search/image', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     searchByImage.mockResolvedValue(mockResult)
+    storeResultForPage.mockResolvedValue(null)
+  })
+
+  it('returns the page id of the stored result (S26)', async () => {
+    const id = `trace_moe-${'c'.repeat(64)}`
+    storeResultForPage.mockResolvedValue(id)
+    const response = await call(
+      new Request('http://localhost/api/search/image', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          url: 'https://x.test/a.png',
+          mode: 'trace_moe',
+        }),
+      })
+    )
+    const body = await response.json()
+    expect(body.data).toEqual({ ...mockResult, id })
+    expect(imageSearchResponseSchema.safeParse(body).success).toBe(true)
+    expect(storeResultForPage).toHaveBeenCalledWith(
+      'trace_moe',
+      expect.objectContaining({ url: 'https://x.test/a.png' }),
+      mockResult
+    )
   })
 
   it('handles valid multipart/form-data upload and returns 200', async () => {

@@ -12,6 +12,7 @@
  *
  * @see {@link module:pages/showcase}
  */
+import ImageSearchPage from '@search/components/image-search-page/ImageSearchPage.astro'
 import ImageSearchResultsView from '@search/components/search-bar/image-search/image-search-results-view.astro'
 import {
   imageSearchCandidatesFixture,
@@ -20,6 +21,7 @@ import {
   imageSearchFranchiseEntryFixture,
   imageSearchFranchiseLikelyFixture,
   imageSearchFranchiseUnsureFixture,
+  imageSearchManyEntriesFixture,
   imageSearchNoMatchFixture,
   imageSearchSceneFixture,
   imageSearchSceneIndexFixture,
@@ -91,5 +93,38 @@ export const searchImageShowcaseEntries: readonly ShowcaseEntry[] = [
       { label: 'idle', values: { result: 'null', error: '' } },
     ],
     stageClass: 'max-w-xl',
+  },
+  {
+    slug: 'image-search-page',
+    title: 'ImageSearchPage',
+    owner: 'search',
+    summary:
+      'Result page of the image search (/search/image/:id): the answer first, a summarized watch order with movies and OVAs collapsed, quieter other matches, the expired state and the uploader with whole-page drag and drop.',
+    component: ImageSearchPage,
+    fixture: { result: imageSearchSceneIndexFixture, id: 'preview' },
+    controls: [
+      { name: 'result', label: 'Result (JSON, null = expired)', kind: 'json' },
+      { name: 'id', label: 'Result id', kind: 'text' },
+    ],
+    presets: [
+      {
+        label: 'exact scene',
+        values: { result: json(imageSearchSceneIndexFixture) },
+      },
+      {
+        label: 'franchise, many movies',
+        values: { result: json(imageSearchManyEntriesFixture) },
+      },
+      {
+        label: 'franchise unsure',
+        values: { result: json(imageSearchFranchiseUnsureFixture) },
+      },
+      {
+        label: 'multi-match',
+        values: { result: json(imageSearchCandidatesFixture) },
+      },
+      { label: 'expired', values: { result: 'null' } },
+    ],
+    stageClass: 'max-w-6xl',
   },
 ]

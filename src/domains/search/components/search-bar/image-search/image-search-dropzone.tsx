@@ -4,16 +4,16 @@
  * @module domains/search/components/search-bar/image-search/image-search-dropzone
  */
 import { IconUpload } from '@tabler/icons-react'
-import type { ChangeEvent, DragEvent, RefObject } from 'react'
+import type { ChangeEvent, RefObject } from 'react'
 import { formatFileSize } from './format'
+import type { DropHandlers } from './use-image-drop'
 
 type Props = {
   file: File | null
   previewUrl: string | null
   isDragging: boolean
   inputRef: RefObject<HTMLInputElement | null>
-  onDragState: (isDragging: boolean) => void
-  onDrop: (event: DragEvent<HTMLElement>) => void
+  dropHandlers: DropHandlers
   onFileChange: (event: ChangeEvent<HTMLInputElement>) => void
   onClear: () => void
 }
@@ -24,21 +24,16 @@ export function ImageSearchDropzone({
   previewUrl,
   isDragging,
   inputRef,
-  onDragState,
-  onDrop,
+  dropHandlers,
   onFileChange,
   onClear,
 }: Props) {
   return (
     <section
       aria-label="Image upload dropzone"
-      onDragOver={(event) => {
-        event.preventDefault()
-        onDragState(true)
-      }}
-      onDragLeave={() => onDragState(false)}
-      onDrop={onDrop}
-      className={`rounded-editorial border-2 border-dashed p-3 transition-colors ${
+      {...dropHandlers}
+      data-dragging={isDragging ? 'true' : 'false'}
+      className={`rounded-editorial border-2 border-dashed p-3 transition-colors motion-reduce:transition-none ${
         isDragging
           ? 'border-brand-700 bg-brand-950'
           : 'border-border-strong bg-surface hover:border-on-surface-subtle'
@@ -85,16 +80,22 @@ export function ImageSearchDropzone({
             className="text-editorial-ink size-6"
             strokeWidth={1.5}
           />
-          <p className="text-on-surface text-sm">
-            Drop an image here, or{' '}
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              className="text-editorial-ink focus-visible:outline-focus font-semibold underline underline-offset-4 hover:cursor-pointer focus-visible:outline-2"
-            >
-              browse files
-            </button>
-          </p>
+          {isDragging ? (
+            <p className="text-on-surface text-sm font-semibold">
+              Release to search this image
+            </p>
+          ) : (
+            <p className="text-on-surface text-sm">
+              Drop an image here, or{' '}
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                className="text-editorial-ink focus-visible:outline-focus font-semibold underline underline-offset-4 hover:cursor-pointer focus-visible:outline-2"
+              >
+                browse files
+              </button>
+            </p>
+          )}
           <p className="plate-label text-[10px]">JPEG, PNG, or WebP</p>
         </div>
       )}

@@ -24,6 +24,7 @@ import {
 import {
   type ImageInput,
   imageSearchService,
+  storeResultForPage,
 } from '@search/services/image-search'
 import { ValidationError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
@@ -215,8 +216,9 @@ export const POST: APIRoute = withErrorHandling(
     }
 
     const result = await imageSearchService.searchByImage(input)
+    const id = await storeResultForPage(input.mode ?? 'auto', input, result)
     return {
-      data: result,
+      data: id ? { ...result, id } : result,
       status: 200,
     }
   },

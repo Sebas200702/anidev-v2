@@ -18,6 +18,8 @@ export {
 } from './proxy-pool'
 export { hydrateAnimeCards } from './hydrate'
 export { submitFeedback } from './feedback'
+export { readResultById, storeResultForPage } from './cached-result'
+export { buildResultId, parseResultId } from './result-id'
 export { type ImageSearchDeps, imageSearchService } from './service'
 export type { TraceMoeHit, TraceMoeSearchResult } from './trace-moe'
 export type {

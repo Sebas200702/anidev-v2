@@ -9,7 +9,6 @@ import type {
 } from '@search/schemas/image-search-schema'
 import {
   type ChangeEvent,
-  type DragEvent,
   type FormEvent,
   useCallback,
   useEffect,
@@ -17,7 +16,9 @@ import {
   useState,
 } from 'react'
 import { ACCEPTED_MIME_TYPES } from './constants'
+import { navigateToResult } from './navigate-to-result'
 import { submitImageSearch } from './submit-image-search'
+import { useImageDrop } from './use-image-drop'
 
 /** File/URL input, layer mode, request status and last result. */
 export function useImageSearch() {
@@ -25,7 +26,6 @@ export function useImageSearch() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [imageUrl, setImageUrl] = useState('')
   const [mode, setMode] = useState<ImageSearchMode>('auto')
-  const [isDragging, setIsDragging] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<ImageSearchResult | null>(null)
@@ -61,12 +61,6 @@ export function useImageSearch() {
   const onFileChange = (event: ChangeEvent<HTMLInputElement>) =>
     selectFile(event.target.files?.[0] ?? null)
 
-  const onDrop = (event: DragEvent<HTMLElement>) => {
-    event.preventDefault()
-    setIsDragging(false)
-    selectFile(event.dataTransfer.files?.[0] ?? null)
-  }
-
   const onUrlChange = (event: ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value
     setImageUrl(value)
@@ -82,6 +76,18 @@ export function useImageSearch() {
     resetFileInput()
   }
 
+  /** Runs one search; with a result `id` the user lands on its page (S26). */
+  const run = async (input: { file: File | null; url: string }) => {
+    setLoading(true)
+    setError(null)
+    const outcome = await submitImageSearch({ ...input, mode })
+    if ('error' in outcome) setError(outcome.error)
+    else if (outcome.id) {
+      await navigateToResult(outcome.id).catch(() => setResult(outcome.result))
+    } else setResult(outcome.result)
+    setLoading(false)
+  }
+
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     event.stopPropagation()
@@ -90,13 +96,17 @@ export function useImageSearch() {
       setError('Upload an image or paste an image URL to search.')
       return
     }
-    setLoading(true)
-    setError(null)
-    const outcome = await submitImageSearch({ file, url, mode })
-    if ('error' in outcome) setError(outcome.error)
-    else setResult(outcome.result)
-    setLoading(false)
+    await run({ file, url })
   }
+
+  const { isDragging, handlers: dropHandlers } = useImageDrop({
+    onFile: (dropped) => {
+      setFile(dropped)
+      setImageUrl('')
+      void run({ file: dropped, url: '' })
+    },
+    onReject: setError,
+  })
 
   return {
     file,
@@ -105,14 +115,13 @@ export function useImageSearch() {
     mode,
     setMode,
     isDragging,
-    setIsDragging,
+    dropHandlers,
     loading,
     error,
     result,
     fileInputRef,
     canSubmit: !loading && (file !== null || imageUrl.trim().length > 0),
     onFileChange,
-    onDrop,
     onUrlChange,
     clearFile,
     onSubmit,

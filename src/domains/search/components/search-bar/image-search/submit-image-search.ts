@@ -13,9 +13,19 @@ import type {
 } from '@search/schemas/image-search-schema'
 
 /** Outcome of one search: the payload, or a user-facing message. */
-export type SubmitOutcome = { result: ImageSearchResult } | { error: string }
+export type SubmitOutcome =
+  | { result: ImageSearchResult; id?: string }
+  | { error: string }
 
 type ErrorPayload = { error?: { message?: string }; message?: string } | null
+
+/** The additive `id` of the cached result (S26), at the top level or in `data`. */
+function readResultId(payload: object): string | undefined {
+  const top = (payload as { id?: unknown }).id
+  const inner = (payload as { data?: { id?: unknown } }).data?.id
+  const id = typeof top === 'string' ? top : inner
+  return typeof id === 'string' && id.length > 0 ? id : undefined
+}
 
 /** Searches by `file` when given, otherwise by `url`. */
 export async function submitImageSearch(input: {
@@ -54,7 +64,9 @@ export async function submitImageSearch(input: {
           `Image search failed (${response.status})`,
       }
     }
-    if (payload && 'data' in payload) return { result: payload.data }
+    if (payload && 'data' in payload) {
+      return { result: payload.data, id: readResultId(payload) }
+    }
     return { error: 'Unexpected response from image search.' }
   } catch {
     return {

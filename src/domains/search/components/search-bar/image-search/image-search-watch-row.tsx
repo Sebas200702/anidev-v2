@@ -19,10 +19,13 @@ export function ImageSearchWatchRow({
   entry,
   position,
   action,
+  wrap = false,
 }: {
   entry: ImageSearchWatchEntry
   position: number
   action?: ReactNode
+  /** Let the title wrap instead of truncating (the result page). */
+  wrap?: boolean
 }) {
   const meta = formatWatchMeta(entry)
   return (
@@ -38,14 +41,18 @@ export function ImageSearchWatchRow({
           {String(position).padStart(2, '0')}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="font-heading text-on-surface truncate text-base font-bold">
+          <span
+            className={`font-heading text-on-surface text-base font-bold ${wrap ? '' : 'truncate'}`}
+          >
             {entry.title}
           </span>
           <span className="font-label text-on-surface-muted flex min-w-0 items-center gap-2 text-[11px] tracking-[0.08em] uppercase">
             {entry.probable ? (
               <span className={TAG_ACCENT_CLASS}>Likely this image</span>
             ) : null}
-            {meta ? <span className="truncate">{meta}</span> : null}
+            {meta ? (
+              <span className={wrap ? undefined : 'truncate'}>{meta}</span>
+            ) : null}
           </span>
         </span>
         {action ? null : (
