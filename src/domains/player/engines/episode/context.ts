@@ -49,6 +49,18 @@ export interface EpisodeContext {
   isTitleOpen?: boolean
   /** Opens the "Ask me" language chooser once the episode is open. */
   askLanguage?: () => void
+  /** Playback is still resolving: later polls may bring more languages. */
+  isPlaybackPending?: boolean
+  /** The viewer picked a language or server by hand for this episode. */
+  isLanguageManual?: boolean
+  /** The late-language chooser was already offered for this episode. */
+  hasOfferedLateLanguage?: boolean
+  /** Key of the last late option applied or offered (never retried). */
+  lateLanguageKey?: string
+  /** Moves to the option `key` keeping the position; not a viewer pick. */
+  autoSelectLanguage?: (key: string) => void
+  /** Moves to the option `key` as the viewer's own pick. */
+  selectLanguage?: (key: string) => void
   /** Builds track elements (injected in tests). */
   createTrack?: (tag: 'track') => HTMLTrackElement
 }
