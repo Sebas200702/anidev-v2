@@ -19,6 +19,8 @@ describe.skipIf(!enabled)('continue repositories', () => {
   const A3 = A1 + 2
   const M1 = A1 + 3
   const M2 = A1 + 4
+  const A4 = A1 + 5
+  const M3 = A1 + 6
   let db: typeof import('@db/client')['db']
   let continueRepository: typeof import('@user/repositories/continue')['continueRepository']
   let mangaProgressRepository: typeof import('@user/repositories/manga-progress')['mangaProgressRepository']
@@ -49,10 +51,12 @@ describe.skipIf(!enabled)('continue repositories', () => {
       { malId: A1, title: 'Anime One' },
       { malId: A2, title: 'Anime Two' },
       { malId: A3, title: 'Anime Three' },
+      { malId: A4, title: 'Anime Adult', rating: 'Rx - Hentai' },
     ])
     await db.insert(manga).values([
       { malId: M1, title: 'Manga One' },
       { malId: M2, title: 'Manga Two' },
+      { malId: M3, title: 'Manga Adult', isAdult: true },
     ])
     const eps = await db
       .insert(episode)
@@ -62,6 +66,7 @@ describe.skipIf(!enabled)('continue repositories', () => {
         { animeId: A2, number: 1, title: 'A2E1' },
         { animeId: A2, number: 2, title: 'A2E2' },
         { animeId: A3, number: 1, title: 'A3E1' },
+        { animeId: A4, number: 1, title: 'A4E1' },
       ])
       .returning({ id: episode.id, title: episode.title })
     ep = Object.fromEntries(eps.map((row) => [row.title, row.id]))
@@ -94,6 +99,8 @@ describe.skipIf(!enabled)('continue repositories', () => {
       row(A2, 'A2E2', 2, 1400, 1440, 20),
       // A3: unknown duration, still listed.
       row(A3, 'A3E1', 1, 50, null, 30),
+      // A4: adult, in progress and newest -> hidden by the parental floor.
+      row(A4, 'A4E1', 1, 50, 1440, 1),
     ])
   })
 
@@ -104,8 +111,8 @@ describe.skipIf(!enabled)('continue repositories', () => {
     const { anime } = await import('@db/schemas/anime')
     const { manga } = await import('@db/schemas/manga')
     await db.delete(user).where(eq(user.id, userId))
-    await db.delete(anime).where(inArray(anime.malId, [A1, A2, A3]))
-    await db.delete(manga).where(inArray(manga.malId, [M1, M2]))
+    await db.delete(anime).where(inArray(anime.malId, [A1, A2, A3, A4]))
+    await db.delete(manga).where(inArray(manga.malId, [M1, M2, M3]))
   })
 
   it('lists the latest unfinished episode per anime, newest first', async () => {
@@ -120,6 +127,21 @@ describe.skipIf(!enabled)('continue repositories', () => {
       progressSeconds: 300,
       durationSeconds: 1440,
     })
+  })
+
+  it('hides adult anime and adult manga (parental floor)', async () => {
+    await mangaProgressRepository.upsert(userId, {
+      mangaId: M3,
+      source: 'mangadex',
+      chapterId: '1',
+      chapterNumber: 1,
+      page: 0,
+      pageCount: 10,
+    })
+    const anime = await continueRepository.findAnime(userId, 20)
+    expect(anime.map((r) => r.animeId)).not.toContain(A4)
+    const manga = await continueRepository.findManga(userId, 20)
+    expect(manga.map((r) => r.mangaId)).not.toContain(M3)
   })
 
   it('caps the anime rows', async () => {

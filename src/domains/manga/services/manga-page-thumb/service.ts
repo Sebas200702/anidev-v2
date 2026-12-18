@@ -9,10 +9,12 @@
  * cached for a few minutes (never the signed token), so a home full of cards
  * does not call a provider per request. Anything that goes wrong (no source,
  * page out of range, database, provider or signing failure) answers the manga
- * cover, so a card never shows a broken image. The result is always a path
+ * cover, so a card never shows a broken image. Adult works (the `safe`
+ * parental floor, fail-closed for unknown ids) always answer the cover. The result is always a path
  * under `/api/manga/image/` or `/media/manga/`.
  */
 import { buildMediaUrl } from '@media/mappers/media-url'
+import { mangaSafetyRepository } from '../../repositories/manga-safety'
 import type { ParsedChapterId } from '@manga/utils/manga-chapter-id'
 import {
   getCachedMangaPageList,
@@ -60,6 +62,8 @@ export const mangaPageThumbService = {
   ): Promise<string> {
     if (chapter.kind !== 'stored') return coverUrl(malId)
     try {
+      // Public route: adult works never expose their pages (parental floor).
+      if (!(await mangaSafetyRepository.isSafe(malId))) return coverUrl(malId)
       const list = await loadPageList(malId, chapter.id)
       const url = list?.urls[page]
       if (!list || !url) return coverUrl(malId)

@@ -19,6 +19,10 @@ const cache = vi.hoisted(() => ({
   setCachedMangaPageList: vi.fn(),
 }))
 vi.mock('@manga/cache/manga-page-list', () => cache)
+const safety = vi.hoisted(() => ({ isSafe: vi.fn() }))
+vi.mock('@manga/repositories/manga-safety', () => ({
+  mangaSafetyRepository: safety,
+}))
 
 import { mangaPageThumbService } from '@manga/services/manga-page-thumb'
 import { verifyMangaImageToken } from '@manga/services/manga-image-token'
@@ -37,6 +41,7 @@ const tokenOf = (location: string) =>
 
 beforeEach(() => {
   vi.clearAllMocks()
+  safety.isSafe.mockResolvedValue(true)
   cache.getCachedMangaPageList.mockResolvedValue(undefined)
   cache.setCachedMangaPageList.mockResolvedValue(undefined)
 })
@@ -60,6 +65,16 @@ describe('mangaPageThumbService.resolve', () => {
     expect(tokenOf(location).url).toBe(upstream.urls[0])
     expect(pages.resolveUpstream).not.toHaveBeenCalled()
     expect(cache.setCachedMangaPageList).not.toHaveBeenCalled()
+  })
+
+  it('answers the cover, touching no page, for an adult or unknown work', async () => {
+    safety.isSafe.mockResolvedValue(false)
+    cache.getCachedMangaPageList.mockResolvedValue(upstream)
+    await expect(mangaPageThumbService.resolve(13, stored, 0)).resolves.toBe(
+      COVER
+    )
+    expect(cache.getCachedMangaPageList).not.toHaveBeenCalled()
+    expect(pages.resolveUpstream).not.toHaveBeenCalled()
   })
 
   it('falls back to the cover when the page is not in the list', async () => {

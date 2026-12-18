@@ -7,8 +7,11 @@
  * episode is finished (completed, or at {@link FINISHED_PERCENT} % of its
  * duration), so an anime whose newest episode is done leaves the list.
  * Manga: one row per manga, dropped once the last page was reached.
+ * Both apply the site-wide parental `safe` floor (adult titles are never
+ * listed), the same predicates the catalog lists use.
  */
 import { db } from '@db/client'
+import { safeAnimeFloor } from '@anime/repositories/parental-floor'
 import { anime } from '@db/schemas/anime'
 import { episode } from '@db/schemas/episode'
 import { manga } from '@db/schemas/manga'
@@ -46,6 +49,7 @@ export const continueRepository = {
         .leftJoin(episode, eq(episode.id, latest.episodeId))
         .where(
           and(
+            safeAnimeFloor(anime.malId, anime.rating),
             eq(latest.completed, false),
             or(
               isNull(latest.durationSeconds),
@@ -79,6 +83,7 @@ export const continueRepository = {
         .where(
           and(
             eq(mangaProgress.userId, userId),
+            eq(manga.isAdult, false),
             or(
               lte(mangaProgress.pageCount, 0),
               lt(mangaProgress.page, sql`${mangaProgress.pageCount} - 1`)
