@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/ItemContext/types
  */
+import type { MetaItem } from '@player/components/MetaList'
 import type { MediaPlaceholderKind } from '@utils/media-placeholder'
 
 /** What the page is about: decides the empty-description copy. */
@@ -41,4 +42,32 @@ export interface ItemNavCard {
 export interface ItemNav {
   previous?: ItemNavCard
   next?: ItemNavCard
+}
+
+/** Props accepted by {@link ItemContext}. */
+export interface ItemContextProps {
+  kind: ContextItemKind
+  aspect: ArtworkAspect
+  kicker: string
+  title: string
+  imageUrl?: string
+  /** Short label over a borrowed image, e.g. "From the anime". */
+  artworkBadge?: string
+  meta?: readonly MetaItem[]
+  description?: string | null
+  /** Watched fraction, 0–1. */
+  progress?: number
+  /** Anime MAL id for client-side watch-progress hydration. */
+  malId?: number
+  /** Episode id for client-side watch-progress hydration. */
+  episodeId?: number
+  /** Previous / next neighbours; omit to hide the navigation column. */
+  nav?: ItemNav
+  /** Heading id, for `aria-labelledby`. */
+  headingId?: string
+  /**
+   * Marks the artwork, title and description (and the neighbours) with
+   * `data-spoiler`, so the preferences can cover them. For episodes only.
+   */
+  spoilers?: boolean
 }

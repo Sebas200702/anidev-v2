@@ -18,6 +18,7 @@
 import type { AnimeThemeWithCredits } from '@music/types/music-db-types'
 import { cacheGet, cacheSet } from '@lib/cache'
 import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 /**
  * Read-through cache for anime-linked music keyed by anime MAL ID.
@@ -36,7 +37,8 @@ export const animeMusicCache = {
    * animeMusicCache.key(5114) // 'music:anime:v3:5114'
    * ```
    */
-  key: (animeId: number) => `${CacheKeyPrefix.MusicByAnime}:v3:${animeId}`,
+  key: (animeId: number) =>
+    `${CacheKeyPrefix.MusicByAnime}:v${CACHE_VERSIONS.musicByAnime}:${animeId}`,
 
   /**
    * Retrieves cached music tracks for an anime.

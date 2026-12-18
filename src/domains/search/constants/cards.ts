@@ -5,6 +5,7 @@
  */
 import { type ErrorCode, ErrorCodes } from '@shared/errors/codes'
 import type { CATALOG_SEARCH_API_TYPES } from './catalog'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 /** Cast role labels of a character search card, most prominent first. */
 export const SEARCH_CARD_CAST_ROLES = [
@@ -27,7 +28,7 @@ export const SEARCH_STAFF_KINDS = ['voice-actor', 'staff'] as const
  * Bump it whenever the result order or shape changes (`v2`: ranked by match
  * closeness; `v3`: cards carry `imageUrl`).
  */
-export const SEARCH_PRODUCERS_CACHE_SCOPE = 'search:v3'
+export const SEARCH_PRODUCERS_CACHE_SCOPE = `search:v${CACHE_VERSIONS.searchProducers}`
 
 /** Items of a quick-search preview strip (appearances, top songs, works…). */
 export const SEARCH_PREVIEW_LIST_LIMIT = 3

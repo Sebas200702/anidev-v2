@@ -24,6 +24,10 @@ export { manga, mangaTitleSynonym } from './manga'
 export { mangaExternalIds } from './manga-external'
 export { mangaMedia } from './manga-media'
 export { mangaChapter, mangaChapterSource } from './manga-chapter'
+export { mangaChapterInfo } from './manga-chapter-info'
+export { mangaPublicationInfo } from './manga-publication-info'
+export { mangaVolumeInfo } from './manga-volume-info'
+export type { MangaPublisherEntry } from './manga-publication-info'
 export {
   mangaGenre,
   mangaTheme,
@@ -87,3 +91,5 @@ export { searchQueryStats } from './search-query-stats'
 export { staff, staffAlternativeName } from './staff'
 export { staffMedia } from './staff-media'
 export { userAnimeList, watchProgress } from './user-media'
+export { userQueue } from './user-queue'
+export { mangaProgress } from './manga-progress'

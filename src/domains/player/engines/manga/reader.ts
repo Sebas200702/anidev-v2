@@ -18,6 +18,8 @@ export class MangaReaderEngine extends MangaEngine {
     options: EngineLoadOptions
   ): Promise<void> {
     this.reading.applyDefaults(item.payload.mangaType)
+    const own = this.deps.readingFor?.(item.payload.mangaId)
+    if (own) this.setReading(own)
     const { item: resolved, unavailable } = await applyPreferredLanguage(
       this.deps.source,
       item,

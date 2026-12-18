@@ -5,6 +5,7 @@
  * @remarks Every value is a bound parameter; nothing is interpolated.
  */
 import { safeMusicFilter } from '@music/repositories/safe-music'
+import { safeCharacterSql } from '@people/repositories/shared/safe-character'
 import {
   alias,
   castRoleRankSql,
@@ -37,6 +38,7 @@ const languageRankSql = (language: SQL): SQL =>
 /**
  * One voice actor per dub language (most favorited), Japanese and English
  * first, and the most popular non-adult anime the character appears in.
+ * Adult-only characters have no preview (same floor as the character page).
  */
 export const characterPreviewSql = (id: number): SQL => sql`
   WITH works AS (
@@ -54,8 +56,8 @@ export const characterPreviewSql = (id: number): SQL => sql`
         ORDER BY ${languageRankSql(sql`v.language`)}, v.language)
       FROM cast_pick v), '[]') AS "voiceCast",
     ${topWorksJsonSql(sql`works`, SEARCH_PREVIEW_LIST_LIMIT)} AS appearances
-  FROM character c
-  WHERE c.mal_id = ${id}`
+  FROM character
+  WHERE character.mal_id = ${id} AND ${safeCharacterSql()}`
 
 /** Song type split and top songs of an artist (safe music only). */
 export const artistPreviewSql = (id: number): SQL => {

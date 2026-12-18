@@ -92,7 +92,7 @@ describe('characterService', () => {
       page: 1,
       limit: 20,
     })
-    expect(value.list[0].role).toBe('main')
+    expect(value.list[0].role).toBe('Main')
   })
 
   it('does not list appearances of an unknown character', async () => {
@@ -110,7 +110,7 @@ describe('characterService cache wiring', () => {
     m.count.mockResolvedValue(0)
     await characterService.search({ query: 'gu', page: 1, limit: 20 })
     await expectStaleCacheWiring(cache.withStaleCache, cache, {
-      key: 'people:character:search:v2:{"limit":20,"page":1,"query":"gu"}',
+      key: 'people:character:search:v4:{"limit":20,"page":1,"query":"gu"}',
       ttlSeconds: CacheTtl.Medium,
       staleTtlSeconds: CacheTtl.Stale,
     })
@@ -134,7 +134,7 @@ describe('characterService cache wiring', () => {
       cache.withStaleCache,
       cache,
       {
-        key: 'people:character:browse-count:{"role":["Main"]}',
+        key: 'people:character:browse-count:v2:{"role":["Main"]}',
         ttlSeconds: CacheTtl.Long,
         staleTtlSeconds: CacheTtl.Stale,
       },
@@ -151,8 +151,8 @@ describe('characterService cache wiring', () => {
       .map(([opts]) => (opts as { key: string }).key)
       .filter((key) => key.includes('browse-count'))
     expect(keys).toEqual([
-      'people:character:browse-count:{}',
-      'people:character:browse-count:{}',
+      'people:character:browse-count:v2:{}',
+      'people:character:browse-count:v2:{}',
     ])
   })
 
@@ -166,7 +166,7 @@ describe('characterService cache wiring', () => {
   it('caches the profile for a day under the character id', async () => {
     await characterService.getProfile(7)
     await expectStaleCacheWiring(cache.withStaleCache, cache, {
-      key: 'people:character:profile:7',
+      key: 'people:character:profile:v2:7',
       ttlSeconds: CacheTtl.Long,
       staleTtlSeconds: CacheTtl.Stale,
     })

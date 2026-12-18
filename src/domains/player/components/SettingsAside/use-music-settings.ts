@@ -15,6 +15,14 @@ import { formatSleepRemaining, getSleepLabel } from '@player/utils/sleep-timer'
 import type { MusicSettingsInput } from './trees/music-types'
 import { useLyricsSettings } from './use-lyrics-settings'
 
+const setNormalize = (isEnabled: boolean) =>
+  playerStore.setState((state) => ({
+    prefs: {
+      ...state.prefs,
+      audio: { ...state.prefs.audio, normalize: isEnabled },
+    },
+  }))
+
 const setCrossfade = (seconds: number) =>
   playerStore.setState((state) => ({
     prefs: { ...state.prefs, crossfadeSeconds: seconds },
@@ -48,7 +56,7 @@ export const useMusicSettings = (): MusicSettingsInput => {
     onVersion: (version) => void musicControls.setVersion(version),
     onResolution: (value) => void musicControls.setResolution(value),
     onCrossfade: setCrossfade,
-    onToggleNormalize: () => musicControls.setNormalize(!session.normalize),
+    onToggleNormalize: () => setNormalize(!session.normalize),
     onSleep: musicExtrasControls.setSleep,
     onCancelSleep: musicExtrasControls.cancelSleep,
   }

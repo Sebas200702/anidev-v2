@@ -56,7 +56,7 @@ const input = {
     chapter(1, 117, 'Fate'),
   ],
   manga,
-  hrefFor: (id: number) => `/manga/2/chapter/${id}`,
+  hrefFor: (id: number | string) => `/manga/2/chapter/${id}`,
 }
 
 describe('mapChapterPageBlocks', () => {

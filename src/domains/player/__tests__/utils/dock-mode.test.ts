@@ -3,7 +3,7 @@
  *
  * @module domains/player/__tests__/utils/dock-mode
  */
-import { formatClock } from '@player/utils/format-time'
+import { formatClock, formatDuration } from '@player/utils/format-time'
 import { resolveDockMode } from '@player/utils/dock-mode'
 import { describe, expect, it } from 'vitest'
 import { makeItem } from '../helpers/queue'
@@ -135,5 +135,18 @@ describe('formatClock', () => {
     [-4, '00:00'],
   ])('formats %s as %s', (seconds, expected) => {
     expect(formatClock(seconds)).toBe(expected)
+  })
+})
+
+describe('formatDuration', () => {
+  it.each([
+    [0, '--:--'],
+    [Number.NaN, '--:--'],
+    [Number.POSITIVE_INFINITY, '--:--'],
+    [-4, '--:--'],
+    [65.9, '01:05'],
+    [3600, '1:00:00'],
+  ])('formats %s as %s', (seconds, expected) => {
+    expect(formatDuration(seconds)).toBe(expected)
   })
 })

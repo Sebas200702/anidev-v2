@@ -4,30 +4,50 @@
  * @module domains/player/engines/episode/selection
  */
 import { getLanguageLabel } from '@/domains/streaming/languages'
+import { readPrefs } from '@player/services/persistence'
+import { preferServer, readTitlePref } from './title-pref'
 import { type EpisodeContext, allSources } from './context'
+import { episodeLanguageTag } from './language-choice'
 import { readLanguagePref, resolvePreferredOption } from './language-pref'
 import {
   chooseInitialLanguage,
   languageKey,
   preferredLanguages,
   resolveOptionSources,
+  serverChoices,
   toPlayerSubtitles,
 } from './languages'
 import { patchSession } from './session'
 import type { EpisodePlaybackSource, EpisodeSubtitle } from './types'
 
 /** Candidate sources of the chosen option, in fallback order. */
-export const candidatesOf = (ctx: EpisodeContext): EpisodePlaybackSource[] =>
-  resolveOptionSources(ctx.option, allSources(ctx))
+export const candidatesOf = (ctx: EpisodeContext): EpisodePlaybackSource[] => [
+  ...preferServer(
+    resolveOptionSources(ctx.option, allSources(ctx)),
+    ctx.titleServer
+  ),
+]
+
+/** Servers offered by hand: the option's, plus its built-in/soft sibling. */
+export const serversOf = (ctx: EpisodeContext) =>
+  serverChoices(ctx.option, ctx.data?.languages ?? [], allSources(ctx))
 
 /** Chooses the option the viewer starts on (never changed automatically). */
 export const chooseOption = (ctx: EpisodeContext): void => {
   if (!ctx.data || ctx.option) return
+  if (ctx.item) ctx.titleServer = readTitlePref(ctx.item.payload.malId).server
   const pref = ctx.item ? readLanguagePref(ctx.item.payload.malId) : undefined
   const saved = resolvePreferredOption(ctx.data.languages, pref)
   ctx.isSubtitleOff = saved ? pref?.isSubtitleOff : false
+  const { preferred, fallback, audio } = readPrefs().language
+  const own = episodeLanguageTag(preferred)
   ctx.option =
-    saved ?? chooseInitialLanguage(ctx.data.languages, preferredLanguages())
+    saved ??
+    chooseInitialLanguage(
+      ctx.data.languages,
+      preferredLanguages([own, fallback]),
+      audio
+    )
 }
 
 /** Soft subtitles of the chosen option; hardsub and dub get none. */
@@ -46,9 +66,10 @@ export const publishSelection = (ctx: EpisodeContext): void => {
   patchSession({
     languages: ctx.data?.languages ?? [],
     selectedKey: ctx.option ? languageKey(ctx.option) : null,
-    servers: candidatesOf(ctx).map(({ id, serverName }, index) => ({
-      id,
-      name: serverName ?? `Servidor ${index + 1}`,
+    servers: serversOf(ctx).map(({ source, option }, index) => ({
+      id: source.id,
+      name: source.serverName ?? `Servidor ${index + 1}`,
+      isBuiltIn: option.kind === 'hardsub',
     })),
     activeServerId: ctx.playing?.id ?? null,
     subtitles,

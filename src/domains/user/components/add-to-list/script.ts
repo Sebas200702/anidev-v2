@@ -8,7 +8,14 @@
  * previous state and announces the API's message in the live region.
  */
 import { LIST_MESSAGES } from './constants'
-import { getSubmitLabel, submitListChange, toListStatus } from './helpers'
+import {
+  getSubmitLabel,
+  isAskingListStatus,
+  readChosenListStatus,
+  submitListChange,
+  toListStatus,
+} from './helpers'
+import { hydrateAddToListRoots, invalidateUserListsCache } from './hydrate'
 import type { ListAction, ListFetcher } from './types'
 
 const browserFetch: ListFetcher = (url, init) => fetch(url, init)
@@ -24,6 +31,13 @@ const bindForm = (root: HTMLElement): (() => void) | undefined => {
   if (!Number.isInteger(malId)) return
 
   let hasEntry = root.dataset.hasEntry === 'true'
+  // A title not in a list yet starts on the status the viewer chose, or on
+  // none when they want to be asked.
+  let mustChoose = !hasEntry && isAskingListStatus()
+  if (mustChoose) {
+    select.value = ''
+    submit.disabled = true
+  } else if (!hasEntry) select.value = readChosenListStatus() ?? select.value
 
   const render = (isInList: boolean) => {
     submit.toggleAttribute('data-in-list', isInList)
@@ -35,9 +49,8 @@ const bindForm = (root: HTMLElement): (() => void) | undefined => {
   }
 
   const setPending = (isPending: boolean) => {
-    for (const control of [select, submit, remove]) {
-      control.disabled = isPending
-    }
+    for (const control of [select, remove]) control.disabled = isPending
+    submit.disabled = isPending || mustChoose
     root.setAttribute('aria-busy', String(isPending))
   }
 
@@ -54,6 +67,7 @@ const bindForm = (root: HTMLElement): (() => void) | undefined => {
       toListStatus(select.value)
     )
     setPending(false)
+    if (result.ok) invalidateUserListsCache()
     hasEntry = result.ok ? optimistic : previous
     root.dataset.hasEntry = String(hasEntry)
     render(hasEntry)
@@ -62,45 +76,52 @@ const bindForm = (root: HTMLElement): (() => void) | undefined => {
 
   const onSubmit = (event: SubmitEvent) => {
     event.preventDefault()
-    void run('save')
+    if (!mustChoose) void run('save')
+  }
+  const onChoose = () => {
+    if (select.value === '') return
+    mustChoose = false
+    submit.disabled = false
   }
   const onRemove = () => void run('remove')
 
   form.addEventListener('submit', onSubmit)
+  select.addEventListener('change', onChoose)
   remove.addEventListener('click', onRemove)
   return () => {
     form.removeEventListener('submit', onSubmit)
+    select.removeEventListener('change', onChoose)
     remove.removeEventListener('click', onRemove)
   }
 }
 
-const bindSignIn = (root: HTMLElement): (() => void) | undefined => {
-  const trigger = root.querySelector<HTMLButtonElement>(
-    '[data-sign-in-trigger]'
-  )
-  const note = root.querySelector<HTMLElement>('[data-sign-in-note]')
-  if (!trigger || !note) return
-
-  // Isolated on purpose: when a login page exists, swap this for a redirect.
-  const onClick = () => {
-    note.textContent = LIST_MESSAGES.signIn
-    trigger.setAttribute('aria-expanded', 'true')
-  }
-  trigger.addEventListener('click', onClick)
-  return () => trigger.removeEventListener('click', onClick)
-}
-
 /**
- * Wires every add-to-list control currently in the DOM.
+ * Wires every add-to-list form currently in the DOM.
  *
  * @returns A disposer; call it before re-initialising on `astro:page-load`
  */
 export const initAddToList = (): (() => void) => {
   const roots = document.querySelectorAll<HTMLElement>('[data-add-to-list]')
-  const disposers = Array.from(roots, (root) =>
-    root.dataset.addToList === 'anonymous' ? bindSignIn(root) : bindForm(root)
+  const disposers: ((() => void) | undefined)[] = Array.from(roots, bindForm)
+  let cancelled = false
+
+  const hydrateRoots = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-add-to-list-root]')
   )
+  if (hydrateRoots.length > 0) {
+    void hydrateAddToListRoots(hydrateRoots, bindForm, () => cancelled).then(
+      (hydratedDisposers) => {
+        if (cancelled) {
+          for (const dispose of hydratedDisposers) dispose()
+          return
+        }
+        disposers.push(...hydratedDisposers)
+      }
+    )
+  }
+
   return () => {
+    cancelled = true
     for (const dispose of disposers) dispose?.()
   }
 }

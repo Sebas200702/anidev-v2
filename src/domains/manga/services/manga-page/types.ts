@@ -4,7 +4,9 @@
  * @module domains/manga/services/manga-page/types
  */
 import type { AnimeCard, AnimeCharacter, AnimeStaff } from '@anime/types'
+import type { MangaGalleryItem } from '@manga/mappers/manga-gallery'
 import type { MangaRelatedWork } from '@manga/mappers/manga-related'
+import type { MangaPublicationRow } from '@manga/repositories/manga-catalog'
 import type { MangaFullDetails } from '@manga/types'
 
 /** Everything the manga page renders. */
@@ -18,4 +20,8 @@ export interface MangaPage {
   relatedAnime: AnimeCard[]
   /** Related printed works, closest relation first. */
   relatedWorks: MangaRelatedWork[]
+  /** Batch-ingested publication facts; absent until the work is ingested. */
+  publication?: MangaPublicationRow
+  /** Banners, volume covers and other images of the Media tab. */
+  media: MangaGalleryItem[]
 }

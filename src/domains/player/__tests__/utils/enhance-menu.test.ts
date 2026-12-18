@@ -28,7 +28,9 @@ describe('enhanceTicketValue', () => {
   })
 
   it('shows the preset name for a preset', () => {
-    expect(enhanceTicketValue({ ...on, preset: 'saver' })).toBe('Saver')
+    expect(enhanceTicketValue({ ...on, preset: 'performance' })).toBe(
+      'Performance'
+    )
   })
 })
 
@@ -41,19 +43,20 @@ describe('applyEnhanceChoice', () => {
   })
 
   it('selects a preset and enables', () => {
-    const next = applyEnhanceChoice(off, { kind: 'preset', preset: 'balanced' })
-    expect(next).toMatchObject({ enabled: true, preset: 'balanced' })
+    const next = applyEnhanceChoice(off, { kind: 'preset', preset: 'medium' })
+    expect(next).toMatchObject({ enabled: true, preset: 'medium' })
   })
 
   it('a filter keeps the preset values it replaces and goes custom', () => {
     const next = applyEnhanceChoice(
-      { ...off, enabled: true, preset: 'balanced' },
+      { ...off, enabled: true, preset: 'medium' },
       { kind: 'filter', upscaler: 'cas' }
     )
     expect(next).toMatchObject({
       preset: 'custom',
       upscaler: 'cas',
-      deband: 'medium',
+      deband: 65,
+      lineSmooth: 65,
       output: 1080,
     })
   })
@@ -65,9 +68,11 @@ describe('buildEnhanceMenu', () => {
     expect(menu.offChecked).toBe(false)
     expect(menu.filters.find((row) => row.isChecked)?.id).toBe('anime4k-light')
     expect(menu.presets.map((row) => row.label)).toEqual([
-      'Saver',
-      'Balanced',
-      'Max quality',
+      'Performance',
+      'Medium',
+      'High quality',
+      'Ultra quality',
+      'Ultra+ quality',
     ])
   })
 
@@ -105,23 +110,30 @@ describe('buildEnhanceMenu', () => {
 
 describe('applyPanelChange', () => {
   it('tuning an option goes custom, keeps the preset values and enables', () => {
-    const next = applyPanelChange(
-      { ...off, preset: 'max' },
-      { denoise: 'strong' }
-    )
+    const next = applyPanelChange({ ...off, preset: 'ultra' }, { denoise: 80 })
     expect(next).toMatchObject({
       enabled: true,
       preset: 'custom',
-      denoise: 'strong',
+      denoise: 80,
       upscaler: 'anime4k-quality',
       output: 2160,
     })
   })
 
+  it('a new upscaler brings the stages it needs', () => {
+    const next = applyPanelChange(off, { upscaler: 'fsr1' })
+    expect(next).toMatchObject({ lineRestore: 'light', sharpen: 35 })
+    expect(applyPanelChange(next, { lineRestore: 'off' })).toMatchObject({
+      upscaler: 'fsr1',
+      lineRestore: 'off',
+      sharpen: 35,
+    })
+  })
+
   it('a preset keeps its name', () => {
     expect(
-      applyPanelChange({ ...off, preset: 'custom' }, { preset: 'saver' })
-    ).toMatchObject({ enabled: true, preset: 'saver' })
+      applyPanelChange({ ...off, preset: 'custom' }, { preset: 'performance' })
+    ).toMatchObject({ enabled: true, preset: 'performance' })
   })
 })
 

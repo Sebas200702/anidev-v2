@@ -8,7 +8,7 @@ import {
   watchProgressResponseSchema,
   watchProgressMutationResponseSchema,
 } from '@user/schemas'
-import type { WatchProgressEntry } from '@user/schemas/watch-progress-schema'
+import type { WatchProgressRequest } from '@user/schemas/watch-progress-schema'
 import { watchProgressService } from '@user/services'
 
 export const GET: APIRoute = withZodValidation(getWatchProgressRequestSchema)(
@@ -41,7 +41,7 @@ export const PUT: APIRoute = withZodValidation(putWatchProgressRequestSchema)(
     async ({
       locals,
       validated,
-    }: APIContext & { validated: { body: WatchProgressEntry } }) => {
+    }: APIContext & { validated: { body: WatchProgressRequest } }) => {
       const userId = requireAuthSession(locals)
       const entry = await watchProgressService.upsert(userId, validated.body)
       return {
@@ -56,3 +56,17 @@ export const PUT: APIRoute = withZodValidation(putWatchProgressRequestSchema)(
 )
 
 export const POST: APIRoute = PUT
+
+/** Clears the progress of the caller. */
+export const DELETE: APIRoute = withErrorHandling(
+  async ({ locals }: APIContext) => {
+    const userId = requireAuthSession(locals)
+    const removed = await watchProgressService.clear(userId)
+    return {
+      data: { removed },
+      status: 200,
+      meta: {},
+      headers: new Headers({ 'Cache-Control': 'private, no-store' }),
+    }
+  }
+)

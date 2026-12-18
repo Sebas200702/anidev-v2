@@ -1,24 +1,24 @@
 /**
- * QueueControls — shuffle, repeat and crossfade of the queue, presentational.
+ * Queue controls — shuffle and repeat buttons, and the crossfade slider.
  *
  * @module domains/player/components/QueueColumn/QueueControls
  */
 import {
   IconArrowsShuffle,
+  IconPlaylistAdd,
   IconRepeat,
   IconRepeatOff,
   IconRepeatOnce,
 } from '@tabler/icons-react'
 import { MAX_CROSSFADE_SECONDS } from '@player/constants'
 import type { RepeatMode } from '@player/types'
+import type { SaveAsPlaylist } from './use-save-as-playlist'
 
-/** Props of {@link QueueControls}. */
+/** Props of {@link QueueModes} and {@link QueueCrossfade}. */
 export interface QueueControlsProps {
   isShuffle: boolean
   repeat: RepeatMode
   crossfadeSeconds: number
-  /** Hidden when the queue holds no music. */
-  canCrossfade: boolean
   onShuffle: () => void
   onRepeat: () => void
   onCrossfade: (seconds: number) => void
@@ -42,12 +42,15 @@ const REPEAT_ICON = {
   one: IconRepeatOnce,
 }
 
-/** Mode buttons and the crossfade slider. */
-export function QueueControls(props: Readonly<QueueControlsProps>) {
+/** Shuffle and repeat, for the heading line. */
+export function QueueModes(
+  props: Readonly<
+    Pick<QueueControlsProps, 'isShuffle' | 'repeat' | 'onShuffle' | 'onRepeat'>
+  >
+) {
   const RepeatIcon = REPEAT_ICON[props.repeat]
-  const { crossfadeSeconds } = props
   return (
-    <div data-queue-controls className="flex items-center gap-1.5 py-1.5">
+    <div data-queue-controls className="flex shrink-0 items-center">
       <button
         type="button"
         aria-label="Shuffle"
@@ -55,7 +58,7 @@ export function QueueControls(props: Readonly<QueueControlsProps>) {
         className={BUTTON}
         onClick={props.onShuffle}
       >
-        <IconArrowsShuffle aria-hidden="true" className="size-5" />
+        <IconArrowsShuffle aria-hidden="true" className="size-[18px]" />
       </button>
       <button
         type="button"
@@ -64,35 +67,62 @@ export function QueueControls(props: Readonly<QueueControlsProps>) {
         className={BUTTON}
         onClick={props.onRepeat}
       >
-        <RepeatIcon aria-hidden="true" className="size-5" />
+        <RepeatIcon aria-hidden="true" className="size-[18px]" />
       </button>
-      {props.canCrossfade ? (
-        <label className="ml-1 flex min-w-0 flex-1 items-center gap-2">
-          <span className="font-label text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
-            Crossfade
-          </span>
-          <input
-            type="range"
-            min={0}
-            max={MAX_CROSSFADE_SECONDS}
-            step={1}
-            value={crossfadeSeconds}
-            aria-valuetext={
-              crossfadeSeconds === 0 ? 'No crossfade' : `${crossfadeSeconds} s`
-            }
-            onChange={(event) => props.onCrossfade(Number(event.target.value))}
-            style={
-              {
-                '--fill': `${(crossfadeSeconds / MAX_CROSSFADE_SECONDS) * 100}%`,
-              } as never
-            }
-            className={RANGE}
-          />
-          <span className="font-label w-9 text-right text-[11px] text-neutral-400 tabular-nums">
-            {crossfadeSeconds === 0 ? 'Off' : `${crossfadeSeconds} s`}
-          </span>
-        </label>
-      ) : null}
     </div>
+  )
+}
+
+/** Crossfade slider; only queues with music show it. */
+export function QueueCrossfade({
+  crossfadeSeconds,
+  onCrossfade,
+}: Readonly<Pick<QueueControlsProps, 'crossfadeSeconds' | 'onCrossfade'>>) {
+  return (
+    <label className="flex shrink-0 items-center gap-2.5">
+      <span className="font-label text-[10px] tracking-[0.12em] text-neutral-400 uppercase">
+        Crossfade
+      </span>
+      <input
+        type="range"
+        min={0}
+        max={MAX_CROSSFADE_SECONDS}
+        step={1}
+        value={crossfadeSeconds}
+        aria-valuetext={
+          crossfadeSeconds === 0 ? 'No crossfade' : `${crossfadeSeconds} s`
+        }
+        onChange={(event) => onCrossfade(Number(event.target.value))}
+        style={
+          {
+            '--fill': `${(crossfadeSeconds / MAX_CROSSFADE_SECONDS) * 100}%`,
+          } as never
+        }
+        className={RANGE}
+      />
+      <span className="font-label w-9 text-right text-[11px] text-neutral-400 tabular-nums">
+        {crossfadeSeconds === 0 ? 'Off' : `${crossfadeSeconds} s`}
+      </span>
+    </label>
+  )
+}
+
+/** "Save as playlist": the queue's songs become a playlist of the account. */
+export function SaveButton({
+  playlist,
+}: Readonly<{ playlist: SaveAsPlaylist }>) {
+  const isBusy = playlist.status === 'saving'
+  return (
+    <button
+      type="button"
+      aria-label="Save as playlist"
+      title="Save as playlist"
+      disabled={isBusy}
+      aria-busy={isBusy}
+      className={`${BUTTON} disabled:cursor-wait disabled:opacity-60`}
+      onClick={playlist.onSave}
+    >
+      <IconPlaylistAdd aria-hidden="true" className="size-[18px]" />
+    </button>
   )
 }

@@ -43,6 +43,7 @@ export const SEARCH_FACET_NAMES: Readonly<Record<string, string>> = {
   producer: 'Studio',
   magazine: 'Magazine',
   year: 'Year',
+  yearRange: 'Years',
   season: 'Season',
   decade: 'Decade',
   scoreMin: 'Score',

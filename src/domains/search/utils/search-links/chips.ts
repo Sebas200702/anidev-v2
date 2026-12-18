@@ -10,7 +10,11 @@ import {
   SEARCH_SLUG_FACETS,
 } from '@search/constants'
 import type { ResolvedFacets } from '@search/services/search-facets'
-import { buildSearchPath, type SearchUrlState } from '@search/utils/search-url'
+import {
+  buildSearchPath,
+  getYearRangeLabel,
+  type SearchUrlState,
+} from '@search/utils/search-url'
 import { getClosedLabel, getDecadeLabel, getMinLabel } from './chip-labels'
 import { removeSearchFacet, type SearchScalarFacet } from './transitions'
 
@@ -70,6 +74,11 @@ export const buildSearchChips = (
   )
   const scalars: [SearchScalarFacet, unknown, () => string][] = [
     ['year', state.year, () => String(state.year)],
+    [
+      'yearRange',
+      state.yearFrom ?? state.yearTo,
+      () => getYearRangeLabel(state.yearFrom, state.yearTo) ?? '',
+    ],
     [
       'season',
       state.season,

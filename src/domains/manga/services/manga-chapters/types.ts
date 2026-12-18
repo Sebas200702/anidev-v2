@@ -15,6 +15,25 @@ export interface MangaChapterItem {
   pageCount: number | null
   /** Provider ids in preference order. */
   providers: string[]
+  /** Collected volume from the metadata catalog, when known. */
+  volume?: number | null
+  /** First release date (`YYYY-MM-DD`) from the metadata catalog. */
+  publishedAt?: string | null
+  /** `/media` URL of the volume cover, else the manga cover. */
+  thumbnailUrl?: string
+}
+
+/** One chapter known from the metadata catalog, with no source stored yet. */
+export interface MangaCatalogItem
+  extends Required<
+    Pick<
+      MangaChapterItem,
+      'number' | 'title' | 'volume' | 'publishedAt' | 'thumbnailUrl'
+    >
+  > {
+  /** Numbered id (`n12`): the reader finds its source when opened. */
+  id: string
+  pageCount: null
 }
 
 /** Chapter list of one language plus the hydration flag. */
@@ -28,6 +47,11 @@ export interface MangaChaptersState {
    * refresh was requested (drives the "searching" notice).
    */
   refreshing?: boolean
+  /**
+   * Catalog chapters, newest first; set by the page loader only while nothing
+   * readable is stored, so the page shows what exists before any source.
+   */
+  catalog?: MangaCatalogItem[]
   /** Language whose chapters are listed; absent when nothing is stored. */
   activeLanguage?: string
   /** Requested language that has no chapters (drives the fallback notice). */

@@ -4,7 +4,10 @@
  * @module domains/player/engines/episode/video
  */
 import type { EngineSnapshot, EngineStatus } from '@player/types'
-import { enforceSingleSubtitleTrack } from './languages'
+import {
+  enforceSingleSubtitleTrack,
+  guardSingleSubtitleTrack,
+} from './languages'
 import type { EpisodeSubtitle } from './types'
 
 /** Creates the one `<video>` the engine plays on. */
@@ -47,6 +50,26 @@ export const readSnapshot = (
   qualityHeight,
 })
 
+/** Label each video should show, read by its subtitle guard. */
+const activeLabels = new WeakMap<
+  HTMLVideoElement,
+  { label: string | null; stop?: () => void }
+>()
+
+/** Starts (once per element) the guard that undoes the browser's own picks. */
+const guardTracks = (video: HTMLVideoElement, label: string | null): void => {
+  const held = activeLabels.get(video) ?? { label }
+  held.label = label
+  activeLabels.set(video, held)
+  const { textTracks } = video
+  if (held.stop || typeof textTracks?.addEventListener !== 'function') return
+  held.stop = guardSingleSubtitleTrack(
+    textTracks,
+    () => activeLabels.get(video)?.label ?? null,
+    () => document.pictureInPictureElement === video
+  )
+}
+
 /**
  * Replaces the subtitle `<track>` children and shows only the active one.
  *
@@ -73,4 +96,5 @@ export const syncSubtitleTracks = (
     video.append(element)
   }
   enforceSingleSubtitleTrack(video.textTracks, active)
+  guardTracks(video, active)
 }

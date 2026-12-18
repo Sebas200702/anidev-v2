@@ -10,12 +10,15 @@ import type {
   StaffDB,
 } from '@anime/types'
 
+/** Character columns the cast payload needs (no `about`). */
+export type CastCharacterRow = Pick<CharacterDB, 'malId' | 'name' | 'nameKanji'>
+
 /**
  * Input for assembling anime character payloads.
  */
 export interface MapAnimeCharactersInput {
   refs: AnimeCharacterDB[]
-  characters: CharacterDB[]
+  characters: CastCharacterRow[]
   voiceRelations: CharacterVoiceActorDB[]
   staff: StaffDB[]
 }

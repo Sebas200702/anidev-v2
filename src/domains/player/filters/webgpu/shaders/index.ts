@@ -8,6 +8,7 @@ import { WGSL_DEBLOCK, WGSL_DENOISE } from './cleanup'
 import { WGSL_COPY, WGSL_HEADER } from './common'
 import { WGSL_DEBAND } from './deband'
 import { WGSL_EASU } from './easu'
+import { WGSL_LINE_SMOOTH } from './line-smooth'
 import { WGSL_CAS, WGSL_RCAS } from './sharpen'
 
 /** Passes this backend can run today. */
@@ -15,6 +16,7 @@ const WGSL_PASS_BODIES: Partial<Record<PassId, string>> = {
   deblock: WGSL_DEBLOCK,
   denoise: WGSL_DENOISE,
   deband: WGSL_DEBAND,
+  'line-smooth': WGSL_LINE_SMOOTH,
   cas: WGSL_CAS,
   sharpen: WGSL_CAS,
   easu: WGSL_EASU,

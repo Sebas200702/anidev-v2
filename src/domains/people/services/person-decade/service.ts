@@ -9,6 +9,7 @@ import { peopleCacheKey, withPeopleCache } from '@people/cache/people-cache'
 import { mapPersonCredit } from '@people/mappers/person'
 import { personDecadeAnimeRepository } from '@people/repositories/person-decade-anime'
 import type { PersonCredit } from '@people/types'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 /** Coordinates the cached decade drill-down. */
 export const personDecadeService = {
@@ -29,12 +30,16 @@ export const personDecadeService = {
     offset = 0
   ): Promise<StaleResult<PersonCredit[]>> {
     return withPeopleCache(
-      peopleCacheKey('person', 'decade-anime', {
-        malId,
-        decade,
-        limit,
-        offset,
-      }),
+      peopleCacheKey(
+        'person',
+        `decade-anime:v${CACHE_VERSIONS.personDecadeAnime}`,
+        {
+          malId,
+          decade,
+          limit,
+          offset,
+        }
+      ),
       CacheTtl.Medium,
       async () =>
         (

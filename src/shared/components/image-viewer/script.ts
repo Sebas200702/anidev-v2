@@ -21,10 +21,22 @@ const findDialog = (group: string): HTMLDialogElement | undefined =>
 const isRendered = (anchor: HTMLElement): boolean =>
   !anchor.closest('[hidden]') && anchor.getClientRects().length > 0
 
+/** The link's own image, once loaded (its blurred placeholder never counts). */
+const getPreviewSrc = (anchor: HTMLElement): string | undefined => {
+  const image = [...anchor.querySelectorAll('img')].find(
+    (candidate) =>
+      !candidate.matches('.js-placeholder') &&
+      candidate.complete &&
+      candidate.naturalWidth > 0
+  )
+  return image ? image.currentSrc || image.src : undefined
+}
+
 const describe = (anchor: HTMLAnchorElement): ViewerAnchorDescriptor => ({
   href: anchor.href,
   title: anchor.dataset.viewerTitle,
   downloadName: anchor.dataset.viewerDownloadName,
+  previewSrc: getPreviewSrc(anchor),
   isRendered: isRendered(anchor),
 })
 

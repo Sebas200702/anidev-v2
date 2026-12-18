@@ -38,4 +38,6 @@ export interface OptimizeOptions {
   format?: ImageFormat
   /** Upstream provider hint for future optimization profiles. */
   source?: ImageSource
+  /** Surface a title logo is drawn on; unset for the dark one. */
+  surface?: 'light'
 }

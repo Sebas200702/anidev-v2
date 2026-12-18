@@ -5,7 +5,8 @@
  * @remarks
  * The player offers languages, not servers. Each option carries its ordered
  * candidate source ids; the order of `playback.sub` / `playback.dub` (already
- * health-ranked by the streaming service) is preserved inside every option.
+ * health-ranked by the streaming service) is preserved inside every option,
+ * except that a `sub` option lists the sources with their own track first.
  */
 import type {
   AnimeEpisodePlayback,
@@ -38,6 +39,32 @@ const addOption = (
   if (!existing.sources.includes(sourceId)) existing.sources.push(sourceId)
 }
 
+/**
+ * Sources that can play a subtitle language, those with their own track first.
+ *
+ * @remarks A track belongs to the source of its provider (its timing matches
+ * that video); one no source owns (OpenSubtitles) fits any of them, but a
+ * borrowed track can drift, so the borrowing sources go last.
+ */
+const carriersOf = (
+  language: string,
+  sources: PlaybackSources['sub'],
+  subtitles: PlaybackSources['subtitles']
+): PlaybackSources['sub'] => {
+  const providers = new Set(sources.map(({ provider }) => provider))
+  const owners = new Set(
+    subtitles
+      .filter((track) => track.language === language)
+      .map(({ provider }) => provider)
+  )
+  const isShared = [...owners].some(
+    (provider) => !provider || !providers.has(provider)
+  )
+  const own = sources.filter(({ provider }) => owners.has(provider))
+  const borrowing = sources.filter(({ provider }) => !owners.has(provider))
+  return isShared ? [...own, ...borrowing] : own
+}
+
 const buildSubOptions = (
   { sub, subtitles }: PlaybackSources,
   options: Map<string, PlaybackLanguageOption>
@@ -46,9 +73,9 @@ const buildSubOptions = (
   const trackSources = sub.filter(
     ({ subtitleType }) => subtitleType !== 'hardsub'
   )
-  for (const { language } of subtitles) {
-    for (const { id } of trackSources) addOption(options, 'sub', language, id)
-  }
+  for (const language of new Set(subtitles.map((track) => track.language)))
+    for (const { id } of carriersOf(language, trackSources, subtitles))
+      addOption(options, 'sub', language, id)
   const reachable = new Set(
     [...options.values()].flatMap(({ sources }) => sources)
   )

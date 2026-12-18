@@ -26,6 +26,9 @@ export const voiceActorSchema = z.object({
  *
  * @remarks
  * **Response body** for `/api/anime/:malId/characters`.
+ *
+ * `about` is optional: the anime cast list omits it (bio lives on the character
+ * endpoint); manga cast entries still carry `null`.
  */
 export const animeCharacterSchema = z.object({
   malId: z.number(),
@@ -33,7 +36,7 @@ export const animeCharacterSchema = z.object({
   name: z.string().nullable(),
   role: z.string().nullable(),
   imageUrl: mediaUrlSchema.nullable(),
-  about: z.string().nullable(),
+  about: z.string().nullable().optional(),
   nameKanji: z.string().nullable().optional(),
   voiceActors: z.array(voiceActorSchema).nullable().optional(),
 })

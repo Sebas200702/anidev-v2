@@ -6,7 +6,7 @@
 
 type PlaylistOwnerKind = 'user' | 'system'
 
-type PlaylistVisibility = 'private' | 'unlisted' | 'published'
+export type PlaylistVisibility = 'private' | 'unlisted' | 'published'
 
 export interface PlaylistRow {
   id: number

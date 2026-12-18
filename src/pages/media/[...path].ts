@@ -23,6 +23,7 @@ import { ErrorCodes } from '@shared/errors/codes'
 import { withZodValidation } from '@http/with-validation'
 import { createErrorResponse } from '@shared/http/create-api-response-util'
 import { jsonResponse } from '@shared/http/api-response-serialize-util'
+import { UpstreamThrottledError } from '@media/errors'
 import { mediaRequestSchema } from '@media/schemas/media-schema'
 import { mediaService } from '@media/services/media'
 import {
@@ -118,6 +119,7 @@ export const GET: APIRoute = withMediaMissBudget(
           version: validated.query.version,
           resolution: validated.query.resolution,
           range,
+          signal: request.signal,
         })
 
         return isHead
@@ -125,10 +127,10 @@ export const GET: APIRoute = withMediaMissBudget(
           : toRawMediaResponse(rawMedia)
       }
 
-      const { w: width, q: quality, source } = validated.query
+      const { w: width, q: quality, source, on: surface } = validated.query
       const optimizedImage = await mediaService.optimizeMedia(
         parsed,
-        { width, quality, source },
+        { width, quality, source, surface },
         { onCacheMiss: chargeMiss }
       )
 
@@ -147,7 +149,13 @@ export const GET: APIRoute = withMediaMissBudget(
         return createRateLimitedResponse(error.retryAfterSeconds)
       }
       const { payload, headers } = createErrorResponse(error)
-      return jsonResponse(payload, headers, payload.status)
+      // A throttled upstream recovers in seconds: retry sooner than the
+      // generic 30 s infra hint.
+      const retryHeaders =
+        error instanceof UpstreamThrottledError
+          ? { ...headers, 'Retry-After': String(error.retryAfterSeconds) }
+          : headers
+      return jsonResponse(payload, retryHeaders, payload.status)
     }
   })
 )

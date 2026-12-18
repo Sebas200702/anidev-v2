@@ -53,6 +53,7 @@
                       "@media/*",
                       "@music/*",
                       "@user/*",
+                      "@settings/*",
                       "@search/*",
                       "@producer/*",
                       "@seo/*",

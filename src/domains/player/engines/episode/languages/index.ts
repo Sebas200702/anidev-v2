@@ -5,5 +5,6 @@
  */
 export * from './kinds'
 export * from './options'
+export * from './servers'
 export * from './subtitles'
 export * from './track-modes'

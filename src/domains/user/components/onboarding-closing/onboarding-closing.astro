@@ -1,0 +1,32 @@
+---
+/**
+ * OnboardingClosing — frame of the pages after the last step: the finished
+ * profile on the right (above on phones) and the page content on the left.
+ *
+ * @module domains/user/components/onboarding-closing
+ */
+import { Isotipo } from '@components/logos'
+import { ProfileCard } from '@user/components/onboarding-habits'
+import type { OnboardingHabitsProps } from '@user/components/onboarding-habits'
+
+type Props = OnboardingHabitsProps
+
+const { habits, profile } = Astro.props
+---
+
+<div class="relative lg:min-h-dvh">
+  <div class="lg:absolute lg:inset-y-0 lg:right-0 lg:left-[max(40vw,440px)]">
+    <ProfileCard habits={habits} profile={profile} />
+  </div>
+  <div
+    class="animate-view-forward mx-auto w-full max-w-190 px-5 py-7 motion-reduce:animate-none lg:mx-0 lg:flex lg:min-h-dvh lg:w-[max(40vw,440px)] lg:max-w-none lg:flex-col lg:justify-center lg:px-6 lg:py-5 lg:*:mx-auto lg:*:w-full lg:*:max-w-98"
+  >
+    <div class="mb-8 max-lg:hidden">
+      <span class="font-heading flex items-center gap-2.5 text-[22px] leading-none font-bold tracking-tight">
+        <Isotipo className="h-8 w-auto" />
+        AniDev
+      </span>
+    </div>
+    <slot />
+  </div>
+</div>

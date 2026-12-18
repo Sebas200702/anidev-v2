@@ -19,6 +19,17 @@ describe('buildUrlSetXml', () => {
     )
   })
 
+  it('emits <lastmod> only for entries that carry one', () => {
+    const xml = buildUrlSetXml(BASE, [
+      { path: '/a', lastmod: '2026-12-01' },
+      { path: '/b' },
+    ])
+    expect(xml).toContain(
+      '<url><loc>https://anidev.example/a</loc><lastmod>2026-12-01</lastmod></url>'
+    )
+    expect(xml).toContain('<url><loc>https://anidev.example/b</loc></url>')
+  })
+
   it('renders an empty set', () => {
     expect(buildUrlSetXml(BASE, [])).toContain('<urlset')
   })

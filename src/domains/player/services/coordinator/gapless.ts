@@ -16,6 +16,7 @@ import {
   shouldPrepareGapless,
 } from '@player/utils/gapless'
 import type { MediaEngine, MediaItem } from '@player/types'
+import { canAdvanceByItself } from './auto-advance'
 import type { CoordinatorContext } from './context'
 import { handOver } from './lookahead'
 import { getCrossfadeSeconds, getNextUid } from './preload'
@@ -79,7 +80,7 @@ export const createGapless = (ctx: CoordinatorContext): Gapless => {
         upcoming &&
         uid !== ctx.crossfadeUid &&
         playback.status === 'playing' &&
-        item.transition.autoAdvance &&
+        canAdvanceByItself(item, prefs) &&
         upcoming.kind === 'music' &&
         item.kind === 'music' &&
         getCrossfadeSeconds(prefs.crossfadeSeconds, item, upcoming) === 0 &&

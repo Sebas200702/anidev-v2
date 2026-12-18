@@ -55,21 +55,6 @@ const createFormRoot = (dataset: Record<string, string>, omit?: string) => {
   }
 }
 
-const createAnonymousRoot = (omit?: string) => {
-  const trigger = createControl()
-  const note = createControl()
-  const root = {
-    dataset: { addToList: 'anonymous' },
-    querySelector: (selector: string) => {
-      if (selector === omit) return null
-      if (selector === '[data-sign-in-trigger]') return trigger
-      if (selector === '[data-sign-in-note]') return note
-      return null
-    },
-  }
-  return { root, trigger, note }
-}
-
 const stubDocument = (roots: unknown[], activeElement: unknown = null) =>
   vi.stubGlobal('document', {
     activeElement,
@@ -93,6 +78,47 @@ const authDataset = (hasEntry: string) => ({
 })
 
 describe('initAddToList (authenticated form)', () => {
+  it('waits for a choice when "New titles go to" is "Ask me"', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, {}))
+    vi.stubGlobal('fetch', fetchMock)
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) =>
+        key === 'anidev:settings'
+          ? JSON.stringify({ lists: { defaultStatus: 'ask' } })
+          : null,
+      setItem: vi.fn(),
+    })
+    const ui = createFormRoot(authDataset('false'))
+    ui.select.value = 'plan_to_watch'
+    stubDocument([ui.root])
+
+    initAddToList()
+    expect(ui.select.value).toBe('')
+    expect(ui.submit.disabled).toBe(true)
+    ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    ui.select.value = 'watching'
+    ui.select.listeners.get('change')?.()
+    expect(ui.submit.disabled).toBe(false)
+    ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
+    await flush()
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).status).toBe('watching')
+  })
+
+  it('does not ask a title that is already in a list', () => {
+    vi.stubGlobal('localStorage', {
+      getItem: () => JSON.stringify({ lists: { defaultStatus: 'ask' } }),
+      setItem: vi.fn(),
+    })
+    const ui = createFormRoot(authDataset('true'))
+    ui.select.value = 'dropped'
+    stubDocument([ui.root])
+    initAddToList()
+    expect(ui.select.value).toBe('dropped')
+    expect(ui.submit.disabled).toBe(false)
+  })
+
   it('PUTs the selected status and flips to the update state on success', async () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, {}))
     vi.stubGlobal('fetch', fetchMock)
@@ -256,48 +282,5 @@ describe('initAddToList (authenticated form)', () => {
 
     expect(ui.form.listeners.size).toBe(0)
     expect(ui.remove.listeners.size).toBe(0)
-  })
-})
-
-describe('initAddToList (anonymous)', () => {
-  it('shows the sign-in note and expands the trigger on click', () => {
-    const ui = createAnonymousRoot()
-    stubDocument([ui.root])
-
-    initAddToList()
-    ui.trigger.listeners.get('click')?.()
-
-    expect(ui.note.textContent).toBe('Sign in to add this anime to your lists.')
-    expect(ui.trigger.attributes['aria-expanded']).toBe('true')
-  })
-
-  it('binds nothing when the note is missing', () => {
-    const ui = createAnonymousRoot('[data-sign-in-note]')
-    stubDocument([ui.root])
-
-    const dispose = initAddToList()
-
-    expect(ui.trigger.listeners.size).toBe(0)
-    expect(() => dispose()).not.toThrow()
-  })
-
-  it('binds nothing when the trigger is missing', () => {
-    const ui = createAnonymousRoot('[data-sign-in-trigger]')
-    stubDocument([ui.root])
-
-    initAddToList()
-
-    expect(ui.note.textContent).toBe('')
-  })
-
-  it('removes the click listener when the disposer runs', () => {
-    const ui = createAnonymousRoot()
-    stubDocument([ui.root])
-
-    const dispose = initAddToList()
-    expect(ui.trigger.listeners.size).toBe(1)
-    dispose()
-
-    expect(ui.trigger.listeners.size).toBe(0)
   })
 })

@@ -3,6 +3,7 @@
  *
  * @module domains/player/engines/manga/preferred-language
  */
+import { parseChapterId } from '@manga/utils/manga-chapter-id'
 import type { MangaSource } from '@player/manga-sources'
 import type { MangaItem } from '@player/types'
 import { resolveLanguageSwitch } from './language'
@@ -28,6 +29,13 @@ export const applyPreferredLanguage = async (
 ): Promise<PreferredLanguageResult> => {
   const { mangaId, chapterId, language } = item.payload
   if (!preferred || preferred === language) return { item, unavailable: null }
+  if (parseChapterId(chapterId)?.kind === 'numbered') {
+    // No source yet: the server looks for this language first.
+    return {
+      item: { ...item, payload: { ...item.payload, language: preferred } },
+      unavailable: null,
+    }
+  }
   const next = await resolveLanguageSwitch(
     source,
     { mangaId, chapterId, language },

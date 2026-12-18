@@ -1,0 +1,38 @@
+---
+/**
+ * ModePicker — dark, light or whatever the device uses.
+ *
+ * @module domains/user/components/onboarding-theme/mode-picker
+ */
+import { IconClock, IconDeviceDesktop, IconMoon, IconSun } from '@tabler/icons-react'
+import { ChoiceOption } from '@components/choice-option'
+import type { ThemeMode } from '@utils/theme'
+
+interface Props {
+  name: string
+  label: string
+  mode?: ThemeMode
+  /** Offers to change with the time of the day. */
+  hasHour?: boolean
+  class?: string
+}
+
+const { name, label, mode, hasHour = false, class: className } = Astro.props
+const MODES = [
+  { value: 'dark', label: 'Dark', icon: IconMoon },
+  { value: 'light', label: 'Light', icon: IconSun },
+  { value: 'system', label: 'System', icon: IconDeviceDesktop },
+  ...(hasHour ? [{ value: 'hour', label: 'By hour', icon: IconClock }] : []),
+]
+---
+
+<fieldset class:list={['min-w-0', className]}>
+  <legend class="font-label mb-2.5 text-[13px] font-semibold">{label}</legend>
+  <div class:list={['grid gap-2.5', hasHour ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3']}>
+    {
+      MODES.map((option) => (
+        <ChoiceOption name={name} {...option} isChecked={mode === option.value} />
+      ))
+    }
+  </div>
+</fieldset>

@@ -1,0 +1,123 @@
+/* Choices of the preferences page, put on <html> by `SettingsBoot`. The tokens
+   repeat `:root` to win over the style sheet of a theme. */
+:root:root:root[data-high-contrast] {
+  --color-on-surface-muted: var(--color-neutral-100);
+  --color-on-surface-subtle: var(--color-neutral-200);
+  --color-border: var(--color-neutral-500);
+  --color-border-strong: var(--color-neutral-400);
+}
+:root[data-reduced-motion] *,
+:root[data-reduced-motion] *::before,
+:root[data-reduced-motion] *::after {
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+/* Slider of a preference; the script sets how much of the track is filled. */
+.setting-range::-webkit-slider-runnable-track {
+  height: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--color-brand-500) var(--filled, 0%),
+    var(--color-border-strong) var(--filled, 0%)
+  );
+}
+.setting-range::-moz-range-track {
+  height: 6px;
+  background: var(--color-border-strong);
+}
+.setting-range::-moz-range-progress {
+  height: 6px;
+  background: var(--color-brand-500);
+}
+.setting-range::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border: 3px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-on-surface);
+  box-shadow: 0 0 0 2px var(--color-on-surface);
+  appearance: none;
+}
+.setting-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-on-surface);
+  box-shadow: 0 0 0 2px var(--color-on-surface);
+}
+
+/* Parts of a card the person hid (`data-card-hide` lists them). */
+:root[data-card-hide~="score"] [data-card-part="score"],
+:root[data-card-hide~="meta"] [data-card-part="meta"],
+:root[data-card-hide~="status"] [data-card-part="status"],
+:root[data-card-hide~="rank"] [data-card-part="rank"] {
+  display: none;
+}
+
+/* Size of the cards. Medium is what the utilities already do. The search grid
+   fills with as many columns as fit; the rails count whole cards per page. */
+:root[data-card-size="small"] .poster-grid {
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+}
+:root[data-card-size="large"] .poster-grid {
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+}
+:root[data-card-size="small"] [data-rail-track] {
+  --rail-cols: 3;
+}
+:root[data-card-size="large"] [data-rail-track] {
+  --rail-cols: 2;
+}
+@media (min-width: 40rem) {
+  :root[data-card-size="small"] [data-rail-track] {
+    --rail-cols: 4;
+  }
+  :root[data-card-size="large"] [data-rail-track] {
+    --rail-cols: 2;
+  }
+}
+@media (min-width: 48rem) {
+  :root[data-card-size="small"] [data-rail-track] {
+    --rail-cols: 5;
+  }
+  :root[data-card-size="large"] [data-rail-track] {
+    --rail-cols: 3;
+  }
+}
+@media (min-width: 64rem) {
+  :root[data-card-size="small"] [data-rail-track] {
+    --rail-cols: 7;
+  }
+  :root[data-card-size="large"] [data-rail-track] {
+    --rail-cols: 4;
+  }
+}
+@media (min-width: 80rem) {
+  :root[data-card-size="small"] [data-rail-track] {
+    --rail-cols: 8;
+  }
+  :root[data-card-size="large"] [data-rail-track] {
+    --rail-cols: 5;
+  }
+}
+@media (min-width: 96rem) {
+  :root[data-card-size="small"] [data-rail-track] {
+    --rail-cols: 9;
+  }
+  :root[data-card-size="large"] [data-rail-track] {
+    --rail-cols: 6;
+  }
+}
+
+/* The cards of the preview on the preferences page follow the same choices. */
+:root[data-card-size="small"] [data-preview-cards] {
+  --preview-card: 5.5rem;
+}
+:root[data-card-size="large"] [data-preview-cards] {
+  --preview-card: 8rem;
+}

@@ -9,6 +9,8 @@
  * whole loaded catalog page. Thumbnails go through `Picture`, so the episode placeholder
  * shows while they load or when the pipeline has none. The thumbnail's
  * top-right corner holds a button that adds that one episode to the queue.
+ * The thumbnail and the title are marked `data-spoiler`, so the preferences can
+ * cover them until pressed; the number and date always show.
  *
  * @example
  * ```astro
@@ -18,6 +20,7 @@
 import { DetailSection } from '@anime/components/detail-section'
 import type { AnimeEpisodeItem } from '@anime/types'
 import Picture from '@components/picture/picture.astro'
+import { SpoilerCover } from '@settings/components/spoiler-cover'
 import { QueueAddButton } from '@components/queue-add-button'
 import { toLqipUrl } from '@utils/media-variant'
 
@@ -35,6 +38,7 @@ const hasMore = episodes.length < total
 ---
 
 <DetailSection id="episodes" title="Episodes">
+  <SpoilerCover />
   <p slot="meta" class="plate-label">{total} episodes</p>
   <ol
     class="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-x-5 gap-y-6"
@@ -46,7 +50,7 @@ const hasMore = episodes.length < total
             href={`/anime/${malId}/episode/${episode.number}`}
             class="group flex flex-col gap-2.5"
           >
-            <div class="relative aspect-video w-full overflow-hidden rounded-[2px] bg-neutral-900">
+            <div data-spoiler="thumb" class="relative aspect-video w-full overflow-hidden rounded-[2px] bg-neutral-900">
               <Picture
                 imageUrl={episode.imageUrl}
                 smallImageUrl={toLqipUrl(episode.imageUrl)}
@@ -67,7 +71,7 @@ const hasMore = episodes.length < total
                 <span class="text-on-surface-muted"> · {episode.aired}</span>
               )}
             </span>
-            <span class="group-hover:text-brand-300 line-clamp-2 text-[15px] leading-snug font-semibold text-neutral-50">
+            <span data-spoiler="title" class="group-hover:text-brand-300 line-clamp-2 text-[15px] leading-snug font-semibold text-neutral-50">
               {episode.title || `Episode ${episode.number}`}
             </span>
           </a>

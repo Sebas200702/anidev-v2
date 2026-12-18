@@ -28,7 +28,7 @@ vi.mock('@lib/cache/cache-primitives', () => ({
   cacheDel: delMock,
 }))
 
-import { userProfileCache } from '@user/cache'
+import { userAppearanceCache, userProfileCache } from '@user/cache'
 
 describe('userProfileCache.invalidate', () => {
   beforeEach(() => {
@@ -39,5 +39,7 @@ describe('userProfileCache.invalidate', () => {
     await userProfileCache.invalidate('user-123')
 
     expect(delMock).toHaveBeenCalledWith('user:profile:user-123')
+    // The header shows the picture from the cached look.
+    expect(delMock).toHaveBeenCalledWith(userAppearanceCache.key('user-123'))
   })
 })

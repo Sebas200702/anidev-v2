@@ -19,6 +19,7 @@ import {
 } from '@search/utils/entity-href'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
 import { buildCatalogHref } from '@utils/entity-route'
+import { buildCharacterHref, buildPersonHref } from '@people/utils/people-href'
 
 /** Cast in the shape of the anime cast cards, each voice with its language. */
 export const toCastCharacters = (
@@ -26,7 +27,10 @@ export const toCastCharacters = (
 ): AnimeCharacter[] =>
   characters.map((character) => ({
     malId: character.characterId,
-    url: null,
+    url: buildCharacterHref({
+      malId: character.characterId,
+      name: character.name,
+    }),
     name: character.name,
     role: character.role,
     imageUrl: character.imageUrl,
@@ -35,7 +39,7 @@ export const toCastCharacters = (
       language: actor.language,
       person: {
         malId: actor.staffId,
-        url: `https://myanimelist.net/people/${actor.staffId}`,
+        url: buildPersonHref({ malId: actor.staffId, name: actor.name }),
         name: actor.name,
         imageUrl: actor.imageUrl,
       },
@@ -51,7 +55,7 @@ export const toStaffCredits = (
     const entry = credits.get(staffId) ?? {
       person: {
         malId: staffId,
-        url: `https://myanimelist.net/people/${staffId}`,
+        url: buildPersonHref({ malId: staffId, name }),
         name,
         imageUrl,
       },

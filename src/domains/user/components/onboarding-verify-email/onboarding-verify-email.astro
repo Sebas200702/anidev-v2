@@ -1,0 +1,74 @@
+---
+/**
+ * OnboardingVerifyEmail — asks for the code sent to the email of the new
+ * account.
+ *
+ * @module domains/user/components/onboarding-verify-email
+ * @remarks
+ * The script asks for the first code when the page opens; a page view alone
+ * never sends an email.
+ */
+import { IconMailCheck, IconShieldCheck } from '@tabler/icons-react'
+import { FormAlert } from '@components/form-alert'
+import { SubmitButton } from '@components/submit-button'
+import { TextField } from '@components/text-field'
+import { OnboardingClosing } from '@user/components/onboarding-closing'
+import type { OnboardingHabitsProps } from '@user/components/onboarding-habits'
+import { CODE_LENGTH } from './constants'
+
+interface Props extends OnboardingHabitsProps {
+  email: string
+  /** Page opened after it, verified or not. */
+  nextHref: string
+  /** A code that still works was already sent. */
+  isSent: boolean
+  /** Seconds until another code can be asked for. */
+  retryAfter: number
+}
+
+const { habits, profile, email, nextHref, isSent, retryAfter } = Astro.props
+const LINK =
+  'font-label text-on-surface-muted hover:text-on-surface focus-visible:outline-focus inline-flex min-h-11 cursor-pointer items-center text-sm transition-colors focus-visible:outline-2 disabled:cursor-default disabled:hover:text-on-surface-muted'
+---
+
+<OnboardingClosing habits={habits} profile={profile}>
+  <h1 class="font-heading text-3xl leading-tight font-bold tracking-tight">Check your email</h1>
+  <p class="text-on-surface-muted mt-2 text-base">
+    Enter the {CODE_LENGTH}-digit code we sent to{' '}
+    <b class="text-on-surface font-semibold wrap-anywhere">{email}</b>.
+  </p>
+  <form
+    method="post"
+    novalidate
+    class="group/form mt-6 flex flex-col gap-4.5"
+    data-verify-email
+    data-next={nextHref}
+    data-sent={isSent ? '' : undefined}
+    data-retry-after={retryAfter}
+  >
+    <FormAlert />
+    <TextField
+      id="verify-code"
+      name="code"
+      label="Code"
+      icon={IconShieldCheck}
+      placeholder={'0'.repeat(CODE_LENGTH)}
+      inputmode="numeric"
+      autocomplete="one-time-code"
+      maxlength={CODE_LENGTH}
+    />
+    <SubmitButton label="Verify email" busyLabel="Checking" icon={IconMailCheck} />
+    <div class="flex items-center justify-between gap-4">
+      <button type="button" data-resend disabled class={LINK}>Send a new code</button>
+      <a href={nextHref} class={LINK}>Do it later</a>
+    </div>
+    <p role="status" class="sr-only" data-send-status></p>
+  </form>
+</OnboardingClosing>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initVerifyEmail } from './script'
+
+  mountOnPage('[data-verify-email]', initVerifyEmail)
+</script>

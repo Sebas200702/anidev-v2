@@ -21,8 +21,9 @@ import {
 } from '@search/repositories/search-facets'
 import type { SearchType } from '@search/utils/search-url'
 import { logger } from '@utils/logger-util'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 
-const FACET_COUNTS_KEY = 'search:facet-counts:v1'
+const FACET_COUNTS_KEY = `search:facet-counts:v${CACHE_VERSIONS.searchFacetCounts}`
 
 const memo = new Map<string, { counts: TitleFacetCounts; expiresAt: number }>()
 

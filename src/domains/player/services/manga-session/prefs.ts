@@ -6,6 +6,7 @@
  * Separate from `PlayerPrefs` (shared by every engine). Storage may be
  * blocked, so failures only lose the preference.
  */
+import { isRememberingTitles } from '@player/services/persistence'
 import { PAGE_ANIMATIONS } from '@player/utils/manga-animation'
 import type { PageAnimation } from '@player/utils/manga-animation'
 import { parseVisual } from '@player/utils/manga-visual'
@@ -73,6 +74,7 @@ export const loadLanguage = (
   mangaId: string,
   storage?: Storage
 ): string | undefined => {
+  if (!isRememberingTitles()) return undefined
   try {
     return storage?.getItem(mangaLanguageKey(mangaId)) || undefined
   } catch {
@@ -86,9 +88,52 @@ export const saveLanguage = (
   language: string,
   storage?: Storage
 ): void => {
+  if (!isRememberingTitles()) return
   try {
     storage?.setItem(mangaLanguageKey(mangaId), language)
   } catch {
     // Blocked or full storage only loses the preference.
   }
+}
+
+const readingKey = (mangaId: string): string =>
+  `anidev:manga:reading:${mangaId}`
+
+/** The layout chosen for `mangaId`, if any (and if titles are remembered). */
+export const loadReading = (
+  mangaId: string,
+  storage?: Storage
+): ReadingState | undefined => {
+  if (!isRememberingTitles()) return undefined
+  try {
+    return parseReading(
+      JSON.parse(storage?.getItem(readingKey(mangaId)) ?? 'null')
+    ).reading
+  } catch {
+    return undefined
+  }
+}
+
+/** Remembers the layout chosen for `mangaId`; failures are ignored. */
+export const saveReading = (
+  mangaId: string,
+  reading: ReadingState,
+  storage?: Storage
+): void => {
+  if (!isRememberingTitles()) return
+  try {
+    storage?.setItem(readingKey(mangaId), JSON.stringify(reading))
+  } catch {
+    // Blocked or full storage only loses the preference.
+  }
+}
+
+/** Runs when another tab or the preferences page changes them. */
+export const onPrefsChange = (
+  storage: Storage | undefined,
+  run: (prefs: MangaReaderPrefs) => void
+): void => {
+  globalThis.addEventListener?.('storage', (event) => {
+    if (event.key === MANGA_PREFS_KEY) run(loadPrefs(storage))
+  })
 }

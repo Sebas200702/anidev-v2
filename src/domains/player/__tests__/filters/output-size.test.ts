@@ -44,9 +44,21 @@ describe('computeOutputSize', () => {
     expect(
       computeOutputSize({
         source,
-        container,
+        container: { width: 2560, height: 1440 },
         dpr: 1,
         output: 1080,
+        upscale: true,
+      })
+    ).toEqual({ width: 1920, height: 1080 })
+  })
+
+  it('never renders a fixed resolution larger than the box shows', () => {
+    expect(
+      computeOutputSize({
+        source,
+        container,
+        dpr: 2,
+        output: 2160,
         upscale: true,
       })
     ).toEqual({ width: 1920, height: 1080 })
@@ -55,7 +67,7 @@ describe('computeOutputSize', () => {
   it('caps the width for very wide sources at 4K', () => {
     const size = computeOutputSize({
       source: { width: 5000, height: 1000 },
-      container,
+      container: { width: 5000, height: 3000 },
       dpr: 1,
       output: 2160,
       upscale: true,

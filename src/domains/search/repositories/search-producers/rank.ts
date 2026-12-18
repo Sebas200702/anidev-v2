@@ -6,24 +6,25 @@
  */
 import {
   relevanceOrderSql,
+  searchContainsSql,
   textMatchTierSql,
   textSimilaritySql,
 } from '@lib/db/text-rank'
-import { containsLike } from '@shared/utils/string'
 import { sql, type SQL } from 'drizzle-orm'
 
 const title = sql.raw('t.title')
 
 /**
  * `(SELECT producer_id …)` of the producers with any title containing
- * `query` (GIN `pg_trgm` on `producer_title.title`), to scope the title
- * classification before it runs.
+ * `query`, folded on both sides (GIN `pg_trgm` on
+ * `search_fold(producer_title.title)`), to scope the title classification
+ * before it runs.
  *
  * @param query - Search term
  */
 export const titleHitsSql = (query: string): SQL =>
   sql`(SELECT producer_id FROM producer_title
-    WHERE title ILIKE ${containsLike(query)})`
+    WHERE ${searchContainsSql(sql.raw('title'), query)})`
 
 /**
  * `producer_id, match_tier, match_similarity` of every producer with a
@@ -38,7 +39,7 @@ export const rankedTitlesSql = (titles: SQL, query: string): SQL => sql`
     min(${textMatchTierSql(title, query)}) AS match_tier,
     max(${textSimilaritySql(title, query)}) AS match_similarity
   FROM ${titles} t
-  WHERE t.title ILIKE ${containsLike(query)}
+  WHERE ${searchContainsSql(title, query)}
   GROUP BY t.producer_id`
 
 /**

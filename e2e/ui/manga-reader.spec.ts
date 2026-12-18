@@ -18,7 +18,9 @@ const PAGE_COUNT = 8
 /** Chapters 118 and 119 exist in Spanish (ids 118-119) and English (218-219). */
 const chaptersFor = (language: string) =>
   [118, 119].map((number) => ({
-    id: number + (language === 'es' ? 0 : 100),
+    // The preferred language defaults to es-419: the mock serves its Spanish
+    // list for every Spanish tag and only `en` gets the English one.
+    id: number + (language.startsWith('es') ? 0 : 100),
     number,
     language,
     title: null,

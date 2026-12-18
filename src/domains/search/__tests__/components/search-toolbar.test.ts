@@ -30,10 +30,12 @@ describe('buildToolbarView', () => {
     )
     expect(current).toBe('Highest score')
     expect(sorts[0]).toEqual({
+      key: 'default',
       label: 'Default',
       href: '/search/anime/format-tv',
       isCurrent: false,
     })
+    expect(sorts.map(({ key }) => key)).toContain('score')
     expect(sorts.find(({ isCurrent }) => isCurrent)?.href).toBe(
       '/search/anime/format-tv/sort-score'
     )

@@ -8,7 +8,7 @@ import { producer, producerTitle } from '@db/schemas/producer'
 import { anime } from '@db/schemas/anime'
 import { dbError } from '@shared/errors/db-errors'
 import type { AnimeDB, AnimeRelationsDB } from '@anime/types'
-import { eq } from 'drizzle-orm'
+import { and, eq, not } from 'drizzle-orm'
 import { db } from '@db/client'
 
 /**
@@ -91,6 +91,9 @@ export const animeRelationsRepository = {
    * **SQL:** `anime` INNER JOIN `anime_related_anime` ON `related_anime_id = mal_id`.
    * Selected columns: `malId`, titles, `type`, `episodes`, `status`, `score`, etc., plus the
    * catalog-coverage fields (broadcast, aired window, trailer, stats).
+   *
+   * **Parental floor:** `NOT anime.is_adult` (stored column), so adult related
+   * titles never reach the payload.
    */
   async getAnimeRelatedAnimeDataByAnimeId(animeId: number): Promise<AnimeDB[]> {
     try {
@@ -129,7 +132,7 @@ export const animeRelationsRepository = {
           animeRelatedAnime,
           eq(animeRelatedAnime.relatedAnimeId, anime.malId)
         )
-        .where(eq(animeRelatedAnime.animeId, animeId))
+        .where(and(eq(animeRelatedAnime.animeId, animeId), not(anime.isAdult)))
     } catch (error) {
       throw dbError(
         '[GET_ANIME_RELATED_ANIME_DATA_BY_ANIME_ID]',

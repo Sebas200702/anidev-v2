@@ -41,25 +41,25 @@ describe('mapMusicDetail', () => {
   it('normalizes type and maps artists', () => {
     const d = mapMusicDetail({
       music: music({ type: 'ED' }),
-      artists: [{ malId: 5, name: 'X' } as MusicArtistDB],
+      artists: [{ id: 3, malId: 5, name: 'X' } as MusicArtistDB],
       versions: [],
       resolutionsByVersionId: {},
       streams: [],
     })
     expect(d.type).toBe('ending')
     expect(d.typeCode).toBe('ED')
-    expect(d.artist).toEqual([{ malId: 5, name: 'X' }])
+    expect(d.artist).toEqual([{ id: 3, malId: 5, name: 'X' }])
   })
 
   it('applies artist fallbacks for missing fields', () => {
     const d = mapMusicDetail({
       music: music({}),
-      artists: [{ malId: null, name: null } as unknown as MusicArtistDB],
+      artists: [{ id: 3, malId: null, name: null } as unknown as MusicArtistDB],
       versions: [],
       resolutionsByVersionId: {},
       streams: [],
     })
-    expect(d.artist).toEqual([{ malId: 0, name: 'Unknown Artist' }])
+    expect(d.artist).toEqual([{ id: 3, malId: null, name: 'Unknown Artist' }])
   })
 
   it('nests resolutions under their version', () => {
@@ -82,7 +82,7 @@ describe('mapMusicDetail', () => {
     ])
   })
 
-  it('defaults missing audio and video URLs to empty strings', () => {
+  it('keeps missing audio and video URLs as null, never an empty string', () => {
     const d = mapMusicDetail({
       music: music({}),
       artists: [],
@@ -92,8 +92,8 @@ describe('mapMusicDetail', () => {
         100: [resolution({ audioUrl: null, videoUrl: null })],
       },
     })
-    expect(d.versions[0].resolutions[0].audioUrl).toBe('')
-    expect(d.versions[0].resolutions[0].videoUrl).toBe('')
+    expect(d.versions[0].resolutions[0].audioUrl).toBeNull()
+    expect(d.versions[0].resolutions[0].videoUrl).toBeNull()
   })
 
   it('uses an empty resolution list when the version has none', () => {

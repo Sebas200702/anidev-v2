@@ -19,9 +19,11 @@ interface Props {
   aspect: ArtworkAspect
   card?: ItemNavCard
   fallback: string
+  /** Marks the thumbnail and title with `data-spoiler`. */
+  spoilers?: boolean
 }
 
-const { side, aspect, card, fallback } = Astro.props as Props
+const { side, aspect, card, fallback, spoilers = false } = Astro.props as Props
 const Chevron = side === 'previous' ? IconChevronLeft : IconChevronRight
 const sideLabel = side === 'previous' ? 'Previous' : 'Next'
 const box =
@@ -40,6 +42,7 @@ const box =
     >
       <Icon icon={Chevron} class="size-4 flex-none" aria-hidden="true" />
       <span
+        data-spoiler={spoilers ? 'thumb' : undefined}
         class:list={[
           'bg-surface relative flex-none overflow-hidden rounded-editorial',
           NAV_THUMB_CLASSES[aspect],
@@ -61,7 +64,7 @@ const box =
         <span class="font-label text-[10px] tracking-[0.18em] text-neutral-400 uppercase">
           {card.label}
         </span>
-        <span class="truncate text-[13px] font-semibold">{card.title}</span>
+        <span data-spoiler={spoilers ? 'title' : undefined} class="truncate text-[13px] font-semibold">{card.title}</span>
       </span>
     </a>
   ) : (

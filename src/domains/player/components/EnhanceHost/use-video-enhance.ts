@@ -6,32 +6,37 @@
  * Finds the engine's video on the surface (it is attached once and never
  * moved), follows the prefs, the surface size, new episodes and Remote
  * Playback. While the canvas is on screen the plain video stays underneath
- * but invisible, so Picture in Picture keeps showing the original picture.
+ * but invisible. Document Picture-in-Picture moves that video into another
+ * window while the canvas would stay on the page, so the enhancement is
+ * suspended (and the video made visible) for as long as the window is open.
  */
 import { bindEnhancerSuspend, castController } from '@player/cast'
+import {
+  PIP_ENTER_EVENT,
+  PIP_LEAVE_EVENT,
+} from '@player/engines/episode/pip/constants'
 import { createVideoClock } from '@player/filters'
 import {
   createVideoEnhance,
   patchEnhance,
   RESIZE_DEBOUNCE_MS,
   turnOffEnhance,
-  useEnhanceRuntime,
   type VideoEnhance,
 } from '@player/services/enhance'
 import { usePlayerStore } from '@player/stores/use-player-store'
+import { playerStore } from '@player/stores/use-player-store/store'
+import { watchOnBattery } from '@player/utils/battery'
 import { useEffect, useRef } from 'react'
-import { createSuspendGate, type SuspendGate } from './suspend-gate'
+import { createSuspendGate } from './suspend-gate'
 
 const REMOTE_EVENTS = ['connecting', 'connect', 'disconnect'] as const
 
 /** Runs the flow for the video on `surface`. */
 export const useVideoEnhance = (surface: HTMLElement | null): void => {
   const settings = usePlayerStore((state) => state.prefs.enhance)
-  const isRemote = useEnhanceRuntime((state) => state.isRemote)
   const flow = useRef<VideoEnhance | null>(null)
   const latest = useRef(settings)
   latest.current = settings
-  const gate = useRef<SuspendGate | null>(null)
 
   useEffect(() => {
     if (!surface) return
@@ -52,10 +57,30 @@ export const useVideoEnhance = (surface: HTMLElement | null): void => {
       flow.current = created
       // Filters stay off while the picture is remote (Remote Playback) or cast.
       const suspendGate = createSuspendGate((value) => created.suspend(value))
-      gate.current = suspendGate
       const stopCast = bindEnhancerSuspend(castController.store, {
         suspend: suspendGate.setCasting,
       })
+      const onPipEnter = () => suspendGate.setPip(true)
+      const onPipLeave = () => suspendGate.setPip(false)
+      // On battery the enhancement waits, if the viewer chose so.
+      let isOnBattery = false
+      const syncBattery = () =>
+        suspendGate.setBattery(
+          isOnBattery && playerStore.getState().prefs.saving.isEnhancePaused
+        )
+      const stopBattery = watchOnBattery((value) => {
+        isOnBattery = value
+        syncBattery()
+      })
+      const stopSaving = playerStore.subscribe((state, previous) => {
+        if (
+          state.prefs.saving.isEnhancePaused !==
+          previous.prefs.saving.isEnhancePaused
+        )
+          syncBattery()
+      })
+      video.addEventListener(PIP_ENTER_EVENT, onPipEnter)
+      video.addEventListener(PIP_LEAVE_EVENT, onPipLeave)
       const resync = () => void created.sync(latest.current)
       let timer: ReturnType<typeof setTimeout> | undefined
       const onResize = () => {
@@ -66,8 +91,11 @@ export const useVideoEnhance = (surface: HTMLElement | null): void => {
       observer.observe(surface)
       video.addEventListener('loadedmetadata', resync)
       const remote = video.remote
-      const onRemote = () =>
-        patchEnhance({ isRemote: remote?.state !== 'disconnected' })
+      const onRemote = () => {
+        const isRemote = remote?.state !== 'disconnected'
+        patchEnhance({ isRemote })
+        suspendGate.setRemote(isRemote)
+      }
       for (const name of REMOTE_EVENTS) remote?.addEventListener(name, onRemote)
       resync()
       stop = () => {
@@ -76,8 +104,11 @@ export const useVideoEnhance = (surface: HTMLElement | null): void => {
         video.removeEventListener('loadedmetadata', resync)
         for (const name of REMOTE_EVENTS)
           remote?.removeEventListener(name, onRemote)
+        video.removeEventListener(PIP_ENTER_EVENT, onPipEnter)
+        video.removeEventListener(PIP_LEAVE_EVENT, onPipLeave)
         stopCast()
-        gate.current = null
+        stopBattery()
+        stopSaving()
         created.dispose()
         flow.current = null
       }
@@ -101,5 +132,4 @@ export const useVideoEnhance = (surface: HTMLElement | null): void => {
   }, [surface])
 
   useEffect(() => void flow.current?.sync(settings), [settings])
-  useEffect(() => gate.current?.setRemote(isRemote), [isRemote])
 }

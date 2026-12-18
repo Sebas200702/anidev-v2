@@ -52,7 +52,7 @@ export const mapMusicDetail = ({
     typeCode,
     artist: artists.map((artist) => ({
       id: artist.id,
-      malId: artist.malId ?? 0,
+      malId: artist.malId ?? null,
       name: artist.name ?? 'Unknown Artist',
     })),
     streams: streams.map((stream) => ({
@@ -71,8 +71,8 @@ export const mapMusicDetail = ({
         versionId: version.versionId,
         resolutions: resList.map((r) => ({
           id: r.id,
-          audioUrl: r.audioUrl ?? '',
-          videoUrl: r.videoUrl ?? '',
+          audioUrl: r.audioUrl ?? null,
+          videoUrl: r.videoUrl ?? null,
           resolution: r.resolution,
           songId: r.songId,
         })),

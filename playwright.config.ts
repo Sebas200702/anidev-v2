@@ -2,9 +2,10 @@
  * Playwright E2E configuration.
  *
  * @remarks
- * Runs the **real self-host artifact** — the Bun standalone server emitted by
- * `ASTRO_ADAPTER=bun astro build` (`dist/server/entry.mjs`), the same output
- * Docker/CI deploy — not `astro preview` (unavailable under the Vercel adapter).
+ * Runs the **real self-host artifact** — the standalone server emitted by
+ * `astro build` with the `@astrojs/node` adapter in `standalone` mode
+ * (`astro.config.mjs`), started with `bun run dist/server/entry.mjs`, the same
+ * output Docker/CI deploy — not `astro preview`.
  *
  * The server boots against a real Postgres + Dragonfly stack (docker-compose
  * locally, service containers in CI). The harness pins **host-reachable**

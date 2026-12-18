@@ -24,7 +24,9 @@ import { z } from 'zod'
 import {
   optionalSecret,
   optionalBoolean,
+  optionalSmtpUrl,
   optionalUrl,
+  PAIRED_KEYS,
   STORAGE_KEYS,
   withDefault,
 } from '@config/env-fields'
@@ -99,6 +101,15 @@ const envSchema = z
 
     GOOGLE_CLIENT_ID: optionalSecret,
     GOOGLE_CLIENT_SECRET: optionalSecret,
+    DISCORD_CLIENT_ID: optionalSecret,
+    DISCORD_CLIENT_SECRET: optionalSecret,
+    TWITCH_CLIENT_ID: optionalSecret,
+    TWITCH_CLIENT_SECRET: optionalSecret,
+    GITHUB_CLIENT_ID: optionalSecret,
+    GITHUB_CLIENT_SECRET: optionalSecret,
+
+    SMTP_URL: optionalSmtpUrl,
+    EMAIL_FROM: optionalSecret,
 
     MAL_CLIENT_ID: optionalSecret,
 
@@ -137,14 +148,16 @@ const envSchema = z
       z.coerce.number().int().positive().optional()
     ),
   })
-  .refine(
-    ({ GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET }) =>
-      Boolean(GOOGLE_CLIENT_ID) === Boolean(GOOGLE_CLIENT_SECRET),
-    {
-      message: 'Set both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, or neither',
-      path: ['GOOGLE_CLIENT_ID'],
+  .superRefine((values, context) => {
+    for (const [first, second] of PAIRED_KEYS) {
+      if (Boolean(values[first]) === Boolean(values[second])) continue
+      context.addIssue({
+        code: 'custom',
+        message: `Set both ${first} and ${second}, or neither`,
+        path: [first],
+      })
     }
-  )
+  })
   .refine(
     (values) =>
       new Set(STORAGE_KEYS.map((key) => Boolean(values[key]))).size === 1,
@@ -185,6 +198,14 @@ export const env = envSchema.parse({
   LOG_LEVEL: process.env.LOG_LEVEL,
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+  DISCORD_CLIENT_ID: process.env.DISCORD_CLIENT_ID,
+  DISCORD_CLIENT_SECRET: process.env.DISCORD_CLIENT_SECRET,
+  TWITCH_CLIENT_ID: process.env.TWITCH_CLIENT_ID,
+  TWITCH_CLIENT_SECRET: process.env.TWITCH_CLIENT_SECRET,
+  GITHUB_CLIENT_ID: process.env.GITHUB_CLIENT_ID,
+  GITHUB_CLIENT_SECRET: process.env.GITHUB_CLIENT_SECRET,
+  SMTP_URL: process.env.SMTP_URL,
+  EMAIL_FROM: process.env.EMAIL_FROM,
   MAL_CLIENT_ID: process.env.MAL_CLIENT_ID,
   S3_ENDPOINT: process.env.S3_ENDPOINT,
   S3_REGION: process.env.S3_REGION,

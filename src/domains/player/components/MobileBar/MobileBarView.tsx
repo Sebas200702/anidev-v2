@@ -72,7 +72,7 @@ export function MobileBarView(props: Readonly<MobileBarViewProps>) {
       aria-label="Player"
       onPointerDown={props.onPointerDown}
       onPointerUp={props.onPointerUp}
-      className="border-border-strong bg-surface-raised fixed inset-x-0 bottom-0 z-30 touch-none border-t-2 pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="border-border-strong bg-surface-raised fixed inset-x-0 bottom-[var(--bottom-nav-lift,0px)] z-30 touch-none border-t-2 pb-[var(--bottom-safe,env(safe-area-inset-bottom))] transition-[bottom] duration-200 ease-out motion-reduce:transition-none md:hidden"
     >
       <div className="h-[3px] bg-neutral-700">
         <div

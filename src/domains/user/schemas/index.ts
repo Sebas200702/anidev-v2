@@ -20,6 +20,7 @@ export {
 } from './user-preferences-schema'
 export {
   userProfileSchema,
+  publicUserProfileSchema,
   userProfileResponseSchema,
   getUserProfileSchema,
 } from './user-schema'
@@ -86,3 +87,16 @@ export {
   forYouSaveRequestSchema,
   forYouSaveResponseSchema,
 } from './for-you-schema'
+export {
+  getUserQueueRequestSchema,
+  putUserQueueRequestSchema,
+  userQueueResponseSchema,
+  userQueueSavedResponseSchema,
+} from './user-queue-schema'
+export {
+  getContinueRequestSchema,
+  continueResponseSchema,
+} from './continue-schema'
+export type { ContinueItem } from './continue-schema'
+export { putMangaProgressRequestSchema } from './manga-progress-schema'
+export type { MangaProgressEntry } from './manga-progress-schema'

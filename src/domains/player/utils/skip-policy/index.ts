@@ -3,4 +3,4 @@
  *
  * @module domains/player/utils/skip-policy
  */
-export { decideAutoSkip, isSkipButtonShown } from './util'
+export { decideAutoSkip, getSkipMode, isSkipButtonShown } from './util'

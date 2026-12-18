@@ -3,6 +3,13 @@
  *
  * @module domains/player/constants
  */
+import {
+  DEFAULT_AUDIO,
+  DEFAULT_CONTROLS,
+  DEFAULT_LANGUAGE_PREFS,
+  DEFAULT_QUEUE_PREFS,
+  DEFAULT_SAVING,
+} from './default-extras'
 import { DEFAULT_FILTER_SETTINGS } from './filters/constants'
 import type { PlayerPrefs, SubtitleStyle } from './types'
 
@@ -59,12 +66,27 @@ export const DEFAULT_PREFS: PlayerPrefs = {
   video: {
     quality: { mode: 'auto', height: 1080 },
     resume: 'auto',
-    autoEnqueueNext: true,
     skipSegments: 'button',
+    skipEndings: 'button',
+    skipRecaps: 'button',
+    mobileQuality: { mode: 'fixed', height: 720 },
   },
   subtitles: DEFAULT_SUBTITLE_STYLE,
   floatOnScroll: false,
-  mini: { x: 100, y: 100, width: 320, snap: 'corners' },
+  mini: {
+    x: 100,
+    y: 100,
+    width: 400,
+    place: 'bottom-right',
+    isEnabled: true,
+    kinds: ['episode', 'music', 'manga'],
+    onLeave: 'stop',
+  },
+  queue: DEFAULT_QUEUE_PREFS,
+  language: DEFAULT_LANGUAGE_PREFS,
+  controls: DEFAULT_CONTROLS,
+  saving: DEFAULT_SAVING,
+  audio: DEFAULT_AUDIO,
   enhance: DEFAULT_FILTER_SETTINGS,
 }
 
@@ -126,6 +148,12 @@ export const VOLUME_STEP = 0.05
 export const PLAYBACK_POLL_DELAYS_MS = [
   1000, 2000, 3000, 4000, 5000, 5000,
 ] as const
+
+/**
+ * Seconds into the episode up to which a late-arriving preferred language
+ * replaces the playing one by itself; later it is only offered.
+ */
+export const LATE_LANGUAGE_AUTO_SECONDS = 15
 
 /** `localStorage` key prefix of the per-anime language preference (E4). */
 export const LANGUAGE_PREF_KEY_PREFIX = 'anidev:player:episode-language:'

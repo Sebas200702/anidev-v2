@@ -8,6 +8,7 @@
  * resume too. `flush` is the `pagehide` path: a beacon to the same endpoint
  * (the `POST` alias of the `PUT` route).
  */
+import { canSyncProgress } from './auth-state'
 import { writeLocalProgress } from './local'
 import { buildWatchProgressPayload, WATCH_PROGRESS_ENDPOINT } from './payload'
 import { createProgressTracker, type ProgressTracker } from './tracker'
@@ -27,6 +28,7 @@ export interface RecorderDeps {
   tracker?: ProgressTracker
   now?: () => number
   sendBeacon?: (url: string, body: Blob) => boolean
+  isSignedIn?: () => boolean
 }
 
 /** Recorder handle. */
@@ -54,6 +56,7 @@ export const createProgressRecorder = (
       typeof navigator !== 'undefined' &&
       typeof navigator.sendBeacon === 'function' &&
       navigator.sendBeacon(url, body))
+  const canSync = deps.isSignedIn ?? canSyncProgress
   let lastLocalAt = Number.NEGATIVE_INFINITY
 
   const saveLocal = (position: number, duration: number, force: boolean) => {
@@ -66,15 +69,17 @@ export const createProgressRecorder = (
   return {
     onTimeUpdate(position, duration) {
       saveLocal(position, duration, false)
-      return tracker.onTimeUpdate(position, duration)
+      return canSync()
+        ? tracker.onTimeUpdate(position, duration)
+        : Promise.resolve()
     },
     onPause(position, duration) {
       saveLocal(position, duration, true)
-      return tracker.onPause(position, duration)
+      return canSync() ? tracker.onPause(position, duration) : Promise.resolve()
     },
     onEnded(position, duration) {
       saveLocal(duration > 0 ? duration : position, duration, true)
-      return tracker.onEnded(position, duration)
+      return canSync() ? tracker.onEnded(position, duration) : Promise.resolve()
     },
     flush(position, duration) {
       if (position <= 0) return
@@ -86,7 +91,7 @@ export const createProgressRecorder = (
         currentTime: position,
         duration,
       })
-      if (!payload) return
+      if (!payload || !canSync()) return
       sendBeacon(
         WATCH_PROGRESS_ENDPOINT,
         new Blob([JSON.stringify(payload)], { type: 'application/json' })

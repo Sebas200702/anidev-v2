@@ -16,6 +16,7 @@ import {
 } from '@player/filters'
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
+import type { EnhanceStats } from './stats'
 import { createIdleStillStatus, type StillStatus } from './still-status'
 
 /** Notice shown over the media. */
@@ -29,9 +30,8 @@ export interface EnhanceRuntime {
   isActive: boolean
   /** The video plays on another screen; filters are paused. */
   isRemote: boolean
-  /** Average render time of the latest frames, in ms. */
-  frameMs: number | null
-  droppedFrames: number
+  /** Live figures; `null` unless the performance overlay is on. */
+  stats: EnhanceStats | null
   notice: EnhanceNotice
   /** Manga page enhancement: pending pages and fallback notice. */
   still: StillStatus
@@ -42,8 +42,7 @@ export const createIdleRuntime = (): EnhanceRuntime => ({
   caps: null,
   isActive: false,
   isRemote: false,
-  frameMs: null,
-  droppedFrames: 0,
+  stats: null,
   notice: null,
   still: createIdleStillStatus(),
 })

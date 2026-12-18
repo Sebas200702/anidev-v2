@@ -1,0 +1,40 @@
+---
+/**
+ * Checklist — short actionable items, each with a check mark.
+ *
+ * @module shared/components/content-blocks/checklist
+ * @remarks Presentational, zero JS. Items accept the inline markup of
+ * {@link InlineText}.
+ *
+ * @example
+ * ```astro
+ * <Checklist items={['Say which page you were on.']} />
+ * ```
+ */
+import { Icon } from '@components/icon'
+import InlineText from '@components/prose/inline-text.astro'
+import type { ChecklistItem } from '@components/prose/types'
+import { IconAlertTriangle, IconCheck } from '@tabler/icons-react'
+
+interface Props {
+  items: readonly ChecklistItem[]
+}
+
+const { items } = Astro.props as Props
+---
+
+<ul class="grid gap-3 sm:grid-cols-2">
+  {
+    items.map((item) => {
+      const alert = typeof item !== 'string'
+      return (
+        <li class:list={['bg-surface-raised rounded-editorial flex items-start gap-3 border p-4', alert ? 'border-warning/60' : 'border-border']}>
+          <span aria-hidden="true" class:list={['rounded-editorial mt-0.5 grid size-7 shrink-0 place-items-center border-2', alert ? 'border-warning text-warning' : 'border-editorial-accent text-editorial-ink']}>
+            <Icon icon={alert ? IconAlertTriangle : IconCheck} class="size-4" />
+          </span>
+          <p class="text-on-surface-muted text-sm leading-relaxed text-pretty"><InlineText text={alert ? item.text : item} /></p>
+        </li>
+      )
+    })
+  }
+</ul>

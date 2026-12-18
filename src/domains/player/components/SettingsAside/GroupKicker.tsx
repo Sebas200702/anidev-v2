@@ -1,5 +1,5 @@
 /**
- * GroupKicker — the brand kicker over a group of the settings aside.
+ * GroupKicker — the quiet label over a group of a settings level.
  *
  * @module domains/player/components/SettingsAside/GroupKicker
  */
@@ -10,8 +10,7 @@ export function GroupKicker({
   icon: KickerIcon,
 }: Readonly<{ title: string; icon?: Icon }>) {
   return (
-    <h3 className="font-label text-brand-300 flex items-center gap-2 text-[11px] tracking-[0.2em] uppercase">
-      <span aria-hidden="true" className="bg-brand-300 h-0.5 w-4" />
+    <h3 className="font-label flex items-center gap-1.5 px-2 pt-1 text-[10px] tracking-[0.16em] text-neutral-400 uppercase">
       {KickerIcon ? (
         <KickerIcon aria-hidden="true" className="size-3.5" strokeWidth={2} />
       ) : null}

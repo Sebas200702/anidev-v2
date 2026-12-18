@@ -4,7 +4,7 @@
  * @module domains/anime/mappers/anime/mapper
  */
 import { config } from '@/config'
-import { normalizeString } from '@utils/string/normalize-string-util'
+import { buildCatalogHref, buildCatalogSlug } from '@utils/entity-route'
 import type { AnimeDetails } from '@anime/types'
 import { mediaServiceConfig } from '@media/config'
 import { buildMediaUrl } from '@media/mappers/media-url'
@@ -23,7 +23,8 @@ import type { MapAnimeDetailsInput } from './types'
  * - `year` defaults to `0`; `status` to `'Unknown'`
  * - `synopsis` fallback: `'No synopsis available.'`
  * - `trailerUrl` from first `mediaType === 'trailer'`, else site placeholder
- * - `slug` and canonical `url` / `watchUrl` via {@link normalizeString}
+ * - `slug` and canonical `url` via {@link buildCatalogSlug} / {@link buildCatalogHref}
+ * (no `watchUrl`: `/anime/:id/watch` is not a route and nothing consumed it)
  *
  * @example
  * ```typescript
@@ -74,19 +75,9 @@ export const mapAnimeDetails = ({
     trailerUrl:
       media.find((m) => m.mediaType === 'trailer')?.src ||
       mediaServiceConfig.defaultPlaceholderUrl,
-    slug: normalizeString({
-      string: anime.title,
-      separator: '-',
-      toLowerCase: true,
-    }),
-
-    url: `${config.baseUrl}/anime/${anime.malId}/${normalizeString({
-      string: anime.title,
-      separator: '-',
-      toLowerCase: true,
-    })}`,
+    slug: buildCatalogSlug(anime.title),
+    url: `${config.baseUrl}${buildCatalogHref('anime', anime.malId, anime.title)}`,
     shareText: `Check out ${anime.title} on AniDev!`,
-    watchUrl: `${config.baseUrl}/anime/${anime.malId}/watch`,
     altImageText: `Image for ${anime.title}`,
   }
 }

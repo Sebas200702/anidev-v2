@@ -44,7 +44,10 @@ const toLoc = (baseUrl: string, path: string) =>
  */
 export const buildUrlSetXml = (baseUrl: string, urls: SitemapUrl[]): string => {
   const entries = urls
-    .map(({ path }) => `<url><loc>${toLoc(baseUrl, path)}</loc></url>`)
+    .map(({ path, lastmod }) => {
+      const mod = lastmod ? `<lastmod>${escapeXml(lastmod)}</lastmod>` : ''
+      return `<url><loc>${toLoc(baseUrl, path)}</loc>${mod}</url>`
+    })
     .join('')
   return `${XML_HEADER}<urlset xmlns="${SITEMAP_NS}">${entries}</urlset>`
 }

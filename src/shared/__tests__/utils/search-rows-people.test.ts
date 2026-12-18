@@ -49,6 +49,11 @@ describe('toQuickRows — characters', () => {
 })
 
 describe('toQuickRows — artists, staff, studios', () => {
+  it('builds the artist href with the canonical page slug, fallback included', () => {
+    const [row] = toQuickRows('artists', [{ id: 9, name: '♪♪' }])
+    expect(row.href).toBe('/artist/9/artist')
+  })
+
   it('maps artists with their best-known song and counts', () => {
     const [row] = toQuickRows('artists', [
       {

@@ -17,6 +17,7 @@ describe('upstreamHeaders', () => {
   it.each([
     'https://commons.wikimedia.org/wiki/Special:FilePath/Logo.svg?width=600',
     'https://upload.wikimedia.org/wikipedia/commons/7/7b/Logo.svg',
+    'https://uploads.mangadex.org/covers/a/b.jpg.512.jpg',
   ])('names the client and drops the referer for %s', (url) => {
     const headers = upstreamHeaders(url, ACCEPT)
     expect(headers['User-Agent']).toBe(MEDIA_BOT_USER_AGENT)

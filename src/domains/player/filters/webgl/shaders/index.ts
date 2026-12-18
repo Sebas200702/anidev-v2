@@ -8,6 +8,7 @@ import { DEBLOCK_BODY, DENOISE_BODY } from './cleanup'
 import { COPY_BODY, FRAGMENT_HEADER } from './common'
 import { DEBAND_BODY } from './deband'
 import { EASU_BODY } from './easu'
+import { LINE_SMOOTH_BODY } from './line-smooth'
 import { CAS_BODY, RCAS_BODY } from './sharpen'
 
 export { VERTEX_SOURCE } from './common'
@@ -17,6 +18,7 @@ const GL_PASS_BODIES: Partial<Record<PassId, string>> = {
   deblock: DEBLOCK_BODY,
   denoise: DENOISE_BODY,
   deband: DEBAND_BODY,
+  'line-smooth': LINE_SMOOTH_BODY,
   cas: CAS_BODY,
   sharpen: CAS_BODY,
   easu: EASU_BODY,

@@ -18,7 +18,7 @@ import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
  * ```typescript
  * import { musicCache } from '@music/cache/music'
  *
- * const key = musicCache.key(42) // "music-details:42"
+ * const key = musicCache.key(42) // "music:details:v2:42"
  * const hit = await musicCache.get(42)
  * if (!hit) await musicCache.set(42, details)
  * ```
@@ -33,7 +33,7 @@ export const musicCache = {
    * @see {@link CacheKeyPrefix.MusicDetails}
    * @example
    * ```typescript
-   * musicCache.key(42) // "music-details:42"
+   * musicCache.key(42) // "music:details:v2:42"
    * ```
    */
   key: (id: number) => `${CacheKeyPrefix.MusicDetails}:${id}`,

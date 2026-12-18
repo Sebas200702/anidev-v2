@@ -33,7 +33,7 @@ export function Segmented<T extends string>({
           type="button"
           aria-pressed={option === value}
           onClick={() => onSelect(option)}
-          className="font-label focus-visible:outline-focus border-border-strong aria-pressed:bg-editorial-accent cursor-pointer border-r px-2.5 py-1.5 text-[11px] tracking-[0.1em] whitespace-nowrap text-neutral-300 uppercase last:border-r-0 focus-visible:outline-2 focus-visible:-outline-offset-2 aria-pressed:text-neutral-50 max-sm:flex-1 max-sm:px-1.5"
+          className="font-label focus-visible:outline-focus border-border-strong aria-pressed:bg-editorial-accent cursor-pointer border-r px-2.5 py-1.5 text-[11px] tracking-[0.1em] whitespace-nowrap text-neutral-300 uppercase last:border-r-0 focus-visible:outline-2 focus-visible:-outline-offset-2 aria-pressed:text-on-brand max-sm:flex-1 max-sm:px-1.5"
         >
           {text[option]}
         </button>

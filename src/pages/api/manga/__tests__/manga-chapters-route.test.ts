@@ -23,6 +23,17 @@ const mocks = vi.hoisted(() => ({
   list: vi.fn(),
   getPages: vi.fn(),
   fetchImage: vi.fn(),
+  resolveChapterNumber: vi.fn(),
+}))
+vi.mock('@manga/services/manga-full', () => ({
+  mangaFullService: {
+    getMangaFullByMalId: async () => ({
+      value: { malId: 13, title: 'Demo', titles: [] },
+    }),
+  },
+}))
+vi.mock('@manga/utils/resolve-chapter-number', () => ({
+  resolveChapterNumber: mocks.resolveChapterNumber,
 }))
 vi.mock('@manga/services/manga-chapters', () => ({
   mangaChaptersService: { list: mocks.list },
@@ -97,6 +108,31 @@ describe('GET /api/manga/:malId/chapters/:chapterId/pages', () => {
     expect(mocks.getPages).toHaveBeenCalledWith(13, 5)
   })
 
+  it('finds the source of a numbered chapter, or answers no pages', async () => {
+    mocks.getPages.mockResolvedValue({ provider: null, pages: [] })
+    mocks.resolveChapterNumber.mockResolvedValueOnce(9)
+    const params = { malId: '13', chapterId: 'n10.5' }
+    await call(pagesRoute, params, '?lang=es')
+    expect(mocks.resolveChapterNumber).toHaveBeenCalledWith({
+      target: { malId: 13, title: 'Demo', synonyms: [] },
+      number: 10.5,
+      language: 'es',
+    })
+    expect(mocks.getPages).toHaveBeenCalledWith(13, 9)
+
+    mocks.getPages.mockClear()
+    mocks.resolveChapterNumber.mockResolvedValueOnce(undefined)
+    const response = await call(pagesRoute, params)
+    expect(response.status).toBe(200)
+    expect((await response.json()).data.pages).toEqual([])
+    expect(mocks.getPages).not.toHaveBeenCalled()
+  })
+
+  it('rejects a malformed chapter id', async () => {
+    const response = await call(pagesRoute, { malId: '13', chapterId: 'nope' })
+    expect(response.status).toBe(400)
+  })
+
   it('answers 200 with no pages when nothing resolves (silent)', async () => {
     mocks.getPages.mockResolvedValue({
       chapter: undefined,
@@ -119,6 +155,26 @@ describe('GET /api/manga/image/:token', () => {
     const response = await call(imageRoute, { token: 'abcdefghijk.sig' })
     expect(response.status).toBe(200)
     expect(response.headers.get('content-type')).toBe('image/webp')
+  })
+
+  it('asks for the light size only when the query says so', async () => {
+    mocks.fetchImage.mockResolvedValue(new Response(new Uint8Array([1])))
+    await call(imageRoute, { token: 'abcdefghijk.sig' }, '?size=light')
+    expect(mocks.fetchImage).toHaveBeenLastCalledWith(
+      'abcdefghijk.sig',
+      'light'
+    )
+    await call(imageRoute, { token: 'abcdefghijk.sig' })
+    expect(mocks.fetchImage).toHaveBeenLastCalledWith(
+      'abcdefghijk.sig',
+      undefined
+    )
+    const bad = await call(
+      imageRoute,
+      { token: 'abcdefghijk.sig' },
+      '?size=huge'
+    )
+    expect(bad.status).toBe(400)
   })
 
   it('maps an invalid token to a 401 JSON error', async () => {

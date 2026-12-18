@@ -21,6 +21,7 @@
       "@music/*": ["./src/domains/music/*"],
       "@player/*": ["./src/domains/player/*"],
       "@user/*": ["./src/domains/user/*"],
+      "@settings/*": ["./src/domains/settings/*"],
       "@party/*": ["./src/domains/party/*"],
       "@search/*": ["./src/domains/search/*"],
       "@producer/*": ["./src/domains/producer/*"],

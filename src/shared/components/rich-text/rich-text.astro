@@ -1,0 +1,60 @@
+---
+/**
+ * RichText — renders a description's safe markdown subset.
+ *
+ * @module shared/components/rich-text/rich-text
+ * @remarks
+ * Presentational: it receives the raw text and, when the container resolved
+ * them, the AniDev pages of its catalog links (`links`, by `linkRefKey`). The
+ * text is parsed into an AST of plain strings and printed as Astro text, so
+ * HTML in the source is shown literally and nothing is injected with
+ * `set:html`. Links are `http(s)` or same-site only; external ones open in a
+ * new tab with `rel="nofollow noopener noreferrer"`, resolved ones are normal
+ * same-tab links.
+ *
+ * @example
+ * ```astro
+ * <RichText text={about} links={links} />
+ * ```
+ */
+import { localizeLinks, parseRichText } from '@utils/rich-text'
+import type { ResolvedLinks } from '@utils/rich-text'
+import RichTextRun from './rich-text-run.astro'
+
+interface Props {
+  text: string
+  /** Internal paths of resolved catalog links, from the page container. */
+  links?: ResolvedLinks
+  class?: string
+}
+
+const { text, links = {}, class: className } = Astro.props as Props
+const blocks = parseRichText(text).map((block) => localizeLinks(block, links))
+---
+
+<div class:list={['flex flex-col gap-3', className]}>
+  {
+    blocks.map((block) => (
+      <p>
+        {block.children.map((node) =>
+          node.type === 'break' ? (
+            <br />
+          ) : node.type === 'link' ? (
+            <a
+              href={node.href}
+              class="text-on-surface decoration-editorial-accent/60 hover:decoration-editorial-accent focus-visible:outline-focus underline underline-offset-2 focus-visible:outline-2"
+              target={node.internal ? undefined : '_blank'}
+              rel={node.internal ? undefined : 'nofollow noopener noreferrer'}
+            >
+              {node.children.map((run) => (
+                <RichTextRun node={run} />
+              ))}
+            </a>
+          ) : (
+            <RichTextRun node={node} />
+          )
+        )}
+      </p>
+    ))
+  }
+</div>

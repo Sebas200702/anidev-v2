@@ -4,7 +4,7 @@
  *
  * @module domains/people/components/character-details/panel
  * @remarks
- * Overview is a summary: the profile (facts and prose) plus the head of the
+ * Overview is a summary: the profile prose plus the head of the
  * appearances and the Japanese voice actors, each with a "View all" link to
  * its tab. The other tabs render their section complete; Appearances is paged
  * (`?page=N`). A section without data renders nothing.
@@ -13,10 +13,10 @@ import { AboutText } from '@people/components/about-text'
 import { PageNav } from '@people/components/page-nav'
 import { VoiceActors } from '@people/components/voice-actors'
 import { WorkCard } from '@people/components/work-card'
-import { EntityInfo, EntitySection } from '@components/entity-page'
+import { EntitySection } from '@components/entity-page'
 import { PEOPLE_OVERVIEW_LIMITS, PEOPLE_PAGE_SIZE } from '@people/constants'
-import type { AboutFact } from '@people/utils/about-facts'
 import { buildCharacterHref } from '@people/utils/people-href'
+import type { ResolvedLinks } from '@utils/rich-text'
 import type { CharacterPageTab } from './types'
 import type { CharacterProfile } from '@people/types'
 import type { CharacterSections } from '@people/utils/load-character-sections'
@@ -25,29 +25,23 @@ interface Props {
   tab: CharacterPageTab
   profile: CharacterProfile
   sections: CharacterSections
-  facts: AboutFact[]
   prose: string
+  links?: ResolvedLinks
 }
 
-const { tab, profile, sections, facts, prose } = Astro.props as Props
+const { tab, profile, sections, prose, links } = Astro.props as Props
 const isOverview = tab === 'overview'
 const { appearances, total, page } = sections
 const appearancesPath = buildCharacterHref(profile, 'appearances')
-const hasProfile = facts.length > 0 || prose !== ''
 const gridClass = isOverview
   ? 'grid-cols-2 @lg:grid-cols-3 @4xl:grid-cols-6'
   : 'grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]'
 ---
 
 {
-  isOverview && hasProfile && (
+  isOverview && prose !== '' && (
     <EntitySection id="profile" title="Profile" kanji="プロフィール">
-      <div class="flex flex-col gap-6">
-        {prose !== '' && <AboutText id="about" text={prose} />}
-        <div class="max-w-lg">
-          <EntityInfo rows={facts} />
-        </div>
-      </div>
+      <AboutText id="about" text={prose} links={links} />
     </EntitySection>
   )
 }

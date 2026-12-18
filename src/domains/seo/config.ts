@@ -5,31 +5,31 @@
  * @remarks
  * One entry per family of public pages. Adding a page family (manga,
  * producers) is one entry here; the index, the paging and the routes pick it
- * up. Only list pages that render: a sitemap URL that 404s hurts crawling.
+ * up. Entity segments live in `services/sitemap-segments`. Only list pages that render: a sitemap URL that 404s hurts crawling.
  */
-import { normalizeString } from '@utils/string/normalize-string-util'
+import { buildCatalogHref } from '@utils/entity-route'
 import { slugify } from '@utils/string'
 import { buildSearchPath } from '@search/utils/search-url'
 import { sitemapRepository } from '@seo/repositories/sitemap'
 import { SITEMAP_PAGE_SIZE } from '@seo/constants'
-import type { SitemapUrl } from '@seo/utils/sitemap-xml'
+import { ENTITY_SEGMENTS } from '@seo/services/sitemap-segments'
+import type { SitemapSegment } from '@seo/types'
 
-/** A family of pages listed in the sitemap. */
-export interface SitemapSegment {
-  /** File prefix: pages are served as `/sitemaps/<name>-<n>.xml`. */
-  name: string
-  /** Number of pages (at least 1). */
-  countPages: () => Promise<number>
-  /** URLs of page `n` (1-based). */
-  getPage: (page: number) => Promise<SitemapUrl[]>
-}
+export type { SitemapSegment } from '@seo/types'
 
-const STATIC_PATHS = ['/', '/search/anime']
+const STATIC_PATHS = [
+  '/',
+  '/search/anime',
+  '/about',
+  '/faq',
+  '/docs',
+  '/contact',
+  '/privacy',
+  '/terms',
+]
 
 const toAnimePath = ({ malId, title }: { malId: number; title: string }) =>
-  `/anime/${malId}/${encodeURIComponent(
-    normalizeString({ string: title, separator: '-', toLowerCase: true })
-  )}`
+  buildCatalogHref('anime', malId, title)
 
 /** Registered segments, in index order. */
 export const SITEMAP_SEGMENTS: SitemapSegment[] = [
@@ -72,4 +72,5 @@ export const SITEMAP_SEGMENTS: SitemapSegment[] = [
       return [...paths].map((path) => ({ path }))
     },
   },
+  ...ENTITY_SEGMENTS,
 ]

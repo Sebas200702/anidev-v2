@@ -39,4 +39,12 @@ describe('homeShelvesService.getShelves', () => {
     expect(shelves[0].used).toBe(shelves[1].used)
     expect(shelves[2].used).not.toBe(shelves[0].used)
   })
+
+  it('tells each loaded shelf its slot in the layout, so a failed one leaves a gap', async () => {
+    const shelves = (await homeShelvesService.getShelves()) as never as {
+      slot: number
+    }[]
+
+    expect(shelves.map(({ slot }) => slot)).toEqual([0, 2, 3])
+  })
 })

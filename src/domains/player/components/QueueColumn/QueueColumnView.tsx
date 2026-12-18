@@ -4,16 +4,17 @@
  * @module domains/player/components/QueueColumn/QueueColumnView
  * @remarks
  * One component for every container (side column, drawer, bottom sheet):
- * heading with the totals, the mode controls, then "Now playing",
+ * one heading line with the totals and the mode buttons, then "Now playing",
  * "Up next" and "History" (shared-patterns 15.2). Upcoming rows
  * reorder by drag and by Alt+Up / Alt+Down, with an `aria-live` note.
  */
 import { useEffect, useRef } from 'react'
 import { QueueColumnHeader, QueueEmpty } from './QueueColumnHeader'
-import { QueueControls } from './QueueControls'
+import { QueueCrossfade, QueueModes, SaveButton } from './QueueControls'
 import { QueueGroup } from './QueueGroup'
 import type { QueueRowData, QueueRowEditing } from './QueueRow'
 import { useQueueDrag } from './use-queue-drag'
+import type { SaveAsPlaylist } from './use-save-as-playlist'
 
 /** Everything the column can do to the queue. */
 export interface QueueActions {
@@ -48,6 +49,8 @@ export interface QueueColumnViewProps {
   /** Live-region text announcing a keyboard move. */
   announcement?: string
   actions: QueueActions
+  /** "Save as playlist"; absent where the queue cannot be saved. */
+  playlist?: SaveAsPlaylist
 }
 
 /** Up next and History each scroll on their own, 3 : 2 of the column.
@@ -76,23 +79,30 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
     onGripDown,
   })
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <QueueColumnHeader summary={props.summary} />
-      <QueueControls
-        isShuffle={props.isShuffle}
-        repeat={props.repeat}
-        crossfadeSeconds={props.crossfadeSeconds}
-        canCrossfade={props.canCrossfade}
-        onShuffle={actions.onShuffle}
-        onRepeat={actions.onRepeat}
-        onCrossfade={actions.onCrossfade}
-      />
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <QueueColumnHeader summary={props.summary}>
+        {props.playlist?.canSave ? (
+          <SaveButton playlist={props.playlist} />
+        ) : null}
+        <QueueModes
+          isShuffle={props.isShuffle}
+          repeat={props.repeat}
+          onShuffle={actions.onShuffle}
+          onRepeat={actions.onRepeat}
+        />
+      </QueueColumnHeader>
+      {props.canCrossfade ? (
+        <QueueCrossfade
+          crossfadeSeconds={props.crossfadeSeconds}
+          onCrossfade={actions.onCrossfade}
+        />
+      ) : null}
       {props.playingFrom ? (
-        <span className="font-label self-start rounded-editorial border border-brand-700 px-2 py-1 text-[10px] tracking-[0.14em] text-brand-300 uppercase">
+        <span className="font-label truncate text-[10px] tracking-[0.06em] text-brand-300">
           Playing from · {props.playingFrom}
         </span>
       ) : null}
-      <div data-queue-list className="flex min-h-0 flex-1 flex-col gap-4">
+      <div data-queue-list className="flex min-h-0 flex-1 flex-col gap-3">
         {isEmpty ? (
           <QueueEmpty />
         ) : (

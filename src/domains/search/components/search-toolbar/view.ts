@@ -26,11 +26,13 @@ export const buildToolbarView = (
   )
   const sorts: ToolbarSort[] = [
     {
+      key: 'default',
       label: state.q ? SORT_LABELS.relevance : 'Default',
       href: buildSortHref(undefined),
       isCurrent: !state.sort || state.sort === 'relevance',
     },
     ...fields.map((sort) => ({
+      key: sort,
       label: SORT_LABELS[sort] ?? humanize(sort),
       href: buildSortHref(sort),
       isCurrent: state.sort === sort,

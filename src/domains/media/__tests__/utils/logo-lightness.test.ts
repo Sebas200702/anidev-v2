@@ -33,10 +33,10 @@ describe('measureLogoLightness', () => {
     expect(lightness).toBeCloseTo(0, 2)
   })
 
-  it('ignores transparent pixels and returns 0 when nothing is visible', async () => {
+  it('ignores transparent pixels and returns null when nothing is visible', async () => {
     const lightness = await measureLogoLightness(
       await solidPng(255, 255, 255, 0)
     )
-    expect(lightness).toBe(0)
+    expect(lightness).toBeNull()
   })
 })

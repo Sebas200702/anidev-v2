@@ -26,6 +26,7 @@ import {
   text,
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
+import { compactSearchFoldIndex } from './search-fold-index'
 
 /**
  * Base music track record (`music` table).
@@ -69,12 +70,10 @@ export const music = pgTable(
     index('music_safe_popularity_idx')
       .on(t.popularity.desc().nullsLast(), t.id)
       .where(sql`${t.isSafe}`),
-    // Backs the music title search, which matches the title lower-cased and
-    // without spaces (`musicTitleMatchSql`): the expression must stay equal.
-    index('music_title_search_trgm_idx').using(
-      'gin',
-      sql`replace(lower(coalesce(${t.title}, '')), ' ', '') gin_trgm_ops`
-    ),
+    // Backs the music title search, which matches the folded title without
+    // spaces (`musicTitleMatchSql`, `compactFoldedContainsSql`): the
+    // expression must stay equal.
+    compactSearchFoldIndex('music_title_fold_trgm_idx', t.title),
   ]
 )
 

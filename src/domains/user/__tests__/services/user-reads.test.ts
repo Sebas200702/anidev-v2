@@ -49,6 +49,40 @@ describe('userService.getUserProfile', () => {
     expect(result).toEqual({ id: 'bob', name: 'Bob' })
   })
 
+  describe('identity privacy', () => {
+    const full = {
+      id: 'bob',
+      name: 'Bob',
+      lastName: 'Builder',
+      birthday: '1990-01-01',
+      gender: 'male',
+      avatar: '/a.webp',
+      banner: null,
+      preferences: { favoriteAnimes: [1] },
+      history: { watchedAnimes: [2] },
+    }
+
+    beforeEach(() => {
+      getUserProfileById.mockResolvedValue({ id: 'bob' })
+      mapUserProfile.mockImplementation(() => structuredClone(full))
+    })
+
+    it('gives the owner the full payload', async () => {
+      expect(
+        await userService.getUserProfile({ userId: 'bob', targetId: 'bob' })
+      ).toEqual(full)
+    })
+
+    it.each(['anonymous', 'alice'])(
+      'shows %s only the public profile fields',
+      async (userId) => {
+        expect(
+          await userService.getUserProfile({ userId, targetId: 'bob' })
+        ).toEqual({ id: 'bob', name: 'Bob', avatar: '/a.webp', banner: null })
+      }
+    )
+  })
+
   it('throws UserNotFoundError when the profile is missing', async () => {
     getUserProfileById.mockResolvedValue(undefined)
 

@@ -17,6 +17,7 @@ import { PRERENDER_SELECTOR } from './prerender'
 import { useHandOver } from './use-hand-over'
 import { QueueColumnView } from './QueueColumnView'
 import { useQueueActions } from './use-queue-actions'
+import { useSaveAsPlaylist } from './use-save-as-playlist'
 
 const NOUNS = { episode: 'episode', manga: 'chapter', music: 'song' } as const
 
@@ -33,6 +34,7 @@ export function QueueColumn() {
   )
   const rows = useMemo(() => getQueueRows(queue), [queue])
   const { actions, announcement } = useQueueActions()
+  const playlist = useSaveAsPlaylist()
   // The page's static column (same view, see `page-queue.ts`) stays until
   // the live queue holds the page's seed.
   const isLive = useHandOver(PRERENDER_SELECTOR, rows.upcoming.length > 0)
@@ -55,7 +57,8 @@ export function QueueColumn() {
       {...rows}
       moreLabel={moreLabel}
       crossfadeSeconds={crossfadeSeconds}
-      announcement={announcement}
+      announcement={announcement || playlist.message}
+      playlist={playlist}
       actions={actions}
     />
   )

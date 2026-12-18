@@ -11,3 +11,7 @@ export const buildMangaPendingKey = (malId: number): string =>
 /** Cooldown gate of the page-load background refresh of a manga. */
 export const buildMangaRefreshCooldownKey = (malId: number): string =>
   `manga-refresh-cd:${malId}`
+
+/** Cooldown gate of the search started by opening a chapter with no source. */
+export const buildMangaOpenCooldownKey = (malId: number): string =>
+  `manga-open-cd:${malId}`

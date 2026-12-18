@@ -11,30 +11,21 @@ import { musicStream } from '@db/schemas/music-stream'
 import { safeAnimeIdsByTitle } from '@anime/repositories/anime-title-match'
 import { safeMusicFilter } from '@music/repositories/safe-music'
 import { playableTrackFilter } from '../system-playlist-tracks/playable'
-import { containsLike } from '@shared/utils/string'
-import { normalizeString } from '@utils/string/normalize-string-util'
+import { compactFoldedContainsSql } from '@lib/db/text-rank'
 import { eq, gte, inArray, lt, sql, type SQL } from 'drizzle-orm'
 import type { MusicListFilterParams } from './types'
 
 /**
- * Whether the theme title contains `query`, ignoring case and spaces.
+ * Whether the theme title contains `query`, ignoring case, accents,
+ * punctuation and spaces: both sides are folded (`search_fold()`), so
+ * `rezero` and `Re: Zero` both find `Re:Zero`.
  *
  * @param query - Raw search term
  * @returns The condition, or `undefined` when nothing searchable is left
  *   (e.g. `!!!`)
  */
-export const musicTitleMatchSql = (query: string): SQL | undefined => {
-  const normalizedQuery = normalizeString({
-    string: query,
-    removeSpaces: true,
-    separator: '',
-    toLowerCase: true,
-  })
-  if (!normalizedQuery) return undefined
-
-  const normalizedTitle = sql`REPLACE(LOWER(COALESCE(${music.title}, '')), ' ', '')`
-  return sql`${normalizedTitle} LIKE ${containsLike(normalizedQuery)}`
-}
+export const musicTitleMatchSql = (query: string): SQL | undefined =>
+  compactFoldedContainsSql(music.title, query)
 
 /**
  * Ids of the themes with a store link on any of `providers`.
@@ -72,7 +63,7 @@ const releaseEraSql = (from?: number, to?: number): SQL[] => [
  * | Filter | Column | Behavior |
  * |--------|--------|----------|
  * | `type` | `music.type` | equality (`OP`, `ED`, `UNK`) |
- * | `query` | `music.title` | normalized `LIKE` (spaces stripped, lowercased, wildcards escaped), or the title of a (non-adult) anime of the theme; a term with nothing searchable left matches nothing |
+ * | `query` | `music.title` | folded `LIKE` on both sides (`search_fold()`, spaces stripped, wildcards escaped), or the title of a (non-adult) anime of the theme; a term with nothing searchable left matches nothing |
  * | `artistIds` | `music_artist.artist_id` | `IN` subquery; `[]` matches nothing |
  * | `year` | `music.release_date` | `[year-01-01, year+1-01-01)` range; undated themes never match |
  * | `yearFrom` / `yearTo` | `music.release_date` | `[from-01-01, to+1-01-01)` era range, either end open |

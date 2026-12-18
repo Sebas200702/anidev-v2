@@ -22,6 +22,19 @@ declare namespace App {
    * pages, endpoints, and `Astro.locals`.
    */
   interface Locals {
+    /** Style sheet with the signed-in user's theme; unset for the stock look. */
+    themeCss?: string
+    /** Colour scheme that user chose; unset for the stock dark one. */
+    themeMode?: import('@utils/theme').ThemeMode
+    /** Profile picture of the signed-in user. */
+    avatar?: string
+    /** Settings of the signed-in user; `null` when they could not be read. */
+    accountSettings?: {
+      userId: string
+      hasLook: boolean
+      settings: import('@settings/schemas').AccountSettings | null
+    } | null
+
     /**
      * Authenticated user record, or `null` when the request is anonymous or
      * session resolution failed on a protected route.
@@ -45,4 +58,11 @@ declare namespace App {
      */
     requestId: string
   }
+}
+
+interface Window {
+  /** Applies the stored settings to the page; set by `SettingsBoot`. */
+  applySettings?: () => void
+  /** Takes the settings of an account the page did not carry; set by `SettingsBoot`. */
+  adoptAccountSettings?: (account: unknown) => void
 }

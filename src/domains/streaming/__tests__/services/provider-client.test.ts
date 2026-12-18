@@ -14,6 +14,8 @@ const envMock = vi.hoisted(() => ({
   },
 }))
 vi.mock('@config/env', () => ({ env: envMock.env }))
+const logMock = vi.hoisted(() => ({ warn: vi.fn() }))
+vi.mock('@utils/logger-util', () => ({ logger: logMock }))
 
 const { providerClient, resetProviderClientInFlight } = await import(
   '../../services/provider-client'
@@ -26,6 +28,7 @@ beforeEach(() => {
   envMock.env.PROVIDER_SERVICE_SECRET = undefined
   envMock.env.PROVIDER_SERVICE_TIMEOUT_MS = undefined
   fetchMock.mockReset()
+  logMock.warn.mockReset()
   resetProviderClientInFlight()
   vi.stubGlobal('fetch', fetchMock)
 })
@@ -322,5 +325,72 @@ describe('providerClient resolved sources', () => {
       episodeId: 10,
     })
     expect(result.sources).toEqual([])
+  })
+})
+
+describe('providerClient.requestEpisodeResolve — failure logging', () => {
+  const input = {
+    malId: 7,
+    episodeNumber: 3,
+    episodeId: 10,
+    mode: 'all' as const,
+  }
+  const warned = () => logMock.warn.mock.calls.map(([fields]) => fields)
+
+  beforeEach(() => {
+    envMock.env.PROVIDER_SERVICE_URL = 'http://scraper'
+    envMock.env.PROVIDER_SERVICE_SECRET = 'top-secret'
+  })
+
+  it('warns with reason http_<status> on a non-2xx and still resolves', async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 502 })
+    const result = await providerClient.requestEpisodeResolve(input)
+
+    expect(result.resolved).toBe(false)
+    expect(warned()).toEqual([
+      { malId: 7, episodeNumber: 3, mode: 'all', reason: 'http_502' },
+    ])
+  })
+
+  it('warns with reason timeout when the request is aborted by the timeout', async () => {
+    fetchMock.mockRejectedValue(new DOMException('timed out', 'TimeoutError'))
+    const result = await providerClient.requestEpisodeResolve(input)
+
+    expect(result.complete).toBe(true)
+    expect(warned()).toEqual([
+      { malId: 7, episodeNumber: 3, mode: 'all', reason: 'timeout' },
+    ])
+  })
+
+  it('warns with reason network on any other fetch failure', async () => {
+    fetchMock.mockRejectedValue(new TypeError('fetch failed'))
+    await providerClient.requestEpisodeResolve(input)
+
+    expect(warned()).toEqual([
+      { malId: 7, episodeNumber: 3, mode: 'all', reason: 'network' },
+    ])
+  })
+
+  it('warns with reason empty on a 2xx with zero sources and complete: true', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({ resolved: false, complete: true, sources: [] }),
+    })
+    await providerClient.requestEpisodeResolve(input)
+
+    expect(warned()).toEqual([
+      { malId: 7, episodeNumber: 3, mode: 'all', reason: 'empty' },
+    ])
+    expect(JSON.stringify(logMock.warn.mock.calls)).not.toContain('top-secret')
+  })
+
+  it('does not warn on an incomplete empty snapshot', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({ resolved: false, complete: false, sources: [] }),
+    })
+    await providerClient.requestEpisodeResolve(input)
+
+    expect(logMock.warn).not.toHaveBeenCalled()
   })
 })

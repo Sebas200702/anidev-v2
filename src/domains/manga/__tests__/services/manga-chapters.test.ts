@@ -13,6 +13,17 @@ vi.mock('../../repositories/manga-chapter', () => ({
   mangaChapterRepository: repo,
 }))
 
+const catalog = vi.hoisted(() => ({
+  getChapters: vi.fn(async (): Promise<unknown[]> => []),
+}))
+vi.mock('../../repositories/manga-catalog', () => ({
+  mangaCatalogRepository: catalog,
+}))
+vi.mock('@media/mappers/media-url', () => ({
+  buildMediaUrl: (input: { type: string; index?: number }) =>
+    `/m/${input.type}${input.index ? `/${input.index}` : ''}`,
+}))
+
 const state = vi.hoisted(() => ({
   isMangaPending: vi.fn(async () => false),
 }))
@@ -115,6 +126,9 @@ describe('mangaChaptersService.list', () => {
         title: null,
         pageCount: 20,
         providers: ['mangadex', 'manhwaweb'],
+        volume: null,
+        publishedAt: null,
+        thumbnailUrl: '/m/cover',
       },
       {
         id: 1,
@@ -123,6 +137,61 @@ describe('mangaChaptersService.list', () => {
         title: null,
         pageCount: 20,
         providers: ['mangadex'],
+        volume: null,
+        publishedAt: null,
+        thumbnailUrl: '/m/cover',
+      },
+    ])
+  })
+
+  it('enriches chapters with the batch catalog: title, volume, date, thumbnail', async () => {
+    repo.getLanguageSummary.mockResolvedValue([{ language: 'en', count: 2 }])
+    repo.getChapters.mockResolvedValue([
+      { ...row(2, '2.00', 'mangadex', 'en'), title: 'Source title' },
+      row(1, '1.00', 'mangadex', 'en'),
+    ])
+    catalog.getChapters.mockResolvedValue([
+      {
+        number: '1.00',
+        volume: '1.00',
+        title: 'Dog & Chainsaw',
+        titleNative: null,
+        publishedAt: '2018-12-03',
+        publishedOfficial: true,
+      },
+      {
+        number: '2.00',
+        volume: '1.50',
+        title: 'Catalog title',
+        titleNative: null,
+        publishedAt: null,
+        publishedOfficial: false,
+      },
+    ])
+    const { chapters } = await mangaChaptersService.list(13, 'en')
+    expect(catalog.getChapters).toHaveBeenCalledWith(13)
+    expect(
+      chapters.map(({ number, title, volume, publishedAt, thumbnailUrl }) => ({
+        number,
+        title,
+        volume,
+        publishedAt,
+        thumbnailUrl,
+      }))
+    ).toEqual([
+      {
+        number: 2,
+        title: 'Source title',
+        volume: 1.5,
+        publishedAt: null,
+        thumbnailUrl: '/m/cover',
+      },
+      {
+        number: 1,
+        title: 'Dog & Chainsaw',
+        volume: 1,
+        publishedAt: '2018-12-03',
+        thumbnailUrl: '/m/volume/1',
       },
     ])
   })

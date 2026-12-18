@@ -15,6 +15,8 @@
 #   With object storage: docker compose --profile storage up -d --build
 #                       starts minio and creates the public-read bucket
 #                       (S3_BUCKET) via the one-shot minio-init job.
+#   With email:         docker compose --profile mail up -d
+#                       catches outgoing email (inbox at http://localhost:8025).
 #   Preview (Docker):   docker compose --profile preview up -d --build app
 #                       serves the app at http://localhost:4321 from a container.
 #
@@ -155,6 +157,16 @@ services:
       - RUSTRAK_API_URL=http://rustrak:8080
     depends_on:
       - rustrak
+
+  # Catches every email the app sends in development and shows it at
+  # http://localhost:8025. Set SMTP_URL=smtp://localhost:1025 and EMAIL_FROM.
+  mailpit:
+    image: mirror.gcr.io/axllent/mailpit:v1.27
+    profiles: ["mail"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
 
 volumes:
   postgres_data:

@@ -13,7 +13,8 @@
  * the score bottom-right (hidden without a score). Below it the title wraps
  * to two lines over a mono meta line — `TV · Fall 2023 · 28 EP`
  * ({@link getAnimeCardMeta}). Hover and focus share one state: brand border
- * with the hard offset shadow and a focus-coloured title. The poster's
+ * with the hard offset shadow and a focus-coloured title. `data-format` carries
+ * the anime's format, so the preferences can hide a format in the browser. The poster's
  * bottom-left corner holds the add-to-queue button (outside the link, laid
  * over the poster), which asks which episodes to queue.
  *
@@ -53,7 +54,7 @@ const overlayClass =
   'font-label absolute inline-flex items-center gap-1 rounded-editorial px-1.5 py-1 text-[11px] leading-none font-semibold tracking-wider'
 ---
 
-<article class="anime-card group/queue relative flex w-full max-w-60 min-w-0">
+<article data-format={anime.type || undefined} class="anime-card group/queue relative flex w-full max-w-60 min-w-0">
   <a
     href={buildCatalogHref('anime', anime.malId, anime.title)}
     aria-label={status ? `${anime.title} (${status})` : anime.title}
@@ -70,13 +71,14 @@ const overlayClass =
         sizes={sizes}
         widths={POSTER_WIDTHS}
       />
-      <span class="absolute top-2 left-2 max-w-[calc(100%-3.5rem)]">
+      <span data-card-part="status" class="absolute top-2 left-2 max-w-[calc(100%-3.5rem)]">
         <StatusChip status={status} />
       </span>
       {
         rankLabel && (
           <span
-            class:list={[overlayClass, 'bg-editorial-accent top-2 right-2 text-neutral-50']}
+            data-card-part="rank"
+            class:list={[overlayClass, 'bg-editorial-accent top-2 right-2 text-on-brand']}
             title="MyAnimeList rank"
           >
             {rankLabel}
@@ -86,6 +88,7 @@ const overlayClass =
       {
         anime.score != null && (
           <span
+            data-card-part="score"
             class:list={[
               overlayClass,
               'border-border-strong bg-surface/90 text-on-surface right-2 bottom-2 border',
@@ -99,13 +102,15 @@ const overlayClass =
     </div>
     <div class="flex min-w-0 flex-col gap-1 px-0.5">
       <h3
+        data-title-en={anime.titleEnglish || undefined}
+        data-title-ja={anime.titleJapanese || undefined}
         class="font-heading text-on-surface group-hover:text-focus group-focus-visible:text-focus line-clamp-2 text-sm leading-tight font-bold transition-colors duration-200"
       >
         {anime.title}
       </h3>
       {
         meta && (
-          <p class="font-label text-on-surface-muted truncate text-[11px] tracking-wider uppercase">
+          <p data-card-part="meta" class="font-label text-on-surface-muted truncate text-[11px] tracking-wider uppercase">
             {meta}
           </p>
         )
@@ -120,3 +125,9 @@ const overlayClass =
     />
   </div>
 </article>
+
+<script>
+  import { watchCardTitles } from './titles'
+
+  watchCardTitles()
+</script>

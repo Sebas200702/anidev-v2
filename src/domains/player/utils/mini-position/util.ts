@@ -9,7 +9,7 @@
  * resizes, rotation and reloads without ever leaving the viewport.
  */
 import { MINI_KEY_STEP_PX, MINI_MARGIN_PX } from '@player/constants'
-import type { MiniSnap } from '@player/types'
+import type { MiniPlace } from '@player/types'
 
 /** Position as percentages (0-100) of the travel range. */
 export interface PercentPosition {
@@ -64,21 +64,22 @@ export const toPercent = (
   }
 }
 
-/** Applies the snap preference after a drag. */
-export const snapPosition = (
-  position: PercentPosition,
-  snap: MiniSnap
-): PercentPosition => {
-  if (snap === 'free') return position
-  const nearX = position.x >= 50 ? 100 : 0
-  const nearY = position.y >= 50 ? 100 : 0
-  if (snap === 'corners') return { x: nearX, y: nearY }
-  const distanceX = Math.abs(position.x - nearX)
-  const distanceY = Math.abs(position.y - nearY)
-  return distanceX <= distanceY
-    ? { x: nearX, y: position.y }
-    : { x: position.x, y: nearY }
+/** Where each corner is on the travel range. */
+const CORNERS: Record<Exclude<MiniPlace, 'free'>, PercentPosition> = {
+  'bottom-right': { x: 100, y: 100 },
+  'bottom-left': { x: 0, y: 100 },
+  'top-right': { x: 100, y: 0 },
+  'top-left': { x: 0, y: 0 },
 }
+
+/**
+ * Where the card sits: the chosen corner, or `position` (where it was dropped)
+ * when the place is free.
+ */
+export const placePosition = (
+  position: PercentPosition,
+  place: MiniPlace
+): PercentPosition => (place === 'free' ? position : CORNERS[place])
 
 /** Keys the keyboard alternative understands (with Alt held). */
 export type MoveKey = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight'

@@ -1,0 +1,32 @@
+---
+/**
+ * AboutPrinciples — the four promises of AniDev as a bordered grid.
+ *
+ * @module shared/components/about/about-principles
+ * @remarks Presentational; the items are static content from `./constants`.
+ */
+import { Icon } from '@components/icon'
+import AboutSectionTitle from './about-section-title.astro'
+import type { AboutPrinciple } from './types'
+
+interface Props {
+  principles: readonly AboutPrinciple[]
+}
+
+const { principles } = Astro.props as Props
+---
+
+<section aria-labelledby="about-principles-heading" class="flex flex-col gap-6 py-8">
+  <AboutSectionTitle headingId="about-principles-heading" title="Principles" kanji="信条" />
+  <ul class="border-border bg-border grid gap-px overflow-hidden rounded-editorial border sm:grid-cols-2 lg:grid-cols-4">
+    {principles.map(({ title, text, icon }) => (
+      <li class="bg-surface-raised flex flex-col gap-3 p-5 md:p-6">
+        <span aria-hidden="true" class="border-border-strong text-brand-300 rounded-editorial grid size-11 place-items-center border-2 bg-surface">
+          <Icon icon={icon} class="size-5.5" />
+        </span>
+        <h3 class="font-heading text-on-surface text-base font-bold tracking-[0.08em] uppercase">{title}</h3>
+        <p class="text-on-surface-muted text-sm leading-relaxed">{text}</p>
+      </li>
+    ))}
+  </ul>
+</section>

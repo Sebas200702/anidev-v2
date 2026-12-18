@@ -1,0 +1,60 @@
+---
+/**
+ * AuthArtwork — backgrounds of popular anime that take turns beside the form.
+ *
+ * @module domains/auth/components/auth-artwork
+ * @remarks
+ * The incoming image fades in over the previous one, which stays opaque
+ * underneath, so the page never dips to black. The art is masked instead of
+ * covered, so it dissolves into whatever surface the theme has. Only the
+ * first image loads with the page; the script loads each next one ahead of
+ * its turn. The rotation never starts under `prefers-reduced-motion`.
+ */
+import type { AuthArtworkSlide } from '@auth/mappers/auth-artwork'
+import { toMediaSrcSet } from '@utils/media-variant'
+import ArtworkCard from './artwork-card.astro'
+import { ARTWORK_SIZES } from './constants'
+
+interface Props {
+  slides: AuthArtworkSlide[]
+}
+
+const { slides } = Astro.props
+---
+
+<div
+  class="group/art relative h-75 overflow-hidden md:h-100 lg:absolute lg:inset-y-0 lg:right-0 lg:left-[max(36vw,424px)] lg:h-auto"
+  data-auth-artwork
+  data-paused="false"
+>
+  <div class="fade-out-down lg:fade-in-right absolute inset-0" aria-hidden="true">
+    {
+      slides.map(({ bannerUrl }, index) => {
+        const srcset = toMediaSrcSet(bannerUrl)
+        const source =
+          index === 0
+            ? { src: bannerUrl, srcset, fetchpriority: 'high' as const }
+            : { 'data-src': bannerUrl, 'data-srcset': srcset }
+        return (
+          <img
+            {...source}
+            sizes={ARTWORK_SIZES}
+            alt=""
+            decoding="async"
+            data-artwork-slide
+            data-state={index === 0 ? 'active' : 'idle'}
+            class="absolute inset-0 size-full object-cover object-[68%_40%] opacity-0 data-[state=active]:z-2 data-[state=active]:opacity-100 data-[state=active]:transition-opacity data-[state=active]:duration-1400 data-[state=previous]:z-1 data-[state=previous]:opacity-100 motion-reduce:transition-none!"
+          />
+        )
+      })
+    }
+  </div>
+  {slides.length > 0 && <ArtworkCard slides={slides} />}
+</div>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initAuthArtwork } from './script'
+
+  mountOnPage('[data-auth-artwork]', initAuthArtwork)
+</script>

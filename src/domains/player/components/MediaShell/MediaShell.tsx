@@ -10,6 +10,7 @@
  * page's dock provides. Episode and manga surfaces load lazily (see
  * `lazy-surfaces.ts`): a page with music never fetches them.
  */
+import { ChoiceDialog } from '@player/components/ChoiceDialog'
 import { MiniPlayer } from '@player/components/MiniPlayer'
 import { MobileBar } from '@player/components/MobileBar'
 import { QueueColumn, QueuePeek } from '@player/components/QueueColumn'
@@ -32,13 +33,14 @@ import {
 import { useDock } from './use-dock'
 import { useEpisodeShortcuts } from './use-episode-shortcuts'
 import { useGlobalShortcuts } from './use-global-shortcuts'
-import { useToolbarPlay } from './use-toolbar-play'
 import { useIsFullscreen } from './use-fullscreen'
 import { readUpcomingEpisodes } from '@player/utils/next-episode'
 import { readChapterSeed } from '@player/utils/next-chapter'
+import { usePauseOnHidden } from './use-pause-on-hidden'
 import { useNextChapterEnqueue } from './use-next-chapter-enqueue'
 import { useNextEpisodeEnqueue } from './use-next-enqueue'
 import { useTrailerMetaLookup } from './use-trailer-meta'
+import { useFullscreenStart } from './fullscreen-start'
 import { useHasMounted } from './use-has-mounted'
 import { useShellRuntime } from './use-shell-runtime'
 
@@ -54,7 +56,8 @@ export function MediaShell() {
   useShellRuntime(surfaceRef)
   useEpisodeShortcuts()
   useGlobalShortcuts()
-  useToolbarPlay()
+  usePauseOnHidden()
+  useFullscreenStart()
   useTrailerMetaLookup()
   const dock = useDock()
   const isFullscreen = useIsFullscreen()
@@ -104,6 +107,7 @@ export function MediaShell() {
       <MobileBar />
       <QueueDrawer />
       <QueueAddHost />
+      <ChoiceDialog />
       <StaticDockBars dock={dock} isDocked={isDocked} />
       <Suspense fallback={null}>
         <MusicPortals {...portalProps} isKaraokeOpen={isKaraokeOpen} />

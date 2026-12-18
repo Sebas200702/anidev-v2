@@ -8,7 +8,6 @@ const KEY = 'anidev:player:music-prefs'
 
 /** Persisted music preferences. */
 export interface MusicPrefs {
-  normalize: boolean
   /** Last mode the viewer chose; the next tracks start in it. */
   mode: 'audio' | 'video'
 }
@@ -24,11 +23,10 @@ export const readMusicPrefs = (): MusicPrefs => {
         ? (parsed as Partial<MusicPrefs>)
         : {}
     return {
-      normalize: saved.normalize === true,
       mode: saved.mode === 'video' ? 'video' : 'audio',
     }
   } catch {
-    return { normalize: false, mode: 'audio' }
+    return { mode: 'audio' }
   }
 }
 

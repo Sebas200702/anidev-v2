@@ -4,6 +4,7 @@
  * @module domains/player/engines/episode/deps
  */
 import type { SkipSegment } from '@anime/services/skip-times/skip-times-types'
+import type { AudioChain } from '@player/engines/audio-chain/types'
 import type { playerStore } from '@player/stores/use-player-store/store'
 import type { DriverDeps } from './driver'
 import type { pollPlayback } from './playback'
@@ -12,6 +13,8 @@ import type { EpisodePlaybackSource } from './types'
 /** Optional collaborators of `createEpisodeEngine`. */
 export interface EpisodeEngineDeps {
   createVideo?: () => HTMLVideoElement
+  /** Where the sound goes; the page's shared chain by default. */
+  chain?: AudioChain
   createTrack?: (tag: 'track') => HTMLTrackElement
   store?: typeof playerStore
   driver?: DriverDeps

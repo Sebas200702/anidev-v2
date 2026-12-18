@@ -5,6 +5,8 @@
  */
 /** One entry of the sort menu. */
 export interface ToolbarSort {
+  /** `default` or the sort of the URL (`score`, `year`…). */
+  key: string
   label: string
   href: string
   isCurrent: boolean

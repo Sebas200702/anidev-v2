@@ -7,6 +7,8 @@
  * the element that is fading out never pauses or ends the track.
  */
 import type { EngineEvent } from '@player/types'
+import { createRecovery } from './recovery'
+import type { MediaRecovery } from './recovery'
 
 /** Subscribers plus the element listeners that feed them. */
 export interface EventHub {
@@ -14,12 +16,18 @@ export interface EventHub {
   subscribe(listener: (event: EngineEvent) => void): () => void
   /** Forwards `element` events while `isLive()` holds. */
   bind(element: HTMLMediaElement, isLive: () => boolean): void
+  /** Drops pending retries of every bound element (a new source loads). */
+  cancelRecovery(): void
   clear(): void
 }
 
 /** Creates an empty hub. */
 export const createEventHub = (): EventHub => {
   const listeners = new Set<(event: EngineEvent) => void>()
+  const recoveries = new Set<MediaRecovery>()
+  const cancelRecovery = () => {
+    for (const recovery of recoveries) recovery.dispose()
+  }
   const emit = (event: EngineEvent) => {
     for (const listener of listeners) listener(event)
   }
@@ -37,10 +45,21 @@ export const createEventHub = (): EventHub => {
       element.addEventListener('ended', () => forward({ type: 'ended' }))
       for (const type of ['playing', 'pause'])
         element.addEventListener(type, () => forward({ type: 'statuschange' }))
-      element.addEventListener('error', () =>
-        forward({ type: 'error', message: 'audio-error', fatal: true })
+      const recovery = createRecovery(element, {
+        isLive,
+        onFatal: () =>
+          forward({ type: 'error', message: 'audio-error', fatal: true }),
+      })
+      recoveries.add(recovery)
+      element.addEventListener(
+        'error',
+        () => isLive() && recovery.handleError()
       )
     },
-    clear: () => listeners.clear(),
+    cancelRecovery,
+    clear() {
+      cancelRecovery()
+      listeners.clear()
+    },
   }
 }

@@ -3,6 +3,390 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.62.0](https://github.com/Sebas200702/anidev-v2/compare/v0.61.0...v0.62.0) (2026-12-18)
+
+### Features
+
+- **player:** switch to the preferred language when it arrives after playback starts ([f02ec6c](https://github.com/Sebas200702/anidev-v2/commit/f02ec6c5782705630a9767b61f6fffe2f13bd592))
+
+## [0.61.0](https://github.com/Sebas200702/anidev-v2/compare/v0.60.0...v0.61.0) (2026-12-18)
+
+### Features
+
+- **shell:** add a local profile menu for guests ([26fed0f](https://github.com/Sebas200702/anidev-v2/commit/26fed0f701e98d38eca408578ad25b2eecb188f4))
+
+### Bug Fixes
+
+- **shell:** link the account menu to the preferences pages ([665c44c](https://github.com/Sebas200702/anidev-v2/commit/665c44ce2bc4bc7292aa57b55155a520a8c71b05))
+
+### Tests
+
+- **e2e:** open the local profile menu before signing in ([cea3807](https://github.com/Sebas200702/anidev-v2/commit/cea380761682458bb8aedb904afef8d849caa357))
+
+## [0.60.0](https://github.com/Sebas200702/anidev-v2/compare/v0.59.0...v0.60.0) (2026-12-18)
+
+### Features
+
+- **home:** continue where you left off for anime and manga ([6750e36](https://github.com/Sebas200702/anidev-v2/commit/6750e36ffdd975d28ff503f067e14246eae72c5c))
+- **user:** add the continue list and manga progress on the account ([8d5b2c1](https://github.com/Sebas200702/anidev-v2/commit/8d5b2c1b24a4f12dfad1815ba49216b110935db0))
+
+### Bug Fixes
+
+- **user:** apply the parental filter to the continue list ([09c2cad](https://github.com/Sebas200702/anidev-v2/commit/09c2cadc2b90c3f1b03d6c527d96364ba651e9de))
+- **user:** keep adult progress rows and make the parental floor optional ([2fdd9c3](https://github.com/Sebas200702/anidev-v2/commit/2fdd9c30e558efa6f9c3d7c45fead6dc659a8e95))
+- **user:** tighten manga progress input and page thumb load ([a87d1f0](https://github.com/Sebas200702/anidev-v2/commit/a87d1f02e88429c82c5a8644c2a22a11467d35f4))
+
+### Documentation
+
+- **continue:** plan the continue section ([b07f846](https://github.com/Sebas200702/anidev-v2/commit/b07f846c627cf9fa908cfcf64dcf630b4ffbfe9c))
+- **continue:** record the tasks and checks ([cdaec65](https://github.com/Sebas200702/anidev-v2/commit/cdaec65aa684bedead36ab6f367dd12a3c626705))
+
+## [0.59.0](https://github.com/Sebas200702/anidev-v2/compare/v0.58.1...v0.59.0) (2026-12-18)
+
+### Features
+
+- **player:** add global audio preferences with equalizer and per-kind volume ([a373967](https://github.com/Sebas200702/anidev-v2/commit/a373967335086bdbf87ca4048df7df0b1c0813dc))
+- **player:** add next season and exit when the queue ends ([0151137](https://github.com/Sebas200702/anidev-v2/commit/0151137ac7e6cb377436c057f58d9aef15ad6093))
+- **player:** announce the next season before it starts ([6313277](https://github.com/Sebas200702/anidev-v2/commit/6313277709d83a6116e783beeae2ab95bcbfde0a))
+- **player:** apply the player, language and data preferences ([ed8a112](https://github.com/Sebas200702/anidev-v2/commit/ed8a112ee50a8cfd09b4456581003f514103968d))
+- **player:** show the next season notice before the episode ends ([6cc8b4a](https://github.com/Sebas200702/anidev-v2/commit/6cc8b4a59bba84265fe264817a7d9154acf43e6e))
+- **settings:** add card, search and title language preferences ([be8564b](https://github.com/Sebas200702/anidev-v2/commit/be8564bf5f8e4f0d2ba9d65c40b6bf1ebff8f6a1))
+- **settings:** add controls, own shortcut keys and skips for endings and recaps ([2bd5aaa](https://github.com/Sebas200702/anidev-v2/commit/2bd5aaad0b456b53debcf02b9f89cd715d3f2cdd))
+- **settings:** add the language, queue and mini player preferences ([a591c20](https://github.com/Sebas200702/anidev-v2/commit/a591c203d0eef60cc4a6b70660b23a143ba030ff))
+- **settings:** add the preferences page with synced settings and account security ([67de42b](https://github.com/Sebas200702/anidev-v2/commit/67de42ba7237657d171d47e2c7fe05014c3f1c69))
+- **settings:** cover spoilers, hide formats and order the home sections ([c832a77](https://github.com/Sebas200702/anidev-v2/commit/c832a77c1a25b828fe77a8f8301ce171f5541257))
+- **settings:** match the preferences pages to the mockup (P8) ([cce371b](https://github.com/Sebas200702/anidev-v2/commit/cce371bea649e1f3e3055b321ae3e4bbdff7c969))
+- **settings:** move titles in the list as episodes are watched ([23481e2](https://github.com/Sebas200702/anidev-v2/commit/23481e24873ee091cbe7e1c7bba824e45f3a5948))
+- **settings:** show anime titles as text when chosen ([215c574](https://github.com/Sebas200702/anidev-v2/commit/215c57420952c720b6fceb946e998894caf626d1))
+- **settings:** show the settings components in the showcase ([23e817b](https://github.com/Sebas200702/anidev-v2/commit/23e817b6088e447597390268dacaa23694a4a961))
+- **settings:** tint detail pages from the banner when the portrait has no colour ([89f27dd](https://github.com/Sebas200702/anidev-v2/commit/89f27dd5f44bfd3c22662a2fd09b4aa2577d5013))
+- **user:** sync the play queue to the account ([452e679](https://github.com/Sebas200702/anidev-v2/commit/452e679de2754aebf685be4f8e7f362b896c2c96))
+
+### Bug Fixes
+
+- **player:** keep episode metadata on the next season and similar items ([328b7a6](https://github.com/Sebas200702/anidev-v2/commit/328b7a6f7e8b4a289e749acb331587d383657316))
+- **settings:** stop the account sync recursion after the master merge ([982db3e](https://github.com/Sebas200702/anidev-v2/commit/982db3e6496ddb21cac7cc523838fa6051274557))
+- resolve SonarCloud findings on the preferences branch ([13e7fff](https://github.com/Sebas200702/anidev-v2/commit/13e7fff26679836757afd0fdd864a0149662420a))
+- **player:** apply the mini player preferences while it is open ([cef2003](https://github.com/Sebas200702/anidev-v2/commit/cef20037ec68afc5e33af52bbcef8866a3407a48))
+- **player:** clear the media session and playback when the player closes ([65f15c4](https://github.com/Sebas200702/anidev-v2/commit/65f15c4709a35c02edb749c2943f4692fbc97641))
+- **player:** keep the mini player off after a reload ([5f27cdc](https://github.com/Sebas200702/anidev-v2/commit/5f27cdce8e3fb0864455ba5788580f071d0c660b))
+
+### Performance Improvements
+
+- **client:** stop injecting Sentry debug ids without a sourcemap upload ([5c948d8](https://github.com/Sebas200702/anidev-v2/commit/5c948d84210378fe66b960cf0aae71327e27df9c))
+
+### Tests
+
+- **e2e:** follow the Space shortcut, the es-419 default and slow tab hydration ([86cf467](https://github.com/Sebas200702/anidev-v2/commit/86cf46731ff7da7460258cfb38ed41ec8b3cdced))
+- cover the preferences branch to the CI thresholds ([69292e9](https://github.com/Sebas200702/anidev-v2/commit/69292e9b904c7d68eb02c9c8cdccad7db18bc119))
+
+### Documentation
+
+- **preferences:** choose the layout and sort every preference into one page ([6a34ae5](https://github.com/Sebas200702/anidev-v2/commit/6a34ae50bbfcadd2e07541ce504d5b342d64846b))
+- **preferences:** define what works without an account ([f13539d](https://github.com/Sebas200702/anidev-v2/commit/f13539dff0150faf7cc050d90fdbe7ff73b22efb))
+- **preferences:** drop the section shuffle and set the edge cache rules ([e5de82c](https://github.com/Sebas200702/anidev-v2/commit/e5de82c62a08c7e58edfcbea910d233f5d26e08d))
+- **preferences:** leave taste to the onboarding ([dfc752e](https://github.com/Sebas200702/anidev-v2/commit/dfc752e2c86d4601b29ad88a4dd2fe5d2480a86c))
+- **preferences:** merge the overlapping preferences and record the second review ([286fdfd](https://github.com/Sebas200702/anidev-v2/commit/286fdfda54ee8697a5863cffd41d22fc15941470))
+- **preferences:** plan the global audio preferences ([575a9b9](https://github.com/Sebas200702/anidev-v2/commit/575a9b9621cca61600fa0e754fc5d83d7bcb0f7d))
+- **preferences:** record the inventory and specs of the preferences page ([b5787d5](https://github.com/Sebas200702/anidev-v2/commit/b5787d5043f827dc28f1ade36264f760467659c2))
+- **preferences:** record the master merge and the verification ([e01b628](https://github.com/Sebas200702/anidev-v2/commit/e01b628111a269fb541290305b5dd928aeb3228a))
+
+## [0.58.1](https://github.com/Sebas200702/anidev-v2/compare/v0.58.0...v0.58.1) (2026-12-17)
+
+### Bug Fixes
+
+- **auth:** re-fetch /api/user/me when session hint cookie appears and reload on sign-in link ([76f8992](https://github.com/Sebas200702/anidev-v2/commit/76f8992d2ab81bc9e6a56dcbc93a13968f85a98e))
+
+## [0.58.0](https://github.com/Sebas200702/anidev-v2/compare/v0.57.0...v0.58.0) (2026-12-17)
+
+### Features
+
+- **anime:** hydrate add-to-list and episode progress on client for edge caching ([73afd84](https://github.com/Sebas200702/anidev-v2/commit/73afd8410a2a92f7dda437391655db5863222903))
+- **cache:** serve session-free edge-cached catalog HTML and add /api/user/me ([85a2fa0](https://github.com/Sebas200702/anidev-v2/commit/85a2fa0efde0c98ba918b4e0e48d479a4e07dfe4))
+- **media:** swap light title logos on client and sync player auth state ([1895d49](https://github.com/Sebas200702/anidev-v2/commit/1895d490da07de09b6c34735dbf88423e6d5da46))
+- **ui:** hydrate user theme and account menu on client across view transitions ([c60e3c3](https://github.com/Sebas200702/anidev-v2/commit/c60e3c3e38a4e678d120dceed9d995cfc2d33cae))
+
+### Bug Fixes
+
+- **cache:** gate /api/user/me on session hint cookie, raise client-session coverage, and fix Sonar dataset hints ([bae9319](https://github.com/Sebas200702/anidev-v2/commit/bae931977a39200178161b1c95cd358cb3b29727))
+
+## [0.57.0](https://github.com/Sebas200702/anidev-v2/compare/v0.56.0...v0.57.0) (2026-12-17)
+
+### Features
+
+- **auth:** add the sign-in and registration pages ([0d69472](https://github.com/Sebas200702/anidev-v2/commit/0d69472352275f3e155391acde731457b0899f11))
+- **auth:** verify emails, harden passwords and add sign-in providers ([ed3c128](https://github.com/Sebas200702/anidev-v2/commit/ed3c128324b51aa42bcf4ae961ec5968653dcfe8))
+- **header:** open an account menu and make the registration shorter ([b6ab655](https://github.com/Sebas200702/anidev-v2/commit/b6ab655617f95691eb2562e0ed91d35a717b2fea))
+- **media:** make the placeholders fit light surfaces too ([da50eb3](https://github.com/Sebas200702/anidev-v2/commit/da50eb3533aa5759fcbd2e3b14703743affe8655))
+- **theme:** redesign the light scheme, fit logos to it and keep form answers on reload ([c304f53](https://github.com/Sebas200702/anidev-v2/commit/c304f535589c4029dfcd6b41348d506a6b9843bc))
+- **user:** add the profile step of the onboarding ([c781d17](https://github.com/Sebas200702/anidev-v2/commit/c781d1751499a4a3cc1526e56d7b8a54347d8f8e))
+- **user:** add the taste, favorites and habits steps of the onboarding ([0c2a33e](https://github.com/Sebas200702/anidev-v2/commit/0c2a33eb5779b78dbd51e6a9147d2055a67b5ac2))
+- **user:** add themes and the last onboarding step ([1362a4e](https://github.com/Sebas200702/anidev-v2/commit/1362a4ecbe05733509e4381f485d5f0820198af5))
+
+### Bug Fixes
+
+- **anime:** prefer backgrounds without a printed title ([d76a876](https://github.com/Sebas200702/anidev-v2/commit/d76a87622bb38a25047ce42d67b837ec25346e08))
+- **auth:** prevent password draft leaks and harden email verification throttle ([3f2bb0c](https://github.com/Sebas200702/anidev-v2/commit/3f2bb0cbfb6dc2942bfd990a3412fe6f63723713))
+- **cache:** revalidate anonymous HTML in browser and mark authenticated HTML private no-store ([afae0a6](https://github.com/Sebas200702/anidev-v2/commit/afae0a689d85a9753e2744cb0df8c48c8a505cb5))
+- **media:** handle blank light logos, version carousel cache, and fix light UI polish ([3986213](https://github.com/Sebas200702/anidev-v2/commit/39862132d45c19a4c537836523a77622c0c2a722))
+- **user:** validate background banners, filter unsafe cast, and guard keyless image picks ([b9afa30](https://github.com/Sebas200702/anidev-v2/commit/b9afa30dfac0a27fe9e5fc4cfca8d7aa32e098fe))
+
+### Code Refactoring
+
+- **form-draft:** use dataset instead of hasAttribute for no-draft check ([e6a8751](https://github.com/Sebas200702/anidev-v2/commit/e6a8751c4e1c3cd830bd601219463c7ed2c0a4be))
+
+### Tests
+
+- **onboarding:** cover the form scripts and the step services ([570a8bc](https://github.com/Sebas200702/anidev-v2/commit/570a8bca0e2bb619ed273646aa6dad45ed6dba81))
+
+### Documentation
+
+- **db:** add the production step of migrations 0040 and 0041 ([714e951](https://github.com/Sebas200702/anidev-v2/commit/714e951b2fc99ac89f96c859e3bc91d5b89e15aa))
+- **env:** show the shape and redirect of each sign-in variable ([70cf074](https://github.com/Sebas200702/anidev-v2/commit/70cf074db5d68d487dc2f7ef8278f2baf1600899))
+
+## [0.56.0](https://github.com/Sebas200702/anidev-v2/compare/v0.55.0...v0.56.0) (2026-12-17)
+
+### Features
+
+- **player:** sharper video enhancement with five presets and full tuning ([06765e1](https://github.com/Sebas200702/anidev-v2/commit/06765e1c60ce12d05fd9475b42c61086c13eec8d))
+- **player:** show live enhancement figures and keep notices clickable ([db8ff13](https://github.com/Sebas200702/anidev-v2/commit/db8ff1351f8081d291178e3e86a7bb6fd01fe053))
+
+### Documentation
+
+- **player:** format the live comparison table ([8bdddf2](https://github.com/Sebas200702/anidev-v2/commit/8bdddf26cd33af70ff136aafd068b3714ef676a1))
+- **player:** record live frame rate and latency against the previous version ([1829502](https://github.com/Sebas200702/anidev-v2/commit/18295023b65d7ce0ea3e6a04b3d67412fb3a8c6f))
+
+## [0.55.0](https://github.com/Sebas200702/anidev-v2/compare/v0.54.3...v0.55.0) (2026-12-17)
+
+### Features
+
+- **entity-page:** give every entity tab an icon ([7736bb2](https://github.com/Sebas200702/anidev-v2/commit/7736bb2d220231af3815ac31a3b17050e1df64f8))
+
+### Bug Fixes
+
+- **add-to-list:** name the menu List row Add to list ([ed14764](https://github.com/Sebas200702/anidev-v2/commit/ed14764ede4b6e458fd35853fb9a77775568428f))
+- **add-to-menu:** render List as a menu row like Queue ([e515ded](https://github.com/Sebas200702/anidev-v2/commit/e515dedc7ea0d91fa1d13052830ef5c6f98d63a4))
+- **entity-page:** size the info label column to its longest label ([ba66d50](https://github.com/Sebas200702/anidev-v2/commit/ba66d50252f9561af2acf88bc8a6bfa745eefbe6))
+- **people:** drop the facts table repeated in the character overview ([ad6b8a4](https://github.com/Sebas200702/anidev-v2/commit/ad6b8a4fe8795725a5c645377f0ea1fe2ffdf41b))
+
+## [0.54.3](https://github.com/Sebas200702/anidev-v2/compare/v0.54.2...v0.54.3) (2026-12-17)
+
+### Bug Fixes
+
+- **db:** delete false manga chapters when loading the metadata export ([72e1bc0](https://github.com/Sebas200702/anidev-v2/commit/72e1bc0a1ac02b53af30d5d5d273bb6ba523e54e))
+
+### Styles
+
+- **docs:** format the manga audit tables ([e8b0bf2](https://github.com/Sebas200702/anidev-v2/commit/e8b0bf208b4ffae3a4d0005deb278182cf0e9af1))
+
+### Documentation
+
+- **manga:** record the metadata repair results ([0dfe7b2](https://github.com/Sebas200702/anidev-v2/commit/0dfe7b2ed74c1e5161cdfb7656e6899fa5e45957))
+
+## [0.54.2](https://github.com/Sebas200702/anidev-v2/compare/v0.54.1...v0.54.2) (2026-12-17)
+
+### Bug Fixes
+
+- **media:** load the blur placeholder with its image's loading mode ([d6ece15](https://github.com/Sebas200702/anidev-v2/commit/d6ece15504b569161aac9db89645cb3ceb3f8545))
+
+## [0.54.1](https://github.com/Sebas200702/anidev-v2/compare/v0.54.0...v0.54.1) (2026-12-16)
+
+### Bug Fixes
+
+- **player:** list servers with their own subtitles first ([581200c](https://github.com/Sebas200702/anidev-v2/commit/581200c2e716f828738bcaac8d0736fb0e9098a5))
+
+### Code Refactoring
+
+- **player:** extract the subtitle carrier lookup ([e435363](https://github.com/Sebas200702/anidev-v2/commit/e4353638bb19c9e7758330d1e644a1ec88f88feb))
+
+## [0.54.0](https://github.com/Sebas200702/anidev-v2/compare/v0.53.0...v0.54.0) (2026-12-16)
+
+### Features
+
+- **db:** store character.is_safe maintained by triggers ([ca88e88](https://github.com/Sebas200702/anidev-v2/commit/ca88e8855e2cb0b96fe425cfeed145606b376513))
+- **seo:** 301 trailing-slash page URLs and require image alt text ([10d2cff](https://github.com/Sebas200702/anidev-v2/commit/10d2cff547287f0ab8a096710dfc602a689b6f19))
+- **seo:** emit JSON-LD graphs and answer 503 on music and bare manga outages ([3195ee1](https://github.com/Sebas200702/anidev-v2/commit/3195ee188a9386603f6ae0973281487ffa9ef054))
+- **seo:** give every entity tab its own title, description and canonical ([3c53b60](https://github.com/Sebas200702/anidev-v2/commit/3c53b6084c438c020775148de8ef1118d2085594))
+- **seo:** list manga, people, studios, artists and music in the sitemap ([81bb34b](https://github.com/Sebas200702/anidev-v2/commit/81bb34be0fd266b0ca3e179a0ef933308536decf))
+- **seo:** make Open Graph cards bolder with tab-specific details ([0d5d60c](https://github.com/Sebas200702/anidev-v2/commit/0d5d60cba311b3bbacfe99f51cb156c20c979f55))
+- **seo:** rebuild Open Graph cards as each entity page's own hero ([dffe4f8](https://github.com/Sebas200702/anidev-v2/commit/dffe4f8e337cb3fe877a4521028493d618c064c5))
+- **seo:** render branded Open Graph cards per entity and tab ([a52757d](https://github.com/Sebas200702/anidev-v2/commit/a52757ddae96b6eada2604a83132dbf1e187de1e))
+- **seo:** switch Open Graph cards to a standalone poster layout ([e852ce7](https://github.com/Sebas200702/anidev-v2/commit/e852ce71abf3d51688cb3ebf0cede49af9c4df34))
+
+### Bug Fixes
+
+- **seo:** make the is_safe backfill race-free and bound sitemap pages ([d47b757](https://github.com/Sebas200702/anidev-v2/commit/d47b75703103d1e23f1938e5e48e00ab92ba8bcb))
+
+### Performance Improvements
+
+- **seo:** load only what Open Graph cards render ([49dbbbf](https://github.com/Sebas200702/anidev-v2/commit/49dbbbf185202948b106268a2bebbe8e1d0acc7f))
+- **seo:** page entity sitemaps by id range and cache small segments ([f36d4de](https://github.com/Sebas200702/anidev-v2/commit/f36d4def61557dd1716fd6bb9e0adfea54b05299))
+
+### Tests
+
+- **seo:** build sitemap paging fixtures inside the late-insert probe ([3775bd8](https://github.com/Sebas200702/anidev-v2/commit/3775bd8e543d6157a5b0ef8e2113dcd5ff1d1d2b))
+
+### Documentation
+
+- **odd:** record SEO improvements plan, evidence and follow-ups ([e58a2e3](https://github.com/Sebas200702/anidev-v2/commit/e58a2e35d4c80e655f3f7f46b952cc0adc7f0d0e))
+- **odd:** record SEO performance ledger and prod rollout order ([763c9f9](https://github.com/Sebas200702/anidev-v2/commit/763c9f9af48024908c1093a19a85a19e4b68c3c6))
+
+## [0.53.0](https://github.com/Sebas200702/anidev-v2/compare/v0.52.4...v0.53.0) (2026-12-16)
+
+### Features
+
+- **site:** add about, faq, docs, contact, privacy and terms pages ([ea2167f](https://github.com/Sebas200702/anidev-v2/commit/ea2167f9669405efbb3463937497e05819ab7400))
+- **site:** interactive API docs and illustrated content pages ([4044426](https://github.com/Sebas200702/anidev-v2/commit/4044426eb254079d5e4023a77c26c901b34ac968))
+- **site:** rebuild the about page as a product showcase ([dc61283](https://github.com/Sebas200702/anidev-v2/commit/dc6128310ae137aa3f27a21b0b3e85e30f516ddb))
+
+### Bug Fixes
+
+- **site:** drop the regex g flag shadowed by y in the JSON tokenizer ([6de0584](https://github.com/Sebas200702/anidev-v2/commit/6de0584670b5105169e1cb8a8ebcbe06ac534148))
+- **site:** polish the API docs hero illustration ([e45e704](https://github.com/Sebas200702/anidev-v2/commit/e45e7040b20a525a5ca46d04c6727812f3dbe78b))
+
+### Tests
+
+- **e2e:** assert the FAQ accordion, not the xl-hidden mobile topics menu ([095e54d](https://github.com/Sebas200702/anidev-v2/commit/095e54d9a3be916d2d1909628d1d4bac559da4bf))
+
+### Documentation
+
+- **odd:** log the reverted entity page rebuild ([2c5df26](https://github.com/Sebas200702/anidev-v2/commit/2c5df264c73d24d79c1616c4d522859abb297055))
+
+## [0.52.4](https://github.com/Sebas200702/anidev-v2/compare/v0.52.3...v0.52.4) (2026-12-16)
+
+### Bug Fixes
+
+- **media:** throttle upstream streams and recover playback on seek ([60668f6](https://github.com/Sebas200702/anidev-v2/commit/60668f68773100853a80b70b6f15d7dcdffae617))
+- **search:** carry the shelf era into View all with a year range filter ([c2d5759](https://github.com/Sebas200702/anidev-v2/commit/c2d575921bfb7c7264be65ea516d7bf8d852345c))
+
+### Continuous Integration
+
+- publish images to GHCR and pull base images from mirror.gcr.io ([1d87602](https://github.com/Sebas200702/anidev-v2/commit/1d87602f1950d34c2aa0c6f0002f768afd1385aa))
+- pull the e2e postgres image from mirror.gcr.io ([4013317](https://github.com/Sebas200702/anidev-v2/commit/4013317e8c306fb524d4f0311f378018bdf8ce6e))
+- pull the e2e postgres image from mirror.gcr.io ([3103610](https://github.com/Sebas200702/anidev-v2/commit/31036108050c0c92045575168ca761ed265102a3))
+- pull the e2e postgres image from the ECR Public mirror ([47e4010](https://github.com/Sebas200702/anidev-v2/commit/47e401052be211d0a8650a268a59ac5a8ada074a))
+- pull the e2e postgres image from the ECR Public mirror ([dece431](https://github.com/Sebas200702/anidev-v2/commit/dece431326589cad1d7956dc163bb7680d5affaa))
+
+## [0.52.3](https://github.com/Sebas200702/anidev-v2/compare/v0.52.2...v0.52.3) (2026-12-16)
+
+### Bug Fixes
+
+- **anime:** stop repeating the anime title in the trailer caption ([814de0a](https://github.com/Sebas200702/anidev-v2/commit/814de0af167ee45f0f1e8da09e9a04390510956f))
+- **observability:** log expected 4xx at debug and warn on provider resolve failures ([cff0186](https://github.com/Sebas200702/anidev-v2/commit/cff0186d3d16b725c68f5c4cd488d449684272af))
+- **player:** skip account progress for anonymous viewers and retry failed items on page entry ([2ca3faf](https://github.com/Sebas200702/anidev-v2/commit/2ca3faf1223e8dfa37974d8d1797800cd1d98937))
+- **player:** suspend video enhancement while Document PiP is open ([35f880d](https://github.com/Sebas200702/anidev-v2/commit/35f880df44fb871f65da23fa509d012dfb8c64f1))
+- **search:** fold query params on catalog paths into the canonical URL ([894d455](https://github.com/Sebas200702/anidev-v2/commit/894d45559cdf1a388491069153fad4216613650c))
+
+## [0.52.2](https://github.com/Sebas200702/anidev-v2/compare/v0.52.1...v0.52.2) (2026-12-16)
+
+### Bug Fixes
+
+- **search:** fold stored text like the query before comparing ([3aa81f5](https://github.com/Sebas200702/anidev-v2/commit/3aa81f587101360dfe65f4967ae6ac8e5d957ec6))
+
+## [0.52.1](https://github.com/Sebas200702/anidev-v2/compare/v0.52.0...v0.52.1) (2026-12-16)
+
+### Bug Fixes
+
+- **streaming:** start the source resolve from the playback endpoint ([40b3ef2](https://github.com/Sebas200702/anidev-v2/commit/40b3ef2ec40c2ecb4411a5c5c7f5aabb643baf62))
+
+## [0.52.0](https://github.com/Sebas200702/anidev-v2/compare/v0.51.0...v0.52.0) (2026-12-16)
+
+### Features
+
+- **manga:** add a spoiler-safe media tab with volume covers ([1eb2816](https://github.com/Sebas200702/anidev-v2/commit/1eb28169193356b7582061bcef48301cc1038e86))
+- **manga:** list catalog chapters on load and find their source on open ([596ed12](https://github.com/Sebas200702/anidev-v2/commit/596ed128e58648dfd43c016ce601b171af069a3b))
+- **manga:** show every volume cover without a spoiler filter ([c5b826d](https://github.com/Sebas200702/anidev-v2/commit/c5b826d1b28fda0ef5bc1deaee16ed9c8347fc48))
+- **media:** swipe between images in the viewer ([3d0d1d3](https://github.com/Sebas200702/anidev-v2/commit/3d0d1d3da8e4f53d18bd809c702f704956c22f0a))
+- **media:** turn the gallery into a full bento grid and reuse loaded images in the viewer ([5186b23](https://github.com/Sebas200702/anidev-v2/commit/5186b2306a78be4f11a6231a3d0a0355658e509b))
+
+### Bug Fixes
+
+- **anime:** close the gallery hole a lone banner leaves ([d268c19](https://github.com/Sebas200702/anidev-v2/commit/d268c19dbf71aa1dacb91fc9d455384690e2555b))
+- **media:** name the client when fetching MangaDex covers ([e4c6c6b](https://github.com/Sebas200702/anidev-v2/commit/e4c6c6bd53120ef7b51781e9439de3661aacfdfa))
+
+### Code Refactoring
+
+- **manga:** show every image in the shared media gallery ([c657ab5](https://github.com/Sebas200702/anidev-v2/commit/c657ab57a69ff2fefe1a9f620276e00cc2d8ebb7))
+- **media:** keep the viewer files within the size limit ([2c312a7](https://github.com/Sebas200702/anidev-v2/commit/2c312a7e87fd5813e977b15bfefa6e531134a960))
+
+## [0.51.0](https://github.com/Sebas200702/anidev-v2/compare/v0.50.0...v0.51.0) (2026-12-15)
+
+### Features
+
+- **bottom-nav:** add mobile tab bar with hide-on-scroll ([cba8aad](https://github.com/Sebas200702/anidev-v2/commit/cba8aadc4629871e1e312165139f2a6403a8194a))
+- **header:** show an icon next to each catalog nav link ([34c3090](https://github.com/Sebas200702/anidev-v2/commit/34c3090d2caa81b85ba9cdb20de9305a706db655))
+- **player:** touch controls and compact settings and queue panels ([ca07388](https://github.com/Sebas200702/anidev-v2/commit/ca0738801f14193e43c5f5a09855ec254182bd32))
+- **scroll-top:** add floating back-to-top button with progress rail ([025352d](https://github.com/Sebas200702/anidev-v2/commit/025352df0426ec4c66f1e9f06f211e2c9fb9ff3c))
+- **shell:** mount tab bar and FAB and stack them with the player bar ([5148474](https://github.com/Sebas200702/anidev-v2/commit/514847410684262b6f547f6e43e288e932c4734f))
+
+### Bug Fixes
+
+- **player:** stay on the item when it fails to play ([315b99b](https://github.com/Sebas200702/anidev-v2/commit/315b99b8e3ee114f1303943b79de53bb285ca945))
+
+### Code Refactoring
+
+- **shell:** remove the floating toolbar and its play event ([f841e81](https://github.com/Sebas200702/anidev-v2/commit/f841e81e2c8b414fcd71072b53accbfe4b9ff1bd))
+
+### Documentation
+
+- **odd:** add bottom nav and scroll-top feature doc ([bcaf015](https://github.com/Sebas200702/anidev-v2/commit/bcaf015907f72270f69cdbcce2e5c0b3baf3b465))
+
+## [0.50.0](https://github.com/Sebas200702/anidev-v2/compare/v0.49.0...v0.50.0) (2026-12-15)
+
+### Features
+
+- **db:** add manga chapter and publication metadata catalog (0036) ([412c512](https://github.com/Sebas200702/anidev-v2/commit/412c5124e463492ebabe5fbb9e83932104a15db4))
+- **db:** add manga_volume_info to migration 0036 and the production SQL ([7c9a5be](https://github.com/Sebas200702/anidev-v2/commit/7c9a5be289c0b1bc299e806a54c6fe6bc63d283e))
+- **manga:** show batch catalog metadata in the chapter list and detail aside ([54b413c](https://github.com/Sebas200702/anidev-v2/commit/54b413c2929857a4c60f9a26af52882e8dd7882b))
+
+### Bug Fixes
+
+- **sonar:** name the positional parameters of the metadata exporter ([b112fc8](https://github.com/Sebas200702/anidev-v2/commit/b112fc81a9dceaace05e28102a4765953b85cab4))
+
+## [0.49.0](https://github.com/Sebas200702/anidev-v2/compare/v0.48.1...v0.49.0) (2026-12-15)
+
+### Features
+
+- **people:** render description markdown and link catalog references ([5d44bfd](https://github.com/Sebas200702/anidev-v2/commit/5d44bfd1b4e3575ba250070b6b0aab0bfee1fecd))
+- **seo:** redirect legacy entity paths to their canonical pages ([cdb2be1](https://github.com/Sebas200702/anidev-v2/commit/cdb2be1314a102871084ac5f2834e2042df4b503))
+
+### Bug Fixes
+
+- **anime:** dedupe and slim the cast API, floor related titles ([57f2098](https://github.com/Sebas200702/anidev-v2/commit/57f2098c42f37c94c6dd87518ad3b6f3bb1946f1))
+- **api:** bound free-text and facet list parameters ([ebae7c9](https://github.com/Sebas200702/anidev-v2/commit/ebae7c9d3f698ad0c71c62ff38a14fd580d345f4))
+- **api:** emit canonical entity URLs from every mapper ([b5d217e](https://github.com/Sebas200702/anidev-v2/commit/b5d217ee6b6bf1870ddfb66d78894acf7faf5bd4))
+- **api:** no-store playlist detail and non-blocking search history ([42bff14](https://github.com/Sebas200702/anidev-v2/commit/42bff147035873d57ded439f1cd2bc16e563773a))
+- **api:** stop edge-caching the episode route with signed stream URLs ([0e92db5](https://github.com/Sebas200702/anidev-v2/commit/0e92db5f299ce933c588d39a2e1f8688bd99b761))
+- **ci:** resolve biome format error and sonarcloud issues on PR 257 ([461f428](https://github.com/Sebas200702/anidev-v2/commit/461f42821e8b3f54a603e3a044047c4431fc83c0))
+- **music:** null for unknown artist ids and media URLs ([7cd5f9f](https://github.com/Sebas200702/anidev-v2/commit/7cd5f9ffd7c9949767341550b39d926266e6c8b1))
+- **people:** apply the parental floor to manga-only characters ([32f5055](https://github.com/Sebas200702/anidev-v2/commit/32f50558380ada5bc3809c515f99e65bc6c75730))
+- **search:** consistent people payloads and safer search caching ([b2a7416](https://github.com/Sebas200702/anidev-v2/commit/b2a7416b6276245f2d92e6d4938853c7aade08e3))
+- **security:** reject dot-segment hrefs and close stale cache gaps ([5b1af02](https://github.com/Sebas200702/anidev-v2/commit/5b1af02f0b6458d3c1e7312884aa279516e379b6))
+- **user:** show only public profile fields to non-owners ([08d0dde](https://github.com/Sebas200702/anidev-v2/commit/08d0dde35fcf3df4df669f4bad27fa021d8f1932))
+
+### Performance Improvements
+
+- **manga:** index the default list, edge-cache detail, floor backdrops ([81dde7a](https://github.com/Sebas200702/anidev-v2/commit/81dde7af8895358f74801ae54c94e45074122901))
+
+### Documentation
+
+- **odd:** record entity URL, description and API audit work ([b41577e](https://github.com/Sebas200702/anidev-v2/commit/b41577e547b98dfee5277cc9c3343784ff64d04a))
+
+### Code Refactoring
+
+- **cache:** centralize cache versions with a shape fingerprint guard ([6e1240c](https://github.com/Sebas200702/anidev-v2/commit/6e1240caefd0fbc3f053e6a9997d46bc6504ca29))
+
+### Tests
+
+- **e2e:** expect capitalized cast roles ([c60b63d](https://github.com/Sebas200702/anidev-v2/commit/c60b63d05f73f2d58719d39d040be14f44e87ecb))
+
+## [0.48.1](https://github.com/Sebas200702/anidev-v2/compare/v0.48.0...v0.48.1) (2026-12-15)
+
+### Bug Fixes
+
+- **player:** keep one subtitle visible when the browser turns on its own track ([25fd5f7](https://github.com/Sebas200702/anidev-v2/commit/25fd5f7e05dc3e5e209ce845f101357042178b0f))
+- **player:** list each language only on the sources that carry it; offer hardsub servers ([2193e5c](https://github.com/Sebas200702/anidev-v2/commit/2193e5c0baced8a7b792befb9afdfe481a267d04))
+
 ## [0.48.0](https://github.com/Sebas200702/anidev-v2/compare/v0.47.0...v0.48.0) (2026-12-15)
 
 ### Features

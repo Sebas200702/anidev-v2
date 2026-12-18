@@ -19,6 +19,7 @@ import {
   parseMusicId,
 } from '@player/utils/music-item'
 import { dispatch } from './dispatch'
+import { prepareToPlay } from './prepare-to-play'
 
 /** Options of {@link playMusic}. */
 export interface PlayMusicOptions {
@@ -53,6 +54,9 @@ export const playMusic = (
   }
   const item = createMusicItem(input)
   if (!item) return false
-  dispatch({ type: isEnqueue ? 'enqueue' : 'playNow', item })
+  const start = () =>
+    dispatch({ type: isEnqueue ? 'enqueue' : 'playNow', item })
+  if (isEnqueue) start()
+  else void prepareToPlay(item, start)
   return true
 }

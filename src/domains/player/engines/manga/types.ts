@@ -15,6 +15,8 @@ export interface MangaEngineDeps {
   mangaType?: string
   /** Language the reader chose for a manga, if any. */
   preferredLanguage?: (mangaId: string) => string | undefined
+  /** Layout the reader chose for a manga, if any. */
+  readingFor?: (mangaId: string) => ReadingState | undefined
   /** Starts loading a page image; returns what releases it. */
   preloadImage?: (url: string) => () => void
 }

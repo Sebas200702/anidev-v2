@@ -60,7 +60,7 @@ const loadList = (root: HTMLElement) => async () => {
 
 const launchChapter = (
   root: HTMLElement,
-  chapterId: number,
+  chapterId: number | string,
   chapterNumber: number
 ): void => {
   const { language, title, artworkUrl, mangaType, malId } = root.dataset
@@ -77,7 +77,7 @@ const launchChapter = (
 
 const open = async (
   root: HTMLElement,
-  state: { href: string; chapterId: number; chapterNumber: number }
+  state: { href: string; chapterId: number | string; chapterNumber: number }
 ): Promise<void> => {
   launchChapter(root, state.chapterId, state.chapterNumber)
   await navigateTo(state.href)
@@ -130,7 +130,7 @@ export const handleReadClick = (event: MouseEvent): void => {
   }
   if (link.dataset.state === 'ready') {
     const { chapterId, chapterNumber } = link.dataset
-    launchChapter(root, Number(chapterId), Number(chapterNumber))
+    launchChapter(root, chapterId ?? '', Number(chapterNumber))
     return
   }
   event.preventDefault()

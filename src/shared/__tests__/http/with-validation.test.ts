@@ -3,7 +3,7 @@ import { z } from 'zod'
 
 vi.mock('@config/env', () => ({ env: { NODE_ENV: 'test' } }))
 vi.mock('@utils/logger-util', () => ({
-  logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
+  logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }))
 vi.mock('@shared/errors/capture-error', () => ({ captureError: vi.fn() }))
 

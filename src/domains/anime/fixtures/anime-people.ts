@@ -7,11 +7,12 @@
  * fails the build. Used by the showcase only — never by a component.
  */
 import type { AnimeCharacter, AnimeStaff } from '@anime/types'
+import { buildCharacterHref, buildPersonHref } from '@people/utils/people-href'
 
 const person = (malId: number, name: string) => ({
   malId,
   name,
-  url: `https://myanimelist.net/people/${malId}`,
+  url: buildPersonHref({ malId, name }),
   imageUrl: '/placeholder.webp',
 })
 
@@ -24,7 +25,7 @@ const character = (
   malId,
   name,
   role,
-  url: `https://myanimelist.net/character/${malId}`,
+  url: buildCharacterHref({ malId, name }),
   imageUrl: '/placeholder.webp',
   about: null,
   voiceActors: [

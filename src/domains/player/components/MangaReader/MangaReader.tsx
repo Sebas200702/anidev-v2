@@ -23,8 +23,11 @@ import { ScrollView } from './ScrollView'
 import { ThumbnailTray } from './ThumbnailTray'
 import { ProgressRail } from './ProgressRail'
 import { ReaderOverlays } from './ReaderOverlays'
+import { QueueEndNotice } from '@player/components/QueueEndNotice'
 import { useImmersiveSync } from './immersive'
 import { useFirstZoneHelp } from './use-first-zone-help'
+import { useMangaQueueEnd } from './use-queue-end'
+import { useReadingWakeLock } from './use-reading-wake-lock'
 import { getMangaControls, useMangaSession } from './use-manga-session'
 
 const getPageInset = (isChromeShown: boolean, isTrayOpen: boolean) => {
@@ -38,8 +41,14 @@ export function MangaReader() {
   const status = usePlaybackStatus()
   const controls = getMangaControls()
   const item = useCurrentItem()
-  const currentChapterId = item?.kind === 'manga' ? item.payload.chapterId : ''
+  const itemChapterId = item?.kind === 'manga' ? item.payload.chapterId : ''
+  // A numbered item (`n12`) is listed under the stored chapter it resolved to.
+  const currentChapterId =
+    state.chapters.find(({ number }) => number === state.chapterNumber)
+      ?.chapterId ?? itemChapterId
   useImmersiveSync()
+  useReadingWakeLock()
+  useMangaQueueEnd(state.next !== null, status)
   const hasPages = state.pages.length > 0
   useFirstZoneHelp(hasPages)
   const isContinuous =
@@ -93,6 +102,9 @@ export function MangaReader() {
         hasPages={hasPages}
       />
       <DirectionToast direction={state.reading.direction} />
+      <div className="pointer-events-none absolute right-4 bottom-4 z-20 flex justify-end max-sm:right-2 max-sm:left-2">
+        <QueueEndNotice kind="manga" />
+      </div>
       {isChromeShown ? <ImmersiveBars /> : null}
     </div>
   )

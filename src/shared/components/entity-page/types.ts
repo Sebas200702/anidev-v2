@@ -61,6 +61,7 @@ export interface EntityHeroProps {
   /** Hero image; a tonal plate of the same shape without it. */
   imageUrl?: string
   smallImageUrl?: string
+  /** Alt text of the hero image; defaults to `title`. Pass `""` only for a purely decorative image. */
   imageAlt?: string
   imageShape?: EntityImageShape
   /** Banner behind the hero; a brand-tinted plate without it. Only pass a URL of an image that exists. */

@@ -9,9 +9,11 @@
  * @see {@link module:pages/showcase}
  */
 import AddToList from '@user/components/add-to-list/add-to-list.astro'
+import ProfileForm from '@user/components/onboarding-profile/profile-form.astro'
 import { addToListFixture } from '@user/fixtures'
 import type { ShowcaseEntry } from '@components/showcase'
 import { listEntrySchema } from './schemas'
+import { onboardingShowcaseEntries } from './onboarding-entries'
 
 const WATCHING_ENTRY = JSON.stringify(addToListFixture.entry)
 
@@ -22,7 +24,7 @@ export const userShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'AddToList',
     owner: 'user',
     summary:
-      'Status select + optimistic PUT/DELETE; anonymous viewers get a note.',
+      'Status select + optimistic PUT/DELETE; anonymous viewers get a sign-in link.',
     component: AddToList,
     fixture: { ...addToListFixture },
     controls: [
@@ -49,4 +51,34 @@ export const userShowcaseEntries: readonly ShowcaseEntry[] = [
     ],
     stageClass: 'max-w-xl',
   },
+  {
+    slug: 'onboarding-profile-form',
+    title: 'ProfileForm',
+    owner: 'user',
+    summary:
+      'Answers of the first onboarding step. The page adds the live preview and the image pickers.',
+    component: ProfileForm,
+    fixture: { identity: { name: 'Hana', birthday: '', gender: '' } },
+    controls: [
+      { name: 'identity.name', label: 'Name', kind: 'text' },
+      { name: 'identity.birthday', label: 'Birthday', kind: 'text' },
+      {
+        name: 'identity.gender',
+        label: 'Gender',
+        kind: 'select',
+        options: ['', 'female', 'male', 'other'],
+      },
+    ],
+    presets: [
+      {
+        label: 'answered',
+        values: {
+          'identity.birthday': '2001-05-04',
+          'identity.gender': 'female',
+        },
+      },
+    ],
+    stageClass: 'mx-auto max-w-98',
+  },
+  ...onboardingShowcaseEntries,
 ]

@@ -253,6 +253,69 @@
       "when": 1797299482399,
       "tag": "0035_marvelous_azazel",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797306168596,
+      "tag": "0036_flat_sugar_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797357926962,
+      "tag": "0037_manga_chapter_metadata",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797438577214,
+      "tag": "0038_search_fold",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797457210318,
+      "tag": "0039_character_is_safe",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797479744240,
+      "tag": "0040_profile_interests",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797481436531,
+      "tag": "0041_profile_appearance",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797537056917,
+      "tag": "0042_profile_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797558536852,
+      "tag": "0043_user_queue",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797569922162,
+      "tag": "0044_manga_progress",
+      "breakpoints": true
     }
   ]
 }

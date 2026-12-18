@@ -53,7 +53,7 @@ const bars = ['h-2/5', 'h-[90%] [animation-delay:150ms]', 'h-3/5 [animation-dela
   data-preview-card={row.audioUrl ? '' : undefined}
   class="group/song relative border-border bg-surface-raised rounded-editorial hover:border-brand-400 hover:shadow-hard focus-within:border-brand-400 focus-within:shadow-hard has-[[data-theme-play][aria-pressed=true]]:border-editorial-accent has-[[data-theme-play][aria-pressed=true]]:shadow-hard flex min-w-0 flex-1 flex-col border transition hover:-translate-x-0.5 hover:-translate-y-0.5 focus-within:-translate-x-0.5 focus-within:-translate-y-0.5 motion-reduce:transform-none"
 >
-  <div class="relative aspect-square overflow-hidden">
+  <div class="on-media relative aspect-square overflow-hidden">
     <span class="block size-full transition-transform duration-300 group-hover/song:scale-[1.04] motion-reduce:transform-none">
       <SongArt imageUrl={row.imageUrl} size={240} sizes={sizes} />
     </span>

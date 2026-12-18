@@ -20,7 +20,11 @@ function setup(failOn: number) {
   const onError = vi.fn()
   const onActiveChange = vi.fn()
   const enhancer = createVideoEnhancer({
-    video: { videoWidth: 1280, videoHeight: 720 } as HTMLVideoElement,
+    video: {
+      videoWidth: 1280,
+      videoHeight: 720,
+      readyState: 4,
+    } as HTMLVideoElement,
     backend,
     clock,
     container: () => ({ width: 960, height: 540 }),

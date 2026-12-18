@@ -29,6 +29,10 @@ const DEFAULT_LOADERS: ShaderTextLoaders = {
     (await import('../vendor/Anime4K_Restore_CNN_M.glsl?raw')).default,
   'anime4k-upscale-m': async () =>
     (await import('../vendor/Anime4K_Upscale_CNN_x2_M.glsl?raw')).default,
+  'anime4k-restore-soft-s': async () =>
+    (await import('../vendor/Anime4K_Restore_CNN_Soft_S.glsl?raw')).default,
+  'anime4k-restore-soft-m': async () =>
+    (await import('../vendor/Anime4K_Restore_CNN_Soft_M.glsl?raw')).default,
 }
 
 const cache = new Map<Anime4kPassId, Promise<HookPass[]>>()

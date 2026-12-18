@@ -120,27 +120,16 @@ describe('coordinator transitions', () => {
     expect(state().playback.status).toBe('ended')
   })
 
-  it('skips an item whose engine fails fatally', async () => {
-    start()
-    dispatch({ type: 'enqueue', item: makeItem('a') })
-    dispatch({ type: 'enqueue', item: makeItem('b') })
-    await flush()
-    engine.emit({ type: 'error', message: 'x', fatal: true })
-    await flush()
-    expect(engine.loaded.map((item) => item.uid)).toEqual(['a', 'b'])
-  })
-
-  it('stops after every item of a repeating queue failed', async () => {
+  it('stays on an item whose engine fails fatally while playing', async () => {
     start()
     dispatch({ type: 'setRepeat', mode: 'all' })
     dispatch({ type: 'enqueue', item: makeItem('a') })
     dispatch({ type: 'enqueue', item: makeItem('b') })
     await flush()
-    for (let i = 0; i < 6; i++) {
-      engine.emit({ type: 'error', message: 'x', fatal: true })
-      await flush()
-    }
-    expect(engine.loaded.length).toBeLessThanOrEqual(3)
+    engine.emit({ type: 'error', message: 'x', fatal: true })
+    await flush()
+    expect(engine.loaded.map((item) => item.uid)).toEqual(['a'])
+    expect(state().playback.uid).toBe('a')
     expect(state().playback.status).toBe('error')
   })
 
@@ -155,19 +144,6 @@ describe('coordinator transitions', () => {
     await flush()
     expect(engine.loaded.map((item) => item.uid)).not.toContain('b')
     expect(state().playback.uid).toBe('a')
-    expect(state().playback.status).toBe('error')
-  })
-
-  it('stops skipping after a few consecutive failures', async () => {
-    start()
-    for (const uid of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'])
-      dispatch({ type: 'enqueue', item: makeItem(uid) })
-    await flush()
-    for (let i = 0; i < 8; i++) {
-      engine.emit({ type: 'error', message: 'x', fatal: true })
-      await flush()
-    }
-    expect(state().playback.uid).not.toBe('h')
     expect(state().playback.status).toBe('error')
   })
 
@@ -225,6 +201,21 @@ describe('coordinator loading and retry', () => {
     await flush()
     expect(engine.loaded).toHaveLength(2)
     expect(state().playback.status).toBe('playing')
+  })
+
+  it('stays on the item when the retry fails too', async () => {
+    dispatch({ type: 'enqueue', item: makeItem('a') })
+    dispatch({ type: 'enqueue', item: makeItem('b') })
+    playerStore.setState((current) => ({
+      playback: { ...current.playback, status: 'paused' },
+    }))
+    engine.failNextLoad = true
+    const coordinator = start()
+    await flush()
+    coordinator.controls.retry()
+    await flush()
+    expect(state().playback.uid).toBe('a')
+    expect(state().playback.status).toBe('error')
   })
 })
 
@@ -289,5 +280,22 @@ describe('coordinator preload and controls', () => {
       prefs: { ...current.prefs, volume: 0.3 },
     }))
     expect(engine.setVolume).toHaveBeenLastCalledWith(0.3)
+  })
+})
+
+describe('coordinator close', () => {
+  it('releases the engine, and a late play does not resume anything', async () => {
+    const { controls } = start()
+    dispatch({ type: 'playNow', item: makeItem('a') })
+    await flush()
+    engine.play.mockClear()
+    dispatch({ type: 'clear' })
+    await flush()
+    expect(engine.pause).toHaveBeenCalled()
+    expect(engine.destroy).toHaveBeenCalled()
+    controls.play()
+    await flush()
+    expect(engine.play).not.toHaveBeenCalled()
+    expect(state().playback.status).toBe('idle')
   })
 })

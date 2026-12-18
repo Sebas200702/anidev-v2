@@ -27,7 +27,7 @@ const malIdSchema = int32IdSchema
  * @remarks
  * - `id` — `music.id`, addressable at `/api/anime/:malId/music/:id`
  * - `order` — theme number (`anime_music.sequence`), index fallback per type
- * - `type` — `opening` | `ending`
+ * - `type` — `opening` | `ending` | `unknown` (the lists only carry OP/ED today)
  * - `url` — absolute site URL of the track page
  */
 export const animeMusicItemSchema = animeMusicSchema.extend({

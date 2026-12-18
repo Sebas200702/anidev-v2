@@ -45,10 +45,7 @@ export function ImmersiveBars() {
         onQueue={() => setIsQueueOpen((isOpen) => !isOpen)}
       />
       {isQueueOpen ? (
-        <FullscreenQueuePanel
-          placement="below"
-          onClose={() => setIsQueueOpen(false)}
-        >
+        <FullscreenQueuePanel onClose={() => setIsQueueOpen(false)}>
           <QueueColumn />
         </FullscreenQueuePanel>
       ) : null}

@@ -6,18 +6,22 @@
 import { describe, expect, it, vi } from 'vitest'
 import { InfraError } from '@shared/errors/app-error'
 
-const lightness: Record<string, number> = {
+const lightness: Record<string, number | null> = {
+  blank: null,
   dark: 0.1,
   dim: 0.2,
   light: 0.9,
   mid: 0.5,
+  white: 1,
 }
 vi.mock('@lib/cache', () => ({ cacheGet: vi.fn(), cacheSet: vi.fn() }))
 vi.mock('@media/utils/logo-lightness', () => ({
   measureLogoLightness: async (buffer: Buffer) => lightness[buffer.toString()],
 }))
 
-const { fetchReadableLogo } = await import('@media/services/readable-logo')
+const { fetchLogoOnLight, fetchReadableLogo } = await import(
+  '@media/services/readable-logo'
+)
 
 const asset = (src: string) => ({
   id: 1,
@@ -66,6 +70,14 @@ describe('fetchReadableLogo', () => {
     expect(result?.asset.src).toBe('light')
   })
 
+  it('swaps a blank transparent logo for a visible lighter variant', async () => {
+    const result = await fetchReadableLogo(
+      [asset('blank'), asset('light')],
+      fetchBuffer
+    )
+    expect(result?.asset.src).toBe('light')
+  })
+
   it('rethrows an outage instead of falling back', async () => {
     const outage = new InfraError('EXTERNAL_API_ERROR', 'down', { status: 502 })
     await expect(
@@ -74,5 +86,46 @@ describe('fetchReadableLogo', () => {
         throw missing()
       })
     ).rejects.toBe(outage)
+  })
+})
+
+describe('fetchLogoOnLight', () => {
+  it.each([
+    ['the first one dark enough', ['light', 'mid', 'dark'], 'mid'],
+    ['the darkest when none is', ['white', 'light'], 'light'],
+  ])('picks %s', async (_, sources, expected) => {
+    const result = await fetchLogoOnLight(sources.map(asset), fetchBuffer)
+    expect(result?.asset.src).toBe(expected)
+  })
+
+  it('prefers a language of the site over a darker logo', async () => {
+    const result = await fetchLogoOnLight(
+      [{ ...asset('dark'), language: 'ita' }, asset('mid')],
+      fetchBuffer
+    )
+    expect(result?.asset.src).toBe('mid')
+  })
+
+  it('does not pick a blank transparent logo over a visible logo', async () => {
+    const withDark = await fetchLogoOnLight(
+      [asset('blank'), asset('mid')],
+      fetchBuffer
+    )
+    expect(withDark?.asset.src).toBe('mid')
+
+    const withLightOnly = await fetchLogoOnLight(
+      [asset('blank'), asset('light')],
+      fetchBuffer
+    )
+    expect(withLightOnly?.asset.src).toBe('light')
+  })
+
+  it('moves on when the compared ones are gone', async () => {
+    const only = { ...asset('dark'), language: 'ita' }
+    const result = await fetchLogoOnLight([asset('mid'), only], async (src) => {
+      if (src === 'mid') throw missing()
+      return Buffer.from(src)
+    })
+    expect(result?.asset.src).toBe('dark')
   })
 })

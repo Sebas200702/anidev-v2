@@ -1,12 +1,14 @@
 /* Design tokens: the swappable brand scale, the @theme tokens every
-   utility resolves through, and the light theme overrides. Motion tokens
-   live in motion.css. Imported by global.css. */
+   utility resolves through. Motion tokens live in motion.css. Imported by
+   global.css.
+
+   This is the stock dark look. Light mode, presets and custom themes
+   override these tokens at runtime with a style sheet built by
+   `@utils/theme`, which the layout puts after this one. */
 
 /* ─────────────────────────────────────────────────────────────────────────
    Brand palette — single source of truth
-   These 11 stops are the DEFAULT scale for the personal accent. To re-theme at
-   runtime, override these vars on :root; every semantic token below resolves
-   through them, so the whole UI follows the chosen accent.
+   These 11 stops are the DEFAULT scale for the personal accent.
    Note: the base anchors by luminance, so #1d6cff lands on stop 600.
    ──────────────────────────────────────────────────────────────────────── */
 :root {
@@ -44,6 +46,8 @@
   --color-neutral-200: #d1d1d1;
   --color-neutral-100: #e7e7e7;
   --color-neutral-50: #f6f6f6;
+  /* Plate under a company logo, drawn for paper: light in every theme. */
+  --color-logo-plate: #f6f6f6;
   --color-complementary: #1c1c1c;
 
   /* Brand scale → resolves to the swappable --brand-* vars above */
@@ -123,33 +127,40 @@
   --color-paper-edge: #d6d2c8;
 
   --radius-editorial: 2px;
-}
 
-.light {
-  color-scheme: light;
+  /* Dims a page behind a dialog or the edge of a photograph: dark in every
+     theme, unlike the neutral scale. */
+  --color-scrim: #121212;
 
-  /* Semantic surface tokens — light theme overrides */
-  --color-surface: var(--color-neutral-100);
-  --color-surface-raised: var(--color-complementary);
-  --color-surface-overlay: var(--color-neutral-200);
-  --color-on-surface: var(--color-neutral-950);
-  --color-on-surface-muted: var(--color-neutral-600);
-  --color-on-surface-subtle: var(--color-neutral-500);
-  --color-border: var(--color-neutral-300);
-  --color-border-strong: var(--color-neutral-300);
-  --color-focus: var(--brand-700);
-  --color-complementary: #ffffff;
-
-  /* Feedback accents — readable on light surfaces */
-  --color-success: #2e7d32;
-  --color-warning: #f57f17;
-  --color-danger: #c62828;
-
-  /* Editorial roles — brand-400 under neutral-50 text is 2.17:1 and as text on
-     #e7e7e7 is 1.90:1; brand-700 gives 5.83:1 and 5.09:1. */
-  --color-editorial-accent: var(--color-brand-700);
-  --color-editorial-ink: var(--color-brand-700);
-  --color-editorial-muted: var(--color-brand-500);
-  --color-editorial-surface: var(--color-surface-raised);
-  --color-editorial-border: var(--color-border);
+  /* Photographs melting into the page. The light scheme has its own
+     (`@utils/theme/light`), since a long fade to paper reads as fog. */
+  --fade-hero: linear-gradient(
+    to top in oklab,
+    var(--color-surface),
+    color-mix(in oklab, var(--color-surface) 70%, transparent) 50%,
+    transparent
+  );
+  --fade-slide-top: linear-gradient(
+    to bottom,
+    var(--color-surface),
+    transparent 60%
+  );
+  --fade-slide-bottom: linear-gradient(
+    to top,
+    var(--color-surface),
+    transparent 60%
+  );
+  --fade-slide-side: linear-gradient(
+    to right,
+    var(--color-surface) 35%,
+    transparent
+  );
+  /* Strength of the tinted art behind the top search result. */
+  --art-wash: 1;
+  --fade-ticket: linear-gradient(
+    to right in oklab,
+    color-mix(in oklab, var(--color-neutral-950) 25%, transparent),
+    color-mix(in oklab, var(--color-neutral-950) 55%, transparent) 60%,
+    var(--color-surface)
+  );
 }

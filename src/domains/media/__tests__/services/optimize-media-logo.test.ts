@@ -26,12 +26,14 @@ const {
   resolveMediaCandidates,
   fetchImageBuffer,
   readable,
+  onLight,
   largest,
 } = vi.hoisted(() => ({
   shouldCacheSpy: vi.fn(),
   resolveMediaCandidates: vi.fn(),
   fetchImageBuffer: vi.fn(),
   readable: vi.fn(),
+  onLight: vi.fn(),
   largest: vi.fn(),
 }))
 
@@ -55,6 +57,7 @@ vi.mock('@media/services/resolve-media', () => ({ resolveMediaCandidates }))
 vi.mock('@media/services/fetch-image-buffer', () => ({ fetchImageBuffer }))
 vi.mock('@media/services/readable-logo', () => ({
   fetchReadableLogoCached: readable,
+  fetchLogoOnLightCached: onLight,
 }))
 vi.mock('@media/services/largest-backdrop', () => ({
   fetchLargestBackdropCached: largest,
@@ -101,6 +104,19 @@ describe('optimizeMedia title logo', () => {
       expect(result.isPlaceholder).toBeUndefined()
     }
   )
+
+  it('picks and remembers another logo for a light surface', async () => {
+    const asset = { src: 'https://cdn/dark.png' }
+    resolveMediaCandidates.mockResolvedValue([asset])
+    onLight.mockResolvedValue({ asset, buffer: Buffer.from('d') })
+
+    await optimizeMedia(logoPath(), { surface: 'light' })
+
+    expect(readable).not.toHaveBeenCalled()
+    expect(onLight.mock.calls[0][0]).toBe(
+      'media:logo-pick:readable1:anime:1::on-light'
+    )
+  })
 
   it('fetches an explicit logo index as-is', async () => {
     resolveMediaCandidates.mockResolvedValue([{ src: 'https://cdn/2.png' }])

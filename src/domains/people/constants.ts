@@ -4,8 +4,14 @@
  * @module domains/people/constants
  */
 
-/** Normalized cast roles (the source mixes `MAIN` / `Main`, …). */
-export const CAST_ROLES = ['main', 'supporting', 'background'] as const
+/**
+ * Normalized cast roles (the source mixes `MAIN` / `Main`, …). One convention
+ * across the API: the stored casing (`Main`, `Supporting`, `Background`), the
+ * same as `/api/anime/:id/characters` and the search character cards.
+ */
+
+import { CACHE_VERSIONS } from '@lib/cache/versions'
+export const CAST_ROLES = ['Main', 'Supporting', 'Background'] as const
 
 /** Media of a staff credit or a character appearance. */
 export const PEOPLE_MEDIA = ['anime', 'manga'] as const
@@ -23,19 +29,19 @@ export const CHARACTER_SEARCH_MAX_TOKENS = 6
  * Cache view of the character search. Bump it whenever the result order or
  * shape changes, so cached pages from the previous rule are never served.
  */
-export const CHARACTER_SEARCH_CACHE_VIEW = 'search:v2'
+export const CHARACTER_SEARCH_CACHE_VIEW = `search:v${CACHE_VERSIONS.characterSearch}`
 
 /**
  * Cache view of the character browse total (no query text): it depends only
  * on the `role` / `language` filters, so every page and sort shares it.
  */
-export const CHARACTER_BROWSE_COUNT_CACHE_VIEW = 'browse-count'
+export const CHARACTER_BROWSE_COUNT_CACHE_VIEW = `browse-count:v${CACHE_VERSIONS.characterBrowseCount}`
 
 /**
  * Cache view of the person (staff) search. Bump it whenever the result order
  * or shape changes (`v2`: ranked by match closeness).
  */
-export const PERSON_SEARCH_CACHE_VIEW = 'search:v2'
+export const PERSON_SEARCH_CACHE_VIEW = `search:v${CACHE_VERSIONS.personSearch}`
 
 /**
  * First internal key of the legacy AniList-only characters
@@ -126,3 +132,9 @@ export const PEOPLE_SLUG_FALLBACK = {
   character: 'character',
   person: 'person',
 } as const
+
+/**
+ * Distinct catalog refs resolved per description. Refs beyond it stay
+ * external links, which bounds the lookup of a hostile or huge text.
+ */
+export const MAX_DESCRIPTION_LINK_REFS = 200

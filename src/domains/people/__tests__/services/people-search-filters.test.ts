@@ -88,11 +88,11 @@ describe('characterService.search filters', () => {
       sort: 'relevance',
     })
     await expectKey(
-      'people:character:search:v2:{"language":["English","Japanese"],"limit":20,"page":1,"role":["Main","Supporting"]}',
+      'people:character:search:v4:{"language":["English","Japanese"],"limit":20,"page":1,"role":["Main","Supporting"]}',
       0
     )
     expect((cache.withStaleCache.mock.calls[1][0] as { key: string }).key).toBe(
-      'people:character:browse-count:{"language":["English","Japanese"],"role":["Main","Supporting"]}'
+      'people:character:browse-count:v2:{"language":["English","Japanese"],"role":["Main","Supporting"]}'
     )
   })
 })
@@ -118,11 +118,11 @@ describe('personService.search filters', () => {
   it('keeps the plain search key and varies it by the filters', async () => {
     await personService.search({ query: 'ka', ...page })
     await expectKey(
-      'people:person:search:v2:{"limit":20,"page":1,"query":"ka"}'
+      'people:person:search:v3:{"limit":20,"page":1,"query":"ka"}'
     )
     await personService.search({ ...page, decade: 1980, sort: 'name' })
     await expectKey(
-      'people:person:search:v2:{"decade":1980,"limit":20,"page":1,"sort":"name"}'
+      'people:person:search:v3:{"decade":1980,"limit":20,"page":1,"sort":"name"}'
     )
   })
 })

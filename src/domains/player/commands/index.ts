@@ -5,6 +5,7 @@
  */
 export { addToQueue } from './add-to-queue'
 export { dispatch, resetTransport, setTransport } from './dispatch'
+export { prepareToPlay } from './prepare-to-play'
 export { playMangaChapter } from './play-manga'
 export { playMusic } from './play-music'
 export { playMusicList, queueMusicFollowing } from './play-music-list'

@@ -1,0 +1,127 @@
+---
+/**
+ * AccountMenu — header button of a signed-in user: their profile, the look of
+ * the site and signing out.
+ *
+ * @module shared/components/account-menu
+ * @remarks
+ * A native `<details>` disclosure that opens without JavaScript; `./script`
+ * closes it and signs out.
+ */
+import {
+  accountMenuEntries,
+  GUEST_NAME,
+  GUEST_NOTE,
+  guestAuthEntries,
+  guestMenuEntries,
+} from './entries'
+import {
+  IconAdjustments,
+  IconChevronDown,
+  IconLogin2,
+  IconLogout2,
+  IconMailCheck,
+  IconPalette,
+  IconUserEdit,
+  IconUserPlus,
+} from '@tabler/icons-react'
+
+interface Props {
+  /** Local profile of a visitor: no account, nothing to sign out of. */
+  guest?: boolean
+  name?: string
+  email?: string
+  /** Picture; without one the initials are shown. */
+  avatar?: string
+  /** Page to come back to after changing something. */
+  returnTo: string
+  /** Offers to verify the email. */
+  canVerifyEmail?: boolean
+}
+
+const { guest = false, avatar, returnTo, canVerifyEmail = false } = Astro.props
+const name = Astro.props.name ?? (guest ? GUEST_NAME : '')
+const email = guest ? GUEST_NOTE : (Astro.props.email ?? '')
+const initials = name
+  .split(/\s+/)
+  .slice(0, 2)
+  .map((part) => part.charAt(0).toUpperCase())
+  .join('')
+const ICONS = {
+  userEdit: IconUserEdit,
+  palette: IconPalette,
+  adjustments: IconAdjustments,
+  mailCheck: IconMailCheck,
+  login2: IconLogin2,
+  userPlus: IconUserPlus,
+}
+const toLinks = (entries: ReturnType<typeof guestMenuEntries>) =>
+  entries.map((entry) => ({
+    ...entry,
+    icon: ICONS[entry.icon],
+  }))
+const LINKS = toLinks(guest ? guestMenuEntries() : accountMenuEntries(returnTo, canVerifyEmail))
+const AUTH_LINKS = guest ? toLinks(guestAuthEntries(returnTo)) : []
+const ITEM =
+  'font-label text-on-surface hover:bg-surface-raised focus-visible:outline-focus flex min-h-11 w-full cursor-pointer items-center gap-3 px-4 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-wait disabled:opacity-50'
+---
+
+<details data-account-menu data-account-guest={guest ? '' : undefined} class="group/account relative">
+  <summary
+    aria-label={`Account — ${name}`}
+    class="border-border-strong text-on-surface-muted hover:border-on-surface hover:text-on-surface focus-visible:outline-focus rounded-editorial flex cursor-pointer list-none items-center gap-2 border-2 p-0.5 pr-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden"
+  >
+    <span
+      class="bg-editorial-accent text-on-brand grid size-7.5 place-items-center overflow-hidden rounded-full text-xs font-bold transition-[width,height] duration-300 group-data-[state=condensed]/header:size-6"
+    >
+      {avatar ? <img src={avatar} alt="" class="size-full object-cover" referrerpolicy="no-referrer" /> : initials}
+    </span>
+    <IconChevronDown
+      aria-hidden="true"
+      className="size-3.5 transition-transform group-open/account:rotate-180 motion-reduce:transition-none"
+    />
+  </summary>
+  <div
+    class="border-border-strong bg-surface rounded-editorial shadow-hard absolute top-full right-0 z-30 mt-2 w-[min(17rem,calc(100vw-2rem))] border"
+  >
+    <div class="border-border border-b px-4 py-3">
+      <p class="truncate font-bold">{name}</p>
+      <p class="text-on-surface-muted truncate font-sans text-sm">{email}</p>
+    </div>
+    <ul class="py-1">
+      {
+        LINKS.map(({ label, href, icon: LinkIcon }) => (
+          <li>
+            <a href={href} class={ITEM}>
+              <LinkIcon aria-hidden="true" className="text-on-surface-muted size-4.5" />
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="border-border border-t py-1">
+      {
+        guest ? (
+          AUTH_LINKS.map(({ label, href, icon: LinkIcon }) => (
+            <a href={href} data-astro-reload class={ITEM}>
+              <LinkIcon aria-hidden="true" className="text-on-surface-muted size-4.5" />
+              {label}
+            </a>
+          ))
+        ) : (
+          <button type="button" data-sign-out class={ITEM}>
+            <IconLogout2 aria-hidden="true" className="text-on-surface-muted size-4.5" />
+            <span data-sign-out-label aria-live="polite">Sign out</span>
+          </button>
+        )
+      }
+    </div>
+  </div>
+</details>
+
+<script>
+  import { initAccountMenu } from './script'
+
+  initAccountMenu()
+</script>

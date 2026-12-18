@@ -19,6 +19,12 @@ export const optionalSecret = z.preprocess(
 /** Optional URL: an empty string counts as unset. */
 export const optionalUrl = z.preprocess(emptyAsUnset, z.url().optional())
 
+/** Optional mail server: `smtp://` (STARTTLS) or `smtps://` (TLS). */
+export const optionalSmtpUrl = z.preprocess(
+  emptyAsUnset,
+  z.url({ protocol: /^smtps?$/ }).optional()
+)
+
 /**
  * String with a fallback used when the variable is unset or empty.
  *
@@ -52,4 +58,13 @@ export const STORAGE_KEYS = [
   'S3_ACCESS_KEY_ID',
   'S3_SECRET_ACCESS_KEY',
   'S3_PUBLIC_URL',
+] as const
+
+/** Pairs of variables that only work together. */
+export const PAIRED_KEYS = [
+  ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'],
+  ['DISCORD_CLIENT_ID', 'DISCORD_CLIENT_SECRET'],
+  ['TWITCH_CLIENT_ID', 'TWITCH_CLIENT_SECRET'],
+  ['GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET'],
+  ['SMTP_URL', 'EMAIL_FROM'],
 ] as const

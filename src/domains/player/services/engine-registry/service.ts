@@ -26,7 +26,17 @@ export const defaultEngineLoaders: EngineLoaders = {
     const { YouTubeEngine, createBrowserEnvironment } = await import(
       '@player/engines/youtube'
     )
-    return new YouTubeEngine(createBrowserEnvironment())
+    const { getEmbedScale } = await import('@player/engines/audio-chain/gain')
+    const { playerStore } = await import(
+      '@player/stores/use-player-store/store'
+    )
+    const engine = new YouTubeEngine(createBrowserEnvironment(), () =>
+      getEmbedScale(playerStore.getState().prefs.audio)
+    )
+    playerStore.subscribe((state, previous) => {
+      if (state.prefs.audio !== previous.prefs.audio) engine.refreshVolume()
+    })
+    return engine
   },
   manga: async () =>
     (await import('@player/engines/manga/factory')).createMangaEngine(),

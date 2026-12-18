@@ -67,7 +67,7 @@ describe('searchProducersRepository', () => {
     expect(sql).toContain('WHERE NOT ct.is_magazine')
     // manga_producer appears only in the title classification
     expect(sql.match(/manga_producer/g)).toHaveLength(1)
-    expect(sql).toContain('t.title ILIKE')
+    expect(sql).toContain('search_fold(t.title) LIKE')
     expect(sql).toMatch(
       /ORDER BY rk\.match_tier asc, w\.works desc nulls last, rk\.match_similarity desc, length\(n\.title\) asc, p\.mal_id asc/
     )

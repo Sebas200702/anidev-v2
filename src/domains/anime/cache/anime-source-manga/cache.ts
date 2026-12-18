@@ -5,6 +5,7 @@
  */
 import { cacheGet, cacheSet } from '@lib/cache'
 import { CacheTtl } from '@lib/cache/config'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 /** Cached lookup result; `mangaId: null` remembers "no source manga". */
 export interface AnimeSourceMangaEntry {
@@ -24,7 +25,7 @@ export interface AnimeSourceMangaEntry {
 export const animeSourceMangaCache = {
   /** Returns the cache key of one anime. */
   key(malId: number) {
-    return `anime:source-manga:v2:${malId}`
+    return `anime:source-manga:v${CACHE_VERSIONS.animeSourceManga}:${malId}`
   },
 
   /** Reads the entry, or `null` on a miss. */

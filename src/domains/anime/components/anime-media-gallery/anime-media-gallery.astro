@@ -4,16 +4,15 @@
  *
  * @module domains/anime/components/anime-media-gallery
  * @remarks
- * Bento grid (2 → 4 columns, fixed row height, `grid-flow-dense`): the
- * featured item is 2×2, posters tall, banners/videos wide — shapes come from
- * {@link buildBentoTiles}. Image tiles open the shared image viewer; videos
- * open the trailer externally. Filter chips (All, Posters, Backgrounds,
+ * Used by the anime and the manga pages. Bento grid (2 → 4 columns, fixed row
+ * height, `grid-flow-dense`) that mixes a wide hero, large and small covers
+ * and wide banners — shapes come from {@link buildBentoTiles}. Image tiles open the shared image viewer; videos
+ * open the trailer externally. Filter chips (All, Posters, Covers, Backgrounds,
  * Banners, Art & logos, Videos) only appear in the full gallery (no `limit`)
  * and only for types that have items.
  * `limit` trims the grid (Overview summary) and `viewAllHref` links to the
- * full gallery. Without `limit` every tile is rendered but revealed in pages
- * of {@link MEDIA_PAGE_SIZE} (hidden tiles fetch no image) behind a
- * "Show more" button.
+ * full gallery. Without `limit` every tile shows; images load as they near
+ * the viewport.
  *
  * @example
  * ```astro
@@ -23,16 +22,15 @@
  */
 import ImageViewer from '@components/image-viewer/image-viewer.astro'
 import { DetailSection } from '@anime/components/detail-section'
-import type { AnimeMediaItem } from '@anime/types'
 import { buildBentoTiles } from './bento'
 import { getGalleryFilters } from './helpers'
 import MediaTile from './media-tile.astro'
-import { MEDIA_PAGE_SIZE, VIEWER_GROUP } from './constants'
-import { assignPages } from './pages'
+import { PREVIEW_TILES, VIEWER_GROUP } from './constants'
+import type { GalleryItem } from './types'
 
 interface Props {
-  media: AnimeMediaItem[]
-  /** Anime title, for tile labels. */
+  media: GalleryItem[]
+  /** Work title, for tile labels. */
   title: string
   /** Image shown behind video tiles (they carry no thumbnail). */
   backdropUrl: string
@@ -49,13 +47,6 @@ const { media, title, backdropUrl, limit, viewAllHref, trailerYoutubeId } =
 const tiles = buildBentoTiles(media, limit)
 // A summary (`limit`) is too short to filter: chips belong to the full gallery.
 const filters = limit ? [] : getGalleryFilters(tiles.map(({ item }) => item))
-const pages = limit
-  ? tiles.map(() => 1)
-  : assignPages(
-      tiles.map(({ shape }) => shape),
-      MEDIA_PAGE_SIZE
-    )
-const hiddenCount = pages.filter((page) => page > 1).length
 ---
 
 <script>
@@ -68,7 +59,7 @@ const hiddenCount = pages.filter((page) => page > 1).length
   })
 </script>
 
-<div data-media-gallery data-page-size={MEDIA_PAGE_SIZE}>
+<div data-media-gallery>
   <DetailSection
     id="media"
     title="Media gallery"
@@ -84,10 +75,10 @@ const hiddenCount = pages.filter((page) => page > 1).length
                 type="button"
                 data-media-filter={id}
                 aria-pressed={id === 'all' ? 'true' : 'false'}
-                class="font-label border-border-strong text-on-surface-muted hover:text-on-surface aria-pressed:bg-editorial-accent aria-pressed:text-on-surface aria-pressed:border-editorial-accent rounded-editorial focus-visible:outline-focus min-h-11 cursor-pointer border-2 px-4 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
+                class="font-label border-border-strong text-on-surface-muted hover:text-on-surface aria-pressed:bg-editorial-accent aria-pressed:text-on-brand aria-pressed:border-editorial-accent rounded-editorial focus-visible:outline-focus min-h-11 cursor-pointer border-2 px-4 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 {label}
-                <span class="text-on-surface-subtle ml-1 font-normal">
+                <span class="text-on-surface-subtle in-aria-pressed:text-on-brand/80 ml-1 font-normal">
                   {count}
                 </span>
               </button>
@@ -106,20 +97,12 @@ const hiddenCount = pages.filter((page) => page > 1).length
             shape={shape}
             title={title}
             backdropUrl={backdropUrl}
-            page={pages[index]}
+            hasPreview={index < PREVIEW_TILES}
             trailerYoutubeId={trailerYoutubeId}
           />
         ))
       }
     </ul>
-    <button
-      type="button"
-      data-media-more
-      hidden={hiddenCount === 0}
-      class="button-secondary mx-auto mt-6 flex min-h-11.5"
-    >
-      Show more <span data-media-remaining>({hiddenCount})</span>
-    </button>
   </DetailSection>
   <ImageViewer group={VIEWER_GROUP} />
 </div>

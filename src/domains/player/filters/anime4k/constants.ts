@@ -10,6 +10,8 @@ export const ANIME4K_PASS_IDS = [
   'anime4k-upscale-s',
   'anime4k-restore-m',
   'anime4k-upscale-m',
+  'anime4k-restore-soft-s',
+  'anime4k-restore-soft-m',
 ] as const
 
 /** Where the vendored shaders come from; keep in sync with `vendor/`. */
@@ -24,6 +26,8 @@ export const ANIME4K_SOURCE = {
     'anime4k-upscale-s': 'glsl/Upscale/Anime4K_Upscale_CNN_x2_S.glsl',
     'anime4k-restore-m': 'glsl/Restore/Anime4K_Restore_CNN_M.glsl',
     'anime4k-upscale-m': 'glsl/Upscale/Anime4K_Upscale_CNN_x2_M.glsl',
+    'anime4k-restore-soft-s': 'glsl/Restore/Anime4K_Restore_CNN_Soft_S.glsl',
+    'anime4k-restore-soft-m': 'glsl/Restore/Anime4K_Restore_CNN_Soft_M.glsl',
   },
 } as const
 

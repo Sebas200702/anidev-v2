@@ -9,8 +9,12 @@
  * via an in-flight singleflight map keyed by `${malId}:${episodeNumber}`.
  * Never throws: disabled config, network failures, non-2xx responses, and
  * timeouts return `{ resolved: false, complete: true }` cleanly so episode detail responses never crash.
+ * Each failure (and a complete-but-empty answer) is logged at `warn` with
+ * `{ malId, episodeNumber, mode, reason }` — never the secret or the payload —
+ * so a dead scraper tunnel is visible instead of silent.
  */
 import { env } from '@config/env'
+import { logger } from '@utils/logger-util'
 import {
   parseScrapedSources,
   parseScrapedSubtitles,
@@ -46,6 +50,15 @@ const FAILED_RESOLVE: ResolveEpisodeResult = {
   complete: true,
   sources: [],
   subtitles: [],
+}
+
+type ResolveFailureReason = 'timeout' | 'network' | 'empty' | `http_${number}`
+
+const warnResolve = (
+  fields: { malId: number; episodeNumber: number; mode: string },
+  reason: ResolveFailureReason
+): void => {
+  logger.warn({ ...fields, reason }, 'Provider resolve failed')
 }
 
 const inFlight = new Map<string, Promise<ResolveEpisodeResult>>()
@@ -86,6 +99,11 @@ export const providerClient = {
       headers.Authorization = `Bearer ${env.PROVIDER_SERVICE_SECRET}`
     }
 
+    const logFields = {
+      malId: input.malId,
+      episodeNumber: input.episodeNumber,
+      mode,
+    }
     const requestPromise = (async (): Promise<ResolveEpisodeResult> => {
       try {
         const response = await fetch(url, {
@@ -102,20 +120,31 @@ export const providerClient = {
             env.PROVIDER_SERVICE_TIMEOUT_MS ?? DEFAULT_RESOLVE_TIMEOUT_MS
           ),
         })
-        if (!response.ok) return FAILED_RESOLVE
+        if (!response.ok) {
+          warnResolve(logFields, `http_${response.status}`)
+          return FAILED_RESOLVE
+        }
         const payload = (await response.json()) as {
           resolved?: unknown
           complete?: unknown
           sources?: unknown
           subtitles?: unknown
         }
-        return {
+        const result = {
           resolved: payload?.resolved === true,
           complete: payload?.complete !== false,
           sources: parseScrapedSources(payload?.sources),
           subtitles: parseScrapedSubtitles(payload?.subtitles),
         }
-      } catch {
+        if (result.complete && !result.sources.length) {
+          warnResolve(logFields, 'empty')
+        }
+        return result
+      } catch (error) {
+        const isTimeout =
+          error instanceof Error &&
+          (error.name === 'TimeoutError' || error.name === 'AbortError')
+        warnResolve(logFields, isTimeout ? 'timeout' : 'network')
         return FAILED_RESOLVE
       }
     })().finally(() => {

@@ -1,23 +1,27 @@
 /**
- * Edge caching of anonymous catalog HTML.
+ * Edge caching of catalog HTML and private no-store for authenticated non-catalog HTML.
  *
  * @module middleware/html-cache/service
  * @remarks
- * Cloudflare only caches these paths for requests without a session cookie
- * and defers to the origin `Cache-Control`, so this header is the single
- * switch. Manga pages are skipped when the language cookie is sent.
- * Authenticated requests, non-`GET`, non-`200`, non-HTML responses and
- * responses that already carry a `Cache-Control` are returned untouched.
+ * Catalog HTML is 100% user-independent — shared across anonymous and signed-in
+ * visitors while user UI hydrates on the client. Cloudflare defers to the origin
+ * `Cache-Control`, so this header is the single switch. Manga detail pages are
+ * skipped when the language cookie is sent. Non-catalog authenticated HTML
+ * responses without an explicit `Cache-Control` are stamped with
+ * `private, no-store`. Non-HTML responses and responses that already carry a
+ * `Cache-Control` are returned untouched.
  */
-import { PUBLIC_CACHE_PROFILES, applyPublicCache } from '@http/public-cache'
+import { applyPublicCache } from '@http/public-cache'
 import type { PublicCacheProfile } from '@http/public-cache'
 import {
-  CATALOG_HTML_PROFILE_NAME,
+  CATALOG_HTML_CACHE_PROFILE,
   CATALOG_HTML_ROOTS,
   HOME_HTML_CACHE_PROFILE,
   HOME_PATH,
   MANGA_DETAIL_PATH,
   MANGA_VARY_COOKIE,
+  PRIVATE_HTML_CACHE_CONTROL,
+  STATIC_PAGE_PATHS,
 } from './constants'
 import type { HtmlCacheRequest } from './types'
 
@@ -31,6 +35,16 @@ const hasCookie = (cookieHeader: string | null | undefined, name: string) =>
     ?.split(';')
     .some((pair) => pair.split('=', 1)[0].trim() === name) ?? false
 
+const applyPrivateNoStore = (response: Response): Response => {
+  const headers = new Headers(response.headers)
+  headers.set('Cache-Control', PRIVATE_HTML_CACHE_CONTROL)
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  })
+}
+
 /**
  * Picks the cache profile for a path.
  *
@@ -41,17 +55,43 @@ export const resolveHtmlCacheProfile = (
   pathname: string
 ): PublicCacheProfile | undefined => {
   if (pathname === HOME_PATH) return HOME_HTML_CACHE_PROFILE
+  if ((STATIC_PAGE_PATHS as readonly string[]).includes(pathname)) {
+    return CATALOG_HTML_CACHE_PROFILE
+  }
   if (isCatalogPath(pathname)) {
-    return PUBLIC_CACHE_PROFILES[CATALOG_HTML_PROFILE_NAME]
+    return CATALOG_HTML_CACHE_PROFILE
   }
   if (MANGA_DETAIL_PATH.test(pathname)) {
-    return PUBLIC_CACHE_PROFILES[CATALOG_HTML_PROFILE_NAME]
+    return CATALOG_HTML_CACHE_PROFILE
   }
   return undefined
 }
 
 /**
- * Stamps public cache headers on an anonymous catalog HTML response.
+ * Checks whether a request targets edge-cacheable catalog HTML.
+ *
+ * @param pathname - Request pathname
+ * @param cookieHeader - Raw `Cookie` header, used to detect vary cookies
+ * @returns `true` when the path has a cache profile and no vary cookie applies
+ */
+export const isCacheableHtmlRequest = (
+  pathname: string,
+  cookieHeader?: string | null
+): boolean => {
+  if (!resolveHtmlCacheProfile(pathname)) return false
+  if (
+    MANGA_DETAIL_PATH.test(pathname) &&
+    hasCookie(cookieHeader, MANGA_VARY_COOKIE)
+  ) {
+    return false
+  }
+  return true
+}
+
+/**
+ * Stamps public cache headers on catalog HTML responses (shared across
+ * anonymous and signed-in visitors), or `private, no-store` on authenticated
+ * non-catalog HTML responses.
  *
  * @param response - Downstream response (any type is passed through)
  * @param request - Method, pathname, auth cookie flag and cookie header
@@ -62,20 +102,18 @@ export const applyHtmlCache = <T>(
   { method, pathname, hasAuthCookie, cookieHeader }: HtmlCacheRequest
 ): T => {
   if (!(response instanceof Response)) return response
-  if (method !== 'GET' || hasAuthCookie || response.status !== 200) {
-    return response
-  }
   if (response.headers.has('Cache-Control')) return response
   if (!response.headers.get('content-type')?.includes('text/html')) {
     return response
   }
-  const profile = resolveHtmlCacheProfile(pathname)
-  if (!profile) return response
-  if (
-    MANGA_DETAIL_PATH.test(pathname) &&
-    hasCookie(cookieHeader, MANGA_VARY_COOKIE)
-  ) {
-    return response
+  if (method === 'GET' && response.status === 200) {
+    const profile = resolveHtmlCacheProfile(pathname)
+    if (profile && isCacheableHtmlRequest(pathname, cookieHeader)) {
+      return applyPublicCache(response, profile) as T
+    }
   }
-  return applyPublicCache(response, profile) as T
+  if (hasAuthCookie) {
+    return applyPrivateNoStore(response) as T
+  }
+  return response
 }

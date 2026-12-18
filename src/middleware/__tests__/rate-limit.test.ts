@@ -68,6 +68,16 @@ describe('resolveRateLimit', () => {
     expect(resolveRateLimit('/api/health/readiness', '1.2.3.4')).toBeNull()
   })
 
+  it('gives /og only the high request ceiling, like /media', () => {
+    expect(resolveRateLimit('/og/anime/1.png', '1.2.3.4')).toEqual(
+      resolveRateLimit('/media/x', '1.2.3.4')
+    )
+    expect(resolveRateLimit('/og/anime/1.png', '1.2.3.4')).toEqual({
+      keys: ['rl:media-hit:1.2.3.4'],
+      limit: expect.any(Number),
+    })
+  })
+
   it('gives /media only the high request ceiling, never the miss budget', () => {
     expect(resolveRateLimit('/media/x', '1.2.3.4')).toEqual({
       keys: ['rl:media-hit:1.2.3.4'],

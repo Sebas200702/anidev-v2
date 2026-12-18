@@ -12,6 +12,9 @@ vi.mock('@components/image-viewer/download', () => ({
 vi.mock('@components/image-viewer/gestures', () => ({
   bindGestures: vi.fn(),
 }))
+vi.mock('@components/image-viewer/slider', () => ({
+  createSlider: () => ({ drag: vi.fn(), release: vi.fn(), slide: vi.fn() }),
+}))
 vi.mock('@components/image-viewer/refs', () => ({
   getViewerRefs: vi.fn(),
 }))
@@ -76,6 +79,7 @@ const setup = (list: ViewerItem[] = items, index = 0) => {
     onerror: undefined as undefined | (() => void),
     toggleAttribute: vi.fn(),
     removeAttribute: vi.fn(),
+    hasAttribute: () => false,
   }
   const refs = {
     frame: { dataset: {} as Record<string, string> },

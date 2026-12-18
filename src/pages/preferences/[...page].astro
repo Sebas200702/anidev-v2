@@ -1,0 +1,53 @@
+---
+/**
+ * Preferences, one address per page; `/preferences` alone is the index.
+ *
+ * @module pages/preferences/[...page]
+ * @remarks
+ * Public: a visitor keeps the settings in the browser.
+ */
+import { config } from '@config/index'
+import Base from '@layouts/base-layout.astro'
+import { findSettingsPage, SETTINGS_CATEGORIES } from '@settings/catalog'
+import { DataPanel } from '@settings/components/data-panel'
+import { PrivacyPanel } from '@settings/components/privacy-panel'
+import { loadGuestProfile } from '@settings/components/profile-panel/guest'
+import { ProfilePanel } from '@settings/components/profile-panel'
+import { SecurityPanel } from '@settings/components/security-panel'
+import { SettingsPage } from '@settings/components/settings-page'
+import { ShortcutsPanel } from '@settings/components/shortcuts-panel'
+import { ThemePanel } from '@settings/components/theme-panel'
+import { loadPanel } from '@settings/services/settings-panel'
+
+const { page: slug } = Astro.params
+const { user } = Astro.locals
+const found = slug ? findSettingsPage(slug) : undefined
+if (slug && !found) return Astro.redirect('/preferences')
+
+const first = SETTINGS_CATEGORIES[0]
+const { category, page } = found ?? { category: first, page: first.pages[0] }
+const panel = await loadPanel(page.panel, Astro.locals, Astro.request.headers)
+// A visitor has no profile to load, but the pictures of the gallery are theirs too.
+const guestProfile = page.panel === 'profile' && !user ? await loadGuestProfile() : undefined
+Astro.response.headers.set('Cache-Control', 'private, no-store')
+---
+
+<Base
+  title={`${page.title} · Preferences - AniDev`}
+  description="Make AniDev look, sound and play the way you like."
+  imageUrl={config.baseImage}
+  url={Astro.url.pathname}
+  noIndex
+>
+  <SettingsPage page={page} category={category.title} isSignedIn={Boolean(user)} isIndex={!slug}>
+    <Fragment slot="panel">
+      {panel?.kind === 'theme' && <ThemePanel {...panel.props} />}
+      {panel?.kind === 'profile' && <ProfilePanel {...panel.props} />}
+      {guestProfile && <ProfilePanel {...guestProfile} />}
+      {panel?.kind === 'security' && <SecurityPanel {...panel.props} />}
+      {panel?.kind === 'privacy' && <PrivacyPanel {...panel.props} />}
+      {panel?.kind === 'shortcuts' && <ShortcutsPanel />}
+      {panel?.kind === 'data' && <DataPanel {...panel.props} />}
+    </Fragment>
+  </SettingsPage>
+</Base>

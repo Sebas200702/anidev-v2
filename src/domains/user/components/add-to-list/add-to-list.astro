@@ -7,8 +7,9 @@
  * Presentational: the page route resolves the session and the current entry
  * and passes them down. Authenticated viewers get a status `<select>` and a
  * submit button wired to `PUT/DELETE /api/user/lists` by a plain script;
- * anonymous viewers get a muted primary control that reveals a sign-in note
- * (no login page exists yet, so nothing navigates).
+ * anonymous viewers get a link to the sign-in page, which comes back here.
+ * `variant="menu"` swaps the boxed buttons for menu rows matching the "Queue"
+ * item of `AddToMenu`.
  *
  * @example
  * ```astro
@@ -21,23 +22,32 @@ import ListForm from './list-form.astro'
 import SignInPrompt from './sign-in-prompt.astro'
 import type { AddToListProps as Props } from './types'
 
-const { malId, isAuthenticated, entry } = Astro.props as Props
+const { malId, isAuthenticated, entry, variant = 'default' } = Astro.props as Props
 ---
 
 <script>
+  import { mountOnPage } from '@utils/mount-on-page'
   import { initAddToList } from './script'
 
-  let dispose = initAddToList()
-  document.addEventListener('astro:page-load', () => {
-    dispose()
-    dispose = initAddToList()
-  })
+  mountOnPage('[data-add-to-list-root]', initAddToList)
 </script>
 
-{
-  isAuthenticated ? (
-    <ListForm malId={malId} entry={entry} />
-  ) : (
-    <SignInPrompt malId={malId} />
-  )
-}
+<div
+  class="contents"
+  data-add-to-list-root
+  data-mal-id={malId}
+  data-variant={variant}
+>
+  {
+    isAuthenticated ? (
+      <ListForm malId={malId} entry={entry} variant={variant} />
+    ) : (
+      <>
+        <SignInPrompt variant={variant} />
+        <template data-add-to-list-form-template>
+          <ListForm malId={malId} entry={null} variant={variant} />
+        </template>
+      </>
+    )
+  }
+</div>

@@ -29,6 +29,19 @@ const isTooSmall = (
   (width < min.width || height < min.height)
 
 /**
+ * Keeps the backgrounds without a printed title when there are any.
+ *
+ * @remarks
+ * A language on a background means it has text on it, usually the logo, and
+ * the repository lists English first. Every consumer writes its own title on
+ * top, so those only serve as a fallback.
+ */
+const preferClean = (assets: MediaAsset[]): MediaAsset[] => {
+  const clean = assets.filter(({ language }) => !language)
+  return clean.length > 0 ? clean : assets
+}
+
+/**
  * Lists every variant worth rotating, in preference order.
  *
  * @remarks
@@ -36,6 +49,7 @@ const isTooSmall = (
  * mirrors how `/media/...` filters by size and source, so the URL built from
  * it serves exactly that variant. An empty result means nothing passed the
  * floor and the caller should fall back to its single best asset.
+ * Backgrounds go through {@link preferClean}.
  *
  * @param media - Every asset of the anime, in repository order
  * @param types - Media types to draw from, best first
@@ -50,9 +64,9 @@ export const listArtworkCandidates = (
   types
     .flatMap((type) => {
       const ofType = media.filter((asset) => asset.mediaType === type)
-      return ofType
-        .filter((asset) => !isTooSmall(asset, min))
-        .map((asset) => ({
+      const bigEnough = ofType.filter((asset) => !isTooSmall(asset, min))
+      return (type === 'background' ? preferClean(bigEnough) : bigEnough).map(
+        (asset) => ({
           type,
           asset,
           index:
@@ -63,6 +77,7 @@ export const listArtworkCandidates = (
                   detectMediaSource(other.src) === detectMediaSource(asset.src)
               )
               .indexOf(asset) + 1,
-        }))
+        })
+      )
     })
     .slice(0, ARTWORK_POOL_LIMIT)

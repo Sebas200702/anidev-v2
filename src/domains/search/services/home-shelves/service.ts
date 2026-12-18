@@ -13,7 +13,7 @@ import { mangaShelfService } from '@manga/services/manga-shelf'
 import { musicShelfService } from '@music/services/music-shelf'
 import { HOME_SHELF_LAYOUT, type HomeShelfKind } from '@utils/home-shelf'
 import type { RandomSource } from '@utils/random'
-import type { AnyHomeShelf } from './types'
+import type { AnyHomeShelf, LoadedHomeShelf } from './types'
 
 const loaders: Record<
   HomeShelfKind,
@@ -32,11 +32,12 @@ export const homeShelvesService = {
    * Draws and loads every home shelf.
    *
    * @param random - Uniform source (default `Math.random`)
-   * @returns The loaded shelves, in layout order, without empty or failed ones
+   * @returns The loaded shelves, in layout order, without empty or failed ones;
+   * each carries its `slot` in the layout
    */
   async getShelves(
     random: RandomSource = Math.random
-  ): Promise<AnyHomeShelf[]> {
+  ): Promise<LoadedHomeShelf[]> {
     const used = new Map<HomeShelfKind, Set<string>>()
     const getUsedSet = (kind: HomeShelfKind) =>
       used.get(kind) ?? used.set(kind, new Set()).get(kind) ?? new Set()
@@ -44,9 +45,9 @@ export const homeShelvesService = {
     const results = await Promise.allSettled(
       HOME_SHELF_LAYOUT.map((kind) => loaders[kind](random, getUsedSet(kind)))
     )
-    return results.flatMap((result) =>
+    return results.flatMap((result, slot) =>
       result.status === 'fulfilled' && result.value.items.length !== 0
-        ? [result.value]
+        ? [{ ...result.value, slot }]
         : []
     )
   },

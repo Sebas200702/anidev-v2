@@ -5,4 +5,4 @@
  */
 export { PREFS_SECTIONS, SHORTCUT_GROUPS } from './constants'
 export type { PrefsSection, PrefsSectionId, ShortcutRow } from './constants'
-export { resetSection } from './util'
+export { formatKey, getRowKeys, resetSection } from './util'

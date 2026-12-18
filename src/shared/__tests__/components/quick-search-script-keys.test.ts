@@ -25,6 +25,10 @@ const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
   search: vi.fn(),
   setActiveRow: vi.fn(),
+  searchKey: '/',
+}))
+vi.mock('@components/quick-search/search-key', () => ({
+  getSearchKey: () => mocks.searchKey,
 }))
 vi.mock('@components/modal/script', () => ({ openModal: mocks.openModal }))
 vi.mock('astro:transitions/client', () => ({ navigate: mocks.navigate }))
@@ -75,6 +79,7 @@ beforeAll(() => initQuickSearch())
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mocks.searchKey = '/'
   state.active = -1
   state.scope = 'all'
   window.sessionStorage.clear()
@@ -107,6 +112,17 @@ describe('quick-search keyboard', () => {
     press(document.body, '/', { ctrlKey: true })
     press(document.body, 'k')
     expect(mocks.openModal).not.toHaveBeenCalled()
+  })
+
+  it('opens on the key chosen for it, not on "/" any more', () => {
+    mocks.searchKey = 'q'
+    mount(false)
+    press(document.body, '/')
+    expect(mocks.openModal).not.toHaveBeenCalled()
+    press(document.querySelector('textarea') as Element, 'q')
+    expect(mocks.openModal).not.toHaveBeenCalled()
+    press(document.body, 'q')
+    expect(mocks.openModal).toHaveBeenCalledOnce()
   })
 
   it('ignores keys aimed outside the input of an open dialog', () => {

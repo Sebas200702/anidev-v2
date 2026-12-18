@@ -4,3 +4,4 @@
  * @module domains/user/repositories/profile-gallery
  */
 export * from './repository'
+export { profileGalleryCastRepository } from './cast-repository'

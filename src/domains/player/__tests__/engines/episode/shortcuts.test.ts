@@ -20,7 +20,8 @@ const press = (key: string, extra: Partial<KeyLike> = {}) =>
 describe('episode shortcuts', () => {
   it('maps the documented keys', () => {
     expect(press(' ')).toEqual({ type: 'toggle' })
-    expect(press('k')).toEqual({ type: 'toggle' })
+    expect(press('k')).toBeUndefined()
+    expect(press('/')).toBeUndefined()
     expect(press('j')).toEqual({ type: 'seek-by', seconds: -10 })
     expect(press('l')).toEqual({ type: 'seek-by', seconds: 10 })
     expect(press('ArrowLeft')).toEqual({ type: 'seek-by', seconds: -5 })
@@ -36,21 +37,21 @@ describe('episode shortcuts', () => {
   it('never fires inside inputs or outside the player', () => {
     const input = { tagName: 'INPUT', closest: () => ({}) }
     const editable = { isContentEditable: true, closest: () => ({}) }
-    expect(press('k', { target: input })).toBeUndefined()
-    expect(press('k', { target: editable })).toBeUndefined()
-    expect(press('k', { target: { closest: () => null } })).toBeUndefined()
-    expect(press('k', { target: {} })).toBeUndefined()
+    expect(press('m', { target: input })).toBeUndefined()
+    expect(press('m', { target: editable })).toBeUndefined()
+    expect(press('m', { target: { closest: () => null } })).toBeUndefined()
+    expect(press('m', { target: {} })).toBeUndefined()
   })
 
   it('leaves chords and keys a control already handled', () => {
-    expect(press('k', { ctrlKey: true })).toBeUndefined()
+    expect(press('m', { ctrlKey: true })).toBeUndefined()
     expect(press('ArrowRight', { defaultPrevented: true })).toBeUndefined()
   })
 
   it('lets a focused button keep Space', () => {
     const button = { tagName: 'BUTTON', closest: () => ({}) }
     expect(press(' ', { target: button })).toBeUndefined()
-    expect(press('k', { target: button })).toEqual({ type: 'toggle' })
+    expect(press('m', { target: button })).toEqual({ type: 'mute' })
   })
 })
 

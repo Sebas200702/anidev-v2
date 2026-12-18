@@ -10,6 +10,7 @@
  * preference (E1). Episode-only actions reach the engine through
  * `episodeControls`; the UI reads `episodeSessionStore`.
  */
+import { sharedAudioChain } from '@player/engines/audio-chain/shared-chain'
 import { sourcesExhausted } from '@player/errors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type {
@@ -25,11 +26,13 @@ import { CAPABILITIES } from './capabilities'
 import type { EpisodeContext } from './context'
 import { createSourceDriver } from './driver'
 import { createFailover, createFailureReporter } from './failover'
+import { askLanguage } from './language-choice'
 import { createEpisodeControls } from './episode-controls'
 import { candidatesOf } from './selection'
 import { loadEpisode } from './load-episode'
 import { patchSession, resetSession, setEpisodeControls } from './session'
 import { castTargetOf } from './cast-target'
+import { createVideoAudio } from './audio-route'
 import { createVideoElement, readSnapshot } from './video'
 import { bindVideoEvents } from './video-events'
 import type { EpisodeEngineDeps } from './deps'
@@ -40,6 +43,7 @@ export const createEpisodeEngine = (
 ): MediaEngine<EpisodeItem> => {
   const video = (deps.createVideo ?? createVideoElement)()
   const store = deps.store ?? playerStore
+  const sound = createVideoAudio(video, deps.chain ?? sharedAudioChain)
   const listeners = new Set<(event: EngineEvent) => void>()
   const emit = (event: EngineEvent) => {
     for (const listener of listeners) listener(event)
@@ -87,27 +91,31 @@ export const createEpisodeEngine = (
   const controls = createEpisodeControls(ctx, store, emit)
   const unbind = bindVideoEvents(ctx, emit, store)
   setEpisodeControls(controls.public)
+  ctx.selectLanguage = controls.public.selectLanguage
+  ctx.autoSelectLanguage = controls.autoSelectLanguage
+  ctx.askLanguage = () =>
+    void askLanguage(ctx, store.getState().prefs.language, (key) =>
+      controls.public.selectLanguage(key)
+    )
 
   return {
     kind: 'episode',
     capabilities: CAPABILITIES,
     load: (item: EpisodeItem, options: EngineLoadOptions) =>
       loadEpisode(ctx, emit, deps, item, options),
-    play() {
+    async play() {
+      await sound.connect()
       if (!ctx.isHeldForChoice) return video.play()
       // Ask-to-resume: stay paused at the saved position until the viewer
       // answers the card; the store then reads paused from the element.
       ctx.isHeldForChoice = false
       setTimeout(() => emit({ type: 'statuschange' }), 0)
-      return Promise.resolve()
     },
     pause: () => video.pause(),
     seek(seconds) {
       video.currentTime = seconds
     },
-    setVolume(volume) {
-      video.volume = volume
-    },
+    setVolume: sound.setVolume,
     setRate: controls.public.setRate,
     getSnapshot: () => readSnapshot(video, ctx.isLoading),
     castTarget: () => castTargetOf(ctx),

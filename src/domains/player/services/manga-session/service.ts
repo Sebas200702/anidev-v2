@@ -13,7 +13,15 @@ import type { PageAnimation } from '@player/utils/manga-animation'
 import type { VisualSettings } from '@player/utils/manga-visual'
 import type { FitMode } from '@player/utils/manga-zoom'
 import { refreshChapterContext } from './context'
-import { loadLanguage, loadPrefs, savePrefs } from './prefs'
+import { mangaLanguageSetting } from '@player/services/language-setting'
+import {
+  loadLanguage,
+  loadPrefs,
+  loadReading,
+  onPrefsChange,
+  saveReading,
+  savePrefs,
+} from './prefs'
 import { switchSessionLanguage } from './switch-language'
 import { createSessionStore } from './store'
 import type { SessionStore } from './store'
@@ -50,6 +58,8 @@ export interface MangaSession {
   bind(engine: MangaReaderEngine): () => void
   /** Language the reader chose for a manga (engine factory hook). */
   getPreferredLanguage(mangaId: string): string | undefined
+  /** Layout the reader chose for a manga (engine factory hook). */
+  getTitleReading(mangaId: string): ReadingState | undefined
 }
 
 /** Creates a session; nothing is followed until `bind`. */
@@ -79,6 +89,12 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
     void refreshChapterContext(deps, store, engine, ref.language, ref.chapterId)
   }
 
+  onPrefsChange(deps.storage, ({ reading, ...prefs }) => {
+    chosenReading = reading
+    store.setState(prefs)
+    if (reading) engine?.setReading(reading)
+  })
+
   const savePreference = (change: Partial<MangaSessionState>) => {
     store.setState(change)
     const { fit, animation, visual } = store.getState()
@@ -106,6 +122,8 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
       engine?.setReading(change)
       if (!engine) return
       chosenReading = engine.reading.state
+      const mangaId = engine.getRef()?.mangaId
+      if (mangaId) saveReading(mangaId, chosenReading, deps.storage)
       savePreference({})
     },
     switchLanguage: (language) =>
@@ -132,7 +150,9 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
   return {
     store,
     controls,
-    getPreferredLanguage: (mangaId) => loadLanguage(mangaId, deps.storage),
+    getTitleReading: (mangaId) => loadReading(mangaId, deps.storage),
+    getPreferredLanguage: (mangaId) =>
+      loadLanguage(mangaId, deps.storage) ?? mangaLanguageSetting(),
     bind(target) {
       engine = target
       contextKey = ''

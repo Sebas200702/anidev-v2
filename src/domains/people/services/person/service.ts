@@ -32,6 +32,7 @@ import type {
   PersonSearchQuery,
   PersonVoice,
 } from '@people/types'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 type Page<T> = { list: T[]; total: number }
 
@@ -101,13 +102,17 @@ export const personService = {
     options: PeoplePage & { language?: string }
   ): Promise<StaleResult<Page<PersonVoice>>> {
     await personService.getProfile(malId)
-    return cachedPage('voices', { malId, ...options }, async () => {
-      const [rows, total] = await Promise.all([
-        personVoicesRepository.getVoices(malId, options),
-        personVoicesRepository.count(malId, options.language),
-      ])
-      return { list: rows.map(mapPersonVoice), total }
-    })
+    return cachedPage(
+      `voices:v${CACHE_VERSIONS.personVoices}`,
+      { malId, ...options },
+      async () => {
+        const [rows, total] = await Promise.all([
+          personVoicesRepository.getVoices(malId, options),
+          personVoicesRepository.count(malId, options.language),
+        ])
+        return { list: rows.map(mapPersonVoice), total }
+      }
+    )
   },
 
   /** Lists the works a person is credited on, one medium at a time. */
@@ -116,13 +121,17 @@ export const personService = {
     options: PeoplePage & { medium: PeopleMedium }
   ): Promise<StaleResult<Page<PersonCredit>>> {
     await personService.getProfile(malId)
-    return cachedPage('credits', { malId, ...options }, async () => {
-      const [rows, total] = await Promise.all([
-        personCreditsRepository.getCredits(malId, options),
-        personCreditsRepository.count(malId, options.medium),
-      ])
-      return { list: rows.map(mapPersonCredit), total }
-    })
+    return cachedPage(
+      `credits:v${CACHE_VERSIONS.personCredits}`,
+      { malId, ...options },
+      async () => {
+        const [rows, total] = await Promise.all([
+          personCreditsRepository.getCredits(malId, options),
+          personCreditsRepository.count(malId, options.medium),
+        ])
+        return { list: rows.map(mapPersonCredit), total }
+      }
+    )
   },
 
   /**

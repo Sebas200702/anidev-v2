@@ -47,8 +47,9 @@ export const mapMusicCard = ({
     type,
     typeCode,
     artists: artists.map((a) => ({
+      id: a.id,
       name: a.name ?? 'Unknown Artist',
-      malId: a.malId ?? 0,
+      malId: a.malId ?? null,
     })),
     coverUrl: buildMediaUrl({
       entity: 'music',

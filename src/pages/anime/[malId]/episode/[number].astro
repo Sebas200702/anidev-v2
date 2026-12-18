@@ -18,9 +18,11 @@ import { animeWatchOrderService } from '@anime/services/anime-watch-order'
 import { ItemContext } from '@player/components/ItemContext'
 import { ParentEntityCard } from '@player/components/ParentEntityCard'
 import { PlayerPageLayout } from '@player/components/PlayerPageLayout'
-import { watchProgressService } from '@user/services/watch-progress'
+import { SpoilerCover } from '@settings/components/spoiler-cover'
 import { UPCOMING_EPISODES_LIMIT } from '@player/utils/next-episode'
 import Base from '@layouts/base-layout.astro'
+import { buildMetaDescription } from '@seo/utils/meta-description'
+import { buildOgImageUrl } from '@seo/utils/og-image/build-url'
 import { buildCatalogHref } from '@utils/entity-route'
 
 const malIdRaw = Astro.params.malId
@@ -74,17 +76,6 @@ const playerItem = mapEpisodeToMediaItem({
   episode,
 })
 
-const userId = Astro.locals.user?.id
-const watched = userId
-  ? await watchProgressService
-      .list(userId, malId)
-      .then((rows) => rows.find((row) => row.episodeId === episode.id))
-      .catch(() => undefined)
-  : undefined
-const progress =
-  watched?.durationSeconds && watched.durationSeconds > 0
-    ? watched.progressSeconds / watched.durationSeconds
-    : undefined
 const previousEpisode = episodeWindow.list.find(
   ({ number }) => number === episodeNumber - 1
 )
@@ -92,7 +83,6 @@ const { context, entity } = mapEpisodePageBlocks({
   episode,
   anime,
   full,
-  progress,
   neighbours: { previous: previousEpisode, next: nextEpisode },
   hrefFor: episodeHref,
 })
@@ -103,15 +93,21 @@ const crumbs = [
 ]
 
 const pageTitle = episode.title
-  ? `Episode ${episode.number}: ${episode.title} - AniDev`
-  : `Episode ${episode.number} - AniDev`
+  ? `${anime.title} Episode ${episode.number}: ${episode.title} - AniDev`
+  : `${anime.title} Episode ${episode.number} - AniDev`
+const pageDescription = buildMetaDescription(
+  episode.synopsis,
+  `Watch ${anime.title} episode ${episode.number} online on AniDev.`
+)
 ---
 
 <Base
   title={pageTitle}
-  description={episode.synopsis ?? `Watch episode ${episode.number} on AniDev.`}
-  imageUrl=""
-  url={Astro.url.pathname}
+  description={pageDescription}
+  imageUrl={buildOgImageUrl('anime', malId)}
+  imageAlt={`${anime.title} - Anime on AniDev`}
+  ogType="video.episode"
+  url={episodeHref(episodeNumber)}
 >
   <PlayerPageLayout
     crumbs={crumbs}
@@ -129,7 +125,13 @@ const pageTitle = episode.title
         : undefined
     }
   >
-    <ItemContext {...context} />
+    <SpoilerCover button />
+    <ItemContext
+      {...context}
+      malId={malId}
+      episodeId={episode.id}
+      spoilers
+    />
     <AnimeWatchOrder entries={watchOrder} variant="compact" />
     <ParentEntityCard slot="entity" {...entity} />
   </PlayerPageLayout>

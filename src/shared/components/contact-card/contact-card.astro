@@ -1,0 +1,51 @@
+---
+/**
+ * ContactCard — one way to reach the project, as a single link card.
+ *
+ * @module shared/components/contact-card
+ * @remarks
+ * The whole card is the link, so the hit area is generous. An optional Tabler
+ * icon sits in a bordered badge. External destinations open in a new tab with
+ * `noopener noreferrer`. The hard brand offset shadow and mono label follow
+ * the editorial button language.
+ *
+ * @example
+ * ```astro
+ * <ContactCard title="Email" description="General questions."
+ *   label="contact@anidev.app" href="mailto:contact@anidev.app" icon={IconMail} />
+ * ```
+ */
+import { Icon } from '@components/icon'
+import { IconArrowUpRight } from '@tabler/icons-react'
+import type { ContactCardProps as Props } from '../prose/types'
+
+const { title, description, label, href, external = false, icon } =
+  Astro.props as Props
+---
+
+<a
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+  class="group/card border-border bg-surface-raised hover:border-focus hover:shadow-hard focus-visible:outline-focus rounded-editorial flex h-full flex-col gap-4 border p-6 transition-[border-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
+>
+  <span class="flex items-center justify-between gap-3">
+    {
+      icon ? (
+        <span aria-hidden="true" class="border-editorial-accent/50 bg-editorial-accent/15 text-brand-300 rounded-editorial grid size-16 place-items-center border-2">
+          <Icon icon={icon} class="size-8" />
+        </span>
+      ) : (
+        <span class="plate-label">{title}</span>
+      )
+    }
+    <IconArrowUpRight
+      aria-hidden="true"
+      className="text-editorial-ink size-5 transition-transform duration-200 group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5 motion-reduce:transition-none"
+      strokeWidth={2}
+    />
+  </span>
+  {icon && <span class="font-heading text-on-surface text-base font-bold tracking-[0.08em] uppercase">{title}</span>}
+  <span class="text-on-surface-muted text-sm leading-relaxed text-pretty">{description}</span>
+  <span class="font-label text-editorial-ink mt-auto text-sm font-bold break-all">{label}</span>
+</a>

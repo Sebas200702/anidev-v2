@@ -21,6 +21,9 @@ vi.mock('@lib/auth/server', () => ({
   auth: { api: { signInEmail, signUpEmail, getSession, signOut } },
 }))
 
+const assertPasswordPolicy = vi.hoisted(() => vi.fn())
+vi.mock('@auth/services/password-policy', () => ({ assertPasswordPolicy }))
+
 import { credentialsService } from '@auth/services/credentials'
 import { sessionService } from '@auth/services/session'
 
@@ -61,6 +64,16 @@ describe('credentialsService.login', () => {
 })
 
 describe('credentialsService.register', () => {
+  it('creates nothing with a password the policy rejects', async () => {
+    assertPasswordPolicy.mockRejectedValueOnce(new Error('weak'))
+    const input = { email: 'a@b.c', password: 'pw', name: 'X' }
+    await expect(credentialsService.register(input, headers)).rejects.toThrow(
+      'weak'
+    )
+    expect(assertPasswordPolicy).toHaveBeenCalledWith('pw', ['X', 'a@b.c'])
+    expect(signUpEmail).not.toHaveBeenCalled()
+  })
+
   it('returns the response payload and headers on success', async () => {
     signUpEmail.mockResolvedValue({ response: { id: 9 }, headers })
 

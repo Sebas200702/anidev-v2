@@ -11,7 +11,7 @@ import type { z } from 'zod'
  *
  * @remarks
  * Inferred from {@link animeDetailsSchema}. Cached as {@link AnimeDetails} in
- * {@link animeDetailsCache}. Includes marketing URLs (`shareText`, `watchUrl`) and
+ * {@link animeDetailsCache}. Includes marketing URLs (`shareText`) and
  * poster/banner CDN links.
  *
  * @see {@link animeService.getAnimeDetails}

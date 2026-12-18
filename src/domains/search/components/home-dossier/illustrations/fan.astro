@@ -50,7 +50,7 @@ const BadgeIcon = kind === 'studio' ? IconBuilding : kind === 'staff' ? IconBrus
         {entry.title}
       </span>
     ) : kind === 'studio' && entry.logoUrl ? (
-      <span class="border-border-strong shadow-hard-sm absolute -top-4.5 left-1/2 z-4 grid size-33 -translate-x-1/2 place-items-center rounded-lg border-2 bg-neutral-50 p-2.5">
+      <span class="border-border-strong shadow-hard-sm absolute -top-4.5 left-1/2 z-4 grid size-33 -translate-x-1/2 place-items-center rounded-lg border-2 bg-logo-plate p-2.5">
         <Picture imageUrl={entry.logoUrl} smallImageUrl={toLqipUrl(entry.logoUrl)} alt={`${entry.title} logo`} imageStyles="size-full" fit="object-contain object-center" sizes="112px" widths={[160, 240]} />
       </span>
     ) : (

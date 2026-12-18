@@ -84,4 +84,14 @@ describe('buildLanguageChoices', () => {
       }),
     ])
   })
+
+  it('shows the built-in option the viewer picked by server, checked', () => {
+    const { subtitles } = buildLanguageChoices({
+      ...base,
+      selectedKey: 'hardsub:es',
+    })
+    const checked = subtitles.find(({ isChecked }) => isChecked)
+    expect(checked?.label).toBe('Español · built into the video')
+    expect(checked?.key).toBe('hardsub:es')
+  })
 })

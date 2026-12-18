@@ -56,6 +56,38 @@ describe('buildKey', () => {
       'optimized:anime:5114:background:large:2:w300:qauto:fwebp:s:largest1'
     )
   })
+
+  it('only appends the surface suffix for the preferred clearlogo (index 1)', () => {
+    const preferredLogo = {
+      ...path,
+      mediaType: MediaType.CLEARLOGO,
+      mediaId: undefined,
+    }
+    const explicitFirstLogo = {
+      ...path,
+      mediaType: MediaType.CLEARLOGO,
+      mediaId: 1,
+    }
+    const secondLogo = { ...path, mediaType: MediaType.CLEARLOGO, mediaId: 2 }
+    const poster = { ...path, mediaType: MediaType.POSTER, mediaId: 1 }
+    const backdrop = { ...path, mediaType: MediaType.BACKGROUND, mediaId: 1 }
+
+    expect(buildKey(preferredLogo, { width: 300, surface: 'light' })).toBe(
+      'optimized:anime:5114:clearlogo:large:1:w300:qauto:fwebp:s:readable1:on-light'
+    )
+    expect(buildKey(explicitFirstLogo, { width: 300, surface: 'light' })).toBe(
+      'optimized:anime:5114:clearlogo:large:1:w300:qauto:fwebp:s:readable1:on-light'
+    )
+    expect(buildKey(secondLogo, { width: 300, surface: 'light' })).toBe(
+      'optimized:anime:5114:clearlogo:large:2:w300:qauto:fwebp:s:readable1'
+    )
+    expect(buildKey(poster, { width: 300, surface: 'light' })).toBe(
+      'optimized:anime:5114:poster:large:1:w300:qauto:fwebp:s'
+    )
+    expect(buildKey(backdrop, { width: 300, surface: 'light' })).toBe(
+      'optimized:anime:5114:background:large:1:w300:qauto:fwebp:s:largest1'
+    )
+  })
 })
 
 describe('buildRawKey / buildRawMetaKey', () => {

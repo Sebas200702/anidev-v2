@@ -1,0 +1,69 @@
+---
+/**
+ * DataPanel — where the preferences are kept, a copy of them and a fresh start.
+ *
+ * @module domains/settings/components/data-panel
+ */
+import { PanelRow } from '@settings/components/panel-row'
+import SwitchControl from '@settings/components/setting-row/switch-control.astro'
+import {
+  IconAdjustments,
+  IconDevices,
+  IconDownload,
+  IconFile,
+  IconHistory,
+  IconRestore,
+  IconUpload,
+} from '@tabler/icons-react'
+
+interface Props {
+  isSignedIn: boolean
+}
+
+const { isSignedIn } = Astro.props
+const BUTTON = 'button-secondary min-h-11'
+const ICON = 'size-4.5'
+---
+
+<div data-data-panel>
+  {
+    isSignedIn && (
+      <PanelRow icon={IconDevices} title="The same on all my devices" text="Choices and where you stopped watching or reading. Off: this device keeps its own.">
+        <span id="sync-label" class="sr-only">The same on all my devices</span>
+        <SwitchControl name="sync" />
+      </PanelRow>
+    )
+  }
+  <PanelRow icon={IconFile} title="Copy" text="A file to keep or to use in another browser.">
+    <div class="flex flex-wrap gap-2.5">
+      <label class={`${BUTTON} has-focus-visible:outline-focus has-focus-visible:outline-2 has-focus-visible:outline-offset-2`}>
+        <IconUpload aria-hidden="true" className={ICON} />
+        Import
+        <input type="file" accept="application/json,.json" data-data-import class="sr-only" />
+      </label>
+      <button type="button" data-data-export class={BUTTON}>
+        <IconDownload aria-hidden="true" className={ICON} />
+        Export
+      </button>
+    </div>
+  </PanelRow>
+  <PanelRow icon={IconHistory} title="Choices in each title" text="The language you chose in one anime or manga.">
+    <button type="button" data-data-reset="titles" class={BUTTON}>
+      <IconRestore aria-hidden="true" className={ICON} />
+      <span data-label>Reset</span>
+    </button>
+  </PanelRow>
+  <PanelRow icon={IconAdjustments} title="All preferences" text="They go back to how they came. Your profile and your theme stay.">
+    <button type="button" data-data-reset="all" class="button-destructive min-h-11">
+      <IconRestore aria-hidden="true" className={ICON} />
+      <span data-label>Reset all</span>
+    </button>
+  </PanelRow>
+</div>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initDataPanel } from './script'
+
+  mountOnPage('[data-data-panel]', initDataPanel)
+</script>

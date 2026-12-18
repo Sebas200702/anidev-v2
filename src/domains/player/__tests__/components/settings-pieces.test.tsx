@@ -56,7 +56,7 @@ describe('SettingsOption', () => {
     expect(html).toContain('role="radio"')
     expect(html).toContain('aria-checked="true"')
     expect(html).toContain('JA')
-    expect(html).toContain('bg-brand-950')
+    expect(html).toContain('tabler-icon-check')
   })
 
   it('keeps a disabled option visible and says why', () => {

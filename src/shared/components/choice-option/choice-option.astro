@@ -1,0 +1,42 @@
+---
+/**
+ * ChoiceOption — one answer of a group, as a button-sized radio or checkbox.
+ *
+ * @module shared/components/choice-option
+ * @remarks
+ * Wrap the group in a `fieldset` with a `legend`. A `fieldset` marked
+ * `group/field` with `data-state="error"` outlines its options.
+ *
+ * @example
+ * ```astro
+ * <ChoiceOption name="frequency" value="daily" label="Daily" icon={IconCalendar} />
+ * ```
+ */
+import type { IconComponent } from '@components/icon'
+
+interface Props {
+  name: string
+  value: string
+  label: string
+  icon: IconComponent
+  type?: 'radio' | 'checkbox'
+  isChecked?: boolean
+}
+
+const {
+  name,
+  value,
+  label,
+  icon: ChoiceIcon,
+  type = 'radio',
+  isChecked = false,
+} = Astro.props
+---
+
+<label
+  class="font-label rounded-editorial border-border-strong bg-surface-raised has-checked:border-brand-300 has-checked:bg-brand-700 has-checked:text-on-brand has-focus-visible:outline-focus group-data-[state=error]/field:border-danger relative flex min-h-12 min-w-0 cursor-pointer items-center justify-center gap-2 border-2 px-1 text-sm transition-colors not-has-checked:hover:border-neutral-400 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+>
+  <input type={type} name={name} value={value} checked={isChecked} class="sr-only" />
+  <ChoiceIcon aria-hidden="true" className="size-4.5 shrink-0" />
+  {label}
+</label>

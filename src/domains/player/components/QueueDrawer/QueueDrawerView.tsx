@@ -3,8 +3,8 @@
  *
  * @module domains/player/components/QueueDrawer/QueueDrawerView
  * @remarks
- * Non-modal 400 px panel on the right (z-40, under modals) from `md`; a
- * bottom sheet below it. It only frames its children: the list is the same
+ * Non-modal 360 px panel on the right (z-40, under modals) from `md`; a
+ * bottom sheet below it (a right column when the phone lies on its side). It only frames its children: the list is the same
  * queue component the side column uses. Escape closes it.
  */
 import { IconX } from '@tabler/icons-react'
@@ -33,9 +33,9 @@ export function QueueDrawerView({
       aria-label="Queue"
       data-queue-drawer
       onKeyDown={onKeyDown}
-      className="border-border-strong bg-surface-raised shadow-lift focus-visible:outline-focus fixed inset-x-0 bottom-0 z-40 flex h-[70dvh] flex-col border-t-2 focus-visible:outline-2 md:inset-x-auto md:top-16 md:right-0 md:h-auto md:w-[400px] md:border-t-0 md:border-l-2"
+      className="border-border-strong bg-surface-raised shadow-lift focus-visible:outline-focus fixed inset-x-0 bottom-0 z-40 flex h-[70dvh] flex-col border-t-2 focus-visible:outline-2 max-md:landscape:top-0 max-md:landscape:left-auto max-md:landscape:h-auto max-md:landscape:w-85 max-md:landscape:border-t-0 max-md:landscape:border-l-2 md:inset-x-auto md:top-16 md:right-0 md:h-auto md:w-90 md:border-t-0 md:border-l-2"
     >
-      <div className="flex justify-end px-3 pt-2">
+      <div className="absolute top-1.5 right-2 z-20">
         <button
           type="button"
           aria-label="Close queue"
@@ -45,7 +45,9 @@ export function QueueDrawerView({
           <IconX aria-hidden="true" className="size-5" strokeWidth={2} />
         </button>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col px-4 pb-4">{children}</div>
+      <div className="flex min-h-0 flex-1 flex-col px-3 pb-3 [&_[data-queue-head]]:pr-10">
+        {children}
+      </div>
     </aside>
   )
 }

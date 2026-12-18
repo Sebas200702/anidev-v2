@@ -1,0 +1,34 @@
+---
+/**
+ * ProgressBar — a thin bar showing how far through something you are.
+ *
+ * @module shared/components/progress-bar
+ * @remarks
+ * Presentational. A brand fill on a neutral track, exposed as
+ * `role="progressbar"` with its values. `data-progress-fill` is the hook a
+ * script uses to move it after the markup was cloned from a template.
+ * The fill grows without animation, so reduced motion needs nothing.
+ *
+ * @example
+ * ```astro
+ * <ProgressBar percent={40} label="Episode 4 progress" />
+ * ```
+ */
+import { clampPercent } from './percent'
+import type { ProgressBarProps as Props } from './types'
+
+const { percent, label, class: className } = Astro.props as Props
+const value = clampPercent(percent)
+---
+
+<div
+  role="progressbar"
+  data-progress-bar
+  aria-label={label}
+  aria-valuemin="0"
+  aria-valuemax="100"
+  aria-valuenow={value}
+  class:list={['bg-surface/70 h-1 w-full overflow-hidden', className]}
+>
+  <span data-progress-fill class="bg-brand-500 block h-full" style={`width: ${value}%`}></span>
+</div>

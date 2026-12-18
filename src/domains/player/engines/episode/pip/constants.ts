@@ -15,3 +15,9 @@ export const PIP_MAX_HEIGHT = 360
 
 /** Seconds the skip buttons of the window move. */
 export const PIP_SKIP_SECONDS = 10
+
+/** Fired on the video once it lives in the Document PiP window. */
+export const PIP_ENTER_EVENT = 'anidev:documentpip-enter'
+
+/** Fired on the video once it is back on the page. */
+export const PIP_LEAVE_EVENT = 'anidev:documentpip-leave'

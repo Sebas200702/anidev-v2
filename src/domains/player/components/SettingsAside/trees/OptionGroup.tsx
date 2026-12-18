@@ -29,11 +29,11 @@ export function OptionGroup({
   return (
     <div
       {...{ role: isRadioGroup ? 'radiogroup' : 'group', 'aria-label': title }}
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-1"
     >
       <GroupKicker title={title} icon={icon} />
       {note ? (
-        <p className="border-warning/50 bg-warning/10 text-warning flex items-start gap-2 rounded-editorial border p-2.5 text-xs">
+        <p className="border-warning/50 bg-warning/10 text-warning flex items-start gap-2 rounded-editorial border mx-2 p-2 text-[11px]">
           <IconAlertTriangle
             aria-hidden="true"
             className="mt-px size-4 shrink-0"
@@ -41,11 +41,9 @@ export function OptionGroup({
           {note}
         </p>
       ) : null}
-      <div className="bg-surface/40 flex flex-col gap-1 rounded-editorial border border-border p-1.5">
-        {children}
-      </div>
+      <div className="flex flex-col">{children}</div>
       {caption ? (
-        <p className="px-1 text-xs leading-relaxed text-neutral-400">
+        <p className="px-2 text-[11px] leading-snug text-neutral-400">
           {caption}
         </p>
       ) : null}

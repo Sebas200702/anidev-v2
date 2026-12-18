@@ -68,6 +68,17 @@ describe('mapCatalogRequest', () => {
     })
   })
 
+  it('forwards the year range for anime, manga and music', () => {
+    for (const type of ['anime', 'manga', 'music'] as const) {
+      const request = mapCatalogRequest(
+        state({ type, yearFrom: 2020, yearTo: 2025 }),
+        {},
+        LIMIT
+      )
+      expect(request.params).toMatchObject({ yearFrom: 2020, yearTo: 2025 })
+    }
+  })
+
   it('maps music: one theme type, providers, year', () => {
     expect(
       mapCatalogRequest(

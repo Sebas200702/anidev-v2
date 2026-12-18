@@ -22,6 +22,17 @@
  * ```
  */
 
-export { loginSchema, registerSchema } from './login-schema'
-export type { LoginInput, RegisterInput } from './login-schema'
+export {
+  changePasswordSchema,
+  loginSchema,
+  passwordStrengthSchema,
+  registerSchema,
+  sessionIdSchema,
+  verifyEmailSchema,
+} from './login-schema'
+export type {
+  LoginInput,
+  PasswordStrengthInput,
+  RegisterInput,
+} from './login-schema'
 export { sessionResponseSchema } from './session-schema'

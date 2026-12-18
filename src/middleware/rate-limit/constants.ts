@@ -39,9 +39,22 @@ export const MANGA_IMAGE_RATE_LIMIT = 600
 /** Manga page image: `GET /api/manga/image/:token`. */
 export const MANGA_IMAGE_PATH = '/api/manga/image/'
 /**
+ * Manga page thumbnails (`rl:manga-thumb:<ip>`): one redirect per "continue
+ * reading" card, apart from the image bucket because each can reach a provider.
+ */
+export const MANGA_THUMB_RATE_LIMIT = 120
+/** Manga page thumbnail redirect: `GET /api/manga/:malId/page-thumb`. */
+export const MANGA_PAGE_THUMB_PATH = /^\/api\/manga\/\d+\/page-thumb\/?$/
+/**
  * Party rooms (`rl:party:<ip>`): heartbeats, commands and SSE reconnects of
  * every member behind one address, apart from the general API budget.
  */
 export const PARTY_RATE_LIMIT = 300
 /** Party room API: `/api/party-rooms` and everything below it. */
 export const PARTY_PATH = '/api/party-rooms'
+/** Password strength meter: one request per pause while typing. */
+export const PASSWORD_STRENGTH_RATE_LIMIT = 60
+export const PASSWORD_STRENGTH_PATH = '/api/auth/password-strength'
+/** Email verification codes, sent or checked (`rl:verify-email:<ip>`). */
+export const VERIFY_EMAIL_RATE_LIMIT = 10
+export const VERIFY_EMAIL_PATH = '/api/auth/verify-email'

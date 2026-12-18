@@ -66,7 +66,8 @@ export const buildLanguageChoices = (input: MatrixInput): LanguageChoices => {
   const soft = ofKind(languages, 'sub')
   const softLanguages = new Set(soft.map(({ language }) => language))
   const builtIn = ofKind(languages, 'hardsub').filter(
-    ({ language }) => !softLanguages.has(language)
+    (option) =>
+      !softLanguages.has(option.language) || languageKey(option) === selectedKey
   )
   const entry = (option: (typeof languages)[number], suffix = '') => ({
     id: languageKey(option),

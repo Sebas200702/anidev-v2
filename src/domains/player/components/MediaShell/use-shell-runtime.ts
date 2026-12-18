@@ -6,6 +6,7 @@
  * Persistence of prefs and queue, the coordinator (engines, preload, play
  * log) and the Media Session. Nothing here runs on the server.
  */
+import { startAudioBridge } from '@player/engines/audio-chain/bridge'
 import {
   createCoordinator,
   setActiveControls,
@@ -35,10 +36,12 @@ export const useShellRuntime = (
     const stopCoordinator = coordinator.start()
     const stopPreview = initPreviewLifecycle()
     const stopPersistence = startPlayerPersistence()
+    const stopAudio = startAudioBridge()
     const stopSession = createMediaSession({ controls: coordinator.controls })
     return () => {
       stopSession()
       stopPreview()
+      stopAudio()
       stopPersistence()
       stopCoordinator()
       setActiveControls(undefined)

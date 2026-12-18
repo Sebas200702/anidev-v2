@@ -56,6 +56,7 @@ export const toViewerItems = (
     if (position === clickedPosition) index = items.length
     items.push({
       src: anchor.href,
+      previewSrc: anchor.previewSrc,
       title: anchor.title || DEFAULT_ITEM_TITLE,
       downloadName: getDownloadName(anchor.href, anchor.downloadName),
     })

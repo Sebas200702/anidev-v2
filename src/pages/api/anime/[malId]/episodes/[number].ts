@@ -11,11 +11,15 @@
  * sources (`sub`/`dub`) and subtitles. When `STREAM_SIGNING_SECRET` is unset,
  * `playback` returns empty arrays instead of failing the request.
  *
+ * **Caching:** never public (`Cache-Control: no-store`). The body carries signed
+ * `/api/stream/...` URLs (24-30 h TTL) and `playbackPending` states, so an edge
+ * copy would hand out expired links and freeze a pending state. Episode
+ * metadata stays cached server-side (Dragonfly).
+ *
  * @see {@link getAnimeEpisodeSchema} — request validation schema
  * @see {@link animeEpisodeResponseSchema} — response validation schema
  * @see {@link animeEpisodesService.getEpisode} — detail query service
  */
-import { withPublicCache } from '@http/public-cache'
 import type { APIContext, APIRoute } from 'astro'
 import {
   animeEpisodeResponseSchema,
@@ -38,6 +42,9 @@ type EpisodeContext = APIContext & {
  * @remarks
  * **Success — `200 OK`:** `data: AnimeEpisodeDetail`, `meta: { stale }`.
  *
+ * `?refresh=1|true` forces a provider refresh only for a signed-in user; for
+ * anonymous callers it is ignored.
+ *
  * **Errors**
  *
  * | Status | Code | When |
@@ -52,19 +59,23 @@ type EpisodeContext = APIContext & {
  * curl "http://localhost:4321/api/anime/1/episodes/1"
  * ```
  */
-export const GET: APIRoute = withPublicCache('LONG')(
-  withZodValidation(getAnimeEpisodeSchema)(
-    withErrorHandling(
-      async ({ validated }: EpisodeContext) => {
-        const { malId, number } = validated.params
-        const { value: episode, isStale } =
-          await animeEpisodesService.getEpisode(malId, number, {
-            refresh: validated.query?.refresh,
-          })
+export const GET: APIRoute = withZodValidation(getAnimeEpisodeSchema)(
+  withErrorHandling(
+    async ({ validated, locals }: EpisodeContext) => {
+      const { malId, number } = validated.params
+      const { value: episode, isStale } = await animeEpisodesService.getEpisode(
+        malId,
+        number,
+        { refresh: Boolean(validated.query?.refresh && locals?.user) }
+      )
 
-        return { data: episode, status: 200, meta: { stale: isStale } }
-      },
-      { responseSchema: animeEpisodeResponseSchema }
-    )
+      return {
+        data: episode,
+        status: 200,
+        meta: { stale: isStale },
+        headers: new Headers({ 'Cache-Control': 'no-store' }),
+      }
+    },
+    { responseSchema: animeEpisodeResponseSchema }
   )
 )

@@ -3,12 +3,13 @@
  *
  * @module shared/components/showcase/entries-shell
  */
+import { AccountMenu } from '@components/account-menu'
 import { Footer } from '@components/footer'
 import { Header } from '@components/header'
 import type { ShowcaseEntry } from './types'
 
 /**
- * Masthead, footer, toolbar and the shell's overlays.
+ * Masthead, footer, tab bar, scroll-top button and the shell's overlays.
  *
  * @remarks
  * All flagged `renderedByShell`: the page already renders them, and a second
@@ -24,6 +25,26 @@ export const shellShowcaseEntries: readonly ShowcaseEntry[] = [
     fixture: {},
     controls: [],
     renderedByShell: true,
+  },
+  {
+    slug: 'account-menu',
+    title: 'AccountMenu',
+    owner: 'shared',
+    summary:
+      'Header menu: a signed-in user, or the local profile of a visitor.',
+    component: AccountMenu,
+    fixture: {
+      name: 'Hana Sato',
+      email: 'hana@example.com',
+      returnTo: '/',
+    },
+    controls: [
+      { name: 'guest', label: 'Local profile (no account)', kind: 'boolean' },
+      { name: 'name', label: 'Name', kind: 'text' },
+      { name: 'email', label: 'Email', kind: 'text' },
+      { name: 'avatar', label: 'Avatar', kind: 'text' },
+      { name: 'canVerifyEmail', label: 'Can verify email', kind: 'boolean' },
+    ],
   },
   {
     slug: 'footer',
@@ -46,10 +67,21 @@ export const shellShowcaseEntries: readonly ShowcaseEntry[] = [
     renderedByShell: true,
   },
   {
-    slug: 'toolbar',
-    title: 'Toolbar',
+    slug: 'bottom-nav',
+    title: 'BottomNav',
     owner: 'shared',
-    summary: 'Zero-JS shell actions; already live in the corner of this page.',
+    summary:
+      'Mobile tab bar (below md): hides on scroll down. Resize the window to see it.',
+    fixture: {},
+    controls: [],
+    renderedByShell: true,
+  },
+  {
+    slug: 'scroll-top',
+    title: 'ScrollTop',
+    owner: 'shared',
+    summary:
+      'Back-to-top button with a reading-progress rail; scroll this page a viewport.',
     fixture: {},
     controls: [],
     renderedByShell: true,

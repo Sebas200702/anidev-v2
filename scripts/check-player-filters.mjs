@@ -17,46 +17,13 @@
  * Usage: `bun scripts/check-player-filters.mjs`
  * Optional: `CHROMIUM_PATH=<chrome executable>` to use a specific browser.
  */
-import { dirname, resolve } from 'node:path'
 import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { measure } from './player-filters-browser.mjs'
+import { bundleBackend, FILTERS_ROOT } from './player-filters-bundle.mjs'
 import { PASSES, REFERENCE_SIZE, TIMED } from './player-filters-cases.mjs'
 import { runShader } from './player-filters-reference.mjs'
 import { rcasReference } from './player-filters-rcas.mjs'
-
-const root = new URL(
-  '../src/domains/player/filters/',
-  import.meta.url
-).pathname.replace(/^\/([A-Za-z]:)/, '$1')
-const entry = `${root}webgl/index.ts`
-const gpuEntry = `${root}webgpu/index.ts`
-
-// Vite resolves `?raw` imports (the vendored Anime4K shaders); Bun needs a hint.
-const rawText = {
-  name: 'raw-text',
-  setup(build) {
-    build.onResolve({ filter: /\?raw$/ }, (args) => ({
-      path: resolve(dirname(args.importer), args.path.replace(/\?raw$/, '')),
-      namespace: 'raw-text',
-    }))
-    build.onLoad({ filter: /.*/, namespace: 'raw-text' }, async (args) => ({
-      contents: `export default ${JSON.stringify(await Bun.file(args.path).text())}`,
-      loader: 'js',
-    }))
-  },
-}
-
-const bundle = async (path) => {
-  const built = await Bun.build({
-    entrypoints: [path],
-    target: 'browser',
-    format: 'esm',
-    plugins: [rawText],
-  })
-  if (!built.success) throw new Error(built.logs.join('\n'))
-  return built.outputs[0].text()
-}
 
 // WebGPU needs a secure context: localhost counts, about:blank does not.
 const server = Bun.serve({
@@ -88,14 +55,14 @@ page.on('console', (message) => {
 await page.goto(`http://localhost:${server.port}/`)
 
 const shaderText = (name) =>
-  readFileSync(`${root}anime4k/vendor/Anime4K_${name}.glsl`, 'utf8')
+  readFileSync(`${FILTERS_ROOT}anime4k/vendor/Anime4K_${name}.glsl`, 'utf8')
 
 let failed = false
-for (const [label, path, factory] of [
-  ['webgl2', entry, 'createWebGl2Backend'],
-  ['webgpu', gpuEntry, 'createWebGpuBackend'],
+for (const [label, factory] of [
+  ['webgl2', 'createWebGl2Backend'],
+  ['webgpu', 'createWebGpuBackend'],
 ]) {
-  const code = await bundle(path)
+  const code = await bundleBackend(label)
   const result = await page.evaluate(measure, {
     code,
     factory,

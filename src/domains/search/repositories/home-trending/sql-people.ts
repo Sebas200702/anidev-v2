@@ -4,6 +4,7 @@
  * @module domains/search/repositories/home-trending/sql-people
  * @remarks Every value is a bound parameter; nothing is interpolated.
  */
+import { safeCharacterSql } from '@people/repositories/shared/safe-character'
 import { alias, safeAnimeSql } from '@people/repositories/shared/sql'
 import { displayTitleSql } from '@search/repositories/search-preview/helpers'
 import { inArray, sql, type SQL } from 'drizzle-orm'
@@ -20,7 +21,8 @@ const a = alias('a')
 
 /**
  * Most favorited character with a portrait, with its best-known series,
- * its Japanese and English voices and its anime count.
+ * its Japanese and English voices and its anime count. Characters whose
+ * every work is adult are never picked (the shared parental floor).
  */
 export const characterPickSql = (): SQL => sql`
   SELECT ch.mal_id AS "malId", ch.name, ch.name_kanji AS "nameKanji",
@@ -43,6 +45,7 @@ export const characterPickSql = (): SQL => sql`
   FROM character ch
   WHERE EXISTS (SELECT 1 FROM character_media cm
     WHERE cm.character_id = ch.mal_id)
+    AND ${safeCharacterSql(sql`ch.mal_id`)}
   ORDER BY ch.favorites DESC NULLS LAST, ch.mal_id
   LIMIT 1`
 

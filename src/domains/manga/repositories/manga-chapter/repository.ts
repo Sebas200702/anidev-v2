@@ -7,6 +7,7 @@ import { db } from '@db/client'
 import { mangaChapter, mangaChapterSource } from '@db/schemas/manga-chapter'
 import { dbError } from '@shared/errors/db-errors'
 import { and, asc, count, desc, eq } from 'drizzle-orm'
+import { findByNumber } from './find-by-number'
 import type {
   MangaChapterSourceRow,
   MangaChapterSources,
@@ -78,6 +79,8 @@ export const mangaChapterRepository = {
       throw dbError('[GET_MANGA_CHAPTERS]', { mangaId, language }, error)
     }
   },
+
+  findByNumber,
 
   /**
    * Loads one chapter with the providers able to serve it.

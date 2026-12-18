@@ -5,6 +5,7 @@
  */
 import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 import { stableStringify } from '@lib/cache/stable-stringify'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import type { ProducerListQuery } from '@producer/types'
@@ -15,9 +16,9 @@ export const producerCacheKeys = {
     `${CacheKeyPrefix.ProducerList}:${stableStringify(query)}`,
   details: (malId: number) => `${CacheKeyPrefix.ProducerDetails}:${malId}`,
   studioPage: (malId: number) =>
-    `${CacheKeyPrefix.ProducerDetails}:studio-page:v2:${malId}`,
+    `${CacheKeyPrefix.ProducerDetails}:studio-page:v${CACHE_VERSIONS.producerStudioPage}:${malId}`,
   magazinePage: (malId: number) =>
-    `${CacheKeyPrefix.ProducerDetails}:magazine-page:v2:${malId}`,
+    `${CacheKeyPrefix.ProducerDetails}:magazine-page:v${CACHE_VERSIONS.producerMagazinePage}:${malId}`,
 }
 
 /**

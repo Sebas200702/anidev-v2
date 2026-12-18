@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_FILTER_SETTINGS } from '@player/filters/constants'
+import { isAnime4kPass } from '@player/filters/anime4k'
+import {
+  DEFAULT_FILTER_SETTINGS,
+  UPSCALER_TUNING,
+} from '@player/filters/constants'
 import { buildPasses } from '@player/filters/pipeline'
 import { createStillCache } from '@player/filters/still-cache'
 import { enhanceStill } from '@player/filters/still'
@@ -7,9 +11,11 @@ import type { FilterBackend, FilterSettings, Pass } from '@player/filters/types'
 import { fragmentSource } from '@player/filters/webgl/shaders'
 import { wgslSource } from '@player/filters/webgpu/shaders'
 
+/** Settings as the UI builds them: an upscaler brings its stages. */
 const on = (patch: Partial<FilterSettings>): FilterSettings => ({
   ...DEFAULT_FILTER_SETTINGS,
   enabled: true,
+  ...UPSCALER_TUNING[patch.upscaler ?? 'off'],
   ...patch,
 })
 
@@ -18,9 +24,10 @@ describe('shader coverage of the passes the pipeline builds', () => {
     'has a shader on both backends for %s',
     (upscaler) => {
       const passes = buildPasses(
-        on({ upscaler, deband: 'soft', sharpen: 'soft' })
+        on({ upscaler, deband: 35, lineSmooth: 35, sharpen: 35 })
       )
       for (const pass of passes) {
+        if (isAnime4kPass(pass.id)) continue
         expect(fragmentSource(pass.id), pass.id).not.toBeNull()
         expect(wgslSource(pass.id), pass.id).not.toBeNull()
       }
@@ -88,6 +95,7 @@ describe('still-image mode with Anime4K', () => {
     expect(seen[0].map((pass) => pass.id)).toEqual([
       'anime4k-restore-m',
       'anime4k-upscale-m',
+      'anime4k-restore-s',
       'fit',
     ])
   })

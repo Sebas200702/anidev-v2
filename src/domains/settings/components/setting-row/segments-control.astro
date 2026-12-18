@@ -1,0 +1,39 @@
+---
+/**
+ * SegmentsControl — a few answers side by side; one is always chosen.
+ *
+ * @module domains/settings/components/setting-row/segments-control
+ */
+import { FOCUS } from './constants'
+import type { OptionsProps as Props } from './types'
+
+const { name, options, isSignedIn = false } = Astro.props
+---
+
+<div
+  role="radiogroup"
+  aria-labelledby={`${name}-label`}
+  class="bg-surface-raised border-border-strong rounded-editorial flex border-2 max-sm:w-full"
+>
+  {
+    options.map(({ value, label, icon: OptionIcon, account }) => (
+      <label
+        class:list={[
+          'has-checked:bg-brand-700 has-checked:text-on-brand text-on-surface-muted border-border-strong not-has-checked:hover:text-on-surface relative flex min-h-11 flex-auto cursor-pointer items-center justify-center gap-2 border-r-2 px-4 text-center text-[15px] leading-tight transition-colors last:border-r-0 has-disabled:cursor-not-allowed max-sm:px-2 max-sm:text-sm sm:whitespace-nowrap',
+          FOCUS,
+        ]}
+      >
+        <input
+          type="radio"
+          name={name}
+          value={JSON.stringify(value)}
+          disabled={account === true && !isSignedIn}
+          data-locked-option={account === true && !isSignedIn ? '' : undefined}
+          class="sr-only"
+        />
+        {OptionIcon && <OptionIcon aria-hidden="true" className="size-4.5 shrink-0 max-sm:hidden" />}
+        {label}
+      </label>
+    ))
+  }
+</div>

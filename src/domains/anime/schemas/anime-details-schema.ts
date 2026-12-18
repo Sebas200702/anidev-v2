@@ -42,7 +42,6 @@ export const animeDetailsSchema = z.object({
   url: z.url(),
   slug: z.string(),
   shareText: z.string(),
-  watchUrl: z.string(),
   altImageText: z.string(),
 })
 

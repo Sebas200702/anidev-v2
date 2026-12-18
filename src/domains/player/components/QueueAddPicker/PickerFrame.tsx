@@ -77,7 +77,7 @@ export function PickerFrame({
       ref={ref}
       open={isStatic || undefined}
       aria-labelledby="queue-add-title"
-      className="border-border-strong bg-surface-raised shadow-hard text-on-surface backdrop:bg-neutral-950/70 flex max-h-[85dvh] w-full max-w-none flex-col border-2 p-0 open:flex not-open:hidden max-md:mx-0 max-md:mt-auto max-md:mb-0 max-md:border-x-0 max-md:border-b-0 max-md:motion-safe:animate-sheet-in md:motion-safe:animate-scrim-in md:m-auto md:max-h-[80dvh] md:w-[440px] md:rounded-editorial"
+      className="border-border-strong bg-surface-raised shadow-hard text-on-surface backdrop:bg-scrim/70 flex max-h-[85dvh] w-full max-w-none flex-col border-2 p-0 open:flex not-open:hidden max-md:mx-0 max-md:mt-auto max-md:mb-0 max-md:border-x-0 max-md:border-b-0 max-md:motion-safe:animate-sheet-in md:motion-safe:animate-scrim-in md:m-auto md:max-h-[80dvh] md:w-[440px] md:rounded-editorial"
     >
       <header className="border-border flex items-center gap-2 border-b px-3 py-3">
         {onBack ? (

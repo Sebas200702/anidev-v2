@@ -9,12 +9,14 @@ import { applyQuality } from './after-load'
 import type { EpisodeContext } from './context'
 import { finishOpen } from './finish-open'
 import type { QualityChoice } from './quality'
-import { candidatesOf, subtitlesOf } from './selection'
+import { writeTitlePref } from './title-pref'
+import { serversOf, subtitlesOf } from './selection'
 import {
   type EpisodeControls,
   episodeSessionStore,
   patchSession,
 } from './session'
+import { isSameOption, languageKey } from './languages'
 import { createSourceSwitch, pickLanguage, rememberLanguage } from './switch'
 import { syncSubtitleTracks } from './video'
 
@@ -23,6 +25,8 @@ export interface EpisodeControlsBundle {
   public: EpisodeControls
   /** Runs after failover reopened a source; resumes playback if it was. */
   afterReopen: (wasPlaying: boolean) => Promise<void>
+  /** Moves to a language by itself: same position, nothing remembered. */
+  autoSelectLanguage: (key: string) => void
 }
 
 /** Builds the controls of an engine over its context. */
@@ -46,14 +50,42 @@ export const createEpisodeControls = (
       await finishOpen(ctx, video.currentTime)
       await resumeIf(wasPlaying)
     },
+    autoSelectLanguage: (key) => pickLanguage(ctx, key, switchSource, true),
     public: {
-      selectLanguage: (key) => pickLanguage(ctx, key, switchSource),
+      selectLanguage(key) {
+        ctx.isLanguageManual = true
+        pickLanguage(ctx, key, switchSource)
+      },
       selectServer(id) {
-        const source = candidatesOf(ctx).find((entry) => entry.id === id)
-        if (!source) return
+        const choice = serversOf(ctx).find(({ source }) => source.id === id)
+        if (!choice) return
+        ctx.isLanguageManual = true
+        const { source, option } = choice
+        const previous = { option: ctx.option, isOff: ctx.isSubtitleOff }
         void switchSource({
           label: source.serverName ?? 'server',
-          apply: () => ctx.failover.select(id),
+          apply() {
+            // A built-in server of the language moves the viewer to that
+            // option (and back): its subtitles come with the video.
+            if (!isSameOption(ctx.option, option)) {
+              ctx.option = option
+              ctx.isSubtitleOff = false
+              rememberLanguage(ctx)
+              ctx.failover.reset()
+              patchSession({ selectedKey: languageKey(option) })
+            }
+            ctx.failover.select(id)
+            ctx.titleServer = source.serverName ?? undefined
+            if (ctx.item && source.serverName)
+              writeTitlePref(ctx.item.payload.malId, {
+                server: source.serverName,
+              })
+          },
+          undo() {
+            ctx.option = previous.option
+            ctx.isSubtitleOff = previous.isOff
+            rememberLanguage(ctx)
+          },
         })
       },
       selectQuality(choice: QualityChoice) {
@@ -93,6 +125,9 @@ export const createEpisodeControls = (
       setRate(rate) {
         video.playbackRate = rate
         store.setState((state) => ({ playback: { ...state.playback, rate } }))
+        // Before the episode is open this is the player restoring a speed.
+        if (ctx.isTitleOpen && ctx.item)
+          writeTitlePref(ctx.item.payload.malId, { rate })
       },
       restartFromStart() {
         video.currentTime = 0

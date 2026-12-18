@@ -1,0 +1,82 @@
+---
+/**
+ * SettingRow — one preference: what it is at the left, its control at the right.
+ *
+ * @module domains/settings/components/setting-row
+ * @remarks
+ * The values live in the browser, so the controls arrive empty and
+ * `./script` fills them. `data-*` carries what it needs: the path, the value
+ * that applies when nothing is stored and the setting it depends on.
+ */
+import type { Setting } from '@settings/catalog'
+import { IconLock, IconRestore } from '@tabler/icons-react'
+import ListControl from './list-control.astro'
+import OrderControl from './order-control.astro'
+import RangeControl from './range-control.astro'
+import SegmentsControl from './segments-control.astro'
+import SelectControl from './select-control.astro'
+import SwatchesControl from './swatches-control.astro'
+import SwitchControl from './switch-control.astro'
+
+interface Props {
+  setting: Setting
+  /** Without it, a row that needs an account shows locked. */
+  isSignedIn?: boolean
+}
+
+const { setting, isSignedIn = false } = Astro.props
+const { path, label, hint, icon: RowIcon, control, fallback, needs, account } = setting
+const isLocked = account === true && !isSignedIn
+const name = `${path}-${label}`.toLowerCase().replace(/[^a-z]+/g, '-')
+const isList = control.kind === 'list' || control.kind === 'order'
+---
+
+<div
+  data-setting={path}
+  data-kind={control.kind}
+  data-fallback={JSON.stringify(fallback)}
+  data-needs={needs && JSON.stringify(needs)}
+  data-scale={control.kind === 'range' ? control.scale : undefined}
+  data-locked={isLocked ? '' : undefined}
+  class:list={[
+    'border-border group/setting flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b py-4 transition-opacity last:border-b-0 data-off:opacity-45',
+    isList && 'flex-col items-stretch!',
+  ]}
+>
+  <div class:list={['flex min-w-0 items-start gap-3.5', !isList && 'flex-1 basis-64']}>
+    <RowIcon aria-hidden="true" className="text-on-surface-muted mt-0.5 size-5.5 shrink-0" />
+    <div class="min-w-0">
+      <p class="flex items-center gap-2 font-semibold">
+        <span id={`${name}-label`}>{label}</span>
+        <button
+          type="button"
+          data-setting-reset
+          hidden
+          aria-label={`${label}: back to default`}
+          title="Back to default"
+          class="text-editorial-ink hover:text-on-surface focus-visible:outline-focus -my-2 grid size-9 cursor-pointer place-items-center focus-visible:outline-2 [[hidden]]:hidden"
+        >
+          <IconRestore aria-hidden="true" className="size-4.5" />
+        </button>
+      </p>
+      {hint && <p class="text-on-surface-muted mt-0.5 text-sm">{hint}</p>}
+    </div>
+  </div>
+  <div class:list={[isList ? 'sm:pl-9' : 'max-sm:has-[[role=radiogroup],select,[type=range]]:w-full']}>
+    {control.kind === 'switch' && <SwitchControl name={name} />}
+    {control.kind === 'segments' && <SegmentsControl name={name} options={control.options} isSignedIn={isSignedIn} />}
+    {control.kind === 'list' && <ListControl name={name} options={control.options} />}
+    {control.kind === 'order' && <OrderControl name={name} options={control.options} />}
+    {control.kind === 'swatches' && <SwatchesControl name={name} options={control.options} />}
+    {control.kind === 'select' && <SelectControl name={name} options={control.options} icon={RowIcon} isSignedIn={isSignedIn} />}
+    {control.kind === 'range' && <RangeControl name={name} control={control} />}
+  </div>
+  {
+    isLocked && (
+      <span class="text-on-surface-muted flex min-h-11 items-center gap-2 text-sm font-semibold">
+        <IconLock aria-hidden="true" className="size-4.5" />
+        Needs an account
+      </span>
+    )
+  }
+</div>

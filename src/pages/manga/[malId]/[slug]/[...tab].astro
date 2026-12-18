@@ -5,7 +5,7 @@
  * @module pages/manga/[malId]/[slug]/[...tab]
  * @remarks
  * `/manga/:malId/:slug` is Overview; `/manga/:malId/:slug/:tab` the other
- * tabs (chapters, characters, staff, related). A stale slug 301s to the canonical slug
+ * tabs (chapters, media, characters, staff, related). A stale slug 301s to the canonical slug
  * keeping the tab, `/overview` 301s to the bare URL, an unknown tab is a 404,
  * a known tab with no data 302s to Overview and a failing main source renders
  * a 503. Tabs are plain server-rendered links.
@@ -34,6 +34,8 @@ import {
   buildReaderProps,
 } from '@manga/utils/manga-page'
 import type { MangaPageTab } from '@manga/utils/manga-page'
+import { buildMangaPageJsonLd, buildMangaPageMeta } from '@manga/utils/page-meta'
+import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 import {
   buildEntityHref,
@@ -97,10 +99,12 @@ const target = page && {
 {
   page && target && chapters && resolved.kind === 'ok' ? (
     <Base
-      title={`${page.full.title} - AniDev`}
-      description={page.full.synopsis}
-      imageUrl={page.full.imageUrl}
-      url={buildEntityHref(target, resolved.tab)}
+      {...buildMangaPageMeta(page.full, resolved.tab)}
+      jsonLd={buildMangaPageJsonLd({
+        baseUrl: config.baseUrl,
+        manga: page.full,
+        tab: resolved.tab,
+      })}
     >
       <MangaPage
         page={page}

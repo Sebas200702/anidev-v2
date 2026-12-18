@@ -15,12 +15,18 @@ import {
   REQUEST_LIMIT_WINDOW_SECONDS,
   MANGA_IMAGE_PATH,
   MANGA_IMAGE_RATE_LIMIT,
+  MANGA_PAGE_THUMB_PATH,
+  MANGA_THUMB_RATE_LIMIT,
   PARTY_PATH,
   PARTY_RATE_LIMIT,
+  PASSWORD_STRENGTH_PATH,
+  PASSWORD_STRENGTH_RATE_LIMIT,
   STREAM_FAILURE_PATH,
   STREAM_FAILURE_RATE_LIMIT,
   UPLOAD_PATH,
   UPLOAD_RATE_LIMIT,
+  VERIFY_EMAIL_PATH,
+  VERIFY_EMAIL_RATE_LIMIT,
 } from './constants'
 
 /**
@@ -81,7 +87,7 @@ export const enforceRateLimit = async (
  * @param pathname - Request path
  * @param ip - Client IP
  * @param method - HTTP method; only `PUT` uploads and `POST` imports get their own bucket
- * @remarks `/media` only gets the loose request ceiling here; the strict miss
+ * @remarks `/media` and `/og` (rendered cards) only get the loose request ceiling here; the strict miss
  * budget is charged by the route ({@link chargeMediaMiss}), where a cache hit
  * can be told apart from origin work.
  * @returns Keys and limit, or `null` for paths that are not limited
@@ -92,10 +98,12 @@ export const resolveRateLimit = (
   method = 'GET'
 ): { keys: string[]; limit: number } | null => {
   if (pathname.startsWith('/api/health')) return null
-  if (!(pathname.startsWith('/api/') || pathname.startsWith('/media/'))) {
+  const isMediaLike =
+    pathname.startsWith('/media/') || pathname.startsWith('/og/')
+  if (!(pathname.startsWith('/api/') || isMediaLike)) {
     return null
   }
-  if (pathname.startsWith('/media/')) {
+  if (isMediaLike) {
     return {
       keys: [`rl:media-hit:${ip}`],
       limit: MEDIA_CACHE_HIT_RATE_LIMIT,
@@ -107,6 +115,15 @@ export const resolveRateLimit = (
   ) {
     return { keys: [`rl:auth:ip:${ip}`], limit: AUTH_RATE_LIMIT }
   }
+  if (pathname.startsWith(PASSWORD_STRENGTH_PATH)) {
+    return {
+      keys: [`rl:password:${ip}`],
+      limit: PASSWORD_STRENGTH_RATE_LIMIT,
+    }
+  }
+  if (pathname.startsWith(VERIFY_EMAIL_PATH)) {
+    return { keys: [`rl:verify-email:${ip}`], limit: VERIFY_EMAIL_RATE_LIMIT }
+  }
   if (method === 'PUT' && UPLOAD_PATH.test(pathname)) {
     return { keys: [`rl:upload:${ip}`], limit: UPLOAD_RATE_LIMIT }
   }
@@ -117,6 +134,12 @@ export const resolveRateLimit = (
     return {
       keys: [`rl:stream-fail:${ip}`],
       limit: STREAM_FAILURE_RATE_LIMIT,
+    }
+  }
+  if (MANGA_PAGE_THUMB_PATH.test(pathname)) {
+    return {
+      keys: [`rl:manga-thumb:${ip}`],
+      limit: MANGA_THUMB_RATE_LIMIT,
     }
   }
   if (pathname.startsWith(MANGA_IMAGE_PATH)) {
