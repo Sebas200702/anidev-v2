@@ -18,6 +18,8 @@ export interface MiniPolicyInput {
   isFloating: boolean
   /** The preferences changed while the mini player was showing. */
   isRetuned?: boolean
+  /** Nothing is running: what a reload restores, paused, nobody started it. */
+  isResting?: boolean
 }
 
 export interface MiniPolicy {
@@ -43,6 +45,7 @@ export const createMiniPolicy = () => {
     mini,
     isFloating,
     isRetuned = false,
+    isResting = false,
   }: MiniPolicyInput): MiniPolicy => {
     if (wanted !== 'mini' || !current || isAllowed(mini, current)) {
       left = undefined
@@ -54,6 +57,9 @@ export const createMiniPolicy = () => {
       left = { uid: current.uid, isSound: mini.onLeave === 'sound' }
       return { layerMode: 'hidden', shouldPause: !left.isSound }
     }
+    // A reload restores the queue paused: it is not a choice to show it.
+    if (isResting && shown === 'hidden')
+      return { layerMode: 'hidden', shouldPause: false }
     // With sound, the queue goes on and the next item stays hidden too.
     const isLeft = left && (left.isSound || left.uid === current.uid)
     return { layerMode: isLeft ? 'hidden' : wanted, shouldPause: false }

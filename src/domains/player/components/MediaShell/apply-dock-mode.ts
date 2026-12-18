@@ -41,7 +41,7 @@ export const applyDockMode = (
     isDockHandoffPending()
   )
   const { dockState } = resolved
-  const { prefs, ui } = playerStore.getState()
+  const { prefs, ui, playback } = playerStore.getState()
   const { layerMode, shouldPause } = applyMiniPolicy({
     wanted: resolved.layerMode,
     shown: ui.layerMode,
@@ -49,6 +49,7 @@ export const applyDockMode = (
     mini: prefs.mini,
     isFloating: isFloating && dockState === 'active',
     isRetuned,
+    isResting: ['idle', 'paused'].includes(playback.status),
   })
   if (shouldPause) playbackControls.pause()
   if (
