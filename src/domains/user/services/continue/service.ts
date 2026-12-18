@@ -14,10 +14,10 @@ import { continueRepository } from '@user/repositories/continue'
 
 export const continueService = {
   /** Latest unfinished episode per anime plus manga in progress, newest first. */
-  async list(userId: string) {
+  async list(userId: string, includeAdult = false) {
     const [anime, manga] = await Promise.all([
-      continueRepository.findAnime(userId, CONTINUE_LIMIT),
-      continueRepository.findManga(userId, CONTINUE_LIMIT),
+      continueRepository.findAnime(userId, CONTINUE_LIMIT, includeAdult),
+      continueRepository.findManga(userId, CONTINUE_LIMIT, includeAdult),
     ])
     return mergeContinue(
       anime.map(mapContinueAnime),

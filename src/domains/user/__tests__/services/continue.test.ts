@@ -51,8 +51,16 @@ describe('continueService', () => {
     ])
     const items = await continueService.list('u1')
     expect(items.map((item) => item.kind)).toEqual(['manga', 'anime'])
-    expect(repo.findAnime).toHaveBeenCalledWith('u1', 20)
-    expect(repo.findManga).toHaveBeenCalledWith('u1', 20)
+    expect(repo.findAnime).toHaveBeenCalledWith('u1', 20, false)
+    expect(repo.findManga).toHaveBeenCalledWith('u1', 20, false)
+  })
+
+  it('lifts the parental floor only when asked', async () => {
+    repo.findAnime.mockResolvedValue([])
+    repo.findManga.mockResolvedValue([])
+    await continueService.list('u1', true)
+    expect(repo.findAnime).toHaveBeenCalledWith('u1', 20, true)
+    expect(repo.findManga).toHaveBeenCalledWith('u1', 20, true)
   })
 
   it('answers an empty list when nothing was started', async () => {

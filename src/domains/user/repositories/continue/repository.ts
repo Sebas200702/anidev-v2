@@ -7,8 +7,9 @@
  * episode is finished (completed, or at {@link FINISHED_PERCENT} % of its
  * duration), so an anime whose newest episode is done leaves the list.
  * Manga: one row per manga, dropped once the last page was reached.
- * Both apply the site-wide parental `safe` floor (adult titles are never
- * listed), the same predicates the catalog lists use.
+ * Both apply the parental `safe` floor unless `includeAdult` is set (the same
+ * predicates the catalog lists use). The floor only hides: progress rows are
+ * never deleted, so lifting the filter lists those titles again.
  */
 import { db } from '@db/client'
 import { safeAnimeFloor } from '@anime/repositories/parental-floor'
@@ -25,7 +26,11 @@ import type { ContinueAnimeRow, ContinueMangaRow } from './types'
 const FINISHED_PERCENT = 95
 
 export const continueRepository = {
-  async findAnime(userId: string, limit: number): Promise<ContinueAnimeRow[]> {
+  async findAnime(
+    userId: string,
+    limit: number,
+    includeAdult = false
+  ): Promise<ContinueAnimeRow[]> {
     try {
       const latest = db
         .selectDistinctOn([watchProgress.animeId])
@@ -49,7 +54,9 @@ export const continueRepository = {
         .leftJoin(episode, eq(episode.id, latest.episodeId))
         .where(
           and(
-            safeAnimeFloor(anime.malId, anime.rating),
+            includeAdult
+              ? undefined
+              : safeAnimeFloor(anime.malId, anime.rating),
             eq(latest.completed, false),
             or(
               isNull(latest.durationSeconds),
@@ -65,7 +72,11 @@ export const continueRepository = {
     }
   },
 
-  async findManga(userId: string, limit: number): Promise<ContinueMangaRow[]> {
+  async findManga(
+    userId: string,
+    limit: number,
+    includeAdult = false
+  ): Promise<ContinueMangaRow[]> {
     try {
       return await db
         .select({
@@ -83,7 +94,7 @@ export const continueRepository = {
         .where(
           and(
             eq(mangaProgress.userId, userId),
-            eq(manga.isAdult, false),
+            includeAdult ? undefined : eq(manga.isAdult, false),
             or(
               lte(mangaProgress.pageCount, 0),
               lt(mangaProgress.page, sql`${mangaProgress.pageCount} - 1`)

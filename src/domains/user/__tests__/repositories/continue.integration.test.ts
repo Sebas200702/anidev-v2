@@ -129,7 +129,7 @@ describe.skipIf(!enabled)('continue repositories', () => {
     })
   })
 
-  it('hides adult anime and adult manga (parental floor)', async () => {
+  it('hides adult titles with the filter on, keeps their rows, lists them again with it off', async () => {
     await mangaProgressRepository.upsert(userId, {
       mangaId: M3,
       source: 'mangadex',
@@ -138,10 +138,39 @@ describe.skipIf(!enabled)('continue repositories', () => {
       page: 0,
       pageCount: 10,
     })
-    const anime = await continueRepository.findAnime(userId, 20)
-    expect(anime.map((r) => r.animeId)).not.toContain(A4)
-    const manga = await continueRepository.findManga(userId, 20)
-    expect(manga.map((r) => r.mangaId)).not.toContain(M3)
+    const hidden = {
+      anime: await continueRepository.findAnime(userId, 20),
+      manga: await continueRepository.findManga(userId, 20),
+    }
+    expect(hidden.anime.map((r) => r.animeId)).not.toContain(A4)
+    expect(hidden.manga.map((r) => r.mangaId)).not.toContain(M3)
+
+    const { and, eq } = await import('drizzle-orm')
+    const { mangaProgress } = await import('@db/schemas/manga-progress')
+    const { watchProgress } = await import('@db/schemas/user-media')
+    expect(
+      await db
+        .select()
+        .from(watchProgress)
+        .where(
+          and(eq(watchProgress.userId, userId), eq(watchProgress.animeId, A4))
+        )
+    ).toHaveLength(1)
+    expect(
+      await db
+        .select()
+        .from(mangaProgress)
+        .where(
+          and(eq(mangaProgress.userId, userId), eq(mangaProgress.mangaId, M3))
+        )
+    ).toHaveLength(1)
+
+    const shown = {
+      anime: await continueRepository.findAnime(userId, 20, true),
+      manga: await continueRepository.findManga(userId, 20, true),
+    }
+    expect(shown.anime.map((r) => r.animeId)).toContain(A4)
+    expect(shown.manga.map((r) => r.mangaId)).toContain(M3)
   })
 
   it('caps the anime rows', async () => {
